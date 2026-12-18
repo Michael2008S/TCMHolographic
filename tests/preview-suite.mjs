@@ -1,0 +1,70 @@
+// Run from the repository root after npm run build:site and npm run review.
+// No model credentials, platform speech capture or remote host required.
+import {createServer} from 'node:http'
+import {spawn} from 'node:child_process'
+import {readFile,writeFile,mkdir} from 'node:fs/promises'
+import {once} from 'node:events'
+import {buildInfo} from '../tools/build-info.mjs'
+import pkg from '../package.json' with {type:'json'}
+
+const groups={
+ core:['browser','stage','explore','immersive','classroom','review','portable','planner-browser'],
+ body:['vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
+ story:['navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
+ exhibits:['landPause','visitLand','visitTube','visitHand'],
+ site:['pwa','site','mobile-site','living','depth','immersive'],
+ film:['film']
+}
+const args=process.argv.slice(2)
+const selected=args.length?[...new Set(args)]:Object.keys(groups)
+if(selected.some(k=>!Object.hasOwn(groups,k)))throw Error('请选择 '+Object.keys(groups).join('、'))
+const env={...process.env,GUANLUO_MOCK_ONLY:'1'}
+for(const name of Object.keys(env))if(/^(GUANLUO_(?!MOCK_ONLY$)|DEEPSEEK_|THEME_FILE$|PREVIEW_URL$|RELOAD_OFFLINE$|FAST$|NET_ONLY$)/.test(name))delete env[name]
+const {id,version}=buildInfo(await readFile('dist/index.html','utf8'),pkg.version)
+await mkdir('.work/next',{recursive:true})
+
+async function siteServer(){
+ const type={'index.html':'text/html','atlas.html':'text/html','icon-192.png':'image/png','icon-512.png':'image/png',
+   'app.webmanifest':'application/manifest+json','sw.js':'text/javascript','credits.txt':'text/plain'}
+ const html=await readFile('release/site/atlas.html','utf8')
+ if(buildInfo(html,version).id!==id)throw Error('请先运行 npm run build:site，使站点和页面版本一致')
+ const server=createServer(async(req,res)=>{
+   const file=req.url.split('?')[0].slice(1)||'index.html'
+   if(!Object.hasOwn(type,file)||req.headers.host!=='127.0.0.1:'+server.address().port){
+     res.writeHead(404);res.end();return
+   }
+   try{
+     const body=await readFile('release/site/'+file)
+     res.writeHead(200,{'Content-Type':type[file],'Cache-Control':'no-cache'})
+     res.end(body)
+   }catch{res.writeHead(500);res.end()}
+ })
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ return server
+}
+
+const results=[]
+for(const group of selected){
+ const server=group==='site'?await siteServer():null
+ const url=server?'http://127.0.0.1:'+server.address().port+'/':''
+ const report={group,id,version,tests:[]}
+ try{
+   for(const name of groups[group]){
+     console.log('开始',group,name,id)
+     const script=['tests/'+name+'.mjs']
+     if(server&&name!=='pwa')script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
+     const started=Date.now()
+     const child=spawn(process.execPath,script,{env,stdio:'inherit',timeout:name==='film'?2400000:480000})
+     const [code,signal]=await once(child,'exit')
+     const item={name,code,signal,ms:Date.now()-started}
+     report.tests.push(item)
+     results.push(item)
+     await writeFile('.work/next/check-'+group+'.json',JSON.stringify(report,null,2))
+     console.log('结束',group,name,code===0?'通过':'失败',item.ms+'ms')
+   }
+ }finally{server?.close()}
+}
+const failed=results.filter(r=>r.code!==0)
+console.log('图谱构建',id,'通过',results.length-failed.length,'/',results.length)
+if(failed.length){console.error('需检查',failed.map(s=>s.name).join('、'));process.exitCode=1}

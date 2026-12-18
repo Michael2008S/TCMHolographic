@@ -362,6 +362,9 @@ try{
  assert.equal(await phone.evaluate(()=>document.querySelector('#learning').scrollWidth<=document.querySelector('#learning').clientWidth),true)
  await phone.close()
  console.log('Mobile silent caption timer passed')
+ if(process.env.GUANLUO_MOCK_ONLY==='1'){
+   console.log('本轮使用模拟语音，跳过原生朗读')
+ }else{
  const live=await load(false)
  await live.selectOption('#lectureList','xys')
  await live.waitForFunction(()=>!document.querySelector('#speaker').disabled)
@@ -386,6 +389,7 @@ try{
  await live.waitForTimeout(700)
  await snap(live,'lecture-case')
  await live.close()
+ }
  assert.deepEqual(errors,[])
  console.log('No external requests or uncaught browser errors.')
 }finally{await browser.close()}
