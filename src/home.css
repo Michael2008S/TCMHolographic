@@ -424,3 +424,15 @@ body:not(.focusViewer) #linkFocus{display:none}
 .layerLegend span{display:flex;align-items:center;gap:6px;line-height:1.6}
 .layerLegend span:before{content:'';width:12px;height:3px;background:var(--swatch);border-radius:5px}
 .xray small{display:block;line-height:1.55;font-size:12px;margin-top:5px}
+
+#layers .tradition label:has(#symbolPower){grid-template-columns:74px 1fr 38px}
+#symbolBar{display:flex;gap:5px;align-items:center;position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:2;border:1px solid #4a736e;background:#0a202ae8;backdrop-filter:blur(10px);padding:4px 8px;border-radius:18px}
+#symbolBar button{min-height:40px;font-size:13px;color:var(--jade);white-space:nowrap;padding:0 7px}
+#symbolBar button:hover{background:#1b3b44;border-radius:12px}
+#symbolBar #symbolKey{display:grid;color:#ffe3a2;line-height:1.35;text-align:left}
+#symbolKey small{font-size:11px;color:#aabfc1;letter-spacing:.05em}
+.illustrating.home :is(#pins,#hint),.illustrating:not(.home) :is(#hint,#vitals,#closeViews){visibility:hidden}
+.illustrating:not(.home) #symbolBar{bottom:72px}
+.illustrating:not(.home) #viewer:has(#motion[hidden]) #symbolBar{bottom:8px}
+@media(max-width:620px){#symbolBar button{padding:0 4px;font-size:12px}#symbolBar{gap:3px}}
+@media(max-height:450px){#symbolBar{bottom:4px;left:auto;right:4px;transform:none}}

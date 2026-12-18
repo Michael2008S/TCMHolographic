@@ -1,3 +1,4 @@
+import {configureSymbol,theoryMenu} from './theory.js'
 import {channels,codes,colors} from './routes.js'
 export const groups=[
  ['skin','体表',[]],
@@ -31,31 +32,36 @@ function meridians(state,defaults){
  <div class="layerLegend">${keys||'当前未显示经络'}</div>
  <small>彩线为传统经脉体表示意。颜色只区分路线，浅色段为遮挡提示。</small></section>`
 }
-export function mountLayers(root,current,update,defaults=[]){
+export function mountLayers(root,current,update,defaults=[],tools={}){
  let state=current
  const box=document.createElement('section')
  box.className='xray'
  function draw(){
   box.innerHTML='<button id="xraySwitch" aria-pressed="'+!!state+'">'+(state?'退出多层透视':'多层透视')+'</button>'
   if(!state)return
-  box.innerHTML+=meridians(state,defaults)+'<div>'+Object.keys(presets).map(n=>'<button data-preset="'+n+'">'+n+'</button>').join('')+'</div>'+
+  box.innerHTML+=theoryMenu(state)+meridians(state,defaults)+'<div>'+Object.keys(presets).map(n=>'<button data-preset="'+n+'">'+n+'</button>').join('')+'</div>'+
    groups.map(([id,label])=>'<label>'+label+'<input type="range" data-density="'+id+'" aria-label="'+label+'不透明度" value="'+Math.round(state[id]*100)+'" min="0" max="100"><output>'+Math.round(state[id]*100)+'%</output></label>').join('')+
    '<small>百分比表示各层不透明度。解剖参照只包含部分结构，跨模型配准待复核。</small>'
  }
  box.onclick=e=>{
+  if(e.target.id==='symbolAbout')return tools.about()
+  if(e.target.id==='symbolFit')return tools.fit()
   if(e.target.id==='xraySwitch')state=state?null:levels('综合透视')
   else if(e.target.dataset.preset)state={...state,...levels(e.target.dataset.preset)}
   else return
   update(state);draw()
  }
  box.onchange=e=>{
-  if(e.target.id!=='pathLayer')return
-  state.meridian=e.target.value
-  update(state);draw();box.querySelector('#pathLayer').focus({preventScroll:true})
+  const {id,value}=e.target
+  if(id==='pathLayer')state.meridian=value
+  else if(id==='symbolLayer')configureSymbol(state,value,matchMedia('(prefers-reduced-motion: reduce)').matches)
+  else return
+  update(state);draw();box.querySelector('#'+id).focus({preventScroll:true})
  }
  box.oninput=e=>{
-  if(!e.target.dataset.density)return
-  state[e.target.dataset.density]=Number(e.target.value)/100
+  const key=e.target.id==='symbolPower'?'ink':e.target.dataset.density
+  if(!key)return
+  state[key]=Number(e.target.value)/100
   e.target.nextElementSibling.textContent=e.target.value+'%'
   update(state)
  }

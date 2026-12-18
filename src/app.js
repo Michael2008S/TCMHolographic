@@ -1,3 +1,4 @@
+import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel} from './models.js'
 import {lectureFor} from './lectures.js'
 import {formulas,studyQuery} from './study.js'
@@ -312,6 +313,25 @@ function toast(text){
 function clearSlice(){
   if(layers.slice||layers.plate){layers.slice=layers.plate=null;paintAnatomy();sync(true)}
 }
+function aboutSymbol(){
+  toggleLayers(false)
+  dialog('传统意象 · 图例与出处',readingKey+relationInfo)
+}
+function illustrate(){
+  const state=layers.xray
+  const style=state?.symbol&&state.symbol!=='off'?state.symbol:'combined'
+  guide.stop();landing.home()
+  layers.xray={...symbolicPreset}
+  configureSymbol(layers.xray,style,matchMedia('(prefers-reduced-motion: reduce)').matches)
+  sync(true)
+}
+$('symbolKey').onclick=aboutSymbol
+$('hideSymbol').onclick=()=>{
+  if(!layers.xray)return
+  if(Object.entries(symbolicPreset).every(([k,v])=>layers.xray[k]===v))layers.xray=null
+  else layers.xray.symbol='off'
+  sync(card.action==='all')
+}
 function fitLayerMenu(){
   const panel=$('layers')
   if(panel.hidden)return
@@ -325,7 +345,7 @@ function toggleLayers(on){
     if(layers.overlay){layers.overlay=null;showContent();sync()}
     $('layers').innerHTML='<h3>显示图层</h3>'+layersMenu.map(([id,name])=>'<label>'+name+'<input type="checkbox" data-layer="'+id+'" '+(layers[id]?'checked':'')+'></label>').join('')+
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
-    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync()},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')))
+    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync(card.action==='all'&&$('symbolBar').hidden===!!(state?.symbol&&state.symbol!=='off'))},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')),{about:aboutSymbol,fit:illustrate})
     $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
     $('layers').scrollTop=0
     fitLayerMenu()
@@ -1000,7 +1020,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
-const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读')})
+const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读')})
 commandPanel(action=>{
  if(typeof action==='object'){
    if(action.op==='fork'){

@@ -1,4 +1,5 @@
 import {routeLayers} from './transparency.js'
+import {symbols} from './symbols.js'
 import {validView} from './viewState.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
@@ -93,6 +94,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       $('leaders').append(leader)
       return {i,m,side,button,leader,xy:null}
   }
+  const imagery=symbols(scene,surface.geometry,organs.bounds,tex)
   const traces=createTraces(scene,tex,makeMarker)
   function activate(code){
     if(channel!==code){
@@ -118,10 +120,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const size=box.getSize(V()),target=box.getCenter(V())
     const mobile=w<590
     const exploded=mode==='anatomy'&&plateBox
-    const margin=exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
+    const theater=mode==='all'&&!$('symbolBar').hidden
+    const margin=theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
     const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
-    target.y+=(exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
+    target.y+=(theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
     tween.rear=rear
   }
@@ -284,6 +287,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all',herbal=mode==='tropism'
     const home=all&&document.body.classList.contains('home')
     if(home){routeMat.opacity=.92;haloMat.opacity=.18}
+    imagery.set(options.xray)
     visibleRoutes=routeLayers(options.xray?.meridian,mode,channel,layers,home)
     const added=mode==='route'&&channel!=='LU'
     for(const [id,t] of Object.entries(traces)){
@@ -340,7 +344,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const scale=w*cam.zoom/(cam.right-cam.left)
     const avoid=[]
     const rect=canvas.getBoundingClientRect()
-    for(const id of ['motion','tools','layerBtn','headline','projection','cinema','guideVoice','linkFocus']){
+    for(const id of ['motion','tools','layerBtn','headline','projection','cinema','guideVoice','linkFocus','symbolBar']){
       const r=$(id).getBoundingClientRect()
       if(r.width)avoid.push([r.left-rect.left-4,r.top-rect.top-5,r.right-rect.left+4,r.bottom-rect.top+4])
     }
@@ -519,6 +523,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       if(t===1)tween=null
     }
     control.update()
+    if(imagery.tick(now,cam,h,dirty,hold))need(false)
     if(dirty){
       cam.updateMatrixWorld();scene.updateMatrixWorld()
       if(relabel)layout()
