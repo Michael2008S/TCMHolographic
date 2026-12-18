@@ -165,6 +165,10 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    else if(player.paused&&!quiz.active)player.resume()
  },true)
  $('voiceStop').onclick=interrupt
+ $('voicePreview').onclick=()=>{
+   leave()
+   voice.speak('我们先把手部放大，看看这条线。你发现它走向哪根手指了吗？')
+ }
  $('autoRead').onclick=()=>{
    const on=$('autoRead').getAttribute('aria-pressed')!=='true'
    $('autoRead').setAttribute('aria-pressed',String(on))

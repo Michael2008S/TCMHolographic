@@ -70,7 +70,9 @@
         <select id="speaker" aria-label="本机中文音色"></select>
         <select id="voiceRate" aria-label="朗读速度"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
         <button id="voiceStop" hidden>停读</button>
+        <button id="voicePreview" title="试听所选音色和语速">试听</button>
       </div>
+      <small id="neuralState" role="status" hidden>本机正在合成讲解…</small>
       <div class="program">
         <div class="programTitle"><strong>自动讲课</strong><button id="startQuiz">随堂测验</button><label><input type="checkbox" id="silent"> 仅字幕</label></div>
         <div class="programPick"><select id="lectureList" aria-label="选择专题"></select><button id="lecturePlay">开始讲课</button></div>

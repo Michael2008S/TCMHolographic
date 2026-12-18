@@ -36,6 +36,14 @@ npm start
 
 浏览器打开 [本机预览页](http://127.0.0.1:4176/)。若需要生成讲解，先运行 `npm ci --prefix runtime --ignore-scripts`，再启动服务并在「本机 AI」选择模型。在 Windows 或 Linux 上直接安装推理依赖时，npm 可能一并下载可选的 GPU 组件。桌面包已按架构筛选运行组件，无需另装 Node.js。
 
+### 可选的本机神经语音
+
+在含语音组件的新版桌面端，打开「本机 AI → 神经语音」，点「下载中文音色」。安装后进入「AI 教师」，从音色列表选择 Kokoro 并点「试听」。自动讲课、朗读回答和随堂测验共用同一音色。可随时改选系统语音，或在「本机 AI」移除音色包。便携 HTML 仅支持系统本机语音。
+
+源码版在项目根目录安装基础依赖后，首次执行 `npm run speech:setup`，以后执行 `npm run speech`，访问 [本机课堂](http://127.0.0.1:4176/)。已有官方压缩包时，可先运行 `npm ci --prefix speech --ignore-scripts`，再运行 `node speech/setup.mjs "/路径/kokoro-int8-multi-lang-v1_1.tar.bz2"`。首次联网安装从 npm 获取平台推理组件，从 GitHub 获取约 147 MB 的语音包。预留 350 MB 空间，解压需要系统 tar。权重放在 `.work/kokoro-int8-multi-lang-v1_1`，桌面版使用其独立模型目录。
+
+Kokoro 独立于 Qwen3。它用本机 CPU 生成 24 kHz 音频。首次加载和较长的句子可能需要等待。播放器会预先合成下一句，停读或插问时丢弃尚未播放的音频。音色选择只保存在当前设备，正文和语音不上传。语音可能读错多音字，字幕仍保留原文。安装后可通过 `npm run build` 和 `npm run test:speech` 验证实际合成与打断，测试需要 Chrome 及空闲的 4198 端口。
+
 以下是专题与课堂的详细使用说明。历史演示截图中的旧版顶部导航已收进「全部专题」。
 
 ## 学习中心与随堂测验

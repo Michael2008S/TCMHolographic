@@ -1,11 +1,36 @@
 import {local} from './models.js'
 import {macMic} from './macMic.js'
+import {neuralReader,speakers} from './neuralVoice.js'
 
 // Use device voices only. A missing recognizer must never start network recognition.
+function voiceRank(v){
+ const name=v.name||''
+ const quality=/premium|enhanced|neural|natural|高品质|增强|自然|神经/i.test(name)
+ const character=/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i.test(name)
+ return (/CN|Hans/i.test(v.lang)?100:0)+(quality?30:0)+(character?-20:0)+(v.default?5:0)
+}
 export const localVoices=list=>list.filter(v=>v.localService&&/^zh(?:[-_]|$)/i.test(v.lang))
- .sort((a,b)=>Number(/CN|Hans/i.test(b.lang))-Number(/CN|Hans/i.test(a.lang)))
+ .sort((a,b)=>voiceRank(b)-voiceRank(a))
 export function splitSpeech(text){
  return (text.match(/[^。！？!?\n]+[。！？!?]?/g)||[]).map(s=>s.trim()).filter(Boolean)
+}
+// Keep the transcript and sentence bookmarks intact. Only the local reader
+// receives these pronunciation cues, pauses and conversational lead-ins.
+export function phrasing(line,rate=1,sectionEnd=false){
+ const text=line
+   .replace(/^先看图谱中的记录。$/,'我们先来看看图谱。')
+   .replace(/^观察方向，(.+)走向(.+)。$/,'先看方向，从$1走向$2。')
+   .replace(/^这一课从(.+)出发。$/,'这节课，我们从$1说起。')
+   .replace(/^(按图中编号依次读作|最后两穴依次为)/,'$1，')
+   .replace(/的组成栏列有/,'的组成栏里，列有')
+   .replace(/(厦大方论|北中医)/g,s=>s==='厦大方论'?'厦门大学的方论':'北京中医药大学')
+   .replace(/\s*→\s*/g,'，再到').replace(/\s*·\s*/g,'，')
+   .replace(/([一-龥])（([^（）]+)）/g,'$1，$2，').replace(/，([，。！？])/g,'$1')
+ const question=/[？?]$/.test(text)
+ const list=(text.match(/、/g)||[]).length>=2
+ const tempo=list ? .89 : question ? .93 : text.length>22 ? .95 : .98
+ const gap=question?510:sectionEnd?350:list?260:text.length>16?195:125
+ return {text,rate:Math.round(rate*tempo*100)/100,pause:Math.round(gap/rate)}
 }
 export function initVoice({interrupt,toast}){
  const $=id=>document.getElementById(id)
@@ -17,16 +42,23 @@ export function initVoice({interrupt,toast}){
    mic.setAttribute('aria-label',mic.title)
  }
  const config={langs:['zh-CN'],processLocally:true}
+ const neural=neuralReader()
  let voices=[],recording=null,listenToken=0,ticket=0,timer,utterance=null,task=null
+ let releaseAt=0
+ const preference='guanluo.voice.local.v1'
+ let preferred=''
+ try{preferred=localStorage.getItem(preference)||''}catch{}
  function load(){
-   const previous=menu.value
    voices=localVoices(synth?.getVoices()||[])
+   if(local()&&document.body.dataset.speech==='kokoro'&&window.AudioContext)voices.unshift(...speakers)
    menu.replaceChildren(...voices.map(v=>new Option(v.name,v.voiceURI)))
    if(!voices.length)menu.add(new Option('无本机中文音色',''))
-   if(voices.some(v=>v.voiceURI===previous))menu.value=previous
+   if(voices.some(v=>v.voiceURI===preferred))menu.value=preferred
    menu.disabled=!voices.length
+   $('voicePreview').disabled=!voices.length
  }
  load()
+ document.addEventListener('speechchange',load)
  synth?.addEventListener('voiceschanged',load)
  function status(text){
    $('voiceStatus').textContent=text
@@ -45,9 +77,14 @@ export function initVoice({interrupt,toast}){
  function stop(){
    ticket++
    clearTimeout(timer)
+   neural.stop()
+   $('neuralState').hidden=true
    if(utterance){
      utterance.onend=utterance.onerror=null
      utterance=null
+     // Chrome on macOS may discard a replacement utterance while the
+     // previous native voice is still completing its cancellation.
+     if(synth.speaking||synth.pending)releaseAt=performance.now()+160
      synth.cancel()
    }
    task=null
@@ -57,10 +94,12 @@ export function initVoice({interrupt,toast}){
    stopMic();stop()
    const token=ticket,parts=splitSpeech(text)
    const rate=Number($('voiceRate').value)
-   const voice=voices.find(v=>v.voiceURI===menu.value)
+   let voice=voices.find(v=>v.voiceURI===menu.value)
    task={text,done,caption,muted,index:start}
-   let silent=muted||!voice||!window.SpeechSynthesisUtterance
+   let silent=muted||!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)
    if(silent&&!muted)status('没有可用的本机中文音色，已切换到文字。')
+   let read
+   const phraseAt=i=>phrasing(parts[i],rate,!!caption&&i===parts.length-1)
    function play(i){
      if(ticket!==token)return
      if(i>=parts.length){
@@ -78,9 +117,48 @@ export function initVoice({interrupt,toast}){
        return
      }
      $('voiceStop').hidden=false
-     const u=new SpeechSynthesisUtterance(line)
+     const phrase=phraseAt(i)
+     function advance(){
+       if(ticket!==token)return
+       task.neuralText=''
+       if(i+1===parts.length&&!caption)play(i+1)
+       else{
+         // The pause belongs to this task. Cancel it on interruption, just
+         // like an utterance, and resume from the next unspoken sentence.
+         if(i+1<parts.length)task.index=i+1
+         task.trailing=phrase.text
+         timer=setTimeout(()=>{
+           if(ticket!==token)return
+           task.trailing=''
+           play(i+1)
+         },phrase.pause)
+       }
+     }
+     if(voice.sid!==undefined){
+       task.neuralText=phrase.text
+       $('neuralState').hidden=false
+       const fallback=()=>{
+         if(ticket!==token)return
+         neural.stop()
+         task.neuralText=''
+         $('neuralState').hidden=true
+         voice=voices.find(v=>v.sid===undefined)
+         silent=!voice||!window.SpeechSynthesisUtterance
+         $('voiceStop').hidden=silent
+         status(silent?'本机语音不可用，已切换到文字。':'神经语音超时或不可用，本段改用系统音色。')
+         play(i)
+       }
+       try{
+         read??=neural.start(voice.sid)
+         read(phrase,i+1<parts.length?phraseAt(i+1):null,()=>{
+           if(token===ticket)$('neuralState').hidden=true
+         },advance).catch(fallback)
+       }catch{fallback()}
+       return
+     }
+     const u=new SpeechSynthesisUtterance(phrase.text)
      utterance=u
-     u.lang=voice.lang;u.voice=voice;u.rate=rate
+     u.lang=voice.lang;u.voice=voice;u.rate=phrase.rate
      function finish(failed){
        if(ticket!==token||utterance!==u)return
        clearTimeout(timer);utterance=null
@@ -91,19 +169,31 @@ export function initVoice({interrupt,toast}){
          $('voiceStop').hidden=true
          status('朗读未完成，已切换到文字。')
          play(i)
-       }else play(i+1)
+       }else advance()
      }
      u.onend=()=>finish(false)
      u.onerror=()=>finish(true)
-     timer=setTimeout(()=>finish(true),Math.max(9000,duration*2+3000))
-     try{synth.speak(u)}catch{finish(true)}
+     function startAudio(){
+       if(ticket!==token||utterance!==u)return
+       const budget=phrase.text.length*470/phrase.rate+5500
+       timer=setTimeout(()=>finish(true),Math.max(14000,budget))
+       try{synth.speak(u)}catch{finish(true)}
+     }
+     const delay=releaseAt-performance.now()
+     if(delay>0)timer=setTimeout(startAudio,delay)
+     else startAudio()
    }
    play(start)
  }
  function restart(){
    if(task)speak(task.text,{...task,start:task.index})
  }
- menu.onchange=$('voiceRate').onchange=restart
+ menu.onchange=()=>{
+   preferred=menu.value
+   try{localStorage.setItem(preference,preferred)}catch{}
+   restart()
+ }
+ $('voiceRate').onchange=restart
  function unavailable(){
    status('本机中文听写不可用，可使用系统听写或键盘输入。')
  }
@@ -196,5 +286,5 @@ export function initVoice({interrupt,toast}){
    const saved={...task}
    return ()=>speak(saved.text,{...saved,start:saved.index})
  }
- return {stop,speak,stopMic,bookmark,get speaking(){return !!utterance},get spoken(){return utterance?.text||''},get index(){return task?.index||0}}
+ return {stop,speak,stopMic,bookmark,get speaking(){return !!(utterance||task?.neuralText||task?.trailing)},get spoken(){return utterance?.text||task?.neuralText||task?.trailing||''},get index(){return task?.index||0}}
 }

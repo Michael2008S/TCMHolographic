@@ -29,7 +29,18 @@ for(const file of ['dist/index.html','package.json','LICENSE','NOTICE','THIRD_PA
 for(const name of ['serve','models','semantic','dictation','vector','tutor','intent'])await add('tools/'+name+'.mjs')
 for(const dir of ['src','data'])for(const name of await readdir(dir))if(name.endsWith(dir==='src'?'.js':'.json'))await add(dir+'/'+name)
 await add('runtime/node_modules',join(modules,'node_modules'))
+// Bundle only the target platform's neural runtime. The user explicitly
+// installs the optional Chinese voice weights into the model directory.
+for(const file of ['assets.mjs','host.mjs','engine.mjs','package.json','package-lock.json'])await add('speech/'+file)
+const voiceDir=join(service,'speech')
+execFileSync(process.execPath,[process.env.npm_execpath,'ci','--prefix',voiceDir,'--os='+os,'--cpu='+arch,'--ignore-scripts','--prefer-offline','--no-fund','--no-audit'],{stdio:'inherit'})
+const voiceNative='sherpa-onnx-'+(mac?'darwin':'win')+'-'+arch
+await readFile(join(voiceDir,'node_modules',voiceNative,'sherpa-onnx.node'))
 let notices=''
+for(const dep of ['sherpa-onnx-node',voiceNative]){
+ const info=JSON.parse(await readFile(join(voiceDir,'node_modules',dep,'package.json')))
+ notices+=[info.name,info.version,info.license,'https://github.com/k2-fsa/sherpa-onnx'].join(' ')+'\n'
+}
 const lock=JSON.parse(await readFile(join(modules,'package-lock.json')))
 for(const [key,dep] of Object.entries(lock.packages)){
  if(!key||!existsSync(join(modules,key)))continue

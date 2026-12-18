@@ -13,7 +13,16 @@ async function load(mock=true,width=1440,height=900){
  p.on('pageerror',e=>errors.push(e.message.substring(0,240)))
  await p.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort()})
  if(mock)await p.addInitScript(()=>{
-   const fake=window.fake={history:[],queued:[],mode:'available',end(){this.queued.shift()?.onend?.()}}
+   const fake=window.fake={history:[],queued:[],mode:'available',async end(count=1){
+     for(let i=0;i<count&&this.queued.length;i++){
+       this.queued.shift().onend()
+       const deadline=performance.now()+3000
+       while(!this.queued.length&&!document.querySelector('#voiceStop').hidden){
+         if(performance.now()>deadline)throw Error('朗读停顿后没有继续')
+         await new Promise(r=>setTimeout(r,20))
+       }
+     }
+   }}
    class Recognizer{
      get processLocally(){return this.local}
      set processLocally(b){this.local=b}
@@ -96,6 +105,14 @@ try{
  const query=async q=>{await p.fill('#query',q);await p.press('#query','Enter')}
  assert.equal(await p.locator('#lectureList option').count(),33)
  assert.equal(await p.locator('#speaker option').count(),1)
+ await clicked('#voicePreview')
+ assert.match(await p.evaluate(()=>fake.history.at(-1)[0]),/手部放大/)
+ await p.evaluate(()=>{
+   fake.queued.shift().onend()
+   document.querySelector('#voiceStop').click()
+ })
+ await p.waitForTimeout(480)
+ assert.equal(await p.evaluate(()=>fake.queued.length),0)
  await clicked('#lecturePlay')
  assert.equal(await p.innerText('#headline'),'症状推演')
  await p.evaluate(()=>fake.end())
@@ -106,8 +123,8 @@ try{
  await clicked('#lecturePlay')
  assert.equal(await p.innerText('#lectureText .current'),current)
  await p.selectOption('#voiceRate','1.2')
- assert.deepEqual(await p.evaluate(()=>fake.history.at(-1)),[current,1.2])
- await p.evaluate(()=>{for(let i=0;i<3;i++)fake.end()})
+ assert.deepEqual(await p.evaluate(()=>fake.history.at(-1)),[current,1.18])
+ await p.evaluate(()=>fake.end(3))
  assert.equal(await p.innerText('#lectureCount'),'2 / 6')
  await clicked('#lectureNext')
  assert.equal(await p.innerText('#headline'),'肺气上逆')
@@ -138,7 +155,7 @@ try{
  await query('继续讲课')
  assert.equal(await p.innerText('#headline'),'肺气上逆')
  assert.equal(await p.innerText('#lectureCount'),'3 / 6')
- await p.evaluate(()=>{for(let i=0;i<60;i++)fake.end()})
+ await p.evaluate(()=>fake.end(60))
  assert.equal(await p.innerText('#lectureMode'),'本课结束')
  await p.selectOption('#lectureList','xys')
  await clicked('#lecturePlay')
@@ -213,7 +230,7 @@ try{
  await rt.evaluate(()=>sessionTest.speak('再详细讲讲'))
  await rt.locator('.reply').nth(1).waitFor()
  assert.match(await rt.locator('.reply').last().innerText(),/营失濡养/)
- await rt.evaluate(()=>{for(let i=0;i<20;i++)fake.end()})
+ await rt.evaluate(()=>fake.end(20))
  assert.match(await rt.innerText('#liveStatus'),/3 秒后/)
  await rt.evaluate(()=>sessionTest.speak('暂停讲课'))
  await rt.waitForTimeout(3200)
@@ -274,7 +291,7 @@ try{
  await click('#lastLesson')
  assert.equal(await student.innerText('#lectureText .current'),line)
  assert.deepEqual((await stored()).courses.LU.done,[])
- await student.evaluate(()=>{for(let i=0;i<40;i++)fake.end()})
+ await student.evaluate(()=>fake.end(40))
  await student.waitForSelector('#quizPanel .answers')
  await student.waitForFunction(()=>JSON.parse(localStorage.getItem('guanluo.learning.v1')).courses.LU.done.length===3)
  assert.deepEqual((await stored()).courses.LU.done,[1,2,3])
@@ -333,7 +350,7 @@ try{
  const retry=await answer(false)
  assert.notEqual(retry.index,3)
  await student.getByText('回听本节',{exact:true}).click()
- await student.evaluate(()=>{for(let i=0;i<10;i++)fake.end()})
+ await student.evaluate(()=>fake.end(10))
  await student.waitForSelector('#quizPanel .answers')
  assert.equal(await student.innerText('#quizPanel h3'),retry.prompt)
  await answer(true)

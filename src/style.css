@@ -419,6 +419,8 @@ dialog:has(#practice)::backdrop{background:#071119f5}
 #autoRead:before{content:'';border-radius:100%;width:6px;height:6px;background:currentColor}
 #speaker,#lectureList{flex:1;width:0}
 #voiceStop{color:var(--amber)!important}
+#voiceStop:not([hidden])+#voicePreview{display:none}
+#voiceStop,#voicePreview{flex:none}
 .program{padding:10px 13px 12px;margin-top:13px;border:1px solid #30525b;border-radius:14px;background:linear-gradient(120deg,#15313a,#10232f)}
 .programTitle{justify-content:space-between;min-height:27px}
 .programTitle strong{letter-spacing:1.2px;font-size:15px;font-weight:550}

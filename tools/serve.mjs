@@ -6,6 +6,7 @@ import {teach} from './tutor.mjs'
 import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
 import {manager} from './models.mjs'
+import {speechService} from '../speech/host.mjs'
 const port=Number(process.env.GUANLUO_PORT||4176)
 const address='127.0.0.1:'+port
 const model=process.env.GUANLUO_MODEL?.trim()
@@ -13,14 +14,16 @@ if(model&&(!/^[a-z0-9._:/-]+$/i.test(model)||/cloud/i.test(model)))throw Error('
 const raw=await readFile(new URL('../dist/index.html',import.meta.url),'utf8')
 const native=model==='apple-local'
 const models=await manager({force:process.env.GUANLUO_TEACHER==='1'})
+const speech=await speechService(address,models.token)
 const dictation=native&&await available()
 function page(){
- return raw.replace('<body>','<body data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-speech="'+(speech.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
   if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
+  if(req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
   if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&req.url==='/teach'))){
     const length=Number(req.headers['content-length'])
