@@ -1,0 +1,149 @@
+import {createCard} from './mediaCard.js'
+
+const $=id=>document.getElementById(id)
+const seconds=6
+const cancel=()=>new DOMException('已取消制作','AbortError')
+const availableFormats=['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp8','video/webm','video/mp4']
+function supported(){
+ if(!globalThis.MediaRecorder?.isTypeSupported||!HTMLCanvasElement.prototype.captureStream)return []
+ return availableFormats.filter(m=>MediaRecorder.isTypeSupported(m))
+}
+function photo(card){
+ card.paint()
+ return new Promise((resolve,reject)=>card.canvas.toBlob(blob=>blob?.size?resolve(blob):reject(Error('无法保存图片，请关闭其他窗口后重试。')),'image/png'))
+}
+
+async function record(card,signal,progress){
+ const formats=supported()
+ if(!formats.length)throw Error('当前浏览器不支持视频导出，请改用海报。')
+ card.paint()
+ const stream=card.canvas.captureStream(24)
+ let recorder,frame,timeout,error
+ try{
+   for(const mimeType of formats){
+     try{recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:4800000});break}catch{}
+   }
+   if(!recorder)throw Error('无法启用本机视频编码，请改用海报。')
+   const parts=[]
+   return await new Promise((resolve,reject)=>{
+     let start,last=-Infinity,count=0,done=false
+     function finish(reason){
+       if(done)return
+       done=true;error=reason
+       cancelAnimationFrame(frame)
+       if(recorder.state!=='inactive')recorder.stop()
+       if(reason)reject(reason)
+     }
+     const stop=()=>finish(cancel())
+     const draw=now=>{
+       if(done)return
+       if(signal.aborted||document.hidden)return stop()
+       start??=now
+       const t=Math.min(1,(now-start)/(seconds*1000))
+       if(now-last>=1000/24||t>=1){
+         try{
+           card.paint(t,true)
+           progress(t)
+           last=now;count++
+         }catch(e){return finish(e)}
+       }
+       if(t>=1){
+         if(count<6)return finish(Error('当前设备生成的帧数太少，请改用海报。'))
+         return finish()
+       }
+       frame=requestAnimationFrame(draw)
+     }
+     recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+     recorder.onerror=()=>finish(Error('本机视频编码中断，请改用海报。'))
+     recorder.onstop=()=>{
+       if(error||signal.aborted)return reject(error||cancel())
+       if(!done||!parts.length)return reject(Error('短视频未能完整生成。'))
+       resolve(new Blob(parts,{type:recorder.mimeType||parts[0].type}))
+     }
+     signal.addEventListener('abort',stop,{once:true})
+     timeout=setTimeout(()=>{
+       const problem=Error('短视频生成超时，请重试或改用海报。')
+       finish(problem)
+       reject(problem)
+     },30000)
+     recorder.start()
+     frame=requestAnimationFrame(draw)
+   })
+ }finally{
+   clearTimeout(timeout)
+   cancelAnimationFrame(frame)
+   if(recorder&&recorder.state!=='inactive')recorder.stop()
+   for(const track of stream.getTracks())track.stop()
+ }
+}
+
+export function setupMedia({lens,getItem,getLink}){
+ const root=$('sceneMedia'),panel=$('mediaOutput'),status=$('mediaStatus')
+ const poster=$('makePoster'),video=$('makeVideo'),save=$('saveMedia'),stop=$('cancelMedia')
+ const image=$('posterView'),movie=$('movieView'),bar=$('recordBar')
+ const formats=supported()
+ let job,fileUrl
+ video.disabled=!formats.length
+ const hint=formats.length?'海报为 1080 × 1440。短视频为无声环绕镜头，仅录制图谱画面。':'当前浏览器不支持本机视频编码，仍可生成高清海报。'
+ function reset(){
+   job?.abort();job=null
+   panel.hidden=stop.hidden=bar.hidden=true
+   image.removeAttribute('src')
+   if(movie.hasAttribute('src')){movie.pause();movie.removeAttribute('src');movie.load()}
+   save.removeAttribute('href')
+   if(fileUrl){URL.revokeObjectURL(fileUrl);fileUrl=null}
+   poster.disabled=false;video.disabled=!formats.length
+   status.textContent=hint
+ }
+ async function make(animated){
+   reset()
+   const item=getItem()
+   if(!item)return
+   const token=job=new AbortController()
+   const signal=token.signal
+   poster.disabled=video.disabled=true
+   stop.hidden=false
+   bar.hidden=!animated;bar.value=0
+   status.textContent=animated?'正在渲染三维短视频，请保持本页可见…':'正在渲染高清海报…'
+   root.scrollIntoView({block:'nearest'})
+   let card
+   try{
+     await new Promise(resolve=>requestAnimationFrame(resolve))
+     if(signal.aborted)return
+     card=createCard(lens,item,getLink(),animated?720:1080)
+     const blob=animated?await record(card,signal,t=>{bar.value=t}):await photo(card)
+     if(signal.aborted)return
+     const ext=animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
+     fileUrl=URL.createObjectURL(blob)
+     image.hidden=animated;movie.hidden=!animated
+     const preview=animated?movie:image
+     preview.src=fileUrl
+     save.href=fileUrl
+     save.download='观络-'+item.label.replace(/[^a-zA-Z0-9+\u3400-\u9fff]/g,'').slice(0,34)+'.'+ext
+     save.textContent='保存 '+ext.toUpperCase()
+     panel.hidden=false
+     status.textContent=(animated?'720 × 960 · 6 秒 · 无声':'1080 × 1440 · 高清海报')+' · '+(blob.size/1048576).toFixed(2)+' MiB'
+     panel.scrollIntoView({block:'nearest'})
+   }catch(e){
+     if(!signal.aborted)status.textContent=e.name==='AbortError'?'已取消制作。':e.message||'制作失败，请重试。'
+   }finally{
+     card?.dispose()
+     if(token===job){
+       job=null;poster.disabled=false;video.disabled=!formats.length
+       stop.hidden=bar.hidden=true
+     }
+   }
+ }
+ function abort(){
+   if(!job)return
+   reset()
+   status.textContent='制作已取消，没有生成或下载文件。'
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)abort()})
+ window.addEventListener('pagehide',reset)
+ $('atlas').addEventListener('webglcontextlost',abort)
+ stop.onclick=abort
+ poster.onclick=()=>make(false)
+ video.onclick=()=>make(true)
+ return {reset}
+}

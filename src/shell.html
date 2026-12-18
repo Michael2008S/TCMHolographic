@@ -181,6 +181,16 @@
     </div>
    </div>
    <label id="localHostChoice" hidden><input type="checkbox">使用当前 HTTPS 站点的路径</label>
+   <section id="sceneMedia" aria-label="制作科普图卡">
+    <div class="shareControls"><button id="makePoster">生成海报</button><button id="makeVideo">制作 6 秒短视频</button><button id="cancelMedia" hidden>取消</button></div>
+    <small id="mediaStatus" role="status"></small>
+    <progress id="recordBar" hidden aria-label="视频生成进度" value="0" max="1"></progress>
+    <div id="mediaOutput" hidden>
+      <img id="posterView" hidden alt="当前场景的科普海报预览">
+      <video id="movieView" hidden controls playsinline muted aria-label="无声三维短视频预览"></video>
+      <a id="saveMedia" download>保存到本机</a>
+    </div>
+   </section>
    <p id="shareHelp"></p>
   </div>
   <p>只分享图谱目录中的对象，不含提问、笔记、语音或密钥。科普示意待审，不能用于诊疗或针刺定位。</p>

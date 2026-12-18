@@ -1,3 +1,4 @@
+import {captureLens} from './captureLens.js'
 import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
 import {routeLayers} from './transparency.js'
@@ -718,5 +719,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const lift=(h-available-(tray?32:80))/2*scale
     fly(V(.555+tray*scale/2,.085-lift,.02),zoom)
   }
-  return {graphics,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function lens(width,height){
+    if(waiting)throw Error('局部模型尚未就绪，请先完成下载或修复缓存。')
+    if(tween)throw Error('镜头正在移动，请稍后重试。')
+    if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请恢复后重试。')
+    return captureLens(renderer,scene,cam,control.target,width,height)
+  }
+  return {graphics,lens,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

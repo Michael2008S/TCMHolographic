@@ -1,0 +1,113 @@
+import {drawQr} from './localQr.js'
+import {parseScene} from './shareLink.js'
+import {channels} from './routes.js'
+import {catalog,rhythmTitle} from './structures.js'
+import {title} from './storyboard.js'
+import {readings} from './readings.js'
+
+const names=new Map(catalog.map(([key,name])=>[key,name]))
+const intro={
+ '心肺与胸廓':'对照胸廓、膈肌与肺轮廓的起伏',
+ '气道与膈肌':'观察气道分支和膈肌的位置',
+ '心脏与动脉':'观察心脏与动脉亮带的节律示意'
+}
+// Generate all visible text from the same public tokens used by the QR.
+// Never append text from an input field or an AI response.
+export function cardCopy(hash){
+ const s=parseScene(hash)
+ if(!s)throw Error('该场景不能导出。')
+ const base={label:s.label,category:'身体探索',detail:'从人体表面进入内部结构',note:'转动模型，从头面、胸腹、手足中选一处，逐层观察。'}
+ if(s.kind==='route'){
+   const r=channels[s.id],i=s.point
+   const labels=r.points
+   const neighbours=[labels[i-1],labels[i+1]].filter(Boolean).map(v=>v.name+' '+v.id)
+   return {...base,category:i===null?'经脉循行':'经穴图谱',detail:i===null?'经脉体表路线 · 共 '+labels.length+' 个标注':r.name+' · 第 '+(i+1)+' 个标注',
+     note:i===null?'从'+labels[0].name+'到'+labels.at(-1).name+'，沿编号顺序阅读。':'同经相邻标注有'+neighbours.join('、')+'。'}
+ }
+ if(s.kind==='parts'){
+   const visible=s.ids.slice(0,4).map(id=>names.get(id)).join('、')+(s.ids.length>4?'等':'')
+   return {...base,category:s.slice?'局部剖面':'人体结构',detail:intro[rhythmTitle(s.ids)]||'解剖参照 · '+s.ids.length+' 个结构',
+     note:s.slice?'沿'+({x:'左右',y:'上下',z:'前后'})[s.slice.axis]+'方向切入 '+s.slice.depth+'%，深度按模型范围计算。':'所选图层包括'+visible+'。'}
+ }
+ if(s.steps)return {...base,category:'三维漫游',detail:title(s.steps[s.index]),note:'打开场景可以从这一镜继续，转动人体查看细节。'}
+ if(s.kind==='reading')return {...base,category:'原典对读',detail:'《灵枢·经脉》 · 转录待校',note:readings.find(r=>r.key===s.reading.key).hint}
+ if(s.kind==='hour')return {...base,category:'十二时辰',detail:'对照传统时辰与图谱路线',note:'时间轴用于比较传统说法，不能据此推断健康状态。'}
+ if(s.kind==='all')return {...base,category:'经络总览',detail:'传统经脉的体表路线示意',note:'彩线区分不同经脉，亮点标示阅读先后。'}
+ if(s.xray)return {...base,category:'分层透视',detail:'从体表到内部结构',note:'切换图层，对照模型中的前后位置。'}
+ return base
+}
+
+const serif='"Songti SC","Noto Serif CJK SC","SimSun",serif'
+const sans='"PingFang SC","Microsoft YaHei",sans-serif'
+const teal='#86e5d4',gold='#ffd59a',white='#effaf8'
+export function createCard(lensFactory,item,link,width){
+ const copy=cardCopy(item.hash)
+ const canvas=document.createElement('canvas')
+ const scale=width/1080
+ canvas.width=width;canvas.height=1440*scale
+ const ctx=canvas.getContext('2d',{alpha:false})
+ ctx.scale(scale,scale)
+ const qr=drawQr(document.createElement('canvas'),link,Math.round(234*scale))
+ const lens=lensFactory(width,Math.round(828*scale))
+ function text(line,x,y,size,color,limit,weight=500,font=sans){
+   ctx.fillStyle=color
+   ctx.font=weight+' '+size+'px '+font
+   while(ctx.measureText(line).width>limit&&size>23)ctx.font=weight+' '+(--size)+'px '+font
+   ctx.fillText(line,x,y,limit)
+ }
+ function stroke(x,y,endX,endY,color){
+   ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(endX,endY);ctx.stroke()
+ }
+ const orbit=new Path2D()
+ for(let k=0;k<96;k++){
+   const angle=k*Math.PI/48,x=Math.cos(angle),y=Math.sin(angle)
+   const radius=k%8?365:351
+   orbit.moveTo(540+radius*x,414+radius*y)
+   orbit.lineTo(540+371*x,414+371*y)
+ }
+ function paint(progress=0,video=false){
+   const angle=video ? .34*Math.sin(progress*2*Math.PI):0
+   const model=lens.frame(angle)
+   ctx.fillStyle='#07161e'
+   ctx.fillRect(0,0,1080,1440)
+   ctx.save()
+   ctx.translate(66,34);ctx.scale(1.52,1.52)
+   ctx.strokeStyle=teal;ctx.lineWidth=1.9;ctx.lineJoin='round';ctx.lineCap='round'
+   ctx.stroke(new Path2D('M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2Z M20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7'))
+   ctx.restore()
+   text('观络',144,82,47,white,123,600,serif)
+   stroke(268,46,268,86,'#477077')
+   text(copy.category,298,78,29,teal,368)
+   text('待审科普',858,77,29,gold,170)
+   text(copy.label,65,205,74,white,952,600,serif)
+   ctx.save()
+   ctx.translate(0,240)
+   const glow=ctx.createRadialGradient(540,408,72,540,414,540)
+   glow.addColorStop(0,'#16424a');glow.addColorStop(1,'#07161e')
+   ctx.fillStyle=glow;ctx.fillRect(0,0,1080,828)
+   ctx.lineWidth=1.4;ctx.strokeStyle='#347576'
+   ctx.stroke(orbit)
+   ctx.beginPath();ctx.arc(540,414,353,0,Math.PI*2);ctx.strokeStyle='#47878b49';ctx.stroke()
+   // WebGL's first row is the lower edge of the viewport.
+   ctx.translate(0,828);ctx.scale(1,-1)
+   ctx.drawImage(model,0,0,1080,828)
+   ctx.restore()
+   stroke(64,240,1016,240,'#45686a')
+   stroke(64,1068,1016,1068,'#45686a')
+   if(video){
+     ctx.lineWidth=4;stroke(64,1068,64+952*progress,1068,teal);ctx.lineWidth=1
+   }
+   text(copy.detail,64,1135,38,gold,693,600,serif)
+   text(copy.note,64,1195,28,white,692)
+   text('扫码打开图谱中的这一幕  →',64,1264,27,teal,650)
+   const qrWidth=Math.round(211*scale)
+   ctx.save();ctx.resetTransform()
+   ctx.imageSmoothingEnabled=false
+   ctx.drawImage(qr,width-qrWidth-Math.round(64*scale),Math.round(1091*scale),qrWidth,qrWidth)
+   ctx.restore()
+   text('模型及动画为科普示意，位置与内容待复核。请勿用于诊疗或针刺定位。',64,1334,24,'#f0cda1',955)
+   text('BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化、配准',64,1374,23,'#adbec5',955)
+   text('表面 MakeHuman  ·  经穴编号 GB/T 12346—2021  ·  creativecommons.org/licenses/by/4.0/',64,1411,23,'#adbec5',955)
+ }
+ return {canvas,paint,dispose(){lens.dispose();canvas.width=canvas.height=1}}
+}

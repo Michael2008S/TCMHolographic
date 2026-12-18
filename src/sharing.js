@@ -1,16 +1,19 @@
+import {setupMedia} from './sceneMedia.js'
 import {describeShare,parseScene,shareBase,publicAtlas,readSharedText} from './shareLink.js'
 import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast}){
+export function setupSharing({capture,pause,apply,toast,lens}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const local=shareBase(location.href)
  const choice=$('localHostChoice'),useHost=choice.querySelector('input')
  const current=location.protocol==='https:'&&location.origin+location.pathname===publicAtlas
  let item
+ const media=setupMedia({lens,getItem:()=>item,getLink:()=>url.value})
  const message=text=>{status.textContent=text}
  function render(){
+   media.reset()
    const site=useHost.checked?local:publicAtlas
    url.value=site+item.hash
    qr.hidden=false
@@ -39,7 +42,7 @@ export function setupSharing({capture,pause,apply,toast}){
  }
  $('shareScene').onclick=open
  $('closeShare').onclick=()=>modal.close()
- modal.addEventListener('close',()=>{input.value='';url.value='';item=null})
+ modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';item=null})
  $('copyScene').onclick=async()=>{
    try{
      await navigator.clipboard.writeText(url.value)

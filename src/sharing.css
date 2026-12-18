@@ -41,3 +41,14 @@
  #shareLabel{text-align:center;font-size:16px;margin-bottom:8px}
  #sceneShare .dialogHead{padding-block:6px}
 }
+#sceneMedia{border-top:1px solid #2c4651;margin-top:14px;padding-top:4px;scroll-margin:65px}
+#sceneMedia .shareControls{flex-wrap:wrap}
+#sceneMedia button{flex:auto}
+#sceneMedia #makePoster{background:#173b3d}
+#sceneMedia #cancelMedia{color:var(--amber)}
+#recordBar{width:100%;accent-color:var(--jade)}
+#mediaOutput{text-align:center;padding:10px 0;scroll-margin-top:68px}
+#mediaOutput :is(img,video){display:block;max-height:52dvh;max-width:100%;margin:auto;border:1px solid #366068;border-radius:12px;aspect-ratio:3/4}
+#saveMedia{min-height:44px;margin:10px auto 2px;width:min(100%,320px);color:#201e17;font-weight:600;background:var(--amber);text-decoration:none;border-radius:10px}
+#saveMedia:hover{background:#ffe5bd}
+@media(max-height:460px){#mediaOutput :is(img,video){max-height:45dvh}}

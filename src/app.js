@@ -1406,7 +1406,7 @@ function displayShared(s){
   toast('已打开 · '+s.label)
 }
 const sharing=setupSharing({
-  capture:()=>captureVisit(true),apply:displayShared,toast,
+  capture:()=>captureVisit(true),apply:displayShared,toast,lens:(w,h)=>visual.lens(w,h),
   pause(){guide.stop();setPlaying(false);showcase.pause(true);toggleLayers(false)}
 })
 const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
