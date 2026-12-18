@@ -173,7 +173,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     reset()
     // The expanded homepage collapses to a viewer plus sidebar. Preserve a
     // selected excerpt's close-up through that first ResizeObserver callback.
-    if(mode==='route'&&selection&&!$('reading').hidden)focusPoint(selection.i,selection.side)
+    if(mode==='route'&&selection&&(!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
   function fly(target,zoom){
@@ -464,8 +464,8 @@ export async function createScene(pick,pickOrgan,pickRoute){
     cam.updateProjectionMatrix()
     need()
   }
-  function render(now){
-    if(live&&!paused&&!document.hidden&&now-lastPulse>=32){
+  function render(now,hold=false){
+    if(live&&!hold&&!paused&&!document.hidden&&now-lastPulse>=32){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
       lastPulse=now
       pose()

@@ -19,6 +19,7 @@ import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
+import {projector} from './storyboard.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
 import {commandPanel} from './commands.js'
@@ -445,6 +446,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  if(!directing&&showcase.active)showcase.stop()
   layers.slice=null
   $('linkFocus').hidden=true
   walks.leave()
@@ -572,7 +574,8 @@ function tick(now){
     seek(loop?t%1:t,true)
   }
   if(playing&&following()&&!document.hidden)visual.follow(now)
-  visual.render(now)
+  showcase.tick(delta)
+  visual.render(now,showcase.paused)
   requestAnimationFrame(tick)
 }
 function dialog(title,html){
@@ -944,7 +947,51 @@ commandPanel(action=>{
  layers.xray=action==='关闭'?null:levels(action==='透视'?'综合透视':action)
  sync()
 },()=>{guide.stop();tutor.interrupt();tutor.stopMic()})
-setupPocket({openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+let directing=false
+const showcase=projector({
+ enter(step){
+   directing=true
+   try{
+     focusViewer(true)
+     layers.xray=null
+     const {kind,id}=step
+     if(kind==='route'){
+       go(id)
+       if(route.organ)linkOrgan(true)
+     }else if(kind==='point'){
+       const [,channel,index,side]=nodes.get(id).action
+       go(channel,index,side,'图谱定位')
+     }else{
+       dissect(id==='chest'?['heart','lungs','diaphragm','airway']:id==='lungs'?selected(4):[id])
+       if(kind==='slice'){
+         layers.slice={axis:step.axis||'z',depth:25}
+         paintAnatomy();sync()
+       }
+       if(step.view)visual.portrait(step.view)
+     }
+     $('toast').hidden=true
+   }finally{directing=false}
+ },
+ draw(step,t){
+   if(step.kind==='route')seek(t,true)
+   if(step.kind==='slice'){
+     const depth=Math.round(25+50*Math.sin(Math.PI*t))
+     if(layers.slice.depth!==depth){layers.slice.depth=depth;sync()}
+   }
+ },
+ toggle(paused){$('atlas').setAttribute('aria-busy',String(!paused))},
+ leave(){
+   $('atlas').removeAttribute('aria-busy')
+   focusViewer(false)
+   if(layers.slice)paintAnatomy()
+ }
+})
+document.addEventListener('keydown',e=>{
+ if(!showcase.active)return
+ if(e.key==='Escape')showcase.stop()
+ if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('projectPause').click()}
+},true)
+setupPocket({playPlan:steps=>showcase.start(steps),openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{

@@ -1,3 +1,4 @@
+import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
 import {nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
 import {normalize,parseQuery} from './knowledge.js'
@@ -101,7 +102,7 @@ function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({openConcept,explore,graphEvidence,pause}){
+export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
@@ -145,19 +146,32 @@ export function setupPocket({openConcept,explore,graphEvidence,pause}){
   if(!q.trim())return
   stopMic();reader.stop();status.textContent=''
   const a=respond(q,prior)
+  const plan=storyboard(q,a.notice?(/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))?prior:null):a)
+  const demoOnly=a.notice&&plan.length
   if(lastQuestion){
    const turn=add(turns,'article','')
    add(turn,'b',lastQuestion);add(turn,'p',reply)
    if(turns.childElementCount>7)turns.firstElementChild.remove()
   }
-  lastQuestion=a.notice?'未匹配或超出图谱范围的问题':q
-  reply=summary(a)
+  lastQuestion=a.notice&&!demoOnly?'未匹配或超出图谱范围的问题':q
+  reply=demoOnly?'准备好 '+plan.length+' 个镜头。'+plan.map(title).join('，然后')+'。':summary(a)
   $('readReply').hidden=false
   out.replaceChildren()
   add(out,'div',lastQuestion).className='questionBubble'
   requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
   input.value=''
   input.blur()
+  if(plan.length){
+    const box=add(out,'div','')
+    box.className='planCard'
+    add(box,'small',plan.map(title).join(' → '))
+    add(box,'button','播放三维演示',()=>{modal.close();playPlan(plan)}).id='playPlan'
+    if(demoOnly){
+      const focus=conceptId(plan[0])
+      prior=focus?answer(nodes.get(focus).name):null
+      return
+    }
+  }
   if(a.notice){prior=null;add(out,'p',a.notice);return}
   prior=a
   add(out,'p',reply).className='pocketReply'
@@ -180,7 +194,7 @@ export function setupPocket({openConcept,explore,graphEvidence,pause}){
   if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
- for(const q of ['中府属于哪条经','肺经的支脉','肺与大肠的关系'])add($('pocketExamples'),'button',q,()=>show(q))
+ for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
  $('pocketClear').onclick=()=>{stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}

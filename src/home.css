@@ -301,3 +301,13 @@ body:not(.home) #vitals{bottom:62px}
 body:not(.focusViewer) #linkFocus{display:none}
 #linkFocus{position:absolute;right:12px;top:171px;min-height:42px;border-radius:20px;padding:0 12px;background:#112630;border:1px solid #426468;color:var(--jade);font-size:13px}
 #linkFocus[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.planCard{background:#143337;border:1px solid #315f62;padding:12px;border-radius:14px;margin:10px 0}
+.planCard small{display:block;line-height:1.65;margin-bottom:8px}
+#pocket #playPlan,#projectPause{background:var(--jade);color:#042127}
+.projecting #viewer :is(#guideVoice,#guideCaption,#closeViews,#vitals,#motion,#layerBtn,#tools,#cinema,#hint,#leaveFocus,#linkFocus,.axis){display:none}
+#projection{position:absolute;z-index:8;bottom:14px;left:50%;transform:translateX(-50%);width:min(92%,410px);padding:12px 14px;border-radius:18px;background:#0c222cf5;border:1px solid #39606a;text-align:center}
+#projection strong{color:var(--jade);font-size:16px}
+#projection small{display:block;font-size:12px;color:#b0c5cf;margin:4px auto 10px}
+#projection div{display:flex;gap:6px}
+#projection button{flex:1;height:42px;background:#1b3944;border-radius:12px;font-size:14px}
+#projection button:disabled{opacity:.45}
