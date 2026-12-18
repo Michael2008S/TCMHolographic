@@ -1,3 +1,26 @@
+# Dependencies, local inference cache and model weights
 node_modules/
 .work/
+*.gguf
+*.gguf.part
+*.safetensors
+
+# Rebuild with npm run build. The screenshots in dist are README assets.
+/dist/index.html
+coverage/
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# macOS and editors
 .DS_Store
+.idea/
+*.swp
