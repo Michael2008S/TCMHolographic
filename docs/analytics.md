@@ -11,7 +11,7 @@
 GUANLUO_GA4_ID=G-XXXXXXXXXX GUANLUO_GA4_SITES=https://atlas.example.org/,https://mirror.example.org/atlas/ npm run build:site
 ```
 
-观络官方站点为 https://michael2008s.github.io/TCMHolographic/ 、https://guanluo-340ytzin.edgeone.dev/ 和 https://guanluo.vercel.app/ 。仅首页、index.html 和 atlas.html 启用。域名列表不包括其他预览子域名。三个站点需分别部署构建产物，授权列表不改变 DNS，也不共享身份标识。
+观络官方站点为 https://michael2008s.github.io/TCMHolographic/ 、https://guanluo-340ytzin.edgeone.dev/ 、https://guanluo.vercel.app/ 、https://guanluo.dpdns.org/ 和 https://www.guanluo.dpdns.org/ 。仅首页、index.html 和 atlas.html 启用。域名列表不包括其他预览子域名。新域名和 www 共用 EdgeOne 产物。裸域名 301 跳转时以最终页面的 www 主机名计数，周报不把跳转当成另一次访问。授权列表不改变 DNS，也不共享身份标识。
 
 观络官方站点的公开衡量 ID 为 `G-ZGDM9XL78C`。重新发布该站点使用 `GUANLUO_GA4_ID=G-ZGDM9XL78C npm run build:site`，同时部署 ga.html 和 sw.js。验证时应检查真实的 /g/collect 请求及实时报告，确认每个页面只产生一次 page_view，且页面地址不含 ga.html。
 
@@ -37,7 +37,7 @@ GUANLUO_GA4_ID=G-ZGDM9XL78C node tools/site.mjs
 node tests/analytics-domains.mjs
 ```
 
-多域名测试仅使用拦截的浏览器请求，覆盖三个官方地址和一个未授权镜像。可设置 GUANLUO_TEST_TAG 指向可信的 Google 标签脚本本地缓存，验证批量采集请求中的每个事件字段，不向线上媒体资源发送测试数据。
+多域名测试仅使用拦截的浏览器请求，覆盖五个官方地址和一个未授权镜像。可设置 GUANLUO_TEST_TAG 指向可信的 Google 标签脚本本地缓存，验证批量采集请求中的每个事件字段，不向线上媒体资源发送测试数据。
 
 ## 建立漏斗
 

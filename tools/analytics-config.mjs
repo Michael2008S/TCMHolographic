@@ -1,6 +1,12 @@
 import {primarySite} from '../src/analyticsSites.js'
 export const officialId='G-ZGDM9XL78C'
-export const officialSites=[primarySite,'https://guanluo-340ytzin.edgeone.dev/','https://guanluo.vercel.app/']
+export const officialSites=[
+ primarySite,
+ 'https://guanluo-340ytzin.edgeone.dev/',
+ 'https://guanluo.vercel.app/',
+ 'https://guanluo.dpdns.org/',
+ 'https://www.guanluo.dpdns.org/'
+]
 
 export function measurementId(raw=''){
  const id=raw.trim()

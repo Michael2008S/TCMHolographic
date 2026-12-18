@@ -1,0 +1,3 @@
+{
+  "ignoreCommand": "git log -1 --format=%s | grep -Fq '[edgeone-ga4-only]'"
+}
