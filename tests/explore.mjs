@@ -14,6 +14,23 @@ try{
  await p.waitForSelector('#loading',{state:'hidden'})
  await p.waitForTimeout(800)
  await p.screenshot({path:'.work/home-laptop.png'})
+ for(const [width,height] of [[1400,868],[900,618],[1280,720]]){
+   await p.setViewportSize({width,height})
+   await p.waitForTimeout(180)
+   const button=await p.locator('#tourHome').boundingBox()
+   const ask=await p.locator('#askBox').boundingBox()
+   assert(button.y+button.height<ask.y,'循行入口应完整可见 '+width)
+   assert(await p.locator('#tourHome').evaluate(b=>{
+     const {x,bottom,width}=b.getBoundingClientRect()
+     return b.contains(document.elementFromPoint(x+width/2,bottom-2))
+   }))
+ }
+ await click('#regionList summary')
+ await click('#regionList [data-region=hand]')
+ assert(await p.locator('.atlasTabs').isVisible())
+ await click('#home')
+ assert(!await p.locator('#regionList').evaluate(e=>e.open))
+ await p.waitForTimeout(620)
  const position=()=>p.locator('#pins [data-region=hand]').boundingBox()
  const start=await position()
  await click('#minus')

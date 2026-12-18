@@ -19,6 +19,10 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
 #discover>small{display:block;font-size:12px;letter-spacing:3px;color:var(--jade);margin:6px 0 9px}
 #discover>h2{font:600 27px/1.45 var(--serif);letter-spacing:1px}
 #discover>p,#insight p{color:#aac0cb;font-size:13px;line-height:1.8;margin:7px 0}
+#regionList{margin:0 0 20px;border-bottom:1px solid var(--line)}
+#regionList summary{padding:13px 0;cursor:pointer;color:#b7ced4;font-size:13px}
+#regionList summary:hover{color:var(--jade)}
+#discover .regions{margin:0 0 15px}
 .regions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:21px 0 30px}
 .regions button{justify-content:flex-start;text-align:left;background:linear-gradient(135deg,#17333c,#11232c);padding:15px 12px;gap:12px;border:1px solid #2c4853;border-radius:12px;font-size:16px}
 .regions svg{color:var(--jade)}
@@ -28,7 +32,7 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
 #stories{margin:9px 0 22px}
 #stories button,#savedList button{width:100%;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);min-height:46px;text-align:left}
 #stories svg{color:#78929d}
-#tourHome{width:100%;height:44px;background:var(--jade);color:#0a292b;font-weight:600;border-radius:10px}
+#tourHome{margin-top:12px;width:100%;height:44px;background:var(--jade);color:#0a292b;font-weight:600;border-radius:10px}
 #tourHome:hover{background:#aff0df}
 #insight{padding:15px 17px;margin-bottom:18px;background:#153239;border-radius:12px;border:1px solid #27525b}
 #insight strong{color:#a2f2e5;font-size:16px}

@@ -33,10 +33,12 @@ export function exploration({go,dissect,selected,icon}){
  $('pins').innerHTML=regions.map(([id,name,,,pos,west])=>
    `<button data-region="${id}" data-xyz="${pos}" data-west="${west}" aria-label="观察${name}"><span>${name}</span></button>`).join('')
  panel.innerHTML=`<small>身体地图</small><h2>想从哪里看起？</h2>
- <p>点选模型上的光点，或选一个部位放大看。</p>
+ <p>点亮身体上的光点，放大观察局部结构。</p>
+ <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>
+ <details id="regionList"><summary>按部位查找</summary>
  <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div>
- <div class="sectionHead"><h2>好奇一问</h2><button id="shuffle">${icon('rotate',16)} 换一组</button></div><div id="stories"></div>
- <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>`
+ </details>
+ <div class="sectionHead"><h2>好奇一问</h2><button id="shuffle">${icon('rotate',16)} 换一组</button></div><div id="stories"></div>`
  let offset=0
  function list(){
    $('stories').innerHTML=[0,1,2].map(n=>{
@@ -73,6 +75,8 @@ export function exploration({go,dissect,selected,icon}){
  }
  function home(){
    go('all')
+   $('regionList').open=false
+   $('info').scrollTop=0
    document.body.classList.add('home')
    $('home').setAttribute('aria-current','page')
    $('headline').textContent='身体探索'
