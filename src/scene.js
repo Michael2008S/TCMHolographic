@@ -324,8 +324,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
         t.tick(0)
       }
     }
-    body.material.uniforms.full.value=dissect||added||all||herbal?1:0
-    body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
+    const comparing=!!options.extra?.length
+    body.material.uniforms.full.value=dissect||added||all||herbal||comparing?1:0
+    // Temporary overlays from an interruption are drawn behind the skin.
+    // Use the same opacity ceiling as a close-up without changing preferences.
+    body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:comparing?Math.min(.24,options.skin,options.opacity):options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
     live=home||mode==='anatomy'&&!options.plate&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
     $('vitals').hidden=!live
     lastPulse=0
@@ -338,7 +341,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     plateBox=organs.plate.update(kind==='anatomy'&&options.plate,reduced.matches)
     surface.visible=!plateBox
     pose()
-    setAnatomy(options.xray?'anatomy':kind,dissect||options.overlay||options.xray?{}:options)
+    setAnatomy(options.xray?'anatomy':kind,dissect||comparing||options.overlay||options.xray?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode||(!!options.fork&&key==='branch')
     for(const path of paths)path.visible=visibleRoutes.includes('LU')
     for(const beam of targets)beam.visible=mode==='route'&&!added
