@@ -1,3 +1,4 @@
+import {limbFor} from './limbs.js'
 import {catalog,entries,groups,systems} from './organs.js'
 import {swatches,breakdown,segments} from './segments.js'
 
@@ -25,7 +26,7 @@ export function anatomyPanel(l) {
  const pills=systems.map(([name,list],i)=>'<button data-sys="'+i+'" aria-pressed="'+(system?.[0]===name)+'">'+name+'</button>').join('')
  const rows=catalog.map(([key,name,color])=>'<button class="tissue" data-organ="'+key+'" aria-pressed="'+keys.includes(key)+'"><i style="background:'+color+'"></i>'+name+'</button>').join('')
  return {title,html:'<div class="atlasTabs">'+pills+'</div><div class="heroRow"><h3>'+title+'</h3><button id="mix" aria-pressed="'+l.mix+'">'+(l.mix?'多选已开':'多选叠加')+'</button></div>'+
- (keys.every(k=>['hands','palm','feet','sole'].includes(k))?'<button id="changeSide" class="atlasLink related">人体'+(l.closeSide==='R'?'右':'左')+'侧特写　⇄　切换侧别</button>':'')+
+ (limbFor(keys)?'<button id="changeSide" class="atlasLink related">人体'+(l.closeSide==='R'?'右':'左')+'侧特写　⇄　切换侧别</button>':'')+
  `<section class="sliceBox"><button id="sliceBtn" aria-pressed="${!!l.slice}">${l.slice?'退出剖面':'局部剖面'}</button>
  <button id="plateBtn" aria-pressed="false">${id&&!segments(id).length?'单独观察':'结构拆解'}</button>
  ${keys.some(k=>['arteries','airway'].includes(k))?'<button id="enterTube">内部漫游</button>':''}

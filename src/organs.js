@@ -1,3 +1,4 @@
+import {limbFor} from './limbs.js'
 import {passagePlayer} from './passagePlayer.js'
 import {disassembly} from './disassembly.js'
 import {tissue} from './transparency.js'
@@ -41,6 +42,16 @@ export async function createOrgans(scene){
    geometry.setIndex(new T.BufferAttribute(new Uint32Array(data.buffer,data.byteOffset+g.facesOffset,g.indices),1))
    geometry.computeVertexNormals()
    geometry.computeBoundingBox()
+   // One mesh holds both limbs. Cache per-side extents once, outside the
+   // slider/render loop, so the depth never traverses the gap between hands.
+   if(limbFor([id])){
+     const boxes=geometry.userData.sides={L:new T.Box3(),R:new T.Box3()},v=new T.Vector3()
+     const position=geometry.getAttribute('position')
+     for(let i=0;i<position.count;i++){
+       v.fromBufferAttribute(position,i)
+       boxes[v.x<0?'R':'L'].expandByPoint(v)
+     }
+   }
    const mat=new T.ShaderMaterial({
      uniforms:{wave:{value:new T.Vector3(geometry.boundingBox.min.y,geometry.boundingBox.max.y,-1)},accent:{value:new T.Color()},section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
      transparent:true,side:T.DoubleSide,forceSinglePass:true,
@@ -73,9 +84,16 @@ export async function createOrgans(scene){
    plane.set(0,0,0,-1)
    if(mode==='anatomy'&&l.slice&&!l.xray){
      const {axis,depth}=l.slice,box=new T.Box3()
-     for(const key of l.selected)box.union(bounds(key))
-     plane[axis]=1
-     plane.w=-T.MathUtils.lerp(box.max[axis],box.min[axis],depth/100)
+     const local=limbFor(l.selected),side=l.closeSide==='R'?'R':'L'
+     for(const key of l.selected){
+       const geometry=parts[key].geometry
+       box.union(local?geometry.userData.sides[side]:geometry.boundingBox)
+     }
+     // On either limb start at the outside and cut toward the midline.
+     const reverse=local&&axis==='x'&&side==='R'
+     plane[axis]=reverse?-1:1
+     const t=depth/100
+     plane.w=reverse?T.MathUtils.lerp(box.min.x,box.max.x,t):-T.MathUtils.lerp(box.max[axis],box.min[axis],t)
    }
    const live=mode==='vitals'
    const link=mode==='relations'||mode==='simulation'

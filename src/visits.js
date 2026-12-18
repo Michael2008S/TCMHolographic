@@ -1,5 +1,6 @@
 // A visit never contains a query, generated prose, speech, HTML or a URL.
 // Rebuild every nested value from the same catalog used by the viewer.
+import {limbFor} from './limbs.js'
 import {cleanExhibit,exhibitTitle,exhibitKey} from './exhibits.js'
 import {validView} from './viewState.js'
 import {channels,codes} from './routes.js'
@@ -118,7 +119,7 @@ export function cleanVisits(value){
 }
 export const emptyVisits=()=>({version:1,saved:[],recent:[]})
 function limbSide(a){
- return !a.plate&&a.selected.every(k=>['hands','palm','feet','sole'].includes(k))?(a.closeSide==='R'?'右侧':'左侧'):''
+ return !a.plate&&limbFor(a.selected)?(a.closeSide==='R'?'右侧':'左侧'):''
 }
 export function visitKey(s){
  if(s.exhibit)return exhibitKey(s.exhibit)

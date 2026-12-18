@@ -1,3 +1,4 @@
+import {limbFor} from './limbs.js'
 import {routeLayers} from './transparency.js'
 import {filmObstacles,safeFilmPoint} from './film.js'
 import {symbols} from './symbols.js'
@@ -139,8 +140,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
     const bounds=new T.Box3()
     for(const id of layers.selected)bounds.union(organs.bounds(id))
-    if(layers.selected.every(k=>['hands','palm','feet','sole'].includes(k))){
-      const foot=layers.selected.includes('feet')||layers.selected.includes('sole')
+    const limb=limbFor(layers.selected)
+    if(limb){
+      const foot=limb==='foot'
       const x=(foot?.185:.566)*(layers.closeSide==='R'?-1:1)
       const center=V(x,foot?-.774:.052,foot?.065:.045)
       frameBox(new T.Box3().setFromCenterAndSize(center,V(.225,foot?.27:.23,.24)))
