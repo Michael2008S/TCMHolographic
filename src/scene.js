@@ -202,6 +202,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(mode==='route'&&selection&&(closeUp||!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
+  // A toolbar or FPS readout can change size while the camera is still.
+  const changedControl=new ResizeObserver(()=>need())
+  for(const id of ['frameRate','meshStatus','shareScene','cinema'])changedControl.observe($(id))
   function fly(target,zoom){
     control.autoRotate=false
     tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.28,13),target}

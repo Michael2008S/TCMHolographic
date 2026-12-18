@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {meterPosition,framingKeys} from '../src/film.js'
 import {profiles,pixelRatio,qualityController} from '../src/renderQuality.js'
 
 test('render buffers respect both device dimensions and area budgets',()=>{
@@ -35,4 +36,14 @@ test('adaptive quality ignores idle periods, reacts to sustained lag and recover
  frame(16,800)
  assert.equal(q.profile.id,'eco')
  q.reset();assert.equal(q.fps,null)
+})
+
+test('帧率提示避开上方工具条和小屏底部控件，极小画布没有空间时暂时隐藏',()=>{
+ for(const selector of ['#shareScene','#meshStatus','#frameRate'])assert(framingKeys.includes(selector))
+ assert.deepEqual(meterPosition(400,500,120,30,[]),[140,6])
+ assert.deepEqual(meterPosition(400,500,120,30,[],true),[140,464])
+ assert.deepEqual(meterPosition(400,500,120,30,[[0,0,400,68]]),[140,68])
+ assert.deepEqual(meterPosition(400,500,120,30,[[0,426,400,500]],true),[140,396])
+ assert.equal(meterPosition(400,500,120,30,[[0,0,400,500]]),null)
+ assert.equal(meterPosition(96,80,120,30,[]),null)
 })
