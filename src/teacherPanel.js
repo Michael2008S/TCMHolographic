@@ -337,7 +337,7 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
      if(player.paused)player.resume()
      return
    }
-   const options=choices(q)
+   const options=choices(!player.paused&&!player.running&&normalizeVoice(q)==='继续'?'继续演示':q)
    if(options.length){
      player.conversation()
      voice.stop();voice.stopMic()

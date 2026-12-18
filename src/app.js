@@ -22,6 +22,7 @@ import {network as openNetwork} from './network.js'
 import {projector} from './storyboard.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
+import {snapshotLayers} from './viewState.js'
 import {routeIntent} from './navigation.js'
 import {commandPanel} from './commands.js'
 import {mountLayers,levels} from './transparency.js'
@@ -686,10 +687,25 @@ if(native){
 const hasModel=(native||document.body.dataset.localModel==='true')&&local()
 $('aiOption').hidden=!hasModel
 let savedRoute=null
+function captureRoute(){
+  return {id:route.id,time,point,side,follow:following(),tour,speed,loop,camera:visual?.view(),layers:snapshotLayers(layers)}
+}
 function rememberRoute(){
-  if(card.action!=='route'||route.midline)return
-  savedRoute={id:route.id,time,side,follow:following(),tour}
+  if(card.action!=='route'||showcase.active)return
+  if(!savedRoute||playing)savedRoute=captureRoute()
   setPlaying(false)
+}
+function restoreRoute(saved,play=true){
+  savedRoute=null
+  go(saved.id,saved.point,saved.side)
+  Object.assign(layers,saved.layers)
+  tour=saved.tour;speed=saved.speed;loop=saved.loop
+  $('speed').textContent=speed+'×'
+  $('loop').setAttribute('aria-pressed',String(loop))
+  setFollow(saved.follow);sync();showContent()
+  seek(saved.time,false)
+  visual?.restoreView(saved.camera)
+  setPlaying(play)
 }
 $('teacherBtn').addEventListener('click',guide.stop,true)
 const tutor=initTeacher({
@@ -726,9 +742,7 @@ const tutor=initTeacher({
       case 'resume':
         if(savedRoute){
           const saved=savedRoute
-          savedRoute=null
-          go(saved.id,null,saved.side)
-          tour=saved.tour;setFollow(saved.follow);seek(saved.time,true);setPlaying(true)
+          restoreRoute(saved)
           return response('接着看'+route.name+'。',route.id)
         }
         if(!$('motion').hidden){if(!playing)togglePlay();return response('继续演示。')}
@@ -739,7 +753,8 @@ const tutor=initTeacher({
         return response('请先选择一段演示。')
       case 'organ':case 'add':{
         if(cmd.op==='add'&&card.action==='route'&&cmd.ids.length===1){
-          layers.overlay=cmd.ids[0];sync()
+          layers.xray=null;layers.overlay=cmd.ids[0];sync()
+          if(savedRoute)savedRoute.layers=snapshotLayers(layers)
           setPlaying(false)
         }else{
           const keep=cmd.op==='add'&&card.action==='anatomy'?layers.selected:[]
@@ -756,13 +771,15 @@ const tutor=initTeacher({
     return lectureFor(({formula:formula.id,pathways:path.id,simulation:layers.caseId,tropism:layers.herb,route:route.id,graph:graph.id})[card.action])
   },
   freeze(){
-    const position=$('motion').hidden?null:{time,playing}
+    const position=$('motion').hidden?null:{time,playing,camera:visual?.view(),layers:snapshotLayers(layers)}
     setPlaying(false)
     return position
   },
   restore(position){
     if(position&&!$('motion').hidden){
+      Object.assign(layers,position.layers);sync()
       seek(position.time,false)
+      visual?.restoreView(position.camera)
       setPlaying(position.playing)
     }
   },
@@ -958,7 +975,11 @@ commandPanel(action=>{
    return
  }
  if(action==='pause')return setPlaying(false)
- if(action==='resume'){if(!playing&&!$('motion').hidden)togglePlay();return}
+ if(action==='resume'){
+   if(savedRoute)return restoreRoute(savedRoute)
+   if(!playing&&!$('motion').hidden)togglePlay()
+   return
+ }
  if(action==='prev'||action==='next')return playThrough(route[action].id)
  if(!['all','route','anatomy'].includes(card.action))landing.home()
  clearSlice()

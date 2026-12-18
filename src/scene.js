@@ -1,3 +1,4 @@
+import {validView} from './viewState.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
@@ -160,6 +161,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     cam.updateProjectionMatrix();control.update();need()
   }
   function resize(){
+    if(w&&w===stage.clientWidth&&h===stage.clientHeight)return
     const preserve=touch&&w===stage.clientWidth&&h&&Math.abs(h-stage.clientHeight)<100
     w=stage.clientWidth;h=stage.clientHeight
     if(!w||!h)return
@@ -521,5 +523,20 @@ export async function createScene(pick,pickOrgan,pickRoute){
     fly(center.clone(),tween?.zoom??cam.zoom)
     tween.theta=({front:0,side:Math.PI/2,rear:Math.PI})[view]??0
   }
-  return {activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function view(){
+    return {eye:cam.position.toArray(),target:control.target.toArray(),zoom:cam.zoom}
+  }
+  function restoreView(v){
+    if(!validView(v))return false
+    resize()
+    tween=null;control.autoRotate=false
+    // Discard drag inertia from the interrupted view before positioning the eye.
+    control.enableDamping=false;control.update()
+    control.target.fromArray(v.target);cam.position.fromArray(v.eye)
+    cam.zoom=v.zoom;cam.updateProjectionMatrix();control.update()
+    control.enableDamping=true
+    need()
+    return true
+  }
+  return {view,restoreView,activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

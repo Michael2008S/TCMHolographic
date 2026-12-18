@@ -1,0 +1,26 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+await preview(async({p,tap,wait,shot})=>{
+ const ask=async q=>{await p.fill('#query',q);await p.press('#query','Enter');await wait(250)}
+ await tap('#teacherBtn');await ask('演示肺经');await wait(900)
+ await tap('#follow')
+ await wait(720)
+ await tap('#plus');await tap('#plus')
+ await p.focus('#atlas')
+ await p.keyboard.press('ArrowRight')
+ await wait(550)
+ await ask('暂停演示')
+ const read=async()=>Promise.all([p.innerText('#scale'),p.innerText('#viewSide'),p.inputValue('#seek')])
+ const [scale,side,pos]=await read()
+ assert(parseInt(scale)>100)
+ await shot('teacherBefore')
+ await ask('这里为什么分开？')
+ await ask('看看心脏');await wait(700)
+ await ask('继续循行')
+ await wait(600)
+ const after=await read()
+ assert.equal(scale,after[0])
+ assert.equal(side,after[1])
+ assert(+after[2]>=+pos)
+ await shot('teacherAfter')
+},{phone:false})
