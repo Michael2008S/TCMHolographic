@@ -59,6 +59,7 @@ export function exploration({go,dissect,selected,icon}){
    visit(item[3])
    $('insight').innerHTML=`<strong>${item[1]}</strong><p>${item[2]}</p>`
    $('insight').hidden=false
+   $('insight').dispatchEvent(new CustomEvent('visit',{detail:id}))
  }
  document.addEventListener('click',e=>{
    const b=e.target.closest('button')

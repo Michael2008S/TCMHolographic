@@ -20,7 +20,7 @@ function preferences(raw){
  return Object.fromEntries(Object.entries(options).map(([k,values])=>[k,values.includes(raw?.[k])?raw[k]:values[0]]))
 }
 const valid=n=>Number.isSafeInteger(n)&&n>=0
-function read(raw){
+export function read(raw){
  const courses={},scores={}
  if(raw?.version===1){
    for(const id of topics){

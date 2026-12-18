@@ -13,6 +13,7 @@ import {anatomyPanel,anatomyInfo,selected} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
+import {library} from './library.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
 
@@ -721,6 +722,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const landing=exploration({go,dissect,selected,icon})
+library(landing,tutor,dialog,toast)
 landing.home()
 createScene(choose,id=>dissect([id]),id=>go(id)).then(v=>{
   visual=v
