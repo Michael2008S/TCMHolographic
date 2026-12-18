@@ -37,6 +37,22 @@ try{
    await p.waitForSelector('#handTour',{state:'hidden'})
    assert(await p.isVisible('#pins button'))
  }
+ if(check('home')){
+   await shot('home')
+   for(const [width,height] of [[1400,868],[1160,720],[900,618],[1280,800]]){
+     await p.setViewportSize({width,height})
+     await wait(630)
+     for(const s of ['#handPreview','#tourHome','#query','#pins [data-region=hand]']){
+       assert(await p.locator(s).evaluate(el=>{
+         const r=el.getBoundingClientRect()
+         return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+       }),s+' blocked at '+width)
+     }
+   }
+   await click('#pins [data-region=chest]')
+   await click('#home')
+   await wait(650)
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

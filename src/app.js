@@ -726,7 +726,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
-const landing=exploration({go,dissect,selected,icon})
+const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
   generation++
   tutor.interrupt()

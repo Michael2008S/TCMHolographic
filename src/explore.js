@@ -18,7 +18,7 @@ export const stories=[
  ['arm','哪条经脉从小指走向头面？','跟随手太阳小肠经的体表路线，从小指沿手臂走到肩部，再到头面。','SI'],
  ['qi','中医说的「宣发」怎么理解？','可以先把它想象成向外舒展。动画表达的是中医对肺功能的描述，箭头没有对应的实体管道。','spread']
 ]
-export function exploration({go,dissect,selected,icon}){
+export function exploration({go,dissect,selected,icon,refresh}){
  const nav=$('nav'),trigger=$('topics'),panel=$('discover')
  function menu(show){
    nav.hidden=!show
@@ -32,14 +32,14 @@ export function exploration({go,dissect,selected,icon}){
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))menu(false)})
  $('pins').innerHTML=regions.map(([id,name,,,pos,west])=>
    `<button data-region="${id}" data-xyz="${pos}" data-west="${west}" aria-label="观察${name}"><span>${name}</span></button>`).join('')
- panel.innerHTML=`<small>身体地图</small><h2>想从哪里看起？</h2>
- <p>点亮身体上的光点，放大观察局部结构。</p>
+ panel.innerHTML=`<div class="welcome"><small>观络　/　身体地图</small><h2>从一束光，<br>读懂身体。</h2>
+ <p>点选发光的部位，旋转、放大，看一看身体里面。</p>
  <button id="handPreview" aria-haspopup="dialog"><span>${icon('play',17)} 一条肺经，为何画到两指？</span><small>30 秒</small></button>
  <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>
  <details id="regionList"><summary>按部位查找</summary>
  <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div>
- </details>
- <div class="sectionHead"><h2>好奇一问</h2><button id="shuffle">${icon('rotate',16)} 换一组</button></div><div id="stories"></div>`
+ </details></div>
+ <div class="curious"><div class="sectionHead"><h2>好奇一问</h2><button id="shuffle">${icon('rotate',16)} 换一组</button></div><div id="stories"></div></div>`
  let offset=0
  function list(){
    $('stories').innerHTML=[0,1,2].map(n=>{
@@ -82,7 +82,8 @@ export function exploration({go,dissect,selected,icon}){
    $('home').setAttribute('aria-current','page')
    $('headline').textContent='身体探索'
    $('eyebrow').textContent='BODY ATLAS'
-   $('subline').innerHTML='<i></i>传统经脉 · 体表示意'
+   $('subline').innerHTML='<i></i>肺经体表段 · 传统示意'
+   refresh()
  }
  $('home').onclick=$('brand').onclick=home
  return {home,leave,story}

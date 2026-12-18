@@ -16,9 +16,9 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
 #pins .west span{left:auto;right:calc(100% + 27px)}
 #pins .west span:before{right:auto;left:100%}
 #pins button:hover span,#pins button:focus-visible span{color:#062024;background:var(--jade)}
-#discover>small{display:block;font-size:12px;letter-spacing:3px;color:var(--jade);margin:6px 0 9px}
-#discover>h2{font:600 27px/1.45 var(--serif);letter-spacing:1px}
-#discover>p,#insight p{color:#aac0cb;font-size:13px;line-height:1.8;margin:7px 0}
+.welcome>small{display:block;font-size:12px;letter-spacing:3px;color:var(--jade);margin:6px 0 9px}
+.welcome>h2{font:600 27px/1.45 var(--serif);letter-spacing:1px}
+.welcome>p,#insight p{color:#aac0cb;font-size:13px;line-height:1.8;margin:7px 0}
 #regionList{margin:0 0 20px;border-bottom:1px solid var(--line)}
 #regionList summary{padding:13px 0;cursor:pointer;color:#b7ced4;font-size:13px}
 #regionList summary:hover{color:var(--jade)}
@@ -42,7 +42,7 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
 #handTour{max-width:none;max-height:none;width:100%;height:100%;border:0;border-radius:0;padding:0;background:#061318}
 #handTour::backdrop{background:#061318}
 @media(max-height:710px) and (min-width:821px){
- .home #discover>p{display:none}
+ .home .welcome>p{display:none}
  .home #regionList{margin-bottom:9px}
  .home #regionList summary{padding:9px 0}
 }
@@ -50,8 +50,8 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
 #insight strong{color:#a2f2e5;font-size:16px}
 #insight p{color:#d0e3e5;margin-bottom:0;font-size:14px}
 @media(max-height:825px) and (min-width:821px){
-  #discover>small{display:none}
-  #discover>h2{font-size:23px}
+  .welcome>small{display:none}
+  .welcome>h2{font-size:23px}
   .regions{margin:13px 0 17px}
   .regions button{padding-block:9px}
   #stories{margin:4px 0 14px}
@@ -67,8 +67,8 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
  header{padding-inline:12px;gap:0 6px}
  .primary{order:3;width:100%;justify-content:center;padding-bottom:7px}
  .primary>button,.headTools .utility{padding:6px 10px;font-size:13px}
- #discover>small{display:none}
- #discover>h2{font-size:22px}
+ .welcome>small{display:none}
+ .welcome>h2{font-size:22px}
  .regions{margin:14px 0 18px}
  .regions button{padding:10px}
  .home #info{padding-top:20px}
@@ -83,3 +83,36 @@ body[data-teacher=qwen] #models:before{background:var(--jade)}
 #weightPath,#hashText{overflow-wrap:anywhere}
 #modelProgress{width:100%;margin-bottom:12px;accent-color:var(--jade)}
 #modelStatus,#activeModel{color:var(--jade)}
+.welcome h2 br{display:none}
+@media(min-width:1160px) and (min-height:695px){
+ .home main{position:relative;display:block;--wing:clamp(273px,23vw,345px);--edge:3.7vw}
+ .home #viewer{height:100%;background:radial-gradient(ellipse 46% 74% at 50% 45%,#1a4146,#0a2028 60%,#061219)}
+ .home .gridBG{opacity:.35}
+ .home aside,.home #info,.home #discover{display:contents}
+ .home .welcome,.home .curious,.home #askBox{position:absolute;width:var(--wing);z-index:1}
+ .home .welcome{left:var(--edge);top:45%;transform:translateY(-50%)}
+ .home .welcome>small{display:flex;align-items:center;gap:12px;font-size:13px}
+ .home .welcome>small:before{content:'';height:1px;width:34px;background:var(--jade)}
+ .home .welcome h2{font-size:clamp(40px,3.55vw,68px);line-height:1.38;letter-spacing:3px;margin:16px 0}
+ .home .welcome h2 br{display:block}
+ .home .welcome p{font-size:15px;margin:0 0 20px;line-height:1.9;max-width:17em}
+ .home .curious{right:var(--edge);top:22%}
+ .home .curious h2{font:600 24px var(--serif);letter-spacing:2px}
+ .home #stories button{min-height:52px;color:#d0e2e2;font-size:15px}
+ .home #stories button:hover{color:var(--jade)}
+ .home #askBox{right:var(--edge);bottom:6%;padding:0;border:none;background:transparent}
+ .home #suggestions,.home .modelTitle{display:none}
+ .home #ask{margin-top:14px;background:#122830;border-color:#366469}
+ .home #regionList{margin:10px 0 0;border:0;position:relative}
+ .home .regions{position:absolute;bottom:100%;width:100%;background:#0c2029;box-shadow:0 10px 36px #0009;border-radius:16px;padding:8px}
+ .home .regions button{padding:12px 6px;gap:6px}
+ .home #tools{display:flex;align-items:center;top:auto;bottom:4%;left:var(--edge);transform:none;flex-direction:row}
+ .home #tools hr{width:1px;height:18px;border:none;background:var(--line)}
+ .home .axis{display:none}
+ .home .layerHost{right:var(--edge)}
+ .home #handPreview,.home #tourHome{height:48px;border-radius:28px;padding-inline:18px}
+ .home #handPreview small{font-family:var(--mono)}
+ .home .safety{text-align:left}
+ .home #pins span{font-size:13px}
+ .home #hint{bottom:2%}
+}

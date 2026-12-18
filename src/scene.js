@@ -106,7 +106,8 @@ export async function createScene(pick,pickOrgan,pickRoute){
     const size=box.getSize(V()),target=box.getCenter(V())
     const mobile=w<590
     const margin=mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
-    const z=Math.min((cam.right-cam.left)*.84/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
+    const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
+    const z=Math.min((cam.right-cam.left)*(wings?.438:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
     target.y+=(mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
     tween.rear=rear
@@ -200,10 +201,12 @@ export async function createScene(pick,pickOrgan,pickRoute){
     }
     selection=index===null?null:at(index,side)
     const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all',herbal=mode==='tropism'
+    const home=all&&document.body.classList.contains('home')
+    if(home){routeMat.opacity=.92;haloMat.opacity=.18}
     const added=mode==='route'&&channel!=='LU'
     for(const [id,t] of Object.entries(traces)){
       const selected=added&&id===channel
-      t.group.visible=selected||(herbal&&options.codes.includes(id))||(all&&(options.central||!channels[id].midline))
+      t.group.visible=selected||(herbal&&options.codes.includes(id))||(all&&!home&&(options.central||!channels[id].midline))
       t.mat.opacity=all?.9:1
       if(!selected){
         for(const a of t.marks)a.m.visible=false
@@ -236,7 +239,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
         const x=(v.x+1)*w/2,y=(1-v.y)*h/2
         pin.hidden=x<18||x>w-18||y<22||y>h-20
         pin.style.left=x+'px';pin.style.top=y+'px'
-        pin.classList.toggle('west',x>w-125||(x>120&&pin.dataset.west==='true'))
+        pin.classList.toggle('west',x>w-125||(w>=1160&&x>w*.62)||(x>120&&pin.dataset.west==='true'))
       }
     }
     const mobile=w<600
@@ -324,7 +327,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(mode==='all'){
       const nearest={distance:e.pointerType==='touch'?22:13}
       for(const id in channels){
-        if(channels[id].midline&&!layers.central)continue
+        if(id!=='LU'&&!traces[id].group.visible)continue
         const lines=id==='LU'?paths.map(p=>p.userData.samples):channels[id].sides.flatMap(s=>[s.line,...(s.branch?[s.branch]:[])])
         for(const line of lines)for(const p of line){
           const v=V(...p).project(cam)
