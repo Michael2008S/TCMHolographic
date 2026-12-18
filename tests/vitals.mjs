@@ -1,8 +1,9 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
+import {checkMotion,comparePixels} from './pixels.mjs'
 await preview(async({p,tap,wait,shot})=>{
  const crop={x:559,y:221,width:162,height:112}
- const sample=()=>p.screenshot({clip:crop})
+ const sample=()=>p.screenshot({scale:'css'})
  const fields=()=>p.evaluate(()=>[document.querySelector('#airPhase').style.cssText,document.querySelector('#heartPhase').style.cssText])
  for(const [btn,n] of [['#airToggle',0],['#beatToggle',1]]){
    await tap(btn);await wait(400)
@@ -11,7 +12,8 @@ await preview(async({p,tap,wait,shot})=>{
    let different=false
    for(let j=0;j<4;j++){
      await wait(270);phases.push(await fields())
-     if(!initial.equals(await sample()))different=true
+     const delta=await comparePixels(p,initial,await sample(),crop)
+     if(delta.changed>40&&delta.peak>2)different=true
    }
    assert(different,'胸腔固定画面应保留另一运动')
    assert.equal(new Set(phases.map(x=>x[n])).size,1)
@@ -22,7 +24,7 @@ await preview(async({p,tap,wait,shot})=>{
  await tap('#airToggle')
  await tap('#beatToggle')
  await wait(600)
- const still=await sample();await wait(600);assert(still.equals(await sample()))
+ const still=await sample();await wait(600);await checkMotion(p,'独立开关均暂停',crop,still,await sample(),false)
  await tap('#pulse')
  assert.equal(await p.getAttribute('#beatToggle','aria-pressed'),'true')
  await p.emulateMedia({reducedMotion:'reduce'})

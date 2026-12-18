@@ -1,5 +1,6 @@
 import {chromium,_electron} from 'playwright'
 import assert from 'node:assert/strict'
+import {checkMotion} from './pixels.mjs'
 import {mkdir,mkdtemp,rm,realpath} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
@@ -71,16 +72,16 @@ try{
  }
  if(check('pulse')){
    const crop={x:559,y:221,width:162,height:112}
-   const sample=()=>p.screenshot({clip:crop})
+   const sample=()=>p.screenshot({scale:'css'})
    const first=await sample()
    await wait(1240)
    const second=await sample()
-   assert(!first.equals(second),'固定机位下胸部应有变化')
+   await checkMotion(p,'胸部运动',crop,first,second,true)
    await click('#pulse')
    await wait(300)
    const still=await sample()
    await wait(600)
-   assert(still.equals(await sample()),'暂停后画面应稳定')
+   await checkMotion(p,'胸部暂停',crop,still,await sample(),false)
    await shot('pulse')
    await click('#pulse')
    await ask('查看心脏')
@@ -188,16 +189,16 @@ try{
    await wait(1300)
    await shot('wheel')
    const area={x:205,y:195,width:500,height:415}
-   const sample=()=>p.screenshot({clip:area})
+   const sample=()=>p.screenshot({scale:'css'})
    const a=await sample()
    await wait(700)
-   assert(!a.equals(await sample()))
+   await checkMotion(p,'水车运动',area,a,await sample(),true)
    await shot('wheel-motion')
    await click('#landPlay')
    await wait(250)
    const b=await sample()
    await wait(400)
-   assert(b.equals(await sample()))
+   await checkMotion(p,'水车暂停',area,b,await sample(),false)
    await click('#leaveLand')
    assert(await p.isVisible('#home'))
  }

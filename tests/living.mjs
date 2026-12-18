@@ -1,5 +1,6 @@
 import {chromium,devices} from 'playwright'
 import assert from 'node:assert/strict'
+import {checkMotion} from './pixels.mjs'
 import {mkdir} from 'node:fs/promises'
 await mkdir('.work',{recursive:true})
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -20,18 +21,17 @@ try{
  const shot=async id=>p.screenshot({path:'.work/phase-'+id+'.png'})
  await tap('#slowPulse')
  assert.equal(await p.getAttribute('#slowPulse','aria-pressed'),'true')
- const sample=()=>p.screenshot({clip:{x:146,y:194,width:94,height:152}})
+ const area={x:146,y:194,width:94,height:152}
+ const sample=()=>p.screenshot({scale:'css'})
  const moving=await sample()
  await wait(850)
- assert(!moving.equals(await sample()))
+ await checkMotion(p,'手机胸部运动',area,moving,await sample(),true)
  await tap('#pulse')
  await p.waitForSelector('#pulse[aria-pressed=false]')
  await wait(1200)
- await shot('rhythm')
- const still=await sample()
+ const still=await shot('rhythm')
  await wait(600)
- await shot('rhythm2')
- assert(still.equals(await sample()))
+ await checkMotion(p,'手机胸部暂停',area,still,await shot('rhythm2'),false)
  await tap('#pins [data-region=chest]')
  await wait(950)
  await tap('#sliceBtn')
@@ -43,7 +43,7 @@ try{
  }
  const cut=await sample()
  await change(78)
- assert(!cut.equals(await sample()))
+ await checkMotion(p,'手机胸腔切面',area,cut,await sample(),true)
  await p.selectOption('#sliceAxis','x')
  await change(36)
  await shot('sidecut')
