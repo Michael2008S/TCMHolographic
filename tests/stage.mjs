@@ -53,6 +53,29 @@ try{
    await click('#home')
    await wait(650)
  }
+ if(check('pulse')){
+   const crop={x:559,y:221,width:162,height:112}
+   const sample=()=>p.screenshot({clip:crop})
+   const first=await sample()
+   await wait(1240)
+   const second=await sample()
+   assert(!first.equals(second),'固定机位下胸部应有变化')
+   await click('#pulse')
+   await wait(300)
+   const still=await sample()
+   await wait(600)
+   assert(still.equals(await sample()),'暂停后画面应稳定')
+   await shot('pulse')
+   await click('#pulse')
+   await ask('查看心脏')
+   await wait(700)
+   assert(await p.isVisible('#pulse'))
+   await shot('heart')
+   await p.emulateMedia({reducedMotion:'reduce'})
+   await p.waitForSelector('#pulse[aria-pressed=false]')
+   await click('#home')
+   await p.emulateMedia({reducedMotion:'no-preference'})
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

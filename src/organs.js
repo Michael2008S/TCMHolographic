@@ -54,10 +54,11 @@ export async function createOrgans(scene){
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
  function update(mode,l){
+   const live=mode==='vitals'
    const link=mode==='relations'||mode==='simulation'
-   root.visible=link||mode==='anatomy'||!!l.overlay
+   root.visible=live||link||mode==='anatomy'||!!l.overlay
    if(!root.visible)return
-   const selected=link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
+   const selected=live?['lungs','heart','airway','diaphragm']:link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
    for(const m of root.children){
      m.visible=selected.includes(m.name)
      if(!m.visible)continue
@@ -75,5 +76,23 @@ export async function createOrgans(scene){
  function hit(ray){
    return ray.intersectObjects(root.children.filter(m=>m.visible),false)[0]?.object.name
  }
- return {update,bounds,hit}
+ // Pivots are derived from the registered meshes, not the scene origin.
+ const animated=['lungs','diaphragm','heart'].map(id=>{
+   const mesh=parts[id],box=mesh.geometry.boundingBox,pivot=box.getCenter(new T.Vector3())
+   if(id==='lungs')pivot.y=box.max.y
+   return {id,mesh,pivot}
+ })
+ function motion(breath,beat){
+   for(const {mesh,id,pivot} of animated){
+     if(id==='heart')mesh.scale.set(1-.115*beat,1-.075*beat,1-.1*beat)
+     else if(id==='lungs')mesh.scale.set(1+.04*breath,1+.078*breath,1+.065*breath)
+     mesh.position.copy(pivot).multiply(mesh.scale).negate().add(pivot)
+     if(id==='diaphragm')mesh.position.y-=.016*breath
+     if(id==='heart'){
+       mesh.position.y-=.005*breath
+       mesh.material.uniforms.tint.value.set(entries.heart.color).convertLinearToSRGB().multiplyScalar(1+.42*beat)
+     }
+   }
+ }
+ return {update,bounds,hit,motion}
 }

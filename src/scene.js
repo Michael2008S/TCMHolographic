@@ -192,6 +192,18 @@ export async function createScene(pick,pickOrgan,pickRoute){
     flows[mode]?.userData.tick(value)
     need(false)
   }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let pulseTime=0,lastPulse=0,paused=reduced.matches,live=false
+  const pulse=$('pulse')
+  function setPulse(stop){
+    paused=stop
+    lastPulse=0
+    pulse.textContent=stop?'播放呼吸与心跳':'暂停呼吸与心跳'
+    pulse.setAttribute('aria-pressed',String(!stop))
+  }
+  setPulse(paused)
+  pulse.onclick=()=>setPulse(!paused)
+  reduced.addEventListener('change',e=>setPulse(e.matches))
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
@@ -215,7 +227,13 @@ export async function createScene(pick,pickOrgan,pickRoute){
     }
     body.material.uniforms.full.value=dissect||added||all||herbal?1:0
     body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
-    organs.update(kind,options)
+    live=home||mode==='anatomy'&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
+    $('vitals').hidden=!live
+    lastPulse=0
+    organs.motion(0,0)
+    body.material.uniforms.breath.value=0
+    body.material.uniforms.glass.value=home?1:0
+    organs.update(home?'vitals':kind,options)
     setAnatomy(kind,dissect||options.overlay?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
     for(const path of paths)path.visible=all||(herbal&&options.codes.includes('LU'))||(mode==='route'&&!added)
@@ -357,6 +375,17 @@ export async function createScene(pick,pickOrgan,pickRoute){
   control.addEventListener('change',()=>need())
   control.addEventListener('start',()=>{tween=null;control.autoRotate=false})
   function render(now){
+    if(live&&!paused&&!document.hidden&&now-lastPulse>=32){
+      if(lastPulse)pulseTime+=Math.min(80,now-lastPulse)/1000
+      lastPulse=now
+      // Illustrative cycles with a shorter contraction and a slower release.
+      const breath=(1-Math.cos(pulseTime*Math.PI/2.4))/2
+      const cycle=pulseTime%.87
+      const beat=Math.exp(-(((cycle-.29)/(cycle<.29?.09:.19))**2))
+      body.material.uniforms.breath.value=breath
+      organs.motion(breath,beat)
+      need(false)
+    }
     if(tween){
       const t=clamp((now-tween.at)/500,0,1),k=1-(1-t)**3
       control.target.lerpVectors(tween.origin,tween.target,k)
