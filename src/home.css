@@ -285,3 +285,10 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #pocketForm{position:sticky;bottom:0;padding-block:8px;background:#10202a}
 #pocket .pocketControls button{font-size:14px;padding-inline:9px}
 #pocket .dialogHead{z-index:3}
+#vitals{padding:0 9px;gap:8px}
+#vitals button{height:40px;min-width:40px}
+#airPhase{padding:3px 4px 5px;background:linear-gradient(var(--jade),var(--jade)) left bottom/var(--fill) 2px no-repeat}
+#heartPhase{color:#ff9183;font:18px system-ui}
+#slowPulse[aria-pressed=true]{color:var(--jade)}
+body:not(.home) #vitals{bottom:62px}
+#viewer:has(#guideCaption:not([hidden])) #vitals{visibility:hidden}

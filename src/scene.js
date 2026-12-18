@@ -1,3 +1,4 @@
+import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
 import {refineSurface} from './surface.js'
@@ -212,11 +213,29 @@ export async function createScene(pick,pickOrgan,pickRoute){
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let pulseTime=0,lastPulse=0,paused=reduced.matches,live=false
-  const pulse=$('pulse')
+  const pulse=$('pulse'),slow=$('slowPulse'),air=$('airPhase'),heart=$('heartPhase')
+  let rate=1
+  slow.onclick=()=>{
+    rate=rate===1?.5:1
+    slow.textContent=rate===1?'1×':'½×'
+    slow.setAttribute('aria-pressed',String(rate===.5))
+  }
+  function pose(){
+    const {breath,beat,inhaling}=rhythm(pulseTime)
+    body.material.uniforms.breath.value=live?breath:0
+    organs.motion(live?breath:0,live?beat:0)
+    if(!live)return
+    const label=inhaling?'吸气':'呼气'
+    if(air.textContent!==label)air.textContent=label
+    air.style.setProperty('--fill',Math.round(100*breath)+'%')
+    heart.style.transform='scale('+(.8+.55*beat)+')'
+    heart.style.opacity=.54+.46*beat
+  }
   function setPulse(stop){
     paused=stop
     lastPulse=0
-    pulse.textContent=stop?'播放呼吸与心跳':'暂停呼吸与心跳'
+    pulse.textContent=stop?'播放':'暂停'
+    pulse.setAttribute('aria-label',pulse.textContent+'呼吸与心跳示意')
     pulse.setAttribute('aria-pressed',String(!stop))
   }
   setPulse(paused)
@@ -248,14 +267,13 @@ export async function createScene(pick,pickOrgan,pickRoute){
     live=home||mode==='anatomy'&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
     $('vitals').hidden=!live
     lastPulse=0
-    organs.motion(0,0)
-    body.material.uniforms.breath.value=0
     body.material.uniforms.glass.value=home?1:0
     if(options.xray){
       body.material.uniforms.full.value=1
       body.material.uniforms.alpha.value=options.xray.skin
     }
     organs.update(home?'vitals':kind,options)
+    pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||options.overlay||options.xray?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
     for(const path of paths)path.visible=all||(herbal&&options.codes.includes('LU'))||(mode==='route'&&!added)
@@ -440,14 +458,9 @@ export async function createScene(pick,pickOrgan,pickRoute){
   }
   function render(now){
     if(live&&!paused&&!document.hidden&&now-lastPulse>=32){
-      if(lastPulse)pulseTime+=Math.min(80,now-lastPulse)/1000
+      if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
       lastPulse=now
-      // Illustrative cycles with a shorter contraction and a slower release.
-      const breath=(1-Math.cos(pulseTime*Math.PI/2.4))/2
-      const cycle=pulseTime%.87
-      const beat=Math.exp(-(((cycle-.29)/(cycle<.29?.09:.19))**2))
-      body.material.uniforms.breath.value=breath
-      organs.motion(breath,beat)
+      pose()
       need(false)
     }
     if(tween){

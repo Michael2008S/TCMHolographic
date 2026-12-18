@@ -79,7 +79,7 @@ export async function createOrgans(scene){
    return ray.intersectObjects(root.children.filter(m=>m.visible),false)[0]?.object.name
  }
  // Pivots are derived from the registered meshes, not the scene origin.
- const animated=['lungs','diaphragm','heart'].map(id=>{
+ const animated=['lungs','diaphragm','heart','ribs'].map(id=>{
    const mesh=parts[id],box=mesh.geometry.boundingBox,pivot=box.getCenter(new T.Vector3())
    if(id==='lungs')pivot.y=box.max.y
    return {id,mesh,pivot}
@@ -87,12 +87,15 @@ export async function createOrgans(scene){
  function motion(breath,beat){
    for(const {mesh,id,pivot} of animated){
      if(id==='heart')mesh.scale.set(1-.115*beat,1-.075*beat,1-.1*beat)
+     else if(id==='ribs')mesh.scale.set(1+.02*breath,1+.012*breath,1+.036*breath)
      else if(id==='lungs')mesh.scale.set(1+.04*breath,1+.078*breath,1+.065*breath)
      mesh.position.copy(pivot).multiply(mesh.scale).negate().add(pivot)
      if(id==='diaphragm')mesh.position.y-=.016*breath
      if(id==='heart'){
-       mesh.position.y-=.005*breath
-       mesh.material.uniforms.tint.value.set(entries.heart.color).convertLinearToSRGB().multiplyScalar(1+.42*beat)
+       mesh.rotation.z=.055*beat
+       mesh.position.copy(pivot).multiply(mesh.scale).applyQuaternion(mesh.quaternion).negate().add(pivot)
+       mesh.position.y-=.008*breath
+       if(beat)mesh.material.uniforms.tint.value.set(entries.heart.color).convertLinearToSRGB().multiplyScalar(1+.45*beat)
      }
    }
  }
