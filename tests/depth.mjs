@@ -97,7 +97,7 @@ try{
  }
  await tap('#home')
  await tap('#openPocket')
- await tap('#pocketExamples button:nth-child(2)')
+ await p.locator('#pocketExamples').getByText('肺经的支脉',{exact:true}).tap()
  await p.getByText('查看关系图',{exact:true}).tap()
  await tap('#expandNet')
  assert(await p.locator('.netNode.second').count()>0)

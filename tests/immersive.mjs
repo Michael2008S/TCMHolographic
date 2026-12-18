@@ -67,7 +67,7 @@ try{
  await tap('#sheetGrip')
  await wait(350)
  await tap('#openPocket')
- await tap('#pocketExamples button:first-child')
+ await p.locator('#pocketExamples').getByText('中府属于哪条经',{exact:true}).tap()
  await p.fill('#pocketQuery','它和肺经有什么关系')
  await tap('#pocketForm button')
  assert.match(await p.innerText('#pocketAnswer'),/中府 · 归属 · 手太阴肺经/)
