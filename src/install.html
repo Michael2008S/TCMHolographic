@@ -42,7 +42,7 @@
  const repair=el('repairCache')
  const status=text=>el('cacheState').textContent=text
  const sw=isSecureContext&&location.protocol!=='file:'?navigator.serviceWorker:null
- let seq=0,registration,reloading=false,controlled=!!sw?.controller
+ let seq=0,registration,reloading=false
  const refresh=text=>el('refreshStatus').textContent=text
  function update(){
   if(!registration||!navigator.onLine||registration.installing)return
@@ -65,16 +65,19 @@
   reg.addEventListener('updatefound',observe)
   observe()
  }
- sw?.addEventListener('controllerchange',()=>{
-  if(!sw.controller||reloading)return
-  if(!controlled){controlled=true;return}
+ sw?.addEventListener('message',event=>{
+  if(event.source!==sw.controller||event.data?.type!=='guanluo-update'||reloading)return
   reloading=true
   refresh('新版已就绪，正在切换。')
+  const apply=()=>{
+   window.dispatchEvent(new Event('guanluo:upgrade-reload'))
+   location.reload()
+  }
   const editing=document.activeElement
   if(editing?.matches('textarea,input:not([type=button]):not([type=range]),[contenteditable=true]')){
    refresh('新版已就绪，结束输入后自动更新。')
-   editing.addEventListener('blur',()=>location.reload(),{once:true})
-  }else location.reload()
+   editing.addEventListener('blur',apply,{once:true})
+  }else apply()
  })
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
  setInterval(()=>{if(!document.hidden)update()},60*60*1000)
