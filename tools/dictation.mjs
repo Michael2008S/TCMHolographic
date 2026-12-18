@@ -44,7 +44,7 @@ export async function transcribe(req,res,address){
 export function attachSpeech(server,address){
  const wss=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:false})
  server.on('upgrade',(req,socket,head)=>{
-   if(req.url!=='/listen'||req.headers.host!==address||req.headers.origin!=='http://'+address||wss.clients.size){
+   if((process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)||req.url!=='/listen'||req.headers.host!==address||req.headers.origin!=='http://'+address||wss.clients.size){
      socket.destroy();return
    }
    wss.handleUpgrade(req,socket,head,ws=>{

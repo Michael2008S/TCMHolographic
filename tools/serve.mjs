@@ -19,7 +19,7 @@ function page(){
 }
 let busy=false
 const server=createServer(async(req,res)=>{
-  if(req.headers.host!==address){res.writeHead(403);return res.end()}
+  if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
   if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
   if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&req.url==='/teach'))){
@@ -52,6 +52,7 @@ const server=createServer(async(req,res)=>{
   }else{res.writeHead(404);res.end()}
 })
 if(dictation)attachSpeech(server,address)
+server.requestTimeout=3600000
 server.listen(port,'127.0.0.1',()=>{
  console.log('http://'+address)
  process.send?.({ready:true})
