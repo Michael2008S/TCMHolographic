@@ -14,6 +14,8 @@
 
 ## 在线体验站
 
+[官网统计与漏斗配置](./docs/analytics.md) · 可选的 `GUANLUO_GA4_ID` 仅用于官网构建，缺省不嵌入统计。启用后，访客可以拒绝或在「安装／离线 → 隐私设置」中随时撤回同意。
+
 [观络首页](https://michael2008s.github.io/TCMHolographic/) · [完整图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)
 
 这是待审体验站，空间位置、课程与知识关系尚未完成专业复核。请勿用于诊疗或输入个人病情。首次联网打开，点「安装」，等待「离线就绪」。Chrome 可通过安装按钮或地址栏安装。macOS 14 及以上版本的 Safari 可选择「文件 → 添加到程序坞」。安装后联网打开一次，确认离线缓存。清理站点数据会删除缓存和个人收藏。

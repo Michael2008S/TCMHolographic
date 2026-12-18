@@ -1,14 +1,13 @@
 import {funnel} from './analyticsFunnel.js'
 import {observeFeatures} from './analyticsEvents.js'
 import {createAnalytics,officialPage} from './analytics.js'
+import {clearCookies,consentDialog} from './analyticsPrivacy.js'
 
 if(officialPage(location)&&window.top===window){
  const id=GUANLUO_GA4_ID
  const key='guanluo.ga4.v1.'+id
- function allowed(){
-   try{return localStorage.getItem(key)==='yes'}catch{return false}
- }
- const analytics=createAnalytics(id,allowed)
+ const privacy=consentDialog(key,sync)
+ const analytics=createAnalytics(id,privacy.allowed)
  const path=funnel(key,analytics.emit,()=>localStorage)
  let counted=false,detach
  function stop(){
@@ -16,6 +15,10 @@ if(officialPage(location)&&window.top===window){
    analytics.stop()
  }
  function sync(){
+   if(!privacy.allowed()){
+     stop();path.clear();clearCookies();counted=false
+     return
+   }
    if(!analytics.start())return stop()
    if(!counted){
      counted=analytics.emit('page_view')
@@ -23,10 +26,10 @@ if(officialPage(location)&&window.top===window){
    }
    detach??=observeFeatures(path.event)
  }
- window.addEventListener('storage',sync)
- window.addEventListener('online',sync)
+ function check(){privacy.check();sync()}
+ window.addEventListener('online',check)
  window.addEventListener('offline',stop)
  window.addEventListener('pagehide',stop)
- window.addEventListener('pageshow',sync)
- sync()
+ window.addEventListener('pageshow',check)
+ check()
 }

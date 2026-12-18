@@ -14,6 +14,23 @@ GUANLUO_GA4_ID=G-XXXXXXXXXX npm run build:site
 3. 正式接入后，先在浏览器网络面板确认拒绝时没有 Google 请求，再同意统计，用 GA4 实时报告核对事件。调试设备可按 [Google 事件指南](https://developers.google.com/analytics/devguides/collection/ga4/events?hl=zh-cn) 使用 DebugView。站点没有全局启用调试。
 4. 如需关闭，去掉变量重新运行 `npm run build:site` 后重新部署。已打开的旧 PWA 窗口需关闭并联网重开以更新缓存。
 
+## 授权与撤回
+
+- 采用[基本同意模式](https://developers.google.com/tag-platform/security/concepts/consent-mode)。未决定、选择仅用必要功能、检测到浏览器全局隐私控制或无法读取授权时，不请求统计标签。首次按 Esc 视为拒绝。
+- 在顶部「安装」或「离线」面板中进入「隐私设置」，可以更改同意选项。在同一浏览器存储区内，跨页面共享该选择。更换衡量 ID 后需重新同意。
+- 统计标签在单独的空白文档中运行，与提问表单分开。仅传递固定事件名、固定页面地址和来源分类。Google 仍可处理连接 IP、浏览器、设备、会话标记等信息。统计 Cookie 设置为 90 天，本机首次访问时间用于计算回访，统计开关独立于探索足迹。
+- 撤回后停止统计，移除标签，清除当前授权对应的回访记录和本站带前缀的统计 Cookie。保留拒绝选择，不影响已保存的收藏和足迹。已经发出的请求无法撤回。离线时移除标签，联网后重新检查授权，不补报离线操作。
+
+## 验证
+
+在独立的测试目录完成依赖安装后运行以下命令。浏览器测试需要本机 Chrome，模拟官网和 Google 端点，禁止其他网络请求。会实际播放 30 秒演示，模拟安装和语音状态变化，无需麦克风。以下使用测试标识，生成的 release/site 请勿发布。
+
+```sh
+node --test tests/analytics*.test.mjs
+GUANLUO_GA4_ID=G-TEST123456 npm run build:site
+node tests/analytics-browser.mjs
+```
+
 ## 建立漏斗
 
 在 GA4「探索」中新建[漏斗探索](https://support.google.com/analytics/answer/9327974?hl=zh-Hans)，用事件名称完全匹配下面的条件，步骤间允许其他事件。建议按用户数统计，按设备类别拆分。配置仅在所选 GA4 媒体资源生效，网站构建不访问 Google 管理账号。
