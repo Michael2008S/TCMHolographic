@@ -1,15 +1,19 @@
 import {relation,modes} from '../src/relations.js'
 import {channels,references} from '../src/routes.js'
-import {readFileSync as read} from 'node:fs'
-import {createHash} from 'node:crypto'
-const b=read('data/lung-meridian.glb')
-const model=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)))
-const atlas=JSON.parse(read('data/atlas.json'))
+import {collect,files,modelId} from './atlas-anchors.mjs'
+const anchors=collect()
+if(process.argv.includes('--json')){
+ console.log(JSON.stringify({version:1,modelId,files,anchors},null,2))
+ process.exit(0)
+}
+const vector=v=>v.map(n=>+n.toFixed(8)).join(', ')
+const sideName={L:'左',R:'右',M:'中'}
 const log=console.log
 log('# 观络 · 十四经脉和解剖配准复核底稿\n')
-log('内部教学预览。所有路径与三维锚点均待审。复核人 __________　日期 __________　资料版本 __________\n')
+log('待审科普预览。模型 '+modelId+'。仅供资料和模型复核，不能用于诊疗或针刺定位。\n')
 log('先按「十二经脉」的顺序检查首末穴、表里关系和交接。切换视角观察体表线，尤其注意指端、足底、耳周和各关节。左右取人体自身。下表按点位在体表的实际一侧列出网格面号。大肠经在人中附近交叉，迎香需逐侧对照。\n')
-log('在网页选择穴点后打开「复核笔记」，可标记候选位置并导出 JSON。在底稿中另记采用的条款、保留或修改意见。编辑底稿不改变发布权限。共 362 个穴名、671 个示意标记。按 GB/T 12346—2021 编号，印堂为 GV24+。任督单列。龈交 GV28 只用唇部外表作占位，需补口内模型。胃经及膀胱经分段观察。\n')
+log('在网页选择穴点后打开「复核笔记」，可标记候选位置并导出 JSON。编辑底稿不改变发布权限。共 '+new Set(anchors.map(a=>a.id)).size+' 个穴名、'+anchors.length+' 个示意标记。按 GB/T 12346—2021 编号，印堂为 GV24+。任督单列。龈交 GV28 只用唇部外表作占位，需补口内模型。胃经及膀胱经分段观察。\n')
+log('原始 Body 网格面号从 0 开始。重心权重按该面索引顺序排列。体表 XYZ 由原三角面反算，显示 XYZ 为标记原始位置，两者之差为显示偏移。长度单位为模型米，表内保留至多 8 位小数。用 `node tools/atlas-review.mjs --json` 导出原始精度。\n')
 log('| 经脉 | 体表首末穴 | 穴数 | 表里经 | 交接提示 | 下一经 | 复核意见 |')
 log('| --- | --- | --- | --- | --- | --- | --- |')
 for(const r of Object.values(channels)){
@@ -18,11 +22,10 @@ for(const r of Object.values(channels)){
 for(const r of Object.values(channels)){
  log('\n## '+r.id+'　'+r.name+'\n')
  log(r.summary+'\n')
- log(r.midline?'| 编号 | 名称 | 中线面号 | 意见 | 备注 | 复核人 |':'| 编号 | 名称 | 左侧面号 | 左侧意见 | 右侧面号 | 右侧意见 |')
- log('| --- | --- | --- | --- | --- | --- |')
- for(const [i,p] of r.points.entries()){
-   const faces=r.id==='LU'?p.nodes.map(n=>model.nodes.find(node=>node.name===n).extras.triangle):r.sides.map(side=>side.marks[i]).sort((a,b)=>b.position[0]-a.position[0]).map(m=>m.triangle)
-   log('| '+[p.id,p.name,faces[0],'',faces[1]??(p.id==='GV28'?'口内缺模，外表占位':''),''].join(' | ')+' |')
+ log('| 标记 | 名称 | 侧别 | 面号 | 重心权重 | 体表 XYZ | 显示 XYZ | 显示偏移 | 备注 |')
+ log('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+ for(const a of anchors.filter(a=>a.route===r.id)){
+   log('| '+[a.key,a.name,sideName[a.side],a.triangle,...[a.weights,a.surface,a.position,a.overlayOffset].map(vector),a.method==='proxy'?'口内缺模，外表占位':''].join(' | ')+' |')
  }
 }
 log('\n## 脏腑关系\n')
@@ -49,6 +52,4 @@ for(const [name,url] of references)log('- ['+name+']('+url+')')
 log('- [湖北中医药大学 · 五脏相关理论](https://www.hbucm.edu.cn/zhouaf/info/1018/1020.htm)')
 log('- [南京中医药大学 · 五行生克](https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm)')
 log('- [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html)')
-for(const file of ['lung-meridian.glb','paths.json','atlas.bin','anatomy.bin']){
- log('- '+file+' 的 SHA-256　`'+createHash('sha256').update(read('data/'+file)).digest('hex')+'`')
-}
+for(const [file,digest] of Object.entries(files))log('- '+file+' 的 SHA-256　`'+digest+'`')
