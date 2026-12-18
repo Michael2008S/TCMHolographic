@@ -13,6 +13,7 @@ Apache-2.0（许可全文见下方） 适用于本仓库有权授权的原创软
 
 | 组件 | 来源、许可及改动 |
 | --- | --- |
+| 二维码 | [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator)，Copyright (c) 2009 Kazuhiko Arase，MIT，声明与许可随图谱 HTML 分发。测试解码使用 [jsQR 1.4.0](https://github.com/cozmo/jsQR)，Apache-2.0，不打入页面 |
 | 体表网格 | [MakeHuman base.obj](https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj) 文件头标注 CC0。项目对模型进行适配并叠加经络。保留来源记录，核对所用版本 |
 | 解剖 | BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. [署名要求](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从 PART-OF、IS-A 4.0 网格选取结构，经简化、配准、变形、合并及法线重算。肺轮廓为估算示意 |
 | Three.js、ws | [Three.js](https://github.com/mrdoob/three.js/blob/r170/LICENSE) 和 [ws](https://github.com/websockets/ws/blob/master/LICENSE) 使用 MIT 许可。Three.js 声明嵌在离线页中 |
