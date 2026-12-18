@@ -510,7 +510,8 @@ function dialog(title,html){
   stopCycle();setPlaying(false)
   $('detail').onclick=null
   $('dialogTitle').textContent=title;$('detail').innerHTML=html
-  $('dialog').showModal();$('detail').scrollTop=0
+  $('dialog').showModal()
+  $('dialog').scrollTop=0
 }
 $('close').onclick=()=>$('dialog').close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()})

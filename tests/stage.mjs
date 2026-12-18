@@ -148,6 +148,7 @@ try{
    assert.equal(await p.locator('[data-verse]').count(),12)
    await click('[data-verse="0"]')
    await wait(700)
+   await p.waitForFunction(()=>parseInt(document.querySelector('#scale').innerText)>145)
    await shot('verse')
    for(let i=0;i<12;i++){
      if(i)await click('#nextVerse')
@@ -223,6 +224,7 @@ try{
    await click('#interests [data-pin=LU]')
    await click('#interests [data-pin=LI]')
    await click('[data-center=LI]')
+   assert.equal(await p.locator('#dialog').evaluate(el=>el.scrollTop),0)
    await shot('trail')
    await p.reload()
    await p.waitForSelector('#loading',{state:'hidden'})

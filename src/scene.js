@@ -155,6 +155,9 @@ export async function createScene(pick,pickOrgan,pickRoute){
     baseY=.825-(h/2-top)*height/h+Math.max(0,(height*(h-top-foot)/h-.88)*.25)
     cam.left=-height/2*w/h;cam.right=-cam.left;cam.top=height/2;cam.bottom=-cam.top
     reset()
+    // The expanded homepage collapses to a viewer plus sidebar. Preserve a
+    // selected excerpt's close-up through that first ResizeObserver callback.
+    if(mode==='route'&&selection&&!$('reading').hidden)focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
   function fly(target,zoom){
