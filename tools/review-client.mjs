@@ -10,7 +10,7 @@ function text(el,tag,value){
 for(const [k,v] of [['原有待核对',data.baseline],['本轮补列待核对',data.additional],['已核图谱关系',data.approved+' / '+data.edges],['待核对项合计',data.missing.length]]){
  const el=text($('stats'),'div',k);text(el,'b',v)
 }
-$('digest').textContent='内容 SHA-256　'+data.digest
+$('digest').textContent=(data.build?'三维复核包 · 构建 '+data.build+'　':'')+'内容 SHA-256　'+data.digest
 $('area').add(new Option('全部类别',''))
 for(const [id,name] of Object.entries(labels))$('area').add(new Option(name,id))
 const log=workspace(()=>window.localStorage,data.digest,all)
@@ -73,6 +73,24 @@ function display(r){
  if(!r)return text(view,'p','没有匹配的条目。请调整筛选条件。')
  text(view,'code',r.key+'　 /　'+labels[r.area]+'　 /　'+statusLabel(r))
  text(view,'h2',r.name);text(view,'p',r.description)
+ if(r.targets?.length){
+   const block=text(view,'section','')
+   block.className='scenes'
+   text(block,'h3','在同版图谱中核对 · 新窗口')
+   const many=r.targets.length>5
+   let container=block
+   for(const [i,t] of r.targets.entries()){
+     if(i===1&&many){
+       const more=text(block,'details','')
+       text(more,'summary','逐点看左右侧与正中线 · '+(r.targets.length-1)+' 处')
+       container=text(more,'div','')
+     }
+     const a=text(container,'a',t.label+' ↗')
+     a.dataset.token=t.token
+     a.href='./atlas.html#inspect/'+data.digest+'/'+encodeURI(t.token)
+     a.target='_blank';a.rel='noreferrer noopener'
+   }
+ }
  if(r.details.length){
    const fields=text(view,'dl','')
    for(const [name,value] of r.details){text(fields,'dt',name);text(fields,'dd',value)}

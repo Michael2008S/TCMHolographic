@@ -261,11 +261,12 @@ export function passagePlayer(parts){
   get active(){return dialog.open},
   onSave(handler){save=handler},
   snapshot(){return dialog.open&&route?{type:'tube',id,time:progress,x,y,outside}:null},
-  open(key='left',saved){
+  open(key='left',saved,paused=false){
    renderer??=new T.WebGLRenderer({canvas,antialias:true})
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
    changeView(saved?.outside??false)
    load(key)
+   if(paused)toggle(false)
    if(saved){
      toggle(false);seek(saved.time)
      x=saved.x;y=saved.y

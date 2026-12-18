@@ -34,6 +34,7 @@ import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
 import {firstWalk} from './firstWalk.js'
+import {inspectionFor} from './inspection.js'
 import {setupFinder} from './finder.js'
 import {themes} from './themes.js'
 
@@ -1317,6 +1318,34 @@ $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal)
 landing.home()
+function inspectOffline(digest){
+  const scene=inspectionFor(location.hash,digest)
+  if(!scene)return toast('复核链接无效或版本不同。请从同一文件夹的复核索引重新打开。')
+  const {kind,key,index,side,end,t}=scene
+  switch(kind){
+    case 'route':return go(key)
+    case 'point':return go(key,index,side,channels[key].points[index].name)
+    case 'card':go(key);setPlaying(false);return
+    case 'graph':return explore(key,end)
+    case 'reading':return walks.reader.select(key)
+    case 'hour':return walks.clock.select(key)
+    case 'land':return walks.mountain.open(null,key,true)
+    case 'passage':return visual.passage.open(key,null,true)
+    case 'case':return sandbox.open(key)
+    case 'parts':
+      dissect([key])
+      layers.plate={...makePlate([key]),animate:false}
+      return repaintPlate()
+    case 'symbol':
+      layers.xray={...symbolicPreset}
+      configureSymbol(layers.xray,key,true)
+      return sync(true)
+    case 'story':landing.story(key);setPlaying(false);return
+    case 'guide':return $('beginWalk').click()
+    case 'theme':return showcase.start(themes.find(item=>item.id===key).steps,{index,t,paused:true,sound:false})
+    case 'home':return
+  }
+}
 createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v
   intro.enable()
@@ -1324,6 +1353,10 @@ createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])
   requestAnimationFrame(tick)
+  // The normal atlas and the service never react to review fragments.
+  if(document.body.dataset.reviewKit&&location.protocol==='file:'&&location.hash){
+    inspectOffline(document.body.dataset.reviewKit)
+  }
 }).catch(e=>{
   console.error(e)
   $('loading').textContent='无法载入模型。请使用支持 WebGL 2 的浏览器并开启硬件加速。'

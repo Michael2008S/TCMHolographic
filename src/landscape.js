@@ -213,11 +213,11 @@ export function landscape({voice,capture,restore,save}){
    stop();restore(savedView);savedView=null
    $('journeys').focus({preventScroll:true})
  }
- return {snapshot,get active(){return el.open},open(saved,spot=id){
+ return {snapshot,get active(){return el.open},open(saved,spot=id,paused=false){
    ready=false;$('landSave').disabled=true
    savedView=capture()
    el.showModal()
-   play(saved?false:playing)
+   play(saved||paused?false:playing)
    frame=requestAnimationFrame(()=>{
      try{
        if(!el.open)return

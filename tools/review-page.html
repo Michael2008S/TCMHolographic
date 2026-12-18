@@ -61,6 +61,12 @@ button:disabled{opacity:.5;cursor:default}
 #applyMerge{background:var(--sea);color:white}
 @media (max-width:420px){#mergePanel{padding-inline:14px}.noteBar section button{font-size:14px}}
 @media print{#transferStatus,#mergePanel{display:none}}
+.scenes{margin:12px 0}
+.scenes a{display:inline-block;background:#e3f3ee;border-radius:7px;margin:3px 5px 3px 0;padding:7px 11px;text-decoration:none;font-size:14px;font-weight:500}
+.scenes a:hover,.scenes a:focus{background:var(--sea);color:white}
+.scenes summary{padding:6px 0;cursor:pointer;color:var(--sea)}
+.scenes details div{max-height:220px;overflow:auto;overscroll-behavior:contain}
+@media print{.scenes{display:none}}
 </style></head>
 <body>
 <header><div class="wrap"><span>观络　 /　 待审预览</span><h1>内容复核索引</h1><p>从一条关系查到它的出处和引用位置。课件、题目与专题可能共用同一依据，待核对项之间会有重叠。可在本机逐项记下意见。个人记录与审核凭据分开保存，此页不能签核或修改项目。</p></div></header>

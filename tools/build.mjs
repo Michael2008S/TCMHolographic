@@ -6,6 +6,9 @@ import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const formal=process.argv.includes('--public')
 const index=process.argv.indexOf('--draft')
+const kit=process.argv.includes('--review-kit')
+if(kit&&(formal||index!==-1))throw Error('复核包与正式包、主题草稿需分别生成')
+const review=kit?await import('./review-kit.mjs'):null
 if(index!==-1&&(formal||!process.argv[index+1]))throw Error('草稿仅用于指定文件的独立预览')
 const {items,item}=await checkedCatalog(index===-1?null:process.argv[index+1])
 const plugins=item?[{name:'theme-draft',setup(plugin){
@@ -22,10 +25,14 @@ const template=(await read('src/shell.html')).replace('/*CSS*/',await read('src/
 const {version}=JSON.parse(await read('package.json'))
 const id=createHash('sha256').update(version).update(template).digest('hex').slice(0,10)
 const html=template.replaceAll('@@VERSION@@',version).replaceAll('@@SHORT@@',version.split('.').slice(0,2).join('.')).replaceAll('@@BUILD@@',id)
-await mkdir(item?'.work/themes':'dist',{recursive:true})
-const output=item?'.work/themes/'+item.id+'.html':formal?'dist/approved.html':'dist/index.html'
-const temp=output+'.'+process.pid+'.tmp'
-await writeFile(temp,html)
-await rename(temp,output)
+if(review){
+ await review.writeReviewKit(html,id)
+}else{
+ await mkdir(item?'.work/themes':'dist',{recursive:true})
+ const output=item?'.work/themes/'+item.id+'.html':formal?'dist/approved.html':'dist/index.html'
+ const temp=output+'.'+process.pid+'.tmp'
+ await writeFile(temp,html)
+ await rename(temp,output)
+ console.log('观络 · '+output+'  '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MB')
+}
 console.log('观络 v'+version+' · 构建 '+id)
-console.log('观络 · '+output+'  '+(Buffer.byteLength(html)/1048576).toFixed(2)+' MB')

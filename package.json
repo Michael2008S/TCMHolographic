@@ -23,6 +23,7 @@
     "start": "node tools/serve.mjs",
     "theme": "node tools/themes.mjs",
     "review": "node tools/review-status.mjs",
+    "review:kit": "node tools/build.mjs --review-kit",
     "build:public": "node tools/build.mjs --public",
     "test:stage": "node tests/stage.mjs",
     "test:explore": "node tests/explore.mjs",
