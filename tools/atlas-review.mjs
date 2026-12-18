@@ -1,3 +1,6 @@
+import {parseArgs} from 'node:util'
+import {readFileSync} from 'node:fs'
+import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
 import {pointTasks} from './atlas-tasks.mjs'
 import {inspectSpacing} from './atlas-spacing.mjs'
 import {relation,modes} from '../src/relations.js'
@@ -7,7 +10,15 @@ const anchors=collect()
 const tasks=pointTasks(anchors)
 const byKey=new Map(tasks.map(t=>[t.key,t]))
 const spacing=inspectSpacing(anchors)
-if(process.argv.includes('--json')){
+const {values:opts}=parseArgs({options:{json:{type:'boolean'},template:{type:'boolean'},records:{type:'string'},notes:{type:'string'}}})
+const read=p=>JSON.parse(readFileSync(p,'utf8'))
+if(opts.template){
+ console.log(JSON.stringify({version:1,modelId,events:[]},null,2))
+ process.exit(0)
+}
+if(opts.records)applyRecords(tasks,read(opts.records))
+if(opts.notes)applyNotes(tasks,anchors,read(opts.notes))
+if(opts.json){
  console.log(JSON.stringify({version:1,modelId,files,anchors,spacing,tasks},null,2))
  process.exit(0)
 }
@@ -19,6 +30,16 @@ log('待审科普预览。模型 '+modelId+'。仅供资料和模型复核，不
 log('先按「十二经脉」的顺序检查首末穴、表里关系和交接。切换视角观察体表线，尤其注意指端、足底、耳周和各关节。左右取人体自身。下表按点位在体表的实际一侧列出网格面号。大肠经在人中附近交叉，迎香需逐侧对照。\n')
 log('在网页选择穴点后打开「复核笔记」，可标记候选位置并导出 JSON。编辑底稿不改变发布权限。共 '+new Set(anchors.map(a=>a.id)).size+' 个穴名、'+anchors.length+' 个示意标记。按 GB/T 12346—2021 编号，印堂为 GV24+。任督单列。龈交 GV28 只用唇部外表作占位，需补口内模型。胃经及膀胱经分段观察。\n')
 log('原始 Body 网格面号从 0 开始。重心权重按该面索引顺序排列。体表 XYZ 由原三角面反算，显示 XYZ 为标记原始位置，两者之差为显示偏移。长度单位为模型米，表内保留至多 8 位小数。用 `node tools/atlas-review.mjs --json` 导出原始精度。\n')
+log('此文件由工具生成。请按[复核记录指南](docs/atlas-review.md)单独保存意见。待复核、复核中、需修改、已修待审、依据不足、受阻、需复审和通过只表示本地工作状态。\n')
+const annotated=tasks.filter(t=>t.history||t.note)
+if(annotated.length){
+ log('## 本地意见与候选位置\n')
+ log('| 编号 | 状态 | 人员与日期 | 依据 | 意见 | 候选体表 XYZ 与偏差 |\n| --- | --- | --- | --- | --- | --- |')
+ for(const t of annotated){
+   for(const e of t.history||[])log('| '+[t.key,e.digest===t.digest?e.status:'旧版 · '+e.status,e.reviewer+' '+e.date,e.basis,e.opinion,'—'].map(escapeCell).join(' | ')+' |')
+   if(t.note)log('| '+[t.key,'建议',t.note.updated||'—','—',t.note.text,t.note.surface?vector(t.note.surface)+' / '+t.note.mm.toFixed(3)+' 模型毫米':'—'].map(escapeCell).join(' | ')+' |')
+ }
+}
 log('## 逐穴资料与状态\n')
 log('STD 对应文末 GB/T 12346—2021，按经脉、编号和穴名检索。G 编号为知识图谱归属边。此处只检查引用与名称的一致性。原文条款、解剖标志、体表定位依据和侧别仍须逐项人工核实。GLB 与路径配准均为模型示意。\n')
 log('## 空间预警\n')

@@ -31,3 +31,26 @@ test('每侧可追溯，待审归属不授予位置通过',()=>{
  assert.equal(tasks.find(t=>t.key==='GV28_M').status,'受阻')
  assert.throws(()=>pointTasks([{...rows[0],route:'ST'}]))
 })
+
+import {applyRecords,applyNotes,escapeCell} from '../tools/atlas-records.mjs'
+import {modelId} from '../tools/atlas-anchors.mjs'
+test('人工记录独立，过期强制复审，占位不能通过',()=>{
+ const tasks=pointTasks(rows),{key,digest}=tasks[0]
+ const entry={key,digest,reviewer:'测试',date:'2026-12-01',opinion:'测试',basis:'测试',status:'通过'}
+ const apply=e=>applyRecords(tasks,{version:1,modelId,events:[e]})
+ apply(entry)
+ assert.equal(tasks[0].status,'通过')
+ apply({...entry,digest:'0'.repeat(64)})
+ assert.equal(tasks[0].status,'需复审')
+ for(const patch of [{key:'GV28_M',digest:tasks.at(-1).digest},{date:'2026-02-30'},{key:'A'},{basis:''}])assert.throws(()=>apply({...entry,...patch}))
+ assert.doesNotMatch(escapeCell('<img>|\n[x](url)'),/[<|\n\[]/)
+})
+test('导入建议并从原网格测距，不改变状态',()=>{
+ const tasks=pointTasks(rows),a=rows[0],proposed={...a,position:a.surface,surfaceNode:'Body'}
+ const notes={[a.key]:{text:'演示',anchor:a,proposed}}
+ applyNotes(tasks,rows,{modelId,notes})
+ assert.equal(tasks[0].note.mm,0)
+ assert.equal(tasks[0].status,'待复核')
+ proposed.position=[0,0,0]
+ assert.throws(()=>applyNotes(tasks,rows,{modelId,notes}))
+})
