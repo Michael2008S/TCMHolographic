@@ -33,6 +33,12 @@ async function check(before){
  await portFree()
  const app=await _electron.launch({executablePath:resolve(exe),args:['--user-data-dir='+profile],timeout:120000})
  try{
+   // Keep logs limited to diagnostics emitted by the disposable test instance.
+   app.process().stderr?.on('data',chunk=>{
+     for(const line of chunk.toString().split('\n')){
+       if(/本机生成暂不可用|node-llama-cpp|ggml_|llama_|Metal device|^Error:/.test(line))console.log(line.slice(0,240))
+     }
+   })
    const actual=await app.evaluate(({app})=>app.getPath('userData'))
    assert.equal(await realpath(actual),expectPath,'Refusing to write outside test profile')
    const page=await app.firstWindow({timeout:90000})
@@ -60,12 +66,28 @@ async function check(before){
    }
    assert.match(await page.innerText('#activeModel'),gguf?/Qwen3/:/离线图谱/)
    if(gguf&&!before){
-     const reply=await page.evaluate(async()=>{
-       const res=await fetch('/teach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'甘草归哪些经',previous:[]})})
-       return res.json()
-     })
+     // A first cold request may hit the normal generation deadline. Check its
+     // fallback against the exact graph reading and require real generation
+     // for the identical follow-up without changing the production timeout.
+     const q='甘草归哪些经'
+     const {reading,prepareLesson}=await import('../src/teacher.js')
+     const expected=reading(prepareLesson(q,[]))
+     let reply
+     for(let attempt=1;attempt<=2;attempt++){
+       const start=Date.now()
+       reply=await page.evaluate(async q=>{
+         const res=await fetch('/teach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,previous:[]})})
+         if(!res.ok)throw Error('Teacher returned HTTP '+res.status)
+         return res.json()
+       },q)
+       console.log('Inference attempt',attempt,reply.mode,Date.now()-start,'ms')
+       assert.deepEqual(reply.ids,expected.ids)
+       assert.deepEqual(reply.refs,expected.refs)
+       assert(reply.refs.length>0)
+       if(reply.mode==='generated')break
+       assert.deepEqual(reply,expected)
+     }
      assert.equal(reply.mode,'generated')
-     assert(reply.refs.length>0)
      console.log('Generation with references passed after reinstall')
      await click('[data-op=offline]')
      await page.waitForSelector('body[data-teacher=offline]')
