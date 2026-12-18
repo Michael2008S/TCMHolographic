@@ -1,5 +1,8 @@
 name: Desktop installation checks
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/preview-*']
 permissions:
   contents: read
 jobs:
@@ -7,27 +10,60 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        include:
+          - { os: windows-latest, target: win32-x64, arch: x64 }
+          - { os: windows-11-arm, target: win32-arm64, arch: arm64 }
+          - { os: macos-26, target: darwin-arm64, arch: arm64 }
+          - { os: macos-15-intel, target: darwin-x64, arch: x64 }
+          - { os: ubuntu-24.04, target: linux-x64, arch: x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64, arch: arm64 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
+      - name: Keep the web build fingerprint identical on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          architecture: ${{ matrix.arch }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+            runtime/package-lock.json
+            speech/package-lock.json
+      - run: node -e "require('node:assert/strict').equal(process.platform+'-'+process.arch,'${{ matrix.target }}')"
       - run: npm ci
       - run: npm run desktop:setup
       - run: npm run desktop
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./desktop/test-windows.ps1
+      - if: runner.os == 'Linux'
+        shell: bash
+        run: bash desktop/test-linux.sh
       - if: runner.os == 'macOS'
         shell: bash
         run: |
           set -euo pipefail
           test ! -e "/Applications/观络.app"
-          sudo installer -pkg release/darwin-*/*.pkg -target /
-          codesign --verify --deep --strict /Applications/观络.app
-          /Applications/观络.app/Contents/MacOS/观络 --smoke-test
-          sleep 2
+          for stage in before after; do
+            sudo installer -pkg release/darwin-*/*.pkg -target /
+            codesign --verify --deep --strict /Applications/观络.app
+            /Applications/观络.app/Contents/MacOS/观络 --smoke-test
+            node desktop/test-profile.mjs /Applications/观络.app/Contents/MacOS/观络 "$stage"
+          done
           if lsof -nP -iTCP:4187 -sTCP:LISTEN; then exit 1; fi
+      - name: Collect only the tested installer and its build record
+        run: node desktop/collect.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GuanLuo-${{ matrix.target }}-${{ github.sha }}
+          path: release/verified/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
