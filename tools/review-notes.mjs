@@ -30,6 +30,28 @@ export function parseNotes(raw,digest,all){
  return notes
 }
 
+// Treat matching content as a duplicate even if two reviewers saved it at
+// different times. A newer clock is not permission to replace another note.
+export function compareNotes(current,incoming){
+ const additions=[],conflicts=[]
+ let same=0
+ for(const [key,next] of incoming){
+   const prior=current.get(key)
+   if(!prior)additions.push(next)
+   else if(['stage','basis','comment'].every(k=>prior[k]===next[k]))same++
+   else conflicts.push({key,prior,next})
+ }
+ return {additions,conflicts,same}
+}
+export function mergeNotes(current,changes,replace=new Set()){
+ const combined=new Map(current)
+ for(const n of changes.additions)if(!combined.has(n.key))combined.set(n.key,n)
+ for(const {key,next,prior} of changes.conflicts){
+   if(replace.has(key)&&combined.get(key)===prior)combined.set(key,next)
+ }
+ return combined
+}
+
 // Check for another window's writes. If storage is corrupted or unavailable,
 // keep editing in memory and let the reviewer download a copy for recovery.
 export function workspace(getStorage,digest,all){
@@ -59,6 +81,10 @@ export function workspace(getStorage,digest,all){
  }
  return {
    get notes(){return notes},get error(){return error},
+   replace(value){
+     notes=parseNotes(JSON.stringify(envelope(digest,value)),digest,all)
+     return persist()
+   },
    edit(key,stage,basis,comment,updated=Date.now()){
      const entry={key,stage,basis,comment,updated}
      if(hasNote(entry))notes.set(key,entry)

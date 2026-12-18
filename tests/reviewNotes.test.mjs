@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {workspace,parseNotes,envelope,noteStorage,csvCell} from '../tools/review-notes.mjs'
+import {workspace,parseNotes,envelope,noteStorage,csvCell,compareNotes,mergeNotes} from '../tools/review-notes.mjs'
 
 const all=new Set(['graph/R04','graph/R05']),digest='ac'.repeat(32)
 function storage(){
@@ -35,4 +35,26 @@ test('损坏记录、禁用存储和配额不足时保留原文及可下载的�
 test('CSV 将表格公式前缀和全角变体作为文本处理',()=>{
  for(const s of [' +1','=1','@x','-1','\t1','\r1','\nhello','\ufeff＝1','\u200b－1'])assert(csvCell(s).startsWith('"\''))
  assert.equal(csvCell('参考 "第 3 页"'),'"参考 ""第 3 页"""')
+})
+test('拒绝旧版、伪造已审状态、越界、重复或无法识别的条目',()=>{
+ const item={key:'graph/R04',stage:'source',updated:9876,basis:'页',comment:'修改'}
+ const ok=envelope(digest,new Map([[item.key,item]]))
+ const read=value=>parseNotes(JSON.stringify(value),digest,all)
+ assert.equal(read(ok).size,1)
+ for(const value of [null,{...ok,digest:'a'},{...ok,version:2},{...ok,medical:true},{...ok,notes:[item,item]}])assert.throws(()=>read(value))
+ for(const patch of [{key:'__proto__'},{stage:'approved'},{comment:'a'.repeat(1201)},{basis:[]},{updated:-1},{ready:true},{comment:'\x00'}]){
+   assert.throws(()=>read({...ok,notes:[{...item,...patch}]}))
+ }
+})
+test('新增默认合并，同文忽略时间差，冲突选择性替换，原文可撤销',()=>{
+ const a={key:'graph/R04',stage:'change',updated:1,basis:'',comment:'一'}
+ const b={...a,key:'graph/R05'},c={...a,comment:'二'}
+ const before=new Map([[a.key,a]])
+ assert.equal(compareNotes(before,new Map([[a.key,{...a,updated:123}]])).same,1)
+ const diff=compareNotes(before,new Map([[a.key,c],[b.key,b]]))
+ assert.equal(diff.conflicts.length,1);assert.equal(diff.additions.length,1)
+ const after=mergeNotes(before,diff)
+ assert.equal(after.get(a.key),a);assert.equal(after.get(b.key),b)
+ assert.equal(mergeNotes(before,diff,new Set([a.key])).get(a.key),c)
+ assert.equal(before.get(a.key),a);assert.equal(before.size,1)
 })

@@ -1,4 +1,4 @@
-import {stages,workspace,envelope,csvCell} from './review-notes.mjs'
+import {stages,workspace,envelope,csvCell,parseNotes,compareNotes,mergeNotes} from './review-notes.mjs'
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
 const labels={signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
 const all=new Map(data.rows.map(r=>[r.key,r]))
@@ -45,6 +45,7 @@ function editor(view,row){
    view.querySelector('.notePrint').textContent=current?['个人意见 · '+stages.get(current.stage),current.basis,current.comment].join('\n'):''
  }
  function commit(){
+   endUndo()
    const before=progress(row)
    log.edit(row.key,stage.value,basis.value,comment.value)
    update();counts()
@@ -119,6 +120,86 @@ function render(retain=false){
  }else display(visible[0])
 }
 $('clear').onclick=()=>{$('q').value='';$('area').value='';$('filter').value='open';$('noteFilter').value='';render()}
+let undo=null
+const transfer=(value='',bad=false)=>{
+ $('transferStatus').textContent=value
+ $('transferStatus').classList.toggle('problem',bad)
+}
+function endUndo(){
+ if(undo){undo=null;$('undoNotes').hidden=true;transfer()}
+}
+function showChanges(incoming){
+ const changes=compareNotes(log.notes,incoming)
+ const panel=$('mergePanel'),box=$('mergeDetails'),apply=$('applyMerge')
+ const {additions,conflicts,same}=changes
+ $('mergeSummary').textContent='新增 '+additions.length+' 条 · 相同 '+same+' 条 · 冲突 '+conflicts.length+' 条'
+ const replace=new Set()
+ const refresh=()=>{
+   apply.disabled=!additions.length&&!replace.size
+   apply.textContent='确认合并 '+(additions.length+replace.size)+' 条'
+ }
+ const describe=n=>[stages.get(n.stage),n.basis,n.comment].filter(Boolean).join('\n')
+ const title=k=>k+' · '+all.get(k).name
+ box.replaceChildren()
+ if(additions.length){
+   const details=text(box,'details','')
+   text(details,'summary','展开新增意见 · '+additions.length+' 条')
+   for(const n of additions)text(details,'p',title(n.key)+'\n'+describe(n))
+ }
+ for(const {key,prior,next} of conflicts){
+   const section=text(box,'section','')
+   text(section,'h3',title(key))
+   text(section,'p','本机　'+describe(prior))
+   text(section,'p','导入　'+describe(next))
+   const label=text(section,'label','')
+   const check=document.createElement('input')
+   check.type='checkbox'
+   check.onchange=()=>{
+     if(check.checked)replace.add(key)
+     else replace.delete(key)
+     refresh()
+   }
+   label.append(check,'使用导入意见替换这一条')
+ }
+ refresh()
+ apply.onclick=()=>{
+   const previous=log.notes
+   const next=mergeNotes(previous,changes,replace)
+   log.replace(next)
+   undo=previous
+   $('undoNotes').hidden=false
+   panel.close()
+   counts();render()
+   transfer('已合并 '+additions.length+' 条新意见，替换 '+replace.size+' 条。再次编辑、合并或关闭本页前可撤销。')
+ }
+ panel.showModal()
+ panel.scrollTop=0
+ $('cancelMerge').focus({preventScroll:true})
+}
+$('readNotes').onclick=()=>$('noteFile').click()
+$('noteFile').onchange=async e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ if(!file)return
+ if(file.size>8*1024*1024)return transfer('文件大于 8 MB，未导入。',true)
+ try{
+   const incoming=parseNotes(await file.text(),data.digest,all)
+   if(!incoming.size)return transfer('这份文件没有可导入的意见。')
+   transfer()
+   showChanges(incoming)
+ }catch(err){transfer(err.message,true)}
+}
+$('mergePanel').onclose=()=>{
+ $('applyMerge').onclick=null
+ $('mergeDetails').replaceChildren()
+}
+$('cancelMerge').onclick=()=>$('mergePanel').close()
+$('undoNotes').onclick=()=>{
+ if(!undo)return
+ log.replace(undo)
+ endUndo();counts();render()
+ transfer('已恢复合并前的个人意见。')
+}
 function saveAs(file,name){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)

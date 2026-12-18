@@ -45,6 +45,22 @@ p.problem,.annotation .problem{color:#934021;font-weight:600}
 #items em:empty,.notePrint{display:none}
 button:disabled{opacity:.5;cursor:default}
 @media print{.noteBar,.annotation,article button{display:none}.notePrint{display:block;white-space:pre-wrap}}
+.noteBar section{display:flex;gap:6px;flex-wrap:wrap}
+#mergePanel{width:min(680px,95vw);max-height:85dvh;padding:20px 22px 0;border:1px solid var(--line);border-radius:16px;color:var(--ink);background:white;overflow-wrap:anywhere}
+#mergePanel::backdrop{background:#0a2524a3}
+#mergePanel summary{cursor:pointer;font-weight:600;margin-top:10px}
+#mergePanel h3{font-size:16px}
+#mergeSummary,#transferStatus{color:var(--sea);font-weight:600}
+#transferStatus{margin:6px 0}
+#transferStatus.problem{color:#823519}
+#mergeDetails section{border-top:1px solid var(--line);margin:14px 0}
+#mergeDetails p{background:var(--paper);padding:9px 14px;border-radius:8px;white-space:pre-wrap}
+#mergeDetails label{font-weight:600;display:flex;gap:9px;align-items:center;cursor:pointer}
+#mergeDetails input{flex:0 0 20px}
+.mergeActions{display:flex;gap:10px;position:sticky;bottom:0;padding:14px 0;background:white}
+#applyMerge{background:var(--sea);color:white}
+@media (max-width:420px){#mergePanel{padding-inline:14px}.noteBar section button{font-size:14px}}
+@media print{#transferStatus,#mergePanel{display:none}}
 </style></head>
 <body>
 <header><div class="wrap"><span>观络　 /　 待审预览</span><h1>内容复核索引</h1><p>从一条关系查到它的出处和引用位置。课件、题目与专题可能共用同一依据，待核对项之间会有重叠。可在本机逐项记下意见。个人记录与审核凭据分开保存，此页不能签核或修改项目。</p></div></header>
@@ -53,8 +69,18 @@ button:disabled{opacity:.5;cursor:default}
 <code id="digest"></code>
 <div class="noteBar">
  <div><b id="noteCount">本机意见</b><p id="storageState" role="status"></p></div>
- <button id="downloadNotes">导出全部意见</button>
+ <section><button id="downloadNotes">导出全部意见</button>
+ <button id="readNotes">导入意见</button><input type="file" id="noteFile" accept="application/json,.json" hidden>
+ <button id="undoNotes" hidden>撤销合并</button></section>
 </div>
+<p id="transferStatus" role="status"></p>
+<dialog id="mergePanel" aria-labelledby="mergeTitle">
+ <h2 id="mergeTitle">合并复核意见</h2>
+ <p id="mergeSummary"></p>
+ <p>仅合并本版本的个人意见。核对同一条目的两份内容，勾选后才会替换本机版本。</p>
+ <div id="mergeDetails"></div>
+ <div class="mergeActions"><button id="cancelMerge">取消</button><button id="applyMerge">确认合并</button></div>
+</dialog>
 <div class="controls">
 <input type="search" aria-label="查找条目" id="q" placeholder="输入编号、关键词或出处，如 R09">
 <select aria-label="复核类别" id="area"></select><select aria-label="筛选状态" id="filter"><option value="open">待核对</option><option value="old">原有范围</option><option value="new">本轮补列</option><option value="all">全部条目</option></select>
