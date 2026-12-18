@@ -1,3 +1,4 @@
+import {compare,dashboard} from './atlas-dashboard.mjs'
 import {parseArgs} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
@@ -12,16 +13,20 @@ tasks.push(...bodyTasks())
 tasks.push(...graphTasks())
 const byKey=new Map(tasks.map(t=>[t.key,t]))
 const spacing=inspectSpacing(anchors)
-const {values:opts}=parseArgs({options:{json:{type:'boolean'},template:{type:'boolean'},records:{type:'string'},notes:{type:'string'}}})
+const {values:opts}=parseArgs({options:{html:{type:'boolean'},baseline:{type:'string'},json:{type:'boolean'},template:{type:'boolean'},records:{type:'string'},notes:{type:'string'}}})
 const read=p=>JSON.parse(readFileSync(p,'utf8'))
+if([opts.template,opts.json,opts.html].filter(Boolean).length>1)throw Error('请只选一种输出格式')
 if(opts.template){
  console.log(JSON.stringify({version:1,modelId,events:[]},null,2))
  process.exit(0)
 }
 if(opts.records)applyRecords(tasks,read(opts.records))
 if(opts.notes)applyNotes(tasks,anchors,read(opts.notes))
-if(opts.json){
- console.log(JSON.stringify({version:1,modelId,files,anchors,spacing,tasks},null,2))
+if(byKey.size!==tasks.length)throw Error('任务编号重复')
+const diff=opts.baseline?compare(tasks,read(opts.baseline)):undefined
+const report={version:1,modelId,files,anchors,spacing,tasks,diff}
+if(opts.html||opts.json){
+ console.log(opts.html?dashboard(report):JSON.stringify(report,null,2))
  process.exit(0)
 }
 const vector=v=>v.map(n=>+n.toFixed(8)).join(', ')
@@ -41,6 +46,18 @@ if(annotated.length){
    for(const e of t.history||[])log('| '+[t.key,e.digest===t.digest?e.status:'旧版 · '+e.status,e.reviewer+' '+e.date,e.basis,e.opinion,'—'].map(escapeCell).join(' | ')+' |')
    if(t.note)log('| '+[t.key,'建议',t.note.updated||'—','—',t.note.text,t.note.surface?vector(t.note.surface)+' / '+t.note.mm.toFixed(3)+' 模型毫米':'—'].map(escapeCell).join(' | ')+' |')
  }
+}
+log('## 复核进度\n')
+log('只统计有任务编号的项目。空间预警、总览和通用检查项不另计。用 `--html` 生成可筛选的离线看板，用 `--baseline 旧版.json` 比较任务。\n')
+log('| 分类 | 任务 | 通过 | 受阻 | 需复审 |\n| --- | --- | --- | --- | --- |')
+for(const g of new Set(tasks.map(t=>t.category))){
+ const items=tasks.filter(t=>t.category===g)
+ log('| '+[g,items.length,...['通过','受阻','需复审'].map(v=>items.filter(t=>t.status===v).length)].join(' | ')+' |')
+}
+log('')
+if(diff)for(const [i,name] of ['新增','内容变更','移除','状态变化'].entries()){
+ const keys=Object.values(diff)[i]
+ log('- '+name+' '+keys.length+' 项　'+keys.map(escapeCell).join('、')+'\n')
 }
 log('## 逐穴资料与状态\n')
 log('STD 对应文末 GB/T 12346—2021，按经脉、编号和穴名检索。G 编号为知识图谱归属边。此处只检查引用与名称的一致性。原文条款、解剖标志、体表定位依据和侧别仍须逐项人工核实。GLB 与路径配准均为模型示意。\n')

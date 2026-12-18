@@ -80,3 +80,21 @@ test('逐边覆盖来源，场景意图与人工对话验收分开',()=>{
  assert.ok(tasks.find(t=>t.key==='graph-tcm-PAIR').links.includes('G31'))
  assert.equal(tasks.find(t=>t.key==='ai-boundary').op,null)
 })
+
+import {compare,dashboard} from '../tools/atlas-dashboard.mjs'
+import {readFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
+test('基线区分新增、修改、移除和状态，离线页转义用户内容',()=>{
+ const tasks=pointTasks(rows.slice(0,3)),[a,b,c]=tasks
+ const base={modelId,version:1,tasks:[{...a,status:'通过'},{...b,digest:'0'.repeat(64)},{...c,key:'<img>'}]}
+ const diff=compare(tasks,base)
+ assert.deepEqual(diff,{added:[c.key],changed:[b.key],removed:['<img>'],statusChanged:[a.key]})
+ a.note={text:'</script><img>'}
+ const html=dashboard({tasks,anchors:rows,spacing:inspectSpacing(rows),diff})
+ assert.doesNotMatch(html,/<img>/)
+ assert.match(html,/&lt;img&gt;/)
+ assert.throws(()=>compare(tasks,{...base,modelId:'bad'}))
+})
+test('提交的清单与默认生成结果一致',()=>{
+ assert.equal(execFileSync(process.execPath,['tools/atlas-review.mjs'],{encoding:'utf8'}),readFileSync('十四经脉复核清单.md','utf8'))
+})

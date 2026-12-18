@@ -18,3 +18,14 @@ node tools/atlas-review.mjs --records .work/records.json --notes .work/notes.jso
 ```
 
 状态可填待复核、复核中、需修改、已修待审、依据不足、受阻、通过。每项取最后追加的记录。通过需有依据，口内占位不能通过。摘要变化自动标为需复审，保留旧意见，复审后另追加新摘要记录。遇到已移除的任务请先归档原文件，再在副本里移出对应事件。本地记录不验证人员身份，不会写入正式发布审批。
+
+## 离线进度和版本对比
+
+首次运行保存一份基线。资料或记录改变后，使用相同的记录选项生成对比结果，以免把遗漏记录误读为状态变化。
+
+```sh
+( set -C; node tools/atlas-review.mjs --json --records .work/records.json > .work/baseline.json )
+node tools/atlas-review.mjs --html --records .work/records.json --baseline .work/baseline.json > .work/review.html
+```
+
+双击打开 review.html，按分类、状态、预警或变化筛选。展开查看摘要与历史。移除的任务列在顶部，未纳入当前进度。首次生成可以省略 --baseline。对比同模型、同格式的任务摘要与状态，不能识别全部渲染或设备差异。内容和状态变化可同时发生。修改记录后重新生成看板。
