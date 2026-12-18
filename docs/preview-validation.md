@@ -27,6 +27,7 @@ node tests/preview-suite.mjs
 
 ### 可选检查
 
+- 启动自己的 Mac 本机教师后，可运行 `PREVIEW_URL=http://127.0.0.1:4176/ node tests/turns.mjs`，按实际端口调整。支持 Mac 听写时，测试会在页面里模拟拒绝麦克风权限，验证画面仍暂停、选择的叠加图层仍保留、文字可继续。其他环境模拟浏览器本机识别。两种测试均不会采集声音。
 - `node tests/portable.mjs` 在系统临时目录创建服务并移除测试副本，不连接模型。`npm run build:service` 生成独立服务包，见[运行说明](portable.md)。
 - [本机教师与可选模型](projection.md)介绍图谱约束、Ollama 和 DeepSeek 验证范围。`npm run check:provider` 只看配置。自动化检查不会使用真实 DeepSeek 凭据。
 - 已备好本机模型和原生运行组件的源码目录可运行 `npm run test:models` 检查导入、切换和删除。测试使用临时目录中的模型副本。

@@ -18,12 +18,23 @@ await preview(async({p,tap,ask,wait,shot})=>{
  await submit('我失眠吃什么药')
  assert.match(await p.innerText('#turnReply'),/不能/)
  assert.equal(await p.inputValue('#projectSeek'),'562')
+ const mac=await p.getAttribute('body','data-dictation')==='mac'
  await tap('#turnMic')
- await p.waitForFunction(()=>!!window.listener)
- await p.evaluate(()=>{
-   const result=[{transcript:'继续'}];result.isFinal=true
-   window.listener.onresult({results:[result]})
- })
+ if(mac){
+   await p.waitForFunction(()=>window.denied===1&&document.querySelector('#turnStatus').textContent.includes('允许麦克风'))
+   assert.equal(await p.inputValue('#projectSeek'),'562')
+   assert.equal(await p.getAttribute('#talk','aria-pressed'),'false')
+   assert(await p.isChecked('#turnKeep input'))
+   await submit('继续')
+   console.log('模拟拒绝收音后保留原进度、自动关闭听写，文字继续通过')
+ }else{
+   await p.waitForFunction(()=>!!window.listener)
+   await p.evaluate(()=>{
+     const result=[{transcript:'继续'}];result.isFinal=true
+     window.listener.onresult({results:[result]})
+   })
+   assert.equal(await p.evaluate(()=>window.denied),0)
+ }
  await wait(400)
  assert(!await p.isVisible('#turnPanel'))
  assert(+await p.inputValue('#projectSeek')>562)
@@ -35,6 +46,12 @@ await preview(async({p,tap,ask,wait,shot})=>{
  await tap('#projectStop')
  assert(!await p.isVisible('#projection'))
 },{init:()=>{
+ // No target, including a running local Mac service, may open a real microphone.
+ window.denied=0
+ if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async()=>{
+   window.denied++
+   throw new DOMException('模拟拒绝','NotAllowedError')
+ }
  window.SpeechRecognition=class{
    get processLocally(){return this.local}
    set processLocally(v){this.local=v}
