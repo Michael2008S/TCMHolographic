@@ -40,6 +40,10 @@ await write('index.html',withAnalytics(home))
 await write('atlas.html',withAnalytics((await read('release/pwa/index.html')).replace('约 21 MB','约 23 MB')))
 await write('credits.txt',(await Promise.all(['NOTICE','THIRD_PARTY_NOTICES.md','LICENSE','node_modules/three/LICENSE'].map(read))).join('\n\n'))
 const files=['index.html','atlas.html','credits.txt',...assets]
+if(process.env.GUANLUO_GA4_ID?.trim()){
+ await write('ga.html','<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>观络访问统计</title><body></body>')
+ files.push('ga.html')
+}
 const worker=await read('tools/offline.js')
 const hash=createHash('sha256').update(worker)
 for(const f of files)hash.update(await readFile(out+f))

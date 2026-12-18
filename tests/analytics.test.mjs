@@ -25,8 +25,9 @@ test('仅识别官网两个入口，剔除查询词、片段与来源地址',()=
 test('主动关闭或离线时不装载代码，重复初始化不重发配置',()=>{
  let consent=false
  const calls=[]
- const child={document:{createElement:()=>({}),head:{append:v=>calls.push(v)}}}
- const win={location:new URL(url),navigator:{onLine:true},document:{createElement:()=>({setAttribute(){},contentWindow:child,remove(){}}),body:{append(){}}}}
+ let frame
+ const child={location:new URL(url+'ga.html'),document:{createElement:()=>({}),head:{append:v=>calls.push(v)}}}
+ const win={location:new URL(url),navigator:{onLine:true},document:{createElement:()=>({setAttribute(){},contentWindow:child,remove(){}}),body:{append(el){frame=el}}}}
  const ga=createAnalytics(id,()=>consent,win)
  assert.equal(ga.start(),false)
  consent=true;win.navigator.onLine=false
@@ -36,11 +37,16 @@ test('主动关闭或离线时不装载代码，重复初始化不重发配置',
  ga.start();ga.start();ga.emit('page_view')
  assert.equal(ga.emit('arbitrary_text'),false)
  assert.equal(ga.emit('ai_interaction',{query:'私人内容'}),true)
+ assert.equal(frame.src,'/TCMHolographic/ga.html')
+ assert.equal(child.dataLayer,undefined)
+ frame.onload()
  assert(!JSON.stringify(child.dataLayer).includes('私人内容'))
  const data=child.dataLayer.map(a=>Array.from(a))
- assert.deepEqual(data.map(a=>a[0]),['consent','js','config','event','event'])
- assert.equal(data[2][2].send_page_view,false)
- assert.equal(data[2][2].allow_google_signals,false)
+ assert.deepEqual(data.map(a=>a[0]),['consent','set','js','config','event','event'])
+ assert.deepEqual(data[1][1],data[3][2])
+ assert.equal(data[1][1].page_location,url)
+ assert.equal(data[3][2].send_page_view,false)
+ assert.equal(data[3][2].allow_google_signals,false)
  assert.equal(data[0][2].ad_storage,'denied')
  assert(!('analytics_storage' in data[0][2]))
  assert.equal(calls.filter(v=>v.src).length,1)

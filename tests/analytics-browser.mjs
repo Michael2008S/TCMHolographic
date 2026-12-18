@@ -18,7 +18,7 @@ try{
    }
    if(u.href.startsWith(base)){
      const asset=u.pathname.split('/').pop()||'index.html'
-     if(['index.html','atlas.html'].includes(asset))return route.fulfill({contentType:'text/html',body:await readFile('release/site/'+asset)})
+     if(['index.html','atlas.html','ga.html'].includes(asset))return route.fulfill({contentType:'text/html',body:await readFile('release/site/'+asset)})
      return route.fulfill({status:204})
    }
    other.push(u.origin)
@@ -33,6 +33,7 @@ try{
  const key='guanluo.ga4.v1.'+id
  await p.goto(base+'?q=private#private')
  await ready()
+ assert(p.frames().some(frame=>frame.url()===base+'ga.html'))
  assert.equal(google.length,1)
  assert.equal(await p.locator('dialog[open]').count(),0)
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),null)

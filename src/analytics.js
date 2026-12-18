@@ -22,8 +22,10 @@ export function pageFields(page){
 export function createAnalytics(id,allowed,win=window){
  const page=officialPage(win.location)
  let frame,tag
+ const pending=[]
  const ready=()=>page&&win.navigator.onLine&&allowed()
  function stop(){
+   pending.length=0
    if(!frame)return
    const child=frame.contentWindow
    if(child)child['ga-disable-'+id]=true
@@ -39,8 +41,20 @@ export function createAnalytics(id,allowed,win=window){
    frame.title='观络访问统计'
    frame.setAttribute('aria-hidden','true')
    frame.referrerPolicy='no-referrer'
+   // The Google tag loads on about:blank but does not send GA4 hits there.
+   const owner=frame
+   frame.src=root+'ga.html'
+   frame.onload=()=>{
+     if(frame!==owner||!ready())return
+     const child=owner.contentWindow
+     if(child.location.href!==origin+root+'ga.html')return stop()
+     owner.onload=null
+     configure(owner,child)
+   }
    doc.body.append(frame)
-   const child=frame.contentWindow
+   return true
+ }
+ function configure(owner,child){
    const inner=child.document
    const meta=inner.createElement('meta')
    meta.name='referrer';meta.content='no-referrer'
@@ -48,23 +62,28 @@ export function createAnalytics(id,allowed,win=window){
    child.dataLayer=[]
    tag=child.gtag=function(){child.dataLayer.push(arguments)}
    tag('consent','default',ads)
-   tag('js',new Date())
-   tag('config',id,{...pageFields(page),send_page_view:false,
+   const settings={...pageFields(page),send_page_view:false,
      allow_google_signals:false,allow_ad_personalization_signals:false,
      cookie_domain:'none',cookie_path:root,cookie_prefix:cookiePrefix,
-     cookie_expires:90*86400,cookie_flags:'SameSite=Lax;Secure'})
+     cookie_expires:90*86400,cookie_flags:'SameSite=Lax;Secure'}
+   // Apply before container initialization so ga.html never counts as a view.
+   tag('set',settings)
+   tag('js',new Date())
+   tag('config',id,settings)
    const script=inner.createElement('script')
    script.async=true;script.referrerPolicy='no-referrer'
    script.src='https://www.googletagmanager.com/gtag/js?id='+id
-   const owner=frame
    script.onerror=()=>{if(frame===owner)stop()}
+   for(const args of pending.splice(0))tag(...args)
    inner.head.append(script)
-   return true
  }
  function emit(name){
-   if(!accepted.has(name)||!ready()||!tag)return false
+   if(!accepted.has(name)||!ready()||!frame)return false
    const source=name==='page_view'?{traffic_group:trafficGroup(win.document.referrer)}:{}
-   tag('event',name,{send_to:id,...pageFields(page),...source})
+   const args=['event',name,{send_to:id,...pageFields(page),...source}]
+   if(tag)tag(...args)
+   else if(pending.length<64)pending.push(args)
+   else return false
    return true
  }
  return {page,start,stop,emit}
