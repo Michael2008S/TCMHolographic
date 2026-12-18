@@ -178,7 +178,7 @@ try{
  await p.waitForTimeout(750)
  await snap(p,'lesson-meridian')
  await clicked('#exitClass')
- await clicked('nav [data-go=herb]')
+ await clicked('#topics');await clicked('nav [data-go=herb]')
  await clicked('#teacherBtn')
  assert.match(await p.innerText('#bookmark'),/列缺/)
  await clicked('#lecturePlay')

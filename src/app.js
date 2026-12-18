@@ -13,6 +13,7 @@ import {anatomyPanel,anatomyInfo,selected} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
+import {exploration} from './explore.js'
 import {icon} from './icons.js'
 
 const $=id=>document.getElementById(id)
@@ -379,6 +380,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  landing.leave()
   if(!tutor.following)tutor.close()
   if(!['simulation','herb','graph'].includes(key))returnTo=null
   if(!$('proposeBar').hidden)stopPick()
@@ -598,7 +600,7 @@ const tutor=initTeacher({
   },
   onGraph:explore,
   onExit(){showContent()},
-  onEnter(){generation++;$('dialog').close()}
+  onEnter(){landing.leave();generation++;$('dialog').close()}
 })
 async function ask(raw){
   const q=raw.trim()
@@ -718,7 +720,8 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
-go('all')
+const landing=exploration({go,dissect,selected,icon})
+landing.home()
 createScene(choose,id=>dissect([id]),id=>go(id)).then(v=>{
   visual=v
   v.activate(route.id)

@@ -230,6 +230,15 @@ export async function createScene(pick,pickOrgan,pickRoute){
     setTime(time);need()
   }
   function layout(){
+    if(document.body.classList.contains('home')){
+      for(const pin of $('pins').children){
+        const v=V(...pin.dataset.xyz.split(',').map(Number)).project(cam)
+        const x=(v.x+1)*w/2,y=(1-v.y)*h/2
+        pin.hidden=x<18||x>w-18||y<22||y>h-20
+        pin.style.left=x+'px';pin.style.top=y+'px'
+        pin.classList.toggle('west',x>w-125||(x>120&&pin.dataset.west==='true'))
+      }
+    }
     const mobile=w<600
     const safeTop=mobile?65:10
     const scale=w*cam.zoom/(cam.right-cam.left)

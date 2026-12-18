@@ -5,20 +5,24 @@
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 42" width="37" height="39" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+  <button class="brand" id="brand" aria-label="观络首页"><svg viewBox="0 0 40 42" width="37" height="39" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
     <path d="M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2Z"/>
     <path d="M20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7"/>
     <circle cx="20" cy="17" r="1.8" fill="currentColor"/><circle cx="13" cy="22" r="1.5" fill="currentColor"/><circle cx="27" cy="22" r="1.5" fill="currentColor"/>
-  </svg><b>观络</b><span>中医全息图谱</span></div>
-  <nav id="nav" aria-label="教学主题"></nav>
-  <div class="headTools"><span class="stamp"><i></i>教学预览</span><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
+  </svg><b>观络</b><span>中医人体图谱</span></button>
+  <div class="primary">
+    <button id="home">身体探索</button>
+    <button id="topics" aria-expanded="false" aria-controls="nav">全部专题 <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg></button>
+    <nav id="nav" hidden aria-label="全部专题"></nav>
+  </div>
+  <div class="headTools"><span class="stamp"><i></i>待审预览</span><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
 </header>
 <main>
 <section id="viewer" aria-label="人体模型">
   <div class="gridBG"></div>
   <div class="rings"><i></i><b></b></div>
   <div id="surface"><canvas id="atlas" tabindex="0" aria-label="三维人体。拖动旋转，滚轮或双指缩放。使用方向键旋转，数字零复位。"></canvas>
-    <svg id="leaders" aria-hidden="true"></svg><div id="labels"></div>
+    <svg id="leaders" aria-hidden="true"></svg><div id="labels"></div><div id="pins"></div>
   </div>
   <div id="graphMap" hidden></div>
   <div id="loading">正在载入人体图谱…</div>
@@ -47,6 +51,8 @@
 </section>
 <aside>
   <div id="info">
+    <section id="discover" aria-label="身体探索"></section>
+    <section id="insight" hidden aria-live="polite"></section>
     <button id="backStudy" hidden></button>
     <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="source">查阅出处 <i data-icon="link"></i></button></div>
     <div id="content" aria-live="polite"></div>
@@ -85,11 +91,11 @@
     <div id="transcript" role="log" aria-live="polite"></div>
   </section>
   <div id="askBox">
-    <div class="sectionHead"><h2><i data-icon="sparkle"></i>图谱问答</h2><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
+    <div class="sectionHead"><h2><i data-icon="sparkle"></i>问一问</h2><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
     <div id="suggestions"></div>
     <div id="speechHint"><span id="voiceStatus" role="status" hidden></span><button id="cancelMic" hidden>取消听写</button><button id="installSpeech" hidden>安装听写包</button></div>
     <form id="ask"><input type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
-    <label id="aiOption" hidden><input type="checkbox" id="ai"> 让本机 Ollama 识别未匹配的问题</label><div class="safety">内部教学示意 · 内容待审，不能用于诊疗或针刺定位</div>
+    <label id="aiOption" hidden><input type="checkbox" id="ai"> 让本机 Ollama 识别未匹配的问题</label><div class="safety">科普预览 · 内容待审，不能用于诊疗或针刺定位</div>
   </div>
 </aside>
 </main>
