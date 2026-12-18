@@ -1,6 +1,10 @@
 # Run only on a disposable Windows test machine. Never take over an existing installation.
 $ErrorActionPreference = 'Stop'
-$installer = Get-Item 'release/win32-x64/*-setup.exe'
+$arch = (node -p "process.arch")
+if ($arch -notin @('x64', 'arm64')) { throw 'Unsupported Windows CPU' }
+$installer = @(Get-Item "release/win32-$arch/*-win-$arch-setup.exe")
+if ($installer.Count -ne 1) { throw 'Expected one installer for this runner' }
+$installer = $installer[0]
 $folder = Join-Path $env:LOCALAPPDATA 'Programs/guanluo'
 if (Test-Path $folder) { throw 'Existing installation found. Use a clean test VM.' }
 function Invoke-TestProcess($path, $arguments) {

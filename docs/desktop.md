@@ -3,7 +3,7 @@
 ## 第一次打开
 
 1. 从可信来源获取对应架构的包，先对照同一版的 `SHA256SUMS.txt`。预览包仅用于本机评估，尚未做 Windows 发布者签名或 Apple 开发者签名、公证。若系统阻止运行，请改用离线网页或自行从可信源码构建，保留系统防护。
-2. Windows x64 在当前用户下运行 `*-win-x64-setup.exe`，安装后从开始菜单打开观络。Mac 在“关于本机”查看芯片，Apple 芯片用 `*-mac-arm64.pkg`，Intel 用 `*-mac-x64.pkg`。按系统安装器提示安装到“应用程序”。系统可能要求认证。
+2. Windows 在「设置 → 系统 → 系统信息」查看系统类型。x64 用 `*-win-x64-setup.exe`，ARM64 用 `*-win-arm64-setup.exe`，安装后从开始菜单打开观络。Mac 在“关于本机”查看芯片，Apple 芯片用 `*-mac-arm64.pkg`，Intel 用 `*-mac-x64.pkg`。按系统安装器提示安装到“应用程序”。系统可能要求认证。
 3. 不想安装时，解压便携包，双击 `打开观络.html`。建议使用支持 WebGL 2 的 Chrome。核心图谱、播放与提问无需账号或网络，打开外部原文时会联网。
 4. 在“身体探索”点头面、胸腔、手部或足部。点“好奇一问”进入场景，查看简短说明、查阅出处或收藏。拖动旋转，滚轮缩放。点顶部“全部专题”进入十个专题，点“问一问”旁的“AI 教师”使用讲解、字幕、进度和测验。
 5. 当前资料与三维位置仍待审核。请勿据此自行定位、针刺、用药或判断病情。请勿输入个人身份与健康资料。
@@ -40,6 +40,7 @@ npm run desktop:setup
 | 构建命令 | 本机产物 |
 | --- | --- |
 | `npm run desktop -- win32 x64` | `release/win32-x64/*-setup.exe` |
+| `npm run desktop -- win32 arm64` | `release/win32-arm64/*-setup.exe` |
 | `npm run desktop -- darwin arm64` | `release/darwin-arm64/*.pkg` |
 | `npm run desktop -- darwin x64` | `release/darwin-x64/*.pkg` |
 

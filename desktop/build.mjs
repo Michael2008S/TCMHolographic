@@ -7,6 +7,7 @@ import {build,Platform,Arch} from 'electron-builder'
 import {stageService} from '../tools/service-files.mjs'
 import {stageStats} from './stats-build.mjs'
 import {runtime} from './runtime.mjs'
+import {desktopTarget} from './targets.mjs'
 import {signApp} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
 import deps from './package.json' with {type:'json'}
@@ -14,7 +15,7 @@ import sums from './node_modules/electron/checksums.json' with {type:'json'}
 
 const [os=process.platform,arch=process.arch]=process.argv.slice(2)
 const mac=os==='darwin'
-if(!(mac&&['arm64','x64'].includes(arch)||os==='win32'&&arch==='x64'))throw Error('Supported targets: darwin arm64, darwin x64, win32 x64')
+const {format,voice:voiceNative,artifact}=desktopTarget(os,arch)
 const root=resolve('.work/desktop-'+os+'-'+arch),service=join(root,'service'),app=join(root,'app'),output=resolve('release/'+os+'-'+arch)
 const version=deps.dependencies.electron
 const zipName='electron-v'+version+'-'+os+'-'+arch+'.zip'
@@ -36,7 +37,6 @@ await add('runtime/node_modules',join(modules,'node_modules'))
 // installs the optional Chinese voice weights into the model directory.
 const voiceDir=join(service,'speech')
 execFileSync(process.execPath,[process.env.npm_execpath,'ci','--prefix',voiceDir,'--os='+os,'--cpu='+arch,'--ignore-scripts','--prefer-offline','--no-fund','--no-audit'],{stdio:'inherit'})
-const voiceNative='sherpa-onnx-'+(mac?'darwin':'win')+'-'+arch
 await readFile(join(voiceDir,'node_modules',voiceNative,'sherpa-onnx.node'))
 let notices=''
 for(const dep of ['sherpa-onnx-node',voiceNative]){
@@ -69,9 +69,9 @@ const config={
  npmRebuild:false,asar:true,compression:'normal',
  mac:{identity:null,category:'public.app-category.education',extendInfo:{GuanluoBuild:info.id,NSMicrophoneUsageDescription:'仅在主动开启本机语音输入时使用麦克风。'}},
  win:{signExecutable:false,executableName:'GuanLuo'},
- nsis:{oneClick:true,perMachine:false,runAfterFinish:false,artifactName:'GuanLuo-'+pkg.version+'-win-x64-setup.exe',shortcutName:'观络',deleteAppDataOnUninstall:false}
+ nsis:{oneClick:true,perMachine:false,runAfterFinish:false,artifactName:artifact,shortcutName:'观络',deleteAppDataOnUninstall:false}
 }
-await build({projectDir:app,targets:target.createTarget(mac?'dir':'nsis',Arch[arch]),config,publish:'never'})
+await build({projectDir:app,targets:target.createTarget(format,Arch[arch]),config,publish:'never'})
 if(mac){
  const bundle=join(output,arch==='arm64'?'mac-arm64':'mac','观络.app')
  const tool=(name,...args)=>execFileSync(name,args,{stdio:'inherit'})
@@ -82,6 +82,6 @@ if(mac){
   tool('codesign','--force','--deep','--sign','-',bundle)
   tool('codesign','--verify','--deep','--strict',bundle)
  }
- const installer=join(output,'GuanLuo-'+pkg.version+'-mac-'+arch+'.pkg')
+ const installer=join(output,artifact.replace('${version}',pkg.version))
  tool('pkgbuild','--component',bundle,'--install-location','/Applications','--identifier',config.appId,'--version',pkg.version.split('-')[0],installer)
 }
