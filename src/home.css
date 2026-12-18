@@ -573,3 +573,10 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 .modelGuide .guidedLines a{color:#fbd99b}
 #transcript article.reply .modelGuide div{display:block}
 #transcript article.reply .modelGuide button{height:auto;white-space:normal}
+
+#detail .themeEntry{border:1px solid #305754;border-radius:14px;background:linear-gradient(130deg,#16373a,#10232b 75%);padding:16px 18px;margin:0 0 14px}
+#detail .themeEntry h3{color:#ffe0ac;font:600 21px/1.6 var(--serif);margin:4px 0 8px}
+.themeEntry small,.themeEntry summary{color:var(--jade);font-size:13px}
+.themeEntry summary{cursor:pointer;min-height:42px;padding-block:9px;line-height:1.6}
+.themeEntry details details{padding-left:12px;border-left:2px solid #448372}
+.themeEntry .links button:first-child{background:var(--jade);color:#0b272b}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lung-two-fingers",
+    "title": "腕后一分，走向哪两指？",
+    "intro": "从中府看体表主线，沿手臂前往拇指，再回到腕后观察青色支脉。可对读《灵枢·经脉》补读段。",
+    "credit": "观络项目 · 原创分镜，沿用项目登记的图谱与模型",
+    "license": "Apache-2.0",
+    "review": "pending",
+    "reading": "LU-fork",
+    "scenes": [
+      {"key": "point:LU1", "seconds": 5, "refs": ["G72"]},
+      {"key": "route:LU", "seconds": 13, "refs": ["R02", "R03"]},
+      {"key": "fork:LU", "seconds": 12, "refs": ["R04", "R05"]}
+    ]
+  }
+]

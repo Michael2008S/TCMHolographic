@@ -1,3 +1,4 @@
+import {themePage,themes} from './themes.js'
 import {trailPage,updateTrail} from './trail.js'
 import {clockPage,clockView} from './hours.js'
 import {landscape} from './landscape.js'
@@ -5,13 +6,14 @@ import {lessons} from './cases.js'
 import {createReader,readingList} from './readings.js'
 const $=id=>document.getElementById(id)
 export {classics} from './readings.js'
-export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll,showVisits}){
+export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll,showVisits,playTheme}){
  const mountain=landscape(scroll)
- const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
+ const tabs={classic:'古籍对读',collection:'分镜专题',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
    if(key==='classic')html=readingList()
+   if(key==='collection')html=themePage()
    if(key==='lab'){
      html='<h3>同一进度，对照两条解释</h3><p>选择主线，左右两个模型会同时出现。转动人体或拖动进度，比较传统理论中不同的联系。示意待复核，不能推断病情或疗效。</p>'+
        '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
@@ -24,6 +26,11 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
      const b=e.target.closest('button')
      if(!b)return
      const d=b.dataset
+     if(d.theme){
+       const selected=themes.find(t=>t.id===d.theme)
+       if(selected){$('dialog').close();playTheme(selected.steps,'audio' in d)}
+       return
+     }
      if(d.journey==='illustrate'){$('dialog').close();illustrate();return}
      if(d.journey==='inside'){$('dialog').close();inside();return}
      if(d.journey==='land'){$('dialog').close();mountain.open();return}
