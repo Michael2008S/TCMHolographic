@@ -206,3 +206,6 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
  .focusViewer #tools{top:42%}
  .focusViewer #viewer #tools button{height:36px}
 }
+#closeViews{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;background:#0b202aed;border:1px solid #365663;border-radius:24px}
+#closeViews button{min-height:42px;padding:0 13px;color:var(--jade)}
+#viewer:has(#closeViews:not([hidden])) #hint{display:none}

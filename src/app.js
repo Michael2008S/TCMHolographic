@@ -214,7 +214,10 @@ function paintRelation(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='relations')))
   $('caption').innerHTML='<b style="color:'+r.colors[0]+'">'+r.first+'</b><span>'+(kind===2?'表里':r.verb)+'</span><b style="color:'+r.colors[1]+'">'+r.last+'</b>'
 }
-function dissect(keys){
+function dissect(keys,closeup=''){
+  layers.closeup=closeup
+  if(closeup==='foot')layers.closeSide='R'
+  if(closeup==='hand')layers.closeSide='L'
   layers.selected=keys
   go('anatomy')
 }
@@ -225,11 +228,18 @@ function paintAnatomy(){
   const linked=layers.selected.length===1&&entries[layers.selected[0]].link
   $('content').innerHTML=html+(linked?'<button class="atlasLink related" data-channel="'+linked+'">相关课程　'+channels[linked].name+' →</button>':'')
   $('sectionName').textContent='人体解剖'
+  $('closeViews').hidden=false
+  $('closeViews').onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    if(b.dataset.view==='reset')visual?.reset()
+    else visual?.portrait(b.dataset.view)
+  }
   $('source').hidden=false
   $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
   $('opacity').oninput=e=>{layers.opacity=1-e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';sync()}
-  if($('changeSide'))$('changeSide').onclick=()=>{layers.closeSide=layers.closeSide==='R'?'L':'R';dissect(layers.selected)}
+  if($('changeSide'))$('changeSide').onclick=()=>{layers.closeSide=layers.closeSide==='R'?'L':'R';dissect(layers.selected,layers.closeup)}
   $('mix').onclick=()=>{layers.mix=!layers.mix;paintAnatomy()}
 }
 function toast(text){
@@ -397,6 +407,7 @@ function seek(value,align=false){
 function go(key,idx=null,s='L',q='',frame=true){
   walks.leave()
   if(key!=='simulation')sandbox.leave()
+  $('closeViews').hidden=true
   landing.leave()
   if(!tutor.following)tutor.close()
   if(!['simulation','herb','graph'].includes(key))returnTo=null

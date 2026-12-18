@@ -115,6 +115,12 @@ export async function createScene(pick,pickOrgan,pickRoute){
     tween.rear=rear
   }
   function showAnatomy(){
+    const detail={chest:[.423,.41,.4],abdomen:[.187,.425,.415],face:[.704,.245,.29]}[layers.closeup]
+    if(detail){
+      const [y,width,height]=detail
+      frameBox(new T.Box3().setFromCenterAndSize(V(0,y,.018),V(width,height,.28)))
+      return
+    }
     const bounds=new T.Box3()
     for(const id of layers.selected)bounds.union(organs.bounds(id))
     if(layers.selected.every(k=>['hands','palm','feet','sole'].includes(k))){
@@ -480,5 +486,10 @@ export async function createScene(pick,pickOrgan,pickRoute){
     fly(control.target.clone(),cam.zoom)
     tween.rear=rear
   }
-  return {activate,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function portrait(view){
+    const center=tween?.target||control.target
+    fly(center.clone(),tween?.zoom??cam.zoom)
+    tween.theta=({front:0,side:Math.PI/2,rear:Math.PI})[view]??0
+  }
+  return {activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

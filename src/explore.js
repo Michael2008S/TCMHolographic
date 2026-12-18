@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id)
 const regions=[
  ['face','头面','眼眶与颅骨',5,[.055,.708,.09],false,'M9 21v-3H6v-4H3l3-5a7 7 0 1 1 12 6v6M9 9h2M17 7c-3-4-7-2-7-2'],
  ['chest','胸腔','肺与气道',4,[-.091,.432,.105],true,'M11 3v6L7 13m6-10v6l4 4M9 7C6 7 2 14 2 19c0 3 8 0 8-2v-5m5-5c3 0 7 7 7 12 0 3-8 0-8-2v-5'],
+ ['abdomen','腹部','肝胆与消化器官',10,[.06,.222,.112],false,'M6 4Q2 12 6 20H18Q22 12 18 4M9 10H15M10 14H14'],
  ['hand','手部','手骨与肌肉',7,[.55,.027,.035],false,'M6 12V6a1.4 1.4 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7c0 9-9 8-11 5l-5-6q0-3 4 0Z'],
  ['foot','足部','足骨与肌肉',8,[-.193,-.737,.035],true,'M11 2c1 6 0 10-6 13l-2 1c-2 2-1 4 2 4h4l5-2c3-1 8 2 7-3S17 9 18 2M16 13l1 1']
 ]
@@ -52,7 +53,7 @@ export function exploration({go,dissect,selected,icon,refresh}){
  $('tourHome').onclick=()=>{go('all');$('tour').click()}
  function visit(target){
    const region=regions.find(r=>r[0]===target)
-   if(region)dissect(selected(region[3]))
+   if(region)dissect(selected(region[3]),region[0])
    else if(Array.isArray(target))dissect(target)
    else go(target)
  }
