@@ -1,3 +1,4 @@
+import pkg from '../package.json' with {type:'json'}
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
@@ -16,6 +17,10 @@ try{
  await p.waitForSelector('#loading',{state:'hidden'})
  assert(!(await p.content()).includes('fake-server-secret'))
  assert.equal((await fetch(origin+'/plan',{method:'POST',body:'{}'})).status,403)
+ await p.tap('#help')
+ assert.match(await p.innerText('#edition'),/本机服务 · 构建 [a-f0-9]{10}/)
+ assert((await p.innerText('#edition')).includes(pkg.version))
+ await p.tap('#close')
  await p.tap('#openPocket')
  await p.fill('#pocketQuery','先看肺部，再看剖面，最后沿肺经漫游')
  await p.tap('#pocketForm button')
