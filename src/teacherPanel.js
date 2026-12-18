@@ -1,3 +1,4 @@
+import {local} from './models.js'
 import {liveSession} from './realtime.js'
 import {initVoice} from './voice.js'
 import {lecturePlayer} from './lecturePlayer.js'
@@ -15,7 +16,7 @@ function button(label,fn){
  return b
 }
 export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
- const enabled=document.body.dataset.teacher==='qwen'&&location.origin==='http://127.0.0.1:4176'
+ const enabled=document.body.dataset.teacher==='qwen'&&local()
  const log=$('transcript'),toggle=$('teacherBtn')
  let active=false,following=false,context=[],abort=null
  const voice=initVoice({toast,interrupt:()=>{if(active)bargeIn()}})
@@ -43,7 +44,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    if(!quiz.active)player.conversation()
    liveStatus('已打断 · 请直接说话')
  }
- const liveAvailable=document.body.dataset.dictation==='mac'&&location.origin==='http://127.0.0.1:4176'&&navigator.mediaDevices?.getUserMedia
+ const liveAvailable=document.body.dataset.dictation==='mac'&&local()&&navigator.mediaDevices?.getUserMedia
  $('livePanel').hidden=!liveAvailable
  function liveStatus(text){
    const label=$('liveStatus')

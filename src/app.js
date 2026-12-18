@@ -1,3 +1,4 @@
+import {local,modelPanel} from './models.js'
 import {lectureFor} from './lectures.js'
 import {formulas,studyQuery} from './study.js'
 import {formulaState,formulaView,pathState,pathView,practiceView,studyEvidence} from './studyPanel.js'
@@ -548,7 +549,7 @@ if(native){
   $('aiOption').lastChild.textContent=' 启用 Mac 本机中文语义匹配和图谱搜索'
   $('ai').onchange=()=>{if($('gResults'))$('gResults').hidden=true}
 }
-const hasModel=(native||document.body.dataset.localModel==='true')&&location.origin==='http://127.0.0.1:4176'
+const hasModel=(native||document.body.dataset.localModel==='true')&&local()
 $('aiOption').hidden=!hasModel
 const tutor=initTeacher({
   toast,
@@ -722,6 +723,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const landing=exploration({go,dissect,selected,icon})
+modelPanel(dialog)
 library(landing,tutor,dialog,toast)
 landing.home()
 createScene(choose,id=>dissect([id]),id=>go(id)).then(v=>{

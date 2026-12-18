@@ -116,7 +116,7 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed,miss
      const url=URL.createObjectURL(new Blob([worklet],{type:'text/javascript'}))
      try{await context.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
      if(ended)return
-     socket=new WebSocket('ws://127.0.0.1:4176/listen')
+     socket=new WebSocket('ws://'+location.host+'/listen')
      socket.onclose=()=>stop('本机连接已关闭，请确认没有其他课堂占用实时对话')
      socket.onerror=()=>stop('无法连接本机听写服务')
      socket.onmessage=event=>{

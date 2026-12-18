@@ -1,3 +1,4 @@
+import {local} from './models.js'
 import {macMic} from './macMic.js'
 
 // Use device voices only. A missing recognizer must never start network recognition.
@@ -10,7 +11,7 @@ export function initVoice({interrupt,toast}){
  const $=id=>document.getElementById(id)
  const synth=window.speechSynthesis,Speech=window.SpeechRecognition||window.webkitSpeechRecognition
  const mic=$('talk'),menu=$('speaker'),install=$('installSpeech')
- const mac=document.body.dataset.dictation==='mac'&&location.origin==='http://127.0.0.1:4176'&&navigator.mediaDevices?.getUserMedia
+ const mac=document.body.dataset.dictation==='mac'&&local()&&navigator.mediaDevices?.getUserMedia
  if(mac){
    mic.title='Mac 本机听写，最多 20 秒。识别后确认发送'
    mic.setAttribute('aria-label',mic.title)

@@ -5,20 +5,24 @@ import {retrieve} from './vector.mjs'
 import {teach} from './tutor.mjs'
 import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
-const address='127.0.0.1:4176'
+import {manager} from './models.mjs'
+const port=Number(process.env.GUANLUO_PORT||4176)
+const address='127.0.0.1:'+port
 const model=process.env.GUANLUO_MODEL?.trim()
 if(model&&(!/^[a-z0-9._:/-]+$/i.test(model)||/cloud/i.test(model)))throw Error('请使用本机已安装的本地模型')
 const raw=await readFile(new URL('../dist/index.html',import.meta.url),'utf8')
 const native=model==='apple-local'
-const teacher=process.env.GUANLUO_TEACHER==='1'
-const dictation=teacher&&native&&await available()
-const generate=teacher?await (await import('../runtime/inference.mjs')).loadTeacher():null
-const html=raw.replace('<body>','<body data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+(teacher?'qwen':'off')+'">')
+const models=await manager({force:process.env.GUANLUO_TEACHER==='1'})
+const dictation=native&&await available()
+function page(){
+ return raw.replace('<body>','<body data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+}
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address){res.writeHead(403);return res.end()}
+  if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
-  if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(teacher&&req.url==='/teach'))){
+  if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&req.url==='/teach'))){
     const length=Number(req.headers['content-length'])
     if(req.headers.origin!=='http://'+address||req.headers['content-type']!=='application/json'||!length||length>1024){
       res.writeHead(403);return res.end()
@@ -29,12 +33,12 @@ const server=createServer(async(req,res)=>{
       for await(const part of req)raw+=part
       const {q,previous}=JSON.parse(raw)
       if(typeof q!=='string'||!q.trim()||q.length>160)throw Error('invalid')
-      if(busy){res.writeHead(429);return res.end()}
+      if(busy||models.busy){res.writeHead(429);return res.end()}
       busy=true
       let result
       const job=new AbortController()
       res.once('close',()=>{if(!res.writableEnded)job.abort()})
-      try{result=req.url==='/teach'?await teach(q,previous,generate,AbortSignal.any([job.signal,AbortSignal.timeout(25000)])):req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
+      try{result=req.url==='/teach'?await teach(q,previous,models.generate,AbortSignal.any([job.signal,AbortSignal.timeout(25000)])):req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
       finally{busy=false}
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
       res.end(JSON.stringify(result))
@@ -42,9 +46,14 @@ const server=createServer(async(req,res)=>{
     return
   }
   if(req.method==='GET'&&['/','/index.html'].includes(req.url)){
+    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' ws://"+address+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
-    res.end(html)
+    res.end(page())
   }else{res.writeHead(404);res.end()}
 })
 if(dictation)attachSpeech(server,address)
-server.listen(4176,'127.0.0.1',()=>console.log('http://127.0.0.1:4176'))
+server.listen(port,'127.0.0.1',()=>{
+ console.log('http://'+address)
+ process.send?.({ready:true})
+})
+if(process.send)process.once('disconnect',()=>process.exit())

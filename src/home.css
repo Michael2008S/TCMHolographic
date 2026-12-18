@@ -61,3 +61,9 @@ body:not(.home) :is(#discover,#pins),.home #info>:not(#discover){display:none}
 .links{display:flex;flex-wrap:wrap;gap:7px}
 .links button,#acceptBackup{padding:6px 9px;border:1px solid #30565c;background:#132c35;color:var(--jade);border-radius:7px;font-size:13px}
 #savedList span{color:var(--jade)}
+.headTools #models{border:1px solid #2d4952;gap:7px}
+#models:before{content:"";width:6px;height:6px;border-radius:50%;background:#81949d}
+body[data-teacher=qwen] #models:before{background:var(--jade)}
+#weightPath,#hashText{overflow-wrap:anywhere}
+#modelProgress{width:100%;margin-bottom:12px;accent-color:var(--jade)}
+#modelStatus,#activeModel{color:var(--jade)}
