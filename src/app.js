@@ -20,6 +20,7 @@ import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
+import {mountLayers} from './transparency.js'
 import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
@@ -255,6 +256,8 @@ function toggleLayers(on){
     if(layers.overlay){layers.overlay=null;showContent();sync()}
     $('layers').innerHTML='<h3>显示图层</h3>'+layersMenu.map(([id,name])=>'<label>'+name+'<input type="checkbox" data-layer="'+id+'" '+(layers[id]?'checked':'')+'></label>').join('')+
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
+    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;sync()})
+    $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
     $('skin').oninput=e=>{layers.skin=e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+'%';sync()}
   }
 }
@@ -301,7 +304,7 @@ function showContent(){
   $('viewer').classList.toggle('readingGraph',network)
   $('graphMap').hidden=!network
   $('caption').hidden=card.action!=='relations'
-  $('layerBtn').hidden=['anatomy','relations','simulation','tropism'].includes(card.action)
+  $('layerBtn').hidden=['relations','simulation','tropism'].includes(card.action)
   if(card.action==='tropism')return paintHerb()
   if(study)return paintStudy()
   if(network)return paintGraph()
@@ -420,6 +423,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   walks.leave()
   if(key!=='simulation')sandbox.leave()
   if(frame)sheet.reset()
+  if(!Object.hasOwn(channels,key)&&!['all','anatomy'].includes(key))layers.xray=null
   $('closeViews').hidden=true
   landing.leave()
   if(!tutor.following)tutor.close()

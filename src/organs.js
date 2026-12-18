@@ -1,3 +1,4 @@
+import {tissue} from './transparency.js'
 import * as T from 'three'
 import atlas from '../data/atlas.json'
 import bytes from '../data/atlas.bin'
@@ -56,18 +57,19 @@ export async function createOrgans(scene){
  function update(mode,l){
    const live=mode==='vitals'
    const link=mode==='relations'||mode==='simulation'
-   root.visible=live||link||mode==='anatomy'||!!l.overlay
+   root.visible=!!l.xray||live||link||mode==='anatomy'||!!l.overlay
    if(!root.visible)return
    const selected=live?['lungs','heart','airway','diaphragm']:link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
    for(const m of root.children){
-     m.visible=selected.includes(m.name)
+     const alpha=l.xray?.[tissue[m.name]]
+     m.visible=l.xray?alpha>0:selected.includes(m.name)
      if(!m.visible)continue
      const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
      m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
      const veil=selected.length>1&&(['lungs','brain','diaphragm'].includes(m.name)||m.name==='heart'&&selected.includes('arteries'))
-     m.material.uniforms.alpha.value=veil?.37:.97
-     m.renderOrder=veil?-1:-2
-     m.material.depthWrite=!veil
+     m.material.uniforms.alpha.value=alpha??(veil?.37:.97)
+     m.renderOrder=l.xray?({organ:-5,nerve:-4,vessel:-3,bone:-2,muscle:-1})[tissue[m.name]]:veil?-1:-2
+     m.material.depthWrite=l.xray?alpha===1:!veil
    }
  }
  function bounds(id){

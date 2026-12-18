@@ -245,3 +245,10 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #pocketAnswer h3{margin:14px 0;color:var(--amber)}
 #pocketAnswer small{color:#acbdc7}
 #pocketAnswer a{color:var(--jade)}
+.layerHost #layers{width:min(300px,93vw);padding:12px;max-height:min(64dvh,490px);overflow:auto;overscroll-behavior:contain}
+#layers.anatomyOnly>:not(.xray),#layers:has(#xraySwitch[aria-pressed=true])>:not(.xray){display:none}
+.xray button{border-radius:10px;background:#193841;padding:8px 10px;color:var(--jade);font-size:13px;margin-bottom:5px}
+.xray>button{width:100%}.xray>div{display:grid;grid-template-columns:1fr 1fr;column-gap:5px}
+#layers .xray label{display:grid;grid-template-columns:92px 1fr 38px;gap:5px;font-size:13px;padding:4px 0}
+#layers .xray input{width:100%;height:26px;margin:0}.xray output{text-align:right}.xray small{color:var(--muted)}
+@media(max-width:1024px){.hasSheet .layerHost #layers{max-height:calc(53svh - 76px)}}

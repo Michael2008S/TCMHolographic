@@ -246,8 +246,12 @@ export async function createScene(pick,pickOrgan,pickRoute){
     organs.motion(0,0)
     body.material.uniforms.breath.value=0
     body.material.uniforms.glass.value=home?1:0
+    if(options.xray){
+      body.material.uniforms.full.value=1
+      body.material.uniforms.alpha.value=options.xray.skin
+    }
     organs.update(home?'vitals':kind,options)
-    setAnatomy(kind,dissect||options.overlay?{}:options)
+    setAnatomy(options.xray?'anatomy':kind,dissect||options.overlay||options.xray?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
     for(const path of paths)path.visible=all||(herbal&&options.codes.includes('LU'))||(mode==='route'&&!added)
     for(const beam of targets)beam.visible=mode==='route'&&!added
