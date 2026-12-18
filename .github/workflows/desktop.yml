@@ -1,0 +1,33 @@
+name: Desktop installation checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  installation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run desktop:setup
+      - run: npm run desktop
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./desktop/test-windows.ps1
+      - if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e "/Applications/观络.app"
+          sudo installer -pkg release/darwin-*/*.pkg -target /
+          codesign --verify --deep --strict /Applications/观络.app
+          /Applications/观络.app/Contents/MacOS/观络 --smoke-test
+          sleep 2
+          if lsof -nP -iTCP:4187 -sTCP:LISTEN; then exit 1; fi
