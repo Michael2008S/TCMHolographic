@@ -18,6 +18,7 @@ import {library} from './library.js'
 import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
+import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
 
@@ -407,6 +408,7 @@ function seek(value,align=false){
 function go(key,idx=null,s='L',q='',frame=true){
   walks.leave()
   if(key!=='simulation')sandbox.leave()
+  if(frame)sheet.reset()
   $('closeViews').hidden=true
   landing.leave()
   if(!tutor.following)tutor.close()
@@ -851,6 +853,7 @@ document.addEventListener('keydown',e=>{
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
 const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读')})
+const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
   generation++

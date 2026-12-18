@@ -209,3 +209,12 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #closeViews{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;background:#0b202aed;border:1px solid #365663;border-radius:24px}
 #closeViews button{min-height:42px;padding:0 13px;color:var(--jade)}
 #viewer:has(#closeViews:not([hidden])) #hint{display:none}
+#sheetGrip{display:none}
+.hasSheet aside{display:block;position:fixed;z-index:80;bottom:0;left:0;right:0;border:1px solid #365160;border-bottom:0;border-radius:22px 22px 0 0;height:var(--sheet);overflow:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom);background:#0c1c26;transition:height .22s}
+.hasSheet aside.dragging{transition:none}
+.hasSheet #info{overflow:visible;padding-top:8px}
+.hasSheet #sheetGrip{display:flex;flex-direction:column;gap:3px;position:sticky;top:0;z-index:9;width:100%;height:46px;touch-action:none;color:#afc6c9;font-size:12px;background:#102530;user-select:none}
+#sheetGrip:before{content:'';width:46px;height:4px;border-radius:4px;background:#78cbbb}
+.hasSheet aside[data-level="0"]{overflow:hidden}
+@media(min-width:821px){.hasSheet main{display:block;height:auto}.hasSheet main #viewer{height:58svh;min-height:0}}
+@media(prefers-reduced-motion:reduce){.hasSheet aside{transition:none}}

@@ -10,7 +10,7 @@ try{
  await p.goto(process.argv[2]||new URL('../dist/index.html',import.meta.url).href,{timeout:90000})
  await p.waitForSelector('#loading',{state:'hidden'})
  await wait(800)
- for(const id of ['abdomen','face','chest','foot','hand']){
+ for(const id of process.env.FAST?['hand']:['abdomen','face','chest','foot','hand']){
   await tap('#pins [data-region='+id+']')
   await wait(850)
   const scale=parseInt(await p.textContent('#scale'))
@@ -22,6 +22,17 @@ try{
   await tap('#closeViews [data-view=reset]')
   if(id!=='hand'){await tap('#home');await wait(700)}
  }
+ const cdp=await p.context().newCDPSession(p)
+ async function swipe(d,level){
+  const b=await p.locator('#sheetGrip').boundingBox()
+  for(const [type,delta] of [['touchStart',0],['touchMove',d],['touchEnd',null]]){
+   await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:delta===null?[]:[{x:b.x+100,y:b.y+23+delta}]})
+  }
+  await wait(360)
+  assert.equal(await p.getAttribute('aside','data-level'),String(level))
+ }
+ await swipe(-110,2);await swipe(95,1);await swipe(80,0);await swipe(-96,1)
+ console.log('sheet OK')
  // next
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
