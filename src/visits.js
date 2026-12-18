@@ -117,10 +117,13 @@ export function cleanVisits(value){
  return {version:1,saved:value.saved.map(read),recent:value.recent.map(read)}
 }
 export const emptyVisits=()=>({version:1,saved:[],recent:[]})
+function limbSide(a){
+ return !a.plate&&a.selected.every(k=>['hands','palm','feet','sole'].includes(k))?(a.closeSide==='R'?'右侧':'左侧'):''
+}
 export function visitKey(s){
  if(s.exhibit)return exhibitKey(s.exhibit)
  switch(s.kind){
-   case 'anatomy':return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup
+   case 'anatomy':return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup+limbSide(s.anatomy)
    case 'projection':return 'plan:'+s.plan.steps.map(shotKey).join('/')
    case 'reading':return 'reading:'+s.reading.key
    case 'lab':return 'lab:'+s.lab.primary
@@ -147,7 +150,7 @@ export function describe(s,entries){
      const {selected,plate,slice}=s.anatomy
      const part=plate?.solo>=0?(selected.length===1?segments(selected[0])[plate.solo].label:entries[selected[plate.solo]].label):''
      const label=selected.slice(0,2).map(k=>entries[k].label).join('、')+(selected.length>2?'等 '+selected.length+' 层':'')
-     return [plate?'拆解':slice?'剖面':'部位',part||label,slice?slice.depth+'%':plate?'展开 '+plate.spread+'%':'']
+     return [plate?'拆解':slice?'剖面':'部位',limbSide(s.anatomy)+(part||label),slice?slice.depth+'%':plate?'展开 '+plate.spread+'%':'']
    }
    case 'projection':{
      const {steps,index,t}=s.plan

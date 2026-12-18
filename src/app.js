@@ -292,7 +292,13 @@ function paintAnatomy(){
     return
   }
   $('opacity').oninput=e=>{layers.opacity=1-e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';sync()}
-  if($('changeSide'))$('changeSide').onclick=()=>{layers.closeSide=layers.closeSide==='R'?'L':'R';dissect(layers.selected,layers.closeup)}
+  if($('changeSide'))$('changeSide').onclick=()=>{
+    // Reframe in place. Entering the region again would restore its default
+    // side and discard the current cut plane and story.
+    layers.closeSide=layers.closeSide==='R'?'L':'R'
+    paintAnatomy();sync(true)
+    $('changeSide').focus({preventScroll:true})
+  }
   $('sliceBtn').onclick=()=>{
     layers.xray=null
     layers.slice=layers.slice?null:{axis:'z',depth:45}
