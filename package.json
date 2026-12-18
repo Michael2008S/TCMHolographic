@@ -31,6 +31,9 @@
     "mac:resume": "node desktop/mac-distribution.mjs resume",
     "mac:verify": "node desktop/mac-distribution.mjs verify",
     "mac:rehearse": "node desktop/mac-distribution.mjs rehearse",
+    "build:pwa": "npm run build && node tools/pwa.mjs",
+    "start:pwa": "node tools/pwa-server.mjs",
+    "test:pwa": "npm run build:pwa && node tests/pwa.mjs",
     "desktop": "npm run build && node desktop/build.mjs",
     "desktop:setup": "npm ci --prefix desktop --ignore-scripts --no-fund --no-audit"
   },
