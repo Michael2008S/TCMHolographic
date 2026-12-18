@@ -37,7 +37,7 @@ export function landscape({voice,capture,restore,save}){
  document.body.append(el)
  const canvas=el.querySelector('canvas')
  let dirty=true
- let viewer,id=0,frame,playing=!reduced.matches,time=0,prev=0,tween
+ let viewer,id=0,frame,playing=!reduced.matches,time=0,prev=0,tween,held
  let state='idle',sentence=0,ticket=0,savedView,ready=false,hideSaved
  const listen=$('landListen'),caption=$('landCaption')
  function updateAudio(){
@@ -87,9 +87,21 @@ export function landscape({voice,capture,restore,save}){
    if(!viewer)return
    const {controls,camera,world}=viewer
    const aim=id?new T.Vector3(...world.anchors[id]):new T.Vector3(0,8.17,0)
-   tween={from:controls.target.clone(),aim,zoom:camera.zoom,to:item?.[5]||1,at:performance.now()}
+   held=null
+   tween={from:controls.target.clone(),aim,zoom:camera.zoom,to:item?.[5]||1,at:performance.now(),ms:820}
+ }
+ function remaining(){
+   return tween?T.MathUtils.clamp(tween.ms-(prev-tween.at),0,tween.ms):held?.ms||0
  }
  function play(value){
+   if(!value&&tween){
+     held={aim:tween.aim,to:tween.to,ms:remaining()}
+     tween=null
+   }else if(value&&held){
+     const {controls,camera}=viewer
+     tween={...held,from:controls.target.clone(),zoom:camera.zoom,at:performance.now()}
+     held=null
+   }
    playing=value
    $('landPlay').textContent=playing?'暂停':'播放'
  }
@@ -106,7 +118,7 @@ export function landscape({voice,capture,restore,save}){
    camera.position.set(3,14,39)
    const controls=new OrbitControls(camera,canvas)
    controls.target.set(0,8.17,0);controls.minZoom=.65;controls.maxZoom=7;controls.update()
-   controls.addEventListener('start',()=>{tween=null})
+   controls.addEventListener('start',()=>{tween=held=null})
    controls.addEventListener('change',()=>{dirty=true})
    let down
    canvas.onpointerdown=e=>{down=[e.clientX,e.clientY]}
@@ -140,7 +152,7 @@ export function landscape({voice,capture,restore,save}){
    if(!playing&&!dirty&&!tween){frame=requestAnimationFrame(draw);return}
    dirty=false
    if(tween){
-     const k=reduced.matches?1:1-(1-T.MathUtils.clamp((now-tween.at)/820,0,1))**3
+     const k=reduced.matches||!playing||tween.ms<=0?1:1-(1-T.MathUtils.clamp((now-tween.at)/tween.ms,0,1))**3
      camera.position.sub(controls.target)
      controls.target.lerpVectors(tween.from,tween.aim,k)
      camera.position.add(controls.target)
@@ -156,10 +168,11 @@ export function landscape({voice,capture,restore,save}){
    if(!ready||!el.open||!viewer)return null
    const {camera,controls,world}=viewer
    return {type:'land',id,eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,
-     time,water:world.snapshot(),sentence:state==='idle'?null:sentence}
+     time,flight:remaining(),water:world.snapshot(),sentence:state==='idle'?null:sentence}
  }
  function resume(saved){
    const {camera,controls,world}=viewer
+   held=saved.flight?{aim:tween.aim,to:tween.to,ms:saved.flight}:null
    tween=null
    time=saved.time
    camera.position.fromArray(saved.eye)
@@ -196,6 +209,7 @@ export function landscape({voice,capture,restore,save}){
  el.onclose=()=>{
    cancelAnimationFrame(frame)
    clearTimeout(hideSaved);$('landSaved').textContent='';ready=false
+   tween=held=null
    stop();restore(savedView);savedView=null
    $('journeys').focus({preventScroll:true})
  }

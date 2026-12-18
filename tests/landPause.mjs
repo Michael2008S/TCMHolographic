@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import {preview} from './preview.mjs'
+
+await preview(async({p,tap,wait})=>{
+ const ready=()=>p.waitForSelector('#landSave:enabled',{timeout:50000})
+ const record=async()=>{
+   await tap('#landSave')
+   return p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.library.v1.visits')).saved[0].scene.exhibit)
+ }
+ const pauseFlight=async id=>{
+   await p.evaluate(async id=>{
+     const pick=document.getElementById('scenery')
+     pick.value=String(id);pick.dispatchEvent(new Event('change'))
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+     document.getElementById('landPlay').click()
+   },id)
+   assert.equal(await p.innerText('#landPlay'),'播放')
+   const first=await record()
+   assert(first.flight>0&&first.flight<=820)
+   await wait(950)
+   const last=await record()
+   assert.deepEqual(last,first)
+   return first
+ }
+ await tap('#journeys');await tap('[data-journey=land]');await ready()
+ const a=await pauseFlight(15)
+ await p.reload({timeout:70000})
+ await p.waitForSelector('#loading',{state:'hidden'})
+ await tap('#resumeVisit');await ready();await wait(440)
+ const restored=await record()
+ assert.equal(restored.flight,a.flight)
+ assert.equal(restored.time,a.time)
+ assert.equal(restored.zoom,a.zoom)
+ await tap('#landPlay');await wait(1100)
+ const completed=await record()
+ assert.equal(completed.flight,0)
+ assert(completed.time>a.time)
+ assert.notEqual(completed.zoom,a.zoom)
+ const b=await pauseFlight(6)
+ const rect=await p.locator('#land canvas').boundingBox()
+ await p.mouse.move(rect.x+rect.width*.27,rect.y+rect.height*.72)
+ await p.mouse.down()
+ await p.mouse.move(rect.x+rect.width*.64,rect.y+rect.height*.65,{steps:6})
+ await p.mouse.up()
+ const adjusted=await record()
+ assert.notDeepEqual(adjusted.eye,b.eye)
+ assert.equal(adjusted.flight,0)
+ await tap('#landPlay');await wait(930)
+ const after=await record()
+ assert.equal(after.zoom,adjusted.zoom)
+ assert.deepEqual(after.target,adjusted.target)
+ assert(after.eye.every((x,i)=>Math.abs(x-adjusted.eye[i])<1e-8))
+ await tap('#leaveLand')
+ console.log('切景中途暂停、保存、重开、继续移动及手动变更镜头通过')
+},{phone:false})

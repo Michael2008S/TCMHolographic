@@ -45,7 +45,7 @@ export function cleanExhibit(s){
    const distance=Math.hypot(...eye.map((v,i)=>v-target[i]))
    ensure(Math.abs(distance-Math.hypot(3,14-8.17,39))<.01)
    const sentence=s.sentence===null?null:index(s.sentence,id?splitSpeech(sceneText(id)).length-1:-1)
-   return {type:'land',id,target,eye,zoom:number(s.zoom,7,.65),time:number(s.time,1e9),water:water(s.water),sentence}
+   return {type:'land',id,target,eye,zoom:number(s.zoom,7,.65),time:number(s.time,1e9),flight:number(s.flight??0,820),water:water(s.water),sentence}
  }
  throw Error('未知的独立场景')
 }
