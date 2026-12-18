@@ -15,6 +15,7 @@ import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {library} from './library.js'
+import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
@@ -383,6 +384,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  walks.leave()
   landing.leave()
   if(!tutor.following)tutor.close()
   if(!['simulation','herb','graph'].includes(key))returnTo=null
@@ -809,6 +811,7 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
+const walks=journeys({dialog,go,showPoint:(id,index)=>go(id,index,'L','古籍对读'),stop:()=>setPlaying(false)})
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
   generation++

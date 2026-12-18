@@ -120,6 +120,19 @@ try{
    assert.match(await p.innerText('#headline'),/大肠经/)
    await click('#home')
  }
+ if(check('classic')){
+   await click('#journeys')
+   assert.equal(await p.locator('[data-verse]').count(),12)
+   await click('[data-verse="0"]')
+   await wait(700)
+   await shot('verse')
+   for(let i=0;i<12;i++){
+     if(i)await click('#nextVerse')
+     assert((await p.innerText('#reading')).includes((i+1)+' / 12'))
+     assert(await p.isVisible('#motion'))
+   }
+   await click('#home')
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

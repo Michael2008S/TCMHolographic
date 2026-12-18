@@ -131,3 +131,16 @@ body[data-teacher=qwen] #models:before{background:var(--jade)}
 #follow[aria-pressed=true]{background:#22544e;color:#abffeb}
 @media(max-width:1100px){#cinema{top:auto;bottom:110px}}
 @media(max-width:820px){#cinema{bottom:62px}}
+#journeyTabs,#reading div{display:flex;gap:7px;flex-wrap:wrap}
+#journeyTabs button,#reading button{border-radius:15px;padding:6px 12px;background:#16313b;color:#c4e0e1;font-size:13px}
+#journeyTabs button[aria-pressed=true],#reading button:hover{background:var(--jade);color:#102432}
+#verses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#verses button{display:flex;flex-direction:column;align-items:start;text-align:left;padding:13px 11px;background:#162f38;border:1px solid #2c4a55;border-radius:12px}
+#verses button:hover{border-color:var(--jade)}
+#verses small,#reading small{color:var(--jade);letter-spacing:1px}
+#verses b,#reading h3{font:600 18px/1.45 var(--serif);color:#ffe0ac}
+#reading{padding:15px;border:1px solid #37545c;background:linear-gradient(145deg,#17373c,#0e202a);border-radius:15px;margin-bottom:16px}
+#reading h3{margin:7px 0;font-size:23px}
+#reading p{font-size:13px;color:#bed2d6;margin:0 0 10px}
+@media(min-width:821px) and (max-width:1020px){.primary>button,.headTools .utility{padding:6px 8px}.primary{gap:2px}}
+@media(max-width:420px){.primary>button{padding:6px 5px;font-size:12px}}
