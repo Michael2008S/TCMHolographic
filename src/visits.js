@@ -1,5 +1,6 @@
 // A visit never contains a query, generated prose, speech, HTML or a URL.
 // Rebuild every nested value from the same catalog used by the viewer.
+import {cleanExhibit,exhibitTitle,exhibitKey} from './exhibits.js'
 import {validView} from './viewState.js'
 import {channels,codes} from './routes.js'
 import {tissue,groups} from './transparency.js'
@@ -77,6 +78,10 @@ function labOf(s){
  return {primary,compare,depth:integer(s.depth,0,100),same:bool(s.same),time:number(s.time),side:member(s.side,[0,1]),enabled:s.enabled.map(bool)}
 }
 export function cleanVisit(s){
+ const body=cleanBody(s)
+ return s.exhibit==null?body:{...body,exhibit:cleanExhibit(s.exhibit)}
+}
+function cleanBody(s){
  const {camera:c,pose:p,kind}=s
  requireValue(validView(c))
  const camera={eye:[...c.eye],target:[...c.target],zoom:c.zoom}
@@ -113,6 +118,7 @@ export function cleanVisits(value){
 }
 export const emptyVisits=()=>({version:1,saved:[],recent:[]})
 export function visitKey(s){
+ if(s.exhibit)return exhibitKey(s.exhibit)
  switch(s.kind){
    case 'anatomy':return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup
    case 'projection':return 'plan:'+s.plan.steps.map(shotKey).join('/')
@@ -135,6 +141,7 @@ export function addVisit(value,scene,manual=false,at=Date.now()){
 }
 const percent=v=>Math.round(100*v)+'%'
 export function describe(s,entries){
+ if(s.exhibit)return exhibitTitle(s.exhibit)
  switch(s.kind){
    case 'anatomy':{
      const {selected,plate,slice}=s.anatomy

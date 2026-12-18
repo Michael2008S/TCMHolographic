@@ -46,5 +46,5 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
  const reader=createReader({show,go,showPoint,clip})
  const clock=clockView(go,show,clip)
  $('journeys').onclick=()=>show()
- return {reader,clock,get active(){return mountain.active},leave(){if(!clock.changing){clock.leave();reader.leave()}}}
+ return {reader,clock,mountain,get active(){return mountain.active},leave(){if(!clock.changing){clock.leave();reader.leave()}}}
 }

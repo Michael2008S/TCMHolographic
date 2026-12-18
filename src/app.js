@@ -1033,7 +1033,7 @@ const sandbox=lab({
   select:(id,redraw=true)=>{layers.caseId=id;paintCase();if(redraw)sync()},
   seek,stop:()=>setPlaying(false),dialog
 })
-const walks=journeys({dialog,go,playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+const walks=journeys({dialog,go,playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
     start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},
@@ -1173,7 +1173,15 @@ const preview=handTour(()=>{
 $('handPreview').onclick=preview.open
 modelPanel(dialog)
 function captureVisit(manual){
-  if(!visual||preview.active||walks.active||visual.passage.active||tutor.active||!$('proposeBar').hidden)return null
+  if(!visual||preview.active||visual.passage.active||tutor.active||!$('proposeBar').hidden)return null
+  if(walks.active){
+    const exhibit=walks.mountain.snapshot()
+    const body=captureBody(true)
+    return exhibit&&body?{...body,exhibit}:null
+  }
+  return captureBody(manual)
+}
+function captureBody(manual){
   const focus=document.body.classList.contains('focusViewer')
   const common={focus,camera:visual.view(),pose:visual.pose(),layers:snapshotLayers(layers)}
   if(showcase.active){
@@ -1239,6 +1247,7 @@ function restoreVisit(s){
   setPlaying(false)
   visual.restorePose(s.pose)
   visual.restoreView(s.camera)
+  if(s.exhibit?.type==='land')walks.mountain.open(s.exhibit)
   return true
 }
 const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})

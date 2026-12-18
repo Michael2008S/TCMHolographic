@@ -50,5 +50,17 @@ export function mechanism(){
    state.mist=a;
    state.stars=.128*Math.sin(a)
  }
- return {state,advance,sample,register}
+ function snapshot(){
+   const {drive,flow,shaft,river,speed,wake,soil}=state
+   return {drive,flow,shaft,river,speed,wake,soil,
+     hits:stations.map(s=>s.hits.map(({age,force})=>[Math.max(0,age),force]))}
+ }
+ function restore({hits,...settings}){
+   Object.assign(state,settings)
+   stations.forEach((s,i)=>s.hits.forEach((h,j)=>{
+     const [age,force]=hits[i][j]
+     Object.assign(h,{age,force})
+   }))
+ }
+ return {state,advance,sample,register,snapshot,restore}
 }

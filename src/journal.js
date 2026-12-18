@@ -6,7 +6,9 @@ const timestamp=at=>new Date(at).toLocaleString('zh-CN',{month:'numeric',day:'nu
 
 export function setupJournal({capture,restore,entries,toast}){
  let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
+ let status
  function message(text){
+   if(status){status.textContent=text;return}
    if($('dialog').open&&$('trailStatus'))$('trailStatus').textContent=text
    else toast(text)
  }
@@ -148,7 +150,10 @@ export function setupJournal({capture,restore,entries,toast}){
    if(tracking&&!$('dialog').open&&e.target.closest('#journeys,#saved,#home,#nav button,[data-region],#projectStop,#nextVerse,#allVerses,#openPocket'))flush()
  },true)
  paint()
- return {mount,save:()=>record(true),refresh:paint,onErase(fn){beforeErase=fn},snapshot(){
+ return {mount,save(output){
+   status=output
+   try{record(true)}finally{status=null}
+ },refresh:paint,onErase(fn){beforeErase=fn},snapshot(){
    const value=read()
    if(broken)throw Error('足迹无法读取')
    return value

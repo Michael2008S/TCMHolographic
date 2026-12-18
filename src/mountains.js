@@ -1156,7 +1156,7 @@ export function createWorld(){
  time(0);
  const stats={triangles:0,meshes:0,animated:movers.length};
  root.traverse(o=>{if(o.isMesh){stats.triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;stats.meshes++}});
- return {root,time,run,movers,morphs,anchors,rearAnchors,stats}
+ return {root,time,run,movers,morphs,anchors,rearAnchors,stats,snapshot:engine.snapshot,restore:engine.restore}
 }
 
 export function mineralGrain(root){

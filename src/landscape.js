@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createWorld,mineralGrain} from './mountains.js'
+import {splitSpeech} from './voice.js'
 import {production,sceneText} from './sceneryNotes.js'
 import {stops,chapter} from './inscriptions.js'
 const $=id=>document.getElementById(id)
@@ -18,12 +19,12 @@ function scrolls(world){
    world.root.add(face)
  }
 }
-export function landscape({voice,capture,restore}){
+export function landscape({voice,capture,restore,save}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const el=document.createElement('dialog')
  el.id='scrollView'
  el.setAttribute('aria-label','内经图 · 三维山水')
- el.innerHTML=`<div id="land"><canvas aria-label="拖动旋转，滚轮缩放，点选景物"></canvas><button id="leaveLand">← 返回人体</button><div id="landCaption" hidden></div><div id="landLoad">正在绘制山水…</div></div>
+ el.innerHTML=`<div id="land"><canvas aria-label="拖动旋转，滚轮缩放，点选景物"></canvas><button id="leaveLand">← 返回人体</button><button id="landSave">保存此景</button><output id="landSaved" role="status"></output><div id="landCaption" hidden></div><div id="landLoad">正在绘制山水…</div></div>
  <section><small>传统文化意象　/　艺术演绎</small><h2>内经图</h2>
  <p>道教内丹图像中的山水、星辰与人物。图中位置和动态均为象征性表达，不作解剖定位或练习指导。</p>
  <label>寻景<select id="scenery"><option value="0">全卷</option>${stops.map(([name],i)=>`<option value="${i+1}">${i+1} · ${name}</option>`).join('')}</select></label>
@@ -37,7 +38,7 @@ export function landscape({voice,capture,restore}){
  const canvas=el.querySelector('canvas')
  let dirty=true
  let viewer,id=0,frame,playing=!reduced.matches,time=0,prev=0,tween
- let state='idle',sentence=0,ticket=0,savedView
+ let state='idle',sentence=0,ticket=0,savedView,ready=false,hideSaved
  const listen=$('landListen'),caption=$('landCaption')
  function updateAudio(){
    listen.textContent=state==='active'?'暂停解说':state==='paused'?'继续解说':id?'听这一景':'从首景听'
@@ -151,6 +152,41 @@ export function landscape({voice,capture,restore}){
    renderer.render(scene,camera)
    frame=requestAnimationFrame(draw)
  }
+ function snapshot(){
+   if(!ready||!el.open||!viewer)return null
+   const {camera,controls,world}=viewer
+   return {type:'land',id,eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,
+     time,water:world.snapshot(),sentence:state==='idle'?null:sentence}
+ }
+ function resume(saved){
+   const {camera,controls,world}=viewer
+   tween=null
+   time=saved.time
+   camera.position.fromArray(saved.eye)
+   controls.target.fromArray(saved.target)
+   camera.zoom=saved.zoom
+   camera.updateProjectionMatrix()
+   controls.update()
+   world.restore(saved.water)
+   world.time(time,0)
+   $('drive').value=Math.round(saved.water.drive*100)
+   $('river').value=Math.round(saved.water.flow*100)
+   $('landAuto').checked=false
+   if(saved.sentence!==null){
+     sentence=saved.sentence
+     state='paused'
+     caption.textContent='已暂停 · '+splitSpeech(sceneText(id))[sentence]
+     caption.hidden=false
+     updateAudio()
+   }
+   dirty=true
+ }
+ $('landSave').onclick=()=>{
+   if(!ready)return
+   clearTimeout(hideSaved)
+   save($('landSaved'))
+   hideSaved=setTimeout(()=>$('landSaved').textContent='',3300)
+ }
  $('landPlay').onclick=()=>play(!playing)
  $('landPrev').onclick=()=>select(id-1)
  $('landNext').onclick=()=>select(id+1)
@@ -159,18 +195,22 @@ export function landscape({voice,capture,restore}){
  reduced.addEventListener('change',e=>{if(e.matches)play(false)})
  el.onclose=()=>{
    cancelAnimationFrame(frame)
+   clearTimeout(hideSaved);$('landSaved').textContent='';ready=false
    stop();restore(savedView);savedView=null
    $('journeys').focus({preventScroll:true})
  }
- return {get active(){return el.open},open(){
+ return {snapshot,get active(){return el.open},open(saved){
+   ready=false;$('landSave').disabled=true
    savedView=capture()
    el.showModal()
-   play(playing)
+   play(saved?false:playing)
    frame=requestAnimationFrame(()=>{
      try{
        if(!el.open)return
        viewer??=init()
-       select(id)
+       select(saved?saved.id:id,false)
+       if(saved)resume(saved)
+       ready=true;$('landSave').disabled=false
        prev=performance.now()
        draw(prev)
      }catch(error){
