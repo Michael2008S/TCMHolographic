@@ -24,3 +24,9 @@ __pycache__/
 .DS_Store
 .idea/
 *.swp
+
+# Desktop staging and distribution
+release/
+/dist/approved.html
+*.dmg
+*.pkg

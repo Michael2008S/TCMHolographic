@@ -1,6 +1,6 @@
 {
   "name": "guanluo-atlas",
-  "version": "0.9.0",
+  "version": "1.0.0-preview.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,7 +16,9 @@
     "test:dictation": "npm run prepare:dictation && npm run prepare:semantic && node tests/sample.mjs",
     "test:classroom": "node tests/classroom.mjs",
     "test:ui": "node tests/browser.mjs",
-    "start": "node tools/serve.mjs"
+    "start": "node tools/serve.mjs",
+    "review": "node tools/review-status.mjs",
+    "build:public": "node tools/build.mjs --public"
   },
   "dependencies": {
     "three": "0.170.0",
@@ -25,5 +27,9 @@
   "devDependencies": {
     "esbuild": "0.25.12",
     "playwright": "1.62.1"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12"
   }
 }
