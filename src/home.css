@@ -581,5 +581,7 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 .themeEntry details details{padding-left:12px;border-left:2px solid #448372}
 .themeEntry .links button:first-child{background:var(--jade);color:#0b272b}
 
+#passage #saveTube{position:absolute;top:12px;left:12px;min-height:40px;background:#082330df;color:#dfefed}
+#tubeView #tubeSaved:not(:empty){top:58px;right:auto;left:12px;max-width:58%}
 #landSave{position:absolute;right:max(14px,env(safe-area-inset-right));top:20px;min-height:42px;background:#113437;color:#f6f1e4;border-radius:25px;padding:8px 16px}
-#landSaved:not(:empty){position:absolute;top:69px;right:15px;background:#07332fed;color:#fff4df;max-width:min(320px,88%);padding:8px 16px;border-radius:10px;font-size:14px;line-height:1.5;pointer-events:none}
+#landSaved:not(:empty),#tubeSaved:not(:empty){position:absolute;top:69px;right:15px;background:#07332fed;color:#fff4df;max-width:min(320px,88%);padding:8px 16px;border-radius:10px;font-size:14px;line-height:1.5;pointer-events:none}

@@ -20,3 +20,12 @@ test('独立场景只接受有效镜头、景号、句子、预期的水车与�
    assert.throws(()=>cleanExhibit({...saved,...change}))
  }
 })
+
+test('内部漫游只保留三条已建路径、内外视角、进度与环顾范围',()=>{
+ const s={type:'tube',id:'aorta',outside:true,x:1.2,y:-.4,time:.3}
+ assert.deepEqual(cleanExhibit({...s,say:'隐私',auto:true}),s)
+ assert.match(exhibitTitle(s)[1],/主动脉/)
+ for(const change of [{id:'toString'},{id:[]},{time:1.01},{x:1.6},{y:Infinity},{outside:1}]){
+   assert.throws(()=>cleanExhibit({...s,...change}))
+ }
+})

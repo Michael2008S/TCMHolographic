@@ -1,3 +1,4 @@
+import {passages} from './passages.js'
 import {stops} from './inscriptions.js'
 import {sceneText} from './sceneryNotes.js'
 import {splitSpeech} from './voice.js'
@@ -30,6 +31,10 @@ function water(run){
 // The background visit remains a regular, independently validated atlas
 // scene. Never deserialize callbacks, text, tags, automatic playback or URLs.
 export function cleanExhibit(s){
+ if(s.type==='tube'){
+   ensure(typeof s.id==='string'&&Object.hasOwn(passages,s.id)&&typeof s.outside==='boolean')
+   return {type:'tube',id:s.id,time:number(s.time,1),x:number(s.x,1.5,-1.5),y:number(s.y,1,-1),outside:s.outside}
+ }
  if(s.type==='land'){
    const id=index(s.id,stops.length),target=vector(s.target),eye=vector(s.eye)
    const distance=Math.hypot(...eye.map((v,i)=>v-target[i]))
@@ -40,6 +45,7 @@ export function cleanExhibit(s){
  throw Error('未知的独立场景')
 }
 export function exhibitTitle(s){
+ if(s.type==='tube')return ['内部漫游',passages[s.id].title,(s.outside?'外侧':'内侧')+' · '+Math.round(s.time*100)+'%']
  if(s.type==='land')return ['内经图',s.id?stops[s.id-1][0]:'全卷',s.sentence===null?(s.id?'第 '+s.id+' 景':''):'第 '+(s.sentence+1)+' 句']
 }
 export function exhibitKey(s){

@@ -1173,9 +1173,9 @@ const preview=handTour(()=>{
 $('handPreview').onclick=preview.open
 modelPanel(dialog)
 function captureVisit(manual){
-  if(!visual||preview.active||visual.passage.active||tutor.active||!$('proposeBar').hidden)return null
-  if(walks.active){
-    const exhibit=walks.mountain.snapshot()
+  if(!visual||preview.active||tutor.active||!$('proposeBar').hidden)return null
+  if(walks.active||visual.passage.active){
+    const exhibit=(walks.active?walks.mountain:visual.passage).snapshot()
     const body=captureBody(true)
     return exhibit&&body?{...body,exhibit}:null
   }
@@ -1248,6 +1248,7 @@ function restoreVisit(s){
   visual.restorePose(s.pose)
   visual.restoreView(s.camera)
   if(s.exhibit?.type==='land')walks.mountain.open(s.exhibit)
+  if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true
 }
 const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
@@ -1257,6 +1258,7 @@ const favorites=library(landing,tutor,dialog,toast,journal)
 landing.home()
 createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v
+  visual.passage.onSave(output=>journal.save(output))
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])
   requestAnimationFrame(tick)

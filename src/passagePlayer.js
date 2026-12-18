@@ -138,6 +138,7 @@ export function passagePlayer(parts){
    <div>${Object.entries(passages).map(([id,d])=>`<button data-tube="${id}">${d.title}</button>`).join('')}</div>
    <button id="leaveInside">返回人体</button></div>
    <div id="tubeView"><canvas aria-label="内部漫游，拖动环顾，使用下方时间条移动"></canvas>
+   <button id="saveTube">保存此处</button><output id="tubeSaved" role="status"></output>
    <button id="tubeMap" aria-pressed="false" title="切换内外视角"><span>外侧定位 ↗</span></button>
    <div id="tubeHint">拖动环顾　·　双击回正</div></div>
    <div id="tubeControl">
@@ -150,7 +151,7 @@ export function passagePlayer(parts){
  document.body.append(dialog)
  const host=$('tubeView'),canvas=host.querySelector('canvas'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const range=$('tubeTime'),play=$('tubePlay'),swap=$('tubeMap')
- let renderer,route,d,progress=0,playing=false,outside=false,drag,x=0,y=0,frame,last,dirty=true,station
+ let renderer,route,d,id,save,hideSaved,progress=0,playing=false,outside=false,drag,x=0,y=0,frame,last,dirty=true,station
  function toggle(value){
    playing=value;last=0
    play.setAttribute('aria-pressed',value)
@@ -177,7 +178,7 @@ export function passagePlayer(parts){
    const same=d?.group===next.group&&dialog.open
    const prev=same?progress:0
    const auto=same?playing:!reduced.matches
-   route?.dispose();d=next;reset()
+   route?.dispose();d=next;id=key;reset()
    route=makeRoute(d,parts);station=null
    $('tubeStops').innerHTML=d.stops.map(([t,label])=>`<button data-station="${t}">${label}</button>`).join('')
    $('tubeInfo').lastElementChild.innerHTML=`<p>外侧定位图显示已有配准部件，内侧视角沿估算中心线取横截面并插值。连接面、光纹和金色引导点为导览创作。分支开口未完整重建，无法用于诊断、定位或操作训练。模型待复核。</p>
@@ -218,6 +219,11 @@ export function passagePlayer(parts){
  swap.onclick=()=>changeView(!outside)
  range.oninput=()=>{toggle(false);reset();seek(+range.value/1000)}
  play.onclick=()=>{if(progress===1){reset();seek(0)}toggle(!playing)}
+ $('saveTube').onclick=()=>{
+   clearTimeout(hideSaved)
+   save?.($('tubeSaved'))
+   hideSaved=setTimeout(()=>$('tubeSaved').textContent='',3300)
+ }
  $('tubeFace').onclick=reset
  $('tubeInfo').ontoggle=()=>{if($('tubeInfo').open)toggle(false)}
  $('leaveInside').onclick=()=>dialog.close()
@@ -245,15 +251,26 @@ export function passagePlayer(parts){
  reduced.addEventListener('change',()=>{if(reduced.matches)toggle(false)})
  document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden)toggle(false)})
  dialog.onclose=()=>{
+   clearTimeout(hideSaved);$('tubeSaved').textContent=''
    cancelAnimationFrame(frame);route?.dispose();route=null;d=null;drag=null
    toggle(false);$('tubeInfo').open=false
    renderer.clear()
    $('journeys').focus({preventScroll:true})
  }
- return {get active(){return dialog.open},open(key='left'){
+ return {
+  get active(){return dialog.open},
+  onSave(handler){save=handler},
+  snapshot(){return dialog.open&&route?{type:'tube',id,time:progress,x,y,outside}:null},
+  open(key='left',saved){
    renderer??=new T.WebGLRenderer({canvas,antialias:true})
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
-   changeView(false);load(key);dialog.showModal()
+   changeView(saved?.outside??false)
+   load(key)
+   if(saved){
+     toggle(false);seek(saved.time)
+     x=saved.x;y=saved.y
+   }
+   dialog.showModal()
    frame=requestAnimationFrame(paint)
  }}
 }
