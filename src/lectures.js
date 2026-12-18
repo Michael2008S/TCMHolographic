@@ -99,5 +99,6 @@ export function lectureFor(id){
 }
 export function command(raw){
  const q=raw.trim().replace(/[。！？!?，,\s]/g,'')
+ if(/^(?:老师|请|可以|能不能|能|麻烦)*(?:刚才那一段|刚才这段)?(?:可以|能不能|能)?再讲一遍(?:吗|吧)?$/.test(q))return 'repeat'
  return new Map([['开始讲课','start'],['自动讲课','start'],['暂停讲课','pause'],['暂停','pause'],['继续讲课','resume'],['继续上课','resume'],['继续讲','resume'],['接着讲','resume'],['回到课程','resume'],['等一下','pause'],['先停一下','pause'],['上一段','prev'],['下一段','next'],['恢复讲课','resume'],['下一节','next'],['上一节','prev'],['重讲本节','repeat'],['结束讲课','stop'],['停止朗读','silence']]).get(q)
 }

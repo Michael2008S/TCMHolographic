@@ -251,6 +251,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
        if(nodes.get(first).action)show(first)
      }else row.append(button('公布答案',()=>{context=reply.ids;ask('公布答案')}))
    }
+   if(!reply.ids.length&&reply.refs?.length)row.append(button('查阅本题依据',()=>onEvidence(reply.refs)))
    box.append(row)
    if(reply.plan){
      const {course,index,line}=reply.plan
@@ -280,7 +281,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
  }
  // Progress questions stay in the classroom and never enter a model prompt.
  function planCommand(q,fromVoice){
-   const text=normalizeVoice(q)
+   const text=normalizeVoice(q).replace(/^(?:老师|请|能不能|能否|可以|麻烦|帮我|给我)+/,'').replace(/[吗呀吧]$/,'')
    if(/^(继续上次|继续上次的课|接着上次学)$/.test(text)&&study.recent()){
      const id=study.recent(),{index,line}=study.position(id)
      player.jump(id,index,line)
@@ -308,7 +309,22 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    cancel()
    if(!fromVoice){disarm();live?.discard()}
    restoreAnswer=null;lastMiss=0
+   const explanation=quiz.explain(q)
    if(quiz.handle(q)||planCommand(q,fromVoice))return
+   if(explanation){
+     player.conversation();voice.stop();message(q,'student')
+     render(explanation,fromVoice)
+     return
+   }
+   const change=normalizeVoice(q).match(/^(?:请|老师|可以)?(?:讲|说|读)(慢|快)(?:一点|一些|点)(?:吗)?$/)
+   if(change){
+     const rate=$('voiceRate')
+     rate.selectedIndex=Math.max(0,Math.min(rate.length-1,rate.selectedIndex+(change[1]==='慢'?-1:1)))
+     rate.dispatchEvent(new Event('change'))
+     toast('语速已调到 '+rate.value+' 倍')
+     if(player.paused)player.resume()
+     return
+   }
    if(player.handle(q)){
      disarm()
      if(live)liveStatus('正在聆听 · 可随时插问')

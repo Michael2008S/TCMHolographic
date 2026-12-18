@@ -97,7 +97,7 @@ export function learningPanel({study,leave,jump,practice,reset}){
      return
    }
    button(body,'开始错题复习 · '+Math.min(5,missed.length)+' 题',()=>{modal.close();practice()},'filled')
-   element('p',body,'优先练习最早未订正的题。答对后移出本页，累计答题记录保留。','note')
+   element('p',body,'优先练习最早未订正的题。错过两次及以上的题需连续答对两次，其余答对一次即可移出，累计答题记录保留。','note')
    for(const q of missed){
      const card=element('div',body,null,'learnItem')
      element('small',card,lectures[q.course].title+' · 第 '+(q.index+1)+' 节')

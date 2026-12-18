@@ -47,8 +47,10 @@ export function detector({start,chunk,finish,speaking,level:meter,sensitivity='�
 }
 export function likelyEcho(text,spoken){
  const clean=s=>s.replace(/[\s，。？！、,.!?“”·]/g,'')
- const phrase=clean(text)
- return phrase.length>=4&&clean(spoken).includes(phrase)
+ const option=s=>clean(s).replace(/[123]/g,d=>'一二三'[+d-1])
+ const phrase=option(text),line=option(spoken)
+ if(/^第[一二三]项/.test(line)&&phrase.length&&line.includes(phrase))return true
+ return phrase.length>=4&&line.includes(phrase)
 }
 
 // The caller owns lecture position. This session owns the audio device and transport.

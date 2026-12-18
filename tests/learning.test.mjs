@@ -8,7 +8,7 @@ import {detector} from '../src/realtime.js'
 
 test('Every question has one fixed answer, two distractors, and traceable slide evidence',()=>{
  assert.equal(sectionCount,166)
- assert.equal(bank.size,118)
+ assert.equal(bank.size,145)
  assert.deepEqual(Object.keys(byCourse),Object.keys(lectures))
  for(const [id,list] of Object.entries(byCourse)){
    assert.ok(list.length>=2)

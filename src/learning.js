@@ -33,7 +33,7 @@ function read(raw){
    for(const id of bank.keys()){
      const s=raw.scores?.[id]
      if(valid(s?.tries)&&s.tries>0&&s.tries<1e8&&valid(s.hits)&&s.hits<=s.tries){
-       scores[id]={tries:s.tries,hits:s.hits,wrong:s.wrong===true&&s.hits<s.tries,at:valid(s.at)?s.at:0}
+       scores[id]={tries:s.tries,hits:s.hits,wrong:s.wrong===true&&s.hits<s.tries,streak:valid(s.streak)?Math.min(s.streak,s.hits):0,at:valid(s.at)?s.at:0}
      }
    }
  }
@@ -43,29 +43,63 @@ function read(raw){
 // Only course indices, answer counts and explicit preferences cross page loads.
 export function learning(getStore=()=>window.localStorage){
  let data=read(),persistent=true
- try{data=read(JSON.parse(getStore().getItem(storageKey)))}catch{persistent=false}
- function save(){
-   try{getStore().setItem(storageKey,JSON.stringify(data));persistent=true}catch{persistent=false}
+ const pending=[]
+ const locks=typeof window==='undefined'?null:window.navigator.locks
+ function load(){
+   try{return read(JSON.parse(getStore().getItem(storageKey)??'null'))}
+   catch{persistent=false;return data}
+ }
+ data=load()
+ function sync(){
+   if(!persistent)return
+   data=load()
+   for(const apply of pending)apply(data)
+ }
+ if(typeof window!=='undefined')window.addEventListener('storage',e=>{
+   if(!e.key||e.key===storageKey)sync()
+ })
+ // Rebase each action on the latest saved version. Web Locks serialize tabs.
+ // Apply optimistically so the current card doesn't wait on another window.
+ function change(apply){
+   apply(data)
+   if(!persistent)return
+   pending.push(apply)
+   if(pending.length>1)return
+   function commit(){
+     const latest=load()
+     if(!persistent)return
+     for(const update of pending.splice(0))update(latest)
+     try{getStore().setItem(storageKey,JSON.stringify(latest))}
+     catch{persistent=false;return}
+     data=latest
+   }
+   if(locks)locks.request(storageKey,commit).catch(()=>{persistent=false})
+   else commit()
  }
  function visit(id,index,line){
    const r=data.courses[id]
    if(r?.index===index&&r.line===line&&!r.ended&&recent()===id)return
-   data.courses[id]={index,line,at:Date.now(),done:r?.done||[],ended:false}
-   save()
+   const at=Date.now()
+   change(d=>{d.courses[id]={index,line,at,done:d.courses[id]?.done||[],ended:false}})
  }
  function complete(id,index){
-   const r=data.courses[id]
-   if(!r||r.index!==index)return
-   if(!r.done.includes(index))r.done.push(index)
-   r.ended=index===lectures[id].slides.length-1
-   r.at=Date.now()
-   save()
+   const at=Date.now()
+   change(d=>{
+     const r=d.courses[id]
+     if(!r)return
+     if(!r.done.includes(index))r.done.push(index)
+     if(r.index===index){r.ended=index===lectures[id].slides.length-1;r.at=at}
+   })
  }
  function record(id,correct){
    if(!bank.has(id))return
-   const s=data.scores[id]??={tries:0,hits:0}
-   s.tries++;s.hits+=Number(correct);s.wrong=!correct;s.at=Date.now()
-   save()
+   const at=Date.now()
+   change(d=>{
+     const s=d.scores[id]??={tries:0,hits:0,streak:0}
+     s.tries++;s.hits+=Number(correct);s.at=at
+     s.streak=correct?s.streak+1:0
+     s.wrong=!correct||(s.tries-s.hits>=2&&s.streak<2)
+   })
  }
  function stats(course){
    let tries=0,hits=0,done=0,finished=0,wrong=0
@@ -91,7 +125,8 @@ export function learning(getStore=()=>window.localStorage){
  }
  // Revisit unresolved mistakes, then unseen questions and less recent successes.
  function practice(course,index){
-   const result=course?byCourse[course].slice():[...bank.values()].filter(q=>data.scores[q.id]?.wrong)
+   const eligible=q=>index===undefined||q.index===index||data.courses[course]?.done.includes(q.index)
+   const result=course?byCourse[course].filter(eligible):[...bank.values()].filter(q=>data.scores[q.id]?.wrong)
    const rank=q=>data.scores[q.id]?.wrong?0:!data.scores[q.id]?1:2
    const age=q=>data.scores[q.id]?.at||0
    return result.sort((a,b)=>rank(a)-rank(b)||Number(b.index===index)-Number(a.index===index)||age(a)-age(b))
@@ -116,7 +151,12 @@ export function learning(getStore=()=>window.localStorage){
  return {visit,complete,record,stats,recent,position,practice,recommend,checkpoint,
    get persistent(){return persistent},get prefs(){return data.prefs},
    course:id=>data.courses[id],score:id=>data.scores[id],
-   set(key,value){data.prefs=preferences({...data.prefs,[key]:value});save()},
-   clear(){data=read();save()}
+   snapshot:()=>read(data),
+   restore(raw){
+     if(raw?.version!==1||!raw.courses||!raw.scores||!raw.prefs)throw Error('学习记录格式不匹配')
+     change(d=>Object.assign(d,read(raw)))
+   },
+   set(key,value){change(d=>{d.prefs=preferences({...d.prefs,[key]:value})})},
+   clear(){change(d=>Object.assign(d,read()))}
  }
 }

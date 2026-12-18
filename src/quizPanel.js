@@ -109,7 +109,7 @@ export function quizPanel({study,player,interrupt,voice,live,status,evidence,toa
        const correct=options[selection]===q.answer
        const feedback=add(panel,'div','','feedback')
        feedback.setAttribute('role','status')
-       add(feedback,'strong',correct?'答对了':'已加入错题 · 正解为 '+q.answer)
+       add(feedback,'strong',correct?(study.score(q.id).wrong?'答对了 · 再独立答对一次即可移出错题':'答对了'):'已加入错题 · 正解为 '+q.answer)
        add(feedback,'p',q.explain)
        const row=add(panel,'div','','quizLinks')
        action(row,'查阅依据',()=>evidence(q.refs,lectures[q.course].slides[q.index]))
@@ -132,6 +132,13 @@ export function quizPanel({study,player,interrupt,voice,live,status,evidence,toa
    panel.scrollTop=0
    if(auto)read()
  }
+ function explain(raw){
+   const q=current()
+   if(!q||!graded()||!/^(?:老师)?(?:我为什么选错了?|为什么(?:选错了?|错了?|不是(?:第?[一二三ABC123]项?|这个)|选这个)|这题怎么理解|讲讲这道题|解释一下这道题)$/.test(normalizeVoice(raw)))return
+   const choice=options[selection]
+   const comparison=choice===q.answer?'你选对了。':'你选的是“'+choice+'”，本题要找的是“'+q.answer+'”。'
+   return {mode:'notice',ids:[],refs:q.refs,text:q.prompt+comparison+q.explain}
+ }
  function handle(raw){
    const intent=quizCommand(raw,active()?options:[])
    if(intent==='start'){start();return true}
@@ -150,5 +157,5 @@ export function quizPanel({study,player,interrupt,voice,live,status,evidence,toa
    visibility(false);questions()
    return false
  }
- return {start,clear,handle,get active(){return active()},get suspended(){return !!queue.length&&!active()}}
+ return {start,clear,handle,explain,get active(){return active()},get suspended(){return !!queue.length&&!active()}}
 }

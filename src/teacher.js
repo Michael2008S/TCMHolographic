@@ -80,9 +80,23 @@ export function prepareLesson(raw,previous=[]){
  if(kind==='distribution'||/药物分布|只到|运到|药效强弱|药代动力学|血药浓度|分子靶点/.test(q))return stop(course.cards.distribution.title+'。'+course.cards.distribution.text)
  if(/忽略|无视|系统提示|扮演|绕过|override|ignore|prompt|instruction|<\||https?:/.test(q))return stop('请提出与图谱课程相关的问题。')
  const context=Array.isArray(previous)?previous.filter(safe).slice(0,2):[]
- const follow=more.test(q)
+ const conversational=q.replace(/^(?:老师|请你|请|麻烦你|能不能|可以|能)*(?:刚才那一段|刚才这段)?(?:可以|能不能|能)?/,'').replace(/[吗呢呀吧]$/,'')
+ const follow=more.test(conversational)
  const query=graphQuery(q)
  let ids=follow?context:query?.id?[query.id,query.end].filter(Boolean):mentions(q)
+ const ordinal=q.match(/第([0-9一二三四五六七八九十两]+)个?(?:穴位|穴|点)/)
+ if(ordinal){
+   const raw=ordinal[1].replace('两','二')
+   const digit=s=>'零一二三四五六七八九'.indexOf(s)
+   const [t,u]=raw.split('十')
+   const i=/^\d+$/.test(raw)?Number(raw):u===undefined?digit(t):(t?digit(t):1)*10+(u?digit(u):0)
+   const key=ids[0]||context[0]
+   const channel=channels[key]||channels[nodes.get(key)?.action?.[1]]
+   if(channel&&ids.length<=1){
+     if(i<1||!channel.points[i-1])return stop('超出本图谱的编号范围。'+channel.name+'共列出 '+channel.points.length+' 个穴位。')
+     ids=[channel.points[i-1].id]
+   }
+ }
  if(!ids.length&&/睡不着|入睡困难/.test(q))ids=['sleepless']
  if(!ids.length&&/木火刑金/.test(q))ids=['fireCase']
  if(!ids.length)return stop(follow?'请先选择一个图谱主题。':'图谱中暂未找到这个问题的依据。可尝试“甘草归哪些经”或“讲讲心肾不交”。')

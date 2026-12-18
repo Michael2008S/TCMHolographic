@@ -29,6 +29,8 @@ for(const [course,{slides}] of Object.entries(lectures)){
    list.push(question)
  }
  if(channels[course]){
+   add('direction',0,'本课观察'+name(course)+'时，图上的方向是？',channels[course].direction,
+     points.map(c=>c.direction),slides[0].text)
    const names=slides.slice(1).map(s=>name(s.id))
    for(const [i,role] of ['首穴','沿线辨认时重点观察的穴位','末穴'].entries()){
      add(slides[i+1].id,i+1,'按本课编号，'+name(course)+'的'+role+'是哪一个？',names[i],names,
@@ -41,12 +43,16 @@ for(const [course,{slides}] of Object.entries(lectures)){
        c.name+'的首末穴编号分别是 '+c.points[0].id+' 和 '+c.points.at(-1).id+'。')
    })
  }else if(pathways[course]){
+   add('scope',0,'这节'+pathways[course].name+'对读课采用了哪组资料？',pathways[course].scope,
+     Object.values(pathways).map(p=>p.scope),slides[0].text)
    pathways[course].branches.forEach((b,i)=>{
      add(b.id,i*2+1,pathways[course].name+'的两条路径中，“'+name(b.id)+'”这段从哪个主题讲起？',
        b.theme,themes,b.explain+'这里只回顾讲稿，不能凭单一表现确定证候。')
    })
  }else if(formulas[course]){
    const f=formulas[course],all=Object.keys(f.roles).map(name)
+   add('composition',0,'按本课组成栏，'+f.name+'列了几味药材？',all.length+' 味',
+     Object.values(formulas).map(item=>Object.keys(item.roles).length+' 味'),slides[0].text)
    f.groups.forEach((g,i)=>{
      const target=g.ids[0]
      add('group'+i,i+1,'按本课'+f.name+'的方解，哪一味药'+roles[course][i]+'？',
@@ -55,6 +61,10 @@ for(const [course,{slides}] of Object.entries(lectures)){
    add('all',slides.length-1,'哪一组药材都列在本课'+f.name+'的组成栏中？',all.slice(-2).join('、'),
      ingredients.filter(x=>!all.includes(x)).map(x=>all.at(-2)+'、'+x),'本课所列为'+all.join('、')+'。'+f.edition)
  }else if(lessons[course]){
+   const involved=id=>slidesFor(id).filter(e=>e.relation==='涉及').map(e=>name(e.to)).join('、')
+   function slidesFor(id){return lectures[id].slides[0].refs.map(k=>byId.get(k))}
+   add('intro',0,'“'+name(course)+'”的开场讲解列出了哪些脏腑？',involved(course),
+     Object.keys(lessons).map(involved),slides[0].text)
    const stages=slides.filter(s=>s.phase!==undefined).map(s=>s.title)
    stages.forEach((title,i)=>{
      add('phase'+i,i+2,'“'+name(course)+'”三维分解的第'+(i+1)+'步是什么？',title,stages,
@@ -94,7 +104,7 @@ export function choices(q,random=Math.random){
 
 export const normalizeVoice=raw=>raw.trim().toUpperCase().replace(/[。！？!?，,、\s.]/g,'')
 export function quizCommand(raw,options=[]){
- const q=normalizeVoice(raw)
+ const q=normalizeVoice(raw).replace(/^(?:我选|选)?第?[一二三123ABC](?:项|个)?(?:不对|说错了|改选|改成)/,'')
  const chosen=q.replace(/^(?:我选择|我选|选择|选|答案是)/,'')
  const index=options.findIndex(text=>normalizeVoice(text)===chosen)
  if(index!==-1)return index
