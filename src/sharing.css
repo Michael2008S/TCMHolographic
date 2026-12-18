@@ -1,0 +1,43 @@
+.layerHost{display:flex;gap:6px}
+#shareScene,#shareLayer,.shareControls button,#openScene button{border:1px solid #32505d;border-radius:10px;background:#10232de8;color:var(--jade);padding:0 12px;font-size:13px;min-height:37px}
+#shareScene:hover,.shareControls button:hover,#openScene button:hover{background:#23464a}
+#shareLayer{display:none}
+.layerHost:has(#layers:not([hidden])){z-index:6}
+.teaching #shareScene,.comparing #shareScene{display:none}
+#sceneShare{width:min(520px,94vw);max-height:92dvh}
+#sceneShare .dialogHead{z-index:1}
+#closeShare{font-size:24px;min-height:42px;min-width:42px}
+.shareBody{padding:16px 22px}
+.shareBody p{color:#b2c9d0;font-size:13px;line-height:1.7;margin:8px 0}
+#shareLabel{font-size:18px;color:var(--amber);margin:0 0 14px}
+#shareStatus{font-size:14px;color:var(--jade);margin-bottom:0}
+.sendScene{display:flex;align-items:center;gap:16px}
+.sendScene>div{min-width:0;flex:1}
+#shareQR{width:160px;border-radius:6px;image-rendering:pixelated}
+.shareBody input:not([type=checkbox]){border:1px solid #365564;background:#06131c;border-radius:10px;padding:8px 11px;width:100%;min-height:44px;font-size:16px}
+.shareControls,#openScene{display:flex;gap:10px;margin:9px 0}
+.shareControls button,#openScene button{white-space:nowrap;font-size:14px;min-height:42px}
+#copyScene{background:var(--jade);color:#0d2025;font-weight:600}
+#localHostChoice{display:flex;align-items:center;gap:6px;min-height:42px}
+#localHostChoice input{accent-color:var(--jade)}
+.shareBody small{color:var(--muted);line-height:1.6}
+#importScene{border-top:1px solid var(--line)}
+#importScene summary{cursor:pointer;color:var(--jade);padding:11px 0}
+@media(any-pointer:coarse){#shareScene{min-height:42px}}
+@media(max-width:1030px),(max-height:540px){
+ #shareScene span{display:none}
+ #shareScene{width:42px;padding:0}
+}
+@media(max-width:370px),(orientation:landscape) and (max-height:490px),(min-width:821px) and (max-width:920px){
+ body:not(.projecting) #shareScene{display:none}
+ #shareLayer{display:flex;min-height:42px;width:100%;margin:0 0 9px}
+}
+@media(max-width:485px){
+ .shareBody{padding:12px 16px}
+ .sendScene{flex-wrap:wrap;justify-content:center;gap:9px}
+ .sendScene>div{flex-basis:100%}
+ .shareControls button{flex:1}
+ #shareQR{width:152px}
+ #shareLabel{text-align:center;font-size:16px;margin-bottom:8px}
+ #sceneShare .dialogHead{padding-block:6px}
+}

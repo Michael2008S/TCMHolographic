@@ -1,3 +1,4 @@
+import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel} from './models.js'
@@ -366,6 +367,11 @@ function toggleLayers(on){
     reader.textContent='打开文字图谱'
     reader.id='readText'
     reader.onclick=()=>{toggleLayers(false);readingMode.open()}
+    const share=document.createElement('button')
+    share.id='shareLayer'
+    share.textContent='分享当前场景'
+    share.onclick=()=>{toggleLayers(false);sharing.open()}
+    $('layers').prepend(share)
     $('layers').append(reader)
     $('layers').scrollTop=0
     fitLayerMenu()
@@ -775,7 +781,7 @@ function focusViewer(on){
 }
 $('linkFocus').onclick=()=>$('underlay')?.click()
 $('leaveFocus').onclick=()=>focusViewer(false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden)focusViewer(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden&&!$('sceneShare').open)focusViewer(false)})
 $('pins').addEventListener('click',()=>focusViewer(false),true)
 $('fullscreen').onclick=async()=>{
   if(matchMedia('(any-pointer: coarse)').matches&&!document.body.classList.contains('readingGraph'))return focusViewer(true)
@@ -1177,7 +1183,7 @@ for(const evt of ['pointerdown','wheel'])$('atlas').addEventListener(evt,()=>{
  if(showcase.active&&!showcase.paused)showcase.pause(true)
 },{passive:true})
 document.addEventListener('keydown',e=>{
- if(!showcase.active||e.target.matches('input,textarea,select'))return
+ if($('sceneShare').open||!showcase.active||e.target.matches('input,textarea,select'))return
  if(intro.active){
    if(e.key==='Escape')intro.exit()
    if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('walkAdvance').focus()}
@@ -1315,6 +1321,36 @@ function restoreVisit(s){
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true
 }
+function displayShared(s){
+  guide.stop();showcase.stop();setPlaying(false);focusViewer(false)
+  layers.xray=null
+  layers.central=false
+  layers.skin=1
+  layers.labels=true
+  layers.mix=false
+  switch(s.kind){
+    case 'route':go(s.id,s.point,s.side,s.point==null?'':channels[s.id].points[s.point].name);break
+    case 'home':landing.home();break
+    case 'all':go(s.central?'central':'all');break
+    case 'parts':
+      dissect(s.ids,s.closeup,s.side)
+      if(s.slice){layers.slice=s.slice;paintAnatomy();sync()}
+      break
+    case 'reading':walks.reader.restore(s.reading);break
+    case 'hour':walks.clock.restore(s.minute);break
+    case 'show':case 'shot':
+      showcase.start(s.steps,{index:s.index,t:s.t,paused:true,sound:false})
+      if(s.extra?.length){layers.extra=s.extra;sync()}
+      break
+  }
+  if(s.xray){layers.xray=s.xray;sync()}
+  setPlaying(false)
+  toast('已打开 · '+s.label)
+}
+const sharing=setupSharing({
+  capture:()=>captureVisit(true),apply:displayShared,toast,
+  pause(){guide.stop();setPlaying(false);showcase.pause(true);toggleLayers(false)}
+})
 const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
 const intro=firstWalk({
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
@@ -1368,7 +1404,7 @@ createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).
   // The normal atlas and the service never react to review fragments.
   if(document.body.dataset.reviewKit&&location.protocol==='file:'&&location.hash){
     inspectOffline(document.body.dataset.reviewKit)
-  }
+  }else sharing.listen()
 }).catch(e=>{
   console.error(e)
   $('loading').hidden=true

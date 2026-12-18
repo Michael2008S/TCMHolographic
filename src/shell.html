@@ -33,6 +33,7 @@
   <div id="loading">正在载入人体图谱…</div>
   <div class="modelTitle"><div id="filmChange" hidden></div><div id="eyebrow"></div><h1 id="headline"></h1><div id="subline"></div></div>
   <div class="layerHost">
+    <button id="shareScene" aria-haspopup="dialog" aria-label="分享当前场景" title="分享当前场景"><i data-icon="share"></i><span>分享</span></button>
     <button id="layerBtn" aria-expanded="false"><i data-icon="layers"></i>图层</button>
     <div id="layers" hidden></div>
   </div>
@@ -148,6 +149,30 @@
   </div>
 </aside>
 </main>
+<dialog id="sceneShare" aria-labelledby="sceneHeading">
+ <div class="dialogHead"><h2 id="sceneHeading">分享这一幕</h2><button id="closeShare" aria-label="关闭分享">×</button></div>
+ <section class="shareBody">
+  <p id="shareLabel"></p>
+  <div id="outgoingScene">
+   <div class="sendScene">
+    <canvas width="1" height="1" id="shareQR" role="img" aria-label="此场景的二维码"></canvas>
+    <div>
+     <input id="sceneURL" readonly aria-label="可复制的场景链接" autocomplete="off">
+     <div class="shareControls"><button id="copyScene">复制链接</button><button id="sendScene" hidden>系统分享</button></div>
+     <small id="shareScope"></small>
+    </div>
+   </div>
+   <label id="localHostChoice" hidden><input type="checkbox">使用当前 HTTPS 站点的路径</label>
+   <p id="shareHelp"></p>
+  </div>
+  <p>只分享图谱目录中的对象，不含提问、笔记、语音或密钥。科普示意待审，不能用于诊疗或针刺定位。</p>
+  <details id="importScene"><summary>在本机打开收到的场景链接</summary>
+   <form id="openScene"><input id="sceneText" aria-label="粘贴场景链接或场景编号" placeholder="粘贴链接或 #scene/… 编号" maxlength="800" required autocomplete="off"><button>打开</button></form>
+   <small>只解析场景编号，不访问粘贴的网址。</small>
+  </details>
+  <p id="shareStatus" role="status"></p>
+ </section>
+</dialog>
 <dialog id="glossary" aria-labelledby="termsTitle">
  <div class="dialogHead"><h2 id="termsTitle">术语小辞典</h2><button aria-label="关闭小辞典" id="closeTerms">×</button></div>
  <dl></dl>
