@@ -42,7 +42,15 @@
     <button id="commandBtn" data-icon="mic" aria-label="语音控制人体" title="语音控制人体"></button><button id="reset" data-icon="home" title="恢复正面视角"></button>
   </div>
   <section id="projection" hidden aria-label="三维分镜">
-    <div class="projectHead"><strong id="projectTitle" aria-live="polite"></strong><button id="projectSound" aria-pressed="false">听讲解</button></div>
+    <div class="projectHead"><strong id="projectTitle" aria-live="polite"></strong><button id="projectSound" aria-pressed="false">听讲解</button><button id="turnAsk" aria-expanded="false">插问</button></div>
+    <section id="turnPanel" hidden aria-label="暂停插问">
+      <p id="turnReply" aria-live="polite"></p>
+      <details id="turnEvidence" hidden><summary>查看依据</summary><article></article></details>
+      <label id="turnKeep" hidden><input type="checkbox">继续时保留叠加</label>
+      <div id="turnExamples"></div>
+      <form id="turnForm"><button type="button" id="turnMic" aria-label="单次本机语音插问">听写</button><input id="turnText" maxlength="120" autocomplete="off" aria-label="输入插问或指令" placeholder="问这一步，或说“继续”"><button>发送</button></form>
+    </section>
+    <section id="turnLiveRow" hidden><button id="turnLive" aria-pressed="false" hidden>开启实时对话</button><small role="status" id="turnStatus"></small></section>
     <p id="projectLine"></p>
     <small id="projectNote"></small>
     <input id="projectSeek" type="range" min="0" max="1000" value="0" aria-label="当前镜头进度">

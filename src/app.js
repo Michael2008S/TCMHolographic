@@ -19,6 +19,7 @@ import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
+import {setupTurns} from './interlude.js'
 import {projector} from './storyboard.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
@@ -449,6 +450,7 @@ function seek(value,align=false){
 }
 function go(key,idx=null,s='L',q='',frame=true){
   if(!directing&&showcase.active)showcase.stop()
+  layers.extra=null;layers.fork=false
   layers.slice=null
   $('linkFocus').hidden=true
   walks.leave()
@@ -507,6 +509,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(matchMedia('(max-width: 820px)').matches&&frame&&visual&&!tutor.following)window.scrollTo(0,0)
 }
 function choose(i,s){
+  if(showcase.active)return turns.pick(points[i].id)
   go(route.id,i,s,'',false)
   if($('scale').textContent!=='100%'||$('viewSide').textContent!=='正面')visual?.focusPoint(i,s)
 }
@@ -990,6 +993,7 @@ commandPanel(action=>{
 let directing=false
 const showcase=projector({
  voice:tutor.voice,
+ finishTurn:reason=>turns.finish(reason),
  enter(step){
    directing=true
    try{
@@ -1022,13 +1026,32 @@ const showcase=projector({
  },
  toggle(paused){$('atlas').setAttribute('aria-busy',String(!paused))},
  leave(){
+   layers.extra=null;layers.fork=false;sync()
    $('atlas').removeAttribute('aria-busy')
    focusViewer(false)
    if(layers.slice)paintAnatomy()
  }
 })
+const turns=setupTurns({
+ player:showcase,voice:tutor.voice,prefs:()=>tutor.study.prefs,evidence:graphEvidence,
+ scene:{
+   capture:()=>({camera:visual.view(),extra:layers.extra,overlay:layers.overlay}),
+   restore(saved,keep){
+     layers.fork=false
+     if(!keep)layers.extra=saved.extra
+     layers.overlay=saved.overlay
+     sync();visual.restoreView(saved.camera)
+   },
+   add(ids){layers.extra=[...new Set([...(layers.extra||[]),...ids])];sync()},
+   fork(){layers.fork=true;sync();visual.wrist()},
+   view(op){if(['plus','minus','reset'].includes(op))$(op).click();else visual.portrait(op)}
+ }
+})
+for(const evt of ['pointerdown','wheel'])$('atlas').addEventListener(evt,()=>{
+ if(showcase.active&&!showcase.paused)showcase.pause(true)
+},{passive:true})
 document.addEventListener('keydown',e=>{
- if(!showcase.active)return
+ if(!showcase.active||e.target.matches('input,textarea,select'))return
  if(e.key==='Escape')showcase.stop()
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('projectPause').click()}
 },true)
@@ -1047,7 +1070,7 @@ $('handPreview').onclick=preview.open
 modelPanel(dialog)
 const favorites=library(landing,tutor,dialog,toast)
 landing.home()
-createScene(choose,id=>dissect([id]),id=>go(id)).then(v=>{
+createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id)).then(v=>{
   visual=v
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])

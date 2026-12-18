@@ -106,11 +106,11 @@ export function flow(name,tex,body){
       const geometry=new T.TubeGeometry(new T.CatmullRomCurve3(samples),96,.00122,8,false)
       // Each ring contributes 8 quads. Leave two rings empty between successive dashes.
       geometry.setIndex(Array.from(geometry.index.array).filter((_,i)=>Math.floor(i/48)%6<4))
-      const line=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0xffce82,transparent:true,depthWrite:false}))
+      const line=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0x65ffeb,transparent:true,depthWrite:false}))
       line.renderOrder=6;group.add(line)
       for(const p of [samples[0],samples.at(-1)]){
-        const dot=new T.Mesh(new T.SphereGeometry(.003,12,12),new T.MeshBasicMaterial({color:0xffe7a8}))
-        dot.position.copy(p);glow(dot,tex,0xffac39,.028);group.add(dot)
+        const dot=new T.Mesh(new T.SphereGeometry(.003,12,12),new T.MeshBasicMaterial({color:0xccfff6}))
+        dot.position.copy(p);glow(dot,tex,0x53ffd3,.028);group.add(dot)
       }
       continue
     }

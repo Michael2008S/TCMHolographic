@@ -84,7 +84,7 @@ export function cues({kind,id,axis}){
  }
  return [[0,guide[id]||'现在单独观察'+names[id]+'。可拖动人体换一个角度。']]
 }
-export function projector({enter,draw,leave,toggle,voice}){
+export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  const $=id=>document.getElementById(id)
  const bar=$('projection'),range=$('projectSeek'),line=$('projectLine'),soundBtn=$('projectSound')
  let steps=[],i=0,t=0,paused=false,sound=false
@@ -108,13 +108,14 @@ export function projector({enter,draw,leave,toggle,voice}){
  }
  function stop(){
    if(!steps.length)return
-   hush()
+   finishTurn('end');hush()
    steps=[];bar.hidden=true
    document.body.classList.remove('projecting')
    leave()
  }
  function pause(value){
    if(!steps.length)return
+   if(!value)finishTurn('resume')
    paused=value
    $('projectPause').textContent=value?'继续':'暂停'
    toggle(value)
@@ -130,7 +131,7 @@ export function projector({enter,draw,leave,toggle,voice}){
  }
  function jump(index,progress=0){
    if(index>=steps.length)return stop()
-   hush()
+   finishTurn('jump');hush()
    i=Math.max(0,index)
    const s=steps[i]
    script=cues(s);cue=-1

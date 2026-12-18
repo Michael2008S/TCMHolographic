@@ -75,18 +75,18 @@ export async function createOrgans(scene){
    }
    const live=mode==='vitals'
    const link=mode==='relations'||mode==='simulation'
-   root.visible=!!l.xray||live||link||mode==='anatomy'||!!l.overlay
+   root.visible=!!l.extra?.length||!!l.xray||live||link||mode==='anatomy'||!!l.overlay
    if(!root.visible)return
    const selected=live?['lungs','heart','airway','diaphragm']:link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
    for(const m of root.children){
      const alpha=l.xray?.[tissue[m.name]]
-     m.visible=l.xray?alpha>0:selected.includes(m.name)
+     m.visible=l.xray?alpha>0:(selected.includes(m.name)||!!l.extra?.includes(m.name))
      if(!m.visible)continue
      m.material.uniforms.wave.value.z=-1
      const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
      m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
      const veil=selected.length>1&&(['lungs','brain','diaphragm'].includes(m.name)||m.name==='heart'&&selected.includes('arteries'))
-     m.material.uniforms.alpha.value=alpha??(veil?.37:.97)
+     m.material.uniforms.alpha.value=alpha??(l.extra?.includes(m.name)?.65:veil?.37:.97)
      m.renderOrder=l.xray?({organ:-5,nerve:-4,vessel:-3,bone:-2,muscle:-1})[tissue[m.name]]:veil?-1:-2
      m.material.depthWrite=l.xray?alpha===1:!veil
    }

@@ -1,3 +1,4 @@
+import {simulatedMic} from './simulatedMic.mjs'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {byCourse} from '../src/quiz.js'
@@ -55,43 +56,7 @@ async function load(mock=true,width=1440,height=900){
      const html=await readFile(new URL(url),'utf8')
      await r.fulfill({contentType:'text/html',body:html.replace('<body>','<body data-models="test" data-dictation="mac" data-teacher="qwen">')})
    })
-   await p.addInitScript(()=>{
-     const s=window.sessionTest={turn:0}
-     window.WebSocket=class{
-       constructor(){s.socket=this;this.readyState=1;queueMicrotask(()=>this.onopen())}
-       addEventListener(){}
-       send(value){if(value==='begin')s.turn++}
-       close(){this.onclose()}
-     }
-     window.AudioContext=class{
-       constructor(){this.audioWorklet={addModule:async()=>{}}}
-       async resume(){}
-       async close(){}
-       createMediaStreamSource(){return {connect(){}}}
-     }
-     window.AudioWorkletNode=class{
-       constructor(){s.node=this;this.port={}}
-       connect(){}
-       disconnect(){}
-     }
-     Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({
-       getTracks:()=>[{stop(){s.stopped=true}}],getAudioTracks:()=>[{}]
-     })}})
-     window.fetch=async(path,options)=>{
-       s.teach=(s.teach||0)+1
-       if(path!=='/teach')throw Error(path)
-       if(s.delay)await new Promise(resolve=>{s.release=resolve;s.signal=options.signal})
-       return {ok:false}
-     }
-     s.feed=()=>{
-       for(let i=0;i<140;i++)s.node.port.onmessage({data:new Float32Array(128).fill(i<32?.13:0)})
-     }
-     s.speak=(text,stale=false)=>{
-       s.feed()
-       if(stale)s.socket.onmessage({data:JSON.stringify({turn:s.turn-1,final:'桔梗'})})
-       s.socket.onmessage({data:JSON.stringify({turn:s.turn,final:text})})
-     }
-   })
+   await p.addInitScript(simulatedMic)
  }
  await p.goto(mock==='live'?'http://127.0.0.1:4176/':url)
  await p.waitForSelector('#loading',{state:'hidden'})

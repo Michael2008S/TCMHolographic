@@ -285,7 +285,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     organs.update(home?'vitals':kind,options)
     pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||options.overlay||options.xray?{}:options)
-    for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
+    for(const [key,obj] of Object.entries(flows))obj.visible=key===mode||(!!options.fork&&key==='branch')
     for(const path of paths)path.visible=all||(herbal&&options.codes.includes('LU'))||(mode==='route'&&!added)
     for(const beam of targets)beam.visible=mode==='route'&&!added
     for(const item of marks){
@@ -315,7 +315,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     const scale=w*cam.zoom/(cam.right-cam.left)
     const avoid=[]
     const rect=canvas.getBoundingClientRect()
-    for(const id of ['motion','tools','layerBtn','headline']){
+    for(const id of ['motion','tools','layerBtn','headline','projection','cinema','guideVoice','linkFocus']){
       const r=$(id).getBoundingClientRect()
       if(r.width)avoid.push([r.left-rect.left-4,r.top-rect.top-5,r.right-rect.left+4,r.bottom-rect.top+4])
     }
@@ -538,5 +538,11 @@ export async function createScene(pick,pickOrgan,pickRoute){
     need()
     return true
   }
-  return {view,restoreView,activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function wrist(){
+    const available=Math.max(145,h-$('projection').offsetHeight-20)
+    const zoom=Math.min(4.5,(cam.right-cam.left)/.37,(cam.top-cam.bottom)/.24*available/h)
+    const lift=(h-available-80)/2*(cam.top-cam.bottom)/h/zoom
+    fly(V(.555,.085-lift,.02),zoom)
+  }
+  return {wrist,view,restoreView,activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

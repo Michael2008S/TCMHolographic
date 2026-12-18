@@ -83,7 +83,7 @@ export function respond(raw,last){
   .replace(/在哪里结束|到哪里结束|到哪结束/,'的终点')
  return answer(text,focus.id)
 }
-function summary(a){
+export function summary(a){
  if(a.notice)return a.notice
  if(a.routeText&&!a.explain)return a.title+'。'+a.routeText+' 画面只演示已标注的体表段。'
  const name=id=>nodes.get(id).name

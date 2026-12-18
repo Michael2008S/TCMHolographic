@@ -2,7 +2,7 @@ import {chromium,devices} from 'playwright'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-export async function preview(run,{phone=true,init,url=process.env.PREVIEW_URL,viewport,offline=!url}={}){
+export async function preview(run,{phone=true,init,setup,url=process.env.PREVIEW_URL,viewport,offline=!url}={}){
  await mkdir('.work/next',{recursive:true})
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']})
  const p=await browser.newPage({...(phone?devices[process.env.DEVICE||'iPhone 13']:{viewport:{width:1440,height:900}}),...(viewport?{viewport}:{}),deviceScaleFactor:1,offline})
@@ -14,6 +14,7 @@ export async function preview(run,{phone=true,init,url=process.env.PREVIEW_URL,v
  const shot=name=>p.screenshot({path:'.work/next/'+name+'.png'})
  try{
    if(init)await p.addInitScript(init)
+   if(setup)await setup(p)
    await p.goto(url||new URL('../dist/index.html',import.meta.url).href,{timeout:100000})
    if(url&&process.env.RELOAD_OFFLINE){
      await p.waitForFunction(()=>document.querySelector('#cacheState')?.textContent.includes('离线就绪'),null,{timeout:160000})

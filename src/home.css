@@ -331,3 +331,23 @@ body:not(.focusViewer) #linkFocus{display:none}
  #projectSeek{height:18px;margin:0}
  #projection button{height:36px}
 }
+#projection .projectHead strong{flex:1;min-width:0;text-wrap:balance;line-height:1.4}
+#projection .projectHead button{padding:0 8px}
+#projection.questioning :is(#projectLine,#projectNote,#projectSeek){display:none}
+#projection{max-height:82dvh;overflow:auto;overscroll-behavior:contain}
+#turnPanel{margin:7px 0 10px;font-size:14px;user-select:text}
+#turnReply{line-height:1.6;max-height:6.4em;overflow:auto;color:#f4fcfd}
+#turnExamples{flex-wrap:wrap;margin:6px 0}
+#turnPanel button,#projection #turnLive{flex:none;min-height:36px;height:auto;font-size:13px;padding:6px 10px;color:var(--jade)}
+#turnForm,#turnLiveRow{display:flex;gap:6px;align-items:center}
+#turnLiveRow{margin:5px 0}
+#turnForm input{min-width:0;flex:1;background:#061621;border:1px solid #39606a;padding:9px;border-radius:8px;color:white;font-size:16px}
+#turnLiveRow #turnStatus{font-size:12px;margin:0;line-height:1.5;max-height:3em;overflow:auto}
+#turnKeep{display:block;padding:5px 0;font-size:13px;color:var(--amber)}
+#turnKeep input{accent-color:var(--jade);margin-right:5px}
+#turnEvidence{color:var(--muted);font-size:13px;line-height:1.6}
+#turnEvidence summary{cursor:pointer;color:var(--jade)}
+#turnEvidence article{max-height:20vh;overflow:auto}
+#turnEvidence a{color:var(--jade)}
+#turnLive[aria-pressed=true],#turnAsk[aria-expanded=true]{color:var(--amber)!important}
+@media(max-width:370px){#projection{padding:7px 10px}#turnPanel button{padding-inline:6px}#projection #projectTitle{font-size:13px}}
