@@ -1,13 +1,19 @@
 import {execFileSync} from 'node:child_process'
-import {mkdirSync,mkdtempSync,symlinkSync,copyFileSync,rmSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
+import {mkdirSync,mkdtempSync,symlinkSync,rmSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {resolve,join,basename} from 'node:path'
 import {createHash} from 'node:crypto'
+import {buildInfo} from '../tools/build-info.mjs'
 import {verifyApp,run} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
 if(process.platform!=='darwin'||process.arch!=='arm64')throw Error('需要 Apple 芯片 Mac')
 const source=resolve('release/darwin-arm64/mac-arm64/观络.app')
 const version=run('/usr/bin/plutil','-extract','CFBundleShortVersionString','raw',join(source,'Contents/Info.plist'))
 if(version!==pkg.version)throw Error('请重新构建当前版本')
+const info=buildInfo(readFileSync('dist/index.html','utf8'),pkg.version)
+const packaged=buildInfo(readFileSync(join(source,'Contents/Resources/guanluo/dist/index.html'),'utf8'),pkg.version)
+if(info.id!==packaged.id||info.id!==run('/usr/bin/plutil','-extract','GuanluoBuild','raw',join(source,'Contents/Info.plist'))){
+ throw Error('应用与当前图谱构建标识不同，请重新打包')
+}
 const out=resolve('release/dmg-arm64')
 mkdirSync(out,{recursive:true})
 const root=mkdtempSync(join(out,'test-')),stage=join(root,'disk'),mount=join(root,'mounted')
@@ -18,7 +24,7 @@ try{
  mkdirSync(stage)
  run('/usr/bin/ditto',source,join(stage,'观络.app'))
  symlinkSync('/Applications',join(stage,'Applications'))
- copyFileSync('desktop/mac-install.txt',join(stage,'安装说明.txt'))
+ writeFileSync(join(stage,'安装说明.txt'),'v'+version+' · 构建 '+info.id+'\n'+readFileSync('desktop/mac-install.txt','utf8'))
  hd('create','-volname','观络 · Apple 芯片','-fs','HFS+','-format','UDZO','-srcfolder',stage,dmg)
  hd('verify',dmg)
  hd('attach','-readonly','-nobrowse','-mountpoint',mount,dmg)

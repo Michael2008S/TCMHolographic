@@ -39,7 +39,13 @@ async function boot(){
  worker.once('exit',()=>failed(Error('本机服务已退出')))
  await new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>reject(Error('启动超时')),60000)
-   worker.once('message',m=>{clearTimeout(timer);if(m.ready)resolve();else reject(Error('启动失败'))})
+   worker.once('message',m=>{
+     clearTimeout(timer)
+     const meta=require('./package.json')
+     if(!m.ready)return reject(Error('启动失败'))
+     if(m.version!==meta.version||m.id!==meta.guanluoBuild)return reject(Error('应用和图谱版本不符，请重新复制完整的观络应用。'))
+     resolve()
+   })
    worker.once('error',reject)
  })
  const profile=session.defaultSession

@@ -1,0 +1,32 @@
+import {build} from 'esbuild'
+import {resolve,join} from 'node:path'
+import {cp,readFile,writeFile} from 'node:fs/promises'
+import {buildInfo} from './build-info.mjs'
+import pkg from '../package.json' with {type:'json'}
+
+// Use esbuild only to resolve relative imports. Keep the original modules
+// and runtime file URLs intact. Native packages are staged per platform.
+export async function serviceInputs(){
+ const {metafile}=await build({
+   entryPoints:['tools/serve.mjs','tools/check-provider.mjs','speech/engine.mjs'],
+   bundle:true,platform:'node',format:'esm',packages:'external',
+   outdir:resolve('.work/dependency-scan'),metafile:true,write:false
+ })
+ const files=Object.keys(metafile.inputs).sort()
+ for(const file of files)if(!/^(?:tools|speech|runtime|src|data)\/[\w-]+\.(?:m?js|json)$/.test(file)){
+   throw Error('请核对服务依赖 '+file)
+ }
+ return [...files,'dist/index.html','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','node_modules/ws',
+   'speech/package.json','speech/package-lock.json']
+}
+
+export async function stageService(dest){
+ const from=buildInfo(await readFile('dist/index.html','utf8'),pkg.version)
+ for(const file of await serviceInputs()){
+   await cp(file,join(dest,file),{recursive:true,dereference:true})
+ }
+ const staged=buildInfo(await readFile(join(dest,'dist/index.html'),'utf8'),pkg.version)
+ if(staged.id!==from.id)throw Error('构建中途页面已更新，请重新打包')
+ await writeFile(join(dest,'build-info.json'),JSON.stringify(staged,null,2)+'\n')
+ return staged
+}

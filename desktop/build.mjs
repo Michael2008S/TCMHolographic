@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {cp,mkdir,readFile,writeFile,readdir,rm} from 'node:fs/promises'
 import {build,Platform,Arch} from 'electron-builder'
+import {stageService} from '../tools/service-files.mjs'
 import {runtime} from './runtime.mjs'
 import {signApp} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
@@ -22,17 +23,15 @@ const modules=await runtime(os,arch)
 await rm(root,{recursive:true,force:true})
 await mkdir(app,{recursive:true})
 await mkdir(service,{recursive:true})
-const meta={name:'guanluo',productName:'观络',version:pkg.version,description:'三维中医人体图谱 · 待审预览',author:'GuanLuo contributors',main:'main.cjs',license:'Apache-2.0'}
+const info=await stageService(service)
+const meta={guanluoBuild:info.id,name:'guanluo',productName:'观络',version:pkg.version,description:'三维中医人体图谱 · 待审预览',author:'GuanLuo contributors',main:'main.cjs',license:'Apache-2.0'}
 await writeFile(join(app,'package.json'),JSON.stringify(meta))
 await cp('desktop/main.cjs',join(app,'main.cjs'))
 const add=(file,from=file)=>cp(from,join(service,file),{recursive:true,filter:p=>!p.endsWith('.bin')})
-for(const file of ['dist/index.html','package.json','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','node_modules/ws','runtime/inference.mjs','runtime/weights.mjs'])await add(file)
-for(const name of ['serve','planner','models','semantic','dictation','vector','tutor','intent'])await add('tools/'+name+'.mjs')
-for(const dir of ['src','data'])for(const name of await readdir(dir))if(name.endsWith(dir==='src'?'.js':'.json'))await add(dir+'/'+name)
+await add('package.json')
 await add('runtime/node_modules',join(modules,'node_modules'))
 // Bundle only the target platform's neural runtime. The user explicitly
 // installs the optional Chinese voice weights into the model directory.
-for(const file of ['assets.mjs','host.mjs','engine.mjs','terms.mjs','package.json','package-lock.json'])await add('speech/'+file)
 const voiceDir=join(service,'speech')
 execFileSync(process.execPath,[process.env.npm_execpath,'ci','--prefix',voiceDir,'--os='+os,'--cpu='+arch,'--ignore-scripts','--prefer-offline','--no-fund','--no-audit'],{stdio:'inherit'})
 const voiceNative='sherpa-onnx-'+(mac?'darwin':'win')+'-'+arch
@@ -66,7 +65,7 @@ const config={
    await readFile(join(res,'guanluo/node_modules/ws/package.json'))
  },
  npmRebuild:false,asar:true,compression:'normal',
- mac:{identity:null,category:'public.app-category.education',extendInfo:{NSMicrophoneUsageDescription:'仅在主动开启本机语音输入时使用麦克风。'}},
+ mac:{identity:null,category:'public.app-category.education',extendInfo:{GuanluoBuild:info.id,NSMicrophoneUsageDescription:'仅在主动开启本机语音输入时使用麦克风。'}},
  win:{signExecutable:false,executableName:'GuanLuo'},
  nsis:{oneClick:true,perMachine:false,runAfterFinish:false,artifactName:'GuanLuo-'+pkg.version+'-win-x64-setup.exe',shortcutName:'观络',deleteAppDataOnUninstall:false}
 }
