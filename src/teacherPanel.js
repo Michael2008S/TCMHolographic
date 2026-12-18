@@ -16,7 +16,7 @@ function button(label,fn){
  b.textContent=label;b.onclick=fn
  return b
 }
-export function initTeacher({onDirect,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
+export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
  const enabled=document.body.dataset.teacher==='qwen'&&local()
  const log=$('transcript'),toggle=$('teacherBtn')
  let active=false,following=false,context=[],abort=null
@@ -152,6 +152,7 @@ export function initTeacher({onDirect,onView,onEvidence,onGraph,onExit,onEnter,f
  $('liveStatus').onclick=cancelResume
  function interrupt(){
    disarm();live?.discard()
+   if(active&&!player.running)rememberRoute()
    player.pause();cancel();voice.stop();voice.stopMic()
    if(live)liveStatus('已暂停 · 正在聆听')
  }
@@ -179,7 +180,10 @@ export function initTeacher({onDirect,onView,onEvidence,onGraph,onExit,onEnter,f
  window.addEventListener('pagehide',leave)
  $('query').addEventListener('input',()=>{
    voice.stopMic()
-   if(active){stopLive();cancel();player.conversation();voice.stop()}
+   if(active){
+     if(!player.running)rememberRoute()
+     stopLive();cancel();player.conversation();voice.stop()
+   }
  })
  const examples=['甘草和茯苓归经有什么不同','讲讲胃气上逆','肝火犯肺']
  function prompts(openQuestion=false){
@@ -366,6 +370,7 @@ export function initTeacher({onDirect,onView,onEvidence,onGraph,onExit,onEnter,f
      if(live)liveStatus('正在聆听 · 可随时插问')
      return
    }
+   if(!player.running)rememberRoute()
    player.conversation()
    voice.stop();voice.stopMic()
    message(q,'student')

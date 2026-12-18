@@ -9,12 +9,13 @@ const layers={
 }
 const commands={
  '放大':'plus','放大一点':'plus','再近一点':'plus','靠近一点':'plus','缩小':'minus','远一点':'minus',
+ '等一下':'pause','停一下':'pause','先停一下':'pause','继续刚才的演示':'resume',
  '转到背面':'back','转到正面':'front','恢复正面':'front','暂停演示':'pause','暂停循行':'pause',
  '继续演示':'resume','继续循行':'resume','回到刚才的经脉':'resume','下一条经脉':'next','上一条经脉':'previous',
  '这里为什么分开':'fork','为什么分成两条':'fork','这里为什么分成两条':'fork','看看支脉':'fork'
 }
 export function choices(raw){
- const q=raw.trim().replace(/[。？?，！!\s]/g,'').replace(/^(?:老师|请你|麻烦|请|帮我|给我|能不能|可以)+/,'').replace(/[吧吗呢]$/,'')
+ const q=raw.trim().replace(/^等一下[，,。 ]+/,'').replace(/[。？?，！!\s]/g,'').replace(/^(?:老师|请你|麻烦|请|帮我|给我|能不能|可以)+/,'').replace(/[吧吗呢]$/,'')
  if(Object.hasOwn(commands,q))return [{op:commands[q],title:q}]
  for(const ch of Object.values(channels).slice(0,12)){
    for(const name of [ch.name,ch.name.slice(3)]){

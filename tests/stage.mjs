@@ -1,23 +1,39 @@
-import {chromium} from 'playwright'
+import {chromium,_electron} from 'playwright'
 import assert from 'node:assert/strict'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,mkdtemp,rm,realpath} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 const feature=process.argv[2]||'all'
 const check=k=>feature==='all'||feature===k
-const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']})
-const p=await browser.newPage({viewport:{width:1280,height:800},offline:true})
-p.setDefaultTimeout(8000)
+const exe=process.env.GUANLUO_STAGE_APP
+if(exe)assert(process.platform==='darwin'&&process.arch==='arm64')
+await mkdir('.work',{recursive:true})
+const profile=exe?await mkdtemp(resolve('.work','stage-profile-')):null
+const browser=exe?await _electron.launch({executablePath:resolve(exe),args:['--user-data-dir='+profile,'--mute-audio']}):await chromium.launch({channel:'chrome',args:['--mute-audio']})
+const p=exe?await browser.firstWindow():await browser.newPage({viewport:{width:1280,height:800},offline:true})
+p.setDefaultTimeout(15000)
+async function resize(width,height){
+ if(!exe)return p.setViewportSize({width,height})
+ await browser.evaluate(({BrowserWindow},size)=>BrowserWindow.getAllWindows()[0].setContentSize(...size),[width,height])
+}
 const errors=[]
 p.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,200))})
 p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,300))})
-p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url().slice(0,100))})
+p.on('request',r=>{if(/^(https?|wss?):/.test(r.url())&&!(exe&&['http://127.0.0.1:4177','ws://127.0.0.1:4177'].includes(new URL(r.url()).origin)))errors.push(r.url().slice(0,100))})
 await mkdir('.work/stage',{recursive:true})
 const click=s=>p.locator(s).click(), wait=ms=>p.waitForTimeout(ms)
-const shot=async name=>{await wait(250);await p.screenshot({path:'.work/stage/'+name+'.png'})}
+const shot=async name=>{await wait(250);await p.screenshot({scale:'css',path:'.work/stage/'+name+'.png'})}
 const ask=async q=>{await p.fill('#query',q);await p.press('#query','Enter')}
 try{
- await p.goto(pathToFileURL(resolve('dist/index.html')).href)
+ if(exe){
+   const info=await browser.evaluate(({app})=>[process.arch,app.getPath('userData'),app.getVersion(),app.runningUnderARM64Translation])
+   assert.equal(info[0],'arm64')
+   assert.equal(await realpath(info[1]),await realpath(profile))
+   assert(!info[3])
+   console.log('native app',info[2],info[0])
+   assert.equal(p.url(),'http://127.0.0.1:4177/')
+   await resize(1280,800)
+ }else await p.goto(pathToFileURL(resolve('dist/index.html')).href)
  await p.waitForSelector('#loading',{state:'hidden'})
  await wait(650)
  if(check('hand')){
@@ -40,7 +56,7 @@ try{
  if(check('home')){
    await shot('home')
    for(const [width,height] of [[1400,868],[1160,720],[900,618],[1280,800]]){
-     await p.setViewportSize({width,height})
+     await resize(width,height)
      await wait(630)
      for(const s of ['#handPreview','#tourHome','#query','#pins [data-region=hand]']){
        assert(await p.locator(s).evaluate(el=>{
@@ -116,6 +132,13 @@ try{
    await ask('继续循行')
    assert.match(await p.innerText('#headline'),/肺经/)
    assert(Number(await p.inputValue('#seek'))>=pos)
+   await ask('等一下')
+   const pausePoint=Number(await p.inputValue('#seek'))
+   await ask('讲讲心肾不交')
+   await p.waitForFunction(()=>document.querySelector('#headline').textContent.includes('心肾不交'))
+   await ask('继续刚才的演示')
+   assert.match(await p.innerText('#headline'),/肺经/)
+   assert(Number(await p.inputValue('#seek'))>=pausePoint)
    await ask('下一条经脉')
    assert.match(await p.innerText('#headline'),/大肠经/)
    await click('#home')
@@ -154,6 +177,9 @@ try{
    await click('#journeys')
    await click('[data-journey=land]')
    await p.waitForSelector('#landLoad',{state:'hidden',timeout:30000})
+   // Respect the stopped state left by the preceding reduced-motion check.
+   if(await p.innerText('#landPlay')==='播放')await click('#landPlay')
+   assert.equal(await p.innerText('#landPlay'),'暂停')
    await wait(900)
    await shot('mountains')
    assert.equal(await p.locator('#scenery option').count(),21)
@@ -165,6 +191,7 @@ try{
    const a=await sample()
    await wait(700)
    assert(!a.equals(await sample()))
+   await shot('wheel-motion')
    await click('#landPlay')
    await wait(250)
    const b=await sample()
@@ -214,4 +241,7 @@ try{
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)
-}finally{await browser.close()}
+}finally{
+ await browser.close()
+ if(profile)await rm(profile,{recursive:true,force:true})
+}

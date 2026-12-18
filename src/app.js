@@ -594,12 +594,16 @@ if(native){
 const hasModel=(native||document.body.dataset.localModel==='true')&&local()
 $('aiOption').hidden=!hasModel
 let savedRoute=null
+function rememberRoute(){
+  if(card.action!=='route'||route.midline)return
+  savedRoute={id:route.id,time,side,follow:following(),tour}
+  setPlaying(false)
+}
 const tutor=initTeacher({
   toast,
+  rememberRoute,
   onDirect(cmd){
-    if(card.action==='route'&&cmd.op!=='resume'&&!route.midline){
-      savedRoute={id:route.id,time,side,follow:following(),tour}
-    }
+    if(cmd.op!=='resume')rememberRoute()
     const response=(text,topic)=>({text,topic})
     switch(cmd.op){
       case 'route':
@@ -701,8 +705,8 @@ const tutor=initTeacher({
     dialog('讲解依据',graphEvidence(edges.filter(e=>ids.includes(e.id))))
   },
   onGraph:explore,
-  onExit(){savedRoute=null;showContent()},
-  onEnter(){landing.leave();generation++;$('dialog').close()}
+  onExit(){savedRoute=null;showContent();sync()},
+  onEnter(){walks.leave();landing.leave();generation++;$('dialog').close();sync()}
 })
 async function ask(raw){
   const q=raw.trim()
@@ -825,7 +829,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
-const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读'),stop:()=>setPlaying(false)})
+const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读')})
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
   generation++
