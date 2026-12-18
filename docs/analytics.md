@@ -72,3 +72,19 @@ GUANLUO_DESKTOP_GA4_ID=G-ZGDM9XL78C npm run desktop -- win32 x64
 启用后从「使用指南与项目说明 → 访问统计」关闭。桌面版用独立沙箱加载统计标签，仅通过允许列表传固定事件名，不给统计窗口主界面、本机接口或模型会话的访问权限。统计页地址为应用内部生成的 https://desktop.guanluo.invalid/ ，不需要解析这个域名。正式包和第三方包的部署方式分别为 official_desktop 和 self_hosted_desktop，平台为 macos 或 windows。安装渠道无可靠证据时记为 unknown。桌面启动不等于安装成功。断网不缓存待上传事件。烟雾测试与验收模式不启用统计。
 
 以本地 Electron 执行 tests/analytics-electron.cjs 可验证应用隔离、关闭后的重启、再次打开及事件顺序。可选变量 GUANLUO_TEST_TAG 仅用于指定可信的官方 Google 标签脚本缓存路径，测试会拦截采集请求。
+
+## 统一事件维度
+
+在目标媒体资源的「管理 → 数据显示 → 自定义设置」中注册下表所有字段，范围统一选「事件」。第三方管理员在自己的媒体资源操作。各站只共享事件口径，不跨站串联设备或用户。
+
+| GA4 名称 | 参数 | 含义 |
+| --- | --- | --- |
+| 观络站点域名 | site_domain | 已授权主机名，桌面端为 desktop |
+| 观络客户端 | app_platform | web、pwa、macos、windows |
+| 观络版本 | app_version | 构建时的 package.json 版本号 |
+| 观络安装来源 | install_source | browser 指在同一存储区观测到安装通知，独立窗口和桌面渠道不明时为 unknown，普通浏览器未安装时为 not_applicable |
+| 观络部署方式 | deployment_type | official、self_hosted、official_desktop、self_hosted_desktop |
+| 观络流量来源 | traffic_group | 当前页来源分类，桌面端为 direct |
+| 观络显示模式 | display_mode | browser、standalone、desktop |
+
+客户端属于 Web 数据流，手机和平板上的网页及 PWA 结合系统自带的操作系统、设备类别维度分析。未接入原生移动 SDK。安装来源不能推断应用商店、下载渠道或独立应用总安装量。
