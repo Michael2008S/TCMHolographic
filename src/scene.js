@@ -1,7 +1,8 @@
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
 import {refineSurface} from './surface.js'
-import {channels} from './routes.js'
+import {particleStream} from './particles.js'
+import {channels,colors} from './routes.js'
 import {createTraces} from './traces.js'
 import {createOrgans} from './organs.js'
 import * as T from 'three'
@@ -48,6 +49,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
   const action=mixer.clipAction(clip)
   action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play()
   const targets=sides.map(s=>node('LU_flow_'+s))
+  const particles=particleStream(scene,tex),lungTracks=[]
   const lungMarks=[],lungProgress=[]
   let marks=lungMarks,progress=lungProgress,channel='LU'
   const markerMat=new T.MeshBasicMaterial({color:0xffecb0})
@@ -58,6 +60,8 @@ export async function createScene(pick,pickOrgan,pickRoute){
     const path=paths[si]
     path.material=routeMat;path.renderOrder=5
     const track=clip.tracks.find(t=>t.name.startsWith(targets[si].name+'.'))
+    const sample=track.createInterpolant()
+    lungTracks.push((time,v)=>v.fromArray(sample.evaluate(time*clip.duration)))
     const xyz=Array.from(track.times,(_,i)=>V().fromArray(track.values,i*3))
     path.userData.samples=xyz.map(v=>v.toArray())
     const halo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(xyz),190,.0062,7,false),haloMat)
@@ -202,6 +206,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
       mixer.setTime(clip.duration*Math.min(.999999,value))
       for(const beam of targets){beam.visible=!selection||Math.abs(progress[selection.i]-value)>.002;beam.scale.setScalar(.78)}
     }
+    particles(mode==='route'&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
     flows[mode]?.userData.tick(value)
     need(false)
   }

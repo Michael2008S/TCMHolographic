@@ -35,6 +35,29 @@ try{
  assert(!bone.equals(vessel))
  await tap('#layerBtn');await tap('#xraySwitch');await tap('#layerBtn')
  console.log('layer presets and alpha OK')
+ await tap('#tourHome')
+ await tap('#play')
+ await tap('#follow')
+ await wait(850)
+ const seek=async v=>{
+  await p.locator('#seek').evaluate((el,x)=>{el.value=x;el.dispatchEvent(new Event('input'))},v)
+  await wait(300)
+ }
+ await seek(460)
+ const lit=await shot('stream')
+ await tap('#layerBtn');await tap('[data-layer=particles]');await tap('#layerBtn')
+ await wait(400)
+ const plain=await shot('plain')
+ assert(!lit.equals(plain))
+ await tap('#layerBtn');await tap('[data-layer=particles]');await tap('#layerBtn')
+ await seek(495);await shot('flow')
+ for(const id of ['LI','ST','BL','LR']){
+  await p.selectOption('#routePicker',id)
+  await seek(420)
+  assert.equal(await p.inputValue('#routePicker'),id)
+ }
+ console.log('stream toggle and sampling OK')
+ await tap('#leaveFocus')
  // next
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

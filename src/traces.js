@@ -2,7 +2,7 @@ import * as T from 'three'
 import {channels,colors} from './routes.js'
 import {glow} from './materials.js'
 export function createTraces(scene,tex,makeMarker){
- const traces={}
+ const traces={},temp=new T.Vector3()
  const V=p=>new T.Vector3(...p)
  function tube(line,width,material){
    const path=new T.CatmullRomCurve3(line.map(V))
@@ -52,23 +52,22 @@ export function createTraces(scene,tex,makeMarker){
        group.add(m)
        marks.push(makeMarker(m,i,side,r.points[i]))
      }
-     return value=>{
-       beam.visible=value>0&&value<1
-       if(!beam.visible)return
+     return (value,out)=>{
        let j=1
        while(j+1<ratio.length&&ratio[j]<value)j++
        const {sub,lengths}=segments[j-1]
-       if(!sub){beam.visible=false;return}
+       if(!sub)return false
        const d=lengths.at(-1)*(value-ratio[j-1])/(ratio[j]-ratio[j-1])
        let k=1
        while(k+1<sub.length&&lengths[k]<d)k++
-       beam.position.copy(V(sub[k-1])).lerp(V(sub[k]),(d-lengths[k-1])/(lengths[k]-lengths[k-1]||1))
+       out.fromArray(sub[k-1]).lerp(temp.fromArray(sub[k]),(d-lengths[k-1])/(lengths[k]-lengths[k-1]||1))
+       return true
      }
    })
    scene.add(group)
    const bounds=new T.Box3().setFromPoints(r.sides.flatMap(s=>[...s.line,...(s.branch||[])].map(V)))
    group.visible=false
-   traces[r.id]={group,marks,mat,progress,bounds,lights,tick(t){tracks.forEach(f=>f(t))}}
+   traces[r.id]={group,marks,mat,progress,bounds,lights,tracks,tick(t){tracks.forEach((f,i)=>{lights[i].visible=t>0&&t<1&&f(t,lights[i].position)})}}
  }
  return traces
 }
