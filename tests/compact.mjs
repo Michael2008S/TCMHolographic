@@ -10,7 +10,7 @@ await preview(async({p,tap,wait,shot})=>{
   await wait(880)
   await shot('compact'+width)
   const landscape=width>height
-  const controls=['findAtlas','help','topics','saved','play','seek','loop','reset','commandBtn','layerBtn','guideVoice','follow',landscape?'routePicker':'sheetGrip']
+  const controls=['findAtlas','help','topics','saved','play','seek','loop','plus','reset','commandBtn','layerBtn','guideVoice','follow',landscape?'routePicker':'sheetGrip']
   const result=await p.evaluate(ids=>{
    const rect=s=>document.querySelector(s).getBoundingClientRect()
    const viewer=rect('#viewer'),panel=rect('aside')
