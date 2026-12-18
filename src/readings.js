@@ -83,6 +83,19 @@ export function createReader({show,go,showPoint,clip}){
  function stop(){
    if(run){clip.play(false);run=null}
  }
+ function scrub(time){
+   if(!run)return
+   // Keep the excerpt and the route in the same time domain while scrubbing.
+   // When the user leaves this span, the next excerpt starts from its beginning.
+   const {start,end}=run
+   if(time>start&&time<end){
+     run.t=(time-start)/(end-start)
+     setButton(false)
+   }else{
+     run=null
+     $('readMotion').textContent='播放这一段'
+   }
+ }
  function switchView(key){
    stop()
    tab=['original','plain','sketch'].includes(key)?key:'original'
@@ -137,7 +150,7 @@ export function createReader({show,go,showPoint,clip}){
      if(el.getAttribute('aria-current')!==on)el.setAttribute('aria-current',on)
    }
  }
- return {select,leave,stop,tick,align,setButton,
+ return {select,leave,stop,scrub,tick,align,setButton,
    snapshot:()=>item?{key:item.key,tab,clip:run?.t??null}:null,
    restore(s){
      select(readings.findIndex(p=>p.key===s.key),s.tab)

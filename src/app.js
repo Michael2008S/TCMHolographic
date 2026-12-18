@@ -603,7 +603,13 @@ function togglePlay(){
 }
 $('play').onclick=togglePlay
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
-$('seek').oninput=e=>{walks.reader.stop();setPlaying(false);seek(e.target.value/1000,true);if(following())visual.follow(performance.now(),true)}
+$('seek').oninput=e=>{
+  const value=e.target.value/1000
+  setPlaying(false)
+  walks.reader.scrub(value)
+  seek(value,true)
+  if(following())visual.follow(performance.now(),true)
+}
 $('speed').onclick=()=>{speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];$('speed').textContent=speed+'×'}
 $('loop').onclick=()=>{tour=false;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))}
 const reduceCamera=matchMedia('(prefers-reduced-motion: reduce)')
