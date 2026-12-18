@@ -293,10 +293,11 @@ export async function createScene(pick,pickOrgan,pickRoute){
         return
       }
     }
+    const tracking=mode==='route'&&$('follow').getAttribute('aria-pressed')==='true'
     for(const item of marks){
       const {button,leader,m}=item
       button.hidden=true;leader.removeAttribute('d');item.xy=null
-      if(!m.visible)continue
+      if(!m.visible||tracking&&selection&&(item.side!==selection.side||Math.abs(item.i-selection.i)>1))continue
       const v=m.position.clone().project(cam)
       if(Math.abs(v.x)>1||Math.abs(v.y)>1)continue
       ray.setFromCamera(v,cam)
@@ -374,6 +375,39 @@ export async function createScene(pick,pickOrgan,pickRoute){
   })
   control.addEventListener('change',()=>need())
   control.addEventListener('start',()=>{tween=null;control.autoRotate=false})
+  // Track the actual moving light, using the smoothed surface normal to orbit
+  // between front, side and back. Never draw a chord across a missing segment.
+  let lastFollow=0
+  function follow(now){
+    if(mode!=='route'||reduced.matches)return
+    const dt=Math.min(.08,Math.max(.01,(now-lastFollow)/1000))
+    lastFollow=now
+    const i=selection?.i||0
+    const mark=marks[i].m
+    const light=traces[channel]?.lights[0]||targets[0]
+    const focus=light.visible?light.position:mark.position
+    const normal=V()
+    for(let j=Math.max(0,i-1);j<=Math.min(progress.length-1,i+1);j++){
+      const offset=marks[j].m.userData.overlayOffset
+      if(offset)normal.add(V(...offset).normalize().multiplyScalar(i===j?2:1))
+    }
+    if(normal.lengthSq()<.001)normal.set(0,0,1)
+    normal.normalize()
+    const k=1-Math.exp(-dt*5)
+    const eye=cam.position.clone().sub(control.target)
+    const yaw=Math.atan2(eye.x,eye.z)
+    const angle=Math.atan2(normal.x,normal.z)-yaw
+    const theta=yaw+clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-dt*1.85,dt*1.85)
+    const pitch=lerp(Math.asin(clamp(eye.y/3,-1,1)),clamp(Math.asin(normal.y),-.92,.92),k)
+    tween=null
+    control.autoRotate=false
+    control.target.lerp(focus,k)
+    cam.position.copy(control.target).add(V(Math.sin(theta)*Math.cos(pitch),Math.sin(pitch),Math.cos(theta)*Math.cos(pitch)).multiplyScalar(3))
+    const span=.55+.23*Math.abs(Math.sin(time*Math.PI))
+    cam.zoom=lerp(cam.zoom,Math.min((cam.top-cam.bottom)/span,(cam.right-cam.left)/.51),k)
+    cam.updateProjectionMatrix()
+    need()
+  }
   function render(now){
     if(live&&!paused&&!document.hidden&&now-lastPulse>=32){
       if(lastPulse)pulseTime+=Math.min(80,now-lastPulse)/1000
@@ -424,5 +458,5 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(['ArrowUp','ArrowDown','+','-'].includes(e.key))zoom(['ArrowUp','+'].includes(e.key)?1.2:1/1.2)
     if(d||['ArrowUp','ArrowDown'].includes(e.key))e.preventDefault()
   }
-  return {activate,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {activate,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

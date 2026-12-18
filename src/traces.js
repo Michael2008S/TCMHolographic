@@ -16,6 +16,7 @@ export function createTraces(scene,tex,makeMarker){
    const color=colors[r.index]
    const mat=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false})
    const group=new T.Group(),marks=[],progress=[]
+   const lights=[]
    const tracks=r.sides.map(({line,marks:anchors,branch},s)=>{
      const route=tube(line,.00235,mat)
      const faint=new T.Mesh(route.geometry,new T.MeshBasicMaterial({color,transparent:true,depthFunc:T.GreaterDepth,depthWrite:false,opacity:.21}))
@@ -38,6 +39,7 @@ export function createTraces(scene,tex,makeMarker){
      }
      const ratio=total.map(n=>n/total.at(-1))
      const beam=new T.Mesh(new T.SphereGeometry(.0068,10,8),white)
+     lights.push(beam)
      glow(beam,tex,color,.092)
      beam.renderOrder=8;group.add(beam)
      for(const [i,a] of anchors.entries()){
@@ -66,7 +68,7 @@ export function createTraces(scene,tex,makeMarker){
    scene.add(group)
    const bounds=new T.Box3().setFromPoints(r.sides.flatMap(s=>[...s.line,...(s.branch||[])].map(V)))
    group.visible=false
-   traces[r.id]={group,marks,mat,progress,bounds,tick(t){tracks.forEach(f=>f(t))}}
+   traces[r.id]={group,marks,mat,progress,bounds,lights,tick(t){tracks.forEach(f=>f(t))}}
  }
  return traces
 }

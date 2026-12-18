@@ -414,6 +414,9 @@ function go(key,idx=null,s='L',q='',frame=true){
   }
   const tracing=card.action==='route'
   const qi=['sink','spread','reverse','simulation','tropism'].includes(card.action)
+  $('cinema').hidden=!tracing||route.index>=12
+  $('routeNumber').textContent=String(route.index+1).padStart(2,'0')+' / 12'
+  if(frame)setFollow(false)
   $('motion').hidden=!(tracing||qi)
   for(const name of ['prev','next','ticks'])$(name).hidden=!tracing
   $('motion').classList.toggle('short',qi)
@@ -445,11 +448,32 @@ $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 $('seek').oninput=e=>{setPlaying(false);seek(e.target.value/1000,true)}
 $('speed').onclick=()=>{speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];$('speed').textContent=speed+'×'}
 $('loop').onclick=()=>{tour=false;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))}
-function playThrough(id){
+const reduceCamera=matchMedia('(prefers-reduced-motion: reduce)')
+function setFollow(on){
+  $('follow').setAttribute('aria-pressed',String(on&&!reduceCamera.matches))
+  $('follow').disabled=reduceCamera.matches
+  $('follow').title=reduceCamera.matches?'系统已开启减少动态效果':'拖动模型会暂停跟随，再点播放可继续'
+}
+reduceCamera.addEventListener('change',()=>setFollow(false))
+const following=()=>$('follow').getAttribute('aria-pressed')==='true'
+$('follow').onclick=()=>{
+  setFollow(!following())
+  if(!following())visual?.reset()
+  else if(!playing)togglePlay()
+}
+function playThrough(id,follow=true){
   go(id)
   tour=true
+  setFollow(follow)
   togglePlay()
 }
+$('previousRoute').onclick=()=>playThrough(route.prev.id,following())
+$('nextRoute').onclick=()=>playThrough(route.next.id,following())
+function stopTracking(){
+  if(card.action==='route'&&following())setPlaying(false)
+}
+for(const event of ['pointerdown','wheel'])$('atlas').addEventListener(event,stopTracking,{passive:true})
+for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',stopTracking)
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
   if(preview.active){requestAnimationFrame(tick);return}
@@ -457,12 +481,13 @@ function tick(now){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
       const message=route.name+' · '+route.junction+'交接 · '+route.next.name
-      playThrough(route.next.id)
+      playThrough(route.next.id,following())
       toast(message)
       t=0
     }else if(t>=1&&!loop){t=1;tour=false;setPlaying(false)}
     seek(loop?t%1:t,true)
   }
+  if(playing&&following()&&!document.hidden)visual.follow(now)
   visual.render(now)
   requestAnimationFrame(tick)
 }

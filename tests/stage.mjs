@@ -76,6 +76,30 @@ try{
    await click('#home')
    await p.emulateMedia({reducedMotion:'no-preference'})
  }
+ if(check('film')){
+   await click('#tourHome')
+   await wait(1200)
+   assert.equal(await p.getAttribute('#follow','aria-pressed'),'true')
+   await shot('film')
+   await p.mouse.move(430,330);await p.mouse.down();await p.mouse.move(480,340);await p.mouse.up()
+   assert.equal(await p.getAttribute('#play','title'),'播放循行')
+   const t=await p.inputValue('#seek')
+   await wait(200)
+   assert.equal(await p.inputValue('#seek'),t)
+   await click('#play')
+   const names=new Set()
+   for(let i=0;i<12;i++){
+     if(i)await click('#nextRoute')
+     await wait(510)
+     assert.equal(await p.innerText('#routeNumber'),String(i+1).padStart(2,'0')+' / 12')
+     names.add(await p.innerText('#headline'))
+     assert(+await p.inputValue('#seek')>0)
+     if(i===6)await shot('back')
+   }
+   assert.equal(names.size,12)
+   await click('#home')
+   assert(!await p.isVisible('#cinema'))
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)
