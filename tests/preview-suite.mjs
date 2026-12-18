@@ -10,7 +10,7 @@ import pkg from '../package.json' with {type:'json'}
 const groups={
  core:['sceneMedia','sceneContext','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
  body:['pulseStudy','sideCuts','sideChange','vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
- story:['orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
+ story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
  site:['meshDemand','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']

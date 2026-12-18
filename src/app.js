@@ -36,7 +36,10 @@ import {routeIntent} from './navigation.js'
 import {commandPanel} from './commands.js'
 import {mountLayers,levels,routeLayers} from './transparency.js'
 import {setupSheet} from './sheet.js'
-import {exploration} from './explore.js'
+import {exploration,regions} from './explore.js'
+import {setupDaily,destination} from './daily.js'
+import {pointIndex} from './atlasProgress.js'
+import {readings} from './readings.js'
 import {icon} from './icons.js'
 import {firstWalk} from './firstWalk.js'
 import {inspectionFor} from './inspection.js'
@@ -1409,7 +1412,29 @@ const sharing=setupSharing({
   capture:()=>captureVisit(true),apply:displayShared,toast,lens:(w,h)=>visual.lens(w,h),
   pause(){guide.stop();setPlaying(false);showcase.pause(true);toggleLayers(false)}
 })
-const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
+function openPlace(key){
+  if(!destination(key)||!visual)return toast('图谱还没有就绪，请稍后重试。')
+  $('dialog').close()
+  guide.stop()
+  layers.xray=null
+  const [kind,id]=key.split(':')
+  switch(kind){
+    case 'area':return dissect(selected(regions.find(r=>r[0]===id)[3]),id)
+    case 'route':return go(id)
+    case 'point':{
+      const item=pointIndex.get(id)
+      return go(item.id,item.index,'L',item.name)
+    }
+    case 'reading':return walks.reader.select(readings.find(r=>r.key===id).index)
+    case 'theme':return runPlan(themes.find(t=>t.id===id).steps,false,true)
+    case 'hand':return preview.open()
+    case 'tube':return visual.passage.open(id,null,true)
+    case 'land':return walks.mountain.open(null,0,true)
+    case 'graph':return explore(id)
+    case 'concept':return openConcept(id)
+  }
+}
+const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast,openPlace})
 const intro=firstWalk({
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
   read:i=>walks.reader.select(i),save:journal.save,home:landing.home,
@@ -1418,6 +1443,7 @@ const intro=firstWalk({
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal)
+setupDaily({show:()=>walks.show('trail'),open:openPlace})
 landing.home()
 function inspectOffline(digest){
   const scene=inspectionFor(location.hash,digest)

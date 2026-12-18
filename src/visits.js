@@ -1,5 +1,6 @@
 // A visit never contains a query, generated prose, speech, HTML or a URL.
 // Rebuild every nested value from the same catalog used by the viewer.
+import {archiveWhenReplaced,cleanArchive} from './atlasProgress.js'
 import {limbFor} from './limbs.js'
 import {cleanExhibit,exhibitTitle,exhibitKey} from './exhibits.js'
 import {validView} from './viewState.js'
@@ -115,7 +116,8 @@ export function cleanVisits(value){
  requireValue(value?.version===1&&Array.isArray(value.saved)&&Array.isArray(value.recent))
  requireValue(value.saved.length<=saveLimit&&value.recent.length<=recentLimit)
  const read=({at,scene})=>({at:integer(at,0,8640000000000000),scene:cleanVisit(scene)})
- return {version:1,saved:value.saved.map(read),recent:value.recent.map(read)}
+ return {version:1,saved:value.saved.map(read),recent:value.recent.map(read),
+   ...(Object.hasOwn(value,'archive')?cleanArchive(value.archive):{})}
 }
 export const emptyVisits=()=>({version:1,saved:[],recent:[]})
 function limbSide(a){
@@ -143,10 +145,13 @@ export function addVisit(value,scene,manual=false,at=Date.now()){
    return {...value,saved:list}
  }
  if(manual&&list.length>=saveLimit)throw Error('保存的位置已满，请先删除一条。')
- if(!manual&&list.length&&visitKey(list[0].scene)===visitKey(s))list.shift()
+ let displaced
+ if(!manual&&list.length&&visitKey(list[0].scene)===visitKey(s))displaced=list.shift()
  list.unshift({at,scene:s})
- if(!manual)list.length=Math.min(list.length,recentLimit)
- return {...value,[bucket]:list}
+ if(manual)return {...value,saved:list}
+ if(list.length>recentLimit)displaced=list.pop()
+ const {archive,...rest}=value
+ return {...rest,recent:list,...archiveWhenReplaced(archive,displaced,list)}
 }
 const percent=v=>Math.round(100*v)+'%'
 export function describe(s,entries){

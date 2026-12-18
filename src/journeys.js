@@ -22,7 +22,7 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
        '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
    }
    if(key==='clock')html=clockPage()
-   if(key==='trail')html=trailPage(stars())+'<section class="visitLog"></section>'
+   if(key==='trail')html='<section class="visitLog" data-map></section>'+trailPage(stars())
    dialog('主题漫游','<div id="journeyTabs">'+menu+'</div>'+html)
    if(key==='trail')showVisits($('detail').querySelector('.visitLog'))
    $('detail').onclick=e=>{

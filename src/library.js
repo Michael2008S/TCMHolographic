@@ -67,7 +67,7 @@ export function library(landing,tutor,dialog,toast,journal){
  }
  $('insight').addEventListener('visit',e=>{
    current=e.detail
-   save(last,current)
+   if(read(choice)==='yes')save(last,current)
    const next=ids[(ids.indexOf(current)+1)%ids.length]
    $('insight').insertAdjacentHTML('beforeend',`<div class="links"><button id="star"></button><button data-story="${current}">再看一次</button><button data-story="${next}">下一问 →</button></div>`)
    star()
@@ -82,7 +82,8 @@ export function library(landing,tutor,dialog,toast,journal){
     '<h3>收藏的问题 · '+stars.length+'</h3>'+(stars.map(id=>visitLink(id)).join('')||'<p>打开首页「好奇一问」，点 ☆ 收藏喜欢的问题。</p>')
  }
  // A removed place must not reappear when the user undoes an import.
- journal.onErase(()=>{
+ journal.onErase((all=false)=>{
+   if(all&&!save(last,null))return false
    if($('acceptBackup')){
      $('acceptBackup').hidden=true;$('acceptBackup').onclick=null
      $('summary').textContent=''
@@ -91,7 +92,8 @@ export function library(landing,tutor,dialog,toast,journal){
    if(!raw)return true
    try{
      const backup=parseBackup(JSON.parse(raw))
-     if(!backup.visits)return true
+     if(all)backup.current=null
+     else if(!backup.visits)return true
      delete backup.visits
      return save(undo,JSON.stringify(backup))
    }catch{return save(undo,null)}
@@ -99,7 +101,7 @@ export function library(landing,tutor,dialog,toast,journal){
  const favorites=()=>ids.filter(i=>read(key(i)))
  $('saved').onclick=()=>{
    dialog('我的收藏',`<section class="visitLog"></section><div id="savedList"></div><h3>本机备份</h3>
-   <p>包含收藏、探索地图、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不会导出录音、对话、复核笔记或自动记录授权。</p>
+   <p>包含收藏、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不会导出录音、对话、复核笔记或自动记录授权。</p>
    <div class="links"><button id="backup">导出备份</button><button id="restore">导入备份</button><button id="revert" hidden>恢复导入前记录</button><button id="eraseStars">清空收藏</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">确认覆盖</button>`)
    journal.mount($('detail').querySelector('.visitLog'))
@@ -125,13 +127,14 @@ export function library(landing,tutor,dialog,toast,journal){
        const data=parseBackup(JSON.parse(text))
        $('summary').textContent=`将用 ${data.stars.length} 个收藏、${data.map.length} 个地图主题、${Object.keys(data.progress.courses).length} 门课程、${Object.keys(data.progress.scores).length} 条答题记录及偏好覆盖本机记录。保留一份覆盖前副本。`
        $('summary').textContent+=data.visits?
-         `另含 ${data.visits.saved.length} 个位置和 ${data.visits.recent.length} 条自动足迹，将覆盖本机足迹并暂停自动记录。`:'此备份没有足迹数据，保留当前足迹与自动记录设置。'
+         `另含 ${data.visits.saved.length} 个位置和 ${data.visits.recent.length} 条自动足迹，将覆盖本机足迹及探索进度并暂停自动记录。`:'此备份没有足迹数据，保留当前足迹与自动记录设置。'
        $('acceptBackup').hidden=false
        $('acceptBackup').onclick=()=>{
          try{replaceBackup(localStorage,snapshot(true),data)}
          catch{$('summary').textContent='未能导入。请检查本机记录、可用空间或浏览器设置。';return}
          tutor.close()
          study.restore(data.progress)
+         window.dispatchEvent(new Event('guanluo:interests'))
          journal.refresh();star();list();$('revert').hidden=false;$('acceptBackup').hidden=true;$('acceptBackup').onclick=null
          $('summary').textContent='已恢复。重新打开应用后所有偏好生效。'
        }
