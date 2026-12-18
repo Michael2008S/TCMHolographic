@@ -38,7 +38,47 @@ async function load(mock=true,width=1440,height=900){
    Object.defineProperty(window,'speechSynthesis',{value:synth})
    Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
  })
- await p.goto(url)
+ if(mock==='live'){
+   await p.route('http://127.0.0.1:4176/',async r=>{
+     const {readFile}=await import('node:fs/promises')
+     const html=await readFile(new URL(url),'utf8')
+     await r.fulfill({contentType:'text/html',body:html.replace('<body>','<body data-dictation="mac" data-teacher="qwen">')})
+   })
+   await p.addInitScript(()=>{
+     const s=window.sessionTest={turn:0}
+     window.WebSocket=class{
+       constructor(){s.socket=this;this.readyState=1;queueMicrotask(()=>this.onopen())}
+       addEventListener(){}
+       send(value){if(value==='begin')s.turn++}
+       close(){this.onclose()}
+     }
+     window.AudioContext=class{
+       constructor(){this.audioWorklet={addModule:async()=>{}}}
+       async resume(){}
+       async close(){}
+       createMediaStreamSource(){return {connect(){}}}
+     }
+     window.AudioWorkletNode=class{
+       constructor(){s.node=this;this.port={}}
+       connect(){}
+       disconnect(){}
+     }
+     Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({
+       getTracks:()=>[{stop(){s.stopped=true}}],getAudioTracks:()=>[{}]
+     })}})
+     window.fetch=async(path,options)=>{
+       if(path!=='/teach')throw Error(path)
+       if(s.delay)await new Promise(resolve=>{s.release=resolve;s.signal=options.signal})
+       return {ok:false}
+     }
+     s.speak=(text,stale=false)=>{
+       for(let i=0;i<140;i++)s.node.port.onmessage({data:new Float32Array(128).fill(i<32?.13:0)})
+       if(stale)s.socket.onmessage({data:JSON.stringify({turn:s.turn-1,final:'桔梗'})})
+       s.socket.onmessage({data:JSON.stringify({turn:s.turn,final:text})})
+     }
+   })
+ }
+ await p.goto(mock==='live'?'http://127.0.0.1:4176/':url)
  await p.waitForSelector('#loading',{state:'hidden'})
  await p.click('#teacherBtn')
  return p
@@ -48,7 +88,7 @@ try{
  const p=await load()
  const clicked=s=>p.click(s)
  const query=async q=>{await p.fill('#query',q);await p.press('#query','Enter')}
- assert.equal(await p.locator('#lectureList option').count(),15)
+ assert.equal(await p.locator('#lectureList option').count(),33)
  assert.equal(await p.locator('#speaker option').count(),1)
  await clicked('#lecturePlay')
  assert.equal(await p.innerText('#headline'),'症状推演')
@@ -120,8 +160,65 @@ try{
  assert.match(await p.innerText('#lectureMode'),/字幕/)
  await clicked('#clearClass')
  assert.equal(await p.isVisible('#lectureDeck'),false)
+ await p.selectOption('#lectureList','LU')
+ await clicked('#lecturePlay')
+ await clicked('#lectureSteps button:nth-child(3)')
+ assert.match(await p.innerText('#lectureTitle'),/列缺/)
+ assert.match(await p.innerText('#content'),/列缺/)
+ await clicked('#lectureSource')
+ assert.match(await p.innerText('#detail'),/列缺/)
+ await clicked('#close')
+ await clicked('#lecturePlay')
+ await p.waitForTimeout(750)
+ await snap(p,'lesson-meridian')
+ await clicked('#exitClass')
+ await clicked('nav [data-go=herb]')
+ await clicked('#teacherBtn')
+ assert.match(await p.innerText('#bookmark'),/列缺/)
+ await clicked('#lecturePlay')
+ assert.equal(await p.innerText('#lectureCount'),'3 / 4')
+ assert.match(await p.innerText('#lectureTitle'),/列缺/)
+ await p.selectOption('#lectureList','generate')
+ await clicked('#lecturePlay')
+ assert.match(await p.innerText('#caption'),/肝木/)
+ await clicked('#lectureNext')
+ await p.waitForTimeout(750)
+ await snap(p,'lesson-elements')
+ await p.selectOption('#lectureList','lungQi')
+ await clicked('#lecturePlay')
+ await clicked('#lectureNext')
+ assert.match(await p.innerText('#lectureTitle'),/肃降/)
  await p.close()
  console.log('Simulated speech lifecycle, local-only recognition, automatic lecture, interruption and cancellation passed')
+ const rt=await load('live')
+ await rt.click('#lecturePlay')
+ await rt.evaluate(()=>fake.end())
+ const spot=await rt.innerText('#lectureText .current')
+ await rt.click('#liveToggle')
+ await rt.waitForFunction(()=>!!sessionTest.node)
+ await rt.evaluate(()=>{sessionTest.delay=true;sessionTest.speak('讲讲胃气上逆')})
+ await rt.waitForSelector('.waiting')
+ await rt.evaluate(()=>{sessionTest.delay=false;sessionTest.speak('讲讲心脾两虚',true)})
+ await rt.waitForSelector('.reply')
+ assert.equal(await rt.evaluate(()=>sessionTest.signal.aborted),true)
+ await rt.evaluate(()=>sessionTest.release())
+ assert.equal(await rt.locator('.reply').count(),1)
+ assert.match(await rt.innerText('.reply'),/心脾两虚/)
+ await rt.evaluate(()=>sessionTest.speak('再详细讲讲'))
+ await rt.locator('.reply').nth(1).waitFor()
+ assert.match(await rt.locator('.reply').last().innerText(),/营失濡养/)
+ await rt.evaluate(()=>{for(let i=0;i<20;i++)fake.end()})
+ assert.match(await rt.innerText('#liveStatus'),/3 秒后/)
+ await rt.evaluate(()=>sessionTest.speak('暂停讲课'))
+ await rt.waitForTimeout(3200)
+ assert.equal(await rt.innerText('#lecturePlay'),'继续讲课')
+ await rt.evaluate(()=>sessionTest.speak('继续讲课'))
+ assert.equal(await rt.innerText('#lectureText .current'),spot)
+ await rt.keyboard.press('Escape')
+ assert.equal(await rt.evaluate(()=>sessionTest.stopped),true)
+ assert.equal(await rt.getAttribute('#liveToggle','aria-pressed'),'false')
+ await rt.close()
+ console.log('Simulated mid-generation interruption, repeated follow-up, stale response, resume and microphone release passed')
  const phone=await load(true,390,844)
  await phone.selectOption('#lectureList','sleepless')
  await phone.click('#silent')

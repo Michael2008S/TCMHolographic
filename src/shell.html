@@ -54,6 +54,10 @@
   <section id="classroom" hidden>
     <div class="sectionHead"><h2><i data-icon="sparkle"></i><span id="teacherLabel">AI 教师</span></h2><button id="clearClass">清空</button><button id="exitClass">回到课程 ↗</button></div>
     <div id="studio">
+      <div id="livePanel" hidden>
+        <div class="liveBar"><button id="liveToggle" aria-pressed="false"><i data-icon="mic"></i><span>开启实时对话</span></button><label><input id="autoResume" type="checkbox" checked> 答完续讲</label></div>
+        <div id="liveStatus" role="status">开启后持续听写，停顿即发送给本机教师。建议戴耳机。</div>
+      </div>
       <div class="audioTools">
         <button id="autoRead" aria-pressed="false" title="自动朗读问答回复">朗读回答</button>
         <select id="speaker" aria-label="本机中文音色"></select>
@@ -64,6 +68,7 @@
         <div class="programTitle"><strong>自动讲课</strong><label><input type="checkbox" id="silent"> 仅字幕</label></div>
         <div class="programPick"><select id="lectureList" aria-label="选择专题"></select><button id="lecturePlay">开始讲课</button></div>
         <div id="lectureDeck" hidden>
+          <div id="bookmark" hidden></div>
           <div id="lectureSteps" aria-label="课程进度"></div>
           <div class="lectureNav"><button id="lecturePrev">上一节</button><span id="lectureCount"></span><button id="lectureNext">下一节</button><button id="lectureStop">结束</button></div>
         </div>

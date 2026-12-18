@@ -10,7 +10,7 @@ const stop=message=>({message,ids:[],refs:[],parts:[]})
 const list=ids=>ids.map(name).join('、')
 const symptom=e=>['症状','证候','病机','疾病'].includes(nodes.get(e).type)
 const treatment=e=>['中药材','古方','经穴'].includes(nodes.get(e).type)
-const more=/^(再讲一遍|再讲讲|再解释一下|再详细点|展开讲讲|继续|继续讲|举个例子|换种说法|考考我|出题|小测|公布答案|查看答案|答案|看依据|依据呢|有什么依据|它归哪些经|它归什么经|有哪些表现|涉及哪些脏腑|正常时呢)$/
+const more=/^(再讲一遍|再讲讲|再讲一次|再讲一下|再详细讲讲|说得详细一点|再解释一下|再详细点|展开讲讲|继续|继续讲|举个例子|换种说法|考考我|出题|小测|公布答案|查看答案|答案|看依据|依据呢|有什么依据|它归哪些经|它归什么经|有哪些表现|涉及哪些脏腑|正常时呢)$/
 function mentions(q){
  const found=[],entries=[...nodes.values()].filter(n=>n.name.length>=2).sort((a,b)=>b.name.length-a.name.length)
  let remaining=q

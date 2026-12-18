@@ -534,7 +534,7 @@ function openNote(draft,proposed){
     a.download='观络-空间复核笔记.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
 }
-$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>语音问答与自动讲课</h3><p>点「AI 教师」，选择专题后开始讲课。点进度条可跳节。点麦克风先听写，核对后再发送，也可输入“继续讲课”“下一节”“重讲本节”“结束讲课”。插问后点继续，从当前句重听。朗读回答需手动开启，讲课可勾选仅字幕。</p><h3>方剂配伍与症状推演</h3><p>在配伍图点药名或选择分组，点另一方查看同名与独有药材。推演时点左右两列切换资料，按四步对照线索和解释。可从三维演示返回原图。仅供对读，无诊断、选药或加减功能。</p><h3>方药归经与 AI 教师</h3><p>从方药归经选择药材后，点经名可暂停轮播。亮度和时序只用于标记，不能推断药物分布。点击问答框上方的 AI 教师打开课堂。启动教师服务后由本机 Qwen3 在资料范围内生成讲解。单文件只显示图谱原文整理。对话只在当前页面保留。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>麦克风仅在点击后启动。Mac 教师版优先用本机听写，音频只交给本机服务，最长 20 秒。停顿或再点麦克风结束。其他模式尝试浏览器本机听写。请核对文字后发送。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
+$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>语音问答与自动讲课</h3><p>点「AI 教师」，选择专题后开始讲课。点进度条可跳节。Mac 本机教师可选「开启实时对话」，停顿时自动发送，回答时也可插问。开启「答完续讲」会在回答结束三秒后回到课堂。按 Esc 停止对话，离开页面会关闭麦克风。点麦克风先听写，核对后再发送，也可输入“继续讲课”“下一节”“重讲本节”“结束讲课”。插问后点继续，从当前句重听。朗读回答需手动开启，讲课可勾选仅字幕。</p><h3>方剂配伍与症状推演</h3><p>在配伍图点药名或选择分组，点另一方查看同名与独有药材。推演时点左右两列切换资料，按四步对照线索和解释。可从三维演示返回原图。仅供对读，无诊断、选药或加减功能。</p><h3>方药归经与 AI 教师</h3><p>从方药归经选择药材后，点经名可暂停轮播。亮度和时序只用于标记，不能推断药物分布。点击问答框上方的 AI 教师打开课堂。启动教师服务后由本机 Qwen3 在资料范围内生成讲解。单文件只显示图谱原文整理。对话只在当前页面保留。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>麦克风仅在点击后启动。Mac 教师版优先用本机听写，音频只交给本机服务，最长 20 秒。停顿或再点麦克风结束。其他模式尝试浏览器本机听写。请核对文字后发送。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{toast('当前浏览器不支持全屏')}
@@ -550,11 +550,24 @@ $('aiOption').hidden=!hasModel
 const tutor=initTeacher({
   toast,
   currentTopic(){
+    if(card.action==='relations')return ['generate','restrain','pair'][kind]
+    if(card.action==='spread'||card.action==='sink')return 'lungQi'
     return lectureFor(({formula:formula.id,pathways:path.id,simulation:layers.caseId,tropism:layers.herb,route:route.id,graph:graph.id})[card.action])
   },
-  freeze(){setPlaying(false)},
+  freeze(){
+    const position=$('motion').hidden?null:{time,playing}
+    setPlaying(false)
+    return position
+  },
+  restore(position){
+    if(position&&!$('motion').hidden){
+      seek(position.time,false)
+      setPlaying(position.playing)
+    }
+  },
   onView(id,slide){
     if(!slide)return nodes.get(id)?.action?openConcept(id):explore(id)
+    if(slide.kind!==undefined)return selectRelation(slide.kind,slide.index)
     if(nodes.get(id).action?.[0]==='formula'){
       const group=slide.group??0
       formula={...formulaState(id),group,focus:formulas[id].groups[group].ids[0]}
@@ -570,11 +583,13 @@ const tutor=initTeacher({
       }
     }else{
       openConcept(id)
-      if(card.action==='route'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true)
+      if(card.action==='route'&&point===null&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true)
     }
   },
   onEvidence(ids,slide){
     if(slide){
+      if(slide.route)return dialog('循行与编号依据',routeInfo(channels[slide.route])+sourceLinks+graphEvidence(edges.filter(e=>ids.includes(e.id))))
+      if(slide.kind!==undefined)return dialog('脏腑关系依据',relationInfo+graphEvidence(edges.filter(e=>ids.includes(e.id))))
       const id=slide.id,kind=nodes.get(id)?.action?.[0]
       if(kind==='formula'||kind==='pathways')return dialog('本节依据',studyEvidence(kind,{id}))
       if(lessons[id])return dialog('本节依据',caseInfo(id)+graphEvidence(edges.filter(e=>ids.includes(e.id))))

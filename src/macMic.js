@@ -1,6 +1,6 @@
 // Audio stays between this browser and the loopback-only Mac teacher process.
 // Stop the stream before sending one bounded utterance. No recordings on disk.
-const worklet=`class MonoInput extends AudioWorkletProcessor {
+export const worklet=`class MonoInput extends AudioWorkletProcessor {
  process(inputs){
    const samples=inputs[0][0]
    if(samples)this.port.postMessage(samples)

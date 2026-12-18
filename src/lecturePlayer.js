@@ -4,10 +4,21 @@ import {splitSpeech} from './voice.js'
 const $=id=>document.getElementById(id)
 export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,questions}){
  const list=$('lectureList'),page=$('lecturePage'),log=$('transcript')
- for(const [key,course] of Object.entries(lectures))list.add(new Option(course.title,key))
+ const groups=new Map()
+ for(const [key,item] of Object.entries(lectures)){
+   const first=item.slides[0]
+   const label=first.route?'十四经脉精读':first.kind!==undefined||key==='lungQi'?'中医基础理论':
+     first.branch!==undefined?'症状对读':item.slides.some(s=>s.group!==undefined)?'方剂配伍':
+     item.slides.some(s=>s.phase!==undefined)?'脏腑病机':'归经与经脉总览'
+   if(!groups.has(label)){
+     const group=document.createElement('optgroup')
+     group.label=label;list.append(group);groups.set(label,group)
+   }
+   groups.get(label).append(new Option(item.title,key))
+ }
  const course=()=>lectures[list.value]
  const slide=()=>course().slides[index]
- let index=0,cursor=0,state='idle',request,cache=new Map()
+ let index=0,cursor=0,position=null,state='idle',request,cache=new Map()
  const running=()=>state==='playing'||state==='loading'
  function controls(){
    const slides=course().slides
@@ -25,6 +36,8 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
      b.onclick=()=>play(i)
      return b
    }))
+   $('bookmark').hidden=state!=='paused'
+   if(state==='paused')$('bookmark').textContent='暂停在「'+slide().title+'」第 '+(cursor+1)+' 句'
    $('lectureRepeat').disabled=state==='loading'
    $('lectureMode').textContent=({loading:'本机教师正在备课…',paused:'已暂停',ended:'本课结束',playing:'正在讲解'})[state]||''
  }
@@ -36,7 +49,7 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
    if(!running())return
    if(state==='loading')$('lectureText').textContent=slide().text
    cursor=voice.index
-   cancel();freeze();state='paused';controls()
+   cancel();position=freeze();state='paused';controls()
  }
  function conversation(){
    pause()
@@ -50,7 +63,7 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
    state='idle';index=cursor=0;cache.clear()
    controls();conversation()
  }
- async function play(next,at=0){
+ async function play(next,at=0,restore=null){
    if(!course().slides[next])return
    cancel()
    prepare()
@@ -59,7 +72,7 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
    log.hidden=true;page.hidden=false
    page.scrollTop=0
    $('lectureTitle').textContent=item.title
-   display(item)
+   display(item,restore)
    let reply=cache.get(index)
    if(!reply&&item.question&&generate){
      state='loading';controls()
@@ -95,7 +108,8 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
    })
  }
  function resume(){
-   if(!running())play(state==='paused'?index:0,state==='paused'?cursor:0)
+   if(state==='paused')play(index,cursor,position)
+   else if(!running())play(0)
  }
  function handle(raw){
    const action=command(raw)
@@ -110,7 +124,7 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
    if(action==='repeat')play(index)
    return true
  }
- list.onchange=stop
+ list.onchange=()=>{prepare();stop()}
  $('lecturePlay').onclick=()=>running()?pause():resume()
  $('lecturePrev').onclick=()=>play(index-1)
  $('lectureNext').onclick=()=>play(index+1)
@@ -120,5 +134,5 @@ export function lecturePlayer({voice,generate,display,freeze,evidence,prepare,qu
  $('lectureSource').onclick=()=>{pause();evidence(slide())}
  $('interrupt').onclick=()=>{conversation();$('query').focus()}
  controls()
- return {pause,stop,conversation,handle,select(id){list.value=id;controls()}}
+ return {pause,stop,conversation,handle,resume,get running(){return running()},get paused(){return state==='paused'},select(id){if(!this.paused)list.value=id;controls()}}
 }

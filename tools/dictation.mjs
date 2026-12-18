@@ -1,10 +1,12 @@
-import {execFile} from 'node:child_process'
+import {WebSocketServer} from 'ws'
+import {createInterface} from 'node:readline'
+import {execFile,spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {nodes} from '../src/graph.js'
 
 const binary=fileURLToPath(new URL('../.work/dictate',import.meta.url))
 const vocabulary=[...nodes.values()].filter(n=>['中药材','经脉','古方','病机','证候'].includes(n.type)).map(n=>n.name)
-vocabulary.push('归经','配伍','继续讲课','重讲本节','结束讲课')
+vocabulary.push('归经','配伍','继续讲课','重讲本节','结束讲课','下一节','上一节','暂停讲课','考考我','公布答案','再讲讲')
 function recognize(data){
  return new Promise((resolve,reject)=>{
    const worker=execFile(binary,data?vocabulary:['--check'],{timeout:15000,maxBuffer:16384},(err,text)=>{
@@ -36,4 +38,58 @@ export async function transcribe(req,res,address){
    res.end(JSON.stringify({text:text.slice(0,160)}))
  }catch{res.writeHead(422);res.end()}
  finally{busy=false}
+}
+
+// One local socket, one bounded recognizer per utterance. Silence never leaves the page.
+export function attachSpeech(server,address){
+ const wss=new WebSocketServer({noServer:true,maxPayload:32768,perMessageDeflate:false})
+ server.on('upgrade',(req,socket,head)=>{
+   if(req.url!=='/listen'||req.headers.host!==address||req.headers.origin!=='http://'+address||wss.clients.size){
+     socket.destroy();return
+   }
+   wss.handleUpgrade(req,socket,head,ws=>{
+     let worker,total,finishing,turn=0
+     function stop(){
+       const old=worker
+       worker=null
+       old?.kill()
+     }
+     ws.on('close',stop)
+     ws.on('error',stop)
+     ws.on('message',(data,binaryFrame)=>{
+       if(!binaryFrame&&data.toString()==='cancel'){stop();return}
+       if(!binaryFrame&&data.toString()==='begin'){
+         stop()
+         finishing=false;total=0;turn++
+         const child=worker=spawn(binary,['--stream',...vocabulary],{timeout:32000,stdio:['pipe','pipe','ignore']})
+         function fail(){
+           if(worker!==child)return
+           stop()
+           ws.send(JSON.stringify({turn,error:true}))
+         }
+         child.stdin.on('error',fail)
+         child.on('error',fail)
+         child.on('close',fail)
+         createInterface({input:child.stdout}).on('line',line=>{
+           if(child!==worker)return
+           try{
+             const {partial,final}=JSON.parse(line)
+             if(typeof final==='string'){
+               worker=null
+               ws.send(JSON.stringify({turn,final:final.trim().slice(0,160)}))
+             }else if(typeof partial==='string')ws.send(JSON.stringify({turn,partial:partial.slice(0,160)}))
+           }catch{fail()}
+         })
+         return
+       }
+       if(!worker||finishing){ws.close(1008);return}
+       if(!binaryFrame&&data.toString()==='finish'&&total>=3200){
+         finishing=true;worker.stdin.end();return
+       }
+       total+=data.length
+       if(!binaryFrame||total>640000||data.length%2){stop();ws.close(1008);return}
+       worker.stdin.write(data)
+     })
+   })
+ })
 }

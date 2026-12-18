@@ -1,4 +1,4 @@
-import {available,transcribe} from './dictation.mjs'
+import {available,transcribe,attachSpeech} from './dictation.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {retrieve} from './vector.mjs'
@@ -15,7 +15,7 @@ const dictation=teacher&&native&&await available()
 const generate=teacher?await (await import('../runtime/inference.mjs')).loadTeacher():null
 const html=raw.replace('<body>','<body data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+(teacher?'qwen':'off')+'">')
 let busy=false
-createServer(async(req,res)=>{
+const server=createServer(async(req,res)=>{
   if(req.headers.host!==address){res.writeHead(403);return res.end()}
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
   if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(teacher&&req.url==='/teach'))){
@@ -32,7 +32,9 @@ createServer(async(req,res)=>{
       if(busy){res.writeHead(429);return res.end()}
       busy=true
       let result
-      try{result=req.url==='/teach'?await teach(q,previous,generate,AbortSignal.timeout(25000)):req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
+      const job=new AbortController()
+      res.once('close',()=>{if(!res.writableEnded)job.abort()})
+      try{result=req.url==='/teach'?await teach(q,previous,generate,AbortSignal.any([job.signal,AbortSignal.timeout(25000)])):req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
       finally{busy=false}
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
       res.end(JSON.stringify(result))
@@ -43,4 +45,6 @@ createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
     res.end(html)
   }else{res.writeHead(404);res.end()}
-}).listen(4176,'127.0.0.1',()=>console.log('http://127.0.0.1:4176'))
+})
+if(dictation)attachSpeech(server,address)
+server.listen(4176,'127.0.0.1',()=>console.log('http://127.0.0.1:4176'))

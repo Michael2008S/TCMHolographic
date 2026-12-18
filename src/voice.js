@@ -122,7 +122,6 @@ export function initVoice({interrupt,toast}){
  mic.onclick=async()=>{
    if(recording?.ready){recording.finish();return}
    if(mic.getAttribute('aria-pressed')==='true'){stopMic();return}
-   if($('query').disabled){toast('请先取消当前生成或等待回答');return}
    interrupt()
    stop();stopMic()
    const token=listenToken
@@ -191,5 +190,5 @@ export function initVoice({interrupt,toast}){
      unavailable()
    }
  }
- return {stop,speak,stopMic,get index(){return task?.index||0}}
+ return {stop,speak,stopMic,get speaking(){return !!utterance},get spoken(){return utterance?.text||''},get index(){return task?.index||0}}
 }

@@ -8,10 +8,10 @@ import {lessons} from '../src/cases.js'
 import {localVoices,splitSpeech} from '../src/voice.js'
 import {acceptAudio} from '../tools/dictation.mjs'
 
-test('All 90 lecture scenes bind to actions and have traceable, non-empty fallback scripts',()=>{
- assert.equal(Object.keys(lectures).length,15)
+test('All 166 lecture scenes bind to actions and have traceable, non-empty fallback scripts',()=>{
+ assert.equal(Object.keys(lectures).length,33)
  const slides=Object.values(lectures).flatMap(l=>l.slides)
- assert.equal(slides.length,90)
+ assert.equal(slides.length,166)
  for(const s of slides){
    assert.ok(nodes.get(s.id).action&&s.title&&s.text)
    assert.ok(s.refs.length>0&&s.refs.every(k=>sources[edges.find(e=>e.id===k).source]))
@@ -39,7 +39,7 @@ test('Lectures reflect the courses, not an independent diagnostic or prescriptio
    assert.deepEqual(lectures[id].slides.slice(2).map(s=>s.phase),[0,1,2])
  }
  assert.equal(lectureFor('gc'),'tropism')
- assert.equal(lectureFor('LU'),'routes')
+ assert.equal(lectureFor('LU'),'LU')
  assert.equal(lectureFor('xys'),'xys')
 })
 test('Only exact classroom controls override questions',()=>{
