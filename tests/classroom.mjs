@@ -44,7 +44,7 @@ async function load(mock=true,width=1440,height=900){
    await p.route('http://127.0.0.1:4176/',async r=>{
      const {readFile}=await import('node:fs/promises')
      const html=await readFile(new URL(url),'utf8')
-     await r.fulfill({contentType:'text/html',body:html.replace('<body>','<body data-dictation="mac" data-teacher="qwen">')})
+     await r.fulfill({contentType:'text/html',body:html.replace('<body>','<body data-models="test" data-dictation="mac" data-teacher="qwen">')})
    })
    await p.addInitScript(()=>{
      const s=window.sessionTest={turn:0}
