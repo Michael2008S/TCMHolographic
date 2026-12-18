@@ -190,6 +190,27 @@ try{
    assert.match(await p.innerText('#reading'),/本机此刻/)
    await click('#home')
  }
+ if(check('trail')){
+   await click('#journeys')
+   await click('[data-journey=trail]')
+   await click('#interests [data-pin=LU]')
+   await click('#interests [data-pin=LI]')
+   await click('[data-center=LI]')
+   await shot('trail')
+   await p.reload()
+   await p.waitForSelector('#loading',{state:'hidden'})
+   await click('#journeys')
+   await click('[data-journey=trail]')
+   assert.equal(await p.getAttribute('#trail .core','data-open'),'LI')
+   await click('[data-dest=LU]')
+   assert(await p.isVisible('#graphMap'))
+   await click('#journeys')
+   await click('[data-journey=trail]')
+   await click('#clearMap')
+   assert(!await p.isVisible('#trail'))
+   await click('#close')
+   await click('#home')
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

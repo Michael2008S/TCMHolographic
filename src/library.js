@@ -1,3 +1,4 @@
+import {pins,cleanPins,pinKey} from './trail.js'
 import {stories} from './explore.js'
 import {read as cleanProgress} from './learning.js'
 import {version} from '../package.json'
@@ -16,7 +17,7 @@ export function parseBackup(value){
  for(const k of ['courses','scores','prefs']){
    if(Object.keys(clean[k]).length!==Object.keys(progress[k]).length)throw Error('版本不兼容')
  }
- return {format,edition,stars:[...new Set(stars)],current,progress:clean}
+ return {format,edition,stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[])}
 }
 export function library(landing,tutor,dialog,toast){
  const study=tutor.study
@@ -28,7 +29,7 @@ export function library(landing,tutor,dialog,toast){
  }
  function snapshot(){
    const id=read(last)
-   return {format:'guanluo/1',edition:version,stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress:study.snapshot()}
+   return {format:'guanluo/1',edition:version,map:pins(),stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress:study.snapshot()}
  }
  function visitLink(id,label){
    return `<button data-story="${id}">${label||stories.find(s=>s[0]===id)[1]} <span>↗</span></button>`
@@ -55,9 +56,10 @@ export function library(landing,tutor,dialog,toast){
    $('savedList').innerHTML=(current?visitLink(current,'接着看 · '+stories.find(s=>s[0]===current)[1]):'')+
     '<h3>收藏的问题 · '+stars.length+'</h3>'+(stars.map(id=>visitLink(id)).join('')||'<p>打开首页「好奇一问」，点 ☆ 收藏喜欢的问题。</p>')
  }
+ const favorites=()=>ids.filter(i=>read(key(i)))
  $('saved').onclick=()=>{
    dialog('我的收藏',`<div id="savedList"></div><h3>本机备份</h3>
-   <p>包含收藏、上次看的问题、学习进度、测验统计和偏好。对话、录音和复核笔记均不导出。</p>
+   <p>包含收藏、探索地图、上次看的问题、学习进度、测验统计和偏好。对话、录音和复核笔记均不导出。</p>
    <div class="links"><button id="backup">导出备份</button><button id="restore">导入备份</button><button id="revert" hidden>恢复导入前记录</button><button id="eraseStars">清空收藏</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">确认覆盖</button>`)
    list()
@@ -77,13 +79,14 @@ export function library(landing,tutor,dialog,toast){
      $('acceptBackup').hidden=true
      try{
        const data=parseBackup(JSON.parse(text))
-       $('summary').textContent=`将用 ${data.stars.length} 个收藏、${Object.keys(data.progress.courses).length} 门课程、${Object.keys(data.progress.scores).length} 条答题记录及偏好覆盖本机记录。保留一份覆盖前副本。`
+       $('summary').textContent=`将用 ${data.stars.length} 个收藏、${data.map.length} 个地图主题、${Object.keys(data.progress.courses).length} 门课程、${Object.keys(data.progress.scores).length} 条答题记录及偏好覆盖本机记录。保留一份覆盖前副本。`
        $('acceptBackup').hidden=false
        $('acceptBackup').onclick=()=>{
          if(!save(undo,JSON.stringify(snapshot())))return
          tutor.close()
          for(const id of ids)if(!save(key(id),data.stars.includes(id)?'1':null))return
          if(!save(last,data.current))return
+         if(!save(pinKey,JSON.stringify(data.map)))return
          study.restore(data.progress)
          star();list();$('revert').hidden=false;$('acceptBackup').hidden=true
          $('summary').textContent='已恢复。重新打开应用后所有偏好生效。'
@@ -97,4 +100,5 @@ export function library(landing,tutor,dialog,toast){
      if(f)preview(f.size<=512000?await f.text().catch(()=>''):'')
    }
  }
+ return favorites
 }

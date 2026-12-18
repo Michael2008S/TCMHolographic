@@ -508,6 +508,7 @@ function tick(now){
 function dialog(title,html){
   tutor.interrupt()
   stopCycle();setPlaying(false)
+  $('detail').onclick=null
   $('dialogTitle').textContent=title;$('detail').innerHTML=html
   $('dialog').showModal();$('detail').scrollTop=0
 }
@@ -824,7 +825,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
-const walks=journeys({dialog,go,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读'),stop:()=>setPlaying(false)})
+const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读'),stop:()=>setPlaying(false)})
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
   generation++
@@ -836,7 +837,7 @@ const preview=handTour(()=>{
 })
 $('handPreview').onclick=preview.open
 modelPanel(dialog)
-library(landing,tutor,dialog,toast)
+const favorites=library(landing,tutor,dialog,toast)
 landing.home()
 createScene(choose,id=>dissect([id]),id=>go(id)).then(v=>{
   visual=v

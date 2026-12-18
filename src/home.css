@@ -174,3 +174,10 @@ body[data-teacher=qwen] #models:before{background:var(--jade)}
 #dial b{font:600 21px var(--serif);color:var(--amber)}
 #dial small{font-family:var(--mono);color:#9fc4c4}
 #dial button:hover,#dial button[aria-current=true]{background:#1a4444;border-color:var(--jade)}
+#trail{position:relative;max-width:405px;margin:auto;aspect-ratio:1;background:radial-gradient(circle,#1a4348,transparent 69%)}
+#trail svg{width:100%;height:100%;stroke:#518281;stroke-width:.38;stroke-dasharray:1 1}
+#trail button{position:absolute;transform:translate(-50%,-50%);display:grid;gap:1px;border-radius:50%;width:24%;aspect-ratio:1;border:1px solid #489883;color:var(--jade);background:#113137;font-weight:600}
+#trail .core{left:50%;top:50%;width:29%;background:#4b3829}
+#trail small{font-weight:400;color:#bfd4d2}
+#trail .chosen,#trail .core,.links button[data-pin][aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+#trail button:hover{background:#315059}

@@ -1,3 +1,4 @@
+import {trailPage,updateTrail} from './trail.js'
 import {clockPage,clockView} from './hours.js'
 import {landscape} from './landscape.js'
 import {lessons} from './cases.js'
@@ -19,9 +20,9 @@ export const classics=[
  ['LR','上循足跗上廉','沿足背往上看。',2]
 ]
 const ref='https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/'
-export function journeys({dialog,go,showPoint,stop,openLab}){
+export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab}){
  const panel=$('reading'),mountain=landscape()
- const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图'}
+ const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
@@ -35,7 +36,7 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
        '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
    }
    if(key==='clock')html=clockPage()
-   // pages
+   if(key==='trail')html=trailPage(stars())
    dialog('主题漫游','<div id="journeyTabs">'+menu+'</div>'+html)
    $('detail').onclick=e=>{
      const b=e.target.closest('button')
@@ -47,7 +48,7 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
      if(d.lab)openLab(d.lab)
      if(d.hour!==undefined)clock.select(+d.hour)
      if(b.id==='nowClock')clock.now()
-     // actions
+     if(key==='trail')updateTrail(b,show,explore,openConcept)
    }
  }
  function read(i){
