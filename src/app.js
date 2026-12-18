@@ -18,6 +18,7 @@ import {library} from './library.js'
 import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
+import {network as openNetwork} from './network.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
 import {commandPanel} from './commands.js'
@@ -132,7 +133,8 @@ function paintGraph(){
   $('subline').innerHTML='<i></i>'+counts
   $('sectionName').textContent='资料关系'
   $('source').hidden=false
-  $('content').innerHTML=graphPanel(graph)
+  $('content').innerHTML='<button id="expandNet" class="atlasLink related">展开两层关系网络</button>'+graphPanel(graph)
+  $('expandNet').onclick=()=>openNetwork(graph.id,id=>explore(id))
   $('graphMap').innerHTML=(history.length?'<button id="gBack">← 上一步</button>':'')+graphMap(graph)
   $('suggestions').innerHTML=['失眠和太溪的关系','桔梗汤与少商的关系','足三里图谱'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='graph')))

@@ -116,6 +116,13 @@
   </div>
 </aside>
 </main>
+<dialog id="network" aria-labelledby="netName">
+ <div class="dialogHead"><h2 id="netName"></h2><button id="netClose" aria-label="关闭网络">×</button></div>
+ <div class="netBar"><button id="netBack">返回</button><select id="netFilter" aria-label="直接关系类型"></select><button id="netMinus" aria-label="缩小网络">−</button><button id="netPlus" aria-label="放大网络">＋</button></div>
+ <div id="netScroll"><div><div id="netSurface"></div></div></div>
+ <div class="netBar"><button id="netPrev">上一组</button><span id="netPage"></span><button id="netNext">下一组</button></div>
+ <div id="netDetail" aria-live="polite"></div>
+</dialog>
 <dialog id="commands" aria-labelledby="cmdTitle">
  <div class="dialogHead"><h2 id="cmdTitle">语音控制人体</h2><button id="cmdClose" aria-label="关闭">×</button></div>
  <div class="pocketBody"><p id="commandStatus" role="status"></p>

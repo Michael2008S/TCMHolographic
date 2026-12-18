@@ -258,3 +258,21 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #commands #listenCmd{background:var(--jade);color:#072328}
 #tools #commandBtn{color:var(--jade)}
 @media(max-height:500px) and (any-pointer:coarse){.focusViewer #viewer #tools button{height:32px}}
+#network{width:min(96vw,940px);height:min(90dvh,850px);max-height:94dvh}
+#network[open]{display:grid;grid-template-rows:auto auto minmax(140px,1fr) auto auto}
+#netName{font-size:17px}
+.netBar{display:flex;justify-content:center;align-items:center;gap:12px;padding:6px}
+.netBar button,.netBar select{border-radius:12px;border:1px solid #37636c;color:var(--jade);padding:6px 10px;background:#102832;min-height:40px;font-size:14px}
+.netBar button:disabled{opacity:.45}
+#netScroll{overflow:auto;overscroll-behavior:contain;background:radial-gradient(#193b42,#071620)}
+#netScroll>div{margin:auto;overflow:hidden}
+#netSurface{width:656px;position:relative;transform-origin:0 0}
+#netSurface path{stroke:#619995;fill:none;stroke-width:2}
+#netSurface button{position:absolute;transform:translate(-50%,-50%);border-radius:16px;line-height:1.35}
+.netNode{width:128px;height:70px;flex-direction:column;background:#0e2b35;border:1px solid #689994}
+.netNode small{color:#89dbc8}
+.netNode.core{background:#34524d;border-color:#87fbd4}
+.netNode.second{background:#132a43;border-color:#608cad}
+.netEdge{font-size:13px;min-height:36px;width:104px;background:#10202a;color:var(--amber)}
+#netDetail{padding:10px 17px;color:#b6ccd6;line-height:1.6;max-height:22dvh;overflow:auto}
+#netDetail a{color:var(--jade)}

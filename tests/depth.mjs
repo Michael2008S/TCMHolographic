@@ -29,6 +29,7 @@ try{
  await p.waitForSelector('#loading',{state:'hidden'})
  await wait(850)
  const shot=async id=>p.screenshot({path:'.work/phase-'+id+'.png'})
+ if(!process.env.NET_ONLY){
  await tap('#pulse')
  await tap('#layerBtn')
  await tap('#xraySwitch')
@@ -93,6 +94,25 @@ try{
  await say('转到背面');await wait(350)
  assert.equal(await p.textContent('#viewSide'),'背面')
  console.log('voice control OK')
+ }
+ await tap('#home')
+ await tap('#openPocket')
+ await tap('#pocketExamples button:nth-child(2)')
+ await p.getByText('查看关系图',{exact:true}).tap()
+ await tap('#expandNet')
+ assert(await p.locator('.netNode.second').count()>0)
+ await tap('#netNext')
+ await tap('#netPrev')
+ await tap('#netPlus')
+ await tap('.netEdge[data-net-edge="0"]')
+ assert(await p.isVisible('#netDetail a'))
+ await p.locator('.netNode.direct').first().tap()
+ await tap('#netBack')
+ await p.selectOption('#netFilter',{label:'经穴'})
+ assert(await p.locator('.netNode.direct').count()>0)
+ await shot('network')
+ await tap('#netClose')
+ console.log('network OK')
  // next
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
