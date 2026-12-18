@@ -1,3 +1,4 @@
+import {clockPage,clockView} from './hours.js'
 import {landscape} from './landscape.js'
 import {lessons} from './cases.js'
 import {channels} from './routes.js'
@@ -20,7 +21,7 @@ export const classics=[
 const ref='https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/'
 export function journeys({dialog,go,showPoint,stop,openLab}){
  const panel=$('reading'),mountain=landscape()
- const tabs={classic:'古籍对读',lab:'病机沙盘',land:'内经图'}
+ const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
@@ -33,6 +34,7 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
      html='<h3>同一进度，对照两条解释</h3><p>选一条主线，再选一条对照线。拖动推演进度，看经审核前的教学图如何分步表达传统理论。推演不计算病情或疗效。</p>'+
        '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
    }
+   if(key==='clock')html=clockPage()
    // pages
    dialog('主题漫游','<div id="journeyTabs">'+menu+'</div>'+html)
    $('detail').onclick=e=>{
@@ -43,6 +45,8 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
      if(d.journey)show(d.journey)
      if(d.verse!==undefined)read(+d.verse)
      if(d.lab)openLab(d.lab)
+     if(d.hour!==undefined)clock.select(+d.hour)
+     if(b.id==='nowClock')clock.now()
      // actions
    }
  }
@@ -56,6 +60,7 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
    $('allVerses').onclick=()=>show()
    $('endReading').onclick=()=>{panel.hidden=true}
  }
+ const clock=clockView(go,show)
  $('journeys').onclick=()=>show()
- return {get active(){return mountain.active},leave(){panel.hidden=true}}
+ return {get active(){return mountain.active},leave(){clock.leave();panel.hidden=true}}
 }

@@ -169,3 +169,8 @@ body[data-teacher=qwen] #models:before{background:var(--jade)}
 #scrollView input,#scrollView select{flex:1;background:#13343d;border:1px solid #3b5961;padding:6px;color:var(--jade);accent-color:var(--jade)}
 .landBtns button{border:1px solid #31575c;border-radius:18px;padding:6px 13px}
 @media(max-width:800px){#scrollView[open]{grid-template-columns:auto;grid-template-rows:55% 45%}}
+#dial{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#dial button{display:grid;justify-items:center;padding:10px 3px;background:#132c36;border:1px solid #365059;border-radius:14px;font-size:13px}
+#dial b{font:600 21px var(--serif);color:var(--amber)}
+#dial small{font-family:var(--mono);color:#9fc4c4}
+#dial button:hover,#dial button[aria-current=true]{background:#1a4444;border-color:var(--jade)}

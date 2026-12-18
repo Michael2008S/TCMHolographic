@@ -173,6 +173,23 @@ try{
    await click('#leaveLand')
    assert(await p.isVisible('#home'))
  }
+ if(check('clock')){
+   const {period}=await import('../src/hours.js')
+   assert.deepEqual([23,0,1,2,3,4,5,22].map(period),[10,10,11,11,0,0,1,9])
+   await click('#journeys')
+   await click('[data-journey=clock]')
+   await shot('dial')
+   await click('[data-hour="10"]')
+   assert.match(await p.innerText('#reading'),/子时 · 足少阳胆经/)
+   for(let i=0;i<12;i++){
+     await click('#later')
+     assert((await p.innerText('#reading')).includes(await p.innerText('#headline')))
+   }
+   await click('#hoursList')
+   await click('#nowClock')
+   assert.match(await p.innerText('#reading'),/本机此刻/)
+   await click('#home')
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)
