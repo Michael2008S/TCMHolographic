@@ -22,7 +22,7 @@ test('仅识别官网两个入口，剔除查询词、片段与来源地址',()=
    assert.equal(officialPage(new URL(location)),undefined)
  }
 })
-test('未授权、离线或撤销后不装载代码，重复初始化不重发配置',()=>{
+test('主动关闭或离线时不装载代码，重复初始化不重发配置',()=>{
  let consent=false
  const calls=[]
  const child={document:{createElement:()=>({}),head:{append:v=>calls.push(v)}}}
@@ -38,10 +38,11 @@ test('未授权、离线或撤销后不装载代码，重复初始化不重发�
  assert.equal(ga.emit('ai_interaction',{query:'私人内容'}),true)
  assert(!JSON.stringify(child.dataLayer).includes('私人内容'))
  const data=child.dataLayer.map(a=>Array.from(a))
- assert.deepEqual(data.map(a=>a[0]),['consent','consent','js','config','event','event'])
- assert.equal(data[3][2].send_page_view,false)
- assert.equal(data[3][2].allow_google_signals,false)
- assert.equal(data[1][2].ad_storage,'denied')
+ assert.deepEqual(data.map(a=>a[0]),['consent','js','config','event','event'])
+ assert.equal(data[2][2].send_page_view,false)
+ assert.equal(data[2][2].allow_google_signals,false)
+ assert.equal(data[0][2].ad_storage,'denied')
+ assert(!('analytics_storage' in data[0][2]))
  assert.equal(calls.filter(v=>v.src).length,1)
  consent=false
  assert.equal(ga.emit('page_view'),false)

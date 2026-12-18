@@ -11,15 +11,15 @@
 GUANLUO_GA4_ID=G-XXXXXXXXXX npm run build:site
 ```
 
-3. 正式接入后，先在浏览器网络面板确认拒绝时没有 Google 请求，再同意统计，用 GA4 实时报告核对事件。调试设备可按 [Google 事件指南](https://developers.google.com/analytics/devguides/collection/ga4/events?hl=zh-cn) 使用 DebugView。站点没有全局启用调试。
+3. 正式接入后，先检查首次访问无需弹窗即可统计，关闭统计并刷新后应无 Google 请求。再次打开统计后，用 GA4 实时报告核对事件。调试设备可按 [Google 事件指南](https://developers.google.com/analytics/devguides/collection/ga4/events?hl=zh-cn) 使用 DebugView。站点没有全局启用调试。
 4. 如需关闭，去掉变量重新运行 `npm run build:site` 后重新部署。已打开的旧 PWA 窗口需关闭并联网重开以更新缓存。
 
-## 授权与撤回
+## 默认开启与关闭方式
 
-- 采用[基本同意模式](https://developers.google.com/tag-platform/security/concepts/consent-mode)。未决定、选择仅用必要功能、检测到浏览器全局隐私控制或无法读取授权时，不请求统计标签。首次按 Esc 视为拒绝。
-- 在顶部「安装」或「离线」面板中进入「隐私设置」，可以更改同意选项。在同一浏览器存储区内，跨页面共享该选择。更换衡量 ID 后需重新同意。
+- 配置 ID 后，官网默认在联网时加载 GA4，无首次访问弹窗。默认状态不写入用户已同意的记录。广告存储、广告个性化和广告用户数据保持关闭。部署前请确认此模式符合目标地区的隐私要求。如需事先征得同意，请在接入相应同意机制前留空衡量 ID。
+- 在顶部「安装」或「离线」面板直接切换「隐私设置 · 访问统计」。站点保存关闭选择，并在同一存储区内跨页同步。沿用当前 ID 的旧版拒绝记录。浏览器全局隐私控制开启或无法读取存储时保持关闭。
 - 统计标签在单独的空白文档中运行，与提问表单分开。仅传递固定事件名、固定页面地址和来源分类。Google 仍可处理连接 IP、浏览器、设备、会话标记等信息。统计 Cookie 设置为 90 天，本机首次访问时间用于计算回访，统计开关独立于探索足迹。
-- 撤回后停止统计，移除标签，清除当前授权对应的回访记录和本站带前缀的统计 Cookie。保留拒绝选择，不影响已保存的收藏和足迹。已经发出的请求无法撤回。离线时移除标签，联网后重新检查授权，不补报离线操作。
+- 关闭后停止统计，移除标签，清除当前衡量 ID 对应的回访记录和本站带前缀的统计 Cookie。保留拒绝选择，不影响已保存的收藏和足迹。已经发出的请求无法撤回。离线时移除标签，联网后重新检查开关，不补报离线操作。
 
 ## 验证
 
@@ -40,9 +40,9 @@ node tests/analytics-browser.mjs
 | 首屏演示 | `home_view` → `demo_start` → `demo_complete` → `atlas_enter` | 封闭漏斗，完整播放允许暂停续播，拖动跳转不计完成 |
 | 主动探索 | `atlas_enter` → `explore_active` → `ai_interaction` → `storyboard_play` | 开放漏斗，保留直达图谱的访问 |
 | 安装 | `home_view` → `atlas_enter` → `explore_active` → `pwa_install` | 单独观察首页直接安装和不支持安装事件的浏览器 |
-| 回访 | `home_view` 或 `atlas_enter` → `return_week` | 按首次同意且联网访问后满 168 小时至未满 192 小时计算，单一浏览器存储中仅发一次 |
+| 回访 | `home_view` 或 `atlas_enter` → `return_week` | 按首次开启统计且联网访问后满 168 小时至未满 192 小时计算，单一浏览器存储中仅发一次 |
 
-建议将 `explore_active` 和 `pwa_install` 标为关键事件。安装成功只认浏览器 appinstalled 通知。独立窗口打开记录 `pwa_launch`，与安装事件分开，不将 iOS 手动添加主屏幕推算成安装成功。离线使用不会补报。浏览器限制、分隔存储、清除站点数据、拒绝或撤销授权都会影响回访数据。
+建议将 `explore_active` 和 `pwa_install` 标为关键事件。安装成功只认浏览器 appinstalled 通知。独立窗口打开记录 `pwa_launch`，与安装事件分开，不将 iOS 手动添加主屏幕推算成安装成功。离线使用不会补报。浏览器限制、分隔存储、清除站点数据、关闭统计都会影响回访数据。
 
 ## 事件口径
 

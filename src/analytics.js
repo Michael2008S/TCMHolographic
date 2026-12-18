@@ -18,7 +18,7 @@ export function pageFields(page){
 }
 
 // A disposable, empty document keeps the tag's automatic DOM listeners off
-// the app's forms. No remote tag is present before the opt-in check succeeds.
+// the app's forms. No remote tag is present before the privacy check succeeds.
 export function createAnalytics(id,allowed,win=window){
  const page=officialPage(win.location)
  let frame,tag
@@ -47,8 +47,7 @@ export function createAnalytics(id,allowed,win=window){
    inner.head.append(meta)
    child.dataLayer=[]
    tag=child.gtag=function(){child.dataLayer.push(arguments)}
-   tag('consent','default',{...ads,analytics_storage:'denied'})
-   tag('consent','update',{...ads,analytics_storage:'granted'})
+   tag('consent','default',ads)
    tag('js',new Date())
    tag('config',id,{...pageFields(page),send_page_view:false,
      allow_google_signals:false,allow_ad_personalization_signals:false,

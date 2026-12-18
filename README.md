@@ -14,7 +14,7 @@
 
 ## 在线体验站
 
-[官网统计与漏斗配置](./docs/analytics.md) · 可选的 `GUANLUO_GA4_ID` 仅用于官网构建，缺省不嵌入统计。启用后，访客可以拒绝或在「安装／离线 → 隐私设置」中随时撤回同意。
+[官网统计与漏斗配置](./docs/analytics.md) · 可选的 `GUANLUO_GA4_ID` 仅用于官网构建，缺省不嵌入统计。配置后官网默认开启统计，首次访问不弹窗，访客可在「安装／离线 → 隐私设置」中关闭。
 
 [观络首页](https://michael2008s.github.io/TCMHolographic/) · [完整图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)
 

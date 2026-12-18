@@ -1,12 +1,12 @@
 import {funnel} from './analyticsFunnel.js'
 import {observeFeatures} from './analyticsEvents.js'
 import {createAnalytics,officialPage} from './analytics.js'
-import {clearCookies,consentDialog} from './analyticsPrivacy.js'
+import {clearCookies,privacySettings} from './analyticsPrivacy.js'
 
 if(officialPage(location)&&window.top===window){
  const id=GUANLUO_GA4_ID
  const key='guanluo.ga4.v1.'+id
- const privacy=consentDialog(key,sync)
+ const privacy=privacySettings(key,sync)
  const analytics=createAnalytics(id,privacy.allowed)
  const path=funnel(key,analytics.emit,()=>localStorage)
  let counted=false,detach
