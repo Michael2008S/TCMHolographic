@@ -1,3 +1,4 @@
+import {passagePlayer} from './passagePlayer.js'
 import {disassembly} from './disassembly.js'
 import {tissue} from './transparency.js'
 import * as T from 'three'
@@ -128,5 +129,5 @@ export async function createOrgans(scene){
    u.accent.value.set(color).convertLinearToSRGB()
    u.alpha.value=.56+.42*intensity
  }
- return {update,bounds,hit,motion,plane,illuminate,plate}
+ return {update,bounds,hit,motion,plane,illuminate,plate,passage:passagePlayer(parts)}
 }

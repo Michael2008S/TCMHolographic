@@ -28,6 +28,7 @@ export function anatomyPanel(l) {
  (keys.every(k=>['hands','palm','feet','sole'].includes(k))?'<button id="changeSide" class="atlasLink related">人体'+(l.closeSide==='R'?'右':'左')+'侧特写　⇄　切换侧别</button>':'')+
  `<section class="sliceBox"><button id="sliceBtn" aria-pressed="${!!l.slice}">${l.slice?'退出剖面':'局部剖面'}</button>
  <button id="plateBtn" aria-pressed="false">${id&&!segments(id).length?'单独观察':'结构拆解'}</button>
+ ${keys.some(k=>['arteries','airway'].includes(k))?'<button id="enterTube">内部漫游</button>':''}
  ${l.slice?`<select id="sliceAxis" aria-label="剖面方向">${[['z','冠状 · 前后'],['x','矢状 · 左右'],['y','横断 · 上下']].map(([k,name])=>`<option value="${k}" ${k===l.slice.axis?'selected':''}>${name}</option>`).join('')}</select>
  <label>切入<input id="sliceDepth" type="range" min="0" max="98" value="${l.slice.depth}"><output>${l.slice.depth}%</output></label>
  <small>金色标出模型切缘。仅显示已有表面，空白处不代表真实空腔。</small>`:'<small>沿三个方向切开当前图层</small>'}</section>`+

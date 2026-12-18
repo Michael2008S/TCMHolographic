@@ -20,9 +20,9 @@ export const classics=[
  ['LR','上循足跗上廉','沿足背往上看。',2]
 ]
 const ref='https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/'
-export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab}){
+export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside}){
  const panel=$('reading'),mountain=landscape()
- const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图'}
+ const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图',inside:'人体内部'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
@@ -42,6 +42,7 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab}
      const b=e.target.closest('button')
      if(!b)return
      const d=b.dataset
+     if(d.journey==='inside'){$('dialog').close();inside();return}
      if(d.journey==='land'){$('dialog').close();mountain.open();return}
      if(d.journey)show(d.journey)
      if(d.verse!==undefined)read(+d.verse)

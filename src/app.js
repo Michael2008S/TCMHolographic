@@ -263,6 +263,10 @@ function paintAnatomy(){
   $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
   const p=layers.plate
+  if($('enterTube'))$('enterTube').onclick=()=>{
+    guide.stop();tutor.interrupt();setPlaying(false)
+    visual.passage.open(layers.selected.includes('arteries')?'aorta':'left')
+  }
   $('plateBtn').onclick=()=>{
     layers.xray=layers.slice=null
     layers.plate=p?null:makePlate(layers.selected)
@@ -602,7 +606,7 @@ for(const event of ['pointerdown','wheel'])$('atlas').addEventListener(event,sto
 for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',stopTracking)
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
-  if(preview.active||walks.active){requestAnimationFrame(tick);return}
+  if(preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
   if(playing&&!document.hidden){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
@@ -986,7 +990,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
-const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读')})
+const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读')})
 commandPanel(action=>{
  if(typeof action==='object'){
    if(action.op==='fork'){
