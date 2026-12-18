@@ -1,0 +1,136 @@
+// Test a packaged application, keeping real user data out of the test.
+import {_electron} from 'playwright'
+import assert from 'node:assert/strict'
+import {resolve,join} from 'node:path'
+import {mkdir,mkdtemp,stat,readFile,writeFile,realpath} from 'node:fs/promises'
+import {createServer} from 'node:net'
+import {setTimeout as delay} from 'node:timers/promises'
+
+const [exe,operation='roundtrip']=process.argv.slice(2)
+assert(exe&&['roundtrip','before','after'].includes(operation),
+ 'Usage: node desktop/test-profile.mjs <application executable> [before|after|roundtrip]')
+await mkdir('.work',{recursive:true})
+const marker=resolve('.work','profile-'+process.platform+'-'+process.arch+'.txt')
+const gguf=process.env.GUANLUO_TEST_GGUF
+const origin='http://127.0.0.1:4177'
+const profile=operation==='after'?(await readFile(marker,'utf8')).trim():await mkdtemp(resolve('.work','test-user-'))
+assert(profile.startsWith(resolve('.work','test-user-')))
+assert.match(profile.slice(-6),/^[a-z0-9]{6}$/i)
+const expectPath=await realpath(profile)
+async function portFree(){
+ for(let i=0;i<50;i++){
+   const held=await new Promise((ok,reject)=>{
+     const server=createServer()
+     server.once('error',e=>e.code==='EADDRINUSE'?ok(true):reject(e))
+     server.listen(4177,'127.0.0.1',()=>server.close(()=>ok(false)))
+   })
+   if(!held)return
+   await delay(100)
+ }
+ throw Error('Port 4177 already in use or a service was left behind')
+}
+async function check(before){
+ await portFree()
+ const app=await _electron.launch({executablePath:resolve(exe),args:['--user-data-dir='+profile],timeout:120000})
+ try{
+   // Keep logs limited to diagnostics emitted by the disposable test instance.
+   app.process().stderr?.on('data',chunk=>{
+     for(const line of chunk.toString().split('\n')){
+       if(/本机生成暂不可用|node-llama-cpp|ggml_|llama_|Metal device|^Error:/.test(line))console.log(line.slice(0,240))
+     }
+   })
+   const actual=await app.evaluate(({app})=>app.getPath('userData'))
+   assert.equal(await realpath(actual),expectPath,'Refusing to write outside test profile')
+   const page=await app.firstWindow({timeout:90000})
+   page.setDefaultTimeout(60000)
+   await page.waitForSelector('#pins button')
+   await page.waitForSelector('#loading',{state:'hidden'})
+   assert.equal(page.url(),origin+'/')
+   assert.equal(await page.evaluate(()=>typeof require),'undefined')
+   const outside=await fetch(origin+'/',{signal:AbortSignal.timeout(3000)})
+   assert.equal(outside.status,403)
+   const click=s=>page.locator(s).click()
+   await click('#models')
+   await page.waitForSelector(gguf&&!before?'[data-op=offline]':'[data-op=pick]')
+   assert.equal(await realpath(resolve(await page.locator('#weightPath').innerText(),'../..')),expectPath)
+   if(gguf&&before){
+     await page.setInputFiles('#modelFile',resolve(gguf))
+     await page.waitForSelector('[data-op=qwen]',{timeout:180000})
+     assert.match(await page.innerText('#modelStatus'),/校验通过/)
+     await click('[data-op=qwen]')
+     await page.waitForFunction(()=>document.body.dataset.teacher==='qwen'||document.querySelector('#modelStatus')?.textContent.includes('无法'))
+     if((await page.getAttribute('body','data-teacher'))!=='qwen')throw Error(await page.innerText('#modelStatus'))
+     await click('#models')
+     await page.waitForSelector('[data-op=offline]')
+     console.log('Verified local import and model activation in the installed app')
+   }
+   assert.match(await page.innerText('#activeModel'),gguf?/Qwen3/:/离线图谱/)
+   if(gguf&&!before){
+     // A first cold request may hit the normal generation deadline. Check its
+     // fallback against the exact graph reading and require real generation
+     // for the identical follow-up without changing the production timeout.
+     const q='甘草归哪些经'
+     const {reading,prepareLesson}=await import('../src/teacher.js')
+     const expected=reading(prepareLesson(q,[]))
+     let reply
+     for(let attempt=1;attempt<=2;attempt++){
+       const start=Date.now()
+       reply=await page.evaluate(async q=>{
+         const res=await fetch('/teach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,previous:[]})})
+         if(!res.ok)throw Error('Teacher returned HTTP '+res.status)
+         return res.json()
+       },q)
+       console.log('Inference attempt',attempt,reply.mode,Date.now()-start,'ms')
+       assert.deepEqual(reply.ids,expected.ids)
+       assert.deepEqual(reply.refs,expected.refs)
+       assert(reply.refs.length>0)
+       if(reply.mode==='generated')break
+       assert.deepEqual(reply,expected)
+     }
+     assert.equal(reply.mode,'generated')
+     console.log('Generation with references passed after reinstall')
+     await click('[data-op=offline]')
+     await page.waitForSelector('body[data-teacher=offline]')
+     await click('#models')
+     page.once('dialog',d=>d.accept())
+     await click('[data-op=delete]')
+     await page.waitForFunction(()=>document.querySelector('#modelStatus')?.innerText.includes('尚未安装'))
+     await assert.rejects(stat(join(profile,'models','teacher.gguf')),{code:'ENOENT'})
+     console.log('Model unloaded and removed')
+   }
+   await click('#close')
+   if(before){
+     await click('#stories [data-story=lu]')
+     await click('#star')
+     assert.equal(await page.getAttribute('#star','aria-pressed'),'true')
+     await click('#teacherBtn')
+     await click('#openLearning')
+     await click('[data-tab=settings]')
+     await page.selectOption('#pref-delay','8')
+     await click('#closeLearning')
+     await page.check('#silent')
+     await page.selectOption('#lectureList','LU')
+     await click('#lecturePlay')
+     await page.waitForSelector('#lectureText')
+     await click('#lectureNext')
+     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('guanluo.learning.v1'))?.courses.LU.index===1)
+     await click('#saved')
+     await page.waitForTimeout(500)
+   }else{
+     await click('#saved')
+     assert.match(await page.innerText('#savedList'),/收藏的问题 · 1/)
+     assert.match(await page.innerText('#savedList'),/肺经一路经过哪里/)
+     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.learning.v1')))
+     assert.equal(saved.courses.LU.index,1)
+     assert.equal(saved.prefs.delay,'8')
+   }
+   console.log(before?'Desktop records written':'Desktop favorite, bookmark and preference restored')
+ }finally{await app.close()}
+ await portFree()
+}
+if(operation!=='after'){
+ await check(true)
+ if(operation==='before')await writeFile(marker,profile)
+}
+if(operation!=='before')await check(false)
+console.log('Desktop session isolated and child service stopped')
