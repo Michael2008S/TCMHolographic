@@ -1,3 +1,4 @@
+import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
 import {refineSurface} from './surface.js'
 import {channels} from './routes.js'
@@ -124,8 +125,16 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(!bounds.isEmpty())frameBox(bounds,layers.selected.length===1&&['kidneys','spine'].includes(layers.selected[0]))
   }
   function reset(){
+    if(mode==='tropism'){
+      const bounds=new T.Box3()
+      for(const id of layers.codes){
+        if(id==='LU')bounds.union(new T.Box3(V(-.65,-.025,-.06),V(.65,.53,.14)))
+        else bounds.union(traces[id].bounds)
+      }
+      return frameBox(bounds)
+    }
     if(mode==='simulation'){
-      const y={heartCase:.32,liverCase:.3,reverse:.409}[layers.caseId]
+      const y={heartCase:.32,liverCase:.3,reverse:.409,fireCase:.384,yangCase:.245,stomachCase:.367}[layers.caseId]
       return frameBox(new T.Box3(V(-.225,y-.249,-.1),V(.225,y+.249,.2)))
     }
     if(mode==='relations')return frameBox(new T.Box3(V(-.24,-.02,-.1),V(.24,.57,.2)))
@@ -164,6 +173,15 @@ export async function createScene(pick,pickOrgan,pickRoute){
   function setTime(value){
     time=value
     simulate(mode,layers,time)
+    if(mode==='tropism'){
+      const {active,pulse}=herbPhase(layers.codes,time)
+      for(const id of layers.codes){
+        const mat=id==='LU'?routeMat:traces[id].mat
+        mat.opacity=layers.unison?.92:id===active?.78+.22*pulse:.19
+        mat.color.copy(mat.userData.base).multiplyScalar(!layers.unison&&id===active?1+.65*pulse:1)
+      }
+      haloMat.opacity=layers.unison?.15:active==='LU'?.12+.2*pulse:.03
+    }
     if(mode==='route'&&traces[channel])traces[channel].tick(value)
     else if(mode==='route'){
       action.paused=false;action.enabled=true
@@ -175,31 +193,36 @@ export async function createScene(pick,pickOrgan,pickRoute){
   }
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
+    routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
+    for(const mat of [routeMat,...Object.values(traces).map(t=>t.mat)]){
+      mat.userData.base??=mat.color.clone()
+      mat.color.copy(mat.userData.base)
+    }
     selection=index===null?null:at(index,side)
-    const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all'
+    const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all',herbal=mode==='tropism'
     const added=mode==='route'&&channel!=='LU'
     for(const [id,t] of Object.entries(traces)){
       const selected=added&&id===channel
-      t.group.visible=selected||(all&&(options.central||!channels[id].midline))
+      t.group.visible=selected||(herbal&&options.codes.includes(id))||(all&&(options.central||!channels[id].midline))
       t.mat.opacity=all?.9:1
       if(!selected){
         for(const a of t.marks)a.m.visible=false
-        if(all)t.tick(0)
+        if(all||herbal)t.tick(0)
       }
     }
-    body.material.uniforms.full.value=dissect||added||all?1:0
-    body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:options.overlay?options.skin*.36:all?options.skin*.69:options.skin
+    body.material.uniforms.full.value=dissect||added||all||herbal?1:0
+    body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
     organs.update(kind,options)
     setAnatomy(kind,dissect||options.overlay?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
-    for(const path of paths)path.visible=all||mode==='tropism'||(mode==='route'&&!added)
+    for(const path of paths)path.visible=all||(herbal&&options.codes.includes('LU'))||(mode==='route'&&!added)
     for(const beam of targets)beam.visible=mode==='route'&&!added
     for(const item of marks){
       item.m.visible=mode==='route'
       item.m.scale.setScalar(selection===item?1.42:.91)
     }
     if(resetView){
-      if(all||added||dissect)reset()
+      if(all||added||dissect||herbal)reset()
       else if(mode==='branch')fly(V(.555,.087,.02),Math.min(3.25,(cam.right-cam.left)/.37))
       else if(['airway','digestive','spread','sink','reverse'].includes(mode))fly(V(0,.395,.05),Math.min(mode==='spread'?(cam.right-cam.left)/.59:2.28,(cam.top-cam.bottom)/.485))
       else fly(V(0,baseY,0),1)

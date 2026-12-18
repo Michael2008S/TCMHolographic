@@ -47,8 +47,19 @@ export function createSimulation(scene,tex){
    })
  }
  // The extra depth separates the teaching symbols from the segmented organ meshes.
- const full=()=>1
+ stream('stomachCase',[[5,492,100],[2,381,107],[18,306,113],[64,290,115],[48,229,120],[0,218,119]],0x6ad9ff,t=>1-smooth(t/.35))
+ stream('stomachCase',[[56,232,136],[70,277,127],[18,309,125],[6,403,124],[5,540,102]],0xff995d,t=>smooth((t-.27)/.33))
+ pulse('stomachCase',[6,539,100],0xffc477,.66)
+ stream('yangCase',[[-54,228,81],[-24,249,107],[27,289,103],[66,281,81]],0xffc37f,t=>1-.7*smooth(t/.31))
+ stream('yangCase',[[57,229,80],[78,236,96],[83,264,96]],0xffca8f,t=>1-.65*smooth(t/.31))
+ pulse('yangCase',[6,192,110],0x8bb8fe,.66)
+ stream('fireCase',[[-45,293,131],[-93,302,130],[-126,344,127]],0x8dffab,t=>1-smooth(t/.3))
+ stream('fireCase',[[-61,278,126],[-89,308,133],[-66,346,130],[-58,393,134]],0xff8047,t=>smooth((t-.27)/.33))
+ pulse('fireCase',[-48,296,119],0xff8151,.05)
  for(const s of [-1,1]){
+   stream('yangCase',[[75,282,93],[116,282+20*s,96],[135,281+56*s,96]],0xffc679,t=>1-.75*smooth((t-.3)/.32))
+   stream('fireCase',[[s*78,467,108],[s*82,420,128],[s*74,348,118]],0x70d9ff,t=>1-smooth((t-.36)/.31))
+   stream('fireCase',[[s*62,398,121],[s*34,455,124],[s*13,521,128]],0xff9969,t=>smooth((t-.6)/.26))
    stream('reverse',[[s*76,474,101],[s*87,414,118],[s*68,336,124],[s*32,268,122]],0x73dcff,t=>1-smooth(t/.35))
    stream('reverse',[[s*66,325,121],[s*47,394,128],[s*20,472,110],[s*14,552,102]],0xff9058,t=>smooth((t-.27)/.29))
    stream('heartCase',[[s*55,230,88],[s*87,284,93],[s*70,347,93],[16+s*17,392,95]],0x67c9ff,t=>1-.65*smooth(t/.34))

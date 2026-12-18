@@ -1,3 +1,6 @@
+import {initTeacher} from './teacherPanel.js'
+import {herbs,herbIn,herbPhase} from './herbs.js'
+import {colors} from './routes.js'
 import {graphMap,graphPanel,graphEvidence,graphView,counts} from './graphPanel.js'
 import {graphQuery,findNodes,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
@@ -22,7 +25,7 @@ const options=[['main','branch','inner'],['spread','sink','reverse'],['cough','c
 let visual,card=resolve('main'),point=null,side='L',time=0,playing=false,speed=1,loop=false,prevFrame=0
 let layers={selected:selected(0),mix:false,opacity:.24,labels:true,organs:true,bones:true,stomach:false,skin:1}
 let toastTimer,asked='',generation=0
-const questionList=['失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
+const questionList=['胃气上逆','脾肾阳虚','肝火犯肺','甘草归哪些经','茯苓归经','白术归经','薄荷归经','失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
 const layersMenu=[['labels','穴位名称'],['organs','气道与肺部血管'],['bones','胸廓与脊柱'],['stomach','食管与胃']]
 const noteKey='guanluo/notes/'+book.model.id
 document.querySelectorAll('[data-icon]').forEach(el=>{
@@ -47,6 +50,7 @@ function explore(id,end=null,semantic=false){
 function openConcept(id){
   const a=nodes.get(id)?.action
   if(!a)return dialog('关系依据',graphEvidence(graphView(graph).list))
+  if(a[0]==='herb')return showHerb(a[1])
   if(a[0]==='case')return runCase(a[1])
   if(a[0]==='point')return go(a[1],a[2],a[3],nodes.get(id).name)
   go(a[1])
@@ -183,12 +187,29 @@ function head(title,sub){
   document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i<4&&n===i)))
   $('suggestions').innerHTML=course.questions[i].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
 }
+function showHerb(id){
+  layers.herb=id;layers.unison=false
+  go('herb')
+}
+function paintHerb(){
+  const h=herbs[layers.herb]
+  head(h.name+'归经','传统中药学　·　'+h.codes.length+' 条经脉')
+  $('eyebrow').textContent='MERIDIAN TROPISM'
+  $('suggestions').innerHTML=['甘草归哪些经','茯苓归经','桔梗只到肺吗'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+  $('content').innerHTML='<div class="tabs"><button class="selected" data-go="herb">传统归经</button>'+btn('formula','方剂组成')+btn('distribution','人体分布')+'</div>'+
+    '<div class="herbGrid">'+Object.entries(herbs).map(([id,item])=>'<button data-herb="'+id+'" aria-pressed="'+(layers.herb===id)+'">'+item.name+'</button>').join('')+'</div>'+
+    '<div class="heroRow"><h3>'+h.name+'<em> '+h.codes.length+' 经</em></h3><button id="together" aria-pressed="'+!!layers.unison+'">'+(layers.unison?'恢复轮播':'全部点亮')+'</button></div>'+
+    '<p class="note">点击经名暂停并突出该经。明暗和先后仅用于对照资料，不表示药物移动、浓度或作用强弱。</p>'+
+    '<div class="herbRows">'+h.codes.map((code,i)=>'<div><button data-beat="'+i+'" style="--trace:'+colors[channels[code].index]+'"><i></i>'+channels[code].name+'<small>'+code+'</small></button><button data-channel="'+code+'">循行 →</button></div>').join('')+'</div>'+
+    '<button class="atlasLink related" data-graph="'+layers.herb+'">'+h.name+' · 知识图谱 →</button>'
+}
 function showContent(){
   const network=card.action==='graph'
   $('viewer').classList.toggle('readingGraph',network)
   $('graphMap').hidden=!network
   $('caption').hidden=card.action!=='relations'
-  $('layerBtn').hidden=['anatomy','relations','simulation'].includes(card.action)
+  $('layerBtn').hidden=['anatomy','relations','simulation','tropism'].includes(card.action)
+  if(card.action==='tropism')return paintHerb()
   if(network)return paintGraph()
   if(card.action==='simulation')return paintCase()
   if(card.action==='relations')return paintRelation()
@@ -244,6 +265,7 @@ function showContent(){
   if(card.action==='route'&&!route.midline)html+='<div class="routeBar bottom"><button data-channel="'+route.partner.id+'">表里经 · '+route.partner.name+'</button>'+(route.organ?'<button data-structure="'+route.organ+'">解剖参照 · '+entries[route.organ].label+'</button>':'')+'</div>'
   if(card.action==='route'&&route.organ)html+='<button class="underlay" aria-pressed="'+!!layers.overlay+'" id="underlay">'+icon('layers',15)+(layers.overlay?'隐藏解剖参照':'叠加'+entries[route.organ].label)+' · 仅供对照</button>'
   if(card.action==='route')html+='<button class="atlasLink related" data-graph="'+(point!==null?points[point].id:route.id)+'">在知识图谱中查看 →</button>'
+  if(k==='formula')html+='<div class="routeBar"><button data-herb="herb">桔梗归经</button><button data-herb="gc">甘草归经</button></div>'
   const linked={herb:'herb',formula:'jgt',reverse:'reverse',cough:'cough',cold:'cold',asthma:'asthma',reflux:'reflux'}[k]
   if(linked)html+='<button class="atlasLink related" data-graph="'+linked+'">在知识图谱中查看 →</button>'
   $('content').innerHTML=html
@@ -257,7 +279,7 @@ function showContent(){
 }
 function setPlaying(on){
   playing=on
-  const title=(on?'暂停':'播放')+(card.action==='route'?'循行':'气机')
+  const title=(on?'暂停':'播放')+(card.action==='route'?'循行':card.action==='tropism'?'归经':'气机')
   $('play').innerHTML=icon(on?'pause':'play',18)
   $('play').title=title;$('play').setAttribute('aria-label',title)
 }
@@ -271,6 +293,13 @@ function seek(value,align=false){
       point=i;sync();showContent()
     }
     $('motionName').textContent=align||point!==null?points[i].name:'循行演示'
+  }else if(card.action==='tropism'){
+    const {active}=herbPhase(layers.codes,time)
+    $('motionName').textContent=layers.unison?'全部归经':channels[active].name.slice(3)
+    document.querySelectorAll('[data-beat]').forEach((b,i)=>{
+      const selected=String(layers.unison||layers.codes[i]===active)
+      if(b.getAttribute('aria-pressed')!==selected)b.setAttribute('aria-pressed',selected)
+    })
   }else if(card.action==='simulation'){
     const i=layers.normal?0:phase(value)
     const name=stage(layers.caseId,value,layers.normal)[0]
@@ -281,6 +310,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  if(!tutor.following)tutor.close()
   if(!$('proposeBar').hidden)stopPick()
   stopCycle()
   tour=false
@@ -295,16 +325,20 @@ function go(key,idx=null,s='L',q='',frame=true){
   visual?.activate(route.id)
   const info={key:'channel',topic:0,action:'route',sources:['GX'],title:points[0].name,end:points.at(-1).name,text:route.summary}
   card=extended?info:key==='all'?{key,topic:0,action:'all',sources:['GX']}:['anatomy','relations','simulation','graph'].includes(key)?{key,action:key}:resolve(key==='LU'?'main':key)
+  if(card.action==='tropism'){
+    layers.herb??='herb';layers.codes=herbs[layers.herb].codes
+    layers.unison=false
+  }
   point=card.action==='route'?idx:null;side=route.midline?'M':s;asked=q
   if(frame){
     $('info').scrollTop=0
     layers.stomach=card.action==='digestive'
-    layers.organs=!extended&&!['all','digestive','clear'].includes(card.action)
+    layers.organs=!extended&&!['all','digestive','clear','tropism'].includes(card.action)
     if(extended||key==='all')layers.bones=false
     else if(key==='LU')layers.bones=true
   }
   const tracing=card.action==='route'
-  const qi=['sink','spread','reverse','simulation'].includes(card.action)
+  const qi=['sink','spread','reverse','simulation','tropism'].includes(card.action)
   $('motion').hidden=!(tracing||qi)
   for(const name of ['prev','next','ticks'])$(name).hidden=!tracing
   $('motion').classList.toggle('short',qi)
@@ -326,6 +360,7 @@ function step(d){
 function togglePlay(){
   if(!visual)return
   if(playing){setPlaying(false);return}
+  if(card.action==='tropism'&&layers.unison){$('together').click();return}
   if(time>=.9999)seek(0,true)
   if(card.action==='route'){visual.reset();seek(time,true)}
   setPlaying(true)
@@ -343,7 +378,7 @@ function playThrough(id){
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
   if(playing&&!document.hidden){
-    let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='simulation'?15:5.2)
+    let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
       const message=route.name+' · '+route.junction+'交接 · '+route.next.name
       playThrough(route.next.id)
@@ -363,6 +398,7 @@ function dialog(title,html){
 $('close').onclick=()=>$('dialog').close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()})
 $('source').onclick=()=>{
+  if(card.action==='tropism')return dialog('归经与资料依据',graphEvidence(edges.filter(e=>e.from===layers.herb&&e.relation==='归经')))
   if(card.action==='graph')return dialog('关系依据',graphEvidence(graphView(graph).list))
   if(card.action==='simulation')return dialog('病机与教学依据',caseInfo(layers.caseId))
   if(card.action==='relations')return dialog('理论依据与图例',relationInfo)
@@ -426,7 +462,7 @@ function openNote(draft,proposed){
     a.download='观络-空间复核笔记.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
 }
-$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
+$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>方药归经与 AI 教师</h3><p>从方药归经选择药材后，点经名可暂停轮播。亮度和时序只用于标记，不能推断药物分布。点击问答框上方的 AI 教师打开课堂。启动教师服务后由本机 Qwen3 在资料范围内生成讲解。单文件只显示图谱原文整理。对话只在当前页面保留。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{toast('当前浏览器不支持全屏')}
@@ -456,14 +492,27 @@ $('talk').onclick=async()=>{
     toast('正在本机听写，识别后请确认文字')
   }catch{toast('此浏览器未提供本机中文听写，请用系统听写或键盘输入。')}
 }
+const tutor=initTeacher({
+  onView(id){if(nodes.get(id)?.action)openConcept(id);else explore(id)},
+  onEvidence(ids){dialog('讲解依据',graphEvidence(edges.filter(e=>ids.includes(e.id))))},
+  onGraph:explore,
+  onExit(){showContent()},
+  onEnter(){generation++;$('dialog').close()}
+})
 async function ask(raw){
   const q=raw.trim()
   if(!q)return
   $('query').value=''
+  if(tutor.active)return tutor.ask(q)
   const result=parseQuery(q)
   const network=graphQuery(q)
   if(network)return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
+  const herbId=herbIn(q)
+  if(herbId&&!['safety','distribution'].includes(result.key))return showHerb(herbId)
   if(!['safety','herb','formula','distribution'].includes(result.key)){
+    const lesson=Object.entries(lessons).find(([,l])=>q.includes(l.title))
+    if(lesson)return runCase(lesson[0])
+    if(/木火刑金/.test(q))return runCase('fireCase')
     if(/肝郁脾虚|肝郁脾虛|肝脾失调/.test(q))return runCase('liverCase')
     if(/心肾不交|水火不济/.test(q))return runCase('heartCase')
     if(/肺气上逆/.test(q))return runCase('reverse')
@@ -505,6 +554,14 @@ $('ask').onsubmit=e=>{e.preventDefault();ask($('query').value)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  if(b.dataset.herb)return showHerb(b.dataset.herb)
+  if(b.id==='together'||b.dataset.beat!==undefined){
+    layers.unison=b.id==='together'&&!layers.unison
+    setPlaying(b.id==='together'&&!layers.unison)
+    $('together').textContent=layers.unison?'恢复轮播':'全部点亮'
+    $('together').setAttribute('aria-pressed',String(layers.unison))
+    return seek(b.id==='together'?0:(Number(b.dataset.beat)+.5)/layers.codes.length)
+  }
   if(b.dataset.graph)return explore(b.dataset.graph)
   if(b.dataset.open)return openConcept(b.dataset.open)
   if(b.dataset.edge)return dialog('关系依据',graphEvidence(edges.filter(e=>e.id===b.dataset.edge)))
@@ -540,6 +597,7 @@ document.addEventListener('click',e=>{
     else if(keys.length>1)dissect(keys.filter(k=>k!==id))
     else toast('至少保留一个结构')
   }
+  if(b.dataset.go==='herb'&&card.key!=='herb')return showHerb('herb')
   if(b.dataset.go)go(b.dataset.go)
   if(b.dataset.q)ask(b.dataset.q)
   if(b.dataset.idx!==undefined)choose(+b.dataset.idx,side)

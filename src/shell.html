@@ -50,8 +50,12 @@
     <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="source">查阅出处 <i data-icon="link"></i></button></div>
     <div id="content" aria-live="polite"></div>
   </div>
+  <section id="classroom" hidden>
+    <div class="sectionHead"><h2><i data-icon="sparkle"></i><span id="teacherLabel">AI 教师</span></h2><button id="clearClass">清空</button><button id="exitClass">回到课程 ↗</button></div>
+    <div id="transcript" role="log" aria-live="polite"></div>
+  </section>
   <div id="askBox">
-    <div class="sectionHead"><h2><i data-icon="sparkle"></i>图谱问答</h2><button id="examples">更多问题<i data-icon="right"></i></button></div>
+    <div class="sectionHead"><h2><i data-icon="sparkle"></i>图谱问答</h2><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
     <div id="suggestions"></div>
     <form id="ask"><input type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
     <label id="aiOption" hidden><input type="checkbox" id="ai"> 让本机 Ollama 识别未匹配的问题</label><div class="safety">内部教学示意 · 内容待审，不能用于诊疗或针刺定位</div>

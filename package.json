@@ -1,9 +1,11 @@
 {
   "name": "guanluo-atlas",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "teacher": "node tools/setup-teacher.mjs && npm run prepare:semantic && GUANLUO_MODEL=apple-local GUANLUO_TEACHER=1 node tools/serve.mjs",
+    "test:teacher": "npm run prepare:semantic && GUANLUO_TEACHER=1 node tests/semantic.mjs",
     "semantic": "npm run prepare:semantic && GUANLUO_MODEL=apple-local node tools/serve.mjs",
     "prepare:semantic": "mkdir -p .work && swiftc -module-cache-path .work/swiftcache tools/Match.swift -o .work/match && .work/match --check && node tools/index-graph.mjs",
     "paths": "node tools/paths.mjs",

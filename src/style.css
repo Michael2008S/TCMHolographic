@@ -300,3 +300,29 @@ nav{gap:clamp(10px,1.55vw,34px)}
  #gBack{top:16px;right:12px}
  .gPages{bottom:2%}
 }
+.herbGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:17px}
+.herbGrid button,#together,.herbRows button{border:1px solid #2c4652;border-radius:8px;background:#152934;color:#bfced6;font-size:13px;min-height:34px}
+.herbGrid [aria-pressed=true],#together[aria-pressed=true]{color:var(--jade);background:#183c3b;border-color:#467875}
+#together{padding:0 12px}
+.herbRows{display:grid;gap:7px;margin-top:18px}
+.herbRows div{display:grid;grid-template-columns:1fr 70px;gap:6px}
+.herbRows [data-beat]{justify-content:flex-start;padding:0 13px;height:42px;gap:12px}
+.herbRows [aria-pressed=true]{color:var(--trace);border-color:var(--trace);background:color-mix(in srgb,var(--trace) 9%,#0c1a22)}
+.herbRows small{font:12px var(--mono);margin-left:auto}
+.herbRows i{width:8px;height:8px;border-radius:50%;background:var(--trace);box-shadow:0 0 10px var(--trace)}
+.caseTabs{display:grid;grid-template-columns:repeat(3,1fr)}
+#teacherBtn{color:var(--jade);background:#163333;border:1px solid #335c5c;padding:2px 10px;border-radius:9px;margin-left:auto}
+#teacherBtn[aria-pressed=true]{background:var(--jade);color:#08201e}
+#classroom{padding:22px 20px 0;display:flex;flex-direction:column;flex:1;min-height:0}
+#clearClass{margin-left:auto}
+#transcript{padding:16px 3px 12px 0;overflow:auto;scrollbar-width:thin;scrollbar-color:#314753 transparent}
+#transcript article{font-size:14px;line-height:1.85;margin-bottom:12px;overflow-wrap:anywhere}
+#transcript .student{background:#1b413f;padding:9px 14px;border-radius:15px 15px 2px 15px;width:fit-content;max-width:90%;margin-left:auto}
+#transcript .modelNote,#transcript small{color:#8cd8c6;font-size:12px}
+#transcript .welcome{color:#afc5cf}
+#transcript .reply{padding:11px 15px 14px;border-radius:2px 15px 15px;background:#152935;border:1px solid #29424d}
+.reply div{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.reply button,.waiting button{font-size:12px;border:1px solid #375561;border-radius:7px;padding:3px 8px;color:var(--jade)}
+.waiting button{margin-left:10px}
+.teaching #aiOption{display:none}
+@media(max-width:820px){#classroom{height:350px;flex:none;padding:12px 15px 0}#transcript{min-height:0}}

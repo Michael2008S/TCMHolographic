@@ -1,4 +1,8 @@
 export const citations={
+ stomach:['北京市中医药管理局 · 反流病的中医病机举例','https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1322641.html'],
+ belch:['烟台市政府 · 脾胃虚弱，胃气上逆段','https://www.yantai.gov.cn/art/2024/3/29/art_92362_3178586.html'],
+ warming:['北京市中医药管理局 · 五更泻中的脾肾阳虚段','https://zyj.beijing.gov.cn/sy/whkp/202101/t20210125_2232358.html'],
+ fire:['北京市中医药管理局 · 鼓楼医院春季咳嗽科普，木火刑金段','https://zyj.beijing.gov.cn/sy/whkp/202004/t20200408_1798084.html'],
  liver:['北京市中医药管理局 · 五更泻文中肝郁脾虚段','https://zyj.beijing.gov.cn/sy/whkp/202101/t20210125_2232358.html'],
  spleen:['北京中医药大学 · 逍遥散，证治机理段','https://tcmculture.bucm.edu.cn/zyywhkp/yxsbj/80624.htm'],
  heart:['北京市中医药管理局 · 失眠，心肾不交病机分析','https://zyj.beijing.gov.cn/ylfw/ysbj/201912/t20191223_1412935.html'],
@@ -25,6 +29,25 @@ export const lessons={
  ['肾水不足','以肾阴不足为例。观察蓝色上行线逐渐缩短，表示上济不足。'],
  ['水火失济','上下两组箭头之间出现空隙，提示心肾失于协调。'],
  ['心神不宁','心侧光晕提示本例的观察重点。文献以失眠、心悸为例，这些表现也可见于其他情况。']]}
+,
+ stomachCase:{title:'胃气上逆',targets:['digestive'],colors:['#f1b36e'],sources:['stomach','belch'],channels:['ST'],
+ normal:['胃气和降','蓝线向下表示和降。胃与食管作为方位参照，箭头没有测量胃内容物。'],
+ steps:[
+ ['胃失和降','先看下行箭头缩短，提示和降失常。这里选取反流相关资料中的一种解释。'],
+ ['胃气上逆','橙色箭头由胃脘向上展开。注意与肺气上逆的起始区域区别。'],
+ ['嗳气举例','上方光圈提示嗳气这一表现。不能据此判断是否患有胃食管反流病。']]},
+ yangCase:{title:'脾肾阳虚',targets:['spleen','kidneys'],colors:['#ffc570','#80baff'],sources:['warming'],channels:['SP','KI'],
+ normal:['温煦与运化','暖色弧线联系肾与脾的方位，扇形箭头表示脾的运化功能。'],
+ steps:[
+ ['温煦不足','以五更泻资料为例。由下向上的暖色弧线缩短，表达温煦不足。'],
+ ['运化失常','脾侧箭头收短，示意中医所说的运化失常。'],
+ ['脘腹冷痛','光圈标出脘腹观察区域。冷痛可出现在这一理论描述中，单凭冷痛不能定证。']]},
+ fireCase:{title:'肝火犯肺',targets:['liver','lungs'],colors:['#79c79c','#7fcdde'],sources:['fire','lung'],channels:['LR','LU'],
+ normal:['疏泄与肃降','绿色弧线表示肝的疏泄，蓝色箭头表示肺的肃降。可暂停比较两种方向。'],
+ steps:[
+ ['郁久化火','选取情志不遂、肝失条达这一例。肝侧光圈表示本步的观察重点。'],
+ ['肝火犯肺','橙线联系肝与肺的方位，提示传统理论中的木火刑金。'],
+ ['肺失肃降','蓝线收短，上行箭头提示气逆。对照肺气上逆一课，比较咳嗽的不同理论解释。']]}
 }
 export const phase=t=>Math.min(2,Math.floor(t*3))
 export function stage(id,t,normal){
@@ -36,7 +59,7 @@ export function simulationPanel(id,normal){
  return '<div class="caseTabs">'+Object.entries(lessons).map(([key,item])=>'<button data-case="'+key+'" aria-pressed="'+(id===key)+'">'+item.title+'</button>').join('')+'</div>'+
  '<div class="lessonMode"><button data-normal="0" aria-pressed="'+!normal+'">病机推演</button><button data-normal="1" aria-pressed="'+normal+'">常态对照</button></div>'+
  '<div class="steps">'+(normal?[l.normal]:l.steps).map(([title,desc],i)=>'<button data-stage="'+i+'"><small>0'+(i+1)+'</small><span><b>'+title+'</b><span>'+desc+'</span></span></button>').join('')+'</div>'+
- '<div class="routeBar bottom">'+l.channels.map(code=>'<button data-channel="'+code+'">查看 '+code+' 经脉 →</button>').join('')+(id==='reverse'?'<button data-go="cough">咳嗽辨析 →</button>':'')+'</div>'+
+ '<div class="routeBar bottom">'+l.channels.map(code=>'<button data-channel="'+code+'">查看 '+code+' 经脉 →</button>').join('')+(id==='reverse'?'<button data-go="cough">咳嗽辨析 →</button>':id==='stomachCase'?'<button data-go="reflux">反流资料 →</button>':'')+'</div>'+
  '<button class="atlasLink related" data-graph="'+id+'">查看关联知识图谱 →</button>'+
  '<p class="note">顺序用于分步讲解，不表示实际病程。脏腑与同名器官含义不同，动画不模拟生理流量。</p>'
 }

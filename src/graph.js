@@ -1,9 +1,10 @@
+import {herbs,herbSources} from './herbs.js'
 import {book,parseQuery,normalize} from './knowledge.js'
 import {channels,references} from './routes.js'
 import {organs} from './relations.js'
 import {citations,lessons} from './cases.js'
 
-export const sources={...book.sources,...Object.fromEntries(Object.entries(citations).map(([id,[locator,url]])=>[id,{locator,url}])),
+export const sources={...herbSources,...book.sources,...Object.fromEntries(Object.entries(citations).map(([id,[locator,url]])=>[id,{locator,url}])),
  STD:{url:references[0][1],locator:'GB/T 12346—2021 · 经穴名称与定位，按经脉和穴号查找'},
  PAIR:{url:'https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm',locator:'北京中医药大学 · 十二经脉的表里关系与属络'},
  FIVE:{url:'https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm',locator:'南京中医药大学 · 五行生克顺序'}}
@@ -59,6 +60,20 @@ for(const r of Object.values(channels))for(const [i,p] of r.points.entries()){
  node(p.id,'经穴',p.name,['point',r.id,i,r.midline?'M':'L'])
  connect(p.id,'归属',r.id,'STD',p.id+' · 核对名称与编号，模型位置待审。')
 }
+// Extend after the original catalogue to preserve all v0.4 relationship ids.
+for(const [id,h] of Object.entries(herbs)){
+ if(!nodes.has(id))node(id,'中药材',h.name)
+ nodes.get(id).action=['herb',id]
+ if(id!=='herb')for(const code of h.codes)connect(id,'归经',code,h.source,'仅表示传统归经，不能推断药物分布。','tcm',h.source+'-'+code)
+}
+for(const [id,name] of [['belching','嗳气'],['coldPain','脘腹冷痛']])node(id,'症状',name)
+node('gastricDown','病机','胃失和降')
+node('heatLoss','病机','温煦不足')
+for(const [i,row] of [
+ ['stomachCase','涉及','胃','stomach'],['gastricDown','可伴','stomachCase','stomach'],['stomachCase','可见','belching','belch'],
+ ['yangCase','涉及','脾','warming'],['yangCase','涉及','肾','warming'],['yangCase','病机举例','heatLoss','warming'],['yangCase','可见','coldPain','warming'],
+ ['fireCase','涉及','肝','fire'],['fireCase','涉及','肺','fire'],['fireCase','可伴','reverse','fire'],['fireCase','可见','cough','fire']
+].entries())connect(...row,'仅说明资料中的一种理论解释。','tcm','CASE'+(i+1))
 export const opposite=(e,id)=>e.from===id?e.to:e.from
 // Traverse either way for discovery. Every result retains the cited edge direction.
 // Symptom-to-drug routes and cross-domain shortcuts are not interpreted as advice.
@@ -102,9 +117,12 @@ export function graphQuery(q){
    const id=choices.length===1?choices[0].id:undefined
    return id?{id}:{unmatched:true}
  }
- if(/^(失眠|心悸|腹泻|腹痛|逍遥散|逍遥散组成|逍遥散有哪些组成|肝失疏泄|脾失健运|肾水不足|宣肃失常)$/.test(clean))return {id:findNodes(clean.startsWith('逍遥散')?'逍遥散':clean)[0].id}
+ if(/^(嗳气|脘腹冷痛|胃失和降|温煦不足|失眠|心悸|腹泻|腹痛|逍遥散|逍遥散组成|逍遥散有哪些组成|肝失疏泄|脾失健运|肾水不足|宣肃失常)$/.test(clean))return {id:findNodes(clean.startsWith('逍遥散')?'逍遥散':clean)[0].id}
 }
 export const graphTopics={
+ stomachCase:['胃的气往上冲','胃的和降功能失常'],
+ yangCase:['脾和肾温煦不够','脾肾阳气不足'],
+ fireCase:['肝火向上影响到肺','肝火引起的咳嗽'],
  sleepless:['睡不着觉','夜间很难入睡','入睡困难的相关知识','难以入眠'],
  palpitation:['心里慌张心跳不安','心跳慌乱的表现','心慌的知识'],
  liverCase:['肝和脾之间失去协调','肝脾关系失调时的表现','肝气郁结和脾虚有什么联系'],

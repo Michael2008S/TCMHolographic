@@ -137,7 +137,7 @@
       "type": "中药材",
       "name": "桔梗",
       "action": [
-        "go",
+        "herb",
         "herb"
       ]
     },
@@ -166,7 +166,10 @@
       "id": "gc",
       "type": "中药材",
       "name": "甘草",
-      "action": null
+      "action": [
+        "herb",
+        "gc"
+      ]
     },
     {
       "id": "LU",
@@ -421,6 +424,33 @@
       ]
     },
     {
+      "id": "stomachCase",
+      "type": "证候",
+      "name": "胃气上逆",
+      "action": [
+        "case",
+        "stomachCase"
+      ]
+    },
+    {
+      "id": "yangCase",
+      "type": "证候",
+      "name": "脾肾阳虚",
+      "action": [
+        "case",
+        "yangCase"
+      ]
+    },
+    {
+      "id": "fireCase",
+      "type": "证候",
+      "name": "肝火犯肺",
+      "action": [
+        "case",
+        "fireCase"
+      ]
+    },
+    {
       "id": "pain",
       "type": "症状",
       "name": "腹痛"
@@ -473,22 +503,38 @@
     {
       "id": "柴胡",
       "type": "中药材",
-      "name": "柴胡"
+      "name": "柴胡",
+      "action": [
+        "herb",
+        "柴胡"
+      ]
     },
     {
       "id": "茯苓",
       "type": "中药材",
-      "name": "茯苓"
+      "name": "茯苓",
+      "action": [
+        "herb",
+        "茯苓"
+      ]
     },
     {
       "id": "白术",
       "type": "中药材",
-      "name": "白术"
+      "name": "白术",
+      "action": [
+        "herb",
+        "白术"
+      ]
     },
     {
       "id": "当归",
       "type": "中药材",
-      "name": "当归"
+      "name": "当归",
+      "action": [
+        "herb",
+        "当归"
+      ]
     },
     {
       "id": "芍药",
@@ -498,7 +544,11 @@
     {
       "id": "薄荷",
       "type": "中药材",
-      "name": "薄荷"
+      "name": "薄荷",
+      "action": [
+        "herb",
+        "薄荷"
+      ]
     },
     {
       "id": "LU1",
@@ -4481,6 +4531,35 @@
         28,
         "M"
       ]
+    },
+    {
+      "id": "紫苏叶",
+      "type": "中药材",
+      "name": "紫苏叶",
+      "action": [
+        "herb",
+        "紫苏叶"
+      ]
+    },
+    {
+      "id": "belching",
+      "type": "症状",
+      "name": "嗳气"
+    },
+    {
+      "id": "coldPain",
+      "type": "症状",
+      "name": "脘腹冷痛"
+    },
+    {
+      "id": "gastricDown",
+      "type": "病机",
+      "name": "胃失和降"
+    },
+    {
+      "id": "heatLoss",
+      "type": "病机",
+      "name": "温煦不足"
     }
   ],
   "edges": [
@@ -8813,8 +8892,378 @@
       "context": "GV28 · 核对名称与编号，模型位置待审。",
       "domain": "tcm",
       "review": "pending"
+    },
+    {
+      "id": "JG-LU",
+      "from": "gc",
+      "relation": "归经",
+      "to": "LU",
+      "source": "JG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "JG-HT",
+      "from": "gc",
+      "relation": "归经",
+      "to": "HT",
+      "source": "JG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "JG-SP",
+      "from": "gc",
+      "relation": "归经",
+      "to": "SP",
+      "source": "JG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "JG-ST",
+      "from": "gc",
+      "relation": "归经",
+      "to": "ST",
+      "source": "JG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "FL-HT",
+      "from": "茯苓",
+      "relation": "归经",
+      "to": "HT",
+      "source": "FL",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "FL-LU",
+      "from": "茯苓",
+      "relation": "归经",
+      "to": "LU",
+      "source": "FL",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "FL-SP",
+      "from": "茯苓",
+      "relation": "归经",
+      "to": "SP",
+      "source": "FL",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "FL-KI",
+      "from": "茯苓",
+      "relation": "归经",
+      "to": "KI",
+      "source": "FL",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CH-LR",
+      "from": "柴胡",
+      "relation": "归经",
+      "to": "LR",
+      "source": "CH",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CH-GB",
+      "from": "柴胡",
+      "relation": "归经",
+      "to": "GB",
+      "source": "CH",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "DG-LR",
+      "from": "当归",
+      "relation": "归经",
+      "to": "LR",
+      "source": "DG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "DG-HT",
+      "from": "当归",
+      "relation": "归经",
+      "to": "HT",
+      "source": "DG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "DG-SP",
+      "from": "当归",
+      "relation": "归经",
+      "to": "SP",
+      "source": "DG",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "BZ-SP",
+      "from": "白术",
+      "relation": "归经",
+      "to": "SP",
+      "source": "BZ",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "BZ-ST",
+      "from": "白术",
+      "relation": "归经",
+      "to": "ST",
+      "source": "BZ",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "BH-LU",
+      "from": "薄荷",
+      "relation": "归经",
+      "to": "LU",
+      "source": "BH",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "BH-LR",
+      "from": "薄荷",
+      "relation": "归经",
+      "to": "LR",
+      "source": "BH",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "ZS-LU",
+      "from": "紫苏叶",
+      "relation": "归经",
+      "to": "LU",
+      "source": "ZS",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "ZS-SP",
+      "from": "紫苏叶",
+      "relation": "归经",
+      "to": "SP",
+      "source": "ZS",
+      "context": "仅表示传统归经，不能推断药物分布。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE1",
+      "from": "stomachCase",
+      "relation": "涉及",
+      "to": "胃",
+      "source": "stomach",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE2",
+      "from": "gastricDown",
+      "relation": "可伴",
+      "to": "stomachCase",
+      "source": "stomach",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE3",
+      "from": "stomachCase",
+      "relation": "可见",
+      "to": "belching",
+      "source": "belch",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE4",
+      "from": "yangCase",
+      "relation": "涉及",
+      "to": "脾",
+      "source": "warming",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE5",
+      "from": "yangCase",
+      "relation": "涉及",
+      "to": "肾",
+      "source": "warming",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE6",
+      "from": "yangCase",
+      "relation": "病机举例",
+      "to": "heatLoss",
+      "source": "warming",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE7",
+      "from": "yangCase",
+      "relation": "可见",
+      "to": "coldPain",
+      "source": "warming",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE8",
+      "from": "fireCase",
+      "relation": "涉及",
+      "to": "肝",
+      "source": "fire",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE9",
+      "from": "fireCase",
+      "relation": "涉及",
+      "to": "肺",
+      "source": "fire",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE10",
+      "from": "fireCase",
+      "relation": "可伴",
+      "to": "reverse",
+      "source": "fire",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "CASE11",
+      "from": "fireCase",
+      "relation": "可见",
+      "to": "cough",
+      "source": "fire",
+      "context": "仅说明资料中的一种理论解释。",
+      "domain": "tcm",
+      "review": "pending"
     }
   ],
+  "herbs": {
+    "herb": {
+      "name": "桔梗",
+      "codes": [
+        "LU"
+      ],
+      "source": "JG"
+    },
+    "gc": {
+      "name": "甘草",
+      "codes": [
+        "LU",
+        "HT",
+        "SP",
+        "ST"
+      ],
+      "source": "JG"
+    },
+    "茯苓": {
+      "name": "茯苓",
+      "codes": [
+        "HT",
+        "LU",
+        "SP",
+        "KI"
+      ],
+      "source": "FL"
+    },
+    "柴胡": {
+      "name": "柴胡",
+      "codes": [
+        "LR",
+        "GB"
+      ],
+      "source": "CH"
+    },
+    "当归": {
+      "name": "当归",
+      "codes": [
+        "LR",
+        "HT",
+        "SP"
+      ],
+      "source": "DG"
+    },
+    "白术": {
+      "name": "白术",
+      "codes": [
+        "SP",
+        "ST"
+      ],
+      "source": "BZ"
+    },
+    "薄荷": {
+      "name": "薄荷",
+      "codes": [
+        "LU",
+        "LR"
+      ],
+      "source": "BH"
+    },
+    "紫苏叶": {
+      "name": "紫苏叶",
+      "codes": [
+        "LU",
+        "SP"
+      ],
+      "source": "ZS"
+    }
+  },
   "lessons": {
     "liverCase": {
       "title": "肝郁脾虚",
@@ -8925,9 +9374,140 @@
           "心侧光晕提示本例的观察重点。文献以失眠、心悸为例，这些表现也可见于其他情况。"
         ]
       ]
+    },
+    "stomachCase": {
+      "title": "胃气上逆",
+      "targets": [
+        "digestive"
+      ],
+      "colors": [
+        "#f1b36e"
+      ],
+      "sources": [
+        "stomach",
+        "belch"
+      ],
+      "channels": [
+        "ST"
+      ],
+      "normal": [
+        "胃气和降",
+        "蓝线向下表示和降。胃与食管作为方位参照，箭头没有测量胃内容物。"
+      ],
+      "steps": [
+        [
+          "胃失和降",
+          "先看下行箭头缩短，提示和降失常。这里选取反流相关资料中的一种解释。"
+        ],
+        [
+          "胃气上逆",
+          "橙色箭头由胃脘向上展开。注意与肺气上逆的起始区域区别。"
+        ],
+        [
+          "嗳气举例",
+          "上方光圈提示嗳气这一表现。不能据此判断是否患有胃食管反流病。"
+        ]
+      ]
+    },
+    "yangCase": {
+      "title": "脾肾阳虚",
+      "targets": [
+        "spleen",
+        "kidneys"
+      ],
+      "colors": [
+        "#ffc570",
+        "#80baff"
+      ],
+      "sources": [
+        "warming"
+      ],
+      "channels": [
+        "SP",
+        "KI"
+      ],
+      "normal": [
+        "温煦与运化",
+        "暖色弧线联系肾与脾的方位，扇形箭头表示脾的运化功能。"
+      ],
+      "steps": [
+        [
+          "温煦不足",
+          "以五更泻资料为例。由下向上的暖色弧线缩短，表达温煦不足。"
+        ],
+        [
+          "运化失常",
+          "脾侧箭头收短，示意中医所说的运化失常。"
+        ],
+        [
+          "脘腹冷痛",
+          "光圈标出脘腹观察区域。冷痛可出现在这一理论描述中，单凭冷痛不能定证。"
+        ]
+      ]
+    },
+    "fireCase": {
+      "title": "肝火犯肺",
+      "targets": [
+        "liver",
+        "lungs"
+      ],
+      "colors": [
+        "#79c79c",
+        "#7fcdde"
+      ],
+      "sources": [
+        "fire",
+        "lung"
+      ],
+      "channels": [
+        "LR",
+        "LU"
+      ],
+      "normal": [
+        "疏泄与肃降",
+        "绿色弧线表示肝的疏泄，蓝色箭头表示肺的肃降。可暂停比较两种方向。"
+      ],
+      "steps": [
+        [
+          "郁久化火",
+          "选取情志不遂、肝失条达这一例。肝侧光圈表示本步的观察重点。"
+        ],
+        [
+          "肝火犯肺",
+          "橙线联系肝与肺的方位，提示传统理论中的木火刑金。"
+        ],
+        [
+          "肺失肃降",
+          "蓝线收短，上行箭头提示气逆。对照肺气上逆一课，比较咳嗽的不同理论解释。"
+        ]
+      ]
     }
   },
   "sources": {
+    "CH": {
+      "locator": "海南省药物警戒中心 · 柴胡，性味归经段",
+      "url": "https://amr.hainan.gov.cn/himpa/adr/kpxc/202408/t20240829_3722852.html"
+    },
+    "FL": {
+      "locator": "海南省药物警戒中心 · 茯苓，性味归经段",
+      "url": "https://amr.hainan.gov.cn/himpa/adr/kpxc/202504/t20250429_3857574.html"
+    },
+    "BZ": {
+      "locator": "南京中医药大学 · 白术，性味归经段",
+      "url": "https://zwy.njucm.edu.cn/2021/0203/c5052a72601/pagem.htm"
+    },
+    "DG": {
+      "locator": "南京中医药大学 · 当归，性味归经段",
+      "url": "https://zwy.njucm.edu.cn/2020/1026/c4725a67623/page.htm"
+    },
+    "BH": {
+      "locator": "安安网 · 薄荷，性味与归经",
+      "url": "https://www.anan.gov.cn/anan/yydg/202306/5123a5823e5a43e8afda2731ae4a4248.shtml"
+    },
+    "ZS": {
+      "locator": "北京市中医药管理局 · 紫苏的药用价值，紫苏叶段",
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202609/t20260928_4883861.html"
+    },
     "GX": {
       "url": "https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtnzjzlx/jxyhygl/jlsxx/56xsgbbzb/jxdg1/content_26267",
       "locator": "广西中医药大学《经络腧穴学》实验指导，手太阴肺经"
@@ -8979,6 +9559,22 @@
     "RX2": {
       "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17858afa-dcdf-4612-b475-3b6baadfb639",
       "locator": "DailyMed，Armstrong Pharmaceuticals，2026-08-06 版，第 12.1 节"
+    },
+    "stomach": {
+      "locator": "北京市中医药管理局 · 反流病的中医病机举例",
+      "url": "https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1322641.html"
+    },
+    "belch": {
+      "locator": "烟台市政府 · 脾胃虚弱，胃气上逆段",
+      "url": "https://www.yantai.gov.cn/art/2024/3/29/art_92362_3178586.html"
+    },
+    "warming": {
+      "locator": "北京市中医药管理局 · 五更泻中的脾肾阳虚段",
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202101/t20210125_2232358.html"
+    },
+    "fire": {
+      "locator": "北京市中医药管理局 · 鼓楼医院春季咳嗽科普，木火刑金段",
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202004/t20200408_1798084.html"
     },
     "liver": {
       "locator": "北京市中医药管理局 · 五更泻文中肝郁脾虚段",
