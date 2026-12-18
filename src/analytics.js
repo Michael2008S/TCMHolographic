@@ -1,26 +1,24 @@
 import {features} from './analyticsEvents.js'
 import {milestones,trafficGroup} from './analyticsFunnel.js'
 const accepted=new Set(['page_view',...features,...milestones])
-const origin='https://michael2008s.github.io'
-const root='/TCMHolographic/'
-const pages=new Map([[root,'home'],[root+'index.html','home'],[root+'atlas.html','atlas']])
+import {matchSite,primarySite} from './analyticsSites.js'
 export function officialPage(location){
- return location.origin===origin?pages.get(location.pathname):undefined
+ return matchSite(location)?.page
 }
 export const cookiePrefix='guanluo21'
 const ads={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}
-export function pageFields(page){
+export function pageFields(page,base=primarySite){
  return {
    page_title:page==='home'?'观络官网':'观络图谱',
-   page_location:origin+root+(page==='home'?'':'atlas.html'),
+   page_location:base+(page==='home'?'':'atlas.html'),
    page_referrer:'',ignore_referrer:true
  }
 }
 
 // A disposable, empty document keeps the tag's automatic DOM listeners off
 // the app's forms. No remote tag is present before the privacy check succeeds.
-export function createAnalytics(id,allowed,win=window){
- const page=officialPage(win.location)
+export function createAnalytics(id,allowed,win=window,site=matchSite(win.location)){
+ const {page,root,origin,base}=site||{}
  let frame,tag
  const pending=[]
  const ready=()=>page&&win.navigator.onLine&&allowed()
@@ -62,7 +60,7 @@ export function createAnalytics(id,allowed,win=window){
    child.dataLayer=[]
    tag=child.gtag=function(){child.dataLayer.push(arguments)}
    tag('consent','default',ads)
-   const settings={...pageFields(page),send_page_view:false,
+   const settings={...pageFields(page,base),send_page_view:false,
      allow_google_signals:false,allow_ad_personalization_signals:false,
      cookie_domain:'none',cookie_path:root,cookie_prefix:cookiePrefix,
      cookie_expires:90*86400,cookie_flags:'SameSite=Lax;Secure'}
@@ -79,8 +77,8 @@ export function createAnalytics(id,allowed,win=window){
  }
  function emit(name){
    if(!accepted.has(name)||!ready()||!frame)return false
-   const source=name==='page_view'?{traffic_group:trafficGroup(win.document.referrer)}:{}
-   const args=['event',name,{send_to:id,...pageFields(page),...source}]
+   const source=name==='page_view'?{traffic_group:trafficGroup(win.document.referrer,base)}:{}
+   const args=['event',name,{send_to:id,...pageFields(page,base),...source}]
    if(tag)tag(...args)
    else if(pending.length<64)pending.push(args)
    else return false

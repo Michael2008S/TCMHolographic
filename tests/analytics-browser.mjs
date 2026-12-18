@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {features} from '../src/analyticsEvents.js'
 const id='G-TEST123456'
-const base='https://michael2008s.github.io/TCMHolographic/'
+const base='https://atlas.example.org/TCMHolographic/'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']})
 try{
  const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:820}})

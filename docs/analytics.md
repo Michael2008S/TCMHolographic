@@ -2,13 +2,13 @@
 
 ## 配置
 
-只有正式官网 https://michael2008s.github.io/TCMHolographic/ 的首页和 atlas.html 接受统计。下载版、本机服务、其他域名和个人部署默认关闭。构建时使用环境变量，未提供或为空时不嵌入任何统计模块。请使用网站数据流的 G- 衡量 ID，不要输入账号密码、API 密钥或 GTM 容器编号。
+默认不统计。仅构建时明确启用的 HTTPS 站点首页和 atlas.html 接受统计。第三方站点须同时设置自己的 ID 和以逗号分隔的完整站点根地址。域名、端口和子路径均精确匹配，复制到其他站点不会启用。官方 ID 只允许 tools/analytics-config.mjs 中列出的站点。构建时使用环境变量，未提供或为空时不嵌入任何统计模块。请使用网站数据流的 G- 衡量 ID，不要输入账号密码、API 密钥或 GTM 容器编号。
 
 1. 在 [Google Analytics 管理](https://analytics.google.com/) 中为官网创建 GA4 网站数据流，关闭[增强型衡量](https://support.google.com/analytics/answer/9216061?hl=zh-Hans)，尤其是站内搜索、表单、出站点击。保持 Google 信号、广告个性化、用户提供的数据收集和跨域跟踪关闭，不要关联广告目的地。
 2. 在仓库根目录安装依赖后，用自己的 ID 替换下方占位符。统计入口仅注入 release/site 目录下两个业务页面，另生成同源隔离页 ga.html，服务工作线程的缓存版本会随配置变化。静态站点须重新构建和部署才能变更配置。
 
 ```sh
-GUANLUO_GA4_ID=G-XXXXXXXXXX npm run build:site
+GUANLUO_GA4_ID=G-XXXXXXXXXX GUANLUO_GA4_SITES=https://atlas.example.org/,https://mirror.example.org/atlas/ npm run build:site
 ```
 
 观络官方 GitHub Pages 的公开衡量 ID 为 `G-ZGDM9XL78C`。重新发布该站点使用 `GUANLUO_GA4_ID=G-ZGDM9XL78C npm run build:site`，同时部署 ga.html 和 sw.js。验证时应检查真实的 /g/collect 请求及实时报告，确认每个页面只产生一次 page_view，且页面地址不含 ga.html。
@@ -29,7 +29,7 @@ GUANLUO_GA4_ID=G-XXXXXXXXXX npm run build:site
 
 ```sh
 node --test tests/analytics*.test.mjs
-GUANLUO_GA4_ID=G-TEST123456 npm run build:site
+GUANLUO_GA4_ID=G-TEST123456 GUANLUO_GA4_SITES=https://atlas.example.org/TCMHolographic/ npm run build:site
 node tests/analytics-browser.mjs
 ```
 

@@ -10,7 +10,7 @@ test('官网配置缺省关闭，拒绝代码和未知标识，生成的代码�
  for(const value of ['GTM-123456','G-1','G-xxx</script>','G-ONE123\nG-TWO123'])assert.throws(()=>measurementId(value))
  const html='<body>图谱</body></html>'
  assert.equal((await siteAnalytics())(html),html)
- assert.match((await siteAnalytics(id))(html),/G-TEST123456/)
+ assert.match((await siteAnalytics(id,"https://atlas.example.org"))(html),/G-TEST123456/)
 })
 test('仅识别官网两个入口，剔除查询词、片段与来源地址',()=>{
  for(const suffix of ['','index.html','atlas.html']){

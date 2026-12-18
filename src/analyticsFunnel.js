@@ -34,11 +34,11 @@ export function funnel(key,send,storage,now=Date.now){
 }
 
 // Reduce the referrer to an allowlisted category before it reaches the tag.
-export function trafficGroup(referrer){
+export function trafficGroup(referrer,base='https://michael2008s.github.io/TCMHolographic/'){
  if(!referrer)return 'direct'
  try{
    const url=new URL(referrer)
-   if(url.origin==='https://michael2008s.github.io'&&url.pathname.startsWith('/TCMHolographic/'))return 'internal'
+   if(url.href.startsWith(base))return 'internal'
    const host=url.hostname
    if(/(^|\.)github\.com$/.test(host))return 'github'
    if(/(^|\.)(google\.(com|com\.hk|com\.tw|co\.jp|co\.uk|cn)|bing\.com|baidu\.com|duckduckgo\.com)$/.test(host))return 'search'

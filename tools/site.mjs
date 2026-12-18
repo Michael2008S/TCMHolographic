@@ -1,7 +1,7 @@
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {siteAnalytics} from './site-analytics.mjs'
-const withAnalytics=await siteAnalytics(process.env.GUANLUO_GA4_ID)
+const withAnalytics=await siteAnalytics(process.env.GUANLUO_GA4_ID,process.env.GUANLUO_GA4_SITES)
 const out='release/site/'
 await mkdir(out,{recursive:true})
 const read=f=>readFile(f,'utf8')

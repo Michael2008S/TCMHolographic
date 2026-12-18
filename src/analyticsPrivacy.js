@@ -1,11 +1,11 @@
 import {cookiePrefix} from './analytics.js'
 
-export function clearCookies(doc=document){
+export function clearCookies(doc=document,root='/TCMHolographic/'){
  try{
    for(const pair of doc.cookie.split(';')){
      const name=pair.trim().split('=')[0]
      if(!name.startsWith(cookiePrefix)||!/^[\w-]+$/.test(name))continue
-     for(const path of ['/TCMHolographic/','/TCMHolographic','/']){
+     for(const path of new Set([root,root.slice(0,-1)||'/'])){
        doc.cookie=name+'=; Max-Age=0; Path='+path+'; Secure; SameSite=Lax'
      }
    }
@@ -24,7 +24,7 @@ export function privacySettings(key,onChange){
  #installation #gaPrivacy p{font-size:13px;line-height:1.6;margin:8px 0}
  </style>
  <button type="button" id="gaSettings" role="switch" aria-label="访问统计" aria-describedby="gaNotice gaStatus"><span>隐私设置 · 访问统计</span><strong></strong></button>
- <p id="gaNotice">官网使用 Google Analytics 和统计 Cookie 了解访问量、功能使用和回访。Google 可获取设备、浏览器和网络信息。统计不包含提问原文、语音、病情或足迹详情。关闭后仍可使用全部功能。</p>
+ <p id="gaNotice">此应用使用 Google Analytics 和统计 Cookie 了解访问量、功能使用和回访。Google 可获取设备、浏览器和网络信息。统计不包含提问原文、语音、病情或足迹详情。关闭后仍可使用全部功能。</p>
  <p id="gaStatus" role="status"></p>`
  document.querySelector('#installation footer').before(panel)
  document.getElementById('installAtlas').title='安装、离线与隐私设置'
