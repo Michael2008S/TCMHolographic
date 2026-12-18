@@ -120,10 +120,12 @@ try{
  if(check('direct')){
    await click('#teacherBtn')
    await ask('演示肺经')
-   await wait(800)
+   await p.waitForFunction(()=>Number(document.querySelector('#seek').value)>0)
    await ask('暂停演示')
    const pos=Number(await p.inputValue('#seek'))
    assert(pos>0)
+   await wait(200)
+   assert.equal(Number(await p.inputValue('#seek')),pos)
    await ask('这里为什么分开？')
    assert.match(await p.innerText('#transcript'),/腕后分出/)
    await ask('看看心脏')
