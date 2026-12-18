@@ -386,5 +386,5 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
  toggle.onclick=()=>active?close():open()
  $('exitClass').onclick=close
  $('clearClass').onclick=reset
- return {study,ask,close,interrupt:leave,stopMic:voice.stopMic,get active(){return active},get following(){return following}}
+ return {study,voice,ask,close,interrupt:leave,stopMic:voice.stopMic,get active(){return active},get following(){return following}}
 }

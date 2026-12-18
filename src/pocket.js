@@ -168,7 +168,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
   if(plan.length){
     const box=add(out,'div','')
     box.className='planCard'
-    cancelPlan=planCard(add,box,plan,steps=>{modal.close();playPlan(steps)})
+    cancelPlan=planCard(add,box,plan,(steps,sound)=>{modal.close();playPlan(steps,sound)})
     if(demoOnly){
       const focus=conceptId(plan[0])
       prior=focus?answer(nodes.get(focus).name):null

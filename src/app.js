@@ -989,6 +989,7 @@ commandPanel(action=>{
 },()=>{guide.stop();tutor.interrupt();tutor.stopMic()})
 let directing=false
 const showcase=projector({
+ voice:tutor.voice,
  enter(step){
    directing=true
    try{
@@ -1031,7 +1032,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')showcase.stop()
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('projectPause').click()}
 },true)
-setupPocket({playPlan:steps=>showcase.start(steps),openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+setupPocket({playPlan:(steps,sound)=>showcase.start(steps,{sound}),openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{

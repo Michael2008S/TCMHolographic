@@ -42,7 +42,10 @@
     <button id="commandBtn" data-icon="mic" aria-label="语音控制人体" title="语音控制人体"></button><button id="reset" data-icon="home" title="恢复正面视角"></button>
   </div>
   <section id="projection" hidden aria-label="三维分镜">
-    <strong id="projectTitle" aria-live="polite"></strong><small id="projectNote"></small>
+    <div class="projectHead"><strong id="projectTitle" aria-live="polite"></strong><button id="projectSound" aria-pressed="false">听讲解</button></div>
+    <p id="projectLine"></p>
+    <small id="projectNote"></small>
+    <input id="projectSeek" type="range" min="0" max="1000" value="0" aria-label="当前镜头进度">
     <div><button id="projectPrev">上一步</button><button id="projectPause">暂停</button><button id="projectNext">下一步</button><button id="projectStop">退出</button></div>
   </section>
   <div id="vitals" hidden><button id="pulse"></button><b id="airPhase"></b><i id="heartPhase" aria-hidden="true">♥</i><button id="slowPulse" aria-label="半速演示" aria-pressed="false">1×</button><span>节律示意</span></div>

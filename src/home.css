@@ -314,3 +314,20 @@ body:not(.focusViewer) #linkFocus{display:none}
 .planCard details{margin-top:10px}
 .planCard summary{cursor:pointer;color:var(--jade);padding:8px 0}
 .planCard button:disabled{opacity:.5}
+#projection{width:min(calc(100% - 24px),480px);text-align:left;padding:10px 14px;bottom:max(12px,env(safe-area-inset-bottom))}
+#projection .projectHead{align-items:center;justify-content:space-between}
+#projectTitle{font-size:15px}
+#projection .projectHead button{flex:none;min-height:36px;height:auto;padding:0 10px;font-size:13px;color:var(--jade)}
+#projection .projectHead button[aria-pressed=true]{color:#ffe1a2;background:#443423}
+#projection #projectLine{margin:5px 0;line-height:1.5;font-size:15px;max-height:4.5em;overflow:auto;color:#f3faf9;min-height:1.5em}
+#projection #projectNote{margin:0;font-size:11px;line-height:1.4}
+#projectSeek{width:100%;height:24px;display:block;margin:3px 0 5px;accent-color:var(--jade);touch-action:none;cursor:pointer}
+#projection #projectPause{background:var(--jade);color:#08292c}
+#pocket #voicePlan{color:#ffe1a2;border-color:#786b49}
+@media(max-height:500px){
+ #projection{bottom:6px;padding:5px 12px}
+ #projection #projectNote{display:none}
+ #projection #projectLine{max-height:2.9em;margin:2px 0;font-size:13px}
+ #projectSeek{height:18px;margin:0}
+ #projection button{height:36px}
+}

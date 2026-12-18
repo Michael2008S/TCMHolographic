@@ -65,55 +65,118 @@ export function storyboard(raw,context){
  return steps
 }
 
-export function projector({enter,draw,leave,toggle}){
+// Short, source-bound cues. Never render arbitrary model output or read a
+// private query aloud. A cue may finish late, in which case its frame waits.
+export function cues({kind,id,axis}){
+ if(kind==='route'){
+   const r=channels[id]
+   return [[0,r.name+'，从图中的'+r.points[0].name+'看起。'],[.27,r.summary],[.8,'沿体表标记看向'+r.points.at(-1).name+'。']]
+ }
+ if(kind==='slice')return [[0,'沿'+({x:'左右',y:'上下',z:'前后'})[axis||'z']+'方向切入，观察金色切缘。'],[.55,'这里只显示已有模型表面，空白处不代表真实空腔。']]
+ if(kind==='point'){
+   const p=nodes.get(id),[,code,i]=p.action
+   return [[0,p.name+'，图中位于'+channels[code].name+'的第'+(i+1)+'个标记。'],[.6,'位置为待复核示意，仅供观察。']]
+ }
+ const guide={
+   lungs:'从气道向两侧看。肺的外形是估算轮廓。',
+   chest:'比较两侧肺轮廓、心脏与膈肌的运动。',
+   heart:'观察心脏的外形和节律示意。'
+ }
+ return [[0,guide[id]||'现在单独观察'+names[id]+'。可拖动人体换一个角度。']]
+}
+export function projector({enter,draw,leave,toggle,voice}){
  const $=id=>document.getElementById(id)
- const bar=$('projection')
- let steps=[],i=0,elapsed=0,paused=false
+ const bar=$('projection'),range=$('projectSeek'),line=$('projectLine'),soundBtn=$('projectSound')
+ let steps=[],i=0,t=0,paused=false,sound=false
+ let script=[],cue=-1,reading=false,serial=0
+ function hush(){
+   serial++;reading=false;voice.stop()
+ }
+ function narrate(){
+   hush()
+   const token=serial
+   const text=script[cue][1]
+   line.textContent=text
+   if(!sound||paused)return
+   reading=true
+   voice.speak(text,{
+     caption:(sentence,index,silent)=>{
+       if(serial===token)line.textContent=(silent?'仅字幕 · ':'')+sentence
+     },
+     done(){if(serial===token)reading=false}
+   })
+ }
  function stop(){
    if(!steps.length)return
+   hush()
    steps=[];bar.hidden=true
    document.body.classList.remove('projecting')
    leave()
  }
  function pause(value){
+   if(!steps.length)return
    paused=value
    $('projectPause').textContent=value?'继续':'暂停'
    toggle(value)
+   if(paused)hush()
+   else narrate()
  }
- function jump(index){
+ function position(next){
+   t=Math.min(1,Math.max(0,next))
+   draw(steps[i],t)
+   range.value=Math.round(t*1000)
+   const index=script.reduce((n,[at],j)=>at<=t?j:n,0)
+   if(cue!==index){cue=index;narrate()}
+ }
+ function jump(index,progress=0){
    if(index>=steps.length)return stop()
-   i=index;elapsed=0
+   hush()
+   i=Math.max(0,index)
    const s=steps[i]
+   script=cues(s);cue=-1
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
    $('projectNote').textContent=s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
    $('projectPrev').disabled=!i
    $('projectNext').textContent=i===steps.length-1?'完成':'下一步'
    enter(s)
-   draw(s,0)
-   pause(paused)
+   $('projectPause').textContent=paused?'继续':'暂停'
+   toggle(paused)
+   position(progress)
  }
- $('projectPrev').onclick=()=>jump(Math.max(i-1,0))
+ function setSound(on){
+   sound=!!on
+   soundBtn.textContent=sound?'关讲解':'听讲解'
+   soundBtn.setAttribute('aria-pressed',String(sound))
+ }
+ $('projectPrev').onclick=()=>jump(i-1)
  $('projectNext').onclick=()=>jump(i+1)
  $('projectPause').onclick=()=>pause(!paused)
  $('projectStop').onclick=stop
+ soundBtn.onclick=()=>{setSound(!sound);narrate()}
+ range.oninput=()=>{pause(true);position(+range.value/1000)}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)})
+ window.addEventListener('pagehide',()=>pause(true))
  return {
    get active(){return steps.length>0},
    get paused(){return this.active&&paused},
-   start(list){
+   get current(){return steps[i]},
+   get sound(){return sound},
+   snapshot:()=>({steps:steps.map(s=>({...s})),index:i,t,sound}),
+   start(list,options={}){
      if(!list.length)return
      steps=list;bar.hidden=false
      document.body.classList.add('projecting')
-     paused=matchMedia('(prefers-reduced-motion: reduce)').matches
-     jump(0)
+     paused=!!options.paused||matchMedia('(prefers-reduced-motion: reduce)').matches
+     setSound(options.sound)
+     jump(options.index||0,options.t||0)
    },
-   stop,
+   stop,pause,jump,
    tick(dt){
      if(!steps.length||paused||document.hidden)return
-     const s=steps[i]
-     elapsed+=dt
-     const t=elapsed/(s.seconds??(s.kind==='route'?10:5))
-     draw(s,Math.min(t,1))
-     if(t>=1)jump(i+1)
+     const s=steps[i],next=t+dt/(s.seconds??(s.kind==='route'?10:5))
+     if(reading&&next>=(script[cue+1]?.[0]??1))return
+     position(next)
+     if(t>=1&&!reading)jump(i+1)
    }
  }
 }

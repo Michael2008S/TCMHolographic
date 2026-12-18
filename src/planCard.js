@@ -13,6 +13,7 @@ export function planCard(add,box,base,play){
  draw()
  const launch=add(box,'button','播放三维演示',()=>play(steps))
  launch.id='playPlan'
+ add(box,'button','听语音导览',()=>play(steps,true)).id='voicePlan'
  const buttons=[]
  function cancel(){
    job?.abort()
