@@ -224,3 +224,9 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 .focusViewer #cinema button{min-width:38px;height:42px}
 @media(max-width:390px){.focusViewer #routeNumber{display:none}}
 @media(max-height:480px){.focusViewer #cinema{bottom:62px}}
+#guideVoice{position:absolute;right:12px;top:70px;min-height:44px;padding:0 12px;border:1px solid #497976;border-radius:24px;background:#0c232bd9;color:var(--jade)}
+.focusViewer #guideVoice{top:120px}
+#guideVoice[aria-pressed=true]{background:var(--jade);color:#092b30}
+#guideCaption{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:120px;width:min(78%,430px);padding:8px 14px;color:white;border-radius:14px;background:#061417ea;pointer-events:none;text-align:center}
+.focusViewer #guideCaption{bottom:147px}
+#viewer:has(#closeViews:not([hidden])) #guideCaption{bottom:62px}

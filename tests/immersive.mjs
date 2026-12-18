@@ -3,6 +3,12 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
  const p=await browser.newPage({...devices[process.env.DEVICE||'iPhone 13'],deviceScaleFactor:1})
+ await p.addInitScript(()=>{
+  window.spoken=[]
+  const synth={addEventListener(){},removeEventListener(){},getVoices:()=>[{lang:'zh-CN',localService:false},{lang:'zh-CN',localService:true}],speak:u=>window.spoken.push([u.text,u.voice.localService]),cancel:()=>window.spoken.push('stop')}
+  Object.defineProperty(window,'speechSynthesis',{value:synth})
+  window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
+ })
  const errors=[]
  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
  p.setDefaultTimeout(12000)
@@ -38,7 +44,12 @@ try{
  await p.waitForSelector('#leaveFocus')
  assert.equal(await p.inputValue('#routePicker'),'LU')
  assert.equal(await p.locator('#routePicker option').count(),12)
+ await tap('#guideVoice')
+ assert.match(await p.innerText('#guideCaption'),/肺经/)
+ assert.deepEqual(await p.evaluate(()=>window.spoken.at(-1)),['手太阴肺经。',true])
  await tap('#nextRoute')
+ assert.match(await p.innerText('#guideCaption'),/大肠经/)
+ assert(await p.evaluate(()=>window.spoken.includes('stop')))
  assert.equal(await p.inputValue('#routePicker'),'LI')
  await p.selectOption('#routePicker','ST')
  await wait(600)
@@ -46,6 +57,12 @@ try{
  await tap('#leaveFocus')
  assert.equal(await p.getAttribute('#play','aria-label'),'播放循行')
  console.log('fullscreen tour OK')
+ await p.evaluate(()=>window.speechSynthesis.getVoices=()=>[])
+ await tap('#guideVoice')
+ assert.match(await p.innerText('#guideCaption'),/仅字幕.*胃经/)
+ await tap('#guideVoice')
+ assert(!await p.isVisible('#guideCaption'))
+ console.log('speech handoff and caption fallback OK')
  // next
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
