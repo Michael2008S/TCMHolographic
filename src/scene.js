@@ -41,6 +41,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
   body.visible=false
   const setAnatomy=anatomy(scene)
   const organs=await createOrgans(scene)
+  body.material.uniforms.section.value=organs.plane
   const tex=spriteTexture()
   const simulate=createSimulation(scene,tex)
   const flows=Object.fromEntries(['spread','sink','reverse','branch'].map(k=>[k,flow(k,tex,body)]))

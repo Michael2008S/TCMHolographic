@@ -8,6 +8,10 @@ export function anatomyPanel(l) {
  const rows=catalog.map(([key,name,color])=>'<button class="tissue" data-organ="'+key+'" aria-pressed="'+keys.includes(key)+'"><i style="background:'+color+'"></i>'+name+'</button>').join('')
  return {title,html:'<div class="atlasTabs">'+pills+'</div><div class="heroRow"><h3>'+title+'</h3><button id="mix" aria-pressed="'+l.mix+'">'+(l.mix?'多选已开':'多选叠加')+'</button></div>'+
  (keys.every(k=>['hands','palm','feet','sole'].includes(k))?'<button id="changeSide" class="atlasLink related">人体'+(l.closeSide==='R'?'右':'左')+'侧特写　⇄　切换侧别</button>':'')+
+ `<section class="sliceBox"><button id="sliceBtn" aria-pressed="${!!l.slice}">${l.slice?'退出剖面':'局部剖面'}</button>
+ ${l.slice?`<select id="sliceAxis" aria-label="剖面方向">${[['z','冠状 · 前后'],['x','矢状 · 左右'],['y','横断 · 上下']].map(([k,name])=>`<option value="${k}" ${k===l.slice.axis?'selected':''}>${name}</option>`).join('')}</select>
+ <label>切入<input id="sliceDepth" type="range" min="0" max="98" value="${l.slice.depth}"><output>${l.slice.depth}%</output></label>
+ <small>金色标出模型切缘。仅显示已有表面，空白处不代表真实空腔。</small>`:'<small>沿三个方向切开当前图层</small>'}</section>`+
  '<p class="note">'+(keys.some(k=>['armFlow','legFlow','arteries','veins'].includes(k))?'仅选取部分血管段，各段独立显示。':'')+(keys.includes('lungs')?'肺外形为估算轮廓。':'')+(keys.includes('nerves')?'仅含视神经、视交叉等局部结构。':'')+(l.mix?'点选下方结构可增减图层。':'点选模型内的结构或下方名称可单独查看。')+'跨模型配准待复核。</p>'+
  '<label class="fadeLabel">体表透明度<input id="opacity" type="range" min="0" max="100" value="'+Math.round(100-100*l.opacity)+'"><span>'+Math.round(100-100*l.opacity)+'%</span></label>'+
  '<div class="tissues">'+rows+'</div>'}

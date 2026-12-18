@@ -28,6 +28,7 @@ export const entries=Object.fromEntries(catalog.map(([id,label,color,link])=>[id
 export async function createOrgans(scene){
  const decoded=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
  const root=new T.Group(), parts={}
+ const plane=new T.Vector4(0,0,0,-1)
  scene.add(root)
  for(const [id,label,tint] of catalog){
    const data=base.groups[id]?packed:new Uint8Array(decoded)
@@ -39,22 +40,34 @@ export async function createOrgans(scene){
    geometry.computeVertexNormals()
    geometry.computeBoundingBox()
    const mat=new T.ShaderMaterial({
-     uniforms:{tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
+     uniforms:{section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
      transparent:true,side:T.DoubleSide,forceSinglePass:true,
-     vertexShader:'varying vec3 N;void main(){N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-     fragmentShader:`varying vec3 N;uniform vec3 tint;uniform float alpha;
+     vertexShader:'varying vec3 N,world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+     fragmentShader:`varying vec3 N,world;uniform vec4 section;uniform vec3 tint;uniform float alpha;
       void main(){
+        float dist=dot(section,vec4(world,1.));
+        float border=1.-smoothstep(.0004,.001+fwidth(dist),abs(dist));
+        if(dist>0.)discard;
         vec3 n=normalize(N);
         if(n.z<0.)n=-n;
         float d=max(0.,dot(n,normalize(vec3(-.55,.72,.62))));
         float s=pow(max(0.,dot(n,normalize(vec3(-.23,.65,.95)))),22.);
         float edge=pow(1.-clamp(n.z,0.,1.),2.);
-        gl_FragColor=vec4(tint*(.44+.57*d)+s*.15+vec3(.21,.32,.32)*edge,alpha);
+        vec3 shade=tint*(.44+.57*d)+s*.15+vec3(.21,.32,.32)*edge;
+        if(length(section.xyz)>.5&&!gl_FrontFacing)shade*=.66;
+        gl_FragColor=vec4(mix(shade,vec3(1.,.84,.5),border),max(border,alpha));
       }`
    })
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
  function update(mode,l){
+   plane.set(0,0,0,-1)
+   if(mode==='anatomy'&&l.slice&&!l.xray){
+     const {axis,depth}=l.slice,box=new T.Box3()
+     for(const key of l.selected)box.union(bounds(key))
+     plane[axis]=1
+     plane.w=-T.MathUtils.lerp(box.max[axis],box.min[axis],depth/100)
+   }
    const live=mode==='vitals'
    const link=mode==='relations'||mode==='simulation'
    root.visible=!!l.xray||live||link||mode==='anatomy'||!!l.overlay
@@ -76,7 +89,7 @@ export async function createOrgans(scene){
     return parts[id]?.geometry.boundingBox.clone()
  }
  function hit(ray){
-   return ray.intersectObjects(root.children.filter(m=>m.visible),false)[0]?.object.name
+   return ray.intersectObjects(root.children.filter(m=>m.visible),false).find(({point:p})=>p.x*plane.x+p.y*plane.y+p.z*plane.z+plane.w<=0)?.object.name
  }
  // Pivots are derived from the registered meshes, not the scene origin.
  const animated=['lungs','diaphragm','heart','ribs'].map(id=>{
@@ -99,5 +112,5 @@ export async function createOrgans(scene){
      }
    }
  }
- return {update,bounds,hit,motion}
+ return {update,bounds,hit,motion,plane}
 }

@@ -247,11 +247,27 @@ function paintAnatomy(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
   $('opacity').oninput=e=>{layers.opacity=1-e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';sync()}
   if($('changeSide'))$('changeSide').onclick=()=>{layers.closeSide=layers.closeSide==='R'?'L':'R';dissect(layers.selected,layers.closeup)}
+  $('sliceBtn').onclick=()=>{
+    layers.xray=null
+    layers.slice=layers.slice?null:{axis:'z',depth:45}
+    paintAnatomy();sync()
+  }
+  if(layers.slice){
+    $('sliceAxis').onchange=e=>{layers.slice.axis=e.target.value;sync()}
+    $('sliceDepth').oninput=e=>{
+      layers.slice.depth=+e.target.value
+      e.target.nextElementSibling.textContent=e.target.value+'%'
+      sync()
+    }
+  }
   $('mix').onclick=()=>{layers.mix=!layers.mix;paintAnatomy()}
 }
 function toast(text){
   clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text
   toastTimer=setTimeout(()=>$('toast').hidden=true,2800)
+}
+function clearSlice(){
+  if(layers.slice){layers.slice=null;paintAnatomy()}
 }
 function toggleLayers(on){
   $('layers').hidden=!on;$('layerBtn').setAttribute('aria-expanded',String(on))
@@ -259,7 +275,7 @@ function toggleLayers(on){
     if(layers.overlay){layers.overlay=null;showContent();sync()}
     $('layers').innerHTML='<h3>显示图层</h3>'+layersMenu.map(([id,name])=>'<label>'+name+'<input type="checkbox" data-layer="'+id+'" '+(layers[id]?'checked':'')+'></label>').join('')+
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
-    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;sync()})
+    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync()})
     $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
     $('skin').oninput=e=>{layers.skin=e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+'%';sync()}
   }
@@ -423,6 +439,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  layers.slice=null
   walks.leave()
   if(key!=='simulation')sandbox.leave()
   if(frame)sheet.reset()
@@ -903,6 +920,7 @@ commandPanel(action=>{
  if(action==='resume'){if(!playing&&!$('motion').hidden)togglePlay();return}
  if(action==='prev'||action==='next')return playThrough(route[action].id)
  if(!['all','route','anatomy'].includes(card.action))landing.home()
+ clearSlice()
  layers.xray=action==='关闭'?null:levels(action==='透视'?'综合透视':action)
  sync()
 },()=>{guide.stop();tutor.interrupt();tutor.stopMic()})

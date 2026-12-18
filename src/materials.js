@@ -14,10 +14,11 @@ export function skin(){
       p.y+=breath*ribs*.003;
       n=normalMatrix*normal;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-    }`,transparent:true,depthWrite:true,uniforms:{alpha:{value:1},full:{value:0},breath:{value:0},glass:{value:0}},
+    }`,transparent:true,depthWrite:true,uniforms:{section:{value:new T.Vector4(0,0,0,-1)},alpha:{value:1},full:{value:0},breath:{value:0},glass:{value:0}},
     fragmentShader:`
-    varying vec3 n,p;uniform float alpha,full,glass;
+    varying vec3 n,p;uniform float alpha,full,glass;uniform vec4 section;
     void main(){
+      if(dot(section,vec4(p,1.))>0.)discard;
       vec3 N=normalize(n);
       float f=1.-clamp(N.z,0.,1.);
       float a=max(dot(N,normalize(vec3(-.65,.86,.38))),0.);
