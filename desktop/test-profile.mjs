@@ -34,9 +34,8 @@ async function check(before){
  const args=['--user-data-dir='+profile]
  // Only the disposable VMs need an explicit renderer. Never modify an
  // installed application's defaults or turn off its renderer sandbox.
- if(process.env.GITHUB_ACTIONS==='true'){
-   if(process.platform==='linux')args.push('--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader')
-   if(process.platform==='darwin'&&process.env.GUANLUO_TEST_GL==='gl')args.push('--use-gl=angle','--use-angle=gl','--ignore-gpu-blocklist')
+ if(process.env.GITHUB_ACTIONS==='true'&&process.platform==='linux'){
+   args.push('--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader')
  }
  const app=await _electron.launch({executablePath:resolve(exe),args,timeout:120000})
  try{

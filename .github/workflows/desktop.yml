@@ -45,7 +45,7 @@ jobs:
         run: bash desktop/test-linux.sh
       - if: runner.os == 'macOS'
         shell: bash
-        run: bash desktop/test-mac.sh
+        run: bash desktop/test-mac.sh ${{ matrix.arch }}
       - name: Collect only the tested installer and its build record
         run: node desktop/collect.mjs
       - uses: actions/upload-artifact@v4
@@ -55,3 +55,25 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+  intel-render:
+    name: Intel package rendering and preferences on Rosetta
+    needs: installation
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          architecture: arm64
+      - run: test "$(uname -m)" = arm64 && arch -x86_64 /usr/bin/true
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: GuanLuo-darwin-x64-${{ github.sha }}
+          path: release/darwin-x64/
+      - run: node desktop/test-installed.mjs --verify-transfer
+      - run: bash desktop/test-mac.sh x64
