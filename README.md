@@ -59,7 +59,8 @@
 | 使用方式 | 启动方法 | 本机 AI |
 | --- | --- | --- |
 | 便携网页 | 解压，双击「打开观络.html」，建议 Chrome 并启用 WebGL 2 | 离线图谱、检索、字幕和本机朗读 |
-| Windows x64 | 运行预览版 `*-setup.exe`，从开始菜单打开 | 可选下载或离线导入指定 Qwen3 权重 |
+| Windows x64 / ARM64 | 按系统类型运行预览版 `*-setup.exe`，从开始菜单打开 | 可选下载或离线导入指定 Qwen3 权重 |
+| Linux x64 / ARM64 | Debian 系发行版按处理器选择 `.deb`，安装后打开「观络」 | 可选下载或导入指定 Qwen3 权重 |
 | Mac | 选择 Apple 芯片或 Intel 对应的 `.pkg`，安装后从应用程序打开 | 同上，部分 Mac 可选原生听写 |
 | 源码 | 执行 `npm ci`、`npm run build`，打开 [dist/index.html](./dist/index.html) 或运行 `npm start` | 使用服务模式并独立安装推理依赖 |
 

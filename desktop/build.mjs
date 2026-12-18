@@ -15,7 +15,7 @@ import sums from './node_modules/electron/checksums.json' with {type:'json'}
 
 const [os=process.platform,arch=process.arch]=process.argv.slice(2)
 const mac=os==='darwin'
-const {format,voice:voiceNative,artifact}=desktopTarget(os,arch)
+const {format,platform,voice:voiceNative,artifact}=desktopTarget(os,arch)
 const root=resolve('.work/desktop-'+os+'-'+arch),service=join(root,'service'),app=join(root,'app'),output=resolve('release/'+os+'-'+arch)
 const version=deps.dependencies.electron
 const zipName='electron-v'+version+'-'+os+'-'+arch+'.zip'
@@ -26,7 +26,7 @@ await rm(root,{recursive:true,force:true})
 await mkdir(app,{recursive:true})
 await mkdir(service,{recursive:true})
 const info=await stageService(service)
-const meta={guanluoBuild:info.id,name:'guanluo',productName:'观络',version:pkg.version,description:'三维中医人体图谱 · 待审预览',author:'GuanLuo contributors',main:'main.cjs',license:'Apache-2.0'}
+const meta={guanluoBuild:info.id,name:'guanluo',productName:'观络',homepage:'https://github.com/Michael2008S/TCMHolographic',version:pkg.version,description:'三维中医人体图谱 · 待审预览',author:'GuanLuo contributors',main:'main.cjs',license:'Apache-2.0'}
 meta.stats=await stageStats(app,os,process.env.GUANLUO_DESKTOP_GA4_ID)
 await writeFile(join(app,'package.json'),JSON.stringify(meta))
 await cp('desktop/main.cjs',join(app,'main.cjs'))
@@ -55,7 +55,7 @@ if(mac&&arch===process.arch&&process.platform==='darwin'){
  for(const name of ['match','dictate','graph-vectors.json'])if(existsSync('.work/'+name))await add('.work/'+name)
 }
 process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
-const target=mac?Platform.MAC:Platform.WINDOWS
+const target={mac:Platform.MAC,win:Platform.WINDOWS,linux:Platform.LINUX}[platform]
 const config={
  appId:'org.guanluo.atlas',productName:'观络',electronVersion:version,
  ...(existsSync(archive)?{electronDist:archive}:{}),
@@ -68,6 +68,7 @@ const config={
  },
  npmRebuild:false,asar:true,compression:'normal',
  mac:{identity:null,category:'public.app-category.education',extendInfo:{GuanluoBuild:info.id,NSMicrophoneUsageDescription:'仅在主动开启本机语音输入时使用麦克风。'}},
+ linux:{executableName:'guanluo',category:'Education',maintainer:'GuanLuo contributors',artifactName:artifact},
  win:{signExecutable:false,executableName:'GuanLuo'},
  nsis:{oneClick:true,perMachine:false,runAfterFinish:false,artifactName:artifact,shortcutName:'观络',deleteAppDataOnUninstall:false}
 }
