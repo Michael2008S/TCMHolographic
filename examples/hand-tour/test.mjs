@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {fileURLToPath} from 'node:url'
+const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']})
+try {
+  const page=await browser.newPage({viewport:{width:1280,height:800},offline:true})
+  const problems=[]
+  page.on('pageerror',err=>problems.push(err.message))
+  page.on('console',msg=>{if(msg.type()==='error') console.error(msg.text().slice(0,250))})
+  page.on('request',req=>{if(/^https?:/.test(req.url()))problems.push(req.url().slice(0,150))})
+  await page.goto(new URL('../../dist/hand-tour.html',import.meta.url).href)
+  await page.waitForSelector('#start:enabled',{timeout:8000})
+  const capture=name=>page.screenshot({path:fileURLToPath(new URL('../../dist/'+name+'.png',import.meta.url))})
+  await page.waitForTimeout(550)
+  await capture('hero')
+  const start=page.locator('#start')
+  await start.click()
+  await page.waitForFunction(()=>Number(document.querySelector('#bar').value)>.4)
+  await page.mouse.move(860,350)
+  await page.mouse.down()
+  await page.mouse.move(960,370,{steps:4})
+  await page.mouse.up()
+  assert.equal(await start.textContent(),'继续演示')
+  const stopped=await page.inputValue('#bar')
+  await page.waitForTimeout(300)
+  assert.equal(await page.inputValue('#bar'),stopped)
+  await start.click()
+  await page.waitForFunction(t=>Number(document.querySelector('#bar').value)>t,Number(stopped))
+  await page.click('#more')
+  assert.ok(await page.isVisible('dialog'))
+  assert.equal(await start.textContent(),'继续演示')
+  await page.click('#close')
+  for(let i=0;i<4;i++){
+    const b=page.locator('#segments button').nth(i)
+    await b.click()
+    assert.equal(await b.getAttribute('aria-current'),'true')
+    assert.equal(await page.isVisible('#fork'),i===3)
+    assert.equal(await page.isVisible('#tip'),i>=2)
+    await capture('step'+i)
+  }
+  await start.click()
+  await page.waitForSelector('#start:not(.playing)',{timeout:4000})
+  assert.equal(await start.textContent(),'再看一遍')
+  await page.focus('#bar')
+  await page.keyboard.press('Home')
+  assert.equal(await start.textContent(),'看 30 秒演示')
+  await page.locator('#bar').blur()
+  await start.click()
+  for (const second of [3,8,11,13,18,24,28]){
+    await page.waitForFunction(t=>Number(document.querySelector('#bar').value)>=t,second)
+    assert.equal(await page.textContent('#start'),'暂停演示')
+    await capture('time'+second)
+  }
+  await page.waitForSelector('#start:not(.playing)',{timeout:5000})
+  assert.equal(await start.textContent(),'再看一遍')
+  assert.deepEqual(problems,[])
+  console.log('Offline OK',process.platform,process.arch,await page.textContent('#voice'))
+}finally{await browser.close()}

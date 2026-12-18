@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>观络 · 肺经的两条路线</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--jade:#8ce5cf;--gold:#ffd292;--soft:#afc7c8;--song:"Songti SC","STSong",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#061318;color:#f3f1e9;font:15px/1.6 "PingFang SC",sans-serif}
+button,input{color:inherit;cursor:pointer;font:inherit}
+button{background:none;border:none;padding:0;white-space:nowrap}
+button:hover,button[aria-pressed=true]{color:var(--jade)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{isolation:isolate;position:relative;height:100dvh;min-height:620px;overflow:hidden;background:radial-gradient(ellipse 48% 72% at 66% 46%,#193f43,#0c2028 60%,transparent)}
+header,section,footer{position:absolute;z-index:2}
+header{display:flex;align-items:center;gap:25px;inset:0 4.5% auto;height:90px;color:var(--soft)}
+.brand{display:flex;align-items:center;gap:12px;font:700 28px var(--song);letter-spacing:.16em;color:#fff9e8}
+header span{border-left:1px solid #426265;padding-left:23px;font-size:13px;letter-spacing:.24em}
+#voice{margin-left:auto}
+header button{font-size:14px;display:flex;align-items:center;gap:7px}
+figure{position:absolute;inset:0;margin:0}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+figure:before{content:"";position:absolute;left:65%;top:46%;transform:translate(-50%,-50%);width:min(59vw,77vh);aspect-ratio:1;border:1px solid #85d4c524;border-radius:50%;box-shadow:0 0 0 42px #7cdcca05,inset 0 0 50px #a6efe806}
+figure:after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(90deg,#061318 3%,#061318ed 19%,transparent 44%),linear-gradient(#061318 0%,transparent 19%,transparent 70%,#061318ef 89%)}
+.tag{position:absolute;transform:translateY(-50%);color:var(--gold);font-size:14px;display:flex;align-items:center;gap:9px;z-index:1;pointer-events:none;white-space:nowrap;letter-spacing:2px;text-shadow:0 0 5px #031015}
+.tag:before{content:'';width:clamp(18px,3vw,65px);height:1px;background:currentColor}
+#fork{color:var(--jade)}
+#fork:before{background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 9px)}
+.tag[hidden]{display:none}
+section{left:6%;top:45%;transform:translateY(-50%);width:31%;pointer-events:none}
+button{pointer-events:auto}
+small{color:var(--jade);font-size:13px;letter-spacing:4px}
+small:before{display:inline-block;content:'';width:30px;height:1px;background:currentColor;vertical-align:middle;margin-right:13px}
+h1{font:600 clamp(36px,3.65vw,76px)/1.36 var(--song);letter-spacing:.045em;margin:22px 0 18px}
+#words{margin:0;max-width:360px;font-size:clamp(15px,1.2vw,20px);line-height:1.93;color:#c2d3d4}
+#start{background:var(--gold);color:#162426;padding:13px 24px;border-radius:36px;font-weight:600;display:flex;align-items:center;gap:12px;margin-top:32px}
+#start:hover{background:#ffe3ba}
+#start:before{content:'▶';font-size:13px}
+#start.playing:before{content:'Ⅱ'}
+footer{inset:auto 6% 4%;display:grid;gap:12px}
+#segments{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+#segments button{display:flex;gap:14px;color:#aed0ce;align-items:center;border-top:2px solid #325052;padding:13px 0 0;text-align:left;position:relative}
+#segments button:before{position:absolute;left:0;top:-2px;width:var(--fill,0);height:2px;background:var(--gold);content:''}
+#segments i{font:12px monospace;color:#779994}
+#segments button:is(:hover,[aria-current=true]),#segments button[aria-current=true] i{color:var(--gold)}
+.line{display:flex;justify-content:space-between;align-items:center;color:#84a4a9;font-size:12px}
+#reset{font-size:13px;color:var(--soft)}
+#clock{font-family:monospace;letter-spacing:.1em;color:var(--gold)}
+#bar{height:24px;position:absolute;bottom:60px;left:0;width:100%;opacity:0;margin:0}
+#bar:focus-visible{opacity:1}
+#refs{white-space:pre-line}
+@media(min-width:1000px){#segments{grid-template-columns:6fr 9fr 6fr 9fr}}
+dialog{max-width:min(480px,90vw);background:#102b32;padding:28px;border:1px solid #4a7779;color:#dce9e7;border-radius:20px;line-height:1.9}
+dialog::backdrop{background:#011018c9}
+dialog button,dialog a{color:var(--jade)}dialog h2{font:600 25px var(--song);margin-top:0}
+@media(max-width:780px){
+ header{height:60px;gap:17px}.brand{font-size:23px}header span{display:none}
+ figure{top:32%;height:53%}figure:before{width:80%;left:50%;top:50%}
+ figure:after{background:linear-gradient(#07171f 0%,transparent 20%,transparent 78%,#07171f 100%)}
+ main{background:radial-gradient(ellipse 70% 40% at 50% 57%,#193f43,#07171f);min-height:720px}
+ section{inset:10% 6% auto;transform:none;width:auto}small{font-size:11px}
+ h1{font-size:clamp(22px,5.8vw,36px);margin:10px 0;letter-spacing:0}
+ h1 br{display:none}
+ #words{font-size:14px;max-width:100%;line-height:1.6}
+ #start{margin:12px 0 0;font-size:13px;padding:9px 16px}
+ .tag{font-size:11px;letter-spacing:0;gap:4px}
+ footer{bottom:2%;gap:9px}#segments i{display:none}#segments button{font-size:13px;padding-top:9px}
+ .line{font-size:10px}#reset{font-size:11px}#bar{bottom:40px}
+}
+</style></head>
+<body><main>
+<header><div class="brand"><svg width="28" height="36" viewBox="0 0 40 44" stroke="#8ce5cf" fill="none" stroke-width="2"><path d="M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2ZM20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7"/></svg>观络</div><span>手太阴肺经</span>
+<button id="voice" aria-pressed="false">朗读关</button><button id="more">图解出处 ↗</button></header>
+<figure><canvas id="art" aria-label="拖动旋转人体或用滚轮缩放，拖动时自动暂停"></canvas><div class="tag" id="tip" hidden>拇指 · 主线</div><div class="tag" id="fork" hidden>食指 · 支脉</div></figure>
+<section><small id="step">循 经 看 身 体</small><div aria-live="polite"><h1 id="title">一条肺经，<br>为何画到两指？</h1>
+<p id="words">沿着手臂走到腕后，看看一条主线和一条支脉，怎样分别走向拇指与食指。</p></div>
+<button id="start" disabled>正在载入</button></section>
+<footer><div class="line"><span id="clock">00:00 / 00:30</span><button id="reset">拖动旋转 · 点击复位 ↺</button></div>
+<div id="segments"><button><i>01</i>从胸前出发</button><button><i>02</i>走到腕后</button><button><i>03</i>拇指主线</button><button><i>04</i>食指支脉</button></div>
+<input id="bar" aria-label="演示进度" type="range" min="0" max="30" step=".1" value="0">
+<div class="line"><span>传统经脉示意 · 空间标注待审，不能用于针刺定位</span><span>概念预览</span></div></footer>
+<dialog id="notes"><h2>怎么看这两条线？</h2><p>金色实线表示图谱中的肺经体表主线，青色虚线表示腕后支脉。光点仅提示阅读方向。模型不能说明人体内存在同形管道。</p><p id="refs"></p><p>资料据观络课程草稿「体表主线」「腕后支脉」，模型 hm08-lu-01。体表改编自 MakeHuman，渲染使用 Three.js。</p><button id="close">回到演示</button></dialog>
+</main><!-- /*LICENSE*/ --><script>/*TOUR*/</script></body></html>

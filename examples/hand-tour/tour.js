@@ -1,0 +1,202 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import glb from '../../data/lung-meridian.glb'
+import {skin,flow,spriteTexture,glow} from '../../src/materials.js'
+import {refineSurface} from '../../src/surface.js'
+import course from '../../data/course.json'
+import book from '../../data/lung-knowledge.json'
+
+const $=id=>document.getElementById(id)
+const segments=[...$('segments').children]
+const chapters=[
+  [0,6,4,'先看胸前，<br>找到中府。','从体表段看起，跟着金色光点，从胸前的中府出发。'],
+  [6,15,14,'顺着手臂，<br>来到腕后。','沿着上肢内侧前缘往下看。记住腕后这个位置，等会儿还要回到这里。'],
+  [15,21,20,'沿着主线，<br>走到拇指。','金色实线经过鱼际，走到拇指末端。图谱把这里标作少商。'],
+  [21,30,29,'再看支脉，<br>走向食指。','回到腕后。青色虚线走向食指。现在能看出主线和支脉的区别了吗？']
+]
+const clamp=t=>Math.max(0,Math.min(1,t))
+const ease=t=>clamp(t)**2*(3-2*clamp(t))
+const mix=T.MathUtils.lerp
+const synth=window.speechSynthesis
+let voice,read=false
+function voices(){
+  voice=synth?.getVoices().find(v=>v.localService && /^zh[-_]CN$/i.test(v.lang))
+  $('voice').disabled=!voice
+  if(!voice)read=false
+  $('voice').textContent=voice?(read?'朗读开':'朗读关'):'未找到本机中文语音'
+  $('voice').setAttribute('aria-pressed',String(read))
+}
+function speak(text){
+  if(!voice||!read)return
+  synth.cancel()
+  const line=new SpeechSynthesisUtterance(text)
+  line.voice=voice
+  line.lang=voice.lang
+  synth.speak(line)
+}
+voices()
+synth?.addEventListener('voiceschanged',voices)
+$('refs').textContent=[course.cards.main,course.cards.branch].map(c=>c.edges.join(' / ')+'　'+c.text).join('\n')
+$('more').onclick=()=>$('notes').showModal()
+$('close').onclick=()=>$('notes').close()
+
+async function init(){
+  const canvas=$('art')
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,10)
+  camera.position.z=3
+  const controls=new OrbitControls(camera,canvas)
+  controls.enablePan=false
+  controls.minZoom=.55
+  controls.maxZoom=3
+  const scene=new T.Scene()
+  const model=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
+  const body=model.scene.getObjectByName('Body')
+  body.updateMatrixWorld()
+  const mat=skin()
+  mat.uniforms.full.value=1
+  scene.add(new T.Mesh(refineSurface(body.geometry),mat))
+  const clip=T.AnimationClip.findByName(model.animations,book.model.animation)
+  const track=clip.tracks.find(t=>t.name.startsWith('LU_flow_L.'))
+  const main=new T.CatmullRomCurve3(Array.from(track.times,(_,i)=>new T.Vector3().fromArray(track.values,i*3)))
+  const tex=spriteTexture()
+  const branch=flow('branch',tex,body).children[0].geometry.parameters.path
+  const origin=branch.getPoint(0)
+  const samples=main.getSpacedPoints(500)
+  const wrist=samples.reduce((best,p,i)=>p.distanceTo(origin)<samples[best].distanceTo(origin)?i:best,0)/500
+
+  function route(path,color,dashed){
+    const rings=240
+    const layers=[.00135,.0042].map((radius,i)=>{
+      const geo=new T.TubeGeometry(path,rings,radius,8,false)
+      // Eight quads per ring. Keep the reveal front aligned with the moving light.
+      if(dashed)geo.setIndex(Array.from(geo.index.array).filter((_,k)=>Math.floor(k/48)%12<7))
+      const material=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,opacity:i ? .12 : 1})
+      const mesh=new T.Mesh(geo,material)
+      mesh.renderOrder=i+3
+      scene.add(mesh)
+      return geo
+    })
+    const light=new T.Mesh(new T.SphereGeometry(.0034,20,12),new T.MeshBasicMaterial({color:0xfff9e1,transparent:true}))
+    light.renderOrder=6
+    glow(light,tex,color,.047)
+    scene.add(light)
+    return t=>{
+      const n=Math.floor(t*rings)
+      const count=dashed?Math.floor(n/12)*7+Math.min(n%12,7):n
+      layers.forEach(geo=>geo.setDrawRange(0,count*48))
+      light.visible=t>0
+      light.position.copy(path.getPointAt(t))
+    }
+  }
+  const primary=route(main,0xffc566,false)
+  const secondary=route(branch,0x67ffe2,true)
+  let w,h,playing=false,time=0,stage=-2,last=0,frame
+  function label(el,p,visible){
+    const v=p.project(camera)
+    const x=(v.x+1)*w/2+9,y=(1-v.y)*h/2
+    el.hidden=!visible||x<0||x>w||y<0||y>h
+    if(el.hidden)return
+    el.style.left=Math.min(x,w-el.offsetWidth-10)+'px'
+    el.style.top=y+'px'
+  }
+  function render(){
+    renderer.render(scene,camera)
+    label($('tip'),main.getPoint(1),!time||time>=20)
+    label($('fork'),branch.getPoint(1),!time||time>=28)
+  }
+  function compose(){
+    const close=!time?1:ease((time-6)/9)
+    const narrow=w<=780
+    const span=Math.max(narrow ? .45 : .52,.32*w/h)
+    const width=mix(Math.max(1.27,1.02*w/h),span,close)
+    const x=narrow ? .49 : .65,y=narrow ? .5 : .46
+    const center=new T.Vector3(mix(.246,.552,close),mix(.342,.081,close),.05)
+    Object.assign(camera,{left:-width*x,right:width*(1-x),top:width*h/w*y,bottom:-width*h/w*(1-y),zoom:1})
+    camera.position.copy(center).add(new T.Vector3(0,0,3))
+    controls.target.copy(center)
+    camera.updateProjectionMatrix()
+    controls.update()
+  }
+  function draw(){
+    const index=time===0?-1:time<6?0:time<15?1:time<21?2:3
+    if(stage!==index){
+      stage=index
+      $('step').textContent=stage<0?'循 经 看 身 体':'循 经 看 身 体　/　0'+(stage+1)
+      $('title').innerHTML=chapters[stage]?.[3]??'一条肺经，<br>为何画到两指？'
+      $('words').textContent=chapters[stage]?.[4]??'沿着手臂走到腕后，看看一条主线和一条支脉，怎样分别走向拇指与食指。'
+      segments.forEach((el,i)=>el.setAttribute('aria-current',String(i===stage)))
+      if(playing)speak($('words').textContent)
+    }
+    const progress=!time?1:time<=6?mix(.002,.16,time/6):time<=15?mix(.16,wrist,(time-6)/9):mix(wrist,1,clamp((time-15)/5))
+    primary(progress)
+    secondary(time?clamp((time-21)/7):1)
+    $('clock').textContent='00:'+String(Math.floor(time)).padStart(2,'0')+' / 00:30'
+    $('bar').value=time
+    segments.forEach((el,i)=>{
+      const [a,b]=chapters[i]
+      el.style.setProperty('--fill',100*clamp((time-a)/(b-a))+'%')
+    })
+    compose()
+    render()
+  }
+  function pause(){
+    playing=false
+    cancelAnimationFrame(frame)
+    if(read)synth.cancel()
+    $('start').textContent=time===30?'再看一遍':time?'继续演示':'看 30 秒演示'
+    $('start').classList.remove('playing')
+  }
+  function tick(now){
+    time=Math.min(30,time+Math.max(0,now-last)/1000)
+    last=now
+    draw()
+    if(time===30)pause()
+    else frame=requestAnimationFrame(tick)
+  }
+  $('start').onclick=()=>{
+    if(playing)return pause()
+    if(time===30){time=0;stage=-2}
+    else if(time)speak($('words').textContent)
+    playing=true
+    $('start').textContent='暂停演示'
+    $('start').classList.add('playing')
+    last=performance.now()
+    frame=requestAnimationFrame(tick)
+  }
+  function seek(t){
+    time=t
+    pause()
+    draw()
+  }
+  $('voice').onclick=()=>{
+    read=!read
+    voices()
+    if(read)speak($('words').textContent)
+    else synth.cancel()
+  }
+  $('bar').oninput=e=>seek(+e.target.value)
+  segments.forEach((el,i)=>el.onclick=()=>seek(chapters[i][2]))
+  $('reset').onclick=()=>{compose();render()}
+  $('more').addEventListener('click',pause)
+  controls.addEventListener('start',pause)
+  controls.addEventListener('change',render)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  function resize(){
+    w=canvas.clientWidth
+    h=canvas.clientHeight
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    renderer.setSize(w,h,false)
+    draw()
+  }
+  window.addEventListener('resize',resize)
+  resize()
+  pause()
+  $('start').disabled=false
+}
+init().catch(err=>{
+  console.error(err)
+  $('start').textContent='无法载入三维模型'
+  $('words').textContent='请使用支持 WebGL 2 的浏览器，并开启图形加速。'
+})
