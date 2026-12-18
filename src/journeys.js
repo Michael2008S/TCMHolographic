@@ -1,3 +1,4 @@
+import {lessons} from './cases.js'
 import {channels} from './routes.js'
 const $=id=>document.getElementById(id)
 // Short excerpts, not reconstructions of the missing deep meridian paths.
@@ -16,9 +17,9 @@ export const classics=[
  ['LR','上循足跗上廉','沿足背往上看。',2]
 ]
 const ref='https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/'
-export function journeys({dialog,go,showPoint,stop}){
+export function journeys({dialog,go,showPoint,stop,openLab}){
  const panel=$('reading')
- const tabs={classic:'古籍对读'}
+ const tabs={classic:'古籍对读',lab:'病机沙盘'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
@@ -26,6 +27,10 @@ export function journeys({dialog,go,showPoint,stop}){
      html=`<h3>《灵枢》经脉第十</h3><p>选一句，看它提到的身体部位。镜头采用附近的体表标注作参照，古籍原文与现代穴位编号不逐字对应。</p>
      <div id="verses">${classics.map(([code,line],i)=>`<button data-verse="${i}"><small>${channels[code].name}</small><b>${line}</b></button>`).join('')}</div>
      <p>节选据<a href="${ref}" target="_blank" rel="noreferrer">《灵枢·经脉》原文</a>，保留繁体，标点随整理本。模型及对读文字待复核。</p>`
+   }
+   if(key==='lab'){
+     html='<h3>同一进度，对照两条解释</h3><p>选一条主线，再选一条对照线。拖动推演进度，看经审核前的教学图如何分步表达传统理论。推演不计算病情或疗效。</p>'+
+       '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
    }
    // pages
    dialog('主题漫游','<div id="journeyTabs">'+menu+'</div>'+html)
@@ -35,6 +40,7 @@ export function journeys({dialog,go,showPoint,stop}){
      const d=b.dataset
      if(d.journey)show(d.journey)
      if(d.verse!==undefined)read(+d.verse)
+     if(d.lab)openLab(d.lab)
      // actions
    }
  }

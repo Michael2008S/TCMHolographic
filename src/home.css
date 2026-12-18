@@ -144,3 +144,12 @@ body[data-teacher=qwen] #models:before{background:var(--jade)}
 #reading p{font-size:13px;color:#bed2d6;margin:0 0 10px}
 @media(min-width:821px) and (max-width:1020px){.primary>button,.headTools .utility{padding:6px 8px}.primary{gap:2px}}
 @media(max-width:420px){.primary>button{padding:6px 5px;font-size:12px}}
+#caseLab{padding:14px 0;margin-bottom:14px;border-bottom:1px solid var(--line)}
+#caseLab small,#leaveLab{color:var(--jade)}
+#caseLab p{font-size:12px;color:var(--muted);margin:8px 0}
+#caseLab label{display:flex;align-items:center;gap:10px;font-size:13px;margin:12px 0}
+#caseLab input,#caseLab select{flex:1;accent-color:var(--jade);color:var(--jade);background:#152c34;border-radius:7px;padding:4px}
+#caseLab .pair{display:grid;gap:7px}
+#caseLab .pair button{padding:10px;align-items:start;flex-direction:column;text-align:left;font-size:13px;line-height:1.6;border-radius:10px;border:1px solid #304652}
+#caseLab .pair button[aria-pressed=true]{background:#143635;border-color:var(--jade)}
+#caseLab b{color:var(--amber)}

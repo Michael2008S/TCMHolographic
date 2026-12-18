@@ -21,10 +21,10 @@ export function createSimulation(scene,tex){
    group.add(line,head,...sparks)
    for(const obj of group.children)obj.renderOrder=16
    root.add(group)
-   paths.push((key,t,u)=>{
+   paths.push((key,t,u,blend)=>{
      group.visible=key===id
      if(!group.visible)return
-     const extent=range(t)
+     const extent=T.MathUtils.lerp(range(0),range(t),blend)
      group.visible=extent>.11
      if(!group.visible)return
      line.geometry.setDrawRange(0,Math.round(100*extent)*36)
@@ -79,7 +79,10 @@ export function createSimulation(scene,tex){
     root.visible=mode==='simulation'
     if(!root.visible)return
     const t=l.normal?0:value,u=value*9
-    for(const update of paths)update(l.caseId,t,u)
-    for(const update of pulses)update(l.caseId,t,u)
+    // Mix the displayed geometry between the baseline and the chosen frame.
+    // This is a diagram transition, never a clinical score.
+    const blend=l.blend??1
+    for(const update of paths)update(l.caseId,t,u,blend)
+    for(const update of pulses)update(l.caseId,t*blend,u)
  }
 }

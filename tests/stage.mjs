@@ -133,6 +133,23 @@ try{
    }
    await click('#home')
  }
+ if(check('lab')){
+   await click('#journeys')
+   await click('[data-journey=lab]')
+   await click('[data-lab=heartCase]')
+   await p.locator('#labTime').fill('87')
+   await click('[data-track="1"]')
+   assert.equal(await p.inputValue('#labTime'),'87')
+   assert.match(await p.innerText('#headline'),/心脾两虚/)
+   await p.selectOption('#otherCase','fireCase')
+   await wait(750)
+   await shot('compare')
+   await p.locator('#depth').fill('0')
+   assert.match(await p.innerText('#caseLab'),/疏泄与肃降/)
+   await click('#leaveLab')
+   assert(!await p.isVisible('#caseLab'))
+   await click('#home')
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

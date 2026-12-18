@@ -15,6 +15,7 @@ import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {library} from './library.js'
+import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
 import {exploration} from './explore.js'
@@ -170,6 +171,7 @@ function paintGraph(){
 document.addEventListener('pointerdown',e=>{if($('gResults')&&!e.target.closest('.graphSearch'))$('gResults').hidden=true})
 layers.caseId='liverCase';layers.normal=false
 function runCase(id,normal=false){
+  sandbox.leave()
   layers.caseId=id;layers.normal=normal
   go('simulation')
 }
@@ -182,6 +184,11 @@ function paintCase(){
   $('sectionName').textContent='病机推演'
   $('source').hidden=false
   $('content').innerHTML=simulationPanel(id,normal)
+  if(sandbox.active)sandbox.paint()
+  else{
+    $('content').insertAdjacentHTML('afterbegin','<button id="startLab" class="atlasLink related">进入病机沙盘 · 双路径对照 →</button>')
+    $('startLab').onclick=()=>sandbox.open(id)
+  }
   $('suggestions').innerHTML=['心肾不交','模拟肺气上逆','肝郁脾虚'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='simulation')))
 }
@@ -358,7 +365,10 @@ function setPlaying(on){
   $('play').title=title;$('play').setAttribute('aria-label',title)
 }
 function seek(value,align=false){
-  time=value;visual?.setTime(value)
+  time=value
+  layers.blend=sandbox.blend
+  if(sandbox.active)sandbox.align(time)
+  visual?.setTime(value)
   $('seek').value=Math.round(value*1000);$('progress').style.width=(value*100)+'%'
   if(card.action==='route'&&visual){
     const i=visual.progress.reduce((best,s,j)=>Math.abs(s-time)<Math.abs(visual.progress[best]-time)?j:best,0)
@@ -375,8 +385,9 @@ function seek(value,align=false){
       if(b.getAttribute('aria-pressed')!==selected)b.setAttribute('aria-pressed',selected)
     })
   }else if(card.action==='simulation'){
-    const i=layers.normal?0:phase(value)
-    const name=stage(layers.caseId,value,layers.normal)[0]
+    const baseline=layers.normal||layers.blend===0
+    const i=baseline?0:phase(value)
+    const name=stage(layers.caseId,value,baseline)[0]
     if($('motionName').textContent!==name||!document.querySelector('.steps [aria-pressed=true]')){
       $('motionName').textContent=name
       document.querySelectorAll('[data-stage]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
@@ -385,6 +396,7 @@ function seek(value,align=false){
 }
 function go(key,idx=null,s='L',q='',frame=true){
   walks.leave()
+  if(key!=='simulation')sandbox.leave()
   landing.leave()
   if(!tutor.following)tutor.close()
   if(!['simulation','herb','graph'].includes(key))returnTo=null
@@ -811,7 +823,8 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
-const walks=journeys({dialog,go,showPoint:(id,index)=>go(id,index,'L','古籍对读'),stop:()=>setPlaying(false)})
+const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
+const walks=journeys({dialog,go,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读'),stop:()=>setPlaying(false)})
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
   generation++
