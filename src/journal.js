@@ -1,11 +1,11 @@
 import {addVisit,cleanVisit,cleanVisits,emptyVisits,describe,recentLimit,saveLimit,visitKey} from './visits.js'
 const $=id=>document.getElementById(id)
-const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
+export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
 const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
 const timestamp=at=>new Date(at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 
 export function setupJournal({capture,restore,entries,toast}){
- let tracking=false,skip=null,broken=false,container=null
+ let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
  function message(text){
    if($('dialog').open&&$('trailStatus'))$('trailStatus').textContent=text
    else toast(text)
@@ -123,10 +123,10 @@ export function setupJournal({capture,restore,entries,toast}){
        value[remove].splice(+index,1)
        const here=capture(false)
        if(here)skip=visitKey(here)
-       if(!write(value))return
+       if(!beforeErase()||!write(value))return
      }else{
        if(!confirm('停止自动记录，并清空本机所有手动保存的位置和足迹？收藏、兴趣和学习进度保留。'))return
-       if(!changeTracking(false)||!write(emptyVisits()))return
+       if(!beforeErase()||!changeTracking(false)||!write(emptyVisits()))return
      }
      paint()
      message(remove?'已移除。':'已清空探索足迹。')
@@ -146,5 +146,9 @@ export function setupJournal({capture,restore,entries,toast}){
    if(tracking&&!$('dialog').open&&e.target.closest('#journeys,#saved,#home,#nav button,[data-region],#projectStop,#nextVerse,#allVerses,#openPocket'))flush()
  },true)
  paint()
- return {mount,save:()=>record(true)}
+ return {mount,save:()=>record(true),refresh:paint,onErase(fn){beforeErase=fn},snapshot(){
+   const value=read()
+   if(broken)throw Error('足迹无法读取')
+   return value
+ }}
 }
