@@ -51,7 +51,7 @@ jobs:
           for stage in before after; do
             sudo installer -pkg release/darwin-*/*.pkg -target /
             codesign --verify --deep --strict /Applications/观络.app
-            /Applications/观络.app/Contents/MacOS/观络 --smoke-test
+            /Applications/观络.app/Contents/MacOS/观络 --smoke-test --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
             node desktop/test-profile.mjs /Applications/观络.app/Contents/MacOS/观络 "$stage"
           done
           if lsof -nP -iTCP:4187 -sTCP:LISTEN; then exit 1; fi

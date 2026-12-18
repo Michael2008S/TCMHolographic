@@ -17,7 +17,7 @@ for stage in before after; do
  sudo apt-get install -y --reinstall "$pkg"
  app=$(readlink -f "$(command -v guanluo)")
  test -x "$app"
- xvfb-run -a "$app" --smoke-test
+ xvfb-run -a "$app" --smoke-test --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
  xvfb-run -a node desktop/test-profile.mjs "$app" "$stage"
 done
 sudo apt-get remove -y guanluo

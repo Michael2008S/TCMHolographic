@@ -31,7 +31,13 @@ async function portFree(){
 }
 async function check(before){
  await portFree()
- const app=await _electron.launch({executablePath:resolve(exe),args:['--user-data-dir='+profile],timeout:120000})
+ const args=['--user-data-dir='+profile]
+ // Headless runners have no usable GPU. Exercise the same WebGL 2 scene
+ // through ANGLE only in the disposable profile, with isolation still on.
+ if(process.env.GITHUB_ACTIONS==='true'&&['linux','darwin'].includes(process.platform)){
+   args.push('--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader')
+ }
+ const app=await _electron.launch({executablePath:resolve(exe),args,timeout:120000})
  try{
    // Keep logs limited to diagnostics emitted by the disposable test instance.
    app.process().stderr?.on('data',chunk=>{

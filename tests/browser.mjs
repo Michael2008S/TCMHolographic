@@ -7,7 +7,7 @@ const errors=[],external=[]
 const url=new URL('../dist/index.html',import.meta.url).href
 async function load(width,height,phone=false){
   const p=await browser.newPage({viewport:{width,height},hasTouch:phone,isMobile:phone})
-  p.setDefaultTimeout(10000)
+  p.setDefaultTimeout(process.env.GITHUB_ACTIONS==='true'?60000:10000)
   p.on('pageerror',e=>{console.error(e.message.substring(0,400));errors.push(e.message.substring(0,150))})
   p.on('console',m=>{if(m.type()==='error'){console.log(m.text().substring(0,540));errors.push(m.text().substring(0,100))}})
   await p.route(/^https?:/,r=>{external.push(r.request().url());return r.abort()})
