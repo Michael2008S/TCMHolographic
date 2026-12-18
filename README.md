@@ -1,12 +1,16 @@
 # 观络 GuanLuo · 在自己电脑上探索三维人体
 
-开源软件 · 本地优先 · 无需账号 · 2.1.0-preview.1
+开源软件 · 本地优先 · 无需账号 · 2.2.0-preview.1
 
 在「使用指南」首行可以核对版本、构建编号和运行方式。源码目录使用 `npm start` 会先构建当前代码。若端口已被旧服务占用，可先停止原来的服务，或运行 `GUANLUO_PORT=4178 npm start`，打开终端显示的地址。
 
 **这是待审的体验版。** 本地浏览无需云端密钥。麦克风默认关闭。资料和模型位置未获专业审核。请勿输入个人病情或身份信息。
 
 [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
+
+[直接体验](https://michael2008s.github.io/TCMHolographic/) · [GitHub 下载](https://github.com/Michael2008S/TCMHolographic/releases/tag/v2.2.0-preview.1) · [Gitee 下载](https://gitee.com/michael2008s/tcmholographic/releases/tag/v2.2.0-preview.1)
+
+在完整图谱首页点「跟我试一次」，按提示从胸前看到腕部，问一句“这里为什么分开”，再叠加手骨。点放大镜可按名称或编号查找，试试「右侧列缺」「LU7」「印堂」。电脑上也可以按 `⌘ K`、`Ctrl K` 或 `/`。搜索在本机完成。
 
 ## 动态人体与 AI 分镜
 
@@ -34,7 +38,7 @@
 
 ## Apple 芯片 Mac 与离线网页
 
-执行 `npm run build:pwa` 后运行 `npm run start:pwa`，使用 http://127.0.0.1:4196/ 。也可将 `release/pwa/` 的内容放在独立 HTTPS 静态目录，保持文件名与相对路径。使用 macOS sips 或其他平台的 ImageMagick 生成图标。`npm run test:pwa` 使用本机 Chrome 做断网重启检查。网页为待审预览，公开发布前仍需完成内容审核。
+执行 `npm run build:pwa` 后运行 `npm run start:pwa`，使用 http://127.0.0.1:4196/ 。也可将 `release/pwa/` 的内容放在独立 HTTPS 静态目录，保持文件名与相对路径。使用 macOS sips 或其他平台的 ImageMagick 生成图标。`npm run test:pwa` 使用本机 Chrome 做断网重启检查。网页以待审预览开放，正式版仍需完成内容审核。
 
 完成桌面版依赖准备后，`npm run mac:dmg` 在 Apple 芯片 Mac 上构建并验证本地预览映像。交付时把 [使用指南](docs/mac-start.html)、`tools/start-pwa.command`（改名为“启动离线安装.command”）、`tools/pwa-server.mjs`、`release/pwa` 文件夹、`dist/index.html`（改名为“双击体验观络.html”）和映像放在同一目录，随附许可证、声明及校验清单。未经公证，不能保证首次打开时系统放行。
 
