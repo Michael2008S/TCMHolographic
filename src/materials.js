@@ -3,9 +3,20 @@ import desc from '../data/anatomy.json'
 import bytes from '../data/anatomy.bin'
 const vert='varying vec3 n,p;void main(){p=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'
 export function skin(){
-  return new T.ShaderMaterial({vertexShader:vert,transparent:true,depthWrite:true,uniforms:{alpha:{value:1},full:{value:0}},
+  return new T.ShaderMaterial({vertexShader:`
+    varying vec3 n,p;
+    uniform float breath;
+    void main(){
+      p=position;
+      float ribs=smoothstep(.18,.31,p.y)*(1.-smoothstep(.40,.53,p.y))*(1.-smoothstep(.105,.185,abs(p.x)));
+      p.z+=breath*ribs*.012*smoothstep(-.035,.06,p.z);
+      p.x+=breath*ribs*.038*p.x;
+      p.y+=breath*ribs*.003;
+      n=normalMatrix*normal;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+    }`,transparent:true,depthWrite:true,uniforms:{alpha:{value:1},full:{value:0},breath:{value:0},glass:{value:0}},
     fragmentShader:`
-    varying vec3 n,p;uniform float alpha,full;
+    varying vec3 n,p;uniform float alpha,full,glass;
     void main(){
       vec3 N=normalize(n);
       float f=1.-clamp(N.z,0.,1.);
@@ -18,7 +29,11 @@ export function skin(){
       shade+=vec3(.013,.034,.041)*pow(max(0.,cos(p.y*1130.)),7.);
       float noise=fract(sin(dot(floor(gl_FragCoord.xy),vec2(19.675,42.891)))*43018.);
       shade+=(noise-.5)*.026;
-      gl_FragColor=vec4(shade,alpha*mix(smoothstep(-.215,.125,p.y+abs(p.x)*.24),1.,full));
+      float fresnel=pow(f,1.75);
+      float chest=(1.-smoothstep(.085,.19,abs(p.x)))*smoothstep(.115,.25,p.y)*(1.-smoothstep(.43,.55,p.y));
+      vec3 pearl=vec3(.19,.46,.44)*pow(h,28.)+vec3(.28,.65,.56)*fresnel;
+      shade=mix(shade,shade*.83+pearl+vec3(.035,.115,.13)*smoothstep(-.8,.7,p.y),glass);
+      gl_FragColor=vec4(shade,alpha*(1.-glass*chest*.81)*mix(smoothstep(-.215,.125,p.y+abs(p.x)*.24),1.,full));
     }`})
 }
 const overlay={transparent:true,depthTest:false,depthWrite:false}
