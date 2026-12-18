@@ -140,6 +140,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    finishTurn('jump');hush()
    i=Math.max(0,index)
    const s=steps[i]
+   bar.dataset.shot=s.kind
    script=cues(s);cue=-1
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
    $('projectNote').textContent=s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'

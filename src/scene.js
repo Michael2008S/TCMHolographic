@@ -187,6 +187,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     reset()
     // The expanded homepage collapses to a viewer plus sidebar. Preserve a
     // selected excerpt's close-up through that first ResizeObserver callback.
+    if(mode==='route'&&layers.fork)return wrist()
     if(mode==='route'&&selection&&(!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
@@ -197,7 +198,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   }
   function focusPoint(i,side){
     const m=at(i,side).m
-    fly(m.position.clone(),Math.min(5,(cam.right-cam.left)/.34))
+    const target=m.position.clone(),zoom=Math.min(5,(cam.right-cam.left)/.34)
+    if($('projection').classList.contains('firstWalk'))target.x+=trayWidth()*(cam.right-cam.left)/w/(2*zoom)
+    fly(target,zoom)
     if(channel!=='LU'){
       const [x,y,z]=m.userData.overlayOffset
       tween.theta=Math.atan2(x,z)
@@ -651,11 +654,19 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     need()
     return true
   }
+  function trayWidth(){
+    const left=$('projection').getBoundingClientRect().left-stage.getBoundingClientRect().left
+    return left>=w/2?w-left+10:0
+  }
   function wrist(){
-    const available=Math.max(145,h-$('projection').offsetHeight-20)
-    const zoom=Math.min(4.5,(cam.right-cam.left)/.37,(cam.top-cam.bottom)/.24*available/h)
-    const lift=(h-available-80)/2*(cam.top-cam.bottom)/h/zoom
-    fly(V(.555,.085-lift,.02),zoom)
+    // A short landscape viewport uses a side panel. Fit the same wrist to
+    // the uncovered area, including after orientation changes and restores.
+    const tray=trayWidth()
+    const available=tray?h-48:Math.max(145,h-$('projection').offsetHeight-20)
+    const zoom=Math.min(4.5,(cam.right-cam.left)/.37*(w-tray)/w,(cam.top-cam.bottom)/.24*available/h)
+    const scale=(cam.top-cam.bottom)/h/zoom
+    const lift=(h-available-(tray?32:80))/2*scale
+    fly(V(.555+tray*scale/2,.085-lift,.02),zoom)
   }
   return {passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

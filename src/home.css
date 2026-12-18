@@ -700,5 +700,5 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
  #walkPanel .walkButtons button{font-size:13px}
 }
 @media(max-height:480px) and (min-width:610px){
- #projection.firstWalk{left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
+ #projection.firstWalk,#projection[data-shot="fork"]{left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
 }
