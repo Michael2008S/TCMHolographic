@@ -1,3 +1,4 @@
+import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
 import {routeLayers} from './transparency.js'
 import {filmObstacles,safeFilmPoint} from './film.js'
@@ -33,7 +34,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   validateData(book,{id:scene.userData.modelId,nodes:scene.children.map(v=>v.name),paths:paths.map(p=>p.userData.points)})
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
   const touch=matchMedia('(any-pointer: coarse)').matches
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,touch?1.5:2))
+  const graphics=bindGraphics({renderer,touch,refresh:()=>need()})
   const cam=new T.OrthographicCamera(-1,1,1,-1,.01,12)
   cam.position.set(0,.35,3)
   const control=new OrbitControls(cam,canvas)
@@ -179,6 +180,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const preserve=touch&&w===stage.clientWidth&&h&&Math.abs(h-stage.clientHeight)<100
     w=stage.clientWidth;h=stage.clientHeight
     if(!w||!h)return
+    graphics.apply(w,h)
     renderer.setSize(w,h,false)
     const compact=w<590
     const top=compact?62:22,foot=compact?55:90
@@ -252,7 +254,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       mixer.setTime(clip.duration*Math.min(.999999,value))
       for(const beam of targets){beam.visible=!(layers.forkTime>=.5)&&visibleRoutes.includes('LU')&&(!selection||Math.abs(progress[selection.i]-value)>.002);beam.scale.setScalar(.78)}
     }
-    particles(mode==='route'&&layers.forkTime==null&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
+    particles(mode==='route'&&layers.forkTime==null&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index],graphics.trails)
     if(mode==='branch'||layers.fork)flows.branch.userData.tick(layers.forkTime)
     else flows[mode]?.userData.tick(value)
     need(false)
@@ -623,6 +625,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
   }
   function render(now,hold=false){
+    if(!graphics.canPaint(now))return
     if(plateBox&&organs.plate.tick(now))need(false)
     if(live&&!hold&&!paused&&!document.hidden&&now-lastPulse>=32){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
@@ -647,6 +650,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     control.update()
     if(imagery.tick(now,cam,h,dirty,hold))need(false)
     if(dirty){
+      graphics.beforeDraw(now)
       cam.updateMatrixWorld();scene.updateMatrixWorld()
       if(relabel)layout()
       if(mode==='simulation'&&layers.diagrams)compare()
@@ -711,5 +715,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const lift=(h-available-(tray?32:80))/2*scale
     fly(V(.555+tray*scale/2,.085-lift,.02),zoom)
   }
-  return {passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {graphics,passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

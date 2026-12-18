@@ -28,6 +28,7 @@
   </div>
   <div id="labViews" hidden aria-label="左右三维对照"></div>
   <div id="graphMap" hidden></div>
+  <span id="frameRate" hidden></span>
   <div id="meshStatus" role="status" hidden><span></span><button hidden>重试</button></div>
   <div id="loading">正在载入人体图谱…</div>
   <div class="modelTitle"><div id="filmChange" hidden></div><div id="eyebrow"></div><h1 id="headline"></h1><div id="subline"></div></div>
@@ -147,6 +148,17 @@
   </div>
 </aside>
 </main>
+<dialog id="displayIssue" aria-labelledby="issueTitle" aria-describedby="issueBody">
+ <h2 id="issueTitle"></h2><p id="issueBody"></p>
+ <footer><button id="readOffline">打开文字图谱</button><button id="reloadAtlas">重新加载</button></footer>
+</dialog>
+<dialog id="textAtlas" aria-labelledby="textTitle">
+ <div class="dialogHead"><h2 id="textTitle">文字图谱</h2><button aria-label="关闭文字图谱" id="closeText">×</button></div>
+ <p>十四经脉与原典摘句，待审科普。请勿据此定位、针刺或诊疗。</p>
+ <input type="search" id="textSearch" aria-label="查阅经脉和穴位" placeholder="搜索经脉、穴名或编号" maxlength="80" autocomplete="off">
+ <div id="textIndex"></div>
+ <article id="textArticle" tabindex="0"></article>
+</dialog>
 <dialog id="network" aria-labelledby="netName">
  <div class="dialogHead"><h2 id="netName"></h2><button id="netClose" aria-label="关闭网络">×</button></div>
  <div class="netBar"><button id="netBack">返回</button><select id="netFilter" aria-label="直接关系类型"></select><button id="netMinus" aria-label="缩小网络">−</button><button id="netPlus" aria-label="放大网络">＋</button></div>

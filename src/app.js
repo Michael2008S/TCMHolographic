@@ -1,3 +1,4 @@
+import {setupReadingMode} from './readingMode.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel} from './models.js'
 import {lectureFor} from './lectures.js'
@@ -360,6 +361,12 @@ function toggleLayers(on){
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
     mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync(card.action==='all'&&$('symbolBar').hidden===!!(state?.symbol&&state.symbol!=='off'))},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')),{about:aboutSymbol,fit:illustrate})
     $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
+    visual?.graphics.menu($('layers'))
+    const reader=document.createElement('button')
+    reader.textContent='打开文字图谱'
+    reader.id='readText'
+    reader.onclick=()=>{toggleLayers(false);readingMode.open()}
+    $('layers').append(reader)
     $('layers').scrollTop=0
     fitLayerMenu()
     $('skin').oninput=e=>{layers.skin=e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+'%';sync()}
@@ -661,7 +668,7 @@ for(const event of ['pointerdown','wheel'])$('atlas').addEventListener(event,sto
 for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',stopTracking)
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
-  if(preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
+  if(document.hidden||readingMode.blocked||preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
   if(playing&&!document.hidden&&!walks.reader.tick(delta*speed)){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
@@ -1346,6 +1353,11 @@ function inspectOffline(digest){
     case 'home':return
   }
 }
+const readingMode=setupReadingMode(()=>{
+  setPlaying(false);guide.stop();stopCycle()
+  tutor.interrupt();tutor.stopMic()
+  if(showcase.active)showcase.pause(true)
+})
 createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v
   intro.enable()
@@ -1359,10 +1371,7 @@ createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).
   }
 }).catch(e=>{
   console.error(e)
-  $('loading').textContent='无法载入模型。请检查网络和离线资源，或使用支持 WebGL 2 的浏览器。'
-  const retry=document.createElement('button')
-  retry.textContent='重新加载'
-  retry.onclick=()=>location.reload()
-  $('loading').append(retry)
+  $('loading').hidden=true
+  readingMode.fail()
   $('motion').hidden=true
 })
