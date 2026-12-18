@@ -22,3 +22,12 @@ test('共面、跨面近邻和重合分别统计',()=>{
  const r=inspectSpacing([0,0,0.004,0.0091].map((x,i)=>({key:String(i),surface:[x,0,0],triangle:i})))
  assert.deepEqual([r.overlap,r.near,r.pairs.length],[1,2,3])
 })
+
+import {pointTasks} from '../tools/atlas-tasks.mjs'
+test('每侧可追溯，待审归属不授予位置通过',()=>{
+ const tasks=pointTasks(rows)
+ assert.equal(tasks.length,671)
+ assert.equal(tasks.filter(t=>t.status==='待复核').length,670)
+ assert.equal(tasks.find(t=>t.key==='GV28_M').status,'受阻')
+ assert.throws(()=>pointTasks([{...rows[0],route:'ST'}]))
+})
