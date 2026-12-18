@@ -33,6 +33,19 @@ try{
  }
  await swipe(-110,2);await swipe(95,1);await swipe(80,0);await swipe(-96,1)
  console.log('sheet OK')
+ await tap('#home');await wait(700)
+ await tap('#tourHome')
+ await p.waitForSelector('#leaveFocus')
+ assert.equal(await p.inputValue('#routePicker'),'LU')
+ assert.equal(await p.locator('#routePicker option').count(),12)
+ await tap('#nextRoute')
+ assert.equal(await p.inputValue('#routePicker'),'LI')
+ await p.selectOption('#routePicker','ST')
+ await wait(600)
+ assert(Number(await p.inputValue('#seek'))>0)
+ await tap('#leaveFocus')
+ assert.equal(await p.getAttribute('#play','aria-label'),'播放循行')
+ console.log('fullscreen tour OK')
  // next
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
