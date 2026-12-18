@@ -1,5 +1,5 @@
 import {channels,codes} from './routes.js'
-import {catalog} from './structures.js'
+import {catalog,rhythmTitle} from './structures.js'
 import {limbFor} from './limbs.js'
 import {levels} from './transparency.js'
 import {readings} from './readings.js'
@@ -51,7 +51,7 @@ function unpack(parts){
      if(!/^[xyz]\d{1,2}$/.test(c)||!number(c.slice(1),98))return
      slice={axis:c[0],depth:+c.slice(1)}
    }
-   const first=ids.length===1?labels.get(ids[0]):regionNames.get(a)||ids.slice(0,2).map(id=>labels.get(id)).join('、')+(ids.length>2?'等':'')
+   const first=ids.length===1?labels.get(ids[0]):rhythmTitle(ids)||regionNames.get(a)||ids.slice(0,2).map(id=>labels.get(id)).join('、')+(ids.length>2?'等':'')
    const label=(limbFor(ids)?placement[b]+' · ':'')+first+(slice?' · 剖面':'')
    return {kind,ids,closeup:a==='-'?'':a,side:b,slice,label}
  }

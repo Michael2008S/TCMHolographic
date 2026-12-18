@@ -17,6 +17,7 @@ import {relation,matchRelation,panel,info as relationInfo,modes as relationModes
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
 import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
+import {rhythmViews} from './structures.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {library} from './library.js'
@@ -243,6 +244,18 @@ function dissect(keys,closeup='',chosenSide){
   else if(closeup==='hand')layers.closeSide='L'
   layers.selected=keys
   go('anatomy')
+}
+$('rhythmFocus').onclick=()=>{
+  $('rhythmGuide').showModal()
+  $('rhythmGuide').scrollTop=0
+}
+$('rhythmClose').onclick=()=>$('rhythmGuide').close()
+for(const b of $('rhythmViews').querySelectorAll('button'))b.onclick=()=>{
+  $('rhythmGuide').close()
+  guide.stop()
+  layers.xray=null;layers.mix=false
+  dissect([...rhythmViews[b.dataset.rhythm].ids])
+  if($('pulse').getAttribute('aria-pressed')==='false')toast('节律已暂停，点「播放」查看联动。')
 }
 function repaintPlate(){
   paintAnatomy()
@@ -784,7 +797,7 @@ function focusViewer(on){
 }
 $('linkFocus').onclick=()=>$('underlay')?.click()
 $('leaveFocus').onclick=()=>focusViewer(false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden&&!$('sceneShare').open)focusViewer(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden&&!document.querySelector('dialog[open]'))focusViewer(false)})
 $('pins').addEventListener('click',()=>focusViewer(false),true)
 $('fullscreen').onclick=async()=>{
   if(matchMedia('(any-pointer: coarse)').matches&&!document.body.classList.contains('readingGraph'))return focusViewer(true)

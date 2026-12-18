@@ -1,3 +1,4 @@
+import {rhythmTitle} from './structures.js'
 import {limbFor} from './limbs.js'
 import {catalog,entries,groups,systems} from './organs.js'
 import {swatches,breakdown,segments} from './segments.js'
@@ -21,7 +22,7 @@ export const selected=i=>systems[i][1].split(' ')
 export function anatomyPanel(l) {
  const keys=l.selected,id=keys.length===1?keys[0]:null
  const system=systems.find(([_,list])=>list===keys.join(' '))
- const title=id?entries[id].label:system?system[0]+' · 分层观察':'组合观察'
+ const title=id?entries[id].label:system?system[0]+' · 分层观察':rhythmTitle(keys)||'组合观察'
  if(l.plate)return {title,html:platePanel(l.plate)}
  const pills=systems.map(([name,list],i)=>'<button data-sys="'+i+'" aria-pressed="'+(system?.[0]===name)+'">'+name+'</button>').join('')
  const rows=catalog.map(([key,name,color])=>'<button class="tissue" data-organ="'+key+'" aria-pressed="'+keys.includes(key)+'"><i style="background:'+color+'"></i>'+name+'</button>').join('')

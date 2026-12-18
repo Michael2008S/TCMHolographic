@@ -16,3 +16,10 @@ export const systems=[
  ['神经','brain nerves orbital'],['肌肉','torso diaphragm upper lower forearm calf palm sole ocular'],['骨骼','ribs spine pelvis arms legs skull jaw hands feet'],['呼吸','lungs airway vessels diaphragm'],
  ['头面','skull jaw eyes iris ocular orbital'],['眼眶','eyes iris ocular orbital nerves'],['手部','hands palm'],['足部','feet sole'],['血管','heart arteries veins armFlow legFlow'],['腹部','liver gall spleen pancreas small colon']
 ]
+
+export const rhythmViews={
+ chest:{title:'心肺与胸廓',ids:['heart','lungs','airway','diaphragm','ribs']},
+ air:{title:'气道与膈肌',ids:['airway','lungs','diaphragm']},
+ pulse:{title:'心脏与动脉',ids:['heart','arteries','armFlow','legFlow']}
+}
+export const rhythmTitle=ids=>Object.values(rhythmViews).find(view=>ids.length===view.ids.length&&view.ids.every(id=>ids.includes(id)))?.title

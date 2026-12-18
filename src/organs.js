@@ -1,3 +1,4 @@
+import {organSurface,bindDistance} from './organSurface.js'
 import {limbFor} from './limbs.js'
 import {passagePlayer} from './passagePlayer.js'
 import {disassembly} from './disassembly.js'
@@ -41,30 +42,7 @@ export function createOrgans(scene,store){
  }
  for(const [id,label,tint] of catalog){
    const geometry=makeGeometry(id)
-   const mat=new T.ShaderMaterial({
-     uniforms:{wave:{value:new T.Vector3(geometry.boundingBox.min.y,geometry.boundingBox.max.y,-1)},accent:{value:new T.Color()},section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
-     transparent:true,side:T.DoubleSide,forceSinglePass:true,
-     vertexShader:'varying vec3 N,world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-     fragmentShader:`varying vec3 N,world;uniform vec4 section;uniform vec3 tint,wave,accent;uniform float alpha;
-      void main(){
-        float dist=dot(section,vec4(world,1.));
-        float border=1.-smoothstep(.0004,.001+fwidth(dist),abs(dist));
-        if(dist>0.)discard;
-        vec3 n=normalize(N);
-        if(n.z<0.)n=-n;
-        float d=max(0.,dot(n,normalize(vec3(-.55,.72,.62))));
-        float s=pow(max(0.,dot(n,normalize(vec3(-.23,.65,.95)))),22.);
-        float edge=pow(1.-clamp(n.z,0.,1.),2.);
-        vec3 shade=tint*(.44+.57*d)+s*.15+vec3(.21,.32,.32)*edge;
-        if(length(section.xyz)>.5&&!gl_FrontFacing)shade*=.66;
-        if(wave.z>=0.){
-          float y=(world.y-wave.x)/max(.001,wave.y-wave.x);
-          float light=1.-smoothstep(.02,.27,abs(y-(1.25-1.5*wave.z)));
-          shade=mix(shade,accent,.24+.48*light)+light*.36;
-        }
-        gl_FragColor=vec4(mix(shade,vec3(1.,.84,.5),border),max(border,alpha));
-      }`
-   })
+   const mat=organSurface(id,tint,plane,geometry.boundingBox)
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
  const plate=disassembly(scene,parts)
@@ -115,12 +93,14 @@ export function createOrgans(scene,store){
      const alpha=l.xray?.[tissue[m.name]]
      m.visible=l.xray?alpha>0:(selected.includes(m.name)||!!l.extra?.includes(m.name))
      if(!m.visible)continue
+     bindDistance(m.name,m.geometry,parts.heart.geometry.boundingBox)
      m.userData.rhythmic=live||mode==='anatomy'
      m.material.uniforms.wave.value.z=-1
      const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
      m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
-     const veil=selected.length>1&&(['lungs','brain','diaphragm'].includes(m.name)||m.name==='heart'&&selected.includes('arteries'))
-     m.material.uniforms.alpha.value=alpha??(l.extra?.includes(m.name)?.65:veil?.37:.97)
+     const ribs=m.name==='ribs'&&selected.includes('lungs')
+     const veil=ribs||selected.length>1&&(['lungs','brain','diaphragm'].includes(m.name)||m.name==='heart'&&selected.includes('arteries'))
+     m.material.uniforms.alpha.value=alpha??(l.extra?.includes(m.name)?.65:ribs?.22:veil?.37:.97)
      m.renderOrder=l.xray?({organ:-5,nerve:-4,vessel:-3,bone:-2,muscle:-1})[tissue[m.name]]:veil?-1:-2
      m.material.depthWrite=l.xray?alpha===1:!veil
    }
@@ -137,7 +117,11 @@ export function createOrgans(scene,store){
    if(id==='lungs')pivot.y=box.max.y
    return {id,mesh,pivot}
  })
- function motion(breath,beat){
+ function motion(breath,beat,airPhase=-1,cardiac=-1){
+   for(const id of ['heart','diaphragm','lungs','airway','arteries','armFlow','legFlow']){
+     const m=parts[id]
+     if(m.visible)m.material.uniforms.motion.value.set(airPhase,id==='heart'?beat:cardiac)
+   }
    for(const {mesh,id,pivot} of animated){
      if(id==='heart')mesh.scale.set(1-.115*beat,1-.075*beat,1-.1*beat)
      else if(id==='ribs')mesh.scale.set(1+.02*breath,1+.012*breath,1+.036*breath)

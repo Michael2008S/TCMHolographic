@@ -4,6 +4,8 @@ import {routeLayers} from './transparency.js'
 import {filmObstacles,safeFilmPoint} from './film.js'
 import {symbols} from './symbols.js'
 import {validView} from './viewState.js'
+import {rhythmTitle} from './structures.js'
+import {rhythmicStructure} from './organSurface.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
@@ -126,10 +128,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const mobile=w<590
     const exploded=mode==='anatomy'&&plateBox
     const theater=mode==='all'&&!$('symbolBar').hidden
-    const margin=theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
+    const study=mode==='anatomy'&&!exploded&&rhythmTitle(layers.selected)
+    const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
     const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
-    target.y+=(theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
+    target.y+=(study?-Math.min(.08,30/h):theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
     tween.rear=rear
   }
@@ -270,9 +273,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     slow.setAttribute('aria-pressed',String(rate===.5))
   }
   function pose(){
-    const {breath,beat,inhaling}=rhythm(pulseTime,cycles)
+    const {breath,beat,cardiac,inhaling}=rhythm(pulseTime,cycles)
     body.material.uniforms.breath.value=live?breath:0
-    organs.motion(live?breath:0,live?beat:0)
+    organs.motion(live?breath:0,live?beat:0,live&&cycles.breathing?breath:-1,live&&cycles.beating?cardiac:-1)
     if(!live)return
     const label=!cycles.breathing?'呼吸':inhaling?'吸气':'呼气'
     if(air.textContent!==label)air.textContent=label
@@ -314,7 +317,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
     setPulse(!paused)
   }
-  reduced.addEventListener('change',e=>setPulse(e.matches||!cycles.beating&&!cycles.breathing))
+  reduced.addEventListener('change',e=>{if(e.matches)setPulse(true)})
   // A slow download must never reset the camera or restore a stale selection.
   let meshRevision=0,waiting=''
   const status=$('meshStatus')
@@ -375,7 +378,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     // Temporary overlays from an interruption are drawn behind the skin.
     // Use the same opacity ceiling as a close-up without changing preferences.
     body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:comparing?Math.min(.24,options.skin,options.opacity):options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
-    live=home||mode==='anatomy'&&!options.plate&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
+    live=home||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure)
     $('vitals').hidden=!live
     lastPulse=0
     body.material.uniforms.glass.value=home?1:0

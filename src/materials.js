@@ -32,7 +32,11 @@ export function skin(){
       float fresnel=pow(f,1.75);
       float chest=(1.-smoothstep(.085,.19,abs(p.x)))*smoothstep(.115,.25,p.y)*(1.-smoothstep(.43,.55,p.y));
       vec3 pearl=vec3(.19,.46,.44)*pow(h,28.)+vec3(.28,.65,.56)*fresnel;
-      shade=mix(shade,shade*.83+pearl+vec3(.035,.115,.13)*smoothstep(-.8,.7,p.y),glass);
+      float contour=pow(clamp(1.-abs(N.z),0.,1.),4.);
+      float key=pow(max(dot(N,normalize(vec3(-.48,.28,.81))),0.),44.);
+      vec3 jade=shade*.78+pearl+vec3(.024,.096,.125)*smoothstep(-.8,.7,p.y);
+      jade+=vec3(.12,.21,.20)*key+vec3(.18,.29,.26)*contour;
+      shade=mix(shade,jade,glass);
       gl_FragColor=vec4(shade,alpha*(1.-glass*chest*.81)*mix(smoothstep(-.215,.125,p.y+abs(p.x)*.24),1.,full));
     }`})
 }
