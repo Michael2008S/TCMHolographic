@@ -12,7 +12,7 @@ const groups={
  body:['pulseStudy','sideCuts','sideChange','vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
  story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
- site:['meshDemand','pwa','site','mobile-site','living','depth','immersive'],
+ site:['pwa-update','meshDemand','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']
 }
 const args=process.argv.slice(2)

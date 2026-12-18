@@ -36,7 +36,7 @@
 
 这是待审体验站，空间位置、课程与知识关系尚未完成专业复核。请勿用于诊疗或输入个人病情。首次联网打开，点「安装」，等待「离线就绪」。Chrome 可通过安装按钮或地址栏安装。macOS 14 及以上版本的 Safari 可选择「文件 → 添加到程序坞」。安装后联网打开一次，确认离线缓存。清理站点数据会删除缓存和个人收藏。
 
-在源码目录运行 `npm run build:site`，再对静态服务地址运行 `node tests/site.mjs https://michael2008s.github.io/TCMHolographic/` 验证线上版本（本机测试时替换为本机根目录 URL，保留末尾斜线）。仅将 `release/site/` 的完整构建产物（含 .nojekyll 和启用统计时的 ga.html）同步到独立的 gh-pages 分支，保留历史。无须修改 main。版本切换时请关闭所有旧窗口后重新打开。正式审核使用原有 build:public 检查，预览部署不更改审核状态。
+在源码目录运行 `npm run build:site`，再对静态服务地址运行 `node tests/site.mjs https://michael2008s.github.io/TCMHolographic/` 验证线上版本（本机测试时替换为本机根目录 URL，保留末尾斜线）。仅将 `release/site/` 的完整构建产物（含 .nojekyll 和启用统计时的 ga.html）同步到独立的 gh-pages 分支，保留历史。无须修改 main。已缓存的图谱在新版页面和模型就绪后自动更新，更新未完成时可继续使用旧版。正式审核使用原有 build:public 检查，预览部署不更改审核状态。
 
 ### 手机和平板
 

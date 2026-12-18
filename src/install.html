@@ -45,7 +45,43 @@
  addEventListener('appinstalled',()=>{if(!readyOffline&&!preparing)check('prepare');btn.textContent='离线';el('steps').textContent='已安装，请从应用图标打开观络。'})
  const repair=el('repairCache')
  const status=text=>el('cacheState').textContent=text
- let seq=0,readyOffline=false,preparing=false
+ const sw=isSecureContext&&location.protocol!=='file:'?navigator.serviceWorker:null
+ let seq=0,readyOffline=false,preparing=false,registration,reloading=false,controlled=!!sw?.controller
+ const refresh=text=>el('refreshStatus').textContent=text
+ function update(){
+  if(!registration||!navigator.onLine||registration.installing)return
+  registration.update().catch(()=>refresh('更新检查暂不可用，联网后会自动重试。'))
+ }
+ function watch(reg){
+  if(registration===reg)return
+  registration=reg
+  const activate=()=>reg.waiting?.postMessage('activate')
+  activate()
+  const observe=()=>{
+   const worker=reg.installing
+   if(!worker||!reg.active)return
+   refresh('正在下载新版，完成后自动更新。')
+   worker.addEventListener('statechange',()=>{
+    if(worker.state==='installed')activate()
+    if(worker.state==='redundant')refresh('更新未完成，继续使用当前版本。')
+   })
+  }
+  reg.addEventListener('updatefound',observe)
+  observe()
+ }
+ sw?.addEventListener('controllerchange',()=>{
+  if(!sw.controller||reloading)return
+  if(!controlled){controlled=true;return}
+  reloading=true
+  refresh('新版已就绪，正在切换。')
+  const editing=document.activeElement
+  if(editing?.matches('textarea,input:not([type=button]):not([type=range]),[contenteditable=true]')){
+   refresh('新版已就绪，结束输入后自动更新。')
+   editing.addEventListener('blur',()=>location.reload(),{once:true})
+  }else location.reload()
+ })
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+ setInterval(()=>{if(!document.hidden)update()},60*60*1000)
  async function check(action='check'){
   const id=++seq
   repair.hidden=true
@@ -55,9 +91,10 @@
   const fail=()=>{if(id===seq){preparing=false;status('尚未确认离线缓存。请检查网络和剩余空间后重试。');repair.hidden=false}}
   const timeout=()=>{clearTimeout(timer);timer=setTimeout(()=>{port?.close();fail()},60000)}
   if(preparing)status('正在保存离线资源，收藏和学习记录会保留。')
-  if(!isSecureContext||!navigator.serviceWorker||location.protocol==='file:')return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
+  if(!sw)return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
   try{
-   const reg=await navigator.serviceWorker.register('./sw.js')
+   const reg=registration||await sw.register('./sw.js',{updateViaCache:'none'})
+   watch(reg)
    timeout()
    const ready=await navigator.serviceWorker.ready
    const channel=new MessageChannel()
@@ -79,15 +116,14 @@
     }else fail()
    }
    ready.active.postMessage(action,[channel.port2])
-   if(reg.waiting)el('refreshStatus').textContent=('新版已下载，关闭所有观络窗口再打开即可更新。')
   }catch{clearTimeout(timer);port?.close();fail()}
  }
  repair.onclick=()=>check('repair')
- addEventListener('online',()=>check(installed||dialog.open?'repair':'check'))
- addEventListener('pageshow',e=>{if(e.persisted)check()})
+ addEventListener('online',()=>{update();check(installed||dialog.open?'repair':'check')})
+ addEventListener('pageshow',e=>{if(e.persisted){update();check()}})
  // On a new visit prioritize the visible 3D view. Avoid fetching the entire
  // offline copy on a metered connection until the user opens the panel.
- if(installed||navigator.serviceWorker?.controller||!isSecureContext)check()
+ if(installed||sw?.controller||!sw)check()
  else if(!navigator.connection?.saveData){
   const start=()=>{if(!seq&&!document.hidden)check()}
   setTimeout(()=>{

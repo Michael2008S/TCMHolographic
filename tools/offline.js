@@ -48,13 +48,35 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   // evict its working predecessor. Reuse unchanged content-addressed meshes.
   if(self.registration.active)await fillMeshes()
  }catch(error){await caches.delete(current);throw error}
+ await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==current)await caches.delete(key)
+ const stale=(await caches.keys()).filter(key=>key.startsWith(prefix)&&key!==current)
+ // Pre-auto-update pages have no controllerchange listener. Migrate only
+ // existing app windows, never the GA bridge or other pages under this scope.
+ let legacy=false
+ for(const key of stale){
+  const page=await caches.match(asset('index.html'),{cacheName:key})
+  if(page&&(await page.text()).includes('新版已下载，关闭所有观络窗口再打开即可更新。')){
+   legacy=true
+   break
+  }
+ }
+ const windows=legacy?await self.clients.matchAll({type:'window',includeUncontrolled:true}):[]
+ await self.clients.claim()
+ await Promise.allSettled(stale.map(key=>caches.delete(key)))
+ // Only retire old resources once the replacement was fully verified.
  const cache=await caches.open(meshCache)
  const keep=new Set(meshFiles.map(asset))
  for(const req of await cache.keys())if(!keep.has(req.url))await cache.delete(req)
- await self.clients.claim()
+ for(const win of windows){
+  const url=new URL(win.url)
+  url.hash=url.search=''
+  if([self.registration.scope,asset('index.html'),asset('atlas.html')].includes(url.href)){
+   // A navigation fetch waits for activation. Never await it here.
+   win.navigate(win.url).catch(()=>{})
+  }
+ }
 })()))
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return
@@ -78,6 +100,7 @@ self.addEventListener('fetch',event=>{
  })())
 })
 self.addEventListener('message',event=>{
+ if(event.data==='activate'){event.waitUntil(self.skipWaiting());return}
  const [port]=event.ports
  if(!port||!['check','prepare','repair'].includes(event.data))return
  event.waitUntil((async()=>{
