@@ -252,3 +252,9 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #layers .xray label{display:grid;grid-template-columns:92px 1fr 38px;gap:5px;font-size:13px;padding:4px 0}
 #layers .xray input{width:100%;height:26px;margin:0}.xray output{text-align:right}.xray small{color:var(--muted)}
 @media(max-width:1024px){.hasSheet .layerHost #layers{max-height:calc(53svh - 76px)}}
+#cmdForm{display:flex;margin:14px 0;gap:8px}
+#commandText{flex:1;min-width:0;font-size:16px;background:#081722;border-radius:12px;padding:10px}
+#commands{max-height:85dvh;overflow:auto}
+#commands #listenCmd{background:var(--jade);color:#072328}
+#tools #commandBtn{color:var(--jade)}
+@media(max-height:500px) and (any-pointer:coarse){.focusViewer #viewer #tools button{height:32px}}

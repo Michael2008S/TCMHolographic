@@ -61,6 +61,10 @@ export function initVoice({interrupt,toast}){
  document.addEventListener('speechchange',load)
  synth?.addEventListener('voiceschanged',load)
  function status(text){
+   if(mic.dataset.command){
+     mic.dispatchEvent(new CustomEvent('commandStatus',{detail:text}))
+     return
+   }
    $('voiceStatus').textContent=text
    $('voiceStatus').hidden=!text
  }
@@ -221,6 +225,7 @@ export function initVoice({interrupt,toast}){
      $('cancelMic').hidden=false
      recording=macMic({status,result(text){
        if(token!==listenToken)return
+       if(mic.dataset.command){mic.dispatchEvent(new CustomEvent('commandText',{detail:text}));return}
        $('query').value=text.slice(0,160);$('query').focus()
        status('已听写，请核对后发送。')
      },end(){
@@ -257,6 +262,7 @@ export function initVoice({interrupt,toast}){
        if(!result.isFinal){status('正在听写　'+text);return}
        if(!text)return
        final=true
+       if(mic.dataset.command){mic.dispatchEvent(new CustomEvent('commandText',{detail:text}));return}
        $('query').value=text;$('query').focus()
        status('已听写，请核对后发送。')
        r.stop()

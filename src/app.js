@@ -20,7 +20,8 @@ import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
-import {mountLayers} from './transparency.js'
+import {commandPanel} from './commands.js'
+import {mountLayers,levels} from './transparency.js'
 import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
@@ -882,6 +883,27 @@ document.addEventListener('keydown',e=>{
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
 const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读')})
+commandPanel(action=>{
+ if(action.startsWith('play:'))return playThrough(action.slice(5))
+ if(action.startsWith('show:'))return go(action.slice(5))
+ if(['front','rear','side'].includes(action)){stopTracking();return visual?.portrait(action)}
+ if(['plus','minus','reset'].includes(action))return $(action).click()
+ if(action==='home'){focusViewer(false);layers.xray=null;return landing.home()}
+ if(['hand','foot','face','chest','abdomen'].includes(action)){
+   layers.xray=null
+   return document.querySelector('#pins [data-region="'+action+'"]').click()
+ }
+ if(action==='rotate'||action==='still'){
+   if(($('spin').getAttribute('aria-pressed')==='true')!==(action==='rotate'))$('spin').click()
+   return
+ }
+ if(action==='pause')return setPlaying(false)
+ if(action==='resume'){if(!playing&&!$('motion').hidden)togglePlay();return}
+ if(action==='prev'||action==='next')return playThrough(route[action].id)
+ if(!['all','route','anatomy'].includes(card.action))landing.home()
+ layers.xray=action==='关闭'?null:levels(action==='透视'?'综合透视':action)
+ sync()
+},()=>{guide.stop();tutor.interrupt();tutor.stopMic()})
 setupPocket({openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})

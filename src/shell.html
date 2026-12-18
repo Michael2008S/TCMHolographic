@@ -38,7 +38,7 @@
   <div id="tools">
     <button id="plus" data-icon="plus" title="放大"></button><button id="minus" data-icon="minus" title="缩小"></button><hr>
     <button id="spin" data-icon="rotate" title="自动旋转" aria-pressed="false"></button>
-    <button id="reset" data-icon="home" title="恢复正面视角"></button>
+    <button id="commandBtn" data-icon="mic" aria-label="语音控制人体" title="语音控制人体"></button><button id="reset" data-icon="home" title="恢复正面视角"></button>
   </div>
   <div id="vitals" hidden><button id="pulse"></button><span>节律示意</span></div>
   <div class="axis" aria-hidden="true"><span id="viewSide">正面</span><span id="scale">100%</span></div>
@@ -116,6 +116,13 @@
   </div>
 </aside>
 </main>
+<dialog id="commands" aria-labelledby="cmdTitle">
+ <div class="dialogHead"><h2 id="cmdTitle">语音控制人体</h2><button id="cmdClose" aria-label="关闭">×</button></div>
+ <div class="pocketBody"><p id="commandStatus" role="status"></p>
+ <button id="listenCmd">开始听写</button><button id="cmdPack" hidden>安装中文听写包</button>
+ <form id="cmdForm"><input id="commandText" placeholder="也可使用键盘听写" aria-label="模型指令" maxlength="60" required><button>执行</button></form>
+ <div id="cmdList"></div></div>
+</dialog>
 <dialog id="pocket" aria-labelledby="pocketTitle">
  <div class="dialogHead"><h2 id="pocketTitle">图谱问答</h2><button id="pocketClose">关闭</button></div>
  <div class="pocketBody">

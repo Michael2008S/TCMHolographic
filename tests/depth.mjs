@@ -9,7 +9,17 @@ try{
  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
  const tap=s=>p.tap(s),wait=n=>p.waitForTimeout(n)
  p.setDefaultTimeout(14000)
- // fixtures
+ await p.addInitScript(()=>{
+  class Speech{
+   get processLocally(){return this.local}
+   set processLocally(v){this.local=v}
+   static async available(){return 'available'}
+   start(){if(!this.local)throw Error('not local');window.listener=this}
+   abort(){this.onend?.()}
+   stop(){this.onend?.()}
+  }
+  window.SpeechRecognition=Speech
+ })
  await p.goto(process.argv[2]||new URL('../dist/index.html',import.meta.url).href,{timeout:100000})
  if(process.argv[2]){
   await p.waitForFunction(()=>document.querySelector('#cacheState')?.textContent.includes('离线就绪'),null,{timeout:160000})
@@ -58,6 +68,31 @@ try{
  }
  console.log('stream toggle and sampling OK')
  await tap('#leaveFocus')
+ const say=async text=>{
+  await tap('#commandBtn')
+  await tap('#listenCmd')
+  await p.waitForFunction(()=>window.listener)
+  await p.evaluate(text=>{
+   const result=[{transcript:text}]
+   result.isFinal=true
+   window.listener.onresult({results:[result]})
+   window.listener=null
+  },text)
+  await wait(500)
+ }
+ await say('不要播放肺经')
+ assert(await p.isVisible('#commands'))
+ await tap('#cmdClose')
+ await say('播放肺经')
+ assert.equal(await p.inputValue('#routePicker'),'LU')
+ assert.equal(await p.getAttribute('#play','aria-label'),'暂停循行')
+ await say('暂停')
+ assert.equal(await p.getAttribute('#play','aria-label'),'播放循行')
+ await say('查看手部')
+ assert(await p.isVisible('#closeViews'))
+ await say('转到背面');await wait(350)
+ assert.equal(await p.textContent('#viewSide'),'背面')
+ console.log('voice control OK')
  // next
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
