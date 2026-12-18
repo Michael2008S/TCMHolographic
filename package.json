@@ -1,6 +1,6 @@
 {
   "name": "guanluo-atlas",
-  "version": "1.0.0-preview.2",
+  "version": "2.0.0-preview.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,6 +22,7 @@
     "start": "node tools/serve.mjs",
     "review": "node tools/review-status.mjs",
     "build:public": "node tools/build.mjs --public",
+    "test:stage": "node tests/stage.mjs",
     "test:explore": "node tests/explore.mjs",
     "test:models": "node tests/models.mjs",
     "desktop": "npm run build && node desktop/build.mjs",

@@ -7,7 +7,7 @@ import {bank} from '../src/quiz.js'
 import {channels} from '../src/routes.js'
 
 const hash=createHash('sha256')
-for(const dir of ['src','data']){
+for(const dir of ['src','data','examples/hand-tour']){
  for(const name of (await readdir(dir)).sort()){
    hash.update(dir+'/'+name+'\0').update(await readFile(dir+'/'+name))
  }
