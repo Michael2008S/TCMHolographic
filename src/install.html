@@ -6,14 +6,17 @@
 #installation #cacheState{color:var(--jade)}
 #installation button{padding:7px 16px;border-radius:10px;background:#203844}
 #installation #promptApp{background:var(--jade);color:#092023}
-#installation footer{display:flex;gap:10px;justify-content:flex-end}
+#installation{max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+#installation button{min-height:44px}
+#installation footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 </style>
 <dialog id="installation" aria-labelledby="installTitle">
 <h2 id="installTitle">把观络放到桌面</h2>
 <p id="cacheState" role="status">正在保存离线图谱，约 21 MB…</p>
 <p id="steps"></p>
 <p>装好后请联网打开一次，确认显示「离线就绪」再断网。可离线探索人体、经络和方剂。本地模型与原生听写请使用 Mac 完整版。</p>
-<footer><button id="promptApp" hidden>安装观络</button><button id="closeInstall">完成</button></footer>
+<p id="refreshStatus" role="status"></p>
+<footer><button id="repairCache" hidden>联网修复</button><button id="promptApp" hidden>安装观络</button><button id="closeInstall">完成</button></footer>
 </dialog>
 <script>
 ;(()=>{
@@ -21,30 +24,49 @@
  const dialog=el('installation'),btn=el('installAtlas'),prompt=el('promptApp')
  let offer
  const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone
- el('steps').textContent=installed?'你已在独立窗口打开观络。':/iPhone|iPad/.test(navigator.userAgent)?'在 Safari 的分享菜单中选择「添加到主屏幕」。':'Mac 上用 Safari 打开，选择「文件 → 添加到程序坞」。使用 Chrome 时可点击地址栏的安装图标，或在浏览器菜单中选择安装应用。'
+ const ua=navigator.userAgent
+ const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>0&&matchMedia('(any-pointer: coarse)').matches)
+ const ios=ipad||/iPhone|iPod/.test(ua),android=/Android/.test(ua)
+ if(ios||android)el('installTitle').textContent=installed?'离线图谱':'添加到主屏幕'
+ const steps=installed?'已从主屏幕启动。':ios?
+  (ipad?'iPad':'iPhone')+' 请用 Safari 打开，点「分享」或「更多 → 分享」，选择「添加到主屏幕」。如有「作为网页 App 打开」，请开启并点「添加」。':
+  android?'安卓手机请用 Chrome 打开，点右上角菜单，选择「添加到主屏幕 → 安装」或「安装应用」。':
+  '在 Safari 中选择「文件 → 添加到程序坞」，或点击 Chrome 地址栏中的安装图标。'
+ el('steps').textContent=steps+(/MicroMessenger|Weibo|FBAN/.test(ua)?' 请先用右上角菜单在系统浏览器中打开。':'')
  btn.textContent=installed?'离线':'安装'
  btn.onclick=()=>dialog.showModal()
  el('closeInstall').onclick=()=>dialog.close()
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;prompt.hidden=false})
  prompt.onclick=async()=>{if(offer){await offer.prompt();offer=null;prompt.hidden=true}}
  addEventListener('appinstalled',()=>{btn.textContent='离线';el('steps').textContent='已安装，请从应用图标打开观络。'})
+ const repair=el('repairCache')
  const status=text=>el('cacheState').textContent=text
- async function check(){
+ let seq=0
+ async function check(fix=false){
+  const id=++seq
+  repair.hidden=true
+  const fail=()=>{if(id===seq){status('尚未确认离线缓存。请检查网络和剩余空间后重试。');repair.hidden=false}}
+  if(fix)status('正在补齐离线资源，收藏和学习记录会保留。')
   if(!isSecureContext||!navigator.serviceWorker||location.protocol==='file:')return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
   try{
    const reg=await navigator.serviceWorker.register('./sw.js')
-   const timer=setTimeout(()=>status('尚未确认离线缓存，请检查网络和剩余空间后刷新。'),45000)
+   const timer=setTimeout(fail,60000)
    const ready=await navigator.serviceWorker.ready
    const channel=new MessageChannel()
    channel.port1.onmessage=e=>{
     clearTimeout(timer)
-    status(e.data?'离线就绪 · 已保存图谱和三维模型':'缓存不完整，请联网清理站点缓存后重新打开。')
+    if(id!==seq)return
+    if(e.data){status('离线就绪 · 已保存图谱和三维模型');repair.hidden=true}
+    else fail()
     channel.port1.close()
    }
-   ready.active.postMessage('check',[channel.port2])
-   if(reg.waiting)status('新版已下载，关闭所有观络窗口再打开即可更新。')
-  }catch{status('暂时无法离线保存，请检查浏览器站点权限后刷新。')}
+   ready.active.postMessage(fix?'repair':'check',[channel.port2])
+   if(reg.waiting)el('refreshStatus').textContent=('新版已下载，关闭所有观络窗口再打开即可更新。')
+  }catch{fail()}
  }
+ repair.onclick=()=>check(true)
+ addEventListener('online',()=>check(true))
+ addEventListener('pageshow',e=>{if(e.persisted)check()})
  check()
 })()
 </script>

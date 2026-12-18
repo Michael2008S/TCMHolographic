@@ -14,7 +14,7 @@ const manifest={name:'观络 · 中医人体图谱',short_name:'观络',lang:'zh
 await writeFile(dir+'app.webmanifest',JSON.stringify(manifest))
 const panel=await readFile('src/install.html','utf8')
 const html=(await readFile('dist/index.html','utf8'))
- .replace('</head>','<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"></head>')
+ .replace('</head>','<link rel="manifest" href="./app.webmanifest"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"></head>')
  .replace('<button id="models"','<button class="utility" id="installAtlas">安装</button><button id="models"')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
 await writeFile(dir+'index.html',html)

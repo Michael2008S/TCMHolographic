@@ -14,6 +14,12 @@
 
 在源码目录运行 `npm run build:site`，再对静态服务地址运行 `node tests/site.mjs https://michael2008s.github.io/TCMHolographic/` 验证线上版本（本机测试时替换为本机根目录 URL，保留末尾斜线）。仅将 `release/site/` 的 8 个文件（含 .nojekyll）同步到独立的 gh-pages 分支，保留历史。无须修改 main。版本切换时请关闭所有旧窗口后重新打开。正式审核使用原有 build:public 检查，预览部署不更改审核状态。
 
+### 手机和平板
+
+- iPhone 和 iPad 请用 Safari 打开网站，从分享菜单选择「添加到主屏幕」。如有「作为网页 App 打开」，请开启它。安卓手机可在 Chrome 菜单选择「添加到主屏幕」或「安装应用」。
+- 从主屏幕联网打开一次，点「离线」确认显示「离线就绪」。浏览器与主屏幕应用的存储可能不同。资源缺失时选择「联网修复」，不要清空网站数据。系统回收存储后需要重新下载。
+- 图谱中单指旋转、双指捏合缩放、双指拖动平移。点右上角全屏图标查看大图，再点「退出大图」。触控模拟回归命令为 `node tests/mobile-site.mjs https://michael2008s.github.io/TCMHolographic/`。仍需在实机测试主屏幕启动和低存储环境。
+
 ## Apple 芯片 Mac 与离线网页
 
 执行 `npm run build:pwa` 后运行 `npm run start:pwa`，使用 http://127.0.0.1:4196/ 。也可将 `release/pwa/` 的内容放在独立 HTTPS 静态目录，保持文件名与相对路径。使用 macOS sips 或其他平台的 ImageMagick 生成图标。`npm run test:pwa` 使用本机 Chrome 做断网重启检查。网页为待审预览，公开发布前仍需完成内容审核。

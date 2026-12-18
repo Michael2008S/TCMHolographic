@@ -7,7 +7,7 @@ const write=(f,x)=>writeFile(out+f,x)
 const assets=['icon-192.png','icon-512.png','app.webmanifest']
 for(const f of assets)await copyFile('release/pwa/'+f,out+f)
 const panel=(await read('src/install.html')).replace('约 21','约 23')
-const head='<meta name="description" content="观络 · 旋转三维人体，跟随经脉走向，探索中医图谱。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">'
+const head='<meta name="description" content="观络 · 旋转三维人体，跟随经脉走向，探索中医图谱。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png">'
 const styles=`<style>
 :root{--ink:#edf8f6}
 #installAtlas,.enter{border:1px solid #488579;border-radius:25px;padding:8px 17px;text-decoration:none;color:var(--jade);white-space:nowrap}
@@ -19,6 +19,7 @@ const styles=`<style>
 #installation #promptApp{color:#092023}
 #installation p{font-size:16px}
 @media(max-width:760px){header{gap:10px}.brand{gap:4px;letter-spacing:0;font-size:20px}#installAtlas{padding:6px 10px}.actions{margin-top:10px;gap:8px}.enter{font-size:13px;padding:8px 13px}}
+@media(any-pointer:coarse){header button,#start,.enter{min-height:44px}#art{touch-action:none}#installation footer{inset:auto}#installation p{line-height:1.6}}
 @media(max-width:370px){#voice{display:none}#more{margin-left:auto}}
 </style>`
 const home=(await read('dist/hand-tour.html'))
@@ -28,6 +29,7 @@ const home=(await read('dist/hand-tour.html'))
  .replace('图解出处 ↗</button></header>','图解出处</button><button id="installAtlas">安装</button></header>')
  .replace('<button id="start"','<div class="actions"><button id="start"')
  .replace('正在载入</button></section>','正在载入</button><a class="enter" href="./atlas.html">探索完整图谱</a></div></section>')
+ .replace('拖动旋转 · 点击复位','单指旋转 · 双指缩放 · 复位')
  .replace('概念预览','待审预览')
  .replace('<button id="close">','<p>仅供科普，未经医学与空间定位复核。请勿输入个人病情或据此诊疗。</p><p><a href="./credits.txt">素材与许可</a> · <a href="https://github.com/Michael2008S/TCMHolographic">开源项目</a></p><button id="close">')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
