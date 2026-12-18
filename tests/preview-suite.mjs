@@ -8,7 +8,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- core:['finder','browser','stage','explore','immersive','classroom','review','portable','planner-browser'],
+ core:['finder','browser','stage','explore','immersive','classroom','review','reviewNotes','portable','planner-browser'],
  body:['sideCuts','sideChange','vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
  story:['orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],

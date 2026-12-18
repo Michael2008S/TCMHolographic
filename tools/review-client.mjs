@@ -1,0 +1,142 @@
+import {stages,workspace,envelope,csvCell} from './review-notes.mjs'
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
+const labels={signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
+const all=new Map(data.rows.map(r=>[r.key,r]))
+const ordered=data.rows.slice().sort((a,b)=>b.uses.length-a.uses.length)
+const statusLabel=r=>r.ready?'检查通过':'待核对'
+function text(el,tag,value){
+ const item=document.createElement(tag);item.textContent=value;el.append(item);return item
+}
+for(const [k,v] of [['原有待核对',data.baseline],['本轮补列待核对',data.additional],['已核图谱关系',data.approved+' / '+data.edges],['待核对项合计',data.missing.length]]){
+ const el=text($('stats'),'div',k);text(el,'b',v)
+}
+$('digest').textContent='内容 SHA-256　'+data.digest
+$('area').add(new Option('全部类别',''))
+for(const [id,name] of Object.entries(labels))$('area').add(new Option(name,id))
+const log=workspace(()=>window.localStorage,data.digest,all)
+for(const [key,label] of stages)$('noteFilter').add(new Option(label,key))
+const progress=r=>{
+ const choice=$('noteFilter').value,entry=log.notes.get(r.key)
+ return !choice||(choice==='marked'?!!entry:choice==='empty'?!entry:entry?.stage===choice)
+}
+function counts(){
+ $('noteCount').textContent='本机意见　'+log.notes.size+' / '+all.size+' 条'
+ $('storageState').classList.toggle('problem',!!log.error)
+ $('storageState').textContent=log.error||'输入后自动存到本浏览器，仅适用当前内容版本。请定期导出备份。'
+ $('downloadNotes').disabled=!log.notes.size
+}
+function badge(el,n){
+ el.textContent=stages.get(n?.stage)||''
+ el.dataset.stage=n?.stage||''
+}
+function editor(view,row){
+ view.append($('annotate').content.cloneNode(true))
+ const state=$('noteState'),stage=$('noteStage'),basis=$('noteBasis'),comment=$('noteText')
+ for(const [key,label] of stages)stage.add(new Option(label,key))
+ const n=log.notes.get(row.key)
+ stage.value=n?.stage||'draft'
+ basis.value=n?.basis||''
+ comment.value=n?.comment||''
+ function update(){
+   const current=log.notes.get(row.key)
+   $('dropNote').disabled=!current
+   state.classList.toggle('problem',!!log.error)
+   state.textContent=log.error||(current?'已存本机 · '+new Date(current.updated).toLocaleString('zh-CN'):'尚未记录 · 个人意见不改变签核状态')
+   view.querySelector('.notePrint').textContent=current?['个人意见 · '+stages.get(current.stage),current.basis,current.comment].join('\n'):''
+ }
+ function commit(){
+   const before=progress(row)
+   log.edit(row.key,stage.value,basis.value,comment.value)
+   update();counts()
+   if(before!==progress(row))render(true)
+   else{
+     const mark=Array.from($('items').children).find(b=>b.dataset.key===row.key)?.querySelector('em')
+     if(mark)badge(mark,log.notes.get(row.key))
+   }
+ }
+ stage.onchange=basis.oninput=comment.oninput=commit
+ $('dropNote').onclick=()=>{
+   if(!confirm('移除本条个人意见？其他记录和项目审核状态保持不变。'))return
+   stage.value='draft';basis.value=comment.value=''
+   commit()
+ }
+ update()
+}
+counts()
+let visible=[],selected
+function display(r){
+ const view=$('view')
+ selected=r
+ for(const b of $('items').children)b.setAttribute('aria-pressed',String(r?.key===b.dataset.key))
+ view.replaceChildren()
+ if(!r)return text(view,'p','没有匹配的条目。请调整筛选条件。')
+ text(view,'code',r.key+'　 /　'+labels[r.area]+'　 /　'+statusLabel(r))
+ text(view,'h2',r.name);text(view,'p',r.description)
+ if(r.details.length){
+   const fields=text(view,'dl','')
+   for(const [name,value] of r.details){text(fields,'dt',name);text(fields,'dd',value)}
+ }
+ if(r.sources.length){
+   text(view,'h3','核对出处')
+   for(const s of r.sources){
+     const a=text(view,'a',s.locator+' ↗')
+     a.href=s.url;a.rel='noreferrer noopener';a.target='_blank'
+   }
+ }
+ editor(view,r)
+ for(const [title,keys] of [['所用图谱关系',r.refs.map(id=>'graph/'+id)],['引用位置',r.uses]]){
+   if(!keys.length)continue
+   text(view,'h3',title+' · '+keys.length)
+   for(const id of keys){
+     const item=all.get(id)
+     if(!item)continue
+     const btn=text(view,'button',id+'　'+item.name)
+     btn.dataset.go=id
+     btn.onclick=()=>{display(item);view.focus({preventScroll:true});view.scrollIntoView({block:'nearest'})}
+   }
+ }
+ if(r.scope)text(view,'aside','专项核对　'+r.scope+'。请按当前版本留存复核凭据。')
+ const btn=text(view,'button','打印此条')
+ btn.onclick=()=>window.print()
+}
+function render(retain=false){
+ const query=$('q').value.trim().toLowerCase(),filter=$('filter').value,area=$('area').value
+ visible=ordered.filter(r=>progress(r)&&(!area||r.area===area)&&(filter==='all'||filter==='open'&&!r.ready||filter==='old'&&!r.extended||filter==='new'&&r.extended)&&
+   (!query||[r.key,r.name,r.description,...r.details.flat(),...r.refs,...r.sources.map(s=>s.locator)].join(' ').toLowerCase().includes(query)))
+ $('match').textContent='共 '+visible.length+' 项，按直接引用次数排序'
+ $('items').replaceChildren();$('items').scrollTop=0
+ for(const r of visible){
+   const b=text($('items'),'button','')
+   b.dataset.key=r.key
+   text(b,'small',labels[r.area]+' · '+r.key+(r.uses.length?' · 引用 '+r.uses.length+' 次':''))
+   text(b,'span',r.name)
+   badge(text(b,'em',''),log.notes.get(r.key))
+   b.onclick=()=>{display(r);if(matchMedia('(max-width:760px)').matches)$('view').scrollIntoView({block:'nearest'})}
+ }
+ if(retain===true){
+   for(const b of $('items').children)b.setAttribute('aria-pressed',String(selected?.key===b.dataset.key))
+   if(!visible.includes(selected))$('match').textContent+=' · 当前条目已移出筛选，仍可继续编辑'
+ }else display(visible[0])
+}
+$('clear').onclick=()=>{$('q').value='';$('area').value='';$('filter').value='open';$('noteFilter').value='';render()}
+function saveAs(file,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('downloadNotes').onclick=()=>{
+ const json=JSON.stringify(envelope(data.digest,log.notes),null,2)
+ saveAs(new Blob([json],{type:'application/json'}),'观络-复核意见-'+data.digest.slice(0,10)+'.json')
+}
+$('export').onclick=()=>{
+ const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','核对明细','本机进度','核对依据','复核意见'],...visible.map(r=>{
+   const n=log.notes.get(r.key)
+   return [r.key,labels[r.area],statusLabel(r),r.name,r.description,r.refs.join(' '),r.uses.length,r.uses.join(' '),
+     r.sources.map(s=>s.locator).join(' ｜ '),r.sources.map(s=>s.url).join(' '),data.digest,r.details.map(a=>a.join(' · ')).join(' ｜ '),
+     stages.get(n?.stage)||'',n?.basis||'',n?.comment||'']
+ })]
+ const file=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
+ saveAs(file,'观络-复核清单.csv')
+}
+$('noteFilter').onchange=render
+$('q').oninput=$('area').onchange=$('filter').onchange=render
+render()
