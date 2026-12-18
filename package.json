@@ -20,7 +20,9 @@
     "review": "node tools/review-status.mjs",
     "build:public": "node tools/build.mjs --public",
     "test:explore": "node tests/explore.mjs",
-    "test:models": "node tests/models.mjs"
+    "test:models": "node tests/models.mjs",
+    "desktop": "npm run build && node desktop/build.mjs",
+    "desktop:setup": "npm ci --prefix desktop --ignore-scripts --no-fund --no-audit"
   },
   "dependencies": {
     "three": "0.170.0",
