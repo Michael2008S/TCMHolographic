@@ -82,6 +82,7 @@ export async function createOrgans(scene){
      const alpha=l.xray?.[tissue[m.name]]
      m.visible=l.xray?alpha>0:(selected.includes(m.name)||!!l.extra?.includes(m.name))
      if(!m.visible)continue
+     m.userData.rhythmic=live||mode==='anatomy'
      m.material.uniforms.wave.value.z=-1
      const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
      m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
@@ -114,7 +115,7 @@ export async function createOrgans(scene){
        mesh.rotation.z=.055*beat
        mesh.position.copy(pivot).multiply(mesh.scale).applyQuaternion(mesh.quaternion).negate().add(pivot)
        mesh.position.y-=.008*breath
-       if(beat)mesh.material.uniforms.tint.value.set(entries.heart.color).convertLinearToSRGB().multiplyScalar(1+.45*beat)
+       if(mesh.visible&&mesh.userData.rhythmic)mesh.material.uniforms.tint.value.set(entries.heart.color).convertLinearToSRGB().multiplyScalar(1+.45*beat)
      }
    }
  }

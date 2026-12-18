@@ -224,6 +224,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let pulseTime=0,lastPulse=0,paused=reduced.matches,live=false
   const pulse=$('pulse'),slow=$('slowPulse'),air=$('airPhase'),heart=$('heartPhase')
+  const cycles={breathing:true,beating:true}
   let rate=1
   slow.onclick=()=>{
     rate=rate===1?.5:1
@@ -231,11 +232,11 @@ export async function createScene(pick,pickOrgan,pickRoute){
     slow.setAttribute('aria-pressed',String(rate===.5))
   }
   function pose(){
-    const {breath,beat,inhaling}=rhythm(pulseTime)
+    const {breath,beat,inhaling}=rhythm(pulseTime,cycles)
     body.material.uniforms.breath.value=live?breath:0
     organs.motion(live?breath:0,live?beat:0)
     if(!live)return
-    const label=inhaling?'吸气':'呼气'
+    const label=!cycles.breathing?'呼吸':inhaling?'吸气':'呼气'
     if(air.textContent!==label)air.textContent=label
     air.style.setProperty('--fill',Math.round(100*breath)+'%')
     heart.style.transform='scale('+(.8+.55*beat)+')'
@@ -248,9 +249,25 @@ export async function createScene(pick,pickOrgan,pickRoute){
     pulse.setAttribute('aria-label',pulse.textContent+'呼吸与心跳示意')
     pulse.setAttribute('aria-pressed',String(!stop))
   }
+  function cycleSwitch(id,key){
+    const btn=$(id)
+    btn.onclick=()=>{
+      cycles[key]=!cycles[key]
+      btn.setAttribute('aria-pressed',String(cycles[key]))
+      if(!cycles.beating&&!cycles.breathing)setPulse(true)
+      pose();need(false)
+    }
+  }
+  cycleSwitch('airToggle','breathing')
+  cycleSwitch('beatToggle','beating')
   setPulse(paused)
-  pulse.onclick=()=>setPulse(!paused)
-  reduced.addEventListener('change',e=>setPulse(e.matches))
+  pulse.onclick=()=>{
+    if(paused&&!cycles.beating&&!cycles.breathing){
+      $('airToggle').click();$('beatToggle').click()
+    }
+    setPulse(!paused)
+  }
+  reduced.addEventListener('change',e=>setPulse(e.matches||!cycles.beating&&!cycles.breathing))
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14

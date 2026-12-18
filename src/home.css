@@ -351,3 +351,9 @@ body:not(.focusViewer) #linkFocus{display:none}
 #turnEvidence a{color:var(--jade)}
 #turnLive[aria-pressed=true],#turnAsk[aria-expanded=true]{color:var(--amber)!important}
 @media(max-width:370px){#projection{padding:7px 10px}#turnPanel button{padding-inline:6px}#projection #projectTitle{font-size:13px}}
+#vitals{gap:3px}
+#vitals #heartPhase{display:inline-block}
+#vitals :is(#airToggle,#beatToggle)[aria-pressed=false]{opacity:.61;text-decoration:line-through;text-decoration-thickness:2px;filter:grayscale(1)}
+#vitals :is(#airToggle,#beatToggle):hover{border-radius:18px;background:#24434b}
+#vitals button:focus-visible{outline:2px solid var(--jade);border-radius:15px}
+@media(max-width:360px){#vitals{gap:0;padding-inline:5px}#vitals button{min-width:38px}}

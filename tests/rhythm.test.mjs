@@ -11,3 +11,10 @@ test('节律循环连续，吸呼半周期内心搏相位有差异',()=>{
    assert.equal(inhaling,i<240)
  }
 })
+test('独立开关只抑制选定运动，不重置另一节律',()=>{
+ for(const t of [.01,.24,.84,2.41,3.12,4.88]){
+   const base=rhythm(t)
+   assert.deepEqual(rhythm(t,{breathing:false}),{...base,breath:0,inhaling:false})
+   assert.deepEqual(rhythm(t,{beating:false}),{...base,beat:0})
+ }
+})
