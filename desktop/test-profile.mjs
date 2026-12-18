@@ -32,10 +32,11 @@ async function portFree(){
 async function check(before){
  await portFree()
  const args=['--user-data-dir='+profile]
- // Headless runners have no usable GPU. Exercise the same WebGL 2 scene
- // through ANGLE only in the disposable profile, with isolation still on.
- if(process.env.GITHUB_ACTIONS==='true'&&['linux','darwin'].includes(process.platform)){
-   args.push('--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader')
+ // Only the disposable VMs need an explicit renderer. Never modify an
+ // installed application's defaults or turn off its renderer sandbox.
+ if(process.env.GITHUB_ACTIONS==='true'){
+   if(process.platform==='linux')args.push('--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader')
+   if(process.platform==='darwin'&&process.env.GUANLUO_TEST_GL==='gl')args.push('--use-gl=angle','--use-angle=gl','--ignore-gpu-blocklist')
  }
  const app=await _electron.launch({executablePath:resolve(exe),args,timeout:120000})
  try{
