@@ -1,9 +1,11 @@
+import {inspectSpacing} from './atlas-spacing.mjs'
 import {relation,modes} from '../src/relations.js'
 import {channels,references} from '../src/routes.js'
 import {collect,files,modelId} from './atlas-anchors.mjs'
 const anchors=collect()
+const spacing=inspectSpacing(anchors)
 if(process.argv.includes('--json')){
- console.log(JSON.stringify({version:1,modelId,files,anchors},null,2))
+ console.log(JSON.stringify({version:1,modelId,files,anchors,spacing},null,2))
  process.exit(0)
 }
 const vector=v=>v.map(n=>+n.toFixed(8)).join(', ')
@@ -14,6 +16,11 @@ log('待审科普预览。模型 '+modelId+'。仅供资料和模型复核，不
 log('先按「十二经脉」的顺序检查首末穴、表里关系和交接。切换视角观察体表线，尤其注意指端、足底、耳周和各关节。左右取人体自身。下表按点位在体表的实际一侧列出网格面号。大肠经在人中附近交叉，迎香需逐侧对照。\n')
 log('在网页选择穴点后打开「复核笔记」，可标记候选位置并导出 JSON。编辑底稿不改变发布权限。共 '+new Set(anchors.map(a=>a.id)).size+' 个穴名、'+anchors.length+' 个示意标记。按 GB/T 12346—2021 编号，印堂为 GV24+。任督单列。龈交 GV28 只用唇部外表作占位，需补口内模型。胃经及膀胱经分段观察。\n')
 log('原始 Body 网格面号从 0 开始。重心权重按该面索引顺序排列。体表 XYZ 由原三角面反算，显示 XYZ 为标记原始位置，两者之差为显示偏移。长度单位为模型米，表内保留至多 8 位小数。用 `node tools/atlas-review.mjs --json` 导出原始精度。\n')
+log('## 空间预警\n')
+log('逐对比较原始体表 XYZ 的直线距离。共用三角面 '+spacing.sharedFaces+' 组，重合 '+spacing.overlap+' 对，近邻 '+spacing.near+' 对。共面与距离可同时命中。小于 0.001 模型毫米记为重合，其余小于 5 模型毫米记为近邻。仅用于工程筛查，不代表医学误差。逐对核对权重、侧别和遮挡。\n')
+log('| 标记对 | 面号 | 距离（模型毫米） | 提示 |\n| --- | --- | --- | --- |')
+for(const p of spacing.pairs)log('| '+[p.keys.join(' ↔ '),p.faces.join(' / '),p.mm.toFixed(4),p.flags.join('、')].join(' | ')+' |')
+log('\n## 经脉总览\n')
 log('| 经脉 | 体表首末穴 | 穴数 | 表里经 | 交接提示 | 下一经 | 复核意见 |')
 log('| --- | --- | --- | --- | --- | --- | --- |')
 for(const r of Object.values(channels)){
