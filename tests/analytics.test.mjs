@@ -1,0 +1,47 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {measurementId,siteAnalytics} from '../tools/site-analytics.mjs'
+import {createAnalytics,officialPage,pageFields} from '../src/analytics.js'
+
+const id='G-TEST123456'
+const url='https://michael2008s.github.io/TCMHolographic/'
+test('官网配置缺省关闭，拒绝代码和未知标识，生成的代码不含构建环境',async()=>{
+ assert.equal(measurementId('  '+id+' '),id)
+ for(const value of ['GTM-123456','G-1','G-xxx</script>','G-ONE123\nG-TWO123'])assert.throws(()=>measurementId(value))
+ const html='<body>图谱</body></html>'
+ assert.equal((await siteAnalytics())(html),html)
+ assert.match((await siteAnalytics(id))(html),/G-TEST123456/)
+})
+test('仅识别官网两个入口，剔除查询词、片段与来源地址',()=>{
+ for(const suffix of ['','index.html','atlas.html']){
+   const name=officialPage(new URL(url+suffix+'?q=secret#secret'))
+   assert.equal(name,suffix==='atlas.html'?'atlas':'home')
+   assert(!JSON.stringify(pageFields(name)).includes('secret'))
+ }
+ for(const location of ['file:///atlas.html','http://localhost:4176/',url+'extra','https://michael2008s.github.io/other/','https://example.org/TCMHolographic/']){
+   assert.equal(officialPage(new URL(location)),undefined)
+ }
+})
+test('未授权、离线或撤销后不装载代码，重复初始化不重发配置',()=>{
+ let consent=false
+ const calls=[]
+ const child={document:{createElement:()=>({}),head:{append:v=>calls.push(v)}}}
+ const win={location:new URL(url),navigator:{onLine:true},document:{createElement:()=>({setAttribute(){},contentWindow:child,remove(){}}),body:{append(){}}}}
+ const ga=createAnalytics(id,()=>consent,win)
+ assert.equal(ga.start(),false)
+ consent=true;win.navigator.onLine=false
+ assert.equal(ga.start(),false)
+ assert.equal(calls.length,0)
+ win.navigator.onLine=true
+ ga.start();ga.start();ga.emit('page_view')
+ const data=child.dataLayer.map(a=>Array.from(a))
+ assert.deepEqual(data.map(a=>a[0]),['consent','consent','js','config','event'])
+ assert.equal(data[3][2].send_page_view,false)
+ assert.equal(data[3][2].allow_google_signals,false)
+ assert.equal(data[1][2].ad_storage,'denied')
+ assert.equal(calls.filter(v=>v.src).length,1)
+ consent=false
+ assert.equal(ga.emit('page_view'),false)
+ ga.stop()
+ assert(child['ga-disable-'+id])
+})

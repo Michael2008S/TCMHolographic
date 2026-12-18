@@ -1,5 +1,7 @@
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+import {siteAnalytics} from './site-analytics.mjs'
+const withAnalytics=await siteAnalytics(process.env.GUANLUO_GA4_ID)
 const out='release/site/'
 await mkdir(out,{recursive:true})
 const read=f=>readFile(f,'utf8')
@@ -34,8 +36,8 @@ const home=(await read('dist/hand-tour.html'))
  .replace('<button id="close">','<p>仅供科普，未经医学与空间定位复核。请勿输入个人病情或据此诊疗。</p><p><a href="./credits.txt">素材与许可</a> · <a href="https://github.com/Michael2008S/TCMHolographic">开源项目</a></p><button id="close">')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
 if(!home.includes('class="enter"')||!home.includes('id="installation"'))throw Error('首页模板改变')
-await write('index.html',home)
-await write('atlas.html',(await read('release/pwa/index.html')).replace('约 21 MB','约 23 MB'))
+await write('index.html',withAnalytics(home))
+await write('atlas.html',withAnalytics((await read('release/pwa/index.html')).replace('约 21 MB','约 23 MB')))
 await write('credits.txt',(await Promise.all(['NOTICE','THIRD_PARTY_NOTICES.md','LICENSE','node_modules/three/LICENSE'].map(read))).join('\n\n'))
 const files=['index.html','atlas.html','credits.txt',...assets]
 const worker=await read('tools/offline.js')
