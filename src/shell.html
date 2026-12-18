@@ -28,9 +28,12 @@
   </div>
   <div id="labViews" hidden aria-label="左右三维对照"></div>
   <div id="graphMap" hidden></div>
+  <span id="frameRate" hidden></span>
+  <div id="meshStatus" role="status" hidden><span></span><button hidden>重试</button></div>
   <div id="loading">正在载入人体图谱…</div>
   <div class="modelTitle"><div id="filmChange" hidden></div><div id="eyebrow"></div><h1 id="headline"></h1><div id="subline"></div></div>
   <div class="layerHost">
+    <button id="shareScene" aria-haspopup="dialog" aria-label="分享当前场景" title="分享当前场景"><i data-icon="share"></i><span>分享</span></button>
     <button id="layerBtn" aria-expanded="false"><i data-icon="layers"></i>图层</button>
     <div id="layers" hidden></div>
   </div>
@@ -70,7 +73,7 @@
     <input id="projectSeek" type="range" min="0" max="1000" value="0" aria-label="当前镜头进度">
     <div><button id="projectPrev">上一步</button><button id="projectPause">暂停</button><button id="projectNext">下一步</button><button id="projectStop">退出</button></div>
   </section>
-  <div id="vitals" hidden><button id="pulse"></button><button id="airToggle" aria-pressed="true" aria-label="呼吸起伏" title="单独开关呼吸"><b id="airPhase"></b></button><button id="beatToggle" aria-pressed="true" aria-label="心脏搏动" title="单独开关心跳"><i id="heartPhase" aria-hidden="true">♥</i></button><button id="slowPulse" aria-label="半速演示" aria-pressed="false">1×</button><span>节律示意</span></div>
+  <div id="vitals" hidden><button id="pulse"></button><button id="airToggle" aria-pressed="true" aria-label="呼吸起伏" title="单独开关呼吸"><b id="airPhase"></b></button><button id="beatToggle" aria-pressed="true" aria-label="心脏搏动" title="单独开关心跳"><i id="heartPhase" aria-hidden="true">♥</i></button><button id="slowPulse" aria-label="半速演示" aria-pressed="false">1×</button><button id="rhythmFocus" aria-label="节律图例与心肺联动" aria-haspopup="dialog" title="查看节律图例和联动场景"><i data-icon="activity"></i><span>节律图例</span></button></div>
   <div class="axis" aria-hidden="true"><span id="viewSide">正面</span><span id="scale">100%</span></div>
   <div id="closeViews" hidden aria-label="局部特写视角"><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="rear">背面</button><button data-view="reset">复位</button></div>
   <div id="cinema" hidden>
@@ -98,6 +101,7 @@
     <section id="discover" aria-label="身体探索"></section>
     <section id="reading" hidden></section>
     <section id="insight" hidden aria-live="polite"></section>
+    <section id="sceneAnswer" aria-label="画面问答" aria-live="polite" hidden></section>
     <button id="backStudy" hidden></button>
     <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="source">查阅出处 <i data-icon="link"></i></button></div>
     <div id="content" aria-live="polite"></div>
@@ -146,6 +150,72 @@
   </div>
 </aside>
 </main>
+<dialog id="rhythmGuide" aria-labelledby="rhythmHeading">
+ <div class="dialogHead"><h2 id="rhythmHeading">看懂呼吸与心跳</h2><button id="rhythmClose" aria-label="关闭图例">×</button></div>
+ <section>
+  <h3>解剖参照 · 节律示意</h3>
+  <p><b>青白亮带</b>　沿气道表面往返，配合肺轮廓、胸廓与膈肌的起伏。</p>
+  <p><b>橙红亮带</b>　跟随心脏收缩沿动脉表面展开。试试关闭心形按钮，单看呼吸。</p>
+  <div id="rhythmViews">
+    <button data-rhythm="chest">心肺与胸廓 <span>转动观察 ↗</span></button>
+    <button data-rhythm="air">气道与膈肌 <span>看呼吸 ↗</span></button>
+    <button data-rhythm="pulse">心脏与动脉 <span>看脉搏 ↗</span></button>
+  </div>
+  <p>亮带按网格表面距离编排。速度、位移和相位均为演示设定，没有模拟真实血流或通气量。肺轮廓为估算外形，配准待复核。</p>
+  <h3>传统意象 · 分开阅读</h3>
+  <p>经脉彩线、五行和气机图示用于解读传统理论。可在「图层」中切换，光点不代表血管中的物质。</p>
+  <small>模型来自 BodyParts3D，经简化与配准。进入解剖图层可查阅出处。仅供科普。</small>
+ </section>
+</dialog>
+<dialog id="sceneShare" aria-labelledby="sceneHeading">
+ <div class="dialogHead"><h2 id="sceneHeading">分享这一幕</h2><button id="closeShare" aria-label="关闭分享">×</button></div>
+ <section class="shareBody">
+  <p id="shareLabel"></p>
+  <div id="outgoingScene">
+   <div class="sendScene">
+    <canvas width="1" height="1" id="shareQR" role="img" aria-label="此场景的二维码"></canvas>
+    <div>
+     <input id="sceneURL" readonly aria-label="可复制的场景链接" autocomplete="off">
+     <div class="shareControls"><button id="copyScene">复制链接</button><button id="sendScene" hidden>系统分享</button></div>
+     <small id="shareScope"></small>
+    </div>
+   </div>
+   <label id="localHostChoice" hidden><input type="checkbox">使用当前 HTTPS 站点的路径</label>
+   <section id="sceneMedia" aria-label="制作科普图卡">
+    <div class="shareControls"><button id="makePoster">生成海报</button><button id="makeVideo">制作 6 秒短视频</button><button id="cancelMedia" hidden>取消</button></div>
+    <small id="mediaStatus" role="status"></small>
+    <progress id="recordBar" hidden aria-label="视频生成进度" value="0" max="1"></progress>
+    <div id="mediaOutput" hidden>
+      <img id="posterView" hidden alt="当前场景的科普海报预览">
+      <video id="movieView" hidden controls playsinline muted aria-label="无声三维短视频预览"></video>
+      <a id="saveMedia" download>保存到本机</a>
+    </div>
+   </section>
+   <p id="shareHelp"></p>
+  </div>
+  <p>只分享图谱目录中的对象，不含提问、笔记、语音或密钥。科普示意待审，不能用于诊疗或针刺定位。</p>
+  <details id="importScene"><summary>在本机打开收到的场景链接</summary>
+   <form id="openScene"><input id="sceneText" aria-label="粘贴场景链接或场景编号" placeholder="粘贴链接或 #scene/… 编号" maxlength="800" required autocomplete="off"><button>打开</button></form>
+   <small>只解析场景编号，不访问粘贴的网址。</small>
+  </details>
+  <p id="shareStatus" role="status"></p>
+ </section>
+</dialog>
+<dialog id="glossary" aria-labelledby="termsTitle">
+ <div class="dialogHead"><h2 id="termsTitle">术语小辞典</h2><button aria-label="关闭小辞典" id="closeTerms">×</button></div>
+ <dl></dl>
+</dialog>
+<dialog id="displayIssue" aria-labelledby="issueTitle" aria-describedby="issueBody">
+ <h2 id="issueTitle"></h2><p id="issueBody"></p>
+ <footer><button id="readOffline">打开文字图谱</button><button id="reloadAtlas">重新加载</button></footer>
+</dialog>
+<dialog id="textAtlas" aria-labelledby="textTitle">
+ <div class="dialogHead"><h2 id="textTitle">文字图谱</h2><button aria-label="关闭文字图谱" id="closeText">×</button></div>
+ <p>十四经脉与原典摘句，待审科普。请勿据此定位、针刺或诊疗。</p>
+ <input type="search" id="textSearch" aria-label="查阅经脉和穴位" placeholder="搜索经脉、穴名或编号" maxlength="80" autocomplete="off">
+ <div id="textIndex"></div>
+ <article id="textArticle" tabindex="0"></article>
+</dialog>
 <dialog id="network" aria-labelledby="netName">
  <div class="dialogHead"><h2 id="netName"></h2><button id="netClose" aria-label="关闭网络">×</button></div>
  <div class="netBar"><button id="netBack">返回</button><select id="netFilter" aria-label="直接关系类型"></select><button id="netMinus" aria-label="缩小网络">−</button><button id="netPlus" aria-label="放大网络">＋</button></div>
@@ -169,7 +239,7 @@
  <div id="cmdList"></div></div>
 </dialog>
 <dialog id="pocket" aria-labelledby="pocketTitle">
- <div class="dialogHead"><h2 id="pocketTitle">图谱问答</h2><button id="pocketClose">关闭</button></div>
+ <div class="dialogHead"><h2 id="pocketTitle">图谱问答</h2><button id="pocketExpand" aria-pressed="false" hidden>展开对话</button><button id="pocketClose">关闭</button></div>
  <div class="pocketBody">
  <p>本机智能检索 · 答案来自待审图谱，仅供科普。请勿输入个人病情。</p>
  <div id="pocketExamples"></div>

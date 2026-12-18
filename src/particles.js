@@ -13,13 +13,13 @@ export function particleStream(scene,texture){
  cloud.frustumCulled=false;cloud.renderOrder=9;cloud.visible=false
  scene.add(cloud)
  const v=new T.Vector3()
- return (samplers,time,tint)=>{
+ return (samplers,time,tint,trails=4)=>{
   cloud.visible=!!samplers&&time>0&&time<1
   if(!cloud.visible)return
   mat.color.set(tint).lerp(new T.Color(0xffffff),.43)
   let n=0
   for(const sample of samplers){
-   for(let j=0;j<count;j++){
+   for(let j=0;j<Math.min(count,trails*6);j++){
     const t=time-(j%6)*.009-Math.floor(j/6)*.105
     if(t<0||!sample(t,v))continue
     const light=(1-j%6/7)*(1-.13*Math.floor(j/6))

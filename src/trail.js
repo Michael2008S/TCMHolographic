@@ -30,12 +30,12 @@ export function trailPage(stars){
    })
    map=`<div id="trail"><svg viewBox="0 0 100 100" aria-hidden="true">${lines}</svg>${buttons}<button data-open="${hub}" class="core">${label(hub)}<small>进入主题</small></button></div>
    <p>金色为自选，青色为按图谱最短路径补充的主题。点外围查看路径和出处，连线不表示因果关系。</p>
-   <div class="links">${seeds.slice(1).map(id=>`<button data-center="${id}">以${label(id)}为中心</button>`).join('')}<button id="clearMap">清空地图</button></div>`
+   <div class="links">${seeds.slice(1).map(id=>`<button data-center="${id}">以${label(id)}为中心</button>`).join('')}<button id="clearMap">清空兴趣</button></div>`
  }
- return `<h3>我的探索地图 · ${seeds.length} / 6</h3>${map}
+ return `<h3>我的兴趣关联 · ${seeds.length} / 6</h3>${map}
  ${tips.length?'<h3>从收藏的问题出发</h3><div class="links">'+tips.map(choose).join('')+'</div>':''}
  <h3>选择兴趣</h3><div class="links" id="interests">${interests.map(choose).join('')}</div>
- <p>只在本机保存自选主题，随收藏备份。不记录对话、录音或搜索历史。</p><p role="status" id="mapNotice"></p>`
+ <p>自选主题会用于首页「今日科普」，只保存在本机，随收藏备份。不记录对话、录音或搜索历史。</p><p role="status" id="mapNotice"></p>`
 }
 export function updateTrail(b,show,explore,open){
  const selected=pins()
@@ -48,5 +48,11 @@ export function updateTrail(b,show,explore,open){
  if(!next)return
  try{localStorage.setItem(pinKey,JSON.stringify(cleanPins(next)))}
  catch{document.getElementById('mapNotice').textContent=next.length>6?'最多六项，请先取消一个主题。':'本机存储不可用。';return}
+ window.dispatchEvent(new Event('guanluo:interests'))
  show('trail')
+ if(pin){
+   const button=document.querySelector('#interests [data-pin="'+pin+'"]')
+   button?.focus({preventScroll:true})
+   button?.scrollIntoView({block:'center'})
+ }
 }

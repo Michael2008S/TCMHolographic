@@ -12,7 +12,7 @@
 </style>
 <dialog id="installation" aria-labelledby="installTitle">
 <h2 id="installTitle">把观络放到桌面</h2>
-<p id="cacheState" role="status">正在保存离线图谱，约 21 MB…</p>
+<p id="cacheState" role="status">正在检查离线图谱…</p>
 <p id="steps"></p>
 <p>装好后请联网打开一次，确认显示「离线就绪」再断网。可离线探索人体、经络和方剂。本地模型与原生听写请使用 Mac 完整版。</p>
 <p id="refreshStatus" role="status"></p>
@@ -34,39 +34,66 @@
   '在 Safari 中选择「文件 → 添加到程序坞」，或点击 Chrome 地址栏中的安装图标。'
  el('steps').textContent=steps+(/MicroMessenger|Weibo|FBAN/.test(ua)?' 请先用右上角菜单在系统浏览器中打开。':'')
  btn.textContent=installed?'离线':'安装'
- btn.onclick=()=>dialog.showModal()
+ btn.onclick=()=>{
+  dialog.showModal()
+  if(!repair.hidden||preparing)return
+  check('prepare')
+ }
  el('closeInstall').onclick=()=>dialog.close()
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;prompt.hidden=false})
  prompt.onclick=async()=>{if(offer){await offer.prompt();offer=null;prompt.hidden=true}}
- addEventListener('appinstalled',()=>{btn.textContent='离线';el('steps').textContent='已安装，请从应用图标打开观络。'})
+ addEventListener('appinstalled',()=>{if(!readyOffline&&!preparing)check('prepare');btn.textContent='离线';el('steps').textContent='已安装，请从应用图标打开观络。'})
  const repair=el('repairCache')
  const status=text=>el('cacheState').textContent=text
- let seq=0
- async function check(fix=false){
+ let seq=0,readyOffline=false,preparing=false
+ async function check(action='check'){
   const id=++seq
   repair.hidden=true
-  const fail=()=>{if(id===seq){status('尚未确认离线缓存。请检查网络和剩余空间后重试。');repair.hidden=false}}
-  if(fix)status('正在补齐离线资源，收藏和学习记录会保留。')
+  preparing=action!=='check'
+  readyOffline=false
+  let timer,port
+  const fail=()=>{if(id===seq){preparing=false;status('尚未确认离线缓存。请检查网络和剩余空间后重试。');repair.hidden=false}}
+  const timeout=()=>{clearTimeout(timer);timer=setTimeout(()=>{port?.close();fail()},60000)}
+  if(preparing)status('正在保存离线资源，收藏和学习记录会保留。')
   if(!isSecureContext||!navigator.serviceWorker||location.protocol==='file:')return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
   try{
    const reg=await navigator.serviceWorker.register('./sw.js')
-   const timer=setTimeout(fail,60000)
+   timeout()
    const ready=await navigator.serviceWorker.ready
    const channel=new MessageChannel()
-   channel.port1.onmessage=e=>{
+   port=channel.port1
+   port.onmessage=e=>{
+    if(id!==seq){port.close();clearTimeout(timer);return}
+    if(e.data?.progress){
+     timeout()
+     status('正在保存三维资源 · '+e.data.progress+' / '+e.data.total)
+     return
+    }
     clearTimeout(timer)
-    if(id!==seq)return
-    if(e.data){status('离线就绪 · 已保存图谱和三维模型');repair.hidden=true}
-    else fail()
-    channel.port1.close()
+    port.close()
+    preparing=false
+    if(e.data===true){readyOffline=true;status('离线就绪 · 已保存图谱和三维模型');repair.hidden=true}
+    else if(e.data==='partial'){
+     status('当前按需载入。打开安装面板可保存完整离线图谱。')
+     if(dialog.open||installed||(!navigator.connection?.saveData&&navigator.onLine&&!document.hidden))check('prepare')
+    }else fail()
    }
-   ready.active.postMessage(fix?'repair':'check',[channel.port2])
+   ready.active.postMessage(action,[channel.port2])
    if(reg.waiting)el('refreshStatus').textContent=('新版已下载，关闭所有观络窗口再打开即可更新。')
-  }catch{fail()}
+  }catch{clearTimeout(timer);port?.close();fail()}
  }
- repair.onclick=()=>check(true)
- addEventListener('online',()=>check(true))
+ repair.onclick=()=>check('repair')
+ addEventListener('online',()=>check(installed||dialog.open?'repair':'check'))
  addEventListener('pageshow',e=>{if(e.persisted)check()})
- check()
+ // On a new visit prioritize the visible 3D view. Avoid fetching the entire
+ // offline copy on a metered connection until the user opens the panel.
+ if(installed||navigator.serviceWorker?.controller||!isSecureContext)check()
+ else if(!navigator.connection?.saveData){
+  const start=()=>{if(!seq&&!document.hidden)check()}
+  setTimeout(()=>{
+   if(document.hidden)document.addEventListener('visibilitychange',start,{once:true})
+   else start()
+  },12000)
+ }
 })()
 </script>

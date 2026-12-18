@@ -1,0 +1,45 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {splitGeometry,chunkName} from '../tools/mesh-chunks.mjs'
+import {openChunks,decodeMeshes} from '../src/meshChunks.js'
+import {sourceGroups} from '../src/segments.js'
+import anatomy from '../data/anatomy.json' with {type:'json'}
+
+test('each downloaded coordinate, index and bound agrees with the offline geometry',async()=>{
+ const {manifest,chunks}=await splitGeometry()
+ const requests=[]
+ let fail=true
+ const store=await openChunks(manifest,async ({file})=>{
+  requests.push(file)
+  assert.match(file,chunkName)
+  if(fail&&file.startsWith('mesh-foot-')){fail=false;throw Error('timeout')}
+  return gunzipSync(chunks.get(file))
+ })
+ assert.equal(requests.length,2)
+ assert.deepEqual(store.glb,readFileSync('data/lung-meridian.glb'))
+ assert(!store.get('hands'))
+ await Promise.all([store.load(['hands','palm']),store.load(['forearm'])])
+ assert.equal(requests.length,3,'同组只取一次')
+ await assert.rejects(store.load(['feet']),/timeout/)
+ assert(!store.get('sole'))
+ await store.load(Object.keys(sourceGroups))
+ assert.equal(requests.length,chunks.size+1)
+ const original=readFileSync('data/anatomy.bin'),body=gunzipSync(readFileSync('data/atlas.bin'))
+ for(const [key,group] of Object.entries(sourceGroups)){
+  const buf=anatomy.groups[key]?original:body
+  const {indices,positions}=store.get(key)
+  const src=new Int16Array(buf.buffer,buf.byteOffset+group.offset,group.vertices*3)
+  assert.deepEqual(positions,src,key)
+  assert.deepEqual(indices,new Uint32Array(buf.buffer,buf.byteOffset+group.facesOffset,group.indices),key)
+  for(let k=0;k<3;k++){
+   let low=Infinity,high=-Infinity
+   for(let i=k;i<src.length;i+=3){low=Math.min(src[i],low);high=Math.max(src[i],high)}
+   assert.equal(store.boxes[key][k],Math.fround(low/32000))
+   assert.equal(store.boxes[key][k+3],Math.fround(high/32000))
+  }
+ }
+ assert.throws(()=>decodeMeshes(new Uint8Array([128]),[['bad',1,0]]))
+ assert.throws(()=>decodeMeshes(new Uint8Array([1]),[]))
+})

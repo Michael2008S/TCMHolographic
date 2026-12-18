@@ -1,0 +1,60 @@
+#dayDiscovery{display:flex;align-items:stretch;margin:12px 0 18px;border:1px solid #345753;border-radius:14px;background:linear-gradient(100deg,#163738,#0e2027 95%);overflow:hidden}
+#dayDiscovery button{min-height:64px;line-height:1.45}
+#dayDiscovery button:hover{background:#234944}
+#dayDiscovery button:focus-visible{outline-offset:-3px}
+#todayTopic{flex:1;display:grid;align-content:center;justify-content:stretch;min-width:0;text-align:left;gap:4px;padding:10px 8px 10px 13px}
+#todayTopic small{display:block;color:var(--amber);font-size:12px}
+#todayTopic strong{font-size:14px;color:#f1ffff;font-weight:550;overflow-wrap:anywhere}
+#myAtlas{gap:3px;font-size:13px;color:var(--jade);flex:none;padding:6px 10px;border-left:1px solid #335154}
+#myAtlas span{font-size:16px}
+@media(min-width:1160px) and (min-height:695px){
+ .home .curious{top:clamp(86px,15%,225px)}
+ .home #stories{margin:5px 0 12px}
+ .home #stories button{min-height:clamp(44px,5.8dvh,52px)}
+}
+#dialog:has(#atlasProgress){width:min(94vw,590px)}
+#dialog:has(#atlasProgress) .dialogHead{z-index:2}
+#detail #atlasProgress{margin:0 0 16px;line-height:1.5}
+.atlasHeading,.atlasManage,.atlasRoute>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.atlasHeading small,.atlasRoute small,#atlasProgress summary small{color:#a2bfc9;font-size:12px}
+.atlasHeading button,.atlasManage button{color:var(--jade);font-size:14px;min-height:44px}
+#detail #atlasProgress h3{font:600 21px/1.55 var(--serif);color:var(--amber);margin:0}
+.atlasMeters{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin:12px 0;padding:17px;border-radius:13px;background:#081a22}
+.meter{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;font-size:13px;color:#cfdee4}
+.meter b{font-variant-numeric:tabular-nums;color:var(--jade);font-weight:550}
+.meter progress{opacity:1;grid-column:1/-1;appearance:none;border:0;width:100%;height:5px;border-radius:5px;overflow:hidden;background:#243e49}
+.meter progress::-webkit-progress-bar{background:#243e49}
+.meter progress::-webkit-progress-value{border-radius:5px;background:var(--jade)}
+.meter progress::-moz-progress-bar{border-radius:5px;background:var(--jade)}
+.atlasAreas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+#atlasProgress [data-atlas]{border:1px solid #32515d;border-radius:12px;background:#152d38;gap:4px 10px;min-height:44px;font-size:14px;padding:7px 10px}
+#atlasProgress [data-atlas] small{font-size:12px;color:#b6cdd5;white-space:nowrap}
+#atlasProgress [data-seen=true]{border-color:#386656;background:#143633}
+#atlasProgress [data-seen=true] small,#atlasProgress [data-seen=true] svg{color:var(--jade)}
+#atlasProgress [data-atlas]:hover{border-color:var(--jade)}
+#atlasProgress .atlasAreas button{display:grid;justify-items:center;padding:10px 0}
+.atlasAreas span{display:grid;gap:5px;justify-items:center}
+.atlasAreas svg{color:#99b9c9}
+#atlasProgress details{border-top:1px solid #284753}
+#atlasProgress summary{cursor:pointer;line-height:1.7;padding:12px 0;min-height:46px;font-size:15px;color:#dbeeed}
+#atlasProgress summary small{margin-left:4px}
+#atlasProgress summary:hover{color:var(--jade)}
+.atlasRoute{padding-bottom:10px;margin:8px 0;border-bottom:1px solid #26434c}
+.atlasRoute>div:first-child{flex-wrap:wrap}
+.atlasPoints,.atlasTours{display:flex;gap:6px;flex-wrap:wrap;padding:7px 0}
+.atlasTours button{width:100%;justify-content:space-between;text-align:left}
+#detail #atlasProgress p{font-size:13px;margin:0;line-height:1.7}
+#interests,#backup{scroll-margin-top:105px}
+@media(max-width:480px){
+ #dialog:has(#atlasProgress) #detail{padding:15px 12px}
+ .atlasMeters{gap:10px 14px;padding:11px}
+ .meter{gap:5px;font-size:12px}
+ .atlasAreas{gap:4px}
+ #atlasProgress .atlasAreas button small{font-size:11px}
+ #atlasProgress [data-atlas]{gap:5px;font-size:13px;padding:6px 8px}
+ #myAtlas{padding-inline:7px}
+}
+@media(max-width:355px){
+ .meter{grid-template-columns:1fr}
+ .atlasRoute>div:first-child>small{font-size:11px}
+}

@@ -1,3 +1,7 @@
+import {sceneConversation,sceneIntent} from './sceneContext.js'
+import {drawSceneAnswer} from './sceneAnswer.js'
+import {setupSharing} from './sharing.js'
+import {setupReadingMode} from './readingMode.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel} from './models.js'
 import {lectureFor} from './lectures.js'
@@ -13,6 +17,7 @@ import {relation,matchRelation,panel,info as relationInfo,modes as relationModes
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
 import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
+import {rhythmViews} from './structures.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {library} from './library.js'
@@ -31,7 +36,10 @@ import {routeIntent} from './navigation.js'
 import {commandPanel} from './commands.js'
 import {mountLayers,levels,routeLayers} from './transparency.js'
 import {setupSheet} from './sheet.js'
-import {exploration} from './explore.js'
+import {exploration,regions} from './explore.js'
+import {setupDaily,destination} from './daily.js'
+import {pointIndex} from './atlasProgress.js'
+import {readings} from './readings.js'
 import {icon} from './icons.js'
 import {firstWalk} from './firstWalk.js'
 import {inspectionFor} from './inspection.js'
@@ -240,6 +248,18 @@ function dissect(keys,closeup='',chosenSide){
   layers.selected=keys
   go('anatomy')
 }
+$('rhythmFocus').onclick=()=>{
+  $('rhythmGuide').showModal()
+  $('rhythmGuide').scrollTop=0
+}
+$('rhythmClose').onclick=()=>$('rhythmGuide').close()
+for(const b of $('rhythmViews').querySelectorAll('button'))b.onclick=()=>{
+  $('rhythmGuide').close()
+  guide.stop()
+  layers.xray=null;layers.mix=false
+  dissect([...rhythmViews[b.dataset.rhythm].ids])
+  if($('pulse').getAttribute('aria-pressed')==='false')toast('节律已暂停，点「播放」查看联动。')
+}
 function repaintPlate(){
   paintAnatomy()
   sheet.reset()
@@ -360,6 +380,17 @@ function toggleLayers(on){
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
     mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync(card.action==='all'&&$('symbolBar').hidden===!!(state?.symbol&&state.symbol!=='off'))},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')),{about:aboutSymbol,fit:illustrate})
     $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
+    visual?.graphics.menu($('layers'))
+    const reader=document.createElement('button')
+    reader.textContent='打开文字图谱'
+    reader.id='readText'
+    reader.onclick=()=>{toggleLayers(false);readingMode.open()}
+    const share=document.createElement('button')
+    share.id='shareLayer'
+    share.textContent='分享当前场景'
+    share.onclick=()=>{toggleLayers(false);sharing.open()}
+    $('layers').prepend(share)
+    $('layers').append(reader)
     $('layers').scrollTop=0
     fitLayerMenu()
     $('skin').oninput=e=>{layers.skin=e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+'%';sync()}
@@ -546,6 +577,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(layers.xray&&(key==='all'||Object.hasOwn(channels,key)))layers.xray.meridian='auto'
   $('closeViews').hidden=true
   landing.leave()
+  $('sceneAnswer').hidden=true
   if(!tutor.following)tutor.close()
   if(!['simulation','herb','graph'].includes(key))returnTo=null
   if(!$('proposeBar').hidden)stopPick()
@@ -661,7 +693,7 @@ for(const event of ['pointerdown','wheel'])$('atlas').addEventListener(event,sto
 for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',stopTracking)
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
-  if(preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
+  if(document.hidden||readingMode.blocked||preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
   if(playing&&!document.hidden&&!walks.reader.tick(delta*speed)){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
@@ -768,7 +800,7 @@ function focusViewer(on){
 }
 $('linkFocus').onclick=()=>$('underlay')?.click()
 $('leaveFocus').onclick=()=>focusViewer(false)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden)focusViewer(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden&&!document.querySelector('dialog[open]'))focusViewer(false)})
 $('pins').addEventListener('click',()=>focusViewer(false),true)
 $('fullscreen').onclick=async()=>{
   if(matchMedia('(any-pointer: coarse)').matches&&!document.body.classList.contains('readingGraph'))return focusViewer(true)
@@ -805,10 +837,37 @@ function restoreRoute(saved,play=true){
   setPlaying(play)
 }
 $('teacherBtn').addEventListener('click',guide.stop,true)
+const conversation=sceneConversation({
+  capture(){
+    if(!visual||showcase.active||!$('proposeBar').hidden)return null
+    const state=captureBody(true)
+    if(!state)return null
+    return {...state,running:playing,vitals:!$('vitals').hidden&&$('pulse').getAttribute('aria-pressed')==='true'}
+  },
+  revision:()=>generation,
+  center:id=>visual?.centerOf(id),
+  restore:s=>restoreVisit(s,true),
+  act(action){
+    if(tutor.active)rememberRoute()
+    guide.stop();setPlaying(false)
+    if(action.type==='swap'){
+      layers.closeSide=action.side
+      paintAnatomy();sync(true);return
+    }
+    layers.mix=false;layers.xray=null
+    if(action.type==='route'){
+      go(action.id,action.point,action.side,action.point==null?'':channels[action.id].points[action.point].name)
+    }else if(action.type==='parts'){
+      dissect(action.ids,'',action.side)
+      if(action.cut){layers.slice={axis:'z',depth:35};paintAnatomy();sync()}
+    }
+  }
+})
 const tutor=initTeacher({
-  toast,
+  toast,conversation,
   rememberRoute,
   onDirect(cmd){
+    if(['route','organ','add','plus','minus','front','back'].includes(cmd.op))conversation.remember()
     if(cmd.op!=='resume')rememberRoute()
     const response=(text,topic)=>({text,topic})
     switch(cmd.op){
@@ -925,6 +984,18 @@ async function ask(raw){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  const localIntent=sceneIntent(q)
+  if(localIntent&&visual&&!showcase.active){
+    const reply=conversation.run(localIntent)
+    if(document.body.classList.contains('home'))return pocket.explain(q,reply)
+    const box=$('sceneAnswer')
+    box.replaceChildren()
+    box.hidden=false
+    drawSceneAnswer(box,reply,ask,()=>{box.hidden=true})
+    $('info').scrollTop=0
+    sheet.reset()
+    return
+  }
   if(/^(?:请|帮我)?(?:播放|演示|看看)?(?:肺经双线|肺经主线和支脉|一条肺经，?为何画到两指)[？?。]?$/.test(q))return preview.open()
   const request=routeIntent(q)
   if(request?.play)return playThrough(request.route.id)
@@ -1170,7 +1241,7 @@ for(const evt of ['pointerdown','wheel'])$('atlas').addEventListener(evt,()=>{
  if(showcase.active&&!showcase.paused)showcase.pause(true)
 },{passive:true})
 document.addEventListener('keydown',e=>{
- if(!showcase.active||e.target.matches('input,textarea,select'))return
+ if($('sceneShare').open||!showcase.active||e.target.matches('input,textarea,select'))return
  if(intro.active){
    if(e.key==='Escape')intro.exit()
    if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('walkAdvance').focus()}
@@ -1184,7 +1255,7 @@ function runPlan(steps,sound=false,paused=false){
   savedRoute=null
   showcase.start(steps,{sound,paused})
 }
-setupPocket({playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const pocket=setupPocket({conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
@@ -1263,10 +1334,13 @@ function captureBody(manual){
   }
   return null
 }
-function restoreVisit(s){
+function restoreVisit(s,fromConversation=false){
   if(!visual)return false
-  guide.stop();tutor.stopMic();tutor.close();showcase.stop()
-  savedRoute=null;returnTo=null
+  guide.stop()
+  const inClass=fromConversation&&tutor.following
+  if(!inClass){tutor.stopMic();tutor.close();savedRoute=null}
+  showcase.stop()
+  returnTo=null
   $('dialog').close()
   layers.xray=null
   switch(s.kind){
@@ -1285,7 +1359,7 @@ function restoreVisit(s){
       break
     }
     case 'lab':sandbox.restore(s.lab);break
-    case 'home':landing.home();layers.central=s.central;break
+    case 'home':if(inClass)go('all');else landing.home();layers.central=s.central;break
     case 'all':go('all');layers.central=s.central;break
   }
   if(s.focus&&s.kind!=='projection'){focusViewer(true);$('toast').hidden=true}
@@ -1308,7 +1382,59 @@ function restoreVisit(s){
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true
 }
-const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
+function displayShared(s){
+  guide.stop();showcase.stop();setPlaying(false);focusViewer(false)
+  layers.xray=null
+  layers.central=false
+  layers.skin=1
+  layers.labels=true
+  layers.mix=false
+  switch(s.kind){
+    case 'route':go(s.id,s.point,s.side,s.point==null?'':channels[s.id].points[s.point].name);break
+    case 'home':landing.home();break
+    case 'all':go(s.central?'central':'all');break
+    case 'parts':
+      dissect(s.ids,s.closeup,s.side)
+      if(s.slice){layers.slice=s.slice;paintAnatomy();sync()}
+      break
+    case 'reading':walks.reader.restore(s.reading);break
+    case 'hour':walks.clock.restore(s.minute);break
+    case 'show':case 'shot':
+      showcase.start(s.steps,{index:s.index,t:s.t,paused:true,sound:false})
+      if(s.extra?.length){layers.extra=s.extra;sync()}
+      break
+  }
+  if(s.xray){layers.xray=s.xray;sync()}
+  setPlaying(false)
+  toast('已打开 · '+s.label)
+}
+const sharing=setupSharing({
+  capture:()=>captureVisit(true),apply:displayShared,toast,lens:(w,h)=>visual.lens(w,h),
+  pause(){guide.stop();setPlaying(false);showcase.pause(true);toggleLayers(false)}
+})
+function openPlace(key){
+  if(!destination(key)||!visual)return toast('图谱还没有就绪，请稍后重试。')
+  $('dialog').close()
+  guide.stop()
+  layers.xray=null
+  const [kind,id]=key.split(':')
+  switch(kind){
+    case 'area':return dissect(selected(regions.find(r=>r[0]===id)[3]),id)
+    case 'route':return go(id)
+    case 'point':{
+      const item=pointIndex.get(id)
+      return go(item.id,item.index,'L',item.name)
+    }
+    case 'reading':return walks.reader.select(readings.find(r=>r.key===id).index)
+    case 'theme':return runPlan(themes.find(t=>t.id===id).steps,false,true)
+    case 'hand':return preview.open()
+    case 'tube':return visual.passage.open(id,null,true)
+    case 'land':return walks.mountain.open(null,0,true)
+    case 'graph':return explore(id)
+    case 'concept':return openConcept(id)
+  }
+}
+const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast,openPlace})
 const intro=firstWalk({
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
   read:i=>walks.reader.select(i),save:journal.save,home:landing.home,
@@ -1317,6 +1443,7 @@ const intro=firstWalk({
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal)
+setupDaily({show:()=>walks.show('trail'),open:openPlace})
 landing.home()
 function inspectOffline(digest){
   const scene=inspectionFor(location.hash,digest)
@@ -1346,6 +1473,11 @@ function inspectOffline(digest){
     case 'home':return
   }
 }
+const readingMode=setupReadingMode(()=>{
+  setPlaying(false);guide.stop();stopCycle()
+  tutor.interrupt();tutor.stopMic()
+  if(showcase.active)showcase.pause(true)
+})
 createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v
   intro.enable()
@@ -1356,9 +1488,10 @@ createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).
   // The normal atlas and the service never react to review fragments.
   if(document.body.dataset.reviewKit&&location.protocol==='file:'&&location.hash){
     inspectOffline(document.body.dataset.reviewKit)
-  }
+  }else sharing.listen()
 }).catch(e=>{
   console.error(e)
-  $('loading').textContent='无法载入模型。请使用支持 WebGL 2 的浏览器并开启硬件加速。'
+  $('loading').hidden=true
+  readingMode.fail()
   $('motion').hidden=true
 })

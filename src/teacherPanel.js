@@ -1,3 +1,4 @@
+import {sceneIntent} from './sceneContext.js'
 import {guideCard} from './guideCard.js'
 import {choices} from './director.js'
 import {local} from './models.js'
@@ -17,7 +18,7 @@ function button(label,fn){
  b.textContent=label;b.onclick=fn
  return b
 }
-export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
+export function initTeacher({conversation,onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
  const enabled=document.body.dataset.teacher==='qwen'&&local()
  const log=$('transcript'),toggle=$('teacherBtn')
  let active=false,following=false,context=[],abort=null,cancelGuide
@@ -204,7 +205,7 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
    context=[];log.replaceChildren()
    message(enabled?'本机 Qwen3 · 图谱约束生成':'离线资料模式 · 未启用生成模型','modelNote')
    message(liveAvailable?'开启实时对话后，可直接说话打断老师。说“暂停讲课”“继续讲课”或“下一节”控制播放。单次听写仍需核对后发送。':'选择专题开始讲课，或点麦克风单次听写。核对文字后发送。实时对话需要开启 Mac 本机教师服务和中文听写。','welcome')
-   message('试试说“演示肺经”“暂停演示”“叠加手骨”“继续循行”或“转到背面”。','welcome')
+   message('先说“看看心脏”，再问“它旁边是什么”，说“回到刚才”恢复视角。也可说“演示肺经”“暂停演示”或“继续循行”。','welcome')
    if(!enabled)message('本页使用离线讲稿。启动本机 AI 教师服务可启用生成讲解。','welcome')
    prompts()
  }
@@ -247,11 +248,17 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
  function render(reply,fromVoice){
    const box=message('','reply')
    const label=document.createElement('small')
-   label.textContent=reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
+   label.textContent=reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
    const body=document.createElement('p');body.textContent=reply.text
    box.append(label,body)
+   if(reply.source){
+     const note=document.createElement('small')
+     note.textContent=reply.source
+     box.append(note)
+   }
    const row=document.createElement('div')
    row.append(button('朗读',()=>{player.pause();voice.speak(reply.text)}))
+   for(const q of reply.prompts||[])row.append(button(q,()=>ask(q)))
    if(reply.ids.length){
      context=reply.ids
      if(!reply.quiz){
@@ -347,6 +354,19 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
      return
    }
    const options=choices(!player.paused&&!player.running&&normalizeVoice(q)==='继续'?'继续演示':q)
+   const intent=sceneIntent(q,!options.length)
+   if(intent){
+     player.conversation();voice.stop();voice.stopMic()
+     message(q,'student')
+     following=true
+     try{
+       const answer=conversation.run(intent)
+       if(answer.topic&&nodes.has(answer.topic))context=[answer.topic]
+       else if(intent.op==='back')context=[]
+       render({...answer,mode:'scene',ids:[],refs:[]},fromVoice)
+     }finally{following=false}
+     return
+   }
    if(options.length){
      player.conversation()
      voice.stop();voice.stopMic()
@@ -394,6 +414,6 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
  }
  toggle.onclick=()=>active?close():open()
  $('exitClass').onclick=close
- $('clearClass').onclick=reset
+ $('clearClass').onclick=()=>{conversation.clear();reset()}
  return {study,voice,ask,close,interrupt:leave,stopMic:voice.stopMic,get active(){return active},get following(){return following}}
 }

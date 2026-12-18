@@ -1,0 +1,82 @@
+import {chromium} from 'playwright'
+import {preview} from './preview.mjs'
+import {comparePixels} from './pixels.mjs'
+import assert from 'node:assert/strict'
+
+await preview(async({p,tap,wait,shot})=>{
+ const width=()=>p.evaluate(()=>document.querySelector('#atlas').width)
+ const normal=await width()
+ await tap('#layerBtn')
+ await p.selectOption('#renderMode','eco')
+ assert((await width())<normal)
+ await tap('#showFrameRate')
+ assert.match(await p.innerText('#frameRate'),/节能/)
+ assert(await p.locator('#layers [data-layer="organs"]').evaluate(el=>{
+   const r=el.getBoundingClientRect()
+   return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
+ }))
+ await shot('quality-menu')
+ await tap('#layerBtn')
+ await p.reload()
+ await p.waitForSelector('#atlas[data-quality=eco]')
+ await tap('#pins [data-region=chest]')
+ await tap('#layerBtn')
+ await p.selectOption('#renderMode','high')
+ assert.equal(await p.locator('#atlas').getAttribute('data-mode'),'high')
+ await tap('#readText')
+ assert.equal(await p.locator('#textIndex button').count(),14)
+ await p.fill('#textSearch','右侧列缺')
+ assert.match(await p.innerText('#textArticle mark'),/列缺 LU7/)
+ await p.keyboard.press('Escape')
+ await tap('#findAtlas')
+ await p.fill('#findInput','足三里')
+ await tap('#findOption0')
+ await wait(1200)
+ const zoom=await p.innerText('#scale')
+ const before=await p.screenshot()
+ const lose=await p.evaluate(()=>{
+  window.extension=document.querySelector('#atlas').getContext('webgl2').getExtension('WEBGL_lose_context')
+  if(!window.extension)return false
+  window.extension.loseContext();return true
+ })
+ assert(lose)
+ await p.waitForSelector('#displayIssue[open]')
+ await shot('graphics-lost')
+ await tap('#readOffline')
+ await p.fill('#textSearch','GV24+')
+ assert.match(await p.innerText('#textArticle mark'),/印堂/)
+ await p.evaluate(()=>window.extension.restoreContext())
+ await p.waitForSelector('#displayIssue',{state:'hidden'})
+ await tap('#closeText')
+ await wait(1050)
+ assert.equal(await p.innerText('#scale'),zoom)
+ assert.match(await p.innerText('#content'),/足三里/)
+ const after=await p.screenshot()
+ const rect=await p.locator('#viewer').boundingBox()
+ const delta=await comparePixels(p,before,after,{x:Math.round(rect.x+rect.width/2-70),y:Math.round(rect.y+rect.height/2-70),width:140,height:140})
+ console.log('恢复前后取景中心像素变化',delta)
+ assert(delta.changed<980)
+ await shot('graphics-restored')
+ await tap('#plus')
+ await wait(300)
+ assert.notEqual(await p.innerText('#scale'),zoom)
+},{phone:false})
+
+const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl','--mute-audio']})
+try{
+ const p=await browser.newPage({viewport:{width:320,height:568},offline:true})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.goto(new URL('../dist/index.html',import.meta.url).href)
+ await p.click('#readOffline',{timeout:18000})
+ await p.fill('#textSearch','LU7')
+ assert.match(await p.innerText('#textArticle'),/手太阴肺经/)
+ assert.match(await p.innerText('#textArticle'),/列缺 LU7/)
+ await p.screenshot({path:'.work/next/reader-small.png'})
+ await p.fill('#textSearch','<svg onload=alert(1)>')
+ assert.equal(await p.locator('#textIndex svg').count(),0)
+ await p.click('#closeText')
+ assert(await p.isVisible('#displayIssue'))
+ assert.deepEqual(errors,[])
+ console.log('无 WebGL 时离线文字图谱可用')
+}finally{await browser.close()}

@@ -1,8 +1,12 @@
+import {captureLens} from './captureLens.js'
+import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
 import {routeLayers} from './transparency.js'
 import {filmObstacles,safeFilmPoint} from './film.js'
 import {symbols} from './symbols.js'
 import {validView} from './viewState.js'
+import {rhythmTitle} from './structures.js'
+import {rhythmicStructure} from './organSurface.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
@@ -16,7 +20,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {book,points,validateData} from './knowledge.js'
 import {skin,anatomy,glow,flow,spriteTexture} from './materials.js'
-import glb from '../data/lung-meridian.glb'
+import {openGeometry} from './meshData.js'
 
 const V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
@@ -24,6 +28,8 @@ const {clamp,lerp}=T.MathUtils
 const sides=['L','R']
 export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const canvas=$('atlas'),stage=$('surface')
+  const store=await openGeometry()
+  const {glb}=store
   const gltf=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
   const scene=gltf.scene
   const node=id=>scene.getObjectByName(id)
@@ -31,7 +37,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   validateData(book,{id:scene.userData.modelId,nodes:scene.children.map(v=>v.name),paths:paths.map(p=>p.userData.points)})
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
   const touch=matchMedia('(any-pointer: coarse)').matches
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,touch?1.5:2))
+  const graphics=bindGraphics({renderer,touch,refresh:()=>need()})
   const cam=new T.OrthographicCamera(-1,1,1,-1,.01,12)
   cam.position.set(0,.35,3)
   const control=new OrbitControls(cam,canvas)
@@ -44,8 +50,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const surface=new T.Mesh(refineSurface(body.geometry),body.material)
   scene.add(surface)
   body.visible=false
-  const setAnatomy=anatomy(scene)
-  const organs=await createOrgans(scene)
+  const setAnatomy=anatomy(scene,store)
+  const organs=createOrgans(scene,store)
   body.material.uniforms.section.value=organs.plane
   const tex=spriteTexture()
   const simulate=createSimulation(scene,tex)
@@ -123,10 +129,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const mobile=w<590
     const exploded=mode==='anatomy'&&plateBox
     const theater=mode==='all'&&!$('symbolBar').hidden
-    const margin=theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
+    const study=mode==='anatomy'&&!exploded&&rhythmTitle(layers.selected)
+    const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
     const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
-    target.y+=(theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
+    target.y+=(study?-Math.min(.08,30/h):theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
     tween.rear=rear
   }
@@ -177,6 +184,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const preserve=touch&&w===stage.clientWidth&&h&&Math.abs(h-stage.clientHeight)<100
     w=stage.clientWidth;h=stage.clientHeight
     if(!w||!h)return
+    graphics.apply(w,h)
     renderer.setSize(w,h,false)
     const compact=w<590
     const top=compact?62:22,foot=compact?55:90
@@ -194,6 +202,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(mode==='route'&&selection&&(closeUp||!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
+  // A toolbar or FPS readout can change size while the camera is still.
+  const changedControl=new ResizeObserver(()=>need())
+  for(const id of ['frameRate','meshStatus','shareScene','cinema'])changedControl.observe($(id))
   function fly(target,zoom){
     control.autoRotate=false
     tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.28,13),target}
@@ -250,7 +261,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       mixer.setTime(clip.duration*Math.min(.999999,value))
       for(const beam of targets){beam.visible=!(layers.forkTime>=.5)&&visibleRoutes.includes('LU')&&(!selection||Math.abs(progress[selection.i]-value)>.002);beam.scale.setScalar(.78)}
     }
-    particles(mode==='route'&&layers.forkTime==null&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
+    particles(mode==='route'&&layers.forkTime==null&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index],graphics.trails)
     if(mode==='branch'||layers.fork)flows.branch.userData.tick(layers.forkTime)
     else flows[mode]?.userData.tick(value)
     need(false)
@@ -266,9 +277,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     slow.setAttribute('aria-pressed',String(rate===.5))
   }
   function pose(){
-    const {breath,beat,inhaling}=rhythm(pulseTime,cycles)
+    const {breath,beat,cardiac,inhaling}=rhythm(pulseTime,cycles)
     body.material.uniforms.breath.value=live?breath:0
-    organs.motion(live?breath:0,live?beat:0)
+    organs.motion(live?breath:0,live?beat:0,live&&cycles.breathing?breath:-1,live&&cycles.beating?cardiac:-1)
     if(!live)return
     const label=!cycles.breathing?'呼吸':inhaling?'吸气':'呼气'
     if(air.textContent!==label)air.textContent=label
@@ -310,7 +321,39 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
     setPulse(!paused)
   }
-  reduced.addEventListener('change',e=>setPulse(e.matches||!cycles.beating&&!cycles.breathing))
+  reduced.addEventListener('change',e=>{if(e.matches)setPulse(true)})
+  // A slow download must never reset the camera or restore a stale selection.
+  let meshRevision=0,waiting=''
+  const status=$('meshStatus')
+  function prepareGeometry(kind,options){
+    const missing=organs.missing(kind,options)
+    const key=missing.join(',')
+    if(key===waiting&&kind===status.dataset.mode)return
+    status.dataset.mode=kind
+    waiting=key
+    const revision=++meshRevision
+    status.hidden=!key
+    if(!key)return
+    status.firstElementChild.textContent='正在载入局部结构…'
+    status.lastElementChild.hidden=true
+    organs.load(missing).then(()=>{
+      if(revision!==meshRevision)return
+      waiting=''
+      status.hidden=true
+      organs.update(kind,options)
+      if(kind==='anatomy'&&options.plate){
+        plateBox=organs.plate.update(options.plate,reduced.matches)
+        surface.visible=!plateBox
+        showAnatomy()
+      }
+      pose();setTime(time);need()
+    }).catch(()=>{
+      if(revision!==meshRevision)return
+      status.firstElementChild.textContent='局部结构未载入，请检查网络或修复离线缓存。'
+      status.lastElementChild.hidden=false
+      status.lastElementChild.onclick=()=>{waiting='';prepareGeometry(kind,options)}
+    })
+  }
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
@@ -339,7 +382,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     // Temporary overlays from an interruption are drawn behind the skin.
     // Use the same opacity ceiling as a close-up without changing preferences.
     body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:comparing?Math.min(.24,options.skin,options.opacity):options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
-    live=home||mode==='anatomy'&&!options.plate&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
+    live=home||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure)
     $('vitals').hidden=!live
     lastPulse=0
     body.material.uniforms.glass.value=home?1:0
@@ -347,8 +390,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       body.material.uniforms.full.value=1
       body.material.uniforms.alpha.value=options.xray.skin
     }
-    organs.update(home?'vitals':kind,options)
-    plateBox=organs.plate.update(kind==='anatomy'&&options.plate,reduced.matches)
+    const organMode=home?'vitals':kind
+    prepareGeometry(organMode,options)
+    organs.update(organMode,options)
+    plateBox=organs.plate.update(kind==='anatomy'&&!waiting&&options.plate,reduced.matches)
     surface.visible=!plateBox
     pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||comparing||options.overlay||options.xray?{}:options)
@@ -587,6 +632,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
   }
   function render(now,hold=false){
+    if(!graphics.canPaint(now))return
     if(plateBox&&organs.plate.tick(now))need(false)
     if(live&&!hold&&!paused&&!document.hidden&&now-lastPulse>=32){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
@@ -611,6 +657,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     control.update()
     if(imagery.tick(now,cam,h,dirty,hold))need(false)
     if(dirty){
+      graphics.beforeDraw(now)
       cam.updateMatrixWorld();scene.updateMatrixWorld()
       if(relabel)layout()
       if(mode==='simulation'&&layers.diagrams)compare()
@@ -675,5 +722,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const lift=(h-available-(tray?32:80))/2*scale
     fly(V(.555+tray*scale/2,.085-lift,.02),zoom)
   }
-  return {passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function lens(width,height){
+    if(waiting)throw Error('局部模型尚未就绪，请先完成下载或修复缓存。')
+    if(tween)throw Error('镜头正在移动，请稍后重试。')
+    if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请恢复后重试。')
+    return captureLens(renderer,scene,cam,control.target,width,height)
+  }
+  return {graphics,lens,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

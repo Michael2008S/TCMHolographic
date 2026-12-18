@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import glb from '../../data/lung-meridian.glb'
+import {bodyBytes} from '../../src/bodyModel.js'
 import {skin,flow,spriteTexture,glow} from '../../src/materials.js'
 import {refineSurface} from '../../src/surface.js'
 import course from '../../data/course.json'
@@ -55,6 +55,7 @@ async function init(){
   controls.minZoom=.55
   controls.maxZoom=3
   const scene=new T.Scene()
+  const glb=await bodyBytes()
   const model=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
   const body=model.scene.getObjectByName('Body')
   body.updateMatrixWorld()

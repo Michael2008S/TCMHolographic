@@ -1,3 +1,5 @@
+import {sceneIntent} from './sceneContext.js'
+import {drawSceneAnswer} from './sceneAnswer.js'
 import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
 import {guideCard} from './guideCard.js'
 import {planCard} from './planCard.js'
@@ -113,7 +115,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
+export function setupPocket({conversation,playPlan,openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
@@ -153,29 +155,52 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
   host.append(el)
   return el
  }
- function show(q){
+ const expand=$('pocketExpand')
+ function compact(on){
+   modal.classList.toggle('sceneTalk',on)
+   expand.textContent=on?'展开对话':'回到画面'
+   expand.setAttribute('aria-pressed',String(!on))
+ }
+ expand.onclick=()=>{
+   compact(!modal.classList.contains('sceneTalk'))
+   modal.scrollTop=0
+ }
+ function show(q,prepared){
   if(!q.trim())return
   cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();status.textContent=''
-  const a=respond(q,prior)
-  const plan=storyboard(q,a.notice?(/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))?prior:null):a)
-  const demoOnly=a.notice&&plan.length
+  const intent=sceneIntent(q)
+  const scene=prepared||(intent&&conversation.run(intent))
+  const a=scene?null:respond(q,prior)
+  const refer=/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))
+  const plan=scene&&intent?.op!=='select'?[]:storyboard(q,a?.notice?(refer?prior:null):a)
+  const demoOnly=a?.notice&&plan.length
   if(lastQuestion){
    const turn=add(turns,'article','')
    add(turn,'b',lastQuestion);add(turn,'p',reply)
    if(turns.childElementCount>7)turns.firstElementChild.remove()
   }
-  lastQuestion=a.notice&&!demoOnly?'未匹配或超出图谱范围的问题':q
-  reply=demoOnly?'准备好 '+plan.length+' 个镜头。'+plan.map(title).join('，然后')+'。':summary(a)
+  expand.hidden=!scene
+  compact(!!scene)
+  lastQuestion=a?.notice&&!demoOnly?'未匹配或超出图谱范围的问题':q
+  reply=scene?scene.text:demoOnly?'准备好 '+plan.length+' 个镜头。'+plan.map(title).join('，然后')+'。':summary(a)
   $('readReply').hidden=false
   out.replaceChildren()
   add(out,'div',lastQuestion).className='questionBubble'
   requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
   input.value=''
   input.blur()
+  if(scene){
+    prior=scene.topic&&nodes.has(scene.topic)?answer(nodes.get(scene.topic).name):null
+    input.placeholder='继续问眼前的画面…'
+    drawSceneAnswer(out,scene,show)
+    requestAnimationFrame(()=>{modal.scrollTop=0})
+    if(!plan.length||intent?.op!=='select')return
+  }
   if(plan.length){
     const box=add(out,'div','')
     box.className='planCard'
     cancelPlan=planCard(add,box,plan,(steps,sound)=>{modal.close();playPlan(steps,sound)})
+    if(scene)return
     if(demoOnly){
       const focus=conceptId(plan[0])
       prior=focus?answer(nodes.get(focus).name):null
@@ -208,9 +233,14 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
   if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
- for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系'])add($('pocketExamples'),'button',q,()=>show(q))
+ for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
+ $('pocketClear').onclick=()=>{conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
+ return {explain(q,reply){
+   pause()
+   if(!modal.open)modal.showModal()
+   show(q,reply)
+ }}
 }

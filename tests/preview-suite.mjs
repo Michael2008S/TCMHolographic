@@ -8,11 +8,11 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- core:['compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
- body:['sideCuts','sideChange','vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
- story:['orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
+ core:['labelClearance','sceneMedia','sceneContext','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
+ body:['pulseStudy','sideCuts','sideChange','vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
+ story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
- site:['pwa','site','mobile-site','living','depth','immersive'],
+ site:['meshDemand','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']
 }
 const args=process.argv.slice(2)
@@ -30,12 +30,13 @@ async function siteServer(){
  if(buildInfo(html,version).id!==id)throw Error('请先运行 npm run build:site，使站点和页面版本一致')
  const server=createServer(async(req,res)=>{
    const file=req.url.split('?')[0].slice(1)||'index.html'
-   if(!Object.hasOwn(type,file)||req.headers.host!=='127.0.0.1:'+server.address().port){
+   const model=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(file)
+   if(!model&&!Object.hasOwn(type,file)||req.headers.host!=='127.0.0.1:'+server.address().port){
      res.writeHead(404);res.end();return
    }
    try{
      const body=await readFile('release/site/'+file)
-     res.writeHead(200,{'Content-Type':type[file],'Cache-Control':'no-cache'})
+     res.writeHead(200,{'Content-Type':model?'application/octet-stream':type[file],'Cache-Control':'no-cache'})
      res.end(body)
    }catch{res.writeHead(500);res.end()}
  })

@@ -18,6 +18,7 @@ try{
    }
    if(u.href.startsWith(base)){
      const asset=u.pathname.split('/').pop()||'index.html'
+     if(/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(asset))return route.fulfill({body:await readFile('release/site/'+asset)})
      if(['index.html','atlas.html','ga.html'].includes(asset))return route.fulfill({contentType:'text/html',body:await readFile('release/site/'+asset)})
      return route.fulfill({status:204})
    }
