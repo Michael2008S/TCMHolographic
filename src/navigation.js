@@ -21,9 +21,24 @@ export function routeIntent(raw){
  if(!route)return null
  return {route,play:direction.test(q)||verb.test(q)&&!/^查看|^显示/.test(q),query:direction.test(q)}
 }
+// A list request must match in full. An arbitrary phrase containing a
+// meridian must never turn symptoms or personal advice into a camera action.
+const subjects=new Map()
+for(const [name,r] of names)subjects.set(name,{id:r.id,name:r.name})
+for(const r of Object.values(channels))for(const p of r.points)subjects.set(p.name,{id:p.id,name:p.name})
+for(const name of ['肺','心','肝','脾','胃','胆','小肠','大肠','肾','膀胱'])subjects.set(name,{id:name,name})
+for(const [alias,name] of Object.entries({心脏:'心',肺部:'肺',肝脏:'肝',脾脏:'脾',双肾:'肾',肾脏:'肾',胆囊:'胆',胃部:'胃'}))subjects.set(alias,subjects.get(name))
+export function displaySubjects(raw){
+ const q=spoken(raw)
+ const match=q.match(/^(?:演示|播放|展示|看看|带我看看|带我看|我想看|看一下|查看|显示|先看|对比|比较)(.+?)(?:在哪里|在哪儿|的位置|的联动|联动|怎么走|的路线)?$/)
+ if(!match)return []
+ const terms=match[1].split(/以及|然后看|最后看|再演示|再播放|再看|和|与|跟|→/)
+ if(terms.length>6||!terms.every(t=>subjects.has(t)))return []
+ return terms.map(t=>subjects.get(t))
+}
 export function displayText(raw){
  const q=normalize(raw)
- if(routeIntent(q))return spoken(q)
+ if(routeIntent(q)||displaySubjects(q).length)return spoken(q)
  return q
 }
 export function blockedDemo(raw){

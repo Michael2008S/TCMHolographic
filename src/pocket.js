@@ -1,4 +1,4 @@
-import {routeIntent,displayText,blockedDemo} from './navigation.js'
+import {routeIntent,displayText,blockedDemo,displaySubjects} from './navigation.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
@@ -35,9 +35,13 @@ export function answer(raw,prior){
  if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
  const clean=intent?intent.route.name:q.replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
   .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
+ const selected=displaySubjects(raw)
  const parts=clean.split(/和|与|跟|到|→/)
  let id,end,matched=false
- if(parts.length===2){
+ if(selected.length&&selected.length<=2&&!intent){
+   id=selected[0].id
+   if(selected[1]&&selected[1].id!==id)end=selected[1].id
+ }else if(parts.length===2){
   id=term(parts[0],prior)
   end=term(parts[1],prior)
   if(!parts[0])id=prior

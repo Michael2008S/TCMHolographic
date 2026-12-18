@@ -31,3 +31,18 @@ test('不能用礼貌词或否定句绕过场景与问答边界',()=>{
  }
  assert.match(answer('给我演示肺经如何针刺').notice,/不能/)
 })
+
+test('两个已知对象在问答、指令、教师与分镜中保持先后，未知成分不放宽边界',()=>{
+ for(const [q,a,b] of [['给我演示肺经和大肠经','LU','LI'],['帮我先看足三里，再看胃经','ST36','ST'],['请你对比胃经与脾经','ST','SP']]){
+   const result=answer(q)
+   assert.deepEqual([result.id,result.end],[a,b])
+   for(const steps of [storyboard(q),choices(q)[0].steps,command(q).steps])assert.deepEqual(steps.map(s=>s.id),[a,b])
+ }
+ assert.equal(answer('帮我看看肺在哪里').id,'肺')
+ assert.equal(command('给我演示心脏').steps[0].id,'heart')
+ for(const q of ['给我演示肺经和大肠经怎么治病','给我先看足三里，再看胃经针刺深度','给我演示肺经并推荐穴位','给我演示咳嗽和肺经','给我演示肺经和<script>']){
+   assert.deepEqual(storyboard(q),[],q)
+   assert.equal(command(q),null)
+   assert.match(answer(q).notice,/不能/)
+ }
+})

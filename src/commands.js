@@ -14,7 +14,7 @@ export function command(text){
  if(intent)return (intent.play?'play:':'show:')+intent.route.id
  const choice=choices(text)[0]
  if(!choice)return null
- if(['organ','add','fork'].includes(choice.op))return choice
+ if(['organ','add','fork','plan'].includes(choice.op))return choice
  return ({previous:'prev',back:'rear'})[choice.op]||choice.op
 }
 export function commandPanel(run,interrupt){

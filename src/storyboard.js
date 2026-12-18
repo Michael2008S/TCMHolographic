@@ -1,6 +1,6 @@
 import {channels} from './routes.js'
 import {nodes} from './graph.js'
-import {displayText,blockedDemo,routeIntent} from './navigation.js'
+import {displayText,blockedDemo,routeIntent,displaySubjects} from './navigation.js'
 
 const routes=Object.values(channels)
 const organs={肺:'lungs',心:'heart',肝:'liver',脾:'spleen',胃:'digestive',胆:'gall',小肠:'small',大肠:'colon',肾:'kidneys',膀胱:'bladder'}
@@ -42,8 +42,11 @@ export function storyboard(raw,context){
    const node=nodes.get(id)
    if(node)add(byName.get(node.name))
  }
- const request=routeIntent(raw)
+ const request=routeIntent(raw),selection=displaySubjects(raw)
  if(request?.play)add({kind:'route',id:request.route.id})
+ else if(selection.length){
+   for(const {name} of selection)add(byName.get(name))
+ }
  else if(explicit){
    for(const word of q.match(tokens)||[]){
      if(/^(剖面|剖开|切面)$/.test(word)){

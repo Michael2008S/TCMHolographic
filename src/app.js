@@ -793,6 +793,9 @@ const tutor=initTeacher({
     if(cmd.op!=='resume')rememberRoute()
     const response=(text,topic)=>({text,topic})
     switch(cmd.op){
+      case 'plan':
+        queueMicrotask(()=>runPlan(cmd.steps))
+        return response('按提问顺序展示'+cmd.title+'。')
       case 'route':
         savedRoute=null
         go(cmd.id)
@@ -1039,6 +1042,7 @@ const walks=journeys({dialog,go,showVisits:el=>journal.mount(el),stars:()=>favor
 })
 commandPanel(action=>{
  if(typeof action==='object'){
+   if(action.op==='plan')return runPlan(action.steps)
    if(action.op==='fork'){
      if(card.action!=='route'||route.id!=='LU')return toast('你指哪一段？请先选择肺经。')
      rememberRoute();go('branch');return
@@ -1140,7 +1144,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')showcase.stop()
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('projectPause').click()}
 },true)
-setupPocket({playPlan:(steps,sound)=>showcase.start(steps,{sound}),openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+function runPlan(steps,sound=false){
+  guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
+  savedRoute=null
+  showcase.start(steps,{sound})
+}
+setupPocket({playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
