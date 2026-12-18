@@ -1,6 +1,6 @@
 import {channels} from './routes.js'
 import {nodes} from './graph.js'
-import {displayText,blockedDemo,routeIntent,displaySubjects} from './navigation.js'
+import {displayText,blockedDemo,routeIntent,displaySubjects,forkIntent} from './navigation.js'
 
 const routes=Object.values(channels)
 const organs={肺:'lungs',心:'heart',肝:'liver',脾:'spleen',胃:'digestive',胆:'gall',小肠:'small',大肠:'colon',肾:'kidneys',膀胱:'bladder'}
@@ -16,11 +16,12 @@ for(const r of routes){
 for(const key of ['心肺','胸腔','呼吸','心跳'])byName.set(key,{kind:'organ',id:'chest'})
 const tokens=new RegExp(['心包(?!经)','三焦(?!经)','剖面','剖开','切面',...[...byName.keys()].sort((a,b)=>b.length-a.length)].join('|'),'g')
 export function conceptId(step){
- if(step.kind==='point'||step.kind==='route')return step.id
+ if(step.kind==='point'||step.kind==='route'||step.kind==='fork')return step.id
  return Object.keys(organs).find(key=>organs[key]===step.id)
 }
 export function title(step){
  const {kind,id}=step
+ if(kind==='fork')return '腕后 · 拇指与食指'
  if(kind==='point')return '定位'+nodes.get(id).name
  if(kind==='route')return channels[id].name+(channels[id].organ?'联动':'循行')
  return (kind==='slice'?'剖面 · ':'观察 · ')+names[id]
@@ -28,6 +29,7 @@ export function title(step){
 export function storyboard(raw,context){
  const q=displayText(raw)
  if(!q||blockedDemo(raw))return []
+ if(forkIntent(q)||context?.fork)return [{kind:'route',id:'LU'},{kind:'fork',id:'LU',seconds:10}]
  const explicit=/演示|展示|播放|看一看|看看|先看|查看|漫游|剖|切面|三维|动画|带我看|联动|怎么走/.test(q)
  const steps=[]
  let organ,cutNext=false
@@ -71,6 +73,7 @@ export function storyboard(raw,context){
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
 export function cues({kind,id,axis}){
+ if(kind==='fork')return [[0,'先看腕部。金色实线代表肺经主线。'],[.22,'顺着金色光点，主线走向拇指。'],[.5,'回到腕后，看青色虚线。支脉由这里分出，走向食指。'],[.85,'两条线画的是传统循行记载，末端位置仅为示意。']]
  if(kind==='route'){
    const r=channels[id]
    return [[0,r.name+'，从图中的'+r.points[0].name+'看起。'],[.27,r.summary],[.8,'沿体表标记看向'+r.points.at(-1).name+'。']]
@@ -139,7 +142,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    const s=steps[i]
    script=cues(s);cue=-1
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
-   $('projectNote').textContent=s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
+   $('projectNote').textContent=s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
    $('projectPrev').disabled=!i
    $('projectNext').textContent=i===steps.length-1?'完成':'下一步'
    enter(s)

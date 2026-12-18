@@ -112,6 +112,16 @@ export function flow(name,tex,body){
         const dot=new T.Mesh(new T.SphereGeometry(.003,12,12),new T.MeshBasicMaterial({color:0xccfff6}))
         dot.position.copy(p);glow(dot,tex,0x53ffd3,.028);group.add(dot)
       }
+      // Animate on the same skin-projected curve as the dashed guide.
+      const branch=new T.CatmullRomCurve3(samples)
+      const cursor=new T.Mesh(new T.SphereGeometry(.0058,14,12),new T.MeshBasicMaterial({color:0xddfffb,depthTest:false,transparent:true}))
+      cursor.renderOrder=9;glow(cursor,tex,0x36ffdd,.067)
+      cursor.visible=false;group.add(cursor)
+      pieces.push(t=>{
+        cursor.visible=t!=null&&t>=.5
+        if(cursor.visible)branch.getPointAt(Math.min(1,(t-.5)/.35),cursor.position)
+        line.material.opacity=t==null||t>=.5?1:.32
+      })
       continue
     }
     const mat=new T.MeshBasicMaterial({...overlay,color:tint,opacity:.9})

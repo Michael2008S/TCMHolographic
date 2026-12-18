@@ -1,5 +1,5 @@
 import {storyboard,title} from './storyboard.js'
-import {routeIntent,spoken,displaySubjects} from './navigation.js'
+import {routeIntent,spoken,displaySubjects,forkIntent} from './navigation.js'
 
 // Exact commands and constrained alternatives share a vocabulary on both sides
 // of the loopback connection. No DOM selectors, code or coordinates from AI.
@@ -28,7 +28,7 @@ export function choices(raw){
    if(['看看','看一下','把','显示','查看','带我看','带我看看','让我看看','找一下'].some(v=>[v+name,v+name+'在哪里',v+name+'显示出来',v+name+'放大'].includes(q)))
      return [focus,{...focus,oblique:true,title:'斜侧观察'+name}]
  }
- if(displaySubjects(raw).length){
+ if(displaySubjects(raw).length||forkIntent(raw)){
    const steps=storyboard(raw)
    if(steps.length)return [{op:'plan',steps,title:steps.map(title).join('、')}]
  }

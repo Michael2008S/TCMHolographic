@@ -3,7 +3,7 @@
 const select=items=>({type:typeof items[0]==='number'?'integer':'string',enum:items})
 const object=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 const timings={
- route:[10,12,15,18],organ:[5,6,8,10],slice:[5,6,8,10],point:[4,5,6,8]
+ fork:[10,12,15],route:[10,12,15,18],organ:[5,6,8,10],slice:[5,6,8,10],point:[4,5,6,8]
 }
 const views=['auto','front','rear','side'],axes=['x','y','z']
 function camera(kind){

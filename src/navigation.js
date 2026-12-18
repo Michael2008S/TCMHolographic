@@ -36,9 +36,12 @@ export function displaySubjects(raw){
  if(terms.length>6||!terms.every(t=>subjects.has(t)))return []
  return terms.map(t=>subjects.get(t))
 }
+export function forkIntent(raw){
+ return /^(?:演示|看看|播放|展示|讲讲|对比)?(?:一条)?(?:手太阴)?肺经(?:的?(?:腕后)?支脉(?:走向|到哪里|走向哪里)?|的?主线和支脉|(?:为何|为什么|怎么)(?:会)?(?:分开|分成两条(?:线)?|有两条(?:线)?|画到两(?:个手)?指|走到两(?:个手)?指|连到两(?:个手)?指))$/.test(spoken(raw))
+}
 export function displayText(raw){
  const q=normalize(raw)
- if(routeIntent(q)||displaySubjects(q).length)return spoken(q)
+ if(routeIntent(q)||displaySubjects(q).length||forkIntent(q))return spoken(q)
  return q
 }
 export function blockedDemo(raw){

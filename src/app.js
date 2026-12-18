@@ -524,7 +524,7 @@ function seek(value,align=false){
 }
 function go(key,idx=null,s='L',q='',frame=true){
   if(!directing&&showcase.active)showcase.stop()
-  layers.extra=null;layers.fork=false
+  layers.extra=null;layers.fork=false;layers.forkTime=null
   layers.slice=layers.plate=null
   $('linkFocus').hidden=true
   walks.leave()
@@ -1089,7 +1089,11 @@ const showcase=projector({
      focusViewer(true)
      layers.xray=null
      const {kind,id}=step
-     if(kind==='route'){
+     if(kind==='fork'){
+       go('LU')
+       layers.fork=true;layers.forkTime=0;sync()
+       visual.wrist()
+     }else if(kind==='route'){
        go(id)
        if(route.organ)linkOrgan(true)
      }else if(kind==='point'){
@@ -1108,6 +1112,11 @@ const showcase=projector({
  },
  draw(step,t){
    if(step.kind==='route')seek(t,true)
+   if(step.kind==='fork'){
+     layers.forkTime=t
+     const start=visual.progress[6]
+     seek(start+(1-start)*Math.min(1,t/.46))
+   }
    if(step.kind==='slice'){
      const depth=Math.round(25+50*Math.sin(Math.PI*t))
      if(layers.slice.depth!==depth){layers.slice.depth=depth;sync()}
@@ -1115,7 +1124,8 @@ const showcase=projector({
  },
  toggle(paused){$('atlas').setAttribute('aria-busy',String(!paused))},
  leave(){
-   layers.extra=null;layers.fork=false;sync()
+   const wrist=layers.forkTime!=null
+   layers.extra=null;layers.fork=false;layers.forkTime=null;sync(wrist)
    $('atlas').removeAttribute('aria-busy')
    focusViewer(false)
    if(layers.slice)paintAnatomy()
@@ -1126,7 +1136,7 @@ const turns=setupTurns({
  scene:{
    capture:()=>({camera:visual.view(),extra:layers.extra,overlay:layers.overlay}),
    restore(saved,keep){
-     layers.fork=false
+     layers.fork=layers.forkTime!=null
      if(!keep)layers.extra=saved.extra
      layers.overlay=saved.overlay
      sync();visual.restoreView(saved.camera)

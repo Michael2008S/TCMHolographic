@@ -8,7 +8,7 @@ import {respond,summary} from './pocket.js'
 import {conceptId,title} from './storyboard.js'
 import {routeIntent} from './navigation.js'
 
-export function turnAnswer(text,step,selected){
+export function turnAnswer(text,step,selected,t){
  const q=normalize(text)
  const op=command(q)
  if(op==='resume'||/^(继续|接着讲|继续讲|继续讲解|接着看|回到刚才的演示)$/.test(q))return {action:'resume'}
@@ -19,8 +19,12 @@ export function turnAnswer(text,step,selected){
  const route=nodes.get(id)?.action
  const code=route?.[0]==='point'?route[1]:route?.[0]==='channel'?route[1]:null
  if(op?.op==='fork'||/^(这里|为什么|这段|这条经)?(为什么)?(分开|分叉|有两条|分成两条线|要分开)$/.test(q)){
-   if(code!=='LU'||!['route','point'].includes(step.kind))return {text:'请先选择肺经的腕后段。其他位置没有对应的分支讲解，不能直接套用。'}
-   return {action:'fork',text:course.cards.branch.text,list:edges.filter(e=>course.cards.branch.edges.includes(e.id))}
+   if(code!=='LU'||!['route','point','fork'].includes(step.kind))return {text:'请先选择肺经的腕后段。其他位置没有对应的分支讲解，不能直接套用。'}
+   if(route?.[0]==='point'&&![6,7,8].includes(route[2])){
+     return {text:'这个标记不能说明分支起点。请看肺经腕后段，图中位置仅为示意。'}
+   }
+   const tip=step.kind==='route'&&t!=null?(t<.65?'当前播放位置不一定在腕后。现在移到腕部对照。':'现在对照腕后与两指。'):''
+   return {action:'fork',text:tip+course.cards.branch.text,list:edges.filter(e=>course.cards.branch.edges.includes(e.id))}
  }
  if(/^(这是哪里|这是哪儿|这里是哪里|这是哪一段|这里|这是什么|这里是什么|这是什么穴位)$/.test(q)){
    if(selected||step.kind==='point'){
@@ -90,7 +94,7 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
  function submit(raw){
    if(!player.active||!raw.trim())return
    begin();stopMic()
-   const a=turnAnswer(raw,player.current,selected)
+   const a=turnAnswer(raw,player.current,selected,player.snapshot().t)
    field.value='';field.blur()
    if(a.action==='resume'){player.pause(false);return}
    if(a.action==='view')scene.view(a.op)

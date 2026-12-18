@@ -6,6 +6,7 @@ import {title} from './storyboard.js'
 // arbitrary label or URL from the browser can enter a provider message.
 const vocabulary=new Map()
 function register(kind,id){vocabulary.set(kind+':'+id,{kind,id})}
+register('fork','LU')
 for(const id of ['chest',...Object.values(channels).map(r=>r.organ).filter(Boolean)]){
  register('organ',id);register('slice',id)
 }

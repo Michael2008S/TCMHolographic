@@ -225,10 +225,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     else if(mode==='route'){
       action.paused=false;action.enabled=true
       mixer.setTime(clip.duration*Math.min(.999999,value))
-      for(const beam of targets){beam.visible=visibleRoutes.includes('LU')&&(!selection||Math.abs(progress[selection.i]-value)>.002);beam.scale.setScalar(.78)}
+      for(const beam of targets){beam.visible=!(layers.forkTime>=.5)&&visibleRoutes.includes('LU')&&(!selection||Math.abs(progress[selection.i]-value)>.002);beam.scale.setScalar(.78)}
     }
-    particles(mode==='route'&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
-    flows[mode]?.userData.tick(value)
+    particles(mode==='route'&&layers.forkTime==null&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
+    if(mode==='branch'||layers.fork)flows.branch.userData.tick(layers.forkTime)
+    else flows[mode]?.userData.tick(value)
     need(false)
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -358,7 +359,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     circle.visible=false
     function draw(item,offset,primary=false){
       const {button,leader,xy}=item
-      if(!xy||!layers.labels&&!primary)return
+      if(!xy||layers.forkTime!=null||!layers.labels&&!primary)return
       const [x,y]=xy
       const sign=x>w/2?1:-1
       const width=mobile?56:78

@@ -46,3 +46,13 @@ test('两个已知对象在问答、指令、教师与分镜中保持先后，�
    assert.match(answer(q).notice,/不能/)
  }
 })
+
+test('肺经两指问题可展示两条线并追溯每一个原有图谱关系',()=>{
+ for(const q of ['一条肺经，为何画到两指？','肺经为什么分开','给我演示手太阴肺经的主线和支脉']){
+   const a=answer(q)
+   assert.deepEqual(a.list.map(e=>e.id),['R03','R04','R05'])
+   assert.deepEqual(storyboard(q).map(s=>s.kind),['route','fork'])
+   assert.equal(command(q).op,'plan')
+ }
+ assert.deepEqual(storyboard('演示肺经的支脉怎么针刺'),[])
+})

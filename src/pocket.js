@@ -1,4 +1,4 @@
-import {routeIntent,displayText,blockedDemo,displaySubjects} from './navigation.js'
+import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
@@ -33,7 +33,8 @@ export function answer(raw,prior){
  const kind=parseQuery(q).key
  if(kind==='safety'||/怎么办|推荐|能否吃|针法|几毫升|帮我看病|治病/.test(q))return {notice:'这里仅供图谱探索，不能判断个人病情、推荐用药或指导针刺。'}
  if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
- const clean=intent?intent.route.name:q.replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
+ const fork=forkIntent(q)
+ const clean=fork?'肺经':intent?intent.route.name:q.replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
   .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
  const selected=displaySubjects(raw)
  const parts=clean.split(/和|与|跟|到|→/)
@@ -54,13 +55,14 @@ export function answer(raw,prior){
  let list=end?pathBetween(id,end):adj.get(id)
  if(!end){
   const intent=/表里/.test(q)?/表里/:/归属|属于哪|归哪|归经/.test(q)?/归属|归经/:/支脉/.test(q)?/支脉/:/起点/.test(q)?/起于|始于/:/终点/.test(q)?/止于/:null
-  if(intent)list=list.filter(e=>intent.test(e.relation))
+  if(fork)list=list.filter(e=>/支脉/.test(e.relation)||(!/支脉/.test(q)||q.includes('主线'))&&e.relation==='主线止于')
+  else if(intent)list=list.filter(e=>intent.test(e.relation))
   list=list.slice(0,5)
  }
  if(!list.length)return {notice:'图谱没有可展示的对应路径，不能由此推断医疗结论。'}
  const name=k=>nodes.get(k).name
  const text=list.map(e=>name(e.from)+' · '+e.relation+' · '+name(e.to))
- return {id,end,matched,list,text,routeText:intent?.play?intent.route.summary:'',title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
+ return {id,end,matched,list,text,fork,routeText:intent?.play?intent.route.summary:'',title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
 }
 
 // Resolve references before searching, then summarize only the returned edges.
