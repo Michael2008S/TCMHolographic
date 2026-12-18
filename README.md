@@ -10,6 +10,10 @@
 
 ## 动态人体与 AI 分镜
 
+第一次打开，点右上角的问号，再点「试一遍」。到手臂时点「插问」，输入“这里为什么分开”，试着叠加手骨，点「继续」回到原镜头。点「保存」后可从「我的收藏」接着看。
+
+[八个主题与操作步骤](./docs/journeys.md) · [便携服务](./docs/portable.md) · [新增专题](./docs/contribute-theme.md) · [预览版验收](./docs/preview-validation.md) · [内容复核](./docs/review.md)
+
 参阅[观察操作与可选模型设置](./docs/projection.md)。试问「先看肺部，再看剖面，最后沿肺经漫游」。
 
 ## 在线体验站
