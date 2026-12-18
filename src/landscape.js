@@ -3,7 +3,6 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createWorld,mineralGrain} from './mountains.js'
 import {stops,chapter} from './inscriptions.js'
 const $=id=>document.getElementById(id)
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // Use system fonts. The original scroll outline file is not distributed.
 function scrolls(world){
  for(const [id,cols] of Object.entries({12:['自家田','中宮土','上谷泉'],19:['鐵牛耕地','種金錢'],20:['光緒丙戌','劉誠印']})){
@@ -19,6 +18,7 @@ function scrolls(world){
  }
 }
 export function landscape(){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const el=document.createElement('dialog')
  el.id='scrollView'
  el.setAttribute('aria-label','内经图 · 三维山水')

@@ -1,7 +1,8 @@
 import {pins,cleanPins,pinKey} from './trail.js'
 import {stories} from './explore.js'
 import {read as cleanProgress} from './learning.js'
-import {version} from '../package.json'
+import pkg from '../package.json' with {type:'json'}
+const {version}=pkg
 const $=id=>document.getElementById(id)
 const prefix='guanluo.library.v1.',last=prefix+'last',undo=prefix+'undo'
 const ids=stories.map(s=>s[0])
