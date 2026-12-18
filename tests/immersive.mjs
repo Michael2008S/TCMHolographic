@@ -63,6 +63,17 @@ try{
  await tap('#guideVoice')
  assert(!await p.isVisible('#guideCaption'))
  console.log('speech handoff and caption fallback OK')
- // next
+ await tap('#sheetGrip')
+ await wait(350)
+ await tap('#openPocket')
+ await tap('#pocketExamples button:first-child')
+ await p.fill('#pocketQuery','它和肺经有什么关系')
+ await tap('#pocketForm button')
+ assert.match(await p.innerText('#pocketAnswer'),/中府 · 归属 · 手太阴肺经/)
+ await p.getByText('逐条出处',{exact:true}).tap()
+ assert(await p.isVisible('#pocketAnswer section a'))
+ await p.getByText('定位三维人体',{exact:true}).tap()
+ assert.match(await p.innerText('#content'),/中府/)
+ console.log('graph follow-up, citation and 3D OK')
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

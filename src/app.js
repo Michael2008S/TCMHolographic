@@ -18,6 +18,7 @@ import {library} from './library.js'
 import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
+import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
 import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
@@ -877,6 +878,7 @@ document.addEventListener('keydown',e=>{
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
 const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读')})
+setupPocket({openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
