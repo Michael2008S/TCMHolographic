@@ -1,3 +1,4 @@
+import {routeIntent,displayText,blockedDemo} from './navigation.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
@@ -27,11 +28,12 @@ function term(s,prior){
  return hits.length===1?hits[0].id:undefined
 }
 export function answer(raw,prior){
- const q=normalize(raw)
- const kind=parseQuery(raw).key
+ const intent=routeIntent(raw)
+ const q=displayText(raw)
+ const kind=parseQuery(q).key
  if(kind==='safety'||/怎么办|推荐|能否吃|针法|几毫升|帮我看病|治病/.test(q))return {notice:'这里仅供图谱探索，不能判断个人病情、推荐用药或指导针刺。'}
  if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
- const clean=q.replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
+ const clean=intent?intent.route.name:q.replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
   .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
  const parts=clean.split(/和|与|跟|到|→/)
  let id,end,matched=false
@@ -54,13 +56,13 @@ export function answer(raw,prior){
  if(!list.length)return {notice:'图谱没有可展示的对应路径，不能由此推断医疗结论。'}
  const name=k=>nodes.get(k).name
  const text=list.map(e=>name(e.from)+' · '+e.relation+' · '+name(e.to))
- return {id,end,matched,list,text,title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
+ return {id,end,matched,list,text,routeText:intent?.play?intent.route.summary:'',title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
 }
 
 // Resolve references before searching, then summarize only the returned edges.
 export function respond(raw,last){
  const q=normalize(raw)
- if(['safety','distribution'].includes(parseQuery(raw).key))return answer(raw)
+ if(blockedDemo(raw))return answer(raw)
  if(!last||last.notice)return answer(raw)
  if(/^(换个说法|再讲一遍|简单说|说得简单点|再解释一下|为什么|有什么依据|出处呢)$/.test(q))return {...last,explain:true}
  const first=nodes.get(last.id),second=nodes.get(last.end)
@@ -83,6 +85,7 @@ export function respond(raw,last){
 }
 function summary(a){
  if(a.notice)return a.notice
+ if(a.routeText&&!a.explain)return a.title+'。'+a.routeText+' 画面只演示已标注的体表段。'
  const name=id=>nodes.get(id).name
  const sentences=a.list.map(e=>{
   const x=name(e.from),y=name(e.to)

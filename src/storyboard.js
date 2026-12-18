@@ -1,6 +1,6 @@
 import {channels} from './routes.js'
 import {nodes} from './graph.js'
-import {normalize,parseQuery} from './knowledge.js'
+import {displayText,blockedDemo,routeIntent} from './navigation.js'
 
 const routes=Object.values(channels)
 const organs={肺:'lungs',心:'heart',肝:'liver',脾:'spleen',胃:'digestive',胆:'gall',小肠:'small',大肠:'colon',肾:'kidneys',膀胱:'bladder'}
@@ -26,8 +26,8 @@ export function title(step){
  return (kind==='slice'?'剖面 · ':'观察 · ')+names[id]
 }
 export function storyboard(raw,context){
- const q=normalize(raw)
- if(!q||['safety','distribution'].includes(parseQuery(raw).key)||/怎么治|怎么办|推荐|针法|几毫升|看病|治病|疼|难受|用药|药物|开药/.test(q))return []
+ const q=displayText(raw)
+ if(!q||blockedDemo(raw))return []
  const explicit=/演示|展示|播放|看一看|看看|先看|查看|漫游|剖|切面|三维|动画|带我看|联动|怎么走/.test(q)
  const steps=[]
  let organ,cutNext=false
@@ -42,7 +42,9 @@ export function storyboard(raw,context){
    const node=nodes.get(id)
    if(node)add(byName.get(node.name))
  }
- if(explicit){
+ const request=routeIntent(raw)
+ if(request?.play)add({kind:'route',id:request.route.id})
+ else if(explicit){
    for(const word of q.match(tokens)||[]){
      if(/^(剖面|剖开|切面)$/.test(word)){
        if(organ)add({kind:'slice',id:organ})

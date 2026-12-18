@@ -22,6 +22,7 @@ import {network as openNetwork} from './network.js'
 import {projector} from './storyboard.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
+import {routeIntent} from './navigation.js'
 import {commandPanel} from './commands.js'
 import {mountLayers,levels} from './transparency.js'
 import {setupSheet} from './sheet.js'
@@ -808,6 +809,8 @@ async function ask(raw){
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
   if(/^(?:请|帮我)?(?:播放|演示|看看)?(?:肺经双线|肺经主线和支脉|一条肺经，?为何画到两指)[？?。]?$/.test(q))return preview.open()
+  const request=routeIntent(q)
+  if(request?.play)return playThrough(request.route.id)
   const result=parseQuery(q)
   const study=studyQuery(normalize(q))
   if(study&&!['safety','distribution'].includes(result.key))return enterStudy(...study)
@@ -930,6 +933,17 @@ document.addEventListener('keydown',e=>{
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
 const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,showPoint:(id,index)=>go(id,index,'L','古籍对读')})
 commandPanel(action=>{
+ if(typeof action==='object'){
+   if(action.op==='fork'){
+     if(card.action!=='route'||route.id!=='LU')return toast('你指哪一段？请先选择肺经。')
+     rememberRoute();go('branch');return
+   }
+   if(action.op==='add'&&card.action==='route'&&action.ids.length===1){
+     layers.xray=null;layers.overlay=action.ids[0];setPlaying(false);sync();return
+   }
+   layers.xray=null
+   return dissect([...new Set([...(action.op==='add'&&card.action==='anatomy'?layers.selected:[]),...action.ids])])
+ }
  if(action.startsWith('play:'))return playThrough(action.slice(5))
  if(action.startsWith('show:'))return go(action.slice(5))
  if(['front','rear','side'].includes(action)){stopTracking();return visual?.portrait(action)}

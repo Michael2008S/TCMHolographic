@@ -1,4 +1,4 @@
-import {channels} from './routes.js'
+import {routeIntent,spoken} from './navigation.js'
 
 // Exact commands and constrained alternatives share a vocabulary on both sides
 // of the loopback connection. No DOM selectors, code or coordinates from AI.
@@ -15,20 +15,16 @@ const commands={
  '这里为什么分开':'fork','为什么分成两条':'fork','这里为什么分成两条':'fork','看看支脉':'fork'
 }
 export function choices(raw){
- const q=raw.trim().replace(/^等一下[，,。 ]+/,'').replace(/[。？?，！!\s]/g,'').replace(/^(?:老师|请你|麻烦|请|帮我|给我|能不能|可以)+/,'').replace(/[吧吗呢]$/,'')
+ const q=spoken(raw).replace(/^(?:等一下|停一下|先停一下)(?=这里|为什么)/,'')
  if(Object.hasOwn(commands,q))return [{op:commands[q],title:q}]
- for(const ch of Object.values(channels).slice(0,12)){
-   for(const name of [ch.name,ch.name.slice(3)]){
-     if(['播放','演示','跟着','跟随','带我看看','沿着'].some(v=>q===v+name||q===v+name+'走一遍'||q===v+name+'循行'))
-       return [{op:'route',id:ch.id,title:'沿'+ch.name+'巡览'}]
-   }
- }
+ const route=routeIntent(raw)
+ if(route?.play)return [{op:'route',id:route.route.id,title:route.route.name+'。'+route.route.summary}]
  for(const [name,ids] of Object.entries(layers)){
    const focus={op:'organ',ids,title:'单独查看'+name}
    const add={op:'add',ids,title:'叠加'+name}
-   if(['叠加','加上','再加上','同时显示','再看看'].some(v=>q===v+name))return [add]
+   if(['叠加','加上','再加上','同时显示','再看看','同时叠加'].some(v=>q===v+name))return [add]
    if(['单独看','放大','只看','聚焦'].some(v=>q===v+name))return [focus]
-   if(['看看','看一下','把','显示','让我看看','找一下'].some(v=>[v+name,v+name+'在哪里',v+name+'显示出来',v+name+'放大'].includes(q)))
+   if(['看看','看一下','把','显示','查看','带我看','带我看看','让我看看','找一下'].some(v=>[v+name,v+name+'在哪里',v+name+'显示出来',v+name+'放大'].includes(q)))
      return [focus,{...focus,oblique:true,title:'斜侧观察'+name}]
  }
  return []

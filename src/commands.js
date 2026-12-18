@@ -1,5 +1,5 @@
-import {channels} from './routes.js'
-import {normalize} from './knowledge.js'
+import {routeIntent,spoken} from './navigation.js'
+import {choices} from './director.js'
 
 const actions=new Map(Object.entries({
  放大:'plus',缩小:'minus',复位:'reset',重置:'reset',正面:'front',背面:'rear',侧面:'side',
@@ -8,11 +8,14 @@ const actions=new Map(Object.entries({
  手部:'hand',头面:'face',胸腔:'chest',腹部:'abdomen',足部:'foot',回到首页:'home'
 }))
 export function command(text){
- const q=normalize(text).replace(/^请/,'').replace(/^(显示|查看|切换到|转到|放大到)/,'')
+ const q=spoken(text).replace(/^(显示|查看|切换到|转到|放大到)/,'')
  if(actions.has(q))return actions.get(q)
- const name=q.replace(/^(播放|演示)/,'')
- const route=Object.values(channels).find(r=>r.name===name||(!r.midline&&r.name.slice(3)===name))
- return route?(q===name?'show:':'play:')+route.id:null
+ const intent=routeIntent(text)
+ if(intent)return (intent.play?'play:':'show:')+intent.route.id
+ const choice=choices(text)[0]
+ if(!choice)return null
+ if(['organ','add','fork'].includes(choice.op))return choice
+ return ({previous:'prev',back:'rear'})[choice.op]||choice.op
 }
 export function commandPanel(run,interrupt){
  const $=id=>document.getElementById(id)
