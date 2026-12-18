@@ -58,13 +58,27 @@ for(const [width,height] of [[1440,900],[320,568],[844,390]])await preview(async
  await tap('#beginWalk');await p.keyboard.press('Escape')
  assert(await p.isVisible('#beginWalk'))
  if(width===1440){
-   await p.evaluate(()=>{
-     Storage.prototype.setItem=function(){throw new DOMException('disabled','QuotaExceededError')}
-   })
+   // An identical bookmark is deduplicated without a write. Start with an
+   // empty test library and reject only its first write so retry is real.
+   await p.evaluate(k=>{
+     localStorage.removeItem(k)
+     const set=Storage.prototype.setItem
+     Storage.prototype.setItem=function(name,value){
+       if(this===localStorage&&name===k){
+         Storage.prototype.setItem=set
+         throw new DOMException('disabled','QuotaExceededError')
+       }
+       return set.call(this,name,value)
+     }
+   },key)
    await tap('#beginWalk')
    await go();await go();await go();await wait(650);await go()
    assert.match(await p.innerText('#walkStatus'),/存储不可用/)
    assert.equal(await p.innerText('#walkAdvance'),'重试保存')
+   assert.equal(await data(),null)
+   await go()
+   assert.match(await p.innerText('#walkStatus'),/已保存/)
+   assert.equal((await data()).saved.length,1)
    await tap('#walkExit')
  }
 },{phone:width!==1440,viewport:{width,height}})
