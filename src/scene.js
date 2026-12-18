@@ -184,13 +184,14 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     baseY=.825-(h/2-top)*height/h+Math.max(0,(height*(h-top-foot)/h-.88)*.25)
     cam.left=-height/2*w/h;cam.right=-cam.left;cam.top=height/2;cam.bottom=-cam.top
     if(preserve||!reframe){cam.updateProjectionMatrix();need();return}
-    // A touch sheet can change the stage again in the next microtask.
-    const settling=!!tween?.point
+    // Keep the selected close-up through both sheet layout and later rotation.
+    // A manual reset or a new selection should still show the route as a whole.
+    const closeUp=tween?tween.point:selection&&control.target.distanceToSquared(selection.m.position)<1e-10
     reset()
     // The expanded homepage collapses to a viewer plus sidebar. Preserve a
     // selected excerpt's close-up through that first ResizeObserver callback.
     if(mode==='route'&&layers.fork)return wrist()
-    if(mode==='route'&&selection&&(settling||!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
+    if(mode==='route'&&selection&&(closeUp||!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
   function fly(target,zoom){

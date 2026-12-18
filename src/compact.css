@@ -1,0 +1,49 @@
+/* Short touch screens need room for the model and the playback controls together. */
+@media (any-pointer:coarse) and (orientation:landscape) and (min-width:560px) and (max-height:490px){
+ body:not(.teaching,.focusViewer) header{
+  height:54px;flex-wrap:nowrap;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))
+ }
+ .primary{order:0;width:auto;gap:2px;padding:0}
+ .primary>button,.headTools .utility{padding:5px 6px;font-size:13px}
+ .headTools{gap:2px}
+ #nav{max-height:calc(100dvh - 64px);overflow:auto}
+ body:not(.teaching,.focusViewer) main{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,34vw,320px);
+  height:calc(100dvh - 54px);min-height:0;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+ }
+ body:not(.teaching,.focusViewer) main #viewer{height:100%;min-height:0}
+ body:not(.teaching,.focusViewer) main aside{display:block;overflow:auto;overscroll-behavior:contain;border-left:1px solid var(--line);border-top:0}
+ body:not(.teaching,.focusViewer) :is(#info,#askBox){overflow:visible;padding:12px}
+ body:not(.focusViewer) #viewer #tools{top:42%;left:4px;transform:translateY(-50%);padding:1px}
+ body:not(.focusViewer) #viewer #tools button{width:36px;height:clamp(31px,10dvh,40px)}
+ #viewer #tools hr{margin-block:1px}
+ body:not(.focusViewer) #viewer #cinema{top:6px;bottom:auto;max-width:calc(100% - 146px);padding:2px 4px;gap:2px}
+ body:not(.focusViewer) #cinema #routeNumber,body:not(.focusViewer) #viewer:has(#cinema:not([hidden])) .modelTitle,
+ body:not(.focusViewer) #viewer :is(.axis,#hint,#subline){display:none}
+ body:not(.focusViewer) #cinema #routePicker{display:block;min-width:0}
+ #cinema #follow{padding:6px 7px;flex-shrink:0}
+ body:not(.focusViewer) #viewer .modelTitle{left:52px;top:6px}
+ body:not(.focusViewer) .layerHost{top:6px;right:6px}
+ body:not(.focusViewer) #layerBtn{padding-inline:8px;min-height:37px}
+ body:not(.focusViewer) #layers{top:41px;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom));overflow:auto}
+ body:not(.focusViewer) #viewer #guideVoice{right:6px;top:49px;min-height:36px;padding-inline:8px;font-size:13px}
+ body:not(.focusViewer) #viewer #motion{bottom:5px;width:min(96%,460px);gap:4px;padding:4px 8px}
+ body:not(.focusViewer) #viewer:has(#cinema:not([hidden])) #guideCaption{bottom:62px}
+ .home #viewer #vitals{top:6px;left:49px}
+ .home #vitals span{display:none}
+ @media(max-width:740px){
+  header .brand b,body:not(.focusViewer) #viewer :is(#previousRoute,#nextRoute,#motionName){display:none}
+  .primary>button{padding-inline:4px;font-size:12px}
+  .headTools button:not(.utility){width:36px}
+  body:not(.focusViewer) #viewer #cinema{left:calc(50% - 12px);max-width:calc(100% - 122px)}
+ }
+}
+@media (orientation:portrait) and (max-height:665px) and (max-width:820px){
+ body.hasSheet main #viewer{height:clamp(268px,calc(100svh - 244px - env(safe-area-inset-top)),392px);min-height:0}
+ body.hasSheet #viewer #tools{top:51px}
+ body.hasSheet #viewer #tools button{height:34px;width:34px}
+ body.hasSheet #viewer #motion{bottom:6px;gap:4px;padding:4px 8px}
+ body.hasSheet #viewer #cinema{bottom:62px;max-width:calc(100% - 94px)}
+ body.hasSheet #viewer #motionName{display:none}
+}

@@ -1,7 +1,8 @@
 export function setupSheet(){
  const body=document.body,grip=document.getElementById('sheetGrip'),panel=grip.parentElement
  const touch=matchMedia('(any-pointer:coarse) and (max-width:1024px)')
- const enabled=()=>touch.matches&&!body.matches('.home,.focusViewer,.teaching')
+ const wide=matchMedia('(orientation: landscape) and (min-width: 560px) and (max-height: 490px)')
+ const enabled=()=>touch.matches&&!wide.matches&&!body.matches('.home,.focusViewer,.teaching')
  let drag,level=1
  const stops=()=>[48,Math.max(135,innerHeight-document.getElementById('viewer').getBoundingClientRect().bottom),innerHeight*.81]
  function snap(i){
@@ -19,6 +20,7 @@ export function setupSheet(){
  const watch=new MutationObserver(()=>{if(enabled()!==body.classList.contains('hasSheet'))sync()})
  watch.observe(body,{attributes:true,attributeFilter:['class']})
  touch.addEventListener('change',sync)
+ wide.addEventListener('change',sync)
  window.addEventListener('resize',()=>{if(enabled()&&!drag)snap(level)})
  grip.onpointerdown=e=>{
   if(!e.isPrimary)return
