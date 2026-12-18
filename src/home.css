@@ -676,3 +676,29 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 #finder.compact #findCount{padding-block:3px}
 #finder.compact #findList [role=option]{padding-block:6px}
 #finder.shortest #findTabs{display:none}
+
+#beginWalk{float:right;position:relative;z-index:1;min-height:44px;font-size:13px;color:var(--jade);margin-top:1px}
+#beginWalk:hover{text-decoration:underline}
+#projection.firstWalk>:not(#walkPanel){display:none}
+#projection.firstWalk{width:min(94%,430px);padding:10px 16px 14px}
+#walkPanel .walkHead{align-items:center;gap:12px;color:var(--jade);font-size:13px}
+#walkPanel .walkHead span{flex:1;white-space:nowrap}
+#walkPanel .walkHead button{flex:none;color:#bed0d4;height:38px;font-size:13px;min-width:42px;background:none}
+#walkPanel article{padding:0 0 12px}
+#walkPanel strong{font:600 20px/1.55 var(--serif);color:var(--ink)}
+#walkPanel p{margin:4px 0 0;color:#c4d9df;font-size:14px;line-height:1.65}
+#walkPanel #walkStatus{color:var(--amber)}
+#walkPanel .walkButtons button{flex:0 1 22%;font-size:14px}
+#walkPanel #walkAdvance{flex:1;font-weight:600;color:#122729;background:var(--amber)}
+#walkPanel button:hover{filter:brightness(1.12)}
+@media(min-width:1160px) and (min-height:620px){#beginWalk{margin-top:11px}}
+@media(max-width:360px),(max-height:580px){
+ #projection.firstWalk{padding:4px 10px 9px}
+ #walkPanel strong{font-size:17px}
+ #walkPanel p{font-size:13px;line-height:1.45}
+ #walkPanel article{padding-bottom:8px}
+ #walkPanel .walkButtons button{font-size:13px}
+}
+@media(max-height:480px) and (min-width:610px){
+ #projection.firstWalk{left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
+}

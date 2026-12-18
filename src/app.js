@@ -33,6 +33,7 @@ import {mountLayers,levels,routeLayers} from './transparency.js'
 import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
+import {firstWalk} from './firstWalk.js'
 import {setupFinder} from './finder.js'
 import {themes} from './themes.js'
 
@@ -594,6 +595,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(matchMedia('(max-width: 820px)').matches&&frame&&visual&&!walks.clock.changing&&!tutor.following)window.scrollTo(0,0)
 }
 function choose(i,s){
+  if(intro.active)return
   if(showcase.active)return turns.pick(points[i].id)
   go(route.id,i,s,'',false)
   if($('scale').textContent!=='100%'||$('viewSide').textContent!=='正面')visual?.focusPoint(i,s)
@@ -1140,6 +1142,7 @@ const showcase=projector({
  },
  toggle(paused){$('atlas').setAttribute('aria-busy',String(!paused))},
  leave(){
+   intro.close()
    const wrist=layers.forkTime!=null
    layers.extra=null;layers.fork=false;layers.forkTime=null;sync(wrist)
    $('atlas').removeAttribute('aria-busy')
@@ -1167,13 +1170,18 @@ for(const evt of ['pointerdown','wheel'])$('atlas').addEventListener(evt,()=>{
 },{passive:true})
 document.addEventListener('keydown',e=>{
  if(!showcase.active||e.target.matches('input,textarea,select'))return
+ if(intro.active){
+   if(e.key==='Escape')intro.exit()
+   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('walkAdvance').focus()}
+   return
+ }
  if(e.key==='Escape')showcase.stop()
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('projectPause').click()}
 },true)
-function runPlan(steps,sound=false){
+function runPlan(steps,sound=false,paused=false){
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
-  showcase.start(steps,{sound})
+  showcase.start(steps,{sound,paused})
 }
 setupPocket({playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
@@ -1300,12 +1308,18 @@ function restoreVisit(s){
   return true
 }
 const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
+const intro=firstWalk({
+  player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
+  read:i=>walks.reader.select(i),save:journal.save,home:landing.home,
+  stage:ids=>{layers.extra=ids;sync()}
+})
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal)
 landing.home()
 createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v
+  intro.enable()
   visual.passage.onSave(output=>journal.save(output))
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])

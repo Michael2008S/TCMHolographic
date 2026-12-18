@@ -37,6 +37,7 @@ export function exploration({go,dissect,selected,icon,refresh}){
  <p>点选发光的部位，旋转、放大，看一看身体里面。</p>
  <button id="handPreview" aria-haspopup="dialog"><span>${icon('play',17)} 一条肺经，为何画到两指？</span><small>30 秒</small></button>
  <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>
+ <button id="beginWalk" hidden>跟我试一次 ${icon('right',14)}</button>
  <details id="regionList"><summary>按部位查找</summary>
  <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div>
  </details></div>

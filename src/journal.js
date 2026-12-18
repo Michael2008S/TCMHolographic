@@ -71,6 +71,7 @@ export function setupJournal({capture,restore,entries,toast}){
    if(manual){
      paint()
      message('已保存。可在「我的收藏」中接着看。')
+     return true
    }
  }
  function open(s){
@@ -152,7 +153,7 @@ export function setupJournal({capture,restore,entries,toast}){
  paint()
  return {mount,save(output){
    status=output
-   try{record(true)}finally{status=null}
+   try{return record(true)}finally{status=null}
  },refresh:paint,onErase(fn){beforeErase=fn},snapshot(){
    const value=read()
    if(broken)throw Error('足迹无法读取')
