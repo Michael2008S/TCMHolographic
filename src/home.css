@@ -525,3 +525,17 @@ body:not(.focusViewer) #linkFocus{display:none}
 #scrollView .landBtns button{min-height:38px}
 @media(max-width:800px){#scrollView section{padding:15px 19px 32px}#scrollView h2{font-size:25px}#scrollView p{margin:7px 0;font-size:14px;line-height:1.65}#scrollView label{margin:10px 0}#landCaption{font-size:14px;line-height:1.45}}
 @media(max-height:475px) and (min-width:645px){#scrollView[open]{grid-template-columns:54% 46%;grid-template-rows:100%}}
+
+#viewer.showTime{background:radial-gradient(ellipse 65% 65% at var(--sunX) var(--sunY),rgb(255 178 90 / var(--glow)),transparent 83%),radial-gradient(ellipse 76% 64% at 50% 51%,#19404a,#091c2a 59%,#081122)}
+#reading #timeCard .dayHeading,#reading #timeCard .dayTicks{align-items:center;justify-content:space-between}
+#dayTime{display:block;width:100%;appearance:none;border-radius:16px;background:linear-gradient(90deg,#324269,#446187 16%,#db8759 26%,#f2d192 47%,#d89e5d 68%,#8d6467 77%,#273358);height:15px;accent-color:#fff;margin:13px 0 5px;touch-action:pan-y}
+#dayTime::-webkit-slider-thumb{appearance:none;width:20px;height:24px;border-radius:16px;background:#ffedb8;border:3px solid #152632;box-shadow:0 0 9px #ffda6b}
+#timeCard time{font:600 20px var(--mono);color:#ffe6b0}
+#timeCard .dayTicks{font:11px var(--mono);color:#9eafbd;margin-bottom:10px}
+#timeCard #hourGuide{margin:13px 0 9px;line-height:1.7;color:#d6e7e5}
+#timeCard button{flex:1;white-space:nowrap}
+#timeCard div+div{margin-top:7px}
+#timeCard button[aria-pressed=true]{background:#9aeadd;color:#092a32}
+@media(max-width:390px){#reading #timeCard button{padding:5px 7px;font-size:12px}#timeCard time{font-size:17px}#timeCard h3{font-size:18px}}
+.showTime #eyebrow{font-size:0;letter-spacing:0}
+.showTime #eyebrow:after{content:attr(data-hour);display:block;color:#ffdb9e;font:12px/1.6 var(--mono)}

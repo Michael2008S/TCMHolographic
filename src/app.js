@@ -528,7 +528,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   $('linkFocus').hidden=true
   walks.leave()
   if(key!=='simulation')sandbox.leave()
-  if(frame)sheet.reset()
+  if(frame&&!walks.clock.changing)sheet.reset()
   if(!Object.hasOwn(channels,key)&&!['all','anatomy'].includes(key))layers.xray=null
   if(layers.xray&&(key==='all'||Object.hasOwn(channels,key)))layers.xray.meridian='auto'
   $('closeViews').hidden=true
@@ -555,7 +555,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   }
   point=card.action==='route'?idx:null;side=route.midline?'M':s;asked=q
   if(frame){
-    $('info').scrollTop=0
+    if(!walks.clock.changing)$('info').scrollTop=0
     layers.stomach=card.action==='digestive'
     layers.organs=!extended&&!['all','digestive','clear','tropism'].includes(card.action)
     if(extended||key==='all')layers.bones=false
@@ -580,7 +580,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   else if(tracing&&!playing)guide.clear()
   seek(point===null?0:visual?.progress[point]||0)
   if(q&&point!==null)visual?.focusPoint(point,side)
-  if(matchMedia('(max-width: 820px)').matches&&frame&&visual&&!tutor.following)window.scrollTo(0,0)
+  if(matchMedia('(max-width: 820px)').matches&&frame&&visual&&!walks.clock.changing&&!tutor.following)window.scrollTo(0,0)
 }
 function choose(i,s){
   if(showcase.active)return turns.pick(points[i].id)
