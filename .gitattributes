@@ -1,5 +1,5 @@
-* text=auto
-*.command text eol=lf
+# Content hashes cover the exact UTF-8 bytes shipped on every OS.
+* text=auto eol=lf
 *.bin binary
 *.glb binary
 *.png binary
