@@ -3,18 +3,19 @@ import page from '../examples/hand-tour/page.html'
 
 // Keep the offline page and desktop view on the same trajectory and timeline.
 // Mount once, on first use, so the main atlas opens without a second WebGL scene.
-export function handTour(beforeOpen){
+export function handTour(beforeOpen,save){
   const dialog=document.createElement('dialog')
   dialog.id='handTour'
   dialog.setAttribute('aria-label','肺经主线和支脉的三维演示')
   document.body.append(dialog)
-  let tour
-  dialog.addEventListener('close',()=>tour?.pause())
-  function open(){
-    if(dialog.open)return
-    beforeOpen()
-    dialog.showModal()
-    if(tour){tour.refresh();return}
+  let tour,hide,notice,ticket=0
+  dialog.addEventListener('close',()=>{
+    ticket++
+    clearTimeout(hide)
+    if(notice)notice.textContent=''
+    tour?.pause()
+  })
+  function mount(){
     const host=document.createElement('div')
     dialog.append(host)
     const root=host.attachShadow({mode:'open'})
@@ -24,7 +25,74 @@ export function handTour(beforeOpen){
     exit.hidden=false
     exit.onclick=()=>dialog.close()
     exit.focus()
+    const style=document.createElement('style')
+    style.textContent=`#saveHand{padding:7px 16px;border:1px solid #44736c;border-radius:20px;color:var(--jade);font-size:14px}
+      #handSaved:not(:empty){position:absolute;bottom:30%;left:50%;transform:translateX(-50%);background:#083833f0;color:#f6f1dc;padding:10px 16px;border-radius:14px;z-index:4;pointer-events:none;min-width:min(80%,320px)}
+      #bar{position:static;opacity:1;accent-color:var(--gold);grid-row:2;height:18px}
+      #reset{min-width:50px;min-height:34px}
+      footer{gap:6px}
+      #segments button{padding:8px 0 4px}
+      #voice:disabled{display:none}
+      #voice:disabled+#more{margin-left:auto}
+      @media(max-width:780px),(max-height:520px){
+        main{min-height:500px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+        header,footer,section,figure{position:relative;inset:auto;transform:none;width:auto;height:auto}
+        header{grid-row:1;padding:0 5%;height:52px;gap:10px}
+        header button{font-size:13px;min-height:38px}
+        section{grid-row:2;padding:0 5%}
+        h1{margin:3px 0 6px}#start{margin:8px 0 0;padding:9px 16px}
+        figure{grid-row:3;min-height:0;overflow:hidden}
+        figure:before{top:50%;left:50%;width:min(78vw,46dvh)}
+        figure:after{background:linear-gradient(#07171f,transparent 10%,transparent 92%,#07171f)}
+        footer{grid-row:4;gap:4px;padding:0 4% max(6px,env(safe-area-inset-bottom))}
+        #saveHand{padding:6px 12px;font-size:13px}
+        #segments{gap:6px}#segments button{font-size:clamp(11px,3.1vw,14px);min-height:34px}
+        .line:last-child span+span{display:none}
+      }
+      @media(max-width:369px){
+        header{gap:7px}.brand{font-size:18px;gap:5px}.brand svg{width:20px}header button{font-size:12px}
+        #segments{gap:3px}#words{font-size:13px}h1{font-size:20px}
+      }
+      @media(max-height:520px) and (min-width:535px){
+        main{min-height:304px;grid-template-columns:38% 62%;grid-template-rows:44px minmax(0,1fr) auto}
+        header{grid-column:1/-1;height:44px}
+        section{grid-column:1;grid-row:2;align-self:center;padding:0 0 0 9%}
+        h1{font-size:clamp(19px,2.7vw,27px);margin:2px 0 5px}h1 br{display:none}
+        small{font-size:10px;letter-spacing:.1em}
+        #words{font-size:13px;line-height:1.48}#start{font-size:13px;margin-top:7px;padding:6px 14px}
+        figure{grid-column:2;grid-row:2}
+        footer{grid-row:3;grid-column:1/-1;grid-template-columns:40% 1fr;gap:0 5%;padding:0 4% 6px}
+        #bar{grid-row:2;grid-column:1}#segments{grid-row:1;grid-column:2}
+        .line{font-size:10px}#segments i{display:none}#segments button{font-size:12px}
+        .line:last-child{grid-row:2;grid-column:2}
+      }`
+    root.append(style)
+    const button=document.createElement('button')
+    button.id='saveHand';button.textContent='保存画面';button.disabled=true
+    notice=document.createElement('output')
+    notice.id='handSaved';notice.setAttribute('role','status')
+    const reset=root.getElementById('reset')
+    reset.textContent='回正 ↺'
+    reset.before(button)
+    root.querySelector('main').append(notice)
     tour=mountTour(root)
+    tour.ready.then(()=>{button.disabled=!tour.snapshot()})
+    button.onclick=()=>{
+      clearTimeout(hide)
+      save(notice)
+      hide=setTimeout(()=>notice.textContent='',3300)
+    }
   }
-  return {open,get active(){return dialog.open}}
+  function open(saved){
+    if(dialog.open)return
+    const token=++ticket
+    beforeOpen()
+    dialog.showModal()
+    if(tour)tour.refresh()
+    else mount()
+    if(saved)tour.ready.then(()=>{
+      if(dialog.open&&ticket===token)tour.restore(saved)
+    })
+  }
+  return {open,snapshot:()=>tour?.snapshot(),get active(){return dialog.open}}
 }

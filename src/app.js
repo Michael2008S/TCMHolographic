@@ -1169,13 +1169,14 @@ const preview=handTour(()=>{
   stopCycle()
   setPlaying(false)
   toggleLayers(false)
-})
-$('handPreview').onclick=preview.open
+},output=>journal.save(output))
+$('handPreview').onclick=()=>preview.open()
 modelPanel(dialog)
 function captureVisit(manual){
-  if(!visual||preview.active||tutor.active||!$('proposeBar').hidden)return null
-  if(walks.active||visual.passage.active){
-    const exhibit=(walks.active?walks.mountain:visual.passage).snapshot()
+  if(!visual||tutor.active||!$('proposeBar').hidden)return null
+  const viewer=preview.active?preview:walks.active?walks.mountain:visual.passage.active?visual.passage:null
+  if(viewer){
+    const exhibit=viewer.snapshot()
     const body=captureBody(true)
     return exhibit&&body?{...body,exhibit}:null
   }
@@ -1247,6 +1248,7 @@ function restoreVisit(s){
   setPlaying(false)
   visual.restorePose(s.pose)
   visual.restoreView(s.camera)
+  if(s.exhibit?.type==='hand')preview.open(s.exhibit)
   if(s.exhibit?.type==='land')walks.mountain.open(s.exhibit)
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true

@@ -29,3 +29,10 @@ test('内部漫游只保留三条已建路径、内外视角、进度与环顾�
    assert.throws(()=>cleanExhibit({...s,...change}))
  }
 })
+
+test('肺经短片仅保留 30 秒内的帧与相机，不带出题词、朗读和自动播放选项',()=>{
+ const s={type:'hand',time:24.1,eye:[0,0,3],target:[0,0,0],zoom:1.35}
+ assert.deepEqual(cleanExhibit({...s,words:'隐私',read:true,playing:true}),s)
+ assert.match(exhibitTitle(s)[2],/24 \/ 30/)
+ for(const change of [{time:31},{zoom:3.5},{eye:[0,2,88]}])assert.throws(()=>cleanExhibit({...s,...change}))
+})

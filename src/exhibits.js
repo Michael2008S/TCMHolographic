@@ -1,3 +1,4 @@
+import {validView} from './viewState.js'
 import {passages} from './passages.js'
 import {stops} from './inscriptions.js'
 import {sceneText} from './sceneryNotes.js'
@@ -31,6 +32,10 @@ function water(run){
 // The background visit remains a regular, independently validated atlas
 // scene. Never deserialize callbacks, text, tags, automatic playback or URLs.
 export function cleanExhibit(s){
+ if(s.type==='hand'){
+   ensure(validView(s))
+   return {type:'hand',eye:vector(s.eye),target:vector(s.target),zoom:number(s.zoom,3,.55),time:number(s.time,30)}
+ }
  if(s.type==='tube'){
    ensure(typeof s.id==='string'&&Object.hasOwn(passages,s.id)&&typeof s.outside==='boolean')
    return {type:'tube',id:s.id,time:number(s.time,1),x:number(s.x,1.5,-1.5),y:number(s.y,1,-1),outside:s.outside}
@@ -45,9 +50,10 @@ export function cleanExhibit(s){
  throw Error('未知的独立场景')
 }
 export function exhibitTitle(s){
+ if(s.type==='hand')return ['短片','一条肺经，为何画到两指？',Math.floor(s.time)+' / 30 秒']
  if(s.type==='tube')return ['内部漫游',passages[s.id].title,(s.outside?'外侧':'内侧')+' · '+Math.round(s.time*100)+'%']
  if(s.type==='land')return ['内经图',s.id?stops[s.id-1][0]:'全卷',s.sentence===null?(s.id?'第 '+s.id+' 景':''):'第 '+(s.sentence+1)+' 句']
 }
 export function exhibitKey(s){
- return s.type+':'+s.id
+ return s.type==='hand'?'hand':s.type+':'+s.id
 }
