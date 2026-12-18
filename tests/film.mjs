@@ -1,0 +1,71 @@
+import {preview} from './preview.mjs'
+import {codes} from '../src/routes.js'
+import {framingKeys} from '../src/film.js'
+import {writeFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const targets={portrait:[390,664],landscape:[844,390],desktop:[1440,900]}
+for(const [profile,[width,height]] of Object.entries(targets)){
+ if(process.argv[2]&&process.argv[2]!==profile)continue
+ await preview(async({p,tap,wait,shot})=>{
+   await tap('#tourHome')
+   await p.waitForSelector('#filmSpot')
+   if(process.env.SPEED!=='1'){await tap('#speed');await tap('#speed')}
+   await p.evaluate(selectors=>{
+     const $=id=>document.getElementById(id)
+     const rect=el=>el.getBoundingClientRect()
+     const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+     const watch={records:{},errors:[],done:false}
+     window.filmAudit=watch
+     const frame=()=>{
+       const value=+$('seek').value,code=$('routePicker').value,spot=$('filmSpot')
+       const row=watch.records[code]??={min:value,max:0,frames:0,near:0,far:0,gap:0,labels:0}
+       row.frames++;row.max=Math.max(row.max,value)
+       const bounds=rect($('atlas'))
+       const controls=selectors.flatMap(selector=>{
+         const el=document.querySelector(selector)
+         if(!el||el.hidden||getComputedStyle(el).visibility==='hidden')return []
+         const r=rect(el)
+         return r.width&&r.height?[[selector,r]]:[]
+       })
+       const bar=rect($('motion')),menu=rect($('cinema'))
+       if(overlap(bar,menu)&&watch.errors.length<16)watch.errors.push([code,value,'transport','cinema'])
+       const test=(name,r)=>{
+         function fail(reason){
+           if(watch.errors.length<16)watch.errors.push([code,value,name,reason,Math.round(r.x),Math.round(r.y)])
+         }
+         if(r.left<bounds.left||r.top<bounds.top||r.right>bounds.right||r.bottom>bounds.bottom)fail('超出画布')
+         for(const [id,b] of controls)if(overlap(r,b))fail(id)
+         controls.push([name,r])
+       }
+       if(value!==1000){
+         if(!spot.hidden){row[spot.dataset.surface]++;test('光点',rect(spot))}
+         else row.gap++
+         for(const btn of document.querySelectorAll('#labels button:not([hidden])')){
+           row.labels++;test(btn.getAttribute('aria-label'),rect(btn))
+         }
+       }
+       if(value===1000&&code==='LR'){watch.done=true;return}
+       requestAnimationFrame(frame)
+     }
+     requestAnimationFrame(frame)
+   },framingKeys)
+   for(const id of ['LU','ST','BL','KI','GB','LR']){
+     await p.waitForFunction(id=>{
+       const list=['LU','LI','ST','SP','HT','SI','BL','KI','PC','TE','GB','LR']
+       const k=document.querySelector('#routePicker').value
+       return list.indexOf(k)>list.indexOf(id)||k===id&&+document.querySelector('#seek').value>343
+     },id,{timeout:160000})
+     await shot('film-'+profile+'-'+id)
+   }
+   await p.waitForFunction(()=>window.filmAudit.done,null,{timeout:95000})
+   const result=await p.evaluate(()=>window.filmAudit)
+   await writeFile('.work/next/film-'+profile+'.json',JSON.stringify(result,null,2))
+   console.log(profile,result)
+   assert.deepEqual(Object.keys(result.records),codes.slice(0,12))
+   for(const [code,row] of Object.entries(result.records)){
+     assert(row.max>=965&&row.min<180&&row.near+row.far>=24,code+' 覆盖不足')
+     if(!['BL','ST'].includes(code))assert(row.gap<=2,code+' 意外中断')
+   }
+   assert.deepEqual(result.errors,[])
+ },{phone:profile!=='desktop',viewport:{width,height}})
+}

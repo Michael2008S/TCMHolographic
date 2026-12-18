@@ -591,19 +591,19 @@ function togglePlay(){
   if(playing){setPlaying(false);return}
   if(card.action==='tropism'&&layers.unison){$('together').click();return}
   if(time>=.9999)seek(0,true)
-  if(card.action==='route'){visual.reset();seek(time,true)}
+  if(card.action==='route'){if(!following())visual.reset();seek(time,true)}
   setPlaying(true)
 }
 $('play').onclick=togglePlay
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
-$('seek').oninput=e=>{setPlaying(false);seek(e.target.value/1000,true)}
+$('seek').oninput=e=>{setPlaying(false);seek(e.target.value/1000,true);if(following())visual.follow(performance.now(),true)}
 $('speed').onclick=()=>{speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];$('speed').textContent=speed+'×'}
 $('loop').onclick=()=>{tour=false;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))}
 const reduceCamera=matchMedia('(prefers-reduced-motion: reduce)')
 function setFollow(on){
   $('follow').setAttribute('aria-pressed',String(on&&!reduceCamera.matches))
   $('follow').disabled=reduceCamera.matches
-  $('follow').title=reduceCamera.matches?'系统已开启减少动态效果':'拖动模型会暂停跟随，再点播放可继续'
+  $('follow').title=reduceCamera.matches?'系统已开启减少动态效果':'实圈为近侧光点，虚圈为被遮挡的投影。拖动模型会暂停，再点播放可继续。'
 }
 reduceCamera.addEventListener('change',()=>setFollow(false))
 const following=()=>$('follow').getAttribute('aria-pressed')==='true'

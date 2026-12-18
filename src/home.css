@@ -436,3 +436,25 @@ body:not(.focusViewer) #linkFocus{display:none}
 .illustrating:not(.home) #viewer:has(#motion[hidden]) #symbolBar{bottom:8px}
 @media(max-width:620px){#symbolBar button{padding:0 4px;font-size:12px}#symbolBar{gap:3px}}
 @media(max-height:450px){#symbolBar{bottom:4px;left:auto;right:4px;transform:none}}
+#filmSpot{pointer-events:none;position:absolute;top:0;left:0;width:20px;height:20px;border:1.5px solid #ffe49d;box-shadow:0 0 9px 1px #ffc44f73,inset 0 0 7px #ffce6161;border-radius:50%}
+#filmSpot[data-surface=far]{border:2px dashed #a2eee6;box-shadow:0 0 6px #68dfdb5e}
+#filmSpot[data-surface=near]:after{content:'';position:absolute;inset:6px;border-radius:50%;background:#fff9d8}
+@media(max-height:475px){.focusViewer #viewer .modelTitle #subline,.focusViewer #hint,.focusViewer #viewer .axis{display:none}.focusViewer #viewer .modelTitle{top:10px;left:64px}}
+/* Leave separate touch targets for chapter and playback controls. */
+#cinema select{background:#13323a;color:#d3ebe6;border:0;border-radius:12px;min-height:32px;padding-inline:6px;max-width:130px;font-size:13px}
+#cinema button,#cinema #routeNumber{white-space:nowrap}
+@media(max-width:1100px){#viewer #cinema{top:auto;bottom:134px;width:max-content;max-width:98%;gap:4px}}
+@media(max-width:820px){#viewer #cinema{bottom:82px}#viewer #motion{bottom:12px}}
+.focusViewer #viewer #cinema{top:auto;bottom:76px}
+.focusViewer #viewer #motion{bottom:8px;padding:6px 10px}
+@media(max-height:490px) and (min-width:758px){
+ .focusViewer #viewer #cinema{bottom:9px;left:8px;transform:none;max-width:43%}
+ .focusViewer #viewer #cinema:not([hidden])~#motion{left:auto;right:8px;transform:none;width:53%}
+ .focusViewer #viewer #routeNumber{display:none}
+}
+@media(max-height:490px) and (max-width:757px){.focusViewer #viewer #cinema{bottom:67px}}
+.focusViewer #toast{top:16%;max-width:min(44vw,360px);font-size:12px;padding:7px 12px}
+#viewer:has(#cinema:not([hidden])) #guideCaption{bottom:155px}
+@media(min-width:1101px){body:not(.focusViewer) #viewer:has(#cinema:not([hidden])) #guideCaption{bottom:130px}}
+@media(max-height:490px){.focusViewer #viewer:has(#cinema:not([hidden])) #guideCaption{bottom:78px}}
+@media(min-width:1270px){#cinema #routePicker{display:block}}

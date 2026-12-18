@@ -1,4 +1,5 @@
 import {routeLayers} from './transparency.js'
+import {filmObstacles,safeFilmPoint} from './film.js'
 import {symbols} from './symbols.js'
 import {validView} from './viewState.js'
 import {rhythm} from './rhythm.js'
@@ -340,14 +341,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       }
     }
     const mobile=w<600
-    const safeTop=mobile?65:10
+    const safeTop=mobile?65:22
     const scale=w*cam.zoom/(cam.right-cam.left)
-    const avoid=[]
-    const rect=canvas.getBoundingClientRect()
-    for(const id of ['motion','tools','layerBtn','headline','projection','cinema','guideVoice','linkFocus','symbolBar']){
-      const r=$(id).getBoundingClientRect()
-      if(r.width)avoid.push([r.left-rect.left-4,r.top-rect.top-5,r.right-rect.left+4,r.bottom-rect.top+4])
-    }
+    const avoid=filmObstacles(canvas)
+    locateFilm(avoid)
     circle.visible=false
     function draw(item,offset,primary=false){
       const {button,leader,xy}=item
@@ -469,27 +466,55 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   control.addEventListener('start',()=>{tween=null;control.autoRotate=false})
   // Track the actual moving light, using the smoothed surface normal to orbit
   // between front, side and back. Never draw a chord across a missing segment.
-  let lastFollow=0
-  function follow(now){
+  let lastFollow=0,frameTarget=null,trackingFrame=false
+  const filmSpot=$('filmSpot')
+  function locateFilm(avoid){
+    filmSpot.hidden=true
+    if(!trackingFrame||!frameTarget||mode!=='route'||!visibleRoutes.includes(channel)||$('follow').getAttribute('aria-pressed')!=='true')return
+    trackingFrame=false
+    const pos=frameTarget.position.clone().project(cam)
+    const x=(pos.x+1)*w/2,y=(1-pos.y)*h/2
+    const [sx,sy]=safeFilmPoint(w,h,avoid,x,y)
+    if(Math.abs(x-sx)+Math.abs(y-sy)>.001){
+      const px=(cam.right-cam.left)/w/cam.zoom
+      const shift=V((x-sx)*px,(sy-y)*px,0).applyQuaternion(cam.quaternion)
+      cam.position.add(shift);control.target.add(shift)
+      cam.updateMatrixWorld()
+    }
+    if(frameTarget.gap)return
+    const q=frameTarget.position.clone().project(cam)
+    ray.setFromCamera(q,cam)
+    const hit=ray.intersectObject(body,false)[0]
+    const behind=hit&&hit.distance+.004<ray.ray.origin.distanceTo(frameTarget.position)
+    const u=(q.x+1)*w/2,v=(1-q.y)*h/2
+    filmSpot.style.transform=`translate(${u-10}px,${v-10}px)`
+    filmSpot.dataset.surface=behind?'far':'near'
+    filmSpot.hidden=false
+    avoid.push([u-16,v-16,u+16,v+16])
+  }
+  function follow(now,jump=false){
     if(mode!=='route'||reduced.matches)return
     const dt=Math.min(.08,Math.max(.01,(now-lastFollow)/1000))
     lastFollow=now
     const i=selection?.i||0
-    const mark=marks[i].m
-    const light=traces[channel]?.lights[0]||targets[0]
+    const offset=selection&&marks.indexOf(selection)>=progress.length?progress.length:0
+    const mark=marks[i+offset].m
+    const light=traces[channel]?.lights[offset?1:0]||targets[offset?1:0]
     const focus=light.visible?light.position:mark.position
+    const gap=!!traces[channel]&&!light.visible&&time>0&&time<1
+    frameTarget={position:focus,gap};trackingFrame=true
     const normal=V()
     for(let j=Math.max(0,i-1);j<=Math.min(progress.length-1,i+1);j++){
-      const offset=marks[j].m.userData.overlayOffset
-      if(offset)normal.add(V(...offset).normalize().multiplyScalar(i===j?2:1))
+      const vector=marks[j+offset].m.userData.overlayOffset
+      if(vector)normal.add(V(...vector).normalize().multiplyScalar(i===j?2:1))
     }
     if(normal.lengthSq()<.001)normal.set(0,0,1)
     normal.normalize()
-    const k=1-Math.exp(-dt*5)
+    const k=jump?1:1-Math.exp(-dt*6.6)
     const eye=cam.position.clone().sub(control.target)
     const yaw=Math.atan2(eye.x,eye.z)
     const angle=Math.atan2(normal.x,normal.z)-yaw
-    const theta=yaw+clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-dt*1.85,dt*1.85)
+    const theta=jump?yaw+angle:yaw+clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-dt*2.35,dt*2.35)
     const pitch=lerp(Math.asin(clamp(eye.y/3,-1,1)),clamp(Math.asin(normal.y),-.92,.92),k)
     tween=null
     control.autoRotate=false
