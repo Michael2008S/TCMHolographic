@@ -53,11 +53,34 @@
   </div>
   <section id="classroom" hidden>
     <div class="sectionHead"><h2><i data-icon="sparkle"></i><span id="teacherLabel">AI 教师</span></h2><button id="clearClass">清空</button><button id="exitClass">回到课程 ↗</button></div>
+    <div id="studio">
+      <div class="audioTools">
+        <button id="autoRead" aria-pressed="false" title="自动朗读问答回复">朗读回答</button>
+        <select id="speaker" aria-label="本机中文音色"></select>
+        <select id="voiceRate" aria-label="朗读速度"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+        <button id="voiceStop" hidden>停读</button>
+      </div>
+      <div class="program">
+        <div class="programTitle"><strong>自动讲课</strong><label><input type="checkbox" id="silent"> 仅字幕</label></div>
+        <div class="programPick"><select id="lectureList" aria-label="选择专题"></select><button id="lecturePlay">开始讲课</button></div>
+        <div id="lectureDeck" hidden>
+          <div id="lectureSteps" aria-label="课程进度"></div>
+          <div class="lectureNav"><button id="lecturePrev">上一节</button><span id="lectureCount"></span><button id="lectureNext">下一节</button><button id="lectureStop">结束</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="lecturePage" hidden>
+      <div class="programTitle"><small id="lectureMode"></small><button id="lectureSource">查阅出处 ↗</button></div>
+      <h3 id="lectureTitle"></h3>
+      <p id="lectureText" aria-live="polite"></p>
+      <div class="lectureLinks"><button id="lectureRepeat">重讲本节</button><button id="interrupt">插问老师 →</button></div>
+    </div>
     <div id="transcript" role="log" aria-live="polite"></div>
   </section>
   <div id="askBox">
     <div class="sectionHead"><h2><i data-icon="sparkle"></i>图谱问答</h2><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
     <div id="suggestions"></div>
+    <div id="speechHint"><span id="voiceStatus" role="status" hidden></span><button id="cancelMic" hidden>取消听写</button><button id="installSpeech" hidden>安装听写包</button></div>
     <form id="ask"><input type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
     <label id="aiOption" hidden><input type="checkbox" id="ai"> 让本机 Ollama 识别未匹配的问题</label><div class="safety">内部教学示意 · 内容待审，不能用于诊疗或针刺定位</div>
   </div>

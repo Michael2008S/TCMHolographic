@@ -1,6 +1,8 @@
 import {spawn} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+const sample=process.env.GUANLUO_SPEECH_TEST
+const audioArgs=sample?['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+sample+'%noloop']:[]
 const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,GUANLUO_MODEL:'apple-local'},stdio:['ignore','pipe','inherit']})
 let browser
 try{
@@ -10,7 +12,7 @@ try{
    server.stdout.once('data',data=>resolve(data.toString().trim()))
  })
  assert.equal(url,'http://127.0.0.1:4176')
- browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader']})
+ browser=await chromium.launch({channel:'chrome',headless:true,args:[...audioArgs,'--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader']})
  const p=await browser.newPage({viewport:{width:1440,height:900}})
  const requests=[],errors=[]
  p.setDefaultTimeout(15000)
@@ -69,6 +71,37 @@ try{
    assert.equal(requests.filter(x=>x.endsWith('/teach')).length,5)
    await p.click('#clearClass')
    assert.equal(await p.locator('.reply').count(),0)
+   await p.check('#silent')
+   await p.selectOption('#lectureList','sjzt')
+   await p.click('#lecturePlay')
+   await p.waitForFunction(()=>document.querySelector('#lectureMode').textContent.includes('Qwen3'))
+   assert.match(await p.innerText('#lectureText'),/人参.*白术.*茯苓.*甘草/)
+   assert.equal(await p.innerText('#headline'),'方剂配伍')
+   await p.screenshot({path:'.work/lecture-qwen.png'})
+   await p.click('#interrupt')
+   assert.match(await lesson('讲讲心脾两虚',1),/心脾两虚/)
+   await p.click('#lecturePlay')
+   assert.equal(await p.innerText('#headline'),'方剂配伍')
+   assert.match(await p.innerText('#lectureMode'),/Qwen3/)
+   assert.equal(requests.filter(x=>x.endsWith('/teach')).length,7)
+   await p.click('#lectureStop')
+   if(sample){
+     assert.equal(await p.getAttribute('body','data-dictation'),'mac')
+     await p.click('#talk')
+     await p.waitForFunction(()=>document.querySelector('#voiceStatus').textContent.includes('听写中'))
+     await p.click('#cancelMic')
+     assert.equal(requests.filter(x=>x.endsWith('/dictate')).length,0)
+     await p.click('#talk')
+     await p.waitForFunction(()=>document.querySelector('#talk').getAttribute('aria-pressed')==='false')
+     const text=await p.inputValue('#query')
+     console.log('Mac 本机合成样本识别结果',text,await p.innerText('#voiceStatus'))
+     assert.match(text,/胃气上逆/)
+     assert.equal(requests.filter(x=>x.endsWith('/teach')).length,7)
+     await p.press('#query','Enter')
+     await p.locator('.reply').nth(1).waitFor()
+     assert.equal(await p.innerText('#headline'),'胃气上逆')
+     assert.match(await p.locator('.reply').last().innerText(),/嗳气/)
+   }
    await p.click('#exitClass')
    assert.equal(await p.locator('#info').isVisible(),true)
    console.log('本机 Qwen3 生成、比较、场景、出处、追问、边界均通过')

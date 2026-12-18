@@ -407,3 +407,53 @@ dialog:has(#practice)::backdrop{background:#071119f5}
  .mapKey{font-size:11px;letter-spacing:0;bottom:2%}
 }
 @media(min-width:821px) and (max-height:690px){.studyMode .modelTitle{top:12px;left:16px}.studyMode #subline{display:none}.studyMode h1{font-size:20px}}
+
+/* Teacher studio */
+#classroom{min-height:0;overflow:auto;scrollbar-width:thin}
+#studio{padding:13px 0 0}
+#studio select{background:#0c1c26;color:#d2e8ea;min-width:0;border:1px solid #31515c;border-radius:8px;padding:5px 7px;font:inherit;height:34px;cursor:pointer}
+#studio button,#lecturePage button,#cancelMic,#installSpeech{min-height:32px;color:var(--jade);font-size:13px}
+.audioTools,.programPick,.lectureNav,.programTitle,.lectureLinks{display:flex;gap:8px;align-items:center;font-size:13px}
+.audioTools #autoRead{border:1px solid #365260;border-radius:8px;padding-inline:9px;color:#b7c6cc}
+#autoRead[aria-pressed=true]{background:#193d40;color:var(--jade);border-color:#4c9a88}
+#autoRead:before{content:'';border-radius:100%;width:6px;height:6px;background:currentColor}
+#speaker,#lectureList{flex:1;width:0}
+#voiceStop{color:var(--amber)!important}
+.program{padding:10px 13px 12px;margin-top:13px;border:1px solid #30525b;border-radius:14px;background:linear-gradient(120deg,#15313a,#10232f)}
+.programTitle{justify-content:space-between;min-height:27px}
+.programTitle strong{letter-spacing:1.2px;font-size:15px;font-weight:550}
+.programTitle label{color:#b4ccd4;cursor:pointer;display:flex;align-items:center;gap:4px}
+#silent{accent-color:var(--jade)}
+.programPick{margin-top:7px}
+#studio #lecturePlay{padding-inline:13px;border-radius:9px;color:#08211e;background:var(--jade);height:34px;font-weight:600}
+#lectureSteps{display:flex;gap:4px;margin:3px 0 0}
+#studio #lectureSteps button{flex:1;min-height:24px}
+#lectureSteps button:before{content:'';width:100%;height:4px;background:#32505c;border-radius:3px}
+#lectureSteps button.covered:before{background:#58a495}
+#lectureSteps button[aria-current=true]:before{height:5px;background:var(--amber);box-shadow:0 0 9px #ffd39240}
+#lectureSteps button:hover:before{background:var(--jade)}
+.lectureNav{justify-content:space-between}
+#lectureCount{color:#c6dbe0;font:12px var(--mono)}
+#studio #lectureStop{color:#b3c9ce;border-left:1px solid #38505c;padding-left:14px}
+#lecturePage{overflow:auto;scrollbar-width:thin;min-height:155px;padding:13px 1px 14px;flex:1}
+#lectureMode{color:var(--jade);font-size:12px}
+#lectureTitle{font:600 22px/1.45 var(--serif);letter-spacing:1px;margin:8px 0 10px}
+#lectureText{font-size:16px;line-height:1.95;color:#adc5cf}
+#lectureText .current{color:#ffe0a7;background:#d69f3614;border-radius:4px}
+.lectureLinks{margin-top:15px;justify-content:space-between;border-top:1px solid #304653;padding-top:8px}
+#transcript{min-height:130px}
+#speechHint{font-size:12px;color:var(--amber);overflow-wrap:anywhere}
+#voiceStatus{display:inline-block;margin-bottom:9px}
+#cancelMic,#installSpeech{margin:0 0 8px 6px;text-decoration:underline}
+#talk[aria-pressed=true]{background:#1e4944!important}
+@media(max-width:820px){
+ #classroom{height:auto;overflow:visible}
+ #transcript{max-height:320px}
+ #lecturePage{flex:auto;max-height:310px}
+ .teaching #viewer{height:clamp(305px,42dvh,450px)}
+ .teaching #askBox{padding-top:10px}
+ .teaching #studio{padding-top:8px}
+ .teaching .program{margin-top:9px}
+}
+@media(max-width:370px){.program{padding-inline:8px}.audioTools{gap:4px}.programPick #lectureList{font-size:12px}}
+@media(min-width:821px) and (max-height:800px){#classroom{padding:12px 16px 0}.program{margin-top:8px;padding-block:7px}#studio{padding-top:8px}#lecturePage{padding-top:6px}#lectureText{font-size:14px;line-height:1.7}#lectureTitle{font-size:19px;margin:2px 0 7px}}
