@@ -6,6 +6,12 @@
 
 [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
+## Apple 芯片 Mac 与离线网页
+
+执行 `npm run build:pwa` 后运行 `npm run start:pwa`，使用 http://127.0.0.1:4196/ 。也可将 `release/pwa/` 的内容放在独立 HTTPS 静态目录，保持文件名与相对路径。使用 macOS sips 或其他平台的 ImageMagick 生成图标。`npm run test:pwa` 使用本机 Chrome 做断网重启检查。网页为待审预览，公开发布前仍需完成内容审核。
+
+完成桌面版依赖准备后，`npm run mac:dmg` 在 Apple 芯片 Mac 上构建并验证本地预览映像。交付时把 [使用指南](docs/mac-start.html)、`tools/start-pwa.command`（改名为“启动离线安装.command”）、`tools/pwa-server.mjs`、`release/pwa` 文件夹、`dist/index.html`（改名为“双击体验观络.html”）和映像放在同一目录，随附许可证、声明及校验清单。未经公证，不能保证首次打开时系统放行。
+
 ## 体验三维漫游
 
 - 首页点金色按钮看肺经的两条路线，或点「跟着光点走遍十二经脉」。拖动模型暂停，播放键继续。呼吸、心跳是可暂停的节律演示。
