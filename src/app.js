@@ -482,6 +482,7 @@ function setPlaying(on){
     else guide.clear()
   }
   playing=on
+  walks.reader.setButton(playing)
   const title=(on?'暂停':'播放')+(card.action==='route'?'循行':card.action==='tropism'?'归经':'气机')
   $('play').innerHTML=icon(on?'pause':'play',18)
   $('play').title=title;$('play').setAttribute('aria-label',title)
@@ -498,6 +499,7 @@ function seek(value,align=false){
       if(route.id==='LI'&&((i===points.length-1)!==(point===points.length-1)))side=side==='R'?'L':'R'
       point=i;sync();showContent()
     }
+    walks.reader.align(value,i)
     $('motionName').textContent=align||point!==null?points[i].name:'循行演示'
   }else if(card.action==='tropism'){
     const {active}=herbPhase(layers.codes,time)
@@ -596,7 +598,7 @@ function togglePlay(){
 }
 $('play').onclick=togglePlay
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
-$('seek').oninput=e=>{setPlaying(false);seek(e.target.value/1000,true);if(following())visual.follow(performance.now(),true)}
+$('seek').oninput=e=>{walks.reader.stop();setPlaying(false);seek(e.target.value/1000,true);if(following())visual.follow(performance.now(),true)}
 $('speed').onclick=()=>{speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];$('speed').textContent=speed+'×'}
 $('loop').onclick=()=>{tour=false;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))}
 const reduceCamera=matchMedia('(prefers-reduced-motion: reduce)')
@@ -637,7 +639,7 @@ for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',s
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
   if(preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
-  if(playing&&!document.hidden){
+  if(playing&&!document.hidden&&!walks.reader.tick(delta*speed)){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
       const message=route.name+' · '+route.junction+'交接 · '+route.next.name
@@ -1020,7 +1022,13 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
-const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读')})
+const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+  clip:{
+    playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
+    start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},
+    seek:t=>seek(t,true)
+  }
+})
 commandPanel(action=>{
  if(typeof action==='object'){
    if(action.op==='fork'){

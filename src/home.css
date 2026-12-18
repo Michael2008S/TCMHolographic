@@ -458,3 +458,23 @@ body:not(.focusViewer) #linkFocus{display:none}
 @media(min-width:1101px){body:not(.focusViewer) #viewer:has(#cinema:not([hidden])) #guideCaption{bottom:130px}}
 @media(max-height:490px){.focusViewer #viewer:has(#cinema:not([hidden])) #guideCaption{bottom:78px}}
 @media(min-width:1270px){#cinema #routePicker{display:block}}
+
+#reading #readingModes{padding:4px;background:#0d2230;border-radius:13px;gap:4px;margin-bottom:10px}
+#readingModes button{flex:1;min-height:38px}
+#reading #readingModes [aria-pressed=true],#reading #readMotion{background:#7fe0cf;color:#092427}
+#reading .witness{font-size:12px;line-height:1.7;color:#e1cf98;margin:8px 0}
+.witness summary{cursor:pointer;padding:4px 0}
+#reading .witness p{font-size:12px}
+#reading button{min-height:36px}
+#reading a{color:var(--jade)}
+#readingText strong{color:#f9d38b;font-size:13px}
+#readingPath{display:flex;align-items:center;list-style:none;padding:0;margin:12px 0;gap:6px;font-size:14px}
+#readingPath li{flex:1;position:relative;background:#0e2230;border:1px solid #30545b;padding:6px 10px;border-radius:10px;text-align:center}
+#readingPath li+li{margin-left:10px}
+#readingPath li+li:before{position:absolute;left:-16px;content:'›';color:#b3dece;top:20%;font-size:20px}
+#readingPath li[aria-current=true]{border-color:var(--amber);color:#ffda98;background:#51382655}
+#readingPath small{display:block;font-size:10px;margin-top:4px}
+#readingText progress{flex:1;min-width:60px;width:68px;align-self:center;height:6px;accent-color:#ffce7a}
+.relatedNotes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.relatedNotes button{font-size:14px;min-height:48px;border-radius:10px;background:#16313b;color:#ffda9b}
+@media(max-width:820px){#reading{padding:10px}#reading h3{margin:1px 0 5px;font-size:20px}.hasSheet #info:has(#reading:not([hidden])){padding-top:2px}}
