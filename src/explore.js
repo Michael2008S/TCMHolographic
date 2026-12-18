@@ -34,6 +34,7 @@ export function exploration({go,dissect,selected,icon}){
    `<button data-region="${id}" data-xyz="${pos}" data-west="${west}" aria-label="观察${name}"><span>${name}</span></button>`).join('')
  panel.innerHTML=`<small>身体地图</small><h2>想从哪里看起？</h2>
  <p>点亮身体上的光点，放大观察局部结构。</p>
+ <button id="handPreview" aria-haspopup="dialog"><span>${icon('play',17)} 一条肺经，为何画到两指？</span><small>30 秒</small></button>
  <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>
  <details id="regionList"><summary>按部位查找</summary>
  <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div>

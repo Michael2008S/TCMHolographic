@@ -2,9 +2,10 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><title>观络 · 肺经的两条路线</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:dark;--jade:#8ce5cf;--gold:#ffd292;--soft:#afc7c8;--song:"Songti SC","STSong",serif}
+:root,:host{color-scheme:dark;--jade:#8ce5cf;--gold:#ffd292;--soft:#afc7c8;--song:"Songti SC","STSong",serif}
 *{box-sizing:border-box}
-body{margin:0;background:#061318;color:#f3f1e9;font:15px/1.6 "PingFang SC",sans-serif}
+body,:host{margin:0;background:#061318;color:#f3f1e9;font:15px/1.6 "PingFang SC",sans-serif}
+button[hidden]{display:none}
 button,input{color:inherit;cursor:pointer;font:inherit}
 button{background:none;border:none;padding:0;white-space:nowrap}
 button:hover,button[aria-pressed=true]{color:var(--jade)}
@@ -51,6 +52,13 @@ footer{inset:auto 6% 4%;display:grid;gap:12px}
 dialog{max-width:min(480px,90vw);background:#102b32;padding:28px;border:1px solid #4a7779;color:#dce9e7;border-radius:20px;line-height:1.9}
 dialog::backdrop{background:#011018c9}
 dialog button,dialog a{color:var(--jade)}dialog h2{font:600 25px var(--song);margin-top:0}
+@media(max-width:960px){
+ header{gap:16px}header span{display:none}
+ .tag{font-size:12px;letter-spacing:0}
+ .tag:before{width:16px}
+ section{width:34%;left:4%}
+ h1{font-size:32px}
+}
 @media(max-width:780px){
  header{height:60px;gap:17px}.brand{font-size:23px}header span{display:none}
  figure{top:32%;height:53%}figure:before{width:80%;left:50%;top:50%}
@@ -67,7 +75,7 @@ dialog button,dialog a{color:var(--jade)}dialog h2{font:600 25px var(--song);mar
 }
 </style></head>
 <body><main>
-<header><div class="brand"><svg width="28" height="36" viewBox="0 0 40 44" stroke="#8ce5cf" fill="none" stroke-width="2"><path d="M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2ZM20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7"/></svg>观络</div><span>手太阴肺经</span>
+<header><button id="exit" hidden>← 返回</button><div class="brand"><svg width="28" height="36" viewBox="0 0 40 44" stroke="#8ce5cf" fill="none" stroke-width="2"><path d="M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2ZM20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7"/></svg>观络</div><span>手太阴肺经</span>
 <button id="voice" aria-pressed="false">朗读关</button><button id="more">图解出处 ↗</button></header>
 <figure><canvas id="art" aria-label="拖动旋转人体或用滚轮缩放，拖动时自动暂停"></canvas><div class="tag" id="tip" hidden>拇指 · 主线</div><div class="tag" id="fork" hidden>食指 · 支脉</div></figure>
 <section><small id="step">循 经 看 身 体</small><div aria-live="polite"><h1 id="title">一条肺经，<br>为何画到两指？</h1>

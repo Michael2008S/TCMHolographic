@@ -15,6 +15,7 @@ import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {library} from './library.js'
+import {handTour} from './handTour.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
 
@@ -451,6 +452,7 @@ function playThrough(id){
 }
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
+  if(preview.active){requestAnimationFrame(tick);return}
   if(playing&&!document.hidden){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
@@ -611,6 +613,7 @@ async function ask(raw){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  if(/^(?:请|帮我)?(?:播放|演示|看看)?(?:肺经双线|肺经主线和支脉|一条肺经，?为何画到两指)[？?。]?$/.test(q))return preview.open()
   const result=parseQuery(q)
   const study=studyQuery(normalize(q))
   if(study&&!['safety','distribution'].includes(result.key))return enterStudy(...study)
@@ -717,12 +720,22 @@ document.addEventListener('click',e=>{
   if(b.dataset.idx!==undefined)choose(+b.dataset.idx,side)
 })
 document.addEventListener('keydown',e=>{
+  if(preview.active)return
   if(!$('proposeBar').hidden){if(e.key==='Escape')$('cancelPick').click();return}
   if(e.key==='Escape')toggleLayers(false)
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
 const landing=exploration({go,dissect,selected,icon})
+const preview=handTour(()=>{
+  generation++
+  tutor.interrupt()
+  tutor.stopMic()
+  stopCycle()
+  setPlaying(false)
+  toggleLayers(false)
+})
+$('handPreview').onclick=preview.open
 modelPanel(dialog)
 library(landing,tutor,dialog,toast)
 landing.home()

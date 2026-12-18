@@ -7,7 +7,8 @@ import {refineSurface} from '../../src/surface.js'
 import course from '../../data/course.json'
 import book from '../../data/lung-knowledge.json'
 
-const $=id=>document.getElementById(id)
+export function mountTour(root){
+const $=id=>root.getElementById(id)
 const segments=[...$('segments').children]
 const chapters=[
   [0,6,4,'先看胸前，<br>找到中府。','从体表段看起，跟着金色光点，从胸前的中府出发。'],
@@ -18,6 +19,7 @@ const chapters=[
 const clamp=t=>Math.max(0,Math.min(1,t))
 const ease=t=>clamp(t)**2*(3-2*clamp(t))
 const mix=T.MathUtils.lerp
+let pauseTour=()=>{},refresh=()=>{}
 const synth=window.speechSynthesis
 let voice,read=false
 function voices(){
@@ -184,12 +186,15 @@ async function init(){
   controls.addEventListener('change',render)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
   function resize(){
+    if(!canvas.clientWidth)return
     w=canvas.clientWidth
     h=canvas.clientHeight
     renderer.setPixelRatio(Math.min(devicePixelRatio,2))
     renderer.setSize(w,h,false)
     draw()
   }
+  pauseTour=pause
+  refresh=resize
   window.addEventListener('resize',resize)
   resize()
   pause()
@@ -200,3 +205,5 @@ init().catch(err=>{
   $('start').textContent='无法载入三维模型'
   $('words').textContent='请使用支持 WebGL 2 的浏览器，并开启图形加速。'
 })
+return {pause:()=>pauseTour(),refresh:()=>refresh()}
+}
