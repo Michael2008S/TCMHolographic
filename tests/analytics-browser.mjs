@@ -35,6 +35,11 @@ try{
  await ready()
  assert(p.frames().some(frame=>frame.url()===base+'ga.html'))
  assert.equal(google.length,1)
+ const fields=(await events())[0][2]
+ assert.equal(fields.site_domain,'atlas.example.org')
+ assert.equal(fields.deployment_type,'self_hosted')
+ assert.equal(fields.app_platform,'web')
+ assert(fields.app_version)
  assert.equal(await p.locator('dialog[open]').count(),0)
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),null)
  await p.setViewportSize({width:360,height:700})

@@ -1,5 +1,5 @@
 import {features} from './analyticsEvents.js'
-import {milestones,trafficGroup} from './analyticsFunnel.js'
+import {milestones} from './analyticsFunnel.js'
 const accepted=new Set(['page_view',...features,...milestones])
 import {matchSite,primarySite} from './analyticsSites.js'
 export function officialPage(location){
@@ -17,7 +17,7 @@ export function pageFields(page,base=primarySite){
 
 // A disposable, empty document keeps the tag's automatic DOM listeners off
 // the app's forms. No remote tag is present before the privacy check succeeds.
-export function createAnalytics(id,allowed,win=window,site=matchSite(win.location)){
+export function createAnalytics(id,allowed,win=window,site=matchSite(win.location),dimensions=()=>({})){
  const {page,root,origin,base}=site||{}
  let frame,tag
  const pending=[]
@@ -77,8 +77,7 @@ export function createAnalytics(id,allowed,win=window,site=matchSite(win.locatio
  }
  function emit(name){
    if(!accepted.has(name)||!ready()||!frame)return false
-   const source=name==='page_view'?{traffic_group:trafficGroup(win.document.referrer,base)}:{}
-   const args=['event',name,{send_to:id,...pageFields(page,base),...source}]
+   const args=['event',name,{send_to:id,...pageFields(page,base),...dimensions(name)}]
    if(tag)tag(...args)
    else if(pending.length<64)pending.push(args)
    else return false

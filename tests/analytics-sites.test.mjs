@@ -21,3 +21,17 @@ test('多站地址精确匹配并消除 URL 隐私参数',()=>{
    assert.equal(pageFields(site.page,site.base).page_location,base+'atlas.html')
  }
 })
+
+import {webDimensions} from '../src/analyticsDimensions.js'
+test('七个事件维度均来自固定值，PWA 启动和可观测安装分开',()=>{
+ const config={id:custom,version:'2.1.0',deployment:'self_hosted'}
+ const site=matchSite(new URL(primarySite))
+ const mem=new Map()
+ const win={document:{referrer:primarySite+'?private'},navigator:{standalone:true},localStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)}}
+ const fields=name=>webDimensions(win,site,config,name)
+ assert.deepEqual(fields('page_view'),{site_domain:'michael2008s.github.io',app_platform:'pwa',app_version:'2.1.0',install_source:'unknown',deployment_type:'self_hosted',traffic_group:'internal',display_mode:'standalone'})
+ win.navigator.standalone=false
+ assert.equal(fields('body_interact').install_source,'not_applicable')
+ assert.equal(fields('pwa_install').install_source,'browser')
+ assert.equal(fields('ai_interaction').install_source,'browser')
+})
