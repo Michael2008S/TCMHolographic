@@ -21,6 +21,9 @@ input{flex:1 1 22em}button,select{cursor:pointer}button:hover,button[aria-presse
 #items button[aria-pressed=true],#items button:hover{background:var(--wash);color:var(--ink);box-shadow:inset 4px 0 var(--sea)}
 #items small{display:block;color:var(--faded);margin:0 0 3px;font-size:12px}
 article{padding:23px 26px;background:white;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:12px 0;padding:12px 14px;border-radius:10px;background:#f1f7f5;font-size:14px}
+dt{font-weight:600;color:var(--sea);max-width:10em}dd{margin:0}
+@media(max-width:640px){dl{display:block}dt{max-width:none}dd+dt{margin-top:6px}}
 article:focus{outline-offset:3px}article h2{font-size:23px;margin-top:10px}h3{margin:1em 0 6px;font-size:14px}
 article button{font-size:13px;margin:3px 5px 2px 0;padding:6px 9px;min-height:36px}
 a{display:block;color:#036952;line-height:1.7;margin:8px 0}aside{background:#f7f1e3;padding:9px 12px;margin-top:16px;border-radius:8px;color:#684821;font-size:13px}
@@ -45,7 +48,7 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding-top:15px;color:v
 <script type="application/json" id="data"><!--REVIEW--></script>
 <script>
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
-const labels={signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板'}
+const labels={signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
 const all=new Map(data.rows.map(r=>[r.key,r]))
 const ordered=data.rows.slice().sort((a,b)=>b.uses.length-a.uses.length)
 const statusLabel=r=>r.ready?'检查通过':'待核对'
@@ -67,6 +70,10 @@ function display(r){
  if(!r)return text(view,'p','没有匹配的条目。请调整筛选条件。')
  text(view,'code',r.key+'　 /　'+labels[r.area]+'　 /　'+statusLabel(r))
  text(view,'h2',r.name);text(view,'p',r.description)
+ if(r.details.length){
+   const fields=text(view,'dl','')
+   for(const [name,value] of r.details){text(fields,'dt',name);text(fields,'dd',value)}
+ }
  if(r.sources.length){
    text(view,'h3','核对出处')
    for(const s of r.sources){
@@ -92,7 +99,7 @@ function display(r){
 function render(){
  const query=$('q').value.trim().toLowerCase(),filter=$('filter').value,area=$('area').value
  visible=ordered.filter(r=>(!area||r.area===area)&&(filter==='all'||filter==='open'&&!r.ready||filter==='old'&&!r.extended||filter==='new'&&r.extended)&&
-   (!query||[r.key,r.name,r.description,...r.refs,...r.sources.map(s=>s.locator)].join(' ').toLowerCase().includes(query)))
+   (!query||[r.key,r.name,r.description,...r.details.flat(),...r.refs,...r.sources.map(s=>s.locator)].join(' ').toLowerCase().includes(query)))
  $('match').textContent='共 '+visible.length+' 项，按直接引用次数排序'
  $('items').replaceChildren();$('items').scrollTop=0
  for(const r of visible){
@@ -107,8 +114,8 @@ function render(){
 $('clear').onclick=()=>{$('q').value='';$('area').value='';$('filter').value='open';render()}
 $('export').onclick=()=>{
  const safe=x=>{const s=String(x);return '"'+(/^\s*[+\-=@]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'}
- const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','复核意见'],...visible.map(r=>
-   [r.key,labels[r.area],statusLabel(r),r.name,r.description,r.refs.join(' '),r.uses.length,r.uses.join(' '),r.sources.map(s=>s.locator).join(' ｜ '),r.sources.map(s=>s.url).join(' '),data.digest,''])]
+ const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','核对明细','复核意见'],...visible.map(r=>
+   [r.key,labels[r.area],statusLabel(r),r.name,r.description,r.refs.join(' '),r.uses.length,r.uses.join(' '),r.sources.map(s=>s.locator).join(' ｜ '),r.sources.map(s=>s.url).join(' '),data.digest,r.details.map(a=>a.join(' · ')).join(' ｜ '),''])]
  const file=new Blob(['\ufeff'+rows.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
  const a=document.createElement('a')
  a.href=URL.createObjectURL(file);a.download='观络-复核清单.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)

@@ -34,3 +34,25 @@ test('专项依赖当前摘要与有效日期，不会把复核凭据写进索�
  assert.ok(c.missing.includes('signoff/medical'))
  assert.ok(c.rows.filter(r=>r.area==='hour').every(r=>!r.ready))
 })
+import {bank} from '../src/quiz.js'
+import {stories} from '../src/explore.js'
+import {lessons} from '../src/cases.js'
+import {channels} from '../src/routes.js'
+
+test('逐题核对全部选项，首页引导、路线、常态对照和原文进入同一索引',()=>{
+ const {rows}=reviewCatalog({},'demo')
+ const get=key=>rows.find(r=>r.key===key)
+ for(const [id,q] of bank)assert.deepEqual(get('question/'+id).details.map(d=>d[1]),[q.answer,...q.others])
+ for(const [id,lesson] of Object.entries(lessons)){
+   const details=get('case/'+id).details
+   assert.equal(details[0][1],lesson.normal.join(' · '))
+   assert.equal(details.length,1+lesson.steps.length)
+ }
+ for(const [id,c] of Object.entries(channels)){
+   assert.equal(get('route/'+id).details[0][1].split(' → ').length,c.points.length)
+ }
+ for(const [id,,text] of stories)assert.equal(get('story/'+id).description,text)
+ assert.match(get('story/first-walk').details[2][1],/腕后/)
+ assert(get('graph/R04').uses.includes('story/first-walk'))
+ for(const row of rows)for(const [k,v] of row.details)assert(k&&typeof v==='string'&&v,row.key)
+})

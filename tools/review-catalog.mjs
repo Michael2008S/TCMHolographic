@@ -13,6 +13,8 @@ import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
 import {segments,sourceGroups} from '../src/segments.js'
 import {symbols} from '../src/theory.js'
+import {walkGuide} from '../src/firstWalk.js'
+import {stories} from '../src/explore.js'
 
 const unique=a=>[...new Set(a)]
 const names={rights:'授权与分发范围',medical:'医学与科普内容',spatial:'空间与配准'}
@@ -31,11 +33,11 @@ function signed(entry){
 export function reviewCatalog(record,digest){
  const rows=[],approved=new Set(),same=record.digest===digest
  let extended=false
- function add(key,name,description,valid,refs=[],links=[],scope=''){
+ function add(key,name,description,valid,refs=[],links=[],scope='',details=[]){
    const ids=unique(refs)
    const evidence=sourceFor(ids).map(id=>sources[id])
    for(const item of links)if(item&&!evidence.some(s=>s?.url===item.url))evidence.push(item)
-   rows.push({key,area:key.split('/')[0],name,description,ready:!!valid,extended,scope,refs:ids,sources:evidence.filter(link),uses:[]})
+   rows.push({key,area:key.split('/')[0],name,description,details,ready:!!valid,extended,scope,refs:ids,sources:evidence.filter(link),uses:[]})
  }
  for(const [field,name] of Object.entries(names)){
    add('signoff/'+field,name,'登记有权复核人员、实际日期和凭据。凭据由维护者保管。',signed(record[field]))
@@ -48,23 +50,30 @@ export function reviewCatalog(record,digest){
  }
  for(const e of book.relations)add('lung/'+e.id,title(e),e.context||'核对课程与图谱的一致性。',e.review==='approved'&&link(sources[e.source]),byId.has(e.id)?[e.id]:[],[sources[e.source]])
  for(const [id,c] of Object.entries(course.cards))add('card/'+id,c.tab+' · '+c.title,c.text,c.review==='approved',c.edges||[])
- for(const [id,c] of Object.entries(channels))add('route/'+id,c.name,c.summary,c.review==='approved',[],references.map(([name,url])=>ref(name,url)))
+ const routeLinks=references.map(([name,url])=>ref(name,url))
+ for(const [id,c] of Object.entries(channels))add('route/'+id,c.name,c.summary,c.review==='approved',[],routeLinks,'',[
+   ['标记顺序',c.points.map(p=>p.id+' '+p.name).join(' → ')],
+   ['空间核对',c.midline?'正中线 · 逐点核对示意位置及连线。':'左右两侧需分别核对。左右以人体自身为准。']
+ ])
  const validRefs=ids=>ids.length&&ids.every(k=>approved.has(k))
  for(const [id,l] of Object.entries(lectures))l.slides.forEach((s,i)=>add('slide/'+id+'/'+i,l.title+' · '+s.title,s.text,validRefs(s.refs),s.refs))
- for(const [id,q] of bank)add('question/'+id,q.prompt,q.explain,validRefs(q.refs),q.refs)
+ for(const [id,q] of bank)add('question/'+id,q.prompt,q.explain,validRefs(q.refs),q.refs,[],'',[
+   ['参考答案',q.answer],...q.others.map((answer,i)=>['干扰项 '+(i+1),answer])
+ ])
  // Detailed checklists for the existing signoffs. No new identity or signoff
  // files are required. Aggregate approval is bound to this exact content hash.
  extended=true
- const extra=(key,name,text,scope,refs=[],links=[],ok=true)=>{
+ const extra=(key,name,text,scope,refs=[],links=[],ok=true,details=[])=>{
    const fields=scope.split(' ')
    const complete=same&&fields.every(k=>signed(record[k]))&&(!refs.length||validRefs(refs))&&ok
-   add(key,name,text,complete,refs,links,fields.map(k=>names[k]).join('、'))
+   add(key,name,text,complete,refs,links,fields.map(k=>names[k]).join('、'),details)
  }
- for(const t of themes)extra('theme/'+t.id,t.title,t.intro+' '+t.credit+' · '+t.license,'rights medical spatial',t.scenes.flatMap(s=>s.refs),[],t.review==='approved')
+ for(const t of themes)extra('theme/'+t.id,t.title,t.intro+' '+t.credit+' · '+t.license,'rights medical spatial',t.scenes.flatMap(s=>s.refs),[],t.review==='approved',
+   t.scenes.map((s,i)=>['镜头 '+(i+1)+' · '+s.seconds+' 秒',s.key+'　'+s.refs.join('、')]))
  for(const s of readings)extra('reading/'+s.key,s.line,s.plain+' '+s.hint+' '+s.heading+'第 '+s.start+' 字 · '+edition.status,
    s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved')
  for(const h of hours)extra('hour/'+h.id,h.label+' · '+h.name,h.span+' '+h.guide,'medical',[],[ref('北京中医药大学 · 时辰配属','https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm')])
- stops.forEach(([name,,meaning],i)=>extra('land/'+(i+1),name,meaning+' '+production[i],'rights medical',[],[ref('北京中医药大学博物馆 · 《内经图》读图资料','https://bowuguan.bucm.edu.cn/kpzl/ysmt/33957.htm')]))
+ stops.forEach(([name,verse,meaning,reading],i)=>extra('land/'+(i+1),name,meaning+' '+production[i],'rights medical',[],[ref('北京中医药大学博物馆 · 《内经图》读图资料','https://bowuguan.bucm.edu.cn/kpzl/ysmt/33957.htm')],true,[['图中文字',verse],['展开解读',reading]]))
  for(const [id,d] of Object.entries(passages))extra('passage/'+id,d.title,d.ids.join('、')+' · 沿切面插值的观察路径，核对左右、转向、表面缺口和示意声明。','spatial',[],[bp])
  for(const id of Object.keys(sourceGroups)){
    const parts=segments(id)
@@ -72,12 +81,27 @@ export function reviewCatalog(record,digest){
  }
  for(const [id,c] of Object.entries(conditions)){
    const l=lessons[id]
-   extra('case/'+id,l.title,c.join(' ｜ ')+'。核对两图差异与常态解释。','medical spatial',[],l.sources.map(k=>sources[k]))
+   extra('case/'+id,l.title,c.join(' ｜ ')+'。核对两图差异与常态解释。','medical spatial',[],l.sources.map(k=>sources[k]),true,[
+     ['常态对照',l.normal.join(' · ')],...l.steps.map((step,i)=>['阶段 '+(i+1),step.join(' · ')])
+   ])
  }
  for(const [id,name] of Object.entries(symbols))if(id!=='off')extra('symbol/'+id,name,'意象属于传统理论及动画设计，核对文字、箭头与图例。','medical',[],/generate|restrain|combined/.test(id)?[sources.FIVE]:[])
  extra('motion/rhythm','呼吸与心跳','检查胸廓、肺轮廓、膈肌和心脏运动的示意范围与可独立暂停。','spatial medical')
  extra('motion/wrist','腕后双线特写','核对拇指、食指与手部曲线。教学示意不得标为操作定位。','spatial medical',['R03','R04','R05'])
  extra('language/model','模型导读模板','按图谱关系核对三种表述、限定语、讲解语序与回顾题。','medical')
+ // The public prompts must be reviewable verbatim. Asset links identify
+ // the model source, not independent evidence for a medical interpretation.
+ const storyRefs={lu:['R02','R03'],qi:['R06']}
+ for(const [id,name,text,target] of stories){
+   const route=['LU','all','central','SI'].includes(target)
+   const links=route?routeLinks:target==='spread'?[]:[bp]
+   extra('story/'+id,name,text,'medical spatial',storyRefs[id]||[],links,true,[
+     ['打开的画面',Array.isArray(target)?target.join('、'):target],
+     ['复核提示','核对大众用语与实际画面。素材链接不能单独证明图解或文字准确。']
+   ])
+ }
+ if(walkGuide.length)extra('story/first-walk','跟我试一次','检查四步操作、插问回复、手骨叠加与示意声明。','medical spatial',['G72','R02','R03','R04','R05'],[bp],true,
+   walkGuide.map(([name,text,action],i)=>['第 '+(i+1)+' 步 · '+name,text+'　【'+action+'】']))
  const lookup=new Map(rows.map(r=>[r.key,r]))
  if(lookup.size!==rows.length)throw Error('重复复核编号')
  for(const row of rows)for(const id of row.refs)lookup.get('graph/'+id)?.uses.push(row.key)
