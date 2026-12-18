@@ -357,3 +357,10 @@ body:not(.focusViewer) #linkFocus{display:none}
 #vitals :is(#airToggle,#beatToggle):hover{border-radius:18px;background:#24434b}
 #vitals button:focus-visible{outline:2px solid var(--jade);border-radius:15px}
 @media(max-width:360px){#vitals{gap:0;padding-inline:5px}#vitals button{min-width:38px}}
+.platePanel .tissues{grid-template-columns:repeat(2,minmax(0,1fr))}
+.platePanel .tissues button{min-height:42px}
+.platePanel .heroRow{margin:8px 0;flex-wrap:wrap}
+.platePanel .atlasLink{padding:0 14px}
+.partIds{color:var(--muted);font-size:13px;line-height:1.65}
+.partIds summary{cursor:pointer;color:var(--jade)}
+.platePanel output{width:44px;text-align:right}

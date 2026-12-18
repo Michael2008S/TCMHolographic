@@ -18,7 +18,7 @@ const V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
 const {clamp,lerp}=T.MathUtils
 const sides=['L','R']
-export async function createScene(pick,pickOrgan,pickRoute){
+export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const canvas=$('atlas'),stage=$('surface')
   const gltf=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
   const scene=gltf.scene
@@ -108,20 +108,23 @@ export async function createScene(pick,pickOrgan,pickRoute){
   const ray=new T.Raycaster()
   const circle=new T.Mesh(new T.RingGeometry(.011,.0125,52),new T.MeshBasicMaterial({color:0xffcf80,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false}))
   circle.renderOrder=10;scene.add(circle)
+  let plateBox=null
   let w,h,baseY,dirty=true,relabel=true,tween=null
   let mode='route',selection=null,layers={},time=0
   function need(layout=true){dirty=true;if(layout)relabel=true}
   function frameBox(box,rear=false){
     const size=box.getSize(V()),target=box.getCenter(V())
     const mobile=w<590
-    const margin=mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
+    const exploded=mode==='anatomy'&&plateBox
+    const margin=exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
-    const z=Math.min((cam.right-cam.left)*(wings?.438:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
-    target.y+=(mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
+    const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
+    target.y+=(exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
     tween.rear=rear
   }
   function showAnatomy(){
+    if(plateBox)return frameBox(plateBox)
     const detail={chest:[.423,.41,.4],abdomen:[.187,.425,.415],face:[.704,.245,.29]}[layers.closeup]
     if(detail){
       const [y,width,height]=detail
@@ -291,7 +294,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     }
     body.material.uniforms.full.value=dissect||added||all||herbal?1:0
     body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
-    live=home||mode==='anatomy'&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
+    live=home||mode==='anatomy'&&!options.plate&&options.selected.some(k=>['lungs','heart','diaphragm'].includes(k))
     $('vitals').hidden=!live
     lastPulse=0
     body.material.uniforms.glass.value=home?1:0
@@ -300,6 +303,8 @@ export async function createScene(pick,pickOrgan,pickRoute){
       body.material.uniforms.alpha.value=options.xray.skin
     }
     organs.update(home?'vitals':kind,options)
+    plateBox=organs.plate.update(kind==='anatomy'&&options.plate,reduced.matches)
+    surface.visible=!plateBox
     pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||options.overlay||options.xray?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode||(!!options.fork&&key==='branch')
@@ -439,6 +444,11 @@ export async function createScene(pick,pickOrgan,pickRoute){
     }
     if(mode==='anatomy'){
       ray.setFromCamera({x:2*x/w-1,y:1-2*y/h},cam)
+      if(plateBox){
+        const i=organs.plate.hit(ray)
+        if(i!=null)pickPart(i)
+        return
+      }
       const id=organs.hit(ray)
       if(id)pickOrgan(id)
       return
@@ -484,6 +494,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     need()
   }
   function render(now,hold=false){
+    if(plateBox&&organs.plate.tick(now))need(false)
     if(live&&!hold&&!paused&&!document.hidden&&now-lastPulse>=32){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
       lastPulse=now

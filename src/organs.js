@@ -1,3 +1,4 @@
+import {disassembly} from './disassembly.js'
 import {tissue} from './transparency.js'
 import * as T from 'three'
 import atlas from '../data/atlas.json'
@@ -65,7 +66,9 @@ export async function createOrgans(scene){
    })
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
+ const plate=disassembly(scene,parts)
  function update(mode,l){
+   if(mode==='anatomy'&&l.plate){root.visible=false;return}
    plane.set(0,0,0,-1)
    if(mode==='anatomy'&&l.slice&&!l.xray){
      const {axis,depth}=l.slice,box=new T.Box3()
@@ -125,5 +128,5 @@ export async function createOrgans(scene){
    u.accent.value.set(color).convertLinearToSRGB()
    u.alpha.value=.56+.42*intensity
  }
- return {update,bounds,hit,motion,plane,illuminate}
+ return {update,bounds,hit,motion,plane,illuminate,plate}
 }

@@ -10,7 +10,7 @@ import {graphQuery,findNodes,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
-import {anatomyPanel,anatomyInfo,selected} from './dissect.js'
+import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
@@ -232,9 +232,22 @@ function dissect(keys,closeup=''){
   layers.selected=keys
   go('anatomy')
 }
+function repaintPlate(){
+  paintAnatomy()
+  sheet.reset()
+  $('info').scrollTop=0
+  sync(true)
+}
+function pickPart(i){
+  const p=layers.plate
+  if(!p||!p.pieces[i])return
+  p.solo=p.solo===i?-1:i
+  p.animate=p.solo<0
+  repaintPlate()
+}
 function paintAnatomy(){
   const {title,html}=anatomyPanel(layers)
-  $('headline').textContent=title;$('eyebrow').textContent='HUMAN ANATOMY'
+  $('headline').textContent=layers.plate?.pieces[layers.plate.solo]?.label||title;$('eyebrow').textContent='HUMAN ANATOMY'
   $('subline').innerHTML='<i></i>解剖参照　·　'+layers.selected.length+' 个图层'
   const linked=layers.selected.length===1&&entries[layers.selected[0]].link
   $('content').innerHTML=html+(linked?'<button class="atlasLink related" data-channel="'+linked+'">相关课程　'+channels[linked].name+' →</button>':'')
@@ -249,6 +262,28 @@ function paintAnatomy(){
   $('source').hidden=false
   $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
+  const p=layers.plate
+  $('plateBtn').onclick=()=>{
+    layers.xray=layers.slice=null
+    layers.plate=p?null:makePlate(layers.selected)
+    repaintPlate()
+  }
+  if(p){
+    $('closeViews').hidden=true
+    $('content').querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>pickPart(+b.dataset.part))
+    if($('allParts'))$('allParts').onclick=()=>pickPart(p.solo)
+    const range=$('partSpread')
+    if(range){
+      const move=(n,animate)=>{
+        p.spread=n;p.animate=animate
+        range.value=n;range.nextElementSibling.textContent=n+'%'
+        sync()
+      }
+      range.oninput=()=>move(+range.value,false)
+      $('content').querySelectorAll('[data-spread]').forEach(b=>b.onclick=()=>move(+b.dataset.spread,true))
+    }
+    return
+  }
   $('opacity').oninput=e=>{layers.opacity=1-e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';sync()}
   if($('changeSide'))$('changeSide').onclick=()=>{layers.closeSide=layers.closeSide==='R'?'L':'R';dissect(layers.selected,layers.closeup)}
   $('sliceBtn').onclick=()=>{
@@ -271,7 +306,7 @@ function toast(text){
   toastTimer=setTimeout(()=>$('toast').hidden=true,2800)
 }
 function clearSlice(){
-  if(layers.slice){layers.slice=null;paintAnatomy()}
+  if(layers.slice||layers.plate){layers.slice=layers.plate=null;paintAnatomy();sync(true)}
 }
 function toggleLayers(on){
   $('layers').hidden=!on;$('layerBtn').setAttribute('aria-expanded',String(on))
@@ -451,7 +486,7 @@ function seek(value,align=false){
 function go(key,idx=null,s='L',q='',frame=true){
   if(!directing&&showcase.active)showcase.stop()
   layers.extra=null;layers.fork=false
-  layers.slice=null
+  layers.slice=layers.plate=null
   $('linkFocus').hidden=true
   walks.leave()
   if(key!=='simulation')sandbox.leave()
@@ -1070,7 +1105,7 @@ $('handPreview').onclick=preview.open
 modelPanel(dialog)
 const favorites=library(landing,tutor,dialog,toast)
 landing.home()
-createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id)).then(v=>{
+createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])
