@@ -100,7 +100,7 @@ export function reviewCatalog(record,digest){
      ['复核提示','核对大众用语与实际画面。素材链接不能单独证明图解或文字准确。']
    ])
  }
- if(walkGuide.length)extra('story/first-walk','跟我试一次','检查四步操作、插问回复、手骨叠加与示意声明。','medical spatial',['G72','R02','R03','R04','R05'],[bp],true,
+ if(walkGuide.length)extra('story/first-walk','跟我漫游','检查四步操作、插问回复、手骨叠加与示意声明。','medical spatial',['G72','R02','R03','R04','R05'],[bp],true,
    walkGuide.map(([name,text,action],i)=>['第 '+(i+1)+' 步 · '+name,text+'　【'+action+'】']))
  const lookup=new Map(rows.map(r=>[r.key,r]))
  if(lookup.size!==rows.length)throw Error('重复复核编号')

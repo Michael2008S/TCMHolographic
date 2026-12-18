@@ -136,7 +136,12 @@ export function addVisit(value,scene,manual=false,at=Date.now()){
  const s=cleanVisit(scene)
  const bucket=manual?'saved':'recent'
  const list=value[bucket].slice()
- if(list.length&&JSON.stringify(s)===JSON.stringify(list[0].scene))return value
+ if(list.length&&JSON.stringify(s)===JSON.stringify(list[0].scene)){
+   // Re-saving a position must refresh "continue" even after a more recent auto-save.
+   if(!manual)return value
+   list[0]={at,scene:s}
+   return {...value,saved:list}
+ }
  if(manual&&list.length>=saveLimit)throw Error('保存的位置已满，请先删除一条。')
  if(!manual&&list.length&&visitKey(list[0].scene)===visitKey(s))list.shift()
  list.unshift({at,scene:s})

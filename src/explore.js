@@ -1,3 +1,4 @@
+import {bindWelcome,welcomePanel} from './welcome.js'
 const $=id=>document.getElementById(id)
 export const regions=[
  ['face','头面','眼眶与颅骨',5,[.055,.708,.09],false,'M9 21v-3H6v-4H3l3-5a7 7 0 1 1 12 6v6M9 9h2M17 7c-3-4-7-2-7-2'],
@@ -33,15 +34,9 @@ export function exploration({go,dissect,selected,icon,refresh}){
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))menu(false)})
  $('pins').innerHTML=regions.map(([id,name,,,pos,west])=>
    `<button data-region="${id}" data-xyz="${pos}" data-west="${west}" aria-label="观察${name}"><span>${name}</span></button>`).join('')
- panel.innerHTML=`<div class="welcome"><small>观络　/　身体地图</small><button id="resumeVisit" hidden></button><h2>从一束光，<br>读懂身体。</h2>
- <p>点选发光的部位，旋转、放大，看一看身体里面。</p>
- <button id="handPreview" aria-haspopup="dialog"><span>${icon('play',17)} 一条肺经，为何画到两指？</span><small>30 秒</small></button>
- <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>
- <button id="beginWalk" hidden>跟我试一次 ${icon('right',14)}</button>
- <details id="regionList"><summary>按部位查找</summary>
- <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div>
- </details></div>
+ panel.innerHTML=welcomePanel(regions,icon)+`
  <div class="curious"><div class="sectionHead"><h2>好奇一问</h2><button id="shuffle">${icon('rotate',16)} 换一组</button></div><div id="stories"></div></div>`
+ bindWelcome()
  let offset=0
  function list(){
    $('stories').innerHTML=[0,1,2].map(n=>{
