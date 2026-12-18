@@ -96,3 +96,7 @@ GUANLUO_DESKTOP_GA4_ID=G-ZGDM9XL78C npm run desktop -- win32 x64
 ### [多域名访问排行](https://analytics.google.com/analytics/web/#/a421506019p570942631/reports/builder/16580930099)
 
 以观络站点域名为行，展示活跃用户、浏览次数、新用户数和关键事件数。另设按域名拆分的每日浏览次数折线图，以及域名和观络流量来源的浏览次数交叉表。比较域名时单列 desktop，不能将不同站点人数相加当作去重用户。
+
+### [各客户端用户分布](https://analytics.google.com/analytics/web/#/a421506019p570942631/reports/builder/16580819500)
+
+以观络客户端为行，展示活跃用户、新用户数、浏览次数和关键事件数。水平条形图比较各端活跃用户。明细表按观络显示模式、操作系统、设备类别拆分活跃用户和浏览次数。用同一日期范围对照，不把同一操作系统直接当作一种客户端。
