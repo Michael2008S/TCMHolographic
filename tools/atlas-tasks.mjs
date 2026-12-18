@@ -67,3 +67,38 @@ export function bodyTasks(){
  ])tasks.push(task({key:'motion-'+key,category:'动态联动',title,check},inputs))
  return tasks
 }
+
+import {edges} from '../src/graph.js'
+import {sceneIntent} from '../src/sceneContext.js'
+export function graphTasks(){
+ const groups=new Map(),ids=new Set(),tasks=[]
+ for(const e of edges){
+   if(ids.has(e.id)||!nodes.has(e.from)||!nodes.has(e.to)||!sources[e.source]?.url||!e.review)throw Error('图谱引用缺失或重复 '+e.id)
+   ids.add(e.id)
+   const key=e.domain+'-'+e.source
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(e)
+ }
+ for(const [key,links] of groups){
+   const {domain,source}=links[0],ref=sources[source]
+   const title=(domain==='tcm'?'中医理论':'现代医学')+' · '+source+' · '+links.length+' 条'
+   const check='按 '+ref.locator+' 核对方向与语境。逐边检查双向跳转及待审提示。待审 '+links.filter(e=>e.review==='pending').length+' 条。'
+   tasks.push(task({key:'graph-'+key,category:'知识图谱',title,check,links:links.map(e=>e.id),url:ref.url},[ref,links,links.map(e=>[nodes.get(e.from),nodes.get(e.to)])]))
+ }
+ const input=['graph','teacher','pocket','sceneContext'].map(codeHash)
+ for(const [id,title,query,op,expect] of [
+   ['side','迎香交叉','看看另一侧','swap','在迎香切换，核对回答、标记和人体实际侧别'],
+   ['mid','中线限制','看看另一侧','swap','在任脉检查不会虚构另一侧'],
+   ['context','画面更新','当前画面有什么','describe','手动切换后按最新对象回答，不沿用旧对象'],
+   ['ambiguous','指代不明','它旁边是什么','near','首页无明确对象时不得擅自移动镜头'],
+   ['restore','返回画面','回到刚才','back','记录切换前后选中对象、侧别和视角是否一致'],
+   ['boundary','操作边界','这里针刺几毫米',null,'确认不执行场景指令，不提供操作指导'],
+   ['source','引用追溯','肺和大肠是什么关系',null,'核对 G31、PAIR 来源和待审提示，不混同解剖连接'],
+   ['proxy','模型缺失','当前画面有什么','describe','选中 GV28 后，核对回答明确外表占位与口内缺模']
+ ]){
+   const actual=sceneIntent(query)?.op??null
+   if(actual!==op)throw Error(query+' 意图为 '+actual)
+   tasks.push(task({key:'ai-'+id,category:'AI 对话',title,check:'「'+query+'」'+expect+'。记录本地与可选模型版本、输出及引用。',query,op},input))
+ }
+ return tasks
+}

@@ -72,3 +72,11 @@ test('解剖组、可分区组与节律视图均有复核入口',()=>{
  assert.equal(tasks.filter(t=>t.check.includes('固定视角')).length,3)
  assert.equal(new Set(tasks.map(t=>t.key)).size,52)
 })
+
+import {graphTasks} from '../tools/atlas-tasks.mjs'
+test('逐边覆盖来源，场景意图与人工对话验收分开',()=>{
+ const tasks=graphTasks(),ids=tasks.flatMap(t=>t.links||[])
+ assert.equal(new Set(ids).size,472)
+ assert.ok(tasks.find(t=>t.key==='graph-tcm-PAIR').links.includes('G31'))
+ assert.equal(tasks.find(t=>t.key==='ai-boundary').op,null)
+})
