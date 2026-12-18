@@ -9,21 +9,23 @@ import {classify} from './intent.mjs'
 import {manager} from './models.mjs'
 import {speechService} from '../speech/host.mjs'
 import {localName} from './ollama.mjs'
+import {buildInfo} from './build-info.mjs'
 import {planner} from './planner.mjs'
 const plans=planner()
 const port=Number(process.env.GUANLUO_PORT||4176)
+if(!Number.isInteger(port)||port<1||port>65535)throw Error('GUANLUO_PORT 须为 1 至 65535 的端口号。')
 const address='127.0.0.1:'+port
 const model=process.env.GUANLUO_MODEL?.trim()
 if(model&&!localName(model))throw Error('请使用本机已安装的本地模型')
 const pageFile=new URL('../dist/index.html',import.meta.url)
 const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'))
-let raw,stamp
+let raw,stamp,info
 async function refresh(){
  const file=await stat(pageFile)
  const next=[file.ino,file.size,file.mtimeMs].join('.')
  if(next===stamp)return
  const html=await readFile(pageFile,'utf8')
- if(!html.includes('<meta name="guanluo-version" content="'+version+'">'))throw Error('应用版本与页面不一致，请先执行 npm run build 并重新启动服务。')
+ info=buildInfo(html,version)
  raw=html;stamp=next
 }
 await refresh()
@@ -69,6 +71,8 @@ const server=createServer(async(req,res)=>{
       res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'})
       return res.end('页面与服务版本不一致或构建文件缺失。请重新启动观络服务。')
     }
+    res.setHeader('X-Guanluo-Build',info.id)
+    res.setHeader('X-Guanluo-Version',version)
     res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' ws://"+address+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
     res.end(page())
@@ -82,7 +86,8 @@ server.once('error',error=>{
  process.exitCode=1
 })
 server.listen(port,'127.0.0.1',()=>{
- console.log('观络 v'+version+' · http://'+address)
- process.send?.({ready:true})
+ console.error('观络 v'+version+' · 构建 '+info.id)
+ console.log('http://'+address)
+ process.send?.({ready:true,...info})
 })
 if(process.send)process.once('disconnect',()=>process.exit())

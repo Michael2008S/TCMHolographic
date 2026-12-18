@@ -11,7 +11,7 @@ try{
    server.once('exit',()=>reject(new Error('服务未启动')))
    server.stdout.once('data',data=>resolve(data.toString().trim()))
  })
- assert.equal(url,'http://127.0.0.1:4176')
+ assert.equal(url,'http://127.0.0.1:'+(process.env.GUANLUO_PORT||4176))
  browser=await chromium.launch({channel:'chrome',headless:true,args:[...audioArgs,'--mute-audio','--no-first-run','--disable-background-networking','--enable-unsafe-swiftshader']})
  const p=await browser.newPage({viewport:{width:1440,height:900}})
  const requests=[],errors=[]
