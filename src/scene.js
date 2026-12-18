@@ -23,12 +23,14 @@ export async function createScene(pick,pickOrgan,pickRoute){
   const paths=book.model.pathNodes.map(node)
   validateData(book,{id:scene.userData.modelId,nodes:scene.children.map(v=>v.name),paths:paths.map(p=>p.userData.points)})
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
+  const touch=matchMedia('(any-pointer: coarse)').matches
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,touch?1.5:2))
   const cam=new T.OrthographicCamera(-1,1,1,-1,.01,12)
   cam.position.set(0,.35,3)
   const control=new OrbitControls(cam,canvas)
   control.enableDamping=true;control.dampingFactor=.16;control.minZoom=.28;control.maxZoom=13
   control.minPolarAngle=.45;control.maxPolarAngle=Math.PI-.45
+  if(touch){control.rotateSpeed=.65;control.dampingFactor=.24;control.zoomToCursor=true}
   control.autoRotateSpeed=1.4;control.zoomSpeed=1.05;control.target.set(0,.35,0)
   const body=node('Body')
   body.material=skin()
@@ -146,6 +148,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     cam.updateProjectionMatrix();control.update();need()
   }
   function resize(){
+    const preserve=touch&&w===stage.clientWidth&&h&&Math.abs(h-stage.clientHeight)<100
     w=stage.clientWidth;h=stage.clientHeight
     if(!w||!h)return
     renderer.setSize(w,h,false)
@@ -154,6 +157,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     const height=Math.max(h*(compact?1.50:1.51)/w,h*.88/Math.max(1,h-top-foot))
     baseY=.825-(h/2-top)*height/h+Math.max(0,(height*(h-top-foot)/h-.88)*.25)
     cam.left=-height/2*w/h;cam.right=-cam.left;cam.top=height/2;cam.bottom=-cam.top
+    if(preserve){cam.updateProjectionMatrix();need();return}
     reset()
     // The expanded homepage collapses to a viewer plus sidebar. Preserve a
     // selected excerpt's close-up through that first ResizeObserver callback.
@@ -341,9 +345,17 @@ export async function createScene(pick,pickOrgan,pickRoute){
     return {triangle:hit.faceIndex,weights,position:hit.point.toArray(),surfaceNode:'Body',review:'proposed'}
   }
   let down=null
-  canvas.addEventListener('pointerdown',e=>{down=e.isPrimary?[e.clientX,e.clientY]:null})
+  const clearTouch=()=>{down=null}
+  canvas.addEventListener('pointercancel',clearTouch)
+  canvas.addEventListener('pointerdown',e=>{
+    down=e.isPrimary?[e.clientX,e.clientY]:null
+  })
+  canvas.addEventListener('pointermove',e=>{
+    if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>(e.pointerType==='touch'?9:5))clearTouch()
+  })
   canvas.addEventListener('pointerup',e=>{
-    if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+    if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>(e.pointerType==='touch'?9:5))return
+    down=null
     const rect=canvas.getBoundingClientRect()
     const x=e.clientX-rect.left,y=e.clientY-rect.top
     if(mode==='all'){
@@ -374,7 +386,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(onProposal){onProposal(surfaceHit(x,y));return}
     const dist=m=>Math.hypot(m.xy[0]-x,m.xy[1]-y)
     const nearest=marks.filter(m=>m.xy).sort((a,b)=>dist(a)-dist(b))[0]
-    if(nearest&&dist(nearest)<(e.pointerType==='touch'?19:12))pick(nearest.i,nearest.side)
+    if(nearest&&dist(nearest)<(e.pointerType==='touch'?24:12))pick(nearest.i,nearest.side)
   })
   control.addEventListener('change',()=>need())
   control.addEventListener('start',()=>{tween=null;control.autoRotate=false})

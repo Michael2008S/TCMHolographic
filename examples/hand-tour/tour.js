@@ -49,7 +49,9 @@ async function init(){
   const camera=new T.OrthographicCamera(-1,1,1,-1,.01,10)
   camera.position.z=3
   const controls=new OrbitControls(camera,canvas)
-  controls.enablePan=false
+  const touch=matchMedia('(any-pointer: coarse)').matches
+  controls.enablePan=touch
+  if(touch)controls.rotateSpeed=.65
   controls.minZoom=.55
   controls.maxZoom=3
   const scene=new T.Scene()
@@ -189,7 +191,7 @@ async function init(){
     if(!canvas.clientWidth)return
     w=canvas.clientWidth
     h=canvas.clientHeight
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2))
     renderer.setSize(w,h,false)
     draw()
   }

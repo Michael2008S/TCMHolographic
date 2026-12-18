@@ -183,3 +183,26 @@ body[data-teacher=qwen] #models:before{background:var(--jade)}
 #trail small{font-weight:400;color:#bfd4d2}
 #trail .chosen,#trail .core,.links button[data-pin][aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
 #trail button:hover{background:#315059}
+
+@media(any-pointer:coarse){
+ #atlas,#pins button{touch-action:none;-webkit-touch-callout:none}
+ #pins button{width:46px;height:46px}
+ #tools button,#tools #reset,.headTools button:not(.utility){width:42px;height:42px}
+ #tools{left:max(6px,env(safe-area-inset-left))}
+ #layerBtn,#motion #play,.headTools .utility{min-height:42px}
+ .primary>button{min-height:42px}
+ header{padding-top:env(safe-area-inset-top)}
+ #viewer{height:clamp(392px,55svh,680px)}
+ @media(min-width:821px){#viewer{height:100%}}
+ @media(max-width:560px){header .brand span{display:none}.headTools{gap:1px}.headTools .utility{padding-inline:6px}}
+ @media(max-width:360px){.brand b{font-size:18px}.brand svg{width:21px}header{padding-inline:6px}}
+}
+body.focusViewer{overflow:hidden}
+body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:9999;width:auto;height:auto;min-height:0}
+.focusViewer #leaveFocus{position:absolute;right:12px;top:70px;z-index:4;border-radius:22px;min-height:44px;padding:0 15px;background:#12373c;color:var(--jade);border:1px solid #497976}
+.focusViewer #tools{top:50%;transform:translateY(-50%)}
+@media(max-height:480px) and (any-pointer:coarse){
+ body{overflow:auto}
+ .focusViewer #tools{top:42%}
+ .focusViewer #viewer #tools button{height:36px}
+}
