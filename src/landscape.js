@@ -213,7 +213,7 @@ export function landscape({voice,capture,restore,save}){
    stop();restore(savedView);savedView=null
    $('journeys').focus({preventScroll:true})
  }
- return {snapshot,get active(){return el.open},open(saved){
+ return {snapshot,get active(){return el.open},open(saved,spot=id){
    ready=false;$('landSave').disabled=true
    savedView=capture()
    el.showModal()
@@ -222,7 +222,7 @@ export function landscape({voice,capture,restore,save}){
      try{
        if(!el.open)return
        viewer??=init()
-       select(saved?saved.id:id,false)
+       select(saved?saved.id:spot,false)
        if(saved)resume(saved)
        ready=true;$('landSave').disabled=false
        prev=performance.now()

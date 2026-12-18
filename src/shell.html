@@ -17,7 +17,7 @@
     <button id="saved">我的收藏</button>
     <nav id="nav" hidden aria-label="全部专题"></nav>
   </div>
-  <div class="headTools"><span class="stamp"><i></i>待审预览 · v@@SHORT@@</span><button id="models" class="utility">本机 AI</button><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
+  <div class="headTools"><span class="stamp"><i></i>待审预览 · v@@SHORT@@</span><button id="findAtlas" aria-label="搜索图谱" title="搜索图谱（⌘ K 或 Ctrl K）" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k /"><i data-icon="search"></i><span>搜索</span></button><button id="models" class="utility">本机 AI</button><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
 </header>
 <main>
 <section id="viewer" aria-label="人体模型">
@@ -143,6 +143,14 @@
  <div id="netScroll"><div><div id="netSurface"></div></div></div>
  <div class="netBar"><button id="netPrev">上一组</button><span id="netPage"></span><button id="netNext">下一组</button></div>
  <div id="netDetail" aria-live="polite"></div>
+</dialog>
+<dialog id="finder" aria-labelledby="findTitle">
+  <div class="findHead"><h2 id="findTitle">搜索图谱</h2><button id="closeFinder" aria-label="关闭搜索">关闭</button></div>
+  <div class="findBox"><i data-icon="search"></i><input id="findInput" type="text" role="combobox" aria-autocomplete="list" aria-label="搜索图谱" aria-expanded="true" aria-controls="findList" maxlength="80" placeholder="部位、穴名、编号或主题" spellcheck="false" autocomplete="off" autocorrect="off" enterkeyhint="search" autofocus><button id="findClear" aria-label="清空搜索" hidden>×</button></div>
+  <div id="findTabs" role="group" aria-label="筛选内容"></div>
+  <p id="findCount" role="status" aria-live="polite"></p>
+  <div id="findList" role="listbox" aria-label="搜索结果"></div>
+  <div class="findFoot"><span>离线可用 · 搜索词不保存</span><span>↑ ↓ 选择　回车打开</span></div>
 </dialog>
 <dialog id="commands" aria-labelledby="cmdTitle">
  <div class="dialogHead"><h2 id="cmdTitle">语音控制人体</h2><button id="cmdClose" aria-label="关闭">×</button></div>

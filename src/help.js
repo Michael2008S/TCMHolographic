@@ -1,6 +1,6 @@
 import {themes} from './themes.js'
 const start=themes.find(t=>t.id==='lung-two-fingers')
-const options=[
+export const destinations=[
  ['collection','分镜专题','逐镜查出处'],
  ['classic','古籍对读','原文与图解'],
  ['lab','病机沙盘','同案改条件'],
@@ -10,7 +10,7 @@ const options=[
  ['illustrate','阴阳气血五行','看传统意象'],
  ['trail','探索地图','回到上次画面']
 ]
-const topics=options.map(([key,label,action])=>
+const topics=destinations.map(([key,label,action])=>
  `<button data-guide="${key}"><strong>${label}</strong><small>${action}　↗</small></button>`).join('')
 
 const intro=start?`<section class="quickWalk">

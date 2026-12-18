@@ -607,3 +607,72 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 #manual details[open] summary{color:var(--jade)}
 #manual details p{line-height:1.85}
 @media(max-width:358px){#manual .quickWalk{padding:12px}#manual .guideTopics button{padding:10px 8px}#manual .guideTopics small{font-size:11px}}
+
+/* Find a destination without a network request or a speech session. */
+.headTools #findAtlas{color:var(--jade);border:1px solid #31544f}
+#findAtlas span{display:none}
+@media(min-width:1250px){
+ .headTools #findAtlas{min-width:76px;padding:0 10px;background:#122b2c}
+ #findAtlas span{display:inline}
+}
+@media(min-width:1101px) and (max-width:1249px){header .brand span{display:none}}
+@media(max-width:375px){
+ .headTools #findAtlas,.headTools button:not(.utility){width:38px}
+ .brand{gap:4px}
+ .headTools .utility{padding-inline:4px}
+}
+#finder[open]{--gutter:22px;position:fixed;inset:auto 0 auto;top:calc(var(--screen-top,0px) + var(--visible-height,100dvh) * .08);margin:0 auto;display:flex;flex-direction:column;width:min(94vw,604px);height:min(638px,var(--visible-height,100dvh)*.84);max-height:none;max-width:none;overflow:hidden;box-shadow:0 25px 120px #000b}
+#finder>div:not(#findList),#findCount{flex:none}
+.findHead,.findBox,.findFoot,#findTabs,#findList [role=option]{display:flex;align-items:center}
+.findHead,.findFoot{justify-content:space-between;padding:10px var(--gutter)}
+.findHead h2{font:600 20px/1.4 var(--serif);letter-spacing:2px}
+#closeFinder{color:var(--jade);min-height:42px;min-width:42px}
+.findBox{margin:0 var(--gutter);background:#08161d;border-radius:12px;color:var(--jade);gap:10px;padding-left:14px;border:1px solid #304e55}
+.findBox:focus-within{border-color:var(--jade);box-shadow:0 0 0 2px #78deca20}
+#findInput{outline:0;font-size:16px;color:var(--ink);flex:1;padding:0;height:46px}
+#findClear{font-size:24px;width:44px;height:44px}
+#findTabs{padding:10px var(--gutter) 0;gap:3px}
+#findTabs button{flex:1;border-radius:8px;color:#b7ccd1;font-size:14px;min-height:38px}
+#findTabs button[aria-pressed=true],#findTabs button:hover{background:#1a4040;color:var(--jade)}
+#findCount{color:#a4bfc6;padding:9px var(--gutter);font-size:13px}
+#findList{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;scrollbar-color:#426562 transparent;padding:0 10px 8px}
+#findList [role=option]{gap:13px;cursor:pointer;padding:10px 14px;border:1px solid transparent;border-bottom-color:#243941;border-radius:10px}
+#findList [aria-selected=true]{border-color:#3c686b;background:#1b373e}
+#findList [role=option]:hover{background:#204749}
+#findList i{display:grid;place-items:center;background:#173639;color:var(--jade);border-radius:50%;width:36px;height:36px;flex:none}
+#findList span{flex:1;overflow-wrap:anywhere}
+#findList strong,#findList small{display:block}
+#findList strong{font-weight:550;font-size:16px}
+#findList small,#findList em,.findFoot{font-size:12px;color:#abc5cc;font-style:normal}
+#findList em{color:var(--amber)}
+.findFoot{border-top:1px solid var(--line)}
+@media(max-width:610px),(max-height:580px){
+ #finder[open]{--gutter:14px;top:calc(var(--screen-top,0px) + 6px);height:calc(var(--visible-height,100dvh) - 12px);border-radius:16px}
+ .findHead{padding-block:2px}
+ #findTabs{gap:0;padding:6px 5px 0}
+ #findTabs button{font-size:13px;min-height:42px}
+ #findCount{padding-block:6px}
+ #findList{padding-inline:5px}
+ #findList [role=option]{padding:9px;gap:8px}
+ #findList i{width:31px;height:31px}
+ .findFoot span+span{display:none}
+}
+@media(max-height:420px){.findFoot{display:none}.findHead h2{font-size:16px}}
+
+@media(max-width:360px){
+ header{padding-inline:6px;column-gap:3px}
+ .brand b{font-size:18px}
+ .brand svg{width:21px}
+ .headTools{gap:1px}
+ .headTools #models{gap:4px}
+}
+#finder.compact[open]{top:calc(var(--screen-top) + 2px);height:calc(var(--visible-height) - 4px);padding-top:4px}
+#finder.compact .findHead{position:absolute;right:6px;top:2px;padding:0}
+#finder.compact .findHead h2,#finder.compact .findFoot{display:none}
+#finder.compact .findBox{margin:0 56px 0 8px}
+#finder.compact #findInput,#finder.compact #findClear{height:38px}
+#finder.compact #findTabs{padding:2px 5px 0}
+#finder.compact #findTabs button{min-height:34px}
+#finder.compact #findCount{padding-block:3px}
+#finder.compact #findList [role=option]{padding-block:6px}
+#finder.shortest #findTabs{display:none}

@@ -33,6 +33,8 @@ import {mountLayers,levels,routeLayers} from './transparency.js'
 import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
+import {setupFinder} from './finder.js'
+import {themes} from './themes.js'
 
 const $=id=>document.getElementById(id)
 const btn=(key,text,cls='')=>'<button class="'+cls+'" data-go="'+key+'">'+text+'</button>'
@@ -228,10 +230,11 @@ function paintRelation(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='relations')))
   $('caption').innerHTML='<b style="color:'+r.colors[0]+'">'+r.first+'</b><span>'+(kind===2?'表里':r.verb)+'</span><b style="color:'+r.colors[1]+'">'+r.last+'</b>'
 }
-function dissect(keys,closeup=''){
+function dissect(keys,closeup='',chosenSide){
   layers.closeup=closeup
-  if(closeup==='foot')layers.closeSide='R'
-  if(closeup==='hand')layers.closeSide='L'
+  if(chosenSide)layers.closeSide=chosenSide
+  else if(closeup==='foot')layers.closeSide='R'
+  else if(closeup==='hand')layers.closeSide='L'
   layers.selected=keys
   go('anatomy')
 }
@@ -1184,6 +1187,36 @@ const preview=handTour(()=>{
   toggleLayers(false)
 },output=>journal.save(output))
 $('handPreview').onclick=()=>preview.open()
+setupFinder({
+ pause(){
+   generation++
+   guide.stop();tutor.interrupt();stopCycle()
+   setPlaying(false);toggleLayers(false)
+ },
+ openEntry({kind,key,route:id,index,side,title,sys}){
+   tutor.close();savedRoute=null;returnTo=null
+   // The selected name, never the free-form search, labels a focused point.
+   switch(kind){
+     case 'journey':return walks.show(key)
+     case 'hand':return preview.open()
+     case 'land':return walks.mountain.open(null,key)
+     case 'theme':return runPlan(themes.find(t=>t.id===key).steps)
+   }
+   layers.xray=null
+   switch(kind){
+     case 'organ':return dissect([key],'',side)
+     case 'region':return dissect(selected(sys),key,side)
+     case 'system':return dissect(selected(key))
+     case 'route':return go(key,null,'L',title)
+     case 'point':return go(id,index,side,title)
+     case 'story':return landing.story(key)
+     case 'hour':return walks.clock.select(key)
+     case 'reading':return walks.reader.select(key)
+     case 'graph':return explore(key)
+     case 'concept':return openConcept(key)
+   }
+ }
+})
 modelPanel(dialog)
 function captureVisit(manual){
   if(!visual||tutor.active||!$('proposeBar').hidden)return null

@@ -1,0 +1,102 @@
+// The finder is a local index of existing destinations. User text is never a
+// command, article, link or model prompt. Only a chosen catalog entry can run.
+import {channels} from './routes.js'
+import {catalog,systems} from './structures.js'
+import {limbFor} from './limbs.js'
+import {nodes} from './graph.js'
+import {normalize,parseQuery} from './knowledge.js'
+import {regions,stories} from './explore.js'
+import {destinations} from './help.js'
+import {stops,chapter} from './inscriptions.js'
+import {hours} from './hours.js'
+import {readings} from './readings.js'
+import {themes} from './themes.js'
+
+export const sections=['全部','人体','经脉','穴位','漫游','方药','知识']
+const synonyms={
+ face:'头 头部 脸 面部 眼睛',chest:'胸部 胸口 呼吸 呼吸起伏',abdomen:'肚子 肚子里 腹腔',
+ hand:'手 双手 手指 手心 手掌 手背 手腕 腕部 手指头 手臂 拇指 大拇指 食指',
+ foot:'脚 脚掌 脚底 脚趾 脚踝 脚后跟 足底 脚部',
+ lungs:'肺 肺部 双肺 肺脏',heart:'心 心跳 心跳动画 心脏搏动 心搏 心脏跳动',gall:'胆',liver:'肝',spleen:'脾',
+ kidneys:'肾 肾脏',airway:'气管 支气管',digestive:'胃 胃部 食管 食道',brain:'大脑 脑子',
+ skull:'头骨 颅骨',eyes:'眼球',ribs:'肋骨',spine:'脊柱 脊椎',feet:'脚骨',hands:'手掌骨 腕骨 掌骨',
+ inside:'内部漫游 血管漫游 气道漫游',land:'山水 内景图',illustrate:'阴阳 气血 五行 生克',trail:'收藏 足迹 进度',
+ classic:'灵枢 原文 白话 黄帝内经 古籍',clock:'子午流注 时辰表',lab:'病机 对比 病机模拟',collection:'专题片 分镜演示'
+}
+const chars={經:'经',脈:'脉',陰:'阴',陽:'阳',氣:'气',腎:'肾',膽:'胆',臟:'脏',絡:'络',圖:'图',魚:'鱼',際:'际',內:'内',黃:'黄',靈:'灵',樞:'枢',醫:'医',藥:'药',門:'门',頭:'头',風:'风',關:'关',時:'时',肅:'肃',藍:'蓝',劑:'剂',湯:'汤',髒:'脏',雙:'双',頸:'颈',腸:'肠',後:'后',兩:'两',間:'间',腳:'脚',側:'侧',虛:'虚',鬱:'郁',裏:'里',問:'问',頂:'顶',會:'会'}
+const clean=raw=>normalize(raw).replace(/./gu,c=>chars[c]||c)
+const aliases=id=>synonyms[id]?.split(' ')||[]
+const items=[]
+function add(section,title,detail,kind,key,terms=[],more={}){
+ const entry={section,title,detail,kind,key,...more}
+ const names=[title,...terms].map(clean)
+ items.push({entry,names,context:clean(detail)})
+}
+
+for(const [id,title,desc,sys] of regions){
+ add('人体',title,desc,'region',id,aliases(id),{sys,limb:limbFor(systems[sys][1].split(' '))})
+}
+systems.forEach(([title,list],sys)=>{
+ if(!regions.some(r=>r[3]===sys))add('人体',title,'解剖图层 · 分组观察','system',sys,list.split(' ').map(key=>catalog.find(([id])=>id===key)[1]))
+})
+for(const [id,name] of catalog)add('人体',name,'解剖参照 · 单独观察','organ',id,aliases(id),{limb:limbFor([id])})
+add('经脉','十二经脉','全身路线 · 传统示意','route','all',['经络','十二经络','全部经脉'])
+add('经脉','任脉与督脉','对照身体前后正中线','route','central',['任督','十四经脉'])
+for(const route of Object.values(channels)){
+ const {name,id,points,midline}=route
+ const short=midline?name:name.slice(3)
+ add('经脉',name,id+' · '+points.length+' 个标记','route',id,[id,short,name.slice(0,-1)])
+ points.forEach((p,index)=>{
+   add('穴位',p.name,p.id+' · '+name,'point',p.id,[p.id,p.name+'穴',p.id+'穴',short+p.name,name+p.name],{route:id,index,midline:!!midline})
+ })
+}
+for(const [id,label,detail] of destinations)add('漫游',label,detail,'journey',id,aliases(id))
+for(const theme of themes)add('漫游',theme.title,theme.seconds+' 秒 · 三维分镜','theme',theme.id,theme.id==='lung-two-fingers'?['肺经支脉','肺经分叉','腕后分支']:[])
+add('漫游','一条肺经，为何画到两指？','30 秒 · 手部特写','hand','short',['肺经双线','肺经短片','双线短片'])
+stops.forEach(([name,quote],i)=>add('漫游',name,'内经图 · '+chapter(i+1),'land',i+1,[quote]))
+for(const r of readings)add('漫游',r.line,'灵枢 · '+channels[r.id].name,'reading',r.index,[r.heading,r.plain,'灵枢'+channels[r.id].name.slice(3)])
+hours.forEach((h,i)=>add('漫游',h.label,'十二时辰 · '+h.span+' · '+h.name,'hour',i))
+for(const [id,title] of stories)add('知识',title,'好奇一问 · 看图解读','story',id)
+for(const n of nodes.values()){
+ if(['经穴','经脉'].includes(n.type))continue
+ const action=n.action?.[0]
+ const desc=({herb:'归经示意',formula:'组方与配伍',pathways:'多路径对读',case:'病机演示',go:'看图解读'})[action]
+ const type=['古方','中药材'].includes(n.type)?'方药':'知识'
+ const terms=action==='herb'?[n.name+'归经']:action==='formula'?[n.name+'配伍',n.name+'组方']:[]
+ add(type,n.name,n.type+' · '+(desc||'关系图谱'),desc?'concept':'graph',n.id,terms)
+}
+const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
+export function findEntries(raw,section='全部'){
+ const input=clean(String(raw).slice(0,80))
+ const blocked=['safety','distribution'].includes(parseQuery(input).key)
+ const q=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'')
+   .replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'')
+   .replace(/^(?:左|右)侧?/,'')
+   .replace(/^sj(?=\d)/,'te').replace(/^du(?=\d)/,'gv').replace(/^ren(?=\d)/,'cv')
+   .replace(/^([a-z]{2})0+(?=\d)/,'$1')
+ const side=/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)*(左|右)/.exec(input)?.[1]
+ const matches=[]
+ if(blocked||input&&!q)return {matches,blocked}
+ for(const {entry,names,context} of items){
+   if(section!=='全部'&&entry.section!==section)continue
+   if(side&&!entry.limb&&entry.kind!=='point')continue
+   let rank=0
+   if(q){
+     if(names[0]===q)rank=entry.kind==='graph'?1:0
+     else if(names.includes(q))rank=1
+     else if(names[0].startsWith(q))rank=2
+     else if(names[0].includes(q))rank=3
+     else if(names.slice(1).some(name=>name.includes(q)))rank=4
+     else if(context.includes(q))rank=5
+     else continue
+   }else if(section==='全部'){
+     rank=suggestions.indexOf(entry.title)
+     if(rank<0)continue
+   }
+   const chosen=entry.midline?'M':side==='右'?'R':side==='左'?'L':entry.limb==='foot'?'R':'L'
+   const label=entry.kind==='point'||entry.limb?({L:'左侧',R:'右侧',M:'正中线'})[chosen]+' · ':''
+   matches.push({rank,...entry,detail:label+entry.detail,side:chosen})
+ }
+ matches.sort((a,b)=>a.rank-b.rank)
+ return {matches,blocked}
+}
