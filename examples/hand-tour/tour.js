@@ -152,17 +152,27 @@ async function init(){
     $('start').textContent=time===30?'再看一遍':time?'继续演示':'看 30 秒演示'
     $('start').classList.remove('playing')
   }
+  // Advancing the scrubber to the end is not a completed viewing.
+  let fullRun=false
   function tick(now){
     time=Math.min(30,time+Math.max(0,now-last)/1000)
     last=now
     draw()
-    if(time===30)pause()
+    if(time===30){
+      pause()
+      if(fullRun)root.dispatchEvent(new Event('guanluo:demo_complete',{composed:true,bubbles:true}))
+      fullRun=false
+    }
     else frame=requestAnimationFrame(tick)
   }
   $('start').onclick=()=>{
     if(playing)return pause()
     if(time===30){time=0;stage=-2}
     else if(time)speak($('words').textContent)
+    if(time===0){
+      fullRun=true
+      root.dispatchEvent(new Event('guanluo:demo_start',{composed:true,bubbles:true}))
+    }
     playing=true
     $('start').textContent='暂停演示'
     $('start').classList.add('playing')
@@ -170,6 +180,7 @@ async function init(){
     frame=requestAnimationFrame(tick)
   }
   function seek(t){
+    fullRun=false
     time=t
     pause()
     draw()

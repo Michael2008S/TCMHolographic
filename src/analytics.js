@@ -1,3 +1,5 @@
+import {features} from './analyticsEvents.js'
+const accepted=new Set(['page_view',...features])
 const origin='https://michael2008s.github.io'
 const root='/TCMHolographic/'
 const pages=new Map([[root,'home'],[root+'index.html','home'],[root+'atlas.html','atlas']])
@@ -59,9 +61,9 @@ export function createAnalytics(id,allowed,win=window){
    inner.head.append(script)
    return true
  }
- function emit(name,params={}){
-   if(!ready()||!tag)return false
-   tag('event',name,{send_to:id,...pageFields(page),...params})
+ function emit(name){
+   if(!accepted.has(name)||!ready()||!tag)return false
+   tag('event',name,{send_to:id,...pageFields(page)})
    return true
  }
  return {page,start,stop,emit}

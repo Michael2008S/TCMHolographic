@@ -34,8 +34,11 @@ test('未授权、离线或撤销后不装载代码，重复初始化不重发�
  assert.equal(calls.length,0)
  win.navigator.onLine=true
  ga.start();ga.start();ga.emit('page_view')
+ assert.equal(ga.emit('arbitrary_text'),false)
+ assert.equal(ga.emit('ai_interaction',{query:'私人内容'}),true)
+ assert(!JSON.stringify(child.dataLayer).includes('私人内容'))
  const data=child.dataLayer.map(a=>Array.from(a))
- assert.deepEqual(data.map(a=>a[0]),['consent','consent','js','config','event'])
+ assert.deepEqual(data.map(a=>a[0]),['consent','consent','js','config','event','event'])
  assert.equal(data[3][2].send_page_view,false)
  assert.equal(data[3][2].allow_google_signals,false)
  assert.equal(data[1][2].ad_storage,'denied')

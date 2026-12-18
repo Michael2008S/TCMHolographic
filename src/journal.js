@@ -64,6 +64,7 @@ export function setupJournal({capture,restore,entries,toast}){
        if(visual(value.recent[0].scene)===visual(next.recent[0].scene))return
      }
      if(!write(next))return
+     if(manual)window.dispatchEvent(new Event('guanluo:exploration_save'))
    }
    if(manual){
      paint()
@@ -73,6 +74,7 @@ export function setupJournal({capture,restore,entries,toast}){
  function open(s){
    if(!s)return
    if(!restore(cleanVisit(s)))message('人体尚未加载完成，请稍后再试。')
+   else window.dispatchEvent(new Event('guanluo:exploration_resume'))
  }
  function home(value){
    const first=latest(value),b=$('resumeVisit')
