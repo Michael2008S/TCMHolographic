@@ -37,7 +37,7 @@
     "mac:rehearse": "node desktop/mac-distribution.mjs rehearse",
     "build:service": "npm run build && node tools/pack-service.mjs",
     "build:site": "npm run build:pwa && node examples/hand-tour/build.mjs && node tools/site.mjs",
-    "build:pwa": "npm run build && node tools/pwa.mjs",
+    "build:pwa": "npm run build -- --web && node tools/pwa.mjs",
     "start:pwa": "node tools/pwa-server.mjs",
     "test:pwa": "npm run build:pwa && node tests/pwa.mjs",
     "mac:dmg": "npm run desktop -- darwin arm64 && node desktop/dmg.mjs",

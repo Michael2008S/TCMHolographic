@@ -6,10 +6,11 @@ const mime={'index.html':'text/html; charset=utf-8','app.webmanifest':'applicati
 export function serve(root,port=4196){
  const server=createServer(async(req,res)=>{
   const file=req.url.split('?')[0].slice(1)||'index.html'
-  if(!Object.hasOwn(mime,file)||req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(404);return res.end()}
+  const chunk=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(file)
+  if(!chunk&&!Object.hasOwn(mime,file)||req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(404);return res.end()}
   try{
    const data=await readFile(new URL(file,root))
-   res.writeHead(200,{'Content-Type':mime[file],'Cache-Control':'no-cache'})
+   res.writeHead(200,{'Content-Type':chunk?'application/octet-stream':mime[file],'Cache-Control':'no-cache'})
    res.end(data)
   }catch{res.writeHead(500);res.end()}
  })

@@ -1,5 +1,5 @@
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
-import {createHash} from 'node:crypto'
+import {writeWorker} from './web-assets.mjs'
 import {siteAnalytics} from './site-analytics.mjs'
 const withAnalytics=await siteAnalytics(process.env.GUANLUO_GA4_ID,process.env.GUANLUO_GA4_SITES)
 const out='release/site/'
@@ -8,7 +8,7 @@ const read=f=>readFile(f,'utf8')
 const write=(f,x)=>writeFile(out+f,x)
 const assets=['icon-192.png','icon-512.png','app.webmanifest']
 for(const f of assets)await copyFile('release/pwa/'+f,out+f)
-const panel=(await read('src/install.html')).replace('约 21','约 23')
+const panel=(await read('src/install.html'))
 const head='<meta name="description" content="观络 · 旋转三维人体，跟随经脉走向，探索中医图谱。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png">'
 const styles=`<style>
 :root{--ink:#edf8f6}
@@ -37,7 +37,7 @@ const home=(await read('dist/hand-tour.html'))
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
 if(!home.includes('class="enter"')||!home.includes('id="installation"'))throw Error('首页模板改变')
 await write('index.html',withAnalytics(home))
-await write('atlas.html',withAnalytics((await read('release/pwa/index.html')).replace('约 21 MB','约 23 MB')))
+await write('atlas.html',withAnalytics((await read('release/pwa/index.html'))))
 // Plain-text credits are cached offline. Relative links from the source
 // repository would point to absent pages on the public site.
 const notices=(await read('THIRD_PARTY_NOTICES.md')).replace(/\[([^\]]+)\]\(\.\/([^)]+)\)/g,
@@ -48,9 +48,6 @@ if(process.env.GUANLUO_GA4_ID?.trim()){
  await write('ga.html','<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>观络访问统计</title><body></body>')
  files.push('ga.html')
 }
-const worker=await read('tools/offline.js')
-const hash=createHash('sha256').update(worker)
-for(const f of files)hash.update(await readFile(out+f))
-await write('sw.js','const files='+JSON.stringify(files)+', revision="'+hash.digest('hex')+'"\n'+worker)
+await writeWorker(out,files)
 await write('.nojekyll','')
 console.log('待审体验站已生成',out)

@@ -1,6 +1,5 @@
 import * as T from 'three'
-import desc from '../data/anatomy.json'
-import bytes from '../data/anatomy.bin'
+import desc from '../data/anatomy.json' with {type:'json'}
 const vert='varying vec3 n,p;void main(){p=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'
 export function skin(){
   return new T.ShaderMaterial({vertexShader:`
@@ -38,13 +37,13 @@ export function skin(){
     }`})
 }
 const overlay={transparent:true,depthTest:false,depthWrite:false}
-export function anatomy(scene){
+export function anatomy(scene,store){
   const objects={}
-  for(const [name,g] of Object.entries(desc.groups)){
+  for(const name of Object.keys(desc.groups)){
     const geo=new T.BufferGeometry()
-    const p=new Int16Array(bytes.buffer,bytes.byteOffset+g.offset,g.vertices*3)
+    const {positions:p,indices}=store.get(name)
     geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(p,x=>x/32000),3))
-    geo.setIndex(new T.BufferAttribute(new Uint32Array(bytes.buffer,bytes.byteOffset+g.facesOffset,g.indices),1))
+    geo.setIndex(new T.BufferAttribute(indices,1))
     geo.computeVertexNormals()
     const mat=new T.ShaderMaterial({...overlay,blending:T.AdditiveBlending,vertexShader:vert,
       uniforms:{strength:{value:.2},tint:{value:new T.Color()}},

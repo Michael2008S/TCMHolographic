@@ -3,27 +3,28 @@ import {passagePlayer} from './passagePlayer.js'
 import {disassembly} from './disassembly.js'
 import {tissue} from './transparency.js'
 import * as T from 'three'
-import atlas from '../data/atlas.json'
-import bytes from '../data/atlas.bin'
-import base from '../data/anatomy.json'
-import packed from '../data/anatomy.bin'
+import atlas from '../data/atlas.json' with {type:'json'}
+import base from '../data/anatomy.json' with {type:'json'}
 
 import {catalog} from './structures.js'
 export {catalog,systems} from './structures.js'
 export const groups={...base.groups,...atlas.groups}
 export const entries=Object.fromEntries(catalog.map(([id,label,color,link])=>[id,{id,label,color,link}]))
-export async function createOrgans(scene){
- const decoded=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+export function createOrgans(scene,store){
  const root=new T.Group(), parts={}
  const plane=new T.Vector4(0,0,0,-1)
  scene.add(root)
- for(const [id,label,tint] of catalog){
-   const data=base.groups[id]?packed:new Uint8Array(decoded)
-   const g=groups[id]
-   const geometry=new T.BufferGeometry()
-   const xyz=new Int16Array(data.buffer,data.byteOffset+g.offset,g.vertices*3)
+ function makeGeometry(id){
+   const data=store.get(id),geometry=new T.BufferGeometry()
+   if(!data){
+     // Precomputed from the exact quantized mesh, for correct framing while loading.
+     const box=store.boxes[id]
+     geometry.boundingBox=new T.Box3(new T.Vector3().fromArray(box),new T.Vector3().fromArray(box,3))
+     return geometry
+   }
+   const {positions:xyz,indices}=data
    geometry.setAttribute('position',new T.BufferAttribute(Float32Array.from(xyz,n=>n/32000),3))
-   geometry.setIndex(new T.BufferAttribute(new Uint32Array(data.buffer,data.byteOffset+g.facesOffset,g.indices),1))
+   geometry.setIndex(new T.BufferAttribute(indices,1))
    geometry.computeVertexNormals()
    geometry.computeBoundingBox()
    // One mesh holds both limbs. Cache per-side extents once, outside the
@@ -36,6 +37,10 @@ export async function createOrgans(scene){
        boxes[v.x<0?'R':'L'].expandByPoint(v)
      }
    }
+   return geometry
+ }
+ for(const [id,label,tint] of catalog){
+   const geometry=makeGeometry(id)
    const mat=new T.ShaderMaterial({
      uniforms:{wave:{value:new T.Vector3(geometry.boundingBox.min.y,geometry.boundingBox.max.y,-1)},accent:{value:new T.Color()},section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
      transparent:true,side:T.DoubleSide,forceSinglePass:true,
@@ -63,10 +68,31 @@ export async function createOrgans(scene){
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
  const plate=disassembly(scene,parts)
+ function selection(mode,l){
+   if(mode==='vitals')return ['lungs','heart','airway','diaphragm']
+   if(mode==='relations'||mode==='simulation')return l.relation.targets
+   return mode==='anatomy'?l.selected:[l.overlay]
+ }
+ function missing(mode,l){
+   if(!store.load)return []
+   const ids=new Set([...selection(mode,l),...l.extra||[]])
+   for(const diagram of l.diagrams||[])for(const id of diagram.relation.targets)ids.add(id)
+   if(l.xray)for(const id of Object.keys(parts))if(l.xray[tissue[id]]>0)ids.add(id)
+   return [...ids].filter(id=>id&&parts[id]&&!parts[id].geometry.index)
+ }
+ async function load(ids){
+   await store.load(ids)
+   for(const id of ids){
+     const mesh=parts[id]
+     if(mesh.geometry.index)continue
+     mesh.geometry.dispose()
+     mesh.geometry=makeGeometry(id)
+   }
+ }
  function update(mode,l){
    if(mode==='anatomy'&&l.plate){root.visible=false;return}
    plane.set(0,0,0,-1)
-   if(mode==='anatomy'&&l.slice&&!l.xray){
+   if(mode==='anatomy'&&l.slice&&!l.xray&&l.selected.every(id=>parts[id].geometry.index)){
      const {axis,depth}=l.slice,box=new T.Box3()
      const local=limbFor(l.selected),side=l.closeSide==='R'?'R':'L'
      for(const key of l.selected){
@@ -83,8 +109,9 @@ export async function createOrgans(scene){
    const link=mode==='relations'||mode==='simulation'
    root.visible=!!l.extra?.length||!!l.xray||live||link||mode==='anatomy'||!!l.overlay
    if(!root.visible)return
-   const selected=live?['lungs','heart','airway','diaphragm']:link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
+   const selected=selection(mode,l)
    for(const m of root.children){
+     if(!m.geometry.index){m.visible=false;continue}
      const alpha=l.xray?.[tissue[m.name]]
      m.visible=l.xray?alpha>0:(selected.includes(m.name)||!!l.extra?.includes(m.name))
      if(!m.visible)continue
@@ -131,5 +158,5 @@ export async function createOrgans(scene){
    u.accent.value.set(color).convertLinearToSRGB()
    u.alpha.value=.56+.42*intensity
  }
- return {update,bounds,hit,motion,plane,illuminate,plate,passage:passagePlayer(parts)}
+ return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,passage:passagePlayer(parts)}
 }

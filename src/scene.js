@@ -16,7 +16,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {book,points,validateData} from './knowledge.js'
 import {skin,anatomy,glow,flow,spriteTexture} from './materials.js'
-import glb from '../data/lung-meridian.glb'
+import {openGeometry} from './meshData.js'
 
 const V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
@@ -24,6 +24,8 @@ const {clamp,lerp}=T.MathUtils
 const sides=['L','R']
 export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const canvas=$('atlas'),stage=$('surface')
+  const store=await openGeometry()
+  const {glb}=store
   const gltf=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
   const scene=gltf.scene
   const node=id=>scene.getObjectByName(id)
@@ -44,8 +46,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const surface=new T.Mesh(refineSurface(body.geometry),body.material)
   scene.add(surface)
   body.visible=false
-  const setAnatomy=anatomy(scene)
-  const organs=await createOrgans(scene)
+  const setAnatomy=anatomy(scene,store)
+  const organs=createOrgans(scene,store)
   body.material.uniforms.section.value=organs.plane
   const tex=spriteTexture()
   const simulate=createSimulation(scene,tex)
@@ -311,6 +313,38 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     setPulse(!paused)
   }
   reduced.addEventListener('change',e=>setPulse(e.matches||!cycles.beating&&!cycles.breathing))
+  // A slow download must never reset the camera or restore a stale selection.
+  let meshRevision=0,waiting=''
+  const status=$('meshStatus')
+  function prepareGeometry(kind,options){
+    const missing=organs.missing(kind,options)
+    const key=missing.join(',')
+    if(key===waiting&&kind===status.dataset.mode)return
+    status.dataset.mode=kind
+    waiting=key
+    const revision=++meshRevision
+    status.hidden=!key
+    if(!key)return
+    status.firstElementChild.textContent='正在载入局部结构…'
+    status.lastElementChild.hidden=true
+    organs.load(missing).then(()=>{
+      if(revision!==meshRevision)return
+      waiting=''
+      status.hidden=true
+      organs.update(kind,options)
+      if(kind==='anatomy'&&options.plate){
+        plateBox=organs.plate.update(options.plate,reduced.matches)
+        surface.visible=!plateBox
+        showAnatomy()
+      }
+      pose();setTime(time);need()
+    }).catch(()=>{
+      if(revision!==meshRevision)return
+      status.firstElementChild.textContent='局部结构未载入，请检查网络或修复离线缓存。'
+      status.lastElementChild.hidden=false
+      status.lastElementChild.onclick=()=>{waiting='';prepareGeometry(kind,options)}
+    })
+  }
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
@@ -347,8 +381,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       body.material.uniforms.full.value=1
       body.material.uniforms.alpha.value=options.xray.skin
     }
-    organs.update(home?'vitals':kind,options)
-    plateBox=organs.plate.update(kind==='anatomy'&&options.plate,reduced.matches)
+    const organMode=home?'vitals':kind
+    prepareGeometry(organMode,options)
+    organs.update(organMode,options)
+    plateBox=organs.plate.update(kind==='anatomy'&&!waiting&&options.plate,reduced.matches)
     surface.visible=!plateBox
     pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||comparing||options.overlay||options.xray?{}:options)

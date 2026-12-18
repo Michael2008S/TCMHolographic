@@ -1359,6 +1359,10 @@ createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).
   }
 }).catch(e=>{
   console.error(e)
-  $('loading').textContent='无法载入模型。请使用支持 WebGL 2 的浏览器并开启硬件加速。'
+  $('loading').textContent='无法载入模型。请检查网络和离线资源，或使用支持 WebGL 2 的浏览器。'
+  const retry=document.createElement('button')
+  retry.textContent='重新加载'
+  retry.onclick=()=>location.reload()
+  $('loading').append(retry)
   $('motion').hidden=true
 })

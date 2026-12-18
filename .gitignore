@@ -7,6 +7,7 @@ node_modules/
 
 # Rebuild with npm run build. The screenshots in dist are README assets.
 /dist/index.html
+/dist/hand-tour.html
 coverage/
 __pycache__/
 *.py[cod]

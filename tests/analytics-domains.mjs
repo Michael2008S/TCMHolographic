@@ -16,6 +16,7 @@ try{
      const req=route.request(),url=new URL(req.url())
      if(url.href.startsWith(base)){
        const asset=url.pathname.split('/').pop()||'index.html'
+       if(/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(asset))return route.fulfill({body:await readFile('release/site/'+asset)})
        if(['ga.html','index.html','atlas.html'].includes(asset))return route.fulfill({contentType:'text/html',body:await readFile('release/site/'+asset)})
      }else{
        requests.push(url.href)
