@@ -11,7 +11,9 @@
 GUANLUO_GA4_ID=G-XXXXXXXXXX GUANLUO_GA4_SITES=https://atlas.example.org/,https://mirror.example.org/atlas/ npm run build:site
 ```
 
-观络官方 GitHub Pages 的公开衡量 ID 为 `G-ZGDM9XL78C`。重新发布该站点使用 `GUANLUO_GA4_ID=G-ZGDM9XL78C npm run build:site`，同时部署 ga.html 和 sw.js。验证时应检查真实的 /g/collect 请求及实时报告，确认每个页面只产生一次 page_view，且页面地址不含 ga.html。
+观络官方站点为 https://michael2008s.github.io/TCMHolographic/ 、https://guanluo-340ytzin.edgeone.dev/ 和 https://guanluo.vercel.app/ 。仅首页、index.html 和 atlas.html 启用。域名列表不包括其他预览子域名。三个站点需分别部署构建产物，授权列表不改变 DNS，也不共享身份标识。
+
+观络官方站点的公开衡量 ID 为 `G-ZGDM9XL78C`。重新发布该站点使用 `GUANLUO_GA4_ID=G-ZGDM9XL78C npm run build:site`，同时部署 ga.html 和 sw.js。验证时应检查真实的 /g/collect 请求及实时报告，确认每个页面只产生一次 page_view，且页面地址不含 ga.html。
 
 3. 正式接入后，先检查首次访问无需弹窗即可统计，关闭统计并刷新后应无 Google 请求。再次打开统计后，用 GA4 实时报告核对事件。调试设备可按 [Google 事件指南](https://developers.google.com/analytics/devguides/collection/ga4/events?hl=zh-cn) 使用 DebugView。站点没有全局启用调试。
 4. 如需关闭，去掉变量重新运行 `npm run build:site` 后重新部署。已打开的旧 PWA 窗口需关闭并联网重开以更新缓存。

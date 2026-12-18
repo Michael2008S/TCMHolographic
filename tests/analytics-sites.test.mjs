@@ -11,7 +11,12 @@ test('第三方默认无脚本，官方 ID 不能通过环境变量转发给其�
  for(const item of ['https://other.example','https://*.example','http://example.org','https://a:b@example.org','https://a.example/site?q=1']){
    assert.throws(()=>siteConfig(officialId,item))
  }
- assert(siteConfig(officialId).bases.includes(primarySite))
+ const {bases}=siteConfig(officialId)
+ assert.equal(bases.length,3)
+ for(const [url,page] of [[primarySite,'home'],['https://guanluo-340ytzin.edgeone.dev/atlas.html','atlas'],['https://guanluo.vercel.app/','home']]){
+   assert.equal(matchSite(new URL(url),bases).page,page)
+ }
+ for(const url of ['https://other.edgeone.dev/','https://guanluo.vercel.app.evil.org/','https://guanluo.vercel.app/project/','https://michael2008s.github.io/'])assert(!matchSite(new URL(url),bases))
 })
 test('多站地址精确匹配并消除 URL 隐私参数',()=>{
  const {bases}=siteConfig(custom,'https://a.example, https://b.example:443/app')

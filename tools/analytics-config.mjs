@@ -1,6 +1,6 @@
 import {primarySite} from '../src/analyticsSites.js'
 export const officialId='G-ZGDM9XL78C'
-export const officialSites=[primarySite]
+export const officialSites=[primarySite,'https://guanluo-340ytzin.edgeone.dev/','https://guanluo.vercel.app/']
 
 export function measurementId(raw=''){
  const id=raw.trim()
