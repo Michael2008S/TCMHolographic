@@ -8,6 +8,8 @@ import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
 import {manager} from './models.mjs'
 import {speechService} from '../speech/host.mjs'
+import {planner} from './planner.mjs'
+const plans=planner()
 const port=Number(process.env.GUANLUO_PORT||4176)
 const address='127.0.0.1:'+port
 const model=process.env.GUANLUO_MODEL?.trim()
@@ -18,11 +20,12 @@ const models=await manager({force:process.env.GUANLUO_TEACHER==='1'})
 const speech=await speechService(address,models.token)
 const dictation=native&&await available()
 function page(){
- return raw.replace('<body>','<body data-speech="'+(speech.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-planners="'+plans.providers.join(',')+'" data-speech="'+(speech.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
+  if(req.url==='/plan')return plans.handle(req,res,address,models.token)
   if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)

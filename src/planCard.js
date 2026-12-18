@@ -1,0 +1,52 @@
+import {title} from './storyboard.js'
+import {shotKey,checkedPlan} from './shotOptions.js'
+import {local} from './models.js'
+
+export function planCard(add,box,base,play){
+ const enabled=local()?document.body.dataset.planners?.split(',')||[]:[]
+ let steps=base,job
+ const preview=add(box,'small','')
+ const camera={x:'矢状',y:'横断',z:'冠状',front:'正面',rear:'背面',side:'侧面'}
+ const draw=()=>{
+   preview.textContent=steps.map(s=>[title(s),camera[s.axis||s.view],s.seconds&&s.seconds+'秒'].filter(Boolean).join(' ')).join(' → ')
+ }
+ draw()
+ const launch=add(box,'button','播放三维演示',()=>play(steps))
+ launch.id='playPlan'
+ const buttons=[]
+ function cancel(){
+   job?.abort()
+   job=null
+   for(const b of buttons)b.disabled=false
+ }
+ async function arrange(provider,name){
+   cancel()
+   const controller=job=new AbortController()
+   const keys=base.map(shotKey)
+   for(const b of buttons)b.disabled=true
+   steps=base;draw()
+   state.textContent=name+' 正在编排，可随时播放本机方案。'
+   try{
+     const response=await fetch('/plan',{method:'POST',headers:{'X-Guanluo':document.body.dataset.models,'Content-Type':'application/json'},
+       body:JSON.stringify({provider,keys,consent:true}),signal:controller.signal})
+     if(!response.ok)throw Error('plan')
+     const data=await response.json()
+     if(controller.signal.aborted)return
+     steps=checkedPlan(keys,data.shots);draw()
+     state.textContent=name+' 已编排，确认分镜后播放。'
+   }catch{
+     if(!controller.signal.aborted)state.textContent=name+' 暂不可用或返回内容无效，已保留本机方案。'
+   }finally{if(job===controller)cancel()}
+ }
+ if(!enabled.some(Boolean))return cancel
+ const details=add(box,'details','')
+ add(details,'summary','可选模型编排')
+ const state=add(details,'small','默认使用本机方案。')
+ state.setAttribute('role','status')
+ if(enabled.includes('deepseek')){
+   add(details,'small','点击即同意将候选镜头名称和顺序发给 DeepSeek，可能计费。不发送提问原文和聊天记录。')
+   buttons.push(add(details,'button','同意并用 DeepSeek 编排',()=>arrange('deepseek','DeepSeek')))
+ }
+ add(details,'button','恢复本机方案',()=>{cancel();steps=base;draw();state.textContent='已恢复本机方案。'})
+ return cancel
+}

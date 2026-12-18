@@ -6,6 +6,10 @@
 
 [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
+## 动态人体与 AI 分镜
+
+参阅[观察操作与可选模型设置](./docs/projection.md)。试问「先看肺部，再看剖面，最后沿肺经漫游」。
+
 ## 在线体验站
 
 [观络首页](https://michael2008s.github.io/TCMHolographic/) · [完整图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)

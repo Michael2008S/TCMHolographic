@@ -27,7 +27,7 @@ await writeFile(join(app,'package.json'),JSON.stringify(meta))
 await cp('desktop/main.cjs',join(app,'main.cjs'))
 const add=(file,from=file)=>cp(from,join(service,file),{recursive:true,filter:p=>!p.endsWith('.bin')})
 for(const file of ['dist/index.html','package.json','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','node_modules/ws','runtime/inference.mjs','runtime/weights.mjs'])await add(file)
-for(const name of ['serve','models','semantic','dictation','vector','tutor','intent'])await add('tools/'+name+'.mjs')
+for(const name of ['serve','planner','models','semantic','dictation','vector','tutor','intent'])await add('tools/'+name+'.mjs')
 for(const dir of ['src','data'])for(const name of await readdir(dir))if(name.endsWith(dir==='src'?'.js':'.json'))await add(dir+'/'+name)
 await add('runtime/node_modules',join(modules,'node_modules'))
 // Bundle only the target platform's neural runtime. The user explicitly

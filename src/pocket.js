@@ -1,3 +1,4 @@
+import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
 import {nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
@@ -106,7 +107,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
- let prior,lastQuestion='',reply=''
+ let cancelPlan,prior,lastQuestion='',reply=''
  const reader=narrator($('readReply'),$('pocketRead'),()=>reply)
  function stopMic(){
   if(mic.dataset.command==='pocket'){
@@ -133,7 +134,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  new MutationObserver(()=>{
   if(mic.dataset.command==='pocket'&&mic.getAttribute('aria-pressed')==='false')$('pocketMic').textContent='语音输入'
  }).observe(mic,{attributeFilter:['aria-pressed']})
- modal.onclose=()=>{reader.stop();stopMic()}
+ modal.onclose=()=>{cancelPlan?.();reader.stop();stopMic()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()})
  const add=(host,tag,label,click)=>{
   const el=document.createElement(tag)
@@ -144,7 +145,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  }
  function show(q){
   if(!q.trim())return
-  stopMic();reader.stop();status.textContent=''
+  cancelPlan?.();stopMic();reader.stop();status.textContent=''
   const a=respond(q,prior)
   const plan=storyboard(q,a.notice?(/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))?prior:null):a)
   const demoOnly=a.notice&&plan.length
@@ -164,8 +165,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
   if(plan.length){
     const box=add(out,'div','')
     box.className='planCard'
-    add(box,'small',plan.map(title).join(' → '))
-    add(box,'button','播放三维演示',()=>{modal.close();playPlan(plan)}).id='playPlan'
+    cancelPlan=planCard(add,box,plan,steps=>{modal.close();playPlan(steps)})
     if(demoOnly){
       const focus=conceptId(plan[0])
       prior=focus?answer(nodes.get(focus).name):null
@@ -196,7 +196,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  }
  for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
+ $('pocketClear').onclick=()=>{cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
 }

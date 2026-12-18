@@ -311,3 +311,6 @@ body:not(.focusViewer) #linkFocus{display:none}
 #projection div{display:flex;gap:6px}
 #projection button{flex:1;height:42px;background:#1b3944;border-radius:12px;font-size:14px}
 #projection button:disabled{opacity:.45}
+.planCard details{margin-top:10px}
+.planCard summary{cursor:pointer;color:var(--jade);padding:8px 0}
+.planCard button:disabled{opacity:.5}
