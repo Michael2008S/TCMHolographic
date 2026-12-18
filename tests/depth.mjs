@@ -113,6 +113,30 @@ try{
  await shot('network')
  await tap('#netClose')
  console.log('network OK')
- // next
+ await tap('#home')
+ await tap('#openPocket')
+ await tap('#pocketClear')
+ await tap('#pocketMic')
+ await p.waitForFunction(()=>window.listener)
+ await p.evaluate(()=>{
+  const result=[{transcript:'中府属于哪条经'}]
+  result.isFinal=true
+  window.listener.onresult({results:[result]})
+ })
+ assert.equal(await p.inputValue('#pocketQuery'),'中府属于哪条经')
+ assert.equal(await p.innerText('#pocketAnswer'),'')
+ await tap('#pocketForm button')
+ await p.fill('#pocketQuery','这条经的支脉呢')
+ await tap('#pocketForm button')
+ assert.match(await p.innerText('#pocketAnswer'),/食指/)
+ assert.equal(await p.locator('#turns article').count(),1)
+ await tap('#readReply')
+ assert.equal(await p.getAttribute('#readReply','aria-pressed'),'true')
+ await tap('#readReply')
+ await shot('chat')
+ await tap('#pocketClear')
+ assert.equal(await p.innerText('#turns'),'')
+ assert.equal(await p.innerText('#pocketAnswer'),'')
+ console.log('mobile conversation OK')
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

@@ -276,3 +276,12 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 .netEdge{font-size:13px;min-height:36px;width:104px;background:#10202a;color:var(--amber)}
 #netDetail{padding:10px 17px;color:#b6ccd6;line-height:1.6;max-height:22dvh;overflow:auto}
 #netDetail a{color:var(--jade)}
+#turns article{margin:10px 0;border-bottom:1px solid #27424c;padding-block:8px}
+#turns b,.questionBubble{display:block;width:fit-content;max-width:92%;margin-left:auto;background:#184345;color:#adf8e7;border-radius:16px 16px 3px 16px;padding:8px 14px;font-weight:500;overflow-wrap:anywhere}
+#pocketAnswer{margin-top:12px;scroll-margin:70px}
+#pocketAnswer .pocketReply{color:#effaf6;font-size:16px;line-height:1.8}
+#pocketAnswer .relationLine{display:block;border-left:2px solid #459987;padding-left:10px;margin:6px 0}
+#pocketStatus,#pocketRead{color:var(--amber);margin-top:7px}
+#pocketForm{position:sticky;bottom:0;padding-block:8px;background:#10202a}
+#pocket .pocketControls button{font-size:14px;padding-inline:9px}
+#pocket .dialogHead{z-index:3}

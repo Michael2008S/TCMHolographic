@@ -1,3 +1,4 @@
+import {narrator} from './narrator.js'
 import {nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
 import {normalize,parseQuery} from './knowledge.js'
 
@@ -54,10 +55,85 @@ export function answer(raw,prior){
  return {id,end,matched,list,text,title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
 }
 
+// Resolve references before searching, then summarize only the returned edges.
+export function respond(raw,last){
+ const q=normalize(raw)
+ if(['safety','distribution'].includes(parseQuery(raw).key))return answer(raw)
+ if(!last||last.notice)return answer(raw)
+ if(/^(换个说法|再讲一遍|简单说|说得简单点|再解释一下|为什么|有什么依据|出处呢)$/.test(q))return {...last,explain:true}
+ const first=nodes.get(last.id),second=nodes.get(last.end)
+ let focus=first
+ if(/后者|第二个/.test(q)){
+  if(!second)return {notice:'上一问没有第二个概念，请写出名称。'}
+  focus=second
+ }
+ if(/这条经/.test(q)){
+  const route=[first,second,...last.related.map(k=>nodes.get(k))].find(n=>n?.type==='经脉')
+  if(route)focus=route
+ }
+ const text=q.replace(/^(那|再问一下|请问)/,'')
+  .replace(/^(前者|后者|第一个|第二个|它|这条经|这个穴位|这个)/,focus.name)
+  .replace(/^(支脉|起点|终点|表里)(呢)?$/,focus.name+'的$1')
+  .replace(/^(与|和|跟)/,focus.name+'$1')
+  .replace(/从哪里开始|从哪开始|从哪里出发/,'的起点')
+  .replace(/在哪里结束|到哪里结束|到哪结束/,'的终点')
+ return answer(text,focus.id)
+}
+function summary(a){
+ if(a.notice)return a.notice
+ const name=id=>nodes.get(id).name
+ const sentences=a.list.map(e=>{
+  const x=name(e.from),y=name(e.to)
+  if(e.relation==='支脉分出于')return x+'的支脉从'+y+'分出'
+  if(e.relation==='支脉到达')return '这条支脉走向'+y
+  if(e.relation==='主线止于')return x+'的主线止于'+y
+  if(e.relation==='体内起于')return '按传统循行记载，'+x+'在体内起于'+y
+  if(e.relation==='体表始于')return '图中'+x+'的体表段从'+y+'开始'
+  if(e.relation==='组成含')return '资料列出的'+x+'组成中包括'+y
+  if(e.relation==='属')return '传统经脉理论将'+x+'归属于'+y
+  if(e.relation==='表里')return x+'与'+y+'在传统理论中互为表里'
+  if(e.relation==='归属')return x+'是'+y+'的穴位'
+  if(e.relation==='归经')return '传统归经资料将'+x+'与'+y+'关联'
+  return x+'的「'+e.relation+'」关系指向'+y
+ })
+ const notes=[...new Set(a.list.map(e=>e.context).filter(Boolean))]
+ if(a.explain)return '先看每条关系的起点和终点。'+a.list.map(e=>name(e.from)+'通过「'+e.relation+'」关联到'+name(e.to)).join('。')+'。'+(notes.length?'资料注记中提到，'+notes[0]:'这表示资料中的关联，不能直接推断因果。')
+ return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
+}
+
 export function setupPocket({openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
- let prior
+ const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
+ let prior,lastQuestion='',reply=''
+ const reader=narrator($('readReply'),$('pocketRead'),()=>reply)
+ function stopMic(){
+  if(mic.dataset.command==='pocket'){
+   $('cancelMic').click()
+   delete mic.dataset.command
+  }
+  $('pocketMic').textContent='语音输入'
+ }
+ $('pocketMic').onclick=()=>{
+  if(mic.getAttribute('aria-pressed')==='true'){stopMic();return}
+  reader.stop()
+  mic.dataset.command='pocket'
+  $('pocketMic').textContent='停止听写'
+  mic.click()
+ }
+ mic.addEventListener('commandStatus',e=>{
+  if(modal.open&&mic.dataset.command==='pocket')status.textContent=e.detail
+ })
+ mic.addEventListener('commandText',e=>{
+  if(!modal.open||mic.dataset.command!=='pocket')return
+  stopMic();input.value=e.detail.slice(0,120)
+  status.textContent='已听写，请核对后再提问。'
+ })
+ new MutationObserver(()=>{
+  if(mic.dataset.command==='pocket'&&mic.getAttribute('aria-pressed')==='false')$('pocketMic').textContent='语音输入'
+ }).observe(mic,{attributeFilter:['aria-pressed']})
+ modal.onclose=()=>{reader.stop();stopMic()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()})
  const add=(host,tag,label,click)=>{
   const el=document.createElement(tag)
   el.textContent=label
@@ -66,14 +142,27 @@ export function setupPocket({openConcept,explore,graphEvidence,pause}){
   return el
  }
  function show(q){
-  const a=answer(q,prior)
+  if(!q.trim())return
+  stopMic();reader.stop();status.textContent=''
+  const a=respond(q,prior)
+  if(lastQuestion){
+   const turn=add(turns,'article','')
+   add(turn,'b',lastQuestion);add(turn,'p',reply)
+   if(turns.childElementCount>7)turns.firstElementChild.remove()
+  }
+  lastQuestion=a.notice?'未匹配或超出图谱范围的问题':q
+  reply=summary(a)
+  $('readReply').hidden=false
   out.replaceChildren()
+  add(out,'div',lastQuestion).className='questionBubble'
+  requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
   input.value=''
   input.blur()
   if(a.notice){prior=null;add(out,'p',a.notice);return}
-  prior=a.id
+  prior=a
+  add(out,'p',reply).className='pocketReply'
   add(out,'h3',(a.matched?'相近主题 · ':'')+a.title)
-  for(const line of a.text)add(out,'p',line)
+  for(const line of a.text)add(out,'small',line).className='relationLine'
   add(out,'small','关系按资料原方向列出，路径不代表因果。')
   const row=add(out,'div','')
   add(row,'button','查看关系图',()=>{modal.close();explore(a.id,a.end)})
@@ -88,11 +177,12 @@ export function setupPocket({openConcept,explore,graphEvidence,pause}){
   })
   add(out,'p','继续探索')
   for(const id of a.related)add(out,'button',nodes.get(id).name,()=>show(nodes.get(id).name))
+  if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
  for(const q of ['中府属于哪条经','肺经的支脉','肺与大肠的关系'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
+ $('pocketClear').onclick=()=>{stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
 }

@@ -135,9 +135,12 @@
  <div class="pocketBody">
  <p>本机智能检索 · 答案来自待审图谱，仅供科普。请勿输入个人病情。</p>
  <div id="pocketExamples"></div>
+ <div id="turns"></div>
  <div id="pocketAnswer" aria-live="polite"></div>
+ <div id="pocketRead" hidden></div>
+ <div class="pocketControls"><button id="pocketMic">语音输入</button><button id="readReply" hidden>听讲解</button><button id="pocketClear">清除上下文</button></div>
+ <div id="pocketStatus" role="status"></div>
  <form id="pocketForm"><input id="pocketQuery" aria-label="向图谱提问" placeholder="输入概念或追问关系" required maxlength="120" autocomplete="off"><button>提问</button></form>
- <button id="pocketClear">清除上下文</button>
  </div>
 </dialog>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-icon="close" title="关闭"></button></div><div id="detail"></div></dialog>
