@@ -1,13 +1,14 @@
 import {parseArgs} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
-import {pointTasks,routeTasks} from './atlas-tasks.mjs'
+import {pointTasks,routeTasks,bodyTasks} from './atlas-tasks.mjs'
 import {inspectSpacing} from './atlas-spacing.mjs'
 import {relation,modes} from '../src/relations.js'
 import {channels,references} from '../src/routes.js'
 import {collect,files,modelId} from './atlas-anchors.mjs'
 const anchors=collect()
 const tasks=[...pointTasks(anchors),...routeTasks()]
+tasks.push(...bodyTasks())
 const byKey=new Map(tasks.map(t=>[t.key,t]))
 const spacing=inspectSpacing(anchors)
 const {values:opts}=parseArgs({options:{json:{type:'boolean'},template:{type:'boolean'},records:{type:'string'},notes:{type:'string'}}})

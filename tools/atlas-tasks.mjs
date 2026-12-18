@@ -41,3 +41,29 @@ export function routeTasks(){
    return task({key:'route-'+r.id,title:r.name,category:'经脉路径',check,jumps},[r.summary,r.partner?.id,r.sides??files['lung-meridian.glb']])
  })
 }
+
+import {catalog,rhythmViews} from '../src/structures.js'
+import {segments,sourceGroups} from '../src/segments.js'
+import {readFileSync} from 'node:fs'
+const codeHash=file=>sha(readFileSync('src/'+file+'.js'))
+export function bodyTasks(){
+ const inputs=[files['atlas.bin'],files['anatomy.bin'],files['lung-meridian.glb'],codeHash('scene')]
+ const tasks=catalog.map(([id,title,,route])=>{
+   const parts=segments(id)
+   if(parts.length&&parts.flatMap(p=>p.items).length!==sourceGroups[id].items.length)throw Error('分区缺项 '+id)
+   const detail=parts.length?'逐区独显、剖切再复位，检查 '+parts.map(p=>p.label).join('、'):'核实显示范围和未建模部分'
+   return task({key:'body-'+id,category:'解剖结构',title,check:'对照原体表与叠加层，旋转核对侧别、遮挡、边界。'+detail+
+    (route?'。检查 '+route+' 导航，不将传统关系解释为解剖连接':'')},[inputs,sourceGroups[id],parts])
+ })
+ for(const [id,{title,ids}] of Object.entries(rhythmViews)){
+   if(ids.some(k=>!sourceGroups[k]))throw Error('联动对象缺失 '+id)
+   tasks.push(task({key:'motion-'+id,title,category:'动态联动',check:ids.join('、')+'。固定视角对比静止、播放两帧与暂停。检查相位、锚点漂移及穿模，说明节律为示意。'},inputs))
+ }
+ for(const [key,title,check] of [
+   ['cut','剖面与切层','旋转切面后切换结构，核对隐藏部分、标签与离开后的恢复。'],
+   ['flow','经脉与脏腑','同时播放经脉粒子和节律，核对选中对象、遮挡、停止和重新进入。'],
+   ['reduce','减少动态效果','分别启用与关闭系统减少动态效果，记录自动播放、暂停和手动恢复行为。'],
+   ...['macOS','Windows','Linux','iPhone','iPad','Android'].map(name=>[name,name,'记录设备、系统、浏览器和版本。在线加载后断网重开，核对缩放、旋转、侧别、标注及暂停。'])
+ ])tasks.push(task({key:'motion-'+key,category:'动态联动',title,check},inputs))
+ return tasks
+}
