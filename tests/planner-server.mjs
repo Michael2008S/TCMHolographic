@@ -1,5 +1,10 @@
 // Disable outbound inference in this test process, including on failure.
 globalThis.fetch=async(url,init)=>{
+ if(url==='http://127.0.0.1:11434/api/tags')return Response.json({models:[{name:'demo:latest',size:1e9,details:{format:'gguf'}}]})
+ if(url==='http://127.0.0.1:11434/api/chat'){
+   const content=JSON.stringify({shots:[{index:0,seconds:5},{index:1,seconds:8,axis:'x'},{index:2,seconds:14}]})
+   return Response.json({message:{content}})
+ }
  if(url!=='https://api.deepseek.com/chat/completions')throw Error('unexpected provider')
  const content=JSON.stringify({shots:[{index:0,seconds:5},{index:1,seconds:6,axis:'y'},{index:2,seconds:11}]})
  return Response.json({choices:[{message:{content}}]})

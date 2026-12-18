@@ -35,3 +35,33 @@ test('禁止越界、漏项、乱序或不受支持的镜头',()=>{
    {index:-1},{index:999},{seconds:999},{seconds:0},{axis:'url'},{view:'script'}
  ].map(patch=>[{...shots[0],...patch},shots[2]])])assert.throws(()=>checkedPlan(input.keys,plan))
 })
+const localInput={...input,provider:'ollama'}
+const gguf={name:'demo:latest',model:'demo:latest',details:{format:'gguf'},size:9e8}
+test('Ollama 先列出本机模型，只调用固定回环地址的 JSON 聊天接口',async()=>{
+ const calls=[]
+ const service=planner({GUANLUO_OLLAMA_MODEL:'demo',DEEPSEEK_API_KEY:'other-key'},async(url,init)=>{
+   calls.push(url)
+   assert.equal(init.redirect,'error')
+   if(url.endsWith('/tags'))return Response.json({models:[gguf]})
+   assert(!init.headers.Authorization)
+   const body=JSON.parse(init.body)
+   assert.equal(body.format,'json')
+   assert.equal(body.model,gguf.name)
+   assert.equal(body.stream,false)
+   return Response.json({message:{content:JSON.stringify({shots})}})
+ })
+ const result=await service.generate(localInput)
+ assert.equal(result.length,3)
+ assert.deepEqual(calls,['http://127.0.0.1:11434/api/tags','http://127.0.0.1:11434/api/chat'])
+})
+test('拒绝云端、未下载模型和无效返回，不自动改用 DeepSeek',async()=>{
+ for(const model of ['demo:cloud','demo-cloud','http://localhost:123',''])assert.deepEqual(planner({GUANLUO_OLLAMA_MODEL:model}).providers,[])
+ for(const data of [[],[{...gguf,remote_model:'cloud'}],[{...gguf,remote_host:'remote'}],[{...gguf,size:0}],[{...gguf,name:'another'}]]){
+   const urls=[]
+   await assert.rejects(planner({GUANLUO_OLLAMA_MODEL:'demo',DEEPSEEK_API_KEY:'test'},async u=>{
+     urls.push(u);return Response.json({models:data})
+   }).generate(localInput))
+   assert.deepEqual(urls,['http://127.0.0.1:11434/api/tags'])
+ }
+ await assert.rejects(planner({GUANLUO_OLLAMA_MODEL:'demo'},async()=>Response.json({models:[gguf],message:{content:'text'}})).generate(localInput))
+})

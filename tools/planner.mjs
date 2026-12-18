@@ -11,7 +11,9 @@ async function json(request,url,signal,body,headers={}){
 export function planner(env=process.env,request=fetch){
  const key=env.DEEPSEEK_API_KEY?.trim()
  const model=env.GUANLUO_DEEPSEEK_MODEL||'deepseek-flash'
+ const ollama=env.GUANLUO_OLLAMA_MODEL?.trim()
  const providers=[]
+ if(ollama&&/^[a-z0-9][a-z0-9._/-]*(?::[a-z0-9._-]+)?$/i.test(ollama)&&!(/cloud/i.test(ollama)))providers.push('ollama')
  if(key&&['deepseek-flash','deepseek-v4-pro'].includes(model))providers.push('deepseek')
  async function generate({provider,keys,consent},signal){
    if(!providers.includes(provider)||consent!==true)throw Error('disabled')
@@ -22,6 +24,20 @@ export function planner(env=process.env,request=fetch){
        model,messages,thinking:{type:'disabled'},stream:false,max_tokens:600,response_format:{type:'json_object'}
      },{Authorization:'Bearer '+key})
      content=data.choices[0].message.content
+   }
+   if(provider==='ollama'){
+     const host='http://127.0.0.1:11434/api/'
+     const tags=await request(host+'tags',{signal,redirect:'error'})
+     if(!tags.ok)throw Error('unavailable')
+     const {models}=await tags.json()
+     const local=models.find(m=>m.name===ollama||m.name===ollama+':latest')
+     if(!local||local.remote_model||local.remote_host||/cloud/i.test(local.model)||
+        local.details?.format!=='gguf'||!(local.size>1048576))throw Error('local model required')
+     const data=await json(request,host+'chat',signal,{
+       model:local.name,stream:false,format:'json',messages,options:{temperature:.15,num_predict:600}
+     })
+     if(data.remote_host||data.remote_model)throw Error('unexpected remote')
+     content=data.message.content
    }
    const {shots}=JSON.parse(content)
    checkedPlan(keys,shots)

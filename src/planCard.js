@@ -43,6 +43,10 @@ export function planCard(add,box,base,play){
  add(details,'summary','可选模型编排')
  const state=add(details,'small','默认使用本机方案。')
  state.setAttribute('role','status')
+ if(enabled.includes('ollama')){
+   add(details,'small','使用本机 Ollama 已安装的 GGUF 模型，只传候选镜头。')
+   buttons.push(add(details,'button','用 Ollama 编排',()=>arrange('ollama','Ollama')))
+ }
  if(enabled.includes('deepseek')){
    add(details,'small','点击即同意将候选镜头名称和顺序发给 DeepSeek，可能计费。不发送提问原文和聊天记录。')
    buttons.push(add(details,'button','同意并用 DeepSeek 编排',()=>arrange('deepseek','DeepSeek')))

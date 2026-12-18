@@ -26,3 +26,15 @@
 默认 `deepseek-flash`，也可设置 `GUANLUO_DEEPSEEK_MODEL=deepseek-v4-pro`。见 [DeepSeek API](https://api-docs.deepseek.com/)。密钥只供本机服务使用，不要写入网页、源码、公开站点或截图。
 
 每次点击「同意并用 DeepSeek 编排」才请求云端，可能计费。发送系统指令、候选镜头名称、编号、顺序和是否必选。名称会透露所选主题。不会发送问题原文、聊天历史、音频或学习记录。请求失败、超时或返回的分镜未通过校验时仍可使用原方案。恢复本机方案或关闭对话可停止等待，已经发出的请求可能产生费用。
+
+## Ollama
+
+先启动本机 Ollama，用 `ollama list` 确认已安装的 GGUF 模型名。建议先按 [Ollama 官方说明](https://docs.ollama.com/faq) 禁用云功能并重新启动 Ollama。以下示例请换成实际模型名。
+
+```zsh
+GUANLUO_OLLAMA_MODEL=qwen2.5:7b npm start
+```
+
+点击「用 Ollama 编排」。服务会检查本机 [模型列表](https://docs.ollama.com/api/tags)，再通过 [聊天接口](https://docs.ollama.com/api/chat) 发送候选镜头。仅连接 127.0.0.1 的 11434 端口，不拉取模型。拒绝标有 cloud 的名称、带远程标记或未匹配到已下载 GGUF 的条目。请使用可信的本地服务和模型。
+
+两种配置可同时启用，分别按按钮请求，失败后不会改用另一服务。若 30 秒内未完成或输出不符合分镜格式，将保留本机规则方案。先确认服务地址、模型名称和模型的 JSON 输出能力。退出终端中的服务可按 Ctrl+C。
