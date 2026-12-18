@@ -10,6 +10,9 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
  const mountain=landscape(scroll)
  const tabs={classic:'古籍对读',collection:'分镜专题',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
  function show(key='classic'){
+   if(key==='illustrate'){$('dialog').close();illustrate();return}
+   if(key==='inside'){$('dialog').close();inside();return}
+   if(key==='land'){$('dialog').close();mountain.open();return}
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
    if(key==='classic')html=readingList()
@@ -31,10 +34,7 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
        if(selected){$('dialog').close();playTheme(selected.steps,'audio' in d)}
        return
      }
-     if(d.journey==='illustrate'){$('dialog').close();illustrate();return}
-     if(d.journey==='inside'){$('dialog').close();inside();return}
-     if(d.journey==='land'){$('dialog').close();mountain.open();return}
-     if(d.journey)show(d.journey)
+     if(d.journey)return show(d.journey)
      if(d.verse!==undefined)reader.select(+d.verse)
      if(d.noteIndex!==undefined)reader.select(+d.noteIndex)
      if(d.lab)openLab(d.lab)
@@ -46,5 +46,5 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
  const reader=createReader({show,go,showPoint,clip})
  const clock=clockView(go,show,clip)
  $('journeys').onclick=()=>show()
- return {reader,clock,mountain,get active(){return mountain.active},leave(){if(!clock.changing){clock.leave();reader.leave()}}}
+ return {show,reader,clock,mountain,get active(){return mountain.active},leave(){if(!clock.changing){clock.leave();reader.leave()}}}
 }
