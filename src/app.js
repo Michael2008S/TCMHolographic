@@ -26,7 +26,7 @@ import {narrator} from './narrator.js'
 import {snapshotLayers} from './viewState.js'
 import {routeIntent} from './navigation.js'
 import {commandPanel} from './commands.js'
-import {mountLayers,levels} from './transparency.js'
+import {mountLayers,levels,routeLayers} from './transparency.js'
 import {setupSheet} from './sheet.js'
 import {exploration} from './explore.js'
 import {icon} from './icons.js'
@@ -312,14 +312,23 @@ function toast(text){
 function clearSlice(){
   if(layers.slice||layers.plate){layers.slice=layers.plate=null;paintAnatomy();sync(true)}
 }
+function fitLayerMenu(){
+  const panel=$('layers')
+  if(panel.hidden)return
+  const bottom=Math.min($('viewer').getBoundingClientRect().bottom,innerHeight,document.body.classList.contains('hasSheet')?$('sheetGrip').getBoundingClientRect().top:Infinity)
+  panel.style.maxHeight=Math.max(94,Math.min(534,bottom-panel.getBoundingClientRect().top-10))+'px'
+}
+new ResizeObserver(fitLayerMenu).observe($('viewer'))
 function toggleLayers(on){
   $('layers').hidden=!on;$('layerBtn').setAttribute('aria-expanded',String(on))
   if(on){
     if(layers.overlay){layers.overlay=null;showContent();sync()}
     $('layers').innerHTML='<h3>显示图层</h3>'+layersMenu.map(([id,name])=>'<label>'+name+'<input type="checkbox" data-layer="'+id+'" '+(layers[id]?'checked':'')+'></label>').join('')+
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
-    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync()})
+    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync()},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')))
     $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
+    $('layers').scrollTop=0
+    fitLayerMenu()
     $('skin').oninput=e=>{layers.skin=e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+'%';sync()}
   }
 }
@@ -496,6 +505,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(key!=='simulation')sandbox.leave()
   if(frame)sheet.reset()
   if(!Object.hasOwn(channels,key)&&!['all','anatomy'].includes(key))layers.xray=null
+  if(layers.xray&&(key==='all'||Object.hasOwn(channels,key)))layers.xray.meridian='auto'
   $('closeViews').hidden=true
   landing.leave()
   if(!tutor.following)tutor.close()

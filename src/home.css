@@ -417,3 +417,10 @@ body:not(.focusViewer) #linkFocus{display:none}
  #tubeNow span{display:block;font-size:12px}
  #passage #tubeMap{top:6px;right:6px;width:82px;height:96px}
 }
+.xray .tradition{padding:7px 0 10px;margin:0 0 8px;border-bottom:1px solid #39535e}
+#layers .tradition label{grid-template-columns:85px minmax(0,1fr);color:var(--jade)}
+.tradition select{color:#d9f3f0;width:100%;min-width:0;background:#0a1a22;border:1px solid #446371;border-radius:9px;min-height:39px;padding:5px}
+.layerLegend{display:grid;grid-template-columns:1fr 1fr;font-size:12px;gap:4px;color:#d1e3df}
+.layerLegend span{display:flex;align-items:center;gap:6px;line-height:1.6}
+.layerLegend span:before{content:'';width:12px;height:3px;background:var(--swatch);border-radius:5px}
+.xray small{display:block;line-height:1.55;font-size:12px;margin-top:5px}

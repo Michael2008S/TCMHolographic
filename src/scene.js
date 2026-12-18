@@ -1,3 +1,4 @@
+import {routeLayers} from './transparency.js'
 import {validView} from './viewState.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
@@ -108,6 +109,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const ray=new T.Raycaster()
   const circle=new T.Mesh(new T.RingGeometry(.011,.0125,52),new T.MeshBasicMaterial({color:0xffcf80,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false}))
   circle.renderOrder=10;scene.add(circle)
+  let visibleRoutes=[]
   let plateBox=null
   let w,h,baseY,dirty=true,relabel=true,tween=null
   let mode='route',selection=null,layers={},time=0
@@ -218,9 +220,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     else if(mode==='route'){
       action.paused=false;action.enabled=true
       mixer.setTime(clip.duration*Math.min(.999999,value))
-      for(const beam of targets){beam.visible=!selection||Math.abs(progress[selection.i]-value)>.002;beam.scale.setScalar(.78)}
+      for(const beam of targets){beam.visible=visibleRoutes.includes('LU')&&(!selection||Math.abs(progress[selection.i]-value)>.002);beam.scale.setScalar(.78)}
     }
-    particles(mode==='route'&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
+    particles(mode==='route'&&visibleRoutes.includes(channel)&&layers.particles?(traces[channel]?.tracks||lungTracks):null,value,colors[channels[channel].index])
     flows[mode]?.userData.tick(value)
     need(false)
   }
@@ -282,14 +284,15 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all',herbal=mode==='tropism'
     const home=all&&document.body.classList.contains('home')
     if(home){routeMat.opacity=.92;haloMat.opacity=.18}
+    visibleRoutes=routeLayers(options.xray?.meridian,mode,channel,layers,home)
     const added=mode==='route'&&channel!=='LU'
     for(const [id,t] of Object.entries(traces)){
       const selected=added&&id===channel
-      t.group.visible=selected||(herbal&&options.codes.includes(id))||(all&&!home&&(options.central||!channels[id].midline))
+      t.group.visible=visibleRoutes.includes(id)
       t.mat.opacity=all?.9:1
       if(!selected){
         for(const a of t.marks)a.m.visible=false
-        if(all||herbal)t.tick(0)
+        t.tick(0)
       }
     }
     body.material.uniforms.full.value=dissect||added||all||herbal?1:0
@@ -308,10 +311,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||options.overlay||options.xray?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode||(!!options.fork&&key==='branch')
-    for(const path of paths)path.visible=all||(herbal&&options.codes.includes('LU'))||(mode==='route'&&!added)
+    for(const path of paths)path.visible=visibleRoutes.includes('LU')
     for(const beam of targets)beam.visible=mode==='route'&&!added
     for(const item of marks){
-      item.m.visible=mode==='route'
+      item.m.visible=mode==='route'&&visibleRoutes.includes(channel)
       item.m.scale.setScalar(selection===item?1.42:.91)
     }
     if(resetView){
@@ -426,7 +429,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(mode==='all'){
       const nearest={distance:e.pointerType==='touch'?22:13}
       for(const id in channels){
-        if(id!=='LU'&&!traces[id].group.visible)continue
+        if(!visibleRoutes.includes(id))continue
         const lines=id==='LU'?paths.map(p=>p.userData.samples):channels[id].sides.flatMap(s=>[s.line,...(s.branch?[s.branch]:[])])
         for(const line of lines)for(const p of line){
           const v=V(...p).project(cam)
