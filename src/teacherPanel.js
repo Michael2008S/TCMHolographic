@@ -223,6 +223,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    active=true
    document.body.classList.add('teaching')
    $('classroom').hidden=false;$('info').hidden=true
+   voice.warm()
    toggle.setAttribute('aria-pressed','true')
    $('teacherLabel').textContent=enabled?'AI 教师':'图谱导读'
    $('query').placeholder=document.body.dataset.dictation==='mac'?'提问或点麦克风本机听写…':'提问或继续上一课…'

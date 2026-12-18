@@ -11,8 +11,17 @@ async function request(action,data,signal){
  return res
 }
 
+// Preserve the original sentence bookmark. Split only at a real clause
+// boundary and keep enumerations and short phrases together.
+export function openingParts(phrase){
+ const match=/^[^，；：。！？、]{6,14}[，；：](?=.{5,})/u.exec(phrase.text)
+ if(!match)return [phrase]
+ return [{...phrase,text:match[0]},{...phrase,text:phrase.text.slice(match[0].length)}]
+}
 export function neuralReader(){
  let context,source,controller,next
+ const cache=new Map()
+ document.addEventListener('speechchange',()=>cache.clear())
  function stop(){
    controller?.abort()
    controller=null
@@ -30,13 +39,20 @@ export function neuralReader(){
    const running=context.resume()
    const current=controller=new AbortController()
    const signal=current.signal
+   let first=true
    async function render({text,rate}){
+     const key=JSON.stringify([sid,rate,text])
+     if(cache.has(key))return cache.get(key)
      const response=await request('speak',{sid,text,speed:rate},AbortSignal.any([signal,AbortSignal.timeout(48000)]))
      const bytes=await response.arrayBuffer()
      signal.throwIfAborted()
-     return context.decodeAudioData(bytes)
+     const audio=await context.decodeAudioData(bytes)
+     signal.throwIfAborted()
+     if(cache.size>=8)cache.delete(cache.keys().next().value)
+     cache.set(key,audio)
+     return audio
    }
-   return async(phrase,following,started,finished)=>{
+   async function play(phrase,following,started,finished){
      const audio=await (next||render(phrase))
      await running
      signal.throwIfAborted()
@@ -56,8 +72,22 @@ export function neuralReader(){
      // At most one sentence ahead. Nothing is saved to disk or sent off-device.
      next=following?render(following).catch(()=>null):null
    }
+   return (phrase,following,started,finished)=>{
+     const [head,tail]=first?openingParts(phrase):[phrase]
+     first=false
+     if(!tail)return play(head,following,started,finished)
+     return new Promise((resolve,reject)=>{
+       play(head,tail,started,()=>{
+         // Restore a short comma pause after trimming model padding.
+         setTimeout(()=>{
+           if(signal.aborted)return resolve()
+           play(tail,following,()=>{},finished).then(resolve,reject)
+         },Math.round(105/head.rate))
+       }).catch(reject)
+     })
+   }
  }
- return {stop,start}
+ return {stop,start,warm:()=>request('warm').catch(()=>{})}
 }
 
 export function speechPanel(){

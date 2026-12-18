@@ -286,5 +286,8 @@ export function initVoice({interrupt,toast}){
    const saved={...task}
    return ()=>speak(saved.text,{...saved,start:saved.index})
  }
- return {stop,speak,stopMic,bookmark,get speaking(){return !!(utterance||task?.neuralText||task?.trailing)},get spoken(){return utterance?.text||task?.neuralText||task?.trailing||''},get index(){return task?.index||0}}
+ function warm(){
+   if(!$('silent').checked&&voices.some(v=>v.voiceURI===menu.value&&v.sid!==undefined))neural.warm()
+ }
+ return {stop,speak,stopMic,bookmark,warm,get speaking(){return !!(utterance||task?.neuralText||task?.trailing)},get spoken(){return utterance?.text||task?.neuralText||task?.trailing||''},get index(){return task?.index||0}}
 }

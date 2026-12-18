@@ -1,7 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {validSpeech} from '../speech/host.mjs'
-import {speakers} from '../src/neuralVoice.js'
+import {speakers,openingParts} from '../src/neuralVoice.js'
+test('仅首句按自然分句加速，保留药名和完整文本',()=>{
+ for(const [text,n] of [['我们先把手部放大，看看这条线。',2],['人参、白术、茯苓、甘草。',1],['先看方向，从胸走向手。',1]]){
+   const clips=openingParts({text,rate:.98})
+   assert.equal(clips.length,n)
+   assert.equal(clips.map(c=>c.text).join(''),text)
+   assert(clips.every(c=>c.rate===.98))
+ }
+})
 import {lectures} from '../src/lectures.js'
 import {phrasing,splitSpeech} from '../src/voice.js'
 

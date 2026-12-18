@@ -28,17 +28,24 @@ export async function speechService(address,token){
    child=null
  }
  process.once('exit',release)
+ function warm(){
+   clearTimeout(idle)
+   if(!child){
+     child=fork(new URL('./engine.mjs',import.meta.url),[],{cwd:folder,serialization:'advanced',windowsHide:true,execArgv:[],stdio:['ignore','ignore','ignore','ipc']})
+     const instance=child
+     const reset=()=>{if(child===instance)child=null}
+     instance.once('exit',reset)
+     instance.once('error',reset)
+   }
+   if(!active)idle=setTimeout(release,120000)
+   return child
+ }
  async function synthesize(input,res){
    if(active||!ready||transfer)return res.writeHead(409).end()
    active=true
    clearTimeout(idle)
    try{
-     if(!child){
-       child=fork(new URL('./engine.mjs',import.meta.url),[],{cwd:folder,serialization:'advanced',windowsHide:true,execArgv:[],stdio:['ignore','ignore','ignore','ipc']})
-       const instance=child
-       instance.once('exit',()=>{if(child===instance)child=null})
-     }
-     const worker=child
+     const worker=warm()
      const audio=await new Promise((resolve,reject)=>{
        const done=value=>{
          clearTimeout(timeout)
@@ -76,7 +83,8 @@ export async function speechService(address,token){
        if(!validSpeech(input))return res.writeHead(400).end()
        return await synthesize(input,res)
      }
-     if(op==='cancel')transfer?.abort()
+     if(op==='warm'&&ready)warm()
+     else if(op==='cancel')transfer?.abort()
      else if(op==='install'&&available&&!transfer&&!ready)void download()
      else if(op==='remove'&&ready&&!active&&!transfer){
        release()
