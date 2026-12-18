@@ -202,6 +202,16 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       tween.pitch=Math.max(-1.05,Math.min(1.05,Math.asin(T.MathUtils.clamp(y/.0034,-1,1))))
     }
   }
+  const changeLabel=$('filmChange')
+  function indicateTransfer(trace,value){
+    const index=selection&&marks.indexOf(selection)>=progress.length?1:0
+    const segment=trace?.changes[index]?.find(s=>s.start<value&&value<=s.end)
+    if(segment&&visibleRoutes.includes(channel)){
+      const label='图谱换段 · '+segment.label
+      if(changeLabel.textContent!==label)changeLabel.textContent=label
+      if(changeLabel.hidden)changeLabel.hidden=false
+    }else if(!changeLabel.hidden)changeLabel.hidden=true
+  }
   function setTime(value){
     time=value
     simulate(mode,layers,time)
@@ -221,6 +231,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       }
       haloMat.opacity=layers.unison?.15:active==='LU'?.12+.2*pulse:.03
     }
+    indicateTransfer(mode==='route'?traces[channel]:null,value)
     if(mode==='route'&&traces[channel])traces[channel].tick(value)
     else if(mode==='route'){
       action.paused=false;action.enabled=true

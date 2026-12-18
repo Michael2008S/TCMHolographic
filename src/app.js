@@ -609,7 +609,7 @@ const reduceCamera=matchMedia('(prefers-reduced-motion: reduce)')
 function setFollow(on){
   $('follow').setAttribute('aria-pressed',String(on&&!reduceCamera.matches))
   $('follow').disabled=reduceCamera.matches
-  $('follow').title=reduceCamera.matches?'系统已开启减少动态效果':'实圈为近侧光点，虚圈为被遮挡的投影。拖动模型会暂停，再点播放可继续。'
+  $('follow').title=reduceCamera.matches?'系统已开启减少动态效果':'实圈为近侧光点，虚圈为被遮挡的投影。图谱换段时暂时隐去光点，不跨越空白连线。拖动模型会暂停，再点播放可继续。'
 }
 reduceCamera.addEventListener('change',()=>setFollow(false))
 const following=()=>$('follow').getAttribute('aria-pressed')==='true'

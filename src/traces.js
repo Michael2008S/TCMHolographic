@@ -16,7 +16,7 @@ export function createTraces(scene,tex,makeMarker){
    const color=colors[r.index]
    const mat=new T.MeshBasicMaterial({color,transparent:true,depthWrite:false})
    const group=new T.Group(),marks=[],progress=[]
-   const lights=[]
+   const lights=[],changes=[]
    const tracks=r.sides.map(({line,marks:anchors,branch},s)=>{
      const route=tube(line,.00235,mat)
      const faint=new T.Mesh(route.geometry,new T.MeshBasicMaterial({color,transparent:true,depthFunc:T.GreaterDepth,depthWrite:false,opacity:.21}))
@@ -24,7 +24,7 @@ export function createTraces(scene,tex,makeMarker){
      group.add(route,faint)
      if(branch)group.add(tube(branch,.00145,mat))
      // Follow the numbered teaching sequence, leaving a short gap when changing rows.
-     // No geometry is drawn from BL40 to BL41, or down from ST8 to the main trunk.
+     // The ST and BL sequences both switch to another row and back.
      const segments=[]
      const total=[0]
      for(let j=1;j<anchors.length;j++){
@@ -38,6 +38,9 @@ export function createTraces(scene,tex,makeMarker){
        total.push(total.at(-1)+(jump?.07:Math.max(.037,lengths.at(-1))))
      }
      const ratio=total.map(n=>n/total.at(-1))
+     changes.push(segments.flatMap(({sub},i)=>sub?[]:[{
+       start:ratio[i],end:ratio[i+1],label:anchors[i].id+' → '+anchors[i+1].id
+     }]))
      const beam=new T.Mesh(new T.SphereGeometry(.0068,10,8),white)
      lights.push(beam)
      glow(beam,tex,color,.092)
@@ -67,7 +70,7 @@ export function createTraces(scene,tex,makeMarker){
    scene.add(group)
    const bounds=new T.Box3().setFromPoints(r.sides.flatMap(s=>[...s.line,...(s.branch||[])].map(V)))
    group.visible=false
-   traces[r.id]={group,marks,mat,progress,bounds,lights,tracks,tick(t){tracks.forEach((f,i)=>{lights[i].visible=t>0&&t<1&&f(t,lights[i].position)})}}
+   traces[r.id]={group,marks,mat,progress,bounds,lights,tracks,changes,tick(t){tracks.forEach((f,i)=>{lights[i].visible=t>0&&t<1&&f(t,lights[i].position)})}}
  }
  return traces
 }

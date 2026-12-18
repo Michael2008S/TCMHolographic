@@ -18,7 +18,7 @@ for(const [profile,[width,height]] of Object.entries(targets)){
      window.filmAudit=watch
      const frame=()=>{
        const value=+$('seek').value,code=$('routePicker').value,spot=$('filmSpot')
-       const row=watch.records[code]??={min:value,max:0,frames:0,near:0,far:0,gap:0,labels:0}
+       const row=watch.records[code]??={min:value,max:0,frames:0,near:0,far:0,gap:0,labels:0,transfers:{},unmarked:0}
        row.frames++;row.max=Math.max(row.max,value)
        const bounds=rect($('atlas'))
        const controls=selectors.flatMap(selector=>{
@@ -40,6 +40,14 @@ for(const [profile,[width,height]] of Object.entries(targets)){
        if(value!==1000){
          if(!spot.hidden){row[spot.dataset.surface]++;test('光点',rect(spot))}
          else row.gap++
+         const label=$('filmChange')
+         if(!label.hidden){
+           const k=label.textContent
+           row.transfers[k]=(row.transfers[k]||0)+1
+           if(!spot.hidden||!label.getBoundingClientRect().width){
+             if(watch.errors.length<16)watch.errors.push([code,value,'分段与光点冲突',k])
+           }
+         }else if(spot.hidden)row.unmarked++
          for(const btn of document.querySelectorAll('#labels button:not([hidden])')){
            row.labels++;test(btn.getAttribute('aria-label'),rect(btn))
          }
@@ -64,7 +72,9 @@ for(const [profile,[width,height]] of Object.entries(targets)){
    assert.deepEqual(Object.keys(result.records),codes.slice(0,12))
    for(const [code,row] of Object.entries(result.records)){
      assert(row.max>=965&&row.min<180&&row.near+row.far>=24,code+' 覆盖不足')
-     if(!['BL','ST'].includes(code))assert(row.gap<=2,code+' 意外中断')
+     const labels=({ST:['ST6 → ST7','ST8 → ST9'],BL:['BL40 → BL41','BL54 → BL55']})[code]||[]
+     assert.deepEqual(Object.keys(row.transfers),labels.map(s=>'图谱换段 · '+s),code)
+     assert(row.unmarked<=2,code+' 存在无提示的意外中断')
    }
    assert.deepEqual(result.errors,[])
  },{phone:profile!=='desktop',viewport:{width,height}})
