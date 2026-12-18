@@ -5,8 +5,8 @@ import {lessons} from './cases.js'
 import {createReader,readingList} from './readings.js'
 const $=id=>document.getElementById(id)
 export {classics} from './readings.js'
-export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip}){
- const mountain=landscape()
+export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll}){
+ const mountain=landscape(scroll)
  const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')

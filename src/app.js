@@ -1029,7 +1029,7 @@ const sandbox=lab({
   select:(id,redraw=true)=>{layers.caseId=id;paintCase();if(redraw)sync()},
   seek,stop:()=>setPlaying(false),dialog
 })
-const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
     start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},

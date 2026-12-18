@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createWorld,mineralGrain} from './mountains.js'
+import {production,sceneText} from './sceneryNotes.js'
 import {stops,chapter} from './inscriptions.js'
 const $=id=>document.getElementById(id)
 // Use system fonts. The original scroll outline file is not distributed.
@@ -17,17 +18,18 @@ function scrolls(world){
    world.root.add(face)
  }
 }
-export function landscape(){
+export function landscape({voice,capture,restore}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const el=document.createElement('dialog')
  el.id='scrollView'
  el.setAttribute('aria-label','内经图 · 三维山水')
- el.innerHTML=`<div id="land"><canvas aria-label="拖动旋转，滚轮缩放，点选景物"></canvas><button id="leaveLand">← 返回人体</button><div id="landLoad">正在绘制山水…</div></div>
+ el.innerHTML=`<div id="land"><canvas aria-label="拖动旋转，滚轮缩放，点选景物"></canvas><button id="leaveLand">← 返回人体</button><div id="landCaption" hidden></div><div id="landLoad">正在绘制山水…</div></div>
  <section><small>传统文化意象　/　艺术演绎</small><h2>内经图</h2>
  <p>道教内丹图像中的山水、星辰与人物。图中位置和动态均为象征性表达，不作解剖定位或练习指导。</p>
  <label>寻景<select id="scenery"><option value="0">全卷</option>${stops.map(([name],i)=>`<option value="${i+1}">${i+1} · ${name}</option>`).join('')}</select></label>
- <div id="verseNote" aria-live="polite"></div>
+ <div id="landVoice"><button id="landListen">听二十景</button><button id="landStop" hidden>停读</button><label><input type="checkbox" id="landAuto"> 连播</label></div>
  <div class="landBtns"><button id="landPrev">上一景</button><button id="landPlay"></button><button id="landNext">下一景</button></div>
+ <div id="verseNote" aria-live="polite"></div>
  <label>水车动力<input id="drive" type="range" min="0" max="160" value="100"></label>
  <label>山泉流动<input id="river" type="range" min="0" max="160" value="100"></label>
  <p>改编自本地《内经图》三维复绘。试着调低水车动力，观察轮轴和水花。<a href="https://bowuguan.bucm.edu.cn/kpzl/ysmt/33957.htm" target="_blank" rel="noreferrer">读图资料 ↗</a></p></section>`
@@ -35,11 +37,52 @@ export function landscape(){
  const canvas=el.querySelector('canvas')
  let dirty=true
  let viewer,id=0,frame,playing=!reduced.matches,time=0,prev=0,tween
- function select(next){
-   id=(next+21)%21
+ let state='idle',sentence=0,ticket=0,savedView
+ const listen=$('landListen'),caption=$('landCaption')
+ function updateAudio(){
+   listen.textContent=state==='active'?'暂停解说':state==='paused'?'继续解说':id?'听这一景':'从首景听'
+   listen.setAttribute('aria-pressed',state==='active')
+   $('landStop').hidden=state==='idle'
+ }
+ function stop(paused=false){
+   ticket++
+   if(state!=='idle')voice.stop()
+   state=paused?'paused':'idle'
+   if(!paused){sentence=0;caption.hidden=true}
+   updateAudio()
+ }
+ function narrate(){
+   if(!id)select(1,false)
+   const current=++ticket
+   state='active'
+   updateAudio()
+   voice.speak(sceneText(id),{
+     start:sentence,
+     caption(text,i,silent){
+       if(ticket!==current||!el.open)return
+       sentence=i
+       caption.hidden=false
+       caption.textContent=(silent?'仅字幕 · ':'')+text
+     },
+     done(){
+       if(ticket!==current||!el.open)return
+       const advance=$('landAuto').checked&&id<stops.length
+       stop()
+       if(advance)select(id+1,true)
+     }
+   })
+ }
+ listen.onclick=()=>state==='active'?stop(true):narrate()
+ $('landStop').onclick=()=>stop()
+ document.addEventListener('visibilitychange',()=>{if(el.open&&document.hidden&&state==='active')stop(true)})
+ function select(next,read=state==='active'){
+   stop()
+   id=(next+stops.length+1)%(stops.length+1)
+   updateAudio()
    $('scenery').value=id
    const item=stops[id-1]
-   $('verseNote').innerHTML=id?`<small>${chapter(id)}</small><h3>${item[0]}</h3><blockquote>${item[1]}</blockquote><p>${item[2]}</p><details><summary>展开解读</summary><p>${item[3]}</p></details>`:'<h3>从阴阳水车看起</h3><p>点选画中景物，或在上方选择 15 · 阴阳水车。选择全卷可以回到远景。</p>'
+   $('verseNote').innerHTML=id?`<small>${chapter(id)}</small><h3>${item[0]}</h3><blockquote>${item[1]}</blockquote><h4>图中寓意</h4><p>${item[2]}</p><details><summary>展开解读</summary><p>${item[3]}</p></details><h4>三维创作说明</h4><p>${production[id-1]}</p>`:'<h3>从阴阳水车看起</h3><p>点选画中景物，或在上方选择 15 · 阴阳水车。选择全卷可以回到远景。</p>'
+   if(id&&read)narrate()
    if(!viewer)return
    const {controls,camera,world}=viewer
    const aim=id?new T.Vector3(...world.anchors[id]):new T.Vector3(0,8.17,0)
@@ -114,12 +157,18 @@ export function landscape(){
  $('leaveLand').onclick=()=>el.close()
  $('scenery').onchange=e=>select(+e.target.value)
  reduced.addEventListener('change',e=>{if(e.matches)play(false)})
- el.onclose=()=>cancelAnimationFrame(frame)
+ el.onclose=()=>{
+   cancelAnimationFrame(frame)
+   stop();restore(savedView);savedView=null
+   $('journeys').focus({preventScroll:true})
+ }
  return {get active(){return el.open},open(){
+   savedView=capture()
    el.showModal()
    play(playing)
    frame=requestAnimationFrame(()=>{
      try{
+       if(!el.open)return
        viewer??=init()
        select(id)
        prev=performance.now()

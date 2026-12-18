@@ -512,3 +512,16 @@ body:not(.focusViewer) #linkFocus{display:none}
 #caseLab #labTime+output{font:13px var(--mono);min-width:34px}
 #caseLab input{min-width:0;height:31px}
 #caseLab{padding-top:2px}
+
+#scrollView #landVoice{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#landVoice button{border:1px solid #4d706e;border-radius:18px;min-height:39px;padding:6px 13px;font-size:14px;color:#bdece5}
+#landVoice #landListen{background:#b8ece0;color:#0c2a32}
+#scrollView #landVoice label{display:flex;align-items:center;gap:6px;margin:0;color:var(--jade);font-size:14px}
+#landVoice input{width:19px;height:19px;accent-color:var(--jade)}
+#landCaption{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:500 clamp(14px,1.7vw,19px)/1.6 var(--serif);background:#092628e8;color:#fff0c7;width:min(92%,620px);text-align:center;padding:10px 15px;border-radius:14px;pointer-events:none}
+#verseNote h4{font-size:14px;font-weight:500;color:var(--jade);margin:16px 0 0}
+#verseNote summary{cursor:pointer}
+#scrollView .landBtns{margin:10px 0 15px}
+#scrollView .landBtns button{min-height:38px}
+@media(max-width:800px){#scrollView section{padding:15px 19px 32px}#scrollView h2{font-size:25px}#scrollView p{margin:7px 0;font-size:14px;line-height:1.65}#scrollView label{margin:10px 0}#landCaption{font-size:14px;line-height:1.45}}
+@media(max-height:475px) and (min-width:645px){#scrollView[open]{grid-template-columns:54% 46%;grid-template-rows:100%}}
