@@ -471,3 +471,68 @@ dialog:has(#practice)::backdrop{background:#071119f5}
 #liveStatus.canCancel{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 #bookmark{font-size:12px;color:var(--amber);margin-top:7px}
 @media(min-width:821px) and (max-height:820px){#livePanel{padding:6px 10px}#liveStatus{margin-top:4px}#studio:has(#livePanel:not([hidden])) .program{padding:5px 9px}#classroom{overscroll-behavior:contain}}
+
+/* Learning and live turn controls */
+#openLearning{color:var(--jade);border:1px solid #376055;background:#143532;border-radius:16px;padding:0 10px}
+#studio #startQuiz{margin-right:auto;padding:0 9px;min-height:26px;border-radius:7px;background:#254647;color:#a5efdd;font-size:12px}
+#studio #lastLesson{color:var(--amber);font-size:12px;padding-top:5px}
+.program:has(#lectureDeck:not([hidden])) #lastLesson{display:none}
+.liveSignal{display:flex;align-items:center;gap:8px;margin-top:6px}
+.liveSignal #liveStatus{flex:1;margin:0}
+#studio #barge{color:#ffd59c;background:#49372b;border-radius:7px;padding:0 12px;min-height:29px}
+#micLevel{width:34px;background:#34545b;border-radius:6px;height:6px;overflow:hidden}
+#micLevel i{display:block;background:var(--jade);height:100%;transform:scaleX(0);transform-origin:left;transition:transform 65ms}
+.quizzing :is(.program,#lecturePage,#transcript){display:none}
+#quizPanel{flex:1;min-height:275px;padding:14px 2px 18px 0;overflow:auto;scrollbar-width:thin}
+.quizHead,.quizLinks{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.quizHead small,.feedback strong{font:500 13px/1.65 var(--mono);color:var(--jade)}
+#quizPanel button,#learning button{font-size:13px;color:var(--jade);min-height:32px}
+#quizPanel .quizHead button{color:var(--muted)}
+.quizTopic,.quizLinks small,.note,#learning small,#learnStorage{font-size:12px;color:#a3bcc5;line-height:1.75}
+#quizPanel h3,.learnHero h3{font:600 19px/1.55 var(--serif);margin:6px 0 10px}
+#quizPanel .answers{display:grid;gap:7px}
+#quizPanel .answers button{padding:8px 12px;min-height:42px;background:#142a36;border:1px solid #324d58;border-radius:10px;justify-content:flex-start;color:#d9e8eb;text-align:left;gap:12px}
+#quizPanel .answers button span{font:14px var(--mono);color:var(--muted)}
+#quizPanel .answers button strong{font-weight:500;font-size:14px;flex:1}
+#quizPanel .answers button:is(.right,:hover:not(:disabled)){border-color:#5aad99;background:#173c38;color:#a8f6db}
+#quizPanel .answers button:disabled{opacity:.85}
+#quizPanel .answers button:is(.right,.wrong){opacity:1}
+#quizPanel .answers button.wrong{background:#412f27;border-color:#976247;color:#ffd3a3}
+.feedback{margin:12px 0 6px}
+.feedback p,.learnHero p,.learnItem p{font-size:14px;line-height:1.75;color:#bfd2da;margin:4px 0 10px}
+.quizLinks{margin-top:12px}
+#quizPanel .filled,#learning .filled{padding:7px 14px;border-radius:9px;color:#072527;background:var(--jade);font-weight:600}
+.replayMissed{display:flex;justify-content:flex-start;width:100%;border-bottom:1px solid var(--line);margin:7px 0}
+#learning{width:min(94vw,560px);scrollbar-width:thin;overscroll-behavior:contain}
+#learning .dialogHead{z-index:2}
+#learnStats,.learnTabs{display:flex;text-align:center;padding:18px 22px 8px}
+#learnStats div,.learnTabs button{flex:1}
+#learnStats strong,#learnStats small{display:block}
+#learnStats strong{color:#b5eee0;font:500 18px/1.6 var(--mono)}
+#learnStats div:last-child strong{color:var(--amber)}
+#learning .learnTabs{padding-top:8px;gap:4px}
+#learning .learnTabs button{color:var(--muted);border-bottom:2px solid #263f4d}
+#learning .learnTabs button[aria-pressed=true]{color:var(--jade);border-color:var(--jade)}
+#learnBody{padding:8px 22px 18px}
+.learnHero{background:linear-gradient(118deg,#173b3b,#112c38);border:1px solid #335c5b;border-radius:14px;padding:14px 17px}
+#learning .learnHero small{color:#a2e0d0}
+#learning .resumeLink{color:var(--amber);margin-top:6px;text-align:left}
+#learning .note{margin:12px 0}
+.learnGroup{border-top:1px solid var(--line)}
+.learnGroup summary{cursor:pointer;line-height:40px}
+.learnGroup summary small{float:right}
+.learnItem{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#142935}
+.learnItem button+button{margin-left:10px}
+#learning .courseLink{justify-content:space-between;flex-wrap:wrap;width:calc(100% - 42px);color:#d6e5ea}
+.sectionTrack{display:flex;gap:4px;margin-top:4px}
+#learning .sectionTrack button{font:12px var(--mono);flex:1;background:#253d49;color:#aac0c8;min-height:25px;border-radius:5px}
+#learning .sectionTrack button.finished{background:#236256;color:#b4ffeb}
+#learning button:hover{filter:brightness(1.2)}
+#learning .sectionTrack button:hover{outline:1px solid var(--jade)}
+#learning .preference{display:flex;align-items:center;justify-content:space-between;min-height:45px;cursor:pointer}
+.preference select{font:inherit;min-width:102px;background:#192f3d;padding:6px 8px;color:var(--ink);border-radius:8px;border:1px solid #3d5966}
+.preference input{accent-color:var(--jade);width:17px;height:17px}
+#learning .danger{color:#ffba97}
+#learnStorage{border-top:1px solid var(--line);padding:12px 22px}
+@media(max-width:820px){#quizPanel{overflow:visible;flex:auto}#learnBody,#learnStats,#learning .learnTabs{padding-inline:13px}#learnStats strong{font-size:15px}#learning .courseLink{gap:1px}}
+@media(max-width:370px){#classroom .sectionHead{gap:4px}#openLearning{padding-inline:6px}#studio #startQuiz{padding:0 5px}.programTitle strong{font-size:13px}}

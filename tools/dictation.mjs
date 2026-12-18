@@ -6,7 +6,7 @@ import {nodes} from '../src/graph.js'
 
 const binary=fileURLToPath(new URL('../.work/dictate',import.meta.url))
 const vocabulary=[...nodes.values()].filter(n=>['中药材','经脉','古方','病机','证候'].includes(n.type)).map(n=>n.name)
-vocabulary.push('归经','配伍','继续讲课','重讲本节','结束讲课','下一节','上一节','暂停讲课','考考我','公布答案','再讲讲')
+vocabulary.push('归经','配伍','继续讲课','重讲本节','结束讲课','下一节','上一节','暂停讲课','考考我','公布答案','再讲讲','随堂测验','开始测验','重读题目','选一','选二','选三','下一题','查看成绩','退出测验','复习错题','回到测验','学习进度','推荐课程','开始推荐课','继续上次')
 function recognize(data){
  return new Promise((resolve,reject)=>{
    const worker=execFile(binary,data?vocabulary:['--check'],{timeout:15000,maxBuffer:16384},(err,text)=>{
@@ -82,6 +82,7 @@ export function attachSpeech(server,address){
          })
          return
        }
+       if(!worker&&turn)return // Ignore in-flight audio after an early recognizer error.
        if(!worker||finishing){ws.close(1008);return}
        if(!binaryFrame&&data.toString()==='finish'&&total>=3200){
          finishing=true;worker.stdin.end();return

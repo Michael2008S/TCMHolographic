@@ -1,7 +1,10 @@
 import {worklet} from './macMic.js'
 
 // 16 kHz. Keep a short lead-in so speech detection doesn't clip the first syllable.
-export function detector({start,chunk,finish,speaking}){
+export function detector({start,chunk,finish,speaking,level:meter,sensitivity='标准',silence=750}){
+ const gain=sensitivity==='灵敏'?.76:sensitivity==='抗干扰'?1.55:1
+ const endSamples=Math.round(silence*16)
+ let metered=0
  let floor=.003,hot=0,length=0,quiet=0,ring=[],buffered=0
  function reset(){
    length=quiet=hot=buffered=0
@@ -15,8 +18,10 @@ export function detector({start,chunk,finish,speaking}){
      pcm[i]=Math.round(Math.max(-1,Math.min(1,samples[i]))*32767)
    }
    const level=Math.sqrt(power/samples.length)
+   metered+=samples.length
+   if(metered>=960){meter?.(level);metered=0}
    const talking=speaking()
-   const threshold=length?Math.max(.008,floor*2):Math.max(talking ? .023 : .012,floor*3.4)
+   const threshold=length?Math.max(.008,floor*2):Math.max(talking ? .023 : .012,floor*3.4)*gain
    if(!length){
      ring.push(pcm);buffered+=pcm.length
      while(buffered>6400)buffered-=ring.shift().length
@@ -25,7 +30,7 @@ export function detector({start,chunk,finish,speaking}){
        hot=Math.max(0,hot-pcm.length*2)
        if(!talking)floor=Math.min(.018,.985*floor+.015*level)
      }
-     if(hot<(talking?1920:1280))return
+     if(hot<(talking?1920:1280)*gain)return
      start()
      length=buffered
      for(const data of ring)chunk(data)
@@ -36,7 +41,7 @@ export function detector({start,chunk,finish,speaking}){
    chunk(data)
    length+=data.length
    quiet=level>threshold?0:quiet+pcm.length
-   if(quiet>=12000||length>=320000){reset();finish()}
+   if(quiet>=endSamples||length>=320000){reset();finish()}
  }
  return {push,reset}
 }
@@ -47,8 +52,11 @@ export function likelyEcho(text,spoken){
 }
 
 // The caller owns lecture position. This session owns the audio device and transport.
-export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
+export function liveSession({status,interrupt,submit,speaking,spoken,closed,missed,level,sensitivity,silence}){
  let stream,context,node,socket,ended=false,pending=false,waiting=false,watchdog,echo=''
+ // While a recognizer finalizes, retain the following audio locally. Feed it
+ // through the detector before submitting so a second clause is not clipped.
+ let backlog=[],prefix='',clauses=0
  let block=new Int16Array(1600),offset=0,turn=0
  function flush(){
    if(offset)socket.send(block.subarray(0,offset))
@@ -56,7 +64,7 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
  }
  function stop(reason=''){
    if(ended)return
-   ended=true;clearTimeout(watchdog)
+   ended=true;clearTimeout(watchdog);backlog=[]
    if(node){node.port.onmessage=null;node.disconnect()}
    stream?.getTracks().forEach(t=>t.stop())
    context?.close().catch(()=>{})
@@ -64,12 +72,12 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
    closed(reason)
  }
  const vad=detector({
-   speaking,
+   speaking,level,sensitivity,silence,
    start(){
      echo=spoken()
      pending=true
-     interrupt()
-     status('正在听…')
+     if(!clauses)interrupt()
+     status('正在听…'+prefix)
      turn++
      socket.send('begin')
    },
@@ -85,6 +93,7 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
    finish(){
      flush()
      waiting=true
+     status('正在确认听写…'+prefix)
      socket.send('finish')
      watchdog=setTimeout(()=>stop('听写超时，请重新开启对话'),9000)
    }
@@ -92,7 +101,7 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
  function discard(){
    if(ended)return
    clearTimeout(watchdog)
-   vad.reset();offset=0
+   vad.reset();offset=0;backlog=[];prefix='';clauses=0
    if(pending&&socket.readyState===1)socket.send('cancel')
    pending=waiting=false
  }
@@ -112,15 +121,30 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
        if(ended||!pending)return
        const result=JSON.parse(event.data)
        if(result.turn!==turn)return
-       if(result.partial!==undefined){status('听写中　'+result.partial);return}
+       if(result.partial!==undefined){status('听写中　'+prefix+result.partial);return}
        clearTimeout(watchdog)
+       if(!waiting){vad.reset();offset=0}
        pending=waiting=false
-       if(result.error||!result.final||likelyEcho(result.final,echo)){
-         status('未听清或检测到回声，请重说或点继续讲课')
+       const final=result.final?.trim()
+       if(!result.error&&final&&!likelyEcho(final,echo))prefix=(prefix+final).slice(0,160)
+       // Bound both the held audio (by the watchdog) and the merged turn.
+       const queued=backlog
+       backlog=[]
+       if(++clauses<3){
+         for(const frame of queued){
+           if(waiting)backlog.push(frame)
+           else vad.push(frame)
+         }
+         if(pending)return
+       }
+       const text=prefix
+       prefix='';clauses=0
+       if(!text){
+         missed()
          return
        }
-       status('已听到　'+result.final)
-       submit(result.final)
+       status('已听到　'+text)
+       submit(text)
      }
      await new Promise((resolve,reject)=>{
        socket.onopen=resolve
@@ -133,7 +157,9 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed}){
      stream.getAudioTracks()[0].onended=()=>stop('麦克风已断开')
      node=new AudioWorkletNode(context,'mono-input')
      node.port.onmessage=({data})=>{
-       if(!ended&&!waiting&&socket.readyState===1)vad.push(data)
+       if(ended||socket.readyState!==1)return
+       if(waiting){if(backlog.length<1200)backlog.push(data)}
+       else vad.push(data)
      }
      context.createMediaStreamSource(stream).connect(node)
      node.connect(context.destination)

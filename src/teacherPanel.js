@@ -2,6 +2,11 @@ import {liveSession} from './realtime.js'
 import {initVoice} from './voice.js'
 import {lecturePlayer} from './lecturePlayer.js'
 import {prepareLesson,reading} from './teacher.js'
+import {lectures} from './lectures.js'
+import {normalizeVoice} from './quiz.js'
+import {learning} from './learning.js'
+import {learningPanel} from './learningPanel.js'
+import {quizPanel} from './quizPanel.js'
 import {nodes} from './graph.js'
 const $=id=>document.getElementById(id)
 function button(label,fn){
@@ -14,29 +19,67 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
  const log=$('transcript'),toggle=$('teacherBtn')
  let active=false,following=false,context=[],abort=null
  const voice=initVoice({toast,interrupt:()=>{if(active)bargeIn()}})
- const player=lecturePlayer({voice,generate:enabled?generate:null,freeze,
+ const study=learning()
+ const player=lecturePlayer({voice,learning:study,generate:enabled?generate:null,freeze,
    prepare(){
+     quiz.clear()
      if(live)liveStatus('正在聆听 · 可随时插问')
      disarm();live?.discard();cancel()
    },
    display(slide,position){context=[slide.id];show(slide.id,slide);restore(position);prompts()},
    evidence(slide){onEvidence(slide.refs,slide)},
-   questions:()=>{if(active)prompts()}
+   questions:()=>{if(active){center.resumeCard();prompts()}},
+   onReview:q=>quiz.start(q.course,q),
+   onEnd(id){if(study.prefs.autoQuiz)quiz.start(id)}
  })
- let live=null,resumeTimer=null,resumable=false
+ let live=null,resumeTimer=null,resumable=false,restoreAnswer=null,lastMiss=0
+ const quiz=quizPanel({study,player,voice,interrupt,toast,live:()=>live,status:text=>liveStatus(text),evidence:onEvidence,questions:prompts})
+ const center=learningPanel({study,leave,jump:player.jump,practice:(id,q)=>quiz.start(id??null,q),reset:()=>{quiz.clear();player.stop()}})
+ $('startQuiz').onclick=()=>quiz.start()
+ $('barge').onclick=()=>{
+   const interrupted=resumable||player.running
+   interrupt()
+   resumable=interrupted
+   if(!quiz.active)player.conversation()
+   liveStatus('已打断 · 请直接说话')
+ }
  const liveAvailable=document.body.dataset.dictation==='mac'&&location.origin==='http://127.0.0.1:4176'&&navigator.mediaDevices?.getUserMedia
  $('livePanel').hidden=!liveAvailable
- const liveStatus=text=>{$('liveStatus').textContent=text}
+ function liveStatus(text){
+   const label=$('liveStatus')
+   label.textContent=text
+   label.scrollTop=label.scrollHeight
+ }
  function disarm(){
-   clearTimeout(resumeTimer)
+   clearInterval(resumeTimer);restoreAnswer=null
    $('liveStatus').classList.remove('canCancel')
    resumeTimer=null;resumable=false
  }
  function bargeIn(){
-   clearTimeout(resumeTimer);resumeTimer=null
+   clearInterval(resumeTimer);resumeTimer=null
+   if(live&&!player.running&&voice.speaking)restoreAnswer=voice.bookmark()
    $('liveStatus').classList.remove('canCancel')
    resumable=resumable||player.running
-   cancel();player.conversation();voice.stop();voice.stopMic();freeze()
+   cancel()
+   if(!quiz.active)player.conversation()
+   voice.stop();voice.stopMic();freeze()
+ }
+ function missed(){
+   const now=Date.now()
+   if(now-lastMiss<12000){
+     disarm()
+     liveStatus('连续未听清 · 已暂停，请戴耳机或调低灵敏度')
+     return
+   }
+   lastMiss=now
+   if(restoreAnswer){
+     const replay=restoreAnswer
+     restoreAnswer=null
+     liveStatus('未听清 · 从刚才那句继续')
+     replay()
+   }else if(resumable&&player.paused&&$('autoResume').checked&&!quiz.active){
+     countdown(2,'未听清 · ')
+   }else liveStatus('未听清或检测到回声，请重说')
  }
  function answerEnded(){
    if(!live)return
@@ -44,15 +87,20 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
      liveStatus('正在聆听 · 可以继续追问')
      return
    }
-   liveStatus('3 秒后续讲 · 说话或点此取消')
-   $('liveStatus').classList.add('canCancel')
-   resumeTimer=setTimeout(()=>{
-     $('liveStatus').classList.remove('canCancel')
-     if(live&&player.paused&&resumable){
-       player.resume()
-       liveStatus('正在聆听 · 可随时插问')
-     }
-   },3000)
+   countdown(Number(study.prefs.delay))
+ }
+ function countdown(seconds,prefix=''){
+   clearInterval(resumeTimer)
+   const label=$('liveStatus')
+   const tick=()=>liveStatus(prefix+seconds+' 秒后续讲 · 说话或点此取消')
+   label.classList.add('canCancel')
+   tick()
+   resumeTimer=setInterval(()=>{
+     if(--seconds>0)return tick()
+     const go=live&&player.paused&&resumable&&!quiz.active
+     disarm()
+     if(go)player.resume()
+   },1000)
  }
  function stopLive(){
    live?.stop()
@@ -65,13 +113,17 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
      return
    }
    if(!liveAvailable||!active)return
+   lastMiss=0
    voice.stopMic()
    $('liveToggle').setAttribute('aria-pressed','true')
    $('liveToggle').querySelector('span').textContent='关闭实时对话'
    $('talk').hidden=true
+   $('barge').hidden=$('micLevel').hidden=false
    $('query').placeholder='直接说话，或打字退出实时模式'
    live=liveSession({
-     status:liveStatus,
+     status:liveStatus,missed,
+     sensitivity:study.prefs.sensitivity,silence:Number(study.prefs.silence),
+     level:value=>$('micLevel').firstElementChild.style.transform='scaleX('+Math.min(1,value*12)+')',
      interrupt:bargeIn,
      speaking:()=>voice.speaking,
      spoken:()=>voice.spoken,
@@ -81,6 +133,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
        $('liveToggle').setAttribute('aria-pressed','false')
        $('liveToggle').querySelector('span').textContent='开启实时对话'
        $('talk').hidden=false
+       $('barge').hidden=$('micLevel').hidden=true
        $('query').placeholder='提问或点麦克风本机听写…'
        liveStatus(reason||'开启后持续听写，停顿即发送给本机教师。建议戴耳机。')
      }
@@ -102,13 +155,13 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
  }
  function leave(){stopLive();interrupt()}
  document.addEventListener('keydown',e=>{
-   if(!active||$('dialog').open)return
+   if(!active||$('dialog').open||$('learning').open)return
    if(e.key==='Escape'){leave();return}
    if(e.code!=='Space'||e.target.matches('input,textarea,select,button,a'))return
    e.stopImmediatePropagation();e.preventDefault()
    if(e.repeat)return
    if(player.running||voice.speaking||abort)interrupt()
-   else if(player.paused)player.resume()
+   else if(player.paused&&!quiz.active)player.resume()
  },true)
  $('voiceStop').onclick=interrupt
  $('autoRead').onclick=()=>{
@@ -123,8 +176,10 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    if(active){stopLive();cancel();player.conversation();voice.stop()}
  })
  const examples=['甘草和茯苓归经有什么不同','讲讲胃气上逆','肝火犯肺']
- function prompts(quiz=false){
-   const choices=!context.length?examples:quiz?['公布答案','讲讲脾肾阳虚']:['再讲讲','考考我','讲讲心肾不交']
+ function prompts(openQuestion=false){
+   const choices=!context.length?[...examples]:openQuestion?['公布答案','讲讲脾肾阳虚']:['再讲讲','考考我','推荐课程']
+   if(quiz.suspended)choices.splice(0,1,'回到测验')
+   else if(!context.length&&study.recent())choices.splice(0,1,'我的学习进度')
    $('suggestions').replaceChildren(...choices.map(q=>button(q,()=>ask(q))))
  }
  function message(text,kind){
@@ -134,7 +189,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    return item
  }
  function reset(){
-   stopLive();player.stop();cancel()
+   stopLive();quiz.clear();player.stop();cancel()
    context=[];log.replaceChildren()
    message(enabled?'本机 Qwen3 · 图谱约束生成':'离线资料模式 · 未启用生成模型','modelNote')
    message(liveAvailable?'开启实时对话后，可直接说话打断老师。说“暂停讲课”“继续讲课”或“下一节”控制播放。单次听写仍需核对后发送。':'选择专题开始讲课，或点麦克风单次听写。核对文字后发送。实时对话需要开启 Mac 本机教师服务和中文听写。','welcome')
@@ -149,7 +204,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
  function close(){
    stopLive();voice.stopMic()
    if(!active)return
-   player.conversation();voice.stop()
+   quiz.clear();player.conversation();voice.stop()
    cancel();active=false
    $('classroom').hidden=true;$('info').hidden=false
    toggle.setAttribute('aria-pressed','false')
@@ -197,6 +252,12 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
      }else row.append(button('公布答案',()=>{context=reply.ids;ask('公布答案')}))
    }
    box.append(row)
+   if(reply.plan){
+     const {course,index,line}=reply.plan
+     row.append(button('开始推荐课',()=>player.jump(course,index,line)))
+     if(study.stats().wrong)row.append(button('复习错题',()=>quiz.start(null)))
+     row.append(button('学习中心',center.open))
+   }
    if(fromVoice&&live&&!document.hidden){
      liveStatus('老师正在回答 · 可直接打断')
      voice.speak(reply.text,{done:answerEnded})
@@ -217,10 +278,37 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    }catch{}
    return fallback
  }
+ // Progress questions stay in the classroom and never enter a model prompt.
+ function planCommand(q,fromVoice){
+   const text=normalizeVoice(q)
+   if(/^(继续上次|继续上次的课|接着上次学)$/.test(text)&&study.recent()){
+     const id=study.recent(),{index,line}=study.position(id)
+     player.jump(id,index,line)
+     return true
+   }
+   if(!/^(我的学习进度|学习进度|我学到哪了|我学到哪里了|推荐课程|下一课学什么|我该复习什么|开始推荐课|开始推荐课程)$/.test(text))return false
+   const plan=study.recommend(),{course,index,line}=plan
+   if(text.startsWith('开始')){
+     player.jump(course,index,line)
+     return true
+   }
+   player.conversation()
+   voice.stop();voice.stopMic()
+   const stats=study.stats(),lesson=lectures[course]
+   const recent=study.recent(),last=study.course(recent)
+   const progress=recent?'上次在《'+lectures[recent].title+'》第'+(last.index+1)+'节。':''
+   const review=stats.tries?'累计答对'+stats.hits+'题，共'+stats.tries+'题，待复习'+stats.wrong+'题。':''
+   const summary=progress+'你已学完'+stats.done+'节。'+review+plan.reason+'建议听《'+lesson.title+'》第'+(index+1)+'节，'+lesson.slides[index].title+'。'
+   message(q,'student')
+   render({mode:'notice',ids:[],text:summary,plan},fromVoice)
+   return true
+ }
  async function ask(q,fromVoice=false){
    if(!active||!q.trim())return
    cancel()
    if(!fromVoice){disarm();live?.discard()}
+   restoreAnswer=null;lastMiss=0
+   if(quiz.handle(q)||planCommand(q,fromVoice))return
    if(player.handle(q)){
      disarm()
      if(live)liveStatus('正在聆听 · 可随时插问')

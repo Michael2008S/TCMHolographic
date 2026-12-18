@@ -52,11 +52,11 @@
     <div id="content" aria-live="polite"></div>
   </div>
   <section id="classroom" hidden>
-    <div class="sectionHead"><h2><i data-icon="sparkle"></i><span id="teacherLabel">AI 教师</span></h2><button id="clearClass">清空</button><button id="exitClass">回到课程 ↗</button></div>
+    <div class="sectionHead"><h2><i data-icon="sparkle"></i><span id="teacherLabel">AI 教师</span></h2><button id="openLearning">学习中心</button><button id="clearClass" title="清空当前对话，保留学习记录">清空</button><button id="exitClass">回到课程 ↗</button></div>
     <div id="studio">
       <div id="livePanel" hidden>
         <div class="liveBar"><button id="liveToggle" aria-pressed="false"><i data-icon="mic"></i><span>开启实时对话</span></button><label><input id="autoResume" type="checkbox" checked> 答完续讲</label></div>
-        <div id="liveStatus" role="status">开启后持续听写，停顿即发送给本机教师。建议戴耳机。</div>
+        <div class="liveSignal"><div id="micLevel" hidden aria-hidden="true"><i></i></div><div id="liveStatus" role="status">开启后持续听写，停顿即发送给本机教师。建议戴耳机。</div><button hidden id="barge" title="立即停止讲课或回答，继续聆听">打断</button></div>
       </div>
       <div class="audioTools">
         <button id="autoRead" aria-pressed="false" title="自动朗读问答回复">朗读回答</button>
@@ -65,8 +65,9 @@
         <button id="voiceStop" hidden>停读</button>
       </div>
       <div class="program">
-        <div class="programTitle"><strong>自动讲课</strong><label><input type="checkbox" id="silent"> 仅字幕</label></div>
+        <div class="programTitle"><strong>自动讲课</strong><button id="startQuiz">随堂测验</button><label><input type="checkbox" id="silent"> 仅字幕</label></div>
         <div class="programPick"><select id="lectureList" aria-label="选择专题"></select><button id="lecturePlay">开始讲课</button></div>
+        <button id="lastLesson" hidden></button>
         <div id="lectureDeck" hidden>
           <div id="bookmark" hidden></div>
           <div id="lectureSteps" aria-label="课程进度"></div>
@@ -80,6 +81,7 @@
       <p id="lectureText" aria-live="polite"></p>
       <div class="lectureLinks"><button id="lectureRepeat">重讲本节</button><button id="interrupt">插问老师 →</button></div>
     </div>
+    <section id="quizPanel" aria-label="随堂测验" hidden></section>
     <div id="transcript" role="log" aria-live="polite"></div>
   </section>
   <div id="askBox">
@@ -92,6 +94,13 @@
 </aside>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-icon="close" title="关闭"></button></div><div id="detail"></div></dialog>
+<dialog id="learning" aria-labelledby="learnTitle">
+  <div class="dialogHead"><h2 id="learnTitle">学习中心</h2><button id="closeLearning" data-icon="close" aria-label="关闭学习中心"></button></div>
+  <div id="learnStats"></div>
+  <div class="learnTabs"><button data-tab="path">学习进度</button><button data-tab="missed">错题复习</button><button data-tab="settings">教学偏好</button></div>
+  <div id="learnBody"></div>
+  <p id="learnStorage"></p>
+</dialog>
 <noscript>请启用 JavaScript 以查看三维图谱。</noscript>
 <!--LICENSE-->
 <script>/*JS*/</script>

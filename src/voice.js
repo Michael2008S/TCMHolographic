@@ -190,5 +190,10 @@ export function initVoice({interrupt,toast}){
      unavailable()
    }
  }
- return {stop,speak,stopMic,get speaking(){return !!utterance},get spoken(){return utterance?.text||''},get index(){return task?.index||0}}
+ function bookmark(){
+   if(!task)return null
+   const saved={...task}
+   return ()=>speak(saved.text,{...saved,start:saved.index})
+ }
+ return {stop,speak,stopMic,bookmark,get speaking(){return !!utterance},get spoken(){return utterance?.text||''},get index(){return task?.index||0}}
 }
