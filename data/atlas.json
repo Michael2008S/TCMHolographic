@@ -1,5 +1,5 @@
 {
- "sha256": "7f75a33a69b02fcefcd77d8cdfae4e9c2ee0ee09467e194455772322537dce6c",
+ "sha256": "77329532e02ee7172b7c779ed4f7c32761bcc582232288720d475eaefb7a22a8",
  "groups": {
   "heart": {
    "offset": 0,
@@ -1194,22 +1194,22 @@
   },
   "brain": {
    "offset": 2588712,
-   "vertices": 66899,
-   "indices": 403524,
+   "vertices": 68965,
+   "indices": 415644,
    "items": [
     [
      "FJ1732",
      "FMA72670",
      "Left angular gyrus",
-     1172,
-     2364
+     1212,
+     2438
     ],
     [
      "FJ1733",
      "FMA72669",
      "Right angular gyrus",
-     1164,
-     2346
+     1217,
+     2452
     ],
     [
      "FJ1738",
@@ -1222,15 +1222,15 @@
      "FJ1739",
      "FMA72718",
      "Left cingulate gyrus",
-     855,
-     1714
+     893,
+     1788
     ],
     [
      "FJ1740",
      "FMA72717",
      "Right cingulate gyrus",
-     874,
-     1752
+     895,
+     1792
     ],
     [
      "FJ1743",
@@ -1243,64 +1243,64 @@
      "FJ1744",
      "FMA72658",
      "Left inferior frontal gyrus",
-     1147,
-     2312
+     1156,
+     2332
     ],
     [
      "FJ1745",
      "FMA72657",
      "Right inferior frontal gyrus",
-     1111,
-     2240
+     1132,
+     2272
     ],
     [
      "FJ1746",
      "FMA72688",
      "Left inferior temporal gyrus",
-     933,
-     1880
+     951,
+     1906
     ],
     [
      "FJ1747",
      "FMA72687",
      "Right inferior temporal gyrus",
-     954,
-     1916
+     984,
+     1980
     ],
     [
      "FJ1748",
      "FMA72978",
      "Left insula",
-     767,
-     1554
+     799,
+     1614
     ],
     [
      "FJ1749",
      "FMA72977",
      "Right insula",
-     783,
-     1576
+     784,
+     1580
     ],
     [
      "FJ1750",
      "FMA72907",
      "Left internal capsule",
-     1305,
-     2726
+     1394,
+     2920
     ],
     [
      "FJ1751",
      "FMA72906",
      "Right internal capsule",
-     1325,
-     2792
+     1387,
+     2902
     ],
     [
      "FJ1758",
      "FMA260794",
      "White matter of left cerebral hemisphere",
-     7952,
-     16096
+     8204,
+     16606
     ],
     [
      "FJ1759",
@@ -1313,8 +1313,8 @@
      "FJ1760",
      "FMA62008",
      "Hypothalamus",
-     214,
-     446
+     226,
+     468
     ],
     [
      "FJ1762",
@@ -1327,22 +1327,22 @@
      "FJ1769",
      "FMA62004",
      "Medulla oblongata",
-     640,
-     1354
+     675,
+     1376
     ],
     [
      "FJ1770",
      "FMA61993",
      "Midbrain",
-     397,
-     830
+     426,
+     896
     ],
     [
      "FJ1775",
      "FMA67943",
      "Pons",
-     888,
-     1942
+     927,
+     2056
     ],
     [
      "FJ1779",
@@ -1362,22 +1362,22 @@
      "FJ1781",
      "FMA67944",
      "Cerebellum",
-     3042,
-     6430
+     3227,
+     6766
     ],
     [
      "FJ1783",
      "FMA72690",
      "Left fusiform gyrus",
-     540,
-     1082
+     546,
+     1094
     ],
     [
      "FJ1784",
      "FMA72689",
      "Right fusiform gyrus",
-     541,
-     1086
+     527,
+     1054
     ],
     [
      "FJ1785",
@@ -1397,43 +1397,43 @@
      "FJ1787",
      "FMA72656",
      "Left middle frontal gyrus",
-     1184,
-     2380
+     1204,
+     2422
     ],
     [
      "FJ1788",
      "FMA72655",
      "Right middle frontal gyrus",
-     1142,
-     2294
+     1189,
+     2396
     ],
     [
      "FJ1789",
      "FMA72686",
      "Left middle temporal gyrus",
-     974,
-     1952
+     993,
+     1988
     ],
     [
      "FJ1790",
      "FMA72685",
      "Right middle temporal gyrus",
-     957,
-     1928
+     969,
+     1938
     ],
     [
      "FJ1791",
      "FMA72976",
      "Left occipital lobe",
-     1407,
-     2834
+     1456,
+     2930
     ],
     [
      "FJ1792",
      "FMA72975",
      "Right occipital lobe",
-     1423,
-     2862
+     1470,
+     2950
     ],
     [
      "FJ1795",
@@ -1446,36 +1446,36 @@
      "FJ1797",
      "FMA72666",
      "Left postcentral gyrus",
-     1314,
-     2640
+     1333,
+     2674
     ],
     [
      "FJ1798",
      "FMA72665",
      "Right postcentral gyrus",
-     1332,
-     2670
+     1355,
+     2712
     ],
     [
      "FJ1800",
      "FMA72662",
      "Left precentral gyrus",
-     1439,
-     2898
+     1475,
+     2968
     ],
     [
      "FJ1801",
      "FMA72661",
      "Right precentral gyrus",
-     1479,
-     2978
+     1513,
+     3048
     ],
     [
      "FJ1806",
      "FMA260791",
      "White matter of right cerebral hemisphere",
-     8183,
-     16578
+     8449,
+     17116
     ],
     [
      "FJ1807",
@@ -1488,8 +1488,8 @@
      "FJ1808",
      "FMA62008",
      "Hypothalamus",
-     196,
-     408
+     204,
+     428
     ],
     [
      "FJ1810",
@@ -1502,15 +1502,15 @@
      "FJ1817",
      "FMA61993",
      "Midbrain",
-     389,
-     818
+     414,
+     880
     ],
     [
      "FJ1822",
      "FMA67943",
      "Pons",
-     900,
-     1976
+     922,
+     2032
     ],
     [
      "FJ1826",
@@ -1530,63 +1530,63 @@
      "FJ1830",
      "FMA67944",
      "Cerebellum",
-     3042,
-     6406
+     3204,
+     6676
     ],
     [
      "FJ1831",
      "FMA62004",
      "Medulla oblongata",
-     579,
-     1242
+     654,
+     1392
     ],
     [
      "FJ1833",
      "FMA72654",
      "Left superior frontal gyrus",
-     2399,
-     4826
+     2425,
+     4880
     ],
     [
      "FJ1834",
      "FMA72653",
      "Right superior frontal gyrus",
-     2410,
-     4826
+     2471,
+     4968
     ],
     [
      "FJ1835",
      "FMA72672",
      "Left superior parietal lobule",
-     1746,
-     3522
+     1786,
+     3600
     ],
     [
      "FJ1836",
      "FMA72671",
      "Right superior parietal lobule",
-     1784,
-     3604
+     1850,
+     3720
     ],
     [
      "FJ1841",
      "FMA72668",
      "Left supramarginal gyrus",
-     745,
-     1496
+     772,
+     1554
     ],
     [
      "FJ1842",
      "FMA72667",
      "Right supramarginal gyrus",
-     751,
-     1506
+     775,
+     1558
     ]
    ],
-   "facesOffset": 2990108
+   "facesOffset": 3002504
   },
   "spleen": {
-   "offset": 4604204,
+   "offset": 4665080,
    "vertices": 689,
    "indices": 3990,
    "items": [
@@ -1598,10 +1598,10 @@
      1330
     ]
    ],
-   "facesOffset": 4608340
+   "facesOffset": 4669216
   },
   "nerves": {
-   "offset": 4624300,
+   "offset": 4685176,
    "vertices": 10054,
    "indices": 57870,
    "items": [
@@ -1676,10 +1676,10 @@
      2378
     ]
    ],
-   "facesOffset": 4684624
+   "facesOffset": 4745500
   },
   "diaphragm": {
-   "offset": 4916104,
+   "offset": 4976980,
    "vertices": 27914,
    "indices": 168096,
    "items": [
@@ -1691,10 +1691,10 @@
      56032
     ]
    ],
-   "facesOffset": 5083588
+   "facesOffset": 5144464
   },
   "torso": {
-   "offset": 5755972,
+   "offset": 5816848,
    "vertices": 79692,
    "indices": 501318,
    "items": [
@@ -1769,10 +1769,10 @@
      5944
     ]
    ],
-   "facesOffset": 6234124
+   "facesOffset": 6295000
   },
   "upper": {
-   "offset": 8239396,
+   "offset": 8300272,
    "vertices": 12350,
    "indices": 72498,
    "items": [
@@ -1903,10 +1903,10 @@
      1402
     ]
    ],
-   "facesOffset": 8313496
+   "facesOffset": 8374372
   },
   "lower": {
-   "offset": 8603488,
+   "offset": 8664364,
    "vertices": 27415,
    "indices": 165648,
    "items": [
@@ -2023,10 +2023,10 @@
      3886
     ]
    ],
-   "facesOffset": 8767980
+   "facesOffset": 8828856
   },
   "pelvis": {
-   "offset": 9430572,
+   "offset": 9491448,
    "vertices": 21006,
    "indices": 128766,
    "items": [
@@ -2101,10 +2101,10 @@
      6670
     ]
    ],
-   "facesOffset": 9556608
+   "facesOffset": 9617484
   },
   "arms": {
-   "offset": 10071672,
+   "offset": 10132548,
    "vertices": 4948,
    "indices": 28104,
    "items": [
@@ -2151,10 +2151,10 @@
      834
     ]
    ],
-   "facesOffset": 10101360
+   "facesOffset": 10162236
   },
   "legs": {
-   "offset": 10213776,
+   "offset": 10274652,
    "vertices": 6273,
    "indices": 37068,
    "items": [
@@ -2215,10 +2215,2252 @@
      1616
     ]
    ],
-   "facesOffset": 10251416
+   "facesOffset": 10312292
+  },
+  "skull": {
+   "offset": 10460564,
+   "vertices": 34260,
+   "indices": 205452,
+   "items": [
+    [
+     "FJ3199",
+     "FMA52740",
+     "Ethmoid",
+     3597,
+     7456
+    ],
+    [
+     "FJ3200",
+     "FMA52734",
+     "Frontal bone",
+     4508,
+     9112
+    ],
+    [
+     "FJ3263",
+     "FMA54738",
+     "Left inferior nasal concha",
+     482,
+     738
+    ],
+    [
+     "FJ3265",
+     "FMA53646",
+     "Left lacrimal bone",
+     366,
+     640
+    ],
+    [
+     "FJ3269",
+     "FMA53650",
+     "Left maxilla",
+     1685,
+     3416
+    ],
+    [
+     "FJ3272",
+     "FMA53648",
+     "Left nasal bone",
+     263,
+     438
+    ],
+    [
+     "FJ3273",
+     "FMA53656",
+     "Left palatine bone",
+     667,
+     1346
+    ],
+    [
+     "FJ3274",
+     "FMA52789",
+     "Left parietal bone",
+     3347,
+     6784
+    ],
+    [
+     "FJ3281",
+     "FMA52739",
+     "Left temporal bone",
+     1808,
+     3634
+    ],
+    [
+     "FJ3287",
+     "FMA52893",
+     "Left zygomatic bone",
+     471,
+     954
+    ],
+    [
+     "FJ3309",
+     "FMA52735",
+     "Occipital bone",
+     4001,
+     8068
+    ],
+    [
+     "FJ3369",
+     "FMA54737",
+     "Right inferior nasal concha",
+     572,
+     714
+    ],
+    [
+     "FJ3371",
+     "FMA53645",
+     "Right lacrimal bone",
+     401,
+     702
+    ],
+    [
+     "FJ3375",
+     "FMA53649",
+     "Right maxilla",
+     1690,
+     3438
+    ],
+    [
+     "FJ3378",
+     "FMA53647",
+     "Right nasal bone",
+     265,
+     416
+    ],
+    [
+     "FJ3379",
+     "FMA53655",
+     "Right palatine bone",
+     600,
+     1202
+    ],
+    [
+     "FJ3380",
+     "FMA52788",
+     "Right parietal bone",
+     3386,
+     6866
+    ],
+    [
+     "FJ3386",
+     "FMA52738",
+     "Right temporal bone",
+     1781,
+     3586
+    ],
+    [
+     "FJ3392",
+     "FMA52892",
+     "Right zygomatic bone",
+     512,
+     1024
+    ],
+    [
+     "FJ3394",
+     "FMA52736",
+     "Sphenoid bone",
+     2860,
+     5798
+    ],
+    [
+     "FJ3395",
+     "FMA9710",
+     "Vomer",
+     998,
+     2152
+    ]
+   ],
+   "facesOffset": 10666124
+  },
+  "jaw": {
+   "offset": 11487932,
+   "vertices": 2250,
+   "indices": 13542,
+   "items": [
+    [
+     "FJ3289",
+     "FMA52748",
+     "Mandible",
+     2250,
+     4514
+    ]
+   ],
+   "facesOffset": 11501432
+  },
+  "eyes": {
+   "offset": 11555600,
+   "vertices": 38015,
+   "indices": 228132,
+   "items": [
+    [
+     "FJ1317",
+     "FMA58272",
+     "Left sclera",
+     19031,
+     38078
+    ],
+    [
+     "FJ1368",
+     "FMA58271",
+     "Right sclera",
+     18984,
+     37966
+    ]
+   ],
+   "facesOffset": 11783692
+  },
+  "iris": {
+   "offset": 12696220,
+   "vertices": 2662,
+   "indices": 16092,
+   "items": [
+    [
+     "FJ1297",
+     "FMA58237",
+     "Left iris",
+     1335,
+     2690
+    ],
+    [
+     "FJ1348",
+     "FMA58236",
+     "Right iris",
+     1327,
+     2674
+    ]
+   ],
+   "facesOffset": 12712192
+  },
+  "ocular": {
+   "offset": 12776560,
+   "vertices": 20214,
+   "indices": 121344,
+   "items": [
+    [
+     "FJ1294",
+     "FMA49051",
+     "Left inferior oblique",
+     1076,
+     2152
+    ],
+    [
+     "FJ1295",
+     "FMA49047",
+     "Left inferior rectus",
+     1607,
+     3214
+    ],
+    [
+     "FJ1304",
+     "FMA49055",
+     "Left lateral rectus",
+     1447,
+     2898
+    ],
+    [
+     "FJ1306",
+     "FMA49049",
+     "Left levator palpebrae superioris",
+     1976,
+     3952
+    ],
+    [
+     "FJ1308",
+     "FMA49057",
+     "Left medial rectus",
+     1166,
+     2332
+    ],
+    [
+     "FJ1322",
+     "FMA49053",
+     "Left superior oblique",
+     1617,
+     3244
+    ],
+    [
+     "FJ1323",
+     "FMA49045",
+     "Left superior rectus",
+     1246,
+     2496
+    ],
+    [
+     "FJ1345",
+     "FMA49050",
+     "Right inferior oblique",
+     1082,
+     2166
+    ],
+    [
+     "FJ1346",
+     "FMA49046",
+     "Right inferior rectus",
+     1591,
+     3180
+    ],
+    [
+     "FJ1355",
+     "FMA49054",
+     "Right lateral rectus",
+     1478,
+     2956
+    ],
+    [
+     "FJ1357",
+     "FMA49048",
+     "Right levator palpebrae superioris",
+     1951,
+     3904
+    ],
+    [
+     "FJ1359",
+     "FMA49056",
+     "Right medial rectus",
+     1152,
+     2302
+    ],
+    [
+     "FJ1373",
+     "FMA49052",
+     "Right superior oblique",
+     1606,
+     3214
+    ],
+    [
+     "FJ1374",
+     "FMA49044",
+     "Right superior rectus",
+     1219,
+     2438
+    ]
+   ],
+   "facesOffset": 12897844
+  },
+  "orbital": {
+   "offset": 13383220,
+   "vertices": 12070,
+   "indices": 66546,
+   "items": [
+    [
+     "FJ1283",
+     "FMA52677",
+     "Left anterior ethmoidal nerve",
+     169,
+     290
+    ],
+    [
+     "FJ1290",
+     "FMA52640",
+     "Left frontal nerve",
+     631,
+     1258
+    ],
+    [
+     "FJ1293",
+     "FMA52577",
+     "Inferior branch of left oculomotor nerve",
+     677,
+     1354
+    ],
+    [
+     "FJ1296",
+     "FMA52699",
+     "Left infratrochlear nerve",
+     138,
+     250
+    ],
+    [
+     "FJ1300",
+     "FMA52630",
+     "Left lacrimal nerve",
+     735,
+     1478
+    ],
+    [
+     "FJ1310",
+     "FMA52670",
+     "Left nasociliary nerve",
+     503,
+     834
+    ],
+    [
+     "FJ1311",
+     "FMA52674",
+     "Communicating branch of left nasociliary nerve with left ciliary ganglion",
+     164,
+     230
+    ],
+    [
+     "FJ1315",
+     "FMA52716",
+     "Left posterior ethmoidal nerve",
+     151,
+     222
+    ],
+    [
+     "FJ1318",
+     "FMA82735",
+     "Left long ciliary nerve",
+     202,
+     294
+    ],
+    [
+     "FJ1321",
+     "FMA52575",
+     "Superior branch of left oculomotor nerve",
+     611,
+     810
+    ],
+    [
+     "FJ1325",
+     "FMA52657",
+     "Left supra-orbital nerve",
+     1085,
+     2170
+    ],
+    [
+     "FJ1326",
+     "FMA52644",
+     "Left supratrochlear nerve",
+     984,
+     1964
+    ],
+    [
+     "FJ1333",
+     "FMA52676",
+     "Right anterior ethmoidal nerve",
+     154,
+     236
+    ],
+    [
+     "FJ1341",
+     "FMA52639",
+     "Right frontal nerve",
+     631,
+     1258
+    ],
+    [
+     "FJ1344",
+     "FMA52576",
+     "Inferior branch of right oculomotor nerve",
+     651,
+     1304
+    ],
+    [
+     "FJ1347",
+     "FMA52698",
+     "Right infratrochlear nerve",
+     166,
+     250
+    ],
+    [
+     "FJ1351",
+     "FMA52629",
+     "Right lacrimal nerve",
+     729,
+     1454
+    ],
+    [
+     "FJ1361",
+     "FMA52669",
+     "Right nasociliary nerve",
+     507,
+     786
+    ],
+    [
+     "FJ1362",
+     "FMA52673",
+     "Communicating branch of right nasociliary nerve with right ciliary ganglion",
+     181,
+     240
+    ],
+    [
+     "FJ1366",
+     "FMA52715",
+     "Right posterior ethmoidal nerve",
+     142,
+     200
+    ],
+    [
+     "FJ1369",
+     "FMA82734",
+     "Right long ciliary nerve",
+     211,
+     332
+    ],
+    [
+     "FJ1372",
+     "FMA52574",
+     "Superior branch of right oculomotor nerve",
+     593,
+     848
+    ],
+    [
+     "FJ1376",
+     "FMA52656",
+     "Right supra-orbital nerve",
+     1067,
+     2144
+    ],
+    [
+     "FJ1377",
+     "FMA52643",
+     "Right supratrochlear nerve",
+     988,
+     1976
+    ]
+   ],
+   "facesOffset": 13455640
+  },
+  "hands": {
+   "offset": 13721824,
+   "vertices": 12331,
+   "indices": 59844,
+   "items": [
+    [
+     "FJ3183",
+     "FMA23953",
+     "Distal phalanx of left index finger",
+     204,
+     328
+    ],
+    [
+     "FJ3184",
+     "FMA23959",
+     "Distal phalanx of left little finger",
+     154,
+     198
+    ],
+    [
+     "FJ3186",
+     "FMA23955",
+     "Distal phalanx of left middle finger",
+     173,
+     266
+    ],
+    [
+     "FJ3187",
+     "FMA23957",
+     "Distal phalanx of left ring finger",
+     140,
+     196
+    ],
+    [
+     "FJ3188",
+     "FMA23951",
+     "Distal phalanx of left thumb",
+     189,
+     270
+    ],
+    [
+     "FJ3193",
+     "FMA24460",
+     "Distal phalanx of right index finger",
+     188,
+     210
+    ],
+    [
+     "FJ3194",
+     "FMA24463",
+     "Distal phalanx of right little finger",
+     140,
+     188
+    ],
+    [
+     "FJ3196",
+     "FMA24461",
+     "Distal phalanx of right middle finger",
+     143,
+     174
+    ],
+    [
+     "FJ3197",
+     "FMA24462",
+     "Distal phalanx of right ring finger",
+     114,
+     112
+    ],
+    [
+     "FJ3198",
+     "FMA24459",
+     "Distal phalanx of right thumb",
+     187,
+     240
+    ],
+    [
+     "FJ3240",
+     "FMA24465",
+     "Left first metacarpal bone",
+     304,
+     578
+    ],
+    [
+     "FJ3243",
+     "FMA24467",
+     "Left second metacarpal bone",
+     420,
+     774
+    ],
+    [
+     "FJ3246",
+     "FMA24469",
+     "Left third metacarpal bone",
+     392,
+     708
+    ],
+    [
+     "FJ3249",
+     "FMA24471",
+     "Left fourth metacarpal bone",
+     316,
+     528
+    ],
+    [
+     "FJ3252",
+     "FMA24473",
+     "Left fifth metacarpal bone",
+     282,
+     500
+    ],
+    [
+     "FJ3257",
+     "FMA24447",
+     "Left capitate",
+     237,
+     402
+    ],
+    [
+     "FJ3261",
+     "FMA24449",
+     "Left hamate",
+     280,
+     452
+    ],
+    [
+     "FJ3268",
+     "FMA24438",
+     "Left lunate",
+     187,
+     314
+    ],
+    [
+     "FJ3276",
+     "FMA24442",
+     "Left pisiform",
+     116,
+     210
+    ],
+    [
+     "FJ3278",
+     "FMA24436",
+     "Left scaphoid",
+     176,
+     312
+    ],
+    [
+     "FJ3283",
+     "FMA24444",
+     "Left trapezium",
+     226,
+     356
+    ],
+    [
+     "FJ3284",
+     "FMA24445",
+     "Left trapezoid",
+     279,
+     398
+    ],
+    [
+     "FJ3285",
+     "FMA24440",
+     "Left triquetral",
+     180,
+     304
+    ],
+    [
+     "FJ3291",
+     "FMA23942",
+     "Middle phalanx of left ring finger",
+     216,
+     340
+    ],
+    [
+     "FJ3292",
+     "FMA24457",
+     "Middle phalanx of right ring finger",
+     219,
+     316
+    ],
+    [
+     "FJ3296",
+     "FMA23938",
+     "Middle phalanx of left index finger",
+     188,
+     306
+    ],
+    [
+     "FJ3297",
+     "FMA23944",
+     "Middle phalanx of left little finger",
+     192,
+     254
+    ],
+    [
+     "FJ3299",
+     "FMA23940",
+     "Middle phalanx of left middle finger",
+     229,
+     384
+    ],
+    [
+     "FJ3303",
+     "FMA24455",
+     "Middle phalanx of right index finger",
+     190,
+     264
+    ],
+    [
+     "FJ3304",
+     "FMA24458",
+     "Middle phalanx of right little finger",
+     169,
+     208
+    ],
+    [
+     "FJ3306",
+     "FMA24456",
+     "Middle phalanx of right middle finger",
+     227,
+     342
+    ],
+    [
+     "FJ3313",
+     "FMA71915",
+     "Proximal phalanx of left index finger",
+     222,
+     392
+    ],
+    [
+     "FJ3314",
+     "FMA66791",
+     "Proximal phalanx of left little finger",
+     164,
+     274
+    ],
+    [
+     "FJ3316",
+     "FMA71908",
+     "Proximal phalanx of left middle finger",
+     264,
+     460
+    ],
+    [
+     "FJ3317",
+     "FMA71916",
+     "Proximal phalanx of left ring finger",
+     205,
+     376
+    ],
+    [
+     "FJ3318",
+     "FMA65470",
+     "Proximal phalanx of left thumb",
+     202,
+     346
+    ],
+    [
+     "FJ3322",
+     "FMA24451",
+     "Proximal phalanx of right index finger",
+     226,
+     386
+    ],
+    [
+     "FJ3323",
+     "FMA24454",
+     "Proximal phalanx of right little finger",
+     187,
+     314
+    ],
+    [
+     "FJ3325",
+     "FMA24452",
+     "Proximal phalanx of right middle finger",
+     271,
+     458
+    ],
+    [
+     "FJ3326",
+     "FMA24453",
+     "Proximal phalanx of right ring finger",
+     209,
+     376
+    ],
+    [
+     "FJ3327",
+     "FMA24450",
+     "Proximal phalanx of right thumb",
+     197,
+     318
+    ],
+    [
+     "FJ3350",
+     "FMA24464",
+     "Right first metacarpal bone",
+     307,
+     566
+    ],
+    [
+     "FJ3352",
+     "FMA24466",
+     "Right second metacarpal bone",
+     418,
+     748
+    ],
+    [
+     "FJ3354",
+     "FMA24468",
+     "Right third metacarpal bone",
+     404,
+     702
+    ],
+    [
+     "FJ3356",
+     "FMA24470",
+     "Right fourth metacarpal bone",
+     340,
+     536
+    ],
+    [
+     "FJ3358",
+     "FMA24472",
+     "Right fifth metacarpal bone",
+     279,
+     506
+    ],
+    [
+     "FJ3361",
+     "FMA24446",
+     "Right capitate",
+     256,
+     428
+    ],
+    [
+     "FJ3367",
+     "FMA24448",
+     "Right hamate",
+     335,
+     522
+    ],
+    [
+     "FJ3374",
+     "FMA24437",
+     "Right lunate",
+     196,
+     332
+    ],
+    [
+     "FJ3382",
+     "FMA24441",
+     "Right pisiform",
+     110,
+     190
+    ],
+    [
+     "FJ3383",
+     "FMA24435",
+     "Right scaphoid",
+     195,
+     322
+    ],
+    [
+     "FJ3388",
+     "FMA24443",
+     "Right trapezium",
+     277,
+     434
+    ],
+    [
+     "FJ3389",
+     "FMA23725",
+     "Right trapezoid",
+     271,
+     360
+    ],
+    [
+     "FJ3390",
+     "FMA24439",
+     "Right triquetral",
+     139,
+     170
+    ]
+   ],
+   "facesOffset": 13795812
+  },
+  "feet": {
+   "offset": 14035188,
+   "vertices": 18064,
+   "indices": 90786,
+   "items": [
+    [
+     "FJ3179",
+     "FMA32653",
+     "Distal phalanx of left second toe",
+     169,
+     240
+    ],
+    [
+     "FJ3180",
+     "FMA32655",
+     "Distal phalanx of left third toe",
+     188,
+     336
+    ],
+    [
+     "FJ3181",
+     "FMA32657",
+     "Distal phalanx of left fourth toe",
+     146,
+     226
+    ],
+    [
+     "FJ3182",
+     "FMA32651",
+     "Distal phalanx of left big toe",
+     256,
+     378
+    ],
+    [
+     "FJ3185",
+     "FMA32659",
+     "Distal phalanx of left little toe",
+     160,
+     220
+    ],
+    [
+     "FJ3189",
+     "FMA32652",
+     "Distal phalanx of right second toe",
+     170,
+     200
+    ],
+    [
+     "FJ3190",
+     "FMA32654",
+     "Distal phalanx of right third toe",
+     162,
+     260
+    ],
+    [
+     "FJ3191",
+     "FMA32656",
+     "Distal phalanx of right fourth toe",
+     144,
+     244
+    ],
+    [
+     "FJ3192",
+     "FMA32650",
+     "Distal phalanx of right big toe",
+     289,
+     440
+    ],
+    [
+     "FJ3195",
+     "FMA32658",
+     "Distal phalanx of right little toe",
+     178,
+     210
+    ],
+    [
+     "FJ3241",
+     "FMA24508",
+     "Left first metatarsal bone",
+     614,
+     1172
+    ],
+    [
+     "FJ3244",
+     "FMA24510",
+     "Left second metatarsal bone",
+     487,
+     774
+    ],
+    [
+     "FJ3247",
+     "FMA24512",
+     "Left third metatarsal bone",
+     429,
+     742
+    ],
+    [
+     "FJ3250",
+     "FMA24514",
+     "Left fourth metatarsal bone",
+     437,
+     772
+    ],
+    [
+     "FJ3253",
+     "FMA24516",
+     "Left fifth metatarsal bone",
+     447,
+     864
+    ],
+    [
+     "FJ3256",
+     "FMA24498",
+     "Left calcaneus",
+     719,
+     1288
+    ],
+    [
+     "FJ3258",
+     "FMA24529",
+     "Left cuboid bone",
+     494,
+     886
+    ],
+    [
+     "FJ3264",
+     "FMA24524",
+     "Left intermediate cuneiform bone",
+     305,
+     466
+    ],
+    [
+     "FJ3267",
+     "FMA24526",
+     "Left lateral cuneiform bone",
+     405,
+     680
+    ],
+    [
+     "FJ3271",
+     "FMA24522",
+     "Left medial cuneiform bone",
+     582,
+     996
+    ],
+    [
+     "FJ3280",
+     "FMA24483",
+     "Left talus",
+     776,
+     1356
+    ],
+    [
+     "FJ3293",
+     "FMA32643",
+     "Middle phalanx of left second toe",
+     197,
+     324
+    ],
+    [
+     "FJ3294",
+     "FMA32645",
+     "Middle phalanx of left third toe",
+     185,
+     294
+    ],
+    [
+     "FJ3295",
+     "FMA32647",
+     "Middle phalanx of left fourth toe",
+     183,
+     284
+    ],
+    [
+     "FJ3298",
+     "FMA230988",
+     "Middle phalanx of left little toe",
+     143,
+     226
+    ],
+    [
+     "FJ3300",
+     "FMA32642",
+     "Middle phalanx of right second toe",
+     192,
+     264
+    ],
+    [
+     "FJ3301",
+     "FMA32644",
+     "Middle phalanx of right third toe",
+     190,
+     292
+    ],
+    [
+     "FJ3302",
+     "FMA32646",
+     "Middle phalanx of right fourth toe",
+     220,
+     350
+    ],
+    [
+     "FJ3305",
+     "FMA230986",
+     "Middle phalanx of right little toe",
+     102,
+     136
+    ],
+    [
+     "FJ3307",
+     "FMA24501",
+     "Navicular bone of left foot",
+     459,
+     744
+    ],
+    [
+     "FJ3308",
+     "FMA24500",
+     "Navicular bone of right foot",
+     455,
+     716
+    ],
+    [
+     "FJ3310",
+     "FMA43253",
+     "Proximal phalanx of right big toe",
+     281,
+     486
+    ],
+    [
+     "FJ3311",
+     "FMA32637",
+     "Proximal phalanx of left third toe",
+     248,
+     408
+    ],
+    [
+     "FJ3312",
+     "FMA32639",
+     "Proximal phalanx of left fourth toe",
+     255,
+     438
+    ],
+    [
+     "FJ3315",
+     "FMA32641",
+     "Proximal phalanx of left little toe",
+     231,
+     396
+    ],
+    [
+     "FJ3319",
+     "FMA32634",
+     "Proximal phalanx of right second toe",
+     236,
+     414
+    ],
+    [
+     "FJ3320",
+     "FMA32636",
+     "Proximal phalanx of right third toe",
+     276,
+     422
+    ],
+    [
+     "FJ3321",
+     "FMA32638",
+     "Proximal phalanx of right fourth toe",
+     254,
+     438
+    ],
+    [
+     "FJ3324",
+     "FMA32640",
+     "Proximal phalanx of right little toe",
+     238,
+     406
+    ],
+    [
+     "FJ3328",
+     "FMA32635",
+     "Proximal phalanx of left second toe",
+     233,
+     380
+    ],
+    [
+     "FJ3329",
+     "FMA43254",
+     "Proximal phalanx of left big toe",
+     318,
+     516
+    ],
+    [
+     "FJ3351",
+     "FMA24507",
+     "Right first metatarsal bone",
+     602,
+     1122
+    ],
+    [
+     "FJ3353",
+     "FMA24509",
+     "Right second metatarsal bone",
+     515,
+     752
+    ],
+    [
+     "FJ3355",
+     "FMA24511",
+     "Right third metatarsal bone",
+     423,
+     700
+    ],
+    [
+     "FJ3357",
+     "FMA24513",
+     "Right fourth metatarsal bone",
+     397,
+     674
+    ],
+    [
+     "FJ3359",
+     "FMA24515",
+     "Right fifth metatarsal bone",
+     436,
+     794
+    ],
+    [
+     "FJ3360",
+     "FMA24497",
+     "Right calcaneus",
+     739,
+     1262
+    ],
+    [
+     "FJ3364",
+     "FMA24528",
+     "Right cuboid bone",
+     543,
+     932
+    ],
+    [
+     "FJ3370",
+     "FMA24523",
+     "Right intermediate cuneiform bone",
+     288,
+     450
+    ],
+    [
+     "FJ3373",
+     "FMA24525",
+     "Right lateral cuneiform bone",
+     395,
+     626
+    ],
+    [
+     "FJ3377",
+     "FMA24521",
+     "Right medial cuneiform bone",
+     615,
+     952
+    ],
+    [
+     "FJ3385",
+     "FMA24482",
+     "Right talus",
+     658,
+     1314
+    ]
+   ],
+   "facesOffset": 14143572
+  },
+  "palm": {
+   "offset": 14506716,
+   "vertices": 6705,
+   "indices": 20796,
+   "items": [
+    [
+     "FJ1466",
+     "FMA37396",
+     "Abductor digiti minimi of right hand",
+     625,
+     508
+    ],
+    [
+     "FJ1466M",
+     "FMA37397",
+     "Abductor digiti minimi of left hand",
+     620,
+     508
+    ],
+    [
+     "FJ1469",
+     "FMA37389",
+     "Left flexor pollicis brevis",
+     735,
+     714
+    ],
+    [
+     "FJ1469M",
+     "FMA37388",
+     "Right flexor pollicis brevis",
+     735,
+     714
+    ],
+    [
+     "FJ1470",
+     "FMA37398",
+     "Flexor digiti minimi brevis of right hand",
+     312,
+     328
+    ],
+    [
+     "FJ1470M",
+     "FMA37399",
+     "Flexor digiti minimi brevis of left hand",
+     312,
+     328
+    ],
+    [
+     "FJ1482",
+     "FMA37400",
+     "Opponens digiti minimi of right hand",
+     626,
+     484
+    ],
+    [
+     "FJ1482M",
+     "FMA37401",
+     "Opponens digiti minimi of left hand",
+     624,
+     484
+    ],
+    [
+     "FJ1483",
+     "FMA37386",
+     "Right abductor pollicis brevis",
+     713,
+     744
+    ],
+    [
+     "FJ1483M",
+     "FMA37387",
+     "Left abductor pollicis brevis",
+     711,
+     744
+    ],
+    [
+     "FJ1501",
+     "FMA37390",
+     "Right opponens pollicis",
+     346,
+     688
+    ],
+    [
+     "FJ1501M",
+     "FMA37391",
+     "Left opponens pollicis",
+     346,
+     688
+    ]
+   ],
+   "facesOffset": 14546948
+  },
+  "sole": {
+   "offset": 14630132,
+   "vertices": 12774,
+   "indices": 57684,
+   "items": [
+    [
+     "FJ1383",
+     "FMA37717",
+     "First lumbrical of right foot",
+     195,
+     388
+    ],
+    [
+     "FJ1383M",
+     "FMA37718",
+     "First lumbrical of left foot",
+     195,
+     388
+    ],
+    [
+     "FJ1384",
+     "FMA37745",
+     "First plantar interosseous of right foot",
+     563,
+     674
+    ],
+    [
+     "FJ1384M",
+     "FMA37746",
+     "First plantar interosseous of left foot",
+     561,
+     674
+    ],
+    [
+     "FJ1385",
+     "FMA37719",
+     "Second lumbrical of right foot",
+     266,
+     266
+    ],
+    [
+     "FJ1385M",
+     "FMA37720",
+     "Second lumbrical of left foot",
+     266,
+     266
+    ],
+    [
+     "FJ1386",
+     "FMA37743",
+     "Second plantar interosseous of right foot",
+     522,
+     632
+    ],
+    [
+     "FJ1386M",
+     "FMA37744",
+     "Second plantar interosseous of left foot",
+     522,
+     632
+    ],
+    [
+     "FJ1387",
+     "FMA37485",
+     "Third lumbrical of right foot",
+     508,
+     368
+    ],
+    [
+     "FJ1387M",
+     "FMA37486",
+     "Third lumbrical of left foot",
+     512,
+     368
+    ],
+    [
+     "FJ1388",
+     "FMA37741",
+     "Third plantar interosseous of right foot",
+     238,
+     480
+    ],
+    [
+     "FJ1388M",
+     "FMA37742",
+     "Third plantar interosseous of left foot",
+     238,
+     480
+    ],
+    [
+     "FJ1389",
+     "FMA37483",
+     "Fourth lumbrical of right foot",
+     410,
+     328
+    ],
+    [
+     "FJ1389M",
+     "FMA37484",
+     "Fourth lumbrical of left foot",
+     410,
+     328
+    ],
+    [
+     "FJ1390",
+     "FMA37463",
+     "Abductor digiti minimi of right foot",
+     488,
+     990
+    ],
+    [
+     "FJ1390M",
+     "FMA37464",
+     "Abductor digiti minimi of left foot",
+     488,
+     990
+    ],
+    [
+     "FJ1391",
+     "FMA37471",
+     "Flexor digiti minimi brevis of right foot",
+     311,
+     624
+    ],
+    [
+     "FJ1391M",
+     "FMA37472",
+     "Flexor digiti minimi brevis of left foot",
+     311,
+     624
+    ],
+    [
+     "FJ1399",
+     "FMA86034",
+     "Opponens digiti minimi of right foot",
+     267,
+     200
+    ],
+    [
+     "FJ1399M",
+     "FMA86035",
+     "Opponens digiti minimi of left foot",
+     267,
+     200
+    ],
+    [
+     "FJ1400",
+     "FMA37459",
+     "Right abductor hallucis",
+     445,
+     884
+    ],
+    [
+     "FJ1400M",
+     "FMA37460",
+     "Left abductor hallucis",
+     445,
+     884
+    ],
+    [
+     "FJ1407",
+     "FMA51144",
+     "Right extensor hallucis brevis",
+     459,
+     930
+    ],
+    [
+     "FJ1407M",
+     "FMA51145",
+     "Left extensor hallucis brevis",
+     459,
+     930
+    ],
+    [
+     "FJ1412",
+     "FMA37465",
+     "Right flexor accessorius",
+     718,
+     842
+    ],
+    [
+     "FJ1412M",
+     "FMA37466",
+     "Left flexor accessorius",
+     718,
+     842
+    ],
+    [
+     "FJ1413",
+     "FMA37461",
+     "Right flexor digitorum brevis",
+     996,
+     2008
+    ],
+    [
+     "FJ1413M",
+     "FMA37462",
+     "Left flexor digitorum brevis",
+     996,
+     2008
+    ]
+   ],
+   "facesOffset": 14706776
+  },
+  "forearm": {
+   "offset": 14937512,
+   "vertices": 42782,
+   "indices": 252168,
+   "items": [
+    [
+     "FJ1472",
+     "FMA38507",
+     "Right extensor carpi ulnaris",
+     704,
+     1350
+    ],
+    [
+     "FJ1472M",
+     "FMA38508",
+     "Left extensor carpi ulnaris",
+     705,
+     1350
+    ],
+    [
+     "FJ1475",
+     "FMA38470",
+     "Right flexor digitorum superficialis",
+     3560,
+     7168
+    ],
+    [
+     "FJ1475M",
+     "FMA38471",
+     "Left flexor digitorum superficialis",
+     3559,
+     7166
+    ],
+    [
+     "FJ1484",
+     "FMA38516",
+     "Right abductor pollicis longus",
+     767,
+     1560
+    ],
+    [
+     "FJ1484M",
+     "FMA38517",
+     "Left abductor pollicis longus",
+     768,
+     1562
+    ],
+    [
+     "FJ1487",
+     "FMA38486",
+     "Right brachioradialis",
+     2158,
+     4358
+    ],
+    [
+     "FJ1487M",
+     "FMA38487",
+     "Left brachioradialis",
+     2157,
+     4354
+    ],
+    [
+     "FJ1489",
+     "FMA38498",
+     "Right extensor carpi radialis brevis",
+     914,
+     1832
+    ],
+    [
+     "FJ1489M",
+     "FMA38499",
+     "Left extensor carpi radialis brevis",
+     914,
+     1832
+    ],
+    [
+     "FJ1490",
+     "FMA38495",
+     "Right extensor carpi radialis longus",
+     1088,
+     2194
+    ],
+    [
+     "FJ1490M",
+     "FMA38496",
+     "Left extensor carpi radialis longus",
+     1088,
+     2194
+    ],
+    [
+     "FJ1491",
+     "FMA38504",
+     "Right extensor digiti minimi",
+     641,
+     1280
+    ],
+    [
+     "FJ1491M",
+     "FMA38505",
+     "Left extensor digiti minimi",
+     641,
+     1280
+    ],
+    [
+     "FJ1492",
+     "FMA38501",
+     "Right extensor digitorum",
+     1880,
+     3800
+    ],
+    [
+     "FJ1492M",
+     "FMA38502",
+     "Left extensor digitorum",
+     1881,
+     3802
+    ],
+    [
+     "FJ1493",
+     "FMA38525",
+     "Right extensor indicis",
+     690,
+     720
+    ],
+    [
+     "FJ1493M",
+     "FMA38526",
+     "Left extensor indicis",
+     692,
+     720
+    ],
+    [
+     "FJ1494",
+     "FMA38519",
+     "Right extensor pollicis brevis",
+     435,
+     874
+    ],
+    [
+     "FJ1494M",
+     "FMA38520",
+     "Left extensor pollicis brevis",
+     435,
+     874
+    ],
+    [
+     "FJ1495",
+     "FMA38522",
+     "Right extensor pollicis longus",
+     549,
+     1114
+    ],
+    [
+     "FJ1495M",
+     "FMA38523",
+     "Left extensor pollicis longus",
+     548,
+     1110
+    ],
+    [
+     "FJ1496",
+     "FMA38460",
+     "Right flexor carpi radialis",
+     539,
+     1072
+    ],
+    [
+     "FJ1496M",
+     "FMA38461",
+     "Left flexor carpi radialis",
+     539,
+     1072
+    ],
+    [
+     "FJ1497",
+     "FMA38479",
+     "Right flexor digitorum profundus",
+     2101,
+     4222
+    ],
+    [
+     "FJ1497M",
+     "FMA38480",
+     "Left flexor digitorum profundus",
+     2100,
+     4220
+    ],
+    [
+     "FJ1498",
+     "FMA38482",
+     "Right flexor pollicis longus",
+     497,
+     1024
+    ],
+    [
+     "FJ1498M",
+     "FMA38484",
+     "Left flexor pollicis longus",
+     497,
+     1024
+    ],
+    [
+     "FJ1499",
+     "FMA38470",
+     "Right flexor digitorum superficialis",
+     636,
+     866
+    ],
+    [
+     "FJ1499M",
+     "FMA38471",
+     "Left flexor digitorum superficialis",
+     636,
+     866
+    ],
+    [
+     "FJ1502",
+     "FMA38463",
+     "Right palmaris longus",
+     2027,
+     4154
+    ],
+    [
+     "FJ1502M",
+     "FMA38464",
+     "Left palmaris longus",
+     2031,
+     4162
+    ],
+    [
+     "FJ1503",
+     "FMA38454",
+     "Right pronator quadratus",
+     516,
+     1048
+    ],
+    [
+     "FJ1503M",
+     "FMA38455",
+     "Left pronator quadratus",
+     517,
+     1050
+    ],
+    [
+     "FJ1505",
+     "FMA38513",
+     "Right supinator",
+     1203,
+     2420
+    ],
+    [
+     "FJ1505M",
+     "FMA38514",
+     "Left supinator",
+     1203,
+     2420
+    ],
+    [
+     "FJ1517",
+     "FMA38507",
+     "Right extensor carpi ulnaris",
+     483,
+     972
+    ],
+    [
+     "FJ1517M",
+     "FMA38508",
+     "Left extensor carpi ulnaris",
+     483,
+     970
+    ]
+   ],
+   "facesOffset": 15194204
+  },
+  "calf": {
+   "offset": 16202876,
+   "vertices": 27603,
+   "indices": 164868,
+   "items": [
+    [
+     "FJ1406",
+     "FMA22548",
+     "Right extensor digitorum longus",
+     1813,
+     3632
+    ],
+    [
+     "FJ1406M",
+     "FMA22549",
+     "Left extensor digitorum longus",
+     1813,
+     3632
+    ],
+    [
+     "FJ1408",
+     "FMA22546",
+     "Right extensor hallucis longus",
+     677,
+     1370
+    ],
+    [
+     "FJ1408M",
+     "FMA22547",
+     "Left extensor hallucis longus",
+     677,
+     1370
+    ],
+    [
+     "FJ1409",
+     "FMA22554",
+     "Right fibularis brevis",
+     680,
+     1372
+    ],
+    [
+     "FJ1409M",
+     "FMA22555",
+     "Left fibularis brevis",
+     680,
+     1372
+    ],
+    [
+     "FJ1410",
+     "FMA22552",
+     "Right fibularis longus",
+     1604,
+     3198
+    ],
+    [
+     "FJ1410M",
+     "FMA22553",
+     "Left fibularis longus",
+     1604,
+     3198
+    ],
+    [
+     "FJ1411",
+     "FMA22550",
+     "Right fibularis tertius",
+     457,
+     922
+    ],
+    [
+     "FJ1411M",
+     "FMA22551",
+     "Left fibularis tertius",
+     457,
+     922
+    ],
+    [
+     "FJ1414",
+     "FMA65016",
+     "Right flexor digitorum longus",
+     1708,
+     3446
+    ],
+    [
+     "FJ1414M",
+     "FMA65017",
+     "Left flexor digitorum longus",
+     1708,
+     3446
+    ],
+    [
+     "FJ1415",
+     "FMA65014",
+     "Right flexor hallucis longus",
+     1197,
+     2406
+    ],
+    [
+     "FJ1415M",
+     "FMA65015",
+     "Left flexor hallucis longus",
+     1197,
+     2406
+    ],
+    [
+     "FJ1429",
+     "FMA22560",
+     "Right plantaris",
+     1142,
+     2286
+    ],
+    [
+     "FJ1429M",
+     "FMA22561",
+     "Left plantaris",
+     1142,
+     2286
+    ],
+    [
+     "FJ1430",
+     "FMA22591",
+     "Right popliteus",
+     588,
+     858
+    ],
+    [
+     "FJ1430M",
+     "FMA22592",
+     "Left popliteus",
+     589,
+     858
+    ],
+    [
+     "FJ1437",
+     "FMA22558",
+     "Right soleus",
+     2067,
+     4134
+    ],
+    [
+     "FJ1437M",
+     "FMA22559",
+     "Left soleus",
+     2067,
+     4134
+    ],
+    [
+     "FJ1440",
+     "FMA65018",
+     "Right tibialis posterior",
+     1868,
+     3854
+    ],
+    [
+     "FJ1440M",
+     "FMA65019",
+     "Left tibialis posterior",
+     1868,
+     3854
+    ]
+   ],
+   "facesOffset": 16368496
+  },
+  "arteries": {
+   "offset": 17027968,
+   "vertices": 4920,
+   "indices": 27786,
+   "items": [
+    [
+     "FJ1931",
+     "FMA87217",
+     "Descending thoracic aorta",
+     1028,
+     2058
+    ],
+    [
+     "FJ1932",
+     "FMA3789",
+     "Abdominal aorta",
+     954,
+     1904
+    ],
+    [
+     "FJ2038",
+     "FMA14752",
+     "Right renal artery",
+     124,
+     206
+    ],
+    [
+     "FJ2046",
+     "FMA14753",
+     "Left renal artery",
+     166,
+     288
+    ],
+    [
+     "FJ3411",
+     "FMA3768",
+     "Arch of aorta",
+     381,
+     670
+    ],
+    [
+     "FJ3413",
+     "FMA3736",
+     "Ascending aorta",
+     229,
+     396
+    ],
+    [
+     "FJ3417",
+     "FMA3932",
+     "Brachiocephalic artery",
+     160,
+     262
+    ],
+    [
+     "FJ3464",
+     "FMA14766",
+     "Left common iliac artery",
+     128,
+     248
+    ],
+    [
+     "FJ3466",
+     "FMA18807",
+     "Left external iliac artery",
+     236,
+     462
+    ],
+    [
+     "FJ3479",
+     "FMA4694",
+     "Left subclavian artery",
+     362,
+     646
+    ],
+    [
+     "FJ3483",
+     "FMA4058",
+     "Left common carotid artery",
+     126,
+     170
+    ],
+    [
+     "FJ3564",
+     "FMA3941",
+     "Right common carotid artery",
+     448,
+     884
+    ],
+    [
+     "FJ3565",
+     "FMA14765",
+     "Right common iliac artery",
+     117,
+     220
+    ],
+    [
+     "FJ3567",
+     "FMA18806",
+     "Right external iliac artery",
+     214,
+     396
+    ],
+    [
+     "FJ3579",
+     "FMA3953",
+     "Right subclavian artery",
+     247,
+     452
+    ]
+   ],
+   "facesOffset": 17057488
+  },
+  "veins": {
+   "offset": 17168632,
+   "vertices": 3231,
+   "indices": 18066,
+   "items": [
+    [
+     "FJ3441",
+     "FMA10951",
+     "Inferior vena cava",
+     793,
+     1410
+    ],
+    [
+     "FJ3465",
+     "FMA21388",
+     "Left common iliac vein",
+     244,
+     430
+    ],
+    [
+     "FJ3482",
+     "FMA4761",
+     "Left brachiocephalic vein",
+     377,
+     748
+    ],
+    [
+     "FJ3485",
+     "FMA4762",
+     "Left internal jugular vein",
+     158,
+     280
+    ],
+    [
+     "FJ3566",
+     "FMA21387",
+     "Right common iliac vein",
+     199,
+     358
+    ],
+    [
+     "FJ3583",
+     "FMA4751",
+     "Right brachiocephalic vein",
+     275,
+     546
+    ],
+    [
+     "FJ3585",
+     "FMA4754",
+     "Right internal jugular vein",
+     153,
+     226
+    ],
+    [
+     "FJ3645",
+     "FMA4720",
+     "Superior vena cava",
+     318,
+     598
+    ],
+    [
+     "FJ3659",
+     "FMA10951",
+     "Inferior vena cava",
+     714,
+     1426
+    ]
+   ],
+   "facesOffset": 17188020
+  },
+  "armFlow": {
+   "offset": 17260284,
+   "vertices": 9683,
+   "indices": 63948,
+   "items": [
+    [
+     "FJ2219",
+     "FMA22692",
+     "Left brachial artery",
+     1243,
+     2520
+    ],
+    [
+     "FJ2242",
+     "FMA22734",
+     "Left radial artery",
+     1934,
+     4344
+    ],
+    [
+     "FJ2258",
+     "FMA22798",
+     "Left ulnar artery",
+     1745,
+     3960
+    ],
+    [
+     "FJ2271",
+     "FMA22691",
+     "Right brachial artery",
+     1146,
+     2310
+    ],
+    [
+     "FJ2294",
+     "FMA22733",
+     "Right radial artery",
+     1915,
+     4290
+    ],
+    [
+     "FJ2310",
+     "FMA22797",
+     "Right ulnar artery",
+     1700,
+     3892
+    ]
+   ],
+   "facesOffset": 17318384
+  },
+  "legFlow": {
+   "offset": 17574176,
+   "vertices": 753,
+   "indices": 4476,
+   "items": [
+    [
+     "FJ2074",
+     "FMA70250",
+     "Left femoral artery",
+     373,
+     740
+    ],
+    [
+     "FJ2143",
+     "FMA70249",
+     "Right femoral artery",
+     380,
+     752
+    ]
+   ],
+   "facesOffset": 17578696
   },
   "lungs": {
-   "offset": 10399688,
+   "offset": 17596600,
    "vertices": 6016,
    "indices": 35328,
    "items": [
@@ -2237,7 +4479,7 @@
      5888
     ]
    ],
-   "facesOffset": 10435784
+   "facesOffset": 17632696
   }
  }
 }

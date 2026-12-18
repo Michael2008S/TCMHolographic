@@ -1,5 +1,6 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
+import {retrieve} from './vector.mjs'
 import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
 const address='127.0.0.1:4176'
@@ -11,7 +12,7 @@ const html=model?raw.replace('<body>',native?'<body data-local-model="apple">':'
 let busy=false
 createServer(async(req,res)=>{
   if(req.headers.host!==address){res.writeHead(403);return res.end()}
-  if(model&&req.method==='POST'&&req.url==='/intent'){
+  if(model&&req.method==='POST'&&(req.url==='/intent'||(native&&req.url==='/nodes'))){
     const length=Number(req.headers['content-length'])
     if(req.headers.origin!=='http://'+address||req.headers['content-type']!=='application/json'||!length||length>1024){
       res.writeHead(403);return res.end()
@@ -25,7 +26,7 @@ createServer(async(req,res)=>{
       if(busy){res.writeHead(429);return res.end()}
       busy=true
       let result
-      try{result=native?await semantic(q):await classify(q,model)}
+      try{result=req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
       finally{busy=false}
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
       res.end(JSON.stringify(result))

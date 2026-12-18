@@ -1,3 +1,5 @@
+import {createSimulation} from './simulation.js'
+import {refineSurface} from './surface.js'
 import {channels} from './routes.js'
 import {createTraces} from './traces.js'
 import {createOrgans} from './organs.js'
@@ -29,9 +31,13 @@ export async function createScene(pick,pickOrgan,pickRoute){
   control.autoRotateSpeed=1.4;control.zoomSpeed=1.05;control.target.set(0,.35,0)
   const body=node('Body')
   body.material=skin()
+  const surface=new T.Mesh(refineSurface(body.geometry),body.material)
+  scene.add(surface)
+  body.visible=false
   const setAnatomy=anatomy(scene)
   const organs=await createOrgans(scene)
   const tex=spriteTexture()
+  const simulate=createSimulation(scene,tex)
   const flows=Object.fromEntries(['spread','sink','reverse','branch'].map(k=>[k,flow(k,tex,body)]))
   scene.add(...Object.values(flows))
   const clip=T.AnimationClip.findByName(gltf.animations,book.model.animation)
@@ -107,9 +113,21 @@ export async function createScene(pick,pickOrgan,pickRoute){
   function showAnatomy(){
     const bounds=new T.Box3()
     for(const id of layers.selected)bounds.union(organs.bounds(id))
+    if(layers.selected.every(k=>['hands','palm','feet','sole'].includes(k))){
+      const foot=layers.selected.includes('feet')||layers.selected.includes('sole')
+      const x=(foot?.185:.566)*(layers.closeSide==='R'?-1:1)
+      const center=V(x,foot?-.774:.052,foot?.065:.045)
+      frameBox(new T.Box3().setFromCenterAndSize(center,V(.225,foot?.27:.23,.24)))
+      if(foot)tween.pitch=1.03
+      return
+    }
     if(!bounds.isEmpty())frameBox(bounds,layers.selected.length===1&&['kidneys','spine'].includes(layers.selected[0]))
   }
   function reset(){
+    if(mode==='simulation'){
+      const y={heartCase:.32,liverCase:.3,reverse:.409}[layers.caseId]
+      return frameBox(new T.Box3(V(-.225,y-.249,-.1),V(.225,y+.249,.2)))
+    }
     if(mode==='relations')return frameBox(new T.Box3(V(-.24,-.02,-.1),V(.24,.57,.2)))
     if(mode==='anatomy')return showAnatomy()
     if(mode==='all')return frameBox(new T.Box3(V(-.68,-.84,-.1),V(.68,.83,.2)))
@@ -145,6 +163,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
   }
   function setTime(value){
     time=value
+    simulate(mode,layers,time)
     if(mode==='route'&&traces[channel])traces[channel].tick(value)
     else if(mode==='route'){
       action.paused=false;action.enabled=true
@@ -157,7 +176,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     selection=index===null?null:at(index,side)
-    const dissect=['anatomy','relations'].includes(mode),all=mode==='all'
+    const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all'
     const added=mode==='route'&&channel!=='LU'
     for(const [id,t] of Object.entries(traces)){
       const selected=added&&id===channel
@@ -169,7 +188,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
       }
     }
     body.material.uniforms.full.value=dissect||added||all?1:0
-    body.material.uniforms.alpha.value=mode==='relations'?.23:dissect?options.opacity:options.overlay?options.skin*.36:all?options.skin*.69:options.skin
+    body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:options.overlay?options.skin*.36:all?options.skin*.69:options.skin
     organs.update(kind,options)
     setAnatomy(kind,dissect||options.overlay?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode

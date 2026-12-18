@@ -1,4 +1,4 @@
-# 观络 · 十四经脉与脏腑关系　0.3.0
+# 观络 · 精细解剖、病机推演与知识图谱　0.4.0
 
 **用 Chrome 打开 [dist/index.html](./dist/index.html) 就能开始。** 单个 HTML 已包含模型、动画、课程和渲染程序。离线演示无须安装依赖、登录或配置模型。打开外部原文时需要联网。若使用压缩包，请先解压。
 
@@ -6,9 +6,21 @@
 
 ![观络桌面版预览](./dist/预览.png)
 
+## 体验新版
+
+1. 在「人体解剖」选「头面」观察颅面骨、下颌骨、眼部与眶周神经。选「手部」或「足部」后，点击切换侧别，拖动观察指趾和局部肌肉。另可查看「血管」中的主要动静脉片段。
+2. 在「病机推演」选肝郁脾虚、肺气上逆或心肾不交。每个案例有 3 步，单击某步暂停，拖动时间轴可回看。切换「常态对照」比较箭头。每轮 15 秒，仅为教学节奏，真实病程和生理流量不在本模型范围内。
+3. 点击「查看关联知识图谱」，再点外圈节点或右侧关系列表。点中心节点进入相应课程、定位穴位或查看原文依据。「上一步」回到先前节点。节点较多时每页显示六条关系。
+4. 在底部问答框输入“失眠和太溪有什么联系”或“桔梗汤和少商的关系”。图谱在五步内双向检索一条最短可展示路径，箭头始终沿原始资料的陈述方向。两个节点相邻或可达不能推导出治疗建议、针刺选穴或药物分布。不会串联症状或证候与个人用药方案。
+5. 顶部节点搜索支持名称、经脉和编号，如“印堂”“GV24+”。底部问答还可输入“足三里图谱”“逍遥散组成”“模拟肺气上逆”。查阅资料时可使用[病机与图谱复核清单](./病机与图谱复核清单.md)和[图谱数据快照](./data/teaching-graph.json)。
+
+![手部肌骨特写](./dist/手部肌骨.png)
+
+[头面与眼眶](./dist/头面.png)　[足部肌骨](./dist/足部肌骨.png)　[心肾不交](./dist/病机推演.png)　[知识图谱](./dist/知识图谱.png)　[关联路径](./dist/关联路径.png)
+
 ## 先看人体，再学习经脉
 
-1. 点击顶部「人体解剖」。在内脏、神经、肌肉、骨骼、呼吸五个预设之间切换。点模型内的器官或列表名称可以单独查看。开启「多选叠加」，再点第二个部件，例如气道与肺部血管。滑动「体表透明度」观察深部结构。
+1. 点击顶部「人体解剖」。在内脏、神经、肌肉、骨骼、呼吸、头面、眼眶、手部、足部、血管十个预设之间切换。点模型内的器官或列表名称可以单独查看。开启「多选叠加」，再点第二个部件，例如气道与肺部血管。滑动「体表透明度」观察深部结构。
 2. 回到「十二经脉」，点人体上的线或右侧经名。可从手太阴肺经开始「依次播放十二经」。自动演示按顺序播放一次，播完肝经停止。点下一经可回到肺经。「循环」只重复当前一经。交接提示和首末穴分别显示。
 3. 输入“右侧合谷在哪里”“足三里”“涌泉”“膀胱经”，观察手、足、背面的聚焦及标注。用「查阅出处」核对来源，用「复核笔记」标记问题。
 4. 在单经卡片下方可以跳到表里经，或单独查看相关解剖参照。点「叠加」可把教学线和器官放在同一视野内。两者分别建模。心包经和三焦经未指定对应器官网格。
@@ -69,12 +81,15 @@ npm run test:ui
 | `src/knowledge.js`、`data/course.json` | 课程检索、解释卡、场景动作和审核规则 |
 | `data/lung-meridian.glb`、`data/lung-knowledge.json` | 双侧肺经、11 个穴名、22 个空间点位、26 个概念、22 条关系、13 项来源。17 条关系出现在本课，另外 5 条只存于资料库 |
 | `data/anatomy.bin`、`data/anatomy.json` | 364 个解剖部件合并后的网格和分组清单，含来源部件 ID、索引及校验值 |
-| `data/atlas.bin`、`data/atlas.json` | 新增 19 组解剖参照，连同已有 5 组共 24 层。两套数据合计使用 659 个不同的来源文件，回盲部由两个图层共用，另有两侧估算肺轮廓 |
+| `data/atlas.bin`、`data/atlas.json` | 35 组解剖参照，连同已有 5 组共 40 层。两套数据合计使用 961 个不同的来源文件，回盲部由两个图层共用，另有两侧估算肺轮廓 |
+| `src/surface.js` | 在原始三角面上细分并修正边中点，最大偏移 1 毫米。保留原始拾取网格，兼容历史面号和重心坐标 |
+| `src/cases.js`、`src/simulation.js` | 病机讲解、出处、常态对照、三维曲线与定时动画 |
+| `src/graph.js`、`src/graphPanel.js` | 构建有向图、检索关联路径、逐条展示出处、跳转课程。运行 `node tools/graph-review.mjs > 新版图谱复核.md` 同步更新 JSON 快照和空白底稿 |
 | `src/organs.js`、`src/dissect.js` | 解剖目录、分组、材质、点选与信息卡 |
 | `tools/guides.mjs`、`tools/landmarks.mjs`、`tools/paths.mjs`、`data/paths.json` | 人工设定教学控制点，根据模型表面生成双侧和正中线路径、三角面和重心权重。修改控制点后运行 `npm run paths`，再执行测试和构建 |
 | `src/routes.js`、`src/traces.js` | 经脉顺序、表里关系、查询、支线、路径动画 |
 | `src/relations.js` | 相生、相克和六组表里关系，联动三维参照和经脉课程 |
-| `tools/Match.swift`、`tools/semantic.mjs`、`tests/semantic.mjs` | Mac 本地句向量、匹配阈值和浏览器集成测试 |
+| `tools/Match.swift`、`tools/semantic.mjs`、`tools/vector.mjs`、`tools/index-graph.mjs`、`tests/semantic.mjs` | Mac 本地句向量、匹配阈值和浏览器集成测试 |
 | `tools/atlas-review.mjs` | 运行 `node tools/atlas-review.mjs > 新版十四经复核.md` 生成当前全部点位的复核底稿 |
 | `tools/build.mjs`、`tools/serve.mjs`、`tools/intent.mjs` | 用 esbuild 生成单文件，提供可选的本机服务和分类接口 |
 | `tools/review.mjs` | 运行 `node tools/review.mjs > 新版复核清单.md` 可按当前模型和资料生成另一份空白底稿。请保留已填写的版本 |
@@ -83,15 +98,16 @@ npm run test:ui
 ### 可选输入方式
 
 - 默认用本地规则把问题映射到已有课程卡。麦克风按钮只尝试浏览器支持的[本机听写](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition/processLocally)，需要本机中文语音包及麦克风许可。转写后可修改并手动提交。不能听写时直接打字即可。
-- 在装有 Swift 编译器且提供简体中文句向量的 Mac 上，双击 [启动本机语义版.command](./tools/启动本机语义版.command)，或进入项目目录执行 `npm run semantic`。打开 [本机页面](http://127.0.0.1:4176)，在问答框下勾选「用 Mac 本机中文语义模型匹配未识别的问题」。用完按 Ctrl+C 停止服务。直接打开 HTML 时只走离线规则。
-- 试问“运动时有哪些肌群”“胸腹前面的中线”。规则优先，未命中时本机服务使用 Apple NaturalLanguage 中文句向量，从 13 个导航主题中匹配。候选距离过大或前两名过于接近时保留「暂无对应资料」。系统版本和措辞会影响结果，匹配分数仅供导航。运行 `npm run test:semantic` 在本机验证开关、网页导航、回退及安全提示。
+- 在装有 Swift 编译器且提供简体中文句向量的 Mac 上，双击 [启动本机语义版.command](./tools/启动本机语义版.command)，或进入项目目录执行 `npm run semantic`。打开 [本机页面](http://127.0.0.1:4176)，在问答框下勾选「启用 Mac 本机中文语义匹配和图谱搜索」。用完按 Ctrl+C 停止服务。直接打开 HTML 时只走离线规则。
+- 启动时编译 Swift 辅助程序，用本机模型为 427 个图谱节点、433 条有向关系以及 20 条补充例句建立 880 条语义索引。索引写入本地 `.work/`，无须 API 密钥。在「知识图谱」的节点搜索框输入“入睡困难”，按回车或点「使用本机语义搜索」。当名称搜索无结果时，系统以中心化向量相似度和词语重叠筛选，最多提供四个候选，点选后查看资料。经穴候选需有名称或编号依据。
+- 底部可试问“晚上很难入睡”“运动时有哪些肌群”“胸腹前面的中线”。规则优先，未命中时本机服务使用 Apple NaturalLanguage 中文句向量，从 13 个原有导航主题和 7 个图谱入口中匹配。候选距离过大或前两名过于接近时保留「暂无对应资料」。系统版本和措辞会影响结果，匹配分数仅供导航。运行 `npm run test:semantic` 在本机验证开关、网页导航、回退及安全提示。
 - 如果本机已经运行 Ollama 且有支持[结构化输出](https://docs.ollama.com/capabilities/structured-outputs)的本地模型，可执行 `GUANLUO_MODEL='本机已安装的模型名' npm start`，将引号内文字替换成实际模型名。打开上面的本地地址并勾选「让本机 Ollama 识别未匹配的问题」。仅未命中规则的问题会经过 `/intent` 转给 `127.0.0.1:11434`。只使用确认在本地运行的模型。
 - 模型只能返回已有课程键。未通过校验或请求失败时回到未匹配提示。正文、坐标和动画由课程包决定。没有配置真实模型时仍能演示完整课程。已在本机实测 Apple 中文句向量检索。Ollama 仅用模拟响应验证，中文语音未经实测。当前没有开放式生成问答。
 
 ## 数据来源与改动
 
 - 本版复用既有 `TCMHolographicGPT` 中的 `hm08-lu-01` 肺经 GLB 和知识草稿，新增桔梗汤组成关系及教学卡。原始项目无需与本目录同时存在。体表改编自 [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj)（CC0）。Three.js r170 的 MIT 许可已随 HTML 保留。
-- BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 参见[数据归档](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html)、[官方署名说明](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从 PART-OF 4.0 的 `partof_BP3D_4.0_obj_99.zip` 和 IS-A 4.0 的 `isa_BP3D_4.0_obj_99.zip` 选择部件，分段配准、简化、量化、合并并重算法线。体表和解剖结构来自不同人体。肺轮廓为围绕支气管树手工估算的示意表面，未还原真实肺叶。神经组涵盖脑、视神经、视交叉等局部结构。骨骼和肌肉仅包含选定部件。
+- BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 参见[数据归档](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html)、[官方署名说明](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从 PART-OF 4.0 的 `partof_BP3D_4.0_obj_99.zip` 和 IS-A 4.0 的 `isa_BP3D_4.0_obj_99.zip` 选择部件，分段配准、简化、量化、合并并重算法线。体表和解剖结构来自不同人体。肺轮廓为围绕支气管树手工估算的示意表面，未还原真实肺叶。神经组涵盖脑、视神经、视交叉和眶周等局部结构。手腕及手部按选定控制点做径向基函数变形，足部单独旋转缩放。解剖细节仍有限，未覆盖完整牙列、全身神经和血管网络。跨体型叠加可能存在错位或穿模。
 - 重新生成解剖数据时，准备含 OBJ 文件的文件夹及官方对应表，执行 `python3 tools/anatomy.py /path/to/obj /path/to/partof_element_parts.txt`。这会重写 `data/anatomy.bin` 与 `data/anatomy.json`。新增数据通过 `python3 tools/atlas.py /path/to/obj /path/to/partof_element_parts.txt /path/to/isa_element_parts.txt` 生成，需要 NumPy 和两个压缩包中所选的 OBJ 放在同一目录。常规构建直接使用随附数据，无须执行上述 Python 命令。
 - 经脉控制点由本项目按通用教学体型绘制，体表路线、名称及交接分别参考[广西中医药大学实验指导](https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtnzjzlx/jxyhygl/jlsxx/56xsgbbzb/jxdg1/content_26267)、[针灸学教学大纲](https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtncfjfx/jxyhygl1/zjx/72xsgsyzydwzyzxyjhxl/jxdg10/content_26031)与[北京中医药大学课程](https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm)。可对照[经穴名称与定位国家标准条目](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=397548AE7248D3D87DD15E0AB8107185)另行安排专业复核。
 - 脏腑关系参照[湖北中医药大学五脏相关理论](https://www.hbucm.edu.cn/zhouaf/info/1018/1020.htm)、[南京中医药大学五行生克资料](https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm)及[北京中医药大学经脉表里资料](https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm)。
@@ -99,4 +115,4 @@ npm run test:ui
 
 ## 交付范围
 
-当前为普通屏幕上的可交互三维预览。规则查询的发布模式会排除未审核条目，现有 22 条关系全部为 `pending`。离线 HTML 包含草稿，尚未生成可公开发布的已审课程包。正式发布前应先完成资料和空间复核，另行生成只含获准内容的文件并复测。经穴定位复核与深部循行、GraphRAG、分子靶点检索、头显和实体全息显示仍属后续阶段。桌面及模拟手机尺寸的自动化检查无法验证真实设备性能、医学准确性或学习效果。
+当前为普通屏幕上的可交互三维预览。规则查询的发布模式会排除未审核条目，肺经资料库的 22 条关系和新图谱的 433 条关系均为 `pending`，两者有 18 条重合。图谱未纳入原库的 4 条制剂与药理关系。离线 HTML 包含草稿，尚未生成可公开发布的已审课程包。正式发布前应先完成资料和空间复核，另行生成只含获准内容的文件并复测。经穴定位复核与深部循行、生成式图谱问答、分子靶点检索、头显和实体全息显示仍属后续阶段。桌面及模拟手机尺寸的自动化检查无法验证真实设备性能、医学准确性或学习效果。

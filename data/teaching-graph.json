@@ -1,0 +1,9020 @@
+{
+  "schemaVersion": 1,
+  "review": "pending",
+  "scope": "仅供教学复核，禁止用于个体诊疗、选穴、处方或推断人体分布。",
+  "nodes": [
+    {
+      "id": "middle",
+      "type": "中医部位",
+      "name": "中焦",
+      "action": [
+        "go",
+        "inner"
+      ]
+    },
+    {
+      "id": "chest",
+      "type": "体表区域",
+      "name": "胸前",
+      "action": null
+    },
+    {
+      "id": "thumb",
+      "type": "体表区域",
+      "name": "拇指端",
+      "action": null
+    },
+    {
+      "id": "wrist",
+      "type": "体表区域",
+      "name": "腕后",
+      "action": [
+        "go",
+        "branch"
+      ]
+    },
+    {
+      "id": "index",
+      "type": "体表区域",
+      "name": "食指端",
+      "action": [
+        "go",
+        "branch"
+      ]
+    },
+    {
+      "id": "lungQi",
+      "type": "中医概念",
+      "name": "肺气",
+      "action": null
+    },
+    {
+      "id": "shed",
+      "type": "气机",
+      "name": "宣发",
+      "action": [
+        "go",
+        "spread"
+      ]
+    },
+    {
+      "id": "sink",
+      "type": "气机",
+      "name": "肃降",
+      "action": [
+        "go",
+        "sink"
+      ]
+    },
+    {
+      "id": "windCold",
+      "type": "中医病因",
+      "name": "感受风寒",
+      "action": [
+        "go",
+        "cough"
+      ]
+    },
+    {
+      "id": "reverse",
+      "type": "病机",
+      "name": "肺气上逆",
+      "action": [
+        "case",
+        "reverse"
+      ]
+    },
+    {
+      "id": "cough",
+      "type": "症状",
+      "name": "咳嗽",
+      "action": [
+        "go",
+        "cough"
+      ]
+    },
+    {
+      "id": "upperVirus",
+      "type": "病因",
+      "name": "上呼吸道病毒感染",
+      "action": null
+    },
+    {
+      "id": "cold",
+      "type": "疾病",
+      "name": "普通感冒",
+      "action": [
+        "go",
+        "cold"
+      ]
+    },
+    {
+      "id": "asthma",
+      "type": "疾病",
+      "name": "哮喘",
+      "action": [
+        "go",
+        "asthma"
+      ]
+    },
+    {
+      "id": "airwayNarrowing",
+      "type": "病理变化",
+      "name": "气道收窄",
+      "action": null
+    },
+    {
+      "id": "reflux",
+      "type": "病理现象",
+      "name": "胃内容物反流",
+      "action": [
+        "go",
+        "reflux"
+      ]
+    },
+    {
+      "id": "herb",
+      "type": "中药材",
+      "name": "桔梗",
+      "action": [
+        "go",
+        "herb"
+      ]
+    },
+    {
+      "id": "productive",
+      "type": "传统主治描述",
+      "name": "咳嗽痰多",
+      "action": null
+    },
+    {
+      "id": "sore",
+      "type": "传统主治描述",
+      "name": "咽痛",
+      "action": null
+    },
+    {
+      "id": "jgt",
+      "type": "古方",
+      "name": "桔梗汤",
+      "action": [
+        "go",
+        "formula"
+      ]
+    },
+    {
+      "id": "gc",
+      "type": "中药材",
+      "name": "甘草",
+      "action": null
+    },
+    {
+      "id": "LU",
+      "type": "经脉",
+      "name": "手太阴肺经",
+      "action": [
+        "channel",
+        "LU"
+      ]
+    },
+    {
+      "id": "LI",
+      "type": "经脉",
+      "name": "手阳明大肠经",
+      "action": [
+        "channel",
+        "LI"
+      ]
+    },
+    {
+      "id": "ST",
+      "type": "经脉",
+      "name": "足阳明胃经",
+      "action": [
+        "channel",
+        "ST"
+      ]
+    },
+    {
+      "id": "SP",
+      "type": "经脉",
+      "name": "足太阴脾经",
+      "action": [
+        "channel",
+        "SP"
+      ]
+    },
+    {
+      "id": "HT",
+      "type": "经脉",
+      "name": "手少阴心经",
+      "action": [
+        "channel",
+        "HT"
+      ]
+    },
+    {
+      "id": "SI",
+      "type": "经脉",
+      "name": "手太阳小肠经",
+      "action": [
+        "channel",
+        "SI"
+      ]
+    },
+    {
+      "id": "BL",
+      "type": "经脉",
+      "name": "足太阳膀胱经",
+      "action": [
+        "channel",
+        "BL"
+      ]
+    },
+    {
+      "id": "KI",
+      "type": "经脉",
+      "name": "足少阴肾经",
+      "action": [
+        "channel",
+        "KI"
+      ]
+    },
+    {
+      "id": "PC",
+      "type": "经脉",
+      "name": "手厥阴心包经",
+      "action": [
+        "channel",
+        "PC"
+      ]
+    },
+    {
+      "id": "TE",
+      "type": "经脉",
+      "name": "手少阳三焦经",
+      "action": [
+        "channel",
+        "TE"
+      ]
+    },
+    {
+      "id": "GB",
+      "type": "经脉",
+      "name": "足少阳胆经",
+      "action": [
+        "channel",
+        "GB"
+      ]
+    },
+    {
+      "id": "LR",
+      "type": "经脉",
+      "name": "足厥阴肝经",
+      "action": [
+        "channel",
+        "LR"
+      ]
+    },
+    {
+      "id": "CV",
+      "type": "经脉",
+      "name": "任脉",
+      "action": [
+        "channel",
+        "CV"
+      ]
+    },
+    {
+      "id": "GV",
+      "type": "经脉",
+      "name": "督脉",
+      "action": [
+        "channel",
+        "GV"
+      ]
+    },
+    {
+      "id": "肝",
+      "type": "脏腑",
+      "name": "肝",
+      "action": [
+        "channel",
+        "LR"
+      ]
+    },
+    {
+      "id": "胆",
+      "type": "脏腑",
+      "name": "胆",
+      "action": [
+        "channel",
+        "GB"
+      ]
+    },
+    {
+      "id": "心",
+      "type": "脏腑",
+      "name": "心",
+      "action": [
+        "channel",
+        "HT"
+      ]
+    },
+    {
+      "id": "小肠",
+      "type": "脏腑",
+      "name": "小肠",
+      "action": [
+        "channel",
+        "SI"
+      ]
+    },
+    {
+      "id": "脾",
+      "type": "脏腑",
+      "name": "脾",
+      "action": [
+        "channel",
+        "SP"
+      ]
+    },
+    {
+      "id": "胃",
+      "type": "脏腑",
+      "name": "胃",
+      "action": [
+        "channel",
+        "ST"
+      ]
+    },
+    {
+      "id": "肺",
+      "type": "脏腑",
+      "name": "肺",
+      "action": [
+        "channel",
+        "LU"
+      ]
+    },
+    {
+      "id": "大肠",
+      "type": "脏腑",
+      "name": "大肠",
+      "action": [
+        "channel",
+        "LI"
+      ]
+    },
+    {
+      "id": "肾",
+      "type": "脏腑",
+      "name": "肾",
+      "action": [
+        "channel",
+        "KI"
+      ]
+    },
+    {
+      "id": "膀胱",
+      "type": "脏腑",
+      "name": "膀胱",
+      "action": [
+        "channel",
+        "BL"
+      ]
+    },
+    {
+      "id": "心包",
+      "type": "脏腑",
+      "name": "心包",
+      "action": [
+        "channel",
+        "PC"
+      ]
+    },
+    {
+      "id": "三焦",
+      "type": "脏腑",
+      "name": "三焦",
+      "action": [
+        "channel",
+        "TE"
+      ]
+    },
+    {
+      "id": "liverCase",
+      "type": "证候",
+      "name": "肝郁脾虚",
+      "action": [
+        "case",
+        "liverCase"
+      ]
+    },
+    {
+      "id": "heartCase",
+      "type": "证候",
+      "name": "心肾不交",
+      "action": [
+        "case",
+        "heartCase"
+      ]
+    },
+    {
+      "id": "pain",
+      "type": "症状",
+      "name": "腹痛"
+    },
+    {
+      "id": "loose",
+      "type": "症状",
+      "name": "腹泻"
+    },
+    {
+      "id": "sleepless",
+      "type": "症状",
+      "name": "失眠"
+    },
+    {
+      "id": "palpitation",
+      "type": "症状",
+      "name": "心悸"
+    },
+    {
+      "id": "liverStasis",
+      "type": "病机",
+      "name": "肝失疏泄"
+    },
+    {
+      "id": "transport",
+      "type": "病机",
+      "name": "脾失健运"
+    },
+    {
+      "id": "yinLoss",
+      "type": "病机",
+      "name": "肾水不足"
+    },
+    {
+      "id": "dysreg",
+      "type": "病机",
+      "name": "宣肃失常"
+    },
+    {
+      "id": "xys",
+      "type": "古方",
+      "name": "逍遥散"
+    },
+    {
+      "id": "deficit",
+      "type": "证候",
+      "name": "肝郁脾弱血虚证"
+    },
+    {
+      "id": "柴胡",
+      "type": "中药材",
+      "name": "柴胡"
+    },
+    {
+      "id": "茯苓",
+      "type": "中药材",
+      "name": "茯苓"
+    },
+    {
+      "id": "白术",
+      "type": "中药材",
+      "name": "白术"
+    },
+    {
+      "id": "当归",
+      "type": "中药材",
+      "name": "当归"
+    },
+    {
+      "id": "芍药",
+      "type": "中药材",
+      "name": "芍药"
+    },
+    {
+      "id": "薄荷",
+      "type": "中药材",
+      "name": "薄荷"
+    },
+    {
+      "id": "LU1",
+      "type": "经穴",
+      "name": "中府",
+      "action": [
+        "point",
+        "LU",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "LU2",
+      "type": "经穴",
+      "name": "云门",
+      "action": [
+        "point",
+        "LU",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "LU3",
+      "type": "经穴",
+      "name": "天府",
+      "action": [
+        "point",
+        "LU",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "LU4",
+      "type": "经穴",
+      "name": "侠白",
+      "action": [
+        "point",
+        "LU",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "LU5",
+      "type": "经穴",
+      "name": "尺泽",
+      "action": [
+        "point",
+        "LU",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "LU6",
+      "type": "经穴",
+      "name": "孔最",
+      "action": [
+        "point",
+        "LU",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "LU7",
+      "type": "经穴",
+      "name": "列缺",
+      "action": [
+        "point",
+        "LU",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "LU8",
+      "type": "经穴",
+      "name": "经渠",
+      "action": [
+        "point",
+        "LU",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "LU9",
+      "type": "经穴",
+      "name": "太渊",
+      "action": [
+        "point",
+        "LU",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "LU10",
+      "type": "经穴",
+      "name": "鱼际",
+      "action": [
+        "point",
+        "LU",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "LU11",
+      "type": "经穴",
+      "name": "少商",
+      "action": [
+        "point",
+        "LU",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "LI1",
+      "type": "经穴",
+      "name": "商阳",
+      "action": [
+        "point",
+        "LI",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "LI2",
+      "type": "经穴",
+      "name": "二间",
+      "action": [
+        "point",
+        "LI",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "LI3",
+      "type": "经穴",
+      "name": "三间",
+      "action": [
+        "point",
+        "LI",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "LI4",
+      "type": "经穴",
+      "name": "合谷",
+      "action": [
+        "point",
+        "LI",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "LI5",
+      "type": "经穴",
+      "name": "阳溪",
+      "action": [
+        "point",
+        "LI",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "LI6",
+      "type": "经穴",
+      "name": "偏历",
+      "action": [
+        "point",
+        "LI",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "LI7",
+      "type": "经穴",
+      "name": "温溜",
+      "action": [
+        "point",
+        "LI",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "LI8",
+      "type": "经穴",
+      "name": "下廉",
+      "action": [
+        "point",
+        "LI",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "LI9",
+      "type": "经穴",
+      "name": "上廉",
+      "action": [
+        "point",
+        "LI",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "LI10",
+      "type": "经穴",
+      "name": "手三里",
+      "action": [
+        "point",
+        "LI",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "LI11",
+      "type": "经穴",
+      "name": "曲池",
+      "action": [
+        "point",
+        "LI",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "LI12",
+      "type": "经穴",
+      "name": "肘髎",
+      "action": [
+        "point",
+        "LI",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "LI13",
+      "type": "经穴",
+      "name": "手五里",
+      "action": [
+        "point",
+        "LI",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "LI14",
+      "type": "经穴",
+      "name": "臂臑",
+      "action": [
+        "point",
+        "LI",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "LI15",
+      "type": "经穴",
+      "name": "肩髃",
+      "action": [
+        "point",
+        "LI",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "LI16",
+      "type": "经穴",
+      "name": "巨骨",
+      "action": [
+        "point",
+        "LI",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "LI17",
+      "type": "经穴",
+      "name": "天鼎",
+      "action": [
+        "point",
+        "LI",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "LI18",
+      "type": "经穴",
+      "name": "扶突",
+      "action": [
+        "point",
+        "LI",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "LI19",
+      "type": "经穴",
+      "name": "口禾髎",
+      "action": [
+        "point",
+        "LI",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "LI20",
+      "type": "经穴",
+      "name": "迎香",
+      "action": [
+        "point",
+        "LI",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "ST1",
+      "type": "经穴",
+      "name": "承泣",
+      "action": [
+        "point",
+        "ST",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "ST2",
+      "type": "经穴",
+      "name": "四白",
+      "action": [
+        "point",
+        "ST",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "ST3",
+      "type": "经穴",
+      "name": "巨髎",
+      "action": [
+        "point",
+        "ST",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "ST4",
+      "type": "经穴",
+      "name": "地仓",
+      "action": [
+        "point",
+        "ST",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "ST5",
+      "type": "经穴",
+      "name": "大迎",
+      "action": [
+        "point",
+        "ST",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "ST6",
+      "type": "经穴",
+      "name": "颊车",
+      "action": [
+        "point",
+        "ST",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "ST7",
+      "type": "经穴",
+      "name": "下关",
+      "action": [
+        "point",
+        "ST",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "ST8",
+      "type": "经穴",
+      "name": "头维",
+      "action": [
+        "point",
+        "ST",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "ST9",
+      "type": "经穴",
+      "name": "人迎",
+      "action": [
+        "point",
+        "ST",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "ST10",
+      "type": "经穴",
+      "name": "水突",
+      "action": [
+        "point",
+        "ST",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "ST11",
+      "type": "经穴",
+      "name": "气舍",
+      "action": [
+        "point",
+        "ST",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "ST12",
+      "type": "经穴",
+      "name": "缺盆",
+      "action": [
+        "point",
+        "ST",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "ST13",
+      "type": "经穴",
+      "name": "气户",
+      "action": [
+        "point",
+        "ST",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "ST14",
+      "type": "经穴",
+      "name": "库房",
+      "action": [
+        "point",
+        "ST",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "ST15",
+      "type": "经穴",
+      "name": "屋翳",
+      "action": [
+        "point",
+        "ST",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "ST16",
+      "type": "经穴",
+      "name": "膺窗",
+      "action": [
+        "point",
+        "ST",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "ST17",
+      "type": "经穴",
+      "name": "乳中",
+      "action": [
+        "point",
+        "ST",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "ST18",
+      "type": "经穴",
+      "name": "乳根",
+      "action": [
+        "point",
+        "ST",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "ST19",
+      "type": "经穴",
+      "name": "不容",
+      "action": [
+        "point",
+        "ST",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "ST20",
+      "type": "经穴",
+      "name": "承满",
+      "action": [
+        "point",
+        "ST",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "ST21",
+      "type": "经穴",
+      "name": "梁门",
+      "action": [
+        "point",
+        "ST",
+        20,
+        "L"
+      ]
+    },
+    {
+      "id": "ST22",
+      "type": "经穴",
+      "name": "关门",
+      "action": [
+        "point",
+        "ST",
+        21,
+        "L"
+      ]
+    },
+    {
+      "id": "ST23",
+      "type": "经穴",
+      "name": "太乙",
+      "action": [
+        "point",
+        "ST",
+        22,
+        "L"
+      ]
+    },
+    {
+      "id": "ST24",
+      "type": "经穴",
+      "name": "滑肉门",
+      "action": [
+        "point",
+        "ST",
+        23,
+        "L"
+      ]
+    },
+    {
+      "id": "ST25",
+      "type": "经穴",
+      "name": "天枢",
+      "action": [
+        "point",
+        "ST",
+        24,
+        "L"
+      ]
+    },
+    {
+      "id": "ST26",
+      "type": "经穴",
+      "name": "外陵",
+      "action": [
+        "point",
+        "ST",
+        25,
+        "L"
+      ]
+    },
+    {
+      "id": "ST27",
+      "type": "经穴",
+      "name": "大巨",
+      "action": [
+        "point",
+        "ST",
+        26,
+        "L"
+      ]
+    },
+    {
+      "id": "ST28",
+      "type": "经穴",
+      "name": "水道",
+      "action": [
+        "point",
+        "ST",
+        27,
+        "L"
+      ]
+    },
+    {
+      "id": "ST29",
+      "type": "经穴",
+      "name": "归来",
+      "action": [
+        "point",
+        "ST",
+        28,
+        "L"
+      ]
+    },
+    {
+      "id": "ST30",
+      "type": "经穴",
+      "name": "气冲",
+      "action": [
+        "point",
+        "ST",
+        29,
+        "L"
+      ]
+    },
+    {
+      "id": "ST31",
+      "type": "经穴",
+      "name": "髀关",
+      "action": [
+        "point",
+        "ST",
+        30,
+        "L"
+      ]
+    },
+    {
+      "id": "ST32",
+      "type": "经穴",
+      "name": "伏兔",
+      "action": [
+        "point",
+        "ST",
+        31,
+        "L"
+      ]
+    },
+    {
+      "id": "ST33",
+      "type": "经穴",
+      "name": "阴市",
+      "action": [
+        "point",
+        "ST",
+        32,
+        "L"
+      ]
+    },
+    {
+      "id": "ST34",
+      "type": "经穴",
+      "name": "梁丘",
+      "action": [
+        "point",
+        "ST",
+        33,
+        "L"
+      ]
+    },
+    {
+      "id": "ST35",
+      "type": "经穴",
+      "name": "犊鼻",
+      "action": [
+        "point",
+        "ST",
+        34,
+        "L"
+      ]
+    },
+    {
+      "id": "ST36",
+      "type": "经穴",
+      "name": "足三里",
+      "action": [
+        "point",
+        "ST",
+        35,
+        "L"
+      ]
+    },
+    {
+      "id": "ST37",
+      "type": "经穴",
+      "name": "上巨虚",
+      "action": [
+        "point",
+        "ST",
+        36,
+        "L"
+      ]
+    },
+    {
+      "id": "ST38",
+      "type": "经穴",
+      "name": "条口",
+      "action": [
+        "point",
+        "ST",
+        37,
+        "L"
+      ]
+    },
+    {
+      "id": "ST39",
+      "type": "经穴",
+      "name": "下巨虚",
+      "action": [
+        "point",
+        "ST",
+        38,
+        "L"
+      ]
+    },
+    {
+      "id": "ST40",
+      "type": "经穴",
+      "name": "丰隆",
+      "action": [
+        "point",
+        "ST",
+        39,
+        "L"
+      ]
+    },
+    {
+      "id": "ST41",
+      "type": "经穴",
+      "name": "解溪",
+      "action": [
+        "point",
+        "ST",
+        40,
+        "L"
+      ]
+    },
+    {
+      "id": "ST42",
+      "type": "经穴",
+      "name": "冲阳",
+      "action": [
+        "point",
+        "ST",
+        41,
+        "L"
+      ]
+    },
+    {
+      "id": "ST43",
+      "type": "经穴",
+      "name": "陷谷",
+      "action": [
+        "point",
+        "ST",
+        42,
+        "L"
+      ]
+    },
+    {
+      "id": "ST44",
+      "type": "经穴",
+      "name": "内庭",
+      "action": [
+        "point",
+        "ST",
+        43,
+        "L"
+      ]
+    },
+    {
+      "id": "ST45",
+      "type": "经穴",
+      "name": "厉兑",
+      "action": [
+        "point",
+        "ST",
+        44,
+        "L"
+      ]
+    },
+    {
+      "id": "SP1",
+      "type": "经穴",
+      "name": "隐白",
+      "action": [
+        "point",
+        "SP",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "SP2",
+      "type": "经穴",
+      "name": "大都",
+      "action": [
+        "point",
+        "SP",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "SP3",
+      "type": "经穴",
+      "name": "太白",
+      "action": [
+        "point",
+        "SP",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "SP4",
+      "type": "经穴",
+      "name": "公孙",
+      "action": [
+        "point",
+        "SP",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "SP5",
+      "type": "经穴",
+      "name": "商丘",
+      "action": [
+        "point",
+        "SP",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "SP6",
+      "type": "经穴",
+      "name": "三阴交",
+      "action": [
+        "point",
+        "SP",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "SP7",
+      "type": "经穴",
+      "name": "漏谷",
+      "action": [
+        "point",
+        "SP",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "SP8",
+      "type": "经穴",
+      "name": "地机",
+      "action": [
+        "point",
+        "SP",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "SP9",
+      "type": "经穴",
+      "name": "阴陵泉",
+      "action": [
+        "point",
+        "SP",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "SP10",
+      "type": "经穴",
+      "name": "血海",
+      "action": [
+        "point",
+        "SP",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "SP11",
+      "type": "经穴",
+      "name": "箕门",
+      "action": [
+        "point",
+        "SP",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "SP12",
+      "type": "经穴",
+      "name": "冲门",
+      "action": [
+        "point",
+        "SP",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "SP13",
+      "type": "经穴",
+      "name": "府舍",
+      "action": [
+        "point",
+        "SP",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "SP14",
+      "type": "经穴",
+      "name": "腹结",
+      "action": [
+        "point",
+        "SP",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "SP15",
+      "type": "经穴",
+      "name": "大横",
+      "action": [
+        "point",
+        "SP",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "SP16",
+      "type": "经穴",
+      "name": "腹哀",
+      "action": [
+        "point",
+        "SP",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "SP17",
+      "type": "经穴",
+      "name": "食窦",
+      "action": [
+        "point",
+        "SP",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "SP18",
+      "type": "经穴",
+      "name": "天溪",
+      "action": [
+        "point",
+        "SP",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "SP19",
+      "type": "经穴",
+      "name": "胸乡",
+      "action": [
+        "point",
+        "SP",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "SP20",
+      "type": "经穴",
+      "name": "周荣",
+      "action": [
+        "point",
+        "SP",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "SP21",
+      "type": "经穴",
+      "name": "大包",
+      "action": [
+        "point",
+        "SP",
+        20,
+        "L"
+      ]
+    },
+    {
+      "id": "HT1",
+      "type": "经穴",
+      "name": "极泉",
+      "action": [
+        "point",
+        "HT",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "HT2",
+      "type": "经穴",
+      "name": "青灵",
+      "action": [
+        "point",
+        "HT",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "HT3",
+      "type": "经穴",
+      "name": "少海",
+      "action": [
+        "point",
+        "HT",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "HT4",
+      "type": "经穴",
+      "name": "灵道",
+      "action": [
+        "point",
+        "HT",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "HT5",
+      "type": "经穴",
+      "name": "通里",
+      "action": [
+        "point",
+        "HT",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "HT6",
+      "type": "经穴",
+      "name": "阴郄",
+      "action": [
+        "point",
+        "HT",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "HT7",
+      "type": "经穴",
+      "name": "神门",
+      "action": [
+        "point",
+        "HT",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "HT8",
+      "type": "经穴",
+      "name": "少府",
+      "action": [
+        "point",
+        "HT",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "HT9",
+      "type": "经穴",
+      "name": "少冲",
+      "action": [
+        "point",
+        "HT",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "SI1",
+      "type": "经穴",
+      "name": "少泽",
+      "action": [
+        "point",
+        "SI",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "SI2",
+      "type": "经穴",
+      "name": "前谷",
+      "action": [
+        "point",
+        "SI",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "SI3",
+      "type": "经穴",
+      "name": "后溪",
+      "action": [
+        "point",
+        "SI",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "SI4",
+      "type": "经穴",
+      "name": "腕骨",
+      "action": [
+        "point",
+        "SI",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "SI5",
+      "type": "经穴",
+      "name": "阳谷",
+      "action": [
+        "point",
+        "SI",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "SI6",
+      "type": "经穴",
+      "name": "养老",
+      "action": [
+        "point",
+        "SI",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "SI7",
+      "type": "经穴",
+      "name": "支正",
+      "action": [
+        "point",
+        "SI",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "SI8",
+      "type": "经穴",
+      "name": "小海",
+      "action": [
+        "point",
+        "SI",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "SI9",
+      "type": "经穴",
+      "name": "肩贞",
+      "action": [
+        "point",
+        "SI",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "SI10",
+      "type": "经穴",
+      "name": "臑俞",
+      "action": [
+        "point",
+        "SI",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "SI11",
+      "type": "经穴",
+      "name": "天宗",
+      "action": [
+        "point",
+        "SI",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "SI12",
+      "type": "经穴",
+      "name": "秉风",
+      "action": [
+        "point",
+        "SI",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "SI13",
+      "type": "经穴",
+      "name": "曲垣",
+      "action": [
+        "point",
+        "SI",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "SI14",
+      "type": "经穴",
+      "name": "肩外俞",
+      "action": [
+        "point",
+        "SI",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "SI15",
+      "type": "经穴",
+      "name": "肩中俞",
+      "action": [
+        "point",
+        "SI",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "SI16",
+      "type": "经穴",
+      "name": "天窗",
+      "action": [
+        "point",
+        "SI",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "SI17",
+      "type": "经穴",
+      "name": "天容",
+      "action": [
+        "point",
+        "SI",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "SI18",
+      "type": "经穴",
+      "name": "颧髎",
+      "action": [
+        "point",
+        "SI",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "SI19",
+      "type": "经穴",
+      "name": "听宫",
+      "action": [
+        "point",
+        "SI",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "BL1",
+      "type": "经穴",
+      "name": "睛明",
+      "action": [
+        "point",
+        "BL",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "BL2",
+      "type": "经穴",
+      "name": "攒竹",
+      "action": [
+        "point",
+        "BL",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "BL3",
+      "type": "经穴",
+      "name": "眉冲",
+      "action": [
+        "point",
+        "BL",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "BL4",
+      "type": "经穴",
+      "name": "曲差",
+      "action": [
+        "point",
+        "BL",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "BL5",
+      "type": "经穴",
+      "name": "五处",
+      "action": [
+        "point",
+        "BL",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "BL6",
+      "type": "经穴",
+      "name": "承光",
+      "action": [
+        "point",
+        "BL",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "BL7",
+      "type": "经穴",
+      "name": "通天",
+      "action": [
+        "point",
+        "BL",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "BL8",
+      "type": "经穴",
+      "name": "络却",
+      "action": [
+        "point",
+        "BL",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "BL9",
+      "type": "经穴",
+      "name": "玉枕",
+      "action": [
+        "point",
+        "BL",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "BL10",
+      "type": "经穴",
+      "name": "天柱",
+      "action": [
+        "point",
+        "BL",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "BL11",
+      "type": "经穴",
+      "name": "大杼",
+      "action": [
+        "point",
+        "BL",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "BL12",
+      "type": "经穴",
+      "name": "风门",
+      "action": [
+        "point",
+        "BL",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "BL13",
+      "type": "经穴",
+      "name": "肺俞",
+      "action": [
+        "point",
+        "BL",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "BL14",
+      "type": "经穴",
+      "name": "厥阴俞",
+      "action": [
+        "point",
+        "BL",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "BL15",
+      "type": "经穴",
+      "name": "心俞",
+      "action": [
+        "point",
+        "BL",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "BL16",
+      "type": "经穴",
+      "name": "督俞",
+      "action": [
+        "point",
+        "BL",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "BL17",
+      "type": "经穴",
+      "name": "膈俞",
+      "action": [
+        "point",
+        "BL",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "BL18",
+      "type": "经穴",
+      "name": "肝俞",
+      "action": [
+        "point",
+        "BL",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "BL19",
+      "type": "经穴",
+      "name": "胆俞",
+      "action": [
+        "point",
+        "BL",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "BL20",
+      "type": "经穴",
+      "name": "脾俞",
+      "action": [
+        "point",
+        "BL",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "BL21",
+      "type": "经穴",
+      "name": "胃俞",
+      "action": [
+        "point",
+        "BL",
+        20,
+        "L"
+      ]
+    },
+    {
+      "id": "BL22",
+      "type": "经穴",
+      "name": "三焦俞",
+      "action": [
+        "point",
+        "BL",
+        21,
+        "L"
+      ]
+    },
+    {
+      "id": "BL23",
+      "type": "经穴",
+      "name": "肾俞",
+      "action": [
+        "point",
+        "BL",
+        22,
+        "L"
+      ]
+    },
+    {
+      "id": "BL24",
+      "type": "经穴",
+      "name": "气海俞",
+      "action": [
+        "point",
+        "BL",
+        23,
+        "L"
+      ]
+    },
+    {
+      "id": "BL25",
+      "type": "经穴",
+      "name": "大肠俞",
+      "action": [
+        "point",
+        "BL",
+        24,
+        "L"
+      ]
+    },
+    {
+      "id": "BL26",
+      "type": "经穴",
+      "name": "关元俞",
+      "action": [
+        "point",
+        "BL",
+        25,
+        "L"
+      ]
+    },
+    {
+      "id": "BL27",
+      "type": "经穴",
+      "name": "小肠俞",
+      "action": [
+        "point",
+        "BL",
+        26,
+        "L"
+      ]
+    },
+    {
+      "id": "BL28",
+      "type": "经穴",
+      "name": "膀胱俞",
+      "action": [
+        "point",
+        "BL",
+        27,
+        "L"
+      ]
+    },
+    {
+      "id": "BL29",
+      "type": "经穴",
+      "name": "中膂俞",
+      "action": [
+        "point",
+        "BL",
+        28,
+        "L"
+      ]
+    },
+    {
+      "id": "BL30",
+      "type": "经穴",
+      "name": "白环俞",
+      "action": [
+        "point",
+        "BL",
+        29,
+        "L"
+      ]
+    },
+    {
+      "id": "BL31",
+      "type": "经穴",
+      "name": "上髎",
+      "action": [
+        "point",
+        "BL",
+        30,
+        "L"
+      ]
+    },
+    {
+      "id": "BL32",
+      "type": "经穴",
+      "name": "次髎",
+      "action": [
+        "point",
+        "BL",
+        31,
+        "L"
+      ]
+    },
+    {
+      "id": "BL33",
+      "type": "经穴",
+      "name": "中髎",
+      "action": [
+        "point",
+        "BL",
+        32,
+        "L"
+      ]
+    },
+    {
+      "id": "BL34",
+      "type": "经穴",
+      "name": "下髎",
+      "action": [
+        "point",
+        "BL",
+        33,
+        "L"
+      ]
+    },
+    {
+      "id": "BL35",
+      "type": "经穴",
+      "name": "会阳",
+      "action": [
+        "point",
+        "BL",
+        34,
+        "L"
+      ]
+    },
+    {
+      "id": "BL36",
+      "type": "经穴",
+      "name": "承扶",
+      "action": [
+        "point",
+        "BL",
+        35,
+        "L"
+      ]
+    },
+    {
+      "id": "BL37",
+      "type": "经穴",
+      "name": "殷门",
+      "action": [
+        "point",
+        "BL",
+        36,
+        "L"
+      ]
+    },
+    {
+      "id": "BL38",
+      "type": "经穴",
+      "name": "浮郄",
+      "action": [
+        "point",
+        "BL",
+        37,
+        "L"
+      ]
+    },
+    {
+      "id": "BL39",
+      "type": "经穴",
+      "name": "委阳",
+      "action": [
+        "point",
+        "BL",
+        38,
+        "L"
+      ]
+    },
+    {
+      "id": "BL40",
+      "type": "经穴",
+      "name": "委中",
+      "action": [
+        "point",
+        "BL",
+        39,
+        "L"
+      ]
+    },
+    {
+      "id": "BL41",
+      "type": "经穴",
+      "name": "附分",
+      "action": [
+        "point",
+        "BL",
+        40,
+        "L"
+      ]
+    },
+    {
+      "id": "BL42",
+      "type": "经穴",
+      "name": "魄户",
+      "action": [
+        "point",
+        "BL",
+        41,
+        "L"
+      ]
+    },
+    {
+      "id": "BL43",
+      "type": "经穴",
+      "name": "膏肓",
+      "action": [
+        "point",
+        "BL",
+        42,
+        "L"
+      ]
+    },
+    {
+      "id": "BL44",
+      "type": "经穴",
+      "name": "神堂",
+      "action": [
+        "point",
+        "BL",
+        43,
+        "L"
+      ]
+    },
+    {
+      "id": "BL45",
+      "type": "经穴",
+      "name": "譩譆",
+      "action": [
+        "point",
+        "BL",
+        44,
+        "L"
+      ]
+    },
+    {
+      "id": "BL46",
+      "type": "经穴",
+      "name": "膈关",
+      "action": [
+        "point",
+        "BL",
+        45,
+        "L"
+      ]
+    },
+    {
+      "id": "BL47",
+      "type": "经穴",
+      "name": "魂门",
+      "action": [
+        "point",
+        "BL",
+        46,
+        "L"
+      ]
+    },
+    {
+      "id": "BL48",
+      "type": "经穴",
+      "name": "阳纲",
+      "action": [
+        "point",
+        "BL",
+        47,
+        "L"
+      ]
+    },
+    {
+      "id": "BL49",
+      "type": "经穴",
+      "name": "意舍",
+      "action": [
+        "point",
+        "BL",
+        48,
+        "L"
+      ]
+    },
+    {
+      "id": "BL50",
+      "type": "经穴",
+      "name": "胃仓",
+      "action": [
+        "point",
+        "BL",
+        49,
+        "L"
+      ]
+    },
+    {
+      "id": "BL51",
+      "type": "经穴",
+      "name": "肓门",
+      "action": [
+        "point",
+        "BL",
+        50,
+        "L"
+      ]
+    },
+    {
+      "id": "BL52",
+      "type": "经穴",
+      "name": "志室",
+      "action": [
+        "point",
+        "BL",
+        51,
+        "L"
+      ]
+    },
+    {
+      "id": "BL53",
+      "type": "经穴",
+      "name": "胞肓",
+      "action": [
+        "point",
+        "BL",
+        52,
+        "L"
+      ]
+    },
+    {
+      "id": "BL54",
+      "type": "经穴",
+      "name": "秩边",
+      "action": [
+        "point",
+        "BL",
+        53,
+        "L"
+      ]
+    },
+    {
+      "id": "BL55",
+      "type": "经穴",
+      "name": "合阳",
+      "action": [
+        "point",
+        "BL",
+        54,
+        "L"
+      ]
+    },
+    {
+      "id": "BL56",
+      "type": "经穴",
+      "name": "承筋",
+      "action": [
+        "point",
+        "BL",
+        55,
+        "L"
+      ]
+    },
+    {
+      "id": "BL57",
+      "type": "经穴",
+      "name": "承山",
+      "action": [
+        "point",
+        "BL",
+        56,
+        "L"
+      ]
+    },
+    {
+      "id": "BL58",
+      "type": "经穴",
+      "name": "飞扬",
+      "action": [
+        "point",
+        "BL",
+        57,
+        "L"
+      ]
+    },
+    {
+      "id": "BL59",
+      "type": "经穴",
+      "name": "跗阳",
+      "action": [
+        "point",
+        "BL",
+        58,
+        "L"
+      ]
+    },
+    {
+      "id": "BL60",
+      "type": "经穴",
+      "name": "昆仑",
+      "action": [
+        "point",
+        "BL",
+        59,
+        "L"
+      ]
+    },
+    {
+      "id": "BL61",
+      "type": "经穴",
+      "name": "仆参",
+      "action": [
+        "point",
+        "BL",
+        60,
+        "L"
+      ]
+    },
+    {
+      "id": "BL62",
+      "type": "经穴",
+      "name": "申脉",
+      "action": [
+        "point",
+        "BL",
+        61,
+        "L"
+      ]
+    },
+    {
+      "id": "BL63",
+      "type": "经穴",
+      "name": "金门",
+      "action": [
+        "point",
+        "BL",
+        62,
+        "L"
+      ]
+    },
+    {
+      "id": "BL64",
+      "type": "经穴",
+      "name": "京骨",
+      "action": [
+        "point",
+        "BL",
+        63,
+        "L"
+      ]
+    },
+    {
+      "id": "BL65",
+      "type": "经穴",
+      "name": "束骨",
+      "action": [
+        "point",
+        "BL",
+        64,
+        "L"
+      ]
+    },
+    {
+      "id": "BL66",
+      "type": "经穴",
+      "name": "足通谷",
+      "action": [
+        "point",
+        "BL",
+        65,
+        "L"
+      ]
+    },
+    {
+      "id": "BL67",
+      "type": "经穴",
+      "name": "至阴",
+      "action": [
+        "point",
+        "BL",
+        66,
+        "L"
+      ]
+    },
+    {
+      "id": "KI1",
+      "type": "经穴",
+      "name": "涌泉",
+      "action": [
+        "point",
+        "KI",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "KI2",
+      "type": "经穴",
+      "name": "然谷",
+      "action": [
+        "point",
+        "KI",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "KI3",
+      "type": "经穴",
+      "name": "太溪",
+      "action": [
+        "point",
+        "KI",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "KI4",
+      "type": "经穴",
+      "name": "大钟",
+      "action": [
+        "point",
+        "KI",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "KI5",
+      "type": "经穴",
+      "name": "水泉",
+      "action": [
+        "point",
+        "KI",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "KI6",
+      "type": "经穴",
+      "name": "照海",
+      "action": [
+        "point",
+        "KI",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "KI7",
+      "type": "经穴",
+      "name": "复溜",
+      "action": [
+        "point",
+        "KI",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "KI8",
+      "type": "经穴",
+      "name": "交信",
+      "action": [
+        "point",
+        "KI",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "KI9",
+      "type": "经穴",
+      "name": "筑宾",
+      "action": [
+        "point",
+        "KI",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "KI10",
+      "type": "经穴",
+      "name": "阴谷",
+      "action": [
+        "point",
+        "KI",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "KI11",
+      "type": "经穴",
+      "name": "横骨",
+      "action": [
+        "point",
+        "KI",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "KI12",
+      "type": "经穴",
+      "name": "大赫",
+      "action": [
+        "point",
+        "KI",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "KI13",
+      "type": "经穴",
+      "name": "气穴",
+      "action": [
+        "point",
+        "KI",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "KI14",
+      "type": "经穴",
+      "name": "四满",
+      "action": [
+        "point",
+        "KI",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "KI15",
+      "type": "经穴",
+      "name": "中注",
+      "action": [
+        "point",
+        "KI",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "KI16",
+      "type": "经穴",
+      "name": "肓俞",
+      "action": [
+        "point",
+        "KI",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "KI17",
+      "type": "经穴",
+      "name": "商曲",
+      "action": [
+        "point",
+        "KI",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "KI18",
+      "type": "经穴",
+      "name": "石关",
+      "action": [
+        "point",
+        "KI",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "KI19",
+      "type": "经穴",
+      "name": "阴都",
+      "action": [
+        "point",
+        "KI",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "KI20",
+      "type": "经穴",
+      "name": "腹通谷",
+      "action": [
+        "point",
+        "KI",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "KI21",
+      "type": "经穴",
+      "name": "幽门",
+      "action": [
+        "point",
+        "KI",
+        20,
+        "L"
+      ]
+    },
+    {
+      "id": "KI22",
+      "type": "经穴",
+      "name": "步廊",
+      "action": [
+        "point",
+        "KI",
+        21,
+        "L"
+      ]
+    },
+    {
+      "id": "KI23",
+      "type": "经穴",
+      "name": "神封",
+      "action": [
+        "point",
+        "KI",
+        22,
+        "L"
+      ]
+    },
+    {
+      "id": "KI24",
+      "type": "经穴",
+      "name": "灵墟",
+      "action": [
+        "point",
+        "KI",
+        23,
+        "L"
+      ]
+    },
+    {
+      "id": "KI25",
+      "type": "经穴",
+      "name": "神藏",
+      "action": [
+        "point",
+        "KI",
+        24,
+        "L"
+      ]
+    },
+    {
+      "id": "KI26",
+      "type": "经穴",
+      "name": "彧中",
+      "action": [
+        "point",
+        "KI",
+        25,
+        "L"
+      ]
+    },
+    {
+      "id": "KI27",
+      "type": "经穴",
+      "name": "俞府",
+      "action": [
+        "point",
+        "KI",
+        26,
+        "L"
+      ]
+    },
+    {
+      "id": "PC1",
+      "type": "经穴",
+      "name": "天池",
+      "action": [
+        "point",
+        "PC",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "PC2",
+      "type": "经穴",
+      "name": "天泉",
+      "action": [
+        "point",
+        "PC",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "PC3",
+      "type": "经穴",
+      "name": "曲泽",
+      "action": [
+        "point",
+        "PC",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "PC4",
+      "type": "经穴",
+      "name": "郄门",
+      "action": [
+        "point",
+        "PC",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "PC5",
+      "type": "经穴",
+      "name": "间使",
+      "action": [
+        "point",
+        "PC",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "PC6",
+      "type": "经穴",
+      "name": "内关",
+      "action": [
+        "point",
+        "PC",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "PC7",
+      "type": "经穴",
+      "name": "大陵",
+      "action": [
+        "point",
+        "PC",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "PC8",
+      "type": "经穴",
+      "name": "劳宫",
+      "action": [
+        "point",
+        "PC",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "PC9",
+      "type": "经穴",
+      "name": "中冲",
+      "action": [
+        "point",
+        "PC",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "TE1",
+      "type": "经穴",
+      "name": "关冲",
+      "action": [
+        "point",
+        "TE",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "TE2",
+      "type": "经穴",
+      "name": "液门",
+      "action": [
+        "point",
+        "TE",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "TE3",
+      "type": "经穴",
+      "name": "中渚",
+      "action": [
+        "point",
+        "TE",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "TE4",
+      "type": "经穴",
+      "name": "阳池",
+      "action": [
+        "point",
+        "TE",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "TE5",
+      "type": "经穴",
+      "name": "外关",
+      "action": [
+        "point",
+        "TE",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "TE6",
+      "type": "经穴",
+      "name": "支沟",
+      "action": [
+        "point",
+        "TE",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "TE7",
+      "type": "经穴",
+      "name": "会宗",
+      "action": [
+        "point",
+        "TE",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "TE8",
+      "type": "经穴",
+      "name": "三阳络",
+      "action": [
+        "point",
+        "TE",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "TE9",
+      "type": "经穴",
+      "name": "四渎",
+      "action": [
+        "point",
+        "TE",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "TE10",
+      "type": "经穴",
+      "name": "天井",
+      "action": [
+        "point",
+        "TE",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "TE11",
+      "type": "经穴",
+      "name": "清泠渊",
+      "action": [
+        "point",
+        "TE",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "TE12",
+      "type": "经穴",
+      "name": "消泺",
+      "action": [
+        "point",
+        "TE",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "TE13",
+      "type": "经穴",
+      "name": "臑会",
+      "action": [
+        "point",
+        "TE",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "TE14",
+      "type": "经穴",
+      "name": "肩髎",
+      "action": [
+        "point",
+        "TE",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "TE15",
+      "type": "经穴",
+      "name": "天髎",
+      "action": [
+        "point",
+        "TE",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "TE16",
+      "type": "经穴",
+      "name": "天牖",
+      "action": [
+        "point",
+        "TE",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "TE17",
+      "type": "经穴",
+      "name": "翳风",
+      "action": [
+        "point",
+        "TE",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "TE18",
+      "type": "经穴",
+      "name": "瘈脉",
+      "action": [
+        "point",
+        "TE",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "TE19",
+      "type": "经穴",
+      "name": "颅息",
+      "action": [
+        "point",
+        "TE",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "TE20",
+      "type": "经穴",
+      "name": "角孙",
+      "action": [
+        "point",
+        "TE",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "TE21",
+      "type": "经穴",
+      "name": "耳门",
+      "action": [
+        "point",
+        "TE",
+        20,
+        "L"
+      ]
+    },
+    {
+      "id": "TE22",
+      "type": "经穴",
+      "name": "耳和髎",
+      "action": [
+        "point",
+        "TE",
+        21,
+        "L"
+      ]
+    },
+    {
+      "id": "TE23",
+      "type": "经穴",
+      "name": "丝竹空",
+      "action": [
+        "point",
+        "TE",
+        22,
+        "L"
+      ]
+    },
+    {
+      "id": "GB1",
+      "type": "经穴",
+      "name": "瞳子髎",
+      "action": [
+        "point",
+        "GB",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "GB2",
+      "type": "经穴",
+      "name": "听会",
+      "action": [
+        "point",
+        "GB",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "GB3",
+      "type": "经穴",
+      "name": "上关",
+      "action": [
+        "point",
+        "GB",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "GB4",
+      "type": "经穴",
+      "name": "颔厌",
+      "action": [
+        "point",
+        "GB",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "GB5",
+      "type": "经穴",
+      "name": "悬颅",
+      "action": [
+        "point",
+        "GB",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "GB6",
+      "type": "经穴",
+      "name": "悬厘",
+      "action": [
+        "point",
+        "GB",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "GB7",
+      "type": "经穴",
+      "name": "曲鬓",
+      "action": [
+        "point",
+        "GB",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "GB8",
+      "type": "经穴",
+      "name": "率谷",
+      "action": [
+        "point",
+        "GB",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "GB9",
+      "type": "经穴",
+      "name": "天冲",
+      "action": [
+        "point",
+        "GB",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "GB10",
+      "type": "经穴",
+      "name": "浮白",
+      "action": [
+        "point",
+        "GB",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "GB11",
+      "type": "经穴",
+      "name": "头窍阴",
+      "action": [
+        "point",
+        "GB",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "GB12",
+      "type": "经穴",
+      "name": "完骨",
+      "action": [
+        "point",
+        "GB",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "GB13",
+      "type": "经穴",
+      "name": "本神",
+      "action": [
+        "point",
+        "GB",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "GB14",
+      "type": "经穴",
+      "name": "阳白",
+      "action": [
+        "point",
+        "GB",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "GB15",
+      "type": "经穴",
+      "name": "头临泣",
+      "action": [
+        "point",
+        "GB",
+        14,
+        "L"
+      ]
+    },
+    {
+      "id": "GB16",
+      "type": "经穴",
+      "name": "目窗",
+      "action": [
+        "point",
+        "GB",
+        15,
+        "L"
+      ]
+    },
+    {
+      "id": "GB17",
+      "type": "经穴",
+      "name": "正营",
+      "action": [
+        "point",
+        "GB",
+        16,
+        "L"
+      ]
+    },
+    {
+      "id": "GB18",
+      "type": "经穴",
+      "name": "承灵",
+      "action": [
+        "point",
+        "GB",
+        17,
+        "L"
+      ]
+    },
+    {
+      "id": "GB19",
+      "type": "经穴",
+      "name": "脑空",
+      "action": [
+        "point",
+        "GB",
+        18,
+        "L"
+      ]
+    },
+    {
+      "id": "GB20",
+      "type": "经穴",
+      "name": "风池",
+      "action": [
+        "point",
+        "GB",
+        19,
+        "L"
+      ]
+    },
+    {
+      "id": "GB21",
+      "type": "经穴",
+      "name": "肩井",
+      "action": [
+        "point",
+        "GB",
+        20,
+        "L"
+      ]
+    },
+    {
+      "id": "GB22",
+      "type": "经穴",
+      "name": "渊腋",
+      "action": [
+        "point",
+        "GB",
+        21,
+        "L"
+      ]
+    },
+    {
+      "id": "GB23",
+      "type": "经穴",
+      "name": "辄筋",
+      "action": [
+        "point",
+        "GB",
+        22,
+        "L"
+      ]
+    },
+    {
+      "id": "GB24",
+      "type": "经穴",
+      "name": "日月",
+      "action": [
+        "point",
+        "GB",
+        23,
+        "L"
+      ]
+    },
+    {
+      "id": "GB25",
+      "type": "经穴",
+      "name": "京门",
+      "action": [
+        "point",
+        "GB",
+        24,
+        "L"
+      ]
+    },
+    {
+      "id": "GB26",
+      "type": "经穴",
+      "name": "带脉",
+      "action": [
+        "point",
+        "GB",
+        25,
+        "L"
+      ]
+    },
+    {
+      "id": "GB27",
+      "type": "经穴",
+      "name": "五枢",
+      "action": [
+        "point",
+        "GB",
+        26,
+        "L"
+      ]
+    },
+    {
+      "id": "GB28",
+      "type": "经穴",
+      "name": "维道",
+      "action": [
+        "point",
+        "GB",
+        27,
+        "L"
+      ]
+    },
+    {
+      "id": "GB29",
+      "type": "经穴",
+      "name": "居髎",
+      "action": [
+        "point",
+        "GB",
+        28,
+        "L"
+      ]
+    },
+    {
+      "id": "GB30",
+      "type": "经穴",
+      "name": "环跳",
+      "action": [
+        "point",
+        "GB",
+        29,
+        "L"
+      ]
+    },
+    {
+      "id": "GB31",
+      "type": "经穴",
+      "name": "风市",
+      "action": [
+        "point",
+        "GB",
+        30,
+        "L"
+      ]
+    },
+    {
+      "id": "GB32",
+      "type": "经穴",
+      "name": "中渎",
+      "action": [
+        "point",
+        "GB",
+        31,
+        "L"
+      ]
+    },
+    {
+      "id": "GB33",
+      "type": "经穴",
+      "name": "膝阳关",
+      "action": [
+        "point",
+        "GB",
+        32,
+        "L"
+      ]
+    },
+    {
+      "id": "GB34",
+      "type": "经穴",
+      "name": "阳陵泉",
+      "action": [
+        "point",
+        "GB",
+        33,
+        "L"
+      ]
+    },
+    {
+      "id": "GB35",
+      "type": "经穴",
+      "name": "阳交",
+      "action": [
+        "point",
+        "GB",
+        34,
+        "L"
+      ]
+    },
+    {
+      "id": "GB36",
+      "type": "经穴",
+      "name": "外丘",
+      "action": [
+        "point",
+        "GB",
+        35,
+        "L"
+      ]
+    },
+    {
+      "id": "GB37",
+      "type": "经穴",
+      "name": "光明",
+      "action": [
+        "point",
+        "GB",
+        36,
+        "L"
+      ]
+    },
+    {
+      "id": "GB38",
+      "type": "经穴",
+      "name": "阳辅",
+      "action": [
+        "point",
+        "GB",
+        37,
+        "L"
+      ]
+    },
+    {
+      "id": "GB39",
+      "type": "经穴",
+      "name": "悬钟",
+      "action": [
+        "point",
+        "GB",
+        38,
+        "L"
+      ]
+    },
+    {
+      "id": "GB40",
+      "type": "经穴",
+      "name": "丘墟",
+      "action": [
+        "point",
+        "GB",
+        39,
+        "L"
+      ]
+    },
+    {
+      "id": "GB41",
+      "type": "经穴",
+      "name": "足临泣",
+      "action": [
+        "point",
+        "GB",
+        40,
+        "L"
+      ]
+    },
+    {
+      "id": "GB42",
+      "type": "经穴",
+      "name": "地五会",
+      "action": [
+        "point",
+        "GB",
+        41,
+        "L"
+      ]
+    },
+    {
+      "id": "GB43",
+      "type": "经穴",
+      "name": "侠溪",
+      "action": [
+        "point",
+        "GB",
+        42,
+        "L"
+      ]
+    },
+    {
+      "id": "GB44",
+      "type": "经穴",
+      "name": "足窍阴",
+      "action": [
+        "point",
+        "GB",
+        43,
+        "L"
+      ]
+    },
+    {
+      "id": "LR1",
+      "type": "经穴",
+      "name": "大敦",
+      "action": [
+        "point",
+        "LR",
+        0,
+        "L"
+      ]
+    },
+    {
+      "id": "LR2",
+      "type": "经穴",
+      "name": "行间",
+      "action": [
+        "point",
+        "LR",
+        1,
+        "L"
+      ]
+    },
+    {
+      "id": "LR3",
+      "type": "经穴",
+      "name": "太冲",
+      "action": [
+        "point",
+        "LR",
+        2,
+        "L"
+      ]
+    },
+    {
+      "id": "LR4",
+      "type": "经穴",
+      "name": "中封",
+      "action": [
+        "point",
+        "LR",
+        3,
+        "L"
+      ]
+    },
+    {
+      "id": "LR5",
+      "type": "经穴",
+      "name": "蠡沟",
+      "action": [
+        "point",
+        "LR",
+        4,
+        "L"
+      ]
+    },
+    {
+      "id": "LR6",
+      "type": "经穴",
+      "name": "中都",
+      "action": [
+        "point",
+        "LR",
+        5,
+        "L"
+      ]
+    },
+    {
+      "id": "LR7",
+      "type": "经穴",
+      "name": "膝关",
+      "action": [
+        "point",
+        "LR",
+        6,
+        "L"
+      ]
+    },
+    {
+      "id": "LR8",
+      "type": "经穴",
+      "name": "曲泉",
+      "action": [
+        "point",
+        "LR",
+        7,
+        "L"
+      ]
+    },
+    {
+      "id": "LR9",
+      "type": "经穴",
+      "name": "阴包",
+      "action": [
+        "point",
+        "LR",
+        8,
+        "L"
+      ]
+    },
+    {
+      "id": "LR10",
+      "type": "经穴",
+      "name": "足五里",
+      "action": [
+        "point",
+        "LR",
+        9,
+        "L"
+      ]
+    },
+    {
+      "id": "LR11",
+      "type": "经穴",
+      "name": "阴廉",
+      "action": [
+        "point",
+        "LR",
+        10,
+        "L"
+      ]
+    },
+    {
+      "id": "LR12",
+      "type": "经穴",
+      "name": "急脉",
+      "action": [
+        "point",
+        "LR",
+        11,
+        "L"
+      ]
+    },
+    {
+      "id": "LR13",
+      "type": "经穴",
+      "name": "章门",
+      "action": [
+        "point",
+        "LR",
+        12,
+        "L"
+      ]
+    },
+    {
+      "id": "LR14",
+      "type": "经穴",
+      "name": "期门",
+      "action": [
+        "point",
+        "LR",
+        13,
+        "L"
+      ]
+    },
+    {
+      "id": "CV1",
+      "type": "经穴",
+      "name": "会阴",
+      "action": [
+        "point",
+        "CV",
+        0,
+        "M"
+      ]
+    },
+    {
+      "id": "CV2",
+      "type": "经穴",
+      "name": "曲骨",
+      "action": [
+        "point",
+        "CV",
+        1,
+        "M"
+      ]
+    },
+    {
+      "id": "CV3",
+      "type": "经穴",
+      "name": "中极",
+      "action": [
+        "point",
+        "CV",
+        2,
+        "M"
+      ]
+    },
+    {
+      "id": "CV4",
+      "type": "经穴",
+      "name": "关元",
+      "action": [
+        "point",
+        "CV",
+        3,
+        "M"
+      ]
+    },
+    {
+      "id": "CV5",
+      "type": "经穴",
+      "name": "石门",
+      "action": [
+        "point",
+        "CV",
+        4,
+        "M"
+      ]
+    },
+    {
+      "id": "CV6",
+      "type": "经穴",
+      "name": "气海",
+      "action": [
+        "point",
+        "CV",
+        5,
+        "M"
+      ]
+    },
+    {
+      "id": "CV7",
+      "type": "经穴",
+      "name": "阴交",
+      "action": [
+        "point",
+        "CV",
+        6,
+        "M"
+      ]
+    },
+    {
+      "id": "CV8",
+      "type": "经穴",
+      "name": "神阙",
+      "action": [
+        "point",
+        "CV",
+        7,
+        "M"
+      ]
+    },
+    {
+      "id": "CV9",
+      "type": "经穴",
+      "name": "水分",
+      "action": [
+        "point",
+        "CV",
+        8,
+        "M"
+      ]
+    },
+    {
+      "id": "CV10",
+      "type": "经穴",
+      "name": "下脘",
+      "action": [
+        "point",
+        "CV",
+        9,
+        "M"
+      ]
+    },
+    {
+      "id": "CV11",
+      "type": "经穴",
+      "name": "建里",
+      "action": [
+        "point",
+        "CV",
+        10,
+        "M"
+      ]
+    },
+    {
+      "id": "CV12",
+      "type": "经穴",
+      "name": "中脘",
+      "action": [
+        "point",
+        "CV",
+        11,
+        "M"
+      ]
+    },
+    {
+      "id": "CV13",
+      "type": "经穴",
+      "name": "上脘",
+      "action": [
+        "point",
+        "CV",
+        12,
+        "M"
+      ]
+    },
+    {
+      "id": "CV14",
+      "type": "经穴",
+      "name": "巨阙",
+      "action": [
+        "point",
+        "CV",
+        13,
+        "M"
+      ]
+    },
+    {
+      "id": "CV15",
+      "type": "经穴",
+      "name": "鸠尾",
+      "action": [
+        "point",
+        "CV",
+        14,
+        "M"
+      ]
+    },
+    {
+      "id": "CV16",
+      "type": "经穴",
+      "name": "中庭",
+      "action": [
+        "point",
+        "CV",
+        15,
+        "M"
+      ]
+    },
+    {
+      "id": "CV17",
+      "type": "经穴",
+      "name": "膻中",
+      "action": [
+        "point",
+        "CV",
+        16,
+        "M"
+      ]
+    },
+    {
+      "id": "CV18",
+      "type": "经穴",
+      "name": "玉堂",
+      "action": [
+        "point",
+        "CV",
+        17,
+        "M"
+      ]
+    },
+    {
+      "id": "CV19",
+      "type": "经穴",
+      "name": "紫宫",
+      "action": [
+        "point",
+        "CV",
+        18,
+        "M"
+      ]
+    },
+    {
+      "id": "CV20",
+      "type": "经穴",
+      "name": "华盖",
+      "action": [
+        "point",
+        "CV",
+        19,
+        "M"
+      ]
+    },
+    {
+      "id": "CV21",
+      "type": "经穴",
+      "name": "璇玑",
+      "action": [
+        "point",
+        "CV",
+        20,
+        "M"
+      ]
+    },
+    {
+      "id": "CV22",
+      "type": "经穴",
+      "name": "天突",
+      "action": [
+        "point",
+        "CV",
+        21,
+        "M"
+      ]
+    },
+    {
+      "id": "CV23",
+      "type": "经穴",
+      "name": "廉泉",
+      "action": [
+        "point",
+        "CV",
+        22,
+        "M"
+      ]
+    },
+    {
+      "id": "CV24",
+      "type": "经穴",
+      "name": "承浆",
+      "action": [
+        "point",
+        "CV",
+        23,
+        "M"
+      ]
+    },
+    {
+      "id": "GV1",
+      "type": "经穴",
+      "name": "长强",
+      "action": [
+        "point",
+        "GV",
+        0,
+        "M"
+      ]
+    },
+    {
+      "id": "GV2",
+      "type": "经穴",
+      "name": "腰俞",
+      "action": [
+        "point",
+        "GV",
+        1,
+        "M"
+      ]
+    },
+    {
+      "id": "GV3",
+      "type": "经穴",
+      "name": "腰阳关",
+      "action": [
+        "point",
+        "GV",
+        2,
+        "M"
+      ]
+    },
+    {
+      "id": "GV4",
+      "type": "经穴",
+      "name": "命门",
+      "action": [
+        "point",
+        "GV",
+        3,
+        "M"
+      ]
+    },
+    {
+      "id": "GV5",
+      "type": "经穴",
+      "name": "悬枢",
+      "action": [
+        "point",
+        "GV",
+        4,
+        "M"
+      ]
+    },
+    {
+      "id": "GV6",
+      "type": "经穴",
+      "name": "脊中",
+      "action": [
+        "point",
+        "GV",
+        5,
+        "M"
+      ]
+    },
+    {
+      "id": "GV7",
+      "type": "经穴",
+      "name": "中枢",
+      "action": [
+        "point",
+        "GV",
+        6,
+        "M"
+      ]
+    },
+    {
+      "id": "GV8",
+      "type": "经穴",
+      "name": "筋缩",
+      "action": [
+        "point",
+        "GV",
+        7,
+        "M"
+      ]
+    },
+    {
+      "id": "GV9",
+      "type": "经穴",
+      "name": "至阳",
+      "action": [
+        "point",
+        "GV",
+        8,
+        "M"
+      ]
+    },
+    {
+      "id": "GV10",
+      "type": "经穴",
+      "name": "灵台",
+      "action": [
+        "point",
+        "GV",
+        9,
+        "M"
+      ]
+    },
+    {
+      "id": "GV11",
+      "type": "经穴",
+      "name": "神道",
+      "action": [
+        "point",
+        "GV",
+        10,
+        "M"
+      ]
+    },
+    {
+      "id": "GV12",
+      "type": "经穴",
+      "name": "身柱",
+      "action": [
+        "point",
+        "GV",
+        11,
+        "M"
+      ]
+    },
+    {
+      "id": "GV13",
+      "type": "经穴",
+      "name": "陶道",
+      "action": [
+        "point",
+        "GV",
+        12,
+        "M"
+      ]
+    },
+    {
+      "id": "GV14",
+      "type": "经穴",
+      "name": "大椎",
+      "action": [
+        "point",
+        "GV",
+        13,
+        "M"
+      ]
+    },
+    {
+      "id": "GV15",
+      "type": "经穴",
+      "name": "哑门",
+      "action": [
+        "point",
+        "GV",
+        14,
+        "M"
+      ]
+    },
+    {
+      "id": "GV16",
+      "type": "经穴",
+      "name": "风府",
+      "action": [
+        "point",
+        "GV",
+        15,
+        "M"
+      ]
+    },
+    {
+      "id": "GV17",
+      "type": "经穴",
+      "name": "脑户",
+      "action": [
+        "point",
+        "GV",
+        16,
+        "M"
+      ]
+    },
+    {
+      "id": "GV18",
+      "type": "经穴",
+      "name": "强间",
+      "action": [
+        "point",
+        "GV",
+        17,
+        "M"
+      ]
+    },
+    {
+      "id": "GV19",
+      "type": "经穴",
+      "name": "后顶",
+      "action": [
+        "point",
+        "GV",
+        18,
+        "M"
+      ]
+    },
+    {
+      "id": "GV20",
+      "type": "经穴",
+      "name": "百会",
+      "action": [
+        "point",
+        "GV",
+        19,
+        "M"
+      ]
+    },
+    {
+      "id": "GV21",
+      "type": "经穴",
+      "name": "前顶",
+      "action": [
+        "point",
+        "GV",
+        20,
+        "M"
+      ]
+    },
+    {
+      "id": "GV22",
+      "type": "经穴",
+      "name": "囟会",
+      "action": [
+        "point",
+        "GV",
+        21,
+        "M"
+      ]
+    },
+    {
+      "id": "GV23",
+      "type": "经穴",
+      "name": "上星",
+      "action": [
+        "point",
+        "GV",
+        22,
+        "M"
+      ]
+    },
+    {
+      "id": "GV24",
+      "type": "经穴",
+      "name": "神庭",
+      "action": [
+        "point",
+        "GV",
+        23,
+        "M"
+      ]
+    },
+    {
+      "id": "GV24+",
+      "type": "经穴",
+      "name": "印堂",
+      "action": [
+        "point",
+        "GV",
+        24,
+        "M"
+      ]
+    },
+    {
+      "id": "GV25",
+      "type": "经穴",
+      "name": "素髎",
+      "action": [
+        "point",
+        "GV",
+        25,
+        "M"
+      ]
+    },
+    {
+      "id": "GV26",
+      "type": "经穴",
+      "name": "水沟",
+      "action": [
+        "point",
+        "GV",
+        26,
+        "M"
+      ]
+    },
+    {
+      "id": "GV27",
+      "type": "经穴",
+      "name": "兑端",
+      "action": [
+        "point",
+        "GV",
+        27,
+        "M"
+      ]
+    },
+    {
+      "id": "GV28",
+      "type": "经穴",
+      "name": "龈交",
+      "action": [
+        "point",
+        "GV",
+        28,
+        "M"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "R01",
+      "from": "LU",
+      "relation": "体内起于",
+      "to": "middle",
+      "source": "CLASSIC",
+      "context": "内行联系，空间深度未定",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R02",
+      "from": "LU",
+      "relation": "体表始于",
+      "to": "chest",
+      "source": "GX",
+      "context": "中府 LU1",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R03",
+      "from": "LU",
+      "relation": "主线止于",
+      "to": "thumb",
+      "source": "GX",
+      "context": "少商 LU11",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R04",
+      "from": "LU",
+      "relation": "支脉分出于",
+      "to": "wrist",
+      "source": "CLASSIC",
+      "context": "按腕后区域表示",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R05",
+      "from": "LU",
+      "relation": "支脉到达",
+      "to": "index",
+      "source": "CLASSIC",
+      "context": "支脉与主线单独绘制",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R06",
+      "from": "lungQi",
+      "relation": "功能",
+      "to": "shed",
+      "source": "QI",
+      "context": "向上、向外布散",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R07",
+      "from": "lungQi",
+      "relation": "功能",
+      "to": "sink",
+      "source": "QI",
+      "context": "向下、向内通降",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R08",
+      "from": "windCold",
+      "relation": "可致",
+      "to": "reverse",
+      "source": "TC",
+      "context": "传统解释之一",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R09",
+      "from": "reverse",
+      "relation": "可表现为",
+      "to": "cough",
+      "source": "TC",
+      "context": "须结合证候理解",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R10",
+      "from": "upperVirus",
+      "relation": "可引起",
+      "to": "cold",
+      "source": "CDC",
+      "context": "多种病毒均可引起普通感冒",
+      "domain": "medicine",
+      "review": "pending"
+    },
+    {
+      "id": "R11",
+      "from": "cold",
+      "relation": "可伴有",
+      "to": "cough",
+      "source": "CDC",
+      "context": "可能伴有鼻塞或咽痛",
+      "domain": "medicine",
+      "review": "pending"
+    },
+    {
+      "id": "R12",
+      "from": "asthma",
+      "relation": "可伴有",
+      "to": "cough",
+      "source": "AS",
+      "context": "单一症状不能确诊",
+      "domain": "medicine",
+      "review": "pending"
+    },
+    {
+      "id": "R13",
+      "from": "asthma",
+      "relation": "发作时可出现",
+      "to": "airwayNarrowing",
+      "source": "ATTACK",
+      "context": "气道壁肿胀或平滑肌收缩",
+      "domain": "medicine",
+      "review": "pending"
+    },
+    {
+      "id": "R14",
+      "from": "reflux",
+      "relation": "可能伴有",
+      "to": "cough",
+      "source": "NHS",
+      "context": "仅提示一种可能的关联",
+      "domain": "medicine",
+      "review": "pending"
+    },
+    {
+      "id": "R15",
+      "from": "herb",
+      "relation": "归经",
+      "to": "LU",
+      "source": "JG",
+      "context": "只高亮归经，不绘药物输送路径",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R16",
+      "from": "herb",
+      "relation": "传统主治记载",
+      "to": "productive",
+      "source": "JG",
+      "context": "未推断具体疾病的临床疗效",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R17",
+      "from": "herb",
+      "relation": "传统主治记载",
+      "to": "sore",
+      "source": "JG",
+      "context": "未推断具体疾病的临床疗效",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R21",
+      "from": "jgt",
+      "relation": "组成含",
+      "to": "herb",
+      "source": "JG",
+      "context": "仅用于识读方名与组成，不作个人用药建议",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "R22",
+      "from": "jgt",
+      "relation": "组成含",
+      "to": "gc",
+      "source": "JG",
+      "context": "仅用于识读方名与组成，不作个人用药建议",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G20",
+      "from": "LR",
+      "relation": "属",
+      "to": "肝",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G21",
+      "from": "GB",
+      "relation": "属",
+      "to": "胆",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G22",
+      "from": "肝",
+      "relation": "表里",
+      "to": "胆",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G23",
+      "from": "HT",
+      "relation": "属",
+      "to": "心",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G24",
+      "from": "SI",
+      "relation": "属",
+      "to": "小肠",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G25",
+      "from": "心",
+      "relation": "表里",
+      "to": "小肠",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G26",
+      "from": "SP",
+      "relation": "属",
+      "to": "脾",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G27",
+      "from": "ST",
+      "relation": "属",
+      "to": "胃",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G28",
+      "from": "脾",
+      "relation": "表里",
+      "to": "胃",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G29",
+      "from": "LU",
+      "relation": "属",
+      "to": "肺",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G30",
+      "from": "LI",
+      "relation": "属",
+      "to": "大肠",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G31",
+      "from": "肺",
+      "relation": "表里",
+      "to": "大肠",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G32",
+      "from": "KI",
+      "relation": "属",
+      "to": "肾",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G33",
+      "from": "BL",
+      "relation": "属",
+      "to": "膀胱",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G34",
+      "from": "肾",
+      "relation": "表里",
+      "to": "膀胱",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G35",
+      "from": "PC",
+      "relation": "属",
+      "to": "心包",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G36",
+      "from": "TE",
+      "relation": "属",
+      "to": "三焦",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G37",
+      "from": "心包",
+      "relation": "表里",
+      "to": "三焦",
+      "source": "PAIR",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G38",
+      "from": "肝",
+      "relation": "相生",
+      "to": "心",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G39",
+      "from": "肝",
+      "relation": "相克",
+      "to": "脾",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G40",
+      "from": "心",
+      "relation": "相生",
+      "to": "脾",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G41",
+      "from": "心",
+      "relation": "相克",
+      "to": "肺",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G42",
+      "from": "脾",
+      "relation": "相生",
+      "to": "肺",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G43",
+      "from": "脾",
+      "relation": "相克",
+      "to": "肾",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G44",
+      "from": "肺",
+      "relation": "相生",
+      "to": "肾",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G45",
+      "from": "肺",
+      "relation": "相克",
+      "to": "肝",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G46",
+      "from": "肾",
+      "relation": "相生",
+      "to": "肝",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G47",
+      "from": "肾",
+      "relation": "相克",
+      "to": "心",
+      "source": "FIVE",
+      "context": "五行配属下的理论关系",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G48",
+      "from": "liverCase",
+      "relation": "涉及",
+      "to": "肝",
+      "source": "liver",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G49",
+      "from": "liverCase",
+      "relation": "涉及",
+      "to": "脾",
+      "source": "liver",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G50",
+      "from": "liverCase",
+      "relation": "病机举例",
+      "to": "liverStasis",
+      "source": "liver",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G51",
+      "from": "liverCase",
+      "relation": "病机举例",
+      "to": "transport",
+      "source": "liver",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G52",
+      "from": "liverCase",
+      "relation": "可见",
+      "to": "pain",
+      "source": "liver",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G53",
+      "from": "liverCase",
+      "relation": "可见",
+      "to": "loose",
+      "source": "liver",
+      "context": "五更泻资料中的一个例子",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G54",
+      "from": "heartCase",
+      "relation": "涉及",
+      "to": "心",
+      "source": "heart",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G55",
+      "from": "heartCase",
+      "relation": "涉及",
+      "to": "肾",
+      "source": "heart",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G56",
+      "from": "heartCase",
+      "relation": "病机举例",
+      "to": "yinLoss",
+      "source": "kidney",
+      "context": "更年期科普中的一个例子",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G57",
+      "from": "heartCase",
+      "relation": "可见",
+      "to": "sleepless",
+      "source": "heart",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G58",
+      "from": "heartCase",
+      "relation": "可见",
+      "to": "palpitation",
+      "source": "kidney",
+      "context": "更年期科普中的一个例子",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G59",
+      "from": "reverse",
+      "relation": "涉及",
+      "to": "肺",
+      "source": "lung",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G60",
+      "from": "dysreg",
+      "relation": "可伴",
+      "to": "reverse",
+      "source": "lung",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G61",
+      "from": "lungQi",
+      "relation": "关联",
+      "to": "肺",
+      "source": "qi",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G62",
+      "from": "xys",
+      "relation": "文献所列证候",
+      "to": "deficit",
+      "source": "spleen",
+      "context": "只作原文索引，留意血虚这一限定。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G63",
+      "from": "deficit",
+      "relation": "涉及",
+      "to": "肝",
+      "source": "spleen",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G64",
+      "from": "deficit",
+      "relation": "涉及",
+      "to": "脾",
+      "source": "spleen",
+      "context": "",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G65",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "柴胡",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G66",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "茯苓",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G67",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "白术",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G68",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "当归",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G69",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "芍药",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G70",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "gc",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G71",
+      "from": "xys",
+      "relation": "组成含",
+      "to": "薄荷",
+      "source": "spleen",
+      "context": "按该来源组成栏摘录。用法栏另记生姜。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G72",
+      "from": "LU1",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G73",
+      "from": "LU2",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G74",
+      "from": "LU3",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G75",
+      "from": "LU4",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G76",
+      "from": "LU5",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G77",
+      "from": "LU6",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G78",
+      "from": "LU7",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G79",
+      "from": "LU8",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G80",
+      "from": "LU9",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G81",
+      "from": "LU10",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G82",
+      "from": "LU11",
+      "relation": "归属",
+      "to": "LU",
+      "source": "STD",
+      "context": "LU11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G83",
+      "from": "LI1",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G84",
+      "from": "LI2",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G85",
+      "from": "LI3",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G86",
+      "from": "LI4",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G87",
+      "from": "LI5",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G88",
+      "from": "LI6",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G89",
+      "from": "LI7",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G90",
+      "from": "LI8",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G91",
+      "from": "LI9",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G92",
+      "from": "LI10",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G93",
+      "from": "LI11",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G94",
+      "from": "LI12",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G95",
+      "from": "LI13",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G96",
+      "from": "LI14",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G97",
+      "from": "LI15",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G98",
+      "from": "LI16",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G99",
+      "from": "LI17",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G100",
+      "from": "LI18",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G101",
+      "from": "LI19",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G102",
+      "from": "LI20",
+      "relation": "归属",
+      "to": "LI",
+      "source": "STD",
+      "context": "LI20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G103",
+      "from": "ST1",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G104",
+      "from": "ST2",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G105",
+      "from": "ST3",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G106",
+      "from": "ST4",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G107",
+      "from": "ST5",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G108",
+      "from": "ST6",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G109",
+      "from": "ST7",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G110",
+      "from": "ST8",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G111",
+      "from": "ST9",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G112",
+      "from": "ST10",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G113",
+      "from": "ST11",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G114",
+      "from": "ST12",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G115",
+      "from": "ST13",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G116",
+      "from": "ST14",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G117",
+      "from": "ST15",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G118",
+      "from": "ST16",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G119",
+      "from": "ST17",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G120",
+      "from": "ST18",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G121",
+      "from": "ST19",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G122",
+      "from": "ST20",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G123",
+      "from": "ST21",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G124",
+      "from": "ST22",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G125",
+      "from": "ST23",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G126",
+      "from": "ST24",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST24 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G127",
+      "from": "ST25",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST25 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G128",
+      "from": "ST26",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST26 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G129",
+      "from": "ST27",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST27 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G130",
+      "from": "ST28",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST28 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G131",
+      "from": "ST29",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST29 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G132",
+      "from": "ST30",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST30 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G133",
+      "from": "ST31",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST31 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G134",
+      "from": "ST32",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST32 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G135",
+      "from": "ST33",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST33 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G136",
+      "from": "ST34",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST34 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G137",
+      "from": "ST35",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST35 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G138",
+      "from": "ST36",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST36 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G139",
+      "from": "ST37",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST37 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G140",
+      "from": "ST38",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST38 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G141",
+      "from": "ST39",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST39 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G142",
+      "from": "ST40",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST40 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G143",
+      "from": "ST41",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST41 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G144",
+      "from": "ST42",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST42 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G145",
+      "from": "ST43",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST43 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G146",
+      "from": "ST44",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST44 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G147",
+      "from": "ST45",
+      "relation": "归属",
+      "to": "ST",
+      "source": "STD",
+      "context": "ST45 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G148",
+      "from": "SP1",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G149",
+      "from": "SP2",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G150",
+      "from": "SP3",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G151",
+      "from": "SP4",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G152",
+      "from": "SP5",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G153",
+      "from": "SP6",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G154",
+      "from": "SP7",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G155",
+      "from": "SP8",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G156",
+      "from": "SP9",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G157",
+      "from": "SP10",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G158",
+      "from": "SP11",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G159",
+      "from": "SP12",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G160",
+      "from": "SP13",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G161",
+      "from": "SP14",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G162",
+      "from": "SP15",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G163",
+      "from": "SP16",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G164",
+      "from": "SP17",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G165",
+      "from": "SP18",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G166",
+      "from": "SP19",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G167",
+      "from": "SP20",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G168",
+      "from": "SP21",
+      "relation": "归属",
+      "to": "SP",
+      "source": "STD",
+      "context": "SP21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G169",
+      "from": "HT1",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G170",
+      "from": "HT2",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G171",
+      "from": "HT3",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G172",
+      "from": "HT4",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G173",
+      "from": "HT5",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G174",
+      "from": "HT6",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G175",
+      "from": "HT7",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G176",
+      "from": "HT8",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G177",
+      "from": "HT9",
+      "relation": "归属",
+      "to": "HT",
+      "source": "STD",
+      "context": "HT9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G178",
+      "from": "SI1",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G179",
+      "from": "SI2",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G180",
+      "from": "SI3",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G181",
+      "from": "SI4",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G182",
+      "from": "SI5",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G183",
+      "from": "SI6",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G184",
+      "from": "SI7",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G185",
+      "from": "SI8",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G186",
+      "from": "SI9",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G187",
+      "from": "SI10",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G188",
+      "from": "SI11",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G189",
+      "from": "SI12",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G190",
+      "from": "SI13",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G191",
+      "from": "SI14",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G192",
+      "from": "SI15",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G193",
+      "from": "SI16",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G194",
+      "from": "SI17",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G195",
+      "from": "SI18",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G196",
+      "from": "SI19",
+      "relation": "归属",
+      "to": "SI",
+      "source": "STD",
+      "context": "SI19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G197",
+      "from": "BL1",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G198",
+      "from": "BL2",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G199",
+      "from": "BL3",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G200",
+      "from": "BL4",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G201",
+      "from": "BL5",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G202",
+      "from": "BL6",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G203",
+      "from": "BL7",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G204",
+      "from": "BL8",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G205",
+      "from": "BL9",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G206",
+      "from": "BL10",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G207",
+      "from": "BL11",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G208",
+      "from": "BL12",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G209",
+      "from": "BL13",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G210",
+      "from": "BL14",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G211",
+      "from": "BL15",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G212",
+      "from": "BL16",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G213",
+      "from": "BL17",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G214",
+      "from": "BL18",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G215",
+      "from": "BL19",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G216",
+      "from": "BL20",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G217",
+      "from": "BL21",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G218",
+      "from": "BL22",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G219",
+      "from": "BL23",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G220",
+      "from": "BL24",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL24 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G221",
+      "from": "BL25",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL25 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G222",
+      "from": "BL26",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL26 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G223",
+      "from": "BL27",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL27 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G224",
+      "from": "BL28",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL28 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G225",
+      "from": "BL29",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL29 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G226",
+      "from": "BL30",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL30 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G227",
+      "from": "BL31",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL31 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G228",
+      "from": "BL32",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL32 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G229",
+      "from": "BL33",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL33 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G230",
+      "from": "BL34",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL34 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G231",
+      "from": "BL35",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL35 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G232",
+      "from": "BL36",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL36 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G233",
+      "from": "BL37",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL37 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G234",
+      "from": "BL38",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL38 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G235",
+      "from": "BL39",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL39 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G236",
+      "from": "BL40",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL40 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G237",
+      "from": "BL41",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL41 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G238",
+      "from": "BL42",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL42 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G239",
+      "from": "BL43",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL43 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G240",
+      "from": "BL44",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL44 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G241",
+      "from": "BL45",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL45 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G242",
+      "from": "BL46",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL46 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G243",
+      "from": "BL47",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL47 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G244",
+      "from": "BL48",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL48 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G245",
+      "from": "BL49",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL49 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G246",
+      "from": "BL50",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL50 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G247",
+      "from": "BL51",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL51 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G248",
+      "from": "BL52",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL52 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G249",
+      "from": "BL53",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL53 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G250",
+      "from": "BL54",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL54 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G251",
+      "from": "BL55",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL55 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G252",
+      "from": "BL56",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL56 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G253",
+      "from": "BL57",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL57 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G254",
+      "from": "BL58",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL58 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G255",
+      "from": "BL59",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL59 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G256",
+      "from": "BL60",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL60 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G257",
+      "from": "BL61",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL61 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G258",
+      "from": "BL62",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL62 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G259",
+      "from": "BL63",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL63 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G260",
+      "from": "BL64",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL64 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G261",
+      "from": "BL65",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL65 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G262",
+      "from": "BL66",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL66 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G263",
+      "from": "BL67",
+      "relation": "归属",
+      "to": "BL",
+      "source": "STD",
+      "context": "BL67 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G264",
+      "from": "KI1",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G265",
+      "from": "KI2",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G266",
+      "from": "KI3",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G267",
+      "from": "KI4",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G268",
+      "from": "KI5",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G269",
+      "from": "KI6",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G270",
+      "from": "KI7",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G271",
+      "from": "KI8",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G272",
+      "from": "KI9",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G273",
+      "from": "KI10",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G274",
+      "from": "KI11",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G275",
+      "from": "KI12",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G276",
+      "from": "KI13",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G277",
+      "from": "KI14",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G278",
+      "from": "KI15",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G279",
+      "from": "KI16",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G280",
+      "from": "KI17",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G281",
+      "from": "KI18",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G282",
+      "from": "KI19",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G283",
+      "from": "KI20",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G284",
+      "from": "KI21",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G285",
+      "from": "KI22",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G286",
+      "from": "KI23",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G287",
+      "from": "KI24",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI24 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G288",
+      "from": "KI25",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI25 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G289",
+      "from": "KI26",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI26 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G290",
+      "from": "KI27",
+      "relation": "归属",
+      "to": "KI",
+      "source": "STD",
+      "context": "KI27 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G291",
+      "from": "PC1",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G292",
+      "from": "PC2",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G293",
+      "from": "PC3",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G294",
+      "from": "PC4",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G295",
+      "from": "PC5",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G296",
+      "from": "PC6",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G297",
+      "from": "PC7",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G298",
+      "from": "PC8",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G299",
+      "from": "PC9",
+      "relation": "归属",
+      "to": "PC",
+      "source": "STD",
+      "context": "PC9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G300",
+      "from": "TE1",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G301",
+      "from": "TE2",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G302",
+      "from": "TE3",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G303",
+      "from": "TE4",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G304",
+      "from": "TE5",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G305",
+      "from": "TE6",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G306",
+      "from": "TE7",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G307",
+      "from": "TE8",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G308",
+      "from": "TE9",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G309",
+      "from": "TE10",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G310",
+      "from": "TE11",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G311",
+      "from": "TE12",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G312",
+      "from": "TE13",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G313",
+      "from": "TE14",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G314",
+      "from": "TE15",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G315",
+      "from": "TE16",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G316",
+      "from": "TE17",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G317",
+      "from": "TE18",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G318",
+      "from": "TE19",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G319",
+      "from": "TE20",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G320",
+      "from": "TE21",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G321",
+      "from": "TE22",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G322",
+      "from": "TE23",
+      "relation": "归属",
+      "to": "TE",
+      "source": "STD",
+      "context": "TE23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G323",
+      "from": "GB1",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G324",
+      "from": "GB2",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G325",
+      "from": "GB3",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G326",
+      "from": "GB4",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G327",
+      "from": "GB5",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G328",
+      "from": "GB6",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G329",
+      "from": "GB7",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G330",
+      "from": "GB8",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G331",
+      "from": "GB9",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G332",
+      "from": "GB10",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G333",
+      "from": "GB11",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G334",
+      "from": "GB12",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G335",
+      "from": "GB13",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G336",
+      "from": "GB14",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G337",
+      "from": "GB15",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G338",
+      "from": "GB16",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G339",
+      "from": "GB17",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G340",
+      "from": "GB18",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G341",
+      "from": "GB19",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G342",
+      "from": "GB20",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G343",
+      "from": "GB21",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G344",
+      "from": "GB22",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G345",
+      "from": "GB23",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G346",
+      "from": "GB24",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB24 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G347",
+      "from": "GB25",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB25 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G348",
+      "from": "GB26",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB26 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G349",
+      "from": "GB27",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB27 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G350",
+      "from": "GB28",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB28 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G351",
+      "from": "GB29",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB29 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G352",
+      "from": "GB30",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB30 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G353",
+      "from": "GB31",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB31 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G354",
+      "from": "GB32",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB32 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G355",
+      "from": "GB33",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB33 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G356",
+      "from": "GB34",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB34 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G357",
+      "from": "GB35",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB35 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G358",
+      "from": "GB36",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB36 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G359",
+      "from": "GB37",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB37 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G360",
+      "from": "GB38",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB38 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G361",
+      "from": "GB39",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB39 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G362",
+      "from": "GB40",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB40 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G363",
+      "from": "GB41",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB41 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G364",
+      "from": "GB42",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB42 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G365",
+      "from": "GB43",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB43 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G366",
+      "from": "GB44",
+      "relation": "归属",
+      "to": "GB",
+      "source": "STD",
+      "context": "GB44 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G367",
+      "from": "LR1",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G368",
+      "from": "LR2",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G369",
+      "from": "LR3",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G370",
+      "from": "LR4",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G371",
+      "from": "LR5",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G372",
+      "from": "LR6",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G373",
+      "from": "LR7",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G374",
+      "from": "LR8",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G375",
+      "from": "LR9",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G376",
+      "from": "LR10",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G377",
+      "from": "LR11",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G378",
+      "from": "LR12",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G379",
+      "from": "LR13",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G380",
+      "from": "LR14",
+      "relation": "归属",
+      "to": "LR",
+      "source": "STD",
+      "context": "LR14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G381",
+      "from": "CV1",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G382",
+      "from": "CV2",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G383",
+      "from": "CV3",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G384",
+      "from": "CV4",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G385",
+      "from": "CV5",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G386",
+      "from": "CV6",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G387",
+      "from": "CV7",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G388",
+      "from": "CV8",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G389",
+      "from": "CV9",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G390",
+      "from": "CV10",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G391",
+      "from": "CV11",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G392",
+      "from": "CV12",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G393",
+      "from": "CV13",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G394",
+      "from": "CV14",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G395",
+      "from": "CV15",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G396",
+      "from": "CV16",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G397",
+      "from": "CV17",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G398",
+      "from": "CV18",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G399",
+      "from": "CV19",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G400",
+      "from": "CV20",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G401",
+      "from": "CV21",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G402",
+      "from": "CV22",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G403",
+      "from": "CV23",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G404",
+      "from": "CV24",
+      "relation": "归属",
+      "to": "CV",
+      "source": "STD",
+      "context": "CV24 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G405",
+      "from": "GV1",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV1 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G406",
+      "from": "GV2",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV2 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G407",
+      "from": "GV3",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV3 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G408",
+      "from": "GV4",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV4 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G409",
+      "from": "GV5",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV5 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G410",
+      "from": "GV6",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV6 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G411",
+      "from": "GV7",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV7 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G412",
+      "from": "GV8",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV8 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G413",
+      "from": "GV9",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV9 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G414",
+      "from": "GV10",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV10 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G415",
+      "from": "GV11",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV11 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G416",
+      "from": "GV12",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV12 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G417",
+      "from": "GV13",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV13 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G418",
+      "from": "GV14",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV14 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G419",
+      "from": "GV15",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV15 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G420",
+      "from": "GV16",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV16 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G421",
+      "from": "GV17",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV17 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G422",
+      "from": "GV18",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV18 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G423",
+      "from": "GV19",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV19 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G424",
+      "from": "GV20",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV20 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G425",
+      "from": "GV21",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV21 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G426",
+      "from": "GV22",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV22 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G427",
+      "from": "GV23",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV23 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G428",
+      "from": "GV24",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV24 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G429",
+      "from": "GV24+",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV24+ · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G430",
+      "from": "GV25",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV25 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G431",
+      "from": "GV26",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV26 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G432",
+      "from": "GV27",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV27 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "G433",
+      "from": "GV28",
+      "relation": "归属",
+      "to": "GV",
+      "source": "STD",
+      "context": "GV28 · 核对名称与编号，模型位置待审。",
+      "domain": "tcm",
+      "review": "pending"
+    }
+  ],
+  "lessons": {
+    "liverCase": {
+      "title": "肝郁脾虚",
+      "targets": [
+        "liver",
+        "spleen"
+      ],
+      "colors": [
+        "#77e4ac",
+        "#ffcb76"
+      ],
+      "sources": [
+        "liver",
+        "spleen"
+      ],
+      "channels": [
+        "LR",
+        "SP"
+      ],
+      "normal": [
+        "疏泄与运化",
+        "绿线舒展、金线向外展开，分别提示肝的疏泄与脾的运化。"
+      ],
+      "steps": [
+        [
+          "肝失疏泄",
+          "从肝的疏泄功能切入。绿线逐渐缩短、回旋，用来表达气机不畅。"
+        ],
+        [
+          "肝脾失调",
+          "中医用木不疏土等说法描述这组关系。琥珀色弧线提示由肝及脾的理论联系。"
+        ],
+        [
+          "脾失健运",
+          "观察脾侧的短箭头。五更泻资料中可见腹痛、腹泻等描述，单个表现不能确定证候。"
+        ]
+      ]
+    },
+    "reverse": {
+      "title": "肺气上逆",
+      "targets": [
+        "lungs",
+        "airway"
+      ],
+      "colors": [
+        "#7ce6d6",
+        "#ffcb87"
+      ],
+      "sources": [
+        "lung",
+        "qi"
+      ],
+      "channels": [
+        "LU"
+      ],
+      "normal": [
+        "肺气肃降",
+        "双侧蓝色箭头向下、向内，表示肺气肃降。这里只演示一个方向。"
+      ],
+      "steps": [
+        [
+          "宣肃失常",
+          "以外邪影响肺的宣发与肃降为例。双侧下行的蓝色箭头逐渐缩短。"
+        ],
+        [
+          "肺气上逆",
+          "橙色箭头转向上方，表示气机上逆。气道仅作位置参照。"
+        ],
+        [
+          "咳嗽举例",
+          "高亮上方的咽喉区域。咳嗽有多种解释，可进入咳嗽辨析对照其他资料。"
+        ]
+      ]
+    },
+    "heartCase": {
+      "title": "心肾不交",
+      "targets": [
+        "heart",
+        "kidneys"
+      ],
+      "colors": [
+        "#ff8b75",
+        "#80baff"
+      ],
+      "sources": [
+        "heart",
+        "kidney"
+      ],
+      "channels": [
+        "HT",
+        "KI"
+      ],
+      "normal": [
+        "水火相济",
+        "蓝线由下向上、红线由上向下，对照肾水上济与心火下行的理论。"
+      ],
+      "steps": [
+        [
+          "肾水不足",
+          "以肾阴不足为例。观察蓝色上行线逐渐缩短，表示上济不足。"
+        ],
+        [
+          "水火失济",
+          "上下两组箭头之间出现空隙，提示心肾失于协调。"
+        ],
+        [
+          "心神不宁",
+          "心侧光晕提示本例的观察重点。文献以失眠、心悸为例，这些表现也可见于其他情况。"
+        ]
+      ]
+    }
+  },
+  "sources": {
+    "GX": {
+      "url": "https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtnzjzlx/jxyhygl/jlsxx/56xsgbbzb/jxdg1/content_26267",
+      "locator": "广西中医药大学《经络腧穴学》实验指导，手太阴肺经"
+    },
+    "HN": {
+      "url": "https://www.muhn.edu.cn/zyxy/info/1027/7015.htm",
+      "locator": "海南医科大学《经络腧穴学》教学大纲，手太阴肺经穴"
+    },
+    "WHO": {
+      "url": "https://apps.who.int/iris/bitstream/handle/10665/40001/9241544171_eng.pdf#page=13",
+      "locator": "WHO A proposed standard for international acupuncture nomenclature, 3.3"
+    },
+    "CLASSIC": {
+      "url": "https://www.zzrvtc.edu.cn/_upload/article/files/54/94/9a360017400399c4768a3a00962f/0e9605c6-a7af-4732-9003-8f3f0e22e2e8.pdf#page=28",
+      "locator": "《灵枢·经脉》手太阴肺经原文与注解，第 28 页附近"
+    },
+    "QI": {
+      "url": "https://zjcxzx.hactcm.edu.cn/info/1035/1918.htm",
+      "locator": "河南中医药大学《宣肺法与宣肺方药刍议》"
+    },
+    "TC": {
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202312/t20231214_3500799.html",
+      "locator": "北京市中医药管理局，外感咳嗽与内伤咳嗽"
+    },
+    "CDC": {
+      "url": "https://www.cdc.gov/common-cold/about/index.html",
+      "locator": "CDC About Common Cold，原因与症状"
+    },
+    "AS": {
+      "url": "https://www.nhlbi.nih.gov/health/asthma/symptoms",
+      "locator": "NHLBI Asthma Symptoms"
+    },
+    "ATTACK": {
+      "url": "https://www.nhlbi.nih.gov/health/asthma/attacks",
+      "locator": "NHLBI Asthma Attack"
+    },
+    "NHS": {
+      "url": "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/",
+      "locator": "NHS Symptoms of acid reflux"
+    },
+    "JG": {
+      "url": "https://www.beijing.gov.cn/fuwu/bmfw/jhsyfwzdzx/qmjsks/kpsjk/202208/t20220805_2787132.html",
+      "locator": "北京市鼓楼中医医院《药食同源——桔梗》"
+    },
+    "RX1": {
+      "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17858afa-dcdf-4612-b475-3b6baadfb639",
+      "locator": "DailyMed，Armstrong Pharmaceuticals，2026-08-06 版，第 1.1 节"
+    },
+    "RX2": {
+      "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17858afa-dcdf-4612-b475-3b6baadfb639",
+      "locator": "DailyMed，Armstrong Pharmaceuticals，2026-08-06 版，第 12.1 节"
+    },
+    "liver": {
+      "locator": "北京市中医药管理局 · 五更泻文中肝郁脾虚段",
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202101/t20210125_2232358.html"
+    },
+    "spleen": {
+      "locator": "北京中医药大学 · 逍遥散，证治机理段",
+      "url": "https://tcmculture.bucm.edu.cn/zyywhkp/yxsbj/80624.htm"
+    },
+    "heart": {
+      "locator": "北京市中医药管理局 · 失眠，心肾不交病机分析",
+      "url": "https://zyj.beijing.gov.cn/ylfw/ysbj/201912/t20191223_1412935.html"
+    },
+    "kidney": {
+      "locator": "北京市卫健委 · 更年期科普，心肾不交段",
+      "url": "https://wjw.beijing.gov.cn/bmfw_20143/jkzs/jksh/202504/t20250422_4071672.html"
+    },
+    "lung": {
+      "locator": "北京市中医药管理局 · 咳嗽，外感与内伤段",
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202312/t20231214_3500799.html"
+    },
+    "qi": {
+      "locator": "河南中医药大学 · 肺的宣发肃降",
+      "url": "https://zjcxzx.hactcm.edu.cn/info/1035/1918.htm"
+    },
+    "STD": {
+      "url": "https://www.ntcamsac.ac.cn/upload/std_info/202306192125376309.pdf",
+      "locator": "GB/T 12346—2021 · 经穴名称与定位，按经脉和穴号查找"
+    },
+    "PAIR": {
+      "url": "https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm",
+      "locator": "北京中医药大学 · 十二经脉的表里关系与属络"
+    },
+    "FIVE": {
+      "url": "https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm",
+      "locator": "南京中医药大学 · 五行生克顺序"
+    }
+  }
+}

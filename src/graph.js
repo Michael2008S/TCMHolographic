@@ -1,0 +1,115 @@
+import {book,parseQuery,normalize} from './knowledge.js'
+import {channels,references} from './routes.js'
+import {organs} from './relations.js'
+import {citations,lessons} from './cases.js'
+
+export const sources={...book.sources,...Object.fromEntries(Object.entries(citations).map(([id,[locator,url]])=>[id,{locator,url}])),
+ STD:{url:references[0][1],locator:'GB/T 12346—2021 · 经穴名称与定位，按经脉和穴号查找'},
+ PAIR:{url:'https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm',locator:'北京中医药大学 · 十二经脉的表里关系与属络'},
+ FIVE:{url:'https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm',locator:'南京中医药大学 · 五行生克顺序'}}
+export const nodes=new Map(),edges=[],adj=new Map()
+function node(id,type,name,action){
+ if(nodes.has(id))throw Error('重复节点 '+id)
+ nodes.set(id,{id,type,name,action});adj.set(id,[])
+}
+function connect(from,relation,to,source,context='',domain='tcm',id='G'+(edges.length+1)){
+ if(!nodes.has(from)||!nodes.has(to)||!sources[source])throw Error([from,to,source].join(' / '))
+ const e={id,from,relation,to,source,context,domain,review:'pending'}
+ edges.push(e)
+ adj.get(from).push(e);adj.get(to).push(e)
+}
+const selectedEdges=book.relations.filter(e=>['medicine','tcm'].includes(e.domain))
+const links={cough:'cough',jgt:'formula',herb:'herb',windCold:'cough',asthma:'asthma',cold:'cold',reflux:'reflux',sink:'sink',shed:'spread',middle:'inner',wrist:'branch',index:'branch'}
+for(const e of selectedEdges)for(const id of [e.from,e.to]){
+ if(id==='LU'||nodes.has(id))continue
+ node(id,...book.concepts[id],links[id]?['go',links[id]]:null)
+}
+for(const l of Object.values(channels))node(l.id,'经脉',l.name,['channel',l.id])
+for(const e of selectedEdges)connect(e.from,e.relation,e.to,e.source,e.context,e.domain,e.id)
+for(const [z,,f,a,b] of organs){
+ node(z,'脏腑',z,['channel',a]);node(f,'脏腑',f,['channel',b])
+ connect(a,'属',z,'PAIR');connect(b,'属',f,'PAIR');connect(z,'表里',f,'PAIR')
+}
+for(let i=0;i<5;i++)for(const step of [1,2]){
+ connect(organs[i][0],step===1?'相生':'相克',organs[(i+step)%5][0],'FIVE','五行配属下的理论关系')
+}
+for(const [id,l] of Object.entries(lessons)){
+ if(nodes.has(id))nodes.get(id).action=['case',id]
+ else node(id,'证候',l.title,['case',id])
+}
+for(const [id,type,name] of [
+ ['pain','症状','腹痛'],['loose','症状','腹泻'],['sleepless','症状','失眠'],['palpitation','症状','心悸'],
+ ['liverStasis','病机','肝失疏泄'],['transport','病机','脾失健运'],['yinLoss','病机','肾水不足'],['dysreg','病机','宣肃失常'],
+ ['xys','古方','逍遥散'],['deficit','证候','肝郁脾弱血虚证']
+])node(id,type,name)
+for(const row of [
+ ['liverCase','涉及','肝','liver'],['liverCase','涉及','脾','liver'],['liverCase','病机举例','liverStasis','liver'],['liverCase','病机举例','transport','liver'],
+ ['liverCase','可见','pain','liver'],['liverCase','可见','loose','liver','五更泻资料中的一个例子'],
+ ['heartCase','涉及','心','heart'],['heartCase','涉及','肾','heart'],['heartCase','病机举例','yinLoss','kidney','更年期科普中的一个例子'],
+ ['heartCase','可见','sleepless','heart'],['heartCase','可见','palpitation','kidney','更年期科普中的一个例子'],
+ ['reverse','涉及','肺','lung'],['dysreg','可伴','reverse','lung'],['lungQi','关联','肺','qi'],
+ ['xys','文献所列证候','deficit','spleen','只作原文索引，留意血虚这一限定。'],['deficit','涉及','肝','spleen'],['deficit','涉及','脾','spleen']
+])connect(...row)
+for(const name of ['柴胡','茯苓','白术','当归','芍药','甘草','薄荷']){
+ const id=name==='甘草'?'gc':name
+ if(!nodes.has(id))node(id,'中药材',name)
+ connect('xys','组成含',id,'spleen','按该来源组成栏摘录。用法栏另记生姜。')
+}
+for(const r of Object.values(channels))for(const [i,p] of r.points.entries()){
+ node(p.id,'经穴',p.name,['point',r.id,i,r.midline?'M':'L'])
+ connect(p.id,'归属',r.id,'STD',p.id+' · 核对名称与编号，模型位置待审。')
+}
+export const opposite=(e,id)=>e.from===id?e.to:e.from
+// Traverse either way for discovery. Every result retains the cited edge direction.
+// Symptom-to-drug routes and cross-domain shortcuts are not interpreted as advice.
+export function pathBetween(start,end){
+ if(!nodes.has(start)||!nodes.has(end)||start===end)return []
+ const pair=[start,end].map(k=>nodes.get(k).type)
+ if(pair.some(t=>['中药材','古方'].includes(t))&&pair.some(t=>['症状','疾病','证候','病机'].includes(t)))return []
+ const queue=[[start,[]]],seen=new Set([start])
+ for(const [current,path] of queue){
+   if(path.length===5)continue
+   for(const e of adj.get(current)){
+     const next=opposite(e,current)
+     if(seen.has(next))continue
+     if(next===end)return [...path,e]
+     if(nodes.get(next).type==='症状'||(['古方','中药材'].includes(nodes.get(next).type)&&!pair.some(t=>['古方','中药材'].includes(t))))continue
+     seen.add(next);queue.push([next,[...path,e]])
+   }
+ }
+ return []
+}
+export function findNodes(raw){
+ const q=normalize(raw)
+ if(!q)return []
+ const entries=Array.from(nodes.values())
+ const exact=entries.find(n=>n.id.toLowerCase()===q||n.name===q)
+ if(exact)return [exact]
+ return entries.filter(n=>n.name.includes(q)||n.id.toLowerCase().startsWith(q)||(n.type==='经脉'&&n.name.endsWith(q)))
+}
+export function graphQuery(q){
+ if(['safety','distribution'].includes(parseQuery(q).key))return
+ const explicit=/图谱|图谱中|关系链|关联路径|知识网络/.test(q)
+ const clean=normalize(q).replace(/查看|显示|查询|知识图谱|图谱中|图谱|关系链|关联路径|知识网络|之间|有什么|有何|的关系|联系|关联|关系|是什么/g,'')
+ const tokens=clean.replace(/的$/,'').split(/和|与|到|跟|→/).map(s=>s.replace(/的$/,''))
+ if(tokens.length===2&&(explicit||/关系|关联|联系/.test(q))){
+   const [a,b]=tokens.map(t=>{const choices=findNodes(t);return choices.length===1?choices[0].id:undefined})
+   return a&&b?{id:a,end:b}:{unmatched:true}
+ }
+ if(explicit){
+   if(!clean)return {id:'heartCase'}
+   const choices=findNodes(clean.replace(/的$/,''))
+   const id=choices.length===1?choices[0].id:undefined
+   return id?{id}:{unmatched:true}
+ }
+ if(/^(失眠|心悸|腹泻|腹痛|逍遥散|逍遥散组成|逍遥散有哪些组成|肝失疏泄|脾失健运|肾水不足|宣肃失常)$/.test(clean))return {id:findNodes(clean.startsWith('逍遥散')?'逍遥散':clean)[0].id}
+}
+export const graphTopics={
+ sleepless:['睡不着觉','夜间很难入睡','入睡困难的相关知识','难以入眠'],
+ palpitation:['心里慌张心跳不安','心跳慌乱的表现','心慌的知识'],
+ liverCase:['肝和脾之间失去协调','肝脾关系失调时的表现','肝气郁结和脾虚有什么联系'],
+ heartCase:['心和肾之间失去协调','心火和肾水失去平衡','心和肾无法相互协调'],
+ reverse:['肺里的气往上冲','肺的气机往上逆行','肺不能向下通降'],
+ loose:['腹泻的相关知识','拉肚子的相关知识'],
+ xys:['逍遥古方由哪些药材组成','逍遥散里面有什么药材']
+}

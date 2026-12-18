@@ -1,3 +1,6 @@
+import {graphMap,graphPanel,graphEvidence,graphView,counts} from './graphPanel.js'
+import {graphQuery,findNodes,nodes,edges,graphTopics} from './graph.js'
+import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
 import {anatomyPanel,anatomyInfo,selected} from './dissect.js'
@@ -13,13 +16,13 @@ const sideName=s=>s==='M'?'正中':s==='L'?'左':'右'
 const placement=s=>sideName(s)+(s==='M'?'线':'侧')
 let tour=false
 let route=channels.LU,points=route.points
-const labels=['十二经脉','气机升降','病机辨析','方药归经']
+const labels=['十二经脉','气机升降','咳嗽辨析','方药归经']
 const names=['经脉解读','气机解读','病机解读','方药解读']
 const options=[['main','branch','inner'],['spread','sink','reverse'],['cough','cold','asthma','reflux'],['herb','formula','distribution']]
 let visual,card=resolve('main'),point=null,side='L',time=0,playing=false,speed=1,loop=false,prevFrame=0
 let layers={selected:selected(0),mix:false,opacity:.24,labels:true,organs:true,bones:true,stomach:false,skin:1}
 let toastTimer,asked='',generation=0
-const questionList=['任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
+const questionList=['失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
 const layersMenu=[['labels','穴位名称'],['organs','气道与肺部血管'],['bones','胸廓与脊柱'],['stomach','食管与胃']]
 const noteKey='guanluo/notes/'+book.model.id
 document.querySelectorAll('[data-icon]').forEach(el=>{
@@ -29,6 +32,90 @@ document.querySelectorAll('[data-icon]').forEach(el=>{
 $('nav').innerHTML=modes.map((key,i)=>btn(i?key:'all',icon(['meridian','wind','activity','leaf'][i],17)+labels[i])).join('')
 $('nav').insertAdjacentHTML('beforeend',btn('anatomy',icon('layers',17)+'人体解剖'))
 $('nav').insertAdjacentHTML('beforeend',btn('relations',icon('activity',17)+'脏腑关系'))
+$('nav').insertAdjacentHTML('beforeend',btn('simulation',icon('wind',17)+'病机推演'))
+$('nav').insertAdjacentHTML('beforeend',btn('graph',icon('sparkle',17)+'知识图谱'))
+let graph={id:'heartCase',page:0},history=[]
+function explore(id,end=null,semantic=false){
+  if(!nodes.has(id))return
+  if(card.action==='graph'){
+    history.push(graph)
+    if(history.length>32)history.shift()
+  }else history=[]
+  graph={id,end,page:0,semantic}
+  go('graph')
+}
+function openConcept(id){
+  const a=nodes.get(id)?.action
+  if(!a)return dialog('关系依据',graphEvidence(graphView(graph).list))
+  if(a[0]==='case')return runCase(a[1])
+  if(a[0]==='point')return go(a[1],a[2],a[3],nodes.get(id).name)
+  go(a[1])
+}
+function paintGraph(){
+  $('headline').textContent=graph.end?'关联路径':'知识图谱'
+  $('eyebrow').textContent='KNOWLEDGE GRAPH'
+  $('subline').innerHTML='<i></i>'+counts
+  $('sectionName').textContent='资料关系'
+  $('source').hidden=false
+  $('content').innerHTML=graphPanel(graph)
+  $('graphMap').innerHTML=(history.length?'<button id="gBack">← 上一步</button>':'')+graphMap(graph)
+  $('suggestions').innerHTML=['失眠和太溪的关系','桔梗汤与少商的关系','足三里图谱'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='graph')))
+  const input=$('gQuery'),list=$('gResults')
+  let lookupVersion=0
+  function showCandidates(rows){
+    list.innerHTML=rows.map(n=>'<button data-graph="'+n.id+'">'+n.name+'<small>'+n.type+(n.type==='经穴'?' · '+n.id:'')+'</small></button>').join('')||'<p class="note">暂无对应节点</p>'
+  }
+  async function semanticSearch(){
+    const version=++lookupVersion,q=input.value.trim()
+    if(!q||!native||!hasModel||!$('ai').checked)return
+    if(['safety','distribution'].includes(parseQuery(q).key))return ask(q)
+    list.innerHTML='<p class="note">正在检索本机图谱…</p>'
+    try{
+      const res=await fetch('/nodes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q}),signal:AbortSignal.timeout(7000)})
+      const data=await res.json()
+      if(version!==lookupVersion||!input.isConnected)return
+      if(!$('ai').checked){list.hidden=true;return}
+      const matches=data.ids.map(id=>nodes.get(id)).filter(Boolean)
+      showCandidates(matches)
+      if(matches.length)list.insertAdjacentHTML('afterbegin','<p class="note">语义候选 · 请选择要查阅的概念</p>')
+    }catch{if(version===lookupVersion)list.innerHTML='<p class="note">本机检索暂不可用，请输入准确名称。</p>'}
+  }
+  input.oninput=()=>{
+    lookupVersion++
+    const rows=findNodes(input.value).slice(0,10)
+    list.hidden=!input.value.trim()
+    showCandidates(rows)
+    if(native&&hasModel&&$('ai').checked&&!rows.length){
+      list.innerHTML='<button id="semanticSearch">使用本机语义搜索 ↗</button>'
+      $('semanticSearch').onclick=semanticSearch
+    }
+  }
+  input.onkeydown=e=>{
+    if(e.key==='Enter'&&!list.hidden)list.querySelector('button')?.click()
+    if(e.key==='Escape')list.hidden=true
+  }
+  input.onfocus=()=>input.oninput()
+  $('info').scrollTop=0
+}
+document.addEventListener('pointerdown',e=>{if($('gResults')&&!e.target.closest('.graphSearch'))$('gResults').hidden=true})
+layers.caseId='liverCase';layers.normal=false
+function runCase(id,normal=false){
+  layers.caseId=id;layers.normal=normal
+  go('simulation')
+}
+function paintCase(){
+  const {caseId:id,normal}=layers,l=lessons[id]
+  layers.relation=l
+  $('headline').textContent=l.title
+  $('eyebrow').textContent='PATHOMECHANISM　/　'+(normal?'常态':'病机')
+  $('subline').innerHTML='<i></i>中医理论示意　·　'+(normal?'常态对照':'分步推演')
+  $('sectionName').textContent='病机推演'
+  $('source').hidden=false
+  $('content').innerHTML=simulationPanel(id,normal)
+  $('suggestions').innerHTML=['心肾不交','模拟肺气上逆','肝郁脾虚'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='simulation')))
+}
 let kind=0,element=0,cycleTimer=null
 function stopCycle(){
   clearInterval(cycleTimer);cycleTimer=null
@@ -66,6 +153,7 @@ function paintAnatomy(){
   $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
   $('opacity').oninput=e=>{layers.opacity=1-e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';sync()}
+  if($('changeSide'))$('changeSide').onclick=()=>{layers.closeSide=layers.closeSide==='R'?'L':'R';dissect(layers.selected)}
   $('mix').onclick=()=>{layers.mix=!layers.mix;paintAnatomy()}
 }
 function toast(text){
@@ -96,8 +184,13 @@ function head(title,sub){
   $('suggestions').innerHTML=course.questions[i].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
 }
 function showContent(){
+  const network=card.action==='graph'
+  $('viewer').classList.toggle('readingGraph',network)
+  $('graphMap').hidden=!network
   $('caption').hidden=card.action!=='relations'
-  $('layerBtn').hidden=['anatomy','relations'].includes(card.action)
+  $('layerBtn').hidden=['anatomy','relations','simulation'].includes(card.action)
+  if(network)return paintGraph()
+  if(card.action==='simulation')return paintCase()
   if(card.action==='relations')return paintRelation()
   if(card.action==='anatomy')return paintAnatomy()
   const i=card.topic,k=card.key
@@ -150,6 +243,9 @@ function showContent(){
   }
   if(card.action==='route'&&!route.midline)html+='<div class="routeBar bottom"><button data-channel="'+route.partner.id+'">表里经 · '+route.partner.name+'</button>'+(route.organ?'<button data-structure="'+route.organ+'">解剖参照 · '+entries[route.organ].label+'</button>':'')+'</div>'
   if(card.action==='route'&&route.organ)html+='<button class="underlay" aria-pressed="'+!!layers.overlay+'" id="underlay">'+icon('layers',15)+(layers.overlay?'隐藏解剖参照':'叠加'+entries[route.organ].label)+' · 仅供对照</button>'
+  if(card.action==='route')html+='<button class="atlasLink related" data-graph="'+(point!==null?points[point].id:route.id)+'">在知识图谱中查看 →</button>'
+  const linked={herb:'herb',formula:'jgt',reverse:'reverse',cough:'cough',cold:'cold',asthma:'asthma',reflux:'reflux'}[k]
+  if(linked)html+='<button class="atlasLink related" data-graph="'+linked+'">在知识图谱中查看 →</button>'
   $('content').innerHTML=html
   $('info').scrollTop=0
   if(point!==null){
@@ -175,6 +271,13 @@ function seek(value,align=false){
       point=i;sync();showContent()
     }
     $('motionName').textContent=align||point!==null?points[i].name:'循行演示'
+  }else if(card.action==='simulation'){
+    const i=layers.normal?0:phase(value)
+    const name=stage(layers.caseId,value,layers.normal)[0]
+    if($('motionName').textContent!==name||!document.querySelector('.steps [aria-pressed=true]')){
+      $('motionName').textContent=name
+      document.querySelectorAll('[data-stage]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+    }
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
@@ -191,7 +294,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   points=route.points
   visual?.activate(route.id)
   const info={key:'channel',topic:0,action:'route',sources:['GX'],title:points[0].name,end:points.at(-1).name,text:route.summary}
-  card=extended?info:key==='all'?{key,topic:0,action:'all',sources:['GX']}:['anatomy','relations'].includes(key)?{key,action:key}:resolve(key==='LU'?'main':key)
+  card=extended?info:key==='all'?{key,topic:0,action:'all',sources:['GX']}:['anatomy','relations','simulation','graph'].includes(key)?{key,action:key}:resolve(key==='LU'?'main':key)
   point=card.action==='route'?idx:null;side=route.midline?'M':s;asked=q
   if(frame){
     $('info').scrollTop=0
@@ -201,7 +304,7 @@ function go(key,idx=null,s='L',q='',frame=true){
     else if(key==='LU')layers.bones=true
   }
   const tracing=card.action==='route'
-  const qi=['sink','spread','reverse'].includes(card.action)
+  const qi=['sink','spread','reverse','simulation'].includes(card.action)
   $('motion').hidden=!(tracing||qi)
   for(const name of ['prev','next','ticks'])$(name).hidden=!tracing
   $('motion').classList.toggle('short',qi)
@@ -240,7 +343,7 @@ function playThrough(id){
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
   if(playing&&!document.hidden){
-    let t=time+delta*speed/(card.action==='route'?visual.duration:5.2)
+    let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
       const message=route.name+' · '+route.junction+'交接 · '+route.next.name
       playThrough(route.next.id)
@@ -260,6 +363,8 @@ function dialog(title,html){
 $('close').onclick=()=>$('dialog').close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()})
 $('source').onclick=()=>{
+  if(card.action==='graph')return dialog('关系依据',graphEvidence(graphView(graph).list))
+  if(card.action==='simulation')return dialog('病机与教学依据',caseInfo(layers.caseId))
   if(card.action==='relations')return dialog('理论依据与图例',relationInfo)
   if(card.action==='anatomy')return dialog('解剖图层来源',anatomyInfo(layers))
   if(card.key==='all')return dialog('经脉 · 资料与依据','<p>十二经按流注次序列出，任督两脉按前后正中线单列。经脉与现代解剖网格分开建模，全部为待审核示意。</p>'+sourceLinks)
@@ -321,14 +426,17 @@ function openNote(draft,proposed){
     a.download='观络-空间复核笔记.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
 }
-$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
+$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{toast('当前浏览器不支持全屏')}
 }
 document.onfullscreenchange=()=>{$('fullscreen').innerHTML=icon(document.fullscreenElement?'exit':'full');$('fullscreen').title=document.fullscreenElement?'退出全屏':'全屏'}
 const native=document.body.dataset.localModel==='apple'
-if(native)$('aiOption').lastChild.textContent=' 用 Mac 本机中文语义模型匹配未识别的问题'
+if(native){
+  $('aiOption').lastChild.textContent=' 启用 Mac 本机中文语义匹配和图谱搜索'
+  $('ai').onchange=()=>{if($('gResults'))$('gResults').hidden=true}
+}
 const hasModel=(native||document.body.dataset.localModel==='true')&&location.origin==='http://127.0.0.1:4176'
 $('aiOption').hidden=!hasModel
 let recorder
@@ -353,13 +461,18 @@ async function ask(raw){
   if(!q)return
   $('query').value=''
   const result=parseQuery(q)
+  const network=graphQuery(q)
+  if(network)return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
   if(!['safety','herb','formula','distribution'].includes(result.key)){
+    if(/肝郁脾虚|肝郁脾虛|肝脾失调/.test(q))return runCase('liverCase')
+    if(/心肾不交|水火不济/.test(q))return runCase('heartCase')
+    if(/肺气上逆/.test(q))return runCase('reverse')
     const match=matchRelation(q)
     if(match)return selectRelation(match.kind,match.index)
     const channel=lookup(q)
     if(channel)return go(channel.id,channel.index,channel.side,q)
     const term=q.replace(/^(请)?(查看|显示|看看|展示|单独看)?/,'').replace(/[？?。]/g,'').trim()
-    const alias=new Map([['心','heart'],['肝','liver'],['肺','lungs'],['脾','spleen'],['肾','kidneys'],['肾脏','kidneys'],['胃','digestive'],['胃部','digestive'],['食管','digestive'],['大脑','brain'],['脑神经','nerves'],['胆','gall'],['肺部','lungs'],['气管','airway']])
+    const alias=new Map([['颅骨','skull'],['头骨','skull'],['眼球','eyes'],['手掌骨','hands'],['心','heart'],['肝','liver'],['肺','lungs'],['脾','spleen'],['肾','kidneys'],['肾脏','kidneys'],['胃','digestive'],['胃部','digestive'],['食管','digestive'],['大脑','brain'],['脑神经','nerves'],['胆','gall'],['肺部','lungs'],['气管','airway']])
     if(alias.has(term))return dissect([alias.get(term)])
     const sys=systems.findIndex(([name])=>term===name)
     if(sys>=0)return dissect(selected(sys))
@@ -374,6 +487,7 @@ async function ask(raw){
       const reply=await response.json()
       if(ticket!==generation||!$('ai').checked)return
       if(native){
+        if(reply.key==='graph'&&Object.hasOwn(graphTopics,reply.node))return explore(reply.node,null,true)
         const group=['anatomy','nerves','muscles','bones','breathing'].indexOf(reply.key)
         const concept=['generation','restraint','partners'].indexOf(reply.key)
         if(group>=0){dissect(selected(group));return toast('本机语义匹配 · '+systems[group][0])}
@@ -391,6 +505,14 @@ $('ask').onsubmit=e=>{e.preventDefault();ask($('query').value)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  if(b.dataset.graph)return explore(b.dataset.graph)
+  if(b.dataset.open)return openConcept(b.dataset.open)
+  if(b.dataset.edge)return dialog('关系依据',graphEvidence(edges.filter(e=>e.id===b.dataset.edge)))
+  if(b.dataset.page){graph.page+=Number(b.dataset.page);paintGraph();return}
+  if(b.id==='gBack'){graph=history.pop();paintGraph();return}
+  if(b.dataset.case)return runCase(b.dataset.case)
+  if(b.dataset.normal!==undefined)return runCase(layers.caseId,b.dataset.normal==='1')
+  if(b.dataset.stage!==undefined){setPlaying(false);return seek((Number(b.dataset.stage)+.8)/3)}
   if(b.dataset.kind!==undefined)selectRelation(+b.dataset.kind,element)
   if(b.dataset.node!==undefined)selectRelation(kind,+b.dataset.node)
   if(b.id==='cycle'){

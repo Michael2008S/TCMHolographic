@@ -20,6 +20,12 @@ if CommandLine.arguments.contains("--check") {
     exit(0)
 }
 let decoder = JSONDecoder()
+if CommandLine.arguments.contains("--encode") {
+    let strings = try decoder.decode([String].self, from: FileHandle.standardInput.readDataToEndOfFile())
+    let vectors = strings.map { encoder.vector(for:$0) ?? [] }
+    FileHandle.standardOutput.write(try JSONEncoder().encode(vectors))
+    exit(0)
+}
 let input = try decoder.decode(Request.self,from:FileHandle.standardInput.readDataToEndOfFile())
 let ranked = input.topics.compactMap { key, samples -> (String,Double)? in
     let distances = samples.map { sample in

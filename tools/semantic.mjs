@@ -1,3 +1,4 @@
+import {graphTopics} from '../src/graph.js'
 import {execFile} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {parseQuery} from '../src/knowledge.js'
@@ -17,6 +18,7 @@ export const topics={
   GV:['脊背中间的线','背上正中间的路线','背部正中的经线','沿脊柱向头顶走的经络'],
   spread:['向上向外散开','从胸部往外扩散','向上布散的过程'],
   sink:['向下向内运动','从胸部往下收敛','向下通降的过程'],
+  ...Object.fromEntries(Object.entries(graphTopics).map(([id,values])=>['node_'+id,values])),
   unknown:['今天的天气如何','播放音乐','做一道数学题','帮忙写一段文字','现在几点了']
 }
 const file=fileURLToPath(new URL('../.work/match',import.meta.url))
@@ -35,7 +37,7 @@ export async function semantic(query){
  if(local.key!=='unknown'||query.trim().length<4)return local
  try{
   const result=await rank(query)
-  if(Object.hasOwn(topics,result.key)&&result.distance<.34&&result.margin>.038)return {key:result.key}
+  if(Object.hasOwn(topics,result.key)&&result.distance<.34&&result.margin>.038)return result.key.startsWith('node_')?{key:'graph',node:result.key.slice(5)}:{key:result.key}
  }catch{}
  return local
 }

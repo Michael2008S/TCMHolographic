@@ -103,7 +103,7 @@ test('Anatomy archive hash, group boundaries, provenance and triangulation',()=>
  const input=read('data/atlas.bin'),b=gunzipSync(input)
  const {sha256,groups}=JSON.parse(read('data/atlas.json'))
  assert.equal(createHash('sha256').update(input).digest('hex'),sha256)
- assert.equal(Object.keys(groups).length,19)
+ assert.equal(Object.keys(groups).length,35)
  let offset=0
  for(const [name,g] of Object.entries(groups)){
    assert.equal(g.offset,offset)

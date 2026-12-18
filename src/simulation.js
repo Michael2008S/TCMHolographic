@@ -1,0 +1,71 @@
+import * as T from 'three'
+import {glow} from './glow.js'
+
+const V=(x,y,z)=>new T.Vector3(x/1000,y/1000,z/1000)
+const smooth=t=>T.MathUtils.smoothstep(t,0,1)
+export function createSimulation(scene,tex){
+ const root=new T.Group(),paths=[],pulses=[],up=new T.Vector3(0,1,0)
+ scene.add(root)
+ const material=(color,opacity=1)=>new T.MeshBasicMaterial({color,opacity,transparent:true,depthTest:false,depthWrite:false})
+ function stream(id,points,color,range){
+   const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)))
+   const line=new T.Mesh(new T.TubeGeometry(curve,100,.0018,6,false),material(color,.66))
+   const head=new T.Mesh(new T.ConeGeometry(.008,.019,14),material(color))
+   const sparks=Array.from({length:3},()=>{
+     const beam=new T.Mesh(new T.SphereGeometry(.003,10,8),material(0xfff9de))
+     glow(beam,tex,color,.046)
+     beam.children[0].material.depthTest=false;beam.children[0].renderOrder=17
+     return beam
+   })
+   const group=new T.Group()
+   group.add(line,head,...sparks)
+   for(const obj of group.children)obj.renderOrder=16
+   root.add(group)
+   paths.push((key,t,u)=>{
+     group.visible=key===id
+     if(!group.visible)return
+     const extent=range(t)
+     group.visible=extent>.11
+     if(!group.visible)return
+     line.geometry.setDrawRange(0,Math.round(100*extent)*36)
+     head.position.copy(curve.getPointAt(extent))
+     head.quaternion.setFromUnitVectors(up,curve.getTangentAt(extent))
+     sparks.forEach((s,i)=>s.position.copy(curve.getPointAt(((u+i/3)%1)*extent)))
+   })
+ }
+ function pulse(id,p,color,start){
+   const ring=new T.Mesh(new T.RingGeometry(.025,.027,72),material(color))
+   ring.renderOrder=15;ring.position.copy(V(...p));ring.material.side=T.DoubleSide
+   glow(ring,tex,color,.13)
+   ring.children[0].material.depthTest=false
+   root.add(ring)
+   pulses.push((key,t,u)=>{
+     ring.visible=id===key&&t>=start
+     const r=u%1
+     ring.scale.setScalar(.74+r*.97);ring.material.opacity=.9*(1-r)
+     ring.children[0].material.opacity=.75*(1-r)
+   })
+ }
+ // The extra depth separates the teaching symbols from the segmented organ meshes.
+ const full=()=>1
+ for(const s of [-1,1]){
+   stream('reverse',[[s*76,474,101],[s*87,414,118],[s*68,336,124],[s*32,268,122]],0x73dcff,t=>1-smooth(t/.35))
+   stream('reverse',[[s*66,325,121],[s*47,394,128],[s*20,472,110],[s*14,552,102]],0xff9058,t=>smooth((t-.27)/.29))
+   stream('heartCase',[[s*55,230,88],[s*87,284,93],[s*70,347,93],[16+s*17,392,95]],0x67c9ff,t=>1-.65*smooth(t/.34))
+   stream('heartCase',[[18,383,109],[s*24,345,118],[s*26,286,123],[s*48,242,103]],0xff9073,t=>1-.67*smooth((t-.27)/.27))
+   stream('liverCase',[[-48,296,104],[-88,320+32*s,119],[-131,321+65*s,101]],0x77efb8,t=>1-.78*smooth(t/.31))
+   stream('liverCase',[[77,275,97],[107,279+25*s,99],[135,280+62*s,96]],0xffce73,t=>1-.67*smooth((t-.5)/.25))
+ }
+ stream('liverCase',[[-50,300,115],[-20,319,128],[-33,340,129],[-73,331,126],[-85,305,128],[-58,281,127],[-25,288,122]],0x83ffbe,t=>smooth(t/.25))
+ stream('liverCase',[[-25,300,125],[8,335,132],[52,336,115],[75,294,101]],0xffb756,t=>smooth((t-.3)/.25))
+ pulse('liverCase',[78,274,98],0xffb756,.66)
+ pulse('heartCase',[18,390,95],0xff8667,.66)
+ pulse('reverse',[0,548,95],0xff996d,.66)
+ return (mode,l,value)=>{
+    root.visible=mode==='simulation'
+    if(!root.visible)return
+    const t=l.normal?0:value,u=value*9
+    for(const update of paths)update(l.caseId,t,u)
+    for(const update of pulses)update(l.caseId,t,u)
+ }
+}

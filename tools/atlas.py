@@ -10,11 +10,33 @@ groups = dict(heart="7088", liver="7197", pancreas="7198", small="7200", colon="
               torso="13335 32529 13407 34686", upper="34676 37682 37683 37692 37693 37694 37667",
               lower="22314 22353 22430 22431 22432 22532 45950",
               pelvis="9921 16202 16585 13394", arms="13303 23463 23466", legs="9611 24476 24479 24485")
+groups.update(skull="46565",jaw="46565",eyes="12514 12515",iris="12514 12515",
+              ocular="46751",orbital="65132",hands="23889 9612 23914",feet="24491 24492 24493",
+              palm="37372",sole="37369",forearm="37371",calf="22471",
+              arteries="3734 3932 3939 3951 14751 14764 18805",veins="4720 10951 4723 4724 14333",
+              armFlow="22689 22730 22796",legFlow="70248")
 mapping = {}
 for path in sys.argv[2:4]:
     for line in Path(path).read_text().splitlines():
         concept, name, item = line.split("\t")
+        if path==sys.argv[2] and concept[3:] in groups['arteries'].split()[1:]:continue
         mapping.setdefault(concept[3:],set()).add(item)
+
+# Cubic radial basis deformation from the straight source hand into the atlas pose.
+# Local coordinates are mirrored before fitting and restored after the wrist blend.
+hand=np.array([
+ [250,118,801,493,112,20],[228,125,795,481,94,25],[274,126,800,510,128,24],
+ [256,141,753,545,65,46],[301,149,759,579,103,60],[318,166,728,611,102,81],
+ [285,139,721,593,64,44],[298,159,694,620,43,56],[306,180,666,644,24,66],
+ [263,140,723,578,46,43],[272,167,686,603,13,60],[277,188,658,627,-12,71],
+ [248,140,728,560,35,44],[250,167,691,577,1,55],[249,186,669,596,-26,62],
+ [229,141,734,538,30,43],[225,163,705,549,4,52],[223,176,682,558,-18,58],
+ [250,116,750,540,65,25],[240,110,830,460,145,20]],dtype=float)
+def radial(a):
+    return (np.sum((a[:,None,:]-hand[None,:,:3])**2,axis=2)/10000)**1.5
+aff=np.c_[np.ones(len(hand)),hand[:,:3]]
+coeff=np.linalg.solve(np.block([[radial(hand[:,:3])+np.eye(len(hand))*.0003,aff],[aff.T,np.zeros((4,4))]]),
+                      np.vstack([hand[:,3:],np.zeros((4,3))]))
 
 def fit(pts,k,n):
     x,y,z = pts.T
@@ -24,8 +46,27 @@ def fit(pts,k,n):
     lo = np.clip((325-h)/115,0,1)
     X = x*(.91-.09*lo)
     Z = (-y-100)*(.66-.12*lo-.20*neck)+14+neck*12+lo*7
-    if k in ('brain','nerves'):
-        return np.c_[x*.83, (z-1500)*.91+650, (-y-80)*.79+42]
+    if k in ('skull','jaw','eyes','iris','ocular','orbital','brain','nerves'):
+        return np.c_[x*.86, (z-1518)*.902+686, (-y-80)*.87+46]
+    if k=='legFlow':
+        center=np.interp(z,[470,650,830],[59,48,60])
+        return np.c_[np.sign(x)*(np.interp(z,[470,650,830],[118,82,61])+.6*(t-center)),
+                     np.interp(z,[470,650,830],[-285,-112,76]),(-y-100)*.57+20]
+    if k in ('forearm','armFlow','palm','hands'):
+        q=fit(pts,'arms',n)
+        sel=z<842
+        c=np.c_[t[sel],-y[sel],z[sel]]
+        w=np.clip((842-z[sel])/50,0,1)[:,None]
+        warped=np.c_[radial(c),np.ones(len(c)),c]@coeff
+        warped[:,0]*=np.sign(x[sel])
+        q[sel]+=w*(warped-q[sel])
+        return q
+    if k in ('calf','feet','sole'):
+        q=fit(pts,'legs',n)
+        d=-y-72
+        lateral=t-71
+        foot=np.c_[np.sign(x)*(184+.81*lateral-.379*d),-738+.93*z,2+.962*d+.34*lateral]
+        return q+np.clip((36-z)/53,0,1)[:,None]*(foot-q)
     if k in ('upper','arms'):
         # Bind the two arm segments separately, blending at the elbow.
         u = np.interp(z,[780,1030,1310],[2,1,0])
@@ -79,6 +120,14 @@ for key,ids in groups.items():
         lines=path.read_text().splitlines()
         desc={a.strip():b.strip() for a,b in (s[1:].split(':',1) for s in lines if s.startswith('#') and ':' in s)}
         name=desc['English name']
+        if key=='skull' and not re.search('bone|maxilla|sphenoid|vomer|concha|ethmoid',name,re.I):continue
+        if key=='skull' and 'hyoid' in name.lower():continue
+        if key=='jaw' and name!='Mandible':continue
+        if key=='eyes' and 'sclera' not in name.lower():continue
+        if key=='iris' and 'iris' not in name.lower():continue
+        if key=='orbital' and ident in mapping['52621']:continue
+        if key=='arteries' and name=='Descending aorta':continue
+        if key in ('calf','forearm') and any(ident in mapping[i] for i in (groups['lower']+' '+groups['upper']).split()):continue
         if key=='brain' and re.search('ventricle|optic nerve|optic chiasm|choroid|canal',name,re.I):continue
         if key=='liver' and not re.search('hepatovenous segment|lobe of liver',name,re.I):continue
         if key=='pancreas' and name!='Pancreas':continue
@@ -86,6 +135,8 @@ for key,ids in groups.items():
         f=np.array([[int(x.split('/')[0])-1 for x in s.split()[1:]] for s in lines if s.startswith('f ')])
         v=fit(v,key,name)
         cell={'brain':1.45,'heart':.85,'nerves':0,'liver':1.65,'colon':1.5,'pelvis':1.6}.get(key,1.1)
+        if key in ('hands','feet','forearm','calf','palm','sole','arteries','veins','legFlow','armFlow'):cell=.72
+        if key in ('orbital','eyes','iris','ocular'):cell=.23
         v,f=simplify(v,f,cell)
         if len(f):meshes.append((ident,desc['Concept ID'],name,v,f))
     pack(key,meshes)

@@ -12,11 +12,15 @@ export const catalog=[
  ['small','小肠','#fab28b','SI'],['colon','大肠','#da8a70','LI'],['kidneys','双肾','#ea7468','KI'],
  ['bladder','膀胱','#dbad62','BL'],['brain','脑','#e1a699'],['nerves','部分脑神经','#ffe772'],
  ['diaphragm','膈肌','#bb7478'],['torso','颈胸腹肌','#e68f81'],['upper','肩臂肌','#ec8978'],['lower','髋腿肌','#df8175'],
- ['ribs','胸廓','#d1e3df'],['spine','颈胸椎','#c4dcd8'],['pelvis','腰骶与肩髋骨','#c3d9cf'],['arms','上肢长骨','#e3e4d7'],['legs','下肢骨','#dde5dc']
+ ['ribs','胸廓','#d1e3df'],['spine','颈胸椎','#c4dcd8'],['pelvis','腰骶与肩髋骨','#c3d9cf'],['arms','上肢长骨','#e3e4d7'],['legs','下肢骨','#dde5dc'],
+ ['skull','颅面骨','#eadcc7'],['jaw','下颌骨','#dfc9ae'],['eyes','巩膜','#cce5e4'],['iris','虹膜','#43b1b6'],['ocular','眼外肌群','#f38374'],['orbital','眶周神经','#ffce53'],
+ ['hands','手骨','#eae0d4'],['feet','足骨','#eae0d4'],['palm','手内肌','#ff856f'],['sole','足内肌','#ec8674'],['forearm','前臂肌','#ed7563'],['calf','小腿肌','#ea7264'],
+ ['arteries','大动脉','#fe665c'],['veins','主要静脉','#549bfc'],['armFlow','上肢动脉','#ff8b74'],['legFlow','股动脉','#f27a62']
 ]
 export const systems=[
  ['内脏','lungs airway heart liver gall digestive spleen pancreas small colon kidneys bladder'],
- ['神经','brain nerves'],['肌肉','torso diaphragm upper lower'],['骨骼','ribs spine pelvis arms legs'],['呼吸','lungs airway vessels diaphragm']
+ ['神经','brain nerves orbital'],['肌肉','torso diaphragm upper lower forearm calf palm sole ocular'],['骨骼','ribs spine pelvis arms legs skull jaw hands feet'],['呼吸','lungs airway vessels diaphragm'],
+ ['头面','skull jaw eyes iris ocular orbital'],['眼眶','eyes iris ocular orbital nerves'],['手部','hands palm'],['足部','feet sole'],['血管','heart arteries veins armFlow legFlow']
 ]
 export const groups={...base.groups,...atlas.groups}
 export const entries=Object.fromEntries(catalog.map(([id,label,color,link])=>[id,{id,label,color,link}]))
@@ -50,7 +54,7 @@ export async function createOrgans(scene){
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
  function update(mode,l){
-   const link=mode==='relations'
+   const link=mode==='relations'||mode==='simulation'
    root.visible=link||mode==='anatomy'||!!l.overlay
    if(!root.visible)return
    const selected=link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
@@ -59,7 +63,7 @@ export async function createOrgans(scene){
      if(!m.visible)continue
      const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
      m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
-     const veil=selected.length>1&&['lungs','brain','diaphragm'].includes(m.name)
+     const veil=selected.length>1&&(['lungs','brain','diaphragm'].includes(m.name)||m.name==='heart'&&selected.includes('arteries'))
      m.material.uniforms.alpha.value=veil?.37:.97
      m.renderOrder=veil?-1:-2
      m.material.depthWrite=!veil

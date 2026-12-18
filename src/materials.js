@@ -65,10 +65,8 @@ export function spriteTexture(){
   c.fillStyle=g;c.fillRect(0,0,96,96)
   return new T.CanvasTexture(cvs)
 }
-export function glow(anchor,tex,col,size){
-  const spr=new T.Sprite(new T.SpriteMaterial({map:tex,color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
-  spr.renderOrder=8;spr.scale.set(size,size,1);anchor.add(spr)
-}
+export {glow} from './glow.js'
+import {glow} from './glow.js'
 export function flow(name,tex,body){
   const group=new T.Group(),pieces=[]
   const tint={spread:0x65e4cd,sink:0x65c7ff,reverse:0xff9166}[name]
