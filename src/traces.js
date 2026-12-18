@@ -10,7 +10,7 @@ export function createTraces(scene,tex,makeMarker){
    mesh.renderOrder=5
    return mesh
  }
- const marker=new T.SphereGeometry(.0047,12,10)
+ const marker=new T.SphereGeometry(.0037,12,10)
  const white=new T.MeshBasicMaterial({color:0xffefc4})
  for(const r of Object.values(channels).slice(1)){
    const color=colors[r.index]
@@ -22,19 +22,31 @@ export function createTraces(scene,tex,makeMarker){
      faint.renderOrder=3
      group.add(route,faint)
      if(branch)group.add(tube(branch,.00145,mat))
+     // Follow the numbered teaching sequence, leaving a short gap when changing rows.
+     // No geometry is drawn from BL40 to BL41, or down from ST8 to the main trunk.
+     const segments=[]
      const total=[0]
-     for(let j=1;j<line.length;j++)total.push(total.at(-1)+V(line[j]).distanceTo(V(line[j-1])))
+     for(let j=1;j<anchors.length;j++){
+       const a=anchors[j-1],b=anchors[j]
+       const path=b.branch?branch:line
+       const jump=!!a.branch!==!!b.branch
+       const sub=jump?null:path.slice(a.at,b.at+1)
+       const lengths=[0]
+       if(sub)for(let k=1;k<sub.length;k++)lengths.push(lengths.at(-1)+V(sub[k]).distanceTo(V(sub[k-1])))
+       segments.push({sub,lengths})
+       total.push(total.at(-1)+(jump?.07:Math.max(.037,lengths.at(-1))))
+     }
      const ratio=total.map(n=>n/total.at(-1))
      const beam=new T.Mesh(new T.SphereGeometry(.0068,10,8),white)
      glow(beam,tex,color,.092)
      beam.renderOrder=8;group.add(beam)
      for(const [i,a] of anchors.entries()){
        const m=new T.Mesh(marker,white)
-       const side=(a.position[0]>0?'L':'R')
+       const side=r.midline?'M':(a.position[0]>0?'L':'R')
        m.position.copy(V(a.position));m.name=a.id+'_'+side
        m.userData={...a,code:a.id,labelZh:a.name,side,review:'prototype',surfaceNode:'Body'}
        glow(m,tex,color,.04);m.renderOrder=6
-       if(!s)progress.push(ratio[a.at])
+       if(!s)progress.push(ratio[i])
        group.add(m)
        marks.push(makeMarker(m,i,side,r.points[i]))
      }
@@ -42,8 +54,13 @@ export function createTraces(scene,tex,makeMarker){
        beam.visible=value>0&&value<1
        if(!beam.visible)return
        let j=1
-       while(j+1<line.length&&ratio[j]<value)j++
-       beam.position.copy(V(line[j-1])).lerp(V(line[j]),(value-ratio[j-1])/(ratio[j]-ratio[j-1]||1))
+       while(j+1<ratio.length&&ratio[j]<value)j++
+       const {sub,lengths}=segments[j-1]
+       if(!sub){beam.visible=false;return}
+       const d=lengths.at(-1)*(value-ratio[j-1])/(ratio[j]-ratio[j-1])
+       let k=1
+       while(k+1<sub.length&&lengths[k]<d)k++
+       beam.position.copy(V(sub[k-1])).lerp(V(sub[k]),(d-lengths[k-1])/(lengths[k]-lengths[k-1]||1))
      }
    })
    scene.add(group)

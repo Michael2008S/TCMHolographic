@@ -50,11 +50,15 @@ export async function createOrgans(scene){
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
  function update(mode,l){
-   root.visible=mode==='anatomy'||!!l.overlay
+   const link=mode==='relations'
+   root.visible=link||mode==='anatomy'||!!l.overlay
    if(!root.visible)return
-   const selected=mode==='anatomy'?l.selected:[l.overlay]
+   const selected=link?l.relation.targets:mode==='anatomy'?l.selected:[l.overlay]
    for(const m of root.children){
      m.visible=selected.includes(m.name)
+     if(!m.visible)continue
+     const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
+     m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
      const veil=selected.length>1&&['lungs','brain','diaphragm'].includes(m.name)
      m.material.uniforms.alpha.value=veil?.37:.97
      m.renderOrder=veil?-1:-2

@@ -1,12 +1,15 @@
 {
   "name": "guanluo-atlas",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "semantic": "npm run prepare:semantic && GUANLUO_MODEL=apple-local node tools/serve.mjs",
+    "prepare:semantic": "mkdir -p .work && swiftc -module-cache-path .work/swiftcache tools/Match.swift -o .work/match && .work/match --check",
     "paths": "node tools/paths.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:semantic": "npm run prepare:semantic && node tests/semantic.mjs",
     "test:ui": "node tests/browser.mjs",
     "start": "node tools/serve.mjs"
   },

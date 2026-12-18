@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {Vector3 as V, Triangle, CatmullRomCurve3} from 'three'
+import {central,complete} from './landmarks.mjs'
 import {guides} from './guides.mjs'
 const model=readFileSync('data/lung-meridian.glb')
 const meta=JSON.parse(model.subarray(20,20+model.readUInt32LE(12)))
@@ -26,7 +27,13 @@ function snap(p){
  for(let i=0;i<triangles.length;i++){
   const {tri,center,radius}=triangles[i]
   if(center.distanceToSquared(p)>(distance+radius)**2)continue
-  tri.closestPointToPoint(p,candidate)
+  if(p.x===0){
+    const seam=[tri.a,tri.b,tri.c].filter(v=>Math.abs(v.x)<.001)
+    if(seam.length!==2)continue
+    const d=seam[1].clone().sub(seam[0])
+    const t=Math.max(0,Math.min(1,p.clone().sub(seam[0]).dot(d)/(d.lengthSq()||1)))
+    candidate.copy(seam[0]).addScaledVector(d,t)
+  }else tri.closestPointToPoint(p,candidate)
   const d=candidate.distanceTo(p)
   if(d<distance){point.copy(candidate);distance=d;triangle=i}
  }
@@ -34,6 +41,7 @@ function snap(p){
  const weights=tri.getBarycoord(point,new V())
  const n=new V()
  weights.toArray().forEach((w,i)=>n.addScaledVector(new V().fromArray(normal,3*ids[i]),w))
+ if(p.x===0)n.x=0
  const offset=n.normalize().multiplyScalar(.0034)
  return {triangle,weights:round(weights),overlayOffset:round(offset),position:round(point.multiplyScalar(.001).add(offset))}
 }
@@ -58,12 +66,19 @@ function project(list,sign,code){
  if(Math.max(...gaps)>.019)console.log('gap',code,Math.max(...gaps),line[gaps.indexOf(Math.max(...gaps))])
  return {line,marks}
 }
-const routes=guides.map(([id,name,direction,junction,organ,summary,controls,extra])=>{
+const routes=[...guides,...central].map(complete).map(([id,name,direction,junction,organ,summary,controls,extra])=>{
  const info={id,name,direction,junction,organ,summary,review:'pending'}
  if(!controls)return info
- info.sides=[1,-1].map(sign=>{
+ info.midline=id==='CV'||id==='GV'
+ info.sides=(info.midline?[1]:[1,-1]).map(sign=>{
    const result=project(controls,sign,id)
-   if(extra)result.branch=project(extra,sign,id).line
+   if(extra){
+     const separate=project(extra,sign,id)
+     result.branch=separate.line
+     result.marks.push(...separate.marks.map(a=>({...a,branch:true})))
+     result.marks.sort((a,b)=>parseFloat(a.id.slice(2))-parseFloat(b.id.slice(2)))
+   }
+   for(const m of result.marks)m.method=m.id==='GV28'?'proxy':'landmark'
    return result
  })
  return info

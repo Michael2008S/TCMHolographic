@@ -69,7 +69,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
       const button=document.createElement('button')
       button.hidden=true
       button.className='label';button.innerHTML=point.name+' <small>'+point.id+'</small>'
-      button.setAttribute('aria-label',(si?'右':'左')+point.name+' '+point.id)
+      button.setAttribute('aria-label',(side==='M'?'正中':si?'右':'左')+point.name+' '+point.id)
       button.onclick=()=>pick(i,side)
       $('labels').append(button)
       const leader=document.createElementNS('http://www.w3.org/2000/svg','path')
@@ -110,9 +110,10 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(!bounds.isEmpty())frameBox(bounds,layers.selected.length===1&&['kidneys','spine'].includes(layers.selected[0]))
   }
   function reset(){
+    if(mode==='relations')return frameBox(new T.Box3(V(-.24,-.02,-.1),V(.24,.57,.2)))
     if(mode==='anatomy')return showAnatomy()
     if(mode==='all')return frameBox(new T.Box3(V(-.68,-.84,-.1),V(.68,.83,.2)))
-    if(mode==='route'&&traces[channel])return frameBox(traces[channel].bounds,['BL','SI','TE','LI'].includes(channel))
+    if(mode==='route'&&traces[channel])return frameBox(traces[channel].bounds,['BL','SI','TE','LI','GV'].includes(channel))
     tween=null;control.autoRotate=false;cam.zoom=1;cam.position.set(0,baseY,3);control.target.set(0,baseY,0)
     cam.updateProjectionMatrix();control.update();need()
   }
@@ -156,11 +157,11 @@ export async function createScene(pick,pickOrgan,pickRoute){
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     selection=index===null?null:at(index,side)
-    const dissect=mode==='anatomy',all=mode==='all'
+    const dissect=['anatomy','relations'].includes(mode),all=mode==='all'
     const added=mode==='route'&&channel!=='LU'
     for(const [id,t] of Object.entries(traces)){
       const selected=added&&id===channel
-      t.group.visible=selected||all
+      t.group.visible=selected||(all&&(options.central||!channels[id].midline))
       t.mat.opacity=all?.9:1
       if(!selected){
         for(const a of t.marks)a.m.visible=false
@@ -168,7 +169,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
       }
     }
     body.material.uniforms.full.value=dissect||added||all?1:0
-    body.material.uniforms.alpha.value=dissect?options.opacity:options.overlay?options.skin*.36:all?options.skin*.69:options.skin
+    body.material.uniforms.alpha.value=mode==='relations'?.23:dissect?options.opacity:options.overlay?options.skin*.36:all?options.skin*.69:options.skin
     organs.update(kind,options)
     setAnatomy(kind,dissect||options.overlay?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
@@ -239,7 +240,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
       circle.scale.setScalar(clamp(950/scale,1.05,3))
       draw(selection,-1,true)
     }
-    const display=channel!=='LU'?Array.from(new Set([0,Math.floor(marks.length/4),marks.length/2-1,Math.floor(marks.length/8),Math.floor(marks.length*3/8)]),(n,i)=>[n,i%2?'L':'R',i%2?1:-1]):mobile?[[0,'R',-1],[4,'L',-1],[10,'R',1]]:[[0,'R',-1],[4,'L',-1],[6,'R',1],[10,'L',-1],[2,'R',-1],[8,'L',1]]
+    const display=channels[channel].midline?[0,Math.floor(marks.length*.24),Math.floor(marks.length*.5),Math.floor(marks.length*.75),marks.length-1].map((n,i)=>[n,'M',i%2?-1:1]):channel!=='LU'?Array.from(new Set([0,Math.floor(marks.length/4),marks.length/2-1,Math.floor(marks.length/8),Math.floor(marks.length*3/8)]),(n,i)=>[n,i%2?'L':'R',i%2?1:-1]):mobile?[[0,'R',-1],[4,'L',-1],[10,'R',1]]:[[0,'R',-1],[4,'L',-1],[6,'R',1],[10,'L',-1],[2,'R',-1],[8,'L',1]]
     for(const [n,s,o] of display)if(selection?.i!==n)draw(at(n,s),o)
     if(cam.zoom>1.5)for(const m of marks)if(m!==selection&&m.button.hidden)draw(m,m.i%2?-1:1)
     $('viewSide').textContent=['正面','左前','左侧','左后','背面','右后','右侧','右前'][Math.round(control.getAzimuthalAngle()/Math.PI*4+8)%8]
@@ -256,7 +257,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
   function surfaceHit(x,y){
     ray.setFromCamera({x:2*x/w-1,y:1-2*y/h},cam)
     const hit=ray.intersectObject(body,false)[0]
-    if(!hit||!selection||hit.point.x*(selection.side==='L'?1:-1)<0)return
+    if(!hit||!selection||(selection.side==='M'?Math.abs(hit.point.x)>.012:hit.point.x*(selection.side==='L'?1:-1)<0))return
     const {a,b,c}=hit.face,pos=body.geometry.attributes.position
     const triangle=new T.Triangle(...[a,b,c].map(i=>V().fromBufferAttribute(pos,i)))
     const weights=triangle.getBarycoord(hit.point,V()).toArray()
@@ -272,7 +273,8 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(mode==='all'){
       const nearest={distance:e.pointerType==='touch'?22:13}
       for(const id in channels){
-        const lines=id==='LU'?paths.map(p=>p.userData.samples):channels[id].sides.map(s=>s.line)
+        if(channels[id].midline&&!layers.central)continue
+        const lines=id==='LU'?paths.map(p=>p.userData.samples):channels[id].sides.flatMap(s=>[s.line,...(s.branch?[s.branch]:[])])
         for(const line of lines)for(const p of line){
           const v=V(...p).project(cam)
           const d=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y)
@@ -339,5 +341,5 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(['ArrowUp','ArrowDown','+','-'].includes(e.key))zoom(['ArrowUp','+'].includes(e.key)?1.2:1/1.2)
     if(d||['ArrowUp','ArrowDown'].includes(e.key))e.preventDefault()
   }
-  return {activate,get duration(){return traces[channel]?11:clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {activate,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

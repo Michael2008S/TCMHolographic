@@ -1,11 +1,14 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
+import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
 const address='127.0.0.1:4176'
 const model=process.env.GUANLUO_MODEL?.trim()
 if(model&&(!/^[a-z0-9._:/-]+$/i.test(model)||/cloud/i.test(model)))throw Error('请使用本机已安装的本地模型')
 const raw=await readFile(new URL('../dist/index.html',import.meta.url),'utf8')
-const html=model?raw.replace('<body>','<body data-local-model="true">'):raw
+const native=model==='apple-local'
+const html=model?raw.replace('<body>',native?'<body data-local-model="apple">':'<body data-local-model="true">'):raw
+let busy=false
 createServer(async(req,res)=>{
   if(req.headers.host!==address){res.writeHead(403);return res.end()}
   if(model&&req.method==='POST'&&req.url==='/intent'){
@@ -19,7 +22,11 @@ createServer(async(req,res)=>{
       for await(const part of req)raw+=part
       const q=JSON.parse(raw).q
       if(typeof q!=='string'||!q.trim()||q.length>160)throw Error('invalid')
-      const result=await classify(q,model)
+      if(busy){res.writeHead(429);return res.end()}
+      busy=true
+      let result
+      try{result=native?await semantic(q):await classify(q,model)}
+      finally{busy=false}
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
       res.end(JSON.stringify(result))
     }catch{res.writeHead(400);res.end()}
