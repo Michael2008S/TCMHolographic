@@ -1,0 +1,150 @@
+import {addVisit,cleanVisit,cleanVisits,emptyVisits,describe,recentLimit,saveLimit,visitKey} from './visits.js'
+const $=id=>document.getElementById(id)
+const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
+const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
+const timestamp=at=>new Date(at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+
+export function setupJournal({capture,restore,entries,toast}){
+ let tracking=false,skip=null,broken=false,container=null
+ function message(text){
+   if($('dialog').open&&$('trailStatus'))$('trailStatus').textContent=text
+   else toast(text)
+ }
+ function blocked(){
+   tracking=false
+   message('本机存储不可用，记录未更改。请检查浏览器设置或剩余空间。')
+ }
+ function read(){
+   try{
+     const raw=localStorage.getItem(records)
+     const value=raw?cleanVisits(JSON.parse(raw)):emptyVisits()
+     broken=false
+     tracking=localStorage.getItem(choice)==='yes'
+     return value
+   }catch{broken=true;tracking=false;return emptyVisits()}
+ }
+ function changeTracking(on){
+   try{
+     if(on)localStorage.setItem(choice,'yes')
+     else localStorage.removeItem(choice)
+     tracking=on
+     skip=null
+     return true
+   }catch{blocked();return false}
+ }
+ function write(value){
+   try{
+     if(value.saved.length||value.recent.length)localStorage.setItem(records,JSON.stringify(value))
+     else localStorage.removeItem(records)
+     broken=false
+   }catch{blocked();return false}
+   home(value)
+   return true
+ }
+ function record(manual=false,forced=false){
+   if(!manual&&!tracking)return
+   const raw=capture(manual)
+   if(!raw){if(manual)message('请先打开人体、经脉、古籍、沙盘或分镜。');return}
+   const value=read()
+   if(broken)return message('记录不兼容或浏览器禁用了存储。未覆盖旧记录。')
+   if(!manual&&!tracking)return
+   let next
+   try{
+     if(!manual&&skip===visitKey(raw))return
+     skip=null
+     next=addVisit(value,raw,manual)
+   }catch(err){
+     if(manual)message(value.saved.length>=saveLimit?err.message:'当前镜头还未就绪，请稍后再试。')
+     return
+   }
+   if(value!==next){
+     // A moving heartbeat alone must not continuously write to disk.
+     if(!forced&&!manual&&value.recent.length){
+       const visual=s=>JSON.stringify(s,(k,v)=>k==='pose'?{...v,time:0}:v)
+       if(visual(value.recent[0].scene)===visual(next.recent[0].scene))return
+     }
+     if(!write(next))return
+   }
+   if(manual){
+     paint()
+     message('已保存。可在「我的收藏」中接着看。')
+   }
+ }
+ function open(s){
+   if(!s)return
+   if(!restore(cleanVisit(s)))message('人体尚未加载完成，请稍后再试。')
+ }
+ function home(value){
+   const first=latest(value),b=$('resumeVisit')
+   b.hidden=!first
+   $('saved').classList.toggle('recording',tracking)
+   if(!first)return
+   const [kind,label]=describe(first.scene,entries)
+   b.textContent='接着看 · '+kind+'　'+label
+   b.onclick=()=>open(latest(read())?.scene)
+ }
+ function rows(list,key){
+   if(!list.length)return ''
+   const heading=key==='saved'?'我的位置':'最近足迹'
+   return `<h3>${heading} · ${list.length}</h3><ol>${list.map(({at,scene},i)=>{
+     const [kind,name,detail]=describe(scene,entries)
+     return `<li><button data-visit="${key}" data-index="${i}"><small>${kind}　${timestamp(at)}　${detail}</small><strong>${name}</strong></button><button data-remove="${key}" data-index="${i}" aria-label="移除${name}">移除</button></li>`
+   }).join('')}</ol>`
+ }
+ function paint(){
+   const value=read()
+   home(value)
+   if(!container?.isConnected)return
+   const unavailable=broken?'disabled':''
+   container.innerHTML=`<h3>探索足迹</h3>
+     <div class="links"><button id="saveVisit" ${unavailable}>保存当前画面</button>
+     <button id="trackVisits" aria-pressed="${tracking}" ${unavailable}>${tracking?'停止自动记录':'开启自动记录'}</button>
+     ${broken||latest(value)?'<button id="clearVisits">清空足迹</button>':''}</div>
+     <p>${broken?'记录无法读取，请检查存储设置或备份。':`仅存本机。可手动保存 ${saveLimit} 个位置，${tracking?'正在':'开启后'}另记最近 ${recentLimit} 次探索。保存图层、角度和进度，不保存问题、对话或录音。恢复后暂停播放。`}</p>
+     <p id="trailStatus" role="status"></p>${rows(value.saved,'saved')}${rows(value.recent,'recent')}`
+   container.onclick=e=>{
+     const b=e.target.closest('button')
+     if(!b)return
+     if(b.id==='saveVisit')return record(true)
+     if(b.id==='trackVisits'){
+       if(!changeTracking(!tracking))return
+       if(tracking)record()
+       paint()
+       message(tracking?'自动记录已开启，随时可停止。':'已停止自动记录，已有足迹保留。')
+       return
+     }
+     const {visit,remove,index}=b.dataset
+     if(visit)return open(value[visit][index].scene)
+     if(!remove&&b.id!=='clearVisits')return
+     if(remove){
+       if(!confirm('移除这个位置？'))return
+       const current=read()
+       if(broken||JSON.stringify(value)!==JSON.stringify(current)){paint();message('记录已变化，请重新选择。');return}
+       value[remove].splice(+index,1)
+       const here=capture(false)
+       if(here)skip=visitKey(here)
+       if(!write(value))return
+     }else{
+       if(!confirm('停止自动记录，并清空本机所有手动保存的位置和足迹？收藏、兴趣和学习进度保留。'))return
+       if(!changeTracking(false)||!write(emptyVisits()))return
+     }
+     paint()
+     message(remove?'已移除。':'已清空探索足迹。')
+   }
+ }
+ function mount(el){
+   container=el;paint()
+ }
+ window.addEventListener('storage',e=>{if([null,records,choice].includes(e.key))paint()})
+ // Capture a settled frame and also flush on backgrounding, tab close and
+ // before switching topics. No listener starts the microphone or playback.
+ setInterval(()=>{if(tracking&&!document.hidden&&!$('dialog').open)record()},1100)
+ const flush=()=>record(false,true)
+ window.addEventListener('pagehide',flush)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
+ document.addEventListener('click',e=>{
+   if(tracking&&!$('dialog').open&&e.target.closest('#journeys,#saved,#home,#nav button,[data-region],#projectStop,#nextVerse,#allVerses,#openPocket'))flush()
+ },true)
+ paint()
+ return {mount,save:()=>record(true)}
+}

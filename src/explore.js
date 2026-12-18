@@ -33,7 +33,7 @@ export function exploration({go,dissect,selected,icon,refresh}){
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))menu(false)})
  $('pins').innerHTML=regions.map(([id,name,,,pos,west])=>
    `<button data-region="${id}" data-xyz="${pos}" data-west="${west}" aria-label="观察${name}"><span>${name}</span></button>`).join('')
- panel.innerHTML=`<div class="welcome"><small>观络　/　身体地图</small><h2>从一束光，<br>读懂身体。</h2>
+ panel.innerHTML=`<div class="welcome"><small>观络　/　身体地图</small><button id="resumeVisit" hidden></button><h2>从一束光，<br>读懂身体。</h2>
  <p>点选发光的部位，旋转、放大，看一看身体里面。</p>
  <button id="handPreview" aria-haspopup="dialog"><span>${icon('play',17)} 一条肺经，为何画到两指？</span><small>30 秒</small></button>
  <button id="tourHome">${icon('play',17)} 跟着光点走遍十二经脉</button>

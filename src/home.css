@@ -539,3 +539,25 @@ body:not(.focusViewer) #linkFocus{display:none}
 @media(max-width:390px){#reading #timeCard button{padding:5px 7px;font-size:12px}#timeCard time{font-size:17px}#timeCard h3{font-size:18px}}
 .showTime #eyebrow{font-size:0;letter-spacing:0}
 .showTime #eyebrow:after{content:attr(data-hour);display:block;color:#ffdb9e;font:12px/1.6 var(--mono)}
+
+#resumeVisit{width:100%;text-align:left;justify-content:flex-start;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#f8d598;min-height:44px;padding:9px 12px;font-size:14px;background:#2c302b;border:1px solid #756047;border-radius:11px;margin:4px 0 10px}
+#resumeVisit:hover{background:#393b30}
+#saved.recording::after{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;background:var(--jade);border-radius:50%;margin-left:4px}
+.visitLog{margin:8px 0 22px}
+.visitLog ol{margin:0;padding:0 0 0 9px;list-style:none;max-height:min(38dvh,335px);overflow:auto}
+.visitLog li{display:flex;gap:6px;align-items:center;position:relative;padding-left:16px}
+.visitLog li::before,.visitLog li::after{content:'';background:var(--jade);position:absolute;width:1px;left:0;bottom:0;height:100%;opacity:.28}
+.visitLog li:first-child::before{height:50%}
+.visitLog li:last-child::before{bottom:50%;height:50%}
+.visitLog li:only-child::before{display:none}
+.visitLog li::after{left:-3px;top:calc(50% - 3px);width:7px;height:7px;opacity:1;border-radius:50%}
+.visitLog li [data-visit]{flex:1;min-width:0;text-align:left;display:grid;justify-content:stretch;gap:2px;background:none;padding:10px 0;border-bottom:1px solid var(--line)}
+.visitLog li [data-visit] small{color:var(--jade);font-size:12px;line-height:1.5}
+.visitLog li [data-visit] strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;line-height:1.6}
+.visitLog [data-remove]{color:#b3c8d2;background:none;padding:0 8px;min-height:44px}
+.visitLog li button:hover{color:var(--jade)}
+.visitLog #trailStatus{color:var(--jade)}
+.visitLog #trailStatus:empty{display:none}
+.visitLog #trackVisits[aria-pressed=true]{color:#ffe2ad;border-color:#99754e}
+body:not(.focusViewer) #viewer #saveFocus{display:none}
+.focusViewer #viewer #tools #saveFocus{color:var(--jade)}

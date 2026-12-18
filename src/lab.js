@@ -34,9 +34,9 @@ export function labPanel(primary,compare,id,depth,state){
 export function lab({run,seek,stop,select,dialog}){
  let state
  const history=labHistory()
- function open(id){
+ function open(id,saved){
    history.clear()
-   state=labState(id)
+   state=saved||labState(id)
    document.body.classList.add('comparing')
    $('labViews').hidden=false
    display(true)
@@ -119,7 +119,7 @@ export function lab({run,seek,stop,select,dialog}){
    document.body.classList.remove('comparing')
    $('labViews').hidden=true
  }
- return {open,paint,align,leave,get diagrams(){return diagrams(state)},
+ return {open,paint,align,leave,snapshot:()=>state&&{...state,enabled:[...state.enabled]},restore:s=>open(s.primary,s),get diagrams(){return diagrams(state)},
    get title(){return state&&explain(state,state.side)[0]},
    get active(){return !!state},get blend(){return (state?.depth??100)/100}}
 }

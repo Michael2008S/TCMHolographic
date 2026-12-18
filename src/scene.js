@@ -268,6 +268,15 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       pose();need(false)
     }
   }
+  function restorePose(state){
+    setPulse(true)
+    pulseTime=state.time
+    if(rate!==state.rate)slow.click()
+    for(const [id,key] of [['airToggle','breathing'],['beatToggle','beating']]){
+      cycles[key]=state[key];$(id).setAttribute('aria-pressed',String(cycles[key]))
+    }
+    pose();need()
+  }
   cycleSwitch('airToggle','breathing')
   cycleSwitch('beatToggle','beating')
   setPulse(paused)
@@ -631,5 +640,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const lift=(h-available-80)/2*(cam.top-cam.bottom)/h/zoom
     fly(V(.555,.085-lift,.02),zoom)
   }
-  return {passage:organs.passage,wrist,view,restoreView,activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

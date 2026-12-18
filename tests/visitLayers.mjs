@@ -1,0 +1,50 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+await preview(async({p,tap,shot,wait})=>{
+ const cycle=async()=>{
+   await wait(910)
+   if(await p.isVisible('#saveFocus'))await tap('#saveFocus')
+   else{
+     await tap('#saved');await tap('#saveVisit')
+     assert.match(await p.innerText('#trailStatus'),/已保存/)
+   }
+   await p.reload()
+   await p.waitForSelector('#loading',{state:'hidden'})
+   await wait(440)
+   assert(await p.evaluate(()=>{
+     const b=document.getElementById('resumeVisit').getBoundingClientRect()
+     return b.y>0&&b.bottom<=innerHeight
+   }))
+   await tap('#resumeVisit');await wait(740)
+ }
+ await tap('#pins [data-region=chest]')
+ await tap('[data-organ=heart]');await tap('#plateBtn')
+ await tap('[data-part="3"]')
+ await cycle()
+ assert.match(await p.textContent('.partIds'),/FMA9466/)
+ await tap('#journeys');await tap('[data-journey=illustrate]')
+ await tap('#symbolPlay')
+ for(let i=0;i<5;i++)await tap('#symbolStep')
+ await p.waitForFunction(()=>document.getElementById('symbolText').textContent.includes('克'))
+ const current=await p.innerText('#symbolText')
+ await cycle()
+ assert.equal(await p.innerText('#symbolPlay'),'播放')
+ assert.equal(await p.innerText('#symbolText'),current)
+ await tap('#hideSymbol')
+ await tap('#tourHome')
+ await p.locator('#seek').fill('661')
+ await tap('#speed')
+ await tap('#layerBtn')
+ await tap('#xraySwitch')
+ await p.selectOption('#pathLayer','all')
+ await p.locator('[data-density=nerve]').fill('66')
+ await tap('#layerBtn')
+ await cycle()
+ assert(await p.isVisible('#saveFocus'))
+ assert.equal(await p.innerText('#speed'),'1.5×')
+ assert.equal(await p.inputValue('#seek'),'661')
+ await tap('#layerBtn')
+ assert.equal(await p.inputValue('#pathLayer'),'all')
+ assert.equal(await p.inputValue('[data-density=nerve]'),'66')
+ await shot('reloadLayers')
+})

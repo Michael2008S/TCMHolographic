@@ -16,6 +16,7 @@ import {catalog,systems,entries} from './organs.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {library} from './library.js'
+import {setupJournal} from './journal.js'
 import {lab} from './lab.js'
 import {journeys} from './journeys.js'
 import {handTour} from './handTour.js'
@@ -1029,7 +1030,7 @@ const sandbox=lab({
   select:(id,redraw=true)=>{layers.caseId=id;paintCase();if(redraw)sync()},
   seek,stop:()=>setPlaying(false),dialog
 })
-const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+const walks=journeys({dialog,go,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
     start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},
@@ -1152,7 +1153,79 @@ const preview=handTour(()=>{
 })
 $('handPreview').onclick=preview.open
 modelPanel(dialog)
-const favorites=library(landing,tutor,dialog,toast)
+function captureVisit(manual){
+  if(!visual||preview.active||walks.active||visual.passage.active||tutor.active||!$('proposeBar').hidden)return null
+  const focus=document.body.classList.contains('focusViewer')
+  const common={focus,camera:visual.view(),pose:visual.pose(),layers:snapshotLayers(layers)}
+  if(showcase.active){
+    const {camera,extra,overlay}=turns.bookmark()
+    common.layers.overlay=overlay
+    return {...common,camera,kind:'projection',plan:{...showcase.snapshot(),extra:extra||[]}}
+  }
+  const reading=walks.reader.snapshot(),minute=walks.clock.snapshot()
+  const path=card.action==='route'?{id:route.id,time,point,side,follow:following(),tour,speed,loop}:null
+  if(reading)return {...common,kind:'reading',reading,path}
+  if(minute!=null)return {...common,kind:'clock',minute,path}
+  if(path)return {...common,kind:'route',path}
+  if(sandbox.active)return {...common,kind:'lab',lab:sandbox.snapshot()}
+  if(card.action==='anatomy'){
+    const {selected,closeup='',closeSide='L',mix,slice,plate}=layers
+    const parts=plate?{solo:plate.solo,spread:plate.spread}:null
+    return {...common,kind:'anatomy',anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
+  }
+  if(card.action==='all'){
+    const home=document.body.classList.contains('home')
+    if(home&&!manual&&!layers.xray)return null
+    return {...common,kind:home?'home':'all',central:!!layers.central}
+  }
+  return null
+}
+function restoreVisit(s){
+  if(!visual)return false
+  guide.stop();tutor.stopMic();tutor.close();showcase.stop()
+  savedRoute=null;returnTo=null
+  $('dialog').close()
+  layers.xray=null
+  switch(s.kind){
+    case 'projection':
+      showcase.start(s.plan.steps,{...s.plan,paused:true})
+      layers.extra=s.plan.extra.length?s.plan.extra:null
+      break
+    case 'clock':walks.clock.restore(s.minute);break
+    case 'reading':walks.reader.restore(s.reading);break
+    case 'route':go(s.path.id,s.path.point,s.path.side);break
+    case 'anatomy':{
+      const {plate,...settings}=s.anatomy
+      dissect(settings.selected,settings.closeup)
+      Object.assign(layers,settings)
+      if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}
+      break
+    }
+    case 'lab':sandbox.restore(s.lab);break
+    case 'home':landing.home();layers.central=s.central;break
+    case 'all':go('all');layers.central=s.central;break
+  }
+  if(s.focus&&s.kind!=='projection'){focusViewer(true);$('toast').hidden=true}
+  Object.assign(layers,s.layers)
+  if(s.path){
+    ;({point,side,speed,tour,loop}=s.path)
+    $('speed').textContent=speed+'×'
+    $('loop').setAttribute('aria-pressed',String(loop))
+    setFollow(s.path.follow)
+  }
+  if(s.kind!=='home')showContent()
+  sync()
+  if(s.path)seek(s.path.time)
+  if(s.kind==='lab')seek(s.lab.time)
+  setPlaying(false)
+  visual.restorePose(s.pose)
+  visual.restoreView(s.camera)
+  return true
+}
+const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast})
+$('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
+$('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
+const favorites=library(landing,tutor,dialog,toast,journal)
 landing.home()
 createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
   visual=v

@@ -20,7 +20,7 @@ export function parseBackup(value){
  }
  return {format,edition,stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[])}
 }
-export function library(landing,tutor,dialog,toast){
+export function library(landing,tutor,dialog,toast,journal){
  const study=tutor.study
  let current=null
  function read(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -59,10 +59,11 @@ export function library(landing,tutor,dialog,toast){
  }
  const favorites=()=>ids.filter(i=>read(key(i)))
  $('saved').onclick=()=>{
-   dialog('我的收藏',`<div id="savedList"></div><h3>本机备份</h3>
+   dialog('我的收藏',`<section class="visitLog"></section><div id="savedList"></div><h3>本机备份</h3>
    <p>包含收藏、探索地图、上次看的问题、学习进度、测验统计和偏好。对话、录音和复核笔记均不导出。</p>
    <div class="links"><button id="backup">导出备份</button><button id="restore">导入备份</button><button id="revert" hidden>恢复导入前记录</button><button id="eraseStars">清空收藏</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">确认覆盖</button>`)
+   journal.mount($('detail').querySelector('.visitLog'))
    list()
    $('revert').hidden=!read(undo)
    $('backup').onclick=()=>{

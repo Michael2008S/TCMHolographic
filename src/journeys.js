@@ -5,7 +5,7 @@ import {lessons} from './cases.js'
 import {createReader,readingList} from './readings.js'
 const $=id=>document.getElementById(id)
 export {classics} from './readings.js'
-export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll}){
+export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll,showVisits}){
  const mountain=landscape(scroll)
  const tabs={classic:'古籍对读',lab:'病机沙盘',clock:'十二时辰',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
  function show(key='classic'){
@@ -17,8 +17,9 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
        '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
    }
    if(key==='clock')html=clockPage()
-   if(key==='trail')html=trailPage(stars())
+   if(key==='trail')html=trailPage(stars())+'<section class="visitLog"></section>'
    dialog('主题漫游','<div id="journeyTabs">'+menu+'</div>'+html)
+   if(key==='trail')showVisits($('detail').querySelector('.visitLog'))
    $('detail').onclick=e=>{
      const b=e.target.closest('button')
      if(!b)return

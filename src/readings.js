@@ -138,6 +138,12 @@ export function createReader({show,go,showPoint,clip}){
    }
  }
  return {select,leave,stop,tick,align,setButton,
-   snapshot:()=>item?{key:item.key,tab}:null,
-   restore:s=>select(readings.findIndex(p=>p.key===s.key),s.tab)}
+   snapshot:()=>item?{key:item.key,tab,clip:run?.t??null}:null,
+   restore(s){
+     select(readings.findIndex(p=>p.key===s.key),s.tab)
+     if(s.clip!=null&&item.span){
+       run={start:clip.at(item.span[0]),end:clip.at(item.span[1]),t:s.clip}
+       setButton(false)
+     }
+   }}
 }

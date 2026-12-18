@@ -144,5 +144,11 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
  const disconnect=()=>{stopMic();live?.stop();if(player.active)voice.stop()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect()})
  window.addEventListener('pagehide',disconnect)
- return {finish,pick(id){begin();selected=id;submit('这是哪里')}}
+ return {finish,
+   bookmark(){
+     if(!before)return scene.capture()
+     const keep=$('turnKeep').querySelector('input').checked
+     return {...before,extra:keep?scene.capture().extra:before.extra}
+   },
+   pick(id){begin();selected=id;submit('这是哪里')}}
 }
