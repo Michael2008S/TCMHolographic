@@ -25,6 +25,12 @@
     "test:stage": "node tests/stage.mjs",
     "test:explore": "node tests/explore.mjs",
     "test:models": "node tests/models.mjs",
+    "mac:check": "node desktop/mac-distribution.mjs check",
+    "mac:release": "node desktop/mac-distribution.mjs release",
+    "mac:preview": "node desktop/mac-distribution.mjs preview",
+    "mac:resume": "node desktop/mac-distribution.mjs resume",
+    "mac:verify": "node desktop/mac-distribution.mjs verify",
+    "mac:rehearse": "node desktop/mac-distribution.mjs rehearse",
     "desktop": "npm run build && node desktop/build.mjs",
     "desktop:setup": "npm ci --prefix desktop --ignore-scripts --no-fund --no-audit"
   },

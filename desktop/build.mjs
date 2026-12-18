@@ -5,6 +5,7 @@ import {existsSync} from 'node:fs'
 import {cp,mkdir,readFile,writeFile,readdir,rm} from 'node:fs/promises'
 import {build,Platform,Arch} from 'electron-builder'
 import {runtime} from './runtime.mjs'
+import {signApp} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
 import deps from './package.json' with {type:'json'}
 import sums from './node_modules/electron/checksums.json' with {type:'json'}
@@ -73,8 +74,13 @@ await build({projectDir:app,targets:target.createTarget(mac?'dir':'nsis',Arch[ar
 if(mac){
  const bundle=join(output,arch==='arm64'?'mac-arm64':'mac','观络.app')
  const tool=(name,...args)=>execFileSync(name,args,{stdio:'inherit'})
- tool('codesign','--force','--deep','--sign','-',bundle)
- tool('codesign','--verify','--deep','--strict',bundle)
+ if(arch==='arm64'){
+  signApp(bundle)
+  console.warn('仅本机预览，安装包未签名公证。对外分发请使用 npm run mac:release。')
+ }else{
+  tool('codesign','--force','--deep','--sign','-',bundle)
+  tool('codesign','--verify','--deep','--strict',bundle)
+ }
  const installer=join(output,'GuanLuo-'+pkg.version+'-mac-'+arch+'.pkg')
  tool('pkgbuild','--component',bundle,'--install-location','/Applications','--identifier',config.appId,'--version',pkg.version.split('-')[0],installer)
 }

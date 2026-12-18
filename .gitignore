@@ -18,6 +18,11 @@ __pycache__/
 .env.*
 !.env.example
 *.pem
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
+*.keychain-db
 *.key
 
 # macOS and editors
