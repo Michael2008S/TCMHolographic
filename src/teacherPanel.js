@@ -1,3 +1,4 @@
+import {guideCard} from './guideCard.js'
 import {choices} from './director.js'
 import {local} from './models.js'
 import {liveSession} from './realtime.js'
@@ -19,7 +20,7 @@ function button(label,fn){
 export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
  const enabled=document.body.dataset.teacher==='qwen'&&local()
  const log=$('transcript'),toggle=$('teacherBtn')
- let active=false,following=false,context=[],abort=null
+ let active=false,following=false,context=[],abort=null,cancelGuide
  const voice=initVoice({toast,interrupt:()=>{if(active)bargeIn()}})
  const study=learning()
  const player=lecturePlayer({voice,learning:study,generate:enabled?generate:null,freeze,
@@ -208,6 +209,7 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
    prompts()
  }
  function cancel(){
+   cancelGuide?.();cancelGuide=null
    abort?.abort();abort=null
    log.querySelector('.waiting')?.remove()
    $('query').disabled=false
@@ -265,6 +267,13 @@ export function initTeacher({onDirect,rememberRoute,onView,onEvidence,onGraph,on
    }
    if(!reply.ids.length&&reply.refs?.length)row.append(button('查阅本题依据',()=>onEvidence(reply.refs)))
    box.append(row)
+   if(reply.ids.length&&!reply.quiz&&reply.refs?.length&&reply.mode!=='notice'){
+     cancelGuide?.()
+     cancelGuide=guideCard(box,reply.refs,{
+       stop(){player.pause();voice.stop()},
+       read(text){player.pause();voice.speak(text)}
+     })
+   }
    if(reply.plan){
      const {course,index,line}=reply.plan
      row.append(button('开始推荐课',()=>player.jump(course,index,line)))

@@ -36,7 +36,7 @@ function page(){
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
-  if(req.url==='/plan')return plans.handle(req,res,address,models.token)
+  if(req.url==='/plan'||req.url==='/guide')return plans.handle(req,res,address,models.token)
   if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)

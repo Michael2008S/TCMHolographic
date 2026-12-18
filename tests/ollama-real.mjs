@@ -49,6 +49,32 @@ try{
      }
      assert(!await p.isVisible('#projection'))
    }
+   const checkGuide=async(where,count)=>{
+     const card=p.locator(where+' .modelGuide').last()
+     await card.locator(':scope > summary').click()
+     const next=p.waitForResponse(r=>r.url().endsWith('/guide'),{timeout:36000})
+     await card.getByText('用本机 Ollama 导读',{exact:true}).click()
+     const res=await next
+     assert.equal(res.status(),200)
+     const request=res.request().postDataJSON()
+     assert.deepEqual(Object.keys(request).sort(),['consent','provider','refs'])
+     assert.equal(request.refs.length,count)
+     await card.locator('.guidedLines>div').last().waitFor()
+     assert.equal(await card.locator('.guidedLines>div').count(),count)
+     await card.locator('.guidedLines>div summary').first().click()
+     assert.match(await card.locator('article a').first().getAttribute('href'),/^https:/)
+     await card.locator('.guidedLines>div summary').first().click()
+     await card.locator('.guidedLines>details>summary').click()
+     assert.match(await card.locator('.guidedLines>details>p').innerText(),/依据/)
+     await shot('guide'+count)
+   }
+   await tap('#openPocket');await ask('一条肺经，为何画到两指？')
+   await checkGuide('#pocketAnswer',3)
+   await tap('#pocketClose')
+   await tap('#teacherBtn')
+   await p.fill('#query','中府属于哪条经')
+   await p.press('#query','Enter')
+   await checkGuide('#transcript',1)
    assert.deepEqual(external,[])
  },{url:'http://127.0.0.1:'+port})
 }finally{child.kill()}

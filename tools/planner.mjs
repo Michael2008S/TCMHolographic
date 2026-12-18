@@ -1,3 +1,4 @@
+import {guideSpec,guideText} from '../src/guided.js'
 import {shotSchema,fromSettings} from './shotSchema.mjs'
 import {options,checkedPlan} from '../src/shotOptions.js'
 
@@ -16,16 +17,13 @@ export function planner(env=process.env,request=fetch){
  const providers=[]
  if(ollama&&/^[a-z0-9][a-z0-9._/-]*(?::[a-z0-9._-]+)?$/i.test(ollama)&&!(/cloud/i.test(ollama)))providers.push('ollama')
  if(key&&['deepseek-flash','deepseek-v4-pro'].includes(model))providers.push('deepseek')
- async function generate({provider,keys,consent},signal){
+ async function run({provider,consent},{messages,format},signal){
    if(!providers.includes(provider)||consent!==true)throw Error('disabled')
-   const choices=options(keys)
-   let shots
    if(provider==='deepseek'){
-     const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(choices)}]
      const data=await json(request,endpoint,signal,{
        model,messages,thinking:{type:'disabled'},stream:false,max_tokens:600,response_format:{type:'json_object'}
      },{Authorization:'Bearer '+key})
-     shots=JSON.parse(data.choices[0].message.content).shots
+     return JSON.parse(data.choices[0].message.content)
    }
    if(provider==='ollama'){
      const host='http://127.0.0.1:11434/api/'
@@ -35,15 +33,28 @@ export function planner(env=process.env,request=fetch){
      const local=models.find(m=>m.name===ollama||m.name===ollama+':latest')
      if(!local||local.remote_model||local.remote_host||/cloud/i.test(local.model)||
         local.details?.format!=='gguf'||!(local.size>1048576))throw Error('local model required')
-     const {messages,format}=shotSchema(keys,choices)
      const data=await json(request,host+'chat',signal,{
        model:local.name,stream:false,format,messages,
        ...(local.capabilities?.includes('thinking')?{think:false}:{}),
        options:{temperature:0,num_predict:384}
      })
      if(data.remote_host||data.remote_model||data.done===false||data.done_reason==='length')throw Error('invalid local response')
-     shots=fromSettings(format,keys,JSON.parse(data.message.content))
+     return JSON.parse(data.message.content)
    }
+ }
+ async function guide(input,signal){
+   const {refs}=input
+   const picks=await run(input,guideSpec(refs),signal)
+   guideText(refs,picks)
+   return picks
+ }
+ async function generate(input,signal){
+   const {keys,provider}=input,choices=options(keys)
+   const spec=provider==='deepseek'?
+     {messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(choices)}]}:
+     shotSchema(keys,choices)
+   const data=await run(input,spec,signal)
+   const shots=provider==='deepseek'?data.shots:fromSettings(spec.format,keys,data)
    checkedPlan(keys,shots)
    return shots.map(({index,seconds,view,axis})=>({index,seconds,view,axis}))
  }
@@ -61,11 +72,13 @@ export function planner(env=process.env,request=fetch){
    try{
      let raw=''
      for await(const part of req)raw+=part
-     const shots=await generate(JSON.parse(raw),AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]))
+     const job=AbortSignal.any([abort.signal,AbortSignal.timeout(30000)])
+     const input=JSON.parse(raw)
+     const result=req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
      res.writeHead(200,{'Content-Type':'application/json'})
-     res.end(JSON.stringify({shots}))
+     res.end(JSON.stringify(result))
    }catch{if(!res.destroyed)reject(502)}
    finally{busy=false}
  }
- return {providers,generate,handle}
+ return {providers,generate,guide,handle}
 }

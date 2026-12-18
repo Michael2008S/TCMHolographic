@@ -561,3 +561,15 @@ body:not(.focusViewer) #linkFocus{display:none}
 .visitLog #trackVisits[aria-pressed=true]{color:#ffe2ad;border-color:#99754e}
 body:not(.focusViewer) #viewer #saveFocus{display:none}
 .focusViewer #viewer #tools #saveFocus{color:var(--jade)}
+
+.modelGuide{margin:10px 0;padding:10px 12px 8px;background:#0b2328;border:1px solid #315653;border-radius:12px;color:#deeeec}
+.modelGuide summary{cursor:pointer;padding-block:7px;line-height:1.55;color:#8cdccc;font-size:14px}
+.modelGuide small{display:block;font-size:12px;line-height:1.65;color:#acccd0;margin:3px 0 9px;overflow-wrap:anywhere}
+.modelGuide button{font-size:13px;min-height:40px;height:auto;padding:6px 10px;background:#214047;border-radius:10px;line-height:1.55;margin:0 6px 6px 0;white-space:normal}
+.modelGuide button:disabled{opacity:.5}
+.modelGuide .guidedLines>div{border-left:2px solid #499785;padding-left:9px;line-height:1.65;margin:10px 0}
+.modelGuide .guidedLines>div summary{font-size:12px}
+.modelGuide .guidedLines>details{border-top:1px solid #304a56}
+.modelGuide .guidedLines a{color:#fbd99b}
+#transcript article.reply .modelGuide div{display:block}
+#transcript article.reply .modelGuide button{height:auto;white-space:normal}

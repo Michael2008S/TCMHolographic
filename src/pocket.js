@@ -1,4 +1,5 @@
 import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
+import {guideCard} from './guideCard.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
@@ -116,8 +117,8 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
- let cancelPlan,prior,lastQuestion='',reply=''
- const reader=narrator($('readReply'),$('pocketRead'),()=>reply)
+ let cancelPlan,cancelGuide,prior,lastQuestion='',reply='',guided=''
+ const reader=narrator($('readReply'),$('pocketRead'),()=>guided||reply)
  function stopMic(){
   if(mic.dataset.command==='pocket'){
    $('cancelMic').click()
@@ -143,7 +144,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  new MutationObserver(()=>{
   if(mic.dataset.command==='pocket'&&mic.getAttribute('aria-pressed')==='false')$('pocketMic').textContent='语音输入'
  }).observe(mic,{attributeFilter:['aria-pressed']})
- modal.onclose=()=>{cancelPlan?.();reader.stop();stopMic()}
+ modal.onclose=()=>{cancelGuide?.(false);guided='';cancelPlan?.();reader.stop();stopMic()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()})
  const add=(host,tag,label,click)=>{
   const el=document.createElement(tag)
@@ -154,7 +155,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  }
  function show(q){
   if(!q.trim())return
-  cancelPlan?.();stopMic();reader.stop();status.textContent=''
+  cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();status.textContent=''
   const a=respond(q,prior)
   const plan=storyboard(q,a.notice?(/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))?prior:null):a)
   const demoOnly=a.notice&&plan.length
@@ -184,6 +185,10 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
   if(a.notice){prior=null;add(out,'p',a.notice);return}
   prior=a
   add(out,'p',reply).className='pocketReply'
+  cancelGuide=guideCard(out,a.list.map(e=>e.id),{
+    stop(){reader.stop();guided=''},
+    read(text){reader.stop();guided=text;$('readReply').click()}
+  })
   add(out,'h3',(a.matched?'相近主题 · ':'')+a.title)
   for(const line of a.text)add(out,'small',line).className='relationLine'
   add(out,'small','关系按资料原方向列出，路径不代表因果。')
@@ -205,7 +210,7 @@ export function setupPocket({playPlan,openConcept,explore,graphEvidence,pause}){
  }
  for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
+ $('pocketClear').onclick=()=>{cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
 }
