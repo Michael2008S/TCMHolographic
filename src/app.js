@@ -350,6 +350,12 @@ function showContent(){
   let html=asked?'<div class="asked">'+icon('sparkle',14)+esc(asked)+'</div>':''
   if(i===0)html+='<div class="routeBar"><button data-go="all">'+icon('meridian',15)+'十二经总览</button><button data-channel="'+route.next.id+'">'+(tour?(route.index+1)+'/12　':'')+route.next.name+' '+icon('right',13)+'</button></div>'
   if(!extra&&i>=0&&i!==2)html+='<div class="tabs">'+options[i].map(key=>btn(key,course.cards[key].tab,key===k?'selected':'')).join('')+'</div>'
+  $('linkFocus').hidden=card.action!=='route'||!route.organ
+  if(!$('linkFocus').hidden){
+    $('linkFocus').textContent=(layers.overlay?'关闭':'联动')+entries[route.organ].label
+    $('linkFocus').setAttribute('aria-pressed',String(!!layers.overlay))
+  }
+  if(card.action==='route'&&route.organ)html+='<button class="underlay" aria-pressed="'+!!layers.overlay+'" id="underlay">'+icon('layers',15)+(layers.overlay?'关闭':'开启')+entries[route.organ].label+'联动 · 传统关联示意</button>'
   const arrow='<span class="arrow">'+icon('arrow',19)+'</span>'
   if(point!==null){
     const p=points[point]
@@ -379,7 +385,7 @@ function showContent(){
     if(i===0)html+=btn('main','回看体表主线 '+icon('right',15),'jump')
   }
   if(card.action==='route'&&!route.midline)html+='<div class="routeBar bottom"><button data-channel="'+route.partner.id+'">表里经 · '+route.partner.name+'</button>'+(route.organ?'<button data-structure="'+route.organ+'">解剖参照 · '+entries[route.organ].label+'</button>':'')+'</div>'
-  if(card.action==='route'&&route.organ)html+='<button class="underlay" aria-pressed="'+!!layers.overlay+'" id="underlay">'+icon('layers',15)+(layers.overlay?'隐藏解剖参照':'叠加'+entries[route.organ].label)+' · 仅供对照</button>'
+
   if(card.action==='route')html+='<button class="atlasLink related" data-graph="'+(point!==null?points[point].id:route.id)+'">在知识图谱中查看 →</button>'
   if(k==='formula')html+='<div class="routeBar"><button data-herb="herb">桔梗归经</button><button data-herb="gc">甘草归经</button></div>'
   const linked={herb:'herb',formula:'jgt',reverse:'reverse',cough:'cough',cold:'cold',asthma:'asthma',reflux:'reflux'}[k]
@@ -440,6 +446,7 @@ function seek(value,align=false){
 }
 function go(key,idx=null,s='L',q='',frame=true){
   layers.slice=null
+  $('linkFocus').hidden=true
   walks.leave()
   if(key!=='simulation')sandbox.leave()
   if(frame)sheet.reset()
@@ -529,8 +536,15 @@ $('follow').onclick=()=>{
   if(!following())visual?.reset()
   else if(!playing)togglePlay()
 }
+function linkOrgan(on){
+  if(on)layers.xray=null
+  layers.overlay=on?route.organ:null
+  showContent();sync(true)
+}
 function playThrough(id,follow=true){
+  const linked=!!layers.overlay
   go(id)
+  if(linked&&route.organ)linkOrgan(true)
   tour=true
   setFollow(follow)
   togglePlay()
@@ -645,6 +659,7 @@ function focusViewer(on){
  $('leaveFocus').hidden=!on
  if(on)toast('单指旋转 · 双指缩放或平移')
 }
+$('linkFocus').onclick=()=>$('underlay')?.click()
 $('leaveFocus').onclick=()=>focusViewer(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('leaveFocus').hidden)focusViewer(false)})
 $('pins').addEventListener('click',()=>focusViewer(false),true)
@@ -875,8 +890,12 @@ document.addEventListener('click',e=>{
     if(matchMedia('(any-pointer: coarse)').matches)focusViewer(true)
   }
   if(b.id==='underlay'){
-    layers.overlay=layers.overlay?null:route.organ
-    showContent();sync()
+    linkOrgan(!layers.overlay)
+    if(layers.overlay){
+      setFollow(false)
+      if(!playing&&!reduceCamera.matches)togglePlay()
+      toast('同色光带表示传统关联，不代表解剖通道')
+    }
   }
   if(b.dataset.channel)go(b.dataset.channel)
   if(b.dataset.structure)dissect([b.dataset.structure])
@@ -921,6 +940,7 @@ commandPanel(action=>{
  if(action==='prev'||action==='next')return playThrough(route[action].id)
  if(!['all','route','anatomy'].includes(card.action))landing.home()
  clearSlice()
+ if(layers.overlay)linkOrgan(false)
  layers.xray=action==='关闭'?null:levels(action==='透视'?'综合透视':action)
  sync()
 },()=>{guide.stop();tutor.interrupt();tutor.stopMic()})

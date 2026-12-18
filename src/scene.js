@@ -155,7 +155,7 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(mode==='relations')return frameBox(new T.Box3(V(-.24,-.02,-.1),V(.24,.57,.2)))
     if(mode==='anatomy')return showAnatomy()
     if(mode==='all')return frameBox(new T.Box3(V(-.68,-.84,-.1),V(.68,.83,.2)))
-    if(mode==='route'&&traces[channel])return frameBox(traces[channel].bounds,['BL','SI','TE','LI','GV'].includes(channel))
+    if(mode==='route'&&traces[channel])return frameBox(layers.overlay?traces[channel].bounds.clone().union(organs.bounds(layers.overlay)):traces[channel].bounds,['BL','SI','TE','LI','GV'].includes(channel))
     tween=null;control.autoRotate=false;cam.zoom=1;cam.position.set(0,baseY,3);control.target.set(0,baseY,0)
     cam.updateProjectionMatrix();control.update();need()
   }
@@ -193,6 +193,13 @@ export async function createScene(pick,pickOrgan,pickRoute){
   function setTime(value){
     time=value
     simulate(mode,layers,time)
+    if(mode==='route'&&layers.overlay&&!layers.xray){
+      const phase=reduced.matches?.5:(value*5)%1
+      const intensity=Math.sin(phase*Math.PI)**2
+      const mat=channel==='LU'?routeMat:traces[channel].mat
+      mat.color.copy(mat.userData.base).multiplyScalar(1+.65*intensity)
+      organs.illuminate(layers.overlay,colors[channels[channel].index],phase,intensity)
+    }
     if(mode==='tropism'){
       const {active,pulse}=herbPhase(layers.codes,time)
       for(const id of layers.codes){

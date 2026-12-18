@@ -40,10 +40,10 @@ export async function createOrgans(scene){
    geometry.computeVertexNormals()
    geometry.computeBoundingBox()
    const mat=new T.ShaderMaterial({
-     uniforms:{section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
+     uniforms:{wave:{value:new T.Vector3(geometry.boundingBox.min.y,geometry.boundingBox.max.y,-1)},accent:{value:new T.Color()},section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1}},
      transparent:true,side:T.DoubleSide,forceSinglePass:true,
      vertexShader:'varying vec3 N,world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-     fragmentShader:`varying vec3 N,world;uniform vec4 section;uniform vec3 tint;uniform float alpha;
+     fragmentShader:`varying vec3 N,world;uniform vec4 section;uniform vec3 tint,wave,accent;uniform float alpha;
       void main(){
         float dist=dot(section,vec4(world,1.));
         float border=1.-smoothstep(.0004,.001+fwidth(dist),abs(dist));
@@ -55,6 +55,11 @@ export async function createOrgans(scene){
         float edge=pow(1.-clamp(n.z,0.,1.),2.);
         vec3 shade=tint*(.44+.57*d)+s*.15+vec3(.21,.32,.32)*edge;
         if(length(section.xyz)>.5&&!gl_FrontFacing)shade*=.66;
+        if(wave.z>=0.){
+          float y=(world.y-wave.x)/max(.001,wave.y-wave.x);
+          float light=1.-smoothstep(.02,.27,abs(y-(1.25-1.5*wave.z)));
+          shade=mix(shade,accent,.24+.48*light)+light*.36;
+        }
         gl_FragColor=vec4(mix(shade,vec3(1.,.84,.5),border),max(border,alpha));
       }`
    })
@@ -77,6 +82,7 @@ export async function createOrgans(scene){
      const alpha=l.xray?.[tissue[m.name]]
      m.visible=l.xray?alpha>0:selected.includes(m.name)
      if(!m.visible)continue
+     m.material.uniforms.wave.value.z=-1
      const color=link?l.relation.colors[selected.indexOf(m.name)]:entries[m.name].color
      m.material.uniforms.tint.value.set(color).convertLinearToSRGB()
      const veil=selected.length>1&&(['lungs','brain','diaphragm'].includes(m.name)||m.name==='heart'&&selected.includes('arteries'))
@@ -112,5 +118,11 @@ export async function createOrgans(scene){
      }
    }
  }
- return {update,bounds,hit,motion,plane}
+ function illuminate(id,color,phase,intensity){
+   const u=parts[id].material.uniforms
+   u.wave.value.z=phase
+   u.accent.value.set(color).convertLinearToSRGB()
+   u.alpha.value=.56+.42*intensity
+ }
+ return {update,bounds,hit,motion,plane,illuminate}
 }
