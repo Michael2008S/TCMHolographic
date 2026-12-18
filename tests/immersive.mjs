@@ -43,6 +43,7 @@ try{
  await tap('#tourHome')
  await p.waitForSelector('#leaveFocus')
  assert.equal(await p.inputValue('#routePicker'),'LU')
+ assert(await p.locator('#follow').evaluate(b=>b.scrollHeight<=b.clientHeight+1))
  assert.equal(await p.locator('#routePicker option').count(),12)
  await tap('#guideVoice')
  assert.match(await p.innerText('#guideCaption'),/肺经/)

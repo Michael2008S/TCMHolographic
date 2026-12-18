@@ -219,7 +219,9 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 @media(min-width:821px){.hasSheet main{display:block;height:auto}.hasSheet main #viewer{height:58svh;min-height:0}}
 @media(prefers-reduced-motion:reduce){.hasSheet aside{transition:none}}
 #routePicker{display:none}
-.focusViewer #cinema{top:auto;bottom:80px;max-width:98%;gap:3px}
+.focusViewer #cinema{top:auto;bottom:80px;width:max-content;max-width:98%;gap:3px;white-space:nowrap}
+.focusViewer #follow{flex-shrink:0}
+.focusViewer #cinema #routePicker{min-width:0}
 .focusViewer #routePicker{display:block;background:#173b41;border:0;color:#a8edda;border-radius:12px;font:inherit;font-size:13px;height:42px;max-width:128px}
 .focusViewer #cinema button{min-width:38px;height:42px}
 @media(max-width:390px){.focusViewer #routeNumber{display:none}}
