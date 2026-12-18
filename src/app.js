@@ -578,8 +578,66 @@ if(native){
 }
 const hasModel=(native||document.body.dataset.localModel==='true')&&local()
 $('aiOption').hidden=!hasModel
+let savedRoute=null
 const tutor=initTeacher({
   toast,
+  onDirect(cmd){
+    if(card.action==='route'&&cmd.op!=='resume'&&!route.midline){
+      savedRoute={id:route.id,time,side,follow:following(),tour}
+    }
+    const response=(text,topic)=>({text,topic})
+    switch(cmd.op){
+      case 'route':
+        savedRoute=null
+        go(cmd.id)
+        setFollow(true)
+        togglePlay()
+        return response(cmd.title+'。拖动可以暂停，也可以说“暂停演示”。',cmd.id)
+      case 'plus':case 'minus':case 'front':case 'back':
+        setPlaying(false)
+        if(['front','back'].includes(cmd.op))visual?.face(cmd.op==='back')
+        else $(cmd.op).click()
+        return response('镜头已调整。')
+      case 'pause':
+        setPlaying(false)
+        if(!$('vitals').hidden&&$('pulse').getAttribute('aria-pressed')==='true')$('pulse').click()
+        return response('已暂停。说“继续演示”可以接着看。')
+      case 'next':case 'previous':
+        if(card.action!=='route'||route.midline)return response('请先说“演示肺经”选择一条经脉。')
+        playThrough((cmd.op==='next'?route.next:route.prev).id,true)
+        savedRoute=null
+        return response('正在播放'+route.name+'。',route.id)
+      case 'fork':
+        if((card.action==='route'?route.id:savedRoute?.id)!=='LU')return response('请先选择肺经，再看腕后支脉。')
+        go('branch')
+        return response(course.cards.branch.text,'LU')
+      case 'resume':
+        if(savedRoute){
+          const saved=savedRoute
+          savedRoute=null
+          go(saved.id,null,saved.side)
+          tour=saved.tour;setFollow(saved.follow);seek(saved.time,true);setPlaying(true)
+          return response('接着看'+route.name+'。',route.id)
+        }
+        if(!$('motion').hidden){if(!playing)togglePlay();return response('继续演示。')}
+        if(!$('vitals').hidden){
+          if($('pulse').getAttribute('aria-pressed')!=='true')$('pulse').click()
+          return response('继续观察呼吸与心跳。')
+        }
+        return response('请先选择一段演示。')
+      case 'organ':case 'add':{
+        if(cmd.op==='add'&&card.action==='route'&&cmd.ids.length===1){
+          layers.overlay=cmd.ids[0];sync()
+          setPlaying(false)
+        }else{
+          const keep=cmd.op==='add'&&card.action==='anatomy'?layers.selected:[]
+          dissect([...new Set([...keep,...cmd.ids])])
+          if(cmd.oblique)visual?.oblique()
+        }
+        return response(cmd.title+'。旋转模型可以换个角度观察。')
+      }
+    }
+  },
   currentTopic(){
     if(card.action==='relations')return ['generate','restrain','pair'][kind]
     if(card.action==='spread'||card.action==='sink')return 'lungQi'
@@ -628,7 +686,7 @@ const tutor=initTeacher({
     dialog('讲解依据',graphEvidence(edges.filter(e=>ids.includes(e.id))))
   },
   onGraph:explore,
-  onExit(){showContent()},
+  onExit(){savedRoute=null;showContent()},
   onEnter(){landing.leave();generation++;$('dialog').close()}
 })
 async function ask(raw){

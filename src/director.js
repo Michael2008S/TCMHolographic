@@ -1,0 +1,47 @@
+import {channels} from './routes.js'
+
+// Exact commands and constrained alternatives share a vocabulary on both sides
+// of the loopback connection. No DOM selectors, code or coordinates from AI.
+const layers={
+ '肺':['lungs','airway'],'肺部':['lungs','airway'],'心脏':['heart'],'心肺':['heart','lungs','airway'],
+ '手骨':['hands'],'手部肌肉':['palm'],'骨骼':['ribs','spine','arms','legs','pelvis','skull','hands','feet'],
+ '胸廓':['ribs'],'膈肌':['diaphragm'],'肝脏':['liver'],'胃':['digestive'],'双肾':['kidneys'],'头骨':['skull']
+}
+const commands={
+ '放大':'plus','放大一点':'plus','再近一点':'plus','靠近一点':'plus','缩小':'minus','远一点':'minus',
+ '转到背面':'back','转到正面':'front','恢复正面':'front','暂停演示':'pause','暂停循行':'pause',
+ '继续演示':'resume','继续循行':'resume','回到刚才的经脉':'resume','下一条经脉':'next','上一条经脉':'previous',
+ '这里为什么分开':'fork','为什么分成两条':'fork','这里为什么分成两条':'fork','看看支脉':'fork'
+}
+export function choices(raw){
+ const q=raw.trim().replace(/[。？?，！!\s]/g,'').replace(/^(?:老师|请你|麻烦|请|帮我|给我|能不能|可以)+/,'').replace(/[吧吗呢]$/,'')
+ if(Object.hasOwn(commands,q))return [{op:commands[q],title:q}]
+ for(const ch of Object.values(channels).slice(0,12)){
+   for(const name of [ch.name,ch.name.slice(3)]){
+     if(['播放','演示','跟着','跟随','带我看看','沿着'].some(v=>q===v+name||q===v+name+'走一遍'||q===v+name+'循行'))
+       return [{op:'route',id:ch.id,title:'沿'+ch.name+'巡览'}]
+   }
+ }
+ for(const [name,ids] of Object.entries(layers)){
+   const focus={op:'organ',ids,title:'单独查看'+name}
+   const add={op:'add',ids,title:'叠加'+name}
+   if(['叠加','加上','再加上','同时显示','再看看'].some(v=>q===v+name))return [add]
+   if(['单独看','放大','只看','聚焦'].some(v=>q===v+name))return [focus]
+   if(['看看','看一下','把','显示','让我看看','找一下'].some(v=>[v+name,v+name+'在哪里',v+name+'显示出来',v+name+'放大'].includes(q)))
+     return [focus,{...focus,oblique:true,title:'斜侧观察'+name}]
+ }
+ return []
+}
+export async function direct(raw,generate,signal){
+ const options=choices(raw)
+ if(!options.length)return null
+ if(generate&&options.length>1){
+   const labels=options.map(o=>o.title)
+   const grammar='root ::= '+labels.map(s=>JSON.stringify(s)).join(' | ')+'\n'
+   const prompt='为三维图谱选择动作。两种机位均聚焦指定结构。需要观察纵深时可用斜侧视角。只输出一个动作名。请求：'+raw+'。可选：'+labels.join('、')
+   const result=(await generate(prompt,grammar,signal)).trim()
+   const index=labels.indexOf(result)
+   if(index>=0)return {index,mode:'generated'}
+ }
+ return {index:0,mode:'offline'}
+}

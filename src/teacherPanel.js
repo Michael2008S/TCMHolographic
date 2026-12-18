@@ -1,3 +1,4 @@
+import {choices} from './director.js'
 import {local} from './models.js'
 import {liveSession} from './realtime.js'
 import {initVoice} from './voice.js'
@@ -15,7 +16,7 @@ function button(label,fn){
  b.textContent=label;b.onclick=fn
  return b
 }
-export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
+export function initTeacher({onDirect,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
  const enabled=document.body.dataset.teacher==='qwen'&&local()
  const log=$('transcript'),toggle=$('teacherBtn')
  let active=false,following=false,context=[],abort=null
@@ -198,6 +199,7 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
    context=[];log.replaceChildren()
    message(enabled?'本机 Qwen3 · 图谱约束生成':'离线资料模式 · 未启用生成模型','modelNote')
    message(liveAvailable?'开启实时对话后，可直接说话打断老师。说“暂停讲课”“继续讲课”或“下一节”控制播放。单次听写仍需核对后发送。':'选择专题开始讲课，或点麦克风单次听写。核对文字后发送。实时对话需要开启 Mac 本机教师服务和中文听写。','welcome')
+   message('试试说“演示肺经”“暂停演示”“叠加手骨”“继续循行”或“转到背面”。','welcome')
    if(!enabled)message('本页使用离线讲稿。启动本机 AI 教师服务可启用生成讲解。','welcome')
    prompts()
  }
@@ -329,6 +331,34 @@ export function initTeacher({onView,onEvidence,onGraph,onExit,onEnter,freeze,res
      rate.dispatchEvent(new Event('change'))
      toast('语速已调到 '+rate.value+' 倍')
      if(player.paused)player.resume()
+     return
+   }
+   const options=choices(q)
+   if(options.length){
+     player.conversation()
+     voice.stop();voice.stopMic()
+     message(q,'student')
+     let chosen=options[0],mode='notice'
+     if(enabled&&options.length>1){
+       const request=abort=new AbortController()
+       const waiting=message('本机正在选择镜头…','waiting')
+       waiting.append(button('取消',interrupt))
+       try{
+         const res=await fetch('/direct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q}),signal:AbortSignal.any([request.signal,AbortSignal.timeout(10000)])})
+         const plan=res.ok?await res.json():null
+         if(plan?.mode==='generated'&&Number.isInteger(plan.index)&&options[plan.index]){
+           chosen=options[plan.index];mode=plan.mode
+         }
+       }catch{}
+       if(abort!==request)return
+       abort=null;waiting.remove()
+     }
+     following=true
+     try{
+       const reply=onDirect(chosen)
+       if(reply.topic)context=[reply.topic]
+       render({mode,text:reply.text,ids:[],refs:[]},fromVoice)
+     }finally{following=false}
      return
    }
    if(player.handle(q)){

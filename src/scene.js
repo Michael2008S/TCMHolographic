@@ -458,5 +458,12 @@ export async function createScene(pick,pickOrgan,pickRoute){
     if(['ArrowUp','ArrowDown','+','-'].includes(e.key))zoom(['ArrowUp','+'].includes(e.key)?1.2:1/1.2)
     if(d||['ArrowUp','ArrowDown'].includes(e.key))e.preventDefault()
   }
-  return {activate,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function oblique(){
+    if(tween)tween.theta=.58
+  }
+  function face(rear){
+    fly(control.target.clone(),cam.zoom)
+    tween.rear=rear
+  }
+  return {activate,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

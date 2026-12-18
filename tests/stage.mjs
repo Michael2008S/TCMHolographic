@@ -100,6 +100,26 @@ try{
    await click('#home')
    assert(!await p.isVisible('#cinema'))
  }
+ if(check('direct')){
+   await click('#teacherBtn')
+   await ask('演示肺经')
+   await wait(800)
+   await ask('暂停演示')
+   const pos=Number(await p.inputValue('#seek'))
+   assert(pos>0)
+   await ask('这里为什么分开？')
+   assert.match(await p.innerText('#transcript'),/腕后分出/)
+   await ask('看看心脏')
+   assert.match(await p.innerText('#headline'),/心脏/)
+   await ask('叠加膈肌')
+   assert.match(await p.innerText('#subline'),/2 个图层/)
+   await ask('继续循行')
+   assert.match(await p.innerText('#headline'),/肺经/)
+   assert(Number(await p.inputValue('#seek'))>=pos)
+   await ask('下一条经脉')
+   assert.match(await p.innerText('#headline'),/大肠经/)
+   await click('#home')
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

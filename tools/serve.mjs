@@ -2,6 +2,7 @@ import {available,transcribe,attachSpeech} from './dictation.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {retrieve} from './vector.mjs'
+import {direct} from '../src/director.js'
 import {teach} from './tutor.mjs'
 import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
@@ -25,7 +26,7 @@ const server=createServer(async(req,res)=>{
   if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
-  if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&req.url==='/teach'))){
+  if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&['/teach','/direct'].includes(req.url)))){
     const length=Number(req.headers['content-length'])
     if(req.headers.origin!=='http://'+address||req.headers['content-type']!=='application/json'||!length||length>1024){
       res.writeHead(403);return res.end()
@@ -41,7 +42,7 @@ const server=createServer(async(req,res)=>{
       let result
       const job=new AbortController()
       res.once('close',()=>{if(!res.writableEnded)job.abort()})
-      try{result=req.url==='/teach'?await teach(q,previous,models.generate,AbortSignal.any([job.signal,AbortSignal.timeout(25000)])):req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
+      try{result=req.url==='/direct'?await direct(q,models.generate,AbortSignal.any([job.signal,AbortSignal.timeout(9000)])):req.url==='/teach'?await teach(q,previous,models.generate,AbortSignal.any([job.signal,AbortSignal.timeout(25000)])):req.url==='/nodes'?{ids:await retrieve(q)}:native?await semantic(q):await classify(q,model)}
       finally{busy=false}
       res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
       res.end(JSON.stringify(result))

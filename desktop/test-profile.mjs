@@ -89,6 +89,13 @@ async function check(before){
      }
      assert.equal(reply.mode,'generated')
      console.log('Generation with references passed after reinstall')
+     const camera=await page.evaluate(async()=>{
+       const r=await fetch('/direct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'看看心脏'})})
+       return r.json()
+     })
+     assert.equal(camera.mode,'generated')
+     assert([0,1].includes(camera.index))
+     console.log('Qwen3 selected a validated heart camera',camera.index)
      await click('[data-op=offline]')
      await page.waitForSelector('body[data-teacher=offline]')
      await click('#models')
