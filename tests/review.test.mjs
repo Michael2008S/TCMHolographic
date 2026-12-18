@@ -1,0 +1,36 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {reviewCatalog} from '../tools/review-catalog.mjs'
+
+test('复核清单的正反引用完整，原始资料不指向已排除的图谱节点',()=>{
+ const {rows,missing,baseline,additional}=reviewCatalog({},'example')
+ const byKey=new Map(rows.map(r=>[r.key,r]))
+ assert.equal(byKey.size,rows.length)
+ assert.equal(missing.length,baseline+additional)
+ assert.deepEqual(missing,rows.filter(r=>!r.ready).map(r=>r.key))
+ assert.ok(byKey.get('graph/R09').uses.includes('question/cough/scope'))
+ for(const row of rows){
+   assert.ok(row.name&&row.description&&!/undefined|\[object/.test(JSON.stringify(row)),row.key)
+   for(const id of row.refs)assert.ok(byKey.get('graph/'+id)?.uses.includes(row.key),row.key)
+   if(row.area==='lung'||row.area==='graph')assert.ok(row.sources.length,row.key)
+   for(const url of row.sources)assert.equal(new URL(url.url).protocol,'https:')
+ }
+ const raw=byKey.get('lung/R18')
+ assert.equal(raw.refs.length,0)
+ assert.match(raw.name,/制剂|吸入气雾剂/)
+ assert.equal(rows.filter(r=>r.area==='hour').length,12)
+ assert.equal(rows.filter(r=>r.area==='land').length,20)
+ assert.equal(rows.filter(r=>r.area==='reading').length,14)
+})
+test('专项依赖当前摘要与有效日期，不会把复核凭据写进索引',()=>{
+ const sign={reviewer:'unit-test-identity',date:'2026-02-28',reference:'unit-test-ref'}
+ const record={digest:'v0',medical:sign,rights:sign,spatial:sign}
+ const a=reviewCatalog(record,'v1')
+ assert.ok(a.rows.filter(r=>r.extended).every(r=>!r.ready))
+ const b=reviewCatalog(record,'v0')
+ assert.ok(b.rows.filter(r=>r.area==='hour').every(r=>r.ready))
+ assert.doesNotMatch(JSON.stringify(b),/unit-test-(identity|ref)/)
+ const c=reviewCatalog({...record,medical:{...sign,date:'2026-02-29'}},'v0')
+ assert.ok(c.missing.includes('signoff/medical'))
+ assert.ok(c.rows.filter(r=>r.area==='hour').every(r=>!r.ready))
+})
