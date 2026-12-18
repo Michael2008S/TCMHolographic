@@ -6,6 +6,14 @@
 
 [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
+## 在线体验站
+
+[观络首页](https://michael2008s.github.io/TCMHolographic/) · [完整图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)
+
+这是待审体验站，空间位置、课程与知识关系尚未完成专业复核。请勿用于诊疗或输入个人病情。首次联网打开，点「安装」，等待「离线就绪」。Chrome 可通过安装按钮或地址栏安装。macOS 14 及以上版本的 Safari 可选择「文件 → 添加到程序坞」。安装后联网打开一次，确认离线缓存。清理站点数据会删除缓存和个人收藏。
+
+在源码目录运行 `npm run build:site`，再对静态服务地址运行 `node tests/site.mjs https://michael2008s.github.io/TCMHolographic/` 验证线上版本（本机测试时替换为本机根目录 URL，保留末尾斜线）。仅将 `release/site/` 的 8 个文件（含 .nojekyll）同步到独立的 gh-pages 分支，保留历史。无须修改 main。版本切换时请关闭所有旧窗口后重新打开。正式审核使用原有 build:public 检查，预览部署不更改审核状态。
+
 ## Apple 芯片 Mac 与离线网页
 
 执行 `npm run build:pwa` 后运行 `npm run start:pwa`，使用 http://127.0.0.1:4196/ 。也可将 `release/pwa/` 的内容放在独立 HTTPS 静态目录，保持文件名与相对路径。使用 macOS sips 或其他平台的 ImageMagick 生成图标。`npm run test:pwa` 使用本机 Chrome 做断网重启检查。网页为待审预览，公开发布前仍需完成内容审核。
