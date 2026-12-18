@@ -82,6 +82,7 @@ test('Local model can only select a lesson, can never introduce narrative text o
   let calls=0
   const fake=content=>async(url,init)=>{
     calls++
+    if(url.endsWith('/tags'))return Response.json({models:[{name:'local',size:2e9,details:{format:'gguf'}}]})
     assert.equal(url,'http://127.0.0.1:11434/api/chat')
     assert.ok(JSON.parse(init.body).format.properties.key.enum.includes('sink'))
     return {ok:true,json:async()=>({message:{content}})}
@@ -92,4 +93,17 @@ test('Local model can only select a lesson, can never introduce narrative text o
   assert.equal((await classify('其他','local',fake('{"key":"sink","html":"bad"}'))).key,'unknown')
   assert.equal((await classify('其他','local',fake('{"key":"unlisted"}'))).key,'unknown')
   assert.equal((await classify('其他','local',async()=>{throw Error('offline')})).key,'unknown')
+})
+
+test('课程分类也必须先核对 Ollama 中的模型是否已下载在本机',async()=>{
+ for(const source of [{remote_model:'example'},{remote_host:'remote'},{model:'test-cloud'},{size:32}]){
+   const calls=[]
+   const result=await classify('向下向内运动','local',async (url,init)=>{
+     calls.push(url)
+     assert.equal(init.body,undefined)
+     return Response.json({models:[{name:'local:latest',size:2e9,details:{format:'gguf'},...source}]})
+   })
+   assert.equal(result.key,'unknown')
+   assert.deepEqual(calls,['http://127.0.0.1:11434/api/tags'])
+ }
 })

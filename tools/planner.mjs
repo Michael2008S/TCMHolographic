@@ -1,3 +1,4 @@
+import {localChat,localName} from './ollama.mjs'
 import {guideSpec,guideText} from '../src/guided.js'
 import {shotSchema,fromSettings} from './shotSchema.mjs'
 import {options,checkedPlan} from '../src/shotOptions.js'
@@ -15,7 +16,7 @@ export function planner(env=process.env,request=fetch){
  const model=env.GUANLUO_DEEPSEEK_MODEL||'deepseek-flash'
  const ollama=env.GUANLUO_OLLAMA_MODEL?.trim()
  const providers=[]
- if(ollama&&/^[a-z0-9][a-z0-9._/-]*(?::[a-z0-9._-]+)?$/i.test(ollama)&&!(/cloud/i.test(ollama)))providers.push('ollama')
+ if(localName(ollama))providers.push('ollama')
  if(key&&['deepseek-flash','deepseek-v4-pro'].includes(model))providers.push('deepseek')
  async function run({provider,consent},{messages,format},signal){
    if(!providers.includes(provider)||consent!==true)throw Error('disabled')
@@ -25,22 +26,7 @@ export function planner(env=process.env,request=fetch){
      },{Authorization:'Bearer '+key})
      return JSON.parse(data.choices[0].message.content)
    }
-   if(provider==='ollama'){
-     const host='http://127.0.0.1:11434/api/'
-     const tags=await request(host+'tags',{signal,redirect:'error'})
-     if(!tags.ok)throw Error('unavailable')
-     const {models}=await tags.json()
-     const local=models.find(m=>m.name===ollama||m.name===ollama+':latest')
-     if(!local||local.remote_model||local.remote_host||/cloud/i.test(local.model)||
-        local.details?.format!=='gguf'||!(local.size>1048576))throw Error('local model required')
-     const data=await json(request,host+'chat',signal,{
-       model:local.name,stream:false,format,messages,
-       ...(local.capabilities?.includes('thinking')?{think:false}:{}),
-       options:{temperature:0,num_predict:384}
-     })
-     if(data.remote_host||data.remote_model||data.done===false||data.done_reason==='length')throw Error('invalid local response')
-     return JSON.parse(data.message.content)
-   }
+   if(provider==='ollama')return localChat(request,ollama,messages,format,signal)
  }
  async function guide(input,signal){
    const {refs}=input

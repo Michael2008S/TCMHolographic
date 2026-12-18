@@ -6,8 +6,18 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {checkedPlan} from '../src/shotOptions.js'
 import {title} from '../src/storyboard.js'
+import {classify} from '../tools/intent.mjs'
+import {course} from '../src/knowledge.js'
 
 if(!process.env.GUANLUO_OLLAMA_MODEL)throw Error('请用 GUANLUO_OLLAMA_MODEL 指定本机模型')
+let picked
+const result=await classify('向下向内运动',process.env.GUANLUO_OLLAMA_MODEL,async (url,init)=>{
+ const r=await fetch(url,init)
+ if(r.ok&&url.endsWith('/chat'))picked=JSON.parse((await r.clone().json()).message.content).key
+ return r
+})
+assert(Object.hasOwn(course.cards,picked)&&picked===result.key)
+console.log('本机分类返回课程编号',picked)
 const port=Number(process.env.GUANLUO_TEST_PORT||4198)
 const child=fork('tools/serve.mjs',[],{env:{...process.env,
  GUANLUO_PORT:String(port),GUANLUO_HOME:resolve('.work/ollama-browser-test'),

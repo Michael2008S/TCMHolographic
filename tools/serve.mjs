@@ -8,12 +8,13 @@ import {semantic} from './semantic.mjs'
 import {classify} from './intent.mjs'
 import {manager} from './models.mjs'
 import {speechService} from '../speech/host.mjs'
+import {localName} from './ollama.mjs'
 import {planner} from './planner.mjs'
 const plans=planner()
 const port=Number(process.env.GUANLUO_PORT||4176)
 const address='127.0.0.1:'+port
 const model=process.env.GUANLUO_MODEL?.trim()
-if(model&&(!/^[a-z0-9._:/-]+$/i.test(model)||/cloud/i.test(model)))throw Error('请使用本机已安装的本地模型')
+if(model&&!localName(model))throw Error('请使用本机已安装的本地模型')
 const pageFile=new URL('../dist/index.html',import.meta.url)
 const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'))
 let raw,stamp
