@@ -1,3 +1,4 @@
+import {studyQuery} from './study.js'
 import {herbIn} from './herbs.js'
 import book from '../data/lung-knowledge.json' with {type:'json'}
 import course from '../data/course.json' with {type:'json'}
@@ -34,7 +35,7 @@ export const normalize=s=>String(s).normalize('NFKC').trim().toLowerCase().repla
 export function parseQuery(raw){
   const q=normalize(raw)
   if(!q)return {key:'unknown'}
-  if(personal.test(q))return {key:'safety'}
+  if(personal.test(q)&&!(q.includes('配伍')&&studyQuery(q)?.[0]==='formula'))return {key:'safety'}
   if(herbIn(q)&&/靶点|只(?:会)?(?:到|入|去|作用|在|归)|到达|去哪里|分布|到哪|输送|浓度|入血|器官|吸收|富集|代谢|药代/.test(q))return {key:'distribution'}
   if(/(肺经|经络|经脉).*(终点|到哪|止于|怎么走|循行)|中府到少商/.test(q)&&!/桔梗|药/.test(q))return {key:'main'}
   if(/中焦|内行|体内起点|真正起点/.test(q))return {key:'inner'}

@@ -1,3 +1,5 @@
+import {formulas,studyQuery} from './study.js'
+import {formulaState,formulaView,pathState,pathView,practiceView,studyEvidence} from './studyPanel.js'
 import {initTeacher} from './teacherPanel.js'
 import {herbs,herbIn,herbPhase} from './herbs.js'
 import {colors} from './routes.js'
@@ -8,7 +10,7 @@ import {relation,matchRelation,panel,info as relationInfo,modes as relationModes
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
 import {anatomyPanel,anatomyInfo,selected} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
-import {book,course,modes,parseQuery,resolve,evidence} from './knowledge.js'
+import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {icon} from './icons.js'
 
@@ -25,7 +27,7 @@ const options=[['main','branch','inner'],['spread','sink','reverse'],['cough','c
 let visual,card=resolve('main'),point=null,side='L',time=0,playing=false,speed=1,loop=false,prevFrame=0
 let layers={selected:selected(0),mix:false,opacity:.24,labels:true,organs:true,bones:true,stomach:false,skin:1}
 let toastTimer,asked='',generation=0
-const questionList=['胃气上逆','脾肾阳虚','肝火犯肺','甘草归哪些经','茯苓归经','白术归经','薄荷归经','失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
+const questionList=['四君子汤配伍','逍遥散组方','咳嗽有哪些病机','腹泻推演','失眠病机','胃气上逆','脾肾阳虚','肝火犯肺','甘草归哪些经','茯苓归经','白术归经','薄荷归经','失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
 const layersMenu=[['labels','穴位名称'],['organs','气道与肺部血管'],['bones','胸廓与脊柱'],['stomach','食管与胃']]
 const noteKey='guanluo/notes/'+book.model.id
 document.querySelectorAll('[data-icon]').forEach(el=>{
@@ -33,10 +35,66 @@ document.querySelectorAll('[data-icon]').forEach(el=>{
   if(el.title)el.setAttribute('aria-label',el.title)
 })
 $('nav').innerHTML=modes.map((key,i)=>btn(i?key:'all',icon(['meridian','wind','activity','leaf'][i],17)+labels[i])).join('')
+$('nav').insertAdjacentHTML('beforeend',btn('formula',icon('leaf',17)+'方剂配伍'))
 $('nav').insertAdjacentHTML('beforeend',btn('anatomy',icon('layers',17)+'人体解剖'))
 $('nav').insertAdjacentHTML('beforeend',btn('relations',icon('activity',17)+'脏腑关系'))
 $('nav').insertAdjacentHTML('beforeend',btn('simulation',icon('wind',17)+'病机推演'))
+$('nav').insertAdjacentHTML('beforeend',btn('pathways',icon('activity',17)+'症状推演'))
 $('nav').insertAdjacentHTML('beforeend',btn('graph',icon('sparkle',17)+'知识图谱'))
+let formula=formulaState(),path=pathState(),returnTo=null
+function enterStudy(mode,id){
+  if(mode==='formula')formula=formulaState(id)
+  else path=pathState(id)
+  go(mode)
+}
+function paintStudy(){
+  const mode=card.action
+  const view=mode==='formula'?formulaView(formula):pathView(path)
+  $('headline').textContent=view.title
+  $('eyebrow').textContent=view.en
+  $('subline').innerHTML='<i></i>'+view.sub
+  $('sectionName').textContent=mode==='formula'?'组方解读':'多路径对读'
+  $('source').hidden=false
+  $('content').innerHTML=view.info
+  $('graphMap').innerHTML=view.diagram
+  $('suggestions').innerHTML=view.prompts.map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+  for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.go===mode))
+}
+function studyClick(b){
+  const d=b.dataset
+  if(d.practice!==undefined)return practiceView(card.action,card.action==='formula'?formula:path,dialog)
+  if(d.recipe)return enterStudy('formula',d.recipe)
+  if(d.symptom)return enterStudy('pathways',d.symptom)
+  if(d.backStudy)return go(d.backStudy)
+  if(d.trace||d.replay||d.studyGraph){
+    returnTo=card.action
+    if(d.trace)return showHerb(d.trace)
+    if(d.replay)return runCase(d.replay)
+    return explore(d.studyGraph)
+  }
+  const groups=formulas[formula.id].groups
+  if(d.group!==undefined){
+    formula.group=+d.group
+    formula.focus=groups[formula.group].ids[0]
+    formula.compare=null
+  }else if(d.ingredient){
+    formula.focus=d.ingredient
+    if(!groups[formula.group].ids.includes(formula.focus))
+      formula.group=groups.findIndex(g=>g.ids.includes(formula.focus))
+    formula.compare=null
+  }else if(d.compare){
+    formula.compare=formula.compare===d.compare?null:d.compare
+  }else if(d.lane!==undefined){
+    path.branch=+d.lane
+    if(d.level!==undefined)path.step=+d.level
+  }else if(d.step!==undefined)path.step=+d.step
+  else return
+  if(tutor.active)tutor.close()
+  paintStudy()
+  const next=[...document.querySelectorAll('#graphMap button,#content button')].find(el=>
+    Object.keys(d).every(k=>el.dataset[k]===d[k])&&el.textContent===b.textContent)
+  next?.focus({preventScroll:true})
+}
 let graph={id:'heartCase',page:0},history=[]
 function explore(id,end=null,semantic=false){
   if(!nodes.has(id))return
@@ -50,6 +108,7 @@ function explore(id,end=null,semantic=false){
 function openConcept(id){
   const a=nodes.get(id)?.action
   if(!a)return dialog('关系依据',graphEvidence(graphView(graph).list))
+  if(['formula','pathways'].includes(a[0]))return enterStudy(...a)
   if(a[0]==='herb')return showHerb(a[1])
   if(a[0]==='case')return runCase(a[1])
   if(a[0]==='point')return go(a[1],a[2],a[3],nodes.get(id).name)
@@ -204,12 +263,21 @@ function paintHerb(){
     '<button class="atlasLink related" data-graph="'+layers.herb+'">'+h.name+' · 知识图谱 →</button>'
 }
 function showContent(){
-  const network=card.action==='graph'
+  const study=['formula','pathways'].includes(card.action)
+  const network=card.action==='graph'||study
+  $('viewer').classList.toggle('studyMode',study)
+  $('viewer').setAttribute('aria-label',study?'教学图解':network?'知识图谱':'人体模型')
+  $('backStudy').hidden=!returnTo
+  if(returnTo){
+    $('backStudy').dataset.backStudy=returnTo
+    $('backStudy').textContent='← 返回'+nodes.get(returnTo==='formula'?formula.id:path.id).name+(returnTo==='formula'?'配伍图':'推演')
+  }
   $('viewer').classList.toggle('readingGraph',network)
   $('graphMap').hidden=!network
   $('caption').hidden=card.action!=='relations'
   $('layerBtn').hidden=['anatomy','relations','simulation','tropism'].includes(card.action)
   if(card.action==='tropism')return paintHerb()
+  if(study)return paintStudy()
   if(network)return paintGraph()
   if(card.action==='simulation')return paintCase()
   if(card.action==='relations')return paintRelation()
@@ -311,6 +379,7 @@ function seek(value,align=false){
 }
 function go(key,idx=null,s='L',q='',frame=true){
   if(!tutor.following)tutor.close()
+  if(!['simulation','herb','graph'].includes(key))returnTo=null
   if(!$('proposeBar').hidden)stopPick()
   stopCycle()
   tour=false
@@ -324,7 +393,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   points=route.points
   visual?.activate(route.id)
   const info={key:'channel',topic:0,action:'route',sources:['GX'],title:points[0].name,end:points.at(-1).name,text:route.summary}
-  card=extended?info:key==='all'?{key,topic:0,action:'all',sources:['GX']}:['anatomy','relations','simulation','graph'].includes(key)?{key,action:key}:resolve(key==='LU'?'main':key)
+  card=extended?info:key==='all'?{key,topic:0,action:'all',sources:['GX']}:['anatomy','relations','simulation','graph','formula','pathways'].includes(key)?{key,action:key}:resolve(key==='LU'?'main':key)
   if(card.action==='tropism'){
     layers.herb??='herb';layers.codes=herbs[layers.herb].codes
     layers.unison=false
@@ -398,6 +467,7 @@ function dialog(title,html){
 $('close').onclick=()=>$('dialog').close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()})
 $('source').onclick=()=>{
+  if(['formula','pathways'].includes(card.action))return dialog('教学资料与出处',studyEvidence(card.action,card.action==='formula'?formula:path))
   if(card.action==='tropism')return dialog('归经与资料依据',graphEvidence(edges.filter(e=>e.from===layers.herb&&e.relation==='归经')))
   if(card.action==='graph')return dialog('关系依据',graphEvidence(graphView(graph).list))
   if(card.action==='simulation')return dialog('病机与教学依据',caseInfo(layers.caseId))
@@ -462,7 +532,7 @@ function openNote(draft,proposed){
     a.download='观络-空间复核笔记.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
 }
-$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>方药归经与 AI 教师</h3><p>从方药归经选择药材后，点经名可暂停轮播。亮度和时序只用于标记，不能推断药物分布。点击问答框上方的 AI 教师打开课堂。启动教师服务后由本机 Qwen3 在资料范围内生成讲解。单文件只显示图谱原文整理。对话只在当前页面保留。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
+$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>方剂配伍与症状推演</h3><p>在配伍图点药名或选择分组，点另一方查看同名与独有药材。推演时点左右两列切换资料，按四步对照线索和解释。可从三维演示返回原图。仅供对读，无诊断、选药或加减功能。</p><h3>方药归经与 AI 教师</h3><p>从方药归经选择药材后，点经名可暂停轮播。亮度和时序只用于标记，不能推断药物分布。点击问答框上方的 AI 教师打开课堂。启动教师服务后由本机 Qwen3 在资料范围内生成讲解。单文件只显示图谱原文整理。对话只在当前页面保留。</p><h3>病机推演与知识图谱</h3><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{toast('当前浏览器不支持全屏')}
@@ -502,9 +572,12 @@ const tutor=initTeacher({
 async function ask(raw){
   const q=raw.trim()
   if(!q)return
+  returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
   const result=parseQuery(q)
+  const study=studyQuery(normalize(q))
+  if(study&&!['safety','distribution'].includes(result.key))return enterStudy(...study)
   const network=graphQuery(q)
   if(network)return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
   const herbId=herbIn(q)
@@ -548,12 +621,17 @@ async function ask(raw){
     if(ticket!==generation)return
     $('toast').hidden=true
   }
+  if(result.key==='formula')return enterStudy('formula','jgt')
   go(result.key,result.point,result.side,q)
 }
 $('ask').onsubmit=e=>{e.preventDefault();ask($('query').value)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  if(b.closest('nav'))returnTo=null
+  if(b.dataset.backStudy)return studyClick(b)
+  if(['formula','pathways'].includes(card.action)&&b.closest('#content,#graphMap')&&!b.dataset.go&&!b.dataset.edge)return studyClick(b)
+  if(b.dataset.go==='formula'&&!b.closest('nav'))return enterStudy('formula','jgt')
   if(b.dataset.herb)return showHerb(b.dataset.herb)
   if(b.id==='together'||b.dataset.beat!==undefined){
     layers.unison=b.id==='together'&&!layers.unison

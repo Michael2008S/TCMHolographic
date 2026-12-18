@@ -1,4 +1,6 @@
+import {studySources} from './study.js'
 export const citations={
+ sleepBoth:[studySources.sleepBoth.locator,studySources.sleepBoth.url],
  stomach:['北京市中医药管理局 · 反流病的中医病机举例','https://zyj.beijing.gov.cn/sy/wxxw/201912/t20191219_1322641.html'],
  belch:['烟台市政府 · 脾胃虚弱，胃气上逆段','https://www.yantai.gov.cn/art/2024/3/29/art_92362_3178586.html'],
  warming:['北京市中医药管理局 · 五更泻中的脾肾阳虚段','https://zyj.beijing.gov.cn/sy/whkp/202101/t20210125_2232358.html'],
@@ -11,6 +13,12 @@ export const citations={
  qi:['河南中医药大学 · 肺的宣发肃降','https://zjcxzx.hactcm.edu.cn/info/1035/1918.htm']
 }
 export const lessons={
+ heartSpleen:{title:'心脾两虚',targets:['heart','spleen'],colors:['#ff8b75','#ffc570'],sources:['sleepBoth'],channels:['HT','SP'],
+ normal:['心脾协调','金色和红色弧线分别标出脾与心的观察区域。只作中医理论对照。'],
+ steps:[
+ ['脾气亏虚','先看脾侧的金色弧线缩短，提示本例所谈的脾气不足。'],
+ ['心血不足','再看心侧的红色弧线收短。两个区域依次强调，不代表发病次序。'],
+ ['营失濡养','心侧光圈提示本课的观察重点。资料从营阴不足解释睡不实、易醒等表现。']]},
  liverCase:{title:'肝郁脾虚',targets:['liver','spleen'],colors:['#77e4ac','#ffcb76'],sources:['liver','spleen'],channels:['LR','SP'],
  normal:['疏泄与运化','绿线舒展、金线向外展开，分别提示肝的疏泄与脾的运化。'],
  steps:[

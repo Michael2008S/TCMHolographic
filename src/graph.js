@@ -1,10 +1,11 @@
+import {formulas,pathways,studySources} from './study.js'
 import {herbs,herbSources} from './herbs.js'
 import {book,parseQuery,normalize} from './knowledge.js'
 import {channels,references} from './routes.js'
 import {organs} from './relations.js'
 import {citations,lessons} from './cases.js'
 
-export const sources={...herbSources,...book.sources,...Object.fromEntries(Object.entries(citations).map(([id,[locator,url]])=>[id,{locator,url}])),
+export const sources={...studySources,...herbSources,...book.sources,...Object.fromEntries(Object.entries(citations).map(([id,[locator,url]])=>[id,{locator,url}])),
  STD:{url:references[0][1],locator:'GB/T 12346—2021 · 经穴名称与定位，按经脉和穴号查找'},
  PAIR:{url:'https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm',locator:'北京中医药大学 · 十二经脉的表里关系与属络'},
  FIVE:{url:'https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm',locator:'南京中医药大学 · 五行生克顺序'}}
@@ -51,9 +52,8 @@ for(const row of [
  ['reverse','涉及','肺','lung'],['dysreg','可伴','reverse','lung'],['lungQi','关联','肺','qi'],
  ['xys','文献所列证候','deficit','spleen','只作原文索引，留意血虚这一限定。'],['deficit','涉及','肝','spleen'],['deficit','涉及','脾','spleen']
 ])connect(...row)
-for(const name of ['柴胡','茯苓','白术','当归','芍药','甘草','薄荷']){
- const id=name==='甘草'?'gc':name
- if(!nodes.has(id))node(id,'中药材',name)
+for(const id of ['柴胡','茯苓','白术','当归','芍药','gc','薄荷']){
+ if(!nodes.has(id))node(id,'中药材',id)
  connect('xys','组成含',id,'spleen','按该来源组成栏摘录。用法栏另记生姜。')
 }
 for(const r of Object.values(channels))for(const [i,p] of r.points.entries()){
@@ -74,6 +74,18 @@ for(const [i,row] of [
  ['yangCase','涉及','脾','warming'],['yangCase','涉及','肾','warming'],['yangCase','病机举例','heatLoss','warming'],['yangCase','可见','coldPain','warming'],
  ['fireCase','涉及','肝','fire'],['fireCase','涉及','肺','fire'],['fireCase','可伴','reverse','fire'],['fireCase','可见','cough','fire']
 ].entries())connect(...row,'仅说明资料中的一种理论解释。','tcm','CASE'+(i+1))
+// Keep existing edge identifiers stable for sources and review notes.
+node('sjzt','古方',formulas.sjzt.name)
+node('人参','中药材','人参')
+for(const id of Object.keys(formulas.sjzt.roles))connect('sjzt','组成含',id,'SJ','按厦大组方栏摘录。','tcm','SJ-'+id)
+for(const id of Object.keys(formulas))nodes.get(id).action=['formula',id]
+for(const id of Object.keys(pathways))nodes.get(id).action=['pathways',id]
+node('underfed','病机','营失濡养')
+for(const [i,row] of [
+ ['yangCase','可见','loose','warming','五更泻资料举例'],
+ ['heartSpleen','可见','sleepless'],['heartSpleen','病机举例','underfed'],
+ ['heartSpleen','涉及','心'],['heartSpleen','涉及','脾']
+].entries())connect(row[0],row[1],row[2],row[3]||'sleepBoth',row[4]||'失眠资料中的虚证举例','tcm','PATH'+(i+1))
 export const opposite=(e,id)=>e.from===id?e.to:e.from
 // Traverse either way for discovery. Every result retains the cited edge direction.
 // Symptom-to-drug routes and cross-domain shortcuts are not interpreted as advice.

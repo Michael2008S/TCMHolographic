@@ -50,7 +50,7 @@ export function graphPanel(state){
  const {id,end,semantic}=state,n=nodes.get(id),{list,total}=graphView(state)
  const title=n.name+(end?' ↔ '+nodes.get(end).name:'')
  const action=n.action?.[0]
- const cta={herb:'播放归经演示',case:'播放病机推演',channel:'查看'+channels[n.action?.[1]]?.name,point:'定位三维穴位',go:'打开专题课程'}
+ const cta={formula:'查看组方配伍',pathways:'比较病机路径',herb:'播放归经演示',case:'播放病机推演',channel:'查看'+channels[n.action?.[1]]?.name,point:'定位三维穴位',go:'打开专题课程'}
  const menu='<div class="graphSearch"><input id="gQuery" aria-label="搜索图谱节点" placeholder="搜索穴名、经脉、症状或方剂…" autocomplete="off" maxlength="48"><div id="gResults" hidden></div></div>'
  const explanation=end?'按原资料方向逐条阅读。相邻只表示资料关联，不能据此推断病因、疗效或选穴。':'点击外圈节点继续探索。箭头按资料原意显示。'
  const summary=semantic?'本机语义匹配':end?'资料路径 · '+list.length+' 条关系':note(n)+' · '+total+' 条关系'

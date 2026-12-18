@@ -57,6 +57,8 @@ export function createSimulation(scene,tex){
  stream('fireCase',[[-61,278,126],[-89,308,133],[-66,346,130],[-58,393,134]],0xff8047,t=>smooth((t-.27)/.33))
  pulse('fireCase',[-48,296,119],0xff8151,.05)
  for(const s of [-1,1]){
+   stream('heartSpleen',[[80,280,105],[110,289+20*s,110],[132,288+58*s,109]],0xffca78,t=>1-.73*smooth(t/.32))
+   stream('heartSpleen',[[22,393,122],[23+s*40,407,121],[23+s*49,446,116]],0xff917f,t=>1-.7*smooth((t-.32)/.32))
    stream('yangCase',[[75,282,93],[116,282+20*s,96],[135,281+56*s,96]],0xffc679,t=>1-.75*smooth((t-.3)/.32))
    stream('fireCase',[[s*78,467,108],[s*82,420,128],[s*74,348,118]],0x70d9ff,t=>1-smooth((t-.36)/.31))
    stream('fireCase',[[s*62,398,121],[s*34,455,124],[s*13,521,128]],0xff9969,t=>smooth((t-.6)/.26))
@@ -70,6 +72,7 @@ export function createSimulation(scene,tex){
  stream('liverCase',[[-50,300,115],[-20,319,128],[-33,340,129],[-73,331,126],[-85,305,128],[-58,281,127],[-25,288,122]],0x83ffbe,t=>smooth(t/.25))
  stream('liverCase',[[-25,300,125],[8,335,132],[52,336,115],[75,294,101]],0xffb756,t=>smooth((t-.3)/.25))
  pulse('liverCase',[78,274,98],0xffb756,.66)
+ pulse('heartSpleen',[18,390,95],0xff8667,.66)
  pulse('heartCase',[18,390,95],0xff8667,.66)
  pulse('reverse',[0,548,95],0xff996d,.66)
  return (mode,l,value)=>{

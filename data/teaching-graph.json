@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "review": "pending",
   "scope": "仅供教学复核，禁止用于个体诊疗、选穴、处方或推断人体分布。",
   "nodes": [
@@ -89,7 +89,7 @@
       "type": "症状",
       "name": "咳嗽",
       "action": [
-        "go",
+        "pathways",
         "cough"
       ]
     },
@@ -158,8 +158,8 @@
       "type": "古方",
       "name": "桔梗汤",
       "action": [
-        "go",
-        "formula"
+        "formula",
+        "jgt"
       ]
     },
     {
@@ -406,6 +406,15 @@
       ]
     },
     {
+      "id": "heartSpleen",
+      "type": "证候",
+      "name": "心脾两虚",
+      "action": [
+        "case",
+        "heartSpleen"
+      ]
+    },
+    {
       "id": "liverCase",
       "type": "证候",
       "name": "肝郁脾虚",
@@ -458,12 +467,20 @@
     {
       "id": "loose",
       "type": "症状",
-      "name": "腹泻"
+      "name": "腹泻",
+      "action": [
+        "pathways",
+        "loose"
+      ]
     },
     {
       "id": "sleepless",
       "type": "症状",
-      "name": "失眠"
+      "name": "失眠",
+      "action": [
+        "pathways",
+        "sleepless"
+      ]
     },
     {
       "id": "palpitation",
@@ -493,7 +510,11 @@
     {
       "id": "xys",
       "type": "古方",
-      "name": "逍遥散"
+      "name": "逍遥散",
+      "action": [
+        "formula",
+        "xys"
+      ]
     },
     {
       "id": "deficit",
@@ -4560,6 +4581,25 @@
       "id": "heatLoss",
       "type": "病机",
       "name": "温煦不足"
+    },
+    {
+      "id": "sjzt",
+      "type": "古方",
+      "name": "四君子汤",
+      "action": [
+        "formula",
+        "sjzt"
+      ]
+    },
+    {
+      "id": "人参",
+      "type": "中药材",
+      "name": "人参"
+    },
+    {
+      "id": "underfed",
+      "type": "病机",
+      "name": "营失濡养"
     }
   ],
   "edges": [
@@ -9192,6 +9232,96 @@
       "context": "仅说明资料中的一种理论解释。",
       "domain": "tcm",
       "review": "pending"
+    },
+    {
+      "id": "SJ-人参",
+      "from": "sjzt",
+      "relation": "组成含",
+      "to": "人参",
+      "source": "SJ",
+      "context": "按厦大组方栏摘录。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "SJ-白术",
+      "from": "sjzt",
+      "relation": "组成含",
+      "to": "白术",
+      "source": "SJ",
+      "context": "按厦大组方栏摘录。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "SJ-茯苓",
+      "from": "sjzt",
+      "relation": "组成含",
+      "to": "茯苓",
+      "source": "SJ",
+      "context": "按厦大组方栏摘录。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "SJ-gc",
+      "from": "sjzt",
+      "relation": "组成含",
+      "to": "gc",
+      "source": "SJ",
+      "context": "按厦大组方栏摘录。",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "PATH1",
+      "from": "yangCase",
+      "relation": "可见",
+      "to": "loose",
+      "source": "warming",
+      "context": "五更泻资料举例",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "PATH2",
+      "from": "heartSpleen",
+      "relation": "可见",
+      "to": "sleepless",
+      "source": "sleepBoth",
+      "context": "失眠资料中的虚证举例",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "PATH3",
+      "from": "heartSpleen",
+      "relation": "病机举例",
+      "to": "underfed",
+      "source": "sleepBoth",
+      "context": "失眠资料中的虚证举例",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "PATH4",
+      "from": "heartSpleen",
+      "relation": "涉及",
+      "to": "心",
+      "source": "sleepBoth",
+      "context": "失眠资料中的虚证举例",
+      "domain": "tcm",
+      "review": "pending"
+    },
+    {
+      "id": "PATH5",
+      "from": "heartSpleen",
+      "relation": "涉及",
+      "to": "脾",
+      "source": "sleepBoth",
+      "context": "失眠资料中的虚证举例",
+      "domain": "tcm",
+      "review": "pending"
     }
   ],
   "herbs": {
@@ -9265,6 +9395,42 @@
     }
   },
   "lessons": {
+    "heartSpleen": {
+      "title": "心脾两虚",
+      "targets": [
+        "heart",
+        "spleen"
+      ],
+      "colors": [
+        "#ff8b75",
+        "#ffc570"
+      ],
+      "sources": [
+        "sleepBoth"
+      ],
+      "channels": [
+        "HT",
+        "SP"
+      ],
+      "normal": [
+        "心脾协调",
+        "金色和红色弧线分别标出脾与心的观察区域。只作中医理论对照。"
+      ],
+      "steps": [
+        [
+          "脾气亏虚",
+          "先看脾侧的金色弧线缩短，提示本例所谈的脾气不足。"
+        ],
+        [
+          "心血不足",
+          "再看心侧的红色弧线收短。两个区域依次强调，不代表发病次序。"
+        ],
+        [
+          "营失濡养",
+          "心侧光圈提示本课的观察重点。资料从营阴不足解释睡不实、易醒等表现。"
+        ]
+      ]
+    },
     "liverCase": {
       "title": "肝郁脾虚",
       "targets": [
@@ -9483,7 +9649,236 @@
       ]
     }
   },
+  "formulas": {
+    "sjzt": {
+      "name": "四君子汤",
+      "theme": "益气健脾",
+      "source": "SJ",
+      "notes": [
+        "SJroles"
+      ],
+      "edition": "依厦大组方栏列甘草。君、臣、佐参照期刊方解，使药据厦大方解。",
+      "roles": {
+        "人参": "君 · 补气",
+        "白术": "臣 · 健脾",
+        "茯苓": "佐 · 渗湿",
+        "gc": "使 · 调和"
+      },
+      "groups": [
+        {
+          "ids": [
+            "人参",
+            "白术"
+          ],
+          "title": "人参与白术",
+          "text": "从补气看健脾。人参居君位，白术以健脾、燥湿为辅，承接脾的运化这一主题。"
+        },
+        {
+          "ids": [
+            "白术",
+            "茯苓"
+          ],
+          "title": "苓术相配",
+          "text": "白术侧重燥湿，茯苓侧重渗湿。两味都围绕健脾展开，可以对照臣药与佐药的分工。"
+        },
+        {
+          "ids": [
+            "gc",
+            "人参",
+            "白术",
+            "茯苓"
+          ],
+          "title": "甘草与全方",
+          "text": "方解将甘草放在使药的位置，取调和诸药之意。回看前三味，分清补气、健脾和渗湿。"
+        }
+      ]
+    },
+    "xys": {
+      "name": "逍遥散",
+      "theme": "疏肝 · 养血 · 健脾",
+      "source": "spleen",
+      "notes": [
+        "XYroles"
+      ],
+      "edition": "按北中医组成栏列七味，生姜另见用法。厦大方论写白芍、炙甘草，并谈到薄荷和生姜。图中保留两份资料的用词差别。",
+      "roles": {
+        "柴胡": "疏肝",
+        "当归": "养血",
+        "芍药": "原列药名",
+        "白术": "健脾",
+        "茯苓": "健脾",
+        "gc": "原列药名",
+        "薄荷": "疏散"
+      },
+      "groups": [
+        {
+          "ids": [
+            "柴胡",
+            "当归",
+            "芍药"
+          ],
+          "title": "疏与养",
+          "text": "厦大方论以柴胡疏肝，配当归、白芍养血柔肝。对照组成栏时，注意这里的“芍药”没有注明白芍。"
+        },
+        {
+          "ids": [
+            "白术",
+            "茯苓"
+          ],
+          "title": "健脾和中",
+          "text": "把视线从肝移到脾。方论将白术、茯苓并列，解释为何疏肝养血之外还要讲健脾。"
+        },
+        {
+          "ids": [
+            "薄荷",
+            "柴胡"
+          ],
+          "title": "疏散条达",
+          "text": "观察柴胡的疏肝和薄荷的辅助疏散。厦大方论还提到生姜，北中医在用法栏另记。"
+        },
+        {
+          "ids": [
+            "gc"
+          ],
+          "title": "核对甘草的写法",
+          "text": "组成栏列甘草，另一份方论用炙甘草说明调和之意。这里只对读原文，不能据此互换药材。"
+        }
+      ]
+    },
+    "jgt": {
+      "name": "桔梗汤",
+      "theme": "宣肺 · 利咽",
+      "source": "JG",
+      "notes": [],
+      "edition": "按鼓楼中医医院介绍的《伤寒论》桔梗汤列两味。原文按药对解释，本图不另分君臣。",
+      "roles": {
+        "herb": "宣肺利咽",
+        "gc": "润肺缓急"
+      },
+      "groups": [
+        {
+          "ids": [
+            "herb",
+            "gc"
+          ],
+          "title": "桔梗配甘草",
+          "text": "先分看桔梗的宣肺利咽、甘草的润肺缓急，再合看资料中宣肺化痰、利咽止痛的配伍思路。"
+        }
+      ]
+    }
+  },
+  "pathways": {
+    "cough": {
+      "name": "咳嗽",
+      "scope": "外感与内伤举例",
+      "summary": "两条线都可讲到肺气上逆。前者从外邪影响肺的宣肃讲起，后者先看肝的疏泄。",
+      "branches": [
+        {
+          "id": "reverse",
+          "source": "lung",
+          "refs": [
+            "R09",
+            "G60"
+          ],
+          "cue": "怕冷、流清涕",
+          "theme": "外感风寒",
+          "via": "肺失宣肃",
+          "explain": "以风寒为外感的一例。外邪影响肺的宣发和肃降，气机上逆，资料据此解释咳嗽。"
+        },
+        {
+          "id": "fireCase",
+          "source": "fire",
+          "refs": [
+            "CASE11",
+            "CASE10"
+          ],
+          "cue": "情绪激动时加重",
+          "theme": "郁久化火",
+          "via": "肺失肃降",
+          "explain": "这条线先谈肝失条达、郁久化火，再看肝火犯肺如何影响肃降，最后归到肺气上逆与咳嗽。"
+        }
+      ]
+    },
+    "loose": {
+      "name": "腹泻",
+      "scope": "限定在五更泻资料中",
+      "summary": "同在黎明发生，资料既谈肝的疏泄，也谈肾阳的温煦。仅凭时间不能选定其中一条。",
+      "branches": [
+        {
+          "id": "liverCase",
+          "source": "liver",
+          "refs": [
+            "G53",
+            "G51"
+          ],
+          "cue": "腹痛、肠鸣",
+          "theme": "肝失疏泄",
+          "via": "脾失健运",
+          "explain": "从肝气郁滞讲起。资料用肝气乘脾解释运化受影响，水谷不化，可伴腹痛、肠鸣和腹泻。"
+        },
+        {
+          "id": "yangCase",
+          "source": "warming",
+          "refs": [
+            "PATH1",
+            "CASE6"
+          ],
+          "cue": "脘腹冷痛",
+          "theme": "温煦不足",
+          "via": "运化失常",
+          "explain": "从肾阳不足、不能温煦脾阳讲起，再看水湿运化失常。文章还以脘腹冷痛说明温煦不足。"
+        }
+      ]
+    },
+    "sleepless": {
+      "name": "失眠",
+      "scope": "虚证篇的两个例子",
+      "summary": "两条线都讨论睡眠。一个从心肾上下失调解释，另一个从心脾气血不足解释。伴随表现可能重叠。",
+      "branches": [
+        {
+          "id": "heartCase",
+          "source": "sleepBoth",
+          "refs": [
+            "G57",
+            "G56"
+          ],
+          "cue": "难入睡、心烦",
+          "theme": "肾阴不足",
+          "via": "水火失济",
+          "explain": "本例从肾阴不足与心火偏盛讲起。上下不能相济，原文据此解释夜间难以入睡。"
+        },
+        {
+          "id": "heartSpleen",
+          "source": "sleepBoth",
+          "refs": [
+            "PATH2",
+            "PATH3"
+          ],
+          "cue": "易醒、乏力",
+          "theme": "心血脾气不足",
+          "via": "营失濡养",
+          "explain": "本例先谈心血不足、脾气亏虚，再谈营阴不足、阳不入阴。文中描述睡不实，醒后难以再睡。"
+        }
+      ]
+    }
+  },
   "sources": {
+    "SJ": {
+      "locator": "厦门大学朝花夕拾标本社 · 四君子汤，组方及方解",
+      "url": "https://zhxss.xmu.edu.cn/info/1594/2767.htm"
+    },
+    "SJroles": {
+      "locator": "中国微生态学杂志 2023 年第 12 期 · 讨论中的四君子汤方解，君臣佐分工",
+      "url": "https://cjm.dmu.edu.cn/data/article/zgwstxzz/preview/pdf/12-19-WANGXiaoxia.pdf#page=4"
+    },
+    "XYroles": {
+      "locator": "厦门大学朝花夕拾标本社 · 逍遥散，方论及异名对照",
+      "url": "https://zhxss.xmu.edu.cn/info/1594/2887.htm"
+    },
+    "sleepBoth": {
+      "locator": "北京市中医药管理局 · 失眠，虚证中的心脾两虚和心肾不交",
+      "url": "https://zyj.beijing.gov.cn/ylfw/ysbj/201912/t20191223_1412935.html"
+    },
     "CH": {
       "locator": "海南省药物警戒中心 · 柴胡，性味归经段",
       "url": "https://amr.hainan.gov.cn/himpa/adr/kpxc/202408/t20240829_3722852.html"

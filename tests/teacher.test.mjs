@@ -26,8 +26,8 @@ test('Eight herb animations mirror the twenty cited tropism relations',()=>{
   assert.deepEqual(prepareLesson('讲讲'+h.name+'归经').ids,[id])
  }
 })
-test('Six case classes, explicit graph references and follow-up context',()=>{
- assert.equal(Object.keys(lessons).length,6)
+test('Seven case classes, explicit graph references and follow-up context',()=>{
+ assert.equal(Object.keys(lessons).length,7)
  for(const [id,l] of Object.entries(lessons)){
    const p=prepareLesson('讲讲'+l.title)
    assert.deepEqual(p.ids,[id])

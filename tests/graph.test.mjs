@@ -54,8 +54,8 @@ test('All cases have a normal comparison, three stages, sources and valid 3D tar
  assert.equal(scene.children[0].visible,false)
 })
 test('Knowledge graph integrity, source coverage and view pagination',()=>{
- assert.equal(nodes.size,435)
- assert.equal(edges.length,463)
+ assert.equal(nodes.size,439)
+ assert.equal(edges.length,472)
  assert.equal(new Set(edges.map(e=>e.id)).size,edges.length)
  for(const e of edges){
    assert.ok(sources[e.source].url.startsWith('https://')&&sources[e.source].locator)
