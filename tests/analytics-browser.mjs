@@ -66,7 +66,7 @@ try{
  const all=home.concat(atlas),names=all.map(a=>a[1])
  console.log(names.join(', '))
  for(const name of features)assert(names.includes(name),name)
- for(const name of ['body_interact','pwa_install','atlas_enter','demo_complete'])assert.equal(names.filter(x=>x===name).length,1)
+ for(const name of ['body_interact','pwa_install','atlas_enter','demo_complete','organ_explore','home_view','explore_active'])assert.equal(names.filter(x=>x===name).length,1)
  assert.equal(names.filter(x=>x==='page_view').length,2)
  assert(!/private|肺经/.test(JSON.stringify([all,google])))
  assert.deepEqual(other,[])

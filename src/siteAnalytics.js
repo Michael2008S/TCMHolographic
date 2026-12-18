@@ -1,3 +1,4 @@
+import {funnel} from './analyticsFunnel.js'
 import {observeFeatures} from './analyticsEvents.js'
 import {createAnalytics,officialPage} from './analytics.js'
 
@@ -8,6 +9,7 @@ if(officialPage(location)&&window.top===window){
    try{return localStorage.getItem(key)==='yes'}catch{return false}
  }
  const analytics=createAnalytics(id,allowed)
+ const path=funnel(key,analytics.emit,()=>localStorage)
  let counted=false,detach
  function stop(){
    detach?.();detach=null
@@ -17,9 +19,9 @@ if(officialPage(location)&&window.top===window){
    if(!analytics.start())return stop()
    if(!counted){
      counted=analytics.emit('page_view')
-     if(analytics.page==='atlas')analytics.emit('atlas_enter')
+     path.visit(analytics.page,matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)
    }
-   detach??=observeFeatures(analytics.emit)
+   detach??=observeFeatures(path.event)
  }
  window.addEventListener('storage',sync)
  window.addEventListener('online',sync)

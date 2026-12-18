@@ -1,5 +1,6 @@
 import {features} from './analyticsEvents.js'
-const accepted=new Set(['page_view',...features])
+import {milestones,trafficGroup} from './analyticsFunnel.js'
+const accepted=new Set(['page_view',...features,...milestones])
 const origin='https://michael2008s.github.io'
 const root='/TCMHolographic/'
 const pages=new Map([[root,'home'],[root+'index.html','home'],[root+'atlas.html','atlas']])
@@ -63,7 +64,8 @@ export function createAnalytics(id,allowed,win=window){
  }
  function emit(name){
    if(!accepted.has(name)||!ready()||!tag)return false
-   tag('event',name,{send_to:id,...pageFields(page)})
+   const source=name==='page_view'?{traffic_group:trafficGroup(win.document.referrer)}:{}
+   tag('event',name,{send_to:id,...pageFields(page),...source})
    return true
  }
  return {page,start,stop,emit}
