@@ -1,8 +1,8 @@
 // Test a packaged application, keeping real user data out of the test.
 import {_electron} from 'playwright'
 import assert from 'node:assert/strict'
-import {resolve} from 'node:path'
-import {mkdir,mkdtemp,readFile,writeFile,realpath} from 'node:fs/promises'
+import {resolve,join} from 'node:path'
+import {mkdir,mkdtemp,stat,readFile,writeFile,realpath} from 'node:fs/promises'
 import {createServer} from 'node:net'
 import {setTimeout as delay} from 'node:timers/promises'
 
@@ -11,6 +11,7 @@ assert(exe&&['roundtrip','before','after'].includes(operation),
  'Usage: node desktop/test-profile.mjs <application executable> [before|after|roundtrip]')
 await mkdir('.work',{recursive:true})
 const marker=resolve('.work','profile-'+process.platform+'-'+process.arch+'.txt')
+const gguf=process.env.GUANLUO_TEST_GGUF
 const origin='http://127.0.0.1:4177'
 const profile=operation==='after'?(await readFile(marker,'utf8')).trim():await mkdtemp(resolve('.work','test-user-'))
 assert(profile.startsWith(resolve('.work','test-user-')))
@@ -44,9 +45,37 @@ async function check(before){
    assert.equal(outside.status,403)
    const click=s=>page.locator(s).click()
    await click('#models')
-   await page.waitForSelector('[data-op=pick]')
+   await page.waitForSelector(gguf&&!before?'[data-op=offline]':'[data-op=pick]')
    assert.equal(await realpath(resolve(await page.locator('#weightPath').innerText(),'../..')),expectPath)
-   assert.match(await page.innerText('#activeModel'),/离线图谱/)
+   if(gguf&&before){
+     await page.setInputFiles('#modelFile',resolve(gguf))
+     await page.waitForSelector('[data-op=qwen]',{timeout:180000})
+     assert.match(await page.innerText('#modelStatus'),/校验通过/)
+     await click('[data-op=qwen]')
+     await page.waitForFunction(()=>document.body.dataset.teacher==='qwen'||document.querySelector('#modelStatus')?.textContent.includes('无法'))
+     if((await page.getAttribute('body','data-teacher'))!=='qwen')throw Error(await page.innerText('#modelStatus'))
+     await click('#models')
+     await page.waitForSelector('[data-op=offline]')
+     console.log('Verified local import and model activation in the installed app')
+   }
+   assert.match(await page.innerText('#activeModel'),gguf?/Qwen3/:/离线图谱/)
+   if(gguf&&!before){
+     const reply=await page.evaluate(async()=>{
+       const res=await fetch('/teach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'甘草归哪些经',previous:[]})})
+       return res.json()
+     })
+     assert.equal(reply.mode,'generated')
+     assert(reply.refs.length>0)
+     console.log('Generation with references passed after reinstall')
+     await click('[data-op=offline]')
+     await page.waitForSelector('body[data-teacher=offline]')
+     await click('#models')
+     page.once('dialog',d=>d.accept())
+     await click('[data-op=delete]')
+     await page.waitForFunction(()=>document.querySelector('#modelStatus')?.innerText.includes('尚未安装'))
+     await assert.rejects(stat(join(profile,'models','teacher.gguf')),{code:'ENOENT'})
+     console.log('Model unloaded and removed')
+   }
    await click('#close')
    if(before){
      await click('#stories [data-story=lu]')

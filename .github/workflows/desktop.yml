@@ -4,7 +4,7 @@ on:
   push:
     branches: ['ci/desktop-preview-1']
 concurrency:
-  group: desktop-${{ github.ref }}
+  group: desktop-model-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run desktop:setup
       - run: npm run desktop
+      - name: Verify fixed Qwen3 weights on the disposable runner
+        run: node desktop/test-weights.mjs
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./desktop/test-windows.ps1
