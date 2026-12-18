@@ -1,6 +1,6 @@
 {
   "name": "guanluo-atlas",
-  "version": "2.2.0-preview.1",
+  "version": "2.3.0-preview.1",
   "private": true,
   "type": "module",
   "scripts": {

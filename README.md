@@ -1,6 +1,6 @@
 # 观络 GuanLuo · 在自己电脑上探索三维人体
 
-开源软件 · 本地优先 · 无需账号 · 2.2.0-preview.1
+开源软件 · 本地优先 · 无需账号 · 2.3.0-preview.1
 
 在「使用指南」首行可以核对版本、构建编号和运行方式。源码目录使用 `npm start` 会先构建当前代码。若端口已被旧服务占用，可先停止原来的服务，或运行 `GUANLUO_PORT=4178 npm start`，打开终端显示的地址。
 
@@ -8,7 +8,7 @@
 
 [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
-[直接体验](https://michael2008s.github.io/TCMHolographic/) · [GitHub 下载](https://github.com/Michael2008S/TCMHolographic/releases/tag/v2.2.0-preview.1) · [Gitee 下载](https://gitee.com/michael2008s/tcmholographic/releases/tag/v2.2.0-preview.1)
+[直接体验](https://michael2008s.github.io/TCMHolographic/) · [GitHub 下载](https://github.com/Michael2008S/TCMHolographic/releases/tag/v2.3.0-preview.1) · [Gitee 下载](https://gitee.com/michael2008s/tcmholographic/releases/tag/v2.3.0-preview.1)
 
 在「问问 AI」、主页问题框或 AI 教师里试试“看看心脏” → “它旁边是什么” → “它对应哪条经脉” → “回到刚才”。也可以问“镜头状态”“当前有哪些图层”，或点选穴名后说“下一穴”“看看另一侧”。问答依据当前图谱目录、已有图解和模型几何，距离排序只供空间对照。明确的画面追问在本机执行，最近六次切换只在当前标签页中用于回退，清除上下文或关闭页面即可释放。若另行启用了足迹记录或手动收藏，已保存的位置需在「我的收藏」管理。
 
