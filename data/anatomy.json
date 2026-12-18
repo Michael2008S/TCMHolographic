@@ -1,0 +1,2593 @@
+{
+ "sha256": "30c13ead594cdd9044a519bd9922f34fdd1a3eab6871c803d76fbaea8e0f4a78",
+ "groups": {
+  "vessels": {
+   "offset": 0,
+   "vertices": 36609,
+   "indices": 185652,
+   "items": [
+    [
+     "FJ2041",
+     "FMA8620",
+     "Right anterior segmental artery",
+     158,
+     290
+    ],
+    [
+     "FJ2044",
+     "FMA8620",
+     "Right anterior segmental artery",
+     155,
+     276
+    ],
+    [
+     "FJ2881",
+     "FMA8647",
+     "Left posterior basal segmental artery",
+     878,
+     1748
+    ],
+    [
+     "FJ2882",
+     "FMA8646",
+     "Left lateral basal segmental artery",
+     66,
+     62
+    ],
+    [
+     "FJ2883",
+     "FMA8645",
+     "Left anterior basal segmental artery",
+     1292,
+     2400
+    ],
+    [
+     "FJ2884",
+     "FMA8644",
+     "Left medial basal segmental artery",
+     698,
+     1274
+    ],
+    [
+     "FJ2885",
+     "FMA8644",
+     "Left medial basal segmental artery",
+     276,
+     462
+    ],
+    [
+     "FJ2886",
+     "FMA8645",
+     "Left anterior basal segmental artery",
+     102,
+     138
+    ],
+    [
+     "FJ2887",
+     "FMA8645",
+     "Left anterior basal segmental artery",
+     88,
+     104
+    ],
+    [
+     "FJ2888",
+     "FMA8642",
+     "Left superior segmental artery",
+     332,
+     590
+    ],
+    [
+     "FJ2889",
+     "FMA8642",
+     "Left superior segmental artery",
+     85,
+     94
+    ],
+    [
+     "FJ2890",
+     "FMA8642",
+     "Left superior segmental artery",
+     91,
+     114
+    ],
+    [
+     "FJ2891",
+     "FMA8642",
+     "Left superior segmental artery",
+     224,
+     418
+    ],
+    [
+     "FJ2892",
+     "FMA8647",
+     "Left posterior basal segmental artery",
+     115,
+     150
+    ],
+    [
+     "FJ2893",
+     "FMA8642",
+     "Left superior segmental artery",
+     87,
+     126
+    ],
+    [
+     "FJ2894",
+     "FMA8642",
+     "Left superior segmental artery",
+     242,
+     416
+    ],
+    [
+     "FJ2895",
+     "FMA8642",
+     "Left superior segmental artery",
+     96,
+     136
+    ],
+    [
+     "FJ2896",
+     "FMA8640",
+     "Inferior lingular artery",
+     1111,
+     2112
+    ],
+    [
+     "FJ2897",
+     "FMA8640",
+     "Inferior lingular artery",
+     306,
+     486
+    ],
+    [
+     "FJ2898",
+     "FMA8639",
+     "Superior lingular artery",
+     609,
+     1084
+    ],
+    [
+     "FJ2899",
+     "FMA8639",
+     "Superior lingular artery",
+     85,
+     84
+    ],
+    [
+     "FJ2900",
+     "FMA8639",
+     "Superior lingular artery",
+     133,
+     210
+    ],
+    [
+     "FJ2901",
+     "FMA8639",
+     "Superior lingular artery",
+     105,
+     200
+    ],
+    [
+     "FJ2902",
+     "FMA13279",
+     "Left anterior segmental artery",
+     400,
+     692
+    ],
+    [
+     "FJ2903",
+     "FMA8647",
+     "Left posterior basal segmental artery",
+     354,
+     618
+    ],
+    [
+     "FJ2904",
+     "FMA13279",
+     "Left anterior segmental artery",
+     127,
+     210
+    ],
+    [
+     "FJ2905",
+     "FMA13279",
+     "Left anterior segmental artery",
+     147,
+     280
+    ],
+    [
+     "FJ2906",
+     "FMA13279",
+     "Left anterior segmental artery",
+     543,
+     1006
+    ],
+    [
+     "FJ2907",
+     "FMA13279",
+     "Left anterior segmental artery",
+     131,
+     150
+    ],
+    [
+     "FJ2908",
+     "FMA13279",
+     "Left anterior segmental artery",
+     435,
+     786
+    ],
+    [
+     "FJ2909",
+     "FMA13279",
+     "Left anterior segmental artery",
+     101,
+     120
+    ],
+    [
+     "FJ2910",
+     "FMA13279",
+     "Left anterior segmental artery",
+     146,
+     210
+    ],
+    [
+     "FJ2911",
+     "FMA8635",
+     "Left posterior segmental artery",
+     184,
+     318
+    ],
+    [
+     "FJ2912",
+     "FMA8635",
+     "Left posterior segmental artery",
+     118,
+     150
+    ],
+    [
+     "FJ2913",
+     "FMA8635",
+     "Left posterior segmental artery",
+     125,
+     198
+    ],
+    [
+     "FJ2914",
+     "FMA8647",
+     "Left posterior basal segmental artery",
+     79,
+     92
+    ],
+    [
+     "FJ2915",
+     "FMA8634",
+     "Left apical segmental artery",
+     220,
+     418
+    ],
+    [
+     "FJ2916",
+     "FMA8634",
+     "Left apical segmental artery",
+     121,
+     174
+    ],
+    [
+     "FJ2917",
+     "FMA8634",
+     "Left apical segmental artery",
+     133,
+     196
+    ],
+    [
+     "FJ2918",
+     "FMA8634",
+     "Left apical segmental artery",
+     123,
+     188
+    ],
+    [
+     "FJ2919",
+     "FMA8647",
+     "Left posterior basal segmental artery",
+     330,
+     560
+    ],
+    [
+     "FJ2920",
+     "FMA8647",
+     "Left posterior basal segmental artery",
+     164,
+     262
+    ],
+    [
+     "FJ2921",
+     "FMA8646",
+     "Left lateral basal segmental artery",
+     861,
+     1710
+    ],
+    [
+     "FJ2922",
+     "FMA8646",
+     "Left lateral basal segmental artery",
+     397,
+     670
+    ],
+    [
+     "FJ2923",
+     "FMA8646",
+     "Left lateral basal segmental artery",
+     151,
+     236
+    ],
+    [
+     "FJ2926",
+     "FMA9438",
+     "Left posterior segmental vein",
+     144,
+     250
+    ],
+    [
+     "FJ2927",
+     "FMA9438",
+     "Left posterior segmental vein",
+     178,
+     332
+    ],
+    [
+     "FJ2928",
+     "FMA9438",
+     "Left posterior segmental vein",
+     216,
+     334
+    ],
+    [
+     "FJ2929",
+     "FMA9438",
+     "Left posterior segmental vein",
+     98,
+     150
+    ],
+    [
+     "FJ2930",
+     "FMA8667",
+     "Left anterior segmental vein",
+     239,
+     468
+    ],
+    [
+     "FJ2931",
+     "FMA8667",
+     "Left anterior segmental vein",
+     150,
+     242
+    ],
+    [
+     "FJ2932",
+     "FMA8667",
+     "Left anterior segmental vein",
+     88,
+     128
+    ],
+    [
+     "FJ2934",
+     "FMA8669",
+     "Inferior lingular vein",
+     161,
+     278
+    ],
+    [
+     "FJ2935",
+     "FMA8669",
+     "Inferior lingular vein",
+     115,
+     136
+    ],
+    [
+     "FJ2936",
+     "FMA9437",
+     "Left apical segmental vein",
+     228,
+     448
+    ],
+    [
+     "FJ2937",
+     "FMA8668",
+     "Superior lingular vein",
+     218,
+     416
+    ],
+    [
+     "FJ2938",
+     "FMA8668",
+     "Superior lingular vein",
+     125,
+     180
+    ],
+    [
+     "FJ2939",
+     "FMA9438",
+     "Left posterior segmental vein",
+     293,
+     522
+    ],
+    [
+     "FJ2940",
+     "FMA9438",
+     "Left posterior segmental vein",
+     90,
+     112
+    ],
+    [
+     "FJ2941",
+     "FMA9438",
+     "Left posterior segmental vein",
+     106,
+     190
+    ],
+    [
+     "FJ2942",
+     "FMA9438",
+     "Left posterior segmental vein",
+     105,
+     168
+    ],
+    [
+     "FJ2943",
+     "FMA9438",
+     "Left posterior segmental vein",
+     109,
+     176
+    ],
+    [
+     "FJ2945",
+     "FMA9451",
+     "Left posterior basal segmental vein",
+     209,
+     376
+    ],
+    [
+     "FJ2946",
+     "FMA9451",
+     "Left posterior basal segmental vein",
+     117,
+     200
+    ],
+    [
+     "FJ2947",
+     "FMA9437",
+     "Left apical segmental vein",
+     90,
+     174
+    ],
+    [
+     "FJ2948",
+     "FMA9451",
+     "Left posterior basal segmental vein",
+     83,
+     104
+    ],
+    [
+     "FJ2949",
+     "FMA9451",
+     "Left posterior basal segmental vein",
+     119,
+     190
+    ],
+    [
+     "FJ2951",
+     "FMA9450",
+     "Left lateral basal segmental vein",
+     355,
+     678
+    ],
+    [
+     "FJ2952",
+     "FMA9450",
+     "Left lateral basal segmental vein",
+     82,
+     144
+    ],
+    [
+     "FJ2953",
+     "FMA9450",
+     "Left lateral basal segmental vein",
+     114,
+     168
+    ],
+    [
+     "FJ2954",
+     "FMA9450",
+     "Left lateral basal segmental vein",
+     92,
+     110
+    ],
+    [
+     "FJ2956",
+     "FMA8678",
+     "Left anterior basal segmental vein",
+     312,
+     590
+    ],
+    [
+     "FJ2957",
+     "FMA8678",
+     "Left anterior basal segmental vein",
+     93,
+     136
+    ],
+    [
+     "FJ2958",
+     "FMA9437",
+     "Left apical segmental vein",
+     186,
+     314
+    ],
+    [
+     "FJ2959",
+     "FMA8678",
+     "Left anterior basal segmental vein",
+     274,
+     504
+    ],
+    [
+     "FJ2960",
+     "FMA8678",
+     "Left anterior basal segmental vein",
+     101,
+     162
+    ],
+    [
+     "FJ2961",
+     "FMA9437",
+     "Left apical segmental vein",
+     103,
+     188
+    ],
+    [
+     "FJ2962",
+     "FMA9437",
+     "Left apical segmental vein",
+     117,
+     200
+    ],
+    [
+     "FJ2963",
+     "FMA9437",
+     "Left apical segmental vein",
+     76,
+     114
+    ],
+    [
+     "FJ2964",
+     "FMA9437",
+     "Left apical segmental vein",
+     104,
+     174
+    ],
+    [
+     "FJ2965",
+     "FMA9438",
+     "Left posterior segmental vein",
+     100,
+     142
+    ],
+    [
+     "FJ2967",
+     "FMA68662",
+     "Apical part of right apical segmental artery",
+     234,
+     360
+    ],
+    [
+     "FJ2968",
+     "FMA68670",
+     "Apical part of right posterior segmental artery",
+     88,
+     90
+    ],
+    [
+     "FJ2969",
+     "FMA68670",
+     "Apical part of right posterior segmental artery",
+     100,
+     120
+    ],
+    [
+     "FJ2970",
+     "FMA68673",
+     "Posterior part of right posterior segmental artery",
+     408,
+     726
+    ],
+    [
+     "FJ2971",
+     "FMA68673",
+     "Posterior part of right posterior segmental artery",
+     121,
+     134
+    ],
+    [
+     "FJ2972",
+     "FMA68673",
+     "Posterior part of right posterior segmental artery",
+     167,
+     236
+    ],
+    [
+     "FJ2973",
+     "FMA68197",
+     "Right upper lobar artery",
+     325,
+     486
+    ],
+    [
+     "FJ2974",
+     "FMA68677",
+     "Posterior branch of right anterior segmental artery",
+     165,
+     302
+    ],
+    [
+     "FJ2975",
+     "FMA68683",
+     "Anterior branch of right anterior segmental artery",
+     162,
+     240
+    ],
+    [
+     "FJ2976",
+     "FMA68683",
+     "Anterior branch of right anterior segmental artery",
+     90,
+     102
+    ],
+    [
+     "FJ2977",
+     "FMA68683",
+     "Anterior branch of right anterior segmental artery",
+     125,
+     178
+    ],
+    [
+     "FJ2978",
+     "FMA68665",
+     "Anterior part of right apical segmental artery",
+     167,
+     250
+    ],
+    [
+     "FJ2979",
+     "FMA68683",
+     "Anterior branch of right anterior segmental artery",
+     109,
+     130
+    ],
+    [
+     "FJ2980",
+     "FMA68677",
+     "Posterior branch of right anterior segmental artery",
+     102,
+     130
+    ],
+    [
+     "FJ2981",
+     "FMA68677",
+     "Posterior branch of right anterior segmental artery",
+     263,
+     424
+    ],
+    [
+     "FJ2982",
+     "FMA68691",
+     "Anterior branch of lateral segmental artery",
+     296,
+     490
+    ],
+    [
+     "FJ2983",
+     "FMA68690",
+     "Posterior branch of lateral segmental artery",
+     149,
+     232
+    ],
+    [
+     "FJ2984",
+     "FMA68690",
+     "Posterior branch of lateral segmental artery",
+     68,
+     68
+    ],
+    [
+     "FJ2985",
+     "FMA68691",
+     "Anterior branch of lateral segmental artery",
+     83,
+     80
+    ],
+    [
+     "FJ2986",
+     "FMA68693",
+     "Superior branch of medial segmental artery",
+     76,
+     72
+    ],
+    [
+     "FJ2987",
+     "FMA68694",
+     "Inferior branch of medial segmental artery",
+     89,
+     108
+    ],
+    [
+     "FJ2988",
+     "FMA68694",
+     "Inferior branch of medial segmental artery",
+     130,
+     180
+    ],
+    [
+     "FJ2989",
+     "FMA68665",
+     "Anterior part of right apical segmental artery",
+     368,
+     620
+    ],
+    [
+     "FJ2990",
+     "FMA68693",
+     "Superior branch of medial segmental artery",
+     313,
+     604
+    ],
+    [
+     "FJ2991",
+     "FMA68712",
+     "Lateral branch of right superior segmental artery",
+     366,
+     630
+    ],
+    [
+     "FJ2992",
+     "FMA68712",
+     "Lateral branch of right superior segmental artery",
+     143,
+     172
+    ],
+    [
+     "FJ2993",
+     "FMA68712",
+     "Lateral branch of right superior segmental artery",
+     60,
+     56
+    ],
+    [
+     "FJ2994",
+     "FMA68706",
+     "Medial branch of right superior segmental artery",
+     167,
+     236
+    ],
+    [
+     "FJ2995",
+     "FMA68706",
+     "Medial branch of right superior segmental artery",
+     353,
+     604
+    ],
+    [
+     "FJ2996",
+     "FMA68706",
+     "Medial branch of right superior segmental artery",
+     200,
+     296
+    ],
+    [
+     "FJ2997",
+     "FMA68709",
+     "Superior branch of right superior segmental artery",
+     178,
+     294
+    ],
+    [
+     "FJ2998",
+     "FMA68709",
+     "Superior branch of right superior segmental artery",
+     173,
+     254
+    ],
+    [
+     "FJ2999",
+     "FMA68709",
+     "Superior branch of right superior segmental artery",
+     511,
+     854
+    ],
+    [
+     "FJ3000",
+     "FMA68665",
+     "Anterior part of right apical segmental artery",
+     134,
+     202
+    ],
+    [
+     "FJ3001",
+     "FMA68725",
+     "Lateral branch of right anterior basal segmental artery",
+     241,
+     414
+    ],
+    [
+     "FJ3002",
+     "FMA68723",
+     "Basal branch of right anterior basal segmental artery",
+     109,
+     144
+    ],
+    [
+     "FJ3003",
+     "FMA68723",
+     "Basal branch of right anterior basal segmental artery",
+     232,
+     316
+    ],
+    [
+     "FJ3004",
+     "FMA68728",
+     "Lateral branch of right lateral basal segmental artery",
+     111,
+     190
+    ],
+    [
+     "FJ3005",
+     "FMA68728",
+     "Lateral branch of right lateral basal segmental artery",
+     237,
+     416
+    ],
+    [
+     "FJ3006",
+     "FMA68728",
+     "Lateral branch of right lateral basal segmental artery",
+     730,
+     1456
+    ],
+    [
+     "FJ3007",
+     "FMA68728",
+     "Lateral branch of right lateral basal segmental artery",
+     222,
+     310
+    ],
+    [
+     "FJ3008",
+     "FMA68741",
+     "Mediobasal branch of right posterior basal segmental artery",
+     466,
+     806
+    ],
+    [
+     "FJ3009",
+     "FMA68735",
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     118,
+     154
+    ],
+    [
+     "FJ3010",
+     "FMA68735",
+     "Accessory subsuperior branch of right posterior basal segmental artery",
+     75,
+     68
+    ],
+    [
+     "FJ3011",
+     "FMA68665",
+     "Anterior part of right apical segmental artery",
+     130,
+     174
+    ],
+    [
+     "FJ3012",
+     "FMA68741",
+     "Mediobasal branch of right posterior basal segmental artery",
+     71,
+     70
+    ],
+    [
+     "FJ3013",
+     "FMA68738",
+     "Laterobasal branch of right posterior basal segmental artery",
+     841,
+     1506
+    ],
+    [
+     "FJ3014",
+     "FMA68738",
+     "Laterobasal branch of right posterior basal segmental artery",
+     376,
+     642
+    ],
+    [
+     "FJ3015",
+     "FMA68662",
+     "Apical part of right apical segmental artery",
+     101,
+     112
+    ],
+    [
+     "FJ3016",
+     "FMA68662",
+     "Apical part of right apical segmental artery",
+     517,
+     856
+    ],
+    [
+     "FJ3017",
+     "FMA68662",
+     "Apical part of right apical segmental artery",
+     148,
+     212
+    ],
+    [
+     "FJ3018",
+     "FMA68670",
+     "Apical part of right posterior segmental artery",
+     498,
+     912
+    ],
+    [
+     "FJ3021",
+     "FMA68928",
+     "Inferior part of right anterior segmental vein",
+     158,
+     254
+    ],
+    [
+     "FJ3022",
+     "FMA8663",
+     "Right posterior segmental vein",
+     141,
+     228
+    ],
+    [
+     "FJ3023",
+     "FMA8663",
+     "Right posterior segmental vein",
+     109,
+     168
+    ],
+    [
+     "FJ3024",
+     "FMA8663",
+     "Right posterior segmental vein",
+     77,
+     110
+    ],
+    [
+     "FJ3025",
+     "FMA8663",
+     "Right posterior segmental vein",
+     100,
+     164
+    ],
+    [
+     "FJ3026",
+     "FMA8663",
+     "Right posterior segmental vein",
+     106,
+     188
+    ],
+    [
+     "FJ3027",
+     "FMA68926",
+     "Superior part of right anterior segmental vein",
+     171,
+     298
+    ],
+    [
+     "FJ3028",
+     "FMA8662",
+     "Right anterior segmental vein",
+     111,
+     202
+    ],
+    [
+     "FJ3029",
+     "FMA8662",
+     "Right anterior segmental vein",
+     86,
+     124
+    ],
+    [
+     "FJ3030",
+     "FMA68982",
+     "Superior part of medial segmental vein",
+     282,
+     526
+    ],
+    [
+     "FJ3031",
+     "FMA68880",
+     "Trunk of right apical segmental vein",
+     140,
+     266
+    ],
+    [
+     "FJ3032",
+     "FMA68983",
+     "Inferior part of medial segmental vein",
+     258,
+     486
+    ],
+    [
+     "FJ3033",
+     "FMA68983",
+     "Inferior part of medial segmental vein",
+     75,
+     106
+    ],
+    [
+     "FJ3034",
+     "FMA68945",
+     "Anterior part of lateral segmental vein",
+     197,
+     390
+    ],
+    [
+     "FJ3035",
+     "FMA68945",
+     "Anterior part of lateral segmental vein",
+     117,
+     226
+    ],
+    [
+     "FJ3036",
+     "FMA68945",
+     "Anterior part of lateral segmental vein",
+     161,
+     308
+    ],
+    [
+     "FJ3037",
+     "FMA68944",
+     "Posterior part of lateral segmental vein",
+     212,
+     416
+    ],
+    [
+     "FJ3038",
+     "FMA68944",
+     "Posterior part of lateral segmental vein",
+     137,
+     250
+    ],
+    [
+     "FJ3039",
+     "FMA68944",
+     "Posterior part of lateral segmental vein",
+     123,
+     224
+    ],
+    [
+     "FJ3041",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     297,
+     586
+    ],
+    [
+     "FJ3042",
+     "FMA68921",
+     "Anterior part of right apical segmental vein",
+     134,
+     188
+    ],
+    [
+     "FJ3043",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     159,
+     254
+    ],
+    [
+     "FJ3044",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     98,
+     126
+    ],
+    [
+     "FJ3045",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     127,
+     206
+    ],
+    [
+     "FJ3046",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     121,
+     178
+    ],
+    [
+     "FJ3047",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     131,
+     226
+    ],
+    [
+     "FJ3048",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     101,
+     170
+    ],
+    [
+     "FJ3049",
+     "FMA8673",
+     "Right anterior basal segmental vein",
+     171,
+     322
+    ],
+    [
+     "FJ3050",
+     "FMA8670",
+     "Right superior segmental vein",
+     284,
+     548
+    ],
+    [
+     "FJ3051",
+     "FMA8670",
+     "Right superior segmental vein",
+     205,
+     338
+    ],
+    [
+     "FJ3052",
+     "FMA8670",
+     "Right superior segmental vein",
+     68,
+     102
+    ],
+    [
+     "FJ3053",
+     "FMA68921",
+     "Anterior part of right apical segmental vein",
+     103,
+     178
+    ],
+    [
+     "FJ3054",
+     "FMA9422",
+     "Right medial basal segmental vein",
+     143,
+     206
+    ],
+    [
+     "FJ3055",
+     "FMA9422",
+     "Right medial basal segmental vein",
+     73,
+     80
+    ],
+    [
+     "FJ3056",
+     "FMA8673",
+     "Right anterior basal segmental vein",
+     136,
+     264
+    ],
+    [
+     "FJ3057",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     89,
+     122
+    ],
+    [
+     "FJ3058",
+     "FMA9428",
+     "Right posterior basal segmental vein",
+     100,
+     174
+    ],
+    [
+     "FJ3059",
+     "FMA9425",
+     "Right lateral basal segmental vein",
+     231,
+     424
+    ],
+    [
+     "FJ3060",
+     "FMA9425",
+     "Right lateral basal segmental vein",
+     123,
+     216
+    ],
+    [
+     "FJ3061",
+     "FMA9425",
+     "Right lateral basal segmental vein",
+     85,
+     152
+    ],
+    [
+     "FJ3062",
+     "FMA9425",
+     "Right lateral basal segmental vein",
+     120,
+     218
+    ],
+    [
+     "FJ3063",
+     "FMA8670",
+     "Right superior segmental vein",
+     97,
+     134
+    ],
+    [
+     "FJ3064",
+     "FMA8681",
+     "Apical part of right apical segmental vein",
+     132,
+     230
+    ],
+    [
+     "FJ3065",
+     "FMA8670",
+     "Right superior segmental vein",
+     95,
+     146
+    ],
+    [
+     "FJ3066",
+     "FMA8670",
+     "Right superior segmental vein",
+     100,
+     136
+    ],
+    [
+     "FJ3067",
+     "FMA8681",
+     "Apical part of right apical segmental vein",
+     107,
+     204
+    ],
+    [
+     "FJ3068",
+     "FMA8681",
+     "Apical part of right apical segmental vein",
+     81,
+     102
+    ],
+    [
+     "FJ3069",
+     "FMA8663",
+     "Right posterior segmental vein",
+     185,
+     356
+    ],
+    [
+     "FJ3070",
+     "FMA8663",
+     "Right posterior segmental vein",
+     132,
+     230
+    ]
+   ],
+   "facesOffset": 219656
+  },
+  "airway": {
+   "offset": 962264,
+   "vertices": 39763,
+   "indices": 199398,
+   "items": [
+    [
+     "FJ2441",
+     "FMA68227",
+     "Inferior lingular bronchial tree",
+     631,
+     1134
+    ],
+    [
+     "FJ2442",
+     "FMA68230",
+     "Left medial basal segmental bronchial tree",
+     409,
+     730
+    ],
+    [
+     "FJ2443",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     270,
+     440
+    ],
+    [
+     "FJ2444",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     332,
+     572
+    ],
+    [
+     "FJ2445",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     354,
+     626
+    ],
+    [
+     "FJ2446",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     405,
+     722
+    ],
+    [
+     "FJ2447",
+     "FMA68225",
+     "Left posterior segmental bronchial tree",
+     175,
+     284
+    ],
+    [
+     "FJ2448",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     270,
+     444
+    ],
+    [
+     "FJ2449",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     477,
+     858
+    ],
+    [
+     "FJ2450",
+     "FMA7396",
+     "Left main bronchus",
+     2304,
+     4136
+    ],
+    [
+     "FJ2451",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     297,
+     514
+    ],
+    [
+     "FJ2452",
+     "FMA68321",
+     "Right anterior basal segmental bronchial tree",
+     303,
+     528
+    ],
+    [
+     "FJ2453",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     232,
+     390
+    ],
+    [
+     "FJ2454",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     226,
+     388
+    ],
+    [
+     "FJ2455",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     379,
+     650
+    ],
+    [
+     "FJ2456",
+     "FMA68218",
+     "Right medial basal segmental bronchial tree",
+     115,
+     170
+    ],
+    [
+     "FJ2457",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     373,
+     654
+    ],
+    [
+     "FJ2458",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     291,
+     510
+    ],
+    [
+     "FJ2459",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     318,
+     516
+    ],
+    [
+     "FJ2460",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     147,
+     214
+    ],
+    [
+     "FJ2461",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     99,
+     136
+    ],
+    [
+     "FJ2462",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     106,
+     126
+    ],
+    [
+     "FJ2463",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     97,
+     114
+    ],
+    [
+     "FJ2464",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     70,
+     64
+    ],
+    [
+     "FJ2465",
+     "FMA68225",
+     "Left posterior segmental bronchial tree",
+     81,
+     92
+    ],
+    [
+     "FJ2466",
+     "FMA68225",
+     "Left posterior segmental bronchial tree",
+     68,
+     64
+    ],
+    [
+     "FJ2467",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     258,
+     418
+    ],
+    [
+     "FJ2468",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     161,
+     208
+    ],
+    [
+     "FJ2469",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     89,
+     84
+    ],
+    [
+     "FJ2470",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     484,
+     846
+    ],
+    [
+     "FJ2471",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     82,
+     108
+    ],
+    [
+     "FJ2472",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     101,
+     116
+    ],
+    [
+     "FJ2473",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     116,
+     116
+    ],
+    [
+     "FJ2474",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     119,
+     136
+    ],
+    [
+     "FJ2475",
+     "FMA68227",
+     "Inferior lingular bronchial tree",
+     133,
+     214
+    ],
+    [
+     "FJ2476",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     108,
+     136
+    ],
+    [
+     "FJ2477",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     89,
+     74
+    ],
+    [
+     "FJ2478",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     87,
+     88
+    ],
+    [
+     "FJ2479",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     133,
+     208
+    ],
+    [
+     "FJ2480",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     94,
+     108
+    ],
+    [
+     "FJ2481",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     273,
+     344
+    ],
+    [
+     "FJ2482",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     87,
+     104
+    ],
+    [
+     "FJ2483",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     83,
+     92
+    ],
+    [
+     "FJ2484",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     97,
+     128
+    ],
+    [
+     "FJ2485",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     75,
+     60
+    ],
+    [
+     "FJ2486",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     167,
+     248
+    ],
+    [
+     "FJ2487",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     830,
+     1448
+    ],
+    [
+     "FJ2488",
+     "FMA68218",
+     "Right medial basal segmental bronchial tree",
+     477,
+     732
+    ],
+    [
+     "FJ2489",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     374,
+     618
+    ],
+    [
+     "FJ2490",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     348,
+     566
+    ],
+    [
+     "FJ2491",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     839,
+     1440
+    ],
+    [
+     "FJ2492",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     206,
+     272
+    ],
+    [
+     "FJ2493",
+     "FMA68321",
+     "Right anterior basal segmental bronchial tree",
+     860,
+     1428
+    ],
+    [
+     "FJ2494",
+     "FMA68321",
+     "Right anterior basal segmental bronchial tree",
+     211,
+     304
+    ],
+    [
+     "FJ2495",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     527,
+     866
+    ],
+    [
+     "FJ2496",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     1482,
+     2752
+    ],
+    [
+     "FJ2497",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     214,
+     294
+    ],
+    [
+     "FJ2498",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     385,
+     660
+    ],
+    [
+     "FJ2499",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     822,
+     1456
+    ],
+    [
+     "FJ2500",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     174,
+     266
+    ],
+    [
+     "FJ2501",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     325,
+     554
+    ],
+    [
+     "FJ2502",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     233,
+     352
+    ],
+    [
+     "FJ2503",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     488,
+     734
+    ],
+    [
+     "FJ2504",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     1419,
+     2456
+    ],
+    [
+     "FJ2505",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     331,
+     472
+    ],
+    [
+     "FJ2506",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     1364,
+     2482
+    ],
+    [
+     "FJ2507",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     881,
+     1516
+    ],
+    [
+     "FJ2508",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     529,
+     834
+    ],
+    [
+     "FJ2509",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     1307,
+     2350
+    ],
+    [
+     "FJ2510",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     494,
+     836
+    ],
+    [
+     "FJ2511",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     198,
+     286
+    ],
+    [
+     "FJ2512",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     227,
+     340
+    ],
+    [
+     "FJ2513",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     449,
+     770
+    ],
+    [
+     "FJ2514",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     385,
+     636
+    ],
+    [
+     "FJ2515",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     1269,
+     2204
+    ],
+    [
+     "FJ2516",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     544,
+     882
+    ],
+    [
+     "FJ2517",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     199,
+     302
+    ],
+    [
+     "FJ2518",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     147,
+     210
+    ],
+    [
+     "FJ2519",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     158,
+     228
+    ],
+    [
+     "FJ2520",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     1011,
+     1794
+    ],
+    [
+     "FJ2521",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     358,
+     600
+    ],
+    [
+     "FJ2522",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     533,
+     882
+    ],
+    [
+     "FJ2523",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     144,
+     208
+    ],
+    [
+     "FJ2524",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     200,
+     286
+    ],
+    [
+     "FJ2525",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     127,
+     176
+    ],
+    [
+     "FJ2526",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     125,
+     170
+    ],
+    [
+     "FJ2527",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     138,
+     210
+    ],
+    [
+     "FJ2528",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     164,
+     256
+    ],
+    [
+     "FJ2529",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     109,
+     106
+    ],
+    [
+     "FJ2530",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     86,
+     108
+    ],
+    [
+     "FJ2531",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     78,
+     58
+    ],
+    [
+     "FJ2532",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     166,
+     278
+    ],
+    [
+     "FJ2533",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     133,
+     154
+    ],
+    [
+     "FJ2534",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     70,
+     68
+    ],
+    [
+     "FJ2535",
+     "FMA68231",
+     "Left anterior basal segmental bronchial tree",
+     186,
+     296
+    ],
+    [
+     "FJ2536",
+     "FMA68231",
+     "Left anterior basal segmental bronchial tree",
+     187,
+     298
+    ],
+    [
+     "FJ2537",
+     "FMA68230",
+     "Left medial basal segmental bronchial tree",
+     76,
+     92
+    ],
+    [
+     "FJ2538",
+     "FMA68231",
+     "Left anterior basal segmental bronchial tree",
+     110,
+     138
+    ],
+    [
+     "FJ2539",
+     "FMA68418",
+     "Right main bronchus proper",
+     2564,
+     4468
+    ],
+    [
+     "FJ2540",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     230,
+     366
+    ],
+    [
+     "FJ2541",
+     "FMA7394",
+     "Trachea",
+     2607,
+     4996
+    ]
+   ],
+   "facesOffset": 1200844
+  },
+  "digestive": {
+   "offset": 1998436,
+   "vertices": 1237,
+   "indices": 7164,
+   "items": [
+    [
+     "FJ2563",
+     "FMA7131",
+     "Esophagus",
+     323,
+     578
+    ],
+    [
+     "FJ2564",
+     "FMA7148",
+     "Stomach",
+     914,
+     1810
+    ]
+   ],
+   "facesOffset": 2005860
+  },
+  "ribs": {
+   "offset": 2034516,
+   "vertices": 101780,
+   "indices": 589296,
+   "items": [
+    [
+     "FJ3153",
+     "FMA7488",
+     "Xiphoid process",
+     495,
+     922
+    ],
+    [
+     "FJ3178",
+     "FMA7487",
+     "Body of sternum",
+     3691,
+     4646
+    ],
+    [
+     "FJ3225",
+     "FMA8472",
+     "Left tenth rib",
+     3419,
+     6826
+    ],
+    [
+     "FJ3226",
+     "FMA8532",
+     "Left eleventh rib",
+     2435,
+     4866
+    ],
+    [
+     "FJ3227",
+     "FMA8534",
+     "Left twelfth rib",
+     1411,
+     2818
+    ],
+    [
+     "FJ3228",
+     "FMA7987",
+     "Left first rib",
+     1641,
+     3276
+    ],
+    [
+     "FJ3229",
+     "FMA8012",
+     "Left second rib",
+     2862,
+     5594
+    ],
+    [
+     "FJ3230",
+     "FMA8039",
+     "Left third rib",
+     3637,
+     7254
+    ],
+    [
+     "FJ3231",
+     "FMA8148",
+     "Left fourth rib",
+     4445,
+     8850
+    ],
+    [
+     "FJ3232",
+     "FMA8093",
+     "Left fifth rib",
+     4912,
+     9710
+    ],
+    [
+     "FJ3233",
+     "FMA8202",
+     "Left sixth rib",
+     5172,
+     10264
+    ],
+    [
+     "FJ3234",
+     "FMA8256",
+     "Left seventh rib",
+     5054,
+     10032
+    ],
+    [
+     "FJ3235",
+     "FMA8310",
+     "Left eighth rib",
+     4211,
+     8336
+    ],
+    [
+     "FJ3236",
+     "FMA8391",
+     "Left ninth rib",
+     3805,
+     7576
+    ],
+    [
+     "FJ3237",
+     "FMA13323",
+     "Left clavicle",
+     602,
+     1176
+    ],
+    [
+     "FJ3239",
+     "FMA8005",
+     "Left first costal cartilage",
+     418,
+     642
+    ],
+    [
+     "FJ3242",
+     "FMA8031",
+     "Left second costal cartilage",
+     330,
+     588
+    ],
+    [
+     "FJ3245",
+     "FMA8058",
+     "Left third costal cartilage",
+     328,
+     604
+    ],
+    [
+     "FJ3248",
+     "FMA8167",
+     "Left fourth costal cartilage",
+     371,
+     658
+    ],
+    [
+     "FJ3251",
+     "FMA8112",
+     "Left fifth costal cartilage",
+     594,
+     1086
+    ],
+    [
+     "FJ3254",
+     "FMA8221",
+     "Left sixth costal cartilage",
+     815,
+     1498
+    ],
+    [
+     "FJ3255",
+     "FMA8275",
+     "Left seventh costal cartilage",
+     1367,
+     2314
+    ],
+    [
+     "FJ3290",
+     "FMA7486",
+     "Manubrium",
+     1446,
+     2546
+    ],
+    [
+     "FJ3330",
+     "FMA8445",
+     "Right tenth rib",
+     3415,
+     6820
+    ],
+    [
+     "FJ3331",
+     "FMA8531",
+     "Right eleventh rib",
+     2437,
+     4866
+    ],
+    [
+     "FJ3332",
+     "FMA8533",
+     "Right twelfth rib",
+     1412,
+     2818
+    ],
+    [
+     "FJ3333",
+     "FMA7875",
+     "Right first costal cartilage",
+     436,
+     676
+    ],
+    [
+     "FJ3334",
+     "FMA7857",
+     "Right first rib",
+     1642,
+     3276
+    ],
+    [
+     "FJ3335",
+     "FMA7886",
+     "Right second costal cartilage",
+     383,
+     658
+    ],
+    [
+     "FJ3336",
+     "FMA7882",
+     "Right second rib",
+     2861,
+     5594
+    ],
+    [
+     "FJ3337",
+     "FMA7913",
+     "Right third costal cartilage",
+     386,
+     652
+    ],
+    [
+     "FJ3338",
+     "FMA7909",
+     "Right third rib",
+     3634,
+     7254
+    ],
+    [
+     "FJ3339",
+     "FMA7976",
+     "Right fourth costal cartilage",
+     391,
+     694
+    ],
+    [
+     "FJ3340",
+     "FMA7957",
+     "Right fourth rib",
+     4435,
+     8832
+    ],
+    [
+     "FJ3341",
+     "FMA8070",
+     "Right fifth costal cartilage",
+     652,
+     1168
+    ],
+    [
+     "FJ3342",
+     "FMA8066",
+     "Right fifth rib",
+     4910,
+     9710
+    ],
+    [
+     "FJ3343",
+     "FMA8194",
+     "Right sixth costal cartilage",
+     971,
+     1546
+    ],
+    [
+     "FJ3344",
+     "FMA8175",
+     "Right sixth rib",
+     5168,
+     10246
+    ],
+    [
+     "FJ3345",
+     "FMA8248",
+     "Right seventh costal cartilage",
+     1538,
+     2450
+    ],
+    [
+     "FJ3346",
+     "FMA8229",
+     "Right seventh rib",
+     5058,
+     10032
+    ],
+    [
+     "FJ3347",
+     "FMA8283",
+     "Right eighth rib",
+     4199,
+     8336
+    ],
+    [
+     "FJ3348",
+     "FMA8364",
+     "Right ninth rib",
+     3808,
+     7576
+    ],
+    [
+     "FJ3362",
+     "FMA13322",
+     "Right clavicle",
+     583,
+     1146
+    ]
+   ],
+   "facesOffset": 2645196
+  },
+  "spine": {
+   "offset": 5002380,
+   "vertices": 54991,
+   "indices": 229776,
+   "items": [
+    [
+     "FJ3154",
+     "FMA10037",
+     "Tenth thoracic vertebra",
+     1584,
+     2790
+    ],
+    [
+     "FJ3155",
+     "FMA10059",
+     "Eleventh thoracic vertebra",
+     1593,
+     2674
+    ],
+    [
+     "FJ3156",
+     "FMA10081",
+     "Twelfth thoracic vertebra",
+     1593,
+     2772
+    ],
+    [
+     "FJ3158",
+     "FMA9165",
+     "First thoracic vertebra",
+     1078,
+     1700
+    ],
+    [
+     "FJ3160",
+     "FMA9187",
+     "Second thoracic vertebra",
+     1161,
+     1938
+    ],
+    [
+     "FJ3161",
+     "FMA12521",
+     "Third cervical vertebra",
+     1323,
+     2030
+    ],
+    [
+     "FJ3163",
+     "FMA9209",
+     "Third thoracic vertebra",
+     1175,
+     2038
+    ],
+    [
+     "FJ3164",
+     "FMA12522",
+     "Fourth cervical vertebra",
+     1469,
+     2410
+    ],
+    [
+     "FJ3166",
+     "FMA9248",
+     "Fourth thoracic vertebra",
+     1210,
+     2066
+    ],
+    [
+     "FJ3167",
+     "FMA12523",
+     "Fifth cervical vertebra",
+     1539,
+     2196
+    ],
+    [
+     "FJ3169",
+     "FMA9922",
+     "Fifth thoracic vertebra",
+     1321,
+     2280
+    ],
+    [
+     "FJ3170",
+     "FMA12524",
+     "Sixth cervical vertebra",
+     1498,
+     2374
+    ],
+    [
+     "FJ3171",
+     "FMA9945",
+     "Sixth thoracic vertebra",
+     1353,
+     2248
+    ],
+    [
+     "FJ3172",
+     "FMA12525",
+     "Seventh cervical vertebra",
+     1324,
+     1820
+    ],
+    [
+     "FJ3173",
+     "FMA9968",
+     "Seventh thoracic vertebra",
+     1478,
+     2574
+    ],
+    [
+     "FJ3174",
+     "FMA9991",
+     "Eighth thoracic vertebra",
+     1392,
+     2424
+    ],
+    [
+     "FJ3175",
+     "FMA10014",
+     "Ninth thoracic vertebra",
+     1443,
+     2586
+    ],
+    [
+     "FJ3176",
+     "FMA12519",
+     "Atlas",
+     1433,
+     2094
+    ],
+    [
+     "FJ3177",
+     "FMA12520",
+     "Axis",
+     1540,
+     2288
+    ],
+    [
+     "FJ3202",
+     "FMA25058",
+     "Intervertebral disk of axis",
+     1941,
+     3712
+    ],
+    [
+     "FJ3203",
+     "FMA13501",
+     "Intervertebral disk of fourth thoracic vertebra",
+     1164,
+     1560
+    ],
+    [
+     "FJ3204",
+     "FMA13502",
+     "Intervertebral disk of fifth thoracic vertebra",
+     1470,
+     1836
+    ],
+    [
+     "FJ3205",
+     "FMA13503",
+     "Intervertebral disk of sixth thoracic vertebra",
+     2106,
+     2564
+    ],
+    [
+     "FJ3206",
+     "FMA13504",
+     "Intervertebral disk of seventh thoracic vertebra",
+     2105,
+     2630
+    ],
+    [
+     "FJ3207",
+     "FMA13505",
+     "Intervertebral disk of eighth thoracic vertebra",
+     2919,
+     2894
+    ],
+    [
+     "FJ3208",
+     "FMA13506",
+     "Intervertebral disk of ninth thoracic vertebra",
+     2876,
+     2940
+    ],
+    [
+     "FJ3209",
+     "FMA13507",
+     "Intervertebral disk of tenth thoracic vertebra",
+     2963,
+     3102
+    ],
+    [
+     "FJ3210",
+     "FMA13508",
+     "Intervertebral disk of eleventh thoracic vertebra",
+     3353,
+     3336
+    ],
+    [
+     "FJ3213",
+     "FMA13896",
+     "Intervertebral disk of third cervical vertebra",
+     608,
+     770
+    ],
+    [
+     "FJ3218",
+     "FMA13897",
+     "Intervertebral disk of fourth cervical vertebra",
+     676,
+     926
+    ],
+    [
+     "FJ3219",
+     "FMA13898",
+     "Intervertebral disk of fifth cervical vertebra",
+     685,
+     956
+    ],
+    [
+     "FJ3220",
+     "FMA13899",
+     "Intervertebral disk of sixth cervical vertebra",
+     888,
+     892
+    ],
+    [
+     "FJ3221",
+     "FMA13900",
+     "Intervertebral disk of seventh cervical vertebra",
+     949,
+     1092
+    ],
+    [
+     "FJ3222",
+     "FMA10458",
+     "Intervertebral disk of first thoracic vertebra",
+     1049,
+     1232
+    ],
+    [
+     "FJ3223",
+     "FMA13495",
+     "Intervertebral disk of second thoracic vertebra",
+     1237,
+     1374
+    ],
+    [
+     "FJ3224",
+     "FMA13500",
+     "Intervertebral disk of third thoracic vertebra",
+     1495,
+     1474
+    ]
+   ],
+   "facesOffset": 5332328
+  }
+ }
+}

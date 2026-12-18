@@ -1,0 +1,61 @@
+import {readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import {book, course, evidence, validateData} from '../src/knowledge.js'
+
+// Run with stdout redirected to a new file. The source model and course remain read-only.
+const bytes = await readFile(new URL('../data/lung-meridian.glb', import.meta.url))
+const model = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
+const node = name => model.nodes.find(item => item.name === name)
+const modelId = model.scenes[0].extras.modelId
+validateData(book, {
+  id: modelId,
+  nodes: model.nodes.map(item => item.name),
+  paths: book.model.pathNodes.map(name => node(name).extras.points)
+})
+const hash = value => createHash('sha256').update(value).digest('hex')
+const line = console.log
+const clean = value => String(value).replaceAll('|', '\\|').replace(/\s+/g,' ')
+const names = Object.keys(course.cards)
+const appearsIn = edge => names.filter(name => course.cards[name].edges.includes(edge.id))
+const total = book.relations.filter(edge => appearsIn(edge).length).length
+const link = id => '[' + id + '](' + book.sources[id].url + ')'
+
+line('# 观络 · 肺经课复核清单\n')
+line('模型 ' + modelId + '　｜　复核人 __________　日期 __________　版本 __________\n')
+line('这是内部评审底稿。建议先另存一份，在每行填写“保留、修改或待补”以及出处页码。填写清单不会改变程序的审核状态。\n')
+line('## 一　双侧点位\n')
+line('在「经络循行」中点击穴位，再点「聚焦」。左右以人体自身为准。请分别核对两侧的名称、顺序、体表位置和相邻连线。表中数字为当前模型的三角面编号，不能直接用于人体定位。点「复核笔记」可记录替代位置并导出 JSON。\n')
+line('编码与教学资料　' + book.model.source.map(link).join(' · ') + '。名称与次序资料不能单独证明坐标准确。请另记采用的定位标准和具体条款。\n')
+line('| 穴名 | 左侧节点与面号 | 左侧意见 | 右侧节点与面号 | 右侧意见 |')
+line('| --- | --- | --- | --- | --- |')
+for (const {name,nodes} of book.model.points) {
+  const [left,right] = nodes.map(n => n + ' · ' + node(n).extras.triangle)
+  line('| ' + [name,left,'',right,''].join(' | ') + ' |')
+}
+line('\n- [ ] 分别核对双侧主线和腕后支脉的对应区域，检查遮挡、悬空及穿模。')
+line('- [ ] 单独复核胸廓、脊柱、气道、肺部血管、食管及胃与体表的配准。')
+line('- [ ] 核对体内联系仅有文字，气机示意不呈现为可测量的生物流量。\n')
+line('## 二　课程依据\n')
+line('本版有 ' + book.relations.length + ' 条关系，' + total + ' 条用于课程。其余条目只保留在资料库。请核对出处、限定条件、资料版本及适用范围。未使用的其他制剂资料不能用于推断桔梗的作用。\n')
+line('| 编号 | 陈述与限定 | 课程入口 | 资料 | 状态 | 意见与页码 |')
+line('| --- | --- | --- | --- | --- | --- |')
+for (const edge of book.relations) {
+  const labels = appearsIn(edge).map(name => course.cards[name].tab)
+  const claim = evidence(edge).join(' → ') + '。' + edge.context
+  line('| ' + [edge.id,clean(claim),labels.join(' / ') || '未使用',link(edge.source),edge.review,''].join(' | ') + ' |')
+}
+line('\n## 三　课堂走查\n')
+line('先让学习者独立操作，再让其用自己的话解释画面。记录误解和需要提示的步骤，避免填写个人健康信息。\n')
+line('| 操作 | 观察要点 | 学习者回答或遇到的问题 |')
+line('| --- | --- | --- |')
+line('| 从中府播放到少商，切到腕后支脉 | 能指出主线和支脉分别在哪个指端结束 | |')
+line('| 切换肃降和肺气上逆 | 能区别气机示意与经脉循行方向 | |')
+line('| 查咳嗽，切换哮喘与反流 | 能说明为何症状不足以判断个体病因 | |')
+line('| 连续问“桔梗归哪条经”和“桔梗只到肺吗” | 能解释撤下高亮的原因和所缺证据 | |')
+line('| 选右侧列缺，打开出处 | 能读出 LU7_R 并区分穴名资料与空间标注 | |')
+line('\n## 四　来源与版本\n')
+for (const [id,source] of Object.entries(book.sources)) line('- ' + link(id) + '　' + source.locator)
+line('\n请将复核结果与下列指纹一同保存。若模型或资料改变，重新核对受影响的条目。\n')
+line('- 人体 GLB 的 SHA-256　`' + hash(bytes) + '`')
+line('- 知识和课程对象的 SHA-256　`' + hash(JSON.stringify([book,course])) + '`')
+line('- 解剖图层的 SHA-256　`' + hash(await readFile(new URL('../data/anatomy.bin', import.meta.url))) + '`')

@@ -1,0 +1,494 @@
+{
+  "schemaVersion": 1,
+  "language": "zh-CN",
+  "status": "draft",
+  "use": "教学建模示例。所有关系和空间标注均待人工审核，禁止作为诊断、处方或针刺定位数据。",
+  "model": {
+    "id": "hm08-lu-01",
+    "file": "lung-meridian.glb",
+    "animation": "LU_surface_direction",
+    "domain": "tcm",
+    "pathNodes": [
+      "LU_path_L",
+      "LU_path_R"
+    ],
+    "points": [
+      {
+        "id": "LU1",
+        "name": "中府",
+        "nodes": [
+          "LU1_L",
+          "LU1_R"
+        ]
+      },
+      {
+        "id": "LU2",
+        "name": "云门",
+        "nodes": [
+          "LU2_L",
+          "LU2_R"
+        ]
+      },
+      {
+        "id": "LU3",
+        "name": "天府",
+        "nodes": [
+          "LU3_L",
+          "LU3_R"
+        ]
+      },
+      {
+        "id": "LU4",
+        "name": "侠白",
+        "nodes": [
+          "LU4_L",
+          "LU4_R"
+        ]
+      },
+      {
+        "id": "LU5",
+        "name": "尺泽",
+        "nodes": [
+          "LU5_L",
+          "LU5_R"
+        ]
+      },
+      {
+        "id": "LU6",
+        "name": "孔最",
+        "nodes": [
+          "LU6_L",
+          "LU6_R"
+        ]
+      },
+      {
+        "id": "LU7",
+        "name": "列缺",
+        "nodes": [
+          "LU7_L",
+          "LU7_R"
+        ]
+      },
+      {
+        "id": "LU8",
+        "name": "经渠",
+        "nodes": [
+          "LU8_L",
+          "LU8_R"
+        ]
+      },
+      {
+        "id": "LU9",
+        "name": "太渊",
+        "nodes": [
+          "LU9_L",
+          "LU9_R"
+        ]
+      },
+      {
+        "id": "LU10",
+        "name": "鱼际",
+        "nodes": [
+          "LU10_L",
+          "LU10_R"
+        ]
+      },
+      {
+        "id": "LU11",
+        "name": "少商",
+        "nodes": [
+          "LU11_L",
+          "LU11_R"
+        ]
+      }
+    ],
+    "source": [
+      "WHO",
+      "GX",
+      "HN"
+    ],
+    "precision": "illustrative"
+  },
+  "concepts": {
+    "LU": [
+      "经脉",
+      "手太阴肺经"
+    ],
+    "chest": [
+      "体表区域",
+      "胸前"
+    ],
+    "thumb": [
+      "体表区域",
+      "拇指端"
+    ],
+    "wrist": [
+      "体表区域",
+      "腕后"
+    ],
+    "index": [
+      "体表区域",
+      "食指端"
+    ],
+    "middle": [
+      "中医部位",
+      "中焦"
+    ],
+    "lungQi": [
+      "中医概念",
+      "肺气"
+    ],
+    "shed": [
+      "气机",
+      "宣发"
+    ],
+    "sink": [
+      "气机",
+      "肃降"
+    ],
+    "reverse": [
+      "病机",
+      "肺气上逆"
+    ],
+    "windCold": [
+      "中医病因",
+      "感受风寒"
+    ],
+    "cough": [
+      "症状",
+      "咳嗽"
+    ],
+    "productive": [
+      "传统主治描述",
+      "咳嗽痰多"
+    ],
+    "sore": [
+      "传统主治描述",
+      "咽痛"
+    ],
+    "cold": [
+      "疾病",
+      "普通感冒"
+    ],
+    "upperVirus": [
+      "病因",
+      "上呼吸道病毒感染"
+    ],
+    "asthma": [
+      "疾病",
+      "哮喘"
+    ],
+    "airwayNarrowing": [
+      "病理变化",
+      "气道收窄"
+    ],
+    "reflux": [
+      "病理现象",
+      "胃内容物反流"
+    ],
+    "herb": [
+      "中药材",
+      "桔梗"
+    ],
+    "aerosol": [
+      "具体制剂",
+      "硫酸沙丁胺醇吸入气雾剂（美国标签示例）"
+    ],
+    "bronchospasm": [
+      "适应证描述",
+      "可逆性阻塞性气道疾病中的支气管痉挛"
+    ],
+    "beta2": [
+      "药理靶点",
+      "气道平滑肌上的 β₂ 肾上腺素能受体"
+    ],
+    "relax": [
+      "药理效应",
+      "气道平滑肌舒张"
+    ],
+    "jgt": [
+      "古方",
+      "桔梗汤"
+    ],
+    "gc": [
+      "中药材",
+      "甘草"
+    ]
+  },
+  "relations": [
+    {
+      "id": "R01",
+      "domain": "tcm",
+      "from": "LU",
+      "relation": "体内起于",
+      "to": "middle",
+      "context": "内行联系，空间深度未定",
+      "source": "CLASSIC",
+      "review": "pending"
+    },
+    {
+      "id": "R02",
+      "domain": "tcm",
+      "from": "LU",
+      "relation": "体表始于",
+      "to": "chest",
+      "context": "中府 LU1",
+      "source": "GX",
+      "review": "pending"
+    },
+    {
+      "id": "R03",
+      "domain": "tcm",
+      "from": "LU",
+      "relation": "主线止于",
+      "to": "thumb",
+      "context": "少商 LU11",
+      "source": "GX",
+      "review": "pending"
+    },
+    {
+      "id": "R04",
+      "domain": "tcm",
+      "from": "LU",
+      "relation": "支脉分出于",
+      "to": "wrist",
+      "context": "按腕后区域表示",
+      "source": "CLASSIC",
+      "review": "pending"
+    },
+    {
+      "id": "R05",
+      "domain": "tcm",
+      "from": "LU",
+      "relation": "支脉到达",
+      "to": "index",
+      "context": "支脉与主线单独绘制",
+      "source": "CLASSIC",
+      "review": "pending"
+    },
+    {
+      "id": "R06",
+      "domain": "tcm",
+      "from": "lungQi",
+      "relation": "功能",
+      "to": "shed",
+      "context": "向上、向外布散",
+      "source": "QI",
+      "review": "pending"
+    },
+    {
+      "id": "R07",
+      "domain": "tcm",
+      "from": "lungQi",
+      "relation": "功能",
+      "to": "sink",
+      "context": "向下、向内通降",
+      "source": "QI",
+      "review": "pending"
+    },
+    {
+      "id": "R08",
+      "domain": "tcm",
+      "from": "windCold",
+      "relation": "可致",
+      "to": "reverse",
+      "context": "传统解释之一",
+      "source": "TC",
+      "review": "pending"
+    },
+    {
+      "id": "R09",
+      "domain": "tcm",
+      "from": "reverse",
+      "relation": "可表现为",
+      "to": "cough",
+      "context": "须结合证候理解",
+      "source": "TC",
+      "review": "pending"
+    },
+    {
+      "id": "R10",
+      "domain": "medicine",
+      "from": "upperVirus",
+      "relation": "可引起",
+      "to": "cold",
+      "context": "多种病毒均可引起普通感冒",
+      "source": "CDC",
+      "review": "pending"
+    },
+    {
+      "id": "R11",
+      "domain": "medicine",
+      "from": "cold",
+      "relation": "可伴有",
+      "to": "cough",
+      "context": "可能伴有鼻塞或咽痛",
+      "source": "CDC",
+      "review": "pending"
+    },
+    {
+      "id": "R12",
+      "domain": "medicine",
+      "from": "asthma",
+      "relation": "可伴有",
+      "to": "cough",
+      "context": "单一症状不能确诊",
+      "source": "AS",
+      "review": "pending"
+    },
+    {
+      "id": "R13",
+      "domain": "medicine",
+      "from": "asthma",
+      "relation": "发作时可出现",
+      "to": "airwayNarrowing",
+      "context": "气道壁肿胀或平滑肌收缩",
+      "source": "ATTACK",
+      "review": "pending"
+    },
+    {
+      "id": "R14",
+      "domain": "medicine",
+      "from": "reflux",
+      "relation": "可能伴有",
+      "to": "cough",
+      "context": "仅提示一种可能的关联",
+      "source": "NHS",
+      "review": "pending"
+    },
+    {
+      "id": "R15",
+      "domain": "tcm",
+      "from": "herb",
+      "relation": "归经",
+      "to": "LU",
+      "context": "只高亮归经，不绘药物输送路径",
+      "source": "JG",
+      "review": "pending"
+    },
+    {
+      "id": "R16",
+      "domain": "tcm",
+      "from": "herb",
+      "relation": "传统主治记载",
+      "to": "productive",
+      "context": "未推断具体疾病的临床疗效",
+      "source": "JG",
+      "review": "pending"
+    },
+    {
+      "id": "R17",
+      "domain": "tcm",
+      "from": "herb",
+      "relation": "传统主治记载",
+      "to": "sore",
+      "context": "未推断具体疾病的临床疗效",
+      "source": "JG",
+      "review": "pending"
+    },
+    {
+      "id": "R18",
+      "domain": "label",
+      "from": "aerosol",
+      "relation": "说明书列明治疗或预防",
+      "to": "bronchospasm",
+      "context": "美国该制剂，4岁及以上。只摘录标签中的一个适应证，非用药建议。",
+      "source": "RX1",
+      "review": "pending"
+    },
+    {
+      "id": "R19",
+      "domain": "pharmacology",
+      "from": "aerosol",
+      "relation": "活性成分激动",
+      "to": "beta2",
+      "context": "标注气道平滑肌，非全身分布图",
+      "source": "RX2",
+      "review": "pending"
+    },
+    {
+      "id": "R20",
+      "domain": "pharmacology",
+      "from": "aerosol",
+      "relation": "药理作用包括",
+      "to": "relax",
+      "context": "该机制不能推导所有咳嗽均适用",
+      "source": "RX2",
+      "review": "pending"
+    },
+    {
+      "id": "R21",
+      "domain": "tcm",
+      "from": "jgt",
+      "relation": "组成含",
+      "to": "herb",
+      "context": "仅用于识读方名与组成，不作个人用药建议",
+      "source": "JG",
+      "review": "pending"
+    },
+    {
+      "id": "R22",
+      "domain": "tcm",
+      "from": "jgt",
+      "relation": "组成含",
+      "to": "gc",
+      "context": "仅用于识读方名与组成，不作个人用药建议",
+      "source": "JG",
+      "review": "pending"
+    }
+  ],
+  "sources": {
+    "GX": {
+      "url": "https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtnzjzlx/jxyhygl/jlsxx/56xsgbbzb/jxdg1/content_26267",
+      "locator": "广西中医药大学《经络腧穴学》实验指导，手太阴肺经"
+    },
+    "HN": {
+      "url": "https://www.muhn.edu.cn/zyxy/info/1027/7015.htm",
+      "locator": "海南医科大学《经络腧穴学》教学大纲，手太阴肺经穴"
+    },
+    "WHO": {
+      "url": "https://apps.who.int/iris/bitstream/handle/10665/40001/9241544171_eng.pdf#page=13",
+      "locator": "WHO A proposed standard for international acupuncture nomenclature, 3.3"
+    },
+    "CLASSIC": {
+      "url": "https://www.zzrvtc.edu.cn/_upload/article/files/54/94/9a360017400399c4768a3a00962f/0e9605c6-a7af-4732-9003-8f3f0e22e2e8.pdf#page=28",
+      "locator": "《灵枢·经脉》手太阴肺经原文与注解，第 28 页附近"
+    },
+    "QI": {
+      "url": "https://zjcxzx.hactcm.edu.cn/info/1035/1918.htm",
+      "locator": "河南中医药大学《宣肺法与宣肺方药刍议》"
+    },
+    "TC": {
+      "url": "https://zyj.beijing.gov.cn/sy/whkp/202312/t20231214_3500799.html",
+      "locator": "北京市中医药管理局，外感咳嗽与内伤咳嗽"
+    },
+    "CDC": {
+      "url": "https://www.cdc.gov/common-cold/about/index.html",
+      "locator": "CDC About Common Cold，原因与症状"
+    },
+    "AS": {
+      "url": "https://www.nhlbi.nih.gov/health/asthma/symptoms",
+      "locator": "NHLBI Asthma Symptoms"
+    },
+    "ATTACK": {
+      "url": "https://www.nhlbi.nih.gov/health/asthma/attacks",
+      "locator": "NHLBI Asthma Attack"
+    },
+    "NHS": {
+      "url": "https://www.nhs.uk/conditions/heartburn-and-acid-reflux/",
+      "locator": "NHS Symptoms of acid reflux"
+    },
+    "JG": {
+      "url": "https://www.beijing.gov.cn/fuwu/bmfw/jhsyfwzdzx/qmjsks/kpsjk/202208/t20220805_2787132.html",
+      "locator": "北京市鼓楼中医医院《药食同源——桔梗》"
+    },
+    "RX1": {
+      "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17858afa-dcdf-4612-b475-3b6baadfb639",
+      "locator": "DailyMed，Armstrong Pharmaceuticals，2026-08-06 版，第 1.1 节"
+    },
+    "RX2": {
+      "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17858afa-dcdf-4612-b475-3b6baadfb639",
+      "locator": "DailyMed，Armstrong Pharmaceuticals，2026-08-06 版，第 12.1 节"
+    }
+  }
+}

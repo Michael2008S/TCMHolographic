@@ -1,0 +1,35 @@
+const paths={
+  mic:'M9 6a3 3 0 1 1 6 0v5a3 3 0 0 1-6 0Z M5 10v1a7 7 0 1 0 14 0v-1 M12 18v3M9 21h6',
+  meridian:'M6 19C6 10 18 14 18 5 M15 5a3 3 0 1 0 6 0 3 3 0 1 0 -6 0 M3 19a3 3 0 1 0 6 0 3 3 0 1 0 -6 0 M10 4H5a2 2 0 0 0-2 2v5 M14 20h5a2 2 0 0 0 2-2v-5',
+  wind:'M2 8h11a3 3 0 1 0-3-3 M2 12h17a2.5 2.5 0 1 0-2.5-2.5 M4 16h9a3 3 0 1 1-3 3',
+  activity:'M2 12h5l3-9 4 18 3-9h5',
+  leaf:'M5 19Q-3 2 21 3Q22 21 8 19 M3 22l12-13 M9 16l-.6-5 M12 13l5 .6',
+  help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0 M9 9a3 3 0 1 1 5 2.2q-2 1-2 2.9M12 17h.01',
+  full:'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5',
+  exit:'M9 4v5H4 M15 4v5h5 M20 15h-5v5 M9 20v-5H4',
+  layers:'M2 8l10-5 10 5-10 5Z M2 12l10 5 10-5 M2 16l10 5 10-5',
+  plus:'M5 12h14 M12 5v14', minus:'M5 12h14',
+  rotate:'M19 6l2 4-5 1 M21 10C18 5 2 6 2 12c0 5 13 7 18 2 M12 3v2 M12 19v2',
+  home:'M5 4v5h5 M5 9a8 8 0 1 1 0 7',
+  focus:'M9 4H5v5 M15 4h4v5 M19 15v5h-4 M9 20H5v-5 M9 12a3 3 0 1 0 6 0 3 3 0 1 0 -6 0',
+  close:'M6 6l12 12 M6 18L18 6',
+  about:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0 M12 11v6 M12 7h.01',
+  book:'M12 6c-3-2-7-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-3-1-7-1-10 1v14',
+  link:'M10 14L20 4 M13 4h7v7 M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4',
+  arrow:'M4 12h16m-6-6 6 6-6 6',
+  up:'M12 19V5M5 12l7-7 7 7',
+  right:'M9 6l6 6-6 6',left:'M15 6l-6 6 6 6',
+  prev:'M5 5v14 M18 5L8 12l10 7Z',next:'M19 5v14 M6 5l10 7-10 7Z',
+  play:'M7 4L20 12L7 20Z',pause:'M6 5h3v14H6ZM15 5h3v14h-3Z',
+  loop:'M17 2l4 4-4 4 M21 6H7a4 4 0 0 0-4 4v2 M7 22l-4-4 4-4 M3 18h14a4 4 0 0 0 4-4v-2',
+  sparkle:'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3Z M19 2v6 M16 5h6',
+  mouse:'M5 9a7 7 0 1 1 14 0v6a7 7 0 0 1-14 0Z M12 7v3',
+  check:'M5 13l4 4L19 7',
+  note:'M4 5h9 M4 5v15h15v-8 M10 11l8-8 3 3-8 8-4 1Z',
+  pin:'M5 10a7 7 0 1 1 14 0q0 5-7 12Q5 15 5 10Z M9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0 -5 0',
+  download:'M12 3v13 M7 11l5 5 5-5 M4 16v4h16v-4',
+  grid:'M4 4h6v6H4Z M14 4h6v6h-6Z M4 14h6v6H4Z M14 14h6v6h-6Z'
+}
+export function icon(k,size=18){
+  return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="'+(['play','pause'].includes(k)?'currentColor':'none')+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+}

@@ -1,0 +1,127 @@
+import * as T from 'three'
+import desc from '../data/anatomy.json'
+import bytes from '../data/anatomy.bin'
+const vert='varying vec3 n,p;void main(){p=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'
+export function skin(){
+  return new T.ShaderMaterial({vertexShader:vert,transparent:true,depthWrite:true,uniforms:{alpha:{value:1}},
+    fragmentShader:`
+    varying vec3 n,p;uniform float alpha;
+    void main(){
+      vec3 N=normalize(n);
+      float f=1.-clamp(N.z,0.,1.);
+      float a=max(dot(N,normalize(vec3(-.65,.86,.38))),0.);
+      float b=max(dot(N,normalize(vec3(.85,.35,.1))),0.);
+      float h=max(dot(N,normalize(vec3(-.35,.58,.76))),0.);
+      vec3 shade=vec3(.035,.127,.177)+vec3(.08,.325,.33)*a
+        +vec3(.055,.205,.27)*b+vec3(.19,.28,.26)*pow(h,14.);
+      shade+=vec3(.25,.59,.58)*pow(f,2.5)+vec3(.065,.16,.18)*pow(f,.7);
+      shade+=vec3(.013,.034,.041)*pow(max(0.,cos(p.y*1130.)),7.);
+      float noise=fract(sin(dot(floor(gl_FragCoord.xy),vec2(19.675,42.891)))*43018.);
+      shade+=(noise-.5)*.026;
+      gl_FragColor=vec4(shade,alpha*smoothstep(-.215,.125,p.y+abs(p.x)*.24));
+    }`})
+}
+const overlay={transparent:true,depthTest:false,depthWrite:false}
+export function anatomy(scene){
+  const objects={}
+  for(const [name,g] of Object.entries(desc.groups)){
+    const geo=new T.BufferGeometry()
+    const p=new Int16Array(bytes.buffer,bytes.byteOffset+g.offset,g.vertices*3)
+    geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(p,x=>x/32000),3))
+    geo.setIndex(new T.BufferAttribute(new Uint32Array(bytes.buffer,bytes.byteOffset+g.facesOffset,g.indices),1))
+    geo.computeVertexNormals()
+    const mat=new T.ShaderMaterial({...overlay,blending:T.AdditiveBlending,vertexShader:vert,
+      uniforms:{strength:{value:.2},tint:{value:new T.Color()}},
+      fragmentShader:`
+      varying vec3 n,p;uniform float strength;uniform vec3 tint;
+      void main(){
+        vec3 N=normalize(n);
+        float rim=pow(max(0.,1.-abs(N.z)),1.75);
+        float lit=max(0.,dot(N,normalize(vec3(-.55,.75,.45))));
+        float fade=smoothstep(.204,.29,p.y)*(1.-smoothstep(.54,.61,p.y));
+        gl_FragColor=vec4(tint*(.32+.65*lit+rim*.8),strength*(.45+.55*fade));
+      }`})
+    const mesh=new T.Mesh(geo,mat)
+    mesh.name=name;mesh.renderOrder=2;scene.add(mesh);objects[name]=mesh
+  }
+  function set(key,visible,alpha,col){
+    const m=objects[key];m.visible=visible
+    m.material.uniforms.strength.value=alpha;m.material.uniforms.tint.value.set(col)
+  }
+  return (mode,l)=>{
+    const air=mode==='airway',dig=mode==='digestive'
+    set('ribs',l.bones,.152,0xb4dfea)
+    set('spine',l.bones,.077,0xb4dfea)
+    set('airway',l.organs,air?.83:.36,air?0xffca7c:0xabfff2)
+    set('vessels',l.organs&&!air,.16,0x69dfdc)
+    set('digestive',l.stomach,dig?.84:.39,dig?0xffb47e:0x89c9d7)
+  }
+}
+export function spriteTexture(){
+  const cvs=document.createElement('canvas')
+  cvs.width=cvs.height=96
+  const c=cvs.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,48)
+  for(const [t,a] of [[0,1],[.09,.92],[.18,.58],[.38,.19],[.7,.05],[1,0]])g.addColorStop(t,'rgba(255,255,255,'+a+')')
+  c.fillStyle=g;c.fillRect(0,0,96,96)
+  return new T.CanvasTexture(cvs)
+}
+export function glow(anchor,tex,col,size){
+  const spr=new T.Sprite(new T.SpriteMaterial({map:tex,color:col,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+  spr.renderOrder=8;spr.scale.set(size,size,1);anchor.add(spr)
+}
+export function flow(name,tex,body){
+  const group=new T.Group(),pieces=[]
+  const tint={spread:0x65e4cd,sink:0x65c7ff,reverse:0xff9166}[name]
+  const paths={
+    sink:[[.073,.494,.098],[.091,.439,.109],[.075,.365,.133],[.04,.292,.125],[.025,.216,.114]],
+    spread:[[.028,.332,.124],[.067,.402,.135],[.105,.475,.107],[.164,.506,.103],[.227,.526,.072]],
+    reverse:[[.054,.285,.1],[.067,.382,.14],[.039,.461,.107],[.016,.513,.118],[.018,.594,.157]],
+    branch:[[.49,.152,.037],[.53,.093,.062],[.582,.065,.066],[.65,.024,.082]]
+  }
+  for(const d of [1,-1]){
+    const track=new T.CatmullRomCurve3(paths[name].map(([x,y,z])=>new T.Vector3(d*x,y,z)))
+    if(name==='branch'){
+      // This is a teaching sketch. Project onto this mannequin instead of cutting across the palm.
+      const ray=new T.Raycaster()
+      const samples=track.getSpacedPoints(48).map(p=>{
+        ray.set(new T.Vector3(p.x,p.y,.5),new T.Vector3(0,0,-1))
+        const hit=ray.intersectObject(body,false)[0]
+        if(hit)p.z=hit.point.z+.0028
+        return p
+      })
+      const geometry=new T.TubeGeometry(new T.CatmullRomCurve3(samples),96,.00122,8,false)
+      // Each ring contributes 8 quads. Leave two rings empty between successive dashes.
+      geometry.setIndex(Array.from(geometry.index.array).filter((_,i)=>Math.floor(i/48)%6<4))
+      const line=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0xffce82,transparent:true,depthWrite:false}))
+      line.renderOrder=6;group.add(line)
+      for(const p of [samples[0],samples.at(-1)]){
+        const dot=new T.Mesh(new T.SphereGeometry(.003,12,12),new T.MeshBasicMaterial({color:0xffe7a8}))
+        dot.position.copy(p);glow(dot,tex,0xffac39,.028);group.add(dot)
+      }
+      continue
+    }
+    const mat=new T.MeshBasicMaterial({...overlay,color:tint,opacity:.9})
+    const tube=new T.Mesh(new T.TubeGeometry(track,60,.0026,8,false),mat)
+    tube.renderOrder=7;group.add(tube)
+    const arrow=new T.Mesh(new T.ConeGeometry(.013,.033,16),mat)
+    arrow.position.copy(track.getPointAt(1));arrow.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),track.getTangentAt(1))
+    arrow.renderOrder=7;group.add(arrow)
+    const n=450,positions=new T.BufferAttribute(new Float32Array(3*n),3)
+    const particleMat=new T.PointsMaterial({...overlay,color:tint,size:.035,map:tex,blending:T.AdditiveBlending})
+    const particles=new T.Points(new T.BufferGeometry().setAttribute('position',positions),particleMat)
+    particles.frustumCulled=false;particles.renderOrder=8;group.add(particles)
+    const trackPoints=track.getSpacedPoints(450)
+    pieces.push(t=>{
+      for(let i=0;i<n;i++){
+        const s=(i/n+t*(1+i%3))%1
+        const p=trackPoints[Math.floor(s*450)]
+        const a=Math.PI*2*(i*.618+t)
+        const r=(i%21)/950*Math.sin(s*Math.PI)
+        positions.setXYZ(i,p.x+r*Math.cos(a),p.y+r*Math.sin(a),p.z+r*Math.sin(a*.9))
+      }
+      positions.needsUpdate=true
+    })
+  }
+  group.userData.tick=t=>pieces.forEach(f=>f(t))
+  return group
+}

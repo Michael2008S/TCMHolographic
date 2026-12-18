@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080f15"><title>观络 · 中医全息图谱</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 42" width="37" height="39" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2Z"/>
+    <path d="M20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7"/>
+    <circle cx="20" cy="17" r="1.8" fill="currentColor"/><circle cx="13" cy="22" r="1.5" fill="currentColor"/><circle cx="27" cy="22" r="1.5" fill="currentColor"/>
+  </svg><b>观络</b><span>中医全息图谱</span></div>
+  <nav id="nav" aria-label="教学主题"></nav>
+  <div class="headTools"><span class="stamp"><i></i>教学预览</span><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
+</header>
+<main>
+<section id="viewer" aria-label="人体模型">
+  <div class="gridBG"></div>
+  <div class="rings"><i></i><b></b></div>
+  <div id="surface"><canvas id="atlas" tabindex="0" aria-label="三维人体。拖动旋转，滚轮或双指缩放。使用方向键旋转，数字零复位。"></canvas>
+    <svg id="leaders" aria-hidden="true"></svg><div id="labels"></div>
+  </div>
+  <div id="loading">正在载入人体图谱…</div>
+  <div class="modelTitle"><div id="eyebrow"></div><h1 id="headline"></h1><div id="subline"></div></div>
+  <div class="layerHost">
+    <button id="layerBtn" aria-expanded="false"><i data-icon="layers"></i>图层</button>
+    <div id="layers" hidden></div>
+  </div>
+  <div id="tools">
+    <button id="plus" data-icon="plus" title="放大"></button><button id="minus" data-icon="minus" title="缩小"></button><hr>
+    <button id="spin" data-icon="rotate" title="自动旋转" aria-pressed="false"></button>
+    <button id="reset" data-icon="home" title="恢复正面视角"></button>
+  </div>
+  <div class="axis" aria-hidden="true"><span id="viewSide">正面</span><span id="scale">100%</span></div>
+  <div id="motion">
+    <button id="play" title="播放循行" data-icon="play"></button>
+    <span id="motionName">循行演示</span>
+    <button id="prev" data-icon="prev" title="上一穴"></button>
+    <div class="timeline"><div class="track"><div id="progress"></div><div id="ticks"></div></div><input type="range" aria-label="动画进度" min="0" max="1000" value="0" id="seek"></div>
+    <button id="next" data-icon="next" title="下一穴"></button>
+    <button id="speed" title="切换播放速度">1×</button><button id="loop" title="循环播放" data-icon="loop" aria-pressed="false"></button>
+  </div>
+  <div id="hint"></div>
+  <div id="proposeBar" hidden><span id="proposeText"></span><button id="confirmPick" disabled>写入笔记</button><button id="cancelPick">取消</button></div>
+  <div id="toast" role="status" hidden></div>
+</section>
+<aside>
+  <div id="info">
+    <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="source">查阅出处 <i data-icon="link"></i></button></div>
+    <div id="content" aria-live="polite"></div>
+  </div>
+  <div id="askBox">
+    <div class="sectionHead"><h2><i data-icon="sparkle"></i>图谱问答</h2><button id="examples">更多问题<i data-icon="right"></i></button></div>
+    <div id="suggestions"></div>
+    <form id="ask"><input type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
+    <label id="aiOption" hidden><input type="checkbox" id="ai"> 让本机 Ollama 识别未匹配的问题</label><div class="safety">内部教学示意 · 内容待审，不能用于诊疗或针刺定位</div>
+  </div>
+</aside>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-icon="close" title="关闭"></button></div><div id="detail"></div></dialog>
+<noscript>请启用 JavaScript 以查看三维图谱。</noscript>
+<!--LICENSE-->
+<script>/*JS*/</script>
+</body></html>
