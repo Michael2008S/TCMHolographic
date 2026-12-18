@@ -1,3 +1,4 @@
+import {shotSchema,fromSettings} from './shotSchema.mjs'
 import {options,checkedPlan} from '../src/shotOptions.js'
 
 const endpoint='https://api.deepseek.com/chat/completions'
@@ -17,13 +18,14 @@ export function planner(env=process.env,request=fetch){
  if(key&&['deepseek-flash','deepseek-v4-pro'].includes(model))providers.push('deepseek')
  async function generate({provider,keys,consent},signal){
    if(!providers.includes(provider)||consent!==true)throw Error('disabled')
-   const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(options(keys))}]
-   let content
+   const choices=options(keys)
+   let shots
    if(provider==='deepseek'){
+     const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(choices)}]
      const data=await json(request,endpoint,signal,{
        model,messages,thinking:{type:'disabled'},stream:false,max_tokens:600,response_format:{type:'json_object'}
      },{Authorization:'Bearer '+key})
-     content=data.choices[0].message.content
+     shots=JSON.parse(data.choices[0].message.content).shots
    }
    if(provider==='ollama'){
      const host='http://127.0.0.1:11434/api/'
@@ -33,13 +35,15 @@ export function planner(env=process.env,request=fetch){
      const local=models.find(m=>m.name===ollama||m.name===ollama+':latest')
      if(!local||local.remote_model||local.remote_host||/cloud/i.test(local.model)||
         local.details?.format!=='gguf'||!(local.size>1048576))throw Error('local model required')
+     const {messages,format}=shotSchema(keys,choices)
      const data=await json(request,host+'chat',signal,{
-       model:local.name,stream:false,format:'json',messages,options:{temperature:.15,num_predict:600}
+       model:local.name,stream:false,format,messages,
+       ...(local.capabilities?.includes('thinking')?{think:false}:{}),
+       options:{temperature:0,num_predict:384}
      })
-     if(data.remote_host||data.remote_model)throw Error('unexpected remote')
-     content=data.message.content
+     if(data.remote_host||data.remote_model||data.done===false||data.done_reason==='length')throw Error('invalid local response')
+     shots=fromSettings(format,keys,JSON.parse(data.message.content))
    }
-   const {shots}=JSON.parse(content)
    checkedPlan(keys,shots)
    return shots.map(({index,seconds,view,axis})=>({index,seconds,view,axis}))
  }

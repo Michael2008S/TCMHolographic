@@ -38,3 +38,16 @@ GUANLUO_OLLAMA_MODEL=qwen2.5:7b npm start
 点击「用 Ollama 编排」。服务会检查本机 [模型列表](https://docs.ollama.com/api/tags)，再通过 [聊天接口](https://docs.ollama.com/api/chat) 发送候选镜头。仅连接 127.0.0.1 的 11434 端口，不拉取模型。拒绝标有 cloud 的名称、带远程标记或未匹配到已下载 GGUF 的条目。请使用可信的本地服务和模型。
 
 两种配置可同时启用，分别按按钮请求，失败后不会改用另一服务。若 30 秒内未完成或输出不符合分镜格式，将保留本机规则方案。先确认服务地址、模型名称和模型的 JSON 输出能力。退出终端中的服务可按 Ctrl+C。
+
+### 验证本机 Ollama 分镜
+
+Ollama 请求使用[结构化输出](https://docs.ollama.com/capabilities/structured-outputs)。必选镜头及顺序由程序固定。模型按镜头类型选择时长、观察角度或切面，最多补充一个相关镜头。服务和浏览器都会校验。无法遵守格式时，可以直接播放离线分镜。
+
+源码使用者安装好 Chrome、项目开发依赖、本机 Ollama 服务和 GGUF 模型后，可在仓库根目录运行以下命令。请把模型名换成 `ollama list` 显示的本机名称。
+
+```sh
+npm run build
+GUANLUO_OLLAMA_MODEL=qwen3:0.6b node tests/ollama-real.mjs
+```
+
+这项测试在 4198 端口临时启动本机服务，通过手机尺寸的 Chrome 依次测试四组预设问题，核对候选编号、模型返回结果、进度和逐镜切换。测试子进程不接收 DeepSeek 密钥。不会拉取权重或请求麦克风。项目内已有的 GGUF 也可以按 [Ollama 导入说明](https://docs.ollama.com/import) 登记为本机模型。

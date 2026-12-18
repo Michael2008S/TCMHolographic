@@ -1,0 +1,54 @@
+// Opt in with GUANLUO_OLLAMA_MODEL. No downloads and no cloud requests.
+import {fork} from 'node:child_process'
+import {once} from 'node:events'
+import {resolve} from 'node:path'
+import assert from 'node:assert/strict'
+import {preview} from './preview.mjs'
+import {checkedPlan} from '../src/shotOptions.js'
+import {title} from '../src/storyboard.js'
+
+if(!process.env.GUANLUO_OLLAMA_MODEL)throw Error('请用 GUANLUO_OLLAMA_MODEL 指定本机模型')
+const port=Number(process.env.GUANLUO_TEST_PORT||4198)
+const child=fork('tools/serve.mjs',[],{env:{...process.env,
+ GUANLUO_PORT:String(port),GUANLUO_HOME:resolve('.work/ollama-browser-test'),
+ GUANLUO_TEACHER:'0',GUANLUO_MODEL:'',DEEPSEEK_API_KEY:''
+}})
+try{
+ await Promise.race([once(child,'message'),once(child,'exit').then(()=>{throw Error('启动失败')})])
+ await preview(async({p,tap,wait,ask,shot})=>{
+   const external=[]
+   p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:'+port+'/'))external.push(new URL(r.url()).origin)})
+   for(const [i,q] of ['肺经经过哪里','先看肺部，再看剖面，最后沿肺经漫游','看看心脏','演示胃经和足三里'].entries()){
+     await tap('#openPocket')
+     await ask(q)
+     await tap('.planCard summary')
+     assert.equal(await p.getByText('同意并用 DeepSeek 编排').count(),0)
+     const next=p.waitForResponse(r=>r.url().endsWith('/plan'),{timeout:36000})
+     const start=performance.now()
+     await p.getByText('用 Ollama 编排',{exact:true}).tap()
+     const res=await next
+     assert.equal(res.status(),200)
+     const data=res.request().postDataJSON()
+     assert.deepEqual(Object.keys(data).sort(),['consent','keys','provider'])
+     assert.equal(data.provider,'ollama')
+     assert.equal(data.consent,true)
+     const steps=checkedPlan(data.keys,(await res.json()).shots)
+     await p.getByText('Ollama 已编排',{exact:false}).waitFor()
+     console.log('本机模型',Math.round(performance.now()-start)+'ms',steps.map(s=>title(s)+' '+s.seconds+'s').join(' → '))
+     if(i===1)await shot('ollamaReal')
+     await tap('#playPlan')
+     await wait(730)
+     await tap('#projectPause')
+     for(const [j,s] of steps.entries()){
+       assert((await p.innerText('#projectTitle')).includes(title(s)))
+       await p.locator('#projectSeek').fill('480')
+       assert.equal(await p.inputValue('#projectSeek'),'480')
+       await wait(150)
+       if(i===1&&j===1)await shot('ollamaCut')
+       await tap('#projectNext')
+     }
+     assert(!await p.isVisible('#projection'))
+   }
+   assert.deepEqual(external,[])
+ },{url:'http://127.0.0.1:'+port})
+}finally{child.kill()}

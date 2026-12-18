@@ -2,7 +2,7 @@
 globalThis.fetch=async(url,init)=>{
  if(url==='http://127.0.0.1:11434/api/tags')return Response.json({models:[{name:'demo:latest',size:1e9,details:{format:'gguf'}}]})
  if(url==='http://127.0.0.1:11434/api/chat'){
-   const content=JSON.stringify({shots:[{index:0,seconds:5},{index:1,seconds:8,axis:'x'},{index:2,seconds:14}]})
+   const content=JSON.stringify({s0:{seconds:5,view:'auto'},s1:{seconds:8,axis:'x'},s2:{seconds:15},extra:{index:-1,after:0}})
    return Response.json({message:{content}})
  }
  if(url!=='https://api.deepseek.com/chat/completions')throw Error('unexpected provider')
