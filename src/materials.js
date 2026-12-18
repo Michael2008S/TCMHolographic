@@ -3,9 +3,9 @@ import desc from '../data/anatomy.json'
 import bytes from '../data/anatomy.bin'
 const vert='varying vec3 n,p;void main(){p=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'
 export function skin(){
-  return new T.ShaderMaterial({vertexShader:vert,transparent:true,depthWrite:true,uniforms:{alpha:{value:1}},
+  return new T.ShaderMaterial({vertexShader:vert,transparent:true,depthWrite:true,uniforms:{alpha:{value:1},full:{value:0}},
     fragmentShader:`
-    varying vec3 n,p;uniform float alpha;
+    varying vec3 n,p;uniform float alpha,full;
     void main(){
       vec3 N=normalize(n);
       float f=1.-clamp(N.z,0.,1.);
@@ -18,7 +18,7 @@ export function skin(){
       shade+=vec3(.013,.034,.041)*pow(max(0.,cos(p.y*1130.)),7.);
       float noise=fract(sin(dot(floor(gl_FragCoord.xy),vec2(19.675,42.891)))*43018.);
       shade+=(noise-.5)*.026;
-      gl_FragColor=vec4(shade,alpha*smoothstep(-.215,.125,p.y+abs(p.x)*.24));
+      gl_FragColor=vec4(shade,alpha*mix(smoothstep(-.215,.125,p.y+abs(p.x)*.24),1.,full));
     }`})
 }
 const overlay={transparent:true,depthTest:false,depthWrite:false}
@@ -45,7 +45,7 @@ export function anatomy(scene){
     mesh.name=name;mesh.renderOrder=2;scene.add(mesh);objects[name]=mesh
   }
   function set(key,visible,alpha,col){
-    const m=objects[key];m.visible=visible
+    const m=objects[key];m.visible=!!visible
     m.material.uniforms.strength.value=alpha;m.material.uniforms.tint.value.set(col)
   }
   return (mode,l)=>{

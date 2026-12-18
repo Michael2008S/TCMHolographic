@@ -1,4 +1,7 @@
-import {book,course,points,modes,parseQuery,resolve,evidence} from './knowledge.js'
+import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
+import {anatomyPanel,anatomyInfo,selected} from './dissect.js'
+import {catalog,systems,entries} from './organs.js'
+import {book,course,modes,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
 import {icon} from './icons.js'
 
@@ -6,20 +9,40 @@ const $=id=>document.getElementById(id)
 const btn=(key,text,cls='')=>'<button class="'+cls+'" data-go="'+key+'">'+text+'</button>'
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sideName=s=>s==='L'?'左':'右'
-const labels=['经络循行','气机升降','病机辨析','方药归经']
+let tour=false
+let route=channels.LU,points=route.points
+const labels=['十二经脉','气机升降','病机辨析','方药归经']
 const names=['经脉解读','气机解读','病机解读','方药解读']
 const options=[['main','branch','inner'],['spread','sink','reverse'],['cough','cold','asthma','reflux'],['herb','formula','distribution']]
 let visual,card=resolve('main'),point=null,side='L',time=0,playing=false,speed=1,loop=false,prevFrame=0
-let layers={labels:true,organs:true,bones:true,stomach:false,skin:1}
+let layers={selected:selected(0),mix:false,opacity:.24,labels:true,organs:true,bones:true,stomach:false,skin:1}
 let toastTimer,asked='',generation=0
-const questionList=['肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
+const questionList=['十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
 const layersMenu=[['labels','穴位名称'],['organs','气道与肺部血管'],['bones','胸廓与脊柱'],['stomach','食管与胃']]
 const noteKey='guanluo/notes/'+book.model.id
 document.querySelectorAll('[data-icon]').forEach(el=>{
   el.innerHTML=icon(el.dataset.icon)
   if(el.title)el.setAttribute('aria-label',el.title)
 })
-$('nav').innerHTML=modes.map((key,i)=>btn(key,icon(['meridian','wind','activity','leaf'][i],17)+labels[i])).join('')
+$('nav').innerHTML=modes.map((key,i)=>btn(i?key:'all',icon(['meridian','wind','activity','leaf'][i],17)+labels[i])).join('')
+$('nav').insertAdjacentHTML('beforeend',btn('anatomy',icon('layers',17)+'人体解剖'))
+function dissect(keys){
+  layers.selected=keys
+  go('anatomy')
+}
+function paintAnatomy(){
+  const {title,html}=anatomyPanel(layers)
+  $('headline').textContent=title;$('eyebrow').textContent='HUMAN ANATOMY'
+  $('subline').innerHTML='<i></i>解剖参照　·　'+layers.selected.length+' 个图层'
+  const linked=layers.selected.length===1&&entries[layers.selected[0]].link
+  $('content').innerHTML=html+(linked?'<button class="atlasLink related" data-channel="'+linked+'">相关课程　'+channels[linked].name+' →</button>':'')
+  $('sectionName').textContent='人体解剖'
+  $('source').hidden=false
+  $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
+  $('opacity').oninput=e=>{layers.opacity=1-e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';sync()}
+  $('mix').onclick=()=>{layers.mix=!layers.mix;paintAnatomy()}
+}
 function toast(text){
   clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text
   toastTimer=setTimeout(()=>$('toast').hidden=true,2800)
@@ -27,6 +50,7 @@ function toast(text){
 function toggleLayers(on){
   $('layers').hidden=!on;$('layerBtn').setAttribute('aria-expanded',String(on))
   if(on){
+    if(layers.overlay){layers.overlay=null;showContent();sync()}
     $('layers').innerHTML='<h3>显示图层</h3>'+layersMenu.map(([id,name])=>'<label>'+name+'<input type="checkbox" data-layer="'+id+'" '+(layers[id]?'checked':'')+'></label>').join('')+
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
     $('skin').oninput=e=>{layers.skin=e.target.value/100;e.target.previousElementSibling.querySelector('span').textContent=e.target.value+'%';sync()}
@@ -43,26 +67,44 @@ function head(title,sub){
   $('subline').innerHTML='<i></i>'+sub
   $('sectionName').textContent=names[i]||'查询结果'
   $('source').hidden=!card.sources.length
-  document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)))
+  document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i<4&&n===i)))
   $('suggestions').innerHTML=course.questions[i].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
 }
 function showContent(){
+  $('layerBtn').hidden=card.action==='anatomy'
+  if(card.action==='anatomy')return paintAnatomy()
   const i=card.topic,k=card.key
+  const multi=k==='all',extra=k==='channel'
+  if(multi){
+    head('十二经脉','传统经络 · 体表示意')
+    $('eyebrow').textContent='MERIDIAN ATLAS'
+    $('sectionName').textContent='流注次序'
+    $('content').innerHTML='<p class="note">按流注次序排列。点击经线或名称可逐穴查看。浅色虚影表示被遮挡的路段。</p>'+menu('')+'<button id="tour" class="atlasLink related">'+icon('play',14)+'依次播放十二经</button>'
+    $('suggestions').innerHTML=['合谷','足三里','膀胱经'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+    return
+  }
   const sub=k==='main'?'从胸走手　·　左右各十一穴':i===1?'中医理论示意　·　'+card.tab:i===2?(k==='cough'?'中医病机示意':'现代医学资料'):card.tab
-  head(null,sub)
+  head(extra?route.name:null,extra?route.direction+'　·　双侧体表示意':sub)
+  if(extra){
+    $('eyebrow').textContent='MERIDIAN　/　'+route.id
+    $('suggestions').innerHTML=[route.next.name,route.partner.name,'十二经脉'].filter((q,i,a)=>a.indexOf(q)===i).slice(0,2).map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
+  }
   let html=asked?'<div class="asked">'+icon('sparkle',14)+esc(asked)+'</div>':''
-  if(i>=0&&i!==2)html+='<div class="tabs">'+options[i].map(key=>btn(key,course.cards[key].tab,key===k?'selected':'')).join('')+'</div>'
+  if(i===0)html+='<div class="routeBar"><button data-go="all">'+icon('meridian',15)+'十二经总览</button><button data-channel="'+route.next.id+'">'+(tour?(route.index+1)+'/12　':'')+route.next.name+' '+icon('right',13)+'</button></div>'
+  if(!extra&&i>=0&&i!==2)html+='<div class="tabs">'+options[i].map(key=>btn(key,course.cards[key].tab,key===k?'selected':'')).join('')+'</div>'
   const arrow='<span class="arrow">'+icon('arrow',19)+'</span>'
   if(point!==null){
     const p=points[point]
     html+='<div class="heroRow"><h3>'+p.name+' <em>'+p.id+'</em></h3><button id="focusPoint">'+icon('focus',15)+'聚焦</button></div>'
-    html+='<p class="desc">'+sideName(side)+'侧'+course.region[point]+' · 肺经第 '+(point+1)+' 穴。'+(point===0?'这是体表首穴。':point===10?'这是体表主线的末穴。':'上接'+points[point-1].name+'，下接'+points[point+1].name+'。')+'</p>'
-    html+='<div class="pointOptions"><button id="swap">'+icon('rotate',15)+'切到'+sideName(side==='L'?'R':'L')+'侧</button><button id="note">'+icon('note',15)+'复核笔记</button>'+btn('main','返回概览')+'</div>'
+    if(extra)html+='<p class="desc">'+sideName(side)+'侧 · '+route.name+'　'+p.id+'。本课选录部分穴位，坐标待复核。</p>'
+    else html+='<p class="desc">'+sideName(side)+'侧'+course.region[point]+' · 肺经第 '+(point+1)+' 穴。'+(point===0?'这是体表首穴。':point===10?'这是体表主线的末穴。':'上接'+points[point-1].name+'，下接'+points[point+1].name+'。')+'</p>'
+    html+='<div class="pointOptions"><button id="swap">'+icon('rotate',15)+'切到'+sideName(side==='L'?'R':'L')+'侧</button><button id="note">'+icon('note',15)+'复核笔记</button>'+btn(extra?route.id:'main','返回概览')+'</div>'
   }else{
     html+='<h3 class="hero">'+card.title+(card.end?arrow+card.end:'')+'</h3><p class="desc">'+card.text+'</p>'
   }
-  if(k==='main'){
-    html+='<div class="listHead"><h4>沿线穴位</h4><span>11 穴</span></div><div class="pointList">'+points.map((p,j)=>
+  if(k==='main'||extra){
+    if(point===null)html+='<div class="junction"><span>在'+route.junction+'交接</span><button data-channel="'+route.next.id+'">接'+route.next.name+' →</button></div>'
+    html+='<div class="listHead"><h4>'+(extra?'示意穴位':'沿线穴位')+'</h4><span>'+points.length+' 穴</span></div><div class="pointList">'+points.map((p,j)=>
       '<button class="point" data-idx="'+j+'" aria-pressed="'+(point===j)+'"><small>'+p.id+'</small>'+p.name+'</button>').join('')+'</div>'
   }else if(i===2){
     html+='<div class="listHead"><h4>不同解释</h4></div><div class="cases">'+options[i].map(key=>btn(key,'<span>'+(key==='cough'?'中医':'现代')+'</span>'+course.cards[key].tab+icon('right',15),key===k?'selected':'')).join('')+'</div>'
@@ -78,6 +120,8 @@ function showContent(){
     if(i===3)html+=btn(k==='formula'?'herb':'main',(k==='formula'?'查看桔梗归经':'回看肺经循行')+icon('right',15),'jump')
     if(i===0)html+=btn('main','回看体表主线 '+icon('right',15),'jump')
   }
+  if(card.action==='route')html+='<div class="routeBar bottom"><button data-channel="'+route.partner.id+'">表里经 · '+route.partner.name+'</button>'+(route.organ?'<button data-structure="'+route.organ+'">解剖参照 · '+entries[route.organ].label+'</button>':'')+'</div>'
+  if(card.action==='route'&&route.organ)html+='<button class="underlay" aria-pressed="'+!!layers.overlay+'" id="underlay">'+icon('layers',15)+(layers.overlay?'隐藏解剖参照':'叠加'+entries[route.organ].label)+' · 仅供对照</button>'
   $('content').innerHTML=html
   $('info').scrollTop=0
   if(point!==null){
@@ -98,6 +142,7 @@ function seek(value,align=false){
   if(card.action==='route'&&visual){
     const i=visual.progress.reduce((best,s,j)=>Math.abs(s-time)<Math.abs(visual.progress[best]-time)?j:best,0)
     if(align&&i!==point){
+      if(route.id==='LI'&&((i===points.length-1)!==(point===points.length-1)))side=side==='R'?'L':'R'
       point=i;sync();showContent()
     }
     $('motionName').textContent=align||point!==null?points[i].name:'循行演示'
@@ -105,32 +150,43 @@ function seek(value,align=false){
 }
 function go(key,idx=null,s='L',q='',frame=true){
   if(!$('proposeBar').hidden)stopPick()
+  tour=false
+  if(frame)layers.overlay=null
   generation++
   $('dialog').close();toggleLayers(false);$('toast').hidden=true
-  card=resolve(key);point=card.action==='route'?idx:null;side=s;asked=q
+  const extended=Object.hasOwn(channels,key)&&key!=='LU'
+  route=extended?channels[key]:channels.LU
+  points=route.points
+  visual?.activate(route.id)
+  const info={key:'channel',topic:0,action:'route',sources:['GX'],title:points[0].name,end:points.at(-1).name,text:route.summary}
+  card=extended?info:key==='all'?{key,topic:0,action:'all',sources:['GX']}:key==='anatomy'?{key,action:'anatomy'}:resolve(key==='LU'?'main':key)
+  point=card.action==='route'?idx:null;side=s;asked=q
   if(frame){
+    $('info').scrollTop=0
     layers.stomach=card.action==='digestive'
-    layers.organs=!['digestive','clear'].includes(card.action)
+    layers.organs=!extended&&!['all','digestive','clear'].includes(card.action)
+    if(extended||key==='all')layers.bones=false
+    else if(key==='LU')layers.bones=true
   }
-  const route=card.action==='route'
+  const tracing=card.action==='route'
   const qi=['sink','spread','reverse'].includes(card.action)
-  $('motion').hidden=!(route||qi)
-  for(const name of ['prev','next','ticks'])$(name).hidden=!route
+  $('motion').hidden=!(tracing||qi)
+  for(const name of ['prev','next','ticks'])$(name).hidden=!tracing
   $('motion').classList.toggle('short',qi)
-  $('hint').innerHTML=icon('mouse',14)+'<span>拖动旋转　·　滚轮缩放'+(route?'　·　点击穴位':'')+'</span>'
+  $('hint').innerHTML=icon('mouse',14)+'<span>拖动旋转　·　滚轮缩放'+(tracing?'　·　点击穴位':'')+'</span>'
   setPlaying(qi&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
   loop=qi;$('loop').setAttribute('aria-pressed',String(loop))
   showContent();sync(frame);seek(point===null?0:visual?.progress[point]||0)
   if(q&&point!==null)visual?.focusPoint(point,side)
-  if(q&&matchMedia('(max-width: 820px)').matches)$('content').scrollIntoView({block:'center'})
+  if(matchMedia('(max-width: 820px)').matches&&frame&&visual)window.scrollTo(0,0)
 }
 function choose(i,s){
-  go('main',i,s,'',false)
+  go(route.id,i,s,'',false)
   if($('scale').textContent!=='100%'||$('viewSide').textContent!=='正面')visual?.focusPoint(i,s)
 }
 function step(d){
-  const i=point===null?(d<0?10:0):(point+d+points.length)%points.length
-  choose(i,side)
+  const i=point===null?(d<0?points.length-1:0):(point+d+points.length)%points.length
+  choose(i,route.id==='LI'&&((i===points.length-1)!==(point===points.length-1))?(side==='L'?'R':'L'):side)
 }
 function togglePlay(){
   if(!visual)return
@@ -143,12 +199,22 @@ $('play').onclick=togglePlay
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
 $('seek').oninput=e=>{setPlaying(false);seek(e.target.value/1000,true)}
 $('speed').onclick=()=>{speed=({1:1.5,1.5:2,2:.5,.5:1})[speed];$('speed').textContent=speed+'×'}
-$('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))}
+$('loop').onclick=()=>{tour=false;loop=!loop;$('loop').setAttribute('aria-pressed',String(loop))}
+function playThrough(id){
+  go(id)
+  tour=true
+  togglePlay()
+}
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
   if(playing&&!document.hidden){
     let t=time+delta*speed/(card.action==='route'?visual.duration:5.2)
-    if(t>=1&&!loop){t=1;setPlaying(false)}
+    if(t>=1&&tour&&route.index<11){
+      const message=route.name+' · '+route.junction+'交接 · '+route.next.name
+      playThrough(route.next.id)
+      toast(message)
+      t=0
+    }else if(t>=1&&!loop){t=1;tour=false;setPlaying(false)}
     seek(loop?t%1:t,true)
   }
   visual.render(now)
@@ -162,6 +228,9 @@ function dialog(title,html){
 $('close').onclick=()=>$('dialog').close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()})
 $('source').onclick=()=>{
+  if(card.action==='anatomy')return dialog('解剖图层来源',anatomyInfo(layers))
+  if(card.key==='all')return dialog('十二经脉 · 资料与依据','<p>按流注次序列出双侧体表路线。经脉与现代解剖网格分开建模，全部为待审核示意。</p>'+sourceLinks)
+  if(card.key==='channel')return dialog('经脉与标注依据',(point===null?'':'<p>'+points[point].name+' · '+points[point].id+'_'+side+' · '+book.model.id+'</p>')+routeInfo(route)+sourceLinks)
   const keys=[...new Set([...card.sources,...(point!==null?book.model.source:[])])]
   dialog('资料与依据','<div class="status">内部草稿 · 知识与空间标注待复核</div>'+
     (point===null?'':'<p>'+points[point].name+' · '+points[point].nodes[side==='L'?0:1]+' · '+book.model.id+'<br>穴名与次序见教学资料。模型中的坐标为示意标注。</p>')+
@@ -170,7 +239,7 @@ $('source').onclick=()=>{
       return '<article><h3>'+s.locator+'</h3>'+
         card.edges.filter(e=>e.source===key).map(e=>'<p><code>'+e.id+'</code> '+evidence(e).join(' · ')+'<br><small>'+e.context+'</small></p>').join('')+
         '<a href="'+esc(s.url)+'" rel="noreferrer noopener" target="_blank">打开原始资料 '+icon('link',15)+'</a></article>'
-    }).join('')+'<p class="note">外部原文需要联网。资料页中的描述不能用于推断个体诊断或疗效。</p>')
+    }).join('')+(card.action==='route'?sourceLinks:'')+'<p class="note">外部原文需要联网。资料页中的描述不能用于推断个体诊断或疗效。</p>')
 }
 $('examples').onclick=()=>dialog('可以这样问','<div class="questions">'+questionList.map(q=>'<button data-q="'+q+'">'+q+icon('arrow',16)+'</button>').join('')+'</div>')
 function notes(){try{return JSON.parse(localStorage.getItem(noteKey))||{}}catch{return {}}}
@@ -219,7 +288,7 @@ function openNote(draft,proposed){
     a.download='观络-空间复核笔记.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
   }
 }
-$('help').onclick=()=>dialog('使用观络','<h3>一节肺经课</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 4.0 网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
+$('help').onclick=()=>dialog('使用观络','<h3>十二经脉与人体解剖</h3><p>从「十二经总览」选择路线，按交接提示进入下一经。新增路线只标示选录穴位，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p><h3>体表循行</h3><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>如需语音输入，麦克风按钮仅尝试本机中文听写，结果需确认后发送。若浏览器未安装相应语音包，可使用系统听写。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p><h3>图层与证据</h3><p>总览中的颜色用来区分经脉，金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p>')
 $('fullscreen').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
   catch{toast('当前浏览器不支持全屏')}
@@ -247,9 +316,20 @@ $('talk').onclick=async()=>{
 async function ask(raw){
   const q=raw.trim()
   if(!q)return
-  const result=parseQuery(q)
-  const ticket=++generation
   $('query').value=''
+  const result=parseQuery(q)
+  if(!['safety','herb','formula','distribution'].includes(result.key)){
+    const channel=lookup(q)
+    if(channel)return go(channel.id,channel.index,channel.side,q)
+    const term=q.replace(/^(请)?(查看|显示|看看|展示|单独看)?/,'').replace(/[？?。]/g,'').trim()
+    const alias=new Map([['心','heart'],['肝','liver'],['肺','lungs'],['脾','spleen'],['肾','kidneys'],['肾脏','kidneys'],['胃','digestive'],['胃部','digestive'],['食管','digestive'],['大脑','brain'],['脑神经','nerves'],['胆','gall'],['肺部','lungs'],['气管','airway']])
+    if(alias.has(term))return dissect([alias.get(term)])
+    const sys=systems.findIndex(([name])=>term===name)
+    if(sys>=0)return dissect(selected(sys))
+    const part=catalog.find(([id,label])=>label===term)
+    if(part)return dissect([part[0]])
+  }
+  const ticket=++generation
   if(hasModel&&$('ai').checked&&result.key==='unknown'){
     toast('正在匹配本机模型…')
     try{
@@ -266,6 +346,21 @@ $('ask').onsubmit=e=>{e.preventDefault();ask($('query').value)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
+  if(b.id==='tour'&&visual)playThrough('LU')
+  if(b.id==='underlay'){
+    layers.overlay=layers.overlay?null:route.organ
+    showContent();sync()
+  }
+  if(b.dataset.channel)go(b.dataset.channel)
+  if(b.dataset.structure)dissect([b.dataset.structure])
+  if(b.dataset.sys!==undefined)dissect(selected(+b.dataset.sys))
+  if(b.dataset.organ){
+    const id=b.dataset.organ,keys=layers.selected
+    if(!layers.mix)dissect([id])
+    else if(!keys.includes(id))dissect([...keys,id])
+    else if(keys.length>1)dissect(keys.filter(k=>k!==id))
+    else toast('至少保留一个结构')
+  }
   if(b.dataset.go)go(b.dataset.go)
   if(b.dataset.q)ask(b.dataset.q)
   if(b.dataset.idx!==undefined)choose(+b.dataset.idx,side)
@@ -276,10 +371,10 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
-go('main')
-createScene(choose).then(v=>{
+go('all')
+createScene(choose,id=>dissect([id]),id=>go(id)).then(v=>{
   visual=v
-  $('ticks').innerHTML=v.progress.map(t=>'<i style="left:'+100*t+'%"></i>').join('')
+  v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])
   requestAnimationFrame(tick)
 }).catch(e=>{

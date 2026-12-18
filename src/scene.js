@@ -1,3 +1,6 @@
+import {channels} from './routes.js'
+import {createTraces} from './traces.js'
+import {createOrgans} from './organs.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -9,7 +12,7 @@ const V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
 const {clamp,lerp}=T.MathUtils
 const sides=['L','R']
-export async function createScene(pick){
+export async function createScene(pick,pickOrgan,pickRoute){
   const canvas=$('atlas'),stage=$('surface')
   const gltf=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
   const scene=gltf.scene
@@ -21,12 +24,13 @@ export async function createScene(pick){
   const cam=new T.OrthographicCamera(-1,1,1,-1,.01,12)
   cam.position.set(0,.35,3)
   const control=new OrbitControls(cam,canvas)
-  control.enableDamping=true;control.dampingFactor=.16;control.minZoom=.53;control.maxZoom=7.5
+  control.enableDamping=true;control.dampingFactor=.16;control.minZoom=.28;control.maxZoom=13
   control.minPolarAngle=.45;control.maxPolarAngle=Math.PI-.45
   control.autoRotateSpeed=1.4;control.zoomSpeed=1.05;control.target.set(0,.35,0)
   const body=node('Body')
   body.material=skin()
   const setAnatomy=anatomy(scene)
+  const organs=await createOrgans(scene)
   const tex=spriteTexture()
   const flows=Object.fromEntries(['spread','sink','reverse','branch'].map(k=>[k,flow(k,tex,body)]))
   scene.add(...Object.values(flows))
@@ -35,7 +39,8 @@ export async function createScene(pick){
   const action=mixer.clipAction(clip)
   action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play()
   const targets=sides.map(s=>node('LU_flow_'+s))
-  const marks=[],progress=[]
+  const lungMarks=[],lungProgress=[]
+  let marks=lungMarks,progress=lungProgress,channel='LU'
   const markerMat=new T.MeshBasicMaterial({color:0xffecb0})
   const routeMat=new T.MeshBasicMaterial({color:0xffc16a})
   const coreMat=new T.MeshBasicMaterial({color:0xfff9db})
@@ -45,6 +50,7 @@ export async function createScene(pick){
     path.material=routeMat;path.renderOrder=5
     const track=clip.tracks.find(t=>t.name.startsWith(targets[si].name+'.'))
     const xyz=Array.from(track.times,(_,i)=>V().fromArray(track.values,i*3))
+    path.userData.samples=xyz.map(v=>v.toArray())
     const halo=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(xyz),190,.0062,7,false),haloMat)
     halo.renderOrder=4;path.add(halo)
     const beam=targets[si];beam.material=coreMat;beam.renderOrder=8
@@ -55,15 +61,32 @@ export async function createScene(pick){
       if(idx<0)throw Error(point.id+' 动画坐标异常')
       if(!si)progress.push(track.times[idx]/clip.duration)
       m.material=markerMat;m.renderOrder=6;glow(m,tex,0xffa126,.052)
+      marks.push(makeMarker(m,i,side,point))
+    }
+  }
+  function makeMarker(m,i,side,point){
+      const si=side==='R'
       const button=document.createElement('button')
+      button.hidden=true
       button.className='label';button.innerHTML=point.name+' <small>'+point.id+'</small>'
       button.setAttribute('aria-label',(si?'右':'左')+point.name+' '+point.id)
       button.onclick=()=>pick(i,side)
       $('labels').append(button)
       const leader=document.createElementNS('http://www.w3.org/2000/svg','path')
       $('leaders').append(leader)
-      marks.push({i,m,side,button,leader,xy:null})
+      return {i,m,side,button,leader,xy:null}
+  }
+  const traces=createTraces(scene,tex,makeMarker)
+  function activate(code){
+    if(channel!==code){
+      for(const item of marks){
+        item.m.visible=false;item.xy=null;item.button.hidden=true;item.leader.removeAttribute('d')
+      }
     }
+    channel=code
+    marks=traces[code]?.marks||lungMarks
+    progress=traces[code]?.progress||lungProgress
+    $('ticks').innerHTML=progress.map(t=>'<i style="left:'+100*t+'%"></i>').join('')
   }
   const at=(i,side)=>marks.find(p=>p.i===i&&p.side===side)
   const ray=new T.Raycaster()
@@ -72,7 +95,24 @@ export async function createScene(pick){
   let w,h,baseY,dirty=true,relabel=true,tween=null
   let mode='route',selection=null,layers={},time=0
   function need(layout=true){dirty=true;if(layout)relabel=true}
+  function frameBox(box,rear=false){
+    const size=box.getSize(V()),target=box.getCenter(V())
+    const mobile=w<590
+    const margin=mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
+    const z=Math.min((cam.right-cam.left)*.84/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
+    target.y+=(mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
+    fly(target,z)
+    tween.rear=rear
+  }
+  function showAnatomy(){
+    const bounds=new T.Box3()
+    for(const id of layers.selected)bounds.union(organs.bounds(id))
+    if(!bounds.isEmpty())frameBox(bounds,layers.selected.length===1&&['kidneys','spine'].includes(layers.selected[0]))
+  }
   function reset(){
+    if(mode==='anatomy')return showAnatomy()
+    if(mode==='all')return frameBox(new T.Box3(V(-.68,-.84,-.1),V(.68,.83,.2)))
+    if(mode==='route'&&traces[channel])return frameBox(traces[channel].bounds,['BL','SI','TE','LI'].includes(channel))
     tween=null;control.autoRotate=false;cam.zoom=1;cam.position.set(0,baseY,3);control.target.set(0,baseY,0)
     cam.updateProjectionMatrix();control.update();need()
   }
@@ -90,15 +130,22 @@ export async function createScene(pick){
   new ResizeObserver(resize).observe(stage);resize()
   function fly(target,zoom){
     control.autoRotate=false
-    tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.55,7),target}
+    tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.28,13),target}
     need()
   }
   function focusPoint(i,side){
-    fly(at(i,side).m.position.clone(),Math.min(4,(cam.right-cam.left)/.43))
+    const m=at(i,side).m
+    fly(m.position.clone(),Math.min(5,(cam.right-cam.left)/.34))
+    if(channel!=='LU'){
+      const [x,y,z]=m.userData.overlayOffset
+      tween.theta=Math.atan2(x,z)
+      tween.pitch=Math.max(-1.05,Math.min(1.05,Math.asin(T.MathUtils.clamp(y/.0034,-1,1))))
+    }
   }
   function setTime(value){
     time=value
-    if(mode==='route'){
+    if(mode==='route'&&traces[channel])traces[channel].tick(value)
+    else if(mode==='route'){
       action.paused=false;action.enabled=true
       mixer.setTime(clip.duration*Math.min(.999999,value))
       for(const beam of targets){beam.visible=!selection||Math.abs(progress[selection.i]-value)>.002;beam.scale.setScalar(.78)}
@@ -109,17 +156,31 @@ export async function createScene(pick){
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
     selection=index===null?null:at(index,side)
-    body.material.uniforms.alpha.value=options.skin
-    setAnatomy(kind,options)
+    const dissect=mode==='anatomy',all=mode==='all'
+    const added=mode==='route'&&channel!=='LU'
+    for(const [id,t] of Object.entries(traces)){
+      const selected=added&&id===channel
+      t.group.visible=selected||all
+      t.mat.opacity=all?.9:1
+      if(!selected){
+        for(const a of t.marks)a.m.visible=false
+        if(all)t.tick(0)
+      }
+    }
+    body.material.uniforms.full.value=dissect||added||all?1:0
+    body.material.uniforms.alpha.value=dissect?options.opacity:options.overlay?options.skin*.36:all?options.skin*.69:options.skin
+    organs.update(kind,options)
+    setAnatomy(kind,dissect||options.overlay?{}:options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode
-    for(const path of paths)path.visible=['route','tropism'].includes(mode)
-    for(const beam of targets)beam.visible=mode==='route'
+    for(const path of paths)path.visible=all||mode==='tropism'||(mode==='route'&&!added)
+    for(const beam of targets)beam.visible=mode==='route'&&!added
     for(const item of marks){
       item.m.visible=mode==='route'
       item.m.scale.setScalar(selection===item?1.42:.91)
     }
     if(resetView){
-      if(mode==='branch')fly(V(.555,.087,.02),Math.min(3.25,(cam.right-cam.left)/.37))
+      if(all||added||dissect)reset()
+      else if(mode==='branch')fly(V(.555,.087,.02),Math.min(3.25,(cam.right-cam.left)/.37))
       else if(['airway','digestive','spread','sink','reverse'].includes(mode))fly(V(0,.395,.05),Math.min(mode==='spread'?(cam.right-cam.left)/.59:2.28,(cam.top-cam.bottom)/.485))
       else fly(V(0,baseY,0),1)
     }
@@ -178,7 +239,7 @@ export async function createScene(pick){
       circle.scale.setScalar(clamp(950/scale,1.05,3))
       draw(selection,-1,true)
     }
-    const display=mobile?[[0,'R',-1],[4,'L',-1],[10,'R',1]]:[[0,'R',-1],[4,'L',-1],[6,'R',1],[10,'L',-1],[2,'R',-1],[8,'L',1]]
+    const display=channel!=='LU'?Array.from(new Set([0,Math.floor(marks.length/4),marks.length/2-1,Math.floor(marks.length/8),Math.floor(marks.length*3/8)]),(n,i)=>[n,i%2?'L':'R',i%2?1:-1]):mobile?[[0,'R',-1],[4,'L',-1],[10,'R',1]]:[[0,'R',-1],[4,'L',-1],[6,'R',1],[10,'L',-1],[2,'R',-1],[8,'L',1]]
     for(const [n,s,o] of display)if(selection?.i!==n)draw(at(n,s),o)
     if(cam.zoom>1.5)for(const m of marks)if(m!==selection&&m.button.hidden)draw(m,m.i%2?-1:1)
     $('viewSide').textContent=['正面','左前','左侧','左后','背面','右后','右侧','右前'][Math.round(control.getAzimuthalAngle()/Math.PI*4+8)%8]
@@ -208,6 +269,30 @@ export async function createScene(pick){
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
     const rect=canvas.getBoundingClientRect()
     const x=e.clientX-rect.left,y=e.clientY-rect.top
+    if(mode==='all'){
+      const nearest={distance:e.pointerType==='touch'?22:13}
+      for(const id in channels){
+        const lines=id==='LU'?paths.map(p=>p.userData.samples):channels[id].sides.map(s=>s.line)
+        for(const line of lines)for(const p of line){
+          const v=V(...p).project(cam)
+          const d=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y)
+          if(d<nearest.distance){
+            ray.setFromCamera(v,cam)
+            const hit=ray.intersectObject(body,false)[0]
+            if(hit&&hit.distance+.005<ray.ray.origin.distanceTo(V(...p)))continue
+            nearest.distance=d;nearest.id=id
+          }
+        }
+      }
+      if(nearest.id)pickRoute(nearest.id)
+      return
+    }
+    if(mode==='anatomy'){
+      ray.setFromCamera({x:2*x/w-1,y:1-2*y/h},cam)
+      const id=organs.hit(ray)
+      if(id)pickOrgan(id)
+      return
+    }
     if(onProposal){onProposal(surfaceHit(x,y));return}
     const dist=m=>Math.hypot(m.xy[0]-x,m.xy[1]-y)
     const nearest=marks.filter(m=>m.xy).sort((a,b)=>dist(a)-dist(b))[0]
@@ -219,7 +304,14 @@ export async function createScene(pick){
     if(tween){
       const t=clamp((now-tween.at)/500,0,1),k=1-(1-t)**3
       control.target.lerpVectors(tween.origin,tween.target,k)
-      cam.position.lerpVectors(tween.eye,tween.target.clone().add(V(0,0,3)),k)
+      const from=tween.eye.clone().sub(tween.origin)
+      const angle=Math.atan2(from.x,from.z)
+      let to=tween.theta??(tween.rear?Math.PI:0)
+      if(to-angle>Math.PI)to-=2*Math.PI
+      if(to-angle< -Math.PI)to+=2*Math.PI
+      const theta=lerp(angle,to,k)
+      const pitch=lerp(Math.asin(clamp(from.y/3,-1,1)),tween.pitch||0,k)
+      cam.position.copy(control.target).add(V(3*Math.sin(theta)*Math.cos(pitch),3*Math.sin(pitch),3*Math.cos(theta)*Math.cos(pitch)))
       cam.zoom=lerp(tween.from,tween.zoom,k);cam.updateProjectionMatrix();need()
       if(t===1)tween=null
     }
@@ -234,7 +326,7 @@ export async function createScene(pick){
   }
   $('spin').onclick=()=>{tween=null;control.autoRotate=!control.autoRotate}
   function zoom(factor){
-    tween=null;cam.zoom=clamp(cam.zoom*factor,.53,7.5)
+    tween=null;cam.zoom=clamp(cam.zoom*factor,.28,13)
     cam.updateProjectionMatrix();need()
   }
   $('plus').onclick=()=>zoom(1.28)
@@ -247,5 +339,5 @@ export async function createScene(pick){
     if(['ArrowUp','ArrowDown','+','-'].includes(e.key))zoom(['ArrowUp','+'].includes(e.key)?1.2:1/1.2)
     if(d||['ArrowUp','ArrowDown'].includes(e.key))e.preventDefault()
   }
-  return {duration:clip.duration,propose,render,progress,setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {activate,get duration(){return traces[channel]?11:clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

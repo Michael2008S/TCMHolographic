@@ -1,0 +1,2243 @@
+{
+ "sha256": "7f75a33a69b02fcefcd77d8cdfae4e9c2ee0ee09467e194455772322537dce6c",
+ "groups": {
+  "heart": {
+   "offset": 0,
+   "vertices": 43290,
+   "indices": 233532,
+   "items": [
+    [
+     "FJ2417",
+     "FMA7247",
+     "Left anterior cusp of pulmonary valve",
+     708,
+     1272
+    ],
+    [
+     "FJ2418",
+     "FMA7265",
+     "Anterolateral head of lateral papillary muscle of left ventricle",
+     532,
+     816
+    ],
+    [
+     "FJ2419",
+     "FMA7260",
+     "Anterior papillary muscle of right ventricle",
+     580,
+     882
+    ],
+    [
+     "FJ2420",
+     "FMA7242",
+     "Anterior leaflet of mitral valve",
+     1370,
+     3060
+    ],
+    [
+     "FJ2421",
+     "FMA7238",
+     "Anterior leaflet of tricuspid valve",
+     1649,
+     3690
+    ],
+    [
+     "FJ2422",
+     "FMA9466",
+     "Cavity of left ventricle",
+     846,
+     1688
+    ],
+    [
+     "FJ2423",
+     "FMA9291",
+     "Cavity of right ventricle",
+     939,
+     1876
+    ],
+    [
+     "FJ2424",
+     "FMA11359",
+     "Cavity of right atrium",
+     1093,
+     2182
+    ],
+    [
+     "FJ2425",
+     "FMA9465",
+     "Cavity of left atrium",
+     587,
+     1064
+    ],
+    [
+     "FJ2426",
+     "FMA7254",
+     "Left posterior cusp of aortic valve",
+     526,
+     914
+    ],
+    [
+     "FJ2427",
+     "FMA7250",
+     "Posterior cusp of pulmonary valve",
+     573,
+     996
+    ],
+    [
+     "FJ2429",
+     "FMA7264",
+     "Lateral papillary muscle of left ventricle",
+     487,
+     780
+    ],
+    [
+     "FJ2430",
+     "FMA7261",
+     "Posterior papillary muscle of right ventricle",
+     484,
+     692
+    ],
+    [
+     "FJ2431",
+     "FMA7252",
+     "Right posterior cusp of aortic valve",
+     215,
+     316
+    ],
+    [
+     "FJ2432",
+     "FMA7243",
+     "Posterior leaflet of mitral valve",
+     1032,
+     2202
+    ],
+    [
+     "FJ2433",
+     "FMA7239",
+     "Posterior leaflet of tricuspid valve",
+     941,
+     2152
+    ],
+    [
+     "FJ2434",
+     "FMA7249",
+     "Right anterior cusp of pulmonary valve",
+     769,
+     1370
+    ],
+    [
+     "FJ2435",
+     "FMA7253",
+     "Anterior cusp of aortic valve",
+     508,
+     920
+    ],
+    [
+     "FJ2436",
+     "FMA7240",
+     "Septal leaflet of tricuspid valve",
+     880,
+     2004
+    ],
+    [
+     "FJ2437",
+     "FMA7262",
+     "Septal papillary muscle of right ventricle",
+     539,
+     844
+    ],
+    [
+     "FJ2438",
+     "FMA9531",
+     "Wall of left atrium",
+     3275,
+     6580
+    ],
+    [
+     "FJ2439",
+     "FMA9457",
+     "Wall of right atrium",
+     6858,
+     13810
+    ],
+    [
+     "FJ2631",
+     "FMA74912",
+     "Trunk of anterior interventricular branch of left coronary artery",
+     702,
+     1478
+    ],
+    [
+     "FJ2632",
+     "FMA3872",
+     "First right anterior branch of anterior interventricular branch of left coronary artery",
+     91,
+     108
+    ],
+    [
+     "FJ2633",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     318,
+     492
+    ],
+    [
+     "FJ2634",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     158,
+     196
+    ],
+    [
+     "FJ2635",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     495,
+     766
+    ],
+    [
+     "FJ2636",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     282,
+     420
+    ],
+    [
+     "FJ2637",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     144,
+     160
+    ],
+    [
+     "FJ2638",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     246,
+     290
+    ],
+    [
+     "FJ2639",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     122,
+     150
+    ],
+    [
+     "FJ2640",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     218,
+     260
+    ],
+    [
+     "FJ2641",
+     "FMA3876",
+     "Third right anterior branch of anterior interventricular branch of left coronary artery",
+     322,
+     442
+    ],
+    [
+     "FJ2642",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     525,
+     964
+    ],
+    [
+     "FJ2643",
+     "FMA3868",
+     "Conus branch of anterior interventricular branch of left coronary artery",
+     269,
+     478
+    ],
+    [
+     "FJ2644",
+     "FMA3868",
+     "Conus branch of anterior interventricular branch of left coronary artery",
+     193,
+     306
+    ],
+    [
+     "FJ2645",
+     "FMA3872",
+     "First right anterior branch of anterior interventricular branch of left coronary artery",
+     224,
+     318
+    ],
+    [
+     "FJ2646",
+     "FMA3874",
+     "Second right anterior branch of anterior interventricular branch of left coronary artery",
+     287,
+     470
+    ],
+    [
+     "FJ2647",
+     "FMA3876",
+     "Third right anterior branch of anterior interventricular branch of left coronary artery",
+     216,
+     306
+    ],
+    [
+     "FJ2648",
+     "FMA3860",
+     "Diagonal branch of anterior descending branch of left coronary artery",
+     203,
+     286
+    ],
+    [
+     "FJ2649",
+     "FMA3895",
+     "Circumflex branch of left coronary artery",
+     692,
+     1380
+    ],
+    [
+     "FJ2650",
+     "FMA3895",
+     "Circumflex branch of left coronary artery",
+     316,
+     396
+    ],
+    [
+     "FJ2651",
+     "FMA3895",
+     "Circumflex branch of left coronary artery",
+     395,
+     510
+    ],
+    [
+     "FJ2652",
+     "FMA3895",
+     "Circumflex branch of left coronary artery",
+     240,
+     308
+    ],
+    [
+     "FJ2653",
+     "FMA3895",
+     "Circumflex branch of left coronary artery",
+     232,
+     252
+    ],
+    [
+     "FJ2654",
+     "FMA3895",
+     "Circumflex branch of left coronary artery",
+     150,
+     172
+    ],
+    [
+     "FJ2655",
+     "FMA4706",
+     "Coronary sinus",
+     331,
+     624
+    ],
+    [
+     "FJ2656",
+     "FMA4707",
+     "Great cardiac vein",
+     434,
+     826
+    ],
+    [
+     "FJ2667",
+     "FMA3818",
+     "Marginal branch of right coronary artery",
+     267,
+     360
+    ],
+    [
+     "FJ2668",
+     "FMA3818",
+     "Marginal branch of right coronary artery",
+     176,
+     216
+    ],
+    [
+     "FJ2670",
+     "FMA3807",
+     "Right conus artery",
+     280,
+     442
+    ],
+    [
+     "FJ2671",
+     "FMA3815",
+     "First anterior ventricular branch of right coronary artery",
+     313,
+     478
+    ],
+    [
+     "FJ2672",
+     "FMA3818",
+     "Marginal branch of right coronary artery",
+     447,
+     742
+    ],
+    [
+     "FJ2673",
+     "FMA3815",
+     "First anterior ventricular branch of right coronary artery",
+     243,
+     338
+    ],
+    [
+     "FJ2674",
+     "FMA3818",
+     "Marginal branch of right coronary artery",
+     186,
+     284
+    ],
+    [
+     "FJ2675",
+     "FMA3818",
+     "Marginal branch of right coronary artery",
+     148,
+     200
+    ],
+    [
+     "FJ2676",
+     "FMA3807",
+     "Right conus artery",
+     233,
+     304
+    ],
+    [
+     "FJ2677",
+     "FMA3815",
+     "First anterior ventricular branch of right coronary artery",
+     198,
+     252
+    ],
+    [
+     "FJ2692",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     608,
+     930
+    ],
+    [
+     "FJ2693",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     480,
+     766
+    ],
+    [
+     "FJ2694",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     305,
+     424
+    ],
+    [
+     "FJ2695",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     163,
+     236
+    ],
+    [
+     "FJ2696",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     286,
+     336
+    ],
+    [
+     "FJ2697",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     188,
+     220
+    ],
+    [
+     "FJ2698",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     195,
+     200
+    ],
+    [
+     "FJ2699",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     126,
+     126
+    ],
+    [
+     "FJ2700",
+     "FMA3840",
+     "Posterior interventricular branch of right coronary artery",
+     197,
+     280
+    ],
+    [
+     "FJ2714",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     482,
+     794
+    ],
+    [
+     "FJ2715",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     185,
+     218
+    ],
+    [
+     "FJ2716",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     188,
+     232
+    ],
+    [
+     "FJ2717",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     259,
+     340
+    ],
+    [
+     "FJ2718",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     139,
+     186
+    ],
+    [
+     "FJ2719",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     299,
+     380
+    ],
+    [
+     "FJ2720",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     233,
+     320
+    ],
+    [
+     "FJ2721",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     198,
+     256
+    ],
+    [
+     "FJ2722",
+     "FMA3837",
+     "First posterior ventricular branch of right coronary artery",
+     244,
+     320
+    ],
+    [
+     "FJ2723",
+     "FMA3802",
+     "Trunk of right coronary artery",
+     986,
+     2056
+    ],
+    [
+     "FJ2724",
+     "FMA4714",
+     "Small cardiac vein",
+     294,
+     570
+    ],
+    [
+     "FJ2727",
+     "FMA4716",
+     "Right marginal vein",
+     627,
+     970
+    ],
+    [
+     "FJ2728",
+     "FMA4716",
+     "Right marginal vein",
+     190,
+     282
+    ],
+    [
+     "FJ2729",
+     "FMA4716",
+     "Right marginal vein",
+     156,
+     222
+    ],
+    [
+     "FJ2731",
+     "FMA4714",
+     "Small cardiac vein",
+     454,
+     892
+    ],
+    [
+     "FJ2737",
+     "FMA3855",
+     "Trunk of left coronary artery",
+     121,
+     204
+    ]
+   ],
+   "facesOffset": 259740
+  },
+  "liver": {
+   "offset": 1193868,
+   "vertices": 20011,
+   "indices": 122286,
+   "items": [
+    [
+     "FJ2409",
+     "FMA15745",
+     "Hepatovenous segment VII",
+     2054,
+     4130
+    ],
+    [
+     "FJ2816",
+     "FMA13365",
+     "Caudate lobe of liver",
+     958,
+     1946
+    ],
+    [
+     "FJ2818",
+     "FMA15739",
+     "Hepatovenous segment II",
+     2415,
+     4916
+    ],
+    [
+     "FJ2819",
+     "FMA15741",
+     "Hepatovenous segment III",
+     1769,
+     3596
+    ],
+    [
+     "FJ2820",
+     "FMA15742",
+     "Hepatovenous segment IV",
+     2626,
+     5392
+    ],
+    [
+     "FJ2821",
+     "FMA15743",
+     "Hepatovenous segment V",
+     1543,
+     3162
+    ],
+    [
+     "FJ2822",
+     "FMA15744",
+     "Hepatovenous segment VI",
+     2746,
+     5606
+    ],
+    [
+     "FJ2823",
+     "FMA15746",
+     "Hepatovenous segment VIII",
+     2707,
+     5524
+    ],
+    [
+     "FJ2824",
+     "FMA15746",
+     "Hepatovenous segment VIII",
+     3193,
+     6490
+    ]
+   ],
+   "facesOffset": 1313936
+  },
+  "pancreas": {
+   "offset": 1803080,
+   "vertices": 2060,
+   "indices": 12384,
+   "items": [
+    [
+     "FJ1895",
+     "FMA7198",
+     "Pancreas",
+     2060,
+     4128
+    ]
+   ],
+   "facesOffset": 1815440
+  },
+  "small": {
+   "offset": 1864976,
+   "vertices": 8566,
+   "indices": 48000,
+   "items": [
+    [
+     "FJ2573",
+     "FMA7206",
+     "Duodenum",
+     903,
+     1802
+    ],
+    [
+     "FJ2574",
+     "FMA14964",
+     "Proximal part of ileum",
+     197,
+     380
+    ],
+    [
+     "FJ2575",
+     "FMA14964",
+     "Proximal part of ileum",
+     144,
+     276
+    ],
+    [
+     "FJ2576",
+     "FMA14965",
+     "Middle part of ileum",
+     94,
+     172
+    ],
+    [
+     "FJ2577",
+     "FMA14965",
+     "Middle part of ileum",
+     174,
+     314
+    ],
+    [
+     "FJ2578",
+     "FMA14965",
+     "Middle part of ileum",
+     161,
+     292
+    ],
+    [
+     "FJ2579",
+     "FMA14965",
+     "Middle part of ileum",
+     150,
+     280
+    ],
+    [
+     "FJ2580",
+     "FMA14965",
+     "Middle part of ileum",
+     176,
+     344
+    ],
+    [
+     "FJ2581",
+     "FMA14965",
+     "Middle part of ileum",
+     118,
+     198
+    ],
+    [
+     "FJ2582",
+     "FMA14965",
+     "Middle part of ileum",
+     114,
+     212
+    ],
+    [
+     "FJ2583",
+     "FMA14965",
+     "Middle part of ileum",
+     102,
+     198
+    ],
+    [
+     "FJ2584",
+     "FMA14965",
+     "Middle part of ileum",
+     116,
+     228
+    ],
+    [
+     "FJ2585",
+     "FMA14964",
+     "Proximal part of ileum",
+     158,
+     288
+    ],
+    [
+     "FJ2586",
+     "FMA14965",
+     "Middle part of ileum",
+     143,
+     264
+    ],
+    [
+     "FJ2587",
+     "FMA14966",
+     "Distal part of ileum",
+     117,
+     228
+    ],
+    [
+     "FJ2588",
+     "FMA14966",
+     "Distal part of ileum",
+     142,
+     266
+    ],
+    [
+     "FJ2589",
+     "FMA14966",
+     "Distal part of ileum",
+     168,
+     326
+    ],
+    [
+     "FJ2590",
+     "FMA14966",
+     "Distal part of ileum",
+     97,
+     184
+    ],
+    [
+     "FJ2591",
+     "FMA14966",
+     "Distal part of ileum",
+     118,
+     226
+    ],
+    [
+     "FJ2592",
+     "FMA14966",
+     "Distal part of ileum",
+     129,
+     236
+    ],
+    [
+     "FJ2593",
+     "FMA14966",
+     "Distal part of ileum",
+     134,
+     262
+    ],
+    [
+     "FJ2594",
+     "FMA14966",
+     "Distal part of ileum",
+     113,
+     220
+    ],
+    [
+     "FJ2595",
+     "FMA14966",
+     "Distal part of ileum",
+     139,
+     258
+    ],
+    [
+     "FJ2596",
+     "FMA14964",
+     "Proximal part of ileum",
+     135,
+     226
+    ],
+    [
+     "FJ2597",
+     "FMA14966",
+     "Distal part of ileum",
+     106,
+     202
+    ],
+    [
+     "FJ2598",
+     "FMA14966",
+     "Distal part of ileum",
+     129,
+     246
+    ],
+    [
+     "FJ2599",
+     "FMA11338",
+     "Ileocecal junction",
+     156,
+     288
+    ],
+    [
+     "FJ2600",
+     "FMA14964",
+     "Proximal part of ileum",
+     136,
+     256
+    ],
+    [
+     "FJ2601",
+     "FMA14964",
+     "Proximal part of ileum",
+     125,
+     208
+    ],
+    [
+     "FJ2602",
+     "FMA14964",
+     "Proximal part of ileum",
+     139,
+     270
+    ],
+    [
+     "FJ2603",
+     "FMA14964",
+     "Proximal part of ileum",
+     154,
+     294
+    ],
+    [
+     "FJ2604",
+     "FMA14964",
+     "Proximal part of ileum",
+     114,
+     198
+    ],
+    [
+     "FJ2605",
+     "FMA14964",
+     "Proximal part of ileum",
+     177,
+     332
+    ],
+    [
+     "FJ2606",
+     "FMA16981",
+     "Proximal part of jejunum",
+     207,
+     320
+    ],
+    [
+     "FJ2607",
+     "FMA16982",
+     "Middle part of jejunum",
+     127,
+     240
+    ],
+    [
+     "FJ2608",
+     "FMA16982",
+     "Middle part of jejunum",
+     133,
+     262
+    ],
+    [
+     "FJ2609",
+     "FMA16982",
+     "Middle part of jejunum",
+     98,
+     192
+    ],
+    [
+     "FJ2610",
+     "FMA16982",
+     "Middle part of jejunum",
+     156,
+     296
+    ],
+    [
+     "FJ2611",
+     "FMA16983",
+     "Distal part of jejunum",
+     123,
+     226
+    ],
+    [
+     "FJ2612",
+     "FMA16983",
+     "Distal part of jejunum",
+     134,
+     248
+    ],
+    [
+     "FJ2613",
+     "FMA16983",
+     "Distal part of jejunum",
+     91,
+     176
+    ],
+    [
+     "FJ2614",
+     "FMA16983",
+     "Distal part of jejunum",
+     120,
+     232
+    ],
+    [
+     "FJ2615",
+     "FMA16983",
+     "Distal part of jejunum",
+     147,
+     264
+    ],
+    [
+     "FJ2616",
+     "FMA16983",
+     "Distal part of jejunum",
+     233,
+     444
+    ],
+    [
+     "FJ2617",
+     "FMA16981",
+     "Proximal part of jejunum",
+     135,
+     234
+    ],
+    [
+     "FJ2618",
+     "FMA16983",
+     "Distal part of jejunum",
+     117,
+     222
+    ],
+    [
+     "FJ2619",
+     "FMA16983",
+     "Distal part of jejunum",
+     142,
+     260
+    ],
+    [
+     "FJ2620",
+     "FMA16983",
+     "Distal part of jejunum",
+     154,
+     284
+    ],
+    [
+     "FJ2621",
+     "FMA16983",
+     "Distal part of jejunum",
+     278,
+     500
+    ],
+    [
+     "FJ2622",
+     "FMA16981",
+     "Proximal part of jejunum",
+     99,
+     160
+    ],
+    [
+     "FJ2623",
+     "FMA16981",
+     "Proximal part of jejunum",
+     206,
+     386
+    ],
+    [
+     "FJ2624",
+     "FMA16981",
+     "Proximal part of jejunum",
+     94,
+     172
+    ],
+    [
+     "FJ2625",
+     "FMA16981",
+     "Proximal part of jejunum",
+     79,
+     152
+    ],
+    [
+     "FJ2626",
+     "FMA16981",
+     "Proximal part of jejunum",
+     188,
+     330
+    ],
+    [
+     "FJ2627",
+     "FMA16981",
+     "Proximal part of jejunum",
+     99,
+     190
+    ],
+    [
+     "FJ2628",
+     "FMA16982",
+     "Middle part of jejunum",
+     128,
+     236
+    ]
+   ],
+   "facesOffset": 1916372
+  },
+  "colon": {
+   "offset": 2108372,
+   "vertices": 12216,
+   "indices": 75846,
+   "items": [
+    [
+     "FJ2566",
+     "FMA14545",
+     "Ascending colon",
+     1552,
+     3100
+    ],
+    [
+     "FJ2567",
+     "FMA14547",
+     "Descending colon",
+     2588,
+     5176
+    ],
+    [
+     "FJ2568",
+     "FMA15044",
+     "Taenia libera",
+     1710,
+     3706
+    ],
+    [
+     "FJ2569",
+     "FMA15042",
+     "Taenia mesocolica",
+     1528,
+     3220
+    ],
+    [
+     "FJ2570",
+     "FMA15043",
+     "Taenia omentalis",
+     2099,
+     4626
+    ],
+    [
+     "FJ2571",
+     "FMA14544",
+     "Rectum",
+     971,
+     1942
+    ],
+    [
+     "FJ2572",
+     "FMA14546",
+     "Transverse colon",
+     1612,
+     3224
+    ],
+    [
+     "FJ2599",
+     "FMA11338",
+     "Ileocecal junction",
+     156,
+     288
+    ]
+   ],
+   "facesOffset": 2181668
+  },
+  "gall": {
+   "offset": 2485052,
+   "vertices": 888,
+   "indices": 5340,
+   "items": [
+    [
+     "FJ2817",
+     "FMA7202",
+     "Gallbladder",
+     888,
+     1780
+    ]
+   ],
+   "facesOffset": 2490380
+  },
+  "kidneys": {
+   "offset": 2511740,
+   "vertices": 2453,
+   "indices": 14694,
+   "items": [
+    [
+     "FJ3145",
+     "FMA7205",
+     "Left kidney",
+     1385,
+     2766
+    ],
+    [
+     "FJ3147",
+     "FMA7204",
+     "Right kidney",
+     1068,
+     2132
+    ]
+   ],
+   "facesOffset": 2526460
+  },
+  "bladder": {
+   "offset": 2585236,
+   "vertices": 127,
+   "indices": 678,
+   "items": [
+    [
+     "FJ3149",
+     "FMA15900",
+     "Urinary bladder",
+     127,
+     226
+    ]
+   ],
+   "facesOffset": 2586000
+  },
+  "brain": {
+   "offset": 2588712,
+   "vertices": 66899,
+   "indices": 403524,
+   "items": [
+    [
+     "FJ1732",
+     "FMA72670",
+     "Left angular gyrus",
+     1172,
+     2364
+    ],
+    [
+     "FJ1733",
+     "FMA72669",
+     "Right angular gyrus",
+     1164,
+     2346
+    ],
+    [
+     "FJ1738",
+     "FMA78467",
+     "Cerebral aqueduct",
+     310,
+     518
+    ],
+    [
+     "FJ1739",
+     "FMA72718",
+     "Left cingulate gyrus",
+     855,
+     1714
+    ],
+    [
+     "FJ1740",
+     "FMA72717",
+     "Right cingulate gyrus",
+     874,
+     1752
+    ],
+    [
+     "FJ1743",
+     "FMA62032",
+     "Habenula",
+     283,
+     384
+    ],
+    [
+     "FJ1744",
+     "FMA72658",
+     "Left inferior frontal gyrus",
+     1147,
+     2312
+    ],
+    [
+     "FJ1745",
+     "FMA72657",
+     "Right inferior frontal gyrus",
+     1111,
+     2240
+    ],
+    [
+     "FJ1746",
+     "FMA72688",
+     "Left inferior temporal gyrus",
+     933,
+     1880
+    ],
+    [
+     "FJ1747",
+     "FMA72687",
+     "Right inferior temporal gyrus",
+     954,
+     1916
+    ],
+    [
+     "FJ1748",
+     "FMA72978",
+     "Left insula",
+     767,
+     1554
+    ],
+    [
+     "FJ1749",
+     "FMA72977",
+     "Right insula",
+     783,
+     1576
+    ],
+    [
+     "FJ1750",
+     "FMA72907",
+     "Left internal capsule",
+     1305,
+     2726
+    ],
+    [
+     "FJ1751",
+     "FMA72906",
+     "Right internal capsule",
+     1325,
+     2792
+    ],
+    [
+     "FJ1758",
+     "FMA260794",
+     "White matter of left cerebral hemisphere",
+     7952,
+     16096
+    ],
+    [
+     "FJ1759",
+     "FMA72714",
+     "Left hippocampus",
+     492,
+     980
+    ],
+    [
+     "FJ1760",
+     "FMA62008",
+     "Hypothalamus",
+     214,
+     446
+    ],
+    [
+     "FJ1762",
+     "FMA73435",
+     "Left inferior colliculus",
+     81,
+     156
+    ],
+    [
+     "FJ1769",
+     "FMA62004",
+     "Medulla oblongata",
+     640,
+     1354
+    ],
+    [
+     "FJ1770",
+     "FMA61993",
+     "Midbrain",
+     397,
+     830
+    ],
+    [
+     "FJ1775",
+     "FMA67943",
+     "Pons",
+     888,
+     1942
+    ],
+    [
+     "FJ1779",
+     "FMA73423",
+     "Left superior colliculus",
+     93,
+     180
+    ],
+    [
+     "FJ1780",
+     "FMA62327",
+     "Tuber cinereum",
+     627,
+     804
+    ],
+    [
+     "FJ1781",
+     "FMA67944",
+     "Cerebellum",
+     3042,
+     6430
+    ],
+    [
+     "FJ1783",
+     "FMA72690",
+     "Left fusiform gyrus",
+     540,
+     1082
+    ],
+    [
+     "FJ1784",
+     "FMA72689",
+     "Right fusiform gyrus",
+     541,
+     1086
+    ],
+    [
+     "FJ1785",
+     "FMA72706",
+     "Left parahippocampal gyrus",
+     435,
+     740
+    ],
+    [
+     "FJ1786",
+     "FMA72705",
+     "Right parahippocampal gyrus",
+     482,
+     882
+    ],
+    [
+     "FJ1787",
+     "FMA72656",
+     "Left middle frontal gyrus",
+     1184,
+     2380
+    ],
+    [
+     "FJ1788",
+     "FMA72655",
+     "Right middle frontal gyrus",
+     1142,
+     2294
+    ],
+    [
+     "FJ1789",
+     "FMA72686",
+     "Left middle temporal gyrus",
+     974,
+     1952
+    ],
+    [
+     "FJ1790",
+     "FMA72685",
+     "Right middle temporal gyrus",
+     957,
+     1928
+    ],
+    [
+     "FJ1791",
+     "FMA72976",
+     "Left occipital lobe",
+     1407,
+     2834
+    ],
+    [
+     "FJ1792",
+     "FMA72975",
+     "Right occipital lobe",
+     1423,
+     2862
+    ],
+    [
+     "FJ1795",
+     "FMA62033",
+     "Pineal body",
+     292,
+     580
+    ],
+    [
+     "FJ1797",
+     "FMA72666",
+     "Left postcentral gyrus",
+     1314,
+     2640
+    ],
+    [
+     "FJ1798",
+     "FMA72665",
+     "Right postcentral gyrus",
+     1332,
+     2670
+    ],
+    [
+     "FJ1800",
+     "FMA72662",
+     "Left precentral gyrus",
+     1439,
+     2898
+    ],
+    [
+     "FJ1801",
+     "FMA72661",
+     "Right precentral gyrus",
+     1479,
+     2978
+    ],
+    [
+     "FJ1806",
+     "FMA260791",
+     "White matter of right cerebral hemisphere",
+     8183,
+     16578
+    ],
+    [
+     "FJ1807",
+     "FMA72713",
+     "Right hippocampus",
+     515,
+     1020
+    ],
+    [
+     "FJ1808",
+     "FMA62008",
+     "Hypothalamus",
+     196,
+     408
+    ],
+    [
+     "FJ1810",
+     "FMA73434",
+     "Right inferior colliculus",
+     104,
+     204
+    ],
+    [
+     "FJ1817",
+     "FMA61993",
+     "Midbrain",
+     389,
+     818
+    ],
+    [
+     "FJ1822",
+     "FMA67943",
+     "Pons",
+     900,
+     1976
+    ],
+    [
+     "FJ1826",
+     "FMA73422",
+     "Right superior colliculus",
+     91,
+     176
+    ],
+    [
+     "FJ1828",
+     "FMA62327",
+     "Tuber cinereum",
+     715,
+     802
+    ],
+    [
+     "FJ1830",
+     "FMA67944",
+     "Cerebellum",
+     3042,
+     6406
+    ],
+    [
+     "FJ1831",
+     "FMA62004",
+     "Medulla oblongata",
+     579,
+     1242
+    ],
+    [
+     "FJ1833",
+     "FMA72654",
+     "Left superior frontal gyrus",
+     2399,
+     4826
+    ],
+    [
+     "FJ1834",
+     "FMA72653",
+     "Right superior frontal gyrus",
+     2410,
+     4826
+    ],
+    [
+     "FJ1835",
+     "FMA72672",
+     "Left superior parietal lobule",
+     1746,
+     3522
+    ],
+    [
+     "FJ1836",
+     "FMA72671",
+     "Right superior parietal lobule",
+     1784,
+     3604
+    ],
+    [
+     "FJ1841",
+     "FMA72668",
+     "Left supramarginal gyrus",
+     745,
+     1496
+    ],
+    [
+     "FJ1842",
+     "FMA72667",
+     "Right supramarginal gyrus",
+     751,
+     1506
+    ]
+   ],
+   "facesOffset": 2990108
+  },
+  "spleen": {
+   "offset": 4604204,
+   "vertices": 689,
+   "indices": 3990,
+   "items": [
+    [
+     "FJ2561",
+     "FMA7196",
+     "Spleen",
+     689,
+     1330
+    ]
+   ],
+   "facesOffset": 4608340
+  },
+  "nerves": {
+   "offset": 4624300,
+   "vertices": 10054,
+   "indices": 57870,
+   "items": [
+    [
+     "FJ1312",
+     "FMA52623",
+     "Left ophthalmic nerve",
+     890,
+     1776
+    ],
+    [
+     "FJ1313",
+     "FMA50878",
+     "Left optic nerve",
+     1027,
+     1860
+    ],
+    [
+     "FJ1330",
+     "FMA50882",
+     "Left trochlear nerve",
+     1399,
+     2720
+    ],
+    [
+     "FJ1363",
+     "FMA52622",
+     "Right ophthalmic nerve",
+     890,
+     1776
+    ],
+    [
+     "FJ1364",
+     "FMA50875",
+     "Right optic nerve",
+     1041,
+     1858
+    ],
+    [
+     "FJ1381",
+     "FMA50881",
+     "Right trochlear nerve",
+     1405,
+     2758
+    ],
+    [
+     "FJ1771",
+     "FMA62045",
+     "Optic chiasm",
+     457,
+     898
+    ],
+    [
+     "FJ1772",
+     "FMA50878",
+     "Left optic nerve",
+     1251,
+     2376
+    ],
+    [
+     "FJ1818",
+     "FMA62045",
+     "Optic chiasm",
+     452,
+     890
+    ],
+    [
+     "FJ1819",
+     "FMA50875",
+     "Right optic nerve",
+     1242,
+     2378
+    ]
+   ],
+   "facesOffset": 4684624
+  },
+  "diaphragm": {
+   "offset": 4916104,
+   "vertices": 27914,
+   "indices": 168096,
+   "items": [
+    [
+     "FJ3131",
+     "FMA13295",
+     "Diaphragm",
+     27914,
+     56032
+    ]
+   ],
+   "facesOffset": 5083588
+  },
+  "torso": {
+   "offset": 5755972,
+   "vertices": 79692,
+   "indices": 501318,
+   "items": [
+    [
+     "FJ1446",
+     "FMA45874",
+     "Abdominal part of right pectoralis major",
+     700,
+     1394
+    ],
+    [
+     "FJ1446M",
+     "FMA45875",
+     "Abdominal part of left pectoralis major",
+     700,
+     1394
+    ],
+    [
+     "FJ1452",
+     "FMA13336",
+     "Right external oblique",
+     31796,
+     66978
+    ],
+    [
+     "FJ1452M",
+     "FMA13337",
+     "Left external oblique",
+     31794,
+     66976
+    ],
+    [
+     "FJ1464",
+     "FMA79979",
+     "Sternocostal part of right pectoralis major",
+     2978,
+     5960
+    ],
+    [
+     "FJ1464M",
+     "FMA79980",
+     "Sternocostal part of left pectoralis major",
+     2974,
+     5954
+    ],
+    [
+     "FJ1554",
+     "FMA33584",
+     "Transverse part of right trapezius",
+     1591,
+     3256
+    ],
+    [
+     "FJ1554M",
+     "FMA33585",
+     "Transverse part of left trapezius",
+     1592,
+     3262
+    ],
+    [
+     "FJ1573",
+     "FMA13409",
+     "Left sternocleidomastoid",
+     2805,
+     5988
+    ],
+    [
+     "FJ1595",
+     "FMA13408",
+     "Right sternocleidomastoid",
+     2762,
+     5944
+    ]
+   ],
+   "facesOffset": 6234124
+  },
+  "upper": {
+   "offset": 8239396,
+   "vertices": 12350,
+   "indices": 72498,
+   "items": [
+    [
+     "FJ1467",
+     "FMA34682",
+     "Acromial part of right deltoid",
+     478,
+     958
+    ],
+    [
+     "FJ1467M",
+     "FMA34683",
+     "Acromial part of left deltoid",
+     478,
+     958
+    ],
+    [
+     "FJ1468",
+     "FMA34680",
+     "Clavicular part of right deltoid",
+     623,
+     1294
+    ],
+    [
+     "FJ1468M",
+     "FMA34681",
+     "Clavicular part of left deltoid",
+     623,
+     1292
+    ],
+    [
+     "FJ1477",
+     "FMA37697",
+     "Lateral head of right triceps brachii",
+     1057,
+     2128
+    ],
+    [
+     "FJ1477M",
+     "FMA37698",
+     "Lateral head of left triceps brachii",
+     1059,
+     2134
+    ],
+    [
+     "FJ1478",
+     "FMA37686",
+     "Long head of right biceps brachii",
+     603,
+     1216
+    ],
+    [
+     "FJ1478M",
+     "FMA37687",
+     "Long head of left biceps brachii",
+     602,
+     1214
+    ],
+    [
+     "FJ1479",
+     "FMA37699",
+     "Long head of right triceps brachii",
+     691,
+     1396
+    ],
+    [
+     "FJ1479M",
+     "FMA37700",
+     "Long head of left triceps brachii",
+     691,
+     1396
+    ],
+    [
+     "FJ1480",
+     "FMA37695",
+     "Medial head of right triceps brachii",
+     620,
+     832
+    ],
+    [
+     "FJ1480M",
+     "FMA37696",
+     "Medial head of left triceps brachii",
+     617,
+     832
+    ],
+    [
+     "FJ1486",
+     "FMA37668",
+     "Right brachialis",
+     727,
+     1470
+    ],
+    [
+     "FJ1486M",
+     "FMA37669",
+     "Left brachialis",
+     727,
+     1470
+    ],
+    [
+     "FJ1512",
+     "FMA37684",
+     "Short head of right biceps brachii",
+     675,
+     1384
+    ],
+    [
+     "FJ1512M",
+     "FMA37685",
+     "Short head of left biceps brachii",
+     676,
+     1386
+    ],
+    [
+     "FJ1513",
+     "FMA34684",
+     "Spinal part of right deltoid",
+     702,
+     1404
+    ],
+    [
+     "FJ1513M",
+     "FMA34685",
+     "Spinal part of left deltoid",
+     701,
+     1402
+    ]
+   ],
+   "facesOffset": 8313496
+  },
+  "lower": {
+   "offset": 8603488,
+   "vertices": 27415,
+   "indices": 165648,
+   "items": [
+    [
+     "FJ1394",
+     "FMA45960",
+     "Lateral head of right gastrocnemius",
+     1384,
+     2776
+    ],
+    [
+     "FJ1394M",
+     "FMA45961",
+     "Lateral head of left gastrocnemius",
+     1384,
+     2776
+    ],
+    [
+     "FJ1397",
+     "FMA45957",
+     "Medial head of right gastrocnemius",
+     1711,
+     3456
+    ],
+    [
+     "FJ1397M",
+     "FMA45958",
+     "Medial head of left gastrocnemius",
+     1712,
+     3458
+    ],
+    [
+     "FJ1418",
+     "FMA22328",
+     "Right gluteus maximus",
+     996,
+     1986
+    ],
+    [
+     "FJ1418M",
+     "FMA22329",
+     "Left gluteus maximus",
+     996,
+     1986
+    ],
+    [
+     "FJ1433",
+     "FMA38928",
+     "Right rectus femoris",
+     2492,
+     5036
+    ],
+    [
+     "FJ1433M",
+     "FMA38929",
+     "Left rectus femoris",
+     2492,
+     5036
+    ],
+    [
+     "FJ1434",
+     "FMA22354",
+     "Right sartorius",
+     1280,
+     2602
+    ],
+    [
+     "FJ1434M",
+     "FMA22355",
+     "Left sartorius",
+     1281,
+     2602
+    ],
+    [
+     "FJ1439",
+     "FMA22544",
+     "Right tibialis anterior",
+     955,
+     1900
+    ],
+    [
+     "FJ1439M",
+     "FMA22545",
+     "Left tibialis anterior",
+     955,
+     1900
+    ],
+    [
+     "FJ1442",
+     "FMA38930",
+     "Right vastus lateralis",
+     2955,
+     5964
+    ],
+    [
+     "FJ1442M",
+     "FMA38931",
+     "Left vastus lateralis",
+     2956,
+     5966
+    ],
+    [
+     "FJ1443",
+     "FMA38932",
+     "Right vastus medialis",
+     1933,
+     3886
+    ],
+    [
+     "FJ1443M",
+     "FMA38933",
+     "Left vastus medialis",
+     1933,
+     3886
+    ]
+   ],
+   "facesOffset": 8767980
+  },
+  "pelvis": {
+   "offset": 9430572,
+   "vertices": 21006,
+   "indices": 128766,
+   "items": [
+    [
+     "FJ3152",
+     "FMA16586",
+     "Right hip bone",
+     1120,
+     2246
+    ],
+    [
+     "FJ3157",
+     "FMA13072",
+     "First lumbar vertebra",
+     980,
+     1976
+    ],
+    [
+     "FJ3159",
+     "FMA13073",
+     "Second lumbar vertebra",
+     997,
+     2032
+    ],
+    [
+     "FJ3162",
+     "FMA13074",
+     "Third lumbar vertebra",
+     1007,
+     2044
+    ],
+    [
+     "FJ3165",
+     "FMA13075",
+     "Fourth lumbar vertebra",
+     1069,
+     2174
+    ],
+    [
+     "FJ3168",
+     "FMA13076",
+     "Fifth lumbar vertebra",
+     1240,
+     2506
+    ],
+    [
+     "FJ3279",
+     "FMA13396",
+     "Left scapula",
+     5164,
+     10662
+    ],
+    [
+     "FJ3288",
+     "FMA16587",
+     "Left hip bone",
+     1099,
+     2200
+    ],
+    [
+     "FJ3384",
+     "FMA13395",
+     "Right scapula",
+     5040,
+     10412
+    ],
+    [
+     "FJ3393",
+     "FMA16202",
+     "Sacrum",
+     3290,
+     6670
+    ]
+   ],
+   "facesOffset": 9556608
+  },
+  "arms": {
+   "offset": 10071672,
+   "vertices": 4948,
+   "indices": 28104,
+   "items": [
+    [
+     "FJ3262",
+     "FMA23131",
+     "Left humerus",
+     1617,
+     3242
+    ],
+    [
+     "FJ3277",
+     "FMA23465",
+     "Left radius",
+     368,
+     632
+    ],
+    [
+     "FJ3286",
+     "FMA23468",
+     "Left ulna",
+     496,
+     824
+    ],
+    [
+     "FJ3349",
+     "FMA23464",
+     "Right radius",
+     388,
+     672
+    ],
+    [
+     "FJ3368",
+     "FMA23130",
+     "Right humerus",
+     1579,
+     3164
+    ],
+    [
+     "FJ3391",
+     "FMA23467",
+     "Right ulna",
+     500,
+     834
+    ]
+   ],
+   "facesOffset": 10101360
+  },
+  "legs": {
+   "offset": 10213776,
+   "vertices": 6273,
+   "indices": 37068,
+   "items": [
+    [
+     "FJ3259",
+     "FMA24475",
+     "Left femur",
+     1576,
+     3148
+    ],
+    [
+     "FJ3260",
+     "FMA24481",
+     "Left fibula",
+     577,
+     1124
+    ],
+    [
+     "FJ3275",
+     "FMA24487",
+     "Left patella",
+     180,
+     310
+    ],
+    [
+     "FJ3282",
+     "FMA24478",
+     "Left tibia",
+     828,
+     1652
+    ],
+    [
+     "FJ3365",
+     "FMA24474",
+     "Right femur",
+     1531,
+     3058
+    ],
+    [
+     "FJ3366",
+     "FMA24480",
+     "Right fibula",
+     593,
+     1142
+    ],
+    [
+     "FJ3381",
+     "FMA24486",
+     "Right patella",
+     178,
+     306
+    ],
+    [
+     "FJ3387",
+     "FMA24477",
+     "Right tibia",
+     810,
+     1616
+    ]
+   ],
+   "facesOffset": 10251416
+  },
+  "lungs": {
+   "offset": 10399688,
+   "vertices": 6016,
+   "indices": 35328,
+   "items": [
+    [
+     "sketch-1",
+     "schematic",
+     "Estimated lung outline",
+     3008,
+     5888
+    ],
+    [
+     "sketch--1",
+     "schematic",
+     "Estimated lung outline",
+     3008,
+     5888
+    ]
+   ],
+   "facesOffset": 10435784
+  }
+ }
+}
