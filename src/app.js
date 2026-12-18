@@ -355,7 +355,10 @@ function toggleLayers(on){
 $('layerBtn').onclick=()=>toggleLayers($('layers').hidden)
 $('layers').onchange=e=>{if(e.target.dataset.layer){layers[e.target.dataset.layer]=e.target.checked;sync()}}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.layerHost'))toggleLayers(false)})
-function sync(reframe=false){visual?.update(card.action,point,side,layers,reframe)}
+function sync(reframe=false){
+  layers.diagrams=sandbox.diagrams
+  visual?.update(card.action,point,side,layers,reframe)
+}
 function head(title,sub){
   const i=card.topic<0?4:card.topic
   $('headline').textContent=title||course.topics[i][0]
@@ -490,7 +493,7 @@ function setPlaying(on){
 function seek(value,align=false){
   time=value
   layers.blend=sandbox.blend
-  if(sandbox.active)sandbox.align(time)
+  if(sandbox.active){layers.diagrams=sandbox.diagrams;sandbox.align(time)}
   visual?.setTime(value)
   $('seek').value=Math.round(value*1000);$('progress').style.width=(value*100)+'%'
   if(card.action==='route'&&visual){
@@ -1021,7 +1024,11 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
 })
-const sandbox=lab({run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},seek,stop:()=>setPlaying(false)})
+const sandbox=lab({
+  run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},
+  select:id=>{layers.caseId=id;paintCase();sync()},
+  seek,stop:()=>setPlaying(false),dialog
+})
 const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],

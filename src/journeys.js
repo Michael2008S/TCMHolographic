@@ -13,7 +13,7 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
    let html=''
    if(key==='classic')html=readingList()
    if(key==='lab'){
-     html='<h3>同一进度，对照两条解释</h3><p>选一条主线，再选一条对照线。拖动推演进度，看经审核前的教学图如何分步表达传统理论。推演不计算病情或疗效。</p>'+
+     html='<h3>同一进度，对照两条解释</h3><p>选择主线，左右两个模型会同时出现。转动人体或拖动进度，比较传统理论中不同的联系。示意待复核，不能推断病情或疗效。</p>'+
        '<div id="verses">'+Object.entries(lessons).map(([id,l])=>'<button data-lab="'+id+'"><small>'+l.steps[0][0]+'</small><b>'+l.title+'</b></button>').join('')+'</div>'
    }
    if(key==='clock')html=clockPage()

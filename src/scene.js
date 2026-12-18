@@ -159,6 +159,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       return frameBox(bounds)
     }
     if(mode==='simulation'){
+      if(layers.diagrams)return frameBox(new T.Box3(V(-.35,.077,-.12),V(.35,.557,.18)))
       const y={heartSpleen:.34,heartCase:.32,liverCase:.3,reverse:.409,fireCase:.384,yangCase:.245,stomachCase:.367}[layers.caseId]
       return frameBox(new T.Box3(V(-.225,y-.249,-.1),V(.225,y+.249,.2)))
     }
@@ -525,6 +526,30 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     cam.updateProjectionMatrix()
     need()
   }
+  // Render straight into two clipped viewports. Both eyes derive from the
+  // same orbit controller, in the same reference frame and at equal scale.
+  const half=cam.clone()
+  function compare(){
+    const mid=Math.floor(w/2)
+    half.copy(cam)
+    half.left=cam.left/2;half.right=cam.right/2
+    half.updateProjectionMatrix()
+    renderer.setScissorTest(true)
+    try{
+      for(const [i,diagram] of layers.diagrams.entries()){
+        const x=i?mid:0,width=i?w-mid:mid
+        renderer.setScissor(x,0,width,h);renderer.setViewport(x,0,width,h)
+        organs.update('simulation',diagram)
+        simulate('simulation',diagram,time)
+        renderer.render(scene,half)
+      }
+    }finally{
+      renderer.setScissorTest(false)
+      renderer.setViewport(0,0,w,h)
+      organs.update('simulation',layers)
+      simulate('simulation',layers,time)
+    }
+  }
   function render(now,hold=false){
     if(plateBox&&organs.plate.tick(now))need(false)
     if(live&&!hold&&!paused&&!document.hidden&&now-lastPulse>=32){
@@ -552,7 +577,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(dirty){
       cam.updateMatrixWorld();scene.updateMatrixWorld()
       if(relabel)layout()
-      renderer.render(scene,cam)
+      if(mode==='simulation'&&layers.diagrams)compare()
+      else renderer.render(scene,cam)
       dirty=false;relabel=false
     }
     if($('spin').getAttribute('aria-pressed')!==String(control.autoRotate))$('spin').setAttribute('aria-pressed',String(control.autoRotate))

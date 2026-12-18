@@ -478,3 +478,22 @@ body:not(.focusViewer) #linkFocus{display:none}
 .relatedNotes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .relatedNotes button{font-size:14px;min-height:48px;border-radius:10px;background:#16313b;color:#ffda9b}
 @media(max-width:820px){#reading{padding:10px}#reading h3{margin:1px 0 5px;font-size:20px}.hasSheet #info:has(#reading:not([hidden])){padding-top:2px}}
+
+#labViews{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:start;padding-top:18px;pointer-events:none}
+#labViews:before{content:'';position:absolute;inset:0 auto 5% 50%;width:1px;background:linear-gradient(transparent,#5e8991 23%,#65949b 67%,transparent)}
+#labViews button{pointer-events:auto;background:#0c1f2dd9;padding:9px 15px;border-radius:14px;display:grid;gap:5px;border:1px solid #314d57;color:#a1bec7;margin:0 auto;max-width:96%}
+#labViews b{font:600 20px var(--serif);color:#f9db9a}
+#labViews span{font-size:13px}
+#labViews [aria-pressed=true]{background:#113432ed;color:#b7ebdf;border-color:#609c90}
+.comparing #viewer :is(.modelTitle,.rings,.axis){display:none}
+#caseLab .labSources{display:flex;gap:6px;margin-top:6px}
+.labSources button,#caseLab #leaveLab{color:var(--jade);min-height:38px;font-size:13px;padding:4px 12px;background:#152f3b;border-radius:10px}
+.labSources button{flex:1}
+@media(max-width:820px){
+ #labViews{padding-top:11px}
+ #labViews button{padding:7px 10px;gap:3px}
+ #labViews b{font-size:15px}
+ #labViews span{font-size:12px}
+ .comparing #viewer #tools{left:3px;top:48%;transform:translateY(-50%)}
+ .comparing #viewer #tools :is(button,#reset){height:35px;width:31px}
+}
