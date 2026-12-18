@@ -34,6 +34,7 @@
     "build:pwa": "npm run build && node tools/pwa.mjs",
     "start:pwa": "node tools/pwa-server.mjs",
     "test:pwa": "npm run build:pwa && node tests/pwa.mjs",
+    "mac:dmg": "npm run desktop -- darwin arm64 && node desktop/dmg.mjs",
     "desktop": "npm run build && node desktop/build.mjs",
     "desktop:setup": "npm ci --prefix desktop --ignore-scripts --no-fund --no-audit"
   },
