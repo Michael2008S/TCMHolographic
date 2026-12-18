@@ -1,4 +1,4 @@
-const files=["index.html","atlas.html","credits.txt","icon-192.png","icon-512.png","app.webmanifest"], revision="b30fbafcc95e9b1affe319265e60ab7a6e906f82cd45ffb203f0605478a84d10"
+const files=["index.html","atlas.html","credits.txt","icon-192.png","icon-512.png","app.webmanifest"], revision="4ea729117d42cdcc3e7a5c640ff4434bdb9c43a8174927d51d5037ff527a7a51"
 const prefix='guanluo:'+self.registration.scope+':'
 const current=prefix+revision
 const asset=name=>new URL(name,self.registration.scope).href
