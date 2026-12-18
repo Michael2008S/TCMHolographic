@@ -172,7 +172,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     tween=null;control.autoRotate=false;cam.zoom=1;cam.position.set(0,baseY,3);control.target.set(0,baseY,0)
     cam.updateProjectionMatrix();control.update();need()
   }
-  function resize(){
+  function resize(reframe=true){
     if(w&&w===stage.clientWidth&&h===stage.clientHeight)return
     const preserve=touch&&w===stage.clientWidth&&h&&Math.abs(h-stage.clientHeight)<100
     w=stage.clientWidth;h=stage.clientHeight
@@ -183,12 +183,14 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const height=Math.max(h*(compact?1.50:1.51)/w,h*.88/Math.max(1,h-top-foot))
     baseY=.825-(h/2-top)*height/h+Math.max(0,(height*(h-top-foot)/h-.88)*.25)
     cam.left=-height/2*w/h;cam.right=-cam.left;cam.top=height/2;cam.bottom=-cam.top
-    if(preserve){cam.updateProjectionMatrix();need();return}
+    if(preserve||!reframe){cam.updateProjectionMatrix();need();return}
+    // A touch sheet can change the stage again in the next microtask.
+    const settling=!!tween?.point
     reset()
     // The expanded homepage collapses to a viewer plus sidebar. Preserve a
     // selected excerpt's close-up through that first ResizeObserver callback.
     if(mode==='route'&&layers.fork)return wrist()
-    if(mode==='route'&&selection&&(!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
+    if(mode==='route'&&selection&&(settling||!$('reading').hidden||document.body.classList.contains('projecting')))focusPoint(selection.i,selection.side)
   }
   new ResizeObserver(resize).observe(stage);resize()
   function fly(target,zoom){
@@ -197,10 +199,14 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     need()
   }
   function focusPoint(i,side){
+    // Opening the detail column changes the canvas size before the observer
+    // runs. Measure now so its callback cannot replace this close-up.
+    resize(false)
     const m=at(i,side).m
     const target=m.position.clone(),zoom=Math.min(5,(cam.right-cam.left)/.34)
     if($('projection').classList.contains('firstWalk'))target.x+=trayWidth()*(cam.right-cam.left)/w/(2*zoom)
     fly(target,zoom)
+    tween.point=true
     if(channel!=='LU'){
       const [x,y,z]=m.userData.overlayOffset
       tween.theta=Math.atan2(x,z)

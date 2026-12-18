@@ -39,6 +39,7 @@ try{
    assert.match(await q.innerText('#content .heroRow'),/列缺\s*LU7/)
    assert.match(await q.innerText('#content'),/右侧/)
    await shot(q,'lu7')
+   assert(parseInt(await q.textContent('#scale'))>220)
  })
  await open('motion/wrist','motion/wrist',async q=>{
    assert.equal(await q.inputValue('#projectSeek'),'840')
