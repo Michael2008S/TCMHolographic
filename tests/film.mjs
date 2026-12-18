@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 const targets={portrait:[390,664],landscape:[844,390],desktop:[1440,900]}
 for(const [profile,[width,height]] of Object.entries(targets)){
  if(process.argv[2]&&process.argv[2]!==profile)continue
- await preview(async({p,tap,wait,shot})=>{
+ await preview(async({p,tap,shot})=>{
    await tap('#tourHome')
    await p.waitForSelector('#filmSpot')
    if(process.env.SPEED!=='1'){await tap('#speed');await tap('#speed')}
@@ -14,7 +14,16 @@ for(const [profile,[width,height]] of Object.entries(targets)){
      const $=id=>document.getElementById(id)
      const rect=el=>el.getBoundingClientRect()
      const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
-     const watch={records:{},errors:[],done:false}
+     // Choosing the playback speed through the UI takes time on slow devices.
+     // Rewind and render the initial pose before starting the measured tour.
+     if($('routePicker').value!=='LU')throw Error('巡览未从肺经开始')
+     $('seek').value='0'
+     $('seek').dispatchEvent(new Event('input',{bubbles:true}))
+     const watch={
+       id:document.querySelector('meta[name=guanluo-build]').content,
+       width:innerWidth,height:innerHeight,speed:$('speed').textContent,
+       records:{},errors:[],done:false
+     }
      window.filmAudit=watch
      const frame=()=>{
        const value=+$('seek').value,code=$('routePicker').value,spot=$('filmSpot')
@@ -52,6 +61,7 @@ for(const [profile,[width,height]] of Object.entries(targets)){
            row.labels++;test(btn.getAttribute('aria-label'),rect(btn))
          }
        }
+       if(code==='LU'&&row.frames===1)$('play').click()
        if(value===1000&&code==='LR'){watch.done=true;return}
        requestAnimationFrame(frame)
      }
@@ -69,12 +79,15 @@ for(const [profile,[width,height]] of Object.entries(targets)){
    const result=await p.evaluate(()=>window.filmAudit)
    await writeFile('.work/next/film-'+profile+'.json',JSON.stringify(result,null,2))
    console.log(profile,result)
+   assert.equal(result.speed,process.env.SPEED==='1'?'1×':'2×')
+   assert.equal(result.width,width)
+   assert.equal(result.height,height)
    assert.deepEqual(Object.keys(result.records),codes.slice(0,12))
    for(const [code,row] of Object.entries(result.records)){
-     assert(row.max>=965&&row.min<180&&row.near+row.far>=24,code+' 覆盖不足')
+     assert(row.max>=965&&row.min===0&&row.near+row.far>=24,code+' 覆盖不足')
      const labels=({ST:['ST6 → ST7','ST8 → ST9'],BL:['BL40 → BL41','BL54 → BL55']})[code]||[]
      assert.deepEqual(Object.keys(row.transfers),labels.map(s=>'图谱换段 · '+s),code)
-     assert(row.unmarked<=2,code+' 存在无提示的意外中断')
+     assert(row.unmarked===0,code+' 存在无提示的意外中断')
    }
    assert.deepEqual(result.errors,[])
  },{phone:profile!=='desktop',viewport:{width,height}})
