@@ -1,4 +1,4 @@
-const files=["index.html","atlas.html","credits.txt","icon-192.png","icon-512.png","app.webmanifest"], revision="486a7e7eab8a9b8b46a95ab92b540365e52f40c51b678815625bc1791320d4a6"
+const files=["index.html","atlas.html","credits.txt","icon-192.png","icon-512.png","app.webmanifest"], revision="be733bb4509af9a917489427df3dde7533c8cccc9a97a747fef6ee36826200a5"
 const prefix='guanluo:'+self.registration.scope+':'
 const current=prefix+revision
 const asset=name=>new URL(name,self.registration.scope).href
@@ -16,13 +16,29 @@ self.addEventListener('fetch',event=>{
  const file=url.href===self.registration.scope?'index.html':files.find(name=>asset(name)===url.href)
  if(file&&event.request.method==='GET')event.respondWith((async()=>{
   const cache=await caches.open(current)
-  return await cache.match(asset(file))||fetch(event.request)
+  const hit=await cache.match(asset(file))
+  if(hit)return hit
+  try{
+   const response=await fetch(event.request)
+   if(response.ok&&!response.redirected)await cache.put(asset(file),response.clone()).catch(()=>{})
+   return response
+  }catch{
+   if(event.request.mode!=='navigate')return Response.error()
+   return new Response('<meta charset="utf-8"><meta name="viewport" content="width=device-width"><h2>观络 · 离线资源不完整</h2><p>请联网后刷新，打开安装面板修复缓存。</p><a href="./">返回首页</a>',{headers:{'Content-Type':'text/html; charset=utf-8'},status:503})
+  }
  })())
 })
 self.addEventListener('message',event=>{
- if(event.data==='check')event.waitUntil((async()=>{
+ if(['check','repair'].includes(event.data))event.waitUntil((async()=>{
   const cache=await caches.open(current)
   const entries=await cache.keys()
-  event.ports[0].postMessage(files.every(f=>entries.some(r=>r.url===asset(f))))
+  const missing=files.filter(f=>!entries.some(r=>r.url===asset(f)))
+  if(missing.length&&event.data==='repair'){
+   try{
+    await cache.addAll(missing.map(name=>new Request(asset(name),{cache:'reload'})))
+    return event.ports[0].postMessage(true)
+   }catch{}
+  }
+  event.ports[0].postMessage(!missing.length)
  })())
 })
