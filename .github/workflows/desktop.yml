@@ -1,5 +1,11 @@
 name: Desktop installation checks
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/desktop-preview-1']
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -29,5 +35,8 @@ jobs:
           sudo installer -pkg release/darwin-*/*.pkg -target /
           codesign --verify --deep --strict /Applications/观络.app
           /Applications/观络.app/Contents/MacOS/观络 --smoke-test
+          node desktop/test-profile.mjs /Applications/观络.app/Contents/MacOS/观络 before
+          sudo installer -pkg release/darwin-*/*.pkg -target /
+          node desktop/test-profile.mjs /Applications/观络.app/Contents/MacOS/观络 after
           sleep 2
           if lsof -nP -iTCP:4187 -sTCP:LISTEN; then exit 1; fi

@@ -12,10 +12,14 @@ Invoke-TestProcess $installer.FullName '/S'
 $exe = Join-Path $folder 'GuanLuo.exe'
 if (-not (Test-Path $exe)) { throw 'Application missing after install' }
 Invoke-TestProcess $exe '--smoke-test'
+node desktop/test-profile.mjs $exe before
+if ($LASTEXITCODE -ne 0) { throw 'Initial user profile test failed' }
 Start-Sleep -Seconds 2
 if (Get-NetTCPConnection -LocalPort 4187 -State Listen -ErrorAction SilentlyContinue) { throw 'Child process left listening' }
 Invoke-TestProcess $installer.FullName '/S'
 Invoke-TestProcess $exe '--smoke-test'
+node desktop/test-profile.mjs $exe after
+if ($LASTEXITCODE -ne 0) { throw 'Profile did not survive reinstall' }
 $uninstaller = Get-Item "$folder/Uninstall*.exe"
 Invoke-TestProcess $uninstaller.FullName '/S'
 for ($i=0; $i -lt 45 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
