@@ -107,3 +107,16 @@ test('课程分类也必须先核对 Ollama 中的模型是否已下载在本机
    assert.deepEqual(calls,['http://127.0.0.1:11434/api/tags'])
  }
 })
+
+test('课程分类必须由既有资料支持，拒绝合法编号指向不相关主题',async()=>{
+ const seen=[]
+ function fake(url,init){
+   if(url.endsWith('/tags'))return Response.json({models:[{name:'test',size:9e8,details:{format:'gguf'}}]})
+   seen.push(JSON.parse(init.body).format.properties.key.enum)
+   return Response.json({message:{content:'{"key":"main"}'}})
+ }
+ assert.equal((await classify('向下向内运动','test',fake)).key,'unknown')
+ assert.equal((await classify('向上向外运动','test',fake)).key,'unknown')
+ assert.equal((await classify('演奏一首钢琴曲','test',fake)).key,'unknown')
+ assert.deepEqual(seen,[['sink','unknown','safety'],['spread','unknown','safety']])
+})
