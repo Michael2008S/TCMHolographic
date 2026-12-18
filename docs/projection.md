@@ -57,3 +57,11 @@ GUANLUO_OLLAMA_MODEL=qwen3:0.6b node tests/ollama-real.mjs
 ```
 
 这项测试在 4198 端口临时启动本机服务，通过手机尺寸的 Chrome 依次测试四组预设问题，核对候选编号、模型返回结果、进度和逐镜切换，另验图谱与教师两处的模型导读、出处和回顾题。测试子进程不接收 DeepSeek 密钥。不会拉取权重或请求麦克风。项目内已有的 GGUF 也可以按 [Ollama 导入说明](https://docs.ollama.com/import) 登记为本机模型。
+
+### 在已部署的电脑上检查配置
+
+运行 `npm run check:provider` 只列出配置状态，不访问模型。实际验证固定使用“肺与肺经”分镜和 R03、R04、R05 三条图谱关系，每项最多等待 30 秒。输出只列测试类型、结果、条目数和耗时。不会读取应用中的个人内容。
+
+- 本机模型可运行 `GUANLUO_OLLAMA_MODEL=qwen3:0.6b npm run check:provider -- ollama`。请按实际安装名称替换示例名。
+- 只有在已安全设置密钥，且愿意向 DeepSeek 发送上述样例并承担两次请求的潜在费用时，才运行 `npm run check:provider -- deepseek --allow-billing`。第一项失败即停止，不自动重试。
+- 浏览器中的「恢复本机方案」或「取消请求」不能撤销已经发生的云端调用。
