@@ -16,8 +16,11 @@ export async function serviceInputs(){
  for(const file of files)if(!/^(?:tools|speech|runtime|src|data)\/[\w-]+\.(?:m?js|json)$/.test(file)){
    throw Error('请核对服务依赖 '+file)
  }
- return [...files,'dist/index.html','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','node_modules/ws',
-   'speech/package.json','speech/package-lock.json']
+ // Include the local references in THIRD_PARTY_NOTICES.md explicitly.
+ // Never add arbitrary paths discovered in a contributor's Markdown.
+ return [...new Set([...files,'dist/index.html','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
+   '课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json',
+   'node_modules/ws','speech/package.json','speech/package-lock.json'])]
 }
 
 export async function stageService(dest){

@@ -38,7 +38,11 @@ const home=(await read('dist/hand-tour.html'))
 if(!home.includes('class="enter"')||!home.includes('id="installation"'))throw Error('首页模板改变')
 await write('index.html',withAnalytics(home))
 await write('atlas.html',withAnalytics((await read('release/pwa/index.html')).replace('约 21 MB','约 23 MB')))
-await write('credits.txt',(await Promise.all(['NOTICE','THIRD_PARTY_NOTICES.md','LICENSE','node_modules/three/LICENSE'].map(read))).join('\n\n'))
+// Plain-text credits are cached offline. Relative links from the source
+// repository would point to absent pages on the public site.
+const notices=(await read('THIRD_PARTY_NOTICES.md')).replace(/\[([^\]]+)\]\(\.\/([^)]+)\)/g,
+ (_,title,file)=>file==='LICENSE'?title+'（许可全文见下方）':title+'（见配套源码中的 '+file+'）')
+await write('credits.txt',[await read('NOTICE'),notices,await read('LICENSE'),await read('node_modules/three/LICENSE')].join('\n\n'))
 const files=['index.html','atlas.html','credits.txt',...assets]
 if(process.env.GUANLUO_GA4_ID?.trim()){
  await write('ga.html','<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>观络访问统计</title><body></body>')

@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
 import {serviceInputs} from '../tools/service-files.mjs'
 
 test('桌面和便携服务从入口收集模型、分镜、图谱及子进程依赖，排除机密、权重、源码构建器和缓存',async()=>{
@@ -10,4 +12,18 @@ test('桌面和便携服务从入口收集模型、分镜、图谱及子进程�
  }
  for(const file of files)assert.doesNotMatch(file,/\.env|\.work|\.gguf|build\.mjs|shell\.html|\.bin|\.pem|(^|\/)\.\.\//)
  assert.equal(files.length,new Set(files).size)
+})
+
+test('离线声明所引用的清单和图谱快照全部随包交付，清单中的摘要与快照一致',async()=>{
+ const files=await serviceInputs()
+ const localLinks=md=>[...md.matchAll(/\]\(\.\/([^)]+)\)/g)].map(m=>m[1])
+ for(const name of ['THIRD_PARTY_NOTICES.md','课堂讲稿复核清单.md','病机与图谱复核清单.md']){
+   assert(files.includes(name),name)
+   const text=await readFile(name,'utf8')
+   for(const ref of localLinks(text))assert(files.includes(ref),name+' → '+ref)
+   if(name==='病机与图谱复核清单.md'){
+     const hash=createHash('sha256').update(await readFile('data/teaching-graph.json')).digest('hex')
+     assert(text.includes(hash))
+   }
+ }
 })

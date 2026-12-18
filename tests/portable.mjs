@@ -14,6 +14,9 @@ try{
  const {version,id}=JSON.parse(await readFile(join(root,'build-info.json')))
  const files=await readdir(root,{recursive:true})
  assert(!files.some(s=>/\.work|\.env|\.gguf|\.bin|\.pem|\.(p12|p8|key)$/.test(s)))
+ for(const file of ['课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json']){
+   assert((await readFile(join(root,file))).equals(await readFile(file)),file)
+ }
  const portServer=createServer().listen(0,'127.0.0.1')
  await once(portServer,'listening')
  const port=portServer.address().port
