@@ -101,6 +101,7 @@
     <section id="discover" aria-label="身体探索"></section>
     <section id="reading" hidden></section>
     <section id="insight" hidden aria-live="polite"></section>
+    <section id="sceneAnswer" aria-label="画面问答" aria-live="polite" hidden></section>
     <button id="backStudy" hidden></button>
     <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="source">查阅出处 <i data-icon="link"></i></button></div>
     <div id="content" aria-live="polite"></div>
@@ -211,7 +212,7 @@
  <div id="cmdList"></div></div>
 </dialog>
 <dialog id="pocket" aria-labelledby="pocketTitle">
- <div class="dialogHead"><h2 id="pocketTitle">图谱问答</h2><button id="pocketClose">关闭</button></div>
+ <div class="dialogHead"><h2 id="pocketTitle">图谱问答</h2><button id="pocketExpand" aria-pressed="false" hidden>展开对话</button><button id="pocketClose">关闭</button></div>
  <div class="pocketBody">
  <p>本机智能检索 · 答案来自待审图谱，仅供科普。请勿输入个人病情。</p>
  <div id="pocketExamples"></div>

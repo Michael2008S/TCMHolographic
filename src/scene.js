@@ -715,5 +715,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const lift=(h-available-(tray?32:80))/2*scale
     fly(V(.555+tray*scale/2,.085-lift,.02),zoom)
   }
-  return {graphics,passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {graphics,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

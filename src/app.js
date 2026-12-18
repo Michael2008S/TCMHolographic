@@ -1,3 +1,5 @@
+import {sceneConversation,sceneIntent} from './sceneContext.js'
+import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
@@ -559,6 +561,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(layers.xray&&(key==='all'||Object.hasOwn(channels,key)))layers.xray.meridian='auto'
   $('closeViews').hidden=true
   landing.leave()
+  $('sceneAnswer').hidden=true
   if(!tutor.following)tutor.close()
   if(!['simulation','herb','graph'].includes(key))returnTo=null
   if(!$('proposeBar').hidden)stopPick()
@@ -818,10 +821,37 @@ function restoreRoute(saved,play=true){
   setPlaying(play)
 }
 $('teacherBtn').addEventListener('click',guide.stop,true)
+const conversation=sceneConversation({
+  capture(){
+    if(!visual||showcase.active||!$('proposeBar').hidden)return null
+    const state=captureBody(true)
+    if(!state)return null
+    return {...state,running:playing,vitals:!$('vitals').hidden&&$('pulse').getAttribute('aria-pressed')==='true'}
+  },
+  revision:()=>generation,
+  center:id=>visual?.centerOf(id),
+  restore:s=>restoreVisit(s,true),
+  act(action){
+    if(tutor.active)rememberRoute()
+    guide.stop();setPlaying(false)
+    if(action.type==='swap'){
+      layers.closeSide=action.side
+      paintAnatomy();sync(true);return
+    }
+    layers.mix=false;layers.xray=null
+    if(action.type==='route'){
+      go(action.id,action.point,action.side,action.point==null?'':channels[action.id].points[action.point].name)
+    }else if(action.type==='parts'){
+      dissect(action.ids,'',action.side)
+      if(action.cut){layers.slice={axis:'z',depth:35};paintAnatomy();sync()}
+    }
+  }
+})
 const tutor=initTeacher({
-  toast,
+  toast,conversation,
   rememberRoute,
   onDirect(cmd){
+    if(['route','organ','add','plus','minus','front','back'].includes(cmd.op))conversation.remember()
     if(cmd.op!=='resume')rememberRoute()
     const response=(text,topic)=>({text,topic})
     switch(cmd.op){
@@ -938,6 +968,18 @@ async function ask(raw){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  const localIntent=sceneIntent(q)
+  if(localIntent&&visual&&!showcase.active){
+    const reply=conversation.run(localIntent)
+    if(document.body.classList.contains('home'))return pocket.explain(q,reply)
+    const box=$('sceneAnswer')
+    box.replaceChildren()
+    box.hidden=false
+    drawSceneAnswer(box,reply,ask,()=>{box.hidden=true})
+    $('info').scrollTop=0
+    sheet.reset()
+    return
+  }
   if(/^(?:请|帮我)?(?:播放|演示|看看)?(?:肺经双线|肺经主线和支脉|一条肺经，?为何画到两指)[？?。]?$/.test(q))return preview.open()
   const request=routeIntent(q)
   if(request?.play)return playThrough(request.route.id)
@@ -1197,7 +1239,7 @@ function runPlan(steps,sound=false,paused=false){
   savedRoute=null
   showcase.start(steps,{sound,paused})
 }
-setupPocket({playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const pocket=setupPocket({conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const preview=handTour(()=>{
@@ -1276,10 +1318,13 @@ function captureBody(manual){
   }
   return null
 }
-function restoreVisit(s){
+function restoreVisit(s,fromConversation=false){
   if(!visual)return false
-  guide.stop();tutor.stopMic();tutor.close();showcase.stop()
-  savedRoute=null;returnTo=null
+  guide.stop()
+  const inClass=fromConversation&&tutor.following
+  if(!inClass){tutor.stopMic();tutor.close();savedRoute=null}
+  showcase.stop()
+  returnTo=null
   $('dialog').close()
   layers.xray=null
   switch(s.kind){
@@ -1298,7 +1343,7 @@ function restoreVisit(s){
       break
     }
     case 'lab':sandbox.restore(s.lab);break
-    case 'home':landing.home();layers.central=s.central;break
+    case 'home':if(inClass)go('all');else landing.home();layers.central=s.central;break
     case 'all':go('all');layers.central=s.central;break
   }
   if(s.focus&&s.kind!=='projection'){focusViewer(true);$('toast').hidden=true}

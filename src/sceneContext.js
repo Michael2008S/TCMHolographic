@@ -1,0 +1,186 @@
+import {blockedDemo,spoken} from './navigation.js'
+import {catalog,systems} from './structures.js'
+import {channels} from './routes.js'
+import {groups} from './transparency.js'
+import {limbFor} from './limbs.js'
+
+const entries=new Map(catalog.map(([id,label,,channel])=>[id,{id,label,channel}]))
+const labels=new Map(catalog.map(([id,label])=>[label,id]))
+for(const [name,id] of Object.entries({心:'heart',肺部:'lungs',肺:'lungs',肝:'liver',脾:'spleen',脑部:'brain',胃:'digestive',肾:'kidneys',手部肌肉:'palm',足部肌肉:'sole'}))labels.set(name,id)
+const sideName=s=>s==='M'?'正中':s==='R'?'右侧':'左侧'
+const pointName=(r,i)=>r.points[i].name+' '+r.points[i].id
+const names=list=>list.map(id=>entries.get(id).label).join('、')
+const findRoute=(id,point,side)=>({type:'route',id,point,side})
+const select=(ids,side)=>({type:'parts',ids,side})
+const clarify='请先点选一个器官、穴位或一条经脉，也可以直接说「看看心脏」。'
+const proximity='按本机模型包围盒中心的距离排序，仅供空间对照。不能据此判断解剖接触或生理联系。'
+const routeSource='依据图谱经脉目录与 GB/T 12346—2021 编号顺序。模型位置待复核。'
+const anatomySource='解剖图层采用 BodyParts3D 配准示意，肺轮廓为估算外形。'
+const classSource='按图谱目录中的课程关联跳转。传统脏腑概念和现代解剖结构需分开理解。'
+
+// Match only complete local requests. Personal, clinical and multi-action
+// prompts stay in their existing safety and lesson flows.
+export function sceneIntent(raw,allowSelect=true){
+ if(typeof raw!=='string'||!raw.trim()||raw.length>60||blockedDemo(raw))return null
+ const q=spoken(raw).replace(/^那/,'')
+ if(/^(?:回到刚才|回到上一个|返回刚才|回到之前|回到上一)(?:的)?(?:画面|场景|视角|位置)?$/.test(q))return {op:'back'}
+ if(/^(?:现在|当前|这里|镜头|当前镜头|当前画面)?(?:的)?(?:是)?(?:什么角度|哪个方向|放大了多少|放大多少|正在播放什么|在动什么|在播放什么|为什么在动|还在动|有动画)$|^镜头状态$/.test(q))return {op:'view'}
+ if(/^(?:当前画面|眼前|当前|现在|这里|这个|我看到的|这|它)(?:显示的|看到的|选中的)?(?:是哪里|是什么|是哪儿|有什么|有哪些结构|是什么部位|怎么理解|是什么穴位|是什么器官)$|^(?:讲讲|介绍一下|解释一下|说说)(?:这里|它|当前画面|眼前的画面)$/.test(q))return {op:'describe'}
+ if(/^(?:当前|现在|这里|画面上)?(?:显示了|打开了|显示的|有|能看到|开了)(?:哪些|什么)?图层$|^当前图层$/.test(q))return {op:'layers'}
+ if(/^(?:它|这里|这个|这个器官|这个穴位|这个部位)?(?:的)?(?:旁边|附近|周围|边上)(?:又)?(?:还有什么|还有哪些|有什么|是什么|有哪些|是哪里|有谁)(?:结构|器官|穴位)?$/.test(q))return {op:'near'}
+ if(/^(?:它|这里|这个穴位|这个器官|这|这个|它的)?(?:对应|属于|关联|归属|归|连着)(?:的)?(?:是)?哪(?:一)?条经(?:脉|络)?$|^(?:看看|看一下|显示|打开)(?:它的|与它相关的)?相关经(?:脉|络)$/.test(q))return {op:'related'}
+ if(/^(?:看看|显示|打开|只看)(?:它|它的|这个器官的|这里的)?(?:剖面|切面)$/.test(q))return {op:'cut'}
+ if(/^(?:看看|换到|切换到|转到|看一下)?(?:另一侧|对侧|另一边)$|^换一侧$/.test(q))return {op:'swap'}
+ const step=q.match(/^(?:再看|跳到|看看|看一下|去)?(上|下)一(?:个|处)?(?:穴位|穴|标注)$/)
+ if(step)return {op:'step',delta:step[1]==='上'?-1:1}
+ if(allowSelect){
+   const target=q.match(/^(?:看看|看一下|只看|显示|查看|聚焦|单独看|带我看|我想看)(.+?)(?:在哪里)?$/)?.[1]
+   if(labels.has(target))return {op:'select',id:labels.get(target)}
+ }
+ return null
+}
+
+export function nearby(id,center){
+ if(!entries.has(id))return []
+ const distance=(a,b)=>Math.hypot(...a.map((n,i)=>n-b[i]))
+ const origin=center(id)
+ if(!origin)return []
+ const related=systems.filter(([,keys])=>keys.split(' ').includes(id)).flatMap(([,keys])=>keys.split(' '))
+ const options=Array.from(new Set(related)).filter(k=>k!==id)
+ return options.map(key=>[key,center(key)]).filter(([,p])=>p).map(([key,p])=>[key,distance(origin,p)])
+   .filter(([,n])=>n<.28).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([key])=>key)
+}
+
+function layerText(s){
+ const x=s.layers?.xray
+ if(x){
+   const list=groups.filter(([key])=>x[key]>0).map(([key,name])=>name+' '+Math.round(100*x[key])+'%')
+   const ch=channels[x.meridian]?.name||({none:'隐藏',all:'十四经脉',twelve:'十二经脉'})[x.meridian]||'跟随当前页面'
+   return '当前透视图层为'+(list.join('、')||'全部透明')+'。经络显示为'+ch+'。'
+ }
+ if(s.anatomy){
+   const a=s.anatomy
+   return '已选结构有'+names(a.selected)+'。'+(a.slice?'当前切入 '+a.slice.depth+'%。':'')
+ }
+ if(s.path)return channels[s.path.id].name+'，'+(s.layers?.labels?'显示':'隐藏')+'穴名。'+(s.layers?.overlay?'已叠加'+names([s.layers.overlay])+'。':'')
+ return '请在「图层」里使用多层透视，或先选择一个身体部位。'
+}
+
+// Every outcome has a fixed action kind and comes from the current catalog.
+// The referent survives an assistant-created comparison until the user changes it.
+export function sceneReply(intent,s,center,anchor){
+ const say=(text,source='',prompts=[],action=null,topic=null)=>({text,source,prompts,action,topic})
+ const unclear=()=>say(clarify,'',['看看心脏','当前有哪些图层'])
+ if(intent.op==='select'){
+   const entry=entries.get(intent.id)
+   if(!entry)return unclear()
+   return say('已聚焦'+entry.label+'。可以转动人体，也可以继续问它旁边有什么。',anatomySource,['它旁边是什么','看看它的剖面'],select([entry.id]),entry.channel)
+ }
+ if(!s)return unclear()
+ if(intent.op==='view'){
+   const {eye,target,zoom}=s.camera
+   const angle=Math.atan2(eye[0]-target[0],eye[2]-target[2])
+   const face=['正面','左前','左侧','左后','背面','右后','右侧','右前'][Math.round(angle*4/Math.PI+8)%8]
+   const active=[]
+   if(s.running)active.push('循行演示')
+   if(s.vitals&&s.pose.breathing)active.push('呼吸起伏')
+   if(s.vitals&&s.pose.beating)active.push('心跳示意')
+   return say('镜头朝向'+face+'，缩放 '+Math.round(zoom*100)+'%。'+(active.length?'正在演示'+active.join('、')+'。':'循行与心肺节律未播放。'),'按当前镜头和播放开关读取。')
+ }
+ if(intent.op==='layers')return say(layerText(s),'按当前本机显示设置读取。')
+ if(s.layers?.xray&&s.layers.xray.symbol&&s.layers.xray.symbol!=='off')return say('当前显示传统意象。请收起意象后点选要了解的结构。')
+ if(s.layers?.xray&&intent.op==='describe')return say(layerText(s),'按当前本机显示设置读取。')
+ if(s.layers?.xray&&!s.path&&intent.op!=='swap')return say('透视中有多组结构。请先关闭多层透视，或直接说出一个结构名称。','',['看看心脏','看看肝脏'])
+ if(s.layers?.xray&&s.layers.xray.meridian&&s.path&&![s.path.id,'auto'].includes(s.layers.xray.meridian))return say('当前透视的经络图层与所选经脉不同。请在「图层」中选择跟随当前页面，再选定穴位。')
+ const path=s.path
+ if(path){
+   const {id,point,side}=path,r=channels[id]
+   const start=point!=null?sideName(side)+pointName(r,point):r.name
+   if(intent.op==='related')return point==null?say('当前显示'+r.name+'。'+r.summary,routeSource,[],null,id):say(start+'属于'+r.name+'。可沿编号顺序对照整条路线。',routeSource,['回到刚才'],findRoute(id,null,side),id)
+   if(intent.op==='swap'){
+     if(r.midline)return say(r.name+'沿正中线标注，没有另一侧。',routeSource)
+     const next=side==='L'?'R':'L'
+     return say('已切换到'+sideName(next)+(point!=null?pointName(r,point):r.name)+'。',routeSource,['回到刚才'],findRoute(r.id,point,next),id)
+   }
+   if(intent.op==='cut')return say('当前是传统经脉的体表路线。请先点选解剖结构再看剖面。',routeSource)
+   if(intent.op==='step'||intent.op==='near'){
+     if(point==null)return say('请先在'+r.name+'上点选一个穴名，再查看相邻标注。',routeSource)
+     if(intent.op==='near'){
+       const prev=point>0?'上一穴是'+pointName(r,point-1):''
+       const next=point+1<r.points.length?'下一穴是'+pointName(r,point+1):''
+       return say('按'+r.name+'的标注顺序，'+[prev,next].filter(Boolean).join('，')+'。这表示编号相邻。',routeSource,[prev?'上一穴':'',next?'下一穴':''].filter(Boolean),null,id)
+     }
+     const i=point+intent.delta
+     if(!r.points[i])return say(start+'已是这条路线的'+(i<0?'首':'末')+'个标注。',routeSource)
+     const next=id==='LI'&&((i===r.points.length-1)!==(point===r.points.length-1))?(side==='R'?'L':'R'):side
+     return say('沿'+r.name+'来到'+sideName(next)+pointName(r,i)+'。',routeSource,['上一穴','下一穴','回到刚才'],findRoute(r.id,i,next),id)
+   }
+   return say(point==null?'正在看'+r.name+'。'+r.summary:start+'位于'+r.name+'的第 '+(point+1)+' 个标注。',routeSource,point==null?['当前有哪些图层']:['它旁边是什么','看看另一侧'],null,point==null?id:r.points[point].id)
+ }
+ const a=s.anatomy
+ if(!a)return unclear()
+ const ids=a.selected
+ if(intent.op==='swap'&&limbFor(ids)){
+   const side=a.closeSide==='R'?'L':'R'
+   return say('已切到'+sideName(side)+names(ids)+'。',anatomySource,['回到刚才'],{type:'swap',side})
+ }
+ const single=ids.length===1?ids[0]:ids.includes(anchor)?anchor:a.plate?.solo>=0?ids[a.plate.solo]:null
+ if(!single)return say('当前有'+ids.length+'个结构。请点选其中一个，或告诉我具体名称。',anatomySource,ids.slice(0,3).map(id=>'只看'+names([id])))
+ const {label,channel}=entries.get(single)
+ const limb=limbFor([single])
+ const name=(limb?sideName(a.closeSide):'')+label
+ if(intent.op==='related'){
+   if(!channel)return say('图谱没有为'+name+'登记相关经脉，不做推断。',classSource)
+   return say('图谱把'+name+'关联到'+channels[channel].name+'的课程。',classSource,['回到刚才'],findRoute(channel,null,'L'),channel)
+ }
+ if(intent.op==='step')return say('请先点选经脉上的一个穴名。')
+ if(intent.op==='swap')return say('这组结构没有可切换的左右侧特写。',anatomySource)
+ if(intent.op==='cut')return say('已打开'+name+'的冠状剖面，可拖动「切入」改变深度。',anatomySource,['回到刚才'],{...select([single],a.closeSide),cut:true},channel)
+ if(intent.op==='near'){
+   const adjacent=single==='heart'?['lungs','airway']:nearby(single,center)
+   if(!adjacent.length)return say('当前模型没有合适的近邻可对照。可以换一个结构再问。',anatomySource)
+   const text=single==='heart'?'模型把心脏画在两侧肺轮廓之间。已叠加肺轮廓和气道，可以旋转比较前后位置。':'在模型里，'+name+'附近可对照'+names(adjacent)+'。已将它们一起显示。'
+   return say(text,single==='heart'?'据「心脏和肺离得近吗？」图解。'+anatomySource:proximity,['它对应哪条经脉','回到刚才'],{...select([single,...adjacent],a.closeSide),anchor:single},channel)
+ }
+ return say('当前聚焦'+name+'。'+(a.slice?'剖面切入 '+a.slice.depth+'%。':'')+(ids.length>1?'一起显示了'+names(ids.filter(id=>id!==single))+'。':''),anatomySource,['它旁边是什么','它对应哪条经脉'],null,channel)
+}
+
+// Keep at most six reversible moves in this tab, separate from opt-in visits.
+// The revision and selected keys both have to match before a comparison can
+// retain its subject. A manual selection always takes precedence.
+export function sceneConversation({capture,restore,act,center,revision}){
+ const stack=[]
+ let comparison
+ function subject(s){
+   return comparison&&comparison.rev===revision()&&comparison.keys===s?.anatomy?.selected.join(',')?comparison.id:null
+ }
+ function mark(id){
+   const keys=capture()?.anatomy?.selected.join(',')
+   comparison=id&&keys?{id,keys,rev:revision()}:null
+ }
+ function remember(){
+   const s=capture()
+   if(!s||!['home','all','route','anatomy','reading','clock'].includes(s.kind))return
+   const snap={scene:JSON.parse(JSON.stringify(s)),anchor:subject(s)}
+   stack.push(snap)
+   if(stack.length>6)stack.shift()
+ }
+ function run(intent){
+   if(intent.op==='back'){
+     const last=stack.pop()
+     if(!last)return {text:'还没有可返回的对话画面。请先让图谱切换一个部位。',prompts:['看看心脏']}
+     if(!restore(last.scene)){stack.push(last);return {text:'画面暂未就绪，请稍后重试。'}}
+     mark(last.anchor)
+     return {text:'已回到刚才的画面，恢复视角、图层与进度。演示保持暂停。',prompts:['当前画面是什么','镜头状态']}
+   }
+   const s=capture()
+   const reply=sceneReply(intent,s,center,subject(s))
+   if(reply.action){
+     remember()
+     act(reply.action)
+     mark(reply.action.anchor)
+   }
+   return reply
+ }
+ return {run,remember,clear(){stack.length=0;comparison=null}}
+}
