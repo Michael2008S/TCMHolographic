@@ -54,3 +54,12 @@ test('导入建议并从原网格测距，不改变状态',()=>{
  proposed.position=[0,0,0]
  assert.throws(()=>applyNotes(tasks,rows,{modelId,notes}))
 })
+
+import {routeTasks} from '../tools/atlas-tasks.mjs'
+test('从两侧轨迹提取四处换段，任督另列',()=>{
+ const routes=routeTasks()
+ assert.equal(routes.length,14)
+ assert.deepEqual(routes.flatMap(t=>t.jumps),['ST6→ST7','ST8→ST9','BL40→BL41','BL54→BL55'])
+ assert.match(routes.at(-1).check,/中线/)
+ assert.match(routes[1].check,/交叉/)
+})

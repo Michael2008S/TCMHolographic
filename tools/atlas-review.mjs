@@ -1,13 +1,13 @@
 import {parseArgs} from 'node:util'
 import {readFileSync} from 'node:fs'
 import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
-import {pointTasks} from './atlas-tasks.mjs'
+import {pointTasks,routeTasks} from './atlas-tasks.mjs'
 import {inspectSpacing} from './atlas-spacing.mjs'
 import {relation,modes} from '../src/relations.js'
 import {channels,references} from '../src/routes.js'
 import {collect,files,modelId} from './atlas-anchors.mjs'
 const anchors=collect()
-const tasks=pointTasks(anchors)
+const tasks=[...pointTasks(anchors),...routeTasks()]
 const byKey=new Map(tasks.map(t=>[t.key,t]))
 const spacing=inspectSpacing(anchors)
 const {values:opts}=parseArgs({options:{json:{type:'boolean'},template:{type:'boolean'},records:{type:'string'},notes:{type:'string'}}})
@@ -68,6 +68,12 @@ for(const r of Object.values(channels)){
    log('| '+[a.key,a.name,sideName[a.side],a.triangle,...[a.weights,a.surface,a.position,a.overlayOffset].map(vector),a.method==='proxy'?'口内缺模，外表占位':''].join(' | ')+' |')
  }
  log('\n</details>')
+}
+for(const category of new Set(tasks.map(t=>t.category))){
+ if(category==='逐穴')continue
+ log('\n## '+category+'专项复核\n')
+ log('| 编号 | 对象 | 操作与验收要点 | 状态 |\n| --- | --- | --- | --- |')
+ for(const t of tasks.filter(t=>t.category===category))log('| '+[t.key,t.title,t.check,t.status].join(' | ')+' |')
 }
 log('\n## 脏腑关系\n')
 log('按下表核对方向、关系图、解剖参照与跳转经脉。心包与三焦仅作概念对照。肺为估算轮廓，胃和食管合并显示。\n')
