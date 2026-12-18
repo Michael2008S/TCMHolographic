@@ -490,7 +490,7 @@ for(const event of ['pointerdown','wheel'])$('atlas').addEventListener(event,sto
 for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',stopTracking)
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
-  if(preview.active){requestAnimationFrame(tick);return}
+  if(preview.active||walks.active){requestAnimationFrame(tick);return}
   if(playing&&!document.hidden){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
@@ -817,7 +817,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.idx!==undefined)choose(+b.dataset.idx,side)
 })
 document.addEventListener('keydown',e=>{
-  if(preview.active)return
+  if(preview.active||walks.active)return
   if(!$('proposeBar').hidden){if(e.key==='Escape')$('cancelPick').click();return}
   if(e.key==='Escape')toggleLayers(false)
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return

@@ -150,6 +150,29 @@ try{
    assert(!await p.isVisible('#caseLab'))
    await click('#home')
  }
+ if(check('land')){
+   await click('#journeys')
+   await click('[data-journey=land]')
+   await p.waitForSelector('#landLoad',{state:'hidden',timeout:30000})
+   await wait(900)
+   await shot('mountains')
+   assert.equal(await p.locator('#scenery option').count(),21)
+   await p.selectOption('#scenery','15')
+   await wait(1300)
+   await shot('wheel')
+   const area={x:205,y:195,width:500,height:415}
+   const sample=()=>p.screenshot({clip:area})
+   const a=await sample()
+   await wait(700)
+   assert(!a.equals(await sample()))
+   await click('#landPlay')
+   await wait(250)
+   const b=await sample()
+   await wait(400)
+   assert(b.equals(await sample()))
+   await click('#leaveLand')
+   assert(await p.isVisible('#home'))
+ }
  // cases
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)

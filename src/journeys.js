@@ -1,3 +1,4 @@
+import {landscape} from './landscape.js'
 import {lessons} from './cases.js'
 import {channels} from './routes.js'
 const $=id=>document.getElementById(id)
@@ -18,8 +19,8 @@ export const classics=[
 ]
 const ref='https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/'
 export function journeys({dialog,go,showPoint,stop,openLab}){
- const panel=$('reading')
- const tabs={classic:'古籍对读',lab:'病机沙盘'}
+ const panel=$('reading'),mountain=landscape()
+ const tabs={classic:'古籍对读',lab:'病机沙盘',land:'内经图'}
  function show(key='classic'){
    const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
    let html=''
@@ -38,6 +39,7 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
      const b=e.target.closest('button')
      if(!b)return
      const d=b.dataset
+     if(d.journey==='land'){$('dialog').close();mountain.open();return}
      if(d.journey)show(d.journey)
      if(d.verse!==undefined)read(+d.verse)
      if(d.lab)openLab(d.lab)
@@ -55,5 +57,5 @@ export function journeys({dialog,go,showPoint,stop,openLab}){
    $('endReading').onclick=()=>{panel.hidden=true}
  }
  $('journeys').onclick=()=>show()
- return {leave(){panel.hidden=true}}
+ return {get active(){return mountain.active},leave(){panel.hidden=true}}
 }
