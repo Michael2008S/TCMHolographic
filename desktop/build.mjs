@@ -31,7 +31,7 @@ for(const dir of ['src','data'])for(const name of await readdir(dir))if(name.end
 await add('runtime/node_modules',join(modules,'node_modules'))
 // Bundle only the target platform's neural runtime. The user explicitly
 // installs the optional Chinese voice weights into the model directory.
-for(const file of ['assets.mjs','host.mjs','engine.mjs','package.json','package-lock.json'])await add('speech/'+file)
+for(const file of ['assets.mjs','host.mjs','engine.mjs','terms.mjs','package.json','package-lock.json'])await add('speech/'+file)
 const voiceDir=join(service,'speech')
 execFileSync(process.execPath,[process.env.npm_execpath,'ci','--prefix',voiceDir,'--os='+os,'--cpu='+arch,'--ignore-scripts','--prefer-offline','--no-fund','--no-audit'],{stdio:'inherit'})
 const voiceNative='sherpa-onnx-'+(mac?'darwin':'win')+'-'+arch

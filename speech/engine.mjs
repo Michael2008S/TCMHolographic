@@ -1,14 +1,24 @@
 import sherpa from 'sherpa-onnx-node'
 import {verify} from './assets.mjs'
+import {supplement} from './terms.mjs'
+import {readFileSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 
 // Run in a separate process. Loading ONNX, hashing and synthesis never block
 // the microphone websocket, browser UI or the language model.
 await verify('.')
-const engine=new sherpa.OfflineTts({
- model:{kokoro:{model:'model.int8.onnx',voices:'voices.bin',tokens:'tokens.txt',lexicon:'lexicon-zh.txt'},
+const temp=mkdtempSync(join(tmpdir(),'guanluo-lex-'))
+const lexicon=join(temp,'lexicon-zh.txt')
+let engine
+try{
+ writeFileSync(lexicon,supplement(readFileSync('lexicon-zh.txt','utf8')))
+ engine=new sherpa.OfflineTts({
+ model:{kokoro:{model:'model.int8.onnx',voices:'voices.bin',tokens:'tokens.txt',lexicon},
    provider:'cpu',numThreads:3,debug:false},
  ruleFsts:'number-zh.fst',maxNumSentences:1,silenceScale:.86
-})
+ })
+}finally{rmSync(temp,{recursive:true,force:true})}
 function wav(samples,rate){
  if(rate!==24000||!samples.length||samples.length>rate*90)throw Error('Invalid duration')
  let peak=0,start=0,end=samples.length
