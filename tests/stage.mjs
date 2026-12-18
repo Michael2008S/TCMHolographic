@@ -9,7 +9,7 @@ const exe=process.env.GUANLUO_STAGE_APP
 if(exe)assert(process.platform==='darwin'&&process.arch==='arm64')
 await mkdir('.work',{recursive:true})
 const profile=exe?await mkdtemp(resolve('.work','stage-profile-')):null
-const browser=exe?await _electron.launch({executablePath:resolve(exe),args:['--user-data-dir='+profile,'--mute-audio']}):await chromium.launch({channel:'chrome',args:['--mute-audio']})
+const browser=exe?await _electron.launch({executablePath:resolve(exe),args:['--user-data-dir='+profile,'--stage-check','--mute-audio']}):await chromium.launch({channel:'chrome',args:['--mute-audio']})
 const p=exe?await browser.firstWindow():await browser.newPage({viewport:{width:1280,height:800},offline:true})
 p.setDefaultTimeout(15000)
 async function resize(width,height){
@@ -19,7 +19,7 @@ async function resize(width,height){
 const errors=[]
 p.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,200))})
 p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,300))})
-p.on('request',r=>{if(/^(https?|wss?):/.test(r.url())&&!(exe&&['http://127.0.0.1:4177','ws://127.0.0.1:4177'].includes(new URL(r.url()).origin)))errors.push(r.url().slice(0,100))})
+p.on('request',r=>{if(/^(https?|wss?):/.test(r.url())&&!(exe&&['http://127.0.0.1:4188','ws://127.0.0.1:4188'].includes(new URL(r.url()).origin)))errors.push(r.url().slice(0,100))})
 await mkdir('.work/stage',{recursive:true})
 const click=s=>p.locator(s).click(), wait=ms=>p.waitForTimeout(ms)
 const shot=async name=>{await wait(250);await p.screenshot({scale:'css',path:'.work/stage/'+name+'.png'})}
@@ -31,7 +31,7 @@ try{
    assert.equal(await realpath(info[1]),await realpath(profile))
    assert(!info[3])
    console.log('native app',info[2],info[0])
-   assert.equal(p.url(),'http://127.0.0.1:4177/')
+   assert.equal(p.url(),'http://127.0.0.1:4188/')
    await resize(1280,800)
  }else await p.goto(pathToFileURL(resolve('dist/index.html')).href)
  await p.waitForSelector('#loading',{state:'hidden'})
@@ -240,7 +240,35 @@ try{
    await click('#close')
    await click('#home')
  }
- // cases
+ if(check('resume')){
+   await click('#home')
+   await click('#openPocket')
+   await p.fill('#pocketQuery','肺经经过哪里')
+   await click('#pocketForm button')
+   await click('#playPlan')
+   await click('#projectNext')
+   await p.locator('#projectSeek').fill('562')
+   await wait(800)
+   await click('#turnAsk')
+   const askHere=async q=>{await p.fill('#turnText',q);await click('#turnForm button:last-child')}
+   await askHere('这里为什么分开')
+   assert.match(await p.innerText('#turnReply'),/腕后分出/)
+   await askHere('叠加手骨')
+   await p.check('#turnKeep input')
+   await click('#saveScene')
+   await shot('interruption')
+   await p.reload()
+   await p.waitForSelector('#loading',{state:'hidden'})
+   await click('#resumeVisit')
+   await wait(750)
+   assert.equal(await p.inputValue('#projectSeek'),'562')
+   assert.equal(await p.getAttribute('meta[name=guanluo-version]','content'),(await import('../package.json',{with:{type:'json'}})).default.version)
+   const id=await p.getAttribute('meta[name=guanluo-build]','content')
+   assert.match(id,/^[a-f0-9]{10}$/)
+   await shot('resumed')
+   console.log('分镜插问、叠加、重启页面恢复与版本核对通过',id)
+   await click('#projectStop')
+ }
  assert.deepEqual(errors,[])
  console.log('passed',feature,process.platform,process.arch)
 }finally{

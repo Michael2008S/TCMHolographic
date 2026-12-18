@@ -4,7 +4,9 @@ const {join}=require('node:path')
 const {existsSync}=require('node:fs')
 const {randomBytes}=require('node:crypto')
 const smoke=process.argv.includes('--smoke-test')
-const port=smoke?4187:4177
+// A test profile must not connect to, close or compete with the user's app.
+const stage=process.argv.includes('--stage-check')&&process.argv.some(v=>v.startsWith('--user-data-dir=')&&v.length>16)
+const port=smoke?4187:stage?4188:4177
 const origin='http://127.0.0.1:'+port
 const service=join(process.resourcesPath,'guanluo')
 const secret=randomBytes(24).toString('hex')
@@ -21,7 +23,7 @@ function failed(error){
  if(stopping)return
  stopping=true
  worker?.kill()
- if(smoke){console.error(error);app.exit(1);return}
+ if(smoke||stage){console.error(error);app.exit(1);return}
  dialog.showErrorBox('观络未能启动','本机服务未能连接。请检查 4177 端口是否已被占用，关闭冲突程序后重新启动。\n'+String(error.message))
  app.quit()
 }
