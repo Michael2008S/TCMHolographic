@@ -195,7 +195,7 @@ function paintCase(){
   $('subline').innerHTML='<i></i>中医理论示意　·　'+(normal?'常态对照':'分步推演')
   $('sectionName').textContent='病机推演'
   $('source').hidden=false
-  $('content').innerHTML=simulationPanel(id,normal)
+  $('content').innerHTML=sandbox.active?'':simulationPanel(id,normal)
   if(sandbox.active)sandbox.paint()
   else{
     $('content').insertAdjacentHTML('afterbegin','<button id="startLab" class="atlasLink related">进入病机沙盘 · 双路径对照 →</button>')
@@ -514,7 +514,7 @@ function seek(value,align=false){
   }else if(card.action==='simulation'){
     const baseline=layers.normal||layers.blend===0
     const i=baseline?0:phase(value)
-    const name=stage(layers.caseId,value,baseline)[0]
+    const name=sandbox.title||stage(layers.caseId,value,baseline)[0]
     if($('motionName').textContent!==name||!document.querySelector('.steps [aria-pressed=true]')){
       $('motionName').textContent=name
       document.querySelectorAll('[data-stage]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
@@ -1026,7 +1026,7 @@ document.addEventListener('keydown',e=>{
 })
 const sandbox=lab({
   run:id=>{layers.caseId=id;layers.normal=false;go('simulation')},
-  select:id=>{layers.caseId=id;paintCase();sync()},
+  select:(id,redraw=true)=>{layers.caseId=id;paintCase();if(redraw)sync()},
   seek,stop:()=>setPlaying(false),dialog
 })
 const walks=journeys({dialog,go,stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),

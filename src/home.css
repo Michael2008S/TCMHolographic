@@ -497,3 +497,18 @@ body:not(.focusViewer) #linkFocus{display:none}
  .comparing #viewer #tools{left:3px;top:48%;transform:translateY(-50%)}
  .comparing #viewer #tools :is(button,#reset){height:35px;width:31px}
 }
+
+.labModes,.conditionChips,.labActions{display:flex;gap:6px;justify-content:space-between}
+#caseLab :is(.labModes,.conditionChips,.labActions) button{padding:6px;flex:1;border-radius:11px;border:1px solid #35525d;min-height:38px;font-size:13px;color:#cde0e5}
+#caseLab button:disabled{opacity:.5;cursor:default}
+#caseLab .labModes [aria-pressed=true],#caseLab .conditionChips [aria-pressed=true]{color:#ffe0ac;background:#403326;border-color:#c49a65}
+#caseLab .labActions{margin:10px 0 0}
+#caseLab .labActions button{background:transparent;color:var(--jade)}
+#caseLab .conditionChips button{display:grid;text-align:center}
+#caseLab .conditionChips small{font-size:11px}
+#caseLab #labDiff{padding:12px;border:1px solid #314e59;border-radius:12px;margin:10px auto;font-size:13px;color:#d5e5e2}
+#caseLab #labDiff p{margin:4px 0;font-size:13px;line-height:1.6}
+#caseLab mark{background:#513b22;color:#ffdf96;padding:1px 4px;border-radius:4px}
+#caseLab #labTime+output{font:13px var(--mono);min-width:34px}
+#caseLab input{min-width:0;height:31px}
+#caseLab{padding-top:2px}

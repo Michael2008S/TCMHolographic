@@ -159,7 +159,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       return frameBox(bounds)
     }
     if(mode==='simulation'){
-      if(layers.diagrams)return frameBox(new T.Box3(V(-.35,.077,-.12),V(.35,.557,.18)))
+      if(layers.diagrams)return frameBox(new T.Box3(V(-.35,.085,-.12),V(.35,.651,.18)))
       const y={heartSpleen:.34,heartCase:.32,liverCase:.3,reverse:.409,fireCase:.384,yangCase:.245,stomachCase:.367}[layers.caseId]
       return frameBox(new T.Box3(V(-.225,y-.249,-.1),V(.225,y+.249,.2)))
     }

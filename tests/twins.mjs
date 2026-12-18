@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {comparePixels} from './pixels.mjs'
 import {preview} from './preview.mjs'
 for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  await tap('#journeys');await tap('[data-journey=lab]');await tap('[data-lab=heartCase]')
@@ -8,10 +9,17 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  const sample=async right=>p.screenshot({clip:{x:Math.floor(box.x+(.122+(right?.5:0))*box.width),y:Math.floor(box.y+.29*box.height),width:Math.floor(box.width*.26),height:Math.floor(box.height*.38)}})
  const a=await sample(false),b=await sample(true)
  assert(!a.equals(b))
+ const drawn=await p.evaluate(()=>window.drawCalls)
+ assert(drawn>0)
  await tap('[data-viewcase="1"]')
  await wait(260)
- assert(a.equals(await sample(false)))
- assert(b.equals(await sample(true)))
+ const A=await comparePixels(p,a,await sample(false))
+ const B=await comparePixels(p,b,await sample(true))
+ const extra=await p.evaluate(()=>window.drawCalls)-drawn
+ console.log('解读切换新增绘制次数',extra,'像素最大色阶偏差',A.peak,B.peak)
+ assert.equal(extra,0)
+ // Chrome can round a composited transparent region by one 8-bit value.
+ assert(A.peak<=1&&B.peak<=1)
  await tap('#plus');await wait(450)
  assert(!a.equals(await sample(false)))
  assert(!b.equals(await sample(true)))
@@ -30,4 +38,13 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  assert(!(await p.isVisible('#labViews')))
  await tap('#home')
  await p.waitForSelector('#tourHome')
-},{phone})
+},{phone,init:()=>{
+ window.drawCalls=0
+ for(const key of ['drawElements','drawArrays']){
+   const original=WebGL2RenderingContext.prototype[key]
+   WebGL2RenderingContext.prototype[key]=function(...args){
+     if(this.canvas.id==='atlas')window.drawCalls++
+     return original.apply(this,args)
+   }
+ }
+}})
