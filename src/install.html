@@ -41,15 +41,52 @@
  addEventListener('appinstalled',()=>{btn.textContent='离线';el('steps').textContent='已安装，请从应用图标打开观络。'})
  const repair=el('repairCache')
  const status=text=>el('cacheState').textContent=text
- let seq=0
+ const sw=isSecureContext&&location.protocol!=='file:'?navigator.serviceWorker:null
+ let seq=0,registration,reloading=false,controlled=!!sw?.controller
+ const refresh=text=>el('refreshStatus').textContent=text
+ function update(){
+  if(!registration||!navigator.onLine||registration.installing)return
+  registration.update().catch(()=>refresh('更新检查暂不可用，联网后会自动重试。'))
+ }
+ function watch(reg){
+  if(registration===reg)return
+  registration=reg
+  const activate=()=>reg.waiting?.postMessage('activate')
+  activate()
+  const observe=()=>{
+   const worker=reg.installing
+   if(!worker||!reg.active)return
+   refresh('正在下载新版，完成后自动更新。')
+   worker.addEventListener('statechange',()=>{
+    if(worker.state==='installed')activate()
+    if(worker.state==='redundant')refresh('更新未完成，继续使用当前版本。')
+   })
+  }
+  reg.addEventListener('updatefound',observe)
+  observe()
+ }
+ sw?.addEventListener('controllerchange',()=>{
+  if(!sw.controller||reloading)return
+  if(!controlled){controlled=true;return}
+  reloading=true
+  refresh('新版已就绪，正在切换。')
+  const editing=document.activeElement
+  if(editing?.matches('textarea,input:not([type=button]):not([type=range]),[contenteditable=true]')){
+   refresh('新版已就绪，结束输入后自动更新。')
+   editing.addEventListener('blur',()=>location.reload(),{once:true})
+  }else location.reload()
+ })
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+ setInterval(()=>{if(!document.hidden)update()},60*60*1000)
  async function check(fix=false){
   const id=++seq
   repair.hidden=true
   const fail=()=>{if(id===seq){status('尚未确认离线缓存。请检查网络和剩余空间后重试。');repair.hidden=false}}
   if(fix)status('正在补齐离线资源，收藏和学习记录会保留。')
-  if(!isSecureContext||!navigator.serviceWorker||location.protocol==='file:')return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
+  if(!sw)return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
   try{
-   const reg=await navigator.serviceWorker.register('./sw.js')
+   const reg=registration||await sw.register('./sw.js',{updateViaCache:'none'})
+   watch(reg)
    const timer=setTimeout(fail,60000)
    const ready=await navigator.serviceWorker.ready
    const channel=new MessageChannel()
@@ -61,12 +98,11 @@
     channel.port1.close()
    }
    ready.active.postMessage(fix?'repair':'check',[channel.port2])
-   if(reg.waiting)el('refreshStatus').textContent=('新版已下载，关闭所有观络窗口再打开即可更新。')
   }catch{fail()}
  }
  repair.onclick=()=>check(true)
- addEventListener('online',()=>check(true))
- addEventListener('pageshow',e=>{if(e.persisted)check()})
+ addEventListener('online',()=>{update();check(true)})
+ addEventListener('pageshow',e=>{if(e.persisted){update();check()}})
  check()
 })()
 </script>
