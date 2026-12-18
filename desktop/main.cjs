@@ -63,9 +63,12 @@ async function boot(){
    const choice=await dialog.showMessageBox(window,{type:'question',message:'允许使用麦克风进行本机听写？',buttons:['取消','允许'],cancelId:0})
    reply(choice.response===1)
  })
- window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:true,show:false,webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
+ const meta=require('./package.json')
+ const stats=meta.stats&&!smoke&&!stage
+ window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:true,show:false,webPreferences:{...(stats?{preload:join(__dirname,'stats-preload.cjs')}:{}),nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
  window.removeMenu()
  const page=window.webContents
+ if(stats)require('./analytics.cjs').attachStats(page,meta,require('electron'))
  page.on('will-navigate',(e,url)=>{if(url!==origin+'/')e.preventDefault()})
  page.setWindowOpenHandler(({url})=>{
    if(/^https:\/\//.test(url)){

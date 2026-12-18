@@ -55,3 +55,16 @@ node tests/analytics-browser.mjs
 - 古籍、沙盘、内经图、时辰分别记 `classic_read`、`simulation_start`、`neijing_open`、`clock_explore`。上述人体与专题交互、播放分镜或恢复位置首次出现时记 `explore_active`。
 - `ai_interaction` 表示图谱或教师提问、示例提问或分镜文字插问，含本机规则回答。语音输入启动记 `voice_interaction`，不代表识别成功。打开分镜播放器记 `storyboard_play`，包含暂停恢复。
 - 手动写入新位置成功记 `exploration_save`，恢复已保存画面成功记 `exploration_resume`。收藏、自动足迹和问题内容不进入事件参数。
+
+## Mac 与 Windows 桌面端
+
+普通桌面构建和离线单文件没有统计。桌面打包必须单独设置 GUANLUO_DESKTOP_GA4_ID，网页变量不会自动带入桌面应用。官方桌面包示例如下，第三方使用自己的 ID。
+
+```sh
+GUANLUO_DESKTOP_GA4_ID=G-ZGDM9XL78C npm run desktop -- darwin arm64
+GUANLUO_DESKTOP_GA4_ID=G-ZGDM9XL78C npm run desktop -- win32 x64
+```
+
+启用后从「使用指南与项目说明 → 访问统计」关闭。桌面版用独立沙箱加载统计标签，仅通过允许列表传固定事件名，不给统计窗口主界面、本机接口或模型会话的访问权限。统计页地址为应用内部生成的 https://desktop.guanluo.invalid/ ，不需要解析这个域名。正式包和第三方包的部署方式分别为 official_desktop 和 self_hosted_desktop，平台为 macos 或 windows。安装渠道无可靠证据时记为 unknown。桌面启动不等于安装成功。断网不缓存待上传事件。烟雾测试与验收模式不启用统计。
+
+以本地 Electron 执行 tests/analytics-electron.cjs 可验证应用隔离、关闭后的重启、再次打开及事件顺序。可选变量 GUANLUO_TEST_TAG 仅用于指定可信的官方 Google 标签脚本缓存路径，测试会拦截采集请求。

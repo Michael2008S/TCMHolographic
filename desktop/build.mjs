@@ -5,6 +5,7 @@ import {existsSync} from 'node:fs'
 import {cp,mkdir,readFile,writeFile,readdir,rm} from 'node:fs/promises'
 import {build,Platform,Arch} from 'electron-builder'
 import {stageService} from '../tools/service-files.mjs'
+import {stageStats} from './stats-build.mjs'
 import {runtime} from './runtime.mjs'
 import {signApp} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
@@ -25,6 +26,7 @@ await mkdir(app,{recursive:true})
 await mkdir(service,{recursive:true})
 const info=await stageService(service)
 const meta={guanluoBuild:info.id,name:'guanluo',productName:'观络',version:pkg.version,description:'三维中医人体图谱 · 待审预览',author:'GuanLuo contributors',main:'main.cjs',license:'Apache-2.0'}
+meta.stats=await stageStats(app,os,process.env.GUANLUO_DESKTOP_GA4_ID)
 await writeFile(join(app,'package.json'),JSON.stringify(meta))
 await cp('desktop/main.cjs',join(app,'main.cjs'))
 const add=(file,from=file)=>cp(from,join(service,file),{recursive:true,filter:p=>!p.endsWith('.bin')})
