@@ -18,13 +18,13 @@
 
 ## 在线体验站
 
-[官网统计与漏斗配置](./docs/analytics.md) · 可选的 `GUANLUO_GA4_ID` 仅用于官网构建，缺省不嵌入统计。配置后官网默认开启统计，首次访问不弹窗，访客可在「安装／离线 → 隐私设置」中关闭。
+[多域名、PWA 与桌面统计](./docs/analytics.md) · 自行构建默认关闭。第三方网站须配置自己的 `GUANLUO_GA4_ID` 与 `GUANLUO_GA4_SITES`，桌面版单独使用 `GUANLUO_DESKTOP_GA4_ID`。启用的版本不弹窗。网页在「安装／离线 → 隐私设置」关闭，桌面版在「使用指南 → 访问统计」关闭。
 
 [观络首页](https://michael2008s.github.io/TCMHolographic/) · [完整图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)
 
 这是待审体验站，空间位置、课程与知识关系尚未完成专业复核。请勿用于诊疗或输入个人病情。首次联网打开，点「安装」，等待「离线就绪」。Chrome 可通过安装按钮或地址栏安装。macOS 14 及以上版本的 Safari 可选择「文件 → 添加到程序坞」。安装后联网打开一次，确认离线缓存。清理站点数据会删除缓存和个人收藏。
 
-在源码目录运行 `npm run build:site`，再对静态服务地址运行 `node tests/site.mjs https://michael2008s.github.io/TCMHolographic/` 验证线上版本（本机测试时替换为本机根目录 URL，保留末尾斜线）。仅将 `release/site/` 的 8 个文件（含 .nojekyll）同步到独立的 gh-pages 分支，保留历史。无须修改 main。版本切换时请关闭所有旧窗口后重新打开。正式审核使用原有 build:public 检查，预览部署不更改审核状态。
+在源码目录运行 `npm run build:site`，再对静态服务地址运行 `node tests/site.mjs https://michael2008s.github.io/TCMHolographic/` 验证线上版本（本机测试时替换为本机根目录 URL，保留末尾斜线）。仅将 `release/site/` 的完整构建产物（含 .nojekyll 和启用统计时的 ga.html）同步到独立的 gh-pages 分支，保留历史。无须修改 main。版本切换时请关闭所有旧窗口后重新打开。正式审核使用原有 build:public 检查，预览部署不更改审核状态。
 
 ### 手机和平板
 

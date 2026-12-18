@@ -22,7 +22,7 @@ GUANLUO_GA4_ID=G-XXXXXXXXXX GUANLUO_GA4_SITES=https://atlas.example.org/,https:/
 
 - 配置 ID 后，官网默认在联网时加载 GA4，无首次访问弹窗。默认状态不写入用户已同意的记录。广告存储、广告个性化和广告用户数据保持关闭。部署前请确认此模式符合目标地区的隐私要求。如需事先征得同意，请在接入相应同意机制前留空衡量 ID。
 - 在顶部「安装」或「离线」面板直接切换「隐私设置 · 访问统计」。站点保存关闭选择，并在同一存储区内跨页同步。沿用当前 ID 的旧版拒绝记录。浏览器全局隐私控制开启或无法读取存储时保持关闭。
-- 统计标签在单独的空白文档中运行，与提问表单分开。仅传递固定事件名、固定页面地址和来源分类。Google 仍可处理连接 IP、浏览器、设备、会话标记等信息。统计 Cookie 设置为 90 天，本机首次访问时间用于计算回访，统计开关独立于探索足迹。
+- 统计标签在单独的空白文档中运行，与提问表单分开。仅传递固定事件名、规范化的页面地址和下方七项维度。Google 仍可处理连接 IP、浏览器、设备、会话标记等信息。统计 Cookie 设置为 90 天，本机首次访问时间用于计算回访，统计开关独立于探索足迹。
 - 关闭后停止统计，移除标签，清除当前衡量 ID 对应的回访记录和本站带前缀的统计 Cookie。保留拒绝选择，不影响已保存的收藏和足迹。已经发出的请求无法撤回。离线时移除标签，联网后重新检查开关，不补报离线操作。
 
 ## 验证
@@ -33,7 +33,11 @@ GUANLUO_GA4_ID=G-XXXXXXXXXX GUANLUO_GA4_SITES=https://atlas.example.org/,https:/
 node --test tests/analytics*.test.mjs
 GUANLUO_GA4_ID=G-TEST123456 GUANLUO_GA4_SITES=https://atlas.example.org/TCMHolographic/ npm run build:site
 node tests/analytics-browser.mjs
+GUANLUO_GA4_ID=G-ZGDM9XL78C node tools/site.mjs
+node tests/analytics-domains.mjs
 ```
+
+多域名测试仅使用拦截的浏览器请求，覆盖三个官方地址和一个未授权镜像。可设置 GUANLUO_TEST_TAG 指向可信的 Google 标签脚本本地缓存，验证批量采集请求中的每个事件字段，不向线上媒体资源发送测试数据。
 
 ## 建立漏斗
 
