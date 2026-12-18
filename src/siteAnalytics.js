@@ -13,7 +13,25 @@ if(site&&window.top===window){
  const privacy=privacySettings(key,sync)
  const analytics=createAnalytics(id,privacy.allowed,window,site,name=>webDimensions(window,site,config,name))
  const path=funnel(key,analytics.emit,()=>localStorage)
- let counted=false,detach
+ // Old releases only support the worker header. New ones signal the exact
+ // automatic reload in this tab, including on browsers without Server-Timing.
+ // Keep feature tracking enabled while continuing the original visit.
+ const navigation=performance.getEntriesByType?.('navigation')[0]
+ let counted=navigation?.serverTiming?.some(t=>t.name==='guanluo_update')??false,detach
+ const transfer=key+'.upgrade.'+site.root
+ try{
+   const value=sessionStorage.getItem(transfer)
+   sessionStorage.removeItem(transfer)
+   if(value&&navigation?.type==='reload'){
+     const [page,time]=JSON.parse(value)
+     const age=Date.now()-time
+     if(page===site.page&&age>=0&&age<60000)counted=true
+   }
+ }catch{}
+ window.addEventListener('guanluo:upgrade-reload',()=>{
+   if(!counted||!privacy.allowed())return
+   try{sessionStorage.setItem(transfer,JSON.stringify([site.page,Date.now()]))}catch{}
+ })
  function stop(){
    detach?.();detach=null
    analytics.stop()

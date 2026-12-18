@@ -40,44 +40,79 @@ async function fillMeshes(port){
  const stored=await (await caches.open(meshCache)).keys()
  if(meshFiles.some(file=>!stored.some(entry=>entry.url===asset(file))))throw Error('存储空间不足')
 }
+// Only clients that existed before takeover can be upgrade navigations.
+// Never persist client IDs, URLs or the continuation signal in the cache.
+const transfers=new Map()
+const pageFile=url=>url===self.registration.scope||url===asset('index.html')?'index.html':
+ url===asset('atlas.html')&&files.includes('atlas.html')?'atlas.html':null
+function pageOf(href){
+ const url=new URL(href)
+ url.hash=url.search=''
+ return pageFile(url.href)
+}
+let legacy=false
 self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const existing=await caches.has(current)
  const cache=await caches.open(current)
  try{
   await cache.addAll(files.map(name=>new Request(asset(name),{cache:'reload'})))
   // Upgrading a previously cached site is atomic. A broken revision cannot
   // evict its working predecessor. Reuse unchanged content-addressed meshes.
   if(self.registration.active)await fillMeshes()
- }catch(error){await caches.delete(current);throw error}
+ }catch(error){
+  if(!existing)await caches.delete(current)
+  throw error
+ }
+ if(self.registration.active&&!existing){
+  // A waiting worker or a failed upgrade can leave another cache behind.
+  // A legacy cache alone must not trigger a second navigation on newer pages.
+  let previous=0,oldPanel=true,usesSignal=false
+  for(const key of await caches.keys()){
+   if(!key.startsWith(prefix)||key===current)continue
+   const page=await caches.match(asset('index.html'),{cacheName:key})
+   if(!page)continue
+   const html=await page.text()
+   previous++
+   oldPanel&&=html.includes('新版已下载，关闭所有观络窗口再打开即可更新。')
+   usesSignal||=html.includes('guanluo:upgrade-reload')
+  }
+  legacy=previous>0&&oldPanel
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true})
+  // Only pre-signal versions need a navigation header as a fallback.
+  const tracking=!usesSignal&&windows.some(w=>w.url===asset('ga.html')&&w.frameType==='nested')
+  for(const w of windows){
+   const file=pageOf(w.url)
+   if(file&&w.frameType!=='nested')transfers.set(w.id,{file,tracking,until:Date.now()+60000})
+  }
+ }
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const stale=(await caches.keys()).filter(key=>key.startsWith(prefix)&&key!==current)
- // Pre-auto-update pages have no controllerchange listener. Migrate only
- // existing app windows, never the GA bridge or other pages under this scope.
- let legacy=false
- for(const key of stale){
-  const page=await caches.match(asset('index.html'),{cacheName:key})
-  if(page&&(await page.text()).includes('新版已下载，关闭所有观络窗口再打开即可更新。')){
-   legacy=true
-   break
-  }
- }
- const windows=legacy?await self.clients.matchAll({type:'window',includeUncontrolled:true}):[]
  await self.clients.claim()
+ const stale=(await caches.keys()).filter(key=>key.startsWith(prefix)&&key!==current)
  await Promise.allSettled(stale.map(key=>caches.delete(key)))
  // Only retire old resources once the replacement was fully verified.
  const cache=await caches.open(meshCache)
  const keep=new Set(meshFiles.map(asset))
  for(const req of await cache.keys())if(!keep.has(req.url))await cache.delete(req)
- for(const win of windows){
-  const url=new URL(win.url)
-  url.hash=url.search=''
-  if([self.registration.scope,asset('index.html'),asset('atlas.html')].includes(url.href)){
-   // A navigation fetch waits for activation. Never await it here.
-   win.navigate(win.url).catch(()=>{})
-  }
+ for(const win of await self.clients.matchAll({type:'window'})){
+  if(!transfers.has(win.id))continue
+  // Legacy pages need navigation. The intermediate release already reloads
+  // on controllerchange. Current pages listen only for this targeted message.
+  if(legacy)win.navigate(win.url).catch(()=>{})
+  else win.postMessage({type:'guanluo-update',revision})
  }
 })()))
+function navigationResponse(event,hit,file){
+ if(event.request.mode!=='navigate')return hit
+ const id=event.replacesClientId||event.clientId
+ const before=transfers.get(id)
+ transfers.delete(id)
+ if(!before?.tracking||before.file!==file||Date.now()>before.until)return hit
+ const headers=new Headers(hit.headers)
+ headers.append('Server-Timing','guanluo_update')
+ return new Response(hit.body,{headers,status:hit.status,statusText:hit.statusText})
+}
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return
  const url=new URL(event.request.url)
@@ -88,7 +123,7 @@ self.addEventListener('fetch',event=>{
  if(file)event.respondWith((async()=>{
   const cache=await caches.open(current)
   const hit=await cache.match(asset(file))
-  if(hit)return hit
+  if(hit)return navigationResponse(event,hit,file)
   try{
    const response=await fetch(event.request)
    if(response.ok&&!response.redirected)await cache.put(asset(file),response.clone()).catch(()=>{})
