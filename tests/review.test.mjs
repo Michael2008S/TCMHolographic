@@ -56,3 +56,13 @@ test('逐题核对全部选项，首页引导、路线、常态对照和原文�
  assert(get('graph/R04').uses.includes('story/first-walk'))
  for(const row of rows)for(const [k,v] of row.details)assert(k&&typeof v==='string'&&v,row.key)
 })
+
+test('时间与水墨的分栏依据、图层和完整小测在未签核时均待核对',()=>{
+ const {rows}=reviewCatalog({},'local')
+ for(const [area,count] of Object.entries({clock:12,term:24,season:4,life:6,art:1})){
+   const list=rows.filter(r=>r.area===area)
+   assert.equal(list.length,count)
+   assert(list.every(r=>!r.ready&&r.extended&&r.sources.length))
+   if(area==='life')assert(list.every(r=>r.details.some(([key])=>key==='参考答案')))
+ }
+})

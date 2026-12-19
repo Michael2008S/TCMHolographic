@@ -1,6 +1,6 @@
 import {stages,workspace,envelope,csvCell,parseNotes,compareNotes,mergeNotes} from './review-notes.mjs'
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
-const labels={signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
+const labels={signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',clock:'时辰分栏',term:'二十四节气',season:'四季',life:'人生阶段',art:'画风',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
 const all=new Map(data.rows.map(r=>[r.key,r]))
 const ordered=data.rows.slice().sort((a,b)=>b.uses.length-a.uses.length)
 const statusLabel=r=>r.ready?'检查通过':'待核对'

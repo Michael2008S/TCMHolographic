@@ -7,7 +7,11 @@ import {themes} from '../src/themes.js'
 import {readings,edition,readingLink} from '../src/readings.js'
 import {production} from '../src/sceneryNotes.js'
 import {stops} from '../src/inscriptions.js'
-import {hours} from '../src/hours.js'
+import {hours,hourReading} from '../src/hours.js'
+import {circadian} from '../src/circadian.js'
+import {terms,calendarSource,positionSource} from '../src/solarTerms.js'
+import {tours} from '../src/seasonTours.js'
+import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
@@ -74,6 +78,21 @@ export function reviewCatalog(record,digest){
  for(const s of readings)extra('reading/'+s.key,s.line,s.plain+' '+s.hint+' '+s.heading+'第 '+s.start+' 字 · '+edition.status,
    s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved')
  for(const h of hours)extra('hour/'+h.id,h.label+' · '+h.name,h.span+' '+h.guide,'medical',[],[ref('北京中医药大学 · 时辰配属','https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm')])
+ hours.forEach((h,i)=>{
+   const text=hourReading(h.id),card=circadian[i]
+   extra('clock/'+h.id,h.label+' · '+card.title,card.text,'medical rights',[],
+     [ref(edition.book+' · '+text.heading,readingLink(text)),ref(card.source.name,card.source.url)],true,
+     [['原句',text.line],['白话',text.plain],['分栏说明','摘句写循行，时辰配属与现代节律各有不同的来源。']])
+ })
+ for(const t of terms)extra('term/'+t.longitude,t.name+' · '+t.title,t.prompt,'medical spatial',[],
+   [ref('香港天文台 · 二十四节气',calendarSource),ref('美国海军天文台 · 近似太阳位置',positionSource),bp],true,
+   [['黄经',t.longitude+'°'],['景物',t.poem],['观察图层',t.ids.join('、')]])
+ for(const t of tours)extra('season/'+t.season,t.label+' · '+t.poem,t.lead,'medical spatial',[],[bp],true,
+   t.stops.map(s=>[s.label,s.prompt+'　'+s.ids.join('、')]))
+ stages.forEach((s,i)=>extra('life/'+i,s.stage+' · '+s.topic,s.text,'rights medical spatial',[],
+   [ref(...s.source),bp],true,[['问题',s.question],['成人参照',s.prompt],['图层',[...s.ids,...s.other.ids].join('、')],
+     ['小测',s.check],['选项',s.choices.join(' / ')],['参考答案',s.choices[s.answer]],['解释',s.reason]]))
+ extra('art/ink','东方水墨','核对描边、设色、图例和导出画面在解剖参照中的可辨识度。','rights spatial',[],[bp])
  stops.forEach(([name,verse,meaning,reading],i)=>extra('land/'+(i+1),name,meaning+' '+production[i],'rights medical',[],[ref('北京中医药大学博物馆 · 《内经图》读图资料','https://bowuguan.bucm.edu.cn/kpzl/ysmt/33957.htm')],true,[['图中文字',verse],['展开解读',reading]]))
  for(const [id,d] of Object.entries(passages))extra('passage/'+id,d.title,d.ids.join('、')+' · 沿切面插值的观察路径，核对左右、转向、表面缺口和示意声明。','spatial',[],[bp])
  for(const id of Object.keys(sourceGroups)){
