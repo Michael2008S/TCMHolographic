@@ -1,5 +1,6 @@
 import {pathToFileURL} from 'node:url'
 import {planner} from './planner.mjs'
+import {loadEnv} from './load-env.mjs'
 import {checkedPlan} from '../src/shotOptions.js'
 import {guideText} from '../src/guided.js'
 
@@ -37,10 +38,11 @@ export async function checkProvider(args=[],env=process.env,request=fetch,log=co
    log(provider+' · 导读通过 · '+result.lines.length+' 条引用 · '+(Date.now()-t2)+' 毫秒')
    return true
  }catch{
-   log(provider+' · '+current+'未通过。请核对服务状态、模型名称、权限和结构化输出支持。没有自动重试或切换服务。')
+   log(provider+' · '+current+'未通过。请核对服务状态、模型名称、权限和结构化输出支持。')
    return false
  }
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ loadEnv()
  if(!await checkProvider(process.argv.slice(2)))process.exitCode=1
 }

@@ -29,7 +29,7 @@ test('显式授权后才向 DeepSeek 发送固定三元组和选项，不透传�
  let calls=0
  const test=planner({DEEPSEEK_API_KEY:'testing'},async(url,init)=>{
    calls++
-   assert.equal(url,'https://api.deepseek.com/chat/completions')
+   assert.equal(url,'https://zhenze-huhehaote.cmecloud.cn/tokenplan/v1/chat/completions')
    const b=JSON.parse(init.body)
    assert.equal(b.response_format.type,'json_object')
    const user=JSON.parse(b.messages[1].content)

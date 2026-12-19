@@ -1,8 +1,8 @@
 const errors={
- auth:'密钥验证失败，请检查 API Key。',balance:'DeepSeek 余额不足，请检查账户余额。',denied:'账户无权访问，请检查模型权限。',
- limit:'请求太频繁，请稍后重试。',busy:'本机正在处理另一项设置，请稍后再试。',
+ auth:'密钥验证失败，请检查 API Key。',balance:'云端账户余额不足，请检查额度或切换密钥。',denied:'账户无权访问，请检查密钥与模型权限。',
+ limit:'请求太频繁或全部密钥额度已用尽，请稍后重试。',busy:'本机正在处理另一项设置，请稍后再试。',
  key:'请输入完整的 API Key，密钥中不能有空格。',timeout:'连接超时，请检查网络后重试。',
- provider:'连接或分镜校验失败，请检查网络与模型可用性。',vault:'无法访问系统凭据库，请检查解锁状态和写入权限。Linux 还需安装 secret-tool。'
+ provider:'连接或分镜校验失败，请检查网络、接口地址与模型可用性。',vault:'无法访问系统凭据库，请检查解锁状态和写入权限。Linux 还需安装 secret-tool。'
 }
 export function deepseekPanel(host,chat){
  const modal=host.closest('dialog')
@@ -18,11 +18,11 @@ export function deepseekPanel(host,chat){
  #dsPanel output{font-size:14px;color:var(--jade)}
  #dsPanel output[data-error=true]{color:var(--amber)}
  </style>
- <h3>DeepSeek · 云端 API</h3>
+ <h3>云端模型 · deepseek-v4.1-flash</h3>
  <small id="dsState">正在读取本机设置…</small>
- <label>API Key<input id="dsKey" type="password" autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="512" placeholder="粘贴 DeepSeek API Key"></label>
- <label>模型<select id="dsModel"><option value="deepseek-flash">Flash · deepseek-flash</option><option value="deepseek-v4-pro">Pro · deepseek-v4-pro</option></select></label>
- <small>测试会向 DeepSeek 发送一次固定的肺部与肺经分镜请求，可能计费。保存无需联网。编排与导读需单独授权，问答会向 DeepSeek 发送提问、当前主题、相关资料和最近三轮对话，可能计费。</small>
+ <label>API Key<input id="dsKey" type="password" autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="512" placeholder="粘贴云端 API Key"></label>
+ <label>模型<select id="dsModel"><option value="deepseek-v4.1-flash">deepseek-v4.1-flash（图谱问答 / 编排）</option></select></label>
+ <small>测试会向云端发送一次固定的肺部与肺经分镜请求，可能计费。保存无需联网。保存后图谱问答的顾问助手与分镜编排均使用 deepseek-v4.1-flash；未配置或失败时保留本机图谱检索。</small>
  <button type="button" id="dsChat" hidden></button>
  <div class="links"><button id="dsTest">测试连接</button><button id="dsSave">保存到本机</button><button id="dsClear" hidden>删除本机配置</button></div>
  <output role="status" id="dsResult"></output>`
@@ -45,16 +45,16 @@ export function deepseekPanel(host,chat){
    state=data
    const saved=data.source==='device'
    document.body.dataset.planners=data.providers.join(',')
-   chat.configureFlash(data.providers.includes('deepseek')&&data.model==='deepseek-flash',changed)
+   chat.configureFlash(data.providers.includes('deepseek')&&['deepseek-flash','deepseek-v4.1-flash'].includes(data.model),changed)
    paintChat()
    model.value=data.model
    $('State').textContent=data.locked?'本机凭据暂时无法读取。'+(data.source==='env'?'正在使用环境变量。':''):
      (saved?'已保存在 '+data.storage+' · '+data.model:data.source==='env'?'使用终端环境变量。保存后优先使用本机配置。':'未配置 · 使用 '+data.storage+' 保存')
-   input.placeholder=saved?'已保存，留空沿用原密钥':'粘贴 DeepSeek API Key'
+   input.placeholder=saved?'已保存，留空沿用原密钥':'粘贴云端 API Key'
    $('Clear').hidden=!saved&&!data.locked
  }
  async function call(action){
-   if(action==='clear'&&!confirm('删除本机保存的 DeepSeek 密钥和模型设置？若设置了环境变量，将恢复使用环境变量。'))return
+   if(action==='clear'&&!confirm('删除本机保存的云端密钥和模型设置？若设置了环境变量密钥池，将恢复使用环境变量。'))return
    const write=action==='test'||action==='save'
    if(write&&!input.value.trim()&&state?.source!=='device'){
      message('请先填写 API Key。',true);input.focus();return

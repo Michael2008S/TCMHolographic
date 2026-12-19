@@ -67,7 +67,7 @@ export function modelPanel(dialog,chat){
      '语义检索 · '+(document.body.dataset.localModel==='apple'?'Mac 本机':document.body.dataset.localModel==='true'?'本机 Ollama':'使用离线关键词')].join('<br>')
    if(!local())return dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。DeepSeek 密钥仅可在桌面版或本机服务中设置。</p><p>'+features+'</p>')
    dialog('本机 AI',`<h3>当前使用 <span id="activeModel"></span></h3><p>${features}</p>
-   <section id="dsPanel" aria-label="DeepSeek API 设置"></section>
+   <section id="dsPanel" aria-label="云端模型设置"></section>
    <section id="speechPanel"></section>
    <h3>Qwen3-0.6B · Q8_0 · 639 MB</h3>
    <p>用于 AI 教师的图谱约束讲解。可从 Hugging Face 的 Qwen 官方仓库下载，或导入同一版 GGUF。仅下载时联网，模型在本机运行。启停时页面会重载，当前对话会结束。</p>

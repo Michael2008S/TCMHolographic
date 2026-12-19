@@ -12,10 +12,15 @@ import {localName} from './ollama.mjs'
 import {buildInfo} from './build-info.mjs'
 import {deepseekSettings} from './deepseek-settings.mjs'
 import {randomBytes} from 'node:crypto'
+import {loadEnv} from './load-env.mjs'
+import {createConsult} from './consult.mjs'
+loadEnv()
 const cloudOnly=process.argv.includes('--deepseek-only')
 // Pass an allowlist even after saving or clearing credentials in the UI.
 const {DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}=process.env
-const settings=await deepseekSettings(undefined,cloudOnly?{DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}:process.env)
+const pool={cooling:new Map(),cursor:0}
+const settings=await deepseekSettings(undefined,cloudOnly?{DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}:process.env,fetch,{pool})
+const consult=createConsult(process.env,fetch,{pool})
 const port=Number(process.env.GUANLUO_PORT||4176)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('GUANLUO_PORT 须为 1 至 65535 的端口号。')
 const address='127.0.0.1:'+port
@@ -44,6 +49,7 @@ let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
+  if(req.url==='/consult')return consult.handle(req,res,address,models.token)
   if(req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(speech&&req.url.startsWith('/speech/'))return speech.handle(req,res)

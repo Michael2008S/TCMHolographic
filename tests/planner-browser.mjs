@@ -6,7 +6,7 @@ import {chromium,devices} from 'playwright'
 import {resolve} from 'node:path'
 const port=4197,origin='http://127.0.0.1:'+port
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
-const child=fork('tests/planner-server.mjs',[],{env:{...process.env,GUANLUO_PORT:String(port),GUANLUO_HOME:resolve('.work/planner-test'),GUANLUO_TEACHER:'0',GUANLUO_MODEL:'',GUANLUO_OLLAMA_MODEL:'demo',DEEPSEEK_API_KEY:'fake-server-secret',GUANLUO_DEEPSEEK_MODEL:'deepseek-flash'}})
+const child=fork('tests/planner-server.mjs',[],{env:{...process.env,GUANLUO_PORT:String(port),GUANLUO_HOME:resolve('.work/planner-test'),GUANLUO_TEACHER:'0',GUANLUO_MODEL:'',GUANLUO_OLLAMA_MODEL:'demo',DEEPSEEK_API_KEY:'fake-server-secret',GUANLUO_DEEPSEEK_MODEL:'deepseek-v4.1-flash'}})
 try{
  const [ready]=await Promise.race([once(child,'message'),once(child,'exit').then(()=>{throw Error('启动失败')})])
  const p=await browser.newPage({...devices['iPhone 13'],deviceScaleFactor:1})

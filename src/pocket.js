@@ -1,127 +1,24 @@
-import {atlasFact,topicText,greeting,guard,notices,welcome,views} from './chatKnowledge.js'
+import {atlasFact,greeting,guard,notices,welcome,views} from './chatKnowledge.js'
 import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
-import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
 import {guideCard} from './guideCard.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
-import {relationPhrase,nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
-import {normalize,parseQuery} from './knowledge.js'
+import {nodes} from './graph.js'
+import {answer,respond,summary} from './pocketSearch.js'
 
-// Local nearest-neighbour retrieval over curated paraphrases. Require shared
-// character pairs and a margin over the next topic before using a fuzzy hit.
-function grams(s){
- const a=new Set()
- for(let i=0;i<s.length-1;i++)a.add(s.slice(i,i+2))
- return a
-}
-const examples=Object.entries(graphTopics).map(([id,list])=>[id,list.map(t=>grams(normalize(t)))])
-function nearest(text){
- const query=grams(text)
- if(query.size<3)return
- const scores=examples.map(([id,list])=>[id,Math.max(...list.map(g=>{
-  const common=[...query].filter(x=>g.has(x)).length
-  return common/Math.sqrt(g.size*query.size)
- }))]).sort((a,b)=>b[1]-a[1])
- if(scores[0][1]>=.68&&scores[0][1]-scores[1][1]>.12)return scores[0][0]
-}
-function term(s,prior){
- if(/^(它|这个|这条经|这个穴位|上一个)$/.test(s))return prior
- const hits=findNodes(s)
- return hits.length===1?hits[0].id:undefined
-}
-export function answer(raw,prior){
- const intent=routeIntent(raw)
- const q=topicText(displayText(raw))
- const kind=parseQuery(q).key
- if(kind==='safety'||/怎么办|推荐|能否吃|针法|几毫升|帮我看病|治病/.test(q))return {notice:'这里仅供图谱探索，不能判断个人病情、推荐用药或指导针刺。'}
- if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
- const fork=forkIntent(q)
- const clean=fork?'肺经':intent?intent.route.name:relationPhrase(q).replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
-  .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
- const selected=displaySubjects(raw)
- const parts=clean.split(/和|与|跟|到|→/)
- let id,end,matched=false
- if(selected.length&&selected.length<=2&&!intent){
-   id=selected[0].id
-   if(selected[1]&&selected[1].id!==id)end=selected[1].id
- }else if(parts.length===2){
-  id=term(parts[0],prior)
-  end=term(parts[1],prior)
-  if(!parts[0])id=prior
-  if(!id||!end||id===end)return {notice:'请写出两个不同的图谱名称，例如「中府与肺经有什么关系」。'}
- }else{
-  id=term(clean.replace(/(属于哪条经|归哪条经|归哪几经|归哪一经|归经|归属|的表里|的起点|的终点|的支脉)$/,''),prior)
-  if(!id){id=nearest(q);matched=!!id}
- }
- if(!nodes.has(id))return {notice:'暂未找到明确的图谱条目。试试「中府」「肺经」或「肺与大肠的关系」。'}
- let list=end?pathBetween(id,end):adj.get(id)
- if(!end){
-  const intent=/表里/.test(q)?/表里/:/归属|属于哪|归哪|归经/.test(q)?/归属|归经/:/支脉/.test(q)?/支脉/:/起点/.test(q)?/起于|始于/:/终点/.test(q)?/止于/:null
-  if(fork)list=list.filter(e=>/支脉/.test(e.relation)||(!/支脉/.test(q)||q.includes('主线'))&&e.relation==='主线止于')
-  else if(intent)list=list.filter(e=>intent.test(e.relation))
-  list=list.slice(0,5)
- }
- if(!list.length)return {notice:'图谱没有可展示的对应路径，不能由此推断医疗结论。'}
- const name=k=>nodes.get(k).name
- const text=list.map(e=>name(e.from)+' · '+e.relation+' · '+name(e.to))
- return {id,end,matched,list,text,fork,routeText:intent?.play?intent.route.summary:'',title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
-}
-
-// Resolve references before searching, then summarize only the returned edges.
-export function respond(raw,last){
- const q=normalize(raw)
- if(blockedDemo(raw))return answer(raw)
- if(!last||last.notice)return answer(raw)
- if(/^(换个说法|再讲一遍|简单说|说得简单点|再解释一下|为什么|有什么依据|出处呢)$/.test(q))return {...last,explain:true}
- const first=nodes.get(last.id),second=nodes.get(last.end)
- let focus=first
- if(/后者|第二个/.test(q)){
-  if(!second)return {notice:'上一问没有第二个概念，请写出名称。'}
-  focus=second
- }
- if(/这条经/.test(q)){
-  const route=[first,second,...last.related.map(k=>nodes.get(k))].find(n=>n?.type==='经脉')
-  if(route)focus=route
- }
- const text=q.replace(/^(那|再问一下|请问)/,'')
-  .replace(/^(前者|后者|第一个|第二个|它|这条经|这个穴位|这个)/,focus.name)
-  .replace(/^(支脉|起点|终点|表里)(呢)?$/,focus.name+'的$1')
-  .replace(/^(与|和|跟)/,focus.name+'$1')
-  .replace(/从哪里开始|从哪开始|从哪里出发/,'的起点')
-  .replace(/在哪里结束|到哪里结束|到哪结束/,'的终点')
- return answer(text,focus.id)
-}
-export function summary(a){
- if(a.notice)return a.notice
- if(a.routeText&&!a.explain)return a.title+'。'+a.routeText+' 画面只演示已标注的体表段。'
- const name=id=>nodes.get(id).name
- const sentences=a.list.map(e=>{
-  const x=name(e.from),y=name(e.to)
-  if(e.relation==='支脉分出于')return x+'的支脉从'+y+'分出'
-  if(e.relation==='支脉到达')return '这条支脉走向'+y
-  if(e.relation==='主线止于')return x+'的主线止于'+y
-  if(e.relation==='体内起于')return '按传统循行记载，'+x+'在体内起于'+y
-  if(e.relation==='体表始于')return '图中'+x+'的体表段从'+y+'开始'
-  if(e.relation==='组成含')return '资料列出的'+x+'组成中包括'+y
-  if(e.relation==='属')return '传统经脉理论将'+x+'归属于'+y
-  if(e.relation==='表里')return x+'与'+y+'在传统理论中互为表里'
-  if(e.relation==='归属')return x+'是'+y+'的穴位'
-  if(e.relation==='归经')return '传统归经资料将'+x+'与'+y+'关联'
-  return x+'的「'+e.relation+'」关系指向'+y
- })
- const notes=[...new Set(a.list.map(e=>e.context).filter(Boolean))]
- if(a.explain)return '先看每条关系的起点和终点。'+a.list.map(e=>name(e.from)+'通过「'+e.relation+'」关联到'+name(e.to)).join('。')+'。'+(notes.length?'资料注记中提到，'+notes[0]:'这表示资料中的关联，不能直接推断因果。')
- return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
-}
+export {answer,respond,summary} from './pocketSearch.js'
 
 export function setupPocket({chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
  let cancelPlan,cancelGuide,prior,lastQuestion='',reply='',guided=''
+ let consult=null,seq=0
+ const history=[]
+ const cloudEnabled=()=>document.body.dataset.planners?.split(',').includes('deepseek')
  const reader=narrator($('readReply'),$('pocketRead'),()=>guided||reply)
  function stopMic(){
   if(mic.dataset.command==='pocket'){
@@ -129,6 +26,9 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
    delete mic.dataset.command
   }
   $('pocketMic').textContent='语音输入'
+ }
+ function stopConsult(){
+  if(consult){consult.abort();consult=null}
  }
  $('pocketMic').onclick=()=>{
   if(mic.getAttribute('aria-pressed')==='true'){stopMic();return}
@@ -157,15 +57,16 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  chat.bind('pocket',()=>{modal.close();$('models').click()},()=>show(input.value))
  chat.subscribe((on,reset)=>{
    if(reset){
-     cancelChat()
+     cancelChat();stopConsult();seq++
      cancelGuide?.();cancelPlan?.();conversation.clear()
      turns.replaceChildren();out.replaceChildren();lastQuestion=reply=guided=''
-     prior=null;reader.stop();$('readReply').hidden=true;compact(false);expand.hidden=true
+     prior=null;history.length=0;reader.stop();$('readReply').hidden=true;compact(false);expand.hidden=true
    }
  })
  modal.onclose=()=>{
   // A delayed close event must not cancel a newer question.
   if(modal.open)return
+  stopConsult();seq++
   const cloud=$('pocketCloud')
   delete cloud.dataset.retry
   cloud.open=false
@@ -194,6 +95,60 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   const turn=add(turns,'article','')
   add(turn,'b',lastQuestion);add(turn,'p',reply)
   if(turns.childElementCount>7)turns.firstElementChild.remove()
+ }
+ function renderReply(host,text){
+  for(const block of String(text||'').split(/\r?\n+/)){
+   const line=block.trim()
+   if(!line)continue
+   const clean=line.replace(/^[-*•]\s*/,'').replace(/^#{1,6}\s*/,'').replace(/\*\*(.+?)\*\*/g,'$1')
+   const p=add(host,'p',clean)
+   if(/^[-*•]\s*/.test(line))p.className='replyLi'
+  }
+ }
+ function renderCloudAnswer(host,data){
+  const card=add(host,'article','')
+  card.className='pocketReply advisorReply'
+  card.dataset.model=data.configuredModel||''
+  renderReply(card,data.reply)
+  const ev=data.evidence||{}
+  if(ev.anchors?.length){
+   add(card,'small','图谱查阅：'+ev.anchors.map(anchor=>anchor.name).join(' · ')).className='relationLine'
+  }
+  if(ev.edges?.length){
+   const details=add(card,'details','')
+   details.className='advisorEvidence'
+   add(details,'summary','图谱查阅依据 · BFS 广度搜索 '+ev.edges.length+' 条关系')
+   add(details,'small','按资料原方向列出，路径不代表因果；全部条目仍待专业复核。')
+   for(const edge of ev.edges.slice(0,10)){
+    add(details,'small',edge.fromName+' · '+edge.relation+' · '+edge.toName).className='relationLine'
+   }
+  }
+  add(card,'small','顾问助手 '+(data.configuredModel||'云端模型')+' 生成 · 仅供中医科普，不构成诊疗建议。').className='advisorCredit'
+ }
+ function renderCloudControls(host,data){
+  const ev=data.evidence||{}
+  const row=add(host,'div','')
+  const primary=ev.anchors?.[0]
+  if(primary&&nodes.has(primary.id)){
+   add(row,'button','查看关系图',()=>{modal.close();explore(primary.id,ev.anchors[1]?.id)})
+  }
+  if(ev.edges?.length){
+   add(row,'button','逐条出处',()=>{
+    const old=host.querySelector('section')
+    if(old)return old.remove()
+    const article=add(host,'section','')
+    article.innerHTML=graphEvidence(ev.edges)
+    article.scrollIntoView({block:'nearest'})
+   })
+  }
+ }
+ async function cloudAsk(message,priorState,signal){
+  const priorPayload=priorState?{id:priorState.id,end:priorState.end||null}:null
+  const response=await fetch('/consult',{method:'POST',cache:'no-store',redirect:'error',signal,
+   headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
+   body:JSON.stringify({message,history:history.slice(-8),prior:priorPayload})})
+  if(!response.ok)throw Error('consult')
+  return response.json()
  }
  async function talk(q,localReply,result){
   rememberTurn()
@@ -229,28 +184,72 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   }
   requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
  }
- function show(q,prepared){
+ async function show(q,prepared){
   if(!q.trim())return
   const cloud=$('pocketCloud')
   if(cloud.dataset.retry){delete cloud.dataset.retry;cloud.open=false;cloud.dispatchEvent(new Event('retry'))}
-  cancelChat()
+  cancelChat();stopConsult();seq++
   cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();status.textContent=''
   if(!prepared&&observation.handle(q)){input.value='';return}
   if(!prepared&&greeting(q))return talk(q,welcome)
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
-  if(!scene&&chat.active&&!conversation.lecture(q).length){
+  const a=scene?null:respond(q,prior)
+  const refer=/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(String(q).trim())
+  const lecture=scene?[]:conversation.lecture(q)
+  // 顾问助手：配置云端后，非分镜问题优先走图谱 BFS 检索与 deepseek-v4.1-flash 回答。
+  if(!scene&&!lecture.length&&cloudEnabled()){
+   const ticket=seq
+   out.replaceChildren()
+   add(out,'div',q).className='questionBubble'
+   const pending=add(out,'div','正在按图谱 BFS 检索并请顾问助手回答…')
+   pending.className='pocketReply pending'
+   pending.setAttribute('role','status')
+   requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
+   input.value='';input.blur()
+   input.placeholder='顾问助手正在查阅图谱…'
+   status.textContent='顾问助手思考中 · 可随时关闭或继续提问'
+   $('readReply').hidden=true
+   const controller=consult=new AbortController()
+   try{
+    const data=await cloudAsk(q,prior,controller.signal)
+    if(ticket!==seq||!modal.open)return
+    pending.remove()
+    rememberTurn()
+    reply=data.reply
+    lastQuestion=q
+    delete out.dataset.chatScene;delete out.dataset.chatTitle
+    renderCloudAnswer(out,data)
+    renderCloudControls(out,data)
+    history.push({role:'user',content:q},{role:'assistant',content:reply})
+    if(history.length>10)history.splice(0,history.length-10)
+    if(!a?.notice)prior=a
+    else{
+     const anchor=data.evidence?.anchors?.[0]
+     prior=anchor&&nodes.has(anchor.id)?respond(nodes.get(anchor.id).name):null
+    }
+    status.textContent='顾问助手 · '+(data.configuredModel||'deepseek-v4.1-flash')+' · 图谱 BFS 检索 '+(data.evidence?.edges?.length||0)+' 条关系'
+    input.placeholder='继续追问，或问另一个中医概念…'
+    $('readReply').hidden=false
+    return
+   }catch(error){
+    if(ticket!==seq||error?.name==='AbortError')return
+    pending.remove()
+    status.textContent='云端暂不可用，已切换本机图谱检索。'
+   }finally{
+    if(consult===controller)consult=null
+   }
+  }
+  // 共享 Flash 对话（main 3.3 功能，保留）。
+  if(!scene&&chat.active&&!lecture.length){
     const reason=guard(q)
     return talk(q,reason?notices[reason]:null)
   }
-  const a=scene?null:respond(q,prior)
   if(!scene&&!chat.active&&(a.notice||/穴位|经穴/.test(q))){
     const fact=atlasFact(q,chat.currentView())
     if(fact)return talk(q,null,fact)
   }
-  const refer=/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))
-  const lecture=scene?[]:conversation.lecture(q)
   const plan=scene&&intent?.op!=='select'?[]:lecture.length?lecture:storyboard(q,a?.notice?(refer?prior:null):a)
   const demoOnly=lecture.length>0||a?.notice&&plan.length
   rememberTurn()
@@ -326,9 +325,9 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
- for(const q of ['午时与犯困','先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面'])add($('pocketExamples'),'button',q,()=>show(q))
+ for(const q of ['午时与犯困','中府属于哪条经','最近总是干咳，中医怎么理解','入睡困难有哪些日常养生思路','肺与大肠的关系','脾胃虚弱的人饮食要注意什么','看看心脏','用一分钟带我认识肺经','肺经的支脉'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='提问或接着追问…'}
+ $('pocketClear').onclick=()=>{stopConsult();seq++;history.length=0;delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='提问或接着追问…'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
  return {explain(q,reply){

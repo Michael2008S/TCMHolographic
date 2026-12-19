@@ -30,16 +30,16 @@ test('DeepSeek 设置隔离、验证、更新、恢复与移除',async t=>{
    async load(r){return fail?'broken':vault.get(r.slot)},async remove(r){vault.delete(r.slot)}})
  const request=async(url,opts)=>{
    calls++
-   assert.equal(url,'https://api.deepseek.com/chat/completions')
+   assert.equal(url,'https://zhenze-huhehaote.cmecloud.cn/tokenplan/v1/chat/completions')
    assert.equal(opts.redirect,'error')
-   assert.equal(JSON.parse(opts.body).model,'deepseek-v4-pro')
+   assert.equal(JSON.parse(opts.body).model,'deepseek-v4.1-flash')
    if(opts.headers.Authorization==='Bearer test-credential-bad')return new Response('test-credential-bad',{status:401})
    assert.equal(opts.headers.Authorization,'Bearer test-credential')
    return Response.json({choices:[{message:{content:JSON.stringify({shots:[{index:0,seconds:7},{index:1,seconds:9}]})}}]})
  }
  const make=()=>deepseekSettings(store,{GUANLUO_OLLAMA_MODEL:'demo'},request)
  let settings=await make()
- const first={action:'save',key:'test-credential',model:'deepseek-v4-pro'}
+ const first={action:'save',key:'test-credential',model:'deepseek-v4.1-flash'}
  for(const bad of [{origin:'https://example.com'},{'x-guanluo':'bad'},{'content-type':'text/plain'},{'content-length':9999}])
    assert.equal((await call(settings,first,bad)).status,403)
  assert.equal((await call(settings,{...first,model:'invalid'})).status,400)
@@ -58,7 +58,7 @@ test('DeepSeek 设置隔离、验证、更新、恢复与移除',async t=>{
  assert.equal((await call(settings,{...first,key:'test-credential-new'})).error,'vault')
  fail=false
  assert.equal((await store.load()).key,first.key)
- assert.equal((await call(settings,{...first,key:'',model:'deepseek-flash'})).model,'deepseek-flash')
+ assert.equal((await call(settings,{...first,key:'',model:'deepseek-v4.1-flash'})).model,'deepseek-v4.1-flash')
  assert.equal(vault.size,1)
  assert.equal((await call(settings,{action:'clear'})).source,'none')
  assert.equal(vault.size,0)

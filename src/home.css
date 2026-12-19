@@ -261,7 +261,17 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #turns article{margin:10px 0;border-bottom:1px solid #27424c;padding-block:8px}
 #turns b,.questionBubble{display:block;width:fit-content;max-width:92%;margin-left:auto;background:#184345;color:#adf8e7;border-radius:16px 16px 3px 16px;padding:8px 14px;font-weight:500;overflow-wrap:anywhere}
 #pocketAnswer{margin-top:12px;scroll-margin:70px}
-#pocketAnswer .pocketReply{color:#effaf6;font-size:16px;line-height:1.8}
+#pocketAnswer .pocketReply{color:#effaf6;font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+#pocketAnswer .pocketReply.advisorReply{padding:12px 14px;border:1px solid #2d4b58;border-radius:14px;background:#122530}
+#pocketAnswer .pocketReply.advisorReply p{margin:0 0 8px;color:#effaf6}
+#pocketAnswer .pocketReply.advisorReply p:last-child{margin-bottom:0}
+#pocketAnswer .pocketReply.advisorReply p.replyLi{padding-left:13px;position:relative}
+#pocketAnswer .pocketReply.advisorReply p.replyLi:before{content:'';position:absolute;left:2px;top:.78em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.65}
+#pocketAnswer .pocketReply.pending{color:#9fc2c9;font-size:14px;font-style:italic;padding:8px 2px}
+#pocketAnswer .advisorEvidence{margin:8px 0 2px;border-top:1px dashed #31515f;padding-top:6px}
+#pocketAnswer .advisorEvidence summary{cursor:pointer;color:var(--jade);font-size:13px;padding:4px 0;min-height:0}
+#pocketAnswer .advisorEvidence small{display:block;line-height:1.7}
+#pocketAnswer .advisorCredit{display:block;color:#8fa9b4;font-size:11px;margin-top:8px}
 #pocketAnswer .relationLine{display:block;border-left:2px solid #459987;padding-left:10px;margin:6px 0}
 #pocketStatus,#pocketRead{color:var(--amber);margin-top:7px}
 #pocketForm{position:sticky;bottom:0;padding-block:8px;background:#10202a}

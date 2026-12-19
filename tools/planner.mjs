@@ -1,31 +1,27 @@
 import {chat as flashChat} from './chat.mjs'
 import {localChat,localName} from './ollama.mjs'
+import {createProvider} from './ai-provider.mjs'
 import {guideSpec,guideText} from '../src/guided.js'
 import {shotSchema,fromSettings} from './shotSchema.mjs'
 import {options,checkedPlan} from '../src/shotOptions.js'
 
-const endpoint='https://api.deepseek.com/chat/completions'
 const system='编排三维科普分镜。只输出 JSON 对象，如 {"shots":[{"index":0,"seconds":6,"view":"auto","axis":"z"}]}。依次保留所有 required 镜头，每个索引只能出现一次。可穿插紧密相关的可选镜头帮助理解，最多六个镜头。每镜 4 到 20 整秒，循行宜较长。观察视角 view 只选 auto、front、rear、side。剖面 axis 只选 x、y、z，分别为矢状、横断、冠状。不要写说明。'
-async function json(request,url,signal,body,headers={}){
- const response=await request(url,{redirect:'error',signal,method:'POST',
-   headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)})
- if(!response.ok){await response.body?.cancel();throw Object.assign(Error('provider'),{status:response.status})}
- return response.json()
+function parseJson(text){
+ const raw=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'')
+ return JSON.parse(raw)
 }
-export function planner(env=process.env,request=fetch){
- const key=env.DEEPSEEK_API_KEY?.trim()
- const model=env.GUANLUO_DEEPSEEK_MODEL||'deepseek-flash'
+export function planner(env=process.env,request=fetch,providerOptions={}){
+ const ai=createProvider(env,request,providerOptions)
  const ollama=env.GUANLUO_OLLAMA_MODEL?.trim()
+ const model=ai.config.model
  const providers=[]
  if(localName(ollama))providers.push('ollama')
- if(key&&['deepseek-flash','deepseek-v4-pro'].includes(model))providers.push('deepseek')
+ if(ai.config.enabled)providers.push('deepseek')
  async function run({provider,consent},{messages,format},signal){
    if(!providers.includes(provider)||consent!==true)throw Error('disabled')
    if(provider==='deepseek'){
-     const data=await json(request,endpoint,signal,{
-       model,messages,thinking:{type:'disabled'},stream:false,max_tokens:600,response_format:{type:'json_object'}
-     },{Authorization:'Bearer '+key})
-     return JSON.parse(data.choices[0].message.content)
+     const data=await ai.complete(messages,{maxTokens:600,temperature:.6,responseFormat:{type:'json_object'},thinking:'disabled',signal})
+     return parseJson(data.content)
    }
    if(provider==='ollama')return localChat(request,ollama,messages,format,signal)
  }
@@ -45,7 +41,7 @@ export function planner(env=process.env,request=fetch){
    checkedPlan(keys,shots)
    return shots.map(({index,seconds,view,axis})=>({index,seconds,view,axis}))
  }
- const sleepFlash=providers.includes('deepseek')&&model==='deepseek-flash'
+ const sleepFlash=providers.includes('deepseek')&&['deepseek-flash','deepseek-v4.1-flash'].includes(model)
  let busy=false
  async function handle(req,res,address,token){
    res.setHeader('Cache-Control','no-store')
@@ -71,5 +67,5 @@ export function planner(env=process.env,request=fetch){
    }catch{if(!res.destroyed)reject(502)}
    finally{busy=false}
  }
- return {providers,sleepFlash,generate,guide,handle}
+ return {providers,sleepFlash,generate,guide,handle,config:ai.config,status:ai.status}
 }

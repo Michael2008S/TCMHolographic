@@ -1,16 +1,16 @@
 import {planner} from './planner.mjs'
 import {keyStore} from './deepseek-store.mjs'
 
-const models=['deepseek-flash','deepseek-v4-pro']
+const models=['deepseek-v4.1-flash']
 const validKey=k=>typeof k==='string'&&/^[\x21-\x7e]{8,512}$/.test(k)
-export async function deepseekSettings(store=keyStore(),env=process.env,request=fetch){
+export async function deepseekSettings(store=keyStore(),env=process.env,request=fetch,options={}){
  let saved=null,locked=false,busy=false
  try{
    const config=await store.load()
    if(config&&(!models.includes(config.model)||!validKey(config.key)))throw Error('config')
    saved=config
  }catch{locked=true}
- const build=c=>planner(c?{GUANLUO_OLLAMA_MODEL:env.GUANLUO_OLLAMA_MODEL,DEEPSEEK_API_KEY:c.key,GUANLUO_DEEPSEEK_MODEL:c.model}:env,request)
+ const build=c=>planner(c?{...env,DEEPSEEK_API_KEY:c.key,GUANLUO_DEEPSEEK_MODEL:c.model}:env,request,c?undefined:options)
  let current=build(saved)
  const status=()=>({
    source:saved?'device':current.providers.includes('deepseek')?'env':'none',

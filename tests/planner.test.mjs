@@ -7,12 +7,12 @@ const input={provider:'deepseek',consent:true,keys:['organ:lungs','route:LU']}
 const shots=[{index:0,seconds:6,view:'side'},{index:2,seconds:5,axis:'y'},{index:1,seconds:12}]
 test('DeepSeek 只收到候选分镜，回传镜头经本机验证后使用',async()=>{
  const service=planner({DEEPSEEK_API_KEY:'test-only'},async(url,init)=>{
-   assert.equal(url,'https://api.deepseek.com/chat/completions')
+   assert.equal(url,'https://zhenze-huhehaote.cmecloud.cn/tokenplan/v1/chat/completions')
    assert.equal(init.redirect,'error')
    assert.equal(init.headers.Authorization,'Bearer test-only')
    assert(!init.body.includes('私密问题'))
    const data=JSON.parse(init.body)
-   assert.equal(data.model,'deepseek-flash')
+   assert.equal(data.model,'deepseek-v4.1-flash')
    assert.equal(data.response_format.type,'json_object')
    assert.match(data.messages[1].content,/肺经联动/)
    return Response.json({choices:[{message:{content:JSON.stringify({shots})}}]})
