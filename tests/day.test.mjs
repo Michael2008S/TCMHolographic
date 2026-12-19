@@ -30,3 +30,14 @@ test('十二时辰各有独立的循行摘句、白话和图解锚点',()=>{
  assert.equal(hourReading('LU').line,'循魚際，出大指之端')
  assert.equal(hourReading('XX'),undefined)
 })
+
+test('现代科普不编码经脉、时段或个人峰值，资料可追溯',async()=>{
+ const {circadian}=await import('../src/circadian.js')
+ assert.equal(circadian.length,12)
+ assert.equal(new Set(circadian.map(c=>c.title)).size,12)
+ for(const card of circadian){
+   assert.deepEqual(Object.keys(card),['title','text','source'])
+   assert(!/经脉|时辰|活跃期|排毒/.test(card.text))
+   assert.match(card.source.url,/^https:\/\/(www\.nhlbi|nigms)\.nih\.gov\//)
+ }
+})

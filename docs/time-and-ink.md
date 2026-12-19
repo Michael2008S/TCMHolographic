@@ -9,3 +9,9 @@
 - 选择「在人体上看这一段」进入图解。可播放局部片段、切换原文与白话，再按「返回」回到刚才的分钟。返回时暂停，不追赶本机时钟。
 
 摘句写经脉循行。钟表时间、传统配属和体表标注分别用于导航、传统文化介绍和空间参照。原文、白话及模型对应均待专业复核。配属见[北京中医药大学](https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm)，原文见[《灵枢·经脉》整理稿](https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/)。
+
+## 传统时辰与现代昼夜节律
+
+从时辰目录或正在看的时辰面板进入「传统时辰与现代昼夜节律」。宽屏并排，窄屏依次阅读。选择时辰后，点「在图谱查看」才会改变画面。关闭窗口则保留原时间，巡览保持暂停。
+
+十二则科普按阅读顺序排列。光照、睡眠压力、时差和年龄等概念与传统经脉配属分别列出，不能把所选时段当作一个人的生理测量结果。依据为美国国立卫生研究院 [NHLBI 睡眠与生物钟](https://www.nhlbi.nih.gov/health/sleep-deprivation/body-clock)及 [NIGMS 昼夜节律专题](https://nigms.nih.gov/education/Pages/Circadian-Rhythms)。

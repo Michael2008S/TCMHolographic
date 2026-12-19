@@ -40,11 +40,12 @@ export function journeys({dialog,go,showPoint,stars,explore,openConcept,openLab,
      if(d.lab)openLab(d.lab)
      if(d.hour!==undefined)clock.select(+d.hour)
      if(b.id==='nowClock')clock.now()
+     if(b.id==='compareFromList')clock.compare()
      if(key==='trail')updateTrail(b,show,explore,openConcept)
    }
  }
  const reader=createReader({show,go,showPoint,clip})
- const clock=clockView(go,show,clip,reader)
+ const clock=clockView(go,show,clip,reader,dialog)
  $('journeys').onclick=()=>show()
  return {show,reader,clock,mountain,get active(){return mountain.active},leave(){if(!clock.changing){clock.leave();reader.leave()}}}
 }

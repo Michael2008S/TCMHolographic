@@ -1,5 +1,6 @@
 import {routes} from './routes.js'
-import {readings,sourceCard} from './readings.js'
+import {readings,sourceCard,readingLink} from './readings.js'
+import {compareClocks} from './circadian.js'
 const $=id=>document.getElementById(id)
 const names='寅卯辰巳午未申酉戌亥子丑'
 const wrap=(n,size)=>((n%size)+size)%size
@@ -37,6 +38,7 @@ export function clockPage(){
  const {minute,index,item}=moment(nowMinute())
  return `<h3>十二时辰 · 经脉流注</h3>
  <p>本机 ${minuteText(minute)}，${item.label}。选时辰，读《灵枢》原句与白话，或拖动全天时间轴。采用当地钟表时间，不计算真太阳时。</p>
+ <button class="almanacAction" id="compareFromList">传统时辰与现代昼夜节律 · 分栏对读</button>
  <div id="dial">${hours.map((h,i)=>`<button data-hour="${i}" aria-current="${index===i}"><small>${h.span}</small><b>${h.label}</b>${h.name}</button>`).join('')}</div>
  <button class="atlasLink related" id="nowClock">随本机时间切换</button>
  <p><a target="_blank" rel="noreferrer" href="${source}">北京中医药大学 · 时辰与经脉的配属</a>。仅作传统文化介绍，不代表器官活动峰值，不推断疾病或安排用药。</p>`
@@ -51,7 +53,7 @@ function verseCard(id){
   <button id="traceVerse">在人体上看这一段 →</button>
   ${sourceCard(item)}`
 }
-export function clockView(go,show,clip,reader){
+export function clockView(go,show,clip,reader,dialog){
  let timer,active=false,changing=false,minute=-1,index=-1,mode='manual',last
  const panel=$('reading'),viewer=$('viewer')
  function stop(){clearInterval(timer);timer=null;mode='manual'}
@@ -71,6 +73,7 @@ export function clockView(go,show,clip,reader){
      <div class="dayTicks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div>
      <div><button id="earlier">上一时辰</button><button id="hoursList">全天</button><button id="later">下一时辰</button></div>
      <div><button id="timeFlow"></button><button id="followNow">本机此刻</button><button id="closeTime">收起</button></div>
+     <button id="compareTime">传统时辰与现代昼夜节律 ↗</button>
      <article id="hourVerse"></article>
      <p id="hourGuide"></p>
      <p><a href="${source}" target="_blank" rel="noreferrer">时辰配属出处 ↗</a>　原句描述循行，时辰配属另有来源。光点表示阅读进度，不代表生理节律。</p></section>`
@@ -81,6 +84,7 @@ export function clockView(go,show,clip,reader){
      if(mode==='day'){stop();update(minute)}
      else start('day',minute)
    }
+   $('compareTime').onclick=compare
    $('hoursList').onclick=()=>show('clock')
    $('followNow').onclick=now
    $('closeTime').onclick=()=>{leave();panel.hidden=true}
@@ -138,8 +142,14 @@ export function clockView(go,show,clip,reader){
      if(n!==minute)update(n)
    },mode==='live'?1000:180)
  }
+ function compare(){
+   if(active){stop();update(minute)}
+   compareClocks({dialog,hours,minute:active?minute:nowMinute(),moment,source,
+     reading:id=>{const item=hourReading(id);return {...item,url:readingLink(item)}},
+     open:m=>start('manual',m)})
+ }
  function select(i){start('manual',hours[i].start)}
  function now(){start('live',nowMinute())}
- return {select,leave,now,get changing(){return changing},get active(){return active},
+ return {select,leave,now,compare,get changing(){return changing},get active(){return active},
     snapshot:()=>active?minute:null,restore:m=>start('manual',m)}
 }

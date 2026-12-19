@@ -8,3 +8,32 @@
 #hourVerse summary{padding-block:6px;cursor:pointer}
 #hourVerse .witness{margin:4px 0}
 @media(max-width:360px){#dial{grid-template-columns:repeat(2,minmax(0,1fr))}#timeCard .dayHeading{gap:4px}}
+
+/* Compare two independent ways of discussing time. */
+#dialog:has(#timeCompare){width:min(94vw,760px)}
+#detail .almanacAction,#reading #compareTime{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 10px;border:1px solid #457675;background:#183b43;border-radius:12px;color:#aff5e7;font-size:14px;margin:10px 0;white-space:normal}
+#detail .almanacAction:hover,#reading #compareTime:hover{background:#235556}
+#timeCompare .periodBar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#timeCompare .periodBar button{min-height:42px;color:#d0e4e2;background:#19333b;border-radius:11px;font-size:14px}
+#timeCompare .periodBar button[aria-pressed=true]{background:var(--amber);color:#172126;font-weight:650}
+#detail .separation{font-size:13px;margin:12px 0}
+#dualColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#dualColumns section{min-width:0;display:flex;flex-direction:column;align-items:start;padding:17px;border-radius:16px;border:1px solid #77674a;background:#2f2b23}
+#dualColumns .modern{background:#122f35;border-color:#396865}
+#timeCompare small{display:block;color:#adc7ca;font-size:13px}
+#dualColumns .traditional small,#dualColumns b{color:#ffd89d}
+#dualColumns .modern small{color:var(--jade)}
+#detail #dualColumns h3{font:600 21px/1.5 var(--serif);margin:6px 0}
+#dualColumns blockquote{font:17px/1.6 var(--serif);margin:6px 0 0;color:#ffe2b0}
+#detail #dualColumns p{font-size:15px;line-height:1.85;color:#e2ebea}
+#dualColumns footer{display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:auto}
+#dualColumns footer a{padding:6px 0}
+#detail #goCompare{background:var(--jade);color:#102735;font-weight:600;margin:16px 0 10px}
+@media(max-width:560px){
+ #detail:has(#timeCompare){padding:14px}
+ #dualColumns{grid-template-columns:minmax(0,1fr)}
+ #dualColumns section{padding:12px}
+ #timeCompare .periodBar button{font-size:13px}
+ #detail #dualColumns h3{font-size:19px;margin:3px 0}
+ #detail #dualColumns p{margin:4px 0}
+}
