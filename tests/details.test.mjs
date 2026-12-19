@@ -62,3 +62,16 @@ test('三维标志按三角面重建，拒绝过期底图、重复和无效权�
  assert.throws(()=>validateLibrary({...data,items:[item,item]},'a'))
  assert.throws(()=>resolveReference({...item,weights:[0,0,0]},mesh))
 })
+
+import {association} from '../tools/reference-links.js'
+const ref=(kind,x)=>({item:{kind,basis:'测试',layer:'bones'},result:{point:new Vector3(x,0,0)}})
+test('骨性关联和肌腱线段使用最近点，拒绝跨侧、缺依据及重合端点',()=>{
+ const a={surface:[.15,.003,0],side:'L'}
+ const b=ref('骨性',.15),left=ref('肌腱参照',.1),right=ref('肌腱参照',.2)
+ assert.equal(association(a,[b]).mm,3)
+ assert.equal(association(a,[left,right]).mm,3)
+ assert.throws(()=>association(a,[ref('骨性',-.1)]))
+ assert.throws(()=>association(a,[left,left]))
+ b.item.basis=''
+ assert.throws(()=>association(a,[b]))
+})

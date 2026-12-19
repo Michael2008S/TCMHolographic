@@ -258,7 +258,7 @@ function viewer(){
    const load=mountLayers(layers,scene,body,render)
    setLandmark=landmarks(scene,load,render)
    const stamp=[base,files['atlas.bin'],files['anatomy.bin'],files['atlas.json'],files['anatomy.json']].join('/')
-   resetLibrary=library({stamp,scene,body,load,canvas,camera,pose,render,save,cancelPick:()=>pick(false)})
+   resetLibrary=library({stamp,anchors,scene,body,load,canvas,camera,pose,render,save,cancelPick:()=>pick(false)})
    $('heatToggle').onchange=()=>{
      paintHeat(body,$('heatToggle').checked?filtered:null)
      render()
@@ -415,6 +415,7 @@ function viewer(){
    next.visible=!!p&&$('compare').value!=='old'
    old.visible=!!(sample||anchor)&&$('compare').value!=='new'
    if(p)next.position.fromArray(samplePosition(p))
+   resetLibrary?.current(anchor?{...anchor,surface:p&&$('compare').value!=='old'?p.position:anchor.surface}:null)
    setLandmark?.(anchor,anchor?new T.Vector3(...(p&&$('compare').value!=='old'?p.position:anchor.surface)):null)
    $('undo').disabled=!p||locked
    $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':sample?'路径采样点 '+sample.at:anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
@@ -422,7 +423,7 @@ function viewer(){
    render()
  }
  function pick(on){
-   if(on){resetLibrary?.();clearPreview();$('compare').value='both';update()}
+   if(on){resetLibrary?.reset();clearPreview();$('compare').value='both';update()}
    picking=on
    controls.enabled=!on
    $('pick').textContent=on?'退出标记':'标记候选'
@@ -495,7 +496,7 @@ function viewer(){
    $('smoothSummary').textContent='自动候选预览 · '+group.samples.length+' 点，预计减少 '+group.fixed+' 处预警。'
    update()
  },show(key){
-   resetLibrary?.();clearPreview();stop();pick(false);resize();$('compare').value='both'
+   resetLibrary?.reset();clearPreview();stop();pick(false);resize();$('compare').value='both'
    if(layers){
      $('heatToggle').checked=heatOpen
      if(heatOpen)$('skinOnly').click()

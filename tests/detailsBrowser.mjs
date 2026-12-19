@@ -34,5 +34,21 @@ try{
  await page.waitForFunction(()=>document.querySelector('#refList').options.length===2)
  await page.selectOption('#refList',{index:1})
  assert.equal(await page.inputValue('#refName'),'演示点')
+ for(const [name,x] of [['参照甲',.47],['参照乙',.52]]){
+   await page.selectOption('#refList','')
+   await page.locator('#refPick').click()
+   const canvas=page.locator('#stage canvas'),box=await canvas.boundingBox()
+   await canvas.click({position:{x:box.width*x,y:box.height/2}})
+   await page.fill('#refName',name)
+   await page.fill('#refBasis','模拟关联测试')
+   await page.selectOption('#refKind','肌腱参照')
+   await page.locator('#refSave').click()
+ }
+ await page.selectOption('#refEnd',{index:1})
+ await page.locator('#associate').click()
+ await page.waitForFunction(()=>document.querySelector('#assocInfo').textContent.includes('待复核'))
+ assert.equal(await page.locator('#assocList option').count(),1)
+ await page.locator('#assocRemove').click()
+ assert.equal(await page.locator('#assocList option').count(),0)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

@@ -73,7 +73,12 @@ export async function workbench(report){
  <input id="refBasis" maxlength="400" placeholder="来源及待复核说明">
  <button id="refSave">保存标志</button><button id="refRemove">移除所选</button>
  <button id="refExport">导出标志库</button><label>合并导入<input type="file" accept=".json" id="refImport"></label>
- <p id="refStatus" role="status"></p></details>
+ <p id="refStatus" role="status"></p>
+ <div id="assoc" hidden><b>与当前穴位关联</b>
+ <p>先选有依据的骨性标志，或选两个人工肌腱参照点。模型无独立肌腱网格。修改或删除标志后须重新关联。</p>
+ <select id="refEnd" aria-label="肌腱终点"></select><button id="associate">建立关联</button>
+ <select id="assocList" aria-label="关联列表"></select><button id="assocRemove">移除关联</button>
+ <p id="assocInfo" role="status"></p></div></details>
  <div id="lm" hidden><button id="lmFind">查找邻近骨骼和肌肉</button>
  <select id="lmList" aria-label="邻近结构"></select>
  <p id="lmInfo"></p><small>仅显示现有网格中距离最近的部件。连线为模型几何对照，不能用于人体定位或操作。</small></div>
