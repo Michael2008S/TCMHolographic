@@ -1,3 +1,4 @@
+import {flora} from './flora.js'
 // Original decorative artwork. The scenery sits behind the transparent WebGL
 // surface. No positions, meshes, animation rates or physiological data change.
 const repeat=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('')
@@ -30,7 +31,7 @@ const landscape=`<svg class="farHills" viewBox="0 0 1000 700" preserveAspectRati
 const birds=`<svg class="almanacBirds" viewBox="0 0 180 90" fill="currentColor">
  ${[[5,68,.57],[35,42,.95],[89,27,.66],[114,41,.48],[145,32,.65]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})">${bird}</g>`).join('')}
 </svg>`
-export function scenery({season,index,motif}){
+export function scenery({season,index,motif},panorama=false){
  const count=motif==='rain'||motif==='snow'?28:motif==='sun'?6:14
  const flecks=repeat(count,i=>{
    const x=(i*37+index*23)%99,y=(i*53+index*7)%89
@@ -38,6 +39,6 @@ export function scenery({season,index,motif}){
    return `<i style="left:${x}%;top:${y}%;animation-duration:${d*(1+i%6/6)}s;animation-delay:-${(i*1.53).toFixed(2)}s"></i>`
  })
  return `<div class="seasonSky" data-season="${season}" data-motif="${motif}">
-  <span class="almanacSun" style="top:${23+(index%6)*2}%"></span>${landscape}${birds}
+  <span class="almanacSun" style="top:${23+(index%6)*2}%"></span>${landscape}${birds}${panorama?flora(season):''}
   <div class="seasonDrift">${flecks}</div></div>`
 }

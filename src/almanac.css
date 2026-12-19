@@ -121,3 +121,32 @@
 @media(max-width:520px){
  #viewer.inAlmanac .modelTitle{left:52px;top:10px;max-width:calc(100% - 142px)}
 }
+
+/* Four painted chapter covers and the side illustrations in the viewer. */
+.seasonPlant{--twig:#1d2529;--reed:#3c7772;pointer-events:none}
+.seasonSky .seasonPlant{position:absolute;right:-1px;bottom:0;width:min(29%,38vh);opacity:.9}
+#dialog:has(#seasonPage){width:min(92vw,720px)}
+.seasonCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seasonCards button{position:relative;isolation:isolate;overflow:hidden;min-height:166px;padding:17px;display:flex;flex-direction:column;align-items:start;justify-content:center;gap:7px;background:linear-gradient(120deg,var(--tone) 42%,var(--dawn));border:1px solid transparent;border-radius:16px;text-align:left;color:#f1f0e9}
+.seasonCards button[aria-current=true],.seasonCards button:hover{border-color:var(--glint)}
+.seasonCards small{font-size:14px;color:var(--glint)}
+.seasonCards b{font:600 24px/1.4 var(--serif)}
+.seasonCards span{font-size:13px;line-height:1.55;text-shadow:0 1px 4px #000}
+.seasonCards .seasonPlant{width:50%;max-width:145px;position:absolute;bottom:0;right:-6px;z-index:-1;mask-image:linear-gradient(90deg,#0002,#000 52%)}
+.seasonStops,.tourTerms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#timeExhibit :is(.seasonStops,.tourTerms) button{padding:4px}
+#timeExhibit :is(#visitTour,.seasonStops button[aria-pressed=true]){background:var(--tone);color:var(--glint);border-color:var(--glint)}
+#timeExhibit #visitTour{width:100%;margin:3px 0}
+@media(prefers-reduced-motion:no-preference){
+ .seasonSky .seasonPlant{animation:seasonBreeze 7s ease-in-out infinite alternate;transform-origin:100% 100%}
+ #seasonSky.paused .seasonPlant{animation-play-state:paused}
+}
+@keyframes seasonBreeze{from{transform:rotate(-1.8deg)}to{transform:rotate(.8deg)}}
+@media(max-width:600px){
+ #detail:has(#seasonPage){padding:16px}
+ .seasonCards{grid-template-columns:1fr;gap:9px}
+ .seasonCards button{min-height:123px;padding:12px 16px;gap:4px}
+ .seasonCards b{font-size:20px}
+ .seasonCards .seasonPlant{max-width:128px;right:0}
+ .seasonSky .seasonPlant{width:41%;bottom:6%}
+}
