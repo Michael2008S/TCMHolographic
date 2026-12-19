@@ -42,3 +42,9 @@ export function contentTasks(graph=edges){
  }
  return out
 }
+
+export function registrationTasks(){
+ return ['胸廓','脊柱','气道','肺部血管','食管与胃','肺估算轮廓'].map((title,i)=>task({
+  key:'registration/'+i,title,category:'解剖配准',check:'逐层独显再叠加。对照新旧体表，记录左右、前后深度、穿模与估算范围。'
+ },[files['lung-meridian.glb'],files['anatomy.bin'],files['anatomy.json'],files['atlas.bin'],files['atlas.json'],code('scene')]))
+}

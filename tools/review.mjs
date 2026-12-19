@@ -1,4 +1,8 @@
-import {contentTasks,pathTasks} from './lung-tasks.mjs'
+import {parseArgs} from 'node:util'
+import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
+import {compare} from './atlas-dashboard.mjs'
+import {inspectSpacing} from './atlas-spacing.mjs'
+import {contentTasks,registrationTasks,pathTasks} from './lung-tasks.mjs'
 import {collect,files} from './atlas-anchors.mjs'
 import {pointTasks} from './atlas-tasks.mjs'
 import {sources} from '../src/graph.js'
@@ -22,6 +26,31 @@ validateData(book, {
 const hash = value => createHash('sha256').update(value).digest('hex')
 tasks.push(...pathTasks(book.model.pathNodes.map(n=>node(n).extras.points)))
 tasks.push(...contentTasks())
+tasks.push(...registrationTasks())
+const {values:opts}=parseArgs({options:{template:{type:'boolean'},json:{type:'boolean'},records:{type:'string'},baseline:{type:'string'},notes:{type:'string'}}})
+const read=async path=>JSON.parse(await readFile(path,'utf8'))
+if(new Set(tasks.map(t=>t.key)).size!==tasks.length)throw Error('任务编号重复')
+if(opts.template){
+ console.log(JSON.stringify({version:1,modelId,events:[]},null,2))
+ process.exit(0)
+}
+if(opts.records)applyRecords(tasks,await read(opts.records))
+if(opts.notes){
+ const data=await read(opts.notes)
+ if(!data.notes||typeof data.notes!=='object'||Array.isArray(data.notes))throw Error('笔记格式异常')
+ data.notes=Object.fromEntries(Object.entries(data.notes).filter(([key])=>key.startsWith('LU')))
+ applyNotes(tasks,anchors,data)
+}
+const report={version:1,scope:'lung',modelId,anchors,tasks,files,spacing:inspectSpacing(anchors)}
+if(opts.baseline){
+ const base=await read(opts.baseline)
+ if(base.scope!=='lung')throw Error('请选择肺经课基线')
+ report.diff=compare(tasks,base)
+}
+if(opts.json){
+ console.log(JSON.stringify(report,null,2))
+ process.exit(0)
+}
 const line = console.log
 function section(category){
  line('\n### '+category+'\n')
@@ -36,7 +65,13 @@ const link = id => '[' + id + '](' + book.sources[id].url + ')'
 
 line('# 观络 · 肺经课复核清单\n')
 line('模型 ' + modelId + '　｜　复核人 __________　日期 __________　版本 __________\n')
-line('这是内部评审底稿。建议先另存一份，在每行填写“保留、修改或待补”以及出处页码。填写清单不会改变程序的审核状态。\n')
+line('内部科普预览。按[本地复核指南](docs/lung-review.md)单独保存意见。本地通过不改变正式审核状态。\n')
+line('编号任务共 '+tasks.length+' 项，已通过 '+tasks.filter(t=>t.status==='通过').length+' 项，需复审 '+tasks.filter(t=>t.status==='需复审').length+' 项。\n')
+if(report.diff)for(const [key,list] of Object.entries(report.diff))line('- '+key+'　'+list.length+' 项 '+list.map(escapeCell).join('、')+'\n')
+for(const t of tasks){
+ for(const e of t.history||[])line('- '+[t.key,e.digest===t.digest?e.status:'旧版 '+e.status,e.date,e.reviewer,e.basis,e.opinion].map(escapeCell).join(' · ')+'\n')
+ if(t.note)line('- '+escapeCell(t.key+' 建议 '+t.note.text+(t.note.surface?'　候选 XYZ '+vector(t.note.surface)+'　偏差 '+t.note.mm.toFixed(3)+' 模型毫米':''))+'\n')
+}
 line('## 一　双侧点位\n')
 line('在「经络循行」中点击穴位，再点「聚焦」。左右以人体自身为准。请分别核对两侧的名称、顺序、体表位置和相邻连线。表中数字为当前模型的三角面编号，不能直接用于人体定位。点「复核笔记」可记录替代位置并导出 JSON。\n')
 line('编码与教学资料　' + book.model.source.map(link).join(' · ') + '。名称与次序资料不能单独证明坐标准确。请另记采用的定位标准和具体条款。\n')
@@ -65,6 +100,7 @@ for (const edge of book.relations) {
   line('| ' + [edge.id,clean(claim),labels.join(' / ') || '课程未引用',t.inGraph?'已收录':'未收录',link(edge.source),edge.review,t.status,''].join(' | ') + ' |')
 }
 section('课程卡片')
+section('解剖配准')
 line('\n## 三　课堂走查\n')
 line('先让学习者独立操作，再让其用自己的话解释画面。记录误解和需要提示的步骤，避免填写个人健康信息。\n')
 line('| 操作 | 观察要点 | 学习者回答或遇到的问题 |')

@@ -31,3 +31,15 @@ test('22 条资料和全部 15 卡独立复核，图谱收录与课程引用分�
  assert.match(md,/R18 .*课程未引用 \| 未收录/)
  assert.throws(()=>contentTasks([]))
 })
+
+import {applyRecords} from '../tools/atlas-records.mjs'
+test('肺经任务版本变化触发复审，保留旧意见',()=>{
+ const r=JSON.parse(generate('--json')),t=r.tasks[0]
+ assert.equal(r.scope,'lung')
+ assert.deepEqual(JSON.parse(generate('--template')).events,[])
+ const event={key:t.key,digest:t.digest,status:'通过',reviewer:'测试',basis:'测试',date:'2026-12-19',opinion:'测试'}
+ t.digest='0'.repeat(64)
+ applyRecords(r.tasks,{version:1,modelId:r.modelId,events:[event]})
+ assert.equal(t.status,'需复审')
+ assert.equal(t.history.length,1)
+})
