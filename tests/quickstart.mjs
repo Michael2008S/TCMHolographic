@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
+import {destinations} from '../src/help.js'
 import {preview} from './preview.mjs'
 for(const [width,height] of [[320,568],[1440,900]])await preview(async({p,tap,wait,shot})=>{
  const open=async()=>{
    await tap('#help')
    await p.waitForSelector('#manual')
    assert.match(await p.innerText('#edition'),/离线单文件 · 构建 [a-f0-9]{10}/)
-   assert.equal(await p.locator('#manual [data-guide]').count(),8)
+   assert.equal(await p.locator('#manual [data-guide]').count(),destinations.length)
    assert(await p.evaluate(()=>['manual','dialog','detail'].every(id=>{
      const e=document.getElementById(id)
      return e.scrollWidth<=e.clientWidth+1
@@ -39,7 +40,7 @@ for(const [width,height] of [[320,568],[1440,900]])await preview(async({p,tap,wa
  assert.match(await p.innerText('#projectTitle'),/肺经联动/)
  assert.equal(await p.innerText('#projectPause'),'继续')
  await tap('#projectStop')
- for(const key of ['classic','collection','lab','clock','trail','inside','land','illustrate']){
+ for(const key of ['classic','collection','lab','clock','terms','trail','inside','land','illustrate']){
    await open()
    await tap('[data-guide="'+key+'"]')
    if(key==='land'){

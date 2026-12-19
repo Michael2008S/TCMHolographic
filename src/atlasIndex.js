@@ -8,6 +8,7 @@ import {normalize,parseQuery} from './knowledge.js'
 import {regions,stories} from './explore.js'
 import {destinations} from './help.js'
 import {stops,chapter} from './inscriptions.js'
+import {terms} from './solarTerms.js'
 import {hours} from './hours.js'
 import {readings} from './readings.js'
 import {themes} from './themes.js'
@@ -21,7 +22,7 @@ const synonyms={
  kidneys:'肾 肾脏',airway:'气管 支气管',digestive:'胃 胃部 食管 食道',brain:'大脑 脑子',
  skull:'头骨 颅骨',eyes:'眼球',ribs:'肋骨',spine:'脊柱 脊椎',feet:'脚骨',hands:'手掌骨 腕骨 掌骨',
  inside:'内部漫游 血管漫游 气道漫游',land:'山水 内景图',illustrate:'阴阳 气血 五行 生克',trail:'收藏 足迹 进度',
- classic:'灵枢 原文 白话 黄帝内经 古籍',clock:'子午流注 时辰表 昼夜节律 生物钟',lab:'病机 对比 病机模拟',collection:'专题片 分镜演示'
+ terms:'节气 24节气 节气表 太阳黄经',classic:'灵枢 原文 白话 黄帝内经 古籍',clock:'子午流注 时辰表 昼夜节律 生物钟',lab:'病机 对比 病机模拟',collection:'专题片 分镜演示'
 }
 const chars={經:'经',脈:'脉',陰:'阴',陽:'阳',氣:'气',腎:'肾',膽:'胆',臟:'脏',絡:'络',圖:'图',魚:'鱼',際:'际',內:'内',黃:'黄',靈:'灵',樞:'枢',醫:'医',藥:'药',門:'门',頭:'头',風:'风',關:'关',時:'时',肅:'肃',藍:'蓝',劑:'剂',湯:'汤',髒:'脏',雙:'双',頸:'颈',腸:'肠',後:'后',兩:'两',間:'间',腳:'脚',側:'侧',虛:'虚',鬱:'郁',裏:'里',問:'问',頂:'顶',會:'会'}
 const clean=raw=>normalize(raw).replace(/./gu,c=>chars[c]||c)
@@ -55,6 +56,7 @@ for(const theme of themes)add('漫游',theme.title,theme.seconds+' 秒 · 三维
 add('漫游','一条肺经，为何画到两指？','30 秒 · 手部特写','hand','short',['肺经双线','肺经短片','双线短片'])
 stops.forEach(([name,quote],i)=>add('漫游',name,'内经图 · '+chapter(i+1),'land',i+1,[quote]))
 for(const r of readings)add('漫游',r.line,'灵枢 · '+channels[r.id].name,'reading',r.index,[r.heading,r.plain,'灵枢'+channels[r.id].name.slice(3)])
+for(const t of terms)add('漫游',t.name,'节气 · '+t.poem+' · '+t.title,'term',t.index,['节气'+t.name])
 hours.forEach((h,i)=>add('漫游',h.label,'十二时辰 · '+h.span+' · '+h.name,'hour',i))
 for(const [id,title] of stories)add('知识',title,'好奇一问 · 看图解读','story',id)
 for(const n of nodes.values()){

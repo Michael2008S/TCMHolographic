@@ -311,6 +311,7 @@ function repaintPlate(reframe=true){
   sync(reframe)
 }
 function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
+  walks.almanac.leave()
   guide.stop()
   const previous=layers.plate?.study?layers.plate.previous:captureBody(true)
   if(card.action!=='anatomy')dissect([...studies[key].ids])
@@ -1263,7 +1264,11 @@ const sandbox=lab({
   select:(id,redraw=true)=>{layers.caseId=id;paintCase();if(redraw)sync()},
   seek,stop:()=>setPlaying(false),dialog
 })
-const walks=journeys({dialog,go,playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+const walks=journeys({dialog,go,openAnatomy:ids=>{
+  guide.stop();focusViewer(false)
+  layers.mix=false;layers.xray=null
+  dissect(ids,'','L')
+},playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
     start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},
@@ -1418,6 +1423,7 @@ setupFinder({
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
      case 'journey':return walks.show(key)
+     case 'term':return walks.almanac.term(key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)
      case 'theme':return runPlan(themes.find(t=>t.id===key).steps)

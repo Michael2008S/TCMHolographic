@@ -37,3 +37,87 @@
  #detail #dualColumns h3{font-size:19px;margin:3px 0}
  #detail #dualColumns p{margin:4px 0}
 }
+
+/* Calendar scenes use a non-interactive landscape behind the existing mesh. */
+[data-season="0"]{--dawn:#245356;--hill:#174343;--shore:#0a2b33;--glint:#9fe4bf;--orb:#ffbd91;--tone:#143c3c}
+[data-season="1"]{--dawn:#116277;--hill:#104962;--shore:#0b2a40;--glint:#6bdeeb;--orb:#ffdf94;--tone:#0c3846}
+[data-season="2"]{--dawn:#784543;--hill:#573637;--shore:#28202b;--glint:#ffc48a;--orb:#ff9366;--tone:#392725}
+[data-season="3"]{--dawn:#38577b;--hill:#243956;--shore:#12253e;--glint:#c4d9ff;--orb:#dae8ff;--tone:#1b2c44}
+#seasonSky,.seasonSky,.farHills,.seasonDrift{position:absolute;inset:0;height:100%;width:100%;pointer-events:none;overflow:hidden}
+.seasonSky{isolation:isolate;color:var(--glint);background:linear-gradient(170deg,#091522 2%,var(--dawn) 59%,var(--shore))}
+.seasonSky:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 42% 74% at 49% 51%,#061321b5,transparent 80%),linear-gradient(0deg,#03152290,transparent 22%,transparent 77%,#06152155)}
+.almanacSun{position:absolute;right:15%;width:clamp(44px,8%,104px);aspect-ratio:1;border-radius:50%;background:linear-gradient(var(--orb),transparent 118%);box-shadow:0 0 58px var(--orb);opacity:.67}
+[data-motif=mist] .almanacSun,[data-motif=rain] .almanacSun{opacity:.27}
+.almanacBirds{position:absolute;width:18%;left:9%;top:23%;opacity:.65}
+[data-motif=bird] .almanacBirds{width:24%;opacity:1}
+.seasonDrift i{position:absolute;border-radius:50%;width:4px;height:4px;background:var(--glint);opacity:.55}
+:is([data-motif=bud],[data-motif=leaf],[data-motif=grain]) .seasonDrift i{width:12px;height:6px;border-radius:100% 0;background:var(--orb);transform:rotate(-40deg)}
+[data-motif=leaf] .seasonDrift i{width:16px;height:9px;background:var(--glint)}
+[data-motif=mist] .seasonDrift i{width:15%;height:1px;opacity:.18}
+[data-motif=rain] .seasonDrift i{height:26px;width:1px;background:linear-gradient(transparent,currentColor);transform:rotate(16deg)}
+[data-motif=dew] .seasonDrift i{width:8px;height:8px;background:transparent;border:1px solid currentColor}
+[data-motif=snow] .seasonDrift i:nth-child(odd){width:7px;height:7px;opacity:.82}
+[data-motif=frost] .seasonDrift i{border-radius:0;transform:rotate(45deg);box-shadow:0 0 9px var(--glint)}
+@media(prefers-reduced-motion:no-preference){
+ .seasonDrift i{animation:seasonWander 12s linear infinite}
+ [data-motif=rain] .seasonDrift i{animation-name:seasonRain}
+ #seasonSky.paused .seasonDrift i{animation-play-state:paused}
+}
+@keyframes seasonWander{0%{translate:22px -120px;opacity:0}24%,72%{opacity:.52}100%{translate:-40px 162px;opacity:0;rotate:140deg}}
+@keyframes seasonRain{0%{translate:56px -200px;opacity:0}40%,60%{opacity:.51}100%{translate:-56px 200px;opacity:0}}
+
+#dialog:has(#solarPage){width:min(94vw,714px)}
+.timeBanner{display:grid;text-align:left;justify-content:start;justify-items:start;position:relative;isolation:isolate;overflow:hidden;width:100%;padding:17px 22px;border-radius:16px;color:var(--ink);background:linear-gradient(115deg,var(--tone),var(--dawn))}
+.timeBanner:before,.timeBanner:after{content:'';position:absolute;pointer-events:none;z-index:-1}
+.timeBanner:before{right:7%;width:25%;aspect-ratio:1;background:radial-gradient(circle,var(--orb) 0 22%,transparent 23% 34%,var(--glint) 35%,transparent 36% 48%,var(--glint) 49%,transparent 50%);opacity:.78}
+.timeBanner:after{inset:0;background:var(--shore);clip-path:polygon(0 100%,32% 96%,54% 72%,62% 75%,76% 50%,84% 68%,95% 39%,100% 56%,100% 100%);opacity:.66}
+.timeBanner b{font:600 25px/1.7 var(--serif)}
+.timeBanner span,.timeBanner small{color:var(--glint);font-size:14px}
+.termRow{margin:14px 0}
+#detail .termRow h3{margin-bottom:5px;color:var(--glint);font:600 20px/1.4 var(--serif)}
+.termRow h3 small{font:12px var(--mono)}
+.termRow div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.termRow button{min-width:0;background:var(--tone);color:var(--glint);border:1px solid transparent;border-radius:12px;display:grid;justify-items:center;gap:2px;padding:8px 0}
+.termRow button:hover,.termRow button[aria-current=true]{border-color:var(--glint);background:var(--dawn);color:#fff}
+.termRow b{font:600 17px/1.5 var(--serif)}
+.termRow small{font-size:12px}
+#timeExhibit{margin:0 0 16px;--accent:var(--glint,var(--jade));padding:13px 16px 14px;background:linear-gradient(125deg,var(--tone,#16373c),#102630);border:1px solid #46656a;border-radius:16px}
+#timeExhibit button{padding:6px 10px;background:#08181f77;color:#ddf2ed;min-height:42px;border:1px solid #88ada944;font-size:14px;border-radius:12px}
+#timeExhibit button:hover{background:#28535a}
+#timeExhibit .timeHead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#timeExhibit #leaveTimeExhibit{border:0;background:none;min-height:34px;color:#c3d3d8}
+#timeExhibit small{color:var(--accent);font-size:13px;letter-spacing:.03em}
+#timeExhibit h3{font:600 23px/1.4 var(--serif);margin:2px 0 12px}
+.timeSteps{display:grid;grid-template-columns:minmax(0,1fr) 24% minmax(0,1fr);gap:6px}
+#timeExhibit .timeSteps button{padding:6px 3px}
+#timeExhibit #timeMenu{background:var(--accent);color:#0d2425}
+#timeExhibit p{margin:12px 0;color:#c7dcdf;line-height:1.7;font-size:14px}
+#timeExhibit .timeTask{font-size:16px;color:#e9f4ee}
+#timeExhibit .timeParts,#timeExhibit details p,#detail .almanacNote{font-size:13px}
+#timeExhibit details{margin-top:10px;font-size:13px;line-height:1.8}
+#timeExhibit summary{color:var(--accent);cursor:pointer;padding:8px 0}
+#timeExhibit a{color:var(--jade)}
+#viewer.inAlmanac #eyebrow{color:#fbe2b6;letter-spacing:.11em}
+#viewer.inAlmanac .modelTitle{text-shadow:0 1px 7px #030f1b}
+@media(prefers-reduced-motion:reduce){#timeExhibit #skyPause{display:none}}
+@media(max-width:670px){
+ #detail:has(#solarPage){padding:16px}
+ .termRow div{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .timeBanner{padding:14px}
+ .timeBanner b{font-size:20px}
+ .timeBanner:before{right:1%;top:10%}
+ #timeExhibit{padding:8px 12px 12px}
+ #timeExhibit h3{font-size:20px;margin:0 0 6px}
+ #viewer.inAlmanac #eyebrow{font-size:11px;letter-spacing:.04em}
+ #viewer.inAlmanac #headline{font-size:19px;letter-spacing:0}
+}
+
+#viewer.inAlmanac .modelTitle{width:fit-content;max-width:calc(100% - 174px)}
+#viewer.inAlmanac #headline{width:fit-content}
+@media(max-width:1100px),(max-height:690px){
+ #viewer.inAlmanac .modelTitle{left:58px;top:12px;max-width:calc(100% - 154px)}
+ #viewer.inAlmanac #headline{letter-spacing:0}
+}
+@media(max-width:520px){
+ #viewer.inAlmanac .modelTitle{left:52px;top:10px;max-width:calc(100% - 142px)}
+}
