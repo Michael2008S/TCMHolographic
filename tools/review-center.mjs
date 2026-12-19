@@ -1,3 +1,5 @@
+import {inspect,surfaceIndex} from './precision.js'
+import {reviewTracks,bodyBuffers} from './atlas-anchors.mjs'
 import {attachDraft,base} from './center-draft.mjs'
 import {execFileSync} from 'node:child_process'
 import {parseArgs} from 'node:util'
@@ -28,6 +30,14 @@ if(opts.edit){
 }
 if(opts.records)applyRecords(report.tasks,read(opts.records))
 if(opts.notes)applyNotes(report.tasks,report.anchors,read(opts.notes))
+if(!opts.export){
+ const {positions,indices}=bodyBuffers()
+ const decode=s=>Uint8Array.from(Buffer.from(s,'base64')).buffer
+ const nearest=surfaceIndex(new Float32Array(decode(positions)),new Uint16Array(decode(indices)))
+ const notes=Object.fromEntries(report.tasks.filter(t=>t.note?.surface).map(t=>[t.key,{proposed:{position:t.note.surface}}]))
+ const edits=new Map(report.samples?.map(s=>[s.track+'/'+s.at,s]))
+ report.precision=inspect(reviewTracks(report.anchors),report.anchors,notes,edits,nearest)
+}
 if(opts.baseline){
  const base=read(opts.baseline)
  if(base.scope!=='center')throw Error('请使用复核中心基线')

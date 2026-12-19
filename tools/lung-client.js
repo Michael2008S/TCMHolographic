@@ -1,10 +1,11 @@
+import {inspect,surfaceIndex} from './precision.js'
 import {revisedLine} from './center-line.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
-const {samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const locked=tasks.some(t=>t.category==='修改复审')
 if(locked){
  $('draft').hidden=true
@@ -89,6 +90,36 @@ document.querySelectorAll('main details').forEach((row,i)=>{
    }
  }
 })
+const rows=[...document.querySelectorAll('main details')]
+function openFinding(f){
+ const row=rows[tasks.findIndex(t=>t.key===(f.key||'route-'+f.route))]
+ row.querySelector('button').click()
+ if(!f.key){
+   $('track').value=f.track
+   $('track').onchange()
+   $('sample').value=String(f.at)
+   $('sample').onchange()
+ }
+ $('criteria').prepend(f.kind+' · '+f.track+' #'+f.at+' · '+f.value+(f.kind==='急弯'?'°':' 模型毫米')+'。')
+}
+function fillFindings(report){
+ const {limits,issues,probes}=report
+ $('scanStats').textContent=probes+' 个检测位置 · '+['悬空','穿模','急弯'].map(k=>k+' '+issues.filter(f=>f.kind===k).length).join(' · ')
+ $('scanHelp').textContent='按原网格最近面的法线估计，中心线向外超过 '+limits.outside+' 或向内超过 '+limits.inside+' 模型毫米，折角大于 '+limits.turn+'° 时预警。按最近采样点和类型保留最大值，凹面和邻近结构处需目视确认。修改后请重新检查。'
+ const list=$('findings')
+ list.replaceChildren(...issues.map((f,i)=>new Option(f.kind+' · '+f.track+' #'+f.at+' '+(f.key||'')+' · '+f.value+(f.kind==='急弯'?'°':' mm'),i)))
+ $('locate').disabled=!issues.length
+ $('locate').onclick=()=>openFinding(issues[list.value])
+}
+let nearest
+function getIndex(){
+ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
+ return nearest??=surfaceIndex(new Float32Array(decode(geometry.positions)),new Uint16Array(decode(geometry.indices)))
+}
+if(precision){
+ fillFindings(precision)
+ $('scan').onclick=()=>fillFindings(inspect(paths,anchors,notes,edits,getIndex()))
+}
 function viewer(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.001,12)
  const renderer=new T.WebGLRenderer({antialias:true})

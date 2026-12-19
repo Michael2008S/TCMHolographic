@@ -20,7 +20,10 @@ export async function workbench(report){
  @media(max-width:680px){#layout{display:block}#stage{height:32dvh}}
  </style>
  <p>展开任务进入复核。记录和候选位置仅在本页暂存，关闭前分别导出。重新生成报告后更新统计。</p>
- <button id="draft">导出修改草案</button><button id="records">导出意见 JSON</button><button id="notes">导出位置 JSON</button>
+ <article id="precision" ${report.precision?'':'hidden'}>
+ <h2>空间精度检查</h2><strong id="scanStats"></strong><p id="scanHelp"></p>
+ <select id="findings" aria-label="空间预警"></select><button id="locate">定位预警</button><button id="scan">重新检查</button>
+ </article><button id="draft">导出修改草案</button><button id="records">导出意见 JSON</button><button id="notes">导出位置 JSON</button>
  <span id="count" role="status"></span>
  <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
  <div id="layout"><div><div id="stage"></div>
