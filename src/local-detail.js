@@ -20,6 +20,7 @@ export function openDetail(kind='口腔',source,side='L'){
  if(!oral){
    modal.querySelector('h2').textContent='局部结构 · '+(side==='R'?'右':'左')+kind
    modal.querySelector('p').textContent='从原始人体网格截取。细分表面用于观察轮廓，边缘为裁切边界。'
+   if(kind==='踝部')modal.querySelector('p').textContent+=' 肌腱和韧带为依据模型顶点生成的独立示意网格，附着点待复核。'
    const swap=document.createElement('button')
    swap.textContent='查看另一侧'
    swap.onclick=()=>{modal.close();modal.remove();openDetail(kind,source,side==='R'?'L':'R')}

@@ -1,3 +1,4 @@
+import {ankleBands} from './ankle-bands.js'
 import * as T from 'three'
 
 // Each original triangle becomes four. Keep the original mesh for all raycasts
@@ -107,6 +108,15 @@ export function localSurface(source,kind,side){
  refined.dispose()
  const box=new T.Box3().setFromObject(model),center=box.getCenter(new T.Vector3())
  for(const m of model.children)m.geometry.translate(-center.x,-center.y,-center.z)
+ if(kind==='踝部'){
+   const mat=parts.精细表面.material
+   mat.transparent=true;mat.opacity=.28;mat.depthWrite=false
+   for(const m of ankleBands(side)){
+     m.position.copy(center).negate()
+     parts[m.name+'示意']=m
+     model.add(m)
+   }
+ }
  if(kind==='耳廓'||kind==='踝部')model.rotation.y=(side==='R'?1:-1)*1.33
  if(kind==='足趾')model.rotation.x=.98
  return {model,parts,span:box.getSize(new T.Vector3()).length()}
