@@ -1,0 +1,138 @@
+name: Verify public 2.4 preview downloads
+on:
+  push:
+    branches: ['ci/download-check-v2-4-1']
+    paths: ['.github/workflows/downloads-2-4.yml']
+permissions:
+  contents: read
+
+# A one-off verification of the published files. Checkout and digests are pinned
+# to the release before any public executable is run. No rebuild of the installers.
+jobs:
+  public:
+    name: Public download and install / ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: Windows x64, os: windows-latest, cpu: x64, target: win32-x64 }
+          - { label: Windows ARM64, os: windows-11-arm, cpu: arm64, target: win32-arm64 }
+          - { label: Ubuntu amd64, os: ubuntu-24.04, cpu: x64, target: linux-x64 }
+          - { label: Ubuntu ARM64, os: ubuntu-24.04-arm, cpu: arm64, target: linux-arm64 }
+          - { label: Mac Apple Silicon, os: macos-26, cpu: arm64, target: darwin-arm64 }
+          - { label: Mac Intel, os: macos-15-intel, cpu: x64, target: darwin-x64 }
+          - { label: Mac Intel on Rosetta, os: macos-26, cpu: arm64, target: darwin-x64 }
+    env:
+      PACKAGE_TARGET: ${{ matrix.target }}
+      HOST_ARCH: ${{ matrix.cpu }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c58cc67fa3c4160a4395c6908c9e4f5a96f00d57
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          architecture: ${{ matrix.cpu }}
+      - name: Fetch release files anonymously and verify size and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'c58cc67fa3c4160a4395c6908c9e4f5a96f00d57'
+          node --input-type=module - <<'NODE'
+          import assert from 'node:assert/strict'
+          import {createHash} from 'node:crypto'
+          import {mkdir,writeFile} from 'node:fs/promises'
+          import {setTimeout as wait} from 'node:timers/promises'
+          const version='2.4.0-preview.1'
+          const root='https://github.com/Michael2008S/TCMHolographic/releases/download/v'+version+'/'
+          const target=process.env.PACKAGE_TARGET
+          const [platform,arch]=target.split('-')
+          assert.equal(process.platform,platform)
+          assert.equal(process.arch,process.env.HOST_ARCH)
+          assert(arch===process.arch || (target==='darwin-x64'&&process.arch==='arm64'))
+          async function get(name,size,digest){
+            assert(/^[A-Za-z0-9.-]+$/.test(name))
+            for (let i=0;i<4;i++) {
+              try {
+                const r=await fetch(root+name,{signal:AbortSignal.timeout(480000)})
+                assert.equal(r.status,200)
+                assert.match(new URL(r.url).origin,/^https:\/\/(github\.com|[a-z0-9-]+\.githubusercontent\.com)$/)
+                const bytes=Buffer.from(await r.arrayBuffer())
+                assert.equal(bytes.length,size)
+                assert.equal(createHash('sha256').update(bytes).digest('hex'),digest)
+                console.log('Public download verified',name,size,digest)
+                return bytes
+              } catch(e) {
+                if(i===3||e.code==='ERR_ASSERTION'&&e.actual!==404)throw e
+                await wait(6000*(i+1))
+              }
+            }
+          }
+          const manifest=JSON.parse(await get('release-manifest.json',2586,'84a8ec2ba8615f04580966bfa7b6a06695426b4327e5db1da4186854de7a059c'))
+          const sums=String(await get('SHA256SUMS.txt',1342,'a60d290fa51916b5ad428428e7c6d643d7fa69d0814af00a5f31b113c017c21f'))
+          assert.equal(manifest.commit,'c58cc67fa3c4160a4395c6908c9e4f5a96f00d57')
+          assert.equal(manifest.build,'4c73475c89')
+          assert.equal(manifest.version,version)
+          assert.equal(manifest.preview,true)
+          const names={darwin:['mac-'+arch+'.pkg','mac-'+arch+'.dmg'],linux:['linux-'+arch+'.deb'],win32:['win-'+arch+'-setup.exe']}
+          const out='release/'+target
+          await mkdir(out,{recursive:true})
+          for(const suffix of names[platform]){
+            const name='GuanLuo-'+version+'-'+suffix
+            const file=manifest.installers.find(item=>item.name===name)
+            assert(file&&sums.includes(file.sha256+'  '+name+'\n'))
+            await writeFile(out+'/'+name,await get(name,file.bytes,file.sha256),{flag:'wx'})
+          }
+          NODE
+      - run: npm ci --no-fund --no-audit
+      - name: Build reference HTML for comparison
+        if: runner.os == 'macOS'
+        run: npm run build
+      - name: Install EXE, launch, reinstall, verify preferences and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./desktop/test-windows.ps1
+      - name: Install DEB, launch, reinstall, verify preferences and remove
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash desktop/test-linux.sh
+      - name: Verify and mount DMG, copy app and exercise packaged runtime
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archname="${PACKAGE_TARGET#darwin-}"
+          if [[ "$archname" != "$HOST_ARCH" ]]; then arch -x86_64 /usr/bin/true; fi
+          image=(release/"$PACKAGE_TARGET"/*.dmg)
+          test "${#image[@]}" -eq 1
+          hdiutil verify "${image[0]}" >/dev/null
+          tempdir="$(mktemp -d)"
+          mount="$tempdir/mounted"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${image[0]}"
+          trap 'hdiutil detach "$mount"' EXIT
+          test "$(readlink "$mount/Applications")" = /Applications
+          grep -F '4c73475c89' "$mount/安装说明.txt"
+          app="$tempdir/观络.app"
+          ditto "$mount/观络.app" "$app"
+          hdiutil detach "$mount"
+          trap - EXIT
+          codesign --verify --deep --strict "$app"
+          node desktop/test-installed.mjs "$app/Contents" "$archname"
+          if [[ "$archname" = arm64 ]]; then
+            for helper in match dictate graph-vectors.json; do
+              test -s "$app/Contents/Resources/guanluo/.work/$helper"
+            done
+          fi
+          # Hosted Intel VMs have no Metal. Both variants get full WebGL
+          # coverage on Apple Silicon, using Rosetta for the Intel build.
+          if [[ "$HOST_ARCH" = arm64 ]]; then
+            "$app/Contents/MacOS/观络" --smoke-test
+            node desktop/test-profile.mjs "$app/Contents/MacOS/观络" roundtrip
+          fi
+      - name: Install PKG twice and check the installed service and saved preferences
+        if: runner.os == 'macOS'
+        shell: bash
+        run: bash desktop/test-mac.sh "${PACKAGE_TARGET#darwin-}"
