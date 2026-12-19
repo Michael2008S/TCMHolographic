@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {sceneIntent,sceneReply,nearby,sceneConversation} from '../src/sceneContext.js'
+import {sceneIntent,sceneReply,sceneConversation} from '../src/sceneContext.js'
 import {channels} from '../src/routes.js'
 import {levels} from '../src/transparency.js'
 
@@ -10,7 +10,7 @@ test('scene commands require complete matches and preserve existing safety and l
 })
 test('ambiguous references do not move a camera, manual changes invalidate previous subjects',()=>{
  let state={kind:'home'},generation=1
- const control=sceneConversation({capture:()=>state,revision:()=>generation,restore:s=>{generation++;state=s;return true},act:a=>{
+ const control=sceneConversation({spatial:()=>({lesson:true,choices:['lungs','airway'].map(id=>({id,label:id,action:{type:'parts',ids:[id]}}))}),capture:()=>state,revision:()=>generation,restore:s=>{generation++;state=s;return true},act:a=>{
    generation++
    state=a.type==='parts'?{kind:'anatomy',anatomy:{selected:a.ids}}:{kind:'route',path:a}
  }})
@@ -29,10 +29,12 @@ test('ambiguous references do not move a camera, manual changes invalidate previ
  assert.match(ask('回到刚才').text,/还没有/)
 })
 test('model comparison is distance-limited, descriptive and never treated as a clinical connection',()=>{
- const center=id=>({liver:[1,1,1],gall:[1,.99,1],pancreas:[1,1,.975],bladder:[1,2,3]})[id]
- assert.deepEqual(nearby('liver',center),['gall','pancreas'])
- const info=sceneReply({op:'near'},{anatomy:{selected:['liver']}},center)
- assert.match(info.source,/包围盒中心/)
+ const scene={anatomy:{selected:['liver']}}
+ const spatial=()=>({choices:['gall','pancreas'].map(id=>({id,label:id,action:{type:'parts',ids:[id]}}))})
+ const info=sceneReply({op:'near'},scene,spatial)
+ assert.match(info.source,/表面采样/)
+ assert(!sceneReply({op:'near'},scene).action)
+ assert(!sceneReply({op:'near'},{anatomy:{selected:['heart']}}).action)
  assert.deepEqual(info.action.ids,['liver','gall','pancreas'])
  assert(!sceneReply({op:'related'},{anatomy:{selected:['brain']}}).action)
  assert.match(sceneReply({op:'layers'},{layers:{xray:levels('血管走行')}}).text,/血管 100%/)

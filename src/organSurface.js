@@ -30,7 +30,7 @@ export function organSurface(id,tint,plane,box){
  return new T.ShaderMaterial({
    uniforms:{
      wave:{value:new T.Vector3(box.min.y,box.max.y,-1)},accent:{value:new T.Color()},
-     section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1},
+     window3D:{value:new T.Vector4()},section:{value:plane},tint:{value:new T.Color(tint).convertLinearToSRGB()},alpha:{value:1},
      finish:{value:new T.Vector4(...(finishes[id]||finishes[tissue[id]]))},
      pivot:{value:box.getCenter(new T.Vector3())},motion:{value:new T.Vector2(-1,-1)},range:{value:new T.Vector2(box.min.y,Math.max(.001,box.max.y-box.min.y))}
    },
@@ -71,7 +71,7 @@ export function organSurface(id,tint,plane,box){
      }`,
    fragmentShader:`
      varying vec3 N,world,localPoint;
-     uniform vec4 section,finish;
+     uniform vec4 section,finish,window3D;
      uniform vec3 tint,wave,accent;
      uniform float alpha;
      uniform vec2 motion;
@@ -79,6 +79,12 @@ export function organSurface(id,tint,plane,box){
        varying float pathDistance;
      #endif
      void main(){
+       float opacity=alpha;
+       if(window3D.w>0.){
+         float r=distance(world,window3D.xyz)/window3D.w;
+         if(r>=1.)discard;
+         opacity*=1.-smoothstep(.78,1.,r);
+       }
        float dist=dot(section,vec4(world,1.));
        float border=1.-smoothstep(.0004,.001+fwidth(dist),abs(dist));
        if(dist>0.)discard;
@@ -118,7 +124,7 @@ export function organSurface(id,tint,plane,box){
          float light=1.-smoothstep(.02,.27,abs(y-(1.25-1.5*wave.z)));
          shade=mix(shade,accent,.24+.48*light)+light*.36;
        }
-       gl_FragColor=vec4(mix(shade,vec3(1.,.84,.5),border),max(border,alpha));
+       gl_FragColor=vec4(mix(shade,vec3(1.,.84,.5),border),max(border,opacity));
      }`
  })
 }

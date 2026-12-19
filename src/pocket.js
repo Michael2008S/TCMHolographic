@@ -5,7 +5,7 @@ import {guideCard} from './guideCard.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
-import {nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
+import {relationPhrase,nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
 import {normalize,parseQuery} from './knowledge.js'
 
 // Local nearest-neighbour retrieval over curated paraphrases. Require shared
@@ -37,7 +37,7 @@ export function answer(raw,prior){
  if(kind==='safety'||/怎么办|推荐|能否吃|针法|几毫升|帮我看病|治病/.test(q))return {notice:'这里仅供图谱探索，不能判断个人病情、推荐用药或指导针刺。'}
  if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
  const fork=forkIntent(q)
- const clean=fork?'肺经':intent?intent.route.name:q.replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
+ const clean=fork?'肺经':intent?intent.route.name:relationPhrase(q).replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
   .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
  const selected=displaySubjects(raw)
  const parts=clean.split(/和|与|跟|到|→/)

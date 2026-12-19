@@ -8,9 +8,16 @@ kinds = dict.fromkeys('FMA7480 FMA13322 FMA13323'.split(), 'ribs')
 kinds.update(FMA9140='spine',FMA24138='spine',FMA7393='airway',FMA7309='vessels',FMA7310='vessels',
              FMA7131='digestive',FMA7148='digestive')
 files = set()
+# Keep the archive's part-of memberships. These describe the selected
+# bronchial and vascular branches, never measured lung surfaces.
+lobes = {key:set() for key in ('FMA7333','FMA7383','FMA7337','FMA7370','FMA7371')}
+# These two FMA8620 fragments lie far below the rest of the right upper
+# lobe in the source OBJ coordinates. Omit them pending spatial review.
+excluded = {'FJ2041','FJ2044'}
 for line in elements.read_text().splitlines():
     concept, _, f = line.split('\t')
-    if concept in kinds:
+    if concept in lobes: lobes[concept].add(f)
+    if concept in kinds and f not in excluded:
         files.add(f)
 groups = collections.defaultdict(list)
 for f in sorted(files):
@@ -52,5 +59,10 @@ for kind, meshes in groups.items():
     row['facesOffset']=len(blob)
     blob.extend(struct.pack('<%dI'%len(indices),*indices))
     info[kind]=row
+branches = {item[0] for key in ('airway','vessels') for item in info[key]['items']
+            if item[2] not in ('Left main bronchus','Right main bronchus proper','Trachea')}
+membership = {key:sorted(ids & branches) for key,ids in lobes.items()}
+assert set.union(*lobes.values()) >= branches and sum(map(len,membership.values())) == len(branches)
+(data/'pulmonary.json').write_text(json.dumps(membership,indent=1)+'\n')
 (data/'anatomy.bin').write_bytes(blob)
 (data/'anatomy.json').write_text(json.dumps({'sha256':hashlib.sha256(blob).hexdigest(),'groups':info},indent=1))

@@ -103,7 +103,7 @@
     <section id="insight" hidden aria-live="polite"></section>
     <section id="sceneAnswer" aria-label="画面问答" aria-live="polite" hidden></section>
     <button id="backStudy" hidden></button>
-    <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="source">查阅出处 <i data-icon="link"></i></button></div>
+    <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="bodyRelation" hidden>三维网络 ↗</button><button id="source">查阅出处 <i data-icon="link"></i></button></div>
     <div id="content" aria-live="polite"></div>
   </div>
   <section id="classroom" hidden>
@@ -217,11 +217,23 @@
  <article id="textArticle" tabindex="0"></article>
 </dialog>
 <dialog id="network" aria-labelledby="netName">
- <div class="dialogHead"><h2 id="netName"></h2><button id="netClose" aria-label="关闭网络">×</button></div>
- <div class="netBar"><button id="netBack">返回</button><select id="netFilter" aria-label="直接关系类型"></select><button id="netMinus" aria-label="缩小网络">−</button><button id="netPlus" aria-label="放大网络">＋</button></div>
- <div id="netScroll"><div><div id="netSurface"></div></div></div>
- <div class="netBar"><button id="netPrev">上一组</button><span id="netPage"></span><button id="netNext">下一组</button></div>
- <div id="netDetail" aria-live="polite"></div>
+ <div class="netHead"><h2 id="netName"></h2><div class="netModes" role="group" aria-label="关系网络视图"><button id="net2d">二维</button><button id="net3d">三维</button></div><button id="netClose" aria-label="关闭网络">×</button></div>
+ <div class="netBar netTools">
+  <button id="netBack">返回</button><select id="netFilter" aria-label="直接关系类型"></select>
+  <button id="netFind" aria-expanded="false">找路径</button><button id="netSave" hidden>☆ 收藏</button>
+  <small id="netHint"></small>
+  <button id="netMinus" aria-label="缩小网络">−</button><button id="netPlus" aria-label="放大网络">＋</button><button id="netReset" aria-label="复位网络视角">复位</button>
+ </div>
+ <div id="netMap">
+  <div id="netScroll"><div><div id="netSurface"></div></div></div>
+  <div id="netSpace" hidden></div>
+  <section id="netSearch" hidden><div><label for="netTarget" id="netFrom"></label><button id="netSearchClose">收起</button></div>
+   <input type="search" id="netTarget" maxlength="48" placeholder="输入另一个名称或穴位编号" autocomplete="off">
+   <div id="netOptions"></div>
+  </section>
+ </div>
+ <div id="netPages" class="netBar"><button id="netPrev">上一组</button><span id="netPage"></span><button id="netNext">下一组</button></div>
+ <div id="netPane" aria-label="当前节点与资料"><div id="netSelection" aria-live="polite"></div><div id="netFeedback" role="status"></div><div id="netDetail"></div><div id="netList"></div></div>
 </dialog>
 <dialog id="finder" aria-labelledby="findTitle">
   <div class="findHead"><h2 id="findTitle">搜索图谱</h2><button id="closeFinder" aria-label="关闭搜索">关闭</button></div>

@@ -8,11 +8,11 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- core:['labelClearance','sceneMedia','sceneContext','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
- body:['pulseStudy','sideCuts','sideChange','vitals','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
+ core:['labelClearance','sceneMedia','sceneContext','spatial','networkLink','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
+ body:['pulseStudy','sideCuts','sideChange','vitals','detailAtlas','networkPairs','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
  story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
- site:['pwa-update','meshDemand','pwa','site','mobile-site','living','depth','immersive'],
+ site:['pwa-update','meshDemand','networkSite','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']
 }
 const args=process.argv.slice(2)

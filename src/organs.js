@@ -109,7 +109,7 @@ export function createOrgans(scene,store){
     return parts[id]?.geometry.boundingBox.clone()
  }
  function hit(ray){
-   return ray.intersectObjects(root.children.filter(m=>m.visible),false).find(({point:p})=>p.x*plane.x+p.y*plane.y+p.z*plane.z+plane.w<=0)?.object.name
+   return ray.intersectObjects(root.children.filter(m=>m.visible),false).find(({point:p})=>p.x*plane.x+p.y*plane.y+p.z*plane.z+plane.w<=0)
  }
  // Pivots are derived from the registered meshes, not the scene origin.
  const animated=['lungs','diaphragm','heart','ribs'].map(id=>{
@@ -142,5 +142,5 @@ export function createOrgans(scene,store){
    u.accent.value.set(color).convertLinearToSRGB()
    u.alpha.value=.56+.42*intensity
  }
- return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,passage:passagePlayer(parts)}
+ return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,parts,passage:passagePlayer(parts)}
 }

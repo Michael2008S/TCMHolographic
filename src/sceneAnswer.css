@@ -20,7 +20,7 @@
    position:fixed;top:env(safe-area-inset-top);left:0;right:0;z-index:90;
    height:calc(48svh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0
  }
- body:has(#pocket[open].sceneTalk) :is(header,aside,#viewer #tools,.layerHost,#guideVoice,#closeViews,#motion,#cinema,#vitals,#viewer .modelTitle){visibility:hidden}
+ body:has(#pocket[open].sceneTalk) :is(header,aside,#viewer #tools,.layerHost,#guideVoice,#closeViews,#studyQuick,#motion,#cinema,#vitals,#viewer .modelTitle){visibility:hidden}
  #pocket.sceneTalk .questionBubble{display:none}
  #pocket.sceneTalk #pocketAnswer strong{display:none}
  #pocket.sceneTalk #pocketAnswer{margin-top:0}

@@ -1,0 +1,29 @@
+# 腕部与心胸精细观察
+
+## 数据与边界
+
+使用项目原有的 [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) PART-OF 与 IS-A 数据。BodyParts3D, © The Database Center for Life Science licensed under [CC Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)。生成命令见 [README 的来源说明](../README.md)。以下为项目内部的模型处理和待复核记录，不能用于诊断、定位或治疗决策。
+
+| 图层 | 旧三角面数 | 保留归档拓扑后的三角面数 |
+| --- | ---: | ---: |
+| 心脏 | 77,844 | 102,802 |
+| 膈肌 | 56,032 | 68,522 |
+| 上肢长骨 | 9,368 | 10,590 |
+| 手内肌 | 6,932 | 7,468 |
+| 前臂肌 | 84,056 | 100,788 |
+| 上肢动脉 | 21,316 | 35,808 |
+
+这六组共恢复 70,430 个源三角面。归档模型本身经过简化，仍沿用项目中的分段配准及量化。腕骨按原始索引分开选取，特写中的插值细分只改善显示。金色表示当前点选项，透明参照表示相对位置，颜色和透明度没有生理含义。腕部原位窗口会淡出周围结构，选择近端肌肉可移至该肌肉，单独观察会打开完整的来源范围。
+
+### 配准待核对项
+
+- FJ1469 和 FJ1469M 在源文件中分别标注为左、右拇短屈肌。两者横坐标符号与各自同侧其余手内肌相反。`tools/atlas.py` 在拟合前镜像这两件并反转三角绕序，保留原始编号和名称。上游坐标改变时脚本会中止以便重新检查。
+- FJ2041 和 FJ2044 在原文件里的高度坐标约为 1015 至 1050，配准后纵向范围约 222 至 250，同组其余肺部血管的最低位置约为 308。`tools/anatomy.py` 暂时从打包列表排除这两个部件，保留其余七个归属 FMA8620 的分支。未对离群部件猜测新位置。
+- `data/pulmonary.json` 来自官方部件对应表。右上、中、下叶对应 FMA7333、FMA7383、FMA7337，左上、下叶对应 FMA7370、FMA7371。每个分支仅归一组，气管和两侧主支气管另列。这个归属不能界定肺叶边界。解剖名称可对读 OpenStax 的[上肢骨](https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb)、[胸廓](https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage)、[心脏](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy)和[肺](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs)章节。
+- `npm run review` 的「拆解部件」分类列出两侧腕部、胸廓、心脏、心肺和配准例外。请逐项检查三维侧别、部件编号、遮挡和术语。代码测试、来源标注不替代专业复核。
+
+## 复现
+
+1. `npm test` 检查每个腕部部件的所有顶点侧别、源三角面数、腕骨细分、肺部分支归属以及恢复数据的校验。
+2. `npm run build:site` 后执行 `node tests/detailAtlas.mjs`、`node tests/plate.mjs` 和 `node tests/meshDemand.mjs`，使用隔离的本机 Chrome。后者验证区域包尚未返回时切换模式、延迟回包、失败重试和首屏预算。
+3. 首页打开手部，选择手腕和月骨，旋转后切换侧别，核对标注。单独观察，收藏，返回首页，再恢复收藏。切换到心肺对照，点右上叶气道，展开「来源」并核对 FMA7333。确认关闭精细观察后标注消失。

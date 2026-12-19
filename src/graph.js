@@ -89,18 +89,28 @@ for(const [i,row] of [
 export const opposite=(e,id)=>e.from===id?e.to:e.from
 // Traverse either way for discovery. Every result retains the cited edge direction.
 // Symptom-to-drug routes and cross-domain shortcuts are not interpreted as advice.
+const remedy=t=>['中药材','古方'].includes(t)
+const condition=t=>['症状','疾病','证候','病机'].includes(t)
+export function permittedEdge(e){
+ const a=nodes.get(e.from).type,b=nodes.get(e.to).type
+ return !(remedy(a)&&condition(b)||condition(a)&&remedy(b))
+}
 export function pathBetween(start,end){
  if(!nodes.has(start)||!nodes.has(end)||start===end)return []
  const pair=[start,end].map(k=>nodes.get(k).type)
- if(pair.some(t=>['中药材','古方'].includes(t))&&pair.some(t=>['症状','疾病','证候','病机'].includes(t)))return []
+ const hasRemedy=pair.some(remedy)
+ if(hasRemedy&&pair.some(condition))return []
  const queue=[[start,[]]],seen=new Set([start])
  for(const [current,path] of queue){
    if(path.length===5)continue
    for(const e of adj.get(current)){
      const next=opposite(e,current)
-     if(seen.has(next))continue
+     // A disallowed pair cannot reappear as one step of a longer path.
+     // Its original citation remains available in the source catalogue.
+     if(seen.has(next)||!permittedEdge(e))continue
      if(next===end)return [...path,e]
-     if(nodes.get(next).type==='症状'||(['古方','中药材'].includes(nodes.get(next).type)&&!pair.some(t=>['古方','中药材'].includes(t))))continue
+     const type=nodes.get(next).type
+     if(type==='症状'||(hasRemedy?condition(type):remedy(type)))continue
      seen.add(next);queue.push([next,[...path,e]])
    }
  }
@@ -114,12 +124,37 @@ export function findNodes(raw){
  if(exact)return [exact]
  return entries.filter(n=>n.name.includes(q)||n.id.toLowerCase().startsWith(q)||(n.type==='经脉'&&n.name.endsWith(q)))
 }
+const organAliases=new Map([
+ ['心脏','心'],['肺部','肺'],['肺轮廓','肺'],['肝脏','肝'],['脾脏','脾'],
+ ['双肾','肾'],['肾脏','肾'],['胆囊','胆'],['胃部','胃']
+])
+const alias=s=>organAliases.get(s)||s
+// Search fields may resolve a familiar anatomical label. Leave free-form
+// teacher queries and the medical safety checks on the original wording.
+export function networkMatches(input){
+ const q=normalize(input)
+ if(q.endsWith('穴')){
+   const name=q.slice(0,-1)
+   const list=findNodes(name).filter(n=>n.type==='经穴'&&(n.name===name||n.id.toLowerCase()===name))
+   if(list.length)return list
+ }
+ return findNodes(alias(q))
+}
+// Share a narrow, fully matched two-name pattern between the atlas, the
+// pocket dialogue and the teacher. Safety checks always use the raw query.
+export function relationPhrase(text){
+ const q=normalize(text)
+ const match=q.match(/^(?:老师|请问|能否解释一下|请解释一下|请讲讲|我想知道)?(?:在中医(?:理论)?(?:里面|里|中))?(?:为什么|为何)?([^和与跟→]{1,16})(和|与|跟|→)([^和与跟→]{1,16}?)(?:之间)?(?:为什么|为何|怎么|如何|是怎么)?(?:在中医(?:理论)?(?:里面|里|中))?(?:会|是)?(?:有|有什么|有哪些|有何|的)?(?:关系|关联|联系|相关联|相联系|有关系|有关)(?:的|起来的|呢|吗)?$/)
+ if(!match)return q
+ return alias(match[1])+match[2]+alias(match[3])+'的关系'
+}
 export function graphQuery(q){
  if(['safety','distribution'].includes(parseQuery(q).key))return
  const explicit=/图谱|图谱中|关系链|关联路径|知识网络/.test(q)
- const clean=normalize(q).replace(/查看|显示|查询|知识图谱|图谱中|图谱|关系链|关联路径|知识网络|之间|有什么|有何|的关系|联系|关联|关系|是什么/g,'')
+ const phrase=relationPhrase(q)
+ const clean=phrase.replace(/查看|显示|查询|知识图谱|图谱中|图谱|关系链|关联路径|知识网络|之间|有什么|有何|的关系|联系|关联|关系|是什么/g,'')
  const tokens=clean.replace(/的$/,'').split(/和|与|到|跟|→/).map(s=>s.replace(/的$/,''))
- if(tokens.length===2&&(explicit||/关系|关联|联系/.test(q))){
+ if(tokens.length===2&&(explicit||/关系|关联|联系/.test(phrase))){
    const [a,b]=tokens.map(t=>{const choices=findNodes(t);return choices.length===1?choices[0].id:undefined})
    return a&&b?{id:a,end:b}:{unmatched:true}
  }

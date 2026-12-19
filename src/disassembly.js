@@ -1,9 +1,10 @@
 import * as T from 'three'
+import {refineCarpal} from './surface.js'
 import {swatches} from './segments.js'
 
 export function componentGeometry(geometry,items){
  const g=new T.BufferGeometry()
- for(const key of ['position','normal'])g.setAttribute(key,geometry.getAttribute(key))
+ for(const key of ['position','normal','travel'])if(geometry.hasAttribute(key))g.setAttribute(key,geometry.getAttribute(key))
  const indices=new Uint32Array(items.reduce((n,p)=>n+p.count,0)),all=geometry.index.array
  const bounds=new T.Box3(),point=new T.Vector3()
  let offset=0
@@ -23,20 +24,23 @@ export function componentGeometry(geometry,items){
 export function disassembly(scene,parts){
  const row=new T.Group()
  scene.add(row)
- let selected,box,tween
+ let selected,box,tween,anchor,window3D,full
  function clear(){
    for(const mesh of row.children){mesh.geometry.dispose();mesh.material.dispose()}
    row.clear()
-   selected=tween=null
+   selected=tween=anchor=window3D=full=null
  }
  function build(pieces){
    clear()
    selected=pieces
-   const full=new T.Box3(),size=new T.Vector3()
-   pieces.forEach(({id,items},i)=>{
-     const original=parts[id],g=componentGeometry(original.geometry,items),m=original.material.clone()
+   full=new T.Box3()
+   const size=new T.Vector3()
+   pieces.forEach(({id,items,group},i)=>{
+     const original=parts[id],source=componentGeometry(original.geometry,items),m=original.material.clone()
+     const g=group==='腕骨'?refineCarpal(source,items[0]):source
      m.uniforms.section.value.set(0,0,0,-1)
      m.uniforms.wave.value.z=-1
+     m.uniforms.motion.value.set(-1,-1)
      m.uniforms.tint.value.set(swatches[i%swatches.length]).convertLinearToSRGB()
      m.uniforms.alpha.value=1;m.depthWrite=true
      const part=new T.Mesh(g,m)
@@ -63,10 +67,57 @@ export function disassembly(scene,parts){
  function move(t){
    row.children.forEach(m=>m.position.copy(m.userData.shift).multiplyScalar(t))
  }
+ // Keep the highlight and its callout on source vertices, even for a
+ // hollow or crescent-shaped mesh whose box centre is in empty space.
+ function onSurface(mesh,target){
+   const g=mesh.geometry,xyz=g.attributes.position,p=new T.Vector3(),best=new T.Vector3()
+   let min=Infinity
+   for(const i of g.index.array){
+     p.fromBufferAttribute(xyz,i)
+     const d=p.distanceToSquared(target)
+     if(d<min){min=d;best.copy(p)}
+   }
+   return best
+ }
+ function inspect({study,pieces,focus,solo}){
+   const active=row.children[focus],piece=pieces[focus],isolated=solo>=0
+   let bounds=isolated?active.geometry.boundingBox:full
+   let mid=active.geometry.boundingBox.getCenter(new T.Vector3())
+   window3D=null
+   if(study==='wrist'&&!isolated){
+     const carpus=new T.Box3()
+     pieces.forEach((p,i)=>{if(p.group==='腕骨')carpus.union(row.children[i].geometry.boundingBox)})
+     const center=carpus.getCenter(new T.Vector3())
+     const nearest=onSurface(active,center)
+     // A proximal muscle may lie entirely outside the wrist. Bring it
+     // into the window without moving or stretching any anatomy.
+     if(center.distanceTo(nearest)>.047)center.copy(mid)
+     const radius=.064
+     window3D=new T.Vector4(center.x,center.y,center.z,radius)
+     bounds=new T.Box3().setFromCenterAndSize(center,new T.Vector3().setScalar(radius*1.76))
+     if(center.distanceTo(mid)>.042)mid=center
+   }
+   anchor=onSurface(active,mid)
+   row.children.forEach((m,i)=>{
+     const highlight=i===focus,p=pieces[i],u=m.material.uniforms
+     m.visible=highlight||!isolated
+     m.renderOrder=highlight?5:p.id==='lungs'?3:1
+     m.material.depthWrite=highlight
+     u.tint.value.set(highlight?'#ffcd70':p.color).convertLinearToSRGB()
+     u.alpha.value=highlight?1:p.id==='lungs'?.055:
+       study==='wrist'?(p.group==='腕骨'?.62:p.id==='armFlow'?.68:p.id==='forearm'?.085:.24):
+       study==='pulmonary'?(p.id==='heart'||p.id==='diaphragm'?.16:p.parent===piece.parent?.53:.24):
+       p.group===piece.group?.42:study==='cage'?.30:.18
+     if(window3D)u.window3D.value.copy(window3D)
+     else u.window3D.value.set(0,0,0,0)
+   })
+   return bounds
+ }
  function update(state,reduced){
    if(!state){if(selected)clear();return null}
    const first=state.pieces!==selected
    if(first)build(state.pieces)
+   if(state.study)return inspect(state)
    const solo=row.children[state.solo]
    for(const mesh of row.children)mesh.visible=!solo||solo===mesh
    const goal=solo?0:state.spread/100
@@ -86,7 +137,14 @@ export function disassembly(scene,parts){
    return true
  }
  function hit(ray){
-   return ray.intersectObjects(row.children.filter(m=>m.visible),false)[0]?.object.userData.id
+   const hits=ray.intersectObjects(row.children.filter(m=>m.visible),false)
+   const center=window3D&&new T.Vector3().copy(window3D)
+   // Prefer the highlighted and solid surfaces. Faint context is still
+   // selectable where it does not cover a more prominent structure.
+   const visible=hits.filter(h=>!center||center.distanceTo(h.point)<window3D.w*.94)
+   const hit=visible.find(h=>h.object.material.uniforms.alpha.value===1)
+     ||visible.find(h=>h.object.material.uniforms.alpha.value>=.1)||visible[0]
+   return hit?.object.userData.id
  }
- return {update,tick,hit}
+ return {update,tick,hit,anchor:()=>anchor,get meshes(){return row.children}}
 }

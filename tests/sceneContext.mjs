@@ -76,7 +76,7 @@ for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
    assert.match(await p.innerText('#content'),/右侧/)
    await local('看看肝脏');await wait(780)
    await local('它附近有哪些结构')
-   assert.match(await p.innerText('#sceneAnswer'),/包围盒中心/)
+   assert.match(await p.innerText('#sceneAnswer'),/模型表面采样/)
    await tap('#home');await tap('#teacherBtn')
    await local('看看心脏');await wait(750)
    await local('放大一点');await wait(530)

@@ -1,25 +1,748 @@
 {
- "sha256": "30c13ead594cdd9044a519bd9922f34fdd1a3eab6871c803d76fbaea8e0f4a78",
+ "sha256": "2f77da1a20632981b997bf73d596e9ae5379e3329a15536cdef47bd8ebd42f85",
  "groups": {
-  "vessels": {
+  "airway": {
    "offset": 0,
-   "vertices": 36609,
-   "indices": 185652,
+   "vertices": 39763,
+   "indices": 199398,
    "items": [
     [
-     "FJ2041",
-     "FMA8620",
-     "Right anterior segmental artery",
-     158,
-     290
+     "FJ2441",
+     "FMA68227",
+     "Inferior lingular bronchial tree",
+     631,
+     1134
     ],
     [
-     "FJ2044",
-     "FMA8620",
-     "Right anterior segmental artery",
-     155,
-     276
+     "FJ2442",
+     "FMA68230",
+     "Left medial basal segmental bronchial tree",
+     409,
+     730
     ],
+    [
+     "FJ2443",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     270,
+     440
+    ],
+    [
+     "FJ2444",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     332,
+     572
+    ],
+    [
+     "FJ2445",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     354,
+     626
+    ],
+    [
+     "FJ2446",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     405,
+     722
+    ],
+    [
+     "FJ2447",
+     "FMA68225",
+     "Left posterior segmental bronchial tree",
+     175,
+     284
+    ],
+    [
+     "FJ2448",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     270,
+     444
+    ],
+    [
+     "FJ2449",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     477,
+     858
+    ],
+    [
+     "FJ2450",
+     "FMA7396",
+     "Left main bronchus",
+     2304,
+     4136
+    ],
+    [
+     "FJ2451",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     297,
+     514
+    ],
+    [
+     "FJ2452",
+     "FMA68321",
+     "Right anterior basal segmental bronchial tree",
+     303,
+     528
+    ],
+    [
+     "FJ2453",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     232,
+     390
+    ],
+    [
+     "FJ2454",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     226,
+     388
+    ],
+    [
+     "FJ2455",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     379,
+     650
+    ],
+    [
+     "FJ2456",
+     "FMA68218",
+     "Right medial basal segmental bronchial tree",
+     115,
+     170
+    ],
+    [
+     "FJ2457",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     373,
+     654
+    ],
+    [
+     "FJ2458",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     291,
+     510
+    ],
+    [
+     "FJ2459",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     318,
+     516
+    ],
+    [
+     "FJ2460",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     147,
+     214
+    ],
+    [
+     "FJ2461",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     99,
+     136
+    ],
+    [
+     "FJ2462",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     106,
+     126
+    ],
+    [
+     "FJ2463",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     97,
+     114
+    ],
+    [
+     "FJ2464",
+     "FMA68223",
+     "Left apical segmental bronchial tree",
+     70,
+     64
+    ],
+    [
+     "FJ2465",
+     "FMA68225",
+     "Left posterior segmental bronchial tree",
+     81,
+     92
+    ],
+    [
+     "FJ2466",
+     "FMA68225",
+     "Left posterior segmental bronchial tree",
+     68,
+     64
+    ],
+    [
+     "FJ2467",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     258,
+     418
+    ],
+    [
+     "FJ2468",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     161,
+     208
+    ],
+    [
+     "FJ2469",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     89,
+     84
+    ],
+    [
+     "FJ2470",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     484,
+     846
+    ],
+    [
+     "FJ2471",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     82,
+     108
+    ],
+    [
+     "FJ2472",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     101,
+     116
+    ],
+    [
+     "FJ2473",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     116,
+     116
+    ],
+    [
+     "FJ2474",
+     "FMA68222",
+     "Left anterior segmental bronchial tree",
+     119,
+     136
+    ],
+    [
+     "FJ2475",
+     "FMA68227",
+     "Inferior lingular bronchial tree",
+     133,
+     214
+    ],
+    [
+     "FJ2476",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     108,
+     136
+    ],
+    [
+     "FJ2477",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     89,
+     74
+    ],
+    [
+     "FJ2478",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     87,
+     88
+    ],
+    [
+     "FJ2479",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     133,
+     208
+    ],
+    [
+     "FJ2480",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     94,
+     108
+    ],
+    [
+     "FJ2481",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     273,
+     344
+    ],
+    [
+     "FJ2482",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     87,
+     104
+    ],
+    [
+     "FJ2483",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     83,
+     92
+    ],
+    [
+     "FJ2484",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     97,
+     128
+    ],
+    [
+     "FJ2485",
+     "FMA68228",
+     "Left superior segmental bronchial tree",
+     75,
+     60
+    ],
+    [
+     "FJ2486",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     167,
+     248
+    ],
+    [
+     "FJ2487",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     830,
+     1448
+    ],
+    [
+     "FJ2488",
+     "FMA68218",
+     "Right medial basal segmental bronchial tree",
+     477,
+     732
+    ],
+    [
+     "FJ2489",
+     "FMA68221",
+     "Right posterior basal segmental bronchial tree",
+     374,
+     618
+    ],
+    [
+     "FJ2490",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     348,
+     566
+    ],
+    [
+     "FJ2491",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     839,
+     1440
+    ],
+    [
+     "FJ2492",
+     "FMA68220",
+     "Right lateral basal segmental bronchial tree",
+     206,
+     272
+    ],
+    [
+     "FJ2493",
+     "FMA68321",
+     "Right anterior basal segmental bronchial tree",
+     860,
+     1428
+    ],
+    [
+     "FJ2494",
+     "FMA68321",
+     "Right anterior basal segmental bronchial tree",
+     211,
+     304
+    ],
+    [
+     "FJ2495",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     527,
+     866
+    ],
+    [
+     "FJ2496",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     1482,
+     2752
+    ],
+    [
+     "FJ2497",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     214,
+     294
+    ],
+    [
+     "FJ2498",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     385,
+     660
+    ],
+    [
+     "FJ2499",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     822,
+     1456
+    ],
+    [
+     "FJ2500",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     174,
+     266
+    ],
+    [
+     "FJ2501",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     325,
+     554
+    ],
+    [
+     "FJ2502",
+     "FMA68216",
+     "Right superior segmental bronchial tree",
+     233,
+     352
+    ],
+    [
+     "FJ2503",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     488,
+     734
+    ],
+    [
+     "FJ2504",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     1419,
+     2456
+    ],
+    [
+     "FJ2505",
+     "FMA68215",
+     "Lateral segmental bronchial tree",
+     331,
+     472
+    ],
+    [
+     "FJ2506",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     1364,
+     2482
+    ],
+    [
+     "FJ2507",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     881,
+     1516
+    ],
+    [
+     "FJ2508",
+     "FMA68214",
+     "Medial segmental bronchial tree",
+     529,
+     834
+    ],
+    [
+     "FJ2509",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     1307,
+     2350
+    ],
+    [
+     "FJ2510",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     494,
+     836
+    ],
+    [
+     "FJ2511",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     198,
+     286
+    ],
+    [
+     "FJ2512",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     227,
+     340
+    ],
+    [
+     "FJ2513",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     449,
+     770
+    ],
+    [
+     "FJ2514",
+     "FMA68212",
+     "Right anterior segmental bronchial tree",
+     385,
+     636
+    ],
+    [
+     "FJ2515",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     1269,
+     2204
+    ],
+    [
+     "FJ2516",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     544,
+     882
+    ],
+    [
+     "FJ2517",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     199,
+     302
+    ],
+    [
+     "FJ2518",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     147,
+     210
+    ],
+    [
+     "FJ2519",
+     "FMA68213",
+     "Right posterior segmental bronchial tree",
+     158,
+     228
+    ],
+    [
+     "FJ2520",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     1011,
+     1794
+    ],
+    [
+     "FJ2521",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     358,
+     600
+    ],
+    [
+     "FJ2522",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     533,
+     882
+    ],
+    [
+     "FJ2523",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     144,
+     208
+    ],
+    [
+     "FJ2524",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     200,
+     286
+    ],
+    [
+     "FJ2525",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     127,
+     176
+    ],
+    [
+     "FJ2526",
+     "FMA68211",
+     "Right apical segmental bronchial tree",
+     125,
+     170
+    ],
+    [
+     "FJ2527",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     138,
+     210
+    ],
+    [
+     "FJ2528",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     164,
+     256
+    ],
+    [
+     "FJ2529",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     109,
+     106
+    ],
+    [
+     "FJ2530",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     86,
+     108
+    ],
+    [
+     "FJ2531",
+     "FMA68233",
+     "Left posterior basal segmental bronchial tree",
+     78,
+     58
+    ],
+    [
+     "FJ2532",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     166,
+     278
+    ],
+    [
+     "FJ2533",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     133,
+     154
+    ],
+    [
+     "FJ2534",
+     "FMA68232",
+     "Left lateral basal segmental bronchial tree",
+     70,
+     68
+    ],
+    [
+     "FJ2535",
+     "FMA68231",
+     "Left anterior basal segmental bronchial tree",
+     186,
+     296
+    ],
+    [
+     "FJ2536",
+     "FMA68231",
+     "Left anterior basal segmental bronchial tree",
+     187,
+     298
+    ],
+    [
+     "FJ2537",
+     "FMA68230",
+     "Left medial basal segmental bronchial tree",
+     76,
+     92
+    ],
+    [
+     "FJ2538",
+     "FMA68231",
+     "Left anterior basal segmental bronchial tree",
+     110,
+     138
+    ],
+    [
+     "FJ2539",
+     "FMA68418",
+     "Right main bronchus proper",
+     2564,
+     4468
+    ],
+    [
+     "FJ2540",
+     "FMA68226",
+     "Superior lingular bronchial tree",
+     230,
+     366
+    ],
+    [
+     "FJ2541",
+     "FMA7394",
+     "Trachea",
+     2607,
+     4996
+    ]
+   ],
+   "facesOffset": 238580
+  },
+  "digestive": {
+   "offset": 1036172,
+   "vertices": 1237,
+   "indices": 7164,
+   "items": [
+    [
+     "FJ2563",
+     "FMA7131",
+     "Esophagus",
+     323,
+     578
+    ],
+    [
+     "FJ2564",
+     "FMA7148",
+     "Stomach",
+     914,
+     1810
+    ]
+   ],
+   "facesOffset": 1043596
+  },
+  "vessels": {
+   "offset": 1072252,
+   "vertices": 36296,
+   "indices": 183954,
+   "items": [
     [
      "FJ2881",
      "FMA8647",
@@ -1281,747 +2004,10 @@
      230
     ]
    ],
-   "facesOffset": 219656
-  },
-  "airway": {
-   "offset": 962264,
-   "vertices": 39763,
-   "indices": 199398,
-   "items": [
-    [
-     "FJ2441",
-     "FMA68227",
-     "Inferior lingular bronchial tree",
-     631,
-     1134
-    ],
-    [
-     "FJ2442",
-     "FMA68230",
-     "Left medial basal segmental bronchial tree",
-     409,
-     730
-    ],
-    [
-     "FJ2443",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     270,
-     440
-    ],
-    [
-     "FJ2444",
-     "FMA68223",
-     "Left apical segmental bronchial tree",
-     332,
-     572
-    ],
-    [
-     "FJ2445",
-     "FMA68232",
-     "Left lateral basal segmental bronchial tree",
-     354,
-     626
-    ],
-    [
-     "FJ2446",
-     "FMA68233",
-     "Left posterior basal segmental bronchial tree",
-     405,
-     722
-    ],
-    [
-     "FJ2447",
-     "FMA68225",
-     "Left posterior segmental bronchial tree",
-     175,
-     284
-    ],
-    [
-     "FJ2448",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     270,
-     444
-    ],
-    [
-     "FJ2449",
-     "FMA68215",
-     "Lateral segmental bronchial tree",
-     477,
-     858
-    ],
-    [
-     "FJ2450",
-     "FMA7396",
-     "Left main bronchus",
-     2304,
-     4136
-    ],
-    [
-     "FJ2451",
-     "FMA68214",
-     "Medial segmental bronchial tree",
-     297,
-     514
-    ],
-    [
-     "FJ2452",
-     "FMA68321",
-     "Right anterior basal segmental bronchial tree",
-     303,
-     528
-    ],
-    [
-     "FJ2453",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     232,
-     390
-    ],
-    [
-     "FJ2454",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     226,
-     388
-    ],
-    [
-     "FJ2455",
-     "FMA68220",
-     "Right lateral basal segmental bronchial tree",
-     379,
-     650
-    ],
-    [
-     "FJ2456",
-     "FMA68218",
-     "Right medial basal segmental bronchial tree",
-     115,
-     170
-    ],
-    [
-     "FJ2457",
-     "FMA68221",
-     "Right posterior basal segmental bronchial tree",
-     373,
-     654
-    ],
-    [
-     "FJ2458",
-     "FMA68213",
-     "Right posterior segmental bronchial tree",
-     291,
-     510
-    ],
-    [
-     "FJ2459",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     318,
-     516
-    ],
-    [
-     "FJ2460",
-     "FMA68223",
-     "Left apical segmental bronchial tree",
-     147,
-     214
-    ],
-    [
-     "FJ2461",
-     "FMA68223",
-     "Left apical segmental bronchial tree",
-     99,
-     136
-    ],
-    [
-     "FJ2462",
-     "FMA68223",
-     "Left apical segmental bronchial tree",
-     106,
-     126
-    ],
-    [
-     "FJ2463",
-     "FMA68223",
-     "Left apical segmental bronchial tree",
-     97,
-     114
-    ],
-    [
-     "FJ2464",
-     "FMA68223",
-     "Left apical segmental bronchial tree",
-     70,
-     64
-    ],
-    [
-     "FJ2465",
-     "FMA68225",
-     "Left posterior segmental bronchial tree",
-     81,
-     92
-    ],
-    [
-     "FJ2466",
-     "FMA68225",
-     "Left posterior segmental bronchial tree",
-     68,
-     64
-    ],
-    [
-     "FJ2467",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     258,
-     418
-    ],
-    [
-     "FJ2468",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     161,
-     208
-    ],
-    [
-     "FJ2469",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     89,
-     84
-    ],
-    [
-     "FJ2470",
-     "FMA68221",
-     "Right posterior basal segmental bronchial tree",
-     484,
-     846
-    ],
-    [
-     "FJ2471",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     82,
-     108
-    ],
-    [
-     "FJ2472",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     101,
-     116
-    ],
-    [
-     "FJ2473",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     116,
-     116
-    ],
-    [
-     "FJ2474",
-     "FMA68222",
-     "Left anterior segmental bronchial tree",
-     119,
-     136
-    ],
-    [
-     "FJ2475",
-     "FMA68227",
-     "Inferior lingular bronchial tree",
-     133,
-     214
-    ],
-    [
-     "FJ2476",
-     "FMA68226",
-     "Superior lingular bronchial tree",
-     108,
-     136
-    ],
-    [
-     "FJ2477",
-     "FMA68226",
-     "Superior lingular bronchial tree",
-     89,
-     74
-    ],
-    [
-     "FJ2478",
-     "FMA68226",
-     "Superior lingular bronchial tree",
-     87,
-     88
-    ],
-    [
-     "FJ2479",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     133,
-     208
-    ],
-    [
-     "FJ2480",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     94,
-     108
-    ],
-    [
-     "FJ2481",
-     "FMA68221",
-     "Right posterior basal segmental bronchial tree",
-     273,
-     344
-    ],
-    [
-     "FJ2482",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     87,
-     104
-    ],
-    [
-     "FJ2483",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     83,
-     92
-    ],
-    [
-     "FJ2484",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     97,
-     128
-    ],
-    [
-     "FJ2485",
-     "FMA68228",
-     "Left superior segmental bronchial tree",
-     75,
-     60
-    ],
-    [
-     "FJ2486",
-     "FMA68221",
-     "Right posterior basal segmental bronchial tree",
-     167,
-     248
-    ],
-    [
-     "FJ2487",
-     "FMA68221",
-     "Right posterior basal segmental bronchial tree",
-     830,
-     1448
-    ],
-    [
-     "FJ2488",
-     "FMA68218",
-     "Right medial basal segmental bronchial tree",
-     477,
-     732
-    ],
-    [
-     "FJ2489",
-     "FMA68221",
-     "Right posterior basal segmental bronchial tree",
-     374,
-     618
-    ],
-    [
-     "FJ2490",
-     "FMA68220",
-     "Right lateral basal segmental bronchial tree",
-     348,
-     566
-    ],
-    [
-     "FJ2491",
-     "FMA68220",
-     "Right lateral basal segmental bronchial tree",
-     839,
-     1440
-    ],
-    [
-     "FJ2492",
-     "FMA68220",
-     "Right lateral basal segmental bronchial tree",
-     206,
-     272
-    ],
-    [
-     "FJ2493",
-     "FMA68321",
-     "Right anterior basal segmental bronchial tree",
-     860,
-     1428
-    ],
-    [
-     "FJ2494",
-     "FMA68321",
-     "Right anterior basal segmental bronchial tree",
-     211,
-     304
-    ],
-    [
-     "FJ2495",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     527,
-     866
-    ],
-    [
-     "FJ2496",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     1482,
-     2752
-    ],
-    [
-     "FJ2497",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     214,
-     294
-    ],
-    [
-     "FJ2498",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     385,
-     660
-    ],
-    [
-     "FJ2499",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     822,
-     1456
-    ],
-    [
-     "FJ2500",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     174,
-     266
-    ],
-    [
-     "FJ2501",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     325,
-     554
-    ],
-    [
-     "FJ2502",
-     "FMA68216",
-     "Right superior segmental bronchial tree",
-     233,
-     352
-    ],
-    [
-     "FJ2503",
-     "FMA68215",
-     "Lateral segmental bronchial tree",
-     488,
-     734
-    ],
-    [
-     "FJ2504",
-     "FMA68215",
-     "Lateral segmental bronchial tree",
-     1419,
-     2456
-    ],
-    [
-     "FJ2505",
-     "FMA68215",
-     "Lateral segmental bronchial tree",
-     331,
-     472
-    ],
-    [
-     "FJ2506",
-     "FMA68214",
-     "Medial segmental bronchial tree",
-     1364,
-     2482
-    ],
-    [
-     "FJ2507",
-     "FMA68214",
-     "Medial segmental bronchial tree",
-     881,
-     1516
-    ],
-    [
-     "FJ2508",
-     "FMA68214",
-     "Medial segmental bronchial tree",
-     529,
-     834
-    ],
-    [
-     "FJ2509",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     1307,
-     2350
-    ],
-    [
-     "FJ2510",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     494,
-     836
-    ],
-    [
-     "FJ2511",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     198,
-     286
-    ],
-    [
-     "FJ2512",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     227,
-     340
-    ],
-    [
-     "FJ2513",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     449,
-     770
-    ],
-    [
-     "FJ2514",
-     "FMA68212",
-     "Right anterior segmental bronchial tree",
-     385,
-     636
-    ],
-    [
-     "FJ2515",
-     "FMA68213",
-     "Right posterior segmental bronchial tree",
-     1269,
-     2204
-    ],
-    [
-     "FJ2516",
-     "FMA68213",
-     "Right posterior segmental bronchial tree",
-     544,
-     882
-    ],
-    [
-     "FJ2517",
-     "FMA68213",
-     "Right posterior segmental bronchial tree",
-     199,
-     302
-    ],
-    [
-     "FJ2518",
-     "FMA68213",
-     "Right posterior segmental bronchial tree",
-     147,
-     210
-    ],
-    [
-     "FJ2519",
-     "FMA68213",
-     "Right posterior segmental bronchial tree",
-     158,
-     228
-    ],
-    [
-     "FJ2520",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     1011,
-     1794
-    ],
-    [
-     "FJ2521",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     358,
-     600
-    ],
-    [
-     "FJ2522",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     533,
-     882
-    ],
-    [
-     "FJ2523",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     144,
-     208
-    ],
-    [
-     "FJ2524",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     200,
-     286
-    ],
-    [
-     "FJ2525",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     127,
-     176
-    ],
-    [
-     "FJ2526",
-     "FMA68211",
-     "Right apical segmental bronchial tree",
-     125,
-     170
-    ],
-    [
-     "FJ2527",
-     "FMA68233",
-     "Left posterior basal segmental bronchial tree",
-     138,
-     210
-    ],
-    [
-     "FJ2528",
-     "FMA68233",
-     "Left posterior basal segmental bronchial tree",
-     164,
-     256
-    ],
-    [
-     "FJ2529",
-     "FMA68233",
-     "Left posterior basal segmental bronchial tree",
-     109,
-     106
-    ],
-    [
-     "FJ2530",
-     "FMA68233",
-     "Left posterior basal segmental bronchial tree",
-     86,
-     108
-    ],
-    [
-     "FJ2531",
-     "FMA68233",
-     "Left posterior basal segmental bronchial tree",
-     78,
-     58
-    ],
-    [
-     "FJ2532",
-     "FMA68232",
-     "Left lateral basal segmental bronchial tree",
-     166,
-     278
-    ],
-    [
-     "FJ2533",
-     "FMA68232",
-     "Left lateral basal segmental bronchial tree",
-     133,
-     154
-    ],
-    [
-     "FJ2534",
-     "FMA68232",
-     "Left lateral basal segmental bronchial tree",
-     70,
-     68
-    ],
-    [
-     "FJ2535",
-     "FMA68231",
-     "Left anterior basal segmental bronchial tree",
-     186,
-     296
-    ],
-    [
-     "FJ2536",
-     "FMA68231",
-     "Left anterior basal segmental bronchial tree",
-     187,
-     298
-    ],
-    [
-     "FJ2537",
-     "FMA68230",
-     "Left medial basal segmental bronchial tree",
-     76,
-     92
-    ],
-    [
-     "FJ2538",
-     "FMA68231",
-     "Left anterior basal segmental bronchial tree",
-     110,
-     138
-    ],
-    [
-     "FJ2539",
-     "FMA68418",
-     "Right main bronchus proper",
-     2564,
-     4468
-    ],
-    [
-     "FJ2540",
-     "FMA68226",
-     "Superior lingular bronchial tree",
-     230,
-     366
-    ],
-    [
-     "FJ2541",
-     "FMA7394",
-     "Trachea",
-     2607,
-     4996
-    ]
-   ],
-   "facesOffset": 1200844
-  },
-  "digestive": {
-   "offset": 1998436,
-   "vertices": 1237,
-   "indices": 7164,
-   "items": [
-    [
-     "FJ2563",
-     "FMA7131",
-     "Esophagus",
-     323,
-     578
-    ],
-    [
-     "FJ2564",
-     "FMA7148",
-     "Stomach",
-     914,
-     1810
-    ]
-   ],
-   "facesOffset": 2005860
+   "facesOffset": 1290028
   },
   "ribs": {
-   "offset": 2034516,
+   "offset": 2025844,
    "vertices": 101780,
    "indices": 589296,
    "items": [
@@ -2327,10 +2313,10 @@
      1146
     ]
    ],
-   "facesOffset": 2645196
+   "facesOffset": 2636524
   },
   "spine": {
-   "offset": 5002380,
+   "offset": 4993708,
    "vertices": 54991,
    "indices": 229776,
    "items": [
@@ -2587,7 +2573,7 @@
      1474
     ]
    ],
-   "facesOffset": 5332328
+   "facesOffset": 5323656
   }
  }
 }
