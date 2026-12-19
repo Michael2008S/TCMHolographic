@@ -1,3 +1,4 @@
+import {relationFor} from './relationShots.js'
 import {sources} from './graph.js'
 import {herbs} from './herbs.js'
 import {lessons} from './cases.js'
@@ -16,6 +17,8 @@ export const anatomyCredit=['BodyParts3D · 配准模型','https://dbarchive.bio
 export function knowledge(s){
  const item=(category,detail,note,source=anatomyCredit)=>({label:s.label,category,detail,note,source})
  const cite=k=>[sources[k].locator,sources[k].url]
+ const pair=relationFor(s.steps?.[s.index])
+ if(pair)return item('传统关系',pair.ref.label+' · '+pair.edge.id,pair.context+pair.limit,cite(pair.edge.source))
  if(s.kind==='herb')return item('中药归经','传统分类 · '+herbs[s.id].codes.join('、'),'高亮表示资料所列的传统分类。图中不模拟药物在身体中的分布。',cite(herbs[s.id].source))
  if(s.kind==='case')return item('病机推演',s.normal?'常态对照':'传统理论示意','光圈和箭头表示讲解顺序，无法反映个人健康状况。',cite(lessons[s.id].sources[0]))
  if(s.kind==='lesson'){

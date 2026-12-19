@@ -1,4 +1,5 @@
 import {channels,routeSide} from './routes.js'
+import {relationShots} from './relationShots.js'
 import {nodes} from './graph.js'
 import {title} from './storyboard.js'
 
@@ -10,6 +11,7 @@ function register(kind,id,sides=[]){
  for(const item of [{kind,id},...sides.map(side=>({kind,id,side}))])vocabulary.set(shotKey(item),item)
 }
 register('fork','LU',['L','R'])
+for(const id of relationShots.keys())for(const kind of ['relation','recap'])register(kind,id)
 for(const id of ['chest',...Object.values(channels).map(r=>r.organ).filter(Boolean)]){
  register('organ',id);register('slice',id)
 }

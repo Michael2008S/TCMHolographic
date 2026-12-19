@@ -1,3 +1,4 @@
+import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
 import {blockedDemo,spoken,sidedTarget} from './navigation.js'
 
@@ -68,16 +69,20 @@ export function lecturePlan(raw,state){
  if(duration)q=q.replace(duration[0],'').replace(/^用/,'').replace(/的$/,'')
  const make=q.match(/^(?:制作|做|编排|生成|来|播放|设计|创建)?(?:一个|一段|一节|一份)?(?:关于|有关|以)?(.+?)(?:为主题)?(?:的)?(?:三维|3d|科普|三维科普)?(?:讲解|导览|短课|小课|解说|讲解动画)$/)
  const tell=q.match(/^(?:生成|做|播放)?(?:一个|一段)?(?:三维|3d|科普)?(?:带我了解|带我认识|带我理解|带我探索|讲解一下|讲解|介绍一下|讲讲|介绍|说说|带我看)(?:一下)?(.+)$/)
- if(!make&&(!tell||!duration&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q)))return []
- const text=(make?.[1]||tell?.[1]).replace(/^的?(?:关于|有关)?/,'').replace(/(?:的关系|的区别|的走向|的路线|的循行|的结构)$/,'')
- const single=subject(text,state)
+ const relation=/(?:的|有|有什么|之间的)?(?:表里|相生|相克)?(?:关系|关联|联系)$/
+ if(!make&&(!tell||!duration&&!relation.test(q)&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q)))return []
+ const subjectText=(make?.[1]||tell?.[1]).replace(/^的?(?:关于|有关)?/,'')
+ const linked=relation.test(subjectText)
+ const text=subjectText.replace(relation,'').replace(/(?:的区别|的走向|的路线|的循行|的结构)$/,'')
+ const single=!linked&&subject(text,state)
  const parts=single?[single]:text.split(/与|和|及|跟/).map(word=>subject(word,state))
  if(parts.length>2||parts.some(p=>!p))return []
  let list
- if(single)list=script(single)
- else list=parts.flatMap(p=>script(p).slice(0,3))
  const n=Math.min(6,Math.floor(total/5))
- if(n<6&&parts.length===2)list=[...list.slice(0,Math.ceil(n/2)),...list.slice(3,3+Math.floor(n/2))]
+ if(linked)list=pairScript(parts,n,subjectText.match(/表里|相生|相克/)?.[0])
+ else if(single)list=script(single)
+ else list=parts.flatMap(p=>script(p).slice(0,3))
+ if(!linked&&n<6&&parts.length===2)list=[...list.slice(0,Math.ceil(n/2)),...list.slice(3,3+Math.floor(n/2))]
  // Even at 3 minutes every shot remains bounded to 30 seconds locally.
  return list.slice(0,n).map((step,i)=>({...step,seconds:Math.floor(total/n)+Number(i<total%n)}))
 }

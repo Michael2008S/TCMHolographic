@@ -1,3 +1,4 @@
+import {relationFor} from './relationShots.js'
 import {liveSession} from './realtime.js'
 import {local} from './models.js'
 import {command} from './commands.js'
@@ -15,6 +16,9 @@ export function turnAnswer(text,step,selected,t,selectedSide){
  if(op==='pause')return {text:'已停在当前镜头。可以追问、调整视角，或继续。'}
  if(['plus','minus','front','rear','side','reset'].includes(op))return {action:'view',op,text:'已调整视角，继续时回到插问前的镜头。'}
  if(op?.op==='add'||op?.op==='organ')return {action:'add',ids:op.ids,text:'已叠加'+op.title.replace(/^(单独查看|叠加)/,'')+'。可拖动模型对照观察。'}
+ const pair=relationFor(step)
+ if(!selected&&pair&&/^(?:这是哪里|这是什么|是什么关系|为什么|它们有什么关系|这条线是什么意思|有什么依据|出处呢|这里是什么)$/.test(q))
+   return {text:pair.context+pair.limit,list:[pair.edge]}
  const id=selected||conceptId(step)
  const route=nodes.get(id)?.action
  const code=route?.[0]==='point'?route[1]:route?.[0]==='channel'?route[1]:null

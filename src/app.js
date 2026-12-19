@@ -36,6 +36,7 @@ import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
+import {relationFor} from './relationShots.js'
 import {projector} from './storyboard.js'
 import {setupLanguages} from './languages.js'
 import {extensions} from './extensionManager.js'
@@ -1379,8 +1380,13 @@ const showcase=projector({
    try{
      focusViewer(true)
      layers.xray=null
-     const {kind,id}=step
-     if(kind==='fork'){
+     const {kind,id}=step,pair=relationFor(step)
+     if(pair){
+       layers.mix=false
+       dissect([...pair.ref.ids])
+       layers.networkLabels=referenceMarkers(pair.ref)
+       showContent();sync(true)
+     }else if(kind==='fork'){
        go('LU',null,step.side)
        layers.fork=true;layers.forkTime=0;sync()
        visual.wrist()
@@ -1458,6 +1464,14 @@ $('projectTitle').onclick=()=>{
   dialog('逐镜讲稿与出处','<p>播放已暂停。展开各镜查阅资料或重新播放。语音读完后才会切换镜头。</p><div id="projectEvidence"></div>')
   const host=$('projectEvidence')
   renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)})
+  for(const [i,step] of steps.entries()){
+    const pair=relationFor(step)
+    if(!pair)continue
+    const link=document.createElement('button')
+    link.textContent='打开关系网络 · '+pair.edge.id
+    link.onclick=()=>{$('dialog').close();relationsNetwork(pair.edge.from,pair.edge.to)}
+    host.children[i].append(link)
+  }
   addReview($('detail'),{entries:[{id:shotReviewKey(steps[index]),name:'当前镜头 · '+(index+1)}]})
   host.children[index].scrollIntoView({block:'nearest'})
 }

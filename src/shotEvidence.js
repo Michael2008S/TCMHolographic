@@ -1,3 +1,4 @@
+import {relationFor} from './relationShots.js'
 import {channels} from './routes.js'
 import {nodes,sources} from './graph.js'
 import {readings,readingLink,edition} from './readings.js'
@@ -25,7 +26,11 @@ export function modelReferences(ids){
 }
 export function shotEvidence({kind,id}){
  const refs=[]
- if(kind==='organ'||kind==='slice'){
+ const pair=relationFor({kind,id})
+ if(pair){
+   const source=sources[pair.edge.source]
+   refs.push({type:'传统关系',label:id+' · '+pair.ref.label+' · '+source.locator+' · 待复核',url:source.url},...modelReferences(pair.ref.ids))
+ }else if(kind==='organ'||kind==='slice'){
    refs.push(...modelReferences(shotOrgans(id)))
  }else{
    const code=kind==='point'?nodes.get(id).action[1]:id
