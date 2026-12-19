@@ -2,7 +2,7 @@ import {parseArgs} from 'node:util'
 import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
 import {compare} from './atlas-dashboard.mjs'
 import {inspectSpacing} from './atlas-spacing.mjs'
-import {contentTasks,registrationTasks,pathTasks} from './lung-tasks.mjs'
+import {contentTasks,registrationTasks,motionTasks,pathTasks} from './lung-tasks.mjs'
 import {collect,files} from './atlas-anchors.mjs'
 import {pointTasks} from './atlas-tasks.mjs'
 import {sources} from '../src/graph.js'
@@ -27,6 +27,7 @@ const hash = value => createHash('sha256').update(value).digest('hex')
 tasks.push(...pathTasks(book.model.pathNodes.map(n=>node(n).extras.points)))
 tasks.push(...contentTasks())
 tasks.push(...registrationTasks())
+tasks.push(...motionTasks())
 const {values:opts}=parseArgs({options:{template:{type:'boolean'},json:{type:'boolean'},records:{type:'string'},baseline:{type:'string'},notes:{type:'string'}}})
 const read=async path=>JSON.parse(await readFile(path,'utf8'))
 if(new Set(tasks.map(t=>t.key)).size!==tasks.length)throw Error('任务编号重复')
@@ -101,6 +102,7 @@ for (const edge of book.relations) {
 }
 section('课程卡片')
 section('解剖配准')
+section('动态演示')
 line('\n## 三　课堂走查\n')
 line('先让学习者独立操作，再让其用自己的话解释画面。记录误解和需要提示的步骤，避免填写个人健康信息。\n')
 line('| 操作 | 观察要点 | 学习者回答或遇到的问题 |')

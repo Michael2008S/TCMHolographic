@@ -43,3 +43,11 @@ test('肺经任务版本变化触发复审，保留旧意见',()=>{
  assert.equal(t.status,'需复审')
  assert.equal(t.history.length,1)
 })
+
+import {motionTasks} from '../tools/lung-tasks.mjs'
+test('动画动作与课程绑定，分布卡清除高亮',()=>{
+ const tasks=motionTasks()
+ assert.equal(tasks.length,13)
+ assert.equal(tasks.find(t=>t.key==='motion/distribution').action,'clear')
+ assert.match(md,/motion\/breath/)
+})

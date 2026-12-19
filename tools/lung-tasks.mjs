@@ -48,3 +48,28 @@ export function registrationTasks(){
   key:'registration/'+i,title,category:'解剖配准',check:'逐层独显再叠加。对照新旧体表，记录左右、前后深度、穿模与估算范围。'
  },[files['lung-meridian.glb'],files['anatomy.bin'],files['anatomy.json'],files['atlas.bin'],files['atlas.json'],code('scene')]))
 }
+
+export function motionTasks(){
+ const views=[
+ ['main','route','粒子从中府至少商，逐侧核对方向与连续性'],
+ ['branch','branch','腕后虚线、光点与食指端一致'],
+ ['spread','spread','宣发与肃降方向可区分，注明为传统意象'],
+ ['sink','sink','肃降不改变主线穴序'],
+ ['reverse','reverse','肺气上逆不画成经脉倒流'],
+ ['cough','reverse','保留传统解释之一的限定，切换普通感冒后撤销气机动画'],
+ ['asthma','airway','核对气道高亮范围，不把静态示意误读为实测动态'],
+ ['reflux','digestive','核对胃和食管的合并显示及关联限定'],
+ ['herb','tropism','只突出归经，不画药物输送'],
+ ['formula','clear','从单味药切换后清除归经高亮，核对两项组成'],
+ ['distribution','clear','从传统归经切换后撤销高亮，标明证据不足'],
+ ['breath',null,'联动心肺胸廓，核对呼吸时标注漂移、穿模及暂停效果'],
+ ['stop',null,'切换模式并启用减少动态效果，确认旧粒子不残留，手动恢复可控']
+ ]
+ const deps=[code('scene'),code('materials'),code('app'),files['lung-meridian.glb'],files['anatomy.bin'],files['atlas.bin']]
+ return views.map(([key,action,expected])=>{
+   const c=course.cards[key]
+   if(action&&c?.action!==action)throw Error('课程动作变化 '+key)
+   return task({key:'motion/'+key,title:c?.tab||(key==='stop'?'停播与恢复':'呼吸联动'),category:'动态演示',action,
+    check:(action||'独立操作')+' · '+expected+'。固定镜头记录静止、播放两帧、暂停和切换后画面。'},[deps,c])
+ })
+}
