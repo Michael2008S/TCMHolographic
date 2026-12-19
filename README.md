@@ -1,8 +1,8 @@
 # 观络 GuanLuo · 在自己电脑上探索三维人体
 
-> 当前为 3.0 开发分支。2.6 至 3.0 的新功能需从本分支运行，公开预览包单独发布。[开发功能与操作步骤](./docs/roadmap-features.md) · [扩展包与创作指南](./docs/extensions.md)
+> 3.0 待审预览已整合 2.6 至 3.0 的功能。可从首页「极简」开始，或打开「主题漫游 → 沉浸漫游」。[功能与操作步骤](./docs/roadmap-features.md) · [扩展包与创作指南](./docs/extensions.md) · [本机 DeepSeek 设置](./docs/projection.md#deepseek)
 
-开源软件 · 本地优先 · 无需账号 · 2.5.0-preview.1
+开源软件 · 本地优先 · 无需账号 · 3.0.0-preview.1
 
 在「使用指南」首行可以核对版本、构建编号和运行方式。源码目录使用 `npm start` 会先构建当前代码。若端口已被旧服务占用，可先停止原来的服务，或运行 `GUANLUO_PORT=4178 npm start`，打开终端显示的地址。
 
@@ -10,7 +10,11 @@
 
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
-[直接体验](https://michael2008s.github.io/TCMHolographic/) · [GitHub 下载](https://github.com/Michael2008S/TCMHolographic/releases/tag/v2.5.0-preview.1) · [Gitee 下载](https://gitee.com/michael2008s/tcmholographic/releases/tag/v2.5.0-preview.1)
+[直接体验](https://michael2008s.github.io/TCMHolographic/atlas.html) · [Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe) · [M 系列 Mac DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg) · [GitHub 预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1) · [Gitee 预览版](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)
+
+本次发布上述两款安装包。Gitee 发行页链接至 GitHub 原文件，SHA-256 见两端发布说明。其他系统可直接使用在线图谱或从源码构建。
+
+桌面版可在「本机 AI → DeepSeek · 云端 API」选择 Flash 或 Pro，输入自己的密钥并保存。保存无需联网。「测试连接」会发送固定的样例请求，可能计费。公开网站与独立 HTML 均不接受密钥。
 
 在「问问 AI」、主页问题框或 AI 教师里试试“看看心脏” → “它旁边是什么” → “它对应哪条经脉” → “回到刚才”。也可以问“镜头状态”“当前有哪些图层”，或点选穴名后说“下一穴”“看看另一侧”。问答依据当前图谱目录、已有图解和模型几何，距离排序只供空间对照。明确的画面追问在本机执行，最近六次切换只在当前标签页中用于回退，清除上下文或关闭页面即可释放。若另行启用了足迹记录或手动收藏，已保存的位置需在「我的收藏」管理。
 
@@ -101,15 +105,14 @@
 
 | 使用方式 | 启动方法 | 本机 AI |
 | --- | --- | --- |
-| 便携网页 | 解压，双击「打开观络.html」，建议 Chrome 并启用 WebGL 2 | 离线图谱、检索、字幕和本机朗读 |
-| Windows x64 / ARM64 | 按系统类型运行预览版 `*-setup.exe`，从开始菜单打开 | 可选下载或离线导入指定 Qwen3 权重 |
-| Linux x64 / ARM64 | Debian 系发行版按处理器选择 `.deb`，安装后打开「观络」 | 可选下载或导入指定 Qwen3 权重 |
-| Mac | 选择 Apple 芯片或 Intel 对应的 `.pkg`，安装后从应用程序打开 | 同上，部分 Mac 可选原生听写 |
+| [在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) | 用新版浏览器打开，确认离线就绪后可离线使用 | 内置检索、字幕和本机朗读 |
+| Windows x64 | 打开 `*-win-x64-setup.exe`，从开始菜单启动 | 本机模型或可选 DeepSeek |
+| M 系列 Mac | 打开 `*-mac-arm64.dmg`，拖至「应用程序」 | 本机语义、可选听写、本机模型或 DeepSeek |
 | 源码 | 执行 `npm ci`、`npm run build`，打开 [dist/index.html](./dist/index.html) 或运行 `npm start` | 使用服务模式并独立安装推理依赖 |
 
 [安装、删除、构建与数据迁移](./docs/desktop.md) · [内容审核流程](./docs/review.md)
 
-以上均为本机待审预览，不会自动上传问题或下载模型。安装程序尚未取得发布签名与公证。Apple 芯片 Mac 的维护者可按[签名与公证指南](docs/mac-notarization.md)进行离线演练或正式签名。请保留系统防护，无法启动时可选便携网页。671 个空间标记、解剖配准、文字和知识关系仍待专业复核。
+以上均为本机待审预览，不会自动上传问题或下载模型。安装程序尚未取得发布签名与公证。Apple 芯片 Mac 的维护者可按[签名与公证指南](docs/mac-notarization.md)进行离线演练或正式签名。请保留系统防护，无法启动时可选在线体验站。671 个空间标记、解剖配准、文字和知识关系仍待专业复核。
 
 ### 开发者快速开始
 

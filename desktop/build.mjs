@@ -15,6 +15,8 @@ import sums from './node_modules/electron/checksums.json' with {type:'json'}
 
 const [os=process.platform,arch=process.arch]=process.argv.slice(2)
 const mac=os==='darwin'
+const appOnly=process.argv.slice(4).includes('--app-only')
+if(appOnly&&(!mac||arch!=='arm64'))throw Error('--app-only 仅用于 M 系列 Mac 的 DMG 打包')
 const {format,platform,voice:voiceNative,artifact}=desktopTarget(os,arch)
 const root=resolve('.work/desktop-'+os+'-'+arch),service=join(root,'service'),app=join(root,'app'),output=resolve('release/'+os+'-'+arch)
 const version=deps.dependencies.electron
@@ -83,6 +85,8 @@ if(mac){
   tool('codesign','--force','--deep','--sign','-',bundle)
   tool('codesign','--verify','--deep','--strict',bundle)
  }
- const installer=join(output,artifact.replace('${version}',pkg.version))
- tool('pkgbuild','--component',bundle,'--install-location','/Applications','--identifier',config.appId,'--version',pkg.version.split('-')[0],installer)
+ if(!appOnly){
+  const installer=join(output,artifact.replace('${version}',pkg.version))
+  tool('pkgbuild','--component',bundle,'--install-location','/Applications','--identifier',config.appId,'--version',pkg.version.split('-')[0],installer)
+ }
 }

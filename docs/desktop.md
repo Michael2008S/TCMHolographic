@@ -2,14 +2,17 @@
 
 ## 第一次打开
 
-1. 从可信来源获取对应架构的包，先对照同一版的 `SHA256SUMS.txt`。预览包仅用于本机评估，尚未做 Windows 发布者签名或 Apple 开发者签名、公证。若系统阻止运行，请改用离线网页或自行从可信源码构建，保留系统防护。
-2. Windows 在「设置 → 系统 → 系统信息」查看系统类型。x64 用 `*-win-x64-setup.exe`，ARM64 用 `*-win-arm64-setup.exe`，安装后从开始菜单打开观络。Mac 在“关于本机”查看芯片，Apple 芯片用 `*-mac-arm64.pkg`，Intel 用 `*-mac-x64.pkg`。按系统安装器提示安装到“应用程序”。系统可能要求认证。
-   在 Debian 或 Ubuntu 上运行 `dpkg --print-architecture` 查看架构。`amd64` 选择 `*-linux-x64.deb`，`arm64` 选择 `*-linux-arm64.deb`。用系统软件安装器打开，安装完成后在应用列表搜索「观络」，卸载时在同一软件安装器移除 `guanluo`。
-3. 不想安装时，解压便携包，双击 `打开观络.html`。建议使用支持 WebGL 2 的 Chrome。核心图谱、播放与提问无需账号或网络，打开外部原文时会联网。
+本次 v3.0.0-preview.1 只提供两款桌面安装包。[GitHub 发行页](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1)和 [Gitee 发行页](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)均列出了 SHA-256。Gitee 页面链接至 GitHub 上的同一份文件。
+
+1. 在 Windows「设置 → 系统 → 系统信息」查看系统类型。Intel 或 AMD 的 x64 电脑请[下载 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe)，按向导安装后从开始菜单打开「观络」。
+2. 在 Mac 的「关于本机」查看芯片。Apple M 系列请[下载 ARM64 DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg)。退出旧版，打开磁盘映像，把「观络」拖到「应用程序」，推出磁盘映像后再打开应用。
+3. 预览包未做 Windows 发布者签名，Mac 仅做临时签名，未经 Developer ID 签名和公证。如遇拦截请保留系统安全设置。可在浏览器[打开同版在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，等到显示「离线就绪」后再断网。
 4. 在“身体探索”点头面、胸腔、手部或足部。点“好奇一问”进入场景，查看简短说明、查阅出处或收藏。拖动旋转，滚轮缩放。点顶部“全部专题”进入十个专题，点“问一问”旁的“AI 教师”使用讲解、字幕、进度和测验。
 5. 当前资料与三维位置仍待审核。请勿据此自行定位、针刺、用药或判断病情。请勿输入个人身份与健康资料。
 
 ## 本机 AI
+
+**可选的 DeepSeek**　在「本机 AI → DeepSeek · 云端 API」输入个人密钥并选择 Flash 或 Pro。保存无需联网。Mac 使用钥匙串，Windows 用当前用户的 DPAPI 保护密钥。「测试连接」会发出一次可能计费的固定请求。保存后重新提问，再选择云端编排或导读。共享电脑上不要保存密钥。卸载前可在原处删除本机配置。[使用与数据说明](projection.md#deepseek)
 
 默认使用离线图谱。点击“本机 AI”查看语音能力、模型状态和存储位置。便携版只提供说明，桌面版内置推理组件。首次启用可选择以下任一方式。
 
@@ -40,6 +43,7 @@ npm run desktop:setup
 
 | 构建命令 | 本机产物 |
 | --- | --- |
+| `npm run mac:dmg:only` | `release/dmg-arm64/*-mac-arm64.dmg`，仅生成磁盘映像与校验值，不生成 PKG 或启动应用 |
 | `npm run desktop -- win32 x64` | `release/win32-x64/*-setup.exe` |
 | `npm run desktop -- win32 arm64` | `release/win32-arm64/*-setup.exe` |
 | `npm run desktop -- darwin arm64` | `release/darwin-arm64/*.pkg` |
@@ -47,7 +51,7 @@ npm run desktop:setup
 | `npm run desktop -- linux x64` | `release/linux-x64/*.deb` |
 | `npm run desktop -- linux arm64` | `release/linux-arm64/*.deb` |
 
-Mac 打包需要 macOS、codesign 与 pkgbuild。Electron 和 electron-builder 版本由 `desktop/package-lock.json` 锁定，推理组件按架构从 `runtime/package-lock.json` 安装，不内置模型。可选本地 Electron 压缩包放到 `.work/archives`，文件名沿用官方版本和架构，构建时核对锁定版本的校验值。打包不上传成品。
+构建 M 系列 DMG 需要 Apple 芯片 Mac、codesign 和 hdiutil。构建 PKG 还需要 pkgbuild。其余目标保留供自行构建。Electron 和 electron-builder 版本由 `desktop/package-lock.json` 锁定，推理组件按架构从 `runtime/package-lock.json` 安装，不内置模型。可选本地 Electron 压缩包放到 `.work/archives`，文件名沿用官方版本和架构，构建时核对锁定版本的校验值。打包不上传成品。
 
 桌面入口关闭 Node 集成，开启上下文隔离与渲染沙箱。本机服务在单独进程中运行。`--smoke-test` 使用临时用户目录检查页面、三维模型、手部切换和模型面板。指定 `GUANLUO_SMOKE_GGUF` 后还可测试真实权重，使用前确认有足够磁盘空间，测试目录需另行清理。仅在空白测试环境运行 [安装回归工作流](../.github/workflows/desktop.yml)。工作流会实际安装应用。
 
@@ -59,7 +63,7 @@ Mac 打包需要 macOS、codesign 与 pkgbuild。Electron 和 electron-builder �
 
 成功的作业保留安装包和同名架构的 JSON 记录七天。发布前逐项核对提交、应用版本、图谱构建编号、文件大小与 SHA-256。CI 不上传测试数据或模型，也不会自动创建发行版。Apple 芯片 Mac 的拖放式 DMG 另在配有本机组件的 Mac 上构建和验证。
 
-## 从 Gitee 合并分卷
+## 从 Gitee 合并分卷（仅适用于提供分卷的历史版本）
 
 GitHub 提供单文件安装包。选择 Gitee 分卷时，请下载同一版本、平台和架构的 `.part1.zip` 与 `.part2.zip`。解压其中一个，在新版 Chrome 中双击打开「合并安装包.html」，同时选择原来的两个 ZIP，校验通过后点「保存安装包」。也可以同时选择两卷解压出的 `.001` 和 `.002`。所有读取、校验与合并都在本机完成，不需要联网。
 

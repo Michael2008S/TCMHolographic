@@ -1,6 +1,6 @@
 {
   "name": "guanluo-atlas",
-  "version": "3.0.0-dev.1",
+  "version": "3.0.0-preview.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -45,6 +45,7 @@
     "build:pwa": "npm run build -- --web && node tools/pwa.mjs",
     "start:pwa": "node tools/pwa-server.mjs",
     "test:pwa": "npm run build:pwa && node tests/pwa.mjs",
+    "mac:dmg:only": "npm run desktop -- darwin arm64 --app-only && node desktop/dmg.mjs --package-only",
     "mac:dmg": "npm run desktop -- darwin arm64 && node desktop/dmg.mjs",
     "desktop": "npm run build && node desktop/build.mjs",
     "desktop:setup": "npm ci --prefix desktop --ignore-scripts --no-fund --no-audit"
