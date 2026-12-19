@@ -137,3 +137,20 @@ test('完整内部模型的 40 组顶点可对齐，缺少坐标不作零位移�
  assert.equal(v.groups.length,40)
  assert.ok(compareAnatomy(report.snapshot,null).groups.every(g=>g.status==='基线不含顶点'))
 })
+
+import {baseline,regressions} from '../tools/model-gate.mjs'
+test('质量门禁逐点检测新增、加重和错误覆盖，不允许总数抵消',()=>{
+ const base=baseline(report)
+ assert.deepEqual(regressions(report,base),[])
+ const bad=structuredClone(report)
+ const readings=bad.scores.candidate.readings
+ const [old,worse]=Object.keys(readings)
+ delete readings[old]
+ readings['new/0/急弯']=90
+ readings[worse]++
+ bad.plan.regions[0].after.worst+=1
+ bad.plan.groups[0].samples[0].at=0
+ bad.snapshot.groups.spine='changed'
+ const errors=regressions(bad,base).join(' ')
+ for(const term of ['新增预警','预警加重','加密采样','受保护','spine'])assert.ok(errors.includes(term))
+})
