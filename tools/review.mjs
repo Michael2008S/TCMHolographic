@@ -1,4 +1,4 @@
-import {pathTasks} from './lung-tasks.mjs'
+import {contentTasks,pathTasks} from './lung-tasks.mjs'
 import {collect,files} from './atlas-anchors.mjs'
 import {pointTasks} from './atlas-tasks.mjs'
 import {sources} from '../src/graph.js'
@@ -21,6 +21,7 @@ validateData(book, {
 })
 const hash = value => createHash('sha256').update(value).digest('hex')
 tasks.push(...pathTasks(book.model.pathNodes.map(n=>node(n).extras.points)))
+tasks.push(...contentTasks())
 const line = console.log
 function section(category){
  line('\n### '+category+'\n')
@@ -54,14 +55,16 @@ line('- [ ] 单独复核胸廓、脊柱、气道、肺部血管、食管及胃�
 line('- [ ] 核对体内联系仅有文字，气机示意不呈现为可测量的生物流量。\n')
 section('循行路径')
 line('\n## 二　课程依据\n')
-line('本版有 ' + book.relations.length + ' 条关系，' + total + ' 条用于课程。其余条目只保留在资料库。请核对出处、限定条件、资料版本及适用范围。未使用的其他制剂资料不能用于推断桔梗的作用。\n')
-line('| 编号 | 陈述与限定 | 课程入口 | 资料 | 状态 | 意见与页码 |')
-line('| --- | --- | --- | --- | --- | --- |')
+line('本版有 ' + book.relations.length + ' 条关系，' + total + ' 条用于课程。课程未引用的条目仍可能在图谱中展示。AI 检索、语音引用与公众展示须分别走查，收录不代表获准发布。请核对出处、限定条件、资料版本及适用范围。未使用的其他制剂资料不能用于推断桔梗的作用。\n')
+line('| 编号 | 陈述与限定 | 课程入口 | 图谱 | 资料 | 数据状态 | 本地状态 | 意见与页码 |')
+line('| --- | --- | --- | --- | --- | --- | --- | --- |')
 for (const edge of book.relations) {
+  const t=tasks.find(t=>t.key==='lung/'+edge.id)
   const labels = appearsIn(edge).map(name => course.cards[name].tab)
   const claim = evidence(edge).join(' → ') + '。' + edge.context
-  line('| ' + [edge.id,clean(claim),labels.join(' / ') || '未使用',link(edge.source),edge.review,''].join(' | ') + ' |')
+  line('| ' + [edge.id,clean(claim),labels.join(' / ') || '课程未引用',t.inGraph?'已收录':'未收录',link(edge.source),edge.review,t.status,''].join(' | ') + ' |')
 }
+section('课程卡片')
 line('\n## 三　课堂走查\n')
 line('先让学习者独立操作，再让其用自己的话解释画面。记录误解和需要提示的步骤，避免填写个人健康信息。\n')
 line('| 操作 | 观察要点 | 学习者回答或遇到的问题 |')

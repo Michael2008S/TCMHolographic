@@ -19,3 +19,26 @@ export function pathTasks(paths){
  add('junction','肺经与大肠经','从食指端切至大肠经，核对左右侧及交接提示，区分传统表里关系与解剖连接。')
  return result
 }
+
+import {edges} from '../src/graph.js'
+import {resolve,evidence} from '../src/knowledge.js'
+export function contentTasks(graph=edges){
+ const cards=Object.entries(course.cards)
+ const out=book.relations.map(e=>{
+   const used=cards.filter(([,c])=>c.edges.includes(e.id)).map(([key])=>key)
+   const matches=graph.filter(x=>x.id===e.id)
+   const expected=['medicine','tcm'].includes(e.domain)
+   if(matches.length!==Number(expected)||matches.some(x=>['from','to','relation','context','domain','source'].some(k=>x[k]!==e[k])))throw Error('图谱与课程不一致 '+e.id)
+   const ref=book.sources[e.source]
+   if(!ref?.url||!ref.locator)throw Error('缺少资料 '+e.id)
+   return task({key:'lung/'+e.id,category:'知识关系',title:evidence(e).join(' → '),cards:used,inGraph:!!matches.length,
+    check:[e.context,ref.locator,'分别记录 AI 检索、语音和公开展示范围'].join('。')},[e,ref,matches])
+ })
+ for(const [id,c] of cards){
+   const card=resolve(id)
+   if(card.key!==id||card.edges.length!==c.edges.length)throw Error('卡片引用失效 '+id)
+   const check=[c.text,'动作 '+c.action,'关系 '+(c.edges.join('、')||'无，独立核对兜底提示'),'资料状态 '+c.review,'核对文字、画面和朗读限定语'].join(' · ')
+   out.push(task({key:'card/'+id,title:c.tab,category:'课程卡片',check},[card,card.sources.map(k=>book.sources[k])]))
+ }
+ return out
+}

@@ -20,3 +20,14 @@ test('主线严格校验顺序和长度，支脉与交接分开',()=>{
  assert.throws(()=>pathTasks(paths.reverse()))
 })
 test('底稿包含双侧支脉',()=>assert.match(md,/path\/branch-R/))
+
+import {contentTasks} from '../tools/lung-tasks.mjs'
+test('22 条资料和全部 15 卡独立复核，图谱收录与课程引用分列',()=>{
+ const tasks=contentTasks()
+ assert.equal(tasks.length,37)
+ assert.deepEqual(tasks.filter(t=>t.inGraph&&!t.cards.length).map(t=>t.key),['lung/R16','lung/R17'])
+ assert.match(md,/card\/safety/)
+ assert.match(md,/card\/unknown/)
+ assert.match(md,/R18 .*课程未引用 \| 未收录/)
+ assert.throws(()=>contentTasks([]))
+})
