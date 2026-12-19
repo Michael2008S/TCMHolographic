@@ -14,3 +14,13 @@ test('检测向外、向内和急弯，按采样点归并',()=>{
  assert.ok(issues.some(f=>f.key==='LU1_L'))
  assert.equal(issues.length,new Set(issues.map(f=>f.kind+f.at)).size)
 })
+
+import {layerData} from '../tools/precision-layers.mjs'
+import {gunzipSync} from 'node:zlib'
+test('两类解剖网格完整打包',()=>{
+ const layers=layerData()
+ for(const layer of Object.values(layers)){
+   assert.equal(layer.parts.length,9)
+   assert.equal(gunzipSync(Buffer.from(layer.data,'base64')).length,layer.parts.reduce((a,g)=>a+g.vertices*6+g.indices*4,0))
+ }
+})

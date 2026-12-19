@@ -1,3 +1,4 @@
+import {layerData} from './precision-layers.mjs'
 import {build} from 'esbuild'
 import {dashboard} from './atlas-dashboard.mjs'
 import {states} from './atlas-records.mjs'
@@ -7,7 +8,7 @@ import {sources} from '../src/graph.js'
 
 export async function workbench(report){
  const js=await build({entryPoints:['tools/lung-client.js'],bundle:true,minify:true,write:false,platform:'browser'})
- const data={...report,tracks:reviewTracks(report.anchors),states,geometry:bodyBuffers(),relations:book.relations.map(e=>({...e,from:book.concepts[e.from][1],to:book.concepts[e.to][1]})),cards:course.cards,sources:{...book.sources,STD:sources.STD}}
+ const data={...report,layers:report.precision?layerData():undefined,tracks:reviewTracks(report.anchors),states,geometry:bodyBuffers(),relations:book.relations.map(e=>({...e,from:book.concepts[e.from][1],to:book.concepts[e.to][1]})),cards:course.cards,sources:{...book.sources,STD:sources.STD}}
  const panel=`<style>
  dialog{max-width:min(94vw,960px);width:94vw;max-height:92dvh;box-sizing:border-box;border:none;border-radius:16px;background:#f5f4ee;color:#173e39}
  dialog::backdrop{background:#052421aa}
@@ -27,6 +28,11 @@ export async function workbench(report){
  <span id="count" role="status"></span>
  <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
  <div id="layout"><div><div id="stage"></div>
+ <div ${report.precision?'':'hidden'}>
+ <label>体表<input type="range" id="skin" value="100"></label>
+ <label>骨骼<input type="range" id="bones" value="0"></label>
+ <label>肌肉<input type="range" id="muscles" value="0"></label>
+ <button id="skinOnly">恢复体表</button><p id="layerStatus">图层仅作空间对照，配准待复核。</p></div>
  <div id="pathTools" hidden><select id="track" aria-label="轨迹"></select><select id="sample" aria-label="未绑定穴位的采样点"></select><p>仅调整未绑定穴位的采样点。请导出修改草案保留路径。</p></div><label>对照 <select id="compare"><option value="both">叠加 · 金色原线与青色修订</option><option value="old">仅原始</option><option value="new">仅修订</option></select></label><br><button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
  <p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
  <div><p id="criteria"></p><div id="refs"></div>

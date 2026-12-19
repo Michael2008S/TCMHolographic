@@ -1,3 +1,4 @@
+import {mountLayers} from './layer-view.js'
 import {inspect,surfaceIndex} from './precision.js'
 import {revisedLine} from './center-line.js'
 import * as T from 'three'
@@ -5,7 +6,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
-const {precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const locked=tasks.some(t=>t.category==='修改复审')
 if(locked){
  $('draft').hidden=true
@@ -136,6 +137,7 @@ function viewer(){
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd6c7ad,roughness:.88}))
  const sun=new T.DirectionalLight(0xfff4da,2)
  sun.position.set(2,3,4)
+ if(layers)mountLayers(layers,scene,body,render)
  scene.add(body,sun,new T.HemisphereLight(0xfaffff,0x91a4b9,1.7))
  function dot(color,r){
    const m=new T.Mesh(new T.SphereGeometry(r,18,12),new T.MeshBasicMaterial({color,depthTest:false,transparent:true}))
