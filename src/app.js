@@ -1,3 +1,6 @@
+import {pointLayers} from './point-layers.js'
+import {regionAt} from './surface.js'
+import {openDetail} from './local-detail.js'
 import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
@@ -59,6 +62,7 @@ const labels=['十二经脉','气机升降','咳嗽辨析','方药归经']
 const names=['经脉解读','气机解读','病机解读','方药解读']
 const options=[['main','branch','inner'],['spread','sink','reverse'],['cough','cold','asthma','reflux'],['herb','formula','distribution']]
 let visual,card=resolve('main'),point=null,side='L',time=0,playing=false,speed=1,loop=false,prevFrame=0
+let autoTissue=false
 let layers={particles:!matchMedia('(prefers-reduced-motion: reduce)').matches,selected:selected(0),mix:false,opacity:.24,labels:true,organs:true,bones:true,stomach:false,skin:1}
 let toastTimer,asked='',generation=0
 const questionList=['四君子汤配伍','逍遥散组方','咳嗽有哪些病机','腹泻推演','失眠病机','胃气上逆','脾肾阳虚','肝火犯肺','甘草归哪些经','茯苓归经','白术归经','薄荷归经','失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
@@ -464,7 +468,7 @@ function toggleLayers(on){
     if(layers.overlay){layers.overlay=null;showContent();sync()}
     $('layers').innerHTML='<h3>显示图层</h3>'+layersMenu.map(([id,name])=>'<label>'+name+'<input type="checkbox" data-layer="'+id+'" '+(layers[id]?'checked':'')+'></label>').join('')+
       '<label for="skin">体表不透明度 <span>'+Math.round(layers.skin*100)+'%</span></label><input aria-label="体表不透明度" id="skin" type="range" min="0" max="100" value="'+Math.round(layers.skin*100)+'"><p>不同人体的配准示意，位置待复核。</p>'
-    mountLayers($('layers'),layers.xray,state=>{layers.xray=state;clearSlice();sync(card.action==='all'&&$('symbolBar').hidden===!!(state?.symbol&&state.symbol!=='off'))},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')),{about:aboutSymbol,fit:illustrate})
+    mountLayers($('layers'),layers.xray,state=>{if(autoTissue){autoTissue=false;showContent()}layers.xray=state;clearSlice();sync(card.action==='all'&&$('symbolBar').hidden===!!(state?.symbol&&state.symbol!=='off'))},routeLayers('auto',card.action,route.id,layers,document.body.classList.contains('home')),{about:aboutSymbol,fit:illustrate})
     $('layers').classList.toggle('anatomyOnly',card.action==='anatomy')
     visual?.graphics.menu($('layers'))
     const reader=document.createElement('button')
@@ -487,7 +491,10 @@ $('layers').onchange=e=>{if(e.target.dataset.layer){layers[e.target.dataset.laye
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.layerHost'))toggleLayers(false)})
 function sync(reframe=false){
   layers.diagrams=sandbox.diagrams
-  visual?.update(card.action,point,side,layers,reframe)
+  const follow=autoTissue&&point!==null&&card.action==='route'&&visual
+  const scope=follow&&pointLayers(visual.anchor(point,side).position)
+  const effective=scope?{...layers,xray:{...levels('骨骼肌肉'),scope},overlay:null}:layers
+  visual?.update(card.action,point,side,effective,reframe)
 }
 function head(title,sub){
   const i=card.topic<0?4:card.topic
@@ -566,8 +573,16 @@ function showContent(){
   if(point!==null){
     const p=points[point]
     html+='<div class="heroRow"><h3>'+p.name+' <em>'+p.id+'</em></h3><button id="focusPoint">'+icon('focus',15)+'聚焦</button></div>'
-    if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'口内结构未建模，图示为唇部代标。':'体表坐标为示意，待复核。')+'</p>'
+    if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'龈交仍用唇部代标。分层视图提供口周拟合后的牙龈候选，待复核。':'体表坐标为示意，待复核。')+'</p>'
     else html+='<p class="desc">'+sideName(side)+'侧'+course.region[point]+' · 肺经第 '+(point+1)+' 穴。'+(point===0?'这是体表首穴。':point===10?'这是体表主线的末穴。':'上接'+points[point-1].name+'，下接'+points[point+1].name+'。')+'</p>'
+    const mark=visual?.anchor(point,side)
+    const localKind=['GV26','GV27','GV28','CV24'].includes(p.id)?'口腔':mark?.position&&regionAt(...mark.position)
+    if(mark)html+='<button class="underlay" id="autoTissue" aria-pressed="'+autoTissue+'">'+(autoTissue?'退出随穴透视':'开启随穴透视')+'</button>'
+    if(mark&&autoTissue){
+      const area=pointLayers(mark.position).region
+      html+='<p class="desc" id="tissueArea">'+area+' · 体表、肌肉与骨骼'+(area==='踝部'?'，附跟腱及韧带示意':'')+'。按区域显示，不代表穴位与结构直接接触。</p>'
+    }
+    if(localKind)html+='<button class="underlay" id="localDetail" data-local-kind="'+localKind+'">查看'+localKind+'分层</button>'
     html+='<div class="pointOptions"><button id="swap">'+icon('rotate',15)+'切到'+sideName(side==='L'?'R':'L')+'侧</button><button id="note">'+icon('note',15)+'复核笔记</button>'+btn(extra?route.id:'main','返回概览')+'</div>'
   }else{
     html+='<h3 class="hero">'+card.title+(card.end?arrow+card.end:'')+'</h3><p class="desc">'+card.text+'</p>'
@@ -600,6 +615,16 @@ function showContent(){
   $('info').scrollTop=0
   if(point!==null){
     $('swap').hidden=!!route.midline
+    if($('autoTissue'))$('autoTissue').onclick=()=>{
+      setPlaying(false)
+      autoTissue=!autoTissue
+      showContent();sync()
+      if(autoTissue)visual.focusPoint(point,side)
+    }
+    if($('localDetail'))$('localDetail').onclick=()=>{setPlaying(false)
+      const kind=$('localDetail').dataset.localKind
+      visual?.approach(point,side,back=>openDetail(kind,visual.detailSource,side,back))
+    }
     $('focusPoint').onclick=()=>{setPlaying(false);visual?.focusPoint(point,side)}
     $('swap').onclick=()=>{choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)}
     $('note').onclick=openNote
@@ -716,7 +741,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(card.action==='anatomy')guide.read()
   else if(tracing&&!playing)guide.clear()
   seek(point===null?0:visual?.progress[point]||0)
-  if(q&&point!==null)visual?.focusPoint(point,side)
+  if((q||autoTissue)&&point!==null)visual?.focusPoint(point,side)
   if(matchMedia('(max-width: 820px)').matches&&frame&&visual&&!walks.clock.changing&&!tutor.following)window.scrollTo(0,0)
 }
 function choose(i,s){

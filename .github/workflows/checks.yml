@@ -16,6 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Check model geometry and proposed corrections
+        run: npm run check:model
       - run: npm test
       - run: npm run theme -- check
       - run: npm run build

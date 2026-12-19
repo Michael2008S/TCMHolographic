@@ -2,6 +2,7 @@ import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
 import {studyZoom} from './detailAtlas.js'
+import {ankleBands} from './ankle-bands.js'
 import {captureLens} from './captureLens.js'
 import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
@@ -14,7 +15,7 @@ import {rhythmicStructure} from './organSurface.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
-import {refineSurface} from './surface.js'
+import {skinDetail} from './surface.js'
 import {particleStream} from './particles.js'
 import {channels,colors} from './routes.js'
 import {createTraces} from './traces.js'
@@ -52,7 +53,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   control.autoRotateSpeed=1.4;control.zoomSpeed=1.05;control.target.set(0,.35,0)
   const body=node('Body')
   body.material=skin()
-  const surface=new T.Mesh(refineSurface(body.geometry),body.material)
+  const surface=new T.Mesh(skinDetail(body.geometry),body.material)
   scene.add(surface)
   body.visible=false
   const setAnatomy=anatomy(scene,store)
@@ -238,6 +239,20 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       tween.pitch=Math.max(-1.05,Math.min(1.05,Math.asin(T.MathUtils.clamp(y/.0034,-1,1))))
     }
   }
+  function approach(i,side,open){
+    const previous=view()
+    const id=channel
+    const current=()=>channel===id&&mode==='route'&&selection?.m===at(i,side).m
+    function enter(){
+      if(!current())return
+      open(()=>{if(current())restoreView(previous)})
+    }
+    if(reduced.matches){tween=null;enter();return}
+    focusPoint(i,side)
+    tween.zoom=clamp(Math.min(cam.right-cam.left,cam.top-cam.bottom)/.125,5,13)
+    tween.duration=900
+    tween.complete=enter
+  }
   const changeLabel=$('filmChange')
   function indicateTransfer(trace,value){
     const index=selection&&marks.indexOf(selection)>=progress.length?1:0
@@ -367,7 +382,17 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       status.lastElementChild.onclick=()=>{waiting='';prepareGeometry(kind,options)}
     })
   }
+  const bands={}
   function update(kind,index,side,options,resetView){
+    const scope=options.xray?.scope
+    const active=scope?.region==='踝部'?scope.side:null
+    if(active&&!bands[active]){
+      const group=bands[active]=new T.Group()
+      group.scale.setScalar(.001)
+      group.add(...ankleBands(active))
+      scene.add(group)
+    }
+    for(const [key,group] of Object.entries(bands))group.visible=key===active
     mode=kind;layers=options
     control.maxZoom=kind==='anatomy'&&options.plate?.study?studyZoom:13
     if(cam.zoom>control.maxZoom){cam.zoom=control.maxZoom;cam.updateProjectionMatrix()}
@@ -661,7 +686,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       need(!!layers.networkLabels)
     }
     if(tween){
-      const t=reduced.matches&&layers.plate?.study?1:clamp((now-tween.at)/500,0,1),k=1-(1-t)**3
+      const t=reduced.matches&&layers.plate?.study?1:clamp((now-tween.at)/(tween.duration||500),0,1),k=1-(1-t)**3
       control.target.lerpVectors(tween.origin,tween.target,k)
       const from=tween.eye.clone().sub(tween.origin)
       const angle=Math.atan2(from.x,from.z)
@@ -671,8 +696,12 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       const theta=lerp(angle,to,k)
       const pitch=lerp(Math.asin(clamp(from.y/3,-1,1)),tween.pitch||0,k)
       cam.position.copy(control.target).add(V(3*Math.sin(theta)*Math.cos(pitch),3*Math.sin(pitch),3*Math.cos(theta)*Math.cos(pitch)))
-      cam.zoom=lerp(tween.from,tween.zoom,k);cam.updateProjectionMatrix();need()
-      if(t===1)tween=null
+      cam.zoom=tween.complete?tween.from*(tween.zoom/tween.from)**k:lerp(tween.from,tween.zoom,k);cam.updateProjectionMatrix();need()
+      if(t===1){
+        const done=tween.complete
+        tween=null
+        if(done)done()
+      }
     }
     control.update()
     if(imagery.tick(now,cam,h,dirty,hold))need(false)
@@ -751,5 +780,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   function spatial(query){
     return spatialQuery({...query,camera:cam,waiting,parts:organs.parts,plate:layers.plate,meshes:organs.plate.meshes,marks})
   }
-  return {graphics,lens,spatial,passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }
