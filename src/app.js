@@ -36,6 +36,7 @@ import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
+import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {projector} from './storyboard.js'
 import {setupLanguages} from './languages.js'
@@ -328,7 +329,7 @@ function repaintPlate(reframe=true){
 function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
   walks.almanac.leave()
   guide.stop()
-  const previous=layers.plate?.study?layers.plate.previous:captureBody(true)
+  const previous=directing?null:layers.plate?.study?layers.plate.previous:captureBody(true)
   if(card.action!=='anatomy')dissect([...studies[key].ids])
   layers.xray=layers.overlay=layers.slice=layers.networkLabels=null
   layers.mix=false;layers.closeup='';layers.closeSide=side
@@ -340,6 +341,7 @@ function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
   repaintPlate()
 }
 function pickPart(i){
+  if(showcase.active)return
   const p=layers.plate
   if(!p||!p.pieces[i])return
   if(p.study){
@@ -998,7 +1000,7 @@ const conversation=sceneConversation({
     if(action.type==='topic')return walks.almanac.restore(action.target)
     if(action.type==='detail'){
       const p=layers.plate
-      if(p?.study!==action.study)return openStudy(action.study,layers.closeSide,action.focus)
+      if(p?.study!==action.study)return openStudy(action.study,action.side||layers.closeSide,action.focus)
       if(p.focus===action.focus&&!action.side)return
       if(action.side&&action.side!==layers.closeSide)return openStudy(p.study,action.side,action.focus,p.solo>=0)
       if(action.focus!==p.focus)pickPart(action.focus)
@@ -1381,7 +1383,11 @@ const showcase=projector({
      focusViewer(true)
      layers.xray=null
      const {kind,id}=step,pair=relationFor(step)
-     if(pair){
+     const detail=detailFor(step)
+     if(detail){
+       if(card.action!=='anatomy'||layers.plate?.study!==detail.study)dissect([...studies[detail.study].ids])
+       openStudy(detail.study,detail.side,detail.focus,detail.solo)
+     }else if(pair){
        layers.mix=false
        dissect([...pair.ref.ids])
        layers.networkLabels=referenceMarkers(pair.ref)

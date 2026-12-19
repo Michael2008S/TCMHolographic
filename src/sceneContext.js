@@ -1,3 +1,4 @@
+import {detailTarget,detailScript,detailFor} from './detailShots.js'
 import {lecturePlan} from './lecture.js'
 import {clueIntent,clueReply} from './visibleClues.js'
 import {topicAt} from './publicScene.js'
@@ -30,6 +31,10 @@ export function sceneIntent(raw,allowSelect=true){
  const q=spoken(raw).replace(/^那(?!个|条|块)/,'')
  if(/^(?:刚才|上一个|之前)(?:的)?(?:那个|那一幕|画面|场景|那个结构)(?:是哪里|是什么|有什么|看了什么)$/.test(q))return {op:'previous'}
  if(/^(?:去|看|看看|切到)?[上下]一(?:个节气|站|个阶段|个对照)$/.test(q))return {op:'topicStep',delta:q.includes('下')?1:-1}
+ if(/^刚才/.test(q)){
+   const clue=clueIntent(q.slice(2),labels)
+   if(clue?.op==='clue')return {op:'pastClue',clue}
+ }
  const spatial=clueIntent(q,labels)||spatialIntent(q,labels)
  if(spatial)return spatial
  if(/^(?:回到刚才|回到上一个|返回刚才|回到之前|回到上一)(?:的)?(?:画面|场景|视角|位置)?$/.test(q))return {op:'back'}
@@ -47,6 +52,8 @@ export function sceneIntent(raw,allowSelect=true){
    const location=sidedTarget(target)
    if(location)return {op:'locate',...location}
    if(labels.has(target))return {op:'select',id:labels.get(target)}
+   const local=target||q.match(/^(.+?)(?:在哪里|在哪儿)$/)?.[1]
+   if(local&&detailTarget(local))return {op:'local',name:local}
  }
  return null
 }
@@ -80,6 +87,11 @@ export function sceneReply(intent,s,spatial,anchor){
    if(!intent.ids.every(id=>entries.has(id)))return unclear()
    const [a,b]=intent.ids.map(id=>entries.get(id).label)
    return say('已叠加'+a+'和'+b+'。'+a+'是接下来的参照结构。',anatomySource,[a+'和'+b+'哪个更靠前','它旁边是什么','回到刚才'],{...select(intent.ids),anchor:intent.ids[0]})
+ }
+ if(intent.op==='local'){
+   const target=detailTarget(intent.name,s)
+   const {label,part}=detailFor(detailScript(target)[0])
+   return say('已定位到'+label+'，属于'+part.group+'。',anatomySource,['用一分钟讲解当前画面','它旁边是什么','回到刚才'],{type:'detail',...target})
  }
  if(intent.op==='locate'){
    const {route,point,side,name,id}=intent
@@ -261,6 +273,12 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    if(stack.length>6)stack.shift()
  }
  function run(intent){
+   if(intent.op==='pastClue'){
+     const last=stack.at(-1)
+     if(!last)return {text:'还没有之前的对话画面。',prompts:['当前画面是什么']}
+     const key=intent.clue.key+(intent.clue.color?'色':'')
+     return {text:'刚才的视角没有保留像素。请回到刚才的画面，再按'+key+'查找模型候选。',prompts:['回到刚才',key+'的是什么']}
+   }
    if(intent.op==='previous'){
      const last=stack.at(-1)
      if(!last)return {text:'还没有之前的对话画面。',prompts:['当前画面是什么']}

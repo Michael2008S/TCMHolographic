@@ -1,3 +1,4 @@
+import {detailFor,detailCues} from './detailShots.js'
 import {relationFor,relationCues} from './relationShots.js'
 import {lecturePlan} from './lecture.js'
 import {channels,routeSide} from './routes.js'
@@ -25,6 +26,8 @@ export function conceptId(step){
 const position=side=>({R:'右侧',L:'左侧',M:'正中'})[side]||''
 export function title(step){
  const {kind,id}=step,side=position(step.side),pair=relationFor(step)
+ const detail=detailFor(step)
+ if(detail)return (detail.solo?'单独看':'原位 · ')+detail.label
  if(pair)return (kind==='recap'?'回顾 · ':'关系 · ')+pair.ref.label+' '+id
  if(kind==='fork')return side+'腕后 · 拇指与食指'
  if(kind==='point')return '定位'+side+nodes.get(id).name
@@ -85,6 +88,7 @@ export function storyboard(raw,context){
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
 export function cues({kind,id,axis,side}){
+ if(['detail','solo'].includes(kind))return detailCues({kind,id,side})
  if(relationFor({kind,id}))return relationCues({kind,id})
  if(kind==='fork')return [[0,'先看'+position(side)+'腕部。金色实线代表肺经主线。'],[.22,'顺着金色光点，主线走向拇指。'],[.5,'回到腕后，看青色虚线。支脉由这里分出，走向食指。'],[.85,'两条线画的是传统循行记载，末端位置仅为示意。']]
  if(kind==='route'){
@@ -160,7 +164,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    note.textContent=credit?'作者编排 · 待复核 · '+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
    script=cues(s);cue=-1
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
-   $('projectNote').textContent=relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
+   $('projectNote').textContent=detailFor(s)?'原始部件分组 · 配准待复核 · 仅作观察':relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
    $('projectPrev').disabled=!i
    $('projectNext').textContent=i===steps.length-1?'完成':'下一步'
    enter(s)

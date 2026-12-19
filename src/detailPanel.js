@@ -49,7 +49,7 @@ export function studyCallout(stage){
  return (plate,side,point,w,h,avoid)=>{
    label.hidden=true
    path.removeAttribute('d')
-   bar.hidden=!plate?.study||!point
+   bar.hidden=!plate?.study||!point||document.body.classList.contains('projecting')
    if(!bar.hidden){
      bar.children[1].hidden=plate.study!=='wrist'
      const button=bar.children[2],text=plate.solo<0?'单独看':'回原位'

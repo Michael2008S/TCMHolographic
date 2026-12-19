@@ -94,7 +94,8 @@ export function cleanVisit(s){
 }
 function cleanBody(s){
  const {camera:c,pose:p,kind}=s
- requireValue(validView(c,kind==='anatomy'&&s.anatomy?.plate?.study?studyZoom:13))
+ const detail=kind==='anatomy'&&s.anatomy?.plate?.study||kind==='projection'&&['solo','detail'].includes(s.plan?.steps?.[s.plan.index]?.kind)
+ requireValue(validView(c,detail?studyZoom:13))
  const camera={eye:[...c.eye],target:[...c.target],zoom:c.zoom}
  const pose={breathing:bool(p.breathing),beating:bool(p.beating),rate:member(p.rate,[.5,1]),time:number(p.time,0,1e9)}
  const clean={kind,camera,pose,focus:bool(s.focus??false),layers:layersOf(s.layers)}

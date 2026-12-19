@@ -1,3 +1,4 @@
+import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
 import {blockedDemo,spoken,sidedTarget} from './navigation.js'
@@ -61,7 +62,7 @@ function script({kind,id,route,side}){
  return [path,...landmarks,...(shape?[organ('front'),slice('z')]:[path,point(r.points[1])])]
 }
 export function lecturePlan(raw,state){
- if(typeof raw!=='string'||raw.length>120||blockedDemo(raw))return []
+ if(typeof raw!=='string'||raw.length>120||blockedDemo(spoken(raw)))return []
  let q=spoken(raw)
  const duration=q.match(/(?:半|[一二两三123])分钟|(?:三十|六十|九十|\d{2,3})秒/)
  const total=seconds(duration?.[0])
@@ -70,16 +71,19 @@ export function lecturePlan(raw,state){
  const make=q.match(/^(?:制作|做|编排|生成|来|播放|设计|创建)?(?:一个|一段|一节|一份)?(?:关于|有关|以)?(.+?)(?:为主题)?(?:的)?(?:三维|3d|科普|三维科普)?(?:讲解|导览|短课|小课|解说|讲解动画)$/)
  const tell=q.match(/^(?:生成|做|播放)?(?:一个|一段)?(?:三维|3d|科普)?(?:带我了解|带我认识|带我理解|带我探索|讲解一下|讲解|介绍一下|讲讲|介绍|说说|带我看)(?:一下)?(.+)$/)
  const relation=/(?:的|有|有什么|之间的)?(?:表里|相生|相克)?(?:关系|关联|联系)$/
- if(!make&&(!tell||!duration&&!relation.test(q)&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q)))return []
+ if(!make&&!tell)return []
  const subjectText=(make?.[1]||tell?.[1]).replace(/^的?(?:关于|有关)?/,'')
  const linked=relation.test(subjectText)
  const text=subjectText.replace(relation,'').replace(/(?:的区别|的走向|的路线|的循行|的结构)$/,'')
- const single=!linked&&subject(text,state)
+ const detail=!linked&&detailTarget(text,state)
+ if(!make&&!duration&&!linked&&!detail&&!sidedTarget(text)&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q))return []
+ const single=detail||!linked&&subject(text,state)
  const parts=single?[single]:text.split(/与|和|及|跟/).map(word=>subject(word,state))
  if(parts.length>2||parts.some(p=>!p))return []
  let list
  const n=Math.min(6,Math.floor(total/5))
  if(linked)list=pairScript(parts,n,subjectText.match(/表里|相生|相克/)?.[0])
+ else if(detail)list=detailScript(detail)
  else if(single)list=script(single)
  else list=parts.flatMap(p=>script(p).slice(0,3))
  if(!linked&&n<6&&parts.length===2)list=[...list.slice(0,Math.ceil(n/2)),...list.slice(3,3+Math.floor(n/2))]

@@ -151,6 +151,21 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const exploded=mode==='anatomy'&&plateBox
     const theater=mode==='all'&&!$('symbolBar').hidden
     const study=mode==='anatomy'&&!exploded&&(rhythmTitle(layers.selected)||layers.networkLabels)
+    // Fit the front projection into the uncovered rectangle, leaving two
+    // caption lines in reserve before narration has painted its first cue.
+    if(mode==='anatomy'&&(exploded||layers.networkLabels)&&document.body.classList.contains('projecting')){
+      const tray=trayWidth(),top=mobile?64:48
+      const bottom=tray?22:Math.max($('projection').offsetHeight+32,mobile?222:206)
+      const available=Math.max(110,h-top-bottom)
+      const scale=Math.min((w-tray)*.79/Math.max(.014,size.x),available*.9/Math.max(.018,size.y))
+      const zoom=clamp(scale*(cam.top-cam.bottom)/h,.28,control.maxZoom)
+      const unit=(cam.top-cam.bottom)/h/zoom
+      target.y+=(top-bottom)*unit/2
+      target.x+=tray*unit/2
+      fly(target,zoom)
+      tween.rear=rear
+      return
+    }
     const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
     const close=exploded&&layers.plate?.study

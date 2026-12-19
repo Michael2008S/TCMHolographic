@@ -679,7 +679,7 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
  #walkPanel .walkButtons button{font-size:13px}
 }
 @media(max-height:480px) and (min-width:610px){
- #projection.firstWalk,#projection[data-shot="fork"]{left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
+ #projection.firstWalk,#projection:is([data-shot="fork"],[data-shot="detail"],[data-shot="solo"],[data-shot="relation"],[data-shot="recap"]){left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
 }
 
 .studyTabs{display:flex;align-items:center;gap:4px;margin:4px 0 12px;padding:4px 5px;border:1px solid #35585a;border-radius:13px;background:#0e262d;color:#b99f76}
@@ -708,7 +708,7 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 }
 
 #projection .projectHead #projectTitle{flex:1;min-width:0;white-space:normal;text-align:left;background:none;border:0;font-weight:bold;font-size:14px;line-height:1.35;text-wrap:balance;padding:1px 3px;color:inherit}
-#projectTitle::after{content:' · 出处 ↗';font-size:11px;font-weight:normal;color:var(--jade)}
+#projectTitle::after{content:' · 出处 ↗';white-space:nowrap;font-size:11px;font-weight:normal;color:var(--jade)}
 .shotSources{line-height:1.6;text-align:left;font-size:14px}
 .shotSources summary,.planCard>details>summary{cursor:pointer;min-height:36px;padding:7px 2px;line-height:1.55}
 .shotSources blockquote{margin:5px 0;border-inline-start:2px solid var(--jade);padding-inline:12px}
