@@ -4,9 +4,9 @@ import {topicAt} from './publicScene.js'
 import {studyPieces,studySide} from './detailAtlas.js'
 import {segments} from './segments.js'
 import {spatialAnswer,spatialIntent} from './spatialWords.js'
-import {blockedDemo,spoken} from './navigation.js'
+import {blockedDemo,spoken,sidedTarget} from './navigation.js'
 import {catalog} from './structures.js'
-import {channels} from './routes.js'
+import {channels,routeSide} from './routes.js'
 import {groups} from './transparency.js'
 import {limbFor} from './limbs.js'
 
@@ -44,6 +44,8 @@ export function sceneIntent(raw,allowSelect=true){
  if(step)return {op:'step',delta:step[1]==='上'?-1:1}
  if(allowSelect){
    const target=q.match(/^(?:看看|看一下|只看|显示|查看|聚焦|单独看|带我看|我想看)(.+?)(?:在哪里)?$/)?.[1]
+   const location=sidedTarget(target)
+   if(location)return {op:'locate',...location}
    if(labels.has(target))return {op:'select',id:labels.get(target)}
  }
  return null
@@ -78,6 +80,10 @@ export function sceneReply(intent,s,spatial,anchor){
    if(!intent.ids.every(id=>entries.has(id)))return unclear()
    const [a,b]=intent.ids.map(id=>entries.get(id).label)
    return say('已叠加'+a+'和'+b+'。'+a+'是接下来的参照结构。',anatomySource,[a+'和'+b+'哪个更靠前','它旁边是什么','回到刚才'],{...select(intent.ids),anchor:intent.ids[0]})
+ }
+ if(intent.op==='locate'){
+   const {route,point,side,name,id}=intent
+   return say('已定位到人体'+sideName(side)+name+'。',routeSource,['用一分钟讲解当前画面','看看另一侧','回到刚才'],findRoute(route,point,side),id)
  }
  if(intent.op==='select'){
    const entry=entries.get(intent.id)
@@ -168,7 +174,7 @@ export function sceneReply(intent,s,spatial,anchor){
      }
      const i=point+intent.delta
      if(!r.points[i])return say(start+'已是这条路线的'+(i<0?'首':'末')+'个标注。',routeSource)
-     const next=id==='LI'&&((i===r.points.length-1)!==(point===r.points.length-1))?(side==='R'?'L':'R'):side
+     const next=routeSide(r,side,point,i)
      return say('沿'+r.name+'来到'+sideName(next)+pointName(r,i)+'。',routeSource,['上一穴','下一穴','回到刚才'],findRoute(r.id,i,next),id)
    }
    return say(point==null?'正在看'+r.name+'。'+r.summary:start+'位于'+r.name+'的第 '+(point+1)+' 个标注。',routeSource,point==null?['当前有哪些图层']:['它旁边是什么','看看另一侧'],null,point==null?id:r.points[point].id)
@@ -259,7 +265,7 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
      const last=stack.at(-1)
      if(!last)return {text:'还没有之前的对话画面。',prompts:['当前画面是什么']}
      const s=last.scene
-     const label=s.topic?topicAt(s.topic)?.label:s.anatomy?names(s.anatomy.selected):s.path?channels[s.path.id].name+(s.path.point==null?'':' · '+pointName(channels[s.path.id],s.path.point)):'人体总览'
+     const label=s.topic?topicAt(s.topic)?.label:s.anatomy?names(s.anatomy.selected):s.path?sideName(s.path.side)+channels[s.path.id].name+(s.path.point==null?'':' · '+pointName(channels[s.path.id],s.path.point)):'人体总览'
      return {text:'上一次对话切换前看的是「'+label+'」。',source:'只读取本页暂存的画面记录。',prompts:['回到刚才','当前画面是什么']}
    }
    if(intent.op==='back'){

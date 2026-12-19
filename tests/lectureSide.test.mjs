@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {channels} from '../src/routes.js'
+import {lecturePlan} from '../src/lecture.js'
+import {storyboard} from '../src/storyboard.js'
+import {checkedLocalPlan,checkedPlan,shotKey,options} from '../src/shotOptions.js'
+import {describeShare,parseScene} from '../src/shareLink.js'
+import {sceneIntent,sceneReply} from '../src/sceneContext.js'
+
+test('左右侧别和正中线从当前画面到播放、校验及单镜分享逐一保留',()=>{
+ for(const [id,r] of Object.entries(channels))for(const side of r.midline?['M']:['L','R']){
+   for(const [point,p] of r.points.entries()){
+     const plan=lecturePlan('用一分钟讲解当前画面',{path:{id,point,side}})
+     assert.equal(plan[0].id,p.id)
+     assert.equal(plan[0].side,side)
+     assert.deepEqual(checkedLocalPlan(plan.map(shotKey),plan.map((s,index)=>({...s,index}))),plan)
+     const share=describeShare({kind:'projection',plan:{steps:plan,index:0,t:.412}})
+     assert.equal(parseScene(share.hash).steps[0].side,side)
+     assert.equal(parseScene(share.hash).steps[0].id,p.id)
+   }
+ }
+})
+test('显式侧别覆盖当前侧别，跨侧遵循大肠经编号，模型只能选许可镜头',()=>{
+ const state={path:{id:'LU',side:'L',point:6}}
+ assert(lecturePlan('用一分钟讲解右侧列缺',state).every(step=>step.side==='R'))
+ assert.deepEqual(storyboard('演示右侧列缺和左侧列缺').map(s=>s.side),['R','L'])
+ assert.equal(lecturePlan('用一分钟讲解列缺',state)[0].side,'L')
+ const plan=lecturePlan('用一分钟讲解右侧迎香')
+ assert.deepEqual(plan.slice(0,3).map(s=>[s.id,s.side]),[['LI20','R'],['LI','L'],['LI19','L']])
+ const keys=['point:LI20:R']
+ assert.match(options(keys)[1].name,/左侧/)
+ assert.equal(checkedPlan(keys,[{index:0,seconds:6,side:'L'}])[0].side,'R')
+ assert.equal(sceneReply(sceneIntent('看看右侧列缺'),state).action.side,'R')
+ for(const key of ['point:LU7:M','organ:heart:R','route:GV:L','fork:LU:Z','point:LU7:R:L'])assert.throws(()=>options([key]))
+ for(const text of ['用一分钟讲解右侧任脉','用一分钟讲解右侧列缺怎么针刺','不要生成右侧列缺讲解'])assert.deepEqual(lecturePlan(text),[])
+ assert.equal(parseScene('#scene/1/shot/route/LU/auto/5').steps[0].id,'LU')
+})

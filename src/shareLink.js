@@ -69,8 +69,9 @@ function unpack(parts){
    return {kind,steps:theme.steps,index:+a,t:b/1000,extra,label:theme.title+' · 第 '+(+a+1)+' 镜'}
  }
  if(kind==='shot'&&len===5&&number(c,1000)){
-   const [step]=checkedPlan([key+':'+a],[{index:0,seconds:6,view:key==='organ'?b:'auto',axis:key==='slice'?b:'z'}])
-   if((step.axis||step.view||'auto')!==b)return
+   const side=['L','R','M'].includes(b)?b:undefined
+   const [step]=checkedPlan([shotKey({kind:key,id:a,side})],[{index:0,seconds:6,view:key==='organ'?b:'auto',axis:key==='slice'?b:'z'}])
+   if((step.axis||step.view||step.side||'auto')!==b)return
    return {kind,steps:[step],index:0,t:c/1000,extra:[],label:'单镜 · '+title(step)}
  }
  return publicTarget(parts)
@@ -115,8 +116,8 @@ function pack(s){
      }))
      if(theme)return ['show',theme.id,index,millis(t),extra?.join(',')||'-'].join('/')
      // A private conversation may compose several scenes. Share this shot alone.
-     const {kind,id,view,axis}=steps[index]
-     return ['shot',kind,id,view||axis||'auto',millis(t)].join('/')
+     const {kind,id,view,axis,side}=steps[index]
+     return ['shot',kind,id,view||axis||side||'auto',millis(t)].join('/')
    }
  }
 }

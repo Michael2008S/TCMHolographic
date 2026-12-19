@@ -143,7 +143,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   let visibleRoutes=[]
   let plateBox=null
   let w,h,baseY,dirty=true,relabel=true,tween=null
-  let mode='route',selection=null,layers={},time=0
+  let mode='route',selection=null,layers={},time=0,routeHand='L'
   function need(layout=true){dirty=true;if(layout)relabel=true}
   function frameBox(box,rear=false){
     const size=box.getSize(V()),target=box.getCenter(V())
@@ -401,7 +401,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       scene.add(group)
     }
     for(const [key,group] of Object.entries(bands))group.visible=key===active
-    mode=kind;layers=options
+    mode=kind;layers=options;routeHand=side
     control.maxZoom=kind==='anatomy'&&options.plate?.study?studyZoom:13
     if(cam.zoom>control.maxZoom){cam.zoom=control.maxZoom;cam.updateProjectionMatrix()}
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
@@ -781,7 +781,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const zoom=Math.min(4.5,(cam.right-cam.left)/.37*(w-tray)/w,(cam.top-cam.bottom)/.24*available/h)
     const scale=(cam.top-cam.bottom)/h/zoom
     const lift=(h-available-(tray?32:80))/2*scale
-    fly(V(.555+tray*scale/2,.085-lift,.02),zoom)
+    fly(V((routeHand==='R'?-.555:.555)+tray*scale/2,.085-lift,.02),zoom)
   }
   function lens(width,height){
     if(waiting)throw Error('局部模型尚未就绪，请先完成下载或修复缓存。')

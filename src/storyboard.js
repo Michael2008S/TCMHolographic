@@ -1,5 +1,5 @@
 import {lecturePlan} from './lecture.js'
-import {channels} from './routes.js'
+import {channels,routeSide} from './routes.js'
 import {nodes} from './graph.js'
 import {displayText,blockedDemo,routeIntent,displaySubjects,forkIntent} from './navigation.js'
 
@@ -20,11 +20,12 @@ export function conceptId(step){
  if(step.kind==='point'||step.kind==='route'||step.kind==='fork')return step.id
  return Object.keys(organs).find(key=>organs[key]===step.id)
 }
+const position=side=>({R:'右侧',L:'左侧',M:'正中'})[side]||''
 export function title(step){
- const {kind,id}=step
- if(kind==='fork')return '腕后 · 拇指与食指'
- if(kind==='point')return '定位'+nodes.get(id).name
- if(kind==='route')return channels[id].name+(channels[id].organ?'联动':'循行')
+ const {kind,id}=step,side=position(step.side)
+ if(kind==='fork')return side+'腕后 · 拇指与食指'
+ if(kind==='point')return '定位'+side+nodes.get(id).name
+ if(kind==='route')return side+channels[id].name+(channels[id].organ?'联动':'循行')
  return (kind==='slice'?'剖面 · ':'观察 · ')+names[id]
 }
 export function storyboard(raw,context){
@@ -41,7 +42,7 @@ export function storyboard(raw,context){
    if(!step||steps.length>=6)return
    if(step.kind==='organ')organ=step.id
    if(step.kind==='route')organ=channels[step.id].organ
-   if(steps.at(-1)?.kind!==step.kind||steps.at(-1)?.id!==step.id)steps.push({...step})
+   if(steps.at(-1)?.kind!==step.kind||steps.at(-1)?.id!==step.id||steps.at(-1)?.side!==step.side)steps.push({...step})
    if(cutNext&&organ){cutNext=false;add({kind:'slice',id:organ})}
  }
  function concept(id){
@@ -51,7 +52,7 @@ export function storyboard(raw,context){
  const request=routeIntent(raw),selection=displaySubjects(raw)
  if(request?.play)add({kind:'route',id:request.route.id})
  else if(selection.length){
-   for(const {name} of selection)add(byName.get(name))
+   for(const {name,side} of selection)add(side?{...byName.get(name),side}:byName.get(name))
  }
  else if(explicit){
    for(const word of q.match(tokens)||[]){
@@ -69,23 +70,26 @@ export function storyboard(raw,context){
    const s=steps[0]
    if(s.kind==='route'&&channels[s.id].organ)steps.unshift({kind:'organ',id:channels[s.id].organ})
    else if(s.kind==='organ')add({kind:'slice',id:s.id})
-   else if(s.kind==='point')add({kind:'route',id:nodes.get(s.id).action[1]})
+   else if(s.kind==='point'){
+     const [,id,i]=nodes.get(s.id).action
+     add({kind:'route',id,...(s.side?{side:routeSide(channels[id],s.side,i)}:{})})
+   }
  }
  return steps
 }
 
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
-export function cues({kind,id,axis}){
- if(kind==='fork')return [[0,'先看腕部。金色实线代表肺经主线。'],[.22,'顺着金色光点，主线走向拇指。'],[.5,'回到腕后，看青色虚线。支脉由这里分出，走向食指。'],[.85,'两条线画的是传统循行记载，末端位置仅为示意。']]
+export function cues({kind,id,axis,side}){
+ if(kind==='fork')return [[0,'先看'+position(side)+'腕部。金色实线代表肺经主线。'],[.22,'顺着金色光点，主线走向拇指。'],[.5,'回到腕后，看青色虚线。支脉由这里分出，走向食指。'],[.85,'两条线画的是传统循行记载，末端位置仅为示意。']]
  if(kind==='route'){
    const r=channels[id]
-   return [[0,r.name+'，从图中的'+r.points[0].name+'看起。'],[.27,r.summary],[.8,'沿体表标记看向'+r.points.at(-1).name+'。']]
+   return [[0,position(side)+r.name+'，从图中的'+r.points[0].name+'看起。'],[.27,r.summary],[.8,'沿体表标记看向'+r.points.at(-1).name+'。']]
  }
  if(kind==='slice')return [[0,'沿'+({x:'左右',y:'上下',z:'前后'})[axis||'z']+'方向切入，观察金色切缘。'],[.55,'这里只显示已有模型表面，空白处不代表真实空腔。']]
  if(kind==='point'){
    const p=nodes.get(id),[,code,i]=p.action
-   return [[0,p.name+'，图中位于'+channels[code].name+'的第'+(i+1)+'个标记。'],[.6,'位置为待复核示意，仅供观察。']]
+   return [[0,position(side)+p.name+'，图中位于'+channels[code].name+'的第'+(i+1)+'个标记。'],[.6,'位置为待复核示意，仅供观察。']]
  }
  const guide={
    lungs:'从气道向两侧看。肺的外形是估算轮廓。',

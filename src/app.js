@@ -14,7 +14,7 @@ import {formulas,studyQuery} from './study.js'
 import {formulaState,formulaView,pathState,pathView,practiceView,studyEvidence} from './studyPanel.js'
 import {initTeacher} from './teacherPanel.js'
 import {herbs,herbIn,herbPhase} from './herbs.js'
-import {colors} from './routes.js'
+import {colors,routeSide} from './routes.js'
 import {graphMap,graphPanel,graphEvidence,graphView,counts} from './graphPanel.js'
 import {graphQuery,networkMatches,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
@@ -674,7 +674,7 @@ function seek(value,align=false){
   if(card.action==='route'&&visual){
     const i=visual.progress.reduce((best,s,j)=>Math.abs(s-time)<Math.abs(visual.progress[best]-time)?j:best,0)
     if(align&&i!==point){
-      if(route.id==='LI'&&((i===points.length-1)!==(point===points.length-1)))side=side==='R'?'L':'R'
+      side=routeSide(route,side,point,i)
       point=i;sync();showContent()
     }
     walks.reader.align(value,i)
@@ -767,7 +767,7 @@ function choose(i,s){
 }
 function step(d){
   const i=point===null?(d<0?points.length-1:0):(point+d+points.length)%points.length
-  choose(i,route.id==='LI'&&((i===points.length-1)!==(point===points.length-1))?(side==='L'?'R':'L'):side)
+  choose(i,routeSide(route,side,point,i))
 }
 function togglePlay(){
   if(!visual)return
@@ -1381,15 +1381,15 @@ const showcase=projector({
      layers.xray=null
      const {kind,id}=step
      if(kind==='fork'){
-       go('LU')
+       go('LU',null,step.side)
        layers.fork=true;layers.forkTime=0;sync()
        visual.wrist()
      }else if(kind==='route'){
-       go(id)
+       go(id,null,step.side)
        if(route.organ)linkOrgan(true)
      }else if(kind==='point'){
        const [,channel,index,side]=nodes.get(id).action
-       go(channel,index,side,'图谱定位')
+       go(channel,index,step.side||side,'图谱定位')
      }else{
        dissect(id==='chest'?['heart','lungs','diaphragm','airway']:id==='lungs'?selected(4):[id])
        if(kind==='slice'){
@@ -1462,6 +1462,7 @@ $('projectTitle').onclick=()=>{
   host.children[index].scrollIntoView({block:'nearest'})
 }
 function runPlan(steps,sound=false,paused=false,credit=null){
+  conversation.remember()
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
   showcase.start(steps,{sound,paused,credit})

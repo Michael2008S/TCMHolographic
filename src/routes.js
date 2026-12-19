@@ -19,6 +19,14 @@ export const channels=Object.fromEntries(routes.map((r,i)=>{
  const points=i===0?book.model.points:r.sides[0].marks.map(({id,name})=>({id,name,nodes:r.midline?[id+'_M']:[id+'_L',id+'_R']}))
  return [r.id,{...r,points,index:i,next:r.midline?routes[i^1]:routes[(i+1)%12],partner:r.midline?null:routes[i^1],prev:r.midline?null:routes[(i+11)%12]}]
 }))
+// The side on a path is anatomical. LI crosses the midline at its last
+// marker. A route or an unspecified index denotes its starting side.
+export function routeSide(r,side,from=null,to=null){
+ if(r.midline)return 'M'
+ if(!['L','R'].includes(side))return
+ const last=r.points.length-1
+ return r.id==='LI'&&(from===last)!==(to===last)?(side==='L'?'R':'L'):side
+}
 export const colors=['#ffc569','#70e5de','#ff9778','#f8d978','#ff7777','#b8a1ff','#6fb8ff','#82dfae','#ef92d8','#68d9ff','#c2e47a','#f9af6f','#fed78b','#e6bcff']
 export function lookup(q){
  const term=q.normalize('NFKC').toUpperCase().replace(/[ _-]/g,'').replace(/^SJ(?=\d)/,'TE').replace(/^DU(?=\d)/,'GV').replace(/^REN(?=\d)/,'CV')

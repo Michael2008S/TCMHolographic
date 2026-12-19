@@ -71,7 +71,7 @@ function planOf(s){
  const shots=steps.map(({seconds,axis,view},index)=>({index,seconds:seconds??5,axis,view}))
  const safe=checkedLocalPlan(keys,shots)
  safe.forEach((step,i)=>{
-   requireValue(step.kind===steps[i].kind&&step.id===steps[i].id)
+   requireValue(step.kind===steps[i].kind&&step.id===steps[i].id&&step.side===steps[i].side)
    if(steps[i].seconds==null)delete step.seconds
  })
  return {steps:safe,index:integer(s.index,0,safe.length-1),t:number(s.t),sound:bool(s.sound),extra:organs(s.extra)}

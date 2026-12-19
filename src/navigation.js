@@ -28,13 +28,28 @@ for(const [name,r] of names)subjects.set(name,{id:r.id,name:r.name})
 for(const r of Object.values(channels))for(const p of r.points)subjects.set(p.name,{id:p.id,name:p.name})
 for(const name of ['肺','心','肝','脾','胃','胆','小肠','大肠','肾','膀胱'])subjects.set(name,{id:name,name})
 for(const [alias,name] of Object.entries({心脏:'心',肺部:'肺',肝脏:'肝',脾脏:'脾',双肾:'肾',肾脏:'肾',胆囊:'胆',胃部:'胃'}))subjects.set(alias,subjects.get(name))
+// Accept only a complete catalogue name. Don't assign sides to a midline.
+const lateral=new Map()
+for(const r of Object.values(channels)){
+ if(r.midline)continue
+ for(const name of [r.id.toLowerCase(),r.name,r.name.slice(3)])lateral.set(name,{route:r.id,point:null})
+ for(const [point,p] of r.points.entries())for(const name of [p.name,p.name+'穴',p.id.toLowerCase()])lateral.set(name,{route:r.id,point})
+}
+export function sidedTarget(text){
+ const m=text?.match(/^(?:人体)?(左|右)(?:侧|边)?(.+)$/)
+ if(!m)return
+ const target=lateral.get(m[2])||lateral.get(m[2].replace(/^(?:手|脚)的?/,''))
+ if(!target)return
+ const r=channels[target.route],p=r.points[target.point]
+ return {...target,id:p?.id||r.id,name:p?.name||r.name,side:m[1]==='右'?'R':'L'}
+}
 export function displaySubjects(raw){
  const q=spoken(raw)
  const match=q.match(/^(?:演示|播放|展示|看看|带我看看|带我看|我想看|看一下|查看|显示|先看|对比|比较)(.+?)(?:在哪里|在哪儿|的位置|的联动|联动|怎么走|的路线)?$/)
  if(!match)return []
  const terms=match[1].split(/以及|然后看|最后看|再演示|再播放|再看|和|与|跟|→/)
- if(terms.length>6||!terms.every(t=>subjects.has(t)))return []
- return terms.map(t=>subjects.get(t))
+ const matches=terms.map(t=>subjects.get(t)||sidedTarget(t))
+ return terms.length<=6&&matches.every(Boolean)?matches:[]
 }
 export function forkIntent(raw){
  return /^(?:演示|看看|播放|展示|讲讲|对比)?(?:一条)?(?:手太阴)?肺经(?:的?(?:腕后)?支脉(?:走向|到哪里|走向哪里)?|的?主线和支脉|(?:为何|为什么|怎么)(?:会)?(?:分开|分成两条(?:线)?|有两条(?:线)?|画到两(?:个手)?指|走到两(?:个手)?指|连到两(?:个手)?指))$/.test(spoken(raw))

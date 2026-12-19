@@ -1,21 +1,24 @@
-import {channels} from './routes.js'
+import {channels,routeSide} from './routes.js'
 import {nodes} from './graph.js'
 import {title} from './storyboard.js'
 
 // Reconstruct the entire vocabulary at both ends. No prompt, conversation,
 // arbitrary label or URL from the browser can enter a provider message.
 const vocabulary=new Map()
-function register(kind,id){vocabulary.set(kind+':'+id,{kind,id})}
-register('fork','LU')
+export const shotKey=step=>step.kind+':'+step.id+(step.side==null?'':':'+step.side)
+function register(kind,id,sides=[]){
+ for(const item of [{kind,id},...sides.map(side=>({kind,id,side}))])vocabulary.set(shotKey(item),item)
+}
+register('fork','LU',['L','R'])
 for(const id of ['chest',...Object.values(channels).map(r=>r.organ).filter(Boolean)]){
  register('organ',id);register('slice',id)
 }
 for(const r of Object.values(channels)){
- register('route',r.id)
- for(const p of r.points)register('point',p.id)
+ const sides=r.midline?['M']:['L','R']
+ register('route',r.id,sides)
+ for(const p of r.points)register('point',p.id,sides)
 }
 export const availableShots=()=>[...vocabulary.values()].map(s=>({...s}))
-export const shotKey=step=>step.kind+':'+step.id
 function candidates(keys){
  if(!Array.isArray(keys)||!keys.length||keys.length>6||keys.some(k=>!vocabulary.has(k)))throw Error('keys')
  const list=keys.map(k=>vocabulary.get(k))
@@ -23,15 +26,17 @@ function candidates(keys){
    const step=vocabulary.get(key)
    if(step&&!list.includes(step))list.push(step)
  }
- for(const {kind,id} of list.slice()){
+ for(const {kind,id,side} of list.slice()){
    if(kind==='route'){
      const r=channels[id]
      if(r.organ)extra('organ:'+r.organ)
-     extra('point:'+r.points[0].id)
-     extra('point:'+r.points.at(-1).id)
+     for(const i of [0,r.points.length-1])extra(shotKey({kind:'point',id:r.points[i].id,side:side&&routeSide(r,side,null,i)}))
    }
    if(kind==='organ')extra('slice:'+id)
-   if(kind==='point')extra('route:'+nodes.get(id).action[1])
+   if(kind==='point'){
+     const [,code,i]=nodes.get(id).action
+     extra(shotKey({kind:'route',id:code,side:side&&routeSide(channels[code],side,i)}))
+   }
  }
  return list
 }

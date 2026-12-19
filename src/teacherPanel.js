@@ -3,6 +3,7 @@ import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {guideCard} from './guideCard.js'
 import {choices} from './director.js'
+import {title} from './storyboard.js'
 import {local,cloudOnly} from './models.js'
 import {liveSession} from './realtime.js'
 import {initVoice} from './voice.js'
@@ -383,7 +384,8 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      if(player.paused)player.resume()
      return
    }
-   const options=choices(!player.paused&&!player.running&&normalizeVoice(q)==='继续'?'继续演示':q)
+   const steps=conversation.lecture(q)
+   const options=steps.length?[{op:'plan',steps,title:steps.map(title).join('、')}]:choices(!player.paused&&!player.running&&normalizeVoice(q)==='继续'?'继续演示':q)
    const intent=sceneIntent(q,!options.length)
    if(intent){
      player.conversation();voice.stop();voice.stopMic()
