@@ -1,5 +1,6 @@
 // A visit never contains a query, generated prose, speech, HTML or a URL.
 // Rebuild every nested value from the same catalog used by the viewer.
+import {checkedTopic,visitTopic,topicBook} from './topicBook.js'
 import {archiveWhenReplaced,cleanArchive} from './atlasProgress.js'
 import {limbFor} from './limbs.js'
 import {cleanExhibit,exhibitTitle,exhibitKey} from './exhibits.js'
@@ -98,7 +99,10 @@ function cleanBody(s){
  const pose={breathing:bool(p.breathing),beating:bool(p.beating),rate:member(p.rate,[.5,1]),time:number(p.time,0,1e9)}
  const clean={kind,camera,pose,focus:bool(s.focus??false),layers:layersOf(s.layers)}
  switch(kind){
-   case 'anatomy':return {...clean,anatomy:anatomyOf(s.anatomy)}
+   case 'anatomy':{
+     const anatomy=anatomyOf(s.anatomy)
+     return {...clean,anatomy,...checkedTopic(s.topic,anatomy)}
+   }
    case 'projection':return {...clean,plan:planOf(s.plan)}
    case 'route':return {...clean,path:routeOf(s.path)}
    case 'clock':{
@@ -133,6 +137,7 @@ function limbSide(a){
 }
 export function visitKey(s){
  if(s.exhibit)return exhibitKey(s.exhibit)
+ if(s.topic)return 'topic:'+visitTopic(s)
  switch(s.kind){
    case 'anatomy':if(s.anatomy.plate?.study){
      const {plate,closeSide}=s.anatomy
@@ -170,6 +175,7 @@ export function describe(s,entries){
  if(s.exhibit)return exhibitTitle(s.exhibit)
  switch(s.kind){
    case 'anatomy':{
+     if(s.topic)return ['专题',topicBook.get(visitTopic(s)).label,'已保存画面']
      const {selected,plate,slice}=s.anatomy
      if(plate?.study){
        const {study,focus,solo}=plate,{closeSide}=s.anatomy

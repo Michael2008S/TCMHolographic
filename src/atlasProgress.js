@@ -1,3 +1,4 @@
+import {topicBook,visitTopic} from './topicBook.js'
 import {regions} from './explore.js'
 import {systems} from './structures.js'
 import {channels,codes} from './routes.js'
@@ -15,7 +16,7 @@ export const tours=new Map([
 ])
 const catalogs={
  areas:new Set(regions.map(([id])=>id)),routes:new Set(codes),
- points:new Set(pointIndex.keys()),tours:new Set(tours.keys())
+ points:new Set(pointIndex.keys()),tours:new Set(tours.keys()),topics:new Set(topicBook.keys())
 }
 const groups=Object.keys(catalogs)
 const entries=fn=>Object.fromEntries(groups.map(k=>[k,fn(k)]))
@@ -51,6 +52,8 @@ function mark(view,s){
    if(type==='hand')area('hand')
    return
  }
+ const topic=visitTopic(s)
+ if(topic)view.topics.add(topic)
  if(s.path){
    const {id,point:index}=s.path
    view.routes.add(id)

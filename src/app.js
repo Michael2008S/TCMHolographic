@@ -35,6 +35,7 @@ import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
 import {projector} from './storyboard.js'
+import {topicBook} from './topicBook.js'
 import {renderShots} from './shotEvidence.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
@@ -1615,6 +1616,10 @@ function openPlace(key){
   layers.xray=null
   const [kind,id]=key.split(':')
   switch(kind){
+    case 'topic':{
+      const target=topicBook.get(id)
+      return target.kind==='clock'?walks.clock.restore(target.minute):walks.almanac.restore(target)
+    }
     case 'area':return dissect(selected(regions.find(r=>r[0]===id)[3]),id)
     case 'route':return go(id)
     case 'point':{
@@ -1630,7 +1635,7 @@ function openPlace(key){
     case 'concept':return openConcept(id)
   }
 }
-const journal=setupJournal({capture:captureVisit,restore:restoreVisit,entries,toast,openPlace})
+const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,restore:restoreVisit,entries,toast,openPlace})
 const intro=firstWalk({
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
   read:i=>walks.reader.select(i),save:journal.save,home:landing.home,

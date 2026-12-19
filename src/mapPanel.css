@@ -58,3 +58,33 @@
  .meter{grid-template-columns:1fr}
  .atlasRoute>div:first-child>small{font-size:11px}
 }
+
+#atlasProgress .mySky{position:relative;background:radial-gradient(ellipse at 50% 40%,#173c45 0,#0b212b 55%,#091d25 95%);border:1px solid #65b9b544;border-radius:18px;overflow:hidden;margin:13px 0;padding:12px}
+.mySky .skyTitle,.mySky .skyControls,.mySky .skyTitle label{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.mySky .skyTitle label{font-size:12px}
+.mySky .skyStage{height:clamp(315px,48dvh,445px);position:relative}
+#mySkyCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-2px}
+#mySkyCanvas:active{cursor:grabbing}
+.mySky .skyStage>div{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;gap:6px}
+#detail .mySky .skyStage button{width:40px;height:40px;min-width:0;padding:4px;border-radius:50%}
+#skyHint{position:absolute;left:0;bottom:7px;font-size:11px;pointer-events:none;background:#082125bf;padding:5px 7px;border-radius:6px;line-height:1.6}
+.mySky select{background:#102d34;color:#dbf6ed;border:1px solid #76c5c65c;padding:6px;border-radius:9px;font:inherit;min-height:38px;min-width:0}
+#skyItem{flex:1;font-size:15px;max-width:76%}
+#skyStatus{display:block;text-align:center;padding-top:8px;font-size:12px}
+.dailyForMe{border-block:1px solid #75c6c735;padding:4px 0 14px}
+.dailyForMe small{display:block;margin:0 0 7px}
+#detail #atlasProgress .dailyForMe button,#detail .seriesGroup>button{width:100%;min-height:44px;text-align:left;justify-content:flex-start;white-space:normal;margin:2px 0;padding:8px 10px;font-size:14px}
+#detail .seriesGroup>button{background:none;border:none;gap:8px}
+#detail .seriesGroup>button span{margin-left:auto;color:var(--jade)}
+#detail .seriesGroup progress{display:block;width:100%;height:5px;accent-color:var(--jade);margin-bottom:4px}
+#detail .seriesGroup [hidden]{display:none}
+#detail #topicProgress{margin-bottom:18px}
+#detail .seriesGroup [data-atlas]{min-height:44px}
+#detail .seriesGroup button small{flex-shrink:0}
+[data-art=ink] #atlasProgress .mySky{background:radial-gradient(ellipse,#fffef6c9,#bed0c754),var(--paper-texture);border-color:var(--line)}
+[data-art=ink] :is(#skyHint,.mySky select){background:#f8f4e9e6;color:#234441}
+@media(max-width:370px){
+ #detail #atlasProgress .mySky{padding:7px}
+ #detail .mySky .skyStage button{width:35px;height:36px}
+ #skyItem{max-width:67%}
+}

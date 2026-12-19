@@ -1,8 +1,9 @@
+import {series} from './topicBook.js'
 import {nodes,pathBetween} from './graph.js'
 export const interests=['LU','LI','ST','SP','HT','SI','BL','KI','PC','TE','GB','LR','CV','GV','heartSpleen','heartCase','liverCase','reverse','stomachCase','fireCase','yangCase','jgt','xys','sjzt']
 export const pinKey='guanluo.library.v1.map'
 export function cleanPins(value){
- if(!Array.isArray(value)||value.length>6||value.some(id=>!interests.includes(id)))throw Error('探索主题不兼容')
+ if(!Array.isArray(value)||value.length>6||value.some(id=>!interests.includes(id)&&!(typeof id==='string'&&Object.hasOwn(series,id))))throw Error('探索主题不兼容')
  return [...new Set(value)]
 }
 export function pins(){
@@ -10,10 +11,10 @@ export function pins(){
 }
 const label=id=>nodes.get(id).name.replace(/^[手足]../,'')
 export function trailPage(stars){
- const seeds=pins()
+ const selected=pins(),seeds=selected.filter(id=>interests.includes(id))
  const known={lu:'LU',hands:'LI',routes:'ST',breath:'LU',feet:'KI',middle:'GV',eyes:'BL',heart:'HT',arm:'SI',qi:'LU'}
  const tips=[...new Set(stars.map(id=>known[id]))].filter(id=>id&&!seeds.includes(id))
- const choose=id=>`<button data-pin="${id}" aria-pressed="${seeds.includes(id)}">${nodes.get(id).name}</button>`
+ const choose=id=>`<button data-pin="${id}" aria-pressed="${selected.includes(id)}">${series[id]||nodes.get(id).name}</button>`
  const hub=seeds[0]
  let map='<p>从下面选择一个主题作为中心。再点其他感兴趣的主题，可查看图谱里的联系。最多保留六个，随时可取消。</p>'
  if(hub){
@@ -32,15 +33,17 @@ export function trailPage(stars){
    <p>金色为自选，青色为按图谱最短路径补充的主题。点外围查看路径和出处，连线不表示因果关系。</p>
    <div class="links">${seeds.slice(1).map(id=>`<button data-center="${id}">以${label(id)}为中心</button>`).join('')}<button id="clearMap">清空兴趣</button></div>`
  }
- return `<h3>我的兴趣关联 · ${seeds.length} / 6</h3>${map}
+ return `<h3>我的兴趣关联 · ${selected.length} / 6</h3>${map}
+ ${!hub&&selected.length?'<button id="clearMap">清空兴趣</button>':''}
  ${tips.length?'<h3>从收藏的问题出发</h3><div class="links">'+tips.map(choose).join('')+'</div>':''}
- <h3>选择兴趣</h3><div class="links" id="interests">${interests.map(choose).join('')}</div>
+ <h3>选择兴趣</h3><div class="links" id="interests">${[...interests,...Object.keys(series)].map(choose).join('')}</div>
  <p>自选主题会用于首页「今日科普」，只保存在本机，随收藏备份。不记录对话、录音或搜索历史。</p><p role="status" id="mapNotice"></p>`
 }
 export function updateTrail(b,show,explore,open){
  const selected=pins()
  const {pin,dest,center}=b.dataset
- if(dest)return pathBetween(selected[0],dest).length?explore(selected[0],dest):open(dest)
+ const hub=selected.find(id=>interests.includes(id))
+ if(dest)return hub&&pathBetween(hub,dest).length?explore(hub,dest):open(dest)
  let next
  if(b.id==='clearMap')next=[]
  else if(center)next=[center,...selected.filter(i=>i!==center)]

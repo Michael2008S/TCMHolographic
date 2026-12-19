@@ -17,7 +17,7 @@ const point=(id,index,side='L')=>({
 const marked=(...scenes)=>progressOf({saved:[],recent:scenes.map(scene=>({scene}))})
 test('进度按实际目录去重，双侧、正中线及补充编号可到达',()=>{
  assert.deepEqual(totals,{areas:regions.length,routes:Object.keys(channels).length,
-   points:Object.values(channels).reduce((n,c)=>n+c.points.length,0),tours:themes.length+Object.keys(passages).length+2})
+   points:Object.values(channels).reduce((n,c)=>n+c.points.length,0),tours:themes.length+Object.keys(passages).length+2,topics:60})
  const view=marked(point('LU',6),point('LU',6,'R'),point('LU',null),point('GV',null))
  assert.deepEqual([...view.points],['LU7'])
  assert.deepEqual([...view.routes],['LU','GV'])

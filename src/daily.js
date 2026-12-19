@@ -1,3 +1,4 @@
+import {series,topicBook,seriesKeys} from './topicBook.js'
 import {regions} from './explore.js'
 import {readings} from './readings.js'
 import {channels,codes} from './routes.js'
@@ -7,6 +8,7 @@ import {pointIndex,tours} from './atlasProgress.js'
 
 // Every destination comes from a built-in catalog. The daily card does not
 // inspect questions, auto-tracked positions, searches or quiz results.
+// The exploration map separately marks which catalog items were visited.
 const topics=new Map()
 const add=(key,title,hint='')=>{topics.set(key,{key,title,hint});return key}
 const shared=[]
@@ -29,6 +31,11 @@ for(const id of interests.filter(key=>!byInterest.has(key))){
  const group=nodes.get(id).action[0]==='formula'?'方剂配伍':'病机示例'
  byInterest.set(id,[add('graph:'+id,'查一条'+group+'关系'),add('concept:'+id,'看一段'+group+'图解')])
 }
+for(const kind of Object.keys(series)){
+ const group=seriesKeys(kind).map(key=>add('topic:'+key,topicBook.get(key).label))
+ byInterest.set(kind,group)
+ shared.push(...group)
+}
 export const destination=key=>topics.get(key)
 export function dailyTopic(date,selected=[]){
  const y=date.getFullYear(),m=date.getMonth(),d=date.getDate()
@@ -38,6 +45,23 @@ export function dailyTopic(date,selected=[]){
  const pick=(list,n)=>list[(n%list.length+list.length)%list.length]
  const key=custom.length?pick(byInterest.get(pick(custom,day)),Math.floor(day/custom.length)):pick(shared,day)
  return {...destination(key),stamp:(m+1)+' 月 '+d+' 日',personal:!!custom.length}
+}
+
+// The map can suggest a different, unseen page without changing the
+// stable daily pick on the home screen. Read only the deduplicated index.
+export function forYou(date,selected,known){
+ const daily=dailyTopic(date,selected)
+ const seen=key=>{
+   const [kind,id]=key.split(':')
+   return ({point:known.points,route:known.routes,topic:known.topics,area:known.areas})[kind]?.has(id)||known.tours.has(key)
+ }
+ const candidates=selected.flatMap(id=>channels[id]?.points.map(p=>'point:'+p.id)||byInterest.get(id)||[])
+ const pool=candidates.length?candidates:shared
+ const other=pool.filter(key=>key!==daily.key&&!seen(key))
+ const day=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000
+ const next=other.length?destination(other[(day%other.length+other.length)%other.length]):null
+ const reason=selected.map(id=>series[id]||nodes.get(id)?.name).filter(Boolean).join('、')
+ return {daily,next,reason:reason?'按自选兴趣轮换 · '+reason:'未选兴趣，按本机日期轮换公开目录'}
 }
 
 const $=id=>document.getElementById(id)
