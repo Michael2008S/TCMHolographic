@@ -1,3 +1,4 @@
+import {deepseekPanel} from './deepseekPanel.js'
 import {speechPanel} from './neuralVoice.js'
 const $=id=>document.getElementById(id)
 export const local=()=>location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!!document.body.dataset.models
@@ -54,8 +55,9 @@ export function modelPanel(dialog){
    const features=['中文朗读 · '+(window.speechSynthesis?.getVoices().some(v=>v.localService&&/^zh/i.test(v.lang))?'检测到本机音色':'暂未检测到本机音色，可读字幕'),
      '听写 · '+(document.body.dataset.dictation==='mac'?'Mac 本机可用':'取决于浏览器本机听写支持'),
      '语义检索 · '+(document.body.dataset.localModel==='apple'?'Mac 本机':document.body.dataset.localModel==='true'?'本机 Ollama':'使用离线关键词')].join('<br>')
-   if(!local())return dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。便携网页无法读取本机模型目录。</p><p>'+features+'</p>')
+   if(!local())return dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。DeepSeek 密钥仅可在桌面版或本机服务中设置。</p><p>'+features+'</p>')
    dialog('本机 AI',`<h3>当前使用 <span id="activeModel"></span></h3><p>${features}</p>
+   <section id="dsPanel" aria-label="DeepSeek API 设置"></section>
    <section id="speechPanel"></section>
    <h3>Qwen3-0.6B · Q8_0 · 639 MB</h3>
    <p>用于 AI 教师的图谱约束讲解。可从 Hugging Face 的 Qwen 官方仓库下载，或导入同一版 GGUF。仅下载时联网，模型在本机运行。启停时页面会重载，当前对话会结束。</p>
@@ -64,6 +66,7 @@ export function modelPanel(dialog){
    <p id="noRuntime" hidden>未安装推理组件。源码版请在项目目录运行 npm ci --prefix runtime --ignore-scripts 并重启。</p>
    <p>存储位置<br><span id="weightPath"></span></p>
    <details><summary>版本、许可及 SHA-256</summary><p>Qwen3-0.6B-Q8_0.gguf · Apache-2.0<br><a target="_blank" rel="noreferrer" href="https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a">查看官方版本 ↗</a><br><span id="hashText"></span></p></details>`)
+   deepseekPanel($('dsPanel'))
    speechPanel()
    $('modelActions').onclick=e=>{if(e.target.dataset.op)operate(e.target.dataset.op)}
    $('modelFile').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)operate('import',file)}

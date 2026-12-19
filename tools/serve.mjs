@@ -10,8 +10,8 @@ import {manager} from './models.mjs'
 import {speechService} from '../speech/host.mjs'
 import {localName} from './ollama.mjs'
 import {buildInfo} from './build-info.mjs'
-import {planner} from './planner.mjs'
-const plans=planner()
+import {deepseekSettings} from './deepseek-settings.mjs'
+const settings=await deepseekSettings()
 const port=Number(process.env.GUANLUO_PORT||4176)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('GUANLUO_PORT 须为 1 至 65535 的端口号。')
 const address='127.0.0.1:'+port
@@ -34,12 +34,13 @@ const models=await manager({force:process.env.GUANLUO_TEACHER==='1'})
 const speech=await speechService(address,models.token)
 const dictation=native&&await available()
 function page(){
- return raw.replace('<body>','<body data-planners="'+plans.providers.join(',')+'" data-speech="'+(speech.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
-  if(req.url==='/plan'||req.url==='/guide')return plans.handle(req,res,address,models.token)
+  if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
+  if(req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)

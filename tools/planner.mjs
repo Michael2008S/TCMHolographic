@@ -8,7 +8,7 @@ const system='编排三维科普分镜。只输出 JSON 对象，如 {"shots":[{
 async function json(request,url,signal,body,headers={}){
  const response=await request(url,{redirect:'error',signal,method:'POST',
    headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)})
- if(!response.ok){await response.body?.cancel();throw Error('provider')}
+ if(!response.ok){await response.body?.cancel();throw Object.assign(Error('provider'),{status:response.status})}
  return response.json()
 }
 export function planner(env=process.env,request=fetch){
