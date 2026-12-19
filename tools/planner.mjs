@@ -1,3 +1,4 @@
+import {chat as flashChat} from './chat.mjs'
 import {localChat,localName} from './ollama.mjs'
 import {guideSpec,guideText} from '../src/guided.js'
 import {shotSchema,fromSettings} from './shotSchema.mjs'
@@ -44,27 +45,31 @@ export function planner(env=process.env,request=fetch){
    checkedPlan(keys,shots)
    return shots.map(({index,seconds,view,axis})=>({index,seconds,view,axis}))
  }
+ const sleepFlash=providers.includes('deepseek')&&model==='deepseek-flash'
  let busy=false
  async function handle(req,res,address,token){
    res.setHeader('Cache-Control','no-store')
    const reject=status=>{res.writeHead(status);res.end()}
+   const chat=req.url==='/chat'
+   if(chat&&!sleepFlash)return reject(403)
    const len=Number(req.headers['content-length'])
    if(req.method!=='POST'||req.headers.origin!=='http://'+address||req.headers['x-guanluo']!==token||
-      req.headers['content-type']!=='application/json'||!(len>0&&len<=1024))return reject(403)
+      req.headers['content-type']!=='application/json'||!(len>0&&len<=(chat?12288:1024)))return reject(403)
    if(busy)return reject(429)
    busy=true
    const abort=new AbortController()
    res.once('close',()=>abort.abort())
    try{
+     req.setEncoding('utf8')
      let raw=''
      for await(const part of req)raw+=part
-     const job=AbortSignal.any([abort.signal,AbortSignal.timeout(30000)])
+     const job=AbortSignal.any([abort.signal,AbortSignal.timeout(chat?26000:30000)])
      const input=JSON.parse(raw)
-     const result=req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
+     const result=chat?await flashChat(input,run,job):req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
      res.writeHead(200,{'Content-Type':'application/json'})
      res.end(JSON.stringify(result))
    }catch{if(!res.destroyed)reject(502)}
    finally{busy=false}
  }
- return {providers,generate,guide,handle}
+ return {providers,sleepFlash,generate,guide,handle}
 }

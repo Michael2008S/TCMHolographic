@@ -78,7 +78,7 @@ export function quizPanel({study,player,interrupt,voice,live,status,evidence,toa
  function read(force=false){
    const q=current()
    if(live())status(hint())
-   const autoRead=live()||$('autoRead').getAttribute('aria-pressed')==='true'
+   const autoRead=$('autoRead').getAttribute('aria-pressed')==='true'
    if(!force&&(!autoRead||$('silent').checked))return
    const text=!q?'本轮答对'+(queue.length-missed.length)+'题，共'+queue.length+'题。':
      graded()?((options[selection]===q.answer?'答对了。':'正确答案是'+q.answer+'。')+q.explain):

@@ -13,6 +13,11 @@ export async function preview(run,{phone=true,init,setup,url=process.env.PREVIEW
  const tap=s=>phone?p.tap(s):p.click(s),wait=ms=>p.waitForTimeout(ms)
  const shot=name=>p.screenshot({path:'.work/next/'+name+'.png'})
  try{
+   // These previews exercise offline behavior, including against a local URL.
+   if(url&&new URL(url).hostname==='127.0.0.1'){
+     await p.addInitScript(()=>localStorage.setItem('guanluo:flash-chat','off'))
+     await p.route(/\/(?:sleep\/)?chat$/,r=>r.abort())
+   }
    if(init)await p.addInitScript(init)
    if(setup)await setup(p)
    await p.goto(url||new URL('../dist/index.html',import.meta.url).href,{timeout:100000})

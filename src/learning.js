@@ -13,7 +13,9 @@ export const groups=Object.fromEntries(topics.map(id=>{
 export const options={
  focus:['全部专题',...new Set(Object.values(groups))],
  rate:['1','0.8','1.2','1.5'],delay:['3','5','8'],sensitivity:['标准','灵敏','抗干扰'],
- silence:['750','500','1100'],autoResume:[true,false],autoQuiz:[false,true],reviewOnPlay:[false,true],silent:[false,true]
+ silence:['750','500','1100'],autoResume:[true,false],autoQuiz:[false,true],reviewOnPlay:[false,true],
+ // A legacy silent:false was saved even without an explicit choice.
+ captionsOnly:[true,false]
 }
 export const storageKey='guanluo.learning.v1'
 function preferences(raw){

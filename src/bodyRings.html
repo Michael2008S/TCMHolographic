@@ -1,0 +1,33 @@
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="20" cy="20" rx="17" ry="18"/><ellipse cx="19" cy="21" rx="13" ry="14"/><ellipse cx="18" cy="21" rx="9" ry="10"/><circle cx="17" cy="22" r="5"/></g></svg>观络</div>
+ <h1>我的身体年轮</h1>
+ <div class="switch"><button id="mine" aria-pressed="true">我的记录</button><button id="demo" aria-pressed="false">体验示例</button></div>
+</header>
+<nav id="tabs" aria-label="地图图层"></nav>
+<div id="notice" role="status" hidden></div>
+<div class="layout">
+ <section class="map">
+   <div id="viewer">
+    <div class="rings"></div>
+    <canvas aria-label="三维人体。点击体表，拖动旋转，也可用面板选择部位"></canvas>
+    <div class="overlay"></div>
+    <div class="corner"><b id="source"></b><small id="legend"></small></div>
+    <div class="angles"><button id="front">正面</button><button id="back">背面</button></div>
+    <p id="fallback" hidden>此设备无法显示三维人体。仍可从列表选择部位和回顾记录。</p>
+    <div id="tip"></div>
+   </div>
+   <div id="timeline">
+     <div class="between"><strong id="rangeTitle"></strong><small id="rangeInfo"></small></div>
+     <input id="range" type="range" min="0" max="4" value="2" step="1" aria-label="按感受开始日期筛选">
+     <div class="between" id="ticks"></div>
+   </div>
+ </section>
+ <article id="panel" tabindex="-1"></article>
+</div>
+<footer><span>本机记录　·　自述仅供个人回顾　·　未接入设备测量或医学检查</span>
+<details><summary>隐私与模型来源</summary>
+<p>仅本次记录保存在页面内存，刷新即清除。保存到档案的记录和关注保留在当前浏览器，未加密。清理浏览器数据、移动文件或更换浏览器可能使记录不可用。请使用虚构内容体验。记录不会发给模型，不与观络收藏互通。</p>
+<p>体表源自 MakeHuman base.obj（CC0）。教学内容取自观络图谱，待专业复核。BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 选用 PART-OF、IS-A 4.0 的部分网格，经简化、配准、变形、合并及法线重算。来源与许可见 dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html 和 creativecommons.org/licenses/by/4.0/。</p>
+</details></footer>
+</main>

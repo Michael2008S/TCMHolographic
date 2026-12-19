@@ -33,3 +33,14 @@ test('reject unknown voices, out of range speeds, oversized or malformed speech'
    assert.equal(validSpeech({...input,...override}),false)
  }
 })
+
+import {compactPauses} from '../src/neuralVoice.js'
+test('睡眠讲解只缩短过长的低音量间隙，保留短停顿、首尾及辅音',()=>{
+ const pcm=new Float32Array(1300)
+ pcm[40]=.1;pcm[290]=.01;pcm[1100]=-.2
+ const clipped=compactPauses(pcm.slice(),1000)
+ assert.equal(clipped.length,730)
+ assert.deepEqual(clipped.slice(0,300),pcm.slice(0,300))
+ assert.deepEqual(clipped.slice(-200),pcm.slice(-200))
+ assert.deepEqual(compactPauses(clipped.slice(),1000),clipped)
+})

@@ -16,6 +16,7 @@ import {readings,edition,readingLink} from '../src/readings.js'
 import {production} from '../src/sceneryNotes.js'
 import {stops} from '../src/inscriptions.js'
 import {hours,hourReading} from '../src/hours.js'
+import {sleepShots} from '../src/sleepCourse.js'
 import {circadian} from '../src/circadian.js'
 import {terms,calendarSource,positionSource} from '../src/solarTerms.js'
 import {tours} from '../src/seasonTours.js'
@@ -92,6 +93,11 @@ export function reviewCatalog(record,digest){
      [ref(edition.book+' · '+text.heading,readingLink(text)),ref(card.source.name,card.source.url)],true,
      [['原句',text.line],['白话',text.plain],['分栏说明','摘句写循行，时辰配属与现代节律各有不同的来源。']])
  })
+ for(const [id,s] of Object.entries(sleepShots)){
+   const refs=s.source?[ref(s.source.name,s.source.url),bp]:[bp]
+   extra('sleep/'+id,s.title,s.lines.join(''),'rights medical spatial',[],refs,true,
+     [['资料类型',s.kind],['人体参照',s.ids.join('、')],['可插问',s.questions.join(' / ')]])
+ }
  for(const t of terms)extra('term/'+t.longitude,t.name+' · '+t.title,t.prompt,'medical spatial',[],
    [ref('香港天文台 · 二十四节气',calendarSource),ref('美国海军天文台 · 近似太阳位置',positionSource),bp],true,
    [['黄经',t.longitude+'°'],['景物',t.poem],['观察图层',t.ids.join('、')]])

@@ -170,5 +170,15 @@ export function liveSession({status,interrupt,submit,speaking,spoken,closed,miss
      stop(e.name==='NotAllowedError'?'未获得麦克风权限，仍可打字提问':'无法启动实时听写，请使用单次听写')
    }
  }
- return {open,stop,discard}
+ // Transfer an already authorized live conversation without reopening the
+ // microphone or racing the server's single WebSocket limit.
+ function handoff(next){
+   if(ended)return false
+   discard()
+   closed('')
+   ;({status,interrupt,submit,missed,closed}=next)
+   status('本机聆听中 · 可直接插问')
+   return true
+ }
+ return {open,stop,discard,handoff}
 }

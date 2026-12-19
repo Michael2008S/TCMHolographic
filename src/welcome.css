@@ -148,3 +148,9 @@ body.easyView #surface{inset:0}
  #easyCard p{font-size:17px;line-height:1.5}
  #easyView .easyTools button{font-size:14px;padding-inline:6px}
 }
+
+.observationEntry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.observationEntry button{flex:1;justify-content:center;min-height:38px;padding:4px;color:var(--jade);font-size:14px;border-radius:12px;border:1px solid var(--line)}
+.observationEntry #openObservation{grid-column:1/-1}
+.observationEntry button:hover{border-color:currentColor}
+body.observing #discover .welcome{visibility:hidden;pointer-events:none}

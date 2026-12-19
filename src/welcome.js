@@ -11,8 +11,9 @@ export function welcomePanel(regions,icon){
    <details id="regionList"><summary>${icon('focus',18)}探索人体</summary>
    <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div></details>
    <button id="beginWalk" hidden>${icon('meridian',18)}跟我漫游<span>初次探索 · 4 步 ${icon('arrow',16)}</span></button>
-   <button id="startAsk" aria-haspopup="dialog" title="本机图谱问答，生成模型可选">${icon('sparkle',17)}问问 AI</button>
+   <button id="startAsk" aria-haspopup="dialog" title="图谱问答与 DeepSeek Flash 对话">${icon('sparkle',17)}问问 AI</button>
  </div>
+ <div class="observationEntry"><button id="openObservation">今日观察</button><button id="openRings">身体年轮</button><button id="openWeek">七天回顾</button></div>
  <button id="resumeVisit" hidden></button>
  <div id="expertTopics" hidden>${topics.map(([id,name])=>`<button data-topic="${id}">${name}${icon('right',14)}</button>`).join('')}</div>
  <div class="miniDemos"><button id="handPreview" aria-label="30 秒短片，肺经为什么画到两指" aria-haspopup="dialog">${icon('play',13)}手部特写 · 30 秒</button>

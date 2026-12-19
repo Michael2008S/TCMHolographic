@@ -1,7 +1,6 @@
 const {app,BrowserWindow,dialog,shell,session}=require('electron')
 const {fork}=require('node:child_process')
 const {join}=require('node:path')
-const {existsSync}=require('node:fs')
 const {randomBytes}=require('node:crypto')
 const smoke=process.argv.includes('--smoke-test')
 // A test profile must not connect to, close or compete with the user's app.
@@ -29,15 +28,19 @@ function failed(error){
 }
 async function boot(){
  const user=app.getPath('userData')
- if(smoke&&process.env.GUANLUO_SMOKE_GGUF){
-   const fs=require('node:fs')
-   fs.mkdirSync(join(user,'models'),{recursive:true})
-   fs.copyFileSync(process.env.GUANLUO_SMOKE_GGUF,join(user,'models','teacher.gguf'))
+ const env={...process.env,ELECTRON_RUN_AS_NODE:'1',GUANLUO_HOME:join(user,'models'),GUANLUO_PORT:String(port),GUANLUO_SECRET:secret,GUANLUO_TEACHER:'0',GUANLUO_MODEL:''}
+ // Reuse the Mac service's Keychain settings when the desktop has no profile.
+ // Never share user configuration with smoke tests or staged profiles.
+ if(process.platform==='darwin'&&!smoke&&!stage){
+   const {existsSync}=require('node:fs')
+   const shared=join(app.getPath('home'),'.guanluo')
+   if(!existsSync(join(env.GUANLUO_HOME,'deepseek.json'))&&existsSync(join(shared,'deepseek.json')))env.GUANLUO_HOME=shared
  }
- const env={...process.env,ELECTRON_RUN_AS_NODE:'1',GUANLUO_HOME:join(user,'models'),GUANLUO_PORT:String(port),GUANLUO_SECRET:secret,GUANLUO_TEACHER:'0',GUANLUO_MODEL:existsSync(join(service,'.work','match'))?'apple-local':''}
+ // Smoke checks must never inherit a paid cloud account.
+ if(smoke){delete env.DEEPSEEK_API_KEY;delete env.GUANLUO_DEEPSEEK_MODEL}
  delete env.NODE_OPTIONS
  delete env.NODE_PATH
- worker=fork(join(service,'tools','serve.mjs'),[],{env,cwd:user,execArgv:[],windowsHide:true})
+ worker=fork(join(service,'tools','serve.mjs'),['--deepseek-only','--dictation'],{env,cwd:user,execArgv:[],windowsHide:true})
  worker.once('exit',()=>failed(Error('本机服务已退出')))
  await new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>reject(Error('启动超时')),60000)
@@ -82,23 +85,21 @@ async function boot(){
    const $=s=>document.querySelector(s)
    for(let i=0;i<300&&!$('#loading')?.hidden;i++)await new Promise(r=>setTimeout(r,100))
    if(!$('#loading')?.hidden||typeof require!=='undefined')throw Error('三维加载或隔离检查失败')
+   if(!$('#silent').checked||$('#autoRead').getAttribute('aria-pressed')!=='false')throw Error('课堂默认静音检查失败')
+   $('#openPocket').click()
+   $('#pocketQuery').value='你好'
+   $('#pocketForm').requestSubmit()
+   if(!$('#pocketAnswer').textContent.includes('你好，我是观络')||$('#pocketCloud').hidden||$('#teacherCloud').hidden)throw Error('共享问答入口检查失败')
+   $('#pocketClose').click()
    $('#pins [data-region=hand]').click()
    if(!$('.atlasTabs'))throw Error('手部探索失败')
    $('#models').click()
-   for(let i=0;i<100&&!$('[data-op=pick]');i++)await new Promise(r=>setTimeout(r,100))
-   if(!$('[data-op=pick]'))throw Error('本机模型服务不可用')
+   if(document.body.dataset.ai!=='deepseek'||!$('#openObservation')||!$('#openWeek'))throw Error('本地版功能检查失败')
+   const control='#dsKey'
+   for(let i=0;i<100&&!$(control);i++)await new Promise(r=>setTimeout(r,100))
+   if(!$(control))throw Error('AI 设置不可用')
    return 'GUANLUO_READY'
  })()`)
- if(process.env.GUANLUO_SMOKE_GGUF){
-   const mode=await page.executeJavaScript(`(async()=>{
-     const req=async(name,opts)=>await (await fetch(name,{method:'POST',...opts})).json()
-     const status=await req('/models/qwen',{headers:{'X-Guanluo':document.body.dataset.models}})
-     if(status.provider!=='qwen')throw Error(status.error)
-     return (await req('/teach',{headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'甘草归哪些经',previous:[]})})).mode
-   })()`)
-   if(mode!=='generated')throw Error('推理检查失败')
-   console.log('GUANLUO_AI_READY')
- }
  console.log(result)
  stopping=true;worker.kill();app.exit(result==='GUANLUO_READY'?0:1)
 }

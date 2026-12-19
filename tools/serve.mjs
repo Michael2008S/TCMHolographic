@@ -11,11 +11,15 @@ import {speechService} from '../speech/host.mjs'
 import {localName} from './ollama.mjs'
 import {buildInfo} from './build-info.mjs'
 import {deepseekSettings} from './deepseek-settings.mjs'
-const settings=await deepseekSettings()
+import {randomBytes} from 'node:crypto'
+const cloudOnly=process.argv.includes('--deepseek-only')
+// Pass an allowlist even after saving or clearing credentials in the UI.
+const {DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}=process.env
+const settings=await deepseekSettings(undefined,cloudOnly?{DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}:process.env)
 const port=Number(process.env.GUANLUO_PORT||4176)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('GUANLUO_PORT 须为 1 至 65535 的端口号。')
 const address='127.0.0.1:'+port
-const model=process.env.GUANLUO_MODEL?.trim()
+const model=cloudOnly?'':process.env.GUANLUO_MODEL?.trim()
 if(model&&!localName(model))throw Error('请使用本机已安装的本地模型')
 const pageFile=new URL('../dist/index.html',import.meta.url)
 const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'))
@@ -30,19 +34,19 @@ async function refresh(){
 }
 await refresh()
 const native=model==='apple-local'
-const models=await manager({force:process.env.GUANLUO_TEACHER==='1'})
-const speech=await speechService(address,models.token)
-const dictation=native&&await available()
+const models=cloudOnly?{token:randomBytes(24).toString('hex'),provider:'offline'}:await manager({force:process.env.GUANLUO_TEACHER==='1'})
+const speech=cloudOnly?null:await speechService(address,models.token)
+const dictation=(native||process.argv.includes('--dictation'))&&await available()
 function page(){
- return raw.replace('<body>','<body data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
-  if(req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
-  if(req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
-  if(req.url.startsWith('/speech/'))return speech.handle(req,res)
+  if(req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
+  if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
+  if(speech&&req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
   if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&['/teach','/direct'].includes(req.url)))){
     const length=Number(req.headers['content-length'])

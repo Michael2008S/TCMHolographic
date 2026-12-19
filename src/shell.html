@@ -112,10 +112,11 @@
   </div>
   <section id="classroom" hidden>
     <div class="sectionHead"><h2><i data-icon="sparkle"></i><span id="teacherLabel">AI 教师</span></h2><button id="openLearning">学习中心</button><button id="clearClass" title="清空当前对话，保留学习记录">清空</button><button id="exitClass">回到课程 ↗</button></div>
+    <details class="chatSwitch" id="teacherCloud" hidden></details>
     <div id="studio">
       <div id="livePanel" hidden>
         <div class="liveBar"><button id="liveToggle" aria-pressed="false"><i data-icon="mic"></i><span>开启实时对话</span></button><label><input id="autoResume" type="checkbox" checked> 答完续讲</label></div>
-        <div class="liveSignal"><div id="micLevel" hidden aria-hidden="true"><i></i></div><div id="liveStatus" role="status">开启后持续听写，停顿即发送给本机教师。建议戴耳机。</div><button hidden id="barge" title="立即停止讲课或回答，继续聆听">打断</button></div>
+        <div class="liveSignal"><div id="micLevel" hidden aria-hidden="true"><i></i></div><div id="liveStatus" role="status">开启后持续听写，停顿后提交问题。建议戴耳机。</div><button hidden id="barge" title="立即停止讲课或回答，继续聆听">打断</button></div>
       </div>
       <div class="audioTools">
         <button id="autoRead" aria-pressed="false" title="自动朗读问答回复">朗读回答</button>
@@ -126,7 +127,7 @@
       </div>
       <small id="neuralState" role="status" hidden>本机正在合成讲解…</small>
       <div class="program">
-        <div class="programTitle"><strong>自动讲课</strong><button id="startQuiz">随堂测验</button><label><input type="checkbox" id="silent"> 仅字幕</label></div>
+        <div class="programTitle"><strong>自动讲课</strong><button id="startQuiz">随堂测验</button><label><input type="checkbox" id="silent" checked> 仅字幕</label></div>
         <div class="programPick"><select id="lectureList" aria-label="选择专题"></select><button id="lecturePlay">开始讲课</button></div>
         <button id="lastLesson" hidden></button>
         <div id="lectureDeck" hidden>
@@ -146,7 +147,7 @@
     <div id="transcript" role="log" aria-live="polite"></div>
   </section>
   <div id="askBox">
-    <div class="sectionHead"><button id="openPocket"><i data-icon="sparkle"></i>图谱问答</button><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
+    <div class="sectionHead"><button id="openPocket"><i data-icon="sparkle"></i>问问 AI</button><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
     <div id="suggestions"></div>
     <div id="speechHint"><span id="voiceStatus" role="status" hidden></span><button id="cancelMic" hidden>取消听写</button><button id="installSpeech" hidden>安装听写包</button></div>
     <form id="ask"><input type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
@@ -266,16 +267,17 @@
  <div id="cmdList"></div></div>
 </dialog>
 <dialog id="pocket" aria-labelledby="pocketTitle">
- <div class="dialogHead"><h2 id="pocketTitle">图谱问答</h2><button id="pocketExpand" aria-pressed="false" hidden>展开对话</button><button id="pocketClose">关闭</button></div>
+ <div class="dialogHead"><h2 id="pocketTitle">问问 AI</h2><button id="pocketExpand" aria-pressed="false" hidden>展开对话</button><button id="pocketClose">关闭</button></div>
  <div class="pocketBody">
- <p>本机智能检索 · 答案来自待审图谱，仅供科普。请勿输入个人病情。</p>
+ <details class="chatSwitch" id="pocketCloud" hidden></details>
+ <p>你好，我是观络。可以问我经脉、穴位和睡眠知识，也可以说「看看心脏」。仅供科普，请勿输入个人病情。</p>
  <div id="pocketExamples"></div>
  <div id="turns"></div>
  <div id="pocketAnswer" aria-live="polite"></div>
  <div id="pocketRead" hidden></div>
  <div class="pocketControls"><button id="pocketMic">语音输入</button><button id="readReply" hidden>听讲解</button><button id="pocketClear">清除上下文</button></div>
  <div id="pocketStatus" role="status"></div>
- <form id="pocketForm"><input id="pocketQuery" aria-label="向图谱提问" placeholder="输入概念或追问关系" required maxlength="120" autocomplete="off"><button>提问</button></form>
+ <form id="pocketForm"><input id="pocketQuery" aria-label="向图谱提问" placeholder="提问或接着追问…" required maxlength="120" autocomplete="off"><button>提问</button></form>
  </div>
 </dialog>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-icon="close" title="关闭"></button></div><div id="detail"></div></dialog>

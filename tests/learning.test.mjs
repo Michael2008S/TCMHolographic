@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {lectures} from '../src/lectures.js'
 import {bank,byCourse,choices,quizCommand} from '../src/quiz.js'
-import {learning,sectionCount,storageKey} from '../src/learning.js'
+import {learning,sectionCount,storageKey,read} from '../src/learning.js'
 import {edges,sources} from '../src/graph.js'
 import {detector} from '../src/realtime.js'
 
@@ -103,4 +103,13 @@ test('Sensitivity controls speech onset during playback and pause tolerance cont
  assert.deepEqual(replay('灵敏',500),['start','finish'])
  assert.deepEqual(replay('灵敏',1100),['start'])
  assert.deepEqual(replay('抗干扰',500),[])
+})
+
+test('旧版默认保存的朗读状态不自动启用声音，新版保留手动课堂选择',()=>{
+ assert.equal(read().prefs.captionsOnly,true)
+ const prior=read({version:1,prefs:{silent:false,rate:'1.2'}})
+ assert.equal(prior.prefs.captionsOnly,true)
+ assert.equal(prior.prefs.rate,'1.2')
+ prior.prefs.captionsOnly=false
+ assert.equal(read(prior).prefs.captionsOnly,false)
 })

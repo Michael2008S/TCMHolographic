@@ -1,10 +1,11 @@
 import {renderShots,shotSeconds} from './shotEvidence.js'
 import {title} from './storyboard.js'
 import {shotKey,checkedPlan} from './shotOptions.js'
-import {local} from './models.js'
+import {local,cloudOnly} from './models.js'
 
 export function planCard(add,box,base,play){
  const enabled=local()?document.body.dataset.planners?.split(',')||[]:[]
+ const cloud=cloudOnly(),fallback=cloud?'图谱预设分镜':'本机方案'
  let steps=base,job
  const preview=add(box,'small','')
  const sources=add(box,'details','')
@@ -32,7 +33,7 @@ export function planCard(add,box,base,play){
    const keys=base.map(shotKey)
    for(const b of buttons)b.disabled=true
    steps=base;draw()
-   state.textContent=name+' 正在编排，可随时播放本机方案。'
+   state.textContent=name+' 正在编排，可随时播放'+fallback+'。'
    try{
      const response=await fetch('/plan',{method:'POST',headers:{'X-Guanluo':document.body.dataset.models,'Content-Type':'application/json'},
        body:JSON.stringify({provider,keys,consent:true}),signal:controller.signal})
@@ -42,14 +43,18 @@ export function planCard(add,box,base,play){
      steps=checkedPlan(keys,data.shots);draw()
      state.textContent=name+' 已编排，确认分镜后播放。'
    }catch{
-     if(!controller.signal.aborted)state.textContent=name+' 暂不可用或返回内容无效，已保留本机方案。'
+     if(!controller.signal.aborted)state.textContent=name+' 暂不可用或返回内容无效，已保留'+fallback+'。'
    }finally{if(job===controller)cancel()}
  }
- if(!enabled.some(Boolean))return cancel
+ if(!enabled.some(Boolean)){
+   if(cloud)add(box,'small','当前为图谱预设分镜。请在 DeepSeek 设置中配置密钥后重新提问。')
+   return cancel
+ }
  const details=add(box,'details','')
  box.insertBefore(details,sources)
- add(details,'summary','可选模型编排')
- const state=add(details,'small','默认使用本机方案。')
+ details.open=cloud
+ add(details,'summary',cloud?'DeepSeek · 三维分镜':'可选模型编排')
+ const state=add(details,'small','默认使用'+fallback+'。')
  state.setAttribute('role','status')
  if(enabled.includes('ollama')){
    add(details,'small','使用本机 Ollama 已安装的 GGUF 模型，只传候选镜头。')
@@ -59,6 +64,6 @@ export function planCard(add,box,base,play){
    add(details,'small','点击即同意将候选镜头名称和顺序发给 DeepSeek，可能计费。不发送提问原文和聊天记录。')
    buttons.push(add(details,'button','同意并用 DeepSeek 编排',()=>arrange('deepseek','DeepSeek')))
  }
- add(details,'button','恢复本机方案',()=>{cancel();steps=base;draw();state.textContent='已恢复本机方案。'})
+ add(details,'button','恢复'+fallback,()=>{cancel();steps=base;draw();state.textContent='已恢复'+fallback+'。'})
  return cancel
 }

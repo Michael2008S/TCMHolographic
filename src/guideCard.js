@@ -1,4 +1,4 @@
-import {local} from './models.js'
+import {local,cloudOnly} from './models.js'
 import {guideSpec,guideText} from './guided.js'
 import {graphEvidence} from './graphPanel.js'
 
@@ -18,7 +18,7 @@ export function guideCard(parent,refs,{read,stop}){
  try{links=guideSpec(refs).triples}catch{return}
  const card=add(parent,'details','')
  card.className='modelGuide'
- add(card,'summary','可选模型导读 · 逐句看出处')
+ add(card,'summary',cloudOnly()?'DeepSeek 导读 · 逐句看出处':'可选模型导读 · 逐句看出处')
  add(card,'small','只提供下列图谱关系和固定选项。模型选择讲法和回顾题，句子与依据在本机生成。不发送提问、录音和学习记录。')
  add(card,'small',links.map(x=>x.join(' · ')).join(' ｜ '))
  const buttons=[]

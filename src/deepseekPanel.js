@@ -4,7 +4,7 @@ const errors={
  key:'请输入完整的 API Key，密钥中不能有空格。',timeout:'连接超时，请检查网络后重试。',
  provider:'连接或分镜校验失败，请检查网络与模型可用性。',vault:'无法访问系统凭据库，请检查解锁状态和写入权限。Linux 还需安装 secret-tool。'
 }
-export function deepseekPanel(host){
+export function deepseekPanel(host,chat){
  const modal=host.closest('dialog')
  host.innerHTML=`<style>
  #dsPanel{margin:16px 0;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
@@ -22,17 +22,31 @@ export function deepseekPanel(host){
  <small id="dsState">正在读取本机设置…</small>
  <label>API Key<input id="dsKey" type="password" autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="512" placeholder="粘贴 DeepSeek API Key"></label>
  <label>模型<select id="dsModel"><option value="deepseek-flash">Flash · deepseek-flash</option><option value="deepseek-v4-pro">Pro · deepseek-v4-pro</option></select></label>
- <small>测试会向 DeepSeek 发送一次固定的肺部与肺经分镜请求，可能计费。保存无需联网。问答时仍需主动选择云端编排或导读。</small>
+ <small>测试会向 DeepSeek 发送一次固定的肺部与肺经分镜请求，可能计费。保存无需联网。编排与导读需单独授权，问答会向 DeepSeek 发送提问、当前主题、相关资料和最近三轮对话，可能计费。</small>
+ <button type="button" id="dsChat" hidden></button>
  <div class="links"><button id="dsTest">测试连接</button><button id="dsSave">保存到本机</button><button id="dsClear" hidden>删除本机配置</button></div>
  <output role="status" id="dsResult"></output>`
  const $=id=>host.querySelector('#ds'+id)
  const input=$('Key'),model=$('Model'),result=$('Result')
  let state,controller
  function message(text,error=false){result.textContent=text;result.dataset.error=String(error)}
- function update(data){
+ function paintChat(){
+   const button=$('Chat')
+   button.hidden=!chat.remember||document.body.dataset.sleepFlash!=='true'
+   button.setAttribute('aria-pressed',String(chat.active))
+   button.textContent=chat.active?'Flash 对话已开启 · 点击关闭并清空':'Flash 对话已关闭 · 点击开启'
+ }
+ $('Chat').onclick=()=>{
+   chat.toggle(!chat.active)
+   paintChat()
+   message('已同步问问 AI 和 AI 教师。')
+ }
+ function update(data,changed){
    state=data
    const saved=data.source==='device'
    document.body.dataset.planners=data.providers.join(',')
+   chat.configureFlash(data.providers.includes('deepseek')&&data.model==='deepseek-flash',changed)
+   paintChat()
    model.value=data.model
    $('State').textContent=data.locked?'本机凭据暂时无法读取。'+(data.source==='env'?'正在使用环境变量。':''):
      (saved?'已保存在 '+data.storage+' · '+data.model:data.source==='env'?'使用终端环境变量。保存后优先使用本机配置。':'未配置 · 使用 '+data.storage+' 保存')
@@ -57,7 +71,7 @@ export function deepseekPanel(host){
      if(!response.ok)return message(errors[data.error]||'设置请求失败，请刷新页面后再试。',true)
      if(action==='test')return message('连接成功，'+model.value+' 分镜校验通过。测试不会自动保存。')
      input.value=''
-     update(data)
+     update(data,action!=='status')
      if(data.warning)return message('新配置已生效，但旧凭据未能从系统凭据库删除。',true)
      if(action==='clear')message('本机配置已删除。')
      if(action==='save')message('已保存并生效。重新提问即可使用。')

@@ -51,6 +51,7 @@ try{
  assert(samples[0].ended<=samples[1].at)
  assert(samples[1].ended-samples[1].at<samples[1].seconds*1000)
  await page.selectOption('#speaker','guanluo-kokoro-60')
+ await page.uncheck('#silent')
  await page.selectOption('#lectureList','LU')
  await click('lecturePlay')
  await wait(()=>!document.querySelector('#neuralState').hidden)

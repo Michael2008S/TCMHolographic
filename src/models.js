@@ -2,7 +2,17 @@ import {deepseekPanel} from './deepseekPanel.js'
 import {speechPanel} from './neuralVoice.js'
 const $=id=>document.getElementById(id)
 export const local=()=>location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!!document.body.dataset.models
-export function modelPanel(dialog){
+export const cloudOnly=()=>local()&&document.body.dataset.ai==='deepseek'
+export function modelPanel(dialog,chat){
+ if(cloudOnly()){
+   $('models').textContent='DeepSeek'
+   $('models').onclick=()=>{
+     dialog('DeepSeek 设置',`<p>DeepSeek 可编排三维分镜和图谱导读。配置 Flash 后默认开启共享对话。可在下方关闭，重启后保留选择。无密钥或请求失败时仍可浏览图谱，不启用本地推理。</p>
+       <section id="dsPanel" aria-label="DeepSeek API 设置"></section>`)
+     deepseekPanel($('dsPanel'),chat)
+   }
+   return
+ }
  let timer,upload
  const call=async(name,file)=>{
    const response=await fetch('/models/'+name,{method:'POST',headers:{'X-Guanluo':document.body.dataset.models,...(file?{'Content-Type':'application/octet-stream'}:{})},body:file,signal:file?upload.signal:undefined})
@@ -66,7 +76,7 @@ export function modelPanel(dialog){
    <p id="noRuntime" hidden>未安装推理组件。源码版请在项目目录运行 npm ci --prefix runtime --ignore-scripts 并重启。</p>
    <p>存储位置<br><span id="weightPath"></span></p>
    <details><summary>版本、许可及 SHA-256</summary><p>Qwen3-0.6B-Q8_0.gguf · Apache-2.0<br><a target="_blank" rel="noreferrer" href="https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a">查看官方版本 ↗</a><br><span id="hashText"></span></p></details>`)
-   deepseekPanel($('dsPanel'))
+   deepseekPanel($('dsPanel'),chat)
    speechPanel()
    $('modelActions').onclick=e=>{if(e.target.dataset.op)operate(e.target.dataset.op)}
    $('modelFile').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)operate('import',file)}

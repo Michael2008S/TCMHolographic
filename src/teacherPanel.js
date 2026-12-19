@@ -1,7 +1,9 @@
+import {greeting,guard,notices,welcome,views} from './chatKnowledge.js'
+import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {guideCard} from './guideCard.js'
 import {choices} from './director.js'
-import {local} from './models.js'
+import {local,cloudOnly} from './models.js'
 import {liveSession} from './realtime.js'
 import {initVoice} from './voice.js'
 import {lecturePlayer} from './lecturePlayer.js'
@@ -18,7 +20,12 @@ function button(label,fn){
  b.textContent=label;b.onclick=fn
  return b
 }
-export function initTeacher({conversation,onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
+export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
+ chat.bind('teacher',()=>$('models').click())
+ chat.subscribe((on,clear)=>{
+   if(clear){cancel();voice.stop();context=[];log.replaceChildren()}
+   if(active&&cloudOnly()&&!log.children.length)intro()
+ })
  const enabled=document.body.dataset.teacher==='qwen'&&local()
  const log=$('transcript'),toggle=$('teacherBtn')
  let active=false,following=false,context=[],abort=null,cancelGuide
@@ -139,7 +146,7 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
        $('talk').hidden=false
        $('barge').hidden=$('micLevel').hidden=true
        $('query').placeholder='提问或点麦克风本机听写…'
-       liveStatus(reason||'开启后持续听写，停顿即发送给本机教师。建议戴耳机。')
+       liveStatus(reason||'开启后持续听写，停顿后提交问题。建议戴耳机。')
      }
    })
    live.open()
@@ -176,7 +183,10 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
  $('autoRead').onclick=()=>{
    const on=$('autoRead').getAttribute('aria-pressed')!=='true'
    $('autoRead').setAttribute('aria-pressed',String(on))
-   if(!on&&!$('transcript').hidden&&!live)voice.stop()
+   if(!on){
+     restoreAnswer=null
+     if(!player.running&&voice.speaking){voice.stop();answerEnded()}
+   }
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
  window.addEventListener('pagehide',leave)
@@ -203,10 +213,14 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
  function reset(){
    stopLive();quiz.clear();player.stop();cancel()
    context=[];log.replaceChildren()
-   message(enabled?'本机 Qwen3 · 图谱约束生成':'离线资料模式 · 未启用生成模型','modelNote')
+   intro()
+ }
+ function intro(){
+   message(cloudOnly()?'观络 · 图谱课堂':enabled?'本机 Qwen3 · 图谱约束生成':'离线资料模式 · 未启用生成模型','modelNote')
    message(liveAvailable?'开启实时对话后，可直接说话打断老师。说“暂停讲课”“继续讲课”或“下一节”控制播放。单次听写仍需核对后发送。':'选择专题开始讲课，或点麦克风单次听写。核对文字后发送。实时对话需要开启 Mac 本机教师服务和中文听写。','welcome')
    message('先说“看看心脏”，再问“它旁边是什么”，说“回到刚才”恢复视角。也可说“演示肺经”“暂停演示”或“继续循行”。','welcome')
-   if(!enabled)message('本页使用离线讲稿。启动本机 AI 教师服务可启用生成讲解。','welcome')
+   if(cloudOnly())message('Flash 对话开启时，可以接着问其他入口聊过的话题。','welcome')
+   else if(!enabled)message('本页使用离线讲稿。启动本机 AI 教师服务可启用生成讲解。','welcome')
    prompts()
  }
  function cancel(){
@@ -222,7 +236,7 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
    cancel();active=false
    $('classroom').hidden=true;$('info').hidden=false
    toggle.setAttribute('aria-pressed','false')
-   $('query').placeholder='输入穴名或提问…'
+   $('query').placeholder=chat.active?'输入穴名或问 Flash…':'输入穴名或提问…'
    $('examples').hidden=false
    document.body.classList.remove('teaching')
    onExit()
@@ -234,7 +248,7 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
    $('classroom').hidden=false;$('info').hidden=true
    voice.warm()
    toggle.setAttribute('aria-pressed','true')
-   $('teacherLabel').textContent=enabled?'AI 教师':'图谱导读'
+   $('teacherLabel').textContent=enabled||cloudOnly()?'AI 教师':'图谱导读'
    $('query').placeholder=document.body.dataset.dictation==='mac'?'提问或点麦克风本机听写…':'提问或继续上一课…'
    $('examples').hidden=true
    if(!log.children.length)reset()
@@ -248,9 +262,17 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
  function render(reply,fromVoice){
    const box=message('','reply')
    const label=document.createElement('small')
-   label.textContent=reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
+   label.textContent=reply.flash?.atlas?'图谱查表 · 未调用云端':reply.flash?'DeepSeek Flash · 待复核':reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
    const body=document.createElement('p');body.textContent=reply.text
    box.append(label,body)
+   if(reply.flash){
+     appendSources(box,reply.flash)
+     const view=views[reply.flash.scene]
+     if(view){
+       following=true
+       try{showChat(view)}finally{following=false}
+     }
+   }
    if(reply.source){
      const note=document.createElement('small')
      note.textContent=reply.source
@@ -287,10 +309,13 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
      if(study.stats().wrong)row.append(button('复习错题',()=>quiz.start(null)))
      row.append(button('学习中心',center.open))
    }
+   const readAloud=$('autoRead').getAttribute('aria-pressed')==='true'
    if(fromVoice&&live&&!document.hidden){
-     liveStatus('老师正在回答 · 可直接打断')
-     voice.speak(reply.text,{done:answerEnded})
-   }else if($('autoRead').getAttribute('aria-pressed')==='true'&&!document.hidden)voice.speak(reply.text)
+     if(readAloud){
+       liveStatus('老师正在回答 · 可直接打断')
+       voice.speak(reply.text,{done:answerEnded})
+     }else answerEnded()
+   }else if(readAloud&&!document.hidden)voice.speak(reply.text)
    prompts(reply.quiz)
    while(log.children.length>26)log.children[2].remove()
    log.scrollTop=log.scrollHeight
@@ -337,6 +362,11 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
    cancel()
    if(!fromVoice){disarm();live?.discard()}
    restoreAnswer=null;lastMiss=0
+   if(greeting(q)||['private','urgent'].includes(guard(q))){
+     player.conversation();voice.stop()
+     render({mode:'notice',ids:[],text:greeting(q)?welcome:notices[guard(q)]},fromVoice)
+     return
+   }
    const explanation=quiz.explain(q)
    if(quiz.handle(q)||planCommand(q,fromVoice))return
    if(explanation){
@@ -402,18 +432,22 @@ export function initTeacher({conversation,onDirect,rememberRoute,onView,onEviden
    if(!player.running)rememberRoute()
    player.conversation()
    voice.stop();voice.stopMic()
+   const cloud=chat.active&&!/^(考考我|出题|小测|公布答案|查看答案|答案|看依据)$/.test(normalizeVoice(q))
+   const reason=cloud&&guard(q)
+   if(reason){render({mode:'notice',ids:[],text:notices[reason]},fromVoice);return}
    message(q,'student')
    const request=abort=new AbortController()
    if(fromVoice)liveStatus('正在准备回答 · 可直接打断')
-   const waiting=message('正在根据图谱生成讲解…','waiting')
+   const waiting=message(cloud?'Flash 正在查阅图谱…':'正在根据图谱生成讲解…','waiting')
    waiting.append(button('取消',interrupt))
-   const result=await generate(q,context,request)
+   const answer=cloud?await chat.ask('teacher',q,request.signal):null
+   const result=answer?{mode:'notice',ids:[],text:answer.notice||answer.lines.join(''),flash:answer.lines?answer:null}:await generate(q,context,request)
    if(abort!==request)return
    abort=null;waiting.remove();$('query').disabled=false
    render(result,fromVoice)
  }
  toggle.onclick=()=>active?close():open()
  $('exitClass').onclick=close
- $('clearClass').onclick=()=>{conversation.clear();reset()}
+ $('clearClass').onclick=()=>{chat.clear();conversation.clear();reset()}
  return {study,voice,ask,close,interrupt:leave,stopMic:voice.stopMic,get active(){return active},get following(){return following}}
 }

@@ -6,7 +6,15 @@ export const speakers=[
 async function request(action,data,signal){
  const headers={'X-Guanluo':document.body.dataset.models}
  if(data)headers['Content-Type']='application/json'
- const res=await fetch('/speech/'+action,{method:'POST',headers,signal,body:data?JSON.stringify(data):undefined})
+ const send=()=>fetch('/speech/'+action,{method:'POST',headers,signal,body:data?JSON.stringify(data):undefined})
+ let res=await send()
+ // A cancelled prefetch may still occupy the single local worker briefly.
+ for(const wait of [90,180,350,550,850,1200,1500]){
+   if(action!=='speak'||res.status!==409)break
+   await new Promise(resolve=>setTimeout(resolve,wait))
+   signal.throwIfAborted()
+   res=await send()
+ }
  if(!res.ok)throw Error('语音服务不可用')
  return res
 }
@@ -17,6 +25,30 @@ export function openingParts(phrase){
  const match=/^[^，；：。！？、]{6,14}[，；：](?=.{5,})/u.exec(phrase.text)
  if(!match)return [phrase]
  return [{...phrase,text:match[0]},{...phrase,text:phrase.text.slice(match[0].length)}]
+}
+// A comma can introduce nearly a second of silence in Mandarin Kokoro.
+// Remove only the middle of a long quiet run, retaining both consonant edges.
+export function compactPauses(samples,rate){
+ const block=Math.round(rate*.01)
+ let start=0,write=0
+ for(let i=0;i<samples.length;i+=block){
+   let quiet=true
+   for(let k=i;k<Math.min(i+block,samples.length);k++){
+     if(Math.abs(samples[k])>.0015){quiet=false;break}
+   }
+   if(quiet)continue
+   if(i-start>block*35){
+     samples.copyWithin(write,start,start+block*11)
+     write+=block*11
+     start=i-block*12
+   }
+   const end=Math.min(i+block,samples.length)
+   samples.copyWithin(write,start,end)
+   write+=end-start
+   start=end
+ }
+ samples.copyWithin(write,start)
+ return samples.subarray(0,write+samples.length-start)
 }
 export function neuralReader(){
  let context,source,controller,next
@@ -40,13 +72,20 @@ export function neuralReader(){
    const current=controller=new AbortController()
    const signal=current.signal
    let first=true
-   async function render({text,rate}){
-     const key=JSON.stringify([sid,rate,text])
+   async function render({text,rate,whole}){
+     const key=JSON.stringify([sid,rate,text,whole])
      if(cache.has(key))return cache.get(key)
      const response=await request('speak',{sid,text,speed:rate},AbortSignal.any([signal,AbortSignal.timeout(48000)]))
      const bytes=await response.arrayBuffer()
      signal.throwIfAborted()
-     const audio=await context.decodeAudioData(bytes)
+     let audio=await context.decodeAudioData(bytes)
+     if(whole&&audio.numberOfChannels===1){
+       const pcm=compactPauses(audio.getChannelData(0),audio.sampleRate)
+       if(pcm.length<audio.length){
+         audio=context.createBuffer(1,pcm.length,audio.sampleRate)
+         audio.copyToChannel(pcm,0)
+       }
+     }
      signal.throwIfAborted()
      if(cache.size>=8)cache.delete(cache.keys().next().value)
      cache.set(key,audio)
@@ -73,7 +112,7 @@ export function neuralReader(){
      next=following?render(following).catch(()=>null):null
    }
    return (phrase,following,started,finished)=>{
-     const [head,tail]=first?openingParts(phrase):[phrase]
+     const [head,tail]=first&&!phrase.whole?openingParts(phrase):[phrase]
      first=false
      if(!tail)return play(head,following,started,finished)
      return new Promise((resolve,reject)=>{

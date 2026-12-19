@@ -51,11 +51,13 @@ export function initVoice({interrupt,toast}){
  function load(){
    voices=localVoices(synth?.getVoices()||[])
    if(local()&&document.body.dataset.speech==='kokoro'&&window.AudioContext)voices.unshift(...speakers)
-   menu.replaceChildren(...voices.map(v=>new Option(v.name,v.voiceURI)))
-   if(!voices.length)menu.add(new Option('无本机中文音色',''))
-   if(voices.some(v=>v.voiceURI===preferred))menu.value=preferred
-   menu.disabled=!voices.length
-   $('voicePreview').disabled=!voices.length
+   // Keep the main teacher on system voices in DeepSeek-only mode.
+   const general=document.body.dataset.ai==='deepseek'?voices.filter(v=>v.sid===undefined):voices
+   menu.replaceChildren(...general.map(v=>new Option(v.name,v.voiceURI)))
+   if(!general.length)menu.add(new Option('无本机中文音色',''))
+   if(general.some(v=>v.voiceURI===preferred))menu.value=preferred
+   menu.disabled=!general.length
+   $('voicePreview').disabled=!general.length
  }
  load()
  document.addEventListener('speechchange',load)

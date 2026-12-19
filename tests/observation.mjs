@@ -1,0 +1,43 @@
+import {mkdir} from 'node:fs/promises'
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+await mkdir('.work',{recursive:true})
+const errors=[]
+const b=await chromium.launch({channel:'chrome',args:['--mute-audio','--enable-unsafe-swiftshader']})
+const p=await b.newPage({offline:true,viewport:{width:1390,height:850}})
+p.setDefaultTimeout(4800)
+p.on('pageerror',e=>errors.push(e.message))
+const click=a=>p.click('[data-do="'+a+'"]')
+const shot=a=>p.screenshot({path:'.work/stage-'+a+'.jpg',quality:68})
+const wait=ms=>p.waitForTimeout(ms)
+try{
+await p.goto(pathToFileURL('dist/index.html').href,{timeout:30000})
+await p.waitForSelector('#loading',{state:'hidden',timeout:30000});await wait(800);await shot('home');await p.click('#openObservation')
+await click('ask');await p.fill('#pocketQuery','午时对应心经，能解释中午犯困吗？');await p.click('#pocketForm button')
+await wait(1300);await shot('topic');await click('compare')
+assert.match(await p.innerText('#dualColumns'),/下出腋下/)
+await p.click('#close');await p.getByText('考考自己',{exact:false}).first().click();await click('path');assert.match(await p.locator('#quizAnswer').innerText(),/答对/);await click('week')
+await click('start');await click('rate1');await click('sample');await click('real');await click('map');await wait(1400)
+const f=p.locator('#ringsRoot');await f.locator('#demo').click();await wait(900);await shot('rings')
+console.log('年轮', (await f.locator('#panel').innerText()).slice(0,120))
+await f.locator('#mine').click()
+const pin=await f.locator('[aria-label="肩颈"]').boundingBox()
+await p.mouse.click(pin.x+pin.width/2,pin.y+pin.height/2)
+await f.locator('#record').waitFor()
+await f.locator('#feeling').selectOption({label:'紧绷'})
+await f.locator('[data-level="4"]').click()
+await f.locator('[value="archive"]').click()
+await f.locator('.log').waitFor()
+await f.locator('#tabs button').nth(4).click()
+await f.locator('[data-route="0"]').click()
+assert.match(await f.locator('#panel').innerText(),/督脉/)
+await click('return');await click('home');await click('topic1');await wait(1100);console.log('肩颈',await p.innerText('#headline'))
+await click('home');await click('topic2');await wait(950);console.log('消化',await p.innerText('#headline'))
+await click('share');await click('result');await click('home')
+await p.reload({timeout:30000})
+await p.waitForSelector('#loading',{state:'hidden',timeout:16000});await wait(500);await p.click('#openWeek')
+console.log('回顾',await p.locator('.days').innerText());assert.match(await p.locator('.days').innerText(),/有点困/)
+assert.match(await p.locator('#observation section').innerText(),/另有 1 条/)
+assert.deepEqual(errors,[])
+}catch(e){await shot('error');console.log(e.message);process.exitCode=1}finally{await b.close()}

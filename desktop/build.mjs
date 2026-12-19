@@ -2,11 +2,10 @@ import {resolve,join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
-import {cp,mkdir,readFile,writeFile,readdir,rm} from 'node:fs/promises'
+import {cp,mkdir,readFile,writeFile,rm} from 'node:fs/promises'
 import {build,Platform,Arch} from 'electron-builder'
 import {stageService} from '../tools/service-files.mjs'
 import {stageStats} from './stats-build.mjs'
-import {runtime} from './runtime.mjs'
 import {desktopTarget} from './targets.mjs'
 import {signApp} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
@@ -17,13 +16,13 @@ const [os=process.platform,arch=process.arch]=process.argv.slice(2)
 const mac=os==='darwin'
 const appOnly=process.argv.slice(4).includes('--app-only')
 if(appOnly&&(!mac||arch!=='arm64'))throw Error('--app-only 仅用于 M 系列 Mac 的 DMG 打包')
-const {format,platform,voice:voiceNative,artifact}=desktopTarget(os,arch)
+const {format,platform,artifact}=desktopTarget(os,arch)
 const root=resolve('.work/desktop-'+os+'-'+arch),service=join(root,'service'),app=join(root,'app'),output=resolve('release/'+os+'-'+arch)
 const version=deps.dependencies.electron
 const zipName='electron-v'+version+'-'+os+'-'+arch+'.zip'
 const archive=resolve('.work/archives',zipName)
 if(existsSync(archive)&&createHash('sha256').update(await readFile(archive)).digest('hex')!==sums[zipName])throw Error('Electron archive mismatch')
-const modules=await runtime(os,arch)
+
 await rm(root,{recursive:true,force:true})
 await mkdir(app,{recursive:true})
 await mkdir(service,{recursive:true})
@@ -34,28 +33,8 @@ await writeFile(join(app,'package.json'),JSON.stringify(meta))
 await cp('desktop/main.cjs',join(app,'main.cjs'))
 const add=(file,from=file)=>cp(from,join(service,file),{recursive:true,filter:p=>!p.endsWith('.bin')})
 await add('package.json')
-await add('runtime/node_modules',join(modules,'node_modules'))
-// Bundle only the target platform's neural runtime. The user explicitly
-// installs the optional Chinese voice weights into the model directory.
-const voiceDir=join(service,'speech')
-execFileSync(process.execPath,[process.env.npm_execpath,'ci','--prefix',voiceDir,'--os='+os,'--cpu='+arch,'--ignore-scripts','--prefer-offline','--no-fund','--no-audit'],{stdio:'inherit'})
-await readFile(join(voiceDir,'node_modules',voiceNative,'sherpa-onnx.node'))
-let notices=''
-for(const dep of ['sherpa-onnx-node',voiceNative]){
- const info=JSON.parse(await readFile(join(voiceDir,'node_modules',dep,'package.json')))
- notices+=[info.name,info.version,info.license,'https://github.com/k2-fsa/sherpa-onnx'].join(' ')+'\n'
-}
-const lock=JSON.parse(await readFile(join(modules,'package-lock.json')))
-for(const [key,dep] of Object.entries(lock.packages)){
- if(!key||!existsSync(join(modules,key)))continue
- const folder=join(modules,key)
- const file=(await readdir(folder)).find(n=>/^licen[cs]e(\.(txt|md))?$/i.test(n))
- notices+=[key,dep.version,dep.license,dep.resolved].join(' ')+'\n'+(file?await readFile(join(folder,file),'utf8'):'')+'\n\n'
-}
-await writeFile(join(service,'RUNTIME-LICENSES.txt'),notices)
-if(mac&&arch===process.arch&&process.platform==='darwin'){
- for(const name of ['match','dictate','graph-vectors.json'])if(existsSync('.work/'+name))await add('.work/'+name)
-}
+// The desktop service uses the system reader and optional macOS dictation.
+if(mac&&arch===process.arch&&process.platform==='darwin'&&existsSync('.work/dictate'))await add('.work/dictate')
 process.env.CSC_IDENTITY_AUTO_DISCOVERY='false'
 const target={mac:Platform.MAC,win:Platform.WINDOWS,linux:Platform.LINUX}[platform]
 const config={

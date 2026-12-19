@@ -340,7 +340,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
   }
   function restorePose(state){
-    setPulse(true)
+    setPulse(state.paused??true)
     pulseTime=state.time
     if(rate!==state.rate)slow.click()
     for(const [id,key] of [['airToggle','breathing'],['beatToggle','beating']]){
@@ -796,6 +796,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     return {
       geometry:body.geometry,lung:paths[0].userData.samples,marks:points.map(p=>node(p.nodes[0]).position.toArray()),
       parts:organs.parts,
+      async geometryFor(id){
+        if(!organs.parts[id].geometry.index)await organs.load([id])
+        return organs.parts[id].geometry
+      },
       journey:id=>id==='LU'?{progress:lungProgress,sample:(t,v)=>{lungTracks[0](t,v);return true}}:
         {progress:traces[id].progress,sample:traces[id].tracks[0]}
     }

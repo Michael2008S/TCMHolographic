@@ -1,3 +1,5 @@
+import {atlasFact,greeting,guard,topicText} from './chatKnowledge.js'
+import {dialogue} from './dialogue.js'
 import {pointLayers} from './point-layers.js'
 import {regionAt} from './surface.js'
 import {openDetail} from './local-detail.js'
@@ -6,7 +8,7 @@ import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
-import {local,modelPanel} from './models.js'
+import {local,modelPanel,cloudOnly} from './models.js'
 import {lectureFor} from './lectures.js'
 import {formulas,studyQuery} from './study.js'
 import {formulaState,formulaView,pathState,pathView,practiceView,studyEvidence} from './studyPanel.js'
@@ -44,6 +46,7 @@ import {sceneBasis,addReview,shotReviewKey} from './reviewPanel.js'
 import {setupEasy} from './easyView.js'
 import {topicBook} from './topicBook.js'
 import {renderShots} from './shotEvidence.js'
+import {setupObservation} from './observation.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
 import {snapshotLayers} from './viewState.js'
@@ -1017,7 +1020,21 @@ const conversation=sceneConversation({
     }
   }
 })
+const chat=dialogue(()=>{
+  if(card.action==='route')return 'atlas-'+(point==null?route.id:route.points[point]?.id)
+  if(card.action==='anatomy'&&layers.selected.length===1)return 'atlas-'+layers.selected[0]
+  return 'none'
+})
+function showChat(view){
+  if(!visual||!view)return
+  conversation.remember()
+  guide.stop();setPlaying(false)
+  layers.xray=null;layers.mix=false
+  if(view.target)openConcept(view.target)
+  else {dissect([...view.ids]);visual.portrait(view.view)}
+}
 const tutor=initTeacher({
+  chat,showChat,
   toast,conversation,
   rememberRoute,
   onDirect(cmd){
@@ -1131,13 +1148,14 @@ const tutor=initTeacher({
   onExit(){savedRoute=null;showContent();sync()},
   onEnter(){walks.leave();landing.leave();generation++;$('dialog').close();sync()}
 })
-async function ask(raw){
+async function ask(raw,manual=false){
   const q=raw.trim()
   if(!q)return
   tutor.stopMic()
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  if(!showcase.active&&observation.handle(q))return
   if(!showcase.active&&conversation.lecture(q).length)return pocket.explain(q)
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){
@@ -1151,14 +1169,22 @@ async function ask(raw){
     sheet.reset()
     return
   }
+  // A question typed into the atlas must reach the same conversation as
+  // the modal. Keep navigation shortcuts and preset buttons local.
+  const askAtlas=manual&&cloudOnly()&&!showcase.active
+  if(!showcase.active&&greeting(q))return pocket.explain(q)
+  if(askAtlas&&(chat.active||guard(q)==='private'||guard(q)==='urgent'||atlasFact(q,chat.currentView())))return pocket.explain(q)
   if(/^(?:请|帮我)?(?:播放|演示|看看)?(?:肺经双线|肺经主线和支脉|一条肺经，?为何画到两指)[？?。]?$/.test(q))return preview.open()
   const request=routeIntent(q)
   if(request?.play)return playThrough(request.route.id)
-  const result=parseQuery(q)
+  const result=parseQuery(askAtlas?topicText(q):q)
   const study=studyQuery(normalize(q))
   if(study&&!['safety','distribution'].includes(result.key))return enterStudy(...study)
   const network=graphQuery(q)
-  if(network)return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
+  if(network){
+    if(network.unmatched&&askAtlas)return pocket.explain(q)
+    return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
+  }
   const herbId=herbIn(q)
   if(herbId&&!['safety','distribution'].includes(result.key))return showHerb(herbId)
   if(!['safety','herb','formula','distribution'].includes(result.key)){
@@ -1180,6 +1206,7 @@ async function ask(raw){
     const part=catalog.find(([id,label])=>label===term)
     if(part)return dissect([part[0]])
   }
+  if(askAtlas&&result.key==='unknown')return pocket.explain(q)
   const ticket=++generation
   if(hasModel&&$('ai').checked&&result.key==='unknown'){
     toast('正在匹配本机模型…')
@@ -1203,7 +1230,7 @@ async function ask(raw){
   if(result.key==='formula')return enterStudy('formula','jgt')
   go(result.key,result.point,result.side,q)
 }
-$('ask').onsubmit=e=>{e.preventDefault();ask($('query').value)}
+$('ask').onsubmit=e=>{e.preventDefault();ask($('query').value,true)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')
   if(!b)return
@@ -1439,9 +1466,14 @@ function runPlan(steps,sound=false,paused=false,credit=null){
   savedRoute=null
   showcase.start(steps,{sound,paused,credit})
 }
-const pocket=setupPocket({conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
+const observation=setupObservation({
+ getBody:()=>visual?.mapData(),
+ display:displayShared,
+ pause(){guide.stop();setPlaying(false);stopCycle();tutor.interrupt();tutor.stopMic();showcase.pause(true)}
+})
+const pocket=setupPocket({chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
   enter(subject){
     guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false
@@ -1507,7 +1539,14 @@ setupFinder({
    }
  }
 })
-modelPanel(dialog)
+modelPanel(dialog,chat)
+function showChatMode(on){
+  if(!cloudOnly())return
+  if(!tutor.active)$('query').placeholder=on?'输入穴名或问 Flash…':'输入穴名或提问…'
+  $('models').title=on?'Flash 对话已开启 · 提问可能计费 · 点击管理':'管理 DeepSeek 设置'
+}
+chat.subscribe(showChatMode)
+showChatMode(chat.active)
 function captureVisit(manual){
   if(!visual||tutor.active||!$('proposeBar').hidden)return null
   const viewer=flight.active?flight:preview.active?preview:walks.active?walks.mountain:visual.passage.active?visual.passage:null

@@ -1,3 +1,5 @@
+import {atlasFact,topicText,greeting,guard,notices,welcome,views} from './chatKnowledge.js'
+import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
@@ -32,7 +34,7 @@ function term(s,prior){
 }
 export function answer(raw,prior){
  const intent=routeIntent(raw)
- const q=displayText(raw)
+ const q=topicText(displayText(raw))
  const kind=parseQuery(q).key
  if(kind==='safety'||/怎么办|推荐|能否吃|针法|几毫升|帮我看病|治病/.test(q))return {notice:'这里仅供图谱探索，不能判断个人病情、推荐用药或指导针刺。'}
  if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
@@ -115,7 +117,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({conversation,playPlan,openConcept,explore,graphEvidence,pause}){
+export function setupPocket({chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
@@ -146,7 +148,29 @@ export function setupPocket({conversation,playPlan,openConcept,explore,graphEvid
  new MutationObserver(()=>{
   if(mic.dataset.command==='pocket'&&mic.getAttribute('aria-pressed')==='false')$('pocketMic').textContent='语音输入'
  }).observe(mic,{attributeFilter:['aria-pressed']})
- modal.onclose=()=>{cancelGuide?.(false);guided='';cancelPlan?.();reader.stop();stopMic()}
+ let request
+ function cancelChat(){
+  request?.abort();request=null
+  const pending=out.querySelector('.chatPending')
+  if(pending)pending.textContent='已取消等待。'
+ }
+ chat.bind('pocket',()=>{modal.close();$('models').click()},()=>show(input.value))
+ chat.subscribe((on,reset)=>{
+   if(reset){
+     cancelChat()
+     cancelGuide?.();cancelPlan?.();conversation.clear()
+     turns.replaceChildren();out.replaceChildren();lastQuestion=reply=guided=''
+     prior=null;reader.stop();$('readReply').hidden=true;compact(false);expand.hidden=true
+   }
+ })
+ modal.onclose=()=>{
+  // A delayed close event must not cancel a newer question.
+  if(modal.open)return
+  const cloud=$('pocketCloud')
+  delete cloud.dataset.retry
+  cloud.open=false
+  cancelChat();cancelGuide?.(false);guided='';cancelPlan?.();reader.stop();stopMic()
+ }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMic()})
  const add=(host,tag,label,click)=>{
   const el=document.createElement(tag)
@@ -165,26 +189,77 @@ export function setupPocket({conversation,playPlan,openConcept,explore,graphEvid
    compact(!modal.classList.contains('sceneTalk'))
    modal.scrollTop=0
  }
+ function rememberTurn(){
+  if(!lastQuestion||!reply)return
+  const turn=add(turns,'article','')
+  add(turn,'b',lastQuestion);add(turn,'p',reply)
+  if(turns.childElementCount>7)turns.firstElementChild.remove()
+ }
+ async function talk(q,localReply,result){
+  rememberTurn()
+  delete out.dataset.chatScene;delete out.dataset.chatTitle
+  out.replaceChildren()
+  prior=null;lastQuestion=localReply&&guard(q)?'科普范围提示':q;reply=''
+  input.value='';input.placeholder='接着问，或说「回到刚才」'
+  add(out,'div',lastQuestion).className='questionBubble'
+  compact(false);expand.hidden=true
+  $('readReply').hidden=true
+  if(!localReply&&!result){
+   const job=request=new AbortController()
+   const pending=add(out,'p','Flash 正在查阅图谱… ')
+   pending.className='chatPending'
+   add(pending,'button','取消',cancelChat)
+   pending.scrollIntoView({block:'nearest'})
+   result=await chat.ask('pocket',q,job.signal)
+   if(request!==job||!modal.open)return
+   request=null;pending.remove()
+  }
+  reply=localReply||result.notice||result.lines.join('')
+  if(result?.lines){
+   const view=views[result.scene]
+   add(out,'div',(result.atlas?'图谱查表 · 未调用云端':'DeepSeek Flash · 待复核')+(view?' · '+view.title:'')).className='chatBadge'
+   if(view){showChat(view);compact(true);expand.hidden=false}
+   if(result.atlas&&view?.target)prior=answer(nodes.get(view.target).name)
+  }
+  add(out,'p',reply).className='pocketReply'
+  $('readReply').hidden=false
+  if(result?.lines)appendSources(out,result)
+  if(localReply===welcome||result?.notice){
+    for(const text of ['中府属于哪条经','看看心脏','帮我讲讲睡眠'])add(out,'button',text,()=>show(text))
+  }
+  requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
+ }
  function show(q,prepared){
   if(!q.trim())return
+  const cloud=$('pocketCloud')
+  if(cloud.dataset.retry){delete cloud.dataset.retry;cloud.open=false;cloud.dispatchEvent(new Event('retry'))}
+  cancelChat()
   cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();status.textContent=''
+  if(!prepared&&observation.handle(q)){input.value='';return}
+  if(!prepared&&greeting(q))return talk(q,welcome)
+  if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
+  if(!scene&&chat.active&&!conversation.lecture(q).length){
+    const reason=guard(q)
+    return talk(q,reason?notices[reason]:null)
+  }
   const a=scene?null:respond(q,prior)
+  if(!scene&&!chat.active&&(a.notice||/穴位|经穴/.test(q))){
+    const fact=atlasFact(q,chat.currentView())
+    if(fact)return talk(q,null,fact)
+  }
   const refer=/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))
   const lecture=scene?[]:conversation.lecture(q)
   const plan=scene&&intent?.op!=='select'?[]:lecture.length?lecture:storyboard(q,a?.notice?(refer?prior:null):a)
   const demoOnly=lecture.length>0||a?.notice&&plan.length
-  if(lastQuestion){
-   const turn=add(turns,'article','')
-   add(turn,'b',lastQuestion);add(turn,'p',reply)
-   if(turns.childElementCount>7)turns.firstElementChild.remove()
-  }
+  rememberTurn()
   expand.hidden=!scene
   compact(!!scene)
-  lastQuestion=a?.notice&&!demoOnly?'未匹配或超出图谱范围的问题':q
+  lastQuestion=a?.notice&&!demoOnly&&guard(q)?'科普范围提示':q
   reply=scene?scene.text:demoOnly?'准备好 '+plan.length+' 个镜头。'+plan.map(title).join('，然后')+'。':summary(a)
   $('readReply').hidden=false
+  delete out.dataset.chatScene;delete out.dataset.chatTitle
   out.replaceChildren()
   add(out,'div',lastQuestion).className='questionBubble'
   requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
@@ -208,8 +283,25 @@ export function setupPocket({conversation,playPlan,openConcept,explore,graphEvid
       return
     }
   }
-  if(a.notice){prior=null;add(out,'p',a.notice);return}
+  if(a.notice){
+    prior=null
+    if(!$('pocketCloud').hidden&&!guard(q))add(out,'small','当前使用图谱检索 · Flash 对话未开启')
+    add(out,'p',a.notice)
+    if(!guard(q)&&!$('pocketCloud').hidden){
+      input.value=q
+      add(out,'small','问题已保留。你可以修改后再问，或选择用 Flash 解读。')
+      add(out,'button','用 Flash 回答这个问题',()=>{
+       cloud.dataset.retry='true'
+       cloud.open=true
+       cloud.dispatchEvent(new Event('retry'))
+       cloud.scrollIntoView({block:'start'})
+       modal.scrollTop=0
+      }).id='retryFlash'
+    }
+    return
+  }
   prior=a
+  if(!$('pocketCloud').hidden)add(out,'small','图谱检索 · 未调用云端')
   add(out,'p',reply).className='pocketReply'
   cancelGuide=guideCard(out,a.list.map(e=>e.id),{
     stop(){reader.stop();guided=''},
@@ -234,9 +326,9 @@ export function setupPocket({conversation,playPlan,openConcept,explore,graphEvid
   if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
- for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面'])add($('pocketExamples'),'button',q,()=>show(q))
+ for(const q of ['午时与犯困','先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
+ $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='提问或接着追问…'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
  return {explain(q,reply){

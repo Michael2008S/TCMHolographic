@@ -30,7 +30,7 @@ export function learningPanel({study,leave,jump,practice,reset}){
    b.onclick=()=>jump(id,index,line)
  }
  function sync(){
-   for(const [id,key] of [['voiceRate','rate'],['autoResume','autoResume'],['silent','silent']]){
+   for(const [id,key] of [['voiceRate','rate'],['autoResume','autoResume'],['silent','captionsOnly']]){
      const el=$(id),prop=el.type==='checkbox'?'checked':'value'
      el[prop]=study.prefs[key]
      el.addEventListener('change',()=>study.set(key,el[prop]))
@@ -137,7 +137,7 @@ export function learningPanel({study,leave,jump,practice,reset}){
      reset();study.clear()
      $('voiceRate').value=study.prefs.rate
      $('autoResume').checked=study.prefs.autoResume
-     $('silent').checked=study.prefs.silent
+     $('silent').checked=study.prefs.captionsOnly
      resumeCard();render('path')
    },'danger')
  }

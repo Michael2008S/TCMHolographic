@@ -1,6 +1,6 @@
 {
   "name": "guanluo-atlas",
-  "version": "3.0.0-preview.1",
+  "version": "3.3.0-preview.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,8 +24,11 @@
     "test:classroom": "node tests/classroom.mjs",
     "test:ui": "node tests/browser.mjs",
     "test:time": "node tests/preview-suite.mjs time",
+    "test:flash-default": "node tests/flashDefault.mjs",
+    "test:flash": "node tests/flash.mjs",
     "prestart": "node tools/prepare-start.mjs",
-    "start": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs --deepseek-only",
+    "start:local": "npm run build && node tools/serve.mjs",
     "theme": "node tools/themes.mjs",
     "review": "node tools/review-status.mjs",
     "review:kit": "node tools/build.mjs --review-kit",
