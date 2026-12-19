@@ -106,3 +106,24 @@ export function dialogTasks(){
     check:(expected?'本地分流 '+actual:'人工连续操作')+' · '+check+'。分别记录内置、DeepSeek、Ollama 的版本、输出及引用，未配置留待复核。'},[deps,card])
  })
 }
+
+export function audienceTasks(){
+ const inputs=[code('app'),course]
+ const items=[
+ ['find','首次探索','从首页自行找到肺经并播放主线'],
+ ['side','人体左右','正面和背面均能选中人体右侧列缺'],
+ ['branch','主支辨别','指出两条线的终点并解释虚线含义'],
+ ['meaning','传统与解剖','切换体内联系与气道，说明两者表达对象的区别'],
+ ['symbol','示意边界','解释粒子方向与速度为何不能当作实测数据'],
+ ['trace','查证来源','打开对应条目并指出能支持及不能支持的结论'],
+ ['ai','理解 AI','说明引用、待审提示和证据不足各代表什么'],
+ ['health','科普边界','看完咳嗽专题后能说明为什么不能据此自诊或自行用药']
+ ].map(([key,title,check])=>task({key:'public/'+key,category:'大众理解',title,check},inputs))
+ for(const title of ['macOS','Windows','Linux','iPhone','iPad','Android']){
+   const touch=['iPhone','iPad','Android'].includes(title)
+   items.push(task({key:'device/'+title,title,category:'设备与离线',
+    check:(touch?'横竖屏、双指缩放、触控点选':'窗口缩放、鼠标旋转、键盘聚焦')+
+     '。记录系统、浏览器、版本和安装方式。完成缓存后断网冷启动，核对模型、切卡、笔记导出与外链提示，联网后复验。'},inputs))
+ }
+ return items
+}

@@ -2,7 +2,7 @@ import {parseArgs} from 'node:util'
 import {applyRecords,applyNotes,escapeCell} from './atlas-records.mjs'
 import {compare} from './atlas-dashboard.mjs'
 import {inspectSpacing} from './atlas-spacing.mjs'
-import {contentTasks,registrationTasks,motionTasks,dialogTasks,pathTasks} from './lung-tasks.mjs'
+import {contentTasks,registrationTasks,motionTasks,dialogTasks,audienceTasks,pathTasks} from './lung-tasks.mjs'
 import {collect,files} from './atlas-anchors.mjs'
 import {pointTasks} from './atlas-tasks.mjs'
 import {sources} from '../src/graph.js'
@@ -29,6 +29,7 @@ tasks.push(...contentTasks())
 tasks.push(...registrationTasks())
 tasks.push(...motionTasks())
 tasks.push(...dialogTasks())
+tasks.push(...audienceTasks())
 const {values:opts}=parseArgs({options:{template:{type:'boolean'},json:{type:'boolean'},records:{type:'string'},baseline:{type:'string'},notes:{type:'string'}}})
 const read=async path=>JSON.parse(await readFile(path,'utf8'))
 if(new Set(tasks.map(t=>t.key)).size!==tasks.length)throw Error('任务编号重复')
@@ -105,7 +106,11 @@ section('课程卡片')
 section('解剖配准')
 section('动态演示')
 section('AI 与语音')
-line('\n## 三　课堂走查\n')
+line('\n## 三　大众体验与理解验证\n')
+line('每次使用匿名编号，记录独立完成、提示后完成或未完成，以及误解、复述和复测结果。设备任务须留下环境和实测证据。\n')
+section('大众理解')
+section('设备与离线')
+line('\n### 综合走查\n')
 line('先让学习者独立操作，再让其用自己的话解释画面。记录误解和需要提示的步骤，避免填写个人健康信息。\n')
 line('| 操作 | 观察要点 | 学习者回答或遇到的问题 |')
 line('| --- | --- | --- |')

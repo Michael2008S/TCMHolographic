@@ -60,3 +60,12 @@ test('本地问答与人工连续对话验收分开',()=>{
  assert.match(md,/dialog\/side/)
  assert.ok(tasks.every(t=>t.status==='待复核'))
 })
+
+import {audienceTasks} from '../tools/lung-tasks.mjs'
+test('大众理解与设备实测均须人工记录',()=>{
+ const tasks=audienceTasks()
+ assert.equal(tasks.length,14)
+ assert.equal(tasks.filter(t=>t.category==='设备与离线').length,6)
+ assert.match(md,/device\/iPad/)
+ assert.match(md,/独立完成/)
+})
