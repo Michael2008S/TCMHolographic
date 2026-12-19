@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {unlink} from 'node:fs/promises'
+import {stat,unlink} from 'node:fs/promises'
 import {preview} from './preview.mjs'
 
 const url=new URL('../dist/index.html',import.meta.url).href
@@ -9,7 +9,10 @@ await preview(async({p,phone,viewport})=>{
  const current=p.context().browser()
  if(browser)assert.strictEqual(current,browser)
  else browser=current
- if(firstPage)assert.notStrictEqual(p,firstPage)
+ if(firstPage){
+   assert(firstPage.isClosed())
+   assert.notStrictEqual(p,firstPage)
+ }
  if(firstContext)assert.notStrictEqual(p.context(),firstContext)
  assert.deepEqual(p.viewportSize(),viewport)
  firstPage??=p
@@ -49,5 +52,6 @@ assert.equal(failedRuns,1)
 assert.equal(failedPage.isClosed(),true)
 assert.equal(failedBrowser.isConnected(),false)
 await assert.rejects(preview(async()=>{},[]),/at least one option/)
-await unlink(failureShot).catch(()=>{})
+assert((await stat(failureShot)).size>0)
+await unlink(failureShot)
 console.log('preview reuse lifecycle, isolation and error propagation passed')
