@@ -1,6 +1,7 @@
 import {localSurface} from './surface.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {fitMouth} from './oral-fit.js'
 import {oralModel} from './oral-model.js'
 
 // Local coordinates in model millimetres. Never used by Body raycasts.
@@ -13,7 +14,9 @@ export function openDetail(kind='口腔',source,side='L'){
  modal.querySelector('[data-close]').onclick=()=>modal.close()
  modal.showModal()
  const oral=kind==='口腔'
- const {model,parts,span}=oral?oralModel():localSurface(source,kind,side)
+ const fit=oral&&source?fitMouth(source):null
+ const {model,parts,span}=fit||(oral?oralModel():localSurface(source,kind,side))
+ if(fit)modal.querySelector('p').textContent='口周两点拟合 · 黄点为上牙龈候选，面 '+fit.face+' · 全身坐标（模型毫米） '+fit.candidate.toArray().map(v=>(v*1000).toFixed(2)).join(' / ')+'。仅供模型复核，未替换体表代标。'
  if(!oral){
    modal.querySelector('h2').textContent='局部结构 · '+(side==='R'?'右':'左')+kind
    modal.querySelector('p').textContent='从原始人体网格截取。细分表面用于观察轮廓，边缘为裁切边界。'

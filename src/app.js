@@ -481,7 +481,7 @@ function showContent(){
   if(point!==null){
     const p=points[point]
     html+='<div class="heroRow"><h3>'+p.name+' <em>'+p.id+'</em></h3><button id="focusPoint">'+icon('focus',15)+'聚焦</button></div>'
-    if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'龈交仍用唇部代标。局部口腔示意尚未完成空间配准。':'体表坐标为示意，待复核。')+'</p>'
+    if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'龈交仍用唇部代标。分层视图提供口周拟合后的牙龈候选，待复核。':'体表坐标为示意，待复核。')+'</p>'
     else html+='<p class="desc">'+sideName(side)+'侧'+course.region[point]+' · 肺经第 '+(point+1)+' 穴。'+(point===0?'这是体表首穴。':point===10?'这是体表主线的末穴。':'上接'+points[point-1].name+'，下接'+points[point+1].name+'。')+'</p>'
     const mark=visual?.anchor(point,side)
     const localKind=['GV26','GV27','GV28','CV24'].includes(p.id)?'口腔':mark?.position&&regionAt(...mark.position)
