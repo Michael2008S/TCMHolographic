@@ -1,5 +1,12 @@
 import {openDetail} from '../src/local-detail.js'
-document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openDetail(b.dataset.detail))
+document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.detail==='口腔')return openDetail()
+ const raw=new T.BufferGeometry(),decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
+ raw.setAttribute('position',new T.BufferAttribute(new Float32Array(decode(geometry.positions)),3))
+ raw.setIndex(new T.BufferAttribute(new Uint16Array(decode(geometry.indices)),1))
+ raw.computeVertexNormals()
+ openDetail(b.dataset.detail,raw)
+})
 import {landmarks} from './landmarks.js'
 import {versionPanel} from './model-view.js'
 import {quality,scorecard} from './precision-score.js'

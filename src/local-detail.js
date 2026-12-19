@@ -1,9 +1,10 @@
+import {localSurface} from './surface.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {oralModel} from './oral-model.js'
 
 // Local coordinates in model millimetres. Never used by Body raycasts.
-export function openDetail(kind='口腔'){
+export function openDetail(kind='口腔',source,side='L'){
  const modal=document.createElement('dialog')
  modal.id='localAnatomy'
  modal.style.cssText='background:#11302f;color:#fbf4df;border:1px solid #61867d;border-radius:18px;width:min(94vw,740px);padding:16px;box-sizing:border-box;max-height:94vh'
@@ -11,7 +12,16 @@ export function openDetail(kind='口腔'){
  document.body.append(modal)
  modal.querySelector('[data-close]').onclick=()=>modal.close()
  modal.showModal()
- const {model,parts,span}=oralModel()
+ const oral=kind==='口腔'
+ const {model,parts,span}=oral?oralModel():localSurface(source,kind,side)
+ if(!oral){
+   modal.querySelector('h2').textContent='局部结构 · '+(side==='R'?'右':'左')+kind
+   modal.querySelector('p').textContent='从原始人体网格截取。细分表面用于观察轮廓，边缘为裁切边界。'
+   const swap=document.createElement('button')
+   swap.textContent='查看另一侧'
+   swap.onclick=()=>{modal.close();modal.remove();openDetail(kind,source,side==='R'?'L':'R')}
+   modal.querySelector('[data-reset]').after(swap)
+ }
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,2000)
  const canvas=modal.querySelector('[data-view]')
  const renderer=new T.WebGLRenderer({antialias:true})

@@ -1,3 +1,4 @@
+import {regionAt} from './surface.js'
 import {openDetail} from './local-detail.js'
 import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
@@ -482,7 +483,9 @@ function showContent(){
     html+='<div class="heroRow"><h3>'+p.name+' <em>'+p.id+'</em></h3><button id="focusPoint">'+icon('focus',15)+'聚焦</button></div>'
     if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'龈交仍用唇部代标。局部口腔示意尚未完成空间配准。':'体表坐标为示意，待复核。')+'</p>'
     else html+='<p class="desc">'+sideName(side)+'侧'+course.region[point]+' · 肺经第 '+(point+1)+' 穴。'+(point===0?'这是体表首穴。':point===10?'这是体表主线的末穴。':'上接'+points[point-1].name+'，下接'+points[point+1].name+'。')+'</p>'
-    if(['GV26','GV27','GV28','CV24'].includes(p.id))html+='<button class="underlay" id="localDetail">查看口腔分层</button>'
+    const mark=visual?.anchor(point,side)
+    const localKind=['GV26','GV27','GV28','CV24'].includes(p.id)?'口腔':mark?.position&&regionAt(...mark.position)
+    if(localKind)html+='<button class="underlay" id="localDetail" data-region="'+localKind+'">查看'+localKind+'分层</button>'
     html+='<div class="pointOptions"><button id="swap">'+icon('rotate',15)+'切到'+sideName(side==='L'?'R':'L')+'侧</button><button id="note">'+icon('note',15)+'复核笔记</button>'+btn(extra?route.id:'main','返回概览')+'</div>'
   }else{
     html+='<h3 class="hero">'+card.title+(card.end?arrow+card.end:'')+'</h3><p class="desc">'+card.text+'</p>'
@@ -515,7 +518,7 @@ function showContent(){
   $('info').scrollTop=0
   if(point!==null){
     $('swap').hidden=!!route.midline
-    if($('localDetail'))$('localDetail').onclick=()=>{setPlaying(false);openDetail()}
+    if($('localDetail'))$('localDetail').onclick=()=>{setPlaying(false);openDetail($('localDetail').dataset.region,visual?.detailSource,side)}
     $('focusPoint').onclick=()=>{setPlaying(false);visual?.focusPoint(point,side)}
     $('swap').onclick=()=>{choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)}
     $('note').onclick=openNote

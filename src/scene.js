@@ -10,7 +10,7 @@ import {rhythmicStructure} from './organSurface.js'
 import {rhythm} from './rhythm.js'
 import {herbPhase} from './herbs.js'
 import {createSimulation} from './simulation.js'
-import {refineSurface} from './surface.js'
+import {skinDetail} from './surface.js'
 import {particleStream} from './particles.js'
 import {channels,colors} from './routes.js'
 import {createTraces} from './traces.js'
@@ -47,7 +47,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   control.autoRotateSpeed=1.4;control.zoomSpeed=1.05;control.target.set(0,.35,0)
   const body=node('Body')
   body.material=skin()
-  const surface=new T.Mesh(refineSurface(body.geometry),body.material)
+  const surface=new T.Mesh(skinDetail(body.geometry),body.material)
   scene.add(surface)
   body.visible=false
   const setAnatomy=anatomy(scene,store)
@@ -728,5 +728,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请恢复后重试。')
     return captureLens(renderer,scene,cam,control.target,width,height)
   }
-  return {graphics,lens,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {graphics,lens,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

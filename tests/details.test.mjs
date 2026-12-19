@@ -30,3 +30,21 @@ test('督脉显示曲线保留绑定点并通过加密复测，底图结构变�
  changed.sides[0].line[215][1]+=.01
  assert.equal(lipContour(changed),changed)
 })
+
+import {skinDetail,localSurface} from '../src/surface.js'
+import {BufferGeometry,BufferAttribute} from 'three'
+test('局部细分保留原始坐标，四区双侧均有精细面与源线框',()=>{
+ const b=bodyBuffers(),get=k=>Uint8Array.from(Buffer.from(b[k],'base64')).buffer
+ const source=new BufferGeometry()
+ source.setAttribute('position',new BufferAttribute(new Float32Array(get('positions')),3))
+ source.setIndex(new BufferAttribute(new Uint16Array(get('indices')),1))
+ source.computeVertexNormals()
+ const detail=skinDetail(source)
+ assert.ok(detail.index.count>source.index.count*4)
+ assert.deepEqual(detail.attributes.position.array.slice(0,source.attributes.position.array.length),source.attributes.position.array)
+ for(const name of ['耳廓','手指','足趾','踝部'])for(const side of ['L','R']){
+   const {parts,span}=localSurface(source,name,side)
+   assert.ok(span>0&&span<500)
+   assert.ok(parts.精细表面.geometry.attributes.position.count>parts.原始线框.geometry.attributes.position.count*3)
+ }
+})
