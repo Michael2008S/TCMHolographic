@@ -24,6 +24,10 @@ export async function workbench(report){
  <article id="precision" ${report.precision?'':'hidden'}>
  <h2>空间精度检查</h2><strong id="scanStats"></strong><p id="scanHelp"></p>
  <select id="findings" aria-label="空间预警"></select><button id="locate">定位预警</button><button id="scan">重新检查</button>
+ <div id="autoPanel"><h3>自动修正候选</h3>
+ <p id="autoSummary"></p><select id="autoList" aria-label="候选轨迹"></select>
+ <button id="seeAuto">预览这条轨迹</button><button id="saveAuto">导出全部候选草案</button>
+ <details><summary>保留人工复核的位置</summary><ul id="skipped"></ul></details></div>
  <h3>优先复核区域</h3>
  <p>以预警点为中心，在 35 模型毫米内按距离累加超限倍数，单项上限 3 分。镜像差标出双侧。仅用于安排复核顺序。</p>
  <select id="heatKind" aria-label="热力图类型"><option value="">全部预警</option><option>悬空</option><option>穿模</option><option>急弯</option><option>镜像</option></select>

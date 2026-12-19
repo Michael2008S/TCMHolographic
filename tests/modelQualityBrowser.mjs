@@ -1,0 +1,19 @@
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({offline:true})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e))
+ page.setDefaultTimeout(10000)
+ await page.goto(pathToFileURL('.work/center.html').href)
+ await page.locator('#seeAuto').click()
+ assert.match(await page.locator('#smoothSummary').innerText(),/自动候选/)
+ await page.locator('#applySmooth').click()
+ await page.locator('#close').click()
+ assert.ok(await page.locator('#autoPanel').isHidden())
+ await page.locator('#scan').click()
+ assert.ok(await page.locator('#autoPanel').isVisible())
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

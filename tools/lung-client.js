@@ -1,3 +1,4 @@
+import {proposals} from './precision-proposals.js'
 import {paintHeat,rankFindings} from './precision-heat.js'
 import {mountLayers} from './layer-view.js'
 import {inspect,surfaceIndex,smoothLocal} from './precision.js'
@@ -7,7 +8,8 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
-const {layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+let proposed
+const {plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const locked=tasks.some(t=>t.category==='修改复审')
 if(locked){
  $('draft').hidden=true
@@ -34,6 +36,7 @@ function save(value,name){
 $('records').onclick=()=>save({version:1,modelId,events},'records')
 $('notes').onclick=()=>save({modelId,notes},'notes')
 function dirty(){
+ if(precision){$('autoPanel').hidden=true;proposed=null}
  if(precision)$('scan').textContent='有未检查的修改 · 重新检查'
 }
 function count(){
@@ -127,7 +130,7 @@ function openFinding(f){
    $('sample').value=String(f.at)
    $('sample').onchange()
  }
- $('criteria').prepend(f.kind+' · '+(f.track?f.track+' #'+f.at:f.key)+' · '+Number(f.value.toFixed(3))+(f.kind==='急弯'?'°':' 模型毫米')+'。')
+ if(f.kind!=='候选修正')$('criteria').prepend(f.kind+' · '+(f.track?f.track+' #'+f.at:f.key)+' · '+Number(f.value.toFixed(3))+(f.kind==='急弯'?'°':' 模型毫米')+'。')
 }
 function fillFindings(report){
  heatList(report)
@@ -157,9 +160,33 @@ function getIndex(){
  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
  return nearest??=surfaceIndex(new Float32Array(decode(geometry.positions)),new Uint16Array(decode(geometry.indices)))
 }
+function listPlan(next){
+ proposed=next
+ $('autoPanel').hidden=locked
+ const {groups,after,manual}=next
+ $('autoSummary').textContent=groups.length+' 条轨迹 · '+groups.flatMap(g=>g.samples).length+' 个候选点 · 预计剩余 '+after.issues.length+' 处预警。导出包含当前草案，未经复审不会更新模型。'
+ $('autoList').replaceChildren(...groups.map((g,i)=>new Option(g.track+' · 减少 '+g.fixed+' 处',i)))
+ $('skipped').replaceChildren(...manual.map(f=>{
+   const li=document.createElement('li')
+   li.textContent=[f.kind,f.key||f.track+' #'+f.at,f.reason].join(' · ')
+   return li
+ }))
+ $('seeAuto').disabled=$('saveAuto').disabled=!groups.length
+ $('seeAuto').onclick=()=>{
+   const g=groups[$('autoList').value]
+   openFinding({route:g.route,track:g.track,kind:'候选修正',at:g.samples[0].at,value:0})
+   view?.previewAuto(g)
+ }
+ $('saveAuto').onclick=()=>save({version:1,base,modelId,notes,samples:[...edits.values(),...groups.flatMap(g=>g.samples)]},'suggested')
+}
 if(precision){
+ listPlan(plan)
  fillFindings(precision)
- $('scan').onclick=()=>fillFindings(inspect(paths,anchors,notes,edits,getIndex()))
+ $('scan').onclick=()=>{
+   const report=inspect(paths,anchors,notes,edits,getIndex())
+   listPlan(proposals(paths,anchors,notes,edits,getIndex(),report))
+   fillFindings(report)
+ }
 }
 function viewer(){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.001,12)
@@ -331,7 +358,7 @@ function viewer(){
  function update(){
    showMirror()
    redraw()
-   const p=sample?edits.get(sample.key):anchor&&notes[anchor.key]?.proposed
+   const p=sample?(preview||edits).get(sample.key):anchor&&notes[anchor.key]?.proposed
    next.visible=!!p&&$('compare').value!=='old'
    old.visible=!!(sample||anchor)&&$('compare').value!=='new'
    if(p)next.position.fromArray(samplePosition(p))
@@ -406,7 +433,14 @@ function viewer(){
    $('play').textContent='暂停'
    tick()
  }
- return {stop,show(key){
+ return {stop,previewAuto(group){
+   if(locked||!proposed)return
+   preview=new Map(edits)
+   for(const s of group.samples)preview.set(s.track+'/'+s.at,s)
+   $('applySmooth').disabled=$('cancelSmooth').disabled=false
+   $('smoothSummary').textContent='自动候选预览 · '+group.samples.length+' 点，预计减少 '+group.fixed+' 处预警。'
+   update()
+ },show(key){
    clearPreview();stop();pick(false);resize();$('compare').value='both'
    if(layers){
      $('heatToggle').checked=heatOpen

@@ -1,3 +1,4 @@
+import {proposals} from './precision-proposals.js'
 import {rankFindings} from './precision-heat.js'
 import {inspect,surfaceIndex} from './precision.js'
 import {reviewTracks,bodyBuffers} from './atlas-anchors.mjs'
@@ -9,7 +10,7 @@ import {applyRecords,applyNotes} from './atlas-records.mjs'
 import {compare} from './atlas-dashboard.mjs'
 import {workbench} from './lung-workbench.mjs'
 
-const {values:opts}=parseArgs({options:{edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
+const {values:opts}=parseArgs({options:{suggest:{type:'boolean'},edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
 function generate(file){
  return JSON.parse(execFileSync(process.execPath,['tools/'+file+'.mjs','--json'],{maxBuffer:16*1024*1024}))
 }
@@ -23,6 +24,7 @@ for(const t of lung.tasks){
  }else report.tasks.push(t)
 }
 report.base=base
+if(opts.suggest&&(opts.export||opts.json||opts.draft||opts.notes||opts.records))throw Error('自动草案从原始模型生成，请单独运行 --suggest')
 if(opts.draft&&opts.notes)throw Error('草案已包含位置笔记，请勿重复导入')
 if(opts.draft)attachDraft(report,read(opts.draft))
 if(opts.edit){
@@ -38,6 +40,7 @@ if(!opts.export){
  const notes=Object.fromEntries(report.tasks.filter(t=>t.note?.surface).map(t=>[t.key,{proposed:{position:t.note.surface}}]))
  const edits=new Map(report.samples?.map(s=>[s.track+'/'+s.at,s]))
  report.precision=inspect(reviewTracks(report.anchors),report.anchors,notes,edits,nearest)
+ report.plan=proposals(reviewTracks(report.anchors),report.anchors,notes,edits,nearest,report.precision)
  if(opts.json)report.precision.hotspots=rankFindings(report.precision,report.anchors,notes)
 }
 if(opts.baseline){
@@ -45,7 +48,11 @@ if(opts.baseline){
  if(base.scope!=='center')throw Error('请使用复核中心基线')
  report.diff=compare(report.tasks,base)
 }
-if(opts.export){
+if(opts.suggest){
+ const draft={modelId:report.modelId,base,version:1,notes:{},samples:report.plan.groups.flatMap(g=>g.samples)}
+ attachDraft(report,draft)
+ process.stdout.write(JSON.stringify(draft,null,2))
+}else if(opts.export){
  const {exportModel}=await import('./center-export.mjs')
  exportModel(report,opts.export)
 }else process.stdout.write(opts.json?JSON.stringify(report,null,2):await workbench(report))
