@@ -1,3 +1,4 @@
+import {rankFindings} from './precision-heat.js'
 import {inspect,surfaceIndex} from './precision.js'
 import {reviewTracks,bodyBuffers} from './atlas-anchors.mjs'
 import {attachDraft,base} from './center-draft.mjs'
@@ -37,6 +38,7 @@ if(!opts.export){
  const notes=Object.fromEntries(report.tasks.filter(t=>t.note?.surface).map(t=>[t.key,{proposed:{position:t.note.surface}}]))
  const edits=new Map(report.samples?.map(s=>[s.track+'/'+s.at,s]))
  report.precision=inspect(reviewTracks(report.anchors),report.anchors,notes,edits,nearest)
+ if(opts.json)report.precision.hotspots=rankFindings(report.precision,report.anchors,notes)
 }
 if(opts.baseline){
  const base=read(opts.baseline)

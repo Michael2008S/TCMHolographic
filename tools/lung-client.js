@@ -1,3 +1,4 @@
+import {paintHeat,rankFindings} from './precision-heat.js'
 import {mountLayers} from './layer-view.js'
 import {inspect,surfaceIndex,smoothLocal} from './precision.js'
 import {revisedLine,samplePosition} from './center-line.js'
@@ -32,6 +33,9 @@ function save(value,name){
 }
 $('records').onclick=()=>save({version:1,modelId,events},'records')
 $('notes').onclick=()=>save({modelId,notes},'notes')
+function dirty(){
+ if(precision)$('scan').textContent='有未检查的修改 · 重新检查'
+}
 function count(){
  $('count').textContent='共 '+events.length+' 条意见 · '+Object.keys(notes).length+' 条位置笔记 · '+edits.size+' 个采样点'
 }
@@ -92,6 +96,28 @@ document.querySelectorAll('main details').forEach((row,i)=>{
  }
 })
 const rows=[...document.querySelectorAll('main details')]
+let ranked=[],filtered=[],heatOpen=false
+function heatList(report){
+ ranked=rankFindings(report,anchors,notes)
+ const filter=$('heatKind')
+ filter.onchange=()=>{
+   filtered=ranked.filter(f=>!filter.value||f.kind===filter.value)
+   $('heatRank').replaceChildren(...filtered.map((f,i)=>new Option((i+1)+' · '+f.kind+' · '+(f.key||f.track+' #'+f.at)+' · '+f.score.toFixed(2)+' 分',i)))
+   $('heatOpen').disabled=$('heatBody').disabled=!filtered.length
+ }
+ filter.onchange()
+ function locate(whole){
+   heatOpen=true
+   $('heatToggle').checked=true
+   const f=filtered[$('heatRank').value]
+   if(f.kind==='镜像')$('mirror').checked=true
+   openFinding(f)
+   if(whole)$('reset').click()
+   heatOpen=false
+ }
+ $('heatBody').onclick=()=>locate(true)
+ $('heatOpen').onclick=()=>locate(false)
+}
 function openFinding(f){
  const row=rows[tasks.findIndex(t=>t.key===(f.key||'route-'+f.route))]
  row.querySelector('button').click()
@@ -101,10 +127,12 @@ function openFinding(f){
    $('sample').value=String(f.at)
    $('sample').onchange()
  }
- $('criteria').prepend(f.kind+' · '+f.track+' #'+f.at+' · '+f.value+(f.kind==='急弯'?'°':' 模型毫米')+'。')
+ $('criteria').prepend(f.kind+' · '+(f.track?f.track+' #'+f.at:f.key)+' · '+Number(f.value.toFixed(3))+(f.kind==='急弯'?'°':' 模型毫米')+'。')
 }
 function fillFindings(report){
+ heatList(report)
  const {limits,issues,probes}=report
+ $('scan').textContent='重新检查'
  $('scanStats').textContent=probes+' 个检测位置 · '+['悬空','穿模','急弯'].map(k=>k+' '+issues.filter(f=>f.kind===k).length).join(' · ')
  $('scanHelp').textContent='按原网格最近面的法线估计，中心线向外超过 '+limits.outside+' 或向内超过 '+limits.inside+' 模型毫米，折角大于 '+limits.turn+'° 时预警。按最近采样点和类型保留最大值，凹面和邻近结构处需目视确认。修改后请重新检查。'
  const pairs=report.mirror
@@ -149,7 +177,13 @@ function viewer(){
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd6c7ad,roughness:.88}))
  const sun=new T.DirectionalLight(0xfff4da,2)
  sun.position.set(2,3,4)
- if(layers)mountLayers(layers,scene,body,render)
+ if(layers){
+   mountLayers(layers,scene,body,render)
+   $('heatToggle').onchange=()=>{
+     paintHeat(body,$('heatToggle').checked?filtered:null)
+     render()
+   }
+ }
  scene.add(body,sun,new T.HemisphereLight(0xfaffff,0x91a4b9,1.7))
  function dot(color,r){
    const m=new T.Mesh(new T.SphereGeometry(r,18,12),new T.MeshBasicMaterial({color,depthTest:false,transparent:true}))
@@ -240,6 +274,7 @@ function viewer(){
  }
  $('applySmooth').onclick=()=>{
    if(!preview||locked)return
+   dirty()
    lastBatch=[...preview].filter(([key])=>!edits.has(key))
    for(const [key,item] of lastBatch)edits.set(key,item)
    $('revertSmooth').disabled=false
@@ -247,6 +282,7 @@ function viewer(){
    $('smoothSummary').textContent='已加入草案，导出前请重新检查。'
  }
  $('revertSmooth').onclick=()=>{
+   dirty()
    for(const [key,item] of lastBatch)if(edits.get(key)===item)edits.delete(key)
    lastBatch=[];$('revertSmooth').disabled=true
    clearPreview();update()
@@ -312,6 +348,7 @@ function viewer(){
  }
  $('pick').onclick=()=>pick(!picking)
  $('undo').onclick=()=>{
+   dirty()
    clearPreview()
    if(sample){edits.delete(sample.key)}
    else if(notes[anchor.key].text)notes[anchor.key].proposed=null
@@ -337,6 +374,7 @@ function viewer(){
      new T.Line3(verts[0],verts.at(-1)).closestPointToPoint(hit.point,true,hit.point)
      if(verts.length===1)hit.point.copy(verts[0])
    }
+   dirty()
    const weights=tri.getBarycoord(hit.point,new T.Vector3()).toArray()
    if(sample){
      edits.set(sample.key,{track:sample.track,at:sample.at,triangle:hit.faceIndex,weights,position:hit.point.toArray()})
@@ -370,6 +408,11 @@ function viewer(){
  }
  return {stop,show(key){
    clearPreview();stop();pick(false);resize();$('compare').value='both'
+   if(layers){
+     $('heatToggle').checked=heatOpen
+     if(heatOpen)$('skinOnly').click()
+     $('heatToggle').onchange()
+   }
    const route=anchor?.route||paths.find(t=>t.id===current.track)?.route||current.key.match(/^route-(.+)$/)?.[1]
    $('pathTools').hidden=!current.key.startsWith('route-')
    display(route||'LU')

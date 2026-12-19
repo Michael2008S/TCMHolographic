@@ -24,6 +24,11 @@ export async function workbench(report){
  <article id="precision" ${report.precision?'':'hidden'}>
  <h2>空间精度检查</h2><strong id="scanStats"></strong><p id="scanHelp"></p>
  <select id="findings" aria-label="空间预警"></select><button id="locate">定位预警</button><button id="scan">重新检查</button>
+ <h3>优先复核区域</h3>
+ <p>以预警点为中心，在 35 模型毫米内按距离累加超限倍数，单项上限 3 分。镜像差标出双侧。仅用于安排复核顺序。</p>
+ <select id="heatKind" aria-label="热力图类型"><option value="">全部预警</option><option>悬空</option><option>穿模</option><option>急弯</option><option>镜像</option></select>
+ <select id="heatRank" aria-label="优先检查位置"></select>
+ <button id="heatBody">全身热力图</button><button id="heatOpen">聚焦选中区域</button>
  <h3>左右镜像对照</h3><p id="mirrorStats"></p>
  <select id="pairs" aria-label="双侧偏差排序"></select>
  <button id="leftPoint">查看左侧</button><button id="rightPoint">查看右侧</button>
@@ -33,7 +38,9 @@ export async function workbench(report){
  <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
  <div id="layout"><div><div id="stage"></div>
  <div ${report.precision?'':'hidden'}>
- <label>体表<input type="range" id="skin" value="100"></label>
+ <label><input type="checkbox" id="heatToggle">体表热力图</label>
+ <span style="display:inline-block;width:80px;height:12px;background:linear-gradient(90deg,#265967,#ffcf54 33%,#ff3524)"></span> 0 → 1 → 3+ 分
+ <br><label>体表<input type="range" id="skin" value="100"></label>
  <label>骨骼<input type="range" id="bones" value="0"></label>
  <label>肌肉<input type="range" id="muscles" value="0"></label>
  <button id="skinOnly">恢复体表</button><p id="layerStatus">图层仅作空间对照，配准待复核。</p></div>

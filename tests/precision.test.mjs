@@ -67,3 +67,20 @@ test('原始肺经平滑可回读，保留受限显示偏移并拒绝越界',()=
  assert.deepEqual(line[s.at],s.position.map((v,i)=>v+s.offset[i]))
  assert.throws(()=>attachDraft(report,{...data,samples:[{...s,offset:[.02,0,0]}]}))
 })
+
+import {rankFindings,paintHeat} from '../tools/precision-heat.js'
+import {limits} from '../tools/precision.js'
+import {Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute} from 'three'
+test('局部热度排序、距离衰减、颜色恢复',()=>{
+ const issues=[0,.001,.1].map(x=>({position:[x,0,0],kind:'急弯',value:80}))
+ const list=rankFindings({issues,mirror:[],limits},[])
+ assert.ok(list[0].score>list[2].score)
+ assert.equal(list[2].position[0],.1)
+ const geo=new BufferGeometry().setAttribute('position',new Float32BufferAttribute([0,0,0,.5,0,0],3))
+ const body=new Mesh(geo,new MeshStandardMaterial())
+ paintHeat(body,list)
+ assert.ok(geo.attributes.color.getX(0)>geo.attributes.color.getX(1))
+ paintHeat(body,null)
+ assert.equal(body.material.vertexColors,false)
+ assert.equal(geo.attributes.color,undefined)
+})
