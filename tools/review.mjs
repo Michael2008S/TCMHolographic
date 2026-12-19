@@ -1,3 +1,4 @@
+import {pathTasks} from './lung-tasks.mjs'
 import {collect,files} from './atlas-anchors.mjs'
 import {pointTasks} from './atlas-tasks.mjs'
 import {sources} from '../src/graph.js'
@@ -19,7 +20,13 @@ validateData(book, {
   paths: book.model.pathNodes.map(name => node(name).extras.points)
 })
 const hash = value => createHash('sha256').update(value).digest('hex')
+tasks.push(...pathTasks(book.model.pathNodes.map(n=>node(n).extras.points)))
 const line = console.log
+function section(category){
+ line('\n### '+category+'\n')
+ line('| 任务 | 对象 | 操作与验收标准 | 本地状态 |\n| --- | --- | --- | --- |')
+ for(const t of tasks.filter(t=>t.category===category))line('| '+[t.key,t.title,clean(t.check),t.status].join(' | ')+' |')
+}
 const clean = value => String(value).replaceAll('|', '\\|').replace(/\s+/g,' ')
 const names = Object.keys(course.cards)
 const appearsIn = edge => names.filter(name => course.cards[name].edges.includes(edge.id))
@@ -40,12 +47,13 @@ for (const {name,nodes} of book.model.points) {
 }
 line('\n### 原始体表与标记位置\n')
 line('参照 [GB/T 12346—2021]('+sources.STD.url+') 按穴号检索。逐侧记录条款、解剖标志、定位依据与建议修正。面号从 0 起，权重依原始顶点顺序，坐标为模型米，偏移为显示减体表。原始标注为示意，精度不代表医学准确度。\n')
-line('| 编号 | 穴名 | 面号 | 重心权重 | 体表 XYZ | 显示 XYZ | 偏移 | 状态 |\\n| --- | --- | --- | --- | --- | --- | --- | --- |'.replace('\\n','\n'))
+line('| 编号 | 穴名 | 面号 | 重心权重 | 体表 XYZ | 显示 XYZ | 偏移 | 状态 |\n| --- | --- | --- | --- | --- | --- | --- | --- |')
 for(const [i,a] of anchors.entries())line('| '+[a.key,a.name,a.triangle,...[a.weights,a.surface,a.position,a.overlayOffset].map(vector),tasks[i].status].join(' | ')+' |')
 line('\n- [ ] 分别核对双侧主线和腕后支脉的对应区域，检查遮挡、悬空及穿模。')
 line('- [ ] 单独复核胸廓、脊柱、气道、肺部血管、食管及胃与体表的配准。')
 line('- [ ] 核对体内联系仅有文字，气机示意不呈现为可测量的生物流量。\n')
-line('## 二　课程依据\n')
+section('循行路径')
+line('\n## 二　课程依据\n')
 line('本版有 ' + book.relations.length + ' 条关系，' + total + ' 条用于课程。其余条目只保留在资料库。请核对出处、限定条件、资料版本及适用范围。未使用的其他制剂资料不能用于推断桔梗的作用。\n')
 line('| 编号 | 陈述与限定 | 课程入口 | 资料 | 状态 | 意见与页码 |')
 line('| --- | --- | --- | --- | --- | --- |')
