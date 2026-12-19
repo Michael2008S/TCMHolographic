@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
-import {minuteText,moment} from '../src/hours.js'
+import {minuteText,moment,hourReading} from '../src/hours.js'
 for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('#journeys');await tap('[data-journey=clock]');await tap('[data-hour="10"]')
  const slider=p.locator('#dayTime')
@@ -13,6 +13,10 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
    assert((await p.getAttribute('#eyebrow','data-hour')).includes(minuteText(n)))
    assert.equal(await p.innerText('#headline'),item.name)
    assert.equal(await p.innerText('#hourGuide'),item.guide)
+   const verse=hourReading(item.id)
+   assert.equal(await p.innerText('#hourVerse blockquote'),verse.line)
+   assert.equal(await p.innerText('#hourPlain'),verse.plain)
+   assert((await p.textContent('#hourVerse details')).includes(verse.heading))
    assert.equal(await p.inputValue('#seek'),String(Math.round(phase*1000)))
  }
  await slider.fill('1439');await tap('#timeFlow')
@@ -29,6 +33,20 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  assert(+await handle.inputValue()>1310)
  assert.equal(await p.getAttribute('#followNow','aria-pressed'),'false')
  await wait(630);await shot('midnight'+Number(phone))
+ await slider.fill('1394')
+ await tap('#hourVerse summary')
+ await p.waitForSelector('#hourVerse details[open]')
+ await shot('hour-verse-'+Number(phone))
+ await tap('#traceVerse')
+ assert.equal(await p.innerText('#reading h3'),hourReading('GB').line)
+ await p.waitForSelector('#readMotion')
+ await tap('#returnHour')
+ assert.equal(await slider.inputValue(),'1394')
+ assert.equal(await p.innerText('#clockMode'),'时辰漫游')
+ await slider.fill('202')
+ await tap('#traceVerse');await tap('#pairVerse')
+ await tap('#returnHour')
+ assert.equal(await slider.inputValue(),'202')
  await tap('#closeTime');assert(!await p.isVisible('#reading'))
  assert(!await p.locator('#viewer.showTime').count())
 },{phone})

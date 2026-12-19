@@ -1,0 +1,10 @@
+/* The time card lives in the same narrow rail as the route description. */
+#reading #timeCard button,#reading #returnHour{min-height:42px}
+#hourVerse{margin:14px 0 0;padding:13px 14px 5px;border:1px solid #77674a;border-radius:13px;background:linear-gradient(120deg,#302c23,#1c2929)}
+#reading #hourVerse small{color:#efcd95;font-size:12px}
+#hourVerse blockquote{margin:7px 0;color:#ffe8bb;font:600 21px/1.55 var(--serif);letter-spacing:.07em;overflow-wrap:anywhere}
+#reading #hourPlain{font-size:15px;line-height:1.7;color:#f0ede1}
+#reading #traceVerse,#reading #returnHour{width:100%;background:#234b48;color:#acfae8;border:1px solid #48837c}
+#hourVerse summary{padding-block:6px;cursor:pointer}
+#hourVerse .witness{margin:4px 0}
+@media(max-width:360px){#dial{grid-template-columns:repeat(2,minmax(0,1fr))}#timeCard .dayHeading{gap:4px}}

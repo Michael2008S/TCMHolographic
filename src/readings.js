@@ -54,17 +54,17 @@ export function readingList(){
 }
 export function createReader({show,go,showPoint,clip}){
  const panel=$('reading')
- let item,tab='original',run=null
+ let item,tab='original',run=null,returnToHour=null
  function leave(){
-   run=null;item=null
+   run=null;item=null;returnToHour=null
    panel.hidden=true
  }
- function select(i,view='original'){
+ function select(i,view='original',back=null){
    const choice=readings[i]
    if(!choice)return
    if(choice.kind==='surface')showPoint(choice.id,choice.point)
    else go(choice.kind==='deep'?'inner':'branch')
-   item=choice
+   item=choice;returnToHour=back
    panel.hidden=false
    const group=choice.kind==='surface'?classics.length:readings.length-classics.length
    const base=choice.kind==='surface'?0:classics.length
@@ -75,7 +75,14 @@ export function createReader({show,go,showPoint,clip}){
    <section id="readingText"></section>${sourceCard(item)}
    <div><button id="allVerses">原文目录</button><button id="nextVerse">下一句 →</button><button id="endReading">收起</button></div>`
    for(const b of panel.querySelectorAll('[data-reading]'))b.onclick=()=>switchView(b.dataset.reading)
-   $('nextVerse').onclick=()=>select(base+(ordinal+1)%group,tab)
+   if(back){
+     const button=document.createElement('button')
+     button.id='returnHour'
+     button.textContent=back.label
+     button.onclick=back.run
+     $('allVerses').parentElement.prepend(button)
+   }
+   $('nextVerse').onclick=()=>select(base+(ordinal+1)%group,tab,back)
    $('allVerses').onclick=()=>{stop();show()}
    $('endReading').onclick=()=>{stop();leave()}
    switchView(view)
@@ -123,7 +130,7 @@ export function createReader({show,go,showPoint,clip}){
        setButton(clip.playing())
      }
    }
-   if($('pairVerse'))$('pairVerse').onclick=()=>select(id==='LU'&&kind==='surface'?readings.length-1:0,'sketch')
+   if($('pairVerse'))$('pairVerse').onclick=()=>select(id==='LU'&&kind==='surface'?readings.length-1:0,'sketch',returnToHour)
    if(tab==='sketch'&&span)align(clip.at(point),point)
    if(document.body.classList.contains('hasSheet')){
      const grip=$('sheetGrip')

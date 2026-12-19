@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {hours,minuteText,moment} from '../src/hours.js'
+import {hourReading,hours,minuteText,moment} from '../src/hours.js'
 test('全天 1440 分钟与跨日回绕保持两小时一段',()=>{
  const samples=hours.map(()=>0)
  for(let i=0;i<1440;i++){
@@ -18,4 +18,15 @@ test('全天 1440 分钟与跨日回绕保持两小时一段',()=>{
  assert.equal(moment(59).item.id,'GB')
  assert.equal(moment(60).item.id,'LR')
  assert.equal(minuteText(-1),'23:59')
+})
+test('十二时辰各有独立的循行摘句、白话和图解锚点',()=>{
+ assert.equal(new Set(hours.map(h=>hourReading(h.id).key)).size,12)
+ for(const h of hours){
+   const item=hourReading(h.id)
+   assert.equal(item.id,h.id)
+   assert(item.plain&&item.line&&item.heading&&item.span.length===2)
+   assert.equal(item.review,'pending')
+ }
+ assert.equal(hourReading('LU').line,'循魚際，出大指之端')
+ assert.equal(hourReading('XX'),undefined)
 })

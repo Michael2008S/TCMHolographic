@@ -6,7 +6,7 @@
 
 **这是待审的体验版。** 本地浏览无需云端密钥。麦克风默认关闭。资料和模型位置未获专业审核。请勿输入个人病情或身份信息。
 
-[贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
+[人体与时间](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
 [直接体验](https://michael2008s.github.io/TCMHolographic/) · [GitHub 下载](https://github.com/Michael2008S/TCMHolographic/releases/tag/v2.4.0-preview.1) · [Gitee 下载](https://gitee.com/michael2008s/tcmholographic/releases/tag/v2.4.0-preview.1)
 

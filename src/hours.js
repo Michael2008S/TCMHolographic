@@ -1,10 +1,14 @@
 import {routes} from './routes.js'
+import {readings,sourceCard} from './readings.js'
 const $=id=>document.getElementById(id)
 const names='寅卯辰巳午未申酉戌亥子丑'
 const wrap=(n,size)=>((n%size)+size)%size
 const digits=n=>String(n).padStart(2,'0')
 export const minuteText=m=>digits(Math.floor(wrap(m,1440)/60))+':'+digits(wrap(m,60))
 export const period=h=>Math.floor(wrap(h-3,24)/2)
+// The classical passage describes a route. The hour assignment has a
+// different source. Join by stable channel id, never by verse position.
+export const hourReading=id=>readings.find(r=>r.id===id&&r.kind==='surface')
 const guides=[
  '从胸前跟到大拇指，再读腕后向食指分出的支脉。下一段从手指看起。',
  '从食指沿手背向上观察，留意路线最后怎样靠近鼻旁。转到侧面更容易看清手背。',
@@ -32,13 +36,22 @@ const nowMinute=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()}
 export function clockPage(){
  const {minute,index,item}=moment(nowMinute())
  return `<h3>十二时辰 · 经脉流注</h3>
- <p>本机 ${minuteText(minute)}，${item.label}。选择一段即可拖动全天时间轴。采用当地钟表时间，不计算真太阳时。</p>
+ <p>本机 ${minuteText(minute)}，${item.label}。选时辰，读《灵枢》原句与白话，或拖动全天时间轴。采用当地钟表时间，不计算真太阳时。</p>
  <div id="dial">${hours.map((h,i)=>`<button data-hour="${i}" aria-current="${index===i}"><small>${h.span}</small><b>${h.label}</b>${h.name}</button>`).join('')}</div>
  <button class="atlasLink related" id="nowClock">随本机时间切换</button>
  <p><a target="_blank" rel="noreferrer" href="${source}">北京中医药大学 · 时辰与经脉的配属</a>。仅作传统文化介绍，不代表器官活动峰值，不推断疾病或安排用药。</p>`
 }
 
-export function clockView(go,show,clip){
+function verseCard(id){
+ const item=hourReading(id)
+ if(!item)return '<p>此经暂无对读摘句。</p>'
+ return `<small>《灵枢 · 经脉》　原文与白话</small>
+  <blockquote lang="zh-Hant">${item.line}</blockquote>
+  <p id="hourPlain">${item.plain}</p>
+  <button id="traceVerse">在人体上看这一段 →</button>
+  ${sourceCard(item)}`
+}
+export function clockView(go,show,clip,reader){
  let timer,active=false,changing=false,minute=-1,index=-1,mode='manual',last
  const panel=$('reading'),viewer=$('viewer')
  function stop(){clearInterval(timer);timer=null;mode='manual'}
@@ -58,8 +71,9 @@ export function clockView(go,show,clip){
      <div class="dayTicks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 时</span></div>
      <div><button id="earlier">上一时辰</button><button id="hoursList">全天</button><button id="later">下一时辰</button></div>
      <div><button id="timeFlow"></button><button id="followNow">本机此刻</button><button id="closeTime">收起</button></div>
+     <article id="hourVerse"></article>
      <p id="hourGuide"></p>
-     <p><a href="${source}" target="_blank" rel="noreferrer">时辰配属出处 ↗</a>　明暗与光点为导读设计，不能反映器官功能或生理节律。</p></section>`
+     <p><a href="${source}" target="_blank" rel="noreferrer">时辰配属出处 ↗</a>　原句描述循行，时辰配属另有来源。光点表示阅读进度，不代表生理节律。</p></section>`
    $('dayTime').oninput=e=>{stop();update(+e.target.value)}
    $('earlier').onclick=()=>{stop();update(minute-120)}
    $('later').onclick=()=>{stop();update(minute+120)}
@@ -83,6 +97,17 @@ export function clockView(go,show,clip){
      $('hourName').textContent=item.label+' · '+item.name
      $('rangeTime').textContent=item.span
      $('hourGuide').textContent=item.guide
+     const verse=$('hourVerse')
+     verse.innerHTML=verseCard(item.id)
+     const trace=$('traceVerse')
+     if(trace)trace.onclick=()=>{
+       const saved=minute
+       reader.select(hourReading(item.id).index,'sketch',{label:'返回'+item.label+' '+minuteText(saved),run:()=>start('manual',saved)})
+     }
+     const witness=verse.querySelector('details')
+     if(witness)witness.ontoggle=()=>{
+       if(witness.open&&witness.isConnected&&mode!=='manual'){stop();update(minute)}
+     }
    }
    minute=data.minute
    clip.play(false)
