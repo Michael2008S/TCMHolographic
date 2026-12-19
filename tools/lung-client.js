@@ -1,0 +1,218 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {flow,spriteTexture} from '../src/materials.js'
+
+const $=id=>document.getElementById(id)
+const {geometry,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const events=tasks.flatMap(t=>t.history||[])
+const notes={}
+for(const a of anchors){
+ const n=tasks.find(t=>t.key===a.key).note
+ if(n)notes[a.key]={text:n.text,updated:n.updated,anchor:a,proposed:n.surface?{surfaceNode:'Body',triangle:n.triangle,weights:n.weights,position:n.surface}:null}
+}
+let current,anchor,view
+const dialog=$('editor'),form=$('form')
+function save(value,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}))
+ a.download='lung-'+name+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('records').onclick=()=>save({version:1,modelId,events},'records')
+$('notes').onclick=()=>save({modelId,notes},'notes')
+function count(){
+ $('count').textContent='共 '+events.length+' 条意见 · '+Object.keys(notes).length+' 条位置笔记'
+}
+count()
+form.onsubmit=e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(form))
+ if(!data.reviewer.trim()||!data.opinion.trim()||data.status==='通过'&&!data.basis.trim()){
+   $('result').textContent='请填代号和意见，通过须填写依据'
+   return
+ }
+ events.push({...data,key:current.key,digest:current.digest})
+ $('result').textContent='已暂存，请导出意见'
+ count()
+}
+$('close').onclick=()=>dialog.close()
+dialog.onclose=()=>view?.stop()
+document.querySelectorAll('main details').forEach((row,i)=>{
+ const button=document.createElement('button')
+ button.textContent='进入复核'
+ row.querySelector('summary').after(button)
+ button.onclick=()=>{
+   current=tasks[i]
+   anchor=anchors.find(a=>a.key===current.key)
+   $('heading').textContent=current.key+' · '+current.title
+   $('criteria').textContent=current.check||'逐侧核对名称、位置、解剖标志及相邻连线。'
+   $('result').textContent=''
+   const id=current.key.split('/')[1]
+   const card=cards[current.expected]||(['课程卡片','动态演示'].includes(current.category)?cards[id]:null)
+   const ids=anchor?[anchor.edge]:current.category==='知识关系'?[id]:card?.edges||[]
+   $('refs').replaceChildren()
+   for(const edge of ids){
+     const r=relations.find(x=>x.id===edge),source=r?.source||'STD'
+     if(r){
+       const relation=document.createElement('p')
+       relation.textContent=r.from+' → '+r.relation+' → '+r.to+' · '+r.context
+       $('refs').append(relation)
+     }
+     const link=document.createElement('a')
+     link.href=sources[source].url
+     link.textContent=edge+' · '+sources[source].locator
+     link.target='_blank';link.rel='noopener noreferrer'
+     $('refs').append(link,document.createElement('br'))
+   }
+   const fields=form.elements
+   fields.basis.value=fields.opinion.value=''
+   fields.status.value='复核中'
+   const date=new Date()
+   fields.date.value=new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,10)
+   dialog.showModal()
+   try{
+     view??=viewer()
+     view.show(card?.action||current.action||id||'route')
+   }catch(error){
+     $('stage').textContent='三维预览不可用，请检查 WebGL。仍可记录意见。'
+     console.error(error)
+   }
+ }
+})
+function viewer(){
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.001,12)
+ const renderer=new T.WebGLRenderer({antialias:true})
+ renderer.setClearColor(0x123436)
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ const canvas=renderer.domElement
+ $('stage').append(canvas)
+ const controls=new OrbitControls(camera,canvas)
+ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(decode(geometry.positions)),3))
+ geo.setIndex(new T.BufferAttribute(new Uint16Array(decode(geometry.indices)),1))
+ geo.computeVertexNormals()
+ const body=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd6c7ad,roughness:.88}))
+ const sun=new T.DirectionalLight(0xfff4da,2)
+ sun.position.set(2,3,4)
+ scene.add(body,sun,new T.HemisphereLight(0xfaffff,0x91a4b9,1.7))
+ function dot(color,r){
+   const m=new T.Mesh(new T.SphereGeometry(r,18,12),new T.MeshBasicMaterial({color,depthTest:false,transparent:true}))
+   m.renderOrder=12
+   scene.add(m)
+   return m
+ }
+ const old=dot(0xff873d,.004),next=dot(0x00ffd2,.003)
+ const tracks=['L','R'].map(side=>{
+   const curve=new T.CatmullRomCurve3(anchors.filter(a=>a.side===side).map(a=>new T.Vector3(...a.position)))
+   const line=new T.Mesh(new T.TubeGeometry(curve,130,.0016,6,false),new T.MeshBasicMaterial({color:0xf6df7f}))
+   scene.add(line)
+   return {curve,line,cursor:dot(0xfff9ce,.005)}
+ })
+ const tex=spriteTexture(),flows={}
+ for(const key of ['branch','spread','sink','reverse']){
+   flows[key]=flow(key,tex,body)
+   scene.add(flows[key])
+ }
+ let mode,playing=false,picking=false,drag=null,frame,time=0
+ function render(){renderer.render(scene,camera)}
+ function pose(center,d){
+   controls.target.copy(center)
+   camera.position.copy(center).add(new T.Vector3(0,0,d))
+   controls.update()
+   render()
+ }
+ controls.addEventListener('change',render)
+ function resize(){
+   const w=canvas.clientWidth,h=canvas.clientHeight
+   if(!w||!h)return
+   renderer.setSize(w,h,false)
+   camera.aspect=w/h
+   camera.updateProjectionMatrix()
+   render()
+ }
+ new ResizeObserver(resize).observe(canvas)
+ $('reset').onclick=()=>pose(new T.Vector3(0,.25,0),Math.max(2.7,2.1/camera.aspect))
+ function update(){
+   const p=anchor&&notes[anchor.key]?.proposed
+   next.visible=!!p
+   if(p)next.position.fromArray(p.position)
+   $('undo').disabled=!p
+   $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
+   count()
+   render()
+ }
+ function pick(on){
+   picking=on
+   controls.enabled=!on
+   $('pick').textContent=on?'退出标记':'标记候选'
+ }
+ $('pick').onclick=()=>pick(!picking)
+ $('undo').onclick=()=>{
+   if(notes[anchor.key].text)notes[anchor.key].proposed=null
+   else delete notes[anchor.key]
+   update()
+ }
+ const ray=new T.Raycaster()
+ function move(e){
+   if(!picking||drag!==e.pointerId)return
+   const b=canvas.getBoundingClientRect()
+   ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
+   const hit=ray.intersectObject(body,false)[0]
+   if(!hit||hit.point.x*(anchor.side==='L'?1:-1)<=0){
+     $('delta').textContent='请在所选标记同侧的体表上选点。原候选保持不变。'
+     return
+   }
+   const {a,b:j,c}=hit.face
+   const tri=new T.Triangle(...[a,j,c].map(i=>new T.Vector3().fromBufferAttribute(geo.attributes.position,i)))
+   const weights=tri.getBarycoord(hit.point,new T.Vector3()).toArray()
+   notes[anchor.key]={anchor,text:notes[anchor.key]?.text||'',updated:new Date().toISOString(),proposed:{
+     triangle:hit.faceIndex,weights,surfaceNode:'Body',position:hit.point.toArray(),review:'proposed'}}
+   update()
+ }
+ canvas.addEventListener('pointerdown',e=>{
+   if(picking){drag=e.pointerId;canvas.setPointerCapture(drag);move(e)}
+ })
+ canvas.addEventListener('pointermove',move)
+ canvas.addEventListener('lostpointercapture',()=>{drag=null})
+ function tick(){
+   if(!playing)return
+   time=(time+.003)%1
+   if(flows[mode])flows[mode].userData.tick(time)
+   else for(const t of tracks)t.curve.getPointAt(time,t.cursor.position)
+   render()
+   frame=requestAnimationFrame(tick)
+ }
+ function stop(){
+   playing=false
+   cancelAnimationFrame(frame)
+   $('play').textContent='播放示意'
+ }
+ $('play').onclick=()=>{
+   if(playing)return stop()
+   playing=true
+   $('play').textContent='暂停'
+   tick()
+ }
+ return {stop,show(key){
+   stop();pick(false);resize()
+   mode=key.startsWith('branch')?'branch':key.startsWith('main')||anchor?'route':key
+   $('play').disabled=!flows[mode]&&mode!=='route'
+   $('pick').disabled=!anchor
+   old.visible=!!anchor
+   time=0
+   for(const [k,v] of Object.entries(flows)){
+     v.visible=k===mode
+     if(v.visible)v.userData.tick(0)
+   }
+   for(const t of tracks){
+     t.line.visible=['route','tropism','branch'].includes(mode)
+     t.cursor.visible=mode==='route'
+     t.curve.getPointAt(0,t.cursor.position)
+   }
+   if(anchor){old.position.fromArray(anchor.surface);pose(old.position,.19)}
+   else $('reset').click()
+   update()
+ }}
+}

@@ -30,9 +30,10 @@ tasks.push(...registrationTasks())
 tasks.push(...motionTasks())
 tasks.push(...dialogTasks())
 tasks.push(...audienceTasks())
-const {values:opts}=parseArgs({options:{template:{type:'boolean'},json:{type:'boolean'},records:{type:'string'},baseline:{type:'string'},notes:{type:'string'}}})
+const {values:opts}=parseArgs({options:{html:{type:'boolean'},template:{type:'boolean'},json:{type:'boolean'},records:{type:'string'},baseline:{type:'string'},notes:{type:'string'}}})
 const read=async path=>JSON.parse(await readFile(path,'utf8'))
 if(new Set(tasks.map(t=>t.key)).size!==tasks.length)throw Error('任务编号重复')
+if([opts.template,opts.json,opts.html].filter(Boolean).length>1)throw Error('只选一种输出格式')
 if(opts.template){
  console.log(JSON.stringify({version:1,modelId,events:[]},null,2))
  process.exit(0)
@@ -50,8 +51,13 @@ if(opts.baseline){
  if(base.scope!=='lung')throw Error('请选择肺经课基线')
  report.diff=compare(tasks,base)
 }
-if(opts.json){
- console.log(JSON.stringify(report,null,2))
+if(opts.html){
+ const {workbench}=await import('./lung-workbench.mjs')
+ const html=await workbench(report)
+ await new Promise(done=>process.stdout.write(html,done))
+ process.exit(0)
+}else if(opts.json){
+ await new Promise(done=>process.stdout.write(JSON.stringify(report,null,2)+'\n',done))
  process.exit(0)
 }
 const line = console.log
@@ -68,7 +74,7 @@ const link = id => '[' + id + '](' + book.sources[id].url + ')'
 
 line('# 观络 · 肺经课复核清单\n')
 line('模型 ' + modelId + '　｜　复核人 __________　日期 __________　版本 __________\n')
-line('内部科普预览。按[本地复核指南](docs/lung-review.md)单独保存意见。本地通过不改变正式审核状态。\n')
+line('内部科普预览。运行 `node tools/review.mjs --html` 可生成三维工作台。按[本地复核指南](docs/lung-review.md)单独保存意见。本地通过不改变正式审核状态。\n')
 line('编号任务共 '+tasks.length+' 项，已通过 '+tasks.filter(t=>t.status==='通过').length+' 项，需复审 '+tasks.filter(t=>t.status==='需复审').length+' 项。\n')
 if(report.diff)for(const [key,list] of Object.entries(report.diff))line('- '+key+'　'+list.length+' 项 '+list.map(escapeCell).join('、')+'\n')
 for(const t of tasks){

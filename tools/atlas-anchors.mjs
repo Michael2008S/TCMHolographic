@@ -55,3 +55,8 @@ export function collect(){
  if(new Set(result.map(a=>a.key)).size!==result.length)throw Error('重复标记')
  return result
 }
+
+export function bodyBuffers(){
+ const encode=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64')
+ return {positions:encode(xyz),indices:encode(index)}
+}

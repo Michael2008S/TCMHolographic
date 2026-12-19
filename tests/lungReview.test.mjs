@@ -69,3 +69,13 @@ test('大众理解与设备实测均须人工记录',()=>{
  assert.match(md,/device\/iPad/)
  assert.match(md,/独立完成/)
 })
+
+test('离线工作台内嵌模型、任务与审核控件',()=>{
+ const html=execFileSync(process.execPath,['tools/review.mjs','--html'],{encoding:'utf8',maxBuffer:4*1024*1024})
+ const data=JSON.parse(html.match(/id="payload" type="application\/json">(.+?)<\/script>/)[1])
+ assert.equal(data.tasks.length,117)
+ assert.equal(data.anchors.length,22)
+ assert.ok(data.geometry.positions.length>0)
+ assert.match(html,/导出位置 JSON/)
+ assert.doesNotMatch(html,/<script src=/)
+})

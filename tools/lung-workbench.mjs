@@ -1,0 +1,40 @@
+import {build} from 'esbuild'
+import {dashboard} from './atlas-dashboard.mjs'
+import {states} from './atlas-records.mjs'
+import {bodyBuffers} from './atlas-anchors.mjs'
+import {book,course} from '../src/knowledge.js'
+import {sources} from '../src/graph.js'
+
+export async function workbench(report){
+ const js=await build({entryPoints:['tools/lung-client.js'],bundle:true,minify:true,write:false,platform:'browser'})
+ const data={...report,states,geometry:bodyBuffers(),relations:book.relations.map(e=>({...e,from:book.concepts[e.from][1],to:book.concepts[e.to][1]})),cards:course.cards,sources:{...book.sources,STD:sources.STD}}
+ const panel=`<style>
+ dialog{max-width:min(94vw,960px);width:94vw;max-height:92dvh;box-sizing:border-box;border:none;border-radius:16px;background:#f5f4ee;color:#173e39}
+ dialog::backdrop{background:#052421aa}
+ #layout{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+ #stage{height:clamp(220px,47vh,490px);background:#123436;border-radius:12px;overflow:hidden}
+ #stage canvas{width:100%;height:100%;display:block}
+ button,textarea{padding:8px;border-radius:8px;border:1px solid #ccc;font:inherit}
+ button{background:#12645b;color:white;cursor:pointer;margin:3px}button:disabled{opacity:.45}
+ textarea,form input{width:100%;box-sizing:border-box}a{color:#116a66}
+ @media(max-width:680px){#layout{display:block}#stage{height:32dvh}}
+ </style>
+ <p>展开任务进入复核。记录和候选位置仅在本页暂存，关闭前分别导出。重新生成报告后更新统计。</p>
+ <button id="records">导出意见 JSON</button><button id="notes">导出位置 JSON</button>
+ <span id="count" role="status"></span>
+ <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
+ <div id="layout"><div><div id="stage"></div>
+ <button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
+ <p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
+ <div><p id="criteria"></p><div id="refs"></div>
+ <form id="form">
+ <label>复核人代号<input name="reviewer" required maxlength="48"></label>
+ <label>日期<input type="date" name="date" required></label>
+ <label>状态<select name="status">${states.map(s=>'<option>'+s+'</option>').join('')}</select></label>
+ <label>依据与条款<textarea name="basis" rows="2"></textarea></label>
+ <label>复核意见<textarea name="opinion" required rows="3" maxlength="800"></textarea></label>
+ <button>追加意见</button><span id="result" role="status"></span>
+ </form></div></div></dialog>
+ <script id="payload" type="application/json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>`
+ return dashboard({...report,label:'肺经课',panel}).replace('</html>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script></html>')
+}
