@@ -19,6 +19,7 @@ export function welcomePanel(regions,icon){
  <button id="tourHome">${icon('play',13)}十二经巡览</button></div>
  <div class="homeChoices"><div role="group" aria-label="首页视图"><button id="openEasy">极简</button><button data-mode="public" aria-pressed="true">大众</button><button data-mode="expert" aria-pressed="false">专业</button></div>
  <button id="terms" aria-haspopup="dialog">${icon('book',16)}术语小辞典</button></div>
+ <div class="creatorDoor"><button id="openCreator">创作与扩展</button><button id="localeSwitch" aria-label="界面语言 Language">中文 / EN</button></div>
  </div>`
 }
 

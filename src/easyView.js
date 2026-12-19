@@ -1,3 +1,4 @@
+import {currentLanguage,easyCaption} from './languages.js'
 // One object, one observation, one next action. Keep this script visible
 // to the build-time review catalog, including the exact public wording.
 export const easySteps=[
@@ -24,11 +25,13 @@ export function setupEasy({enter,reset,why,exit,speak,quiet}){
  function show(n){
    stop()
    index=n
-   const s=easySteps[n]
-   $('easyCount').textContent='极简科普　'+(n+1)+' / '+easySteps.length
+   const s=easyCaption(easySteps[n],n)
+   const en=currentLanguage()==='en'
+   $('easyCard').querySelector('small').textContent=en?'Drag to turn · Pending review · Chinese audio':'拖动旋转 · 模型与讲解待复核'
+   $('easyCount').textContent=(en?'Simple　':'极简科普　')+(n+1)+' / '+easySteps.length
    $('easyTitle').textContent=s.title
    $('easyText').textContent=s.text
-   $('easyTerm').textContent='查「'+s.term+'」'
+   $('easyTerm').textContent=en?'Glossary':'查「'+s.term+'」'
    $('easyPrev').disabled=n===0
    $('easyNext').textContent=n===easySteps.length-1?'看完了':'下一站 →'
    $('easyCard').scrollTop=0

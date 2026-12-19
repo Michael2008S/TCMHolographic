@@ -5,7 +5,6 @@ import {parseScene} from './shareLink.js'
 import {channels} from './routes.js'
 import {catalog,rhythmTitle} from './structures.js'
 import {title} from './storyboard.js'
-import {readings} from './readings.js'
 
 const names=new Map(catalog.map(([key,name])=>[key,name]))
 const intro={
@@ -34,7 +33,6 @@ export function cardCopy(hash){
      note:s.slice?'沿'+({x:'左右',y:'上下',z:'前后'})[s.slice.axis]+'方向切入 '+s.slice.depth+'%，深度按模型范围计算。':'所选图层包括'+visible+'。'}
  }
  if(s.steps)return {...base,category:'三维漫游',detail:title(s.steps[s.index]),note:'打开场景可以从这一镜继续，转动人体查看细节。'}
- if(s.kind==='reading')return {...base,category:'原典对读',detail:'《灵枢·经脉》 · 转录待校',note:readings.find(r=>r.key===s.reading.key).hint}
  if(s.kind==='hour')return {...base,category:'十二时辰',detail:'对照传统时辰与图谱路线',note:'时间轴用于比较传统说法，不能据此推断健康状态。'}
  if(s.kind==='all')return {...base,category:'经络总览',detail:'传统经脉的体表路线示意',note:'彩线区分不同经脉，亮点标示阅读先后。'}
  if(s.xray)return {...base,category:'分层透视',detail:'从体表到内部结构',note:'切换图层，对照模型中的前后位置。'}

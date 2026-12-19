@@ -1,3 +1,4 @@
+import {channels} from './routes.js'
 import {validView} from './viewState.js'
 import {passages} from './passages.js'
 import {stops} from './inscriptions.js'
@@ -36,6 +37,10 @@ export function cleanExhibit(s){
    ensure(validView(s))
    return {type:'hand',eye:vector(s.eye),target:vector(s.target),zoom:number(s.zoom,3,.55),time:number(s.time,30)}
  }
+ if(s.type==='flight'){
+   ensure(typeof s.id==='string'&&(Object.hasOwn(channels,s.id)||['left','right'].includes(s.id))&&typeof s.outside==='boolean')
+   return {type:s.type,id:s.id,time:number(s.time,1),x:number(s.x,1.5,-1.5),y:number(s.y,1,-1),outside:s.outside}
+ }
  if(s.type==='tube'){
    ensure(typeof s.id==='string'&&Object.hasOwn(passages,s.id)&&typeof s.outside==='boolean')
    return {type:'tube',id:s.id,time:number(s.time,1),x:number(s.x,1.5,-1.5),y:number(s.y,1,-1),outside:s.outside}
@@ -51,6 +56,7 @@ export function cleanExhibit(s){
 }
 export function exhibitTitle(s){
  if(s.type==='hand')return ['短片','一条肺经，为何画到两指？',Math.floor(s.time)+' / 30 秒']
+ if(s.type==='flight')return ['沉浸漫游',channels[s.id]?.name||passages[s.id].title,Math.round(s.time*100)+'%']
  if(s.type==='tube')return ['内部漫游',passages[s.id].title,(s.outside?'外侧':'内侧')+' · '+Math.round(s.time*100)+'%']
  if(s.type==='land')return ['内经图',s.id?stops[s.id-1][0]:'全卷',s.sentence===null?(s.id?'第 '+s.id+' 景':''):'第 '+(s.sentence+1)+' 句']
 }

@@ -1,3 +1,6 @@
+import {translationBase,easyEnglish} from '../src/phrases.js'
+import {validatePack} from '../src/extensionPacks.js'
+import samples from '../data/addon-samples.json' with {type:'json'}
 import {glossary,dictionary} from '../src/dictionary.js'
 import {easySteps} from '../src/easyView.js'
 import {shotEvidence} from '../src/shotEvidence.js'
@@ -162,6 +165,17 @@ export function reviewCatalog(record,digest){
  extra('public/map','探索地图与兴趣','只根据自选兴趣轮换目录，不推断健康状态。核对位置去重、日历与备份。','medical spatial',[],[bp])
  extra('public/position','画面空间理解','核对三维采样、颜色、镜头方向与剖面候选的限定说明。','medical spatial',[],[bp])
  extra('public/share','分享与导出','核对直达场景、知识卡和视频的片尾依据、素材分发与待审说明。','rights medical spatial')
+ for(const id of ['left','right',...Object.keys(channels)]){
+   const r=channels[id]
+   extra('flight/'+id,'沉浸漫游 · '+(r?.name||passages[id].title),r?'核对体表机位、标记顺序和分支切换。':'核对沿截面插值路线的往返镜头和呼吸方向提示。','medical spatial rights',[],r?routeLinks:[bp])
+ }
+ for(const raw of samples){
+   const p=validatePack(raw)
+   extra('addon/'+p.id,p.title,p.source,'rights medical spatial',[],[],true,[['许可',p.license],['内容',JSON.stringify(p.data)]])
+ }
+ extra('language/navigation','英译 · 导航与操作','逐项核对英文界面与实际操作。','medical rights',[],[],true,Object.values(translationBase))
+ easyEnglish.forEach(([name,text],i)=>extra('language/plain-'+i,name,text,'medical rights',[],[],true,[['对应导览',easySteps[i].title],['中文',easySteps[i].text]]))
+ extra('public/creator','科普创作与插件','核对补充字幕的标记、讲义的内置出处、作者许可和插件边界。第三方内容不继承内置签核。','medical rights spatial')
  const lookup=new Map(rows.map(r=>[r.key,r]))
  if(lookup.size!==rows.length)throw Error('重复复核编号')
  for(const row of rows)for(const id of row.refs)lookup.get('graph/'+id)?.uses.push(row.key)

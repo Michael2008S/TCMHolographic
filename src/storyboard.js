@@ -97,7 +97,7 @@ export function cues({kind,id,axis}){
 export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  const $=id=>document.getElementById(id)
  const bar=$('projection'),range=$('projectSeek'),line=$('projectLine'),soundBtn=$('projectSound')
- let steps=[],i=0,t=0,paused=false,sound=false
+ let steps=[],i=0,t=0,paused=false,sound=false,credit=null
  let script=[],cue=-1,reading=false,serial=0
  function hush(){
    serial++;reading=false;voice.stop()
@@ -119,7 +119,8 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  function stop(){
    if(!steps.length)return
    finishTurn('end');hush()
-   steps=[];bar.hidden=true
+   steps=[];bar.hidden=true;credit=null
+   $('creatorCaption').replaceChildren();$('creatorCaption').hidden=true
    document.body.classList.remove('projecting')
    leave()
  }
@@ -145,6 +146,9 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    i=Math.max(0,index)
    const s=steps[i]
    bar.dataset.shot=s.kind
+   const note=$('creatorCaption')
+   note.hidden=!credit
+   note.textContent=credit?'作者编排 · 待复核 · '+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
    script=cues(s);cue=-1
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
    $('projectNote').textContent=s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
@@ -180,6 +184,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    snapshot:()=>({steps:steps.map(s=>({...s})),index:i,t,sound}),
    start(list,options={}){
      if(!list.length)return
+     credit=options.credit||null
      steps=list;bar.hidden=false
      document.body.classList.add('projecting')
      paused=!!options.paused||matchMedia('(prefers-reduced-motion: reduce)').matches

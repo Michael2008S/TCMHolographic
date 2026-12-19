@@ -45,7 +45,7 @@ function lining(g,d,span){
  return new T.Mesh(g,shader)
 }
 
-function makeRoute(d,parts){
+export function makeRoute(d,parts){
  const scene=new T.Scene(),curve=passageCurve(d)
  const item=componentGeometry(parts[d.group].geometry,passageItems(d))
  const wall=passageWall(curve,item,d.group==='arteries')

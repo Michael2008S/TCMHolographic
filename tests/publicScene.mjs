@@ -40,7 +40,9 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  await find('秋天');await tap('[data-stop-time="2"]');await wait(950)
  await tap('#shareScene')
  if(!phone){
+   assert.equal(await p.locator('#bookView').count(),0)
    await tap('#makeBook');await output()
+   assert.doesNotMatch(await p.getAttribute('#bookView','sandbox'),/allow-same-origin/)
    const page=p.frameLocator('#bookView')
    await page.locator('#frame').fill('17')
    await page.locator('#reset').click()
@@ -55,6 +57,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
    }
    await save('html')
    await tap('#makePortrait');await output()
+   assert.equal(await p.locator('#bookView').count(),0)
    await p.waitForFunction(()=>document.getElementById('movieView').readyState>=2)
    assert.deepEqual(await p.locator('#movieView').evaluate(m=>[m.videoWidth,m.videoHeight]),[720,1280])
    await save('mp4')

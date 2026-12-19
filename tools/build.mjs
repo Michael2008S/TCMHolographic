@@ -24,7 +24,7 @@ for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin']
  if(createHash('sha256').update(await readFile('data/'+file)).digest('hex')!==sha256)throw Error('数据版本不匹配 '+file)
 }
 const bundle=async plugins=>(await build({plugins,define,entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',minify:true,legalComments:'none'})).outputFiles[0].text
-const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac']
+const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac','creative']
 const css=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
 const page=async js=>(await read('src/shell.html')).replace('/*CSS*/',()=>css).replace('<!--LICENSE-->','<!-- Three.js and qrcode-generator\nCopyright (c) 2009 Kazuhiko Arase (qrcode-generator)\n'+await read('node_modules/three/LICENSE')+' -->').replace('/*JS*/',()=>js.replace(/<\/script/gi,'<\\/script'))
 const template=await page(await bundle(plugins))
@@ -36,7 +36,9 @@ if(process.argv.includes('--web')){
  if(formal||kit||item)throw Error('在线构建仅用于预览')
  const {splitGeometry,writeChunks,webGeometry}=await import('./mesh-chunks.mjs')
  const {manifest,chunks}=await splitGeometry()
- const online=stamp(await page(await bundle([webGeometry(manifest)])))
+ const {webPaths}=await import('./web-paths.mjs')
+ const catalog=await webPaths()
+ const online=stamp(await page(catalog.wrap(await bundle([webGeometry(manifest),catalog.plugin]))))
  await writeChunks('release/pwa/',chunks)
  await mkdir('.work/web',{recursive:true})
  await writeFile('.work/web/index.html',online)

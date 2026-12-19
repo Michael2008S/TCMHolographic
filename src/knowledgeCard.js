@@ -3,7 +3,7 @@ import {herbs} from './herbs.js'
 import {lessons} from './cases.js'
 import {course} from './knowledge.js'
 import {drawQr} from './localQr.js'
-import {references} from './routes.js'
+import {channels,references} from './routes.js'
 import {terms,calendarSource} from './solarTerms.js'
 import {tours} from './seasonTours.js'
 import {stages} from './lifeStages.js'
@@ -30,7 +30,12 @@ export function knowledge(s){
  }
  if(s.kind==='hand'||s.kind==='reading'){
    const r=readings.find(r=>r.key===(s.kind==='hand'?(s.time>=21?'LU-fork':'LU-surface'):s.reading.key))
-   return item('原典对读',r.line,r.plain,['《灵枢·经脉》'+r.heading+' · 第 '+r.start+' 字',readingLink(r)])
+   return item('原典对读','《灵枢·经脉》'+r.line,r.plain,['《灵枢·经脉》'+r.heading+' · 第 '+r.start+' 字',readingLink(r)])
+ }
+ if(s.kind==='flight'){
+   const route=channels[s.id]
+   if(route)return item('沉浸漫游 · 传统循行',route.name,route.summary,references[0])
+   return item('沉浸漫游 · 截面插值示意',passages[s.id].title+' · '+(s.time<.5?'进入':'返回'),'慢速镜头按估算中心线往返，光点只提示观察方向。')
  }
  if(s.kind==='tube'){
    const stop=passages[s.id].stops.filter(([at])=>s.time>=at).at(-1)

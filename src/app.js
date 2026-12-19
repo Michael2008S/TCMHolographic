@@ -35,6 +35,11 @@ import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
 import {projector} from './storyboard.js'
+import {setupLanguages} from './languages.js'
+import {extensions} from './extensionManager.js'
+import {setupCreator} from './creator.js'
+import {checkedPlan as extensionShot} from './shotOptions.js'
+import {setupFlight} from './flight.js'
 import {sceneBasis,addReview,shotReviewKey} from './reviewPanel.js'
 import {setupEasy} from './easyView.js'
 import {topicBook} from './topicBook.js'
@@ -1284,7 +1289,11 @@ const sandbox=lab({
   select:(id,redraw=true)=>{layers.caseId=id;paintCase();if(redraw)sync()},
   seek,stop:()=>setPlaying(false),dialog
 })
-const walks=journeys({dialog,go,openAnatomy:ids=>{
+const flight=setupFlight({
+  body:()=>visual?.mapData(),pause:()=>{guide.stop();setPlaying(false);tutor.interrupt();stopCycle()},
+  save:output=>journal.save(output),share:()=>sharing.open(),voice:tutor.voice
+})
+const walks=journeys({creator:()=>creator.open(),packs:()=>packs(),flight:()=>flight.open(),dialog,go,openAnatomy:ids=>{
   guide.stop();focusViewer(false)
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
@@ -1425,10 +1434,10 @@ $('projectTitle').onclick=()=>{
   addReview($('detail'),{entries:[{id:shotReviewKey(steps[index]),name:'当前镜头 · '+(index+1)}]})
   host.children[index].scrollIntoView({block:'nearest'})
 }
-function runPlan(steps,sound=false,paused=false){
+function runPlan(steps,sound=false,paused=false,credit=null){
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
-  showcase.start(steps,{sound,paused})
+  showcase.start(steps,{sound,paused,credit})
 }
 const pocket=setupPocket({conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
@@ -1452,6 +1461,7 @@ window.addEventListener('guanluo:dictionary',e=>{
   const {topic,place}=e.detail
   easy.close()
   if(topic)return document.querySelector('#nav [data-go="'+topic+'"]')?.click()
+  if(place?.startsWith('addon:'))return runPlan(extensionShot([place.slice(6)],[{index:0,seconds:8}]),false,true)
   if(place?.startsWith('organ:'))return dissect([place.slice(6)])
   if(place)openPlace(place)
 })
@@ -1500,7 +1510,7 @@ setupFinder({
 modelPanel(dialog)
 function captureVisit(manual){
   if(!visual||tutor.active||!$('proposeBar').hidden)return null
-  const viewer=preview.active?preview:walks.active?walks.mountain:visual.passage.active?visual.passage:null
+  const viewer=flight.active?flight:preview.active?preview:walks.active?walks.mountain:visual.passage.active?visual.passage:null
   if(viewer){
     const exhibit=viewer.snapshot()
     const body=captureBody(true)
@@ -1579,6 +1589,7 @@ function restoreVisit(s,fromConversation=false){
   setPlaying(false)
   visual.restorePose(s.pose)
   visual.restoreView(s.camera)
+  if(s.exhibit?.type==='flight')flight.open(s.exhibit.id,s.exhibit)
   if(s.exhibit?.type==='hand')preview.open(s.exhibit)
   if(s.exhibit?.type==='land')walks.mountain.open(s.exhibit)
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
@@ -1602,6 +1613,7 @@ function displayShared(s){
     case 'lesson':go(s.id);break
     case 'term':case 'season':case 'life':walks.almanac.restore(s);break
     case 'hand':preview.open({direct:true,time:s.time});break
+    case 'flight':flight.open(s.id,s);break
     case 'tube':visual.passage.open(s.id,{time:s.time,x:0,y:0,outside:s.outside});break
     case 'land':walks.mountain.open(null,s.index,true);break
     case 'study':openStudy(s.id,s.side,s.focus,s.solo);break
@@ -1627,7 +1639,7 @@ function displayShared(s){
 }
 const sharing=setupSharing({
   capture(){
-    const exhibit=preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
+    const exhibit=flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
     if(exhibit)return {exhibit:exhibit.snapshot()}
     if(!visual||tutor.active||!$('proposeBar').hidden)return null
     if(!showcase.active&&!walks.reader.snapshot()&&walks.clock.snapshot()==null){
@@ -1643,7 +1655,7 @@ const sharing=setupSharing({
     if(state?.kind==='anatomy')state.topic=walks.almanac.snapshot()
     return state
   },apply:displayShared,toast,
-  lens:(w,h)=>(preview.active?preview:walks.mountain.active?walks.mountain:visual.passage.active?visual.passage:visual).lens(w,h),
+  lens:(w,h)=>(flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual.passage.active?visual.passage:visual).lens(w,h),
   pause(){guide.stop();stopCycle();setPlaying(false);showcase.pause(true);toggleLayers(false)}
 })
 document.addEventListener('click',e=>{if(e.target.id==='shareLab'||e.target.hasAttribute?.('data-public-study'))sharing.open()})
@@ -1683,6 +1695,9 @@ $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork)
 setupDaily({show:()=>walks.show('trail'),open:openPlace})
+const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs()})
+const packs=extensions({dialog,creator:creator.open,play:runPlan,locate:key=>dissect([key])})
+setupLanguages(dialog)
 landing.home()
 function inspectOffline(digest){
   const scene=inspectionFor(location.hash,digest)

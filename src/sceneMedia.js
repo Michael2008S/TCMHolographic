@@ -81,7 +81,9 @@ export function setupMedia({lens,getItem,getLink}){
  const root=$('sceneMedia'),panel=$('mediaOutput'),status=$('mediaStatus')
  const poster=$('makePoster'),video=$('makeVideo'),save=$('saveMedia'),stop=$('cancelMedia')
  const image=$('posterView'),movie=$('movieView'),bar=$('recordBar')
- const book=$('makeBook'),portrait=$('makePortrait'),reader=$('bookView')
+ const book=$('makeBook'),portrait=$('makePortrait')
+ // Mount the isolated document only while an interactive card is visible.
+ const reader=$('bookTemplate').content.firstElementChild.cloneNode()
  const formats=supported()
  function busy(active){
    poster.disabled=book.disabled=active
@@ -93,7 +95,7 @@ export function setupMedia({lens,getItem,getLink}){
  function reset(){
    job?.abort();job=null
    panel.hidden=stop.hidden=bar.hidden=true
-   reader.hidden=true;reader.removeAttribute('src')
+   reader.remove();reader.removeAttribute('src')
    image.removeAttribute('src')
    if(movie.hasAttribute('src')){movie.pause();movie.removeAttribute('src');movie.load()}
    save.removeAttribute('href')
@@ -123,10 +125,11 @@ export function setupMedia({lens,getItem,getLink}){
      if(signal.aborted)return
      const ext=flip?'html':animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
      fileUrl=URL.createObjectURL(blob)
-     image.hidden=animated||flip;movie.hidden=!animated;reader.hidden=!flip
+     image.hidden=animated||flip;movie.hidden=!animated
      movie.style.aspectRatio=tall?'9/16':'3/4'
      const preview=flip?reader:animated?movie:image
      preview.src=fileUrl
+     if(flip)panel.prepend(reader)
      save.href=fileUrl
      save.download='观络-'+item.label.replace(/[^a-zA-Z0-9+\u3400-\u9fff]/g,'').slice(0,34)+'.'+ext
      save.textContent='保存 '+ext.toUpperCase()

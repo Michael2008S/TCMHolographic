@@ -793,7 +793,12 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     return spatialQuery({...query,camera:cam,waiting,parts:organs.parts,plate:layers.plate,meshes:organs.plate.meshes,marks})
   }
   function mapData(){
-    return {geometry:body.geometry,lung:paths[0].userData.samples,marks:points.map(p=>node(p.nodes[0]).position.toArray())}
+    return {
+      geometry:body.geometry,lung:paths[0].userData.samples,marks:points.map(p=>node(p.nodes[0]).position.toArray()),
+      parts:organs.parts,
+      journey:id=>id==='LU'?{progress:lungProgress,sample:(t,v)=>{lungTracks[0](t,v);return true}}:
+        {progress:traces[id].progress,sample:traces[id].tracks[0]}
+    }
   }
   return {mapData,setInk,graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }

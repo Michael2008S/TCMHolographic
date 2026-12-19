@@ -1,3 +1,4 @@
+import {channels} from './routes.js'
 import {terms} from './solarTerms.js'
 import {tours} from './seasonTours.js'
 import {stages} from './lifeStages.js'
@@ -38,7 +39,7 @@ export function publicPart(s){
    const {type,id,time,outside}=s.exhibit
    if(type==='hand'&&Number.isFinite(time)&&time>=0&&time<=30)return 'hand/'+Math.round(time*100)
    if(type==='land'&&Number.isInteger(id))return 'land/'+id
-   if(type==='tube'&&Number.isFinite(time)&&time>=0&&time<=1&&typeof outside==='boolean')return ['tube',id,Math.round(time*1000),+outside].join('/')
+   if((type==='tube'||type==='flight')&&Number.isFinite(time)&&time>=0&&time<=1&&typeof outside==='boolean')return [type,id,Math.round(time*1000),+outside].join('/')
    return ''
  }
  if(s.topic){
@@ -69,6 +70,9 @@ export function publicTarget(parts){
  const count=parts.length
  if(kind==='hand'&&count===2&&digit(key,3000))return {kind,time:+key/100,label:'肺经手部特写 · '+(+key/100).toFixed(1)+' 秒'}
  if(kind==='land'&&count===2&&digit(key,stops.length))return {kind,index:+key,label:'内经图 · '+(+key?stops[+key-1][0]:'全卷')}
+ if(kind==='flight'&&count===4&&(Object.hasOwn(channels,key)||['left','right'].includes(key))&&digit(a,1000)&&flag(b)){
+   return {kind,id:key,time:+a/1000,outside:b==='1',label:'沉浸漫游 · '+(channels[key]?.name||passages[key].title)+' · '+Math.round(+a/10)+'%'}
+ }
  if(kind==='tube'&&count===4&&Object.hasOwn(passages,key)&&digit(a,1000)&&flag(b)){
    const item=passages[key]
    return {kind,id:key,time:+a/1000,outside:b==='1',label:item.title+' · '+Math.round(+a/10)+'% · '+(+b?'外侧':'内部')}

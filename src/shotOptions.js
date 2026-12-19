@@ -14,6 +14,7 @@ for(const r of Object.values(channels)){
  register('route',r.id)
  for(const p of r.points)register('point',p.id)
 }
+export const availableShots=()=>[...vocabulary.values()].map(s=>({...s}))
 export const shotKey=step=>step.kind+':'+step.id
 function candidates(keys){
  if(!Array.isArray(keys)||!keys.length||keys.length>6||keys.some(k=>!vocabulary.has(k)))throw Error('keys')

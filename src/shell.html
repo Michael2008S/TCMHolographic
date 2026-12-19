@@ -62,6 +62,7 @@
       <div class="walkButtons"><button id="walkBack">上一步</button><button id="walkRead" hidden>读原文</button><button id="walkAdvance"></button></div>
     </section>
     <div class="projectHead"><button type="button" id="projectTitle" aria-live="polite" aria-haspopup="dialog" title="逐镜讲稿与出处"></button><button id="saveScene" title="保存到我的收藏" aria-label="保存当前分镜">保存</button><button id="projectSound" aria-pressed="false">听讲解</button><button id="turnAsk" aria-expanded="false">插问</button></div>
+    <div id="creatorCaption" hidden></div>
     <section id="turnPanel" hidden aria-label="暂停插问">
       <p id="turnReply" aria-live="polite"></p>
       <details id="turnEvidence" hidden><summary>查看依据</summary><article></article></details>
@@ -189,7 +190,7 @@
     <small id="mediaStatus" role="status"></small>
     <progress id="recordBar" hidden aria-label="视频生成进度" value="0" max="1"></progress>
     <div id="mediaOutput" hidden>
-      <iframe id="bookView" title="互动知识卡预览" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" hidden></iframe>
+      <template id="bookTemplate"><iframe id="bookView" title="互动知识卡预览" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe></template>
       <img id="posterView" hidden alt="当前场景的科普海报预览">
       <video id="movieView" hidden controls playsinline muted aria-label="无声三维短视频预览"></video>
       <a id="saveMedia" download>保存到本机</a>

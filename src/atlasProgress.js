@@ -48,6 +48,11 @@ function mark(view,s){
  // A separate viewer can obscure an unrelated body scene.
  if(s.exhibit){
    const {type,id}=s.exhibit
+   if(type==='flight'){
+     if(channels[id])view.routes.add(id)
+     else view.tours.add('tube:'+id)
+     return
+   }
    view.tours.add(type==='tube'?'tube:'+id:type)
    if(type==='hand')area('hand')
    return

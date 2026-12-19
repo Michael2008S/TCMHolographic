@@ -19,7 +19,8 @@ export async function reviewSnapshot(){
 // Never ship names, credentials, notes or private signoff references.
 // Each status belongs to the digest of this exact set of built-in assets.
 export function publicIndex(report){
- const signed=report.rows.filter(row=>row.area==='signoff').every(row=>row.ready)
+ const signoff=report.rows.filter(row=>row.area==='signoff')
+ const signed=signoff.length===4&&signoff.every(row=>row.ready)
  const status=Object.create(null)
  for(const row of report.rows)status[row.key]=row.ready&&signed?1:0
  return {digest:report.digest,status,total:report.rows.length,pending:report.missing.length}

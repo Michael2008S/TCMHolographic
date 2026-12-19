@@ -1,3 +1,4 @@
+import {enabledPacks} from './extensionPacks.js'
 import {channels} from './routes.js'
 import {normalize} from './knowledge.js'
 import {catalog} from './structures.js'
@@ -52,9 +53,9 @@ export function dictionary(){
  index=list
  return list
 }
-export function findTerms(raw,group='全部'){
+export function findTerms(raw,group='全部',extras=[]){
  const q=normalize(raw)
- const items=dictionary().filter(row=>group==='全部'||row.group===group)
+ const items=dictionary().concat(extras).filter(row=>group==='全部'||row.group===group)
  if(!q)return items
  const rank=row=>{
    const words=[row.name,...(row.alias||'').split(' ')].map(normalize)
@@ -68,10 +69,10 @@ export function bindDictionary(){
  const $=id=>document.getElementById(id)
  const dialog=$('glossary'),dl=dialog.querySelector('dl'),input=$('termSearch'),group=$('termGroup'),more=$('moreTerms')
  for(const kind of ['全部','入门','人体','经脉','穴名'])group.add(new Option(kind,kind))
- let limit=6
+ let limit=6,extras=[]
  function render(reset=true){
    if(reset){limit=input.value||group.value!=='全部'?30:6;dialog.scrollTop=0}
-   const list=findTerms(input.value,group.value)
+   const list=findTerms(input.value,group.value,extras)
    $('termCount').textContent=list.length?'共 '+list.length+' 条 · 按图谱目录整理，待复核':'没有找到，试试换一个词或编号'
    dl.replaceChildren()
    for(const item of list.slice(0,limit)){
@@ -104,6 +105,12 @@ export function bindDictionary(){
  more.onclick=()=>{limit+=30;render(false)}
  input.oninput=group.onchange=()=>render()
  $('terms').onclick=()=>{
+   extras=enabledPacks().filter(p=>p.kind==='resource').flatMap(pack=>pack.data.entries.map(entry=>({
+     group:'扩展',name:entry.name,note:entry.text,source:'扩展 · 待复核 · '+pack.author+' · '+entry.source,
+     key:pack.id,place:'addon:'+entry.key,link:'看参考画面'
+   })))
+   group.querySelector('[value="扩展"]')?.remove()
+   if(extras.length)group.add(new Option('扩展','扩展'))
    group.value='全部';input.value=''
    dialog.showModal();render()
  }

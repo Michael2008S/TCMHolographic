@@ -2,9 +2,8 @@ import {preview} from './preview.mjs'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {parseNotes} from '../tools/review-notes.mjs'
-import {reviewSnapshot} from '../tools/review-snapshot.mjs'
 
-const report=await reviewSnapshot(),keys=new Set(report.rows.map(row=>row.key))
+const report=JSON.parse(await readFile('.work/review.json','utf8')),keys=new Set(report.rows.map(row=>row.key))
 for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('#openEasy')
  await wait(600)
@@ -29,7 +28,8 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await p.fill('#termSearch','lu9')
  assert.match(await p.innerText('#glossary dl'),/太渊/)
  await tap('[data-place="point:LU9"]')
- assert.match(await p.innerText('#headline'),/太渊/)
+ assert.match(await p.innerText('#headline'),/肺经/)
+ assert.match(await p.innerText('#content .heroRow'),/太渊\s*LU9/)
  await tap('#source')
  assert.match(await p.innerText('.whyPanel'),/原典对读/)
  await shot('public-review')

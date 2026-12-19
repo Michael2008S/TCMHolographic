@@ -1,0 +1,204 @@
+[
+  {
+    "format": "guanluo-pack",
+    "api": 1,
+    "requires": "3.0",
+    "kind": "story",
+    "id": "sample-story",
+    "version": "1.0.0",
+    "author": "观络项目",
+    "license": "Apache-2.0",
+    "source": "观络 · 内置图谱扩展示例，仅编排与原创部分采用本许可",
+    "title": "一条路线两个角度",
+    "data": {
+      "scenes": [
+        {
+          "key": "organ:lungs",
+          "seconds": 8,
+          "view": "side",
+          "note": "将视线移到胸廓的侧面。"
+        },
+        {
+          "key": "route:LU",
+          "seconds": 12
+        },
+        {
+          "key": "fork:LU",
+          "seconds": 14
+        }
+      ]
+    }
+  },
+  {
+    "format": "guanluo-pack",
+    "api": 1,
+    "requires": "3.0",
+    "kind": "resource",
+    "id": "sample-resource",
+    "version": "1.0.0",
+    "author": "观络项目",
+    "license": "Apache-2.0",
+    "source": "观络 · 内置图谱扩展示例，仅编排与原创部分采用本许可",
+    "title": "读图提示",
+    "data": {
+      "entries": [
+        {
+          "name": "金色切缘",
+          "text": "切面只显示网格已有的部分。试试换一个切入方向。",
+          "source": "观络 · 内置剖面讲稿",
+          "key": "slice:heart"
+        }
+      ]
+    }
+  },
+  {
+    "format": "guanluo-pack",
+    "api": 1,
+    "requires": "3.0",
+    "kind": "locale",
+    "id": "sample-locale",
+    "version": "1.0.0",
+    "author": "观络项目",
+    "license": "Apache-2.0",
+    "source": "观络 · 内置图谱扩展示例，仅编排与原创部分采用本许可",
+    "title": "繁體中文選單",
+    "data": {
+      "language": "zh-Hant",
+      "strings": {
+        "home": "身體探索",
+        "topics": "全部專題",
+        "journeys": "主題漫遊",
+        "saved": "我的收藏",
+        "language": "語言",
+        "terms": "術語小辭典",
+        "public": "大眾",
+        "expert": "專業",
+        "easy": "極簡",
+        "ask": "問問 AI",
+        "walk": "跟我漫遊",
+        "explore": "探索人體",
+        "tour": "十二經巡覽",
+        "hand": "手部特寫 · 30 秒",
+        "search": "搜尋",
+        "map": "探索地圖",
+        "creative": "創作與擴展",
+        "flight": "沉浸漫遊",
+        "create": "科普創作",
+        "plugins": "擴展管理",
+        "classic": "古籍對讀",
+        "seasons": "四季",
+        "terms24": "二十四節氣",
+        "life": "人生階段",
+        "inside": "人體內部",
+        "pause": "暫停",
+        "resume": "繼續"
+      }
+    }
+  },
+  {
+    "format": "guanluo-pack",
+    "api": 1,
+    "requires": "3.0",
+    "kind": "palette",
+    "id": "sample-palette",
+    "version": "1.0.0",
+    "author": "观络项目",
+    "license": "Apache-2.0",
+    "source": "观络 · 内置图谱扩展示例，仅编排与原创部分采用本许可",
+    "title": "杏花与天青",
+    "data": {
+      "accent": "#9eddff",
+      "highlight": "#ffc5cf"
+    }
+  },
+  {
+    "format": "guanluo-pack",
+    "api": 1,
+    "requires": "3.0",
+    "kind": "model",
+    "id": "sample-model",
+    "version": "1.0.0",
+    "author": "观络项目",
+    "license": "Apache-2.0",
+    "source": "观络原创 · 仅作几何预览演示，非器官形态，关联心脏仅演示跳转",
+    "title": "空间方位练习 · 几何体",
+    "data": {
+      "anchor": "heart",
+      "color": "#f89375",
+      "vertices": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          -1.2,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0.8
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          -0.8
+        ]
+      ],
+      "triangles": [
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          4,
+          3
+        ],
+        [
+          0,
+          5,
+          4
+        ],
+        [
+          0,
+          2,
+          5
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          1,
+          5,
+          2
+        ]
+      ]
+    }
+  }
+]

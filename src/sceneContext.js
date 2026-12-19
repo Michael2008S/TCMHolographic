@@ -27,7 +27,7 @@ const classSource='按图谱目录中的课程关联跳转。传统脏腑概念�
 // prompts stay in their existing safety and lesson flows.
 export function sceneIntent(raw,allowSelect=true){
  if(typeof raw!=='string'||!raw.trim()||raw.length>60||blockedDemo(raw))return null
- const q=spoken(raw).replace(/^那/,'')
+ const q=spoken(raw).replace(/^那(?!个|条|块)/,'')
  if(/^(?:刚才|上一个|之前)(?:的)?(?:那个|那一幕|画面|场景|那个结构)(?:是哪里|是什么|有什么|看了什么)$/.test(q))return {op:'previous'}
  if(/^(?:去|看|看看|切到)?[上下]一(?:个节气|站|个阶段|个对照)$/.test(q))return {op:'topicStep',delta:q.includes('下')?1:-1}
  const spatial=clueIntent(q,labels)||spatialIntent(q,labels)
