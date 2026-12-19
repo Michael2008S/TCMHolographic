@@ -1,10 +1,11 @@
+import {captureLens} from './captureLens.js'
 import {modalInk} from './inkPass.js'
 import {mountTour} from '../examples/hand-tour/tour.js'
 import page from '../examples/hand-tour/page.html'
 
 // Keep the offline page and desktop view on the same trajectory and timeline.
 // Mount once, on first use, so the main atlas opens without a second WebGL scene.
-export function handTour(beforeOpen,save){
+export function handTour(beforeOpen,save,share){
   const dialog=document.createElement('dialog')
   dialog.id='handTour'
   dialog.setAttribute('aria-label','肺经主线和支脉的三维演示')
@@ -86,7 +87,11 @@ export function handTour(beforeOpen,save){
     notice.id='handSaved';notice.setAttribute('role','status')
     const reset=root.getElementById('reset')
     reset.textContent='回正 ↺'
-    reset.before(button)
+    const send=button.cloneNode()
+    send.id='shareHand';send.textContent='分享'
+    send.onclick=()=>{tour.pause();share()}
+    reset.before(button,send)
+    style.textContent+='#shareHand{color:var(--jade);font-size:13px;min-width:38px;min-height:36px}@media(max-width:360px){#saveHand{padding:4px}}'
     root.querySelector('main').append(notice)
     tour=mountTour(root,(renderer,scene,camera)=>{
       if(dialog.open&&host.classList.contains('ink')){
@@ -95,7 +100,7 @@ export function handTour(beforeOpen,save){
       }
       renderer.render(scene,camera)
     })
-    tour.ready.then(()=>{button.disabled=!tour.snapshot()})
+    tour.ready.then(()=>{send.disabled=button.disabled=!tour.snapshot()})
     button.onclick=()=>{
       clearTimeout(hide)
       save(notice)
@@ -112,8 +117,12 @@ export function handTour(beforeOpen,save){
     host.classList.toggle('ink',document.documentElement.dataset.art==='ink')
     if(mounted)tour.refresh()
     if(saved)tour.ready.then(()=>{
-      if(dialog.open&&ticket===token)tour.restore(saved)
+      if(dialog.open&&ticket===token){
+        if(saved.direct)tour.seek(saved.time)
+        else tour.restore(saved)
+      }
     })
   }
-  return {open,snapshot:()=>tour?.snapshot(),get active(){return dialog.open}}
+  const lens=(w,h)=>captureLens(...tour.view(),w,h,!!wash)
+  return {open,lens,snapshot:()=>tour?.snapshot(),get active(){return dialog.open}}
 }

@@ -1,3 +1,4 @@
+import {captureLens} from './captureLens.js'
 import {modalInk} from './inkPass.js'
 import * as T from 'three'
 import {componentGeometry} from './disassembly.js'
@@ -139,7 +140,7 @@ export function passagePlayer(parts){
    <div>${Object.entries(passages).map(([id,d])=>`<button data-tube="${id}">${d.title}</button>`).join('')}</div>
    <button id="leaveInside">返回人体</button></div>
    <div id="tubeView"><canvas aria-label="内部漫游，拖动环顾，使用下方时间条移动"></canvas>
-   <button id="saveTube">保存此处</button><output id="tubeSaved" role="status"></output>
+   <button id="saveTube">保存此处</button><button id="shareTube">分享</button><output id="tubeSaved" role="status"></output>
    <button id="tubeMap" aria-pressed="false" title="切换内外视角"><span>外侧定位 ↗</span></button>
    <div id="tubeHint">拖动环顾　·　双击回正</div></div>
    <div id="tubeControl">
@@ -266,7 +267,12 @@ export function passagePlayer(parts){
  }
  return {
   get active(){return dialog.open},
-  onSave(handler){save=handler},
+  onSave(handler,share){save=handler;$('shareTube').onclick=()=>{toggle(false);share()}},
+  lens(w,h){
+    const eye=angle=>route.render(w,h,progress,x+angle,y,outside)
+    const result=captureLens(renderer,route.scene,eye(0),vector(0,0,0),w,h,!!wash,eye)
+    return {...result,dispose(){result.dispose();dirty=true}}
+  },
   snapshot(){return dialog.open&&route?{type:'tube',id,time:progress,x,y,outside}:null},
   open(key='left',saved,paused=false){
    renderer??=new T.WebGLRenderer({canvas,antialias:true})

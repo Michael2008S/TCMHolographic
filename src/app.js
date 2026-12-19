@@ -95,7 +95,7 @@ function paintStudy(){
   $('subline').innerHTML='<i></i>'+view.sub
   $('sectionName').textContent=mode==='formula'?'组方解读':'多路径对读'
   $('source').hidden=false
-  $('content').innerHTML=view.info
+  $('content').innerHTML=view.info+'<button class="bodyNetAction" data-public-study>分享此专题</button>'
   $('graphMap').innerHTML=view.diagram
   $('suggestions').innerHTML=view.prompts.map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   for(const b of $('nav').children)b.setAttribute('aria-pressed',String(b.dataset.go===mode))
@@ -157,7 +157,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null){
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
-    mode,end,saved,side:preferred==='R'?'R':'L',
+    share:s=>sharing.open(s),mode,end,saved,side:preferred==='R'?'R':'L',
     open:topic=>explore(topic),
     locate(ref,bookmark){
       layers.xray=null;layers.mix=false
@@ -197,7 +197,7 @@ function paintGraph(){
   $('subline').innerHTML='<i></i>'+counts
   $('sectionName').textContent='资料关系'
   $('source').hidden=false
-  $('content').innerHTML='<div class="netLaunch"><button id="showNetwork" class="bodyNetAction">三维知识网络</button><button id="expandNet" class="bodyNetAction">二维关系图</button></div>'+graphPanel(graph)
+  $('content').innerHTML='<div class="netLaunch"><button id="showNetwork" class="bodyNetAction">三维知识网络</button><button id="expandNet" class="bodyNetAction">二维关系图</button></div>'+graphPanel(graph)+'<button class="bodyNetAction" data-public-study>分享关系</button>'
   $('showNetwork').onclick=()=>relationsNetwork(graph.id,graph.end)
   $('expandNet').onclick=()=>relationsNetwork(graph.id,graph.end,'2d')
   $('graphMap').innerHTML=(history.length?'<button id="gBack">← 上一步</button>':'')+graphMap(graph)
@@ -1270,7 +1270,7 @@ const walks=journeys({dialog,go,openAnatomy:ids=>{
   guide.stop();focusViewer(false)
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
-},playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+},playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{share:()=>sharing.open(),voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
     start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},
@@ -1412,7 +1412,7 @@ const preview=handTour(()=>{
   stopCycle()
   setPlaying(false)
   toggleLayers(false)
-},output=>journal.save(output))
+},output=>journal.save(output),()=>sharing.open())
 $('handPreview').onclick=()=>preview.open()
 setupFinder({
  pause(){
@@ -1541,6 +1541,20 @@ function displayShared(s){
   layers.labels=true
   layers.mix=false
   switch(s.kind){
+    case 'formula':formula=s.lesson;go('formula');break
+    case 'pathways':path=s.lesson;go('pathways');break
+    case 'case':runCase(s.id,s.normal);seek(s.time);break
+    case 'herb':showHerb(s.id);if(s.unison)$('together').click();seek(s.time);break
+    case 'image':layers.xray={symbol:s.symbol};illustrate();break
+    case 'pair':selectRelation(s.mode,s.index);break
+    case 'lesson':go(s.id);break
+    case 'term':case 'season':case 'life':walks.almanac.restore(s);break
+    case 'hand':preview.open({direct:true,time:s.time});break
+    case 'tube':visual.passage.open(s.id,{time:s.time,x:0,y:0,outside:s.outside});break
+    case 'land':walks.mountain.open(null,s.index,true);break
+    case 'study':openStudy(s.id,s.side,s.focus,s.solo);break
+    case 'net':relationsNetwork(s.root,s.end,s.mode,null,s.side);break
+    case 'lab':sandbox.restore(s.lab);break
     case 'route':go(s.id,s.point,s.side,s.point==null?'':channels[s.id].points[s.point].name);break
     case 'home':landing.home();break
     case 'all':go(s.central?'central':'all');break
@@ -1560,9 +1574,27 @@ function displayShared(s){
   toast('已打开 · '+s.label)
 }
 const sharing=setupSharing({
-  capture:()=>captureVisit(true),apply:displayShared,toast,lens:(w,h)=>visual.lens(w,h),
-  pause(){guide.stop();setPlaying(false);showcase.pause(true);toggleLayers(false)}
+  capture(){
+    const exhibit=preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
+    if(exhibit)return {exhibit:exhibit.snapshot()}
+    if(!visual||tutor.active||!$('proposeBar').hidden)return null
+    if(!showcase.active&&!walks.reader.snapshot()&&walks.clock.snapshot()==null){
+      if(card.action==='all'&&layers.xray?.symbol&&layers.xray.symbol!=='off')return {kind:'image',symbol:layers.xray.symbol}
+      if(card.action==='formula'||card.action==='pathways')return {kind:card.action,lesson:card.action==='formula'?formula:path}
+      if(card.action==='graph')return {kind:'network',root:graph.id,end:graph.end,mode:'2d',side:'L'}
+      if(card.action==='tropism')return {kind:'herb',id:layers.herb,time,unison:layers.unison}
+      if(card.action==='relations')return {kind:'pair',mode:kind,index:element}
+      if(card.action==='simulation'&&!sandbox.active)return {kind:'case',id:layers.caseId,normal:layers.normal,time}
+      if(['inner','branch','cough','sink','spread','reverse','asthma','reflux','cold'].includes(card.key))return {kind:'lesson',id:card.key}
+    }
+    const state=captureVisit(true)
+    if(state?.kind==='anatomy')state.topic=walks.almanac.snapshot()
+    return state
+  },apply:displayShared,toast,
+  lens:(w,h)=>(preview.active?preview:walks.mountain.active?walks.mountain:visual.passage.active?visual.passage:visual).lens(w,h),
+  pause(){guide.stop();stopCycle();setPlaying(false);showcase.pause(true);toggleLayers(false)}
 })
+document.addEventListener('click',e=>{if(e.target.id==='shareLab'||e.target.hasAttribute?.('data-public-study'))sharing.open()})
 function openPlace(key){
   if(!destination(key)||!visual)return toast('图谱还没有就绪，请稍后重试。')
   $('dialog').close()
@@ -1638,7 +1670,7 @@ createScene(choose,(id,faceIndex)=>{
   visual=v
   v.setInk(appearance.enabled)
   intro.enable()
-  visual.passage.onSave(output=>journal.save(output))
+  visual.passage.onSave(output=>journal.save(output),()=>sharing.open())
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])
   requestAnimationFrame(tick)

@@ -41,11 +41,11 @@ export function seasonPage(){
 
 export function createAlmanac({openAnatomy,show}){
  const panel=$('timeExhibit'),sky=$('seasonSky')
- let current=null,paused=false
+ let current=null,paused=false,position=null
  function leave(){
    if(!current)return
    const {headline,eyebrow}=current
-   current=null
+   current=null;position=null
    $('headline').textContent=headline
    $('eyebrow').textContent=eyebrow
    panel.hidden=sky.hidden=true
@@ -108,6 +108,7 @@ export function createAlmanac({openAnatomy,show}){
       <button id="visitTour">看${seasons[t.season]}景 · ${tours[t.season].name} →</button>`,
      references:`<p>节气按太阳黄经划分，交节日期由本机近似计算。临近交节时可能有偏差。景物取自北半球四时印象，不预报当地天气，也不推断脏腑变化。</p>${calendarLinks}`
    })
+   position={kind:'term',index:i,step:0}
    $('visitTour').onclick=()=>tour(t.season,stop,i)
  }
  function tour(i,stop=0,origin){
@@ -126,6 +127,7 @@ export function createAlmanac({openAnatomy,show}){
      <div class="tourTerms">${t.terms.map(r=>`<button data-solar="${r.index}" aria-label="${r===previous?'返回':'看'}${r.name}">${r===previous?'↩ ':''}${r.name}</button>`).join('')}</div>`,
      references:`<p>依北半球四时取景，三站连成一条观察路线。创作主题不代表哪个器官在当季发生特定变化。呼吸、心跳均沿用图谱原有的演示速度。</p>${calendarLinks}`
    })
+   position={kind:'season',index:i,step:stop}
    for(const b of panel.querySelectorAll('[data-stop-time]'))b.onclick=e=>{
      tour(i,+b.dataset.stopTime,origin)
      if(e.detail===0)panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
@@ -145,6 +147,7 @@ export function createAlmanac({openAnatomy,show}){
      extra:lifeLesson(s,alt),
      references:`<p>${link(url,label)}</p><p>阶段根据阅读主题划分，不是个人的发育或健康评估。不同年龄共用同一成人参考模型，未按年龄变形。</p>`
    })
+   position={kind:'life',index:i,step:+alt}
    bindLifeQuiz(panel,s,selected)
    $('lifeSwap').onclick=e=>{
      const choice=panel.querySelector('[data-answer-life][aria-pressed=true]')?.dataset.answerLife
@@ -152,5 +155,10 @@ export function createAlmanac({openAnatomy,show}){
      if(e.detail===0)$('lifeSwap').focus({preventScroll:true})
    }
  }
- return {term,tour,life,leave}
+ function restore(t){
+   if(t.kind==='term')term(t.index)
+   if(t.kind==='season')tour(t.index,t.step)
+   if(t.kind==='life')life(t.index,!!t.step)
+ }
+ return {term,tour,life,leave,restore,snapshot:()=>position?{...position}:null}
 }

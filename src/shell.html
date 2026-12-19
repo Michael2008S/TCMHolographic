@@ -185,10 +185,11 @@
    </div>
    <label id="localHostChoice" hidden><input type="checkbox">使用当前 HTTPS 站点的路径</label>
    <section id="sceneMedia" aria-label="制作科普图卡">
-    <div class="shareControls"><button id="makePoster">生成海报</button><button id="makeVideo">制作 6 秒短视频</button><button id="cancelMedia" hidden>取消</button></div>
+    <div class="shareControls"><button id="makePoster">生成海报</button><button id="makeVideo">制作 6 秒短视频</button><button id="makeBook">互动知识卡</button><button id="makePortrait">竖屏科普 · 12 秒</button><button id="cancelMedia" hidden>取消</button></div>
     <small id="mediaStatus" role="status"></small>
     <progress id="recordBar" hidden aria-label="视频生成进度" value="0" max="1"></progress>
     <div id="mediaOutput" hidden>
+      <iframe id="bookView" title="互动知识卡预览" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" hidden></iframe>
       <img id="posterView" hidden alt="当前场景的科普海报预览">
       <video id="movieView" hidden controls playsinline muted aria-label="无声三维短视频预览"></video>
       <a id="saveMedia" download>保存到本机</a>

@@ -19,7 +19,7 @@ const chapters=[
 const clamp=t=>Math.max(0,Math.min(1,t))
 const ease=t=>clamp(t)**2*(3-2*clamp(t))
 const mix=T.MathUtils.lerp
-let pauseTour=()=>{},refresh=()=>{},snapshot=()=>null,restore=()=>{}
+let exportView,goTo,pauseTour=()=>{},refresh=()=>{},snapshot=()=>null,restore=()=>{}
 const synth=window.speechSynthesis
 let voice,read=false
 function voices(){
@@ -208,6 +208,8 @@ async function init(){
     renderer.setSize(w,h,false)
     draw()
   }
+  exportView=()=>[renderer,scene,camera,controls.target]
+  goTo=t=>{read=false;voices();seek(t)}
   pauseTour=pause
   refresh=resize
   snapshot=()=>({type:'hand',time,eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom})
@@ -231,5 +233,5 @@ const ready=init().catch(err=>{
   $('start').textContent='无法载入三维模型'
   $('words').textContent='请使用支持 WebGL 2 的浏览器，并开启图形加速。'
 })
-return {ready,pause:()=>pauseTour(),refresh:()=>refresh(),snapshot:()=>snapshot(),restore:s=>restore(s)}
+return {ready,view:()=>exportView?.(),seek:t=>goTo?.(t),pause:()=>pauseTour(),refresh:()=>refresh(),snapshot:()=>snapshot(),restore:s=>restore(s)}
 }

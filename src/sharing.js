@@ -23,24 +23,27 @@ export function setupSharing({capture,pause,apply,toast,lens}){
      '链接包含本站地址与路径。分享前请确认对方可以访问。':'链接指向体验站，需该站已部署支持此链接的版本。离线可在同版图谱粘贴。'
  }
  useHost.onchange=render
- function open(){
+ function open(scene){
    pause()
    message('')
-   item=describeShare(capture())
+   item=describeShare(scene||capture())
+   const nested=!!document.querySelector('dialog[open]')
+   $('importScene').hidden=nested
+   $('sceneMedia').hidden=!!item?.linkOnly
    $('outgoingScene').hidden=!item
    $('importScene').open=!item
    $('shareLabel').textContent=item?.label||'请先选择人体、穴位、经脉、原典、时辰或三维漫游。'
    if(item){
      choice.hidden=local===publicAtlas
      useHost.checked=false
-     $('shareHelp').textContent=item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'
+     $('shareHelp').textContent=item.linkOnly?'仅分享目录条目和公开选择，可先核对链接标题。':item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'
      $('sendScene').hidden=typeof navigator.share!=='function'
      render()
    }
    modal.showModal()
    modal.scrollTop=0
  }
- $('shareScene').onclick=open
+ $('shareScene').onclick=()=>open()
  $('closeShare').onclick=()=>modal.close()
  modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';item=null})
  $('copyScene').onclick=async()=>{
@@ -59,6 +62,7 @@ export function setupSharing({capture,pause,apply,toast,lens}){
  $('openScene').onsubmit=e=>{
    e.preventDefault()
    const target=readSharedText(input.value)
+   if($('importScene').hidden)return
    if(!target)return message('场景编号无效或版本不兼容。请检查复制的内容。')
    modal.close()
    apply(target)

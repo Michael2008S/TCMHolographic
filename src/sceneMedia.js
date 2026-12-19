@@ -1,7 +1,7 @@
+import {makeFlipbook} from './knowledgeCard.js'
 import {createCard} from './mediaCard.js'
 
 const $=id=>document.getElementById(id)
-const seconds=6
 const cancel=()=>new DOMException('已取消制作','AbortError')
 const availableFormats=['video/mp4;codecs=avc1.42E01F','video/webm;codecs=vp8','video/webm','video/mp4']
 function supported(){
@@ -13,7 +13,7 @@ function photo(card){
  return new Promise((resolve,reject)=>card.canvas.toBlob(blob=>blob?.size?resolve(blob):reject(Error('无法保存图片，请关闭其他窗口后重试。')),'image/png'))
 }
 
-async function record(card,signal,progress){
+async function record(card,signal,progress,seconds){
  const formats=supported()
  if(!formats.length)throw Error('当前浏览器不支持视频导出，请改用海报。')
  card.paint()
@@ -81,55 +81,64 @@ export function setupMedia({lens,getItem,getLink}){
  const root=$('sceneMedia'),panel=$('mediaOutput'),status=$('mediaStatus')
  const poster=$('makePoster'),video=$('makeVideo'),save=$('saveMedia'),stop=$('cancelMedia')
  const image=$('posterView'),movie=$('movieView'),bar=$('recordBar')
+ const book=$('makeBook'),portrait=$('makePortrait'),reader=$('bookView')
  const formats=supported()
+ function busy(active){
+   poster.disabled=book.disabled=active
+   video.disabled=portrait.disabled=active||!formats.length
+ }
  let job,fileUrl
- video.disabled=!formats.length
- const hint=formats.length?'海报为 1080 × 1440。短视频为无声环绕镜头，仅录制图谱画面。':'当前浏览器不支持本机视频编码，仍可生成高清海报。'
+ busy(false)
+ const hint=formats.length?'海报为 1080 × 1440。互动卡可离线转动视角。竖屏片为 9∶16，含三段字幕。仅渲染模型，无声。':'当前浏览器不支持本机视频编码，仍可生成高清海报。'
  function reset(){
    job?.abort();job=null
    panel.hidden=stop.hidden=bar.hidden=true
+   reader.hidden=true;reader.removeAttribute('src')
    image.removeAttribute('src')
    if(movie.hasAttribute('src')){movie.pause();movie.removeAttribute('src');movie.load()}
    save.removeAttribute('href')
    if(fileUrl){URL.revokeObjectURL(fileUrl);fileUrl=null}
-   poster.disabled=false;video.disabled=!formats.length
+   busy(false)
    status.textContent=hint
  }
- async function make(animated){
+ async function make(layout){
+   const tall=layout==='portrait',flip=layout==='book',animated=tall||layout==='video'
    reset()
    const item=getItem()
    if(!item)return
    const token=job=new AbortController()
    const signal=token.signal
-   poster.disabled=video.disabled=true
+   busy(true)
    stop.hidden=false
-   bar.hidden=!animated;bar.value=0
-   status.textContent=animated?'正在渲染三维短视频，请保持本页可见…':'正在渲染高清海报…'
+   bar.hidden=!animated&&!flip;bar.value=0
+   status.textContent=flip?'正在生成 19 个观察角度…':animated?'正在渲染三维短视频，请保持本页可见…':'正在渲染高清海报…'
    root.scrollIntoView({block:'nearest'})
    let card
    try{
      await new Promise(resolve=>requestAnimationFrame(resolve))
      if(signal.aborted)return
-     card=createCard(lens,item,getLink(),animated?720:1080)
-     const blob=animated?await record(card,signal,t=>{bar.value=t}):await photo(card)
+     card=createCard(lens,item,getLink(),flip||animated?720:1080,layout)
+     const progress=t=>{bar.value=t}
+     const blob=flip?await makeFlipbook(card,getLink(),signal,progress):animated?await record(card,signal,progress,tall?12:6):await photo(card)
      if(signal.aborted)return
-     const ext=animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
+     const ext=flip?'html':animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
      fileUrl=URL.createObjectURL(blob)
-     image.hidden=animated;movie.hidden=!animated
-     const preview=animated?movie:image
+     image.hidden=animated||flip;movie.hidden=!animated;reader.hidden=!flip
+     movie.style.aspectRatio=tall?'9/16':'3/4'
+     const preview=flip?reader:animated?movie:image
      preview.src=fileUrl
      save.href=fileUrl
      save.download='观络-'+item.label.replace(/[^a-zA-Z0-9+\u3400-\u9fff]/g,'').slice(0,34)+'.'+ext
      save.textContent='保存 '+ext.toUpperCase()
      panel.hidden=false
-     status.textContent=(animated?'720 × 960 · 6 秒 · 无声':'1080 × 1440 · 高清海报')+' · '+(blob.size/1048576).toFixed(2)+' MiB'
+     status.textContent=(flip?'互动图卡 · 19 个角度 · HTML':tall?'720 × 1280 · 12 秒 · 竖屏':animated?'720 × 960 · 6 秒 · 无声':'1080 × 1440 · 高清海报')+' · '+(blob.size/1048576).toFixed(2)+' MiB'
      panel.scrollIntoView({block:'nearest'})
    }catch(e){
      if(!signal.aborted)status.textContent=e.name==='AbortError'?'已取消制作。':e.message||'制作失败，请重试。'
    }finally{
      card?.dispose()
      if(token===job){
-       job=null;poster.disabled=false;video.disabled=!formats.length
+       job=null;busy(false)
        stop.hidden=bar.hidden=true
      }
    }
@@ -143,7 +152,9 @@ export function setupMedia({lens,getItem,getLink}){
  window.addEventListener('pagehide',reset)
  $('atlas').addEventListener('webglcontextlost',abort)
  stop.onclick=abort
- poster.onclick=()=>make(false)
- video.onclick=()=>make(true)
+ poster.onclick=()=>make('standard')
+ video.onclick=()=>make('video')
+ book.onclick=()=>make('book')
+ portrait.onclick=()=>make('portrait')
  return {reset}
 }

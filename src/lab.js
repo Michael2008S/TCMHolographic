@@ -28,7 +28,7 @@ export function labPanel(primary,compare,id,depth,state){
  <div class="labSources"><button data-reference="0">A 线出处 ↗</button><button data-reference="1">B 线出处 ↗</button></div>
  <section id="labDiff">${differences(s)}</section>
  <label>常态对照<input id="depth" type="range" min="0" max="100" value="${s.depth}">推演图</label>
- <p>左右共用视角与进度，滑块调节图形变化程度。图示不反映病情轻重、时间或疗效。引用只对应原有解释。</p>
+ <button id="shareLab">分享这组对照</button><p>左右共用视角与进度，滑块调节图形变化程度。图示不反映病情轻重、时间或疗效。引用只对应原有解释。</p>
  </section>`
 }
 export function lab({run,seek,stop,select,dialog}){

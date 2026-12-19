@@ -1,3 +1,4 @@
+import {captureLens} from './captureLens.js'
 import {modalInk} from './inkPass.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -20,12 +21,12 @@ function scrolls(world){
    world.root.add(face)
  }
 }
-export function landscape({voice,capture,restore,save}){
+export function landscape({voice,capture,restore,save,share}){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const el=document.createElement('dialog')
  el.id='scrollView'
  el.setAttribute('aria-label','内经图 · 三维山水')
- el.innerHTML=`<div id="land"><canvas aria-label="拖动旋转，滚轮缩放，点选景物"></canvas><button id="leaveLand">← 返回人体</button><button id="landSave">保存此景</button><output id="landSaved" role="status"></output><div id="landCaption" hidden></div><div id="landLoad">正在绘制山水…</div></div>
+ el.innerHTML=`<div id="land"><canvas aria-label="拖动旋转，滚轮缩放，点选景物"></canvas><button id="leaveLand">← 返回人体</button><button id="landShare" disabled>分享</button><button id="landSave">保存此景</button><output id="landSaved" role="status"></output><div id="landCaption" hidden></div><div id="landLoad">正在绘制山水…</div></div>
  <section><small>传统文化意象　/　艺术演绎</small><h2>内经图</h2>
  <p>道教内丹图像中的山水、星辰与人物。图中位置和动态均为象征性表达，不作解剖定位或练习指导。</p>
  <label>寻景<select id="scenery"><option value="0">全卷</option>${stops.map(([name],i)=>`<option value="${i+1}">${i+1} · ${name}</option>`).join('')}</select></label>
@@ -196,6 +197,11 @@ export function landscape({voice,capture,restore,save}){
    }
    dirty=true
  }
+ $('landShare').onclick=()=>{if(ready){stop(true);play(false);share()}}
+ function lens(w,h){
+   const {renderer,scene,camera,controls,wash}=viewer
+   return captureLens(renderer,scene,camera,controls.target,w,h,!!wash,null,true)
+ }
  $('landSave').onclick=()=>{
    if(!ready)return
    clearTimeout(hideSaved)
@@ -216,8 +222,8 @@ export function landscape({voice,capture,restore,save}){
    stop();restore(savedView);savedView=null
    $('journeys').focus({preventScroll:true})
  }
- return {snapshot,get active(){return el.open},open(saved,spot=id,paused=false){
-   ready=false;$('landSave').disabled=true
+ return {snapshot,lens,get active(){return el.open},open(saved,spot=id,paused=false){
+   ready=false;$('landShare').disabled=$('landSave').disabled=true
    savedView=capture()
    el.showModal()
    play(saved||paused?false:playing)
@@ -228,7 +234,7 @@ export function landscape({voice,capture,restore,save}){
        viewer.wash=modalInk(viewer.renderer,true)
        select(saved?saved.id:spot,false)
        if(saved)resume(saved)
-       ready=true;$('landSave').disabled=false
+       ready=true;$('landShare').disabled=$('landSave').disabled=false
        prev=performance.now()
        draw(prev)
      }catch(error){

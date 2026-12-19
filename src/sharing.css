@@ -52,3 +52,13 @@
 #saveMedia{min-height:44px;margin:10px auto 2px;width:min(100%,320px);color:#201e17;font-weight:600;background:var(--amber);text-decoration:none;border-radius:10px}
 #saveMedia:hover{background:#ffe5bd}
 @media(max-height:460px){#mediaOutput :is(img,video){max-height:45dvh}}
+
+#landShare,#passage #shareTube,#shareLab{padding:6px 13px;border:1px solid #6fa9ab77;color:#ddfff7;background:#0e343be8;border-radius:22px;min-height:40px}
+#landShare{position:absolute;right:calc(max(14px,env(safe-area-inset-right)) + 104px);top:21px}
+#passage #shareTube{position:absolute;left:12px;top:58px}
+@media(max-width:380px){#landSave{padding:6px 10px}#landShare{right:104px}}
+
+#bookView{border:0;border-radius:14px;width:100%;height:min(66dvh,730px)}
+#sceneMedia :is(#makeBook,#makePortrait){color:var(--amber)}
+#shareLab{margin:8px 0}
+@media(max-width:374px){#land #leaveLand{left:8px;padding:10px;font-size:13px}#land :is(#landSave,#landShare){font-size:13px}}

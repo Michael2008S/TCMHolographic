@@ -1,3 +1,4 @@
+import {knowledge,citation} from './knowledgeCard.js'
 import {paintLandscape} from './inkLandscape.js'
 import {drawQr} from './localQr.js'
 import {parseScene} from './shareLink.js'
@@ -17,7 +18,9 @@ const intro={
 export function cardCopy(hash){
  const s=parseScene(hash)
  if(!s)throw Error('该场景不能导出。')
- const base={label:s.label,category:'身体探索',detail:'从人体表面进入内部结构',note:'转动模型，从头面、胸腹、手足中选一处，逐层观察。'}
+ const topic=knowledge(s)
+ if(topic)return topic
+ const base={source:citation(s),label:s.label,category:'身体探索',detail:'从人体表面进入内部结构',note:'转动模型，从头面、胸腹、手足中选一处，逐层观察。'}
  if(s.kind==='route'){
    const r=channels[s.id],i=s.point
    const labels=r.points
@@ -40,11 +43,12 @@ export function cardCopy(hash){
 
 const serif='"Songti SC","Noto Serif CJK SC","SimSun",serif'
 const sans='"PingFang SC","Microsoft YaHei",sans-serif'
-export function createCard(lensFactory,item,link,width){
+export function createCard(lensFactory,item,link,width,layout='standard'){
+ const tall=layout==='portrait',book=layout==='book'
  const copy=cardCopy(item.hash)
  const canvas=document.createElement('canvas')
  const scale=width/1080
- canvas.width=width;canvas.height=1440*scale
+ canvas.width=width;canvas.height=(tall?1920:book?828:1440)*scale
  const ctx=canvas.getContext('2d',{alpha:false})
  ctx.scale(scale,scale)
  const qr=drawQr(document.createElement('canvas'),link,Math.round(234*scale))
@@ -73,7 +77,8 @@ export function createCard(lensFactory,item,link,width){
    const angle=video ? .34*Math.sin(progress*2*Math.PI):0
    const model=lens.frame(angle)
    ctx.fillStyle=paper
-   ctx.fillRect(0,0,1080,1440)
+   ctx.fillRect(0,0,1080,tall?1920:1440)
+   if(!book){
    ctx.save()
    ctx.translate(66,34);ctx.scale(1.52,1.52)
    ctx.strokeStyle=teal;ctx.lineWidth=1.9;ctx.lineJoin='round';ctx.lineCap='round'
@@ -84,8 +89,9 @@ export function createCard(lensFactory,item,link,width){
    text(copy.category,298,78,29,teal,368)
    text('待审科普',858,77,29,gold,170)
    text(copy.label,65,205,74,white,952,600,serif)
+   }
    ctx.save()
-   ctx.translate(0,240)
+   ctx.translate(0,book?0:240)
    const glow=ctx.createRadialGradient(540,408,72,540,414,540)
    glow.addColorStop(0,ink?'#fffbed':'#16424a');glow.addColorStop(1,paper)
    ctx.fillStyle=glow;ctx.fillRect(0,0,1080,828)
@@ -103,22 +109,48 @@ export function createCard(lensFactory,item,link,width){
    ctx.translate(0,828);ctx.scale(1,-1)
    ctx.drawImage(model,0,0,1080,828)
    ctx.restore()
+   if(book)return
    stroke(64,240,1016,240,line)
    stroke(64,1068,1016,1068,line)
    if(video){
      ctx.lineWidth=4;stroke(64,1068,64+952*progress,1068,teal);ctx.lineWidth=1
    }
-   text(copy.detail,64,1135,38,gold,693,600,serif)
-   text(copy.note,64,1195,28,white,692)
+   if(tall){
+     const n=Math.min(2,Math.floor(progress*3))
+     const points=[copy.detail,copy.note,copy.source[0]]
+     const labels=['看这一处','换个角度','资料与依据']
+     for(let i=0;i<3;i++){
+       ctx.fillStyle=i===n?teal:line
+       ctx.fillRect(64+320*i,1140,300,5)
+       text('0'+(i+1)+'   '+labels[i],64+320*i,1210,36,i===n?gold:white,300,600)
+     }
+     let rows=[],row=''
+     ctx.font='600 46px '+serif
+     for(const ch of points[n]){
+       if(ctx.measureText(row+ch).width>950){rows.push(row);row=''}
+       row+=ch
+     }
+     rows.push(row)
+     rows.slice(0,4).forEach((s,i)=>text(s+(i===3&&rows.length>4?'…':''),64,1330+68*i,46,white,952,600,serif))
+     ctx.save();ctx.translate(0,480)
+   }
+   const brief=copy.note.length>27?copy.note.slice(0,26)+'…':copy.note
+   text(tall?'继续观察 · '+copy.category:copy.detail,64,1135,38,gold,693,600,serif)
+   text(tall?copy.source[0]:brief,64,1195,28,white,692)
    text('扫码打开图谱中的这一幕  →',64,1264,27,teal,650)
    const qrWidth=Math.round(211*scale)
    ctx.save();ctx.resetTransform()
    ctx.imageSmoothingEnabled=false
-   ctx.drawImage(qr,width-qrWidth-Math.round(64*scale),Math.round(1091*scale),qrWidth,qrWidth)
+   ctx.drawImage(qr,width-qrWidth-Math.round(64*scale),Math.round((1091+(tall?480:0))*scale),qrWidth,qrWidth)
    ctx.restore()
    text('模型及动画为科普示意，位置与内容待复核。请勿用于诊疗或针刺定位。',64,1334,24,ink?gold:'#f0cda1',955)
+   if(copy.category.includes('内经图')){
+     text('《内经图》三维复绘 · 传统文化意象，参阅北京中医药大学博物馆读图资料。',64,1374,24,white,965)
+   }else{
    text('BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化、配准',64,1374,23,ink?'#485752':'#adbec5',955)
    text('表面 MakeHuman  ·  经穴编号 GB/T 12346—2021  ·  creativecommons.org/licenses/by/4.0/',64,1411,23,ink?'#485752':'#adbec5',955)
+   }
+   if(tall)ctx.restore()
  }
- return {canvas,paint,dispose(){lens.dispose();if(landscape)landscape.width=landscape.height=0;canvas.width=canvas.height=1}}
+ return {canvas,copy,ink,paint,dispose(){lens.dispose();if(landscape)landscape.width=landscape.height=0;canvas.width=canvas.height=1}}
 }

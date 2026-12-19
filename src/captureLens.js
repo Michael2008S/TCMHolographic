@@ -3,12 +3,15 @@ import {inkPass} from './inkPass.js'
 
 // Export from a second camera into an isolated WebGL buffer. No page capture,
 // UI text, DOM labels, active camera transforms or persistent drawing buffers.
-export function captureLens(renderer,scene,camera,center,width,height,useInk=false){
- const wash=useInk?inkPass(renderer):null
+export function captureLens(renderer,scene,camera,center,width,height,useInk=false,view=null,linear=false){
+ const wash=useInk?inkPass(renderer,linear):null
  const lens=camera.clone()
- lens.right=lens.top*width/height
- lens.left=-lens.right
- lens.updateProjectionMatrix()
+ if(lens.isOrthographicCamera){
+   const half=(lens.top-lens.bottom)*.5
+   lens.top=half;lens.bottom=-half
+   lens.right=half*width/height;lens.left=-lens.right
+   lens.updateProjectionMatrix()
+ }
  const aim=center.clone(),offset=camera.position.clone().sub(aim),up=new T.Vector3(0,1,0)
  const target=new T.WebGLRenderTarget(width,height,{depthBuffer:true,samples:width>800?2:0})
  const pixels=new Uint8Array(width*height*4)
@@ -25,8 +28,9 @@ export function captureLens(renderer,scene,camera,center,width,height,useInk=fal
    const old=renderer.getRenderTarget()
    try{
      renderer.setRenderTarget(target)
-     if(wash)wash.draw(()=>renderer.render(scene,lens))
-     else renderer.render(scene,lens)
+     const eye=view?view(angle):lens
+     if(wash)wash.draw(()=>renderer.render(scene,eye))
+     else renderer.render(scene,eye)
      renderer.readRenderTargetPixels(target,0,0,width,height,pixels)
    }finally{renderer.setRenderTarget(old)}
    // WebGL stores premultiplied alpha. The 2D canvas expects straight RGBA.

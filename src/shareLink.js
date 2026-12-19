@@ -5,6 +5,7 @@ import {levels} from './transparency.js'
 import {readings} from './readings.js'
 import {checkedPlan,shotKey} from './shotOptions.js'
 import {title} from './storyboard.js'
+import {publicPart,publicTarget} from './publicScene.js'
 import {themes} from './themes.js'
 
 // Public links describe only catalog objects. Never serialize a bookmark,
@@ -72,6 +73,7 @@ function unpack(parts){
    if((step.axis||step.view||'auto')!==b)return
    return {kind,steps:[step],index:0,t:c/1000,extra:[],label:'单镜 · '+title(step)}
  }
+ return publicTarget(parts)
 }
 export function parseScene(hash){
  if(typeof hash!=='string'||hash.length>490||!hash.startsWith(prefix)||!/^[A-Za-z0-9.,+/_~-]+$/.test(hash.slice(prefix.length)))return null
@@ -119,14 +121,14 @@ function pack(s){
  }
 }
 export function describeShare(s){
- if(!s||s.exhibit)return null
- const part=pack(s)
+ if(!s)return null
+ const part=publicPart(s)??pack(s)
  if(!part)return null
  const hash=prefix+part
  const item=parseScene(hash)
  if(!item)return null
  const simplified=!!(s.layers?.xray&&!item.xray||s.anatomy?.plate||item.kind==='shot')
- return {hash,label:item.label,simplified}
+ return {hash,label:item.label,simplified:!!simplified&&item.kind!=='study',linkOnly:!!item.linkOnly}
 }
 
 // Never copy a local filesystem path, loopback address or URL credentials.
