@@ -106,7 +106,7 @@ node tools/review-center.mjs --baseline .work/original.json --draft .work/center
 
 ## 局部模型与三维标志
 
-在应用中选择 GV26、GV27、GV28 或 CV24，点击「查看口腔分层」。可旋转、缩放并分层查看口唇、牙龈、牙列及口腔内部。督脉口唇段只调整两处非穴位显示采样，保留穴位坐标。局部口腔为独立示意，尚未和全身模型配准。GV28 仍在口唇代标，不能据此解除缺模保护。
+在应用中选择 GV26、GV27、GV28 或 CV24，点击「查看口腔分层」。可旋转、缩放并分层查看口唇、牙龈、牙列及口腔内部。督脉口唇段只调整两处非穴位显示采样，保留穴位坐标。局部口腔使用 GV27 和 CV24 对应的体表网格做两点拟合，保留横轴方向。默认隐藏口唇以查看牙龈黄点，可切换口唇和口周网格。两点拟合只能建立显示坐标关系，不能验证口腔内部形态。GV28 仍在口唇代标，不能据此解除缺模保护。
 
 复核中心还可查看左右耳廓、手指、足趾和踝部。打开线框检查局部细分，细分只提高显示平滑度。取点仍以原始网格为准。在复核中心选择图层和三角面，填写标志名称和依据后保存。用面号与重心坐标重新定位，编辑或删除前先导出 JSON 备份。合并导入时须核对模型和网格版本。
 
@@ -129,3 +129,21 @@ node tools/history-cli.mjs render > .work/selected-model.html
 - 用 `node tools/history-cli.mjs activate 版本ID` 选择原始版或通过校验的复审版。待审候选仅可预览，可在 render 或 verify 后指定版本 ID。
 - 用 `node tools/history-cli.mjs rollback` 回到此前选择，随后再运行 verify 和 list 核对结果。
 - 用 `node tools/history-cli.mjs restore .work/restored-model` 导出选中版本到尚不存在的新目录。切换和回滚仅作用于本地版本库，不覆盖项目数据，也不会自动构建或发布应用。
+
+## 随穴透视与局部放大
+
+选中穴位后点击「开启随穴透视」。再选其他穴位时自动切换到相应区域的骨骼、肌肉和半透明体表。仅按区域选择图层，不能推断穴位与特定组织的接触关系。退出后恢复原图层。踝部额外显示同侧跟腱、距腓前韧带和跟腓韧带。它们由现有网格顶点和人工设定的曲线生成，未经过真实组织分割。可运行 `node tools/ankle-insertions.mjs --print` 检查端点。
+
+点击局部分层按钮后，镜头从当前视角靠近穴位，再打开局部窗口。拖动主模型即可取消放大。关闭窗口返回进入前的视角。系统启用减少动态效果时直接打开局部窗口。
+
+## 踝部约束候选
+
+默认自动方案保持所有穴位固定。若需另行复核 BL59，可在项目根目录运行以下命令。
+
+```sh
+node tools/review-center.mjs --suggest --ankle > .work/ankle.json
+node tools/review-center.mjs --draft .work/ankle.json --json > .work/ankle-result.json
+node tools/review-center.mjs --draft .work/ankle.json > .work/ankle-review.html
+```
+
+左右各自投回体表，每侧移动不超过 1 模型毫米，至同侧腓骨最低顶点的距离变化不超过 0.25 模型毫米。仅作几何筛查，左右完全对称并非目标。请同时核对双侧候选与相邻路径，保留原始数据和复核记录。

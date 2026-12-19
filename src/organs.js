@@ -55,7 +55,7 @@ export function createOrgans(scene,store){
    if(!store.load)return []
    const ids=new Set([...selection(mode,l),...l.extra||[]])
    for(const diagram of l.diagrams||[])for(const id of diagram.relation.targets)ids.add(id)
-   if(l.xray)for(const id of Object.keys(parts))if(l.xray[tissue[id]]>0)ids.add(id)
+   if(l.xray)for(const id of Object.keys(parts))if(l.xray[tissue[id]]>0&&(!l.xray.scope||l.xray.scope.ids.includes(id)))ids.add(id)
    return [...ids].filter(id=>id&&parts[id]&&!parts[id].geometry.index)
  }
  async function load(ids){
@@ -91,7 +91,7 @@ export function createOrgans(scene,store){
    for(const m of root.children){
      if(!m.geometry.index){m.visible=false;continue}
      const alpha=l.xray?.[tissue[m.name]]
-     m.visible=l.xray?alpha>0:(selected.includes(m.name)||!!l.extra?.includes(m.name))
+     m.visible=l.xray?alpha>0&&(!l.xray.scope||l.xray.scope.ids.includes(m.name)):(selected.includes(m.name)||!!l.extra?.includes(m.name))
      if(!m.visible)continue
      bindDistance(m.name,m.geometry,parts.heart.geometry.boundingBox)
      m.userData.rhythmic=live||mode==='anatomy'

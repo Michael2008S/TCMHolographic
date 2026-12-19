@@ -1,3 +1,4 @@
+import {ankleBands} from './ankle-bands.js'
 import {captureLens} from './captureLens.js'
 import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
@@ -368,7 +369,17 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       status.lastElementChild.onclick=()=>{waiting='';prepareGeometry(kind,options)}
     })
   }
+  const bands={}
   function update(kind,index,side,options,resetView){
+    const scope=options.xray?.scope
+    const active=scope?.region==='踝部'?scope.side:null
+    if(active&&!bands[active]){
+      const group=bands[active]=new T.Group()
+      group.scale.setScalar(.001)
+      group.add(...ankleBands(active))
+      scene.add(group)
+    }
+    for(const [key,group] of Object.entries(bands))group.visible=key===active
     mode=kind;layers=options
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
     for(const mat of [routeMat,...Object.values(traces).map(t=>t.mat)]){

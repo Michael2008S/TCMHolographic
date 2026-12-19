@@ -24,9 +24,10 @@ export function fitMouth(body){
  const hit=new T.Raycaster(new T.Vector3(0,14,40),new T.Vector3(0,0,-1)).intersectObject(gum)[0]
  if(!hit)throw Error('缺少牙龈表面')
  const candidate=hit.point.clone().applyMatrix4(matrix)
- const marker=new T.Mesh(new T.SphereGeometry(1.4,24,16),new T.MeshBasicMaterial({color:0xffde57,depthTest:false,transparent:true}))
+ const marker=new T.Mesh(new T.SphereGeometry(1.4,24,16),new T.MeshBasicMaterial({color:0xffde57,depthTest:true,transparent:true}))
  marker.position.copy(hit.point)
  marker.renderOrder=8
+ parts.口唇.visible=false
  model.add(marker)
  parts['龈交候选']=marker
  const skin=body.clone().applyMatrix4(matrix.clone().invert())

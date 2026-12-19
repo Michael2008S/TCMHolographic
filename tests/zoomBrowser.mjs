@@ -29,5 +29,11 @@ try{
  await p.waitForSelector('#localAnatomy canvas')
  assert.match(await p.innerText('#localAnatomy'),/跟腱示意/)
  await p.click('#localAnatomy [data-close]')
+ await p.click('#autoTissue')
+ assert.match(await p.innerText('#tissueArea'),/踝部.*跟腱/)
+ await search('龈交')
+ assert.match(await p.innerText('#tissueArea'),/头面/)
+ await p.click('#autoTissue')
+ assert.equal(await p.locator('#tissueArea').count(),0)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
