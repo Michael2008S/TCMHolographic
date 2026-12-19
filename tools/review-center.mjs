@@ -1,3 +1,4 @@
+import {anklePair} from './ankle.mjs'
 import {snapshot,compareModels,compareAnatomy,vertexSnapshot} from './model-versions.mjs'
 import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
@@ -12,7 +13,8 @@ import {applyRecords,applyNotes} from './atlas-records.mjs'
 import {compare} from './atlas-dashboard.mjs'
 import {workbench} from './lung-workbench.mjs'
 
-const {values:opts}=parseArgs({options:{vertices:{type:'boolean'},suggest:{type:'boolean'},edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
+const {values:opts}=parseArgs({options:{ankle:{type:'boolean'},vertices:{type:'boolean'},suggest:{type:'boolean'},edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
+if(opts.ankle&&!opts.suggest)throw Error('--ankle 仅用于 --suggest')
 function generate(file){
  return JSON.parse(execFileSync(process.execPath,['tools/'+file+'.mjs','--json'],{maxBuffer:16*1024*1024}))
 }
@@ -77,6 +79,14 @@ if(!opts.export&&!opts.suggest){
 }
 if(opts.suggest){
  const draft={modelId:report.modelId,base,version:1,notes:{},samples:report.plan.groups.flatMap(g=>g.samples)}
+ if(opts.ankle){
+   const {positions,indices}=bodyBuffers()
+   const decode=s=>Uint8Array.from(Buffer.from(s,'base64')).buffer
+   const nearest=surfaceIndex(new Float32Array(decode(positions)),new Uint16Array(decode(indices)))
+   draft.notes=anklePair(report.anchors,nearest)
+   const checked=inspect(reviewTracks(report.anchors),report.anchors,draft.notes,new Map(draft.samples.map(s=>[s.track+'/'+s.at,s])),nearest)
+   if(checked.issues.some(f=>f.track.startsWith('BL'))||checked.mirror.some(m=>m.id==='BL59'&&m.flag))throw Error('踝部候选未通过路径复查')
+ }
  attachDraft(report,draft)
  process.stdout.write(JSON.stringify(draft,null,2))
 }else if(opts.export){
