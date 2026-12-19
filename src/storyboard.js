@@ -1,3 +1,4 @@
+import {lecturePlan} from './lecture.js'
 import {channels} from './routes.js'
 import {nodes} from './graph.js'
 import {displayText,blockedDemo,routeIntent,displaySubjects,forkIntent} from './navigation.js'
@@ -29,6 +30,9 @@ export function title(step){
 export function storyboard(raw,context){
  const q=displayText(raw)
  if(!q||blockedDemo(raw))return []
+ const lecture=lecturePlan(raw)
+ if(lecture.length)return lecture
+ if(/^(?:用)?(?:\d+|[半一二两三])(?:秒|分钟)|(?:生成|编排|制作).*(?:讲解|解说|短课)/.test(q))return []
  if(forkIntent(q)||context?.fork)return [{kind:'route',id:'LU'},{kind:'fork',id:'LU',seconds:10}]
  const explicit=/演示|展示|播放|看一看|看看|先看|查看|漫游|剖|切面|三维|动画|带我看|联动|怎么走/.test(q)
  const steps=[]
@@ -165,6 +169,10 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)})
  window.addEventListener('pagehide',()=>pause(true))
  return {
+   replay(index){
+     if(!Number.isInteger(index)||index<0||index>=steps.length)return
+     paused=false;jump(index)
+   },
    get active(){return steps.length>0},
    get paused(){return this.active&&paused},
    get current(){return steps[i]},

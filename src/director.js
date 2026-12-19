@@ -1,3 +1,4 @@
+import {lecturePlan} from './lecture.js'
 import {storyboard,title} from './storyboard.js'
 import {routeIntent,spoken,displaySubjects,forkIntent} from './navigation.js'
 
@@ -18,6 +19,8 @@ const commands={
 export function choices(raw){
  const q=spoken(raw).replace(/^(?:等一下|停一下|先停一下)(?=这里|为什么)/,'')
  if(Object.hasOwn(commands,q))return [{op:commands[q],title:q}]
+ const lecture=lecturePlan(raw)
+ if(lecture.length)return [{op:'plan',steps:lecture,title:lecture.map(title).join('、')}]
  const route=routeIntent(raw)
  if(route?.play)return [{op:'route',id:route.route.id,title:route.route.name+'。'+route.route.summary}]
  for(const [name,ids] of Object.entries(layers)){

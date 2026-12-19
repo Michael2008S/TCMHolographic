@@ -35,6 +35,7 @@ import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
 import {projector} from './storyboard.js'
+import {renderShots} from './shotEvidence.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
 import {snapshotLayers} from './viewState.js'
@@ -962,7 +963,7 @@ const conversation=sceneConversation({
     if(!visual||showcase.active||!$('proposeBar').hidden)return null
     const state=captureBody(true)
     if(!state)return null
-    return {...state,running:playing,vitals:!$('vitals').hidden&&$('pulse').getAttribute('aria-pressed')==='true'}
+    return {...state,ink:appearance.enabled,running:playing,vitals:!$('vitals').hidden&&$('pulse').getAttribute('aria-pressed')==='true'}
   },
   revision:()=>generation,
   spatial:params=>visual.spatial(params),
@@ -970,6 +971,7 @@ const conversation=sceneConversation({
   act(action){
     if(tutor.active)rememberRoute()
     guide.stop();setPlaying(false)
+    if(action.type==='topic')return walks.almanac.restore(action.target)
     if(action.type==='detail'){
       const p=layers.plate
       if(p?.study!==action.study)return openStudy(action.study,layers.closeSide,action.focus)
@@ -1116,6 +1118,7 @@ async function ask(raw){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  if(!showcase.active&&conversation.lecture(q).length)return pocket.explain(q)
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){
     const reply=conversation.run(localIntent)
@@ -1388,7 +1391,7 @@ for(const evt of ['pointerdown','wheel'])$('atlas').addEventListener(evt,()=>{
  if(showcase.active&&!showcase.paused)showcase.pause(true)
 },{passive:true})
 document.addEventListener('keydown',e=>{
- if($('sceneShare').open||!showcase.active||e.target.matches('input,textarea,select'))return
+ if($('sceneShare').open||$('dialog').open||!showcase.active||e.target.matches('input,textarea,select'))return
  if(intro.active){
    if(e.key==='Escape')intro.exit()
    if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('walkAdvance').focus()}
@@ -1397,6 +1400,15 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')showcase.stop()
  if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();e.stopImmediatePropagation();$('projectPause').click()}
 },true)
+$('projectTitle').onclick=()=>{
+  if(!showcase.active||intro.active)return
+  showcase.pause(true)
+  const {steps,index}=showcase.snapshot()
+  dialog('逐镜讲稿与出处','<p>播放已暂停。展开各镜查阅资料或重新播放。语音读完后才会切换镜头。</p><div id="projectEvidence"></div>')
+  const host=$('projectEvidence')
+  renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)})
+  host.children[index].scrollIntoView({block:'nearest'})
+}
 function runPlan(steps,sound=false,paused=false){
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
@@ -1475,7 +1487,7 @@ function captureBody(manual){
   if(card.action==='anatomy'){
     const {selected,closeup='',closeSide='L',mix,slice,plate}=layers
     const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0}:plate?{solo:plate.solo,spread:plate.spread}:null
-    return {...common,kind:'anatomy',anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
+    return {...common,kind:'anatomy',topic:walks.almanac.snapshot(),anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
   }
   if(card.action==='all'){
     const home=document.body.classList.contains('home')
@@ -1503,7 +1515,8 @@ function restoreVisit(s,fromConversation=false){
     case 'route':go(s.path.id,s.path.point,s.path.side);break
     case 'anatomy':{
       const {plate,...settings}=s.anatomy
-      dissect(settings.selected,settings.closeup)
+      if(s.topic)walks.almanac.restore(s.topic)
+      else dissect(settings.selected,settings.closeup)
       Object.assign(layers,settings)
       if(plate?.study)layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo)
       else if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}

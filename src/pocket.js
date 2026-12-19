@@ -172,8 +172,9 @@ export function setupPocket({conversation,playPlan,openConcept,explore,graphEvid
   const scene=prepared||(intent&&conversation.run(intent))
   const a=scene?null:respond(q,prior)
   const refer=/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))
-  const plan=scene&&intent?.op!=='select'?[]:storyboard(q,a?.notice?(refer?prior:null):a)
-  const demoOnly=a?.notice&&plan.length
+  const lecture=scene?[]:conversation.lecture(q)
+  const plan=scene&&intent?.op!=='select'?[]:lecture.length?lecture:storyboard(q,a?.notice?(refer?prior:null):a)
+  const demoOnly=lecture.length>0||a?.notice&&plan.length
   if(lastQuestion){
    const turn=add(turns,'article','')
    add(turn,'b',lastQuestion);add(turn,'p',reply)
@@ -233,7 +234,7 @@ export function setupPocket({conversation,playPlan,openConcept,explore,graphEvid
   if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
- for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么'])add($('pocketExamples'),'button',q,()=>show(q))
+ for(const q of ['先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面'])add($('pocketExamples'),'button',q,()=>show(q))
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
  $('pocketClear').onclick=()=>{conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='输入概念或追问关系'}
  $('openPocket').onclick=()=>{pause();modal.showModal()}

@@ -1,0 +1,79 @@
+import {channels} from './routes.js'
+import {nodes,sources} from './graph.js'
+import {readings,readingLink,edition} from './readings.js'
+import {cues,title} from './storyboard.js'
+import {catalog} from './structures.js'
+import atlas from '../data/atlas.json' with {type:'json'}
+import base from '../data/anatomy.json' with {type:'json'}
+
+const groups={...base.groups,...atlas.groups}
+const anatomyURL='https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html'
+export const shotOrgans=id=>id==='chest'?['heart','lungs','diaphragm','airway']:id==='lungs'?['lungs','airway','vessels','diaphragm']:[id]
+export function modelReferences(ids){
+ const rows=[]
+ for(const id of new Set(ids)){
+   const label=catalog.find(r=>r[0]===id)?.[1]
+   if(!label)continue
+   if(id==='lungs'){
+     rows.push({type:'估算外形',label:'肺轮廓 · 按两侧支气管树绘制，未使用实测肺表面或分叶。'})
+     continue
+   }
+   const items=groups[id]?.items||[]
+   if(items.length)rows.push({type:'现代解剖',label:label+' · BodyParts3D 4.0 · '+items.length+' 个部件，示例 '+items[0].slice(0,2).join(' / '),url:anatomyURL})
+ }
+ return rows
+}
+export function shotEvidence({kind,id}){
+ const refs=[]
+ if(kind==='organ'||kind==='slice'){
+   refs.push(...modelReferences(shotOrgans(id)))
+ }else{
+   const code=kind==='point'?nodes.get(id).action[1]:id
+   const r=channels[code]
+   if(kind!=='fork')refs.push({type:'编号依据',label:'GB/T 12346—2021 · '+r.name+' · '+(kind==='point'?nodes.get(id).name+' '+id:r.points[0].id+' 至 '+r.points.at(-1).id)+'。图中位置待复核。',url:sources.STD.url})
+   if(kind!=='point'){
+     const text=readings.find(rec=>rec.id===code&&rec.kind===(kind==='fork'?'fork':'surface'))
+     if(text)refs.push({type:'古籍对读',label:edition.book+' · '+edition.chapter+' · '+text.heading+' 第 '+text.start+' 字起「'+text.line+'」。仅为摘句，待校勘。',url:readingLink(text)})
+     if(kind==='route'&&r.organ){
+       refs.push({type:'传统关联',label:'课程将经脉与同名脏腑并置。模型位置与传统脏腑概念分开理解。',url:sources.PAIR.url})
+       refs.push(...modelReferences([r.organ]))
+     }
+   }
+ }
+ refs.push({type:'创作演示',label:'镜头、配色、配准和运动由观络编排，仅供科普观察。'})
+ return refs
+}
+export const shotSeconds=s=>s.seconds??(s.kind==='route'?10:5)
+export function appendReference(parent,{type,label,url}){
+ const line=document.createElement('p')
+ line.textContent=type+' · '+label
+ if(url&&/^https:\/\//.test(url)){
+   const link=document.createElement('a')
+   link.href=url;link.target='_blank';link.rel='noreferrer noopener'
+   link.textContent=' 查阅资料 ↗'
+   line.append(link)
+ }
+ parent.append(line)
+}
+export function renderShots(host,steps,active=-1,go){
+ host.replaceChildren()
+ host.classList.add('shotSources')
+ for(const [i,step] of steps.entries()){
+   const item=document.createElement('details')
+   const header=document.createElement('summary')
+   header.textContent=(i+1)+' · '+title(step)+'　'+shotSeconds(step)+' 秒 · 待复核'
+   item.open=i===active
+   item.append(header)
+   const text=document.createElement('blockquote')
+   text.textContent=cues(step).map(([,line])=>line).join(' ')
+   item.append(text)
+   for(const ref of shotEvidence(step))appendReference(item,ref)
+   if(go){
+     const jump=document.createElement('button')
+     jump.textContent='从这一镜继续'
+     jump.onclick=()=>go(i)
+     item.append(jump)
+   }
+   host.append(item)
+ }
+}

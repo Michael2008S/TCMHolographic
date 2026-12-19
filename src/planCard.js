@@ -1,3 +1,4 @@
+import {renderShots,shotSeconds} from './shotEvidence.js'
 import {title} from './storyboard.js'
 import {shotKey,checkedPlan} from './shotOptions.js'
 import {local} from './models.js'
@@ -6,8 +7,13 @@ export function planCard(add,box,base,play){
  const enabled=local()?document.body.dataset.planners?.split(',')||[]:[]
  let steps=base,job
  const preview=add(box,'small','')
+ const sources=add(box,'details','')
+ const label=add(sources,'summary','')
+ const list=add(sources,'div','')
  const camera={x:'矢状',y:'横断',z:'冠状',front:'正面',rear:'背面',side:'侧面'}
  const draw=()=>{
+   label.textContent='逐镜讲稿与出处 · 约 '+steps.reduce((n,s)=>n+shotSeconds(s),0)+' 秒'
+   renderShots(list,steps)
    preview.textContent=steps.map(s=>[title(s),camera[s.axis||s.view],s.seconds&&s.seconds+'秒'].filter(Boolean).join(' ')).join(' → ')
  }
  draw()
@@ -41,6 +47,7 @@ export function planCard(add,box,base,play){
  }
  if(!enabled.some(Boolean))return cancel
  const details=add(box,'details','')
+ box.insertBefore(details,sources)
  add(details,'summary','可选模型编排')
  const state=add(details,'small','默认使用本机方案。')
  state.setAttribute('role','status')

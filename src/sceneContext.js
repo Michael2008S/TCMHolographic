@@ -1,3 +1,6 @@
+import {lecturePlan} from './lecture.js'
+import {clueIntent,clueReply} from './visibleClues.js'
+import {topicAt} from './publicScene.js'
 import {studyPieces,studySide} from './detailAtlas.js'
 import {segments} from './segments.js'
 import {spatialAnswer,spatialIntent} from './spatialWords.js'
@@ -25,7 +28,9 @@ const classSource='按图谱目录中的课程关联跳转。传统脏腑概念�
 export function sceneIntent(raw,allowSelect=true){
  if(typeof raw!=='string'||!raw.trim()||raw.length>60||blockedDemo(raw))return null
  const q=spoken(raw).replace(/^那/,'')
- const spatial=spatialIntent(q,labels)
+ if(/^(?:刚才|上一个|之前)(?:的)?(?:那个|那一幕|画面|场景|那个结构)(?:是哪里|是什么|有什么|看了什么)$/.test(q))return {op:'previous'}
+ if(/^(?:去|看|看看|切到)?[上下]一(?:个节气|站|个阶段|个对照)$/.test(q))return {op:'topicStep',delta:q.includes('下')?1:-1}
+ const spatial=clueIntent(q,labels)||spatialIntent(q,labels)
  if(spatial)return spatial
  if(/^(?:回到刚才|回到上一个|返回刚才|回到之前|回到上一)(?:的)?(?:画面|场景|视角|位置)?$/.test(q))return {op:'back'}
  if(/^(?:现在|当前|这里|镜头|当前镜头|当前画面)?(?:的)?(?:是)?(?:什么角度|哪个方向|放大了多少|放大多少|正在播放什么|在动什么|在播放什么|为什么在动|还在动|有动画)$|^镜头状态$/.test(q))return {op:'view'}
@@ -106,6 +111,18 @@ export function sceneReply(intent,s,spatial,anchor){
  if(s.layers?.xray&&intent.op==='describe')return say(layerText(s),'按当前本机显示设置读取。')
  const transparent=s.layers?.xray
  const visible=transparent?groups.filter(([id])=>transparent[id]>0).flatMap(([, ,ids])=>ids):s.anatomy?.selected||[]
+ if(intent.op==='clue'||intent.op==='between')return clueReply(intent,s,visible,spatial,entries)
+ if(intent.op==='topicStep'||(s.topic&&intent.op==='describe')){
+   const item=s.topic&&topicAt(s.topic)
+   if(!item)return say('请先打开一个节气、四季或人生阶段专题。')
+   const {kind,index,step}=item
+   const next=kind==='season'?'站':kind==='term'?'个节气':'个阶段'
+   const source='按当前专题目录读取。时令与人体的搭配是创作编排，人生阶段使用通用模型示意。'
+   if(intent.op==='describe')return say('正在看「'+item.label+'」，画面包含'+names(item.ids)+'。',source,['下一'+next,'当前有哪些图层'])
+   const target=topicAt(kind==='season'?{kind,index,step:step+intent.delta}:{kind,index:index+intent.delta})
+   if(!target)return say('已到本组的'+(intent.delta>0?'末尾':'开头')+'。',source)
+   return say('来到「'+target.label+'」。',source,['下一'+next,'回到刚才'],{type:'topic',target})
+ }
  if(intent.op==='compare'){
    const pair=intent.ids.map(id=>entries.get(id)?.label)
    if(!pair.every(Boolean))return unclear()
@@ -238,6 +255,13 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    if(stack.length>6)stack.shift()
  }
  function run(intent){
+   if(intent.op==='previous'){
+     const last=stack.at(-1)
+     if(!last)return {text:'还没有之前的对话画面。',prompts:['当前画面是什么']}
+     const s=last.scene
+     const label=s.topic?topicAt(s.topic)?.label:s.anatomy?names(s.anatomy.selected):s.path?channels[s.path.id].name+(s.path.point==null?'':' · '+pointName(channels[s.path.id],s.path.point)):'人体总览'
+     return {text:'上一次对话切换前看的是「'+label+'」。',source:'只读取本页暂存的画面记录。',prompts:['回到刚才','当前画面是什么']}
+   }
    if(intent.op==='back'){
      const last=stack.pop()
      if(!last)return {text:'还没有可返回的对话画面。请先让图谱切换一个部位。',prompts:['看看心脏']}
@@ -260,5 +284,5 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    else if(!['view','describe','layers'].includes(intent.op))options=null
    return reply
  }
- return {run,remember,clear(){stack.length=0;comparison=options=null}}
+ return {run,remember,lecture:raw=>lecturePlan(raw,capture()),clear(){stack.length=0;comparison=options=null}}
 }

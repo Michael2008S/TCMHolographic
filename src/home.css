@@ -706,3 +706,13 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
  #studyQuick [data-for=studySolo]{background:#413729;color:#ffdda0}
  body.hasSheet #viewer:has(#guideCaption:not([hidden])) #studyQuick{display:none}
 }
+
+#projection .projectHead #projectTitle{flex:1;min-width:0;white-space:normal;text-align:left;background:none;border:0;font-weight:bold;font-size:14px;line-height:1.35;text-wrap:balance;padding:1px 3px;color:inherit}
+#projectTitle::after{content:' · 出处 ↗';font-size:11px;font-weight:normal;color:var(--jade)}
+.shotSources{line-height:1.6;text-align:left;font-size:14px}
+.shotSources summary,.planCard>details>summary{cursor:pointer;min-height:36px;padding:7px 2px;line-height:1.55}
+.shotSources blockquote{margin:5px 0;border-inline-start:2px solid var(--jade);padding-inline:12px}
+.shotSources p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+.shotSources details{border-top:1px solid #87aba947}
+.shotSources details[open]{padding-bottom:10px}
+.shotSources a{color:var(--jade);text-decoration:underline}

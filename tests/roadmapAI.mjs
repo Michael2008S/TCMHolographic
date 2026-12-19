@@ -1,0 +1,28 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+
+for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
+ await tap('#startAsk')
+ await ask('看看心脏')
+ await wait(1000)
+ await ask('画面上红色的是什么')
+ assert.match(await p.innerText('#pocketAnswer'),/第一个 心脏/)
+ await ask('看看第一个')
+ assert.match(await p.innerText('#pocketAnswer'),/已选中心脏/)
+ await ask('上一个画面是什么')
+ assert.match(await p.innerText('#pocketAnswer'),/切换前看的是「心脏」/)
+ await ask('用一分钟讲解当前画面')
+ assert.match(await p.innerText('.planCard'),/约 60 秒/)
+ await tap('.planCard > details > summary')
+ assert.equal(await p.locator('.shotSources details').count(),6)
+ await tap('#playPlan')
+ await wait(400)
+ await tap('#projectTitle')
+ assert.match(await p.innerText('#projectEvidence'),/BodyParts3D/)
+ await p.locator('#projectEvidence summary').nth(3).click()
+ assert.match(await p.innerText('#projectEvidence'),/GB\/T 12346/)
+ await shot('ai-references')
+ await p.locator('#projectEvidence button').nth(3).click()
+ assert.match(await p.innerText('#projectTitle'),/4 \/ 6.*心经/)
+ await tap('#projectStop')
+},{phone})

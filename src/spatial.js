@@ -1,3 +1,4 @@
+import {betweenRows,projectedRows} from './visibleClues.js'
 import {Box3,Vector3} from 'three'
 import {catalog} from './structures.js'
 import {studyPieces} from './detailAtlas.js'
@@ -141,12 +142,21 @@ function anatomySamples(state,subject,meshes,options,solo){
 
 // Return only catalog identifiers and derived choices. Never retain mesh
 // arrays or a screenshot in a visit, a prompt, a transcript or a request.
-export function spatialQuery({state,intent,subject,camera,parts,plate,meshes,marks,waiting}){
+export function spatialQuery({state,intent,subject,visible,camera,parts,plate,meshes,marks,waiting}){
  if(waiting)return {reason:'loading'}
  camera.updateMatrixWorld()
  const screen=intent.frame==='screen'
  const options={camera,screen,direction:intent.direction}
  const axis=intent.direction?directionVector(intent.direction,intent.frame,camera):null
+ if(['between','clue'].includes(intent.op)){
+   const side=limbFor(visible)?state.anatomy?.closeSide:null
+   const rows=visible.filter(id=>parts[id]?.visible).map(id=>({
+     id,points:sampleSurface(parts[id],{camera,screen:true,side,cut:!!state.anatomy?.slice})
+   })).filter(row=>row.points.length>=3)
+   const result=intent.op==='between'?betweenRows(rows,intent.ids):projectedRows(rows,camera,intent)
+   if(result.choices)result.choices=result.choices.map(({id})=>({id}))
+   return result
+ }
  if(intent.op==='compare'){
    const selected=intent.ids.map(id=>parts[id])
    if(selected.some(m=>!m?.visible))return {reason:'hidden'}

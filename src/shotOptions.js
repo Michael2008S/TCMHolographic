@@ -38,6 +38,14 @@ export function options(keys){
  return candidates(keys).map((s,index)=>({index,name:title(s),required:index<keys.length}))
 }
 export function checkedPlan(keys,shots){
+ return validate(keys,shots,20)
+}
+// A saved local lecture can take three minutes. Provider and extension
+// plans keep their original, stricter 20 second per-shot bound.
+export function checkedLocalPlan(keys,shots){
+ return validate(keys,shots,30)
+}
+function validate(keys,shots,maxSeconds){
  const choices=candidates(keys)
  if(!Array.isArray(shots)||shots.length<keys.length||shots.length>6)throw Error('count')
  let expected=0
@@ -46,7 +54,7 @@ export function checkedPlan(keys,shots){
    if(!Number.isInteger(index)||!choices[index]||seen.has(index))throw Error('index')
    seen.add(index)
    if(index<keys.length&&index!==expected++)throw Error('order')
-   if(!Number.isInteger(seconds)||seconds<4||seconds>20||
+   if(!Number.isInteger(seconds)||seconds<4||seconds>maxSeconds||
       !['auto','front','rear','side'].includes(view)||!['x','y','z'].includes(axis))throw Error('camera')
    const step=choices[index]
    return {...step,seconds,...(step.kind==='slice'?{axis}:step.kind==='organ'&&view!=='auto'?{view}:{})}

@@ -12,7 +12,7 @@ import {lessons} from './cases.js'
 import {moment,minuteText} from './hours.js'
 import {studies,studyPieces,studySide,studyZoom} from './detailAtlas.js'
 import {segments} from './segments.js'
-import {checkedPlan,shotKey} from './shotOptions.js'
+import {checkedLocalPlan,shotKey} from './shotOptions.js'
 import {title} from './storyboard.js'
 
 export const recentLimit=24,saveLimit=24
@@ -66,9 +66,9 @@ function planOf(s){
  const {steps}=s
  requireValue(Array.isArray(steps)&&steps.length>0&&steps.length<=6)
  const keys=steps.map(shotKey)
- // Reuse the allowlist and time limits for remote and local storyboards.
+ // Accept the bounded times for local narrated lectures.
  const shots=steps.map(({seconds,axis,view},index)=>({index,seconds:seconds??5,axis,view}))
- const safe=checkedPlan(keys,shots)
+ const safe=checkedLocalPlan(keys,shots)
  safe.forEach((step,i)=>{
    requireValue(step.kind===steps[i].kind&&step.id===steps[i].id)
    if(steps[i].seconds==null)delete step.seconds
