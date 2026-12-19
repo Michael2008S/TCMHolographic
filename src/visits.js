@@ -10,6 +10,7 @@ import {symbols} from './theory.js'
 import {readings} from './readings.js'
 import {lessons} from './cases.js'
 import {moment,minuteText} from './hours.js'
+import {studies,studyPieces,studySide,studyZoom} from './detailAtlas.js'
 import {segments} from './segments.js'
 import {checkedPlan,shotKey} from './shotOptions.js'
 import {title} from './storyboard.js'
@@ -49,6 +50,13 @@ function anatomyOf(s){
  const {slice,plate}=s
  requireValue(!(plate&&slice))
  const cut=slice==null?null:{axis:member(slice.axis,['x','y','z']),depth:integer(slice.depth,0,98)}
+ if(plate?.study!=null){
+   const study=member(plate.study,Object.keys(studies))
+   requireValue(closeup===''&&selected.join(' ')===studies[study].ids.join(' '))
+   const focus=integer(plate.focus,0,studyPieces(study,closeSide).length-1)
+   const solo=member(plate.solo,[-1,focus])
+   return {selected,closeup,closeSide,mix:false,slice:null,plate:{study,solo,focus,spread:0}}
+ }
  const count=plate&&selected.length===1?segments(selected[0]).length:selected.length
  const parts=plate==null?null:{solo:integer(plate.solo,-1,count-1),spread:integer(plate.spread,0,100)}
  if(parts)requireValue(count>1)
@@ -85,7 +93,7 @@ export function cleanVisit(s){
 }
 function cleanBody(s){
  const {camera:c,pose:p,kind}=s
- requireValue(validView(c))
+ requireValue(validView(c,kind==='anatomy'&&s.anatomy?.plate?.study?studyZoom:13))
  const camera={eye:[...c.eye],target:[...c.target],zoom:c.zoom}
  const pose={breathing:bool(p.breathing),beating:bool(p.beating),rate:member(p.rate,[.5,1]),time:number(p.time,0,1e9)}
  const clean={kind,camera,pose,focus:bool(s.focus??false),layers:layersOf(s.layers)}
@@ -126,7 +134,11 @@ function limbSide(a){
 export function visitKey(s){
  if(s.exhibit)return exhibitKey(s.exhibit)
  switch(s.kind){
-   case 'anatomy':return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup+limbSide(s.anatomy)
+   case 'anatomy':if(s.anatomy.plate?.study){
+     const {plate,closeSide}=s.anatomy
+     return 'study:'+plate.study+studySide(plate.study,closeSide)+':'+plate.focus
+   }
+   return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup+limbSide(s.anatomy)
    case 'projection':return 'plan:'+s.plan.steps.map(shotKey).join('/')
    case 'reading':return 'reading:'+s.reading.key
    case 'lab':return 'lab:'+s.lab.primary
@@ -159,6 +171,10 @@ export function describe(s,entries){
  switch(s.kind){
    case 'anatomy':{
      const {selected,plate,slice}=s.anatomy
+     if(plate?.study){
+       const {study,focus,solo}=plate,{closeSide}=s.anatomy
+       return ['精细观察',studySide(study,closeSide)+studyPieces(study,closeSide)[focus].label,solo<0?'原位':'单独观察']
+     }
      const part=plate?.solo>=0?(selected.length===1?segments(selected[0])[plate.solo].label:entries[selected[plate.solo]].label):''
      const label=selected.slice(0,2).map(k=>entries[k].label).join('、')+(selected.length>2?'等 '+selected.length+' 层':'')
      return [plate?'拆解':slice?'剖面':'部位',limbSide(s.anatomy)+(part||label),slice?slice.depth+'%':plate?'展开 '+plate.spread+'%':'']

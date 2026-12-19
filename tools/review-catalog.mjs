@@ -11,6 +11,7 @@ import {hours} from '../src/hours.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
+import {studies,studyPieces,studySide} from '../src/detailAtlas.js'
 import {segments,sourceGroups} from '../src/segments.js'
 import {symbols} from '../src/theory.js'
 import {walkGuide} from '../src/firstWalk.js'
@@ -78,6 +79,15 @@ export function reviewCatalog(record,digest){
  for(const id of Object.keys(sourceGroups)){
    const parts=segments(id)
    if(parts.length)extra('parts/'+id,parts[0].label+'等 '+parts.length+' 个部件',parts.map(p=>p.label+' '+p.items.map(i=>i.source).join('、')).join(' ｜ '),'spatial',[],id==='lungs'?[]:[bp])
+ }
+ extra('parts/registration','手腕和肺部 · 配准例外','请核对源坐标、侧别和相邻结构。','spatial',[],[bp],true,[
+   ['FJ1469 / FJ1469M','来源的左右拇短屈肌与同侧其余肌肉横坐标异号，拟合前按原标识做镜像并反转顶点绕序。'],
+   ['FJ2041 / FJ2044','源坐标与同属 FMA8620 的分支明显分离，暂不绘制这两段。']
+ ])
+ for(const [id,study] of Object.entries(studies))for(const side of id==='wrist'?['L','R']:['L']){
+   const label=studySide(id,side)+study.title
+   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,'spatial medical',[],[bp],true,
+     studyPieces(id,side).map(p=>[p.group+' · '+p.label,[p.parent,...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
  }
  for(const [id,c] of Object.entries(conditions)){
    const l=lessons[id]

@@ -1,3 +1,4 @@
+import {studyPanel,studyTabs} from './detailPanel.js'
 import {rhythmTitle} from './structures.js'
 import {limbFor} from './limbs.js'
 import {catalog,entries,groups,systems} from './organs.js'
@@ -23,10 +24,11 @@ export function anatomyPanel(l) {
  const keys=l.selected,id=keys.length===1?keys[0]:null
  const system=systems.find(([_,list])=>list===keys.join(' '))
  const title=id?entries[id].label:system?system[0]+' · 分层观察':rhythmTitle(keys)||'组合观察'
+ if(l.plate?.study)return studyPanel(l)
  if(l.plate)return {title,html:platePanel(l.plate)}
  const pills=systems.map(([name,list],i)=>'<button data-sys="'+i+'" aria-pressed="'+(system?.[0]===name)+'">'+name+'</button>').join('')
  const rows=catalog.map(([key,name,color])=>'<button class="tissue" data-organ="'+key+'" aria-pressed="'+keys.includes(key)+'"><i style="background:'+color+'"></i>'+name+'</button>').join('')
- return {title,html:'<div class="atlasTabs">'+pills+'</div><div class="heroRow"><h3>'+title+'</h3><button id="mix" aria-pressed="'+l.mix+'">'+(l.mix?'多选已开':'多选叠加')+'</button></div>'+
+ return {title,html:studyTabs()+'<div class="atlasTabs">'+pills+'</div><div class="heroRow"><h3>'+title+'</h3><button id="mix" aria-pressed="'+l.mix+'">'+(l.mix?'多选已开':'多选叠加')+'</button></div>'+
  (limbFor(keys)?'<button id="changeSide" class="atlasLink related">人体'+(l.closeSide==='R'?'右':'左')+'侧特写　⇄　切换侧别</button>':'')+
  `<section class="sliceBox"><button id="sliceBtn" aria-pressed="${!!l.slice}">${l.slice?'退出剖面':'局部剖面'}</button>
  <button id="plateBtn" aria-pressed="false">${id&&!segments(id).length?'单独观察':'结构拆解'}</button>

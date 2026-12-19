@@ -32,7 +32,9 @@ test('Detailed skeleton, vessels, eye and muscle meshes have distinct manifest e
  for(const id of ['forearm','palm','calf','sole','arteries','veins','armFlow','legFlow','ocular','iris','eyes','orbital','skull','jaw'])
    assert.ok(groups[id].items.length)
  const ids=new Set(Object.values(groups).flatMap(g=>g.items.map(x=>x[0])).filter(id=>id.startsWith('FJ')))
- assert.equal(ids.size,961)
+ assert.equal(ids.size,959)
+ for(const id of ['FJ2041','FJ2044'])assert(!ids.has(id),'未复核的空间离群部件不应参与绘制')
+ for(const suffix of [74,75,76,77,79,80,81])assert(ids.has('FJ29'+suffix),'同属 FMA8620 的其余分支应保留')
 })
 test('All cases have a normal comparison, three stages, sources and valid 3D targets',()=>{
  const scene=new T.Scene(),step=createSimulation(scene,new T.Texture())

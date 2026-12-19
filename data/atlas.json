@@ -1,10 +1,10 @@
 {
- "sha256": "77329532e02ee7172b7c779ed4f7c32761bcc582232288720d475eaefb7a22a8",
+ "sha256": "bd640bc660ee657105a26c25514ecb1d753582f5c0a1742cef082e78a6527649",
  "groups": {
   "heart": {
    "offset": 0,
-   "vertices": 43290,
-   "indices": 233532,
+   "vertices": 59953,
+   "indices": 308406,
    "items": [
     [
      "FJ2417",
@@ -31,36 +31,36 @@
      "FJ2420",
      "FMA7242",
      "Anterior leaflet of mitral valve",
-     1370,
-     3060
+     4052,
+     7558
     ],
     [
      "FJ2421",
      "FMA7238",
      "Anterior leaflet of tricuspid valve",
-     1649,
-     3690
+     4282,
+     8160
     ],
     [
      "FJ2422",
      "FMA9466",
      "Cavity of left ventricle",
-     846,
-     1688
+     879,
+     1722
     ],
     [
      "FJ2423",
      "FMA9291",
      "Cavity of right ventricle",
-     939,
-     1876
+     973,
+     1918
     ],
     [
      "FJ2424",
      "FMA11359",
      "Cavity of right atrium",
-     1093,
-     2182
+     1193,
+     2244
     ],
     [
      "FJ2425",
@@ -108,15 +108,15 @@
      "FJ2432",
      "FMA7243",
      "Posterior leaflet of mitral valve",
-     1032,
-     2202
+     2560,
+     3820
     ],
     [
      "FJ2433",
      "FMA7239",
      "Posterior leaflet of tricuspid valve",
-     941,
-     2152
+     2729,
+     4926
     ],
     [
      "FJ2434",
@@ -136,8 +136,8 @@
      "FJ2436",
      "FMA7240",
      "Septal leaflet of tricuspid valve",
-     880,
-     2004
+     2591,
+     4526
     ],
     [
      "FJ2437",
@@ -150,22 +150,22 @@
      "FJ2438",
      "FMA9531",
      "Wall of left atrium",
-     3275,
-     6580
+     4284,
+     7544
     ],
     [
      "FJ2439",
      "FMA9457",
      "Wall of right atrium",
-     6858,
-     13810
+     9887,
+     17784
     ],
     [
      "FJ2631",
      "FMA74912",
      "Trunk of anterior interventricular branch of left coronary artery",
-     702,
-     1478
+     1549,
+     3032
     ],
     [
      "FJ2632",
@@ -542,8 +542,8 @@
      "FJ2723",
      "FMA3802",
      "Trunk of right coronary artery",
-     986,
-     2056
+     2255,
+     4502
     ],
     [
      "FJ2724",
@@ -588,10 +588,10 @@
      204
     ]
    ],
-   "facesOffset": 259740
+   "facesOffset": 359720
   },
   "liver": {
-   "offset": 1193868,
+   "offset": 1593344,
    "vertices": 20011,
    "indices": 122286,
    "items": [
@@ -659,10 +659,10 @@
      6490
     ]
    ],
-   "facesOffset": 1313936
+   "facesOffset": 1713412
   },
   "pancreas": {
-   "offset": 1803080,
+   "offset": 2202556,
    "vertices": 2060,
    "indices": 12384,
    "items": [
@@ -674,10 +674,10 @@
      4128
     ]
    ],
-   "facesOffset": 1815440
+   "facesOffset": 2214916
   },
   "small": {
-   "offset": 1864976,
+   "offset": 2264452,
    "vertices": 8566,
    "indices": 48000,
    "items": [
@@ -1074,10 +1074,10 @@
      236
     ]
    ],
-   "facesOffset": 1916372
+   "facesOffset": 2315848
   },
   "colon": {
-   "offset": 2108372,
+   "offset": 2507848,
    "vertices": 12216,
    "indices": 75846,
    "items": [
@@ -1138,10 +1138,10 @@
      288
     ]
    ],
-   "facesOffset": 2181668
+   "facesOffset": 2581144
   },
   "gall": {
-   "offset": 2485052,
+   "offset": 2884528,
    "vertices": 888,
    "indices": 5340,
    "items": [
@@ -1153,10 +1153,10 @@
      1780
     ]
    ],
-   "facesOffset": 2490380
+   "facesOffset": 2889856
   },
   "kidneys": {
-   "offset": 2511740,
+   "offset": 2911216,
    "vertices": 2453,
    "indices": 14694,
    "items": [
@@ -1175,10 +1175,10 @@
      2132
     ]
    ],
-   "facesOffset": 2526460
+   "facesOffset": 2925936
   },
   "bladder": {
-   "offset": 2585236,
+   "offset": 2984712,
    "vertices": 127,
    "indices": 678,
    "items": [
@@ -1190,10 +1190,10 @@
      226
     ]
    ],
-   "facesOffset": 2586000
+   "facesOffset": 2985476
   },
   "brain": {
-   "offset": 2588712,
+   "offset": 2988188,
    "vertices": 68965,
    "indices": 415644,
    "items": [
@@ -1583,10 +1583,10 @@
      1558
     ]
    ],
-   "facesOffset": 3002504
+   "facesOffset": 3401980
   },
   "spleen": {
-   "offset": 4665080,
+   "offset": 5064556,
    "vertices": 689,
    "indices": 3990,
    "items": [
@@ -1598,10 +1598,10 @@
      1330
     ]
    ],
-   "facesOffset": 4669216
+   "facesOffset": 5068692
   },
   "nerves": {
-   "offset": 4685176,
+   "offset": 5084652,
    "vertices": 10054,
    "indices": 57870,
    "items": [
@@ -1676,25 +1676,25 @@
      2378
     ]
    ],
-   "facesOffset": 4745500
+   "facesOffset": 5144976
   },
   "diaphragm": {
-   "offset": 4976980,
-   "vertices": 27914,
-   "indices": 168096,
+   "offset": 5376456,
+   "vertices": 35527,
+   "indices": 205566,
    "items": [
     [
      "FJ3131",
      "FMA13295",
      "Diaphragm",
-     27914,
-     56032
+     35527,
+     68522
     ]
    ],
-   "facesOffset": 5144464
+   "facesOffset": 5589620
   },
   "torso": {
-   "offset": 5816848,
+   "offset": 6411884,
    "vertices": 79692,
    "indices": 501318,
    "items": [
@@ -1769,10 +1769,10 @@
      5944
     ]
    ],
-   "facesOffset": 6295000
+   "facesOffset": 6890036
   },
   "upper": {
-   "offset": 8300272,
+   "offset": 8895308,
    "vertices": 12350,
    "indices": 72498,
    "items": [
@@ -1903,10 +1903,10 @@
      1402
     ]
    ],
-   "facesOffset": 8374372
+   "facesOffset": 8969408
   },
   "lower": {
-   "offset": 8664364,
+   "offset": 9259400,
    "vertices": 27415,
    "indices": 165648,
    "items": [
@@ -2023,10 +2023,10 @@
      3886
     ]
    ],
-   "facesOffset": 8828856
+   "facesOffset": 9423892
   },
   "pelvis": {
-   "offset": 9491448,
+   "offset": 10086484,
    "vertices": 21006,
    "indices": 128766,
    "items": [
@@ -2101,19 +2101,19 @@
      6670
     ]
    ],
-   "facesOffset": 9617484
+   "facesOffset": 10212520
   },
   "arms": {
-   "offset": 10132548,
-   "vertices": 4948,
-   "indices": 28104,
+   "offset": 10727584,
+   "vertices": 6058,
+   "indices": 31770,
    "items": [
     [
      "FJ3262",
      "FMA23131",
      "Left humerus",
-     1617,
-     3242
+     2073,
+     3844
     ],
     [
      "FJ3277",
@@ -2140,8 +2140,8 @@
      "FJ3368",
      "FMA23130",
      "Right humerus",
-     1579,
-     3164
+     2233,
+     3784
     ],
     [
      "FJ3391",
@@ -2151,10 +2151,10 @@
      834
     ]
    ],
-   "facesOffset": 10162236
+   "facesOffset": 10763932
   },
   "legs": {
-   "offset": 10274652,
+   "offset": 10891012,
    "vertices": 6273,
    "indices": 37068,
    "items": [
@@ -2215,10 +2215,10 @@
      1616
     ]
    ],
-   "facesOffset": 10312292
+   "facesOffset": 10928652
   },
   "skull": {
-   "offset": 10460564,
+   "offset": 11076924,
    "vertices": 34260,
    "indices": 205452,
    "items": [
@@ -2370,10 +2370,10 @@
      2152
     ]
    ],
-   "facesOffset": 10666124
+   "facesOffset": 11282484
   },
   "jaw": {
-   "offset": 11487932,
+   "offset": 12104292,
    "vertices": 2250,
    "indices": 13542,
    "items": [
@@ -2385,10 +2385,10 @@
      4514
     ]
    ],
-   "facesOffset": 11501432
+   "facesOffset": 12117792
   },
   "eyes": {
-   "offset": 11555600,
+   "offset": 12171960,
    "vertices": 38015,
    "indices": 228132,
    "items": [
@@ -2407,10 +2407,10 @@
      37966
     ]
    ],
-   "facesOffset": 11783692
+   "facesOffset": 12400052
   },
   "iris": {
-   "offset": 12696220,
+   "offset": 13312580,
    "vertices": 2662,
    "indices": 16092,
    "items": [
@@ -2429,10 +2429,10 @@
      2674
     ]
    ],
-   "facesOffset": 12712192
+   "facesOffset": 13328552
   },
   "ocular": {
-   "offset": 12776560,
+   "offset": 13392920,
    "vertices": 20214,
    "indices": 121344,
    "items": [
@@ -2535,10 +2535,10 @@
      2438
     ]
    ],
-   "facesOffset": 12897844
+   "facesOffset": 13514204
   },
   "orbital": {
-   "offset": 13383220,
+   "offset": 13999580,
    "vertices": 12070,
    "indices": 66546,
    "items": [
@@ -2711,10 +2711,10 @@
      1976
     ]
    ],
-   "facesOffset": 13455640
+   "facesOffset": 14072000
   },
   "hands": {
-   "offset": 13721824,
+   "offset": 14338184,
    "vertices": 12331,
    "indices": 59844,
    "items": [
@@ -3097,10 +3097,10 @@
      170
     ]
    ],
-   "facesOffset": 13795812
+   "facesOffset": 14412172
   },
   "feet": {
-   "offset": 14035188,
+   "offset": 14651548,
    "vertices": 18064,
    "indices": 90786,
    "items": [
@@ -3469,12 +3469,12 @@
      1314
     ]
    ],
-   "facesOffset": 14143572
+   "facesOffset": 14759932
   },
   "palm": {
-   "offset": 14506716,
-   "vertices": 6705,
-   "indices": 20796,
+   "offset": 15123076,
+   "vertices": 8043,
+   "indices": 22404,
    "items": [
     [
      "FJ1466",
@@ -3550,21 +3550,21 @@
      "FJ1501",
      "FMA37390",
      "Right opponens pollicis",
-     346,
-     688
+     1015,
+     956
     ],
     [
      "FJ1501M",
      "FMA37391",
      "Left opponens pollicis",
-     346,
-     688
+     1015,
+     956
     ]
    ],
-   "facesOffset": 14546948
+   "facesOffset": 15171336
   },
   "sole": {
-   "offset": 14630132,
+   "offset": 15260952,
    "vertices": 12774,
    "indices": 57684,
    "items": [
@@ -3765,124 +3765,124 @@
      2008
     ]
    ],
-   "facesOffset": 14706776
+   "facesOffset": 15337596
   },
   "forearm": {
-   "offset": 14937512,
-   "vertices": 42782,
-   "indices": 252168,
+   "offset": 15568332,
+   "vertices": 82900,
+   "indices": 302364,
    "items": [
     [
      "FJ1472",
      "FMA38507",
      "Right extensor carpi ulnaris",
-     704,
-     1350
+     2975,
+     2186
     ],
     [
      "FJ1472M",
      "FMA38508",
      "Left extensor carpi ulnaris",
-     705,
-     1350
+     2983,
+     2186
     ],
     [
      "FJ1475",
      "FMA38470",
      "Right flexor digitorum superficialis",
-     3560,
-     7168
+     6109,
+     8698
     ],
     [
      "FJ1475M",
      "FMA38471",
      "Left flexor digitorum superficialis",
-     3559,
-     7166
+     6106,
+     8698
     ],
     [
      "FJ1484",
      "FMA38516",
      "Right abductor pollicis longus",
-     767,
-     1560
+     1439,
+     1874
     ],
     [
      "FJ1484M",
      "FMA38517",
      "Left abductor pollicis longus",
-     768,
-     1562
+     1439,
+     1874
     ],
     [
      "FJ1487",
      "FMA38486",
      "Right brachioradialis",
-     2158,
-     4358
+     3270,
+     4874
     ],
     [
      "FJ1487M",
      "FMA38487",
      "Left brachioradialis",
-     2157,
-     4354
+     3272,
+     4874
     ],
     [
      "FJ1489",
      "FMA38498",
      "Right extensor carpi radialis brevis",
-     914,
-     1832
+     1564,
+     2098
     ],
     [
      "FJ1489M",
      "FMA38499",
      "Left extensor carpi radialis brevis",
-     914,
-     1832
+     1564,
+     2098
     ],
     [
      "FJ1490",
      "FMA38495",
      "Right extensor carpi radialis longus",
-     1088,
-     2194
+     1696,
+     2474
     ],
     [
      "FJ1490M",
      "FMA38496",
      "Left extensor carpi radialis longus",
-     1088,
-     2194
+     1702,
+     2474
     ],
     [
      "FJ1491",
      "FMA38504",
      "Right extensor digiti minimi",
-     641,
-     1280
+     1014,
+     1434
     ],
     [
      "FJ1491M",
      "FMA38505",
      "Left extensor digiti minimi",
-     641,
-     1280
+     1017,
+     1434
     ],
     [
      "FJ1492",
      "FMA38501",
      "Right extensor digitorum",
-     1880,
-     3800
+     3355,
+     4294
     ],
     [
      "FJ1492M",
      "FMA38502",
      "Left extensor digitorum",
-     1881,
-     3802
+     3350,
+     4294
     ],
     [
      "FJ1493",
@@ -3902,71 +3902,71 @@
      "FJ1494",
      "FMA38519",
      "Right extensor pollicis brevis",
-     435,
-     874
+     846,
+     998
     ],
     [
      "FJ1494M",
      "FMA38520",
      "Left extensor pollicis brevis",
-     435,
-     874
+     846,
+     998
     ],
     [
      "FJ1495",
      "FMA38522",
      "Right extensor pollicis longus",
-     549,
-     1114
+     1177,
+     1326
     ],
     [
      "FJ1495M",
      "FMA38523",
      "Left extensor pollicis longus",
-     548,
-     1110
+     1178,
+     1326
     ],
     [
      "FJ1496",
      "FMA38460",
      "Right flexor carpi radialis",
-     539,
-     1072
+     819,
+     1148
     ],
     [
      "FJ1496M",
      "FMA38461",
      "Left flexor carpi radialis",
-     539,
-     1072
+     819,
+     1148
     ],
     [
      "FJ1497",
      "FMA38479",
      "Right flexor digitorum profundus",
-     2101,
-     4222
+     3857,
+     4838
     ],
     [
      "FJ1497M",
      "FMA38480",
      "Left flexor digitorum profundus",
-     2100,
-     4220
+     3852,
+     4838
     ],
     [
      "FJ1498",
      "FMA38482",
      "Right flexor pollicis longus",
-     497,
-     1024
+     1781,
+     1442
     ],
     [
      "FJ1498M",
      "FMA38484",
      "Left flexor pollicis longus",
-     497,
-     1024
+     1783,
+     1442
     ],
     [
      "FJ1499",
@@ -3986,63 +3986,63 @@
      "FJ1502",
      "FMA38463",
      "Right palmaris longus",
-     2027,
-     4154
+     4471,
+     4968
     ],
     [
      "FJ1502M",
      "FMA38464",
      "Left palmaris longus",
-     2031,
-     4162
+     4469,
+     4968
     ],
     [
      "FJ1503",
      "FMA38454",
      "Right pronator quadratus",
-     516,
-     1048
+     2257,
+     1838
     ],
     [
      "FJ1503M",
      "FMA38455",
      "Left pronator quadratus",
-     517,
-     1050
+     2259,
+     1838
     ],
     [
      "FJ1505",
      "FMA38513",
      "Right supinator",
-     1203,
-     2420
+     2368,
+     3110
     ],
     [
      "FJ1505M",
      "FMA38514",
      "Left supinator",
-     1203,
-     2420
+     2379,
+     3110
     ],
     [
      "FJ1517",
      "FMA38507",
      "Right extensor carpi ulnaris",
-     483,
-     972
+     1114,
+     1208
     ],
     [
      "FJ1517M",
      "FMA38508",
      "Left extensor carpi ulnaris",
-     483,
-     970
+     1116,
+     1208
     ]
    ],
-   "facesOffset": 15194204
+   "facesOffset": 16065732
   },
   "calf": {
-   "offset": 16202876,
+   "offset": 17275188,
    "vertices": 27603,
    "indices": 164868,
    "items": [
@@ -4201,10 +4201,10 @@
      3854
     ]
    ],
-   "facesOffset": 16368496
+   "facesOffset": 17440808
   },
   "arteries": {
-   "offset": 17027968,
+   "offset": 18100280,
    "vertices": 4920,
    "indices": 27786,
    "items": [
@@ -4314,10 +4314,10 @@
      452
     ]
    ],
-   "facesOffset": 17057488
+   "facesOffset": 18129800
   },
   "veins": {
-   "offset": 17168632,
+   "offset": 18240944,
    "vertices": 3231,
    "indices": 18066,
    "items": [
@@ -4385,60 +4385,60 @@
      1426
     ]
    ],
-   "facesOffset": 17188020
+   "facesOffset": 18260332
   },
   "armFlow": {
-   "offset": 17260284,
-   "vertices": 9683,
-   "indices": 63948,
+   "offset": 18332596,
+   "vertices": 17919,
+   "indices": 107424,
    "items": [
     [
      "FJ2219",
      "FMA22692",
      "Left brachial artery",
-     1243,
-     2520
+     1737,
+     3470
     ],
     [
      "FJ2242",
      "FMA22734",
      "Left radial artery",
-     1934,
-     4344
+     3884,
+     7764
     ],
     [
      "FJ2258",
      "FMA22798",
      "Left ulnar artery",
-     1745,
-     3960
+     3562,
+     7114
     ],
     [
      "FJ2271",
      "FMA22691",
      "Right brachial artery",
-     1146,
-     2310
+     1558,
+     3112
     ],
     [
      "FJ2294",
      "FMA22733",
      "Right radial artery",
-     1915,
-     4290
+     3738,
+     7472
     ],
     [
      "FJ2310",
      "FMA22797",
      "Right ulnar artery",
-     1700,
-     3892
+     3440,
+     6876
     ]
    ],
-   "facesOffset": 17318384
+   "facesOffset": 18440112
   },
   "legFlow": {
-   "offset": 17574176,
+   "offset": 18869808,
    "vertices": 753,
    "indices": 4476,
    "items": [
@@ -4457,10 +4457,10 @@
      752
     ]
    ],
-   "facesOffset": 17578696
+   "facesOffset": 18874328
   },
   "lungs": {
-   "offset": 17596600,
+   "offset": 18892232,
    "vertices": 6016,
    "indices": 35328,
    "items": [
@@ -4479,7 +4479,7 @@
      5888
     ]
    ],
-   "facesOffset": 17632696
+   "facesOffset": 18928328
   }
  }
 }

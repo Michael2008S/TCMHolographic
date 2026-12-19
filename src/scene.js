@@ -1,3 +1,5 @@
+import {studyCallout} from './detailPanel.js'
+import {studyZoom} from './detailAtlas.js'
 import {captureLens} from './captureLens.js'
 import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
@@ -28,6 +30,7 @@ const {clamp,lerp}=T.MathUtils
 const sides=['L','R']
 export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const canvas=$('atlas'),stage=$('surface')
+  const showStudy=studyCallout(stage)
   const store=await openGeometry()
   const {glb}=store
   const gltf=await new GLTFLoader().parseAsync(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength),'')
@@ -132,7 +135,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const study=mode==='anatomy'&&!exploded&&rhythmTitle(layers.selected)
     const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
-    const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(.1,size.x),(cam.top-cam.bottom)*margin/Math.max(.12,size.y))
+    const close=exploded&&layers.plate?.study
+    const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(close?.014:.1,size.x),(cam.top-cam.bottom)*margin/Math.max(close?.018:.12,size.y))
     target.y+=(study?-Math.min(.08,30/h):theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
     tween.rear=rear
@@ -207,7 +211,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   for(const id of ['frameRate','meshStatus','shareScene','cinema'])changedControl.observe($(id))
   function fly(target,zoom){
     control.autoRotate=false
-    tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.28,13),target}
+    tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.28,control.maxZoom),target}
     need()
   }
   function focusPoint(i,side){
@@ -356,6 +360,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   }
   function update(kind,index,side,options,resetView){
     mode=kind;layers=options
+    control.maxZoom=kind==='anatomy'&&options.plate?.study?studyZoom:13
+    if(cam.zoom>control.maxZoom){cam.zoom=control.maxZoom;cam.updateProjectionMatrix()}
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
     for(const mat of [routeMat,...Object.values(traces).map(t=>t.mat)]){
       mat.userData.base??=mat.color.clone()
@@ -393,7 +399,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const organMode=home?'vitals':kind
     prepareGeometry(organMode,options)
     organs.update(organMode,options)
+    const oldBox=plateBox
+    if(!options.plate?.study||waiting)showStudy(null)
     plateBox=organs.plate.update(kind==='anatomy'&&!waiting&&options.plate,reduced.matches)
+    if(plateBox&&oldBox&&options.plate?.study&&!oldBox.equals(plateBox))resetView=true
     surface.visible=!plateBox
     pose()
     setAnatomy(options.xray?'anatomy':kind,dissect||comparing||options.overlay||options.xray?{}:options)
@@ -427,6 +436,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const scale=w*cam.zoom/(cam.right-cam.left)
     const avoid=filmObstacles(canvas)
     locateFilm(avoid)
+    showStudy(layers.plate,layers.closeSide,organs.plate.anchor()?.clone().project(cam),w,h,avoid)
     circle.visible=false
     function draw(item,offset,primary=false){
       const {button,leader,xy}=item
@@ -641,7 +651,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       need(false)
     }
     if(tween){
-      const t=clamp((now-tween.at)/500,0,1),k=1-(1-t)**3
+      const t=reduced.matches&&layers.plate?.study?1:clamp((now-tween.at)/500,0,1),k=1-(1-t)**3
       control.target.lerpVectors(tween.origin,tween.target,k)
       const from=tween.eye.clone().sub(tween.origin)
       const angle=Math.atan2(from.x,from.z)
@@ -668,7 +678,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   }
   $('spin').onclick=()=>{tween=null;control.autoRotate=!control.autoRotate}
   function zoom(factor){
-    tween=null;cam.zoom=clamp(cam.zoom*factor,.28,13)
+    tween=null;cam.zoom=clamp(cam.zoom*factor,.28,control.maxZoom)
     cam.updateProjectionMatrix();need()
   }
   $('plus').onclick=()=>zoom(1.28)
@@ -697,7 +707,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     return {eye:cam.position.toArray(),target:control.target.toArray(),zoom:cam.zoom}
   }
   function restoreView(v){
-    if(!validView(v))return false
+    if(!validView(v,control.maxZoom))return false
     resize()
     tween=null;control.autoRotate=false
     // Discard drag inertia from the interrupted view before positioning the eye.

@@ -64,6 +64,14 @@
 
 [漫游模块、资料来源与验证](./docs/journeys.md)
 
+## 精细观察腕部与心胸
+
+从首页点「手部」或「胸腔」，在人体解剖面板上方选「手腕、胸廓、心脏、心肺」。点模型或目录将某一部件标成金色，拖动可从其他角度看它与半透明参照物的位置。再点同一部件可单独看完整模型。手机竖屏可以直接在画面下方逐项切换。收藏会记住部件、左右侧、是否单独显示和镜头。
+
+- 手腕每侧 40 项，含八块腕骨、前臂骨、部分掌骨、动脉和肌肉。腕骨仅在特写中做两次平滑细分，原始顶点保留，插值位移上限合计为模型坐标 0.30 毫米。未收录腕部周围神经。
+- 胸廓 45 项，含两侧各十二根肋骨、胸椎等。心脏 15 项，心腔表现腔内空间。心肺对照 22 项，气道与血管分支的分组可追到肺叶编号。透明的肺外形仍为估算，没有实测肺叶表面。
+- 当前仅供待审科普预览。[模型处理记录和验收步骤](docs/detail-atlas.md)列出左右校正、未显示的两个离群部件和测试方法。
+
 ## 先看身体，再选专题
 
 点击人体上的光点，观察头面、胸腔、手部和足部。打开「好奇一问」看十个短问题对应的三维场景、说明和资料出处。点击「全部专题」进入原有经络、解剖、方剂与病机等十个专题。在「我的收藏」继续浏览、导出或恢复本机备份。
@@ -271,8 +279,9 @@ npm run test:ui
 | `src/scene.js`、`src/materials.js` | Three.js 场景、GLB 动画、相机、拾取、表面标记与分层材质 |
 | `src/knowledge.js`、`data/course.json` | 课程检索、解释卡、场景动作和审核规则 |
 | `data/lung-meridian.glb`、`data/lung-knowledge.json` | 双侧肺经、11 个穴名、22 个空间点位、26 个概念、22 条关系、13 项来源。17 条关系出现在本课，另外 5 条只存于资料库 |
-| `data/anatomy.bin`、`data/anatomy.json` | 364 个解剖部件合并后的网格和分组清单，含来源部件 ID、索引及校验值 |
-| `data/atlas.bin`、`data/atlas.json` | 35 组解剖参照，连同已有 5 组共 40 层。两套数据合计使用 961 个不同的来源文件，回盲部由两个图层共用，另有两侧估算肺轮廓 |
+| `data/anatomy.bin`、`data/anatomy.json` | 362 个解剖部件合并后的网格和分组清单，含来源部件 ID、索引及校验值 |
+| `data/pulmonary.json` | 来自 PART-OF 4.0 的五组肺叶归属，共 98 个气道和 180 个血管来源部件 |
+| `data/atlas.bin`、`data/atlas.json` | 35 组解剖参照，连同已有 5 组共 40 层。两套数据合计使用 959 个不同的来源文件，回盲部由两个图层共用，另有两侧估算肺轮廓 |
 | `src/surface.js` | 在原始三角面上细分并修正边中点，最大偏移 1 毫米。保留原始拾取网格，兼容历史面号和重心坐标 |
 | `src/herbs.js`、`src/scene.js` | 药材来源、归经顺序和整体高亮 |
 | `src/learning.js`、`src/learningPanel.js` | 本地进度、错题统计、学习建议与偏好 |
@@ -308,7 +317,7 @@ npm run test:ui
 
 - 本版复用既有 `TCMHolographicGPT` 中的 `hm08-lu-01` 肺经 GLB 和知识草稿，新增桔梗汤组成关系及教学卡。原始项目无需与本目录同时存在。体表改编自 [MakeHuman hm08](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj)（CC0）。Three.js r170 的 MIT 许可已随 HTML 保留。
 - BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 参见[数据归档](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html)、[官方署名说明](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)和 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从 PART-OF 4.0 的 `partof_BP3D_4.0_obj_99.zip` 和 IS-A 4.0 的 `isa_BP3D_4.0_obj_99.zip` 选择部件，分段配准、简化、量化、合并并重算法线。体表和解剖结构来自不同人体。肺轮廓为围绕支气管树手工估算的示意表面，未还原真实肺叶。神经组涵盖脑、视神经、视交叉和眶周等局部结构。手腕及手部按选定控制点做径向基函数变形，足部单独旋转缩放。解剖细节仍有限，未覆盖完整牙列、全身神经和血管网络。跨体型叠加可能存在错位或穿模。
-- 重新生成解剖数据时，准备含 OBJ 文件的文件夹及官方对应表，执行 `python3 tools/anatomy.py /path/to/obj /path/to/partof_element_parts.txt`。这会重写 `data/anatomy.bin` 与 `data/anatomy.json`。新增数据通过 `python3 tools/atlas.py /path/to/obj /path/to/partof_element_parts.txt /path/to/isa_element_parts.txt` 生成，需要 NumPy 和两个压缩包中所选的 OBJ 放在同一目录。常规构建直接使用随附数据，无须执行上述 Python 命令。
+- 重新生成解剖数据时，准备含 OBJ 文件的文件夹及官方对应表，执行 `python3 tools/anatomy.py /path/to/obj /path/to/partof_element_parts.txt`。这会重写 `data/anatomy.bin`、`data/anatomy.json` 与 `data/pulmonary.json`。新增数据通过 `python3 tools/atlas.py /path/to/obj /path/to/partof_element_parts.txt /path/to/isa_element_parts.txt` 生成，需要 NumPy 和两个压缩包中所选的 OBJ 放在同一目录。常规构建直接使用随附数据，无须执行上述 Python 命令。
 - 经脉控制点由本项目按通用教学体型绘制，体表路线、名称及交接分别参考[广西中医药大学实验指导](https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtnzjzlx/jxyhygl/jlsxx/56xsgbbzb/jxdg1/content_26267)、[针灸学教学大纲](https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtncfjfx/jxyhygl1/zjx/72xsgsyzydwzyzxyjhxl/jxdg10/content_26031)与[北京中医药大学课程](https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm)。可对照[经穴名称与定位国家标准条目](https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=397548AE7248D3D87DD15E0AB8107185)另行安排专业复核。
 - 脏腑关系参照[湖北中医药大学五脏相关理论](https://www.hbucm.edu.cn/zhouaf/info/1018/1020.htm)、[南京中医药大学五行生克资料](https://xyw.njucm.edu.cn/_t168/2022/0302/c2352a96201/page.htm)及[北京中医药大学经脉表里资料](https://jxjyxb.bucm.edu.cn/BZYAttachs/courseware/zhenjiuxue/a1/a1_4.htm)。
 - 课程参照[广西中医药大学教学资料](https://www.gxtcmu.edu.cn/zjtn/jysjs/zjtnzjzlx/jxyhygl/jlsxx/56xsgbbzb/jxdg1/content_26267)、[河南中医药大学宣肺资料](https://zjcxzx.hactcm.edu.cn/info/1035/1918.htm)、[北京市中医药管理局咳嗽科普](https://zyj.beijing.gov.cn/sy/whkp/202312/t20231214_3500799.html)和[北京市鼓楼中医医院桔梗资料](https://www.beijing.gov.cn/fuwu/bmfw/jhsyfwzdzx/qmjsks/kpsjk/202208/t20220805_2787132.html)等。完整来源索引见复核清单和应用内「查阅出处」。编码或名称资料不能验证点位坐标。

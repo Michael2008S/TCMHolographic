@@ -15,6 +15,7 @@ import {graphQuery,findNodes,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
+import {studies,makeStudy} from './detailAtlas.js'
 import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
 import {rhythmViews} from './structures.js'
@@ -260,22 +261,44 @@ for(const b of $('rhythmViews').querySelectorAll('button'))b.onclick=()=>{
   dissect([...rhythmViews[b.dataset.rhythm].ids])
   if($('pulse').getAttribute('aria-pressed')==='false')toast('节律已暂停，点「播放」查看联动。')
 }
-function repaintPlate(){
+function repaintPlate(reframe=true){
   paintAnatomy()
   sheet.reset()
   $('info').scrollTop=0
-  sync(true)
+  sync(reframe)
+}
+function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
+  guide.stop()
+  const previous=layers.plate?.study?layers.plate.previous:captureBody(true)
+  layers.xray=layers.overlay=layers.slice=null
+  layers.mix=false;layers.closeup='';layers.closeSide=side
+  layers.selected=[...studies[key].ids]
+  const plate=makeStudy(key,side,focus)
+  if(isolated)plate.solo=plate.focus
+  plate.previous=previous
+  layers.plate=plate
+  repaintPlate()
 }
 function pickPart(i){
   const p=layers.plate
   if(!p||!p.pieces[i])return
+  if(p.study){
+    guide.stop()
+    const change=p.focus!==i
+    p.focus=i
+    if(p.solo>=0)p.solo=change?i:-1
+    else if(!change)p.solo=i
+    // Picking a new part in place should not reset a user's rotation.
+    repaintPlate(!change||p.solo>=0)
+    return
+  }
   p.solo=p.solo===i?-1:i
   p.animate=p.solo<0
   repaintPlate()
 }
 function paintAnatomy(){
   const {title,html}=anatomyPanel(layers)
-  $('headline').textContent=layers.plate?.pieces[layers.plate.solo]?.label||title;$('eyebrow').textContent='HUMAN ANATOMY'
+  $('headline').textContent=layers.plate?.study?title:layers.plate?.pieces[layers.plate.solo]?.label||title;$('eyebrow').textContent='HUMAN ANATOMY'
   $('subline').innerHTML='<i></i>解剖参照　·　'+layers.selected.length+' 个图层'
   const linked=layers.selected.length===1&&entries[layers.selected[0]].link
   $('content').innerHTML=html+(linked?'<button class="atlasLink related" data-channel="'+linked+'">相关课程　'+channels[linked].name+' →</button>':'')
@@ -291,6 +314,21 @@ function paintAnatomy(){
   $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
   const p=layers.plate
+  for(const b of $('content').querySelectorAll('[data-study]'))b.onclick=()=>openStudy(b.dataset.study)
+  if(p?.study){
+    $('closeViews').hidden=true
+    $('plateBtn').onclick=()=>{
+      if(p.previous)return restoreVisit(p.previous)
+      if(p.study==='wrist')return dissect(['hands','palm'],'hand',layers.closeSide)
+      dissect(layers.selected)
+    }
+    if($('studySide'))$('studySide').onclick=()=>openStudy(p.study,layers.closeSide==='R'?'L':'R',p.focus,p.solo>=0)
+    $('studySolo').onclick=()=>pickPart(p.focus)
+    $('studyPrev').onclick=()=>pickPart((p.focus+p.pieces.length-1)%p.pieces.length)
+    $('studyNext').onclick=()=>pickPart((p.focus+1)%p.pieces.length)
+    for(const b of $('content').querySelectorAll('[data-detail]'))b.onclick=()=>pickPart(+b.dataset.detail)
+    return
+  }
   if($('enterTube'))$('enterTube').onclick=()=>{
     guide.stop();tutor.interrupt();setPlaying(false)
     visual.passage.open(layers.selected.includes('arteries')?'aorta':'left')
@@ -520,6 +558,10 @@ function showContent(){
 }
 const guide=narrator($('guideVoice'),$('guideCaption'),()=>{
  if(card.action==='route')return route.name+'。'+route.summary+' 体表示意从'+points[0].name+'到'+points.at(-1).name+'。'
+ if(layers.plate?.study){
+   const p=layers.plate
+   return $('headline').textContent+'。'+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+studies[p.study].hint+'位置待复核。'
+ }
  const names=layers.selected.map(id=>entries[id].label).join('、')
  return $('headline').textContent+'。当前显示'+names+'。单指旋转模型，轻点结构可以单独观察。空间配准仍待复核。'
 })
@@ -1324,7 +1366,7 @@ function captureBody(manual){
   if(sandbox.active)return {...common,kind:'lab',lab:sandbox.snapshot()}
   if(card.action==='anatomy'){
     const {selected,closeup='',closeSide='L',mix,slice,plate}=layers
-    const parts=plate?{solo:plate.solo,spread:plate.spread}:null
+    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0}:plate?{solo:plate.solo,spread:plate.spread}:null
     return {...common,kind:'anatomy',anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
   }
   if(card.action==='all'){
@@ -1355,7 +1397,8 @@ function restoreVisit(s,fromConversation=false){
       const {plate,...settings}=s.anatomy
       dissect(settings.selected,settings.closeup)
       Object.assign(layers,settings)
-      if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}
+      if(plate?.study)layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo)
+      else if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}
       break
     }
     case 'lab':sandbox.restore(s.lab);break

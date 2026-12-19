@@ -133,9 +133,19 @@ for key,ids in groups.items():
         if key=='pancreas' and name!='Pancreas':continue
         v=np.array([s.split()[1:4] for s in lines if s.startswith('v ')],dtype=float)
         f=np.array([[int(x.split('/')[0])-1 for x in s.split()[1:]] for s in lines if s.startswith('f ')])
+        # The archived FJ1469 pair has x signs opposite to the named
+        # side and all other hand muscles. Reflect both *before* fitting
+        # and restore winding. Refuse a changed upstream source here.
+        if key=='palm' and ident in ('FJ1469','FJ1469M'):
+            assert (name.startswith('Left ') and v[:,0].max()<0) or (name.startswith('Right ') and v[:,0].min()>0)
+            v[:,0]*=-1
+            f=f[:,::-1]
         v=fit(v,key,name)
-        cell={'brain':1.45,'heart':.85,'nerves':0,'liver':1.65,'colon':1.5,'pelvis':1.6}.get(key,1.1)
-        if key in ('hands','feet','forearm','calf','palm','sole','arteries','veins','legFlow','armFlow'):cell=.72
+        cell={'brain':1.45,'nerves':0,'liver':1.65,'colon':1.5,'pelvis':1.6}.get(key,1.1)
+        if key in ('hands','feet','calf','sole','arteries','veins','legFlow'):cell=.72
+        # Do not collapse thin valve leaflets, vessels or muscle insertions in
+        # the close-up studies. Preserve the source archive's complete topology.
+        if key in ('heart','diaphragm','forearm','palm','arms','armFlow'):cell=0
         if key in ('orbital','eyes','iris','ocular'):cell=.23
         v,f=simplify(v,f,cell)
         if len(f):meshes.append((ident,desc['Concept ID'],name,v,f))

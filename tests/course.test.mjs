@@ -76,7 +76,7 @@ test('All geometry indices and binary offsets are valid',()=>{
     assert.ok(indices.every(i=>i<g.vertices))
     total+=g.items.length
   }
-  assert.equal(total,364)
+  assert.equal(total,362) // Excludes the two displaced FMA8620 sources. See graph.test.mjs.
 })
 test('Local model can only select a lesson, can never introduce narrative text or bypass dose handling',async()=>{
   let calls=0
