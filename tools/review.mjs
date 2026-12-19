@@ -1,3 +1,9 @@
+import {collect,files} from './atlas-anchors.mjs'
+import {pointTasks} from './atlas-tasks.mjs'
+import {sources} from '../src/graph.js'
+const anchors=collect().filter(a=>a.route==='LU')
+const tasks=pointTasks(anchors)
+const vector=v=>v.map(n=>+n.toFixed(8)).join(', ')
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {book, course, evidence, validateData} from '../src/knowledge.js'
@@ -32,6 +38,10 @@ for (const {name,nodes} of book.model.points) {
   const [left,right] = nodes.map(n => n + ' · ' + node(n).extras.triangle)
   line('| ' + [name,left,'',right,''].join(' | ') + ' |')
 }
+line('\n### 原始体表与标记位置\n')
+line('参照 [GB/T 12346—2021]('+sources.STD.url+') 按穴号检索。逐侧记录条款、解剖标志、定位依据与建议修正。面号从 0 起，权重依原始顶点顺序，坐标为模型米，偏移为显示减体表。原始标注为示意，精度不代表医学准确度。\n')
+line('| 编号 | 穴名 | 面号 | 重心权重 | 体表 XYZ | 显示 XYZ | 偏移 | 状态 |\\n| --- | --- | --- | --- | --- | --- | --- | --- |'.replace('\\n','\n'))
+for(const [i,a] of anchors.entries())line('| '+[a.key,a.name,a.triangle,...[a.weights,a.surface,a.position,a.overlayOffset].map(vector),tasks[i].status].join(' | ')+' |')
 line('\n- [ ] 分别核对双侧主线和腕后支脉的对应区域，检查遮挡、悬空及穿模。')
 line('- [ ] 单独复核胸廓、脊柱、气道、肺部血管、食管及胃与体表的配准。')
 line('- [ ] 核对体内联系仅有文字，气机示意不呈现为可测量的生物流量。\n')
@@ -58,4 +68,4 @@ for (const [id,source] of Object.entries(book.sources)) line('- ' + link(id) + '
 line('\n请将复核结果与下列指纹一同保存。若模型或资料改变，重新核对受影响的条目。\n')
 line('- 人体 GLB 的 SHA-256　`' + hash(bytes) + '`')
 line('- 知识和课程对象的 SHA-256　`' + hash(JSON.stringify([book,course])) + '`')
-line('- 解剖图层的 SHA-256　`' + hash(await readFile(new URL('../data/anatomy.bin', import.meta.url))) + '`')
+for(const name of ['anatomy.bin','anatomy.json','atlas.bin','atlas.json'])line('- '+name+' 的 SHA-256　`'+files[name]+'`')
