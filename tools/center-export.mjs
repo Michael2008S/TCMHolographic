@@ -64,7 +64,7 @@ export function packageModel(report){
  const lung=[]
  for(const path of reviewTracks(report.anchors)){
    const line=revisedLine(path,report.anchors,notes,edits)
-   if(!line.some((p,i)=>p!==path.line[i]))continue
+   if(path.route!=='GV'&&!line.some((p,i)=>p!==path.line[i]))continue
    if(line.some((p,i)=>i&&distance(p,line[i-1])<1e-8))throw Error('相邻采样点重合 '+path.id)
    if(path.route==='LU'){lung.push({path,line});continue}
    const [route,index,type]=path.id.split('-')

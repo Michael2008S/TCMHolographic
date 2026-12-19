@@ -1,3 +1,5 @@
+import {openDetail} from '../src/local-detail.js'
+document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openDetail(b.dataset.detail))
 import {landmarks} from './landmarks.js'
 import {versionPanel} from './model-view.js'
 import {quality,scorecard} from './precision-score.js'

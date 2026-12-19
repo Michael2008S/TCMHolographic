@@ -61,7 +61,7 @@ export function regionalPass(paths,anchors,notes,locked,all,nearest){
      if(s){all.set(path.id+'/'+s.at,s);line[s.at]=samplePosition(s)}
      const after=measure(line,start,end,nearest)
      result.push({name,track:path.id,route:id,first,last,start,end,before,after,blocked,adjusted:s?.at,
-       status:blocked?'缺口内网格，保留外表占位，禁止自动修正':after.worst?'仍需人工核对':'加密采样未越界'})
+       status:blocked?'口腔示意未配准，保留龈交外表占位，禁止自动修正':after.worst?'仍需人工核对':'加密采样未越界'})
    }
  }
  return result

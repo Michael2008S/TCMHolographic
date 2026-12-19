@@ -1,6 +1,19 @@
 import pack from '../data/paths.json' with {type:'json'}
 import {book} from './knowledge.js'
-export const routes=pack.routes
+// Display-only lip contour fitted to the original Body mesh. Preserve GV26–28,
+ // the raw path file and all stored face annotations, including the GV28 proxy.
+export function lipContour(r){
+ if(r.id!=='GV')return r
+ const side=r.sides[0],marks=side.marks,at=marks.find(m=>m.id==='GV27')?.at
+ const line=side.line.slice()
+ const source=[[0,.634757,.150383],[0,.630226,.150447],[0,.634096,.142473]]
+ if(!source.every((p,i)=>p.every((v,j)=>line[at+i-1]?.[j]===v))||
+    marks.some(m=>Math.abs(at-m.at)===1)||marks.at(-1).id!=='GV28')return r
+ line[at-1]=[0,.634757,.151983]
+ line[at+1]=[0,.628296,.142073]
+ return {...r,sides:[{...side,line}]}
+}
+export const routes=pack.routes.map(lipContour)
 export const codes=routes.map(r=>r.id)
 export const channels=Object.fromEntries(routes.map((r,i)=>{
  const points=i===0?book.model.points:r.sides[0].marks.map(({id,name})=>({id,name,nodes:r.midline?[id+'_M']:[id+'_L',id+'_R']}))

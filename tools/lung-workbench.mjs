@@ -22,7 +22,7 @@ export async function workbench(report){
  </style>
  <p>展开任务进入复核。记录和候选位置仅在本页暂存，关闭前分别导出。重新生成报告后更新统计。</p>
  <article id="precision" ${report.precision?'':'hidden'}>
- <h2>空间精度检查</h2><strong id="scanStats"></strong><p id="scanHelp"></p>
+ <h2>空间精度检查</h2><div id="detailButtons"><button data-detail="口腔">口腔分层</button></div><strong id="scanStats"></strong><p id="scanHelp"></p>
  <select id="findings" aria-label="空间预警"></select><button id="locate">定位预警</button><button id="scan">重新检查</button>
  <h3>整模版本对比</h3>
  <p id="versionCaption"></p><p id="versionSummary"></p>

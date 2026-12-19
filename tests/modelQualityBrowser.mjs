@@ -26,7 +26,7 @@ try{
  assert.equal(await page.locator('#routeScores tr').count(),15)
  assert.equal(await page.locator('#regions button').count(),7)
  await page.locator('#regions button').last().click()
- assert.match(await page.locator('#criteria').innerText(),/缺口内/)
+ assert.match(await page.locator('#criteria').innerText(),/口腔示意未配准/)
  await page.locator('#close').click()
  await page.locator('#seeAuto').click()
  assert.match(await page.locator('#smoothSummary').innerText(),/自动候选/)

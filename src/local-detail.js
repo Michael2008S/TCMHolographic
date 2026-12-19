@@ -1,0 +1,53 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {oralModel} from './oral-model.js'
+
+// Local coordinates in model millimetres. Never used by Body raycasts.
+export function openDetail(kind='口腔'){
+ const modal=document.createElement('dialog')
+ modal.id='localAnatomy'
+ modal.style.cssText='background:#11302f;color:#fbf4df;border:1px solid #61867d;border-radius:18px;width:min(94vw,740px);padding:16px;box-sizing:border-box;max-height:94vh'
+ modal.innerHTML='<button style="float:right" data-close>关闭</button><h2 style="margin:0 0 8px">局部结构 · '+kind+'</h2><div data-layers></div><div data-view style="height:min(54vh,480px);margin:8px 0"></div><button data-reset>视角复位</button> 拖动旋转 · 双指或滚轮缩放<p>程序生成的局部示意，尺寸和形态待复核。不可作为定位依据。</p>'
+ document.body.append(modal)
+ modal.querySelector('[data-close]').onclick=()=>modal.close()
+ modal.showModal()
+ const {model,parts,span}=oralModel()
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,2000)
+ const canvas=modal.querySelector('[data-view]')
+ const renderer=new T.WebGLRenderer({antialias:true})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+ renderer.setClearColor(0x14282b)
+ canvas.append(renderer.domElement)
+ const controls=new OrbitControls(camera,renderer.domElement)
+ controls.enablePan=false
+ const key=new T.DirectionalLight(0xfff5ed,2.1)
+ key.position.set(4,7,6)
+ scene.add(model,key,new T.HemisphereLight(0xfff4ed,0xffcccf,1.7))
+ function draw(){renderer.render(scene,camera)}
+ controls.addEventListener('change',draw)
+ for(const [name,group] of Object.entries(parts)){
+   const b=document.createElement('button')
+   b.textContent=name
+   b.style.cssText='padding:5px 10px;margin:3px;border:1px solid #80c4b8;border-radius:9px;background:#235551;color:white'
+   function sync(){b.setAttribute('aria-pressed',String(group.visible));b.style.opacity=group.visible?'1':'.55'}
+   b.onclick=()=>{group.visible=!group.visible;sync();draw()}
+   sync();modal.querySelector('[data-layers]').append(b)
+ }
+ function fit(){
+   const w=canvas.clientWidth,h=canvas.clientHeight
+   if(!w||!h)return
+   camera.aspect=w/h;camera.updateProjectionMatrix()
+   renderer.setSize(w,h)
+   camera.position.set(0,0,span*1.55/Math.min(1,camera.aspect))
+   controls.update();draw()
+ }
+ const observer=new ResizeObserver(fit)
+ observer.observe(canvas)
+ modal.querySelector('[data-reset]').onclick=fit
+ modal.onclose=()=>{
+   observer.disconnect();controls.dispose()
+   model.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
+   renderer.dispose();renderer.forceContextLoss();modal.remove()
+ }
+ fit()
+}

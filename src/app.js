@@ -1,3 +1,4 @@
+import {openDetail} from './local-detail.js'
 import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
@@ -479,8 +480,9 @@ function showContent(){
   if(point!==null){
     const p=points[point]
     html+='<div class="heroRow"><h3>'+p.name+' <em>'+p.id+'</em></h3><button id="focusPoint">'+icon('focus',15)+'聚焦</button></div>'
-    if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'口内结构未建模，图示为唇部代标。':'体表坐标为示意，待复核。')+'</p>'
+    if(extra)html+='<p class="desc">'+placement(side)+' · '+route.name+'　'+p.id+'。'+(p.id==='GV28'?'龈交仍用唇部代标。局部口腔示意尚未完成空间配准。':'体表坐标为示意，待复核。')+'</p>'
     else html+='<p class="desc">'+sideName(side)+'侧'+course.region[point]+' · 肺经第 '+(point+1)+' 穴。'+(point===0?'这是体表首穴。':point===10?'这是体表主线的末穴。':'上接'+points[point-1].name+'，下接'+points[point+1].name+'。')+'</p>'
+    if(['GV26','GV27','GV28','CV24'].includes(p.id))html+='<button class="underlay" id="localDetail">查看口腔分层</button>'
     html+='<div class="pointOptions"><button id="swap">'+icon('rotate',15)+'切到'+sideName(side==='L'?'R':'L')+'侧</button><button id="note">'+icon('note',15)+'复核笔记</button>'+btn(extra?route.id:'main','返回概览')+'</div>'
   }else{
     html+='<h3 class="hero">'+card.title+(card.end?arrow+card.end:'')+'</h3><p class="desc">'+card.text+'</p>'
@@ -513,6 +515,7 @@ function showContent(){
   $('info').scrollTop=0
   if(point!==null){
     $('swap').hidden=!!route.midline
+    if($('localDetail'))$('localDetail').onclick=()=>{setPlaying(false);openDetail()}
     $('focusPoint').onclick=()=>{setPlaying(false);visual?.focusPoint(point,side)}
     $('swap').onclick=()=>{choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)}
     $('note').onclick=openNote

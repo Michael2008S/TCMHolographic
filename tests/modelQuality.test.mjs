@@ -15,7 +15,7 @@ test('自动草案保护原标记与端点，复测不能新增或加重预警',
  }
  const {precision,plan}=report
  assert.ok(plan.after.issues.length<precision.issues.length)
- assert.ok(plan.manual.some(f=>f.reason.includes('缺模')))
+ assert.ok(plan.regions.find(f=>f.blocked&&f.last==='GV28'))
  for(const f of plan.after.issues)assert.ok(precision.issues.some(g=>g.at===f.at&&g.track===f.track&&g.kind===f.kind&&g.value>=f.value))
 })
 
@@ -97,7 +97,8 @@ test('耳周与肩胸加密检查通过，口唇保留缺模提示',()=>{
  assert.ok(regions.filter(r=>!r.blocked).every(r=>r.after.worst===0&&r.after.steps===32))
  assert.equal(regions.find(r=>r.blocked).last,'GV28')
  assert.ok(!groups.some(g=>g.route==='GV'))
- assert.deepEqual(report.plan.after.issues.map(f=>f.track),['GV-0-line','GV-0-line'])
+ assert.deepEqual(report.plan.after.issues.filter(f=>f.route==='GV'),[])
+ assert.equal(regions.find(r=>r.blocked).after.worst,0)
 })
 
 import {nearbyParts} from '../tools/landmarks.js'
@@ -143,7 +144,7 @@ test('质量门禁逐点检测新增、加重和错误覆盖，不允许总数�
  const base=baseline(report)
  assert.deepEqual(regressions(report,base),[])
  const bad=structuredClone(report)
- const readings=bad.scores.candidate.readings
+ const readings=bad.scores.original.readings
  const [old,worse]=Object.keys(readings)
  delete readings[old]
  readings['new/0/急弯']=90
