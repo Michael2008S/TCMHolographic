@@ -1,6 +1,7 @@
+import {regionalPass} from './precision-regions.js'
 import {refine} from './precision-curves.js'
 import {Vector3} from 'three'
-import {scanTrack} from './precision.js'
+import {scanTrack,inspect} from './precision.js'
 import {revisedLine,samplePosition} from './center-line.js'
 
 const key=f=>[f.track,f.at,f.kind].join('/')
@@ -62,23 +63,18 @@ export function proposals(paths,anchors,notes,edits,nearest,baseline){
    for(const s of samples)all.set(path.id+'/'+s.at,s)
    const after=scanTrack(path,revisedLine(path,anchors,notes,all),nearest).issues
    const fixed=pending.filter(f=>!after.some(v=>key(v)===key(f)))
-   if(samples.length&&fixed.length){
-     groups.push({track:path.id,route:path.route,samples,fixed:fixed.length})
-   }else for(const s of samples)all.delete(path.id+'/'+s.at)
+   if(!fixed.length)for(const s of samples)all.delete(path.id+'/'+s.at)
    for(const f of pending)if(!fixed.includes(f))manual.push({...f,reason:'位移或复测约束未满足'})
  }
- const {after,bends}=refine(paths,anchors,notes,all,nearest)
+ const {bends}=refine(paths,anchors,notes,all,nearest)
+ const regions=regionalPass(paths,anchors,notes,edits,all,nearest)
+ const after=inspect(paths,anchors,notes,all,nearest)
  for(const path of paths){
-   const updates=bends.map(k=>all.get(k)).filter(s=>s.track===path.id)
+   const updates=[...all].filter(([id,s])=>s.track===path.id&&!edits.has(id)).map(([,s])=>s)
    if(!updates.length)continue
-   let group=groups.find(g=>g.track===path.id)
-   if(!group){
-     group={track:path.id,route:path.route,samples:[]}
-     groups.push(group)
-   }
-   group.samples.push(...updates)
-   group.fixed=baseline.issues.filter(f=>f.track===path.id).length-after.issues.filter(f=>f.track===path.id).length
+   const fixed=baseline.issues.filter(f=>f.track===path.id).length-after.issues.filter(f=>f.track===path.id).length
+   groups.push({track:path.id,route:path.route,samples:updates,fixed})
  }
  const remaining=new Set(after.issues.map(key))
- return {groups,manual:manual.filter(f=>remaining.has(key(f))),after,bends}
+ return {groups,manual:manual.filter(f=>remaining.has(key(f))),after,bends,regions}
 }

@@ -90,3 +90,12 @@ test('固定全部穴位和端点，曲线修正不重复、不覆盖已有采�
  const locked=new Map([-1,1].map(d=>[path.id+'/'+(f.at+d),{}]))
  assert.deepEqual(bendCandidates(path,path.line,f.at,locked,()=>assert.fail(),[f]),[])
 })
+
+test('耳周与肩胸加密检查通过，口唇保留缺模提示',()=>{
+ const {regions,groups}=report.plan
+ assert.equal(regions.length,7)
+ assert.ok(regions.filter(r=>!r.blocked).every(r=>r.after.worst===0&&r.after.steps===32))
+ assert.equal(regions.find(r=>r.blocked).last,'GV28')
+ assert.ok(!groups.some(g=>g.route==='GV'))
+ assert.deepEqual(report.plan.after.issues.map(f=>f.track),['GV-0-line','GV-0-line'])
+})

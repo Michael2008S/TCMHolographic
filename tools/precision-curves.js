@@ -66,6 +66,5 @@ export function refine(paths,anchors,notes,all,nearest){
      if(samples.length)prior=scanTrack(path,line,nearest).issues
    }
  }
- const after=inspect(paths,anchors,notes,all,nearest)
- return {after,bends:[...all.keys()].filter(k=>!locked.has(k))}
+ return {bends:[...all.keys()].filter(k=>!locked.has(k))}
 }

@@ -38,7 +38,7 @@ function save(value,name){
 $('records').onclick=()=>save({version:1,modelId,events},'records')
 $('notes').onclick=()=>save({modelId,notes},'notes')
 function dirty(){
- if(precision){$('autoPanel').hidden=true;proposed=null}
+ if(precision){$('regions').hidden=true;$('autoPanel').hidden=true;proposed=null}
  if(precision){
    $('scan').textContent='有未检查的修改 · 重新检查'
    $('grade').textContent='草案已改变，以下为上次检查结果。'
@@ -180,6 +180,23 @@ function renderScore({original,current,candidate,actual,projected}){
 }
 function listPlan(next){
  proposed=next
+ $('regions').replaceChildren(...next.regions.map(r=>{
+   const row=document.createElement('div'),button=document.createElement('button')
+   const range=m=>m.min.toFixed(2)+' 至 '+m.max.toFixed(2)
+   button.textContent=r.name+' · '+r.track+' · '+r.first+'–'+r.last
+   button.onclick=()=>{
+     const path=paths.find(p=>p.id===r.track)
+     const at=r.adjusted??r.before.at
+     const key=path.marks.find(m=>m.at===at)?.key
+     openFinding({track:r.track,route:r.route,kind:'候选修正',at,key,value:0})
+     const g=next.groups.find(g=>g.track===r.track)
+     if(!locked&&!key&&g&&!r.blocked)view?.previewAuto(g)
+     $('criteria').prepend(r.status+'。')
+   }
+   row.append(button,document.createTextNode('当前 '+range(r.before)+' → 候选 '+range(r.after)+' · '+r.status))
+   return row
+ }))
+ $('regions').hidden=false
  $('autoPanel').hidden=locked
  const {groups,after,manual}=next
  $('autoSummary').textContent=groups.length+' 条轨迹 · 固定穴位调整 '+next.bends.length+' 个相邻点 · '+groups.flatMap(g=>g.samples).length+' 个候选点 · 预计剩余 '+after.issues.length+' 处预警。导出包含当前草案，未经复审不会更新模型。'

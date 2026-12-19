@@ -41,6 +41,9 @@ export async function workbench(report){
  <div style="overflow:auto"><table style="width:100%;text-align:center"><thead><tr><th>经脉</th><th>原始</th><th>当前</th><th>候选</th><th>预警数（含镜像）</th></tr></thead><tbody id="routeScores"></tbody></table></div>
  <p id="regressions"></p>
  <p>100 分减去每千个固定采样点与镜像对的加权预警数，最低 0 分。每处按超限倍数计，最高 3 分。仅用于同模型的工程对比，不代表医学准确率。候选为全部方案加入后的预估。</p></details>
+ <h3>耳周、肩胸与口唇专项</h3>
+ <p>每段分为 32 份复测。表中为最深内移和最大外移的有符号范围（模型毫米），仅供空间核对。</p>
+ <div id="regions"></div>
  <div id="autoPanel"><h3>自动修正候选</h3>
  <p id="autoSummary"></p><select id="autoList" aria-label="候选轨迹"></select>
  <button id="seeAuto">预览这条轨迹</button><button id="saveAuto">导出全部候选草案</button>
