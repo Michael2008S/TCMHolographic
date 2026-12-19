@@ -99,3 +99,17 @@ test('耳周与肩胸加密检查通过，口唇保留缺模提示',()=>{
  assert.ok(!groups.some(g=>g.route==='GV'))
  assert.deepEqual(report.plan.after.issues.map(f=>f.track),['GV-0-line','GV-0-line'])
 })
+
+import {nearbyParts} from '../tools/landmarks.js'
+import * as T from 'three'
+test('按部件索引检索面内最近点，不把最近顶点当定位',()=>{
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,1,0,0,0,1,0,0,0,.5,1,0,.5,0,1,.5],3))
+ g.setIndex([0,1,2,3,4,5])
+ const mesh=new T.Mesh(g)
+ mesh.userData.ranges=[{start:0,count:3},{start:3,count:3}]
+ const group=new T.Group().add(mesh)
+ const hit=nearbyParts(group,new T.Vector3(.2,.2,.4),1)[0]
+ assert.equal(hit.face,1)
+ assert.ok(Math.abs(hit.distance-.1)<1e-6)
+})

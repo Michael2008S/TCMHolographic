@@ -1,3 +1,4 @@
+import {landmarks} from './landmarks.js'
 import {versionPanel} from './model-view.js'
 import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
@@ -242,8 +243,9 @@ function viewer(){
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd6c7ad,roughness:.88}))
  const sun=new T.DirectionalLight(0xfff4da,2)
  sun.position.set(2,3,4)
+ let setLandmark
  if(layers){
-   mountLayers(layers,scene,body,render)
+   setLandmark=landmarks(scene,mountLayers(layers,scene,body,render),render)
    $('heatToggle').onchange=()=>{
      paintHeat(body,$('heatToggle').checked?filtered:null)
      render()
@@ -400,6 +402,7 @@ function viewer(){
    next.visible=!!p&&$('compare').value!=='old'
    old.visible=!!(sample||anchor)&&$('compare').value!=='new'
    if(p)next.position.fromArray(samplePosition(p))
+   setLandmark?.(anchor,anchor?new T.Vector3(...(p&&$('compare').value!=='old'?p.position:anchor.surface)):null)
    $('undo').disabled=!p||locked
    $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':sample?'路径采样点 '+sample.at:anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
    count()

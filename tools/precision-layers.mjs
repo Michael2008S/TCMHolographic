@@ -1,3 +1,4 @@
+import {ranges} from '../src/segments.js'
 import {readFileSync} from 'node:fs'
 import {gunzipSync,gzipSync} from 'node:zlib'
 import {systems} from '../src/structures.js'
@@ -20,7 +21,7 @@ export function layerData(){
    }
    result[id]={parts:keys.map(key=>{
      const {vertices,indices}=base.groups[key]||atlas.groups[key]
-     return {key,vertices,indices}
+     return {key,vertices,indices,ranges:ranges(key)}
    }),data:gzipSync(Buffer.concat(chunks)).toString('base64')}
  }
  return result

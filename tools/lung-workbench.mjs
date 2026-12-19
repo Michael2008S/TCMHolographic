@@ -64,6 +64,9 @@ export async function workbench(report){
  <div ${report.precision?'':'hidden'}>
  <label><input type="checkbox" id="heatToggle">体表热力图</label>
  <span style="display:inline-block;width:80px;height:12px;background:linear-gradient(90deg,#265967,#ffcf54 33%,#ff3524)"></span> 0 → 1 → 3+ 分
+ <div id="lm" hidden><button id="lmFind">查找邻近骨骼和肌肉</button>
+ <select id="lmList" aria-label="邻近结构"></select>
+ <p id="lmInfo"></p><small>仅显示现有网格中距离最近的部件。连线为模型几何对照，不能用于人体定位或操作。</small></div>
  <br><label>体表<input type="range" id="skin" value="100"></label>
  <label>骨骼<input type="range" id="bones" value="0"></label>
  <label>肌肉<input type="range" id="muscles" value="0"></label>
