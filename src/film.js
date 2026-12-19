@@ -1,6 +1,6 @@
 // Device-independent film framing. Keep the head of the moving path in
 // a central window with room for the reticle, controls and captions.
-const controls=['.modelTitle','#motion','#tools','#layerBtn','#shareScene','#meshStatus','#projection','#cinema','#guideVoice','#linkFocus','#symbolBar','#leaveFocus','#toast','#guideCaption','#hint','.axis','#vitals']
+const controls=['.modelTitle','#motion','#tools','#layerBtn','#shareScene','#meshStatus','#projection','#cinema','#guideVoice','#linkFocus','#symbolBar','#leaveFocus','#toast','#guideCaption','#hint','.axis','#vitals','#closeViews']
 export const framingKeys=[...controls,'#frameRate']
 
 // The toolbar moves between portrait, landscape and the full-screen tour.

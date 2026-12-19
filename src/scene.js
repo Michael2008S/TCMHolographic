@@ -1,3 +1,4 @@
+import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
 import {studyZoom} from './detailAtlas.js'
@@ -56,6 +57,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   body.visible=false
   const setAnatomy=anatomy(scene,store)
   const organs=createOrgans(scene,store)
+  const markLinked=bodyMarkers(stage,organs.parts)
   body.material.uniforms.section.value=organs.plane
   const tex=spriteTexture()
   const simulate=createSimulation(scene,tex)
@@ -108,10 +110,16 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   }
   const imagery=symbols(scene,surface.geometry,organs.bounds,tex)
   const traces=createTraces(scene,tex,makeMarker)
+  function hideMark(item){
+    item.xy=null;item.button.hidden=true;item.leader.removeAttribute('d')
+    if(item.leader.classList.contains('active')){
+      item.button.classList.remove('active');item.leader.classList.remove('active')
+    }
+  }
   function activate(code){
     if(channel!==code){
       for(const item of marks){
-        item.m.visible=false;item.xy=null;item.button.hidden=true;item.leader.removeAttribute('d')
+        hideMark(item);item.m.visible=false
       }
     }
     channel=code
@@ -133,7 +141,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const mobile=w<590
     const exploded=mode==='anatomy'&&plateBox
     const theater=mode==='all'&&!$('symbolBar').hidden
-    const study=mode==='anatomy'&&!exploded&&rhythmTitle(layers.selected)
+    const study=mode==='anatomy'&&!exploded&&(rhythmTitle(layers.selected)||layers.networkLabels)
     const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
     const close=exploded&&layers.plate?.study
@@ -438,6 +446,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const avoid=filmObstacles(canvas)
     locateFilm(avoid)
     showStudy(layers.plate,layers.closeSide,organs.plate.anchor()?.clone().project(cam),w,h,avoid)
+    markLinked(mode==='anatomy'&&!waiting&&!layers.plate&&!layers.xray&&!layers.slice?layers.networkLabels:null,cam,w,h,avoid,layers.closeSide)
     circle.visible=false
     function draw(item,offset,primary=false){
       const {button,leader,xy}=item
@@ -464,8 +473,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
     const tracking=mode==='route'&&$('follow').getAttribute('aria-pressed')==='true'
     for(const item of marks){
-      const {button,leader,m}=item
-      button.hidden=true;leader.removeAttribute('d');item.xy=null
+      const {m}=item
+      hideMark(item)
       if(!m.visible||tracking&&selection&&(item.side!==selection.side||Math.abs(item.i-selection.i)>1))continue
       const v=m.position.clone().project(cam)
       if(Math.abs(v.x)>1||Math.abs(v.y)>1)continue
@@ -546,8 +555,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
         if(i!=null)pickPart(i)
         return
       }
-      const id=organs.hit(ray)
-      if(id)pickOrgan(id)
+      const hit=organs.hit(ray)
+      if(hit)pickOrgan(hit.object.name,hit.faceIndex)
       return
     }
     if(onProposal){onProposal(surfaceHit(x,y));return}
@@ -649,7 +658,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
       lastPulse=now
       pose()
-      need(false)
+      need(!!layers.networkLabels)
     }
     if(tween){
       const t=reduced.matches&&layers.plate?.study?1:clamp((now-tween.at)/500,0,1),k=1-(1-t)**3

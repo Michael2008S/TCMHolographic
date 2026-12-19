@@ -1,6 +1,8 @@
 import {pins,cleanPins,pinKey} from './trail.js'
 import {stories} from './explore.js'
 import {read as cleanProgress,storageKey} from './learning.js'
+import {nodes} from './graph.js'
+import {cleanPaths,readPaths,pathKey} from './networkPaths.js'
 import {cleanVisits} from './visits.js'
 import {records,choice} from './journal.js'
 import pkg from '../package.json' with {type:'json'}
@@ -21,6 +23,7 @@ export function parseBackup(value){
    if(Object.keys(clean[k]).length!==Object.keys(progress[k]).length)throw Error('版本不兼容')
  }
  return {format,edition,stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[]),
+   ...(Object.hasOwn(value,'networkPaths')?{networkPaths:cleanPaths(value.networkPaths)}:{}),
    ...(Object.hasOwn(value,'visits')?{visits:cleanVisits(value.visits)}:{})}
 }
 // Use a journaled write. Release space first and restore the original keys
@@ -32,6 +35,7 @@ export function replaceBackup(store,before,data){
    [last,data.current],[pinKey,JSON.stringify(data.map)],
    [storageKey,JSON.stringify(data.progress)]
  ]
+ if(data.networkPaths)updates.push([pathKey,data.networkPaths.length?JSON.stringify(data.networkPaths):null])
  if(data.visits)updates.push([records,JSON.stringify(data.visits)],[choice,null])
  const changes=updates.map(([k,v])=>[k,v,store.getItem(k)]).filter(([,v,old])=>v!==old)
  const puts=([k,v])=>v==null?store.removeItem(k):store.setItem(k,v)
@@ -44,7 +48,7 @@ export function replaceBackup(store,before,data){
    throw err
  }
 }
-export function library(landing,tutor,dialog,toast,journal){
+export function library(landing,tutor,dialog,toast,journal,openNetwork){
  const study=tutor.study
  let current=null
  function read(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -54,7 +58,7 @@ export function library(landing,tutor,dialog,toast,journal){
  }
  function snapshot(withVisits=false){
    const id=read(last)
-   return {format:'guanluo/1',edition:version,map:pins(),stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress:study.snapshot(),...(withVisits?{visits:journal.snapshot()}:{})}
+   return {format:'guanluo/1',edition:version,map:pins(),stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress:study.snapshot(),...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage)}:{})}
  }
  function visitLink(id,label){
    return `<button data-story="${id}">${label||stories.find(s=>s[0]===id)[1]} <span>↗</span></button>`
@@ -80,6 +84,18 @@ export function library(landing,tutor,dialog,toast,journal){
    const {stars,current}=snapshot()
    $('savedList').innerHTML=(current?visitLink(current,'接着看 · '+stories.find(s=>s[0]===current)[1]):'')+
     '<h3>收藏的问题 · '+stars.length+'</h3>'+(stars.map(id=>visitLink(id)).join('')||'<p>打开首页「好奇一问」，点 ☆ 收藏喜欢的问题。</p>')
+   let paths
+   try{paths=readPaths(localStorage)}
+   catch{$('savedList').insertAdjacentHTML('beforeend','<p>无法读取关系路径，请检查版本和本机存储。</p>');return}
+   if(paths.length){
+     const buttons=paths.map(({from,to,via},index)=>'<button data-saved-path="'+index+'">'+nodes.get(from).name+' ↔ '+nodes.get(to).name+'<span>'+via.length+' 步 ↗</span></button>')
+     $('savedList').insertAdjacentHTML('beforeend','<h3>收藏的关系路径 · '+paths.length+'</h3>'+buttons.join(''))
+     for(const b of $('savedList').querySelectorAll('[data-saved-path]'))b.onclick=()=>{
+       const {from,to,side}=paths[+b.dataset.savedPath]
+       $('dialog').close()
+       openNetwork(from,to,'3d',null,side)
+     }
+   }
  }
  // A removed place must not reappear when the user undoes an import.
  journal.onErase((all=false)=>{
@@ -101,7 +117,7 @@ export function library(landing,tutor,dialog,toast,journal){
  const favorites=()=>ids.filter(i=>read(key(i)))
  $('saved').onclick=()=>{
    dialog('我的收藏',`<section class="visitLog"></section><div id="savedList"></div><h3>本机备份</h3>
-   <p>包含收藏、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不会导出录音、对话、复核笔记或自动记录授权。</p>
+   <p>包含收藏的问题和关系路径、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不会导出录音、对话、复核笔记或自动记录授权。</p>
    <div class="links"><button id="backup">导出备份</button><button id="restore">导入备份</button><button id="revert" hidden>恢复导入前记录</button><button id="eraseStars">清空收藏</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">确认覆盖</button>`)
    journal.mount($('detail').querySelector('.visitLog'))
@@ -117,15 +133,16 @@ export function library(landing,tutor,dialog,toast,journal){
    }
    $('restore').onclick=()=>$('backupFile').click()
    $('eraseStars').onclick=()=>{
-     if(!confirm('清空收藏和上次的问题？探索足迹、学习记录和已有备份将保留。'))return
+     if(!confirm('清空收藏的问题、关系路径和上次的问题？探索足迹、学习记录和已有备份将保留。'))return
      for(const i of ids)save(key(i),null)
-     save(last,null);star();list()
+     save(last,null);save(pathKey,null);star();list()
    }
    function preview(text){
      $('acceptBackup').hidden=true;$('acceptBackup').onclick=null
      try{
        const data=parseBackup(JSON.parse(text))
        $('summary').textContent=`将用 ${data.stars.length} 个收藏、${data.map.length} 个地图主题、${Object.keys(data.progress.courses).length} 门课程、${Object.keys(data.progress.scores).length} 条答题记录及偏好覆盖本机记录。保留一份覆盖前副本。`
+       $('summary').textContent+=data.networkPaths?'本次导入含 '+data.networkPaths.length+' 条收藏的关系路径，将覆盖本机收藏的路径。':'此备份没有关系路径，保留当前路径收藏。'
        $('summary').textContent+=data.visits?
          `另含 ${data.visits.saved.length} 个位置和 ${data.visits.recent.length} 条自动足迹，将覆盖本机足迹及探索进度并暂停自动记录。`:'此备份没有足迹数据，保留当前足迹与自动记录设置。'
        $('acceptBackup').hidden=false

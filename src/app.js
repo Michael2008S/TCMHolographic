@@ -11,7 +11,7 @@ import {initTeacher} from './teacherPanel.js'
 import {herbs,herbIn,herbPhase} from './herbs.js'
 import {colors} from './routes.js'
 import {graphMap,graphPanel,graphEvidence,graphView,counts} from './graphPanel.js'
-import {graphQuery,findNodes,nodes,edges,graphTopics} from './graph.js'
+import {graphQuery,networkMatches,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
@@ -28,6 +28,7 @@ import {journeys} from './journeys.js'
 import {openGuide} from './help.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
+import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
 import {projector} from './storyboard.js'
 import {setupPocket} from './pocket.js'
@@ -129,13 +130,50 @@ function studyClick(b){
   next?.focus({preventScroll:true})
 }
 let graph={id:'heartCase',page:0},history=[]
+let networkReturn=null
+function bodyLink(id){
+  const button=$('bodyRelation')
+  button.hidden=!id
+  if(!id)return
+  button.dataset.bodyTopic=id
+  button.setAttribute('aria-label','在三维知识网络查看'+nodes.get(id).name)
+}
+function returnLink(){
+  if(!networkReturn)return ''
+  const {ref,origin}=networkReturn
+  return '<section class="returnLink"><b>'+(layers.plate?.study?'来自 ':'')+ref.label+'</b><button class="netReturn" data-network-return>返回关系网络</button>'+
+   (origin?'<button class="netPaneButton" data-network-origin>'+(origin.kind==='graph'?'原关系图':'原观察位置')+'</button>':'')+
+   '<small>'+referenceNote(ref)+'</small></section>'
+}
+function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null){
+  if(!nodes.has(id))return
+  const origin=networkReturn?.origin||(card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice()}:['anatomy','route'].includes(card.action)&&visual?captureBody(true):null)
+  const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
+  guide.stop();setPlaying(false);tutor.stopMic()
+  openNetwork(id,{
+    mode,end,saved,side:preferred==='R'?'R':'L',
+    open:topic=>explore(topic),
+    locate(ref,bookmark){
+      layers.xray=null;layers.mix=false
+      if(ref.kind==='route')go(ref.code,ref.index,ref.side,ref.index==null?'':channels[ref.code].points[ref.index].name)
+      else{
+        dissect([...ref.ids],ref.closeup||'',ref.side)
+        if(ref.solo>=0)layers.plate=makePlate(ref.ids,ref.solo,0)
+      }
+      networkReturn={ref,saved:bookmark,origin}
+      layers.networkLabels=referenceMarkers(ref)
+      showContent();sync(!!layers.networkLabels||ref.solo>=0)
+      $('info').scrollTop=0
+    }
+  })
+}
 function explore(id,end=null,semantic=false){
   if(!nodes.has(id))return
   if(card.action==='graph'){
     history.push(graph)
     if(history.length>32)history.shift()
   }else history=[]
-  graph={id,end,page:0,semantic}
+  graph={id,end:end===id?null:end,page:0,semantic}
   go('graph')
 }
 function openConcept(id){
@@ -153,8 +191,9 @@ function paintGraph(){
   $('subline').innerHTML='<i></i>'+counts
   $('sectionName').textContent='资料关系'
   $('source').hidden=false
-  $('content').innerHTML='<button id="expandNet" class="atlasLink related">展开两层关系网络</button>'+graphPanel(graph)
-  $('expandNet').onclick=()=>openNetwork(graph.id,id=>explore(id))
+  $('content').innerHTML='<div class="netLaunch"><button id="showNetwork" class="bodyNetAction">三维知识网络</button><button id="expandNet" class="bodyNetAction">二维关系图</button></div>'+graphPanel(graph)
+  $('showNetwork').onclick=()=>relationsNetwork(graph.id,graph.end)
+  $('expandNet').onclick=()=>relationsNetwork(graph.id,graph.end,'2d')
   $('graphMap').innerHTML=(history.length?'<button id="gBack">← 上一步</button>':'')+graphMap(graph)
   $('suggestions').innerHTML=['失眠和太溪的关系','桔梗汤与少商的关系','足三里图谱'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='graph')))
@@ -180,7 +219,7 @@ function paintGraph(){
   }
   input.oninput=()=>{
     lookupVersion++
-    const rows=findNodes(input.value).slice(0,10)
+    const rows=networkMatches(input.value).slice(0,10)
     list.hidden=!input.value.trim()
     showCandidates(rows)
     if(native&&hasModel&&$('ai').checked&&!rows.length){
@@ -271,7 +310,7 @@ function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
   guide.stop()
   const previous=layers.plate?.study?layers.plate.previous:captureBody(true)
   if(card.action!=='anatomy')dissect([...studies[key].ids])
-  layers.xray=layers.overlay=layers.slice=null
+  layers.xray=layers.overlay=layers.slice=layers.networkLabels=null
   layers.mix=false;layers.closeup='';layers.closeSide=side
   layers.selected=[...studies[key].ids]
   const plate=makeStudy(key,side,focus)
@@ -301,8 +340,16 @@ function paintAnatomy(){
   const {title,html}=anatomyPanel(layers)
   $('headline').textContent=layers.plate?.study?title:layers.plate?.pieces[layers.plate.solo]?.label||title;$('eyebrow').textContent='HUMAN ANATOMY'
   $('subline').innerHTML='<i></i>解剖参照　·　'+layers.selected.length+' 个图层'
+  if(layers.networkLabels&&!layers.plate){
+    const region=layers.networkLabels[0].regional
+    const sideLabel=region&&layers.closeup==='hand'?(layers.closeSide==='R'?'右手':'左手'):''
+    $('headline').textContent=sideLabel+layers.networkLabels.map(n=>n.name).join('与')
+    $('subline').innerHTML=region?'<i></i>体表区域 · 骨性参照':'<i></i>传统关系 · 解剖位置对照'
+  }
   const linked=layers.selected.length===1&&entries[layers.selected[0]].link
-  $('content').innerHTML=html+(linked?'<button class="atlasLink related" data-channel="'+linked+'">相关课程　'+channels[linked].name+' →</button>':'')
+  const topics=anatomyTopics(layers)
+  bodyLink(topics.length===1?topics[0]:null)
+  $('content').innerHTML=returnLink()+anatomyButtons(topics)+html+(linked?'<button class="atlasLink related" data-channel="'+linked+'">相关课程　'+channels[linked].name+' →</button>':'')
   $('sectionName').textContent='人体解剖'
   $('closeViews').hidden=false
   $('closeViews').onclick=e=>{
@@ -469,6 +516,7 @@ function paintHerb(){
     '<button class="atlasLink related" data-graph="'+layers.herb+'">'+h.name+' · 知识图谱 →</button>'
 }
 function showContent(){
+  bodyLink(card.action==='route'?(point!==null?points[point].id:route.id):null)
   const study=['formula','pathways'].includes(card.action)
   const network=card.action==='graph'||study
   $('viewer').classList.toggle('studyMode',study)
@@ -548,7 +596,7 @@ function showContent(){
   if(k==='formula')html+='<div class="routeBar"><button data-herb="herb">桔梗归经</button><button data-herb="gc">甘草归经</button></div>'
   const linked={herb:'herb',formula:'jgt',reverse:'reverse',cough:'cough',cold:'cold',asthma:'asthma',reflux:'reflux'}[k]
   if(linked)html+='<button class="atlasLink related" data-graph="'+linked+'">在知识图谱中查看 →</button>'
-  $('content').innerHTML=html
+  $('content').innerHTML=returnLink()+html
   $('info').scrollTop=0
   if(point!==null){
     $('swap').hidden=!!route.midline
@@ -609,6 +657,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  networkReturn=layers.networkLabels=null
   if(!directing&&showcase.active)showcase.stop()
   layers.extra=null;layers.fork=false;layers.forkTime=null
   layers.slice=layers.plate=null
@@ -1119,6 +1168,17 @@ document.addEventListener('click',e=>{
     $('together').setAttribute('aria-pressed',String(layers.unison))
     return seek(b.id==='together'?0:(Number(b.dataset.beat)+.5)/layers.codes.length)
   }
+  if(b.dataset.bodyTopic)return relationsNetwork(b.dataset.bodyTopic)
+  if(b.hasAttribute('data-network-return')&&networkReturn){
+    const {saved}=networkReturn
+    return relationsNetwork(saved.current.root,null,'3d',saved)
+  }
+  if(b.hasAttribute('data-network-origin')&&networkReturn?.origin){
+    const original=networkReturn.origin
+    if(original.kind!=='graph')return restoreVisit(original)
+    graph=original.state;history=original.history
+    return go('graph')
+  }
   if(b.dataset.graph)return explore(b.dataset.graph)
   if(b.dataset.open)return openConcept(b.dataset.open)
   if(b.dataset.edge)return dialog('关系依据',graphEvidence(edges.filter(e=>e.id===b.dataset.edge)))
@@ -1498,7 +1558,7 @@ const intro=firstWalk({
 })
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
-const favorites=library(landing,tutor,dialog,toast,journal)
+const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork)
 setupDaily({show:()=>walks.show('trail'),open:openPlace})
 landing.home()
 function inspectOffline(digest){
@@ -1534,7 +1594,12 @@ const readingMode=setupReadingMode(()=>{
   tutor.interrupt();tutor.stopMic()
   if(showcase.active)showcase.pause(true)
 })
-createScene(choose,id=>{if(!showcase.active)dissect([id])},id=>go(id),pickPart).then(v=>{
+createScene(choose,(id,faceIndex)=>{
+  if(showcase.active)return
+  const topic=!layers.xray&&!layers.plate&&!layers.slice&&linkedTopicAt(layers.networkLabels,id,faceIndex,layers.closeSide)
+  if(topic)return relationsNetwork(topic)
+  dissect([id])
+},id=>go(id),pickPart).then(v=>{
   visual=v
   intro.enable()
   visual.passage.onSave(output=>journal.save(output))

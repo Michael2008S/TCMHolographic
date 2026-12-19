@@ -33,7 +33,7 @@ export function studyCallout(stage){
  const label=document.createElement('span')
  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
  label.id='studyLabel';label.hidden=true
- path.setAttribute('class','active')
+ path.style.stroke='var(--amber)'
  stage.querySelector('#leaders').append(path)
  const bar=document.createElement('div')
  bar.id='studyQuick';bar.hidden=true
