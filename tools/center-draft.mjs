@@ -1,3 +1,4 @@
+import {samplePosition} from './center-line.js'
 import {task} from './atlas-tasks.mjs'
 import {reviewTracks,modelId,files,surfacePoint,distance,validateAnchor,sha} from './atlas-anchors.mjs'
 import {applyNotes} from './atlas-records.mjs'
@@ -13,10 +14,12 @@ export function attachDraft(report,data){
    if(!t||!Number.isInteger(s.at)||!t.line[s.at]||t.marks.some(m=>m.at===s.at)||seen.has(key))throw Error('无效、重复或已绑定穴位的采样点 '+key)
    const position=surfacePoint(s.triangle,s.weights)
    if(!Array.isArray(s.position)||s.position.length!==3||!s.position.every(Number.isFinite)||distance(position,s.position)>.000004)throw Error('采样点坐标不符')
-   if(['CV','GV'].includes(t.route)&&Math.abs(position[0])>.000004)throw Error('中线偏移')
+   if(s.offset!==undefined&&(!Array.isArray(s.offset)||s.offset.length!==3||!s.offset.every(Number.isFinite)||Math.hypot(...s.offset)>.006001))throw Error('显示偏移异常')
+   const shown=samplePosition(s)
+   if(['CV','GV'].includes(t.route)&&Math.max(Math.abs(position[0]),Math.abs(shown[0]))>.000004)throw Error('中线偏移')
    seen.add(key)
    tasks.push(task({key:'revision/'+key,category:'修改复审',title:'路径 '+key,track:s.track,at:s.at,
-     check:'检查曲线衔接、体表及穿模。采样点移动 '+(1000*distance(position,t.line[s.at])).toFixed(3)+' 模型毫米。'},[base,s]))
+     check:'检查曲线衔接、体表及穿模。采样点移动 '+(1000*distance(shown,t.line[s.at])).toFixed(3)+' 模型毫米。'},[base,s]))
  }
  for(const a of anchors){
    const note=tasks.find(t=>t.key===a.key)?.note

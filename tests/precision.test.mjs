@@ -36,3 +36,34 @@ test('镜像比较排除中线、保留实际交叉侧别并采用候选体表',
  assert.ok(Math.abs(pair.delta[1]-4)<1e-6&&pair.flag)
  assert.equal(pair.delta[0],0)
 })
+
+import {smoothLocal} from '../tools/precision.js'
+test('局部平滑只修改可编辑点，锁定原穴位和手工候选',()=>{
+ const line=[0,1,2,3,4,5,6].map(i=>[.1+i*.005,i%2?.003:0,0])
+ const path={id:'A',marks:[{at:1}],route:'LU'},edits=new Map([['A/3',{}]])
+ const original=structuredClone(line)
+ const r=smoothLocal(path,line,3,3,.5,edits,nearest)
+ assert.ok(r.candidates.length>0&&r.after<=r.before)
+ assert.ok(r.candidates.every(p=>![0,1,3,6].includes(p.at)))
+ assert.deepEqual(line,original)
+ assert.equal(edits.size,1)
+ assert.throws(()=>smoothLocal(path,line,2,55,.5,edits,nearest))
+})
+
+import {reviewTracks,bodyBuffers} from '../tools/atlas-anchors.mjs'
+import {attachDraft,base} from '../tools/center-draft.mjs'
+import {modelId} from '../tools/atlas-anchors.mjs'
+import {revisedLine} from '../tools/center-line.js'
+test('原始肺经平滑可回读，保留受限显示偏移并拒绝越界',()=>{
+ const anchors=collect(),path=reviewTracks(anchors)[0],b=bodyBuffers()
+ const buf=k=>Uint8Array.from(Buffer.from(b[k],'base64')).buffer
+ const index=surfaceIndex(new Float32Array(buf('positions')),new Uint16Array(buf('indices')))
+ const {candidates,before,after}=smoothLocal(path,path.line,1,3,.5,new Map(),index)
+ assert.ok(candidates.length&&before>=after)
+ const report={anchors,tasks:[]},data={version:1,modelId,base,notes:{},samples:candidates}
+ attachDraft(report,data)
+ const line=revisedLine(path,anchors,{},new Map(report.samples.map(s=>[s.track+'/'+s.at,s])))
+ const s=candidates[0]
+ assert.deepEqual(line[s.at],s.position.map((v,i)=>v+s.offset[i]))
+ assert.throws(()=>attachDraft(report,{...data,samples:[{...s,offset:[.02,0,0]}]}))
+})

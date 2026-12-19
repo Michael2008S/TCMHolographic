@@ -95,3 +95,41 @@ export function mirrorPairs(anchors,notes={}){
    return {id:a.id,name:a.name,route:a.route,left:a.key,right:b.key,delta,mm,before:Math.hypot(...diff(a.surface,b.surface)),flag:mm>limits.mirror}
  }).sort((a,b)=>b.mm-a.mm)
 }
+
+export function smoothLocal(path,line,at,radius,strength,edits,nearest){
+ if(!Number.isInteger(radius)||radius<1||radius>12||!(strength>0&&strength<=1)||!line[at])throw Error('平滑参数越界')
+ const bound=new Set(path.marks.map(m=>m.at))
+ const pinned=i=>i<=0||i>=line.length-1||bound.has(i)||edits.has(path.id+'/'+i)
+ const candidates=[]
+ const lo=Math.max(1,at-radius),hi=Math.min(line.length-2,at+radius)
+ const revised=line.slice()
+ const turn=(list,i)=>{
+   const p=new Vector3(...list[i])
+   const a=p.clone().sub(new Vector3(...list[i-1])),b=new Vector3(...list[i+1]).sub(p)
+   return a.lengthSq()&&b.lengthSq()?a.angleTo(b)*180/Math.PI:180
+ }
+ const roughness=(list,i)=>[i-1,i,i+1].reduce((s,j)=>s+(j>0&&j<list.length-1?turn(list,j)**2:0),0)
+ for(let i=lo;i<=hi;i++){
+   if(pinned(i))continue
+   const a=new Vector3(...line[i-1]),b=new Vector3(...line[i+1]),p=new Vector3(...line[i])
+   const weight=strength*(1-Math.abs(i-at)/(radius+1))
+   const target=p.clone().lerp(a.add(b).multiplyScalar(.5),weight)
+   const {position,triangle,weights,mm}=nearest(target)
+   // Keep the display stroke above the skin. Save projection and offset independently.
+   const skin=new Vector3(...position)
+   const shown=mm>0&&mm<=limits.outside?target:skin
+   const offset=shown.clone().sub(skin).toArray()
+   const moved=p.distanceTo(shown)*1000
+   if(moved<.001||moved>6||(['CV','GV'].includes(path.route)?Math.abs(position[0])>.000004:p.x*position[0]<0))continue
+   const before=roughness(revised,i)
+   revised[i]=shown.toArray()
+   if(roughness(revised,i)>=before||turn(revised,i)>turn(line,i)+.01){
+     revised[i]=line[i]
+     continue
+   }
+   candidates.push({track:path.id,at:i,position,triangle,weights,offset})
+ }
+ const peak=list=>Math.max(0,...list.slice(Math.max(1,lo-1),Math.min(list.length-1,hi+2)).map((_,i)=>turn(list,i+Math.max(1,lo-1))))
+ const before=peak(line),after=peak(revised)
+ return after<=before?{candidates,before,after}:{candidates:[],before,after:before}
+}

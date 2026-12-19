@@ -1,6 +1,6 @@
 import {mountLayers} from './layer-view.js'
-import {inspect,surfaceIndex} from './precision.js'
-import {revisedLine} from './center-line.js'
+import {inspect,surfaceIndex,smoothLocal} from './precision.js'
+import {revisedLine,samplePosition} from './center-line.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
@@ -214,9 +214,47 @@ function viewer(){
  }
  new ResizeObserver(resize).observe(canvas)
  $('reset').onclick=()=>pose(new T.Vector3(0,.25,0),Math.max(2.7,2.1/camera.aspect))
+ let preview=null,lastBatch=[]
+ $('smoothPanel').hidden=locked
+ function clearPreview(){
+   preview=null
+   $('applySmooth').disabled=$('cancelSmooth').disabled=true
+   $('smoothSummary').textContent=''
+ }
+ $('previewSmooth').onclick=()=>{
+   if(locked||!sample)return
+   stop();pick(false);clearPreview()
+   const path=paths.find(p=>p.id===sample.track)
+   const line=revisedLine(path,anchors,notes,edits)
+   const {candidates,before,after}=smoothLocal(path,line,sample.at,+$('radius').value,+$('strength').value,edits,getIndex())
+   if(!candidates.length){
+     $('smoothSummary').textContent='未找到满足约束的修正，保留原样。'
+   }else{
+     preview=new Map(edits)
+     for(const c of candidates)preview.set(c.track+'/'+c.at,c)
+     $('compare').value='both'
+     $('applySmooth').disabled=$('cancelSmooth').disabled=false
+     $('smoothSummary').textContent='仅预览 '+candidates.length+' 点 · 局部最大折角 '+before.toFixed(1)+'° → '+after.toFixed(1)+'°'
+   }
+   update()
+ }
+ $('applySmooth').onclick=()=>{
+   if(!preview||locked)return
+   lastBatch=[...preview].filter(([key])=>!edits.has(key))
+   for(const [key,item] of lastBatch)edits.set(key,item)
+   $('revertSmooth').disabled=false
+   clearPreview();update()
+   $('smoothSummary').textContent='已加入草案，导出前请重新检查。'
+ }
+ $('revertSmooth').onclick=()=>{
+   for(const [key,item] of lastBatch)if(edits.get(key)===item)edits.delete(key)
+   lastBatch=[];$('revertSmooth').disabled=true
+   clearPreview();update()
+ }
+ $('cancelSmooth').onclick=$('radius').onchange=$('strength').onchange=()=>{clearPreview();update()}
  function redraw(){
    for(const t of tracks){
-     const revised=revisedLine(t.path,anchors,notes,edits)
+     const revised=revisedLine(t.path,anchors,notes,preview||edits)
      const changed=revised.some((p,i)=>p!==t.path.line[i])
      const version=$('compare').value
      const visible=['route','branch','tropism'].includes(mode)
@@ -234,7 +272,7 @@ function viewer(){
    $('sample').onchange()
  }
  $('sample').onchange=()=>{
-   stop();pick(false)
+   clearPreview();stop();pick(false)
    const path=tracks.find(t=>t.path.id===$('track').value).path
    const at=Number($('sample').value)
    sample={track:path.id,at,key:path.id+'/'+at,side:['CV','GV'].includes(path.route)?'M':null}
@@ -260,20 +298,21 @@ function viewer(){
    const p=sample?edits.get(sample.key):anchor&&notes[anchor.key]?.proposed
    next.visible=!!p&&$('compare').value!=='old'
    old.visible=!!(sample||anchor)&&$('compare').value!=='new'
-   if(p)next.position.fromArray(p.position)
+   if(p)next.position.fromArray(samplePosition(p))
    $('undo').disabled=!p||locked
    $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':sample?'路径采样点 '+sample.at:anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
    count()
    render()
  }
  function pick(on){
-   if(on){$('compare').value='both';update()}
+   if(on){clearPreview();$('compare').value='both';update()}
    picking=on
    controls.enabled=!on
    $('pick').textContent=on?'退出标记':'标记候选'
  }
  $('pick').onclick=()=>pick(!picking)
  $('undo').onclick=()=>{
+   clearPreview()
    if(sample){edits.delete(sample.key)}
    else if(notes[anchor.key].text)notes[anchor.key].proposed=null
    else delete notes[anchor.key]
@@ -330,7 +369,7 @@ function viewer(){
    tick()
  }
  return {stop,show(key){
-   stop();pick(false);resize();$('compare').value='both'
+   clearPreview();stop();pick(false);resize();$('compare').value='both'
    const route=anchor?.route||paths.find(t=>t.id===current.track)?.route||current.key.match(/^route-(.+)$/)?.[1]
    $('pathTools').hidden=!current.key.startsWith('route-')
    display(route||'LU')
