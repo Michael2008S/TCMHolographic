@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {comparePixels} from './pixels.mjs'
 
-for(const [width,height] of [[1440,900],[320,568],[844,390]])await preview(async({p,tap,wait,shot})=>{
+const sizes=[[1440,900],[320,568],[844,390]]
+await preview(async({p,tap,wait,shot,viewport})=>{
+ const {width,height}=viewport
  const go=()=>tap('#walkAdvance')
  const key='guanluo.library.v1.visits'
  const data=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
@@ -81,4 +83,4 @@ for(const [width,height] of [[1440,900],[320,568],[844,390]])await preview(async
    assert.equal((await data()).saved.length,1)
    await tap('#walkExit')
  }
-},{phone:width!==1440,viewport:{width,height}})
+},sizes.map(([width,height])=>({phone:width!==1440,viewport:{width,height}})))

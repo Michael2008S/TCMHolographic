@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {comparePixels} from './pixels.mjs'
-for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  await tap('#journeys');await tap('[data-journey=inside]')
  const target=phone?'right':'aorta'
  await tap('[data-tube='+target+']')
@@ -35,4 +35,4 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await p.waitForFunction(()=>+document.getElementById('tubeTime').value>690)
  await tap('#leaveInside')
  await p.waitForSelector('#tourHome')
-},{phone})
+},[{phone:true},{phone:false}])

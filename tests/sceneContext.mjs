@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
-for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
+await preview(async({p,tap,ask,wait,shot,phone})=>{
  const network=[]
  p.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())})
  const title=()=>p.textContent('#headline')
@@ -95,4 +95,7 @@ for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
  }
  assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.library.v1.visits')),null)
  assert.deepEqual(network,[])
-},{phone,viewport:phone?{width:320,height:568}:{width:1440,height:900}})
+},[
+ {phone:true,viewport:{width:320,height:568}},
+ {phone:false,viewport:{width:1440,height:900}}
+])

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {minuteText,moment} from '../src/hours.js'
-for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  await tap('#journeys');await tap('[data-journey=clock]');await tap('[data-hour="10"]')
  const slider=p.locator('#dayTime')
  const handle=await slider.elementHandle()
@@ -31,4 +31,4 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await wait(630);await shot('midnight'+Number(phone))
  await tap('#closeTime');assert(!await p.isVisible('#reading'))
  assert(!await p.locator('#viewer.showTime').count())
-},{phone})
+},[{phone:true},{phone:false}])

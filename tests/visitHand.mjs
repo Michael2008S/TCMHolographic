@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {comparePixels} from './pixels.mjs'
 
-for(const [phone,viewport] of [[true,{width:390,height:664}],[true,{width:320,height:568}],[true,{width:844,height:390}],[false,{width:1440,height:900}]])await preview(async({p,tap,shot,wait})=>{
+const init=()=>Object.defineProperty(window,'speechSynthesis',{value:null})
+await preview(async({p,tap,shot,wait,viewport})=>{
  const root='#handTour '
  const ready=()=>p.waitForSelector(root+'#saveHand:enabled')
  await tap('#handPreview')
@@ -46,4 +47,6 @@ for(const [phone,viewport] of [[true,{width:390,height:664}],[true,{width:320,he
  assert(+await p.inputValue(root+'#bar')>24.5)
  await tap(root+'#exit')
  await p.waitForSelector('#handPreview')
-},{phone,viewport,init:()=>Object.defineProperty(window,'speechSynthesis',{value:null})})
+},[
+ [true,{width:390,height:664}],[true,{width:320,height:568}],[true,{width:844,height:390}],[false,{width:1440,height:900}]
+].map(([phone,viewport])=>({phone,viewport,init})))

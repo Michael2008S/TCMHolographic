@@ -1,6 +1,6 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
-for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  await tap('#journeys');await tap('[data-journey=lab]');await tap('[data-lab=reverse]')
  await tap('[data-experiment=same]')
  await wait(830)
@@ -27,4 +27,4 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('#close')
  await tap('[data-experiment=pair]');await tap('#leaveLab')
  assert(!await p.isVisible('#labViews'))
-},{phone})
+},[{phone:true},{phone:false}])

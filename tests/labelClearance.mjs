@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {framingKeys} from '../src/film.js'
 
-for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  await tap('#findAtlas')
  await p.fill('#findInput','左侧列缺')
  await tap('#findOption0')
@@ -60,4 +60,4 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
    assert.deepEqual(overlap,[],width+' '+overlap)
    if([390,568,1440].includes(width))await shot('meter-clearance-'+width)
  }
-},{phone})
+},[{phone:false},{phone:true}])

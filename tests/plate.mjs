@@ -1,6 +1,6 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
-for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  await tap('#pins [data-region=chest]')
  await tap('#plateBtn')
  await wait(1200)
@@ -32,4 +32,4 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('[data-organ=spleen]');await tap('#plateBtn')
  assert.equal(await p.locator('[data-part]').count(),1)
  await tap('#plateBtn')
-},{phone})
+},[{phone:true},{phone:false}])

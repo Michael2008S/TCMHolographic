@@ -1,6 +1,6 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
-for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
+await preview(async({p,tap,shot,wait,phone})=>{
  await p.emulateMedia({reducedMotion:'reduce'})
  await tap('#journeys');await tap('[data-journey=illustrate]')
  await wait(800)
@@ -31,4 +31,4 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  await tap('#symbolFit')
  await wait(720)
  assert.equal(await p.innerText('#symbolText'),'肝木 生 心火')
-},{phone})
+},[{phone:true},{phone:false}])

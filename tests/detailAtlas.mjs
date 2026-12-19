@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
-for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  const open=key=>tap('[data-study="'+key+'"]')
  const inspect=async (key,label,count)=>{
    await p.waitForFunction(name=>document.querySelector('#studyLabel')?.textContent===name,label)
@@ -48,4 +48,4 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  await tap('#plateBtn')
  assert.match(await p.innerText('#changeSide'),/左侧/)
  assert(!await p.isVisible('#studyLabel'))
-},{phone})
+},[{phone:false},{phone:true}])

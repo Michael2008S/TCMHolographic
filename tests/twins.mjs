@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict'
 import {comparePixels} from './pixels.mjs'
 import {preview} from './preview.mjs'
-for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
+const init=()=>{
+ window.drawCalls=0
+ for(const key of ['drawElements','drawArrays']){
+   const original=WebGL2RenderingContext.prototype[key]
+   WebGL2RenderingContext.prototype[key]=function(...args){
+     if(this.canvas.id==='atlas')window.drawCalls++
+     return original.apply(this,args)
+   }
+ }
+}
+await preview(async({p,tap,shot,wait,phone})=>{
  await tap('#journeys');await tap('[data-journey=lab]');await tap('[data-lab=heartCase]')
  await wait(700)
  await shot('twins'+Number(phone))
@@ -38,13 +48,4 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  assert(!(await p.isVisible('#labViews')))
  await tap('#home')
  await p.waitForSelector('#tourHome')
-},{phone,init:()=>{
- window.drawCalls=0
- for(const key of ['drawElements','drawArrays']){
-   const original=WebGL2RenderingContext.prototype[key]
-   WebGL2RenderingContext.prototype[key]=function(...args){
-     if(this.canvas.id==='atlas')window.drawCalls++
-     return original.apply(this,args)
-   }
- }
-}})
+},[{phone:true,init},{phone:false,init}])

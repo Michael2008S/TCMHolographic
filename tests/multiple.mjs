@@ -1,6 +1,6 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
-for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
+await preview(async({p,tap,ask,wait,shot,phone})=>{
  const q='给我演示肺经和大肠经'
  await tap('#openPocket')
  await ask(q)
@@ -26,4 +26,4 @@ for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
  await tap('#openPocket');await ask('给我演示肺经和大肠经怎么治疗')
  assert.equal(await p.locator('#playPlan').count(),0)
  assert.match(await p.innerText('#pocketAnswer'),/不能/)
-},{phone})
+},[{phone:false},{phone:true}])

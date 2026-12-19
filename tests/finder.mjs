@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
-for(const [width,height] of [[1440,900],[320,568],[844,390]])await preview(async({p,tap,wait,shot})=>{
+const sizes=[[1440,900],[320,568],[844,390]]
+await preview(async({p,tap,wait,shot,viewport})=>{
+ const {width,height}=viewport
  const requests=[]
  p.on('request',r=>requests.push(r.url()))
  const type=async text=>{
@@ -90,4 +92,4 @@ for(const [width,height] of [[1440,900],[320,568],[844,390]])await preview(async
    assert.match(await p.innerText('#insight'),/手指/)
  }
  if(!process.env.PREVIEW_URL)assert.deepEqual(requests.filter(u=>/^https?:/.test(u)),[])
-},{phone:width!==1440,viewport:{width,height}})
+},sizes.map(([width,height])=>({phone:width!==1440,viewport:{width,height}})))

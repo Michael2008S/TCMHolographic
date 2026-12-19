@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {readings} from '../src/readings.js'
-for(const phone of [false,true])await preview(async({p,tap,shot,wait})=>{
+await preview(async({p,tap,shot,wait,phone})=>{
  await tap('#journeys')
  await tap('[data-verse="0"]')
  await wait(660)
@@ -58,4 +58,4 @@ for(const phone of [false,true])await preview(async({p,tap,shot,wait})=>{
  assert.equal(await p.innerText('#reading h3'),readings[0].line)
  await tap('#endReading')
  assert(!await p.isVisible('#reading'))
-},{phone})
+},[{phone:false},{phone:true}])
