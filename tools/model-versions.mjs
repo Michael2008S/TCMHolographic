@@ -1,3 +1,4 @@
+import {captureGroup,vertexDelta} from './vertex-delta.mjs'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {bodyBuffers,modelId,files,sha,distance} from './atlas-anchors.mjs'
@@ -6,6 +7,7 @@ import {change} from './precision-score.js'
 import anatomy from '../data/anatomy.json' with {type:'json'}
 import atlas from '../data/atlas.json' with {type:'json'}
 
+const rawGroups=new Map()
 function parts(){
  const out={}
  for(const [source,groups] of [['anatomy',anatomy.groups],['atlas',atlas.groups]]){
@@ -14,6 +16,7 @@ function parts(){
    for(const [id,g] of Object.entries(groups)){
      const vertices=data.subarray(g.offset,g.offset+g.vertices*6)
      const faces=data.subarray(g.facesOffset,g.facesOffset+g.indices*4)
+     rawGroups.set(id,[vertices,faces,g.items])
      out[id]=sha(Buffer.concat([vertices,faces,Buffer.from(JSON.stringify(g.items))]))
    }
  }
@@ -75,4 +78,30 @@ export function compareModels(a,b){
    try{score=change(a.score,b.score)}catch{/* Different metrics cannot be compared. */}
  }
  return {from:a.id,to:b.id,body,points,tracks,groups:changes(a.groups,b.groups),files:changes(a.files,b.files),score}
+}
+
+export function vertexSnapshot(){
+ return Object.fromEntries([...rawGroups].map(([id,raw])=>[id,captureGroup(...raw)]))
+}
+export function compareAnatomy(from,previous,details){
+ const result={groups:[],count:0,moved:0,maxMm:0}
+ for(const id of new Set([...Object.keys(from.groups),...rawGroups.keys()])){
+   const raw=rawGroups.get(id)
+   if(!raw||!from.groups[id]){
+     result.groups.push({id,status:raw?'新增':'移除'})
+     continue
+   }
+   if(!previous?.[id]){
+     result.groups.push({id,status:'基线不含顶点'})
+     continue
+   }
+   const g=vertexDelta(id,previous[id],...raw,from.groups[id],details)
+   result.groups.push(g)
+   if(g.status==='可比'){
+     result.count+=g.count
+     result.moved+=g.moved
+     result.maxMm=Math.max(result.maxMm,g.maxMm)
+   }
+ }
+ return result
 }

@@ -7,13 +7,19 @@ export function versionPanel(versions,diff,legacy){
  const [a,b]=versions
  const labels=[diff.external?'基线':'原始',diff.candidate?'全部候选预估':'当前快照']
  const samples=diff.tracks.flatMap(t=>(t.samples||[]).map(s=>({...s,id:t.id}))).sort((a,b)=>b.mm-a.mm)
+ const internal=diff.anatomy
+ const maxima=(internal?.groups||[]).flatMap(g=>(g.parts||[]).map(p=>({...p,id:g.id})))
  const summary='体表 '+(diff.body.compatible?diff.body.moved+' 个顶点变化，最大 '+diff.body.maxMm.toFixed(3)+' mm':'拓扑变化，跳过逐顶点计算')+
    ' · 穴位 '+diff.points.length+' · 轨迹 '+diff.tracks.length+' · 可对齐采样点变化 '+samples.length+' · 解剖组变化 '+diff.groups.length
  el('versionSummary').textContent=(legacy?'旧基线无几何快照，使用本版原始数据作空间对照。':'')+summary
+ if(internal)el('versionSummary').textContent+=' · 内部可比顶点 '+internal.count+' · 位移顶点 '+internal.moved+' · 最大 '+(internal.count?internal.maxMm.toFixed(3)+' mm':'不可比')
  el('versionCaption').textContent=labels.map((label,i)=>label+' '+versions[i].id.slice(0,10)).join('  /  ')+(diff.score?' · 评分变化 '+diff.score.delta:' · 评分不可比')
  el('versionInfo').textContent=['资源指纹 '+(diff.files.join('、')||'无变化'),'解剖组 '+(diff.groups.join('、')||'无变化'),
+   ...(internal?.groups||[]).map(g=>'内部 '+g.id+' '+(g.status==='可比'?g.moved+'/'+g.count+' 顶点变化，最大 '+g.maxMm.toFixed(3)+' mm，均方根 '+g.rmsMm.toFixed(3)+' mm':g.status)),
+   ...maxima.map(p=>p.id+' '+p.name+' #'+p.at+' · '+p.maxMm.toFixed(3)+' mm'),
    ...diff.points.map(p=>p.id+' '+p.state+(p.mm===undefined?'':' '+p.mm.toFixed(3)+' mm')),
    ...diff.tracks.map(t=>t.id+' '+t.state+(t.samples?' '+t.samples.length+' 点，最大 '+t.maxMm.toFixed(3)+' mm':''))].join('\n')
+ for(const p of maxima)targets.push({label:p.name+' #'+p.at+' · '+p.maxMm.toFixed(3)+' mm',point:p.after})
  const dialog=el('versions')
  const focus=el('versionFocus')
  const targets=[]
@@ -63,6 +69,7 @@ export function versionPanel(versions,diff,legacy){
      }
      dots(Object.values(v.points).map(p=>p.surface),0xffecba,3)
      dots([...samples.map(s=>v.tracks[s.id].line[s.at]),...diff.points.flatMap(p=>v.points[p.id]?[v.points[p.id].surface]:[])],index?0x03ffe8:0xff9145,9)
+     if(maxima.length)dots(maxima.map(p=>index?p.after:p.before),0xff67c1,12)
      return scene
    })
    function render(){

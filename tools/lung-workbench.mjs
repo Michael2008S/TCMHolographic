@@ -34,7 +34,7 @@ export async function workbench(report){
  <select id="versionFocus" aria-label="变化位置"></select><button id="versionReset">全身复位</button>
  <div style="display:flex;justify-content:space-around"><b>${report.comparison?.external?'基线':'原始'}</b><b>${report.comparison?.candidate?'候选预估':'当前快照'}</b></div>
  <canvas id="versionCanvas" style="display:block;width:100%;height:min(58vh,580px);touch-action:none"></canvas>
- <p>拖动同步旋转，滚轮或双指缩放。橙色和青色大点标出对应变化位置。解剖组仅比较资源指纹。</p></dialog>
+ <p>拖动同步旋转，滚轮或双指缩放。橙色和青色大点标出对应变化位置。粉色点表示可比内部部件的最大位移顶点。</p></dialog>
  <h3>空间检查评分</h3>
  <strong id="grade"></strong><p id="changes"></p>
  <details><summary>逐经评分与预警变化</summary>

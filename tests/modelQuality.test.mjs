@@ -113,3 +113,27 @@ test('按部件索引检索面内最近点，不把最近顶点当定位',()=>{
  assert.equal(hit.face,1)
  assert.ok(Math.abs(hit.distance-.1)<1e-6)
 })
+
+import {vertexDelta,captureGroup} from '../tools/vertex-delta.mjs'
+import {compareAnatomy,vertexSnapshot} from '../tools/model-versions.mjs'
+test('内部顶点按 1/32000 模型米还原并对齐部件，拓扑变化不可比',()=>{
+ const a=Buffer.alloc(12),b=Buffer.alloc(12),faces=Buffer.alloc(12)
+ const items=[['A','FMA','part',2,1]]
+ const digest=sha(Buffer.concat([a,faces,Buffer.from(JSON.stringify(items))]))
+ const base=captureGroup(a,faces,items)
+ b.writeInt16LE(-96,6);b.writeInt16LE(128,8)
+ const result=vertexDelta('test',base,b,faces,items,digest,true)
+ assert.deepEqual(result.changes,[[1,-3,4,0]])
+ assert.equal(result.maxMm,5)
+ assert.equal(result.parts[0].at,1)
+ assert.throws(()=>vertexDelta('test',base,b,faces,items,'bad'))
+ faces[0]=1
+ assert.equal(vertexDelta('test',base,b,faces,items,digest).status,'顶点或部件拓扑不兼容')
+})
+test('完整内部模型的 40 组顶点可对齐，缺少坐标不作零位移推断',()=>{
+ const v=compareAnatomy(report.snapshot,vertexSnapshot(),false)
+ assert.equal(v.count,837630)
+ assert.equal(v.moved,0)
+ assert.equal(v.groups.length,40)
+ assert.ok(compareAnatomy(report.snapshot,null).groups.every(g=>g.status==='基线不含顶点'))
+})

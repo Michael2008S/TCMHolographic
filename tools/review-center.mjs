@@ -1,4 +1,4 @@
-import {snapshot,compareModels} from './model-versions.mjs'
+import {snapshot,compareModels,compareAnatomy,vertexSnapshot} from './model-versions.mjs'
 import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
 import {rankFindings} from './precision-heat.js'
@@ -12,10 +12,11 @@ import {applyRecords,applyNotes} from './atlas-records.mjs'
 import {compare} from './atlas-dashboard.mjs'
 import {workbench} from './lung-workbench.mjs'
 
-const {values:opts}=parseArgs({options:{suggest:{type:'boolean'},edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
+const {values:opts}=parseArgs({options:{vertices:{type:'boolean'},suggest:{type:'boolean'},edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
 function generate(file){
  return JSON.parse(execFileSync(process.execPath,['tools/'+file+'.mjs','--json'],{maxBuffer:16*1024*1024}))
 }
+if(opts.vertices&&(!opts.json||opts.export))throw Error('请使用 --json --vertices 保存带解剖坐标的快照')
 const read=p=>JSON.parse(readFileSync(p,'utf8'))
 const report=generate('atlas-review'),lung=generate('review')
 report.scope='center'
@@ -35,7 +36,7 @@ if(opts.edit){
 }
 if(opts.records)applyRecords(report.tasks,read(opts.records))
 if(opts.notes)applyNotes(report.tasks,report.anchors,read(opts.notes))
-let originalVersion,proposedVersion
+let originalVersion,proposedVersion,previousVertices
 if(!opts.export){
  const {positions,indices}=bodyBuffers()
  const decode=s=>Uint8Array.from(Buffer.from(s,'base64')).buffer
@@ -58,13 +59,17 @@ if(opts.baseline){
  const base=read(opts.baseline)
  if(base.scope!=='center')throw Error('请使用复核中心基线')
  report.diff=compare(report.tasks,base)
- if(base.snapshot)originalVersion=base.snapshot
+ if(base.snapshot){originalVersion=base.snapshot;previousVertices=base.vertices}
  else if(!opts.export)report.legacyBaseline=true
 }
 if(!opts.export&&!opts.suggest){
  const candidate=!opts.baseline&&!opts.draft&&!opts.notes
  const target=candidate?proposedVersion:report.snapshot
  report.comparison={...compareModels(originalVersion,target),candidate,external:!!opts.baseline&&!report.legacyBaseline}
+ if(opts.vertices)report.vertices=vertexSnapshot()
+ if(opts.baseline){
+   report.comparison.anatomy=compareAnatomy(originalVersion,report.legacyBaseline?null:previousVertices,opts.json)
+ }
  if(!opts.json){
    report.versions=[originalVersion,target]
    delete report.snapshot
