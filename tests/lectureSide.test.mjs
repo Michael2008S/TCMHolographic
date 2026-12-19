@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {turnAnswer} from '../src/interlude.js'
 import {channels} from '../src/routes.js'
 import {lecturePlan} from '../src/lecture.js'
 import {storyboard} from '../src/storyboard.js'
@@ -31,6 +32,8 @@ test('显式侧别覆盖当前侧别，跨侧遵循大肠经编号，模型只�
  assert.match(options(keys)[1].name,/左侧/)
  assert.equal(checkedPlan(keys,[{index:0,seconds:6,side:'L'}])[0].side,'R')
  assert.equal(sceneReply(sceneIntent('看看右侧列缺'),state).action.side,'R')
+ assert.match(turnAnswer('这是哪里',plan[0]).text,/右侧迎香/)
+ assert.match(turnAnswer('这是哪里',plan[0],'LU7',0,'L').text,/左侧列缺/)
  for(const key of ['point:LU7:M','organ:heart:R','route:GV:L','fork:LU:Z','point:LU7:R:L'])assert.throws(()=>options([key]))
  for(const text of ['用一分钟讲解右侧任脉','用一分钟讲解右侧列缺怎么针刺','不要生成右侧列缺讲解'])assert.deepEqual(lecturePlan(text),[])
  assert.equal(parseScene('#scene/1/shot/route/LU/auto/5').steps[0].id,'LU')

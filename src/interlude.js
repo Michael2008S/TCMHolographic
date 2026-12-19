@@ -8,7 +8,7 @@ import {respond,summary} from './pocket.js'
 import {conceptId,title} from './storyboard.js'
 import {routeIntent} from './navigation.js'
 
-export function turnAnswer(text,step,selected,t){
+export function turnAnswer(text,step,selected,t,selectedSide){
  const q=normalize(text)
  const op=command(q)
  if(op==='resume'||/^(继续|接着讲|继续讲|继续讲解|接着看|回到刚才的演示)$/.test(q))return {action:'resume'}
@@ -29,7 +29,8 @@ export function turnAnswer(text,step,selected,t){
  if(/^(这是哪里|这是哪儿|这里是哪里|这是哪一段|这里|这是什么|这里是什么|这是什么穴位)$/.test(q)){
    if(selected||step.kind==='point'){
      const [,c,i]=nodes.get(id).action
-     return {text:nodes.get(id).name+'，'+channels[c].name+'的第'+(i+1)+'个体表标记。位置仅供图解。',list:edges.filter(e=>e.from===id&&e.relation==='归属')}
+     const place=({L:'左侧',R:'右侧',M:'正中'})[selected?selectedSide:step.side]||''
+     return {text:place+nodes.get(id).name+'，'+channels[c].name+'的第'+(i+1)+'个体表标记。位置仅供图解。',list:edges.filter(e=>e.from===id&&e.relation==='归属')}
    }
    if(step.kind==='route')return {text:'当前是'+channels[step.id].name+'。请点一个亮起的穴位或标签，确认你指的位置。'}
    return {text:'当前镜头为'+title(step)+'。可输入想对照的结构名称，例如“叠加胸廓”。'}
@@ -46,7 +47,7 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
  const box=$('turnPanel'),ask=$('turnAsk'),field=$('turnText'),mic=$('talk'),liveBtn=$('turnLive')
  const available=!!(local()&&document.body.dataset.dictation==='mac'&&navigator.mediaDevices?.getUserMedia)
  liveBtn.hidden=!available
- let live=null,before=null,selected=null
+ let live=null,before=null,selected=null,selectedSide=null
  function status(text=''){
    $('turnLiveRow').hidden=!available&&!text
    $('turnStatus').textContent=text
@@ -85,7 +86,7 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
    if(!before)return
    voice.stop()
    scene.restore(before,reason==='resume'&&$('turnKeep').querySelector('input').checked)
-   before=null;selected=null
+   before=null;selected=null;selectedSide=null
    ask.textContent='插问';ask.setAttribute('aria-expanded','false')
    box.hidden=true;field.value='';field.blur()
    $('projection').classList.remove('questioning')
@@ -94,7 +95,7 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
  function submit(raw){
    if(!player.active||!raw.trim())return
    begin();stopMic()
-   const a=turnAnswer(raw,player.current,selected,player.snapshot().t)
+   const a=turnAnswer(raw,player.current,selected,player.snapshot().t,selectedSide)
    field.value='';field.blur()
    if(a.action==='resume'){player.pause(false);return}
    if(a.action==='view')scene.view(a.op)
@@ -154,5 +155,5 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
      const keep=$('turnKeep').querySelector('input').checked
      return {...before,extra:keep?scene.capture().extra:before.extra}
    },
-   pick(id){begin();selected=id;submit('这是哪里')}}
+   pick(id,side){begin();selected=id;selectedSide=side;submit('这是哪里')}}
 }

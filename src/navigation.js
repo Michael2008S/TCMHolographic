@@ -38,8 +38,8 @@ for(const r of Object.values(channels)){
 export function sidedTarget(text){
  const m=text?.match(/^(?:人体)?(左|右)(?:侧|边)?(.+)$/)
  if(!m)return
- const target=lateral.get(m[2])||lateral.get(m[2].replace(/^(?:手|脚)的?/,''))
- if(!target)return
+ const direct=lateral.get(m[2]),target=direct||lateral.get(m[2].replace(/^(?:手|脚)的?/,''))
+ if(!target||!direct&&!channels[target.route].name.startsWith(m[2].startsWith('手')?'手':'足'))return
  const r=channels[target.route],p=r.points[target.point]
  return {...target,id:p?.id||r.id,name:p?.name||r.name,side:m[1]==='右'?'R':'L'}
 }

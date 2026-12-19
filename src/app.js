@@ -761,7 +761,7 @@ function go(key,idx=null,s='L',q='',frame=true){
 }
 function choose(i,s){
   if(intro.active||easy.active)return
-  if(showcase.active)return turns.pick(points[i].id)
+  if(showcase.active)return turns.pick(points[i].id,s)
   go(route.id,i,s,'',false)
   if($('scale').textContent!=='100%'||$('viewSide').textContent!=='正面')visual?.focusPoint(i,s)
 }
