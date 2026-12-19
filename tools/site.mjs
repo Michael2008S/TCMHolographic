@@ -8,6 +8,7 @@ const read=f=>readFile(f,'utf8')
 const write=(f,x)=>writeFile(out+f,x)
 const assets=['icon-192.png','icon-512.png','app.webmanifest']
 for(const f of assets)await copyFile('release/pwa/'+f,out+f)
+await copyFile('cover.jpg',out+'cover.jpg')
 const panel=(await read('src/install.html'))
 const head='<meta name="description" content="观络 · 旋转三维人体，跟随经脉走向，探索中医图谱。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png">'
 const styles=`<style>
