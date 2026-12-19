@@ -225,6 +225,20 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       tween.pitch=Math.max(-1.05,Math.min(1.05,Math.asin(T.MathUtils.clamp(y/.0034,-1,1))))
     }
   }
+  function approach(i,side,open){
+    const previous=view()
+    const id=channel
+    const current=()=>channel===id&&mode==='route'&&selection?.m===at(i,side).m
+    function enter(){
+      if(!current())return
+      open(()=>{if(current())restoreView(previous)})
+    }
+    if(reduced.matches){tween=null;enter();return}
+    focusPoint(i,side)
+    tween.zoom=clamp(Math.min(cam.right-cam.left,cam.top-cam.bottom)/.125,5,13)
+    tween.duration=900
+    tween.complete=enter
+  }
   const changeLabel=$('filmChange')
   function indicateTransfer(trace,value){
     const index=selection&&marks.indexOf(selection)>=progress.length?1:0
@@ -641,7 +655,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       need(false)
     }
     if(tween){
-      const t=clamp((now-tween.at)/500,0,1),k=1-(1-t)**3
+      const t=clamp((now-tween.at)/(tween.duration||500),0,1),k=1-(1-t)**3
       control.target.lerpVectors(tween.origin,tween.target,k)
       const from=tween.eye.clone().sub(tween.origin)
       const angle=Math.atan2(from.x,from.z)
@@ -651,8 +665,12 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       const theta=lerp(angle,to,k)
       const pitch=lerp(Math.asin(clamp(from.y/3,-1,1)),tween.pitch||0,k)
       cam.position.copy(control.target).add(V(3*Math.sin(theta)*Math.cos(pitch),3*Math.sin(pitch),3*Math.cos(theta)*Math.cos(pitch)))
-      cam.zoom=lerp(tween.from,tween.zoom,k);cam.updateProjectionMatrix();need()
-      if(t===1)tween=null
+      cam.zoom=tween.complete?tween.from*(tween.zoom/tween.from)**k:lerp(tween.from,tween.zoom,k);cam.updateProjectionMatrix();need()
+      if(t===1){
+        const done=tween.complete
+        tween=null
+        if(done)done()
+      }
     }
     control.update()
     if(imagery.tick(now,cam,h,dirty,hold))need(false)
@@ -728,5 +746,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请恢复后重试。')
     return captureLens(renderer,scene,cam,control.target,width,height)
   }
-  return {graphics,lens,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  return {graphics,lens,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }

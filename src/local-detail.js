@@ -5,7 +5,7 @@ import {fitMouth} from './oral-fit.js'
 import {oralModel} from './oral-model.js'
 
 // Local coordinates in model millimetres. Never used by Body raycasts.
-export function openDetail(kind='口腔',source,side='L'){
+export function openDetail(kind='口腔',source,side='L',back){
  const modal=document.createElement('dialog')
  modal.id='localAnatomy'
  modal.style.cssText='background:#11302f;color:#fbf4df;border:1px solid #61867d;border-radius:18px;width:min(94vw,740px);padding:16px;box-sizing:border-box;max-height:94vh'
@@ -13,17 +13,20 @@ export function openDetail(kind='口腔',source,side='L'){
  document.body.append(modal)
  modal.querySelector('[data-close]').onclick=()=>modal.close()
  modal.showModal()
+ if(back&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   modal.animate([{opacity:0,transform:'scale(.78)'},{opacity:1,transform:'scale(1)'}],{duration:250,easing:'ease-out'})
+ }
  const oral=kind==='口腔'
- const fit=oral&&source?fitMouth(source):null
- const {model,parts,span}=fit||(oral?oralModel():localSurface(source,kind,side))
- if(fit)modal.querySelector('p').textContent='口周两点拟合 · 黄点为上牙龈候选，面 '+fit.face+' · 全身坐标（模型毫米） '+fit.candidate.toArray().map(v=>(v*1000).toFixed(2)).join(' / ')+'。仅供模型复核，未替换体表代标。'
+ const registration=oral&&source?fitMouth(source):null
+ const {model,parts,span}=registration||(oral?oralModel():localSurface(source,kind,side))
+ if(registration)modal.querySelector('p').textContent='口周两点拟合 · 黄点为上牙龈候选，面 '+registration.face+' · 全身坐标（模型毫米） '+registration.candidate.toArray().map(v=>(v*1000).toFixed(2)).join(' / ')+'。仅供模型复核，未替换体表代标。'
  if(!oral){
    modal.querySelector('h2').textContent='局部结构 · '+(side==='R'?'右':'左')+kind
    modal.querySelector('p').textContent='从原始人体网格截取。细分表面用于观察轮廓，边缘为裁切边界。'
    if(kind==='踝部')modal.querySelector('p').textContent+=' 肌腱和韧带为依据模型顶点生成的独立示意网格，附着点待复核。'
    const swap=document.createElement('button')
    swap.textContent='查看另一侧'
-   swap.onclick=()=>{modal.close();modal.remove();openDetail(kind,source,side==='R'?'L':'R')}
+   swap.onclick=()=>{const restore=back;back=null;modal.close();modal.remove();openDetail(kind,source,side==='R'?'L':'R',restore)}
    modal.querySelector('[data-reset]').after(swap)
  }
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.1,2000)
@@ -61,7 +64,7 @@ export function openDetail(kind='口腔',source,side='L'){
  modal.onclose=()=>{
    observer.disconnect();controls.dispose()
    model.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
-   renderer.dispose();renderer.forceContextLoss();modal.remove()
+   renderer.dispose();renderer.forceContextLoss();modal.remove();back?.()
  }
  fit()
 }
