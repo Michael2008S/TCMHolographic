@@ -48,3 +48,17 @@ test('局部细分保留原始坐标，四区双侧均有精细面与源线框',
    assert.ok(parts.精细表面.geometry.attributes.position.count>parts.原始线框.geometry.attributes.position.count*3)
  }
 })
+
+import {resolveReference,validateLibrary} from '../tools/reference-library.js'
+test('三维标志按三角面重建，拒绝过期底图、重复和无效权重',()=>{
+ const mesh={geometry:new BufferGeometry(),userData:{}}
+ mesh.geometry.setAttribute('position',new BufferAttribute(new Float32Array([0,0,0,1,0,0,0,1,0]),3))
+ mesh.geometry.setIndex([0,1,2])
+ const item={id:'a',layer:'body',kind:'表面',name:'示例',basis:'测试',face:0,weights:[.5,.25,.25]}
+ const data={version:1,stamp:'a',items:[item]}
+ assert.equal(validateLibrary(data,'a').length,1)
+ assert.deepEqual(resolveReference(item,mesh).point.toArray(),[.25,.25,0])
+ assert.throws(()=>validateLibrary(data,'b'))
+ assert.throws(()=>validateLibrary({...data,items:[item,item]},'a'))
+ assert.throws(()=>resolveReference({...item,weights:[0,0,0]},mesh))
+})

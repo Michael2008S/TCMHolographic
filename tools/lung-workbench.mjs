@@ -64,6 +64,16 @@ export async function workbench(report){
  <div ${report.precision?'':'hidden'}>
  <label><input type="checkbox" id="heatToggle">体表热力图</label>
  <span style="display:inline-block;width:80px;height:12px;background:linear-gradient(90deg,#265967,#ffcf54 33%,#ff3524)"></span> 0 → 1 → 3+ 分
+ <details id="refLibrary"><summary>三维解剖标志库</summary>
+ <select id="refList" aria-label="标志列表"></select>
+ <select id="refLayer" aria-label="标志图层"><option value="body">体表</option><option value="bones">骨骼</option><option value="muscles">肌肉</option></select>
+ <button id="refPick">模型取点</button><br>
+ <input id="refName" maxlength="72" placeholder="标志名称">
+ <select id="refKind" aria-label="标志类型"><option>表面</option><option>骨性</option><option>肌肉</option><option>肌腱参照</option></select>
+ <input id="refBasis" maxlength="400" placeholder="来源及待复核说明">
+ <button id="refSave">保存标志</button><button id="refRemove">移除所选</button>
+ <button id="refExport">导出标志库</button><label>合并导入<input type="file" accept=".json" id="refImport"></label>
+ <p id="refStatus" role="status"></p></details>
  <div id="lm" hidden><button id="lmFind">查找邻近骨骼和肌肉</button>
  <select id="lmList" aria-label="邻近结构"></select>
  <p id="lmInfo"></p><small>仅显示现有网格中距离最近的部件。连线为模型几何对照，不能用于人体定位或操作。</small></div>

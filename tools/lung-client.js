@@ -1,3 +1,4 @@
+import {library} from './reference-library.js'
 import {openDetail} from '../src/local-detail.js'
 document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{
  if(b.dataset.detail==='口腔')return openDetail()
@@ -21,7 +22,7 @@ import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
 let proposed
-const {versions,comparison,legacyBaseline,scores,plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {files,versions,comparison,legacyBaseline,scores,plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const locked=tasks.some(t=>t.category==='修改复审')
 if(locked){
  $('draft').hidden=true
@@ -252,9 +253,12 @@ function viewer(){
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd6c7ad,roughness:.88}))
  const sun=new T.DirectionalLight(0xfff4da,2)
  sun.position.set(2,3,4)
- let setLandmark
+ let setLandmark,resetLibrary
  if(layers){
-   setLandmark=landmarks(scene,mountLayers(layers,scene,body,render),render)
+   const load=mountLayers(layers,scene,body,render)
+   setLandmark=landmarks(scene,load,render)
+   const stamp=[base,files['atlas.bin'],files['anatomy.bin'],files['atlas.json'],files['anatomy.json']].join('/')
+   resetLibrary=library({stamp,scene,body,load,canvas,camera,pose,render,save,cancelPick:()=>pick(false)})
    $('heatToggle').onchange=()=>{
      paintHeat(body,$('heatToggle').checked?filtered:null)
      render()
@@ -418,7 +422,7 @@ function viewer(){
    render()
  }
  function pick(on){
-   if(on){clearPreview();$('compare').value='both';update()}
+   if(on){resetLibrary?.();clearPreview();$('compare').value='both';update()}
    picking=on
    controls.enabled=!on
    $('pick').textContent=on?'退出标记':'标记候选'
@@ -491,7 +495,7 @@ function viewer(){
    $('smoothSummary').textContent='自动候选预览 · '+group.samples.length+' 点，预计减少 '+group.fixed+' 处预警。'
    update()
  },show(key){
-   clearPreview();stop();pick(false);resize();$('compare').value='both'
+   resetLibrary?.();clearPreview();stop();pick(false);resize();$('compare').value='both'
    if(layers){
      $('heatToggle').checked=heatOpen
      if(heatOpen)$('skinOnly').click()
