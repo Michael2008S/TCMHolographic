@@ -1,3 +1,4 @@
+import {revisedLine} from './center-line.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
@@ -110,15 +111,18 @@ function viewer(){
  const tracks=[]
  function display(route){
    for(const t of tracks){
-     scene.remove(t.line,t.cursor)
-     for(const m of [t.line,t.cursor]){m.geometry.dispose();m.material.dispose()}
+     scene.remove(t.line,t.original,t.cursor)
+     for(const m of [t.line,t.original,t.cursor]){m.geometry.dispose();m.material.dispose()}
    }
    tracks.length=0
    for(const path of paths.filter(t=>t.route===route)){
      const curve=new T.CatmullRomCurve3(path.line.map(p=>new T.Vector3(...p)))
      const line=new T.Mesh(new T.TubeGeometry(curve,Math.max(100,path.line.length*2),.0016,6,false),new T.MeshBasicMaterial({color:0xf6df7f}))
-     scene.add(line)
-     tracks.push({path,curve,line,cursor:dot(0xfff9ce,.005)})
+     const original=line.clone()
+     original.geometry=line.geometry.clone()
+     line.material=new T.MeshBasicMaterial({color:0x00ffd2})
+     scene.add(line,original)
+     tracks.push({path,curve,line,original,cursor:dot(0xfff9ce,.005)})
    }
  }
  const tex=spriteTexture(),flows={}
@@ -147,7 +151,13 @@ function viewer(){
  $('reset').onclick=()=>pose(new T.Vector3(0,.25,0),Math.max(2.7,2.1/camera.aspect))
  function redraw(){
    for(const t of tracks){
-     const points=t.path.line.map((p,i)=>new T.Vector3(...(edits.get(t.path.id+'/'+i)?.position||p)))
+     const revised=revisedLine(t.path,anchors,notes,edits)
+     const changed=revised.some((p,i)=>p!==t.path.line[i])
+     const version=$('compare').value
+     const visible=['route','branch','tropism'].includes(mode)
+     t.original.visible=visible&&version!=='new'
+     t.line.visible=visible&&(version==='new'||version==='both'&&changed)
+     const points=(version==='old'?t.path.line:revised).map(p=>new T.Vector3(...p))
      t.curve=new T.CatmullRomCurve3(points)
      t.line.geometry.dispose()
      t.line.geometry=new T.TubeGeometry(t.curve,Math.max(100,points.length*2),.0016,6,false)
@@ -166,7 +176,6 @@ function viewer(){
    old.visible=true
    old.position.fromArray(path.line[at])
    $('pick').disabled=false
-   redraw()
    const v=new T.Vector3(),pos=geo.attributes.position
    let min=Infinity,closest=0
    for(let i=0;i<pos.count;i++){
@@ -176,9 +185,12 @@ function viewer(){
    pose(old.position,.24,v.fromBufferAttribute(geo.attributes.normal,closest).normalize())
    update()
  }
+ $('compare').onchange=update
  function update(){
+   redraw()
    const p=sample?edits.get(sample.key):anchor&&notes[anchor.key]?.proposed
-   next.visible=!!p
+   next.visible=!!p&&$('compare').value!=='old'
+   old.visible=!!(sample||anchor)&&$('compare').value!=='new'
    if(p)next.position.fromArray(p.position)
    $('undo').disabled=!p
    $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':sample?'路径采样点 '+sample.at:anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
@@ -186,13 +198,14 @@ function viewer(){
    render()
  }
  function pick(on){
+   if(on){$('compare').value='both';update()}
    picking=on
    controls.enabled=!on
    $('pick').textContent=on?'退出标记':'标记候选'
  }
  $('pick').onclick=()=>pick(!picking)
  $('undo').onclick=()=>{
-   if(sample){edits.delete(sample.key);redraw()}
+   if(sample){edits.delete(sample.key)}
    else if(notes[anchor.key].text)notes[anchor.key].proposed=null
    else delete notes[anchor.key]
    update()
@@ -219,7 +232,6 @@ function viewer(){
    const weights=tri.getBarycoord(hit.point,new T.Vector3()).toArray()
    if(sample){
      edits.set(sample.key,{track:sample.track,at:sample.at,triangle:hit.faceIndex,weights,position:hit.point.toArray()})
-     redraw()
    }else notes[anchor.key]={anchor,text:notes[anchor.key]?.text||'',updated:new Date().toISOString(),proposed:{
      triangle:hit.faceIndex,weights,surfaceNode:'Body',position:hit.point.toArray(),review:'proposed'}}
    update()

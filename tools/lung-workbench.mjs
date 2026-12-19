@@ -24,7 +24,7 @@ export async function workbench(report){
  <span id="count" role="status"></span>
  <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
  <div id="layout"><div><div id="stage"></div>
- <div id="pathTools" hidden><select id="track" aria-label="轨迹"></select><select id="sample" aria-label="未绑定穴位的采样点"></select><p>仅调整未绑定穴位的采样点。请导出修改草案保留路径。</p></div><button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
+ <div id="pathTools" hidden><select id="track" aria-label="轨迹"></select><select id="sample" aria-label="未绑定穴位的采样点"></select><p>仅调整未绑定穴位的采样点。请导出修改草案保留路径。</p></div><label>对照 <select id="compare"><option value="both">叠加 · 金色原线与青色修订</option><option value="old">仅原始</option><option value="new">仅修订</option></select></label><br><button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
  <p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
  <div><p id="criteria"></p><div id="refs"></div>
  <form id="form">

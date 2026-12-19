@@ -27,3 +27,12 @@ test('路径修改不可覆盖穴位、重复采样或沿用过期模型',()=>{
  assert.equal(report.samples.length,1)
  for(const patch of [{base:'old'},{samples:[sample,sample]},{samples:[{...sample,at:t.marks[0].at}]}])assert.throws(()=>attachDraft(report,{...input,...patch}))
 })
+
+import {revisedLine} from '../tools/center-line.js'
+test('对照保留原线，交叉点使用实际侧别对应的显示偏移',()=>{
+ const t=tracks.find(t=>t.id==='LI-0-line'),a=collect().find(a=>a.key==='LI20_R')
+ const old=structuredClone(t.line),p=[-.02,.6,.1]
+ const result=revisedLine(t,[a],{LI20_R:{proposed:{position:p}}},new Map())
+ assert.deepEqual(result[t.marks.at(-1).at],p.map((x,i)=>x+a.overlayOffset[i]))
+ assert.deepEqual(t.line,old)
+})
