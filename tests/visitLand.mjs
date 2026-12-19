@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {comparePixels} from './pixels.mjs'
-for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+const init=()=>Object.defineProperty(window,'speechSynthesis',{value:null})
+await preview(async({p,tap,wait,shot,phone})=>{
  const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.library.v1.visits'))?.saved[0]?.scene)
  const waitLand=()=>p.waitForSelector('#landSave:enabled',{timeout:50000})
  await tap('#pins [data-region=chest]')
@@ -49,4 +50,4 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  assert(diff.changed<box.width*box.height*.002)
  await tap('#leaveLand');await wait(390)
  assert.equal(await p.inputValue('#sliceDepth'),'64')
-},{phone,init:()=>Object.defineProperty(window,'speechSynthesis',{value:null})})
+},[true,false].map(phone=>({phone,init})))

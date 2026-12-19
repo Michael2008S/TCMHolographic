@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
-for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  for(const [region,start,end] of [['hand','左','右'],['foot','右','左']]){
    await tap('#pins [data-region="'+region+'"]')
    const check=async side=>assert.match(await p.innerText('#changeSide'),new RegExp('人体'+side+'侧'))
@@ -26,4 +26,4 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
    assert.equal(await p.inputValue('#sliceDepth'),'61')
    await tap('#home')
  }
-},{phone})
+},[{phone:false},{phone:true}])

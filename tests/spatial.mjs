@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
-for(const phone of [false,true])await preview(async({p,tap,wait,shot,ask})=>{
+await preview(async({p,tap,wait,shot,ask,phone})=>{
  const title=()=>p.textContent('#headline')
  const local=async q=>{
    await p.fill('#query',q);await p.press('#query','Enter')
@@ -92,4 +92,4 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot,ask})=>{
  }
  assert.deepEqual(requests,[])
  assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.library.v1.visits')),null)
-},{phone})
+},[{phone:false},{phone:true}])

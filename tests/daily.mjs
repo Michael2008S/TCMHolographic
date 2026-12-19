@@ -12,7 +12,7 @@ const setup=async p=>{
    }
  })
 }
-for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
+await preview(async({p,tap,wait,shot,phone})=>{
  const key='guanluo.library.v1.'
  const get=k=>p.evaluate(k=>localStorage.getItem(k),key+k)
  const counts=()=>p.locator('[data-count]').allTextContents()
@@ -144,4 +144,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  assert.equal(await get('track'),null)
  assert.equal(await p.getAttribute('#trackVisits','aria-pressed'),'false')
  assert.equal(await get('visits'),null)
-},{phone,setup,viewport:phone?{width:320,height:568}:undefined})
+},[
+ {phone:false,setup},
+ {phone:true,setup,viewport:{width:320,height:568}}
+])

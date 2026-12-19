@@ -6,7 +6,9 @@ import assert from 'node:assert/strict'
 // Check actual tap targets, including the controls floating over the model.
 const pairs=edges.filter(e=>pairReference(e.id))
 assert.equal(pairs.length,15)
-for(const [width,height] of [[320,568],[667,375],[1366,768]])await preview(async({p,tap,wait,shot})=>{
+const sizes=[[320,568],[667,375],[1366,768]]
+await preview(async({p,tap,wait,shot,viewport})=>{
+ const {width}=viewport
  const missed=[]
  await tap('#pins [data-region=chest]')
  await tap('[data-sys="0"]')
@@ -45,4 +47,4 @@ for(const [width,height] of [[320,568],[667,375],[1366,768]])await preview(async
    await tap('[data-network-origin]')
  }
  assert.deepEqual(missed,[],'每组脏腑对照中的两个标签都应可直接点选')
-},{phone:width<1000,viewport:{width,height}})
+},sizes.map(([width,height])=>({phone:width<1000,viewport:{width,height}})))

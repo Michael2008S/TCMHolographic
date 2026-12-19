@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
-for(const phone of [true,false])await preview(async({p,tap,ask,shot,wait})=>{
+await preview(async({p,tap,ask,shot,wait,phone})=>{
  const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.library.v1.visits')))
  const restart=async()=>{
    await p.reload({timeout:70000})
@@ -109,4 +109,4 @@ for(const phone of [true,false])await preview(async({p,tap,ask,shot,wait})=>{
  await restart()
  assert(!await p.isVisible('#resumeVisit'))
  assert.equal(await state(),null)
-},{phone})
+},[{phone:true},{phone:false}])

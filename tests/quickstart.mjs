@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
-for(const [width,height] of [[320,568],[1440,900]])await preview(async({p,tap,wait,shot})=>{
+const sizes=[[320,568],[1440,900]]
+const init=()=>{
+ window.requestsForAudio=0
+ if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>{window.requestsForAudio++;throw Error('指南不得启动麦克风')}
+}
+await preview(async({p,tap,wait,shot,viewport})=>{
+ const {width,height}=viewport
  const open=async()=>{
    await tap('#help')
    await p.waitForSelector('#manual')
@@ -62,7 +68,4 @@ for(const [width,height] of [[320,568],[1440,900]])await preview(async({p,tap,wa
    await wait(200)
  }
  assert.equal(await p.evaluate(()=>window.requestsForAudio),0)
-},{phone:width<800,viewport:{width,height},init:()=>{
- window.requestsForAudio=0
- if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>{window.requestsForAudio++;throw Error('指南不得启动麦克风')}
-}})
+},sizes.map(([width,height])=>({phone:width<800,viewport:{width,height},init})))

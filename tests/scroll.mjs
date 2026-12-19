@@ -12,7 +12,8 @@ const init=()=>{
  }})
  window.SpeechSynthesisUtterance=class{constructor(s){this.text=s}}
 }
-for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
+const silent=()=>Object.defineProperty(window,'speechSynthesis',{value:null})
+await preview(async({p,tap,wait,shot,phone})=>{
  await tap('#pins [data-region=chest]')
  await wait(680);await tap('#pulse')
  const box=await p.locator('#atlas').boundingBox()
@@ -62,4 +63,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  }
  console.log('原镜头回查',angles)
  assert.equal(new Set(angles.map(x=>x[0])).size,angles.length)
-},{phone,init:phone?()=>Object.defineProperty(window,'speechSynthesis',{value:null}):init})
+},[
+ {phone:false,init},
+ {phone:true,init:silent}
+])

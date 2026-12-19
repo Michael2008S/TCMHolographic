@@ -1,7 +1,7 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 import {comparePixels} from './pixels.mjs'
-for(const phone of [true,false])await preview(async({p,ask,tap,wait,shot})=>{
+await preview(async({p,ask,tap,wait,shot,phone})=>{
  await tap('#openPocket');await ask('一条肺经，为何画到两指？')
  assert.match(await p.innerText('.pocketReply'),/拇指.*腕后.*食指/)
  assert.equal(await p.locator('.relationLine').count(),3)
@@ -40,4 +40,4 @@ for(const phone of [true,false])await preview(async({p,ask,tap,wait,shot})=>{
  assert(hand.changed>(phone?9000:24000),'叠加手骨需透过体表清晰显示')
  await tap('#projectStop')
  assert(!await p.isVisible('#projection'))
-},{phone})
+},[{phone:true},{phone:false}])

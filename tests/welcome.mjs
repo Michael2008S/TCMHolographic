@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
-for(const phone of [true,false])await preview(async({p,tap,wait,shot,ask})=>{
+const init=()=>{
+ window.recordings=0
+ if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>{window.recordings++;throw Error('Unexpected microphone')}
+}
+await preview(async({p,tap,wait,shot,ask,phone})=>{
  const sizes=phone?[[320,568],[568,320],[390,664],[768,1024]]:[[1440,900],[1160,695],[900,618]]
  const visible=async selectors=>{
    const problems=await p.evaluate(s=>s.filter(key=>{
@@ -58,7 +62,4 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot,ask})=>{
  await p.waitForSelector('#walkPanel')
  await tap('#walkExit')
  assert.equal(await p.evaluate(()=>window.recordings),0)
-},{phone,init:()=>{
- window.recordings=0
- if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>{window.recordings++;throw Error('Unexpected microphone')}
-}})
+},[{phone:true,init},{phone:false,init}])
