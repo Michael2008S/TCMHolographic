@@ -150,3 +150,28 @@
  .seasonCards .seasonPlant{max-width:128px;right:0}
  .seasonSky .seasonPlant{width:41%;bottom:6%}
 }
+
+/* Age topics use a single adult reference figure with two views each. */
+#dialog:has(#lifePage){width:min(92vw,690px)}
+.lifeChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lifeChoices button{display:grid;grid-template-columns:30px 1fr;align-content:start;text-align:left;gap:5px 4px;padding:16px 12px;background:linear-gradient(120deg,#18393d,#0f2831);border:1px solid #365050;border-radius:16px}
+.lifeChoices button:hover{border-color:var(--jade)}
+.lifeChoices small{font:17px/1.3 var(--mono);color:var(--amber)}
+.lifeChoices span{font-size:13px;line-height:1.7;color:var(--jade)}
+.lifeChoices b{grid-column:2;font:600 18px/1.5 var(--serif);text-wrap:pretty}
+#timeExhibit[data-topic=life] .timeTask{font:600 18px/1.55 var(--serif);color:var(--amber);margin-bottom:4px}
+#timeExhibit .lifeText{font-size:15px;margin:4px 0 12px}
+#timeExhibit .lifeTask{border-left:2px solid var(--jade);padding-left:10px;margin-bottom:8px}
+.lifeTask strong{color:var(--jade)}
+#timeExhibit #lifeSwap{width:100%;color:var(--jade);background:#173d43}
+.lifeQuiz{margin:17px 0 6px;padding:9px;border:1px solid #487076;border-radius:10px;min-width:0;display:grid;gap:7px}
+.lifeQuiz legend{color:#e7f3f2;font-size:14px;line-height:1.6;padding:0 5px}
+#timeExhibit .lifeQuiz button[aria-pressed=true]{color:#082829;background:var(--jade)}
+#timeExhibit .lifeQuiz p{margin:0}
+.lifeQuiz p:empty{display:none}
+@media(max-width:600px){
+ #detail:has(#lifePage){padding:16px}
+ .lifeChoices{grid-template-columns:minmax(0,1fr);gap:7px}
+ .lifeChoices button{padding:10px 12px;gap:2px}
+ .lifeChoices b{font-size:16px}
+}

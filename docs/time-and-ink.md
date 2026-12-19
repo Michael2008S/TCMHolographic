@@ -36,3 +36,18 @@
 | 冬 · 雪松 | 颅面 → 脊柱 → 骨盆 |
 
 在导览内任选当季六个节气之一，再按「看春景」等按钮，可回到刚才的观察站。反过来，由节气进入四季时，原来的节气会带返回标记。季节更换会从新一季的第一站开始。景物动效可暂停，也跟随系统的减少动态效果设置。
+
+## 人生阶段
+
+从「主题漫游 → 人生阶段」选择问题，或搜索「婴儿期」「生长板」「青春期」等。每个专题都包含三维对照、通俗说明、小测解析和「设计与依据」里的原始资料链接。切换对照图层保留本题选择，离开本题即清除作答，不另存答案或年龄。课文、小测和场景都可离线使用，访问外部资料需要网络。
+
+| 阶段 | 读什么 | 参考资料 |
+| --- | --- | --- |
+| 婴儿期 | 颅缝和囟门为何能为脑发育留出空间 | [MedlinePlus](https://medlineplus.gov/ency/article/002320.htm) |
+| 儿童期 | 长骨与生长板的位置 | [NIAMS](https://www.niams.nih.gov/health-topics/growth-plate-injuries) |
+| 青春期 | 困意时间与生物钟 | [NHLBI](https://www.nhlbi.nih.gov/health/sleep-deprivation/body-clock) |
+| 成年早期 | 骨组织的更新 | [NIAMS](https://www.niams.nih.gov/health-topics/what-bone) |
+| 中年期 | 晶状体与调焦 | [NEI](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/presbyopia) |
+| 老年期 | 软骨、关节液与关节活动 | [MedlinePlus](https://medlineplus.gov/ency/article/004015.htm) |
+
+这些专题共用图谱已有的成人参考模型。囟门、生长板、晶状体等未收录细节只作文字说明，图中没有发育或病变模拟。内容待专业复核，不能用于个人评估。

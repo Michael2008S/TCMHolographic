@@ -1,4 +1,5 @@
 import {calendarSource,currentTerm,positionSource,seasons,termDate,terms} from './solarTerms.js'
+import {stages,lifeLesson,bindLifeQuiz} from './lifeStages.js'
 import {tours} from './seasonTours.js'
 import {flora} from './flora.js'
 import {scenery} from './seasonArt.js'
@@ -131,5 +132,25 @@ export function createAlmanac({openAnatomy,show}){
    }
    for(const b of panel.querySelectorAll('[data-solar]'))b.onclick=()=>term(+b.dataset.solar,stop)
  }
- return {term,tour,leave}
+ function life(i,alt=false,selected){
+   const s=stages[i]
+   if(!s)return
+   const [label,url]=s.source
+   present({
+     topic:'life',navigation:'阶段',step:delta=>life((i+delta+stages.length)%stages.length),
+     scene:{...(alt?s.other:s),prompt:s.question},
+     eyebrow:s.stage+' · 成人模型参照',
+     title:s.stage+' · '+s.topic,
+     caption:`人生阶段 ${i+1} / ${stages.length}　科普待审`,
+     extra:lifeLesson(s,alt),
+     references:`<p>${link(url,label)}</p><p>阶段根据阅读主题划分，不是个人的发育或健康评估。不同年龄共用同一成人参考模型，未按年龄变形。</p>`
+   })
+   bindLifeQuiz(panel,s,selected)
+   $('lifeSwap').onclick=e=>{
+     const choice=panel.querySelector('[data-answer-life][aria-pressed=true]')?.dataset.answerLife
+     life(i,!alt,Number(choice))
+     if(e.detail===0)$('lifeSwap').focus({preventScroll:true})
+   }
+ }
+ return {term,tour,life,leave}
 }

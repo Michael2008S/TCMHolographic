@@ -1425,6 +1425,7 @@ setupFinder({
      case 'journey':return walks.show(key)
      case 'term':return walks.almanac.term(key)
      case 'season':return walks.almanac.tour(key)
+     case 'life':return walks.almanac.life(key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)
      case 'theme':return runPlan(themes.find(t=>t.id===key).steps)

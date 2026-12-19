@@ -1,5 +1,6 @@
 import {themePage,themes} from './themes.js'
 import {createAlmanac,solarPage,seasonPage} from './almanac.js'
+import {lifePage} from './lifeStages.js'
 import {trailPage,updateTrail} from './trail.js'
 import {clockPage,clockView} from './hours.js'
 import {landscape} from './landscape.js'
@@ -9,7 +10,7 @@ const $=id=>document.getElementById(id)
 export {classics} from './readings.js'
 export function journeys({dialog,go,openAnatomy,showPoint,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll,showVisits,playTheme}){
  const mountain=landscape(scroll)
- const tabs={classic:'古籍对读',collection:'分镜专题',lab:'病机沙盘',clock:'十二时辰',terms:'二十四节气',seasons:'四季',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
+ const tabs={classic:'古籍对读',collection:'分镜专题',lab:'病机沙盘',clock:'十二时辰',terms:'二十四节气',seasons:'四季',life:'人生阶段',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
  function show(key='classic'){
    if(key==='illustrate'){$('dialog').close();illustrate();return}
    if(key==='inside'){$('dialog').close();inside();return}
@@ -25,6 +26,7 @@ export function journeys({dialog,go,openAnatomy,showPoint,stars,explore,openConc
    if(key==='clock')html=clockPage()
    if(key==='terms')html=solarPage()
    if(key==='seasons')html=seasonPage()
+   if(key==='life')html=lifePage()
    if(key==='trail')html='<section class="visitLog" data-map></section>'+trailPage(stars())
    dialog('主题漫游','<div id="journeyTabs">'+menu+'</div>'+html)
    if(key==='trail')showVisits($('detail').querySelector('.visitLog'))
@@ -44,6 +46,7 @@ export function journeys({dialog,go,openAnatomy,showPoint,stars,explore,openConc
      if(d.hour!==undefined)clock.select(+d.hour)
      if(d.term!==undefined)almanac.term(+d.term)
      if(d.tour!==undefined)almanac.tour(+d.tour)
+     if(d.life!==undefined)almanac.life(+d.life)
      if(b.id==='nowClock')clock.now()
      if(b.id==='compareFromList')clock.compare()
      if(key==='trail')updateTrail(b,show,explore,openConcept)
