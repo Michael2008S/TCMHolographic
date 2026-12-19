@@ -2,7 +2,7 @@ import {Box3,CatmullRomCurve3,Triangle,Vector3} from 'three'
 import {revisedLine} from './center-line.js'
 
 // Thresholds are engineering triage settings in model millimetres and degrees.
-export const limits={outside:6,inside:1,turn:75}
+export const limits={outside:6,inside:1,turn:75,mirror:3}
 export function surfaceIndex(positions,indices){
  const faces=[]
  for(let i=0;i<indices.length;i+=3){
@@ -80,5 +80,18 @@ export function inspect(paths,anchors,notes,edits,nearest){
    probes+=r.probes
    issues.push(...r.issues)
  }
- return {limits,probes,tracks:paths.length,issues}
+ return {mirror:mirrorPairs(anchors,notes),limits,probes,tracks:paths.length,issues}
+}
+
+// Compare homologous skin anchors, never display offsets or route array indices.
+export function mirrorPairs(anchors,notes={}){
+ const right=new Map(anchors.filter(a=>a.side==='R').map(a=>[a.id,a]))
+ return anchors.filter(a=>a.side==='L').map(a=>{
+   const b=right.get(a.id)
+   if(!b)throw Error('缺少对侧 '+a.id)
+   const diff=(l,r)=>[(l[0]+r[0])*1000,(l[1]-r[1])*1000,(l[2]-r[2])*1000]
+   const delta=diff(notes[a.key]?.proposed?.position||a.surface,notes[b.key]?.proposed?.position||b.surface)
+   const mm=Math.hypot(...delta)
+   return {id:a.id,name:a.name,route:a.route,left:a.key,right:b.key,delta,mm,before:Math.hypot(...diff(a.surface,b.surface)),flag:mm>limits.mirror}
+ }).sort((a,b)=>b.mm-a.mm)
 }

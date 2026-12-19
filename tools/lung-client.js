@@ -107,6 +107,18 @@ function fillFindings(report){
  const {limits,issues,probes}=report
  $('scanStats').textContent=probes+' 个检测位置 · '+['悬空','穿模','急弯'].map(k=>k+' '+issues.filter(f=>f.kind===k).length).join(' · ')
  $('scanHelp').textContent='按原网格最近面的法线估计，中心线向外超过 '+limits.outside+' 或向内超过 '+limits.inside+' 模型毫米，折角大于 '+limits.turn+'° 时预警。按最近采样点和类型保留最大值，凹面和邻近结构处需目视确认。修改后请重新检查。'
+ const pairs=report.mirror
+ $('mirrorStats').textContent=pairs.length+' 对 · 以 X=0 为镜面，超过 '+limits.mirror+' 模型毫米 '+pairs.filter(p=>p.flag).length+' 对。差异只用于筛查，不能据此判定标注错误。'
+ $('pairs').replaceChildren(...pairs.map((p,i)=>new Option(p.id+' '+p.name+' · '+p.mm.toFixed(3)+' mm',i)))
+ $('pairs').onchange=()=>{
+   const pair=pairs[$('pairs').value]
+   $('components').textContent='左侧减右侧镜像 ΔXYZ（模型毫米） '+pair.delta.map(n=>n.toFixed(3)).join(' / ')+' · 原始距离 '+pair.before.toFixed(3)
+   for(const side of ['left','right'])$(side+'Point').onclick=()=>{
+     $('mirror').checked=true
+     rows[tasks.findIndex(t=>t.key===pair[side])].querySelector('button').click()
+   }
+ }
+ $('pairs').onchange()
  const list=$('findings')
  list.replaceChildren(...issues.map((f,i)=>new Option(f.kind+' · '+f.track+' #'+f.at+' '+(f.key||'')+' · '+f.value+(f.kind==='急弯'?'°':' mm'),i)))
  $('locate').disabled=!issues.length
@@ -146,6 +158,21 @@ function viewer(){
    return m
  }
  const old=dot(0xff873d,.004),next=dot(0x00ffd2,.003)
+ const reflected=dot(0xce85ff,.0024)
+ reflected.renderOrder=14
+ $('mirror').onchange=update
+ function showMirror(){
+   const enabled=precision&&anchor&&anchor.side!=='M'
+   $('mirrorControls').hidden=!enabled
+   reflected.visible=!!enabled&&$('mirror').checked
+   if(!enabled)return
+   const opposite=anchors.find(a=>a.id===anchor.id&&a.key!==anchor.key)
+   const pos=a=>($('compare').value!=='old'&&notes[a.key]?.proposed?.position)||a.surface
+   reflected.position.fromArray(pos(opposite))
+   reflected.position.x*=-1
+   const mm=reflected.position.distanceTo(new T.Vector3(...pos(anchor)))*1000
+   $('mirrorValue').textContent=' · '+opposite.key+' 镜像差 '+mm.toFixed(3)+' 模型毫米'
+ }
  const tracks=[]
  function display(route){
    for(const t of tracks){
@@ -228,6 +255,7 @@ function viewer(){
  }
  $('compare').onchange=update
  function update(){
+   showMirror()
    redraw()
    const p=sample?edits.get(sample.key):anchor&&notes[anchor.key]?.proposed
    next.visible=!!p&&$('compare').value!=='old'

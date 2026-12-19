@@ -24,3 +24,15 @@ test('两类解剖网格完整打包',()=>{
    assert.equal(gunzipSync(Buffer.from(layer.data,'base64')).length,layer.parts.reduce((a,g)=>a+g.vertices*6+g.indices*4,0))
  }
 })
+
+import {mirrorPairs} from '../tools/precision.js'
+import {collect} from '../tools/atlas-anchors.mjs'
+test('镜像比较排除中线、保留实际交叉侧别并采用候选体表',()=>{
+ const anchors=collect(),original=mirrorPairs(anchors)
+ assert.equal(original.length,309)
+ assert.equal(original.find(p=>p.id==='LI20').right,'LI20_R')
+ const [x,y,z]=anchors.find(a=>a.key==='LU1_L').surface
+ const pair=mirrorPairs(anchors,{LU1_R:{proposed:{position:[-x,y-.004,z]}}}).find(p=>p.id==='LU1')
+ assert.ok(Math.abs(pair.delta[1]-4)<1e-6&&pair.flag)
+ assert.equal(pair.delta[0],0)
+})

@@ -24,6 +24,10 @@ export async function workbench(report){
  <article id="precision" ${report.precision?'':'hidden'}>
  <h2>空间精度检查</h2><strong id="scanStats"></strong><p id="scanHelp"></p>
  <select id="findings" aria-label="空间预警"></select><button id="locate">定位预警</button><button id="scan">重新检查</button>
+ <h3>左右镜像对照</h3><p id="mirrorStats"></p>
+ <select id="pairs" aria-label="双侧偏差排序"></select>
+ <button id="leftPoint">查看左侧</button><button id="rightPoint">查看右侧</button>
+ <p id="components"></p>
  </article><button id="draft">导出修改草案</button><button id="records">导出意见 JSON</button><button id="notes">导出位置 JSON</button>
  <span id="count" role="status"></span>
  <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
@@ -34,7 +38,7 @@ export async function workbench(report){
  <label>肌肉<input type="range" id="muscles" value="0"></label>
  <button id="skinOnly">恢复体表</button><p id="layerStatus">图层仅作空间对照，配准待复核。</p></div>
  <div id="pathTools" hidden><select id="track" aria-label="轨迹"></select><select id="sample" aria-label="未绑定穴位的采样点"></select><p>仅调整未绑定穴位的采样点。请导出修改草案保留路径。</p></div><label>对照 <select id="compare"><option value="both">叠加 · 金色原线与青色修订</option><option value="old">仅原始</option><option value="new">仅修订</option></select></label><br><button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
- <p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
+ <div id="mirrorControls" hidden><label><input type="checkbox" id="mirror">显示对侧镜像（紫色）</label><span id="mirrorValue"></span></div><p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
  <div><p id="criteria"></p><div id="refs"></div>
  <form id="form">
  <label>复核人代号<input name="reviewer" required maxlength="48"></label>

@@ -16,6 +16,12 @@ try{
    await row.locator('summary').click()
    await row.locator('button').click()
  }
+ await page.locator('#leftPoint').click()
+ assert.match(await page.locator('#mirrorValue').innerText(),/_R 镜像差/)
+ await page.locator('#close').click()
+ await page.locator('#rightPoint').click()
+ assert.match(await page.locator('#mirrorValue').innerText(),/_L 镜像差/)
+ await page.locator('#close').click()
  await open('LI20_R')
  const canvas=page.locator('canvas')
  await canvas.waitFor()
