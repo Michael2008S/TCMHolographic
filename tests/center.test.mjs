@@ -14,3 +14,16 @@ test('合并复核任务时只保留一份肺经标记',()=>{
  assert.equal(r.tasks.length,870)
  assert.equal(new Set(r.tasks.map(t=>t.key)).size,870)
 })
+
+import {attachDraft,base} from '../tools/center-draft.mjs'
+import {modelId} from '../tools/atlas-anchors.mjs'
+test('路径修改不可覆盖穴位、重复采样或沿用过期模型',()=>{
+ const anchors=collect(),report={anchors,tasks:[]}
+ const {triangle,weights,surface:position}=anchors[0]
+ const t=tracks[0],at=t.line.findIndex((_,i)=>!t.marks.some(m=>m.at===i))
+ const sample={track:t.id,at,triangle,weights,position}
+ const input={version:1,modelId,base,notes:{},samples:[sample]}
+ attachDraft(report,input)
+ assert.equal(report.samples.length,1)
+ for(const patch of [{base:'old'},{samples:[sample,sample]},{samples:[{...sample,at:t.marks[0].at}]}])assert.throws(()=>attachDraft(report,{...input,...patch}))
+})

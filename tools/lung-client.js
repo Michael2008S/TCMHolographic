@@ -3,26 +3,29 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
-const {geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const events=tasks.flatMap(t=>t.history||[])
 const notes={}
 for(const a of anchors){
  const n=tasks.find(t=>t.key===a.key).note
  if(n)notes[a.key]={text:n.text,updated:n.updated,anchor:a,proposed:n.surface?{surfaceNode:'Body',triangle:n.triangle,weights:n.weights,position:n.surface}:null}
 }
-let current,anchor,view
+const edits=new Map(samples.map(s=>[s.track+'/'+s.at,s]))
+let current,anchor,view,sample
+$('draft').hidden=scope!=='center'
+$('draft').onclick=()=>save({modelId,version:1,base,notes,samples:[...edits.values()]},'draft')
 const dialog=$('editor'),form=$('form')
 function save(value,name){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}))
- a.download='lung-'+name+'.json'
+ a.download=(scope==='center'?'center-':'lung-')+name+'.json'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('records').onclick=()=>save({version:1,modelId,events},'records')
 $('notes').onclick=()=>save({modelId,notes},'notes')
 function count(){
- $('count').textContent='共 '+events.length+' 条意见 · '+Object.keys(notes).length+' 条位置笔记'
+ $('count').textContent='共 '+events.length+' 条意见 · '+Object.keys(notes).length+' 条位置笔记 · '+edits.size+' 个采样点'
 }
 count()
 form.onsubmit=e=>{
@@ -43,7 +46,7 @@ document.querySelectorAll('main details').forEach((row,i)=>{
  button.textContent='进入复核'
  row.querySelector('summary').after(button)
  button.onclick=()=>{
-   current=tasks[i]
+   current=tasks[i];sample=null
    anchor=anchors.find(a=>a.key===current.key)
    $('heading').textContent=current.key+' · '+current.title
    $('criteria').textContent=current.check||'逐侧核对名称、位置、解剖标志及相邻连线。'
@@ -142,12 +145,43 @@ function viewer(){
  }
  new ResizeObserver(resize).observe(canvas)
  $('reset').onclick=()=>pose(new T.Vector3(0,.25,0),Math.max(2.7,2.1/camera.aspect))
+ function redraw(){
+   for(const t of tracks){
+     const points=t.path.line.map((p,i)=>new T.Vector3(...(edits.get(t.path.id+'/'+i)?.position||p)))
+     t.curve=new T.CatmullRomCurve3(points)
+     t.line.geometry.dispose()
+     t.line.geometry=new T.TubeGeometry(t.curve,Math.max(100,points.length*2),.0016,6,false)
+   }
+ }
+ $('track').onchange=()=>{
+   const path=tracks.find(t=>t.path.id===$('track').value).path
+   $('sample').replaceChildren(...path.line.flatMap((p,i)=>path.marks.some(m=>m.at===i)?[]:[new Option('采样点 '+i,i)]))
+   $('sample').onchange()
+ }
+ $('sample').onchange=()=>{
+   stop();pick(false)
+   const path=tracks.find(t=>t.path.id===$('track').value).path
+   const at=Number($('sample').value)
+   sample={track:path.id,at,key:path.id+'/'+at,side:['CV','GV'].includes(path.route)?'M':null}
+   old.visible=true
+   old.position.fromArray(path.line[at])
+   $('pick').disabled=false
+   redraw()
+   const v=new T.Vector3(),pos=geo.attributes.position
+   let min=Infinity,closest=0
+   for(let i=0;i<pos.count;i++){
+     const d=v.fromBufferAttribute(pos,i).distanceToSquared(old.position)
+     if(d<min){min=d;closest=i}
+   }
+   pose(old.position,.24,v.fromBufferAttribute(geo.attributes.normal,closest).normalize())
+   update()
+ }
  function update(){
-   const p=anchor&&notes[anchor.key]?.proposed
+   const p=sample?edits.get(sample.key):anchor&&notes[anchor.key]?.proposed
    next.visible=!!p
    if(p)next.position.fromArray(p.position)
    $('undo').disabled=!p
-   $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
+   $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':sample?'路径采样点 '+sample.at:anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
    count()
    render()
  }
@@ -158,7 +192,8 @@ function viewer(){
  }
  $('pick').onclick=()=>pick(!picking)
  $('undo').onclick=()=>{
-   if(notes[anchor.key].text)notes[anchor.key].proposed=null
+   if(sample){edits.delete(sample.key);redraw()}
+   else if(notes[anchor.key].text)notes[anchor.key].proposed=null
    else delete notes[anchor.key]
    update()
  }
@@ -168,20 +203,24 @@ function viewer(){
    const b=canvas.getBoundingClientRect()
    ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
    const hit=ray.intersectObject(body,false)[0]
-   if(!hit||(anchor.side==='M'?Math.abs(hit.point.x)>.012:hit.point.x*(anchor.side==='L'?1:-1)<=0)){
+   const side=sample?sample.side:anchor.side
+   if(!hit||(side==='M'?Math.abs(hit.point.x)>.012:side&&hit.point.x*(side==='L'?1:-1)<=0)){
      $('delta').textContent='请在所选标记同侧的体表上选点。原候选保持不变。'
      return
    }
    const {a,b:j,c}=hit.face
    const tri=new T.Triangle(...[a,j,c].map(i=>new T.Vector3().fromBufferAttribute(geo.attributes.position,i)))
-   if(anchor.side==='M'){
+   if(side==='M'){
      const verts=[tri.a,tri.b,tri.c].filter(v=>Math.abs(v.x)<.000004)
      if(!verts.length){$('delta').textContent='请靠近中线网格边。';return}
      new T.Line3(verts[0],verts.at(-1)).closestPointToPoint(hit.point,true,hit.point)
      if(verts.length===1)hit.point.copy(verts[0])
    }
    const weights=tri.getBarycoord(hit.point,new T.Vector3()).toArray()
-   notes[anchor.key]={anchor,text:notes[anchor.key]?.text||'',updated:new Date().toISOString(),proposed:{
+   if(sample){
+     edits.set(sample.key,{track:sample.track,at:sample.at,triangle:hit.faceIndex,weights,position:hit.point.toArray()})
+     redraw()
+   }else notes[anchor.key]={anchor,text:notes[anchor.key]?.text||'',updated:new Date().toISOString(),proposed:{
      triangle:hit.faceIndex,weights,surfaceNode:'Body',position:hit.point.toArray(),review:'proposed'}}
    update()
  }
@@ -212,6 +251,7 @@ function viewer(){
  return {stop,show(key){
    stop();pick(false);resize()
    const route=anchor?.route||current.key.match(/^route-(.+)$/)?.[1]
+   $('pathTools').hidden=!current.key.startsWith('route-')
    display(route||'LU')
    mode=route?'route':key.startsWith('branch')?'branch':key.startsWith('main')||anchor?'route':key
    $('play').disabled=!flows[mode]&&mode!=='route'
@@ -227,10 +267,14 @@ function viewer(){
      t.cursor.visible=mode==='route'
      t.curve.getPointAt(0,t.cursor.position)
    }
+   if(!$('pathTools').hidden){
+     $('track').replaceChildren(...tracks.map(t=>new Option(t.path.id,t.path.id)))
+     $('track').onchange()
+   }
    if(anchor){old.position.fromArray(anchor.surface);const i=anchor.triangle*3
      const vs=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(geo.attributes.position,geo.index.getX(i+j)))
      pose(old.position,.19,new T.Triangle(...vs).getNormal(new T.Vector3()))}
-   else $('reset').click()
+   else if(!sample)$('reset').click()
    update()
  }}
 }

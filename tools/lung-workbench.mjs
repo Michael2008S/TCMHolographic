@@ -20,11 +20,11 @@ export async function workbench(report){
  @media(max-width:680px){#layout{display:block}#stage{height:32dvh}}
  </style>
  <p>展开任务进入复核。记录和候选位置仅在本页暂存，关闭前分别导出。重新生成报告后更新统计。</p>
- <button id="records">导出意见 JSON</button><button id="notes">导出位置 JSON</button>
+ <button id="draft">导出修改草案</button><button id="records">导出意见 JSON</button><button id="notes">导出位置 JSON</button>
  <span id="count" role="status"></span>
  <dialog id="editor"><button id="close" style="float:right">关闭</button><h2 id="heading"></h2>
  <div id="layout"><div><div id="stage"></div>
- <button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
+ <div id="pathTools" hidden><select id="track" aria-label="轨迹"></select><select id="sample" aria-label="未绑定穴位的采样点"></select><p>仅调整未绑定穴位的采样点。请导出修改草案保留路径。</p></div><button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
  <p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
  <div><p id="criteria"></p><div id="refs"></div>
  <form id="form">
