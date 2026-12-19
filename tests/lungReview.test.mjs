@@ -51,3 +51,12 @@ test('动画动作与课程绑定，分布卡清除高亮',()=>{
  assert.equal(tasks.find(t=>t.key==='motion/distribution').action,'clear')
  assert.match(md,/motion\/breath/)
 })
+
+import {dialogTasks} from '../tools/lung-tasks.mjs'
+test('本地问答与人工连续对话验收分开',()=>{
+ const tasks=dialogTasks()
+ assert.equal(tasks.filter(t=>t.expected==='safety').length,3)
+ assert.equal(tasks.filter(t=>!t.expected).length,3)
+ assert.match(md,/dialog\/side/)
+ assert.ok(tasks.every(t=>t.status==='待复核'))
+})
