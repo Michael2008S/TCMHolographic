@@ -142,5 +142,5 @@ export function createOrgans(scene,store){
    u.accent.value.set(color).convertLinearToSRGB()
    u.alpha.value=.56+.42*intensity
  }
- return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,passage:passagePlayer(parts)}
+ return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,parts,passage:passagePlayer(parts)}
 }

@@ -270,6 +270,7 @@ function repaintPlate(reframe=true){
 function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
   guide.stop()
   const previous=layers.plate?.study?layers.plate.previous:captureBody(true)
+  if(card.action!=='anatomy')dissect([...studies[key].ids])
   layers.xray=layers.overlay=layers.slice=null
   layers.mix=false;layers.closeup='';layers.closeSide=side
   layers.selected=[...studies[key].ids]
@@ -887,11 +888,19 @@ const conversation=sceneConversation({
     return {...state,running:playing,vitals:!$('vitals').hidden&&$('pulse').getAttribute('aria-pressed')==='true'}
   },
   revision:()=>generation,
-  center:id=>visual?.centerOf(id),
+  spatial:params=>visual.spatial(params),
   restore:s=>restoreVisit(s,true),
   act(action){
     if(tutor.active)rememberRoute()
     guide.stop();setPlaying(false)
+    if(action.type==='detail'){
+      const p=layers.plate
+      if(p?.study!==action.study)return openStudy(action.study,layers.closeSide,action.focus)
+      if(p.focus===action.focus&&!action.side)return
+      if(action.side&&action.side!==layers.closeSide)return openStudy(p.study,action.side,action.focus,p.solo>=0)
+      if(action.focus!==p.focus)pickPart(action.focus)
+      return
+    }
     if(action.type==='swap'){
       layers.closeSide=action.side
       paintAnatomy();sync(true);return
@@ -899,6 +908,10 @@ const conversation=sceneConversation({
     layers.mix=false;layers.xray=null
     if(action.type==='route'){
       go(action.id,action.point,action.side,action.point==null?'':channels[action.id].points[action.point].name)
+    }else if(action.type==='component'){
+      dissect([action.id])
+      layers.plate=makePlate([action.id],action.solo,0)
+      repaintPlate()
     }else if(action.type==='parts'){
       dissect(action.ids,'',action.side)
       if(action.cut){layers.slice={axis:'z',depth:35};paintAnatomy();sync()}

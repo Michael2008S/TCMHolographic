@@ -146,5 +146,5 @@ export function disassembly(scene,parts){
      ||visible.find(h=>h.object.material.uniforms.alpha.value>=.1)||visible[0]
    return hit?.object.userData.id
  }
- return {update,tick,hit,anchor:()=>anchor}
+ return {update,tick,hit,anchor:()=>anchor,get meshes(){return row.children}}
 }

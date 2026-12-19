@@ -1,3 +1,4 @@
+import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
 import {studyZoom} from './detailAtlas.js'
 import {captureLens} from './captureLens.js'
@@ -738,5 +739,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请恢复后重试。')
     return captureLens(renderer,scene,cam,control.target,width,height)
   }
-  return {graphics,lens,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
+  function spatial(query){
+    return spatialQuery({...query,camera:cam,waiting,parts:organs.parts,plate:layers.plate,meshes:organs.plate.meshes,marks})
+  }
+  return {graphics,lens,spatial,passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>at(i,s).m.userData}
 }

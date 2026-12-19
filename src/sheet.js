@@ -17,6 +17,12 @@ export function setupSheet(){
   body.classList.toggle('hasSheet',enabled())
   if(enabled())snap(1)
  }
+ // The AI dialogue changes the portrait viewer's height without changing
+ // the window. Keep the middle stop beneath the model after it closes.
+ const resize=new ResizeObserver(()=>{
+   if(enabled()&&level===1&&!drag)panel.style.setProperty('--sheet',stops()[level]+'px')
+ })
+ resize.observe(document.getElementById('viewer'))
  const watch=new MutationObserver(()=>{if(enabled()!==body.classList.contains('hasSheet'))sync()})
  watch.observe(body,{attributes:true,attributeFilter:['class']})
  touch.addEventListener('change',sync)

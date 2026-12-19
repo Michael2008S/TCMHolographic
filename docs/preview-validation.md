@@ -48,3 +48,7 @@ GUANLUO_STAGE_APP=release/darwin-arm64/mac-arm64/观络.app/Contents/MacOS/观�
 ```
 
 这些测试不构成医学、空间、素材授权或正式分发验证。复核工作参见[内容复核说明](review.md)。真实设备语音、环境回声与系统安装许可应在对应条件下单列记录。
+
+### 当前画面与方向追问
+
+执行 `node --test tests/spatial.test.mjs tests/sceneContext.test.mjs` 检查真实网格、正面和背面的左右、侧面与俯视方向、候选上下文、切面过滤、图层与来源限制。执行 `npm run build` 后再运行 `node tests/spatial.mjs` 和 `node tests/sceneContext.mjs`，检查桌面和手机模拟对话、AI 教师、切换部件和恢复视角。`node tests/compact.mjs` 另查小屏与方向变化。浏览器自动化不等于真机语音、回声或医学内容验收。

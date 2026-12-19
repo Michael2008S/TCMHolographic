@@ -114,12 +114,22 @@ export function findNodes(raw){
  if(exact)return [exact]
  return entries.filter(n=>n.name.includes(q)||n.id.toLowerCase().startsWith(q)||(n.type==='经脉'&&n.name.endsWith(q)))
 }
+// Share a narrow, fully matched two-name pattern between the atlas, the
+// pocket dialogue and the teacher. Safety checks always use the raw query.
+export function relationPhrase(text){
+ const q=normalize(text)
+ const match=q.match(/^(?:老师|请问|能否解释一下|请解释一下|请讲讲|我想知道)?(?:在中医(?:理论)?(?:里面|里|中))?(?:为什么|为何)?([^和与跟→]{1,16})(和|与|跟|→)([^和与跟→]{1,16}?)(?:之间)?(?:为什么|为何|怎么|如何|是怎么)?(?:在中医(?:理论)?(?:里面|里|中))?(?:会|是)?(?:有|有什么|有哪些|有何|的)?(?:关系|关联|联系|相关联|相联系|有关系|有关)(?:的|起来的|呢|吗)?$/)
+ if(!match)return q
+ const alias=s=>new Map([['心脏','心'],['肺部','肺'],['肝脏','肝'],['脾脏','脾'],['双肾','肾'],['肾脏','肾'],['胆囊','胆'],['胃部','胃']]).get(s)||s
+ return alias(match[1])+match[2]+alias(match[3])+'的关系'
+}
 export function graphQuery(q){
  if(['safety','distribution'].includes(parseQuery(q).key))return
  const explicit=/图谱|图谱中|关系链|关联路径|知识网络/.test(q)
- const clean=normalize(q).replace(/查看|显示|查询|知识图谱|图谱中|图谱|关系链|关联路径|知识网络|之间|有什么|有何|的关系|联系|关联|关系|是什么/g,'')
+ const phrase=relationPhrase(q)
+ const clean=phrase.replace(/查看|显示|查询|知识图谱|图谱中|图谱|关系链|关联路径|知识网络|之间|有什么|有何|的关系|联系|关联|关系|是什么/g,'')
  const tokens=clean.replace(/的$/,'').split(/和|与|到|跟|→/).map(s=>s.replace(/的$/,''))
- if(tokens.length===2&&(explicit||/关系|关联|联系/.test(q))){
+ if(tokens.length===2&&(explicit||/关系|关联|联系/.test(phrase))){
    const [a,b]=tokens.map(t=>{const choices=findNodes(t);return choices.length===1?choices[0].id:undefined})
    return a&&b?{id:a,end:b}:{unmatched:true}
  }
