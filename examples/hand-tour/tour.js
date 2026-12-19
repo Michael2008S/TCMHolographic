@@ -7,7 +7,7 @@ import {refineSurface} from '../../src/surface.js'
 import course from '../../data/course.json'
 import book from '../../data/lung-knowledge.json'
 
-export function mountTour(root){
+export function mountTour(root,drawScene){
 const $=id=>root.getElementById(id)
 const segments=[...$('segments').children]
 const chapters=[
@@ -107,7 +107,8 @@ async function init(){
     el.style.top=y+'px'
   }
   function render(){
-    renderer.render(scene,camera)
+    if(drawScene)drawScene(renderer,scene,camera)
+    else renderer.render(scene,camera)
     label($('tip'),main.getPoint(1),!time||time>=20)
     label($('fork'),branch.getPoint(1),!time||time>=28)
   }

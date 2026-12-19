@@ -17,12 +17,13 @@
     <button id="saved">我的收藏</button>
     <nav id="nav" hidden aria-label="全部专题"></nav>
   </div>
-  <div class="headTools"><span class="stamp"><i></i>待审预览 · v@@SHORT@@</span><button id="findAtlas" aria-label="搜索图谱" title="搜索图谱（⌘ K 或 Ctrl K）" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k /"><i data-icon="search"></i><span>搜索</span></button><button id="models" class="utility">本机 AI</button><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
+  <div class="headTools"><span class="stamp"><i></i>待审预览 · v@@SHORT@@</span><button id="inkToggle" aria-label="东方水墨" aria-pressed="false" title="切换到东方水墨"><span>水</span>墨</button><button id="findAtlas" aria-label="搜索图谱" title="搜索图谱（⌘ K 或 Ctrl K）" aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k /"><i data-icon="search"></i><span>搜索</span></button><button id="models" class="utility">本机 AI</button><button data-icon="help" id="help" title="使用指南与项目说明"></button><button data-icon="full" id="fullscreen" title="全屏"></button></div>
 </header>
 <main>
 <section id="viewer" aria-label="人体模型">
   <div class="gridBG"></div>
   <div class="rings"><i></i><b></b></div>
+  <div id="inkPanorama" aria-hidden="true" hidden><canvas id="inkMountains" width="0" height="0"></canvas></div>
   <div id="seasonSky" aria-hidden="true" hidden></div>
   <div id="surface"><canvas id="atlas" tabindex="0" aria-label="三维人体。拖动旋转，滚轮或双指缩放。使用方向键旋转，数字零复位。"></canvas>
     <svg id="leaders" aria-hidden="true"></svg><div id="labels"></div><i id="filmSpot" hidden aria-hidden="true"></i><div id="pins"></div>

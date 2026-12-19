@@ -28,6 +28,7 @@ import {library} from './library.js'
 import {setupJournal} from './journal.js'
 import {lab} from './lab.js'
 import {journeys} from './journeys.js'
+import {bindInk} from './ink.js'
 import {openGuide} from './help.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
@@ -64,6 +65,7 @@ const options=[['main','branch','inner'],['spread','sink','reverse'],['cough','c
 let visual,card=resolve('main'),point=null,side='L',time=0,playing=false,speed=1,loop=false,prevFrame=0
 let autoTissue=false
 let layers={particles:!matchMedia('(prefers-reduced-motion: reduce)').matches,selected:selected(0),mix:false,opacity:.24,labels:true,organs:true,bones:true,stomach:false,skin:1}
+const appearance=bindInk(enabled=>visual?.setInk(enabled))
 let toastTimer,asked='',generation=0
 const questionList=['四君子汤配伍','逍遥散组方','咳嗽有哪些病机','腹泻推演','失眠病机','胃气上逆','脾肾阳虚','肝火犯肺','甘草归哪些经','茯苓归经','白术归经','薄荷归经','失眠和太溪有什么联系','桔梗汤与少商的关系','足三里图谱','逍遥散组成','肝郁脾虚','模拟肺气上逆','心肾不交','手部','头面','足部','血管','任脉','督脉','百会','印堂','神阙','肝木生心火','五脏六腑','十二经脉','大肠经怎么走？','右侧合谷在哪里？','足三里','膀胱经','查看心脏','显示肌肉','肺经体表怎么走？','中焦和中府有什么区别？','肺经支脉走向哪里？','右侧列缺在哪里？','什么是宣发？','什么是肃降？','肺气上逆怎么画？','为什么会咳嗽？','哮喘和咳嗽有什么关系？','胃食管反流也会咳嗽吗？','桔梗归哪条经？','桔梗汤有哪些组成？','桔梗只到肺吗？']
 const layersMenu=[['particles','循行粒子 · 方向示意'],['labels','穴位名称'],['organs','气道与肺部血管'],['bones','胸廓与脊柱'],['stomach','食管与胃']]
@@ -1634,6 +1636,7 @@ createScene(choose,(id,faceIndex)=>{
   dissect([id])
 },id=>go(id),pickPart).then(v=>{
   visual=v
+  v.setInk(appearance.enabled)
   intro.enable()
   visual.passage.onSave(output=>journal.save(output))
   v.activate(route.id)

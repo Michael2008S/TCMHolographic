@@ -1,3 +1,4 @@
+import {modalInk} from './inkPass.js'
 import {mountTour} from '../examples/hand-tour/tour.js'
 import page from '../examples/hand-tour/page.html'
 
@@ -8,15 +9,16 @@ export function handTour(beforeOpen,save){
   dialog.id='handTour'
   dialog.setAttribute('aria-label','肺经主线和支脉的三维演示')
   document.body.append(dialog)
-  let tour,hide,notice,ticket=0
+  let tour,hide,notice,host,wash,ticket=0
   dialog.addEventListener('close',()=>{
     ticket++
     clearTimeout(hide)
     if(notice)notice.textContent=''
     tour?.pause()
+    wash?.dispose();wash=null
   })
   function mount(){
-    const host=document.createElement('div')
+    host=document.createElement('div')
     dialog.append(host)
     const root=host.attachShadow({mode:'open'})
     const template=new DOMParser().parseFromString(page,'text/html')
@@ -65,7 +67,18 @@ export function handTour(beforeOpen,save){
         #bar{grid-row:2;grid-column:1}#segments{grid-row:1;grid-column:2}
         .line{font-size:10px}#segments i{display:none}#segments button{font-size:12px}
         .line:last-child{grid-row:2;grid-column:2}
-      }`
+      }
+      :host(.ink){--jade:#135949;--gold:#89520a;--soft:#4c5d59;color:#192f2d;background:#f6f1e4}
+      :host(.ink) main{background:var(--paper-texture),radial-gradient(ellipse at 65% 40%,#fffdf5,#e7e0cb)}
+      :host(.ink) figure:before{border-color:#8d7e6333;box-shadow:0 0 0 46px #876f3c09}
+      :host(.ink) figure:after{background:linear-gradient(90deg,#f6f1e4 2%,#f6f1e4c7 19%,transparent 48%)}
+      :host(.ink) :is(.brand,#segments button,#segments i,#words,.line){color:var(--soft)}
+      :host(.ink) :is(#start,#segments button[aria-current=true]){color:#fffaef;background:#a7351f}
+      :host(.ink) #segments button[aria-current=true] i{color:inherit}
+      :host(.ink) .brand svg{stroke:#a7351f}
+      :host(.ink) .tag{background:#fbf5e6ec;text-shadow:none;padding:4px 8px;border-radius:12px}
+      :host(.ink) dialog{color:#17312c;background:#f8f4e9}
+      @media(max-width:780px){:host(.ink) figure:after{background:none}}`
     root.append(style)
     const button=document.createElement('button')
     button.id='saveHand';button.textContent='保存画面';button.disabled=true
@@ -75,7 +88,13 @@ export function handTour(beforeOpen,save){
     reset.textContent='回正 ↺'
     reset.before(button)
     root.querySelector('main').append(notice)
-    tour=mountTour(root)
+    tour=mountTour(root,(renderer,scene,camera)=>{
+      if(dialog.open&&host.classList.contains('ink')){
+        wash??=modalInk(renderer)
+        if(wash)return wash.draw(()=>renderer.render(scene,camera))
+      }
+      renderer.render(scene,camera)
+    })
     tour.ready.then(()=>{button.disabled=!tour.snapshot()})
     button.onclick=()=>{
       clearTimeout(hide)
@@ -88,8 +107,10 @@ export function handTour(beforeOpen,save){
     const token=++ticket
     beforeOpen()
     dialog.showModal()
-    if(tour)tour.refresh()
-    else mount()
+    const mounted=!!tour
+    if(!mounted)mount()
+    host.classList.toggle('ink',document.documentElement.dataset.art==='ink')
+    if(mounted)tour.refresh()
     if(saved)tour.ready.then(()=>{
       if(dialog.open&&ticket===token)tour.restore(saved)
     })

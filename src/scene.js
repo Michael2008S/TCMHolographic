@@ -3,6 +3,7 @@ import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
 import {studyZoom} from './detailAtlas.js'
 import {ankleBands} from './ankle-bands.js'
+import {inkPass} from './inkPass.js'
 import {captureLens} from './captureLens.js'
 import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
@@ -43,6 +44,13 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   validateData(book,{id:scene.userData.modelId,nodes:scene.children.map(v=>v.name),paths:paths.map(p=>p.userData.points)})
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
   const touch=matchMedia('(any-pointer: coarse)').matches
+  let ink=null
+  function setInk(enabled){
+    if(enabled===!!ink)return
+    if(enabled)ink=inkPass(renderer)
+    else{ink.dispose();ink=null}
+    need(false)
+  }
   const graphics=bindGraphics({renderer,touch,refresh:()=>need()})
   const cam=new T.OrthographicCamera(-1,1,1,-1,.01,12)
   cam.position.set(0,.35,3)
@@ -676,6 +684,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       simulate('simulation',layers,time)
     }
   }
+  function paint(){
+    if(mode==='simulation'&&layers.diagrams)compare()
+    else renderer.render(scene,cam)
+  }
   function render(now,hold=false){
     if(!graphics.canPaint(now))return
     if(plateBox&&organs.plate.tick(now))need(false)
@@ -709,8 +721,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       graphics.beforeDraw(now)
       cam.updateMatrixWorld();scene.updateMatrixWorld()
       if(relabel)layout()
-      if(mode==='simulation'&&layers.diagrams)compare()
-      else renderer.render(scene,cam)
+      if(ink)ink.draw(paint)
+      else paint()
       dirty=false;relabel=false
     }
     if($('spin').getAttribute('aria-pressed')!==String(control.autoRotate))$('spin').setAttribute('aria-pressed',String(control.autoRotate))
@@ -775,10 +787,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(waiting)throw Error('局部模型尚未就绪，请先完成下载或修复缓存。')
     if(tween)throw Error('镜头正在移动，请稍后重试。')
     if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请恢复后重试。')
-    return captureLens(renderer,scene,cam,control.target,width,height)
+    return captureLens(renderer,scene,cam,control.target,width,height,!!ink)
   }
   function spatial(query){
     return spatialQuery({...query,camera:cam,waiting,parts:organs.parts,plate:layers.plate,meshes:organs.plate.meshes,marks})
   }
-  return {graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
+  return {setInk,graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }

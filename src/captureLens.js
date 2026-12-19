@@ -1,8 +1,10 @@
 import * as T from 'three'
+import {inkPass} from './inkPass.js'
 
 // Export from a second camera into an isolated WebGL buffer. No page capture,
 // UI text, DOM labels, active camera transforms or persistent drawing buffers.
-export function captureLens(renderer,scene,camera,center,width,height){
+export function captureLens(renderer,scene,camera,center,width,height,useInk=false){
+ const wash=useInk?inkPass(renderer):null
  const lens=camera.clone()
  lens.right=lens.top*width/height
  lens.left=-lens.right
@@ -23,7 +25,8 @@ export function captureLens(renderer,scene,camera,center,width,height){
    const old=renderer.getRenderTarget()
    try{
      renderer.setRenderTarget(target)
-     renderer.render(scene,lens)
+     if(wash)wash.draw(()=>renderer.render(scene,lens))
+     else renderer.render(scene,lens)
      renderer.readRenderTargetPixels(target,0,0,width,height,pixels)
    }finally{renderer.setRenderTarget(old)}
    // WebGL stores premultiplied alpha. The 2D canvas expects straight RGBA.
@@ -41,5 +44,5 @@ export function captureLens(renderer,scene,camera,center,width,height){
    ctx.putImageData(image,0,0)
    return canvas
  }
- return {frame,dispose(){disposed=true;target.dispose();canvas.width=canvas.height=1}}
+ return {frame,useInk,dispose(){disposed=true;wash?.dispose();target.dispose();canvas.width=canvas.height=1}}
 }

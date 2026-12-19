@@ -1,3 +1,4 @@
+import {modalInk} from './inkPass.js'
 import * as T from 'three'
 import {componentGeometry} from './disassembly.js'
 import {passages,passageCurve,passageItems,passageWall} from './passages.js'
@@ -151,7 +152,7 @@ export function passagePlayer(parts){
  document.body.append(dialog)
  const host=$('tubeView'),canvas=host.querySelector('canvas'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const range=$('tubeTime'),play=$('tubePlay'),swap=$('tubeMap')
- let renderer,route,d,id,save,hideSaved,progress=0,playing=false,outside=false,drag,x=0,y=0,frame,last,dirty=true,station
+ let renderer,wash,route,d,id,save,hideSaved,progress=0,playing=false,outside=false,drag,x=0,y=0,frame,last,dirty=true,station
  function toggle(value){
    playing=value;last=0
    play.setAttribute('aria-pressed',value)
@@ -195,21 +196,26 @@ export function passagePlayer(parts){
    if(w&&h&&dirty){
      const size=renderer.getSize(new T.Vector2())
      if(size.width!==w||size.height!==h)renderer.setSize(w,h,false)
-     renderer.setViewport(0,0,w,h)
-     renderer.setClearColor(0x071925,1)
-     const eye=route.render(w,h,progress,x,y,outside)
-     renderer.render(route.scene,eye)
-     if(!outside){
-       const s=swap.clientWidth,t=swap.clientHeight-24,left=swap.offsetLeft+1,bottom=h-swap.offsetTop-t-1
-       renderer.setScissor(left,bottom,s,t);renderer.setScissorTest(true)
-       renderer.setViewport(left,bottom,s,t)
-       renderer.setClearColor(0x0d2934,1)
-       renderer.render(route.scene,route.outer(s,t,0,true))
-       renderer.setScissorTest(false)
-     }
+     if(wash)wash.draw(()=>drawPassage(w,h))
+     else drawPassage(w,h)
      dirty=false
    }
    frame=requestAnimationFrame(paint)
+ }
+ function drawPassage(w,h){
+   renderer.setViewport(0,0,w,h)
+   renderer.setClearColor(wash?0xf9f6f0:0x071925,1)
+   const eye=route.render(w,h,progress,x,y,outside)
+   renderer.render(route.scene,eye)
+   if(!outside){
+     const s=swap.clientWidth,t=swap.clientHeight-24,left=swap.offsetLeft+1,bottom=h-swap.offsetTop-t-1
+     renderer.setScissor(left,bottom,s,t);renderer.setScissorTest(true)
+     renderer.setViewport(left,bottom,s,t)
+     renderer.setClearColor(wash?0xe3e2d5:0x0d2934,1)
+     renderer.render(route.scene,route.outer(s,t,0,true))
+     renderer.setScissorTest(false)
+     renderer.setViewport(0,0,w,h)
+   }
  }
  function changeView(value){
    outside=value;reset()
@@ -254,6 +260,7 @@ export function passagePlayer(parts){
    clearTimeout(hideSaved);$('tubeSaved').textContent=''
    cancelAnimationFrame(frame);route?.dispose();route=null;d=null;drag=null
    toggle(false);$('tubeInfo').open=false
+   wash?.dispose();wash=null
    renderer.clear()
    $('journeys').focus({preventScroll:true})
  }
@@ -263,6 +270,8 @@ export function passagePlayer(parts){
   snapshot(){return dialog.open&&route?{type:'tube',id,time:progress,x,y,outside}:null},
   open(key='left',saved,paused=false){
    renderer??=new T.WebGLRenderer({canvas,antialias:true})
+   wash?.dispose()
+   wash=modalInk(renderer)
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
    changeView(saved?.outside??false)
    load(key)

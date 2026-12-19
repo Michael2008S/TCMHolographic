@@ -1,3 +1,4 @@
+import {modalInk} from './inkPass.js'
 import {localSurface} from './surface.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -33,14 +34,16 @@ export function openDetail(kind='口腔',source,side='L',back){
  const canvas=modal.querySelector('[data-view]')
  const renderer=new T.WebGLRenderer({antialias:true})
  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
- renderer.setClearColor(0x14282b)
+ const wash=modalInk(renderer,true)
+ renderer.setClearColor(wash?0xf8f4e9:0x14282b)
  canvas.append(renderer.domElement)
  const controls=new OrbitControls(camera,renderer.domElement)
  controls.enablePan=false
  const key=new T.DirectionalLight(0xfff5ed,2.1)
  key.position.set(4,7,6)
  scene.add(model,key,new T.HemisphereLight(0xfff4ed,0xffcccf,1.7))
- function draw(){renderer.render(scene,camera)}
+ function paint(){renderer.render(scene,camera)}
+ function draw(){if(wash)wash.draw(paint);else paint()}
  controls.addEventListener('change',draw)
  for(const [name,group] of Object.entries(parts)){
    const b=document.createElement('button')
@@ -64,7 +67,7 @@ export function openDetail(kind='口腔',source,side='L',back){
  modal.onclose=()=>{
    observer.disconnect();controls.dispose()
    model.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
-   renderer.dispose();renderer.forceContextLoss();modal.remove();back?.()
+   wash?.dispose();renderer.dispose();renderer.forceContextLoss();modal.remove();back?.()
  }
  fit()
 }

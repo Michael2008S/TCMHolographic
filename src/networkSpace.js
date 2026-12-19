@@ -11,6 +11,7 @@ const front=[.05,.08,1]
 // Reuse a single renderer while navigating. Draw on demand only. Node text
 // remains keyboard accessible and screen-aligned when the camera orbits.
 export function createNetworkSpace(host,select,unavailable){
+ const ink=document.documentElement.dataset.art==='ink'
  const canvas=document.createElement('canvas')
  canvas.id='networkCanvas'
  const context=canvas.getContext('webgl2',{antialias:true,alpha:true})
@@ -71,6 +72,11 @@ export function createNetworkSpace(host,select,unavailable){
      const radius=[.205,.14,.095][level]
      const ball=new T.Mesh(sphere,new T.MeshPhongMaterial({color:tint,emissive:tint,emissiveIntensity:.24,specular:0xe7fffc,shininess:24}))
      const aura=new T.Sprite(new T.SpriteMaterial({map:texture,color:tint,blending:T.AdditiveBlending,opacity:.76,transparent:true,depthWrite:false}))
+     if(ink){
+       ball.material.color.multiplyScalar(.38)
+       ball.material.emissiveIntensity=.025
+       aura.visible=false
+     }
      ball.position.copy(position)
      aura.position.copy(position)
      ball.userData.pick={node:id}
@@ -140,7 +146,7 @@ export function createNetworkSpace(host,select,unavailable){
    }
    for(const {mat,edge,tag,level} of arcs){
      const active=focus.edge===edge.id
-     mat.color.set(active?'#ffd38b':level===1?'#69d5ca':'#70a7c0')
+     mat.color.set(ink?(active?'#aa3822':level===1?'#236459':'#536664'):(active?'#ffd38b':level===1?'#69d5ca':'#70a7c0'))
      mat.opacity=active?1:level===1?.78:.51
      tag.setAttribute('aria-pressed',String(active))
    }

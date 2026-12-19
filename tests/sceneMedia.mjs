@@ -3,6 +3,8 @@ import {readFile} from 'node:fs/promises'
 import jsQR from 'jsqr'
 import {preview} from './preview.mjs'
 
+const ink=process.argv.includes('--ink')
+const prefix=ink?'ink-':''
 const setup=async p=>{
  await p.addInitScript(()=>{
    window.captured=0
@@ -29,7 +31,7 @@ async function download(p,name){
  await p.click('#saveMedia')
  const file=await pending
  assert(!/SENSITIVE|PRIVATE/.test(file.suggestedFilename()))
- const path='.work/next/'+name+'.'+file.suggestedFilename().split('.').pop()
+ const path='.work/next/'+prefix+name+'.'+file.suggestedFilename().split('.').pop()
  await file.saveAs(path)
  const bytes=await readFile(path)
  assert(bytes.length>18000)
@@ -48,6 +50,7 @@ async function qrPayload(p,video=false){
 }
 
 await preview(async({p,tap,wait,shot})=>{
+ if(ink)await tap('#inkToggle')
  const downloads=[]
  p.on('download',d=>downloads.push(d.suggestedFilename()))
  const requests=[]
@@ -65,7 +68,13 @@ await preview(async({p,tap,wait,shot})=>{
  assert.deepEqual(await p.locator('#posterView').evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1080,1440])
  assert.equal(await qrPayload(p),url)
  await download(p,'card-chest')
- await shot('card-preview')
+ const pale=await p.locator('#posterView').evaluate(img=>{
+   const g=document.createElement('canvas').getContext('2d')
+   g.drawImage(img,0,0)
+   return g.getImageData(10,10,1,1).data[0]>200
+ })
+ assert.equal(pale,ink)
+ await shot(prefix+'card-preview')
  assert(await p.isEnabled('#makeVideo'))
  await tap('#makeVideo')
  await p.waitForFunction(()=>document.querySelector('#recordBar').value>0)
@@ -105,6 +114,7 @@ await preview(async({p,tap,wait,shot})=>{
 },{phone:false,setup})
 
 await preview(async({p,tap,wait,shot})=>{
+ if(ink)await tap('#inkToggle')
  await tap('#findAtlas');await p.fill('#findInput','右侧列缺');await tap('#findOption0')
  await wait(790)
  await tap('#layerBtn');await tap('#shareLayer')
@@ -115,6 +125,6 @@ await preview(async({p,tap,wait,shot})=>{
  await p.locator('#posterView').evaluate(img=>img.decode())
  assert.equal(await qrPayload(p),await p.inputValue('#sceneURL'))
  await download(p,'card-wrist')
- await shot('card-small')
+ await shot(prefix+'card-small')
  assert(await p.evaluate(()=>{const d=document.querySelector('#sceneShare');return d.scrollWidth<=d.clientWidth+1}))
 },{phone:true,viewport:{width:320,height:568},init:()=>Object.defineProperty(window,'MediaRecorder',{value:undefined})})

@@ -1,3 +1,4 @@
+import {paintLandscape} from './inkLandscape.js'
 import {drawQr} from './localQr.js'
 import {parseScene} from './shareLink.js'
 import {channels} from './routes.js'
@@ -39,7 +40,6 @@ export function cardCopy(hash){
 
 const serif='"Songti SC","Noto Serif CJK SC","SimSun",serif'
 const sans='"PingFang SC","Microsoft YaHei",sans-serif'
-const teal='#86e5d4',gold='#ffd59a',white='#effaf8'
 export function createCard(lensFactory,item,link,width){
  const copy=cardCopy(item.hash)
  const canvas=document.createElement('canvas')
@@ -49,6 +49,10 @@ export function createCard(lensFactory,item,link,width){
  ctx.scale(scale,scale)
  const qr=drawQr(document.createElement('canvas'),link,Math.round(234*scale))
  const lens=lensFactory(width,Math.round(828*scale))
+ const ink=lens.useInk
+ const [paper,teal,gold,white,line]=ink?['#f8f3e6','#19594b','#a03621','#1b302d','#afa28a']:['#07161e','#86e5d4','#ffd59a','#effaf8','#45686a']
+ const landscape=ink?document.createElement('canvas'):null
+ if(ink)paintLandscape(landscape,1080/828)
  function text(line,x,y,size,color,limit,weight=500,font=sans){
    ctx.fillStyle=color
    ctx.font=weight+' '+size+'px '+font
@@ -68,7 +72,7 @@ export function createCard(lensFactory,item,link,width){
  function paint(progress=0,video=false){
    const angle=video ? .34*Math.sin(progress*2*Math.PI):0
    const model=lens.frame(angle)
-   ctx.fillStyle='#07161e'
+   ctx.fillStyle=paper
    ctx.fillRect(0,0,1080,1440)
    ctx.save()
    ctx.translate(66,34);ctx.scale(1.52,1.52)
@@ -76,24 +80,31 @@ export function createCard(lensFactory,item,link,width){
    ctx.stroke(new Path2D('M20 2C11 7 3 14 3 23a17 17 0 1 0 34 0C37 14 29 7 20 2Z M20 9c-4 5-11 12-10 17 1 5 5 8 10 8s9-3 10-8c1-5-6-12-10-17Z M20 33V17 M13 22l7 7 7-7'))
    ctx.restore()
    text('观络',144,82,47,white,123,600,serif)
-   stroke(268,46,268,86,'#477077')
+   stroke(268,46,268,86,ink?line:'#477077')
    text(copy.category,298,78,29,teal,368)
    text('待审科普',858,77,29,gold,170)
    text(copy.label,65,205,74,white,952,600,serif)
    ctx.save()
    ctx.translate(0,240)
    const glow=ctx.createRadialGradient(540,408,72,540,414,540)
-   glow.addColorStop(0,'#16424a');glow.addColorStop(1,'#07161e')
+   glow.addColorStop(0,ink?'#fffbed':'#16424a');glow.addColorStop(1,paper)
    ctx.fillStyle=glow;ctx.fillRect(0,0,1080,828)
-   ctx.lineWidth=1.4;ctx.strokeStyle='#347576'
-   ctx.stroke(orbit)
-   ctx.beginPath();ctx.arc(540,414,353,0,Math.PI*2);ctx.strokeStyle='#47878b49';ctx.stroke()
+   if(ink){
+     ctx.globalAlpha=.75
+     ctx.drawImage(landscape,0,0,1080,828)
+     ctx.beginPath();ctx.arc(777,142,44,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill()
+     ctx.globalAlpha=1
+   }else{
+     ctx.lineWidth=1.4;ctx.strokeStyle='#347576'
+     ctx.stroke(orbit)
+     ctx.beginPath();ctx.arc(540,414,353,0,Math.PI*2);ctx.strokeStyle='#47878b49';ctx.stroke()
+   }
    // WebGL's first row is the lower edge of the viewport.
    ctx.translate(0,828);ctx.scale(1,-1)
    ctx.drawImage(model,0,0,1080,828)
    ctx.restore()
-   stroke(64,240,1016,240,'#45686a')
-   stroke(64,1068,1016,1068,'#45686a')
+   stroke(64,240,1016,240,line)
+   stroke(64,1068,1016,1068,line)
    if(video){
      ctx.lineWidth=4;stroke(64,1068,64+952*progress,1068,teal);ctx.lineWidth=1
    }
@@ -105,9 +116,9 @@ export function createCard(lensFactory,item,link,width){
    ctx.imageSmoothingEnabled=false
    ctx.drawImage(qr,width-qrWidth-Math.round(64*scale),Math.round(1091*scale),qrWidth,qrWidth)
    ctx.restore()
-   text('模型及动画为科普示意，位置与内容待复核。请勿用于诊疗或针刺定位。',64,1334,24,'#f0cda1',955)
-   text('BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化、配准',64,1374,23,'#adbec5',955)
-   text('表面 MakeHuman  ·  经穴编号 GB/T 12346—2021  ·  creativecommons.org/licenses/by/4.0/',64,1411,23,'#adbec5',955)
+   text('模型及动画为科普示意，位置与内容待复核。请勿用于诊疗或针刺定位。',64,1334,24,ink?gold:'#f0cda1',955)
+   text('BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化、配准',64,1374,23,ink?'#485752':'#adbec5',955)
+   text('表面 MakeHuman  ·  经穴编号 GB/T 12346—2021  ·  creativecommons.org/licenses/by/4.0/',64,1411,23,ink?'#485752':'#adbec5',955)
  }
- return {canvas,paint,dispose(){lens.dispose();canvas.width=canvas.height=1}}
+ return {canvas,paint,dispose(){lens.dispose();if(landscape)landscape.width=landscape.height=0;canvas.width=canvas.height=1}}
 }

@@ -12,7 +12,8 @@ const groups={
  body:['pulseStudy','sideCuts','sideChange','vitals','detailAtlas','networkPairs','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
  story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
- site:['pwa-update','meshDemand','networkSite','pwa','site','mobile-site','living','depth','immersive'],
+ time:['day','clockComparison','terms','seasons','life','ink','inkExhibits','sceneMedia'],
+ site:['pwa-update','meshDemand','networkSite','timeSite','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']
 }
 const args=process.argv.slice(2)
@@ -54,6 +55,7 @@ for(const group of selected){
    for(const name of groups[group]){
      console.log('开始',group,name,id)
      const script=['tests/'+name+'.mjs']
+     if(group==='time'&&name==='sceneMedia')script.push('--ink')
      if(server&&name!=='pwa')script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
      const started=Date.now()
      const child=spawn(process.execPath,script,{env,stdio:'inherit',timeout:name==='film'?2400000:480000})

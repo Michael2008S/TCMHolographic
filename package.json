@@ -21,6 +21,7 @@
     "test:dictation": "npm run prepare:dictation && npm run prepare:semantic && node tests/sample.mjs",
     "test:classroom": "node tests/classroom.mjs",
     "test:ui": "node tests/browser.mjs",
+    "test:time": "node tests/preview-suite.mjs time",
     "prestart": "node tools/prepare-start.mjs",
     "start": "node tools/serve.mjs",
     "theme": "node tools/themes.mjs",

@@ -1,3 +1,4 @@
+import {modalInk} from './inkPass.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createWorld,mineralGrain} from './mountains.js'
@@ -161,7 +162,8 @@ export function landscape({voice,capture,restore,save}){
    }
    camera.updateProjectionMatrix()
    controls.update()
-   renderer.render(scene,camera)
+   if(viewer.wash)viewer.wash.draw(()=>renderer.render(scene,camera))
+   else renderer.render(scene,camera)
    frame=requestAnimationFrame(draw)
  }
  function snapshot(){
@@ -208,6 +210,7 @@ export function landscape({voice,capture,restore,save}){
  reduced.addEventListener('change',e=>{if(e.matches)play(false)})
  el.onclose=()=>{
    cancelAnimationFrame(frame)
+   if(viewer){viewer.wash?.dispose();viewer.wash=null}
    clearTimeout(hideSaved);$('landSaved').textContent='';ready=false
    tween=held=null
    stop();restore(savedView);savedView=null
@@ -222,6 +225,7 @@ export function landscape({voice,capture,restore,save}){
      try{
        if(!el.open)return
        viewer??=init()
+       viewer.wash=modalInk(viewer.renderer,true)
        select(saved?saved.id:spot,false)
        if(saved)resume(saved)
        ready=true;$('landSave').disabled=false
