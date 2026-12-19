@@ -272,6 +272,16 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #pocketAnswer .advisorEvidence summary{cursor:pointer;color:var(--jade);font-size:13px;padding:4px 0;min-height:0}
 #pocketAnswer .advisorEvidence small{display:block;line-height:1.7}
 #pocketAnswer .advisorCredit{display:block;color:#8fa9b4;font-size:11px;margin-top:8px}
+#content .advisorAnswer .asked{display:flex;align-items:center;gap:7px;color:var(--jade);font-size:13px;margin-bottom:8px;overflow-wrap:anywhere}
+#content .advisorMeta{font-size:12px;color:var(--jade);margin:0 0 10px}
+#content .advisorAnswer>p{color:#dfeef1;line-height:1.9;margin:0 0 8px;overflow-wrap:anywhere}
+#content .advisorAnswer>p.advisorLi{padding-left:13px;position:relative}
+#content .advisorAnswer>p.advisorLi:before{content:'';position:absolute;left:2px;top:.85em;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.65}
+#content .advisorAnswer .advisorEvidence{margin:10px 0;border-top:1px dashed #31515f;padding-top:8px}
+#content .advisorAnswer .advisorEvidence summary{cursor:pointer;color:var(--jade);font-size:13px;padding:3px 0}
+#content .advisorAnswer .advisorEvidence small{display:block;color:#93acb8;font-size:12px;line-height:1.7;margin:6px 0}
+#content .advisorAnswer .advisorCredit{display:block;color:#8fa9b4;font-size:11px;margin:10px 0 8px;line-height:1.6}
+#content .advisorPending{color:var(--muted);font-size:14px;line-height:1.8;padding:8px 0}
 #pocketAnswer .relationLine{display:block;border-left:2px solid #459987;padding-left:10px;margin:6px 0}
 #pocketStatus,#pocketRead{color:var(--amber);margin-top:7px}
 #pocketForm{position:sticky;bottom:0;padding-block:8px;background:#10202a}

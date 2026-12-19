@@ -448,6 +448,67 @@ function toast(text){
   clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=text
   toastTimer=setTimeout(()=>$('toast').hidden=true,2800)
 }
+const consultHistory=[]
+const consultCue=/怎么理解|如何理解|怎么看待|如何看待|怎么回事|怎么办|怎么调理|如何调理|怎么调养|如何调养|怎么改善|如何改善|怎么缓解|如何缓解|要注意什么|注意什么|有什么建议|有什么办法|是什么原因|为什么|属于哪|归哪|有什么作用|有什么功效|有哪些表现|是什么关系|有什么关系|能做什么|有什么特点/
+function paintConsultAnswer(q,data){
+  const ev=data.evidence||{}
+  const model=(data.configuredModel||'deepseek-v4.1-flash')
+  const paragraphs=String(data.reply||'').split(/\r?\n+/).map(line=>line.trim()).filter(Boolean).map(line=>{
+    const bullet=/^[-*•]\s*/.test(line)
+    const clean=line.replace(/^[-*•]\s*/,'').replace(/^#{1,6}\s*/,'').replace(/\*\*(.+?)\*\*/g,'$1')
+    return '<p'+(bullet?' class="advisorLi"':'')+'>'+esc(clean)+'</p>'
+  }).join('')
+  const anchors=(ev.anchors||[]).map(a=>esc(a.name)).join(' · ')
+  const edges=ev.edges||[]
+  const relations=edges.slice(0,10).map(edge=>'<div class="relation"><b>'+esc(edge.fromName)+'</b><span>'+esc(edge.relation)+'</span><b>'+esc(edge.toName)+'</b></div>').join('')
+  $('sectionName').textContent='顾问助手 · 图谱问答'
+  $('eyebrow').textContent='ADVISOR · '+esc(model)
+  $('subline').innerHTML='<i></i>图谱 BFS 检索 '+edges.length+' 条关系'
+  $('source').hidden=true
+  $('suggestions').innerHTML=''
+  $('content').innerHTML='<div class="advisorAnswer">'+
+    '<div class="asked">'+icon('sparkle',14)+esc(q)+'</div>'+
+    '<div class="advisorMeta">顾问助手 · '+esc(model)+' · 图谱 BFS 检索 '+edges.length+' 条关系</div>'+
+    paragraphs+
+    (anchors?'<small class="relationLine">图谱查阅：'+anchors+'</small>':'')+
+    (edges.length?'<details class="advisorEvidence"><summary>图谱查阅依据 · BFS 广度搜索 '+edges.length+' 条关系</summary><small>按资料原方向列出，路径不代表因果；全部条目仍待专业复核。</small>'+relations+'</details>':'')+
+    '<small class="advisorCredit">顾问助手 '+esc(model)+' 生成 · 仅供中医科普，不构成诊疗建议。</small>'+
+    '<div class="links"><button type="button" id="advisorOpenPocket">打开多轮问答</button>'+(ev.anchors?.[0]?'<button type="button" data-graph="'+esc(ev.anchors[0].id)+'">查看关系图</button>':'')+'</div>'+
+    '</div>'
+  const open=$('advisorOpenPocket')
+  if(open)open.onclick=()=>$('openPocket').click()
+  $('info').scrollTop=0
+}
+async function consultAnswer(q){
+  go('unknown',null,'L','')
+  const ticket=++generation
+  $('sectionName').textContent='顾问助手 · 图谱问答'
+  $('eyebrow').textContent='ADVISOR · deepseek-v4.1-flash'
+  $('subline').innerHTML='<i></i>正在检索图谱并组织回答'
+  $('source').hidden=true
+  $('suggestions').innerHTML=''
+  $('content').innerHTML='<p class="advisorPending" role="status">正在按图谱 BFS 检索关系，并请顾问助手回答…</p>'
+  $('info').scrollTop=0
+  try{
+    const response=await fetch('/consult',{method:'POST',cache:'no-store',redirect:'error',
+      headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
+      body:JSON.stringify({message:q,history:consultHistory.slice(-8),prior:null})})
+    if(!response.ok)throw Error('unavailable')
+    const data=await response.json()
+    if(ticket!==generation)return
+    consultHistory.push({role:'user',content:q},{role:'assistant',content:data.reply})
+    if(consultHistory.length>10)consultHistory.splice(0,consultHistory.length-10)
+    paintConsultAnswer(q,data)
+  }catch{
+    if(ticket!==generation)return
+    go('unknown',null,'L','')
+    const note=document.createElement('p')
+    note.className='note'
+    note.setAttribute('role','status')
+    note.textContent='顾问助手暂时不可用，已显示本机检索结果。'
+    $('content').prepend(note)
+  }
+}
 function clearSlice(){
   if(layers.slice||layers.plate){layers.slice=layers.plate=null;paintAnatomy();sync(true)}
 }
@@ -1227,6 +1288,8 @@ async function ask(raw,manual=false){
     if(ticket!==generation)return
     $('toast').hidden=true
   }
+  const cloud=document.body.dataset.planners?.split(',').includes('deepseek')
+  if(cloud&&!(hasModel&&$('ai').checked)&&(result.key==='unknown'||(consultCue.test(q)&&result.key!=='distribution')))return consultAnswer(q)
   if(result.key==='formula')return enterStudy('formula','jgt')
   go(result.key,result.point,result.side,q)
 }

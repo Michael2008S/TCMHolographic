@@ -100,9 +100,10 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   for(const block of String(text||'').split(/\r?\n+/)){
    const line=block.trim()
    if(!line)continue
+   const bullet=/^[-*•]\s*/.test(line)
    const clean=line.replace(/^[-*•]\s*/,'').replace(/^#{1,6}\s*/,'').replace(/\*\*(.+?)\*\*/g,'$1')
    const p=add(host,'p',clean)
-   if(/^[-*•]\s*/.test(line))p.className='replyLi'
+   if(bullet)p.className='replyLi'
   }
  }
  function renderCloudAnswer(host,data){
