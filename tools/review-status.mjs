@@ -1,20 +1,8 @@
-import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises'
+import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {build} from 'esbuild'
-import {createHash} from 'node:crypto'
-import {reviewCatalog} from './review-catalog.mjs'
-
-export async function contentDigest(){
-  const hash=createHash('sha256')
-  for(const dir of ['src','data','examples/hand-tour']){
-   for(const name of (await readdir(dir)).sort()){
-     hash.update(dir+'/'+name+'\0').update(await readFile(dir+'/'+name))
-   }
-  }
-  return hash.digest('hex')
-}
-const digest=await contentDigest()
-const record=JSON.parse(await readFile('docs/approvals.json','utf8'))
-export const report=reviewCatalog(record,digest)
+import {reviewSnapshot} from './review-snapshot.mjs'
+export {contentDigest} from './review-snapshot.mjs'
+export const report=await reviewSnapshot()
 const {approved,edges,missing,baseline,additional}=report
 const template=await readFile(new URL('./review-page.html',import.meta.url),'utf8')
 const script=(await build({entryPoints:['tools/review-client.mjs'],bundle:true,write:false,format:'iife',target:'es2021'})).outputFiles[0].text

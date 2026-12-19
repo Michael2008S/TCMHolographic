@@ -1,3 +1,8 @@
+import {glossary,dictionary} from '../src/dictionary.js'
+import {easySteps} from '../src/easyView.js'
+import {shotEvidence} from '../src/shotEvidence.js'
+import {title as shotTitle,cues} from '../src/storyboard.js'
+import {formulas,pathways} from '../src/study.js'
 import {edges,nodes,sources} from '../src/graph.js'
 import {course,book} from '../src/knowledge.js'
 import {lectures} from '../src/lectures.js'
@@ -131,6 +136,32 @@ export function reviewCatalog(record,digest){
  }
  if(walkGuide.length)extra('story/first-walk','跟我漫游','检查四步操作、插问回复、手骨叠加与示意声明。','medical spatial',['G72','R02','R03','R04','R05'],[bp],true,
    walkGuide.map(([name,text,action],i)=>['第 '+(i+1)+' 步 · '+name,text+'　【'+action+'】']))
+ glossary.forEach(([term,text],i)=>extra('glossary/'+i,term,text,'medical'))
+ for(const row of dictionary().filter(item=>item.group==='人体'))extra(row.key,row.name,row.note,'medical spatial',[],[bp])
+ easySteps.forEach((s,i)=>extra('simple/'+i,s.title,s.text,'medical spatial',[],
+   Array.isArray(s.subject)?[bp]:routeLinks,true,[['词条',s.term],['视图',[s.subject].flat().join(' · ')]]))
+ const shots=[{kind:'fork',id:'LU'}]
+ for(const route of Object.values(channels)){
+   shots.push({kind:'route',id:route.id})
+   for(const p of route.points)shots.push({kind:'point',id:p.id})
+ }
+ for(const id of new Set(['chest',...Object.values(channels).map(r=>r.organ).filter(Boolean)])){
+   shots.push({kind:'organ',id})
+   for(const axis of ['x','y','z'])shots.push({kind:'slice',id,axis})
+ }
+ for(const s of shots){
+   const refs=shotEvidence(s)
+   extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',[],
+     refs.filter(r=>r.url).map(r=>ref(r.label,r.url)),true,refs.map(r=>[r.type,r.label]))
+ }
+ for(const [id,f] of Object.entries(formulas))extra('formula/'+id,nodeName(id),f.edition,'medical rights',
+   edges.filter(e=>e.from===id&&e.relation==='组成含').map(e=>e.id),[f.source,...f.notes].map(k=>sources[k]),true,
+   f.groups.map(g=>['分组',g.ids.map(nodeName).join('、')]))
+ for(const [id,p] of Object.entries(pathways))extra('pathway/'+id,p.name,p.scope,'medical',
+   p.branches.flatMap(b=>b.refs),p.branches.map(b=>sources[b.source]),true,p.branches.map(b=>[b.cue,b.explain]))
+ extra('public/map','探索地图与兴趣','只根据自选兴趣轮换目录，不推断健康状态。核对位置去重、日历与备份。','medical spatial',[],[bp])
+ extra('public/position','画面空间理解','核对三维采样、颜色、镜头方向与剖面候选的限定说明。','medical spatial',[],[bp])
+ extra('public/share','分享与导出','核对直达场景、知识卡和视频的片尾依据、素材分发与待审说明。','rights medical spatial')
  const lookup=new Map(rows.map(r=>[r.key,r]))
  if(lookup.size!==rows.length)throw Error('重复复核编号')
  for(const row of rows)for(const id of row.refs)lookup.get('graph/'+id)?.uses.push(row.key)

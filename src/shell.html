@@ -106,7 +106,7 @@
     <section id="insight" hidden aria-live="polite"></section>
     <section id="sceneAnswer" aria-label="画面问答" aria-live="polite" hidden></section>
     <button id="backStudy" hidden></button>
-    <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="bodyRelation" hidden>三维网络 ↗</button><button id="source">查阅出处 <i data-icon="link"></i></button></div>
+    <div class="sectionHead"><h2><i data-icon="book"></i><span id="sectionName">经脉解读</span></h2><button id="bodyRelation" hidden>三维网络 ↗</button><button id="source" title="为什么这样展示">查阅出处 <i data-icon="link"></i></button></div>
     <div id="content" aria-live="polite"></div>
   </div>
   <section id="classroom" hidden>
@@ -205,9 +205,19 @@
   <p id="shareStatus" role="status"></p>
  </section>
 </dialog>
+<section id="easyView" aria-label="极简科普" hidden>
+  <div class="easyTop"><b id="easyCount"></b><button id="easyReset">回正</button><button id="easyExit">退出极简</button></div>
+  <article id="easyCard">
+    <small>拖动旋转 · 模型与讲解待复核</small>
+    <div aria-live="polite"><h2 id="easyTitle"></h2><p id="easyText"></p></div>
+    <div class="easyTools"><button id="easyListen">听讲解</button><button id="easyTerm"></button><button id="easyWhy">查出处</button></div>
+    <div class="easySteps"><button id="easyPrev">← 上一站</button><button id="easyNext"></button></div>
+  </article>
+</section>
 <dialog id="glossary" aria-labelledby="termsTitle">
  <div class="dialogHead"><h2 id="termsTitle">术语小辞典</h2><button aria-label="关闭小辞典" id="closeTerms">×</button></div>
- <dl></dl>
+ <div id="termFilters"><input id="termSearch" type="search" aria-label="查术语、别称或编号" placeholder="搜术语、别称或编号" maxlength="40"><select id="termGroup" aria-label="按类别筛选"></select></div>
+ <small id="termCount" role="status"></small><dl></dl><button id="moreTerms" hidden>再看 30 项</button>
 </dialog>
 <dialog id="displayIssue" aria-labelledby="issueTitle" aria-describedby="issueBody">
  <h2 id="issueTitle"></h2><p id="issueBody"></p>

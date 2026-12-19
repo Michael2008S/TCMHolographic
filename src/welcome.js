@@ -1,14 +1,7 @@
+import {bindDictionary} from './dictionary.js'
 const $=id=>document.getElementById(id)
 const preference='guanluo.viewMode.v1'
 const topics=[['anatomy','人体解剖'],['graph','知识图谱'],['formula','方剂配伍'],['pathways','症状推演']]
-const glossary=[
- ['经脉','传统理论中的循行路线。图中用彩线和光点标出阅读顺序，不代表可见的血管或神经。','all','看经脉路线'],
- ['穴位','图谱把传统穴名标在模型上。编号便于查找，位置待复核，不能用来指导针刺。','LU','看肺经上的穴名'],
- ['透视','调低体表的不透明度，就可以同时观察皮肤和内部结构。不同模型的相对位置是配准示意。','anatomy','看人体分层'],
- ['归经','这里记录中医文献怎样把药物与经脉联系起来。图中高亮只表示这一分类，不说明药物在人体内的去向。','herb','看归经示意'],
- ['病机','传统理论对现象之间联系的解释。图谱并列展示可能的推演路径，不能据此自行诊断。','pathways','看多条路径'],
- ['待审','条目、位置或演示尚未完成专业复核。进入专题可以查阅依据，原文、讲解和动画需分别理解。']
-]
 export function welcomePanel(regions,icon){
  return `<div class="welcome">
  <small>观络　/　身体地图</small>
@@ -24,7 +17,7 @@ export function welcomePanel(regions,icon){
  <div id="expertTopics" hidden>${topics.map(([id,name])=>`<button data-topic="${id}">${name}${icon('right',14)}</button>`).join('')}</div>
  <div class="miniDemos"><button id="handPreview" aria-label="30 秒短片，肺经为什么画到两指" aria-haspopup="dialog">${icon('play',13)}手部特写 · 30 秒</button>
  <button id="tourHome">${icon('play',13)}十二经巡览</button></div>
- <div class="homeChoices"><div role="group" aria-label="首页视图"><button data-mode="public" aria-pressed="true">大众</button><button data-mode="expert" aria-pressed="false">专业</button></div>
+ <div class="homeChoices"><div role="group" aria-label="首页视图"><button id="openEasy">极简</button><button data-mode="public" aria-pressed="true">大众</button><button data-mode="expert" aria-pressed="false">专业</button></div>
  <button id="terms" aria-haspopup="dialog">${icon('book',16)}术语小辞典</button></div>
  </div>`
 }
@@ -48,12 +41,8 @@ export function bindWelcome(){
      list.scrollIntoView({block:'nearest'})
    }
  })
- const dialog=$('glossary')
- dialog.querySelector('dl').innerHTML=glossary.map(([term,text,id,link])=>`<dt>${term}${id?`<button data-topic="${id}">${link} ↗</button>`:''}</dt><dd>${text}</dd>`).join('')
- $('terms').onclick=()=>{dialog.showModal();dialog.scrollTop=0}
- $('closeTerms').onclick=()=>dialog.close()
- for(const b of document.querySelectorAll('#expertTopics button,#glossary [data-topic]'))b.onclick=()=>{
-   if(dialog.open)dialog.close()
+ bindDictionary()
+ for(const b of document.querySelectorAll('#expertTopics button'))b.onclick=()=>{
    document.querySelector('#nav [data-go="'+b.dataset.topic+'"]')?.click()
  }
  document.addEventListener('click',e=>{if(list.open&&!list.contains(e.target))list.open=false})

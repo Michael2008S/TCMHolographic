@@ -35,6 +35,8 @@ import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
 import {projector} from './storyboard.js'
+import {sceneBasis,addReview,shotReviewKey} from './reviewPanel.js'
+import {setupEasy} from './easyView.js'
 import {topicBook} from './topicBook.js'
 import {renderShots} from './shotEvidence.js'
 import {setupPocket} from './pocket.js'
@@ -750,7 +752,7 @@ function go(key,idx=null,s='L',q='',frame=true){
   if(matchMedia('(max-width: 820px)').matches&&frame&&visual&&!walks.clock.changing&&!tutor.following)window.scrollTo(0,0)
 }
 function choose(i,s){
-  if(intro.active)return
+  if(intro.active||easy.active)return
   if(showcase.active)return turns.pick(points[i].id)
   go(route.id,i,s,'',false)
   if($('scale').textContent!=='100%'||$('viewSide').textContent!=='正面')visual?.focusPoint(i,s)
@@ -842,6 +844,18 @@ function dialog(title,html){
 $('close').onclick=()=>$('dialog').close()
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog'))$('dialog').close()})
 $('source').onclick=()=>{
+  showReferences()
+  const basis=sceneBasis({
+    action:card.action,key:card.key,route:route.id,point,selected:layers.selected,
+    topic:walks.almanac.snapshot(),minute:walks.clock.snapshot(),reading:walks.reader.snapshot(),
+    study:layers.plate?.study&&{id:layers.plate.study,side:layers.closeSide},
+    formula,path,caseId:layers.caseId,herb:card.action==='tropism'&&layers.herb,
+    edges:card.action==='graph'?graphView(graph).list:card.action==='tropism'?edges.filter(e=>e.from===layers.herb&&e.relation==='归经'):[],
+    simple:easy.index,symbol:layers.xray?.symbol,ink:appearance.enabled
+  })
+  addReview($('detail'),basis)
+}
+function showReferences(){
   if(['formula','pathways'].includes(card.action))return dialog('教学资料与出处',studyEvidence(card.action,card.action==='formula'?formula:path))
   if(card.action==='tropism')return dialog('归经与资料依据',graphEvidence(edges.filter(e=>e.from===layers.herb&&e.relation==='归经')))
   if(card.action==='graph')return dialog('关系依据',graphEvidence(graphView(graph).list))
@@ -1408,6 +1422,7 @@ $('projectTitle').onclick=()=>{
   dialog('逐镜讲稿与出处','<p>播放已暂停。展开各镜查阅资料或重新播放。语音读完后才会切换镜头。</p><div id="projectEvidence"></div>')
   const host=$('projectEvidence')
   renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)})
+  addReview($('detail'),{entries:[{id:shotReviewKey(steps[index]),name:'当前镜头 · '+(index+1)}]})
   host.children[index].scrollIntoView({block:'nearest'})
 }
 function runPlan(steps,sound=false,paused=false){
@@ -1418,6 +1433,28 @@ function runPlan(steps,sound=false,paused=false){
 const pocket=setupPocket({conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
+const easy=setupEasy({
+  enter(subject){
+    guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false
+    if(Array.isArray(subject))dissect([...subject])
+    else {
+      go(subject)
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(true)
+    }
+    requestAnimationFrame(()=>{if(easy.active)sync(true)})
+  },
+  why:()=>$('source').click(),
+  reset:()=>visual?.reset(),
+  exit:()=>{setPlaying(false);landing.home()},
+  speak:(text,callbacks)=>tutor.voice.speak(text,callbacks),quiet:()=>tutor.voice.stop()
+})
+window.addEventListener('guanluo:dictionary',e=>{
+  const {topic,place}=e.detail
+  easy.close()
+  if(topic)return document.querySelector('#nav [data-go="'+topic+'"]')?.click()
+  if(place?.startsWith('organ:'))return dissect([place.slice(6)])
+  if(place)openPlace(place)
+})
 const preview=handTour(()=>{
   generation++
   tutor.interrupt()
@@ -1548,6 +1585,7 @@ function restoreVisit(s,fromConversation=false){
   return true
 }
 function displayShared(s){
+  easy.close()
   guide.stop();showcase.stop();setPlaying(false);focusViewer(false)
   layers.xray=null
   layers.central=false
@@ -1680,11 +1718,11 @@ const readingMode=setupReadingMode(()=>{
   if(showcase.active)showcase.pause(true)
 })
 createScene(choose,(id,faceIndex)=>{
-  if(showcase.active)return
+  if(showcase.active||easy.active)return
   const topic=!layers.xray&&!layers.plate&&!layers.slice&&linkedTopicAt(layers.networkLabels,id,faceIndex,layers.closeSide)
   if(topic)return relationsNetwork(topic)
   dissect([id])
-},id=>go(id),pickPart).then(v=>{
+},id=>{if(!easy.active)go(id)},pickPart).then(v=>{
   visual=v
   v.setInk(appearance.enabled)
   intro.enable()

@@ -88,3 +88,63 @@
  #discover .regions{grid-template-columns:1fr;max-height:calc(100dvh - 184px)}
  #discover .regions button{width:100%}
 }
+
+.homeChoices>div #openEasy{font-size:inherit;border-right:1px solid var(--line);min-height:35px;padding-inline:11px;color:var(--amber)}
+.homeChoices>div [data-mode]{padding-inline:10px}
+@media(max-width:370px){.homeChoices>div :is(#openEasy,[data-mode]){padding-inline:7px}.homeChoices #terms{font-size:12px}}
+#termFilters{display:flex;gap:8px;padding:12px 20px;position:sticky;top:58px;background:var(--bg);z-index:1}
+#termFilters input,#termFilters select,.whyPanel :is(textarea,select){font:inherit;font-size:16px;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;padding:8px;min-height:43px}
+#termSearch{flex:1}
+#termCount,#moreTerms{margin:0 20px 12px}
+#glossary dd small{display:block;line-height:1.6;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+#glossary a,.whyPanel a{color:var(--jade)}
+#glossary dl dt{gap:8px}
+#glossary dt button{flex:none}
+#moreTerms{min-height:44px;padding:0 20px;color:var(--jade);border:1px solid var(--line);border-radius:14px}
+#detail .whyPanel{padding:14px 16px;border-radius:16px;border:1px solid #61b6ae55;background:#69a99812;margin:0 0 16px;line-height:1.65;overflow-wrap:anywhere}
+#detail .whyPanel h3{margin-top:0;color:var(--jade)}
+#detail .whyPanel p{font-size:14px;margin:8px 0}
+.whyPanel summary{cursor:pointer;padding:8px 0}
+.whyPanel ul{font:13px/1.8 ui-monospace,monospace;padding-left:18px}
+.whyPanel form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.whyPanel textarea{resize:vertical}
+.whyPanel small{font-size:13px;line-height:1.6}
+body.easyView{height:100dvh;overflow:hidden;--simple-head:calc(64px + env(safe-area-inset-top));--simple-side:clamp(340px,35vw,510px)}
+body.easyView :is(header,aside),body.easyView #viewer>:not(#surface,.gridBG,#inkPanorama,.rings),body.easyView #surface>:not(#atlas){display:none!important}
+body.easyView main{display:block;position:fixed;inset:var(--simple-head) var(--simple-side) 0 0;width:auto;height:auto;overflow:hidden}
+body.easyView #viewer{display:block;height:100%;width:100%;border:0;border-radius:0;inset:auto}
+body.easyView #surface{inset:0}
+#easyView{position:fixed;inset:0;pointer-events:none;z-index:6;background:none}
+#easyView>*{position:absolute;pointer-events:auto}
+#easyView .easyTop{top:0;left:0;right:0;display:flex;gap:10px;align-items:center;height:var(--simple-head);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 4vw 0}
+.easyTop b{margin-right:auto;font:600 18px var(--serif);color:var(--amber)}
+#easyView button{color:inherit;border:1px solid var(--line);border-radius:14px;min-height:45px;padding:7px 14px;font-size:16px;line-height:1.4;white-space:normal}
+#easyView button:hover{border-color:var(--jade)}
+#easyView button:disabled{opacity:.5}
+#easyView #easyCard{right:0;top:var(--simple-head);bottom:0;width:var(--simple-side);overflow:auto;display:flex;flex-direction:column;padding:clamp(20px,3vw,40px);gap:12px;background:linear-gradient(120deg,#53999313,transparent)}
+#easyCard>*{flex-shrink:0}
+#easyCard small{color:var(--jade);font-size:14px;margin-top:auto}
+#easyCard h2{font:600 clamp(25px,2.6vw,40px)/1.4 var(--serif);margin:0 0 12px;color:var(--amber)}
+#easyCard p{font-size:clamp(18px,1.7vw,23px);line-height:1.8;margin:0}
+#easyView .easyTools,#easyView .easySteps{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#easyView .easySteps{margin-bottom:auto;flex-wrap:nowrap}
+#easyView .easySteps button{flex:1;font-size:18px}
+#easyView #easyNext{background:var(--jade);color:var(--bg)}
+#easyView .easyTools button{flex:1 0 auto;font-size:15px;padding-inline:10px}
+@media(max-width:735px) and (orientation:portrait){
+ body.easyView{--simple-card:min(46dvh,355px);--simple-head:calc(56px + env(safe-area-inset-top))}
+ body.easyView main{inset:var(--simple-head) 0 var(--simple-card)}
+ #easyView #easyCard{top:auto;height:var(--simple-card);width:100%;padding:15px 16px max(14px,env(safe-area-inset-bottom));gap:5px;border-top:1px solid var(--line)}
+ #easyCard h2{margin-bottom:4px}
+ #easyCard p{line-height:1.55}
+ #easyView .easyTop{padding-inline:12px;gap:5px}
+ #easyView .easyTop button{padding-inline:9px;font-size:15px}
+ #easyView .easyTop b{font-size:16px}
+ #easyView .easyTools button{padding:5px 6px;font-size:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ body.easyView{--simple-head:50px;--simple-side:52vw}
+ #easyView #easyCard{padding:10px 14px;gap:5px}
+ #easyCard p{font-size:17px;line-height:1.5}
+ #easyView .easyTools button{font-size:14px;padding-inline:6px}
+}

@@ -15,13 +15,15 @@ const {items,item}=await checkedCatalog(index===-1?null:process.argv[index+1])
 const plugins=item?[{name:'theme-draft',setup(plugin){
   plugin.onLoad({filter:/[\\/]data[\\/]themes\.json$/},()=>({contents:JSON.stringify(items),loader:'json'}))
 }}]:[]
-if(formal)await import('./review-status.mjs')
+const {reviewSnapshot,publicIndex}=await import('./review-snapshot.mjs')
+const report=formal?(await import('./review-status.mjs')).report:await reviewSnapshot()
+const define={__PUBLIC_REVIEW__:JSON.stringify(item?null:publicIndex(report))}
 const read=p=>readFile(p,'utf8')
 for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin'],['paths','lung-meridian.glb']]){
  const {sha256}=JSON.parse(await read('data/'+description+'.json'))
  if(createHash('sha256').update(await readFile('data/'+file)).digest('hex')!==sha256)throw Error('数据版本不匹配 '+file)
 }
-const bundle=async plugins=>(await build({plugins,entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',minify:true,legalComments:'none'})).outputFiles[0].text
+const bundle=async plugins=>(await build({plugins,define,entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',minify:true,legalComments:'none'})).outputFiles[0].text
 const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac']
 const css=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
 const page=async js=>(await read('src/shell.html')).replace('/*CSS*/',()=>css).replace('<!--LICENSE-->','<!-- Three.js and qrcode-generator\nCopyright (c) 2009 Kazuhiko Arase (qrcode-generator)\n'+await read('node_modules/three/LICENSE')+' -->').replace('/*JS*/',()=>js.replace(/<\/script/gi,'<\\/script'))
