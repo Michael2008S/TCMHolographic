@@ -1,3 +1,4 @@
+import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
 import {rankFindings} from './precision-heat.js'
 import {inspect,surfaceIndex} from './precision.js'
@@ -39,8 +40,11 @@ if(!opts.export){
  const nearest=surfaceIndex(new Float32Array(decode(positions)),new Uint16Array(decode(indices)))
  const notes=Object.fromEntries(report.tasks.filter(t=>t.note?.surface).map(t=>[t.key,{proposed:{position:t.note.surface}}]))
  const edits=new Map(report.samples?.map(s=>[s.track+'/'+s.at,s]))
- report.precision=inspect(reviewTracks(report.anchors),report.anchors,notes,edits,nearest)
- report.plan=proposals(reviewTracks(report.anchors),report.anchors,notes,edits,nearest,report.precision)
+ const paths=reviewTracks(report.anchors)
+ report.precision=inspect(paths,report.anchors,notes,edits,nearest)
+ report.plan=proposals(paths,report.anchors,notes,edits,nearest,report.precision)
+ const original=opts.draft||opts.notes?inspect(paths,report.anchors,{},new Map(),nearest):report.precision
+ report.scores=scorecard(paths,quality(paths,original),quality(paths,report.precision),report.plan)
  if(opts.json)report.precision.hotspots=rankFindings(report.precision,report.anchors,notes)
 }
 if(opts.baseline){

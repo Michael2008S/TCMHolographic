@@ -1,3 +1,4 @@
+import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
 import {paintHeat,rankFindings} from './precision-heat.js'
 import {mountLayers} from './layer-view.js'
@@ -9,7 +10,7 @@ import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
 let proposed
-const {plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {scores,plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const locked=tasks.some(t=>t.category==='修改复审')
 if(locked){
  $('draft').hidden=true
@@ -37,7 +38,10 @@ $('records').onclick=()=>save({version:1,modelId,events},'records')
 $('notes').onclick=()=>save({modelId,notes},'notes')
 function dirty(){
  if(precision){$('autoPanel').hidden=true;proposed=null}
- if(precision)$('scan').textContent='有未检查的修改 · 重新检查'
+ if(precision){
+   $('scan').textContent='有未检查的修改 · 重新检查'
+   $('grade').textContent='草案已改变，以下为上次检查结果。'
+ }
 }
 function count(){
  $('count').textContent='共 '+events.length+' 条意见 · '+Object.keys(notes).length+' 条位置笔记 · '+edits.size+' 个采样点'
@@ -160,6 +164,19 @@ function getIndex(){
  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
  return nearest??=surfaceIndex(new Float32Array(decode(geometry.positions)),new Uint16Array(decode(geometry.indices)))
 }
+function renderScore({original,current,candidate,actual,projected}){
+ const describe=c=>'消除 '+c.cleared.length+'、新增 '+c.added.length+'、减轻 '+c.better.length+'、加重 '+c.worse.length
+ $('grade').textContent='原始 '+original.overall.score+' → 当前 '+current.overall.score+' → 候选 '+candidate.overall.score
+ $('changes').textContent='当前较原始 '+describe(actual)+'。候选较当前 '+describe(projected)+'。'
+ const warnings=[...actual.added,...actual.worse,...projected.added,...projected.worse]
+ $('regressions').textContent=warnings.length?'需关注 '+warnings.join('、'):'未发现新增或加重预警'
+ $('routeScores').replaceChildren(...[original.overall,...original.routes].map((a,i)=>{
+   const b=i?current.routes[i-1]:current.overall,c=i?candidate.routes[i-1]:candidate.overall
+   const row=document.createElement('tr')
+   for(const value of [a.route||'全身',a.score,b.score,c.score,[a.flags,b.flags,c.flags].join(' → ')])row.insertCell().textContent=value
+   return row
+ }))
+}
 function listPlan(next){
  proposed=next
  $('autoPanel').hidden=locked
@@ -180,11 +197,13 @@ function listPlan(next){
  $('saveAuto').onclick=()=>save({version:1,base,modelId,notes,samples:[...edits.values(),...groups.flatMap(g=>g.samples)]},'suggested')
 }
 if(precision){
+ renderScore(scores)
  listPlan(plan)
  fillFindings(precision)
  $('scan').onclick=()=>{
    const report=inspect(paths,anchors,notes,edits,getIndex())
    listPlan(proposals(paths,anchors,notes,edits,getIndex(),report))
+   renderScore(scorecard(paths,scores.original,quality(paths,report),proposed))
    fillFindings(report)
  }
 }

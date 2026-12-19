@@ -24,6 +24,12 @@ export async function workbench(report){
  <article id="precision" ${report.precision?'':'hidden'}>
  <h2>空间精度检查</h2><strong id="scanStats"></strong><p id="scanHelp"></p>
  <select id="findings" aria-label="空间预警"></select><button id="locate">定位预警</button><button id="scan">重新检查</button>
+ <h3>空间检查评分</h3>
+ <strong id="grade"></strong><p id="changes"></p>
+ <details><summary>逐经评分与预警变化</summary>
+ <div style="overflow:auto"><table style="width:100%;text-align:center"><thead><tr><th>经脉</th><th>原始</th><th>当前</th><th>候选</th><th>预警数（含镜像）</th></tr></thead><tbody id="routeScores"></tbody></table></div>
+ <p id="regressions"></p>
+ <p>100 分减去每千个固定采样点与镜像对的加权预警数，最低 0 分。每处按超限倍数计，最高 3 分。仅用于同模型的工程对比，不代表医学准确率。候选为全部方案加入后的预估。</p></details>
  <div id="autoPanel"><h3>自动修正候选</h3>
  <p id="autoSummary"></p><select id="autoList" aria-label="候选轨迹"></select>
  <button id="seeAuto">预览这条轨迹</button><button id="saveAuto">导出全部候选草案</button>

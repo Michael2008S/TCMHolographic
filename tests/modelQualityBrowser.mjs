@@ -8,6 +8,8 @@ try{
  page.on('pageerror',e=>errors.push(e))
  page.setDefaultTimeout(10000)
  await page.goto(pathToFileURL('.work/center.html').href)
+ const initial=await page.locator('#grade').innerText()
+ assert.equal(await page.locator('#routeScores tr').count(),15)
  await page.locator('#seeAuto').click()
  assert.match(await page.locator('#smoothSummary').innerText(),/自动候选/)
  await page.locator('#applySmooth').click()
@@ -15,5 +17,7 @@ try{
  assert.ok(await page.locator('#autoPanel').isHidden())
  await page.locator('#scan').click()
  assert.ok(await page.locator('#autoPanel').isVisible())
+ assert.notEqual(await page.locator('#grade').innerText(),initial)
+ assert.match(await page.locator('#grade').innerText(),/候选/)
  assert.deepEqual(errors,[])
 }finally{await browser.close()}
