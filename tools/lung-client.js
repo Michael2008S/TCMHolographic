@@ -1,3 +1,4 @@
+import {versionPanel} from './model-view.js'
 import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
 import {paintHeat,rankFindings} from './precision-heat.js'
@@ -10,7 +11,7 @@ import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
 let proposed
-const {scores,plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {versions,comparison,legacyBaseline,scores,plan,layers,precision,samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const locked=tasks.some(t=>t.category==='修改复审')
 if(locked){
  $('draft').hidden=true
@@ -197,6 +198,7 @@ function listPlan(next){
  $('saveAuto').onclick=()=>save({version:1,base,modelId,notes,samples:[...edits.values(),...groups.flatMap(g=>g.samples)]},'suggested')
 }
 if(precision){
+ versionPanel(versions,comparison,legacyBaseline)
  renderScore(scores)
  listPlan(plan)
  fillFindings(precision)

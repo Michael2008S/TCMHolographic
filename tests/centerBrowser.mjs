@@ -19,7 +19,7 @@ try{
  await page.locator('#scan').click({timeout:15000})
  await page.selectOption('#heatKind','穿模')
  await page.locator('#heatBody').click()
- const heat=page.locator('canvas')
+ const heat=page.locator('#stage canvas')
  assert.ok(await page.locator('#heatToggle').isChecked())
  const hot=await heat.screenshot()
  await page.locator('#heatToggle').uncheck()
@@ -36,7 +36,7 @@ try{
  assert.match(await page.locator('#mirrorValue').innerText(),/_L 镜像差/)
  await page.locator('#close').click()
  await open('LI20_R')
- const canvas=page.locator('canvas')
+ const canvas=page.locator('#stage canvas')
  await canvas.waitFor()
  const original=await canvas.screenshot()
  for(const id of ['bones','muscles']){

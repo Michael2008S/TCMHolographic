@@ -17,7 +17,7 @@ try{
    await row.locator('button').click()
  }
  await open('LU7_R')
- const canvas=page.locator('canvas')
+ const canvas=page.locator('#stage canvas')
  await canvas.waitFor()
  await page.locator('#pick').click()
  await canvas.click()

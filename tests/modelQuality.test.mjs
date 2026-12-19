@@ -32,3 +32,40 @@ test('固定分母、镜像只计一次、分数变化和局部退步可追溯',
  const clean=quality(reviewTracks(collect()),{...report.precision,issues:[],mirror:[]})
  assert.equal(clean.overall.score,100)
 })
+
+import {compareModels} from '../tools/model-versions.mjs'
+import {sha} from '../tools/atlas-anchors.mjs'
+test('整模对比区分原始快照、候选和资源变化',()=>{
+ const {snapshot,comparison}=report
+ assert.equal(comparison.body.before,13380)
+ assert.equal(comparison.tracks.length,report.plan.groups.length)
+ assert.equal(comparison.tracks.flatMap(t=>t.samples).length,report.plan.groups.flatMap(g=>g.samples).length)
+ assert.equal(Object.keys(snapshot.groups).length,40)
+ assert.equal(Object.keys(snapshot.points).length,671)
+ assert.equal(compareModels(snapshot,snapshot).tracks.length,0)
+ const {format,modelId,geometry,groups,tracks,points}=structuredClone(snapshot)
+ const xyz=Buffer.from(geometry.positions,'base64')
+ xyz.writeFloatLE(xyz.readFloatLE(0)+.003,0)
+ geometry.positions=xyz.toString('base64')
+ groups.spine='test'
+ const data={format,modelId,geometry,groups,tracks,points}
+ assert.throws(()=>compareModels(snapshot,{...snapshot,...data}))
+ const compared=compareModels(snapshot,{...snapshot,...data,id:sha(JSON.stringify(data))})
+ assert.equal(compared.body.moved,1)
+ assert.deepEqual(compared.groups,['spine'])
+})
+
+test('体表索引或轨迹结构改变时不计算误导性的位移或分差',()=>{
+ const a=report.snapshot
+ const {format,modelId,geometry,groups,tracks,points}=structuredClone(a)
+ const indices=Buffer.from(geometry.indices,'base64')
+ indices.writeUInt16LE((indices.readUInt16LE(0)+1)%100,0)
+ geometry.indices=indices.toString('base64')
+ tracks['LU-L'].line.pop()
+ const data={format,modelId,geometry,groups,tracks,points}
+ const result=compareModels(a,{...a,...data,id:sha(JSON.stringify(data))})
+ assert.equal(result.body.compatible,false)
+ assert.equal(result.body.maxMm,null)
+ assert.equal(result.tracks[0].state,'采样结构变化')
+ assert.equal(result.score,null)
+})

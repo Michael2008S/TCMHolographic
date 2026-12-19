@@ -1,3 +1,4 @@
+import {snapshot,compareModels} from './model-versions.mjs'
 import {quality,scorecard} from './precision-score.js'
 import {proposals} from './precision-proposals.js'
 import {rankFindings} from './precision-heat.js'
@@ -34,23 +35,40 @@ if(opts.edit){
 }
 if(opts.records)applyRecords(report.tasks,read(opts.records))
 if(opts.notes)applyNotes(report.tasks,report.anchors,read(opts.notes))
+let originalVersion,proposedVersion
 if(!opts.export){
  const {positions,indices}=bodyBuffers()
  const decode=s=>Uint8Array.from(Buffer.from(s,'base64')).buffer
  const nearest=surfaceIndex(new Float32Array(decode(positions)),new Uint16Array(decode(indices)))
- const notes=Object.fromEntries(report.tasks.filter(t=>t.note?.surface).map(t=>[t.key,{proposed:{position:t.note.surface}}]))
+ const notes=Object.fromEntries(report.tasks.filter(t=>t.note?.surface).map(t=>[t.key,{proposed:{position:t.note.surface,weights:t.note.weights,triangle:t.note.triangle}}]))
  const edits=new Map(report.samples?.map(s=>[s.track+'/'+s.at,s]))
  const paths=reviewTracks(report.anchors)
  report.precision=inspect(paths,report.anchors,notes,edits,nearest)
  report.plan=proposals(paths,report.anchors,notes,edits,nearest,report.precision)
  const original=opts.draft||opts.notes?inspect(paths,report.anchors,{},new Map(),nearest):report.precision
  report.scores=scorecard(paths,quality(paths,original),quality(paths,report.precision),report.plan)
+ originalVersion=snapshot(paths,report.anchors,{},new Map(),report.scores.original)
+ report.snapshot=snapshot(paths,report.anchors,notes,edits,report.scores.current)
+ const planned=new Map(edits)
+ for(const group of report.plan.groups)for(const s of group.samples)planned.set(s.track+'/'+s.at,s)
+ proposedVersion=snapshot(paths,report.anchors,notes,planned,report.scores.candidate)
  if(opts.json)report.precision.hotspots=rankFindings(report.precision,report.anchors,notes)
 }
 if(opts.baseline){
  const base=read(opts.baseline)
  if(base.scope!=='center')throw Error('请使用复核中心基线')
  report.diff=compare(report.tasks,base)
+ if(base.snapshot)originalVersion=base.snapshot
+ else if(!opts.export)report.legacyBaseline=true
+}
+if(!opts.export&&!opts.suggest){
+ const candidate=!opts.baseline&&!opts.draft&&!opts.notes
+ const target=candidate?proposedVersion:report.snapshot
+ report.comparison={...compareModels(originalVersion,target),candidate,external:!!opts.baseline&&!report.legacyBaseline}
+ if(!opts.json){
+   report.versions=[originalVersion,target]
+   delete report.snapshot
+ }
 }
 if(opts.suggest){
  const draft={modelId:report.modelId,base,version:1,notes:{},samples:report.plan.groups.flatMap(g=>g.samples)}
