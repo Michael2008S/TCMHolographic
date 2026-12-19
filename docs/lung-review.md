@@ -34,3 +34,7 @@ node tools/review.mjs --records .work/lung-records.json --notes .work/lung-notes
 ```
 
 本机已安装 Chrome 时可在生成 .work/lung.html 后运行 `node tests/lungWorkbench.mjs`。脚本使用隔离的离线浏览器，模拟记录不写入正式清单。
+
+## 统一工作台
+
+[专业复核中心](review-center.md)支持全身逐侧选点、路径编辑、修改前后对比和复审后的模型副本导出。

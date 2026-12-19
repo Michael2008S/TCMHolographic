@@ -6,7 +6,7 @@ import {applyRecords,applyNotes} from './atlas-records.mjs'
 import {compare} from './atlas-dashboard.mjs'
 import {workbench} from './lung-workbench.mjs'
 
-const {values:opts}=parseArgs({options:{draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
+const {values:opts}=parseArgs({options:{edit:{type:'boolean'},export:{type:'string'},draft:{type:'string'},json:{type:'boolean'},baseline:{type:'string'},notes:{type:'string'},records:{type:'string'}}})
 function generate(file){
  return JSON.parse(execFileSync(process.execPath,['tools/'+file+'.mjs','--json'],{maxBuffer:16*1024*1024}))
 }
@@ -22,6 +22,10 @@ for(const t of lung.tasks){
 report.base=base
 if(opts.draft&&opts.notes)throw Error('草案已包含位置笔记，请勿重复导入')
 if(opts.draft)attachDraft(report,read(opts.draft))
+if(opts.edit){
+ if(!opts.draft||opts.export||opts.records)throw Error('编辑模式需指定草案，并与复审和导出分开')
+ report.tasks=report.tasks.filter(t=>t.category!=='修改复审')
+}
 if(opts.records)applyRecords(report.tasks,read(opts.records))
 if(opts.notes)applyNotes(report.tasks,report.anchors,read(opts.notes))
 if(opts.baseline){
@@ -29,4 +33,7 @@ if(opts.baseline){
  if(base.scope!=='center')throw Error('请使用复核中心基线')
  report.diff=compare(report.tasks,base)
 }
-process.stdout.write(opts.json?JSON.stringify(report,null,2):await workbench(report))
+if(opts.export){
+ const {exportModel}=await import('./center-export.mjs')
+ exportModel(report,opts.export)
+}else process.stdout.write(opts.json?JSON.stringify(report,null,2):await workbench(report))

@@ -36,3 +36,50 @@ test('对照保留原线，交叉点使用实际侧别对应的显示偏移',()=
  assert.deepEqual(result[t.marks.at(-1).at],p.map((x,i)=>x+a.overlayOffset[i]))
  assert.deepEqual(t.line,old)
 })
+
+import {pointTasks} from '../tools/atlas-tasks.mjs'
+import {surfacePoint,sha} from '../tools/atlas-anchors.mjs'
+import {applyRecords} from '../tools/atlas-records.mjs'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {exportModel,packageModel} from '../tools/center-export.mjs'
+test('只有对应当前坐标的复审记录可生成隔离的模型副本',()=>{
+ const anchors=collect(),notes={}
+ for(const key of ['LU1_L','LI20_R']){
+   const anchor=anchors.find(a=>a.key===key)
+   const {triangle}=anchor,weights=[.3,.3,.4]
+   notes[key]={anchor,text:'仅测试',proposed:{surfaceNode:'Body',triangle,weights,position:surfacePoint(triangle,weights)}}
+ }
+ const input={version:1,modelId,base,notes,samples:[]}
+ const report={modelId,base,anchors,tasks:pointTasks(anchors)}
+ attachDraft(report,input)
+ assert.throws(()=>packageModel(report))
+ const events=report.tasks.filter(t=>t.category==='修改复审').map(({key,digest})=>({
+   key,digest,status:'通过',reviewer:'测试',opinion:'仅测试',basis:'测试数据',date:'2026-12-19'
+ }))
+ assert.equal(events.length,2)
+ applyRecords(report.tasks,{version:1,modelId,events})
+ const pack=packageModel(report),glb=pack['lung-meridian.glb']
+ const m=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12))),data=JSON.parse(pack['paths.json'])
+ assert.equal(glb.readUInt32LE(8),glb.length)
+ assert.deepEqual(m.nodes.find(n=>n.name==='LU1_L').extras.weights,[.3,.3,.4])
+ assert.deepEqual(m.nodes.find(n=>n.name==='LU_flow_L').translation,m.nodes.find(n=>n.name==='LU1_L').translation)
+ assert.deepEqual(data.routes[1].sides[0].marks.at(-1).weights,[.3,.3,.4])
+ assert.equal(data.sha256,sha(glb))
+ assert.ok(!pack['review-manifest.json'].includes('仅测试'))
+ const tmp=mkdtempSync(join(tmpdir(),'center-export-'))
+ try{
+   const dir=join(tmp,'model')
+   exportModel(report,dir)
+   assert.equal(sha(readFileSync(join(dir,'lung-meridian.glb'))),data.sha256)
+   assert.throws(()=>exportModel(report,dir),{code:'EEXIST'})
+ }finally{rmSync(tmp,{recursive:true,force:true})}
+ const p=notes.LU1_L.proposed
+ p.weights=[.2,.4,.4]
+ p.position=surfacePoint(p.triangle,p.weights)
+ const newer={modelId,base,anchors,tasks:pointTasks(anchors)}
+ attachDraft(newer,input)
+ applyRecords(newer.tasks,{version:1,modelId,events})
+ assert.throws(()=>packageModel(newer))
+})

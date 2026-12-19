@@ -5,6 +5,11 @@ import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
 const {samples=[],base,scope,geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const locked=tasks.some(t=>t.category==='修改复审')
+if(locked){
+ $('draft').hidden=true
+ $('count').before('当前为锁定复审版，筛选「修改复审」逐项记录。')
+}
 const events=tasks.flatMap(t=>t.history||[])
 const notes={}
 for(const a of anchors){
@@ -48,13 +53,13 @@ document.querySelectorAll('main details').forEach((row,i)=>{
  row.querySelector('summary').after(button)
  button.onclick=()=>{
    current=tasks[i];sample=null
-   anchor=anchors.find(a=>a.key===current.key)
+   anchor=anchors.find(a=>a.key===(current.point||current.key))
    $('heading').textContent=current.key+' · '+current.title
    $('criteria').textContent=current.check||'逐侧核对名称、位置、解剖标志及相邻连线。'
    $('result').textContent=''
    const id=current.key.split('/')[1]
    const card=cards[current.expected]||(['课程卡片','动态演示'].includes(current.category)?cards[id]:null)
-   const ids=anchor?[current.edge]:current.category==='知识关系'?[id]:card?.edges||[]
+   const ids=anchor?[current.edge||tasks.find(t=>t.key===anchor.key).edge]:current.category==='知识关系'?[id]:card?.edges||[]
    $('refs').replaceChildren()
    for(const edge of ids){
      const r=relations.find(x=>x.id===edge),source=r?.source||'STD'
@@ -175,7 +180,11 @@ function viewer(){
    sample={track:path.id,at,key:path.id+'/'+at,side:['CV','GV'].includes(path.route)?'M':null}
    old.visible=true
    old.position.fromArray(path.line[at])
-   $('pick').disabled=false
+   $('pick').disabled=locked
+   focusSample()
+   update()
+ }
+ function focusSample(){
    const v=new T.Vector3(),pos=geo.attributes.position
    let min=Infinity,closest=0
    for(let i=0;i<pos.count;i++){
@@ -183,7 +192,6 @@ function viewer(){
      if(d<min){min=d;closest=i}
    }
    pose(old.position,.24,v.fromBufferAttribute(geo.attributes.normal,closest).normalize())
-   update()
  }
  $('compare').onchange=update
  function update(){
@@ -192,7 +200,7 @@ function viewer(){
    next.visible=!!p&&$('compare').value!=='old'
    old.visible=!!(sample||anchor)&&$('compare').value!=='new'
    if(p)next.position.fromArray(p.position)
-   $('undo').disabled=!p
+   $('undo').disabled=!p||locked
    $('delta').textContent=p?'面 '+p.triangle+' · 偏差 '+(old.position.distanceTo(next.position)*1000).toFixed(3)+' 模型毫米':sample?'路径采样点 '+sample.at:anchor?'原面 '+anchor.triangle+' · '+anchor.surface.map(v=>v.toFixed(5)).join(', '):'审阅用示意，课程实际表现须在应用中复测。'
    count()
    render()
@@ -261,13 +269,13 @@ function viewer(){
    tick()
  }
  return {stop,show(key){
-   stop();pick(false);resize()
-   const route=anchor?.route||current.key.match(/^route-(.+)$/)?.[1]
+   stop();pick(false);resize();$('compare').value='both'
+   const route=anchor?.route||paths.find(t=>t.id===current.track)?.route||current.key.match(/^route-(.+)$/)?.[1]
    $('pathTools').hidden=!current.key.startsWith('route-')
    display(route||'LU')
    mode=route?'route':key.startsWith('branch')?'branch':key.startsWith('main')||anchor?'route':key
    $('play').disabled=!flows[mode]&&mode!=='route'
-   $('pick').disabled=!anchor||current.blocked
+   $('pick').disabled=locked||!anchor||current.blocked
    old.visible=!!anchor
    time=0
    for(const [k,v] of Object.entries(flows)){
@@ -283,7 +291,12 @@ function viewer(){
      $('track').replaceChildren(...tracks.map(t=>new Option(t.path.id,t.path.id)))
      $('track').onchange()
    }
-   if(anchor){old.position.fromArray(anchor.surface);const i=anchor.triangle*3
+   if(current.track){
+     const path=paths.find(t=>t.id===current.track)
+     sample={track:path.id,at:current.at,key:path.id+'/'+current.at}
+     old.position.fromArray(path.line[current.at])
+     focusSample()
+   }else if(anchor){old.position.fromArray(anchor.surface);const i=anchor.triangle*3
      const vs=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(geo.attributes.position,geo.index.getX(i+j)))
      pose(old.position,.19,new T.Triangle(...vs).getNormal(new T.Vector3()))}
    else if(!sample)$('reset').click()

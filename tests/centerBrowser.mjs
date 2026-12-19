@@ -60,5 +60,19 @@ try{
  await page.locator('#play').click()
  await page.setViewportSize({width:390,height:844})
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ const verify=execFileSync(process.execPath,['tools/review-center.mjs','--draft',file],{maxBuffer:12e6,encoding:'utf8'})
+ const review=await browser.newPage({offline:true})
+ review.setDefaultTimeout(5000)
+ review.on('pageerror',e=>errors.push(e))
+ await review.setContent(verify)
+ const revisions=review.locator('main details[data-group="修改复审"]')
+ assert.equal(await revisions.count(),2)
+ for(const row of await revisions.all()){
+   await row.locator('summary').click()
+   await row.locator('button').click()
+   assert.ok(await review.locator('#pick').isDisabled())
+   assert.match(await review.locator('#delta').innerText(),/偏差/)
+   await review.locator('#close').click()
+ }
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

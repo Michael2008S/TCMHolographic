@@ -29,3 +29,7 @@ node tools/atlas-review.mjs --html --records .work/records.json --baseline .work
 ```
 
 双击打开 review.html，按分类、状态、预警或变化筛选。展开查看摘要与历史。移除的任务列在顶部，未纳入当前进度。首次生成可以省略 --baseline。对比同模型、同格式的任务摘要与状态，不能识别全部渲染或设备差异。内容和状态变化可同时发生。修改记录后重新生成看板。
+
+## 统一工作台
+
+[专业复核中心](review-center.md)支持全身逐侧选点、路径编辑、修改前后对比和复审后的模型副本导出。

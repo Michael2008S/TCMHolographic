@@ -1,3 +1,4 @@
+import {task} from './atlas-tasks.mjs'
 import {reviewTracks,modelId,files,surfacePoint,distance,validateAnchor,sha} from './atlas-anchors.mjs'
 import {applyNotes} from './atlas-records.mjs'
 export function attachDraft(report,data){
@@ -14,14 +15,23 @@ export function attachDraft(report,data){
    if(!Array.isArray(s.position)||s.position.length!==3||!s.position.every(Number.isFinite)||distance(position,s.position)>.000004)throw Error('采样点坐标不符')
    if(['CV','GV'].includes(t.route)&&Math.abs(position[0])>.000004)throw Error('中线偏移')
    seen.add(key)
+   tasks.push(task({key:'revision/'+key,category:'修改复审',title:'路径 '+key,track:s.track,at:s.at,
+     check:'检查曲线衔接、体表及穿模。采样点移动 '+(1000*distance(position,t.line[s.at])).toFixed(3)+' 模型毫米。'},[base,s]))
  }
  for(const a of anchors){
    const note=tasks.find(t=>t.key===a.key)?.note
    if(note?.surface){
      if(a.method==='proxy')throw Error('缺模占位不能修订')
      validateAnchor({...a,triangle:note.triangle,weights:note.weights,position:note.surface,overlayOffset:[0,0,0]})
+     const proposal={triangle:note.triangle,weights:note.weights,surface:note.surface}
+     tasks.push(task({key:'revision/'+a.key,category:'修改复审',point:a.key,proposal,title:a.name+' · '+a.key,
+       check:'核对资料、侧别及相邻路径。体表移动 '+note.mm.toFixed(3)+' 模型毫米。'},[base,a,proposal]))
    }
  }
+ // Neighbouring edits also affect the curve being reviewed.
+ const revisions=tasks.filter(t=>t.category==='修改复审')
+ const snapshot=sha(JSON.stringify(revisions.map(t=>[t.key,t.digest]).sort(([a],[b])=>a<b?-1:a>b?1:0)))
+ for(const t of revisions)t.digest=sha(t.digest+snapshot)
  report.samples=data.samples
 }
 export const base=sha(files['lung-meridian.glb']+files['paths.json'])
