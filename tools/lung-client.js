@@ -182,7 +182,7 @@ function listPlan(next){
  proposed=next
  $('autoPanel').hidden=locked
  const {groups,after,manual}=next
- $('autoSummary').textContent=groups.length+' 条轨迹 · '+groups.flatMap(g=>g.samples).length+' 个候选点 · 预计剩余 '+after.issues.length+' 处预警。导出包含当前草案，未经复审不会更新模型。'
+ $('autoSummary').textContent=groups.length+' 条轨迹 · 固定穴位调整 '+next.bends.length+' 个相邻点 · '+groups.flatMap(g=>g.samples).length+' 个候选点 · 预计剩余 '+after.issues.length+' 处预警。导出包含当前草案，未经复审不会更新模型。'
  $('autoList').replaceChildren(...groups.map((g,i)=>new Option(g.track+' · 减少 '+g.fixed+' 处',i)))
  $('skipped').replaceChildren(...manual.map(f=>{
    const li=document.createElement('li')

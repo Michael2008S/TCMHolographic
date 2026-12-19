@@ -69,3 +69,24 @@ test('体表索引或轨迹结构改变时不计算误导性的位移或分差',
  assert.equal(result.tracks[0].state,'采样结构变化')
  assert.equal(result.score,null)
 })
+
+import {revisedLine} from '../tools/center-line.js'
+import {bendCandidates} from '../tools/precision-curves.js'
+test('固定全部穴位和端点，曲线修正不重复、不覆盖已有采样点',()=>{
+ const anchors=collect(),paths=reviewTracks(anchors)
+ const {plan,precision}=report
+ assert.ok(plan.bends.length>0)
+ assert.ok(plan.after.issues.filter(f=>f.kind==='急弯').length<precision.issues.filter(f=>f.kind==='急弯').length)
+ const samples=plan.groups.flatMap(g=>g.samples)
+ const edits=new Map(samples.map(s=>[s.track+'/'+s.at,s]))
+ assert.equal(edits.size,samples.length)
+ for(const path of paths){
+   const points=revisedLine(path,anchors,{},edits)
+   for(const at of [0,path.line.length-1,...path.marks.map(m=>m.at)])assert.deepEqual(points[at],path.line[at])
+   for(const [i,p] of points.entries())assert.ok(Math.hypot(...p.map((n,j)=>n-path.line[i][j]))<=.006001)
+ }
+ const f=precision.issues.find(f=>f.kind==='急弯')
+ const path=paths.find(p=>p.id===f.track)
+ const locked=new Map([-1,1].map(d=>[path.id+'/'+(f.at+d),{}]))
+ assert.deepEqual(bendCandidates(path,path.line,f.at,locked,()=>assert.fail(),[f]),[])
+})

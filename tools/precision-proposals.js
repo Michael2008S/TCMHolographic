@@ -1,5 +1,6 @@
+import {refine} from './precision-curves.js'
 import {Vector3} from 'three'
-import {scanTrack,inspect} from './precision.js'
+import {scanTrack} from './precision.js'
 import {revisedLine,samplePosition} from './center-line.js'
 
 const key=f=>[f.track,f.at,f.kind].join('/')
@@ -66,6 +67,18 @@ export function proposals(paths,anchors,notes,edits,nearest,baseline){
    }else for(const s of samples)all.delete(path.id+'/'+s.at)
    for(const f of pending)if(!fixed.includes(f))manual.push({...f,reason:'位移或复测约束未满足'})
  }
- const after=inspect(paths,anchors,notes,all,nearest)
- return {groups,manual,after}
+ const {after,bends}=refine(paths,anchors,notes,all,nearest)
+ for(const path of paths){
+   const updates=bends.map(k=>all.get(k)).filter(s=>s.track===path.id)
+   if(!updates.length)continue
+   let group=groups.find(g=>g.track===path.id)
+   if(!group){
+     group={track:path.id,route:path.route,samples:[]}
+     groups.push(group)
+   }
+   group.samples.push(...updates)
+   group.fixed=baseline.issues.filter(f=>f.track===path.id).length-after.issues.filter(f=>f.track===path.id).length
+ }
+ const remaining=new Set(after.issues.map(key))
+ return {groups,manual:manual.filter(f=>remaining.has(key(f))),after,bends}
 }
