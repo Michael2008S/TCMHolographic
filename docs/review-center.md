@@ -103,3 +103,29 @@ node tools/review-center.mjs --baseline .work/original.json --draft .work/center
 执行 `npm run check:model` 检查当前原始模型及重新生成的候选。GitHub Actions 的三平台源码检查也调用该命令。测试基线为 tests/model-baseline.json。检查项包括模型与资源指纹、轨迹采样与穴位绑定、原始和候选逐项预警、加密区段、位移上限、重复点以及缺模保护。已登记的预警仍须人工核对。新增或加重预警会使检查失败，其他位置的改善不能抵消。
 
 确需更新底图或接受新基线时，先保存旧顶点快照并审查版本差异。用 `node tools/check-model.mjs --print-baseline > .work/proposed-baseline.json` 生成待审副本，对照原基线确认变化后再单独更新。检查命令不自动写回基线，也不变更发布授权。
+
+## 局部模型与三维标志
+
+在应用中选择 GV26、GV27、GV28 或 CV24，点击「查看口腔分层」。可旋转、缩放并分层查看口唇、牙龈、牙列及口腔内部。督脉口唇段只调整两处非穴位显示采样，保留穴位坐标。局部口腔为独立示意，尚未和全身模型配准。GV28 仍在口唇代标，不能据此解除缺模保护。
+
+复核中心还可查看左右耳廓、手指、足趾和踝部。打开线框检查局部细分，细分只提高显示平滑度。取点仍以原始网格为准。在复核中心选择图层和三角面，填写标志名称和依据后保存。用面号与重心坐标重新定位，编辑或删除前先导出 JSON 备份。合并导入时须核对模型和网格版本。
+
+选中穴位后，可关联骨性标志，或用两个标志指定肌腱参照线并记录依据。查看连线及最近距离时，需核对端点和所在层。人工连线仅供对照，无法代表实际分割出的肌腱。
+
+## 本地模型版本与回滚
+
+在项目根目录运行以下命令。候选草稿和复审记录使用实际导出路径。版本库位于 `.work/model-history/`，请另行备份，清理工作目录前尤其要注意。
+
+```sh
+node tools/history-cli.mjs original
+node tools/history-cli.mjs candidate .work/refined-draft.json
+node tools/history-cli.mjs list
+node tools/history-cli.mjs verify
+node tools/history-cli.mjs render > .work/selected-model.html
+```
+
+从列表复制完整版本 ID。用 `node tools/history-cli.mjs review 候选ID .work/center-records.json` 核验复审记录。每项变更都须有与当前候选匹配的通过记录、依据、复核人及日期。记录校验无法认证复核人的真实身份或资质。
+
+- 用 `node tools/history-cli.mjs activate 版本ID` 选择原始版或通过校验的复审版。待审候选仅可预览，可在 render 或 verify 后指定版本 ID。
+- 用 `node tools/history-cli.mjs rollback` 回到此前选择，随后再运行 verify 和 list 核对结果。
+- 用 `node tools/history-cli.mjs restore .work/restored-model` 导出选中版本到尚不存在的新目录。切换和回滚仅作用于本地版本库，不覆盖项目数据，也不会自动构建或发布应用。
