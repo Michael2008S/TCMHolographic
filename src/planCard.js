@@ -15,7 +15,7 @@ export function planCard(add,box,base,play){
  const draw=()=>{
    label.textContent='逐镜讲稿与出处 · 约 '+steps.reduce((n,s)=>n+shotSeconds(s),0)+' 秒'
    renderShots(list,steps)
-   preview.textContent=steps.map(s=>[title(s),camera[s.axis||s.view],s.seconds&&s.seconds+'秒'].filter(Boolean).join(' ')).join(' → ')
+   preview.textContent=steps.map(s=>[title(s),s.kind!=='part'&&camera[s.axis||s.view],s.seconds&&s.seconds+'秒'].filter(Boolean).join(' ')).join(' → ')
  }
  draw()
  const launch=add(box,'button','播放三维演示',()=>play(steps))

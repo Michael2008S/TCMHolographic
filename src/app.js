@@ -36,6 +36,7 @@ import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
 import {setupTurns} from './interlude.js'
+import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {projector} from './storyboard.js'
@@ -1383,8 +1384,12 @@ const showcase=projector({
      focusViewer(true)
      layers.xray=null
      const {kind,id}=step,pair=relationFor(step)
-     const detail=detailFor(step)
-     if(detail){
+     const detail=detailFor(step),timePage=timeFor(step)
+     if(timePage||kind==='part'){
+       layers.mix=false
+       dissect(timePage?[...timePage.ids]:[id])
+       if(step.view)visual.portrait(step.view)
+     }else if(detail){
        if(card.action!=='anatomy'||layers.plate?.study!==detail.study)dissect([...studies[detail.study].ids])
        openStudy(detail.study,detail.side,detail.focus,detail.solo)
      }else if(pair){
@@ -1471,6 +1476,13 @@ $('projectTitle').onclick=()=>{
   const host=$('projectEvidence')
   renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)})
   for(const [i,step] of steps.entries()){
+    const topic=timeFor(step)
+    if(topic){
+      const open=document.createElement('button')
+      open.textContent='查看专题 · '+topic.label
+      open.onclick=()=>{$('dialog').close();showcase.stop();walks.almanac.restore(topic)}
+      host.children[i].append(open)
+    }
     const pair=relationFor(step)
     if(!pair)continue
     const link=document.createElement('button')

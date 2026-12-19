@@ -1,3 +1,4 @@
+import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
@@ -75,15 +76,19 @@ export function lecturePlan(raw,state){
  const subjectText=(make?.[1]||tell?.[1]).replace(/^的?(?:关于|有关)?/,'')
  const linked=relation.test(subjectText)
  const text=subjectText.replace(relation,'').replace(/(?:的区别|的走向|的路线|的循行|的结构)$/,'')
+ const timePage=!linked&&timeTarget(text,state)
  const detail=!linked&&detailTarget(text,state)
- if(!make&&!duration&&!linked&&!detail&&!sidedTarget(text)&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q))return []
- const single=detail||!linked&&subject(text,state)
- const parts=single?[single]:text.split(/与|和|及|跟/).map(word=>subject(word,state))
+ const n=Math.min(6,Math.floor(total/5))
+ if(!make&&!duration&&!linked&&!timePage&&!detail&&!sidedTarget(text)&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q))return []
+ const single=timePage||detail||!linked&&subject(text,state)
+ const part=!single&&!linked&&partTarget(text,state)
+ const parts=single||part?[single||part]:text.split(/与|和|及|跟/).map(word=>subject(word,state))
  if(parts.length>2||parts.some(p=>!p))return []
  let list
- const n=Math.min(6,Math.floor(total/5))
  if(linked)list=pairScript(parts,n,subjectText.match(/表里|相生|相克/)?.[0])
+ else if(timePage)list=topicScript(timePage,n)
  else if(detail)list=detailScript(detail)
+ else if(part)list=partScript(part)
  else if(single)list=script(single)
  else list=parts.flatMap(p=>script(p).slice(0,3))
  if(!linked&&n<6&&parts.length===2)list=[...list.slice(0,Math.ceil(n/2)),...list.slice(3,3+Math.floor(n/2))]

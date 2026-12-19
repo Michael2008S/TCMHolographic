@@ -1,4 +1,5 @@
 import {channels,routeSide} from './routes.js'
+import {topicShots} from './topicShots.js'
 import {detailShots} from './detailShots.js'
 import {relationShots} from './relationShots.js'
 import {nodes} from './graph.js'
@@ -12,6 +13,10 @@ function register(kind,id,sides=[]){
  for(const item of [{kind,id},...sides.map(side=>({kind,id,side}))])vocabulary.set(shotKey(item),item)
 }
 register('fork','LU',['L','R'])
+for(const {kind,id} of topicShots){
+ register(kind,id)
+ if(kind==='part')register('slice',id)
+}
 for(const {kind,id} of detailShots)register(kind,id,id.startsWith('wrist.')?['L','R']:[])
 for(const id of relationShots.keys())for(const kind of ['relation','recap'])register(kind,id)
 for(const id of ['chest',...Object.values(channels).map(r=>r.organ).filter(Boolean)]){
@@ -67,7 +72,7 @@ function validate(keys,shots,maxSeconds){
    if(!Number.isInteger(seconds)||seconds<4||seconds>maxSeconds||
       !['auto','front','rear','side'].includes(view)||!['x','y','z'].includes(axis))throw Error('camera')
    const step=choices[index]
-   return {...step,seconds,...(step.kind==='slice'?{axis}:step.kind==='organ'&&view!=='auto'?{view}:{})}
+   return {...step,seconds,...(step.kind==='slice'?{axis}:['organ','part'].includes(step.kind)&&view!=='auto'?{view}:{})}
  })
  if(expected!==keys.length)throw Error('missing')
  return plan

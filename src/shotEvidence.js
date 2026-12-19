@@ -1,3 +1,4 @@
+import {timeFor,topicInfo} from './topicShots.js'
 import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {channels} from './routes.js'
@@ -29,7 +30,12 @@ export function shotEvidence({kind,id,side}){
  const refs=[]
  const pair=relationFor({kind,id})
  const detail=detailFor({kind,id,side})
- if(detail){
+ const topic=timeFor({kind,id})
+ if(topic){
+   const [label,url]=topicInfo(topic).source
+   refs.push({type:'专题资料',label,url},...modelReferences(topic.ids))
+ }else if(kind==='part')refs.push(...modelReferences(id==='lungs'?['lungs','airway']:[id]))
+ else if(detail){
    const {part,label}=detail
    if(part.id==='lungs')refs.push(...modelReferences(['lungs','airway']))
    else refs.push({type:'现代解剖',label:label+' · BodyParts3D 4.0 · '+(part.parent||part.items[0].fma)+' · '+part.items.length+' 个来源部件，配准待复核。',url:anatomyURL})

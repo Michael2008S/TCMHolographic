@@ -70,7 +70,7 @@ function unpack(parts){
  }
  if(kind==='shot'&&len===5&&number(c,1000)){
    const side=['L','R','M'].includes(b)?b:undefined
-   const [step]=checkedPlan([shotKey({kind:key,id:a,side})],[{index:0,seconds:6,view:key==='organ'?b:'auto',axis:key==='slice'?b:'z'}])
+   const [step]=checkedPlan([shotKey({kind:key,id:a,side})],[{index:0,seconds:6,view:['organ','part'].includes(key)?b:'auto',axis:key==='slice'?b:'z'}])
    if((step.axis||step.view||step.side||'auto')!==b)return
    return {kind,steps:[step],index:0,t:c/1000,extra:[],label:'单镜 · '+title(step)}
  }

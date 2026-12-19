@@ -103,7 +103,7 @@ export function setupCreator({dialog,play,extensions}){
        button(controls,'删除','remove',()=>{items.splice(i,1);draw()}).disabled=items.length===1
        const seconds=options(controls,Array.from({length:17},(_,j)=>[j+4,(j+4)+' 秒']),s.seconds,n=>{s.seconds=+n;changed()})
        seconds.dataset.edit='seconds';seconds.setAttribute('aria-label','第 '+(i+1)+' 镜时长')
-       if(step.kind==='organ'){
+       if(['organ','part'].includes(step.kind)){
          options(controls,[['auto','自动'],['front','正面'],['rear','背面'],['side','侧面']],s.view||'auto',v=>{s.view=v;changed()}).setAttribute('aria-label','机位')
        }else if(step.kind==='slice'){
          options(controls,[['x','矢状'],['y','横断'],['z','冠状']],s.axis||'z',v=>{s.axis=v;changed()}).setAttribute('aria-label','切面')

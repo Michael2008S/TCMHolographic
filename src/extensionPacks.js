@@ -26,7 +26,7 @@ function stepList(list){
  for(const s of list){
    fields(s,['key','seconds','view','axis','note'],['key','seconds'])
    must(typeof s.key==='string'&&(!Object.hasOwn(s,'note')||safe(s.note,100)),'请检查镜头编号和作者说明')
-   must(!Object.hasOwn(s,'view')||s.key.startsWith('organ:'),'只有器官可以指定观察方向')
+   must(!Object.hasOwn(s,'view')||/^(organ|part):/.test(s.key),'只有器官或结构可以指定观察方向')
    must(!Object.hasOwn(s,'axis')||s.key.startsWith('slice:'),'只有剖面可以指定切入方向')
  }
  const keys=list.map(s=>s.key)

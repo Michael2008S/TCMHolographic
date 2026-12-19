@@ -1,3 +1,4 @@
+import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
 import {lecturePlan} from './lecture.js'
 import {clueIntent,clueReply} from './visibleClues.js'
@@ -53,6 +54,7 @@ export function sceneIntent(raw,allowSelect=true){
    if(location)return {op:'locate',...location}
    if(labels.has(target))return {op:'select',id:labels.get(target)}
    const local=target||q.match(/^(.+?)(?:在哪里|在哪儿)$/)?.[1]
+   if(local&&timeTarget(local))return {op:'timePage',target:timeTarget(local)}
    if(local&&detailTarget(local))return {op:'local',name:local}
  }
  return null
@@ -87,6 +89,10 @@ export function sceneReply(intent,s,spatial,anchor){
    if(!intent.ids.every(id=>entries.has(id)))return unclear()
    const [a,b]=intent.ids.map(id=>entries.get(id).label)
    return say('已叠加'+a+'和'+b+'。'+a+'是接下来的参照结构。',anatomySource,[a+'和'+b+'哪个更靠前','它旁边是什么','回到刚才'],{...select(intent.ids),anchor:intent.ids[0]})
+ }
+ if(intent.op==='timePage'){
+   const target=intent.target,info=topicInfo(target)
+   return say(info.intro+info.limit,info.source[0],['用一分钟讲解当前画面','回到刚才'],{type:'topic',target})
  }
  if(intent.op==='local'){
    const target=detailTarget(intent.name,s)
