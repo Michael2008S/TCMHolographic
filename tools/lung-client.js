@@ -3,7 +3,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
 
 const $=id=>document.getElementById(id)
-const {geometry,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
+const {geometry,tracks:paths,anchors,tasks,modelId,relations,sources,cards}=JSON.parse($('payload').textContent)
 const events=tasks.flatMap(t=>t.history||[])
 const notes={}
 for(const a of anchors){
@@ -28,8 +28,8 @@ count()
 form.onsubmit=e=>{
  e.preventDefault()
  const data=Object.fromEntries(new FormData(form))
- if(!data.reviewer.trim()||!data.opinion.trim()||data.status==='通过'&&!data.basis.trim()){
-   $('result').textContent='请填代号和意见，通过须填写依据'
+ if(!data.reviewer.trim()||!data.opinion.trim()||data.status==='通过'&&(!data.basis.trim()||current.blocked)){
+   $('result').textContent='请填代号和意见，通过须填写依据，占位不能通过'
    return
  }
  events.push({...data,key:current.key,digest:current.digest})
@@ -50,7 +50,7 @@ document.querySelectorAll('main details').forEach((row,i)=>{
    $('result').textContent=''
    const id=current.key.split('/')[1]
    const card=cards[current.expected]||(['课程卡片','动态演示'].includes(current.category)?cards[id]:null)
-   const ids=anchor?[anchor.edge]:current.category==='知识关系'?[id]:card?.edges||[]
+   const ids=anchor?[current.edge]:current.category==='知识关系'?[id]:card?.edges||[]
    $('refs').replaceChildren()
    for(const edge of ids){
      const r=relations.find(x=>x.id===edge),source=r?.source||'STD'
@@ -104,12 +104,20 @@ function viewer(){
    return m
  }
  const old=dot(0xff873d,.004),next=dot(0x00ffd2,.003)
- const tracks=['L','R'].map(side=>{
-   const curve=new T.CatmullRomCurve3(anchors.filter(a=>a.side===side).map(a=>new T.Vector3(...a.position)))
-   const line=new T.Mesh(new T.TubeGeometry(curve,130,.0016,6,false),new T.MeshBasicMaterial({color:0xf6df7f}))
-   scene.add(line)
-   return {curve,line,cursor:dot(0xfff9ce,.005)}
- })
+ const tracks=[]
+ function display(route){
+   for(const t of tracks){
+     scene.remove(t.line,t.cursor)
+     for(const m of [t.line,t.cursor]){m.geometry.dispose();m.material.dispose()}
+   }
+   tracks.length=0
+   for(const path of paths.filter(t=>t.route===route)){
+     const curve=new T.CatmullRomCurve3(path.line.map(p=>new T.Vector3(...p)))
+     const line=new T.Mesh(new T.TubeGeometry(curve,Math.max(100,path.line.length*2),.0016,6,false),new T.MeshBasicMaterial({color:0xf6df7f}))
+     scene.add(line)
+     tracks.push({path,curve,line,cursor:dot(0xfff9ce,.005)})
+   }
+ }
  const tex=spriteTexture(),flows={}
  for(const key of ['branch','spread','sink','reverse']){
    flows[key]=flow(key,tex,body)
@@ -117,9 +125,9 @@ function viewer(){
  }
  let mode,playing=false,picking=false,drag=null,frame,time=0
  function render(){renderer.render(scene,camera)}
- function pose(center,d){
+ function pose(center,d,dir=new T.Vector3(0,0,1)){
    controls.target.copy(center)
-   camera.position.copy(center).add(new T.Vector3(0,0,d))
+   camera.position.copy(center).addScaledVector(dir,d)
    controls.update()
    render()
  }
@@ -160,12 +168,18 @@ function viewer(){
    const b=canvas.getBoundingClientRect()
    ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
    const hit=ray.intersectObject(body,false)[0]
-   if(!hit||hit.point.x*(anchor.side==='L'?1:-1)<=0){
+   if(!hit||(anchor.side==='M'?Math.abs(hit.point.x)>.012:hit.point.x*(anchor.side==='L'?1:-1)<=0)){
      $('delta').textContent='请在所选标记同侧的体表上选点。原候选保持不变。'
      return
    }
    const {a,b:j,c}=hit.face
    const tri=new T.Triangle(...[a,j,c].map(i=>new T.Vector3().fromBufferAttribute(geo.attributes.position,i)))
+   if(anchor.side==='M'){
+     const verts=[tri.a,tri.b,tri.c].filter(v=>Math.abs(v.x)<.000004)
+     if(!verts.length){$('delta').textContent='请靠近中线网格边。';return}
+     new T.Line3(verts[0],verts.at(-1)).closestPointToPoint(hit.point,true,hit.point)
+     if(verts.length===1)hit.point.copy(verts[0])
+   }
    const weights=tri.getBarycoord(hit.point,new T.Vector3()).toArray()
    notes[anchor.key]={anchor,text:notes[anchor.key]?.text||'',updated:new Date().toISOString(),proposed:{
      triangle:hit.faceIndex,weights,surfaceNode:'Body',position:hit.point.toArray(),review:'proposed'}}
@@ -197,9 +211,11 @@ function viewer(){
  }
  return {stop,show(key){
    stop();pick(false);resize()
-   mode=key.startsWith('branch')?'branch':key.startsWith('main')||anchor?'route':key
+   const route=anchor?.route||current.key.match(/^route-(.+)$/)?.[1]
+   display(route||'LU')
+   mode=route?'route':key.startsWith('branch')?'branch':key.startsWith('main')||anchor?'route':key
    $('play').disabled=!flows[mode]&&mode!=='route'
-   $('pick').disabled=!anchor
+   $('pick').disabled=!anchor||current.blocked
    old.visible=!!anchor
    time=0
    for(const [k,v] of Object.entries(flows)){
@@ -211,7 +227,9 @@ function viewer(){
      t.cursor.visible=mode==='route'
      t.curve.getPointAt(0,t.cursor.position)
    }
-   if(anchor){old.position.fromArray(anchor.surface);pose(old.position,.19)}
+   if(anchor){old.position.fromArray(anchor.surface);const i=anchor.triangle*3
+     const vs=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(geo.attributes.position,geo.index.getX(i+j)))
+     pose(old.position,.19,new T.Triangle(...vs).getNormal(new T.Vector3()))}
    else $('reset').click()
    update()
  }}

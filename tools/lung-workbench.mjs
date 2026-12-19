@@ -1,13 +1,13 @@
 import {build} from 'esbuild'
 import {dashboard} from './atlas-dashboard.mjs'
 import {states} from './atlas-records.mjs'
-import {bodyBuffers} from './atlas-anchors.mjs'
+import {bodyBuffers,reviewTracks} from './atlas-anchors.mjs'
 import {book,course} from '../src/knowledge.js'
 import {sources} from '../src/graph.js'
 
 export async function workbench(report){
  const js=await build({entryPoints:['tools/lung-client.js'],bundle:true,minify:true,write:false,platform:'browser'})
- const data={...report,states,geometry:bodyBuffers(),relations:book.relations.map(e=>({...e,from:book.concepts[e.from][1],to:book.concepts[e.to][1]})),cards:course.cards,sources:{...book.sources,STD:sources.STD}}
+ const data={...report,tracks:reviewTracks(report.anchors),states,geometry:bodyBuffers(),relations:book.relations.map(e=>({...e,from:book.concepts[e.from][1],to:book.concepts[e.to][1]})),cards:course.cards,sources:{...book.sources,STD:sources.STD}}
  const panel=`<style>
  dialog{max-width:min(94vw,960px);width:94vw;max-height:92dvh;box-sizing:border-box;border:none;border-radius:16px;background:#f5f4ee;color:#173e39}
  dialog::backdrop{background:#052421aa}
@@ -36,5 +36,5 @@ export async function workbench(report){
  <button>追加意见</button><span id="result" role="status"></span>
  </form></div></div></dialog>
  <script id="payload" type="application/json">${JSON.stringify(data).replaceAll('<','\\u003c')}</script>`
- return dashboard({...report,label:'肺经课',panel}).replace('</html>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script></html>')
+ return dashboard({...report,label:report.scope==='center'?'专业复核中心':'肺经课',panel}).replace('</html>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script></html>')
 }

@@ -26,7 +26,8 @@ if(byKey.size!==tasks.length)throw Error('任务编号重复')
 const diff=opts.baseline?compare(tasks,read(opts.baseline)):undefined
 const report={version:1,modelId,files,anchors,spacing,tasks,diff}
 if(opts.html||opts.json){
- console.log(opts.html?dashboard(report):JSON.stringify(report,null,2))
+ const output=opts.html?dashboard(report):JSON.stringify(report,null,2)
+ await new Promise(done=>process.stdout.write(output+'\n',done))
  process.exit(0)
 }
 const vector=v=>v.map(n=>+n.toFixed(8)).join(', ')

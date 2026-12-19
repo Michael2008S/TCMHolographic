@@ -60,3 +60,33 @@ export function bodyBuffers(){
  const encode=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64')
  return {positions:encode(xyz),indices:encode(index)}
 }
+
+export function reviewTracks(anchors){
+ const tracks=[]
+ for(const r of Object.values(channels)){
+   const points=anchors.filter(a=>a.route===r.id)
+   if(!points.length)continue
+   if(r.id==='LU'){
+     const anim=model.animations[0]
+     for(const side of ['L','R']){
+       const channel=anim.channels.find(c=>model.nodes[c.target.node].name==='LU_flow_'+side)
+       const values=view(anim.samplers[channel.sampler].output,'VEC3',5126,Float32Array)
+       const line=Array.from({length:values.length/3},(_,i)=>Array.from(values.subarray(i*3,i*3+3)))
+       const marks=points.filter(a=>a.side===side).map(a=>({key:a.key,at:line.findIndex(p=>distance(p,a.position)<.0001)}))
+       tracks.push({id:'LU-'+side,route:'LU',line,marks})
+     }
+   }else for(const [i,s] of r.sides.entries()){
+     for(const type of ['line','branch']){
+       if(!s[type])continue
+       const marks=s.marks.filter(m=>!!m.branch===(type==='branch')).map(m=>({
+         key:m.id+'_'+(r.midline?'M':m.position[0]>0?'L':'R'),at:m.at
+       }))
+       tracks.push({id:r.id+'-'+i+'-'+type,route:r.id,line:s[type],marks})
+     }
+   }
+ }
+ const keys=tracks.flatMap(t=>t.marks.map(m=>m.key))
+ if(keys.length!==anchors.length||new Set(keys).size!==keys.length||anchors.some(a=>!keys.includes(a.key))||
+   tracks.some(t=>t.marks.some(m=>!t.line[m.at])))throw Error('循行路径与标记不一致')
+ return tracks
+}
