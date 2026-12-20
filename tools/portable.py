@@ -20,9 +20,12 @@ def add_guides(archive, project, revision):
             text = source.read_text(encoding='utf-8').replace(
                 '[安装回归工作流](../.github/workflows/desktop.yml)',
                 '[安装回归工作流，需联网](' + ref + '/.github/workflows/desktop.yml)')
-            archive.writestr(name, text.encode('utf-8'))
+            data = text.encode('utf-8')
         else:
-            archive.write(source, name)
+            data = source.read_bytes()
+        # ZipFile.write normalizes the original member name to backslashes
+        # on Windows. Keep the ZIP name identical when reading before close.
+        archive.writestr(name, data)
 
 
 def check_guides(archive):
