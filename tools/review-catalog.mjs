@@ -1,3 +1,4 @@
+import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
@@ -230,6 +231,7 @@ export function reviewCatalog(record,digest){
    const p=validatePack(raw)
    extra('addon/'+p.id,p.title,p.source,'rights medical spatial',[],[],true,[['许可',p.license],['内容',JSON.stringify(p.data)]])
  }
+ extra('language/index','搜索 · 部件与经脉','核对英文目录译名、侧别和界面提示。','medical spatial rights',[],[bp],true,namePairs)
  extra('language/navigation','英译 · 导航与操作','逐项核对英文界面与实际操作。','medical rights',[],[],true,Object.values(translationBase))
  easyEnglish.forEach(([name,text],i)=>extra('language/plain-'+i,name,text,'medical rights',[],[],true,[['对应导览',easySteps[i].title],['中文',easySteps[i].text]]))
  extra('language/traditional','繁体 · 导航与操作','核对繁体中文常用操作与导航。','medical rights',[],[],true,Object.entries(translationBase).map(([k,[s]])=>[s,traditional[k]]))

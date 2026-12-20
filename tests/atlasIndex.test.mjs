@@ -1,3 +1,5 @@
+import {studyTerms,studyText} from '../src/studyLanguages.js'
+import {namePairs,resultLabel} from '../src/atlasNames.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {findEntries,sections} from '../src/atlasIndex.js'
@@ -34,4 +36,29 @@ test('日常叫法、旧编码、繁体、全角与正中线不会误配',()=>{
  assert.equal(first('<img src=x>'),undefined)
  assert.equal(first('右侧'),undefined)
  assert.equal(first('LU999'),undefined)
+})
+
+test('三语精细观察目录、侧别和公开模型编号检索可往返，不混用外形和分支',()=>{
+ const all=findEntries('','人体').matches.filter(row=>row.kind==='study')
+ assert.equal(all.length,315)
+ for(const [name,text] of namePairs)assert(text&&!text.includes('undefined'),name)
+ for(const {id,i,name,side,english} of studyTerms){
+   for(const word of new Set([name,studyText(name,'zh-Hant'),english])){
+     const rows=findEntries(word).matches
+     const row=rows.find(r=>r.kind==='study'&&r.key===id&&r.index===i&&r.side===(side==='右'?'R':'L'))
+     assert(row,word)
+     assert.equal(resultLabel(row,'en')[0],english)
+     assert.equal(resultLabel(row,'zh-Hant')[0],studyText(name,'zh-Hant'))
+     if(side)assert(!rows.some(r=>r.kind==='study'&&r.key===id&&r.index===i&&r.side!==row.side),word)
+   }
+ }
+ assert.equal(first('右正中神經').side,'R')
+ assert.equal(first('right median nerve').title,'右正中神经')
+ assert.equal(first('right heel').title,'右跟骨')
+ assert.equal(first('left upper lobe').title,'左肺上叶')
+ assert.equal(first('Mitral valve').title,'二尖瓣')
+ assert.equal(first('Lung channel').key,'LU')
+ assert.equal(first('FJ3256').title,'左跟骨')
+ assert.deepEqual(findEntries('FMA7333').matches.map(r=>r.index),[3,4,5,22])
+ for(const query of ['right left median nerve','left mitral valve','FJ32560','FMA99999999','针刺右正中神经','<script>alert(1)</script>'])assert.equal(first(query),undefined,query)
 })

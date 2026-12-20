@@ -1665,6 +1665,7 @@ setupFinder({
    }
    layers.xray=null
    switch(kind){
+     case 'study':return openStudy(key,side,index)
      case 'organ':return dissect([key],'',side)
      case 'region':return dissect(selected(sys),key,side)
      case 'system':return dissect(selected(key))

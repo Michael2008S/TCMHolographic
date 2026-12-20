@@ -1,3 +1,5 @@
+import {activeLanguage} from './studyLanguages.js'
+import {resultLabel,searchText} from './atlasNames.js'
 import {findEntries,sections} from './atlasIndex.js'
 import {icon} from './icons.js'
 
@@ -23,15 +25,25 @@ export function setupFinder({pause,openEntry}){
    if(scroll)row.scrollIntoView({block:'nearest'})
  }
  function render(){
+   const lang=activeLanguage(),label=s=>searchText(s,lang)
+   input.placeholder=label('部位、穴名、编号或主题')
+   $('findTitle').textContent=label('搜索图谱')
+   $('closeFinder').textContent=label('关闭')
+   for(const [el,name] of [[input,'搜索图谱'],[clear,'清空搜索'],[$('closeFinder'),'关闭搜索'],[tabs,'筛选内容'],[list,'搜索结果']])el.setAttribute('aria-label',label(name))
    const result=findEntries(input.value,section)
    clear.hidden=!input.value
    matches=result.matches
    const empty=!input.value.trim()&&section==='全部'
-   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===section))
-   $('findCount').textContent=empty?'可以从这里开始':matches.length?section+' · '+matches.length+' 项':
+   for(const b of tabs.children){
+     b.setAttribute('aria-pressed',String(b.dataset.section===section))
+     b.textContent=label(b.dataset.section)
+   }
+   const message=empty?'可以从这里开始':matches.length?section+' · '+matches.length+' 项':
      result.blocked?'这里只查科普内容，不提供诊断、取穴或用药建议。':
      section!=='全部'?'本类未找到，试试切回「全部」。':'未找到。试试“心跳”“手腕”或“LU7”。'
-   list.replaceChildren(...matches.map(({title,detail,section},i)=>{
+   $('findCount').textContent=!empty&&matches.length&&lang==='en'?label(section)+' · '+matches.length+' results':label(message)
+   list.replaceChildren(...matches.map((entry,i)=>{
+     const [title,detail]=resultLabel(entry,lang),{section}=entry
      const row=document.createElement('div')
      row.id='findOption'+i
      row.dataset.result=i
@@ -40,7 +52,7 @@ export function setupFinder({pause,openEntry}){
      row.innerHTML='<i>'+icon(marks[section],18)+'</i><span><strong></strong><small></small></span><em></em>'+icon('right',14)
      row.querySelector('strong').textContent=title
      row.querySelector('small').textContent=detail
-     row.querySelector('em').textContent=section
+     row.querySelector('em').textContent=label(section)
      return row
    }))
    list.scrollTop=0
@@ -48,6 +60,7 @@ export function setupFinder({pause,openEntry}){
  }
  for(const title of sections){
    const b=document.createElement('button')
+   b.dataset.section=title
    b.textContent=title
    b.onclick=()=>{section=title;render()}
    tabs.append(b)
@@ -97,6 +110,7 @@ export function setupFinder({pause,openEntry}){
    dialog.showModal()
    input.focus({preventScroll:true})
  }
+ document.addEventListener('guanluo:language',()=>{if(dialog.open)render()})
  $('findAtlas').onclick=open
  document.addEventListener('keydown',e=>{
    if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.shiftKey||

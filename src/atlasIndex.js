@@ -1,3 +1,7 @@
+import {studyTerms,studyText} from './studyLanguages.js'
+import {traditionalText} from './chineseScript.js'
+import {structureNames,channelName,regionNames,searchText} from './atlasNames.js'
+import {studyPieces} from './detailAtlas.js'
 // The finder is a local index of existing destinations. User text is never a
 // command, article, link or model prompt. Only a chosen catalog entry can run.
 import {channels} from './routes.js'
@@ -32,23 +36,23 @@ const aliases=id=>synonyms[id]?.split(' ')||[]
 const items=[]
 function add(section,title,detail,kind,key,terms=[],more={}){
  const entry={section,title,detail,kind,key,...more}
- const names=[title,...terms].map(clean)
+ const names=[title,...terms,traditionalText(title)].map(clean)
  items.push({entry,names,context:clean(detail)})
 }
 
 for(const [id,title,desc,sys] of regions){
- add('人体',title,desc,'region',id,aliases(id),{sys,limb:limbFor(systems[sys][1].split(' '))})
+ add('人体',title,desc,'region',id,[...aliases(id),regionNames[id]||title],{sys,limb:limbFor(systems[sys][1].split(' '))})
 }
 systems.forEach(([title,list],sys)=>{
- if(!regions.some(r=>r[3]===sys))add('人体',title,'解剖图层 · 分组观察','system',sys,list.split(' ').map(key=>catalog.find(([id])=>id===key)[1]))
+ if(!regions.some(r=>r[3]===sys))add('人体',title,'解剖图层 · 分组观察','system',sys,[searchText(title,'en'),...list.split(' ').map(key=>catalog.find(([id])=>id===key)[1])])
 })
-for(const [id,name] of catalog)add('人体',name,'解剖参照 · 单独观察','organ',id,aliases(id),{limb:limbFor([id])})
+for(const [id,name] of catalog)add('人体',name,'解剖参照 · 单独观察','organ',id,[...aliases(id),structureNames[id],...({lungs:['lungs','lung'],digestive:['stomach','esophagus'],kidneys:['kidney'],colon:['colon']}[id]||[])],{limb:limbFor([id])})
 add('经脉','十二经脉','全身路线 · 传统示意','route','all',['经络','十二经络','全部经脉'])
 add('经脉','任脉与督脉','对照身体前后正中线','route','central',['任督','十四经脉'])
 for(const route of Object.values(channels)){
  const {name,id,points,midline}=route
  const short=midline?name:name.slice(3)
- add('经脉',name,id+' · '+points.length+' 个标记','route',id,[id,short,name.slice(0,-1)])
+ add('经脉',name,id+' · '+points.length+' 个标记','route',id,[id,short,traditionalText(short),name.slice(0,-1),channelName(id,'en')])
  points.forEach((p,index)=>{
    add('穴位',p.name,p.id+' · '+name,'point',p.id,[p.id,p.name+'穴',p.id+'穴',short+p.name,name+p.name],{route:id,index,midline:!!midline})
  })
@@ -72,20 +76,42 @@ for(const n of nodes.values()){
  const terms=action==='herb'?[n.name+'归经']:action==='formula'?[n.name+'配伍',n.name+'组方']:[]
  add(type,n.name,n.type+' · '+(desc||'关系图谱'),desc?'concept':'graph',n.id,terms)
 }
+// The same named slot can occur in both thorax and lung studies. Retain
+// both contexts. A numerical source identifier may also refer to a group.
+const details=new Map()
+for(const {id,i,side,name,english,group} of studyTerms){
+ const chosen=side==='右'?'R':'L',key=id+chosen
+ if(!details.has(key))details.set(key,studyPieces(id,chosen))
+ const piece=details.get(key)[i]
+ const terms=[name,traditionalText(name),english,piece.label,traditionalText(piece.label),studyText(piece.label,'en')]
+ if(id==='ankle'&&i===27)terms.push('拇趾短伸肌','脚拇短伸肌','腳拇短伸肌')
+ const qualifier=side==='左'?'left ':side==='右'?'right ':''
+ if(id==='ankle'&&i===1)terms.push(qualifier+'heel',qualifier+'heel bone',side+'脚后跟',side+'腳後跟')
+ const sources=[piece.lobe,piece.parent,...piece.items.flatMap(v=>[v.source,v.fma])].filter(v=>/^(?:ZA-|FJ|FMA)\d+$/i.test(v))
+ add('人体',name,'精细观察 · '+group,'study',id,[...terms,...sources],{index:i,side:chosen,english,group})
+}
+details.clear()
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
  const input=clean(String(raw).slice(0,80))
  const blocked=['safety','distribution'].includes(parseQuery(input).key)
- const q=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'')
-   .replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'')
-   .replace(/^(?:左|右)侧?/,'')
+ const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边)?的?/,'$1')
+ const q=sided.replace(/^(?:左|右)/,'')
    .replace(/^sj(?=\d)/,'te').replace(/^du(?=\d)/,'gv').replace(/^ren(?=\d)/,'cv')
    .replace(/^([a-z]{2})0+(?=\d)/,'$1')
- const side=/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)*(左|右)/.exec(input)?.[1]
+ const side=/^(左|右)/.exec(sided)?.[1]
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
  for(const {entry,names,context} of items){
    if(section!=='全部'&&entry.section!==section)continue
+   if(entry.kind==='study'){
+     if(!q&&section==='全部'||/^[a-z]$/.test(q)||/^(left|right)$/.test(q))continue
+     const needle=side?sided:q
+     if(/^(?:fj|fma|za)\d+$/.test(needle)&&!names.includes(needle))continue
+     const rank=!q||names[0]===needle?0:names.includes(needle)?1:names.some(t=>t.startsWith(needle))?2:names.some(t=>t.includes(needle))?3:-1
+     if(rank>=0)matches.push({rank,...entry})
+     continue
+   }
    if(side&&!entry.limb&&entry.kind!=='point')continue
    let rank=0
    if(q){
