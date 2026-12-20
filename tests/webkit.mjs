@@ -113,6 +113,15 @@ check('4.0 英文问答',"$('#pocketAnswer')?.innerText.includes('Right median n
 check('4.0 英文切侧',"$('#pocketAnswer')?.innerText.includes('Left median nerve')",
  "$('#pocketQuery').value='Swap sides';$('#pocketForm button').click()")
 
+atlas()
+check('4.0.1 原题搜索腕后双线',"$('#findOption0')?.innerText.includes('腕后两条线')",
+ "$('#findAtlas').click();$('#findInput').value='腕后两条线';$('#findInput').dispatchEvent(new Event('input'))")
+check('4.0.1 手骨暂停',"$('#projectSeek')?.value==='840' && $('#projectPause')?.innerText==='继续'","$('#findOption0').click()")
+atlas()
+check('4.0.1 定格胸骨柄',"$('#studyLabel')?.innerText==='胸骨柄' && $('#airPhase')?.innerText==='吸气末'","location.hash='#scene/1/study/cage/L/0/0~hold.inhale'")
+check('4.0.1 可选保留链接',"!$('#shareCreator').hidden && $('#shareChanges')?.innerText.includes('吸气末') && !$('#keepScene').hidden","$('#shareScene').click()")
+check('4.0.1 主动选择省略阶段',"$('#workCapture')?.innerText.includes('仅用结构')","$('#shareCreator').click()")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
