@@ -6,22 +6,20 @@ import {detailFor} from './detailShots.js'
 import {nodes} from './graph.js'
 import {topics} from './observationTopics.js'
 
-// Offline first: a sender must not contact an external host just to choose
-// a link. The public destination uses the known 3.3 capability set unless
-// we're already on that atlas or the user explicitly selects the full link.
+// Do not probe a remote site while composing a link. The published atlas
+// supports 3.8, and older viewers can be chosen explicitly.
 export function receiverPolicy(href='',choice=''){
  const local=shareBase(href)
  const here=choice==='here'&&local!==publicAtlas
- const current=local===publicAtlas&&(/^https:/.test(href)&&href.split(/[?#]/)[0]===publicAtlas)
- return {base:here?local:publicAtlas,compat:!here&&choice!=='exact'&&(choice==='legacy'||!current)}
+ return {base:here?local:publicAtlas,compat:choice==='legacy'}
 }
 export function receiverOptions(select,extended=true){
  const base=shareBase(location.href),local=base!==publicAtlas
  select.replaceChildren()
- if(extended)select.add(new Option('公开站 · 兼容 3.3','legacy'))
  select.add(new Option(extended?'公开站 · 完整场景':'公开站','exact'))
+ if(extended)select.add(new Option('兼容 3.3 · 可能简化','legacy'))
  if(local)select.add(new Option('当前 HTTPS 站点 · 完整场景','here'))
- select.value=extended&&receiverPolicy(location.href).compat?'legacy':'exact'
+ select.value='exact'
  return extended||local
 }
 

@@ -19,6 +19,9 @@ for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
  const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.library.v1.visits')).saved[0].scene)
  assert.equal(s.plan.steps[1].side,'R')
  await tap('#shareScene')
+ assert.equal(await p.inputValue('#shareReceiver'),'exact')
+ assert.equal(new URL(await p.inputValue('#sceneURL')).hash,await p.inputValue('#exactScene'))
+ await p.selectOption('#shareReceiver','legacy')
  assert.match(await p.inputValue('#sceneURL'),/study\/wrist\/R\/0\/1$/)
  await p.selectOption('#shareReceiver','exact')
  const hash=new URL(await p.inputValue('#sceneURL')).hash

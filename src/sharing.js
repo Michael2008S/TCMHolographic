@@ -26,7 +26,8 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    catch{qr.hidden=true;message('此浏览器无法创建二维码，可复制链接。')}
    const scope=$('shareScope')
    scope.dataset.limited=String(target.reduced)
-   scope.textContent=target.caption+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
+   scope.setAttribute('role','status')
+   scope.textContent='对方将看到'+(target.reduced?'简化画面，'+target.caption:item.label+'。'+target.caption)+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
      target.reduced?'不保留讲解与进度。可切换至完整场景。':target.extended?'旧站可能无法识别，请先确认接收版本。':'接收端会按屏幕取景。')
  }
  receiver.onchange=render

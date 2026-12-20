@@ -28,7 +28,7 @@ const added=['study/wrist/R/54/1','study/wrist/R/34/2','study/pulmonary/L/25/0',
 const checks=[...examples,...added]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
-const compatible=hash=>new URL(shareTarget(hash).url).hash
+const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
 const exact=hash=>new URL(shareTarget(hash,receiverPolicy('','exact')).url).hash
 async function rebuild([version,commit,count]){
  const dir=join(staging,version),maxBuffer=128*1024*1024

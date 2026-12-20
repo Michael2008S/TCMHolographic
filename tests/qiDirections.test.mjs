@@ -32,7 +32,7 @@ test('独立图例可检索、可复核，完整场景标识版本，旧版仅�
  for(const query of ['气机图例','氣機','气机','升降出入'])assert.equal(findEntries(query).matches[0].key,'qi')
  const hash='#scene/1/image/qi',scene=parseScene(hash)
  assert.equal(scene.symbol,'qi')
- const legacy=shareTarget(hash)
+ const legacy=shareTarget(hash,receiverPolicy('','legacy'))
  assert.equal(new URL(legacy.url).hash,'#scene/1/lesson/spread')
  assert.equal(legacy.original,hash)
  assert.match(legacy.caption,/宣发/)

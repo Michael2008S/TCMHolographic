@@ -36,7 +36,7 @@ test('肌群分组覆盖全部 30 项，换侧和讲解选取同组部件，不�
      assert.equal(hash,'#scene/1/study/wrist/R/'+focus+'/2')
      assert.equal(parseScene(hash).family,true)
      assert.match(shareTarget(hash,receiverPolicy('','exact')).caption,/3\.8/)
-     assert.match(shareTarget(hash).url,/parts\/hands\/hand\/R\/-$/)
+     assert.match(shareTarget(hash,receiverPolicy('','legacy')).url,/parts\/hands\/hand\/R\/-$/)
      assert(!usesZa(cardCopy(hash)))
    }
  }

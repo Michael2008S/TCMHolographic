@@ -53,7 +53,7 @@ test('神经和腕关节进入定位、讲解、资料与兼容分享，桡神�
      const hash='#scene/1/study/wrist/'+side+'/'+i+'/'+Number(step.kind==='solo')
      assert(usesZa(cardCopy(hash)),q)
      assert.match(shareTarget(hash,receiverPolicy('','exact')).caption,/3\.8/)
-     const legacy=shareTarget(hash)
+     const legacy=shareTarget(hash,receiverPolicy('','legacy'))
      assert.equal(parseScene(new URL(legacy.url).hash).side,side)
      assert.match(legacy.caption,/仅打开/)
    }

@@ -11,7 +11,7 @@ test('锁定经旧接收端实测的 3.3 至 3.8 默认镜头与兼容目标，�
  const original=[],unchanged=[],current=[]
  const policy=receiverPolicy('','exact')
  for(const {hash,key,entry} of catalogRows(shots,links)){
-   const full=shareTarget(hash,policy),out=shareTarget(hash)
+   const full=shareTarget(hash,policy),out=shareTarget(hash,receiverPolicy('','legacy'))
    assert.equal(new URL(full.url).hash,hash,key)
    assert.equal(out.original,hash)
    const token=new URL(out.url).hash

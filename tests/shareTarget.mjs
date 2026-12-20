@@ -10,8 +10,9 @@ await preview(async({p,tap,ask,shot})=>{
  await tap('#shareScene')
  const exact='#scene/1/shot/point/LU7/R/342'
  const legacy='#scene/1/route/LU/LU7/R'
+ assert.equal(await p.inputValue('#sceneURL'),publicAtlas+exact)
  for(const [mode,base,hash] of [['legacy',publicAtlas,legacy],['exact',publicAtlas,exact],['here','https://teaching.example.org/class/atlas.html',exact]]){
-   if(mode!=='legacy')await p.selectOption('#shareReceiver',mode)
+   await p.selectOption('#shareReceiver',mode)
    assert.equal(await p.inputValue('#sceneURL'),base+hash)
    assert.equal(await p.isVisible('#sameVersion'),mode==='legacy')
    if(mode==='legacy'){

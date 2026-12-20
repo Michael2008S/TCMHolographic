@@ -49,7 +49,7 @@ test('肺叶单镜完整保留侧别和出处，旧站只打开同侧估算轮�
      for(const url of [lungSource.url,zaLicense,zaUrl])assert(refs.some(r=>r.url===url))
      const shot=describeShare({kind:'projection',plan:{steps:[step],index:0,t:.7}})
      for(const hash of [shot.hash,'#scene/1/study/pulmonary/L/'+i+'/'+Number(step.kind==='solo')]){
-       const out=shareTarget(hash)
+       const out=shareTarget(hash,receiverPolicy('','legacy'))
        assert.match(out.caption,/仅打开.*估算轮廓/)
        assert.equal(parseScene(new URL(out.url).hash).focus,p.label[0]==='右'?20:21)
        assert.match(shareTarget(hash,receiverPolicy('','exact')).caption,/3\.8/)

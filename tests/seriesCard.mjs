@@ -16,7 +16,7 @@ for(const phone of [true,false])await preview(async({p,ask,tap,wait,shot})=>{
  await tap('#saveScene')
  const start=await snapshot(),title=await p.innerText('#projectTitle')
  await tap('#shareScene')
- if(!phone)await p.selectOption('#shareReceiver','exact')
+ await p.selectOption('#shareReceiver',phone?'legacy':'exact')
  const original=await p.inputValue('#sceneURL')
  await tap('#seriesOptions summary')
  assert.equal(await p.locator('#seriesChoices input').count(),6)

@@ -53,6 +53,8 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
    await doIt('start');await doIt('rate1')
    await doIt('topic'+i)
    await doIt('share')
+   assert.equal(new URL(await el('#topicURL').inputValue()).hash,'#scene/1/observe/'+t.id)
+   await el('#topicReceiver').selectOption('legacy')
    const compatible=await el('#topicURL').inputValue()
    assert.equal(new URL(compatible).hash,'#scene/1/'+t.scene)
    assert.equal(await el('section nav a').getAttribute('href'),compatible)
