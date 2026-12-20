@@ -177,6 +177,7 @@
  <section class="shareBody">
   <p id="shareLabel"></p>
   <div id="outgoingScene">
+   <label id="localHostChoice">接收端<select id="shareReceiver"></select></label>
    <div class="sendScene">
     <canvas width="1" height="1" id="shareQR" role="img" aria-label="此场景的二维码"></canvas>
     <div>
@@ -185,7 +186,7 @@
      <small id="shareScope"></small>
     </div>
    </div>
-   <label id="localHostChoice" hidden><input type="checkbox">使用当前 HTTPS 站点的路径</label>
+   <details id="sameVersion" hidden><summary>保留原镜头与进度</summary><p>在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。也可保存离线知识卡。</p><input id="exactScene" readonly aria-label="完整场景编号"></details>
    <section id="sceneMedia" aria-label="制作科普图卡">
     <div class="shareControls"><button id="makePoster">生成海报</button><button id="makeVideo">制作 6 秒短视频</button><button id="makeBook">互动知识卡</button><button id="makePortrait">竖屏科普 · 12 秒</button><button id="cancelMedia" hidden>取消</button></div>
     <details id="seriesOptions" hidden><summary>连续知识卡 · 选择公开镜头</summary>

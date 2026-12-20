@@ -100,7 +100,7 @@ const next=()=>new Promise(r=>requestAnimationFrame(r))
 
 // A portable HTML flipbook. Frames come from the isolated scene camera.
 // Do not embed any page markup, local storage, arbitrary captions or scripts.
-export async function makeFlipbook(card,url,signal,progress){
+export async function makeFlipbook(card,{url,original,caption},signal,progress){
  const {copy,ink}=card
  const [,source]=copy.source
  if(!url.startsWith('https://')||!source.startsWith('https://'))throw Error('图卡需要可验证的公开链接。')
@@ -122,7 +122,7 @@ export async function makeFlipbook(card,url,signal,progress){
  <section><figure aria-label="图谱多角度画面">${imgs.join('')}</figure>
  <nav><button id="play">环看</button><input id="frame" type="range" aria-label="左右转动视角" min="0" max="18" value="9"><button id="reset">回正</button></nav>
  <article><b>${escape(copy.detail)}</b><p>${escape(copy.note)}</p><details><summary>资料与依据 · ${escape(copy.review||'待复核')}</summary>${links}</details></article></section>
- <footer><img src="${qr}" alt="同一公开场景的二维码"><div><a rel="noreferrer" href="${escape(url)}" target="_blank">在观络继续探索 ↗</a><br><small>拖动滑杆可离线查看。打开来源和完整图谱需要联网及兼容版本。</small></div></footer>
+ <footer><img src="${qr}" alt="图谱链接二维码"><div><a rel="noreferrer" href="${escape(url)}" target="_blank">${escape(caption)} ↗</a><p>同版图谱可粘贴编号<br><code style="overflow-wrap:anywhere">${escape(original)}</code></p><small>拖动滑杆可离线查看。打开来源和完整图谱需要联网及兼容版本。</small></div></footer>
  <small>图谱与动画为科普示意，不能用于诊疗或定位。${copy.category.includes('内经图')?'《内经图》三维艺术复绘。':'BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化与配准。体表 MakeHuman，经穴编号 GB/T 12346—2021。'}</small></main>
  <script>
  const slider=document.getElementById('frame'),btn=document.getElementById('play'),images=document.querySelectorAll('figure img')

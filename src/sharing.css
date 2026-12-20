@@ -19,7 +19,11 @@
 .shareControls button,#openScene button{white-space:nowrap;font-size:14px;min-height:42px}
 #copyScene{background:var(--jade);color:#0d2025;font-weight:600}
 #localHostChoice{display:flex;align-items:center;gap:6px;min-height:42px}
-#localHostChoice input{accent-color:var(--jade)}
+#localHostChoice{justify-content:space-between;margin-bottom:9px;color:var(--muted);font-size:14px}
+#shareReceiver{min-height:42px;min-width:0;max-width:79%;font-size:14px;background:#132732;color:var(--jade);border:1px solid #365564;border-radius:10px;padding:0 8px}
+#sameVersion{font-size:14px}
+#sameVersion summary{color:var(--jade);cursor:pointer;line-height:1.6;padding:9px 0}
+#shareScope[data-limited=true]{color:var(--amber);font-weight:600}
 .shareBody small{color:var(--muted);line-height:1.6}
 #importScene{border-top:1px solid var(--line)}
 #importScene summary{cursor:pointer;color:var(--jade);padding:11px 0}

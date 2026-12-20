@@ -13,6 +13,8 @@ for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
  await wait(790)
  assert.match(await p.innerText('#projectTitle'),/单独看右食指远节指骨/)
  await tap('#shareScene')
+ assert.match(await p.inputValue('#sceneURL'),/parts\/hands\/hand\/R\/-$/)
+ await p.selectOption('#shareReceiver','exact')
  assert.match(await p.inputValue('#sceneURL'),/shot\/solo\/wrist\.44\/R\//)
  await tap('#closeShare')
  await tap('#projectStop')

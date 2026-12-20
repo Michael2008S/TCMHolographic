@@ -17,6 +17,9 @@ for(const phone of [false,true])await preview(async({p,tap,ask,wait})=>{
  await tap('#saveScene')
  assert.equal((await saved()).plan.steps[0].side,side)
  await tap('#shareScene')
+ assert.equal(new URL(await p.inputValue('#sceneURL')).hash,'#scene/1/route/LU/LU7/'+side)
+ assert.equal(await p.inputValue('#exactScene'),'#scene/1/shot/point/LU7/'+side+'/442')
+ await p.selectOption('#shareReceiver','exact')
  const hash=new URL(await p.inputValue('#sceneURL')).hash
  assert.equal(hash,'#scene/1/shot/point/LU7/'+side+'/442')
  await p.keyboard.press('Escape')

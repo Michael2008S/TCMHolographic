@@ -48,7 +48,8 @@ atlas()
 check('3.6 指骨讲解',"$('#playPlan')?.offsetWidth>0",ask('用一分钟讲解右手食指远节指骨'))
 check('3.6 右侧定位',"$('#projectTitle')?.innerText.includes('右食指远节指骨')","$('#playPlan').click()")
 check('3.6 局部精读',"$('#projectTitle').innerText.includes('单独看右食指远节指骨')","$('#projectNext').click()")
-check('3.6 公开分镜',"$('#sceneURL')?.value.includes('shot/solo/wrist.44/R/')","$('#shareScene').click()")
+check('3.7 旧版右手参照',"$('#sceneURL')?.value.endsWith('/parts/hands/hand/R/-')","$('#shareScene').click()")
+check('3.6 公开分镜',"$('#sceneURL')?.value.includes('shot/solo/wrist.44/R/')","select($('#shareReceiver'),'exact')")
 
 atlas()
 check('内经图首帧前选景',"!$('#landShare').disabled && $('#scenery').value==='15'",`

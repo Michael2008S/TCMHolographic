@@ -44,7 +44,7 @@ function publicCopy(s){
 
 const serif='"Songti SC","Noto Serif CJK SC","SimSun",serif'
 const sans='"PingFang SC","Microsoft YaHei",sans-serif'
-export function createCard(lensFactory,item,link,width,layout='standard'){
+export function createCard(lensFactory,item,link,width,layout='standard',scanLabel='打开公开场景'){
  const tall=layout==='portrait',book=layout==='book'
  const copy=cardCopy(item.hash)
  const canvas=document.createElement('canvas')
@@ -139,7 +139,7 @@ export function createCard(lensFactory,item,link,width,layout='standard'){
    text(tall?'继续观察 · '+copy.category:copy.detail,64,1135,38,gold,693,600,serif)
    text(tall?copy.brief:brief,64,1186,28,white,692)
    text((tall?'复核编号 · '+(copy.review||'待核对'):'依据 · '+copy.brief),64,1231,25,teal,692)
-   text('扫码看这一幕  →'+(!tall&&copy.review?'    '+copy.review:''),64,1282,24,teal,692)
+   text('扫码'+scanLabel+' →'+(!tall&&copy.review?'    '+copy.review:''),64,1282,24,teal,692)
    const qrWidth=Math.round(211*scale)
    ctx.save();ctx.resetTransform()
    ctx.imageSmoothingEnabled=false

@@ -79,7 +79,7 @@ async function record(card,signal,progress,seconds){
  }
 }
 
-export function setupMedia({lens,getItem,getLink,series}){
+export function setupMedia({lens,getItem,getTarget,policy,series}){
  const root=$('sceneMedia'),panel=$('mediaOutput'),status=$('mediaStatus')
  const poster=$('makePoster'),video=$('makeVideo'),save=$('saveMedia'),stop=$('cancelMedia')
  const image=$('posterView'),movie=$('movieView'),bar=$('recordBar')
@@ -164,9 +164,10 @@ export function setupMedia({lens,getItem,getLink,series}){
    try{
      await new Promise(resolve=>requestAnimationFrame(resolve))
      if(signal.aborted)return
-     if(!multiple)card=createCard(lens,item,getLink(),flip||animated?720:1080,layout)
+     const target=getTarget()
+     if(!multiple)card=createCard(lens,item,target.url,flip||animated?720:1080,layout,target.caption)
      const progress=t=>{bar.value=t}
-     const blob=multiple?await renderSeries(series,selected(),signal,progress):flip?await makeFlipbook(card,getLink(),signal,progress):animated?await record(card,signal,progress,tall?12:6):await photo(card)
+     const blob=multiple?await renderSeries(series,selected(),signal,progress):flip?await makeFlipbook(card,target,signal,progress):animated?await record(card,signal,progress,tall?12:6):await photo(card)
      if(signal.aborted)return
      const ext=flip?'html':animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
      outputSeries=multiple

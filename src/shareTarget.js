@@ -1,0 +1,63 @@
+import {parseScene,publicAtlas,shareBase} from './shareLink.js'
+import {publicPart,topicKey} from './publicScene.js'
+import {relationFor} from './relationShots.js'
+import {timeFor} from './topicShots.js'
+import {detailFor} from './detailShots.js'
+import {nodes} from './graph.js'
+import {topics} from './observationTopics.js'
+
+// Offline first: a sender must not contact an external host just to choose
+// a link. The public destination uses the known 3.3 capability set unless
+// we're already on that atlas or the user explicitly selects the full link.
+export function receiverPolicy(href='',choice=''){
+ const local=shareBase(href)
+ const here=choice==='here'&&local!==publicAtlas
+ const current=local===publicAtlas&&(/^https:/.test(href)&&href.split(/[?#]/)[0]===publicAtlas)
+ return {base:here?local:publicAtlas,compat:!here&&choice!=='exact'&&(choice==='legacy'||!current)}
+}
+export function receiverOptions(select,extended=true){
+ const base=shareBase(location.href),local=base!==publicAtlas
+ select.replaceChildren()
+ if(extended)select.add(new Option('公开站 · 兼容 3.3','legacy'))
+ select.add(new Option(extended?'公开站 · 完整场景':'公开站','exact'))
+ if(local)select.add(new Option('当前 HTTPS 站点 · 完整场景','here'))
+ select.value=extended&&receiverPolicy(location.href).compat?'legacy':'exact'
+ return extended||local
+}
+
+const prefix='#scene/1/'
+const oldSlices=new Set('chest lungs colon digestive spleen heart small bladder kidneys gall liver'.split(' '))
+function hand(side){return 'parts/hands/hand/'+side+'/-'}
+function legacy(s){
+ if(s.kind==='observe')return topics.find(t=>t.id===s.id).scene
+ if(s.kind==='study'&&s.id==='wrist'&&s.focus>=40)return hand(s.side)
+ if(s.kind!=='shot')return
+ const step=s.steps[0],{kind,id,side}=step
+ if(kind==='point'&&side)return 'route/'+nodes.get(id).action[1]+'/'+id+'/'+side
+ if(kind==='route'&&side)return 'route/'+id+'/-/'+side
+ if(kind==='fork'&&side)return 'route/LU/LU7/'+side
+ if(kind==='part'||kind==='slice'&&!oldSlices.has(id))return 'parts/'+id+'/-/L/-'
+ const local=detailFor(step)
+ if(local){
+   if(local.study==='wrist'&&local.focus>=40)return hand(local.side)
+   return ['study',local.study,local.side,local.focus,+local.solo].join('/')
+ }
+ const time=timeFor(step)
+ if(time)return topicKey(time)
+ const pair=relationFor(step)
+ if(pair)return publicPart({kind:'network',root:pair.edge.from,end:pair.edge.to,mode:'2d',side:'L'})
+}
+// The original is always available for pasting into the sender's version.
+// Only catalogued IDs are used. A fallback never serializes a camera or text.
+export function shareTarget(hash,policy=receiverPolicy()){
+ const scene=parseScene(hash)
+ if(!scene||!policy.base||shareBase(policy.base)!==policy.base)throw Error('请使用有效的公开场景与接收地址。')
+ const backup=legacy(scene)
+ const reduced=!!(policy.compat&&backup)
+ const target=reduced?prefix+backup:hash
+ const dest=reduced?parseScene(target):scene
+ if(!dest)throw Error('没有可用的接收画面。')
+ const caption=reduced?'仅打开'+(dest.kind==='net'?'关系图 · ':'')+dest.label:
+    backup?'完整场景 · 需要 3.6 或更新版':'打开公开场景'
+ return {url:policy.base+target,original:hash,reduced,caption,extended:!!backup}
+}

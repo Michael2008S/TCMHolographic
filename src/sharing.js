@@ -1,28 +1,35 @@
 import {setupMedia} from './sceneMedia.js'
-import {describeShare,parseScene,shareBase,publicAtlas,readSharedText} from './shareLink.js'
+import {describeShare,parseScene,readSharedText} from './shareLink.js'
+import {receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
 import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
 export function setupSharing({capture,pause,apply,toast,lens,series}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
- const local=shareBase(location.href)
- const choice=$('localHostChoice'),useHost=choice.querySelector('input')
- const current=location.protocol==='https:'&&location.origin+location.pathname===publicAtlas
- let item
- const media=setupMedia({lens,series,getItem:()=>item,getLink:()=>url.value})
+ const receiver=$('shareReceiver'),original=$('sameVersion')
+ let item,target
+ const policy=()=>receiverPolicy(location.href,receiver.value)
+ const media=setupMedia({lens,series,getItem:()=>item,getTarget:()=>target,policy})
  const message=text=>{status.textContent=text}
  function render(){
    media.reset()
-   const site=useHost.checked?local:publicAtlas
-   url.value=site+item.hash
+   message('')
+   target=shareTarget(item.hash,policy())
+   url.value=target.url
+   original.hidden=!target.reduced
+   original.open=false
+   $('exactScene').value=target.original
+   $('shareQR').setAttribute('aria-label',target.caption+'的二维码')
    qr.hidden=false
    try{drawQr(qr,url.value)}
    catch{qr.hidden=true;message('此浏览器无法创建二维码，可复制链接。')}
-   $('shareScope').textContent=current?'扫码打开此部位，机位按屏幕调整。':useHost.checked?
-     '链接包含本站地址与路径。分享前请确认对方可以访问。':'链接指向体验站，需该站已部署支持此链接的版本。离线可在同版图谱粘贴。'
+   const scope=$('shareScope')
+   scope.dataset.limited=String(target.reduced)
+   scope.textContent=target.caption+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
+     target.reduced?'不保留讲解与进度。可切换至完整场景。':target.extended?'旧站可能无法识别，请先确认接收版本。':'接收端会按屏幕取景。')
  }
- useHost.onchange=render
+ receiver.onchange=render
  function open(scene){
    pause()
    message('')
@@ -35,8 +42,10 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    $('importScene').open=!item
    $('shareLabel').textContent=item?.label||'请先选择人体、穴位、经脉、原典、时辰或三维漫游。'
    if(item){
-     choice.hidden=local===publicAtlas
-     useHost.checked=false
+     const extended=shareTarget(item.hash).extended||!$('seriesOptions').hidden
+     $('localHostChoice').hidden=!receiverOptions(receiver,extended)
+     original.querySelector('summary').textContent=item.linkOnly?'查看完整场景编号':'保留原镜头与进度'
+     original.querySelector('p').textContent='在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。'+(item.linkOnly?'':'也可保存离线知识卡。')
      $('shareHelp').textContent=item.linkOnly?'仅分享目录条目和公开选择，可先核对链接标题。':item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'
      $('sendScene').hidden=typeof navigator.share!=='function'
      render()
@@ -46,7 +55,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
  }
  $('shareScene').onclick=()=>open()
  $('closeShare').onclick=()=>modal.close()
- modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';item=null})
+ modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';$('exactScene').value='';item=target=null})
  $('copyScene').onclick=async()=>{
    try{
      await navigator.clipboard.writeText(url.value)
@@ -57,7 +66,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    }
  }
  $('sendScene').onclick=async()=>{
-   try{await navigator.share({url:url.value,title:'观络 · '+item.label})}
+   try{await navigator.share({url:url.value,title:'观络 · '+(target.reduced?target.caption:item.label)})}
    catch(error){if(error.name!=='AbortError')message('无法打开系统分享，请使用复制链接。')}
  }
  $('openScene').onsubmit=e=>{
