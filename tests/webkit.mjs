@@ -138,6 +138,18 @@ check('4.1 旧版保侧别',"$('#sceneURL')?.value.endsWith('/shot/fork/LU/R/840
 check('4.1 手骨可选',"$('#workHands')?.checked","$('#shareCreator').click()")
 check('4.1 去掉手骨',"!$('.workShot')?.innerText.includes('手骨参照') && !!$('.workShot')","$('#workHands').click();$('#workStart').click()")
 
+atlas()
+check('4.2 两条依据',"$('.planCard')?.innerText.includes('G78') && $('.planCard').innerText.includes('G29')",ask('用一分钟讲解右侧列缺和肺的关系'))
+check('4.2 归属单镜',"$('#projectTitle')?.innerText.includes('右侧列缺') && $('#projectTitle').innerText.includes('G78')","$('#playPlan').click();$('#projectNext').click()")
+atlas()
+check('4.2 反向两步对读',"$('#netCourse')?.innerText.includes('两步') && !!$('#netCard')","location.hash='#scene/1/net/e882ba/4c5537/2d/R'")
+check('4.2 英文原向',"$('#netReading b')?.innerText.includes('Lung channel') && $('#netCard')?.innerText.includes('Interactive')","$('#netReading').open=true;select($('#netReading select'),'en')")
+check('4.2 离线动态卡',"$('#relationMaker').open && !$('#relationFile').disabled && $('#relationView').srcdoc.includes('G29') && $('#relationView').srcdoc.includes('G78') && $('#relationView').srcdoc.includes('data:image/png')","$('#netCard').click()")
+check('4.2 关闭卸载',"!$('#relationView').hasAttribute('srcdoc') && !$('#sceneShare').open","$('#closeShare').click()")
+check('4.2 反向保留右侧和本次语言',"$('#projectTitle')?.innerText.includes('Right') && $('#projectLine').lang==='en' && document.documentElement.lang==='zh-CN'","$('#netCourse').click()")
+atlas()
+check('4.2 印堂在正中',"$('#projectTitle')?.innerText.includes('正中') && $('#projectTitle')?.innerText.includes('G429')","location.hash='#scene/1/shot/belongs/G429/M/500'")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
