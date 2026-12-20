@@ -1,3 +1,4 @@
+import {revisit,revisitPanel} from './revisit.js'
 import {bindDetailPanel,detailMark} from './detailProgress.js'
 import {progressOf} from './atlasProgress.js'
 import {personalMap} from './personalMap.js'
@@ -5,12 +6,13 @@ import {mapPanel} from './mapPanel.js'
 import {addVisit,cleanVisit,cleanVisits,emptyVisits,describe,recentLimit,saveLimit,visitKey} from './visits.js'
 const $=id=>document.getElementById(id)
 export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
+const hiddenRevisit='guanluo.library.v1.hideRevisit'
 const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
 const timestamp=at=>new Date(at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 
 export function setupJournal({getBody,capture,restore,entries,toast,openPlace,openDetail}){
  let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
- let status,disposeMap
+ let status,disposeMap,hide=false
  function message(text){
    if(status){status.textContent=text;return}
    if($('dialog').open&&$('trailStatus'))$('trailStatus').textContent=text
@@ -34,6 +36,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
      const value=raw?cleanVisits(JSON.parse(raw)):emptyVisits()
      broken=false
      tracking=localStorage.getItem(choice)==='yes'
+     hide=localStorage.getItem(hiddenRevisit)==='yes'
      return value
    }catch{broken=true;tracking=false;return emptyVisits()}
  }
@@ -95,7 +98,15 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    const first=latest(value),b=$('resumeVisit')
    b.hidden=!first
    $('saved').classList.toggle('recording',tracking)
-   if(!first)return
+   const pair=hide?null:revisit(value,new Date(),tracking)
+   const compare=$('compareVisit')
+   compare.hidden=!pair
+   compare.onclick=pair?()=>{
+     $('saved').click()
+     $('yesterday')?.querySelector('button')?.focus({preventScroll:true})
+     $('yesterday')?.scrollIntoView({block:'nearest'})
+   }:null
+   if(!first){b.textContent='';b.onclick=null;return}
    const [kind,label]=describe(first.scene,entries)
    b.textContent='接着看 · '+kind+'　'+label
    b.onclick=()=>open(latest(read())?.scene)
@@ -116,13 +127,24 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    disposeMap?.();disposeMap=null
    const isMap='map' in container.dataset
    const known=isMap&&!broken?progressOf(value):null
+   const pair=broken||hide?null:revisit(value,new Date(),tracking)
    const map=known?mapPanel(value,!!latest(value),known):''
    container.innerHTML=map+`<h3>探索足迹</h3>
      <div class="links"><button id="saveVisit" ${unavailable}>保存当前画面</button>
      <button id="trackVisits" aria-pressed="${tracking}" ${unavailable}>${tracking?'停止自动记录':'开启自动记录'}</button>
+     ${!broken&&(latest(value)||hide)?'<button id="revisitToggle" aria-pressed="'+!hide+'">'+(hide?'开启昨日对照':'关闭昨日对照')+'</button>':''}
      ${broken||latest(value)||value.archive?'<button id="clearVisits">清空足迹</button>':''}</div>
      <p>${broken?'记录无法读取，请检查存储设置或备份。':`仅存本机。可手动保存 ${saveLimit} 个位置，${tracking?'正在':'开启后'}另记最近 ${recentLimit} 次探索。合并和超出上限的自动足迹只留去重的图谱编号。清空足迹也清除这些编号。恢复后暂停播放，不保存问题、对话或录音。`}</p>
      <p id="trailStatus" role="status"></p>${rows(value.saved,'saved')}${rows(value.recent,'recent')}`
+   if(pair){
+     const current=fn=>scene=>{
+       const updated=read()
+       const other=!broken&&!hide&&revisit(updated,new Date(),tracking)
+       if(!other||JSON.stringify(pair)!==JSON.stringify(other)){paint();return}
+       fn(scene)
+     }
+     revisitPanel(container,pair,current(open),current(openDetail))
+   }
    if(map){
      disposeMap=personalMap($('mySky'),value,getBody,openPlace)
      bindDetailPanel($('partProgress'),known,openDetail)
@@ -152,6 +174,15 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
        return
      }
      if(b.id==='saveVisit')return record(true)
+     if(b.id==='revisitToggle'){
+       try{
+         if(hide)localStorage.removeItem(hiddenRevisit)
+         else localStorage.setItem(hiddenRevisit,'yes')
+       }catch{message('本机不能保存此偏好。');return}
+       paint()
+       message(hide?'昨日对照已关闭，原记录保留。':'昨日对照已开启，只读取昨天手动保存和已启用的自动记录。')
+       return
+     }
      if(b.id==='trackVisits'){
        if(!changeTracking(!tracking))return
        if(tracking&&record()===false)return
@@ -181,7 +212,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
  function mount(el){
    container=el;paint()
  }
- window.addEventListener('storage',e=>{if([null,records,choice].includes(e.key))paint()})
+ window.addEventListener('storage',e=>{if([null,records,choice,hiddenRevisit].includes(e.key))paint()})
  // Capture a settled frame and also flush on backgrounding, tab close and
  // before switching topics. No listener starts the microphone or playback.
  setInterval(()=>{if(tracking&&!document.hidden&&!$('dialog').open)record()},1100)
@@ -192,7 +223,12 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    if(tracking&&!$('dialog').open&&e.target.closest('#journeys,#myAtlas,#saved,#home,#brand,#nav button,#findAtlas,#prev,#next,.pointList [data-idx],[data-channel],[data-region],#projectStop,#nextVerse,#allVerses,#openPocket,#timeExhibit button'))flush()
  },true)
  paint()
- return {mount,save(output){
+ let stamp=new Date().toDateString()
+ function dayChanged(){
+   const current=new Date().toDateString()
+   if(current!==stamp){stamp=current;paint()}
+ }
+ return {mount,dayChanged,save(output){
    status=output
    try{return record(true)}finally{status=null}
  },refresh:paint,onErase(fn){beforeErase=fn},snapshot(){

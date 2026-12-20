@@ -178,3 +178,11 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
  body.observingScene #viewer #tools{top:auto;bottom:8px;transform:none;grid-template-columns:repeat(2,max-content)}
  body.observingScene #viewer #tools hr{display:none}
 }
+
+#discover #resumeVisit:has(+#compareVisit:not([hidden])){display:inline-block;vertical-align:middle;width:calc(100% - 90px)}
+#discover #compareVisit{vertical-align:middle;margin-left:6px;min-height:46px;width:84px;font-size:14px;padding:4px 6px;border-radius:12px;border:1px solid #54827d;background:#183c40;color:var(--jade)}
+#discover #compareVisit:hover{background:#225151}
+#yesterday{display:flex;flex-wrap:wrap;gap:7px;padding:14px;border:1px solid #486f69;background:#102e32;border-radius:14px;margin:4px 0 12px}
+#yesterday strong{display:block;color:var(--amber);width:100%;font-size:16px;line-height:1.55}
+#yesterday button{font-size:14px;color:var(--jade);padding:6px 12px;border-radius:10px;min-height:44px;background:#184249}
+#yesterday button:first-of-type{background:var(--jade);color:#123035}

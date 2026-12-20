@@ -7,7 +7,7 @@ export function welcomePanel(regions,icon){
  <small>观络　/　身体地图</small>
  <h2>从一束光，<br>读懂身体。</h2>
  <p></p>
- <button id="resumeVisit" hidden></button>
+ <button id="resumeVisit" hidden></button><button id="compareVisit" aria-haspopup="dialog" hidden>昨日对照</button>
  <div class="entryActions">
    <details id="regionList"><summary>${icon('focus',18)}探索人体</summary>
    <div class="regions">${regions.map(([id,name,sub,,,,path])=>`<button data-region="${id}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${name}<small>${sub}</small></span></button>`).join('')}</div></details>

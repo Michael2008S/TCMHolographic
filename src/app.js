@@ -1924,7 +1924,7 @@ const intro=firstWalk({
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork)
-setupDaily({show:()=>walks.show('trail'),open:openPlace})
+setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
 const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs()})
 const packs=extensions({dialog,creator:creator.open,play:runPlan,locate:key=>dissect([key])})
 setupLanguages(dialog)

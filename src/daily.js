@@ -65,7 +65,7 @@ export function forYou(date,selected,known){
 }
 
 const $=id=>document.getElementById(id)
-export function setupDaily({show,open}){
+export function setupDaily({show,open,dayChanged}){
  document.querySelector('.curious').insertAdjacentHTML('beforeend',`<div id="dayDiscovery">
    <button id="todayTopic"><small></small><strong></strong></button>
    <button id="myAtlas" aria-haspopup="dialog">探索地图<span aria-hidden="true">↗</span></button>
@@ -74,6 +74,7 @@ export function setupDaily({show,open}){
  let timer,today
  function refresh(){
    const now=new Date()
+   dayChanged?.()
    today=dailyTopic(now,pins())
    button.querySelector('small').textContent='今日科普 · '+today.stamp
    button.querySelector('strong').textContent=today.title
