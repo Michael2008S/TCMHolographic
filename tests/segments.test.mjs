@@ -8,7 +8,7 @@ test('部件所属顶点、三角索引和分组均能追溯到唯一一段原�
  const raw=readFileSync('data/anatomy.bin'),packed=gunzipSync(readFileSync('data/atlas.bin'))
  let count=0
  for(const [id,g] of Object.entries(sourceGroups)){
-   const data=id==='wristExtra'?readFileSync('data/za-wrist.bin'):atlas.groups[id]?packed:raw,items=ranges(id)
+   const data=id==='handMuscles'?readFileSync('data/hand-muscles.bin'):id==='wristExtra'?readFileSync('data/za-wrist.bin'):atlas.groups[id]?packed:raw,items=ranges(id)
    assert.equal(g.indices,items.reduce((sum,s)=>sum+s.count,0))
    assert.equal(g.vertices,items.reduce((sum,s)=>sum+s.vertices,0))
    for(const {vertex,vertices,start,count} of items){

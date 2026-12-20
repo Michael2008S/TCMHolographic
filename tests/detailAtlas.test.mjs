@@ -28,6 +28,7 @@ test('六个特写图层保留归档原始面数，双腕左右成对无串侧',
  assert.deepEqual(hands[0].map(p=>p.label),hands[1].map(p=>p.label))
  for(const [index,parts] of hands.entries()){
    const groups=Object.fromEntries(studies.wrist.ids.map(id=>[id,geometry(id,packed)]))
+   groups.handMuscles=geometry('handMuscles',readFileSync('data/hand-muscles.bin'))
    groups.wristExtra=geometry('wristExtra',readFileSync('data/za-wrist.bin'))
    assert.equal(parts.filter(p=>p.group==='腕骨').length,8)
    assert.deepEqual(parts.slice(40,54).map(p=>p.finger),['拇指','拇指','食指','食指','食指','中指','中指','中指','无名指','无名指','无名指','小指','小指','小指'])
@@ -53,7 +54,7 @@ test('腕骨与指骨平滑保留所有原始顶点，细分后索引、位移�
  }
 })
 test('胸廓和心肺按独立源范围选取，所有肺部分支有唯一归属',()=>{
- for(const [key,n] of Object.entries({wrist:65,cage:45,cardiac:15,pulmonary:22})){
+ for(const [key,n] of Object.entries({wrist:72,cage:45,cardiac:15,pulmonary:22})){
    const {pieces,focus}=makeStudy(key,'L')
    assert.equal(pieces.length,n)
    assert.equal(pieces[focus].label,studies[key].start)
@@ -87,7 +88,7 @@ test('收藏只保存精细观察索引并校验图层、部件和侧别',()=>{
  const clean=cleanVisit({...scene,anatomy:{...anatomy,plate:{...plate,pieces:['arbitrary'],previous:{}}}})
  assert.deepEqual(clean.anatomy,anatomy)
  assert.deepEqual(describe(clean,{}),['精细观察','右月骨','单独观察'])
- for(const patch of [{study:'__proto__'},{study:'pulmonary'},{focus:65},{solo:3},{focus:1.5}]){
+ for(const patch of [{study:'__proto__'},{study:'pulmonary'},{focus:72},{solo:3},{focus:1.5}]){
    assert.throws(()=>cleanVisit({...scene,anatomy:{...anatomy,plate:{...plate,...patch}}}))
  }
 })

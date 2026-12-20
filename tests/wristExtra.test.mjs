@@ -24,7 +24,7 @@ test('双腕分别取 18 个网格，全部顶点分侧、显示窗口与来源�
  geo.setIndex(new T.BufferAttribute(new Uint32Array(bytes.buffer,bytes.byteOffset+g.facesOffset,g.indices),1))
  const ids=[]
  for(const side of ['L','R']){
-   const list=studyPieces('wrist',side).slice(54)
+   const list=studyPieces('wrist',side).filter(p=>p.id==='wristExtra')
    assert.deepEqual(list.map(p=>p.items.length),[3,6,1,1,1,1,1,1,1,1,1])
    const wristCenter=new T.Vector3(side==='R'?-.496:.496,.111,.022)
    for(const p of list){
@@ -42,7 +42,7 @@ test('双腕分别取 18 个网格，全部顶点分侧、显示窗口与来源�
 })
 test('神经和腕关节进入定位、讲解、资料与兼容分享，桡神经的可用范围限浅支',()=>{
  const {pieces}=makeStudy('wrist','L')
- for(const side of ['L','R'])for(let i=54;i<pieces.length;i++){
+ for(const side of ['L','R'])for(let i=54;i<65;i++){
    const p=pieces[i],q=(side==='R'?'右':'左')+p.label
    const plan=lecturePlan('用一分钟讲解'+q)
    assert.equal(plan[0].id,'wrist.'+i,q)

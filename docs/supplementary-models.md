@@ -18,6 +18,12 @@
 
 参考资料包括 [腕关节](https://www.ncbi.nlm.nih.gov/sites/books/NBK534779/)、[正中神经](https://www.ncbi.nlm.nih.gov/books/NBK448084/)、[前臂神经](https://www.ncbi.nlm.nih.gov/books/NBK554514/)、[桡神经](https://www.ncbi.nlm.nih.gov/books/NBK534840/) 和 [手的结构](https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand)。条目用于对照解剖名称与方向，网格仍待专业人员复核。
 
+## 前臂和手内肌补充
+
+另从 [BodyParts3D IS-A 4.0，99% OBJ](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-7.html) 提取两侧各 10 个原网格。两头的尺侧腕屈肌、旋前圆肌和拇收肌各合并显示，肘肌单列，骨间背侧肌、蚓状肌与骨间掌侧肌按源数据给出的集合显示。与原图谱合计每侧 20 项前臂肌、10 项手内肌。原图谱与补充数据共用同一套[肢体配准](../tools/atlas_fit.py)，保存到[独立清单](../data/hand-muscles.json)。文件适用 BodyParts3D 原署名及 CC BY 4.0。保留原面序，按 1/32 模型毫米量化。解包后可用 `python3 tools/hand-muscles.py /path/to/isa_BP3D_4.0_obj_99` 单独重建。转换器逐项核对版本、文件编号、FMA 编号、侧别和索引范围。
+
+手部参考 [NCBI Bookshelf 手部肌肉](https://www.ncbi.nlm.nih.gov/books/NBK537229/)，前臂参考 [Kenhub 肘和前臂](https://www.kenhub.com/en/library/anatomy/elbow-and-forearm)。请核查肌头归并、近端肘部移动窗口、手内肌在掌侧和背侧的显示以及旧模型的拇短屈肌例外。
+
 ## 本机复现
 
 日常构建直接使用已提交的局部数据，不需要 Python、联网或 FBX 原件。重建时，在本项目安装锁定的 Node 依赖，另备 Python 3.12、NumPy 2.5.5、SciPy 1.18.1。将上表中所需的文件放在本地目录。转换器在解析前核对独立的 SHA-256，文件更新时会拒绝。不要把源文件加入发行包。
@@ -29,4 +35,4 @@ npm run build:site
 node tests/wristExtra.mjs
 ```
 
-[选取与摘要](../tools/za-source.mjs) · [配准与导出](../tools/za-register.py) · [逐项来源与文件摘要](../data/za-wrist.json)。坐标量化至 1/32 模型毫米后合并重合顶点，删除零面积三角面。构建复核二进制摘要，测试再次对比网页分块与离线模型的每一项坐标、索引、包围盒和编号。3.6 的 54 个旧编号不动，新版每侧追加 11 个。兼容分享只打开同侧手部，完整场景需要 3.8 或更新版本。
+[选取与摘要](../tools/za-source.mjs) · [配准与导出](../tools/za-register.py) · [逐项来源与文件摘要](../data/za-wrist.json)。坐标量化至 1/32 模型毫米后合并重合顶点，删除零面积三角面。构建复核二进制摘要，测试再次对比网页分块与离线模型的每一项坐标、索引、包围盒和编号。3.6 的 54 个旧编号不动，先追加 11 个神经与关节条目，再追加 7 个肌肉条目。兼容分享只打开同侧手部，完整场景需要 3.8 或更新版本。

@@ -13,6 +13,7 @@ for(const [key,study] of Object.entries(studies)){
    for(const kind of ['detail','solo'])detailShots.push({kind,id:key+'.'+focus})
    if(!['心脏','膈肌'].includes(piece.label))add(piece.label,focus)
    add(study.title+piece.label,focus)
+   if(piece.id==='handMuscles'&&piece.label.endsWith('组'))add(piece.label.slice(0,-1),focus)
    if(piece.finger){
      add(piece.finger+piece.position,focus)
      if(piece.position==='近节')for(const alias of [piece.finger,piece.group,piece.finger+'骨'])add(alias,focus)
@@ -54,6 +55,8 @@ export function detailScript({study,focus,side,solo}){
  const digit=list[focus].digit
  const linked=digit==null?sample:[12+digit,digit===0?42:40,...sample]
  const adjacent=study==='wrist'?({
+   '尺侧腕屈肌':[17,25,3],'旋前圆肌':[22,33,8],'肘肌':[25,32,9],
+   '拇收肌':[34,35,36],'骨间背侧肌组':[71,14,70],'骨间掌侧肌组':[69,14,70],'蚓状肌组':[20,69,71],
    '正中神经':[55,56,0],'尺神经':[3,54,56],'桡神经浅支':[8,0,54],
    '桡腕关节囊':[8,0,1],'桡腕背侧韧带':[8,2,57],'腕桡侧副韧带':[8,0,60],
    '腕尺侧副韧带':[9,2,59],'腕骨间背侧韧带':[1,6,62],'腕骨辐射韧带':[6,1,61],

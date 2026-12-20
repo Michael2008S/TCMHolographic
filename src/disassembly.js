@@ -91,8 +91,8 @@ export function disassembly(scene,parts){
      const nearest=onSurface(active,center)
      // A proximal muscle may lie entirely outside the wrist. Bring it
      // into the window without moving or stretching any anatomy.
-     if(piece.finger||center.distanceTo(nearest)>.047)center.copy(mid)
-     const radius=piece.finger?.044:.064
+     if(piece.finger||piece.group==='手内肌'||center.distanceTo(nearest)>.047)center.copy(mid)
+     const radius=piece.finger?.044:piece.group==='手内肌'?Math.max(.044,active.geometry.boundingSphere.radius*1.24):.064
      window3D=new T.Vector4(center.x,center.y,center.z,radius)
      bounds=new T.Box3().setFromCenterAndSize(center,new T.Vector3().setScalar(radius*1.76))
      if(center.distanceTo(mid)>.042)mid=center
@@ -105,6 +105,7 @@ export function disassembly(scene,parts){
      m.material.depthWrite=highlight
      u.tint.value.set(highlight?'#ffcd70':p.color).convertLinearToSRGB()
      u.alpha.value=highlight?1:p.id==='lungs'?.055:
+       p.id==='handMuscles'?(p.group==='前臂肌'?.06:.105):
        p.id==='wristExtra'?(p.group==='腕周神经'?(piece.id==='wristExtra'?.36:.22):p.group===piece.group?.26:.04):
        piece.group==='腕周神经'?(p.group==='腕骨'?.30:p.id==='armFlow'?.42:p.id==='forearm'?.03:.11):
        study==='wrist'?(p.finger&&p.finger===piece.finger?.64:p.group==='腕骨'?.62:p.id==='armFlow'?.68:p.id==='forearm'?.085:.24):

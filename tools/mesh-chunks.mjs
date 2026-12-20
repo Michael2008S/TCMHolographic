@@ -11,7 +11,7 @@ const regions={
  chest:'heart lungs diaphragm ribs airway arteries kidneys',
  reference:'spine vessels digestive',
  abdomen:'liver pancreas small colon gall bladder spleen',
- hand:'hands palm forearm arms armFlow',
+ hand:'hands palm forearm arms armFlow handMuscles',
  wrist:'wristExtra',
  foot:'feet sole calf legs legFlow',
  face:'skull jaw eyes iris ocular orbital',
@@ -30,7 +30,7 @@ function pack(buffer,cursor,values,step){
 
 export async function splitGeometry(){
  const raw=await readFile('data/anatomy.bin'),expanded=gunzipSync(await readFile('data/atlas.bin'))
- const supplements={wristExtra:await readFile('data/za-wrist.bin')}
+ const supplements={handMuscles:await readFile('data/hand-muscles.bin'),wristExtra:await readFile('data/za-wrist.bin')}
  const chunks=new Map(),boxes={}
  function chunk(key,bytes){
   const blob=gzipSync(bytes,{level:9})

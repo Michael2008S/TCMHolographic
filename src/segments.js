@@ -1,8 +1,9 @@
 import atlas from '../data/atlas.json' with {type:'json'}
 import base from '../data/anatomy.json' with {type:'json'}
 
+import muscles from '../data/hand-muscles.json' with {type:'json'}
 import wrist from '../data/za-wrist.json' with {type:'json'}
-export const sourceGroups={...base.groups,...atlas.groups,...wrist.groups}
+export const sourceGroups={...base.groups,...atlas.groups,...muscles.groups,...wrist.groups}
 export const swatches=['#ff8d79','#81dedb','#f6cb81','#96b9f8','#db9ad5','#92d39b','#ff9e5d','#c7b4ff','#ccdfef','#fa91b4','#60ceb1','#f8df8e']
 
 // Preserve the component order from the packed meshes. Each item owns its

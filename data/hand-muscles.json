@@ -1,0 +1,157 @@
+{
+ "sha256": "41358670048138e8a3e93710faca640fe211e7dbf935c4fcbae331676d1c0cff",
+ "license": "CC BY 4.0",
+ "source": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-7.html",
+ "creator": "BodyParts3D, \u00a9 The Database Center for Life Science",
+ "changes": "Selection, registration and quantization",
+ "groups": {
+  "handMuscles": {
+   "offset": 0,
+   "items": [
+    [
+     "FJ1473",
+     "FMA38617",
+     "Humeral head of right flexor carpi ulnaris",
+     1887,
+     2656
+    ],
+    [
+     "FJ1473M",
+     "FMA38618",
+     "Humeral head of left flexor carpi ulnaris",
+     1884,
+     2656
+    ],
+    [
+     "FJ1518",
+     "FMA38619",
+     "Ulnar head of right flexor carpi ulnaris",
+     1715,
+     1538
+    ],
+    [
+     "FJ1518M",
+     "FMA38620",
+     "Ulnar head of left flexor carpi ulnaris",
+     1717,
+     1538
+    ],
+    [
+     "FJ1474",
+     "FMA38560",
+     "Humeral head of right pronator teres",
+     1588,
+     1846
+    ],
+    [
+     "FJ1474M",
+     "FMA38561",
+     "Humeral head of left pronator teres",
+     1599,
+     1846
+    ],
+    [
+     "FJ1516",
+     "FMA38562",
+     "Ulnar head of right pronator teres",
+     791,
+     1040
+    ],
+    [
+     "FJ1516M",
+     "FMA38563",
+     "Ulnar head of left pronator teres",
+     791,
+     1040
+    ],
+    [
+     "FJ1485",
+     "FMA37705",
+     "Right anconeus",
+     1105,
+     1278
+    ],
+    [
+     "FJ1485M",
+     "FMA37706",
+     "Left anconeus",
+     1106,
+     1278
+    ],
+    [
+     "FJ1481",
+     "FMA46121",
+     "Oblique head of right adductor pollicis",
+     734,
+     658
+    ],
+    [
+     "FJ1481M",
+     "FMA46122",
+     "Oblique head of left adductor pollicis",
+     733,
+     658
+    ],
+    [
+     "FJ1515",
+     "FMA46123",
+     "Transverse head of right adductor pollicis",
+     645,
+     754
+    ],
+    [
+     "FJ1515M",
+     "FMA46124",
+     "Transverse head of left adductor pollicis",
+     645,
+     754
+    ],
+    [
+     "FJ1509",
+     "FMA42404",
+     "Set of dorsal interossei of right hand",
+     3762,
+     2618
+    ],
+    [
+     "FJ1509M",
+     "FMA42405",
+     "Set of dorsal interossei of left hand",
+     3756,
+     2618
+    ],
+    [
+     "FJ1510",
+     "FMA42398",
+     "Set of lumbricals of right hand",
+     3008,
+     2668
+    ],
+    [
+     "FJ1510M",
+     "FMA42399",
+     "Set of lumbricals of left hand",
+     3012,
+     2668
+    ],
+    [
+     "FJ1511",
+     "FMA42402",
+     "Set of palmar interossei of right hand",
+     1239,
+     966
+    ],
+    [
+     "FJ1511M",
+     "FMA42403",
+     "Set of palmar interossei of left hand",
+     1243,
+     966
+    ]
+   ],
+   "vertices": 32960,
+   "indices": 96132,
+   "facesOffset": 197760
+  }
+ }
+}

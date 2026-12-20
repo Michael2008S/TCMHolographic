@@ -31,7 +31,7 @@ test('each downloaded coordinate, index and bound agrees with the offline geomet
  assert.equal(requests.length,chunks.size+1)
  const original=readFileSync('data/anatomy.bin'),body=gunzipSync(readFileSync('data/atlas.bin'))
  for(const [key,group] of Object.entries(sourceGroups)){
-  const buf=key==='wristExtra'?readFileSync('data/za-wrist.bin'):anatomy.groups[key]?original:body
+  const buf=key==='handMuscles'?readFileSync('data/hand-muscles.bin'):key==='wristExtra'?readFileSync('data/za-wrist.bin'):anatomy.groups[key]?original:body
   const {indices,positions}=store.get(key)
   const src=new Int16Array(buf.buffer,buf.byteOffset+group.offset,group.vertices*3)
   assert.deepEqual(positions,src,key)

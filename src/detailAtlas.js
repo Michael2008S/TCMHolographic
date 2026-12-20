@@ -1,3 +1,4 @@
+import {appendMuscles} from './handMuscles.js'
 import {appendWrist} from './zaParts.js'
 import {ranges} from './segments.js'
 import membership from '../data/pulmonary.json' with {type:'json'}
@@ -79,6 +80,8 @@ export function studyPieces(key,side='L'){
    // Append to the 3.6 list. Saved hand layer IDs stay unchanged.
    pool.wristExtra=ranges('wristExtra')
    appendWrist(list,add,prefix)
+   pool.handMuscles=ranges('handMuscles')
+   appendMuscles(list,add,prefix)
  }else if(key==='cage'){
    const mid=['Manubrium','Body of sternum','Xiphoid process']
    mid.forEach((n,i)=>add('ribs','胸骨与锁骨',['胸骨柄','胸骨体','剑突'][i],p=>p.name===n))
