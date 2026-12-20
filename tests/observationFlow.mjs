@@ -11,7 +11,8 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
    await doIt('present')
    for(const [j,[,title]] of t.steps.entries()){
      if(j)await doIt('next')
-     if(phone&&i===1)await p.setViewportSize(j===1?{width:844,height:390}:{width:320,height:568})
+     if(i===1)await p.setViewportSize(j===1?{width:844,height:390}:phone?{width:320,height:568}:{width:1440,height:900})
+     if(phone&&i===2&&j===0)await p.setViewportSize({width:390,height:664})
      await wait(820)
      assert.equal(await el('section:not([hidden]) > h2').innerText(),title)
      if(i===0&&j===1){
@@ -23,6 +24,19 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
      }
      const guide=await el('section.guide').boundingBox(),body=await p.locator('#viewer').boundingBox()
      assert(body.height>235&&(body.y+body.height<=guide.y+1||body.x+body.width<=guide.x+1),JSON.stringify({guide,body}))
+     const heading=await p.locator('#headline').boundingBox(),tools=await p.locator('#tools').boundingBox()
+     const gap=Math.max(tools.y-heading.y-heading.height,heading.x-tools.x-tools.width)
+     assert(gap>=4&&tools.y+tools.height<=body.y+body.height,JSON.stringify({heading,tools,body}))
+     const covered=await p.evaluate(()=>{
+       const tools=document.getElementById('tools').getBoundingClientRect()
+       return [...document.querySelectorAll('#tools button,#labels button:not([hidden])')].filter(b=>{
+         const r=b.getBoundingClientRect()
+         if(!r.width||!r.height)return false
+         if(b.closest('#tools'))return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+         return r.left<tools.right&&r.right>tools.left&&r.top<tools.bottom&&r.bottom>tools.top
+       }).map(b=>b.id||b.textContent)
+     })
+     assert.deepEqual(covered,[])
      if(phone)await shot('observe-'+i+'-'+j)
    }
    await doIt('source')
