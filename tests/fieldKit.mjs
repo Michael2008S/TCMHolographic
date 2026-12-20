@@ -4,6 +4,9 @@ import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import '../tools/field-kit.mjs'
 import {checked} from '../tools/field-study.mjs'
+const guide=await readFile('release/acceptance/review.md','utf8')
+assert.doesNotMatch(guide,/\]\((?:supplementary-models|review-center)\.md\)/)
+for(const name of ['lobe-fit','surface'])assert(guide.includes('review/'+name+'.html'))
 const url=new URL('../release/acceptance/index.html',import.meta.url).href
 await preview(async({p,shot})=>{
  const packets=[]

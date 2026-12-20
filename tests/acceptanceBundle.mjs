@@ -78,6 +78,9 @@ try{
  for(const name of files){
    if(!name.endsWith('.md'))continue
    const md=await readFile(join(tmp,name),'utf8')
+   if(name==='acceptance/review.md'){
+     for(const page of ['lobe-fit','surface'])assert(md.includes('](../review/'+page+'.html)'))
+   }
    if(name==='review/THIRD_PARTY_NOTICES.md')assert.match(md,/\]\(\.\/supplementary-models\.md\)/)
    for(const [,href] of md.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)){
      if(/^https?:\/\//.test(href))continue

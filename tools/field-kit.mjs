@@ -12,7 +12,11 @@ const sheet=await readFile('tools/field-sheet.html','utf8')
 const folder='release/acceptance/'
 await mkdir(folder,{recursive:true})
 await copyFile('docs/acceptance.md',folder+'acceptance.md')
-await copyFile('docs/review.md',folder+'review.md')
+// The standalone field worksheet does not contain the review site or
+// developer guides. Retain the labels and the filenames of the full kit.
+const guide=(await readFile('docs/review.md','utf8'))
+ .replace(/\[([^\]]+)\]\((?:supplementary-models|review-center)\.md\)/g,'$1')
+await writeFile(folder+'review.md',guide)
 await writeFile(folder+'atlas.html',html)
 await writeFile(folder+'functional.html',functional.replace('@VERSION@',version).replace('@ID@',id).replace('@SCRIPT@',()=>checklist))
 await writeFile(folder+'index.html',sheet.replace('@VERSION@',version).replace('@ID@',id).replace('@SCRIPT@',()=>script))
