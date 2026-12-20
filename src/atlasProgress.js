@@ -1,7 +1,7 @@
+import {components,frameBook,detailMark} from './detailProgress.js'
 import {topicBook,visitTopic} from './topicBook.js'
 import {topicKey} from './publicScene.js'
 import {timeFor,topicScript} from './topicShots.js'
-import {detailFor} from './detailShots.js'
 import {regions} from './explore.js'
 import {systems} from './structures.js'
 import {channels,codes} from './routes.js'
@@ -19,6 +19,7 @@ export const tours=new Map([
 ])
 const catalogs={
  areas:new Set(regions.map(([id])=>id)),routes:new Set(codes),
+ components:new Set(components.keys()),frames:new Set(frameBook.keys()),
  points:new Set(pointIndex.keys()),tours:new Set(tours.keys()),topics:new Set(topicBook.keys())
 }
 const groups=Object.keys(catalogs)
@@ -79,6 +80,12 @@ function mark(view,s){
    if(type==='hand')area('hand')
    return
  }
+ const {component,frame}=detailMark(s)
+ if(component){
+   view.components.add(component.key)
+   area(studyRegion(component.scene.id))
+ }
+ if(frame)view.frames.add(frame.id)
  const topic=visitTopic(s)
  if(topic)view.topics.add(topic)
  if(s.path){
@@ -87,20 +94,18 @@ function mark(view,s){
    if(index!=null)point(channels[id].points[index].id)
  }else if(s.kind==='anatomy'){
    const {closeup,selected,plate}=s.anatomy
-   if(plate?.study)area(studyRegion(plate.study))
-   else area(closeup||region(plate?.solo>=0&&selected.length>1?[selected[plate.solo]]:selected))
+   if(!plate?.study)area(closeup||region(plate?.solo>=0&&selected.length>1?[selected[plate.solo]]:selected))
  }else if(s.kind==='projection'){
    const {steps,index}=s.plan
    const tour=topicBySequence.get(themeSignature(steps))
    if(tour)view.tours.add(tour)
    // Only the current shot has been seen, not the entire sequence.
    const shot=steps[index],{kind,id}=shot
-   const detail=detailFor(shot),page=projectedTopic(steps,index)
+   const page=projectedTopic(steps,index)
    if(page){
      view.topics.add(topicKey(page))
      if(timeFor(shot))area(region(page.ids))
    }
-   if(detail)area(studyRegion(detail.study))
    if(kind==='fork')area('hand')
    if(kind==='point')point(id)
    if(kind==='route'||kind==='fork')view.routes.add(id)

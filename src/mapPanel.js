@@ -1,3 +1,4 @@
+import {detailPanel} from './detailProgress.js'
 import {series,seriesKeys,topicBook} from './topicBook.js'
 import {pins} from './trail.js'
 import {forYou} from './daily.js'
@@ -6,8 +7,7 @@ import {regions} from './explore.js'
 import {channels,codes} from './routes.js'
 
 const labels={areas:'身体区域',routes:'经脉',points:'穴位',tours:'漫游'}
-export function mapPanel(value,hasLatest){
- const known=progressOf(value)
+export function mapPanel(value,hasLatest,known=progressOf(value)){
  function meter(group){
    const name=labels[group],max=totals[group],n=known[group].size
    return `<div class="meter"><span>${name}</span><b data-count="${group}">${n} / ${max}</b>
@@ -40,6 +40,7 @@ export function mapPanel(value,hasLatest){
  return `<section id="atlasProgress" aria-label="我的探索进度">
    <div class="atlasHeading"><h3>我的探索进度</h3>${hasLatest?'<button id="atlasResume">接着看 →</button>':'<small>仅存本机</small>'}</div>
    <div class="atlasMeters">${Object.keys(labels).map(meter).join('')}</div>
+   ${detailPanel(known)}
    <section class="mySky" id="mySky" aria-label="三维个人探索地图">
      <div class="skyTitle"><b>身体足迹</b><label>标出 <select id="skyScope"><option value="all">全部</option><option value="seen">已探索</option><option value="unseen">待探索</option></select></label></div>
      <div class="skyStage"><canvas id="mySkyCanvas" tabindex="0" aria-label="拖动或方向键旋转，选中圆点再打开"></canvas>
@@ -56,8 +57,8 @@ export function mapPanel(value,hasLatest){
    <h3>专题进度 <small id="topicTotal">${known.topics.size} / ${totals.topics}</small></h3>
    <div id="topicProgress">${seriesPanel}</div>
    <div class="atlasAreas">${areaButtons}</div>
-   <details><summary>经脉与穴位 <small>同一编号左右合计一次</small></summary>${routeButtons}</details>
-   <details><summary>漫游目录 <small>进入即算看过</small></summary>
+   <details id="atlasRoutes"><summary>经脉与穴位 <small>同一编号左右合计一次</small></summary>${routeButtons}</details>
+   <details id="atlasTours"><summary>漫游目录 <small>进入即算看过</small></summary>
      <div class="atlasTours">${[...tours].map(([key,name])=>link(key,name,known.tours.has(key))).join('')}</div></details>
    <p>进度来自手动保存和自愿开启的足迹。同一专题的讲解和直接观看合计一次，只计已看的站点。兴趣只用于挑选本机科普，不推断健康状况。</p>
    <div class="atlasManage"><button id="pickInterest">选择兴趣 ↓</button><button id="atlasBackup">导入与导出 ↗</button></div>

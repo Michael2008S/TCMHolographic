@@ -1,3 +1,5 @@
+import {bindDetailPanel,detailMark} from './detailProgress.js'
+import {progressOf} from './atlasProgress.js'
 import {personalMap} from './personalMap.js'
 import {mapPanel} from './mapPanel.js'
 import {addVisit,cleanVisit,cleanVisits,emptyVisits,describe,recentLimit,saveLimit,visitKey} from './visits.js'
@@ -6,7 +8,7 @@ export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.trac
 const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
 const timestamp=at=>new Date(at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 
-export function setupJournal({getBody,capture,restore,entries,toast,openPlace}){
+export function setupJournal({getBody,capture,restore,entries,toast,openPlace,openDetail}){
  let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
  let status,disposeMap
  function message(text){
@@ -72,7 +74,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace}){
    if(value!==next){
      // A moving heartbeat alone must not continuously write to disk.
      if(!forced&&!manual&&value.recent.length){
-       const visual=s=>JSON.stringify(s,(k,v)=>k==='pose'?{...v,time:0}:v)
+       const visual=s=>JSON.stringify(s,(k,v)=>k==='pose'?{...v,time:detailMark(s).frame?.id||0}:v)
        if(visual(value.recent[0].scene)===visual(next.recent[0].scene))return
      }
      if(!write(next))return false
@@ -113,14 +115,18 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace}){
    const unavailable=broken?'disabled':''
    disposeMap?.();disposeMap=null
    const isMap='map' in container.dataset
-   const map=isMap&&!broken?mapPanel(value,!!latest(value)):''
+   const known=isMap&&!broken?progressOf(value):null
+   const map=known?mapPanel(value,!!latest(value),known):''
    container.innerHTML=map+`<h3>探索足迹</h3>
      <div class="links"><button id="saveVisit" ${unavailable}>保存当前画面</button>
      <button id="trackVisits" aria-pressed="${tracking}" ${unavailable}>${tracking?'停止自动记录':'开启自动记录'}</button>
      ${broken||latest(value)||value.archive?'<button id="clearVisits">清空足迹</button>':''}</div>
      <p>${broken?'记录无法读取，请检查存储设置或备份。':`仅存本机。可手动保存 ${saveLimit} 个位置，${tracking?'正在':'开启后'}另记最近 ${recentLimit} 次探索。合并和超出上限的自动足迹只留去重的图谱编号。清空足迹也清除这些编号。恢复后暂停播放，不保存问题、对话或录音。`}</p>
      <p id="trailStatus" role="status"></p>${rows(value.saved,'saved')}${rows(value.recent,'recent')}`
-   if(map)disposeMap=personalMap($('mySky'),value,getBody,openPlace)
+   if(map){
+     disposeMap=personalMap($('mySky'),value,getBody,openPlace)
+     bindDetailPanel($('partProgress'),known,openDetail)
+   }
    container.onclick=e=>{
      const b=e.target.closest('button')
      if(!b)return

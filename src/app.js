@@ -1908,7 +1908,13 @@ function openPlace(key){
     case 'concept':return openConcept(id)
   }
 }
-const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,restore:restoreVisit,entries,toast,openPlace})
+const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,restore:restoreVisit,entries,toast,openPlace,
+  openDetail(scene){
+    if(!visual)return toast('图谱还没有就绪，请稍后重试。')
+    $('dialog').close()
+    displayShared(scene,true)
+  }
+})
 const intro=firstWalk({
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
   read:i=>walks.reader.select(i),save:journal.save,home:landing.home,

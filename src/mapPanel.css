@@ -88,3 +88,13 @@
  #detail .mySky .skyStage button{width:35px;height:36px}
  #skyItem{max-width:67%}
 }
+
+#partProgress{padding:4px 0 12px}
+#partProgress>small{display:block;font-size:13px;line-height:1.7}
+.partFilters{display:flex;gap:8px;margin:10px 0}
+#partProgress select{min-width:0;max-width:100%;min-height:44px;font-size:14px;color:var(--jade);background:#102832;border:1px solid #38616c;border-radius:9px;padding:4px 8px}
+#partScope{flex:1}
+#partChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr));gap:6px;max-height:42svh;overflow:auto;overscroll-behavior:contain}
+#partChoices button{min-height:44px;font-size:14px;line-height:1.45;border:1px solid #376071;border-radius:10px;padding:6px 9px}
+#partChoices button:focus-visible{outline-offset:-3px}
+#partChoices [data-seen=true]{color:var(--jade)}

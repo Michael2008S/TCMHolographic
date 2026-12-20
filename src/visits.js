@@ -1,3 +1,4 @@
+import {detailMark} from './detailProgress.js'
 // A visit never contains a query, generated prose, speech, HTML or a URL.
 // Rebuild every nested value from the same catalog used by the viewer.
 import {checkedTopic,visitTopic,topicBook} from './topicBook.js'
@@ -193,7 +194,8 @@ export function describe(s,entries){
      if(plate?.study){
        const {study,focus,solo}=plate,{closeSide}=s.anatomy
        const part=studyPieces(study,closeSide)[focus]
-       return ['精细观察',studySide(study,closeSide)+part.label,plate.family?part.family:solo<0?'原位':'单独观察']
+       const frame=detailMark(s).frame
+       return ['精细观察',studySide(study,closeSide)+part.label+(frame?' · '+frame.label:''),plate.family?part.family:solo<0?'原位':'单独观察']
      }
      const part=plate?.solo>=0?(selected.length===1?segments(selected[0])[plate.solo].label:entries[selected[plate.solo]].label):''
      const label=selected.slice(0,2).map(k=>entries[k].label).join('、')+(selected.length>2?'等 '+selected.length+' 层':'')
@@ -213,6 +215,8 @@ export function describe(s,entries){
    case 'lab':return ['沙盘',lessons[s.lab.primary].title,percent(s.lab.time)]
    default:{
      const style=s.layers.xray?.symbol
+     const frame=detailMark(s).frame
+     if(frame)return ['图例','气机 · '+frame.label,frame.tip]
      return ['人体',style&&style!=='off'?symbols[style]:s.layers.xray?'分层透视':s.kind==='home'?'身体地图':'经脉总览','']
    }
  }
