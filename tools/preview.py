@@ -7,15 +7,17 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+from portable import add_guides, check_guides
 
 root = Path(__file__).resolve().parents[1]
-release = root / 'release'
-release.mkdir(exist_ok=True)
 parser = argparse.ArgumentParser()
 parser.add_argument('--ref', default='HEAD')
 parser.add_argument('--offline', action='store_true')
 parser.add_argument('--installers', action='store_true', help='Include existing matching installers in the checksum file')
+parser.add_argument('--output', type=Path, default=root / 'release', help='Output folder for both ZIPs and their checksums')
 args = parser.parse_args()
+release = args.output.resolve()
+release.mkdir(parents=True, exist_ok=True)
 
 
 def git(*flags):
@@ -56,11 +58,12 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
         archive.writestr('guanluo/BUILD.txt', info)
     with zipfile.ZipFile(portable, 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.write(html, '打开观络.html')
-        for name in ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'docs/desktop.md']:
-            archive.write(project / name, name)
+        add_guides(archive, project, revision)
         archive.writestr('版本.txt', info)
     for path in [source, portable]:
         with zipfile.ZipFile(path) as archive:
+            if path == portable:
+                check_guides(archive)
             if archive.testzip() is not None:
                 raise ValueError('Bad ZIP checksum')
             for name in archive.namelist():
@@ -72,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
             ('win32-x64', 'win-x64-setup.exe', 'win-unpacked/resources'),
             ('darwin-arm64', 'mac-arm64.pkg', 'mac-arm64/观络.app/Contents/Resources'),
         ]:
-            base = release / folder
+            base = root / 'release' / folder
             service = base / resources / 'guanluo'
             for path in [service / 'dist/index.html', *sorted((service / 'tools').glob('*.mjs')),
                          *sorted((service / 'runtime').glob('*.mjs'))]:
@@ -81,6 +84,10 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
             installer = base / (prefix + '-' + suffix)
             if installer.stat().st_size < 1000000:
                 raise ValueError('Incomplete installer')
+            if release != root / 'release':
+                destination = release / folder
+                destination.mkdir(exist_ok=True)
+                installer = Path(shutil.copy2(installer, destination))
             artifacts.append(installer)
     for path in [portable, source]:
         artifacts.append(path.replace(release / path.name))

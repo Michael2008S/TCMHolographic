@@ -89,3 +89,7 @@ GUANLUO_STAGE_APP=release/darwin-arm64/mac-arm64/观络.app/Contents/MacOS/观�
 在 `npm run build:site` 后运行 `node tests/networkSite.mjs`，或用 `node tests/preview-suite.mjs site` 从本地站点检查。等待离线就绪后断网重载，重开收藏的路径，回到人体追问空间方向，模拟知识网络的 WebGL 上下文丢失，保留二维出处和返回人体的入口，再检查精细手腕与换侧。同组的 `mobile-site.mjs` 另以 iPhone 13、iPad Pro 11 和 Pixel 5 配置，验证断网后手指旋转知识网络、双指缩放、旋屏定位腕部、返回原观察部件。这里的断网和触摸环境均由 Chrome 模拟。
 
 执行 `node tests/networkPairs.mjs` 可复查全部 15 组人体对照。脚本分别在 320 × 568、667 × 375、1366 × 768 的初始视角检查两个引线标签是否同时可见、能否点到，确认它们各自指向正确主题，并在心肺对照中直接点心脏回到知识网络。脾与胃对照用 FJ2564 作为胃部件范围，不能把食管当作胃的落点。遮挡检查基于正交相机、已载入的两组网格和有限方向采样，不能替代逐像素深度测量。
+
+## 便携包文档
+
+用 `python3 tools/preview.py --offline --output release/check-preview` 从已提交版本在独立目录生成源码包和便携包。离线模式需要已有 npm 缓存。默认只检查并打包 ZIP。加上 `--installers` 会同时验证并收录已构建的 Windows x64 EXE 和 Mac ARM64 PKG。安装包从默认 release 目录取用。两个 ZIP 内不得有密钥或个人缓存，便携包所含 Markdown 的本地目标必须全部存在，开发工作流链接指向制作该包时的源码提交。
