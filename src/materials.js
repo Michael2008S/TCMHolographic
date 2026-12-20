@@ -41,14 +41,16 @@ export function skin(){
     }`})
 }
 const overlay={transparent:true,depthTest:false,depthWrite:false}
-export function anatomy(scene,store){
+export function overlayIds(mode,l){
+ if(['vitals','anatomy','relations','simulation'].includes(mode)||l.extra?.length||l.overlay||l.xray)return []
+ return [...(l.bones?['ribs','spine']:[]),...(l.organs?mode==='airway'?['airway']:['airway','vessels']:[]),...(l.stomach?['digestive']:[])]
+}
+export function anatomy(scene,parts){
   const objects={}
   for(const name of Object.keys(desc.groups)){
-    const geo=new T.BufferGeometry()
-    const {positions:p,indices}=store.get(name)
-    geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(p,x=>x/32000),3))
-    geo.setIndex(new T.BufferAttribute(indices,1))
-    geo.computeVertexNormals()
+    // Share the atlas geometry, including its empty placeholder while the
+    // reference layer is in flight. The two meshes keep separate materials.
+    const geo=parts[name].geometry
     const mat=new T.ShaderMaterial({...overlay,blending:T.AdditiveBlending,vertexShader:vert,
       uniforms:{strength:{value:.2},tint:{value:new T.Color()}},
       fragmentShader:`
@@ -64,16 +66,18 @@ export function anatomy(scene,store){
     mesh.name=name;mesh.renderOrder=2;scene.add(mesh);objects[name]=mesh
   }
   function set(key,visible,alpha,col){
-    const m=objects[key];m.visible=!!visible
+    const m=objects[key]
+    m.geometry=parts[key].geometry
+    m.visible=!!visible&&!!m.geometry.index
     m.material.uniforms.strength.value=alpha;m.material.uniforms.tint.value.set(col)
   }
   return (mode,l)=>{
-    const air=mode==='airway',dig=mode==='digestive'
-    set('ribs',l.bones,.152,0xb4dfea)
-    set('spine',l.bones,.077,0xb4dfea)
-    set('airway',l.organs,air?.83:.36,air?0xffca7c:0xabfff2)
-    set('vessels',l.organs&&!air,.16,0x69dfdc)
-    set('digestive',l.stomach,dig?.84:.39,dig?0xffb47e:0x89c9d7)
+    const air=mode==='airway',dig=mode==='digestive',ids=overlayIds(mode,l)
+    set('ribs',ids.includes('ribs'),.152,0xb4dfea)
+    set('spine',ids.includes('spine'),.077,0xb4dfea)
+    set('airway',ids.includes('airway'),air?.83:.36,air?0xffca7c:0xabfff2)
+    set('vessels',ids.includes('vessels'),.16,0x69dfdc)
+    set('digestive',ids.includes('digestive'),dig?.84:.39,dig?0xffb47e:0x89c9d7)
   }
 }
 export function spriteTexture(){

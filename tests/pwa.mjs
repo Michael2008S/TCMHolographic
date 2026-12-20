@@ -28,7 +28,7 @@ try{
   await page.getByText(/离线就绪 ·/).waitFor({timeout:15000})
   await page.click('#closeInstall')
   if(!offline){
-   assert.equal(chunks.length,8,'初次缓存只下载缺少的模型文件')
+   assert.deepEqual(chunks.map(f=>f.split('-')[1]).sort(),['abdomen','body','chest','face','foot','hand','head','reference','torso'],'首次缓存逐块下载且不重复请求首屏资源')
    const tampered=await page.evaluate(async()=>{
     const cache=await caches.open('guanluo-mesh:'+new URL('./',location.href).href)
     const target=(await cache.keys()).find(r=>r.url.includes('mesh-hand-'))
@@ -38,7 +38,7 @@ try{
    await page.click('#installAtlas')
    await page.getByText(/离线就绪 ·/).waitFor()
    await page.click('#closeInstall')
-   assert.equal(chunks.length,9)
+   assert.equal(chunks.length,10)
    assert.equal(chunks.at(-1),tampered,'只应重取已损坏的文件')
   }
   await page.click('#pins [data-region=hand]')

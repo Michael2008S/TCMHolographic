@@ -7,7 +7,9 @@ import base from '../data/anatomy.json' with {type:'json'}
 
 export const chunkName=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/
 const regions={
- chest:'heart lungs diaphragm ribs spine airway vessels digestive arteries kidneys',
+ // The first group also supplies the immediately available internal tours.
+ chest:'heart lungs diaphragm ribs airway arteries kidneys',
+ reference:'spine vessels digestive',
  abdomen:'liver pancreas small colon gall bladder spleen',
  hand:'hands palm forearm arms armFlow',
  foot:'feet sole calf legs legFlow',

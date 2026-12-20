@@ -64,8 +64,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const surface=new T.Mesh(skinDetail(body.geometry),body.material)
   scene.add(surface)
   body.visible=false
-  const setAnatomy=anatomy(scene,store)
   const organs=createOrgans(scene,store)
+  const setAnatomy=anatomy(scene,organs.parts)
   const markLinked=bodyMarkers(stage,organs.parts)
   body.material.uniforms.section.value=organs.plane
   const tex=spriteTexture()
@@ -391,9 +391,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       if(revision!==meshRevision)return
       waiting=''
       status.hidden=true
-      organs.update(kind,options)
-      if(kind==='anatomy'&&options.plate){
-        plateBox=organs.plate.update(options.plate,reduced.matches)
+      organs.update(kind,layers)
+      setAnatomy(kind,layers)
+      if(kind==='anatomy'&&layers.plate){
+        plateBox=organs.plate.update(layers.plate,reduced.matches)
         surface.visible=!plateBox
         showAnatomy()
       }
@@ -462,7 +463,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(plateBox&&oldBox&&options.plate?.study&&!oldBox.equals(plateBox))resetView=true
     surface.visible=!plateBox
     pose()
-    setAnatomy(options.xray?'anatomy':kind,dissect||comparing||options.overlay||options.xray?{}:options)
+    setAnatomy(organMode,options)
     for(const [key,obj] of Object.entries(flows))obj.visible=key===mode||(!!options.fork&&key==='branch')
     for(const path of paths)path.visible=visibleRoutes.includes('LU')
     for(const beam of targets)beam.visible=mode==='route'&&!added

@@ -27,7 +27,7 @@ try{
  let size=0
  for(const name of ['index.html',...requests])size+=(await stat('release/pwa/'+name)).size
  console.log('首屏文件合计',size,'字节，未下载四肢和头面')
- assert(size<5*1024*1024)
+ const withinBudget=size<5*1024*1024
  await p.click('#pins [data-region=hand]')
  await p.waitForSelector('#meshStatus')
  await p.click('[data-study=wrist]')
@@ -57,6 +57,16 @@ try{
  assert.equal(await p.innerText('#studyLabel'),'左手舟骨')
  assert.equal(requests.filter(name=>name.includes('-foot-')).length,2)
  assert.equal(requests.filter(name=>name.includes('-hand-')).length,1)
+ assert(!requests.some(name=>name.startsWith('mesh-reference-')))
+ await p.evaluate(()=>location.hash='#scene/1/route/LU/LU7/R')
+ await p.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('右侧'))
+ await p.waitForSelector('#meshStatus',{state:'hidden'})
+ assert.equal(requests.filter(name=>name.startsWith('mesh-reference-')).length,1)
+ await p.evaluate(()=>location.hash='#scene/1/parts/spine,vessels,digestive/-/L/-')
+ await p.waitForSelector('.atlasTabs')
+ await p.waitForSelector('#meshStatus',{state:'hidden'})
+ assert.equal(requests.filter(name=>name.startsWith('mesh-reference-')).length,1)
  assert.deepEqual(errors,[])
- console.log('延迟返回、损坏拒绝、重试、复用及拆解通过')
+ console.log('延迟返回、损坏拒绝、重试、复用、参照图层及拆解通过')
+ assert(withinBudget,'首屏须小于 5 MiB，实际 '+size+' 字节')
 }finally{server.close();server.closeAllConnections();await browser.close()}

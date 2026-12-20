@@ -1,3 +1,4 @@
+import {overlayIds} from './materials.js'
 import {organSurface,bindDistance} from './organSurface.js'
 import {limbFor} from './limbs.js'
 import {passagePlayer} from './passagePlayer.js'
@@ -53,7 +54,7 @@ export function createOrgans(scene,store){
  }
  function missing(mode,l){
    if(!store.load)return []
-   const ids=new Set([...selection(mode,l),...l.extra||[]])
+   const ids=new Set([...selection(mode,l),...l.extra||[],...overlayIds(mode,l)])
    for(const diagram of l.diagrams||[])for(const id of diagram.relation.targets)ids.add(id)
    if(l.xray)for(const id of Object.keys(parts))if(l.xray[tissue[id]]>0&&(!l.xray.scope||l.xray.scope.ids.includes(id)))ids.add(id)
    return [...ids].filter(id=>id&&parts[id]&&!parts[id].geometry.index)

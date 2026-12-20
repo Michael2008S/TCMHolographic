@@ -20,6 +20,8 @@ test('each downloaded coordinate, index and bound agrees with the offline geomet
  assert.equal(requests.length,2)
  assert.deepEqual(store.glb,readFileSync('data/lung-meridian.glb'))
  assert(!store.get('hands'))
+ for(const id of ['heart','lungs','airway','diaphragm','ribs','arteries','kidneys'])assert(store.get(id),id)
+ for(const id of ['spine','digestive','vessels'])assert.equal(store.get(id),undefined,id)
  await Promise.all([store.load(['hands','palm']),store.load(['forearm'])])
  assert.equal(requests.length,3,'同组只取一次')
  await assert.rejects(store.load(['feet']),/timeout/)
