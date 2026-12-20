@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import {checkMotion} from './pixels.mjs'
 
 for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+ const sample=()=>p.screenshot()
+ let area
  const show=async(study,focus,solo=0)=>{
    await p.evaluate(key=>location.hash='#scene/1/study/'+key,[study,'L',focus,solo].join('/'))
    await p.waitForSelector('[data-detail="'+focus+'"][aria-pressed=true]')
    await wait(900)
- }
- const sample=async()=>{
    const {x,y,width,height}=await p.locator('#viewer').boundingBox()
-   return p.screenshot({clip:{x:Math.round(x+width*.23),y:Math.round(y+height*.35),width:Math.round(width*.54),height:Math.round(height*.4)}})
+   area={x:Math.round(x+width*.23),y:Math.round(y+height*.35),width:Math.round(width*.54),height:Math.round(height*.4)}
  }
  const checkToolbar=async()=>{
    const blocked=await p.evaluate(()=>Array.from(document.querySelectorAll('#vitals button,#studyQuick button')).filter(b=>{
@@ -34,18 +34,24 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('[data-respire="2.4"]')
  await wait(350)
  assert.equal(await p.innerText('#airPhase'),'吸气末')
- assert.notEqual(await p.getAttribute('#studyLeader','d'),start)
+ const stillLeader=await p.getAttribute('#studyLeader','d')
+ assert(stillLeader)
+ assert.notEqual(stillLeader,start)
+ assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
  const peak=await sample()
- await checkMotion(p,'分叶呼气末到吸气末',null,exhale,peak,true)
+ await checkMotion(p,'分叶呼气末到吸气末',area,exhale,peak,true)
  await wait(450)
- await checkMotion(p,'定格期间',null,peak,await sample(),false)
+ await checkMotion(p,'定格期间',area,peak,await sample(),false)
+ assert.equal(await p.innerText('#airPhase'),'吸气末')
+ assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+ assert.equal(await p.getAttribute('#studyLeader','d'),stillLeader)
  await shot('breathing-lobe-'+Number(phone))
  await tap('#slowPulse')
  assert.equal(await p.innerText('#slowPulse'),'½×')
  await tap('#airToggle');await tap('#pulse')
  assert.equal(await p.getAttribute('#airToggle','aria-pressed'),'true')
  await wait(990)
- await checkMotion(p,'恢复呼吸',null,peak,await sample(),true)
+ await checkMotion(p,'恢复呼吸',area,peak,await sample(),true)
  await tap('#pulse')
  await show('pulmonary',19)
  assert(await p.isVisible('#beatToggle'))
@@ -56,7 +62,7 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  const rest=await sample()
  await tap('[data-respire="2.4"]')
  await wait(320)
- await checkMotion(p,'膈肌下降',null,rest,await sample(),true)
+ await checkMotion(p,'膈肌下降',area,rest,await sample(),true)
  await shot('breathing-diaphragm-'+Number(phone))
  await show('cage',1)
  assert(await p.isHidden('#beatToggle'))
@@ -65,7 +71,7 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  const before=await sample()
  await tap('[data-respire="2.4"]')
  await wait(360)
- await checkMotion(p,'胸廓起伏',null,before,await sample(),true)
+ await checkMotion(p,'胸廓起伏',area,before,await sample(),true)
  await shot('breathing-cage-'+Number(phone))
  await show('cage',32,1)
  assert(await p.isHidden('#vitals'))
