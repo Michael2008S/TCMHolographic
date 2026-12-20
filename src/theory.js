@@ -1,7 +1,8 @@
+import {qiNote} from './qiDirections.js'
 import {relation} from './relations.js'
 
 export const symbols={
- off:'隐藏意象',duality:'阴阳 · 明暗交替',vitality:'气血 · 双带交织',generate:'五行 · 相生',restrain:'五行 · 相克',combined:'阴阳气血五行 · 联动'
+ off:'隐藏意象',duality:'阴阳 · 明暗交替',vitality:'气血 · 双带交织',qi:'气机 · 升降出入',generate:'五行 · 相生',restrain:'五行 · 相克',combined:'阴阳气血五行 · 联动'
 }
 export const symbolicPreset={skin:.38,muscle:0,bone:.04,vessel:0,nerve:0,organ:.58,meridian:'none'}
 export function cycle(style,t){
@@ -25,7 +26,7 @@ export function theoryMenu(state){
  return `<section class="tradition">
  <label>中医意象<select id="symbolLayer">${choices}</select></label>
  ${id!=='off'?`<label>意象浓度<input id="symbolPower" type="range" min="10" max="100" value="${Math.round((state.ink??1)*100)}"><output>${Math.round((state.ink??1)*100)}%</output></label>
- <small>冷暖明暗象征阴阳，金、朱光带象征气血。五色圆标按五行关系点亮。颜色、方向和节律均为艺术设计，不能反映生理状态。</small>
+ <small>${id==='qi'?qiNote:'冷暖明暗象征阴阳，金、朱光带象征气血。五色圆标按五行关系点亮。颜色、方向和节律均为艺术设计，不能反映生理状态。'}</small>
  <button id="symbolFit">全身构图</button> <button id="symbolAbout">图例与出处</button>`:''}</section>`
 }
 export const readingKey=`<p>这是传统理论的视觉解读，图形节奏、光照和方向由创作者编排。没有使用个人数据。</p>

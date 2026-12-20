@@ -1,3 +1,4 @@
+import {qiSource,qiNote} from './qiDirections.js'
 import {usesZa,zaNotice} from './zaParts.js'
 import {shotEvidence,shotReviewKey,modelReferences,anatomyCredit,addModelCredit} from './shotEvidence.js'
 import {timeFor} from './topicShots.js'
@@ -29,7 +30,7 @@ export function publicShot(s){
 export function evidenceCopy(s,copy){
  const step=publicShot(s)
  const refs=step?shotEvidence(step):s.kind==='parts'?modelReferences(s.ids):[]
- const review=step?shotReviewKey(step):s.kind==='reading'?'reading/'+s.reading.key:''
+ const review=step?shotReviewKey(step):s.kind==='image'?'symbol/'+s.symbol:s.kind==='reading'?'reading/'+s.reading.key:''
  const first=refs.find(ref=>ref.url)
  const source=first?[first.short||first.label,first.url]:copy.source
  if(!refs.some(r=>r.url===source[1]))refs.unshift({type:'专题资料',label:source[0],url:source[1]})
@@ -52,6 +53,7 @@ export function knowledge(s){
    const entry=course.cards[s.id],source=entry.sources?.[0]
    return item('图谱导读',entry.title,entry.text,sources[source]?cite(source):references[1])
  }
+ if(s.kind==='image'&&s.symbol==='qi')return item('传统意象','升 · 由下向上　降 · 由上向下　出 · 由内向外　入 · 由外向内',qiNote,[qiSource.label,qiSource.url])
  if(s.kind==='image'||s.kind==='pair')return item('传统意象',s.label,'颜色和动态是传统概念的图示，不能用来判断人体生理变化。',cite(s.mode===2?'PAIR':'FIVE'))
  if(s.kind==='land'){
    const entry=stops[s.index-1]

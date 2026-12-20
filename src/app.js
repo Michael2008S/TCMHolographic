@@ -7,6 +7,7 @@ import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
+import {qiLegend,directions} from './qiDirections.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel,cloudOnly} from './models.js'
 import {lectureFor} from './lectures.js'
@@ -476,11 +477,22 @@ function clearSlice(){
 }
 function aboutSymbol(){
   toggleLayers(false)
-  dialog('传统意象 · 图例与出处',readingKey+relationInfo)
+  if(layers.xray?.symbol==='qi'){
+    if(layers.xray.moving)$('symbolPlay').click()
+    dialog('气机 · 升降出入',qiLegend(layers.xray.phase))
+    for(const button of $('detail').querySelectorAll('[data-qi-index]'))button.onclick=()=>{
+      layers.xray.phase=+button.dataset.qiIndex/directions.length
+      $('dialog').close()
+      sync()
+    }
+    return
+  }
+  dialog('传统意象 · 图例与出处',readingKey+relationInfo+'<button class="atlasLink related" id="showQi">查看气机 · 升降出入</button>')
+  $('showQi').onclick=()=>{$('dialog').close();illustrate('qi')}
 }
-function illustrate(){
+function illustrate(target){
   const state=layers.xray
-  const style=state?.symbol&&state.symbol!=='off'?state.symbol:'combined'
+  const style=target==='qi'?target:state?.symbol&&state.symbol!=='off'?state.symbol:'combined'
   guide.stop();landing.home()
   layers.xray={...symbolicPreset}
   configureSymbol(layers.xray,style,matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -606,6 +618,7 @@ function showContent(){
     $('linkFocus').textContent=(layers.overlay?'关闭':'联动')+entries[route.organ].label
     $('linkFocus').setAttribute('aria-pressed',String(!!layers.overlay))
   }
+  if(i===1)html+='<button class="underlay" id="qiIntro">气机图例 · 升降出入</button>'
   if(card.action==='route'&&route.organ)html+='<button class="underlay" aria-pressed="'+!!layers.overlay+'" id="underlay">'+icon('layers',15)+(layers.overlay?'关闭':'开启')+entries[route.organ].label+'联动 · 传统关联示意</button>'
   const arrow='<span class="arrow">'+icon('arrow',19)+'</span>'
   if(point!==null){
@@ -650,6 +663,7 @@ function showContent(){
   const linked={herb:'herb',formula:'jgt',reverse:'reverse',cough:'cough',cold:'cold',asthma:'asthma',reflux:'reflux'}[k]
   if(linked)html+='<button class="atlasLink related" data-graph="'+linked+'">在知识图谱中查看 →</button>'
   $('content').innerHTML=returnLink()+html
+  if($('qiIntro'))$('qiIntro').onclick=()=>illustrate('qi')
   $('info').scrollTop=0
   if(point!==null){
     $('swap').hidden=!!route.midline
@@ -1572,6 +1586,7 @@ setupFinder({
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
+     case 'symbol':return illustrate(key)
      case 'journey':return walks.show(key)
      case 'term':return walks.almanac.term(key)
      case 'season':return walks.almanac.tour(key)

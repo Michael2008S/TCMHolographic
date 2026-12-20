@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {organs} from './relations.js'
+import {directions,qiStage} from './qiDirections.js'
 import {cycle} from './theory.js'
 
 const v=(...args)=>new T.Vector3(...args)
@@ -110,8 +111,63 @@ function wheel(bounds,tex){
  }
  return {group,draw}
 }
+// Keep the key upright while a reader turns the anatomy. Only the moving
+// pearls indicate reading order. The arrowheads work without animation.
+function directionChart(tex){
+ const group=new T.Group(),up=v(0,1,0)
+ const entries=directions.map(({name,mark,color,arrows})=>{
+   const badges=arrows.map((_,i)=>{
+     const m=label(name,color)
+     m.position.set(i?-mark[0]:mark[0],mark[1],0)
+     m.renderOrder=18;group.add(m)
+     return m
+   })
+   const material=new T.MeshBasicMaterial({...base,color})
+   const paths=arrows.map(([from,to])=>{
+     const start=v(...from,0),end=v(...to,0)
+     const delta=end.clone().sub(start),length=delta.length(),dir=delta.normalize()
+     const mount=new T.Group()
+     mount.position.copy(start)
+     mount.quaternion.setFromUnitVectors(up,dir)
+     const shaft=new T.Mesh(new T.CylinderGeometry(.007,.007,length-.072,10),material)
+     const head=new T.Mesh(new T.ConeGeometry(.041,.077,20),material)
+     shaft.position.y=(length-.072)/2;head.position.y=length-.038
+     shaft.renderOrder=head.renderOrder=12
+     const glow=new T.Sprite(new T.SpriteMaterial({...base,map:tex,color}))
+     glow.scale.setScalar(.15);glow.renderOrder=16
+     const pearl=new T.Mesh(new T.SphereGeometry(.019,12,8),new T.MeshBasicMaterial({...base,color:0xfff8d9}))
+     pearl.renderOrder=17
+     mount.add(shaft,head,glow,pearl);group.add(mount)
+     return {shaft,head,length,glow,pearl}
+   })
+   return {badges,material,paths}
+ })
+ function draw(stage,camera,px,ink){
+   group.quaternion.copy(camera.quaternion)
+   const r=T.MathUtils.clamp(px*23,.081,.147)
+   for(const [i,{badges,material,paths}] of entries.entries()){
+     const active=stage.index===i
+     material.opacity=(active?1:.59)*ink
+     for(const badge of badges){
+       const k=r*(active?1.2:1)
+       badge.scale.set(k*2,k,1)
+       badge.material.opacity=(active?1:.94)*ink
+     }
+     for(const {shaft,head,length,glow,pearl} of paths){
+       shaft.scale.x=shaft.scale.z=active?1.76:1
+       head.scale.x=head.scale.z=active?1.23:1
+       glow.visible=pearl.visible=active
+       if(active){
+         glow.material.opacity=pearl.material.opacity=ink
+         glow.position.y=pearl.position.y=.018+(length-.095)*stage.progress
+       }
+     }
+   }
+ }
+ return {group,draw}
+}
 export function symbols(scene,geometry,bounds,tex){
- let root,light,ribbon,chart,previous=0,dirty=true
+ let root,light,ribbon,chart,arrows,previous=0,dirty=true
  const bar=$('symbolBar'),motion=matchMedia('(prefers-reduced-motion: reduce)')
  let state
  function build(){
@@ -131,7 +187,7 @@ export function symbols(scene,geometry,bounds,tex){
  }
  $('symbolStep').onclick=()=>{
    pause()
-   const count=state.symbol==='combined'?10:5
+   const count=state.symbol==='qi'?directions.length:state.symbol==='combined'?10:5
    state.phase=((Math.floor(state.phase*count+1e-6)+1)%count)/count
  }
  function set(xray){
@@ -140,6 +196,11 @@ export function symbols(scene,geometry,bounds,tex){
    document.body.classList.toggle('illustrating',!!state)
    if(!root&&state)build()
    if(root)root.visible=!!state
+   if(!arrows&&state?.symbol==='qi'){
+     arrows=directionChart(tex)
+     root.add(arrows.group)
+   }
+   if(arrows)arrows.group.visible=state?.symbol==='qi'
    if(state){
      previous=0;dirty=true
      $('symbolPlay').textContent=state.moving?'暂停':'播放'
@@ -162,8 +223,10 @@ export function symbols(scene,geometry,bounds,tex){
      m.material.uniforms.ink.value=ink
    }
    if(effect.ring)chart.draw(effect,camera,(camera.top-camera.bottom)/camera.zoom/height,ink)
+   const stage=arrows?.group.visible?qiStage(state.phase):null
+   if(stage)arrows.draw(stage,camera,(camera.top-camera.bottom)/camera.zoom/height,ink)
    const p=effect.pair
-   const text=effect.ring?p.first+' '+p.verb+' '+p.last:effect.yin?'阴阳 · 冷暖明暗':'气血 · 金朱双带'
+   const text=stage?stage.name+' · '+stage.text:effect.ring?p.first+' '+p.verb+' '+p.last:effect.yin?'阴阳 · 冷暖明暗':'气血 · 金朱双带'
    if($('symbolText').textContent!==text)$('symbolText').textContent=text
    return true
  }

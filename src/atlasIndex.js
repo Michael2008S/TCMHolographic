@@ -53,6 +53,7 @@ for(const route of Object.values(channels)){
    add('穴位',p.name,p.id+' · '+name,'point',p.id,[p.id,p.name+'穴',p.id+'穴',short+p.name,name+p.name],{route:id,index,midline:!!midline})
  })
 }
+add('漫游','气机 · 升降出入','传统意象与方向图例','symbol','qi',['气机','气机图例','升降出入','气机升降','氣機'])
 for(const [id,label,detail] of destinations)add('漫游',label,detail,'journey',id,aliases(id))
 for(const theme of themes)add('漫游',theme.title,theme.seconds+' 秒 · 三维分镜','theme',theme.id,theme.id==='lung-two-fingers'?['肺经支脉','肺经分叉','腕后分支']:[])
 add('漫游','一条肺经，为何画到两指？','30 秒 · 手部特写','hand','short',['肺经双线','肺经短片','双线短片'])

@@ -421,6 +421,13 @@ body:not(.focusViewer) #linkFocus{display:none}
 #symbolBar button{min-height:40px;font-size:13px;color:var(--jade);white-space:nowrap;padding:0 7px}
 #symbolBar button:hover{background:#1b3b44;border-radius:12px}
 #symbolBar #symbolKey{display:grid;color:#ffe3a2;line-height:1.35;text-align:left}
+#qiLegend .qiDirections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-block:14px}
+#qiLegend .qiDirections button{display:grid;grid-template-columns:auto auto;gap:4px 9px;justify-content:center;align-items:center;border:1px solid #34545c;border-radius:12px;padding:12px 6px;color:#dfedec;background:#102831;font-size:14px}
+#qiLegend .qiDirections button:is(:hover,[aria-pressed=true]){border-color:var(--qi-color);background:#1a333e}
+#qiLegend .qiDirections span{grid-column:1/-1;font-size:21px;color:var(--qi-color)}
+#qiLegend .qiDirections b{font:600 20px var(--serif);color:var(--qi-color)}
+#qiLegend small{font-size:14px;line-height:1.7}
+#qiLegend a{color:var(--jade)}
 #symbolKey small{font-size:11px;color:#aabfc1;letter-spacing:.05em}
 .illustrating.home :is(#pins,#hint),.illustrating:not(.home) :is(#hint,#vitals,#closeViews){visibility:hidden}
 .illustrating:not(.home) #symbolBar{bottom:72px}

@@ -467,7 +467,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     // Use the same opacity ceiling as a close-up without changing preferences.
     body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:comparing?Math.min(.24,options.skin,options.opacity):options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
     studyCycle=mode==='anatomy'?studyRhythm(options.plate):''
-    live=home||!!studyCycle||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure)
+    live=options.xray?.symbol!=='qi'&&(home||!!studyCycle||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure))
     $('vitals').hidden=!live
     $('vitals').toggleAttribute('data-study-motion',!!studyCycle)
     $('valvePhase').hidden=studyCycle!=='heart'

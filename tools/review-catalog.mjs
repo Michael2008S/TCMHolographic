@@ -37,6 +37,7 @@ import {lungSource} from '../src/lungLobes.js'
 import {zaRef,zaTerms,zaStudy} from '../src/zaParts.js'
 import {studies,studyPieces,studySide,fingerSource,partHint} from '../src/detailAtlas.js'
 import {segments,sourceGroups} from '../src/segments.js'
+import {qiSource,qiNote,directions} from '../src/qiDirections.js'
 import {symbols} from '../src/theory.js'
 import {walkGuide} from '../src/firstWalk.js'
 import {stories} from '../src/explore.js'
@@ -146,7 +147,8 @@ export function reviewCatalog(record,digest){
      ['常态对照',l.normal.join(' · ')],...l.steps.map((step,i)=>['阶段 '+(i+1),step.join(' · ')])
    ])
  }
- for(const [id,name] of Object.entries(symbols))if(id!=='off')extra('symbol/'+id,name,'意象属于传统理论及动画设计，核对文字、箭头与图例。','medical',[],/generate|restrain|combined/.test(id)?[sources.FIVE]:[])
+ extra('symbol/qi',symbols.qi,qiNote,'medical spatial',[],[ref(qiSource.label,qiSource.url)],true,directions.map(d=>[d.name,d.text+' '+d.glyph]))
+ for(const [id,name] of Object.entries(symbols))if(id!=='off'&&id!=='qi')extra('symbol/'+id,name,'意象属于传统理论及动画设计，核对文字、箭头与图例。','medical',[],/generate|restrain|combined/.test(id)?[sources.FIVE]:[])
  extra('motion/rhythm','呼吸与心跳','检查胸廓、肺轮廓、膈肌和心脏运动的示意范围与可独立暂停。','spatial medical')
  extra('motion/valves','四组瓣膜 · 开合演示',valveNote,'medical spatial rights',[],[bp,ref(heartSource.label,heartSource.url),ref(valveSource.label,valveSource.url)],true,[
    ...Object.entries(valveSpecs).map(([name,s])=>[name+' · '+s.ids.join('、'),valveHint(name)+' 局部方向 '+s.axis.join(' / ')]),

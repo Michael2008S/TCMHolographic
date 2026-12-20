@@ -30,6 +30,7 @@ const oldSlices=new Set('chest lungs colon digestive spleen heart small bladder 
 function hand(side){return 'parts/hands/hand/'+side+'/-'}
 function outline(focus){return 'study/pulmonary/L/'+(focus<25?20:21)+'/0'}
 function legacy(s){
+ if(s.kind==='image'&&s.symbol==='qi')return 'lesson/spread'
  if(s.kind==='observe')return topics.find(t=>t.id===s.id).scene
  if(s.kind==='study'&&s.id==='pulmonary'&&s.focus>=22)return outline(s.focus)
  if(s.kind==='study'&&s.id==='wrist'&&(s.family||s.focus>=40))return hand(s.side)
@@ -61,8 +62,8 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
  const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
- const minimum=scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
- const caption=reduced?'仅打开'+(dest.kind==='net'?'关系图 · ':'')+dest.label:
+ const minimum=scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
+ const caption=reduced?'仅打开'+(scene.symbol==='qi'?'肺气宣发示意':(dest.kind==='net'?'关系图 · ':'')+dest.label):
     backup?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
  return {url:policy.base+target,original:hash,reduced,caption,extended:!!backup}
 }
