@@ -114,6 +114,10 @@ check('4.0 英文切侧',"$('#pocketAnswer')?.innerText.includes('Left median ne
  "$('#pocketQuery').value='Swap sides';$('#pocketForm button').click()")
 
 atlas()
+check('4.0.1 英文检索腕后双线',"$('#findOption0')?.innerText.includes('Two paths')",
+ "$('#findAtlas').click();$('#findInput').value='Two paths';$('#findInput').dispatchEvent(new Event('input'))")
+check('切回默认语言',"!localStorage.getItem('guanluo.language.v1')","localStorage.removeItem('guanluo.language.v1')")
+atlas()
 check('4.0.1 原题搜索腕后双线',"$('#findOption0')?.innerText.includes('腕后两条线')",
  "$('#findAtlas').click();$('#findInput').value='腕后两条线';$('#findInput').dispatchEvent(new Event('input'))")
 check('4.0.1 手骨暂停',"$('#projectSeek')?.value==='840' && $('#projectPause')?.innerText==='继续'","$('#findOption0').click()")
