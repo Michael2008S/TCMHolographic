@@ -1,6 +1,6 @@
 # 观络 GuanLuo · 在自己电脑上探索三维人体
 
-开源软件 · 本地优先 · 无需账号 · **3.8.0-preview.1**
+开源软件 · 本地优先 · 无需账号 · **3.8.1-preview.1**
 
 在源码目录执行 `npm ci` 和 `npm start`，用终端提示的地址打开。也可执行 `npm run build` 后用浏览器打开 `dist/index.html`，离线体验内置图谱。
 
@@ -30,9 +30,13 @@
 
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
-[已有在线版](https://michael2008s.github.io/TCMHolographic/atlas.html) · [Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe) · [M 系列 Mac DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg) · [GitHub 预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1) · [Gitee 预览版](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)
+<!-- published-preview -->
+**已发布的待审预览 v3.8.0-preview.1**　构建 `8ad17d82b4`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.8.0-preview.1) · [Gitee 发布说明](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.8.0-preview.1)
 
-上述两个安装链接指向 3.0 预览版。体验 3.6 请使用本地构建。在线版本以「使用指南」的构建号为准。Gitee 发行页链接至 GitHub 原文件，SHA-256 见两端发布说明。其他系统可直接使用在线图谱或从源码构建。
+[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-source.zip)
+
+下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。
+<!-- /published-preview -->
 
 桌面版可在[「DeepSeek」设置](./docs/projection.md#deepseek)选择 Flash 或 Pro，输入自己的密钥并保存。保存无需联网。「测试连接」会发送固定的样例请求，可能计费。公开网站与独立 HTML 均不接受密钥。
 

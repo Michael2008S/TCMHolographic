@@ -1,10 +1,10 @@
 # 观络本机版使用与构建
 
-## 3.6 源码预览的启动与恢复
+## 源码预览的启动与恢复
 
 普通桌面版始终使用本机 4177 端口。启动时核对服务和图谱的版本、构建号。错误提示仅显示固定分类和处理步骤。释放端口或解决权限、空间问题后选「重试」，无需切换浏览器地址、删除个人资料或强行结束其他程序。页面已经打开时，重试会重新载入，未保存的文字可能丢失。程序文件缺失或版本混用时，退出后重新取得完整程序。保留用户目录。不要把原用户目录用于测试安装包。
 
-开发者运行 `npm run build && node tests/desktopRecovery.mjs`，可在临时目录验证端口占用、原址重试、访问隔离、意外退出和不完整安装。这项测试使用独立的临时目录。源码预览与下方已发布的旧安装包版本不同。
+开发者运行 `npm run build && node tests/desktopRecovery.mjs`，可在临时目录验证端口占用、原址重试、访问隔离、意外退出和不完整安装。这项测试使用独立的临时目录。
 
 ### 预览并导出诊断
 
@@ -18,10 +18,16 @@
 
 ## 第一次打开
 
-下列链接指向 v3.0.0-preview.1 的两款历史桌面安装包。[GitHub 发行页](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1)和 [Gitee 发行页](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)均列出了 SHA-256。Gitee 页面链接至 GitHub 上的同一份文件。
+<!-- published-preview -->
+**已发布的待审预览 v3.8.0-preview.1**　构建 `8ad17d82b4`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.8.0-preview.1) · [Gitee 发布说明](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.8.0-preview.1)
 
-1. 在 Windows「设置 → 系统 → 系统信息」查看系统类型。Intel 或 AMD 的 x64 电脑请[下载 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe)，按向导安装后从开始菜单打开「观络」。
-2. 在 Mac 的「关于本机」查看芯片。Apple M 系列请[下载 ARM64 DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg)。退出旧版，打开磁盘映像，把「观络」拖到「应用程序」，推出磁盘映像后再打开应用。
+[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-source.zip)
+
+下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。
+<!-- /published-preview -->
+
+1. 在 Windows「设置 → 系统 → 系统信息」确认系统类型为 x64，按 EXE 安装向导操作后，从开始菜单打开「观络」。
+2. 在 Mac 的「关于本机」确认使用 Apple 芯片，退出旧版，打开 ARM64 PKG 并按向导安装，再从「应用程序」启动。也可解压便携包，双击「打开观络.html」。
 3. 预览包未做 Windows 发布者签名，Mac 仅做临时签名，未经 Developer ID 签名和公证。如遇拦截请保留系统安全设置。可在浏览器[打开同版在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，等到显示「离线就绪」后再断网。
 4. 在“身体探索”点头面、胸腔、手部或足部。点“好奇一问”进入场景，查看简短说明、查阅出处或收藏。拖动旋转，滚轮缩放。点顶部“全部专题”进入十个专题，点“问一问”旁的“AI 教师”使用讲解、字幕、进度和测验。
 5. 当前资料与三维位置仍待审核。请勿据此自行定位、针刺、用药或判断病情。请勿输入个人身份与健康资料。
@@ -75,6 +81,8 @@ npm run desktop:setup
 当前命令构建的是待审预览。`npm run review` 输出待核对清单，`npm run build:public` 在资料不齐时拒绝生成正式页。未完成授权与医学复核、平台签名和干净机器验收前，请勿把预览包作为正式包发布。
 
 ## 验证与下载
+
+维护者在实际发布后用发布回执更新 `docs/published-preview.json`，将四份附件放在同一目录，执行 `node tools/downloads.mjs 附件目录 --sync`。文件大小和摘要均通过校验后，README 与本页会同步更新。只运行 `node tools/downloads.mjs` 可离线检查两个入口。
 
 本机有两份桌面测试程序时，可在同一工作目录顺序运行 `node desktop/test-profile.mjs 旧版可执行文件 before` 和 `node desktop/test-profile.mjs 新版可执行文件 after`。命令在 `.work/` 建临时档案，通过 4188 测试端口核对课程、偏好、收藏、三维书签和版本升级。若旧版提供七天观察，还会填入一条虚构的年轮备注、一个关注和一次打卡，在新版读取并核对备份隐私默认值。新版维护菜单用模拟对话框核对诊断与更新开关。请勿用日常用户目录或并发占用同一测试端口。单个版本运行 `roundtrip` 可验证同版重启。
 

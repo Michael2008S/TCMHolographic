@@ -1,0 +1,33 @@
+{
+  "version": "3.8.0-preview.1",
+  "tag": "v3.8.0-preview.1",
+  "build": "8ad17d82b4",
+  "commit": "6cd5bdad8f4138e2c49939757eb9144c0a5c5fd6",
+  "preview": true,
+  "installers": [
+    {
+      "name": "GuanLuo-3.8.0-preview.1-win-x64-setup.exe",
+      "bytes": 133847314,
+      "sha256": "c9de46eb4d48e345f527b5920a84024513b8d5bb7f2dddf8e7253e5936dfe457",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-win-x64-setup.exe"
+    },
+    {
+      "name": "GuanLuo-3.8.0-preview.1-mac-arm64.pkg",
+      "bytes": 133856235,
+      "sha256": "dd02648e67fc2a8e88d7f9ac79fbf63723d53581503cdbfe55f88deda7c03b29",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-mac-arm64.pkg"
+    },
+    {
+      "name": "GuanLuo-3.8.0-preview.1-portable.zip",
+      "bytes": 13606645,
+      "sha256": "da0d9d8c4d0a667d4a55c2b0dec70766614a579363552973bc1171367405e20e",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-portable.zip"
+    },
+    {
+      "name": "GuanLuo-3.8.0-preview.1-source.zip",
+      "bytes": 53113659,
+      "sha256": "0a4cb5c1225d74f0d177cd84cf8c6d024196ccbd636e6ebb097ed504627e957c",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v3.8.0-preview.1/GuanLuo-3.8.0-preview.1-source.zip"
+    }
+  ]
+}
