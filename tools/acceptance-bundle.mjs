@@ -14,7 +14,7 @@ import {cases} from './functional-cases.mjs'
 const files=[
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
  'acceptance/review.md','acceptance/atlas.html',
- ...['first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
+ ...['lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
     'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
     '课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json'].map(name=>'review/'+name)
 ]
@@ -36,11 +36,13 @@ check(atlas.includes('<body>')&&text('review/atlas.html')===atlas.replace('<body
 for(const file of ['acceptance/index.html','acceptance/functional.html']){
   check(text(file).includes('id="build">'+id+'</span>')&&text(file).includes('id="version">'+version+'</span>'),file)
 }
-for(const file of ['review/first-pass.html','review/review.html','review/wrist.html'])check(text(file).includes(id),file)
+for(const file of ['review/lobe-fit.html','review/first-pass.html','review/review.html','review/wrist.html'])check(text(file).includes(id),file)
 for(const file of ['review/speech.md','review/adapter.md'])check(text(file).startsWith('# 观络 '+version+' · '),file)
 
 // Rebuild the marked review example from this exact snapshot. Do not copy
 // anything from the operator's private edition workspace or release folder.
+const {lobePage}=await import('./lobe-kit.mjs')
+check(text('review/lobe-fit.html')===await lobePage(id,digest),'review/lobe-fit')
 const sample=await prepareEdition(current,['mesh/wrist.54/R','mesh/cardiac.4','mesh/pulmonary.25','qi','noon'],version)
 for(const [name,value] of candidateFiles(sample))contents.set('review/edition/'+name,Buffer.from(value))
 const editionDoc=await readFile('docs/edition.md','utf8')

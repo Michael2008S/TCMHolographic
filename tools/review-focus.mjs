@@ -19,7 +19,7 @@ export function focusPage(report,rows,build){
      const row=entries.get(key)
      if(!row)throw Error('复核条目缺失 '+key)
      const targets=row.targets.filter(t=>t.token.startsWith('clip/')||!key.startsWith('motion/wrist')).slice(0,3)
-     const links=targets.map(t=>'<a href="atlas.html#inspect/'+report.digest+'/'+encodeURI(t.token)+'" target="_blank" rel="noreferrer">'+escape(t.label)+' ↗</a>').join(' ')
+     const links=(key==='parts/lobe-fit'?'<a href="lobe-fit.html">肺叶空间对照与试调 ↗</a> ':'')+targets.map(t=>'<a href="atlas.html#inspect/'+report.digest+'/'+encodeURI(t.token)+'" target="_blank" rel="noreferrer">'+escape(t.label)+' ↗</a>').join(' ')
      return '<li><a href="review.html#'+key+'">'+escape(row.name)+'</a> <small>'+key+' · '+(row.ready?'检查通过':'待核对')+'</small><div>'+links+'</div></li>'
    }).join('')
    return '<section><h2>'+title+'</h2><p>'+task+'</p><ul>'+items+'</ul></section>'

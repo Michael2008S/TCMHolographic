@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>肺叶与分支 · 观络空间复核</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#e1eef1;background:#08141d;font:15px/1.6 system-ui}
+main{width:min(1280px,100%);margin:auto;padding:clamp(12px,3vw,32px)}
+header,.top,.row,nav,.meters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.top{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font:500 clamp(24px,3.5vw,38px)/1.35 system-ui}
+h2{font-size:17px;font-weight:550}
+header a,a,.teal,output{color:#87e1d3}
+small,.hint{font-size:13px;color:#aec6cf;overflow-wrap:anywhere}
+strong{font-weight:600}
+.gold{color:#ffd685}
+.warn{color:#ffa189}
+main>p{margin:12px 0 18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(335px,1fr);gap:15px;align-items:start}
+.panel{min-width:0;padding:16px;border:1px solid #2a4653;border-radius:16px;background:#0e202c}
+nav button,button,select,input{font:inherit;color:inherit;max-width:100%;min-width:0}
+select,button{min-height:43px;padding:6px 11px;background:#142e3b;border-radius:10px;border:1px solid #375563;cursor:pointer}
+button:hover,select:hover{border-color:#8ddbcd}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:#8adfcc;border-color:transparent;color:#062020;font-weight:600}
+button[aria-pressed=true]{color:#9df5db;border-color:#6ccfbb;background:#153a3d}
+input{accent-color:#77d7c5}
+:focus-visible{outline:2px solid #ffd486;outline-offset:2px}
+label{display:flex;gap:7px;align-items:center}
+#stage{position:relative;height:clamp(340px,51svh,620px);border-radius:13px;overflow:hidden;margin:14px 0;background:radial-gradient(ellipse at center,#193d4c,#071923)}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#legend{position:absolute;top:10px;left:13px;pointer-events:none}
+#canvasIssue{position:absolute;top:45%;width:100%;text-align:center;background:#0c2330;padding:12px}
+#selected{font-size:16px}
+aside>div,aside>p{margin-top:10px}
+select#branch{width:100%;text-overflow:ellipsis}
+.meters{margin-top:14px}
+.meters>div{border-radius:10px;padding:10px;background:#071923;flex:1 1 110px}
+.meters strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin:14px 0}
+th{color:#a9c6d0;font-weight:500}
+td,th{text-align:right;padding:6px 0;border-bottom:1px solid #2b4856}
+td:first-child,th:first-child{text-align:left}
+.offset{display:grid;grid-template-columns:24px 1fr 60px;margin:5px 0}
+.offset input{width:100%;height:28px}
+.offset output{text-align:right;font-variant-numeric:tabular-nums}
+.tool{margin-top:16px}
+.tool .row{margin:9px 0}
+#result{min-height:1.6em}
+#plan{overflow-wrap:anywhere}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.panel{padding:12px}#stage{height:clamp(245px,43svh,385px)}}
+@media(max-width:420px){button,select{font-size:14px;padding-inline:8px}.row,nav{gap:6px}}
+</style>
+<main>
+<header><div><small>观络　/　空间复核　/　构建 @BUILD@</small><h1>肺叶与分支</h1></div>
+<nav><a href="first-pass.html">首批复核</a><a href="review.html#parts/lobe-fit">查看来源和意见 ↗</a></nav></header>
+<p id="summary" class="hint"></p>
+<div class="grid">
+<section class="panel">
+ <div class="top"><h2 id="name">肺叶</h2><select id="lobe" aria-label="肺叶"></select></div>
+ <div id="stage">
+   <canvas id="fitCanvas" aria-label="旋转与缩放肺叶和分支，可用下方的视角按钮对照"></canvas>
+   <small id="legend"><span class="teal">● 外形</span>　<span class="gold">● 所选分支</span>　<span class="warn">● 超出方向</span></small>
+   <p id="canvasIssue" hidden>三维画面暂不可用，仍可查阅数值和导出。</p>
+ </div>
+ <div class="row"><button data-axis="z">正面</button><button data-axis="-z">背面</button><button data-axis="x">侧面</button><button data-axis="y">俯视</button><button id="zoom">聚焦分支</button></div>
+ <div class="row"><label><input type="checkbox" id="surface" checked>肺叶</label><label><input type="checkbox" id="box" checked>包围盒</label><label><input type="checkbox" id="context" checked>同叶分支</label><label><input type="checkbox" id="ghost" checked>原位对照</label></div>
+ <small id="source"></small>
+</section>
+<aside class="panel">
+ <div class="top"><h2>逐段核对</h2><select id="filter" aria-label="筛选分支"><option value="axis">原始三轴越界</option><option value="diagonal">另查斜向</option><option value="all">全部分支</option><option value="marked">本叶已标记</option></select></div>
+ <div><select id="branch" aria-label="分支编号"></select></div>
+ <div class="row"><button id="prev">上一段</button><button id="next">下一段</button><span id="index" class="hint" role="status"></span></div>
+ <div id="measurement">
+   <strong id="selected" class="gold"></strong>
+   <table><thead><tr><th>模型毫米</th><th>原位</th><th>试调后</th></tr></thead><tbody id="rows"></tbody></table>
+   <small id="vector"></small>
+   <div class="row"><label>待办<select id="flag" aria-label="复核标记"></select></label></div>
+ </div>
+ <div class="top"><h2>整组试调</h2><button id="reset">恢复本叶原位</button></div>
+ <p class="hint">只平移本叶的所有分支。半透明虚影表示所选段原位。拖动范围 ±20 模型毫米。</p>
+ <div id="sliders"></div>
+ <div class="meters"><div><small>三轴越界段</small><strong id="outside" class="gold"></strong></div><div><small>含斜向的总段数</small><strong id="allOutside" class="teal"></strong></div></div>
+</aside>
+</div>
+<section class="panel tool">
+ <div class="top"><h2>复核草案 · 不自动保存</h2><span class="hint" id="record"></span></div>
+ <p>草案仅记录各叶位移和分支待办。不会改写原始网格、公开图谱或审核状态。仅可在同一构建中导回。</p>
+ <div class="row"><button id="export" class="primary">导出草案</button><button id="import">读取草案</button><input type="file" hidden id="file" accept=".json,application/json"><button id="apply" hidden>确认替换本页草案</button><button id="cancel" hidden>放弃导入</button></div>
+ <p id="result" class="teal" role="status"></p>
+ <small id="plan"></small>
+</section>
+<section class="panel tool">
+ <h2>如何解读数值</h2>
+ <p>逐段比较分支顶点与对应肺叶网格在左右、上下、前后各轴的投影区间，列出区间外的最大距离。另取十个斜向单位向量，比较共十三个方向。红线从极值顶点画到投影边界平面，长度只表示沿该方向的超出量。</p>
+ <p>肺叶表面含开放边缘。落入所有区间不能证明位于叶内，超出也可能与肺门、分支命名或来源模型不同有关。请结合分段归属、原模型和专业意见复核。不可据此推断个人身体情况。</p>
+ <p class="hint">BodyParts3D © The Database Center for Life Science · CC BY 4.0。Z-Anatomy · Lluís Vinent Juanico · 选取、配准与着色，改编网格沿用 CC BY-SA 4.0。<a href="supplementary-models.md">模型资料</a>　<a href="THIRD_PARTY_NOTICES.md">第三方声明与许可</a></p>
+</section>
+</main>
+<script id="data" type="application/json">@DATA@</script>
+<script>@JS@</script></html>

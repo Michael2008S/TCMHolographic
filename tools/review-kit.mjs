@@ -1,3 +1,4 @@
+import {lobePage} from './lobe-kit.mjs'
 import {mkdir,writeFile,copyFile,readFile} from 'node:fs/promises'
 import {contentDigest,report,reviewHtml} from './review-status.mjs'
 import {inspectWrist,wristPage} from './wrist-inspection.mjs'
@@ -27,6 +28,7 @@ export async function writeReviewKit(html,id){
  const wrist=inspectWrist()
  await writeFile(folder+'wrist.json',JSON.stringify({build:id,digest,...wrist},null,2))
  await writeFile(folder+'wrist.html',wristPage(wrist,id))
+ await writeFile(folder+'lobe-fit.html',await lobePage(id,digest))
  await writeFile(folder+'first-pass.html',focusPage(report,rows,id))
  await writeFile(folder+'review.json',JSON.stringify(report,null,2))
  console.log('离线复核包 · '+rows.filter(r=>r.targets.length).length+' 项可直接打开画面 · '+folder+'review.html')
