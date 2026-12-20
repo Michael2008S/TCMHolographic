@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import {preview} from './preview.mjs'
+import {distinction} from '../src/qiComparison.js'
+
+for(const [width,height] of [[320,568],[844,390],[1440,900]])await preview(async({p,tap,wait,shot})=>{
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.evaluate(()=>location.hash='#scene/1/image/qi')
+ await p.waitForSelector('#symbolBar')
+ await wait(710)
+ await tap('#symbolStep')
+ await p.waitForFunction(()=>document.querySelector('#symbolText').textContent.startsWith('降'))
+ const before=await p.innerText('#symbolText')
+ await tap('#symbolKey');await tap('#qiContrast')
+ assert((await p.innerText('#qiComparison')).includes(distinction))
+ assert.equal(await p.locator('#qiComparison a').count(),2)
+ const fits=()=>p.evaluate(()=>document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth+1)
+ assert(await fits())
+ await shot('qi-contrast-'+width)
+ if(height<890){
+   await tap('#qiSkip')
+   assert.equal(await p.evaluate(()=>document.activeElement.id),'qiAnatomy')
+   assert(await p.evaluate(()=>{const b=document.querySelector('[data-qi-study]').getBoundingClientRect();return b.bottom<=document.querySelector('#dialog').getBoundingClientRect().bottom+1}))
+   await shot('qi-modern-'+width)
+ }
+ await tap('#qiTraditional')
+ await tap('[data-qi-index="1"]')
+ await tap('#symbolKey');await tap('#qiContrast')
+ for(const [id,index] of [['cage',31],['pulmonary',19]]){
+   await tap('[data-qi-study="'+id+'"]')
+   await p.waitForSelector('[data-detail="'+index+'"][aria-pressed=true]')
+   assert(await p.isHidden('#symbolBar'))
+   assert.equal(await p.innerText('#airPhase'),'呼气末')
+   assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+   assert.equal(await p.getAttribute('#beatToggle','aria-pressed'),'false')
+   await tap('[data-respire="2.4"]')
+   assert.equal(await p.innerText('#airPhase'),'吸气末')
+   await tap('#studyContrast')
+   assert(await fits())
+ }
+ await tap('#qiTraditional')
+ await p.waitForSelector('#symbolBar')
+ assert.equal(await p.innerText('#symbolPlay'),'播放')
+ assert.equal(await p.innerText('#symbolText'),before)
+ await tap('#symbolKey');await tap('#qiContrast')
+ await tap('[data-qi-study="cage"]');await tap('#plateBtn')
+ await p.waitForSelector('#symbolBar')
+ assert.equal(await p.innerText('#symbolText'),before)
+ await p.evaluate(()=>location.hash='#scene/1/study/pulmonary/L/22/0')
+ await tap('#studyContrast');await tap('#qiTraditional')
+ await p.waitForSelector('#symbolBar')
+ assert(await p.isHidden('#vitals'))
+ assert.equal(await p.innerText('#symbolPlay'),'播放')
+},{viewport:{width,height},phone:width<900})

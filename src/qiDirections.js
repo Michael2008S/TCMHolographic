@@ -17,5 +17,5 @@ export function qiLegend(phase){
  return '<section id="qiLegend"><p>'+qiNote+'</p><div class="qiDirections">'+
    directions.map(({name,text,glyph,color},i)=>'<button data-qi-index="'+i+'" aria-pressed="'+(current===i)+'" style="--qi-color:'+color+'"><span aria-hidden="true">'+glyph+'</span><b>'+name+'</b>'+text+'</button>').join('')+
    '</div><small>点任一方向可定格。点「下一步」依次切换，点「播放」连续观看。</small>'+
-   '<p><a href="'+qiSource.url+'" target="_blank" rel="noreferrer">传统理论出处 · '+qiSource.label+' ↗</a></p></section>'
+   '<button class="atlasLink" id="qiContrast">对照现代呼吸模型 →</button><p><a href="'+qiSource.url+'" target="_blank" rel="noreferrer">传统理论出处 · '+qiSource.label+' ↗</a></p></section>'
 }

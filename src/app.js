@@ -7,6 +7,7 @@ import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
+import {qiComparison,qiExamples} from './qiComparison.js'
 import {qiLegend,directions} from './qiDirections.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel,cloudOnly} from './models.js'
@@ -406,6 +407,7 @@ function paintAnatomy(){
     for(const b of $('content').querySelectorAll('[data-valve]'))b.onclick=()=>{
       if(+b.dataset.valve!==p.focus)pickPart(+b.dataset.valve)
     }
+    if($('studyContrast'))$('studyContrast').onclick=compareQi
     for(const b of $('content').querySelectorAll('[data-respire]'))b.onclick=()=>{
       if(!showcase.active)visual.restorePose({...visual.pose(),breathing:true,time:+b.dataset.respire,paused:true})
     }
@@ -475,11 +477,38 @@ function toast(text){
 function clearSlice(){
   if(layers.slice||layers.plate){layers.slice=layers.plate=null;paintAnatomy();sync(true)}
 }
+function compareQi(){
+  if(showcase.active)return
+  const study=layers.plate?.study
+  const previous=study?layers.plate.previous:null
+  const diagram=layers.xray?.symbol==='qi'
+  if(diagram&&layers.xray.moving)$('symbolPlay').click()
+  if(study&&$('pulse').getAttribute('aria-pressed')==='true')$('pulse').click()
+  dialog('气机与呼吸对照',qiComparison())
+  $('qiSkip').onclick=()=>{
+    $('qiAnatomy').focus({preventScroll:true})
+    $('qiComparison').lastElementChild.scrollIntoView({block:'end'})
+  }
+  $('qiTraditional').onclick=()=>{
+    $('dialog').close()
+    if(previous?.layers?.xray?.symbol==='qi')return restoreVisit(previous)
+    if(diagram)return aboutSymbol()
+    illustrate('qi')
+    if(layers.xray.moving)$('symbolPlay').click()
+  }
+  for(const b of $('detail').querySelectorAll('[data-qi-study]'))b.onclick=()=>{
+    const key=b.dataset.qiStudy
+    $('dialog').close()
+    openStudy(key,'L',qiExamples[key].focus)
+    visual.restorePose({...visual.pose(),time:0,breathing:true,beating:false,paused:true})
+  }
+}
 function aboutSymbol(){
   toggleLayers(false)
   if(layers.xray?.symbol==='qi'){
     if(layers.xray.moving)$('symbolPlay').click()
     dialog('气机 · 升降出入',qiLegend(layers.xray.phase))
+    $('qiContrast').onclick=compareQi
     for(const button of $('detail').querySelectorAll('[data-qi-index]'))button.onclick=()=>{
       layers.xray.phase=+button.dataset.qiIndex/directions.length
       $('dialog').close()

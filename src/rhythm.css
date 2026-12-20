@@ -9,6 +9,15 @@ body:not(.home) #vitals[data-study-motion]{bottom:18px}
 .phaseMenu .sliceBox button{padding-inline:10px}
 #valvePhase{font-weight:500;font-size:12px;margin-left:4px}
 #valveExplanation{min-height:1.7em}
+#studyContrast,#qiContrast{display:flex;min-height:42px;justify-content:center;margin-top:10px;width:100%;font-size:14px;color:var(--jade)}
+#qiComparison .separate{padding:12px 14px;color:#ffe2a3;background:#3e3021;border-radius:10px;line-height:1.7}
+#qiComparison article>div{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#qiComparison button{background:#143632;color:#a6fff1;border:1px solid #297c71;padding:0 15px;border-radius:10px;min-height:44px;font-size:14px}
+#qiComparison #qiSkip{display:none}
+@media(max-height:890px),(max-width:540px){#qiComparison #qiSkip{display:inline-flex;min-height:34px;background:transparent;border:0;padding:0;text-decoration:underline;text-underline-offset:4px}}
+#qiComparison button:hover{background:#19504a}
+#qiComparison article+article button{background:#192f41;border-color:#376079;color:#a0dcff}
+#qiComparison article+article button:hover{background:#245774}
 .phaseMenu a{color:var(--jade);white-space:nowrap}
 .platePanel .muscleMenu .tissues{grid-template-columns:repeat(3,minmax(0,1fr))}
 .platePanel .muscleMenu .lobeViews{grid-template-columns:repeat(4,minmax(0,1fr))}

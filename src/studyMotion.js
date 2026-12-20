@@ -19,7 +19,7 @@ export function breathControls(plate){
  if(!studyRhythm(plate))return ''
  return '<div class="phaseMenu"><div class="sliceBox"><b>定格对照</b>'+
    '<button data-respire="0">呼气末</button><button data-respire="2.4">吸气末</button></div>'+
-   '<p class="note">'+breathingNote+' <a target="_blank" rel="noreferrer" href="'+breathingSource.url+'">呼吸资料 ↗</a></p></div>'
+   '<p class="note">'+breathingNote+' <a target="_blank" rel="noreferrer" href="'+breathingSource.url+'">呼吸资料 ↗</a></p><button id="studyContrast" class="atlasLink">对照气机与呼吸</button></div>'
 }
 
 // All transforms are absolute. The same three.js matrices are used by

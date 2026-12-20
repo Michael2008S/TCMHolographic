@@ -51,6 +51,7 @@ export function sceneBasis({action,key,route,point,selected=[],topic,minute,read
  if(reading)classic(readings.find(r=>r.key===reading.key))
  if(symbol&&symbol!=='off')add('symbol/'+symbol,'传统意象')
  if(symbol==='qi')sources.push(qiSource)
+ if(symbol==='qi'||['cage','pulmonary'].includes(study?.id))add('motion/qi-compare','气机与呼吸对照')
  if(action==='anatomy'){
    if(study?.id==='cardiac'){
      add('motion/valves','心脏瓣膜开合')
