@@ -1,0 +1,19 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {sheet,checked,countPeople} from '../tools/field-study.mjs'
+
+test('试用表只按完整任务计算独立完成，次日分开计数，未观察不进分母',()=>{
+ const data=sheet('test','id')
+ assert.deepEqual(countPeople(data),{observed:0,independent:0,nextKnown:0,voluntary:0,resumeKnown:0,resume:0})
+ for(const p of data.people)Object.assign(p,{wrist:1,explain:1,link:1,peer:1})
+ Object.assign(data.people[3],{return:1,resume:1})
+ Object.assign(data.people[4],{peer:2,return:2})
+ assert.deepEqual(countPeople(checked(data,'test','id')),{observed:5,independent:4,nextKnown:2,voluntary:1,resumeKnown:1,resume:1})
+})
+test('拒绝跨版本、缺项、虚假数值和附带自由文本的表单',()=>{
+ for(const mutate of [d=>d.version='another',d=>d.build='different',d=>d.phones.ios.serial='imei',d=>d.phones.android.ms=-1,d=>d.people[0].name='a',
+   d=>d.people[0].peer='yes',d=>d.people.length--,d=>delete d.phones.ios.qr]){
+   const d=sheet('v','id');mutate(d)
+   assert.throws(()=>checked(d,'v','id'))
+ }
+})

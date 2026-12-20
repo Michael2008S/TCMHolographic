@@ -32,6 +32,7 @@
     "start:local": "npm run build && node tools/serve.mjs",
     "theme": "node tools/themes.mjs",
     "review": "node tools/review-status.mjs",
+    "acceptance:kit": "npm run build && node tools/field-kit.mjs",
     "review:kit": "node tools/build.mjs --review-kit",
     "build:public": "node tools/build.mjs --public",
     "test:stage": "node tests/stage.mjs",

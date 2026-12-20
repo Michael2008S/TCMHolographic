@@ -15,6 +15,8 @@
 
 在「使用指南」首行可以核对版本、构建编号和运行方式。源码目录使用 `npm start` 会先构建当前代码。若端口已被旧服务占用，可先停止原来的服务，或运行 `GUANLUO_PORT=4178 npm start`，打开终端显示的地址。
 
+运行 `npm run acceptance:kit` 生成[新手与手机验收材料](docs/acceptance.md)，离线填写入口为 `release/acceptance/index.html`。另运行 `npm run review:kit` 生成内容复核页 `release/review/first-pass.html`。
+
 **这是待审的体验版。** 本地浏览无需云端密钥。麦克风默认关闭。资料和模型位置未获专业审核。请勿输入个人病情或身份信息。
 
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)

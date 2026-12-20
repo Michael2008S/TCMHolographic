@@ -1,0 +1,63 @@
+import {tasks,phoneTasks,sheet,checked,countPeople} from './field-study.mjs'
+const $=id=>document.getElementById(id)
+const version=$('version').textContent,build=$('build').textContent
+let data=sheet(version,build),pending=null
+const report=msg=>$('notice').textContent=msg
+function summary(){
+ const s=countPeople(data)
+ const count=(n,total)=>total?n+' / '+total:'未观察'
+ $('result').textContent='首日完整观察 '+s.observed+' / 5，四项独立完成 '+s.independent+' 人。次日主动回访 '+count(s.voluntary,s.nextKnown)+'，独立找到续看 '+count(s.resume,s.resumeKnown)+'。'
+ $('verdict').textContent=s.observed<5?'首日未收齐，暂不判断。':s.independent>=4?'达到这轮试用的建议目标。':'低于建议目标，先排查首次卡点。'
+}
+function renderRow(title,row,list){
+ const div=document.createElement('fieldset')
+ div.innerHTML='<legend>'+title+'</legend>'
+ for(const [key,label,values,max] of list){
+   const wrap=document.createElement('label')
+   wrap.textContent=label
+   const field=document.createElement(values?'select':'input')
+   field.dataset.field=key
+   if(values)values.forEach((v,i)=>field.add(new Option(v,i)))
+   else{field.type='number';field.min='1';field.max=String(max);field.step='1';field.placeholder='未测'}
+   field.value=row[key]??''
+   field.oninput=()=>{
+     row[key]=field.value===''?null:+field.value
+     pending=null;$('confirm').hidden=true;report('仅保留在本页，请在离开前导出。');summary()
+   }
+   wrap.append(field);div.append(wrap)
+ }
+ return div
+}
+function paint(){
+ $('people').replaceChildren(...data.people.map((row,i)=>renderRow('试用 '+(i+1),row,tasks)))
+ $('phones').replaceChildren(...['ios','android'].map(k=>renderRow(k==='ios'?'iPhone · Safari':'安卓 · Chrome',data.phones[k],phoneTasks)))
+ summary()
+}
+$('download').onclick=()=>{
+ const invalid=document.querySelector(':invalid')
+ if(invalid)return invalid.reportValidity()
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(checked(data,version,build),null,2)],{type:'application/json'}))
+ a.download='观络-匿名验收-'+build+'.json'
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ report('已请求导出匿名记录。')
+}
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0]
+ e.target.value=''
+ pending=null;$('confirm').hidden=true
+ if(!file)return
+ if(file.size>32768)return report('文件过大，当前记录未改变。')
+ try{
+   pending=checked(JSON.parse(await file.text()),version,build)
+   report('将替换本页填写结果，文件含 '+countPeople(pending).observed+' 份完整首日观察。')
+   $('confirm').hidden=false
+ }catch{report('只接受相同构建导出的匿名验收文件，当前记录未改变。')}
+}
+$('confirm').onclick=()=>{
+ if(!pending)return
+ data=pending;pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
+}
+$('print').onclick=()=>window.print()
+paint()

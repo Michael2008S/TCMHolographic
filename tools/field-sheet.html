@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>观络 · 匿名试用与真机验收</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f7f4;color:#1a3835;font:16px/1.65 system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:auto;padding:clamp(12px,4vw,40px)}h1,h2{font-family:serif;line-height:1.3;margin:20px 0 8px}
+h1{font-size:clamp(25px,4vw,37px)}small,summary,legend,a{color:#11675e}summary,button{cursor:pointer}legend{font-weight:650;padding:0 10px}
+fieldset{min-width:0;margin:16px 0;background:white;border-radius:14px;border:1px solid #c4dbd6;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:14px;padding:18px}
+label{font-size:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+section{background:#123c3a;color:white;padding:16px 22px;border-radius:16px;margin:18px 0}
+b{color:#ffd492}p{margin:8px 0}select,input,button{color:inherit;background:#ecf5f2;font:inherit;border-radius:9px;border:1px solid #b7d8d0;min-height:42px;padding:6px 9px;max-width:100%}
+button{background:#125f55;color:white;font-size:15px;padding-inline:14px}nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}#notice{color:#875319}
+@media print{body{background:white}nav,#notice{display:none}*{color:#111!important}fieldset{break-inside:avoid}section{background:white;border:1px solid #999}}
+</style></head><body><main>
+<small>观络　/　人工验收　·　v<span id="version">@VERSION@</span>　·　构建 <span id="build">@ID@</span></small>
+<h1>从找到手腕，到再次打开</h1>
+<p>仅记录自愿试用的匿名结果。请用干净的浏览器档案和虚构内容。此页不收集提问、个人感受、姓名、设备标识或网址。刷新即清空，次日通过同一构建的导出文件继续填写。</p>
+<a href="atlas.html" target="_blank" rel="noopener noreferrer">打开配套离线图谱 ↗</a>　<a href="acceptance.md">查看主持与设备检查说明</a>
+<section aria-live="polite"><b id="verdict"></b><p id="result"></p><div>建议观察 5 人，至少 4 人独立完成首日四项。次日另记，两项的分母都是已观察人数。仅供这轮改进参考。</div></section>
+<h2>首次使用与次日回访</h2>
+<p>依次请参与者找到手腕、用自己的话复述双线、生成分享，让同伴在空白档案中打开并核对同一幕。最后另测手动保存。下一天先观察自主回访，再做邀请测试。</p>
+<details><summary>主持人核对要点，完成前不要展示</summary><p>可通过四步漫游找到腕后。复述应区分金色主线到拇指、青色支脉走向食指，知道是传统图解。同伴应看到手骨、同一镜头和暂停状态。提示后才做对的项目单独记录。未观察的项目勿填失败。</p></details>
+<div id="people"></div>
+<h2>实体手机与浏览器</h2>
+<p>使用同一构建的 HTTPS 体验站和真机。先核对版本，未部署时保留未测。固定动画和相机，前台稳定后测 30 秒，记录每档平均每秒呈现帧数的整数值。没有测量工具时保留空白。模拟手机结果另列。</p>
+<div id="phones"></div>
+<nav><button id="download">导出匿名结果</button><button id="import">读入上次结果</button><button id="confirm" hidden>确认替换本页</button><button id="print">打印</button></nav>
+<input type="file" hidden id="file" accept=".json,application/json">
+<p id="notice" role="status"></p><small>表单仅用于可用性和设备检查。专业复核与正式发布签核单独办理。</small>
+</main><script>@SCRIPT@</script></body></html>
