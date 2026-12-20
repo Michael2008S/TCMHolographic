@@ -31,9 +31,11 @@ def add_guides(archive, project, revision, updates=None):
         archive.writestr(name, data)
 
 
-def check_guides(archive):
+def check_guides(archive, *, source=False):
+    prefix = 'guanluo/' if source else ''
+    kind = 'source' if source else 'portable'
     names = set(archive.namelist())
-    missing = set(DOCS) - names
+    missing = {prefix + guide for guide in DOCS} - names
     if missing:
         raise ValueError('Missing guides ' + ', '.join(sorted(missing)))
     for name in names:
@@ -45,9 +47,12 @@ def check_guides(archive):
                 continue
             if not ref.path and not ref.scheme and not ref.netloc:
                 continue
+            # Resolve relative to the actual Markdown file, confined to its
+            # package root even if the ZIP contains an entry outside it.
             path = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(ref.path)))
-            if ref.scheme or ref.netloc or path not in names or path.startswith(('/', '../')):
-                raise ValueError(f'Broken portable link in {name}: {raw}')
+            if (ref.scheme or ref.netloc or path not in names or not path.startswith(prefix)
+                    or path.startswith(('/', '../')) or '\\' in path):
+                raise ValueError(f'Broken {kind} link in {name}: {raw}')
 
 
 def write_source(pristine, output, updates, html, info):

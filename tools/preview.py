@@ -63,8 +63,7 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
         archive.writestr('版本.txt', info)
     for path in [source, portable]:
         with zipfile.ZipFile(path) as archive:
-            if path == portable:
-                check_guides(archive)
+            check_guides(archive, source=path == source)
             check_bundle(archive, path == source, updates, version, revision, info, digest(html))
             if archive.testzip() is not None:
                 raise ValueError('Bad ZIP checksum')

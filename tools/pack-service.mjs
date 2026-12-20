@@ -17,8 +17,9 @@ export async function packService(base=resolve('release')){
      dependencies:{ws:pkg.dependencies.ws}}
    await writeFile(join(dest,'package.json'),JSON.stringify(meta,null,2)+'\n')
    await mkdir(join(dest,'docs'))
-   await copyFile('docs/projection.md',join(dest,'docs/projection.md'))
-   const intro=await readFile('docs/portable.md','utf8')
+   for(const file of ['projection.md','flash.md'])await copyFile(join('docs',file),join(dest,'docs',file))
+   // This one guide moves from docs/ to the root of the standalone service.
+   const intro=(await readFile('docs/portable.md','utf8')).replace('](projection.md)','](docs/projection.md)')
    await writeFile(join(dest,'启动说明.md'),'# 观络 v'+version+' · 构建 '+info.id+' · 待审预览\n\n'+intro)
    return dest
  }catch(e){await rm(dest,{force:true,recursive:true});throw e}

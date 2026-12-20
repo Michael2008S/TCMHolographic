@@ -17,6 +17,12 @@ try{
  for(const file of ['课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json']){
    assert((await readFile(join(root,file))).equals(await readFile(file)),file)
  }
+ const guide=await readFile(join(root,'启动说明.md'),'utf8')
+ assert(guide.includes('](docs/projection.md)'))
+ assert(guide.includes(version)&&guide.includes(id))
+ for(const name of ['docs/projection.md','docs/flash.md']){
+   assert((await readFile(join(root,name))).equals(await readFile(name)),name)
+ }
  const portServer=createServer().listen(0,'127.0.0.1')
  await once(portServer,'listening')
  const port=portServer.address().port

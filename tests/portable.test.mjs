@@ -85,3 +85,26 @@ with tempfile.TemporaryDirectory() as d:
     assert subprocess.run(args,cwd=path,capture_output=True).returncode!=0
 `])
 })
+
+test('源码 ZIP 以说明所在目录解析链接，并限制在源码根目录内',()=>{
+ execFileSync(process.platform==='win32'?'python':'python3',['-X','utf8','-c',String.raw`
+import io, zipfile
+from pathlib import Path
+from tools.portable import DOCS, check_guides
+def check(ref):
+    with zipfile.ZipFile(io.BytesIO(), 'w') as z:
+        for path in DOCS + ('docs/portable.md','.github/workflows/desktop.yml'):
+            z.writestr('guanluo/'+path, Path(path).read_bytes())
+        z.writestr('outside.md','not part of the source tree')
+        z.writestr('guanluo/docs/probe.md','[link]('+ref+')')
+        check_guides(z,source=True)
+check('projection.md#deepseek')
+for ref in ('docs/projection.md','../../outside.md','%2E%2E/%2E%2E/outside.md'):
+    try:
+        check(ref)
+    except ValueError as error:
+        assert 'Broken source link' in str(error)
+    else:
+        raise AssertionError(ref)
+`])
+})
