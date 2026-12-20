@@ -11,6 +11,7 @@ const groups={
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
+ v381:['frameShare'],
  v38:['wristExtra','handMuscles','muscleGroups','lungLobes','studyBreath','valveCycle','qiDirections','qiComparison','reviewWork','reviewDiff','edition','editionViewer'],
  v37:['shareTarget','lessonLanguage','progressLessons','dataGuide'],
  workbench:['centerBrowser','detailsBrowser','modelQualityBrowser','lungWorkbench','zoomBrowser','release-parts'],

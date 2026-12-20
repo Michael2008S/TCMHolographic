@@ -1,3 +1,4 @@
+import {frameGroups,selectedFrame,frameFor,framePose} from './teachingFrames.js'
 import {atlasFact,greeting,guard,topicText} from './chatKnowledge.js'
 import {dialogue} from './dialogue.js'
 import {pointLayers} from './point-layers.js'
@@ -8,7 +9,7 @@ import {drawSceneAnswer} from './sceneAnswer.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
 import {qiComparison,qiExamples} from './qiComparison.js'
-import {qiLegend,directions} from './qiDirections.js'
+import {qiLegend} from './qiDirections.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
 import {local,modelPanel,cloudOnly} from './models.js'
 import {lectureFor} from './lectures.js'
@@ -402,14 +403,14 @@ function paintAnatomy(){
     $('studyPrev').onclick=()=>pickPart(stepPart(p,-1))
     $('studyNext').onclick=()=>pickPart(stepPart(p,1))
     for(const b of $('content').querySelectorAll('[data-valve-time]'))b.onclick=()=>{
-      if(!showcase.active)visual.restorePose({...visual.pose(),beating:true,time:+b.dataset.valveTime,paused:true})
+      if(!showcase.active)applyFrame(frameGroups.heart.find(f=>f.time===+b.dataset.valveTime))
     }
     for(const b of $('content').querySelectorAll('[data-valve]'))b.onclick=()=>{
       if(+b.dataset.valve!==p.focus)pickPart(+b.dataset.valve)
     }
     if($('studyContrast'))$('studyContrast').onclick=compareQi
     for(const b of $('content').querySelectorAll('[data-respire]'))b.onclick=()=>{
-      if(!showcase.active)visual.restorePose({...visual.pose(),breathing:true,time:+b.dataset.respire,paused:true})
+      if(!showcase.active)applyFrame(frameGroups.air.find(f=>f.time===+b.dataset.respire))
     }
     for(const b of $('content').querySelectorAll('[data-lobe]'))b.onclick=()=>{
       if(+b.dataset.lobe!==p.focus)pickPart(+b.dataset.lobe)
@@ -510,9 +511,8 @@ function aboutSymbol(){
     dialog('气机 · 升降出入',qiLegend(layers.xray.phase))
     $('qiContrast').onclick=compareQi
     for(const button of $('detail').querySelectorAll('[data-qi-index]'))button.onclick=()=>{
-      layers.xray.phase=+button.dataset.qiIndex/directions.length
       $('dialog').close()
-      sync()
+      applyFrame(frameGroups.qi[+button.dataset.qiIndex])
     }
     return
   }
@@ -1743,6 +1743,14 @@ function restoreVisit(s,fromConversation=false){
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true
 }
+function applyFrame(f){
+  if(!f)return
+  if(f.group==='qi'){
+    layers.xray.moving=false
+    layers.xray.phase=f.phase
+    sync()
+  }else visual.restorePose(framePose(visual.pose(),f))
+}
 function displayShared(s,quiet=false){
   easy.close()
   guide.stop();showcase.stop();setPlaying(false);focusViewer(false)
@@ -1783,6 +1791,7 @@ function displayShared(s,quiet=false){
       break
   }
   if(s.xray){layers.xray=s.xray;sync()}
+  if(s.frame)applyFrame(frameFor(s,s.frame))
   setPlaying(false)
   if(!quiet)toast('已打开 · '+s.label)
 }
@@ -1814,7 +1823,7 @@ const sharing=setupSharing({
     if(exhibit)return {exhibit:exhibit.snapshot()}
     if(!visual||tutor.active||!$('proposeBar').hidden)return null
     if(!showcase.active&&!walks.reader.snapshot()&&walks.clock.snapshot()==null){
-      if(card.action==='all'&&layers.xray?.symbol&&layers.xray.symbol!=='off')return {kind:'image',symbol:layers.xray.symbol}
+      if(card.action==='all'&&layers.xray?.symbol&&layers.xray.symbol!=='off')return {kind:'image',symbol:layers.xray.symbol,frame:selectedFrame({kind:'all',layers})?.id}
       if(card.action==='formula'||card.action==='pathways')return {kind:card.action,lesson:card.action==='formula'?formula:path}
       if(card.action==='graph')return {kind:'network',root:graph.id,end:graph.end,mode:'2d',side:'L'}
       if(card.action==='tropism')return {kind:'herb',id:layers.herb,time,unison:layers.unison}
@@ -1823,7 +1832,10 @@ const sharing=setupSharing({
       if(['inner','branch','cough','sink','spread','reverse','asthma','reflux','cold'].includes(card.key))return {kind:'lesson',id:card.key}
     }
     const state=captureVisit(true)
-    if(state?.kind==='anatomy')state.topic=walks.almanac.snapshot()
+    if(state?.kind==='anatomy'){
+      state.topic=walks.almanac.snapshot()
+      if($('pulse').getAttribute('aria-pressed')==='false')state.frame=selectedFrame(state)?.id
+    }
     return state
   },apply:displayShared,toast,
   lens:(w,h)=>(flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual.passage.active?visual.passage:visual).lens(w,h),

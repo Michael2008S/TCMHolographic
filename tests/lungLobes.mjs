@@ -34,7 +34,7 @@ for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
  await p.selectOption('#shareReceiver','legacy')
  assert.match(await p.inputValue('#sceneURL'),/study\/pulmonary\/L\/20\/0$/)
  await p.selectOption('#shareReceiver','exact')
- assert.match(await p.inputValue('#sceneURL'),/study\/pulmonary\/L\/23\/1$/)
+ assert.match(await p.inputValue('#sceneURL'),/study\/pulmonary\/L\/23\/1(?:~hold\.exhale)?$/)
  await tap('#closeShare')
  await tap('#studySolo')
  await tap('.lobeViews [data-lobe="7"]')

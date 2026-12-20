@@ -38,7 +38,7 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await p.selectOption('#shareReceiver','legacy')
  assert.match(await p.inputValue('#sceneURL'),/lesson\/spread$/)
  await p.selectOption('#shareReceiver','exact')
- assert.match(await p.inputValue('#sceneURL'),/image\/qi$/)
+ assert.match(await p.inputValue('#sceneURL'),/image\/qi~hold\.out$/)
  await p.keyboard.press('Escape')
  await tap('#hideSymbol')
  assert(await p.isVisible('#vitals'))

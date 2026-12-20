@@ -28,6 +28,8 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    scope.dataset.limited=String(target.reduced)
    scope.setAttribute('role','status')
    scope.textContent='对方将看到'+(target.reduced?'简化画面，'+target.caption:item.label+'。'+target.caption)+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
+     target.withoutFrame?'不保留定格。对方使用同版时可选完整场景。':
+     target.frame?'请用同版图谱打开或粘贴。公开站版本较旧时，请选择兼容入口。':
      target.reduced?'不保留讲解与进度。可切换至完整场景。':target.extended?'旧站可能无法识别，请先确认接收版本。':'接收端会按屏幕取景。')
  }
  receiver.onchange=render
@@ -43,8 +45,9 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    $('importScene').open=!item
    $('shareLabel').textContent=item?.label||'请先选择人体、穴位、经脉、原典、时辰或三维漫游。'
    if(item){
-     const extended=shareTarget(item.hash).extended||!$('seriesOptions').hidden
-     $('localHostChoice').hidden=!receiverOptions(receiver,extended)
+     const full=shareTarget(item.hash)
+     const extended=full.extended||!$('seriesOptions').hidden
+     $('localHostChoice').hidden=!receiverOptions(receiver,extended,!!full.frame)
      original.querySelector('summary').textContent=item.linkOnly?'查看完整场景编号':'保留原镜头与进度'
      original.querySelector('p').textContent='在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。'+(item.linkOnly?'':'也可保存离线知识卡。')
      $('shareHelp').textContent=item.linkOnly?'仅分享目录条目和公开选择，可先核对链接标题。':item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'

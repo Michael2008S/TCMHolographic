@@ -11,12 +11,13 @@ import {topics} from './observationTopics.js'
 export function receiverPolicy(href='',choice=''){
  const local=shareBase(href)
  const here=choice==='here'&&local!==publicAtlas
- return {base:here?local:publicAtlas,compat:choice==='legacy'}
+ return {base:here?local:publicAtlas,compat:choice==='legacy',v38:choice==='v38'}
 }
-export function receiverOptions(select,extended=true){
+export function receiverOptions(select,extended=true,hasFrame=false){
  const base=shareBase(location.href),local=base!==publicAtlas
  select.replaceChildren()
  select.add(new Option(extended?'公开站 · 完整场景':'公开站','exact'))
+ if(hasFrame)select.add(new Option('兼容 3.8 · 省略定格','v38'))
  if(extended)select.add(new Option('兼容 3.3 · 可能简化','legacy'))
  if(local)select.add(new Option('当前 HTTPS 站点 · 完整场景','here'))
  select.value='exact'
@@ -55,13 +56,14 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const scene=parseScene(hash)
  if(!scene||!policy.base||shareBase(policy.base)!==policy.base)throw Error('请使用有效的公开场景与接收地址。')
  const backup=legacy(scene)
- const reduced=!!(policy.compat&&backup)
- const target=reduced?prefix+backup:hash
+ const withoutFrame=!!(scene.frame&&(policy.compat||policy.v38))
+ const target=policy.compat&&backup?prefix+backup:withoutFrame?hash.split('~')[0]:hash
+ const reduced=target!==hash
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
  const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
- const minimum=scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
- const caption=reduced?'仅打开'+(scene.symbol==='qi'?'肺气宣发示意':(dest.kind==='net'?'关系图 · ':'')+dest.label):
-    backup?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
- return {url:policy.base+target,original:hash,reduced,caption,extended:!!backup}
+ const minimum=scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
+ const caption=reduced?'仅打开'+(scene.symbol==='qi'&&policy.compat?'肺气宣发示意':(dest.kind==='net'?'关系图 · ':'')+dest.label):
+    backup||scene.frame?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
+ return {url:policy.base+target,original:hash,reduced,caption,extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame}
 }

@@ -1,3 +1,4 @@
+import {frameFor} from './teachingFrames.js'
 import {channels,codes} from './routes.js'
 import {catalog,rhythmTitle} from './structures.js'
 import {limbFor} from './limbs.js'
@@ -84,6 +85,13 @@ export function parseScene(hash){
    const s=unpack(tokens[0].split('/'))
    if(!s)return null
    if(tokens.length===2){
+     if(tokens[1].startsWith('hold.')){
+       const f=frameFor(s,tokens[1].slice(5))
+       if(!f)return null
+       s.frame=f.id
+       s.label+=' · 定格'+f.label
+       return s
+     }
      const layer=fromLayers(tokens[1])
      if(!layer||!['home','all','route','parts'].includes(s.kind)||s.slice)return null
      s.xray={...levels(layer.name),meridian:layer.meridian}
@@ -125,7 +133,7 @@ export function describeShare(s){
  if(!s)return null
  const part=publicPart(s)??pack(s)
  if(!part)return null
- const hash=prefix+part
+ const hash=prefix+part+(s.frame?'~hold.'+s.frame:'')
  const item=parseScene(hash)
  if(!item)return null
  const simplified=!!(s.layers?.xray&&!item.xray||s.anatomy?.plate||item.kind==='shot')
