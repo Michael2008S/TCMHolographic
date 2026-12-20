@@ -50,7 +50,8 @@ export function shotEvidence({kind,id,side,family}){
      refs.push({type:'图谱关系',key:'graph/'+edge.id,label:edge.id+' · '+nodes.get(edge.from).name+' '+edge.relation+' → '+nodes.get(edge.to).name+' · '+source.locator+' · 待复核',url:source.url})
    }
    refs.push({type:'演示范围',label:course.limit})
-   if(course.channel)refs.push(...shotEvidence({kind:'route',id:course.channel}))
+   if(course.point)refs.push(...shotEvidence({kind:'point',id:course.point}))
+   else if(course.channel)refs.push(...shotEvidence({kind:'route',id:course.channel}))
    else{
      refs.push(...modelReferences([course.from,course.to].map(k=>channels[k].organ).filter(Boolean)))
      addModelCredit(refs)
@@ -118,6 +119,7 @@ export function proofForEdges(ids){
  for(const id of new Set(ids)){
    const course=channelFor({kind:'chain',id})
    if(course?.edges.every(e=>ids.includes(e.id)))list.push({kind:'chain',id})
+   else if(channelFor({kind:'belongs',id}))list.push({kind:'belongs',id})
    else if(relationFor({kind:'relation',id}))list.push({kind:'relation',id})
  }
  return list

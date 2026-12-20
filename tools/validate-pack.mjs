@@ -7,7 +7,7 @@ import samples from '../data/addon-samples.json' with {type:'json'}
 const files=process.argv.slice(2)
 try{
  const target=files[0]?.startsWith('--target=')?files.shift().slice(9):null
- if(target!==null&&!/^(?:3\.[0-9]|3\.8\.1|4\.[01])$/.test(target))throw Error('目标版本可选 3.0 至 3.9、3.8.1、4.0 或 4.1')
+ if(target!==null&&!/^(?:3\.[0-9]|3\.8\.1|4\.[012])$/.test(target))throw Error('目标版本可选 3.0 至 3.9、3.8.1、4.0、4.1 或 4.2')
  const review=files[0]==='--review'
  let report
  if(review){

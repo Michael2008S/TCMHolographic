@@ -1,3 +1,4 @@
+import {pointLessons,pointPlan,pointPath} from './pointLessons.js'
 import {channelPath,channelLessons,channelPlan} from './channelLessons.js'
 import {readPaths,togglePath} from './networkPaths.js'
 import {downloadPath} from './networkCard.js'
@@ -89,12 +90,15 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(n&&(n.id!==root||end))action('netCenter','展开关系')
    if(n)action('netOpen','图谱详情')
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
-   const course=playChannelLesson&&(channelPath(root,end)||channelLessons.get(branch?.id))
-   if(course)action('netCourse',course.channel?'讲解经脉归属':'三步对读表里')
+   const course=playChannelLesson&&(pointPath(root,end)||channelPath(root,end)||pointLessons.get(branch?.id)||channelLessons.get(branch?.id))
+   if(course)action('netCourse',course.point?'讲解经穴归属':course.channel?'讲解经脉归属':'三步对读表里')
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
-   if(course)$('netCourse').onclick=()=>leave(()=>playChannelLesson(channelPlan(course,root).map(s=>({...s,seconds:10}))))
+   if(course)$('netCourse').onclick=()=>{
+     const steps=course.point?pointPlan(course,root===course.to?root:course.from,side):channelPlan(course,root)
+     leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10}))))
+   }
    if(share)$('shareNetwork').onclick=()=>share({kind:'network',root,end,mode,side})
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)

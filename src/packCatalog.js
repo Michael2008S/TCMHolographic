@@ -5,6 +5,7 @@ import {traditionalText} from './chineseScript.js'
 // readers match that literal. Compute the actual catalogue requirement from
 // validated keys instead of trusting a claim in the imported file.
 function introduced({kind,id,side,hands}){
+ if(kind==='belongs')return '4.2'
  if(kind==='fork'&&hands)return '4.1'
  if(kind==='chain'||/^(detail|solo)$/.test(kind)&&id.startsWith('ankle.'))return '4.0'
  if(kind==='frame')return id.endsWith('.solo')?'4.1':'3.9'

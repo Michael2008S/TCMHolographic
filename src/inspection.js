@@ -28,7 +28,7 @@ export function sceneCatalog(){
  // Ring lessons can be checked without opening a personal record or a form.
  for(const {shape,name} of rings)add('rings/'+shape,'看'+name,'anatomy',shape)
  for(const s of availableShots()){
-   const lateral=['route','point','fork'].includes(s.kind)||/^(wrist|ankle)\./.test(s.id)
+   const lateral=['route','point','fork','belongs'].includes(s.kind)||/^(wrist|ankle)\./.test(s.id)
    if(lateral&&!s.side)continue
    for(const axis of s.kind==='slice'?['x','y','z']:[null]){
      const step=axis?{...s,axis}:s

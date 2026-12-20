@@ -1,5 +1,6 @@
 import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
+import {pointLessons} from '../src/pointLessons.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
 import {traditional,easyTraditional,guidedWalk,guideLabels} from '../src/guideLanguages.js'
@@ -188,6 +189,7 @@ export function reviewCatalog(record,digest){
  easySteps.forEach((s,i)=>extra('simple/'+i,s.title,s.text,'medical spatial',[],
    Array.isArray(s.subject)?[bp]:routeLinks,true,[['词条',s.term],['视图',[s.subject].flat().join(' · ')]]))
  const shots=[{kind:'fork',id:'LU'},{kind:'fork',id:'LU',hands:true},...detailShots,...topicShots,...frameShots,...soloFrames]
+ for(const id of pointLessons.keys())shots.push({kind:'belongs',id})
  for(const id of channelLessons.keys())shots.push({kind:'chain',id})
  for(const id of relationShots.keys())for(const kind of ['relation','recap'])shots.push({kind,id})
  for(const route of Object.values(channels)){

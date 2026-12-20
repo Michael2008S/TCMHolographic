@@ -1,3 +1,4 @@
+import {pointLessons} from './pointLessons.js'
 import {shotId} from './wristShot.js'
 import {channelLessons} from './channelLessons.js'
 import {frameShots,soloFrames} from './frameShots.js'
@@ -34,6 +35,7 @@ for(const r of Object.values(channels)){
  register('route',r.id,sides)
  for(const p of r.points)register('point',p.id,sides)
 }
+for(const {id,channel} of pointLessons.values())register('belongs',id,channels[channel].midline?['M']:['L','R'])
 export const availableShots=()=>[...vocabulary.values()].map(s=>({...s}))
 function candidates(keys){
  if(!Array.isArray(keys)||!keys.length||keys.length>6||keys.some(k=>!vocabulary.has(k)))throw Error('keys')

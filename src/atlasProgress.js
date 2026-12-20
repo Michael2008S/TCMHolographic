@@ -111,6 +111,7 @@ function mark(view,s){
    if(kind==='point')point(id)
    if(kind==='route'||kind==='fork')view.routes.add(id)
    const course=channelFor({kind,id})
+   if(course?.point)point(course.point)
    if(course?.channel)view.routes.add(course.channel)
    if(kind==='organ'||kind==='slice'||kind==='part')area(areasByPart.get(id))
  }

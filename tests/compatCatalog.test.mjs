@@ -18,6 +18,13 @@ test('锁定经旧接收端实测的 3.3 至 3.8 默认镜头与兼容目标，�
    const parsed=links.parseScene(token)
    assert(parsed&&parsed.kind!=='home',key)
    if(entry.side)assert.equal(parsed.side,entry.side,key)
+   if(entry.kind==='belongs'){
+     assert.equal(parsed.kind,'route')
+     assert(parsed.point!=null)
+     assert.match(full.caption,/4\.2/)
+     assert.equal(new URL(shareTarget(hash,receiverPolicy('','v40')).url).hash,token)
+     continue
+   }
    if(entry.hands){
      assert(out.reduced&&!out.withoutFrame)
      assert.match(full.caption,/4\.1/)

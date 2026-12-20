@@ -33,6 +33,7 @@ export function conceptId(step){
 const position=side=>({R:'右侧',L:'左侧',M:'正中'})[side]||''
 export function title(step){
  const {kind,id}=step,side=position(step.side),pair=relationFor(step)
+ if(kind==='belongs')return side+channelFor(step).title+' '+id
  if(kind==='chain')return channelFor(step).title+' '+id
  if(kind==='frame')return frameShot(step).label
  const timed=topicTitle(step)
@@ -103,7 +104,7 @@ export function storyboard(raw,context){
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
 export function cues({kind,id,axis,side,view,hands}){
- if(kind==='chain')return channelFor({kind,id}).cues
+ if(kind==='chain'||kind==='belongs')return channelFor({kind,id}).cues
  if(kind==='frame')return frameShot({kind,id}).cues
  if(kind==='part'||timeFor({kind,id}))return topicCues({kind,id,view})
  if(['detail','solo'].includes(kind))return detailCues({kind,id,side})

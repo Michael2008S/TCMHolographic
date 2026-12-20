@@ -1,3 +1,4 @@
+import {pointLessons} from './pointLessons.js'
 import {channels} from './routes.js'
 import {nodes,pathBetween,sources} from './graph.js'
 import {organs} from './relations.js'
@@ -31,7 +32,7 @@ for(const [index,[a,,b,x,y]] of organs.entries()){
  channelLessons.set(pair.id,{id:pair.id,from:x,to:y,edges:via,index,title:a+'与'+b+' · 三步对读',path,context,limit:boundary,
    cues:[[0,context],[.54,boundary]]})
 }
-export const channelFor=s=>s?.kind==='chain'?channelLessons.get(s.id):undefined
+export const channelFor=s=>s?.kind==='chain'?channelLessons.get(s.id):s?.kind==='belongs'?pointLessons.get(s.id):undefined
 export function channelPath(from,to){
  for(const entry of channelLessons.values()){
    if(entry.from===from&&entry.to===to||entry.from===to&&entry.to===from)return entry

@@ -26,7 +26,8 @@ const feet=['study/ankle/R/1/1','shot/detail/ankle.0/R/500'].map(key=>'#scene/1/
 const chains=['#scene/1/shot/chain/G31/auto/500']
 const isolated=['#scene/1/shot/frame/cardiac.4.eject.solo/auto/500','#scene/1/shot/frame/pulmonary.25.inhale.solo/auto/500']
 const wrists=['auto','R'].map(side=>'#scene/1/shot/fork/LU.hands/'+side+'/840')
-const checks=[...examples,...added,...frozen,...motions,...feet,...chains,...isolated,...wrists]
+const memberships=['G78/R','G429/M'].map(part=>'#scene/1/shot/belongs/'+part+'/500')
+const checks=[...examples,...added,...frozen,...motions,...feet,...chains,...isolated,...wrists,...memberships]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
@@ -85,7 +86,7 @@ async function check(receiver,hash,index){
  const {dir,build,parse}=receiver
  const v=Number(build.version.slice(0,3))
  const hasHolds=v>3.8||build.version.startsWith('3.8.1')
- const allowed=isolated.includes(hash)||wrists.includes(hash)?v>=4.1:feet.includes(hash)||chains.includes(hash)?v>=4:
+ const allowed=memberships.includes(hash)?v>=4.2:isolated.includes(hash)||wrists.includes(hash)?v>=4.1:feet.includes(hash)||chains.includes(hash)?v>=4:
    motions.includes(hash)?v>=3.9:frozen.includes(hash)?hasHolds:added.includes(hash)?v>=3.8:true
  const target=receive(hash,build.version,allowed)
  const scene=parse(target)
@@ -110,8 +111,8 @@ async function check(receiver,hash,index){
      assert.equal(await page.inputValue('#projectSeek'),'840')
    }else if(scene.kind==='route'){
      await page.waitForSelector('#content .heroRow')
-     assert.match(await page.textContent('#content .heroRow'),/列缺/)
-     assert.match(await page.textContent('#content'),/右侧/)
+     assert.match(await page.textContent('#content .heroRow'),scene.side==='M'?/印堂/:/列缺/)
+     if(scene.side!=='M')assert.match(await page.textContent('#content'),/右侧/)
    }else if(scene.kind==='parts'){
      assert.equal(scene.side,'R')
      assert.match(await page.innerText('#headline'),feet.includes(hash)?/足骨/:/手骨/)

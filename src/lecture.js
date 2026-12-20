@@ -1,3 +1,4 @@
+import {pointCourse,pointPlan} from './pointLessons.js'
 import {channelLesson,channelPlan,channelChoices} from './channelLessons.js'
 import {heldLesson} from './heldLesson.js'
 import {motionScript} from './frameShots.js'
@@ -76,6 +77,11 @@ function compareSides(text,state){
 }
 function plan(request,state){
  const {text,total,linked,specific,explicit}=request
+ const point=pointCourse(request,t=>subject(t,state))
+ if(point){
+   const n=Math.min(6,Math.floor(total/5))
+   return timed(pointPlan(point.item,point.first,point.side,n),n,total)
+ }
  const channel=channelLesson(request)
  if(channel){
    const steps=channelPlan(channel.item,channel.first)

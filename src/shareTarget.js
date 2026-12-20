@@ -77,14 +77,15 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const step=scene.kind==='shot'?scene.steps[0]:null
  const chain=step&&channelFor(step)
  const hands=!!step?.hands
- const graph=chain&&publicPart({kind:'network',root:chain.from,end:chain.to,mode:'2d',side:'L'})
+ const point=chain?.point&&['route',chain.channel,chain.point,step.side||nodes.get(chain.point).action[3]].join('/')
+ const graph=point||chain&&publicPart({kind:'network',root:chain.from,end:chain.to,mode:'2d',side:'L'})
  const backup=graph||foot||legacy(scene)
  const motion=frameShot(step)
  const v38=graph||foot||motion&&(motion.study?['study',motion.study,'L',motion.focus,+!!motion.solo].join('/'):'image/qi')
  // The old three-shot tour is fixed to the left wrist. Never mirror a
  // right wrist just to keep the bones. Drop that layer and say so instead.
  const wrist=hands&&(step.side==='R'?'shot/fork/LU/R/'+Math.round(scene.t*1000):'show/lung-two-fingers/2/'+Math.round(scene.t*1000)+'/hands')
- const v40=motion?.solo?v38+'~hold.'+motion.frame.id:wrist
+ const v40=motion?.solo?v38+'~hold.'+motion.frame.id:point||wrist
  const withoutFrame=!!((scene.frame||motion)&&(policy.compat||policy.v38))
  const alternate=policy.v40?v40:policy.compat?backup:policy.v38?v38||wrist:null
  const target=alternate?prefix+alternate:withoutFrame?hash.split('~')[0]:hash
@@ -92,10 +93,11 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
  const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
- const minimum=v40?'4.1':chain||foot?'4.0':motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
+ const minimum=point?'4.2':v40?'4.1':chain||foot?'4.0':motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
  let caption=backup||scene.frame?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
  if(reduced){
-   if(hands&&policy.compat)caption=step.side?'保留同侧列缺 · 省略双线、手骨与进度':'保留双线和进度 · 省略手骨'
+   if(point)caption='仅打开'+dest.label+' · 省略归属讲解和进度'
+   else if(hands&&policy.compat)caption=step.side?'保留同侧列缺 · 省略双线、手骨与进度':'保留双线和进度 · 省略手骨'
    else if(hands)caption=step.side==='R'?'保留右侧双线和进度 · 省略手骨':'打开左腕漫游 · 保留手骨和进度'
    else if(policy.v40&&motion?.solo)caption='保留单看和定格 · 省略讲解与进度'
    else if((scene.symbol==='qi'||motion?.frame.group==='qi')&&policy.compat)caption='仅打开肺气宣发示意'

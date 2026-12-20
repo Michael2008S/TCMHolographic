@@ -62,7 +62,7 @@ export function knowledge(s){
  if(s.steps&&time)return knowledge({...time,label:s.label})
  if(s.steps&&detail)return item('精细观察',detail.label,partHint(detail.study,detail.part),citation(s))
  const courseShot=channelFor(shot)
- if(courseShot)return item('传统关系对读',courseShot.title+' · '+courseShot.edges.map(e=>e.id).join(' / '),courseShot.context+courseShot.limit,cite(courseShot.edges[0].source))
+ if(courseShot)return item(courseShot.point?'经穴归属':'传统关系对读',courseShot.title+' · '+courseShot.edges.map(e=>e.id).join(' / '),courseShot.context+courseShot.limit,cite(courseShot.edges[0].source))
  const pair=relationFor(shot)
  if(pair)return item('传统关系',pair.ref.label+' · '+pair.edge.id,pair.context+pair.limit,cite(pair.edge.source))
  if(s.kind==='herb')return item('中药归经','传统分类 · '+herbs[s.id].codes.join('、'),'高亮表示资料所列的传统分类。图中不模拟药物在身体中的分布。',cite(herbs[s.id].source))

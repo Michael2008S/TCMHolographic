@@ -72,6 +72,13 @@ function englishShot(s){
  const note='Illustration only. Placement and motion pending review.'
  if(kind==='frame')return englishFrame(frameShot(s))
  if(time)return {...englishTopic(time,kind==='reflection'),note:'Curated theme · Adult reference model'}
+ if(course?.point){
+   const {point,channel}=course,name=channelName(channel,'en')
+   return {title:place+point+' → '+name+' '+id,
+     lines:[point+' is listed under the '+name+'. Its channel code is '+channel+'.',
+       'This is a catalogue relationship. The location on the model is an illustration pending review.'],
+     note:'Point membership · Model position pending review'}
+ }
  if(course)return englishChain(course)
  if(pair){
    const {from,to,relation}=pair.edge
