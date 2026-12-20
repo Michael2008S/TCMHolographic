@@ -38,3 +38,12 @@ test('足踝全目录，公开分享、旧版足部回退、明日换侧均使�
  }
  for(const extra of ['R/42/1','M/0/0','L/1/2','R/1/1~hold.inhale'])assert(!parseScene('#scene/1/study/ankle/'+extra))
 })
+
+test('腕部与足部的同名词保留原有手腕指向，显式足趾提问取足部',()=>{
+ for(const [side,prefix] of [['L','左'],['R','右']]){
+   for(const name of ['拇短伸肌','手拇短伸肌','手腕拇短伸肌'])assert.deepEqual(detailTarget(prefix+name),{study:'wrist',focus:29,side})
+   for(const name of ['足拇短伸肌','脚的拇短伸肌','拇趾短伸肌','足踝拇短伸肌'])assert.deepEqual(detailTarget(prefix+name),{study:'ankle',focus:27,side})
+ }
+ const names=new Set(studyPieces('wrist').map(p=>p.label))
+ assert(!studyPieces('ankle').some(p=>names.has(p.label)))
+})

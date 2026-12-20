@@ -24,6 +24,7 @@ for(const [key,study] of Object.entries(studies)){
    if(piece.id==='handMuscles'&&piece.label.endsWith('组'))add(piece.label.slice(0,-1),focus)
    if(key==='ankle'){
      if(!piece.label.startsWith('足'))add('足'+piece.label,focus)
+     if(piece.label==='足拇短伸肌')for(const alias of ['足踝拇短伸肌','脚拇短伸肌','脚的拇短伸肌','足的拇短伸肌','拇趾短伸肌'])add(alias,focus)
      if(piece.position==='近节'){
        const toe=piece.label.split('近节')[0]
        for(const name of [toe,'脚'+toe,toe+'骨'])add(name,focus)

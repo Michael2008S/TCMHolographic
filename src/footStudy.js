@@ -8,7 +8,7 @@ const tarsals=[
 const toes=[['big','拇趾'],['second','第二趾'],['third','第三趾'],['fourth','第四趾'],['little','小趾']]
 const ordinals=['first','second','third','fourth','fifth']
 const muscles=[
- ['abductor hallucis','拇展肌'],['extensor hallucis brevis','拇短伸肌'],
+ ['abductor hallucis','拇展肌'],['extensor hallucis brevis','足拇短伸肌'],
  ['flexor accessorius','足底方肌'],['flexor digitorum brevis','趾短屈肌'],
  ['abductor digiti minimi','小趾展肌'],['flexor digiti minimi brevis','小趾短屈肌'],['opponens digiti minimi','小趾对跖肌']
 ]
