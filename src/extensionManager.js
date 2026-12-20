@@ -1,3 +1,5 @@
+import {catalogHint} from './packCatalog.js'
+import {activeLanguage} from './studyLanguages.js'
 import {changePack,checkUpgrade,kinds,limit,parsePack,readPacks,storySteps,validatePack} from './extensionPacks.js'
 import {packScope,choices,checks,checklist} from './packReview.js'
 import {translationBase,lockedPhrases} from './phrases.js'
@@ -51,6 +53,8 @@ export function extensions({dialog,creator,play,locate}){
      p.dataset.pack=pack.id
      add(p,'strong',pack.title)
      add(p,'small',kinds[pack.kind]+' · '+pack.id+' v'+pack.version+' · 待独立复核')
+     const hint=catalogHint(pack,activeLanguage())
+     if(hint)add(p,'small',hint).className='packCompatibility'
      add(p,'p',pack.author+' · '+pack.license+' · '+pack.source)
      return p
    }

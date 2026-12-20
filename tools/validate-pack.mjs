@@ -1,3 +1,4 @@
+import {catalogHint,catalogRequirement} from '../src/packCatalog.js'
 import {readFile,stat} from 'node:fs/promises'
 import {parsePack,limit,validatePack} from '../src/extensionPacks.js'
 import {checkReport,checks} from '../src/packReview.js'
@@ -5,6 +6,8 @@ import samples from '../data/addon-samples.json' with {type:'json'}
 
 const files=process.argv.slice(2)
 try{
+ const target=files[0]?.startsWith('--target=')?files.shift().slice(9):null
+ if(target!==null&&!/^(?:3\.[0-9]|3\.8\.1|4\.0)$/.test(target))throw Error('目标版本可选 3.0 至 3.9、3.8.1 或 4.0')
  const review=files[0]==='--review'
  let report
  if(review){
@@ -18,7 +21,14 @@ try{
    if((await stat(path)).size>limit)throw Error('文件超出 512 KiB')
    return parsePack(await readFile(path,'utf-8'))
  })):samples.map(validatePack)
- for(const p of packs)console.log('%s　%s v%s　%s　%s',p.id,p.kind,p.version,p.license,p.title)
+ for(const p of packs){
+   console.log('%s　%s v%s　%s　%s',p.id,p.kind,p.version,p.license,p.title)
+   const info=catalogRequirement(p)
+   if(info){
+     console.log(catalogHint(p))
+     if(target&&Number(info.version)>Number(target.slice(0,3)))throw Error('目标图谱 '+target+' 没有全部所需镜头。')
+   }
+ }
  if(review){
    const pending=await checkReport(packs[0],report)
    console.log('核对单与文件一致。仅供本机参考，不能作为签核。')

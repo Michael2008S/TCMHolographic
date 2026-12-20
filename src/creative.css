@@ -132,3 +132,5 @@
 #workCapture{padding:12px 14px;margin-top:10px;border:1px solid #4c8a83;background:#30645629;border-radius:14px;overflow-wrap:anywhere}
 #workCapture strong{color:var(--amber)}
 #detail #workCapture #workAppend{border-color:var(--jade);color:var(--jade)}
+
+#detail #creatorPage #workCompatibility,#detail #packsPage .packCompatibility{color:var(--amber);margin-block:6px;line-height:1.55;font-size:13px}

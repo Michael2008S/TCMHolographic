@@ -51,7 +51,7 @@ const checkModel=data=>{
 }
 export function validatePack(p){
  fields(p,['format','api','requires','kind','id','version','title','author','license','source','data'])
- must(p.format==='guanluo-pack'&&p.api===1&&p.requires==='3.0','仅支持 guanluo-pack v1，目标为观络 3.0')
+ must(p.format==='guanluo-pack'&&p.api===1&&p.requires==='3.0','仅支持 guanluo-pack v1，格式基线为观络 3.0，具体镜头另行核对')
  must(typeof p.kind==='string'&&Object.hasOwn(kinds,p.kind),'不支持的扩展类型')
  must(typeof p.id==='string'&&/^[a-z][a-z0-9-]{1,47}$/.test(p.id)&&!['constructor','prototype'].includes(p.id),'编号须为 2 至 48 位小写英文、数字或短横线')
  must(typeof p.version==='string'&&/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(p.version),'版本须为三段数字')

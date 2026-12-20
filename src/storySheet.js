@@ -1,3 +1,4 @@
+import {catalogHint} from './packCatalog.js'
 import {usesZa,zaNotice} from './zaParts.js'
 import {storySteps,validatePack} from './extensionPacks.js'
 import {title,cues} from './storyboard.js'
@@ -24,6 +25,7 @@ export function storySheet(p){
  <style>body{background:#f9f7ef;color:#1b3837;font:17px/1.8 system-ui;margin:auto;padding:5vw;max-width:760px;overflow-wrap:anywhere}h1,h2{font-family:serif;line-height:1.4}article{margin:2em 0;padding-top:1em;border-top:1px solid #9ebcb6;break-inside:avoid}a{color:#00605a}ul{padding-left:1.4em;font-size:.86em;color:#405c57}aside{background:#ecead8;padding:1em}small{color:#87482e}@media print{body{font-size:11pt;background:white}a{color:inherit}}</style>
  <header><small>观络　/　作者编排 · 待专业复核</small><h1>${escape(p.title)}</h1>
  <p>${escape(p.author)} · 编排许可 ${escape(p.license)} · ${escape(p.version)}<br>${escape(p.source)}</p>
+ <p>${escape(catalogHint(p))}</p>
  <p>仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。</p></header>
  ${content}<footer>内置资料与作者编排分别遵循原许可。模型采用 BodyParts3D © The Database Center for Life Science · CC BY 4.0。${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}外链需联网，讲义本身可离线阅读。</footer></html>`
 }

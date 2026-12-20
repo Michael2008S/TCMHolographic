@@ -12,3 +12,13 @@ export const examples=[
  'shot/point/LU7/R/500','shot/fork/LU/R/840','shot/organ/lungs/front/500','shot/organ/colon/front/500',
  'shot/relation/G31/auto/500','shot/route/LU/auto/500','shot/route/LI/auto/500','shot/recap/G31/auto/500'
 ].map(k=>'#scene/1/'+k)
+
+// Immutable local sources for old recipient and extension tests.
+export const receivers=[
+ ['3.3.0-preview.5','ef75014f22e3a729b4465eeb28155edf83a05ce9',399],
+ ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782],
+ ['3.7.0-preview.1','b053e23c09e9a7ac34bd11c64aa523c1b55d1751',1782],
+ ['3.8.0-preview.1','6cd5bdad8f4138e2c49939757eb9144c0a5c5fd6',1900],
+ ['3.8.1-preview.1','37ce669feaa6b785b020d3afc0990eaeb63243c2',1900],
+ ['3.9.0-preview.1','fe7be846e604c5e6e1731daa82f3da0913946baa',1928]
+]

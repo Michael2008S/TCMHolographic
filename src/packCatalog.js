@@ -1,0 +1,42 @@
+import {availableShots,shotKey} from './shotOptions.js'
+import {traditionalText} from './chineseScript.js'
+
+// V1's requires field denotes the pack format's base version. All the 3.x
+// readers match that literal. Compute the actual catalogue requirement from
+// validated keys instead of trusting a claim in the imported file.
+function introduced({kind,id,side}){
+ if(kind==='chain'||/^(detail|solo)$/.test(kind)&&id.startsWith('ankle.'))return '4.0'
+ if(kind==='frame')return '3.9'
+ if(kind==='detail'||kind==='solo'){
+   const [group,num]=id.split('.')
+   if(group==='wrist'&&+num>=54||group==='pulmonary'&&+num>=22)return '3.8'
+   if(group==='wrist'&&+num>=40)return '3.6'
+ }
+ if(!side&&(['organ','point','route','fork'].includes(kind)||kind==='slice'&&originalSlices.has(id)))return '3.0'
+ return '3.4'
+}
+const originalSlices=new Set('chest lungs colon digestive spleen heart small bladder kidneys gall liver'.split(' '))
+const levels=new Map(availableShots().map(s=>[shotKey(s),introduced(s)]))
+export function shotMinimum(key){
+ const level=levels.get(key)
+ if(!level)throw Error('未收录的镜头编号')
+ return level
+}
+export function catalogRequirement(pack){
+ const items=pack.kind==='story'?pack.data.scenes:pack.kind==='resource'?pack.data.entries:[]
+ if(!items.length)return null
+ const selected=items.map(({key})=>shotMinimum(key))
+ const version=selected.reduce((a,b)=>Number(a)>Number(b)?a:b)
+ const indices=selected.flatMap((v,i)=>v===version?[i+1]:[])
+ return {version,indices}
+}
+export function catalogHint(pack,lang='zh-CN'){
+ const info=catalogRequirement(pack)
+ if(!info)return ''
+ const {version,indices}=info
+ const kind=pack.kind==='story'
+ const en=lang==='en',prefix=en?(kind?'Shots':'Entries'):(kind?'镜头':'条目')
+ const list=indices.slice(0,6).join(en?', ':'、')+(indices.length>6?'…':'')
+ const text=en?prefix+' '+list+' · Requires atlas catalogue '+version+' or later.':prefix+' '+list+' · 需用观络 '+version+' 或更新版的镜头目录。'
+ return lang==='zh-Hant'?traditionalText(text):text
+}

@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {buildInfo} from '../tools/build-info.mjs'
-import {catalogRows,examples} from './compatCatalog.mjs'
+import {catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
 import * as shots from '../src/shotOptions.js'
 import * as links from '../src/shareLink.js'
 import {shareTarget,receiverPolicy} from '../src/shareTarget.js'
@@ -19,14 +19,6 @@ const output=resolve('.work/next')
 await mkdir(output,{recursive:true})
 const staging=await mkdtemp(resolve('.work','compat-'))
 const file=(dir,path)=>pathToFileURL(join(dir,path)).href
-const versions=[
- ['3.3.0-preview.5','ef75014f22e3a729b4465eeb28155edf83a05ce9',399],
- ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782],
- ['3.7.0-preview.1','b053e23c09e9a7ac34bd11c64aa523c1b55d1751',1782],
- ['3.8.0-preview.1','6cd5bdad8f4138e2c49939757eb9144c0a5c5fd6',1900],
- ['3.8.1-preview.1','37ce669feaa6b785b020d3afc0990eaeb63243c2',1900],
- ['3.9.0-preview.1','fe7be846e604c5e6e1731daa82f3da0913946baa',1928]
-]
 const added=['study/wrist/R/54/1','study/wrist/R/34/2','study/pulmonary/L/25/0','image/qi'].map(key=>'#scene/1/'+key)
 const frozen=['study/pulmonary/L/25/0~hold.inhale','study/cardiac/L/4/1~hold.eject','image/qi~hold.out'].map(key=>'#scene/1/'+key)
 const motions=['qi.out','pulmonary.25.inhale','cardiac.4.eject'].map(id=>'#scene/1/shot/frame/'+id+'/auto/500')

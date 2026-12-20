@@ -1,3 +1,4 @@
+import {catalogHint} from './packCatalog.js'
 import {creatorClip} from './creatorClip.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
@@ -58,7 +59,7 @@ export function setupCreator({dialog,play,extensions}){
     <div class="makerRow"><input id="workFilter" type="search" placeholder="搜镜头或编号" aria-label="搜镜头" maxlength="32"><select id="workSelect" aria-label="镜头目录"></select><button id="workAdd">添加镜头</button></div>
     <div class="makerTools"><button id="workUndo">撤销</button><button id="workRedo">重做</button><small>本次编辑 · 不改动已保存草稿</small></div>
     <section id="workScenes"></section>
-    <small id="workCount"></small>
+    <small id="workCount"></small><p id="workCompatibility" role="status"></p>
     <details id="workReferences"><summary>逐镜预览讲稿与出处</summary><div></div></details>
     <div class="makerTools"><button id="workPlay">预览分镜</button><button id="workSave">保存草稿</button><button id="workLoad">打开草稿</button><button id="workDiscard">删除草稿</button></div>
     <p>保存将覆盖此浏览器的一份本机草稿。只在导出时填写希望公开的署名与说明。作者文字不会由语音朗读，也不会写入普通分享链接。</p>
@@ -91,6 +92,7 @@ export function setupCreator({dialog,play,extensions}){
      $('workConsent').checked=false
      $('workStatus').textContent=''
      const items=draft.data.scenes
+     $('workCompatibility').textContent=catalogHint(draft,activeLanguage())
      $('workCount').textContent=items.length+' / 6 镜 · 约 '+items.reduce((n,s)=>n+s.seconds,0)+' 秒'
      $('workAdd').disabled=!select.value||items.length>=6
      if($('workReferences').open)references()
