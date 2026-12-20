@@ -10,7 +10,7 @@ import {channels} from './routes.js'
 import {easySteps} from './easyView.js'
 
 export const review=typeof __PUBLIC_REVIEW__==='undefined'?null:__PUBLIC_REVIEW__
-export const shotReviewKey=s=>'shot/'+s.kind+'/'+s.id+(s.kind==='slice'?'/'+(s.axis||'z'):'')
+export {shotReviewKey} from './shotEvidence.js'
 export function sceneBasis({action,key,route,point,selected=[],topic,minute,reading,study,formula,path,herb,edges=[],caseId,ink,simple,symbol}){
  const entries=[],sources=[]
  const add=(id,name)=>{if(!entries.some(r=>r.id===id))entries.push({id,name})}
@@ -70,6 +70,10 @@ export function sceneBasis({action,key,route,point,selected=[],topic,minute,read
  }else if(action==='all'||action==='relations'){
    for(const r of Object.values(channels))add('route/'+r.id,r.name)
    ref('图谱导读','图中的经络、传统脏腑关系与模型结构应分开阅读。')
+ }
+ if(key==='branch'||reading?.key==='LU-fork'){
+   add('shot/fork/LU','腕后双线')
+   if(!reading)classic(readings.find(r=>r.key==='LU-fork'))
  }
  if(key)add('card/'+key,'课程说明')
  if(ink)add('art/ink','东方水墨视觉')

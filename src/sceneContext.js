@@ -312,6 +312,15 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
      mark(reply.action.anchor,reply.choices)
    }else if(reply.choices)mark(reply.anchor,reply.choices)
    else if(!['view','describe','layers'].includes(intent.op))options=null
+   if(reply.source){
+     const current=capture(),p=current?.path,plate=current?.anatomy?.plate
+     if(current?.topic){
+       const {kind,index,step=0}=current.topic
+       reply.shot={kind:'topic',id:[kind,index,step].join('.')}
+     }else if(plate?.study)reply.shot={kind:plate.solo>=0?'solo':'detail',id:plate.study+'.'+plate.focus,side:current.anatomy.closeSide}
+     else if(p)reply.shot=p.point==null?{kind:'route',id:p.id}:{kind:'point',id:channels[p.id].points[p.point].id}
+     else if(current?.anatomy?.selected.length===1)reply.shot={kind:'part',id:current.anatomy.selected[0]}
+   }
    return reply
  }
  return {run,remember,lecture:raw=>lecturePlan(raw,capture()),clear(){stack.length=0;comparison=options=null}}

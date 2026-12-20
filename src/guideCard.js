@@ -1,5 +1,6 @@
 import {local,cloudOnly} from './models.js'
 import {guideSpec,guideText} from './guided.js'
+import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {graphEvidence} from './graphPanel.js'
 
 function add(parent,tag,text,onClick){
@@ -52,6 +53,7 @@ export function guideCard(parent,refs,{read,stop}){
      // Only pre-existing, local graph records can be rendered.
      add(source,'div','').innerHTML=graphEvidence([line.edge])
    }
+   for(const step of proofForEdges(guide.lines.map(line=>line.edge.id)))appendShotProof(out,step)
    add(out,'small',guide.end)
    add(out,'button','朗读导读',()=>read(guide.speech))
    const quiz=add(out,'details','')

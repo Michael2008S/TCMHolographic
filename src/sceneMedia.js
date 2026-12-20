@@ -1,5 +1,6 @@
 import {makeFlipbook} from './knowledgeCard.js'
-import {createCard} from './mediaCard.js'
+import {appendReference} from './shotEvidence.js'
+import {createCard,cardCopy} from './mediaCard.js'
 
 const $=id=>document.getElementById(id)
 const cancel=()=>new DOMException('已取消制作','AbortError')
@@ -102,6 +103,15 @@ export function setupMedia({lens,getItem,getLink}){
    if(fileUrl){URL.revokeObjectURL(fileUrl);fileUrl=null}
    busy(false)
    status.textContent=hint
+   const item=getItem(),proof=$('mediaProof')
+   proof.open=false;proof.replaceChildren()
+   if(item&&!item.linkOnly){
+     const copy=cardCopy(item.hash)
+     const label=document.createElement('summary')
+     label.textContent='核对导出资料 · '+(copy.review||'待复核')
+     proof.append(label)
+     for(const ref of copy.refs)appendReference(proof,ref)
+   }
  }
  async function make(layout){
    const tall=layout==='portrait',flip=layout==='book',animated=tall||layout==='video'

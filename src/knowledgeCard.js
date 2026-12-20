@@ -1,3 +1,6 @@
+import {shotEvidence,shotReviewKey,modelReferences,anatomyURL} from './shotEvidence.js'
+import {timeFor} from './topicShots.js'
+import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {sources} from './graph.js'
 import {herbs} from './herbs.js'
@@ -13,11 +16,34 @@ import {stops} from './inscriptions.js'
 import {studies} from './detailAtlas.js'
 import {readings,readingLink} from './readings.js'
 
-export const anatomyCredit=['BodyParts3D · 配准模型','https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html']
+export const anatomyCredit=['BodyParts3D · 配准模型',anatomyURL]
+export function publicShot(s){
+ if(s.steps)return s.steps[s.index]
+ if(s.kind==='hand')return {kind:s.time>=21?'fork':'route',id:'LU'}
+ if(s.kind==='lesson'&&s.id==='branch'||s.kind==='reading'&&s.reading.key==='LU-fork')return {kind:'fork',id:'LU'}
+ if(s.kind==='route')return s.point==null?{kind:'route',id:s.id}:{kind:'point',id:channels[s.id].points[s.point].id}
+ if(s.kind==='study')return {kind:s.solo?'solo':'detail',id:s.id+'.'+s.focus,side:s.side}
+ if(['term','season','life'].includes(s.kind))return {kind:'topic',id:[s.kind,s.index,s.step||0].join('.')}
+}
+export function evidenceCopy(s,copy){
+ const step=publicShot(s)
+ const refs=step?shotEvidence(step):s.kind==='parts'?modelReferences(s.ids):[]
+ const review=step?shotReviewKey(step):s.kind==='reading'?'reading/'+s.reading.key:''
+ const first=refs.find(ref=>ref.url)
+ const source=first?[first.short||first.label,first.url]:copy.source
+ if(!refs.some(r=>r.url===source[1]))refs.unshift({type:'专题资料',label:source[0],url:source[1]})
+ if(s.kind!=='land'&&!refs.some(r=>r.url===anatomyURL))refs.push({type:'模型参照',label:anatomyCredit[0],url:anatomyURL})
+ const brief=first?.short||source[0].split(' · ').slice(0,2).join(' · ')
+ return {...copy,source,refs,review,brief}
+}
 export function knowledge(s){
  const item=(category,detail,note,source=anatomyCredit)=>({label:s.label,category,detail,note,source})
  const cite=k=>[sources[k].locator,sources[k].url]
- const pair=relationFor(s.steps?.[s.index])
+ const shot=publicShot(s),time=timeFor(shot),detail=detailFor(shot)
+ if(shot?.kind==='fork')return item('原典对读','《灵枢·经脉》腕后双线','金色主线到拇指，青色支脉从腕后到食指。',citation(s))
+ if(s.steps&&time)return knowledge({...time,label:s.label})
+ if(s.steps&&detail)return item('精细观察',detail.label,studies[detail.study].hint,citation(s))
+ const pair=relationFor(shot)
  if(pair)return item('传统关系',pair.ref.label+' · '+pair.edge.id,pair.context+pair.limit,cite(pair.edge.source))
  if(s.kind==='herb')return item('中药归经','传统分类 · '+herbs[s.id].codes.join('、'),'高亮表示资料所列的传统分类。图中不模拟药物在身体中的分布。',cite(herbs[s.id].source))
  if(s.kind==='case')return item('病机推演',s.normal?'常态对照':'传统理论示意','光圈和箭头表示讲解顺序，无法反映个人健康状况。',cite(lessons[s.id].sources[0]))
@@ -59,6 +85,11 @@ export function knowledge(s){
  if(s.kind==='study')return item('精细观察',s.solo?'单独观察部件':'对照周围结构',studies[s.id].hint)
 }
 export function citation(s){
+ const step=publicShot(s)
+ if(step){
+   const ref=shotEvidence(step).find(r=>r.url)
+   if(ref)return [ref.short||ref.label,ref.url]
+ }
  if(s.kind==='hour')return ['北京中医药大学 · 传统时辰配属','https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm']
  if(s.kind==='route'||s.kind==='all')return references[s.point==null?3:0]
  if(['route','point'].includes(s.steps?.[s.index]?.kind))return references[0]
@@ -71,8 +102,9 @@ const next=()=>new Promise(r=>requestAnimationFrame(r))
 // Do not embed any page markup, local storage, arbitrary captions or scripts.
 export async function makeFlipbook(card,url,signal,progress){
  const {copy,ink}=card
- const [name,source]=copy.source
+ const [,source]=copy.source
  if(!url.startsWith('https://')||!source.startsWith('https://'))throw Error('图卡需要可验证的公开链接。')
+ const links=copy.refs.map(ref=>'<p><strong>'+escape(ref.type)+'</strong> · '+(ref.url?.startsWith('https://')?'<a href="'+escape(ref.url)+'" target="_blank" rel="noreferrer noopener">'+escape(ref.label)+' ↗</a>':escape(ref.label))+'</p>').join('')
  const imgs=[]
  for(let i=0;i<19;i++){
    await next()
@@ -89,7 +121,7 @@ export async function makeFlipbook(card,url,signal,progress){
  <main><header><b>观络　/　互动图卡</b><span>待审科普</span></header><h1>${escape(copy.label)}</h1>
  <section><figure aria-label="图谱多角度画面">${imgs.join('')}</figure>
  <nav><button id="play">环看</button><input id="frame" type="range" aria-label="左右转动视角" min="0" max="18" value="9"><button id="reset">回正</button></nav>
- <article><b>${escape(copy.detail)}</b><p>${escape(copy.note)}</p><a href="${escape(source)}" target="_blank" rel="noreferrer">${escape(name)} ↗</a></article></section>
+ <article><b>${escape(copy.detail)}</b><p>${escape(copy.note)}</p><details><summary>资料与依据 · ${escape(copy.review||'待复核')}</summary>${links}</details></article></section>
  <footer><img src="${qr}" alt="同一公开场景的二维码"><div><a rel="noreferrer" href="${escape(url)}" target="_blank">在观络继续探索 ↗</a><br><small>拖动滑杆可离线查看。打开来源和完整图谱需要联网及兼容版本。</small></div></footer>
  <small>图谱与动画为科普示意，不能用于诊疗或定位。${copy.category.includes('内经图')?'《内经图》三维艺术复绘。':'BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化与配准。体表 MakeHuman，经穴编号 GB/T 12346—2021。'}</small></main>
  <script>

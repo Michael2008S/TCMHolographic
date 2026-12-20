@@ -1,3 +1,4 @@
+import {appendShotProof} from './shotEvidence.js'
 // The classroom, the compact conversation and the main page use the same
 // response, including evidence notes and follow-up actions, rendered as text.
 export function drawSceneAnswer(box,reply,ask,close){
@@ -12,5 +13,6 @@ export function drawSceneAnswer(box,reply,ask,close){
  add('strong','当前画面 · 本机解读')
  add('p',reply.text).className='pocketReply'
  if(reply.source)add('small',reply.source)
+ if(reply.shot)appendShotProof(box,reply.shot)
  for(const text of reply.prompts||[])add('button',text,()=>ask(text))
 }

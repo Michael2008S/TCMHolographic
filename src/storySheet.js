@@ -1,6 +1,6 @@
 import {storySteps,validatePack} from './extensionPacks.js'
 import {title,cues} from './storyboard.js'
-import {shotEvidence} from './shotEvidence.js'
+import {shotEvidence,shotReviewKey} from './shotEvidence.js'
 import {describeShare,publicAtlas} from './shareLink.js'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function storySheet(p){
@@ -11,7 +11,7 @@ export function storySheet(p){
    const scene=p.data.scenes[i]
    const link=describeShare({kind:'projection',plan:{steps,index:i,t:0,extra:[]}})
    const refs=shotEvidence(s).map(r=>`<li>${escape(r.type)} · ${escape(r.label)}${r.url?` <a href="${escape(r.url)}" rel="noreferrer">资料 ↗</a>`:''}</li>`).join('')
-   return `<article><small>第 ${i+1} 镜 · ${s.seconds} 秒</small><h2>${escape(title(s))}</h2>
+   return `<article><small>第 ${i+1} 镜 · ${s.seconds} 秒 · ${escape(shotReviewKey(s))}</small><h2>${escape(title(s))}</h2>
      <p>${escape(cues(s).map(c=>c[1]).join(' '))}</p>
      ${scene.note?`<aside>作者补充 · ${escape(scene.note)}</aside>`:''}
      <ul>${refs}</ul>${link?`<a rel="noreferrer" href="${escape(publicAtlas+link.hash)}">联网打开图谱画面 ↗</a>`:''}</article>`

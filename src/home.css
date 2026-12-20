@@ -708,6 +708,9 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 }
 
 #projection .projectHead #projectTitle{flex:1;min-width:0;white-space:normal;text-align:left;background:none;border:0;font-weight:bold;font-size:14px;line-height:1.35;text-wrap:balance;padding:1px 3px;color:inherit}
+.shotProof{margin:8px 0;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.shotProof :is(summary,a){cursor:pointer;color:var(--jade)}
+.shotProof p{margin:6px 0}
 #projectTitle::after{content:' · 出处 ↗';white-space:nowrap;font-size:11px;font-weight:normal;color:var(--jade)}
 .shotSources{line-height:1.6;text-align:left;font-size:14px}
 .shotSources summary,.planCard>details>summary{cursor:pointer;min-height:36px;padding:7px 2px;line-height:1.55}

@@ -1,3 +1,4 @@
+import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {relationFor} from './relationShots.js'
 import {liveSession} from './realtime.js'
 import {local} from './models.js'
@@ -108,6 +109,7 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
    $('turnEvidence').hidden=!a.list?.length
    $('turnEvidence').open=false
    $('turnEvidence').querySelector('article').innerHTML=a.list?.length?evidence(a.list):''
+   for(const step of proofForEdges((a.list||[]).map(e=>e.id)))appendShotProof($('turnEvidence').querySelector('article'),step)
    if(a.action==='fork')scene.fork()
    status(live?'本机聆听中 · 说“继续”返回':'')
    if(player.sound)voice.speak(a.text)

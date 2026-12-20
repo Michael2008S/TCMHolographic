@@ -4,6 +4,7 @@ import {sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
 import {guideCard} from './guideCard.js'
+import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
@@ -319,6 +320,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
    if(old)return old.remove()
    const article=add(out,'section','')
    article.innerHTML=graphEvidence(a.list)
+   for(const step of proofForEdges(a.list.map(e=>e.id)))appendShotProof(article,step)
    article.scrollIntoView({block:'nearest'})
   })
   add(out,'p','继续探索')

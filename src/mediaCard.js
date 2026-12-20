@@ -1,4 +1,4 @@
-import {knowledge,citation} from './knowledgeCard.js'
+import {knowledge,citation,evidenceCopy} from './knowledgeCard.js'
 import {paintLandscape} from './inkLandscape.js'
 import {drawQr} from './localQr.js'
 import {parseScene} from './shareLink.js'
@@ -17,6 +17,9 @@ const intro={
 export function cardCopy(hash){
  const s=parseScene(hash)
  if(!s)throw Error('该场景不能导出。')
+ return evidenceCopy(s,publicCopy(s))
+}
+function publicCopy(s){
  const topic=knowledge(s)
  if(topic)return topic
  const base={source:citation(s),label:s.label,category:'身体探索',detail:'从人体表面进入内部结构',note:'转动模型，从头面、胸腹、手足中选一处，逐层观察。'}
@@ -134,8 +137,9 @@ export function createCard(lensFactory,item,link,width,layout='standard'){
    }
    const brief=copy.note.length>27?copy.note.slice(0,26)+'…':copy.note
    text(tall?'继续观察 · '+copy.category:copy.detail,64,1135,38,gold,693,600,serif)
-   text(tall?copy.source[0]:brief,64,1195,28,white,692)
-   text('扫码打开图谱中的这一幕  →',64,1264,27,teal,650)
+   text(tall?copy.brief:brief,64,1186,28,white,692)
+   text((tall?'复核编号 · '+(copy.review||'待核对'):'依据 · '+copy.brief),64,1231,25,teal,692)
+   text('扫码看这一幕  →'+(!tall&&copy.review?'    '+copy.review:''),64,1282,24,teal,692)
    const qrWidth=Math.round(211*scale)
    ctx.save();ctx.resetTransform()
    ctx.imageSmoothingEnabled=false

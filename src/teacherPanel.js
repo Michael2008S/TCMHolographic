@@ -1,4 +1,5 @@
 import {greeting,guard,notices,welcome,views} from './chatKnowledge.js'
+import {appendShotProof} from './shotEvidence.js'
 import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {guideCard} from './guideCard.js'
@@ -278,6 +279,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      const note=document.createElement('small')
      note.textContent=reply.source
      box.append(note)
+     if(reply.shot)appendShotProof(box,reply.shot)
    }
    const row=document.createElement('div')
    row.append(button('朗读',()=>{player.pause();voice.speak(reply.text)}))

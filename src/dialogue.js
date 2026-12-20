@@ -1,3 +1,4 @@
+import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {local,cloudOnly} from './models.js'
 import {atlasFact,checked,guard,retrieve,notices,views,library} from './chatKnowledge.js'
 
@@ -135,6 +136,7 @@ export function appendSources(parent,result){
    details.append(a)
   }
  }
+ for(const step of proofForEdges(result.refs.map(id=>id.replace(/^edge-/,''))))appendShotProof(details,step)
  parent.append(details)
  parent.dataset.chatScene=result.scene
  const view=views[result.scene]
