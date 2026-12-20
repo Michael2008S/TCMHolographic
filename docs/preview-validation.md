@@ -105,3 +105,7 @@ GUANLUO_STAGE_APP=release/darwin-arm64/mac-arm64/观络.app/Contents/MacOS/观�
 ### 4.0.1 随包版本
 
 仓库 README 和桌面指南引用最近核对过的发布回执。运行 `python3 tools/preview.py --offline --output release/check-preview` 从指定提交生成 ZIP 时，归档里的两份说明改用本包版本、构建号、预期文件名和对应 GitHub 发布页。未发布时该页可能还不可用。源码包中 `docs/published-preview.json` 带有 `scope` 为 `archive` 的标记，拒绝用于附件验真或同步发布状态。完整文件的 SHA-256 只写在包外。打包工具会重新打开两份 ZIP，检查图谱、说明、源码版本和平台文件名，不修改当前工作区的发布记录。
+
+## V4.2 网页体积与编码
+
+构建保留脚本内的 UTF-8 中文。执行 `npm run build:site` 和 `npm run check:budget` 后，查看 `.work/next/web-budget.json`，分别核对 PWA 与网站。页面列只计图谱 HTML。首屏列加上基础人体和胸部两个初始模型。完整离线列依据当前缓存清单，再计入服务工作线程脚本，同一文件只计一次。分别列出距十进制 5 MB 和工程上限 5 MiB 的字节数。实际传输量因压缩和缓存而异，真机首开时间及十分钟稳定性需另测。
