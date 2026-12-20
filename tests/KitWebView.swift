@@ -44,7 +44,11 @@ struct Failure: Error, CustomStringConvertible {
     window.ignoresMouseEvents = true
     window.alphaValue = 0.01
     window.contentView = view
-    window.orderBack(nil)
+    // Fully occluded WebKit views enter document.hidden. Leave the test view
+    // non-key and click-through, but visible to the compositor for real RAF.
+    window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .transient]
+    window.level = .floating
+    window.orderFrontRegardless()
   }
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { loaded = navigation }
@@ -116,7 +120,17 @@ struct Failure: Error, CustomStringConvertible {
       }
       if status != "pending" { throw Failure(step.label + " " + status) }
     }
-    throw Failure("Timed out " + step.label)
+    // Only fixed test UI, never the text of a question, user notes or credentials.
+    let info = try await script("""
+      return JSON.stringify({
+        viewport:[innerWidth,innerHeight,document.documentElement.scrollWidth],
+        hidden:document.hidden,articles:document.querySelectorAll('article').length,
+        title:$('#projectTitle')?.textContent,paused:$('#projectPause')?.textContent,
+        markers:[...document.querySelectorAll('.linkedBodyLabel')].map(item=>item.offsetWidth),
+        canvas:$('#atlas')?.width
+      })
+      """)
+    throw Failure("Timed out " + step.label + " " + info)
   }
 
   func run(_ steps: [Step]) async throws {
