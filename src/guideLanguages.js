@@ -47,6 +47,7 @@ export const guideLabels=[
  ['读原文','Text','讀原文'],['回首页','Home','回首頁'],['重试保存','Retry','重試儲存'],['接着看','Resume','接著看'],
  ['已保存。可在「我的收藏」中接着看。','Saved. Resume from Saved.','已儲存。可在「我的收藏」中接著看。'],
  ['极简科普','Simple','極簡科普'],['拖动旋转 · 模型与讲解待复核','Drag to turn · Pending review · Chinese audio','拖動旋轉 · 模型與講解待複核'],['仅字幕','Captions only','僅字幕'],
+ ['关讲解','Mute','關講解'],['完成','Done','完成'],['逐镜讲稿与出处','Transcript and sources','逐鏡講稿與出處'],
  ['插问','Ask','插問'],['听写','Dictate','聽寫'],['发送','Send','傳送'],['查看依据','Sources','檢視依據'],['当前镜头进度','Scene progress','目前鏡頭進度'],
  ['分享这一幕','Share this scene','分享這一幕'],['复制链接','Copy link','複製連結'],['系统分享','Share…','系統分享'],['生成海报','Poster','產生海報'],
  ['制作 6 秒短视频','6 s video','製作 6 秒短片'],['互动知识卡','Interactive card','互動知識卡'],['竖屏科普 · 12 秒','Vertical · 12 s','直式科普 · 12 秒'],

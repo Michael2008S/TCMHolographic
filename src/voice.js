@@ -3,14 +3,19 @@ import {macMic} from './macMic.js'
 import {neuralReader,speakers} from './neuralVoice.js'
 
 // Use device voices only. A missing recognizer must never start network recognition.
-function voiceRank(v){
+function voiceRank(v,language){
  const name=v.name||''
  const quality=/premium|enhanced|neural|natural|高品质|增强|自然|神经/i.test(name)
  const character=/^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i.test(name)
- return (/CN|Hans/i.test(v.lang)?100:0)+(quality?30:0)+(character?-20:0)+(v.default?5:0)
+ const regional=language==='en'?/^(?:en-US|en-GB)$/i:language==='zh-Hant'?/TW|Hant/i:/CN|Hans/i
+ return (regional.test(v.lang)?100:0)+(quality?30:0)+(character?-20:0)+(v.default?5:0)
 }
-export const localVoices=list=>list.filter(v=>v.localService&&/^zh(?:[-_]|$)/i.test(v.lang))
- .sort((a,b)=>voiceRank(b)-voiceRank(a))
+export function localVoices(list,language='zh-CN'){
+ const supported=language==='en'?/^en(?:[-_]|$)/i:/^zh(?:[-_]|$)/i
+ return list.filter(v=>v.localService&&supported.test(v.lang))
+   .sort((a,b)=>voiceRank(b,language)-voiceRank(a,language))
+}
+export const speechDuration=(text,language)=>language==='en'?Math.max(2300,text.trim().split(/\s+/).length*360):Math.max(2300,text.length*235)
 export function splitSpeech(text){
  return (text.match(/[^。！？!?\n]+[。！？!?]?/g)||[]).map(s=>s.trim()).filter(Boolean)
 }
@@ -96,16 +101,16 @@ export function initVoice({interrupt,toast}){
    task=null
    $('voiceStop').hidden=true
  }
- function speak(text,{done,caption,muted=false,start=0}={}){
+ function speak(text,{done,caption,muted=false,start=0,language='zh-CN'}={}){
    stopMic();stop()
    const token=ticket,parts=splitSpeech(text)
    const rate=Number($('voiceRate').value)
-   let voice=voices.find(v=>v.voiceURI===menu.value)
-   task={text,done,caption,muted,index:start}
+   let voice=['en','zh-Hant'].includes(language)?localVoices(synth?.getVoices()||[],language)[0]:voices.find(v=>v.voiceURI===menu.value)
+   task={text,done,caption,muted,language,index:start}
    let silent=muted||!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)
-   if(silent&&!muted)status('没有可用的本机中文音色，已切换到文字。')
+   if(silent&&!muted)status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')
    let read
-   const phraseAt=i=>phrasing(parts[i],rate,!!caption&&i===parts.length-1)
+   const phraseAt=i=>language==='en'?{text:parts[i].replaceAll('→',' to ').replaceAll(' · ','. '),rate,pause:250}:phrasing(parts[i],rate,!!caption&&i===parts.length-1)
    function play(i){
      if(ticket!==token)return
      if(i>=parts.length){
@@ -115,7 +120,7 @@ export function initVoice({interrupt,toast}){
      }
      task.index=i
      const line=parts[i]
-     const duration=Math.max(2300,line.length*235)/rate
+     const duration=speechDuration(line,language)/rate
      caption?.(line,i,silent)
      if(silent){
        if(!done){stop();return}

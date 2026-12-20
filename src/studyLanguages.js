@@ -1,6 +1,6 @@
 import {studies,studyPieces,partHint} from './detailAtlas.js'
 import {valveNote,valveFrames} from './valveCycle.js'
-import {breathingNote} from './studyMotion.js'
+import {breathingNote} from './studyCycle.js'
 import {traditionalText} from './chineseScript.js'
 
 export const activeLanguage=()=>globalThis.document?.documentElement?.lang||'zh-CN'

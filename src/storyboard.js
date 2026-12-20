@@ -1,3 +1,5 @@
+import {localizeShot} from './shotLanguages.js'
+import {activeLanguage} from './studyLanguages.js'
 import {channelFor} from './channelLessons.js'
 import {frameShot} from './frameShots.js'
 import {topicTitle,topicCues,timeFor} from './topicShots.js'
@@ -123,6 +125,10 @@ export function cues({kind,id,axis,side,view}){
  }
  return [[0,guide[id]||'现在单独观察'+names[id]+'。可拖动人体换一个角度。']]
 }
+export function displayShot(s,lang){
+ const note=channelFor(s)?.path||(s.kind==='chain'?'传统配属 · 解剖仅作位置参照 · 待复核':'')||frameShot(s)?.note||(timeFor(s)?'主题配对为创作 · 成人参考模型':detailFor(s)?'原始部件分组 · 配准待复核 · 仅作观察':relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意')
+ return localizeShot(s,{title:title(s),cues:cues(s),note},lang)
+}
 export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  const $=id=>document.getElementById(id)
  const bar=$('projection'),range=$('projectSeek'),line=$('projectLine'),soundBtn=$('projectSound')
@@ -134,13 +140,14 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  function narrate(){
    hush()
    const token=serial
-   const text=script[cue][1]
+   const text=script[cue][1],language=activeLanguage()
    line.textContent=text
    if(!sound||paused)return
    reading=true
    voice.speak(text,{
+     language,
      caption:(sentence,index,silent)=>{
-       if(serial===token)line.textContent=(silent?'仅字幕 · ':'')+sentence
+       if(serial===token)line.textContent=(silent?(language==='en'?'Captions · ':language==='zh-Hant'?'僅字幕 · ':'仅字幕 · '):'')+sentence
      },
      done(){if(serial===token)reading=false}
    })
@@ -169,6 +176,17 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    const index=script.reduce((n,[at],j)=>at<=t?j:n,0)
    if(cue!==index){cue=index;narrate()}
  }
+ function scriptFor(s){
+   const copy=displayShot(s)
+   script=copy.cues
+   $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+copy.title
+   $('projectNote').textContent=copy.note
+ }
+ document.addEventListener('guanluo:language',()=>{
+   if(!steps.length||cue<0)return
+   scriptFor(steps[i])
+   narrate()
+ })
  function jump(index,progress=0){
    if(index>=steps.length)return stop()
    finishTurn('jump');hush()
@@ -178,9 +196,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    const note=$('creatorCaption')
    note.hidden=!credit
    note.textContent=credit?'作者编排 · 待复核 · '+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
-   script=cues(s);cue=-1
-   $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
-   $('projectNote').textContent=channelFor(s)?.path||(s.kind==='chain'?'传统配属 · 解剖仅作位置参照 · 待复核':'')||frameShot(s)?.note||(timeFor(s)?'主题配对为创作 · 成人参考模型':detailFor(s)?'原始部件分组 · 配准待复核 · 仅作观察':relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意')
+   scriptFor(s);cue=-1
    $('projectPrev').disabled=!i
    $('projectNext').textContent=i===steps.length-1?'完成':'下一步'
    enter(s)

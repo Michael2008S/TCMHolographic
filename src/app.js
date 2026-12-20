@@ -1,3 +1,6 @@
+import {activeLanguage,studyText} from './studyLanguages.js'
+import {traditionalText} from './chineseScript.js'
+import {structureNames} from './atlasNames.js'
 import {channelFor} from './channelLessons.js'
 import {frameShot} from './frameShots.js'
 import {frameGroups,selectedFrame,frameFor,framePose} from './teachingFrames.js'
@@ -26,7 +29,7 @@ import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
 import {stepPart} from './handMuscles.js'
-import {studies,makeStudy,partHint} from './detailAtlas.js'
+import {studies,makeStudy,studyLabel,partHint} from './detailAtlas.js'
 import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
 import {rhythmViews} from './structures.js'
@@ -45,7 +48,7 @@ import {setupTurns} from './interlude.js'
 import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
-import {projector} from './storyboard.js'
+import {projector,displayShot} from './storyboard.js'
 import {setupLanguages} from './languages.js'
 import {extensions} from './extensionManager.js'
 import {setupCreator} from './creator.js'
@@ -715,13 +718,26 @@ function showContent(){
   }
 }
 const guide=narrator($('guideVoice'),$('guideCaption'),()=>{
- if(card.action==='route')return route.name+'。'+route.summary+' 体表示意从'+points[0].name+'到'+points.at(-1).name+'。'
+ const lang=activeLanguage()
+ const local=text=>lang==='zh-Hant'?traditionalText(text):text
+ if(lang==='en'){
+   if(card.action==='route')return displayShot({kind:'route',id:route.id},lang).cues.map(v=>v[1]).join(' ')
+   const plate=layers.plate
+   if(plate?.study){
+     const name=studyText(studyLabel(plate,layers.closeSide),lang)
+     const part=plate.pieces[plate.focus]
+     const hint=studyText(partHint(plate.study,part),lang)
+     return name+'. '+(plate.family?'Group view. '+studyText(part.family,lang)+'. ':plate.solo>=0?'Isolated view. ':'Gold marks your selection. ')+hint+' Placement pending review.'
+   }
+   return 'Visible layers. '+layers.selected.map(id=>structureNames[id]).join(', ')+'. Rotate the model or tap a part to isolate it. Alignment pending review.'
+ }
+ if(card.action==='route')return local(route.name+'。'+route.summary+' 体表示意从'+points[0].name+'到'+points.at(-1).name+'。')
  if(layers.plate?.study){
    const p=layers.plate
-   return $('headline').textContent+'。'+(p.family?'正在对照'+p.pieces[p.focus].family+'。':'')+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+partHint(p.study,p.pieces[p.focus])+'位置待复核。'
+   return local(studyLabel(p,layers.closeSide)+'。'+(p.family?'正在对照'+p.pieces[p.focus].family+'。':'')+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+partHint(p.study,p.pieces[p.focus])+'位置待复核。')
  }
  const names=layers.selected.map(id=>entries[id].label).join('、')
- return $('headline').textContent+'。当前显示'+names+'。单指旋转模型，轻点结构可以单独观察。空间配准仍待复核。'
+ return local($('headline').textContent+'。当前显示'+names+'。单指旋转模型，轻点结构可以单独观察。空间配准仍待复核。')
 })
 function setPlaying(on){
   if(card.action==='route'&&playing!==on){
@@ -1577,21 +1593,22 @@ $('projectTitle').onclick=()=>{
   if(!showcase.active||intro.active)return
   showcase.pause(true)
   const {steps,index}=showcase.snapshot()
-  dialog('逐镜讲稿与出处','<p>播放已暂停。展开各镜查阅资料或重新播放。语音读完后才会切换镜头。</p><div id="projectEvidence"></div>')
+  const phrase=(s,en)=>activeLanguage()==='en'?en:studyText(s)
+  dialog(phrase('逐镜讲稿与出处','Transcript and sources'),'<p>'+phrase('播放已暂停。展开各镜查阅资料或重新播放。语音读完后才会切换镜头。','Paused. Expand a step to compare the translation with the original and follow its sources. Translations are pending review.')+'</p><div id="projectEvidence"></div>')
   const host=$('projectEvidence')
   renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)})
   for(const [i,step] of steps.entries()){
     const topic=timeFor(step)
     if(topic){
       const open=document.createElement('button')
-      open.textContent='查看专题 · '+topic.label
+      open.textContent=phrase('查看专题 · '+topic.label,'Open topic · '+displayShot(step).title)
       open.onclick=()=>{$('dialog').close();showcase.stop();walks.almanac.restore(topic)}
       host.children[i].append(open)
     }
     const edge=channelFor(step)||relationFor(step)?.edge
     if(!edge)continue
     const link=document.createElement('button')
-    link.textContent='打开关系网络 · '+edge.id
+    link.textContent=phrase('打开关系网络 · ','Open graph · ')+edge.id
     link.onclick=()=>{$('dialog').close();relationsNetwork(edge.from,edge.to)}
     host.children[i].append(link)
   }

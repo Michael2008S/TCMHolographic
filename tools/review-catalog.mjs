@@ -15,7 +15,7 @@ import {frameShots} from '../src/frameShots.js'
 import {detailShots} from '../src/detailShots.js'
 import {relationShots,relationFor} from '../src/relationShots.js'
 import {shotEvidence} from '../src/shotEvidence.js'
-import {title as shotTitle,cues} from '../src/storyboard.js'
+import {title as shotTitle,cues,displayShot} from '../src/storyboard.js'
 import {formulas,pathways} from '../src/study.js'
 import {edges,nodes,sources} from '../src/graph.js'
 import {course,book} from '../src/knowledge.js'
@@ -202,8 +202,12 @@ export function reviewCatalog(record,digest){
  }
  for(const s of shots){
    const refs=shotEvidence(s)
+   const translations=['en','zh-Hant'].map(lang=>{
+     const copy=displayShot(s,lang)
+     return [lang+' · '+copy.title,copy.cues.map(([at,line])=>Math.round(at*100)+'% '+line).join(' ')+ ' · '+copy.note]
+   })
    extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',channelFor(s)?channelFor(s).edges.map(e=>e.id):relationFor(s)?[s.id]:s.kind==='fork'?['R03','R04','R05']:[],
-     refs.filter(r=>r.url).map(r=>ref(r.label,r.url)),true,refs.map(r=>[r.type,r.label]))
+     refs.filter(r=>r.url).map(r=>ref(r.label,r.url)),true,[...refs.map(r=>[r.type,r.label]),...translations])
  }
  for(const [id,f] of Object.entries(formulas))extra('formula/'+id,nodeName(id),f.edition,'medical rights',
    edges.filter(e=>e.from===id&&e.relation==='组成含').map(e=>e.id),[f.source,...f.notes].map(k=>sources[k]),true,

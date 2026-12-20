@@ -1,4 +1,5 @@
-import {localVoices,splitSpeech} from './voice.js'
+import {activeLanguage} from './studyLanguages.js'
+import {localVoices,splitSpeech,speechDuration} from './voice.js'
 
 // Keep narration separate from classroom turns and never select a remote voice.
 export function narrator(button,caption,describe){
@@ -19,8 +20,11 @@ export function narrator(button,caption,describe){
  function read(){
   clear()
   if(!enabled)return
-  const id=token,lines=splitSpeech(describe())
-  const voice=localVoices(synth?.getVoices()||[])[0]
+  const id=token,body=describe(),lines=splitSpeech(body)
+  // Original-language citations and untranslated answers use a Chinese
+  // reader even if the surrounding navigation is in English.
+  const language=activeLanguage()==='en'&&/\p{Script=Han}/u.test(body)?'zh-CN':activeLanguage()
+  const voice=localVoices(synth?.getVoices()||[],language)[0]
   let audio=!!(voice&&window.SpeechSynthesisUtterance)
   function next(){
    if(id!==token)return
@@ -29,8 +33,8 @@ export function narrator(button,caption,describe){
    const silent=()=>{
     if(id!==token)return
     audio=false
-    caption.textContent='仅字幕 · '+text
-    timer=setTimeout(next,Math.max(2500,text.length*230))
+    caption.textContent=(language==='en'?'Captions · ':language==='zh-Hant'?'僅字幕 · ':'仅字幕 · ')+text
+    timer=setTimeout(next,speechDuration(text,language))
    }
    caption.hidden=false
    if(!audio)return silent()
@@ -50,6 +54,7 @@ export function narrator(button,caption,describe){
   button.setAttribute('aria-pressed','true')
   read()
  }
+ document.addEventListener('guanluo:language',()=>{if(enabled)read()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  window.addEventListener('pagehide',stop)
  stop()

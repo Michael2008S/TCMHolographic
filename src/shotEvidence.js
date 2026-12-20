@@ -1,3 +1,4 @@
+import {activeLanguage} from './studyLanguages.js'
 import {channelFor} from './channelLessons.js'
 import {frameShot} from './frameShots.js'
 import {timeFor,topicInfo} from './topicShots.js'
@@ -10,7 +11,7 @@ import {relationFor} from './relationShots.js'
 import {channels} from './routes.js'
 import {nodes,sources} from './graph.js'
 import {readings,readingLink,edition} from './readings.js'
-import {cues,title} from './storyboard.js'
+import {cues,displayShot} from './storyboard.js'
 import {catalog} from './structures.js'
 import atlas from '../data/atlas.json' with {type:'json'}
 import base from '../data/anatomy.json' with {type:'json'}
@@ -136,7 +137,7 @@ export function appendReference(parent,{type,label,url}){
  if(url&&/^https:\/\//.test(url)){
    const link=document.createElement('a')
    link.href=url;link.target='_blank';link.rel='noreferrer noopener'
-   link.textContent=' 查阅资料 ↗'
+   link.textContent=activeLanguage()==='en'?' Source ↗':activeLanguage()==='zh-Hant'?' 查閱資料 ↗':' 查阅资料 ↗'
    line.append(link)
  }
  parent.append(line)
@@ -147,19 +148,28 @@ export function renderShots(host,steps,active=-1,go){
  for(const [i,step] of steps.entries()){
    const item=document.createElement('details')
    const header=document.createElement('summary')
-   header.textContent=(i+1)+' · '+title(step)+'　'+shotSeconds(step)+' 秒 · 待复核'
+   const lang=activeLanguage(),copy=displayShot(step,lang)
+   const label=(cn,en,hant)=>lang==='en'?en:lang==='zh-Hant'?hant:cn
+   header.textContent=(i+1)+' · '+copy.title+'　'+shotSeconds(step)+label(' 秒 · 待复核',' s · Pending review',' 秒 · 待複核')
    item.open=i===active
    item.append(header)
    const text=document.createElement('blockquote')
-   text.textContent=cues(step).map(([,line])=>line).join(' ')
+   text.textContent=copy.cues.map(([,line])=>line).join(' ')
    item.append(text)
+   if(['en','zh-Hant'].includes(lang)){
+     const original=document.createElement('p')
+     original.className='originalScript'
+     original.lang='zh-CN'
+     original.textContent='原文 · '+cues(step).map(([,line])=>line).join(' ')
+     item.append(original)
+   }
    const key=document.createElement('small')
-   key.textContent='复核编号 · '+shotReviewKey(step)
+   key.textContent=label('复核编号 · ','Review ID · ','複核編號 · ')+shotReviewKey(step)
    item.append(key)
    for(const ref of shotEvidence(step))appendReference(item,ref)
    if(go){
      const jump=document.createElement('button')
-     jump.textContent='从这一镜继续'
+     jump.textContent=label('从这一镜继续','Resume here','從這一鏡繼續')
      jump.onclick=()=>go(i)
      item.append(jump)
    }
