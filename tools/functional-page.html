@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>观络 · 逐项功能验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#193937;font:16px/1.65 system-ui,sans-serif}main{margin:auto;max-width:1100px;padding:clamp(13px,4vw,38px)}
+header{border-bottom:1px solid #abcac2;padding:12px 0 22px}a,small{color:#186456}h1,h2,h3{font-family:serif;line-height:1.36;margin:10px 0}h1{font-size:clamp(26px,4vw,42px)}h2{margin-top:28px}h3{font-size:20px}p{margin:6px 0}
+nav,aside{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;align-items:center}select,button{color:inherit;font:inherit;cursor:pointer;background:#fff;border:1px solid #9abdb1;border-radius:9px;min-height:44px;padding:6px 12px;max-width:100%}
+#export{background:#144d43;color:white}#summary{background:#103e37;color:white;padding:14px 20px;border-radius:14px}
+article{border:1px solid #c2d7cd;border-left:5px solid #b6c9bf;background:white;margin:12px 0;padding:14px 20px 18px;border-radius:12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px}
+article span{color:#865123;font-size:14px}article p+p{color:#176151}article[data-state="1"]{border-left-color:#16826b}article[data-state="2"]{border-left-color:#b73429}article[data-state="3"]{border-left-color:#bb7119}#notice{color:#844219}
+[hidden]{display:none!important}@media(max-width:650px){article{grid-template-columns:1fr;gap:6px;padding:12px}article select{width:100%}}
+@media print{nav,#notice,aside label:nth-child(2){display:none}*{background:white!important;color:black!important}article{break-inside:avoid}main{padding:0}section[hidden],article[hidden]{display:block!important}}
+</style></head><body><main>
+<header><small>观络　/　产品验收　·　v<span id="version">@VERSION@</span>　·　构建 <span id="build">@ID@</span></small>
+<h1>逐项核对 3.4 至 3.6</h1>
+<p>使用空白档案与虚构数据。每个环境单独填写，条件不具备时选「条件不足」。结果只在当前页，离开前请导出。请另存不含个人信息的缺陷记录，用条目编号对应。此表不作专业签核。</p>
+<a href="atlas.html" target="_blank" rel="noreferrer">打开配套离线图谱 ↗</a>　<a href="index.html">新手与真机表</a></header>
+<aside><label>测试环境　<select id="environment"></select></label><label>筛选　<select id="filter"><option value="all">全部结果</option></select></label></aside>
+<div id="summary" role="status"></div>
+<nav><button id="export">导出核对表</button><button id="read">读入记录</button><button id="replace" hidden>确认替换本页</button><button id="print">打印</button></nav>
+<input type="file" hidden id="file" accept=".json,application/json"><p id="notice" role="status"></p>
+<div id="cases"></div></main><script>@SCRIPT@</script></body></html>

@@ -1,6 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {cases,empty,validate} from '../tools/functional-cases.mjs'
 import {sheet,checked,countPeople} from '../tools/field-study.mjs'
+
+test('逐项功能表绑定构建与完整条目，拒绝跨构建、缺项、任意文字与未定义状态',()=>{
+ const data=empty('3.6','1234')
+ assert.equal(cases.length,22)
+ assert.equal(Object.keys(data.results).length,cases.length)
+ assert.equal(validate(data,'3.6','1234'),data)
+ assert.throws(()=>validate(data,'3.6','5678'))
+ for(const invalid of [null,{},[],{...data,extra:'个人信息'},{...data,context:-1},{...data,results:{...data.results,'34-side':4}},{...data,results:{...data.results,'35-home':'通过'}}]){
+   assert.throws(()=>validate(invalid,'3.6','1234'))
+ }
+ delete data.results['36-update']
+ assert.throws(()=>validate(data,'3.6','1234'))
+})
 
 test('试用表只按完整任务计算独立完成，次日分开计数，未观察不进分母',()=>{
  const data=sheet('test','id')

@@ -1,0 +1,90 @@
+import {cases,states,contexts,empty,validate} from './functional-cases.mjs'
+const $=id=>document.getElementById(id)
+const version=$('version').textContent,build=$('build').textContent
+let data=empty(version,build),pending,revision=0
+function message(text){$('notice').textContent=text}
+function change(){
+ revision++
+ pending=null
+ $('replace').hidden=true
+ message('已修改。离开前请导出。')
+ update()
+}
+function update(){
+ const visible=$('filter').value
+ for(const row of document.querySelectorAll('article')){
+   row.dataset.state=data.results[row.id]
+   row.hidden=visible!=='all'&&row.dataset.state!==visible
+ }
+ for(const group of document.querySelectorAll('section'))group.hidden=!group.querySelector('article:not([hidden])')
+ const values=Object.values(data.results)
+ $('summary').textContent='共 '+values.length+' 项　'+states.map((name,i)=>name+' '+values.filter(n=>n===i).length).join('　')
+}
+const add=(host,tag,text)=>{
+ const el=document.createElement(tag)
+ if(text)el.textContent=text
+ host.append(el)
+ return el
+}
+function render(){
+ $('environment').value=data.context
+ $('cases').replaceChildren()
+ for(const [id,title] of [['34','讲解与依据'],['35','初次体验与日常观察'],['36','三维、传播与桌面']]){
+   const group=add($('cases'),'section')
+   add(group,'h2','V3.'+id.slice(1)+'　'+title)
+   for(const [key,name,steps,expected] of cases.filter(([key])=>key.startsWith(id+'-'))){
+     const row=add(group,'article'),body=add(row,'div')
+     row.id=key
+     add(body,'span',key)
+     add(body,'h3',name)
+     add(body,'p',steps)
+     add(body,'p','核对　'+expected)
+     const input=add(row,'select')
+     input.setAttribute('aria-label',name+'验收结果')
+     states.forEach((s,i)=>input.add(new Option(s,i)))
+     input.value=data.results[key]
+     input.onchange=()=>{data.results[key]=+input.value;change()}
+   }
+ }
+ update()
+}
+contexts.forEach((name,i)=>$('environment').add(new Option(name,i)))
+states.forEach((name,i)=>$('filter').add(new Option(name,i)))
+$('environment').onchange=()=>{data.context=+$('environment').value;change()}
+$('filter').onchange=update
+$('print').onclick=()=>window.print()
+$('export').onclick=()=>{
+ const text=JSON.stringify(validate(data,version,build),null,2)
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+ link.download='观络-功能验收-'+build+'-'+contexts[data.context]+'.json'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ message('已请求导出全部条目。')
+}
+$('read').onclick=()=>$('file').click()
+$('file').onchange=async event=>{
+ const file=event.target.files[0]
+ event.target.value=''
+ if(!file)return
+ const turn=++revision
+ pending=null
+ $('replace').hidden=true
+ try{
+   if(file.size>16384)throw Error()
+   const next=validate(JSON.parse(await file.text()),version,build)
+   if(revision!==turn)return
+   pending=next
+   message('来自同一构建，环境为「'+contexts[next.context]+'」，有 '+Object.values(next.results).filter(Boolean).length+' 项已填。确认后替换当前记录。')
+   $('replace').hidden=false
+ }catch{if(revision===turn)message('文件格式或构建编号不匹配，当前结果未改变。')}
+}
+$('replace').onclick=()=>{
+ if(!pending)return
+ data=pending;pending=null;revision++
+ $('replace').hidden=true
+ $('filter').value='all'
+ render()
+ message('已恢复本页记录。')
+}
+render()
