@@ -189,6 +189,12 @@
     </div>
    </div>
    <details id="sameVersion" hidden><summary>保留原镜头与进度</summary><p>在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。也可保存离线知识卡。</p><input id="exactScene" readonly aria-label="完整场景编号"></details>
+   <details id="relationMaker" hidden>
+    <summary id="relationSummary">动态关系卡</summary>
+    <div class="shareControls"><button id="relationFile" disabled>保存 HTML 图卡</button></div>
+    <small id="relationHint" role="status"></small>
+    <iframe id="relationView" title="动态关系卡预览" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer"></iframe>
+   </details>
    <section id="sceneMedia" aria-label="制作科普图卡">
     <div class="shareControls"><button id="makePoster">生成海报</button><button id="makeVideo">制作 6 秒短视频</button><button id="makeBook">互动知识卡</button><button id="makePortrait">竖屏科普 · 12 秒</button><button id="cancelMedia" hidden>取消</button></div>
     <details id="seriesOptions" hidden><summary>连续知识卡 · 选择公开镜头</summary>

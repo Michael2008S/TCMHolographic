@@ -77,3 +77,9 @@
 #shareConversion .shareControls{flex-wrap:wrap}
 #shareConversion .shareControls button{flex:1;min-width:fit-content}
 #shareChanges{color:var(--amber);overflow-wrap:anywhere}
+
+#relationMaker{scroll-margin-top:68px;border-top:1px solid #36535b;margin:14px 0 4px;padding-top:5px}
+#relationMaker summary{font-size:16px;color:var(--jade);padding:10px 0;cursor:pointer}
+#relationMaker #relationFile{background:var(--jade);color:#0b302c;min-height:44px;line-height:1.4;font-weight:650}
+#relationHint{display:block;line-height:1.6;color:#bdcfd5;margin:6px 0 12px}
+#relationView{display:block;width:100%;height:min(65dvh,620px);border:0;border-radius:13px;background:#faf8f0}

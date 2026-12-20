@@ -1,0 +1,52 @@
+import {activeLanguage} from './studyLanguages.js'
+import {readingLanguages,say} from './relationLanguage.js'
+import {relationCard,cardPath} from './relationCard.js'
+import {downloadText} from './storySheet.js'
+
+// Preview and download use the same in-memory file. Closing the disclosure
+// unloads its sandbox, stopping any timers. No iframe state enters the atlas.
+export function setupRelationExport(policy){
+ const $=id=>document.getElementById(id)
+ const box=$('relationMaker'),view=$('relationView'),save=$('relationFile'),note=$('relationHint')
+ let hash,lang,html
+ function reset(){
+   view.removeAttribute('srcdoc')
+   html=null
+   save.disabled=true
+ }
+ function close(){
+   box.hidden=true;box.open=false
+   hash=null
+   reset()
+ }
+ function refresh(){
+   reset()
+   if(!hash||!box.open)return
+   try{
+     html=relationCard(hash,lang,policy())
+     view.srcdoc=html
+     save.disabled=false
+     note.textContent=say(lang,'文件含三种讲稿。默认语言为','All three languages are included. Starts in ')+readingLanguages.find(([id])=>id===lang)[1]+say(lang,'。只保存公开关系、资料与所选接收地址。',' · Public links, sources and the selected destination only.')
+   }catch{
+     note.textContent=say(lang,'图卡制作失败。仍可复制上方的图谱链接。','Card unavailable. You can still copy the atlas link.')
+   }
+ }
+ box.ontoggle=refresh
+ save.onclick=()=>{if(html)downloadText('观络-动态关系卡.html',html,'text/html')}
+ function open(token,options){
+   close()
+   if(!cardPath(token))return
+   hash=token
+   lang=options?.language||activeLanguage()
+   if(!readingLanguages.some(([id])=>lang===id))lang='zh-CN'
+   $('relationSummary').textContent=say(lang,'动态关系卡 · 离线阅读','Interactive relationship card · Offline')
+   save.textContent=say(lang,'保存 HTML 图卡','Save HTML card')
+   view.title=say(lang,'动态关系卡预览','Interactive card preview')
+   box.hidden=false
+   if(options?.preview){
+     box.open=true
+     requestAnimationFrame(()=>{if(box.open)box.scrollIntoView({block:'start'})})
+   }
+ }
+ return {open,close,refresh}
+}

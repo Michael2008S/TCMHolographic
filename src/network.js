@@ -1,4 +1,4 @@
-import {courseText} from './relationLanguage.js'
+import {courseText,say} from './relationLanguage.js'
 import {readingPanel} from './readingPanel.js'
 import {activeLanguage} from './studyLanguages.js'
 import {readingPath,readingPlan} from './relationPath.js'
@@ -95,6 +95,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
    const course=end?readingPath(root,end):branch&&readingPath(branch.from,branch.to)
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
+   if(share&&course)action('netCard',say(language,'动态关系卡','Interactive card'))
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
@@ -102,7 +103,8 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
      const steps=readingPlan(course,side)
      leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language))
    }
-   if(share)$('shareNetwork').onclick=()=>share({kind:'network',root,end,mode,side})
+   if(share&&course)$('netCard').onclick=()=>share({kind:'network',root:course.from,end:course.to,mode,side},{language,preview:true})
+   if(share)$('shareNetwork').onclick=()=>share({kind:'network',root,end,mode,side},{language})
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)
    if($('netExport'))$('netExport').onclick=()=>{
@@ -127,8 +129,9 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
      const panel=readingPanel(course,language,value=>{
        language=value
        if($('netCourse'))$('netCourse').textContent=courseText(course,value)
+       if($('netCard'))$('netCard').textContent=say(value,'动态关系卡','Interactive card')
      })
-     if(panel)$('netDetail').prepend(panel)
+     if(panel)$('netSelection').append(panel)
    }
    $('netList').hidden=unavailable
    $('netList').innerHTML='<div class="netListHead">'+(end?model.path.length===model.links.length?'路径依据':'路径与关联经脉':'本组关系')+' · 点关系查依据</div>'+

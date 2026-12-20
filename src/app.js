@@ -183,7 +183,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
-    playChannelLesson:(steps,lang)=>runPlan(steps,false,false,null,lang),readingLanguage,share:s=>sharing.open(s),mode,end,saved,side:preferred==='R'?'R':'L',
+    playChannelLesson:(steps,lang)=>runPlan(steps,false,false,null,lang),readingLanguage,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
     open:topic=>explore(topic),
     locate(ref,bookmark){
       layers.xray=null;layers.mix=false

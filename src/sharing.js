@@ -1,3 +1,4 @@
+import {setupRelationExport} from './relationExport.js'
 import {creatorChoice} from './creatorClip.js'
 import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
@@ -12,6 +13,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
  const receiver=$('shareReceiver'),original=$('sameVersion')
  let item,target
  const policy=()=>receiverPolicy(location.href,receiver.value)
+ const relations=setupRelationExport(policy)
  const media=setupMedia({lens,series,getItem:()=>item,getTarget:()=>target,policy})
  const message=text=>{status.textContent=text}
  function render(){
@@ -35,8 +37,8 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
      target.frame?'请用同版图谱打开或粘贴。公开站版本较旧时，请选择兼容入口。':
      target.reduced?'不保留讲解与进度。可切换至完整场景。':target.extended?'旧站可能无法识别，请先确认接收版本。':'接收端会按屏幕取景。')
  }
- receiver.onchange=render
- function open(scene){
+ receiver.onchange=()=>{render();relations.refresh()}
+ function open(scene,options){
    pause()
    message('')
    item=describeShare(scene||capture())
@@ -66,6 +68,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    }
    modal.showModal()
    modal.scrollTop=0
+   relations.open(item?.hash,options)
  }
  $('shareScene').onclick=()=>open()
  $('keepScene').onclick=()=>{
@@ -82,7 +85,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    compose(hash,choice.structureOnly)
  }
  $('closeShare').onclick=()=>modal.close()
- modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';$('exactScene').value='';item=target=null})
+ modal.addEventListener('close',()=>{media.reset();relations.close();input.value='';url.value='';$('exactScene').value='';item=target=null})
  $('copyScene').onclick=async()=>{
    try{
      await navigator.clipboard.writeText(url.value)

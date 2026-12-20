@@ -116,7 +116,7 @@
 #netScroll:has(.netPaired)>div{flex:none}
 #netSurface.netPaired .netEdge{width:84px;min-height:42px;border:1px solid #405054;font-size:14px}
 
-#netReading{margin:12px 0;padding:0 12px;border-radius:12px;border:1px solid #355458;background:#0c1d27;overflow-wrap:anywhere}
+#netReading{font-size:13px;line-height:1.65;color:#bdced6;margin:12px 0;padding:0 12px;border-radius:12px;border:1px solid #355458;background:#0c1d27;overflow-wrap:anywhere}
 #netReading summary{color:var(--jade);cursor:pointer;padding:10px 0;font-weight:600}
 #netReading select{background:#1b3743;color:#e5f6f2;border:1px solid #42616b;border-radius:9px;font-size:16px;min-height:40px;padding:4px 10px}
 #netReading section{margin:10px 0;padding:10px 0;border-top:1px solid #324b54}

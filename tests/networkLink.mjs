@@ -25,6 +25,8 @@ for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
  assert.match(await name(),/肺 ↔ 大肠/)
  assert.equal(await p.locator('.netPoint').count(),4)
  assert.equal(await p.locator('#netDetail a').count(),1)
+ assert.equal(await p.locator('#netReading a').count(),1)
+ assert.equal(await p.getAttribute('#netReading a','href'),await p.getAttribute('#netDetail a','href'))
  assert.match(await p.innerText('#netDetail'),/G31/)
  await screenshot('paired')
  assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.library.v1.networkPaths')),null)
