@@ -23,11 +23,13 @@ const versions=[
  ['3.3.0-preview.5','ef75014f22e3a729b4465eeb28155edf83a05ce9',399],
  ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782],
  ['3.7.0-preview.1','b053e23c09e9a7ac34bd11c64aa523c1b55d1751',1782],
- ['3.8.0-preview.1','6cd5bdad8f4138e2c49939757eb9144c0a5c5fd6',1900]
+ ['3.8.0-preview.1','6cd5bdad8f4138e2c49939757eb9144c0a5c5fd6',1900],
+ ['3.8.1-preview.1','37ce669feaa6b785b020d3afc0990eaeb63243c2',1900]
 ]
 const added=['study/wrist/R/54/1','study/wrist/R/34/2','study/pulmonary/L/25/0','image/qi'].map(key=>'#scene/1/'+key)
 const frozen=['study/pulmonary/L/25/0~hold.inhale','study/cardiac/L/4/1~hold.eject','image/qi~hold.out'].map(key=>'#scene/1/'+key)
-const checks=[...examples,...added,...frozen]
+const motions=['qi.out','pulmonary.25.inhale','cardiac.4.eject'].map(id=>'#scene/1/shot/frame/'+id+'/auto/500')
+const checks=[...examples,...added,...frozen,...motions]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
@@ -74,8 +76,9 @@ const errors=[]
 async function check(receiver,hash,index){
  const {dir,build,parse,legacy}=receiver
  const old=dir!==resolve('.')
+ const v381=build.version==='3.8.1-preview.1'
  const v38=build.version==='3.8.0-preview.1'
- const target=legacy||old&&!v38&&(added.includes(hash)||frozen.includes(hash))?compatible(hash):
+ const target=legacy||old&&!v38&&motions.includes(hash)||old&&!v381&&!v38&&(added.includes(hash)||frozen.includes(hash))?compatible(hash):
    v38?new URL(shareTarget(hash,receiverPolicy('','v38')).url).hash:exact(hash)
  const scene=parse(target)
  assert(scene&&scene.kind!=='home',hash+' → '+target)
@@ -116,7 +119,7 @@ async function check(receiver,hash,index){
      await page.waitForSelector('#netSurface')
      assert.match(await page.textContent('#netDetail'),/G31/)
    }
-   if(!old&&frozen.includes(hash)){
+   if((!old||v381)&&frozen.includes(hash)){
      assert(scene.frame)
      const [selector,word]=({inhale:['#airPhase','吸气末'],eject:['#valvePhase','射血'],out:['#symbolText','出 ·']})[scene.frame]
      await page.waitForFunction(([sel,value])=>document.querySelector(sel).innerText.startsWith(value),[selector,word])

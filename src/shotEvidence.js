@@ -1,3 +1,4 @@
+import {frameShot} from './frameShots.js'
 import {timeFor,topicInfo} from './topicShots.js'
 import {valveSource,heartSource} from './valveCycle.js'
 import {breathingSource} from './studyMotion.js'
@@ -39,6 +40,14 @@ export function modelReferences(ids){
 }
 export function shotEvidence({kind,id,side,family}){
  const refs=[]
+ const motion=frameShot({kind,id})
+ if(motion){
+   const detail=motion.study?shotEvidence({kind:'detail',id:motion.study+'.'+motion.focus}):[]
+   const source=motion.frame.source
+   const evidence=[source,...detail.filter(r=>r.url!==source.url),{type:'演示范围',label:motion.note}]
+   addModelCredit(evidence)
+   return evidence
+ }
  const pair=relationFor({kind,id})
  const detail=detailFor({kind,id,side})
  const topic=timeFor({kind,id})

@@ -1,3 +1,4 @@
+import {motionScript} from './frameShots.js'
 import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
@@ -77,7 +78,9 @@ function plan(request,state){
  const detail=!linked&&detailTarget(text,state)
  const wrist=!linked&&wristLines(text)
  const paired=!linked&&compareWrists(text,state)
- const n=Math.min(6,Math.floor(total/5))
+ const motion=!linked&&motionScript(text,state,detail,total)
+ const n=Math.min(6,Math.floor(total/5),motion?.length||6)
+ if(motion)return timed(motion,n,total)
  if(!explicit&&!linked&&!timePage&&!detail&&!wrist&&!paired&&!sidedTarget(text))return []
  const single=timePage||detail||wrist||!linked&&subject(text,state)
  const part=!single&&!paired&&!linked&&partTarget(text,state)
@@ -93,6 +96,9 @@ function plan(request,state){
  else if(single)list=script(single)
  else list=parts.flatMap(p=>script(p).slice(0,3))
  if(!linked&&n<6&&parts.length===2)list=[...list.slice(0,Math.ceil(n/2)),...list.slice(3,3+Math.floor(n/2))]
+ return timed(list,n,total)
+}
+function timed(list,n,total){
  // Even at 3 minutes every shot remains bounded to 30 seconds locally.
  return list.slice(0,n).map((step,i)=>({...step,seconds:Math.floor(total/n)+Number(i<total%n)}))
 }

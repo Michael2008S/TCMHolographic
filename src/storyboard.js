@@ -1,3 +1,4 @@
+import {frameShot} from './frameShots.js'
 import {topicTitle,topicCues,timeFor} from './topicShots.js'
 import {catalog} from './structures.js'
 import {detailFor,detailCues} from './detailShots.js'
@@ -28,6 +29,7 @@ export function conceptId(step){
 const position=side=>({R:'右侧',L:'左侧',M:'正中'})[side]||''
 export function title(step){
  const {kind,id}=step,side=position(step.side),pair=relationFor(step)
+ if(kind==='frame')return frameShot(step).label
  const timed=topicTitle(step)
  if(timed)return timed
  const detail=detailFor(step)
@@ -96,6 +98,7 @@ export function storyboard(raw,context){
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
 export function cues({kind,id,axis,side,view}){
+ if(kind==='frame')return frameShot({kind,id}).cues
  if(kind==='part'||timeFor({kind,id}))return topicCues({kind,id,view})
  if(['detail','solo'].includes(kind))return detailCues({kind,id,side})
  if(relationFor({kind,id}))return relationCues({kind,id})
@@ -173,7 +176,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    note.textContent=credit?'作者编排 · 待复核 · '+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
    script=cues(s);cue=-1
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+title(s)
-   $('projectNote').textContent=timeFor(s)?'主题配对为创作 · 成人参考模型':detailFor(s)?'原始部件分组 · 配准待复核 · 仅作观察':relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意'
+   $('projectNote').textContent=frameShot(s)?.note||(timeFor(s)?'主题配对为创作 · 成人参考模型':detailFor(s)?'原始部件分组 · 配准待复核 · 仅作观察':relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意')
    $('projectPrev').disabled=!i
    $('projectNext').textContent=i===steps.length-1?'完成':'下一步'
    enter(s)

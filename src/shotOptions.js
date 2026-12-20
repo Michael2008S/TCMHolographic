@@ -1,3 +1,4 @@
+import {frameShots} from './frameShots.js'
 import {channels,routeSide} from './routes.js'
 import {topicShots} from './topicShots.js'
 import {detailShots} from './detailShots.js'
@@ -13,6 +14,7 @@ function register(kind,id,sides=[]){
  for(const item of [{kind,id},...sides.map(side=>({kind,id,side}))])vocabulary.set(shotKey(item),item)
 }
 register('fork','LU',['L','R'])
+for(const {kind,id} of frameShots)register(kind,id)
 for(const {kind,id} of topicShots){
  register(kind,id)
  if(kind==='part')register('slice',id)

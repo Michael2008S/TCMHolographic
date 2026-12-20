@@ -1,3 +1,4 @@
+import {frameShot} from './frameShots.js'
 import {frameGroups,selectedFrame,frameFor,framePose} from './teachingFrames.js'
 import {atlasFact,greeting,guard,topicText} from './chatKnowledge.js'
 import {dialogue} from './dialogue.js'
@@ -1468,7 +1469,20 @@ const showcase=projector({
      layers.xray=null
      const {kind,id}=step,pair=relationFor(step)
      const detail=detailFor(step),timePage=timeFor(step)
-     if(timePage||kind==='part'){
+     const motion=frameShot(step)
+     if(motion){
+       if(motion.study)openStudy(motion.study,'L',motion.focus)
+       else{
+         go('all')
+         layers.xray={...symbolicPreset}
+         configureSymbol(layers.xray,'qi',true)
+         $('headline').textContent='气机 · 升降出入'
+         $('eyebrow').textContent='DIRECTION DIAGRAM'
+         $('subline').textContent='传统概念 · 方向示意'
+         sync(true)
+       }
+       applyFrame(motion.frame)
+     }else if(timePage||kind==='part'){
        layers.mix=false
        dissect(timePage?[...timePage.ids]:[id])
        if(step.view)visual.portrait(step.view)

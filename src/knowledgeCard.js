@@ -1,3 +1,4 @@
+import {frameShot} from './frameShots.js'
 import {frameFor} from './teachingFrames.js'
 import {qiSource,qiNote} from './qiDirections.js'
 import {usesZa,zaNotice} from './zaParts.js'
@@ -53,6 +54,8 @@ export function knowledge(s){
  const item=(category,detail,note,source=anatomyCredit)=>({label:s.label,category,detail,note,source})
  const cite=k=>[sources[k].locator,sources[k].url]
  const shot=publicShot(s),time=timeFor(shot),detail=detailFor(shot)
+ const motion=frameShot(shot)
+ if(motion)return item('定格讲解',motion.label,motion.cues[0][1]+motion.note,[motion.frame.source.label,motion.frame.source.url])
  if(shot?.kind==='fork')return item('原典对读','《灵枢·经脉》腕后双线','金色主线到拇指，青色支脉从腕后到食指。',citation(s))
  if(s.steps&&time)return knowledge({...time,label:s.label})
  if(s.steps&&detail)return item('精细观察',detail.label,partHint(detail.study,detail.part),citation(s))

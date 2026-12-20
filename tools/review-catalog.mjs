@@ -8,6 +8,7 @@ import {easySteps} from '../src/easyView.js'
 import {topics} from '../src/observationTopics.js'
 import {lessons as ringLessons,ringLimit} from '../src/ringLessons.js'
 import {topicShots} from '../src/topicShots.js'
+import {frameShots} from '../src/frameShots.js'
 import {detailShots} from '../src/detailShots.js'
 import {relationShots,relationFor} from '../src/relationShots.js'
 import {shotEvidence} from '../src/shotEvidence.js'
@@ -183,7 +184,7 @@ export function reviewCatalog(record,digest){
  for(const row of dictionary().filter(item=>item.group==='人体'))extra(row.key,row.name,row.note,'medical spatial',[],[bp])
  easySteps.forEach((s,i)=>extra('simple/'+i,s.title,s.text,'medical spatial',[],
    Array.isArray(s.subject)?[bp]:routeLinks,true,[['词条',s.term],['视图',[s.subject].flat().join(' · ')]]))
- const shots=[{kind:'fork',id:'LU'},...detailShots,...topicShots]
+ const shots=[{kind:'fork',id:'LU'},...detailShots,...topicShots,...frameShots]
  for(const id of relationShots.keys())for(const kind of ['relation','recap'])shots.push({kind,id})
  for(const route of Object.values(channels)){
    shots.push({kind:'route',id:route.id})

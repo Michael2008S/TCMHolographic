@@ -156,7 +156,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const study=mode==='anatomy'&&!exploded&&(rhythmTitle(layers.selected)||layers.networkLabels)
     // Fit the front projection into the uncovered rectangle, leaving two
     // caption lines in reserve before narration has painted its first cue.
-    if(mode==='anatomy'&&(exploded||layers.networkLabels)&&document.body.classList.contains('projecting')){
+    const diagram=mode==='all'&&layers.xray?.symbol==='qi'
+    if((diagram||mode==='anatomy'&&(exploded||layers.networkLabels))&&document.body.classList.contains('projecting')){
       const tray=trayWidth(),top=mobile?64:48
       const bottom=tray?22:Math.max($('projection').offsetHeight+32,mobile?222:206)
       const available=Math.max(110,h-top-bottom)

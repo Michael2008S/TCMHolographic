@@ -1,3 +1,4 @@
+import {frameShot} from './frameShots.js'
 import {parseScene,publicAtlas,shareBase} from './shareLink.js'
 import {publicPart,topicKey} from './publicScene.js'
 import {relationFor} from './relationShots.js'
@@ -39,6 +40,12 @@ function legacy(s){
  if(kind==='route'&&side)return 'route/'+id+'/-/'+side
  if(kind==='fork'&&side)return 'route/LU/LU7/'+side
  if(kind==='part'||kind==='slice'&&!oldSlices.has(id))return 'parts/'+id+'/-/L/-'
+ const motion=frameShot(step)
+ if(motion){
+   if(!motion.study)return 'lesson/spread'
+   if(motion.study==='pulmonary')return outline(motion.focus)
+   return ['study',motion.study,'L',motion.focus,0].join('/')
+ }
  const local=detailFor(step)
  if(local){
    if(local.study==='pulmonary'&&local.focus>=22)return outline(local.focus)
@@ -56,14 +63,16 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const scene=parseScene(hash)
  if(!scene||!policy.base||shareBase(policy.base)!==policy.base)throw Error('请使用有效的公开场景与接收地址。')
  const backup=legacy(scene)
- const withoutFrame=!!(scene.frame&&(policy.compat||policy.v38))
- const target=policy.compat&&backup?prefix+backup:withoutFrame?hash.split('~')[0]:hash
+ const motion=scene.kind==='shot'?frameShot(scene.steps[0]):undefined
+ const v38=motion&&(motion.study?['study',motion.study,'L',motion.focus,0].join('/'):'image/qi')
+ const withoutFrame=!!((scene.frame||motion)&&(policy.compat||policy.v38))
+ const target=policy.compat&&backup?prefix+backup:policy.v38&&v38?prefix+v38:withoutFrame?hash.split('~')[0]:hash
  const reduced=target!==hash
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
  const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
- const minimum=scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
- const caption=reduced?'仅打开'+(scene.symbol==='qi'&&policy.compat?'肺气宣发示意':(dest.kind==='net'?'关系图 · ':'')+dest.label):
+ const minimum=motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
+ const caption=reduced?'仅打开'+((scene.symbol==='qi'||motion?.frame.group==='qi')&&policy.compat?'肺气宣发示意':(dest.kind==='net'?'关系图 · ':'')+dest.label):
     backup||scene.frame?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
- return {url:policy.base+target,original:hash,reduced,caption:caption+(withoutFrame?' · 无定格':''),extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame}
+ return {url:policy.base+target,original:hash,reduced,caption:caption+(withoutFrame?' · 无定格':''),extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame||motion?.frame.id}
 }
