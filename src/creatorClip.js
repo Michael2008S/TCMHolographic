@@ -1,4 +1,5 @@
 import {parseScene} from './shareLink.js'
+import {phaseStep} from './frameShots.js'
 import {frameFor} from './teachingFrames.js'
 import {studyText,activeLanguage} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
@@ -16,7 +17,7 @@ function target(s){
  if(s.kind==='image'&&s.symbol==='qi'&&s.frame)return {kind:'frame',id:'qi.'+s.frame}
  if(s.kind==='study'){
    const id=s.id+'.'+s.focus
-   if(s.frame)return {kind:'frame',id:id+'.'+s.frame}
+   if(s.frame)return phaseStep(id,s.frame,s.solo)
    return {kind:s.solo?'solo':'detail',id,...(studies[s.id].bilateral?{side:s.side}:{})}
  }
  if(s.kind==='route')return s.point==null?{kind:'route',id:s.id,side:s.side}:{kind:'point',id:channels[s.id].points[s.point].id,side:s.side}
@@ -49,7 +50,7 @@ export function creatorChoice(hash,lang=activeLanguage()){
    const name=studyText(frameFor(s,s.frame).label,lang)
    notes.push(en?'There is no shot for this part at '+name+'. Editing the structure drops this phase.':'这个部件没有“'+name+'”动作镜头。仅用结构创作将省略这一定格。')
  }else if(s.kind==='study'&&s.solo&&s.frame){
-   notes.push(en?'The phase stays. Surrounding structures will be visible.':'保留动作阶段。单独观察会改为显示周围结构。')
+   notes.push(en?'Keep the held phase and isolated view.':'保留当前定格和单独观察。')
  }
  if(s.extra?.length)notes.push(s.extra.includes('hands')?
    (en?'The hand bones overlay will be omitted.':'创作中会省略叠加的手骨。'):

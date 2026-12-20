@@ -24,11 +24,23 @@ const frozen=['study/pulmonary/L/25/0~hold.inhale','study/cardiac/L/4/1~hold.eje
 const motions=['qi.out','pulmonary.25.inhale','cardiac.4.eject'].map(id=>'#scene/1/shot/frame/'+id+'/auto/500')
 const feet=['study/ankle/R/1/1','shot/detail/ankle.0/R/500'].map(key=>'#scene/1/'+key)
 const chains=['#scene/1/shot/chain/G31/auto/500']
-const checks=[...examples,...added,...frozen,...motions,...feet,...chains]
+const isolated=['#scene/1/shot/frame/cardiac.4.eject.solo/auto/500','#scene/1/shot/frame/pulmonary.25.inhale.solo/auto/500']
+const checks=[...examples,...added,...frozen,...motions,...feet,...chains,...isolated]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
 const exact=hash=>new URL(shareTarget(hash,receiverPolicy('','exact')).url).hash
+// Use the closest option actually offered by the sender. Both scripts run
+// against the historical receiver's parser and browser, never an emulation.
+function receive(hash,version,exactAvailable){
+ if(version.startsWith('3.3'))return compatible(hash)
+ if(exactAvailable)return exact(hash)
+ const v=Number(version.slice(0,3))
+ const hasHolds=v>3.8||version.startsWith('3.8.1')
+ const full=shareTarget(hash)
+ const choice=hasHolds&&full.hasV40?'v40':v>=3.8&&full.frame?'v38':'legacy'
+ return new URL(shareTarget(hash,receiverPolicy('',choice)).url).hash
+}
 async function rebuild([version,commit,count]){
  const dir=join(staging,version),maxBuffer=128*1024*1024
  await mkdir(dir)
@@ -46,7 +58,7 @@ async function rebuild([version,commit,count]){
  }
  const counts={oldToNew:old.length,newToOld:0,complete:0,fallback:0}
  for(const {hash,entry} of samples){
-   const token=version.startsWith('3.3')||!payload.has(hash)?compatible(hash):exact(hash)
+   const token=receive(hash,version,payload.has(hash))
    const parsed=oldLinks.parseScene(token)
    assert(parsed&&parsed.kind!=='home',hash+' → '+token)
    if(entry.side)assert.equal(parsed.steps?.[0]?.side??parsed.side,entry.side,hash)
@@ -63,19 +75,18 @@ async function rebuild([version,commit,count]){
  const build=buildInfo(await readFile(join(dir,'dist/index.html'),'utf8'),version)
  report.receivers.push({...build,commit,...counts})
  console.log(version,counts)
- return {dir,build,parse:oldLinks.parseScene,legacy:version.startsWith('3.3')}
+ return {dir,build,parse:oldLinks.parseScene}
 }
 
 let browser
 const errors=[]
 async function check(receiver,hash,index){
- const {dir,build,parse,legacy}=receiver
- const old=dir!==resolve('.')
- const v39=build.version==='3.9.0-preview.1'
- const v381=build.version==='3.8.1-preview.1'
- const v38=build.version==='3.8.0-preview.1'
- const target=legacy||old&&(feet.includes(hash)||chains.includes(hash))||old&&!v39&&!v38&&motions.includes(hash)||old&&!v39&&!v381&&!v38&&(added.includes(hash)||frozen.includes(hash))?compatible(hash):
-   v38?new URL(shareTarget(hash,receiverPolicy('','v38')).url).hash:exact(hash)
+ const {dir,build,parse}=receiver
+ const v=Number(build.version.slice(0,3))
+ const hasHolds=v>3.8||build.version.startsWith('3.8.1')
+ const allowed=isolated.includes(hash)?v>=4.1:feet.includes(hash)||chains.includes(hash)?v>=4:
+   motions.includes(hash)?v>=3.9:frozen.includes(hash)?hasHolds:added.includes(hash)?v>=3.8:true
+ const target=receive(hash,build.version,allowed)
  const scene=parse(target)
  assert(scene&&scene.kind!=='home',hash+' → '+target)
  const page=await browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true})
@@ -116,7 +127,8 @@ async function check(receiver,hash,index){
      if(chains.includes(hash))assert(await page.locator('[data-relation=G31]').count())
      else assert.match(await page.textContent('#netDetail'),/G31/)
    }
-   if((!old||v39||v381)&&frozen.includes(hash)){
+   if(hasHolds&&(frozen.includes(hash)||isolated.includes(hash)&&scene.kind==='study')){
+     if(isolated.includes(hash))assert(scene.solo)
      assert(scene.frame)
      const [selector,word]=({inhale:['#airPhase','吸气末'],eject:['#valvePhase','射血'],out:['#symbolText','出 ·']})[scene.frame]
      await page.waitForFunction(([sel,value])=>document.querySelector(sel).innerText.startsWith(value),[selector,word])

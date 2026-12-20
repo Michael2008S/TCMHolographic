@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {frameShots,frameShot} from '../src/frameShots.js'
+import {frameShots,frameShot,soloFrames} from '../src/frameShots.js'
 import {lecturePlan} from '../src/lecture.js'
 import {checkedLocalPlan,shotKey} from '../src/shotOptions.js'
 import {shotEvidence} from '../src/shotEvidence.js'
@@ -34,4 +34,28 @@ test('方向图例独立讲解，瓣膜与肺叶可接原位观察，时长受�
  const state={layers:{xray:{symbol:'qi'}}}
  assert.deepEqual(lecturePlan('用一分钟讲解当前画面',state).map(s=>s.id),['qi.rise','qi.fall','qi.out','qi.in'])
  for(const q of ['我胸痛','气机升降出入怎么治','左肺中叶的呼吸','气机图例<script>','二尖瓣用药'])assert.deepEqual(lecturePlan('用一分钟讲解'+q),[])
+})
+
+test('24 个单看定格只允许已验证部件，兼容 4.0 保留单看和阶段，3.8 保留单看',()=>{
+ assert.equal(soloFrames.length,24)
+ for(const s of soloFrames){
+   const info=frameShot(s)
+   assert(info.solo&&info.study)
+   const {hash}=describeShare({kind:'projection',plan:{steps:[s],index:0,t:.7}})
+   const get=choice=>shareTarget(hash,receiverPolicy('',choice))
+   assert.equal(parseScene(hash).steps[0].id,s.id)
+   assert.equal(shotEvidence(s)[0].url,info.frame.source.url)
+   assert.match(get('exact').caption,/4\.1/)
+   for(const choice of ['v40','v38']){
+     const out=get(choice)
+     const view=parseScene(new URL(out.url).hash)
+     assert.equal(out.original,hash)
+     assert(out.reduced&&view.solo)
+     assert.equal(view.id,info.study)
+     assert.equal(view.focus,info.focus)
+     assert.equal(out.withoutFrame,choice==='v38')
+     assert.equal(view.frame,choice==='v38'?undefined:info.frame.id)
+   }
+ }
+ for(const id of ['qi.in.solo','cardiac.0.fill.solo','cage.31.inhale.solo.solo','pulmonary.25.exhale.any','pulmonary.25.inhale.solo?memo'])assert(!parseScene('#scene/1/shot/frame/'+id+'/auto/0'))
 })

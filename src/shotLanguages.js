@@ -41,11 +41,11 @@ const qi={
  out:['Follow the arrows away from the center.','Look at how the arrows move toward the edges of the diagram.'],
  in:['Follow the arrows toward the center.','Compare in and out around the center, then up and down.']
 }
-function englishFrame({frame,study,focus}){
+function englishFrame({frame,study,focus,solo}){
  const phase=frameNames[frame.id]
  if(!study)return {title:'Qi · '+phase,lines:qi[frame.id],note:'Direction diagram only. No air or blood flow is simulated.'}
  const part=studyPieces(study)[focus],name=studyText(part.label,'en')
- const title=name+' · '+phase
+ const title=name+' · '+phase+(solo?' · Isolated':'')
  if(frame.group==='heart'){
    const open=valvePhase(rhythm(frame.time).cardiac)[valveSpecs[part.label].side]
    return {title,lines:[phase+'. The '+name.toLowerCase()+' is '+(open?'open':'closed')+' in this frame.',studyText(frame.tip,'en')+'. Compare the neighboring frames.'],note:'Illustration only. No pressure, sealing or flow simulation.'}

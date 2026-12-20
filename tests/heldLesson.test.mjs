@@ -36,6 +36,7 @@ test('从任意登记定格开讲，先读这一帧，再比较另一帧；没�
      holds++
      const first=current.steps[0]
      assert.equal(frameShot(first).frame,f)
+     assert(current.steps.filter(s=>s.kind==='frame').every(s=>!!frameShot(s).solo===solo))
      assert.equal(frameShot(first).study,r.id)
      assert.equal(frameShot(first).focus,r.focus)
      assert.notEqual(frameShot(current.steps[1]).frame,f)

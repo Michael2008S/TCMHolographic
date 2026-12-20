@@ -37,6 +37,17 @@ for(const study of ['cage','pulmonary'])for(const [i,p] of studyPieces(study).en
  if(p.lobe||study==='cage'&&p.id==='diaphragm')for(const f of frameGroups.air)register(f,study,i)
 }
 export const frameShots=[...catalogue.keys()].map(shot)
+// A single-part phase is a separate, allow-listed shot. Keep the original
+// list intact for scripts which compare ordinary views and count phases.
+export const phaseStep=(prefix,phase,solo=false)=>shot(prefix+'.'+phase+(solo?'.solo':''))
+export const soloFrames=[]
+for(const {id} of frameShots){
+ const base=catalogue.get(id)
+ if(!base.study)continue
+ const step=shot(id+'.solo')
+ catalogue.set(step.id,{...base,id:step.id,solo:true,label:base.label+' · 单看'})
+ soloFrames.push(step)
+}
 export const frameShot=s=>s?.kind==='frame'?catalogue.get(s.id):undefined
 export function motionScript(text,state,detail,total){
  const here=/^(?:这里|这个|当前画面|选中的结构|它|这一幕)$/.test(text)

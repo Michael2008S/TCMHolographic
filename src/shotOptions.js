@@ -1,5 +1,5 @@
 import {channelLessons} from './channelLessons.js'
-import {frameShots} from './frameShots.js'
+import {frameShots,soloFrames} from './frameShots.js'
 import {channels,routeSide} from './routes.js'
 import {topicShots} from './topicShots.js'
 import {detailShots} from './detailShots.js'
@@ -16,7 +16,7 @@ function register(kind,id,sides=[]){
 }
 for(const id of channelLessons.keys())register('chain',id)
 register('fork','LU',['L','R'])
-for(const {kind,id} of frameShots)register(kind,id)
+for(const {kind,id} of [...frameShots,...soloFrames])register(kind,id)
 for(const {kind,id} of topicShots){
  register(kind,id)
  if(kind==='part')register('slice',id)

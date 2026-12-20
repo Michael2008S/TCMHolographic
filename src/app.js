@@ -1497,7 +1497,7 @@ const showcase=projector({
          if(route.organ)linkOrgan(true)
        }else selectRelation(2,course.index)
      }else if(motion){
-       if(motion.study)openStudy(motion.study,'L',motion.focus)
+       if(motion.study)openStudy(motion.study,'L',motion.focus,!!motion.solo)
        else{
          go('all')
          layers.xray={...symbolicPreset}

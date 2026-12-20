@@ -29,8 +29,8 @@ export function storySheet(p,language='zh-CN'){
    let links=''
    if(link){
      const target=shareTarget(link.hash)
-     const alternate=shareTarget(link.hash,receiverPolicy('','v38'))
-     const note=alternate.withoutFrame?say('3.8 兼容 · 无定格','3.8 fallback · no held phase'):s.kind==='chain'?say('3.8 兼容 · 仅关系图','3.8 fallback · graph only'):say('3.8 兼容 · 仅部位','3.8 fallback · region only')
+     const alternate=shareTarget(link.hash,receiverPolicy('',target.hasV40?'v40':'v38'))
+     const note=target.hasV40?say('4.0 兼容 · 单看定格','4.0 fallback · isolated frame'):alternate.withoutFrame?say('3.8 兼容 · 无定格','3.8 fallback · no held phase'):s.kind==='chain'?say('3.8 兼容 · 仅关系图','3.8 fallback · graph only'):say('3.8 兼容 · 仅部位','3.8 fallback · region only')
      const open=anchor(target.url,say(target.caption,'Open in atlas '+shotMinimum(shotKey(s))+' or later'))
      links=`<nav>${open}${alternate.reduced?' · '+anchor(alternate.url,note):''}</nav>
        <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`

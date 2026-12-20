@@ -6,7 +6,7 @@ import {traditionalText} from './chineseScript.js'
 // validated keys instead of trusting a claim in the imported file.
 function introduced({kind,id,side}){
  if(kind==='chain'||/^(detail|solo)$/.test(kind)&&id.startsWith('ankle.'))return '4.0'
- if(kind==='frame')return '3.9'
+ if(kind==='frame')return id.endsWith('.solo')?'4.1':'3.9'
  if(kind==='detail'||kind==='solo'){
    const [group,num]=id.split('.')
    if(group==='wrist'&&+num>=54||group==='pulmonary'&&+num>=22)return '3.8'

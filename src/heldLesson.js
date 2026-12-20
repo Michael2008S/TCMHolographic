@@ -1,5 +1,5 @@
 import {selectedFrame,frameGroups,frameFor} from './teachingFrames.js'
-import {frameShot} from './frameShots.js'
+import {frameShot,phaseStep} from './frameShots.js'
 import {studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 
@@ -11,8 +11,9 @@ export function heldSubject(s){
  if(!frame)return
  const plate=s.kind==='study'?{study:s.id,focus:s.focus,solo:s.solo?s.focus:-1}:s.anatomy?.plate
  const prefix=frame.group==='qi'?'qi':plate.study+'.'+plate.focus
- const first={kind:'frame',id:prefix+'.'+frame.id}
- return {frame,prefix,first:frameShot(first)?first:null,solo:plate?.solo>=0}
+ const solo=prefix!=='qi'&&plate?.solo>=0
+ const first=phaseStep(prefix,frame.id,solo)
+ return {frame,prefix,first:frameShot(first)?first:null,solo}
 }
 
 const dimension=/^(?:这一帧|这帧|当前帧|当前定格|这个动作|这一阶段)$/
@@ -33,7 +34,7 @@ function sequence(h,total){
  const {frame,prefix,first,solo}=h
  const group=frameGroups[frame.group]
  const order=group.indexOf(frame)
- const step=f=>({kind:'frame',id:prefix+'.'+f.id})
+ const step=f=>phaseStep(prefix,f.id,solo)
  if(frame.group==='qi'){
    // Keep opposite pairs together even if the selected direction is second.
    const list=[first,step(group[order^1]),step(group[order^2]),step(group[order^3])]
