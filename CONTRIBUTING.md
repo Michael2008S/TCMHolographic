@@ -17,4 +17,6 @@ npm run test:classroom
 - **空间**　提供模型版本、点位编号、左右侧和观察角度。优先交复核笔记，保留原始坐标及修正依据。
 - **发布**　[审核流程](docs/review.md)。不要在合并请求或公开讨论中发布他人资料。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
 
+声明式扩展包可以通过 [扩展说明](docs/extensions.md) 中的检查和本机核对单提交。模型适配器和语音引擎涉及可执行代码，应单独提交源码、许可与测试。运行 `npm run review:engines` 可分别校验运行依赖、执行模拟测试，生成 `release/review/adapter.md` 与 `release/review/speech.md`。也可追加 `-- adapter` 或 `-- speech` 只检查一类。新增引擎应把入口文件、锁文件、测试和人工检查项列入 [检查脚本](tools/review-engines.mjs)。列表摘要仅适用于所列文件。审核前请另存核对单并记录实际测试证据。
+
 想从一个小功能开始，可以按[新增一个分镜专题](docs/contribute-theme.md)用现有标记生成草稿，先验证独立 HTML，再决定是否登记。运行 `npm run theme -- check` 可以检查当前目录。
