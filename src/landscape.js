@@ -225,7 +225,9 @@ export function landscape({voice,capture,restore,save,share}){
  return {snapshot,lens,get active(){return el.open},open(saved,spot=id,paused=false){
    ready=false;$('landShare').disabled=$('landSave').disabled=true
    savedView=capture()
+   const opening=!el.open
    el.showModal()
+   if(opening)window.dispatchEvent(new Event('guanluo:neijing_open'))
    play(saved||paused?false:playing)
    frame=requestAnimationFrame(()=>{
      try{

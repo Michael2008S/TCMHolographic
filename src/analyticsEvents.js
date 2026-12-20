@@ -23,7 +23,9 @@ export function observeFeatures(send){
    observer.observe(el,{attributes:true,attributeFilter:[attr]})
    observers.push(observer)
  }
- for(const name of ['demo_start','demo_complete','exploration_save','exploration_resume']){
+ // The landscape dialog is created after startup. Listen for its open
+ // transition instead of assuming it exists when analytics is enabled.
+ for(const name of ['demo_start','demo_complete','exploration_save','exploration_resume','neijing_open']){
    on(window,'guanluo:'+name,()=>send(name))
  }
  on(window,'appinstalled',()=>send('pwa_install'))
@@ -49,7 +51,6 @@ export function observeFeatures(send){
    when('closeViews','hidden',el=>!el.hidden&&!document.body.classList.contains('projecting'),'organ_explore')
    when('reading','hidden',el=>!el.hidden,'classic_read')
    when('labViews','hidden',el=>!el.hidden,'simulation_start')
-   when('scrollView','open',el=>el.open,'neijing_open')
    when('projection','hidden',el=>!el.hidden,'storyboard_play')
    when('talk','aria-pressed',el=>el.getAttribute('aria-pressed')==='true','voice_interaction')
    when('liveToggle','aria-pressed',el=>el.getAttribute('aria-pressed')==='true','voice_interaction')

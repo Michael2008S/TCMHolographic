@@ -72,7 +72,12 @@ try{
  await tap('#journeys');await tap('[data-verse="0"]')
  await tap('#play')
  for(const [tab,action] of [['clock','[data-hour="0"]'],['lab','[data-lab=reverse]'],['land','#leaveLand']]){
-   await tap('#journeys');await tap('[data-journey='+tab+']');await tap(action)
+   await tap('#journeys');await tap('[data-journey='+tab+']')
+   if(tab==='land'){
+     await p.waitForSelector('#scrollView[open]')
+     await tap('#landNext')
+   }
+   await tap(action)
  }
  await tap('#openPocket')
  await p.fill('#pocketQuery','private');await tap('#pocketForm button')
@@ -86,7 +91,7 @@ try{
  const all=home.concat(atlas),names=all.map(a=>a[1])
  console.log(names.join(', '))
  for(const name of features)assert(names.includes(name),name)
- for(const name of ['body_interact','pwa_install','atlas_enter','demo_complete','organ_explore','home_view','explore_active'])assert.equal(names.filter(x=>x===name).length,1)
+ for(const name of ['body_interact','pwa_install','atlas_enter','demo_complete','organ_explore','home_view','explore_active','neijing_open'])assert.equal(names.filter(x=>x===name).length,1)
  assert.equal(names.filter(x=>x==='page_view').length,2)
  assert(!/private|肺经/.test(JSON.stringify([all,google])))
  await tap('#projectStop')
