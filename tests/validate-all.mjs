@@ -43,6 +43,7 @@ run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
 const site=task('build:site')
 if(site){
  task('check:budget')
+ run('receivers',['tests/compatVersions.mjs'])
  run('preview',['tests/preview-suite.mjs'])
  // These two scripts intercept every browser request, including Google.
  // The instrumented builds stay inside the isolated workspace.

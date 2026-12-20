@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {createHash} from 'node:crypto'
+import * as shots from '../src/shotOptions.js'
+import * as links from '../src/shareLink.js'
+import {shareTarget,receiverPolicy} from '../src/shareTarget.js'
+import {catalogRows} from './compatCatalog.mjs'
+
+const digest=list=>createHash('sha256').update(JSON.stringify(list.sort())).digest('hex')
+test('锁定经旧接收端实测的 3.3 和 3.6 默认镜头与兼容目标，快速测试无需 Git 历史',()=>{
+ const original=[],unchanged=[]
+ const policy=receiverPolicy('','exact')
+ for(const {hash,key,entry} of catalogRows(shots,links)){
+   const full=shareTarget(hash,policy),out=shareTarget(hash)
+   assert.equal(new URL(full.url).hash,hash,key)
+   assert.equal(out.original,hash)
+   const token=new URL(out.url).hash
+   const parsed=links.parseScene(token)
+   assert(parsed&&parsed.kind!=='home',key)
+   if(entry.side)assert.equal(parsed.side,entry.side,key)
+   if(!out.reduced)unchanged.push([hash,token])
+   const [id,n]=entry.id.split('.')
+   const oldCount={wrist:54,cage:45,cardiac:15,pulmonary:22}
+   if(['detail','solo'].includes(entry.kind)&&!(+n<oldCount[id]))continue
+   original.push([hash,token])
+ }
+ assert.equal(unchanged.length,399)
+ assert.equal(digest(unchanged),'223c9d2e493f081a203e14cefa75feebb097ae8589de33bf0da1dc55e2049b44')
+ assert.equal(original.length,1782)
+ assert.equal(digest(original),'c29ac8fe220b6c88af2c92f6dc3654cb304bd373f1b36e6ff121273d8fa2d313')
+})

@@ -1,0 +1,115 @@
+// Only the pinned project versions below are executed. No code from a
+// remote destination, operator directory, named branch or user link is run.
+import {execFileSync} from 'node:child_process'
+import {mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises'
+import {join,resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {buildInfo} from '../tools/build-info.mjs'
+import {catalogRows,examples} from './compatCatalog.mjs'
+import * as shots from '../src/shotOptions.js'
+import * as links from '../src/shareLink.js'
+import {shareTarget,receiverPolicy} from '../src/shareTarget.js'
+import {topics} from '../src/observationTopics.js'
+import pkg from '../package.json' with {type:'json'}
+
+const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
+const output=resolve('.work/next')
+await mkdir(output,{recursive:true})
+const staging=await mkdtemp(resolve('.work','compat-'))
+const file=(dir,path)=>pathToFileURL(join(dir,path)).href
+const versions=[
+ ['3.3.0-preview.5','ef75014f22e3a729b4465eeb28155edf83a05ce9',399],
+ ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782]
+]
+const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
+const samples=catalogRows(shots,links)
+const compatible=hash=>new URL(shareTarget(hash).url).hash
+const exact=hash=>new URL(shareTarget(hash,receiverPolicy('','exact')).url).hash
+async function rebuild([version,commit,count]){
+ const dir=join(staging,version),maxBuffer=128*1024*1024
+ await mkdir(dir)
+ const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','tools','docs','examples','package.json'],{maxBuffer})
+ execFileSync('tar',['-xf','-'],{cwd:dir,input,maxBuffer})
+ await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
+ const oldShots=await import(file(dir,'src/shotOptions.js')),oldLinks=await import(file(dir,'src/shareLink.js'))
+ const old=catalogRows(oldShots,oldLinks)
+ assert.equal(old.length,count)
+ const payload=new Set(old.map(s=>s.hash))
+ for(const {hash,key} of old){
+   const decoded=links.parseScene(hash)
+   assert.equal(decoded?.kind,'shot',hash)
+   assert.equal(shots.shotKey(decoded.steps[0]),key)
+ }
+ const counts={oldToNew:old.length,newToOld:0,complete:0,fallback:0}
+ for(const {hash,entry} of samples){
+   const token=version.startsWith('3.3')||!payload.has(hash)?compatible(hash):exact(hash)
+   const parsed=oldLinks.parseScene(token)
+   assert(parsed&&parsed.kind!=='home',hash+' → '+token)
+   if(entry.side)assert.equal(parsed.steps?.[0]?.side??parsed.side,entry.side,hash)
+   if(token===hash)counts.complete++
+   else counts.fallback++
+   counts.newToOld++
+ }
+ assert.equal(counts.complete,count)
+ for(const token of ['#scene/1/route/LU/LU7/R','#scene/1/show/lung-two-fingers/2/840/hands',
+   ...topics.map(t=>'#scene/1/observe/'+t.id)]){
+   assert(oldLinks.parseScene(version.startsWith('3.3')?compatible(token):exact(token)),token)
+ }
+ execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'})
+ const build=buildInfo(await readFile(join(dir,'dist/index.html'),'utf8'),version)
+ report.receivers.push({...build,commit,...counts})
+ console.log(version,counts)
+ return {dir,build,parse:oldLinks.parseScene,legacy:version.startsWith('3.3')}
+}
+
+let browser
+const errors=[]
+async function check(receiver,hash,index){
+ const {dir,build,parse,legacy}=receiver
+ const target=legacy?compatible(hash):exact(hash)
+ const scene=parse(target)
+ const page=await browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true})
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('外部请求 '+new URL(r.url()).origin)})
+ try{
+   await page.goto(file(dir,'dist/index.html')+target,{timeout:95000})
+   await page.waitForSelector('#loading[hidden]',{state:'attached'})
+   assert.equal(await page.getAttribute('[name=guanluo-build]','content'),build.id)
+   if(scene.kind==='shot'){
+     await page.waitForSelector('#projectSeek')
+     assert((await page.innerText('#projectTitle')).includes(scene.label.replace(/^单镜 · /,'')))
+     assert.equal(await page.inputValue('#projectSeek'),hash.split('/').at(-1))
+     assert.equal(await page.getAttribute('#projectSound','aria-pressed'),'false')
+     assert.equal(await page.innerText('#projectPause'),'继续')
+   }else if(scene.kind==='route'){
+     await page.waitForSelector('#content .heroRow')
+     assert.match(await page.textContent('#content .heroRow'),/列缺/)
+     assert.match(await page.textContent('#content'),/右侧/)
+   }else{
+     assert.equal(scene.kind,'net')
+     await page.waitForSelector('#netSurface')
+     assert.match(await page.textContent('#netDetail'),/G31/)
+   }
+   assert(!/链接无效|版本不兼容/.test(await page.textContent('#toast')))
+   if([0,4].includes(index))await page.screenshot({path:join(output,'receiver-'+build.id+'-'+index+'.png')})
+   report.examples.push({version:build.version,hash,target,kind:scene.kind,label:scene.label})
+ }catch(error){console.error(build,target,error.message);throw error}
+ finally{await page.close()}
+}
+try{
+ const receivers=[]
+ for(const spec of versions)receivers.push(await rebuild(spec))
+ receivers.push({dir:resolve('.'),parse:links.parseScene,build:report.sender})
+ browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
+ for(const receiver of receivers){
+   for(const [i,hash] of examples.entries())await check(receiver,hash,i)
+   console.log(receiver.build.version,'浏览器离线重开',examples.length,'/',examples.length)
+ }
+ assert.deepEqual(errors,[])
+ await writeFile(join(output,'compatibility.json'),JSON.stringify(report,null,2)+'\n')
+}finally{
+ await browser?.close()
+ await rm(staging,{recursive:true,force:true})
+}
