@@ -38,7 +38,7 @@ export function setupCreator({dialog,play,extensions}){
  let draft
  function launch(item,hash,structureOnly=false){
    const choice=creatorChoice(hash)
-   const clip=choice?.structureOnly===structureOnly?choice.clip:null
+   let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
      if(validatePack(item).kind!=='story')return
      draft=JSON.parse(JSON.stringify(item))
@@ -50,6 +50,7 @@ export function setupCreator({dialog,play,extensions}){
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="goExtensions">扩展管理</button></div>
     <section id="workCapture" hidden>
      <strong></strong><p></p>
+     <label id="workHandsOption" class="makerConfirm" hidden><input id="workHands" type="checkbox"><span></span></label>
      <div class="makerTools"><button id="workStart">以此新建</button><button id="workAppend">追加到末尾</button></div>
     </section>
     <p>选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。</p>
@@ -79,10 +80,16 @@ export function setupCreator({dialog,play,extensions}){
      $('workSelect').setAttribute('aria-label',say('镜头目录','Shot catalogue'))
      if(clip){
        const box=$('workCapture')
+       if(clip.kind==='fork'){
+         $('workHandsOption').hidden=false
+         $('workHandsOption').querySelector('span').textContent=say('显示手骨参照','Show hand bones')
+         $('workHands').checked=!!clip.hands
+         $('workHands').onchange=()=>{clip=creatorChoice(hash,activeLanguage(),$('workHands').checked).clip;labels()}
+       }
        const name=displayShot(clip).title
        box.hidden=false
-       box.querySelector('strong').textContent=(structureOnly?say('仅用结构 · ','Structure only · '):say('原镜头 · ','Original shot · '))+name
-       box.querySelector('p').textContent=creatorChoice(hash).notice+say('只带入所列目录镜头，省略私有文字和视角缩放。新建后可撤销。',' Only the listed shot is included. Private text and zoom stay out. You can undo starting a new draft.')
+       box.querySelector('strong').textContent=(structureOnly?say('仅用结构 · ','Structure only · '):clip.kind==='fork'?say('将带入 · ','Selected · '):say('原镜头 · ','Original shot · '))+name
+       box.querySelector('p').textContent=creatorChoice(hash,activeLanguage(),!!clip.hands).notice+say('只带入所列目录镜头，省略私有文字和视角缩放。新建后可撤销。',' Only the listed shot is included. Private text and zoom stay out. You can undo starting a new draft.')
      }
    }
    for(const license of licenses)$('workLicense').add(new Option(license,license))

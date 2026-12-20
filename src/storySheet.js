@@ -30,7 +30,11 @@ export function storySheet(p,language='zh-CN'){
    if(link){
      const target=shareTarget(link.hash)
      const alternate=shareTarget(link.hash,receiverPolicy('',target.hasV40?'v40':'v38'))
-     const note=target.hasV40?say('4.0 兼容 · 单看定格','4.0 fallback · isolated frame'):alternate.withoutFrame?say('3.8 兼容 · 无定格','3.8 fallback · no held phase'):s.kind==='chain'?say('3.8 兼容 · 仅关系图','3.8 fallback · graph only'):say('3.8 兼容 · 仅部位','3.8 fallback · region only')
+     let note
+     if(s.hands)note=s.side==='R'?say('4.0 兼容 · 右腕双线，省略手骨','4.0 fallback · right wrist without hand bones'):say('4.0 兼容 · 左腕漫游与手骨','4.0 fallback · left wrist tour with hand bones')
+     else if(target.hasV40)note=say('4.0 兼容 · 单看定格','4.0 fallback · isolated frame')
+     else if(alternate.withoutFrame)note=say('3.8 兼容 · 无定格','3.8 fallback · no held phase')
+     else note=s.kind==='chain'?say('3.8 兼容 · 仅关系图','3.8 fallback · graph only'):say('3.8 兼容 · 仅部位','3.8 fallback · region only')
      const open=anchor(target.url,say(target.caption,'Open in atlas '+shotMinimum(shotKey(s))+' or later'))
      links=`<nav>${open}${alternate.reduced?' · '+anchor(alternate.url,note):''}</nav>
        <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`

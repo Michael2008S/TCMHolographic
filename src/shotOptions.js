@@ -1,3 +1,4 @@
+import {shotId} from './wristShot.js'
 import {channelLessons} from './channelLessons.js'
 import {frameShots,soloFrames} from './frameShots.js'
 import {channels,routeSide} from './routes.js'
@@ -10,12 +11,14 @@ import {title} from './storyboard.js'
 // Reconstruct the entire vocabulary at both ends. No prompt, conversation,
 // arbitrary label or URL from the browser can enter a provider message.
 const vocabulary=new Map()
-export const shotKey=step=>step.kind+':'+step.id+(step.side==null?'':':'+step.side)
-function register(kind,id,sides=[]){
- for(const item of [{kind,id},...sides.map(side=>({kind,id,side}))])vocabulary.set(shotKey(item),item)
+export const shotKey=step=>step.kind+':'+shotId(step)+(step.side==null?'':':'+step.side)
+function register(kind,id,sides=[],preset={}){
+ const base={kind,id,...preset}
+ for(const item of [base,...sides.map(side=>({...base,side}))])vocabulary.set(shotKey(item),item)
 }
 for(const id of channelLessons.keys())register('chain',id)
 register('fork','LU',['L','R'])
+register('fork','LU',['L','R'],{hands:true})
 for(const {kind,id} of [...frameShots,...soloFrames])register(kind,id)
 for(const {kind,id} of topicShots){
  register(kind,id)

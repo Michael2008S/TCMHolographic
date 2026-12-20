@@ -14,7 +14,7 @@ import {topicShots} from '../src/topicShots.js'
 import {frameShots,soloFrames} from '../src/frameShots.js'
 import {detailShots} from '../src/detailShots.js'
 import {relationShots,relationFor} from '../src/relationShots.js'
-import {shotEvidence} from '../src/shotEvidence.js'
+import {shotEvidence,shotReviewKey} from '../src/shotEvidence.js'
 import {title as shotTitle,cues,displayShot} from '../src/storyboard.js'
 import {formulas,pathways} from '../src/study.js'
 import {edges,nodes,sources} from '../src/graph.js'
@@ -187,7 +187,7 @@ export function reviewCatalog(record,digest){
  for(const row of dictionary().filter(item=>item.group==='人体'))extra(row.key,row.name,row.note,'medical spatial',[],[bp])
  easySteps.forEach((s,i)=>extra('simple/'+i,s.title,s.text,'medical spatial',[],
    Array.isArray(s.subject)?[bp]:routeLinks,true,[['词条',s.term],['视图',[s.subject].flat().join(' · ')]]))
- const shots=[{kind:'fork',id:'LU'},...detailShots,...topicShots,...frameShots,...soloFrames]
+ const shots=[{kind:'fork',id:'LU'},{kind:'fork',id:'LU',hands:true},...detailShots,...topicShots,...frameShots,...soloFrames]
  for(const id of channelLessons.keys())shots.push({kind:'chain',id})
  for(const id of relationShots.keys())for(const kind of ['relation','recap'])shots.push({kind,id})
  for(const route of Object.values(channels)){
@@ -206,7 +206,7 @@ export function reviewCatalog(record,digest){
      const copy=displayShot(s,lang)
      return [lang+' · '+copy.title,copy.cues.map(([at,line])=>Math.round(at*100)+'% '+line).join(' ')+ ' · '+copy.note]
    })
-   extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',channelFor(s)?channelFor(s).edges.map(e=>e.id):relationFor(s)?[s.id]:s.kind==='fork'?['R03','R04','R05']:[],
+   extra(shotReviewKey(s),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',channelFor(s)?channelFor(s).edges.map(e=>e.id):relationFor(s)?[s.id]:s.kind==='fork'?['R03','R04','R05']:[],
      refs.filter(r=>r.url).map(r=>ref(r.label,r.url)),true,[...refs.map(r=>[r.type,r.label]),...translations])
  }
  for(const [id,f] of Object.entries(formulas))extra('formula/'+id,nodeName(id),f.edition,'medical rights',

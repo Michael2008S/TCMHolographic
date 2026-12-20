@@ -25,7 +25,8 @@ const motions=['qi.out','pulmonary.25.inhale','cardiac.4.eject'].map(id=>'#scene
 const feet=['study/ankle/R/1/1','shot/detail/ankle.0/R/500'].map(key=>'#scene/1/'+key)
 const chains=['#scene/1/shot/chain/G31/auto/500']
 const isolated=['#scene/1/shot/frame/cardiac.4.eject.solo/auto/500','#scene/1/shot/frame/pulmonary.25.inhale.solo/auto/500']
-const checks=[...examples,...added,...frozen,...motions,...feet,...chains,...isolated]
+const wrists=['auto','R'].map(side=>'#scene/1/shot/fork/LU.hands/'+side+'/840')
+const checks=[...examples,...added,...frozen,...motions,...feet,...chains,...isolated,...wrists]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
@@ -61,7 +62,7 @@ async function rebuild([version,commit,count]){
    const token=receive(hash,version,payload.has(hash))
    const parsed=oldLinks.parseScene(token)
    assert(parsed&&parsed.kind!=='home',hash+' → '+token)
-   if(entry.side)assert.equal(parsed.steps?.[0]?.side??parsed.side,entry.side,hash)
+   if(entry.side)assert.equal(parsed.steps?.[parsed.index]?.side??parsed.side??(parsed.kind==='show'?'L':undefined),entry.side,hash)
    if(token===hash)counts.complete++
    else counts.fallback++
    counts.newToOld++
@@ -84,7 +85,7 @@ async function check(receiver,hash,index){
  const {dir,build,parse}=receiver
  const v=Number(build.version.slice(0,3))
  const hasHolds=v>3.8||build.version.startsWith('3.8.1')
- const allowed=isolated.includes(hash)?v>=4.1:feet.includes(hash)||chains.includes(hash)?v>=4:
+ const allowed=isolated.includes(hash)||wrists.includes(hash)?v>=4.1:feet.includes(hash)||chains.includes(hash)?v>=4:
    motions.includes(hash)?v>=3.9:frozen.includes(hash)?hasHolds:added.includes(hash)?v>=3.8:true
  const target=receive(hash,build.version,allowed)
  const scene=parse(target)
@@ -102,6 +103,11 @@ async function check(receiver,hash,index){
      assert.equal(await page.inputValue('#projectSeek'),hash.split('/').at(-1))
      assert.equal(await page.getAttribute('#projectSound','aria-pressed'),'false')
      assert.equal(await page.innerText('#projectPause'),'继续')
+   }else if(scene.kind==='show'){
+     assert(wrists.includes(hash)&&scene.extra.includes('hands'))
+     await page.waitForSelector('#projectSeek')
+     assert.match(await page.innerText('#projectTitle'),/腕后/)
+     assert.equal(await page.inputValue('#projectSeek'),'840')
    }else if(scene.kind==='route'){
      await page.waitForSelector('#content .heroRow')
      assert.match(await page.textContent('#content .heroRow'),/列缺/)

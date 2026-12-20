@@ -16,6 +16,10 @@ test('所有复核链接能解析回已登记目标，左右分开、正中单�
    }
  }
  assert.deepEqual(seen,new Set(catalog.keys()))
+ for(const side of ['L','R']){
+   assert.equal(inspectionFor(prefix+'clip/fork/LU.hands/'+side,digest).key.hands,true)
+   assert.equal(inspectionFor(prefix+'clip/fork/LU/'+side,digest).key.hands,undefined)
+ }
  for(const r of Object.values(channels)){
    const marks=sceneLinks('route/'+r.id,catalog).slice(1)
    assert.equal(marks.length,r.points.length*(r.midline?1:2))

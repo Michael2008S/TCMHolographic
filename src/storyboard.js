@@ -40,7 +40,7 @@ export function title(step){
  const detail=detailFor(step)
  if(detail)return (detail.solo?'单独看':'原位 · ')+detail.label
  if(pair)return (kind==='recap'?'回顾 · ':'关系 · ')+pair.ref.label+' '+id
- if(kind==='fork')return side+'腕后 · 拇指与食指'
+ if(kind==='fork')return side+'腕后 · 拇指与食指'+(step.hands?' · 手骨参照':'')
  if(kind==='point')return '定位'+side+nodes.get(id).name
  if(kind==='route')return side+channels[id].name+(channels[id].organ?'联动':'循行')
  return (kind==='slice'?'剖面 · ':'观察 · ')+names[id]
@@ -102,13 +102,13 @@ export function storyboard(raw,context){
 
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
-export function cues({kind,id,axis,side,view}){
+export function cues({kind,id,axis,side,view,hands}){
  if(kind==='chain')return channelFor({kind,id}).cues
  if(kind==='frame')return frameShot({kind,id}).cues
  if(kind==='part'||timeFor({kind,id}))return topicCues({kind,id,view})
  if(['detail','solo'].includes(kind))return detailCues({kind,id,side})
  if(relationFor({kind,id}))return relationCues({kind,id})
- if(kind==='fork')return [[0,'先看'+position(side)+'腕部。金色实线代表肺经主线。'],[.22,'顺着金色光点，主线走向拇指。'],[.5,'回到腕后，看青色虚线。支脉由这里分出，走向食指。'],[.85,'两条线画的是传统循行记载，末端位置仅为示意。']]
+ if(kind==='fork')return [[0,'先看'+position(side)+'腕部。'+(hands?'手骨只作位置参照。':'')+'金色实线代表肺经主线。'],[.22,'顺着金色光点，主线走向拇指。'],[.5,'回到腕后，看青色虚线。支脉由这里分出，走向食指。'],[.85,'两条线画的是传统循行记载，末端位置仅为示意。']]
  if(kind==='route'){
    const r=channels[id]
    return [[0,position(side)+r.name+'，从图中的'+r.points[0].name+'看起。'],[.27,r.summary],[.8,'沿体表标记看向'+r.points.at(-1).name+'。']]

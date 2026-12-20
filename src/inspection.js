@@ -2,6 +2,7 @@
 // text fields, model requests, storage changes, microphone or playback commands.
 import {topics} from './observationTopics.js'
 import {lessons as rings} from './ringLessons.js'
+import {shotId} from './wristShot.js'
 import {availableShots} from './shotOptions.js'
 import {title} from './storyboard.js'
 import {channels} from './routes.js'
@@ -31,7 +32,7 @@ export function sceneCatalog(){
    if(lateral&&!s.side)continue
    for(const axis of s.kind==='slice'?['x','y','z']:[null]){
      const step=axis?{...s,axis}:s
-     const token=['clip',s.kind,s.id,s.side||axis].filter(Boolean).join('/')
+     const token=['clip',s.kind,shotId(s),s.side||axis].filter(Boolean).join('/')
      add(token,title(s)+(axis?' · '+axis:''),'clip',step,{t:s.kind==='fork'?.84:.5})
    }
  }

@@ -1,4 +1,5 @@
 import {channelFor} from './channelLessons.js'
+import {publicStep} from './wristShot.js'
 import {frameShot} from './frameShots.js'
 import {frameFor} from './teachingFrames.js'
 import {qiSource,qiNote} from './qiDirections.js'
@@ -23,7 +24,7 @@ import {readings,readingLink} from './readings.js'
 
 export {anatomyCredit}
 export function publicShot(s){
- if(s.steps)return s.steps[s.index]
+ if(s.steps)return publicStep(s.steps[s.index],s.extra)
  if(s.kind==='hand')return {kind:s.time>=21?'fork':'route',id:'LU'}
  if(s.kind==='lesson'&&s.id==='branch'||s.kind==='reading'&&s.reading.key==='LU-fork')return {kind:'fork',id:'LU'}
  if(s.kind==='route')return s.point==null?{kind:'route',id:s.id}:{kind:'point',id:channels[s.id].points[s.point].id}
@@ -57,7 +58,7 @@ export function knowledge(s){
  const shot=publicShot(s),time=timeFor(shot),detail=detailFor(shot)
  const motion=frameShot(shot)
  if(motion)return item('定格讲解',motion.label,motion.cues[0][1]+motion.note,[motion.frame.source.label,motion.frame.source.url])
- if(shot?.kind==='fork')return item('原典对读','《灵枢·经脉》腕后双线','金色主线到拇指，青色支脉从腕后到食指。',citation(s))
+ if(shot?.kind==='fork')return item('原典对读','《灵枢·经脉》腕后双线','金色主线到拇指，青色支脉从腕后到食指。'+(shot.hands?'手骨仅作位置参照。':''),citation(s))
  if(s.steps&&time)return knowledge({...time,label:s.label})
  if(s.steps&&detail)return item('精细观察',detail.label,partHint(detail.study,detail.part),citation(s))
  const courseShot=channelFor(shot)

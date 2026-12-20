@@ -5,7 +5,7 @@ import {fromStep,validatePack} from '../src/extensionPacks.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
 test('中英目录检索命中同一镜头，长标题和镜头绑定可以存回扩展包',()=>{
  const template=samples.find(p=>p.kind==='story')
- assert.equal(creatorIndex().length,2222)
+ assert.equal(creatorIndex().length,2225)
  for(const row of creatorIndex()){
    const step=row.step
    for(const lang of ['en','zh-Hant','zh-CN']){

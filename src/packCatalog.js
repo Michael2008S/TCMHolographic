@@ -4,7 +4,8 @@ import {traditionalText} from './chineseScript.js'
 // V1's requires field denotes the pack format's base version. All the 3.x
 // readers match that literal. Compute the actual catalogue requirement from
 // validated keys instead of trusting a claim in the imported file.
-function introduced({kind,id,side}){
+function introduced({kind,id,side,hands}){
+ if(kind==='fork'&&hands)return '4.1'
  if(kind==='chain'||/^(detail|solo)$/.test(kind)&&id.startsWith('ankle.'))return '4.0'
  if(kind==='frame')return id.endsWith('.solo')?'4.1':'3.9'
  if(kind==='detail'||kind==='solo'){

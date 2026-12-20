@@ -105,6 +105,7 @@ export function setupMedia({lens,getItem,getTarget,policy,series}){
      holder.append(row)
    }
    busy(false)
+   return shots
  }
  all.onclick=()=>{
    const checks=choose.querySelectorAll('input'),on=selected().length!==checks.length

@@ -3,6 +3,7 @@ import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 import {structureNames} from './atlasNames.js'
 import {channelFor} from './channelLessons.js'
+import {seriesSteps} from './wristShot.js'
 import {frameShot} from './frameShots.js'
 import {frameGroups,selectedFrame,frameFor,framePose} from './teachingFrames.js'
 import {atlasFact,greeting,guard,topicText} from './chatKnowledge.js'
@@ -580,7 +581,8 @@ function sync(reframe=false){
   const follow=autoTissue&&point!==null&&card.action==='route'&&visual
   const scope=follow&&pointLayers(visual.anchor(point,side).position)
   const effective=scope?{...layers,xray:{...levels('骨骼肌肉'),scope},overlay:null}:layers
-  visual?.update(card.action,point,side,effective,reframe)
+  const display=layers.forkHands?{...effective,extra:[...new Set([...(effective.extra||[]),'hands'])]}:effective
+  visual?.update(card.action,point,side,display,reframe)
 }
 function head(title,sub){
   const i=card.topic<0?4:card.topic
@@ -785,7 +787,7 @@ function seek(value,align=false){
 function go(key,idx=null,s='L',q='',frame=true){
   networkReturn=layers.networkLabels=null
   if(!directing&&showcase.active)showcase.stop()
-  layers.extra=null;layers.fork=false;layers.forkTime=null
+  layers.extra=null;layers.forkHands=false;layers.fork=false;layers.forkTime=null
   layers.slice=layers.plate=null
   $('linkFocus').hidden=true
   walks.leave()
@@ -1522,7 +1524,7 @@ const showcase=projector({
        showContent();sync(true)
      }else if(kind==='fork'){
        go('LU',null,step.side)
-       layers.fork=true;layers.forkTime=0;sync()
+       layers.fork=true;layers.forkTime=0;layers.forkHands=!!step.hands;sync()
        visual.wrist()
      }else if(kind==='route'){
        go(id,null,step.side)
@@ -1557,7 +1559,7 @@ const showcase=projector({
  leave(){
    intro.close()
    const wrist=layers.forkTime!=null
-   layers.extra=null;layers.fork=false;layers.forkTime=null;sync(wrist)
+   layers.extra=null;layers.forkHands=false;layers.fork=false;layers.forkTime=null;sync(wrist)
    $('atlas').removeAttribute('aria-busy')
    focusViewer(false)
    if(layers.slice)paintAnatomy()
@@ -1873,7 +1875,7 @@ function displayShared(s,quiet=false){
 const sharing=setupSharing({
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),
   series:{
-    steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?showcase.snapshot().steps:[],
+    steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?seriesSteps(showcase.snapshot(),layers.extra):[],
     begin(){
       if(renderingSeries||!showcase.paused||!$('turnPanel').hidden)throw Error('请先结束插问并暂停讲解。')
       renderingSeries=true
@@ -1881,7 +1883,13 @@ const sharing=setupSharing({
       return {
         ready:()=>visual.captureReady(),
         remember(){before={plan:showcase.snapshot(),view:visual.view(),layers:snapshotLayers(layers),extra:layers.extra,pose:{...visual.pose(),paused:$('pulse').getAttribute('aria-pressed')==='false'}}},
-        jump:i=>showcase.jump(i),position:t=>showcase.preview(t),lens:(w,h)=>visual.lens(w,h),
+        jump(i){
+          showcase.jump(i)
+          if(i===before.plan.index&&before.plan.steps[i].kind==='fork'&&before.extra?.includes('hands')){
+            layers.forkHands=true;sync()
+          }
+        },
+        position:t=>showcase.preview(t),lens:(w,h)=>visual.lens(w,h),
         restore(){
           try{
             if(!before||!showcase.active)return

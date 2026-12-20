@@ -15,7 +15,7 @@ test('从公开编号重建全部目录分镜，不带私人编排和进度',()=
    assert.equal(shots.shotKey(step),key)
    assert.deepEqual(storySteps({data:{scenes:[fromStep(step)]}}),[step])
    assert.equal(step.seconds,8)
-   assert(Object.keys(step).every(k=>['kind','id','side','view','axis','seconds'].includes(k)))
+   assert(Object.keys(step).every(k=>['kind','id','side','view','axis','seconds','hands'].includes(k)))
  }
  for(const shot of frameShots){
    const [id,focus,frame]=shot.id.split('.')

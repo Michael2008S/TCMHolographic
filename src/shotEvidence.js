@@ -1,3 +1,4 @@
+import {shotId} from './wristShot.js'
 import {activeLanguage} from './studyLanguages.js'
 import {channelFor} from './channelLessons.js'
 import {frameShot} from './frameShots.js'
@@ -17,7 +18,7 @@ import atlas from '../data/atlas.json' with {type:'json'}
 import base from '../data/anatomy.json' with {type:'json'}
 
 const groups={...base.groups,...atlas.groups}
-export const shotReviewKey=s=>'shot/'+s.kind+'/'+s.id+(s.kind==='slice'?'/'+(s.axis||'z'):'')
+export const shotReviewKey=s=>'shot/'+s.kind+'/'+shotId(s)+(s.kind==='slice'?'/'+(s.axis||'z'):'')
 export const anatomyURL='https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html'
 export const anatomyCredit=['BodyParts3D · 配准模型',anatomyURL]
 // The surface model remains visible even when the primary reference only

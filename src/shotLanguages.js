@@ -88,8 +88,8 @@ function englishShot(s){
     lines:[(solo?'Focus on ':'Gold highlights ')+name+'. Grouped under '+studyText(part.group,'en')+'.',solo?'Rotate the model to compare this part from different angles.':studyText(partHint(study,part),'en')],
     note:'Source meshes grouped for study. Alignment pending review.'}
  }
- if(kind==='fork')return {title:place+'Wrist · Two paths',lines:[
-   'Look at the wrist. The gold line represents the main Lung channel.',
+ if(kind==='fork')return {title:place+'Wrist · Two paths'+(s.hands?' · Hand bones':''),lines:[
+   (s.hands?'The hand bones are a reference. ':'Look at the wrist. ')+'The gold line represents the main Lung channel.',
    'Follow the gold marker toward the thumb.',
    'Return to the wrist. The teal branch leads to the index finger.',
    'These paths illustrate the traditional account. The endpoints are approximate.'

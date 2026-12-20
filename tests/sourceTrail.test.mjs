@@ -33,7 +33,7 @@ test('腕后双线沿用唯一摘句定位、镜头编号与手部模型，手�
  const [step]=proofForEdges(['R03','R04','R05'])
  for(const part of ['hand/2350','hand/2100','lesson/branch','reading/LU-fork/plain','shot/fork/LU/R/500','show/lung-two-fingers/2/840/hands']){
    const copy=cardCopy('#scene/1/'+part)
-   assert.equal(copy.review,'shot/fork/LU')
+   assert.equal(copy.review,part.endsWith('/hands')?'shot/fork/LU.hands':'shot/fork/LU')
    assert.equal(copy.source[1],url)
    assert.match(copy.brief,/灵枢·经脉.*84/)
    assert.match(copy.note,/主线.*拇指.*支脉.*食指/)

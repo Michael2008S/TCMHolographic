@@ -1,4 +1,5 @@
 import {parseScene} from './shareLink.js'
+import {publicStep,withHandBones} from './wristShot.js'
 import {phaseStep} from './frameShots.js'
 import {frameFor} from './teachingFrames.js'
 import {studyText,activeLanguage} from './studyLanguages.js'
@@ -13,7 +14,7 @@ import {checkedPlan,shotKey} from './shotOptions.js'
 // parser. Only the discrete catalogue controls have a storyboard equivalent.
 function target(s){
  if(!s||s.xray||s.family||s.linkOnly)return
- if(s.kind==='show'||s.kind==='shot')return s.steps[s.index]
+ if(s.kind==='show'||s.kind==='shot')return publicStep(s.steps[s.index],s.extra)
  if(s.kind==='image'&&s.symbol==='qi'&&s.frame)return {kind:'frame',id:'qi.'+s.frame}
  if(s.kind==='study'){
    const id=s.id+'.'+s.focus
@@ -38,7 +39,7 @@ export function creatorClip(hash){
 
 // A reduced scene is a different editing action, never an implicit fallback.
 // Only drop a valid frame from a detail link with a matching structure shot.
-export function creatorChoice(hash,lang=activeLanguage()){
+export function creatorChoice(hash,lang=activeLanguage(),useHands){
  const s=parseScene(hash)
  if(!s)return null
  const exact=checked(s)
@@ -52,12 +53,15 @@ export function creatorChoice(hash,lang=activeLanguage()){
  }else if(s.kind==='study'&&s.solo&&s.frame){
    notes.push(en?'Keep the held phase and isolated view.':'保留当前定格和单独观察。')
  }
- if(s.extra?.length)notes.push(s.extra.includes('hands')?
-   (en?'The hand bones overlay will be omitted.':'创作中会省略叠加的手骨。'):
-   (en?'Extra layers will be omitted.':'创作中会省略额外图层。'))
+ const keep=clip.kind==='fork'&&(useHands??!!clip.hands)
+ if(keep)notes.push(en?'Use hand bones as a reference.':'保留手骨作位置参照。')
+ const omitted=(s.extra||[]).filter(id=>!keep||id!=='hands')
+ if(!keep&&clip.hands)omitted.push('hands')
+ if(omitted.includes('hands'))notes.push(en?'The hand bones overlay will be omitted.':'创作中会省略叠加的手骨。')
+ if(omitted.some(id=>id!=='hands'))notes.push(en?'Extra layers will be omitted.':'创作中会省略额外图层。')
  if(s.slice||clip.kind==='slice')notes.push(en?'Slices start at the preset depth.':'剖面从预设深度开始。')
  if(s.t>0)notes.push(en?'Playback starts at the beginning of this shot.':'从当前镜头的开头播放。')
  const translate=t=>lang==='zh-Hant'?traditionalText(t):t
- return {clip,structureOnly,notice:translate(notes.join(en?' ':'')),
+ return {clip:withHandBones(clip,keep),structureOnly,notice:translate(notes.join(en?' ':'')),
    action:translate(structureOnly?(en?'Edit structure only':'仅用结构创作'):(en?'Use this shot':'用原镜头创作'))}
 }

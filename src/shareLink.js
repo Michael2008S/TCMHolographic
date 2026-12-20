@@ -5,6 +5,7 @@ import {limbFor} from './limbs.js'
 import {levels} from './transparency.js'
 import {readings} from './readings.js'
 import {checkedPlan,shotKey} from './shotOptions.js'
+import {publicStep,shotId} from './wristShot.js'
 import {title} from './storyboard.js'
 import {publicPart,publicTarget} from './publicScene.js'
 import {themes} from './themes.js'
@@ -124,8 +125,9 @@ function pack(s){
      }))
      if(theme)return ['show',theme.id,index,millis(t),extra?.join(',')||'-'].join('/')
      // A private conversation may compose several scenes. Share this shot alone.
-     const {kind,id,view,axis,side}=steps[index]
-     return ['shot',kind,id,view||axis||side||'auto',millis(t)].join('/')
+     const step=publicStep(steps[index],extra)
+     const {kind,view,axis,side}=step
+     return ['shot',kind,shotId(step),view||axis||side||'auto',millis(t)].join('/')
    }
  }
 }

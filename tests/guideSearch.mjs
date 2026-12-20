@@ -18,7 +18,7 @@ await preview(async({p,tap,wait,ask,shot})=>{
  await tap('#projectStop')
  await find('右側腕後兩條線')
  await tap('#shareScene')
- assert.match(await p.inputValue('#sceneURL'),/shot\/fork\/LU\/R\/840$/)
+ assert.match(await p.inputValue('#sceneURL'),/shot\/fork\/LU\.hands\/R\/840$/)
  await tap('#closeShare')
  await tap('#projectStop')
  await find('右腳踝')
