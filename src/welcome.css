@@ -12,7 +12,16 @@
 #discover .regions button{padding:10px 6px;gap:6px}
 #expertTopics{margin-top:8px;gap:3px 9px}
 #expertTopics button{min-height:40px;color:#c0d1dc;justify-content:space-between;border-bottom:1px solid var(--line)}
-#discover #resumeVisit{margin:9px 0 0}
+#discover #resumeVisit{margin:8px 0;min-height:46px;background:var(--amber);color:#292116;border-color:transparent;font-weight:600}
+#discover #resumeVisit:hover{background:#ffe5b9}
+#resumeVisit:not([hidden])~.entryActions #beginWalk{background:#17383c;color:var(--jade);border-color:#326260}
+#resumeVisit:not([hidden])~.entryActions #beginWalk:hover{background:#245052}
+.home .welcome:has(#resumeVisit:not([hidden]))>p{display:none}
+@media(max-width:1159px),(max-height:694px){
+ .home .welcome:has(#resumeVisit:not([hidden]))>:is(h2,small){display:none}
+ #discover #resumeVisit{margin-top:0}
+ #resumeVisit:not([hidden])~.entryActions{margin-top:6px}
+}
 .miniDemos{margin:6px 0 2px;border-bottom:1px solid var(--line)}
 .miniDemos button{font-size:13px;min-height:44px;color:#c5d7db;white-space:nowrap}
 .miniDemos svg{color:var(--amber)}
@@ -74,6 +83,7 @@
  }
  @media(max-height:620px){
   .home #viewer{height:clamp(310px,calc(100svh - 190px),392px)}
+  .home:has(#resumeVisit:not([hidden])) #viewer{height:clamp(300px,calc(100svh - 235px),376px)}
   .home .welcome h2{display:none}
   .entryActions{margin-top:0}
  }
@@ -149,8 +159,9 @@ body.easyView #surface{inset:0}
  #easyView .easyTools button{font-size:14px;padding-inline:6px}
 }
 
-.observationEntry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
-.observationEntry button{flex:1;justify-content:center;min-height:38px;padding:4px;color:var(--jade);font-size:14px;border-radius:12px;border:1px solid var(--line)}
-.observationEntry #openObservation{grid-column:1/-1}
+.observationEntry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.observationEntry button{justify-content:center;min-height:44px;padding:4px;color:var(--jade);font-size:14px;border-radius:12px;border:1px solid transparent}
+.observationEntry button+button{position:relative}
+.observationEntry button+button:before{content:"";position:absolute;inset:25% auto 25% -4px;border-left:1px solid var(--line)}
 .observationEntry button:hover{border-color:currentColor}
 body.observing #discover .welcome{visibility:hidden;pointer-events:none}

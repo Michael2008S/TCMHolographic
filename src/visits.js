@@ -192,7 +192,11 @@ export function describe(s,entries){
    }
    case 'reading':return ['古籍',readings.find(v=>v.key===s.reading.key).line,({original:'原文',plain:'白话',sketch:'图解'})[s.reading.tab]]
    case 'clock':return ['时辰',moment(s.minute).item.label+' · '+channels[s.path.id].name,minuteText(s.minute)]
-   case 'route':return ['经络',channels[s.path.id].name,percent(s.path.time)]
+   case 'route':{
+     const {id,point,side,time}=s.path,route=channels[id]
+     const where=side==='M'?'':side==='R'?'右侧':'左侧'
+     return point===null?['经络',route.name,percent(time)]:['穴位',where+route.points[point].name+' · '+route.name,percent(time)]
+   }
    case 'lab':return ['沙盘',lessons[s.lab.primary].title,percent(s.lab.time)]
    default:{
      const style=s.layers.xray?.symbol
