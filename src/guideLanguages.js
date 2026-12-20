@@ -49,6 +49,7 @@ export const guideLabels=[
  ['极简科普','Simple','極簡科普'],['拖动旋转 · 模型与讲解待复核','Drag to turn · Pending review · Chinese audio','拖動旋轉 · 模型與講解待複核'],['仅字幕','Captions only','僅字幕'],
  ['语音输入','Dictate','語音輸入'],['停止听写','Stop dictation','停止聽寫'],['清除上下文','Clear chat','清除上下文'],
  ['提问','Ask','提問'],['展开对话','Expand','展開對話'],['回到画面','Compact','回到畫面'],
+ ['撤销','Undo','撤銷'],['重做','Redo','重做'],['本次编辑 · 不改动已保存草稿','This session · Saved draft unchanged','本次編輯 · 不改動已儲存草稿'],
  ['关讲解','Mute','關講解'],['完成','Done','完成'],['逐镜讲稿与出处','Transcript and sources','逐鏡講稿與出處'],
  ['插问','Ask','插問'],['听写','Dictate','聽寫'],['发送','Send','傳送'],['查看依据','Sources','檢視依據'],['当前镜头进度','Scene progress','目前鏡頭進度'],
  ['分享这一幕','Share this scene','分享這一幕'],['复制链接','Copy link','複製連結'],['系统分享','Share…','系統分享'],['生成海报','Poster','產生海報'],

@@ -1,3 +1,4 @@
+import {draftHistory} from './draftHistory.js'
 import {storyboard,title} from './storyboard.js'
 import {availableShots,shotKey} from './shotOptions.js'
 import {renderShots} from './shotEvidence.js'
@@ -37,6 +38,7 @@ export function setupCreator({dialog,play,extensions}){
      draft=JSON.parse(JSON.stringify(item))
      draft.id=slug()
    }
+   const history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="goExtensions">扩展管理</button></div>
     <p>选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。</p>
@@ -47,6 +49,7 @@ export function setupCreator({dialog,play,extensions}){
      <label>资料说明<input id="workSource" maxlength="210" required></label><label>编排许可<select id="workLicense"></select></label>
     </div>
     <div class="makerRow"><input id="workFilter" type="search" placeholder="搜镜头或编号" aria-label="搜镜头" maxlength="32"><select id="workSelect" aria-label="镜头目录"></select><button id="workAdd">添加镜头</button></div>
+    <div class="makerTools"><button id="workUndo">撤销</button><button id="workRedo">重做</button><small>本次编辑 · 不改动已保存草稿</small></div>
     <section id="workScenes"></section>
     <small id="workCount"></small>
     <details id="workReferences"><summary>逐镜预览讲稿与出处</summary><div></div></details>
@@ -73,7 +76,10 @@ export function setupCreator({dialog,play,extensions}){
      select.replaceChildren(...list.map(s=>new Option(title(s)+' · '+s.id,shotKey(s))))
      $('workAdd').disabled=!list.length||draft.data.scenes.length>=6
    }
-   function changed(){
+   function changed(edit){
+     history.record(draft,edit)
+     $('workUndo').disabled=!history.canUndo
+     $('workRedo').disabled=!history.canRedo
      $('workConsent').checked=false
      $('workStatus').textContent=''
      const items=draft.data.scenes
@@ -83,6 +89,11 @@ export function setupCreator({dialog,play,extensions}){
    }
    function references(){
      renderShots($('workReferences').querySelector('div'),storySteps(draft))
+   }
+   function editable(field,update){
+     let edit
+     field.onfocus=()=>{edit=Symbol()}
+     field.oninput=()=>{update(field.value.trim());changed(field.tagName==='INPUT'?edit:null)}
    }
    function draw(){
      const host=$('workScenes')
@@ -112,7 +123,7 @@ export function setupCreator({dialog,play,extensions}){
        note.placeholder='作者补充 · 仅以待审字幕展示（可选）'
        note.maxLength=100;note.setAttribute('aria-label','第 '+(i+1)+' 镜作者补充')
        note.value=s.note||''
-       note.oninput=()=>{if(note.value.trim())s.note=note.value.trim();else delete s.note;changed()}
+       editable(note,text=>{if(text)s.note=text;else delete s.note})
        row.append(controls,note);host.append(row)
      }
      changed()
@@ -120,10 +131,12 @@ export function setupCreator({dialog,play,extensions}){
    function load(){
      for(const [key,id] of metadata){
        $(id).value=draft[key]
-       $(id).oninput=()=>{draft[key]=$(id).value.trim();changed()}
+       editable($(id),text=>{draft[key]=text})
      }
      draw()
    }
+   $('workUndo').onclick=()=>{draft=history.undo();load()}
+   $('workRedo').onclick=()=>{draft=history.redo();load()}
    $('workFilter').oninput=filter
    $('workReferences').ontoggle=()=>{if($('workReferences').open)references()}
    $('workAdd').onclick=()=>{
