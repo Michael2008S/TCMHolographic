@@ -134,3 +134,6 @@
 #detail #workCapture #workAppend{border-color:var(--jade);color:var(--jade)}
 
 #detail #creatorPage #workCompatibility,#detail #packsPage .packCompatibility{color:var(--amber);margin-block:6px;line-height:1.55;font-size:13px}
+
+#creatorPage .makerLanguage{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:5px 12px}
+#creatorPage .makerLanguage select{max-width:100%}

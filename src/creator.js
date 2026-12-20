@@ -65,6 +65,7 @@ export function setupCreator({dialog,play,extensions}){
     <details id="workReferences"><summary>逐镜预览讲稿与出处</summary><div></div></details>
     <div class="makerTools"><button id="workPlay">预览分镜</button><button id="workSave">保存草稿</button><button id="workLoad">打开草稿</button><button id="workDiscard">删除草稿</button></div>
     <p>保存将覆盖此浏览器的一份本机草稿。只在导出时填写希望公开的署名与说明。作者文字不会由语音朗读，也不会写入普通分享链接。</p>
+    <label class="makerLanguage">讲义语言<select id="workLanguage"><option value="zh-CN">简体中文</option><option value="zh-Hant">繁體中文 ＋ 原文</option><option value="en">English ＋ 原文</option></select></label>
     <label class="makerConfirm"><input id="workConsent" type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
     <p>扩展包可在另一台设备的「扩展管理」中导入。讲义可离线阅读或打印，内含每一镜的公开图谱入口。</p>
@@ -222,10 +223,12 @@ export function setupCreator({dialog,play,extensions}){
    function publish(sheet){
      validatePack(draft)
      if(!$('workConsent').checked)throw Error('请先确认编排的分发许可。')
-     if(sheet)downloadText(draft.id+'.html',storySheet(draft),'text/html')
+     if(sheet)downloadText(draft.id+'.html',storySheet(draft,$('workLanguage').value),'text/html')
      else downloadText(draft.id+'.json',JSON.stringify(draft,null,2))
      message('已生成本机文件，没有上传或发布。')
    }
+   $('workLanguage').value=['en','zh-Hant'].includes(activeLanguage())?activeLanguage():'zh-CN'
+   $('workLanguage').onchange=()=>{$('workConsent').checked=false}
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))
    $('goExtensions').onclick=extensions

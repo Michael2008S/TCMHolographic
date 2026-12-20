@@ -1,3 +1,4 @@
+import {readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
@@ -45,6 +46,28 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  assert.equal(await p.inputValue('#workAuthor'),'林')
  assert.equal(await p.inputValue('#workTitle'),'A bilingual tour')
  assert.equal(await p.inputValue('[data-order="2"] input'),'作者文字 · keep as typed')
+ await p.selectOption('#workLanguage','en')
+ await tap('#workConsent')
+ const pending=p.waitForEvent('download')
+ await tap('#workSheet')
+ const html=await readFile(await (await pending).path(),'utf8')
+ assert.match(html,/html lang="en"/)
+ assert.match(html,/作者文字 · keep as typed/)
+ assert.match(html,/Mitral valve · Ejection/)
+ assert.match(html,/房室瓣关/)
+ assert.match(html,/3\.8 fallback/)
+ await writeFile('.work/next/handout-'+Number(phone)+'.html',html)
+ const note=await p.context().browser().newPage({offline:true,viewport:p.viewportSize()}),requests=[]
+ try{
+   note.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())})
+   await note.setContent(html)
+   await note.emulateMedia({media:'print'})
+   assert.equal(await note.locator('article blockquote').count(),6)
+   assert.deepEqual(requests,[])
+   await note.emulateMedia({media:'screen'})
+   assert(await note.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+   await note.screenshot({path:'.work/next/handout-preview-'+Number(phone)+'.png'})
+ }finally{await note.close()}
  await change('en')
  await tap('#workPlay')
  await tap('#projectNext')

@@ -49,6 +49,7 @@ export const guideLabels=[
  ['极简科普','Simple','極簡科普'],['拖动旋转 · 模型与讲解待复核','Drag to turn · Pending review · Chinese audio','拖動旋轉 · 模型與講解待複核'],['仅字幕','Captions only','僅字幕'],
  ['语音输入','Dictate','語音輸入'],['停止听写','Stop dictation','停止聽寫'],['清除上下文','Clear chat','清除上下文'],
  ['提问','Ask','提問'],['展开对话','Expand','展開對話'],['回到画面','Compact','回到畫面'],
+ ['讲义语言','Handout language','講義語言'],
  ['1 – 6 镜 · 本机创作','1–6 shots · Local editor','1 – 6 鏡 · 本機創作'],
  ['生成初稿','Draft tour','生成初稿'],['删除草稿','Delete draft','刪除草稿'],['逐镜预览讲稿与出处','Check scripts and sources','逐鏡預覽講稿與出處'],
  ['选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。','Pick and order your shots or draft a tour with one command. Each shot lasts 4 to 20 seconds and includes its sources.','選鏡、調整觀看順序，或用一句話生成初稿。每鏡 4 至 20 秒，資料依據隨鏡頭自動附上。'],

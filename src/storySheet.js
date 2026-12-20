@@ -1,33 +1,57 @@
-import {catalogHint} from './packCatalog.js'
+import {catalogHint,shotMinimum} from './packCatalog.js'
+import {shotKey} from './shotOptions.js'
 import {usesZa,zaNotice} from './zaParts.js'
 import {storySteps,validatePack} from './extensionPacks.js'
-import {title,cues} from './storyboard.js'
+import {displayShot} from './storyboard.js'
 import {shotEvidence,shotReviewKey} from './shotEvidence.js'
 import {describeShare} from './shareLink.js'
-import {shareTarget} from './shareTarget.js'
+import {shareTarget,receiverPolicy} from './shareTarget.js'
+import {traditionalText} from './chineseScript.js'
+
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-export function storySheet(p){
+const lines=copy=>escape(copy.cues.map(c=>c[1]).join(' '))
+const anchor=(url,text)=>`<a href="${escape(url)}" rel="noreferrer">${escape(text)} ↗</a>`
+export function storySheet(p,language='zh-CN'){
  validatePack(p)
  if(p.kind!=='story')throw Error('不是分镜包')
+ const lang=['en','zh-Hant'].includes(language)?language:'zh-CN'
+ const say=(cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
  const steps=storySteps(p)
  const content=steps.map((s,i)=>{
    const scene=p.data.scenes[i]
    const link=describeShare({kind:'projection',plan:{steps,index:i,t:0,extra:[]}})
-   const target=link&&shareTarget(link.hash)
-   const refs=shotEvidence(s).map(r=>`<li>${escape(r.type)} · ${escape(r.label)}${r.url?` <a href="${escape(r.url)}" rel="noreferrer">资料 ↗</a>`:''}</li>`).join('')
-   return `<article><small>第 ${i+1} 镜 · ${s.seconds} 秒 · ${escape(shotReviewKey(s))}</small><h2>${escape(title(s))}</h2>
-     <p>${escape(cues(s).map(c=>c[1]).join(' '))}</p>
-     ${scene.note?`<aside>作者补充 · ${escape(scene.note)}</aside>`:''}
-     <ul>${refs}</ul>${link?`<a rel="noreferrer" href="${escape(target.url)}">${escape(target.caption)} ↗</a><p>同版图谱可粘贴镜头编号　<code>${escape(link.hash)}</code></p>`:''}</article>`
+   const copy=displayShot(s,lang)
+   const original=displayShot(s,'zh-CN')
+   const refs=shotEvidence(s).map(r=>{
+     const url=r.url&&/^https:\/\//.test(r.url)?anchor(r.url,say('资料','Source')):''
+     return `<li><span lang="zh-CN">${escape(r.type)} · ${escape(r.label)}</span> ${url}</li>`
+   }).join('')
+   let links=''
+   if(link){
+     const target=shareTarget(link.hash)
+     const alternate=shareTarget(link.hash,receiverPolicy('','v38'))
+     const note=alternate.withoutFrame?say('3.8 兼容 · 无定格','3.8 fallback · no held phase'):s.kind==='chain'?say('3.8 兼容 · 仅关系图','3.8 fallback · graph only'):say('3.8 兼容 · 仅部位','3.8 fallback · region only')
+     const open=anchor(target.url,say(target.caption,'Open in atlas '+shotMinimum(shotKey(s))+' or later'))
+     links=`<nav>${open}${alternate.reduced?' · '+anchor(alternate.url,note):''}</nav>
+       <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`
+   }
+   const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
+   return `<article><small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
+     <p>${lines(copy)}</p><p class="limit">${escape(copy.note)}</p>
+     ${lang==='zh-CN'?'':`<blockquote lang="zh-CN"><b>原文 · ${escape(original.title)}</b><p>${lines(original)}</p>${escape(original.note)}</blockquote>`}
+     ${scene.note?`<aside>${say('作者补充','Author note')} · ${escape(scene.note)}</aside>`:''}
+     <ul>${refs}</ul>${links}</article>`
  }).join('')
- return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
- <title>${escape(p.title)} · 观络讲义</title>
- <style>body{background:#f9f7ef;color:#1b3837;font:17px/1.8 system-ui;margin:auto;padding:5vw;max-width:760px;overflow-wrap:anywhere}h1,h2{font-family:serif;line-height:1.4}article{margin:2em 0;padding-top:1em;border-top:1px solid #9ebcb6;break-inside:avoid}a{color:#00605a}ul{padding-left:1.4em;font-size:.86em;color:#405c57}aside{background:#ecead8;padding:1em}small{color:#87482e}@media print{body{font-size:11pt;background:white}a{color:inherit}}</style>
- <header><small>观络　/　作者编排 · 待专业复核</small><h1>${escape(p.title)}</h1>
- <p>${escape(p.author)} · 编排许可 ${escape(p.license)} · ${escape(p.version)}<br>${escape(p.source)}</p>
- <p>${escape(catalogHint(p))}</p>
- <p>仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。</p></header>
- ${content}<footer>内置资料与作者编排分别遵循原许可。模型采用 BodyParts3D © The Database Center for Life Science · CC BY 4.0。${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}外链需联网，讲义本身可离线阅读。</footer></html>`
+ return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+ <title>${escape(p.title)} · ${say('观络讲义','Guanluo handout')}</title>
+ <style>body{background:#f9f7ef;color:#1b3837;font:17px/1.8 system-ui;margin:auto;padding:5vw;max-width:760px;overflow-wrap:anywhere}h1,h2{font-family:serif;line-height:1.4}article{margin:2em 0;padding-top:1em;border-top:1px solid #9ebcb6}a{color:#00605a}ul{padding-left:1.4em;font-size:.86em;color:#405c57}aside{background:#ecead8;padding:1em}small,.limit{color:#87482e}blockquote{border-left:3px solid #5d8f86;margin:1em 0;padding-left:1em;font-size:.92em}blockquote p{margin:.4em 0}code{font-size:.9em}nav,aside,blockquote,li{break-inside:avoid}@media print{body{font-size:11pt;background:white}a{color:inherit}h2,small{break-after:avoid}article{break-before:page}header+article{break-before:auto}}</style>
+ <header><small>${say('观络　/　作者编排 · 待专业复核','Guanluo · Author sequence and translations pending professional review')}</small><h1>${escape(p.title)}</h1>
+ <p>${escape(p.author)} · ${say('编排许可','Sequence license')} ${escape(p.license)} · ${escape(p.version)}<br>${escape(p.source)}</p>
+ <p>${escape(catalogHint(p,lang))}</p>
+ <p>${say('仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。','For learning only. Model positions and motion are illustrative. Author notes are separate from the atlas transcript. Do not use this handout for diagnosis, treatment or procedures.')}</p></header>
+ ${content}<footer>${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}
+ ${say('外链需联网，讲义本身可离线阅读。','Read offline. External links require a connection.')}</footer></html>`
 }
 export function downloadText(name,text,type='application/json'){
  const link=document.createElement('a')
