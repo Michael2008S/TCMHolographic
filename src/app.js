@@ -1866,6 +1866,7 @@ function displayShared(s,quiet=false){
   if(!quiet)toast('已打开 · '+s.label)
 }
 const sharing=setupSharing({
+  compose:hash=>creator.open(null,hash),
   series:{
     steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?showcase.snapshot().steps:[],
     begin(){

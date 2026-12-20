@@ -128,3 +128,7 @@
  #creatorPage #workSelect{flex-basis:62%}
  :root[lang=en] .welcome .homeChoices{flex-wrap:wrap;gap:6px}
 }
+
+#workCapture{padding:12px 14px;margin-top:10px;border:1px solid #4c8a83;background:#30645629;border-radius:14px;overflow-wrap:anywhere}
+#workCapture strong{color:var(--amber)}
+#detail #workCapture #workAppend{border-color:var(--jade);color:var(--jade)}

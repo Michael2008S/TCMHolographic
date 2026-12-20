@@ -1,5 +1,7 @@
+import {creatorClip} from './creatorClip.js'
+import {activeLanguage,studyText} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
-import {storyboard,title} from './storyboard.js'
+import {storyboard,title,displayShot} from './storyboard.js'
 import {availableShots,shotKey} from './shotOptions.js'
 import {renderShots} from './shotEvidence.js'
 import {licenses,validatePack,parsePack,fromStep,storySteps} from './extensionPacks.js'
@@ -32,7 +34,8 @@ export function playPack(pack,play){
 }
 export function setupCreator({dialog,play,extensions}){
  let draft=fresh()
- function launch(item){
+ function launch(item,hash){
+   const clip=creatorClip(hash)
    if(item){
      if(validatePack(item).kind!=='story')return
      draft=JSON.parse(JSON.stringify(item))
@@ -41,6 +44,10 @@ export function setupCreator({dialog,play,extensions}){
    const history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="goExtensions">扩展管理</button></div>
+    <section id="workCapture" hidden>
+     <strong></strong><p></p>
+     <div class="makerTools"><button id="workStart">以此新建</button><button id="workAppend">追加到末尾</button></div>
+    </section>
     <p>选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。</p>
     <div class="makerRow"><input id="workPrompt" autocomplete="off" aria-label="编排提示" placeholder="用一分钟讲解心脏" maxlength="120"><button id="workGenerate">生成初稿</button></div>
     <div id="workStatus" role="status"></div>
@@ -78,6 +85,7 @@ export function setupCreator({dialog,play,extensions}){
    }
    function changed(edit){
      history.record(draft,edit)
+     $('workAppend').disabled=draft.data.scenes.length>=6
      $('workUndo').disabled=!history.canUndo
      $('workRedo').disabled=!history.canRedo
      $('workConsent').checked=false
@@ -134,6 +142,27 @@ export function setupCreator({dialog,play,extensions}){
        editable($(id),text=>{draft[key]=text})
      }
      draw()
+   }
+   if(clip){
+     const box=$('workCapture')
+     const say=(cn,en)=>activeLanguage()==='en'?en:studyText(cn)
+     const name=displayShot(clip).title
+     box.hidden=false
+     box.querySelector('strong').textContent=say('原镜头 · ','Original shot · ')+name
+     box.querySelector('p').textContent=say('取自完整场景，每镜从头播放。只带入目录镜头与所列侧别、方向或动作，省略私有文字、视角缩放、播放进度、切面深度与额外图层。新建后可撤销。','Uses the full scene. Only the listed shot, side, orientation or phase will be added. Private text, zoom, playback position, cut depth and extra layers stay out. You can undo starting a new draft.')
+     function apply(start){
+       if(!start&&draft.data.scenes.length>=6)return
+       if(start){
+         draft=fresh()
+         draft.title=name.replace(/[<>&]/g,' ').slice(0,50).trim()
+         draft.data.scenes=[]
+       }
+       draft.data.scenes.push(fromStep(clip))
+       load()
+       message(say('已加入原镜头。草稿仍需手动保存。','Added. Save the draft to keep it on this device.'))
+     }
+     $('workStart').onclick=()=>apply(true)
+     $('workAppend').onclick=()=>apply(false)
    }
    $('workUndo').onclick=()=>{draft=history.undo();load()}
    $('workRedo').onclick=()=>{draft=history.redo();load()}

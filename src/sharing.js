@@ -1,3 +1,4 @@
+import {creatorClip} from './creatorClip.js'
 import {setupMedia} from './sceneMedia.js'
 import {describeShare,parseScene,readSharedText} from './shareLink.js'
 import {receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
@@ -5,7 +6,7 @@ import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens,series}){
+export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  let item,target
@@ -40,6 +41,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    media.chooseSeries(!scene&&item&&!item.linkOnly)
    const nested=!!document.querySelector('dialog[open]')
    $('importScene').hidden=nested
+   $('shareCreator').hidden=nested||!compose||!creatorClip(item?.hash)
    $('sceneMedia').hidden=!!item?.linkOnly
    $('outgoingScene').hidden=!item
    $('importScene').open=!item
@@ -58,6 +60,12 @@ export function setupSharing({capture,pause,apply,toast,lens,series}){
    modal.scrollTop=0
  }
  $('shareScene').onclick=()=>open()
+ $('shareCreator').onclick=()=>{
+   if($('shareCreator').hidden||!item||!creatorClip(item.hash))return
+   const hash=item.hash
+   modal.close()
+   compose(hash)
+ }
  $('closeShare').onclick=()=>modal.close()
  modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';$('exactScene').value='';item=target=null})
  $('copyScene').onclick=async()=>{
