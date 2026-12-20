@@ -101,3 +101,7 @@ GUANLUO_STAGE_APP=release/darwin-arm64/mac-arm64/观络.app/Contents/MacOS/观�
 ## 便携包文档
 
 用 `python3 tools/preview.py --offline --output release/check-preview` 从已提交版本在独立目录生成源码包和便携包。离线模式需要已有 npm 缓存。默认只检查并打包 ZIP。加上 `--installers` 会同时验证并收录已构建的 Windows x64 EXE 和 Mac ARM64 PKG。安装包从默认 release 目录取用。两个 ZIP 内不得有密钥或个人缓存，便携包所含 Markdown 的本地目标必须全部存在，开发工作流链接指向制作该包时的源码提交。
+
+### 4.0.1 随包版本
+
+仓库 README 和桌面指南引用最近核对过的发布回执。运行 `python3 tools/preview.py --offline --output release/check-preview` 从指定提交生成 ZIP 时，归档里的两份说明改用本包版本、构建号、预期文件名和对应 GitHub 发布页。未发布时该页可能还不可用。源码包中 `docs/published-preview.json` 带有 `scope` 为 `archive` 的标记，拒绝用于附件验真或同步发布状态。完整文件的 SHA-256 只写在包外。打包工具会重新打开两份 ZIP，检查图谱、说明、源码版本和平台文件名，不修改当前工作区的发布记录。

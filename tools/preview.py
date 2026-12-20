@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
-from portable import add_guides, check_guides
+from portable import add_guides, check_guides, write_source, check_bundle
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
@@ -42,8 +42,9 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
     stage = Path(scratch)
     source = stage / (prefix + '-source.zip')
     portable = stage / (prefix + '-portable.zip')
-    git('archive', '--format=zip', '--prefix=guanluo/', '-o', str(source), revision)
-    with zipfile.ZipFile(source) as archive:
+    pristine = stage / 'tracked.zip'
+    git('archive', '--format=zip', '--prefix=guanluo/', '-o', str(pristine), revision)
+    with zipfile.ZipFile(pristine) as archive:
         archive.extractall(stage)
     project = stage / 'guanluo'
     subprocess.run([npm, 'ci', '--ignore-scripts', '--no-audit', '--no-fund'] +
@@ -53,17 +54,18 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
     html = project / 'dist/index.html'
     info = '观络 待审预览 ' + version + '\nGit ' + revision + '\nHTML SHA256 ' + digest(html) + '\n'
     print(info)
-    with zipfile.ZipFile(source, 'a', zipfile.ZIP_DEFLATED) as archive:
-        archive.write(html, 'guanluo/dist/index.html')
-        archive.writestr('guanluo/BUILD.txt', info)
+    updates = json.loads(subprocess.check_output(
+        ['node', str(root / 'tools/archive-docs.mjs'), revision], cwd=project))
+    write_source(pristine, source, updates, html, info)
     with zipfile.ZipFile(portable, 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.write(html, '打开观络.html')
-        add_guides(archive, project, revision)
+        add_guides(archive, project, revision, updates)
         archive.writestr('版本.txt', info)
     for path in [source, portable]:
         with zipfile.ZipFile(path) as archive:
             if path == portable:
                 check_guides(archive)
+            check_bundle(archive, path == source, updates, version, revision, info, digest(html))
             if archive.testzip() is not None:
                 raise ValueError('Bad ZIP checksum')
             for name in archive.namelist():

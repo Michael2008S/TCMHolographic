@@ -10,7 +10,28 @@ import record from '../docs/published-preview.json' with {type:'json'}
 const remote='https://github.com/Michael2008S/TCMHolographic/releases'
 const titles=['Windows x64 EXE','Apple 芯片 Mac PKG','便携版 ZIP','源码 ZIP']
 const suffixes=['win-x64-setup.exe','mac-arm64.pkg','portable.zip','source.zip']
-export function downloadSection({version,tag,build,commit,preview,installers}){
+// The build cannot know its own ZIP checksum. An archive record names the
+// expected files, but cannot be used as a publication receipt.
+export function archiveRecord(version,build,commit){
+ if(![version,build,commit].every(v=>typeof v==='string')||!/^\d+\.\d+\.\d+-preview\.\d+$/.test(version)||!/^[a-f0-9]{10}$/.test(build)||!/^[a-f0-9]{40}$/.test(commit))throw Error('归档版本或构建号无效')
+ return {scope:'archive',version,tag:'v'+version,build,commit,preview:true,
+   files:suffixes.map(s=>'GuanLuo-'+version+'-'+s)}
+}
+export function archiveSection(manifest){
+ const {version,build,commit}=manifest
+ const expected=archiveRecord(version,build,commit)
+ if(Object.keys(manifest).length!==Object.keys(expected).length||Object.entries(expected).some(([k,v])=>JSON.stringify(manifest[k])!==JSON.stringify(v)))throw Error('归档文件名或版本不一致')
+ const {tag,files}=expected
+ return [
+   '<!-- published-preview -->',
+   '**本包待审预览 '+tag+'**　构建 `'+build+'`　[本版发布页与 SHA-256，公开后可用]('+remote+'/tag/'+tag+')',
+   '',...files.map((name,i)=>'- '+titles[i]+'　`'+name+'`'),'',
+   '这里只列出本版的文件名。发布状态与实际附件以发布页为准，请在安装前核对包外的 SHA256SUMS.txt。',
+   '<!-- /published-preview -->'
+ ].join('\n')
+}
+export function downloadSection({version,tag,build,commit,preview,installers,scope}){
+ if(scope!==undefined||!Array.isArray(installers))throw Error('需要已发布的附件清单')
  if(!/^\d+\.\d+\.\d+-preview\.\d+$/.test(version)||tag!=='v'+version||preview!==true||
     !/^[a-f0-9]{10}$/.test(build)||!/^[a-f0-9]{40}$/.test(commit)||installers.length!==suffixes.length)throw Error('预览清单不完整')
  const links=suffixes.map((end,i)=>{
@@ -36,7 +57,10 @@ export async function verifyAssets(dir,manifest=record){
  }
 }
 export async function checkDocs(sync=false){
- const block=downloadSection(record)
+ const bundled=record.scope==='archive'
+ if(sync&&bundled)throw Error('归档清单不能用于同步下载入口')
+ if(bundled&&JSON.parse(await readFile('package.json','utf8')).version!==record.version)throw Error('归档与源码版本不一致')
+ const block=bundled?archiveSection(record):downloadSection(record)
  const pattern=/<!-- published-preview -->[\s\S]*?<!-- \/published-preview -->/g
  for(const path of ['README.md','docs/desktop.md']){
    const doc=await readFile(path,'utf8')
@@ -51,5 +75,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(option&&option!=='--sync'||dir==='--sync')throw Error('用法 node tools/downloads.mjs [附件目录 [--sync]]')
  if(dir)await verifyAssets(dir)
  await checkDocs(option==='--sync')
- console.log('下载入口与预览清单一致',record.tag,dir?'文件校验通过':'')
+ console.log(record.scope==='archive'?'归档说明与本包版本一致':'下载入口与预览清单一致',record.tag,dir?'文件校验通过':'')
 }
