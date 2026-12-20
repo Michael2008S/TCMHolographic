@@ -11,6 +11,8 @@ test('桌面和便携服务从入口收集模型、分镜、图谱及子进程�
     assert.ok(files.includes(file),file)
  }
  for(const file of files)assert.doesNotMatch(file,/\.env|\.work|\.gguf|build\.mjs|shell\.html|\.bin|\.pem|(^|\/)\.\.\//)
+ assert(files.includes('src/studyCycle.js'),'定格问答需要纯数据的节律判断')
+ assert(!files.includes('src/studyMotion.js'),'桌面服务不应加载三维形变模块')
  assert(!files.includes('src/passages.js'),'本机服务仅读取气道目录，不应依赖浏览器 Three.js')
  assert.equal(files.length,new Set(files).size)
 })

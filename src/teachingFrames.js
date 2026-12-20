@@ -2,7 +2,7 @@
 // Only explicitly supported stills have identifiers. Camera coordinates,
 // animation clocks, speech and personal notes never become URL fields.
 import {studyPieces} from './detailAtlas.js'
-import {studyRhythm,breathingSource} from './studyMotion.js'
+import {studyRhythm,breathingSource} from './studyCycle.js'
 import {valveFrames,valveSource} from './valveCycle.js'
 import {directions,qiStage,qiSource} from './qiDirections.js'
 

@@ -12,6 +12,14 @@ export async function serviceInputs(){
    bundle:true,platform:'node',format:'esm',packages:'external',
    outdir:resolve('.work/dependency-scan'),metafile:true,write:false
  })
+ // All third-party modules must either ship with the staged service or be
+ // explicit optional local engines. The browser's dependencies are absent.
+ const external=new Set(['ws','node-llama-cpp','sherpa-onnx-node'])
+ for(const [name,input] of Object.entries(metafile.inputs)){
+   for(const dep of input.imports)if(dep.external&&!dep.path.startsWith('node:')&&!external.has(dep.path)){
+     throw Error('服务依赖未配置打包方式 '+name+' → '+dep.path)
+   }
+ }
  const files=Object.keys(metafile.inputs).sort()
  for(const file of files)if(!/^(?:tools|speech|runtime|src|data)\/[\w-]+\.(?:m?js|json)$/.test(file)){
    throw Error('请核对服务依赖 '+file)
