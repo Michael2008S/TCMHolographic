@@ -3,7 +3,8 @@ import {mountBodyRings} from './bodyRings.js'
 import {manageObservation} from './observationPrivacy.js'
 import {weekKey as key,checkedWeeks} from './observationArchive.js'
 import {archiveKey,decode,localDay,shift} from './ringRecords.js'
-import {describeShare,parseScene,publicAtlas} from './shareLink.js'
+import {describeShare,parseScene} from './shareLink.js'
+import {receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
 import {blockedDemo} from './navigation.js'
 import css from './observation.css'
 import {drawQr} from './localQr.js'
@@ -176,16 +177,33 @@ host.addEventListener('keydown',e=>{
 let yes=0,no=0,correct=0,attempts=0,answered=false
 function votes(){const el=root.querySelector('#votes');if(el)el.textContent='可以 '+yes+' 次 · 还不清楚 '+no+' 次。首次作答正确 '+correct+' / '+attempts+' 轮。'}
 function share(){
- const url=publicAtlas+describeShare(publicTopic()).hash
+ const hash=describeShare(publicTopic()).hash
  page='share'
- show('分享科普',`<h2>${topics[topic].name}</h2><canvas></canvas><p>仅分享公开问题、三维讲解和资料。答题、打卡、身体记录和私人提问均不分享。扫码需体验站已更新，离线可复制到同版本图谱。</p><input id="topicURL" readonly aria-label="公开问题链接" value="${url}"><nav>${btn('copy','复制链接')}<a href="${url}" target="_blank" rel="noreferrer">打开公开场景</a>${btn('result','返回')}</nav>`)
- drawQr(panel.querySelector('canvas'),url)
+ show('分享科普',`<h2>${topics[topic].name}</h2><label>接收端　<select id="topicReceiver"></select></label><p id="topicScope" role="status"></p><canvas aria-label="公开场景二维码"></canvas><input id="topicURL" readonly aria-label="公开场景链接"><nav>${btn('copy','复制链接')}<a target="_blank" rel="noreferrer">打开公开场景</a>${btn('result','返回')}</nav><details id="topicOriginal"><summary>保留完整问题与讲解</summary>在同版图谱的「分享」中粘贴编号。<input readonly aria-label="完整问题编号"></details><p>仅分享公开内容。答题、打卡、身体记录和私人提问均不分享。</p>`)
+ const select=root.getElementById('topicReceiver'),qr=panel.querySelector('canvas')
+ const original=root.getElementById('topicOriginal'),scope=root.getElementById('topicScope')
+ receiverOptions(select)
+ select.onchange=()=>{
+   const target=shareTarget(hash,receiverPolicy(location.href,select.value))
+   root.getElementById('topicURL').value=target.url
+   original.hidden=!target.reduced
+   original.open=false
+   original.querySelector('input').value=hash
+   panel.querySelector('nav a').href=target.url
+   panel.querySelector('[data-do=copy]').textContent='复制链接'
+   scope.textContent=target.caption+'。'+(target.reduced?'不带问题与讲解，可切换至完整场景。':
+     select.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':'旧站可能无法识别，请先确认接收版本。')
+   qr.hidden=false
+   try{drawQr(qr,target.url)}catch{qr.hidden=true;scope.textContent+='二维码不可用，可复制链接。'}
+ }
+ select.onchange()
 }
 function ask(){hide();$('openPocket').click()}
 launch.onclick=()=>({home,week,result,share,present,source}[page]())
 async function copy(){
  const input=root.getElementById('topicURL')
- try{await navigator.clipboard.writeText(input.value);if(input.isConnected)panel.querySelector('[data-do=copy]').textContent='已复制'}
+ const link=input.value
+ try{await navigator.clipboard.writeText(link);if(input.isConnected&&input.value===link)panel.querySelector('[data-do=copy]').textContent='已复制'}
  catch{input.focus();input.select()}
 }
 root.addEventListener('click',e=>{

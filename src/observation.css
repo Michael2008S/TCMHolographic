@@ -34,7 +34,10 @@ aside{border-radius:13px;background:#fff1;padding:11px 13px;margin:11px 0}
 article{border-top:1px solid #659b9655;margin-top:14px;padding-top:12px}
 article b{color:var(--gold)}
 article a{color:var(--mint);background:none;font-size:13px;overflow-wrap:anywhere}
-#topicURL{width:100%;padding:9px;border:1px solid #659b9675;color:inherit;background:#09191c;border-radius:10px;font-size:16px}
+#topicReceiver{max-width:100%;font-size:16px}
+#topicScope{color:var(--gold)}
+#topicOriginal{margin-top:10px}
+#topicURL,#topicOriginal input{width:100%;padding:9px;border:1px solid #659b9675;color:inherit;background:#09191c;border-radius:10px;font-size:16px}
 #quiz summary{line-height:1.8;font-size:15px;padding:5px 0}
 #quizAnswer{color:var(--gold)}
 canvas{width:154px;display:block;margin:10px auto}

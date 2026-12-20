@@ -53,6 +53,15 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
    await doIt('start');await doIt('rate1')
    await doIt('topic'+i)
    await doIt('share')
+   const compatible=await el('#topicURL').inputValue()
+   assert.equal(new URL(compatible).hash,'#scene/1/'+t.scene)
+   assert.equal(await el('section nav a').getAttribute('href'),compatible)
+   assert.match(await el('#topicScope').innerText(),/不带问题与讲解/)
+   await el('#topicOriginal summary').click()
+   assert.equal(await el('#topicOriginal input').inputValue(),'#scene/1/observe/'+t.id)
+   if(i===0)await shot('observe-receiver-'+Number(phone))
+   await el('#topicReceiver').selectOption('exact')
+   assert(await el('#topicOriginal').isHidden())
    const hash=new URL(await el('#topicURL').inputValue()).hash
    assert.equal(hash,'#scene/1/observe/'+t.id)
    if(i===0){
