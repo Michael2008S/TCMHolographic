@@ -2,7 +2,8 @@ import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
-import {blockedDemo,spoken,sidedTarget} from './navigation.js'
+import {sidedTarget,wristLines} from './navigation.js'
+import {lessonRequest} from './lessonLanguage.js'
 
 // Generate shots solely from the same catalog on disk as the player. The
 // speaker's question never becomes a title, cue, link or model instruction.
@@ -17,10 +18,6 @@ for(const [id,names] of Object.entries({
  lungs:'肺 肺部 肺轮廓 气道',heart:'心 心脏 心脏和心跳',liver:'肝 肝脏',spleen:'脾 脾脏',
  digestive:'胃 食管与胃 胃部',gall:'胆 胆囊',small:'小肠',colon:'大肠',kidneys:'双肾 肾 肾脏',bladder:'膀胱'
 }))for(const name of names.split(' '))catalog.set(name,{kind:'organ',id})
-const time={半分钟:30,一分钟:60,两分钟:120,二分钟:120,三分钟:180,三十秒:30,六十秒:60,九十秒:90}
-function seconds(raw){
- return time[raw]??(raw?parseInt(raw)*(raw.endsWith('分钟')?60:1):60)
-}
 function subject(text,state){
  if(/^(这里|这个|这一幕|当前画面|选中的结构|它)$/.test(text)){
    const p=state?.path
@@ -62,30 +59,36 @@ function script({kind,id,route,side}){
  }
  return [path,...landmarks,...(shape?[organ('front'),slice('z')]:[path,point(r.points[1])])]
 }
+function wristScript(target,n,state){
+ const side=target.side||(state?.path?.id==='LU'&&state.path.side)||state?.anatomy?.closeSide||'L'
+ const fork={kind:'fork',id:'LU',side}
+ const point=id=>({kind:'point',id,side})
+ return [fork,{kind:'route',id:'LU',side},point('LU7'),point('LU10'),point('LU11')].slice(0,n-1).concat(fork)
+}
+function compareWrists(text,state){
+ const words=text.split(/与|和|及|跟/)
+ if(words.length!==2||!words.every(w=>/^(?:人体)?[左右]/.test(w)))return
+ const parts=words.map(word=>detailTarget(word,state))
+ if(parts.every(p=>p?.study==='wrist')&&parts[0].side!==parts[1].side)return parts
+}
 export function lecturePlan(raw,state){
- if(typeof raw!=='string'||raw.length>120||blockedDemo(spoken(raw)))return []
- let q=spoken(raw)
- const duration=q.match(/(?:半|[一二两三123])分钟|(?:三十|六十|九十|\d{2,3})秒/)
- const total=seconds(duration?.[0])
- if(total<20||total>180)return []
- if(duration)q=q.replace(duration[0],'').replace(/^用/,'').replace(/的$/,'')
- const make=q.match(/^(?:制作|做|编排|生成|来|播放|设计|创建)?(?:一个|一段|一节|一份)?(?:关于|有关|以)?(.+?)(?:为主题)?(?:的)?(?:三维|3d|科普|三维科普)?(?:讲解|导览|短课|小课|解说|讲解动画)$/)
- const tell=q.match(/^(?:生成|做|播放)?(?:一个|一段)?(?:三维|3d|科普)?(?:带我了解|带我认识|带我理解|带我探索|讲解一下|讲解|介绍一下|讲讲|介绍|说说|带我看)(?:一下)?(.+)$/)
- const relation=/(?:的|有|有什么|之间的)?(?:表里|相生|相克)?(?:关系|关联|联系)$/
- if(!make&&!tell)return []
- const subjectText=(make?.[1]||tell?.[1]).replace(/^的?(?:关于|有关)?/,'')
- const linked=relation.test(subjectText)
- const text=subjectText.replace(relation,'').replace(/(?:的区别|的走向|的路线|的循行|的结构)$/,'')
+ const request=lessonRequest(raw)
+ if(!request)return []
+ const {text,total,linked,specific,explicit}=request
  const timePage=!linked&&timeTarget(text,state)
  const detail=!linked&&detailTarget(text,state)
+ const wrist=!linked&&wristLines(text)
+ const paired=!linked&&compareWrists(text,state)
  const n=Math.min(6,Math.floor(total/5))
- if(!make&&!duration&&!linked&&!timePage&&!detail&&!sidedTarget(text)&&!/三维|3d|科普|带我了解|带我认识|带我理解|带我探索/.test(q))return []
- const single=timePage||detail||!linked&&subject(text,state)
- const part=!single&&!linked&&partTarget(text,state)
- const parts=single||part?[single||part]:text.split(/与|和|及|跟/).map(word=>subject(word,state))
+ if(!explicit&&!linked&&!timePage&&!detail&&!wrist&&!paired&&!sidedTarget(text))return []
+ const single=timePage||detail||wrist||!linked&&subject(text,state)
+ const part=!single&&!paired&&!linked&&partTarget(text,state)
+ const parts=paired||(single||part?[single||part]:text.split(/与|和|及|跟/).map(word=>subject(word,state)))
  if(parts.length>2||parts.some(p=>!p))return []
  let list
- if(linked)list=pairScript(parts,n,subjectText.match(/表里|相生|相克/)?.[0])
+ if(linked)list=pairScript(parts,n,specific)
+ else if(wrist)list=wristScript(wrist,n,state)
+ else if(paired)list=paired.flatMap(p=>detailScript(p).slice(0,3))
  else if(timePage)list=topicScript(timePage,n)
  else if(detail)list=detailScript(detail)
  else if(part)list=partScript(part)

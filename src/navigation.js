@@ -51,7 +51,14 @@ export function displaySubjects(raw){
  const matches=terms.map(t=>subjects.get(t)||sidedTarget(t))
  return terms.length<=6&&matches.every(Boolean)?matches:[]
 }
+// The names on the home screen and in a spoken request refer to the same
+// illustrated branch. A complete match keeps unrelated health questions out.
+export function wristLines(text){
+ const match=text.replace(/^(?:演示|看看|播放|展示|讲讲|对比)/,'').match(/^(?:(?:手太阴)?肺经的?)?(?:人体)?([左右])?(?:侧|边)?的?(?:手?腕(?:后|部)?(?:上|处)?的?(?:这|那)?(?:两条线|两条经线|两根手指|双线|主线和支脉|分支|支脉)|肺经的?(?:腕后)?(?:分支|支脉|双线|两条线|两根手指))$/)
+ if(match)return {side:match[1]?(match[1]==='右'?'R':'L'):undefined}
+}
 export function forkIntent(raw){
+ if(wristLines(spoken(raw)))return true
  return /^(?:演示|看看|播放|展示|讲讲|对比)?(?:一条)?(?:手太阴)?肺经(?:的?(?:腕后)?支脉(?:走向|到哪里|走向哪里)?|的?主线和支脉|(?:为何|为什么|怎么)(?:会)?(?:分开|分成两条(?:线)?|有两条(?:线)?|画到两(?:个手)?指|走到两(?:个手)?指|连到两(?:个手)?指))$/.test(spoken(raw))
 }
 export function displayText(raw){

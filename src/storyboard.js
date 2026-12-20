@@ -5,7 +5,7 @@ import {relationFor,relationCues} from './relationShots.js'
 import {lecturePlan} from './lecture.js'
 import {channels,routeSide} from './routes.js'
 import {nodes} from './graph.js'
-import {displayText,blockedDemo,routeIntent,displaySubjects,forkIntent} from './navigation.js'
+import {displayText,blockedDemo,routeIntent,displaySubjects,forkIntent,wristLines,spoken} from './navigation.js'
 
 const routes=Object.values(channels)
 const organs={肺:'lungs',心:'heart',肝:'liver',脾:'spleen',胃:'digestive',胆:'gall',小肠:'small',大肠:'colon',肾:'kidneys',膀胱:'bladder'}
@@ -40,12 +40,16 @@ export function title(step){
 }
 export function storyboard(raw,context){
  const q=displayText(raw)
- if(!q||blockedDemo(raw))return []
+ if(!q)return []
  const lecture=lecturePlan(raw)
  if(lecture.length)return lecture
+ if(blockedDemo(raw))return []
  if(/(?:关系|关联|联系)(?:的?(?:讲解|导览|短课))?$/.test(q))return []
  if(/^(?:用)?(?:\d+|[半一二两三])(?:秒|分钟)|(?:生成|编排|制作).*(?:讲解|解说|短课)/.test(q))return []
- if(forkIntent(q)||context?.fork)return [{kind:'route',id:'LU'},{kind:'fork',id:'LU',seconds:10}]
+ if(forkIntent(q)||context?.fork){
+   const side=wristLines(spoken(raw))?.side
+   return [{kind:'route',id:'LU'},{kind:'fork',id:'LU',seconds:10}].map(s=>side?{...s,side}:s)
+ }
  const explicit=/演示|展示|播放|看一看|看看|先看|查看|漫游|剖|切面|三维|动画|带我看|联动|怎么走/.test(q)
  const steps=[]
  let organ,cutNext=false
