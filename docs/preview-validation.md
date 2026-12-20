@@ -47,6 +47,13 @@ node tests/preview-suite.mjs
 
 ### 可选检查
 
+在有图形桌面与 Swift 编译器的 macOS 上，可以用系统 WebKit 再验一次同构建的离线包。第一次编译需要生成本机 SDK 缓存。脚本用独立的非持久窗口，以 390 × 664 打开本机文件。核对功能表、虚构试用统计、首批复核目录、G31 双结构、肩颈观察、右食指定位和《内经图》首帧选景与分享。这个步骤独立于 `npm run test:full`，不使用 Safari 用户档案。iOS、触摸和物理手机性能仍需真机确认。
+
+```sh
+npm run acceptance:bundle
+node tests/webkit.mjs
+```
+
 - 启动自己的 Mac 本机教师后，可运行 `PREVIEW_URL=http://127.0.0.1:4176/ node tests/turns.mjs`，按实际端口调整。支持 Mac 听写时，测试会在页面里模拟拒绝麦克风权限，验证画面仍暂停、选择的叠加图层仍保留、文字可继续。其他环境模拟浏览器本机识别。两种测试均不会采集声音。
 - `node tests/portable.mjs` 在系统临时目录创建服务并移除测试副本，不连接模型。`npm run build:service` 生成独立服务包，见[运行说明](portable.md)。
 - [本机教师与可选模型](projection.md)介绍图谱约束、Ollama 和 DeepSeek 验证范围。`npm run check:provider` 只看配置。自动化检查不会使用真实 DeepSeek 凭据。
