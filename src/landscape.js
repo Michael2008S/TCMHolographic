@@ -86,11 +86,13 @@ export function landscape({voice,capture,restore,save,share}){
    const item=stops[id-1]
    $('verseNote').innerHTML=id?`<small>${chapter(id)}</small><h3>${item[0]}</h3><blockquote>${item[1]}</blockquote><h4>图中寓意</h4><p>${item[2]}</p><details><summary>展开解读</summary><p>${item[3]}</p></details><h4>三维创作说明</h4><p>${production[id-1]}</p>`:'<h3>从阴阳水车看起</h3><p>点选画中景物，或在上方选择 15 · 阴阳水车。选择全卷可以回到远景。</p>'
    if(id&&read)narrate()
-   if(!viewer)return
+   if(ready)focusSelection()
+ }
+ function focusSelection(){
    const {controls,camera,world}=viewer
    const aim=id?new T.Vector3(...world.anchors[id]):new T.Vector3(0,8.17,0)
    held=null
-   tween={from:controls.target.clone(),aim,zoom:camera.zoom,to:item?.[5]||1,at:performance.now(),ms:820}
+   tween={from:controls.target.clone(),aim,zoom:camera.zoom,to:stops[id-1]?.[5]||1,at:performance.now(),ms:820}
  }
  function remaining(){
    return tween?T.MathUtils.clamp(tween.ms-(prev-tween.at),0,tween.ms):held?.ms||0
@@ -226,6 +228,9 @@ export function landscape({voice,capture,restore,save,share}){
    ready=false;$('landShare').disabled=$('landSave').disabled=true
    savedView=capture()
    const opening=!el.open
+   // The chooser is interactive before WebGL starts. Only defer the camera work.
+   select(saved?saved.id:spot,false)
+   const initialTicket=ticket
    el.showModal()
    if(opening)window.dispatchEvent(new Event('guanluo:neijing_open'))
    play(saved||paused?false:playing)
@@ -234,8 +239,8 @@ export function landscape({voice,capture,restore,save,share}){
        if(!el.open)return
        viewer??=init()
        viewer.wash=modalInk(viewer.renderer,true)
-       select(saved?saved.id:spot,false)
-       if(saved)resume(saved)
+       focusSelection()
+       if(saved&&ticket===initialTicket)resume(saved)
        ready=true;$('landShare').disabled=$('landSave').disabled=false
        prev=performance.now()
        draw(prev)

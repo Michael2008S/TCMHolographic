@@ -25,10 +25,28 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  const hand=await read('hand')
  await tap('#handTour #exit');await visit(hand)
  assert.equal(await p.inputValue('#handTour #bar'),'23.5')
- await tap('#handTour #exit');await tap('#journeys');await tap('[data-journey=land]')
- await p.selectOption('#scenery','15');await wait(1050)
+ await tap('#handTour #exit');await tap('#journeys')
+ const landReady=()=>p.waitForSelector('#scrollView[open] #landShare:enabled',{timeout:50000})
+ if(phone){
+   // Choose in the same turn as opening, before the first render can reset the view.
+   const early=await p.evaluate(()=>{
+     document.querySelector('[data-journey=land]').click()
+     const menu=document.getElementById('scenery')
+     menu.value='15'
+     menu.dispatchEvent(new Event('change',{bubbles:true}))
+     return document.getElementById('scrollView').open&&document.getElementById('landShare').disabled
+   })
+   assert(early)
+ }else{
+   await tap('[data-journey=land]');await landReady()
+   await p.selectOption('#scenery','15')
+ }
+ await landReady()
+ assert.equal(await p.inputValue('#scenery'),'15')
+ await wait(1050)
  await tap('#landShare');const land=await read('land')
- await tap('#leaveLand');await wait(220);await visit(land)
+ assert.equal(parseScene(land).index,15)
+ await tap('#leaveLand');await wait(220);await visit(land);await landReady()
  assert.equal(await p.inputValue('#scenery'),'15');assert.equal(await p.innerText('#landPlay'),'播放')
  await tap('#leaveLand');await tap('#journeys');await tap('[data-journey=inside]')
  await tap('[data-tube=aorta]');await p.locator('#tubeTime').fill('520');await tap('#shareTube')
