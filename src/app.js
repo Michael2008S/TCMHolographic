@@ -1060,6 +1060,23 @@ const conversation=sceneConversation({
   act(action){
     if(tutor.active)rememberRoute()
     guide.stop();setPlaying(false)
+    if(action.type==='hold'||action.type==='motionPlay'){
+      const target=action.go
+      if(target?.symbol==='qi')illustrate('qi')
+      else if(target?.study)openStudy(target.study,'L',target.focus)
+      if(action.type==='hold'){
+        const current=captureBody(true)
+        if(current)applyFrame(frameFor(current,action.id))
+      }else if(action.group==='qi'){
+        if(layers.xray?.symbol==='qi'&&!!layers.xray.moving!==action.play)$('symbolPlay').click()
+      }else{
+        const toggle=action.group==='air'?'airToggle':'beatToggle'
+        const pose=visual.pose()
+        if($('vitals').hidden||$(toggle).hidden)return
+        visual.restorePose({...pose,...(action.play?{[action.group==='air'?'breathing':'beating']:true}:{}),paused:!action.play})
+      }
+      return
+    }
     if(action.type==='topic')return walks.almanac.restore(action.target)
     if(action.type==='detail'){
       const p=layers.plate
@@ -1724,6 +1741,7 @@ function restoreVisit(s,fromConversation=false){
   }
   if(s.focus&&s.kind!=='projection'){focusViewer(true);$('toast').hidden=true}
   Object.assign(layers,s.layers)
+  if(fromConversation&&layers.xray)layers.xray.moving=false
   if(s.path){
     ;({point,side,speed,tour,loop}=s.path)
     $('speed').textContent=speed+'×'

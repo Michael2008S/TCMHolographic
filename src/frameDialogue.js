@@ -9,6 +9,8 @@ import {qiStage} from './qiDirections.js'
 const valve='二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣'
 const gate=new RegExp('^(?:现在|当前|图中|画面中)?(它|这个瓣膜|瓣膜|'+valve+')(?:现在|当前)?(?:是|在)?(?:开着还是关着|打开还是关闭|开还是关|关闭还是打开|开启还是关闭|开了|关了|打开了|关闭了|开着|关着|处于什么状态|是什么状态|什么状态)$')
 export function frameQuestion(q){
+ const command=frameCommand(q)
+ if(command)return command
  const which=q.match(gate)?.[1]
  if(which)return {op:'motion',group:'heart',valve:Object.hasOwn(valveSpecs,which)?which:null,gate:true}
  if(/^(?:当前|现在|此刻|图中|画面中)?(?:是|在|正在)?(?:吸气还是呼气|呼气还是吸气|吸气末还是呼气末|呼气末还是吸气末|吸气|呼气|呼吸的?哪个阶段|呼吸的?什么阶段)$/.test(q)||
@@ -54,9 +56,68 @@ export function frameReading(s,brief=false){
  return {group,name,paused,label:phase.label,ref:source,gate:!!spec,
    text:prefix+mark+phase.label+'阶段。'+state+explainPhase(phase.label)+'。开合为教学示意。'}
 }
+const namesByGroup={air:'呼吸',heart:'瓣膜',qi:'气机'}
+const byName=new Map(Object.values(frameGroups).flat().map(f=>[f.label,f]))
+const namedFrame=new RegExp('^(?:把|让|将)?(呼吸|胸廓|膈肌|心脏|瓣膜|气机|气机图例|它|'+valve+')?(?:动画|演示)?(?:定格到|定格在|定格|停在|暂停在|切换到|换到|切到|切至|看一下|看看|显示|转到)(吸气末|呼气末|充盈|射血|等容|升|降|出|入)(?:期|阶段|这一步)?$')
+const groupFor=name=>!name||name==='它'?'':name.startsWith('气机')?'qi':['呼吸','膈肌','胸廓'].includes(name)?'air':'heart'
+function frameCommand(q){
+ if(/^(?:看看|打开|显示|带我看|看一下|查看|切到|切换到)(?:气机图例|气机升降出入|气机意象|气机方向图)$/.test(q))return {op:'hold',id:'rise',target:'气机'}
+ const m=q.match(namedFrame)
+ if(m){
+   const [,target,label]=m,f=byName.get(label),group=groupFor(target)
+   if(group&&group!==f.group||f.group==='qi'&&!group&&/^(?:看看|显示|看一下)/.test(q))return null
+   return {op:'hold',id:f.id,target}
+ }
+ const step=q.match(/^(?:看看|换到|切换到|切到|看|转到|再看|定格到)?(上|下)一(?:帧|个动作|个相位|个定格|个方向)$/)
+ if(step)return {op:'hold',delta:step[1]==='上'?-1:1}
+ const play=q.match(/^(暂停|恢复|继续|播放|继续播放|重新播放)(呼吸|心跳|心动周期|瓣膜|气机|气机图例|当前)(?:的)?(?:演示|动画|联动|开合)?$/)
+ if(play)return {op:'motionPlay',group:play[2]==='当前'?'':groupFor(play[2]),play:play[1]!=='暂停'}
+ return null
+}
+function choices(group){
+ return frameGroups[group].map(f=>'定格到'+f.label)
+}
+export function frameControl(intent,s){
+ const r=frameReading(s)
+ const hints={air:'看看左肺上叶',heart:'看看二尖瓣',qi:'看看气机图例'}
+ const pick=group=>({text:'请先打开相应的精细观察或图例，再选择对应动作。',prompts:group?[hints[group]]:Object.values(hints)})
+ if(!s)return pick()
+ if(intent.op==='motionPlay'){
+   if(!r||intent.group&&r.group!==intent.group)return pick(intent.group)
+   const verb=intent.play?'继续播放':'暂停'
+   const done=intent.play?!r.paused&&!r.disabled:r.paused||r.disabled
+   return {text:r.name+' · '+(done?'已在所选状态。':'已'+verb+namesByGroup[r.group]+'演示。'),source:'仅调节图谱演示。',reference:r.ref,
+     action:done?null:{type:'motionPlay',play:intent.play,group:r.group},prompts:['现在是什么阶段','回到刚才']}
+ }
+ let f
+ if(intent.delta){
+   if(!r?.label)return pick()
+   const list=frameGroups[r.group]
+   const current=list.findIndex(v=>v.label===r.label)
+   // "Next" cycles through teaching buttons, not arbitrary video times.
+   f=current>=0?list[(current+intent.delta+list.length)%list.length]:list[r.label==='吸气'&&intent.delta>0||r.label==='呼气'&&intent.delta<0?1:0]
+ }else f=Object.values(frameGroups).flat().find(v=>v.id===intent.id)
+ if(!f)return pick()
+ const {target}=intent
+ let go
+ if(Object.hasOwn(valveSpecs,target)&&target!==r?.name){
+   const focus=studyPieces('cardiac').findIndex(p=>p.label===target)
+   go={study:'cardiac',focus}
+ }else if(target==='膈肌'||target==='胸廓'||target==='呼吸'&&r?.group!=='air'){
+   go={study:'cage',focus:studyPieces('cage').findIndex(p=>p.id==='diaphragm')}
+ }else if(f.group==='qi'&&groupFor(target)==='qi'&&r?.group!=='qi')go={symbol:'qi'}
+ if(!go&&r?.group!==f.group)return pick(f.group)
+ const name=go?.symbol?'气机图例':go?studyPieces(go.study)[go.focus].label:r.name
+ const again=!go&&r.paused&&r.label===f.label&&selectedFrame(s)?.id===f.id
+ const text=f.group==='qi'?'气机图例已停在「'+f.label+'」，'+f.tip+'。箭头表示传统概念的方向。':
+   '已将'+name+'定格在'+f.label+'。'+(f.group==='heart'?f.tip+'。':'可对照膈肌和胸廓的变化。')
+ return {text,reference:f.source,source:'本机图谱定格 · 示意动作待复核。',
+   action:again?null:{type:'hold',id:f.id,group:f.group,go},
+   prompts:['现在是什么阶段','下一帧','回到刚才']}
+}
 export function frameReply(intent,s){
  const r=frameReading(s)
- const prompts=group=>group==='heart'?['看看二尖瓣','看看主动脉瓣']:group==='air'?['看看左肺上叶','看看膈肌']:['看看左肺上叶','看看二尖瓣']
+ const prompts=group=>group==='heart'?['看看二尖瓣','看看主动脉瓣']:group==='air'?['看看左肺上叶','看看胸廓']:['看看左肺上叶','看看二尖瓣','看看气机图例']
  if(intent.op==='motionDirection'){
    if(r?.group!=='qi')return
    return {text:'你想看图中箭头的方向，还是镜头的朝向？',prompts:['图例指向哪个方向','镜头状态']}

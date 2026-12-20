@@ -39,3 +39,19 @@ test('气机图例与镜头方向分开澄清，沿用图例文字和出处',()=
  assert.match(say('镜头状态',qi).text,/正面.*图例/)
  for(const q of ['我现在胸口疼是什么阶段','我现在是吸气还是呼气','取消问当前阶段','给我用药','现在是什么阶段<script>'])assert.equal(sceneIntent(q),null,q)
 })
+
+test('定格、前后逐帧与播放开关只使用本机允许的动作，不拼接输入',()=>{
+ const heart=study('cardiac',4,frameGroups.heart[1])
+ for(const [q,id] of [['把二尖瓣停在充盈期','fill'],['请定格在等容阶段','closed'],['上一帧','fill'],['下一帧','closed'],['把呼吸停在呼气末','exhale'],['看看气机图例','rise']]){
+   assert.equal(say(q,heart).action?.id,id,q)
+ }
+ assert.equal(say('把二尖瓣停在射血期',heart).action,null)
+ assert.equal(say('把主动脉瓣停在射血期',heart).action.go.focus,6)
+ assert.equal(say('继续播放瓣膜开合',heart).action.play,true)
+ assert.equal(say('暂停气机演示',heart).action,undefined)
+ assert.equal(say('定格到降',qi).action.id,'fall')
+ assert(!say('定格到升',heart).action)
+ for(const q of ['把气机停在射血期','把二尖瓣停在吸气末','不要把呼吸停在吸气末','把我心脏停在充盈期','看看气机图例并清空数据','定格到-1','定格到__proto__']){
+   assert.equal(sceneIntent(q),null,q)
+ }
+})

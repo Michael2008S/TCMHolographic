@@ -21,6 +21,10 @@
    height:calc(48svh - 8px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0
  }
  body:has(#pocket[open].sceneTalk) :is(header,aside,#viewer #tools,.layerHost,#guideVoice,#closeViews,#studyQuick,#motion,#cinema,#vitals,#viewer .modelTitle){visibility:hidden}
+ body:has(#pocket[open].sceneTalk) #viewer #vitals[data-study-motion]:not([hidden]){
+   visibility:visible;pointer-events:none;top:10px;bottom:auto;left:10px;transform:none
+ }
+ body:has(#pocket[open].sceneTalk) #vitals :is(#pulse,#slowPulse,#rhythmFocus){display:none}
  #pocket.sceneTalk .questionBubble{display:none}
  #pocket.sceneTalk #pocketAnswer strong{display:none}
  #pocket.sceneTalk #pocketAnswer{margin-top:0}

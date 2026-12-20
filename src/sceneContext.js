@@ -1,4 +1,4 @@
-import {frameQuestion,frameReading,frameReply} from './frameDialogue.js'
+import {frameQuestion,frameReading,frameReply,frameControl} from './frameDialogue.js'
 import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
 import {resolveLesson} from './lecture.js'
@@ -88,6 +88,7 @@ function layerText(s){
 export function sceneReply(intent,s,spatial,anchor){
  const say=(text,source='',prompts=[],action=null,topic=null)=>({text,source,prompts,action,topic})
  const unclear=()=>say(clarify,'',['看看心脏','当前有哪些图层'])
+ if(intent.op==='hold'||intent.op==='motionPlay')return frameControl(intent,s)
  if(intent.op==='motion'||intent.op==='motionDirection'){
    const answer=frameReply(intent,s)
    if(answer)return answer
