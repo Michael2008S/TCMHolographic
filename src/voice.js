@@ -1,3 +1,4 @@
+import {dictationConfig,voiceMessage} from './dictationLanguage.js'
 import {local} from './models.js'
 import {macMic} from './macMic.js'
 import {neuralReader,speakers} from './neuralVoice.js'
@@ -41,12 +42,22 @@ export function initVoice({interrupt,toast}){
  const $=id=>document.getElementById(id)
  const synth=window.speechSynthesis,Speech=window.SpeechRecognition||window.webkitSpeechRecognition
  const mic=$('talk'),menu=$('speaker'),install=$('installSpeech')
- const mac=document.body.dataset.dictation==='mac'&&local()&&navigator.mediaDevices?.getUserMedia
- if(mac){
-   mic.title='Mac 本机听写，最多 20 秒。识别后确认发送'
+ const language=()=>document.documentElement.lang
+ const config=()=>dictationConfig(language(),document.body.dataset,local()&&navigator.mediaDevices?.getUserMedia)
+ let listeningLanguage=language()
+ function controls(){
+   if(listeningLanguage!==language()){
+     stopMic()
+     delete mic.dataset.command
+     listeningLanguage=language()
+   }
+   mic.title=voiceMessage(config().native?'Mac 本机听写，最多 20 秒。识别后确认发送':'本机语音输入',language())
    mic.setAttribute('aria-label',mic.title)
+   install.textContent=voiceMessage('安装听写包',language())
+   $('cancelMic').textContent=voiceMessage('取消听写',language())
  }
- const config={langs:['zh-CN'],processLocally:true}
+ document.addEventListener('guanluo:language',controls)
+ controls()
  const neural=neuralReader()
  let voices=[],recording=null,listenToken=0,ticket=0,timer,utterance=null,task=null
  let releaseAt=0
@@ -68,6 +79,7 @@ export function initVoice({interrupt,toast}){
  document.addEventListener('speechchange',load)
  synth?.addEventListener('voiceschanged',load)
  function status(text){
+   text=voiceMessage(text,language())
    if(mic.dataset.command){
      mic.dispatchEvent(new CustomEvent('commandStatus',{detail:text}))
      return
@@ -213,7 +225,7 @@ export function initVoice({interrupt,toast}){
    status('正在安装浏览器中文听写包…')
    const token=listenToken
    try{
-     const ok=await Speech.install(config)
+     const ok=await Speech.install(config().options)
      if(token!==listenToken)return
      install.hidden=ok
      status(ok?'安装完成，请点麦克风开始听写。':'未完成安装，请使用系统听写或键盘。')
@@ -228,9 +240,10 @@ export function initVoice({interrupt,toast}){
    stop();stopMic()
    const token=listenToken
    mic.setAttribute('aria-pressed','true')
-   if(mac){
+   const {locale,native,options}=config()
+   if(native){
      $('cancelMic').hidden=false
-     recording=macMic({status,result(text){
+     recording=macMic({status,language:locale,result(text){
        if(token!==listenToken)return
        if(mic.dataset.command){mic.dispatchEvent(new CustomEvent('commandText',{detail:text}));return}
        $('query').value=text.slice(0,160);$('query').focus()
@@ -246,7 +259,7 @@ export function initVoice({interrupt,toast}){
    status('检查本机中文听写…')
    try{
      if(!Speech?.available||!('processLocally' in Speech.prototype))throw Error()
-     const available=await Speech.available(config)
+     const available=await Speech.available(options)
      if(token!==listenToken)return
      if(available!=='available'){
        mic.setAttribute('aria-pressed','false')
@@ -258,7 +271,7 @@ export function initVoice({interrupt,toast}){
      }
      const r=new Speech()
      recording=r
-     r.lang='zh-CN';r.processLocally=true;r.continuous=false;r.interimResults=true
+     r.lang=locale;r.processLocally=true;r.continuous=false;r.interimResults=true
      if(!r.processLocally)throw Error()
      let final=false,failed=false
      r.onresult=e=>{

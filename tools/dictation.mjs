@@ -7,9 +7,16 @@ import {nodes} from '../src/graph.js'
 const binary=fileURLToPath(new URL('../.work/dictate',import.meta.url))
 const vocabulary=[...nodes.values()].filter(n=>['中药材','经脉','古方','病机','证候'].includes(n.type)).map(n=>n.name)
 vocabulary.push('今日观察','生物钟','睡眠压力','为什么这里会涉及肾','回到上一问','继续刚才的内容','归经','配伍','继续讲课','重讲本节','结束讲课','下一节','上一节','暂停讲课','考考我','公布答案','再讲讲','随堂测验','开始测验','重读题目','选一','选二','选三','下一题','查看成绩','退出测验','复习错题','回到测验','学习进度','推荐课程','开始推荐课','继续上次')
-function recognize(data){
+const locales=new Map([['zh-CN','zh_CN'],['zh-TW','zh_TW'],['en-US','en_US']])
+export function parseLocales(text){
+ const entries=text.trim().split(/\s+/)
+ return [...locales].filter(([,id])=>entries.includes(id)).map(([language])=>language)
+}
+const suggestions=['Show the right median nerve','Show the left upper lobe','Show the mitral valve','Next frame','Hold at end inhale','Go back']
+function recognize(data,lang='zh-CN'){
+ const args=data?['--locale='+locales.get(lang),...(lang==='en-US'?suggestions:vocabulary)]:['--check','--list']
  return new Promise((resolve,reject)=>{
-   const worker=execFile(binary,data?vocabulary:['--check'],{timeout:15000,maxBuffer:16384},(err,text)=>{
+   const worker=execFile(binary,args,{timeout:15000,maxBuffer:16384},(err,text)=>{
      if(err)reject(err)
      else resolve(text.trim())
    })
@@ -17,23 +24,25 @@ function recognize(data){
    worker.stdin.end(data)
  })
 }
-export async function available(){
- try{return await recognize()==='zh_CN'}catch{return false}
+export async function installedDictation(){
+ try{return parseLocales(await recognize())}catch{return []}
 }
+export async function available(){return (await installedDictation()).includes('zh-CN')}
 export function acceptAudio(headers,address){
  const n=Number(headers['content-length'])
- return headers.origin==='http://'+address&&headers['content-type']==='application/octet-stream'&&
+ return locales.has(headers['x-guanluo-dictation']??'zh-CN')&&headers.origin==='http://'+address&&headers['content-type']==='application/octet-stream'&&
    Number.isInteger(n)&&n>=3200&&n<=640000&&n%2===0
 }
 let busy=false
-export async function transcribe(req,res,address){
- if(!acceptAudio(req.headers,address)){res.writeHead(403);return res.end()}
+export async function transcribe(req,res,address,installed=['zh-CN']){
+ const language=req.headers['x-guanluo-dictation']??'zh-CN'
+ if(!installed.includes(language)||!acceptAudio(req.headers,address)){res.writeHead(403);return res.end()}
  if(busy){res.writeHead(429);return res.end()}
  busy=true
  try{
    const chunks=[]
    for await(const chunk of req)chunks.push(chunk)
-   const text=await recognize(Buffer.concat(chunks))
+   const text=await recognize(Buffer.concat(chunks),language)
    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
    res.end(JSON.stringify({text:text.slice(0,160)}))
  }catch{res.writeHead(422);res.end()}

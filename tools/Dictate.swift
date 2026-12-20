@@ -4,16 +4,34 @@ import AVFoundation
 
 // The helper receives only bounded mono 16 kHz Int16 samples on stdin.
 if #available(macOS 26, *) {
-    guard let locale = await DictationTranscriber.installedLocales.first(where: {
-        $0.identifier.replacingOccurrences(of: "-", with: "_") == "zh_CN"
-    }) else { exit(2) }
+    // Check installed packs only. Never download a locale or substitute an
+    // online recognizer. Keep the original --check and streaming defaults.
+    let supported = ["zh_CN", "zh_TW", "en_US"]
+    let locales = await DictationTranscriber.installedLocales
+    func installed(_ id: String) -> Locale? {
+        locales.first { $0.identifier.replacingOccurrences(of: "-", with: "_") == id }
+    }
+    if CommandLine.arguments.contains("--check") && CommandLine.arguments.contains("--list") {
+        for id in supported {
+            guard let locale = installed(id) else { continue }
+            let check = DictationTranscriber(locale: locale, preset: .shortDictation)
+            if let f = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [check]),
+               f.channelCount == 1, f.sampleRate == 16000, f.commonFormat == .pcmFormatInt16 {
+                print(id)
+            }
+        }
+        exit(0)
+    }
+    let selected = CommandLine.arguments.first(where: { $0.hasPrefix("--locale=") })
+    let id = selected.map { String($0.dropFirst("--locale=".count)) } ?? "zh_CN"
+    guard supported.contains(id), let locale = installed(id) else { exit(2) }
     let live = CommandLine.arguments.contains("--stream")
     let module = DictationTranscriber(locale: locale, preset: live ? .progressiveShortDictation : .shortDictation)
     guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]),
           format.channelCount == 1, format.sampleRate == 16000, format.commonFormat == .pcmFormatInt16
     else { exit(3) }
     if CommandLine.arguments.contains("--check") {
-        print("zh_CN")
+        print(id)
         exit(0)
     }
     let results = module.results
@@ -21,7 +39,7 @@ if #available(macOS 26, *) {
     let stream = AsyncStream<AnalyzerInput>.makeStream()
     do {
         let context = AnalysisContext()
-        context.contextualStrings[.general] = Array(CommandLine.arguments.dropFirst().filter { $0 != "--stream" })
+        context.contextualStrings[.general] = Array(CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("--") })
         try await analyzer.setContext(context)
         let result = Task.detached {
             // Volatile hypotheses replace a time range. Never concatenate each revision.

@@ -6,6 +6,7 @@
   "scripts": {
     "speech:setup": "npm ci --prefix speech --ignore-scripts --no-fund --no-audit && node speech/setup.mjs",
     "speech": "npm run build && node tools/serve.mjs",
+    "test:dictation:languages": "node tests/dictationSamples.mjs",
     "test:speech": "node tests/speech.mjs",
     "teacher": "node tools/setup-teacher.mjs && npm run prepare:dictation && npm run prepare:semantic && GUANLUO_MODEL=apple-local GUANLUO_TEACHER=1 node tools/serve.mjs",
     "prepare:dictation": "mkdir -p .work && (swiftc -module-cache-path .work/swiftcache tools/Dictate.swift -o .work/dictate || echo 本机听写组件不可用，保留浏览器输入)",

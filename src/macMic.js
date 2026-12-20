@@ -9,7 +9,7 @@ export const worklet=`class MonoInput extends AudioWorkletProcessor {
 }
 registerProcessor('mono-input',MonoInput)`
 
-export function macMic({status,result,end}){
+export function macMic({status,result,end,language='zh-CN'}){
  const controller=new AbortController()
  let stream,context,node,timer,ready=false,finished=false
  const pcm=new Int16Array(16000*20)
@@ -33,7 +33,7 @@ export function macMic({status,result,end}){
    try{
      if(length<1600){status('录音太短，请重试。');return}
      status('正在本机识别…')
-     const res=await fetch('/dictate',{method:'POST',headers:{'Content-Type':'application/octet-stream'},
+     const res=await fetch('/dictate',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Guanluo-Dictation':language},
        body:pcm.subarray(0,length),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
      if(!res.ok)throw Error()
      const {text}=await res.json()

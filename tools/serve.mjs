@@ -1,4 +1,4 @@
-import {available,transcribe,attachSpeech} from './dictation.mjs'
+import {installedDictation,transcribe,attachSpeech} from './dictation.mjs'
 import {createServer} from 'node:http'
 import {readFile,stat} from 'node:fs/promises'
 import {retrieve} from './vector.mjs'
@@ -36,9 +36,10 @@ await refresh()
 const native=model==='apple-local'
 const models=cloudOnly?{token:randomBytes(24).toString('hex'),provider:'offline'}:await manager({force:process.env.GUANLUO_TEACHER==='1'})
 const speech=cloudOnly?null:await speechService(address,models.token)
-const dictation=(native||process.argv.includes('--dictation'))&&await available()
+const installed=(native||process.argv.includes('--dictation'))?await installedDictation():[]
+const dictation=installed.includes('zh-CN')
 function page(){
- return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation-languages="'+installed.join(',')+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
@@ -47,7 +48,7 @@ const server=createServer(async(req,res)=>{
   if(req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(speech&&req.url.startsWith('/speech/'))return speech.handle(req,res)
-  if(dictation&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address)
+  if(installed.length&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address,installed)
   if(req.method==='POST'&&((model&&req.url==='/intent')||(native&&req.url==='/nodes')||(models.generate&&['/teach','/direct'].includes(req.url)))){
     const length=Number(req.headers['content-length'])
     if(req.headers.origin!=='http://'+address||req.headers['content-type']!=='application/json'||!length||length>1024){

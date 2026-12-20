@@ -148,7 +148,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  mic.addEventListener('commandText',e=>{
   if(!modal.open||mic.dataset.command!=='pocket')return
   stopMic();input.value=e.detail.slice(0,120)
-  status.textContent='已听写，请核对后再提问。'
+  status.textContent=say('已听写，请核对后再提问。','Check the transcript before asking.')
  })
  new MutationObserver(()=>{
   if(mic.dataset.command==='pocket'&&mic.getAttribute('aria-pressed')==='false')$('pocketMic').textContent='语音输入'

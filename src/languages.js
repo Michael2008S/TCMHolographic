@@ -142,8 +142,8 @@ export function refreshExtensions(){
 export function setupLanguages(dialog){
  $('localeSwitch').onclick=()=>{
    dialog('界面语言 · Language',`<section id="languagePage">
-    <p>简体、繁体和英文均可离线使用。涵盖主要入口、四步漫游、八站极简导览及部分观察、分享操作。涵盖五组精细观察、分镜字幕与讲稿。朗读取决于设备已有的本机音色，缺少音色时显示字幕。保留原始出处和部件编号，译文待复核。</p>
-    <p lang="en">English covers navigation, the four-step tour, all eight Simple stops and some observation and sharing controls. Detail views, catalogue captions and transcripts are translated. Playback uses local voices only, with captions as a fallback. Source titles and quotations stay in the original language. For education only. Pending review.</p>
+    <p>简体、繁体和英文均可离线使用。涵盖主要入口、四步漫游、八站极简导览、五组精细观察、部分分享操作、常用画面指令、分镜字幕与讲稿。听写需对应的本机语言包。没有本机音色时显示字幕。保留原始出处和部件编号，译文待复核。</p>
+    <p lang="en">English covers navigation, the four-step tour, all eight Simple stops and some observation and sharing controls. Detail views, scene commands, catalogue captions and transcripts are translated. Dictation requires a matching on-device language pack. Playback uses local voices only, with captions as a fallback. Source titles and quotations stay in the original language. For education only. Pending review.</p>
     <div class="links"></div><p role="status"></p></section>`)
    const list=$('languagePage').querySelector('.links')
    const choices=new Map([['zh-CN','简体中文'],['zh-Hant','繁體中文'],['en','English']])

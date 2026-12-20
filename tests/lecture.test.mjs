@@ -6,7 +6,7 @@ import {nodes,edges,sources} from '../src/graph.js'
 import {formulas,pathways} from '../src/study.js'
 import {lessons} from '../src/cases.js'
 import {localVoices,splitSpeech} from '../src/voice.js'
-import {acceptAudio} from '../tools/dictation.mjs'
+import {acceptAudio,parseLocales,transcribe} from '../tools/dictation.mjs'
 
 test('All 166 lecture scenes bind to actions and have traceable, non-empty fallback scripts',()=>{
  assert.equal(Object.keys(lectures).length,33)
@@ -58,4 +58,20 @@ test('Loopback dictation requires exact origin, type and bounded 16-bit samples'
  assert.ok(acceptAudio(h,address))
  for(const bad of [{origin:'null'},{origin:'https://example.com'},{'content-type':'text/plain'},...['','3','3201','640002',undefined].map(n=>({'content-length':n}))])
    assert.equal(acceptAudio({...h,...bad},address),false)
+})
+
+test('Mac 听写只公布已安装且受支持的语言，不接收任意参数或隐式替代',async()=>{
+ assert.deepEqual(parseLocales('zh_CN'),['zh-CN'])
+ assert.deepEqual(parseLocales('en_US\nzh_CN\nzh_TW\n--check\nxx_YY\nen_US'),['zh-CN','zh-TW','en-US'])
+ const address='127.0.0.1:4176'
+ const headers={origin:'http://'+address,'content-type':'application/octet-stream','content-length':'3200'}
+ for(const language of ['zh-CN','zh-TW','en-US','--stream','zh-CN,en-US','__proto__','','en-us']){
+   const supplied={...headers,'x-guanluo-dictation':language}
+   assert.equal(acceptAudio(supplied,address),['zh-CN','zh-TW','en-US'].includes(language))
+   if(language!=='zh-CN'){
+     let code
+     await transcribe({headers:supplied},{writeHead:value=>code=value,end(){}},address,['zh-CN'])
+     assert.equal(code,403)
+   }
+ }
 })

@@ -20,8 +20,8 @@ const profiles={
  },
  speech:{
    title:'语音与听写引擎',
-   files:['src/voice.js','src/neuralVoice.js','src/macMic.js','tools/Dictate.swift','tools/dictation.mjs','speech/host.mjs','speech/engine.mjs','speech/setup.mjs','speech/terms.mjs','speech/package-lock.json'],
-   tests:['speech','serviceFiles'],
+   files:['src/voice.js','src/dictationLanguage.js','src/neuralVoice.js','src/macMic.js','tools/Dictate.swift','tools/dictation.mjs','speech/host.mjs','speech/engine.mjs','speech/setup.mjs','speech/terms.mjs','speech/package-lock.json'],
+   tests:['speech','serviceFiles','lecture','dictationLanguage'],
    tasks:[
      '记录音色、模型和授权依据，核对设备上实际运行的后端、下载大小与可离线范围。',
      '拒绝麦克风后仍可键入。用虚构语句检查停止、切后台、关窗、断网和权限撤回后的录音及临时文件。',
