@@ -1,6 +1,7 @@
 import {betweenRows,projectedRows} from './visibleClues.js'
 import {Box3,Vector3} from 'three'
 import {catalog} from './structures.js'
+import {sameLungView} from './lungLobes.js'
 import {studyPieces} from './detailAtlas.js'
 import {segments} from './segments.js'
 import {limbFor} from './limbs.js'
@@ -94,6 +95,7 @@ function detailSamples(plate,meshes,options){
  const others=[]
  let origin=[]
  for(const [i,part] of pieces.entries()){
+   if(!sameLungView(pieces[focus],part))continue
    if(plate.family&&part.family!==pieces[focus].family)continue
    if(solo>=0&&options.screen&&i!==solo)continue
    const mesh=meshes[i]

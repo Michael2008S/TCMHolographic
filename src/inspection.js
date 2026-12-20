@@ -88,6 +88,7 @@ export function sceneLinks(key,scenes){
    const [,study,side]=id.split('-')
    for(const token of scenes.keys())if(token.startsWith('clip/detail/'+study+'.')&&(!side||token.endsWith('/'+side)))append(token)
  }
+ if(key==='parts/lobe-fit')for(const i of [22,3,4,5,23,6,7,8,24,9,10,11,25,12,13,14,26,15,16,17])append('clip/detail/pulmonary.'+i)
  if(key==='motion/wrist')for(const side of ['L','R'])append('clip/fork/LU/'+side)
  if(kind==='route'||kind==='graph'){
    const edge=kind==='graph'?edges.find(e=>e.id===id):null

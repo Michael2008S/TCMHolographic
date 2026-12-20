@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {refineCarpal} from './surface.js'
+import {sameLungView} from './lungLobes.js'
 import {familyColor} from './handMuscles.js'
 import {swatches} from './segments.js'
 
@@ -85,7 +86,10 @@ export function disassembly(scene,parts){
    let bounds=isolated?active.geometry.boundingBox:full
    let mid=active.geometry.boundingBox.getCenter(new T.Vector3())
    window3D=null
-   if(family){
+   if(!isolated&&piece.id==='lungLobes'){
+     bounds=new T.Box3()
+     pieces.forEach((p,i)=>{if(p.id==='lungLobes')bounds.union(row.children[i].geometry.boundingBox)})
+   }else if(family){
      bounds=new T.Box3()
      pieces.forEach((p,i)=>{if(p.family===piece.family)bounds.union(row.children[i].geometry.boundingBox)})
    }else if(study==='wrist'&&!isolated){
@@ -104,11 +108,12 @@ export function disassembly(scene,parts){
    anchor=onSurface(active,mid)
    row.children.forEach((m,i)=>{
      const highlight=i===focus,p=pieces[i],u=m.material.uniforms
-     m.visible=family?p.family===piece.family:highlight||!isolated
+     m.visible=family?p.family===piece.family:highlight||!isolated&&sameLungView(piece,p)
      m.renderOrder=highlight?5:p.id==='lungs'?3:1
      m.material.depthWrite=highlight
      u.tint.value.set(highlight?'#ffcd70':family?familyColor(i):p.color).convertLinearToSRGB()
      u.alpha.value=highlight?1:family?.42:p.id==='lungs'?.055:
+       p.id==='lungLobes'?.40:
        p.id==='handMuscles'?(p.group==='前臂肌'?.06:.105):
        p.id==='wristExtra'?(p.group==='腕周神经'?(piece.id==='wristExtra'?.36:.22):p.group===piece.group?.26:.04):
        piece.group==='腕周神经'?(p.group==='腕骨'?.30:p.id==='armFlow'?.42:p.id==='forearm'?.03:.11):

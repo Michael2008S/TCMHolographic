@@ -49,7 +49,7 @@ export function createOrgans(scene,store){
  // Study-only meshes share the same loading path. Keep these out of the
  // general layer registry and saved selections so 3.6 visits remain valid.
  const all={...parts}
- for(const [id,finish] of [['wristExtra','nerves'],['handMuscles','forearm']]){
+ for(const [id,finish] of [['wristExtra','nerves'],['handMuscles','forearm'],['lungLobes','lungs']]){
    const g=makeGeometry(id)
    all[id]=new T.Mesh(g,organSurface(finish,'#91dfcf',plane,g.boundingBox))
    all[id].name=id

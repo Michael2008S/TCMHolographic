@@ -2,10 +2,10 @@
 // registration and trimming are documented in docs/supplementary-models.md.
 export const zaUrl='https://github.com/LluisV/Z-Anatomy/tree/PC-Version'
 export const zaLicense='https://creativecommons.org/licenses/by-sa/4.0/'
-export const zaLabel='Z-Anatomy · Lluís Vinent Juanico · 选取、裁剪与配准 · CC BY-SA 4.0'
-export const zaNotice='<a href="'+zaUrl+'" target="_blank" rel="noreferrer">Z-Anatomy · Lluís Vinent Juanico</a> 局部网格经选取、裁剪、配准和着色，改编网格沿用 <a href="'+zaLicense+'" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>。'
+export const zaLabel='Z-Anatomy · Lluís Vinent Juanico · 选取与配准（腕部另裁剪） · CC BY-SA 4.0'
+export const zaNotice='<a href="'+zaUrl+'" target="_blank" rel="noreferrer">Z-Anatomy · Lluís Vinent Juanico</a> 局部网格经选取、配准和着色，腕部另经裁剪，改编网格沿用 <a href="'+zaLicense+'" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>。'
 export const zaStudy=study=>study==='wrist'
-export const zaPart=p=>p.id==='wristExtra'
+export const zaPart=p=>p.id==='wristExtra'||p.id==='lungLobes'
 export const zaRef={type:'局部网格',label:zaLabel,url:zaUrl}
 export const usesZa=copy=>copy.refs?.some(r=>r.url===zaUrl)
 export const zaTerms={type:'改编许可',label:'署名、相同方式共享 4.0 · 仅适用于改编网格',url:zaLicense}

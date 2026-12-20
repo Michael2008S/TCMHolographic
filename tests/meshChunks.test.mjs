@@ -21,6 +21,7 @@ test('each downloaded coordinate, index and bound agrees with the offline geomet
  assert.deepEqual(store.glb,readFileSync('data/lung-meridian.glb'))
  assert(!store.get('hands'))
  assert(!store.get('wristExtra'))
+ assert(!store.get('lungLobes'))
  for(const id of ['heart','lungs','airway','diaphragm','ribs','arteries','kidneys'])assert(store.get(id),id)
  for(const id of ['spine','digestive','vessels'])assert.equal(store.get(id),undefined,id)
  await Promise.all([store.load(['hands','palm']),store.load(['forearm'])])
@@ -31,7 +32,7 @@ test('each downloaded coordinate, index and bound agrees with the offline geomet
  assert.equal(requests.length,chunks.size+1)
  const original=readFileSync('data/anatomy.bin'),body=gunzipSync(readFileSync('data/atlas.bin'))
  for(const [key,group] of Object.entries(sourceGroups)){
-  const buf=key==='handMuscles'?readFileSync('data/hand-muscles.bin'):key==='wristExtra'?readFileSync('data/za-wrist.bin'):anatomy.groups[key]?original:body
+  const buf=key==='lungLobes'?readFileSync('data/za-lobes.bin'):key==='handMuscles'?readFileSync('data/hand-muscles.bin'):key==='wristExtra'?readFileSync('data/za-wrist.bin'):anatomy.groups[key]?original:body
   const {indices,positions}=store.get(key)
   const src=new Int16Array(buf.buffer,buf.byteOffset+group.offset,group.vertices*3)
   assert.deepEqual(positions,src,key)

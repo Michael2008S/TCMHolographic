@@ -118,8 +118,8 @@ function clarify(request,state){
  }
  if(!linked&&/^[左右](?:侧|边)?的?肺(?:部)?$/.test(text)){
    const side=text[0]
-   return suggest(side+'肺可以看分支和估算轮廓。轮廓供辨认位置，不能当作精确肺叶边界。',[
-     [side+'主支气管',side+'主支气管'],[side+'上叶气道',side+'上叶气道'],[side+'肺估算轮廓',side+'肺估算轮廓']
+   return suggest(side+'肺可以看独立肺叶、主支气管或估算轮廓。外形与分支来自不同模型，分开对照。',[
+     [side+'主支气管',side+'主支气管'],[side+'肺分叶',side+'肺分叶'],[side+'肺估算轮廓',side+'肺估算轮廓']
    ])
  }
  if(request.explicit&&/^(这里|这个|它|这一幕|当前画面|选中的结构)$/.test(text)&&!plan(request,state).length){

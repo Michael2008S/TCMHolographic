@@ -1,3 +1,4 @@
+import {lobeViews} from './lungLobes.js'
 import {muscleFamilies,familyMembers} from './handMuscles.js'
 import {studies,studyPieces,studySide,partHint} from './detailAtlas.js'
 
@@ -14,6 +15,12 @@ for(const [key,study] of Object.entries(studies)){
    for(const kind of ['detail','solo'])detailShots.push({kind,id:key+'.'+focus})
    if(!['心脏','膈肌'].includes(piece.label))add(piece.label,focus)
    add(study.title+piece.label,focus)
+   if(piece.lobe){
+     add(piece.label.replace('肺',''),focus)
+     add(piece.label[0]+piece.label[2]+'肺叶',focus)
+     add(piece.label+'外形',focus)
+   }
+   if(piece.parent)add(piece.label[0]+'肺'+piece.label.slice(1),focus)
    if(piece.id==='handMuscles'&&piece.label.endsWith('组'))add(piece.label.slice(0,-1),focus)
    if(piece.finger){
      add(piece.finger+piece.position,focus)
@@ -22,6 +29,9 @@ for(const [key,study] of Object.entries(studies)){
  }
  const start=list.findIndex(p=>p.label===study.start)
  for(const word of {wrist:['手腕','腕','腕部','腕骨','手腕骨','手腕细节'],cage:['胸廓','肋骨'],cardiac:['心脏细节','心脏瓣膜'],pulmonary:['肺叶气道','心肺细节']}[key])add(word,start)
+}
+for(const [group,words] of [['右',['右肺分叶','右肺肺叶','右肺的肺叶','右肺三叶']],['左',['左肺分叶','左肺肺叶','左肺的肺叶','左肺两叶']],['双',['双肺分叶','肺叶','肺叶外形','肺的分叶','肺分叶']]]){
+ for(const name of words)names.set(name,{study:'pulmonary',focus:group==='左'?25:22,overview:group})
 }
 names.set('舟骨',names.get('手舟骨'))
 for(const name of ['桡腕关节','腕关节','手腕关节','腕关节囊','关节囊'])names.set(name,names.get('桡腕关节囊'))
@@ -51,9 +61,17 @@ export function detailTarget(text,state){
  const side=m?(m[1]==='右'?'R':'L'):current?.closeSide||state?.path?.side
  return {...target,side:side==='R'?'R':'L'}
 }
-export function detailScript({study,focus,side,solo,family}){
+export function detailScript({study,focus,side,solo,family,overview}){
  const list=pieces[study],group=list[focus].group
  const highlight=(i,isolated=false)=>({kind:isolated?'solo':'detail',id:study+'.'+i,...(study==='wrist'?{side}:{})})
+ if(study==='pulmonary'){
+   if(overview){
+     const indices=list.flatMap((p,i)=>p.lobe&&(overview==='双'||p.label[0]===overview)?[i]:[])
+     return [...indices.map(i=>highlight(i)),...indices.slice(0,5-indices.length).map(i=>highlight(i,true)),highlight(focus)]
+   }
+   const group=lobeViews(list,list[focus])
+   if(group.length)return [highlight(focus,solo),highlight(focus,!solo),...group.filter(i=>i!==focus).map(i=>highlight(i)),highlight(focus)]
+ }
  if(family&&list[focus].family){
    const members=familyMembers(list[focus]).filter(i=>i!==focus)
    const views=members.length>3?[members[0],members[Math.floor(members.length/2)],members.at(-1)]:members

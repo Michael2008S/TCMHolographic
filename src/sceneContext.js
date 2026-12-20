@@ -22,7 +22,7 @@ const findRoute=(id,point,side)=>({type:'route',id,point,side})
 const select=(ids,side)=>({type:'parts',ids,side})
 const clarify='请先点选一个器官、穴位或一条经脉，也可以直接说「看看心脏」。'
 const routeSource='依据图谱经脉目录与 GB/T 12346—2021 编号顺序。模型位置待复核。'
-const anatomySource='解剖图层采用 BodyParts3D，腕部另有 Z-Anatomy 局部网格。跨模型配准待复核，肺轮廓为估算外形。'
+const anatomySource='解剖图层采用 BodyParts3D，腕部和肺叶另有 Z-Anatomy 局部网格。跨模型配准待复核，整肺轮廓为估算外形。'
 const classSource='按图谱目录中的课程关联跳转。传统脏腑概念和现代解剖结构需分开理解。'
 
 // Match only complete local requests. Personal, clinical and multi-action
@@ -216,7 +216,7 @@ export function sceneReply(intent,s,spatial,anchor){
    if(intent.op==='cut')return say('请先退出精细观察，再选择需要剖切的解剖图层。',source)
    if(intent.op==='related')return say('尚无针对'+name+'这一部件的独立经脉关系。',classSource)
    if(intent.op==='step')return say('请先在经脉上选择穴名。')
-   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
+   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
  }
  if(plate){
    const part=plate.solo>=0?(ids.length===1?segments(ids[0])[plate.solo]:entries.get(ids[plate.solo])):null

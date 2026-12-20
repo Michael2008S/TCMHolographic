@@ -48,7 +48,8 @@ export function sceneBasis({action,key,route,point,selected=[],topic,minute,read
  if(reading)classic(readings.find(r=>r.key===reading.key))
  if(symbol&&symbol!=='off')add('symbol/'+symbol,'传统意象')
  if(action==='anatomy'){
-   if(study&&zaStudy(study.id))sources.push(zaRef,zaTerms)
+   if(study?.id==='pulmonary')add('parts/lobe-fit','肺叶与分支配准')
+   if(study&&(zaStudy(study.id)||study.id==='pulmonary'))sources.push(zaRef,zaTerms)
    if(study)add('parts/study-'+study.id+(study.id==='wrist'?'-'+study.side:''),'局部配准')
    for(const id of selected)add('organ/'+id,catalog.find(c=>c[0]===id)?.[1]||id)
    ref('现代解剖','解剖部件来自独立模型，缩放、分层与切缘属于展示设计。请在下方核对模型来源。')

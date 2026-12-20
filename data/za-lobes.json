@@ -1,0 +1,53 @@
+{
+ "sha256": "8b0d0955a002e07b1229bfae20843dc60fa2d107c3ee9dea2c04b138b7471cda",
+ "license": "CC BY-SA 4.0",
+ "creator": "Z-Anatomy / Llu\u00eds Vinent Juanico",
+ "source": "https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX",
+ "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "changes": "Selection, registration to BodyParts3D 4.0 landmarks, quantization and reindexing",
+ "groups": {
+  "lungLobes": {
+   "offset": 0,
+   "items": [
+    [
+     "ZA-545561297",
+     "Z-Anatomy",
+     "Superior lobe of right lung",
+     3902,
+     7748
+    ],
+    [
+     "ZA-791534316",
+     "Z-Anatomy",
+     "Middle lobe of right lung",
+     3708,
+     7396
+    ],
+    [
+     "ZA-95140057",
+     "Z-Anatomy",
+     "Inferior lobe of right lung",
+     4231,
+     8451
+    ],
+    [
+     "ZA-600349510",
+     "Z-Anatomy",
+     "Superior lobe of left lung",
+     4662,
+     9290
+    ],
+    [
+     "ZA-417432869",
+     "Z-Anatomy",
+     "Inferior lobe of left lung",
+     4637,
+     9258
+    ]
+   ],
+   "vertices": 21140,
+   "indices": 126429,
+   "facesOffset": 126840
+  }
+ }
+}

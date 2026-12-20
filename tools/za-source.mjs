@@ -8,6 +8,7 @@ const [folder,region]=process.argv.slice(2)
 const hashes={
  SkeletalSystem:'294a649765cd060a62a4095da52b9c8ef2d97769aa447e196448aa5f7d596dea',
  NervousSystem:'3ea1aad64956cad27348a27b8fb50494b7cc307c6bc77bee0810ec2a67dff2b1',
+ VisceralSystem:'22b301c93327929c9a14ee582d1848b550a950376e221a6d1078c7256bb83d0e',
  Joints:'f4ba7a910cdaef99e31530f368628780d9f06b5d77853f8b721f47f67137e823'
 }
 const bones=['Scaphoid','Lunate','Triquetrum','Pisiform','Trapezium','Trapezoid','Capitate','Hamate'].map(s=>s+' bone')
@@ -19,7 +20,14 @@ const joints=['Articular capsule of radiocarpal joint','Dorsal radiocarpal ligam
  'Ulnar collateral ligament of wrist joint','Dorsal intercarpal ligaments','Radiate carpal ligament',
  'Palmar carpometacarpal ligaments','Dorsal carpometacarpal ligaments']
 const both=names=>['l','r'].flatMap(s=>names.map(n=>n+'.'+s))
-const selections={wrist:{SkeletalSystem:both([...bones,...metacarpals,'Radius','Ulna']),NervousSystem:both(nerves),Joints:both(joints)}}
+const lobes=['Superior lobe of right lung','Middle lobe of right lung','Inferior lobe of right lung',
+ 'Superior lobe of left lung','Inferior lobe of left lung']
+const segments=['Apical BI','Posterior BII','Anterior BIII','Lateral BIV','Medial BV','Superior BVI','Medial-basal BVII','Anterior-basal BVIII','Lateral-basal BIX','Posterior-basal BX',
+ 'Anterior BIII','Superior-lingular BIV','Inferior-lingular BV','Superior BVI','Lateral-basal BIX'].map((word,i)=>{
+   const [name,number]=word.split(' ')
+   return name.replace('-',' ')+' segmental bronchus of '+(i<10?'right':'left')+' lung ('+number+')'
+ })
+const selections={lobes:{VisceralSystem:[...lobes,'Trachea',...segments]},wrist:{SkeletalSystem:both([...bones,...metacarpals,'Radius','Ulna']),NervousSystem:both(nerves),Joints:both(joints)}}
 if(!Object.hasOwn(selections,region))throw Error('请选择有来源记录的局部')
 function extract(key,names){
  const bytes=readFileSync(join(folder,key+'100.fbx'))

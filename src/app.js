@@ -399,6 +399,9 @@ function paintAnatomy(){
     $('studySolo').onclick=()=>pickPart(p.focus)
     $('studyPrev').onclick=()=>pickPart(stepPart(p,-1))
     $('studyNext').onclick=()=>pickPart(stepPart(p,1))
+    for(const b of $('content').querySelectorAll('[data-lobe]'))b.onclick=()=>{
+      if(+b.dataset.lobe!==p.focus)pickPart(+b.dataset.lobe)
+    }
     for(const b of $('content').querySelectorAll('[data-muscles]'))b.onclick=()=>{
       if(showcase.active)return
       const group=b.dataset.muscles!=='all'

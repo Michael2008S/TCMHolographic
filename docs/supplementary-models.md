@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | SkeletalSystem100.fbx | 7c62e45211bf3992bb7239170343e06e2b073865 | 配准腕骨、掌骨和前臂的控制点 |
 | NervousSystem100.fbx | 4ec6e3cb2a1ba821aca02c1d523ac614fdf41a02 | 双侧神经选段 |
+| VisceralSystem100.fbx | 355770ae46123044c85deca03de3fb880b8f7301 | 五个独立肺叶外形，气管和分段支气管控制点 |
 | Joints100.fbx | 9db06d20217f4f42999dcfdf31b1f6af78dc7794 | 双侧关节囊和韧带 |
 
 ## 双腕
@@ -26,15 +27,25 @@
 
 手部参考 [NCBI Bookshelf 手部肌肉](https://www.ncbi.nlm.nih.gov/books/NBK537229/)，前臂参考 [Kenhub 肘和前臂](https://www.kenhub.com/en/library/anatomy/elbow-and-forearm)。请核查肌头归并、近端肘部移动窗口、手内肌在掌侧和背侧的显示以及旧模型的拇短屈肌例外。
 
+## 五个肺叶外形
+
+[分叶解剖资料](https://www.ncbi.nlm.nih.gov/books/NBK470197/)可与 [Z-Anatomy 分叶网格](../data/za-lobes.json)、[BodyParts3D 分支归属](../data/pulmonary.json)分别对读。五叶共用一套轴向缩放和平移，保留相邻叶面相对位置。控制点取气管和 15 个按名称匹配的肺段支气管包围盒中心。两套模型的细分程度和分支范围不同，采用稳健最小二乘并限制中线偏移，控制点残差中位数约 9.41、最大约 15.77 模型毫米。属于模型对齐诊断，未标定个体肺体积或裂隙位置。
+
+旧版 0 至 21 号不动，20、21 仍为估算整肺轮廓。22 至 26 为独立肺叶。按同名肺叶切换外形、气道、动脉、静脉时不叠合两套表面与分支，空间问答也排除另一视图。FMA 仅表示用于对照的分支集合，外形保留独立 ZA 编号。完整分享需要 3.8，兼容分享回到同侧估算整肺。
+
+**需人工核对**　网格存在开放边缘，不适合用作封闭体积。[越界清单](../tools/lobe-alignment.mjs)按三轴计算包围盒外的最大距离，278 段中有 12 段至少一轴越界。右上、右中、右下、左上、左下各 1、1、3、4、3 段。优先核对 FJ2973 和 FJ2941 至 FJ2943。肺门处存在进出结构，越界不能直接认定原始标注错误，落在包围盒内也不能证明解剖归属正确。复核编号为 `parts/lobe-fit`。
+
 ## 本机复现
 
 日常构建直接使用已提交的局部数据，不需要 Python、联网或 FBX 原件。重建时，在本项目安装锁定的 Node 依赖，另备 Python 3.12、NumPy 2.5.5、SciPy 1.18.1。将上表中所需的文件放在本地目录。转换器在解析前核对独立的 SHA-256，文件更新时会拒绝。不要把源文件加入发行包。
 
 ```sh
 python3 tools/za-register.py wrist /path/to/FBX
-node --test tests/segments.test.mjs tests/meshChunks.test.mjs tests/wristExtra.test.mjs
+python3 tools/za-register.py lobes /path/to/FBX
+node --test tests/segments.test.mjs tests/meshChunks.test.mjs tests/wristExtra.test.mjs tests/lungLobes.test.mjs
 npm run build:site
 node tests/wristExtra.mjs
+node tests/lungLobes.mjs
 ```
 
 [选取与摘要](../tools/za-source.mjs) · [配准与导出](../tools/za-register.py) · [逐项来源与文件摘要](../data/za-wrist.json)。坐标量化至 1/32 模型毫米后合并重合顶点，删除零面积三角面。构建复核二进制摘要，测试再次对比网页分块与离线模型的每一项坐标、索引、包围盒和编号。3.6 的 54 个旧编号不动，先追加 11 个神经与关节条目，再追加 7 个肌肉条目。兼容分享只打开同侧手部，完整场景需要 3.8 或更新版本。

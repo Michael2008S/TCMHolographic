@@ -54,7 +54,7 @@ test('腕骨与指骨平滑保留所有原始顶点，细分后索引、位移�
  }
 })
 test('胸廓和心肺按独立源范围选取，所有肺部分支有唯一归属',()=>{
- for(const [key,n] of Object.entries({wrist:72,cage:45,cardiac:15,pulmonary:22})){
+ for(const [key,n] of Object.entries({wrist:72,cage:45,cardiac:15,pulmonary:27})){
    const {pieces,focus}=makeStudy(key,'L')
    assert.equal(pieces.length,n)
    assert.equal(pieces[focus].label,studies[key].start)

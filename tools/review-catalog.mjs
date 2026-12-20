@@ -30,6 +30,8 @@ import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
+import {lobeReview} from './lobe-alignment.mjs'
+import {lungSource} from '../src/lungLobes.js'
 import {zaRef,zaTerms,zaStudy} from '../src/zaParts.js'
 import {studies,studyPieces,studySide,fingerSource,partHint} from '../src/detailAtlas.js'
 import {segments,sourceGroups} from '../src/segments.js'
@@ -120,6 +122,7 @@ export function reviewCatalog(record,digest){
    const parts=segments(id)
    if(parts.length)extra('parts/'+id,parts[0].label+'等 '+parts.length+' 个部件',parts.map(p=>p.label+' '+p.items.map(i=>i.source).join('、')).join(' ｜ '),'spatial',[],id==='lungs'?[]:[bp])
  }
+ extra('parts/lobe-fit','肺叶与分支 · 跨模型对照','分别核对两套模型的来源和侧别。列出各轴最大越界量，包围盒内不等于落在叶内。肺门和血管走向需专业复核，未强制把分支放进外形。','spatial medical rights',[],[bp,ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url),ref(lungSource.label,lungSource.url)],true,lobeReview())
  extra('parts/registration','手腕和肺部 · 配准例外','请核对源坐标、侧别和相邻结构。','spatial',[],[bp],true,[
    ['FJ1469 / FJ1469M','来源的左右拇短屈肌与同侧其余肌肉横坐标异号，拟合前按原标识做镜像并反转顶点绕序。'],
    ['FJ2041 / FJ2044','源坐标与同属 FMA8620 的分支明显分离，暂不绘制这两段。']
@@ -129,10 +132,11 @@ export function reviewCatalog(record,digest){
    const pieces=studyPieces(id,side)
    const sources=[bp]
    if(id==='wrist')sources.push(ref(fingerSource.label,fingerSource.url))
-   if(zaStudy(id))sources.push(ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url))
+   const includesZa=zaStudy(id)||id==='pulmonary'
+   if(includesZa)sources.push(ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url))
    for(const {source:s} of pieces)if(s&&!sources.some(r=>r.url===s.url))sources.push(ref(s.label,s.url))
-   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,zaStudy(id)?'spatial medical rights':'spatial medical',[],sources,true,
-     pieces.map(p=>[p.group+' · '+p.label,[p.parent,p.family,(p.finger||p.hint)&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
+   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,includesZa?'spatial medical rights':'spatial medical',[],sources,true,
+     pieces.map(p=>[p.group+' · '+p.label,[p.parent,p.lobe,p.family,(p.finger||p.hint)&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
  }
  for(const [id,c] of Object.entries(conditions)){
    const l=lessons[id]

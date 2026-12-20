@@ -1,3 +1,4 @@
+import {appendLobes,lobes,lungLimit} from './lungLobes.js'
 import {appendMuscles,classifyMuscles} from './handMuscles.js'
 import {appendWrist} from './zaParts.js'
 import {ranges} from './segments.js'
@@ -9,7 +10,7 @@ export const studies={
  wrist:{title:'手腕',ids:['hands','arms','palm','forearm','armFlow'],start:'手舟骨',hint:'原位观察只显示腕部附近。单独观察可看整块肌肉或整段血管。腕周神经与韧带仅选取部分结构。'},
  cage:{title:'胸廓',ids:['ribs','spine','diaphragm'],start:'胸骨体',hint:'肋骨按人体左右侧编号。可旋转至背面观察胸椎，或从下方看膈肌。'},
  cardiac:{title:'心脏',ids:['heart'],start:'二尖瓣',hint:'心腔显示腔内空间。瓣膜仅含来源网格中的瓣叶或瓣尖，静态展示。'},
- pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'按来源的肺叶归属区分气道和血管分支。肺外形是估算轮廓，未绘制真实肺叶边界。'}
+ pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'气道、血管按来源归组。整肺轮廓为估算。'+lungLimit}
 }
 export const fingerSource={label:'约翰斯·霍普金斯医学中心 · 手的结构',url:'https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand'}
 const digits=[['thumb','拇指'],['index finger','食指'],['middle finger','中指'],['ring finger','无名指'],['little finger','小指']]
@@ -31,7 +32,6 @@ const palm=[
  ['abductor digiti minimi','小指展肌'],['flexor digiti minimi brevis','小指短屈肌'],['opponens digiti minimi','小指对掌肌']
 ]
 const ordinals='first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth'.split(' ')
-const lobes=[['FMA7333','右上叶'],['FMA7383','右中叶'],['FMA7337','右下叶'],['FMA7370','左上叶'],['FMA7371','左下叶']]
 const cardiac=[
  ['心腔','右心房腔',/^Cavity of right atrium/],['心腔','右心室腔',/^Cavity of right ventricle/],
  ['心腔','左心房腔',/^Cavity of left atrium/],['心腔','左心室腔',/^Cavity of left ventricle/],
@@ -111,6 +111,8 @@ export function studyPieces(key,side='L'){
    add('diaphragm','周围结构','膈肌')
    add('lungs','周围结构','右肺估算轮廓',p=>p.source==='sketch--1')
    add('lungs','周围结构','左肺估算轮廓',p=>p.source==='sketch-1')
+   pool.lungLobes=ranges('lungLobes')
+   appendLobes(list,add)
  }
  return list
 }
@@ -125,6 +127,7 @@ export const studyLabel=(plate,side)=>studySide(plate.study,side)+plate.pieces[p
 export const studyZoom=52
 export function partHint(study,part){
  if(part?.hint)return part.hint
+ if(part?.id==='lungs')return '当前显示按支气管树估算的整肺轮廓。可点分叶对照，查看独立肺叶外形。'
  if(!part?.finger)return studies[study].hint
  return part.digit===0?'拇指有近节和远节两块指骨。对照第一掌骨，沿拇指向指尖看。':'从手掌向指尖看，'+part.finger+'的三块指骨依次是近节、中节和远节。'
 }

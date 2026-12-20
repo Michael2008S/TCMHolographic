@@ -11,6 +11,7 @@ import sys
 
 import numpy as np
 from scipy.interpolate import RBFInterpolator
+from scipy.optimize import least_squares
 
 data = Path('data')
 
@@ -23,9 +24,9 @@ def read_group(file, key):
     off = spec['offset']
     items = {}
     for _, _, name, n, _ in spec['items']:
-        items[name] = np.frombuffer(buf, '<i2', n * 3, off).reshape(-1, 3) / 32
+        items.setdefault(name, []).append(np.frombuffer(buf, '<i2', n * 3, off).reshape(-1, 3) / 32)
         off += n * 6
-    return items
+    return {name:np.vstack(rows) for name, rows in items.items()}
 
 
 def centre(v):
@@ -137,7 +138,56 @@ def wrist(raw):
     write('wrist', {'wristExtra':meshes})
 
 
+def lobes(raw):
+    # A shared diagonal fit keeps neighbouring fissure surfaces in contact.
+    # Source and destination airway meshes have different tessellations.
+    # Match aggregate bounding-box centres, not vertex numbers. Exclude
+    # branches whose topology or side cannot be paired unambiguously.
+    surfaces, controls = raw['VisceralSystem'][:5], raw['VisceralSystem'][5:]
+    airway = read_group('anatomy', 'airway')
+    src, dst = [], []
+    for row in controls:
+        name = row['name']
+        if name == 'Trachea':
+            key = name
+        else:
+            part, suffix = name.split(' segmental bronchus of ')
+            side = suffix.split(' ')[0].title()
+            key = side + ' ' + part.lower() + ' segmental bronchial tree'
+            if 'lingular' in part:
+                key = part + ' bronchial tree'
+            elif part in ('Medial', 'Lateral'):
+                key = part + ' segmental bronchial tree'
+        src.append(centre(coords(row)))
+        dst.append(centre(airway[key]))
+    src, dst = np.array(src), np.array(dst)
+    centre_in, centre_out = np.array([0,1350,0]), np.array([0,440,12])
+    prior = np.array([.91,.793,.66])
+    def apply(v, p):
+        return (v - centre_in) * p[:3] + centre_out + p[3:]
+    def error(p):
+        regularize = np.r_[80*(p[:3]-prior), p[3:]]
+        return np.r_[(apply(src,p)-dst).ravel(), regularize]
+    # Keep X=0 on the midline with only sub-millimetre translation.
+    fit = least_squares(error, np.r_[prior,0,0,0], loss='soft_l1', f_scale=4,
+                        bounds=([.82,.72,.57,-.9,-12,-8],[.97,.85,.73,.9,12,8]))
+    assert fit.success and len(controls) == 16 and len(surfaces) == 5
+    residual = np.linalg.norm(apply(src,fit.x)-dst, axis=1)
+    print('airway fit', fit.x, 'centre distances', np.round(residual, 2))
+    print('median', round(np.median(residual),2), 'max',round(residual.max(),2))
+    assert np.median(residual) < 10 and residual.max() < 22
+    meshes = []
+    for row in surfaces:
+        points = apply(coords(row),fit.x)
+        sign = 1 if 'left' in row['name'] else -1
+        assert np.all(points[:,0] * sign > 0)
+        assert np.max(np.abs(points[:,0])) < 135 and points[:,1].max() < 525 and points[:,1].min() > 270
+        print(row['name'],np.round(points.min(0),2),np.round(points.max(0),2))
+        meshes.append((row,points))
+    write('lobes', {'lungLobes':meshes})
+
+
 if __name__ == '__main__':
     region, folder = sys.argv[1:3]
     raw = json.loads(subprocess.check_output(['node','tools/za-source.mjs',folder,region]))
-    {'wrist':wrist}[region](raw)
+    {'wrist':wrist,'lobes':lobes}[region](raw)

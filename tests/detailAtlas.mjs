@@ -43,7 +43,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  await open('cardiac')
  await inspect('cardiac','二尖瓣',15)
  await open('pulmonary')
- await inspect('lung','右上叶气道',22)
+ await inspect('lung','右上叶气道',27)
  assert.match(await p.textContent('.partIds'),/FMA7333/)
  await tap('#plateBtn')
  assert.match(await p.innerText('#changeSide'),/左侧/)
