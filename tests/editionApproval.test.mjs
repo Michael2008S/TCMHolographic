@@ -2,26 +2,28 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {reviewCatalog} from '../tools/review-catalog.mjs'
 import {blankRecord,makePlan,authorize,auditRecord,sha256} from '../tools/edition-approval.mjs'
-import {choices,prepareText,publicSources} from '../tools/edition-content.mjs'
+import {prepareEdition} from '../tools/edition-release.mjs'
+import {choices,publicSources} from '../tools/edition-content.mjs'
 
 const render=sha256('test renderer')
 const report=reviewCatalog({},sha256('test source'))
-const pick=(...keys)=>prepareText(report,keys,render,'test')
-test('独立读本使用项目白名单并逐项追查引用、原文、镜头、资料和授权范围',()=>{
+const pick=(...keys)=>prepareEdition(report,keys,'test')
+test('独立读本使用项目白名单并逐项追查引用、原文、镜头、资料和授权范围',async()=>{
  for(const [name] of choices){
-   const {entries,plan}=pick(name)
+   const {entries,plan}=await pick(name)
    assert(entries.every(item=>item.sources.length))
    assert(plan.subjects.every(row=>row.roles.includes('rights')&&row.roles.includes('medical')))
    assert.equal(auditRecord(plan).issues.length>0,true)
    assert(!JSON.stringify(entries).includes('七天观察'))
  }
- const keys=name=>pick(name).plan.subjects.map(row=>row.key)
- for(const dep of ['graph/G72','graph/R04','reading/LU-fork','shot/point/LU1','route/LU'])assert(keys('lung-two-fingers').includes(dep),dep)
- for(const dep of ['reading/HT-surface','clock/HT','hour/HT','route/HT','observation/noon'])assert(keys('check/noon').includes(dep),dep)
- assert(keys('card/spread').includes('graph/R06'))
- assert(auditRecord(pick('noon').plan).issues.some(msg=>msg.includes('reading/HT-surface')))
- assert(auditRecord(pick('card/spread').plan).issues.some(msg=>msg.includes('graph/R06')))
- for(const list of [[],['qi','qi'],['qi','symbol/qi'],['graph/none'],['signoff/digest'],['../../docs'],['toString'],['shot/point/LU1']])assert.throws(()=>pick(...list))
+ const keys=async name=>(await pick(name)).plan.subjects.map(row=>row.key)
+ const themeKeys=await keys('lung-two-fingers'),quizKeys=await keys('check/noon')
+ for(const dep of ['graph/G72','graph/R04','reading/LU-fork','shot/point/LU1','route/LU'])assert(themeKeys.includes(dep),dep)
+ for(const dep of ['reading/HT-surface','clock/HT','hour/HT','route/HT','observation/noon'])assert(quizKeys.includes(dep),dep)
+ assert((await keys('card/spread')).includes('graph/R06'))
+ assert(auditRecord((await pick('noon')).plan).issues.some(msg=>msg.includes('reading/HT-surface')))
+ assert(auditRecord((await pick('card/spread')).plan).issues.some(msg=>msg.includes('graph/R06')))
+ for(const list of [[],['qi','qi'],['qi','symbol/qi'],['graph/none'],['signoff/digest'],['../../docs'],['toString'],['shot/point/LU1']])await assert.rejects(pick(...list))
  for(const url of ['http://example.org','javascript:void(0)','https://u:p@example.org'])assert.throws(()=>publicSources([{locator:'x',url}]))
 })
 // The positive path uses a made-up catalog in memory, never the real ledger.

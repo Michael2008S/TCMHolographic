@@ -2,7 +2,6 @@ import {themes} from '../src/themes.js'
 import {topics} from '../src/observationTopics.js'
 import {shotReviewKey} from '../src/shotEvidence.js'
 import {hourReading} from '../src/hours.js'
-import {makePlan} from './edition-approval.mjs'
 
 // Only project-owned, named views can populate a release. A review ledger
 // is never accepted as a user-editable template or serialized wholesale.
@@ -62,15 +61,9 @@ export function textEntry(key,index){
  if(['card','reading','graph'].includes(area))return base
  throw Error('尚未登记为独立读本内容 '+key)
 }
-export function selectKeys(selection){
+export function selectKeys(selection,models=new Map()){
  if(!Array.isArray(selection)||!selection.length||selection.some(k=>typeof k!=='string'||!k||k.trim()!==k))throw Error('请选择一个或多个专题或已登记条目')
- const keys=selection.flatMap(key=>choices.get(key)??[key])
+ const keys=selection.flatMap(key=>choices.get(key)??models.get(key)??[key])
  if(new Set(keys).size!==keys.length)throw Error('不接受重复条目或重叠选集')
  return keys
-}
-export function prepareText(report,selection,renderHash,version){
- const keys=selectKeys(selection)
- const index=new Map(report.rows.map(r=>[r.key,r]))
- const entries=keys.map(key=>textEntry(key,index))
- return {entries,plan:makePlan(report,keys,entries,dependencies,renderHash,version)}
 }

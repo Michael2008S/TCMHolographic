@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises'
 import {sha256} from './edition-approval.mjs'
 
-const read=file=>readFile(new URL(file,import.meta.url),'utf8')
+const read=async file=>(await readFile(new URL(file,import.meta.url),'utf8')).replaceAll('\r\n','\n')
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const policyHash=value=>"'sha256-"+Buffer.from(sha256(value),'hex').toString('base64')+"'"
 const boundary='仅供科普阅读，不用于诊断、治疗或操作定位。资料链接需联网，题目结果不会保存。'
@@ -20,17 +20,28 @@ function question(q){
  return '<div class="quiz" role="group" aria-label="理解题">'+buttons+
    '<div aria-live="polite"><p hidden data-result="yes">'+esc(q.right)+'</p><p hidden data-result="no">'+esc(q.hint)+'</p></div></div>'
 }
+function modelPanel(model){
+ if(!model)return ''
+ return '<div class="object" hidden></div><div class="objectControls" role="group" aria-label="模型视角" hidden>'+
+   [['left','左转'],['right','右转'],['in','放大'],['out','缩小'],['reset','复位']].map(([action,label])=>
+    '<button data-action="'+action+'">'+label+'</button>').join('')+'</div>'+
+   '<p class="fallback">当前无法显示三维模型，可继续阅读部件说明和来源。</p>'+
+   '<template data-mesh>'+esc(JSON.stringify(model))+'</template>'
+}
 function article(item,i,n,stamp,draft){
  const {key,name,text,fields,quiz,sources}=item
  const details=fields.map(([a,b])=>'<div><dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>').join('')
  const refs=sources.map(({locator,url})=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(locator)+' ↗</a>').join('')
  return '<article'+(i?' hidden':'')+'><small>第 '+(i+1)+' / '+n+' 页　·　'+esc(key)+'</small><h1 tabindex="-1">'+esc(name)+'</h1>'+
-  '<p class="lead">'+esc(text)+'</p>'+(details?'<dl'+(key==='symbol/qi'?' class="directions"':'')+'>'+details+'</dl>':'')+
+  modelPanel(item.model)+'<p class="lead">'+esc(text)+'</p>'+(details?'<dl'+(key==='symbol/qi'?' class="directions"':'')+'>'+details+'</dl>':'')+
   (quiz?question(quiz):'')+'<h2>资料与出处</h2>'+refs+'<template data-export>'+esc(plain(item,stamp,draft))+'</template></article>'
 }
-export async function readerAssets(){
+export async function readerAssets(models=false){
  const [css,script,license]=await Promise.all([read('edition-reader.css'),read('edition-reader.js'),read('../LICENSE')])
- return {css,script,license}
+ if(!models)return {css,script,license}
+ const {build}=await import('esbuild')
+ const result=await build({entryPoints:['tools/edition-viewer.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2021'})
+ return {css:css+'\n'+await read('edition-viewer.css'),script:script+'\n;'+result.outputFiles[0].text,license:license+'\n\nThree.js\n'+await read('../node_modules/three/LICENSE')}
 }
 export function readerHtml(entries,assets,version,edition,draft){
  const {css,script,license}=assets

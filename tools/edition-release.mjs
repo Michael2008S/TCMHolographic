@@ -1,16 +1,28 @@
 import {mkdir,readFile,readdir,writeFile,mkdtemp,rename,rm,lstat} from 'node:fs/promises'
 import {join} from 'node:path'
-import {blankRecord,authorize,sha256,hashObject} from './edition-approval.mjs'
-import {prepareText} from './edition-content.mjs'
+import {makePlan,blankRecord,authorize,sha256,hashObject} from './edition-approval.mjs'
+import {textEntry,selectKeys,dependencies} from './edition-content.mjs'
+import {modelChoices,extractModels} from './edition-models.mjs'
 import {readerAssets,readerHtml} from './edition-html.mjs'
 
 const placeholder='0'.repeat(64)
 const fileHash=(entries,assets,version)=>sha256(readerHtml(entries,assets,version,placeholder,false))
 export async function prepareEdition(report,selection,version){
- const assets=await readerAssets()
- const {entries}=prepareText(report,selection,placeholder,version)
+ const keys=selectKeys(selection,modelChoices)
+ const rows=[...report.rows],index=new Map(rows.map(r=>[r.key,r]))
+ const models=new Map(),entries=[],extract=extractModels()
+ for(const key of keys){
+   if(!key.startsWith('mesh/'))entries.push(textEntry(key,index))
+   else{
+     const {entry,row,refs}=await extract(key)
+     rows.push(row)
+     models.set(key,refs)
+     entries.push(entry)
+   }
+ }
+ const assets=await readerAssets(models.size>0)
  const renderHash=fileHash(entries,assets,version)
- const {plan}=prepareText(report,selection,renderHash,version)
+ const plan=makePlan({...report,rows},keys,entries,key=>models.get(key)??dependencies(key),renderHash,version)
  return {entries,plan,assets}
 }
 function render(prepared,draft){

@@ -1,0 +1,7 @@
+.object{width:100%;height:clamp(240px,43vh,420px);background:radial-gradient(ellipse at center,#21434b,#0b2026 75%);border-radius:15px;overflow:hidden}
+.object canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px}
+.objectControls{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.objectControls button{font-size:14px;padding:6px 10px;min-width:43px}
+.fallback{padding:12px;background:#f4edda;border-radius:8px}
+@media(max-width:368px){.objectControls{gap:4px}.objectControls button{font-size:13px;padding:4px 7px}}
+@media print{.object{display:none}.objectControls{display:none}}

@@ -4,6 +4,7 @@ import {join} from 'node:path'
 import {reviewSnapshot,contentDigest} from './review-snapshot.mjs'
 import {auditRecord,authorize} from './edition-approval.mjs'
 import {prepareEdition,writeCandidate,issueEdition} from './edition-release.mjs'
+import {modelChoices} from './edition-models.mjs'
 import {choices} from './edition-content.mjs'
 import pkg from '../package.json' with {type:'json'}
 
@@ -12,7 +13,7 @@ async function run(mode,...selection){
  if(!['review','check','build'].includes(mode))throw Error('请选择 review、check 或 build')
  if(!selection.length){
    if(mode!=='review')throw Error('没有选择专题，不生成空读本')
-   console.log('可选专题',Array.from(choices.keys()).join(' · '),'\n用法 npm run review:edition -- qi')
+   console.log('可选专题',[...choices.keys(),...modelChoices.keys()].join(' · '),'\n用法 npm run review:edition -- qi')
    return
  }
  const report=await reviewSnapshot()
