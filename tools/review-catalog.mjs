@@ -132,7 +132,7 @@ export function reviewCatalog(record,digest){
    if(zaStudy(id))sources.push(ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url))
    for(const {source:s} of pieces)if(s&&!sources.some(r=>r.url===s.url))sources.push(ref(s.label,s.url))
    extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,zaStudy(id)?'spatial medical rights':'spatial medical',[],sources,true,
-     pieces.map(p=>[p.group+' · '+p.label,[p.parent,(p.finger||p.hint)&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
+     pieces.map(p=>[p.group+' · '+p.label,[p.parent,p.family,(p.finger||p.hint)&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
  }
  for(const [id,c] of Object.entries(conditions)){
    const l=lessons[id]

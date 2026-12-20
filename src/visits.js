@@ -54,9 +54,12 @@ function anatomyOf(s){
  if(plate?.study!=null){
    const study=member(plate.study,Object.keys(studies))
    requireValue(closeup===''&&selected.join(' ')===studies[study].ids.join(' '))
-   const focus=integer(plate.focus,0,studyPieces(study,closeSide).length-1)
+   const pieces=studyPieces(study,closeSide)
+   const focus=integer(plate.focus,0,pieces.length-1)
    const solo=member(plate.solo,[-1,focus])
-   return {selected,closeup,closeSide,mix:false,slice:null,plate:{study,solo,focus,spread:0}}
+   const family=plate.family==null?false:bool(plate.family)
+   requireValue(!family||solo<0&&pieces[focus].family)
+   return {selected,closeup,closeSide,mix:false,slice:null,plate:{study,solo,focus,spread:0,...(family?{family:true}:{})}}
  }
  const count=plate&&selected.length===1?segments(selected[0]).length:selected.length
  const parts=plate==null?null:{solo:integer(plate.solo,-1,count-1),spread:integer(plate.spread,0,100)}
@@ -142,7 +145,7 @@ export function visitKey(s){
  switch(s.kind){
    case 'anatomy':if(s.anatomy.plate?.study){
      const {plate,closeSide}=s.anatomy
-     return 'study:'+plate.study+studySide(plate.study,closeSide)+':'+plate.focus
+     return 'study:'+plate.study+studySide(plate.study,closeSide)+':'+plate.focus+(plate.family?':group':'')
    }
    return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup+limbSide(s.anatomy)
    case 'projection':return 'plan:'+s.plan.steps.map(shotKey).join('/')
@@ -189,7 +192,8 @@ export function describe(s,entries){
      const {selected,plate,slice}=s.anatomy
      if(plate?.study){
        const {study,focus,solo}=plate,{closeSide}=s.anatomy
-       return ['精细观察',studySide(study,closeSide)+studyPieces(study,closeSide)[focus].label,solo<0?'原位':'单独观察']
+       const part=studyPieces(study,closeSide)[focus]
+       return ['精细观察',studySide(study,closeSide)+part.label,plate.family?part.family:solo<0?'原位':'单独观察']
      }
      const part=plate?.solo>=0?(selected.length===1?segments(selected[0])[plate.solo].label:entries[selected[plate.solo]].label):''
      const label=selected.slice(0,2).map(k=>entries[k].label).join('、')+(selected.length>2?'等 '+selected.length+' 层':'')

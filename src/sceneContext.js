@@ -72,7 +72,7 @@ function layerText(s){
    if(a.plate?.study){
      const {study,focus,solo}=a.plate
      const p=studyPieces(study,a.closeSide)[focus]
-     return '当前'+(solo>=0?'单独显示':'金色标出')+studySide(study,a.closeSide)+p.label+'。'+(solo<0?'参照图层有'+names(a.selected)+'。':'')
+     return '当前'+(solo>=0?'单独显示':'金色标出')+studySide(study,a.closeSide)+p.label+'。'+(a.plate.family?'正在对照'+p.family+'。':solo<0?'参照图层有'+names(a.selected)+'。':'')
    }
    return '已选结构有'+names(a.selected)+'。'+(a.slice?'当前切入 '+a.slice.depth+'%。':'')
  }
@@ -97,7 +97,7 @@ export function sceneReply(intent,s,spatial,anchor){
  if(intent.op==='local'){
    const target=detailTarget(intent.name,s)
    const {label,part}=detailFor(detailScript(target)[0])
-   return say('已定位到'+label+'，属于'+part.group+'。',anatomySource,['用一分钟讲解当前画面','它旁边是什么','回到刚才'],{type:'detail',...target})
+   return say('已定位到'+label+'，'+(target.family?'正在对照'+part.family:'属于'+part.group)+'。',anatomySource,['用一分钟讲解当前画面','它旁边是什么','回到刚才'],{type:'detail',...target})
  }
  if(intent.op==='locate'){
    const {route,point,side,name,id}=intent
@@ -216,7 +216,7 @@ export function sceneReply(intent,s,spatial,anchor){
    if(intent.op==='cut')return say('请先退出精细观察，再选择需要剖切的解剖图层。',source)
    if(intent.op==='related')return say('尚无针对'+name+'这一部件的独立经脉关系。',classSource)
    if(intent.op==='step')return say('请先在经脉上选择穴名。')
-   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+item.group+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
+   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
  }
  if(plate){
    const part=plate.solo>=0?(ids.length===1?segments(ids[0])[plate.solo]:entries.get(ids[plate.solo])):null

@@ -23,7 +23,7 @@ export function publicShot(s){
  if(s.kind==='hand')return {kind:s.time>=21?'fork':'route',id:'LU'}
  if(s.kind==='lesson'&&s.id==='branch'||s.kind==='reading'&&s.reading.key==='LU-fork')return {kind:'fork',id:'LU'}
  if(s.kind==='route')return s.point==null?{kind:'route',id:s.id}:{kind:'point',id:channels[s.id].points[s.point].id}
- if(s.kind==='study')return {kind:s.solo?'solo':'detail',id:s.id+'.'+s.focus,side:s.side}
+ if(s.kind==='study')return {kind:s.solo?'solo':'detail',id:s.id+'.'+s.focus,side:s.side,...(s.family?{family:true}:{})}
  if(['term','season','life'].includes(s.kind))return {kind:'topic',id:[s.kind,s.index,s.step||0].join('.')}
 }
 export function evidenceCopy(s,copy){
@@ -83,7 +83,7 @@ export function knowledge(s){
    const t=terms[s.index]
    return item('节气 · 黄经 '+t.longitude+'°',t.poem+' · 形态观察',t.prompt,['香港天文台 · 节气划分，人体配对为创作',calendarSource])
  }
- if(s.kind==='study')return item('精细观察',s.solo?'单独观察部件':'对照周围结构',partHint(s.id,detail.part))
+ if(s.kind==='study')return item('精细观察',s.family?'组内对照 · '+detail.part.family:s.solo?'单独观察部件':'对照周围结构',partHint(s.id,detail.part))
 }
 export function citation(s){
  const step=publicShot(s)

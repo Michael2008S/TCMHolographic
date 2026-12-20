@@ -49,7 +49,7 @@ export function publicPart(s){
    return t?topicKey(t):''
  }
  const p=s.anatomy?.plate
- if(p?.study)return ['study',p.study,s.anatomy.closeSide,p.focus,+(p.solo>=0)].join('/')
+ if(p?.study)return ['study',p.study,s.anatomy.closeSide,p.focus,p.family?2:+(p.solo>=0)].join('/')
  if(s.kind==='formula'){
    const {id,group,focus,compare}=s.lesson
    return ['formula',id,group,formulas[id].groups[group].ids.indexOf(focus),compare||'-'].join('/')
@@ -84,8 +84,9 @@ export function publicTarget(parts){
    return {kind,id:key,time:+a/1000,outside:b==='1',label:item.title+' · '+Math.round(+a/10)+'% · '+(+b?'外侧':'内部')}
  }
  if(count===3&&digit(key,23)&&digit(a,2))return topicAt({kind,index:+key,step:+a})
- if(kind==='study'&&count===5&&Object.hasOwn(studies,key)&&side(a)&&digit(b,999)&&flag(c)){
+ if(kind==='study'&&count===5&&Object.hasOwn(studies,key)&&side(a)&&digit(b,999)&&(flag(c)||c==='2')){
    const piece=studyPieces(key,a)[+b]
+   if(c==='2')return piece?.family?{kind,id:key,side:a,focus:+b,solo:false,family:true,label:studySide(key,a)+piece.family+' · '+piece.label}:null
    if(piece)return {kind,id:key,side:a,focus:+b,solo:!!+c,label:studySide(key,a)+studies[key].title+' · '+piece.label}
  }
  if(kind==='formula'&&count===5&&Object.hasOwn(formulas,key)&&digit(a,99)&&digit(b,99)&&(c==='-'||c!==key&&Object.hasOwn(formulas,c))){

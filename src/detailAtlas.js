@@ -1,4 +1,4 @@
-import {appendMuscles} from './handMuscles.js'
+import {appendMuscles,classifyMuscles} from './handMuscles.js'
 import {appendWrist} from './zaParts.js'
 import {ranges} from './segments.js'
 import membership from '../data/pulmonary.json' with {type:'json'}
@@ -82,6 +82,7 @@ export function studyPieces(key,side='L'){
    appendWrist(list,add,prefix)
    pool.handMuscles=ranges('handMuscles')
    appendMuscles(list,add,prefix)
+   classifyMuscles(list)
  }else if(key==='cage'){
    const mid=['Manubrium','Body of sternum','Xiphoid process']
    mid.forEach((n,i)=>add('ribs','胸骨与锁骨',['胸骨柄','胸骨体','剑突'][i],p=>p.name===n))
@@ -114,9 +115,10 @@ export function studyPieces(key,side='L'){
  return list
 }
 
-export function makeStudy(study,side,focus,solo=-1){
+export function makeStudy(study,side,focus,solo=-1,family=false){
  const pieces=studyPieces(study,side)
- return {study,pieces,focus:focus??pieces.findIndex(p=>p.label===studies[study].start),solo,spread:0,animate:false}
+ if(family&&(solo>=0||!pieces[focus]?.family))throw Error('肌群与选中部件不符')
+ return {study,pieces,...(family?{family:true}:{}),focus:focus??pieces.findIndex(p=>p.label===studies[study].start),solo,spread:0,animate:false}
 }
 export const studySide=(study,side)=>study==='wrist'?(side==='R'?'右':'左'):''
 export const studyLabel=(plate,side)=>studySide(plate.study,side)+plate.pieces[plate.focus].label

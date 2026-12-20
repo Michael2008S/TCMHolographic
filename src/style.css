@@ -199,6 +199,10 @@ nav{gap:clamp(15px,2.25vw,42px)}
 .atlasTabs [aria-pressed=true],.tissue[aria-pressed=true],#mix[aria-pressed=true],.atlasLink:hover,.tissue:hover{background:#1c393e;color:#97efe0;border-color:#3c766f}
 .tissues{grid-template-columns:repeat(3,1fr);gap:7px}
 .tissue{justify-content:flex-start;padding:0 8px;font-size:12px;min-height:36px;line-height:1.35}
+.muscleMenu{border-block:1px solid #82d9d52e;margin:10px 0 4px;padding:0 0 10px}
+.muscleMenu h4{margin:9px 0}
+.muscleMenu .tissue{justify-content:center;padding:3px 2px}
+.muscleMenu [aria-pressed=true]{box-shadow:inset 0 -2px var(--jade)}
 .tissue i{width:7px;height:7px;border-radius:50%;flex:none}
 #mix,.atlasLink{padding:0 10px;font-size:12px}
 .fadeLabel{color:#bad1d8;display:flex;gap:12px;align-items:center;margin:18px 0;font-size:13px}

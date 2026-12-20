@@ -22,6 +22,8 @@
 
 另从 [BodyParts3D IS-A 4.0，99% OBJ](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-7.html) 提取两侧各 10 个原网格。两头的尺侧腕屈肌、旋前圆肌和拇收肌各合并显示，肘肌单列，骨间背侧肌、蚓状肌与骨间掌侧肌按源数据给出的集合显示。与原图谱合计每侧 20 项前臂肌、10 项手内肌。原图谱与补充数据共用同一套[肢体配准](../tools/atlas_fit.py)，保存到[独立清单](../data/hand-muscles.json)。文件适用 BodyParts3D 原署名及 CC BY 4.0。保留原面序，按 1/32 模型毫米量化。解包后可用 `python3 tools/hand-muscles.py /path/to/isa_BP3D_4.0_obj_99` 单独重建。转换器逐项核对版本、文件编号、FMA 编号、侧别和索引范围。
 
+在手腕精细观察中选择“肌群对照”，前臂前群 8 项、后群 12 项，鱼际和小鱼际各 3 项，掌内肌对照 4 项。掌内肌对照为本课的组合，按位置并列拇收肌、蚓状肌和两组骨间肌。金色标出焦点，其他色仅作区分。上、下一项在组内循环。单独观察后点“回到原位”恢复全部参照。侧别和组内焦点可随收藏和 3.8 链接保存。提问时“鱼际”保留原穴名，“鱼际肌群”才切换到肌肉对照。
+
 手部参考 [NCBI Bookshelf 手部肌肉](https://www.ncbi.nlm.nih.gov/books/NBK537229/)，前臂参考 [Kenhub 肘和前臂](https://www.kenhub.com/en/library/anatomy/elbow-and-forearm)。请核查肌头归并、近端肘部移动窗口、手内肌在掌侧和背侧的显示以及旧模型的拇短屈肌例外。
 
 ## 本机复现

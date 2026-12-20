@@ -1,3 +1,4 @@
+import {muscleFamilies,familyMembers} from './handMuscles.js'
 import {studies,studyPieces,studySide,partHint} from './detailAtlas.js'
 
 // Stable catalogue positions are the same ones used by the study panel and
@@ -26,6 +27,9 @@ names.set('舟骨',names.get('手舟骨'))
 for(const name of ['桡腕关节','腕关节','手腕关节','腕关节囊','关节囊'])names.set(name,names.get('桡腕关节囊'))
 for(const name of ['腕周神经','手腕神经','腕部神经'])names.set(name,names.get('正中神经'))
 names.set('桡神经',names.get('桡神经浅支'))
+for(const [family,positions,,...aliases] of muscleFamilies){
+ for(const word of [family,...aliases])names.set(word,{study:'wrist',focus:positions[0],family:true})
+}
 const right=studyPieces('wrist','R')
 export function detailFor(step){
  if(!['detail','solo'].includes(step?.kind))return
@@ -37,7 +41,7 @@ export function detailTarget(text,state){
  const current=state?.anatomy
  if(/^(?:这里|这个|当前画面|选中的结构|它|这一幕)$/.test(text)&&current?.plate?.study){
    const {study,focus,solo}=current.plate
-   return {study,focus,side:current.closeSide,solo:solo>=0}
+   return {study,focus,side:current.closeSide,solo:solo>=0,...(current.plate.family?{family:true}:{})}
  }
  const name=clean(text).replace(/大拇指/g,'拇指').replace(/小拇指/g,'小指').replace(/末节/g,'远节').replace(/^(?:人体|精细观察)/,'').replace(/的?局部$/,'').replace(/^([左右])(?:侧|边)?的?/,'$1')
  const m=name.match(/^(左|右)(.+)$/)
@@ -47,9 +51,14 @@ export function detailTarget(text,state){
  const side=m?(m[1]==='右'?'R':'L'):current?.closeSide||state?.path?.side
  return {...target,side:side==='R'?'R':'L'}
 }
-export function detailScript({study,focus,side,solo}){
+export function detailScript({study,focus,side,solo,family}){
  const list=pieces[study],group=list[focus].group
  const highlight=(i,isolated=false)=>({kind:isolated?'solo':'detail',id:study+'.'+i,...(study==='wrist'?{side}:{})})
+ if(family&&list[focus].family){
+   const members=familyMembers(list[focus]).filter(i=>i!==focus)
+   const views=members.length>3?[members[0],members[Math.floor(members.length/2)],members.at(-1)]:members
+   return [highlight(focus),highlight(focus,true),...views.map(i=>highlight(i)),highlight(focus)]
+ }
  const choices=list.map((p,i)=>i).filter(i=>i!==focus&&list[i].group===group)
  const sample=({wrist:[0,1,6,8,10],cage:[1,2,4,18,31],cardiac:[4,5,1,3,6],pulmonary:[0,1,2,3,4]})[study]
  const digit=list[focus].digit

@@ -94,6 +94,7 @@ function detailSamples(plate,meshes,options){
  const others=[]
  let origin=[]
  for(const [i,part] of pieces.entries()){
+   if(plate.family&&part.family!==pieces[focus].family)continue
    if(solo>=0&&options.screen&&i!==solo)continue
    const mesh=meshes[i]
    const points=sampleSurface(mesh,options)

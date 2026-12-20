@@ -20,6 +20,7 @@ import {graphQuery,networkMatches,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
+import {stepPart} from './handMuscles.js'
 import {studies,makeStudy,partHint} from './detailAtlas.js'
 import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
@@ -327,7 +328,7 @@ function repaintPlate(reframe=true){
   $('info').scrollTop=0
   sync(reframe)
 }
-function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
+function openStudy(key,side=layers.closeSide||'L',focus,isolated=false,family=false){
   walks.almanac.leave()
   guide.stop()
   const previous=directing?null:layers.plate?.study?layers.plate.previous:captureBody(true)
@@ -335,7 +336,7 @@ function openStudy(key,side=layers.closeSide||'L',focus,isolated=false){
   layers.xray=layers.overlay=layers.slice=layers.networkLabels=null
   layers.mix=false;layers.closeup='';layers.closeSide=side
   layers.selected=[...studies[key].ids]
-  const plate=makeStudy(key,side,focus)
+  const plate=makeStudy(key,side,focus,-1,family)
   if(isolated)plate.solo=plate.focus
   plate.previous=previous
   layers.plate=plate
@@ -348,6 +349,7 @@ function pickPart(i){
   if(p.study){
     guide.stop()
     const change=p.focus!==i
+    if(p.family&&(!change||p.pieces[i].family!==p.pieces[p.focus].family))delete p.family
     p.focus=i
     if(p.solo>=0)p.solo=change?i:-1
     else if(!change)p.solo=i
@@ -393,10 +395,15 @@ function paintAnatomy(){
       if(p.study==='wrist')return dissect(['hands','palm'],'hand',layers.closeSide)
       dissect(layers.selected)
     }
-    if($('studySide'))$('studySide').onclick=()=>openStudy(p.study,layers.closeSide==='R'?'L':'R',p.focus,p.solo>=0)
+    if($('studySide'))$('studySide').onclick=()=>openStudy(p.study,layers.closeSide==='R'?'L':'R',p.focus,p.solo>=0,p.family)
     $('studySolo').onclick=()=>pickPart(p.focus)
-    $('studyPrev').onclick=()=>pickPart((p.focus+p.pieces.length-1)%p.pieces.length)
-    $('studyNext').onclick=()=>pickPart((p.focus+1)%p.pieces.length)
+    $('studyPrev').onclick=()=>pickPart(stepPart(p,-1))
+    $('studyNext').onclick=()=>pickPart(stepPart(p,1))
+    for(const b of $('content').querySelectorAll('[data-muscles]'))b.onclick=()=>{
+      if(showcase.active)return
+      const group=b.dataset.muscles!=='all'
+      openStudy('wrist',layers.closeSide,group?+b.dataset.muscles:p.focus,false,group)
+    }
     for(const b of $('content').querySelectorAll('[data-detail]'))b.onclick=()=>pickPart(+b.dataset.detail)
     return
   }
@@ -653,7 +660,7 @@ const guide=narrator($('guideVoice'),$('guideCaption'),()=>{
  if(card.action==='route')return route.name+'。'+route.summary+' 体表示意从'+points[0].name+'到'+points.at(-1).name+'。'
  if(layers.plate?.study){
    const p=layers.plate
-   return $('headline').textContent+'。'+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+partHint(p.study,p.pieces[p.focus])+'位置待复核。'
+   return $('headline').textContent+'。'+(p.family?'正在对照'+p.pieces[p.focus].family+'。':'')+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+partHint(p.study,p.pieces[p.focus])+'位置待复核。'
  }
  const names=layers.selected.map(id=>entries[id].label).join('、')
  return $('headline').textContent+'。当前显示'+names+'。单指旋转模型，轻点结构可以单独观察。空间配准仍待复核。'
@@ -1001,9 +1008,10 @@ const conversation=sceneConversation({
     if(action.type==='topic')return walks.almanac.restore(action.target)
     if(action.type==='detail'){
       const p=layers.plate
+      if(action.family)return openStudy(action.study,action.side||layers.closeSide,action.focus,false,true)
       if(p?.study!==action.study)return openStudy(action.study,action.side||layers.closeSide,action.focus)
       if(p.focus===action.focus&&!action.side)return
-      if(action.side&&action.side!==layers.closeSide)return openStudy(p.study,action.side,action.focus,p.solo>=0)
+      if(action.side&&action.side!==layers.closeSide)return openStudy(p.study,action.side,action.focus,p.solo>=0,p.family&&p.pieces[action.focus].family===p.pieces[p.focus].family)
       if(action.focus!==p.focus)pickPart(action.focus)
       return
     }
@@ -1618,7 +1626,7 @@ function captureBody(manual){
   if(sandbox.active)return {...common,kind:'lab',lab:sandbox.snapshot()}
   if(card.action==='anatomy'){
     const {selected,closeup='',closeSide='L',mix,slice,plate}=layers
-    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0}:plate?{solo:plate.solo,spread:plate.spread}:null
+    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0,...(plate.family?{family:true}:{})}:plate?{solo:plate.solo,spread:plate.spread}:null
     return {...common,kind:'anatomy',topic:walks.almanac.snapshot(),anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
   }
   if(card.action==='all'){
@@ -1650,7 +1658,7 @@ function restoreVisit(s,fromConversation=false){
       if(s.topic)walks.almanac.restore(s.topic)
       else dissect(settings.selected,settings.closeup)
       Object.assign(layers,settings)
-      if(plate?.study)layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo)
+      if(plate?.study)layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo,plate.family)
       else if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}
       break
     }
@@ -1701,7 +1709,7 @@ function displayShared(s,quiet=false){
     case 'flight':flight.open(s.id,s);break
     case 'tube':visual.passage.open(s.id,{time:s.time,x:0,y:0,outside:s.outside});break
     case 'land':walks.mountain.open(null,s.index,true);break
-    case 'study':openStudy(s.id,s.side,s.focus,s.solo);break
+    case 'study':openStudy(s.id,s.side,s.focus,s.solo,s.family);break
     case 'net':relationsNetwork(s.root,s.end,s.mode,null,s.side);break
     case 'lab':sandbox.restore(s.lab);break
     case 'route':go(s.id,s.point,s.side,s.point==null?'':channels[s.id].points[s.point].name);break

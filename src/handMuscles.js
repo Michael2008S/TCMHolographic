@@ -13,6 +13,42 @@ const sources=[
  {type:'解剖资料',label:'Kenhub · 肘与前臂肌肉',url:'https://www.kenhub.com/en/library/anatomy/elbow-and-forearm'},
  {type:'解剖资料',label:'NCBI Bookshelf · 手部肌肉',url:'https://www.ncbi.nlm.nih.gov/books/NBK537229/'}
 ]
+// Teaching groups, not a complete anatomical taxonomy. The deep thumb
+// adductor is kept separate from the three thenar muscles in this view.
+export const muscleFamilies=[
+ ['前臂前群',[17,18,19,65,66,20,21,22],'转到掌侧，沿前臂观察屈肌和旋前肌。','前臂前侧肌群','前臂屈肌群'],
+ ['前臂后群',[32,23,24,26,27,25,67,33,31,29,30,28],'转向背侧，比较伸肌、旋后肌和肱桡肌的走向。','前臂后侧肌群'],
+ ['鱼际肌群',[34,35,36],'在拇指根部比较拇短展肌、拇短屈肌与拇对掌肌。','鱼际肌','大鱼际肌群','大鱼际肌'],
+ ['小鱼际肌群',[37,38,39],'在小指根部观察小指展肌、小指短屈肌与小指对掌肌。','小鱼际肌'],
+ ['掌内肌对照',[68,69,70,71],'依次看拇收肌、两组骨间肌和蚓状肌。此处按观察位置并列。','掌内肌群']
+]
+export function classifyMuscles(list){
+ for(const [i,[name,positions,hint]] of muscleFamilies.entries())for(const n of positions){
+   const p=list[n]
+   if(!p||p.group!==(i<2?'前臂肌':'手内肌')||p.family)throw Error('肌群编号重复或错位 '+n)
+   p.family=name
+   p.source=sources[+(i>=2)]
+   p.hint=p.hint||hint
+ }
+}
+export const familyColor=i=>['#79cacf','#f19a90','#9aadf1'][i%3]
+export const familyMembers=piece=>muscleFamilies.find(([name])=>name===piece.family)?.[1]
+export function stepPart(plate,delta){
+ const {focus,pieces,family}=plate
+ if(!family)return (focus+pieces.length+delta)%pieces.length
+ const group=familyMembers(pieces[focus])
+ return group[(group.indexOf(focus)+group.length+delta)%group.length]
+}
+export function muscleMenu(plate){
+ const {pieces,focus,family}=plate,p=pieces[focus]
+ const buttons=muscleFamilies.map(([name,positions])=>{
+   const active=family&&p.family===name
+   return '<button class="tissue" data-muscles="'+(p.family===name?focus:positions[0])+'" aria-pressed="'+!!active+'">'+name+'</button>'
+ })
+ buttons.push('<button class="tissue" data-muscles="all" aria-pressed="'+(!family&&plate.solo<0)+'">全部参照</button>')
+ const detail=family?'<p class="note">只看'+p.family+' · '+familyMembers(p).length+' 项。上、下一项在组内切换。点“全部参照”返回原位。</p>':''
+ return '<div class="muscleMenu"><h4>肌群对照</h4><div class="tissues" role="group" aria-label="肌群对照">'+buttons.join('')+'</div>'+detail+'</div>'
+}
 export function appendMuscles(list,add,prefix){
  for(const [i,[name,label,hint]] of entries.entries()){
    add('handMuscles',i<3?'前臂肌':'手内肌',label,p=>{

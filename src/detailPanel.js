@@ -1,3 +1,4 @@
+import {muscleMenu,familyMembers,familyColor} from './handMuscles.js'
 import {zaNotice,zaStudy,zaPart} from './zaParts.js'
 import {studies,studyLabel,partHint,fingerSource} from './detailAtlas.js'
 
@@ -7,11 +8,13 @@ export function studyTabs(key){
 }
 export function studyPanel({plate,closeSide}){
  const {study:key,focus,pieces,solo}=plate,piece=pieces[focus],study=studies[key]
+ const members=plate.family?familyMembers(piece):null
  const groups=new Map()
- pieces.forEach((p,i)=>{
+ for(const i of members||pieces.keys()){
+   const p=pieces[i],color=i===focus?'#ffcd70':members?familyColor(i):p.color
    if(!groups.has(p.group))groups.set(p.group,[])
-   groups.get(p.group).push('<button class="tissue" data-detail="'+i+'" aria-pressed="'+(focus===i)+'"><i style="background:'+p.color+'"></i>'+p.label+'</button>')
- })
+   groups.get(p.group).push('<button class="tissue" data-detail="'+i+'" aria-pressed="'+(focus===i)+'"><i style="background:'+color+'"></i>'+p.label+'</button>')
+ }
  const title=studyLabel(plate,closeSide)
  const side=key==='wrist'?'<button id="studySide">换到'+(closeSide==='R'?'左':'右')+'腕</button>':''
  const items=piece.items.map(i=>'<p>'+i.source+' · '+i.fma+'<br>'+i.name+'</p>').join('')
@@ -19,11 +22,12 @@ export function studyPanel({plate,closeSide}){
  const text='<section class="platePanel studyPanel">'+studyTabs(key)+
    '<div class="heroRow"><h3>'+title+'</h3><button id="plateBtn" class="atlasLink">退出精细观察</button></div>'+
    '<div class="sliceBox">'+side+'<button id="studySolo" aria-pressed="'+(solo>=0)+'">'+(solo>=0?'回到原位':'单独观察')+'</button>'+
-   '<button id="studyPrev" aria-label="上一个部件">‹</button><span>'+(focus+1)+' / '+pieces.length+'</span><button id="studyNext" aria-label="下一个部件">›</button></div>'+
+   '<button id="studyPrev" aria-label="上一个部件">‹</button><span>'+(members?members.indexOf(focus)+1:focus+1)+' / '+(members||pieces).length+'</span><button id="studyNext" aria-label="下一个部件">›</button></div>'+
    '<p class="note">'+(solo>=0?'已隐藏参照结构。':'金色为选中部件，点模型切换。')+partHint(key,piece)+' 位置与标注待复核。</p>'+
+   (key==='wrist'?muscleMenu(plate):'')+
    '<details class="partIds"><summary>'+piece.items.length+' 个部件 · '+count.toLocaleString('zh-CN')+' 个源三角面 · 来源</summary>'+
    (piece.source?'<p><a href="'+piece.source.url+'" target="_blank" rel="noreferrer">'+piece.source.label+' ↗</a></p>':'')+
-   (zaPart(piece)||solo<0&&zaStudy(key)?'<p>'+zaNotice+'</p>':'')+
+   (zaPart(piece)||solo<0&&!plate.family&&zaStudy(key)?'<p>'+zaNotice+'</p>':'')+
    (piece.finger?'<p><a href="'+fingerSource.url+'" target="_blank" rel="noreferrer">'+fingerSource.label+' ↗</a></p>':'')+
    (piece.group==='腕骨'||piece.finger?'<p>显示时对每个源三角面平滑细分为 16 面。插值仅用于外观。</p>':'')+
    (piece.parent?'<p>肺叶归属 · '+piece.parent+'（PART-OF 4.0）</p>':'')+items+'</details>'+
