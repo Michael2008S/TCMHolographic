@@ -1,3 +1,4 @@
+import {frameQuestion,frameReading,frameReply} from './frameDialogue.js'
 import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
 import {resolveLesson} from './lecture.js'
@@ -36,6 +37,8 @@ export function sceneIntent(raw,allowSelect=true){
    const clue=clueIntent(q.slice(2),labels)
    if(clue?.op==='clue')return {op:'pastClue',clue}
  }
+ const motion=frameQuestion(q)
+ if(motion)return motion
  const spatial=clueIntent(q,labels)||spatialIntent(q,labels)
  if(spatial)return spatial
  if(/^(?:回到刚才|回到上一个|返回刚才|回到之前|回到上一)(?:的)?(?:画面|场景|视角|位置)?$/.test(q))return {op:'back'}
@@ -85,6 +88,12 @@ function layerText(s){
 export function sceneReply(intent,s,spatial,anchor){
  const say=(text,source='',prompts=[],action=null,topic=null)=>({text,source,prompts,action,topic})
  const unclear=()=>say(clarify,'',['看看心脏','当前有哪些图层'])
+ if(intent.op==='motion'||intent.op==='motionDirection'){
+   const answer=frameReply(intent,s)
+   if(answer)return answer
+   intent={op:'view'}
+ }
+ if(intent.op==='describe'&&s?.layers?.xray?.symbol==='qi')return frameReply({group:'qi'},s)
  if(intent.op==='together'){
    if(!intent.ids.every(id=>entries.has(id)))return unclear()
    const [a,b]=intent.ids.map(id=>entries.get(id).label)
@@ -126,9 +135,10 @@ export function sceneReply(intent,s,spatial,anchor){
    const vertical=pitch>.26?'，从上向下看':pitch<-.26?'，从下向上看':''
    const active=[]
    if(s.running)active.push('循行演示')
-   if(s.vitals&&s.pose.breathing)active.push('呼吸起伏')
-   if(s.vitals&&s.pose.beating)active.push('心跳示意')
-   return say('镜头朝向'+face+vertical+'，缩放 '+Math.round(zoom*100)+'%。'+(active.length?'正在演示'+active.join('、')+'。':'循行与心肺节律未播放。'),'按当前镜头和播放开关读取。')
+   const r=frameReading(s)
+   if(!r&&s.vitals&&s.pose.breathing)active.push('呼吸起伏')
+   if(!r&&s.vitals&&s.pose.beating)active.push('心跳示意')
+   return say('镜头朝向'+face+vertical+'，缩放 '+Math.round(zoom*100)+'%。'+ (r?r.text:active.length?'正在演示'+active.join('、')+'。':'循行与心肺节律未播放。'),'按当前镜头和播放开关读取。')
  }
  if(intent.op==='layers')return say(layerText(s),'按当前本机显示设置读取。')
  if(s.layers?.xray&&s.layers.xray.symbol&&s.layers.xray.symbol!=='off')return say('当前显示传统意象。请收起意象后点选要了解的结构。')
@@ -216,7 +226,8 @@ export function sceneReply(intent,s,spatial,anchor){
    if(intent.op==='cut')return say('请先退出精细观察，再选择需要剖切的解剖图层。',source)
    if(intent.op==='related')return say('尚无针对'+name+'这一部件的独立经脉关系。',classSource)
    if(intent.op==='step')return say('请先在经脉上选择穴名。')
-   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe||item.group==='瓣膜'?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
+   const reading=frameReading(s,true)
+   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe||item.group==='瓣膜'?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':'')+(reading?' '+reading.text:''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
  }
  if(plate){
    const part=plate.solo>=0?(ids.length===1?segments(ids[0])[plate.solo]:entries.get(ids[plate.solo])):null
