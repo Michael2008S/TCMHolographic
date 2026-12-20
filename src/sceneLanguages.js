@@ -1,5 +1,6 @@
 import {simplifiedCommand,traditionalText} from './chineseScript.js'
 import {activeLanguage,studyText,studyTerms} from './studyLanguages.js'
+import {englishRelation} from './relationCommands.js'
 import {structureNames,channelName} from './atlasNames.js'
 import {catalog} from './structures.js'
 import {channels} from './routes.js'
@@ -45,10 +46,15 @@ function englishCommand(q){
  if(hold&&phases.has(hold[1]))return '定格到'+phases.get(hold[1])
  const show=q.match(/^(?:show|show me|open|focus on|find) (?:the )?(.+)$/)
  if(show&&names.has(show[1]))return '看看'+names.get(show[1])
+ const membership=q.match(/^which channel does (.+?) belong to$/)
+ if(membership){
+   const name=englishRelation('which channel '+membership[1]+' belongs to')
+   if(name)return '用一分钟讲解'+name
+ }
  const plan=q.match(/^explain (?:the )?(.+?)(?: in (one minute|1 minute|\d{2,3} seconds))?$/)
  if(plan){
    const subject=plan[1]
-   let name=lectures.get(subject)||names.get(subject)
+   let name=lectures.get(subject)||names.get(subject)||englishRelation(subject)
    const cycle=subject.match(/^(.+) (motion|movement|opening and closing)$/)
    if(cycle){
      const part=names.get(cycle[1])
@@ -69,7 +75,7 @@ export function sceneWords(text){
  const cn=englishCommand(q)
  if(cn)return {cn,language:'en'}
 }
-export const commandHint='Try “Show the left upper lobe”, “Hold at end inhale”, “Next frame”, “Compare frames” or “Go back”. Use the atlas search for other names. Only supported teaching commands are handled here.'
+export const commandHint='Try “Show the left upper lobe”, “Hold at end inhale”, “Next frame”, “Compare frames” or “Go back”. Try “Which channel does LU7 belong to?” or use the atlas search for other names. Only supported teaching commands are handled here.'
 export function unsupportedCommand(text){
  return typeof text==='string'&&/^(?:please +)?(?:show|open|focus on|find|explain|hold at|freeze at|switch to|compare|swap sides|go back|next frame|previous frame|is it|what phase|which phase|pause|resume)\b/i.test(text.trim())
 }

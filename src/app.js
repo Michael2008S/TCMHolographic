@@ -177,13 +177,13 @@ function returnLink(){
    (origin?'<button class="netPaneButton" data-network-origin>'+(origin.kind==='graph'?'原关系图':'原观察位置')+'</button>':'')+
    '<small>'+referenceNote(ref)+'</small></section>'
 }
-function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null){
+function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readingLanguage){
   if(!nodes.has(id))return
   const origin=networkReturn?.origin||(card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice()}:['anatomy','route'].includes(card.action)&&visual?captureBody(true):null)
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
-    playChannelLesson:runPlan,share:s=>sharing.open(s),mode,end,saved,side:preferred==='R'?'R':'L',
+    playChannelLesson:(steps,lang)=>runPlan(steps,false,false,null,lang),readingLanguage,share:s=>sharing.open(s),mode,end,saved,side:preferred==='R'?'R':'L',
     open:topic=>explore(topic),
     locate(ref,bookmark){
       layers.xray=null;layers.mix=false
@@ -1598,10 +1598,11 @@ $('projectTitle').onclick=()=>{
   if(!showcase.active||intro.active)return
   showcase.pause(true)
   const {steps,index}=showcase.snapshot()
-  const phrase=(s,en)=>activeLanguage()==='en'?en:studyText(s)
+  const lang=showcase.language
+  const phrase=(s,en)=>lang==='en'?en:studyText(s,lang)
   dialog(phrase('逐镜讲稿与出处','Transcript and sources'),'<p>'+phrase('播放已暂停。展开各镜查阅资料或重新播放。语音读完后才会切换镜头。','Paused. Expand a step to compare the translation with the original and follow its sources. Translations are pending review.')+'</p><div id="projectEvidence"></div>')
   const host=$('projectEvidence')
-  renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)})
+  renderShots(host,steps,index,i=>{$('dialog').close();showcase.replay(i)},lang)
   for(const [i,step] of steps.entries()){
     const topic=timeFor(step)
     if(topic){
@@ -1614,17 +1615,17 @@ $('projectTitle').onclick=()=>{
     if(!edge)continue
     const link=document.createElement('button')
     link.textContent=phrase('打开关系网络 · ','Open graph · ')+edge.id
-    link.onclick=()=>{$('dialog').close();relationsNetwork(edge.from,edge.to)}
+    link.onclick=()=>{$('dialog').close();relationsNetwork(edge.from,edge.to,'3d',null,step.side,lang)}
     host.children[i].append(link)
   }
   addReview($('detail'),{entries:[{id:shotReviewKey(steps[index]),name:'当前镜头 · '+(index+1)}]})
   host.children[index].scrollIntoView({block:'nearest'})
 }
-function runPlan(steps,sound=false,paused=false,credit=null){
+function runPlan(steps,sound=false,paused=false,credit=null,language){
   conversation.remember()
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
-  showcase.start(steps,{sound,paused,credit})
+  showcase.start(steps,{sound,paused,credit,language})
 }
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})

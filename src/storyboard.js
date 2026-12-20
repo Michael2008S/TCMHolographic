@@ -134,14 +134,15 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  const $=id=>document.getElementById(id)
  const bar=$('projection'),range=$('projectSeek'),line=$('projectLine'),soundBtn=$('projectSound')
  let steps=[],i=0,t=0,paused=false,sound=false,credit=null
- let script=[],cue=-1,reading=false,serial=0
+ let script=[],cue=-1,reading=false,serial=0,lessonLanguage
+ const currentLanguage=()=>lessonLanguage||activeLanguage()
  function hush(){
    serial++;reading=false;voice.stop()
  }
  function narrate(){
    hush()
    const token=serial
-   const text=script[cue][1],language=activeLanguage()
+   const text=script[cue][1],language=currentLanguage()
    line.textContent=text
    if(!sound||paused)return
    reading=true
@@ -181,13 +182,15 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    const note=$('creatorCaption')
    note.hidden=!credit
    note.textContent=credit?(activeLanguage()==='en'?'Author sequence · Pending review · ':activeLanguage()==='zh-Hant'?'作者編排 · 待複核 · ':'作者编排 · 待复核 · ')+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
-   const copy=displayShot(s)
+   const lang=currentLanguage(),copy=displayShot(s,lang)
+   line.lang=$('projectTitle').lang=$('projectNote').lang=lang
    script=copy.cues
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+copy.title
    $('projectNote').textContent=copy.note
  }
  document.addEventListener('guanluo:language',()=>{
    if(!steps.length||cue<0)return
+   lessonLanguage=undefined
    scriptFor(steps[i])
    narrate()
  })
@@ -227,10 +230,12 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    get paused(){return this.active&&paused},
    get current(){return steps[i]},
    get sound(){return sound},
+   get language(){return currentLanguage()},
    snapshot:()=>({steps:steps.map(s=>({...s})),index:i,t,sound}),
    start(list,options={}){
      if(!list.length)return
      credit=options.credit||null
+     lessonLanguage=['zh-CN','zh-Hant','en'].includes(options.language)?options.language:undefined
      steps=list;bar.hidden=false
      document.body.classList.add('projecting')
      paused=!!options.paused||matchMedia('(prefers-reduced-motion: reduce)').matches

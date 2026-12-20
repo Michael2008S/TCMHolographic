@@ -1,5 +1,6 @@
 import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
+import {edgeReading,readingLanguages} from '../src/relationLanguage.js'
 import {pointLessons} from '../src/pointLessons.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
@@ -79,7 +80,11 @@ export function reviewCatalog(record,digest){
  for(const e of edges){
    const ok=e.review==='approved'&&link(sources[e.source])
    if(ok)approved.add(e.id)
-   add('graph/'+e.id,title(e),e.context||'核对方向、限定语和出处。',ok,[],[sources[e.source]])
+   const details=readingLanguages.flatMap(([lang])=>{
+     const r=edgeReading(e,lang)
+     return r?[[lang+' · '+r.a+' '+r.verb+' → '+r.b,r.text+' '+r.limit]]:[]
+   })
+   add('graph/'+e.id,title(e),e.context||'核对方向、限定语和出处。',ok,[],[sources[e.source]],'',details)
  }
  for(const e of book.relations)add('lung/'+e.id,title(e),e.context||'核对课程与图谱的一致性。',e.review==='approved'&&link(sources[e.source]),byId.has(e.id)?[e.id]:[],[sources[e.source]])
  for(const [id,c] of Object.entries(course.cards))add('card/'+id,c.tab+' · '+c.title,c.text,c.review==='approved',c.edges||[])

@@ -1,3 +1,6 @@
+import {courseText} from './relationLanguage.js'
+import {readingPanel} from './readingPanel.js'
+import {activeLanguage} from './studyLanguages.js'
 import {readingPath,readingPlan} from './relationPath.js'
 import {readPaths,togglePath} from './networkPaths.js'
 import {downloadPath} from './networkCard.js'
@@ -9,7 +12,7 @@ import {flatNetwork} from './networkFlat.js'
 import {createNetworkSpace} from './networkSpace.js'
 export {neighborhood} from './networkModel.js'
 
-export function network(start,{open,locate,share,playChannelLesson,mode='3d',end=null,side='L',saved}){
+export function network(start,{open,locate,share,playChannelLesson,mode='3d',end=null,side='L',saved,readingLanguage}){
  const modal=document.getElementById('network')
  const $=id=>modal.querySelector('#'+id)
  const initial=saved?.current||{root:start,end:end===start?null:end,mode,side}
@@ -17,6 +20,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
  ;({mode,end,side}=initial)
  const back=saved?.back?.slice()||[]
  let surface,flat,model,noGL=false,views={}
+ let language=readingLanguage||activeLanguage()
  const pose=()=>mode==='3d'?surface?.pose():flat?.pose()
  function state(){return {root,type,page,end,mode,side,focus,pose:pose()}}
  function remember(){
@@ -90,13 +94,13 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(n)action('netOpen','图谱详情')
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
    const course=end?readingPath(root,end):branch&&readingPath(branch.from,branch.to)
-   if(course&&playChannelLesson)action('netCourse',({member:'讲解经穴归属',two:'两步对读归属与脏腑',channel:'讲解经脉归属',paired:'三步对读表里',concepts:'讲解这条关系',wrist:'对照腕后双线'})[course.kind])
+   if(course&&playChannelLesson)action('netCourse',courseText(course,language))
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
    if(course&&playChannelLesson)$('netCourse').onclick=()=>{
      const steps=readingPlan(course,side)
-     leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10}))))
+     leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language))
    }
    if(share)$('shareNetwork').onclick=()=>share({kind:'network',root,end,mode,side})
    if(ref)$('netBody').onclick=()=>move(ref)
@@ -119,6 +123,13 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(noGL)message='设备未能启用三维网络，已切换二维。'+message
    const ends=branch?'<div class="netActions netEnds">'+[branch.from,branch.to].map(id=>'<button data-pick="'+id+'">'+nodes.get(id).name+' ↗</button>').join('')+'</div>':''
    $('netDetail').innerHTML=(message?'<p>'+message+'</p>':'')+ends+(branch?graphEvidence([branch]):'')
+   if(course){
+     const panel=readingPanel(course,language,value=>{
+       language=value
+       if($('netCourse'))$('netCourse').textContent=courseText(course,value)
+     })
+     if(panel)$('netDetail').prepend(panel)
+   }
    $('netList').hidden=unavailable
    $('netList').innerHTML='<div class="netListHead">'+(end?model.path.length===model.links.length?'路径依据':'路径与关联经脉':'本组关系')+' · 点关系查依据</div>'+
      model.links.map(({edge:e,level})=>'<div class="netRow level'+level+'"><button data-pick="'+e.from+'">'+nodes.get(e.from).name+'</button><button data-relation="'+e.id+'" aria-pressed="'+(e.id===focus.edge)+'">'+e.relation+' →</button><button data-pick="'+e.to+'">'+nodes.get(e.to).name+'</button></div>').join('')+

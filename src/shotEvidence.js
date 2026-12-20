@@ -135,24 +135,24 @@ export function appendShotProof(parent,step){
  parent.append(details)
 }
 export const shotSeconds=s=>s.seconds??(s.kind==='route'?10:5)
-export function appendReference(parent,{type,label,url}){
+export function appendReference(parent,{type,label,url},lang=activeLanguage()){
  const line=document.createElement('p')
  line.textContent=type+' · '+label
  if(url&&/^https:\/\//.test(url)){
    const link=document.createElement('a')
    link.href=url;link.target='_blank';link.rel='noreferrer noopener'
-   link.textContent=activeLanguage()==='en'?' Source ↗':activeLanguage()==='zh-Hant'?' 查閱資料 ↗':' 查阅资料 ↗'
+   link.textContent=lang==='en'?' Source ↗':lang==='zh-Hant'?' 查閱資料 ↗':' 查阅资料 ↗'
    line.append(link)
  }
  parent.append(line)
 }
-export function renderShots(host,steps,active=-1,go){
+export function renderShots(host,steps,active=-1,go,lang=activeLanguage()){
  host.replaceChildren()
  host.classList.add('shotSources')
  for(const [i,step] of steps.entries()){
    const item=document.createElement('details')
    const header=document.createElement('summary')
-   const lang=activeLanguage(),copy=displayShot(step,lang)
+   const copy=displayShot(step,lang)
    const label=(cn,en,hant)=>lang==='en'?en:lang==='zh-Hant'?hant:cn
    header.textContent=(i+1)+' · '+copy.title+'　'+shotSeconds(step)+label(' 秒 · 待复核',' s · Pending review',' 秒 · 待複核')
    item.open=i===active
@@ -170,7 +170,7 @@ export function renderShots(host,steps,active=-1,go){
    const key=document.createElement('small')
    key.textContent=label('复核编号 · ','Review ID · ','複核編號 · ')+shotReviewKey(step)
    item.append(key)
-   for(const ref of shotEvidence(step))appendReference(item,ref)
+   for(const ref of shotEvidence(step))appendReference(item,ref,lang)
    if(go){
      const jump=document.createElement('button')
      jump.textContent=label('从这一镜继续','Resume here','從這一鏡繼續')

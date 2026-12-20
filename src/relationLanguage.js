@@ -1,0 +1,66 @@
+import {nodes,edges,sources} from './graph.js'
+import {channelNames,channelName} from './atlasNames.js'
+import {traditionalText} from './chineseScript.js'
+import {pointLessons} from './pointLessons.js'
+import {channelLessons} from './channelLessons.js'
+import {relationShots} from './relationShots.js'
+
+export const readingLanguages=[['zh-CN','简体中文'],['zh-Hant','繁體中文'],['en','English']]
+export const say=(lang,cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
+const regions={thumb:'Thumb tip',index:'Index fingertip',wrist:'Back of the wrist'}
+const wrist={
+ R03:['主线止于','Main path ends at','金色主线走向拇指端。','The gold main path leads to the thumb tip.'],
+ R04:['支脉分出于','Branch starts at','青色支脉从腕后分出。','The teal branch starts at the wrist.'],
+ R05:['支脉到达','Branch reaches','沿青色支脉看向食指端。','Follow the teal branch toward the tip of the index finger.']
+}
+const verbs={归属:'Listed under',属:'Traditional link',表里:'Interior–exterior pair',相生:'Generation',相克:'Restraint'}
+const entries=new Map(edges.map(edge=>[edge.id,edge]))
+export function nodeText(id,lang){
+ const node=nodes.get(id)
+ if(!node)return ''
+ if(node.type==='经穴')return say(lang,node.name+' '+id,id)
+ if(lang!=='en')return say(lang,node.name)
+ if(node.type==='经脉')return channelName(id,'en')
+ return regions[id]||channelNames[node.action?.[1]]||''
+}
+
+export function courseText({kind},lang){
+ const titles={
+   channel:['讲解经脉归属','Explore the channel link'],member:['讲解经穴归属','Explore point membership'],
+   two:['两步对读归属与脏腑','Follow both links'],paired:['三步对读表里','Explore the channel pair'],
+   wrist:['对照腕后双线','Compare both wrist paths'],concepts:['讲解这条关系','Explore this link']
+ }
+ return say(lang,...titles[kind])
+}
+
+// Use the original endpoints, even when walking backwards. Translations
+// retain the edge number, original locator and review boundary.
+export function edgeReading(edge,lang){
+ if(!edge||entries.get(edge.id)!==edge)return
+ const {id,source,relation}=edge
+ const ref=sources[source]
+ if(!ref?.url?.startsWith('https://')||!ref.locator)return
+ const a=nodeText(edge.from,lang),b=nodeText(edge.to,lang)
+ const item=pointLessons.get(id)||channelLessons.get(id)
+ const pair=relationShots.get(id)
+ let text,limit,verb=verbs[relation]
+ if(item?.point){
+   text=say(lang,item.context,a+' is listed under the '+b+'. The channel code is '+edge.to+'.')
+   limit=say(lang,item.limit,'Catalogue classification only. Model position pending review.')
+ }else if(item?.channel){
+   text=say(lang,item.context,'The '+a+' is linked to the traditional '+b+' concept.')
+   limit=say(lang,item.limit,item.channel==='PC'||item.channel==='TE'?'Conceptual link only. The atlas has no separate mesh for these concepts.':'Traditional link. Anatomy is shown for orientation only.')
+ }else if(pair||item?.index!=null){
+   const en=relation==='表里'?a+' and '+b+' form a traditional interior–exterior pair.':
+     'In the Five Phases model, the '+(relation==='相生'?'generation':'restraint')+' arrow runs from '+a+' to '+b+'.'
+   text=say(lang,pair?.context||'心包与三焦在传统理论中互为表里。',en)
+   limit=say(lang,pair?.limit||item.limit,'Traditional concepts only. The arrow does not represent a physical connection or a diagnosis.')
+ }else if(Object.hasOwn(wrist,id)&&wrist[id][0]===relation&&edge.from==='LU'){
+   const [,action,cn,en]=wrist[id]
+   verb=action
+   text=say(lang,cn,en)
+   limit=say(lang,'传统循行记载。手骨只作参照，分支位置为示意。','Traditional route. The bones are landmarks and the branch position is illustrative.')
+ }else return
+ if(!verb||!a||!b)return
+ return {id,a,b,verb:say(lang,relation,verb),text,limit,locator:ref.locator,url:ref.url}
+}
