@@ -1,4 +1,4 @@
-import {studies,studyLabel} from './detailAtlas.js'
+import {studies,studyLabel,partHint,fingerSource} from './detailAtlas.js'
 
 export function studyTabs(key){
  const tabs=Object.entries(studies).map(([id,d])=>'<button data-study="'+id+'" aria-pressed="'+(key===id)+'">'+d.title+'</button>').join('')
@@ -19,9 +19,10 @@ export function studyPanel({plate,closeSide}){
    '<div class="heroRow"><h3>'+title+'</h3><button id="plateBtn" class="atlasLink">退出精细观察</button></div>'+
    '<div class="sliceBox">'+side+'<button id="studySolo" aria-pressed="'+(solo>=0)+'">'+(solo>=0?'回到原位':'单独观察')+'</button>'+
    '<button id="studyPrev" aria-label="上一个部件">‹</button><span>'+(focus+1)+' / '+pieces.length+'</span><button id="studyNext" aria-label="下一个部件">›</button></div>'+
-   '<p class="note">'+(solo>=0?'已隐藏参照结构。':'金色为选中部件，点模型切换。')+study.hint+' 位置与标注待复核。</p>'+
+   '<p class="note">'+(solo>=0?'已隐藏参照结构。':'金色为选中部件，点模型切换。')+partHint(key,piece)+' 位置与标注待复核。</p>'+
    '<details class="partIds"><summary>'+piece.items.length+' 个部件 · '+count.toLocaleString('zh-CN')+' 个源三角面 · 来源</summary>'+
-   (piece.group==='腕骨'?'<p>显示时对每个源三角面平滑细分为 16 面。插值仅用于外观。</p>':'')+
+   (piece.finger?'<p><a href="'+fingerSource.url+'" target="_blank" rel="noreferrer">'+fingerSource.label+' ↗</a></p>':'')+
+   (piece.group==='腕骨'||piece.finger?'<p>显示时对每个源三角面平滑细分为 16 面。插值仅用于外观。</p>':'')+
    (piece.parent?'<p>肺叶归属 · '+piece.parent+'（PART-OF 4.0）</p>':'')+items+'</details>'+
    [...groups].map(([group,rows])=>'<h4>'+group+'</h4><div class="tissues">'+rows.join('')+'</div>').join('')+'</section>'
  return {title,html:text}

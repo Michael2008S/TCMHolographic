@@ -35,9 +35,9 @@ export function disassembly(scene,parts){
    selected=pieces
    full=new T.Box3()
    const size=new T.Vector3()
-   pieces.forEach(({id,items,group},i)=>{
+   pieces.forEach(({id,items,group,finger},i)=>{
      const original=parts[id],source=componentGeometry(original.geometry,items),m=original.material.clone()
-     const g=group==='腕骨'?refineCarpal(source,items[0]):source
+     const g=group==='腕骨'||finger?refineCarpal(source,items[0]):source
      m.uniforms.section.value.set(0,0,0,-1)
      m.uniforms.wave.value.z=-1
      m.uniforms.motion.value.set(-1,-1)
@@ -91,8 +91,8 @@ export function disassembly(scene,parts){
      const nearest=onSurface(active,center)
      // A proximal muscle may lie entirely outside the wrist. Bring it
      // into the window without moving or stretching any anatomy.
-     if(center.distanceTo(nearest)>.047)center.copy(mid)
-     const radius=.064
+     if(piece.finger||center.distanceTo(nearest)>.047)center.copy(mid)
+     const radius=piece.finger?.044:.064
      window3D=new T.Vector4(center.x,center.y,center.z,radius)
      bounds=new T.Box3().setFromCenterAndSize(center,new T.Vector3().setScalar(radius*1.76))
      if(center.distanceTo(mid)>.042)mid=center
@@ -105,7 +105,7 @@ export function disassembly(scene,parts){
      m.material.depthWrite=highlight
      u.tint.value.set(highlight?'#ffcd70':p.color).convertLinearToSRGB()
      u.alpha.value=highlight?1:p.id==='lungs'?.055:
-       study==='wrist'?(p.group==='腕骨'?.62:p.id==='armFlow'?.68:p.id==='forearm'?.085:.24):
+       study==='wrist'?(p.finger&&p.finger===piece.finger?.64:p.group==='腕骨'?.62:p.id==='armFlow'?.68:p.id==='forearm'?.085:.24):
        study==='pulmonary'?(p.id==='heart'||p.id==='diaphragm'?.16:p.parent===piece.parent?.53:.24):
        p.group===piece.group?.42:study==='cage'?.30:.18
      if(window3D)u.window3D.value.copy(window3D)

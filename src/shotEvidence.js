@@ -1,4 +1,5 @@
 import {timeFor,topicInfo} from './topicShots.js'
+import {fingerSource} from './detailAtlas.js'
 import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {channels} from './routes.js'
@@ -38,6 +39,7 @@ export function shotEvidence({kind,id,side}){
  }else if(kind==='part')refs.push(...modelReferences(id==='lungs'?['lungs','airway']:[id]))
  else if(detail){
    const {part,label}=detail
+   if(part.finger)refs.push({type:'指骨对照',...fingerSource})
    if(part.id==='lungs')refs.push(...modelReferences(['lungs','airway']))
    else refs.push({type:'现代解剖',label:label+' · BodyParts3D 4.0 · '+(part.parent||part.items[0].fma)+' · '+part.items.length+' 个来源部件，配准待复核。',url:anatomyURL})
  }else if(pair){

@@ -1,4 +1,4 @@
-import {studies,studyPieces,studySide} from './detailAtlas.js'
+import {studies,studyPieces,studySide,partHint} from './detailAtlas.js'
 
 // Stable catalogue positions are the same ones used by the study panel and
 // its public links. Build the named vocabulary once for both the server and UI.
@@ -13,6 +13,10 @@ for(const [key,study] of Object.entries(studies)){
    for(const kind of ['detail','solo'])detailShots.push({kind,id:key+'.'+focus})
    if(!['心脏','膈肌'].includes(piece.label))add(piece.label,focus)
    add(study.title+piece.label,focus)
+   if(piece.finger){
+     add(piece.finger+piece.position,focus)
+     if(piece.position==='近节')for(const alias of [piece.finger,piece.group,piece.finger+'骨'])add(alias,focus)
+   }
  }
  const start=list.findIndex(p=>p.label===study.start)
  for(const word of {wrist:['手腕','腕','腕部','腕骨','腕关节','手腕骨','手腕细节'],cage:['胸廓','肋骨'],cardiac:['心脏细节','心脏瓣膜'],pulmonary:['肺叶气道','心肺细节']}[key])add(word,start)
@@ -31,7 +35,7 @@ export function detailTarget(text,state){
    const {study,focus,solo}=current.plate
    return {study,focus,side:current.closeSide,solo:solo>=0}
  }
- const name=clean(text).replace(/^(?:人体|精细观察)/,'').replace(/的?局部$/,'')
+ const name=clean(text).replace(/示指/g,'食指').replace(/大拇指/g,'拇指').replace(/小拇指/g,'小指').replace(/末节/g,'远节').replace(/^(?:人体|精细观察)/,'').replace(/的?局部$/,'')
  const m=name.match(/^(左|右)(?:侧|边)?(?:的)?(.+)$/)
  const target=names.get(name)||m&&(names.get(m[2])||names.get(m[2].replace(/^手的?/,'')))
  if(!target)return
@@ -44,10 +48,12 @@ export function detailScript({study,focus,side,solo}){
  const highlight=(i,isolated=false)=>({kind:isolated?'solo':'detail',id:study+'.'+i,...(study==='wrist'?{side}:{})})
  const choices=list.map((p,i)=>i).filter(i=>i!==focus&&list[i].group===group)
  const sample=({wrist:[0,1,6,8,10],cage:[1,2,4,18,31],cardiac:[4,5,1,3,6],pulmonary:[0,1,2,3,4]})[study]
- const others=[...new Set([...choices.slice(0,2),...sample])].filter(i=>i!==focus&&list[i])
+ const digit=list[focus].digit
+ const linked=digit==null?sample:[12+digit,digit===0?42:40,...sample]
+ const others=[...new Set([...choices.slice(0,2),...linked])].filter(i=>i!==focus&&list[i])
  return [highlight(focus,solo),highlight(focus,!solo),...others.slice(0,3).map(i=>highlight(i)),highlight(focus)]
 }
 export function detailCues(step){
  const {part,study,label,solo}=detailFor(step)
- return [[0,(solo?'单独看':'金色标出')+label+'，在目录的“'+part.group+'”组。'],[.44,solo?'可以转动视角，观察这一个部件的轮廓。':studies[study].hint]]
+ return [[0,(solo?'单独看':'金色标出')+label+'，在目录的“'+part.group+'”组。'],[.44,solo?'可以转动视角，观察这一个部件的轮廓。':partHint(study,part)]]
 }

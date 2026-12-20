@@ -29,7 +29,7 @@ import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
-import {studies,studyPieces,studySide} from '../src/detailAtlas.js'
+import {studies,studyPieces,studySide,fingerSource,partHint} from '../src/detailAtlas.js'
 import {segments,sourceGroups} from '../src/segments.js'
 import {symbols} from '../src/theory.js'
 import {walkGuide} from '../src/firstWalk.js'
@@ -124,8 +124,8 @@ export function reviewCatalog(record,digest){
  ])
  for(const [id,study] of Object.entries(studies))for(const side of id==='wrist'?['L','R']:['L']){
    const label=studySide(id,side)+study.title
-   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,'spatial medical',[],[bp],true,
-     studyPieces(id,side).map(p=>[p.group+' · '+p.label,[p.parent,...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
+   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,'spatial medical',[],id==='wrist'?[bp,ref(fingerSource.label,fingerSource.url)]:[bp],true,
+     studyPieces(id,side).map(p=>[p.group+' · '+p.label,[p.parent,p.finger&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
  }
  for(const [id,c] of Object.entries(conditions)){
    const l=lessons[id]

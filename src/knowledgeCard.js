@@ -13,7 +13,7 @@ import {tours} from './seasonTours.js'
 import {stages} from './lifeStages.js'
 import {passages} from './passages.js'
 import {stops} from './inscriptions.js'
-import {studies} from './detailAtlas.js'
+import {partHint} from './detailAtlas.js'
 import {readings,readingLink} from './readings.js'
 
 export const anatomyCredit=['BodyParts3D · 配准模型',anatomyURL]
@@ -42,7 +42,7 @@ export function knowledge(s){
  const shot=publicShot(s),time=timeFor(shot),detail=detailFor(shot)
  if(shot?.kind==='fork')return item('原典对读','《灵枢·经脉》腕后双线','金色主线到拇指，青色支脉从腕后到食指。',citation(s))
  if(s.steps&&time)return knowledge({...time,label:s.label})
- if(s.steps&&detail)return item('精细观察',detail.label,studies[detail.study].hint,citation(s))
+ if(s.steps&&detail)return item('精细观察',detail.label,partHint(detail.study,detail.part),citation(s))
  const pair=relationFor(shot)
  if(pair)return item('传统关系',pair.ref.label+' · '+pair.edge.id,pair.context+pair.limit,cite(pair.edge.source))
  if(s.kind==='herb')return item('中药归经','传统分类 · '+herbs[s.id].codes.join('、'),'高亮表示资料所列的传统分类。图中不模拟药物在身体中的分布。',cite(herbs[s.id].source))
@@ -82,7 +82,7 @@ export function knowledge(s){
    const t=terms[s.index]
    return item('节气 · 黄经 '+t.longitude+'°',t.poem+' · 形态观察',t.prompt,['香港天文台 · 节气划分，人体配对为创作',calendarSource])
  }
- if(s.kind==='study')return item('精细观察',s.solo?'单独观察部件':'对照周围结构',studies[s.id].hint)
+ if(s.kind==='study')return item('精细观察',s.solo?'单独观察部件':'对照周围结构',partHint(s.id,detail.part))
 }
 export function citation(s){
  const step=publicShot(s)

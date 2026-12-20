@@ -9,6 +9,9 @@ export const studies={
  cardiac:{title:'心脏',ids:['heart'],start:'二尖瓣',hint:'心腔显示腔内空间。瓣膜仅含来源网格中的瓣叶或瓣尖，静态展示。'},
  pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'按来源的肺叶归属区分气道和血管分支。肺外形是估算轮廓，未绘制真实肺叶边界。'}
 }
+export const fingerSource={label:'约翰斯·霍普金斯医学中心 · 手的结构',url:'https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand'}
+const digits=[['thumb','拇指'],['index finger','食指'],['middle finger','中指'],['ring finger','无名指'],['little finger','小指']]
+const phalanges=[['Proximal','近节'],['Middle','中节'],['Distal','远节']]
 const carpal=[
  ['scaphoid','手舟骨'],['lunate','月骨'],['triquetral','三角骨'],['pisiform','豌豆骨'],
  ['trapezium','大多角骨'],['trapezoid','小多角骨'],['capitate','头状骨'],['hamate','钩骨']
@@ -63,6 +66,15 @@ export function studyPieces(key,side='L'){
    ordinals.slice(0,5).forEach((name,i)=>pick('hands','掌骨',name+' metacarpal bone','第 '+(i+1)+' 掌骨','#d8c9ac'))
    for(const [name,label] of forearm)pick('forearm','前臂肌',name,label)
    for(const [name,label] of palm)pick('palm','手内肌',name,label)
+   // Keep indices 0–39 stable for older bookmarks and QR codes. Do not
+   // manufacture a middle segment for the thumb or reuse the other hand.
+   for(const [d,[finger,title]] of digits.entries()){
+     for(const [bone,position] of phalanges){
+       if(!d&&bone==='Middle')continue
+       add('hands',title+'指骨',title+position+'指骨',part=>part.name===bone+' phalanx of '+prefix+' '+finger,'#d7c7a5')
+       Object.assign(list.at(-1),{finger:title,position,digit:d})
+     }
+   }
  }else if(key==='cage'){
    const mid=['Manubrium','Body of sternum','Xiphoid process']
    mid.forEach((n,i)=>add('ribs','胸骨与锁骨',['胸骨柄','胸骨体','剑突'][i],p=>p.name===n))
@@ -102,3 +114,7 @@ export function makeStudy(study,side,focus,solo=-1){
 export const studySide=(study,side)=>study==='wrist'?(side==='R'?'右':'左'):''
 export const studyLabel=(plate,side)=>studySide(plate.study,side)+plate.pieces[plate.focus].label
 export const studyZoom=52
+export function partHint(study,part){
+ if(!part?.finger)return studies[study].hint
+ return part.digit===0?'拇指有近节和远节两块指骨。对照第一掌骨，沿拇指向指尖看。':'从手掌向指尖看，'+part.finger+'的三块指骨依次是近节、中节和远节。'
+}

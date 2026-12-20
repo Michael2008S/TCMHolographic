@@ -20,7 +20,7 @@ import {graphQuery,networkMatches,nodes,edges,graphTopics} from './graph.js'
 import {lessons,stage,phase,simulationPanel,caseInfo} from './cases.js'
 import {relation,matchRelation,panel,info as relationInfo,modes as relationModes} from './relations.js'
 import {channels,lookup,menu,sourceLinks,routeInfo} from './routes.js'
-import {studies,makeStudy} from './detailAtlas.js'
+import {studies,makeStudy,partHint} from './detailAtlas.js'
 import {anatomyPanel,anatomyInfo,selected,makePlate} from './dissect.js'
 import {catalog,systems,entries} from './organs.js'
 import {rhythmViews} from './structures.js'
@@ -653,7 +653,7 @@ const guide=narrator($('guideVoice'),$('guideCaption'),()=>{
  if(card.action==='route')return route.name+'。'+route.summary+' 体表示意从'+points[0].name+'到'+points.at(-1).name+'。'
  if(layers.plate?.study){
    const p=layers.plate
-   return $('headline').textContent+'。'+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+studies[p.study].hint+'位置待复核。'
+   return $('headline').textContent+'。'+(p.solo>=0?'目前单独显示。':'金色高亮，周围半透明结构供对照。')+partHint(p.study,p.pieces[p.focus])+'位置待复核。'
  }
  const names=layers.selected.map(id=>entries[id].label).join('、')
  return $('headline').textContent+'。当前显示'+names+'。单指旋转模型，轻点结构可以单独观察。空间配准仍待复核。'
