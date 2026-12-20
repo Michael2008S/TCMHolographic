@@ -16,3 +16,18 @@ test('离线、未配置、Pro、关闭、默认开启与会话授权的状态�
  assert.match(chatStatus({...setup,persistent:false}).session,/无法保存/)
  assert.match(chatStatus({...setup,remember:false}).session,/手动开启.*关闭共享对话/)
 })
+
+test('联网状态、费用、上下文范围和本机开关提示随语言切换，保留同一授权状态',()=>{
+ const setup={host:true,available:true,active:true,remember:true}
+ for(const options of [{},{host:false},{remember:false},{persistent:false},{active:false},{available:false},{available:false,pro:true}]){
+   const state={...setup,...options},cn=chatStatus(state),en=chatStatus({...state,language:'en'}),tw=chatStatus({...state,language:'zh-Hant'})
+   assert.equal(en.mode,cn.mode)
+   assert.equal(tw.mode,cn.mode)
+   assert.doesNotMatch(en.disclosure+en.label,/\p{Script=Han}/u)
+   assert.match(en.disclosure,/personal health information/)
+   if(state.host){
+     assert.match(en.disclosure,/dictated question.*last three turns.*DeepSeek.*charges.*Audio stays.*already sent cannot be recalled/)
+     assert.match(tw.disclosure,/最近三輪問答.*音頻.*無法撤回/)
+   }
+ }
+})

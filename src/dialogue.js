@@ -1,3 +1,5 @@
+import {activeLanguage} from './studyLanguages.js'
+import {traditionalText} from './chineseScript.js'
 import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {chatStatus} from './chatStatus.js'
 import {local,cloudOnly} from './models.js'
@@ -9,7 +11,7 @@ export function dialogue(currentView=()=>'none'){
  // Only the dedicated DeepSeek app defaults to cloud chat. Legacy mixed
  // services still require an explicit opt-in for each session.
  const remember=cloudOnly()
- const status=()=>chatStatus({host:local(),available:available(),active,remember,persistent,
+ const status=()=>chatStatus({language:activeLanguage(),host:local(),available:available(),active,remember,persistent,
    pro:document.body.dataset.planners?.split(',').includes('deepseek')})
  const key='guanluo:flash-chat'
  let enabled=remember,persistent=true
@@ -57,18 +59,19 @@ export function dialogue(currentView=()=>'none'){
   const button=document.createElement('button')
   button.id=id+'Agree'
   const erase=document.createElement('button')
-  erase.textContent='仅清除上下文，保持开启'
   erase.id=id+'Erase'
   erase.onclick=()=>{box.open=false;clear()}
   box.append(summary,copy,erase,button)
   function paint(){
    const info=status()
-   summary.textContent=active?'Flash 对话中 · 管理会话':available()?'开启 DeepSeek Flash 对话':info.label+' · 设置'
+   const say=(cn,en)=>activeLanguage()==='en'?en:activeLanguage()==='zh-Hant'?traditionalText(cn):cn
+   erase.textContent=say('仅清除上下文，保持开启','Clear chat and keep Flash on')
+   summary.textContent=active?say('Flash 对话中 · 管理会话','Flash on · Manage chat'):available()?say('开启 DeepSeek Flash 对话','Enable DeepSeek Flash'):info.label+say(' · 设置',' · Settings')
    copy.textContent=info.disclosure
    erase.hidden=!active
    box.dataset.on=active
-   button.textContent=active?'关闭 Flash 并清空上下文':!available()?'配置 DeepSeek Flash':
-     submit&&box.dataset.retry==='true'?'同意开启并发送输入框中的问题':remember?'开启并记住选择':'同意并开启本次会话'
+   button.textContent=active?say('关闭 Flash 并清空上下文','Turn off Flash and clear chat'):!available()?say('配置 DeepSeek Flash','Set up DeepSeek Flash'):
+     submit&&box.dataset.retry==='true'?say('同意开启并发送输入框中的问题','Enable and send the question in the box'):remember?say('开启并记住选择','Enable and remember my choice'):say('同意并开启本次会话','Enable for this session')
   }
   box.ontoggle=paint
   box.addEventListener('retry',paint)
@@ -80,6 +83,7 @@ export function dialogue(currentView=()=>'none'){
    toggle(!active)
    if(retry&&active)submit()
   }
+  document.addEventListener('guanluo:language',paint)
   listeners.add(paint)
   paint()
  }

@@ -13,6 +13,7 @@ for(const phone of [true,false])await preview(async({p,ask,tap,shot})=>{
  }
  await tap('#startAsk')
  assert.equal(await p.innerText('#pocketForm button'),'Ask')
+ assert.equal(await p.innerText('#pocketMode'),'Offline atlas · No Flash requests')
  assert.equal(await p.locator('#pocketExamples button').count(),8)
  await say('Show the right median nerve',/Right median nerve/)
  await say('Swap sides',/Left median nerve/)
@@ -46,6 +47,7 @@ for(const phone of [true,false])await preview(async({p,ask,tap,shot})=>{
    localStorage.setItem(key,'zh-Hant')
    window.dispatchEvent(new StorageEvent('storage',{key,newValue:'zh-Hant'}))
  })
+ assert.match(await p.innerText('#pocketMode'),/離線圖譜/)
  await say('看看右正中神經',/右正中神經/)
  await say('看看左肺上葉',/左肺上葉/)
  await say('停在吸氣末',/吸氣末/)

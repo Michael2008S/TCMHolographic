@@ -42,6 +42,28 @@ try{
    await p.waitForFunction(s=>document.querySelector(s).textContent.includes('原有的作息'),'#pocketAnswer')
  }
  await check(true)
+ const language=lang=>p.evaluate(lang=>{
+   const key='guanluo.language.v1'
+   localStorage.setItem(key,lang)
+   window.dispatchEvent(new StorageEvent('storage',{key,newValue:lang}))
+ },lang)
+ await language('en')
+ await tap('openPocket')
+ await check(true)
+ assert.match(await p.innerText('#pocketMode'),/may incur charges/)
+ await p.click('#pocketCloud summary')
+ assert.match(await p.innerText('#pocketCloud'),/last three turns.*DeepSeek.*cannot be recalled/s)
+ await p.click('#pocketCloud summary')
+ for(const text of ['Show the mitral valve','Hold at ejection','Is it open?','Show the heart and liver']){
+   await p.fill('#pocketQuery',text)
+   await p.press('#pocketQuery','Enter')
+ }
+ assert.match(await p.innerText('#pocketAnswer'),/Only supported/)
+ await tap('pocketClear')
+ await check(true)
+ assert.deepEqual(calls,[])
+ await tap('pocketClose')
+ await language('zh-CN')
  await tap('help')
  await p.click('#guideFlash summary')
  assert.match(await p.innerText('#guideChatState'),/Flash 已开启.*计费/)

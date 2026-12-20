@@ -1707,11 +1707,13 @@ function showChatMode(on){
     state.textContent=label
     state.title=session
   }
-  $('pocketClear').textContent=on?'清除上下文 · 保持开启':'清除上下文'
+  const say=(cn,en)=>activeLanguage()==='en'?en:activeLanguage()==='zh-Hant'?traditionalText(cn):cn
+  $('pocketClear').textContent=on?say('清除上下文 · 保持开启','Clear chat · Keep Flash on'):say('清除上下文','Clear chat')
   if(!cloudOnly())return
-  if(!tutor.active)$('query').placeholder=on?'输入穴名或问 Flash…':'输入穴名或提问…'
-  $('models').title=on?'Flash 对话已开启 · 提问可能计费 · 点击管理':'管理 DeepSeek 设置'
+  if(!tutor.active)$('query').placeholder=on?say('输入穴名或问 Flash…','Enter a name or ask Flash…'):say('输入穴名或提问…','Enter a name or a scene command…')
+  $('models').title=on?say('Flash 对话已开启 · 提问可能计费 · 点击管理','Flash on · Charges may apply · Manage'):say('管理 DeepSeek 设置','DeepSeek settings')
 }
+document.addEventListener('guanluo:language',()=>showChatMode(chat.active))
 chat.subscribe(showChatMode)
 showChatMode(chat.active)
 let renderingSeries=false
