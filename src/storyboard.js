@@ -210,6 +210,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
      jump(options.index||0,options.t||0)
    },
    stop,pause,jump,
+   preview(t){if(paused&&steps.length)draw(steps[i],t)},
    tick(dt){
      if(!steps.length||paused||document.hidden)return
      const s=steps[i],next=t+dt/(s.seconds??(s.kind==='route'?10:5))

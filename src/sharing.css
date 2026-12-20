@@ -44,6 +44,12 @@
 #sceneMedia{border-top:1px solid #2c4651;margin-top:14px;padding-top:4px;scroll-margin:65px}
 #sceneMedia .shareControls{flex-wrap:wrap}
 #sceneMedia button{flex:auto}
+#seriesOptions{margin-top:12px;padding:10px 13px;border:1px solid #386662;border-radius:14px}
+#seriesOptions summary{cursor:pointer;color:var(--jade);line-height:1.7}
+#seriesOptions p{font-size:13px}
+#seriesChoices label{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid var(--line);cursor:pointer}
+#seriesChoices input{width:18px;height:18px;accent-color:var(--jade)}
+#sceneMedia #makeSeries{background:var(--jade);color:#082823}
 #sceneMedia #makePoster{background:#173b3d}
 #sceneMedia #cancelMedia{color:var(--amber)}
 #recordBar{width:100%;accent-color:var(--jade)}

@@ -1,3 +1,4 @@
+import {seriesShots,renderSeries} from './seriesCard.js'
 import {makeFlipbook} from './knowledgeCard.js'
 import {appendReference} from './shotEvidence.js'
 import {createCard,cardCopy} from './mediaCard.js'
@@ -78,7 +79,7 @@ async function record(card,signal,progress,seconds){
  }
 }
 
-export function setupMedia({lens,getItem,getLink}){
+export function setupMedia({lens,getItem,getLink,series}){
  const root=$('sceneMedia'),panel=$('mediaOutput'),status=$('mediaStatus')
  const poster=$('makePoster'),video=$('makeVideo'),save=$('saveMedia'),stop=$('cancelMedia')
  const image=$('posterView'),movie=$('movieView'),bar=$('recordBar')
@@ -86,15 +87,49 @@ export function setupMedia({lens,getItem,getLink}){
  // Mount the isolated document only while an interactive card is visible.
  const reader=$('bookTemplate').content.firstElementChild.cloneNode()
  const formats=supported()
+ const choose=$('seriesOptions'),multi=$('makeSeries'),all=$('selectSeries')
+ const selected=()=>[...$('seriesChoices').querySelectorAll('input:checked')].map(c=>+c.value)
+ function chooseSeries(enabled){
+   choose.open=false;choose.hidden=true
+   const holder=$('seriesChoices')
+   holder.replaceChildren()
+   if(!enabled||!series)return
+   let shots
+   try{shots=seriesShots(series.steps())}catch{return}
+   if(!shots.length)return
+   choose.hidden=false
+   for(const shot of shots){
+     const row=document.createElement('label'),c=document.createElement('input')
+     c.type='checkbox';c.value=shot.index;c.onchange=selectionChanged
+     row.append(c,(shot.index+1)+'　'+shot.label)
+     holder.append(row)
+   }
+   busy(false)
+ }
+ all.onclick=()=>{
+   const checks=choose.querySelectorAll('input'),on=selected().length!==checks.length
+   for(const c of checks)c.checked=on
+   selectionChanged()
+ }
+ function selectionChanged(){
+   if(outputSeries)reset()
+   else busy(false)
+ }
  function busy(active){
+   const count=selected().length
+   all.disabled=active
+   all.textContent=count&&count===choose.querySelectorAll('input').length?'取消全选':'全选镜头'
+   multi.disabled=active||count<2
+   multi.textContent=count?'制作连续卡 · '+count+' 镜':'制作连续卡'
+   for(const c of choose.querySelectorAll('input'))c.disabled=active
    poster.disabled=book.disabled=active
    video.disabled=portrait.disabled=active||!formats.length
  }
- let job,fileUrl
+ let job,fileUrl,outputSeries=false
  busy(false)
  const hint=formats.length?'海报为 1080 × 1440。互动卡可离线转动视角。竖屏片为 9∶16，含三段字幕。仅渲染模型，无声。':'当前浏览器不支持本机视频编码，仍可生成高清海报。'
  function reset(){
-   job?.abort();job=null
+   job?.abort();job=null;outputSeries=false
    panel.hidden=stop.hidden=bar.hidden=true
    reader.remove();reader.removeAttribute('src')
    image.removeAttribute('src')
@@ -114,7 +149,7 @@ export function setupMedia({lens,getItem,getLink}){
    }
  }
  async function make(layout){
-   const tall=layout==='portrait',flip=layout==='book',animated=tall||layout==='video'
+   const multiple=layout==='series',tall=layout==='portrait',flip=layout==='book'||multiple,animated=tall||layout==='video'
    reset()
    const item=getItem()
    if(!item)return
@@ -123,28 +158,29 @@ export function setupMedia({lens,getItem,getLink}){
    busy(true)
    stop.hidden=false
    bar.hidden=!animated&&!flip;bar.value=0
-   status.textContent=flip?'正在生成 19 个观察角度…':animated?'正在渲染三维短视频，请保持本页可见…':'正在渲染高清海报…'
+   status.textContent=multiple?'正在逐镜渲染，请保持页面可见…':flip?'正在生成 19 个观察角度…':animated?'正在渲染三维短视频，请保持本页可见…':'正在渲染高清海报…'
    root.scrollIntoView({block:'nearest'})
    let card
    try{
      await new Promise(resolve=>requestAnimationFrame(resolve))
      if(signal.aborted)return
-     card=createCard(lens,item,getLink(),flip||animated?720:1080,layout)
+     if(!multiple)card=createCard(lens,item,getLink(),flip||animated?720:1080,layout)
      const progress=t=>{bar.value=t}
-     const blob=flip?await makeFlipbook(card,getLink(),signal,progress):animated?await record(card,signal,progress,tall?12:6):await photo(card)
+     const blob=multiple?await renderSeries(series,selected(),signal,progress):flip?await makeFlipbook(card,getLink(),signal,progress):animated?await record(card,signal,progress,tall?12:6):await photo(card)
      if(signal.aborted)return
      const ext=flip?'html':animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
+     outputSeries=multiple
      fileUrl=URL.createObjectURL(blob)
      image.hidden=animated||flip;movie.hidden=!animated
      movie.style.aspectRatio=tall?'9/16':'3/4'
      const preview=flip?reader:animated?movie:image
      preview.src=fileUrl
-     if(flip)panel.prepend(reader)
+     if(flip){reader.title=multiple?'连续知识卡预览':'互动知识卡预览';panel.prepend(reader)}
      save.href=fileUrl
-     save.download='观络-'+item.label.replace(/[^a-zA-Z0-9+\u3400-\u9fff]/g,'').slice(0,34)+'.'+ext
+     save.download=multiple?'观络-连续知识卡.html':'观络-'+item.label.replace(/[^a-zA-Z0-9+\u3400-\u9fff]/g,'').slice(0,34)+'.'+ext
      save.textContent='保存 '+ext.toUpperCase()
      panel.hidden=false
-     status.textContent=(flip?'互动图卡 · 19 个角度 · HTML':tall?'720 × 1280 · 12 秒 · 竖屏':animated?'720 × 960 · 6 秒 · 无声':'1080 × 1440 · 高清海报')+' · '+(blob.size/1048576).toFixed(2)+' MiB'
+     status.textContent=(multiple?'连续知识卡 · '+selected().length+' 镜 · HTML':flip?'互动图卡 · 19 个角度 · HTML':tall?'720 × 1280 · 12 秒 · 竖屏':animated?'720 × 960 · 6 秒 · 无声':'1080 × 1440 · 高清海报')+' · '+(blob.size/1048576).toFixed(2)+' MiB'
      panel.scrollIntoView({block:'nearest'})
    }catch(e){
      if(!signal.aborted)status.textContent=e.name==='AbortError'?'已取消制作。':e.message||'制作失败，请重试。'
@@ -169,5 +205,6 @@ export function setupMedia({lens,getItem,getLink}){
  video.onclick=()=>make('video')
  book.onclick=()=>make('book')
  portrait.onclick=()=>make('portrait')
- return {reset}
+ multi.onclick=()=>make('series')
+ return {reset,chooseSeries}
 }

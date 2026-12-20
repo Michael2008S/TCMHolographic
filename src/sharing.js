@@ -4,13 +4,13 @@ import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens}){
+export function setupSharing({capture,pause,apply,toast,lens,series}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const local=shareBase(location.href)
  const choice=$('localHostChoice'),useHost=choice.querySelector('input')
  const current=location.protocol==='https:'&&location.origin+location.pathname===publicAtlas
  let item
- const media=setupMedia({lens,getItem:()=>item,getLink:()=>url.value})
+ const media=setupMedia({lens,series,getItem:()=>item,getLink:()=>url.value})
  const message=text=>{status.textContent=text}
  function render(){
    media.reset()
@@ -27,6 +27,7 @@ export function setupSharing({capture,pause,apply,toast,lens}){
    pause()
    message('')
    item=describeShare(scene||capture())
+   media.chooseSeries(!scene&&item&&!item.linkOnly)
    const nested=!!document.querySelector('dialog[open]')
    $('importScene').hidden=nested
    $('sceneMedia').hidden=!!item?.linkOnly

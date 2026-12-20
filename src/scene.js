@@ -820,5 +820,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
         {progress:traces[id].progress,sample:traces[id].tracks[0]}
     }
   }
-  return {mapData,setInk,graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
+  function captureReady(){
+    if(renderer.getContext().isContextLost())throw Error('三维画面已中断，请先恢复。')
+    if(waiting&&!status.lastElementChild.hidden)throw Error('局部结构未载入，请检查网络或修复缓存。')
+    return !waiting&&!tween
+  }
+  return {mapData,setInk,graphics,lens,captureReady,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }

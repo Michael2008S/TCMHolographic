@@ -1580,8 +1580,9 @@ function showChatMode(on){
 }
 chat.subscribe(showChatMode)
 showChatMode(chat.active)
+let renderingSeries=false
 function captureVisit(manual){
-  if(!visual||tutor.active||!$('proposeBar').hidden)return null
+  if(renderingSeries||!visual||tutor.active||!$('proposeBar').hidden)return null
   const viewer=flight.active?flight:preview.active?preview:walks.active?walks.mountain:visual.passage.active?visual.passage:null
   if(viewer){
     const exhibit=viewer.snapshot()
@@ -1711,6 +1712,27 @@ function displayShared(s,quiet=false){
   if(!quiet)toast('已打开 · '+s.label)
 }
 const sharing=setupSharing({
+  series:{
+    steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?showcase.snapshot().steps:[],
+    begin(){
+      if(renderingSeries||!showcase.paused||!$('turnPanel').hidden)throw Error('请先结束插问并暂停讲解。')
+      renderingSeries=true
+      let before
+      return {
+        ready:()=>visual.captureReady(),
+        remember(){before={plan:showcase.snapshot(),view:visual.view(),layers:snapshotLayers(layers),extra:layers.extra,pose:{...visual.pose(),paused:$('pulse').getAttribute('aria-pressed')==='false'}}},
+        jump:i=>showcase.jump(i),position:t=>showcase.preview(t),lens:(w,h)=>visual.lens(w,h),
+        restore(){
+          try{
+            if(!before||!showcase.active)return
+            showcase.jump(before.plan.index,before.plan.t)
+            Object.assign(layers,before.layers,{extra:before.extra})
+            sync();visual.restorePose(before.pose);visual.restoreView(before.view)
+          }finally{renderingSeries=false}
+        }
+      }
+    }
+  },
   capture(){
     if(observation.publicTopic)return observation.publicTopic
     const exhibit=flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
