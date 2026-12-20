@@ -1,3 +1,4 @@
+import {execFileSync,spawnSync} from 'node:child_process'
 import {serve} from '../tools/pwa-server.mjs'
 import {chromium} from 'playwright'
 import {once} from 'node:events'
@@ -6,6 +7,11 @@ import {mkdir,mkdtemp,readdir,rm} from 'node:fs/promises'
 const root=new URL('../release/pwa/',import.meta.url)
 const expected=(await readdir(root)).filter(name=>/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(name)).map(name=>'/'+name).sort()
 assert.deepEqual(expected.map(f=>f.split('-')[1]).sort(),['abdomen','body','chest','face','foot','hand','head','lobes','reference','torso','wrist'])
+if(process.platform==='darwin'&&spawnSync('/usr/bin/ruby',['-rwebrick','-e','exit']).status===0){
+ const log=execFileSync('/bin/zsh',['tools/start-pwa.command','--check-ruby'],{timeout:45000,encoding:'utf8'})
+ assert(log.includes((expected.length+6)+' 个文件，'+expected.length+' 个模型块'),log)
+ console.log(log.trim())
+}
 const server=serve(root,0)
 await once(server,'listening')
 const chunks=[]
@@ -46,12 +52,14 @@ try{
     assert.deepEqual(chunks.slice(before),[target],'只应重取已损坏的文件 '+target)
    }
   }
+  const version=await page.getAttribute('meta[name=guanluo-build]','content')
+  assert.equal(await page.evaluate(async()=> (await (await fetch('./review-progress.json')).json()).build),version)
   await page.click('#pins [data-region=hand]')
   await page.waitForSelector('.atlasTabs')
   await page.waitForSelector('#meshStatus',{state:'hidden'})
   await page.click('#plateBtn')
   await page.waitForSelector('[data-part]')
-  for(const [key,name] of [['wrist/R/54/1','右正中神经'],['pulmonary/L/25/0','左肺上叶']]){
+  for(const [key,name] of [['ankle/R/1/1','右跟骨'],['wrist/R/54/1','右正中神经'],['pulmonary/L/25/0','左肺上叶']]){
    await page.evaluate(key=>location.hash='#scene/1/study/'+key,key)
    await page.waitForFunction(name=>document.querySelector('#studyLabel')?.innerText===name,name)
    await page.waitForSelector('#studyLabel')
@@ -67,7 +75,7 @@ try{
    assert.deepEqual(errors,[])
   }
   assert.deepEqual(errors,[])
-  console.log(offline?'关闭服务并断网，重启 Chrome 后手部、腕部神经、肺叶及呼吸定格通过':'首次缓存、三类分块独立修复与安装引导通过')
+  console.log(offline?'关闭服务并断网，重启 Chrome 后复核进度、右跟骨、手部、腕部神经、肺叶及呼吸定格通过':'首次缓存、三类分块独立修复与安装引导通过')
   await context.close()
   if(!offline){server.close();server.closeAllConnections()}
  }

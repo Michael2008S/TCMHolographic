@@ -17,28 +17,45 @@ fi
 if /usr/bin/ruby -rwebrick -e 'exit' 2>/dev/null; then
   exec /usr/bin/ruby -rwebrick - "$site" "${1:-}" <<'RUBY'
 root,mode=ARGV
-server=WEBrick::HTTPServer.new(BindAddress:'127.0.0.1',Port:4196,AccessLog:[],DoNotReverseLookup:true)
+checking=mode=='--check-ruby'
+server=WEBrick::HTTPServer.new(BindAddress:'127.0.0.1',Port:checking ? 0 : 4196,AccessLog:[],DoNotReverseLookup:true)
+port=server.config[:Port]
 files={'index.html'=>'text/html; charset=utf-8','sw.js'=>'text/javascript','app.webmanifest'=>'application/manifest+json','icon-192.png'=>'image/png','icon-512.png'=>'image/png'}
+# The worker names exactly the model chunks of this build. Older packages
+# have no progress file. Do not expose arbitrary files next to the atlas.
+worker=File.binread(File.join(root,'sw.js'))
+files['review-progress.json']='application/json' if worker.include?('"review-progress.json"')
+meshes=worker.scan(/"(mesh-[a-z]+-[0-9a-f]{16}\.bin)"/).flatten.uniq
+meshes.each{|name|files[name]='application/octet-stream'}
 server.mount_proc('/') do |req,res|
  name=req.path=='/' ? 'index.html' : req.path[1..-1]
- raise WEBrick::HTTPStatus::NotFound unless req['host']=='127.0.0.1:4196' && files.key?(name)
+ unless req['host']=="127.0.0.1:#{port}" && files.key?(name)
+  res.status=404
+  res.body=''
+  next
+ end
  res['Content-Type']=files[name]
  res['Cache-Control']='no-cache'
  res.body=File.binread(File.join(root,name))
 end
 trap('INT'){server.shutdown}
-puts '请打开 http://127.0.0.1:4196/ ，点击安装并等待离线就绪。按 Control+C 停止。'
-if mode=='--check-ruby'
+if checking
  Thread.new do
   require 'net/http'
-  files.each_key do |file|
-   result=Net::HTTP.get_response(URI('http://127.0.0.1:4196/'+file))
-   abort file unless result.code=='200' && result.body==File.binread(File.join(root,file))
+  begin
+   get=->(file){Net::HTTP.new('127.0.0.1',port,nil).get('/'+file)}
+   files.each do |file,type|
+    result=get.call(file)
+    abort file unless result.code=='200' && result.content_type==type.split(';').first && result.body.b==File.binread(File.join(root,file))
+   end
+   abort '访问范围异常' unless get.call('unlisted.json').code=='404'
+   puts "本机网页资源检查通过 #{files.size} 个文件，#{meshes.size} 个模型块"
+  ensure
+   server.shutdown
   end
-  puts '本机网页资源检查通过'
-  server.shutdown
  end
 else
+ puts '请打开 http://127.0.0.1:4196/ ，点击安装并等待离线就绪。按 Control+C 停止。'
  system('/usr/bin/open','http://127.0.0.1:4196/')
 end
 server.start
