@@ -2,7 +2,7 @@ import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
-import {sidedTarget,wristLines} from './navigation.js'
+import {sidedTarget,wristLines,spoken} from './navigation.js'
 import {lessonRequest} from './lessonLanguage.js'
 
 // Generate shots solely from the same catalog on disk as the player. The
@@ -71,9 +71,7 @@ function compareWrists(text,state){
  const parts=words.map(word=>detailTarget(word,state))
  if(parts.every(p=>p?.study==='wrist')&&parts[0].side!==parts[1].side)return parts
 }
-export function lecturePlan(raw,state){
- const request=lessonRequest(raw)
- if(!request)return []
+function plan(request,state){
  const {text,total,linked,specific,explicit}=request
  const timePage=!linked&&timeTarget(text,state)
  const detail=!linked&&detailTarget(text,state)
@@ -97,4 +95,50 @@ export function lecturePlan(raw,state){
  if(!linked&&n<6&&parts.length===2)list=[...list.slice(0,Math.ceil(n/2)),...list.slice(3,3+Math.floor(n/2))]
  // Even at 3 minutes every shot remains bounded to 30 seconds locally.
  return list.slice(0,n).map((step,i)=>({...step,seconds:Math.floor(total/n)+Number(i<total%n)}))
+}
+
+// All follow-up buttons use fixed catalog requests. No model, browser or
+// user-provided code chooses a theoretical interpretation for a vague prompt.
+function clarify(request,state){
+ const {text,total,subject,linked,specific}=request
+ function suggest(text,pairs){
+   return {text,choices:pairs.map(([label,name])=>({label,query:'用'+total+'秒讲解'+name}))}
+ }
+ if(linked&&!specific){
+   if(/^(?:心[与和跟]肺|肺[与和跟]心|心肺)$/.test(text)&&!/中医|传统|五行/.test(subject)){
+     return suggest('想从哪个角度看心和肺？传统五行与人体结构分开讲解。',[
+       ['位置与结构','心脏和肺的区别'],['呼吸与心跳','呼吸与心跳'],['传统五行','心与肺的相克关系']
+     ])
+   }
+   if(/^(?:(?:手太阴)?肺经[与和跟](?:手阳明)?大肠经|(?:手阳明)?大肠经[与和跟](?:手太阴)?肺经)$/.test(text)){
+     return suggest('想对照两条经脉的路径，还是了解传统脏腑配对？',[
+       ['两经循行对照',text+'的区别'],['肺与大肠的表里关系','肺与大肠的表里关系'],['腕后两条线','腕后两条线']
+     ])
+   }
+ }
+ if(!linked&&/^[左右](?:侧|边)?的?肺(?:部)?$/.test(text)){
+   const side=text[0]
+   return suggest(side+'肺可以看分支和估算轮廓。轮廓供辨认位置，不能当作精确肺叶边界。',[
+     [side+'主支气管',side+'主支气管'],[side+'上叶气道',side+'上叶气道'],[side+'肺估算轮廓',side+'肺估算轮廓']
+   ])
+ }
+ if(request.explicit&&/^(这里|这个|它|这一幕|当前画面|选中的结构)$/.test(text)&&!plan(request,state).length){
+   return suggest('当前没有明确的讲解对象。可以先选一个部位，或从下面开始。',[
+     ['腕后两条线','腕后两条线'],['心肺与呼吸','呼吸与心跳'],['手腕结构','手腕']
+   ])
+ }
+}
+export function resolveLesson(raw,state){
+ const request=lessonRequest(raw)
+ if(!request){
+   // A short direct question may need the same disambiguation. Keep normal
+   // graph lookups and navigation intact unless it is an ambiguous relation.
+   const simple=typeof raw==='string'&&raw.length<=60&&/(关系|关联|联系)/.test(raw)&&lessonRequest('讲解'+spoken(raw))
+   return {steps:[],clarification:simple?clarify(simple,state):undefined}
+ }
+ const clarification=clarify(request,state)
+ return clarification?{steps:[],clarification}:{steps:plan(request,state)}
+}
+export function lecturePlan(raw,state){
+ return resolveLesson(raw,state).steps
 }

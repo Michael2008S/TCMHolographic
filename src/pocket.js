@@ -225,6 +225,11 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   add(out,'p',reply).className='pocketReply'
   $('readReply').hidden=false
   if(result?.lines)appendSources(out,result)
+  if(result?.clarification){
+    const row=add(out,'div','')
+    row.className='lessonChoices'
+    for(const {label,query} of result.clarification.choices)add(row,'button',label,()=>show(query))
+  }
   if(localReply===welcome||result?.notice){
     for(const text of ['中府属于哪条经','看看心脏','帮我讲讲睡眠'])add(out,'button',text,()=>show(text))
   }
@@ -241,17 +246,18 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
-  if(!scene&&chat.active&&!conversation.lecture(q).length){
+  const {steps:lecture,clarification}=scene?{steps:[]}:conversation.lesson(q)
+  if(clarification)return talk(q,clarification.text,{clarification})
+  if(!scene&&chat.active&&!lecture.length){
     const reason=guard(q)
     return talk(q,reason?notices[reason]:null)
   }
   const a=scene?null:respond(q,prior)
-  if(!scene&&!chat.active&&(a.notice||/穴位|经穴/.test(q))){
+  if(!scene&&!chat.active&&!lecture.length&&(a.notice||/穴位|经穴/.test(q))){
     const fact=atlasFact(q,chat.currentView())
     if(fact)return talk(q,null,fact)
   }
   const refer=/^(演示一下|演示它|三维演示|看看它|播放动画|再看剖面)$/.test(normalize(q))
-  const lecture=scene?[]:conversation.lecture(q)
   const plan=scene&&intent?.op!=='select'?[]:lecture.length?lecture:storyboard(q,a?.notice?(refer?prior:null):a)
   const demoOnly=lecture.length>0||a?.notice&&plan.length
   rememberTurn()

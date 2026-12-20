@@ -283,6 +283,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    }
    const row=document.createElement('div')
    row.append(button('朗读',()=>{player.pause();voice.speak(reply.text)}))
+   for(const {label,query} of reply.clarification?.choices||[])row.append(button(label,()=>ask(query)))
    for(const q of reply.prompts||[])row.append(button(q,()=>ask(q)))
    if(reply.ids.length){
      context=reply.ids
@@ -386,7 +387,13 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      if(player.paused)player.resume()
      return
    }
-   const steps=conversation.lecture(q)
+   const {steps,clarification}=conversation.lesson(q)
+   if(clarification){
+     player.conversation();voice.stop();voice.stopMic()
+     message(q,'student')
+     render({mode:'notice',text:clarification.text,ids:[],refs:[],clarification},fromVoice)
+     return
+   }
    const options=steps.length?[{op:'plan',steps,title:steps.map(title).join('、')}]:choices(!player.paused&&!player.running&&normalizeVoice(q)==='继续'?'继续演示':q)
    const intent=sceneIntent(q,!options.length)
    if(intent){

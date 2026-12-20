@@ -11,7 +11,7 @@ const groups={
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
- v37:['shareTarget'],
+ v37:['shareTarget','lessonLanguage'],
  workbench:['centerBrowser','detailsBrowser','modelQualityBrowser','lungWorkbench','zoomBrowser','release-parts'],
  roadmap:['publicScene','roadmapAI','personalMap','plainReview','flight','creator'],
  core:['labelClearance','sceneMedia','sceneContext','spatial','networkLink','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],

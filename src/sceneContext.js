@@ -1,6 +1,6 @@
 import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
-import {lecturePlan} from './lecture.js'
+import {resolveLesson} from './lecture.js'
 import {clueIntent,clueReply} from './visibleClues.js'
 import {topicAt} from './publicScene.js'
 import {studyPieces,studySide} from './detailAtlas.js'
@@ -323,5 +323,5 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    }
    return reply
  }
- return {run,remember,lecture:raw=>lecturePlan(raw,capture()),clear(){stack.length=0;comparison=options=null}}
+ return {run,remember,lesson:raw=>resolveLesson(raw,capture()),clear(){stack.length=0;comparison=options=null}}
 }

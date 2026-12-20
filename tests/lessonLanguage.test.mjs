@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {lecturePlan} from '../src/lecture.js'
+import {lecturePlan,resolveLesson} from '../src/lecture.js'
 import {checkedLocalPlan,shotKey} from '../src/shotOptions.js'
 import {storyboard} from '../src/storyboard.js'
 import {choices} from '../src/director.js'
@@ -48,4 +48,26 @@ test('关系讲解与图谱共用句式，拒绝相反的指定关系',()=>{
    assert.equal(answer(q).list[0].id,'G31')
  }
  assert.deepEqual(lecturePlan('讲解肺与大肠的相克关系'),[])
+})
+
+test('澄清只提供可播放的目录选项，保留时长，不默认选取五行或替换左右肺',()=>{
+ for(const q of ['用25秒讲解心脏和肺的关系','用25秒讲解肺与心的关系','用25秒讲解左肺','用25秒讲解右肺','用25秒讲解肺经和大肠经的关系','用25秒讲解这里']){
+   const {steps,clarification}=resolveLesson(q)
+   assert.deepEqual(steps,[])
+   assert(clarification?.choices.length>=2,q)
+   assert.deepEqual(choices(q),[])
+   for(const {query,label} of clarification.choices){
+     const list=consistent(query,25)
+     if(label==='传统五行')assert.equal(list[2].id,'G41')
+     else assert(!list.some(s=>s.id==='G41'))
+     if(/[左右]肺$/.test(q))assert(label.startsWith(q.at(-2)))
+   }
+ }
+ assert(resolveLesson('心脏和肺的关系').clarification)
+ assert.equal(lecturePlan('讲讲心和肺的相克关系')[2].id,'G41')
+ assert(!resolveLesson('用一分钟讲解这里',{path:{id:'LU',side:'R',point:6}}).clarification)
+ for(const raw of ['请花一分钟给我讲讲右肺疼痛怎么治疗','用一分钟讲解心脏和肺的关系，推荐用药','用一分钟讲解左肺和我胸痛的关系']){
+   assert(!resolveLesson(raw).clarification)
+   assert.deepEqual(lecturePlan(raw),[])
+ }
 })

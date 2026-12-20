@@ -13,7 +13,7 @@ test('每条双结构关系都沿用图谱方向、展示直接证据并支持�
  assert.equal(relationShots.size,15)
  for(const [id,{edge,ref}] of relationShots){
    for(const duration of [20,25,60,180]){
-     const steps=lecturePlan('用'+duration+'秒讲解'+edge.to+'和'+edge.from+'的关系')
+     const steps=lecturePlan('用'+duration+'秒讲解'+edge.to+'和'+edge.from+'的'+edge.relation+'关系')
      assert.deepEqual(steps.slice(0,2).map(s=>s.id),ref.ids.slice().reverse())
      assert.equal(steps.reduce((sum,s)=>sum+s.seconds,0),duration)
      assert.deepEqual(checkedLocalPlan(steps.map(shotKey),steps.map((s,index)=>({...s,index}))),steps)

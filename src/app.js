@@ -1160,7 +1160,10 @@ async function ask(raw,manual=false){
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
   if(!showcase.active&&observation.handle(q))return
-  if(!showcase.active&&conversation.lecture(q).length)return pocket.explain(q)
+  if(!showcase.active){
+    const lesson=conversation.lesson(q)
+    if(lesson.steps.length||lesson.clarification)return pocket.explain(q)
+  }
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){
     const reply=conversation.run(localIntent)
