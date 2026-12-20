@@ -1,3 +1,4 @@
+import {translateObservation} from './languages.js'
 import {mountBodyRings} from './bodyRings.js'
 import {manageObservation} from './observationPrivacy.js'
 import {weekKey as key,checkedWeeks} from './observationArchive.js'
@@ -16,6 +17,7 @@ document.body.append(host)
 const root=host.attachShadow({mode:'open'})
 root.innerHTML=`<style>${css}</style><button id="launch" hidden>观络 · 今日观察</button><section hidden></section><dialog id="map" aria-label="身体年轮"><header>我的身体年轮 · 仅用虚构内容<button data-do="return">返回七天观察 →</button></header><div id="ringsRoot"></div></dialog>`
 const panel=root.querySelector('section'),launch=root.querySelector('#launch'),map=root.querySelector('#map')
+document.addEventListener('guanluo:language',()=>translateObservation(panel))
 let weekRaw=null
 let topic=0,refreshRings,problem='',page='home',sample=false
 let step=0,chosen=''
@@ -70,6 +72,7 @@ function show(title,body){
  document.body.classList.add("observing");launch.hidden=true;panel.hidden=false
  panel.classList.toggle('guide',guided)
  panel.innerHTML=`<header>观络　/　${title}${btn('hide','收起')}</header>${body}<small>${problem||'科普体验 · 内容和位置待复核，不能用于诊疗。'}</small>`
+ translateObservation(panel)
  panel.scrollTop=0
  if(guided)panel.querySelector('header button').focus({preventScroll:true})
 }

@@ -1,16 +1,20 @@
 import {enabledPacks,packageKey} from './extensionPacks.js'
 import {translationBase,easyEnglish} from './phrases.js'
+import {traditional,easyTraditional,guideText} from './guideLanguages.js'
 const $=id=>document.getElementById(id)
 const languageKey='guanluo.language.v1'
 const keys=new Map(Object.entries(translationBase).map(([k,[s]])=>[s,k]))
 const fixed=new Set(['enable','disable','install','cancel','del','download','store','load','save','share','source','evidence','why'])
 const visibleFields=[
- '.brand span','#shuffle','.curious .sectionHead h2','#stories button','#models','#openPocket','#teacherBtn','#examples','#shareScene span','#layerBtn','#rhythmFocus','#pins [data-region] span',
+ '.brand span','#shuffle','.curious .sectionHead h2','#stories button','#models','#openPocket','#teacherBtn','#examples','#shareScene span','#layerBtn','#rhythmFocus span','.safety','.headTools .stamp','#todayTopic small','#hint','#hint span','#pins [data-region] span',
  '#home','#topics','#journeys','#saved','#terms','#openEasy','#openCreator','#startAsk','#beginWalk','#tourHome','#handPreview',
  '#findAtlas span','#myAtlas','#regionList summary','#regionList button span','#expertTopics button','.homeChoices [data-mode]',
  '#nav button','#journeyTabs button','#dialogTitle','#easyView button','.skyTitle b','.atlasMeters span','#atlasProgress h3',
  '#source','#playPlan','#planCard button','#flyVoice','#flyStops button','#flyToggle','#flyExit','#flyFar','#flyEvidence','#flySave','#flyReset','#flyShare',
- '#creatorPage :is(button,label,legend,summary)','#packsPage :is(button,label)','#projectPause','#projectSound','#saveScene'
+ '#creatorPage :is(button,label,legend,summary)','#packsPage :is(button,label)','#projectPause','#projectSound','#saveScene',
+ '.welcome>small','#beginWalk span','#resumeVisit','.observationEntry button','#walkPanel button','#walkStatus','#projectPrev','#projectNext','#projectStop',
+ '#turnAsk','#turnMic','#turnEvidence summary','#turnForm button','#sceneHeading','.shareControls button','#importScene summary','#openScene button',
+ '#saveMedia','#mediaProof summary','#seriesOptions summary','#seriesOptions>p'
 ].join(',')
 let current='zh-CN',extra={},observer
 const originals=new WeakMap()
@@ -19,11 +23,12 @@ export function phrase(key){
  const words=translationBase[key]
  if(!words)return ''
  if(current==='en')return words[1]
- return !fixed.has(key)&&extra[key]||words[0]
+ return !fixed.has(key)&&Object.hasOwn(extra,key)&&extra[key]||(current==='zh-Hant'&&traditional[key])||words[0]
 }
 export function easyCaption(s,i){
- if(current!=='en')return s
- const [title,text]=easyEnglish[i]
+ const row=(current==='en'?easyEnglish:current==='zh-Hant'?easyTraditional:null)?.[i]
+ if(!row)return s
+ const [title,text]=row
  return {...s,title,text}
 }
 function remember(element,text,translated){
@@ -36,25 +41,48 @@ function translate(el){
    const memo=originals.get(text)
    const before=memo?.translated===text.data?memo.text:text.data
    const key=keys.get(before.trim())
-   if(!key)continue
-   remember(text,before,before.replace(before.trim(),()=>phrase(key)))
+   if(!key&&!memo&&current==='zh-CN')continue
+   const value=key?phrase(key):guideText(before.trim(),current)
+   if(value!==before.trim()||memo)remember(text,before,before.replace(before.trim(),()=>value))
  }
+}
+export const label=text=>guideText(text,current)
+const ariaOriginal=new WeakMap()
+export function translateObservation(panel){
+ // No observation values, user-entered text or confirmation dialogs are in this list.
+ for(const el of panel.querySelectorAll(':scope>h2,:scope>p,:scope>small,:scope>header button,:scope>nav button[data-do],#quiz summary')){
+   for(const text of el.childNodes){
+     if(text.nodeType!==Node.TEXT_NODE)continue
+     const memo=originals.get(text)
+     const raw=memo?.translated===text.data?memo.text:text.data
+     remember(text,raw,label(raw))
+   }
+ }
+}
+function welcomeText(){
+ const desc=document.querySelector('.welcome>p')
+ if(!desc)return
+ const basic=$('expertTopics').hidden
+ const html=current==='en'?(basic?'Drag to turn. Try the four-step tour.':'Explore structures and connections. Pending professional review.'):
+ current==='zh-Hant'?(basic?'點亮一個部位，拖動人體換個角度。<br>第一次來，試試四步漫遊。':'按結構、關係或推演路徑瀏覽。<br>科普內容待專業複核。'):
+ basic?'点亮一个部位，拖动人体换个角度。<br>第一次来，试试四步漫游。':'按结构、关系或推演路径浏览。<br>科普内容待专业复核。'
+ if(desc.innerHTML!==html)desc.innerHTML=html
 }
 function update(){
  observer?.disconnect()
  document.documentElement.lang=current
  for(const el of document.querySelectorAll(visibleFields))translate(el)
- const en=current==='en'
+ const en=current==='en',hant=current==='zh-Hant'
  const caption=document.querySelector('.welcome h2')
- if(caption)caption.innerHTML=en?'Explore the <br>human body.':'从一束光，<br>读懂身体。'
- const desc=document.querySelector('.welcome>p')
- if(desc){
-   if(en)desc.textContent='Drag to turn. Start with Simple for an eight-stop tour.'
-   else if($('expertTopics').hidden)desc.innerHTML='点亮一个部位，拖动人体换个角度。<br>第一次来，试试四步漫游。'
-   else desc.innerHTML='按结构、关系或推演路径浏览。<br>科普内容待专业复核。'
+ if(caption)caption.innerHTML=en?'Explore the <br>human body.':hant?'從一束光，<br>讀懂身體。':'从一束光，<br>读懂身体。'
+ welcomeText()
+ for(const el of document.querySelectorAll('#query,#inkToggle,#findAtlas,#rhythmFocus,#airToggle,#beatToggle,#closeShare,#sceneURL,#shareQR,#saveScene,#projectSeek,#walkPanel,#easyView,.homeChoices [role=group],.observationEntry')){
+   const raw=ariaOriginal.get(el)||el.getAttribute('aria-label')
+   if(raw){ariaOriginal.set(el,raw);el.setAttribute('aria-label',label(raw))}
  }
- $('query').placeholder=en?'Enter a name or ask in Chinese…':'输入穴名或提问…'
- $('localeSwitch').textContent=en?'EN / 中文':current==='zh-CN'?'中文 / EN':current+' / 中文'
+ $('query').placeholder=en?'Enter a name or ask in Chinese…':hant?'輸入穴名或提問…':'输入穴名或提问…'
+ $('localeSwitch').textContent=en?'EN / 中文':hant?'繁體 / EN':current==='zh-CN'?'中文 / EN':current+' / 中文'
+ document.dispatchEvent(new Event('guanluo:language'))
  if(current!=='zh-CN'){
    observer=new MutationObserver(changes=>{
      const touched=new Set()
@@ -67,10 +95,7 @@ function update(){
        }
      }
      for(const el of touched)translate(el)
-     if(en&&changes.some(c=>c.target.matches?.('.welcome>p'))){
-       const p=document.querySelector('.welcome>p'),msg='Drag to turn. Start with Simple for an eight-stop tour.'
-       if(p&&p.textContent!==msg)p.textContent=msg
-     }
+     if(changes.some(c=>c.target.matches?.('.welcome>p')))welcomeText()
    })
    observer.observe(document.body,{childList:true,subtree:true})
  }
@@ -87,20 +112,24 @@ export function refreshExtensions(){
  try{choice=localStorage.getItem(languageKey)||choice}catch{}
  const language=packs.find(p=>p.kind==='locale'&&p.data.language===choice)
  extra=language?.data.strings||{}
- current=language?choice:choice==='en'?'en':'zh-CN'
+ current=language||['en','zh-Hant'].includes(choice)?choice:'zh-CN'
  update()
 }
 export function setupLanguages(dialog){
  $('localeSwitch').onclick=()=>{
    dialog('界面语言 · Language',`<section id="languagePage">
-    <p>英文覆盖主要入口、常用控件和八站极简导览。中文原典、详细课程、专业术语及朗读保留原文。扩展翻译中的空缺显示中文。</p>
-    <p lang="en">English covers key controls and the eight-stop Simple tour. The detailed catalog, sources and audio remain in Chinese. This preview is pending review and is for education only.</p>
+    <p>简体、繁体和英文均可离线使用。涵盖主要入口、四步漫游、八站极简导览及部分观察、分享操作。繁体菜单包可补充内置导航。资料、详细课程、朗读和问答保留简体中文。</p>
+    <p lang="en">English covers navigation, the four-step tour, all eight Simple stops and some observation and sharing controls. Detailed lessons, questions, sources and audio remain in Chinese. For education only. Pending review.</p>
     <div class="links"></div><p role="status"></p></section>`)
    const list=$('languagePage').querySelector('.links')
-   const choices=[['zh-CN','简体中文'],['en','English'],...enabledPacks().filter(p=>p.kind==='locale').map(p=>[p.data.language,p.title+' · '+p.data.language])]
+   const choices=new Map([['zh-CN','简体中文'],['zh-Hant','繁體中文'],['en','English']])
+   for(const p of enabledPacks().filter(p=>p.kind==='locale')){
+     const code=p.data.language
+     choices.set(code,(code==='zh-Hant'?'繁體中文':code)+' · '+p.title)
+   }
    for(const [id,label] of choices){
      const b=document.createElement('button')
-     b.textContent=label;b.dataset.locale=id;b.setAttribute('aria-pressed',String(id===current))
+     b.textContent=label;b.lang=id;b.dataset.locale=id;b.setAttribute('aria-pressed',String(id===current))
      b.onclick=()=>{
        try{localStorage.setItem(languageKey,id)}catch{$('languagePage').lastElementChild.textContent='浏览器禁用了本机偏好存储。';return}
        refreshExtensions();$('dialog').close()

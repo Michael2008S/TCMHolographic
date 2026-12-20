@@ -6,7 +6,7 @@
 
 - 科普分镜可播放或编辑副本。导出讲义适合离线阅读和打印。讲义链接使用公开图谱目录，点击后才会访问网络，接收端需要兼容版本。
 - 补充资料只在启用时列入辞典的「扩展」分类，和内置条目分开标示。
-- 翻译安装后，点首页的语言按钮选用。默认简体中文。英文覆盖主要导航、八站导览字幕和常见按钮。详细资料、引用、机构名称、语音识别与朗读保留中文。繁体菜单示例展示缺失字段回退到简体原文。
+- 翻译安装后，点首页的语言按钮选用。内置简体中文、繁體中文和 English，首次使用默认为简体。无需联网，可切换主导航、四步漫游、八站导览及部分分享和观察操作。详细资料、引用、提问、个人记录、语音识别与朗读保留原文。启用已有的 zh-Hant 菜单包可补充导航，停用后仍有内置繁体。在其他翻译包中缺失的项目回退到简体原文。
 - 配色作用于普通模式的强调色。最后一个启用的配色包优先，水墨保持独立配色。
 - 三维模型在独立坐标系中旋转和缩放，可跳转到一个内置结构。不会替换人体、重算经络位置或自动进入 AI 讲解。
 
@@ -43,7 +43,7 @@
 | --- | --- |
 | story | scenes 有 1 至 6 镜。key 由内置类型和编号组成，例如 route:LU、point:LU9、fork:LU、organ:heart、slice:lungs。seconds 为 4 至 20 的整数。organ 支持 view 为 auto、front、rear、side，slice 支持 axis 为 x、y、z。可选 note 最多 100 字。 |
 | resource | entries 有 1 至 40 个对象，name、text、source、key 必填。依次为名称、说明、出处和镜头编号。每条都要能打开内置镜头。 |
-| locale | language 为语言代码，如 zh-Hant。strings 为键值映射，至少包含 home、topics、journeys、saved、language。键见 [phrases.js](../src/phrases.js)。不能覆盖已有语言与受保护的确认、审核按钮。 |
+| locale | language 为语言代码，如 zh-Hant。strings 为键值映射，至少包含 home、topics、journeys、saved、language。键见 [phrases.js](../src/phrases.js)。保留 zh-CN 和 en，同一语种最多安装一份。扩展不能更改受保护的确认、复核按钮和讲解正文。 |
 | palette | accent 和 highlight 为亮色的六位十六进制颜色，例见模板。 |
 | model | anchor 必须是内置结构编号，color 为六位十六进制颜色，vertices 为 3 至 6000 个三维坐标数组，坐标绝对值不超过 2。triangles 为 1 至 10000 组三个从 0 开始的索引，排除退化面。显示时自动居中并统一缩放。 |
 

@@ -1,3 +1,4 @@
+import {traditional,easyTraditional,guidedWalk,guideLabels} from '../src/guideLanguages.js'
 import {translationBase,easyEnglish} from '../src/phrases.js'
 import {validatePack} from '../src/extensionPacks.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
@@ -199,6 +200,12 @@ export function reviewCatalog(record,digest){
  }
  extra('language/navigation','英译 · 导航与操作','逐项核对英文界面与实际操作。','medical rights',[],[],true,Object.values(translationBase))
  easyEnglish.forEach(([name,text],i)=>extra('language/plain-'+i,name,text,'medical rights',[],[],true,[['对应导览',easySteps[i].title],['中文',easySteps[i].text]]))
+ extra('language/traditional','繁体 · 导航与操作','核对繁体中文常用操作与导航。','medical rights',[],[],true,Object.entries(translationBase).map(([k,[s]])=>[s,traditional[k]]))
+ for(const lang of ['en','zh-Hant']){
+   extra('language/guide-'+lang,'引导与分享 · '+lang,'核对观察问题、提示语和导出范围。','medical rights',[],[],true,guideLabels.map(([s,en,hant])=>[s,lang==='en'?en:hant]))
+   extra('language/walk-'+lang,'四步漫游 · '+lang,'对照中文核对讲解、限定语与操作。','medical rights spatial',[],[],true,guidedWalk[lang].map((v,i)=>[walkGuide[i].join(' '),v.join(' ')]))
+ }
+ easyTraditional.forEach(([name,text],i)=>extra('language/traditional-'+i,name,text,'medical rights',[],[],true,[['对应导览',easySteps[i].title],['中文',easySteps[i].text]]))
  extra('public/creator','科普创作与插件','核对补充字幕的标记、讲义的内置出处、作者许可和插件边界。第三方内容不继承内置签核。','medical rights spatial')
  const lookup=new Map(rows.map(r=>[r.key,r]))
  if(lookup.size!==rows.length)throw Error('重复复核编号')

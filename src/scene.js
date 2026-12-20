@@ -1,3 +1,4 @@
+import {guideText} from './guideLanguages.js'
 import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
@@ -332,7 +333,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     body.material.uniforms.breath.value=live?breath:0
     organs.motion(live?breath:0,live?beat:0,live&&cycles.breathing?breath:-1,live&&cycles.beating?cardiac:-1)
     if(!live)return
-    const label=!cycles.breathing?'呼吸':inhaling?'吸气':'呼气'
+    const label=guideText(!cycles.breathing?'呼吸':inhaling?'吸气':'呼气',document.documentElement.lang)
     if(air.textContent!==label)air.textContent=label
     air.style.setProperty('--fill',Math.round(100*breath)+'%')
     heart.style.transform='scale('+(.8+.55*beat)+')'
@@ -341,8 +342,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   function setPulse(stop){
     paused=stop
     lastPulse=0
-    pulse.textContent=stop?'播放':'暂停'
-    pulse.setAttribute('aria-label',pulse.textContent+'呼吸与心跳示意')
+    const action=stop?'播放':'暂停'
+    pulse.textContent=guideText(action,document.documentElement.lang)
+    pulse.setAttribute('aria-label',guideText(action+'呼吸与心跳示意',document.documentElement.lang))
     pulse.setAttribute('aria-pressed',String(!stop))
   }
   function cycleSwitch(id,key){
@@ -366,6 +368,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   cycleSwitch('airToggle','breathing')
   cycleSwitch('beatToggle','beating')
   setPulse(paused)
+  document.addEventListener('guanluo:language',()=>{setPulse(paused);pose()})
   pulse.onclick=()=>{
     if(paused&&!cycles.beating&&!cycles.breathing){
       $('airToggle').click();$('beatToggle').click()

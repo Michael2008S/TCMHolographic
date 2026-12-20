@@ -1,3 +1,5 @@
+import {currentLanguage,label} from './languages.js'
+import {guidedWalk} from './guideLanguages.js'
 import {themes} from './themes.js'
 import {turnAnswer} from './interlude.js'
 import {channels} from './routes.js'
@@ -28,6 +30,14 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
    home()
    begin.focus({preventScroll:true})
  }
+ function caption(){
+   $('walkCount').textContent=label('初次探索')+'　'+(step+1)+' / 4'
+   const [title,text,action]=(guidedWalk[currentLanguage()]||walkGuide)[step]
+   $('walkTitle').textContent=title
+   $('walkText').textContent=text
+   if(!saved&&$('walkStatus').hidden)advance.textContent=action
+ }
+ document.addEventListener('guanluo:language',()=>{if(!panel.hidden)caption()})
  function explain(next,initial=false){
    step=next
    saved=false
@@ -35,11 +45,7 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
    $('walkRead').hidden=step<2
    $('walkShare').hidden=$('walkNext').hidden=step!==3
    $('walkStatus').hidden=true
-   $('walkCount').textContent='初次探索　'+(step+1)+' / 4'
-   const [title,text,label]=walkGuide[step]
-   $('walkTitle').textContent=title
-   $('walkText').textContent=text
-   advance.textContent=label
+   caption()
    bar.scrollTop=0
    if(step===0&&!initial)player.jump(0)
    if(step===1){
