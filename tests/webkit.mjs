@@ -126,6 +126,18 @@ check('4.0.1 定格胸骨柄',"$('#studyLabel')?.innerText==='胸骨柄' && $('#
 check('4.0.1 可选保留链接',"!$('#shareCreator').hidden && $('#shareChanges')?.innerText.includes('吸气末') && !$('#keepScene').hidden","$('#shareScene').click()")
 check('4.0.1 主动选择省略阶段',"$('#workCapture')?.innerText.includes('仅用结构')","$('#shareCreator').click()")
 
+atlas()
+check('4.1 射血定格',"$('#valvePhase')?.innerText==='射血'","location.hash='#scene/1/study/cardiac/L/4/1~hold.eject'")
+check('4.1 讲这一帧或结构',"$('#viewLessonChoices')?.innerText.includes('讲这个结构')","$('#openPocket').click()")
+check('4.1 从当前阶段开讲',"$('.planCard')?.innerText.includes('射血 · 单看')","$('#viewLessonChoices button').click()")
+check('4.1 保留单看和阶段',"$('#studySolo')?.getAttribute('aria-pressed')==='true' && $('#projectTitle')?.innerText.includes('射血')","$('#playPlan').click()")
+check('4.1 兼容定格',"$('#sceneURL')?.value.endsWith('/study/cardiac/L/4/1~hold.eject')","$('#shareScene').click();select($('#shareReceiver'),'v40')")
+atlas()
+check('4.1 右腕手骨',"$('#projectTitle')?.innerText.includes('手骨参照')","location.hash='#scene/1/shot/fork/LU.hands/R/840'")
+check('4.1 旧版保侧别',"$('#sceneURL')?.value.endsWith('/shot/fork/LU/R/840') && $('#shareScope')?.innerText.includes('省略手骨')","$('#shareScene').click();select($('#shareReceiver'),'v40')")
+check('4.1 手骨可选',"$('#workHands')?.checked","$('#shareCreator').click()")
+check('4.1 去掉手骨',"!$('.workShot')?.innerText.includes('手骨参照') && !!$('.workShot')","$('#workHands').click();$('#workStart').click()")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{

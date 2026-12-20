@@ -28,7 +28,7 @@
 
 在「使用指南」首行可以核对版本、构建编号和运行方式。源码目录使用 `npm start` 会先构建当前代码。若端口已被旧服务占用，可先停止原来的服务，或运行 `GUANLUO_PORT=4178 npm start`，打开终端显示的地址。
 
-运行 `npm run test:full` 在独立副本内检查 Git 跟踪的代码。运行 `npm run acceptance:bundle` 在 `release/` 下生成当前版本与构建号对应的离线验收目录、ZIP 和 SHA-256 摘要。解压后打开 `index.html`，可进入 61 项功能核对、新手与手机试用、资料与空间复核。需要 Python 3，浏览器测试另需 Chrome。
+运行 `npm run test:full` 在独立副本内检查 Git 跟踪的代码。运行 `npm run acceptance:bundle` 在 `release/` 下生成当前版本与构建号对应的离线验收目录、ZIP 和 SHA-256 摘要。解压后打开 `index.html`，可进入 65 项功能核对、新手与手机试用、资料与空间复核。需要 Python 3，浏览器测试另需 Chrome。
 
 **这是待审的体验版。** 本地浏览无需云端密钥。麦克风默认关闭。资料和模型位置未获专业审核。请勿输入个人病情或身份信息。
 
