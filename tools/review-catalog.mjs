@@ -61,11 +61,11 @@ function signed(entry){
 export function reviewCatalog(record,digest){
  const rows=[],approved=new Set(),same=record.digest===digest
  let extended=false
- function add(key,name,description,valid,refs=[],links=[],scope='',details=[],fields=[]){
+ function add(key,name,description,valid,refs=[],links=[],scope='',details=[],fields=[],contentReady=valid){
    const ids=unique(refs)
    const evidence=sourceFor(ids).map(id=>sources[id])
    for(const item of links)if(item&&!evidence.some(s=>s?.url===item.url))evidence.push(item)
-   rows.push({key,area:key.split('/')[0],name,description,details,ready:!!valid,extended,scope,roles:reviewers(key,fields),refs:ids,sources:evidence.filter(link),uses:[]})
+   rows.push({key,area:key.split('/')[0],name,description,details,ready:!!valid,extended,scope,contentReady:!!contentReady,roles:reviewers(key,fields),refs:ids,sources:evidence.filter(link),uses:[]})
  }
  for(const [field,name] of Object.entries(names)){
    add('signoff/'+field,name,'登记有权复核人员、实际日期和凭据。凭据由维护者保管。',signed(record[field]))
@@ -94,7 +94,7 @@ export function reviewCatalog(record,digest){
  const extra=(key,name,text,scope,refs=[],links=[],ok=true,details=[])=>{
    const fields=scope.split(' ')
    const complete=same&&fields.every(k=>signed(record[k]))&&(!refs.length||validRefs(refs))&&ok
-   add(key,name,text,complete,refs,links,fields.map(k=>names[k]).join('、'),details,fields)
+   add(key,name,text,complete,refs,links,fields.map(k=>names[k]).join('、'),details,fields,ok)
  }
  for(const t of themes)extra('theme/'+t.id,t.title,t.intro+' '+t.credit+' · '+t.license,'rights medical spatial',t.scenes.flatMap(s=>s.refs),[],t.review==='approved',
    t.scenes.map((s,i)=>['镜头 '+(i+1)+' · '+s.seconds+' 秒',s.key+'　'+s.refs.join('、')]))
