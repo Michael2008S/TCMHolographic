@@ -91,7 +91,7 @@ export function spriteTexture(){
 }
 export {glow} from './glow.js'
 import {glow} from './glow.js'
-export function flow(name,tex,body){
+export function flow(name,tex,body,wristOrigins){
   const group=new T.Group(),pieces=[]
   const tint={spread:0x65e4cd,sink:0x65c7ff,reverse:0xff9166}[name]
   const paths={
@@ -102,7 +102,8 @@ export function flow(name,tex,body){
   for(const d of [1,-1]){
     const track=name==='branch'?null:new T.CatmullRomCurve3(paths[name].map(([x,y,z])=>new T.Vector3(d*x,y,z)))
     if(name==='branch'){
-      const {samples,curve:branch}=wristBranch(body,d===1?'L':'R')
+      const side=d===1?'L':'R'
+      const {samples,curve:branch}=wristBranch(body,side,wristOrigins?.[side])
       const geometry=new T.TubeGeometry(branch,96,.00122,8,false)
       // Each ring contributes 8 quads. Leave two rings empty between successive dashes.
       geometry.setIndex(Array.from(geometry.index.array).filter((_,i)=>Math.floor(i/48)%6<4))

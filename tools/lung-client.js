@@ -14,7 +14,7 @@ import {proposals} from './precision-proposals.js'
 import {paintHeat,rankFindings} from './precision-heat.js'
 import {mountLayers} from './layer-view.js'
 import {inspect,surfaceIndex,smoothLocal} from './precision.js'
-import {revisedLine,samplePosition} from './center-line.js'
+import {revisedLine,samplePosition,wristOrigins} from './center-line.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {flow,spriteTexture} from '../src/materials.js'
@@ -304,7 +304,7 @@ function viewer(){
    }
  }
  const tex=spriteTexture(),flows={}
- for(const key of ['branch','spread','sink','reverse']){
+ for(const key of ['spread','sink','reverse']){
    flows[key]=flow(key,tex,body)
    scene.add(flows[key])
  }
@@ -367,7 +367,39 @@ function viewer(){
    clearPreview();update()
  }
  $('cancelSmooth').onclick=$('radius').onchange=$('strength').onchange=()=>{clearPreview();update()}
+ let wristStamp
+ function showWrist(){
+   const status=$('branchStatus')
+   status.hidden=mode!=='branch'
+   if(status.hidden)return
+   const original=$('compare').value==='old'
+   try{
+     const pos=wristOrigins(paths,anchors,notes,preview||edits,original)
+     const stamp=JSON.stringify(pos)
+     if(stamp!==wristStamp){
+       const origins={L:new T.Vector3(...pos.L),R:new T.Vector3(...pos.R)}
+       const branch=flow('branch',tex,body,origins)
+       if(flows.branch){
+         scene.remove(flows.branch)
+         flows.branch.traverse(obj=>{obj.geometry?.dispose();obj.material?.dispose()})
+       }
+       flows.branch=branch
+       scene.add(branch)
+       wristStamp=stamp
+     }
+     flows.branch.visible=true
+     flows.branch.userData.tick(time)
+     $('play').disabled=false
+     status.textContent='腕后支线沿用'+(original?'原始':'当前')+'左右列缺锚点。末端为示意方向。'
+   }catch{
+     stop()
+     if(flows.branch)flows.branch.visible=false
+     $('play').disabled=true
+     status.textContent='无法从当前列缺位置生成腕后支线，请检查两侧锚点或切换到原始轨迹。'
+   }
+ }
  function redraw(){
+   showWrist()
    for(const t of tracks){
      const revised=revisedLine(t.path,anchors,notes,preview||edits)
      const changed=revised.some((p,i)=>p!==t.path.line[i])

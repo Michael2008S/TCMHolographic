@@ -92,7 +92,7 @@ export async function workbench(report){
  <button id="previewSmooth">预览平滑</button><button id="applySmooth" disabled>加入草案</button><button id="cancelSmooth" disabled>取消预览</button><button id="revertSmooth" disabled>撤回本批</button>
  <p id="smoothSummary" role="status"></p></div>
  <p>仅调整未绑定穴位的采样点。请导出修改草案保留路径。</p></div><label>对照 <select id="compare"><option value="both">叠加 · 金色原线与青色修订</option><option value="old">仅原始</option><option value="new">仅修订</option></select></label><br><button id="reset">全景</button><button id="play">播放示意</button><button id="pick">标记候选</button><button id="undo">撤销候选</button>
- <div id="mirrorControls" hidden><label><input type="checkbox" id="mirror">显示对侧镜像（紫色）</label><span id="mirrorValue"></span></div><p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
+ <div id="mirrorControls" hidden><label><input type="checkbox" id="mirror">显示对侧镜像（紫色）</label><span id="mirrorValue"></span></div><p id="branchStatus" hidden role="status"></p><p id="delta"></p><p>橙色为原体表点，青色为候选。拖动旋转、滚轮缩放。标记时在同侧体表点击或拖动。仅供模型复核。</p></div>
  <div><p id="criteria"></p><div id="refs"></div>
  <form id="form">
  <label>复核人代号<input name="reviewer" required maxlength="48"></label>
