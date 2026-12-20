@@ -43,9 +43,22 @@ const content=`<section id="manual">
    <p>插问时可以放大或转动模型。回到演示前，勾选「继续时保留叠加」即可保留新加的结构。收起插问后仍可调整进度。</p>
    <p>离线可用文字、预设讲解和图谱。已配置的本机服务还可选择模型导读或编排。联网编排与导读单独确认。问答是否使用 Flash 请看输入框旁的状态提示。请勿输入病情或个人信息。</p>
  </details>
- <details><summary>保存、恢复和换设备</summary>
+ <details id="dataGuide"><summary>换设备、备份与清理</summary>
+   <p>浏览器、站点、端口和安装方式不同，保存的数据通常相互独立。换设备前按类别导出，确认新设备上的记录可打开，再清理旧设备。备份文件是明文，请妥善保管。</p>
+   <h4>收藏与学习</h4>
+   <p>本机备份包含问题和关系路径、兴趣、位置、足迹、地图进度、学习与测验记录、教学偏好。含足迹的备份导入后会暂停自动记录。“清空收藏”保留足迹和学习记录，分别到探索地图和学习中心的教学偏好清理。</p>
+   <div class="links"><button data-manage="library">管理收藏与备份</button></div>
+   <h4>观察与身体年轮</h4>
+   <p>七天打卡、关注和年轮档案单独备份，默认不含自述备注。仅本次的记录不导出。导入会覆盖三类本机数据，缺少备注的文件也会移除旧备注。清空观察数据同时清除本页临时记录。</p>
+   <div class="links"><button data-manage="observations">观察数据与隐私</button></div>
+   <h4>扩展、对话与配置</h4>
+   <p>扩展包请逐包导出，上一版单独保存。对话、密钥、自动记录授权、录音和复核笔记均不随上述两种备份迁移。清除上下文不删除密钥。关闭 Flash 和删除本机配置是独立操作。</p>
+   <div class="links"><button data-manage="packs">管理扩展包</button><button data-manage="settings" hidden>DeepSeek 设置</button></div>
+   <p>删除本机记录不会删除下载的文件。清理站点数据可能同时删除本机档案和离线缓存。</p>
+ </details>
+ <details><summary>保存和接着看</summary>
    <p>点画面上的书签或「保存」，到「我的收藏」选择位置。恢复时画面先暂停，麦克风保持关闭。自动记录默认关闭，开启后可在「探索地图」查看或清空足迹。</p>
-   <p>不同浏览器、端口或安装方式通常各自保存。换设备前从「我的收藏」导出备份，在新设备导入，确认预览范围后再覆盖。请妥善保管备份。</p>
+   <p>换设备前请先查看上方「换设备、备份与清理」，核对两种备份及扩展包的导出范围。</p>
  </details>
    <details><summary>十二经脉与人体解剖</summary><p>从「十二经总览」选择路线，按交接提示进入下一经。十二经加任督两脉共 362 个穴名，按教学顺序切换，跨支线时光点短暂隐去，暗线表示遮挡部分。人体解剖支持单独查看与多选叠加。经脉和解剖结构分别建模，课程跳转不代表两者等同。</p></details>
    <details><summary>语音问答与自动讲课</summary><p>点「AI 教师」，选择专题后开始讲课。点进度条可跳节。Mac 本机教师可选「开启实时对话」，停顿时自动发送，回答时也可插问。开启「答完续讲」后会倒计时回到课堂，可点提示取消，也可点「打断」继续提问。按 Esc 停止对话，离开页面会关闭麦克风。点麦克风先听写，核对后再发送，也可输入“继续讲课”“下一节”“重讲本节”“结束讲课”。插问后点继续，从当前句重听。朗读回答需手动开启，讲课可勾选仅字幕。</p></details>
@@ -58,7 +71,7 @@ const content=`<section id="manual">
  <article><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p></article>
 </section>`
 
-export function openGuide({chat,dialog,version,play,visit}){
+export function openGuide({chat,dialog,version,play,visit,observation,packs}){
  dialog('使用观络',version+content)
  const panel=document.getElementById('manual')
  const update=()=>{
@@ -66,6 +79,7 @@ export function openGuide({chat,dialog,version,play,visit}){
    state.dataset.mode=info.mode
    state.textContent=info.label
    panel.querySelector('#guideChatInfo').textContent=info.disclosure
+   panel.querySelector('[data-manage=settings]').hidden=info.mode==='static'
  }
  update()
  panel.closest('dialog').addEventListener('close',chat.subscribe(update),{once:true})
@@ -73,7 +87,14 @@ export function openGuide({chat,dialog,version,play,visit}){
    const b=event.target.closest('button')
    if(!b)return
    event.stopPropagation()
-   if(b.id==='tryGuide'){
+   if(b.dataset.manage){
+     const open={observations:observation,packs,library:()=>document.getElementById('saved').click(),
+       settings:()=>document.getElementById('models').click()}[b.dataset.manage]
+     if(!open)return
+     const modal=panel.closest('dialog')
+     modal.addEventListener('close',open,{once:true})
+     modal.close()
+   }else if(b.id==='tryGuide'){
      document.getElementById('dialog').close()
      play(start.steps)
    }else if(b.dataset.guide)visit(b.dataset.guide)

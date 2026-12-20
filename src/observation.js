@@ -258,7 +258,7 @@ function dismiss(){
 }
 for(const id of ['home','brand','topics','journeys','saved','findAtlas'])$(id).addEventListener('click',dismiss)
 window.addEventListener('hashchange',dismiss)
-return {get publicTopic(){return !panel.hidden&&['result','share','present','source'].includes(page)?publicTopic():null},
+return {privacy,get publicTopic(){return !panel.hidden&&['result','share','present','source'].includes(page)?publicTopic():null},
  inspect(id){const i=topics.findIndex(t=>t.id===id);if(i>=0)go(i)},handle(raw){
  if(blockedDemo(raw))return false
  const action=route(raw)

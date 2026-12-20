@@ -1,0 +1,45 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+import {archiveKeys} from '../src/observationArchive.js'
+import {readFile} from 'node:fs/promises'
+await preview(async({p,tap,shot})=>{
+ const get=()=>p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),archiveKeys)
+ const requests=[]
+ p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())})
+ const open=async id=>{
+   await tap('#help')
+   await tap('#dataGuide summary')
+   assert(await p.isHidden('[data-manage=settings]'))
+   assert.match(await p.innerText('#dataGuide'),/明文/)
+   assert.match(await p.innerText('#dataGuide'),/默认不含自述备注/)
+   assert(await p.evaluate(()=>{const d=document.querySelector('#dialog');return d.scrollWidth<=d.clientWidth+1}))
+   await tap('[data-manage='+id+']')
+ }
+ const obs=s=>p.locator('#observation '+s)
+ await tap('#openWeek')
+ await obs('[data-do=start]').click()
+ await obs('[data-do=rate1]').click()
+ await obs('[data-do=hide]').click()
+ const initial=await get()
+ assert(initial[2])
+ await open('observations')
+ await obs('#counts').waitFor()
+ assert.match(await obs('#counts').innerText(),/1 期七天观察/)
+ assert.equal(await obs('#includeNotes').isChecked(),false)
+ await obs('#done').click()
+ await open('library')
+ await p.waitForSelector('#backup')
+ const complete=p.waitForEvent('download')
+ await tap('#backup')
+ const data=JSON.parse(await readFile(await (await complete).path(),'utf8'))
+ assert(!('plans' in data||'records' in data||'follows' in data))
+ await tap('#close')
+ await open('packs')
+ await p.waitForSelector('#packsPage')
+ await tap('#close')
+ assert.deepEqual(await get(),initial)
+ assert.deepEqual(requests,[])
+ await tap('#help');await tap('#dataGuide summary')
+ await p.locator('#dataGuide h4').nth(1).scrollIntoViewIfNeeded()
+ await shot('guide-data')
+},{viewport:{width:320,height:568}})

@@ -938,7 +938,7 @@ function buildLabel(){
  const mode=local()?'本机服务':location.protocol==='file:'?'离线单文件':window.matchMedia('(display-mode: standalone)').matches?'已安装的网页应用':'网页预览'
  return '<p class="status" id="edition">观络 v'+esc(meta('version'))+' · '+mode+' · <span>构建 '+esc(meta('build'))+'</span></p>'
 }
-$('help').onclick=()=>openGuide({chat,dialog,version:buildLabel(),play:runPlan,visit:walks.show})
+$('help').onclick=()=>openGuide({chat,dialog,observation:observation.privacy,packs,version:buildLabel(),play:runPlan,visit:walks.show})
 function focusViewer(on){
  if(!on)guide.stop()
  if(!on&&document.body.classList.contains('focusViewer')&&card.action==='route')setPlaying(false)
