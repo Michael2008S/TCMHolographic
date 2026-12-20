@@ -44,6 +44,18 @@
 }
 
 /* Creator and local content packs */
+#dialog:has(#combined){width:min(930px,95vw)}
+#combined{overflow-wrap:anywhere}
+#combined .combineList{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));margin-top:13px;max-height:220px;overflow:auto}
+#combined label{display:flex;gap:8px;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;font-size:14px}
+#combined input{width:17px;height:17px;accent-color:#84e4cd}
+#combined small{margin-left:auto;white-space:nowrap;color:var(--muted)}
+#combined .mapFrame{overflow:auto;max-height:58dvh;background:#0a1920;border-radius:16px}
+#combined svg{display:block}
+#combined .mapFrame.fit svg{max-width:100%;height:auto}
+#combined summary{cursor:pointer;padding:9px 0;color:var(--jade);border-bottom:1px solid var(--line)}
+#combined a{color:var(--amber)}
+#combined button{min-height:40px}
 .creatorDoor{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .creatorDoor button{min-height:42px;font-size:14px;color:var(--jade);padding-inline:5px}
 #localeSwitch{color:var(--muted);font-size:13px}

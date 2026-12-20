@@ -89,8 +89,8 @@ for(const [i,row] of [
 export const opposite=(e,id)=>e.from===id?e.to:e.from
 // Traverse either way for discovery. Every result retains the cited edge direction.
 // Symptom-to-drug routes and cross-domain shortcuts are not interpreted as advice.
-const remedy=t=>['中药材','古方'].includes(t)
-const condition=t=>['症状','疾病','证候','病机'].includes(t)
+export const remedy=t=>['中药材','古方'].includes(t)
+export const condition=t=>['症状','疾病','证候','病机'].includes(t)
 export function permittedEdge(e){
  const a=nodes.get(e.from).type,b=nodes.get(e.to).type
  return !(remedy(a)&&condition(b)||condition(a)&&remedy(b))
