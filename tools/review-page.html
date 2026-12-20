@@ -76,6 +76,15 @@ button:disabled{opacity:.5;cursor:default}
 #noteHint.problem{color:#894510}
 @media(max-width:760px){.controls>*{flex:1 1 138px}.controls input{flex-basis:100%}.controls select{font-size:14px}}
 @media print{.workline{display:none}}
+#comparison{padding:12px 15px;background:#fff;border-radius:10px;border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#comparison summary,.diffDetail summary{cursor:pointer;color:var(--sea);font-weight:600}
+#comparison p{margin:8px 0}
+#comparison button{margin:2px 6px 0 0}
+#comparison #diffError{color:#96390d}
+.diffDetail{border-left:3px solid #cea249;padding:9px 13px;background:#fff9eb;overflow-wrap:anywhere}
+.diffDetail p{white-space:pre-wrap;margin-top:4px}
+.diffDetail details{margin-top:6px}
+@media print{#comparison,.diffDetail{display:none}}
 </style></head>
 <body>
 <header><div class="wrap"><span>观络　 /　 待审预览</span><h1>内容复核索引</h1><p>从一条关系查到它的出处和引用位置。课件、题目与专题可能共用同一依据，待核对项之间会有重叠。可在本机逐项记下意见。个人记录与审核凭据分开保存，此页不能签核或修改项目。</p></div></header>
@@ -96,7 +105,14 @@ button:disabled{opacity:.5;cursor:default}
  <div id="mergeDetails"></div>
  <div class="mergeActions"><button id="cancelMerge">取消</button><button id="applyMerge">确认合并</button></div>
 </dialog>
+<details id="comparison"><summary>与上版复核清单对照</summary>
+ <p>从旧包选择 review.json，只在本页对比登记文字、出处、关系引用与状态。清单未变时也应重新核对模型和画面。不会导入旧意见或继承签核。</p>
+ <button id="pickList">选择上版清单</button><input id="oldList" type="file" accept=".json,application/json" hidden>
+ <button id="clearDiff" hidden>结束对照</button>
+ <p id="diffStatus" role="status"></p><p id="diffError" role="alert"></p><div id="retired"></div>
+</details>
 <div class="controls">
+<select id="diffKind" aria-label="与上版对照" hidden><option value="changed">本次变动</option><option value="added">新增</option><option value="edited">内容修改</option><option value="linked">涉及关系变化</option><option value="status">仅状态变化</option><option value="same">清单文字未变</option><option value="">全部版本项</option></select>
 <input type="search" aria-label="查找条目" id="q" placeholder="输入编号、关键词或出处，如 R09">
 <select aria-label="专业分工" id="roleFilter"><option value="">全部专业</option></select>
 <select aria-label="复核类别" id="area"></select><select aria-label="筛选状态" id="filter"><option value="open">待核对</option><option value="old">原有范围</option><option value="new">本轮补列</option><option value="all">全部条目</option></select>

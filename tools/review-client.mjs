@@ -1,3 +1,4 @@
+import {compareUI} from './review-diff-ui.mjs'
 import {domains,domainText,openRefs,evidenceGap,progressMatches,nextEntry,noteSubset} from './review-work.mjs'
 import {stages,workspace,envelope,csvCell,parseNotes,compareNotes,mergeNotes} from './review-notes.mjs'
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
@@ -80,6 +81,7 @@ function editor(view,row){
 }
 counts()
 let visible=[],selected
+const comparison=compareUI(data.rows,text,render)
 function display(r){
  const view=$('view')
  selected=r
@@ -93,6 +95,7 @@ function display(r){
  const hint=r.refs.length?'　·　所用关系待核对 '+refs.length+' / '+r.refs.length:''
  text(view,'p','专业分工 · '+domainText(r)+hint).className='routing'
  text(view,'p',r.description)
+ comparison.show(view,r)
  if(r.targets?.length){
    const block=text(view,'section','')
    block.className='scenes'
@@ -141,7 +144,7 @@ function display(r){
 function render(retain=false){
  const query=$('q').value.trim().toLowerCase(),filter=$('filter').value,area=$('area').value
  const role=$('roleFilter').value
- visible=ordered.filter(r=>(!role||r.roles.includes(role))&&progress(r)&&(!area||r.area===area)&&(filter==='all'||filter==='open'&&!r.ready||filter==='old'&&!r.extended||filter==='new'&&r.extended)&&
+ visible=ordered.filter(r=>comparison.match(r)&&(!role||r.roles.includes(role))&&progress(r)&&(!area||r.area===area)&&(filter==='all'||filter==='open'&&!r.ready||filter==='old'&&!r.extended||filter==='new'&&r.extended)&&
    (!query||[r.key,r.name,r.description,...r.details.flat(),...r.refs,...r.sources.map(s=>s.locator)].join(' ').toLowerCase().includes(query)))
  $('match').textContent='共 '+visible.length+' 项，按直接引用次数排序'
  $('items').replaceChildren();$('items').scrollTop=0
@@ -166,7 +169,7 @@ $('queueNext').onclick=()=>{
  $('items').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
  $('view').focus({preventScroll:true});$('view').scrollIntoView({block:'nearest'})
 }
-$('clear').onclick=()=>{$('roleFilter').value='';$('q').value='';$('area').value='';$('filter').value='open';$('noteFilter').value='';render()}
+$('clear').onclick=()=>{comparison.reset();$('roleFilter').value='';$('q').value='';$('area').value='';$('filter').value='open';$('noteFilter').value='';render()}
 let undo=null
 const transfer=(value='',bad=false)=>{
  $('transferStatus').textContent=value
@@ -262,11 +265,11 @@ $('workNotes').onclick=()=>{
  saveAs(new Blob([json],{type:'application/json'}),'观络-筛选意见-'+data.digest.slice(0,10)+'.json')
 }
 $('export').onclick=()=>{
- const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','核对明细','本机进度','核对依据','复核意见','专业分工','仍待核对的关系','填写情况'],...visible.map(r=>{
+ const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','核对明细','本机进度','核对依据','复核意见','专业分工','仍待核对的关系','填写情况','对照清单摘要','变动','变动字段与关系'],...visible.map(r=>{
    const n=log.notes.get(r.key)
    return [r.key,labels[r.area],statusLabel(r),r.name,r.description,r.refs.join(' '),r.uses.length,r.uses.join(' '),
      r.sources.map(s=>s.locator).join(' ｜ '),r.sources.map(s=>s.url).join(' '),data.digest,r.details.map(a=>a.join(' · ')).join(' ｜ '),
-     stages.get(n?.stage)||'',n?.basis||'',n?.comment||'',domainText(r),openRefs(r,all).join(' '),evidenceGap(n)||'已填全']
+     stages.get(n?.stage)||'',n?.basis||'',n?.comment||'',domainText(r),openRefs(r,all).join(' '),evidenceGap(n)||'已填全',...comparison.columns(r)]
  })]
  const file=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
  saveAs(file,'观络-复核清单.csv')
@@ -276,6 +279,7 @@ $('q').oninput=$('area').onchange=$('filter').onchange=render
 function openListed(){
  const key=location.hash.slice(1)
  if(!all.has(key))return false
+ comparison.reset()
  $('roleFilter').value='';$('q').value=key;$('area').value='';$('filter').value='all';$('noteFilter').value=''
  render();display(all.get(key))
  return true
