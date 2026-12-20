@@ -1,8 +1,10 @@
+import {domains,domainText,openRefs,evidenceGap,progressMatches,nextEntry,noteSubset} from './review-work.mjs'
 import {stages,workspace,envelope,csvCell,parseNotes,compareNotes,mergeNotes} from './review-notes.mjs'
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
 const labels={observation:'今日观察',rings:'身体年轮',check:'观察小测',addon:'扩展示例',flight:'沉浸漫游',glossary:'辞典',organ:'人体导读',simple:'极简科普',shot:'逐镜讲稿',formula:'组方配伍',pathway:'多路径推演',public:'大众功能',signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',clock:'时辰分栏',term:'二十四节气',season:'四季',life:'人生阶段',art:'画风',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
 const all=new Map(data.rows.map(r=>[r.key,r]))
 const ordered=data.rows.slice().sort((a,b)=>b.uses.length-a.uses.length)
+const order=new Map(ordered.map((r,i)=>[r.key,i]))
 const statusLabel=r=>r.ready?'检查通过':'待核对'
 function text(el,tag,value){
  const item=document.createElement(tag);item.textContent=value;el.append(item);return item
@@ -15,9 +17,16 @@ $('area').add(new Option('全部类别',''))
 for(const [id,name] of Object.entries(labels))$('area').add(new Option(name,id))
 const log=workspace(()=>window.localStorage,data.digest,all)
 for(const [key,label] of stages)$('noteFilter').add(new Option(label,key))
-const progress=r=>{
- const choice=$('noteFilter').value,entry=log.notes.get(r.key)
- return !choice||(choice==='marked'?!!entry:choice==='empty'?!entry:entry?.stage===choice)
+for(const [id,domain] of Object.entries(domains))$('roleFilter').add(new Option(id==='rights'?'授权与分发':domain,id))
+const progress=r=>progressMatches(r,log.notes,$('noteFilter').value,all)
+function queueState(){
+ const subset=noteSubset(visible,log.notes)
+ const gaps=[...subset.values()].filter(evidenceGap).length
+ $('workNotes').disabled=!subset.size
+ $('workNotes').textContent='导出所选意见 JSON · '+subset.size
+ $('queueCounts').textContent='未记录 '+(visible.length-subset.size)+' · 待补 '+gaps+' · 已填全 '+(subset.size-gaps)
+ $('queueNext').disabled=!nextEntry(visible,selected,order)
+ if($('noteNext'))$('noteNext').disabled=$('queueNext').disabled
 }
 function counts(){
  $('noteCount').textContent='本机意见　'+log.notes.size+' / '+all.size+' 条'
@@ -33,6 +42,8 @@ function editor(view,row){
  view.append($('annotate').content.cloneNode(true))
  const state=$('noteState'),stage=$('noteStage'),basis=$('noteBasis'),comment=$('noteText')
  for(const [key,label] of stages)stage.add(new Option(label,key))
+ $('noteNext').disabled=$('queueNext').disabled
+ $('noteNext').onclick=()=>$('queueNext').click()
  const n=log.notes.get(row.key)
  stage.value=n?.stage||'draft'
  basis.value=n?.basis||''
@@ -40,6 +51,9 @@ function editor(view,row){
  function update(){
    const current=log.notes.get(row.key)
    $('dropNote').disabled=!current
+   const gap=evidenceGap(current)
+   $('noteHint').textContent=(gap||'依据与意见已填全')+'。本机进度不代表签核。'
+   $('noteHint').classList.toggle('problem',!!current&&!!gap)
    state.classList.toggle('problem',!!log.error)
    state.textContent=log.error||(current?'已存本机 · '+new Date(current.updated).toLocaleString('zh-CN'):'尚未记录 · 个人意见不改变签核状态')
    view.querySelector('.notePrint').textContent=current?['个人意见 · '+stages.get(current.stage),current.basis,current.comment].join('\n'):''
@@ -51,6 +65,7 @@ function editor(view,row){
    update();counts()
    if(before!==progress(row))render(true)
    else{
+     queueState()
      const mark=Array.from($('items').children).find(b=>b.dataset.key===row.key)?.querySelector('em')
      if(mark)badge(mark,log.notes.get(row.key))
    }
@@ -68,11 +83,16 @@ let visible=[],selected
 function display(r){
  const view=$('view')
  selected=r
+ queueState()
  for(const b of $('items').children)b.setAttribute('aria-pressed',String(r?.key===b.dataset.key))
  view.replaceChildren()
  if(!r)return text(view,'p','没有匹配的条目。请调整筛选条件。')
  text(view,'code',r.key+'　 /　'+labels[r.area]+'　 /　'+statusLabel(r))
- text(view,'h2',r.name);text(view,'p',r.description)
+ text(view,'h2',r.name)
+ const refs=openRefs(r,all)
+ const hint=r.refs.length?'　·　所用关系待核对 '+refs.length+' / '+r.refs.length:''
+ text(view,'p','专业分工 · '+domainText(r)+hint).className='routing'
+ text(view,'p',r.description)
  if(r.targets?.length){
    const block=text(view,'section','')
    block.className='scenes'
@@ -82,7 +102,7 @@ function display(r){
    for(const [i,t] of r.targets.entries()){
      if(i===1&&many){
        const more=text(block,'details','')
-       text(more,'summary','逐点看左右侧与正中线 · '+(r.targets.length-1)+' 处')
+       text(more,'summary','展开其余画面 · '+(r.targets.length-1)+' 处')
        container=text(more,'div','')
      }
      const a=text(container,'a',t.label+' ↗')
@@ -120,7 +140,8 @@ function display(r){
 }
 function render(retain=false){
  const query=$('q').value.trim().toLowerCase(),filter=$('filter').value,area=$('area').value
- visible=ordered.filter(r=>progress(r)&&(!area||r.area===area)&&(filter==='all'||filter==='open'&&!r.ready||filter==='old'&&!r.extended||filter==='new'&&r.extended)&&
+ const role=$('roleFilter').value
+ visible=ordered.filter(r=>(!role||r.roles.includes(role))&&progress(r)&&(!area||r.area===area)&&(filter==='all'||filter==='open'&&!r.ready||filter==='old'&&!r.extended||filter==='new'&&r.extended)&&
    (!query||[r.key,r.name,r.description,...r.details.flat(),...r.refs,...r.sources.map(s=>s.locator)].join(' ').toLowerCase().includes(query)))
  $('match').textContent='共 '+visible.length+' 项，按直接引用次数排序'
  $('items').replaceChildren();$('items').scrollTop=0
@@ -133,11 +154,19 @@ function render(retain=false){
    b.onclick=()=>{display(r);if(matchMedia('(max-width:760px)').matches)$('view').scrollIntoView({block:'nearest'})}
  }
  if(retain===true){
+   queueState()
    for(const b of $('items').children)b.setAttribute('aria-pressed',String(selected?.key===b.dataset.key))
    if(!visible.includes(selected))$('match').textContent+=' · 当前条目已移出筛选，仍可继续编辑'
  }else display(visible[0])
 }
-$('clear').onclick=()=>{$('q').value='';$('area').value='';$('filter').value='open';$('noteFilter').value='';render()}
+$('queueNext').onclick=()=>{
+ const next=nextEntry(visible,selected,order)
+ if(!next)return
+ display(next)
+ $('items').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+ $('view').focus({preventScroll:true});$('view').scrollIntoView({block:'nearest'})
+}
+$('clear').onclick=()=>{$('roleFilter').value='';$('q').value='';$('area').value='';$('filter').value='open';$('noteFilter').value='';render()}
 let undo=null
 const transfer=(value='',bad=false)=>{
  $('transferStatus').textContent=value
@@ -226,22 +255,28 @@ $('downloadNotes').onclick=()=>{
  const json=JSON.stringify(envelope(data.digest,log.notes),null,2)
  saveAs(new Blob([json],{type:'application/json'}),'观络-复核意见-'+data.digest.slice(0,10)+'.json')
 }
+$('workNotes').onclick=()=>{
+ const subset=noteSubset(visible,log.notes)
+ if(!subset.size)return
+ const json=JSON.stringify(envelope(data.digest,subset),null,2)
+ saveAs(new Blob([json],{type:'application/json'}),'观络-筛选意见-'+data.digest.slice(0,10)+'.json')
+}
 $('export').onclick=()=>{
- const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','核对明细','本机进度','核对依据','复核意见'],...visible.map(r=>{
+ const rows=[['编号','类别','状态','条目','说明','图谱引用','被引用次数','引用位置','出处','链接','版本摘要','核对明细','本机进度','核对依据','复核意见','专业分工','仍待核对的关系','填写情况'],...visible.map(r=>{
    const n=log.notes.get(r.key)
    return [r.key,labels[r.area],statusLabel(r),r.name,r.description,r.refs.join(' '),r.uses.length,r.uses.join(' '),
      r.sources.map(s=>s.locator).join(' ｜ '),r.sources.map(s=>s.url).join(' '),data.digest,r.details.map(a=>a.join(' · ')).join(' ｜ '),
-     stages.get(n?.stage)||'',n?.basis||'',n?.comment||'']
+     stages.get(n?.stage)||'',n?.basis||'',n?.comment||'',domainText(r),openRefs(r,all).join(' '),evidenceGap(n)||'已填全']
  })]
  const file=new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
  saveAs(file,'观络-复核清单.csv')
 }
-$('noteFilter').onchange=render
+$('roleFilter').onchange=$('noteFilter').onchange=render
 $('q').oninput=$('area').onchange=$('filter').onchange=render
 function openListed(){
  const key=location.hash.slice(1)
  if(!all.has(key))return false
- $('q').value=key;$('area').value='';$('filter').value='all';$('noteFilter').value=''
+ $('roleFilter').value='';$('q').value=key;$('area').value='';$('filter').value='all';$('noteFilter').value=''
  render();display(all.get(key))
  return true
 }

@@ -67,6 +67,15 @@ button:disabled{opacity:.5;cursor:default}
 .scenes summary{padding:6px 0;cursor:pointer;color:var(--sea)}
 .scenes details div{max-height:220px;overflow:auto;overscroll-behavior:contain}
 @media print{.scenes{display:none}}
+.workline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;flex-wrap:wrap}
+.workline p{margin:0;font-size:14px;color:var(--faded)}
+#match{flex:1 1 15em}
+#queueCounts{font-size:14px;color:var(--sea)}
+#view .routing{padding:10px 13px;border-radius:8px;background:var(--wash);font-size:14px;color:var(--ink)}
+#noteHint{margin:0;font-size:14px;color:var(--faded)}
+#noteHint.problem{color:#894510}
+@media(max-width:760px){.controls>*{flex:1 1 138px}.controls input{flex-basis:100%}.controls select{font-size:14px}}
+@media print{.workline{display:none}}
 </style></head>
 <body>
 <header><div class="wrap"><span>观络　 /　 待审预览</span><h1>内容复核索引</h1><p>从一条关系查到它的出处和引用位置。课件、题目与专题可能共用同一依据，待核对项之间会有重叠。可在本机逐项记下意见。个人记录与审核凭据分开保存，此页不能签核或修改项目。</p></div></header>
@@ -89,11 +98,12 @@ button:disabled{opacity:.5;cursor:default}
 </dialog>
 <div class="controls">
 <input type="search" aria-label="查找条目" id="q" placeholder="输入编号、关键词或出处，如 R09">
+<select aria-label="专业分工" id="roleFilter"><option value="">全部专业</option></select>
 <select aria-label="复核类别" id="area"></select><select aria-label="筛选状态" id="filter"><option value="open">待核对</option><option value="old">原有范围</option><option value="new">本轮补列</option><option value="all">全部条目</option></select>
-<select aria-label="本机意见筛选" id="noteFilter"><option value="">全部进度</option><option value="empty">还没记录</option><option value="marked">已有意见</option></select>
-<button id="clear">重置</button><button id="export">导出筛选结果</button>
+<select aria-label="本机意见筛选" id="noteFilter"><option value="">全部进度</option><option value="empty">还没记录</option><option value="marked">已有意见</option><option value="evidence">缺依据或意见</option><option value="handoff">填全待复核</option><option value="reference">引用待核对</option></select>
+<button id="clear">重置</button><button id="export">导出筛选表 CSV</button><button id="workNotes" disabled>导出所选意见 JSON</button>
 </div>
-<div id="match" role="status"></div>
+<div class="workline"><div id="match" role="status"></div><span id="queueCounts"></span><button id="queueNext">下一项 →</button></div>
 <div class="screen"><section id="items" aria-label="复核条目"></section><article id="view" aria-label="条目详情" tabindex="-1"></article></div>
 <footer>课程和题目的状态仅反映引用检查。原文校勘、医学解释、空间定位及授权由相应人员独立核对。请导出备份并妥善保管。不要记录患者信息、身份资料或签核凭据。此页可断网浏览，打开外部出处需要联网。</footer>
 </main>
@@ -102,7 +112,7 @@ button:disabled{opacity:.5;cursor:default}
   <label>本机意见<select id="noteStage"></select></label>
   <label>依据或待查位置<input type="text" id="noteBasis" maxlength="300" autocomplete="off" placeholder="例如书名、版本、页码或镜头位置"></label>
   <label>说明与建议<textarea id="noteText" rows="3" maxlength="1200" autocomplete="off" spellcheck="false" placeholder="只记录内容问题，勿填个人健康资料或凭据"></textarea></label>
-  <div><p id="noteState" role="status"></p><button id="dropNote">移除此条意见</button></div>
+  <p id="noteHint"></p><button id="noteNext" type="button">继续下一项 →</button><div><p id="noteState" role="status"></p><button id="dropNote">移除此条意见</button></div>
  </section>
  <p class="notePrint"></p>
 </template>

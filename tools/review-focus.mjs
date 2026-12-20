@@ -1,10 +1,10 @@
 // The focus list is a navigation aid into the complete evidence and notes
 // ledger. Review state, scope and the release check stay in that ledger.
 export const groups=[
- ['肺经和双腕','按人体左右分别核对列缺、主线至拇指、腕后分支至食指，再叠看手骨。核对引文、带出处海报及字幕。',
-  ['route/LU','shot/point/LU7','reading/LU-surface','reading/LU-fork','graph/R03','graph/R04','graph/R05','motion/wrist','shot/fork/LU','parts/study-wrist-L','parts/study-wrist-R','theme/lung-two-fingers']],
- ['心肺与胸廓','核对参考网格、肺估算轮廓、心腔分组及呼吸与心跳的独立控制。分清位置演示与生理结论。',
-  ['motion/rhythm','shot/organ/chest','shot/organ/heart','shot/organ/lungs','parts/study-cage','parts/study-pulmonary','parts/study-cardiac','organ/airway','organ/diaphragm']],
+ ['肺经和双腕','按人体左右分别核对列缺、主线至拇指、腕后分支至食指，再叠看手骨。逐侧查看新增神经、关节囊、韧带与手部肌群，关注原始来源和配准例外。核对引文、带出处海报及字幕。',
+  ['route/LU','shot/point/LU7','reading/LU-surface','reading/LU-fork','graph/R03','graph/R04','graph/R05','motion/wrist','shot/fork/LU','parts/study-wrist-L','parts/study-wrist-R','parts/registration','theme/lung-two-fingers']],
+ ['心肺与胸廓','核对参考网格、肺估算轮廓、心腔分组及呼吸与心跳的独立控制。核对五叶与分支的越界项、充盈与射血时的瓣膜开合。分开核对气机图例和现代呼吸，勿建立一一对应。',
+  ['motion/rhythm','motion/study-breath','motion/valves','parts/lobe-fit','symbol/qi','motion/qi-compare','shot/organ/chest','shot/organ/heart','shot/organ/lungs','parts/study-cage','parts/study-pulmonary','parts/study-cardiac','organ/airway','organ/diaphragm']],
  ['肺与大肠','从讲解切到关系网络，核对 G31 的来源、箭头、传统关系限定语和两处标签。',
   ['graph/G31','shot/relation/G31','shot/recap/G31','route/LI']],
  ['午间困意','分别核对循行、时辰配属和睡眠科普。核对答案、干扰项与记录提示。',['observation/noon','check/noon','hour/HT','clock/HT','reading/HT-surface']]
