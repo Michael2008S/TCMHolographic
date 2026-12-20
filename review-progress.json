@@ -1,0 +1,53 @@
+{
+  "format": "guanluo-review-progress",
+  "schema": 1,
+  "version": "4.0.0-preview.1",
+  "build": "014f9d445c",
+  "digest": "3fbace77b22972857f7790186becc11c493b56cd8f5692244edb88bf3bdb737a",
+  "total": 2277,
+  "pending": 2277,
+  "signed": 0,
+  "matching": false,
+  "groups": [
+    {
+      "id": "graph",
+      "total": 472,
+      "pending": 472
+    },
+    {
+      "id": "shot",
+      "total": 1125,
+      "pending": 1125
+    },
+    {
+      "id": "model",
+      "total": 109,
+      "pending": 109
+    },
+    {
+      "id": "language",
+      "total": 36,
+      "pending": 36
+    },
+    {
+      "id": "reading",
+      "total": 377,
+      "pending": 377
+    },
+    {
+      "id": "theme",
+      "total": 145,
+      "pending": 145
+    },
+    {
+      "id": "other",
+      "total": 9,
+      "pending": 9
+    },
+    {
+      "id": "signoff",
+      "total": 4,
+      "pending": 4
+    }
+  ]
+}
