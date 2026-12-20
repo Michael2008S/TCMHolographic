@@ -36,9 +36,9 @@ for(const r of Object.values(channels)){
  for(const [point,p] of r.points.entries())for(const name of [p.name,p.name+'穴',p.id.toLowerCase()])lateral.set(name,{route:r.id,point})
 }
 export function sidedTarget(text){
- const m=text?.match(/^(?:人体)?(左|右)(?:侧|边)?(.+)$/)
+ const m=text?.match(/^(?:人体)?(左|右)(?:侧|边)?的?(.+)$/)
  if(!m)return
- const direct=lateral.get(m[2]),target=direct||lateral.get(m[2].replace(/^(?:手|脚)的?/,''))
+ const direct=lateral.get(m[2]),target=direct||lateral.get(m[2].replace(/^(?:手|脚|足)的?/,''))
  if(!target||!direct&&!channels[target.route].name.startsWith(m[2].startsWith('手')?'手':'足'))return
  const r=channels[target.route],p=r.points[target.point]
  return {...target,id:p?.id||r.id,name:p?.name||r.name,side:m[1]==='右'?'R':'L'}

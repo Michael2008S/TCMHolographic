@@ -21,6 +21,15 @@ test('左右侧别和正中线从当前画面到播放、校验及单镜分享�
    }
  }
 })
+test('口语中的侧别与手足限定词在定位和讲解时含义一致',()=>{
+ for(const [text,id,side] of [['左边的列缺','LU7','L'],['右侧的合谷穴','LI4','R'],['左足的三阴交','SP6','L'],['右侧的手太阴肺经','LU','R']]){
+   const intent=sceneIntent('看看'+text)
+   assert.deepEqual([intent?.op,intent?.id,intent?.side],['locate',id,side],text)
+   const first=lecturePlan('用一分钟讲解'+text)[0]
+   assert.deepEqual([first?.id,first?.side],[id,side],text)
+ }
+ for(const text of ['左侧的足列缺','右边的手三阴交','右边的任脉','左边的右合谷'])assert.deepEqual(lecturePlan('用一分钟讲解'+text),[])
+})
 test('显式侧别覆盖当前侧别，跨侧遵循大肠经编号，模型只能选许可镜头',()=>{
  const state={path:{id:'LU',side:'L',point:6}}
  assert(lecturePlan('用一分钟讲解右侧列缺',state).every(step=>step.side==='R'))

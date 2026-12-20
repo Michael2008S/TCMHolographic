@@ -5,7 +5,7 @@ import {studies,studyPieces,studySide,partHint} from './detailAtlas.js'
 const pieces={},names=new Map()
 export const detailShots=[]
 const numbers='一二三四五六七八九十'
-const clean=text=>text.replaceAll(' ','').replace(/第(十二|十一|[一二三四五六七八九十])/g,(_,n)=>'第'+(n.length===1?numbers.indexOf(n)+1:n==='十一'?11:12)).replace(/肋骨$/,'肋').replace(/^肋$/,'肋骨')
+const clean=text=>text.replaceAll(' ','').replace(/示指/g,'食指').replace(/第(十二|十一|[一二三四五六七八九十])/g,(_,n)=>'第'+(n.length===1?numbers.indexOf(n)+1:n==='十一'?11:12)).replace(/肋骨$/,'肋').replace(/^肋$/,'肋骨')
 for(const [key,study] of Object.entries(studies)){
  const list=pieces[key]=studyPieces(key)
  const add=(name,focus)=>names.set(clean(name),{study:key,focus})
@@ -35,8 +35,8 @@ export function detailTarget(text,state){
    const {study,focus,solo}=current.plate
    return {study,focus,side:current.closeSide,solo:solo>=0}
  }
- const name=clean(text).replace(/示指/g,'食指').replace(/大拇指/g,'拇指').replace(/小拇指/g,'小指').replace(/末节/g,'远节').replace(/^(?:人体|精细观察)/,'').replace(/的?局部$/,'')
- const m=name.match(/^(左|右)(?:侧|边)?(?:的)?(.+)$/)
+ const name=clean(text).replace(/大拇指/g,'拇指').replace(/小拇指/g,'小指').replace(/末节/g,'远节').replace(/^(?:人体|精细观察)/,'').replace(/的?局部$/,'').replace(/^([左右])(?:侧|边)?的?/,'$1')
+ const m=name.match(/^(左|右)(.+)$/)
  const target=names.get(name)||m&&(names.get(m[2])||names.get(m[2].replace(/^手的?/,'')))
  if(!target)return
  if(target.study!=='wrist')return names.has(name)?target:undefined
