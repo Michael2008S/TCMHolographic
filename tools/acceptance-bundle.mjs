@@ -1,0 +1,67 @@
+// Build from the exact local previews created by the three kit commands.
+// Only these generated files are eligible. Exclude downloaded observations,
+// .work profiles, logs, credentials, extra notes and local approval records.
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {readFile,mkdir,mkdtemp,writeFile,rename,rm,cp} from 'node:fs/promises'
+import {join,dirname} from 'node:path'
+import pkg from '../package.json' with {type:'json'}
+import {buildInfo} from './build-info.mjs'
+import {contentDigest} from './review-snapshot.mjs'
+import {cases} from './functional-cases.mjs'
+
+const files=[
+ 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
+ 'acceptance/review.md','acceptance/atlas.html',
+ ...['first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
+    'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
+    '课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json'].map(name=>'review/'+name)
+]
+const python=process.platform==='win32'?'python':'python3'
+const sha=data=>createHash('sha256').update(data).digest('hex')
+const contents=new Map()
+for(const file of files)contents.set(file,await readFile('release/'+file))
+const text=file=>contents.get(file).toString('utf8')
+const atlas=text('acceptance/atlas.html'),{version,id}=buildInfo(atlas,pkg.version)
+const digest=await contentDigest()
+const report=JSON.parse(text('review/review.json')),wrist=JSON.parse(text('review/wrist.json'))
+function check(condition,file){
+ if(!condition)throw Error('验收材料不匹配 '+file+'，请运行 npm run acceptance:bundle 重新生成。')
+}
+check(atlas===(await readFile('dist/index.html','utf8'))&&atlas.includes(digest),'atlas')
+check(report.digest===digest&&wrist.build===id&&wrist.digest===digest,'review')
+check(atlas.includes('<body>')&&text('review/atlas.html')===atlas.replace('<body>','<body data-review-kit="'+digest+'">'),'review/atlas')
+for(const file of ['acceptance/index.html','acceptance/functional.html']){
+  check(text(file).includes('id="build">'+id+'</span>')&&text(file).includes('id="version">'+version+'</span>'),file)
+}
+for(const file of ['review/first-pass.html','review/review.html','review/wrist.html'])check(text(file).includes(id),file)
+for(const file of ['review/speech.md','review/adapter.md'])check(text(file).startsWith('# 观络 '+version+' · '),file)
+
+const template=await readFile('tools/acceptance-home.html','utf8')
+const home=template.replace('@ID@',id).replace('@VERSION@',version).replace('@CASES@',cases.length)
+  .replace('@APPROVED@',report.approved).replace('@EDGES@',report.edges)
+contents.set('index.html',Buffer.from(home))
+const sums=[...contents].map(([file,bytes])=>sha(bytes)+'  '+file+'\n').join('')
+contents.set('SHA256SUMS.txt',Buffer.from(sums))
+const name='GuanLuo-'+version+'-'+id+'-acceptance'
+export const directory='release/'+name
+export const archive=directory+'.zip'
+await mkdir('.work',{recursive:true})
+const tmp=await mkdtemp('.work/acceptance-')
+try{
+ for(const [file,data] of contents){
+   const path=join(tmp,file)
+   await mkdir(dirname(path),{recursive:true})
+   await writeFile(path,data)
+ }
+ execFileSync(python,['-m','zipfile','-c','kit.zip','index.html','SHA256SUMS.txt','acceptance','review'],{cwd:tmp})
+ execFileSync(python,['-m','zipfile','-t','kit.zip'],{cwd:tmp})
+ await rename(join(tmp,'kit.zip'),archive)
+ await cp(tmp,directory,{recursive:true})
+ const hash=sha(await readFile(archive))
+ await writeFile(archive+'.sha256',hash+'  '+name+'.zip\n')
+ console.log('离线验收入口',directory+'/index.html')
+ console.log('验收压缩包',archive,hash)
+}finally{
+ await rm(tmp,{recursive:true,force:true})
+}

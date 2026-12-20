@@ -39,6 +39,7 @@ task('pack:check')
 task('review:engines')
 task('review:kit')
 task('acceptance:kit')
+run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
 const site=task('build:site')
 if(site){
  task('check:budget')

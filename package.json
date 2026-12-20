@@ -35,6 +35,7 @@
     "review": "node tools/review-status.mjs",
     "review:engines": "node tools/review-engines.mjs",
     "acceptance:kit": "npm run build && node tools/field-kit.mjs",
+    "acceptance:bundle": "npm run review:engines && npm run review:kit && npm run acceptance:kit && node tools/acceptance-bundle.mjs",
     "review:kit": "node tools/build.mjs --review-kit",
     "build:public": "node tools/build.mjs --public",
     "test:stage": "node tests/stage.mjs",

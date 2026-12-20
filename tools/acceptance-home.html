@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>观络 · 3.4 至 3.6 验收材料</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#143734;background:#f6f5ee;font:16px/1.65 system-ui,"PingFang SC","Microsoft Yahei",sans-serif}
+main{margin:auto;width:min(1090px,92%);padding:24px 0 50px}a{color:#076354;text-underline-offset:4px}a:focus-visible{outline:3px solid #b74b20;outline-offset:4px}
+header,footer,.lead{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{font-size:14px;border-bottom:1px solid #bfd1c8;padding-bottom:16px}strong{font:600 22px/1.2 serif;letter-spacing:.08em}header b{color:#9e4d29}code{font-size:14px;overflow-wrap:anywhere}
+.lead{margin:32px 0 24px}h1,h2{font-family:Georgia,"Songti SC","SimSun",serif;line-height:1.35}h1{margin:0;font-size:clamp(28px,4vw,40px)}p{margin:10px 0 0}h2{font-size:24px;margin:12px 0}h2 a{color:#143734;text-decoration:none}h2 a:hover{text-decoration:underline}
+.open{padding:11px 20px;border-radius:10px;background:#14574e;color:white;text-decoration:none}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+article{padding:21px;border:1px solid #ccd9d1;border-radius:16px;background:#fffefa;display:flex;flex-direction:column}
+article small{color:#9b4824;font-weight:650}article p{color:#355752;margin:0 0 22px}nav{margin-top:auto;padding-top:15px;border-top:1px solid #d6ded7;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+aside{padding:17px 23px;margin:22px 0;border-radius:12px;background:#e3ebe4}aside p{margin:0}footer{font-size:14px;color:#48665d}footer a{margin-right:12px}
+@media(max-width:860px){section{grid-template-columns:1fr}.lead{margin:20px 0}article{padding:17px}main{padding-top:16px}article p{margin-bottom:15px}h2{font-size:22px}}
+@media print{main{width:100%}section{display:block}article{margin-top:8px;break-inside:avoid}a,.open{color:#123;background:white}}
+</style></head><body><main>
+<header><strong>观络 <b>·</b> 验收材料</strong><span>v@VERSION@　构建 <code>@ID@</code></span></header>
+<div class="lead"><div><h1>从一段讲解到一次回访</h1><p>请先解压全部文件，使用空白测试档案。图谱、表单与复核清单可离线打开。</p></div>
+<a class="open" href="acceptance/atlas.html">打开配套图谱 ↗</a></div>
+<section aria-label="选择验收任务">
+<article><small>01　产品与测试</small><h2><a href="acceptance/functional.html">核对 @CASES@ 项功能 ↗</a></h2>
+<p>按 3.4、3.5、3.6 的顺序操作，逐项对照预期结果。不同环境分别导出，缺少条件时保留原状。</p>
+<nav><a href="acceptance/functional.html">打开功能表</a><a href="review/adapter.md">模型核对单</a><a href="review/speech.md">语音核对单</a></nav></article>
+<article><small>02　试用主持人</small><h2><a href="acceptance/index.html">记录首次使用与回访 ↗</a></h2>
+<p>为 5 位自愿参与者分别记录独立完成、提示和次日回访。iPhone 和安卓手机各有一份实测表。</p>
+<nav><a href="acceptance/index.html">打开匿名表</a><a href="acceptance/acceptance.md">主持及真机说明</a></nav></article>
+<article><small>03　专业复核</small><h2><a href="review/first-pass.html">查阅首批资料与画面 ↗</a></h2>
+<p>从肺经、双腕、心肺和日常观察进入原文及三维画面。完整索引可登记与导出意见，专业签核另行办理。</p>
+<nav><a href="review/first-pass.html">首批复核</a><a href="review/wrist.html">双腕几何</a><a href="review/review.html">完整索引</a><a href="acceptance/review.md">复核说明</a></nav></article>
+</section>
+<aside><p><b>离开前请导出。</b> 两份验收表只在当前页面保留填写结果。请使用虚构数据，勿输入身份、病情或密钥。扫码、离线重开和升级需另备同版站点或桌面应用。外部资料链接需要联网。</p></aside>
+<footer><span>待审预览　·　已通过复核的图谱关系 @APPROVED@ / @EDGES@</span>
+<span><a href="review/LICENSE">许可</a><a href="review/THIRD_PARTY_NOTICES.md">第三方声明</a><a href="SHA256SUMS.txt">文件校验</a></span></footer>
+</main></body></html>
