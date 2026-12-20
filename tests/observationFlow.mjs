@@ -13,11 +13,11 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
      if(j)await doIt('next')
      if(phone&&i===1)await p.setViewportSize(j===1?{width:844,height:390}:{width:320,height:568})
      await wait(820)
-     assert.equal(await el('h2').innerText(),title)
+     assert.equal(await el('section:not([hidden]) > h2').innerText(),title)
      if(i===0&&j===1){
        await doIt('hide')
        await tap(part+'#launch')
-       assert.equal(await el('h2').innerText(),title)
+       assert.equal(await el('section:not([hidden]) > h2').innerText(),title)
        await doIt('prev')
        await doIt('next')
      }
@@ -47,8 +47,8 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
      peer.on('pageerror',e=>errors.push(e.message))
      try{
        await peer.goto(p.url().split('#')[0]+hash,{timeout:60000})
-       await peer.waitForSelector(part+'h2')
-       assert.equal(await peer.locator(part+'h2').innerText(),t.question)
+       await peer.waitForSelector(part+'section:not([hidden]) > h2')
+       assert.equal(await peer.locator(part+'section:not([hidden]) > h2').innerText(),t.question)
        assert.equal(await peer.evaluate(key=>localStorage.getItem(key),week),null)
        assert.equal(await peer.locator(part+'#quizAnswer').textContent(),'')
        assert.deepEqual(errors,[])
@@ -67,5 +67,5 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
    assert((await el('.days').innerText()).includes(t.options[1]))
  }
  await doIt('present')
- assert.equal(await el('h2').innerText(),topics.at(-1).steps[0][1])
+ assert.equal(await el('section:not([hidden]) > h2').innerText(),topics.at(-1).steps[0][1])
 },{phone,viewport:phone?{width:320,height:568}:undefined})
