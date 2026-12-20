@@ -15,7 +15,7 @@ const files=[
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
  'acceptance/review.md','acceptance/atlas.html',
  ...['first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
-    'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md',
+    'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
     '课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json'].map(name=>'review/'+name)
 ]
 const python=process.platform==='win32'?'python':'python3'
@@ -43,11 +43,8 @@ for(const file of ['review/speech.md','review/adapter.md'])check(text(file).star
 // anything from the operator's private edition workspace or release folder.
 const sample=await prepareEdition(current,['mesh/wrist.54/R','mesh/cardiac.4','mesh/pulmonary.25','qi','noon'],version)
 for(const [name,value] of candidateFiles(sample))contents.set('review/edition/'+name,Buffer.from(value))
-for(const name of ['edition.md','supplementary-models.md']){
- const doc=await readFile('docs/'+name,'utf8')
- const local=doc.replace(/\[([^\]]+)\]\(((?:\.\.\/|edition-approvals\.json)[^)]+|edition-approvals\.json)\)/g,'$1（源码 $2）')
- contents.set('review/'+name,Buffer.from(local))
-}
+const editionDoc=await readFile('docs/edition.md','utf8')
+contents.set('review/edition.md',Buffer.from(editionDoc.replace(/\[([^\]]+)\]\(edition-approvals\.json\)/g,'$1（源码 docs/edition-approvals.json）')))
 const template=await readFile('tools/acceptance-home.html','utf8')
 const home=template.replace('@ID@',id).replace('@VERSION@',version).replace('@CASES@',cases.length)
   .replace('@APPROVED@',report.approved).replace('@EDGES@',report.edges)

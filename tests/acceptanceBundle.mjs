@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {readFile,mkdtemp,readdir,rm} from 'node:fs/promises'
-import {join,resolve,basename,relative,sep} from 'node:path'
+import {join,resolve,basename,relative,sep,posix} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {preview} from './preview.mjs'
@@ -28,6 +28,15 @@ try{
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
  assert.equal(files.size,26)
+ for(const name of files){
+   if(!name.endsWith('.md'))continue
+   const md=await readFile(join(tmp,name),'utf8')
+   if(name==='review/THIRD_PARTY_NOTICES.md')assert.match(md,/\]\(\.\/supplementary-models\.md\)/)
+   for(const [,href] of md.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)){
+     if(/^https?:\/\//.test(href))continue
+     assert(files.has(posix.join(posix.dirname(name),href)),name+' → '+href)
+   }
+ }
  const scope=JSON.parse(await readFile(join(tmp,'review/edition/scope.json'),'utf8'))
  const blank=JSON.parse(await readFile(join(tmp,'review/edition/blank.json'),'utf8'))
  const sample=await readFile(join(tmp,'review/edition/review.html'),'utf8')

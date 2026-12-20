@@ -17,7 +17,7 @@ test('桌面和便携服务从入口收集模型、分镜、图谱及子进程�
 
 test('离线声明所引用的清单和图谱快照全部随包交付，清单中的摘要与快照一致',async()=>{
  const files=await serviceInputs()
- const localLinks=md=>[...md.matchAll(/\]\(\.\/([^)]+)\)/g)].map(m=>m[1])
+ const localLinks=md=>[...md.matchAll(/\]\((?!https?:\/\/)([^)\s#]+)(?:#[^)]*)?\)/g)].map(m=>m[1].replace(/^\.\//,''))
  for(const name of ['THIRD_PARTY_NOTICES.md','课堂讲稿复核清单.md','病机与图谱复核清单.md']){
    assert(files.includes(name),name)
    const text=await readFile(name,'utf8')

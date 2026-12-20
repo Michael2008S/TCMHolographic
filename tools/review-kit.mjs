@@ -1,4 +1,4 @@
-import {mkdir,writeFile,copyFile} from 'node:fs/promises'
+import {mkdir,writeFile,copyFile,readFile} from 'node:fs/promises'
 import {contentDigest,report,reviewHtml} from './review-status.mjs'
 import {inspectWrist,wristPage} from './wrist-inspection.mjs'
 import {focusPage} from './review-focus.mjs'
@@ -12,9 +12,14 @@ export async function writeReviewKit(html,id){
  const folder='release/review/'
  await mkdir(folder+'data',{recursive:true})
  // Use a closed list of files. Never copy local records or signing material.
- for(const name of ['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json']){
+ for(const name of ['LICENSE','NOTICE','课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json']){
    await copyFile(name,folder+name)
  }
+ // Unlike the standalone portable app, the review pack includes the guide.
+ const notices=await readFile('THIRD_PARTY_NOTICES.md','utf8')
+ const guide=await readFile('docs/supplementary-models.md','utf8')
+ await writeFile(folder+'THIRD_PARTY_NOTICES.md',notices.replace('配套源码中的 `docs/supplementary-models.md`','[补充模型说明](./supplementary-models.md)'))
+ await writeFile(folder+'supplementary-models.md',guide.replace(/\[([^\]]+)\]\((\.\.\/[^)]+)\)/g,'$1（源码 $2）'))
  const app=html.replace('<body>','<body data-review-kit="'+digest+'">')
  if(app===html)throw Error('复核版入口缺失')
  await writeFile(folder+'atlas.html',app)
