@@ -47,6 +47,9 @@ export function setupSheet(){
   snap(Math.abs(delta)<8?(level===2?1:2):Math.max(0,Math.min(2,level+Math.sign(delta))))
  }
  grip.onpointercancel=()=>{drag=null;panel.classList.remove('dragging');snap(level)}
+ // A touch already moves the sheet on pointerup. Its follow-up mouse click
+ // can hit a different control at the old coordinates, especially with no motion.
+ grip.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
  grip.onclick=e=>{if(!e.detail&&!e.pointerType)snap(level===2?1:2)}
  panel.addEventListener('focusin',e=>{if(enabled()&&e.target.matches('input[type=search]'))snap(2)})
  sync()

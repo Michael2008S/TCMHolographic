@@ -12,6 +12,36 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  await shot('life-list-'+Number(phone))
  await tap('[data-life="0"]')
  assert(!await p.isVisible('#seasonSky'))
+ if(phone){
+   // Make the sheet move before the browser could synthesize a mouse click
+   // at the previous handle position. Nothing behind the handle should fire.
+   await p.emulateMedia({reducedMotion:'reduce'})
+   await p.evaluate(()=>{
+     window.straySheetClicks=[]
+     window.checkSheetClick=e=>{
+       if(!e.target.closest('#sheetGrip'))window.straySheetClicks.push(e.target.id||e.target.tagName)
+     }
+     document.addEventListener('click',window.checkSheetClick,true)
+   })
+   const level=async expected=>{
+     assert.equal(await p.getAttribute('aside','data-level'),String(expected))
+     assert(!await p.isVisible('#dialog'))
+   }
+   for(const expected of [2,1]){
+     await tap('#sheetGrip')
+     await level(expected)
+   }
+   await p.focus('#sheetGrip')
+   await p.keyboard.press('Enter')
+   await level(2)
+   await p.keyboard.press('Space')
+   await level(1)
+   assert.deepEqual(await p.evaluate(()=>{
+     document.removeEventListener('click',window.checkSheetClick,true)
+     return window.straySheetClicks
+   }),[])
+   await p.emulateMedia({reducedMotion:'no-preference'})
+ }
  const checked=()=>p.locator('[data-organ][aria-pressed=true]').evaluateAll(bs=>bs.map(b=>b.dataset.organ).sort())
  const score='.lifeQuiz [role=status]'
  for(const [i,s] of stages.entries()){
