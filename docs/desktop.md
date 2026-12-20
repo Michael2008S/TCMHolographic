@@ -1,8 +1,14 @@
 # 观络本机版使用与构建
 
+## 3.6 源码预览的启动与恢复
+
+普通桌面版始终使用本机 4177 端口。启动时核对服务和图谱的版本、构建号。错误提示仅显示固定分类和处理步骤。释放端口或解决权限、空间问题后选「重试」，无需切换浏览器地址、删除个人资料或强行结束其他程序。页面已经打开时，重试会重新载入，未保存的文字可能丢失。程序文件缺失或版本混用时，退出后重新取得完整程序。保留用户目录。不要把原用户目录用于测试安装包。
+
+开发者运行 `npm run build && node tests/desktopRecovery.mjs`，可在临时目录验证端口占用、原址重试、访问隔离、意外退出和不完整安装。诊断使用默认会话以外的临时目录。源码预览与下方已发布的旧安装包版本不同。
+
 ## 第一次打开
 
-本次 v3.0.0-preview.1 只提供两款桌面安装包。[GitHub 发行页](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1)和 [Gitee 发行页](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)均列出了 SHA-256。Gitee 页面链接至 GitHub 上的同一份文件。
+下列链接指向 v3.0.0-preview.1 的两款历史桌面安装包。[GitHub 发行页](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1)和 [Gitee 发行页](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)均列出了 SHA-256。Gitee 页面链接至 GitHub 上的同一份文件。
 
 1. 在 Windows「设置 → 系统 → 系统信息」查看系统类型。Intel 或 AMD 的 x64 电脑请[下载 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe)，按向导安装后从开始菜单打开「观络」。
 2. 在 Mac 的「关于本机」查看芯片。Apple M 系列请[下载 ARM64 DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg)。退出旧版，打开磁盘映像，把「观络」拖到「应用程序」，推出磁盘映像后再打开应用。

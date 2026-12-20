@@ -86,6 +86,11 @@ const server=createServer(async(req,res)=>{
 if(dictation)attachSpeech(server,address)
 server.requestTimeout=3600000
 server.once('error',error=>{
+ if(process.connected&&process.send){
+   const code=['EADDRINUSE','EACCES','EPERM','ENOMEM'].includes(error.code)?error.code:'START'
+   process.send({ready:false,code},()=>process.exit(1))
+   return
+ }
  if(error.code!=='EADDRINUSE')throw error
  console.error('端口 '+port+' 已被占用。请关闭旧服务后重启，或用 GUANLUO_PORT 指定其他端口。')
  process.exitCode=1

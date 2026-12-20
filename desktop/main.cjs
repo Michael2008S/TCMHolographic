@@ -2,84 +2,79 @@ const {app,BrowserWindow,dialog,shell,session}=require('electron')
 const {fork}=require('node:child_process')
 const {join}=require('node:path')
 const {randomBytes}=require('node:crypto')
+const {access}=require('node:fs/promises')
+const {issue,problem,waitForService}=require('./startup.cjs')
+const meta=require('./package.json')
 const smoke=process.argv.includes('--smoke-test')
 // A test profile must not connect to, close or compete with the user's app.
-const stage=process.argv.includes('--stage-check')&&process.argv.some(v=>v.startsWith('--user-data-dir=')&&v.length>16)
+const separate=process.argv.some(v=>v.startsWith('--user-data-dir=')&&v.length>16)
+const stage=process.argv.includes('--stage-check')&&separate
 const port=smoke?4187:stage?4188:4177
 const origin='http://127.0.0.1:'+port
 const service=join(process.resourcesPath,'guanluo')
-const secret=randomBytes(24).toString('hex')
-let window,worker,stopping=false
+let window,worker,stopping=false,secret=null,generation=0
 if(smoke)app.setPath('userData',require('node:fs').mkdtempSync(join(app.getPath('temp'),'guanluo-test-')))
 if(!app.requestSingleInstanceLock())app.quit()
 else{
  app.on('second-instance',()=>{window?.restore();window?.focus()})
- app.on('before-quit',()=>{stopping=true;worker?.kill()})
+ app.on('before-quit',()=>{stopping=true;stopService()})
  app.on('window-all-closed',()=>app.quit())
- app.whenReady().then(boot).catch(failed)
+ app.whenReady().then(start).catch(()=>app.exit(1))
 }
-function failed(error){
+function stopService(){
+ ++generation
+ secret=null
+ const previous=worker
+ worker=null
+ if(previous&&!previous.killed)previous.kill()
+}
+function start(){
  if(stopping)return
- stopping=true
- worker?.kill()
- if(smoke||stage){console.error(error);app.exit(1);return}
- dialog.showErrorBox('观络未能启动','本机服务未能连接。请检查 4177 端口是否已被占用，关闭冲突程序后重新启动。\n'+String(error.message))
- app.quit()
+ const id=++generation
+ const fail=e=>{if(!stopping&&id===generation)failed(e).catch(()=>app.exit(1))}
+ boot(id,fail).catch(fail)
 }
-async function boot(){
+async function failed(error){
+ stopService()
+ const {code,message,detail}=issue(error)
+ if(smoke||stage){console.error('GUANLUO_START_'+code);app.exit(1);return}
+ const visible=window?.isVisible()
+ const {response}=await dialog.showMessageBox({
+   type:'warning',title:'观络 · '+code,message,
+   detail:detail+(visible?'\n重试会重新加载图谱，未保存的操作可能丢失。':''),
+   buttons:[visible?'重试并重新载入':'重试','退出'],defaultId:0,cancelId:1
+ })
+ if(response===0)start()
+ else app.quit()
+}
+async function boot(id,fail){
  const user=app.getPath('userData')
- const env={...process.env,ELECTRON_RUN_AS_NODE:'1',GUANLUO_HOME:join(user,'models'),GUANLUO_PORT:String(port),GUANLUO_SECRET:secret,GUANLUO_TEACHER:'0',GUANLUO_MODEL:''}
+ const file=join(service,'service-entry.cjs')
+ await access(file)
+ if(id!==generation||stopping)return
+ const token=randomBytes(24).toString('hex')
+ const env={...process.env,ELECTRON_RUN_AS_NODE:'1',GUANLUO_HOME:join(user,'models'),GUANLUO_PORT:String(port),GUANLUO_SECRET:token,GUANLUO_TEACHER:'0',GUANLUO_MODEL:''}
  // Reuse the Mac service's Keychain settings when the desktop has no profile.
  // Never share user configuration with smoke tests or staged profiles.
- if(process.platform==='darwin'&&!smoke&&!stage){
+ if(process.platform==='darwin'&&!smoke&&!separate){
    const {existsSync}=require('node:fs')
    const shared=join(app.getPath('home'),'.guanluo')
    if(!existsSync(join(env.GUANLUO_HOME,'deepseek.json'))&&existsSync(join(shared,'deepseek.json')))env.GUANLUO_HOME=shared
  }
  // Smoke checks must never inherit a paid cloud account.
- if(smoke){delete env.DEEPSEEK_API_KEY;delete env.GUANLUO_DEEPSEEK_MODEL}
+ if(smoke||separate){delete env.DEEPSEEK_API_KEY;delete env.GUANLUO_DEEPSEEK_MODEL}
  delete env.NODE_OPTIONS
  delete env.NODE_PATH
- worker=fork(join(service,'tools','serve.mjs'),['--deepseek-only','--dictation'],{env,cwd:user,execArgv:[],windowsHide:true})
- worker.once('exit',()=>failed(Error('本机服务已退出')))
- await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error('启动超时')),60000)
-   worker.once('message',m=>{
-     clearTimeout(timer)
-     const meta=require('./package.json')
-     if(!m.ready)return reject(Error('启动失败'))
-     if(m.version!==meta.version||m.id!==meta.guanluoBuild)return reject(Error('应用和图谱版本不符，请重新复制完整的观络应用。'))
-     resolve()
-   })
-   worker.once('error',reject)
+ worker=fork(file,['--deepseek-only','--dictation'],{
+   env,cwd:user,execArgv:[],windowsHide:true,stdio:['ignore','ignore','ignore','ipc']
  })
- const profile=session.defaultSession
- profile.webRequest.onBeforeSendHeaders((details,done)=>{
-   if(details.url.startsWith(origin+'/')||details.url.startsWith('ws://127.0.0.1:'+port+'/')){
-     details.requestHeaders['X-Desktop-Session']=secret
-     done({requestHeaders:details.requestHeaders})
-   }else done({cancel:/^(https?|wss?):/.test(details.url)})
- })
- profile.setPermissionCheckHandler((wc,name,url)=>name==='media'&&url===origin&&wc===window?.webContents)
- profile.setPermissionRequestHandler(async(wc,name,reply,detail)=>{
-   if(wc!==window?.webContents||wc.getURL()!==origin+'/'||name!=='media'||detail.mediaTypes?.join()!=='audio')return reply(false)
-   const choice=await dialog.showMessageBox(window,{type:'question',message:'允许使用麦克风进行本机听写？',buttons:['取消','允许'],cancelId:0})
-   reply(choice.response===1)
- })
- const meta=require('./package.json')
- const stats=meta.stats&&!smoke&&!stage
- window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:true,show:false,webPreferences:{...(stats?{preload:join(__dirname,'stats-preload.cjs')}:{}),nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
- window.removeMenu()
+ await waitForService(worker,meta,fail)
+ if(id!==generation||stopping)return
+ secret=token
+ if(!window||window.isDestroyed())createWindow()
+ try{await window.loadURL(origin+'/')}catch{throw problem('PAGE')}
+ if(id!==generation||stopping)return
  const page=window.webContents
- if(stats)require('./analytics.cjs').attachStats(page,meta,require('electron'))
- page.on('will-navigate',(e,url)=>{if(url!==origin+'/')e.preventDefault()})
- page.setWindowOpenHandler(({url})=>{
-   if(/^https:\/\//.test(url)){
-     dialog.showMessageBox(window,{message:'在系统浏览器中联网查看资料？',detail:url,buttons:['取消','打开'],cancelId:0}).then(({response})=>{if(response===1)shell.openExternal(url)})
-   }
-   return {action:'deny'}
- })
- await window.loadURL(origin+'/')
  if(!smoke){window.show();return}
  const result=await page.executeJavaScript(`(async()=>{
    const $=s=>document.querySelector(s)
@@ -102,4 +97,35 @@ async function boot(){
  })()`)
  console.log(result)
  stopping=true;worker.kill();app.exit(result==='GUANLUO_READY'?0:1)
+}
+function createWindow(){
+ const profile=session.defaultSession
+ profile.webRequest.onBeforeSendHeaders((details,done)=>{
+   if(details.url.startsWith(origin+'/')||details.url.startsWith('ws://127.0.0.1:'+port+'/')){
+     if(!secret)return done({cancel:true})
+     details.requestHeaders['X-Desktop-Session']=secret
+     done({requestHeaders:details.requestHeaders})
+   }else done({cancel:/^(https?|wss?):/.test(details.url)})
+ })
+ profile.setPermissionCheckHandler((wc,name,url)=>name==='media'&&url===origin&&wc===window?.webContents)
+ profile.setPermissionRequestHandler(async(wc,name,reply,detail)=>{
+   if(wc!==window?.webContents||wc.getURL()!==origin+'/'||name!=='media'||detail.mediaTypes?.join()!=='audio')return reply(false)
+   const choice=await dialog.showMessageBox(window,{type:'question',message:'允许使用麦克风进行本机听写？',buttons:['取消','允许'],cancelId:0})
+   reply(choice.response===1)
+ })
+ const stats=meta.stats&&!smoke&&!stage
+ window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:true,show:false,webPreferences:{...(stats?{preload:join(__dirname,'stats-preload.cjs')}:{}),nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
+ window.removeMenu()
+ const page=window.webContents
+ page.on('render-process-gone',(_,detail)=>{
+   if(!stopping&&secret&&!window.isDestroyed())failed(problem(detail.reason==='oom'?'MEMORY':'PAGE')).catch(()=>app.exit(1))
+ })
+ if(stats)require('./analytics.cjs').attachStats(page,meta,require('electron'))
+ page.on('will-navigate',(e,url)=>{if(url!==origin+'/')e.preventDefault()})
+ page.setWindowOpenHandler(({url})=>{
+   if(/^https:\/\//.test(url)){
+     dialog.showMessageBox(window,{message:'在系统浏览器中联网查看资料？',detail:url,buttons:['取消','打开'],cancelId:0}).then(({response})=>{if(response===1)shell.openExternal(url)})
+   }
+   return {action:'deny'}
+ })
 }
