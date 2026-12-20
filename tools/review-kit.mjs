@@ -1,5 +1,6 @@
 import {mkdir,writeFile,copyFile} from 'node:fs/promises'
 import {contentDigest,report,reviewHtml} from './review-status.mjs'
+import {focusPage} from './review-focus.mjs'
 import {sceneCatalog,sceneLinks} from '../src/inspection.js'
 
 export async function writeReviewKit(html,id){
@@ -17,6 +18,7 @@ export async function writeReviewKit(html,id){
  if(app===html)throw Error('复核版入口缺失')
  await writeFile(folder+'atlas.html',app)
  await writeFile(folder+'review.html',reviewHtml({...report,rows,build:id}))
+ await writeFile(folder+'first-pass.html',focusPage(report,rows,id))
  await writeFile(folder+'review.json',JSON.stringify(report,null,2))
  console.log('离线复核包 · '+rows.filter(r=>r.targets.length).length+' 项可直接打开画面 · '+folder+'review.html')
 }

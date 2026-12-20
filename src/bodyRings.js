@@ -1,4 +1,5 @@
-import {body,lessons} from './ringScene.js'
+import {body} from './ringScene.js'
+import {lessons,ringLimit} from './ringLessons.js'
 import {archiveKey,decode,localDay,validDay,shift,ranges,periods,feelings,scenes,durations,areas,sides,bilateral,label,inRange,group,summarize} from './ringRecords.js'
 
 import styles from './bodyRings.css'
@@ -180,8 +181,8 @@ function knowledge(){
    <p>${learning&&route?o.route.summary:o.guide}</p>
    <div class="actions"><button data-shape="${i}" aria-pressed="${learning&&!route}">看解剖</button><button data-route="${i}" aria-pressed="${learning&&route}">看经脉</button></div></section>`
  }).join('')}
- ${learning?`<h3>${route?'怎样理解这条线？':'怎样看这幅图？'}</h3><p>${route?lesson.route.name+'属于传统经络理论。路线用于阅读循行顺序，不能据此判断身体有堵塞或疾病，也不能用于针刺定位。':'浅色部分是通用解剖教学模型。点「看经脉」可单独浏览传统路线，两个视图都不代表个人检查结果。'}</p>
- <small>观络 · BodyParts3D / 经脉图谱 ${lesson.route.id} · 待专业复核</small>`:
+ ${learning?`<h3>${route?'怎样理解这条线？':'怎样看这幅图？'}</h3><p>${ringLimit(lesson,route)}</p>
+ <small>观络 · BodyParts3D / 经脉图谱 ${lesson.route.id} · rings/${lesson.shape} · 待专业复核</small>`:
  `<h3>选择关注</h3><div class="actions">${lessons.map((o,i)=>`<button data-follow="${i}" aria-pressed="${pins.includes(i)}" ${!demo&&followBlocked?'disabled':''}>${pins.includes(i)?'✓ ':'＋ '}${o.area}</button>`).join('')}</div>`}
  <p id="lessonStatus" role="status"></p>`
  function open(i,r){selected=i;route=r;tab=4;paint();showMap()}

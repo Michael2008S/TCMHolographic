@@ -1,0 +1,16 @@
+import {hourReading} from './hours.js'
+import {circadian} from './circadian.js'
+import {readingLink} from './readings.js'
+
+const ht=hourReading('HT')
+const model={label:'模型资料',name:'BodyParts3D 4.0 · 解剖模型',url:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',text:'本页模型经过简化、配准和配色。部位仅供科普观察，仍待复核。'}
+export const topics=[
+ {id:'noon',sources:[
+   {label:'古籍原文',name:'《灵枢·经脉》 · '+ht.heading,url:readingLink(ht),text:ht.line},
+   {label:'传统配属',name:'北京中医药大学 · 时辰与经脉的配属',url:'https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm',text:'午时与心经的配属见时辰资料。'},
+   {label:'现代科普',...circadian[4].source,text:circadian[4].text}
+ ],quiz:{prompt:'“下出腋下”说明了什么？',choices:[['time','时间'],['path','路线'],['cause','困意的原因']],answer:'path',right:'答对了。请用自己的话讲给家人听。',hint:'这四个字描述路线。请再打开对读，找出时辰的另一份出处。'},
+ name:'午间困意',question:'午时对应心经，能解释中午犯困吗？',scene:'hour/720',task:'午间清醒感',options:['很困','有点困','清醒'],text:'“下出腋下”写的是心经循行。“午时”来自另一份传统配属资料。两者都不能说明某个人犯困的原因。',detail:'睡眠科学还会考虑清醒了多久。点开对读，找一找哪条资料讲路线，哪条讲时辰。'},
+ {id:'shoulders',sources:[model],name:'久坐与肩颈',question:'久坐后肩颈紧，图里是哪一带？',scene:'parts/upper,spine,torso/-/L/-',task:'工作后肩颈感受',options:['紧绷','一般','放松'],text:'转到背面，对照肩臂肌、颈胸腹肌与颈胸椎。模型能帮助描述位置，不能判断紧绷的成因。',detail:'试着在身体年轮里点选肩颈，核对左右，记录当时的活动。共同出现不代表因果。'},
+ {id:'digestion',sources:[model],name:'饮食与消化',question:'吃完饭，食物先到哪里？',scene:'parts/digestive,small,colon/-/L/-',task:'餐后感受',options:['饱胀','一般','舒适'],text:'从食管与胃开始，再对照小肠和大肠。画面用于辨认结构，不能从感受推断某个器官有问题。',detail:'在身体年轮里选腹部，记录当时场景。回顾时只比较自己的记录。'}
+]

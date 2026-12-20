@@ -1,18 +1,11 @@
 import * as T from 'three'
-import {channels} from './routes.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import paths from '../data/paths.json' with {type:'json'}
 import {areas,locate} from './ringRecords.js'
 
 const model=paths.sha256
 const vector=()=>new T.Vector3()
-export const lessons=[
- ['额头','颅面骨','skull','GV','观察头面外形与颅面骨的轮廓，转到侧面再对照。'],
- ['肩颈','肩臂肌','upper','SI','从肩部向上臂观察肌群的位置，旋转至背面比较左右两侧。'],
- ['腰部','腰骶与肩髋骨','pelvis','BL','从背面观察腰骶部与两侧骨盆的相对位置。本组还包含肩带骨。'],
- ['腹部','颈胸腹肌','torso','CV','观察躯干前方的肌群，再从侧面查看腹壁轮廓。'],
- ['膝部','下肢骨','legs','ST','从正面和侧面对照膝部上下的骨骼轮廓。']
-].map(([area,name,shape,id,guide])=>({area,name,shape,route:channels[id],guide}))
+export {lessons} from './ringLessons.js'
 
 export async function body(host,onPick,onFail,source){
  const canvas=host.querySelector('canvas'),overlay=host.querySelector('.overlay')

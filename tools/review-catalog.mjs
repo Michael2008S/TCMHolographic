@@ -3,6 +3,8 @@ import {validatePack} from '../src/extensionPacks.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
 import {glossary,dictionary} from '../src/dictionary.js'
 import {easySteps} from '../src/easyView.js'
+import {topics} from '../src/observationTopics.js'
+import {lessons as ringLessons,ringLimit} from '../src/ringLessons.js'
 import {topicShots} from '../src/topicShots.js'
 import {detailShots} from '../src/detailShots.js'
 import {relationShots,relationFor} from '../src/relationShots.js'
@@ -166,7 +168,7 @@ export function reviewCatalog(record,digest){
  }
  for(const s of shots){
    const refs=shotEvidence(s)
-   extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',relationFor(s)?[s.id]:[],
+   extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',relationFor(s)?[s.id]:s.kind==='fork'?['R03','R04','R05']:[],
      refs.filter(r=>r.url).map(r=>ref(r.label,r.url)),true,refs.map(r=>[r.type,r.label]))
  }
  for(const [id,f] of Object.entries(formulas))extra('formula/'+id,nodeName(id),f.edition,'medical rights',
@@ -174,6 +176,16 @@ export function reviewCatalog(record,digest){
    f.groups.map(g=>['分组',g.ids.map(nodeName).join('、')]))
  for(const [id,p] of Object.entries(pathways))extra('pathway/'+id,p.name,p.scope,'medical',
    p.branches.flatMap(b=>b.refs),p.branches.map(b=>sources[b.source]),true,p.branches.map(b=>[b.cue,b.explain]))
+ for(const t of topics){
+   const refs=t.sources.map(s=>ref(s.name,s.url)),key='observation/'+t.id
+   extra(key,t.name+' · '+t.question,t.text+' '+t.detail,'medical spatial rights',[],refs,true,[
+     ['公开场景',t.scene],['七天观察',t.task+' · '+t.options.join(' / ')],...t.sources.map(s=>[s.label,s.text])])
+   const q=t.quiz
+   if(q)extra('check/'+t.id,t.name+' · 理解题',q.prompt,'medical rights',[],refs,true,[
+     ...q.choices.map(([id,label])=>[id===q.answer?'答案':'干扰项',label]),['答对提示',q.right],['再想一想',q.hint]])
+ }
+ for(const l of ringLessons)extra('rings/'+l.shape,'身体年轮 · '+l.area+' · '+l.name,l.guide,'medical spatial rights',[],[bp,...routeLinks],true,[
+   ['解剖说明',ringLimit(l,false)],[l.route.name,l.route.summary],['经脉说明',ringLimit(l,true)],['观察边界','教学内容独立展示，不根据自述推断病因。']])
  extra('public/map','探索地图与兴趣','只根据自选兴趣轮换目录，不推断健康状态。核对位置去重、日历与备份。','medical spatial',[],[bp])
  extra('public/position','画面空间理解','核对三维采样、颜色、镜头方向与剖面候选的限定说明。','medical spatial',[],[bp])
  extra('public/share','分享与导出','核对直达场景、知识卡和视频的片尾依据、素材分发与待审说明。','rights medical spatial')

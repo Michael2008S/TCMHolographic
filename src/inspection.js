@@ -1,5 +1,9 @@
 // A review link selects exactly one predeclared scene. Fragments contain no
 // text fields, model requests, storage changes, microphone or playback commands.
+import {topics} from './observationTopics.js'
+import {lessons as rings} from './ringLessons.js'
+import {availableShots} from './shotOptions.js'
+import {title} from './storyboard.js'
 import {channels} from './routes.js'
 import {edges,nodes,pathBetween} from './graph.js'
 import {themes} from './themes.js'
@@ -16,8 +20,20 @@ import {course} from './knowledge.js'
 export function sceneCatalog(){
  const scenes=new Map()
  function add(token,label,kind,key,extra={}){
-   if(scenes.has(token)||!/^[a-zA-Z0-9+_/\p{Script=Han}-]+$/u.test(token))throw Error('无效复核目标 '+token)
+   if(scenes.has(token)||!/^[a-zA-Z0-9+_./\p{Script=Han}-]+$/u.test(token))throw Error('无效复核目标 '+token)
    scenes.set(token,{token,label,kind,key,...extra})
+ }
+ for(const t of topics)add('observation/'+t.id,'打开科普问题','observation',t.id)
+ // Ring lessons can be checked without opening a personal record or a form.
+ for(const {shape,name} of rings)add('rings/'+shape,'看'+name,'anatomy',shape)
+ for(const s of availableShots()){
+   const lateral=['route','point','fork'].includes(s.kind)||s.id.startsWith('wrist.')
+   if(lateral&&!s.side)continue
+   for(const axis of s.kind==='slice'?['x','y','z']:[null]){
+     const step=axis?{...s,axis}:s
+     const token=['clip',s.kind,s.id,s.side||axis].filter(Boolean).join('/')
+     add(token,title(s)+(axis?' · '+axis:''),'clip',step,{t:s.kind==='fork'?.84:.5})
+   }
  }
  for(const [id,r] of Object.entries(channels)){
    add('route/'+id,'看完整路线','route',id)
@@ -60,7 +76,19 @@ export function sceneLinks(key,scenes){
    if(scene)list.push({token,label:scene.label})
  }
  append(key)
- const [kind,id]=key.split('/')
+ const [kind,id,part,axis]=key.split('/')
+ if(kind==='shot'){
+   const base='clip/'+id+'/'+part
+   if(axis)append(base+'/'+axis)
+   else for(const suffix of ['','/L','/R','/M'])append(base+suffix)
+ }
+ if(kind==='check')append('observation/'+id)
+ if(kind==='rings')append('route/'+rings.find(r=>r.shape===id)?.route.id)
+ if(kind==='parts'&&id.startsWith('study-')){
+   const [,study,side]=id.split('-')
+   for(const token of scenes.keys())if(token.startsWith('clip/detail/'+study+'.')&&(!side||token.endsWith('/'+side)))append(token)
+ }
+ if(key==='motion/wrist')for(const side of ['L','R'])append('clip/fork/LU/'+side)
  if(kind==='route'||kind==='graph'){
    const edge=kind==='graph'?edges.find(e=>e.id===id):null
    const node=edge&&[edge.from,edge.to].map(k=>nodes.get(k)).find(n=>n?.type==='经穴')

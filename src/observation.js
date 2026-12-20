@@ -5,11 +5,7 @@ import {blockedDemo} from './navigation.js'
 import css from './observation.css'
 import {drawQr} from './localQr.js'
 
-const topics=[
- {name:'午间困意',question:'午时对应心经，能解释中午犯困吗？',scene:'hour/720',task:'午间清醒感',options:['很困','有点困','清醒'],text:'“下出腋下”写的是心经循行。“午时”来自另一份传统配属资料。两者都不能说明某个人犯困的原因。',detail:'睡眠科学还会考虑清醒了多久。点开对读，找一找哪条资料讲路线，哪条讲时辰。'},
- {name:'久坐与肩颈',question:'久坐后肩颈紧，图里是哪一带？',scene:'parts/upper,spine,torso/-/L/-',task:'工作后肩颈感受',options:['紧绷','一般','放松'],text:'转到背面，对照肩臂肌、颈胸腹肌与颈胸椎。模型能帮助描述位置，不能判断紧绷的成因。',detail:'试着在身体年轮里点选肩颈，核对左右，记录当时的活动。共同出现不代表因果。'},
- {name:'饮食与消化',question:'吃完饭，食物先到哪里？',scene:'parts/digestive,small,colon/-/L/-',task:'餐后感受',options:['饱胀','一般','舒适'],text:'从食管与胃开始，再对照小肠和大肠。画面用于辨认结构，不能从感受推断某个器官有问题。',detail:'在身体年轮里选腹部，记录当时场景。回顾时只比较自己的记录。'}
-]
+import {topics} from './observationTopics.js'
 const $=id=>document.getElementById(id)
 export function setupObservation({display,pause,getBody}){
 const host=document.createElement('div')
@@ -76,7 +72,8 @@ function result(){
  const t=topics[topic]
  show('01　看懂问题',`<h2>${t.question}</h2><p>${t.text}</p><aside>${t.detail}</aside>
  <nav>${topic===0?btn('compare','对读三份出处',true)+btn('ask','追问当前画面'):btn('ask','追问当前画面')+btn('source','查看模型来源')}</nav>
- ${topic===0?'<details><summary>考考自己 · “下出腋下”说明了什么？</summary><nav>'+btn('time','时间')+btn('path','路线')+btn('cause','困意的原因')+'</nav><p id="quizAnswer" role="status"></p></details>':''}
+ ${t.quiz?'<details><summary>考考自己 · '+t.quiz.prompt+'</summary><nav>'+t.quiz.choices.map(([id,label])=>btn(id,label)).join('')+'</nav><p id="quizAnswer" role="status"></p></details>':''}
+ <small>复核编号 · observation/${t.id}</small>
  <nav>${btn('week','七天观察',true)}${btn('map','在身体上记一笔')}</nav>
  <nav>${btn('share','分享科普场景')}${btn('home','换个问题')}</nav>`)
 }
@@ -141,9 +138,10 @@ root.addEventListener('click',e=>{
  if(i>=0){p.entries[i]=+a.at(-1);save()}
  return week()
  }
- if(['time','path','cause'].includes(a)){
-  if(!answered){answered=true;attempts++;if(a==='path')correct++}
-  root.querySelector('#quizAnswer').textContent=a==='path'?'答对了。请用自己的话讲给家人听。':'这四个字描述路线。请再打开对读，找出时辰的另一份出处。'
+ const quiz=topics[topic].quiz
+ if(quiz?.choices.some(([id])=>id===a)){
+  if(!answered){answered=true;attempts++;if(a===quiz.answer)correct++}
+  root.querySelector('#quizAnswer').textContent=a===quiz.answer?quiz.right:quiz.hint
   return
  }
  const actions={home,hide,week,map:rings,share,ask,result,
@@ -180,7 +178,7 @@ function dismiss(){
 }
 for(const id of ['home','brand','topics','journeys','saved','findAtlas'])$(id).addEventListener('click',dismiss)
 window.addEventListener('hashchange',dismiss)
-return {handle(raw){
+return {inspect:id=>go(topics.findIndex(t=>t.id===id)),handle(raw){
  if(blockedDemo(raw))return false
  const action=route(raw)
  if(!action)return false

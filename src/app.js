@@ -1776,6 +1776,9 @@ function inspectOffline(digest){
   if(!scene)return toast('复核链接无效或版本不同。请从同一文件夹的复核索引重新打开。')
   const {kind,key,index,side,end,t}=scene
   switch(kind){
+    case 'clip':return showcase.start([key],{t,paused:true,sound:false})
+    case 'observation':return observation.inspect(key)
+    case 'anatomy':return dissect([key])
     case 'route':return go(key)
     case 'point':return go(key,index,side,channels[key].points[index].name)
     case 'card':go(key);setPlaying(false);return

@@ -35,6 +35,25 @@ try{
    await child.close()
    console.log('已对照',row,token)
  }
+ await p.goto(new URL('first-pass.html',view).href)
+ const focusLink=p.locator('a[href="review.html#shot/fork/LU"]')
+ assert(await focusLink.isVisible())
+ await focusLink.click()
+ await p.waitForSelector('[data-key="shot/fork/LU"][aria-pressed=true]')
+ assert.match(await p.innerText('#view'),/腕後/)
+ await open('shot/fork/LU','clip/fork/LU/R',async q=>{
+   assert.match(await q.innerText('#projectTitle'),/右侧腕后/)
+   assert.equal(await q.inputValue('#projectSeek'),'840')
+   assert.equal(await q.getAttribute('#projectSound','aria-pressed'),'false')
+   assert.equal(await q.innerText('#projectPause'),'继续')
+ })
+ await open('shot/relation/G31','clip/relation/G31',async q=>{
+   assert.equal(await q.locator('.linkedBodyLabel:visible').count(),2)
+ })
+ await open('observation/noon','observation/noon',async q=>{
+   assert.match(await q.locator('#observation section').innerText(),/午时对应心经/)
+   assert.equal(await q.evaluate(()=>localStorage.getItem('guanluo.stage.week.v1')),null)
+ })
  await open('route/LU','point/LU7/R',async q=>{
    assert.match(await q.innerText('#content .heroRow'),/列缺\s*LU7/)
    assert.match(await q.innerText('#content'),/右侧/)
