@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+:root{--ink:#123834;--muted:#526e66;--paper:#fbfaf4;--green:#0b5951;--line:#d7dfd4;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif}
+body{font:16px/1.75 system-ui,sans-serif;margin:0;background:var(--paper);color:var(--ink)}
+header{background:#103e38;color:#faf7e6}
+header div,main,footer,.notice{max-width:1120px;margin:auto;padding:0 clamp(14px,4vw,60px)}
+header div{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:78px}
+header b{font:700 26px var(--serif);letter-spacing:.12em}
+header small{color:#b3ded0;font-size:13px}
+header span{border:1px solid #a0c9b6;padding:3px 10px;border-radius:24px;font-size:13px}
+header span.draft{border-color:#f9ce84;color:#ffe4af}
+.notice{font-size:14px;color:var(--muted);margin-top:21px}
+.notice strong{color:#8d4319}
+main{display:grid;grid-template-columns:minmax(185px,28%) minmax(0,1fr);gap:clamp(22px,5vw,70px);margin-top:32px}
+nav{display:flex;flex-direction:column;gap:5px}
+nav>small{font-weight:600;letter-spacing:.13em;padding:0 8px 7px}
+a,button{color:var(--green);text-underline-offset:4px}
+button{font:inherit;cursor:pointer;min-height:44px;border:1px solid #c4d6cd;background:transparent;border-radius:9px;padding:8px 13px}
+button:hover{background:#e1eee5}
+button[disabled]{opacity:.42;cursor:default}
+button[aria-pressed=true],button[aria-current=true]{background:var(--green);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #ce7518;outline-offset:2px}
+nav button{display:flex;align-items:baseline;gap:12px;font-size:15px;text-align:left;border:0}
+nav button i{font:normal 13px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+article,details{overflow-wrap:anywhere}
+article>small,footer,article h2{color:var(--muted)}
+article>small{font-size:13px;letter-spacing:.04em}
+h1{font:600 clamp(26px,4vw,38px)/1.38 var(--serif);margin:.34em 0 .55em;outline:0}
+.lead{font-size:clamp(17px,2.1vw,20px);line-height:1.9}
+dl{border-top:1px solid var(--line)}
+dt{font-weight:600;margin-top:15px}
+dd{margin:0 0 12px}
+.directions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;border:0}
+.directions div{background:#e8f1e9;padding:16px;border:1px solid #d6e5d7;border-radius:13px}
+.directions dt{font:600 25px var(--serif);margin-top:0}
+.directions dd{margin:3px 0 0}
+article h2{font-size:15px;letter-spacing:.07em;border-top:1px solid var(--line);padding-top:18px;margin-top:30px}
+article a{display:block;margin:.4em 0;font-size:15px}
+.quiz button{margin:0 8px 8px 0}
+.quiz p{padding:14px;background:#e8f1e9;border-radius:10px}
+.actions{display:flex;gap:8px;margin:32px 0 16px;flex-wrap:wrap}
+#savePage{margin-left:auto}
+footer{font-size:13px;margin:28px auto 48px}
+footer details{border-top:1px solid var(--line);padding:13px 0}
+summary{cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ header div{min-height:64px;gap:8px}header b{font-size:23px}header small{font-size:12px}header span{font-size:12px}
+ main{display:block;margin-top:18px}nav{flex-direction:row;overflow-x:auto;margin-bottom:21px;padding-bottom:7px}nav>small{display:none}
+ nav button{min-width:max-content;padding:7px 10px;background:#e5eee6;gap:6px}nav button span{max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .actions button{padding:6px 10px;font-size:14px}.directions div{padding:12px}
+}
+@media print{body,header,header small,header span,header span.draft{color:#111;background:#fff}nav,.actions,footer,button,.quiz p[hidden]{display:none}main{display:block;margin-top:10px}article a::after{content:" " attr(href)}article a{break-inside:avoid}header div{min-height:45px}}
