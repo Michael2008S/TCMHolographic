@@ -37,6 +37,8 @@ export const guidedWalk={
  ]
 }
 export const guideLabels=[
+ ['单独开关呼吸','Toggle breathing independently','單獨開關呼吸'],['单独开关心跳','Toggle heartbeat independently','單獨開關心跳'],
+ ['半速演示','Half speed','半速演示'],['查看节律图例和联动场景','View the rhythm key and linked scenes','查看節律圖例和聯動場景'],
  ['待审预览','Pending review','待審預覽'],['科普预览 · 内容待审，不能用于诊疗或针刺定位','Pending review. Not for diagnosis, treatment or needle placement.','科普預覽 · 內容待審，不能用於診療或針刺定位'],
  ['单指旋转 · 双指缩放或平移','Drag to turn · Pinch or pan','單指旋轉 · 雙指縮放或平移'],['拖动旋转　·　滚轮缩放','Drag to turn · Scroll to zoom','拖動旋轉　·　滾輪縮放'],['拖动旋转　·　滚轮缩放　·　点击穴位','Drag to turn · Scroll to zoom · Select a point','拖動旋轉　·　滾輪縮放　·　點擊穴位'],
  ['今日科普','Today','今日科普'],['呼吸起伏','Breathing','呼吸起伏'],['心脏搏动','Heartbeat','心臟搏動'],['节律图例与心肺联动','Rhythm key','節律圖例與心肺聯動'],['搜索图谱','Search the atlas','搜尋圖譜'],['东方水墨','Ink theme','東方水墨'],

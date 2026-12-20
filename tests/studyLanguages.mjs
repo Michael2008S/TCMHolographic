@@ -22,8 +22,17 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
    })
    assert(!overlap,label+' / '+overlap)
    const lang=await p.getAttribute('html','lang')
+   const controls=await p.evaluate(()=>['airToggle','beatToggle','slowPulse','rhythmFocus'].map(id=>{
+     const el=document.getElementById(id)
+     return [el.getAttribute('aria-label'),el.title]
+   }))
+   assert.deepEqual(controls,{
+     en:[['Breathing','Toggle breathing independently'],['Heartbeat','Toggle heartbeat independently'],['Half speed',''],['Rhythm key','View the rhythm key and linked scenes']],
+     'zh-Hant':[['呼吸起伏','單獨開關呼吸'],['心臟搏動','單獨開關心跳'],['半速演示',''],['節律圖例與心肺聯動','查看節律圖例和聯動場景']],
+     'zh-CN':[['呼吸起伏','单独开关呼吸'],['心脏搏动','单独开关心跳'],['半速演示',''],['节律图例与心肺联动','查看节律图例和联动场景']]
+   }[lang])
    if(lang==='en'){
-     const remaining=await p.locator('.studyPanel h4,.studyPanel button,.studyPanel .note,.studyPanel summary').allTextContents()
+     const remaining=await p.locator('.studyPanel h4,.studyPanel button,.studyPanel .note,.studyPanel summary,.studyPanel .phaseMenu b').allTextContents()
      assert.deepEqual(remaining.filter(t=>/\p{Script=Han}/u.test(t)),[])
    }
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
@@ -51,6 +60,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  await tap('[data-respire="2.4"]')
  await expect('Left upper lobe',27)
  assert.equal(await p.textContent('#airPhase'),'End inhale')
+ assert.equal(await p.textContent('.phaseMenu .sliceBox b'),'Hold')
  await change('zh-Hant')
  await expect('左肺上葉',27)
  assert.equal(await p.textContent('#airPhase'),'吸氣末')
@@ -59,9 +69,11 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  await tap('[data-valve-time="0.225"]')
  await expect('Mitral valve',15)
  assert.equal(await p.textContent('#valvePhase'),'Ejection')
+ assert.equal(await p.textContent('.phaseMenu .sliceBox b'),'Hold')
  await shot('english-heart-'+Number(phone))
  await change('zh-CN')
  await expect('二尖瓣',15)
  assert.equal(await p.textContent('#valvePhase'),'射血')
+ assert.equal(await p.textContent('.phaseMenu .sliceBox b'),'定格')
  assert.equal(await p.getAttribute('#studyNext','aria-label'),'下一个部件')
 },{phone,...(phone?{viewport:{width:320,height:568}}:{}),init:()=>{localStorage.setItem('guanluo.language.v1','en')}})

@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id)
 const languageKey='guanluo.language.v1'
 const keys=new Map(Object.entries(translationBase).map(([k,[s]])=>[s,k]))
 const fixed=new Set(lockedPhrases)
-const studyFields='#bodyRelation,#sheetGrip span,.studyTabs b,.studyTabs button,.studyPanel :is(h3,h4,button,summary,.note,.phaseMenu a,.partIds p):not(#valveExplanation),#studyQuick button:not([data-for=studySolo]),#headline,#subline,#sectionName'
+const studyFields='#bodyRelation,#sheetGrip span,.studyTabs b,.studyTabs button,.studyPanel :is(h3,h4,button,summary,.note,.phaseMenu a,.phaseMenu .sliceBox b,.partIds p):not(#valveExplanation),#studyQuick button:not([data-for=studySolo]),#headline,#subline,#sectionName'
 const visibleFields=[
  studyFields,'#guideVoice',
  '.brand span','#shuffle','.curious .sectionHead h2','#stories button','#models','#openPocket','#teacherBtn','#examples','#shareScene span','#layerBtn','#rhythmFocus span','.safety','.headTools .stamp','#todayTopic small','#hint','#hint span','#pins [data-region] span',
@@ -40,13 +40,13 @@ function remember(element,text,translated){
  originals.set(element,{text,translated})
 }
 const attrs=new WeakMap()
-function studyAttrs(el){
+function translateAttrs(el,localize=studyText){
  for(const name of ['aria-label','title']){
    if(!el.hasAttribute(name))continue
    const fields=attrs.get(el)||{}
    const previous=fields[name],text=el.getAttribute(name)
    const raw=previous?.shown===text?previous.raw:text
-   const shown=studyText(raw,current)
+   const shown=localize(raw,current)
    if(text!==shown)el.setAttribute(name,shown)
    fields[name]={raw,shown}
    attrs.set(el,fields)
@@ -54,7 +54,7 @@ function studyAttrs(el){
 }
 function translate(el){
  const study=el.matches(studyFields)&&(!['headline','subline','sectionName'].includes(el.id)||!!document.querySelector('.studyPanel'))
- if(study)studyAttrs(el)
+ if(study)translateAttrs(el)
  for(const text of el.childNodes){
    if(text.nodeType!==Node.TEXT_NODE)continue
    const memo=originals.get(text)
@@ -91,12 +91,13 @@ function update(){
  observer?.disconnect()
  document.documentElement.lang=current
  for(const el of document.querySelectorAll(visibleFields))translate(el)
- for(const el of document.querySelectorAll('#studyQuick,.studyTabs,.studyPanel .tissues[aria-label]'))studyAttrs(el)
+ for(const el of document.querySelectorAll('#studyQuick,.studyTabs,.studyPanel .tissues[aria-label]'))translateAttrs(el)
  const en=current==='en',hant=current==='zh-Hant'
  const caption=document.querySelector('.welcome h2')
  if(caption)caption.innerHTML=en?'Explore the <br>human body.':hant?'從一束光，<br>讀懂身體。':'从一束光，<br>读懂身体。'
  welcomeText()
- for(const el of document.querySelectorAll('#query,#inkToggle,#findAtlas,#rhythmFocus,#airToggle,#beatToggle,#closeShare,#sceneURL,#shareQR,#saveScene,#projectSeek,#walkPanel,#easyView,.homeChoices [role=group],.observationEntry')){
+ for(const el of document.querySelectorAll('#rhythmFocus,#airToggle,#beatToggle,#slowPulse'))translateAttrs(el,guideText)
+ for(const el of document.querySelectorAll('#query,#inkToggle,#findAtlas,#closeShare,#sceneURL,#shareQR,#saveScene,#projectSeek,#walkPanel,#easyView,.homeChoices [role=group],.observationEntry')){
    const raw=ariaOriginal.get(el)||el.getAttribute('aria-label')
    if(raw){ariaOriginal.set(el,raw);el.setAttribute('aria-label',label(raw))}
  }
@@ -117,7 +118,7 @@ function update(){
      }
      for(const el of touched)translate(el)
      if(changes.some(c=>c.target.id==='content')){
-       for(const el of document.querySelectorAll('.studyTabs,.studyPanel .tissues[aria-label]'))studyAttrs(el)
+       for(const el of document.querySelectorAll('.studyTabs,.studyPanel .tissues[aria-label]'))translateAttrs(el)
      }
      if(changes.some(c=>c.target.matches?.('.welcome>p')))welcomeText()
    })
