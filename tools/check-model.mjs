@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {baseline,regressions} from './model-gate.mjs'
+import {inspectWrist} from './wrist-inspection.mjs'
 import {attachDraft} from './center-draft.mjs'
 
 const report=JSON.parse(execFileSync(process.execPath,['tools/review-center.mjs','--json'],{maxBuffer:32*1024*1024}))
@@ -9,6 +10,10 @@ if(process.argv.includes('--print-baseline')){
 }else{
  const expected=JSON.parse(readFileSync('tests/model-baseline.json','utf8'))
  const errors=regressions(report,expected)
+ const wrist=inspectWrist()
+ errors.push(...wrist.problems)
+ console.log('腕后动态支线',wrist.rows.length,'侧 · 各',wrist.rows[0].samples.length,'点 · 镜像最大偏差',wrist.mirror,'模型毫米')
+ for(const row of wrist.rows)console.log(row.side,'接缝',row.joinGap,'显示体表距离',row.scans.display.min,'至',row.scans.display.max,'食指参照',row.endReference)
  const samples=report.plan.groups.flatMap(g=>g.samples)
  attachDraft({anchors:report.anchors,tasks:[]},{version:1,modelId:report.modelId,base:report.base,notes:{},samples})
  const {original,candidate}=report.scores

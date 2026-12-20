@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {wristBranch} from './wristBranch.js'
 import desc from '../data/anatomy.json' with {type:'json'}
 const vert='varying vec3 n,p;void main(){p=position;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'
 export function skin(){
@@ -97,20 +98,12 @@ export function flow(name,tex,body){
     sink:[[.073,.494,.098],[.091,.439,.109],[.075,.365,.133],[.04,.292,.125],[.025,.216,.114]],
     spread:[[.028,.332,.124],[.067,.402,.135],[.105,.475,.107],[.164,.506,.103],[.227,.526,.072]],
     reverse:[[.054,.285,.1],[.067,.382,.14],[.039,.461,.107],[.016,.513,.118],[.018,.594,.157]],
-    branch:[[.49,.152,.037],[.53,.093,.062],[.582,.065,.066],[.65,.024,.082]]
   }
   for(const d of [1,-1]){
-    const track=new T.CatmullRomCurve3(paths[name].map(([x,y,z])=>new T.Vector3(d*x,y,z)))
+    const track=name==='branch'?null:new T.CatmullRomCurve3(paths[name].map(([x,y,z])=>new T.Vector3(d*x,y,z)))
     if(name==='branch'){
-      // This is a teaching sketch. Project onto this mannequin instead of cutting across the palm.
-      const ray=new T.Raycaster()
-      const samples=track.getSpacedPoints(48).map(p=>{
-        ray.set(new T.Vector3(p.x,p.y,.5),new T.Vector3(0,0,-1))
-        const hit=ray.intersectObject(body,false)[0]
-        if(hit)p.z=hit.point.z+.0028
-        return p
-      })
-      const geometry=new T.TubeGeometry(new T.CatmullRomCurve3(samples),96,.00122,8,false)
+      const {samples,curve:branch}=wristBranch(body,d===1?'L':'R')
+      const geometry=new T.TubeGeometry(branch,96,.00122,8,false)
       // Each ring contributes 8 quads. Leave two rings empty between successive dashes.
       geometry.setIndex(Array.from(geometry.index.array).filter((_,i)=>Math.floor(i/48)%6<4))
       const line=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0x65ffeb,transparent:true,depthWrite:false}))
@@ -120,7 +113,6 @@ export function flow(name,tex,body){
         dot.position.copy(p);glow(dot,tex,0x53ffd3,.028);group.add(dot)
       }
       // Animate on the same skin-projected curve as the dashed guide.
-      const branch=new T.CatmullRomCurve3(samples)
       const cursor=new T.Mesh(new T.SphereGeometry(.0058,14,12),new T.MeshBasicMaterial({color:0xddfffb,depthTest:false,transparent:true}))
       cursor.renderOrder=9;glow(cursor,tex,0x36ffdd,.067)
       cursor.visible=false;group.add(cursor)
