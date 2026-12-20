@@ -3,7 +3,7 @@ import {circadian} from './circadian.js'
 import {readingLink} from './readings.js'
 
 const ht=hourReading('HT')
-const model={label:'模型资料',name:'BodyParts3D 4.0 · 解剖模型',url:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',text:'本页模型经过简化、配准和配色。部位仅供科普观察，仍待复核。'}
+const model={label:'模型资料',name:'BodyParts3D 4.0 · 解剖模型',url:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',text:'模型经简化、配准和配色，仅供观察位置，仍待复核。© The Database Center for Life Science · CC BY 4.0'}
 export const topics=[
  {id:'noon',steps:[
    ['route/HT/-/L','从腋下看起','沿手臂内侧看这条线，对照“下出腋下”。这是传统循行图解。'],
@@ -19,7 +19,10 @@ export const topics=[
    ['parts/upper/-/L/-','看肩臂肌','从肩部向上臂看，拖动人体比较左右两侧。'],
    ['parts/spine/-/L/-','看颈胸椎','换到骨骼层，转向侧面，沿着椎骨的排列往下看。'],
    ['parts/upper,spine,torso/-/L/-','叠在一起看','旋转到背面，同时对照肩臂肌、颈胸椎与躯干肌群。这里展示位置关系。']
- ],sources:[model],name:'久坐与肩颈',question:'久坐后肩颈紧，图里是哪一带？',scene:'parts/upper,spine,torso/-/L/-',task:'工作后肩颈感受',options:['紧绷','一般','放松'],text:'转到背面，对照肩臂肌、颈胸腹肌与颈胸椎。模型能帮助描述位置，不能判断紧绷的成因。',detail:'试着在身体年轮里点选肩颈，核对左右，记录当时的活动。共同出现不代表因果。'},
+ ],sources:[model,
+   {label:'工位姿势',name:'美国职业安全与健康管理局（OSHA） · 电脑工位姿势',url:'https://www.osha.gov/etools/computer-workstations/positions',text:'工位示意中，头部朝前，大致与躯干对齐，双肩放松，上臂自然垂在身体两侧。它描述姿势，不能据此确定紧绷原因。'}
+ ],quiz:{prompt:'哪份资料可以用来对照坐在电脑前的姿势？',choices:[['model','三维模型的颜色'],['position','工位姿势资料'],['record','某一次感受记录']],answer:'position',right:'答对了。工位资料讲姿势，模型帮你找位置。这两项都不能给出个人诊断。',hint:'再读一次“工位姿势”。身体模型展示位置，感受记录只描述当时的情况。'},
+ name:'久坐与肩颈',question:'久坐后肩颈紧，图里是哪一带？',scene:'parts/upper,spine,torso/-/L/-',task:'工作后肩颈感受',options:['紧绷','一般','放松'],text:'转到背面，对照肩臂肌、颈胸腹肌与颈胸椎。模型能帮助描述位置，不能判断紧绷的成因。',detail:'试着在身体年轮里点选肩颈，核对左右，记录当时的活动。共同出现不代表因果。'},
  {id:'digestion',steps:[
    ['parts/digestive/-/L/-','从食管看向胃','图中这两处在同一层，转动模型，看看食管如何接到胃。'],
    ['parts/small/-/L/-','再看小肠','画面切换到小肠。试着跟上一镜比较两者的位置。'],

@@ -3,6 +3,14 @@ import assert from 'node:assert/strict'
 import {topics} from '../src/observationTopics.js'
 import {describeShare,parseScene} from '../src/shareLink.js'
 
+test('肩颈对读把模型位置与工位姿势分开，题目回指相应出处',()=>{
+ const t=topics.find(t=>t.id==='shoulders')
+ assert.deepEqual(t.sources.map(s=>new URL(s.url).hostname),['dbarchive.biosciencedbc.jp','www.osha.gov'])
+ assert.equal(t.quiz.answer,'position')
+ assert.match(t.sources[1].text,/双肩放松/)
+ assert.match(t.quiz.right,/不能给出个人诊断/)
+})
+
 test('观察的每一镜可定位，公开链接只接受主题白名单',()=>{
  for(const t of topics){
    assert.equal(t.steps.length,3)
