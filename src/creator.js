@@ -1,7 +1,7 @@
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
 import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
-import {creatorClip} from './creatorClip.js'
+import {creatorChoice} from './creatorClip.js'
 import {activeLanguage} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
 import {storyboard,displayShot} from './storyboard.js'
@@ -36,8 +36,9 @@ export function playPack(pack,play){
 }
 export function setupCreator({dialog,play,extensions}){
  let draft
- function launch(item,hash){
-   const clip=creatorClip(hash)
+ function launch(item,hash,structureOnly=false){
+   const choice=creatorChoice(hash)
+   const clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
      if(validatePack(item).kind!=='story')return
      draft=JSON.parse(JSON.stringify(item))
@@ -80,8 +81,8 @@ export function setupCreator({dialog,play,extensions}){
        const box=$('workCapture')
        const name=displayShot(clip).title
        box.hidden=false
-       box.querySelector('strong').textContent=say('原镜头 · ','Original shot · ')+name
-       box.querySelector('p').textContent=say('取自完整场景，每镜从头播放。只带入目录镜头与所列侧别、方向或动作，省略私有文字、视角缩放、播放进度、切面深度与额外图层。新建后可撤销。','Uses the full scene. Only the listed shot, side, orientation or phase will be added. Private text, zoom, playback position, cut depth and extra layers stay out. You can undo starting a new draft.')
+       box.querySelector('strong').textContent=(structureOnly?say('仅用结构 · ','Structure only · '):say('原镜头 · ','Original shot · '))+name
+       box.querySelector('p').textContent=creatorChoice(hash).notice+say('只带入所列目录镜头，省略私有文字和视角缩放。新建后可撤销。',' Only the listed shot is included. Private text and zoom stay out. You can undo starting a new draft.')
      }
    }
    for(const license of licenses)$('workLicense').add(new Option(license,license))
@@ -173,7 +174,7 @@ export function setupCreator({dialog,play,extensions}){
        }
        draft.data.scenes.push(fromStep(clip))
        load()
-       message(say('已加入原镜头。草稿仍需手动保存。','Added. Save the draft to keep it on this device.'))
+       message(say('已加入镜头。草稿仍需手动保存。','Added. Save the draft to keep it on this device.'))
      }
      $('workStart').onclick=()=>apply(true)
      $('workAppend').onclick=()=>apply(false)

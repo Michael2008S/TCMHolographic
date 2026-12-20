@@ -72,3 +72,8 @@
 #sceneMedia :is(#makeBook,#makePortrait){color:var(--amber)}
 #shareLab{margin:8px 0}
 @media(max-width:374px){#land #leaveLand{left:8px;padding:10px;font-size:13px}#land :is(#landSave,#landShare){font-size:13px}}
+
+#shareConversion{border-top:1px solid var(--line);margin-top:10px;padding-top:5px}
+#shareConversion .shareControls{flex-wrap:wrap}
+#shareConversion .shareControls button{flex:1;min-width:fit-content}
+#shareChanges{color:var(--amber);overflow-wrap:anywhere}

@@ -1,4 +1,5 @@
-import {creatorClip} from './creatorClip.js'
+import {creatorChoice} from './creatorClip.js'
+import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
 import {describeShare,parseScene,readSharedText} from './shareLink.js'
 import {receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
@@ -41,7 +42,13 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    media.chooseSeries(!scene&&item&&!item.linkOnly)
    const nested=!!document.querySelector('dialog[open]')
    $('importScene').hidden=nested
-   $('shareCreator').hidden=nested||!compose||!creatorClip(item?.hash)
+   const choice=!nested&&compose&&creatorChoice(item?.hash)
+   $('shareCreator').hidden=!choice
+   $('shareConversion').hidden=!choice
+   $('shareChanges').textContent=choice?.notice||''
+   $('shareChanges').hidden=$('keepScene').hidden=!choice?.notice
+   $('keepScene').textContent=makerText('保留完整链接','Keep full link')
+   if(choice)$('shareCreator').textContent=choice.action
    $('sceneMedia').hidden=!!item?.linkOnly
    $('outgoingScene').hidden=!item
    $('importScene').open=!item
@@ -60,11 +67,18 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    modal.scrollTop=0
  }
  $('shareScene').onclick=()=>open()
+ $('keepScene').onclick=()=>{
+   if(!item||$('keepScene').hidden)return
+   if(target.reduced){receiver.value='exact';render()}
+   url.focus();url.select();url.scrollIntoView({block:'center'})
+   message(makerText('已选中完整链接，可直接复制。','Full link selected for copying.'))
+ }
  $('shareCreator').onclick=()=>{
-   if($('shareCreator').hidden||!item||!creatorClip(item.hash))return
+   const choice=creatorChoice(item?.hash)
+   if($('shareCreator').hidden||!choice)return
    const hash=item.hash
    modal.close()
-   compose(hash)
+   compose(hash,choice.structureOnly)
  }
  $('closeShare').onclick=()=>modal.close()
  modal.addEventListener('close',()=>{media.reset();input.value='';url.value='';$('exactScene').value='';item=target=null})
