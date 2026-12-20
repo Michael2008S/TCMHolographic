@@ -1,4 +1,5 @@
-import {describeShare,parseScene,publicAtlas} from './shareLink.js'
+import {describeShare,parseScene} from './shareLink.js'
+import {shareTarget} from './shareTarget.js'
 import {createCard,cardCopy} from './mediaCard.js'
 import {cues,title} from './storyboard.js'
 import {drawQr} from './localQr.js'
@@ -38,7 +39,7 @@ async function waitForCamera(session,signal){
    if(!session.ready()&&performance.now()-start>18000)throw Error('画面载入超时，请修复缓存后重试。')
  }while(!session.ready())
 }
-export async function renderSeries(source,selected,signal,progress){
+export async function renderSeries(source,selected,signal,progress,policy){
  const shots=pickSeries(source.steps(),selected)
  const session=source.begin()
  let finished=false,ink=false
@@ -51,8 +52,9 @@ export async function renderSeries(source,selected,signal,progress){
      if(signal.aborted)throw aborted()
      session.jump(shot.index)
      await waitForCamera(session,signal)
-     const link=publicAtlas+shot.hash
-     const card=createCard(session.lens,shot,link,576,'book')
+     shot.target=shareTarget(shot.hash,policy)
+     const link=shot.target.url
+     const card=createCard(session.lens,shot,link,576,'book',shot.target.caption)
      try{
        ink=card.ink
        shot.images=[]
@@ -74,10 +76,10 @@ export async function renderSeries(source,selected,signal,progress){
 }
 
 function seriesDocument(shots,ink){
- const cards=shots.map(({label,hash,copy,qr,script},i)=>{
+ const cards=shots.map(({label,hash,copy,qr,script,target},i)=>{
    const refs=copy.refs.map(r=>'<p><b>'+escape(r.type)+'</b> · '+(r.url?.startsWith('https://')?'<a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">'+escape(r.label)+' ↗</a>':escape(r.label))+'</p>').join('')
    const captions=script.map(([t,text])=>'<p class="cue" data-time="'+t+'" hidden>'+escape(text)+'</p>').join('')
-   return '<article '+(i?'hidden':'')+'><h2>'+escape(label)+'</h2><div class="words">'+captions+'</div><details><summary>资料与依据 · '+escape(copy.review)+'</summary>'+refs+'</details><footer><img src="'+qr+'" alt="此镜头的二维码"><a href="'+escape(publicAtlas+hash)+'" rel="noopener noreferrer" target="_blank">在观络打开这一镜 ↗</a></footer></article>'
+   return '<article '+(i?'hidden':'')+'><h2>'+escape(label)+'</h2><div class="words">'+captions+'</div><details><summary>资料与依据 · '+escape(copy.review)+'</summary>'+refs+'</details><footer><img src="'+qr+'" alt="此镜头的二维码"><div><a href="'+escape(target.url)+'" rel="noopener noreferrer" target="_blank">'+escape(target.caption)+' ↗</a><small>同版图谱可粘贴镜头编号</small><code>'+escape(hash)+'</code></div></footer></article>'
  }).join('')
  // Only locally encoded JPEG frames enter the script. All descriptive text
  // and all links above are escaped and remain outside executable source.
@@ -85,7 +87,7 @@ function seriesDocument(shots,ink){
  const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
  <title>观络 · 连续知识卡</title>
- <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:16px/1.65 system-ui;${ink?'background:#eee6d5;color:#1a3736;--a:#8f3b26;--panel:#fff9ef':'background:#07161e;color:#edf9f7;--a:#8ee6d3;--panel:#102830'}}main{max-width:650px;margin:auto;padding:16px}header,nav,footer{display:flex;gap:9px;align-items:center}header,nav{justify-content:space-between}header{font-size:14px;color:var(--a)}#picture{display:block;width:100%;max-height:54dvh;object-fit:contain;border-radius:16px;margin:10px auto}button,input,a,summary{font:inherit;cursor:pointer;accent-color:var(--a);color:var(--a)}button{border:1px solid #87b6ad88;border-radius:12px;background:transparent;padding:5px 12px;min-height:44px}button:disabled{opacity:.44}#play{background:var(--a);color:var(--panel);border:none;flex:1}input{width:100%;height:30px;margin:0}article{background:var(--panel);padding:14px 18px;border-radius:16px;margin:10px 0}h2{font:600 21px/1.5 serif;margin:0}p{margin:6px 0;overflow-wrap:anywhere}.words{min-height:3.3em}footer img{width:min(21vw,92px);border-radius:7px}footer{font-size:14px;margin-top:15px}details{font-size:14px}summary{min-height:38px;padding-top:6px}small{opacity:.85;display:block}#all{display:flex;gap:5px;flex-wrap:wrap}#all button{font-size:14px;padding:6px 10px}#all [aria-current=true]{border-color:var(--a);background:var(--panel)}</style>
+ <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:16px/1.65 system-ui;${ink?'background:#eee6d5;color:#1a3736;--a:#8f3b26;--panel:#fff9ef':'background:#07161e;color:#edf9f7;--a:#8ee6d3;--panel:#102830'}}main{max-width:650px;margin:auto;padding:16px}header,nav,footer{display:flex;gap:9px;align-items:center}header,nav{justify-content:space-between}header{font-size:14px;color:var(--a)}#picture{display:block;width:100%;max-height:54dvh;object-fit:contain;border-radius:16px;margin:10px auto}button,input,a,summary{font:inherit;cursor:pointer;accent-color:var(--a);color:var(--a)}button{border:1px solid #87b6ad88;border-radius:12px;background:transparent;padding:5px 12px;min-height:44px}button:disabled{opacity:.44}#play{background:var(--a);color:var(--panel);border:none;flex:1}input{width:100%;height:30px;margin:0}article{background:var(--panel);padding:14px 18px;border-radius:16px;margin:10px 0}h2{font:600 21px/1.5 serif;margin:0}p{margin:6px 0;overflow-wrap:anywhere}.words{min-height:3.3em}footer img{width:min(21vw,92px);border-radius:7px}footer{overflow-wrap:anywhere;font-size:14px;margin-top:15px}details{font-size:14px}summary{min-height:38px;padding-top:6px}small{opacity:.85;display:block}#all{display:flex;gap:5px;flex-wrap:wrap}#all button{font-size:14px;padding:6px 10px}#all [aria-current=true]{border-color:var(--a);background:var(--panel)}</style>
  <main><header><b>观络　/　连续知识卡</b><span>待审科普</span></header>
  <img id="picture" alt="三维讲解"><nav><button id="prev">上一镜</button><button id="play">连续播放</button><button id="next">下一镜</button></nav>
  <input id="timeline" type="range" min="0" value="0" aria-label="画面进度">

@@ -1,7 +1,8 @@
 import {storySteps,validatePack} from './extensionPacks.js'
 import {title,cues} from './storyboard.js'
 import {shotEvidence,shotReviewKey} from './shotEvidence.js'
-import {describeShare,publicAtlas} from './shareLink.js'
+import {describeShare} from './shareLink.js'
+import {shareTarget} from './shareTarget.js'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function storySheet(p){
  validatePack(p)
@@ -10,11 +11,12 @@ export function storySheet(p){
  const content=steps.map((s,i)=>{
    const scene=p.data.scenes[i]
    const link=describeShare({kind:'projection',plan:{steps,index:i,t:0,extra:[]}})
+   const target=link&&shareTarget(link.hash)
    const refs=shotEvidence(s).map(r=>`<li>${escape(r.type)} · ${escape(r.label)}${r.url?` <a href="${escape(r.url)}" rel="noreferrer">资料 ↗</a>`:''}</li>`).join('')
    return `<article><small>第 ${i+1} 镜 · ${s.seconds} 秒 · ${escape(shotReviewKey(s))}</small><h2>${escape(title(s))}</h2>
      <p>${escape(cues(s).map(c=>c[1]).join(' '))}</p>
      ${scene.note?`<aside>作者补充 · ${escape(scene.note)}</aside>`:''}
-     <ul>${refs}</ul>${link?`<a rel="noreferrer" href="${escape(publicAtlas+link.hash)}">联网打开图谱画面 ↗</a>`:''}</article>`
+     <ul>${refs}</ul>${link?`<a rel="noreferrer" href="${escape(target.url)}">${escape(target.caption)} ↗</a><p>同版图谱可粘贴镜头编号　<code>${escape(link.hash)}</code></p>`:''}</article>`
  }).join('')
  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
  <title>${escape(p.title)} · 观络讲义</title>

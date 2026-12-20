@@ -1,3 +1,5 @@
+import jsQR from 'jsqr'
+import {shareTarget,receiverPolicy} from '../src/shareTarget.js'
 import {preview} from './preview.mjs'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -14,6 +16,7 @@ for(const phone of [true,false])await preview(async({p,ask,tap,wait,shot})=>{
  await tap('#saveScene')
  const start=await snapshot(),title=await p.innerText('#projectTitle')
  await tap('#shareScene')
+ if(!phone)await p.selectOption('#shareReceiver','exact')
  const original=await p.inputValue('#sceneURL')
  await tap('#seriesOptions summary')
  assert.equal(await p.locator('#seriesChoices input').count(),6)
@@ -57,6 +60,20 @@ for(const phone of [true,false])await preview(async({p,ask,tap,wait,shot})=>{
  peer.on('request',r=>{if(/^https?:/.test(r.url()))sent.push(r.url())})
  try{
    await peer.setContent(html)
+   for(const article of await peer.locator('article').all()){
+     const raw=await article.locator('code').innerText()
+     const target=shareTarget(raw,receiverPolicy('',phone?'legacy':'exact'))
+     assert.equal(await article.locator('footer a').getAttribute('href'),target.url)
+     const [w,h,pixels]=await article.locator('footer img').evaluate(async img=>{
+       await img.decode()
+       const c=document.createElement('canvas')
+       c.width=img.naturalWidth;c.height=img.naturalHeight
+       const ctx=c.getContext('2d');ctx.drawImage(img,0,0)
+       return [c.width,c.height,Array.from(ctx.getImageData(0,0,c.width,c.height).data)]
+     })
+     assert.equal(jsQR(Uint8ClampedArray.from(pixels),w,h)?.data,target.url)
+     if(phone)assert(target.reduced&&target.url.endsWith('/LU7/R'))
+   }
    await peer.locator('#timeline').fill(String(selected.length*25-1))
    assert.equal(await peer.innerText('#play'),'从头播放')
    assert.match(await peer.innerText('article:visible summary'),/shot\//)
