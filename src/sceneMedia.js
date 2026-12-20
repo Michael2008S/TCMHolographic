@@ -172,6 +172,7 @@ export function setupMedia({lens,getItem,getTarget,policy,series}){
      const ext=flip?'html':animated?(blob.type.startsWith('video/mp4')?'mp4':'webm'):'png'
      outputSeries=multiple
      fileUrl=URL.createObjectURL(blob)
+     image.alt='科普海报 · '+item.label
      image.hidden=animated||flip;movie.hidden=!animated
      movie.style.aspectRatio=tall?'9/16':'3/4'
      const preview=flip?reader:animated?movie:image

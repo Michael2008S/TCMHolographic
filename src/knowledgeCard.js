@@ -1,3 +1,4 @@
+import {frameFor} from './teachingFrames.js'
 import {qiSource,qiNote} from './qiDirections.js'
 import {usesZa,zaNotice} from './zaParts.js'
 import {shotEvidence,shotReviewKey,modelReferences,anatomyCredit,addModelCredit} from './shotEvidence.js'
@@ -31,6 +32,16 @@ export function evidenceCopy(s,copy){
  const step=publicShot(s)
  const refs=step?shotEvidence(step):s.kind==='parts'?modelReferences(s.ids):[]
  const review=step?shotReviewKey(step):s.kind==='image'?'symbol/'+s.symbol:s.kind==='reading'?'reading/'+s.reading.key:''
+ const f=s.frame&&frameFor(s,s.frame)
+ if(f){
+   const at=refs.findIndex(r=>r.url===f.source.url)
+   if(at>=0)refs.splice(at,1)
+   refs.unshift(f.source)
+   const detail=f.group==='qi'?'传统意象 · '+f.label+' · '+f.tip:'定格 · '+f.label
+   const note=f.group==='qi'?'箭头表示传统概念的方向，不代表真实气流。':f.group==='heart'?f.tip+'。开合为教学示意。':
+     f.id==='inhale'?'与呼气末对比，观察胸廓和膈肌的变化。':'与吸气末对比，留意肺和胸廓的变化。'
+   copy={...copy,detail,note}
+ }
  const first=refs.find(ref=>ref.url)
  const source=first?[first.short||first.label,first.url]:copy.source
  if(!refs.some(r=>r.url===source[1]))refs.unshift({type:'专题资料',label:source[0],url:source[1]})
@@ -120,7 +131,7 @@ export async function makeFlipbook(card,{url,original,caption},signal,progress){
  const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
  <title>观络 · ${escape(copy.label)}</title>
- <style>*{box-sizing:border-box}body{margin:0;background:${ink?'#eae3d1;color:#193731;--a:#963321;--p:#fffaf0':'#071820;color:#eafafa;--a:#8de7d6;--p:#102632'};font:16px/1.7 system-ui}main{max-width:640px;margin:0 auto;padding:22px}header,nav,footer{display:flex;align-items:center;gap:14px}header{justify-content:space-between;color:var(--a);letter-spacing:.15em;font-size:.85em}section{border:1px solid #889a953d;border-radius:20px;overflow:hidden;background:var(--p)}h1{font:600 clamp(24px,5vw,36px)/1.4 serif}figure{margin:0;display:grid;touch-action:pan-y}figure img{width:100%;grid-area:1/1}nav,article{padding:16px 20px}nav{border-bottom:1px solid #8195994a}button,a,input{color:var(--a);accent-color:var(--a);font:inherit}button{background:none;border:1px solid;border-radius:18px;padding:5px 14px}input{min-width:0;flex:1}small{opacity:.85}footer img{width:min(25vw,108px);border-radius:6px}footer{margin:18px 0}a{display:inline-block;overflow-wrap:anywhere}p{margin:.5em 0}button,input{cursor:pointer}</style>
+ <style>*{box-sizing:border-box}body{margin:0;background:${ink?'#eae3d1;color:#193731;--a:#963321;--p:#fffaf0':'#071820;color:#eafafa;--a:#8de7d6;--p:#102632'};font:16px/1.7 system-ui}main{max-width:640px;margin:0 auto;padding:22px}header,nav,footer{display:flex;align-items:center;gap:14px}header{justify-content:space-between;color:var(--a);letter-spacing:.15em;font-size:.85em}section{border:1px solid #889a953d;border-radius:20px;overflow:hidden;background:var(--p)}h1{text-wrap:balance;overflow-wrap:anywhere;font:600 clamp(24px,5vw,36px)/1.4 serif}figure{margin:0;display:grid;touch-action:pan-y}figure img{width:100%;grid-area:1/1}nav,article{padding:16px 20px}nav{border-bottom:1px solid #8195994a}button,a,input{color:var(--a);accent-color:var(--a);font:inherit}button{background:none;border:1px solid;border-radius:18px;padding:5px 14px}input{min-width:0;flex:1}small{opacity:.85}footer img{width:min(25vw,108px);border-radius:6px}footer{margin:18px 0}a{display:inline-block;overflow-wrap:anywhere}p{margin:.5em 0}button,input{cursor:pointer}</style>
  <main><header><b>观络　/　互动图卡</b><span>待审科普</span></header><h1>${escape(copy.label)}</h1>
  <section><figure aria-label="图谱多角度画面">${imgs.join('')}</figure>
  <nav><button id="play">环看</button><input id="frame" type="range" aria-label="左右转动视角" min="0" max="18" value="9"><button id="reset">回正</button></nav>

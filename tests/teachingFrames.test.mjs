@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {frameGroups,framePose,selectedFrame} from '../src/teachingFrames.js'
 import {describeShare,parseScene,readSharedText,publicAtlas} from '../src/shareLink.js'
 import {shareTarget,receiverPolicy} from '../src/shareTarget.js'
+import {cardCopy} from '../src/mediaCard.js'
 import {rhythm} from '../src/rhythm.js'
 import {valvePhase} from '../src/valveCycle.js'
 
@@ -22,6 +23,11 @@ test('九个定格逐一往返，3.8 保留部件，3.3 回到旧目录，不传
      const exact=shareTarget(hash)
      assert.equal(readSharedText(exact.url).frame,f.id)
      assert.equal(exact.url,publicAtlas+hash)
+     const copy=cardCopy(hash)
+     assert(copy.label.endsWith(f.label))
+     assert(copy.detail.includes(f.label))
+     assert.equal(copy.source[1],f.source.url)
+     assert(copy.refs.some(r=>r.url===f.source.url))
      urls.add(exact.url)
      for(const choice of ['v38','legacy']){
        const c=shareTarget(hash,receiverPolicy('',choice))

@@ -65,5 +65,5 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const minimum=scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
  const caption=reduced?'仅打开'+(scene.symbol==='qi'&&policy.compat?'肺气宣发示意':(dest.kind==='net'?'关系图 · ':'')+dest.label):
     backup||scene.frame?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
- return {url:policy.base+target,original:hash,reduced,caption,extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame}
+ return {url:policy.base+target,original:hash,reduced,caption:caption+(withoutFrame?' · 无定格':''),extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame}
 }
