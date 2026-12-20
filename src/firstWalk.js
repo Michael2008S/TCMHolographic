@@ -10,12 +10,12 @@ export const walkGuide=theme?.steps.map(s=>s.kind+':'+s.id).join(',')==='point:L
  ['从胸前的一点出发','看金色的中府标记。试着拖动人体，换个角度看这条线。经脉是传统图解。','沿金线到手腕 →'],
  ['先停在手腕附近','沿金线找到手腕。你可以在演示中随时停下来，问一问眼前这段。','问「为什么分开」'],
  ['这里为什么分开？',turnAnswer('这里为什么分开',theme.steps[2]).text,'叠加手骨'],
- ['换个角度看手骨','手骨已叠加。拖动手部，对照金色主线和青色支脉。可把这个画面保存在本机。','保存画面']
+ ['腕后两条线','金色主线到拇指，青色支脉从腕后走向食指。转动手骨再看一遍。经脉为传统图解。','保存画面']
 ]:[]
 
 // Stay on the actual, paused projector. Saving produces an ordinary bookmark
 // that can be resumed without replaying the introduction or asking for audio.
-export function firstWalk({player,stage,scene,start,home,read,save}){
+export function firstWalk({player,stage,scene,start,home,read,save,share,nextStudy}){
  const bar=$('projection'),panel=$('walkPanel'),advance=$('walkAdvance'),begin=$('beginWalk')
  let step=0,saved=false
  const ready=walkGuide.length===4
@@ -33,6 +33,7 @@ export function firstWalk({player,stage,scene,start,home,read,save}){
    saved=false
    $('walkBack').hidden=!step
    $('walkRead').hidden=step<2
+   $('walkShare').hidden=$('walkNext').hidden=step!==3
    $('walkStatus').hidden=true
    $('walkCount').textContent='初次探索　'+(step+1)+' / 4'
    const [title,text,label]=walkGuide[step]
@@ -62,6 +63,8 @@ export function firstWalk({player,stage,scene,start,home,read,save}){
    $('projectPause').focus({preventScroll:true})
  }
  $('walkExit').onclick=exit
+ $('walkShare').onclick=()=>share()
+ $('walkNext').onclick=()=>{player.stop();nextStudy()}
  $('walkBack').onclick=()=>explain(Math.max(0,step-1))
  $('walkRead').onclick=()=>{player.stop();read(theme.note.index)}
  advance.onclick=()=>{

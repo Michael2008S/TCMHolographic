@@ -670,6 +670,9 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 #walkPanel #walkStatus{color:var(--amber)}
 #walkPanel .walkButtons button{flex:0 1 22%;font-size:14px}
 #walkPanel #walkAdvance{flex:1;font-weight:600;color:#122729;background:var(--amber)}
+#walkPanel .walkLine{justify-content:space-between;align-items:center}
+#walkPanel #walkNext{background:none;flex:none;color:var(--jade);font-size:13px;min-height:40px}
+#walkPanel #walkShare{flex:0 0 21%;color:var(--jade);border:1px solid #497975}
 #walkPanel button:hover{filter:brightness(1.12)}
 @media(max-width:360px),(max-height:580px){
  #projection.firstWalk{padding:4px 10px 9px}

@@ -55,11 +55,11 @@
     <section id="walkPanel" hidden aria-label="初次探索">
       <div class="walkHead"><span id="walkCount"></span><button id="walkFree">自由操作</button><button id="walkExit">退出</button></div>
       <article aria-live="polite" aria-atomic="true">
-        <strong id="walkTitle"></strong>
+        <div class="walkLine"><strong id="walkTitle"></strong><button id="walkNext" hidden>下一站 · 手舟骨 →</button></div>
         <p id="walkText"></p>
         <p id="walkStatus" hidden></p>
       </article>
-      <div class="walkButtons"><button id="walkBack">上一步</button><button id="walkRead" hidden>读原文</button><button id="walkAdvance"></button></div>
+      <div class="walkButtons"><button id="walkBack">上一步</button><button id="walkRead" hidden>读原文</button><button id="walkAdvance"></button><button id="walkShare" hidden>分享</button></div>
     </section>
     <div class="projectHead"><button type="button" id="projectTitle" aria-live="polite" aria-haspopup="dialog" title="逐镜讲稿与出处"></button><button id="saveScene" title="保存到我的收藏" aria-label="保存当前分镜">保存</button><button id="projectSound" aria-pressed="false">听讲解</button><button id="turnAsk" aria-expanded="false">插问</button></div>
     <div id="creatorCaption" hidden></div>
