@@ -1,6 +1,8 @@
 # 腕部与心胸精细观察
 
-手腕目录保留原来的前 40 项，并按从拇指到小指的顺序增加 14 项。每块指骨截取 [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) 对应侧的独立来源范围。拇指分近节和远节，其他手指分近节、中节和远节，参见[手部解剖概览](https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand)。点金色部件或说“讲解右手食指远节指骨”可以对照同指的其他分节。平滑仅改善显示，配准与中文名称待人工复核。
+3.8 手腕每侧 72 项、胸廓 45 项、心脏 15 项、心肺 27 项。神经、关节、补充肌肉和五个独立肺叶，以及呼吸与心动周期说明见[补充模型与配准记录](supplementary-models.md)。
+
+3.6 手腕目录保留原来的前 40 项，并按从拇指到小指的顺序增加 14 项。每块指骨截取 [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) 对应侧的独立来源范围。拇指分近节和远节，其他手指分近节、中节和远节，参见[手部解剖概览](https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand)。点金色部件或说“讲解右手食指远节指骨”可以对照同指的其他分节。平滑仅改善显示，配准与中文名称待人工复核。
 
 ## 数据与边界
 

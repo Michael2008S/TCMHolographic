@@ -27,7 +27,16 @@ try{
  }
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
- assert.equal(files.size,21)
+ assert.equal(files.size,26)
+ const scope=JSON.parse(await readFile(join(tmp,'review/edition/scope.json'),'utf8'))
+ const blank=JSON.parse(await readFile(join(tmp,'review/edition/blank.json'),'utf8'))
+ const sample=await readFile(join(tmp,'review/edition/review.html'),'utf8')
+ assert.equal(scope.keys.length,7)
+ assert.equal(scope.edition,blank.edition)
+ assert.equal(scope.digest,JSON.parse(await readFile(join(tmp,'review/review.json'),'utf8')).digest)
+ assert(sample.includes(scope.edition)&&sample.includes('待审样稿')&&!sample.includes('decisions.json'))
+ assert(blank.subjects.every(s=>Object.values(s.decisions).every(v=>v.decision==='pending'&&!v.reviewer&&!v.reference)))
+ assert(!paths.some(name=>name.endsWith('decisions.json')))
  assert.deepEqual(new Set(paths),files)
  for(const folder of ['acceptance','review']){
    const html=await readFile(join(tmp,folder,'atlas.html'),'utf8')
@@ -53,7 +62,7 @@ try{
    await shot('acceptance-1280')
    for(const [href,selector,count] of [
      ['acceptance/functional.html','article',cases.length],['acceptance/index.html','fieldset',7],
-     ['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
+     ['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
      await p.locator('a[href="'+href+'"]').first().click()
      await p.waitForURL(new URL(href,url).href)
      await p.waitForSelector(selector)

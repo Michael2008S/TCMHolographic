@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {mkdir,mkdtemp,readFile,rm} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import assert from 'node:assert/strict'
+import {cases} from '../tools/functional-cases.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
@@ -22,14 +23,17 @@ const atlas=()=>load('acceptance/atlas.html',`
 const ask=text=>`$('#startAsk').click();$('#pocketQuery').value=${JSON.stringify(text)};$('#pocketForm button').click()`
 
 load('index.html',`$('header')?.innerText.includes('${id}') && document.querySelectorAll('article').length===3 && ${narrow}`)
-load('acceptance/functional.html',`document.querySelectorAll('article').length===22 && $('#build')?.innerText==='${id}' && ${narrow}`)
-check('22 项功能与筛选',"[...document.querySelectorAll('article')].filter(a=>a.getClientRects().length).length===1",
+load('acceptance/functional.html',`document.querySelectorAll('article').length===${cases.length} && $('#build')?.innerText==='${id}' && ${narrow}`)
+check(cases.length+' 项功能与筛选',"[...document.querySelectorAll('article')].filter(a=>a.getClientRects().length).length===1",
  "select($('article select'),'2');select($('#filter'),'2')")
 load('acceptance/index.html',`document.querySelectorAll('#people fieldset').length===5 &&
  document.querySelectorAll('#phones fieldset').length===2 && $('#build')?.innerText==='${id}' && ${narrow}`)
 check('虚构试用结果与本页隐私',"$('#result').innerText.includes('完整观察 1 / 5') && localStorage.length===0",
  "for(const k of ['wrist','explain','link','peer'])select($('[data-field='+k+']'),'1')")
 load('review/first-pass.html',"document.querySelectorAll('section').length===5")
+load('review/edition/review.html',`document.querySelectorAll('nav button').length===7 &&
+ $('article h1')?.innerText==='右正中神经' && $('header')?.innerText.includes('待审样稿') && !!$('canvas') && ${narrow}`)
+check('3.8 读本分页',"$('article:not([hidden]) h1').innerText==='二尖瓣' && document.querySelectorAll('canvas').length===1","$('#next').click()")
 
 atlas()
 check('3.4 关系镜头',"$('.planCard')?.innerText.includes('G31')",ask('用一分钟讲解肺与大肠的关系'))
@@ -50,6 +54,15 @@ check('3.6 右侧定位',"$('#projectTitle')?.innerText.includes('右食指远�
 check('3.6 局部精读',"$('#projectTitle').innerText.includes('单独看右食指远节指骨')","$('#projectNext').click()")
 check('3.7 旧版右手参照',"$('#sceneURL')?.value.endsWith('/parts/hands/hand/R/-')","$('#shareScene').click()")
 check('3.6 公开分镜',"$('#sceneURL')?.value.includes('shot/solo/wrist.44/R/')","select($('#shareReceiver'),'exact')")
+
+atlas()
+check('3.8 右腕神经',"$('#headline')?.textContent==='右正中神经' && document.querySelectorAll('[data-detail]').length===72","location.hash='#scene/1/study/wrist/R/54/1'")
+check('3.8 右肺上叶',"$('#headline')?.textContent==='右肺上叶' && document.querySelectorAll('[data-detail]').length===27","location.hash='#scene/1/study/pulmonary/L/22/0'")
+check('3.8 呼吸定格',"$('#airPhase')?.innerText==='吸气末' && $('#pulse').getAttribute('aria-pressed')==='false'",`$('[data-respire="2.4"]').click()`)
+check('3.8 瓣膜',"$('#headline')?.textContent==='二尖瓣' && !!$('#valveExplanation')","location.hash='#scene/1/study/cardiac/L/4/1'")
+check('3.8 等容定格',"$('#valvePhase')?.innerText==='等容' && $('#valveExplanation')?.innerText.includes('均关')",`$('[data-valve-time="0.385"]').click()`)
+check('3.8 气机图例',"!$('#symbolBar')?.hidden && $('#vitals')?.hidden","location.hash='#scene/1/image/qi'")
+check('3.8 传统与现代对照',"$('#qiComparison')?.innerText.includes('一一对应')","$('#symbolKey').click();$('#qiContrast').click()")
 
 atlas()
 check('内经图首帧前选景',"!$('#landShare').disabled && $('#scenery').value==='15'",`

@@ -33,12 +33,16 @@ function render(prepared,draft){
  return readerHtml(entries,assets,version,edition,draft)
 }
 const json=v=>JSON.stringify(v,null,2)+'\n'
-export async function writeCandidate(dir,prepared){
+export function candidateFiles(prepared){
  const html=render(prepared,true)
  const {plan}=prepared
+ return new Map([['review.html',html],['scope.json',json(plan)],['blank.json',json(blankRecord(plan))]])
+}
+export async function writeCandidate(dir,prepared){
+ const files=candidateFiles(prepared)
  await mkdir(dir,{recursive:true})
  // Never write decisions.json, including when re-running a draft.
- for(const [name,data] of [['review.html',html],['scope.json',json(plan)],['blank.json',json(blankRecord(plan))]]){
+ for(const [name,data] of files){
    const path=join(dir,name)
    try{await writeFile(path,data,{flag:'wx'})}
    catch(e){

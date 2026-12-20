@@ -7,7 +7,8 @@ import {readFile,mkdir,mkdtemp,writeFile,rename,rm,cp} from 'node:fs/promises'
 import {join,dirname} from 'node:path'
 import pkg from '../package.json' with {type:'json'}
 import {buildInfo} from './build-info.mjs'
-import {contentDigest} from './review-snapshot.mjs'
+import {reviewSnapshot} from './review-snapshot.mjs'
+import {prepareEdition,candidateFiles} from './edition-release.mjs'
 import {cases} from './functional-cases.mjs'
 
 const files=[
@@ -23,13 +24,14 @@ const contents=new Map()
 for(const file of files)contents.set(file,await readFile('release/'+file))
 const text=file=>contents.get(file).toString('utf8')
 const atlas=text('acceptance/atlas.html'),{version,id}=buildInfo(atlas,pkg.version)
-const digest=await contentDigest()
+const current=await reviewSnapshot()
+const {digest}=current
 const report=JSON.parse(text('review/review.json')),wrist=JSON.parse(text('review/wrist.json'))
 function check(condition,file){
  if(!condition)throw Error('验收材料不匹配 '+file+'，请运行 npm run acceptance:bundle 重新生成。')
 }
 check(atlas===(await readFile('dist/index.html','utf8'))&&atlas.includes(digest),'atlas')
-check(report.digest===digest&&wrist.build===id&&wrist.digest===digest,'review')
+check(JSON.stringify(report)===JSON.stringify(current)&&wrist.build===id&&wrist.digest===digest,'review')
 check(atlas.includes('<body>')&&text('review/atlas.html')===atlas.replace('<body>','<body data-review-kit="'+digest+'">'),'review/atlas')
 for(const file of ['acceptance/index.html','acceptance/functional.html']){
   check(text(file).includes('id="build">'+id+'</span>')&&text(file).includes('id="version">'+version+'</span>'),file)
@@ -37,6 +39,15 @@ for(const file of ['acceptance/index.html','acceptance/functional.html']){
 for(const file of ['review/first-pass.html','review/review.html','review/wrist.html'])check(text(file).includes(id),file)
 for(const file of ['review/speech.md','review/adapter.md'])check(text(file).startsWith('# 观络 '+version+' · '),file)
 
+// Rebuild the marked review example from this exact snapshot. Do not copy
+// anything from the operator's private edition workspace or release folder.
+const sample=await prepareEdition(current,['mesh/wrist.54/R','mesh/cardiac.4','mesh/pulmonary.25','qi','noon'],version)
+for(const [name,value] of candidateFiles(sample))contents.set('review/edition/'+name,Buffer.from(value))
+for(const name of ['edition.md','supplementary-models.md']){
+ const doc=await readFile('docs/'+name,'utf8')
+ const local=doc.replace(/\[([^\]]+)\]\(((?:\.\.\/|edition-approvals\.json)[^)]+|edition-approvals\.json)\)/g,'$1（源码 $2）')
+ contents.set('review/'+name,Buffer.from(local))
+}
 const template=await readFile('tools/acceptance-home.html','utf8')
 const home=template.replace('@ID@',id).replace('@VERSION@',version).replace('@CASES@',cases.length)
   .replace('@APPROVED@',report.approved).replace('@EDGES@',report.edges)
