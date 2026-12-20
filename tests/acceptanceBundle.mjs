@@ -11,6 +11,53 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
+// Use the actual extracted sample. Test each page of the mixed selection,
+// including transitions from a model to a text page and the quiz.
+async function checkSample(p,scope,shot){
+ const keys=['mesh/wrist.54/R','mesh/cardiac.4','mesh/pulmonary.25','symbol/qi','motion/qi-compare','observation/noon','check/noon']
+ assert.deepEqual(scope.keys,keys)
+ for(const width of [320,1280]){
+   await p.setViewportSize({width,height:width===320?568:840})
+   await p.reload()
+   assert.equal(await p.getAttribute('body','data-edition'),scope.edition)
+   assert(await p.isDisabled('#back'))
+   for(const [i,key] of keys.entries()){
+     if(i)await p.click('#next')
+     const article=p.locator('article:visible')
+     assert.equal(await article.count(),1)
+     assert((await article.locator('small').innerText()).endsWith(key))
+     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+     if(key.startsWith('mesh/')){
+       await article.locator('canvas').waitFor()
+       await article.locator('[data-action=right]').click()
+       await article.locator('[data-action=reset]').click()
+     }else assert.equal(await p.locator('canvas').count(),0)
+     if(key==='check/noon'){
+       await article.locator('button[data-result=yes]').click()
+       assert(await article.locator('p[data-result=yes]').isVisible())
+     }
+     if(i===0||i===4){
+       await p.evaluate(()=>scrollTo(0,0))
+       await shot('acceptance-reader-'+width+'-'+i)
+     }
+     const [file]=await Promise.all([p.waitForEvent('download'),p.click('#savePage')])
+     assert.equal(file.suggestedFilename(),'观络-专题-'+scope.edition.slice(0,12)+'-'+(i+1)+'.txt')
+     const lines=(await readFile(await file.path(),'utf8')).split('\n')
+     assert.equal(lines[0],'观络 · 待审样稿 · 不得分发')
+     assert.equal(lines[1],'观络 '+scope.version+' · '+scope.edition)
+     assert.deepEqual(lines.filter(line=>keys.includes(line)),[key])
+     assert.equal(lines[5],await article.locator('h1').textContent())
+     assert.equal(lines.some(line=>line.startsWith('参考答案 · ')),key==='check/noon')
+     const sources=await article.locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
+     assert(sources.length>0)
+     assert.deepEqual(lines.filter(line=>line.startsWith('https://')),sources)
+   }
+   assert(await p.isDisabled('#next'))
+   assert.equal(await p.evaluate(()=>localStorage.length),0)
+   console.log('验收样稿断网逐页导出和来源一致',width,keys.length)
+ }
+}
+
 const expected=buildInfo(await readFile('dist/index.html','utf8'),pkg.version)
 const tmp=await mkdtemp(resolve('.work','acceptance-extract-'))
 const packet=await readFile(archive)
@@ -76,6 +123,7 @@ try{
      await p.waitForURL(new URL(href,url).href)
      await p.waitForSelector(selector)
      assert.equal(await p.locator(selector).count(),count)
+     if(href==='review/edition/review.html')await checkSample(p,scope,shot)
      await p.goto(url)
    }
    assert.deepEqual(requests,[])
