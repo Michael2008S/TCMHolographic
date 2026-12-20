@@ -216,7 +216,7 @@ export function sceneReply(intent,s,spatial,anchor){
    if(intent.op==='cut')return say('请先退出精细观察，再选择需要剖切的解剖图层。',source)
    if(intent.op==='related')return say('尚无针对'+name+'这一部件的独立经脉关系。',classSource)
    if(intent.op==='step')return say('请先在经脉上选择穴名。')
-   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
+   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe||item.group==='瓣膜'?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
  }
  if(plate){
    const part=plate.solo>=0?(ids.length===1?segments(ids[0])[plate.solo]:entries.get(ids[plate.solo])):null

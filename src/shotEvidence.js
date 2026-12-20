@@ -1,4 +1,5 @@
 import {timeFor,topicInfo} from './topicShots.js'
+import {valveSource,heartSource} from './valveCycle.js'
 import {breathingSource} from './studyMotion.js'
 import {zaPart,zaStudy,zaRef,zaTerms} from './zaParts.js'
 import {fingerSource} from './detailAtlas.js'
@@ -52,6 +53,10 @@ export function shotEvidence({kind,id,side,family}){
    if(zaPart(part))refs.push({...zaRef,label:label+' · '+part.items[0].source+' · '+zaRef.label},zaTerms)
    else if(part.id==='lungs')refs.push(...modelReferences(['lungs','airway']))
    else refs.push({type:'现代解剖',label:label+' · BodyParts3D 4.0 · '+(part.parent||part.items[0].fma)+' · '+part.items.length+' 个来源部件，配准待复核。',url:anatomyURL})
+   if(detail.study==='cardiac'){
+     if(!part.source)refs.push(heartSource)
+     refs.push(valveSource)
+   }
    if(['cage','pulmonary'].includes(detail.study))refs.push(breathingSource)
    if(!family&&!detail.solo&&!zaPart(part)&&zaStudy(detail.study))refs.push(zaRef,zaTerms)
  }else if(pair){

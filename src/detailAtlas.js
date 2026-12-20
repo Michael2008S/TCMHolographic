@@ -1,3 +1,4 @@
+import {valveHint,heartSource} from './valveCycle.js'
 import {appendLobes,lobes,lungLimit} from './lungLobes.js'
 import {appendMuscles,classifyMuscles} from './handMuscles.js'
 import {appendWrist} from './zaParts.js'
@@ -9,7 +10,7 @@ import membership from '../data/pulmonary.json' with {type:'json'}
 export const studies={
  wrist:{title:'手腕',ids:['hands','arms','palm','forearm','armFlow'],start:'手舟骨',hint:'原位观察只显示腕部附近。单独观察可看整块肌肉或整段血管。腕周神经与韧带仅选取部分结构。'},
  cage:{title:'胸廓',ids:['ribs','spine','diaphragm'],start:'胸骨体',hint:'肋骨按人体左右侧编号。可旋转至背面观察胸椎，或从下方看膈肌。'},
- cardiac:{title:'心脏',ids:['heart'],start:'二尖瓣',hint:'心腔显示腔内空间。瓣膜仅含来源网格中的瓣叶或瓣尖，静态展示。'},
+ cardiac:{title:'心脏',ids:['heart'],start:'二尖瓣',hint:'心腔显示腔内空间。可选择瓣膜，按充盈、射血和等容阶段定格观察。'},
  pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'气道、血管按来源归组。整肺轮廓为估算。'+lungLimit}
 }
 export const fingerSource={label:'约翰斯·霍普金斯医学中心 · 手的结构',url:'https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand'}
@@ -97,6 +98,7 @@ export function studyPieces(key,side='L'){
  }else if(key==='cardiac'){
    for(const [group,label,pattern] of cardiac)add('heart',group,label,p=>pattern.test(p.name),
      group==='瓣膜'?'#f7d58e':group==='血管'?'#91bbe8':label.startsWith('右')?'#84b6d8':'#e58074')
+   for(const p of list)if(p.group==='瓣膜')Object.assign(p,{hint:valveHint(p.label),source:heartSource})
  }else if(key==='pulmonary'){
    add('airway','气管与主支气管','气管',p=>p.name==='Trachea')
    add('airway','气管与主支气管','右主支气管',p=>p.name==='Right main bronchus proper')

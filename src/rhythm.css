@@ -1,9 +1,14 @@
 /* Study labels avoid the toolbar's live rectangle. Keep the model and
    the lower quick navigation strip free on compact touch screens. */
 body:not(.home) #vitals[data-study-motion]{bottom:18px}
+#viewer:has(#vitals[data-study-motion]:not([hidden])) #hint{display:none}
 .phaseMenu{border-top:1px solid #7bbcc638;padding-top:6px}
 .phaseMenu .sliceBox{justify-content:flex-start}
 .phaseMenu .sliceBox b{color:var(--jade);font-size:13px;margin-right:auto}
+.platePanel .phaseMenu .lobeViews{grid-template-columns:repeat(2,minmax(0,1fr))}
+.phaseMenu .sliceBox button{padding-inline:10px}
+#valvePhase{font-weight:500;font-size:12px;margin-left:4px}
+#valveExplanation{min-height:1.7em}
 .phaseMenu a{color:var(--jade);white-space:nowrap}
 .platePanel .muscleMenu .tissues{grid-template-columns:repeat(3,minmax(0,1fr))}
 .platePanel .muscleMenu .lobeViews{grid-template-columns:repeat(4,minmax(0,1fr))}

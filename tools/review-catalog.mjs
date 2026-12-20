@@ -30,6 +30,7 @@ import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
+import {valveSpecs,valveSource,heartSource,valveNote,valveHint} from '../src/valveCycle.js'
 import {breathingSource,breathingNote} from '../src/studyMotion.js'
 import {lobeReview} from './lobe-alignment.mjs'
 import {lungSource} from '../src/lungLobes.js'
@@ -147,6 +148,10 @@ export function reviewCatalog(record,digest){
  }
  for(const [id,name] of Object.entries(symbols))if(id!=='off')extra('symbol/'+id,name,'意象属于传统理论及动画设计，核对文字、箭头与图例。','medical',[],/generate|restrain|combined/.test(id)?[sources.FIVE]:[])
  extra('motion/rhythm','呼吸与心跳','检查胸廓、肺轮廓、膈肌和心脏运动的示意范围与可独立暂停。','spatial medical')
+ extra('motion/valves','四组瓣膜 · 开合演示',valveNote,'medical spatial rights',[],[bp,ref(heartSource.label,heartSource.url),ref(valveSource.label,valveSource.url)],true,[
+   ...Object.entries(valveSpecs).map(([name,s])=>[name+' · '+s.ids.join('、'),valveHint(name)+' 局部方向 '+s.axis.join(' / ')]),
+   ['复核要求','核对原形、充盈、射血、等容和减速连续播放。附着带与自由缘均为工程近似，不表示实际闭合、反流或压力。']
+ ])
  extra('motion/study-breath','精细观察 · 呼吸联动',breathingNote,'medical spatial',[],[bp,ref(zaRef.label,zaRef.url),ref(breathingSource.label,breathingSource.url)],true,[
    ['胸廓','胸椎作固定参照。比较吸气末与呼气末，检查肋骨、胸骨和膈肌的相对运动。'],
    ['肺叶','五叶共用同一个变换。检查吸气时的分界与两侧位置，不以模型估算肺容积。'],

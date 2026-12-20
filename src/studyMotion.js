@@ -1,3 +1,4 @@
+import {valveControls} from './valveCycle.js'
 import {Vector3} from 'three'
 
 export const breathingSource={type:'节律资料',label:'NHLBI · 呼吸时膈肌与胸廓的变化',url:'https://www.nhlbi.nih.gov/health/lungs/breathing-benefits'}
@@ -8,11 +9,13 @@ export const breathingNote='吸气时胸廓扩张，膈肌下降，肺的体积�
 export function studyRhythm(plate){
  if(!plate?.study)return ''
  const {study,solo,focus,pieces}=plate,id=pieces[focus].id
+ if(study==='cardiac')return (solo<0||pieces[focus].group==='瓣膜')?'heart':''
  if(study==='cage')return solo>=0&&id==='spine'?'':'air'
  if(study==='pulmonary')return id==='lungLobes'||solo>=0&&id!=='heart'?'air':'both'
  return ''
 }
 export function breathControls(plate){
+ if(plate.study==='cardiac')return valveControls(plate)
  if(!studyRhythm(plate))return ''
  return '<div class="phaseMenu"><div class="sliceBox"><b>定格对照</b>'+
    '<button data-respire="0">呼气末</button><button data-respire="2.4">吸气末</button></div>'+

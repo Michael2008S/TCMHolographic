@@ -76,7 +76,7 @@
     <input id="projectSeek" type="range" min="0" max="1000" value="0" aria-label="当前镜头进度">
     <div><button id="projectPrev">上一步</button><button id="projectPause">暂停</button><button id="projectNext">下一步</button><button id="projectStop">退出</button></div>
   </section>
-  <div id="vitals" hidden><button id="pulse"></button><button id="airToggle" aria-pressed="true" aria-label="呼吸起伏" title="单独开关呼吸"><b id="airPhase"></b></button><button id="beatToggle" aria-pressed="true" aria-label="心脏搏动" title="单独开关心跳"><i id="heartPhase" aria-hidden="true">♥</i></button><button id="slowPulse" aria-label="半速演示" aria-pressed="false">1×</button><button id="rhythmFocus" aria-label="节律图例与心肺联动" aria-haspopup="dialog" title="查看节律图例和联动场景"><i data-icon="activity"></i><span>节律图例</span></button></div>
+  <div id="vitals" hidden><button id="pulse"></button><button id="airToggle" aria-pressed="true" aria-label="呼吸起伏" title="单独开关呼吸"><b id="airPhase"></b></button><button id="beatToggle" aria-pressed="true" aria-label="心脏搏动" title="单独开关心跳"><i id="heartPhase" aria-hidden="true">♥</i><b id="valvePhase" hidden></b></button><button id="slowPulse" aria-label="半速演示" aria-pressed="false">1×</button><button id="rhythmFocus" aria-label="节律图例与心肺联动" aria-haspopup="dialog" title="查看节律图例和联动场景"><i data-icon="activity"></i><span>节律图例</span></button></div>
   <div class="axis" aria-hidden="true"><span id="viewSide">正面</span><span id="scale">100%</span></div>
   <div id="closeViews" hidden aria-label="局部特写视角"><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="rear">背面</button><button data-view="reset">复位</button></div>
   <div id="cinema" hidden>
@@ -162,6 +162,7 @@
   <h3>解剖参照 · 节律示意</h3>
   <p><b>青白亮带</b>　沿气道表面往返，配合肺轮廓、胸廓与膈肌的起伏。</p>
   <p><b>橙红亮带</b>　跟随心脏收缩沿动脉表面展开。试试关闭心形按钮，单看呼吸。</p>
+  <p><b>瓣膜定格</b>　从精细观察选择心脏，分别对照充盈、射血与等容三个阶段。关闭心形开关可查看原网格，转轴和时相为教学示意。</p>
   <div id="rhythmViews">
     <button data-rhythm="chest">心肺与胸廓 <span>转动观察 ↗</span></button>
     <button data-rhythm="air">气道与膈肌 <span>看呼吸 ↗</span></button>

@@ -64,6 +64,10 @@ export function detailTarget(text,state){
 export function detailScript({study,focus,side,solo,family,overview}){
  const list=pieces[study],group=list[focus].group
  const highlight=(i,isolated=false)=>({kind:isolated?'solo':'detail',id:study+'.'+i,...(study==='wrist'?{side}:{})})
+ if(study==='cardiac'&&list[focus].group==='瓣膜'){
+   const related={4:[2,3,6],5:[0,1,7],6:[3,4,7],7:[1,5,6]}[focus]
+   return [highlight(focus,solo),highlight(focus,!solo),...related.map(i=>highlight(i)),highlight(focus)]
+ }
  if(study==='pulmonary'){
    if(overview){
      const indices=list.flatMap((p,i)=>p.lobe&&(overview==='双'||p.label[0]===overview)?[i]:[])

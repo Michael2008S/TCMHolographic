@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {cardiacMotion} from './leafletMotion.js'
 import {breathingMotion} from './studyMotion.js'
 import {bindDistance} from './organSurface.js'
 import {refineCarpal} from './surface.js'
@@ -81,7 +82,7 @@ export function disassembly(scene,parts){
    for(const i of g.index.array){
      p.fromBufferAttribute(xyz,i)
      const d=p.distanceToSquared(target)
-     if(d<min){min=d;best.copy(p)}
+     if(d<min){min=d;best.copy(p);mesh.userData.surfaceIndex=i}
    }
    return best
  }
@@ -135,6 +136,7 @@ export function disassembly(scene,parts){
    const first=state.pieces!==selected
    if(first){
      build(state.pieces)
+     if(state.study==='cardiac')animateStudy=cardiacMotion(state.pieces,row.children)
      if(['cage','pulmonary'].includes(state.study))animateStudy=breathingMotion(state.pieces,row.children)
    }
    if(state.study)return inspect(state)
@@ -167,5 +169,10 @@ export function disassembly(scene,parts){
    return hit?.object.userData.id
  }
  function motion(breath,beat,airPhase,cardiac){animateStudy?.(breath,beat,airPhase,cardiac)}
- return {update,tick,hit,motion,anchor:()=>subject?.localToWorld(anchor.clone()),get meshes(){return row.children}}
+ function trackedAnchor(){
+   if(!subject)return
+   anchor.fromBufferAttribute(subject.geometry.attributes.position,subject.userData.surfaceIndex)
+   return subject.localToWorld(anchor.clone())
+ }
+ return {update,tick,hit,motion,anchor:trackedAnchor,get meshes(){return row.children}}
 }

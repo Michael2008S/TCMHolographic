@@ -1,0 +1,71 @@
+import {preview} from './preview.mjs'
+import {checkMotion} from './pixels.mjs'
+import assert from 'node:assert/strict'
+
+for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+ const sample=()=>p.screenshot()
+ let area
+ const setArea=async()=>{
+   const {x,y,width,height}=await p.locator('#viewer').boundingBox()
+   area={x:Math.round(x+width*.26),y:Math.round(y+height*.37),width:Math.round(width*.48),height:Math.round(height*.36)}
+ }
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.evaluate(()=>location.hash='#scene/1/study/cardiac/L/4/1')
+ await p.waitForSelector('#valveExplanation')
+ await p.waitForSelector('#toast',{state:'hidden'})
+ await setArea()
+ assert(await p.isHidden('#hint'))
+ assert(await p.isHidden('#airToggle'))
+ assert(await p.isVisible('#beatToggle'))
+ assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+ const freeze=async label=>{
+   await p.getByRole('button',{name:label,exact:true}).click()
+   await wait(400)
+   assert.equal(await p.innerText('#valvePhase'),label)
+   assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+   assert.match(await p.innerText('#valveExplanation'),new RegExp('^'+label))
+ }
+ for(const [i,name] of ['二尖瓣','三尖瓣','主动脉瓣','肺动脉瓣'].entries()){
+   if(i)await tap('[data-valve="'+(4+i)+'"]')
+   await wait(810)
+   assert.equal(await p.innerText('#headline'),name)
+   assert(await p.isVisible('#studyLabel'))
+   await freeze('充盈')
+   const filling=await sample()
+   if(phone)await shot('valve-fill-'+i)
+   await freeze('射血')
+   const eject=await sample()
+   if(phone)await shot('valve-eject-'+i)
+   await checkMotion(p,name+' 开合',area,filling,eject,true)
+   await freeze('等容')
+   assert.match(await p.innerText('#valveExplanation'),/均关/)
+   const closed=await sample()
+   await wait(290)
+   await checkMotion(p,name+' 等容定格',area,closed,await sample(),false)
+ }
+ await tap('#beatToggle')
+ assert.equal(await p.innerText('#valvePhase'),'原形')
+ const original=await sample()
+ await tap('#slowPulse')
+ await tap('#pulse')
+ await wait(570)
+ assert.equal(await p.getAttribute('#pulse','aria-pressed'),'true')
+ await tap('#beatToggle')
+ await wait(410)
+ assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+ await checkMotion(p,'恢复原网格',area,original,await sample(),false)
+ await tap('#studySolo')
+ await freeze('射血')
+ await tap('#saved');await tap('#saveVisit');await tap('#close')
+ await freeze('充盈')
+ await tap('#saved');await tap('[data-visit="saved"][data-index="0"]')
+ await p.waitForFunction(()=>document.querySelector('#valvePhase')?.innerText==='射血')
+ await wait(750)
+ assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+ await shot('valve-cycle-'+Number(phone))
+ await tap('[data-detail="1"]')
+ await tap('#studySolo')
+ assert(await p.isHidden('#vitals'))
+ await tap('[data-valve="4"]')
+ assert(await p.isVisible('#vitals'))
+},{phone})

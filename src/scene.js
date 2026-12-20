@@ -2,6 +2,7 @@ import {guideText} from './guideLanguages.js'
 import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
+import {valvePhase,explainPhase} from './valveCycle.js'
 import {studyRhythm} from './studyMotion.js'
 import {studyZoom} from './detailAtlas.js'
 import {ankleBands} from './ankle-bands.js'
@@ -334,6 +335,15 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     body.material.uniforms.breath.value=live?breath:0
     organs.motion(live?breath:0,live?beat:0,live&&cycles.breathing?breath:-1,live&&cycles.beating?cardiac:-1)
     if(!live)return
+    if(studyCycle==='heart'){
+      const {label}=valvePhase(cycles.beating?cardiac:-1)
+      const phase=$('valvePhase'),explanation=$('valveExplanation')
+      if(phase.textContent!==label)phase.textContent=label
+      if(explanation&&explanation.dataset.phase!==label){
+        explanation.dataset.phase=label
+        explanation.textContent=label+' · '+explainPhase(label)
+      }
+    }
     const endpoint=studyCycle&&paused&&(breath===1||breath===0)
     const phase=endpoint?(breath===1?'吸气末':'呼气末'):inhaling?'吸气':'呼气'
     const label=guideText(!cycles.breathing?'呼吸':phase,document.documentElement.lang)
@@ -460,6 +470,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     live=home||!!studyCycle||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure)
     $('vitals').hidden=!live
     $('vitals').toggleAttribute('data-study-motion',!!studyCycle)
+    $('valvePhase').hidden=studyCycle!=='heart'
     $('beatToggle').hidden=studyCycle==='air'
     $('airToggle').hidden=studyCycle==='heart'
     if(live&&!enabledCycle())setPulse(true)
