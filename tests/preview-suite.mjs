@@ -11,7 +11,7 @@ const groups={
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
- v40:['lobeFit','surfaceAudit','footStudy','channelLessons'],
+ v40:['lobeFit','surfaceAudit','footStudy','channelLessons','studyLanguages'],
  v39:['publicQuestions','frameDialogue','frameShots','detailProgress','revisit'],
  v381:['frameShare','framePoster'],
  v38:['wristExtra','handMuscles','muscleGroups','lungLobes','studyBreath','valveCycle','qiDirections','qiComparison','reviewWork','reviewDiff','edition','editionViewer'],

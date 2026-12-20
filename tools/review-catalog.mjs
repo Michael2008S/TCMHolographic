@@ -1,3 +1,4 @@
+import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
 import {traditional,easyTraditional,guidedWalk,guideLabels} from '../src/guideLanguages.js'
@@ -233,6 +234,14 @@ export function reviewCatalog(record,digest){
  easyEnglish.forEach(([name,text],i)=>extra('language/plain-'+i,name,text,'medical rights',[],[],true,[['对应导览',easySteps[i].title],['中文',easySteps[i].text]]))
  extra('language/traditional','繁体 · 导航与操作','核对繁体中文常用操作与导航。','medical rights',[],[],true,Object.entries(translationBase).map(([k,[s]])=>[s,traditional[k]]))
  for(const lang of ['en','zh-Hant']){
+   for(const [id,study] of Object.entries(studies)){
+     const rows=studyTerms.filter(p=>p.id===id)
+     const destinations=new Set(rows.map(r=>'parts/study-'+id+(r.side==='左'?'-L':r.side==='右'?'-R':'')))
+     const labels=rows.map(p=>[p.name+' · '+p.group,studyText(p.name,lang)+' · '+studyText(p.group,lang)])
+     const hints=[...new Set(rows.map(p=>p.hint))].map(hint=>[hint,studyText(hint,lang)])
+     extra('language/study-'+id+'-'+lang,study.title+' · '+lang,'对照源模型名称、左右侧、分组和演示范围。参照 '+[...destinations].join('、'),'medical spatial rights',[],[bp],true,[...labels,...hints])
+   }
+   extra('language/controls-'+lang,'精细观察操作 · '+lang,'检查动作、范围和辅助说明与画面一致。','medical spatial rights',[],[],true,studyControls.map(([s])=>[s,studyText(s,lang)]))
    extra('language/guide-'+lang,'引导与分享 · '+lang,'核对观察问题、提示语和导出范围。','medical rights',[],[],true,guideLabels.map(([s,en,hant])=>[s,lang==='en'?en:hant]))
    extra('language/walk-'+lang,'四步漫游 · '+lang,'对照中文核对讲解、限定语与操作。','medical rights spatial',[],[],true,guidedWalk[lang].map((v,i)=>[walkGuide[i].join(' '),v.join(' ')]))
  }

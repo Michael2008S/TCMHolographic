@@ -1,3 +1,4 @@
+import {studyText} from './studyLanguages.js'
 import {guideText} from './guideLanguages.js'
 import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
@@ -347,15 +348,16 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(studyCycle==='heart'){
       const {label}=valvePhase(cycles.beating?cardiac:-1)
       const phase=$('valvePhase'),explanation=$('valveExplanation')
-      if(phase.textContent!==label)phase.textContent=label
-      if(explanation&&explanation.dataset.phase!==label){
-        explanation.dataset.phase=label
-        explanation.textContent=label+' · '+explainPhase(label)
+      const shown=studyText(label)
+      if(phase.textContent!==shown)phase.textContent=shown
+      if(explanation&&explanation.dataset.phase!==shown){
+        explanation.dataset.phase=shown
+        explanation.textContent=shown+' · '+studyText(explainPhase(label))
       }
     }
     const endpoint=studyCycle&&paused&&(breath===1||breath===0)
     const phase=endpoint?(breath===1?'吸气末':'呼气末'):inhaling?'吸气':'呼气'
-    const label=guideText(!cycles.breathing?'呼吸':phase,document.documentElement.lang)
+    const label=endpoint&&cycles.breathing?studyText(phase):guideText(!cycles.breathing?'呼吸':phase,document.documentElement.lang)
     if(air.textContent!==label)air.textContent=label
     air.style.setProperty('--fill',Math.round(100*breath)+'%')
     heart.style.transform='scale('+(.8+.55*beat)+')'
@@ -390,7 +392,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   cycleSwitch('airToggle','breathing')
   cycleSwitch('beatToggle','beating')
   setPulse(paused)
-  document.addEventListener('guanluo:language',()=>{setPulse(paused);pose()})
+  document.addEventListener('guanluo:language',()=>{setPulse(paused);pose();need()})
   function enabledCycle(){
     return cycles.breathing&&studyCycle!=='heart'||cycles.beating&&studyCycle!=='air'
   }

@@ -1,3 +1,4 @@
+import {studyText} from './studyLanguages.js'
 import {breathControls} from './studyMotion.js'
 import {lobeMenu} from './lungLobes.js'
 import {muscleMenu,familyMembers,familyColor} from './handMuscles.js'
@@ -65,21 +66,34 @@ export function studyCallout(stage){
    bar.hidden=!plate?.study||!point||document.body.classList.contains('projecting')
    if(!bar.hidden){
      bar.children[1].hidden=!studies[plate.study].bilateral
-     const button=bar.children[2],text=plate.solo<0?'单独看':'回原位'
+     const button=bar.children[2],text=studyText(plate.solo<0?'单独看':'回原位')
      if(button.textContent!==text)button.textContent=text
-     if(bar.offsetHeight)avoid.push([bar.offsetLeft,bar.offsetTop,bar.offsetLeft+bar.offsetWidth,bar.offsetTop+bar.offsetHeight])
+     if(bar.offsetHeight){
+       // The portrait bar is horizontally centered by a CSS transform.
+       // offsetLeft measures the untransformed box and misses its left half.
+       const r=bar.getBoundingClientRect(),s=stage.getBoundingClientRect()
+       avoid.push([r.left-s.left-4,r.top-s.top-4,r.right-s.left+4,r.bottom-s.top+4])
+     }
    }
    if(!plate?.study||!point||Math.abs(point.x)>1||Math.abs(point.y)>1)return
    const x=(1+point.x)*w/2,y=(1-point.y)*h/2
-   label.textContent=studyLabel(plate,side)
+   label.textContent=studyText(studyLabel(plate,side))
    label.hidden=false
    const width=label.offsetWidth,height=label.offsetHeight
-   for(const dy of [-60,54,-24,12,-96,98])for(const sign of [x>w/2?-1:1,x>w/2?1:-1]){
-     const l=x+sign*Math.min(w*.11,68)-(sign<0?width:0),t=y+dy-height/2
-     if(l<5||t<6||l+width>w-5||t+height>h-6||avoid.some(([a,b,c,d])=>l<c&&l+width>a&&t<d&&t+height>b))continue
+   function place(l,t){
+     if(l<5||t<6||l+width>w-5||t+height>h-6||avoid.some(([a,b,c,d])=>l<c&&l+width>a&&t<d&&t+height>b))return false
+     const endX=Math.max(l,Math.min(l+width,x)),endY=Math.max(t,Math.min(t+height,y))
+     if(Math.hypot(x-endX,y-endY)<14)return false
      label.style.left=l+'px';label.style.top=t+'px'
-     path.setAttribute('d','M'+x+' '+y+'m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M'+x+' '+y+'L'+(sign<0?l+width:l)+' '+(t+height/2))
-     return
+     path.setAttribute('d','M'+x+' '+y+'m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M'+x+' '+y+'L'+endX+' '+endY)
+     return true
+   }
+   for(const dy of [-60,54,-24,12,-96,98])for(const sign of [x>w/2?-1:1,x>w/2?1:-1]){
+     if(place(x+sign*Math.min(w*.11,68)-(sign<0?width:0),y+dy-height/2))return
+   }
+   // Long translated names may only fit above or below the selection.
+   for(const top of [y-height-24,y+24,...avoid.flatMap(b=>[b[3]+4,b[1]-height-4])]){
+     for(const left of [x-width/2,6,w-width-6,...avoid.flatMap(b=>[b[2]+4,b[0]-width-4])])if(place(left,top))return
    }
    label.hidden=true
  }

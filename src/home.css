@@ -738,3 +738,20 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 .shotSources details{border-top:1px solid #87aba947}
 .shotSources details[open]{padding-bottom:10px}
 .shotSources a{color:var(--jade);text-decoration:underline}
+
+html[lang=en] .studyTabs{gap:3px}
+html[lang=en] .studyTabs b{display:none}
+html[lang=en] .studyTabs button{padding:0 4px;font-size:12px;white-space:normal}
+html[lang=en] .studyPanel .heroRow{flex-wrap:wrap;gap:6px}
+html[lang=en] .studyPanel h3{font:600 19px/1.35 system-ui;letter-spacing:0;max-width:100%;overflow-wrap:anywhere}
+html[lang=en] .studyPanel .tissue{min-width:0;overflow-wrap:anywhere;text-align:left;white-space:normal;padding:6px;line-height:1.35}
+html[lang=en] #studyLabel{white-space:normal;max-width:min(190px,35vw);overflow-wrap:anywhere;font:600 13px/1.25 system-ui}
+html[lang=en] body:has(.studyPanel) #headline{font-size:clamp(16px,2.1vw,30px);letter-spacing:0;max-width:min(52vw,430px);white-space:normal;line-height:1.22}
+html[lang=en] #studyQuick button{min-width:40px;padding:0 7px}
+@media(max-width:760px){
+ html[lang=en] #studyQuick:not([hidden]){width:max-content;max-width:calc(100% - 8px);gap:1px}
+ html[lang=en] #studyQuick button{padding:0 5px;font-size:12px}
+ html[lang=en] body.hasSheet #viewer:has(#studyQuick:not([hidden])) #headline{font:600 15px/1.18 system-ui;max-width:calc(100vw - 146px)}
+ html[lang=en] #studyLabel{font-size:11px;padding:4px 6px}
+ html[lang=en] #valvePhase{font-size:10px}
+}

@@ -1,3 +1,4 @@
+import {studyText} from './studyLanguages.js'
 import {enabledPacks,packageKey} from './extensionPacks.js'
 import {translationBase,easyEnglish,lockedPhrases} from './phrases.js'
 import {traditional,easyTraditional,guideText} from './guideLanguages.js'
@@ -5,7 +6,9 @@ const $=id=>document.getElementById(id)
 const languageKey='guanluo.language.v1'
 const keys=new Map(Object.entries(translationBase).map(([k,[s]])=>[s,k]))
 const fixed=new Set(lockedPhrases)
+const studyFields='#bodyRelation,#sheetGrip span,.studyTabs b,.studyTabs button,.studyPanel :is(h3,h4,button,summary,.note,.phaseMenu a,.partIds p):not(#valveExplanation),#studyQuick button:not([data-for=studySolo]),#headline,#subline,#sectionName'
 const visibleFields=[
+ studyFields,'#guideVoice',
  '.brand span','#shuffle','.curious .sectionHead h2','#stories button','#models','#openPocket','#teacherBtn','#examples','#shareScene span','#layerBtn','#rhythmFocus span','.safety','.headTools .stamp','#todayTopic small','#hint','#hint span','#pins [data-region] span',
  '#home','#topics','#journeys','#saved','#terms','#openEasy','#openCreator','#startAsk','#beginWalk','#tourHome','#handPreview',
  '#findAtlas span','#myAtlas','#regionList summary','#regionList button span','#expertTopics button','.homeChoices [data-mode]',
@@ -35,14 +38,29 @@ function remember(element,text,translated){
  if(element.textContent!==translated)element.textContent=translated
  originals.set(element,{text,translated})
 }
+const attrs=new WeakMap()
+function studyAttrs(el){
+ for(const name of ['aria-label','title']){
+   if(!el.hasAttribute(name))continue
+   const fields=attrs.get(el)||{}
+   const previous=fields[name],text=el.getAttribute(name)
+   const raw=previous?.shown===text?previous.raw:text
+   const shown=studyText(raw,current)
+   if(text!==shown)el.setAttribute(name,shown)
+   fields[name]={raw,shown}
+   attrs.set(el,fields)
+ }
+}
 function translate(el){
+ const study=el.matches(studyFields)&&(!['headline','subline','sectionName'].includes(el.id)||!!document.querySelector('.studyPanel'))
+ if(study)studyAttrs(el)
  for(const text of el.childNodes){
    if(text.nodeType!==Node.TEXT_NODE)continue
    const memo=originals.get(text)
    const before=memo?.translated===text.data?memo.text:text.data
    const key=keys.get(before.trim())
    if(!key&&!memo&&current==='zh-CN')continue
-   const value=key?phrase(key):guideText(before.trim(),current)
+   const value=study?studyText(before.trim(),current):key?phrase(key):guideText(before.trim(),current)
    if(value!==before.trim()||memo)remember(text,before,before.replace(before.trim(),()=>value))
  }
 }
@@ -72,6 +90,7 @@ function update(){
  observer?.disconnect()
  document.documentElement.lang=current
  for(const el of document.querySelectorAll(visibleFields))translate(el)
+ for(const el of document.querySelectorAll('#studyQuick,.studyTabs,.studyPanel .tissues[aria-label]'))studyAttrs(el)
  const en=current==='en',hant=current==='zh-Hant'
  const caption=document.querySelector('.welcome h2')
  if(caption)caption.innerHTML=en?'Explore the <br>human body.':hant?'從一束光，<br>讀懂身體。':'从一束光，<br>读懂身体。'
@@ -95,6 +114,9 @@ function update(){
        }
      }
      for(const el of touched)translate(el)
+     if(changes.some(c=>c.target.id==='content')){
+       for(const el of document.querySelectorAll('.studyTabs,.studyPanel .tissues[aria-label]'))studyAttrs(el)
+     }
      if(changes.some(c=>c.target.matches?.('.welcome>p')))welcomeText()
    })
    observer.observe(document.body,{childList:true,subtree:true})
@@ -118,8 +140,8 @@ export function refreshExtensions(){
 export function setupLanguages(dialog){
  $('localeSwitch').onclick=()=>{
    dialog('界面语言 · Language',`<section id="languagePage">
-    <p>简体、繁体和英文均可离线使用。涵盖主要入口、四步漫游、八站极简导览及部分观察、分享操作。繁体菜单包可补充内置导航。资料、详细课程、朗读和问答保留简体中文。</p>
-    <p lang="en">English covers navigation, the four-step tour, all eight Simple stops and some observation and sharing controls. Detailed lessons, questions, sources and audio remain in Chinese. For education only. Pending review.</p>
+    <p>简体、繁体和英文均可离线使用。涵盖主要入口、四步漫游、八站极简导览及部分观察、分享操作。另有五组精细观察的部件、分组、控制与说明。保留原始出处和部件编号，译文待复核。</p>
+    <p lang="en">English covers navigation, the four-step tour, all eight Simple stops and some observation and sharing controls. All five detail panels include translated names, controls and guidance. Source titles and quotations stay in the original language. For education only. Pending review.</p>
     <div class="links"></div><p role="status"></p></section>`)
    const list=$('languagePage').querySelector('.links')
    const choices=new Map([['zh-CN','简体中文'],['zh-Hant','繁體中文'],['en','English']])
