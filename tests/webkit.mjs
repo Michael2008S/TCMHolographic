@@ -69,6 +69,14 @@ check('3.8 气机图例',"!$('#symbolBar')?.hidden && $('#vitals')?.hidden","loc
 check('3.8 传统与现代对照',"$('#qiComparison')?.innerText.includes('一一对应')","$('#symbolKey').click();$('#qiContrast').click()")
 
 atlas()
+check('3.9 本机动作',"$('#pocketAnswer')?.innerText.includes('射血') && $('#valvePhase').textContent==='射血'",ask('把二尖瓣停在射血期'))
+check('3.9 动作切换',"$('#valvePhase').textContent==='等容'","$('#pocketQuery').value='下一帧';$('#pocketForm button').click()")
+check('3.9 动作对照',"$('#pocketAnswer')?.innerText.includes('刚才 射血')","$('#pocketQuery').value='比较上一帧';$('#pocketForm button').click()")
+check('3.9 气机分镜',"$('#projectTitle')?.innerText.includes('气机 · 升')","$('#pocketQuery').value='用一分钟讲解气机升降出入';$('#pocketForm button').click();$('#playPlan').click()")
+atlas()
+check('3.9 精细进度',"$('#partTotal')?.innerText.includes(' / ') && $('#frameTotal')?.innerText==='0 / 9'","$('#myAtlas').click()")
+
+atlas()
 check('内经图首帧前选景',"!$('#landShare').disabled && $('#scenery').value==='15'",`
  $('#journeys').click();$('[data-journey=land]').click()
  if(!$('#landShare').disabled)throw Error('未覆盖首帧前操作')

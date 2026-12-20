@@ -140,7 +140,9 @@ export function sceneReply(intent,s,spatial,anchor,previous){
    const r=frameReading(s)
    if(!r&&s.vitals&&s.pose.breathing)active.push('呼吸起伏')
    if(!r&&s.vitals&&s.pose.beating)active.push('心跳示意')
-   return say('镜头朝向'+face+vertical+'，缩放 '+Math.round(zoom*100)+'%。'+ (r?r.text:active.length?'正在演示'+active.join('、')+'。':'循行与心肺节律未播放。'),'按当前镜头和播放开关读取。')
+   const status=say('镜头朝向'+face+vertical+'，缩放 '+Math.round(zoom*100)+'%。'+ (r?r.text:active.length?'正在演示'+active.join('、')+'。':'循行与心肺节律未播放。'),'按当前镜头和播放开关读取。')
+   if(r?.ref)status.reference=r.ref
+   return status
  }
  if(intent.op==='layers')return say(layerText(s),'按当前本机显示设置读取。')
  if(s.layers?.xray&&s.layers.xray.symbol&&s.layers.xray.symbol!=='off')return say('当前显示传统意象。请收起意象后点选要了解的结构。')
