@@ -1,31 +1,38 @@
 # 观络 GuanLuo · 在自己电脑上探索三维人体
 
-> **3.3 · [Flash 共享对话](docs/flash.md)**　桌面版配置 Flash 后默认开启，右上角「DeepSeek」可关闭并记住选择。问问 AI、AI 教师可以接着追问，回答附逐句依据，自动联动三维图谱。桌面包仅使用云端 Flash 对话和系统语音。
+开源软件 · 本地优先 · 无需账号 · **3.6.0-preview.1**
 
-> **今日观察 · 路演预览**　运行 `npm start`，点「今日观察」，或在图谱问答输入「午时对应心经，能解释中午犯困吗？」。查看三份资料，完成小测，再进入「七天观察」或「身体年轮」。其他主题包括久坐与肩颈、饮食与消化。
+在源码目录执行 `npm ci` 和 `npm start`，用终端提示的地址打开。也可执行 `npm run build` 后用浏览器打开 `dist/index.html`，离线体验内置图谱。
+
+- **3.4　讲解与依据**　问“用一分钟讲解右侧列缺”或“用一分钟讲解肺与大肠的关系”。暂停后点镜头标题查原文和复核号。也可试试“用一分钟讲解秋分”。
+- **3.5　从初访到回访**　跟着四步漫游找到腕后，保存后重开看「接着看」。在「今日观察」完成三维讲解、资料对读与小测，自选进入七天回顾。
+- **3.6　局部结构与分享**　问“用一分钟讲解右手食指远节指骨”，暂停后从分享面板制作连续知识卡。也能在「我的收藏」组合个人关系地图，导出 SVG 和 PNG。
+
+[操作说明](./docs/roadmap-features.md) · [扩展与创作](./docs/extensions.md) · [桌面维护](./docs/desktop.md) · [自动化测试](./docs/preview-validation.md) · [人工验收](./docs/acceptance.md)
+
+> **[Flash 共享对话](docs/flash.md)**　桌面版配置 Flash 后默认开启，右上角「DeepSeek」可关闭并记住选择。问问 AI、AI 教师可以接着追问，回答附逐句依据，自动联动三维图谱。桌面包仅使用云端 Flash 对话和系统语音。
+
+> **今日观察**　运行 `npm start`，点「今日观察」，或在图谱问答输入「午时对应心经，能解释中午犯困吗？」。查看三份资料，完成小测，再进入「七天观察」或「身体年轮」。其他主题包括久坐与肩颈、饮食与消化。
 >
 > 身体年轮支持点选、历史回顾、生活场景筛选、关注和教学图层。仅用虚构信息演示。临时记录刷新后清除，可转存为本机记录。档案、关注和打卡由当前浏览器明文保存，可逐条修改、删除或取消关注。在「七天回顾 → 数据与隐私」单独备份、预览恢复或清空三类数据。导出明文 JSON 默认去除备注，恢复会替换已有备注。收藏备份不含这些数据。二维码仅打开公开问题。小测和反馈只统计本页内的答题轮次或点击，不代表人数。
 >
 > 执行 `npm run build && node tests/observation.mjs` 可用本机 Chrome 离线验证。
 
->
-> 3.0 待审预览已整合 2.6 至 3.0 的功能。可从首页「极简」开始，或打开「主题漫游 → 沉浸漫游」。[功能与操作步骤](./docs/roadmap-features.md) · [扩展包与创作指南](./docs/extensions.md) · [本机 DeepSeek 设置](./docs/projection.md#deepseek)
-
-开源软件 · 本地优先 · 无需账号 · 3.3.0-preview.5
+## 构建与验收
 
 在「使用指南」首行可以核对版本、构建编号和运行方式。源码目录使用 `npm start` 会先构建当前代码。若端口已被旧服务占用，可先停止原来的服务，或运行 `GUANLUO_PORT=4178 npm start`，打开终端显示的地址。
 
-运行 `npm run acceptance:kit` 生成[新手与手机验收材料](docs/acceptance.md)，离线填写入口为 `release/acceptance/index.html`。另运行 `npm run review:kit` 生成内容复核页 `release/review/first-pass.html`。
+运行 `npm run test:full` 在独立副本内检查 Git 跟踪的代码。运行 `npm run acceptance:bundle` 在 `release/` 下生成当前版本与构建号对应的离线验收目录、ZIP 和 SHA-256 摘要。解压后打开 `index.html`，可进入 22 项功能核对、新手与手机试用、资料与空间复核。需要 Python 3，浏览器测试另需 Chrome。
 
 **这是待审的体验版。** 本地浏览无需云端密钥。麦克风默认关闭。资料和模型位置未获专业审核。请勿输入个人病情或身份信息。
 
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
-[直接体验](https://michael2008s.github.io/TCMHolographic/atlas.html) · [Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe) · [M 系列 Mac DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg) · [GitHub 预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1) · [Gitee 预览版](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)
+[已有在线版](https://michael2008s.github.io/TCMHolographic/atlas.html) · [Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-win-x64-setup.exe) · [M 系列 Mac DMG](https://github.com/Michael2008S/TCMHolographic/releases/download/v3.0.0-preview.1/GuanLuo-3.0.0-preview.1-mac-arm64.dmg) · [GitHub 预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.0.0-preview.1) · [Gitee 预览版](https://gitee.com/michael2008s/tcmholographic/releases/tag/v3.0.0-preview.1)
 
-上述两款已发布安装包仍为 3.0 预览版，不含本次路演更新。Gitee 发行页链接至 GitHub 原文件，SHA-256 见两端发布说明。其他系统可直接使用在线图谱或从源码构建。
+上述两个安装链接指向 3.0 预览版。体验 3.6 请使用本地构建。在线版本以「使用指南」的构建号为准。Gitee 发行页链接至 GitHub 原文件，SHA-256 见两端发布说明。其他系统可直接使用在线图谱或从源码构建。
 
-桌面版可在「DeepSeek」选择 Flash 或 Pro，输入自己的密钥并保存。保存无需联网。「测试连接」会发送固定的样例请求，可能计费。公开网站与独立 HTML 均不接受密钥。
+桌面版可在[「DeepSeek」设置](./docs/projection.md#deepseek)选择 Flash 或 Pro，输入自己的密钥并保存。保存无需联网。「测试连接」会发送固定的样例请求，可能计费。公开网站与独立 HTML 均不接受密钥。
 
 在「问问 AI」、主页问题框或 AI 教师里试试“看看心脏” → “它旁边是什么” → “它对应哪条经脉” → “回到刚才”。也可以问“镜头状态”“当前有哪些图层”，或点选穴名后说“下一穴”“看看另一侧”。问答依据当前图谱目录、已有图解和模型几何，距离排序只供空间对照。明确的画面追问在本机执行，最近六次切换只在当前标签页中用于回退，清除上下文或关闭页面即可释放。若另行启用了足迹记录或手动收藏，已保存的位置需在「我的收藏」管理。
 
@@ -40,7 +47,7 @@
 
 在完整图谱点「分享」，小屏可从「图层」进入。复制场景链接或展示二维码，对方可在支持此功能的版本中直接定位经脉、穴位及侧别、器官、剖面、图层预设、时辰、原典或主题漫游。离线时点分享面板内「在本机打开收到的场景链接」，不访问粘贴的网址。二维码在本机生成。体验站需要部署兼容版本，自托管 HTTPS 用户可主动选择本站路径。链接不保留手动机位、个性化图层或提问，个人编排只分享当前镜头。漫游从静音暂停状态打开。
 
-在「分享」中可生成 1080 × 1440 的 PNG 海报。浏览器支持画布录制和视频编码时，还能制作约 6 秒的 720 × 960 无声短视频（MP4 或 WebM）。请保持页面可见，检查预览后再点「保存」。制作过程只绘制三维画面、图谱说明、来源和二维码，不录制屏幕、麦克风或对话。关闭分享面板、切到后台或点取消会终止制作。若设备不支持视频，请改用海报。
+在「分享」中可生成 1080 × 1440 的 PNG 海报。浏览器支持画布录制和视频编码时，还能制作720 × 960 的 6 秒无声短视频，或 720 × 1280 的 12 秒竖屏短视频（MP4 或 WebM）。请保持页面可见，检查预览后再点「保存」。制作过程只绘制三维画面、图谱说明、来源和二维码，不录制屏幕、麦克风或对话。关闭分享面板、切到后台或点取消会终止制作。若设备不支持视频，请改用海报。
 
 暂停一段多镜讲解并结束插问，打开「分享 → 连续知识卡」，按讲解顺序勾选 2 至 6 镜。制作完成后可预览或另存为独立 HTML。用浏览器打开文件，点「连续播放」、拖动或选镜，展开每镜的资料、复核号与二维码。每镜含 25 帧，播放和阅读已附的资料说明可离线完成，打开来源网页或跳回在线图谱需要网络和兼容版本。改选会清除旧预览。分享框顶部的链接仍只对应打开分享时的单镜。
 
