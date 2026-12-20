@@ -13,6 +13,12 @@ import base from '../data/anatomy.json' with {type:'json'}
 const groups={...base.groups,...atlas.groups}
 export const shotReviewKey=s=>'shot/'+s.kind+'/'+s.id+(s.kind==='slice'?'/'+(s.axis||'z'):'')
 export const anatomyURL='https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html'
+export const anatomyCredit=['BodyParts3D · 配准模型',anatomyURL]
+// The surface model remains visible even when the primary reference only
+// describes a point number, classical route or estimated organ contour.
+export function addModelCredit(refs){
+ if(!refs.some(r=>r.url===anatomyURL))refs.push({type:'模型参照',label:anatomyCredit[0],url:anatomyURL})
+}
 export const shotOrgans=id=>id==='chest'?['heart','lungs','diaphragm','airway']:id==='lungs'?['lungs','airway','vessels','diaphragm']:[id]
 export function modelReferences(ids){
  const rows=[]
@@ -64,6 +70,7 @@ export function shotEvidence({kind,id,side}){
      }
    }
  }
+ addModelCredit(refs)
  refs.push({type:'创作演示',label:'镜头、配色、配准和运动由观络编排，仅供科普观察。'})
  return refs
 }

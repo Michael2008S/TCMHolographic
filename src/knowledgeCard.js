@@ -1,4 +1,4 @@
-import {shotEvidence,shotReviewKey,modelReferences,anatomyURL} from './shotEvidence.js'
+import {shotEvidence,shotReviewKey,modelReferences,anatomyCredit,addModelCredit} from './shotEvidence.js'
 import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
@@ -16,7 +16,7 @@ import {stops} from './inscriptions.js'
 import {partHint} from './detailAtlas.js'
 import {readings,readingLink} from './readings.js'
 
-export const anatomyCredit=['BodyParts3D · 配准模型',anatomyURL]
+export {anatomyCredit}
 export function publicShot(s){
  if(s.steps)return s.steps[s.index]
  if(s.kind==='hand')return {kind:s.time>=21?'fork':'route',id:'LU'}
@@ -32,7 +32,7 @@ export function evidenceCopy(s,copy){
  const first=refs.find(ref=>ref.url)
  const source=first?[first.short||first.label,first.url]:copy.source
  if(!refs.some(r=>r.url===source[1]))refs.unshift({type:'专题资料',label:source[0],url:source[1]})
- if(s.kind!=='land'&&!refs.some(r=>r.url===anatomyURL))refs.push({type:'模型参照',label:anatomyCredit[0],url:anatomyURL})
+ if(!step&&s.kind!=='land')addModelCredit(refs)
  const brief=first?.short||source[0].split(' · ').slice(0,2).join(' · ')
  return {...copy,source,refs,review,brief}
 }
