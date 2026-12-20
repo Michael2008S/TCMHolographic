@@ -27,5 +27,8 @@ export const topics=[
    ['parts/digestive/-/L/-','从食管看向胃','图中这两处在同一层，转动模型，看看食管如何接到胃。'],
    ['parts/small/-/L/-','再看小肠','画面切换到小肠。试着跟上一镜比较两者的位置。'],
    ['parts/digestive,small,colon/-/L/-','对照大肠','把食管与胃、小肠和大肠放在同一画面，试着指出各自的位置。']
- ],sources:[model],name:'饮食与消化',question:'吃完饭，食物先到哪里？',scene:'parts/digestive,small,colon/-/L/-',task:'餐后感受',options:['饱胀','一般','舒适'],text:'从食管与胃开始，再对照小肠和大肠。画面用于辨认结构，不能从感受推断某个器官有问题。',detail:'在身体年轮里选腹部，记录当时场景。回顾时只比较自己的记录。'}
+ ],sources:[model,
+   {label:'消化过程',name:'美国国立糖尿病、消化和肾脏疾病研究所（NIDDK） · 消化系统如何工作',url:'https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works',text:'消化从口腔开始。吞咽后，食物经食管进入胃。胃将混合后的内容物逐渐送入小肠，剩余物再进入大肠。模型展示部分结构，不能说明个人的消化速度。'}
+ ],quiz:{prompt:'离开胃的内容物接下来进入哪里？',choices:[['colon','大肠'],['esophagus','食管'],['small','小肠']],answer:'small',right:'答对了。胃之后是小肠。试着在第三镜指出小肠和大肠。',hint:'回看“消化过程”，沿着食管、胃、小肠、大肠的顺序再找一次。'},
+ name:'饮食与消化',question:'食物经过食管和胃，接下来去哪里？',scene:'parts/digestive,small,colon/-/L/-',task:'餐后感受',options:['饱胀','一般','舒适'],text:'消化从口腔开始。图中从食管与胃看起，再对照小肠和大肠。画面用于辨认结构，不能从感受推断某个器官有问题。',detail:'在身体年轮里选腹部，记录当时场景。回顾时只比较自己的记录。'}
 ]

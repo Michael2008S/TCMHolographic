@@ -209,7 +209,7 @@ function route(raw){
  if(/^(打开|查看|看看)?(我的)?身体年轮$/.test(q))return rings
  if(/午时|中午.*困|午间.*困|下午.*困|白天.*困/.test(q))return ()=>go(0)
  if(/肩颈|久坐.*肩|肩膀.*紧/.test(q))return ()=>go(1)
- if(/饭后|消化|餐后|吃完饭|食物.*哪/.test(q))return ()=>go(2)
+ if(/饭后|消化|餐后|吃完饭|食物.*哪|胃之后.*哪/.test(q))return ()=>go(2)
 }
 $('openObservation').onclick=()=>{topic=0;chosen='';answered=false;home()}
 $('openRings').onclick=rings

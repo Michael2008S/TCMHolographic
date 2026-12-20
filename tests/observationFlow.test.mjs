@@ -11,6 +11,18 @@ test('肩颈对读把模型位置与工位姿势分开，题目回指相应出�
  assert.match(t.quiz.right,/不能给出个人诊断/)
 })
 
+test('消化题和三维顺序对齐，三组题目与出处都可离线阅读',()=>{
+ const t=topics.find(t=>t.id==='digestion')
+ assert.equal(t.quiz.answer,'small')
+ assert.match(t.steps[1][0],/parts\/small/)
+ assert.equal(new URL(t.sources[1].url).hostname,'www.niddk.nih.gov')
+ assert.match(t.sources[1].text,/口腔.*食管.*胃.*小肠.*大肠/)
+ for(const item of topics){
+   assert(item.sources.length>=2&&item.sources.every(s=>s.name&&s.text&&s.url.startsWith('https://')))
+   assert.equal(item.quiz.choices.filter(([k])=>k===item.quiz.answer).length,1)
+ }
+})
+
 test('观察的每一镜可定位，公开链接只接受主题白名单',()=>{
  for(const t of topics){
    assert.equal(t.steps.length,3)
