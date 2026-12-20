@@ -25,6 +25,7 @@ test('只发送三个入口需要的字段，拒绝远程命令和无关引用',
  assert.deepEqual(await chat({...input,personal:'secret'},async (opts,{messages})=>{
    assert.deepEqual(opts,{provider:'deepseek',consent:true})
    assert(!JSON.stringify(messages).includes('secret'))
+   assert.deepEqual(Object.keys(JSON.parse(messages[1].content)).sort(),['entry','history','passages','question','scene'])
    return {...answer,html:'<script>'}
  }),answer)
  for(const patch of [{scene:'__proto__'},{scene:'atlas-LI'},{refs:[]},{refs:['light'],scene:'light'},{lines:['你患有疾病。']},{lines:['<script>']},{lines:['https://example.org']}])assert.throws(()=>checked({...answer,...patch},retrieve(input)))

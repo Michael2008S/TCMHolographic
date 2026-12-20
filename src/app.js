@@ -938,7 +938,7 @@ function buildLabel(){
  const mode=local()?'本机服务':location.protocol==='file:'?'离线单文件':window.matchMedia('(display-mode: standalone)').matches?'已安装的网页应用':'网页预览'
  return '<p class="status" id="edition">观络 v'+esc(meta('version'))+' · '+mode+' · <span>构建 '+esc(meta('build'))+'</span></p>'
 }
-$('help').onclick=()=>openGuide({dialog,version:buildLabel(),play:runPlan,visit:walks.show})
+$('help').onclick=()=>openGuide({chat,dialog,version:buildLabel(),play:runPlan,visit:walks.show})
 function focusViewer(on){
  if(!on)guide.stop()
  if(!on&&document.body.classList.contains('focusViewer')&&card.action==='route')setPlaying(false)
@@ -1577,6 +1577,14 @@ setupFinder({
 })
 modelPanel(dialog,chat)
 function showChatMode(on){
+  const {mode,label,session}=chat.status()
+  for(const id of ['queryMode','pocketMode']){
+    const state=$(id)
+    state.dataset.mode=mode
+    state.textContent=label
+    state.title=session
+  }
+  $('pocketClear').textContent=on?'清除上下文 · 保持开启':'清除上下文'
   if(!cloudOnly())return
   if(!tutor.active)$('query').placeholder=on?'输入穴名或问 Flash…':'输入穴名或提问…'
   $('models').title=on?'Flash 对话已开启 · 提问可能计费 · 点击管理':'管理 DeepSeek 设置'

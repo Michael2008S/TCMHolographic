@@ -23,6 +23,7 @@ export function deepseekPanel(host,chat){
  <label>API Key<input id="dsKey" type="password" autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="512" placeholder="粘贴 DeepSeek API Key"></label>
  <label>模型<select id="dsModel"><option value="deepseek-flash">Flash · deepseek-flash</option><option value="deepseek-v4-pro">Pro · deepseek-v4-pro</option></select></label>
  <small>测试会向 DeepSeek 发送一次固定的肺部与肺经分镜请求，可能计费。保存无需联网。编排与导读需单独授权，问答会向 DeepSeek 发送提问、当前主题、相关资料和最近三轮对话，可能计费。</small>
+ <small id="dsStatus" class="chatMode" role="status"></small>
  <button type="button" id="dsChat" hidden></button>
  <div class="links"><button id="dsTest">测试连接</button><button id="dsSave">保存到本机</button><button id="dsClear" hidden>删除本机配置</button></div>
  <output role="status" id="dsResult"></output>`
@@ -33,6 +34,9 @@ export function deepseekPanel(host,chat){
  function paintChat(){
    const button=$('Chat')
    button.hidden=!chat.remember||document.body.dataset.sleepFlash!=='true'
+   const info=chat.status()
+   $('Status').textContent=info.label+'。'+info.session
+   $('Status').dataset.mode=info.mode
    button.setAttribute('aria-pressed',String(chat.active))
    button.textContent=chat.active?'Flash 对话已开启 · 点击关闭并清空':'Flash 对话已关闭 · 点击开启'
  }
@@ -84,6 +88,7 @@ export function deepseekPanel(host,chat){
  }
  input.oninput=model.onchange=()=>message('')
  for(const id of ['Test','Save','Clear'])$(id).onclick=()=>call(id.toLowerCase())
- modal.addEventListener('close',()=>{controller?.abort();input.value=''},{once:true})
+ const unbind=chat.subscribe(paintChat)
+ modal.addEventListener('close',()=>{unbind();controller?.abort();input.value=''},{once:true})
  call('status')
 }

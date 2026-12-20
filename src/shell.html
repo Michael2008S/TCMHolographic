@@ -150,7 +150,8 @@
     <div class="sectionHead"><button id="openPocket"><i data-icon="sparkle"></i>问问 AI</button><button id="teacherBtn" aria-pressed="false">AI 教师</button><button id="examples">更多问题<i data-icon="right"></i></button></div>
     <div id="suggestions"></div>
     <div id="speechHint"><span id="voiceStatus" role="status" hidden></span><button id="cancelMic" hidden>取消听写</button><button id="installSpeech" hidden>安装听写包</button></div>
-    <form id="ask"><input type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
+    <small id="queryMode" class="chatMode" role="status"></small>
+    <form id="ask"><input aria-describedby="queryMode" type="search" autocomplete="off" id="query" placeholder="输入穴名或提问…" aria-label="图谱问题" maxlength="160" required><button id="talk" type="button" title="本机语音输入" data-icon="mic"></button><button type="submit" data-icon="up" title="查询"></button></form>
     <label id="aiOption" hidden><input type="checkbox" id="ai"> 让本机 Ollama 识别未匹配的问题</label><div class="safety">科普预览 · 内容待审，不能用于诊疗或针刺定位</div>
   </div>
 </aside>
@@ -284,7 +285,7 @@
  <div id="pocketRead" hidden></div>
  <div class="pocketControls"><button id="pocketMic">语音输入</button><button id="readReply" hidden>听讲解</button><button id="pocketClear">清除上下文</button></div>
  <div id="pocketStatus" role="status"></div>
- <form id="pocketForm"><input id="pocketQuery" aria-label="向图谱提问" placeholder="提问或接着追问…" required maxlength="120" autocomplete="off"><button>提问</button></form>
+ <form id="pocketForm"><small id="pocketMode" class="chatMode" role="status"></small><input id="pocketQuery" aria-describedby="pocketMode" aria-label="向图谱提问" placeholder="提问或接着追问…" required maxlength="120" autocomplete="off"><button>提问</button></form>
  </div>
 </dialog>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-icon="close" title="关闭"></button></div><div id="detail"></div></dialog>

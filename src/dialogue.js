@@ -1,19 +1,20 @@
 import {appendShotProof,proofForEdges} from './shotEvidence.js'
+import {chatStatus} from './chatStatus.js'
 import {local,cloudOnly} from './models.js'
 import {atlasFact,checked,guard,retrieve,notices,views,library} from './chatKnowledge.js'
 
-const scope='开启后，问问 AI 和 AI 教师共用本次会话。提问（含听写文字）、本次会话最近三轮问答（含图谱查表结果）、当前主题和相关图谱资料将发送给 DeepSeek，可能计费。音频留在本机。请勿输入个人病情或身份信息。'
 const $=id=>document.getElementById(id)
 export function dialogue(currentView=()=>'none'){
  const available=()=>local()&&document.body.dataset.sleepFlash==='true'
  // Only the dedicated DeepSeek app defaults to cloud chat. Legacy mixed
  // services still require an explicit opt-in for each session.
  const remember=cloudOnly()
- const disclosure=scope+(remember?'本机记住对话开关。切到后台或清空上下文会清除临时问答，保留开关。':'切到后台会结束本次授权。')
+ const status=()=>chatStatus({host:local(),available:available(),active,remember,persistent,
+   pro:document.body.dataset.planners?.split(',').includes('deepseek')})
  const key='guanluo:flash-chat'
- let enabled=remember
+ let enabled=remember,persistent=true
  if(remember){
-   try{enabled=localStorage.getItem(key)!=='off'}catch{enabled=false}
+   try{enabled=localStorage.getItem(key)!=='off'}catch{enabled=false;persistent=false}
  }
  let active=enabled&&available(),history=[],pending=null
  const listeners=new Set()
@@ -31,19 +32,19 @@ export function dialogue(currentView=()=>'none'){
  function toggle(on){
    enabled=!!on&&available()
    if(remember){
-     try{localStorage.setItem(key,enabled?'on':'off')}catch{}
+     try{localStorage.setItem(key,enabled?'on':'off');persistent=true}catch{persistent=false}
    }
    sync(!enabled)
  }
  function configureFlash(availableNow,changed){
    const previous=available()
    document.body.dataset.sleepFlash=String(availableNow)
-   if(!changed&&previous===availableNow)return
+   if(!changed&&previous===availableNow){sync(false);return}
    if(!remember)enabled=false
    sync(active)
  }
  if(remember)window.addEventListener('storage',event=>{
-   if(event.key!==key)return
+   if(event.key!==key&&event.key!==null)return
    enabled=event.newValue==='on'
    sync(!enabled)
  })
@@ -55,13 +56,19 @@ export function dialogue(currentView=()=>'none'){
   const copy=document.createElement('p')
   const button=document.createElement('button')
   button.id=id+'Agree'
-  copy.textContent=disclosure
-  box.append(summary,copy,button)
+  const erase=document.createElement('button')
+  erase.textContent='仅清除上下文，保持开启'
+  erase.id=id+'Erase'
+  erase.onclick=()=>{box.open=false;clear()}
+  box.append(summary,copy,erase,button)
   function paint(){
-   summary.textContent=active?'Flash 对话中 · 管理会话':'开启 DeepSeek Flash 对话'
+   const info=status()
+   summary.textContent=active?'Flash 对话中 · 管理会话':available()?'开启 DeepSeek Flash 对话':info.label+' · 设置'
+   copy.textContent=info.disclosure
+   erase.hidden=!active
    box.dataset.on=active
    button.textContent=active?'关闭 Flash 并清空上下文':!available()?'配置 DeepSeek Flash':
-     submit&&box.dataset.retry==='true'?'同意开启并发送输入框中的问题':remember?'开启并记住选择':'同意并开启三个入口'
+     submit&&box.dataset.retry==='true'?'同意开启并发送输入框中的问题':remember?'开启并记住选择':'同意并开启本次会话'
   }
   box.ontoggle=paint
   box.addEventListener('retry',paint)
@@ -114,7 +121,7 @@ export function dialogue(currentView=()=>'none'){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
  window.addEventListener('pagehide',suspend)
  return {currentView,get active(){return active},get history(){return history},restore:saved=>{if(active&&saved)history=saved},
-  ask,bind,toggle,clear,configureFlash,remember,disclosure,subscribe:fn=>listeners.add(fn)}
+  ask,bind,toggle,clear,configureFlash,remember,status,get disclosure(){return status().disclosure},subscribe:fn=>{listeners.add(fn);return ()=>listeners.delete(fn)}}
 }
 export function appendSources(parent,result){
  const details=document.createElement('details')

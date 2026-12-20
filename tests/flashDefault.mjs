@@ -31,7 +31,9 @@ try{
  }
  let p=await start()
  const tap=id=>p.click('#'+id)
- const check=async on=>{
+ const check=async (on,mode=on?'on':'off')=>{
+   for(const id of ['queryMode','pocketMode'])assert.equal(await p.getAttribute('#'+id,'data-mode'),mode,id)
+   if(await p.isVisible('#dsStatus'))assert.equal(await p.getAttribute('#dsStatus','data-mode'),mode)
    for(const id of ['pocketCloud','teacherCloud'])assert.equal(await p.getAttribute('#'+id,'data-on'),String(on),id)
  }
  async function ask(id){
@@ -40,8 +42,21 @@ try{
    await p.waitForFunction(s=>document.querySelector(s).textContent.includes('原有的作息'),'#pocketAnswer')
  }
  await check(true)
+ await tap('help')
+ await p.click('#guideFlash summary')
+ assert.match(await p.innerText('#guideChatState'),/Flash 已开启.*计费/)
+ assert.match(await p.innerText('#guideChatInfo'),/最近三轮问答.*保留开关/)
+ await tap('close')
  await tap('openPocket')
  await check(true)
+ await p.fill('#pocketQuery','用一分钟讲解心脏和肺的关系')
+ await p.press('#pocketQuery','Enter')
+ await p.waitForSelector('.lessonChoices')
+ assert.match(await p.innerText('#pocketMode'),/联网计费/)
+ await p.click('#pocketCloud summary')
+ await tap('pocketErase')
+ await check(true)
+ assert.equal(await p.textContent('#pocketAnswer'),'')
  assert.deepEqual(calls,[])
  await ask('pocketQuery')
  await p.evaluate(()=>{
@@ -72,6 +87,10 @@ try{
  await check(false)
  await tap('openPocket')
  await check(false)
+ await p.fill('#pocketQuery','跨时区飞行为什么会有时差？')
+ await p.press('#pocketQuery','Enter')
+ await p.waitForSelector('#retryFlash')
+ assert.equal(calls.length,4)
  await p.click('#pocketCloud summary')
  await tap('pocketAgree')
  await check(true)
@@ -96,12 +115,12 @@ try{
    await p.selectOption('#dsModel',model)
    await tap('dsSave')
    await p.waitForSelector('#teacherCloud[data-on="'+on+'"]',{state:'attached'})
-   await check(on)
+   await check(on,on?'on':'pro')
  }
  p.once('dialog',d=>d.accept())
  await tap('dsClear')
  await p.waitForSelector('#teacherCloud[data-on="false"]',{state:'attached'})
- await check(false)
+ await check(false,'missing')
  assert.equal(await p.isVisible('#dsChat'),false)
  assert.equal(calls.length,4)
  assert.deepEqual(errors,[])

@@ -28,6 +28,11 @@ const content=`<section id="manual">
  <h3>选一个主题</h3>
  <div class="guideTopics">${topics}</div>
  <h3>使用与设置</h3>
+ <details id="guideFlash"><summary>提问会联网吗？</summary>
+   <p id="guideChatState" class="chatMode" role="status"></p>
+   <p id="guideChatInfo"></p>
+   <p>联网编排分镜、云端导读和测试连接各自需要操作，独立于共享对话开关。可在设置里管理本机密钥。开启表示允许使用，不代表网络连通。</p>
+ </details>
  <details><summary>画面、图层与节律</summary>
    <p>点顶部「水墨」（手机上是「墨」）切换东方水墨与全息模式。切换会保留镜头和图层，只在本机记住画面偏好。水墨会改变颜色和边缘的画法，判断图层请看名称。再次点按即可还原。</p>
    <p>在首页左上角单独开关呼吸或心跳，点「暂停」同时停下。开启系统的减少动态效果后，部分动画需自行播放。节律和光点速度均为示意。</p>
@@ -36,7 +41,7 @@ const content=`<section id="manual">
  <details><summary>用文字操控三维演示</summary>
    <p>在图谱问答输入“肺经经过哪里”或“先看肺部，再看剖面，最后沿肺经漫游”。点「播放三维演示」后可逐步观看，点「听讲解」开启朗读。如果无法确定“这里”的位置，请先点选图中标记。</p>
    <p>插问时可以放大或转动模型。回到演示前，勾选「继续时保留叠加」即可保留新加的结构。收起插问后仍可调整进度。</p>
-   <p>离线可用文字、预设讲解和图谱。已配置的本机服务还可选择模型导读或编排。使用 DeepSeek 需要单独确认，会发送所选材料并可能计费。请勿输入病情或个人信息。</p>
+   <p>离线可用文字、预设讲解和图谱。已配置的本机服务还可选择模型导读或编排。联网编排与导读单独确认。问答是否使用 Flash 请看输入框旁的状态提示。请勿输入病情或个人信息。</p>
  </details>
  <details><summary>保存、恢复和换设备</summary>
    <p>点画面上的书签或「保存」，到「我的收藏」选择位置。恢复时画面先暂停，麦克风保持关闭。自动记录默认关闭，开启后可在「探索地图」查看或清空足迹。</p>
@@ -49,13 +54,21 @@ const content=`<section id="manual">
    <details><summary>方药归经与 AI 教师</summary><p>从方药归经选择药材后，点经名可暂停轮播。亮度和时序只用于标记，不能推断药物分布。点击问答框上方的 AI 教师打开课堂。启动教师服务后由本机 Qwen3 在资料范围内生成讲解。单文件只显示图谱原文整理。对话只在当前页面保留。</p></details>
    <details><summary>病机推演与知识图谱</summary><p>推演中可选择步骤、常态对照、拖动进度或暂停。图谱按箭头展示资料原意，点击节点继续浏览，点依据查看原始出处。可问“失眠和太溪的关系”。路径只展示已有联系，不用于判断病情或选择方药。勾选本机语义匹配后，系统也可用口语查找部分图谱节点。</p></details>
    <details><summary>体表循行</summary><p>点击金色穴点或右侧穴名，查看次序和侧别。按“聚焦”拉近，按“复核笔记”记录标注问题。左右以人体自身为准。</p><p>麦克风仅在点击后启动。Mac 教师版优先用本机听写，音频只交给本机服务，最长 20 秒。停顿或再点麦克风结束。其他模式尝试浏览器本机听写。请核对文字后发送。</p><p>拖动旋转，滚轮或双指缩放，右键或双指拖动平移。按空格播放或暂停，点击时间轴逐段查看。选中画布后可用方向键操作，按 0 复位。</p></details>
-   <details><summary>图层与证据</summary><p>总览中的颜色用来区分经脉，全息模式下金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱问答使用本地课程索引，问题不会自动发往外部服务。可在“查阅出处”查看来源。</p></details>
+   <details><summary>图层与证据</summary><p>总览中的颜色用来区分经脉，全息模式下金色是肺经体表路线，胸腔结构是解剖参照。气机箭头代表中医理论，速度和光效均为示意。图谱查表用本机目录。开启 Flash 后，查表结果可能随后续提问发送。可在“查阅出处”查看来源。</p></details>
  <article><h3>素材与使用边界</h3><p>人体改编自 MakeHuman hm08（CC0），经络和标记沿用观络教学模型。体表点位、整理的知识和跨模型配准未经专业审核，不能用于诊疗、进针或给药。</p><p>BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. 使用 PART-OF 和 IS-A 4.0 网格，肺轮廓为估算示意。原网格，按教学需要选择、配准、量化并合并。<br><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html" target="_blank" rel="noreferrer">原始数据</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><p>渲染使用 Three.js · MIT</p></article>
 </section>`
 
-export function openGuide({dialog,version,play,visit}){
+export function openGuide({chat,dialog,version,play,visit}){
  dialog('使用观络',version+content)
  const panel=document.getElementById('manual')
+ const update=()=>{
+   const info=chat.status(),state=panel.querySelector('#guideChatState')
+   state.dataset.mode=info.mode
+   state.textContent=info.label
+   panel.querySelector('#guideChatInfo').textContent=info.disclosure
+ }
+ update()
+ panel.closest('dialog').addEventListener('close',chat.subscribe(update),{once:true})
  panel.onclick=event=>{
    const b=event.target.closest('button')
    if(!b)return

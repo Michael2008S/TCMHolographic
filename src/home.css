@@ -225,7 +225,16 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 .pocketBody{padding:14px 18px 22px;font-size:15px;line-height:1.7}
 .pocketBody p{color:#b5cbd6;margin:8px 0}
 .pocketBody button{color:#9ae6d1;padding:7px 12px;border:1px solid #315358;border-radius:18px;min-height:41px;margin:4px 4px 0 0}
-#pocketForm{display:flex;gap:6px;margin-top:12px}
+#pocketForm{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chatMode{display:block;font-size:12px;line-height:1.5;color:var(--muted)}
+#pocketMode{width:100%;color:#b5cbd6}
+#queryMode{margin:4px 0}
+.chatMode[data-mode=on],#pocketMode[data-mode=on]{color:var(--amber)}
+.chatSwitch summary{cursor:pointer;font-size:14px;color:var(--jade);padding:6px 0}
+.chatSwitch p{font-size:14px;line-height:1.7}
+.chatSwitch button{font-size:14px;min-height:40px;color:var(--jade);margin-right:10px}
+#teacherCloud[open]{max-height:min(42dvh,270px);overflow:auto;flex:none}
+#pocketForm input{min-width:0}
 #pocketQuery{font-size:16px;flex:1;border-radius:14px;background:#07171d;color:white;padding:10px}
 #pocketForm button{background:var(--jade);color:#082126}
 #pocketAnswer h3{margin:14px 0;color:var(--amber)}

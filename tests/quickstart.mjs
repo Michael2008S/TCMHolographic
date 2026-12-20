@@ -7,6 +7,8 @@ for(const [width,height] of [[320,568],[1440,900]])await preview(async({p,tap,wa
    await p.waitForSelector('#manual')
    assert.match(await p.innerText('#edition'),/离线单文件 · 构建 [a-f0-9]{10}/)
    assert.equal(await p.locator('#manual [data-guide]').count(),destinations.length)
+   assert.equal(await p.getAttribute('#guideChatState','data-mode'),'static')
+   assert.equal(await p.getAttribute('#pocketMode','data-mode'),'static')
    assert(await p.evaluate(()=>['manual','dialog','detail'].every(id=>{
      const e=document.getElementById(id)
      return e.scrollWidth<=e.clientWidth+1
