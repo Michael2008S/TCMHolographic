@@ -34,9 +34,10 @@ export const searchText=(s,lang)=>lang==='zh-Hant'?traditionalText(s):lang==='en
 const sideName={R:'Right',L:'Left',M:'Midline'}
 export function resultLabel(row,lang){
  const {title,detail,kind,key,side,limb,route,group}=row
- if(lang==='zh-Hant'&&['study','organ','region','point','route','system'].includes(kind))return [traditionalText(title),traditionalText(detail)]
+ if(lang==='zh-Hant'&&['fork','study','organ','region','point','route','system'].includes(kind))return [traditionalText(title),traditionalText(detail)]
  if(lang!=='en')return [title,detail]
  const place=limb?sideName[side]+' · ':''
+ if(kind==='fork')return ['Two paths', (side?sideName[side]+' · ':'')+'Lung channel and branch · hand bones']
  if(kind==='study')return [row.english,'Details · '+studyText(group,lang)]
  if(kind==='organ')return [structureNames[key],place+'Anatomical reference']
  if(kind==='region')return [regionNames[key]||searchText(title,lang),place+'Explore this region']

@@ -1,0 +1,38 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+
+await preview(async({p,tap,wait,ask,shot})=>{
+ const find=async word=>{
+   await tap('#findAtlas')
+   await p.fill('#findInput',word)
+   await tap('#findOption0')
+   await wait(650)
+ }
+ await find('腕后两条线')
+ assert.match(await p.innerText('#projectTitle'),/腕后/)
+ assert.equal(await p.inputValue('#projectSeek'),'840')
+ assert.equal(await p.innerText('#projectPause'),'继续')
+ await tap('#shareScene')
+ assert.match(await p.inputValue('#sceneURL'),/show\/lung-two-fingers\/2\/840\/hands$/)
+ await tap('#closeShare')
+ await tap('#projectStop')
+ await find('右側腕後兩條線')
+ await tap('#shareScene')
+ assert.match(await p.inputValue('#sceneURL'),/shot\/fork\/LU\/R\/840$/)
+ await tap('#closeShare')
+ await tap('#projectStop')
+ await find('右腳踝')
+ assert.equal(await p.innerText('#studyLabel'),'右距骨')
+ await tap('#findAtlas')
+ await p.fill('#findInput','足踝')
+ assert.match(await p.innerText('#findOption0'),/左足踝/)
+ assert.match(await p.innerText('#findOption1'),/右足踝/)
+ await shot('ankle-choices')
+ await tap('#findOption0')
+ await p.waitForFunction(()=>document.querySelector('#studyLabel')?.innerText==='左距骨')
+ await tap('#openPocket')
+ await ask('肺经分叉')
+ assert(await p.isVisible('#playPlan'))
+ await ask('Show the two paths')
+ assert(await p.isVisible('#playPlan'))
+},{phone:true,viewport:{width:390,height:664}})

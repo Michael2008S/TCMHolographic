@@ -1,5 +1,7 @@
 import {studyTerms,studyText} from './studyLanguages.js'
-import {traditionalText} from './chineseScript.js'
+import {traditionalText,simplifiedCommand} from './chineseScript.js'
+import {wristLines} from './navigation.js'
+import {detailTarget} from './detailShots.js'
 import {structureNames,channelName,regionNames,searchText} from './atlasNames.js'
 import {studyPieces} from './detailAtlas.js'
 // The finder is a local index of existing destinations. User text is never a
@@ -91,6 +93,31 @@ for(const {id,i,side,name,english,group} of studyTerms){
  add('人体',name,'精细观察 · '+group,'study',id,[...terms,...sources],{index:i,side:chosen,english,group})
 }
 details.clear()
+// Prefer an exact teaching destination for the guide's own wording.
+// Entries are suggestions until explicitly selected. Never execute input.
+function guideEntries(sided,section){
+ const word=simplifiedCommand(sided)
+ const english=/^(left|right)?(?:twopaths|twolinesatthewrist|wristbranch)$/.exec(word)
+ const fork=english?{side:english[1]?english[1]==='right'?'R':'L':undefined}:wristLines(word)
+ if(fork&&(section==='全部'||section==='漫游')&&themes.some(t=>t.id==='lung-two-fingers')){
+   const where=fork.side==='R'?'右侧 · ':fork.side==='L'?'左侧 · ':''
+   return [{rank:-1,section:'漫游',kind:'fork',key:'lung-two-fingers',side:fork.side,
+     title:'腕后两条线',detail:where+'肺经主线和支脉 · 叠加手骨'}]
+ }
+ if(section!=='全部'&&section!=='人体')return []
+ const m=/^([左右]|left|right)?(足踝|脚踝|足踝细节|ankle|手腕细节|wrist)$/.exec(word)
+ if(!m)return []
+ const sides=m[1]?[/^(右|right)$/.test(m[1])?'R':'L']:['L','R']
+ const wrist=/^(手腕细节|wrist)$/.test(m[2])
+ const title=wrist?'手腕':'足踝'
+ const {study,focus}=detailTarget(title)
+ return sides.map(side=>{
+   const p=studyTerms.find(t=>t.id===study&&t.i===focus&&t.side===(side==='L'?'左':'右'))
+   return {rank:-1,section:'人体',kind:'study',key:study,index:focus,side,
+     title:p.side+title+' · '+p.name,detail:'精细观察 · '+p.group,
+     group:p.group,english:(side==='R'?'Right ':'Left ')+(wrist?'wrist':'ankle')+' · '+p.english}
+ })
+}
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
  const input=clean(String(raw).slice(0,80))
@@ -102,8 +129,10 @@ export function findEntries(raw,section='全部'){
  const side=/^(左|右)/.exec(sided)?.[1]
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
+ if(input)matches.push(...guideEntries(sided,section))
  for(const {entry,names,context} of items){
    if(section!=='全部'&&entry.section!==section)continue
+   if(matches[0]?.kind==='fork'&&entry.kind==='theme'&&entry.key===matches[0].key)continue
    if(entry.kind==='study'){
      if(!q&&section==='全部'||/^[a-z]$/.test(q)||/^(left|right)$/.test(q))continue
      const needle=side?sided:q

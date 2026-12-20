@@ -1680,6 +1680,11 @@ setupFinder({
      case 'life':return walks.almanac.life(key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)
+     case 'fork':{
+       const theme=themes.find(t=>t.id===key)
+       const steps=side?theme.steps.map(step=>({...step,side})):theme.steps
+       return displayShared({kind:'show',steps,index:2,t:.84,extra:['hands']},true)
+     }
      case 'theme':return runPlan(themes.find(t=>t.id===key).steps)
    }
    layers.xray=null

@@ -17,7 +17,7 @@ export const commandNames=studyTerms.map(({id,i,english,name})=>{
  return {id,i,english:english+(place?' ('+group[1]+')':''),name:(place?group[0]:'')+name}
 })
 for(const {name,english} of commandNames)names.set(english.toLowerCase(),name)
-for(const [en,cn] of Object.entries({lungs:'肺部',lung:'肺部',diaphragm:'胸廓膈肌','qi diagram':'气机图例',qi:'气机图例','right wrist':'右腕','left wrist':'左腕','right ankle':'右足踝','left ankle':'左足踝'}))names.set(en,cn)
+for(const [en,cn] of Object.entries({lungs:'肺部',lung:'肺部',diaphragm:'胸廓膈肌','qi diagram':'气机图例',qi:'气机图例',wrist:'手腕',ankle:'足踝','right wrist':'右腕','left wrist':'左腕','right ankle':'右足踝','left ankle':'左足踝'}))names.set(en,cn)
 const actions=new Map([
  ['camera view','镜头状态'],['what is this','当前画面是什么'],['what am i looking at','当前画面是什么'],['what phase is this','现在是什么阶段'],['which phase is this','现在是什么阶段'],['current phase','现在是什么阶段'],
  ['what direction is the arrow pointing','图例指向哪个方向'],['which direction','现在是哪个方向'],['which way is the arrow pointing','图例指向哪个方向'],
@@ -31,10 +31,12 @@ const phases=new Map([
  ['upward','升'],['downward','降'],['outward','出'],['inward','入'],['rise','升'],['fall','降']
 ])
 const phaseName={吸气:'Inhalation',呼气:'Exhalation',吸气末:'End inhale',呼气末:'End exhale',充盈:'Filling',射血:'Ejection',等容:'Isovolumic',升:'Upward',降:'Downward',出:'Outward',入:'Inward'}
-const lectures=new Map([['this','当前画面'],['this view','当前画面'],['breathing','呼吸'],['the current view','当前画面']])
+const lectures=new Map([['two paths','腕后两条线'],['two lines at the wrist','腕后两条线'],['this','当前画面'],['this view','当前画面'],['breathing','呼吸'],['the current view','当前画面']])
 for(const id of Object.keys(channels))lectures.set(channelName(id,'en').toLowerCase(),channels[id].name)
 function englishCommand(q){
  if(actions.has(q))return actions.get(q)
+ const fork=/^(?:show (?:me )?(?:the )?)?(?:(left|right) )?(?:two paths|two lines at the wrist|wrist branch)$/.exec(q)
+ if(fork)return '用半分钟讲解'+(fork[1]?fork[1]==='right'?'右':'左':'')+'腕后两条线'
  const gate=q.match(/^is (?:the )?(.+?) (?:open|closed|open or closed)$/)
  if(gate&&Object.hasOwn(valveSpecs,names.get(gate[1])))return names.get(gate[1])+'开着还是关着'
  const compare=q.match(/^compare (.+) (?:with|and) (.+)$/)

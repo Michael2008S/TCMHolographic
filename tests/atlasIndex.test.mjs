@@ -62,3 +62,32 @@ test('三语精细观察目录、侧别和公开模型编号检索可往返，�
  assert.deepEqual(findEntries('FMA7333').matches.map(r=>r.index),[3,4,5,22])
  for(const query of ['right left median nerve','left mitral valve','FJ32560','FMA99999999','针刺右正中神经','<script>alert(1)</script>'])assert.equal(first(query),undefined,query)
 })
+
+test('跟我漫游中的原话和离线口语定位同一个腕后讲解，适用侧别和分区筛选',()=>{
+ for(const q of ['腕后两条线','手腕两条线','主线和支脉','肺经分叉','肺經分叉','腕後兩條線','Two paths','Two lines at the wrist']){
+   const item=first(q)
+   assert.equal(item.kind,'fork',q)
+   assert.equal(item.key,'lung-two-fingers')
+   assert(!findEntries(q,'人体').matches.some(v=>v.kind==='fork'))
+   assert.equal(findEntries(q,'漫游').matches.filter(v=>v.key===item.key).length,1)
+ }
+ assert.equal(first('看看右侧手腕这两条线').side,'R')
+ assert.equal(first('左腕後兩條線').side,'L')
+ assert.equal(first('肺经短片').kind,'hand')
+ for(const q of ['主线和支脉怎么治病','手腕两条线疼','不要播放腕后两条线','左边右腕后两条线','右脚踝疼','<b>足踝</b>'])assert(!first(q),q)
+})
+test('足踝别名提供两侧入口，选择一侧后不列出对侧',()=>{
+ for(const q of ['脚踝','足踝','腳踝','ankle']){
+   const rows=findEntries(q).matches.filter(r=>r.key==='ankle')
+   assert.deepEqual(rows.map(v=>v.side),['L','R'],q)
+   assert.equal(first(q).key,'ankle')
+   assert(rows.every(r=>r.index===0&&resultLabel(r,'en')[0].includes('ankle')))
+ }
+ for(const q of ['右脚踝','右側足踝','Right ankle']){
+   const rows=findEntries(q).matches
+   assert.equal(rows[0].side,'R')
+   assert(!rows.some(v=>v.side==='L'),q)
+ }
+ assert.equal(first('left wrist').side,'L')
+ assert.equal(first('右手腕').key,'hand')
+})
