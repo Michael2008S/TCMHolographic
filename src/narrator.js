@@ -23,7 +23,8 @@ export function narrator(button,caption,describe){
   const id=token,body=describe(),lines=splitSpeech(body)
   // Original-language citations and untranslated answers use a Chinese
   // reader even if the surrounding navigation is in English.
-  const language=activeLanguage()==='en'&&/\p{Script=Han}/u.test(body)?'zh-CN':activeLanguage()
+  const hasHan=/\p{Script=Han}/u.test(body)
+  const language=!hasHan&&/[A-Za-z]{3,}/.test(body)?'en':activeLanguage()==='en'&&hasHan?'zh-CN':activeLanguage()
   const voice=localVoices(synth?.getVoices()||[],language)[0]
   let audio=!!(voice&&window.SpeechSynthesisUtterance)
   function next(){

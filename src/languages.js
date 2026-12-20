@@ -16,6 +16,7 @@ const visibleFields=[
  '#source','#playPlan','#planCard button','#flyVoice','#flyStops button','#flyToggle','#flyExit','#flyFar','#flyEvidence','#flySave','#flyReset','#flyShare',
  '#creatorPage :is(button,label,legend,summary)','#packsPage :is(button,label)','#projectPause','#projectSound','#saveScene',
  '.welcome>small','#beginWalk span','#resumeVisit','.observationEntry button','#walkPanel button','#walkStatus','#projectPrev','#projectNext','#projectStop',
+ '#pocket .dialogHead :is(h2,button)','#pocket .pocketControls button','#pocketForm button',
  '#turnAsk','#turnMic','#turnEvidence summary','#turnForm button','#sceneHeading','.shareControls button','#importScene summary','#openScene button',
  '#saveMedia','#mediaProof summary','#seriesOptions summary','#seriesOptions>p'
 ].join(',')
@@ -100,7 +101,7 @@ function update(){
    if(raw){ariaOriginal.set(el,raw);el.setAttribute('aria-label',label(raw))}
  }
  $('projectTitle').title=label('逐镜讲稿与出处')
- $('query').placeholder=en?'Enter a name or ask in Chinese…':hant?'輸入穴名或提問…':'输入穴名或提问…'
+ $('query').placeholder=en?'Enter a name or a scene command…':hant?'輸入穴名或提問…':'输入穴名或提问…'
  $('localeSwitch').textContent=en?'EN / 中文':hant?'繁體 / EN':current==='zh-CN'?'中文 / EN':current+' / 中文'
  document.dispatchEvent(new Event('guanluo:language'))
  if(current!=='zh-CN'){

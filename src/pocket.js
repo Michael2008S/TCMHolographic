@@ -1,3 +1,6 @@
+import {activeLanguage} from './studyLanguages.js'
+import {traditionalText} from './chineseScript.js'
+import {commandHint,unsupportedCommand,sceneWords} from './sceneLanguages.js'
 import {atlasFact,topicText,greeting,guard,notices,welcome,views} from './chatKnowledge.js'
 import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
@@ -6,7 +9,7 @@ import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './
 import {guideCard} from './guideCard.js'
 import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {planCard} from './planCard.js'
-import {storyboard,title,conceptId} from './storyboard.js'
+import {storyboard,title,displayShot,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
 import {relationPhrase,nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
 import {normalize,parseQuery} from './knowledge.js'
@@ -124,6 +127,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
  let cancelPlan,cancelGuide,prior,lastQuestion='',reply='',guided=''
  const reader=narrator($('readReply'),$('pocketRead'),()=>guided||reply)
+ const say=(cn,en)=>activeLanguage()==='en'?en:activeLanguage()==='zh-Hant'?traditionalText(cn):cn
  function stopMic(){
   if(mic.dataset.command==='pocket'){
    $('cancelMic').click()
@@ -201,7 +205,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   delete out.dataset.chatScene;delete out.dataset.chatTitle
   out.replaceChildren()
   prior=null;lastQuestion=localReply&&guard(q)?'科普范围提示':q;reply=''
-  input.value='';input.placeholder='接着问，或说「回到刚才」'
+  input.value='';input.placeholder=say('接着问，或说「回到刚才」','Ask again or type “Go back”')
   add(out,'div',lastQuestion).className='questionBubble'
   compact(false);expand.hidden=true
   $('readReply').hidden=true
@@ -248,6 +252,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   const scene=prepared||(intent&&conversation.run(intent))
   const {steps:lecture,clarification}=scene?{steps:[]}:conversation.lesson(q)
   if(clarification)return talk(q,clarification.text,{clarification})
+  if(!scene&&!lecture.length&&unsupportedCommand(q))return talk(q,commandHint)
   if(!scene&&chat.active&&!lecture.length){
     const reason=guard(q)
     return talk(q,reason?notices[reason]:null)
@@ -264,7 +269,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   expand.hidden=!scene
   compact(!!scene)
   lastQuestion=a?.notice&&!demoOnly&&guard(q)?'科普范围提示':q
-  reply=scene?scene.text:demoOnly?'准备好 '+plan.length+' 个镜头。'+plan.map(title).join('，然后')+'。':summary(a)
+  reply=scene?scene.text:demoOnly?say('准备好 '+plan.length+' 个镜头。'+plan.map(title).join('，然后')+'。',plan.length+' shots. '+plan.map(s=>displayShot(s,'en').title).join(', then ')+'.'):summary(a)
   $('readReply').hidden=false
   delete out.dataset.chatScene;delete out.dataset.chatTitle
   out.replaceChildren()
@@ -274,7 +279,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   input.blur()
   if(scene){
     prior=scene.topic&&nodes.has(scene.topic)?answer(nodes.get(scene.topic).name):null
-    input.placeholder='继续问眼前的画面…'
+    input.placeholder=say('继续问眼前的画面…','Ask about this view…')
     drawSceneAnswer(out,scene,show)
     requestAnimationFrame(()=>{modal.scrollTop=0})
     if(!plan.length||intent?.op!=='select')return
@@ -334,9 +339,21 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(!a.explain)add(out,'button','再解释一下',()=>show('再解释一下'))
   input.placeholder='继续追问「它和…的关系」'
  }
- for(const q of ['午时与犯困','先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面'])add($('pocketExamples'),'button',q,()=>show(q))
+ const intro=modal.querySelector('.pocketBody>p'),welcomeText=intro.textContent
+ const examples=['午时与犯困','先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面']
+ const commands=['Show the right median nerve','Show the left upper lobe','Hold at end inhale','Next frame','Compare frames','Go back','Show the Qi diagram','Explain the mitral valve motion in 1 minute']
+ function entry(){
+   const list=$('pocketExamples')
+   list.replaceChildren()
+   for(const q of activeLanguage()==='en'?commands:examples.map(cn=>say(cn,cn)))add(list,'button',q,()=>show(q))
+   intro.textContent=say(welcomeText,'Explore the model with local commands. Try the examples below. For learning only. Do not enter personal health information.')
+   input.setAttribute('aria-label',say('向图谱提问','Ask the atlas'))
+   input.placeholder=say('提问或接着追问…','Try “Show the left upper lobe”')
+ }
+ entry()
+ document.addEventListener('guanluo:language',entry)
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
- $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder='提问或接着追问…'}
+ $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder=say('提问或接着追问…','Try “Show the left upper lobe”')}
  $('openPocket').onclick=()=>{pause();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
  return {explain(q,reply){

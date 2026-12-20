@@ -1,3 +1,4 @@
+import {traditionalText} from './chineseScript.js'
 import {appendShotProof,appendReference} from './shotEvidence.js'
 // The classroom, the compact conversation and the main page use the same
 // response, including evidence notes and follow-up actions, rendered as text.
@@ -9,8 +10,9 @@ export function drawSceneAnswer(box,reply,ask,close){
    box.append(el)
    return el
  }
- if(close)add('button','收起',close).className='dismissAnswer'
- add('strong','当前画面 · 本机解读')
+ const phrase=(cn,en)=>reply.language==='en'?en:reply.language==='zh-Hant'?traditionalText(cn):cn
+ if(close)add('button',phrase('收起','Close'),close).className='dismissAnswer'
+ add('strong',phrase('当前画面 · 本机解读','Current view · Offline'))
  add('p',reply.text).className='pocketReply'+(reply.comparison?' motionCompare':'')
  if(reply.source)add('small',reply.source)
  if(reply.reference)appendReference(box,reply.reference)

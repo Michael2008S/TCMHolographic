@@ -1,3 +1,4 @@
+import {unsupportedCommand} from './sceneLanguages.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 import {structureNames} from './atlasNames.js'
@@ -1277,6 +1278,7 @@ async function ask(raw,manual=false){
   }
   // A question typed into the atlas must reach the same conversation as
   // the modal. Keep navigation shortcuts and preset buttons local.
+  if(manual&&!showcase.active&&unsupportedCommand(q))return pocket.explain(q)
   const askAtlas=manual&&cloudOnly()&&!showcase.active
   if(!showcase.active&&greeting(q))return pocket.explain(q)
   if(askAtlas&&(chat.active||guard(q)==='private'||guard(q)==='urgent'||atlasFact(q,chat.currentView())))return pocket.explain(q)

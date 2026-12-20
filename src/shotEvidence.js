@@ -125,7 +125,8 @@ export function appendShotProof(parent,step){
  const details=document.createElement('details')
  details.className='shotProof'
  const summary=document.createElement('summary')
- summary.textContent='展示依据 · '+shotReviewKey(step)+' · 待复核'
+ const key=shotReviewKey(step)
+ summary.textContent=activeLanguage()==='en'?'Sources · '+key+' · Pending review':activeLanguage()==='zh-Hant'?'展示依據 · '+key+' · 待複核':'展示依据 · '+key+' · 待复核'
  details.append(summary)
  for(const ref of shotEvidence(step))appendReference(details,ref)
  parent.append(details)

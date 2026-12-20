@@ -11,3 +11,10 @@ export function traditionalText(value){
    .replaceAll('關系','關係').replaceAll('聯系','聯繫')
    .replaceAll('裡程','里程').replaceAll('合並','合併').replaceAll('並發','併發')
 }
+
+// Use this only for matching local commands. Display and storage retain
+// the original question. Ambiguous prose and source records are untouched.
+const reverse=new Map([...chars].map(([cn,tw])=>[tw,cn]))
+export function simplifiedCommand(value){
+ return Array.from(value.replaceAll('關係','关系').replaceAll('恢復','恢复').replaceAll('表裏','表里'),c=>reverse.get(c)||c).join('')
+}

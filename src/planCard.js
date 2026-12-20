@@ -1,5 +1,6 @@
 import {renderShots,shotSeconds} from './shotEvidence.js'
-import {title} from './storyboard.js'
+import {displayShot} from './storyboard.js'
+import {activeLanguage,studyText} from './studyLanguages.js'
 import {shotKey,checkedPlan} from './shotOptions.js'
 import {local,cloudOnly} from './models.js'
 
@@ -11,16 +12,17 @@ export function planCard(add,box,base,play){
  const sources=add(box,'details','')
  const label=add(sources,'summary','')
  const list=add(sources,'div','')
- const camera={x:'矢状',y:'横断',z:'冠状',front:'正面',rear:'背面',side:'侧面'}
+ const en=activeLanguage()==='en',say=(text,translated)=>en?translated:studyText(text)
+ const camera=en?{x:'Sagittal',y:'Transverse',z:'Coronal',front:'Front',rear:'Back',side:'Side'}:{x:'矢状',y:'横断',z:'冠状',front:'正面',rear:'背面',side:'侧面'}
  const draw=()=>{
-   label.textContent='逐镜讲稿与出处 · 约 '+steps.reduce((n,s)=>n+shotSeconds(s),0)+' 秒'
+   label.textContent=say('逐镜讲稿与出处 · 约 ','Transcript and sources · ~')+steps.reduce((n,s)=>n+shotSeconds(s),0)+say(' 秒',' s')
    renderShots(list,steps)
-   preview.textContent=steps.map(s=>[title(s),s.kind!=='part'&&camera[s.axis||s.view],s.seconds&&s.seconds+'秒'].filter(Boolean).join(' ')).join(' → ')
+   preview.textContent=steps.map(s=>[displayShot(s).title,s.kind!=='part'&&camera[s.axis||s.view],s.seconds&&s.seconds+say('秒','s')].filter(Boolean).join(' ')).join(' → ')
  }
  draw()
- const launch=add(box,'button','播放三维演示',()=>play(steps))
+ const launch=add(box,'button',say('播放三维演示','Play in 3D'),()=>play(steps))
  launch.id='playPlan'
- add(box,'button','听语音导览',()=>play(steps,true)).id='voicePlan'
+ add(box,'button',say('听语音导览','Play with narration'),()=>play(steps,true)).id='voicePlan'
  const buttons=[]
  function cancel(){
    job?.abort()

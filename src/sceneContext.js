@@ -1,3 +1,5 @@
+import {sceneWords,localReply} from './sceneLanguages.js'
+import {activeLanguage} from './studyLanguages.js'
 import {frameQuestion,frameReading,frameReply,frameControl,frameComparison} from './frameDialogue.js'
 import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
@@ -29,6 +31,15 @@ const classSource='按图谱目录中的课程关联跳转。传统脏腑概念�
 // Match only complete local requests. Personal, clinical and multi-action
 // prompts stay in their existing safety and lesson flows.
 export function sceneIntent(raw,allowSelect=true){
+ const request=sceneWords(raw)
+ if(request){
+   if(blockedDemo(raw))return null
+   const parsed=originalIntent(request.cn,allowSelect)
+   return parsed?{...parsed,language:request.language}:null
+ }
+ return originalIntent(raw,allowSelect)
+}
+function originalIntent(raw,allowSelect){
  if(typeof raw!=='string'||!raw.trim()||raw.length>60||blockedDemo(raw))return null
  const q=spoken(raw).replace(/^那(?!个|条|块)/,'')
  if(/^(?:刚才|上一个|之前)(?:的)?(?:那个|那一幕|画面|场景|那个结构)(?:是哪里|是什么|有什么|看了什么)$/.test(q))return {op:'previous'}
@@ -142,6 +153,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
    if(!r&&s.vitals&&s.pose.breathing)active.push('呼吸起伏')
    if(!r&&s.vitals&&s.pose.beating)active.push('心跳示意')
    const status=say('镜头朝向'+face+vertical+'，缩放 '+Math.round(zoom*100)+'%。'+ (r?r.text:active.length?'正在演示'+active.join('、')+'。':'循行与心肺节律未播放。'),'按当前镜头和播放开关读取。')
+   status.camera={face,pitch,zoom}
    if(r?.ref)status.reference=r.ref
    return status
  }
@@ -295,6 +307,14 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    if(stack.length>6)stack.shift()
  }
  function run(intent){
+   const lang=intent.language||activeLanguage()
+   if(!['zh-Hant','en'].includes(lang))return respond(intent)
+   const previous=stack.at(-1)?.scene
+   const before=capture()
+   const reply=respond(intent,before)
+   return localReply(reply,intent,reply.action||reply.restored?capture():before,previous)
+ }
+ function respond(intent,state){
    if(intent.op==='pastClue'){
      const last=stack.at(-1)
      if(!last)return {text:'还没有之前的对话画面。',prompts:['当前画面是什么']}
@@ -312,11 +332,11 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    if(intent.op==='back'){
      const last=stack.pop()
      if(!last)return {text:'还没有可返回的对话画面。请先让图谱切换一个部位。',prompts:['看看心脏']}
-     if(!restore(last.scene)){stack.push(last);return {text:'画面暂未就绪，请稍后重试。'}}
+     if(!restore(last.scene)){stack.push(last);return {retry:true,text:'画面暂未就绪，请稍后重试。'}}
      mark(last.anchor,last.choices)
-     return {text:'已回到刚才的画面，恢复视角、图层与进度。演示保持暂停。',prompts:['当前画面是什么','镜头状态']}
+     return {restored:true,text:'已回到刚才的画面，恢复视角、图层与进度。演示保持暂停。',prompts:['当前画面是什么','镜头状态']}
    }
-   const s=capture()
+   const s=state===undefined?capture():state
    let reply
    if(intent.op==='choice'){
      const choice=valid(options,s)&&options.choices[intent.index]
@@ -340,5 +360,5 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    }
    return reply
  }
- return {run,remember,lesson:raw=>resolveLesson(raw,capture()),clear(){stack.length=0;comparison=options=null}}
+ return {run,remember,lesson:raw=>resolveLesson(sceneWords(raw)?.cn||raw,capture()),clear(){stack.length=0;comparison=options=null}}
 }
