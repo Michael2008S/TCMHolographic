@@ -1,10 +1,10 @@
 import {enabledPacks,packageKey} from './extensionPacks.js'
-import {translationBase,easyEnglish} from './phrases.js'
+import {translationBase,easyEnglish,lockedPhrases} from './phrases.js'
 import {traditional,easyTraditional,guideText} from './guideLanguages.js'
 const $=id=>document.getElementById(id)
 const languageKey='guanluo.language.v1'
 const keys=new Map(Object.entries(translationBase).map(([k,[s]])=>[s,k]))
-const fixed=new Set(['enable','disable','install','cancel','del','download','store','load','save','share','source','evidence','why'])
+const fixed=new Set(lockedPhrases)
 const visibleFields=[
  '.brand span','#shuffle','.curious .sectionHead h2','#stories button','#models','#openPocket','#teacherBtn','#examples','#shareScene span','#layerBtn','#rhythmFocus span','.safety','.headTools .stamp','#todayTopic small','#hint','#hint span','#pins [data-region] span',
  '#home','#topics','#journeys','#saved','#terms','#openEasy','#openCreator','#startAsk','#beginWalk','#tourHome','#handPreview',

@@ -94,6 +94,10 @@
 #packList [data-enabled=false]>strong{color:var(--muted)}
 #packsPage .swatch{display:inline-block;color:#081c20;padding:8px 12px;border-radius:8px}
 #packLanguage{margin-bottom:18px}
+#packsPage .packChecks{border-top:1px solid #67999144;margin-top:10px}
+#packsPage .packChecks label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:5px 0;line-height:1.55}
+#packsPage .packChecks select{min-height:42px;padding:4px 6px;color:var(--ink);background:var(--panel,#10272e);font-size:15px;border:1px solid #54827c;border-radius:9px}
+#packsPage .packChecks small{display:block;margin:9px 0}
 #packModel{width:min(92vw,720px)}
 #packModel canvas{width:100%;height:min(50dvh,475px);display:block;background:radial-gradient(ellipse,#52ab9739,transparent);touch-action:none}
 #packModel article{padding:20px;line-height:1.6}

@@ -1,14 +1,29 @@
 import {readFile,stat} from 'node:fs/promises'
 import {parsePack,limit,validatePack} from '../src/extensionPacks.js'
+import {checkReport,checks} from '../src/packReview.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
 
 const files=process.argv.slice(2)
 try{
+ const review=files[0]==='--review'
+ let report
+ if(review){
+   if(files.length!==3)throw Error('用法为 npm run pack:check -- --review 核对单.json 扩展包.json')
+   files.shift()
+   const path=files.shift()
+   if((await stat(path)).size>8192)throw Error('核对单超过 8 KiB')
+   report=JSON.parse(await readFile(path,'utf8'))
+ }
  const packs=files.length?await Promise.all(files.map(async path=>{
    if((await stat(path)).size>limit)throw Error('文件超出 512 KiB')
    return parsePack(await readFile(path,'utf-8'))
  })):samples.map(validatePack)
  for(const p of packs)console.log('%s　%s v%s　%s　%s',p.id,p.kind,p.version,p.license,p.title)
+ if(review){
+   const pending=await checkReport(packs[0],report)
+   console.log('核对单与文件一致。仅供本机参考，不能作为签核。')
+   for(const k of pending)console.log(report.items[k]==='issue'?'有疑问':'待核对',checks[k])
+ }
  console.log('格式与绑定通过。署名、来源、权利与内容需另行核对。')
 }catch(error){
  console.error(error.message);process.exitCode=1

@@ -1,5 +1,6 @@
 // Extension translators can change only enumerated navigation phrases.
 // Review badges, advice boundaries, author names and permissions stay fixed.
+export const lockedPhrases=['enable','disable','install','cancel','del','download','store','load','save','share','source','evidence','why']
 export const translationBase={
  curiosity:['好奇一问','Questions'],shuffle:['换一组','More'],localAI:['本机 AI','Local AI'],atlasQuestions:['图谱问答','Ask the atlas'],teacher:['AI 教师','AI tutor'],examples:['更多问题','Examples'],layers:['图层','Layers'],rhythm:['节律图例','Rhythm'],atlas:['中医人体图谱','TCM Atlas'],
  luQuestion:['肺经一路经过哪里？','Where does the Lung channel run?'],handQuestion:['手指是怎样连到手腕的？','How do fingers join the wrist?'],

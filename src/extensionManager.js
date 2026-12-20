@@ -1,4 +1,6 @@
 import {changePack,kinds,limit,parsePack,readPacks,storySteps,validatePack} from './extensionPacks.js'
+import {packScope,choices,checks,checklist} from './packReview.js'
+import {translationBase,lockedPhrases} from './phrases.js'
 import {refreshExtensions} from './languages.js'
 import {openPackModel} from './packViewer.js'
 import {playPack} from './creator.js'
@@ -54,6 +56,7 @@ export function extensions({dialog,creator,play,locate}){
    }
    function details(p,pack){
      const d=pack.data
+     add(p,'p','生效范围　'+packScope[pack.kind][0])
      if(pack.kind==='story')storySteps(pack).forEach((s,i)=>{
        add(p,'p',(i+1)+' · '+title(s)+' · '+s.seconds+' 秒　'+(d.scenes[i].note||''))
      })
@@ -69,8 +72,33 @@ export function extensions({dialog,creator,play,locate}){
      if(pack.kind==='locale'){
        add(p,'p',d.language+' · '+Object.keys(d.strings).length+' 条译文')
        const disclosure=add(p,'details');add(disclosure,'summary','核对译文')
-       for(const [id,text] of Object.entries(d.strings))add(disclosure,'p',id+'　'+text)
+       for(const [id,text] of Object.entries(d.strings))add(disclosure,'p',translationBase[id][0]+' → '+text+(lockedPhrases.includes(id)?'（受保护，不生效）':''))
      }
+   }
+   function review(host,pack){
+     const panel=add(host,'details')
+     panel.className='packChecks'
+     add(panel,'summary','逐项核对并导出记录')
+     add(panel,'p',packScope[pack.kind][1])
+     const fields=[]
+     for(const [key,hint] of Object.entries(checks)){
+       const row=add(panel,'label')
+       add(row,'span',hint)
+       const select=add(row,'select')
+       select.dataset.check=key
+       for(const [id,text] of Object.entries(choices))add(select,'option',text).value=id
+       fields.push([key,select])
+     }
+     const state=add(panel,'small')
+     function refresh(){
+       const count=value=>fields.filter(([,s])=>s.value===value).length
+       state.textContent='已核对 '+count('checked')+' / '+fields.length+'　有疑问 '+count('issue')+'。仅限本次查看。导出含包编号、类型、版本、内容摘要与选项，不作为专业签核。'
+     }
+     panel.onchange=refresh;refresh()
+     add(panel,'button','导出核对单',guard(async()=>{
+       const report=await checklist(pack,Object.fromEntries(fields.map(([k,s])=>[k,s.value])))
+       if(panel.isConnected)downloadText(pack.id+'-v'+pack.version+'-review.json',JSON.stringify(report,null,2))
+     })).dataset.packAction='report'
    }
    function save(pack){downloadText(pack.id+'.json',JSON.stringify(pack,null,2))}
    function modify(action,p){
@@ -84,6 +112,7 @@ export function extensions({dialog,creator,play,locate}){
      inspect.replaceChildren()
      const panel=row(inspect,pack)
      details(panel,pack)
+     review(panel,pack)
      const buttons=add(panel,'div')
      buttons.className='makerTools'
      add(buttons,'button','安装到本机',guard(()=>modify('install',pack))).id='installPack'
@@ -100,6 +129,7 @@ export function extensions({dialog,creator,play,locate}){
      for(const {pack,enabled} of items){
        const el=row(list,pack)
        const more=add(el,'details');add(more,'summary','内容详情');details(more,pack)
+       review(el,pack)
        const actions=add(el,'div')
        actions.className='makerTools'
        el.dataset.enabled=String(enabled)
