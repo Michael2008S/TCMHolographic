@@ -16,10 +16,12 @@ for(const [phone,viewport] of [[true,{width:390,height:664}],[true,{width:320,he
  await p.mouse.up()
  await p.mouse.wheel(0,-90)
  await wait(460)
- const frame=()=>p.screenshot({clip:{x:x+w*.2,y:y+h*.22,width:w*.6,height:h*.39}})
- await shot('handBefore'+viewport.width)
+ // Compare the same area of the full screenshots kept as evidence.
+ // A clipped screenshot can rerasterize gradients and shift pixel values.
+ const left=Math.floor(x+w*.2),top=Math.floor(y+h*.22)
+ const area={x:left,y:top,width:Math.ceil(x+w*.8)-left,height:Math.ceil(y+h*.61)-top}
+ const before=await shot('handBefore'+viewport.width)
  const start=await p.locator(root+'#art').boundingBox()
- const before=await frame()
  await tap(root+'#saveHand')
  assert.match(await p.innerText(root+'#handSaved'),/已保存/)
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.library.v1.visits')).saved[0].scene.exhibit)
@@ -32,9 +34,9 @@ for(const [phone,viewport] of [[true,{width:390,height:664}],[true,{width:320,he
  assert.equal(await p.inputValue(root+'#bar'),'24.5')
  assert.equal(await p.innerText(root+'#start'),'继续演示')
  assert.equal(await p.getAttribute(root+'#voice','aria-pressed'),'false')
- const diff=await comparePixels(p,before,await frame())
+ const after=await shot('handRestored'+viewport.width)
+ const diff=await comparePixels(p,before,after,area)
  console.log('手部短片重载像素差',diff)
- await shot('handRestored'+viewport.width)
  assert(diff.changed<w*h*.002)
  assert.deepEqual(await p.locator(root+'#art').boundingBox(),start)
  const overlaps=await p.locator(root+'main').evaluate(m=>{
