@@ -18,6 +18,6 @@ const html=(await readFile('.work/web/index.html','utf8'))
  .replace('<button id="models"','<button class="utility" id="installAtlas">安装</button><button id="models"')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
 await writeFile(dir+'index.html',html)
-const files=['index.html','app.webmanifest',...icons.map(i=>i.src)]
+const files=['index.html','review-progress.json','app.webmanifest',...icons.map(i=>i.src)]
 await writeWorker(dir,files)
 console.log('已生成 '+dir)

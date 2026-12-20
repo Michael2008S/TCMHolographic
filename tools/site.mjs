@@ -1,3 +1,6 @@
+import {progressPage} from './progress-page.mjs'
+import {buildInfo} from './build-info.mjs'
+import pkg from '../package.json' with {type:'json'}
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {writeWorker} from './web-assets.mjs'
 import {siteAnalytics} from './site-analytics.mjs'
@@ -9,6 +12,10 @@ const write=(f,x)=>writeFile(out+f,x)
 const assets=['icon-192.png','icon-512.png','app.webmanifest']
 for(const f of assets)await copyFile('release/pwa/'+f,out+f)
 await copyFile('cover.jpg',out+'cover.jpg')
+const atlas=await read('release/pwa/index.html')
+const progress=progressPage(JSON.parse(await read('release/pwa/review-progress.json')),buildInfo(atlas,pkg.version))
+await write('review-progress.json',JSON.stringify(progress.data,null,2)+'\n')
+await write('progress.html',progress.html)
 const panel=(await read('src/install.html'))
 const head='<meta name="description" content="观络 · 旋转三维人体，跟随经脉走向，探索中医图谱。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png">'
 const styles=`<style>
@@ -34,17 +41,17 @@ const home=(await read('dist/hand-tour.html'))
  .replace('正在载入</button></section>','正在载入</button><a class="enter" href="./atlas.html">探索完整图谱</a></div></section>')
  .replace('拖动旋转 · 点击复位','单指旋转 · 双指缩放 · 复位')
  .replace('概念预览','待审预览')
- .replace('<button id="close">','<p>仅供科普，未经医学与空间定位复核。请勿输入个人病情或据此诊疗。</p><p><a href="./credits.txt">素材与许可</a> · <a href="https://github.com/Michael2008S/TCMHolographic">开源项目</a></p><button id="close">')
+ .replace('<button id="close">','<p>仅供科普，未经医学与空间定位复核。请勿输入个人病情或据此诊疗。</p><p><a href="./progress.html">复核进度</a> · <a href="./credits.txt">素材与许可</a> · <a href="https://github.com/Michael2008S/TCMHolographic">开源项目</a></p><button id="close">')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
 if(!home.includes('class="enter"')||!home.includes('id="installation"'))throw Error('首页模板改变')
 await write('index.html',withAnalytics(home))
-await write('atlas.html',withAnalytics((await read('release/pwa/index.html'))))
+await write('atlas.html',withAnalytics(atlas))
 // Plain-text credits are cached offline. Relative links from the source
 // repository would point to absent pages on the public site.
 const notices=(await read('THIRD_PARTY_NOTICES.md')).replace(/\[([^\]]+)\]\(\.\/([^)]+)\)/g,
  (_,title,file)=>file==='LICENSE'?title+'（许可全文见下方）':title+'（见配套源码中的 '+file+'）')
 await write('credits.txt',[await read('NOTICE'),notices,await read('LICENSE'),await read('node_modules/three/LICENSE')].join('\n\n'))
-const files=['index.html','atlas.html','credits.txt',...assets]
+const files=['index.html','atlas.html','credits.txt','progress.html','review-progress.json',...assets]
 if(process.env.GUANLUO_GA4_ID?.trim()){
  await write('ga.html','<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>观络访问统计</title><body></body>')
  files.push('ga.html')

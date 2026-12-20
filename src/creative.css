@@ -137,3 +137,11 @@
 
 #creatorPage .makerLanguage{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:5px 12px}
 #creatorPage .makerLanguage select{max-width:100%}
+
+.publicCounts{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.publicCounts table{width:100%;border-spacing:0;font-size:clamp(12px,3.3vw,15px)}
+.publicCounts :is(th,td){padding:8px 3px;border-bottom:1px solid #78999555;line-height:1.4;text-align:right}
+.publicCounts th:first-child,.publicCounts caption{text-align:left}
+.publicCounts .progressBuild,.publicCounts caption,.publicCounts code{font-size:12px;color:var(--muted)}
+.publicCounts strong{font-size:19px;color:var(--amber)}
+#reviewProgress button{padding:8px 12px;color:var(--jade);border:1px solid #59867f;border-radius:12px;min-height:42px}

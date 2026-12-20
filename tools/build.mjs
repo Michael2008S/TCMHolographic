@@ -1,3 +1,4 @@
+import {publicProgress} from '../src/reviewProgress.js'
 import {adaptiveColors} from './ink-palette.mjs'
 import {build} from 'esbuild'
 import {checkedCatalog} from './themes.mjs'
@@ -17,7 +18,8 @@ const plugins=item?[{name:'theme-draft',setup(plugin){
 }}]:[]
 const {reviewSnapshot,publicIndex}=await import('./review-snapshot.mjs')
 const report=formal?(await import('./review-status.mjs')).report:await reviewSnapshot()
-const define={__PUBLIC_REVIEW__:JSON.stringify(item?null:publicIndex(report))}
+const publicReview=item?null:publicIndex(report)
+const define={__PUBLIC_REVIEW__:JSON.stringify(publicReview)}
 const read=p=>readFile(p,'utf8')
 for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin'],['za-wrist','za-wrist.bin'],['hand-muscles','hand-muscles.bin'],['za-lobes','za-lobes.bin'],['paths','lung-meridian.glb']]){
  const {sha256}=JSON.parse(await read('data/'+description+'.json'))
@@ -42,6 +44,7 @@ if(process.argv.includes('--web')){
  await writeChunks('release/pwa/',chunks)
  await mkdir('.work/web',{recursive:true})
  await writeFile('.work/web/index.html',online)
+ await writeFile('release/pwa/review-progress.json',JSON.stringify(publicProgress(publicReview,version,id),null,2)+'\n')
  const first=Buffer.byteLength(online)+chunks.get(manifest.model.file).length+chunks.get(manifest.regions[0].file).length
  console.log('在线图谱首屏与三维模型合计 '+(first/1048576).toFixed(2)+' MiB，其他 '+(chunks.size-2)+' 个区域按需载入')
 }

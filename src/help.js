@@ -1,3 +1,7 @@
+import {review} from './reviewPanel.js'
+import {publicProgress,progressMarkup} from './reviewProgress.js'
+import {activeLanguage} from './studyLanguages.js'
+import {downloadText} from './storySheet.js'
 import {zaNotice} from './zaParts.js'
 import {themes} from './themes.js'
 const start=themes.find(t=>t.id==='lung-two-fingers')
@@ -29,6 +33,7 @@ const content=`<section id="manual">
  <h3>选一个主题</h3>
  <div class="guideTopics">${topics}</div>
  <h3>使用与设置</h3>
+ <details id="reviewProgress" hidden><summary></summary><div></div><button type="button" id="progressFile"></button></details>
  <details id="guideFlash"><summary>提问会联网吗？</summary>
    <p id="guideChatState" class="chatMode" role="status"></p>
    <p id="guideChatInfo"></p>
@@ -75,6 +80,18 @@ const content=`<section id="manual">
 export function openGuide({chat,dialog,version,play,visit,observation,packs}){
  dialog('使用观络',version+content)
  const panel=document.getElementById('manual')
+ const section=panel.querySelector('#reviewProgress')
+ if(review){
+   const stamp=key=>document.querySelector('meta[name="guanluo-'+key+'"]').content
+   const data=publicProgress(review,stamp('version'),stamp('build'))
+   const language=activeLanguage(),en=language==='en',tw=language==='zh-Hant'
+   section.hidden=false
+   section.querySelector('summary').textContent=en?'Review progress for this build':tw?'本版複核進度':'本版复核进度'
+   section.querySelector('div').innerHTML=progressMarkup(data,language)
+   const download=section.querySelector('#progressFile')
+   download.textContent=en?'Save counts · JSON':tw?'儲存統計 · JSON':'保存统计 · JSON'
+   download.onclick=()=>downloadText('guanluo-'+data.version+'-'+data.build+'-progress.json',JSON.stringify(data,null,2)+'\n')
+ }
  const update=()=>{
    const info=chat.status(),state=panel.querySelector('#guideChatState')
    state.dataset.mode=info.mode

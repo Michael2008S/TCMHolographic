@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
-const mime={'index.html':'text/html; charset=utf-8','app.webmanifest':'application/manifest+json','sw.js':'text/javascript','icon-192.png':'image/png','icon-512.png':'image/png'}
+const mime={'review-progress.json':'application/json','index.html':'text/html; charset=utf-8','app.webmanifest':'application/manifest+json','sw.js':'text/javascript','icon-192.png':'image/png','icon-512.png':'image/png'}
 export function serve(root,port=4196){
  const server=createServer(async(req,res)=>{
   const file=req.url.split('?')[0].slice(1)||'index.html'

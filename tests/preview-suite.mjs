@@ -11,7 +11,7 @@ const groups={
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
- v40:['lobeFit','surfaceAudit','footStudy','channelLessons','studyLanguages','findDetails','shotLanguages','sceneLanguages','dictationLanguage','creatorClip','creatorLanguages'],
+ v40:['lobeFit','surfaceAudit','footStudy','channelLessons','studyLanguages','findDetails','shotLanguages','sceneLanguages','dictationLanguage','creatorClip','creatorLanguages','reviewProgress'],
  v39:['publicQuestions','frameDialogue','frameShots','detailProgress','revisit'],
  v381:['frameShare','framePoster'],
  v38:['wristExtra','handMuscles','muscleGroups','lungLobes','studyBreath','valveCycle','qiDirections','qiComparison','reviewWork','reviewDiff','edition','editionViewer'],
@@ -36,7 +36,7 @@ await mkdir('.work/next',{recursive:true})
 
 async function siteServer(){
  const type={'index.html':'text/html','atlas.html':'text/html','icon-192.png':'image/png','icon-512.png':'image/png',
-   'app.webmanifest':'application/manifest+json','sw.js':'text/javascript','credits.txt':'text/plain'}
+   'app.webmanifest':'application/manifest+json','sw.js':'text/javascript','credits.txt':'text/plain','progress.html':'text/html','review-progress.json':'application/json'}
  const html=await readFile('release/site/atlas.html','utf8')
  if(buildInfo(html,version).id!==id)throw Error('请先运行 npm run build:site，使站点和页面版本一致')
  const server=createServer(async(req,res)=>{
