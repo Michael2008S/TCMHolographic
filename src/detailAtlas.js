@@ -1,3 +1,4 @@
+import {appendFoot} from './footStudy.js'
 import {valveHint,heartSource} from './valveCycle.js'
 import {appendLobes,lobes,lungLimit} from './lungLobes.js'
 import {appendMuscles,classifyMuscles} from './handMuscles.js'
@@ -5,13 +6,14 @@ import {appendWrist} from './zaParts.js'
 import {ranges} from './segments.js'
 import membership from '../data/pulmonary.json' with {type:'json'}
 
-// Select original index ranges only. Order is shared by the two wrists so
+// Select original index ranges only. Order is shared by the two sides so
 // changing side keeps the same named component, including in a saved visit.
 export const studies={
- wrist:{title:'手腕',ids:['hands','arms','palm','forearm','armFlow'],start:'手舟骨',hint:'原位观察只显示腕部附近。单独观察可看整块肌肉或整段血管。腕周神经与韧带仅选取部分结构。'},
+ wrist:{bilateral:true,title:'手腕',ids:['hands','arms','palm','forearm','armFlow'],start:'手舟骨',hint:'原位观察只显示腕部附近。单独观察可看整块肌肉或整段血管。腕周神经与韧带仅选取部分结构。'},
  cage:{title:'胸廓',ids:['ribs','spine','diaphragm'],start:'胸骨体',hint:'肋骨按人体左右侧编号。可旋转至背面观察胸椎，或从下方看膈肌。'},
  cardiac:{title:'心脏',ids:['heart'],start:'二尖瓣',hint:'心腔显示腔内空间。可选择瓣膜，按充盈、射血和等容阶段定格观察。'},
- pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'气道、血管按来源归组。整肺轮廓为估算。'+lungLimit}
+ pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'气道、血管按来源归组。整肺轮廓为估算。'+lungLimit},
+ ankle:{bilateral:true,title:'足踝',ids:['feet','sole','legs'],start:'距骨',hint:'原位对照足骨、足内肌和小腿骨局部。单独观察可看整块部件。模型只包含目录所列结构。'}
 }
 export const fingerSource={label:'约翰斯·霍普金斯医学中心 · 手的结构',url:'https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand'}
 const digits=[['thumb','拇指'],['index finger','食指'],['middle finger','中指'],['ring finger','无名指'],['little finger','小指']]
@@ -84,6 +86,8 @@ export function studyPieces(key,side='L'){
    pool.handMuscles=ranges('handMuscles')
    appendMuscles(list,add,prefix)
    classifyMuscles(list)
+ }else if(key==='ankle'){
+   appendFoot(list,add,side)
  }else if(key==='cage'){
    const mid=['Manubrium','Body of sternum','Xiphoid process']
    mid.forEach((n,i)=>add('ribs','胸骨与锁骨',['胸骨柄','胸骨体','剑突'][i],p=>p.name===n))
@@ -124,7 +128,7 @@ export function makeStudy(study,side,focus,solo=-1,family=false){
  if(family&&(solo>=0||!pieces[focus]?.family))throw Error('肌群与选中部件不符')
  return {study,pieces,...(family?{family:true}:{}),focus:focus??pieces.findIndex(p=>p.label===studies[study].start),solo,spread:0,animate:false}
 }
-export const studySide=(study,side)=>study==='wrist'?(side==='R'?'右':'左'):''
+export const studySide=(study,side)=>studies[study]?.bilateral?(side==='R'?'右':'左'):''
 export const studyLabel=(plate,side)=>studySide(plate.study,side)+plate.pieces[plate.focus].label
 export const studyZoom=52
 export function partHint(study,part){

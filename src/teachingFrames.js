@@ -17,7 +17,7 @@ export function frameGroup(s){
  if(['home','all'].includes(s.kind)&&s.layers?.xray?.symbol==='qi')return 'qi'
  const publicView=s.kind==='study'
  const plate=publicView?{study:s.id,focus:s.focus,solo:s.solo?s.focus:-1}:s.kind==='anatomy'?s.anatomy?.plate:null
- if(!plate?.study||plate.study==='wrist')return ''
+ if(!plate?.study||!['pulmonary','cage','cardiac'].includes(plate.study))return ''
  const side=publicView?s.side:s.anatomy.closeSide
  const pieces=studyPieces(plate.study,side)
  if(!pieces?.[plate.focus])return ''

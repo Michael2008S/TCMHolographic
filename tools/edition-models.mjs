@@ -14,8 +14,8 @@ import lobes from '../data/za-lobes.json' with {type:'json'}
 
 const sources=[['anatomy',base],['atlas',atlas],['hand-muscles',muscles],['za-wrist',wrist],['za-lobes',lobes]]
 const modelKeys=new Map()
-for(const study of Object.keys(studies))for(const side of study==='wrist'?['L','R']:['L']){
- const extra=study==='wrist'?'/'+side:''
+for(const study of Object.keys(studies))for(const side of studies[study].bilateral?['L','R']:['L']){
+ const extra=studies[study].bilateral?'/'+side:''
  for(const [i,piece] of studyPieces(study,side).entries()){
    modelKeys.set('mesh/'+study+'.'+i+extra,{piece,study,side,i})
  }
@@ -29,7 +29,7 @@ export const modelChoices=new Map([
 export const meshKeys=()=>[...modelKeys.keys()]
 const required=key=>{
  const {study,piece,side,i}=modelKeys.get(key)
- const refs=['parts/study-'+study+(study==='wrist'?'-'+side:'')]
+ const refs=['parts/study-'+study+(studies[study].bilateral?'-'+side:'')]
  if(study==='wrist'||study==='pulmonary')refs.push('parts/registration')
  if(study==='cardiac'&&piece.group==='瓣膜')refs.push('motion/valves')
  if(study==='pulmonary'&&i>=22)refs.push('parts/lobe-fit')

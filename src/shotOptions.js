@@ -19,7 +19,7 @@ for(const {kind,id} of topicShots){
  register(kind,id)
  if(kind==='part')register('slice',id)
 }
-for(const {kind,id} of detailShots)register(kind,id,id.startsWith('wrist.')?['L','R']:[])
+for(const {kind,id} of detailShots)register(kind,id,/^(wrist|ankle)\./.test(id)?['L','R']:[])
 for(const id of relationShots.keys())for(const kind of ['relation','recap'])register(kind,id)
 for(const id of ['chest',...Object.values(channels).map(r=>r.organ).filter(Boolean)]){
  register('organ',id);register('slice',id)

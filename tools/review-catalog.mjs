@@ -133,7 +133,7 @@ export function reviewCatalog(record,digest){
    ['FJ1469 / FJ1469M','来源的左右拇短屈肌与同侧其余肌肉横坐标异号，拟合前按原标识做镜像并反转顶点绕序。'],
    ['FJ2041 / FJ2044','源坐标与同属 FMA8620 的分支明显分离，暂不绘制这两段。']
  ])
- for(const [id,study] of Object.entries(studies))for(const side of id==='wrist'?['L','R']:['L']){
+ for(const [id,study] of Object.entries(studies))for(const side of study.bilateral?['L','R']:['L']){
    const label=studySide(id,side)+study.title
    const pieces=studyPieces(id,side)
    const sources=[bp]
@@ -141,7 +141,7 @@ export function reviewCatalog(record,digest){
    const includesZa=zaStudy(id)||id==='pulmonary'
    if(includesZa)sources.push(ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url))
    for(const {source:s} of pieces)if(s&&!sources.some(r=>r.url===s.url))sources.push(ref(s.label,s.url))
-   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,includesZa?'spatial medical rights':'spatial medical',[],sources,true,
+   extra('parts/study-'+id+(study.bilateral?'-'+side:''),label+' · 精细观察',study.hint,includesZa||id==='ankle'?'spatial medical rights':'spatial medical',[],sources,true,
      pieces.map(p=>[p.group+' · '+p.label,[p.parent,p.lobe,p.family,(p.finger||p.hint)&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
  }
  for(const [id,c] of Object.entries(conditions)){

@@ -97,6 +97,18 @@ export function disassembly(scene,parts){
    }else if(family){
      bounds=new T.Box3()
      pieces.forEach((p,i)=>{if(p.family===piece.family)bounds.union(row.children[i].geometry.boundingBox)})
+   }else if(study==='ankle'&&!isolated){
+     // Start from actual foot bounds so switching sides or selecting a
+     // long shin bone never frames a knee in place of the foot.
+     const foot=new T.Box3()
+     pieces.forEach((p,i)=>{if(p.id==='feet')foot.union(row.children[i].geometry.boundingBox)})
+     const center=foot.getCenter(new T.Vector3())
+     const radius=foot.getSize(new T.Vector3()).length()*.61
+     if(piece.id==='legs')mid=onSurface(active,center)
+     if(piece.toe!=null&&piece.position)center.lerp(mid,.68)
+     const r=piece.position?radius*.58:radius
+     window3D=new T.Vector4(center.x,center.y,center.z,r)
+     bounds=new T.Box3().setFromCenterAndSize(center,new T.Vector3().setScalar(r*1.85))
    }else if(study==='wrist'&&!isolated){
      const carpus=new T.Box3()
      pieces.forEach((p,i)=>{if(p.group==='腕骨')carpus.union(row.children[i].geometry.boundingBox)})
@@ -124,6 +136,7 @@ export function disassembly(scene,parts){
        p.id==='wristExtra'?(p.group==='腕周神经'?(piece.id==='wristExtra'?.36:.22):p.group===piece.group?.26:.04):
        piece.group==='腕周神经'?(p.group==='腕骨'?.30:p.id==='armFlow'?.42:p.id==='forearm'?.03:.11):
        study==='wrist'?(p.finger&&p.finger===piece.finger?.64:p.group==='腕骨'?.62:p.id==='armFlow'?.68:p.id==='forearm'?.085:.24):
+       study==='ankle'?(piece.toe!=null&&p.toe===piece.toe?.71:p.group===piece.group?.46:p.id==='sole'?.11:.28):
        study==='pulmonary'?(p.id==='heart'||p.id==='diaphragm'?.16:p.parent===piece.parent?.53:.24):
        p.group===piece.group?.42:study==='cage'?.30:.18
      if(window3D)u.window3D.value.copy(window3D)

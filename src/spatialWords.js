@@ -20,6 +20,7 @@ export function spatialIntent(q,labels){
  if(/^(?:我|我们)?(?:当前|现在|刚才|刚刚)?(?:看到的|看见的|选中的|看的|正在看的|点的|点到的|在看|选了|点了|高亮的|金色的|亮起来的)(?:这块|这个|这里|这个结构|这个部位|这个器官|这部分)?(?:到底)?(?:是)?(?:啥|什么|哪里|哪儿|哪个|哪一块|哪块)(?:器官|结构|部位|骨头|穴位|部件)?$/.test(q))return {op:'describe'}
  if(/^(?:画面|屏幕)(?:里|中|上)?(?:选中|高亮|金色|发亮|亮起来)的(?:部件|结构|这个|这部分)?(?:是哪里|是什么|叫什么)$/.test(q))return {op:'describe'}
  if(/^(?:换到|切到|换成|看看|换|看)?(?:另一个手腕|另一只手|另一只手腕|对侧手腕|另一边的手腕)$/.test(q))return {op:'swap',wrist:true}
+ if(/^(?:换到|切到|换成|看看|换|看)?(?:另一只脚|另一只足|对侧足踝|另一侧足踝|另一边的脚)$/.test(q))return {op:'swap',ankle:true}
  const text=q.replace(/^(?:现在|目前|当前|此刻|接下来|然后)/,'').replace(/^(?:告诉我|我想知道|再说说|再看看|请说说|说说|请告诉我)/,'')
  const match=text.match(around)||text.match(location)
  if(!match)return null

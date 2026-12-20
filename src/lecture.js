@@ -66,18 +66,18 @@ function wristScript(target,n,state){
  const point=id=>({kind:'point',id,side})
  return [fork,{kind:'route',id:'LU',side},point('LU7'),point('LU10'),point('LU11')].slice(0,n-1).concat(fork)
 }
-function compareWrists(text,state){
+function compareSides(text,state){
  const words=text.split(/与|和|及|跟/)
  if(words.length!==2||!words.every(w=>/^(?:人体)?[左右]/.test(w)))return
  const parts=words.map(word=>detailTarget(word,state))
- if(parts.every(p=>p?.study==='wrist')&&parts[0].side!==parts[1].side)return parts
+ if(parts.every(p=>['wrist','ankle'].includes(p?.study)&&p.study===parts[0].study)&&parts[0].side!==parts[1].side)return parts
 }
 function plan(request,state){
  const {text,total,linked,specific,explicit}=request
  const timePage=!linked&&timeTarget(text,state)
  const detail=!linked&&detailTarget(text,state)
  const wrist=!linked&&wristLines(text)
- const paired=!linked&&compareWrists(text,state)
+ const paired=!linked&&compareSides(text,state)
  const motion=!linked&&motionScript(text,state,detail,total)
  const n=Math.min(6,Math.floor(total/5),motion?.length||6)
  if(motion)return timed(motion,n,total)

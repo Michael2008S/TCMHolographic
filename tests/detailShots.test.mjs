@@ -16,7 +16,7 @@ test('每一个局部部件的当前画面都可生成讲解，保留侧别、�
    assert.equal(plan.length,6)
    assert.equal(plan[0].id,s.id)
    assert.equal(plan[0].kind,s.kind)
-   if(study==='wrist')assert(plan.every(v=>v.side==='R'))
+   if(studies[study].bilateral)assert(plan.every(v=>v.side==='R'))
    assert.deepEqual(checkedLocalPlan(plan.map(shotKey),plan.map((s,index)=>({...s,index}))),plan)
    const share=describeShare({kind:'projection',plan:{steps:plan,index:0,t:.1}})
    assert.equal(shotKey(parseScene(share.hash).steps[0]),shotKey(plan[0]))

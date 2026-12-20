@@ -39,11 +39,11 @@ test('节气、季节和人生阶段只计当前站点，讲解、回顾和专�
 })
 test('原位与单看均按局部归区，双侧合并，独立结构和剖面不额外点亮全身',()=>{
  for(const [study,spec] of Object.entries(studies)){
-   const area=study==='wrist'?'hand':'chest'
+   const area=study==='wrist'?'hand':study==='ankle'?'foot':'chest'
    for(const [focus] of studyPieces(study).entries()){
-     for(const side of study==='wrist'?['L','R']:['L']){
+     for(const side of spec.bilateral?['L','R']:['L']){
        for(const kind of ['detail','solo']){
-         const step={kind,id:study+'.'+focus,...(study==='wrist'?{side}:{})}
+         const step={kind,id:study+'.'+focus,...(spec.bilateral?{side}:{})}
          const direct=page(spec.ids,null,{study,focus,solo:kind==='solo'?focus:-1},side)
          assert.deepEqual([...marks(plan([step])).areas],[area])
          assert.deepEqual([...marks(direct).areas],[area])

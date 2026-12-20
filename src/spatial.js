@@ -103,7 +103,7 @@ function detailSamples(plate,meshes,options){
    if(i===focus)origin=points
    else others.push({label:part.label,points,hidden:solo>=0,action:{type:'detail',study,focus:i}})
  }
- return {origin,others,reach:study==='wrist'?.04:study==='cardiac'?.055:.115}
+ return {origin,others,reach:study==='ankle'?.05:study==='wrist'?.04:study==='cardiac'?.055:.115}
 }
 
 function anatomySamples(state,subject,meshes,options,solo){

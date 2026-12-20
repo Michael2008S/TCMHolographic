@@ -120,6 +120,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
    return say('已聚焦'+entry.label+'。可以转动人体，也可以继续问它旁边有什么。',anatomySource,['它旁边是什么','看看它的剖面'],select([entry.id]),entry.channel)
  }
  if(!s)return unclear()
+ if(intent.ankle&&s.anatomy?.plate?.study!=='ankle'&&limbFor(s.anatomy?.selected||[])!=='foot')return say('请先在人体解剖里打开足踝或足部。')
  if(intent.wrist&&s.anatomy?.plate?.study!=='wrist'&&limbFor(s.anatomy?.selected||[])!=='hand')return say('请先在人体解剖里打开手腕或手部。')
  if(intent.op==='orientation'){
    const {eye,target}=s.camera
@@ -222,7 +223,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
    const source='本机精细观察 · '+(item.parent||item.items[0].fma)+'。来源位置待复核。'
    if(intent.id&&intent.id!==item.id)return say('当前选中'+name+'。请点选要比较的部件后再问。',source)
    if(['direction','near'].includes(intent.op))return spatialAnswer({intent,state:s,name,query:spatial})
-   if(intent.op==='swap'&&study==='wrist'){
+   if(intent.op==='swap'&&studySide(study,a.closeSide)){
      const side=a.closeSide==='R'?'L':'R'
      return say('已切换到'+studySide(study,side)+item.label+'。',anatomySource,['回到刚才'],{type:'detail',study,focus,side})
    }
@@ -231,7 +232,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
    if(intent.op==='related')return say('尚无针对'+name+'这一部件的独立经脉关系。',classSource)
    if(intent.op==='step')return say('请先在经脉上选择穴名。')
    const reading=frameReading(s,true)
-   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe||item.group==='瓣膜'?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':'')+(reading?' '+reading.text:''),source,['它旁边有什么','屏幕左边是什么',study==='wrist'?'看看另一侧':'镜头状态'])
+   return say('当前'+(solo>=0?'单独显示':'金色标出')+name+'，属于'+(plate.family?item.family:item.group)+'。'+(item.id==='lungs'?'肺轮廓为估算外形。':item.lobe||item.group==='瓣膜'?item.hint:'')+(solo<0?'周围半透明结构用于原位对照。':'')+(reading?' '+reading.text:''),source,['它旁边有什么','屏幕左边是什么',studySide(study,a.closeSide)?'看看另一侧':'镜头状态'])
  }
  if(plate){
    const part=plate.solo>=0?(ids.length===1?segments(ids[0])[plate.solo]:entries.get(ids[plate.solo])):null

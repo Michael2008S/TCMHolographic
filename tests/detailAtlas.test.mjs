@@ -76,7 +76,7 @@ test('胸廓和心肺按独立源范围选取，所有肺部分支有唯一归�
  }
  const {rows}=reviewCatalog({},'audit')
  const extra=rows.filter(r=>r.key.startsWith('parts/study-'))
- assert.equal(extra.length,5)
+ assert.equal(extra.length,7)
  assert(extra.every(r=>!r.ready&&r.details.length>0&&r.sources.length))
 })
 test('收藏只保存精细观察索引并校验图层、部件和侧别',()=>{
@@ -91,4 +91,25 @@ test('收藏只保存精细观察索引并校验图层、部件和侧别',()=>{
  for(const patch of [{study:'__proto__'},{study:'pulmonary'},{focus:72},{solo:3},{focus:1.5}]){
    assert.throws(()=>cleanVisit({...scene,anatomy:{...anatomy,plate:{...plate,...patch}}}))
  }
+})
+
+test('足踝按双侧源名称和网格坐标复核，趾骨无复制，覆盖全部足骨与足内肌',()=>{
+ const sources=Object.fromEntries(studies.ankle.ids.map(id=>[id,geometry(id,packed)]))
+ const seen=new Set()
+ const parts=['L','R'].map(side=>studyPieces('ankle',side))
+ assert.deepEqual(parts[0].map(p=>p.label),parts[1].map(p=>p.label))
+ for(const [right,items] of parts.entries()){
+   assert.deepEqual(studies.ankle.ids.map(id=>items.filter(p=>p.id===id).length),[26,14,2])
+   assert.deepEqual([0,1,2,3,4].map(i=>items.filter(p=>p.position&&p.toe===i).length),[2,3,3,3,3])
+   for(const p of items){
+     assert.equal(p.items.length,1)
+     const [ref]=p.items
+     assert.match(ref.name,right?/right/i:/left/i)
+     assert(!seen.has(ref.source))
+     seen.add(ref.source)
+     const box=componentGeometry(sources[p.id],p.items).boundingBox
+     assert(right?box.max.x<0:box.min.x>0)
+   }
+ }
+ for(const id of ['feet','sole'])for(const p of ranges(id))assert(seen.has(p.source))
 })

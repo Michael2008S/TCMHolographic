@@ -30,7 +30,8 @@ const versions=[
 const added=['study/wrist/R/54/1','study/wrist/R/34/2','study/pulmonary/L/25/0','image/qi'].map(key=>'#scene/1/'+key)
 const frozen=['study/pulmonary/L/25/0~hold.inhale','study/cardiac/L/4/1~hold.eject','image/qi~hold.out'].map(key=>'#scene/1/'+key)
 const motions=['qi.out','pulmonary.25.inhale','cardiac.4.eject'].map(id=>'#scene/1/shot/frame/'+id+'/auto/500')
-const checks=[...examples,...added,...frozen,...motions]
+const feet=['study/ankle/R/1/1','shot/detail/ankle.0/R/500'].map(key=>'#scene/1/'+key)
+const checks=[...examples,...added,...frozen,...motions,...feet]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
@@ -80,7 +81,7 @@ async function check(receiver,hash,index){
  const v39=build.version==='3.9.0-preview.1'
  const v381=build.version==='3.8.1-preview.1'
  const v38=build.version==='3.8.0-preview.1'
- const target=legacy||old&&!v39&&!v38&&motions.includes(hash)||old&&!v39&&!v381&&!v38&&(added.includes(hash)||frozen.includes(hash))?compatible(hash):
+ const target=legacy||old&&feet.includes(hash)||old&&!v39&&!v38&&motions.includes(hash)||old&&!v39&&!v381&&!v38&&(added.includes(hash)||frozen.includes(hash))?compatible(hash):
    v38?new URL(shareTarget(hash,receiverPolicy('','v38')).url).hash:exact(hash)
  const scene=parse(target)
  assert(scene&&scene.kind!=='home',hash+' → '+target)
@@ -103,10 +104,10 @@ async function check(receiver,hash,index){
      assert.match(await page.textContent('#content'),/右侧/)
    }else if(scene.kind==='parts'){
      assert.equal(scene.side,'R')
-     assert.match(await page.innerText('#headline'),/手骨/)
+     assert.match(await page.innerText('#headline'),feet.includes(hash)?/足骨/:/手骨/)
      assert.match(await page.textContent('#changeSide'),/右侧/)
    }else if(scene.kind==='study'){
-     const text=scene.id==='cardiac'?'二尖瓣':scene.id==='pulmonary'?scene.focus===25?'左肺上叶':'左肺估算轮廓':scene.focus===54?'右正中神经':'右拇短展肌'
+     const text=scene.id==='ankle'?'右跟骨':scene.id==='cardiac'?'二尖瓣':scene.id==='pulmonary'?scene.focus===25?'左肺上叶':'左肺估算轮廓':scene.focus===54?'右正中神经':'右拇短展肌'
      await page.waitForFunction(title=>document.querySelector('#headline')?.textContent===title,text)
      if(scene.family)assert.equal(await page.locator('[data-detail]').count(),3)
      assert.equal(await page.getAttribute('#studySolo','aria-pressed'),String(scene.solo))

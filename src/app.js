@@ -396,6 +396,7 @@ function paintAnatomy(){
     $('closeViews').hidden=true
     $('plateBtn').onclick=()=>{
       if(p.previous)return restoreVisit(p.previous)
+      if(p.study==='ankle')return dissect(['feet','sole'],'foot',layers.closeSide)
       if(p.study==='wrist')return dissect(['hands','palm'],'hand',layers.closeSide)
       dissect(layers.selected)
     }

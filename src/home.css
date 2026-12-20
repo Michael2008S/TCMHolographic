@@ -701,7 +701,7 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
  #projection.firstWalk,#projection:is([data-shot="fork"],[data-shot="detail"],[data-shot="solo"],[data-shot="relation"],[data-shot="recap"]){left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
 }
 
-.studyTabs{display:flex;align-items:center;gap:4px;margin:4px 0 12px;padding:4px 5px;border:1px solid #35585a;border-radius:13px;background:#0e262d;color:#b99f76}
+.studyTabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 12px;padding:4px 5px;border:1px solid #35585a;border-radius:13px;background:#0e262d;color:#b99f76}
 .studyTabs b{font-size:12px;font-weight:500;color:#e3c28e;margin:0 4px}
 .studyTabs button{font-size:13px;color:#b3e4dd;min-height:41px;flex:1;border-radius:9px;white-space:nowrap;padding:0 5px}
 .studyTabs button:is([aria-pressed=true],:hover){color:#ffe0a4;background:#423629}

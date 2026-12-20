@@ -1,3 +1,4 @@
+import {studySide} from './detailAtlas.js'
 import {qiSource} from './qiDirections.js'
 import {valveSource,heartSource} from './valveCycle.js'
 import {breathingSource} from './studyMotion.js'
@@ -63,7 +64,7 @@ export function sceneBasis({action,key,route,point,selected=[],topic,minute,read
    }
    if(study?.id==='pulmonary')add('parts/lobe-fit','肺叶与分支配准')
    if(study&&(zaStudy(study.id)||study.id==='pulmonary'))sources.push(zaRef,zaTerms)
-   if(study)add('parts/study-'+study.id+(study.id==='wrist'?'-'+study.side:''),'局部配准')
+   if(study)add('parts/study-'+study.id+(studySide(study.id,study.side)?'-'+study.side:''),'局部配准')
    for(const id of selected)add('organ/'+id,catalog.find(c=>c[0]===id)?.[1]||id)
    ref('现代解剖','解剖部件来自独立模型，缩放、分层与切缘属于展示设计。请在下方核对模型来源。')
  }else if(action==='route'){

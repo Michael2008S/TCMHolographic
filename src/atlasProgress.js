@@ -48,7 +48,7 @@ export function cleanArchive(raw){
 }
 // Highlight only one definite region. A study's solo index is a component
 // number within the study, not an index into the list of model resources.
-const studyRegion=study=>({wrist:'hand',cage:'chest',pulmonary:'chest',cardiac:'chest'})[study]
+const studyRegion=study=>({wrist:'hand',ankle:'foot',cage:'chest',pulmonary:'chest',cardiac:'chest'})[study]
 function region(parts){
  const groups=new Set(parts.map(id=>areasByPart.get(id)))
  return groups.size===1?areasByPart.get(parts[0]):null

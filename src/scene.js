@@ -179,7 +179,15 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     tween.rear=rear
   }
   function showAnatomy(){
-    if(plateBox)return frameBox(plateBox)
+    if(plateBox){
+      frameBox(plateBox)
+      const p=layers.plate
+      if(p?.study==='ankle'&&p.solo<0){
+        tween.pitch=p.pieces[p.focus].id==='sole'?-.94:.96
+        tween.theta=(layers.closeSide==='L'?1:-1)*.28
+      }
+      return
+    }
     const detail={chest:[.423,.41,.4],abdomen:[.187,.425,.415],face:[.704,.245,.29]}[layers.closeup]
     if(detail){
       const [y,width,height]=detail

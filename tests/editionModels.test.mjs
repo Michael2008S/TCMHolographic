@@ -16,7 +16,7 @@ test('独立模型与网页版逐顶点逐面相符，无相邻模型数据或�
  const {manifest,chunks}=await splitGeometry()
  const store=await openChunks(manifest,async({file})=>gunzipSync(chunks.get(file)))
  const extract=extractModels(),keys=meshKeys()
- assert.equal(keys.length,231)
+ assert.equal(keys.length,315)
  for(const key of keys){
    const [,id,side='L']=key.split('/')
    const [study,focus]=id.split('.')

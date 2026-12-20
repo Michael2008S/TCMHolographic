@@ -18,7 +18,7 @@ export function studyPanel({plate,closeSide}){
    groups.get(p.group).push('<button class="tissue" data-detail="'+i+'" aria-pressed="'+(focus===i)+'"><i style="background:'+color+'"></i>'+p.label+'</button>')
  }
  const title=studyLabel(plate,closeSide)
- const side=key==='wrist'?'<button id="studySide">换到'+(closeSide==='R'?'左':'右')+'腕</button>':''
+ const side=study.bilateral?'<button id="studySide">换到'+(closeSide==='R'?'左':'右')+(key==='ankle'?'足':'腕')+'</button>':''
  const items=piece.items.map(i=>'<p>'+i.source+' · '+i.fma+'<br>'+i.name+'</p>').join('')
  const count=piece.items.reduce((n,i)=>n+i.count/3,0)
  const text='<section class="platePanel studyPanel">'+studyTabs(key)+
@@ -64,7 +64,7 @@ export function studyCallout(stage){
    path.removeAttribute('d')
    bar.hidden=!plate?.study||!point||document.body.classList.contains('projecting')
    if(!bar.hidden){
-     bar.children[1].hidden=plate.study!=='wrist'
+     bar.children[1].hidden=!studies[plate.study].bilateral
      const button=bar.children[2],text=plate.solo<0?'单独看':'回原位'
      if(button.textContent!==text)button.textContent=text
      if(bar.offsetHeight)avoid.push([bar.offsetLeft,bar.offsetTop,bar.offsetLeft+bar.offsetWidth,bar.offsetTop+bar.offsetHeight])
