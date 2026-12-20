@@ -1,3 +1,5 @@
+import {pointConnection} from './relationPath.js'
+import {wristPlan} from './wristShot.js'
 import {pointCourse,pointPlan} from './pointLessons.js'
 import {channelLesson,channelPlan,channelChoices} from './channelLessons.js'
 import {heldLesson} from './heldLesson.js'
@@ -65,9 +67,7 @@ function script({kind,id,route,side}){
 }
 function wristScript(target,n,state){
  const side=target.side||(state?.path?.id==='LU'&&state.path.side)||state?.anatomy?.closeSide||'L'
- const fork={kind:'fork',id:'LU',side}
- const point=id=>({kind:'point',id,side})
- return [fork,{kind:'route',id:'LU',side},point('LU7'),point('LU10'),point('LU11')].slice(0,n-1).concat(fork)
+ return wristPlan(side,n)
 }
 function compareSides(text,state){
  const words=text.split(/与|和|及|跟/)
@@ -82,6 +82,8 @@ function plan(request,state){
    const n=Math.min(6,Math.floor(total/5))
    return timed(pointPlan(point.item,point.first,point.side,n),n,total)
  }
+ const path=pointConnection(request,t=>subject(t,state),Math.min(6,Math.floor(total/5)))
+ if(path)return timed(path,path.length,total)
  const channel=channelLesson(request)
  if(channel){
    const steps=channelPlan(channel.item,channel.first)

@@ -79,7 +79,10 @@ function englishShot(s){
        'This is a catalogue relationship. The location on the model is an illustration pending review.'],
      note:'Point membership · Model position pending review'}
  }
- if(course)return englishChain(course)
+ if(course){
+   const copy=englishChain(course)
+   return {...copy,title:place+copy.title}
+ }
  if(pair){
    const {from,to,relation}=pair.edge
    const a=concept(from),b=concept(to),review=kind==='recap'

@@ -8,7 +8,7 @@ import {reviewCatalog} from '../tools/review-catalog.mjs'
 
 test('所有镜头与剖面视角的双语讲稿沿用原始时间轴、编号和待审材料',()=>{
  const list=availableShots()
- assert.equal(list.length,3258)
+ assert.equal(list.length,3282)
  const byID=new Map(reviewCatalog({},'test').rows.map(row=>[row.key,row]))
  for(const shot of list){
    const variants=shot.kind==='slice'?['x','y','z'].map(axis=>({...shot,axis})):['part','organ'].includes(shot.kind)?['front','side','rear'].map(view=>({...shot,view})):[shot]

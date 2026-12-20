@@ -78,14 +78,14 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const chain=step&&channelFor(step)
  const hands=!!step?.hands
  const point=chain?.point&&['route',chain.channel,chain.point,step.side||nodes.get(chain.point).action[3]].join('/')
- const graph=point||chain&&publicPart({kind:'network',root:chain.from,end:chain.to,mode:'2d',side:'L'})
+ const graph=point||chain&&publicPart({kind:'network',root:chain.from,end:chain.to,mode:'2d',side:step.side||'L'})
  const backup=graph||foot||legacy(scene)
  const motion=frameShot(step)
  const v38=graph||foot||motion&&(motion.study?['study',motion.study,'L',motion.focus,+!!motion.solo].join('/'):'image/qi')
  // The old three-shot tour is fixed to the left wrist. Never mirror a
  // right wrist just to keep the bones. Drop that layer and say so instead.
  const wrist=hands&&(step.side==='R'?'shot/fork/LU/R/'+Math.round(scene.t*1000):'show/lung-two-fingers/2/'+Math.round(scene.t*1000)+'/hands')
- const v40=motion?.solo?v38+'~hold.'+motion.frame.id:point||wrist
+ const v40=motion?.solo?v38+'~hold.'+motion.frame.id:chain&&step.side?graph:point||wrist
  const withoutFrame=!!((scene.frame||motion)&&(policy.compat||policy.v38))
  const alternate=policy.v40?v40:policy.compat?backup:policy.v38?v38||wrist:null
  const target=alternate?prefix+alternate:withoutFrame?hash.split('~')[0]:hash
@@ -93,7 +93,7 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
  const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
- const minimum=point?'4.2':v40?'4.1':chain||foot?'4.0':motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
+ const minimum=point||chain&&step.side?'4.2':v40?'4.1':chain||foot?'4.0':motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
  let caption=backup||scene.frame?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
  if(reduced){
    if(point)caption='仅打开'+dest.label+' · 省略归属讲解和进度'

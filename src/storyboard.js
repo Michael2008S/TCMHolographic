@@ -34,7 +34,7 @@ const position=side=>({R:'右侧',L:'左侧',M:'正中'})[side]||''
 export function title(step){
  const {kind,id}=step,side=position(step.side),pair=relationFor(step)
  if(kind==='belongs')return side+channelFor(step).title+' '+id
- if(kind==='chain')return channelFor(step).title+' '+id
+ if(kind==='chain')return side+channelFor(step).title+' '+id
  if(kind==='frame')return frameShot(step).label
  const timed=topicTitle(step)
  if(timed)return timed

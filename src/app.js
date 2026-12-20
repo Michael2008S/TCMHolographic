@@ -1496,7 +1496,7 @@ const showcase=projector({
      if(course){
        if(course.point)go(course.channel,course.index,step.side||nodes.get(course.point).action[3],'图谱定位')
        else if(course.channel){
-         go(course.channel)
+         go(course.channel,null,step.side)
          if(route.organ)linkOrgan(true)
        }else selectRelation(2,course.index)
      }else if(motion){

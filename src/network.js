@@ -1,5 +1,4 @@
-import {pointLessons,pointPlan,pointPath} from './pointLessons.js'
-import {channelPath,channelLessons,channelPlan} from './channelLessons.js'
+import {readingPath,readingPlan} from './relationPath.js'
 import {readPaths,togglePath} from './networkPaths.js'
 import {downloadPath} from './networkCard.js'
 import {nodes,networkMatches,adj,opposite,permittedEdge} from './graph.js'
@@ -90,13 +89,13 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(n&&(n.id!==root||end))action('netCenter','展开关系')
    if(n)action('netOpen','图谱详情')
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
-   const course=playChannelLesson&&(pointPath(root,end)||channelPath(root,end)||pointLessons.get(branch?.id)||channelLessons.get(branch?.id))
-   if(course)action('netCourse',course.point?'讲解经穴归属':course.channel?'讲解经脉归属':'三步对读表里')
+   const course=end?readingPath(root,end):branch&&readingPath(branch.from,branch.to)
+   if(course&&playChannelLesson)action('netCourse',({member:'讲解经穴归属',two:'两步对读归属与脏腑',channel:'讲解经脉归属',paired:'三步对读表里',concepts:'讲解这条关系',wrist:'对照腕后双线'})[course.kind])
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
-   if(course)$('netCourse').onclick=()=>{
-     const steps=course.point?pointPlan(course,root===course.to?root:course.from,side):channelPlan(course,root)
+   if(course&&playChannelLesson)$('netCourse').onclick=()=>{
+     const steps=readingPlan(course,side)
      leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10}))))
    }
    if(share)$('shareNetwork').onclick=()=>share({kind:'network',root,end,mode,side})

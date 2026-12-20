@@ -38,7 +38,7 @@ test('锁定经旧接收端实测的 3.3 至 3.8 默认镜头与兼容目标，�
      continue
    }
    if(entry.kind==='chain'){
-     assert.match(full.caption,/4\.0/)
+     assert.match(full.caption,entry.side?/4\.2/:/4\.0/)
      assert.equal(parsed.kind,'net')
      assert.equal(new URL(shareTarget(hash,receiverPolicy('','v38')).url).hash,token)
      continue

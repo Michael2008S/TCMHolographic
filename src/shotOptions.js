@@ -17,7 +17,7 @@ function register(kind,id,sides=[],preset={}){
  const base={kind,id,...preset}
  for(const item of [base,...sides.map(side=>({...base,side}))])vocabulary.set(shotKey(item),item)
 }
-for(const id of channelLessons.keys())register('chain',id)
+for(const [id,c] of channelLessons)register('chain',id,c.channel?['L','R']:[])
 register('fork','LU',['L','R'])
 register('fork','LU',['L','R'],{hands:true})
 for(const {kind,id} of [...frameShots,...soloFrames])register(kind,id)

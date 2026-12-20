@@ -1,0 +1,43 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+import {publicPart} from '../src/publicScene.js'
+
+await preview(async({p,tap,ask,wait,shot})=>{
+ await tap('#startAsk')
+ await ask('用一分钟讲解右侧列缺和肺的关系')
+ assert.match(await p.innerText('.planCard'),/G78.*G29/s)
+ await tap('#playPlan')
+ await p.locator('#projectSeek').fill('80')
+ await tap('#projectNext')
+ assert.match(await p.innerText('#projectTitle'),/右侧列缺.*G78/)
+ await tap('#projectNext')
+ await tap('#projectNext')
+ assert.match(await p.innerText('#projectTitle'),/右侧手太阴肺经.*G29/)
+ await tap('#shareScene')
+ assert((await p.inputValue('#sceneURL')).includes('/shot/chain/G29/R/'))
+ await p.selectOption('#shareReceiver','v40')
+ assert.match(await p.inputValue('#sceneURL'),/\/net\/.*\/2d\/R$/)
+ await tap('#closeShare')
+ await tap('#projectStop')
+ const path=async(root,end)=>{
+   const key=publicPart({kind:'network',root,end,mode:'2d',side:'R'})
+   await p.evaluate(key=>location.hash='#scene/1/'+key,key)
+   await p.waitForSelector('#netCourse')
+ }
+ await path('肺','LU7')
+ assert.match(await p.innerText('#netCourse'),/两步/)
+ await shot('relation-two-links')
+ await tap('#netCourse')
+ assert.match(await p.innerText('#projectTitle'),/G29/)
+ await tap('#projectStop')
+ await path('心','肺')
+ await tap('#netCourse')
+ await tap('#projectNext')
+ await tap('#projectNext')
+ assert.match(await p.innerText('#projectTitle'),/G41/)
+ await tap('#projectStop')
+ await path('LU','index')
+ await tap('#netCourse')
+ await wait(900)
+ assert.match(await p.innerText('#projectTitle'),/右侧腕后.*手骨参照/)
+},{phone:true,viewport:{width:390,height:664}})

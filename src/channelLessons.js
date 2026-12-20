@@ -1,5 +1,5 @@
 import {pointLessons} from './pointLessons.js'
-import {channels} from './routes.js'
+import {channels,routeSide} from './routes.js'
 import {nodes,pathBetween,sources} from './graph.js'
 import {organs} from './relations.js'
 
@@ -38,12 +38,15 @@ export function channelPath(from,to){
    if(entry.from===from&&entry.to===to||entry.from===to&&entry.to===from)return entry
  }
 }
-export function channelPlan(item,first=item?.from){
+export function channelPlan(item,first=item?.from,side){
  if(!item||channelLessons.get(item.id)!==item)return []
  if(item.channel){
    const c=channels[item.channel]
-   const markers=[c.points[0],c.points.at(-1)].map(p=>({kind:'point',id:p.id}))
-   return [route(c.id),shot(item.id),...markers,c.organ?{kind:'organ',id:c.organ,view:'front'}:route(c.id),shot(item.id)]
+   if(side!=null&&!['L','R'].includes(side))return []
+   const path=side?{...route(c.id),side}:route(c.id)
+   const link=side?{...shot(item.id),side}:shot(item.id)
+   const markers=[0,c.points.length-1].map(i=>({kind:'point',id:c.points[i].id,...(side?{side:routeSide(c,side,null,i)}:{})}))
+   return [path,link,...markers,c.organ?{kind:'organ',id:c.organ,view:'front'}:path,link]
  }
  const a=first===item.to?item.to:item.from
  const {edge,other}=routes.get(a)

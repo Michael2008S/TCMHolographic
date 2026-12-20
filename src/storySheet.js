@@ -32,6 +32,7 @@ export function storySheet(p,language='zh-CN'){
      const alternate=shareTarget(link.hash,receiverPolicy('',target.hasV40?'v40':'v38'))
      let note
      if(s.kind==='belongs')note=say('4.0 兼容 · 仅定位经穴','4.0 fallback · point only')
+     else if(s.kind==='chain'&&s.side)note=say('4.0 兼容 · 同侧关系图','4.0 fallback · graph only')
      else if(s.hands)note=s.side==='R'?say('4.0 兼容 · 右腕双线，省略手骨','4.0 fallback · right wrist without hand bones'):say('4.0 兼容 · 左腕漫游与手骨','4.0 fallback · left wrist tour with hand bones')
      else if(target.hasV40)note=say('4.0 兼容 · 单看定格','4.0 fallback · isolated frame')
      else if(alternate.withoutFrame)note=say('3.8 兼容 · 无定格','3.8 fallback · no held phase')
