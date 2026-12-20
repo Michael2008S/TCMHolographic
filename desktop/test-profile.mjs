@@ -86,6 +86,48 @@ async function checkMaintenance(app,version,build){
  assert.deepEqual(JSON.parse(await readFile(join(profile,'guanluo-updates-v1.json'),'utf8')),{enabled:false,last:0})
  console.log('Packaged menu checked with simulated dialogs, no network or external navigation',build)
 }
+// Only seed apps that already have the observation feature. Older retained
+// 3.0 test profiles can still be used to exercise the original upgrade path.
+async function checkObservations(page,before){
+ const flag=join(profile,'test-observations.txt')
+ if(before){
+   if(!await page.locator('#openWeek').count())return
+ }else if(!await stat(flag).then(()=>true,e=>{if(e.code==='ENOENT')return false;throw e}))return
+ const root=page.locator('#observation')
+ const click=s=>root.locator(s).click()
+ const note='虚构记录 · 升级验证'
+ await page.click('#openWeek')
+ if(before){
+   await click('[data-do=start]')
+   await click('[data-do=rate1]')
+   await click('[data-do=map]')
+   await root.locator('#tabs button').nth(3).click()
+   await click('[data-follow="1"]')
+   await click('#mine')
+   await click('#add')
+   await root.locator('#feeling').selectOption('紧绷')
+   await root.locator('#note').fill(note)
+   await click('[data-level="2"]')
+   await click('[value=archive]')
+   await root.locator('.log summary').waitFor()
+   await writeFile(flag,'test fixture created')
+ }else{
+   assert.match(await root.locator('.days').innerText(),/有点困/)
+   await click('[data-do=map]')
+   await click('.log summary')
+   assert((await root.locator('.log').innerText()).includes(note))
+   if(await root.locator('#manageRings').count()){
+     await click('#manageRings')
+     assert.match(await root.locator('#counts').innerText(),/1 条自述、1 个关注、1 期七天观察/)
+     assert.equal(await root.locator('#includeNotes').isChecked(),false)
+     await click('#done')
+   }
+   console.log('Observation, local note, follow and check-in restored')
+ }
+ await page.reload()
+ await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:90000})
+ await page.waitForSelector('#pins button')
+}
 async function check(before){
  await portFree()
  const args=['--stage-check','--mute-audio','--user-data-dir='+profile]
@@ -200,6 +242,7 @@ async function check(before){
      }
    }
    await click('#close')
+   await checkObservations(page,before)
    if(before){
      await click('#stories [data-story=lu]')
      await click('#star')
