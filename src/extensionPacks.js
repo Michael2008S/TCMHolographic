@@ -87,18 +87,27 @@ export function validatePack(p){
  return p
 }
 export function parsePack(raw){
- must(typeof raw==='string'&&raw.length<=limit,'文件过大')
+ must(typeof raw==='string'&&raw.length<=limit&&new TextEncoder().encode(raw).length<=limit,'文件过大')
  let pack
  try{pack=JSON.parse(raw)}catch{throw Error('无法读取 JSON 扩展包')}
  return validatePack(pack)
 }
+export function checkUpgrade(before,after){
+ const a=validatePack(before),b=validatePack(after)
+ must(a.id===b.id&&a.kind===b.kind,'升级须使用相同编号与扩展类型。')
+ must(a.kind!=='locale'||a.data.language===b.data.language,'不能更换原翻译包的语言。')
+ const left=a.version.split('.').map(Number),right=b.version.split('.').map(Number)
+ const diff=right.findIndex((n,i)=>n!==left[i])
+ must(diff!==-1&&right[diff]>left[diff],'同编号仅支持升级到更高版本。')
+}
 export function readPacks(store=localStorage){
- const all=JSON.parse(store.getItem(packageKey)||'[]')
+ const all=JSON.parse(store.getItem(packageKey)??'[]')
  must(Array.isArray(all)&&all.length<=12,'本地扩展目录损坏')
  const ids=new Set(),langs=new Set()
  for(const item of all){
-   fields(item,['enabled','pack'])
+   fields(item,['enabled','pack','previous'],['enabled','pack'])
    const p=validatePack(item.pack)
+   if(Object.hasOwn(item,'previous'))checkUpgrade(item.previous,p)
    must(!ids.has(p.id)&&typeof item.enabled==='boolean','目录中存在重复编号或未知开关')
    ids.add(p.id)
    if(p.kind==='locale'){
@@ -111,8 +120,12 @@ export function readPacks(store=localStorage){
 export function enabledPacks(){
  try{return readPacks().filter(s=>s.enabled).map(s=>s.pack)}catch{return []}
 }
-export function changePack(command,id,pack,store=localStorage){
- const items=readPacks(store),index=items.findIndex(item=>item.pack.id===id)
+export function changePack(command,id,pack,store=localStorage,expected){
+ const raw=store.getItem(packageKey)
+ const items=readPacks({getItem:()=>raw}),index=items.findIndex(item=>item.pack.id===id)
+ const current=items[index]
+ const stale='扩展目录已变更。请重新打开管理页核对后再操作。'
+ if(expected!==undefined)must(JSON.stringify(current)===JSON.stringify(expected),stale)
  if(command==='install'){
    const p=validatePack(pack)
    must(p.id===id&&index<0&&items.length<12,'编号已存在或已满 12 个包。请先移除旧包。')
@@ -121,10 +134,22 @@ export function changePack(command,id,pack,store=localStorage){
  }else{
    must(index>=0,'扩展不存在')
    if(command==='remove')items.splice(index,1)
-   else if(command==='toggle')items[index].enabled=!items[index].enabled
-   else throw Error('不支持此操作')
+   else if(command==='toggle')current.enabled=!current.enabled
+   else if(command==='upgrade'){
+     checkUpgrade(current.pack,pack)
+     items[index]={enabled:current.enabled,pack,previous:current.pack}
+   }else if(command==='rollback'){
+     must(current.previous,'没有可恢复的上一版本。')
+     items[index]={enabled:current.enabled,pack:current.previous}
+   }else throw Error('不支持此操作')
  }
- if(items.length)store.setItem(packageKey,JSON.stringify(items))
- else store.removeItem(packageKey)
+ // Last check before a single atomic localStorage write. In particular, never
+ // remove or disable the working version to free space for an upgrade.
+ const result=JSON.stringify(items)
+ must(store.getItem(packageKey)===raw,stale)
+ try{
+   if(items.length)store.setItem(packageKey,result)
+   else store.removeItem(packageKey)
+ }catch{throw Error('本机空间不足或存储不可用，扩展目录未更改。')}
  return items
 }

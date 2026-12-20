@@ -1,4 +1,4 @@
-import {changePack,kinds,limit,parsePack,readPacks,storySteps,validatePack} from './extensionPacks.js'
+import {changePack,checkUpgrade,kinds,limit,parsePack,readPacks,storySteps,validatePack} from './extensionPacks.js'
 import {packScope,choices,checks,checklist} from './packReview.js'
 import {translationBase,lockedPhrases} from './phrases.js'
 import {refreshExtensions} from './languages.js'
@@ -100,12 +100,15 @@ export function extensions({dialog,creator,play,locate}){
        if(panel.isConnected)downloadText(pack.id+'-v'+pack.version+'-review.json',JSON.stringify(report,null,2))
      })).dataset.packAction='report'
    }
-   function save(pack){downloadText(pack.id+'.json',JSON.stringify(pack,null,2))}
-   function modify(action,p){
-     changePack(action,p.id,p)
+   function save(pack){
+     const formatted=JSON.stringify(pack,null,2)
+     downloadText(pack.id+'.json',new TextEncoder().encode(formatted).length>limit?JSON.stringify(pack):formatted)
+   }
+   function modify(action,p,expected){
+     changePack(action,p.id,p,localStorage,expected)
      inspect.hidden=true;inspect.replaceChildren()
      refreshExtensions();render()
-     tell(action==='install'?'已安装并启用。':action==='remove'?'已从本机移除。':'已更新本机开关。')
+     tell(({install:'已安装并启用。',remove:'已从本机移除。',upgrade:'已升级并保留原开关，可回退到上一版。',rollback:'已恢复上一版，原开关保持不变。'})[action]||'已更新本机开关。')
    }
    function preview(raw){
      const pack=validatePack(raw)
@@ -115,18 +118,36 @@ export function extensions({dialog,creator,play,locate}){
      review(panel,pack)
      const buttons=add(panel,'div')
      buttons.className='makerTools'
-     add(buttons,'button','安装到本机',guard(()=>modify('install',pack))).id='installPack'
+     let message='格式检查通过。请核对来源、许可和内容，尚未安装。',warning=false
+     try{
+       const current=readPacks().find(item=>item.pack.id===pack.id)
+       if(current){
+         checkUpgrade(current.pack,pack)
+         const old=current.pack
+         const note=add(panel,'div')
+         panel.insertBefore(note,buttons)
+         add(note,'p','升级　v'+old.version+' → v'+pack.version+'　保持'+(current.enabled?'启用':'停用')+'。仅保留上一个版本。')
+         if(current.previous)add(note,'p','升级后将不再保留 v'+current.previous.version+'。如需保留，请先导出。')
+         const changes=[['author','作者'],['license','许可'],['source','来源'],['title','名称']].filter(([key])=>pack[key]!==old[key])
+         for(const [key,label] of changes)add(note,'p',label+'变更　'+old[key]+' → '+pack[key]).className='makerError'
+         message='编号相同。请对照两个版本的来源和内容，安装包不能证明作者身份。'
+         add(buttons,'button','确认升级',guard(()=>{
+           if(confirm('用 v'+pack.version+' 替换当前 v'+old.version+'？仅保留当前版供回退。'))modify('upgrade',pack,current)
+         })).id='upgradePack'
+       }else add(buttons,'button','安装到本机',guard(()=>modify('install',pack))).id='installPack'
+     }catch(e){message=e.message;warning=true}
      add(buttons,'button','下载模板',()=>save(pack))
      add(buttons,'button','取消',()=>{inspect.hidden=true;inspect.replaceChildren();status.textContent=''})
      inspect.hidden=false
-     tell('格式检查通过。请核对来源、许可和内容，尚未安装。')
+     tell(message,warning)
    }
    function render(){
      list.replaceChildren()
      let items
      try{items=readPacks()}catch{add(list,'p','本机扩展目录不可用。不会覆盖旧文件。');return}
      if(!items.length)add(list,'p','尚无本机扩展。先从下面的示例开始。')
-     for(const {pack,enabled} of items){
+     for(const entry of items){
+       const {pack,enabled,previous}=entry
        const el=row(list,pack)
        const more=add(el,'details');add(more,'summary','内容详情');details(more,pack)
        review(el,pack)
@@ -135,10 +156,16 @@ export function extensions({dialog,creator,play,locate}){
        el.dataset.enabled=String(enabled)
        if(enabled&&pack.kind!=='palette')add(actions,'button','观看',guard(()=>view(pack))).dataset.packAction='open'
        if(pack.kind==='story')add(actions,'button','编辑副本',guard(()=>creator(pack))).dataset.packAction='edit'
-       add(actions,'button',enabled?'停用':'启用',guard(()=>modify('toggle',pack))).dataset.packAction='toggle'
+       add(actions,'button',enabled?'停用':'启用',guard(()=>modify('toggle',pack,entry))).dataset.packAction='toggle'
+       if(previous){
+         add(actions,'button','回退至 v'+previous.version,guard(()=>{
+           if(confirm('恢复 v'+previous.version+'「'+previous.title+'」并移除当前版本？如需保留当前版本，请先导出。'))modify('rollback',pack,entry)
+         })).dataset.packAction='rollback'
+         add(actions,'button','导出上一版',()=>save(previous)).dataset.packAction='previous'
+       }
        add(actions,'button','导出',()=>save(pack)).dataset.packAction='export'
        add(actions,'button','移除',guard(()=>{
-         if(confirm('从本机移除「'+pack.title+'」？如需保留请先导出。'))modify('remove',pack)
+         if(confirm('从本机移除「'+pack.title+'」'+(previous?'及上一版本':'')+'？如需保留请先导出。'))modify('remove',pack,entry)
        })).dataset.packAction='remove'
      }
    }
