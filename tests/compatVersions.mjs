@@ -21,8 +21,11 @@ const staging=await mkdtemp(resolve('.work','compat-'))
 const file=(dir,path)=>pathToFileURL(join(dir,path)).href
 const versions=[
  ['3.3.0-preview.5','ef75014f22e3a729b4465eeb28155edf83a05ce9',399],
- ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782]
+ ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782],
+ ['3.7.0-preview.1','b053e23c09e9a7ac34bd11c64aa523c1b55d1751',1782]
 ]
+const added=['study/wrist/R/54/1','study/wrist/R/34/2','study/pulmonary/L/25/0','image/qi'].map(key=>'#scene/1/'+key)
+const checks=[...examples,...added]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash).url).hash
@@ -68,8 +71,9 @@ let browser
 const errors=[]
 async function check(receiver,hash,index){
  const {dir,build,parse,legacy}=receiver
- const target=legacy?compatible(hash):exact(hash)
+ const target=legacy||dir!==resolve('.')&&added.includes(hash)?compatible(hash):exact(hash)
  const scene=parse(target)
+ assert(scene&&scene.kind!=='home',hash+' → '+target)
  const page=await browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true})
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('外部请求 '+new URL(r.url()).origin)})
@@ -87,13 +91,28 @@ async function check(receiver,hash,index){
      await page.waitForSelector('#content .heroRow')
      assert.match(await page.textContent('#content .heroRow'),/列缺/)
      assert.match(await page.textContent('#content'),/右侧/)
+   }else if(scene.kind==='parts'){
+     assert.equal(scene.side,'R')
+     assert.match(await page.innerText('#headline'),/手骨/)
+     assert.match(await page.textContent('#changeSide'),/右侧/)
+   }else if(scene.kind==='study'){
+     const text=scene.id==='pulmonary'?scene.focus===25?'左肺上叶':'左肺估算轮廓':scene.focus===54?'右正中神经':'右拇短展肌'
+     await page.waitForFunction(title=>document.querySelector('#headline')?.textContent===title,text)
+     if(scene.family)assert.equal(await page.locator('[data-detail]').count(),3)
+     assert.equal(await page.getAttribute('#studySolo','aria-pressed'),String(scene.solo))
+   }else if(scene.kind==='lesson'){
+     assert.equal(scene.id,'spread')
+     assert.match(await page.textContent('#content'),/宣发/)
+   }else if(scene.kind==='image'){
+     await page.waitForSelector('#symbolBar')
+     assert.match(await page.innerText('#symbolText'),/升|降|出|入/)
    }else{
      assert.equal(scene.kind,'net')
      await page.waitForSelector('#netSurface')
      assert.match(await page.textContent('#netDetail'),/G31/)
    }
    assert(!/链接无效|版本不兼容/.test(await page.textContent('#toast')))
-   if([0,4].includes(index))await page.screenshot({path:join(output,'receiver-'+build.id+'-'+index+'.png')})
+   if([0,4,8,10,11].includes(index))await page.screenshot({path:join(output,'receiver-'+build.id+'-'+index+'.png')})
    report.examples.push({version:build.version,hash,target,kind:scene.kind,label:scene.label})
  }catch(error){console.error(build,target,error.message);throw error}
  finally{await page.close()}
@@ -104,8 +123,8 @@ try{
  receivers.push({dir:resolve('.'),parse:links.parseScene,build:report.sender})
  browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
  for(const receiver of receivers){
-   for(const [i,hash] of examples.entries())await check(receiver,hash,i)
-   console.log(receiver.build.version,'浏览器离线重开',examples.length,'/',examples.length)
+   for(const [i,hash] of checks.entries())await check(receiver,hash,i)
+   console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
  }
  assert.deepEqual(errors,[])
  await writeFile(join(output,'compatibility.json'),JSON.stringify(report,null,2)+'\n')
