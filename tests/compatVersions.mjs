@@ -22,10 +22,12 @@ const file=(dir,path)=>pathToFileURL(join(dir,path)).href
 const versions=[
  ['3.3.0-preview.5','ef75014f22e3a729b4465eeb28155edf83a05ce9',399],
  ['3.6.0-preview.1','180f81c4ef8680f6ebb37c29b5609cdb7bc3478b',1782],
- ['3.7.0-preview.1','b053e23c09e9a7ac34bd11c64aa523c1b55d1751',1782]
+ ['3.7.0-preview.1','b053e23c09e9a7ac34bd11c64aa523c1b55d1751',1782],
+ ['3.8.0-preview.1','6cd5bdad8f4138e2c49939757eb9144c0a5c5fd6',1900]
 ]
 const added=['study/wrist/R/54/1','study/wrist/R/34/2','study/pulmonary/L/25/0','image/qi'].map(key=>'#scene/1/'+key)
-const checks=[...examples,...added]
+const frozen=['study/pulmonary/L/25/0~hold.inhale','study/cardiac/L/4/1~hold.eject','image/qi~hold.out'].map(key=>'#scene/1/'+key)
+const checks=[...examples,...added,...frozen]
 const report={sender:buildInfo(await readFile('dist/index.html','utf8'),pkg.version),receivers:[],examples:[]}
 const samples=catalogRows(shots,links)
 const compatible=hash=>new URL(shareTarget(hash,receiverPolicy('','legacy')).url).hash
@@ -71,7 +73,10 @@ let browser
 const errors=[]
 async function check(receiver,hash,index){
  const {dir,build,parse,legacy}=receiver
- const target=legacy||dir!==resolve('.')&&added.includes(hash)?compatible(hash):exact(hash)
+ const old=dir!==resolve('.')
+ const v38=build.version==='3.8.0-preview.1'
+ const target=legacy||old&&!v38&&(added.includes(hash)||frozen.includes(hash))?compatible(hash):
+   v38?new URL(shareTarget(hash,receiverPolicy('','v38')).url).hash:exact(hash)
  const scene=parse(target)
  assert(scene&&scene.kind!=='home',hash+' → '+target)
  const page=await browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true})
@@ -96,7 +101,7 @@ async function check(receiver,hash,index){
      assert.match(await page.innerText('#headline'),/手骨/)
      assert.match(await page.textContent('#changeSide'),/右侧/)
    }else if(scene.kind==='study'){
-     const text=scene.id==='pulmonary'?scene.focus===25?'左肺上叶':'左肺估算轮廓':scene.focus===54?'右正中神经':'右拇短展肌'
+     const text=scene.id==='cardiac'?'二尖瓣':scene.id==='pulmonary'?scene.focus===25?'左肺上叶':'左肺估算轮廓':scene.focus===54?'右正中神经':'右拇短展肌'
      await page.waitForFunction(title=>document.querySelector('#headline')?.textContent===title,text)
      if(scene.family)assert.equal(await page.locator('[data-detail]').count(),3)
      assert.equal(await page.getAttribute('#studySolo','aria-pressed'),String(scene.solo))
@@ -110,6 +115,11 @@ async function check(receiver,hash,index){
      assert.equal(scene.kind,'net')
      await page.waitForSelector('#netSurface')
      assert.match(await page.textContent('#netDetail'),/G31/)
+   }
+   if(!old&&frozen.includes(hash)){
+     assert(scene.frame)
+     const [selector,word]=({inhale:['#airPhase','吸气末'],eject:['#valvePhase','射血'],out:['#symbolText','出 ·']})[scene.frame]
+     await page.waitForFunction(([sel,value])=>document.querySelector(sel).innerText.startsWith(value),[selector,word])
    }
    assert(!/链接无效|版本不兼容/.test(await page.textContent('#toast')))
    if([0,4,8,10,11].includes(index))await page.screenshot({path:join(output,'receiver-'+build.id+'-'+index+'.png')})

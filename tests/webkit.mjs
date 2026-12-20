@@ -61,6 +61,10 @@ check('3.8 右肺上叶',"$('#headline')?.textContent==='右肺上叶' && docume
 check('3.8 呼吸定格',"$('#airPhase')?.innerText==='吸气末' && $('#pulse').getAttribute('aria-pressed')==='false'",`$('[data-respire="2.4"]').click()`)
 check('3.8 瓣膜',"$('#headline')?.textContent==='二尖瓣' && !!$('#valveExplanation')","location.hash='#scene/1/study/cardiac/L/4/1'")
 check('3.8 等容定格',"$('#valvePhase')?.innerText==='等容' && $('#valveExplanation')?.innerText.includes('均关')",`$('[data-valve-time="0.385"]').click()`)
+check('3.8.1 定格链接',"$('#valvePhase')?.innerText==='射血' && $('#pulse').getAttribute('aria-pressed')==='false'","location.hash='#scene/1/study/cardiac/L/4/1~hold.eject'")
+check('3.8.1 定格分享',"$('#sceneURL')?.value.endsWith('~hold.eject')","$('#shareScene').click()")
+check('3.8.1 兼容 3.8',"$('#sceneURL')?.value.endsWith('/cardiac/L/4/1')","select($('#shareReceiver'),'v38')")
+check('3.8.1 返回定格',"!$('#sceneShare').open","$('#closeShare').click()")
 check('3.8 气机图例',"!$('#symbolBar')?.hidden && $('#vitals')?.hidden","location.hash='#scene/1/image/qi'")
 check('3.8 传统与现代对照',"$('#qiComparison')?.innerText.includes('一一对应')","$('#symbolKey').click();$('#qiContrast').click()")
 
