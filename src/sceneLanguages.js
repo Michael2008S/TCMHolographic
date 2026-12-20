@@ -31,7 +31,7 @@ const phases=new Map([
  ['upward','升'],['downward','降'],['outward','出'],['inward','入'],['rise','升'],['fall','降']
 ])
 const phaseName={吸气:'Inhalation',呼气:'Exhalation',吸气末:'End inhale',呼气末:'End exhale',充盈:'Filling',射血:'Ejection',等容:'Isovolumic',升:'Upward',降:'Downward',出:'Outward',入:'Inward'}
-const lectures=new Map([['two paths','腕后两条线'],['two lines at the wrist','腕后两条线'],['this','当前画面'],['this view','当前画面'],['breathing','呼吸'],['the current view','当前画面']])
+const lectures=new Map([['this frame','这一帧'],['the current frame','这一帧'],['current frame','这一帧'],['this structure','这个结构'],['current structure','这个结构'],['two paths','腕后两条线'],['two lines at the wrist','腕后两条线'],['this','当前画面'],['this view','当前画面'],['breathing','呼吸'],['the current view','当前画面']])
 for(const id of Object.keys(channels))lectures.set(channelName(id,'en').toLowerCase(),channels[id].name)
 function englishCommand(q){
  if(actions.has(q))return actions.get(q)

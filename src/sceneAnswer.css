@@ -40,3 +40,7 @@
  #pocket.sceneTalk #pocketForm input{min-width:0}
 }
 .motionCompare{white-space:pre-line;border-inline-start:3px solid var(--jade);padding-inline-start:10px;line-height:1.65}
+
+#viewLessonChoices{display:flex;flex-wrap:wrap;gap:6px;margin-block:6px}
+#viewLessonChoices button{border-color:#448478;min-height:42px;color:var(--jade);margin:0}
+#viewLessonChoices button:first-child{background:#173b3d}

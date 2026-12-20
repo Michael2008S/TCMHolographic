@@ -250,6 +250,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
+  frameButtons()
   const {steps:lecture,clarification}=scene?{steps:[]}:conversation.lesson(q)
   if(clarification)return talk(q,clarification.text,{clarification})
   if(!scene&&!lecture.length&&unsupportedCommand(q))return talk(q,commandHint)
@@ -342,7 +343,15 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  const intro=modal.querySelector('.pocketBody>p'),welcomeText=intro.textContent
  const examples=['午时与犯困','先看肺部，再看剖面，最后沿肺经漫游','中府属于哪条经','肺经的支脉','肺与大肠的关系','看看心脏','当前画面是什么','用一分钟带我认识肺经','画面中央是什么','用半分钟讲解当前画面']
  const commands=['Show the right median nerve','Show the left upper lobe','Hold at end inhale','Next frame','Compare frames','Go back','Show the Qi diagram','Explain the mitral valve motion in 1 minute']
+ function frameButtons(){
+   const box=$('viewLessonChoices')
+   box.replaceChildren()
+   const actions=conversation.heldChoices()
+   box.hidden=!actions.length
+   for(const label of actions)add(box,'button',label,()=>show(label))
+ }
  function entry(){
+   if(modal.open)frameButtons()
    const list=$('pocketExamples')
    list.replaceChildren()
    for(const q of activeLanguage()==='en'?commands:examples.map(cn=>say(cn,cn)))add(list,'button',q,()=>show(q))
@@ -354,7 +363,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  document.addEventListener('guanluo:language',entry)
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
  $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder=say('提问或接着追问…','Try “Show the left upper lobe”')}
- $('openPocket').onclick=()=>{pause();modal.showModal()}
+ $('openPocket').onclick=()=>{pause();frameButtons();modal.showModal()}
  $('pocketClose').onclick=()=>modal.close()
  return {explain(q,reply){
    pause()

@@ -3,6 +3,7 @@ import {activeLanguage} from './studyLanguages.js'
 import {frameQuestion,frameReading,frameReply,frameControl,frameComparison} from './frameDialogue.js'
 import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
+import {heldChoices} from './heldLesson.js'
 import {resolveLesson} from './lecture.js'
 import {clueIntent,clueReply} from './visibleClues.js'
 import {topicAt} from './publicScene.js'
@@ -360,5 +361,9 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    }
    return reply
  }
- return {run,remember,lesson:raw=>resolveLesson(sceneWords(raw)?.cn||raw,capture()),clear(){stack.length=0;comparison=options=null}}
+ function lesson(raw){
+   const input=sceneWords(raw)
+   return resolveLesson(input?.cn||raw,capture(),input?.language||activeLanguage())
+ }
+ return {run,remember,lesson,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;comparison=options=null}}
 }

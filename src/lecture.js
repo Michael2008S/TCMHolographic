@@ -1,4 +1,5 @@
 import {channelLesson,channelPlan,channelChoices} from './channelLessons.js'
+import {heldLesson} from './heldLesson.js'
 import {motionScript} from './frameShots.js'
 import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
@@ -86,7 +87,7 @@ function plan(request,state){
  const detail=!linked&&detailTarget(text,state)
  const wrist=!linked&&wristLines(text)
  const paired=!linked&&compareSides(text,state)
- const motion=!linked&&motionScript(text,state,detail,total)
+ const motion=!linked&&!request.structure&&motionScript(text,state,detail,total)
  const n=Math.min(6,Math.floor(total/5),motion?.length||6)
  if(motion)return timed(motion,n,total)
  if(!explicit&&!linked&&!timePage&&!detail&&!wrist&&!paired&&!sidedTarget(text))return []
@@ -144,13 +145,26 @@ function clarify(request,state){
    ])
  }
 }
-export function resolveLesson(raw,state){
+export function resolveLesson(raw,state,lang='zh-CN'){
  const request=lessonRequest(raw)
  if(!request){
    // A short direct question may need the same disambiguation. Keep normal
    // graph lookups and navigation intact unless it is an ambiguous relation.
    const simple=typeof raw==='string'&&raw.length<=60&&/(关系|关联|联系)/.test(raw)&&lessonRequest('讲解'+spoken(raw))
    return {steps:[],clarification:simple?clarify(simple,state):undefined}
+ }
+ const held=heldLesson(request,state,lang)
+ if(held?.clarification)return {steps:[],clarification:held.clarification}
+ if(held?.list){
+   const n=Math.min(held.list.length,Math.floor(request.total/5))
+   return {steps:timed(held.list,n,request.total)}
+ }
+ if(held?.structure){
+   if(state?.anatomy?.plate?.study)return {steps:plan({...request,text:'选中的结构',structure:true},state)}
+   if(state?.layers?.xray?.symbol==='qi')return {steps:[],clarification:{text:lang==='en'?'Qi is a direction diagram. Select an anatomical structure first.':'气机图例只表示方向。讲结构前请先选中人体部件。',choices:[]}}
+   request.text='当前画面'
+   request.explicit=true
+   request.structure=true
  }
  const clarification=clarify(request,state)
  return clarification?{steps:[],clarification}:{steps:plan(request,state)}
