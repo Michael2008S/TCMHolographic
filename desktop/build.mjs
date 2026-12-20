@@ -30,7 +30,7 @@ const info=await stageService(service)
 const meta={guanluoBuild:info.id,name:'guanluo',productName:'观络',homepage:'https://github.com/Michael2008S/TCMHolographic',version:pkg.version,description:'三维中医人体图谱 · 待审预览',author:'GuanLuo contributors',main:'main.cjs',license:'Apache-2.0'}
 meta.stats=await stageStats(app,os,process.env.GUANLUO_DESKTOP_GA4_ID)
 await writeFile(join(app,'package.json'),JSON.stringify(meta))
-for(const file of ['main.cjs','startup.cjs'])await cp(join('desktop',file),join(app,file))
+for(const file of ['main.cjs','startup.cjs','maintenance.cjs','diagnostics.cjs'])await cp(join('desktop',file),join(app,file))
 await cp('desktop/service-entry.cjs',join(service,'service-entry.cjs'))
 const add=(file,from=file)=>cp(from,join(service,file),{recursive:true,filter:p=>!p.endsWith('.bin')})
 await add('package.json')

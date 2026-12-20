@@ -12,7 +12,8 @@ const stage=process.argv.includes('--stage-check')&&separate
 const port=smoke?4187:stage?4188:4177
 const origin='http://127.0.0.1:'+port
 const service=join(process.resourcesPath,'guanluo')
-let window,worker,stopping=false,secret=null,generation=0
+let window,worker,stopping=false,secret=null,generation=0,lastError
+const support=require('./maintenance.cjs').maintenance(require('electron'),meta,()=>({ready:!!secret,code:lastError}))
 if(smoke)app.setPath('userData',require('node:fs').mkdtempSync(join(app.getPath('temp'),'guanluo-test-')))
 if(!app.requestSingleInstanceLock())app.quit()
 else{
@@ -37,15 +38,20 @@ function start(){
 async function failed(error){
  stopService()
  const {code,message,detail}=issue(error)
+ lastError=code
  if(smoke||stage){console.error('GUANLUO_START_'+code);app.exit(1);return}
  const visible=window?.isVisible()
- const {response}=await dialog.showMessageBox({
-   type:'warning',title:'观络 · '+code,message,
-   detail:detail+(visible?'\n重试会重新加载图谱，未保存的操作可能丢失。':''),
-   buttons:[visible?'重试并重新载入':'重试','退出'],defaultId:0,cancelId:1
- })
- if(response===0)start()
- else app.quit()
+ while(!stopping){
+   const {response}=await dialog.showMessageBox({
+     type:'warning',title:'观络 · '+code,message,
+     detail:detail+(visible?'\n重试会重新加载图谱，未保存的操作可能丢失。':''),
+     buttons:[visible?'重试并重新载入':'重试','退出','导出诊断…'],defaultId:0,cancelId:1
+   })
+   if(response===2){await support.diagnostics();continue}
+   if(response===0)start()
+   else app.quit()
+   return
+ }
 }
 async function boot(id,fail){
  const user=app.getPath('userData')
@@ -114,8 +120,9 @@ function createWindow(){
    reply(choice.response===1)
  })
  const stats=meta.stats&&!smoke&&!stage
- window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:true,show:false,webPreferences:{...(stats?{preload:join(__dirname,'stats-preload.cjs')}:{}),nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
- window.removeMenu()
+ window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:smoke||stage,show:false,webPreferences:{...(stats?{preload:join(__dirname,'stats-preload.cjs')}:{}),nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
+ if(smoke||stage)window.removeMenu()
+ else support.install()
  const page=window.webContents
  page.on('render-process-gone',(_,detail)=>{
    if(!stopping&&secret&&!window.isDestroyed())failed(problem(detail.reason==='oom'?'MEMORY':'PAGE')).catch(()=>app.exit(1))
