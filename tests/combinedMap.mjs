@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises'
 import {preview} from './preview.mjs'
 import {pathKey} from '../src/networkPaths.js'
 import {pathBetween} from '../src/graph.js'
@@ -28,6 +29,21 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
  await source.locator('summary').click()
  assert.match(await source.innerText(),/肺 → 大肠.*表里/)
  assert.match(await source.locator('a').getAttribute('href'),/^https:/)
+ for(const f of ['svg','png']){
+   const complete=p.waitForEvent('download')
+   await tap('[data-map-export='+f+']')
+   const file=await complete
+   assert(file.suggestedFilename().endsWith('.'+f))
+   const bytes=await readFile(await file.path())
+   if(f==='png'){
+     assert.equal(bytes.toString('ascii',1,4),'PNG')
+     assert(bytes.readUInt32BE(16)>=1000&&bytes.readUInt32BE(20)>1000)
+   }else{
+     const text=bytes.toString()
+     assert(text.includes('G31')&&text.includes('列缺')&&!text.includes('承泣'))
+     assert.equal(await p.evaluate(t=>new DOMParser().parseFromString(t,'image/svg+xml').querySelectorAll('parsererror').length,text),0)
+   }
+ }
  await tap('#backPaths')
  assert.equal(await p.locator('[data-saved-path]').count(),4)
  await tap('#combinePaths')
