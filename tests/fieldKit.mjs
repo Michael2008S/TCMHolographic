@@ -7,6 +7,11 @@ const url=new URL('../release/acceptance/index.html',import.meta.url).href
 await preview(async({p,shot})=>{
  const packets=[]
  p.on('request',r=>{if(/^https?:/.test(r.url()))packets.push(r.url())})
+ const separate=async()=>{
+   const links=await p.locator('a').evaluateAll(links=>links.map(a=>a.target))
+   assert(links.length>=2&&links.every(target=>target==='_blank'))
+ }
+ await separate()
  assert.equal(await p.locator('#people fieldset').count(),5)
  assert.equal(await p.locator('#phones fieldset').count(),2)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
@@ -41,6 +46,7 @@ await preview(async({p,shot})=>{
  assert.match(await p.innerText('#result'),/完整观察 1 \/ 5/)
  assert.equal(await p.evaluate(()=>localStorage.length),0)
  await p.goto(new URL('functional.html',url).href)
+ await separate()
  assert.equal(await p.locator('article').count(),22)
  assert.equal(await p.innerText('#build'),v.build)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
