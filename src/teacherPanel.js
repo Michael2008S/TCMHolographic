@@ -266,6 +266,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    const label=document.createElement('small')
    label.textContent=reply.flash?.atlas?'图谱查表 · 未调用云端':reply.flash?'DeepSeek Flash · 待复核':reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
    const body=document.createElement('p');body.textContent=reply.text
+   if(reply.comparison)body.className='motionCompare'
    box.append(label,body)
    if(reply.flash){
      appendSources(box,reply.flash)

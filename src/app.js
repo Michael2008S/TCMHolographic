@@ -403,14 +403,14 @@ function paintAnatomy(){
     $('studyPrev').onclick=()=>pickPart(stepPart(p,-1))
     $('studyNext').onclick=()=>pickPart(stepPart(p,1))
     for(const b of $('content').querySelectorAll('[data-valve-time]'))b.onclick=()=>{
-      if(!showcase.active)applyFrame(frameGroups.heart.find(f=>f.time===+b.dataset.valveTime))
+      if(!showcase.active)chooseFrame(frameGroups.heart.find(f=>f.time===+b.dataset.valveTime))
     }
     for(const b of $('content').querySelectorAll('[data-valve]'))b.onclick=()=>{
       if(+b.dataset.valve!==p.focus)pickPart(+b.dataset.valve)
     }
     if($('studyContrast'))$('studyContrast').onclick=compareQi
     for(const b of $('content').querySelectorAll('[data-respire]'))b.onclick=()=>{
-      if(!showcase.active)applyFrame(frameGroups.air.find(f=>f.time===+b.dataset.respire))
+      if(!showcase.active)chooseFrame(frameGroups.air.find(f=>f.time===+b.dataset.respire))
     }
     for(const b of $('content').querySelectorAll('[data-lobe]'))b.onclick=()=>{
       if(+b.dataset.lobe!==p.focus)pickPart(+b.dataset.lobe)
@@ -512,7 +512,7 @@ function aboutSymbol(){
     $('qiContrast').onclick=compareQi
     for(const button of $('detail').querySelectorAll('[data-qi-index]'))button.onclick=()=>{
       $('dialog').close()
-      applyFrame(frameGroups.qi[+button.dataset.qiIndex])
+      chooseFrame(frameGroups.qi[+button.dataset.qiIndex])
     }
     return
   }
@@ -1761,6 +1761,14 @@ function restoreVisit(s,fromConversation=false){
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true
 }
+function chooseFrame(f){
+  if(!f||showcase.active)return
+  if(selectedFrame(captureBody(true))?.id!==f.id)conversation.remember()
+  applyFrame(f)
+}
+$('symbolStep').addEventListener('click',()=>{
+  if(layers.xray?.symbol==='qi'&&!showcase.active)conversation.remember()
+},true)
 function applyFrame(f){
   if(!f)return
   if(f.group==='qi'){

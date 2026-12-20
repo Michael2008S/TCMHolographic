@@ -39,3 +39,4 @@
  #pocket.sceneTalk .pocketBody{padding-inline:10px}
  #pocket.sceneTalk #pocketForm input{min-width:0}
 }
+.motionCompare{white-space:pre-line;border-inline-start:3px solid var(--jade);padding-inline-start:10px;line-height:1.65}

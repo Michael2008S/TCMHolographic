@@ -9,6 +9,8 @@ import {qiStage} from './qiDirections.js'
 const valve='二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣'
 const gate=new RegExp('^(?:现在|当前|图中|画面中)?(它|这个瓣膜|瓣膜|'+valve+')(?:现在|当前)?(?:是|在)?(?:开着还是关着|打开还是关闭|开还是关|关闭还是打开|开启还是关闭|开了|关了|打开了|关闭了|开着|关着|处于什么状态|是什么状态|什么状态)$')
 export function frameQuestion(q){
+ const comparison=compareIntent(q)
+ if(comparison)return comparison
  const command=frameCommand(q)
  if(command)return command
  const which=q.match(gate)?.[1]
@@ -113,7 +115,7 @@ export function frameControl(intent,s){
    '已将'+name+'定格在'+f.label+'。'+(f.group==='heart'?f.tip+'。':'可对照膈肌和胸廓的变化。')
  return {text,reference:f.source,source:'本机图谱定格 · 示意动作待复核。',
    action:again?null:{type:'hold',id:f.id,group:f.group,go},
-   prompts:['现在是什么阶段','下一帧','回到刚才']}
+   prompts:['现在是什么阶段','下一帧','比较上一帧','回到刚才']}
 }
 export function frameReply(intent,s){
  const r=frameReading(s)
@@ -131,5 +133,42 @@ export function frameReply(intent,s){
  if(intent.gate&&(!r.gate||intent.valve&&intent.valve!==r.name)){
    return {text:'当前观察'+r.name+'。请先选中'+(intent.valve||'要看的瓣膜')+'，再问它的开合。',prompts:intent.valve?['看看'+intent.valve]:prompts('heart')}
  }
- return {text:r.text,source:'按本机图谱的演示状态读取。内容待复核。',reference:r.ref,prompts:['镜头状态','回到刚才']}
+ return {text:r.text,source:'按本机图谱的演示状态读取。内容待复核。',reference:r.ref,prompts:['比较上一帧','镜头状态','回到刚才']}
+}
+
+const phaseNames=[...byName.keys()].join('|')
+const pair=new RegExp('^(对照|比较|对比)?('+phaseNames+')(?:期|阶段)?(?:和|与|跟|对比)('+phaseNames+')(?:期|阶段)?(有什么变化|有什么区别|有什么不同|的区别|有何区别|有何不同|怎么变化)?$')
+function compareIntent(q){
+ if(/^(?:比较|对照|对比)(?:一下)?(?:刚才|前一帧|上一帧|上一个动作|刚才的动作)(?:和现在)?$|^(?:现在|当前|这帧)?(?:和|与|跟)(?:刚才|上一帧)(?:相比|比)?(?:有什么不同|有什么变化|有何变化|哪里变了|有什么区别)$/.test(q))return {op:'frameCompare'}
+ const m=q.match(pair)
+ if(m&&(m[1]||m[4]||q.includes('对比')))return {op:'frameCompare',labels:[m[2],m[3]]}
+}
+function lineFor(r,label){
+ const f=byName.get(label)
+ if(r.group==='air')return label+' · '+(label.startsWith('吸')?'胸廓扩张，膈肌下降':'胸廓和膈肌回到呼气一侧')
+ if(r.group==='qi')return label+' · '+f.tip
+ const spec=valveSpecs[r.name]
+ const phase=valvePhase(rhythm(f.time).cardiac)
+ return label+' · '+(spec?r.name+(phase[spec.side]?'打开':'关闭'):f.tip)
+}
+// Previous means the last reversible action, not the preceding animation
+// tick. Named comparisons are read-only, even if playback is in progress.
+export function frameComparison(intent,s,previous){
+ const r=frameReading(s)
+ if(!r)return {text:'请先选择要对照的演示。',prompts:['看看二尖瓣','看看左肺上叶','看看气机图例']}
+ const options=choices(r.group)
+ let labels=intent.labels
+ if(!labels){
+   const prev=frameReading(previous)
+   if(!prev?.label||!r.label||prev.group!==r.group||prev.name!==r.name)
+     return {text:'还没有同一部件或方向图的两次动作。请在'+r.name+'中切换定格再比较。',prompts:options}
+   labels=[prev.label,r.label]
+ }else if(!labels.every(l=>byName.get(l)?.group===r.group))return {
+   text:'当前是'+r.name+'。请选择同一演示中的两个动作。气机图例、呼吸模型和心动周期分开对照。',prompts:options}
+ const [a,b]=labels
+ if(a===b)return {text:r.name+'的两次读数都是「'+a+'」。可以换一帧再比较。',reference:r.ref,source:'仅比较画面上的阶段名称。',prompts:options.filter(x=>x!=='定格到'+a)}
+ const rows=[(intent.labels?'':'刚才 ')+lineFor(r,a),(intent.labels?'':'提问时 ')+lineFor(r,b)]
+ return {text:r.name+'动作对照\n'+rows.join('\n')+(r.group==='qi'?'\n箭头只表示传统概念的方向。':''),comparison:true,
+   source:'只比较教学示意，未改变当前画面。内容待复核。',reference:r.ref,
+   prompts:[...new Set(labels.map(l=>'定格到'+(r.group==='air'&&!byName.has(l)?l+'末':l)))].concat(intent.labels?['当前画面是什么']:['回到刚才'])}
 }

@@ -55,3 +55,20 @@ test('定格、前后逐帧与播放开关只使用本机允许的动作，不�
    assert.equal(sceneIntent(q),null,q)
  }
 })
+
+test('动作对照只读，限定同一部件同一动图，保留来源与返回',()=>{
+ const compare=(q,now,then)=>sceneReply(sceneIntent(q),now,null,null,then)
+ const [fill,eject]=frameGroups.heart
+ const a=study('cardiac',4,fill),b=study('cardiac',4,eject)
+ const result=compare('和刚才相比有什么变化',b,a)
+ assert.match(result.text,/刚才 充盈 · 二尖瓣打开\n提问时 射血 · 二尖瓣关闭/)
+ assert.equal(result.reference,eject.source)
+ assert.equal(result.action,undefined)
+ assert.match(compare('充盈期和射血期有什么不同',a).text,/二尖瓣关闭/)
+ assert.match(compare('比较上一帧',b,study('cardiac',5,fill)).text,/还没有/)
+ assert.match(compare('比较上一帧',b,b).text,/都是/)
+ assert.match(compare('比较升与吸气末',qi).text,/分开/)
+ assert.match(compare('对比出和入',qi).text,/由内向外\n入 · 由外向内/)
+ assert.match(compare('对比吸气末和呼气末',study('pulmonary',21,frameGroups.air[0])).text,/膈肌下降/)
+ for(const q of ['比较出和入的治疗方法','我和刚才相比有什么变化','对比我的吸气末和呼气末','升降出入'])assert.notEqual(sceneIntent(q)?.op,'frameCompare')
+})

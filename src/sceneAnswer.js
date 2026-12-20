@@ -11,7 +11,7 @@ export function drawSceneAnswer(box,reply,ask,close){
  }
  if(close)add('button','收起',close).className='dismissAnswer'
  add('strong','当前画面 · 本机解读')
- add('p',reply.text).className='pocketReply'
+ add('p',reply.text).className='pocketReply'+(reply.comparison?' motionCompare':'')
  if(reply.source)add('small',reply.source)
  if(reply.reference)appendReference(box,reply.reference)
  if(reply.shot)appendShotProof(box,reply.shot)

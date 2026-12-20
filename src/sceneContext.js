@@ -1,4 +1,4 @@
-import {frameQuestion,frameReading,frameReply,frameControl} from './frameDialogue.js'
+import {frameQuestion,frameReading,frameReply,frameControl,frameComparison} from './frameDialogue.js'
 import {timeTarget,topicInfo} from './topicShots.js'
 import {detailTarget,detailScript,detailFor} from './detailShots.js'
 import {resolveLesson} from './lecture.js'
@@ -85,7 +85,8 @@ function layerText(s){
 
 // Every outcome has a fixed action kind and comes from the current catalog.
 // The referent survives an assistant-created comparison until the user changes it.
-export function sceneReply(intent,s,spatial,anchor){
+export function sceneReply(intent,s,spatial,anchor,previous){
+ if(intent.op==='frameCompare')return frameComparison(intent,s,previous)
  const say=(text,source='',prompts=[],action=null,topic=null)=>({text,source,prompts,action,topic})
  const unclear=()=>say(clarify,'',['看看心脏','当前有哪些图层'])
  if(intent.op==='hold'||intent.op==='motionPlay')return frameControl(intent,s)
@@ -301,7 +302,8 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
      const last=stack.at(-1)
      if(!last)return {text:'还没有之前的对话画面。',prompts:['当前画面是什么']}
      const s=last.scene
-     const label=s.topic?topicAt(s.topic)?.label:s.anatomy?names(s.anatomy.selected):s.path?sideName(s.path.side)+channels[s.path.id].name+(s.path.point==null?'':' · '+pointName(channels[s.path.id],s.path.point)):'人体总览'
+     const reading=frameReading(s),plate=s.anatomy?.plate
+     const label=reading?[reading.name,reading.label].filter(Boolean).join(' · '):plate?.study?studySide(plate.study,s.anatomy.closeSide)+studyPieces(plate.study,s.anatomy.closeSide)[plate.focus].label:s.topic?topicAt(s.topic)?.label:s.anatomy?names(s.anatomy.selected):s.path?sideName(s.path.side)+channels[s.path.id].name+(s.path.point==null?'':' · '+pointName(channels[s.path.id],s.path.point)):'人体总览'
      return {text:'上一次对话切换前看的是「'+label+'」。',source:'只读取本页暂存的画面记录。',prompts:['回到刚才','当前画面是什么']}
    }
    if(intent.op==='back'){
@@ -317,7 +319,7 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
      const choice=valid(options,s)&&options.choices[intent.index]
      if(!choice)return {text:'当前没有对应的候选项。请先问「它旁边有什么」，再按顺序选择。',prompts:['它旁边是什么']}
      reply={text:'已选中'+choice.label+'。',source:'依据上一条本机空间比较。',action:choice.action,topic:choice.topic,prompts:['它是什么','它前面是什么','回到刚才']}
-   }else reply=sceneReply(intent,s,spatial,subject(s))
+   }else reply=sceneReply(intent,s,spatial,subject(s),stack.at(-1)?.scene)
    if(reply.action){
      remember()
      act(reply.action)
