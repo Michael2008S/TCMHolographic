@@ -14,7 +14,7 @@ function newer(a,b){
 function selectRelease(list,current,platform,arch){
  const local=version(current)
  if(!local||!Array.isArray(list)||list.length>50)throw Error('FORMAT')
- if(!['darwin','win32','linux'].includes(platform)||!['arm64','x64'].includes(arch))throw Error('TARGET')
+ if(!['darwin','win32','linux'].includes(platform)||!['arm64','x64'].includes(arch)||(platform==='darwin'&&arch!=='arm64'))throw Error('TARGET')
  const suffix=platform==='darwin'?['mac-'+arch+'.dmg','mac-'+arch+'.pkg']:platform==='win32'?['win-'+arch+'-setup.exe']:['linux-'+arch+'.deb']
  let best=local,result=null
  for(const item of list){

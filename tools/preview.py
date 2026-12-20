@@ -71,7 +71,6 @@ with tempfile.TemporaryDirectory(prefix='preview-', dir=release) as scratch:
         for folder, suffix, resources in [
             ('win32-x64', 'win-x64-setup.exe', 'win-unpacked/resources'),
             ('darwin-arm64', 'mac-arm64.pkg', 'mac-arm64/观络.app/Contents/Resources'),
-            ('darwin-x64', 'mac-x64.pkg', 'mac/观络.app/Contents/Resources'),
         ]:
             base = release / folder
             service = base / resources / 'guanluo'

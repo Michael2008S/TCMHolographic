@@ -17,6 +17,10 @@ test('更新检查按三段版本、预览号、平台和架构筛选可用安�
  assert.equal(select([release('3.7.0-preview.1'),{...release('3.7.1'),prerelease:true}],'3.6.0'),null)
  assert.deepEqual(select([release('3.6.0','mac-arm64.pkg'),release('3.6.0-preview.3')]),{version:'3.6.0',url:'https://github.com/Michael2008S/TCMHolographic/releases/tag/v3.6.0',preview:false})
  for(const os of ['win32','linux','darwin'])for(const cpu of ['x64','arm64']){
+   if(os==='darwin'&&cpu!=='arm64'){
+     assert.throws(()=>selectRelease([],current,os,cpu),/TARGET/)
+     continue
+   }
    const file=os==='win32'?'win-'+cpu+'-setup.exe':os==='linux'?'linux-'+cpu+'.deb':'mac-'+cpu+'.dmg'
    assert.equal(selectRelease([release('3.9.0',file),release('3.10.0',file)],current,os,cpu).version,'3.10.0')
  }

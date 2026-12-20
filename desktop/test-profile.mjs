@@ -148,17 +148,12 @@ async function check(before){
    })
    const actual=await app.evaluate(({app})=>app.getPath('userData'))
    assert.equal(await realpath(actual),expectPath,'Refusing to write outside test profile')
-   // Intel Electron on an ARM Mac can need over 100s to compile the first
-   // WebGL scene. Only allow extra startup time for that translated process.
-   const translated=process.platform==='darwin'&&process.arch==='arm64'&&
-     await app.evaluate(()=>process.arch==='x64')
-   const startup=translated?300000:60000
    const started=Date.now()
-   const page=await app.firstWindow({timeout:translated?startup:90000})
+   const page=await app.firstWindow({timeout:90000})
    page.setDefaultTimeout(60000)
-   await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:startup})
+   await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:60000})
    await page.waitForSelector('#pins button')
-   console.log('Scene ready',translated?'Rosetta':'native',Date.now()-started,'ms')
+   console.log('Scene ready',Date.now()-started,'ms')
    assert.equal(page.url(),origin+'/')
    assert.equal(await page.evaluate(()=>typeof require),'undefined')
    const outside=await fetch(origin+'/',{signal:AbortSignal.timeout(3000)})
