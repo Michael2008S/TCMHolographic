@@ -83,6 +83,36 @@ check('内经图首帧前选景',"!$('#landShare').disabled && $('#scenery').val
  select($('#scenery'),'15')`)
 check('内经图分享',"$('#sceneURL')?.value.endsWith('/land/15')","$('#landShare').click()")
 
+load('review/lobe-fit.html',`$('#summary')?.textContent.includes('278') && $('#branch')?.value==='FJ2973' &&
+ $('#fitCanvas')?.width>0 && $('#canvasIssue').hidden && ${narrow}`)
+check('4.0 肺叶草稿复位',"$('#shiftX').value==='0'","select($('#shiftX'),'3.25');$('#reset').click()")
+load('review/surface.html',`$('#task')?.options.length===63 && ${narrow}`)
+check('4.0 保留锚点的路径候选',"$('#task')?.options.length===1 && $('#item')?.innerText.includes('BL59')",
+ "select($('#category'),'remaining')")
+atlas()
+check('4.0 复核进度',`$('#reviewProgress')?.open && document.querySelectorAll('.publicCounts tbody tr').length===8 &&
+ $('.progressBuild').innerText.includes('${id}')`,"$('#help').click();$('#reviewProgress summary').click()")
+check('4.0 贡献模板',"document.querySelectorAll('#practicePacks a[download]').length===3","$('#practicePacks summary').click()")
+check('4.0 本机预览',"!!$('#packFile')","$('#practicePreview').click()")
+atlas()
+check('4.0 表里分镜',"$('.planCard')?.innerText.includes('G37')",ask('用一分钟讲解心包经和三焦经的表里关系'))
+check('4.0 经脉三步对读',"$('#projectTitle')?.innerText.includes('三步对读')",
+ "$('#playPlan').click();$('#projectNext').click();$('#projectNext').click()")
+atlas()
+check('4.0 右侧跟骨',"$('#studyLabel')?.innerText==='右跟骨'","location.hash='#scene/1/study/ankle/R/1/1'")
+check('4.0 从原镜头创作',"$('#workCapture')?.innerText.includes('右跟骨')","$('#shareScene').click();$('#shareCreator').click()")
+check('4.0 镜头所需目录',"$('#workCompatibility')?.innerText.includes('4.0') && !$('#workUndo').disabled","$('#workStart').click()")
+check('4.0 撤销后重做',"!$('#workRedo').disabled","$('#workUndo').click()")
+check('4.0 保留原镜头',"$('.workShot')?.innerText.includes('右跟骨')","$('#workRedo').click()")
+atlas()
+check('4.0 英文问答',"$('#pocketAnswer')?.innerText.includes('Right median nerve')",`
+ const key='guanluo.language.v1'
+ localStorage.setItem(key,'en')
+ window.dispatchEvent(new StorageEvent('storage',{key,newValue:'en'}))
+ ${ask('Show the right median nerve')}`)
+check('4.0 英文切侧',"$('#pocketAnswer')?.innerText.includes('Left median nerve')",
+ "$('#pocketQuery').value='Swap sides';$('#pocketForm button').click()")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
