@@ -19,6 +19,21 @@ await preview(async({p,shot})=>{
  const buffer=await readFile(await (await d).path())
  const v=checked(JSON.parse(buffer),await p.innerText('#version'),await p.innerText('#build'))
  assert.equal(v.people[0].wrist,1)
+ // A slow local read must not overwrite edits or revive an old confirmation.
+ await p.evaluate(()=>{
+   const original=File.prototype.text
+   File.prototype.text=function(){
+     File.prototype.text=original
+     return new Promise(resolve=>{window.finishReading=async()=>resolve(await original.call(this))})
+   }
+ })
+ await p.setInputFiles('#file',{name:'slow.json',mimeType:'application/json',buffer})
+ await p.waitForFunction(()=>typeof window.finishReading==='function')
+ await p.locator('[data-field=wrist]').first().selectOption('2')
+ await p.evaluate(async()=>{await window.finishReading();await new Promise(resolve=>setTimeout(resolve,0))})
+ assert(await p.isHidden('#confirm'))
+ assert.equal(await p.locator('[data-field=wrist]').first().inputValue(),'2')
+ assert.match(await p.innerText('#notice'),/仅保留在本页/)
  await p.reload()
  assert.match(await p.innerText('#result'),/0 \/ 5/)
  await p.setInputFiles('#file',{name:'test.json',mimeType:'application/json',buffer})

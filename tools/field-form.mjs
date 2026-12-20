@@ -1,7 +1,7 @@
 import {tasks,phoneTasks,sheet,checked,countPeople} from './field-study.mjs'
 const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
-let data=sheet(version,build),pending=null
+let data=sheet(version,build),pending=null,revision=0
 const report=msg=>$('notice').textContent=msg
 function summary(){
  const s=countPeople(data)
@@ -21,6 +21,7 @@ function renderRow(title,row,list){
    else{field.type='number';field.min='1';field.max=String(max);field.step='1';field.placeholder='未测'}
    field.value=row[key]??''
    field.oninput=()=>{
+     revision++
      row[key]=field.value===''?null:+field.value
      pending=null;$('confirm').hidden=true;report('仅保留在本页，请在离开前导出。');summary()
    }
@@ -44,19 +45,23 @@ $('download').onclick=()=>{
 }
 $('import').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
+ const turn=++revision
  const file=e.target.files[0]
  e.target.value=''
  pending=null;$('confirm').hidden=true
  if(!file)return
  if(file.size>32768)return report('文件过大，当前记录未改变。')
  try{
-   pending=checked(JSON.parse(await file.text()),version,build)
+   const next=checked(JSON.parse(await file.text()),version,build)
+   if(revision!==turn)return
+   pending=next
    report('将替换本页填写结果，文件含 '+countPeople(pending).observed+' 份完整首日观察。')
    $('confirm').hidden=false
- }catch{report('只接受相同构建导出的匿名验收文件，当前记录未改变。')}
+ }catch{if(revision===turn)report('只接受相同构建导出的匿名验收文件，当前记录未改变。')}
 }
 $('confirm').onclick=()=>{
  if(!pending)return
+ revision++
  data=pending;pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
 }
 $('print').onclick=()=>window.print()
