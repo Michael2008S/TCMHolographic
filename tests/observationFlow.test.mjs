@@ -1,0 +1,20 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {topics} from '../src/observationTopics.js'
+import {describeShare,parseScene} from '../src/shareLink.js'
+
+test('观察的每一镜可定位，公开链接只接受主题白名单',()=>{
+ for(const t of topics){
+   assert.equal(t.steps.length,3)
+   assert.equal(t.steps.at(-1)[0],t.scene)
+   for(const [target] of t.steps)assert(['hour','route','parts'].includes(parseScene('#scene/1/'+target)?.kind),target)
+   const item=describeShare({kind:'observe',id:t.id,quiz:'path',entry:'有点困',query:'姓名'})
+   assert.equal(item.hash,'#scene/1/observe/'+t.id)
+   assert.equal(item.linkOnly,true)
+   assert.equal(parseScene(item.hash).id,t.id)
+ }
+ for(const raw of ['__proto__','unknown','noon/1','01','noon/','noon~bad','noon?answer=1']){
+   assert.equal(parseScene('#scene/1/observe/'+raw),null)
+   assert.equal(describeShare({kind:'observe',id:raw}),null)
+ }
+})

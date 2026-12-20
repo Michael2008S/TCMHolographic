@@ -179,7 +179,7 @@ export function reviewCatalog(record,digest){
  for(const t of topics){
    const refs=t.sources.map(s=>ref(s.name,s.url)),key='observation/'+t.id
    extra(key,t.name+' · '+t.question,t.text+' '+t.detail,'medical spatial rights',[],refs,true,[
-     ['公开场景',t.scene],['七天观察',t.task+' · '+t.options.join(' / ')],...t.sources.map(s=>[s.label,s.text])])
+     ['公开场景',t.scene],...t.steps.map(([scene,title,text])=>[title,text+' · '+scene]),['七天观察',t.task+' · '+t.options.join(' / ')],...t.sources.map(s=>[s.label,s.text])])
    const q=t.quiz
    if(q)extra('check/'+t.id,t.name+' · 理解题',q.prompt,'medical rights',[],refs,true,[
      ...q.choices.map(([id,label])=>[id===q.answer?'答案':'干扰项',label]),['答对提示',q.right],['再想一想',q.hint]])

@@ -1,3 +1,4 @@
+import {topics as observations} from './observationTopics.js'
 import {channels} from './routes.js'
 import {terms} from './solarTerms.js'
 import {tours} from './seasonTours.js'
@@ -35,6 +36,7 @@ const nodeFor=token=>{
  return nodes.get(id)
 }
 export function publicPart(s){
+ if(s.kind==='observe')return observations.some(t=>t.id===s.id)?'observe/'+s.id:''
  if(s.exhibit){
    const {type,id,time,outside}=s.exhibit
    if(type==='hand'&&Number.isFinite(time)&&time>=0&&time<=30)return 'hand/'+Math.round(time*100)
@@ -68,6 +70,10 @@ export function publicPart(s){
 export function publicTarget(parts){
  const [kind,key,a,b,c,d,e,f]=parts
  const count=parts.length
+ if(kind==='observe'&&count===2){
+   const t=observations.find(item=>item.id===key)
+   if(t)return {kind,id:t.id,label:'今日观察 · '+t.name,linkOnly:true}
+ }
  if(kind==='hand'&&count===2&&digit(key,3000))return {kind,time:+key/100,label:'肺经手部特写 · '+(+key/100).toFixed(1)+' 秒'}
  if(kind==='land'&&count===2&&digit(key,stops.length))return {kind,index:+key,label:'内经图 · '+(+key?stops[+key-1][0]:'全卷')}
  if(kind==='flight'&&count===4&&(Object.hasOwn(channels,key)||['left','right'].includes(key))&&digit(a,1000)&&flag(b)){

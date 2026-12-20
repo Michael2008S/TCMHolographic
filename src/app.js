@@ -1503,7 +1503,7 @@ const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const observation=setupObservation({
  getBody:()=>visual?.mapData(),
- display:displayShared,
+ display:s=>displayShared(s,true),
  pause(){guide.stop();setPlaying(false);stopCycle();tutor.interrupt();tutor.stopMic();showcase.pause(true)}
 })
 const pocket=setupPocket({chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
@@ -1667,7 +1667,7 @@ function restoreVisit(s,fromConversation=false){
   if(s.exhibit?.type==='tube')visual.passage.open(s.exhibit.id,s.exhibit)
   return true
 }
-function displayShared(s){
+function displayShared(s,quiet=false){
   easy.close()
   guide.stop();showcase.stop();setPlaying(false);focusViewer(false)
   layers.xray=null
@@ -1676,6 +1676,7 @@ function displayShared(s){
   layers.labels=true
   layers.mix=false
   switch(s.kind){
+    case 'observe':return observation.inspect(s.id)
     case 'formula':formula=s.lesson;go('formula');break
     case 'pathways':path=s.lesson;go('pathways');break
     case 'case':runCase(s.id,s.normal);seek(s.time);break
@@ -1707,10 +1708,11 @@ function displayShared(s){
   }
   if(s.xray){layers.xray=s.xray;sync()}
   setPlaying(false)
-  toast('已打开 · '+s.label)
+  if(!quiet)toast('已打开 · '+s.label)
 }
 const sharing=setupSharing({
   capture(){
+    if(observation.publicTopic)return observation.publicTopic
     const exhibit=flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
     if(exhibit)return {exhibit:exhibit.snapshot()}
     if(!visual||tutor.active||!$('proposeBar').hidden)return null

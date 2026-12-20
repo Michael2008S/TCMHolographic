@@ -1,6 +1,6 @@
 import {mountBodyRings} from './bodyRings.js'
 import {archiveKey,decode,localDay,shift,validDay} from './ringRecords.js'
-import {parseScene,publicAtlas} from './shareLink.js'
+import {describeShare,parseScene,publicAtlas} from './shareLink.js'
 import {blockedDemo} from './navigation.js'
 import css from './observation.css'
 import {drawQr} from './localQr.js'
@@ -16,11 +16,13 @@ root.innerHTML=`<style>${css}</style><button id="launch" hidden>观络 · 今日
 const panel=root.querySelector('section'),launch=root.querySelector('#launch'),map=root.querySelector('#map')
 const key='guanluo.stage.week.v1'
 let topic=0,refreshRings,problem='',page='home',sample=false
+let step=0,chosen=''
+const publicTopic=()=>({kind:'observe',id:topics[topic].id})
 const day=(offset=0)=>shift(localDay(new Date()),offset)
 function load(){
  try{
  const a=JSON.parse(localStorage.getItem(key)||'{}')
- if(!a||typeof a!=='object'||Array.isArray(a))throw Error()
+ if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!topics.some((_,i)=>String(i)===k)))throw Error()
  for(const plan of Object.values(a)){
  if(!validDay(plan.start)||plan.start>'9999-12-25'||!Array.isArray(plan.entries)||plan.entries.length!==7||!plan.entries.every(v=>[null,0,1,2].includes(v)))throw Error()
  }
@@ -45,11 +47,15 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(plans))}catch{problem='本次未能保存，刷新后可能丢失。'}
 }
 function btn(action,title,main=false){return `<button data-do="${action}" class="${main?'main':''}">${title}</button>`}
-function hide(){document.body.classList.remove('observing');panel.hidden=true;launch.hidden=document.body.classList.contains("home");launch.textContent=page==='home'?'观络 · 今日观察':'返回观察 · '+topics[topic].name}
+function hide(){document.body.classList.remove('observing','observingScene');panel.hidden=true;launch.hidden=document.body.classList.contains("home");launch.textContent=page==='home'?'观络 · 今日观察':'返回观察 · '+topics[topic].name}
 function show(title,body){
+ const guided=page==='present'
+ document.body.classList.toggle('observingScene',guided)
  document.body.classList.add("observing");launch.hidden=true;panel.hidden=false
+ panel.classList.toggle('guide',guided)
  panel.innerHTML=`<header>观络　/　${title}${btn('hide','收起')}</header>${body}<small>${problem||'科普体验 · 内容和位置待复核，不能用于诊疗。'}</small>`
  panel.scrollTop=0
+ if(guided)panel.querySelector('header button').focus({preventScroll:true})
 }
 function home(){
  page='home';sample=false
@@ -62,20 +68,51 @@ function home(){
 function go(i,reset=true){
  pause()
  sample=false
- if(reset)answered=false
+ if(reset||topic!==i){answered=false;chosen='';step=0}
  topic=i
  display(parseScene('#scene/1/'+topics[i].scene))
  result()
 }
-function result(){
- page='result'
+function present(i=step){
+ const t=topics[topic],item=t.steps[i]
+ if(!item)return
+ step=i
+ page='present'
+ pause()
+ show('三维讲解　'+(step+1)+' / '+t.steps.length,`<h2>${item[1]}</h2><p>${item[2]}</p>
+ <nav>${step?btn('prev','上一镜'):btn('result','回到问题')}${step+1<t.steps.length?btn('next','下一镜',true):btn('source','对读资料',true)}${btn('ask','追问')}</nav>`)
+ display(parseScene('#scene/1/'+item[0]))
+}
+function source(){
+ page='source'
  const t=topics[topic]
+ show('资料对读',`<h2>${t.name}</h2>${t.sources.map(s=>`<article><b>${s.label}</b><p>${s.text}</p><a href="${s.url}" target="_blank" rel="noreferrer">${s.name} ↗</a></article>`).join('')}
+ <small>复核编号 · observation/${t.id}</small>
+ <nav>${t.quiz?btn('quiz','考考自己',true):btn('week','七天观察',true)}${btn('result','返回问题')}</nav>`)
+}
+function mark(a){
+ const q=topics[topic].quiz
+ chosen=a
+ const answer=root.querySelector('#quizAnswer')
+ for(const b of answer.parentNode.querySelectorAll('button[data-do]'))b.setAttribute('aria-pressed',String(b.dataset.do===a))
+ answer.textContent=(a===q.answer?q.right:q.hint)+'　· check/'+topics[topic].id
+}
+function result(quizOpen=false){
+ const t=topics[topic]
+ if(page==='present'&&step<t.steps.length-1)display(parseScene('#scene/1/'+t.scene))
+ page='result'
  show('01　看懂问题',`<h2>${t.question}</h2><p>${t.text}</p><aside>${t.detail}</aside>
- <nav>${topic===0?btn('compare','对读三份出处',true)+btn('ask','追问当前画面'):btn('ask','追问当前画面')+btn('source','查看模型来源')}</nav>
- ${t.quiz?'<details><summary>考考自己 · '+t.quiz.prompt+'</summary><nav>'+t.quiz.choices.map(([id,label])=>btn(id,label)).join('')+'</nav><p id="quizAnswer" role="status"></p></details>':''}
+ <nav>${btn('present','三维讲解',true)}${btn('source','资料依据')}${btn('ask','追问')}</nav>
+ ${topic===0?'<nav>'+btn('compare','时辰与节律 · 展开对读')+'</nav>':''}
+ ${t.quiz?'<details id="quiz"><summary>考考自己 · '+t.quiz.prompt+'</summary><nav>'+t.quiz.choices.map(([id,label])=>btn(id,label)).join('')+'</nav><p id="quizAnswer" role="status"></p></details>':''}
  <small>复核编号 · observation/${t.id}</small>
  <nav>${btn('week','七天观察',true)}${btn('map','在身体上记一笔')}</nav>
  <nav>${btn('share','分享科普场景')}${btn('home','换个问题')}</nav>`)
+ if(t.quiz&&(chosen||quizOpen===true)){
+   root.getElementById('quiz').open=true
+   if(chosen)mark(chosen)
+   if(quizOpen===true)root.querySelector('#quiz summary').focus()
+ }
 }
 function dates(start){return Array.from({length:7},(_,i)=>shift(start,i))}
 function week(){
@@ -101,7 +138,7 @@ function week(){
  body+=`<nav>${btn('map','查看身体年轮')}${btn('sample','虚构示例')}</nav><nav>${today<0?btn('start','开始新一周'):''}${btn('delete','删除本期')}</nav>`
  }
  }
- show('02　记录与回顾',body+`<nav>${btn('topic'+topic,'重看三维讲解')}${btn('home','首页')}</nav>`)
+ show('七天回顾',body+`<nav>${btn('present','重看三维讲解')}${btn('topic'+topic,'回到问题')}${btn('home','首页')}</nav>`)
 }
 function rings(){
  sample=false
@@ -119,18 +156,23 @@ host.addEventListener('keydown',e=>{
 let yes=0,no=0,correct=0,attempts=0,answered=false
 function votes(){const el=root.querySelector('#votes');if(el)el.textContent='可以 '+yes+' 次 · 还不清楚 '+no+' 次。首次作答正确 '+correct+' / '+attempts+' 轮。'}
 function share(){
- const url=publicAtlas+'#scene/1/'+topics[topic].scene
+ const url=publicAtlas+describeShare(publicTopic()).hash
  page='share'
- show('分享科普',`<h2>${topics[topic].name}</h2><canvas></canvas><p>扫码仅打开公开图谱的对应位置，不包含提问、身体记录或计划。</p><nav><a href="${url}" target="_blank" rel="noreferrer">打开公开场景</a>${btn('result','返回')}</nav>`)
+ show('分享科普',`<h2>${topics[topic].name}</h2><canvas></canvas><p>仅分享公开问题、三维讲解和资料。答题、打卡、身体记录和私人提问均不分享。扫码需体验站已更新，离线可复制到同版本图谱。</p><input id="topicURL" readonly aria-label="公开问题链接" value="${url}"><nav>${btn('copy','复制链接')}<a href="${url}" target="_blank" rel="noreferrer">打开公开场景</a>${btn('result','返回')}</nav>`)
  drawQr(panel.querySelector('canvas'),url)
 }
 function ask(){hide();$('openPocket').click()}
-launch.onclick=()=>({home,week,result,share}[page]())
+launch.onclick=()=>({home,week,result,share,present,source}[page]())
+async function copy(){
+ const input=root.getElementById('topicURL')
+ try{await navigator.clipboard.writeText(input.value);if(input.isConnected)panel.querySelector('[data-do=copy]').textContent='已复制'}
+ catch{input.focus();input.select()}
+}
 root.addEventListener('click',e=>{
  const a=e.target.dataset.do
  if(!a)return
  if(a.startsWith('topic'))return go(+a.at(-1))
- if(a.startsWith('tab')){sample=false;topic=+a.at(-1);return week()}
+ if(a.startsWith('tab')){sample=false;topic=+a.at(-1);step=0;chosen='';answered=false;return week()}
  if(a.startsWith('rate')&&!sample){
  const p=plans[topic]
  if(!p)return week()
@@ -141,11 +183,11 @@ root.addEventListener('click',e=>{
  const quiz=topics[topic].quiz
  if(quiz?.choices.some(([id])=>id===a)){
   if(!answered){answered=true;attempts++;if(a===quiz.answer)correct++}
-  root.querySelector('#quizAnswer').textContent=a===quiz.answer?quiz.right:quiz.hint
+  mark(a)
   return
  }
- const actions={home,hide,week,map:rings,share,ask,result,
- source(){show('资料依据',`<h2>解剖结构对照</h2><p>本页使用 BodyParts3D 4.0 模型，经过简化、配准和配色。部位仅供科普观察，仍待复核。</p><aside>© The Database Center for Life Science · CC BY 4.0</aside><nav><a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">模型资料 ↗</a>${btn('result','返回讲解')}</nav>`)},
+ const actions={home,hide,week,map:rings,share,ask,result,source,copy,
+ present:()=>present(0),next:()=>present(step+1),prev:()=>present(step-1),quiz:()=>result(true),
  compare(){
    go(0,false)
    hide()
@@ -169,7 +211,7 @@ function route(raw){
  if(/肩颈|久坐.*肩|肩膀.*紧/.test(q))return ()=>go(1)
  if(/饭后|消化|餐后|吃完饭|食物.*哪/.test(q))return ()=>go(2)
 }
-$('openObservation').onclick=()=>{topic=0;home()}
+$('openObservation').onclick=()=>{topic=0;chosen='';answered=false;home()}
 $('openRings').onclick=rings
 $('openWeek').onclick=()=>{sample=false;week()}
 function dismiss(){
@@ -178,7 +220,8 @@ function dismiss(){
 }
 for(const id of ['home','brand','topics','journeys','saved','findAtlas'])$(id).addEventListener('click',dismiss)
 window.addEventListener('hashchange',dismiss)
-return {inspect:id=>go(topics.findIndex(t=>t.id===id)),handle(raw){
+return {get publicTopic(){return !panel.hidden&&['result','share','present','source'].includes(page)?publicTopic():null},
+ inspect(id){const i=topics.findIndex(t=>t.id===id);if(i>=0)go(i)},handle(raw){
  if(blockedDemo(raw))return false
  const action=route(raw)
  if(!action)return false

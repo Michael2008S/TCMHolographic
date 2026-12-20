@@ -5,12 +5,24 @@ import {readingLink} from './readings.js'
 const ht=hourReading('HT')
 const model={label:'模型资料',name:'BodyParts3D 4.0 · 解剖模型',url:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',text:'本页模型经过简化、配准和配色。部位仅供科普观察，仍待复核。'}
 export const topics=[
- {id:'noon',sources:[
+ {id:'noon',steps:[
+   ['route/HT/-/L','从腋下看起','沿手臂内侧看这条线，对照“下出腋下”。这是传统循行图解。'],
+   ['route/HT/HT9/L','沿手臂到小指','找到小指端的少冲。起止位置帮助读懂路线，不能推断困意。'],
+   ['hour/720','回到午时','观察时间刻度与心经。时辰配属另有出处，和循行原文分开读。']
+ ],sources:[
    {label:'古籍原文',name:'《灵枢·经脉》 · '+ht.heading,url:readingLink(ht),text:ht.line},
    {label:'传统配属',name:'北京中医药大学 · 时辰与经脉的配属',url:'https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm',text:'午时与心经的配属见时辰资料。'},
    {label:'现代科普',...circadian[4].source,text:circadian[4].text}
  ],quiz:{prompt:'“下出腋下”说明了什么？',choices:[['time','时间'],['path','路线'],['cause','困意的原因']],answer:'path',right:'答对了。请用自己的话讲给家人听。',hint:'这四个字描述路线。请再打开对读，找出时辰的另一份出处。'},
  name:'午间困意',question:'午时对应心经，能解释中午犯困吗？',scene:'hour/720',task:'午间清醒感',options:['很困','有点困','清醒'],text:'“下出腋下”写的是心经循行。“午时”来自另一份传统配属资料。两者都不能说明某个人犯困的原因。',detail:'睡眠科学还会考虑清醒了多久。点开对读，找一找哪条资料讲路线，哪条讲时辰。'},
- {id:'shoulders',sources:[model],name:'久坐与肩颈',question:'久坐后肩颈紧，图里是哪一带？',scene:'parts/upper,spine,torso/-/L/-',task:'工作后肩颈感受',options:['紧绷','一般','放松'],text:'转到背面，对照肩臂肌、颈胸腹肌与颈胸椎。模型能帮助描述位置，不能判断紧绷的成因。',detail:'试着在身体年轮里点选肩颈，核对左右，记录当时的活动。共同出现不代表因果。'},
- {id:'digestion',sources:[model],name:'饮食与消化',question:'吃完饭，食物先到哪里？',scene:'parts/digestive,small,colon/-/L/-',task:'餐后感受',options:['饱胀','一般','舒适'],text:'从食管与胃开始，再对照小肠和大肠。画面用于辨认结构，不能从感受推断某个器官有问题。',detail:'在身体年轮里选腹部，记录当时场景。回顾时只比较自己的记录。'}
+ {id:'shoulders',steps:[
+   ['parts/upper/-/L/-','看肩臂肌','从肩部向上臂看，拖动人体比较左右两侧。'],
+   ['parts/spine/-/L/-','看颈胸椎','换到骨骼层，转向侧面，沿着椎骨的排列往下看。'],
+   ['parts/upper,spine,torso/-/L/-','叠在一起看','旋转到背面，同时对照肩臂肌、颈胸椎与躯干肌群。这里展示位置关系。']
+ ],sources:[model],name:'久坐与肩颈',question:'久坐后肩颈紧，图里是哪一带？',scene:'parts/upper,spine,torso/-/L/-',task:'工作后肩颈感受',options:['紧绷','一般','放松'],text:'转到背面，对照肩臂肌、颈胸腹肌与颈胸椎。模型能帮助描述位置，不能判断紧绷的成因。',detail:'试着在身体年轮里点选肩颈，核对左右，记录当时的活动。共同出现不代表因果。'},
+ {id:'digestion',steps:[
+   ['parts/digestive/-/L/-','从食管看向胃','图中这两处在同一层，转动模型，看看食管如何接到胃。'],
+   ['parts/small/-/L/-','再看小肠','画面切换到小肠。试着跟上一镜比较两者的位置。'],
+   ['parts/digestive,small,colon/-/L/-','对照大肠','把食管与胃、小肠和大肠放在同一画面，试着指出各自的位置。']
+ ],sources:[model],name:'饮食与消化',question:'吃完饭，食物先到哪里？',scene:'parts/digestive,small,colon/-/L/-',task:'餐后感受',options:['饱胀','一般','舒适'],text:'从食管与胃开始，再对照小肠和大肠。画面用于辨认结构，不能从感受推断某个器官有问题。',detail:'在身体年轮里选腹部，记录当时场景。回顾时只比较自己的记录。'}
 ]
