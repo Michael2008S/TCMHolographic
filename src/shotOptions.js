@@ -1,3 +1,4 @@
+import {channelLessons} from './channelLessons.js'
 import {frameShots} from './frameShots.js'
 import {channels,routeSide} from './routes.js'
 import {topicShots} from './topicShots.js'
@@ -13,6 +14,7 @@ export const shotKey=step=>step.kind+':'+step.id+(step.side==null?'':':'+step.si
 function register(kind,id,sides=[]){
  for(const item of [{kind,id},...sides.map(side=>({kind,id,side}))])vocabulary.set(shotKey(item),item)
 }
+for(const id of channelLessons.keys())register('chain',id)
 register('fork','LU',['L','R'])
 for(const {kind,id} of frameShots)register(kind,id)
 for(const {kind,id} of topicShots){

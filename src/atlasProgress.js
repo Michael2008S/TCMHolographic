@@ -1,3 +1,4 @@
+import {channelFor} from './channelLessons.js'
 import {components,frameBook,detailMark} from './detailProgress.js'
 import {topicBook,visitTopic} from './topicBook.js'
 import {topicKey} from './publicScene.js'
@@ -109,6 +110,8 @@ function mark(view,s){
    if(kind==='fork')area('hand')
    if(kind==='point')point(id)
    if(kind==='route'||kind==='fork')view.routes.add(id)
+   const course=channelFor({kind,id})
+   if(course?.channel)view.routes.add(course.channel)
    if(kind==='organ'||kind==='slice'||kind==='part')area(areasByPart.get(id))
  }
 }

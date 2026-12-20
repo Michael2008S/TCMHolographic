@@ -1,3 +1,4 @@
+import {channelLesson,channelPlan,channelChoices} from './channelLessons.js'
 import {motionScript} from './frameShots.js'
 import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
@@ -74,6 +75,13 @@ function compareSides(text,state){
 }
 function plan(request,state){
  const {text,total,linked,specific,explicit}=request
+ const channel=channelLesson(request)
+ if(channel){
+   const steps=channelPlan(channel.item,channel.first)
+   const n=Math.min(6,Math.floor(total/5))
+   // Keep all three cited edges even in a 20 second course.
+   return timed(n===4&&!channel.item.channel?steps.slice(1,5):steps,n,total)
+ }
  const timePage=!linked&&timeTarget(text,state)
  const detail=!linked&&detailTarget(text,state)
  const wrist=!linked&&wristLines(text)
@@ -116,9 +124,11 @@ function clarify(request,state){
        ['位置与结构','心脏和肺的区别'],['呼吸与心跳','呼吸与心跳'],['传统五行','心与肺的相克关系']
      ])
    }
-   if(/^(?:(?:手太阴)?肺经[与和跟](?:手阳明)?大肠经|(?:手阳明)?大肠经[与和跟](?:手太阴)?肺经)$/.test(text)){
+   const choices=channelChoices(text)
+   if(choices&&!/^(?:(?:手太阴)?肺经[与和跟](?:手阳明)?大肠经|(?:手阳明)?大肠经[与和跟](?:手太阴)?肺经)$/.test(text))return suggest('要看两条路线，还是按传统脏腑关系逐步对读？',choices)
+   if(choices){
      return suggest('想对照两条经脉的路径，还是了解传统脏腑配对？',[
-       ['两经循行对照',text+'的区别'],['肺与大肠的表里关系','肺与大肠的表里关系'],['腕后两条线','腕后两条线']
+       ...choices,['肺与大肠的表里关系','肺与大肠的表里关系'],['腕后两条线','腕后两条线']
      ])
    }
  }

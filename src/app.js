@@ -1,3 +1,4 @@
+import {channelFor} from './channelLessons.js'
 import {frameShot} from './frameShots.js'
 import {frameGroups,selectedFrame,frameFor,framePose} from './teachingFrames.js'
 import {atlasFact,greeting,guard,topicText} from './chatKnowledge.js'
@@ -177,7 +178,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null){
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
-    share:s=>sharing.open(s),mode,end,saved,side:preferred==='R'?'R':'L',
+    playChannelLesson:runPlan,share:s=>sharing.open(s),mode,end,saved,side:preferred==='R'?'R':'L',
     open:topic=>explore(topic),
     locate(ref,bookmark){
       layers.xray=null;layers.mix=false
@@ -1471,7 +1472,13 @@ const showcase=projector({
      const {kind,id}=step,pair=relationFor(step)
      const detail=detailFor(step),timePage=timeFor(step)
      const motion=frameShot(step)
-     if(motion){
+     const course=channelFor(step)
+     if(course){
+       if(course.channel){
+         go(course.channel)
+         if(route.organ)linkOrgan(true)
+       }else selectRelation(2,course.index)
+     }else if(motion){
        if(motion.study)openStudy(motion.study,'L',motion.focus)
        else{
          go('all')
@@ -1517,7 +1524,7 @@ const showcase=projector({
    }finally{directing=false}
  },
  draw(step,t){
-   if(step.kind==='route')seek(t,true)
+   if(step.kind==='route'||channelFor(step)?.channel)seek(t,true)
    if(step.kind==='fork'){
      layers.forkTime=t
      const start=visual.progress[6]
@@ -1581,11 +1588,11 @@ $('projectTitle').onclick=()=>{
       open.onclick=()=>{$('dialog').close();showcase.stop();walks.almanac.restore(topic)}
       host.children[i].append(open)
     }
-    const pair=relationFor(step)
-    if(!pair)continue
+    const edge=channelFor(step)||relationFor(step)?.edge
+    if(!edge)continue
     const link=document.createElement('button')
-    link.textContent='打开关系网络 · '+pair.edge.id
-    link.onclick=()=>{$('dialog').close();relationsNetwork(pair.edge.from,pair.edge.to)}
+    link.textContent='打开关系网络 · '+edge.id
+    link.onclick=()=>{$('dialog').close();relationsNetwork(edge.from,edge.to)}
     host.children[i].append(link)
   }
   addReview($('detail'),{entries:[{id:shotReviewKey(steps[index]),name:'当前镜头 · '+(index+1)}]})

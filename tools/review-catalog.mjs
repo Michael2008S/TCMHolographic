@@ -1,3 +1,4 @@
+import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
 import {traditional,easyTraditional,guidedWalk,guideLabels} from '../src/guideLanguages.js'
 import {translationBase,easyEnglish} from '../src/phrases.js'
@@ -185,6 +186,7 @@ export function reviewCatalog(record,digest){
  easySteps.forEach((s,i)=>extra('simple/'+i,s.title,s.text,'medical spatial',[],
    Array.isArray(s.subject)?[bp]:routeLinks,true,[['词条',s.term],['视图',[s.subject].flat().join(' · ')]]))
  const shots=[{kind:'fork',id:'LU'},...detailShots,...topicShots,...frameShots]
+ for(const id of channelLessons.keys())shots.push({kind:'chain',id})
  for(const id of relationShots.keys())for(const kind of ['relation','recap'])shots.push({kind,id})
  for(const route of Object.values(channels)){
    shots.push({kind:'route',id:route.id})
@@ -198,7 +200,7 @@ export function reviewCatalog(record,digest){
  }
  for(const s of shots){
    const refs=shotEvidence(s)
-   extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',relationFor(s)?[s.id]:s.kind==='fork'?['R03','R04','R05']:[],
+   extra('shot/'+s.kind+'/'+s.id+(s.axis?'/'+s.axis:''),shotTitle(s),cues(s).map(c=>c[1]).join(' '),'medical spatial rights',channelFor(s)?channelFor(s).edges.map(e=>e.id):relationFor(s)?[s.id]:s.kind==='fork'?['R03','R04','R05']:[],
      refs.filter(r=>r.url).map(r=>ref(r.label,r.url)),true,refs.map(r=>[r.type,r.label]))
  }
  for(const [id,f] of Object.entries(formulas))extra('formula/'+id,nodeName(id),f.edition,'medical rights',

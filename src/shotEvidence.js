@@ -1,3 +1,4 @@
+import {channelFor} from './channelLessons.js'
 import {frameShot} from './frameShots.js'
 import {timeFor,topicInfo} from './topicShots.js'
 import {valveSource,heartSource} from './valveCycle.js'
@@ -40,6 +41,20 @@ export function modelReferences(ids){
 }
 export function shotEvidence({kind,id,side,family}){
  const refs=[]
+ const course=channelFor({kind,id})
+ if(course){
+   for(const edge of course.edges){
+     const source=sources[edge.source]
+     refs.push({type:'图谱关系',key:'graph/'+edge.id,label:edge.id+' · '+nodes.get(edge.from).name+' '+edge.relation+' → '+nodes.get(edge.to).name+' · '+source.locator+' · 待复核',url:source.url})
+   }
+   refs.push({type:'演示范围',label:course.limit})
+   if(course.channel)refs.push(...shotEvidence({kind:'route',id:course.channel}))
+   else{
+     refs.push(...modelReferences([course.from,course.to].map(k=>channels[k].organ).filter(Boolean)))
+     addModelCredit(refs)
+   }
+   return refs
+ }
  const motion=frameShot({kind,id})
  if(motion){
    const detail=motion.study?shotEvidence({kind:'detail',id:motion.study+'.'+motion.focus}):[]
@@ -98,7 +113,11 @@ export function shotEvidence({kind,id,side,family}){
 export function proofForEdges(ids){
  const list=[]
  if(ids.some(id=>['R04','R05'].includes(id)))list.push({kind:'fork',id:'LU'})
- for(const id of new Set(ids))if(relationFor({kind:'relation',id}))list.push({kind:'relation',id})
+ for(const id of new Set(ids)){
+   const course=channelFor({kind:'chain',id})
+   if(course?.edges.every(e=>ids.includes(e.id)))list.push({kind:'chain',id})
+   else if(relationFor({kind:'relation',id}))list.push({kind:'relation',id})
+ }
  return list
 }
 export function appendShotProof(parent,step){

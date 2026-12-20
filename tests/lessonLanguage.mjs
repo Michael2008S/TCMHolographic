@@ -12,10 +12,10 @@ await preview(async({p,ask,tap,shot,wait})=>{
    assert(await p.isVisible('#playPlan'),q+' → '+await text())
    assert.match(await p.innerText('.planCard > small'),expected,q)
  }
- const choose=async(q,label,expected)=>{
+ const choose=async(q,label,expected,count=3)=>{
    await ask(q)
    assert(await p.isHidden('#playPlan'),q)
-   assert.equal(await p.locator('.lessonChoices button').count(),3,q+' → '+await text())
+   assert.equal(await p.locator('.lessonChoices button').count(),count,q+' → '+await text())
    assert(!/G41/.test(await text()))
    if(label==='传统五行')await shot('clarify-heart')
    await p.locator('.lessonChoices').getByText(label,{exact:true}).click()
@@ -27,7 +27,8 @@ await preview(async({p,ask,tap,shot,wait})=>{
  await plan('请花一分钟给我讲讲右侧列缺',/定位右侧列缺/)
  await plan('用一分钟讲解腕后两条线',/腕后.*拇指与食指/)
  await plan('用一分钟讲解肺与大肠的关系',/G31/)
- await choose('用一分钟讲解肺经和大肠经的关系','两经循行对照',/肺经.*大肠经/)
+ await choose('用一分钟讲解肺经和大肠经的关系','两经循行对照',/肺经.*大肠经/,4)
+ await choose('用一分钟讲解肺经和大肠经的关系','沿三条关系对读',/G29.*G31.*G30/,4)
  await plan('用一分钟讲解左手腕和右手腕的区别',/左手舟骨.*右手舟骨/)
  for(const [label,expected] of [['传统五行',/G41/],['位置与结构',/心脏.*肺轮廓/],['呼吸与心跳',/心肺与膈肌/]])await choose('用一分钟讲解心脏和肺的关系',label,expected)
  await plan('给我讲讲右手腕',/右手舟骨/)
