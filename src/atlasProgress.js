@@ -1,4 +1,7 @@
 import {topicBook,visitTopic} from './topicBook.js'
+import {topicKey} from './publicScene.js'
+import {timeFor,topicScript} from './topicShots.js'
+import {detailFor} from './detailShots.js'
 import {regions} from './explore.js'
 import {systems} from './structures.js'
 import {channels,codes} from './routes.js'
@@ -42,6 +45,25 @@ export function cleanArchive(raw){
  }
  return Object.keys(archive).length?{archive}:{}
 }
+// Highlight only one definite region. A study's solo index is a component
+// number within the study, not an index into the list of model resources.
+const studyRegion=study=>({wrist:'hand',cage:'chest',pulmonary:'chest',cardiac:'chest'})[study]
+function region(parts){
+ const groups=new Set(parts.map(id=>areasByPart.get(id)))
+ return groups.size===1?areasByPart.get(parts[0]):null
+}
+function projectedTopic(steps,index){
+ const direct=timeFor(steps[index])
+ if(direct)return direct
+ // An anatomy cut can belong to a guided term. Only infer a parent from
+ // a full, unchanged catalog sequence, never from a neighbouring custom shot.
+ const first=timeFor(steps[0])
+ if(!first||steps.length<4||themeSignature(steps)!==themeSignature(topicScript(first,steps.length)))return
+ for(let i=index-1;i>=0;i--){
+   const t=timeFor(steps[i])
+   if(t)return t
+ }
+}
 function mark(view,s){
  const area=id=>{if(id)view.areas.add(id)}
  const point=id=>{view.points.add(id);view.routes.add(pointIndex.get(id).id)}
@@ -65,19 +87,24 @@ function mark(view,s){
    if(index!=null)point(channels[id].points[index].id)
  }else if(s.kind==='anatomy'){
    const {closeup,selected,plate}=s.anatomy
-   const parts=plate?.solo>=0&&selected.length>1?[selected[plate.solo]]:selected
-   const areas=new Set(parts.map(id=>areasByPart.get(id)))
-   // Opening a full-body layer does not unlock every region.
-   area(closeup||(areas.size===1?areasByPart.get(parts[0]):null))
+   if(plate?.study)area(studyRegion(plate.study))
+   else area(closeup||region(plate?.solo>=0&&selected.length>1?[selected[plate.solo]]:selected))
  }else if(s.kind==='projection'){
    const {steps,index}=s.plan
    const tour=topicBySequence.get(themeSignature(steps))
    if(tour)view.tours.add(tour)
    // Only the current shot has been seen, not the entire sequence.
-   const {kind,id}=steps[index]
+   const shot=steps[index],{kind,id}=shot
+   const detail=detailFor(shot),page=projectedTopic(steps,index)
+   if(page){
+     view.topics.add(topicKey(page))
+     if(timeFor(shot))area(region(page.ids))
+   }
+   if(detail)area(studyRegion(detail.study))
+   if(kind==='fork')area('hand')
    if(kind==='point')point(id)
    if(kind==='route'||kind==='fork')view.routes.add(id)
-   if(kind==='organ'||kind==='slice')area(areasByPart.get(id))
+   if(kind==='organ'||kind==='slice'||kind==='part')area(areasByPart.get(id))
  }
 }
 export function progressOf(value){

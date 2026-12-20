@@ -59,7 +59,7 @@ export function mapPanel(value,hasLatest){
    <details><summary>经脉与穴位 <small>同一编号左右合计一次</small></summary>${routeButtons}</details>
    <details><summary>漫游目录 <small>进入即算看过</small></summary>
      <div class="atlasTours">${[...tours].map(([key,name])=>link(key,name,known.tours.has(key))).join('')}</div></details>
-   <p>进度来自手动保存和自愿开启的足迹。兴趣只用于挑选本机科普，不推断健康状况。</p>
+   <p>进度来自手动保存和自愿开启的足迹。同一专题的讲解和直接观看合计一次，只计已看的站点。兴趣只用于挑选本机科普，不推断健康状况。</p>
    <div class="atlasManage"><button id="pickInterest">选择兴趣 ↓</button><button id="atlasBackup">导入与导出 ↗</button></div>
  </section>`
 }

@@ -152,11 +152,20 @@ export function visitKey(s){
    default:return s.kind
  }
 }
+function sameBookmark(s,last){
+ if(s.kind!=='projection'||last.kind!=='projection')return JSON.stringify(s)===JSON.stringify(last)
+ // A stationary shot can still have a moving pulse and floating-point noise
+ // from the orbit controls. Keep the latest exact pose on a repeated save.
+ const values=c=>[...c.eye,...c.target,c.zoom]
+ const other=values(last.camera)
+ if(values(s.camera).some((n,i)=>Math.abs(n-other[i])>1e-6))return false
+ return JSON.stringify({...last,camera:s.camera,pose:{...last.pose,time:s.pose.time}})===JSON.stringify(s)
+}
 export function addVisit(value,scene,manual=false,at=Date.now()){
  const s=cleanVisit(scene)
  const bucket=manual?'saved':'recent'
  const list=value[bucket].slice()
- if(list.length&&JSON.stringify(s)===JSON.stringify(list[0].scene)){
+ if(list.length&&sameBookmark(s,list[0].scene)){
    // Re-saving a position must refresh "continue" even after a more recent auto-save.
    if(!manual)return value
    list[0]={at,scene:s}
