@@ -36,7 +36,7 @@ if(contents==='--verify-transfer'){
  try{
    assert.equal(execFileSync(exe,['-p','process.arch'],{env,encoding:'utf8',timeout:120000}).trim(),arch)
    assert.deepEqual(JSON.parse(await readFile(join(service,'build-info.json'))),info)
-   child=fork(join(service,'tools','serve.mjs'),[],{execPath:exe,execArgv:[],env,cwd:home,timeout:150000})
+   child=fork(join(service,'service-entry.cjs'),['--deepseek-only','--dictation'],{execPath:exe,execArgv:[],env,cwd:home,timeout:150000})
    const [ready]=await Promise.race([once(child,'message'),once(child,'exit').then(()=>{throw Error('安装包服务意外退出')})])
    assert.deepEqual(ready,{ready:true,...info})
    assert.equal((await fetch(origin)).status,403)

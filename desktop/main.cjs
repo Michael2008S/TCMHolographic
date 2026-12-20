@@ -125,7 +125,7 @@ function createWindow(){
  })
  const stats=meta.stats&&!smoke&&!stage
  window=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,backgroundColor:'#08151d',autoHideMenuBar:smoke||stage,show:false,webPreferences:{...(stats?{preload:join(__dirname,'stats-preload.cjs')}:{}),nodeIntegration:false,contextIsolation:true,sandbox:true,webviewTag:false}})
- if(smoke||stage)window.removeMenu()
+ if(smoke)window.removeMenu()
  else support.install()
  const page=window.webContents
  page.on('render-process-gone',(_,detail)=>{
