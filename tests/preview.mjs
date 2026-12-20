@@ -15,7 +15,7 @@ export async function preview(run,{phone=true,init,setup,url=process.env.PREVIEW
  try{
    // These previews exercise offline behavior, including against a local URL.
    if(url&&new URL(url).hostname==='127.0.0.1'){
-     await p.addInitScript(()=>localStorage.setItem('guanluo:flash-chat','off'))
+     await p.addInitScript(()=>{if(window===top)localStorage.setItem('guanluo:flash-chat','off')})
      await p.route(/\/(?:sleep\/)?chat$/,r=>r.abort())
    }
    if(init)await p.addInitScript(init)

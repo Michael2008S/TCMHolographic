@@ -78,7 +78,7 @@ const server=createServer(async(req,res)=>{
     }
     res.setHeader('X-Guanluo-Build',info.id)
     res.setHeader('X-Guanluo-Version',version)
-    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self' ws://"+address+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; frame-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'self' ws://"+address+"; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
     res.end(page())
   }else{res.writeHead(404);res.end()}
