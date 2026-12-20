@@ -121,7 +121,7 @@ function week(){
  const t=topics[topic],p=sample?{start:day(-6),entries:[0,1,null,1,2,1,2]}:plans[topic]
  const tabs=topics.map((t,i)=>`<button data-do="tab${i}" aria-pressed="${i===topic}">${t.name}</button>`).join('')
  let body=`<nav>${tabs}</nav><h2>${t.task}</h2>`
- if(!p)body+=`<p>从今天起连续七天，每天选一次感受。只在这台设备的当前浏览器保存，未加密。请用虚构内容体验。</p><nav>${btn('start','确认加入计划',true)}${btn('sample','看虚构示例')}</nav>`
+ if(!p)body+=`<p>从今天起连续七天，每天选一次感受。只在这台设备的当前浏览器保存，未加密。请用虚构内容体验。</p><nav>${btn('start','确认加入计划',true)}${btn('sample','看虚构示例')}${btn('map','身体年轮')}</nav>`
  else{
  const days=dates(p.start),today=days.indexOf(day()),n=p.entries.filter(x=>x!==null).length
  body+=`<em>${sample?'虚构示例 · 不写入档案':today<0?'本期已结束':'本机记录 · 今日可修改'}　${n} / 7 天</em><aside class="days">${days.map((d,i)=>`<b>${d.slice(5)}<strong>${t.options[p.entries[i]]??'—'}</strong></b>`).join('')}</aside>
@@ -145,9 +145,10 @@ function rings(){
  pause()
  hide()
  map.showModal()
- if(refreshRings)refreshRings()
+ if(refreshRings)refreshRings.refresh()
  else refreshRings=mountBodyRings(root.getElementById('ringsRoot'),getBody())
 }
+map.addEventListener('cancel',e=>{if(refreshRings&&!refreshRings.discard())e.preventDefault()})
 map.addEventListener('close',week)
 host.addEventListener('keydown',e=>{
  e.stopPropagation()
@@ -194,7 +195,7 @@ root.addEventListener('click',e=>{
    $('dialog').addEventListener('close',result,{once:true})
    $('compareTime').click()
  },
- return(){map.close()},
+ return(){if(!refreshRings||refreshRings.discard())map.close()},
  start(){if(plans[topic]&&!confirm('新计划将替换本期记录，继续吗？'))return
  plans[topic]={start:day(),entries:Array(7).fill(null)};save();week()},
  sample(){sample=true;week()},real(){sample=false;week()},

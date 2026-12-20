@@ -14,7 +14,7 @@ const tabs=['身体感受','历史记录','生活习惯','关注主题','知识�
 const ticks=['今天','7 天','30 天','90 天','全部']
 const today=()=>localDay(new Date())
 const followKey='guanluo.stage.rings.topics.v1'
-let view,tab=0,demo=false,draft=null,session=[],archive=[],follows=[],filter='',selected=0,route=false
+let view,tab=0,demo=false,draft=null,editing=null,session=[],archive=[],follows=[],filter='',selected=0,route=false
 let raw=null,blocked=false,followBlocked=false
 const samples=[
  [0,1,'左侧','紧绷','电脑办公',4],[1,3,'中间','酸胀','饭后',3],
@@ -60,13 +60,14 @@ function showMap(){
 }
 const options=(values,active)=>values.map(v=>`<option ${v===active?'selected':''}>${v}</option>`).join('')
 const select=(id,name,values,active)=>`<label>${name}<select id="${id}">${options(values,active)}</select></label>`
-function choose(row){
+function choose(row,original=null){
  if(demo||tab>2)return
  if(draft){
    draft=row
    $('area').value=row.area;$('side').value=row.side
    updatePlace()
  }else{
+   editing=original
    draft=row
    paint()
  }
@@ -83,7 +84,8 @@ function updatePlace(){
  return row
 }
 function form(){
- panel.innerHTML=`<div class="between"><h2>记录身体感受</h2><button id="cancel" class="quiet">取消</button></div>
+ const saved=editing&&archive.includes(editing)
+ panel.innerHTML=`<div class="between"><h2>${editing?'修改身体感受':'记录身体感受'}</h2><button id="cancel" class="quiet">取消</button></div>
  <form id="record" autocomplete="off">
  <div class="row">${select('side','侧别',sides,draft.side)}${select('area','部位',Object.keys(areas),draft.area)}</div>
  <small id="placeInfo"></small>
@@ -95,7 +97,7 @@ function form(){
  <label>补充说明<textarea id="note" maxlength="300" rows="2" placeholder="可选，请使用虚构内容体验"></textarea></label>
  <small>仅本次记录在刷新后清除。档案保存在当前浏览器，未加密。</small>
  <div id="formError" role="alert" class="error"></div>
- <div class="actions"><button type="submit" value="once">仅本次记录</button><button class="primary" type="submit" value="archive" ${blocked?'disabled':''}>保存到我的档案</button></div>
+ <div class="actions">${saved?'':'<button type="submit" value="once">'+(editing?'修改本次记录':'仅本次记录')+'</button>'}<button class="primary" type="submit" value="archive" ${blocked?'disabled':''}>${saved?'保存修改':'保存到我的档案'}</button></div>
  </form>`
  let level=null
  for(const b of $('level').children)b.onclick=()=>{
@@ -103,23 +105,31 @@ function form(){
    for(const item of $('level').children)item.setAttribute('aria-pressed',item===b)
    $('score').value=level+' / 10'
  }
+ if(editing){
+   for(const id of ['feeling','duration','day','period','scene','note'])$(id).value=editing[id]
+   $('level').children[editing.level].click()
+ }
  $('area').onchange=$('side').onchange=()=>{const row=updatePlace();view?.faceView(!row.anchor&&areas[row.area][2]<0)}
  updatePlace()
- $('cancel').onclick=()=>{draft=null;paint();showMap()}
+ $('cancel').onclick=()=>{draft=editing=null;paint();showMap()}
  $('record').onsubmit=e=>{
    e.preventDefault()
    const val=id=>$(id).value,day=val('day')
    const error=msg=>$('formError').textContent=msg
    if(!feelings.includes(val('feeling')))return error('请选择这次的感觉。')
    if(level===null)return error('请选择这次的程度。')
-   if(!validDay(day)||day>today())return error('请选择今天或更早的日期。')
-   const row={...updatePlace(),id:crypto.randomUUID(),source:'self',created:Date.now(),day,
+   if(!validDay(day)||day<'1900-01-01'||day>today())return error('请选择今天或更早的日期。')
+   const row={...updatePlace(),id:editing?.id??crypto.randomUUID(),source:'self',created:editing?.created??Date.now(),day,
     period:val('period'),feeling:val('feeling'),duration:val('duration'),scene:val('scene'),level,note:val('note').trim()}
-   const save=e.submitter?.value==='archive'
-   if(save&&!persist([...archive,row]))return error('未保存。档案已变化或存储不可用，可选择仅本次记录。')
-   if(!save)session.push(row)
+   const save=saved||e.submitter?.value==='archive'
+   const replace=list=>list.map(item=>item===editing?row:item)
+   if(save){
+     if(!persist(saved?replace(archive):[...archive,row]))return error('未保存。档案已变化或存储不可用，原记录保留。请核对后重试。')
+     if(editing&&!saved)session=session.filter(item=>item!==editing)
+   }else if(editing)session=replace(session)
+   else session.push(row)
    if(!inRange([row],today(),ranges[+$('range').value]).length)$('range').value='4'
-   draft=null;tab=0;filter='';paint()
+   draft=editing=null;tab=0;filter='';paint()
    if(view&&!view.focus(row,1))notice('位置暂不可用，已保留文字记录。')
    else $('result').textContent=save?'已保存到本机档案。':'已添加本次记录，刷新后清除。'
    showMap()
@@ -136,9 +146,10 @@ function logs(rows){
    details.innerHTML=`<summary><strong>${label(r)} · ${r.feeling}</strong>　${r.level} / 10
     <small>${r.day}　${r.period}　·　${r.scene}　·　${where}</small></summary>
     <p></p><div class="actions"><button class="locate" ${pointAvailable?'':'disabled'}>${pointAvailable?'在图上定位':'位置不可用'}</button>
-    ${demo?'':'<button class="repeat quiet">同处再记</button><button class="danger quiet">删除这条</button>'}</div>`
+    ${demo?'':'<button class="edit quiet">修改</button><button class="repeat quiet">同处再记</button><button class="danger quiet">删除这条</button>'}</div>`
    details.querySelector('p').textContent=[r.duration,r.anchor?'体表选点':'部位示意',r.note].filter(Boolean).join(' · ')
    details.querySelector('.locate').onclick=()=>{view.focus(r);showMap()}
+   if(!demo)details.querySelector('.edit').onclick=()=>choose({area:r.area,side:r.side,anchor:r.anchor},r)
    if(!demo)details.querySelector('.repeat').onclick=()=>{
      if(pointAvailable)view.focus(r,1)
      choose({area:r.area,side:r.side,anchor:pointAvailable?r.anchor:null})
@@ -277,9 +288,14 @@ function paint(){
  }
  view?.mark(pins)
 }
+function discard(){
+ if(draft&&!confirm('离开会放弃未保存的内容，继续吗？'))return false
+ draft=editing=null
+ return true
+}
 function navigate(next,sample=demo){
- if(draft&&!confirm('离开会放弃未保存的内容，继续吗？'))return
- tab=next;demo=sample;draft=null;filter=''
+ if(!discard())return
+ tab=next;demo=sample;filter=''
  view?.faceView()
  paint()
 }
@@ -312,5 +328,5 @@ body($('viewer'),choose,fallback,source).then(v=>{
  if(draft)updatePlace()
  else paint()
 }).catch(fallback)
-return ()=>{if(!draft){read();paint()}}
+return {refresh(){if(!draft){read();paint()}},discard}
 }
