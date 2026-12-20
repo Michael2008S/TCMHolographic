@@ -1,0 +1,270 @@
+{
+ "sha256": "18494ceb9c6ba6043bb1d2abbc8b620f7b7a58d73d2472e213f794ce3c8a7662",
+ "license": "CC BY-SA 4.0",
+ "creator": "Z-Anatomy / Llu\u00eds Vinent Juanico",
+ "source": "https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX",
+ "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "changes": "Selection, registration to BodyParts3D 4.0 landmarks, quantization and reindexing, crop at forearm",
+ "groups": {
+  "wristExtra": {
+   "offset": 0,
+   "items": [
+    [
+     "ZA-498796664",
+     "Z-Anatomy",
+     "Left median nerve",
+     344,
+     656
+    ],
+    [
+     "ZA-645884486",
+     "Z-Anatomy",
+     "Left palmar branch of median nerve",
+     588,
+     1152
+    ],
+    [
+     "ZA-791375398",
+     "Z-Anatomy",
+     "Left common palmar digital branches of median nerve",
+     1187,
+     2304
+    ],
+    [
+     "ZA-877192689",
+     "Z-Anatomy",
+     "Left ulnar nerve",
+     468,
+     900
+    ],
+    [
+     "ZA-777462548",
+     "Z-Anatomy",
+     "Left superficial branch of ulnar nerve",
+     444,
+     864
+    ],
+    [
+     "ZA-482821071",
+     "Z-Anatomy",
+     "Left deep branch of ulnar nerve",
+     732,
+     1440
+    ],
+    [
+     "ZA-517579178",
+     "Z-Anatomy",
+     "Left dorsal branch of ulnar nerve",
+     744,
+     1440
+    ],
+    [
+     "ZA-197868622",
+     "Z-Anatomy",
+     "Left palmar branch of ulnar nerve",
+     588,
+     1152
+    ],
+    [
+     "ZA-621233157",
+     "Z-Anatomy",
+     "Left common palmar digital branches of ulnar nerve",
+     600,
+     1728
+    ],
+    [
+     "ZA-755279658",
+     "Z-Anatomy",
+     "Left superficial branch of radial nerve",
+     1620,
+     3132
+    ],
+    [
+     "ZA-874085510",
+     "Z-Anatomy",
+     "Right median nerve",
+     344,
+     656
+    ],
+    [
+     "ZA-183457789",
+     "Z-Anatomy",
+     "Right palmar branch of median nerve",
+     588,
+     1152
+    ],
+    [
+     "ZA-286050092",
+     "Z-Anatomy",
+     "Right common palmar digital branches of median nerve",
+     1187,
+     2304
+    ],
+    [
+     "ZA-649745495",
+     "Z-Anatomy",
+     "Right ulnar nerve",
+     468,
+     900
+    ],
+    [
+     "ZA-562498712",
+     "Z-Anatomy",
+     "Right superficial branch of ulnar nerve",
+     444,
+     864
+    ],
+    [
+     "ZA-34206970",
+     "Z-Anatomy",
+     "Right deep branch of ulnar nerve",
+     732,
+     1440
+    ],
+    [
+     "ZA-337585711",
+     "Z-Anatomy",
+     "Right dorsal branch of ulnar nerve",
+     744,
+     1440
+    ],
+    [
+     "ZA-71766937",
+     "Z-Anatomy",
+     "Right palmar branch of ulnar nerve",
+     588,
+     1152
+    ],
+    [
+     "ZA-456042733",
+     "Z-Anatomy",
+     "Right common palmar digital branches of ulnar nerve",
+     600,
+     1728
+    ],
+    [
+     "ZA-281977780",
+     "Z-Anatomy",
+     "Right superficial branch of radial nerve",
+     1620,
+     3132
+    ],
+    [
+     "ZA-222858263",
+     "Z-Anatomy",
+     "Left articular capsule of radiocarpal joint",
+     759,
+     1342
+    ],
+    [
+     "ZA-766963602",
+     "Z-Anatomy",
+     "Left dorsal radiocarpal ligament",
+     126,
+     247
+    ],
+    [
+     "ZA-567328192",
+     "Z-Anatomy",
+     "Left radial collateral ligament of wrist joint",
+     70,
+     144
+    ],
+    [
+     "ZA-226430965",
+     "Z-Anatomy",
+     "Left ulnar collateral ligament of wrist joint",
+     66,
+     128
+    ],
+    [
+     "ZA-156661646",
+     "Z-Anatomy",
+     "Left dorsal intercarpal ligaments",
+     222,
+     440
+    ],
+    [
+     "ZA-808209827",
+     "Z-Anatomy",
+     "Left radiate carpal ligament",
+     206,
+     408
+    ],
+    [
+     "ZA-221301572",
+     "Z-Anatomy",
+     "Left palmar carpometacarpal ligaments",
+     220,
+     416
+    ],
+    [
+     "ZA-359473278",
+     "Z-Anatomy",
+     "Left dorsal carpometacarpal ligaments",
+     86,
+     148
+    ],
+    [
+     "ZA-773412423",
+     "Z-Anatomy",
+     "Right articular capsule of radiocarpal joint",
+     759,
+     1342
+    ],
+    [
+     "ZA-277396982",
+     "Z-Anatomy",
+     "Right dorsal radiocarpal ligament",
+     126,
+     247
+    ],
+    [
+     "ZA-746239986",
+     "Z-Anatomy",
+     "Right radial collateral ligament of wrist joint",
+     70,
+     144
+    ],
+    [
+     "ZA-667088472",
+     "Z-Anatomy",
+     "Right ulnar collateral ligament of wrist joint",
+     66,
+     128
+    ],
+    [
+     "ZA-844395848",
+     "Z-Anatomy",
+     "Right dorsal intercarpal ligaments",
+     222,
+     440
+    ],
+    [
+     "ZA-661482051",
+     "Z-Anatomy",
+     "Right radiate carpal ligament",
+     206,
+     408
+    ],
+    [
+     "ZA-895347341",
+     "Z-Anatomy",
+     "Right palmar carpometacarpal ligaments",
+     220,
+     416
+    ],
+    [
+     "ZA-818917166",
+     "Z-Anatomy",
+     "Right dorsal carpometacarpal ligaments",
+     86,
+     148
+    ]
+   ],
+   "vertices": 18140,
+   "indices": 108246,
+   "facesOffset": 108840
+  }
+ }
+}

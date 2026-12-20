@@ -46,7 +46,15 @@ export function createOrgans(scene,store){
    const mat=organSurface(id,tint,plane,geometry.boundingBox)
    const mesh=new T.Mesh(geometry,mat);mesh.name=id;parts[id]=mesh;root.add(mesh)
  }
- const plate=disassembly(scene,parts)
+ // Study-only meshes share the same loading path. Keep these out of the
+ // general layer registry and saved selections so 3.6 visits remain valid.
+ const all={...parts}
+ for(const [id,finish] of [['wristExtra','nerves']]){
+   const g=makeGeometry(id)
+   all[id]=new T.Mesh(g,organSurface(finish,'#91dfcf',plane,g.boundingBox))
+   all[id].name=id
+ }
+ const plate=disassembly(scene,all)
  function selection(mode,l){
    if(mode==='vitals')return ['lungs','heart','airway','diaphragm']
    if(mode==='relations'||mode==='simulation')return l.relation.targets
@@ -55,14 +63,15 @@ export function createOrgans(scene,store){
  function missing(mode,l){
    if(!store.load)return []
    const ids=new Set([...selection(mode,l),...l.extra||[],...overlayIds(mode,l)])
+   if(mode==='anatomy'&&l.plate?.study)for(const p of l.plate.pieces)ids.add(p.id)
    for(const diagram of l.diagrams||[])for(const id of diagram.relation.targets)ids.add(id)
    if(l.xray)for(const id of Object.keys(parts))if(l.xray[tissue[id]]>0&&(!l.xray.scope||l.xray.scope.ids.includes(id)))ids.add(id)
-   return [...ids].filter(id=>id&&parts[id]&&!parts[id].geometry.index)
+   return [...ids].filter(id=>id&&all[id]&&!all[id].geometry.index)
  }
  async function load(ids){
    await store.load(ids)
    for(const id of ids){
-     const mesh=parts[id]
+     const mesh=all[id]
      if(mesh.geometry.index)continue
      mesh.geometry.dispose()
      mesh.geometry=makeGeometry(id)

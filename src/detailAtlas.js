@@ -1,10 +1,11 @@
+import {appendWrist} from './zaParts.js'
 import {ranges} from './segments.js'
 import membership from '../data/pulmonary.json' with {type:'json'}
 
 // Select original index ranges only. Order is shared by the two wrists so
 // changing side keeps the same named component, including in a saved visit.
 export const studies={
- wrist:{title:'手腕',ids:['hands','arms','palm','forearm','armFlow'],start:'手舟骨',hint:'原位观察只显示腕部附近。单独观察可看整块肌肉或整段血管。此处没有周围神经网格。'},
+ wrist:{title:'手腕',ids:['hands','arms','palm','forearm','armFlow'],start:'手舟骨',hint:'原位观察只显示腕部附近。单独观察可看整块肌肉或整段血管。腕周神经与韧带仅选取部分结构。'},
  cage:{title:'胸廓',ids:['ribs','spine','diaphragm'],start:'胸骨体',hint:'肋骨按人体左右侧编号。可旋转至背面观察胸椎，或从下方看膈肌。'},
  cardiac:{title:'心脏',ids:['heart'],start:'二尖瓣',hint:'心腔显示腔内空间。瓣膜仅含来源网格中的瓣叶或瓣尖，静态展示。'},
  pulmonary:{title:'心肺',ids:['airway','vessels','heart','diaphragm','lungs'],start:'右上叶气道',hint:'按来源的肺叶归属区分气道和血管分支。肺外形是估算轮廓，未绘制真实肺叶边界。'}
@@ -75,6 +76,9 @@ export function studyPieces(key,side='L'){
        Object.assign(list.at(-1),{finger:title,position,digit:d})
      }
    }
+   // Append to the 3.6 list. Saved hand layer IDs stay unchanged.
+   pool.wristExtra=ranges('wristExtra')
+   appendWrist(list,add,prefix)
  }else if(key==='cage'){
    const mid=['Manubrium','Body of sternum','Xiphoid process']
    mid.forEach((n,i)=>add('ribs','胸骨与锁骨',['胸骨柄','胸骨体','剑突'][i],p=>p.name===n))
@@ -115,6 +119,7 @@ export const studySide=(study,side)=>study==='wrist'?(side==='R'?'右':'左'):''
 export const studyLabel=(plate,side)=>studySide(plate.study,side)+plate.pieces[plate.focus].label
 export const studyZoom=52
 export function partHint(study,part){
+ if(part?.hint)return part.hint
  if(!part?.finger)return studies[study].hint
  return part.digit===0?'拇指有近节和远节两块指骨。对照第一掌骨，沿拇指向指尖看。':'从手掌向指尖看，'+part.finger+'的三块指骨依次是近节、中节和远节。'
 }

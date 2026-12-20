@@ -1,3 +1,4 @@
+import {usesZa,zaNotice} from './zaParts.js'
 import {describeShare,parseScene} from './shareLink.js'
 import {shareTarget} from './shareTarget.js'
 import {createCard,cardCopy} from './mediaCard.js'
@@ -93,7 +94,7 @@ function seriesDocument(shots,ink){
  <input id="timeline" type="range" min="0" value="0" aria-label="画面进度">
  <div id="all">${shots.map((s,i)=>'<button aria-label="'+escape(s.label)+'">'+(i+1)+'</button>').join('')}</div>
  ${cards}<small>离线可播放、拖动与查看资料。打开图谱及来源需联网和兼容版本。模型、位置与动画仅供科普，不能用于诊疗或针刺定位。</small>
- <small>BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化与配准。体表 MakeHuman，经穴编号 GB/T 12346—2021。</small></main>
+ <small>BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化与配准。体表 MakeHuman，经穴编号 GB/T 12346—2021。${shots.some(s=>usesZa(s.copy))?zaNotice:''}</small></main>
  <script>
  const frames=${frames},$=id=>document.getElementById(id),buttons=[...$('all').children],cards=[...document.querySelectorAll('article')]
  const count=frames[0].length,last=frames.length*count-1,slider=$('timeline')

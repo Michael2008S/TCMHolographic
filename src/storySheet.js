@@ -1,3 +1,4 @@
+import {usesZa,zaNotice} from './zaParts.js'
 import {storySteps,validatePack} from './extensionPacks.js'
 import {title,cues} from './storyboard.js'
 import {shotEvidence,shotReviewKey} from './shotEvidence.js'
@@ -24,7 +25,7 @@ export function storySheet(p){
  <header><small>观络　/　作者编排 · 待专业复核</small><h1>${escape(p.title)}</h1>
  <p>${escape(p.author)} · 编排许可 ${escape(p.license)} · ${escape(p.version)}<br>${escape(p.source)}</p>
  <p>仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。</p></header>
- ${content}<footer>内置资料与作者编排分别遵循原许可。模型采用 BodyParts3D © The Database Center for Life Science · CC BY 4.0。外链需联网，讲义本身可离线阅读。</footer></html>`
+ ${content}<footer>内置资料与作者编排分别遵循原许可。模型采用 BodyParts3D © The Database Center for Life Science · CC BY 4.0。${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}外链需联网，讲义本身可离线阅读。</footer></html>`
 }
 export function downloadText(name,text,type='application/json'){
  const link=document.createElement('a')

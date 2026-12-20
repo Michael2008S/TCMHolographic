@@ -1,3 +1,4 @@
+import {zaNotice,zaStudy,zaPart} from './zaParts.js'
 import {studies,studyLabel,partHint,fingerSource} from './detailAtlas.js'
 
 export function studyTabs(key){
@@ -21,6 +22,8 @@ export function studyPanel({plate,closeSide}){
    '<button id="studyPrev" aria-label="上一个部件">‹</button><span>'+(focus+1)+' / '+pieces.length+'</span><button id="studyNext" aria-label="下一个部件">›</button></div>'+
    '<p class="note">'+(solo>=0?'已隐藏参照结构。':'金色为选中部件，点模型切换。')+partHint(key,piece)+' 位置与标注待复核。</p>'+
    '<details class="partIds"><summary>'+piece.items.length+' 个部件 · '+count.toLocaleString('zh-CN')+' 个源三角面 · 来源</summary>'+
+   (piece.source?'<p><a href="'+piece.source.url+'" target="_blank" rel="noreferrer">'+piece.source.label+' ↗</a></p>':'')+
+   (zaPart(piece)||solo<0&&zaStudy(key)?'<p>'+zaNotice+'</p>':'')+
    (piece.finger?'<p><a href="'+fingerSource.url+'" target="_blank" rel="noreferrer">'+fingerSource.label+' ↗</a></p>':'')+
    (piece.group==='腕骨'||piece.finger?'<p>显示时对每个源三角面平滑细分为 16 面。插值仅用于外观。</p>':'')+
    (piece.parent?'<p>肺叶归属 · '+piece.parent+'（PART-OF 4.0）</p>':'')+items+'</details>'+

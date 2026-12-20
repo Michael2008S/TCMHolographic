@@ -1,3 +1,4 @@
+import {usesZa,zaNotice} from './zaParts.js'
 import {shotEvidence,shotReviewKey,modelReferences,anatomyCredit,addModelCredit} from './shotEvidence.js'
 import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
@@ -123,7 +124,7 @@ export async function makeFlipbook(card,{url,original,caption},signal,progress){
  <nav><button id="play">环看</button><input id="frame" type="range" aria-label="左右转动视角" min="0" max="18" value="9"><button id="reset">回正</button></nav>
  <article><b>${escape(copy.detail)}</b><p>${escape(copy.note)}</p><details><summary>资料与依据 · ${escape(copy.review||'待复核')}</summary>${links}</details></article></section>
  <footer><img src="${qr}" alt="图谱链接二维码"><div><a rel="noreferrer" href="${escape(url)}" target="_blank">${escape(caption)} ↗</a><p>同版图谱可粘贴编号<br><code style="overflow-wrap:anywhere">${escape(original)}</code></p><small>拖动滑杆可离线查看。打开来源和完整图谱需要联网及兼容版本。</small></div></footer>
- <small>图谱与动画为科普示意，不能用于诊疗或定位。${copy.category.includes('内经图')?'《内经图》三维艺术复绘。':'BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化与配准。体表 MakeHuman，经穴编号 GB/T 12346—2021。'}</small></main>
+ <small>图谱与动画为科普示意，不能用于诊疗或定位。${copy.category.includes('内经图')?'《内经图》三维艺术复绘。':'BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化与配准。体表 MakeHuman，经穴编号 GB/T 12346—2021。'}${usesZa(copy)?zaNotice:''}</small></main>
  <script>
  const slider=document.getElementById('frame'),btn=document.getElementById('play'),images=document.querySelectorAll('figure img')
  let id,dir=1,at=9

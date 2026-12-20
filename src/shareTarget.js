@@ -57,7 +57,9 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const target=reduced?prefix+backup:hash
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
+ const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
+ const minimum=detail?.study==='wrist'&&detail.focus>=54?'3.8':'3.6'
  const caption=reduced?'仅打开'+(dest.kind==='net'?'关系图 · ':'')+dest.label:
-    backup?'完整场景 · 需要 3.6 或更新版':'打开公开场景'
+    backup?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
  return {url:policy.base+target,original:hash,reduced,caption,extended:!!backup}
 }

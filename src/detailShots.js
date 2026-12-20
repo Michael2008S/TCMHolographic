@@ -19,9 +19,12 @@ for(const [key,study] of Object.entries(studies)){
    }
  }
  const start=list.findIndex(p=>p.label===study.start)
- for(const word of {wrist:['手腕','腕','腕部','腕骨','腕关节','手腕骨','手腕细节'],cage:['胸廓','肋骨'],cardiac:['心脏细节','心脏瓣膜'],pulmonary:['肺叶气道','心肺细节']}[key])add(word,start)
+ for(const word of {wrist:['手腕','腕','腕部','腕骨','手腕骨','手腕细节'],cage:['胸廓','肋骨'],cardiac:['心脏细节','心脏瓣膜'],pulmonary:['肺叶气道','心肺细节']}[key])add(word,start)
 }
 names.set('舟骨',names.get('手舟骨'))
+for(const name of ['桡腕关节','腕关节','手腕关节','腕关节囊','关节囊'])names.set(name,names.get('桡腕关节囊'))
+for(const name of ['腕周神经','手腕神经','腕部神经'])names.set(name,names.get('正中神经'))
+names.set('桡神经',names.get('桡神经浅支'))
 const right=studyPieces('wrist','R')
 export function detailFor(step){
  if(!['detail','solo'].includes(step?.kind))return
@@ -50,7 +53,13 @@ export function detailScript({study,focus,side,solo}){
  const sample=({wrist:[0,1,6,8,10],cage:[1,2,4,18,31],cardiac:[4,5,1,3,6],pulmonary:[0,1,2,3,4]})[study]
  const digit=list[focus].digit
  const linked=digit==null?sample:[12+digit,digit===0?42:40,...sample]
- const others=[...new Set([...choices.slice(0,2),...linked])].filter(i=>i!==focus&&list[i])
+ const adjacent=study==='wrist'?({
+   '正中神经':[55,56,0],'尺神经':[3,54,56],'桡神经浅支':[8,0,54],
+   '桡腕关节囊':[8,0,1],'桡腕背侧韧带':[8,2,57],'腕桡侧副韧带':[8,0,60],
+   '腕尺侧副韧带':[9,2,59],'腕骨间背侧韧带':[1,6,62],'腕骨辐射韧带':[6,1,61],
+   '腕掌掌侧韧带':[6,14,64],'腕掌背侧韧带':[6,14,63]
+ })[list[focus].label]:null
+ const others=[...new Set([...(adjacent||[]),...choices.slice(0,2),...linked])].filter(i=>i!==focus&&list[i])
  return [highlight(focus,solo),highlight(focus,!solo),...others.slice(0,3).map(i=>highlight(i)),highlight(focus)]
 }
 export function detailCues(step){

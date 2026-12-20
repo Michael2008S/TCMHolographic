@@ -30,6 +30,7 @@ import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
+import {zaRef,zaTerms,zaStudy} from '../src/zaParts.js'
 import {studies,studyPieces,studySide,fingerSource,partHint} from '../src/detailAtlas.js'
 import {segments,sourceGroups} from '../src/segments.js'
 import {symbols} from '../src/theory.js'
@@ -125,8 +126,13 @@ export function reviewCatalog(record,digest){
  ])
  for(const [id,study] of Object.entries(studies))for(const side of id==='wrist'?['L','R']:['L']){
    const label=studySide(id,side)+study.title
-   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,'spatial medical',[],id==='wrist'?[bp,ref(fingerSource.label,fingerSource.url)]:[bp],true,
-     studyPieces(id,side).map(p=>[p.group+' · '+p.label,[p.parent,p.finger&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
+   const pieces=studyPieces(id,side)
+   const sources=[bp]
+   if(id==='wrist')sources.push(ref(fingerSource.label,fingerSource.url))
+   if(zaStudy(id))sources.push(ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url))
+   for(const {source:s} of pieces)if(s&&!sources.some(r=>r.url===s.url))sources.push(ref(s.label,s.url))
+   extra('parts/study-'+id+(id==='wrist'?'-'+side:''),label+' · 精细观察',study.hint,zaStudy(id)?'spatial medical rights':'spatial medical',[],sources,true,
+     pieces.map(p=>[p.group+' · '+p.label,[p.parent,(p.finger||p.hint)&&partHint(id,p),...p.items.map(i=>i.source+' '+i.fma)].filter(Boolean).join('、')]))
  }
  for(const [id,c] of Object.entries(conditions)){
    const l=lessons[id]

@@ -3,15 +3,16 @@
 import glb from '../data/lung-meridian.glb'
 import bytes from '../data/atlas.bin'
 import raw from '../data/anatomy.bin'
+import wristExtra from '../data/za-wrist.bin'
+import {sourceGroups} from './segments.js'
 import atlas from '../data/atlas.json' with {type:'json'}
-import anatomy from '../data/anatomy.json' with {type:'json'}
 
 export async function openGeometry(){
  const decoded=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ const extra={wristExtra}
  function get(key){
-  const g=anatomy.groups[key]||atlas.groups[key]
-  const buffer=anatomy.groups[key]?raw.buffer:decoded
-  const start=anatomy.groups[key]?raw.byteOffset:0
+  const g=sourceGroups[key]
+  const {buffer,byteOffset:start}=atlas.groups[key]?new Uint8Array(decoded):extra[key]||raw
   return {positions:new Int16Array(buffer,start+g.offset,g.vertices*3),indices:new Uint32Array(buffer,start+g.facesOffset,g.indices)}
  }
  return {glb,get}

@@ -12,6 +12,7 @@ const regions={
  reference:'spine vessels digestive',
  abdomen:'liver pancreas small colon gall bladder spleen',
  hand:'hands palm forearm arms armFlow',
+ wrist:'wristExtra',
  foot:'feet sole calf legs legFlow',
  face:'skull jaw eyes iris ocular orbital',
  head:'brain nerves',
@@ -29,6 +30,7 @@ function pack(buffer,cursor,values,step){
 
 export async function splitGeometry(){
  const raw=await readFile('data/anatomy.bin'),expanded=gunzipSync(await readFile('data/atlas.bin'))
+ const supplements={wristExtra:await readFile('data/za-wrist.bin')}
  const chunks=new Map(),boxes={}
  function chunk(key,bytes){
   const blob=gzipSync(bytes,{level:9})
@@ -45,7 +47,7 @@ export async function splitGeometry(){
   let cursor=0
   const records=ids.map(id=>{
    if(boxes[id])throw Error('重复区域 '+id)
-   const g=sourceGroups[id],data=base.groups[id]?raw:expanded
+   const g=sourceGroups[id],data=base.groups[id]?raw:supplements[id]||expanded
    const points=new Int16Array(data.buffer,data.byteOffset+g.offset,g.vertices*3)
    const index=new Uint32Array(data.buffer,data.byteOffset+g.facesOffset,g.indices)
    const box=[32767,32767,32767,-32768,-32768,-32768]

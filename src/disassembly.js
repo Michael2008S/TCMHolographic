@@ -105,6 +105,8 @@ export function disassembly(scene,parts){
      m.material.depthWrite=highlight
      u.tint.value.set(highlight?'#ffcd70':p.color).convertLinearToSRGB()
      u.alpha.value=highlight?1:p.id==='lungs'?.055:
+       p.id==='wristExtra'?(p.group==='腕周神经'?(piece.id==='wristExtra'?.36:.22):p.group===piece.group?.26:.04):
+       piece.group==='腕周神经'?(p.group==='腕骨'?.30:p.id==='armFlow'?.42:p.id==='forearm'?.03:.11):
        study==='wrist'?(p.finger&&p.finger===piece.finger?.64:p.group==='腕骨'?.62:p.id==='armFlow'?.68:p.id==='forearm'?.085:.24):
        study==='pulmonary'?(p.id==='heart'||p.id==='diaphragm'?.16:p.parent===piece.parent?.53:.24):
        p.group===piece.group?.42:study==='cage'?.30:.18

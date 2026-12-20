@@ -25,5 +25,5 @@ test('两手指骨可逐一讲解，前 40 项保持原编号，问答、出处�
  }
  assert.deepEqual(detailTarget('右示指末节'),{study:'wrist',focus:44,side:'R'})
  assert.equal(detailTarget('左拇指中节指骨'),undefined)
- assert.equal(parseScene('#scene/1/study/wrist/R/54/1'),null)
+ assert.equal(parseScene('#scene/1/study/wrist/R/65/1'),null)
 })

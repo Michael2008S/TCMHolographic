@@ -22,7 +22,7 @@ const findRoute=(id,point,side)=>({type:'route',id,point,side})
 const select=(ids,side)=>({type:'parts',ids,side})
 const clarify='请先点选一个器官、穴位或一条经脉，也可以直接说「看看心脏」。'
 const routeSource='依据图谱经脉目录与 GB/T 12346—2021 编号顺序。模型位置待复核。'
-const anatomySource='解剖图层采用 BodyParts3D 配准示意，肺轮廓为估算外形。'
+const anatomySource='解剖图层采用 BodyParts3D，腕部另有 Z-Anatomy 局部网格。跨模型配准待复核，肺轮廓为估算外形。'
 const classSource='按图谱目录中的课程关联跳转。传统脏腑概念和现代解剖结构需分开理解。'
 
 // Match only complete local requests. Personal, clinical and multi-action

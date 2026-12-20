@@ -1,3 +1,4 @@
+import {usesZa} from './zaParts.js'
 import {knowledge,citation,evidenceCopy} from './knowledgeCard.js'
 import {paintLandscape} from './inkLandscape.js'
 import {drawQr} from './localQr.js'
@@ -148,6 +149,11 @@ export function createCard(lensFactory,item,link,width,layout='standard',scanLab
    text('模型及动画为科普示意，位置与内容待复核。请勿用于诊疗或针刺定位。',64,1334,24,ink?gold:'#f0cda1',955)
    if(copy.category.includes('内经图')){
      text('《内经图》三维复绘 · 传统文化意象，参阅北京中医药大学博物馆读图资料。',64,1374,24,white,965)
+   }else if(usesZa(copy)){
+     const credit=ink?'#485752':'#adbec5'
+     text('BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化、配准',64,1365,21,credit,955)
+     text('Z-Anatomy · Lluís Vinent Juanico · 局部网格改编 · CC BY-SA 4.0',64,1393,22,credit,955)
+     text('github.com/LluisV/Z-Anatomy · creativecommons.org/licenses/by-sa/4.0/',64,1420,21,credit,955)
    }else{
    text('BodyParts3D © The Database Center for Life Science · CC BY 4.0 · 简化、配准',64,1374,23,ink?'#485752':'#adbec5',955)
    text('表面 MakeHuman  ·  经穴编号 GB/T 12346—2021  ·  creativecommons.org/licenses/by/4.0/',64,1411,23,ink?'#485752':'#adbec5',955)

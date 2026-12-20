@@ -19,7 +19,7 @@ const {reviewSnapshot,publicIndex}=await import('./review-snapshot.mjs')
 const report=formal?(await import('./review-status.mjs')).report:await reviewSnapshot()
 const define={__PUBLIC_REVIEW__:JSON.stringify(item?null:publicIndex(report))}
 const read=p=>readFile(p,'utf8')
-for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin'],['paths','lung-meridian.glb']]){
+for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin'],['za-wrist','za-wrist.bin'],['paths','lung-meridian.glb']]){
  const {sha256}=JSON.parse(await read('data/'+description+'.json'))
  if(createHash('sha256').update(await readFile('data/'+file)).digest('hex')!==sha256)throw Error('数据版本不匹配 '+file)
 }

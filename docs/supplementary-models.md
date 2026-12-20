@@ -1,0 +1,32 @@
+# 观络精细观察 · 跨模型资料及复现
+
+## 数据来源与范围
+
+[Z-Anatomy · Lluís Vinent Juanico](https://github.com/LluisV/Z-Anatomy/tree/PC-Version) 在 [PC 版说明](https://raw.githubusercontent.com/LluisV/Z-Anatomy/PC-Version/README.md) 中提供 [FBX 原始文件](https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX)，标注 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。观络选取并调整局部结构，重算坐标、索引、法线和着色。新增网格单独打包，改编网格及其副本按同样许可提供，保留归属与改动说明。参照模型为 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. [署名说明](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)。详见[第三方材料](../THIRD_PARTY_NOTICES.md)。许可范围、位置、标注及导出物须分别复核。
+
+| FBX 文件 | 原仓库 Git blob | 用途 |
+| --- | --- | --- |
+| SkeletalSystem100.fbx | 7c62e45211bf3992bb7239170343e06e2b073865 | 配准腕骨、掌骨和前臂的控制点 |
+| NervousSystem100.fbx | 4ec6e3cb2a1ba821aca02c1d523ac614fdf41a02 | 双侧神经选段 |
+| Joints100.fbx | 9db06d20217f4f42999dcfdf31b1f6af78dc7794 | 双侧关节囊和韧带 |
+
+## 双腕
+
+每侧按名称和原生侧别提取 18 个来源网格。正中神经 3 段、尺神经 6 段、桡神经浅支 1 段，另有桡腕关节囊和 7 项韧带。原位观察为球形裁窗。单独观察能旋转查看保留的整段，近端截在前臂远段。切口不表示神经终点，未覆盖全部分支、韧带和肌腱。经脉不映射到这些神经或韧带。
+
+左右各用 8 个腕骨、5 个掌骨包围盒中心及桡尺骨各 5 个截面中心做薄板样条拟合。原模型先换算至同一比例，神经仅保留源坐标三角面中心 y 小于 951 的部分。生成时核查所有采样顶点处的差分雅可比行列式为正，未做对侧镜像。控制点残差最大值约左 2.19、右 2.28 模型毫米，单位仅用于检查导入变换。控制点取自拟合数据，不能据此推算皮肤、神经或任何临床位置的精度。两个来源的体型、姿态和采样不同，需人工逐面核对穿插与走向。
+
+参考资料包括 [腕关节](https://www.ncbi.nlm.nih.gov/sites/books/NBK534779/)、[正中神经](https://www.ncbi.nlm.nih.gov/books/NBK448084/)、[前臂神经](https://www.ncbi.nlm.nih.gov/books/NBK554514/)、[桡神经](https://www.ncbi.nlm.nih.gov/books/NBK534840/) 和 [手的结构](https://www.hopkinsmedicine.org/health/treatment-tests-and-therapies/anatomy-of-the-hand)。条目用于对照解剖名称与方向，网格仍待专业人员复核。
+
+## 本机复现
+
+日常构建直接使用已提交的局部数据，不需要 Python、联网或 FBX 原件。重建时，在本项目安装锁定的 Node 依赖，另备 Python 3.12、NumPy 2.5.5、SciPy 1.18.1。将上表中所需的文件放在本地目录。转换器在解析前核对独立的 SHA-256，文件更新时会拒绝。不要把源文件加入发行包。
+
+```sh
+python3 tools/za-register.py wrist /path/to/FBX
+node --test tests/segments.test.mjs tests/meshChunks.test.mjs tests/wristExtra.test.mjs
+npm run build:site
+node tests/wristExtra.mjs
+```
+
+[选取与摘要](../tools/za-source.mjs) · [配准与导出](../tools/za-register.py) · [逐项来源与文件摘要](../data/za-wrist.json)。坐标量化至 1/32 模型毫米后合并重合顶点，删除零面积三角面。构建复核二进制摘要，测试再次对比网页分块与离线模型的每一项坐标、索引、包围盒和编号。3.6 的 54 个旧编号不动，新版每侧追加 11 个。兼容分享只打开同侧手部，完整场景需要 3.8 或更新版本。

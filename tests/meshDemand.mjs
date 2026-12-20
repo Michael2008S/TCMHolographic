@@ -57,6 +57,7 @@ try{
  assert.equal(await p.innerText('#studyLabel'),'左手舟骨')
  assert.equal(requests.filter(name=>name.includes('-foot-')).length,2)
  assert.equal(requests.filter(name=>name.includes('-hand-')).length,1)
+ assert.equal(requests.filter(name=>name.startsWith('mesh-wrist-')).length,1)
  assert(!requests.some(name=>name.startsWith('mesh-reference-')))
  await p.evaluate(()=>location.hash='#scene/1/route/LU/LU7/R')
  await p.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('右侧'))

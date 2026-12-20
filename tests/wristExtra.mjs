@@ -1,0 +1,42 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+
+for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
+ await tap('#pins [data-region=hand]')
+ await tap('[data-study="wrist"]')
+ const inspect=async (i,name)=>{
+   await tap('[data-detail="'+i+'"]')
+   await p.waitForFunction(label=>document.querySelector('#studyLabel')?.innerText===label,name)
+   await wait(820)
+   assert.equal(await p.innerText('#headline'),name)
+   assert.ok(await p.isVisible('#studyLabel'))
+   assert.match(await p.textContent('.partIds'),/Z-Anatomy.*CC BY-SA 4.0/)
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ }
+ await inspect(54,'左正中神经')
+ assert.match(await p.textContent('.partIds'),/Left median nerve/)
+ await shot('wrist-median-'+Number(phone))
+ await tap('#studySide')
+ await inspect(55,'右尺神经')
+ await inspect(56,'右桡神经浅支')
+ await tap('#studySolo')
+ await wait(880)
+ assert.match(await p.textContent('.partIds'),/Right superficial branch of radial nerve/)
+ await shot('wrist-radial-'+Number(phone))
+ await tap('#shareScene')
+ assert.match(await p.inputValue('#sceneURL'),/parts\/hands\/hand\/R\/-$/)
+ await p.selectOption('#shareReceiver','exact')
+ assert.match(await p.inputValue('#sceneURL'),/study\/wrist\/R\/56\/1$/)
+ await tap('#closeShare')
+ await tap('#studySolo')
+ await inspect(57,'右桡腕关节囊')
+ await shot('wrist-capsule-'+Number(phone))
+ await inspect(64,'右腕掌背侧韧带')
+ await tap('#saved');await tap('#saveVisit')
+ const saved='[data-visit="saved"][data-index="0"]'
+ await tap('#close')
+ await tap('#studySide')
+ await tap('#saved');await tap(saved)
+ await p.waitForFunction(()=>document.querySelector('#headline').innerText==='右腕掌背侧韧带')
+ assert.match(await p.textContent('.partIds'),/Right dorsal carpometacarpal ligaments/)
+},{phone})
