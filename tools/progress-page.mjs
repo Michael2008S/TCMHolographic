@@ -1,3 +1,4 @@
+import {starterMarkup} from '../src/contributionTasks.js'
 import {progressMarkup,publicProgress} from '../src/reviewProgress.js'
 
 export function progressPage(summary,build){
@@ -15,10 +16,13 @@ export function progressPage(summary,build){
  table{border-spacing:0;width:100%;font-size:clamp(13px,3.4vw,16px);font-variant-numeric:tabular-nums}
  th,td{text-align:right;padding:10px 4px;border-bottom:1px solid #b4c9c4}th:first-child,caption{text-align:left}
  thead th{color:#165956}caption{margin:12px 0 4px}footer{border-top:1px solid #b4c9c4;padding-top:1em}
+ .starterTasks ol{padding-left:1.4em}.starterTasks strong{font-size:17px}.starterTasks li{margin:20px 0}.starterTasks p{margin:6px 0}
  </style></head><body>
  <nav><a href="./atlas.html">← 进入观络</a><a download href="./review-progress.json">保存统计 · JSON</a></nav>
  <main><h1>本版复核进度</h1>
  ${progressMarkup(data)}
+ <h2>第一次参与贡献</h2>
+ ${starterMarkup()}
  <footer>这里只显示当前构建的统计。查看具体来源时，请在图谱中打开“查阅出处”。纠错意见由使用者主动导出，未包含在本页。</footer></main>
  </body></html>`
  return {data,html}

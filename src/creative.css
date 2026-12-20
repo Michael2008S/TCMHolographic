@@ -145,3 +145,7 @@
 .publicCounts .progressBuild,.publicCounts caption,.publicCounts code{font-size:12px;color:var(--muted)}
 .publicCounts strong{font-size:19px;color:var(--amber)}
 #reviewProgress button{padding:8px 12px;color:var(--jade);border:1px solid #59867f;border-radius:12px;min-height:42px}
+
+.starterTasks ol{padding-inline-start:1.4em}
+.starterTasks li{margin-bottom:16px}
+.starterTasks a{display:inline-block;padding:10px 0;text-underline-offset:4px;color:var(--amber);overflow-wrap:anywhere}

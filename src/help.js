@@ -1,3 +1,4 @@
+import {starterMarkup} from './contributionTasks.js'
 import {review} from './reviewPanel.js'
 import {publicProgress,progressMarkup} from './reviewProgress.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -34,6 +35,7 @@ const content=`<section id="manual">
  <div class="guideTopics">${topics}</div>
  <h3>使用与设置</h3>
  <details id="reviewProgress" hidden><summary></summary><div></div><button type="button" id="progressFile"></button></details>
+ <details id="practicePacks" hidden><summary></summary><div></div><button type="button" id="practicePreview"></button></details>
  <details id="guideFlash"><summary>提问会联网吗？</summary>
    <p id="guideChatState" class="chatMode" role="status"></p>
    <p id="guideChatInfo"></p>
@@ -90,6 +92,11 @@ export function openGuide({chat,dialog,version,play,visit,observation,packs}){
    section.querySelector('div').innerHTML=progressMarkup(data,language)
    const download=section.querySelector('#progressFile')
    download.textContent=en?'Save counts · JSON':tw?'儲存統計 · JSON':'保存统计 · JSON'
+   const practice=panel.querySelector('#practicePacks')
+   practice.hidden=false
+   practice.querySelector('summary').textContent=en?'First contribution':tw?'第一次參與貢獻':'第一次参与贡献'
+   practice.querySelector('div').innerHTML=starterMarkup(language)
+   practice.querySelector('button').textContent=en?'Preview a local pack':tw?'在擴充管理中預覽':'在扩展管理中预览'
    download.onclick=()=>downloadText('guanluo-'+data.version+'-'+data.build+'-progress.json',JSON.stringify(data,null,2)+'\n')
  }
  const update=()=>{
@@ -105,9 +112,10 @@ export function openGuide({chat,dialog,version,play,visit,observation,packs}){
    const b=event.target.closest('button')
    if(!b)return
    event.stopPropagation()
-   if(b.dataset.manage){
+   const action=b.id==='practicePreview'?'packs':b.dataset.manage
+   if(action){
      const open={observations:observation,packs,library:()=>document.getElementById('saved').click(),
-       settings:()=>document.getElementById('models').click()}[b.dataset.manage]
+       settings:()=>document.getElementById('models').click()}[action]
      if(!open)return
      const modal=panel.closest('dialog')
      modal.addEventListener('close',open,{once:true})

@@ -36,6 +36,6 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await p.goto(new URL('../release/site/progress.html',import.meta.url).href)
  await check('html')
  assert.equal(await p.locator('script,iframe,form,img').count(),0)
- assert.equal(await p.getAttribute('a[download]','href'),'./review-progress.json')
+ assert.equal(await p.getAttribute('nav a[download]','href'),'./review-progress.json')
  await shot('progress-site-'+p.viewportSize().width)
 },{phone,...phone?{viewport:{width:320,height:568}}:{}})
