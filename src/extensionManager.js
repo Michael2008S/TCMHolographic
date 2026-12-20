@@ -7,7 +7,7 @@ import {refreshExtensions} from './languages.js'
 import {openPackModel} from './packViewer.js'
 import {playPack} from './creator.js'
 import {downloadText} from './storySheet.js'
-import {title} from './storyboard.js'
+import {displayShot} from './storyboard.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
 const $=id=>document.getElementById(id)
 function add(host,kind,text,fn){
@@ -62,7 +62,7 @@ export function extensions({dialog,creator,play,locate}){
      const d=pack.data
      add(p,'p','生效范围　'+packScope[pack.kind][0])
      if(pack.kind==='story')storySteps(pack).forEach((s,i)=>{
-       add(p,'p',(i+1)+' · '+title(s)+' · '+s.seconds+' 秒　'+(d.scenes[i].note||''))
+       add(p,'p',(i+1)+' · '+displayShot(s).title+' · '+s.seconds+' 秒　'+(d.scenes[i].note||''))
      })
      if(pack.kind==='model')add(p,'p',d.vertices.length+' 个顶点 · '+d.triangles.length+' 个面 · 跳转目标 '+d.anchor)
      if(pack.kind==='palette'){

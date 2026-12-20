@@ -177,6 +177,9 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(cue!==index){cue=index;narrate()}
  }
  function scriptFor(s){
+   const note=$('creatorCaption')
+   note.hidden=!credit
+   note.textContent=credit?(activeLanguage()==='en'?'Author sequence · Pending review · ':activeLanguage()==='zh-Hant'?'作者編排 · 待複核 · ':'作者编排 · 待复核 · ')+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
    const copy=displayShot(s)
    script=copy.cues
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+copy.title
@@ -193,9 +196,6 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    i=Math.max(0,index)
    const s=steps[i]
    bar.dataset.shot=s.kind
-   const note=$('creatorCaption')
-   note.hidden=!credit
-   note.textContent=credit?'作者编排 · 待复核 · '+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
    scriptFor(s);cue=-1
    $('projectPrev').disabled=!i
    $('projectNext').textContent=i===steps.length-1?'完成':'下一步'

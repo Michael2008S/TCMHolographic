@@ -1,9 +1,10 @@
+import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
+import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
 import {creatorClip} from './creatorClip.js'
-import {activeLanguage,studyText} from './studyLanguages.js'
+import {activeLanguage} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
-import {storyboard,title,displayShot} from './storyboard.js'
-import {availableShots,shotKey} from './shotOptions.js'
+import {storyboard,displayShot} from './storyboard.js'
 import {renderShots} from './shotEvidence.js'
 import {licenses,validatePack,parsePack,fromStep,storySteps} from './extensionPacks.js'
 import {storySheet,downloadText} from './storySheet.js'
@@ -12,7 +13,7 @@ const draftKey='guanluo.creator.v1'
 const slug=()=>'tour-'+Date.now().toString(36)
 const fresh=()=>({
  format:'guanluo-pack',api:1,requires:'3.0',kind:'story',id:slug(),version:'1.0.0',
- title:'从气道到肺经',author:'本机作者',license:'CC-BY-4.0',source:'依据观络内置图谱与逐镜资料编排。仅供科普，待专业复核。',
+ title:say('从气道到肺经','From the airway to the Lung channel'),author:say('本机作者','Local author'),license:'CC-BY-4.0',source:say('依据观络内置图谱与逐镜资料编排。仅供科普，待专业复核。','Based on the Guanluo atlas and individual shot references. For learning only. Pending review.'),
  data:{scenes:[{key:'organ:lungs',view:'front',seconds:8},{key:'slice:lungs',axis:'z',seconds:7},{key:'route:LU',seconds:12}]}
 })
 const metadata=[['title','workTitle'],['author','workAuthor'],['license','workLicense'],['source','workSource']]
@@ -34,7 +35,7 @@ export function playPack(pack,play){
  play(storySteps(pack),false,false,{author:pack.author,notes})
 }
 export function setupCreator({dialog,play,extensions}){
- let draft=fresh()
+ let draft
  function launch(item,hash){
    const clip=creatorClip(hash)
    if(item){
@@ -42,6 +43,7 @@ export function setupCreator({dialog,play,extensions}){
      draft=JSON.parse(JSON.stringify(item))
      draft.id=slug()
    }
+   draft??=fresh()
    const history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="goExtensions">扩展管理</button></div>
@@ -56,7 +58,7 @@ export function setupCreator({dialog,play,extensions}){
      <label>作品名称<input id="workTitle" maxlength="50" required></label><label>编排署名<input id="workAuthor" maxlength="70" required></label>
      <label>资料说明<input id="workSource" maxlength="210" required></label><label>编排许可<select id="workLicense"></select></label>
     </div>
-    <div class="makerRow"><input id="workFilter" type="search" placeholder="搜镜头或编号" aria-label="搜镜头" maxlength="32"><select id="workSelect" aria-label="镜头目录"></select><button id="workAdd">添加镜头</button></div>
+    <div class="makerRow"><input id="workFilter" type="search" placeholder="搜镜头或编号" aria-label="搜镜头" maxlength="96"><select id="workSelect" aria-label="镜头目录"></select><button id="workAdd">添加镜头</button></div>
     <div class="makerTools"><button id="workUndo">撤销</button><button id="workRedo">重做</button><small>本次编辑 · 不改动已保存草稿</small></div>
     <section id="workScenes"></section>
     <small id="workCount"></small><p id="workCompatibility" role="status"></p>
@@ -67,21 +69,36 @@ export function setupCreator({dialog,play,extensions}){
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
     <p>扩展包可在另一台设备的「扩展管理」中导入。讲义可离线阅读或打印，内含每一镜的公开图谱入口。</p>
    </section>`)
+   function labels(){
+     $('workPrompt').placeholder=say('用一分钟讲解心脏','Explain the mitral valve motion')
+     $('workPrompt').setAttribute('aria-label',say('编排提示','Tour prompt'))
+     $('workFilter').placeholder=say('搜镜头或编号','Find a shot or ID')
+     $('workFilter').setAttribute('aria-label',say('搜镜头','Find a shot'))
+     $('workSelect').setAttribute('aria-label',say('镜头目录','Shot catalogue'))
+     if(clip){
+       const box=$('workCapture')
+       const name=displayShot(clip).title
+       box.hidden=false
+       box.querySelector('strong').textContent=say('原镜头 · ','Original shot · ')+name
+       box.querySelector('p').textContent=say('取自完整场景，每镜从头播放。只带入目录镜头与所列侧别、方向或动作，省略私有文字、视角缩放、播放进度、切面深度与额外图层。新建后可撤销。','Uses the full scene. Only the listed shot, side, orientation or phase will be added. Private text, zoom, playback position, cut depth and extra layers stay out. You can undo starting a new draft.')
+     }
+   }
    for(const license of licenses)$('workLicense').add(new Option(license,license))
    const message=(text,alert=false)=>{
      const box=$('workStatus')
-     box.textContent=text;box.classList.toggle('makerError',alert)
+     box.textContent=makerStatus(text);box.classList.toggle('makerError',alert)
      if(text)box.scrollIntoView({block:'nearest'})
    }
    const guarded=fn=>()=>{
      try{fn()}catch(e){message(e.message,true)}
    }
-   const all=availableShots()
+   const all=new Map(creatorIndex().map(row=>[row.key,row.step]))
    const select=$('workSelect')
    function filter(){
-     const query=$('workFilter').value.trim().toLowerCase()
-     const list=all.filter(s=>(shotKey(s)+title(s)).toLowerCase().includes(query))
-     select.replaceChildren(...list.map(s=>new Option(title(s)+' · '+s.id,shotKey(s))))
+     const list=creatorChoices($('workFilter').value)
+     const lang=activeLanguage()
+     select.replaceChildren(...list.map(row=>new Option(row.caption(lang)+' · '+row.step.id,row.key)))
+     if(!list.length)select.add(new Option(say('无匹配镜头','No matching shots'),''))
      $('workAdd').disabled=!list.length||draft.data.scenes.length>=6
    }
    function changed(edit){
@@ -93,7 +110,7 @@ export function setupCreator({dialog,play,extensions}){
      $('workStatus').textContent=''
      const items=draft.data.scenes
      $('workCompatibility').textContent=catalogHint(draft,activeLanguage())
-     $('workCount').textContent=items.length+' / 6 镜 · 约 '+items.reduce((n,s)=>n+s.seconds,0)+' 秒'
+     $('workCount').textContent=items.length+say(' / 6 镜 · 约 ',' / 6 shots · ~')+items.reduce((n,s)=>n+s.seconds,0)+say(' 秒',' s')
      $('workAdd').disabled=!select.value||items.length>=6
      if($('workReferences').open)references()
    }
@@ -111,9 +128,9 @@ export function setupCreator({dialog,play,extensions}){
      for(const [i,s] of draft.data.scenes.entries()){
        const row=document.createElement('article')
        row.className='workShot';row.dataset.order=i
-       const step=all.find(step=>shotKey(step)===s.key)
+       const step=all.get(s.key)
        const heading=document.createElement('strong')
-       heading.textContent=(i+1)+'　'+title(step)
+       heading.textContent=(i+1)+'　'+displayShot(step).title
        row.append(heading)
        const controls=document.createElement('div')
        controls.className='makerTools'
@@ -122,16 +139,16 @@ export function setupCreator({dialog,play,extensions}){
        button(controls,'上移','up',()=>move(-1)).disabled=!i
        button(controls,'下移','down',()=>move(1)).disabled=i===items.length-1
        button(controls,'删除','remove',()=>{items.splice(i,1);draw()}).disabled=items.length===1
-       const seconds=options(controls,Array.from({length:17},(_,j)=>[j+4,(j+4)+' 秒']),s.seconds,n=>{s.seconds=+n;changed()})
-       seconds.dataset.edit='seconds';seconds.setAttribute('aria-label','第 '+(i+1)+' 镜时长')
+       const seconds=options(controls,Array.from({length:17},(_,j)=>[j+4,(j+4)+say(' 秒',' s')]),s.seconds,n=>{s.seconds=+n;changed()})
+       seconds.dataset.edit='seconds';seconds.setAttribute('aria-label',say('第 '+(i+1)+' 镜时长','Shot '+(i+1)+' duration'))
        if(['organ','part'].includes(step.kind)){
-         options(controls,[['auto','自动'],['front','正面'],['rear','背面'],['side','侧面']],s.view||'auto',v=>{s.view=v;changed()}).setAttribute('aria-label','机位')
+         options(controls,[['auto',say('自动','Auto')],['front',say('正面','Front')],['rear',say('背面','Back')],['side',say('侧面','Side')]],s.view||'auto',v=>{s.view=v;changed()}).setAttribute('aria-label',say('机位','Camera'))
        }else if(step.kind==='slice'){
-         options(controls,[['x','矢状'],['y','横断'],['z','冠状']],s.axis||'z',v=>{s.axis=v;changed()}).setAttribute('aria-label','切面')
+         options(controls,[['x',say('矢状','Sagittal')],['y',say('横断','Transverse')],['z',say('冠状','Coronal')]],s.axis||'z',v=>{s.axis=v;changed()}).setAttribute('aria-label',say('切面','Plane'))
        }
        const note=document.createElement('input')
-       note.placeholder='作者补充 · 仅以待审字幕展示（可选）'
-       note.maxLength=100;note.setAttribute('aria-label','第 '+(i+1)+' 镜作者补充')
+       note.placeholder=say('作者补充 · 仅以待审字幕展示（可选）','Optional note · Unreviewed caption only')
+       note.maxLength=100;note.setAttribute('aria-label',say('第 '+(i+1)+' 镜作者补充','Shot '+(i+1)+' author note'))
        note.value=s.note||''
        editable(note,text=>{if(text)s.note=text;else delete s.note})
        row.append(controls,note);host.append(row)
@@ -146,17 +163,11 @@ export function setupCreator({dialog,play,extensions}){
      draw()
    }
    if(clip){
-     const box=$('workCapture')
-     const say=(cn,en)=>activeLanguage()==='en'?en:studyText(cn)
-     const name=displayShot(clip).title
-     box.hidden=false
-     box.querySelector('strong').textContent=say('原镜头 · ','Original shot · ')+name
-     box.querySelector('p').textContent=say('取自完整场景，每镜从头播放。只带入目录镜头与所列侧别、方向或动作，省略私有文字、视角缩放、播放进度、切面深度与额外图层。新建后可撤销。','Uses the full scene. Only the listed shot, side, orientation or phase will be added. Private text, zoom, playback position, cut depth and extra layers stay out. You can undo starting a new draft.')
      function apply(start){
        if(!start&&draft.data.scenes.length>=6)return
        if(start){
          draft=fresh()
-         draft.title=name.replace(/[<>&]/g,' ').slice(0,50).trim()
+         draft.title=workName(clip)
          draft.data.scenes=[]
        }
        draft.data.scenes.push(fromStep(clip))
@@ -178,12 +189,12 @@ export function setupCreator({dialog,play,extensions}){
    }
    $('workGenerate').onclick=guarded(()=>{
      const text=$('workPrompt').value.trim()
-     const list=storyboard(text)
+     const list=storyboard(sceneWords(text)?.cn||text)
      if(!list.length)throw Error('未匹配内置镜头。试试「用一分钟讲解肺经」。')
      const items=list.map(fromStep)
      storySteps({data:{scenes:items}})
      draft.data.scenes=items
-     draft.title=title(list[0])+' · 我的导览'
+     draft.title=workName(list[0],say(' · 我的导览',' · My tour'))
      $('workPrompt').value=''
      load()
      message('已替换当前分镜，导出前请核对镜头与出处。')
@@ -205,7 +216,7 @@ export function setupCreator({dialog,play,extensions}){
      draft=pack;load();message('已打开本机草稿。')
    })
    $('workDiscard').onclick=guarded(()=>{
-     if(!confirm('删除本机保存的草稿？当前编辑画面会保留。'))return
+     if(!confirm(say('删除本机保存的草稿？当前编辑画面会保留。','Delete the saved draft? The open editor will stay unchanged.')))return
      localStorage.removeItem(draftKey);message('已删除本机草稿。')
    })
    function publish(sheet){
@@ -218,7 +229,17 @@ export function setupCreator({dialog,play,extensions}){
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))
    $('goExtensions').onclick=extensions
-   filter();load()
+   labels();filter();load()
+   const owner=$('creatorPage')
+   let language=activeLanguage()
+   function refresh(){
+     if(!owner.isConnected||language===activeLanguage())return
+     language=activeLanguage()
+     const key=select.value
+     labels();filter();select.value=key;draw()
+   }
+   document.addEventListener('guanluo:language',refresh)
+   $('dialog').addEventListener('close',()=>document.removeEventListener('guanluo:language',refresh),{once:true})
  }
  $('openCreator').onclick=()=>launch()
  return {open:launch}
