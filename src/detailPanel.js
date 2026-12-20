@@ -1,3 +1,4 @@
+import {breathControls} from './studyMotion.js'
 import {lobeMenu} from './lungLobes.js'
 import {muscleMenu,familyMembers,familyColor} from './handMuscles.js'
 import {zaNotice,zaStudy,zaPart} from './zaParts.js'
@@ -25,6 +26,7 @@ export function studyPanel({plate,closeSide}){
    '<div class="sliceBox">'+side+'<button id="studySolo" aria-pressed="'+(solo>=0)+'">'+(solo>=0?'回到原位':'单独观察')+'</button>'+
    '<button id="studyPrev" aria-label="上一个部件">‹</button><span>'+(members?members.indexOf(focus)+1:focus+1)+' / '+(members||pieces).length+'</span><button id="studyNext" aria-label="下一个部件">›</button></div>'+
    '<p class="note">'+(solo>=0?'已隐藏参照结构。':'金色为选中部件，点模型切换。')+partHint(key,piece)+' 位置与标注待复核。</p>'+
+   breathControls(plate)+
    (key==='wrist'?muscleMenu(plate):key==='pulmonary'?lobeMenu(plate):'')+
    '<details class="partIds"><summary>'+piece.items.length+' 个部件 · '+count.toLocaleString('zh-CN')+' 个源三角面 · 来源</summary>'+
    (piece.source?'<p><a href="'+piece.source.url+'" target="_blank" rel="noreferrer">'+piece.source.label+' ↗</a></p>':'')+
@@ -43,6 +45,7 @@ export function studyCallout(stage){
  const label=document.createElement('span')
  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
  label.id='studyLabel';label.hidden=true
+ path.id='studyLeader'
  path.style.stroke='var(--amber)'
  stage.querySelector('#leaders').append(path)
  const bar=document.createElement('div')

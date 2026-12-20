@@ -30,6 +30,7 @@ import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
 import {conditions} from '../src/variations.js'
 import {passages} from '../src/passages.js'
+import {breathingSource,breathingNote} from '../src/studyMotion.js'
 import {lobeReview} from './lobe-alignment.mjs'
 import {lungSource} from '../src/lungLobes.js'
 import {zaRef,zaTerms,zaStudy} from '../src/zaParts.js'
@@ -146,6 +147,11 @@ export function reviewCatalog(record,digest){
  }
  for(const [id,name] of Object.entries(symbols))if(id!=='off')extra('symbol/'+id,name,'意象属于传统理论及动画设计，核对文字、箭头与图例。','medical',[],/generate|restrain|combined/.test(id)?[sources.FIVE]:[])
  extra('motion/rhythm','呼吸与心跳','检查胸廓、肺轮廓、膈肌和心脏运动的示意范围与可独立暂停。','spatial medical')
+ extra('motion/study-breath','精细观察 · 呼吸联动',breathingNote,'medical spatial',[],[bp,ref(zaRef.label,zaRef.url),ref(breathingSource.label,breathingSource.url)],true,[
+   ['胸廓','胸椎作固定参照。比较吸气末与呼气末，检查肋骨、胸骨和膈肌的相对运动。'],
+   ['肺叶','五叶共用同一个变换。检查吸气时的分界与两侧位置，不以模型估算肺容积。'],
+   ['分支','气道和血管分支与整肺估算轮廓一同变化，分开核对心脏和膈肌。']
+ ])
  extra('motion/wrist','腕后双线特写','核对拇指、食指与手部曲线。教学示意不得标为操作定位。','spatial medical',['R03','R04','R05'])
  extra('language/model','模型导读模板','按图谱关系核对三种表述、限定语、讲解语序与回顾题。','medical')
  // The public prompts must be reviewable verbatim. Asset links identify

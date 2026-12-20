@@ -128,6 +128,7 @@ export function createOrgans(scene,store){
    return {id,mesh,pivot}
  })
  function motion(breath,beat,airPhase=-1,cardiac=-1){
+   if(plate.meshes.length){plate.motion(breath,beat,airPhase,cardiac);return}
    for(const id of ['heart','diaphragm','lungs','airway','arteries','armFlow','legFlow']){
      const m=parts[id]
      if(m.visible)m.material.uniforms.motion.value.set(airPhase,id==='heart'?beat:cardiac)

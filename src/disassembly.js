@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {breathingMotion} from './studyMotion.js'
+import {bindDistance} from './organSurface.js'
 import {refineCarpal} from './surface.js'
 import {sameLungView} from './lungLobes.js'
 import {familyColor} from './handMuscles.js'
@@ -26,11 +28,11 @@ export function componentGeometry(geometry,items){
 export function disassembly(scene,parts){
  const row=new T.Group()
  scene.add(row)
- let selected,box,tween,anchor,window3D,full
+ let selected,box,tween,anchor,window3D,full,animateStudy,subject
  function clear(){
    for(const mesh of row.children){mesh.geometry.dispose();mesh.material.dispose()}
    row.clear()
-   selected=tween=anchor=window3D=full=null
+   selected=tween=anchor=window3D=full=animateStudy=subject=null
  }
  function build(pieces){
    clear()
@@ -38,7 +40,9 @@ export function disassembly(scene,parts){
    full=new T.Box3()
    const size=new T.Vector3()
    pieces.forEach(({id,items,group,finger},i)=>{
-     const original=parts[id],source=componentGeometry(original.geometry,items),m=original.material.clone()
+     const original=parts[id]
+     if(id==='airway')bindDistance(id,original.geometry,parts.heart.geometry.boundingBox)
+     const source=componentGeometry(original.geometry,items),m=original.material.clone()
      const g=group==='腕骨'||finger?refineCarpal(source,items[0]):source
      m.uniforms.section.value.set(0,0,0,-1)
      m.uniforms.wave.value.z=-1
@@ -105,6 +109,7 @@ export function disassembly(scene,parts){
      bounds=new T.Box3().setFromCenterAndSize(center,new T.Vector3().setScalar(radius*1.76))
      if(center.distanceTo(mid)>.042)mid=center
    }
+   subject=active
    anchor=onSurface(active,mid)
    row.children.forEach((m,i)=>{
      const highlight=i===focus,p=pieces[i],u=m.material.uniforms
@@ -128,7 +133,10 @@ export function disassembly(scene,parts){
  function update(state,reduced){
    if(!state){if(selected)clear();return null}
    const first=state.pieces!==selected
-   if(first)build(state.pieces)
+   if(first){
+     build(state.pieces)
+     if(['cage','pulmonary'].includes(state.study))animateStudy=breathingMotion(state.pieces,row.children)
+   }
    if(state.study)return inspect(state)
    const solo=row.children[state.solo]
    for(const mesh of row.children)mesh.visible=!solo||solo===mesh
@@ -158,5 +166,6 @@ export function disassembly(scene,parts){
      ||visible.find(h=>h.object.material.uniforms.alpha.value>=.1)||visible[0]
    return hit?.object.userData.id
  }
- return {update,tick,hit,anchor:()=>anchor,get meshes(){return row.children}}
+ function motion(breath,beat,airPhase,cardiac){animateStudy?.(breath,beat,airPhase,cardiac)}
+ return {update,tick,hit,motion,anchor:()=>subject?.localToWorld(anchor.clone()),get meshes(){return row.children}}
 }

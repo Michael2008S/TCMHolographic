@@ -1,3 +1,4 @@
+import {breathingSource} from './studyMotion.js'
 import {zaStudy,zaRef,zaTerms} from './zaParts.js'
 import {envelope,parseNotes} from '../tools/review-notes.mjs'
 import {appendReference} from './shotEvidence.js'
@@ -48,6 +49,10 @@ export function sceneBasis({action,key,route,point,selected=[],topic,minute,read
  if(reading)classic(readings.find(r=>r.key===reading.key))
  if(symbol&&symbol!=='off')add('symbol/'+symbol,'传统意象')
  if(action==='anatomy'){
+   if(['cage','pulmonary'].includes(study?.id)){
+     add('motion/study-breath','精细观察 · 呼吸联动')
+     sources.push(breathingSource)
+   }
    if(study?.id==='pulmonary')add('parts/lobe-fit','肺叶与分支配准')
    if(study&&(zaStudy(study.id)||study.id==='pulmonary'))sources.push(zaRef,zaTerms)
    if(study)add('parts/study-'+study.id+(study.id==='wrist'?'-'+study.side:''),'局部配准')

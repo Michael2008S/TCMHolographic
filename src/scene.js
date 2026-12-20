@@ -2,6 +2,7 @@ import {guideText} from './guideLanguages.js'
 import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
 import {studyCallout} from './detailPanel.js'
+import {studyRhythm} from './studyMotion.js'
 import {studyZoom} from './detailAtlas.js'
 import {ankleBands} from './ankle-bands.js'
 import {inkPass} from './inkPass.js'
@@ -167,7 +168,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       tween.rear=rear
       return
     }
-    const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?.53:Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
+    const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?(studyCycle?.49:.53):Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
     const close=exploded&&layers.plate?.study
     const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(close?.014:.1,size.x),(cam.top-cam.bottom)*margin/Math.max(close?.018:.12,size.y))
@@ -319,7 +320,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     need(false)
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let pulseTime=0,lastPulse=0,paused=reduced.matches,live=false
+  let pulseTime=0,lastPulse=0,paused=reduced.matches,live=false,studyCycle=''
   const pulse=$('pulse'),slow=$('slowPulse'),air=$('airPhase'),heart=$('heartPhase')
   const cycles={breathing:true,beating:true}
   let rate=1
@@ -333,7 +334,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     body.material.uniforms.breath.value=live?breath:0
     organs.motion(live?breath:0,live?beat:0,live&&cycles.breathing?breath:-1,live&&cycles.beating?cardiac:-1)
     if(!live)return
-    const label=guideText(!cycles.breathing?'呼吸':inhaling?'吸气':'呼气',document.documentElement.lang)
+    const endpoint=studyCycle&&paused&&(breath===1||breath===0)
+    const phase=endpoint?(breath===1?'吸气末':'呼气末'):inhaling?'吸气':'呼气'
+    const label=guideText(!cycles.breathing?'呼吸':phase,document.documentElement.lang)
     if(air.textContent!==label)air.textContent=label
     air.style.setProperty('--fill',Math.round(100*breath)+'%')
     heart.style.transform='scale('+(.8+.55*beat)+')'
@@ -352,8 +355,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     btn.onclick=()=>{
       cycles[key]=!cycles[key]
       btn.setAttribute('aria-pressed',String(cycles[key]))
-      if(!cycles.beating&&!cycles.breathing)setPulse(true)
-      pose();need(false)
+      if(!enabledCycle())setPulse(true)
+      pose();need(!!studyCycle)
     }
   }
   function restorePose(state){
@@ -369,11 +372,15 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   cycleSwitch('beatToggle','beating')
   setPulse(paused)
   document.addEventListener('guanluo:language',()=>{setPulse(paused);pose()})
+  function enabledCycle(){
+    return cycles.breathing&&studyCycle!=='heart'||cycles.beating&&studyCycle!=='air'
+  }
   pulse.onclick=()=>{
-    if(paused&&!cycles.beating&&!cycles.breathing){
-      $('airToggle').click();$('beatToggle').click()
+    if(paused&&!enabledCycle()){
+      if(!$('airToggle').hidden)$('airToggle').click()
+      if(!$('beatToggle').hidden)$('beatToggle').click()
     }
-    setPulse(!paused)
+    setPulse(!paused);pose();need(!!studyCycle)
   }
   reduced.addEventListener('change',e=>{if(e.matches)setPulse(true)})
   // A slow download must never reset the camera or restore a stale selection.
@@ -449,8 +456,13 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     // Temporary overlays from an interruption are drawn behind the skin.
     // Use the same opacity ceiling as a close-up without changing preferences.
     body.material.uniforms.alpha.value=['relations','simulation'].includes(mode)?.23:dissect?options.opacity:comparing?Math.min(.24,options.skin,options.opacity):options.overlay?options.skin*.36:herbal?.55:all?options.skin*.69:options.skin
-    live=home||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure)
+    studyCycle=mode==='anatomy'?studyRhythm(options.plate):''
+    live=home||!!studyCycle||mode==='anatomy'&&!options.plate&&options.selected.some(rhythmicStructure)
     $('vitals').hidden=!live
+    $('vitals').toggleAttribute('data-study-motion',!!studyCycle)
+    $('beatToggle').hidden=studyCycle==='air'
+    $('airToggle').hidden=studyCycle==='heart'
+    if(live&&!enabledCycle())setPulse(true)
     lastPulse=0
     body.material.uniforms.glass.value=home?1:0
     if(options.xray){
@@ -497,7 +509,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     const scale=w*cam.zoom/(cam.right-cam.left)
     const avoid=filmObstacles(canvas)
     locateFilm(avoid)
-    showStudy(layers.plate,layers.closeSide,organs.plate.anchor()?.clone().project(cam),w,h,avoid)
+    showStudy(layers.plate,layers.closeSide,organs.plate.anchor()?.project(cam),w,h,avoid)
     markLinked(mode==='anatomy'&&!waiting&&!layers.plate&&!layers.xray&&!layers.slice?layers.networkLabels:null,cam,w,h,avoid,layers.closeSide)
     circle.visible=false
     function draw(item,offset,primary=false){
@@ -710,11 +722,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   function render(now,hold=false){
     if(!graphics.canPaint(now))return
     if(plateBox&&organs.plate.tick(now))need(false)
-    if(live&&!hold&&!paused&&!document.hidden&&now-lastPulse>=32){
+    if(live&&!hold&&!paused&&!document.hidden&&!$('sceneShare').open&&now-lastPulse>=32){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
       lastPulse=now
       pose()
-      need(!!layers.networkLabels)
+      need(!!layers.networkLabels||!!studyCycle)
     }
     if(tween){
       const t=reduced.matches&&layers.plate?.study?1:clamp((now-tween.at)/(tween.duration||500),0,1),k=1-(1-t)**3
