@@ -3,8 +3,13 @@ import {preview} from './preview.mjs'
 import {hours,hourReading} from '../src/hours.js'
 import {circadian} from '../src/circadian.js'
 for(const phone of [true,false])await preview(async({p,tap,shot})=>{
+ // Pin local wall time in the page. Returning to the initial period keeps
+ // its exact minute, while switching periods starts at the first minute.
+ const minute=phone?91:797 // 01:31 (丑时) and 13:17 (未时)
+ await p.clock.setFixedTime(await p.evaluate(m=>new Date(2026,0,12,0,m).getTime(),minute))
  await tap('#journeys');await tap('[data-journey=clock]')
  await tap('#compareFromList')
+ assert.equal(await p.getAttribute('[data-compare-hour][aria-pressed=true]','data-compare-hour'),phone?'11':'5')
  for(const [i,hour] of hours.entries()){
    await tap('[data-compare-hour="'+i+'"]')
    assert.match(await p.innerText('#dualColumns .traditional'),new RegExp(hour.label+' · '+hour.name))
@@ -18,7 +23,7 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
  assert.equal(a===b,!phone)
  await shot('hour-compare-'+Number(phone))
  await tap('#goCompare')
- assert.equal(await p.inputValue('#dayTime'),'60')
+ assert.equal(await p.inputValue('#dayTime'),phone?'91':'60')
  await p.fill('#dayTime','112')
  await tap('#compareTime')
  assert.equal(await p.getAttribute('[data-compare-hour="11"]','aria-pressed'),'true')
