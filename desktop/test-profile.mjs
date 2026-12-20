@@ -29,6 +29,63 @@ async function portFree(){
  }
  throw Error('Port 4188 already in use or a service was left behind')
 }
+// Exercise the real packaged menu in the test profile. Model the native
+// dialog responses here so a run never opens a file chooser or a release URL.
+async function checkMaintenance(app,version,build){
+ const dest=join(await mkdtemp(join(profile,'diagnostic-')),'test.json')
+ const outcome=await app.evaluate(async({Menu,dialog,shell},dest)=>{
+   const saved={message:dialog.showMessageBox,save:dialog.showSaveDialog,external:shell.openExternal,fetch:globalThis.fetch}
+   const item=id=>Menu.getApplicationMenu().getMenuItemById('guanluo-'+id)
+   const previews=[]
+   let writes=0,requests=0,opens=0,canceled=false,asked=false
+   const tick=async condition=>{
+     for(let i=0;i<200;i++){
+       await new Promise(resolve=>setTimeout(resolve,10))
+       if(condition())return
+     }
+     throw Error('Packaged menu callback did not complete')
+   }
+   try{
+     globalThis.fetch=async()=>{requests++;throw Error('Unexpected request')}
+     shell.openExternal=async()=>{opens++}
+     dialog.showSaveDialog=async()=>{writes++;return {canceled:false,filePath:dest}}
+     dialog.showMessageBox=async options=>{
+       if(options.title==='观络 · 诊断预览'){
+         previews.push(options.detail)
+         return {response:previews.length===1?0:1}
+       }
+       if(options.message==='联网检查桌面更新？')canceled=true
+       if(options.message==='允许启动时联网检查更新？'){asked=true;return {response:1}}
+       return {response:0}
+     }
+     item('diagnostics').click()
+     await tick(()=>previews.length===1)
+     if(writes)throw Error('Unexpected file chooser after cancel')
+     item('diagnostics').click()
+     await tick(()=>writes===1)
+     item('update').click()
+     await tick(()=>canceled)
+     item('auto').click()
+     await tick(()=>asked&&item('auto').checked)
+     item('auto').click()
+     await tick(()=>!item('auto').checked)
+     return {previews,writes,requests,opens}
+   }finally{
+     dialog.showMessageBox=saved.message
+     dialog.showSaveDialog=saved.save
+     shell.openExternal=saved.external
+     globalThis.fetch=saved.fetch
+   }
+ },dest)
+ assert.deepEqual([outcome.writes,outcome.requests,outcome.opens],[1,0,0])
+ const exported=await readFile(dest,'utf8')
+ assert.equal(exported,outcome.previews[1])
+ const report=JSON.parse(exported)
+ assert.deepEqual([report.version,report.build,report.service,report.lastError],[version,build,'ready','none'])
+ assert(!exported.includes(profile))
+ assert.deepEqual(JSON.parse(await readFile(join(profile,'guanluo-updates-v1.json'),'utf8')),{enabled:false,last:0})
+ console.log('Packaged menu checked with simulated dialogs, no network or external navigation',build)
+}
 async function check(before){
  await portFree()
  const args=['--stage-check','--mute-audio','--user-data-dir='+profile]
@@ -81,6 +138,8 @@ async function check(before){
          return [!!item('guanluo-diagnostics'),!!item('guanluo-update'),item('guanluo-auto')?.checked]
        })
        assert.deepEqual(controls,[true,true,false])
+       const build=await page.locator('meta[name=guanluo-build]').getAttribute('content')
+       await checkMaintenance(app,version,build)
      }
      console.log('Desktop settings empty in isolated profile',version)
    }else{
