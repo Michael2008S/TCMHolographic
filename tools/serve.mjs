@@ -20,7 +20,8 @@ const cloudOnly=process.argv.includes('--deepseek-only')
 const {DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}=process.env
 const pool={cooling:new Map(),cursor:0}
 const settings=await deepseekSettings(undefined,cloudOnly?{DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}:process.env,fetch,{pool})
-const consult=createConsult(process.env,fetch,{pool})
+// 顾问助手与「问问 AI」共用同一份生效配置：网页保存的模型/密钥/地址优先，其次环境变量。保存后无需重启。
+const consult=createConsult(()=>settings.cloudEnv,fetch,{pool})
 const port=Number(process.env.GUANLUO_PORT||4176)
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('GUANLUO_PORT 须为 1 至 65535 的端口号。')
 const address='127.0.0.1:'+port

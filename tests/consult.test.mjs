@@ -87,6 +87,34 @@ test('顾问助手只把 BFS 检索到的图谱事实交给 deepseek-v4.1-flash'
  assert(!JSON.stringify(result).includes('key-aaaaaaaa'))
 })
 
+// 回归：网页「模型」面板保存的配置必须对顾问助手生效（此前 /consult 只读 process.env，
+// 网页显示「已保存并生效」但顾问助手仍用环境变量里的旧密钥而失败）。
+test('顾问助手跟随网页保存的配置：模型、地址、密钥变化后无需重启即生效',async()=>{
+ const calls=[]
+ let saved=null
+ const env=()=>({GUANLUO_AI_KEYS:'key-env-pool-exhausted',GUANLUO_AI_FALLBACK_BASE_URL:'',...saved})
+ const service=createConsult(env,async(url,init)=>{
+  calls.push({url,auth:init.headers.Authorization,model:JSON.parse(init.body).model})
+  // 环境变量里的旧密钥：模拟配额耗尽；网页保存的密钥：成功
+  if(init.headers.Authorization==='Bearer key-env-pool-exhausted')return new Response('{"error":{"code":"quota"}}',{status:429})
+  return Response.json({model:'any',choices:[{message:{content:'来自网页配置的端点'}}],usage:{prompt_tokens:1,completion_tokens:1,total_tokens:2}})
+ })
+ // 1) 未保存网页配置：只有耗尽的环境密钥 → 顾问助手不可用
+ await assert.rejects(service.ask({message:'中府属于哪条经？',history:[],prior:null}),{code:'limit'})
+ // 2) 网页保存新配置：自定义模型 + 自定义地址 + 新密钥
+ saved={DEEPSEEK_API_KEY:'key-from-web-panel',GUANLUO_DEEPSEEK_MODEL:'my-custom-model',GUANLUO_AI_BASE_URL:'https://panel.example.com/v1',GUANLUO_AI_FALLBACK_BASE_URL:''}
+ const result=await service.ask({message:'中府属于哪条经？',history:[],prior:null,mentions:[{kind:'point',id:'ST1'}]})
+ assert.equal(result.configuredModel,'my-custom-model')
+ assert.equal(result.reply,'来自网页配置的端点')
+ const last=calls.at(-1)
+ assert.equal(last.url,'https://panel.example.com/v1/chat/completions')
+ assert.equal(last.model,'my-custom-model')
+ assert.equal(last.auth,'Bearer key-from-web-panel')
+ // 3) 删除网页配置：立即回到环境变量，不残留
+ saved=null
+ await assert.rejects(service.ask({message:'中府属于哪条经？',history:[],prior:null}),{code:'limit'})
+})
+
 test('顾问接口校验来源、令牌、类型、体积与输入范围',async()=>{
  const address='127.0.0.1:12345',token='test-session'
  let calls=0

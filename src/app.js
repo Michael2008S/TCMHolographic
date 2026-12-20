@@ -49,6 +49,7 @@ import {renderShots} from './shotEvidence.js'
 import {setupObservation} from './observation.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
+import {parseMentions,mentionPayload} from './bodyMentions.js'
 import {snapshotLayers} from './viewState.js'
 import {routeIntent} from './navigation.js'
 import {commandPanel} from './commands.js'
@@ -452,7 +453,7 @@ const consultHistory=[]
 const consultCue=/怎么理解|如何理解|怎么看待|如何看待|怎么回事|怎么办|怎么调理|如何调理|怎么调养|如何调养|怎么改善|如何改善|怎么缓解|如何缓解|要注意什么|注意什么|有什么建议|有什么办法|是什么原因|为什么|属于哪|归哪|有什么作用|有什么功效|有哪些表现|是什么关系|有什么关系|能做什么|有什么特点/
 function paintConsultAnswer(q,data){
   const ev=data.evidence||{}
-  const model=(data.configuredModel||'deepseek-v4.1-flash')
+  const model=(data.configuredModel||'云端模型')
   const paragraphs=String(data.reply||'').split(/\r?\n+/).map(line=>line.trim()).filter(Boolean).map(line=>{
     const bullet=/^[-*•]\s*/.test(line)
     const clean=line.replace(/^[-*•]\s*/,'').replace(/^#{1,6}\s*/,'').replace(/\*\*(.+?)\*\*/g,'$1')
@@ -460,15 +461,17 @@ function paintConsultAnswer(q,data){
   }).join('')
   const anchors=(ev.anchors||[]).map(a=>esc(a.name)).join(' · ')
   const edges=ev.edges||[]
+  const cited=(ev.mentions||[]).map(m=>'<span class="citedTag">@'+esc(m.name)+'</span>').join('')
   const relations=edges.slice(0,10).map(edge=>'<div class="relation"><b>'+esc(edge.fromName)+'</b><span>'+esc(edge.relation)+'</span><b>'+esc(edge.toName)+'</b></div>').join('')
   $('sectionName').textContent='顾问助手 · 图谱问答'
   $('eyebrow').textContent='ADVISOR · '+esc(model)
-  $('subline').innerHTML='<i></i>图谱 BFS 检索 '+edges.length+' 条关系'
+  $('subline').innerHTML='<i></i>图谱 BFS 检索 '+edges.length+' 条关系'+(cited?' · 引用 '+(ev.mentions.length)+' 个部位':'')
   $('source').hidden=true
   $('suggestions').innerHTML=''
   $('content').innerHTML='<div class="advisorAnswer">'+
     '<div class="asked">'+icon('sparkle',14)+esc(q)+'</div>'+
     '<div class="advisorMeta">顾问助手 · '+esc(model)+' · 图谱 BFS 检索 '+edges.length+' 条关系</div>'+
+    (cited?'<div class="citedRow"><small>已引用部位资料：</small>'+cited+'</div>':'')+
     paragraphs+
     (anchors?'<small class="relationLine">图谱查阅：'+anchors+'</small>':'')+
     (edges.length?'<details class="advisorEvidence"><summary>图谱查阅依据 · BFS 广度搜索 '+edges.length+' 条关系</summary><small>按资料原方向列出，路径不代表因果；全部条目仍待专业复核。</small>'+relations+'</details>':'')+
@@ -479,11 +482,11 @@ function paintConsultAnswer(q,data){
   if(open)open.onclick=()=>$('openPocket').click()
   $('info').scrollTop=0
 }
-async function consultAnswer(q){
+async function consultAnswer(q,mentions=[],display=q){
   go('unknown',null,'L','')
   const ticket=++generation
   $('sectionName').textContent='顾问助手 · 图谱问答'
-  $('eyebrow').textContent='ADVISOR · deepseek-v4.1-flash'
+  $('eyebrow').textContent='ADVISOR · 云端模型'
   $('subline').innerHTML='<i></i>正在检索图谱并组织回答'
   $('source').hidden=true
   $('suggestions').innerHTML=''
@@ -492,13 +495,13 @@ async function consultAnswer(q){
   try{
     const response=await fetch('/consult',{method:'POST',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
-      body:JSON.stringify({message:q,history:consultHistory.slice(-8),prior:null})})
+      body:JSON.stringify({message:q,history:consultHistory.slice(-8),prior:null,mentions:mentionPayload(mentions)})})
     if(!response.ok)throw Error('unavailable')
     const data=await response.json()
     if(ticket!==generation)return
     consultHistory.push({role:'user',content:q},{role:'assistant',content:data.reply})
     if(consultHistory.length>10)consultHistory.splice(0,consultHistory.length-10)
-    paintConsultAnswer(q,data)
+    paintConsultAnswer(display,data)
   }catch{
     if(ticket!==generation)return
     go('unknown',null,'L','')
@@ -1210,18 +1213,21 @@ const tutor=initTeacher({
   onEnter(){walks.leave();landing.leave();generation++;$('dialog').close();sync()}
 })
 async function ask(raw,manual=false){
-  const q=raw.trim()
+  let q=raw.trim()
   if(!q)return
+  // 合法的 @部位 在入口处规范化：去掉 @ 供本机 guard / 路由检查，引用列表交给顾问助手。
+  const citedMentions=parseMentions(q).mentions
+  if(citedMentions.length)q=parseMentions(q).text.replace(/^[\s，,]+/,'')||q
   tutor.stopMic()
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
   if(!showcase.active&&observation.handle(q))return
-  if(!showcase.active&&conversation.lecture(q).length)return pocket.explain(q)
+  if(!showcase.active&&conversation.lecture(q).length)return pocket.explain(q,undefined,citedMentions)
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){
     const reply=conversation.run(localIntent)
-    if(document.body.classList.contains('home'))return pocket.explain(q,reply)
+    if(document.body.classList.contains('home'))return pocket.explain(q,reply,citedMentions)
     const box=$('sceneAnswer')
     box.replaceChildren()
     box.hidden=false
@@ -1233,8 +1239,8 @@ async function ask(raw,manual=false){
   // A question typed into the atlas must reach the same conversation as
   // the modal. Keep navigation shortcuts and preset buttons local.
   const askAtlas=manual&&cloudOnly()&&!showcase.active
-  if(!showcase.active&&greeting(q))return pocket.explain(q)
-  if(askAtlas&&(chat.active||guard(q)==='private'||guard(q)==='urgent'||atlasFact(q,chat.currentView())))return pocket.explain(q)
+  if(!showcase.active&&greeting(q))return pocket.explain(q,undefined,citedMentions)
+  if(askAtlas&&(chat.active||guard(q)==='private'||guard(q)==='urgent'||atlasFact(q,chat.currentView())))return pocket.explain(q,undefined,citedMentions)
   if(/^(?:请|帮我)?(?:播放|演示|看看)?(?:肺经双线|肺经主线和支脉|一条肺经，?为何画到两指)[？?。]?$/.test(q))return preview.open()
   const request=routeIntent(q)
   if(request?.play)return playThrough(request.route.id)
@@ -1243,7 +1249,7 @@ async function ask(raw,manual=false){
   if(study&&!['safety','distribution'].includes(result.key))return enterStudy(...study)
   const network=graphQuery(q)
   if(network){
-    if(network.unmatched&&askAtlas)return pocket.explain(q)
+    if(network.unmatched&&askAtlas)return pocket.explain(q,undefined,citedMentions)
     return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
   }
   const herbId=herbIn(q)
@@ -1267,7 +1273,7 @@ async function ask(raw,manual=false){
     const part=catalog.find(([id,label])=>label===term)
     if(part)return dissect([part[0]])
   }
-  if(askAtlas&&result.key==='unknown')return pocket.explain(q)
+  if(askAtlas&&result.key==='unknown')return pocket.explain(q,undefined,citedMentions)
   const ticket=++generation
   if(hasModel&&$('ai').checked&&result.key==='unknown'){
     toast('正在匹配本机模型…')
@@ -1289,7 +1295,8 @@ async function ask(raw,manual=false){
     $('toast').hidden=true
   }
   const cloud=document.body.dataset.planners?.split(',').includes('deepseek')
-  if(cloud&&!(hasModel&&$('ai').checked)&&(result.key==='unknown'||(consultCue.test(q)&&result.key!=='distribution')))return consultAnswer(q)
+  // 含 @部位引用的问题一律交给顾问助手，让提及的经脉 / 穴位 schema 进入检索与回答。
+  if(cloud&&!(hasModel&&$('ai').checked)&&(citedMentions.length||result.key==='unknown'||(consultCue.test(q)&&result.key!=='distribution')))return consultAnswer(q,citedMentions,raw.trim())
   if(result.key==='formula')return enterStudy('formula','jgt')
   go(result.key,result.point,result.side,q)
 }
@@ -1842,6 +1849,20 @@ createScene(choose,(id,faceIndex)=>{
 },id=>{if(!easy.active)go(id)},pickPart).then(v=>{
   visual=v
   v.setInk(appearance.enabled)
+  // 首页三维标签 / 穴位标签长按 → 顾问助手 @引用
+  v.setMention(tag=>pocket.mention(tag.kind,tag.id))
+  // 首页已有的体表区域热点（#pins）：左键仍是「观察」，右键或长按把「@区域」填入顾问助手。
+  for(const [id,name] of regions){
+   const pin=document.querySelector('#pins [data-region="'+id+'"]')
+   if(!pin)continue
+   const cite=event=>{event.preventDefault();pocket.mention('region',id)}
+   pin.oncontextmenu=cite
+   let pressed=null,suppressClick=false
+   // 长按触发后浏览器仍可能补发一次 click（explore.js 的 document click 会 visit 区域）——抬手时拦掉那一次，避免弹窗背后跳页。
+   pin.addEventListener('click',e=>{if(!suppressClick)return;suppressClick=false;e.stopImmediatePropagation();e.preventDefault()},true)
+   pin.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')pressed=setTimeout(()=>{pressed=null;suppressClick=true;setTimeout(()=>{suppressClick=false},800);pocket.mention('region',id)},520)})
+   for(const type of ['pointerup','pointercancel','pointerleave'])pin.addEventListener(type,()=>{clearTimeout(pressed);pressed=null})
+  }
   intro.enable()
   visual.passage.onSave(output=>journal.save(output),()=>sharing.open())
   v.activate(route.id)

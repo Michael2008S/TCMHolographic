@@ -270,14 +270,14 @@
  <div class="dialogHead"><h2 id="pocketTitle">图谱问答 · 顾问助手</h2><button id="pocketExpand" aria-pressed="false" hidden>展开对话</button><button id="pocketClose">关闭</button></div>
  <div class="pocketBody">
  <details class="chatSwitch" id="pocketCloud" hidden></details>
- <p>顾问助手先按图谱广度优先检索关系，再由云端模型 <b>deepseek-v4.1-flash</b> 组织回答；离线时自动使用本机规则。内容来自待复核科普资料，仅供中医科普参考，不构成诊疗建议。请勿输入个人隐私。</p>
- <div id="pocketExamples"></div>
- <div id="turns"></div>
- <div id="pocketAnswer" aria-live="polite"></div>
- <div id="pocketRead" hidden></div>
- <div class="pocketControls"><button id="pocketMic">语音输入</button><button id="readReply" hidden>听讲解</button><button id="pocketClear">清除上下文</button></div>
- <div id="pocketStatus" role="status"></div>
- <form id="pocketForm"><input id="pocketQuery" aria-label="向图谱提问" placeholder="提问或接着追问…" required maxlength="120" autocomplete="off"><button>提问</button></form>
+  <p>顾问助手先按图谱广度优先检索关系，再由你在「模型」中配置的<b>云端模型</b>组织回答；离线时自动使用本机规则。输入 <b>@</b> 可引用经脉、穴位、脏腑或身体部位，助手会读取对应图谱资料后再回答。内容来自待复核科普资料，仅供中医科普参考，不构成诊疗建议。请勿输入个人隐私。</p>
+  <div id="pocketExamples"></div>
+  <div id="turns"></div>
+  <div id="pocketAnswer" aria-live="polite"></div>
+  <div id="pocketRead" hidden></div>
+  <div class="pocketControls"><button id="pocketMic">语音输入</button><button id="readReply" hidden>听讲解</button><button id="pocketClear">清除上下文</button></div>
+  <div id="pocketStatus" role="status"></div>
+  <form id="pocketForm" autocomplete="off"><div id="mentionHost"><div id="mentionChips" hidden></div><input id="pocketQuery" aria-label="向图谱提问" placeholder="提问或输入 @ 引用部位…" required maxlength="120" autocomplete="off" aria-autocomplete="list" aria-controls="mentionList"><div id="mentionList" role="listbox" aria-label="可引用的部位" hidden></div></div><button>提问</button></form>
  </div>
 </dialog>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" data-icon="close" title="关闭"></button></div><div id="detail"></div></dialog>

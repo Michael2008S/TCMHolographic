@@ -226,7 +226,7 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 .pocketBody p{color:#b5cbd6;margin:8px 0}
 .pocketBody button{color:#9ae6d1;padding:7px 12px;border:1px solid #315358;border-radius:18px;min-height:41px;margin:4px 4px 0 0}
 #pocketForm{display:flex;gap:6px;margin-top:12px}
-#pocketQuery{font-size:16px;flex:1;border-radius:14px;background:#07171d;color:white;padding:10px}
+#pocketQuery{font-size:16px;flex:1;border-radius:14px;background:#07171d;color:white;padding:10px;min-width:0}
 #pocketForm button{background:var(--jade);color:#082126}
 #pocketAnswer h3{margin:14px 0;color:var(--amber)}
 #pocketAnswer small{color:#acbdc7}
@@ -285,6 +285,34 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #pocketAnswer .relationLine{display:block;border-left:2px solid #459987;padding-left:10px;margin:6px 0}
 #pocketStatus,#pocketRead{color:var(--amber);margin-top:7px}
 #pocketForm{position:sticky;bottom:0;padding-block:8px;background:#10202a}
+#mentionHost{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#pocketForm #pocketQuery{width:100%;font-size:16px;border-radius:14px;background:#07171d;color:white;padding:10px}
+#mentionChips{display:flex;flex-wrap:wrap;gap:5px}
+.mentionChip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:12px;border:1px solid #3a6a6a;background:#123338;color:#a9f0e1;font-size:13px;min-height:0;margin:0}
+.mentionChip b{font-weight:600;color:#bff7ea}
+.mentionChip span{font-size:11px;color:#7fb8b0}
+#mentionChips .mentionChip{background:#123338;color:#a9f0e1}
+#mentionChips .mentionChip:hover{border-color:var(--jade);background:#1a4548}
+#mentionChips .mentionChip:hover b{color:#bff7ea}
+#mentionList{position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:5;max-height:min(46dvh,300px);overflow:auto;overscroll-behavior:contain;background:#0b1f29;border:1px solid #355662;border-radius:14px;box-shadow:0 -10px 34px #0009;padding:6px}
+#mentionList button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 11px;min-height:0;margin:0;border-radius:9px;color:#dff3ee;background:none}
+#mentionList button:hover{color:#dff3ee}
+#mentionList button b{font-weight:600;color:#9fe9d8}
+#mentionList button span{font-size:12px;color:#8fb0b8;white-space:nowrap}
+#mentionList button[aria-selected=true],#mentionList button:hover{background:#1a3a42}
+.citedRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px dashed #2f4f5b}
+.citedRow small{color:#8fa9b4;font-size:12px}
+.citedRow .citedTag{font-weight:600;font-size:13px;color:#bff7ea;padding:2px 8px;border-radius:10px;border:1px solid #3a6a6a;background:#123338}
+/* 首页 3D 人体上的可 @ 引用标签：容器不拦截拖拽，只有按钮本身可点。 */
+#bodyTags{position:absolute;inset:0;pointer-events:none;z-index:3}
+.bodyTag{position:absolute;top:0;left:0;pointer-events:auto;gap:6px;padding:4px 10px 4px 7px;border-radius:20px;border:1px solid #4a7f78a8;background:#0a2429d9;color:#d6fff4;font-size:12px;line-height:1.4;white-space:nowrap;box-shadow:0 2px 10px #0007;backdrop-filter:blur(6px);will-change:transform;transition:background .15s,border-color .15s,color .15s}
+.bodyTag i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px 1px #78deca80;flex:none}
+.bodyTag:hover,.bodyTag:focus-visible{background:#143d40;border-color:var(--jade);color:#fff}
+.bodyTag[data-mention=region]{border-color:#9a7b46a8;color:#ffeccb}
+.bodyTag[data-mention=region] i{box-shadow:0 0 8px 1px #ffd39280}
+.bodyTag[data-mention=region]:hover,.bodyTag[data-mention=region]:focus-visible{border-color:var(--amber);background:#3d2f1a}
+.illustrating.home #bodyTags,body.easyView #bodyTags{display:none}
+@media(max-width:600px){.bodyTag{font-size:11px;padding:3px 8px 3px 6px;gap:4px}.bodyTag i{width:6px;height:6px}}
 #pocket .pocketControls button{font-size:14px;padding-inline:9px}
 #pocket .dialogHead{z-index:3}
 #vitals{padding:0 9px;gap:8px}

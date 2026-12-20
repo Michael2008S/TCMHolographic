@@ -41,7 +41,8 @@ export function planner(env=process.env,request=fetch,providerOptions={}){
    checkedPlan(keys,shots)
    return shots.map(({index,seconds,view,axis})=>({index,seconds,view,axis}))
  }
- const sleepFlash=providers.includes('deepseek')&&['deepseek-flash','deepseek-v4.1-flash'].includes(model)
+ // Flash 共享对话：只要云端模型可用即可使用，模型名称由用户自定，不再限定具体型号。
+ const sleepFlash=providers.includes('deepseek')
  let busy=false
  async function handle(req,res,address,token){
    res.setHeader('Cache-Control','no-store')

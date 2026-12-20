@@ -179,13 +179,19 @@ function hintAnchors(question){
 // Retrieve grounded graph evidence for the advisor. Two named concepts use the
 // existing BFS pathBetween; single/general concepts use a bounded BFS expansion
 // that preserves the same edge-permission rules as the graph module.
-export function consultEvidence(raw,prior){
+// Extra seeds (user @-mentioned body parts) become anchors ahead of text matches.
+export function consultEvidence(raw,prior,seeds=[]){
  const question=String(raw||'')
+ const extra=[...new Set((Array.isArray(seeds)?seeds:[]).filter(id=>nodes.has(id)))].slice(0,4)
  const local=prior===undefined?respond(question):respond(question,prior)
  if(!local.notice){
-  const anchors=[local.id,local.end].filter(Boolean).map(nodeRef).filter(Boolean)
+  const anchors=[...extra,local.id,local.end].filter(Boolean).map(nodeRef).filter((ref,i,all)=>all.findIndex(a=>a.id===ref.id)===i)
   const list=[...local.list],ids=new Set(list.map(e=>e.id))
   let usedBfs=!!local.end
+  // Each mentioned node also contributes its own neighbourhood.
+  for(const id of extra)for(const edge of bfsNeighborhood(id,{depth:1,limit:6})){
+   if(!ids.has(edge.id)&&list.length<12){ids.add(edge.id);list.push(edge)}
+  }
   if(!local.end){
    for(const edge of bfsNeighborhood(local.id,{depth:2,limit:10})){
     if(ids.has(edge.id)||list.length>=12)continue
@@ -196,7 +202,8 @@ export function consultEvidence(raw,prior){
   return {matched:true,usedBfs,notice:'',anchors,edges:list.map(edgeRef),
    local:{id:local.id,end:local.end||null,title:local.title||'',text:local.text||[],fork:!!local.fork}}
  }
- const ids=hintAnchors(question)
+ const ids=[...extra,...hintAnchors(question)]
+  .filter((id,i,all)=>all.indexOf(id)===i)
  if(!ids.length)return {matched:false,usedBfs:false,notice:local.notice||'',anchors:[],edges:[],local:null}
  const list=[],seen=new Set()
  let usedBfs=false

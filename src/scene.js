@@ -19,8 +19,10 @@ import {createSimulation} from './simulation.js'
 import {skinDetail} from './surface.js'
 import {particleStream} from './particles.js'
 import {channels,colors} from './routes.js'
+import {channelShortName} from './bodyMentions.js'
 import {createTraces} from './traces.js'
 import {createOrgans} from './organs.js'
+import {createBodyTags} from './bodyTags.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -67,6 +69,10 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   const setAnatomy=anatomy(scene,store)
   const organs=createOrgans(scene,store)
   const markLinked=bodyMarkers(stage,organs.parts)
+  // 首页：三维人体上的经脉 / 体表区域标签，点击后把 @名称 填入顾问助手。
+  // 标签回调直接收到 {kind,id,name}，转交给 setMention 注册的处理函数（app.js 负责拆包）。
+  const bodyTags=createBodyTags(stage,data=>mention?.(data))
+  let mention=null
   body.material.uniforms.section.value=organs.plane
   const tex=spriteTexture()
   const simulate=createSimulation(scene,tex)
@@ -104,6 +110,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       m.material=markerMat;m.renderOrder=6;glow(m,tex,0xffa126,.052)
       marks.push(makeMarker(m,i,side,point))
     }
+    // 肺经无 paths.json 标注，用动画里的穴位坐标给首页标签定锚（左尺泽）。
+    if(!si)bodyTags.add({kind:'channel',id:'LU',name:channelShortName(channels.LU)},node('LU5_L').position.toArray(),{color:'#78deca'})
   }
   function makeMarker(m,i,side,point){
       const si=side==='R'
@@ -111,7 +119,13 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       button.hidden=true
       button.className='label';button.innerHTML=point.name+' <small>'+point.id+'</small>'
       button.setAttribute('aria-label',(side==='M'?'正中':si?'右':'左')+point.name+' '+point.id)
-      button.onclick=()=>pick(i,side)
+      // 右键或长按：把「@穴位」填入顾问助手（左侧标签点击仍是查看穴位）。
+      // 长按触发后浏览器仍可能补发一次 click，抬手时拦掉它，避免弹窗背后切到穴位。
+      let pressed=null,suppressClick=false
+      button.onclick=()=>{if(suppressClick){suppressClick=false;return}pick(i,side)}
+      button.oncontextmenu=e=>{e.preventDefault();mention?.({kind:'point',id:point.id,name:point.name})}
+      button.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')pressed=setTimeout(()=>{pressed=null;suppressClick=true;setTimeout(()=>{suppressClick=false},800);mention?.({kind:'point',id:point.id,name:point.name})},520)})
+      for(const event of ['pointerup','pointercancel','pointerleave'])button.addEventListener(event,()=>{clearTimeout(pressed);pressed=null})
       $('labels').append(button)
       const leader=document.createElementNS('http://www.w3.org/2000/svg','path')
       $('leaders').append(leader)
@@ -464,7 +478,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     setTime(time);need()
   }
   function layout(){
-    if(document.body.classList.contains('home')){
+    const homeView=document.body.classList.contains('home')
+    bodyTags.show(homeView&&!layers.xray)
+    if(homeView){
       for(const pin of $('pins').children){
         const v=V(...pin.dataset.xyz.split(',').map(Number)).project(cam)
         const x=(v.x+1)*w/2,y=(1-v.y)*h/2
@@ -480,6 +496,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     locateFilm(avoid)
     showStudy(layers.plate,layers.closeSide,organs.plate.anchor()?.clone().project(cam),w,h,avoid)
     markLinked(mode==='anatomy'&&!waiting&&!layers.plate&&!layers.xray&&!layers.slice?layers.networkLabels:null,cam,w,h,avoid,layers.closeSide)
+    if(homeView&&!layers.xray)bodyTags.place(cam,w,h,avoid)
     circle.visible=false
     function draw(item,offset,primary=false){
       const {button,leader,xy}=item
@@ -804,5 +821,6 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
         {progress:traces[id].progress,sample:traces[id].tracks[0]}
     }
   }
-  return {mapData,setInk,graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
+  return {mapData,setInk,graphics,lens,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()}),
+   setMention(fn){mention=fn}}
 }

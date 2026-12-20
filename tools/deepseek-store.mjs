@@ -59,17 +59,18 @@ export function keyStore(dir=process.env.GUANLUO_HOME||join(homedir(),'.guanluo'
  }
  return {
    name:vault.name,
-   async load(){
-     const r=await record()
-     if(!r)return null
-     return {model:r.model,key:await vault.load(r)}
-   },
-   async save({key,model}){
+  async load(){
+   const r=await record()
+   if(!r)return null
+   return {model:r.model,key:await vault.load(r),...(typeof r.baseUrl==='string'&&r.baseUrl?{baseUrl:r.baseUrl}:{})}
+  },
+  async save({key,model,baseUrl}){
      await mkdir(dir,{recursive:true,mode:0o700})
      const prev=await record()
      const slot=randomUUID(),tmp=file+'.'+slot
      // Keep the previous credential usable until its replacement is verified.
-     const next={slot,model,vault:vault.name,protected:await vault.save(slot,key)}
+     // 接口地址不是机密，明文随记录保存；只有密钥进入系统凭据库。
+   const next={slot,model,...(baseUrl?{baseUrl}:{}),vault:vault.name,protected:await vault.save(slot,key)}
      try{
        if(await vault.load(next)!==key)throw Error('vault')
        await writeFile(tmp,JSON.stringify(next),{mode:0o600,flag:'wx'})

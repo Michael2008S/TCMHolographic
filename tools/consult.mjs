@@ -1,6 +1,7 @@
 import {createProvider,ProviderError} from './ai-provider.mjs'
 import {consultEvidence} from '../src/pocketSearch.js'
-import {nodes,adj,pathBetween,opposite} from '../src/graph.js'
+import {nodes,adj,pathBetween,opposite,permittedEdge} from '../src/graph.js'
+import {mentionByKey,mentionNodeId,describeMention,mentionKinds} from '../src/bodyMentions.js'
 
 const SYSTEM=`你是「观络」图谱问答的顾问助手。用户会提出中医概念、经络穴位、脏腑关系或日常养生咨询。请结合提供的「图谱检索结果」回答；检索结果来自项目图谱的广度优先搜索（BFS，最多5跳）与邻接扩展。
 回答要求：
@@ -9,7 +10,34 @@ const SYSTEM=`你是「观络」图谱问答的顾问助手。用户会提出中
 3. 图谱检索结果来自待复核教学资料，涉及传统理论时要说明属于传统认识，不等同于现代医学证据；中药归经不能推断药物在人体内的实际分布。
 4. 若图谱没有检索到关系路径，但命中了相关概念，可基于通用中医常识谨慎科普，并说明图谱中未找到对应关系；若完全未命中，也如实说明后再给一般性科普。
 5. 安全边界：不诊断疾病、不给出辨证结论、不开具处方、不推荐具体药物或剂量、不指导针刺深度或具体针刺操作。用户描述个人症状或询问用药时，只提供一般性科普与就医提示。涉及症状持续加重、胸痛、呼吸困难、意识障碍、大出血、孕产妇或婴幼儿等情况，优先建议及时就医或拨打120。
-6. 若检索结果与问题无关，不要硬套，直接基于通用中医常识谨慎回答。回答中不要出现“system”“JSON”等内部提示词。`
+6. 若检索结果与问题无关，不要硬套，直接基于通用中医常识谨慎回答。回答中不要出现“system”“JSON”等内部提示词。
+7. 若提供了「用户@提及的部位资料」，说明用户在三维人体上明确点选了这些部位。回答应围绕这些部位展开，优先引用其中列出的归属、顺序、表里等结构化事实；提及的解剖图层与传统脏腑概念含义不同，不可混用。用户只是在描述位置（例如“这里不舒服”），并不等于给出诊断依据。`
+
+// 校验客户端提交的 @提及：只接受目录内 {kind,id}，最多 6 个，去重。
+function cleanMentions(value){
+ if(value===undefined)return []
+ if(!Array.isArray(value))return null
+ const seen=new Set(),result=[]
+ for(const m of value.slice(0,12)){
+  if(!m||typeof m!=='object')return null
+  const kind=cleanText(m.kind,1,16),id=cleanText(m.id,1,16)
+  if(!kind||!id||!mentionKinds[kind])return null
+  const item=mentionByKey(kind,id)
+  if(!item)return null
+  const key=kind+':'+id
+  if(seen.has(key))continue
+  seen.add(key);result.push(item)
+  if(result.length>=6)break
+ }
+ return result
+}
+// 把 @提及的结构化资料整理成 system 提示中的一段；只有图谱内节点会进入 BFS 检索种子。
+function formatMentions(items){
+ if(!items.length)return ''
+ const lines=['【用户@提及的部位资料（来自本地图谱与目录，待复核，仅作科普参考）】']
+ for(const item of items)for(const line of describeMention(item))lines.push('- '+line)
+ return lines.join('\n')
+}
 
 function cleanText(value,min,max){
  if(typeof value!=='string')return null
@@ -54,20 +82,31 @@ export function formatFacts(evidence){
  return lines.join('\n')
 }
 
+// env 可以是对象，也可以是「返回当前生效配置」的函数：网页保存/删除模型配置后，顾问助手无需重启即可切换。
 export function createConsult(env=process.env,request=fetch,{pool}={}){
- const provider=createProvider(env,request,{pool})
+ const envOf=()=>typeof env==='function'?env():env
+ // 按配置内容缓存 provider：网页保存/删除配置后 env 变化即重建；未变化时复用，冷却状态由共享的 pool 保留。
+ let cachedKey,provider
+ const current=()=>{
+  const e=envOf()
+  const key=JSON.stringify([e.DEEPSEEK_API_KEY??'',e.GUANLUO_DEEPSEEK_MODEL??'',e.GUANLUO_AI_KEYS??'',e.GUANLUO_AI_MODEL??'',e.GUANLUO_AI_BASE_URL??'',e.GUANLUO_AI_FALLBACK_BASE_URL??''])
+  if(!provider||key!==cachedKey){provider=createProvider(e,request,{pool});cachedKey=key}
+  return provider
+ }
  async function ask(input,signal){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new ProviderError('invalid',400)
-  const message=cleanText(input.message,1,600)
-  const history=cleanHistory(input.history)
-  if(!message||!history)throw new ProviderError('invalid',400)
-  const evidence=consultEvidence(message,priorFrom(input.prior))
-  const messages=[
-   {role:'system',content:SYSTEM+'\n\n【图谱检索结果（待复核教学资料，仅作科普参考）】\n'+formatFacts(evidence)},
+   const message=cleanText(input.message,1,600)
+   const history=cleanHistory(input.history)
+   const mentions=cleanMentions(input.mentions)
+   if(!message||!history||!mentions)throw new ProviderError('invalid',400)
+   const evidence=consultEvidence(message,priorFrom(input.prior),mentions.map(mentionNodeId).filter(Boolean))
+   const schema=formatMentions(mentions)
+   const messages=[
+   {role:'system',content:SYSTEM+'\n\n'+schema+(schema?'\n\n':'')+'【图谱检索结果（待复核教学资料，仅作科普参考）】\n'+formatFacts(evidence)},
    ...history,
    {role:'user',content:message}
-  ]
-  const result=await provider.complete(messages,{maxTokens:900,temperature:.5,thinking:'disabled',signal})
+   ]
+  const result=await current().complete(messages,{maxTokens:900,temperature:.5,thinking:'disabled',signal})
   const usage=result.usage?{
    prompt_tokens:Number(result.usage.prompt_tokens)||0,
    completion_tokens:Number(result.usage.completion_tokens)||0,
@@ -76,9 +115,10 @@ export function createConsult(env=process.env,request=fetch,{pool}={}){
   return {
    reply:result.content,
    model:result.model,
-   configuredModel:provider.config.model,
+   configuredModel:current().config.model,
    usage,
-   evidence:{matched:evidence.matched,usedBfs:evidence.usedBfs,notice:evidence.notice||'',anchors:evidence.anchors,edges:evidence.edges.slice(0,12)}
+   evidence:{matched:evidence.matched,usedBfs:evidence.usedBfs,notice:evidence.notice||'',anchors:evidence.anchors,edges:evidence.edges.slice(0,12),
+    mentions:mentions.map(item=>({kind:item.kind,id:item.id,name:item.name}))}
   }
  }
  let busy=false
@@ -113,5 +153,5 @@ export function createConsult(env=process.env,request=fetch,{pool}={}){
   }catch{if(!res.destroyed)send(400,{error:'invalid'})}
   finally{busy=false}
  }
- return {ask,handle,status:provider.status,config:provider.config}
+ return {ask,handle,status:()=>current().status,get config(){return current().config}}
 }

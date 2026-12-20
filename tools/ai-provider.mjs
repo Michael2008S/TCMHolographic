@@ -1,8 +1,14 @@
+import {createHash} from 'node:crypto'
 export const DEFAULT_MODEL='deepseek-v4.1-flash'
 export const DEFAULT_BASE_URL='https://zhenze-huhehaote.cmecloud.cn/tokenplan/v1'
 export const DEFAULT_FALLBACK_BASE_URL='https://moma.cmecloud.cn/tokenplan/v1'
-const ALLOWED_MODELS=[DEFAULT_MODEL]
 const MAX_KEY_COUNT=64
+// 模型名称可由用户自定（OpenAI 兼容接口各家命名不同），只做格式与长度限制，不维护白名单。
+export const validModel=value=>typeof value==='string'&&/^[\x21-\x7e]{1,128}$/.test(value)&&!/\s/.test(value)
+export function normalizeModel(value,fallback=DEFAULT_MODEL){
+ const name=typeof value==='string'?value.trim():''
+ return validModel(name)?name:fallback
+}
 
 export class ProviderError extends Error{
  constructor(code,status=502){super(code);this.name='ProviderError';this.code=code;this.status=status}
@@ -25,7 +31,7 @@ export function providerConfig(env=process.env){
  const pool=env.GUANLUO_AI_KEYS??env.GUANLUO_DEEPSEEK_KEYS??env.GUANLUO_ADVISOR_KEYS??env.DEEPSEEK_API_KEYS??''
  const keys=explicit?parseKeys([explicit]):parseKeys(pool)
  const requested=env.GUANLUO_AI_MODEL?.trim()||env.GUANLUO_DEEPSEEK_MODEL?.trim()||env.GUANLUO_ADVISOR_MODEL?.trim()
- const model=ALLOWED_MODELS.includes(requested)?requested:DEFAULT_MODEL
+ const model=normalizeModel(requested)
  const primary=(env.GUANLUO_AI_BASE_URL??env.GUANLUO_DEEPSEEK_BASE_URL??env.DEEPSEEK_BASE_URL??env.GUANLUO_ADVISOR_BASE_URL)?.trim()||DEFAULT_BASE_URL
  const fallbackEnv=env.GUANLUO_AI_FALLBACK_BASE_URL??env.GUANLUO_ADVISOR_FALLBACK_BASE_URL
  const fallback=fallbackEnv===undefined?DEFAULT_FALLBACK_BASE_URL:fallbackEnv.trim()
@@ -50,12 +56,15 @@ export function createProvider(env=process.env,request=fetch,{pool}={}){
  if(!(state.cooling instanceof Map))state.cooling=new Map()
  if(!Number.isInteger(state.cursor))state.cursor=0
  const cooling=state.cooling
+ // 冷却按密钥指纹记录（而非下标）：切换网页配置后同一下标对应的是另一把密钥，不应继承旧密钥的冷却。
+ // 只存指纹不存明文，避免 pool 将来被写入日志时泄露密钥。
+ const coolKey=index=>createHash('sha256').update(String(config.keys[index])).digest('hex').slice(0,16)
  function available(){
   const now=Date.now()
-  return config.keys.map((_,index)=>index).filter(index=>(cooling.get(index)||0)<=now)
+  return config.keys.map((_,index)=>index).filter(index=>(cooling.get(coolKey(index))||0)<=now)
  }
  function cool(index,kind){
-  cooling.set(index,Date.now()+(kind==='quota'?retryAfterQuota():30*60_000))
+  cooling.set(coolKey(index),Date.now()+(kind==='quota'?retryAfterQuota():30*60_000))
  }
  function status(){
   return {enabled:config.enabled&&config.bases.length>0,model:config.model,keyCount:config.keys.length,availableKeys:available().length,provider:config.bases.length?'openai-compatible':'none'}
@@ -67,7 +76,7 @@ export function createProvider(env=process.env,request=fetch,{pool}={}){
   const order=[]
   for(let n=0;n<config.keys.length;n++){
    const index=(state.cursor+n)%config.keys.length
-   if((cooling.get(index)||0)<=now)order.push(index)
+   if((cooling.get(coolKey(index))||0)<=now)order.push(index)
   }
   if(!order.length)throw new ProviderError('limit',429)
   let lastCode='provider',lastStatus=502,networkAttempts=0
@@ -81,7 +90,8 @@ export function createProvider(env=process.env,request=fetch,{pool}={}){
     const attemptSignal=signal?AbortSignal.any([signal,timeout]):timeout
     const body={model:config.model,messages,stream:false,max_tokens:maxTokens,temperature}
     if(responseFormat)body.response_format=responseFormat
-    if(thinking)body.thinking={type:thinking}
+    // thinking 是 DeepSeek 专有字段；其它服务商的自定义模型不附带，避免 400。
+    if(thinking&&/^deepseek/i.test(config.model))body.thinking={type:thinking}
     let response,data
     try{
      response=await request(base+'/chat/completions',{
