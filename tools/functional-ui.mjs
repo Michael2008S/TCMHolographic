@@ -29,7 +29,7 @@ const add=(host,tag,text)=>{
 function render(){
  $('environment').value=data.context
  $('cases').replaceChildren()
- for(const [id,title] of [['34','讲解与依据'],['35','初次体验与日常观察'],['36','三维、传播与桌面']]){
+ for(const [id,title] of [['34','讲解与依据'],['35','初次体验与日常观察'],['36','三维、传播与桌面'],['37','分享、讲解与本机数据']]){
    const group=add($('cases'),'section')
    add(group,'h2','V3.'+id.slice(1)+'　'+title)
    for(const [key,name,steps,expected] of cases.filter(([key])=>key.startsWith(id+'-'))){

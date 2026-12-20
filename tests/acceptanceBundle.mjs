@@ -5,6 +5,7 @@ import {join,resolve,basename,relative,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {preview} from './preview.mjs'
+import {cases} from '../tools/functional-cases.mjs'
 import {archive} from '../tools/acceptance-bundle.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
@@ -51,7 +52,7 @@ try{
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('footer').getBoundingClientRect().bottom<=innerHeight))
    await shot('acceptance-1280')
    for(const [href,selector,count] of [
-     ['acceptance/functional.html','article',22],['acceptance/index.html','fieldset',7],
+     ['acceptance/functional.html','article',cases.length],['acceptance/index.html','fieldset',7],
      ['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
      await p.locator('a[href="'+href+'"]').first().click()
      await p.waitForURL(new URL(href,url).href)

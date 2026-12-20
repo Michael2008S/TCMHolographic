@@ -1,3 +1,4 @@
+import {cases} from '../tools/functional-cases.mjs'
 import {preview} from './preview.mjs'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -47,7 +48,7 @@ await preview(async({p,shot})=>{
  assert.equal(await p.evaluate(()=>localStorage.length),0)
  await p.goto(new URL('functional.html',url).href)
  await separate()
- assert.equal(await p.locator('article').count(),22)
+ assert.equal(await p.locator('article').count(),cases.length)
  assert.equal(await p.innerText('#build'),v.build)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  const first='article[id="34-side"] select'
@@ -62,7 +63,7 @@ await preview(async({p,shot})=>{
  const rows=JSON.parse(downloaded)
  assert.equal(rows.context,1)
  assert.equal(rows.results['34-side'],2)
- assert.equal(Object.keys(rows.results).length,22)
+ assert.equal(Object.keys(rows.results).length,cases.length)
  await p.reload()
  const upload=data=>p.setInputFiles('#file',{name:'sheet.json',mimeType:'application/json',buffer:data})
  await upload(Buffer.from(JSON.stringify({...rows,build:'different'})))
