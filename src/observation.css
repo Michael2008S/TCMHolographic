@@ -20,6 +20,14 @@ aside{border-radius:13px;background:#fff1;padding:11px 13px;margin:11px 0}
 .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;gap:4px}
 .days b{background:#102d33;padding:7px 0;border-radius:8px;font-weight:400}
 .days strong{display:block;color:var(--mint);font-size:15px}
+#privacy{width:min(430px,94vw);max-height:90dvh;overflow:auto;border-radius:18px;padding:18px;border:1px solid #659b9675;background:#0c2530;color:inherit;overscroll-behavior:contain}
+#privacy::backdrop{background:#041217bb}
+#privacy h2{font-size:20px;margin:0}
+#privacy label{display:block;margin:15px 0}
+#privacy input{accent-color:var(--mint)}
+#privacy button:disabled{opacity:.5;cursor:default}
+#privacy #preview{color:var(--gold)}
+#privacy #clearRecords{color:#ffb9aa}
 #map[open]{position:fixed;inset:0;margin:0;border:none;padding:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:#0b2a30;display:flex;flex-direction:column}
 #map header{padding:9px 16px}
 #ringsRoot{flex:1;overflow:auto;min-height:0;border:none;width:100%;background:#f6f3ea}

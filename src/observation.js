@@ -1,5 +1,7 @@
 import {mountBodyRings} from './bodyRings.js'
-import {archiveKey,decode,localDay,shift,validDay} from './ringRecords.js'
+import {manageObservation} from './observationPrivacy.js'
+import {weekKey as key,checkedWeeks} from './observationArchive.js'
+import {archiveKey,decode,localDay,shift} from './ringRecords.js'
 import {describeShare,parseScene,publicAtlas} from './shareLink.js'
 import {blockedDemo} from './navigation.js'
 import css from './observation.css'
@@ -14,22 +16,26 @@ document.body.append(host)
 const root=host.attachShadow({mode:'open'})
 root.innerHTML=`<style>${css}</style><button id="launch" hidden>观络 · 今日观察</button><section hidden></section><dialog id="map" aria-label="身体年轮"><header>我的身体年轮 · 仅用虚构内容<button data-do="return">返回七天观察 →</button></header><div id="ringsRoot"></div></dialog>`
 const panel=root.querySelector('section'),launch=root.querySelector('#launch'),map=root.querySelector('#map')
-const key='guanluo.stage.week.v1'
+let weekRaw=null
 let topic=0,refreshRings,problem='',page='home',sample=false
 let step=0,chosen=''
 const publicTopic=()=>({kind:'observe',id:topics[topic].id})
 const day=(offset=0)=>shift(localDay(new Date()),offset)
 function load(){
  try{
- const a=JSON.parse(localStorage.getItem(key)||'{}')
- if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!topics.some((_,i)=>String(i)===k)))throw Error()
- for(const plan of Object.values(a)){
- if(!validDay(plan.start)||plan.start>'9999-12-25'||!Array.isArray(plan.entries)||plan.entries.length!==7||!plan.entries.every(v=>[null,0,1,2].includes(v)))throw Error()
- }
- return a
+ weekRaw=localStorage.getItem(key)
+ return checkedWeeks(JSON.parse(weekRaw??'{}'))
  }catch{problem='存储不可用或记录异常，当前仅临时体验。';return {}}
 }
 let plans={}
+const privacy=manageObservation(root,{
+ temporary:()=>refreshRings?.temporary()??0,
+ refresh(clear){
+   problem='';plans=load();sample=false
+   refreshRings?.refresh(clear)
+   if(page==='week'&&!panel.hidden)week()
+ }
+})
 function mapCount(days){
  try{
  const entries=decode(localStorage.getItem(archiveKey))
@@ -44,7 +50,17 @@ window.addEventListener('storage',event=>{
 })
 function save(){
  if(problem)return
- try{localStorage.setItem(key,JSON.stringify(plans))}catch{problem='本次未能保存，刷新后可能丢失。'}
+ try{
+   if(localStorage.getItem(key)!==weekRaw){
+     plans=load()
+     if(!problem)alert('观察已在其他窗口变化，本次操作未保存。请核对后重试。')
+     return
+   }
+   const next=Object.keys(plans).length?JSON.stringify(checkedWeeks(plans)):null
+   if(next===null)localStorage.removeItem(key)
+   else localStorage.setItem(key,next)
+   weekRaw=next
+ }catch{problem='本次未能保存，刷新后可能丢失。'}
 }
 function btn(action,title,main=false){return `<button data-do="${action}" class="${main?'main':''}">${title}</button>`}
 function hide(){document.body.classList.remove('observing','observingScene');panel.hidden=true;launch.hidden=document.body.classList.contains("home");launch.textContent=page==='home'?'观络 · 今日观察':'返回观察 · '+topics[topic].name}
@@ -61,7 +77,7 @@ function home(){
  page='home';sample=false
  show('今日观察',`<h2>今天想了解什么？</h2><p>选一个问题，转动人体，找出处，再留下自己的观察。</p>
  ${topics.map((t,i)=>`<nav>${btn('topic'+i,t.question,i===0)}</nav>`).join('')}
- <nav>${btn('ask','自由提问')}${btn('map','身体年轮')}${btn('week','七天回顾')}</nav>
+ <nav>${btn('ask','自由提问')}${btn('map','身体年轮')}${btn('week','七天回顾')}${btn('privacy','数据与隐私')}</nav>
  <details><summary>社区试讲 · 体验反馈</summary><p>你能区分循行原文与时辰配属吗？自愿匿名选择，仅统计本次打开期间的点击。</p><nav>${btn('yes','可以')}${btn('no','还不清楚')}</nav><small id="votes"></small></details>`)
  votes()
 }
@@ -138,7 +154,7 @@ function week(){
  body+=`<nav>${btn('map','查看身体年轮')}${btn('sample','虚构示例')}</nav><nav>${today<0?btn('start','开始新一周'):''}${btn('delete','删除本期')}</nav>`
  }
  }
- show('七天回顾',body+`<nav>${btn('present','重看三维讲解')}${btn('topic'+topic,'回到问题')}${btn('home','首页')}</nav>`)
+ show('七天回顾',body+`<nav>${btn('present','重看三维讲解')}${btn('topic'+topic,'回到问题')}${btn('home','首页')}${btn('privacy','数据与隐私')}</nav>`)
 }
 function rings(){
  sample=false
@@ -146,13 +162,13 @@ function rings(){
  hide()
  map.showModal()
  if(refreshRings)refreshRings.refresh()
- else refreshRings=mountBodyRings(root.getElementById('ringsRoot'),getBody())
+ else refreshRings=mountBodyRings(root.getElementById('ringsRoot'),getBody(),privacy)
 }
 map.addEventListener('cancel',e=>{if(refreshRings&&!refreshRings.discard())e.preventDefault()})
 map.addEventListener('close',week)
 host.addEventListener('keydown',e=>{
  e.stopPropagation()
- if(e.key==='Escape'&&!map.open)hide()
+ if(e.key==='Escape'&&!map.open&&!root.getElementById('privacy').open)hide()
 })
 let yes=0,no=0,correct=0,attempts=0,answered=false
 function votes(){const el=root.querySelector('#votes');if(el)el.textContent='可以 '+yes+' 次 · 还不清楚 '+no+' 次。首次作答正确 '+correct+' / '+attempts+' 轮。'}
@@ -187,7 +203,7 @@ root.addEventListener('click',e=>{
   mark(a)
   return
  }
- const actions={home,hide,week,map:rings,share,ask,result,source,copy,
+ const actions={home,hide,week,map:rings,share,ask,result,source,copy,privacy,
  present:()=>present(0),next:()=>present(step+1),prev:()=>present(step-1),quiz:()=>result(true),
  compare(){
    go(0,false)

@@ -1,3 +1,4 @@
+import {followKey,checkedFollows} from './observationArchive.js'
 import {body} from './ringScene.js'
 import {lessons,ringLimit} from './ringLessons.js'
 import {archiveKey,decode,localDay,validDay,shift,ranges,periods,feelings,scenes,durations,areas,sides,bilateral,label,inRange,group,summarize} from './ringRecords.js'
@@ -5,7 +6,7 @@ import {archiveKey,decode,localDay,validDay,shift,ranges,periods,feelings,scenes
 import styles from './bodyRings.css'
 import markup from './bodyRings.html'
 
-export function mountBodyRings(host,source){
+export function mountBodyRings(host,source,privacy){
 const root=host.attachShadow({mode:'open'})
 root.innerHTML='<style>'+styles+'</style>'+markup
 const $=id=>root.getElementById(id)
@@ -13,7 +14,7 @@ const panel=$('panel')
 const tabs=['身体感受','历史记录','生活习惯','关注主题','知识讲解']
 const ticks=['今天','7 天','30 天','90 天','全部']
 const today=()=>localDay(new Date())
-const followKey='guanluo.stage.rings.topics.v1'
+let followRaw=null
 let view,tab=0,demo=false,draft=null,editing=null,session=[],archive=[],follows=[],filter='',selected=0,route=false
 let raw=null,blocked=false,followBlocked=false
 const samples=[
@@ -31,9 +32,8 @@ function read(){
  try{raw=localStorage.getItem(archiveKey);archive=decode(raw);blocked=false}
  catch{blocked=true;archive=[]}
  try{
-   const data=JSON.parse(localStorage.getItem(followKey)||'[]')
-   if(!Array.isArray(data)||!data.every(i=>Number.isInteger(i)&&lessons[i]))throw Error()
-   follows=data;followBlocked=false
+   followRaw=localStorage.getItem(followKey)
+   follows=checkedFollows(JSON.parse(followRaw??'[]'));followBlocked=false
  }catch{follows=[];followBlocked=true}
 }
 function persist(next){
@@ -204,7 +204,13 @@ function knowledge(){
    const i=+b.dataset.follow
    const next=pins.includes(i)?pins.filter(n=>n!==i):[...pins,i]
    if(demo)sampleFollows=next
-   else try{localStorage.setItem(followKey,JSON.stringify(next));follows=next}
+   else try{
+     if(localStorage.getItem(followKey)!==followRaw)return notice('关注已在其他窗口变更，请重开年轮后核对。')
+     const value=next.length?JSON.stringify(checkedFollows(next)):null
+     if(value)localStorage.setItem(followKey,value)
+     else localStorage.removeItem(followKey)
+     follows=next;followRaw=value
+   }
    catch{return notice('浏览器无法保存关注，原有关注保留。')}
    paint()
  }
@@ -220,6 +226,7 @@ function paint(){
  notice(demo?'虚构示例 · 仅演示筛选和回顾，不会写入你的记录。选择「我的记录」可开始标注。':
    blocked?'本机档案不可用或格式不兼容，未覆盖旧数据。仍可做本次记录。':followBlocked?'本机关注明细无法读取，未覆盖原数据。':'')
  for(const [i,b] of [...$('tabs').children].entries())b.setAttribute('aria-pressed',i===tab)
+ $('manageRings').disabled=!!draft||demo
  $('timeline').hidden=tab>=3
  if(tab>=3)return knowledge()
  view?.teach(null,false)
@@ -309,6 +316,7 @@ for(const [i,text] of ticks.entries()){
  $('ticks').append(b)
 }
 $('range').oninput=paint
+$('manageRings').onclick=privacy
 $('mine').onclick=()=>navigate(0,false)
 $('demo').onclick=()=>navigate(0,true)
 $('back').onclick=()=>view?.faceView(true)
@@ -328,5 +336,5 @@ body($('viewer'),choose,fallback,source).then(v=>{
  if(draft)updatePlace()
  else paint()
 }).catch(fallback)
-return {refresh(){if(!draft){read();paint()}},discard}
+return {refresh(clear=false){if(clear)session=[];if(!draft){read();paint()}},discard,temporary:()=>session.length}
 }
