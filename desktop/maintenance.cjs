@@ -1,5 +1,7 @@
+const {updates}=require('./updates.cjs')
 const {preview,saveReport}=require('./diagnostics.cjs')
-function maintenance({app,dialog,Menu},meta,state){
+function maintenance({app,dialog,Menu,shell},meta,state){
+ let updater
  let exporting=false
  async function diagnostics(){
    if(exporting)return
@@ -9,7 +11,9 @@ function maintenance({app,dialog,Menu},meta,state){
    finally{exporting=false}
  }
  function install(){
+   updater=updates({app,dialog,shell},meta.version)
    const help=[
+     ...updater.items,{type:'separator'},
      {id:'guanluo-diagnostics',label:'预览并导出诊断…',click:diagnostics}
    ]
    const template=[
@@ -18,6 +22,6 @@ function maintenance({app,dialog,Menu},meta,state){
    ]
    Menu.setApplicationMenu(Menu.buildFromTemplate(template))
  }
- return {diagnostics,install}
+ return {diagnostics,install,onLaunch:()=>updater?.check(true)}
 }
 module.exports={maintenance}

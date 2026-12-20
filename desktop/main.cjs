@@ -81,7 +81,11 @@ async function boot(id,fail){
  try{await window.loadURL(origin+'/')}catch{throw problem('PAGE')}
  if(id!==generation||stopping)return
  const page=window.webContents
- if(!smoke){window.show();return}
+ if(!smoke){
+   window.show()
+   if(!stage)support.onLaunch()
+   return
+ }
  const result=await page.executeJavaScript(`(async()=>{
    const $=s=>document.querySelector(s)
    for(let i=0;i<300&&!$('#loading')?.hidden;i++)await new Promise(r=>setTimeout(r,100))
