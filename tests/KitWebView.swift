@@ -63,6 +63,16 @@ struct Failure: Error, CustomStringConvertible {
     _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
     decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
   ) {
+    // The atlas creates its sandboxed card from an inline document. Allow
+    // that exact child navigation only, with no file or network fetch.
+    if action.request.url?.absoluteString == "about:srcdoc",
+      action.targetFrame?.isMainFrame == false, action.sourceFrame.isMainFrame,
+      let parent = action.sourceFrame.request.url, parent.isFileURL,
+      parent.resolvingSymlinksInPath().path == root.appendingPathComponent("acceptance/atlas.html").resolvingSymlinksInPath().path
+    {
+      decisionHandler(.allow)
+      return
+    }
     guard let url = action.request.url, url.isFileURL,
       url.resolvingSymlinksInPath().path.hasPrefix(root.path + "/")
     else {

@@ -72,7 +72,7 @@ npm run acceptance:bundle
 node tests/webkit.mjs
 ```
 
-- 系统 WebKit 还会在本版检查肺叶和体表候选、匿名统计、扩展预览、表里讲解、右跟骨、撤销恢复和英文换侧。它不代替 iPhone 上的 Safari。
+- 系统 WebKit 还检查肺叶和体表候选、匿名统计、扩展预览、表里讲解、右跟骨、撤销恢复、英文换侧、腕后检索、定格开讲、手骨参照与两步对读。动态关系卡需要等待沙箱内嵌文档实际加载，再验证关闭后预览框已移除。测试仅允许包内图谱在子框架中加载 `about:srcdoc`，继续拒绝其他包外跳转。手机 Safari 仍需实测。
 - 在具备相应 Swift SDK、已安装听写资源和对应系统音色的 Apple 芯片 Mac 上，可运行 `npm run test:dictation:languages`。核对日志里实际执行的语种。命令用系统合成的固定指令检查本机转写与意图匹配，不调用麦克风。另用 `npm run test:dictation` 验证本机教师与合成音输入流程。
 - 在 Mac 上执行 `npm run build:pwa` 后，若系统 Ruby 提供 WEBrick，`tools/start-pwa.command --check-ruby` 会用临时本机端口逐项读取网页及模型，并检查未列名文件被拒绝。浏览器站点与 PWA 重启检查还会核对当前构建的复核统计。
 - 启动自己的 Mac 本机教师后，可运行 `PREVIEW_URL=http://127.0.0.1:4176/ node tests/turns.mjs`，按实际端口调整。支持 Mac 听写时，测试会在页面里模拟拒绝麦克风权限，验证画面仍暂停、选择的叠加图层仍保留、文字可继续。其他环境模拟浏览器本机识别。两种测试均不会采集声音。

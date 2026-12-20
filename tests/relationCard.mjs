@@ -9,6 +9,7 @@ import {publicAtlas} from '../src/shareLink.js'
 
 const network=(root,end)=>'#scene/1/'+publicPart({kind:'network',root,end,side:'R',mode:'2d'})
 for(const phone of [true,false])await preview(async({p,tap,shot})=>{
+ assert.equal(await p.locator('#relationView').count(),0)
  const hash=phone?network('肺','LU7'):network('LI','LU')
  const choose=async hash=>{
    await p.evaluate(id=>location.hash=id,hash)
@@ -23,11 +24,19 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
  await tap('#netCard')
  const f=p.frameLocator('#relationView')
  await f.locator('#play').waitFor()
+ assert.equal(await p.locator('#relationView').count(),1)
+ assert.equal(await p.getAttribute('#relationView','sandbox'),'allow-scripts allow-popups')
  assert.equal(await f.locator('article:visible').count(),1)
  assert.equal(await f.locator('article').count(),phone?2:3)
  assert.equal(await f.locator('html').getAttribute('lang'),phone?'zh-CN':'en')
  assert.equal(await f.locator('footer a').getAttribute('href'),publicAtlas+hash)
- await f.locator('#next').click()
+ const next=f.locator('#next')
+ // Let both scrollers reach the button before sending a real pointer event
+ // across the sandbox boundary, including on 320 px touch screens.
+ await next.scrollIntoViewIfNeeded()
+ await next.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+ if(phone)await next.tap()
+ else await next.click()
  assert.equal(await f.locator('article:visible').getAttribute('data-stage'),'1')
  await shot('card-preview-'+Number(phone))
  const pending=p.waitForEvent('download')
@@ -39,7 +48,7 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
  const html=await readFile(path,'utf8')
  assert(!html.includes('私人备注勿公开')&&!html.includes('localStorage'))
  await tap('#closeShare')
- await p.waitForFunction(()=>!document.querySelector('#relationView').hasAttribute('srcdoc'))
+ await p.locator('#relationView').waitFor({state:'detached'})
  const page=await p.context().browser().newPage({offline:true})
  const errors=[],out=[]
  page.on('pageerror',e=>errors.push(e.message))
@@ -101,10 +110,10 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
  await tap('#netClose')
  await choose(network('LU','index'))
  await tap('#shareNetwork')
- assert(!(await p.isVisible('#relationView')))
+ assert.equal(await p.locator('#relationView').count(),0)
  await tap('#relationSummary')
  await f.locator('#play').waitFor()
  assert.equal(await f.locator('article:visible header b').innerText(),'R05')
  await tap('#relationSummary')
- await p.waitForFunction(()=>!document.querySelector('#relationView').hasAttribute('srcdoc'))
+ await p.locator('#relationView').waitFor({state:'detached'})
 },{phone,...(phone?{viewport:{width:320,height:640}}:{})})
