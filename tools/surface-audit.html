@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观络 · 体表候选对读</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1050px;background:#f1f4f0;font:16px/1.65 system-ui;color:#163a38;padding:clamp(12px,4vw,40px)}
+a{color:#006859}
+header,.buttons,.labels{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1,h2,p{margin:0 0 8px}h1{font:600 clamp(26px,4vw,37px)/1.5 serif}h2{font-size:20px}
+small{color:#4f696a;overflow-wrap:anywhere}
+section,.cards div,dialog{padding:clamp(13px,3vw,25px);border:1px solid #c3d7d0;border-radius:16px;background:white;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cards div{margin:12px 0 0;padding:clamp(10px,2.5vw,18px);background:#103f41;color:#f6f3e0}
+.cards div:last-child{background:#3e5145}
+.cards b{display:block;color:#ffdb90;font-size:32px}
+.buttons{justify-content:start;margin:10px 0}
+button,select{font:inherit;max-width:100%;min-width:0;cursor:pointer;min-height:44px;padding:5px 12px;background:#f3f9f6;color:#145348;border-radius:10px;border:1px solid #93bdb3}
+button[aria-pressed=true],button.primary{background:#146558;color:white}
+#task,#versionFocus{flex:1 1 200px;max-width:100%;text-overflow:ellipsis}
+#item{background:#f5f6ee;padding:12px;border-radius:9px;margin:12px 0}
+dialog{width:min(950px,98vw);max-height:96svh;margin:auto}
+dialog::backdrop{background:#04242bd4}
+.labels b{flex:1;text-align:center}
+canvas{display:block;width:100%;height:min(55svh,520px);min-height:194px;touch-action:none}
+summary{cursor:pointer;padding:9px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#versionCaption,#versionSummary{overflow-wrap:anywhere}
+@media(max-width:480px){body{font-size:14px}.cards div{padding:8px}.cards b{font-size:25px}button,select{padding:5px 9px}}
+</style>
+<header><small>观络　/　体表工程检查　/　构建 @BUILD@</small><a href="first-pass.html">返回首批复核</a></header>
+<h1>逐项对照体表预警</h1>
+<p>预警用于安排复核顺序。曲线和双侧标记均为待审候选，公开图谱保持原状。</p>
+<div class="cards"><div>原始预警<b id="original"></b></div><div>只调曲线<b id="curves"></b></div><div>另加双侧试调<b id="both"></b></div></div>
+<section><h2>原始预警清单</h2>
+<p id="counts"></p>
+<div class="buttons"><select id="category" aria-label="预警筛选"><option value="">全部</option><option value="remaining">仅曲线调整后仍有</option></select><select id="task" aria-label="预警条目"></select></div>
+<div id="item" role="status"></div>
+<div class="buttons"><button id="previous">上一处</button><button id="next">下一处</button><button id="versionOpen" class="primary">打开双视图</button></div>
+<small id="limits"></small></section>
+<section><h2>选择对照方案</h2>
+<div class="buttons"><button id="paths">原始与曲线候选</button><button id="ankle">另查双侧试调</button></div>
+<p id="mode"></p><div id="fibula"></div>
+<details><summary>逐项资源与几何变化</summary><p id="versionCaption"></p><p id="versionSummary"></p><pre id="versionInfo"></pre></details>
+<div class="buttons"><button id="export">导出所选方案的复核草案</button></div>
+<small id="status">导出的 JSON 仅用于复核中心的草案流程，不含审批凭据。原始计数含镜像检查。没有预警也无法证明定位正确。</small></section>
+<p><small>体表和骨性参照来自 BodyParts3D · © The Database Center for Life Science · CC BY 4.0。请同时核对原始资料、侧别与相邻轨迹。<a href="THIRD_PARTY_NOTICES.md">资料与许可</a></small></p>
+<dialog id="versions">
+<header><strong>同一视角 · 拖动旋转，双指缩放</strong><button id="versionClose">关闭</button></header>
+<div class="buttons"><select id="versionFocus" aria-label="对照位置"></select><button id="versionReset">全身复位</button></div>
+<div class="labels"><b id="left"></b><b id="right"></b></div>
+<canvas id="versionCanvas" aria-label="同一角度下的两版体表轨迹"></canvas>
+<small>红点是原始筛查位置。两侧视角同步。橙色与青色标出各自方案中的变化位置。</small>
+</dialog>
+<script id="data" type="application/json">@DATA@</script>
+<script>@JS@</script></html>

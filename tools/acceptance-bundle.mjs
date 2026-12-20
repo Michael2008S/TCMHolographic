@@ -14,7 +14,7 @@ import {cases} from './functional-cases.mjs'
 const files=[
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
  'acceptance/review.md','acceptance/atlas.html',
- ...['lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
+ ...['surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
     'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
     '课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json'].map(name=>'review/'+name)
 ]
@@ -41,6 +41,8 @@ for(const file of ['review/speech.md','review/adapter.md'])check(text(file).star
 
 // Rebuild the marked review example from this exact snapshot. Do not copy
 // anything from the operator's private edition workspace or release folder.
+const {surfacePage}=await import('./surface-audit.mjs')
+check(text('review/surface.html')===await surfacePage(id,digest),'review/surface')
 const {lobePage}=await import('./lobe-kit.mjs')
 check(text('review/lobe-fit.html')===await lobePage(id,digest),'review/lobe-fit')
 const sample=await prepareEdition(current,['mesh/wrist.54/R','mesh/cardiac.4','mesh/pulmonary.25','qi','noon'],version)

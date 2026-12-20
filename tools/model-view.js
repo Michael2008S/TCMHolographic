@@ -3,9 +3,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 
 const el=id=>document.getElementById(id)
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer
-export function versionPanel(versions,diff,legacy){
+export function versionPanel(versions,diff,legacy,inspection=[]){
  const [a,b]=versions
- const labels=[diff.external?'基线':'原始',diff.candidate?'全部候选预估':'当前快照']
+ const labels=diff.labels||[diff.external?'基线':'原始',diff.candidate?'全部候选预估':'当前快照']
  const samples=diff.tracks.flatMap(t=>(t.samples||[]).map(s=>({...s,id:t.id}))).sort((a,b)=>b.mm-a.mm)
  const internal=diff.anatomy
  const maxima=(internal?.groups||[]).flatMap(g=>(g.parts||[]).map(p=>({...p,id:g.id})))
@@ -19,10 +19,10 @@ export function versionPanel(versions,diff,legacy){
    ...maxima.map(p=>p.id+' '+p.name+' #'+p.at+' · '+p.maxMm.toFixed(3)+' mm'),
    ...diff.points.map(p=>p.id+' '+p.state+(p.mm===undefined?'':' '+p.mm.toFixed(3)+' mm')),
    ...diff.tracks.map(t=>t.id+' '+t.state+(t.samples?' '+t.samples.length+' 点，最大 '+t.maxMm.toFixed(3)+' mm':''))].join('\n')
- for(const p of maxima)targets.push({label:p.name+' #'+p.at+' · '+p.maxMm.toFixed(3)+' mm',point:p.after})
  const dialog=el('versions')
  const focus=el('versionFocus')
- const targets=[]
+ const targets=[...inspection]
+ for(const p of maxima)targets.push({label:p.name+' #'+p.at+' · '+p.maxMm.toFixed(3)+' mm',point:p.after})
  for(const {id,at,mm} of samples)targets.push({label:id+' #'+at+' · '+mm.toFixed(3)+' mm',point:b.tracks[id].line[at]})
  for(const {id} of diff.points)targets.push({label:id,point:(b.points[id]||a.points[id]).surface})
  focus.replaceChildren(new Option('全身视图',''),...targets.map((t,i)=>new Option(t.label,i)))
@@ -31,7 +31,7 @@ export function versionPanel(versions,diff,legacy){
  el('versionOpen').onclick=()=>{
    dialog.showModal()
    if(!show)show=makeViewer()
-   show()
+   show.open()
  }
  function makeViewer(){
    const canvas=el('versionCanvas')
@@ -67,6 +67,10 @@ export function versionPanel(versions,diff,legacy){
        points.renderOrder=size
        scene.add(points)
      }
+     const spot=new T.Points(new T.BufferGeometry().setFromPoints([new T.Vector3()]),
+       new T.PointsMaterial({color:0xff5374,size:12,sizeAttenuation:false,transparent:true,opacity:.9,depthTest:false}))
+     spot.renderOrder=15;spot.visible=false
+     scene.userData.spot=spot;scene.add(spot)
      dots(Object.values(v.points).map(p=>p.surface),0xffecba,3)
      dots([...samples.map(s=>v.tracks[s.id].line[s.at]),...diff.points.flatMap(p=>v.points[p.id]?[v.points[p.id].surface]:[])],index?0x03ffe8:0xff9145,9)
      if(maxima.length)dots(maxima.map(p=>index?p.after:p.before),0xff67c1,12)
@@ -89,6 +93,11 @@ export function versionPanel(versions,diff,legacy){
    function reset(){
      const t=targets[focus.value]
      const center=t?new T.Vector3(...t.point):new T.Vector3()
+     for(const scene of scenes){
+       const spot=scene.userData.spot
+       spot.visible=!!t&&inspection.includes(t)
+       if(spot.visible)spot.position.copy(center)
+     }
      const z=t?.point[2]<0?-1:1
      camera.position.copy(center).add(new T.Vector3(0,0,z*(t ? .2 : Math.max(3.1,2.5/camera.aspect))))
      controls.target.copy(center)
@@ -96,9 +105,15 @@ export function versionPanel(versions,diff,legacy){
      render()
    }
    controls.addEventListener('change',render)
-   new ResizeObserver(render).observe(canvas)
+   const observer=new ResizeObserver(render)
+   observer.observe(canvas)
    focus.onchange=reset
    el('versionReset').onclick=()=>{focus.value='';reset()}
-   return ()=>{render();reset()}
+   return {open(){render();reset()},dispose(){
+     observer.disconnect();controls.dispose()
+     for(const scene of scenes)scene.traverse(m=>{m.geometry?.dispose();m.material?.dispose()})
+     renderer.dispose()
+   }}
  }
+ return ()=>show?.dispose()
 }

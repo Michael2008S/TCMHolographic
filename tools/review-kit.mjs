@@ -1,3 +1,4 @@
+import {surfacePage} from './surface-audit.mjs'
 import {lobePage} from './lobe-kit.mjs'
 import {mkdir,writeFile,copyFile,readFile} from 'node:fs/promises'
 import {contentDigest,report,reviewHtml} from './review-status.mjs'
@@ -28,6 +29,7 @@ export async function writeReviewKit(html,id){
  const wrist=inspectWrist()
  await writeFile(folder+'wrist.json',JSON.stringify({build:id,digest,...wrist},null,2))
  await writeFile(folder+'wrist.html',wristPage(wrist,id))
+ await writeFile(folder+'surface.html',await surfacePage(id,digest))
  await writeFile(folder+'lobe-fit.html',await lobePage(id,digest))
  await writeFile(folder+'first-pass.html',focusPage(report,rows,id))
  await writeFile(folder+'review.json',JSON.stringify(report,null,2))
