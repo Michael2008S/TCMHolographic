@@ -49,6 +49,8 @@ await preview(async({p,shot})=>{
  await p.goto(new URL('functional.html',url).href)
  await separate()
  assert.equal(await p.locator('article').count(),cases.length)
+ assert.deepEqual(await p.locator('article').evaluateAll(list=>list.map(el=>el.id)),cases.map(([id])=>id))
+ assert.match(await p.innerText('#cases'),/V3\.8\.1[\s\S]+V3\.9/)
  assert.equal(await p.innerText('#build'),v.build)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  const first='article[id="34-side"] select'

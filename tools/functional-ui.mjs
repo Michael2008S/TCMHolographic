@@ -29,9 +29,15 @@ const add=(host,tag,text)=>{
 function render(){
  $('environment').value=data.context
  $('cases').replaceChildren()
- for(const [id,title] of [['34','讲解与依据'],['35','初次体验与日常观察'],['36','三维、传播与桌面'],['37','分享、讲解与本机数据'],['38','局部模型、气机、复核与独立读本']]){
+ const titles={
+   '34':'讲解与依据','35':'初次体验与日常观察','36':'三维、传播与桌面','37':'分享、讲解与本机数据',
+   '38':'局部模型、气机、复核与独立读本','381':'下载与定格分享','39':'动作问答与次日续看'
+ }
+ const groups=new Set(cases.map(([key])=>key.split('-')[0]))
+ for(const id of groups){
+   const title=titles[id]||'产品功能'
    const group=add($('cases'),'section')
-   add(group,'h2','V3.'+id.slice(1)+'　'+title)
+   add(group,'h2','V'+[...id].join('.')+'　'+title)
    for(const [key,name,steps,expected] of cases.filter(([key])=>key.startsWith(id+'-'))){
      const row=add(group,'article'),body=add(row,'div')
      row.id=key
