@@ -9,7 +9,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>{errors.push(e);console.log(e)})
  page.on('console',e=>{if(e.type()==='error')console.log(e.text())})
- await page.goto(pathToFileURL('.work/lung.html').href)
+ await page.goto(pathToFileURL(process.env.GUANLUO_TEST_PAGES==='1'?'.work/next/validation-lung.html':'.work/lung.html').href)
  const open=async key=>{
    await page.locator('input[type=search]').fill(key)
    const row=page.locator('main details:visible').first()

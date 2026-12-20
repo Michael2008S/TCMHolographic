@@ -7,7 +7,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e))
  page.setDefaultTimeout(10000)
- await page.goto(pathToFileURL('.work/center.html').href)
+ await page.goto(pathToFileURL(process.env.GUANLUO_TEST_PAGES==='1'?'.work/next/validation-center.html':'.work/center.html').href)
  await page.locator('#versionOpen').click()
  const canvas=page.locator('#versionCanvas')
  const original=await canvas.screenshot()

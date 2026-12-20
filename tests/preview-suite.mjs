@@ -1,13 +1,17 @@
 // Run from the repository root after npm run build:site and npm run review.
 // No model credentials, platform speech capture or remote host required.
 import {createServer} from 'node:http'
-import {spawn} from 'node:child_process'
+import {spawn,execFileSync} from 'node:child_process'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {once} from 'node:events'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
+ v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
+ v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
+ v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
+ workbench:['centerBrowser','detailsBrowser','modelQualityBrowser','lungWorkbench','zoomBrowser','release-parts'],
  roadmap:['publicScene','roadmapAI','personalMap','plainReview','flight','creator'],
  core:['labelClearance','sceneMedia','sceneContext','spatial','networkLink','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
  body:['pulseStudy','sideCuts','sideChange','vitals','detailAtlas','networkPairs','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
@@ -49,6 +53,13 @@ async function siteServer(){
 
 const results=[]
 for(const group of selected){
+ if(group==='workbench'){
+   // Keep operator-created review pages and their drafts untouched.
+   for(const [name,args] of [['center',['tools/review-center.mjs']],['lung',['tools/review.mjs','--html']]]){
+     const file='.work/next/validation-'+name+'.html'
+     await writeFile(file,execFileSync(process.execPath,args,{env,maxBuffer:64*1024*1024}))
+   }
+ }
  const server=group==='site'?await siteServer():null
  const url=server?'http://127.0.0.1:'+server.address().port+'/':''
  const report={group,id,version,tests:[]}
@@ -59,7 +70,7 @@ for(const group of selected){
      if(group==='time'&&name==='sceneMedia')script.push('--ink')
      if(server&&name!=='pwa')script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
      const started=Date.now()
-     const child=spawn(process.execPath,script,{env,stdio:'inherit',timeout:name==='film'?2400000:480000})
+     const child=spawn(process.execPath,script,{env:group==='workbench'?{...env,GUANLUO_TEST_PAGES:'1'}:env,stdio:'inherit',timeout:name==='film'?2400000:480000})
      const [code,signal]=await once(child,'exit')
      const item={name,code,signal,ms:Date.now()-started}
      report.tests.push(item)

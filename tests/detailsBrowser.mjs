@@ -6,7 +6,7 @@ try{
  const page=await browser.newPage({offline:true,viewport:{width:1120,height:840}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e))
- await page.goto(pathToFileURL('.work/center.html').href)
+ await page.goto(pathToFileURL(process.env.GUANLUO_TEST_PAGES==='1'?'.work/next/validation-center.html':'.work/center.html').href)
  const buttons=page.locator('[data-detail]')
  for(const [i,btn] of (await buttons.all()).entries()){
    await btn.click()
