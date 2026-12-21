@@ -103,3 +103,10 @@ test('removing an endpoint invalidates the reading order even when both edge sho
  alignOrigin(item,'逐镜',false,'point:LU7:L|belongs:G78:L|belongs:G80:L')
  assert.equal(item.source,'逐镜')
 })
+test('expanding a named focus preserves it for pronouns but permits explicit second',()=>{
+ const c=sceneConversation({capture:()=>({kind:'route',path:{id:'ST',side:'L',point:2}})})
+ c.mention(answer('右侧中府属于哪条经'))
+ c.mention(answer('右侧中府和鱼际的关系'),true)
+ assert.equal(c.lesson('用25秒讲解它和肺经的关系').steps[0].id,'LU1')
+ assert.equal(c.lesson('用25秒讲解后者').steps[0].id,'LU10')
+})

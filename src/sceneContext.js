@@ -374,8 +374,10 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
    }
    const record={keys:signature(capture()),rev:revision()}
    const subjects=namedSubjects(reply)
-   if(!preserve||subjects?.length===2&&focus?.subjects.length===1){
-     focus=subjects?{subjects,...record}:null
+   if(!preserve)focus=subjects?{subjects,...record}:null
+   else if(subjects?.length===2&&focus?.subjects.length===1){
+     const selected=focus.subjects[0].id
+     if(subjects.some(s=>s.id===selected))focus={subjects,selected,...record}
    }
    return ()=>valid(record,capture())
  }
