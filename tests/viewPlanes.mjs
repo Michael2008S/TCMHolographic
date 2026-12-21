@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
 await preview(async({p,tap,wait,shot})=>{
- for(const [i,part] of ['cage/L/0/0~hold.inhale','wrist/R/0/0','ankle/L/0/1','pulmonary/L/25/0~hold.exhale','cardiac/L/0/0~hold.eject'].entries()){
+ for(const [i,part] of ['cage/L/0/0~hold.inhale','wrist/R/0/0','ankle/L/0/1','pulmonary/L/25/0~hold.exhale','cardiac/L/0/0~hold.eject','cage/L/31/1~hold.inhale','cardiac/L/4/1~hold.fill'].entries()){
    await p.evaluate(h=>location.hash='#scene/1/study/'+h,part)
    await p.waitForSelector('#studyLabel');await wait(600)
    await tap('#shareScene');await tap('#compareStudy');await tap('#viewPlanes summary')
@@ -14,7 +14,14 @@ await preview(async({p,tap,wait,shot})=>{
      return n
    }))
    assert.equal(count.length,3);assert(count.every(n=>n>=20),part)
-   if(part==='ankle/L/0/1')assert(!await p.isVisible('#viewPlanes select'))
+   if([0,4,5,6].includes(i)){
+     await tap('#planeRest')
+     assert.match(await p.innerText('.planeKey'),/紫色/)
+     if(i===5)await shot('dome-original')
+     await tap('#planeRest')
+     assert.doesNotMatch(await p.innerText('.planeKey'),/紫色/)
+   }else assert.equal(await p.locator('#planeRest').count(),0)
+   if(part.endsWith('/1')||i>4)assert(!await p.isVisible('#viewPlanes select'))
    else{
      const select=p.locator('#viewPlanes select')
      assert(await select.isVisible(),part)

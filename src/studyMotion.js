@@ -1,5 +1,6 @@
 import {valveControls} from './valveCycle.js'
 import {Vector3} from 'three'
+import {prepareDome} from './domeMotion.js'
 
 import {studyRhythm,breathingSource,breathingNote} from './studyCycle.js'
 export {studyRhythm,breathingSource,breathingNote}
@@ -8,7 +9,7 @@ export function breathControls(plate){
  if(!studyRhythm(plate))return ''
  return '<div class="phaseMenu"><div class="sliceBox"><b>定格对照</b>'+
    '<button data-respire="0">呼气末</button><button data-respire="2.4">吸气末</button></div>'+
-   '<p class="note">'+breathingNote+' <a target="_blank" rel="noreferrer" href="'+breathingSource.url+'">呼吸资料 ↗</a></p><button id="studyContrast" class="atlasLink">对照气机与呼吸</button></div>'
+   '<p class="note" id="airExplanation"></p><p class="note">'+breathingNote+' <a target="_blank" rel="noreferrer" href="'+breathingSource.url+'">呼吸资料 ↗</a></p><button id="studyContrast" class="atlasLink">对照气机与呼吸</button></div>'
 }
 
 // All transforms are absolute. The same three.js matrices are used by
@@ -29,13 +30,15 @@ export function breathingMotion(pieces,meshes){
      // anterior end with a smaller transverse excursion.
      pivot.set(0,pivot.y,-.042)
    }
-   return {id,mesh,pivot}
+   const dome=id==='diaphragm'?prepareDome(mesh):null
+   return {id,mesh,pivot,dome}
  })
  return (breath,beat,airPhase)=>{
-   for(const {id,mesh,pivot} of entries){
+   for(const {id,mesh,pivot,dome} of entries){
      if(!mesh.visible)continue
      if(id==='ribs')pivotPose(mesh,pivot,1+.022*breath,1,1+.017*breath,-.047*breath)
-     if(id==='diaphragm')pivotPose(mesh,pivot,1,1-.106*breath,1)
+     if(dome)dome(breath)
+     else if(id==='diaphragm')pivotPose(mesh,pivot,1,1-.106*breath,1)
      if(id==='lungs'||id==='lungLobes'||id==='airway'||id==='vessels'){
        // Use one affine map for all five lobes so the fissures stay together.
        pivotPose(mesh,apex,1+.035*breath,1+.069*breath,1+.057*breath)

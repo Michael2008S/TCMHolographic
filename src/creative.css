@@ -191,6 +191,8 @@ body.hasSheet #viewer :is(#studyQuick,#studyCompareBar):not([hidden]){bottom:cal
 #studyDeck [hidden]{display:none}
 #detail #creatorPage .makerTabs{flex-wrap:wrap;gap:6px}
 
+#viewPlanes section>button{min-height:42px;padding:6px 12px;margin:3px 8px 3px 0;border:1px solid #476665;border-radius:10px;font-size:14px}
+#viewPlanes section>button[aria-pressed=true]{color:#e4d4ff;border-color:#caa9ef;background:#583d714d}
 #viewPlanes label{display:grid;gap:4px;margin:7px 0;font-size:14px;color:var(--jade)}
 #viewPlanes select{padding:6px;font-size:15px;background:#163438;color:var(--ink);border-radius:10px;min-height:42px;width:100%;border:1px solid #527574}
 #viewPlanes b{font-weight:500;color:var(--amber)}

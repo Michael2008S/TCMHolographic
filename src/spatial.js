@@ -25,7 +25,7 @@ function inView(point,camera,projected){
 
 // Sample indexed source surfaces, retaining clipped, transformed locations.
 // A shader-only heartbeat or local tissue deformation is not a measurement.
-export function sampleSurface(mesh,{camera,screen=false,cut=false,side,range,displayed=true}={}){
+export function sampleSurface(mesh,{camera,screen=false,cut=false,side,range,displayed=true,rest}={}){
  const g=mesh?.geometry
  if(!g?.index||!g.attributes.position)return []
  const pos=g.attributes.position,indices=g.index.array
@@ -42,6 +42,7 @@ export function sampleSurface(mesh,{camera,screen=false,cut=false,side,range,dis
    if(section&&v.x*section.x+v.y*section.y+v.z*section.z+section.w>0)continue
    if(window?.w>0&&test.copy(window).distanceToSquared(v)>window.w**2*.92)continue
    if(screen&&!inView(v,camera,test))continue
+   if(rest)rest.push(new Vector3().fromArray(mesh.userData.restPosition||pos.array,indices[i]*3))
    points.push(v.clone())
  }
  return points

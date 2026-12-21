@@ -11,9 +11,11 @@ export function planeSamples(scene,{waiting,plate,side,meshes}){
  let selected
  for(const [i,mesh] of meshes.entries()){
    if(!mesh.visible)continue
-   const points=sampleSurface(mesh).filter(p=>[p.x,p.y,p.z].every(Number.isFinite))
-   if(!points.length)continue
+   const rest=i===plate.focus&&['cardiac','cage','pulmonary'].includes(plate.study)?[]:null
+   const points=sampleSurface(mesh,{rest})
+   if(!points.length||!points.every(p=>[p.x,p.y,p.z].every(Number.isFinite)))continue
    const item={index:i,label:plate.pieces[i].label,points}
+   if(rest?.some((p,j)=>p.distanceToSquared(points[j])>1e-12))item.rest=rest
    if(i===plate.focus)selected=item
    else refs.push(item)
  }
@@ -23,12 +25,12 @@ export function planeLayout({selected,refs},index){
  const reference=index==null?refs:refs.filter(row=>row.index===index)
  const axes=[['x','y',1],['z','y',1],['x','z',-1]]
  const context=reference.flatMap(r=>r.points)
- const points=selected.points
+ const points=selected.points,rest=selected.rest||[],both=points.concat(rest)
  const extents={}
  let size=0
  for(const axis of ['x','y','z']){
    let lo=Infinity,hi=-Infinity
-   for(const p of points){lo=Math.min(lo,p[axis]);hi=Math.max(hi,p[axis])}
+   for(const p of both){lo=Math.min(lo,p[axis]);hi=Math.max(hi,p[axis])}
    extents[axis]=(lo+hi)/2
    size=Math.max(size,hi-lo)
  }
@@ -38,7 +40,7 @@ export function planeLayout({selected,refs},index){
  const scale=.62/size
  return axes.map(([x,y,sign])=>{
    const project=p=>[.5+(p[x]-extents[x])*scale,.5-(p[y]-extents[y])*scale*sign]
-   return {selected:points.map(project),context:context.map(project).filter(([u,v])=>u>0&&u<1&&v>0&&v<1)}
+   return {selected:points.map(project),rest:rest.map(project),context:context.map(project).filter(([u,v])=>u>0&&u<1&&v>0&&v<1)}
  })
 }
 function child(host,tag,label=''){
@@ -81,9 +83,20 @@ export function addPlanes(host,view,read){
      toggle.setAttribute('aria-pressed',String(select.disabled))
      draw()
    }
+   let ghost
+   if(data.selected.rest){
+     ghost=child(body,'button',say('叠加原形','Overlay rest shape'))
+     ghost.id='planeRest'
+     ghost.setAttribute('aria-pressed','false')
+     ghost.onclick=()=>{
+       ghost.setAttribute('aria-pressed',String(ghost.getAttribute('aria-pressed')!=='true'))
+       draw()
+     }
+   }
    const grid=child(body,'div')
    grid.className='planeGrid'
    function draw(){
+     const showRest=ghost?.getAttribute('aria-pressed')==='true'
      const selected=select?.value
      const planes=planeLayout(data,selected?Number(selected):null)
      grid.replaceChildren()
@@ -105,6 +118,16 @@ export function addPlanes(host,view,read){
          for(const [x,y] of list)ctx.fillRect(380*x-r,380*y-r,2*r,2*r)
        }
        if(!select?.disabled)dots(plane.context,1.6,'#6cd7cf8a')
+       if(showRest){
+         dots(plane.rest,2.1,'#caa9efc0')
+         ctx.strokeStyle='#dac9f68c'
+         ctx.beginPath()
+         for(let j=0;j<plane.rest.length;j+=7){
+           ctx.moveTo(...plane.rest[j].map(x=>380*x))
+           ctx.lineTo(...plane.selected[j].map(x=>380*x))
+         }
+         ctx.stroke()
+       }
        dots(plane.selected,2.5,'#ffd289db')
        child(figure,'figcaption',labels[i])
        child(figure,'small',(select?.disabled?0:plane.context.length)+say(' 个参照样点',' reference samples'))
@@ -114,6 +137,7 @@ export function addPlanes(host,view,read){
      child(key,'b',say('金色 · ','Gold · ')+studyText(data.selected.label))
      child(key,'small',data.selected.points.length+say(' 个样点',' samples'))
      child(key,'span',place)
+     if(showRest)child(key,'span',say('紫色 · 原始网格。细线连接同一顶点的两个位置。','Lilac · Rest mesh. Lines join matching vertices.'))
      const context=!select?.disabled&&select?.selectedOptions[0].textContent
      child(key,'span',context?say('青色 · ','Teal · ')+context:say('单看部件','Isolated'))
      child(key,'small',say('图注依次表示上方和右方的人体方向。','Captions give body directions at the top and right.'))

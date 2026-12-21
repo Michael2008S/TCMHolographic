@@ -33,6 +33,7 @@ export function prepareValve(mesh,piece){
  if(!spec||spec.ids.join()!==piece.items.map(i=>i.source).join())throw Error('瓣叶来源与演示参数不匹配')
  const g=isolate(mesh,piece.items),pos=g.attributes.position
  const original=pos.array.slice()
+ mesh.userData.restPosition=original
  const points=Array.from({length:pos.count},(_,i)=>new Vector3().fromBufferAttribute(pos,i))
  const flow=new Vector3(...spec.axis).normalize(),centre=mean(points)
  const along=p=>p.clone().sub(centre).dot(flow)
@@ -91,7 +92,18 @@ export function prepareValve(mesh,piece){
 }
 export function cardiacMotion(pieces,meshes){
  const valves=pieces.flatMap((part,i)=>part.group==='瓣膜'?[prepareValve(meshes[i],part)]:[])
- return (_breath,_beat,_air,phase)=>{
+ const envelope=new Box3()
+ for(const mesh of meshes)envelope.union(mesh.geometry.boundingBox)
+ const pivot=envelope.getCenter(new Vector3())
+ return (_breath,beat,_air,phase)=>{
+   // A single common transform for walls, chambers, vessels and leaflets.
+   // Keep the isolated leaflet in its own frame for a close-up of the hinge.
+   const q=phase>=0&&meshes.filter(m=>m.visible).length>1?MathUtils.clamp(beat,0,1):0
+   for(const mesh of meshes){
+     mesh.scale.set(1-.078*q,1-.046*q,1-.067*q)
+     mesh.rotation.set(0,0,.044*q)
+     mesh.position.copy(pivot).multiply(mesh.scale).applyQuaternion(mesh.quaternion).negate().add(pivot)
+   }
    const state=valvePhase(phase)
    for(const valve of valves)valve.apply(state[valve.side])
  }

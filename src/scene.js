@@ -1,4 +1,5 @@
 import {studyText} from './studyLanguages.js'
+import {motionCue} from './motionCue.js'
 import {guideText} from './guideLanguages.js'
 import {bodyMarkers} from './bodyMarkers.js'
 import {spatialQuery} from './spatial.js'
@@ -345,6 +346,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     body.material.uniforms.breath.value=live?breath:0
     organs.motion(live?breath:0,live?beat:0,live&&cycles.breathing?breath:-1,live&&cycles.beating?cardiac:-1)
     if(!live)return
+    const part=layers.plate?.pieces?.[layers.plate.focus]
+    const lang=document.documentElement.lang
     if(studyCycle==='heart'){
       const {label}=valvePhase(cycles.beating?cardiac:-1)
       const phase=$('valvePhase'),explanation=$('valveExplanation')
@@ -352,12 +355,17 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       if(phase.textContent!==shown)phase.textContent=shown
       if(explanation&&explanation.dataset.phase!==shown){
         explanation.dataset.phase=shown
-        explanation.textContent=shown+' · '+studyText(explainPhase(label))
+        explanation.textContent=shown+' · '+studyText(explainPhase(label))+' '+motionCue(part,label,lang)
       }
     }
     const endpoint=studyCycle&&paused&&(breath===1||breath===0)
     const phase=endpoint?(breath===1?'吸气末':'呼气末'):inhaling?'吸气':'呼气'
     const label=endpoint&&cycles.breathing?studyText(phase):guideText(!cycles.breathing?'呼吸':phase,document.documentElement.lang)
+    const cue=studyCycle&&$('airExplanation')
+    if(cue&&cue.dataset.phase!==label){
+      cue.dataset.phase=label
+      cue.textContent=cycles.breathing?label+' · '+motionCue(part,phase,lang):''
+    }
     if(air.textContent!==label)air.textContent=label
     air.style.setProperty('--fill',Math.round(100*breath)+'%')
     heart.style.transform='scale('+(.8+.55*beat)+')'
