@@ -715,15 +715,29 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
  #projection.firstWalk,#projection:is([data-shot="fork"],[data-shot="detail"],[data-shot="solo"],[data-shot="relation"],[data-shot="recap"]){left:auto;right:12px;bottom:auto;top:50%;transform:translateY(-50%);width:min(39%,315px);max-height:94dvh}
 }
 
-.studyTabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 12px;padding:4px 5px;border:1px solid #35585a;border-radius:13px;background:#0e262d;color:#b99f76}
+.studyTabs{container:study-tabs / inline-size;display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 12px;padding:4px 5px;border:1px solid #35585a;border-radius:13px;background:#0e262d;color:#b99f76}
 .studyTabs b{font-size:12px;font-weight:500;color:#e3c28e;margin:0 4px}
-.studyTabs button{font-size:13px;color:#b3e4dd;min-height:41px;flex:1;border-radius:9px;white-space:nowrap;padding:0 5px}
+.studyTabs button{font-size:13px;color:#b3e4dd;min-height:42px;min-width:42px;flex:1 0 auto;border-radius:9px;white-space:nowrap;padding:0 5px}
 .studyTabs button:is([aria-pressed=true],:hover){color:#ffe0a4;background:#423629}
 .studyPanel .sliceBox{gap:6px;flex-wrap:wrap}
 .studyPanel .sliceBox button{padding:0 10px;min-width:40px}
 .studyPanel .sliceBox span{font-variant-numeric:tabular-nums;min-width:45px;text-align:center}
 .studyPanel .sliceBox #studyPrev,.studyPanel .sliceBox #studyNext{font-size:22px}
-.studyPanel .sliceBox #studyPrev{margin-left:auto}
+.studyPanel .studyPager{display:flex;align-items:center;gap:6px;margin-left:auto}
+.studyPanel .sliceBox .studyPager button{min-height:40px;min-width:40px}
+@container study-tabs (max-width:386px){
+ .studyTabs b{display:none}
+}
+@container study-tabs (max-width:315px){
+ .studyTabs button{flex-basis:calc((100% - 8px)/3);white-space:normal;padding:2px 3px;line-height:1.35}
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (max-height:490px){
+ #info>.sectionHead:has(#bodyRelation:not([hidden])){flex-wrap:wrap;gap:4px}
+ #info>.sectionHead:has(#bodyRelation:not([hidden])) h2{font-size:14px;white-space:nowrap}
+ #info>.sectionHead:has(#bodyRelation:not([hidden])) h2 svg{display:none}
+ #info>.sectionHead #bodyRelation{padding-inline:4px}
+ #info>.sectionHead #source{white-space:nowrap}
+}
 .studyPanel h4{font-size:13px;color:var(--muted);margin:14px 0 7px;font-weight:500}
 .studyPanel .tissue[aria-pressed=true]{color:#ffe3ad;border-color:#a78047;background:#3a3024}
 .studyPanel .tissue[aria-pressed=true] i{background:#ffcd70!important}
