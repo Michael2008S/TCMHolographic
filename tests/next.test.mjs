@@ -98,3 +98,8 @@ test('linked question replaces the single focus, comparative phases support a fo
  c.lesson('二尖瓣的射血和充盈有什么区别')
  assert.match(c.lesson('只看第二个阶段').steps[0].id,/fill/)
 })
+test('removing an endpoint invalidates the reading order even when both edge shots remain',()=>{
+ const item={source:'对读顺序 · G78 · G80',data:{scenes:[{key:'belongs:G78:L'},{key:'belongs:G80:L'}]}}
+ alignOrigin(item,'逐镜',false,'point:LU7:L|belongs:G78:L|belongs:G80:L')
+ assert.equal(item.source,'逐镜')
+})

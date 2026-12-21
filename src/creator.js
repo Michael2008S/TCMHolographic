@@ -1,7 +1,7 @@
 import {stillFor} from './accessibleViews.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
-import {alignOrigin,generated} from './storyOrigin.js'
+import {alignOrigin,generated,orderOf} from './storyOrigin.js'
 import {guard} from './chatKnowledge.js'
 import {reviewPanel} from './pathReview.js'
 import {resolveLesson} from './lecture.js'
@@ -136,9 +136,11 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      clearSuggestions()
      $('workStatus').textContent=''
    }
+   let lastOrder
    function changed(edit){
      clearSuggestions()
-     alignOrigin(draft,fresh().source)
+     alignOrigin(draft,fresh().source,false,lastOrder)
+     lastOrder=orderOf(draft)
      $('workSource').readOnly=generated(draft.source)
      $('workSource').title=generated(draft.source)?say('系统依据，作者补充请写在逐镜说明中','Catalogue source. Add notes to individual shots.'):''
      if(document.activeElement!==$('workSource'))$('workSource').value=draft.source
@@ -196,6 +198,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      changed()
    }
    function load(){
+     lastOrder=orderOf(draft)
      for(const [key,id] of metadata){
        $(id).value=draft[key]
        editable($(id),text=>{draft[key]=text})
@@ -234,6 +237,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
          draft.data.scenes=[]
        }
        draft.data.scenes.push(fromStep(clip))
+       if(!start)alignOrigin(draft,fresh().source,false,lastOrder)
        load()
        message(say('已加入镜头。草稿仍需手动保存。','Added. Save the draft to keep it on this device.'))
      }
