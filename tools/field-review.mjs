@@ -39,7 +39,7 @@ export function assessment(needs,rows){
    if(needs.unknown.length)return ['measure','两类实机还有 '+needs.unknown.length+' 项待测，见设备清单。']
    const pending=checks.filter(([key])=>row[key]!==1).map(([,label])=>label)
    if(pending.length)return ['check','请继续核对'+pending.join('、')+'。']
-   const action=row.key.startsWith('motion:')?'评估是否补充定格讲解':'评估是否调整模型位置'
+   const action=row.key.startsWith('course:')?'评估这组目录对读':row.key.startsWith('motion:')?'评估是否补充定格讲解':'评估是否调整模型位置'
    return ['consider','可提交人工评估。请由相应专业人员'+action+'。']
  })
  const advice=blocked.length?'先处理设备问题，暂缓扩充镜头。'+blocked.join('、'):needs.advice
@@ -51,7 +51,7 @@ function requireValid(ok){
  if(!ok)throw Error('复查条目或匿名观察不匹配。')
 }
 function validate(study,rows,version,build){
- requireValid(study?.format==='guanluo-study/2')
+ requireValid(['guanluo-study/2','guanluo-study/3'].includes(study?.format))
  const expected=reviewRows(reviewNeeds(checked(study,version,build)))
  requireValid(Array.isArray(rows)&&rows.length>0&&rows.length===expected.length)
  const keys=new Set(expected.map(row=>row.key))
@@ -77,5 +77,5 @@ export async function openStudy(value,version,build){
  requireValid(exact(value,{format,study,rows,sha256}))
  validate(study,rows,version,build)
  requireValid(sha256===await digest({format,study,rows}))
- return {study,rows}
+ return {study:checked(study,version,build),rows}
 }

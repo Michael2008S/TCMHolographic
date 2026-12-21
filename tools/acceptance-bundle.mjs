@@ -10,7 +10,7 @@ import {buildInfo} from './build-info.mjs'
 import {reviewSnapshot} from './review-snapshot.mjs'
 import {prepareEdition,candidateFiles} from './edition-release.mjs'
 import {cases} from './functional-cases.mjs'
-import {candidates} from './field-candidates.mjs'
+import {selections as candidates} from './field-candidates.mjs'
 
 const files=[
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',

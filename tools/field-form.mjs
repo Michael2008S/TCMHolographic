@@ -35,7 +35,7 @@ function summary(change){
  if(!items.length)list.textContent='尚未记录具体场景。'
  for(const item of items){
    const row=document.createElement('li')
-   row.textContent=(item.count>1?'重复反馈':'单次反馈')+' · '+item.count+' 人 · '+(item.kind==='motion'?'定格讲解':'模型位置')
+   row.textContent=(item.count>1?'重复反馈':'单次反馈')+' · '+item.count+' 人 · '+({motion:'定格讲解',model:'模型位置',course:'关系对读'})[item.kind]
    const link=(text,href,parent=row)=>{
      const a=document.createElement('a')
      a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text+' ↗'
@@ -45,7 +45,7 @@ function summary(change){
    if(item.count>1){
      const compare=document.createElement('div')
      compare.className='compare'
-     compare.textContent=item.kind==='motion'?'对照同一部件的已有定格':'核对部件与周围结构'
+     compare.textContent=item.kind==='course'?'依次核对目录中间项 · '+item.middle+'。反读时按相反次序核对，原箭头仍指向所属经脉。':item.kind==='motion'?'对照同一部件的已有定格':'核对部件与周围结构'
      for(const view of item.comparisons)link(view.label,'atlas.html'+view.hash,compare)
      row.append(compare)
      if(document.body.hasAttribute('data-review-kit')){
@@ -82,7 +82,25 @@ function renderRow(title,row,list,update){
    wrap.textContent=label
    const field=document.createElement(values?'select':'input')
    field.dataset[update?'check':'field']=key
-   if(values)values.forEach((v,i)=>field.add(new Option(v,i)))
+   if(key==='course'){
+     const filter=document.createElement('input')
+     filter.type='search';filter.maxLength=48;filter.autocomplete='off'
+     filter.placeholder='先筛选名称或编号，如 LU7 LU10'
+     filter.setAttribute('aria-label',title+' 筛选对读候选')
+     const box=document.createElement('div')
+     box.className='courseFilter'
+     const fill=()=>{
+       const words=filter.value.normalize('NFKC').toUpperCase().trim().split(/[\s、，,与和]+/).filter(Boolean)
+       field.replaceChildren()
+       values.forEach((v,i)=>{
+         if(!i||row[key]===i||words.every(w=>/^[A-Z]{2}\d+\+?$/.test(w)?v.split(' ').includes(w):v.includes(w)))field.add(new Option(v,i))
+       })
+       field.value=row[key]
+     }
+     filter.oninput=fill
+     fill()
+     box.append(filter,wrap);div.append(box)
+   }else if(values)values.forEach((v,i)=>field.add(new Option(v,i)))
    else{field.type='number';field.min='1';field.max=String(max);field.step='1';field.placeholder='未测'}
    field.value=row[key]??''
    field.oninput=()=>{
@@ -94,7 +112,7 @@ function renderRow(title,row,list,update){
      const affected=[previous,row[key]].map(n=>key+':'+n)
      summary(previous===row[key]?{}:{device,affected})
    }
-   wrap.append(field);div.append(wrap)
+   wrap.append(field);if(key!=='course')div.append(wrap)
  }
  return div
 }

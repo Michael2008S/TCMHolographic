@@ -1,5 +1,5 @@
 // Anonymous formative study. A blank observation is different from a failed task.
-import {candidates} from './field-candidates.mjs'
+import {selections as candidates} from './field-candidates.mjs'
 export const attempts=['未观察','独立完成','提示后完成','未完成']
 export const tasks=[
  ['wrist','找到手腕',attempts],['explain','复述两条线',attempts],
@@ -9,7 +9,8 @@ export const tasks=[
  ['barrier','首次卡点',['未观察','全程顺利','找入口','转动模型','区分两线','资料','分享','同伴接收','保存','续看','加载','其他']],
  ['seconds','总秒数',null,86400],
  ['motion','想补的定格讲解',['未记录',...candidates.motion.map(item=>item.name)]],
- ['model','需复查的模型位置',['未记录',...candidates.model.map(item=>item.name)]]
+ ['model','需复查的模型位置',['未记录',...candidates.model.map(item=>item.name)]],
+ ['course','想对读的两处位置',['未记录',...candidates.course.map(item=>item.name)]]
 ]
 const results=['未测','通过','遇阻','无法测量']
 export const phoneTasks=[
@@ -22,7 +23,7 @@ export const phoneTasks=[
 ]
 const blank=list=>Object.fromEntries(list.map(([key,,values])=>[key,values?0:null]))
 export function sheet(version,build){
- return {format:'guanluo-study/2',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
+ return {format:'guanluo-study/3',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
 }
 function check(ok){if(!ok)throw Error('格式、字段或构建编号不匹配，当前记录未改变。')}
 export const exact=(a,b)=>a!==null&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k))
@@ -36,10 +37,10 @@ function validate(row,list){
 export function checked(data,version,build){
  const base=sheet(version,build)
  check(exact(data,base)&&data.version===version&&data.build===build)
- if(data.format==='guanluo-study/1'&&Array.isArray(data.people)){
-   const previous=tasks.filter(([k])=>!Object.hasOwn(candidates,k))
+ if(['guanluo-study/1','guanluo-study/2'].includes(data.format)&&Array.isArray(data.people)){
+   const previous=tasks.filter(([k])=>data.format==='guanluo-study/1'?!Object.hasOwn(candidates,k):k!=='course')
    for(const row of data.people)validate(row,previous)
-   data={...data,format:base.format,people:data.people.map(row=>({...row,motion:0,model:0}))}
+   data={...data,format:base.format,people:data.people.map(row=>({motion:0,model:0,...row,course:0}))}
  }
  check(data.format===base.format)
  check(Array.isArray(data.people)&&data.people.length===5&&exact(data.phones,base.phones))

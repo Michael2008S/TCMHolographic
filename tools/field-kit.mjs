@@ -1,13 +1,13 @@
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises'
 import {build} from 'esbuild'
-import {candidates} from './field-candidates.mjs'
+import {selections} from './field-candidates.mjs'
 import pkg from '../package.json' with {type:'json'}
 import {buildInfo} from './build-info.mjs'
 
 const html=await readFile('dist/index.html','utf8')
 const {version,id}=buildInfo(html,pkg.version)
 const staticCatalogue={name:'field-targets',setup(builder){
- builder.onLoad({filter:/field-candidates\.mjs$/},()=>({contents:'export const candidates='+JSON.stringify(candidates),loader:'js'}))
+ builder.onLoad({filter:/field-candidates\.mjs$/},()=>({contents:'export const selections='+JSON.stringify(selections),loader:'js'}))
 }}
 const script=(await build({entryPoints:['tools/field-form.mjs'],plugins:[staticCatalogue],bundle:true,format:'iife',write:false,target:'es2020'})).outputFiles[0].text
 const checklist=(await build({entryPoints:['tools/functional-ui.mjs'],bundle:true,format:'iife',write:false,target:'es2020'})).outputFiles[0].text
