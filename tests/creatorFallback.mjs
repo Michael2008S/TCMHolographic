@@ -8,12 +8,19 @@ for(const reduce of [true,false])await preview(async({p,tap,wait,shot})=>{
  const hash='#scene/1/study/cage/L/0/0'
  await p.evaluate(h=>location.hash=h,hash)
  await p.waitForSelector('#studyLabel');await wait(760)
- if(reduce){
-   await share()
-   assert.match(await p.innerText('#shareCreator'),/仅用结构/)
-   assert.match(await p.innerText('#shareChanges'),/呼气末/)
-   await tap('#closeShare')
- }
+ // Reduced motion may initially show a resting exhale. A plain model
+ // link still identifies a structure until the user selects a hold.
+ await share()
+ assert.equal(await p.inputValue('#exactScene'),hash)
+ assert.match(await p.innerText('#shareCreator'),/用原镜头创作/)
+ assert(!await p.isVisible('#shareChanges'))
+ await tap('#closeShare')
+ await tap('[data-respire="0"]')
+ await share()
+ assert.equal(await p.inputValue('#exactScene'),hash+'~hold.exhale')
+ assert.match(await p.innerText('#shareCreator'),/仅用结构/)
+ assert.match(await p.innerText('#shareChanges'),/呼气末/)
+ await tap('#closeShare')
  await tap('[data-respire="2.4"]');await wait(460)
  await share()
  const full=await p.inputValue('#sceneURL')
