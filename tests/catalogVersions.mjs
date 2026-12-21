@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import {availableShots,shotKey} from '../src/shotOptions.js'
 import {shotMinimum} from '../src/packCatalog.js'
 import {validatePack} from '../src/extensionPacks.js'
-import {receivers} from './compatCatalog.mjs'
+import {receivers,supports} from './compatCatalog.mjs'
 import samples from '../data/addon-samples.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 const versions=[
@@ -28,7 +28,7 @@ function check(version,commit,count,validate){
    const data={scenes:[{key,seconds:8}]}
    let ok=false
    try{validate({...base,data});ok=true}catch{}
-   assert.equal(ok,Number(shotMinimum(key))<=Number(version.slice(0,3)),version+' '+key)
+   assert.equal(ok,supports(version,shotMinimum(key)),version+' '+key)
    if(ok)accepted++
  }
  assert.equal(accepted,count,version)

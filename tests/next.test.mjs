@@ -82,3 +82,8 @@ test('observation receipt is limited to eligible catalogue content',()=>{
   assert.equal(reviewSlip({...item,stage:'observe'}),undefined)
  }
 })
+import {supports} from './compatCatalog.mjs'
+test('4.10 compares higher than 4.2 and 4.9',()=>{
+ assert.ok(supports('4.10.0-preview.1','4.2'))
+ assert.ok(!supports('4.9.0','4.10'))
+})

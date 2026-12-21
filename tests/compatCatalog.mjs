@@ -1,3 +1,8 @@
+export function supports(version,minimum){
+ const [major,minor]=version.split('.').map(Number)
+ const [a,b]=minimum.split('.').map(Number)
+ return major>a||major===a&&minor>=b
+}
 // Generate through the sender's own catalog and parser. A shot includes
 // the original viewpoint and time. It never embeds test or user prose.
 export function catalogRows({availableShots,shotKey,checkedPlan},{describeShare},t=.5){

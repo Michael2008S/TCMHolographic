@@ -10,7 +10,7 @@ import {checkEndpoints} from './endpointReceiver.mjs'
 import {checkTrialReceivers} from './trialReceivers.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
 import {checkLevels} from './receiverLevels.mjs'
-import {catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
+import {supports,catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
 import * as shots from '../src/shotOptions.js'
 import * as links from '../src/shareLink.js'
 import {shareTarget,receiverPolicy,recommendedChoice,publicReceiver} from '../src/shareTarget.js'
@@ -46,10 +46,10 @@ function receive(hash,version,exactAvailable){
  }
  if(version.startsWith('3.3'))return compatible(hash)
  if(exactAvailable)return exact(hash)
- const v=Number(version.slice(0,3))
- const hasHolds=v>3.8||version.startsWith('3.8.1')
+ const atLeast=min=>supports(version,min)
+ const hasHolds=atLeast('3.9')||version.startsWith('3.8.1')
  const full=shareTarget(hash)
- const choice=hasHolds&&full.hasV40?'v40':v>=3.8&&full.frame?'v38':'legacy'
+ const choice=hasHolds&&full.hasV40?'v40':atLeast('3.8')&&full.frame?'v38':'legacy'
  return new URL(shareTarget(hash,receiverPolicy('',choice)).url).hash
 }
 async function rebuild([version,commit,count]){
@@ -94,10 +94,10 @@ let browser
 const errors=[]
 async function check(receiver,hash,index){
  const {dir,build,parse}=receiver
- const v=Number(build.version.slice(0,3))
- const hasHolds=v>3.8||build.version.startsWith('3.8.1')
- const allowed=memberships.includes(hash)?v>=4.2:isolated.includes(hash)||wrists.includes(hash)?v>=4.1:feet.includes(hash)||chains.includes(hash)?v>=4:
-   motions.includes(hash)?v>=3.9:frozen.includes(hash)?hasHolds:added.includes(hash)?v>=3.8:true
+ const atLeast=min=>supports(build.version,min)
+ const hasHolds=atLeast('3.9')||build.version.startsWith('3.8.1')
+ const allowed=memberships.includes(hash)?atLeast('4.2'):isolated.includes(hash)||wrists.includes(hash)?atLeast('4.1'):feet.includes(hash)||chains.includes(hash)?atLeast('4.0'):
+   motions.includes(hash)?atLeast('3.9'):frozen.includes(hash)?hasHolds:added.includes(hash)?atLeast('3.8'):true
  const target=receive(hash,build.version,allowed)
  const scene=parse(target)
  assert(scene&&scene.kind!=='home',hash+' → '+target)
