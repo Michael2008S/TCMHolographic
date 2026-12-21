@@ -5,7 +5,8 @@ import {sheet,checked,countPeople} from '../tools/field-study.mjs'
 
 test('逐项功能表绑定构建与完整条目，拒绝跨构建、缺项、任意文字与未定义状态',()=>{
  const data=empty('3.6','1234')
- assert.equal(cases.length,105)
+ assert.equal(cases.length,113)
+ assert.equal(cases.filter(([key])=>key.startsWith('48-')).length,8)
  assert.equal(cases.filter(([key])=>key.startsWith('47-')).length,7)
  assert.equal(cases.filter(([key])=>key.startsWith('461-')).length,6)
  assert.equal(cases.filter(([key])=>key.startsWith('46-')).length,6)

@@ -190,6 +190,19 @@ check('4.7 整段预览与资料顺序',"document.querySelectorAll('#workSequenc
 check('4.7 以整段新建',"document.querySelectorAll('.workShot').length===6 && !$('#workUndo').disabled","$('#workSequenceStart').click()")
 check('4.7 撤销后原分镜仍在',"document.querySelectorAll('.workShot').length===3 && !$('#workRedo').disabled","$('#workUndo').click()")
 
+atlas()
+check('4.8 吸气末原定格',"$('#studyLabel')?.innerText==='胸骨柄' && $('#airPhase')?.innerText==='吸气末'","location.hash='#scene/1/study/cage/L/0/0~hold.inhale'")
+check('4.8 原始模型依据和两个阶段',"$('#compareTitle')?.innerText.includes('胸骨柄 · 吸气末') && $('#compareSources')?.textContent.includes('FMA7486') && !!$('#compareOptions [data-view=\"1\"]')","$('#shareScene').click();$('#compareStudy').click()")
+check('4.8 三向投影有可见参照',"document.querySelectorAll('#viewPlanes canvas').length===3 && !!$('#viewPlanes select')","$('#viewPlanes summary').click()")
+check('4.8 两帧对照作品',"document.querySelectorAll('#deckEdit article').length===2 && $('#deckEdit').innerText.includes('呼气末')","$('#compareEdit').click()")
+check('4.8 增补单看',"document.querySelectorAll('#deckEdit article').length===3 && !$('#deckUndo').disabled","$('#deckEdit [data-deck=add]').click()")
+check('4.8 撤销对照作品变更',"document.querySelectorAll('#deckEdit article').length===2 && !$('#deckRedo').disabled","$('#deckUndo').click()")
+check('4.8 预览和换帧',"$('#compareBack')?.innerText.includes('呼气末')","$('#deckPlay').click();$('#compareNext').click()")
+atlas()
+check('4.8 试编清单默认为空',"$('#trialStatus')?.innerText.includes('当前版本') && !$('#trialRows article') && $('#trialClear').disabled","$('#openCreator').click();$('#trialPanel summary').click()")
+load('acceptance/index.html',"document.querySelectorAll('.courseFilter input').length===5")
+check('4.8 按两个编号筛选候选',"$('[data-field=course]')?.options.length===2 && $('[data-field=course]').options[1].textContent.includes('迎香')","select($('.courseFilter input'),'li17 li20')")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
