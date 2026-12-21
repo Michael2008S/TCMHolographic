@@ -126,3 +126,21 @@
 
 #netSources{margin-top:9px}
 #netSources button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+
+#netInquiry{margin:10px 0;border-left:3px solid #cba75f;padding:0 12px 4px;background:#142a32;border-radius:5px 13px 13px 5px;font-size:14px;line-height:1.6;color:#dae6e4;overflow-wrap:anywhere}
+#netInquiry summary{cursor:pointer;color:#ffdfa3;padding:11px 0;font-weight:600}
+#netInquiry section{margin-bottom:12px;padding-top:10px;border-top:1px solid #3c5055}
+#netInquiry p{margin:4px 0 10px}
+#netInquiry .pairQuestion{color:#ffedcc}
+#netInquiry blockquote{margin:3px 0;font:600 19px/1.55 var(--serif);color:#ffdfa3}
+#netInquiry a{display:inline-flex;align-items:center;color:var(--jade);min-height:42px}
+#netInquiry .netActions{align-items:center;margin:6px 0}
+#netInquiry .netActions button{min-height:42px;text-align:start;overflow-wrap:anywhere}
+#netInquiry button:disabled{color:#9db4b5;background:transparent}
+#reading #verseLinks{min-height:42px;border:1px solid #bb9759;color:#ffe3ab}
+
+@media(max-width:790px) and (orientation:portrait){
+ #network[open]:has(#netInquiry[open],#netReading[open]):not(:has(#netSearch:not([hidden]))){grid-template-rows:auto auto minmax(0,1fr) auto clamp(178px,49dvh,490px)}
+ #netName{white-space:normal;overflow-wrap:anywhere;font-size:16px;line-height:1.35}
+ #netInquiry summary,#netReading summary{min-height:44px}
+}

@@ -18,7 +18,8 @@ for(const pair of channelLessons.values()){
  }
 }
 export function partnerOf(id){
- return byChannel.get(nodes.get(id)?.action?.[1])
+ const node=nodes.get(id)
+ if(['经穴','经脉','脏腑'].includes(node?.type))return byChannel.get(node.action?.[1])
 }
 export function pairedPath({from,to,edges}){
  if(edges.length<2||edges.length>4)return

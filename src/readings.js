@@ -71,17 +71,17 @@ function chineseList(){
  <div class="relatedNotes">${readings.filter(s=>s.kind!=='surface').map(s=>`<button data-note-index="${s.index}">${s.line}</button>`).join('')}</div>
  <p>据<a href="${edition.url}" target="_blank" rel="noreferrer">《灵枢·经脉》整理稿</a>，摘句保留本版字形。${edition.status}。释义和模型待复核。</p>`
 }
-export function createReader({show,go,showPoint,clip}){
+export function createReader({show,go,showPoint,clip,openLinks}){
  const panel=$('reading')
  let item,tab='original',run=null,returnToHour=null
  function leave(){
    run=null;item=null;returnToHour=null
    panel.hidden=true
  }
- function select(i,view='original',back=null){
+ function select(i,view='original',back=null,side='L'){
    const choice=readings[i]
    if(!choice)return
-   if(choice.kind==='surface')showPoint(choice.id,choice.point)
+   if(choice.kind==='surface')showPoint(choice.id,choice.point,side)
    else go(choice.kind==='deep'?'inner':'branch')
    item=choice;returnToHour=back
    panel.hidden=false
@@ -94,6 +94,13 @@ export function createReader({show,go,showPoint,clip}){
    <section id="readingText"></section>${sourceCard(item)}
    <div><button id="allVerses">${w("原文目录","Contents")}</button><button id="nextVerse">${w("下一句 →","Next →")}</button><button id="endReading">${w("收起","Close")}</button></div>`
    for(const b of panel.querySelectorAll('[data-reading]'))b.onclick=()=>switchView(b.dataset.reading)
+   if(openLinks){
+     const jump=document.createElement('button')
+     jump.id='verseLinks'
+     jump.textContent=choice.kind==='fork'?w('读腕后两条线','Explore the wrist paths'):w('从原文看关系','Explore related concepts')
+     jump.onclick=()=>{clip.play(false);openLinks(choice)}
+     $('allVerses').parentElement.prepend(jump)
+   }
    if(back){
      const button=document.createElement('button')
      button.id='returnHour'
@@ -101,7 +108,7 @@ export function createReader({show,go,showPoint,clip}){
      button.onclick=back.run
      $('allVerses').parentElement.prepend(button)
    }
-   $('nextVerse').onclick=()=>select(base+(ordinal+1)%group,tab,back)
+   $('nextVerse').onclick=()=>select(base+(ordinal+1)%group,tab,back,side)
    $('allVerses').onclick=()=>{stop();show()}
    $('endReading').onclick=()=>{stop();leave()}
    switchView(view)
@@ -178,8 +185,9 @@ export function createReader({show,go,showPoint,clip}){
  }
  return {select,leave,stop,scrub,tick,align,setButton,
    snapshot:()=>item?{key:item.key,tab,clip:run?.t??null}:null,
-   restore(s){
-     select(readings.findIndex(p=>p.key===s.key),s.tab)
+   get returnToHour(){return returnToHour},
+   restore(s,back=null,side='L'){
+     select(readings.findIndex(p=>p.key===s.key),s.tab,back,side)
      if(s.clip!=null&&item.span){
        run={start:clip.at(item.span[0]),end:clip.at(item.span[1]),t:s.clip}
        setButton(false)

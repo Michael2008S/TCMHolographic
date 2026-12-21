@@ -6,6 +6,7 @@ import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {edgeReading,readingLanguages} from '../src/relationLanguage.js'
 import {pointLessons} from '../src/pointLessons.js'
+import {inquiry} from '../src/cultureLinks.js'
 import {partnerOf} from '../src/pairedPaths.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
@@ -128,7 +129,8 @@ export function reviewCatalog(record,digest){
    const {owner,edge,peer}=pair
    const links=r.points.map(p=>[...pointLessons.values()].find(m=>m.point===p.id).id)
    extra('story/pair-'+r.id,r.name+' · 由目录读表里','核对归属、属、表里和对经的属。两端没有直接关系，传统关联不作为解剖连接。','medical spatial',
-     [owner.id,edge.id,peer.id,...links],[],true,[
+     [owner.id,edge.id,peer.id,...links],inquiry(r.id,'zh-CN').lines.map(l=>ref(edition.book+' · '+l.line,l.source)),true,[
+       ...readingLanguages.map(([lang])=>[lang+' · 原文观察题',inquiry(r.id,lang).ask]),
        ['目录和归属',r.points.map((p,i)=>p.id+' '+links[i]).join(' / ')],
        ['保留资料方向',[owner,edge,peer].map(e=>e.from+' '+e.relation+' → '+e.to).join(' / ')],
        ['空间与侧别','核查两种次序、左右位置、大肠经交叉和无独立心包三焦模型时的范围说明。']

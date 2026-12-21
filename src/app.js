@@ -1,4 +1,4 @@
-import {anchorOf,sideAt,sideForNetwork} from './graphSide.js'
+import {anchorOf,pathAnchor,sideAt,sideForNetwork} from './graphSide.js'
 import {unsupportedCommand} from './sceneLanguages.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
@@ -75,6 +75,7 @@ import {exploration,regions} from './explore.js'
 import {setupDaily,destination} from './daily.js'
 import {pointIndex} from './atlasProgress.js'
 import {readings} from './readings.js'
+import {excerptPath} from './cultureLinks.js'
 import {icon} from './icons.js'
 import {firstWalk} from './firstWalk.js'
 import {openField} from './field.js'
@@ -185,12 +186,14 @@ const currentPath=()=>card.action==='route'?{id:route.id,point,side}:null
 const graphAnchor=()=>({id:anchorOf(graph.id,graph.end),side:graph.side})
 function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readingLanguage,resolveTrial){
   if(!nodes.has(id))return
-  const origin=networkReturn?.origin||(card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice()}:['anatomy','route'].includes(card.action)&&visual?captureBody(true):null)
+  const origin=networkReturn?.origin||(card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice()}:(['anatomy','route'].includes(card.action)||walks.reader.snapshot())&&visual?captureBody(true):null)
+  const verseBack=networkReturn?.verseBack||walks.reader.returnToHour
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
     compose:(scene,lang,resolve)=>creator.open(null,describeShare(scene)?.hash,false,lang,resolve),
     playChannelLesson:(steps,lang,trial)=>runPlan(steps,false,false,trial?{author:trial,notes:[]}:null,lang),
+    readExcerpt:(index,where)=>walks.reader.select(index,'sketch',verseBack,where),
     readingLanguage,resolveTrial,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
     open:(topic,s)=>explore(topic,null,false,s),
     locate(ref,bookmark){
@@ -200,7 +203,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
         dissect([...ref.ids],ref.closeup||'',ref.side)
         if(ref.solo>=0)layers.plate=makePlate(ref.ids,ref.solo,0)
       }
-      networkReturn={ref,saved:bookmark,origin}
+      networkReturn={ref,saved:bookmark,origin,verseBack}
       layers.networkLabels=referenceMarkers(ref)
       showContent();sync(!!layers.networkLabels||ref.solo>=0)
       $('info').scrollTop=0
@@ -1392,7 +1395,7 @@ document.addEventListener('click',e=>{
   }
   if(b.hasAttribute('data-network-origin')&&networkReturn?.origin){
     const original=networkReturn.origin
-    if(original.kind!=='graph')return restoreVisit(original)
+    if(original.kind!=='graph')return restoreVisit(original,false,networkReturn.verseBack)
     graph=original.state;history=original.history
     return go('graph')
   }
@@ -1463,7 +1466,13 @@ const walks=journeys({creator:()=>creator.open(),packs:()=>packs(),flight:()=>fl
   guide.stop();focusViewer(false)
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
-},playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{share:()=>sharing.open(),voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index)=>go(id,index,'L','古籍对读'),
+},playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{share:()=>sharing.open(),voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index,where)=>go(id,index,where,'古籍对读'),
+  openLinks:item=>{
+    const path=excerptPath(item)
+    if(!path)return
+    const where=sideForNetwork(pathAnchor(currentPath()),path.from,path.to)
+    relationsNetwork(path.from,path.to,'2d',null,where)
+  },
   clip:{
     playing:()=>playing,play:setPlaying,at:n=>visual.progress[n],
     start:t=>{tour=loop=false;$('loop').setAttribute('aria-pressed','false');setFollow(true);seek(t,true);if(following())visual.follow(performance.now(),true)},
@@ -1799,7 +1808,7 @@ function captureBody(manual){
   }
   return null
 }
-function restoreVisit(s,fromConversation=false){
+function restoreVisit(s,fromConversation=false,verseBack=null){
   if(!visual)return false
   guide.stop()
   const inClass=fromConversation&&tutor.following
@@ -1814,7 +1823,7 @@ function restoreVisit(s,fromConversation=false){
       layers.extra=s.plan.extra.length?s.plan.extra:null
       break
     case 'clock':walks.clock.restore(s.minute);break
-    case 'reading':walks.reader.restore(s.reading);break
+    case 'reading':walks.reader.restore(s.reading,verseBack,s.path?.side);break
     case 'route':go(s.path.id,s.path.point,s.path.side);break
     case 'anatomy':{
       const {plate,...settings}=s.anatomy

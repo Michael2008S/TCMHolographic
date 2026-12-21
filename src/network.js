@@ -1,3 +1,4 @@
+import {inquiryPanel} from './cultureLinks.js'
 import {anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {courseText,say} from './relationLanguage.js'
 import {readingPanel} from './readingPanel.js'
@@ -13,7 +14,7 @@ import {flatNetwork} from './networkFlat.js'
 import {createNetworkSpace} from './networkSpace.js'
 export {neighborhood} from './networkModel.js'
 
-export function network(start,{open,locate,share,compose,playChannelLesson,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
+export function network(start,{open,locate,share,compose,playChannelLesson,readExcerpt,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
  const modal=document.getElementById('network')
  const $=id=>modal.querySelector('#'+id)
  const initial=saved?.current||{root:start,end:end===start?null:end,mode,side}
@@ -21,7 +22,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
  ;({mode,end,side}=initial)
  const back=saved?.back?.slice()||[]
  let surface,flat,model,noGL=false,views={}
- let language=readingLanguage||activeLanguage()
+ let language=readingLanguage||saved?.language||activeLanguage()
  const pose=()=>mode==='3d'?surface?.pose():flat?.pose()
  function state(){return {root,type,page,end,mode,side,focus,pose:pose()}}
  function remember(){
@@ -42,7 +43,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
  }
  function move(ref){
    if(!ref)return
-   const saved={current:state(),back:back.slice()}
+   const saved={current:state(),back:back.slice(),language}
    leave(()=>locate(ref,saved))
  }
  const anchor=()=>({id:anchorOf(root,end),side})
@@ -52,6 +53,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    side=sideForNetwork(anchor(),id,goal)
    root=id;end=goal;type='';page=0;focus=null;views={}
    render()
+   $('netPane').scrollTop=0
  }
  function setSaved(){
    const b=$('netSave')
@@ -171,9 +173,22 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      }
      $('netSelection').append(sources)
    }
+   const renderInquiry=()=>{
+     const subject=n?.id||course?.member?.point||branch?.from
+     const old=$('netInquiry')
+     const box=inquiryPanel(subject,language,{root,end,center,
+       move:key=>move(pairReference(key)),
+       read:readExcerpt?line=>leave(()=>readExcerpt(line.index,sideAt(anchor(),line.point))):null})
+     if(box){
+       box.open=!!old?.open
+       if(old)old.replaceWith(box)
+       else $('netSelection').append(box)
+     }
+   }
    if(course){
      const panel=readingPanel(course,language,value=>{
        language=value
+       renderInquiry()
        if(course.trial)$('netTrial').textContent=trialNote(value)
        if(reversible)$('netReverse').textContent=reverse(value)
        if(!place&&sideButton)sideButton.textContent=otherSide(value)
@@ -183,6 +198,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      },side)
      if(panel)$('netSelection').append(panel)
    }
+   renderInquiry()
    $('netList').hidden=unavailable
    $('netList').innerHTML='<div class="netListHead">'+(end?model.path.length===model.links.length?'路径依据':'路径与关联经脉':'本组关系')+' · 点关系查依据</div>'+
      model.links.map(({edge:e,level})=>'<div class="netRow level'+level+'"><button data-pick="'+e.from+'">'+nodes.get(e.from).name+'</button><button data-relation="'+e.id+'" aria-pressed="'+(e.id===focus.edge)+'">'+(end&&!course?e.id+' · ':'')+e.relation+' →</button><button data-pick="'+e.to+'">'+nodes.get(e.to).name+'</button></div>').join('')+
