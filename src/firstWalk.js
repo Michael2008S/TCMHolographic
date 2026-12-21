@@ -41,6 +41,7 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
  document.addEventListener('guanluo:language',()=>{if(!panel.hidden)caption()})
  function explain(next,initial=false){
    step=next
+   panel.dataset.step=String(step+1)
    saved=false
    $('walkBack').hidden=!step
    $('walkRead').hidden=step<2

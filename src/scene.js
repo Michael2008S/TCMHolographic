@@ -753,7 +753,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   function render(now,hold=false){
     if(!graphics.canPaint(now))return
     if(plateBox&&organs.plate.tick(now))need(false)
-    if(live&&!hold&&!paused&&!document.hidden&&!$('sceneShare').open&&now-lastPulse>=32){
+    if(live&&!hold&&!paused&&!document.hidden&&!$('sceneShare').open&&(graphics.manual||now-lastPulse>=32)){
       if(lastPulse)pulseTime+=Math.min(120,now-lastPulse)*rate/1000
       lastPulse=now
       pose()
@@ -785,6 +785,8 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       if(relabel)layout()
       if(ink)ink.draw(paint)
       else paint()
+      if(!waiting)graphics.check.afterDraw(!tween&&!$('walkPanel').hidden&&$('walkPanel').dataset.step==='2',
+        mode==='all'&&live&&!paused&&!tween&&!control.autoRotate&&!hold)
       dirty=false;relabel=false
     }
     if($('spin').getAttribute('aria-pressed')!==String(control.autoRotate))$('spin').setAttribute('aria-pressed',String(control.autoRotate))

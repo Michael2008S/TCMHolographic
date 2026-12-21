@@ -1,3 +1,4 @@
+import {readingsFile,previewReadings} from './field-measures.mjs'
 import {fieldPhase,journeyText} from './field-journey.mjs'
 import {tasks,conflict,phoneTasks,sheet,checked,countPeople,reviewNeeds} from './field-study.mjs'
 import {checks,reviewRows,assessment,reviewFile,openStudy} from './field-review.mjs'
@@ -5,7 +6,14 @@ const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
 let data=sheet(version,build),pending=null,revision=0,rows=[]
 const report=msg=>$('notice').textContent=msg
+let measuring,device
+function clearMeasure(){
+ measuring=null
+ $('measurePreview').textContent=''
+ $('measureApply').hidden=$('measureCancel').hidden=true
+}
 function changed(){
+ clearMeasure()
  revision++
  pending=null;$('confirm').hidden=true
  report('仅保留在本页，请在离开前导出。')
@@ -136,11 +144,11 @@ for(const button of document.querySelectorAll('[data-jump]'))button.onclick=()=>
  section.scrollIntoView({block:'start'})
  section.focus({preventScroll:true})
 }
-function paint(){
+function paint(change){
  $('people').replaceChildren(...data.people.map((row,i)=>renderRow('试用 '+(i+1),row,tasks)))
  $('phones').replaceChildren(...['ios','android'].map(k=>renderRow(k==='ios'?'iPhone · Safari':'安卓 · Chrome',data.phones[k],phoneTasks)))
  filterPhase()
- summary()
+ summary(change)
 }
 async function download(withReviews){
  const invalid=document.querySelector(':invalid')
@@ -163,6 +171,7 @@ $('download').onclick=()=>download(false)
 $('downloadReview').onclick=()=>download(true)
 $('import').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
+ clearMeasure()
  const turn=++revision
  const file=e.target.files[0]
  e.target.value=''
@@ -182,6 +191,35 @@ $('confirm').onclick=()=>{
  if(!pending)return
  revision++
  data=pending.study;rows=pending.rows;pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
+}
+for(const b of document.querySelectorAll('[data-device]'))b.onclick=()=>{
+ revision++;clearMeasure()
+ pending=null;$('confirm').hidden=true
+ device=b.dataset.device
+ $('measureFile').click()
+}
+$('measureCancel').onclick=()=>{revision++;clearMeasure()}
+$('measureFile').onchange=async e=>{
+ const file=e.target.files[0],target=device,turn=++revision
+ e.target.value=''
+ clearMeasure()
+ if(!file||!Object.hasOwn(data.phones,target))return
+ try{
+   if(file.size>2048)throw Error()
+   const values=readingsFile(JSON.parse(await file.text()),version,build)
+   if(turn!==revision)return
+   measuring={values,target}
+   $('measurePreview').textContent=previewReadings(values,target)
+   $('measureApply').hidden=$('measureCancel').hidden=false
+ }catch{if(turn===revision)$('measurePreview').textContent='请核对版本和测量文件。没有改动本页。'}
+}
+$('measureApply').onclick=()=>{
+ if(!measuring)return
+ const {values,target}=measuring
+ Object.assign(data.phones[target],values)
+ changed()
+ paint({device:target})
+ $('measurePreview').textContent='已更新测量值，实机操作结果仍需本人核对和填写。'
 }
 $('print').onclick=()=>window.print()
 paint()

@@ -112,7 +112,11 @@
     clearTimeout(timer)
     port.close()
     preparing=false
-    if(e.data===true){readyOffline=true;status('离线就绪 · 已保存图谱和三维模型');repair.hidden=true}
+    if(e.data===true){
+     readyOffline=true
+     el('cacheState').dataset.readyAfter||=String(Math.max(1,Math.round(performance.now())))
+     status('离线就绪 · 已保存图谱和三维模型');repair.hidden=true
+    }
     else if(e.data==='partial'){
      status('当前按需载入。打开安装面板可保存完整离线图谱。')
      if(dialog.open||installed||(!navigator.connection?.saveData&&navigator.onLine&&!document.hidden))check('prepare')

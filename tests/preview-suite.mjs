@@ -39,7 +39,7 @@ const groups={
  story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
  time:['day','clockComparison','terms','seasons','life','ink','inkExhibits','sceneMedia'],
- site:['pwa-update','meshDemand','deckSite','networkSite','timeSite','pwa','site','mobile-site','living','depth','immersive'],
+ site:['pwa-update','meshDemand','deviceCheck','deckSite','networkSite','timeSite','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']
 }
 const args=process.argv.slice(2)

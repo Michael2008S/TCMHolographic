@@ -13,6 +13,7 @@ li{margin-bottom:14px;overflow-wrap:anywhere}li a{display:block}label{min-width:
 #priorities li{padding:12px 16px;background:white;border:1px solid #c4dbd6;border-radius:14px}
 #priorities a,#priorities summary{padding:6px 0}
 [hidden]{display:none!important}#fieldAlert{color:#ffd698}#journey p{font-size:15px}#phase{margin-left:10px}
+#measureImport{padding:12px;background:#e6f0ed;border-radius:10px}#measureImport summary{padding:6px 0}#measurePreview{color:#764110}@media print{#measureImport{display:none}}
 #priorities fieldset{padding:10px 0;border:none;border-radius:0;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
 #priorities legend{padding:0}#priorities li{break-inside:avoid}
 .decision{background:#fff2db;color:#704104;border-radius:10px;padding:10px 14px}
@@ -41,6 +42,11 @@ button{background:#125f55;color:white;font-size:15px;padding-inline:14px}nav{dis
 <div id="people"></div><nav><button data-jump="results">查看统计</button><button data-jump="files">导入导出</button></nav>
 <h2>实体手机与浏览器</h2>
 <p>使用同一构建的 HTTPS 体验站和真机。先核对版本，未部署时保留未测。固定动画和相机，前台稳定后测 30 秒，记录每档平均每秒呈现帧数的整数值。用同一次冷启动计时，分别记录可操作、腕后第一镜可看、显示离线就绪的毫秒数。实扫、粘贴、旧版接收和视频回放分开评价。没有测量工具时保留空白。模拟手机结果另列。</p>
+<details id="measureImport"><summary>从实机图谱读入计时与帧率</summary>
+<p>仅限同一次实机测试。在被测手机打开“图层 → 本机体验检查”，导出测量值。请核实来源后选择目标手机。文件没有设备身份，不可据此认定来自真机。请勿读入模拟数据或他人的记录。</p>
+<nav><button data-device="ios">读入 iPhone 数值</button><button data-device="android">读入 Android 数值</button></nav>
+<input type="file" hidden id="measureFile" accept=".json,application/json"><p id="measurePreview" role="status"></p>
+<button id="measureApply" hidden>确认同台实机并替换数值</button><button id="measureCancel" hidden>取消</button></details>
 <div id="phones" tabindex="-1"></div>
 <h2>下一轮复查</h2>
 <p id="deviceAdvice" role="status"></p>

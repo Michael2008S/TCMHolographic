@@ -86,3 +86,11 @@
  body.hasSheet:not(.comparing,.observingScene,.focusViewer) #viewer.sourcePlate #tools{top:71px}
  #viewer.sourcePlate #headline{font-size:clamp(16px,5vw,22px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:calc(100vw - 154px)}
 }
+
+#deviceCheck{margin-top:9px;border-top:1px solid var(--line);font-size:13px}
+#deviceCheck summary{color:var(--jade);padding:12px 0 9px;min-height:40px;cursor:pointer}
+#deviceCheck output{white-space:pre-line;display:block;line-height:1.7;color:var(--ink);font-variant-numeric:tabular-nums}
+#layers #deviceCheck button{border:1px solid #47706f;border-radius:9px;padding:7px 9px;margin:7px 5px 0 0;min-height:42px;background:#18373e;color:#bef2e6;font-size:14px}
+#layers #deviceCheck button:disabled{opacity:.52}
+#layers #deviceCheck p{margin:7px 0}
+#layers #deviceCheck [role=status]{color:var(--amber);font-size:13px}

@@ -1,3 +1,4 @@
+import {deviceCheck} from './deviceCheck.js'
 export const profiles=[
  {id:'eco',label:'节能',ratio:.8,limit:1100000,trails:1,fps:30},
  {id:'smooth',label:'流畅',ratio:1.15,limit:2200000,trails:2,fps:45},
@@ -53,6 +54,7 @@ export function bindGraphics({renderer,touch,refresh}){
  const state=qualityController({touch,preference}),canvas=renderer.domElement
  let label,lastPaint=0,lastDraw=0,nextDraw=0,showStats=false,lost=false
  const meter=document.getElementById('frameRate')
+ const check=deviceCheck(state,refresh)
  function indicate(){
   const name=state.profile.label
   const rate=state.fps?state.fps+' 帧/秒':'等待连续画面'
@@ -74,6 +76,7 @@ export function bindGraphics({renderer,touch,refresh}){
   for(const {label,id} of profiles)select.add(new Option(label,id))
   select.value=state.mode
   select.onchange=()=>{
+   check.cancel()
    state.select(select.value)
    try{localStorage.setItem(profileKey,state.mode)}catch{}
    apply();refresh()
@@ -81,7 +84,7 @@ export function bindGraphics({renderer,touch,refresh}){
   stats.checked=showStats
   stats.onchange=()=>{showStats=stats.checked;meter.hidden=!showStats;indicate()}
   label=group.querySelector('small')
-  root.append(group);indicate()
+  root.append(group);check.mount(group);indicate()
  }
  function beforeDraw(now){
   lastDraw=now
@@ -98,11 +101,11 @@ export function bindGraphics({renderer,touch,refresh}){
  }
  canvas.addEventListener('webglcontextlost',event=>{
   event.preventDefault()
-  lost=true;state.reset();indicate()
+  check.cancel();lost=true;state.reset();indicate()
  })
  canvas.addEventListener('webglcontextrestored',()=>{
   lost=false;state.reset();apply();refresh()
  })
  document.addEventListener('visibilitychange',()=>{state.reset();if(!document.hidden)refresh()})
- return {menu,apply,beforeDraw,canPaint,get trails(){return state.profile.trails}}
+ return {menu,apply,beforeDraw,canPaint,check,get manual(){return state.mode!=='auto'},get trails(){return state.profile.trails}}
 }
