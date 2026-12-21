@@ -73,3 +73,12 @@ test('observation guide uses the actual held phase and keeps references',()=>{
  }
  assert.equal(viewGuide(studyView(candidates.model[0].hash)),'')
 })
+import {reviewSlip} from '../src/reviewSlip.js'
+import {courseCandidates} from '../tools/course-candidates.mjs'
+test('observation receipt is limited to eligible catalogue content',()=>{
+ for(const row of courseCandidates){
+  const item={hash:row.hash,kind:'course',stage:'consider'}
+  assert.match(reviewSlip(item,'4.10','test'),/原方向/)
+  assert.equal(reviewSlip({...item,stage:'observe'}),undefined)
+ }
+})

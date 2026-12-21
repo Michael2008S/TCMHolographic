@@ -1,3 +1,5 @@
+import {reviewSlip} from './reviewSlip.js'
+import {downloadText} from './storySheet.js'
 import {parseScene} from './shareLink.js'
 import {trialScope} from './trialPath.js'
 import {studyView} from './studyViews.js'
@@ -45,6 +47,8 @@ export function trialPanel({openViews,openStudy,openCourse}){
        const tools=el(row,'div','')
        tools.className='makerTools'
        const scene=parseScene(item.hash)
+       const slip=reviewSlip(item,version,build)
+       if(slip)el(row,'button','保存复核单').onclick=()=>downloadText('review-'+build+'.txt',slip,'text/plain')
        if(scene?.kind==='net'&&item.kind==='course'){
          el(tools,'button','逐条查阅').onclick=exit(()=>openStudy(scene))
          const resolveTrial=trialScope(item)
