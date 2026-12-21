@@ -7,8 +7,11 @@ import base from '../data/anatomy.json' with {type:'json'}
 
 export const chunkName=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/
 const regions={
- // The first group also supplies the immediately available internal tours.
- chest:'heart lungs diaphragm ribs airway arteries kidneys',
+ // Only meshes visible on the landing view. A rib cage is much larger
+ // than the two aortic references, so let those load independently.
+ chest:'heart lungs diaphragm airway',
+ cage:'ribs',
+ core:'arteries kidneys',
  reference:'spine vessels digestive',
  abdomen:'liver pancreas small colon gall bladder spleen',
  hand:'hands palm forearm arms armFlow handMuscles',

@@ -133,13 +133,15 @@ export function makeRoute(d,parts){
  return {render,outer,scene,dispose}
 }
 
-export function passagePlayer(parts){
+export function passagePlayer(parts,prepare){
+ let revision=0
  const dialog=document.createElement('dialog')
  dialog.id='passage';dialog.setAttribute('aria-label','人体内部漫游')
  dialog.innerHTML=`<div class="insideBar"><div><small>INSIDE　/　截面重建示意</small><strong>人体内部漫游</strong></div>
    <div>${Object.entries(passages).map(([id,d])=>`<button data-tube="${id}">${d.title}</button>`).join('')}</div>
    <button id="leaveInside">返回人体</button></div>
    <div id="tubeView"><canvas aria-label="内部漫游，拖动环顾，使用下方时间条移动"></canvas>
+   <div id="tubeStatus" role="status" hidden><p></p><button id="retryTube" hidden>重试载入</button></div>
    <button id="saveTube">保存此处</button><button id="shareTube">分享</button><output id="tubeSaved" role="status"></output>
    <button id="tubeMap" aria-pressed="false" title="切换内外视角"><span>外侧定位 ↗</span></button>
    <div id="tubeHint">拖动环顾　·　双击回正</div></div>
@@ -237,7 +239,7 @@ export function passagePlayer(parts){
  dialog.onclick=e=>{
    const el=e.target.closest('button')
    if(!el)return
-   if(el.dataset.tube)load(el.dataset.tube)
+   if(el.dataset.tube)select(el.dataset.tube)
    if(el.dataset.station!==undefined){toggle(false);reset();seek(+el.dataset.station)}
  }
  canvas.onpointerdown=e=>{
@@ -258,12 +260,53 @@ export function passagePlayer(parts){
  reduced.addEventListener('change',()=>{if(reduced.matches)toggle(false)})
  document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden)toggle(false)})
  dialog.onclose=()=>{
+   if(dialog.open)return
+   revision++
+   $('retryTube').onclick=null
    clearTimeout(hideSaved);$('tubeSaved').textContent=''
    cancelAnimationFrame(frame);route?.dispose();route=null;d=null;drag=null
    toggle(false);$('tubeInfo').open=false
    wash?.dispose();wash=null
-   renderer.clear()
+   renderer?.clear()
    $('journeys').focus({preventScroll:true})
+ }
+ function select(key,saved,paused=false){
+   const next=passages[key]
+   if(!next)return
+   const token=++revision
+   const status=$('tubeStatus'),retry=$('retryTube')
+   const current=()=>dialog.open&&token===revision
+   const activate=()=>{
+     if(!current())return
+     status.hidden=true
+     dialog.removeAttribute('data-loading')
+     retry.onclick=null
+     load(key)
+     if(paused||saved||document.hidden)toggle(false)
+     if(saved){
+       seek(saved.time)
+       x=saved.x;y=saved.y
+     }
+     cancelAnimationFrame(frame)
+     frame=requestAnimationFrame(paint)
+   }
+   const wait=prepare?.(next.group==='arteries'?['arteries','heart','ribs','kidneys']:['airway','lungs','ribs'])
+   if(!wait)return activate()
+   // A switch, retry or close can supersede this request without cancelling
+   // downloads still used by the main model. Never start a stale camera.
+   cancelAnimationFrame(frame)
+   toggle(false)
+   dialog.dataset.loading='true'
+   status.hidden=false
+   status.firstElementChild.textContent='正在载入'+next.title+'的参照结构…'
+   retry.hidden=true
+   dialog.querySelectorAll('[data-tube]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tube===key))
+   retry.onclick=()=>select(key,saved,paused)
+   wait.then(activate,()=>{
+     if(!current())return
+     status.firstElementChild.textContent=next.title+'的参照结构未载入。请检查网络或修复离线缓存。'
+     retry.hidden=false
+   })
  }
  return {
   get active(){return dialog.open},
@@ -273,20 +316,14 @@ export function passagePlayer(parts){
     const result=captureLens(renderer,route.scene,eye(0),vector(0,0,0),w,h,!!wash,eye)
     return {...result,dispose(){result.dispose();dirty=true}}
   },
-  snapshot(){return dialog.open&&route?{type:'tube',id,time:progress,x,y,outside}:null},
+  snapshot(){return dialog.open&&!dialog.dataset.loading&&route?{type:'tube',id,time:progress,x,y,outside}:null},
   open(key='left',saved,paused=false){
    renderer??=new T.WebGLRenderer({canvas,antialias:true})
    wash?.dispose()
    wash=modalInk(renderer)
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
    changeView(saved?.outside??false)
-   load(key)
-   if(paused)toggle(false)
-   if(saved){
-     toggle(false);seek(saved.time)
-     x=saved.x;y=saved.y
-   }
-   dialog.showModal()
-   frame=requestAnimationFrame(paint)
+   if(!dialog.open)dialog.showModal()
+   select(key,saved,paused)
  }}
 }

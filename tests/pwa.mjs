@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {mkdir,mkdtemp,readdir,rm} from 'node:fs/promises'
 const root=new URL('../release/pwa/',import.meta.url)
 const expected=(await readdir(root)).filter(name=>/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(name)).map(name=>'/'+name).sort()
-assert.deepEqual(expected.map(f=>f.split('-')[1]).sort(),['abdomen','body','chest','face','foot','hand','head','lobes','reference','torso','wrist'])
+assert.deepEqual(expected.map(f=>f.split('-')[1]).sort(),['abdomen','body','cage','chest','core','face','field','foot','hand','head','lobes','reference','torso','wrist'])
 if(process.platform==='darwin'&&spawnSync('/usr/bin/ruby',['-rwebrick','-e','exit']).status===0){
  const log=execFileSync('/bin/zsh',['tools/start-pwa.command','--check-ruby'],{timeout:45000,encoding:'utf8'})
  assert(log.includes((expected.length+6)+' 个文件，'+expected.length+' 个模型块'),log)
@@ -38,7 +38,7 @@ try{
   await page.click('#closeInstall')
   if(!offline){
    assert.deepEqual([...chunks].sort(),expected,'首次缓存逐块下载且不重复请求首屏资源')
-   for(const part of ['hand','wrist','lobes']){
+   for(const part of ['hand','wrist','lobes','field','cage','core']){
     const target=expected.find(name=>name.startsWith('/mesh-'+part+'-'))
     const before=chunks.length
     await page.evaluate(async path=>{
@@ -68,6 +68,18 @@ try{
   }
   await page.click('[data-respire="2.4"]')
   await page.waitForFunction(()=>document.querySelector('#airPhase')?.innerText==='吸气末')
+  await page.click('#fieldOpen')
+  await page.waitForSelector('#fieldCanvas')
+  await page.fill('#fieldQuery','左坐骨神经')
+  assert.equal(await page.innerText('#fieldName'),'左坐骨神经')
+  await page.click('#close')
+  await page.click('#journeys')
+  await page.click('[data-journey=inside]')
+  await page.waitForSelector('#tubePlay')
+  await page.click('[data-tube=aorta]')
+  await page.waitForFunction(()=>document.querySelector('#tubeNow strong')?.textContent.includes('升主动脉'))
+  assert(await page.isVisible('#saveTube'))
+  await page.click('#leaveInside')
   if(!offline){
    const cdp=await context.newCDPSession(page)
    const {installabilityErrors:errors}=await cdp.send('Page.getInstallabilityErrors')
@@ -75,7 +87,7 @@ try{
    assert.deepEqual(errors,[])
   }
   assert.deepEqual(errors,[])
-  console.log(offline?'关闭服务并断网，重启 Chrome 后复核进度、右跟骨、手部、腕部神经、肺叶及呼吸定格通过':'首次缓存、三类分块独立修复与安装引导通过')
+  console.log(offline?'关闭服务并断网，重启 Chrome 后复核进度、右跟骨、手部、腕部神经、肺叶、呼吸定格、分层与内部漫游通过':'首次缓存、六类分块独立修复与安装引导通过')
   await context.close()
   if(!offline){server.close();server.closeAllConnections()}
  }
