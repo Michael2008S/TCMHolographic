@@ -38,7 +38,7 @@ export function playPack(pack,play){
  const notes=pack.data.scenes.map(s=>s.note||'')
  play(storySteps(pack),false,false,{author:pack.author,notes})
 }
-export function setupCreator({dialog,play,extensions,openConcept,explore}){
+export function setupCreator({dialog,play,extensions,openConcept,explore,openViews}){
  let draft
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage()){
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage)
@@ -52,7 +52,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore}){
    draft??=fresh()
    const history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
-    <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="goExtensions">扩展管理</button></div>
+    <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="openViews">对照创作</button><button id="goExtensions">扩展管理</button></div>
     <section id="workSequence" hidden>
      <strong></strong><p></p><div id="workSequenceShots"></div>
      <small></small>
@@ -302,6 +302,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore}){
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))
    $('goExtensions').onclick=extensions
+   $('openViews').textContent=say('对照创作','Compare views')
+   $('openViews').onclick=()=>{$('dialog').close();openViews()}
    labels();filter();load()
    const owner=$('creatorPage')
    let language=activeLanguage()

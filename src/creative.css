@@ -177,3 +177,15 @@
 #studyCompareBar button{min-height:44px;min-width:44px;color:var(--jade);background:#23434a;border-radius:13px;font-size:20px}
 #studyCompareBar #compareBack{flex:1;font-size:14px;line-height:1.4;overflow-wrap:anywhere;padding:6px;color:#ffe5b1;background:#39312a;white-space:normal}
 #studyCompareBar button:focus-visible{outline:2px solid var(--amber)}
+
+#detail #studyDeck button,#detail #compareEdit{min-height:44px;white-space:normal;font-size:14px;padding:8px 13px;line-height:1.45;border-radius:12px;border:1px solid #588282;background:#163338;color:var(--jade);margin:2px 0}
+#detail #studyDeck button:hover,#detail #compareEdit:hover{border-color:var(--jade)}
+#detail #studyDeck button:disabled{opacity:.48}
+#detail #studyDeck #deckPlay,#detail #compareEdit{color:#052125;background:var(--jade);font-weight:600}
+#deckEdit article,#deckSaved article{margin-block:11px;border:1px solid #406363;background:#133136;padding:11px 13px;border-radius:14px}
+#deckEdit strong{display:block;font-size:16px;color:var(--amber)}
+#studyDeck .makerTools{margin-top:9px;gap:6px}
+#deckStatus{color:var(--amber);min-height:9px;margin:6px 0;font-size:14px}
+#deckSaved>summary{color:var(--jade);cursor:pointer;padding-block:13px}
+#studyDeck [hidden]{display:none}
+#detail #creatorPage .makerTabs{flex-wrap:wrap;gap:6px}

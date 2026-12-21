@@ -1,3 +1,4 @@
+import {viewCreator} from './viewCreator.js'
 import {studyView} from './studyViews.js'
 import {studyText} from './studyLanguages.js'
 import {makerText as say} from './creatorLanguages.js'
@@ -28,6 +29,7 @@ export function viewSources(host,view){
 export function studyCompare({dialog,display,switchPhase}){
  const bar=$('studyCompareBar')
  let active
+ const creator=viewCreator({dialog,show,viewTitle,viewSources})
  function stop(){active=null;bar.hidden=true}
  function render(index,previous){
    const {views}=active
@@ -75,7 +77,7 @@ export function studyCompare({dialog,display,switchPhase}){
    dialog(say('原画面对照','Compare views'),`<section id="compareStudyPage">
      <strong id="compareTitle"></strong><p id="compareIntro"></p>
      <div id="compareOptions"></div>
-     <div id="compareSources"></div>
+     <div id="compareSources"></div><button id="compareEdit" class="atlasLink"></button>
    </section>`)
    $('compareTitle').textContent=viewTitle(main.label)
    $('compareIntro').textContent=say('每次只改变一个条件。用左右按钮切换，点击中间的名称回到这里。','Change one setting at a time. Use the arrows to switch, or the name to return here.')
@@ -93,6 +95,8 @@ export function studyCompare({dialog,display,switchPhase}){
      b.onclick=()=>show(pair,i?1:0,n=>open(pair[n].hash))
    }
    viewSources($('compareSources'),main)
+   $('compareEdit').textContent=say('编排对照','Arrange views')
+   $('compareEdit').onclick=()=>creator.open(hash)
  }
- return {open,show,stop}
+ return {open,show,stop,edit:creator.open}
 }
