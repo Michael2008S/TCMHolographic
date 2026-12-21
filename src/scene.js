@@ -862,5 +862,6 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(waiting&&!status.lastElementChild.hidden)throw Error('局部结构未载入，请检查网络或修复缓存。')
     return !waiting&&!tween
   }
-  return {mapData,setInk,graphics,lens,captureReady,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
+  const studyMeshes=()=>({waiting,plate:layers.plate,side:layers.closeSide,meshes:organs.plate.meshes})
+  return {mapData,studyMeshes,setInk,graphics,lens,captureReady,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }

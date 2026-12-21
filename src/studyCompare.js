@@ -1,3 +1,4 @@
+import {addPlanes,planeSamples} from './viewPlanes.js'
 import {viewCreator} from './viewCreator.js'
 import {studyView} from './studyViews.js'
 import {studyText} from './studyLanguages.js'
@@ -26,7 +27,7 @@ export function viewSources(host,view){
  element(details,'small',phase?say('阶段与幅度为教学示意，部件配准待复核。','Illustrative phase and motion. Registration pending review.'):
    say('模型配准待复核。单看会隐藏周围结构。','Registration pending review. Isolating the part hides surrounding structures.'))
 }
-export function studyCompare({dialog,display,switchPhase}){
+export function studyCompare({dialog,display,switchPhase,meshes}){
  const bar=$('studyCompareBar')
  let active
  const creator=viewCreator({dialog,show,viewTitle,viewSources})
@@ -95,6 +96,7 @@ export function studyCompare({dialog,display,switchPhase}){
      b.onclick=()=>show(pair,i?1:0,n=>open(pair[n].hash))
    }
    viewSources($('compareSources'),main)
+   addPlanes($('compareSources'),main,scene=>planeSamples(scene,meshes()))
    $('compareEdit').textContent=say('编排对照','Arrange views')
    $('compareEdit').onclick=()=>creator.open(hash)
  }

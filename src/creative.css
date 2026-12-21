@@ -189,3 +189,15 @@
 #deckSaved>summary{color:var(--jade);cursor:pointer;padding-block:13px}
 #studyDeck [hidden]{display:none}
 #detail #creatorPage .makerTabs{flex-wrap:wrap;gap:6px}
+
+#viewPlanes label{display:grid;gap:4px;margin:7px 0;font-size:14px;color:var(--jade)}
+#viewPlanes select{padding:6px;font-size:15px;background:#163438;color:var(--ink);border-radius:10px;min-height:42px;width:100%;border:1px solid #527574}
+#viewPlanes b{font-weight:500;color:var(--amber)}
+.planeGrid{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+.planeGrid figure{margin:0;min-width:0;font-size:13px}
+.planeGrid canvas{width:100%;display:block;aspect-ratio:1;max-width:256px;border-radius:10px;margin-block:6px;border:1px solid #38525b}
+#viewPlanes .planeGrid small{font-size:12px;padding-block:0}
+#viewPlanes section>p{font-size:13px;line-height:1.6}
+
+.planeKey{display:grid;align-content:center;gap:6px;font-size:14px;line-height:1.5;padding:10px 11px;border-left:2px solid #507777}
+.planeKey span{color:var(--jade)}
