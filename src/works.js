@@ -43,10 +43,20 @@ export function worksPanel(host,handlers){
  const backup=add(host,'div')
  const list=add(host,'div')
  let previous,after
- function controls(items){
+ function contents(rows){
+   const items=rows.slice()
+   const saved=JSON.parse(localStorage.getItem('guanluo.creator.v1')||'null')
+   if(saved){
+     if(validatePack(saved).kind!=='story')throw Error('本机草稿类型错误')
+     items.push({name:'草稿 · '+saved.title,item:saved})
+   }
+   for(const item of readDecks(localStorage))items.push({name:item.views.map(h=>studyView(h).label).join(' → ').slice(0,100),item})
+   return items
+ }
+ function controls(){
    backup.replaceChildren()
    add(backup,'button','导出作品备份',()=>{
-     const rows=checkedWorks(items)
+     const rows=mergeWorks([],{format:'guanluo-library/1',rows:contents(collection(localStorage))})
      downloadText('观络-作品备份.json',JSON.stringify({format:'guanluo-library/1',rows}))
    })
    const file=add(backup,'input')
@@ -82,6 +92,11 @@ export function worksPanel(host,handlers){
    try{
      const rows=collection(localStorage)
      status.textContent='本机命名副本 '+rows.length+' · 64 份后只可合并备份'
+     const stamp=JSON.stringify(rows)
+     function persist(next){
+       if(JSON.stringify(collection(localStorage))!==stamp)throw Error('作品已更新，请重新展开作品列表。')
+       write(next)
+     }
      const save=(item,name,index)=>{
        const next=prompt('本机副本名称',name)?.trim()
        if(!next)return
@@ -90,14 +105,11 @@ export function worksPanel(host,handlers){
          rows.unshift({name:next,item})
        }
        else rows[index].name=next
-       write(rows)
+       persist(rows)
      }
      add(list,'button','另存当前讲解',()=>save(handlers.current(),handlers.current().title))
-     const items=rows.slice()
-     const saved=JSON.parse(localStorage.getItem('guanluo.creator.v1')||'null')
-     if(saved)items.push({name:'草稿 · '+saved.title,item:validatePack(saved)})
-     for(const item of readDecks(localStorage))items.push({name:item.views.map(h=>studyView(h).label).join(' → '),item})
-     controls(items)
+     const items=contents(rows)
+     controls()
      for(const [i,{name,item}] of items.entries()){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')
@@ -105,11 +117,12 @@ export function worksPanel(host,handlers){
        add(row,'button','打开',()=>item.kind?handlers.story(structuredClone(item)):handlers.deck(item))
        add(row,'button',i<rows.length?'重命名':'命名副本',()=>save(item,name,i<rows.length?i:null))
        if(i<rows.length)add(row,'button','移除副本',()=>{
-         if(confirm('移除这份命名副本？'))write(rows.filter((_,j)=>j!==i))
+         if(confirm('移除这份命名副本？'))persist(rows.filter((_,j)=>j!==i))
        })
      }
    }catch(e){status.textContent='读取失败，原记录保留。'+e.message}
  }
  host.ontoggle=()=>{if(host.open)draw()}
  input.oninput=draw
+ return ()=>{if(host.open)draw()}
 }

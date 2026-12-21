@@ -299,6 +299,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    })
    $('workSave').onclick=guarded(()=>{
      localStorage.setItem(draftKey,JSON.stringify(validatePack(draft)))
+     refreshShelf()
      message('已保存一份本机草稿。')
    })
    $('workLoad').onclick=guarded(()=>{
@@ -310,7 +311,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    })
    $('workDiscard').onclick=guarded(()=>{
      if(!confirm(say('删除本机保存的草稿？当前编辑画面会保留。','Delete the saved draft? The open editor will stay unchanged.')))return
-     localStorage.removeItem(draftKey);message('已删除本机草稿。')
+     localStorage.removeItem(draftKey);refreshShelf();message('已删除本机草稿。')
    })
    function publish(sheet){
      validatePack(draft)
@@ -326,7 +327,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    $('goExtensions').onclick=extensions
    $('openViews').textContent=say('对照创作','Compare views')
    $('openViews').onclick=()=>{$('dialog').close();openViews()}
-   worksPanel($('workShelf'),{
+   const refreshShelf=worksPanel($('workShelf'),{
      current:()=>validatePack(draft),
      story:item=>{draft=item;load();$('workShelf').open=false;message('已打开副本，可撤销。')},
      deck:item=>{$('dialog').close();openViews(item)}
