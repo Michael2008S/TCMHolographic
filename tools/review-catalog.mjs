@@ -37,6 +37,7 @@ import {sleepShots} from '../src/sleepCourse.js'
 import {hourWords,readingWords,scienceWords,hourSource} from '../src/timeWords.js'
 import {circadian} from '../src/circadian.js'
 import {terms,calendarSource,positionSource} from '../src/solarTerms.js'
+import {seasonSource,seasonWords,termWords} from '../src/seasonCulture.js'
 import {tours} from '../src/seasonTours.js'
 import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
@@ -138,9 +139,12 @@ export function reviewCatalog(record,digest){
  }
  for(const t of terms)extra('term/'+t.longitude,t.name+' · '+t.title,t.prompt,'medical spatial',[],
    [ref('香港天文台 · 二十四节气',calendarSource),ref('美国海军天文台 · 近似太阳位置',positionSource),bp],true,
-   [['黄经',t.longitude+'°'],['景物',t.poem],['观察图层',t.ids.join('、')]])
- for(const t of tours)extra('season/'+t.season,t.label+' · '+t.poem,t.lead,'medical spatial',[],[bp],true,
-   t.stops.map(s=>[s.label,s.prompt+'　'+s.ids.join('、')]))
+   [['黄经',t.longitude+'°'],['景物',t.poem],['观察图层',t.ids.join('、')],...['zh-Hant','en'].map(lang=>{const row=termWords(t.index,lang);return [lang+' · '+row.name,row.title+' · '+row.prompt]})])
+ for(const t of tours)extra('season/'+t.season,t.label+' · '+t.poem,t.lead,'medical spatial rights',[],[bp,ref('《素问》卷一 · 四气调神大论',seasonSource)],true,
+   [...t.stops.map(s=>[s.label,s.prompt+'　'+s.ids.join('、')]),...['zh-CN','zh-Hant','en'].flatMap(lang=>{
+     const row=seasonWords(t.season,lang)
+     return [[lang+' · '+row.line,row.plain+' '+row.question],...row.stops.map(stop=>[lang+' · '+stop.label,stop.prompt])]
+   })])
  stages.forEach((s,i)=>extra('life/'+i,s.stage+' · '+s.topic,s.text,'rights medical spatial',[],
    [ref(...s.source),bp],true,[['问题',s.question],['成人参照',s.prompt],['图层',[...s.ids,...s.other.ids].join('、')],
      ['小测',s.check],['选项',s.choices.join(' / ')],['参考答案',s.choices[s.answer]],['解释',s.reason]]))

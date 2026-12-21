@@ -8,7 +8,7 @@ const keys=new Map(Object.entries(translationBase).map(([k,[s]])=>[s,k]))
 const fixed=new Set(lockedPhrases)
 const studyFields='#bodyRelation,#sheetGrip span,.studyTabs b,.studyTabs button,.studyPanel :is(h3,h4,button,summary,.note,.phaseMenu a,.phaseMenu .sliceBox b,.partIds p):not(#valveExplanation),#studyQuick button:not([data-for=studySolo]),#headline,#subline,#sectionName'
 const visibleFields=[
- studyFields,'#guideVoice',
+ studyFields,'#guideVoice','#closeViews button',
  '.brand span','#shuffle','.curious .sectionHead h2','#stories button','#models','#openPocket','#teacherBtn','#examples','#shareScene span','#layerBtn','#rhythmFocus span','.safety','.headTools .stamp','#todayTopic small','#hint','#hint span','#pins [data-region] span',
  '#home','#topics','#journeys','#saved','#terms','#openEasy','#openCreator','#startAsk','#beginWalk','#tourHome','#handPreview',
  '#findAtlas span','#myAtlas','#regionList summary','#regionList button span','#expertTopics button','.homeChoices [data-mode]',
@@ -97,7 +97,7 @@ function update(){
  if(caption)caption.innerHTML=en?'Chinese medicine<br> and its culture':hant?'觀察中醫的<br>文化脈絡':'观察中医的<br>文化脉络'
  welcomeText()
  for(const el of document.querySelectorAll('#rhythmFocus,#airToggle,#beatToggle,#slowPulse'))translateAttrs(el,guideText)
- for(const el of document.querySelectorAll('#query,#inkToggle,#findAtlas,#closeShare,#sceneURL,#shareQR,#saveScene,#projectSeek,#walkPanel,#easyView,.homeChoices [role=group],.observationEntry')){
+ for(const el of document.querySelectorAll('#query,#inkToggle,#findAtlas,#closeViews,#closeShare,#sceneURL,#shareQR,#saveScene,#projectSeek,#walkPanel,#easyView,.homeChoices [role=group],.observationEntry')){
    const raw=ariaOriginal.get(el)||el.getAttribute('aria-label')
    if(raw){ariaOriginal.set(el,raw);el.setAttribute('aria-label',label(raw))}
  }

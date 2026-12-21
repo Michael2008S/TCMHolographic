@@ -175,3 +175,24 @@
  .lifeChoices button{padding:10px 12px;gap:2px}
  .lifeChoices b{font-size:16px}
 }
+
+#seasonCulture{border-block:1px solid #73958959;margin-block:14px;padding:12px 0}
+#seasonCulture :is(small,a){display:block;font-size:13px;line-height:1.6;margin-block:5px}
+#seasonCulture b{font:600 24px/1.5 var(--serif);color:var(--glint)}
+#seasonCulture #seasonPeer{margin:10px 0;padding:10px;background:#0a182450;border-radius:10px}
+#seasonPeer .peerTabs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+#seasonPeer .peerTabs button{flex:auto}
+#seasonPeer .peerTabs button[aria-pressed=true]{color:var(--glint);border-color:currentColor}
+#seasonPeer article{font-size:15px;line-height:1.7;margin:7px 0}
+#timeExhibit #peerJump{width:100%}
+.seasonCards b i{font-family:var(--serif);font-style:normal}
+:lang(en) .termRow div{grid-template-columns:repeat(3,minmax(0,1fr))}
+:lang(en) .termRow b{font:600 15px/1.35 var(--serif)}
+:lang(en) :is(.seasonCards b,.termRow b,#dial button,#timeExhibit h3){overflow-wrap:anywhere}
+:lang(en) #timeExhibit button{height:auto;min-height:43px;padding:5px 8px;white-space:normal}
+:lang(en) #timeExhibit .tourTerms{grid-template-columns:repeat(2,minmax(0,1fr))}
+:lang(en) #timeExhibit .seasonStops button{font-size:13px;padding:4px}
+@media(max-width:560px){
+ :lang(en) .termRow div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :lang(en) .seasonCards button{height:auto;padding-right:38px}
+}

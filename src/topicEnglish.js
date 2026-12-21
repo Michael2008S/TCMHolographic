@@ -2,7 +2,7 @@ import {terms} from './solarTerms.js'
 
 // English renderings of the existing prompts. Keep the original sources,
 // adult-model limits and calendar angles from the same course catalogue.
-const solar=[
+export const solar=[
  ['Start of Spring','Hand bones','Turn the palm toward you. Follow one finger from palm to tip and compare the bone segments.'],
  ['Rain Water','Large arteries','Follow a thick vessel to its branches. Which are still visible from behind?'],
  ['Awakening of Insects','Mandible','Look from the side for the part that rises from the back of the jaw.'],
@@ -28,7 +28,7 @@ const solar=[
  ['Minor Cold','Lower leg muscles','Look behind the lower leg. Compare the direction of the muscles with the bones.'],
  ['Major Cold','Diaphragm','Turn from a front view to a view from below. Compare the curves on either side.']
 ]
-const seasons=[
+export const seasons=[
  ['Spring','Shoulder','Find the upper arm bone. Compare the shoulder muscles from the back and front.'],
  ['Spring','Forearm','Trace the forearm from elbow to wrist. Turn it to compare overlapping muscles and bones.'],
  ['Spring','Palm','Follow the thumb from the wrist, then return along the little finger side. Compare the paths.'],
