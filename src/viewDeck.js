@@ -17,10 +17,10 @@ export function checkedDeck(value){
  check(views.includes(origin)&&views.every(v=>allowed.delete(v)))
  return {format,origin,views:[...views]}
 }
-export function newDeck(origin){
+export function newDeck(origin,second){
  const main=studyView(origin)
  check(main?.comparisons.length)
- return checkedDeck({format,origin,views:[origin,main.comparisons[0].hash]})
+ return checkedDeck({format,origin,views:[origin,second??main.comparisons[0].hash]})
 }
 export function readDecks(storage){
  const saved=storage.getItem(viewDeckKey)

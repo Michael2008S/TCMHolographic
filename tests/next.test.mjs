@@ -15,3 +15,14 @@ test('partial edits retain trial status without stale identifiers',()=>{
  alignOrigin(p,'逐镜',true)
  assert.equal(p.source,'逐镜')
 })
+import {candidates} from '../tools/field-candidates.mjs'
+import {studyView} from '../src/studyViews.js'
+import {newDeck,checkedDeck} from '../src/viewDeck.js'
+test('all selected pairs retain origin and order',()=>{
+ let count=0
+ for(const {hash} of Object.values(candidates).flat())for(const b of studyView(hash).comparisons){
+  assert.deepEqual(checkedDeck(newDeck(hash,b.hash)).views,[hash,b.hash])
+  count++
+ }
+ assert.ok(count>=1059)
+})

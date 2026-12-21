@@ -70,7 +70,7 @@ export function studyCompare({dialog,display,switchPhase,meshes}){
  },true)
  document.addEventListener('keydown',e=>{if(active&&e.key==='Escape')stop()})
  window.addEventListener('hashchange',stop)
- function open(hash){
+ function open(hash,selection){
    const main=studyView(hash)
    if(!main)return
    stop()
@@ -93,12 +93,12 @@ export function studyCompare({dialog,display,switchPhase,meshes}){
      // Compare each alternative with the original, never two alternatives
      // that could differ in both isolation and phase.
      const pair=[main,views[i||1]]
-     b.onclick=()=>show(pair,i?1:0,n=>open(pair[n].hash))
+     b.onclick=()=>show(pair,i?1:0,n=>open(pair[n].hash,pair))
    }
    viewSources($('compareSources'),main)
    addPlanes($('compareSources'),main,scene=>planeSamples(scene,meshes()))
    $('compareEdit').textContent=say('编排对照','Arrange views')
-   $('compareEdit').onclick=()=>creator.open(hash)
+   $('compareEdit').onclick=()=>selection?creator.open(selection[0].hash,selection[1].hash):creator.open(hash)
  }
  return {open,show,stop,edit:creator.open}
 }

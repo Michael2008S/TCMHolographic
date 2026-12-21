@@ -15,8 +15,8 @@ function add(parent,tag,text,action){
 export function viewCreator({dialog,show,viewSources,viewTitle}){
  let draft=null
  const history=draftHistory(null)
- function open(origin){
-   if(origin){draft=newDeck(origin);history.record(draft)}
+ function open(origin,second){
+   if(origin){draft=newDeck(origin,second);history.record(draft)}
    dialog(say('对照创作','Compare views'),`<section id="studyDeck">
      <p id="deckHint"></p>
      <div class="makerTools"><button id="deckImport"></button><input type="file" id="deckFile" accept=".json,application/json" hidden><button id="deckUndo"></button><button id="deckRedo"></button></div>
