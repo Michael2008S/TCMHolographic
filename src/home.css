@@ -219,12 +219,19 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 .focusViewer #guideCaption{bottom:147px}
 #viewer:has(#closeViews:not([hidden])) #guideCaption{bottom:62px}
 #askBox #openPocket{color:var(--jade);font-size:14px;min-height:42px}
-#pocket{max-height:88dvh;overflow:auto;overscroll-behavior:contain}
-#pocket .dialogHead{position:sticky;top:0;background:#10202a;z-index:2}
+#pocket{max-height:88dvh;overflow:hidden;overscroll-behavior:contain}
+#pocket[open]{display:flex;flex-direction:column}
+#pocket .dialogHead{position:relative;flex:none;background:#10202a;z-index:2}
+#pocket .pocketBody{min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#pocket[open].keyboard{inset-block:var(--pocket-top) auto;margin-block:0;max-height:var(--pocket-height)}
+#pocket[open].shortKeys .dialogHead{padding-block:3px;min-height:36px}
+#pocket[open].shortKeys #pocketForm{padding-block:3px;gap:2px 6px}
+#pocket[open].shortKeys #pocketMode{font-size:11px}
+#pocket[open].shortKeys .pocketBody{padding-block:4px}
 #pocket .dialogHead button{width:auto;color:var(--jade);font-size:15px}
 .pocketBody{padding:14px 18px 22px;font-size:15px;line-height:1.7}
 .pocketBody p{color:#b5cbd6;margin:8px 0}
-.pocketBody button{color:#9ae6d1;padding:7px 12px;border:1px solid #315358;border-radius:18px;min-height:41px;margin:4px 4px 0 0}
+.pocketBody button,#pocketForm button{color:#9ae6d1;padding:7px 12px;border:1px solid #315358;border-radius:18px;min-height:41px;margin:4px 4px 0 0}
 #pocketForm{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chatMode{display:block;font-size:12px;line-height:1.5;color:var(--muted)}
 #pocketMode{width:100%;color:#b5cbd6}
@@ -273,11 +280,14 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #netDetail a{color:var(--jade)}
 #turns article{margin:10px 0;border-bottom:1px solid #27424c;padding-block:8px}
 #turns b,.questionBubble{display:block;width:fit-content;max-width:92%;margin-left:auto;background:#184345;color:#adf8e7;border-radius:16px 16px 3px 16px;padding:8px 14px;font-weight:500;overflow-wrap:anywhere}
-#pocketAnswer{margin-top:12px;scroll-margin:70px}
+#pocketAnswer{margin-top:12px;scroll-margin:6px}
 #pocketAnswer .pocketReply{color:#effaf6;font-size:16px;line-height:1.8}
 #pocketAnswer .relationLine{display:block;border-left:2px solid #459987;padding-left:10px;margin:6px 0}
 #pocketStatus,#pocketRead{color:var(--amber);margin-top:7px}
-#pocketForm{position:sticky;bottom:0;padding-block:8px;background:#10202a}
+#pocketForm{flex:none;margin:0;padding:8px 16px max(10px,env(safe-area-inset-bottom));border-top:1px solid #25444c;background:#10202a}
+#pocketForm button{margin:0}
+#pocketForm input{width:0}
+#pocketMode{overflow-wrap:anywhere}
 #pocket .pocketControls button{font-size:14px;padding-inline:9px}
 #pocket .dialogHead{z-index:3}
 #vitals{padding:0 9px;gap:8px}

@@ -135,6 +135,33 @@ export function summary(a){
 export function setupPocket({chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
+ const body=modal.querySelector('.pocketBody')
+ // A keyboard may shrink the visual viewport without resizing the layout.
+ // Keep the form outside the scroller so it never covers the last line.
+ const viewport=window.visualViewport
+ function fit(){
+   const short=viewport&&viewport.scale<=1.01&&viewport.height+20<innerHeight
+   modal.classList.toggle('keyboard',!!short)
+   modal.classList.toggle('shortKeys',(short?viewport.height:innerHeight)<340)
+   if(short){
+     modal.style.setProperty('--pocket-top',viewport.offsetTop+'px')
+     modal.style.setProperty('--pocket-height',viewport.height+'px')
+   }
+ }
+ function open(){
+   if(modal.open)return
+   fit()
+   viewport?.addEventListener('resize',fit)
+   viewport?.addEventListener('scroll',fit)
+   modal.showModal()
+ }
+ function reveal(){
+   requestAnimationFrame(()=>{
+     if(!modal.open||modal.classList.contains('sceneTalk'))return
+     const top=body.getBoundingClientRect().top
+     body.scrollTop+=out.getBoundingClientRect().top-top-6
+   })
+ }
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
  let cancelPlan,cancelGuide,prior,priorValid,lastQuestion='',reply='',guided=''
  function rememberSubject(item,preserve=false){
@@ -186,6 +213,8 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  modal.onclose=()=>{
   // A delayed close event must not cancel a newer question.
   if(modal.open)return
+  viewport?.removeEventListener('resize',fit)
+  viewport?.removeEventListener('scroll',fit)
   const cloud=$('pocketCloud')
   delete cloud.dataset.retry
   cloud.open=false
@@ -207,7 +236,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  }
  expand.onclick=()=>{
    compact(!modal.classList.contains('sceneTalk'))
-   modal.scrollTop=0
+   body.scrollTop=0
  }
  function rememberTurn(){
   if(!lastQuestion||!reply)return
@@ -264,7 +293,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(localReply===welcome||result?.notice){
     for(const text of ['中府属于哪条经','看看心脏','帮我讲讲睡眠'])add(out,'button',text,()=>show(text))
   }
-  requestAnimationFrame(()=>out.scrollIntoView({block:result?.clarification||result?.review?'start':'nearest'}))
+  reveal()
  }
  function show(q,prepared,chosen=false){
   if(!q.trim())return
@@ -310,7 +339,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   delete out.dataset.chatScene;delete out.dataset.chatTitle
   out.replaceChildren()
   add(out,'div',lastQuestion).className='questionBubble'
-  requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
+  reveal()
   input.value=''
   input.blur()
   if(scene){
@@ -320,7 +349,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     rememberSubject(current,intent?.op!=='locate'&&!(intent?.op==='describe'&&marker&&/当前画面|眼前|这里/.test(q)))
     input.placeholder=say('继续问眼前的画面…','Ask about this view…')
     drawSceneAnswer(out,scene,show)
-    requestAnimationFrame(()=>{modal.scrollTop=0})
+    requestAnimationFrame(()=>{body.scrollTop=0})
     if(!plan.length||intent?.op!=='select')return
   }
   if(plan.length){
@@ -350,7 +379,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
        cloud.open=true
        cloud.dispatchEvent(new Event('retry'))
        cloud.scrollIntoView({block:'start'})
-       modal.scrollTop=0
+       body.scrollTop=0
       }).id='retryFlash'
     }
     return
@@ -405,11 +434,11 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  document.addEventListener('guanluo:language',entry)
  $('pocketForm').onsubmit=e=>{e.preventDefault();show(input.value)}
  $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder=say('提问或接着追问…','Try “Show the left upper lobe”')}
- $('openPocket').onclick=()=>{pause();frameButtons();modal.showModal()}
+ $('openPocket').onclick=()=>{pause();frameButtons();open()}
  $('pocketClose').onclick=()=>modal.close()
  return {explain(q,reply){
    pause()
-   if(!modal.open)modal.showModal()
+   open()
    show(q,reply)
  }}
 }
