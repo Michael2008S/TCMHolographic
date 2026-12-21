@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+import {deckCatalogue,checkDeckReceiver} from './deckReceivers.mjs'
 import {checkEndpoints} from './endpointReceiver.mjs'
 import {checkTrialReceivers} from './trialReceivers.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
@@ -58,8 +59,10 @@ async function rebuild([version,commit,count]){
  const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','tools','docs','examples','package.json'],{maxBuffer})
  execFileSync('tar',['-xf','-'],{cwd:dir,input,maxBuffer})
  await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
- const oldShots=await import(file(dir,'src/shotOptions.js')),oldLinks=await import(file(dir,'src/shareLink.js'))
+ const oldLinks=await import(file(dir,'src/shareLink.js')),oldShots=await import(file(dir,'src/shotOptions.js'))
  const old=catalogRows(oldShots,oldLinks)
+ const importer=supports(version,'4.8')?await import(file(dir,'src/viewDeck.js')):null
+ const decks=deckCatalogue(version,oldLinks.parseScene,importer?.checkedDeck)
  assert.equal(old.length,count)
  const payload=new Set(old.map(s=>s.hash))
  for(const {hash,key} of old){
@@ -85,7 +88,7 @@ async function rebuild([version,commit,count]){
  }
  execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'})
  const build=buildInfo(await readFile(join(dir,'dist/index.html'),'utf8'),version)
- report.receivers.push({...build,commit,...counts})
+ report.receivers.push({...build,commit,...counts,decks})
  console.log(version,counts)
  return {dir,build,parse:oldLinks.parseScene}
 }
@@ -164,6 +167,12 @@ try{
  for(const receiver of receivers){
    for(const [i,hash] of checks.entries())await check(receiver,hash,i)
    console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
+ }
+ report.decks=[]
+ for(const {dir,build} of receivers){
+   const entry=await checkDeckReceiver(browser,file(dir,'dist/index.html'),build.version)
+   report.decks.push(entry)
+   console.log('对照接收',entry.version,entry.via,entry.opened.length)
  }
  report.levels=[]
  for(const {dir,build} of receivers){

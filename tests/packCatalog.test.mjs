@@ -36,7 +36,7 @@ test('投稿命令可指定目标版本，失败原因指向需要新版本的�
    const path=join(dir,'story.json')
    await writeFile(path,JSON.stringify(p))
    const minor=Number(pkg.version.split('.')[1])
-   const supported=['3.9','4.0.1','4.2.1','4.4.1',...Array.from({length:minor+1},(_,i)=>'4.'+i)]
+   const supported=['3.9','4.0.1','4.2.1','4.4.1','4.6.1','4.8.1','4.10.1',...Array.from({length:minor+1},(_,i)=>'4.'+i)]
    for(const target of ['3.8','3.8.1',...supported,'4.4.2','4.'+(minor+1),'4.04','x']){
      const {status,stdout}=spawnSync(process.execPath,['tools/validate-pack.mjs','--target='+target,path],{encoding:'utf8'})
      assert.equal(status,supported.includes(target)?0:1,target)

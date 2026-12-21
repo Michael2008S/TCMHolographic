@@ -25,8 +25,9 @@ export function receiverFeatures(target,version,full=false){
    // including when that edge was just one stop in a longer graph.
    if(minor<2&&['paired','channel'].includes(path.kind))
      return result('play','可看关系图和旧版经脉讲解，不能制卡。讲解按旧版默认侧别播放。',true)
-   const related=minor<2&&channelLessons.has(path.edges[0]?.id)
-   return result('graph','可看关系图，不能播放这条完整课程或制卡。需要 4.'+minimum+' 或更新版。'+(related?'旧版可能另有单条关系讲解。':''))
+   const related=minor<2&&channelLessons.get(path.edges[0]?.id)
+   if(related)return result('partial','可看关系图。旧版播放按钮只讲“'+related.title+'”，不含整段。完整讲解和制卡需 4.'+minimum+' 或更新版。',true)
+   return result('graph','可看关系图，不能播放这条完整课程或制卡。需要 4.'+minimum+' 或更新版。')
  }
  const edit=minor>=7
  return result('course','可看关系图、播放整段并制作动态关系卡。'+(edit?'可用整段创作。':''),true,true,edit)

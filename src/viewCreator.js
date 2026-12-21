@@ -2,7 +2,7 @@ import {draftHistory} from './draftHistory.js'
 import {makerText as say} from './creatorLanguages.js'
 import {studyView} from './studyViews.js'
 import {downloadText} from './storySheet.js'
-import {newDeck,checkedDeck,readDecks,saveDeck,removeDeck} from './viewDeck.js'
+import {newDeck,checkedDeck,readDecks,saveDeck,removeDeck,deckFile} from './viewDeck.js'
 
 const $=id=>document.getElementById(id)
 function add(parent,tag,text,action){
@@ -39,7 +39,7 @@ export function viewCreator({dialog,show,viewSources,viewTitle,publish}){
      show(views,index,()=>open(),draft)
    }
    function download(data){
-     downloadText('guanluo-views.json',JSON.stringify(checkedDeck(data),null,2))
+     downloadText('guanluo-views.json',deckFile(data))
    }
    function shelf(){
      const panel=$('deckSaved'),host=panel.querySelector('div')

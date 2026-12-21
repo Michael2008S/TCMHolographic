@@ -9,6 +9,7 @@ test('同一公开编号按接收版本区分单点定位、关系图、播放�
  const versions=['4.0.0-preview.1','4.2.0','4.2.1','4.3.0','4.4.0','4.6.0','4.7.0']
  for(const [a,b,levels] of [
     ['LU','肺','play course course course course course course'],
+    ['LU','大肠','partial graph graph graph graph graph graph'],
     ['LU7','肺','graph course course course course course course'],
     ['LU7','LU8','graph graph graph graph course course course'],
     ['LI20','LI19','crossing crossing graph graph course course course'],

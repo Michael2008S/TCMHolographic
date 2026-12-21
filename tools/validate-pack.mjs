@@ -9,7 +9,7 @@ import pkg from '../package.json' with {type:'json'}
 // Patch releases inherit the catalogue of their minor release.
 const minor=Number(pkg.version.split('.')[1])
 const versions=new Set([...Array.from({length:10},(_,i)=>'3.'+i),'3.8.1',
- ...Array.from({length:minor+1},(_,i)=>'4.'+i),'4.0.1','4.2.1','4.4.1'])
+ ...Array.from({length:minor+1},(_,i)=>'4.'+i),'4.0.1','4.2.1','4.4.1','4.6.1','4.8.1','4.10.1'])
 const files=process.argv.slice(2)
 try{
  const target=files[0]?.startsWith('--target=')?files.shift().slice(9):null

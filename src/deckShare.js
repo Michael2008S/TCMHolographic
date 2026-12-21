@@ -1,4 +1,5 @@
-import {checkedDeck,saveDeck} from './viewDeck.js'
+import {downloadText} from './storySheet.js'
+import {checkedDeck,saveDeck,deckFile} from './viewDeck.js'
 import {studyView} from './studyViews.js'
 import {makerText as say} from './creatorLanguages.js'
 import {publicAtlas,shareBase,parseScene} from './shareLink.js'
@@ -31,6 +32,7 @@ export function deckShare({dialog,show,stop,edit,viewTitle,viewSources}){
      <div class="makerTools" id="groupActions"></div>
      <div id="groupStatus" role="status"></div>
      <ol id="groupViews"></ol>
+     <div id="groupFiles" class="makerTools"></div>
      <details id="groupSender">
        <summary></summary>
        <label for="groupMode"></label><select id="groupMode"></select>
@@ -48,6 +50,7 @@ export function deckShare({dialog,show,stop,edit,viewTitle,viewSources}){
    $('groupHint').textContent=received?say('按对方排列的顺序查看。尚未保存，已有草稿和作品保持不变。','Read in the shared order. Nothing has been saved. Existing work stays in place.'):
      say('请先核对顺序。原画面是对照的依据，可以排在任意位置。','Check the order. The original is the reference and may appear anywhere in the sequence.')
    $('groupPrivacy').textContent=say('仅分享公开部件、侧别、单看状态、阶段和顺序。不含作者、笔记、问答、相机、密钥或录音。模型与阶段待复核。','Only catalogue IDs, side, isolation, phase and order are shared. Author, notes, chat, camera, keys and recordings stay private. Model and phases pending review.')
+   $('groupHint').prepend(views.length+say(' 幅 · ',' views · '))
    const start=i=>show(views,i,()=>open(deck,options),deck)
    const actions=$('groupActions')
    add(actions,'button',say('从第一幅看','Start at view 1'),()=>start(0)).id='groupPlay'
@@ -66,6 +69,8 @@ export function deckShare({dialog,show,stop,edit,viewTitle,viewSources}){
      if(v.hash===deck.origin)add(row,'small',say('原画面','Original'))
      viewSources(row,v)
    }
+   add($('groupFiles'),'button',say('下载整组文件 · 4.8 起','Download set · 4.8+'),()=>downloadText('guanluo-views.json',deckFile(deck))).id='groupFile'
+   add($('groupFiles'),'small',say('旧版用户可从“对照创作 → 导入对照文件”打开，保留完整顺序。','In earlier versions use Compare views → Import comparison to keep the full order.'))
    const sender=$('groupSender'),mode=$('groupMode'),url=$('groupURL'),qr=$('groupQR')
    sender.open=!received
    sender.querySelector('summary').textContent=say('链接与二维码','Links and QR codes')
@@ -78,8 +83,9 @@ export function deckShare({dialog,show,stop,edit,viewTitle,viewSources}){
      ['group','4.12 起 · 整组','4.12+ · Full set'],
      ...(here?[['here','当前 HTTPS 站点 · 整组','This HTTPS site · Full set']]:[]),
      ['exact','4.0 至 4.11 · 逐幅','4.0–4.11 · One view at a time'],
+     ['holds','3.8.1 至 3.9 · 保留定格','3.8.1–3.9 · Keep phases'],
      ['v38','3.8 · 逐幅简化','3.8 · Simplified views'],
-     ['legacy','3.3 · 逐幅兼容','3.3 · Basic views']
+     ['legacy','3.3 至 3.7 · 逐幅兼容','3.3–3.7 · Basic views']
    ])mode.add(new Option(say(cn,en),key))
    const tools=$('groupTools')
    const report=text=>{if(owner.isConnected)$('groupCopyStatus').textContent=text}

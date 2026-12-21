@@ -240,7 +240,7 @@ body.hasSheet #viewer :is(#studyQuick,#studyCompareBar):not([hidden]){bottom:cal
 #detail #groupShare button,#detail #compareAll{font-size:14px;color:#b7f7e8;border:1px solid #427570;background:#163338;padding:8px 11px;border-radius:11px;line-height:1.45;text-align:start;min-height:44px;white-space:normal}
 #detail #groupShare button:hover,#detail #compareAll:hover{border-color:var(--jade)}
 #detail #groupShare :is(#groupPlay,#groupCopyCode,[aria-pressed=true]){background:#84e5cc;color:#0e2d2b;font-weight:600}
-#groupActions,#groupTools,#groupSteps{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+#groupActions,#groupTools,#groupFiles,#groupSteps{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
 #groupQR{display:block;margin:10px auto 4px;width:min(100%,248px);height:auto;border-radius:5px;image-rendering:pixelated}
 #groupShare [hidden]{display:none}
 #groupShare :is(select,input,textarea){display:block;width:100%;min-width:0;background:#081c24;color:#ccedeb;font-size:16px;border:1px solid #47626c;min-height:44px;padding:6px 9px;margin:6px 0;border-radius:9px}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {preview} from './preview.mjs'
 import {decode} from './endpointReceiver.mjs'
 import {deckHash,parseDeck,allViews,deckTargets} from '../src/deckLink.js'
@@ -36,6 +37,11 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  assert.equal(await decode(p.locator('#groupQR')),await url())
  assert.match(await p.innerText('#groupScope'),/4.12/)
  assert.equal(await p.inputValue('#groupCode textarea'),hash)
+ const download=p.waitForEvent('download')
+ await tap('#groupFile')
+ const file=await download
+ assert.equal(file.suggestedFilename(),'guanluo-views.json')
+ assert.deepEqual(JSON.parse(await readFile(await file.path(),'utf8')),order)
  await tap('#groupCopyCode')
  assert.equal(await p.evaluate(()=>window.testCopy),hash)
  assert.doesNotMatch(await p.innerText('#groupShare'),/PRIVATE/)

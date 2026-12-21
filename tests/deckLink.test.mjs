@@ -57,6 +57,8 @@ test('相同版本用完整编号。旧站只给逐幅链接并说明简化，�
  assert.equal(receivesDeck(publicReceiver(publicAtlas,'4.11.0')),false)
  assert.equal(receivesDeck(publicReceiver(publicAtlas,'4.12.0-preview.1')),true)
  assert(!receivesDeck(null))
+ assert.deepEqual(deckTargets(d,'holds').map(t=>new URL(t.url).hash),d.views)
+ assert(deckTargets(newDeck('#scene/1/study/ankle/R/1/1'),'holds').every(t=>t.reduced))
  for(const mode of ['exact','v38','legacy']){
    const list=deckTargets(d,mode)
    assert.deepEqual(list.map(t=>t.original),d.views)

@@ -28,6 +28,9 @@ export function checkedDeck(value){
  check(views.includes(origin)&&Array.from(views).every(v=>allowed.delete(v)))
  return {format,origin,views:[...views]}
 }
+export function deckFile(deck){
+ return JSON.stringify(checkedDeck(deck),null,2)
+}
 export function newDeck(origin,second){
  const choices=deckChoices(origin)
  check(choices)

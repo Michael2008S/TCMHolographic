@@ -16,7 +16,7 @@ const versions=[
  ['3.4.0-preview.1','9ffcc26b923322213c3fa4ad1bf11bfe7e63c0a7',1698],
  ['3.5.0-preview.1','64c6764e13abb8d2487eeed155b3edd7214383d3',1698],
  ...receivers
-].sort((a,b)=>a[0].localeCompare(b[0]))
+].sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}))
 const keys=availableShots().map(shotKey)
 const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
 const report=[]
@@ -42,6 +42,10 @@ for(const [version,commit,count] of versions){
    const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','package.json'],{maxBuffer})
    execFileSync('tar',['-xf','-'],{cwd:dir,input,maxBuffer})
    await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
+   // The 4.9 entry module initializes the public scene catalogue before
+   // the isolated importer. Starting inside that release's dependency cycle
+   // would call checkedPlan before the vocabulary exists.
+   if(version.startsWith('4.9.'))await import(pathToFileURL(join(dir,'src/shareLink.js')))
    const importer=await import(pathToFileURL(join(dir,'src/extensionPacks.js')))
    check(version,commit,count,importer.validatePack)
  }finally{await rm(dir,{recursive:true,force:true})}

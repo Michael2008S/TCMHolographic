@@ -13,7 +13,7 @@ export async function checkLevels(browser,url,version){
    await p.goto(url,{timeout:95000})
    await p.waitForSelector('#loading[hidden]',{state:'attached'})
    assert.equal(await p.getAttribute('[name=guanluo-version]','content'),version)
-   for(const [root,end] of [['LU7','LU9'],['LU8','LU7'],['GV22','GV20'],['LU7','LU10'],['LU7','LU'],['LU7','肺'],['LU','肺'],['LU','LI'],['LI19','LI20']]){
+   for(const [root,end] of [['LU7','LU9'],['LU8','LU7'],['GV22','GV20'],['LU7','LU10'],['LU7','LU'],['LU7','肺'],['LU','肺'],['LU','LI'],['LI19','LI20'],['LU7','大肠'],['LU','大肠'],['LI20','LU']]){
      const {hash}=describeShare({kind:'network',root,end,side:'R',mode:'2d'})
      const expected=receiverFeatures(shareTarget(hash),version)
      await p.evaluate(hash=>location.hash=hash,hash)

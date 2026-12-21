@@ -66,6 +66,7 @@ export function deckTargets(input,mode='group',here=''){
    const base=mode==='here'?shareBase(here):publicAtlas
    return [{url:base+deckHash(deck),minimum:'4.12',group:true}]
  }
- if(!['exact','v38','legacy'].includes(mode))throw Error('未知接收版本')
- return deck.views.map(v=>shareTarget(v,receiverPolicy('',mode)))
+ if(!['exact','holds','v38','legacy'].includes(mode))throw Error('未知接收版本')
+ // 3.8.1 added holds to the existing studies. The ankle arrived later.
+ return deck.views.map(v=>shareTarget(v,receiverPolicy('',mode==='holds'?(parseScene(v).frame?'exact':'v38'):mode)))
 }
