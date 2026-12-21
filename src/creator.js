@@ -1,5 +1,5 @@
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
-import {alignOrigin} from './storyOrigin.js'
+import {alignOrigin,generated} from './storyOrigin.js'
 import {guard} from './chatKnowledge.js'
 import {reviewPanel} from './pathReview.js'
 import {resolveLesson} from './lecture.js'
@@ -137,6 +137,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    function changed(edit){
      clearSuggestions()
      alignOrigin(draft,fresh().source)
+     $('workSource').readOnly=generated(draft.source)
+     $('workSource').title=generated(draft.source)?say('系统依据，作者补充请写在逐镜说明中','Catalogue source. Add notes to individual shots.'):''
      if(document.activeElement!==$('workSource'))$('workSource').value=draft.source
      history.record(draft,edit)
      $('workAppend').disabled=draft.data.scenes.length>=6

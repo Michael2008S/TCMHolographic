@@ -8,3 +8,10 @@ test('replacement clears generated sources but preserves author text',()=>{
   assert.equal(p.source,source==='我的说明'?source:'逐镜')
  }
 })
+test('partial edits retain trial status without stale identifiers',()=>{
+ const p={source:'本机试读 · 未公开 · G99 · G102',data:{scenes:[{key:'belongs:G102:R'}]}}
+ alignOrigin(p,'逐镜')
+ assert.equal(p.source,'本机试读 · 未公开 · 逐镜')
+ alignOrigin(p,'逐镜',true)
+ assert.equal(p.source,'逐镜')
+})

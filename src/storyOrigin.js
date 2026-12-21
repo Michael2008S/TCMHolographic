@@ -6,5 +6,9 @@ export function alignOrigin(pack,fallback,replaced=false){
  if(!generated(source))return
  const keys=data.scenes.map(s=>s.key.split(':')[1])
  const ids=source.match(/\bG\d+\b/g)||[]
- if(replaced||ids.some(id=>!keys.includes(id)))pack.source=fallback
+ if(replaced){pack.source=fallback;return}
+ if(ids.some(id=>!keys.includes(id))||ids.length>1&&keys.filter(k=>ids.includes(k)).join()!==ids.join()){
+   const label=trialLabel.test(source)?source.split(' · ').slice(0,2).join(' · ')+' · ':''
+   pack.source=label+fallback
+ }
 }
