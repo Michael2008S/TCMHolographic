@@ -57,7 +57,7 @@ function shell(say){
  </article>`
 }
 let closePrevious
-export function openField(dialog,region,geometryFor){
+export function openField(dialog,region,geometryFor,sourceId){
  closePrevious?.()
  const lang=document.documentElement.lang
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
@@ -284,7 +284,12 @@ export function openField(dialog,region,geometryFor){
        syncList();redraw();view.restore(pending.camera)
        clear(say('已恢复。需要重新居中时可点定位。','Restored. Use Fit to center the selection.'))
      }
-     if(Object.hasOwn(fieldAreas,region)){
+     if(sourceId){
+       const part=items.find(p=>p.id===sourceId)
+       if(!part)throw Error('来源编号与网格版本不符')
+       current=part
+       alpha.value=18;all=false
+     }else if(Object.hasOwn(fieldAreas,region)){
        current=items.find(p=>p.region===region&&p.type==='muscle')
        alpha.value=18;all=false
      }

@@ -1723,6 +1723,7 @@ setupFinder({
      case 'term':return walks.almanac.term(key)
      case 'season':return walks.almanac.tour(key)
      case 'life':return walks.almanac.life(key)
+     case 'field':return openField(dialog,undefined,id=>visual.mapData().geometryFor(id),key)
      case 'verse':return verseShelf(dialog,walks.reader,new Date(),key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)

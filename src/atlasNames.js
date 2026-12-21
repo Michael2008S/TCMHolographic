@@ -37,7 +37,7 @@ export const searchText=(s,lang)=>lang==='zh-Hant'?traditionalText(s):lang==='en
 const sideName={R:'Right',L:'Left',M:'Midline'}
 export function resultLabel(row,lang){
  const {title,detail,kind,key,side,limb,route,group}=row
- if(row.culture){
+ if(row.culture||kind==='field'){
    if(lang==='en')return [row.english,row.enDetail]
    if(lang==='zh-Hant')return [kind==='reading'?title:traditionalText(title),traditionalText(detail)]
  }

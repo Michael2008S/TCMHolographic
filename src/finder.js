@@ -47,6 +47,7 @@ export function setupFinder({pause,openEntry}){
      const row=document.createElement('div')
      row.id='findOption'+i
      row.dataset.result=i
+     row.dataset.kind=entry.kind
      row.setAttribute('role','option')
      row.setAttribute('aria-selected','false')
      row.innerHTML='<i>'+icon(marks[section],18)+'</i><span><strong></strong><small></small></span><em></em>'+icon('right',14)

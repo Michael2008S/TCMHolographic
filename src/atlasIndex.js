@@ -1,3 +1,4 @@
+import {fieldEntries} from './fieldFinder.js'
 import {regionalLayers,segments} from './segments.js'
 import {bodyAlias} from './bodyAlias.js'
 import {stillMatches} from './accessibleViews.js'
@@ -222,6 +223,7 @@ export function findEntries(raw,section='全部'){
  if(input&&['全部','人体'].includes(section)&&!matches.some(m=>m.kind==='study')){
    for(const {names,...hit} of regionalEntries)if(names.includes(sided))matches.push(hit)
  }
+ if(input&&['全部','人体'].includes(section))matches.push(...fieldEntries(String(raw)))
  matches.sort((a,b)=>a.rank-b.rank)
  return {matches,blocked}
 }

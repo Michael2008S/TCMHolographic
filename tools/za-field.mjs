@@ -1,5 +1,6 @@
 // Rebuild the separate CC BY-SA 4.0 reference model from the four original
 // Z-Anatomy geometry files. This tool never runs in the viewer or on import.
+import {fieldNames} from './field-names.mjs'
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -105,6 +106,7 @@ const info={license:'CC BY-SA 4.0',credit:'Z-Anatomy · Lluís Vinent Juanico',
  source:'https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX',
  files:filesUsed,sha256:sha(bytes),table:sha(readFileSync('tools/za-field.tsv')),skipped,
  size:bytes.length,parts:items.length,vertices:items.reduce((a,b)=>a+b.vertices,0),faces:items.reduce((a,b)=>a+b.indices/3,0)}
+writeFileSync('data/za-field-names.json',fieldNames(items))
 writeFileSync('data/za-field.bin',bytes)
 writeFileSync('data/za-field.json',JSON.stringify(info,null,2)+'\n')
 console.log(info.size,info.parts,info.vertices,info.faces)
