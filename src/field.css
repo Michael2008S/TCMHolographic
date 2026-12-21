@@ -104,3 +104,16 @@
  #fieldStudy.matching .fieldView{position:sticky;top:62px;height:calc(94dvh - 80px)}
  #dialog:has(#fieldStudy.matching) .fieldMenu{max-height:calc(94dvh - 80px)}
 }
+
+#fieldRay{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:2px solid white;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #031e26,inset 0 0 0 2px #031e26}
+#fieldDepth summary{cursor:pointer;color:var(--jade);font-size:15px;line-height:1.8}
+#fieldDepth .fieldNav{margin:5px 0 8px}
+#fieldDepth .fieldNav button{flex:auto}
+#fieldDepth p{margin:6px 0}
+#fieldDepth #depthTitle{color:#fff4cb}
+#fieldDepth #depthFaces{white-space:pre-line;color:#defff1}
+#fieldStudy #depthPick{padding:0;display:block;margin:auto;max-width:100%;overflow:hidden;border:0;border-radius:12px;background:#0a202c}
+#fieldStudy #depthPick[hidden]{display:none}
+#depthPick canvas{display:block;width:100%;height:auto}
+#fieldDepth[aria-busy] :is(#depthTitle,#depthPick,#depthReport,#depthFaces){visibility:hidden}
+#fieldDepth[open]{border-top:1px solid #375659;padding:8px 0}

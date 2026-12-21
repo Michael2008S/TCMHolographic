@@ -16,7 +16,7 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  control.minZoom=.65;control.maxZoom=230
  control.screenSpacePanning=true
  control.maxTargetRadius=1.5
- let next=0,ended=false,previous,focus,base,marked
+ let next=0,ended=false,previous,focus,base,marked,onView
  const cursor=canvas.parentElement.querySelector('#fieldProbe')
  const screen=new T.Vector3()
  function mark(point){
@@ -37,7 +37,9 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
    changed()
  }
  const draw=()=>{
-   if(next||ended)return
+   if(ended)return
+   onView?.()
+   if(next)return
    next=requestAnimationFrame(()=>{
      next=0
      if(!ended){
@@ -138,7 +140,11 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  }
  const lost=e=>{e.preventDefault();if(!ended)onLoss()}
  canvas.addEventListener('webglcontextlost',lost)
- return {show,fit,capture,restore,mark,aim,zoom:k=>{
+ function projection(){
+   camera.updateMatrixWorld()
+   return {...capture(),matrix:new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)}
+ }
+ return {show,fit,capture,projection,observe:fn=>{onView=fn},restore,mark,aim,zoom:k=>{
    camera.zoom=T.MathUtils.clamp(camera.zoom*k,control.minZoom,control.maxZoom)
    camera.updateProjectionMatrix();changed()
  },dispose(){

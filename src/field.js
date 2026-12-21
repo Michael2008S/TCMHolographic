@@ -1,6 +1,8 @@
 import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
 import {fieldChoice} from './fieldSearch.js'
 import {fieldScene} from './fieldScene.js'
+import {localPair,localKind,localWindow,flipPair} from './fieldDepth.js'
+import {depthMenu,fieldDepthPanel} from './fieldDepthPanel.js'
 import {fieldInspection,inspectionMenu} from './fieldInspection.js'
 import {fieldFileLimit,writeFieldView,readFieldView} from './fieldFile.js'
 import {downloadText} from './storySheet.js'
@@ -23,6 +25,7 @@ function shell(say){
  const layers=Object.entries(fieldLayers).map(([id,[zh,en,color]])=>'<button data-field="'+id+'" style="--tissue:'+color+'">'+say(zh,en)+'</button>').join('')
  return `<div class="fieldView">
  <canvas id="fieldCanvas" aria-label="${say('可转动的结构参照','Rotatable anatomical reference')}"></canvas>
+ <i id="fieldRay" hidden aria-hidden="true"></i>
  <i id="fieldProbe" hidden aria-hidden="true"></i>
  <div class="fieldTitle" aria-live="polite"><b id="fieldName"></b><span id="fieldPair"></span></div>
  <div class="fieldZoom"><button id="fieldMore" aria-label="${say('放大','Zoom in')}">＋</button><button id="fieldLess" aria-label="${say('缩小','Zoom out')}">−</button></div>
@@ -40,6 +43,7 @@ function shell(say){
  <strong>${say('原位对照','Compare in place')}</strong>
  <div id="fieldLessons"></div>
  <p id="fieldHint"></p>
+ ${depthMenu(say)}
  ${inspectionMenu(say)}
  ${boneMenu(say)}
  <details id="fieldFile">
@@ -64,12 +68,13 @@ export function openField(dialog,region,geometryFor,sourceId){
  const modal=$('dialog')
  dialog(say('全身分层 · 解剖参照','Body layers · Reference'),'<section id="fieldStudy"></section>')
  const root=$('fieldStudy')
- let view,disposed=false,token=0
+ let view,depth,disposed=false,token=0
  const stop=()=>{
    if(disposed)return
    disposed=true;token++
    observer.disconnect()
    modal.removeEventListener('close',stop)
+   depth?.dispose();depth=null
    view?.dispose();view=null
    root.replaceChildren()
    if(closePrevious===stop)closePrevious=null
@@ -79,6 +84,7 @@ export function openField(dialog,region,geometryFor,sourceId){
  modal.addEventListener('close',stop)
  closePrevious=stop
  function error(){
+   depth?.dispose();depth=null
    view?.dispose();view=null
    if(disposed)return
    root.textContent=say('模型暂不可用。可重试或关闭后继续原来的探索。','Model unavailable. Retry or close to resume your previous view.')
@@ -108,6 +114,44 @@ export function openField(dialog,region,geometryFor,sourceId){
      options(area,say('全部区域','All areas'),fieldAreas)
      options(layer,say('全部组织','All layers'),fieldLayers)
      const frame=()=>view.fit(all?null:[current,pin].filter(Boolean),back)
+     function near(region,side=current.side||'L'){
+       const pair=localPair(items,region,side)
+       if(!pair)return
+       ;({current,pin}=pair)
+       solo=true;all=false;back=region==='hip'
+       alpha.value=14
+       syncList();redraw()
+       const {point,span}=localWindow(current,pin)
+       view.aim(point,[0,0,back?-1:1],span)
+     }
+     function swap(){
+       const pair=flipPair(items,current,pin)
+       if(!pair)return
+       const region=localKind(current,pin),pose=view.capture()
+       const detail=region&&!all&&pose.zoom>1.1*Math.min(1,pose.aspect)/localWindow(current,pin).span
+       ;({current,pin}=pair)
+       all=false
+       syncList();redraw()
+       if(detail){
+         const {point,span}=localWindow(current,pin)
+         view.aim(point,pose.direction,span)
+       }else frame()
+     }
+     const state=()=>({current,pin,solo,back,all})
+     function reverse(){
+       const camera=view.capture()
+       camera.direction=camera.direction.map(v=>-v)
+       back=camera.direction[2]<-1e-6
+       view.restore(camera)
+     }
+     depth=fieldDepthPanel(root,{model,say,name,view,state,near,swap,reverse})
+     const facing=()=>{
+       const facingBack=view.capture().direction[2]<-1e-6
+       const label=facingBack?say('转到正面','Front'):say('转到背面','Back')
+       if($('fieldTurn').textContent!==label)$('fieldTurn').textContent=label
+       depth.changed()
+     }
+     view.observe(facing)
      const inspection=fieldInspection(root,model,say,name,view,(point,direction,span)=>{
        all=false;back=false
        redraw()
@@ -124,7 +168,6 @@ export function openField(dialog,region,geometryFor,sourceId){
        $('fieldOther').disabled=!!missingPin||!oppositeField(items,current)
        $('fieldSolo').setAttribute('aria-pressed',String(solo))
        $('fieldSolo').textContent=solo?say('还原','Restore'):pin&&pin!==current?say('只看两项','Pair only'):say('单看','Isolate')
-       $('fieldTurn').textContent=back?say('转到正面','Front'):say('转到背面','Back')
        $('fieldPin').textContent=pin?say('取消参照','Unpin'):say('固定参照','Pin')
        $('fieldPin').setAttribute('aria-pressed',String(!!pin))
        $('fieldHint').textContent=say('拖动旋转，双指缩放。固定一项后再选另一项，对照原位。金色、青色始终保留。','Drag to rotate and pinch to zoom. Pin a part and choose another. Gold and teal remain visible.')
@@ -201,19 +244,16 @@ export function openField(dialog,region,geometryFor,sourceId){
        }
        redraw();frame()
      }
-     $('fieldOther').onclick=()=>{
-       const next=oppositeField(items,current)
-       if(!next)return
-       if(pin&&pin!==next&&pin!==current){
-         const other=oppositeField(items,pin)
-         if(other)pin=other
-       }
-       choose(next)
-     }
+     $('fieldOther').onclick=swap
      $('fieldSolo').onclick=()=>{solo=!solo;all=false;redraw();frame()}
      $('fieldFocus').onclick=()=>{all=false;frame()}
      $('fieldAll').onclick=()=>{all=true;solo=false;redraw();frame()}
-     $('fieldTurn').onclick=()=>{back=!back;redraw();frame()}
+     $('fieldTurn').onclick=()=>{
+       back=view.capture().direction[2]>=-1e-6
+       const camera=view.capture()
+       camera.direction=[0,0,back?-1:1]
+       view.restore(camera)
+     }
      $('fieldMore').onclick=()=>view.zoom(1.35)
      $('fieldLess').onclick=()=>view.zoom(1/1.35)
      alpha.oninput=()=>{solo=false;redraw()}
