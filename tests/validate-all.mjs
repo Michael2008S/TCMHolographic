@@ -3,6 +3,7 @@
 import {copyFile,mkdir,mkdtemp,readFile,readdir,symlink,writeFile} from 'node:fs/promises'
 import {execFileSync,spawnSync} from 'node:child_process'
 import {join,dirname,resolve} from 'node:path'
+import {recordRun,cleanup} from '../tools/workspace-cleanup.mjs'
 import {officialId} from '../tools/analytics-config.mjs'
 
 await mkdir('.work',{recursive:true})
@@ -71,3 +72,9 @@ if(!report.success){
  console.error('未通过',jobs.filter(j=>j.status!==0).map(j=>j.name).join('、'))
  process.exitCode=1
 }
+// Publish the completion record only after all child processes exited.
+// Cleanup diagnostics must not mask or turn a failed test into a pass.
+try{
+ await recordRun(resolve('.work'),cwd)
+ await cleanup(resolve('.work'),{apply:true})
+}catch(e){console.warn('保留回归副本，清理未完成。',e.message)}
