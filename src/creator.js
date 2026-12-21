@@ -42,7 +42,7 @@ export function playPack(pack,play){
 }
 export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
- let draft
+ let draft,history
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial){
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
    const choice=creatorChoice(hash)
@@ -53,7 +53,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      draft.id=slug()
    }
    draft??=fresh()
-   const history=draftHistory(draft)
+   if(item||!history)history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="openViews">对照创作</button><button id="goExtensions">扩展管理</button></div>
     <details id="trialPanel"></details>
