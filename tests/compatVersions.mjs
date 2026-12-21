@@ -9,6 +9,7 @@ import {chromium} from 'playwright'
 import {verseTarget,verseHash} from '../src/verseLink.js'
 import {pairCount,versePair} from '../src/verseCatalog.js'
 import {deckCatalogue,checkDeckReceiver} from './deckReceivers.mjs'
+import {checkVerseReceiver} from './verseReceivers.mjs'
 import {checkEndpoints} from './endpointReceiver.mjs'
 import {checkTrialReceivers} from './trialReceivers.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
@@ -58,7 +59,7 @@ function receive(hash,version,exactAvailable){
 async function rebuild([version,commit,count]){
  const dir=join(staging,version),maxBuffer=128*1024*1024
  await mkdir(dir)
- const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','tools','docs','examples','package.json'],{maxBuffer})
+ const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','tools','docs','examples','package.json','THIRD_PARTY_NOTICES.md'],{maxBuffer})
  execFileSync('tar',['-xf','-'],{cwd:dir,input,maxBuffer})
  await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
  const oldLinks=await import(file(dir,'src/shareLink.js')),oldShots=await import(file(dir,'src/shotOptions.js'))
@@ -180,6 +181,12 @@ try{
  for(const receiver of receivers){
    for(const [i,hash] of checks.entries())await check(receiver,hash,i)
    console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
+ }
+ report.verses=[]
+ for(const {dir,build} of receivers){
+   const entry=await checkVerseReceiver(browser,file(dir,'dist/index.html'),build.version)
+   report.verses.push(entry)
+   console.log('原典接收',entry.version,entry.via,entry.passages.length,entry.pairs.length)
  }
  report.decks=[]
  for(const {dir,build} of receivers){
