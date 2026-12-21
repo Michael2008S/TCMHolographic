@@ -64,10 +64,13 @@
 #creatorPage,#packsPage,#packModel article{overflow-wrap:anywhere}
 #detail :is(#creatorPage,#packsPage) p{font-size:14px;line-height:1.7;margin:10px 0}
 #detail :is(#creatorPage,#packsPage) button{border:1px solid #85aaa866;border-radius:11px;padding:8px 12px;min-height:42px;line-height:1.35;white-space:normal;font-size:14px}
-#detail :is(#creatorPage,#packsPage) button:not(:disabled):hover{border-color:var(--jade);color:var(--jade)}
+#detail :is(#creatorPage,#packsPage) button:not(:disabled):hover{border-color:var(--jade);color:var(--maker-hover,var(--jade))}
 #detail :is(#creatorPage,#packsPage) button:disabled{opacity:.42}
-#detail :is(#workPlay,#workGenerate,#installPack){background:var(--jade);color:var(--bg);font-weight:600}
-#detail :is(#workPlay,#workGenerate,#installPack):hover{color:var(--bg);filter:brightness(1.06)}
+#detail :is(#workPlay,#workGenerate,#installPack){--maker-hover:var(--bg);background:var(--jade);color:var(--bg);font-weight:600}
+#detail :is(#workPlay,#workGenerate,#installPack):enabled:hover{filter:brightness(1.06)}
+#detail :is(#workPlay,#workGenerate,#installPack):focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#detail :is(#workPlay,#workGenerate,#installPack):enabled:active{filter:brightness(.92)}
+#detail button:is(#workPlay,#workGenerate,#installPack):disabled{opacity:.75;cursor:not-allowed}
 #creatorPage :is(input:not([type=checkbox]),select),#packFile{display:block;border:1px solid #8caeac66;font:inherit;font-size:16px;padding:8px 10px;min-height:43px;min-width:0;background:var(--bg);color:var(--ink);max-width:100%;border-radius:10px}
 #creatorPage :is(input:not([type=checkbox]),select):focus{outline:2px solid var(--jade);outline-offset:1px}
 #packFile{width:100%;cursor:pointer}
