@@ -1,5 +1,6 @@
 import {pairProjection,viewDirection} from './fieldDepth.js'
 
+export const depthGuide=say=>say('小图只取这两项。白色表示投影重叠，点击可查看离所点最近的重叠处。只比较该视线上各自最近的面，不能断定接触。细小分支可能漏采。','Only the two chosen parts. White marks shared projections. Tap to inspect the nearest overlap. Only the nearest face of each part on that ray is compared. This cannot establish contact. Fine branches may be missed.')
 export function depthMenu(say){
  return `<details id="fieldDepth">
  <summary>${say('腕部与腰髋 · 谁在前面？','Wrist and hip · Which is nearer?')}</summary>
@@ -11,7 +12,7 @@ export function depthMenu(say){
  <p id="depthFaces" role="status"></p>
  <button id="depthPick" aria-label="${say('点白色投影，核对同一视线上的两个网格面','Pick a white projection to check two faces on one ray')}"><canvas aria-hidden="true"></canvas></button>
  <p id="depthReport"></p>
- <p>${say('小图只取这两项。白色表示投影重叠，点击可查看离所点最近的重叠处。只比较该视线上各自最近的面，不能断定接触。细小分支可能漏采。','Only the two chosen parts. White marks shared projections. Tap to inspect the nearest overlap. Only the nearest face of each part on that ray is compared. This cannot establish contact. Fine branches may be missed.')}</p>
+ <p>${depthGuide(say)}</p>
  </details>`
 }
 

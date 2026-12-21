@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
+import {createGroups,groupRows} from './group-catalog.mjs'
 import {bonePairs} from '../src/boneFit.js'
 import {fieldAreas,fieldLayers} from '../src/fieldCatalog.js'
 import fieldInfo from '../data/za-field.json' with {type:'json'}
@@ -80,6 +81,7 @@ function fieldParts(){
  return JSON.parse(raw.subarray(4,4+raw.readUInt32LE()).toString())
 }
 const field=fieldParts()
+export const contentGroups=createGroups(field)
 // Review what the reader actually sees, including the qualification and
 // source captions. These are generated from the catalogue, never user chats.
 function questionDetails(scene,keys,lang,place=''){
@@ -333,6 +335,7 @@ export function reviewCatalog(record,digest){
  }
  easyTraditional.forEach(([name,text],i)=>extra('language/traditional-'+i,name,text,'medical rights',[],[],true,[['对应导览',easySteps[i].title],['中文',easySteps[i].text]]))
  extra('public/creator','科普创作与插件','核对补充字幕的标记、讲义的内置出处、作者许可和插件边界。第三方内容不继承内置签核。','medical rights spatial')
+ groupRows(contentGroups,rows,extra)
  const lookup=new Map(rows.map(r=>[r.key,r]))
  if(lookup.size!==rows.length)throw Error('重复复核编号')
  for(const row of rows)for(const id of row.refs)lookup.get('graph/'+id)?.uses.push(row.key)

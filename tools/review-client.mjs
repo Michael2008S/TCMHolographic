@@ -2,7 +2,7 @@ import {compareUI} from './review-diff-ui.mjs'
 import {domains,domainText,openRefs,evidenceGap,progressMatches,nextEntry,noteSubset} from './review-work.mjs'
 import {stages,workspace,envelope,csvCell,parseNotes,compareNotes,mergeNotes} from './review-notes.mjs'
 const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
-const labels={observation:'今日观察',rings:'身体年轮',check:'观察小测',addon:'扩展示例',flight:'沉浸漫游',glossary:'辞典',organ:'人体导读',simple:'极简科普',shot:'逐镜讲稿',formula:'组方配伍',pathway:'多路径推演',public:'大众功能',signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',clock:'时辰分栏',term:'二十四节气',season:'四季',life:'人生阶段',art:'画风',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
+const labels={group:'分组核对',observation:'今日观察',rings:'身体年轮',check:'观察小测',addon:'扩展示例',flight:'沉浸漫游',glossary:'辞典',organ:'人体导读',simple:'极简科普',shot:'逐镜讲稿',formula:'组方配伍',pathway:'多路径推演',public:'大众功能',signoff:'签核',graph:'图谱',lung:'肺经原始资料',card:'课程卡片',route:'经脉',slide:'课程段落',question:'题目',theme:'分镜专题',reading:'原典对读',hour:'十二时辰',clock:'时辰分栏',term:'二十四节气',season:'四季',life:'人生阶段',art:'画风',land:'内经图',passage:'内部漫游',parts:'拆解部件',case:'沙盘条件',symbol:'传统意象',motion:'动态示意',language:'讲稿模板',story:'首页探索'}
 const all=new Map(data.rows.map(r=>[r.key,r]))
 const ordered=data.rows.slice().sort((a,b)=>b.uses.length-a.uses.length)
 const order=new Map(ordered.map((r,i)=>[r.key,i]))

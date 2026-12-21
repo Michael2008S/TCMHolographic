@@ -10,6 +10,11 @@ export async function contentDigest(){
      hash.update(dir+'/'+name+'\0').update(await readFile(dir+'/'+name))
    }
   }
+  // Group review also names the rights scope and the dependencies of
+  // each group. A change there must expire any earlier formal signature.
+  for(const path of ['THIRD_PARTY_NOTICES.md','tools/group-catalog.mjs']){
+    hash.update(path+'\0').update(await readFile(path))
+  }
   return hash.digest('hex')
 }
 
@@ -20,6 +25,7 @@ export async function reviewSnapshot(){
 function areaGroup(area){
  if(['graph','shot','language','signoff'].includes(area))return area
  if(['organ','parts','motion','passage','symbol','route','lung'].includes(area))return 'model'
+ if(area==='group')return 'reading'
  if(['slide','reading','question','glossary','card','formula','pathway'].includes(area))return 'reading'
  if(['theme','term','season','life','hour','clock','sleep','land','art','flight','story','simple','case','observation','check','rings'].includes(area))return 'theme'
  return 'other'
