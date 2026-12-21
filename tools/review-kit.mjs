@@ -1,3 +1,4 @@
+import {groupPage} from './group-page.mjs'
 import {groupJSON} from './review-groups.mjs'
 import {surfacePage} from './surface-audit.mjs'
 import {lobePage} from './lobe-kit.mjs'
@@ -33,6 +34,7 @@ export async function writeReviewKit(html,id){
  await writeFile(folder+'surface.html',await surfacePage(id,digest))
  await writeFile(folder+'lobe-fit.html',await lobePage(id,digest))
  await writeFile(folder+'first-pass.html',focusPage(report,rows,id))
+ await writeFile(folder+'groups.html',await groupPage(report,id))
  await writeFile(folder+'groups.json',groupJSON(report,id))
  await writeFile(folder+'review.json',JSON.stringify(report,null,2))
  console.log('离线复核包 · '+rows.filter(r=>r.targets.length).length+' 项可直接打开画面 · '+folder+'review.html')

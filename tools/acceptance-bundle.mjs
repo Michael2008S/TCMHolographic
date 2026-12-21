@@ -7,6 +7,8 @@ import {readFile,mkdir,mkdtemp,writeFile,rename,rm,cp} from 'node:fs/promises'
 import {join,dirname} from 'node:path'
 import pkg from '../package.json' with {type:'json'}
 import {readingCards,readingCard} from './reading-trial.mjs'
+import {groupPage} from './group-page.mjs'
+import {groupJSON} from './review-groups.mjs'
 import {buildInfo} from './build-info.mjs'
 import {reviewSnapshot} from './review-snapshot.mjs'
 import {prepareEdition,candidateFiles} from './edition-release.mjs'
@@ -17,7 +19,7 @@ const files=[
  ...readingCards.map(([name])=>'acceptance/trial/'+name+'.html'),
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
  'acceptance/review.md','acceptance/atlas.html',
- ...['surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
+ ...['groups.html','groups.json','surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
     'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
     '课堂讲稿复核清单.md','病机与图谱复核清单.md','data/teaching-graph.json'].map(name=>'review/'+name)
 ]
@@ -39,6 +41,8 @@ function check(condition,file){
 }
 check(atlas===(await readFile('dist/index.html','utf8'))&&atlas.includes(digest),'atlas')
 check(JSON.stringify(report)===JSON.stringify(current)&&wrist.build===id&&wrist.digest===digest,'review')
+check(text('review/groups.json')===groupJSON(current,id),'review/groups.json')
+check(text('review/groups.html')===await groupPage(current,id),'review/groups.html')
 check(atlas.includes('<body>')&&text('review/atlas.html')===atlas.replace('<body>','<body data-review-kit="'+digest+'">'),'review/atlas')
 for(const file of ['acceptance/index.html','acceptance/functional.html']){
   check(text(file).includes('id="build">'+id+'</span>')&&text(file).includes('id="version">'+version+'</span>'),file)

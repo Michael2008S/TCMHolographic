@@ -8,7 +8,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- v414:['bridgeLesson','motionLesson','fieldChat','fieldDepth'],
+ v414:['groupReview','bridgeLesson','motionLesson','fieldChat','fieldDepth'],
  v413:['verseShare','verseGuide','versePlaces','fieldFinder','cultureFinder'],
  v4121:['retryLesson','draftGuard'],
  v412:['deckLink','deckSheet','plateCatalog','fieldJourney','versePairs','fieldFile','fieldPlanes','studyTabs','handSources','filmLanguages','compoundLesson','cultureQuestions','surfaceShader','boneCompare'],

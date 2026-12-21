@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>观络 · 逐组核对</title>
+<style>
+:root{color:#133732;background:#f4f4ec;--line:#d1ded4;--green:#125b4c;--bronze:#8d431e;font:16px/1.62 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:auto;width:min(1210px,94vw);padding:15px 0 55px;overflow-wrap:anywhere}
+button,select{border-radius:9px;border:1px solid #8ba99f;min-height:42px;padding:7px 12px;color:var(--green);background:white;cursor:pointer;font:inherit;line-height:1.4;max-width:100%}
+:is(button,select,a,summary):focus-visible{outline:3px solid #ce723a;outline-offset:3px}
+a{color:#09614f;text-underline-offset:.23em}a:hover,summary:hover{color:var(--bronze)}
+button:hover{background:#e1ede7}.primary,[aria-current=true]{color:white;background:var(--green)}.primary:hover,[aria-current=true]:hover{background:#17493e}
+h1,h2{font-family:serif;margin:0;line-height:1.32;font-size:clamp(25px,2.6vw,36px)}h2{font-size:clamp(23px,2.2vw,29px)}p{margin:.42em 0}
+header,.bar,.actions,.metric,.row,.heading{display:flex;gap:8px 15px;align-items:center;flex-wrap:wrap}
+header,.bar,.row,.heading{justify-content:space-between}header{border-bottom:1px solid var(--line);padding:2px 0 10px}header b{font-size:18px}
+.bar{padding:17px 0 6px}.actions{gap:7px;font-size:15px}small,code,#help,#notice{font-size:14px;color:#435f57}
+#preview,.warning{padding:10px 14px;background:#fff1d8;color:#78360c;border-left:3px solid #d79a57;border-radius:4px}
+#preview label{display:block;margin:6px 0}#preview ul{max-height:24vh;overflow:auto;font-size:14px;padding-left:22px}
+#notice{color:var(--bronze)}#notice:empty{margin:0}
+.metric{margin:10px 0 12px;border-block:1px solid var(--line);padding:12px 0;justify-content:space-between;gap:8px;font-size:15px}
+.metric b{font:600 23px/1.2 Georgia,serif;color:var(--green);margin:0 5px}
+#observed{padding:4px 12px;margin-bottom:12px;background:#e6eee6;border-radius:9px}
+summary{cursor:pointer;color:var(--green);font-weight:600;padding:8px 0}
+main{display:grid;grid-template-columns:minmax(250px,27%) minmax(0,1fr);gap:22px;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:10px;min-width:0}
+#list{overflow:auto;display:grid;grid-auto-rows:max-content;gap:6px;padding:4px}#list button{min-height:max-content;text-align:left;border:none;padding:10px 14px}#list small{display:block;margin-top:4px;font-size:13px}
+#list [aria-current=true] small{color:#d2ece2}#list span{margin-right:8px;font-size:14px;font-weight:600}
+#choose{display:none}#filter{width:100%}article{min-width:0;background:#fff;border-radius:15px;padding:clamp(14px,2.2vw,28px);border:1px solid var(--line)}
+.eyebrow{font-size:14px;color:var(--bronze);font-weight:600;margin-bottom:5px}
+#task{background:#eff4ed;border-radius:9px;padding:4px 14px;margin:12px 0}#views{font-size:15px}
+#groupMeta{color:#3f655a;font-size:15px}.row{gap:6px}
+#facets section{border-top:1px solid var(--line);padding:12px 0}
+#facets details{font-size:15px}#facets select{font-size:15px;min-width:224px}
+#facets h3{margin:0;font-size:18px}#facets details summary{font-weight:500}
+#facets [data-flag=return] select{border-color:#b16331;color:var(--bronze)}
+dd{margin:3px 0 12px;white-space:pre-wrap}dl{margin:.25em 0}dt{font-size:14px;color:#457568;font-weight:600}
+#refs a{display:inline-block;font-size:14px;margin:5px 10px 3px 0}
+#nav{justify-content:space-between;margin-top:18px}#nav button:disabled{opacity:.45;cursor:default}
+.private{white-space:pre-wrap;font-size:15px}#links{margin-top:8px;font-size:14px}
+@media(max-width:760px){
+ body{width:93vw;padding-top:10px}header{font-size:14px;gap:5px}header b{font-size:15px}header .actions{font-size:13px}#revision{order:2}
+ main{grid-template-columns:minmax(0,1fr);gap:11px}aside{position:static;display:grid;gap:7px}
+ #list{display:none}#choose{display:block;width:100%;min-width:0}
+ .metric{justify-content:flex-start;gap:6px 13px;padding:9px 0;font-size:14px}.metric b{font-size:20px}
+ .actions button{padding:7px 9px;font-size:14px}#facets select{width:100%;min-width:0}
+ .bar{padding-top:11px}.row{align-items:start}#facets section{padding:11px 0}
+}
+@media print{aside,button,#preview,.private,#help,#notice{display:none}main{display:block}article{border:0}body{width:100%}}
+</style></head>
+<body>
+<header><b>观络　/　复核与验收</b><small id="revision"></small><div class="actions"><a href="review.html">完整索引</a><a href="groups.json">分组清单</a></div></header>
+<div class="bar"><h1>逐组核对</h1><div class="actions">
+<button class="primary" id="read">读入记录</button><input type="file" id="file" hidden accept="application/json,.json">
+<button id="save">保存核对记录</button><button id="report">导出汇总</button></div></div>
+<details id="help"><summary>离开前请保存。可读入哪些记录？</summary>
+<p>可分别读入分组核对记录、功能验收表、专业意见和匿名试用表。本页不上传、不自动保存。核对记录可续填，汇总仅供查阅。工作记录不能授予正式签核或分发许可。</p></details>
+<div id="preview" hidden><p id="description"></p><ul id="changes"></ul>
+<label id="replace" hidden><input type="checkbox" id="override"> 同时替换冲突项，未勾选时保留本页填写</label>
+<div class="actions"><button id="confirm" class="primary">确认读入</button><button id="cancel">取消</button></div></div>
+<p id="notice" role="status"></p>
+<div id="totals" class="metric" aria-live="polite"></div>
+<details id="observed"><summary>匿名试用与手机实测</summary><div id="figures"></div></details>
+<main><aside aria-label="内容组">
+<select id="filter" aria-label="按结果筛选">
+<option value="all">全部内容组</option><option value="unmeasured">未测或条件不足</option>
+<option value="unchecked">还有未核材料</option><option value="needsChanges">退回或不符合</option>
+<option value="stale">上版材料有变</option><option value="tested">已实测</option><option value="formal">正式复核未齐</option>
+</select>
+<select id="choose" aria-label="选择内容组"></select><div id="list"></div></aside>
+<article><p id="empty" hidden>没有符合筛选条件的组。请选择其他筛选项。</p>
+<div id="selection"><div class="eyebrow" id="where"></div><h2 id="name" tabindex="-1"></h2>
+<p id="groupMeta"></p><div class="actions" id="views"></div><details id="task"><summary id="taskName"></summary><div id="instruction"></div></details>
+<div id="issues"></div><div id="facets"></div><details><summary id="formal"></summary><div id="refs"></div></details>
+<p id="links">外部资料需要联网。<a href="THIRD_PARTY_NOTICES.md">第三方声明</a></p>
+<nav class="actions" id="nav"><button id="prev">上一组</button><button id="next">下一组</button></nav></div>
+</article></main>
+<script id="data" type="application/json"><!--GROUPS--></script><script>/*CLIENT*/</script>
+</body></html>
