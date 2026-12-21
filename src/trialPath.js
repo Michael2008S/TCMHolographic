@@ -1,3 +1,4 @@
+import {parseScene} from './shareLink.js'
 import {nodes,pathBetween,permittedEdge,sources} from './graph.js'
 import {pointLessons} from './pointLessons.js'
 import {channels} from './routes.js'
@@ -29,4 +30,17 @@ export function trialPath(from,to){
    if(i!==a.index)middle.push(id)
  }
  return {from,to,edges,pair:[a,b],kind:'spaced',trial:true,middle}
+}
+
+// Pass this resolver only to the network opened by the review panel.
+// It cannot grant access to another pair, and no trial state goes into a URL.
+export function trialScope(item){
+ if(item?.kind!=='course'||item.stage!=='consider')return
+ const scene=parseScene(item.hash)
+ if(scene?.kind!=='net')return
+ const {root,end}=scene
+ if(!trialPath(root,end)||!trialPath(end,root))return
+ return (a,b)=>{
+   if(a===root&&b===end||a===end&&b===root)return trialPath(a,b)
+ }
 }

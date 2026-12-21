@@ -41,9 +41,10 @@ export const adjacentNote=lang=>say(lang,'两点在同一经脉的目录中相�
 export function comparisonNote(path,lang){
  if(path.kind==='neighbors')return adjacentNote(lang)
  if(path.kind!=='spaced')return ''
- const middle=nodeText(path.between,lang)
+ const middle=(path.middle||[path.between]).map(id=>nodeText(id,lang)).join(lang==='en'?' / ':'、')
+ const position=path.middle?.length>1?'Intervening entries in reading order are '+middle:middle+' lies between them in the catalogue'
  return say(lang,'同经非相邻对读。目录中间还有'+middle+'。序号不表示空间距离，两条箭头分别指向所属经脉，不能推断两点直接相连。',
-   'Non-adjacent points on the same channel. '+middle+' lies between them in the catalogue. Numbers do not measure distance. Each arrow points to the channel. The two records do not establish a direct link between the points.')
+   'Non-adjacent points on the same channel. '+position+'. Numbers do not measure distance. Each arrow points to the channel. The two records do not establish a direct link between the points.')
 }
 export function courseText({kind},lang){
  const titles={

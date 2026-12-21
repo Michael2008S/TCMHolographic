@@ -1,3 +1,6 @@
+import assert from 'node:assert/strict'
+import {courseCandidates} from '../tools/course-candidates.mjs'
+import {parseScene} from '../src/shareLink.js'
 import {sheet,reviewNeeds,phoneTasks} from '../tools/field-study.mjs'
 import {reviewFile,reviewRows,checks} from '../tools/field-review.mjs'
 
@@ -15,4 +18,21 @@ export async function syntheticReview(data,mutate){
  for(const row of rows)for(const [key] of checks)row[key]=1
  mutate?.(rows)
  return reviewFile(data,rows,data.version,data.build)
+}
+
+export async function courseForm({p,tap},from,to){
+ const course=1+courseCandidates.findIndex(c=>{
+   const s=parseScene(c.hash)
+   return s.root===from&&s.end===to
+ })
+ assert(course)
+ const data=syntheticStudy(await p.getAttribute('[name=guanluo-version]','content'),await p.getAttribute('[name=guanluo-build]','content'),{course})
+ await tap('#openCreator')
+ await tap('#trialPanel summary')
+ return async mutate=>{
+   const result=await syntheticReview(data,mutate)
+   await p.setInputFiles('#trialFile',{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(result))})
+   await p.waitForFunction(()=>!document.querySelector('#trialStatus').textContent.includes('正在核对'))
+   assert.equal(await p.locator('#trialRows article').count(),1)
+ }
 }

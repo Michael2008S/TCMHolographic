@@ -39,8 +39,8 @@ export function playPack(pack,play){
  const notes=pack.data.scenes.map(s=>s.note||'')
  play(storySteps(pack),false,false,{author:pack.author,notes})
 }
-export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy}){
- const trials=trialPanel({openViews,openStudy})
+export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
+ const trials=trialPanel({openViews,openStudy,openCourse})
  let draft
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage()){
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage)

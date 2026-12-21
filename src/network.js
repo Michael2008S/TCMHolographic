@@ -13,7 +13,7 @@ import {flatNetwork} from './networkFlat.js'
 import {createNetworkSpace} from './networkSpace.js'
 export {neighborhood} from './networkModel.js'
 
-export function network(start,{open,locate,share,compose,playChannelLesson,mode='3d',end=null,side='L',saved,readingLanguage}){
+export function network(start,{open,locate,share,compose,playChannelLesson,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
  const modal=document.getElementById('network')
  const $=id=>modal.querySelector('#'+id)
  const initial=saved?.current||{root:start,end:end===start?null:end,mode,side}
@@ -97,21 +97,37 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    if(n&&(n.id!==root||end))action('netCenter','展开关系')
    if(n)action('netOpen','图谱详情')
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
-   const course=end?readingPath(root,end):branch&&readingPath(branch.from,branch.to)
+   const course=end?readingPath(root,end)||resolveTrial?.(root,end):branch&&readingPath(branch.from,branch.to)
+   const published=course&&!course.trial
+   const trialTitle=lang=>say(lang,'本机试读','Local trial')
+   const trialNote=lang=>trialTitle(lang)+say(lang,' · 分享链接只保留原图，这组对读尚未公开。',' · Shared links open the original graph. This lesson is unpublished.')
+   const reverse=lang=>say(lang,'反向对读','Reverse order')
+   const otherSide=lang=>say(lang,side==='R'?'切换到左侧':'切换到右侧',side==='R'?'Switch to left':'Switch to right')
+   if(course?.trial){
+     action('netReverse',reverse(language))
+     if(!place&&sideAt(anchor(),root)!=='M')action('netTrialSide',otherSide(language))
+   }
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
-   if(share&&course)action('netCard',say(language,'动态关系卡','Interactive card'))
-   if(compose&&course)action('netCompose',say(language,'用整段创作','Edit full lesson'))
+   if(share&&published)action('netCard',say(language,'动态关系卡','Interactive card'))
+   if(compose&&published)action('netCompose',say(language,'用整段创作','Edit full lesson'))
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
+   if(course?.trial){
+     const label=document.createElement('p')
+     label.id='netTrial'
+     label.textContent=trialNote(language)
+     $('netSelection').prepend(label)
+     $('netReverse').onclick=()=>center(end,root)
+   }
    if(course&&playChannelLesson)$('netCourse').onclick=()=>{
      const steps=readingPlan(course,side)
-     leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language))
+     leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language,course.trial?trialTitle(language):undefined))
    }
    const scene=(root,end)=>({kind:'network',root,end,mode,side})
-   const composePath=compose&&course?()=>leave(()=>compose(scene(course.from,course.to),language)):undefined
+   const composePath=compose&&published?()=>leave(()=>compose(scene(course.from,course.to),language)):undefined
    if(composePath)$('netCompose').onclick=composePath
-   if(share&&course)$('netCard').onclick=()=>share(scene(course.from,course.to),{language,preview:true,composePath})
+   if(share&&published)$('netCard').onclick=()=>share(scene(course.from,course.to),{language,preview:true,composePath})
    if(share)$('shareNetwork').onclick=()=>share(scene(root,end),{language,composePath:end?composePath:undefined})
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)
@@ -123,7 +139,8 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      const source=$('netDetail').querySelector('a')
      source?.scrollIntoView({block:'nearest'});source?.focus({preventScroll:true})
    }
-   if(place)$('netSide').onclick=()=>{side=side==='R'?'L':'R';choose(focus);setSaved()}
+   const sideButton=$('netSide')||$('netTrialSide')
+   if(sideButton)sideButton.onclick=()=>{side=side==='R'?'L':'R';choose(focus);setSaved()}
    if($('netCenter'))$('netCenter').onclick=()=>center(n.id)
    if(n)$('netOpen').onclick=()=>leave(()=>open(n.id,sideAt(anchor(),n.id)))
    if($('netMeridian'))$('netMeridian').onclick=()=>move(bodyReference(n.action[1],sideAt(anchor(),n.action[1])))
@@ -156,6 +173,11 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    if(course){
      const panel=readingPanel(course,language,value=>{
        language=value
+       if(course.trial){
+         $('netTrial').textContent=trialNote(value)
+         $('netReverse').textContent=reverse(value)
+         if($('netTrialSide'))$('netTrialSide').textContent=otherSide(value)
+       }
        if($('netCourse'))$('netCourse').textContent=courseText(course,value)
        if($('netCard'))$('netCard').textContent=say(value,'动态关系卡','Interactive card')
        if($('netCompose'))$('netCompose').textContent=say(value,'用整段创作','Edit full lesson')

@@ -1,4 +1,5 @@
 import {parseScene} from './shareLink.js'
+import {trialScope} from './trialPath.js'
 import {studyView} from './studyViews.js'
 
 function el(host,tag,text){
@@ -9,7 +10,7 @@ function el(host,tag,text){
 }
 // The list lasts for this page only. Importing never applies a model change,
 // starts playback, publishes a lesson or updates a professional review.
-export function trialPanel({openViews,openStudy}){
+export function trialPanel({openViews,openStudy,openCourse}){
  let report=null,revision=0,message=''
  function reset(){
    revision++
@@ -44,6 +45,11 @@ export function trialPanel({openViews,openStudy}){
        const tools=el(row,'div','')
        tools.className='makerTools'
        const scene=parseScene(item.hash)
+       if(scene?.kind==='net'&&item.kind==='course'){
+         el(tools,'button','逐条查阅').onclick=exit(()=>openStudy(scene))
+         const resolveTrial=trialScope(item)
+         if(resolveTrial&&openCourse)el(tools,'button','本机试读').onclick=exit(()=>openCourse(scene,resolveTrial))
+       }
        if(scene?.kind==='study'&&studyView(item.hash)){
          el(tools,'button','核对原画面').onclick=exit(()=>openStudy(scene))
          if(item.stage==='consider')el(tools,'button','用这组原画面试编').onclick=exit(()=>openViews(item.hash))

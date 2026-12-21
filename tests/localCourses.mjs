@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import {preview} from './preview.mjs'
+import {courseForm} from './trialFixture.mjs'
+
+await preview(async ui=>{
+ const {p,tap,shot}=ui
+ const send=await courseForm(ui,'LI17','LI20')
+ const trial='#trialRows button:has-text("本机试读")'
+ await send(rows=>rows[0].source=2)
+ assert.equal(await p.locator(trial).count(),0)
+ await tap('#trialRows button:has-text("逐条查阅")')
+ assert.match(await p.innerText('#netSources'),/G99.*G102/s)
+ assert.equal(await p.locator('#netCourse').count(),0)
+ await tap('#netClose')
+ await tap('#openCreator')
+ await tap('#trialPanel summary')
+ await send()
+ await tap(trial)
+ assert.match(await p.innerText('#netTrial'),/本机试读/)
+ await tap('#netReading summary')
+ assert.match(await p.innerText('#netReading'),/扶突 LI18.*口禾髎 LI19.*G99.*左侧.*LI17.*G102.*右侧.*LI20/s)
+ assert.equal(await p.locator('#netReading a[href^="https:"]').count(),2)
+ await tap('#netReverse')
+ await tap('#netReading summary')
+ await p.selectOption('#netReading select','zh-Hant')
+ assert.match(await p.innerText('#netReading'),/LI19.*LI18.*G102.*右側.*LI20.*G99.*左側.*LI17/s)
+ await tap('#netTrialSide')
+ await tap('#netReading summary')
+ await p.selectOption('#netReading select','en')
+ assert.match(await p.innerText('#netReading'),/LI19.*LI18.*G102.*Left · LI20.*G99.*Right · LI17/s)
+ assert.match(await p.innerText('#netTrial'),/Local trial/)
+ await shot('trial-reversed')
+ await tap('#netCourse')
+ await p.waitForSelector('#creatorCaption')
+ assert.match(await p.innerText('#creatorCaption'),/Local trial/)
+ assert.match(await p.innerText('#projectTitle'),/LI20|迎香/)
+ await tap('#projectStop')
+ await tap('#findAtlas')
+ await p.fill('#findInput','LI17 LI20')
+ await tap('#findOption0')
+ assert.match(await p.innerText('#netSources'),/G99.*G102/s)
+ assert.equal(await p.locator('#netTrial,#netCourse,#netCard,#netCompose').count(),0)
+},{viewport:{width:390,height:734}})

@@ -182,14 +182,15 @@ function returnLink(){
 }
 const currentPath=()=>card.action==='route'?{id:route.id,point,side}:null
 const graphAnchor=()=>({id:anchorOf(graph.id,graph.end),side:graph.side})
-function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readingLanguage){
+function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readingLanguage,resolveTrial){
   if(!nodes.has(id))return
   const origin=networkReturn?.origin||(card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice()}:['anatomy','route'].includes(card.action)&&visual?captureBody(true):null)
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
     compose:(scene,lang)=>creator.open(null,describeShare(scene)?.hash,false,lang),
-    playChannelLesson:(steps,lang)=>runPlan(steps,false,false,null,lang),readingLanguage,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
+    playChannelLesson:(steps,lang,trial)=>runPlan(steps,false,false,trial?{author:trial,notes:[]}:null,lang),
+    readingLanguage,resolveTrial,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
     open:(topic,s)=>explore(topic,null,false,s),
     locate(ref,bookmark){
       layers.xray=null;layers.mix=false
@@ -1984,7 +1985,8 @@ $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork)
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
-const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,openStudy:s=>displayShared(s,true)})
+const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
+  openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})
 const packs=extensions({dialog,creator:creator.open,play:runPlan,locate:key=>dissect([key])})
 setupLanguages(dialog)
 landing.home()
