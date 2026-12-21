@@ -4,6 +4,8 @@ import {candidates} from '../tools/field-candidates.mjs'
 import {reviewNeeds,sheet,checked} from '../tools/field-study.mjs'
 import {parseScene} from '../src/shareLink.js'
 import {creatorChoice} from '../src/creatorClip.js'
+import {studies} from '../src/detailAtlas.js'
+import {frameFor} from '../src/teachingFrames.js'
 
 test('只重放目录中的 271 个缺少专用讲解的定格和 315 个模型位置',()=>{
  for(const [kind,n] of [['motion',271],['model',315]]){
@@ -21,6 +23,35 @@ test('只重放目录中的 271 个缺少专用讲解的定格和 315 个模型�
      assert.throws(()=>checked(data,'v','h'))
    }
  }
+})
+test('1059 个复查入口只改变一个条件，保留部件、原始来源与对应复核目录',()=>{
+ let total=0
+ for(const [kind,list] of Object.entries(candidates))for(const item of list){
+   const {comparisons,reviews}=item
+   const s=parseScene(item.hash)
+   const keys=reviews.map(([,key])=>key)
+   assert(keys.includes('parts/study-'+s.id+(studies[s.id].bilateral?'-'+s.side:'')))
+   assert(keys.includes('shot/'+(s.solo?'solo':'detail')+'/'+s.id+'.'+s.focus))
+   assert.equal(keys.includes('parts/lobe-fit'),s.id==='pulmonary'&&(s.focus>=3&&s.focus<=17||s.focus>=22))
+   assert(comparisons.length>0)
+   assert.equal(new Set(comparisons.map(r=>r.hash)).size,comparisons.length)
+   for(const {hash} of comparisons){
+     total++
+     const t=parseScene(hash)
+     assert.deepEqual([t.kind,t.id,t.focus],[s.kind,s.id,s.focus])
+     assert.equal(['solo','side','frame'].filter(k=>t[k]!==s[k]).length,1)
+     if(kind==='motion'){
+       assert.equal(t.side,s.side)
+       const f=frameFor(t,t.frame)
+       assert(f&&f.group===frameFor(s,s.frame).group)
+       assert(item.sources.some(r=>r.url===f.source.url))
+     }else{
+       assert(!t.frame)
+       if(t.side!==s.side)assert(studies[s.id].bilateral)
+     }
+   }
+ }
+ assert.equal(total,1059)
 })
 test('单次和重复反馈分开统计，实机未测、遇阻或掉帧不建议扩充',()=>{
  const data=sheet('v','h')

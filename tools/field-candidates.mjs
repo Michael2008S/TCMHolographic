@@ -5,21 +5,57 @@ import {creatorChoice} from '../src/creatorClip.js'
 import {shotEvidence} from '../src/shotEvidence.js'
 import {parseScene} from '../src/shareLink.js'
 
-// Generated from the same catalogue as the shipped atlas. The worksheet
-// receives a static list of public entries, never the graph or model files.
+// The offline worksheet only receives static public links. A comparison
+// changes exactly one of phase, solo display or anatomical side.
+function sceneHash({id,side,focus,solo,frame}){
+ const hash='#scene/1/study/'+[id,side,focus,Number(solo)].join('/')+(frame?'~hold.'+frame:'')
+ const view=parseScene(hash)
+ if(!view||view.id!==id||view.side!==side||view.focus!==focus||view.solo!==solo||view.frame!==frame)throw Error('无法重开部件 '+hash)
+ return hash
+}
+const phases=scene=>frameGroups[frameGroup(scene)]||[]
+function comparisons(scene){
+ const {id,side,focus,solo,frame}=scene
+ const links=[]
+ const add=(label,s)=>links.push({label,hash:sceneHash(s)})
+ if(frame){
+   for(const f of phases(scene))if(f.id!==frame)add('同一部件 · '+f.label,{...scene,frame:f.id})
+ }else if(studies[id].bilateral){
+   const other=components.get([id,side==='L'?'R':'L',focus].join('.'))
+   if(other)add('对侧 · '+other.label,other.scene)
+ }
+ const alternate={...scene,solo:!solo}
+ if(!frame||phases(alternate).some(f=>f.id===frame))add((solo?'恢复背景':'单看部件')+(frame?' · 同一阶段':''),alternate)
+ return links
+}
+function references({id,side,focus,solo},part,f){
+ const shot=solo?'solo':'detail'
+ const entry=id+'.'+focus
+ const refs=shotEvidence({kind:shot,id:entry,side}).filter(r=>r.url?.startsWith('https://'))
+ if(f&&!refs.some(r=>r.url===f.source.url))refs.push(f.source)
+ const sources=refs.map(({label,url})=>({label,url}))
+ const reviews=[
+   ['部件来源与配准','parts/study-'+id+(studies[id].bilateral?'-'+side:'')],
+   ['现有结构讲稿','shot/'+shot+'/'+entry]
+ ]
+ if(f)reviews.push(f.group==='heart'?['心动阶段示意','motion/valves']:['呼吸联动范围','motion/study-breath'])
+ if(['wrist','pulmonary'].includes(id))reviews.push(['配准例外','parts/registration'])
+ if(id==='pulmonary'&&(part.lobe||part.parent))reviews.push(['肺叶与分支','parts/lobe-fit'])
+ return {sources,reviews}
+}
+
+// Keep the order used by guanluo-study/2. No new motion script is inferred
+// from a still, an opposite view or a structural shot.
 export const candidates={motion:[],model:[]}
-for(const {scene,label} of components.values()){
- const {id,side,focus}=scene
- const name=studies[id].title+' · '+label
- const hash='#scene/1/study/'+[id,side,focus,0].join('/')
- const evidence=shotEvidence({kind:'detail',id:id+'.'+focus,side})
- const sources=evidence.filter(r=>r.url?.startsWith('https://')).map(r=>({label:r.label,url:r.url}))
- if(!parseScene(hash))throw Error('无法重开部件 '+hash)
- candidates.model.push({name,hash,sources})
- for(const solo of [false,true])for(const f of frameGroups[frameGroup({...scene,solo})]||[]){
-   const held=hash.slice(0,-1)+Number(solo)+'~hold.'+f.id
-   if(!creatorChoice(held)?.structureOnly)continue
-   const refs=sources.some(r=>r.url===f.source.url)?sources:[...sources,{label:f.source.label,url:f.source.url}]
-   candidates.motion.push({name:name+' · '+f.label+(solo?' · 单看':''),hash:held,sources:refs})
+for(const {scene,label,part} of components.values()){
+ const title=studies[scene.id].title+' · '+label
+ const add=(kind,s,name,f)=>{
+   const hash=sceneHash(s)
+   if(f&&!creatorChoice(hash)?.structureOnly)return
+   candidates[kind].push({name,hash,comparisons:comparisons(s),...references(s,part,f)})
+ }
+ add('model',scene,title)
+ for(const solo of [false,true])for(const f of phases({...scene,solo})){
+   add('motion',{...scene,solo,frame:f.id},title+' · '+f.label+(solo?' · 单看':''),f)
  }
 }

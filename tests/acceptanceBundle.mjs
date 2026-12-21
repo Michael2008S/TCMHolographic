@@ -6,6 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {preview} from './preview.mjs'
 import {cases} from '../tools/functional-cases.mjs'
+import {candidates} from '../tools/field-candidates.mjs'
 import {archive} from '../tools/acceptance-bundle.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
@@ -126,6 +127,18 @@ try{
      await p.waitForURL(new URL(href,url).href)
      await p.waitForSelector(selector)
      assert.equal(await p.locator(selector).count(),count)
+     if(href==='acceptance/index.html'){
+       const model=candidates.model.findIndex(c=>c.hash.endsWith('pulmonary/L/25/0'))+1
+       assert(model>0)
+       for(const i of [0,1])await p.locator('select[data-field=model]').nth(i).selectOption(String(model))
+       const links=await p.locator('#priorities a').evaluateAll(list=>list.map(a=>a.getAttribute('href')))
+       const key='parts/study-pulmonary',ref='../review/review.html#'+key
+       assert(links.includes(ref)&&links.includes('../review/lobe-fit.html'))
+       assert(links.includes('atlas.html#scene/1/study/pulmonary/L/25/1'))
+       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+       await p.goto(new URL(ref,p.url()).href)
+       assert((await p.innerText('#view code')).startsWith(key))
+     }
      if(href==='review/edition/review.html')await checkSample(p,scope,shot)
      await p.goto(url)
    }

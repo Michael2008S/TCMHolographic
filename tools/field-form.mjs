@@ -13,13 +13,28 @@ function summary(){
  for(const item of items){
    const row=document.createElement('li')
    row.textContent=(item.count>1?'重复反馈':'单次反馈')+' · '+item.count+' 人 · '+(item.kind==='motion'?'定格讲解':'模型位置')
-   const link=(text,href)=>{
+   const link=(text,href,parent=row)=>{
      const a=document.createElement('a')
      a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text+' ↗'
-     row.append(a)
+     parent.append(a)
    }
    link('复现 '+item.name,'atlas.html'+item.hash)
-   for(const ref of item.sources)link(ref.label,ref.url)
+   if(item.count>1){
+     const compare=document.createElement('div')
+     compare.className='compare'
+     compare.textContent=item.kind==='motion'?'对照同一部件的已有定格':'核对部件与周围结构'
+     for(const view of item.comparisons)link(view.label,'atlas.html'+view.hash,compare)
+     row.append(compare)
+     if(document.body.hasAttribute('data-review-kit')){
+       for(const [name,key] of item.reviews)link('复核 · '+name,'../review/review.html#'+key)
+       if(item.reviews.some(([,key])=>key==='parts/lobe-fit'))link('查看肺叶空间对照','../review/lobe-fit.html')
+     }
+   }
+   const refs=document.createElement('details')
+   const title=document.createElement('summary')
+   title.textContent='外部来源 · '+item.sources.length+' 项，需联网'
+   refs.append(title);row.append(refs)
+   for(const ref of item.sources)link(ref.label,ref.url,refs)
    list.append(row)
  }
  const count=(n,total)=>total?n+' / '+total:'未观察'

@@ -10,6 +10,7 @@ import {buildInfo} from './build-info.mjs'
 import {reviewSnapshot} from './review-snapshot.mjs'
 import {prepareEdition,candidateFiles} from './edition-release.mjs'
 import {cases} from './functional-cases.mjs'
+import {candidates} from './field-candidates.mjs'
 
 const files=[
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
@@ -48,6 +49,11 @@ check(text('review/lobe-fit.html')===await lobePage(id,digest),'review/lobe-fit'
 const sample=await prepareEdition(current,['mesh/wrist.54/R','mesh/cardiac.4','mesh/pulmonary.25','qi','noon'],version)
 for(const [name,value] of candidateFiles(sample))contents.set('review/edition/'+name,Buffer.from(value))
 // In the complete ZIP these offline pages live beside the field worksheet.
+const keys=new Set(report.rows.map(r=>r.key))
+for(const list of Object.values(candidates))for(const item of list)for(const [,key] of item.reviews)check(keys.has(key),key)
+const form=text('acceptance/index.html')
+check(form.includes('<body>'),'acceptance/index.html')
+contents.set('acceptance/index.html',Buffer.from(form.replace('<body>','<body data-review-kit>')))
 const guide=text('acceptance/review.md').replace(/`review\/(lobe-fit|surface)\.html`/g,'[review/$1.html](../review/$1.html)')
 contents.set('acceptance/review.md',Buffer.from(guide))
 const editionDoc=await readFile('docs/edition.md','utf8')
