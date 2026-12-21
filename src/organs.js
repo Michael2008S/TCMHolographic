@@ -1,4 +1,5 @@
 import {overlayIds} from './materials.js'
+import {surfaceHit} from './surfacePose.js'
 import {organSurface,bindDistance} from './organSurface.js'
 import {limbFor} from './limbs.js'
 import {passagePlayer} from './passagePlayer.js'
@@ -119,7 +120,7 @@ export function createOrgans(scene,store){
     return parts[id]?.geometry.boundingBox.clone()
  }
  function hit(ray){
-   return ray.intersectObjects(root.children.filter(m=>m.visible),false).find(({point:p})=>p.x*plane.x+p.y*plane.y+p.z*plane.z+plane.w<=0)
+   return surfaceHit(ray,root.children,plane)
  }
  // Pivots are derived from the registered meshes, not the scene origin.
  const animated=['lungs','diaphragm','heart','ribs'].map(id=>{

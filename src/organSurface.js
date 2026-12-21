@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {poseShader} from './surfacePose.js'
 import {tissue} from './transparency.js'
 import {surfaceDistance} from './surfaceDistance.js'
 
@@ -53,18 +54,7 @@ export function organSurface(id,tint,plane,box){
        #ifdef TRAVEL_BAND
          pathDistance=travel;
        #endif
-       #ifdef HEART_MESH
-         // Taper the additional twist towards the base.
-         float h=1.-smoothstep(range.x,range.x+range.y,p.y);
-         float turn=max(0.,motion.y)*h*.068;
-         mat2 rot=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
-         p.xz=rot*(p.xz-pivot.xz)+pivot.xz;
-         n.xz=rot*n.xz;
-       #endif
-       #ifdef DIAPHRAGM_MESH
-         float cap=smoothstep(range.x+.25*range.y,range.x+range.y,p.y);
-         p.y-=max(0.,motion.x)*.006*cap;
-       #endif
+       ${poseShader}
        world=(modelMatrix*vec4(p,1.)).xyz;
        N=normalMatrix*n;
        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);

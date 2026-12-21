@@ -1,3 +1,4 @@
+import {surfaceWarp} from './surfacePose.js'
 import {betweenRows,projectedRows} from './visibleClues.js'
 import {Box3,Vector3} from 'three'
 import {catalog} from './structures.js'
@@ -24,7 +25,7 @@ function inView(point,camera,projected){
 }
 
 // Sample indexed source surfaces, retaining clipped, transformed locations.
-// A shader-only heartbeat or local tissue deformation is not a measurement.
+// Local vertex offsets precede the matrix, clipping and screen projection.
 export function sampleSurface(mesh,{camera,screen=false,cut=false,side,range,displayed=true,rest}={}){
  const g=mesh?.geometry
  if(!g?.index||!g.attributes.position)return []
@@ -33,10 +34,12 @@ export function sampleSurface(mesh,{camera,screen=false,cut=false,side,range,dis
  const section=cut&&mesh.material.uniforms.section.value
  const window=displayed&&mesh.material?.uniforms?.window3D?.value
  const points=[],v=new Vector3(),test=new Vector3()
+ const warp=displayed&&surfaceWarp(mesh)
  const stride=Math.max(1,Math.ceil(count/420))
  mesh.updateWorldMatrix(true,false)
  for(let i=first;i<first+count;i+=stride){
    v.fromBufferAttribute(pos,indices[i])
+   if(warp)warp(v)
    if(displayed)v.applyMatrix4(mesh.matrixWorld)
    if(side&&(v.x<0?'R':'L')!==side)continue
    if(section&&v.x*section.x+v.y*section.y+v.z*section.z+section.w>0)continue
