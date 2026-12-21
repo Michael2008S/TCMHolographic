@@ -87,3 +87,14 @@ test('4.10 compares higher than 4.2 and 4.9',()=>{
  assert.ok(supports('4.10.0-preview.1','4.2'))
  assert.ok(!supports('4.9.0','4.10'))
 })
+import {sceneConversation} from '../src/sceneContext.js'
+import {answer} from '../src/pocket.js'
+test('linked question replaces the single focus, comparative phases support a follow-up',()=>{
+ const c=sceneConversation({capture:()=>({kind:'route',path:{id:'LU',side:'R',point:6}})})
+ c.mention(answer('右侧列缺'))
+ c.mention(answer('右侧列缺和太渊有什么关系'),true)
+ assert.equal(c.lesson('讲解后者').steps[0].id,'LU9')
+ assert.equal(c.lesson('换到左边').steps[0].side,'L')
+ c.lesson('二尖瓣的射血和充盈有什么区别')
+ assert.match(c.lesson('只看第二个阶段').steps[0].id,/fill/)
+})

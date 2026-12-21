@@ -1,3 +1,4 @@
+import {frameShot} from './frameShots.js'
 import {editQuery} from './lessonEdits.js'
 import {membershipSubjects,focusQuestion,namedSubjects} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
@@ -372,8 +373,8 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
      return
    }
    const record={keys:signature(capture()),rev:revision()}
-   if(!preserve){
-     const subjects=namedSubjects(reply)
+   const subjects=namedSubjects(reply)
+   if(!preserve||subjects?.length===2&&focus?.subjects.length===1){
      focus=subjects?{subjects,...record}:null
    }
    return ()=>valid(record,capture())
@@ -383,9 +384,12 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
    const s=capture()
    const edit=valid(recent,s)&&editQuery(raw,recent.query,recent.choices)
    if(edit?.choose&&!edit.choose())recent=null
-   const query=recent&&edit?.query||raw
+   const phase=/^只看第([一二])个阶段$/.exec(raw)
+   const frame=phase&&valid(recent,s)&&recent.frames?.[phase[1]==='一'?0:1]
+   const wrist=s?.anatomy?.plate?.study==='wrist'&&/^看看这两条线$/.test(raw)
+   const query=frame?'只看'+frame.label:wrist?(s.anatomy.closeSide==='R'?'右':'左')+'手腕的两根线':recent&&edit?.query||raw
    const result=buildLesson(query)
-   recent=result.steps.length||result.clarification?{keys:signature(s),rev:revision(),query:result.reference||query,choices:result.clarification?.choices}:null
+   recent=result.steps.length||result.clarification?{keys:signature(s),rev:revision(),query:result.reference||query,choices:result.clarification?.choices,frames:result.comparison?result.steps.map(frameShot):null}:null
    return query===raw?result:{...result,reference:result.reference||query}
  }
  function buildLesson(raw){

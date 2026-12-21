@@ -36,6 +36,14 @@ const describe=/^(它|这个|这个穴位|这条经|前者|后者|第一个|第�
 export function focusQuestion(raw,focus,lang,path){
  if(!focus||typeof raw!=='string'||raw.length>120||/[<>\x00-\x1f]/.test(raw)||blockedDemo(raw))return
  raw=raw.replace(/^(?:带我看看|看看|讲)(它|前者|后者)$/,'讲解$1').replace(/^它在哪儿$/,'它是什么')
+ const change=/^换(?:到|成)(左|右)边$/.exec(raw)
+ if(focus.subjects.length===2&&(change||raw==='把这两个都讲一下')){
+   const [first,last]=focus.subjects
+   if(change&&first.side==='M')return {clarification:{text:'正中位置无需换侧。',choices:[]}}
+   const a=change?{...first,side:change[1]==='左'?'L':'R'}:first
+   const b=change?{...last,side:sideAt(a,last.id)}:last
+   if(namedPair([nameOf(a),nameOf(b)]))return {reference:'讲解'+nameOf(a)+'和'+nameOf(b)+'的关系'}
+ }
  const request=lessonRequest(raw)
  if(request?.specific)return
  const phrase=request?.text||relationPhrase(spoken(raw).replace(/^那/,''))

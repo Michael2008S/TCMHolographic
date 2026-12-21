@@ -11,6 +11,8 @@ export function editQuery(text,last,choices=[]){
    }
  }
  if(!last)return
+ if(/^换(?:到|成)左边$/.test(q)&&/右肺中叶/.test(last))
+   return {query:last.replace('右肺中叶','左肺')}
  const request=lessonRequest(last)
  const pair=shortPair(request?.text||last)
  if(pair&&/^(倒过来讲|反过来讲|讲解它们的关系|把这两个都讲一下)$/.test(q)){
