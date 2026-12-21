@@ -1,6 +1,6 @@
 import {publicProgress} from '../src/reviewProgress.js'
 import {adaptiveColors} from './ink-palette.mjs'
-import {build} from 'esbuild'
+import {build,transform} from 'esbuild'
 import {checkedCatalog} from './themes.mjs'
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
@@ -27,7 +27,8 @@ for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin']
 }
 const bundle=async plugins=>(await build({plugins,define,entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.css':'text','.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',charset:'utf8',minify:true,legalComments:'none'})).outputFiles[0].text
 const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac','creative']
-const css=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
+const rawCss=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
+const css=(await transform(rawCss,{loader:'css',minify:true,charset:'utf8',target:['safari15','chrome96'],legalComments:'none'})).code
 const page=async js=>(await read('src/shell.html')).replace('/*CSS*/',()=>css).replace('<!--LICENSE-->','<!-- Three.js and qrcode-generator\nCopyright (c) 2009 Kazuhiko Arase (qrcode-generator)\n'+await read('node_modules/three/LICENSE')+' -->').replace('/*JS*/',()=>js.replace(/<\/script/gi,'<\\/script'))
 const template=await page(await bundle(plugins))
 const {version}=JSON.parse(await read('package.json'))
