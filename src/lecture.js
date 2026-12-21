@@ -1,3 +1,4 @@
+import {bodyAlias} from './accessibleViews.js'
 import {shortPair} from './finderPair.js'
 import {pathReview} from './pathReview.js'
 import {pointConnection} from './relationPath.js'
@@ -157,7 +158,7 @@ function clarify(request,state){
  }
 }
 export function resolveLesson(raw,state,lang='zh-CN'){
- raw=pointCodeQuery(raw)
+ raw=pointCodeQuery(bodyAlias(raw))
  let request=lessonRequest(raw)
  if(!request&&!blockedDemo(String(raw))&&!/关系|关联|联系|[?？]/.test(raw)){
    const pair=shortPair(raw)

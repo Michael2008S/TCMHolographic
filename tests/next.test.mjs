@@ -43,3 +43,9 @@ test('spoken edits reuse only the selected candidate and preserve duration',()=>
  assert.equal(resolveLesson(editQuery('倒过来讲',original).query).steps[0].id,'LU9')
  assert.equal(editQuery('换成呼气末','只看左肺上叶的吸气末').query,'只看左肺上叶的呼气末')
 })
+test('body aliases and held view entry',()=>{
+ assert.equal(findEntries('右脚脚踝').matches.length,findEntries('右脚踝').matches.length)
+ assert.equal(findEntries('只看胸骨柄的吸气末').matches[0].still.solo,true)
+ assert.equal(resolveLesson('二尖瓣的开合').steps.length,6)
+ assert.equal(findEntries('用一分钟讲解二尖瓣的开合').matches[0].key,'cardiac')
+})

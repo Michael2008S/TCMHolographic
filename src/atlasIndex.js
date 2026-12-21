@@ -1,3 +1,4 @@
+import {bodyAlias,stillFor} from './accessibleViews.js'
 import {studyTerms,studyText} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
 import {finderPair} from './finderPair.js'
@@ -121,6 +122,7 @@ function guideEntries(sided,section){
 }
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
+ raw=bodyAlias(raw,true)
  const input=clean(pointCodeQuery(String(raw).slice(0,80)))
  const blocked=['safety','distribution'].includes(parseQuery(input).key)
  const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边)?的?/,'$1')
@@ -137,6 +139,8 @@ export function findEntries(raw,section='全部'){
    const report={}
    const frames=motionMatches(String(raw),report)
    if(report.issue)return {matches:[],blocked,...report}
+   const still=!frames.length&&stillFor(raw)
+   if(still)return {matches:[{kind:'study',key:still.id,section:'人体',side:still.side,index:still.focus,title:raw,english:raw,detail:'打开原定格 · 查看对照与来源',still}],blocked}
    for(const {step,label,english,lesson,total} of frames){
      if(section==='人体'&&step.id.startsWith('qi.'))continue
      matches.push({rank:-1,section:section==='人体'?section:'漫游',kind:'frame',key:step.id,title:label,english,...(lesson?{lesson,total}:{}),detail:lesson?'选择后讲解 · '+total+' 秒':'动作定格 · 暂停打开'})

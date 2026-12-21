@@ -1684,7 +1684,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys,lesson}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1706,7 +1706,7 @@ setupFinder({
    }
    layers.xray=null
    switch(kind){
-     case 'study':return openStudy(key,side,index)
+     case 'study':return still?displayShared(still,true):openStudy(key,side,index)
      case 'organ':return dissect([key],'',side)
      case 'region':return dissect(selected(sys),key,side)
      case 'system':return dissect(selected(key))
