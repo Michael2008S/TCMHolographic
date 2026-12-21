@@ -34,9 +34,9 @@ test('投稿命令可指定目标版本，失败原因指向需要新版本的�
    p.data.scenes=[{key:'frame:qi.in',seconds:8}]
    const path=join(dir,'story.json')
    await writeFile(path,JSON.stringify(p))
-   for(const target of ['3.8','3.8.1','3.9','4.0','4.1','4.2','4.3','x']){
+   for(const target of ['3.8','3.8.1','3.9','4.0','4.1','4.2','4.0.1','4.2.1','4.3','4.4','4.5','4.4.1','x']){
      const {status,stdout}=spawnSync(process.execPath,['tools/validate-pack.mjs','--target='+target,path],{encoding:'utf8'})
-     assert.equal(status,['3.9','4.0','4.1','4.2'].includes(target)?0:1,target)
+     assert.equal(status,['3.9','4.0','4.0.1','4.1','4.2','4.2.1','4.3','4.4'].includes(target)?0:1,target)
      if(target.startsWith('3.8'))assert.match(stdout,/镜头 1 .*3\.9/)
    }
  }finally{await rm(dir,{recursive:true,force:true})}
