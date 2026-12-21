@@ -44,6 +44,7 @@ run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
 const site=task('build:site')
 if(site){
  task('check:budget')
+ task('check:receiver')
  run('receivers',['tests/compatVersions.mjs'])
  run('preview',['tests/preview-suite.mjs'])
  // These two scripts intercept every browser request, including Google.

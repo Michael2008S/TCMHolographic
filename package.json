@@ -18,6 +18,7 @@
     "pack:check": "node tools/validate-pack.mjs",
     "test:roadmap": "node tests/preview-suite.mjs roadmap",
     "model:history": "node tools/history-cli.mjs",
+    "check:receiver": "node tools/check-receiver.mjs",
     "check:budget": "node tools/check-budget.mjs",
     "check:model": "node tools/check-model.mjs",
     "test": "node --test tests/*.test.mjs",

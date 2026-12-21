@@ -10,7 +10,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import {catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
 import * as shots from '../src/shotOptions.js'
 import * as links from '../src/shareLink.js'
-import {shareTarget,receiverPolicy} from '../src/shareTarget.js'
+import {shareTarget,receiverPolicy,recommendedChoice,publicReceiver} from '../src/shareTarget.js'
 import {topics} from '../src/observationTopics.js'
 import pkg from '../package.json' with {type:'json'}
 
@@ -35,6 +35,12 @@ const exact=hash=>new URL(shareTarget(hash,receiverPolicy('','exact')).url).hash
 // Use the closest option actually offered by the sender. Both scripts run
 // against the historical receiver's parser and browser, never an emulation.
 function receive(hash,version,exactAvailable){
+ if(version.startsWith('4.')){
+   // Use the same automatic choice as the share dialog, without consulting
+   // the historical catalog to decide if a fallback is required.
+   const choice=recommendedChoice([shareTarget(hash)],publicReceiver(links.publicAtlas,version))
+   return new URL(shareTarget(hash,receiverPolicy('',choice)).url).hash
+ }
  if(version.startsWith('3.3'))return compatible(hash)
  if(exactAvailable)return exact(hash)
  const v=Number(version.slice(0,3))
@@ -61,6 +67,7 @@ async function rebuild([version,commit,count]){
  const counts={oldToNew:old.length,newToOld:0,complete:0,fallback:0}
  for(const {hash,entry} of samples){
    const token=receive(hash,version,payload.has(hash))
+   if(version.startsWith('4.'))assert.equal(token===hash,payload.has(hash),version+' '+hash)
    const parsed=oldLinks.parseScene(token)
    assert(parsed&&parsed.kind!=='home',hash+' → '+token)
    if(entry.side)assert.equal(parsed.steps?.[parsed.index]?.side??parsed.side??(parsed.kind==='show'?'L':undefined),entry.side,hash)
