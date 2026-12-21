@@ -154,3 +154,11 @@
 .starterTasks ol{padding-inline-start:1.4em}
 .starterTasks li{margin-bottom:16px}
 .starterTasks a{display:inline-block;padding:10px 0;text-underline-offset:4px;color:var(--amber);overflow-wrap:anywhere}
+
+#workSequence{margin:12px 0;padding:13px;border:1px solid #588c8b;border-radius:14px;background:#163338}
+#workSequence>strong{color:var(--amber);font-size:17px;line-height:1.55}
+#workSequence>small{display:block;color:#c3dbdd;margin:12px 0;line-height:1.55}
+#workSequenceShots>details{border-top:1px solid #658f8f5e}
+#workSequenceShots>details>summary{min-height:42px;cursor:pointer;line-height:1.6;font-size:14px;padding-block:10px}
+#detail #workSequenceStart{background:var(--jade);color:var(--bg);--maker-hover:var(--bg);font-weight:600}
+#detail #workSequenceStart:focus-visible{outline:2px solid var(--amber);outline-offset:3px}

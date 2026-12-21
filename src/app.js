@@ -14,6 +14,7 @@ import {regionAt} from './surface.js'
 import {openDetail} from './local-detail.js'
 import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
+import {describeShare} from './shareLink.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
 import {qiComparison,qiExamples} from './qiComparison.js'
@@ -186,6 +187,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
+    compose:(scene,lang)=>creator.open(null,describeShare(scene)?.hash,false,lang),
     playChannelLesson:(steps,lang)=>runPlan(steps,false,false,null,lang),readingLanguage,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
     open:(topic,s)=>explore(topic,null,false,s),
     locate(ref,bookmark){

@@ -1,4 +1,5 @@
 import {setupRelationExport} from './relationExport.js'
+import {creatorSequence} from './pathSequence.js'
 import {creatorChoice,diaphragmPeer} from './creatorClip.js'
 import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
@@ -12,7 +13,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  const destination=publicReceiver(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
- let item,target,recommendation
+ let item,target,recommendation,editSequence
  const policy=()=>receiverPolicy(location.href,receiver.value)
  const relations=setupRelationExport(policy)
  const media=setupMedia({lens,series,getItem:()=>item,getTarget:()=>target,policy})
@@ -53,13 +54,15 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    const seriesList=media.chooseSeries(!scene&&item&&!item.linkOnly)
    const nested=!!document.querySelector('dialog[open]:not(#sceneShare)')
    $('importScene').hidden=nested
-   const choice=!nested&&compose&&creatorChoice(item?.hash)
+   const sequence=options?.composePath&&creatorSequence(item?.hash,options.language)
+   editSequence=sequence&&options.composePath
+   const choice=sequence||!nested&&compose&&creatorChoice(item?.hash)
    $('shareCreator').hidden=!choice
    $('shareConversion').hidden=!choice
    $('shareChanges').textContent=choice?.notice||''
    $('shareChanges').hidden=$('keepScene').hidden=!choice?.notice
    $('keepScene').textContent=makerText('保留完整链接','Keep full link')
-   const peer=choice&&diaphragmPeer(item.hash)
+   const peer=choice&&!sequence&&diaphragmPeer(item.hash)
    $('peerControls').hidden=$('peerNotice').hidden=!peer
    if(peer){
      const cage=peer.scene.id==='cage'
@@ -104,6 +107,12 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    message(makerText('已切换至','Switched to ')+item.label)
  }
  $('shareCreator').onclick=()=>{
+   if(editSequence&&!$('shareCreator').hidden){
+     const start=editSequence
+     modal.close()
+     start()
+     return
+   }
    const choice=creatorChoice(item?.hash)
    if($('shareCreator').hidden||!choice)return
    const hash=item.hash
@@ -111,7 +120,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    compose(hash,choice.structureOnly)
  }
  $('closeShare').onclick=()=>modal.close()
- modal.addEventListener('close',()=>{media.reset();relations.close();input.value='';url.value='';$('exactScene').value='';item=target=null})
+ modal.addEventListener('close',()=>{media.reset();relations.close();input.value='';url.value='';$('exactScene').value='';item=target=editSequence=null})
  $('copyScene').onclick=async()=>{
    try{
      await navigator.clipboard.writeText(url.value)

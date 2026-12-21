@@ -4,6 +4,7 @@ import {reviewPanel} from './pathReview.js'
 import {resolveLesson} from './lecture.js'
 import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
+import {creatorSequence} from './pathSequence.js'
 import {creatorChoice} from './creatorClip.js'
 import {activeLanguage} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
@@ -39,7 +40,8 @@ export function playPack(pack,play){
 }
 export function setupCreator({dialog,play,extensions,openConcept,explore}){
  let draft
- function launch(item,hash,structureOnly=false){
+ function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage()){
+   const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage)
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
@@ -51,6 +53,11 @@ export function setupCreator({dialog,play,extensions,openConcept,explore}){
    const history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="goExtensions">扩展管理</button></div>
+    <section id="workSequence" hidden>
+     <strong></strong><p></p><div id="workSequenceShots"></div>
+     <small></small>
+     <div class="makerTools"><button id="workSequenceStart"></button><button id="workSequenceCancel"></button></div>
+    </section>
     <section id="workCapture" hidden>
      <strong></strong><p></p>
      <label id="workHandsOption" class="makerConfirm" hidden><input id="workHands" type="checkbox"><span></span></label>
@@ -185,6 +192,29 @@ export function setupCreator({dialog,play,extensions,openConcept,explore}){
      }
      draw()
    }
+   if(sequence){
+     const box=$('workSequence')
+     const tr=(cn,en)=>say(cn,en,sequenceLanguage)
+     box.hidden=false
+     box.lang=sequenceLanguage
+     box.querySelector('strong').textContent=sequence.route
+     box.querySelector('p').textContent=sequence.ids.join(' · ')+'　'+sequence.note
+     renderShots($('workSequenceShots'),sequence.steps,-1,null,sequenceLanguage)
+     box.querySelector('small').textContent=tr('新建后可以撤销。已保存的草稿保持不变。','You can undo this. Your saved draft stays unchanged.')
+     const confirm=$('workSequenceStart'),cancel=$('workSequenceCancel')
+     confirm.textContent=tr('以整段新建','Start a new draft')
+     cancel.textContent=tr('保留当前作品','Keep current draft')
+     cancel.onclick=()=>{box.hidden=true;$('workTitle').focus()}
+     confirm.onclick=guarded(()=>{
+       const next={...fresh(),title:sequence.title,source:sequence.source,data:{scenes:sequence.scenes.map(s=>({...s}))}}
+       validatePack(next)
+       draft=next
+       box.hidden=true
+       load()
+       message(tr('已带入整段分镜。可撤销，保存草稿前请核对。','Added all shots. You can undo this. Check before saving.'))
+       $('workUndo').focus({preventScroll:true})
+     })
+   }
    if(clip){
      function apply(start){
        if(!start&&draft.data.scenes.length>=6)return
@@ -267,7 +297,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore}){
      else downloadText(draft.id+'.json',JSON.stringify(draft,null,2))
      message('已生成本机文件，没有上传或发布。')
    }
-   $('workLanguage').value=['en','zh-Hant'].includes(activeLanguage())?activeLanguage():'zh-CN'
+   $('workLanguage').value=['en','zh-Hant'].includes(sequenceLanguage)?sequenceLanguage:'zh-CN'
    $('workLanguage').onchange=()=>{$('workConsent').checked=false}
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))

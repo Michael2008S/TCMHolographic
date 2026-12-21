@@ -13,7 +13,7 @@ import {flatNetwork} from './networkFlat.js'
 import {createNetworkSpace} from './networkSpace.js'
 export {neighborhood} from './networkModel.js'
 
-export function network(start,{open,locate,share,playChannelLesson,mode='3d',end=null,side='L',saved,readingLanguage}){
+export function network(start,{open,locate,share,compose,playChannelLesson,mode='3d',end=null,side='L',saved,readingLanguage}){
  const modal=document.getElementById('network')
  const $=id=>modal.querySelector('#'+id)
  const initial=saved?.current||{root:start,end:end===start?null:end,mode,side}
@@ -100,6 +100,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    const course=end?readingPath(root,end):branch&&readingPath(branch.from,branch.to)
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
    if(share&&course)action('netCard',say(language,'动态关系卡','Interactive card'))
+   if(compose&&course)action('netCompose',say(language,'用整段创作','Edit full lesson'))
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
@@ -107,8 +108,11 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
      const steps=readingPlan(course,side)
      leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language))
    }
-   if(share&&course)$('netCard').onclick=()=>share({kind:'network',root:course.from,end:course.to,mode,side},{language,preview:true})
-   if(share)$('shareNetwork').onclick=()=>share({kind:'network',root,end,mode,side},{language})
+   const scene=(root,end)=>({kind:'network',root,end,mode,side})
+   const composePath=compose&&course?()=>leave(()=>compose(scene(course.from,course.to),language)):undefined
+   if(composePath)$('netCompose').onclick=composePath
+   if(share&&course)$('netCard').onclick=()=>share(scene(course.from,course.to),{language,preview:true,composePath})
+   if(share)$('shareNetwork').onclick=()=>share(scene(root,end),{language,composePath:end?composePath:undefined})
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)
    if($('netExport'))$('netExport').onclick=()=>{
@@ -154,6 +158,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
        language=value
        if($('netCourse'))$('netCourse').textContent=courseText(course,value)
        if($('netCard'))$('netCard').textContent=say(value,'动态关系卡','Interactive card')
+       if($('netCompose'))$('netCompose').textContent=say(value,'用整段创作','Edit full lesson')
      },side)
      if(panel)$('netSelection').append(panel)
    }
