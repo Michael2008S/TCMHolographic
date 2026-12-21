@@ -1,3 +1,4 @@
+import {parseVerse} from './verseLink.js'
 import {deckMode} from './receiverPolicy.js'
 import {checkedDeck,deckChoices} from './viewDeck.js'
 import {publicAtlas,readSharedText,shareBase,parseScene} from './shareLink.js'
@@ -56,6 +57,7 @@ export function readPublicInput(text){
      hash=u.hash
    }catch{return null}
  }
+ if(hash.startsWith('#scene/1/verses/'))return parseVerse(hash)
  if(!hash.startsWith('#scene/1/deck/'))return readSharedText(s)
  const deck=parseDeck(hash)
  return deck?{kind:'deck',deck}:null

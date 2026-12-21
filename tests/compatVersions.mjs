@@ -6,6 +6,8 @@ import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+import {verseTarget,verseHash} from '../src/verseLink.js'
+import {pairCount,versePair} from '../src/verseCatalog.js'
 import {deckCatalogue,checkDeckReceiver} from './deckReceivers.mjs'
 import {checkEndpoints} from './endpointReceiver.mjs'
 import {checkTrialReceivers} from './trialReceivers.mjs'
@@ -61,6 +63,17 @@ async function rebuild([version,commit,count]){
  await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
  const oldLinks=await import(file(dir,'src/shareLink.js')),oldShots=await import(file(dir,'src/shotOptions.js'))
  const old=catalogRows(oldShots,oldLinks)
+ const reader=supports(version,'4.13')?await import(file(dir,'src/deckLink.js')):null
+ let passages=0
+ for(let index=0;index<pairCount;index++){
+   if(reader)assert.equal(reader.readPublicInput(verseHash(index))?.index,index)
+   for(const [n,mode] of ['first','second'].entries()){
+     const token=new URL(verseTarget(index,mode)).hash
+     const reading=oldLinks.parseScene(token)?.reading
+     assert.equal(reading?.key,versePair(index,'zh-CN').lines[n].reading.key,version+' '+token)
+     passages++
+   }
+ }
  const importer=supports(version,'4.8')?await import(file(dir,'src/viewDeck.js')):null
  const decks=deckCatalogue(version,oldLinks.parseScene,importer?.checkedDeck)
  assert.equal(old.length,count)
@@ -88,7 +101,7 @@ async function rebuild([version,commit,count]){
  }
  execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'})
  const build=buildInfo(await readFile(join(dir,'dist/index.html'),'utf8'),version)
- report.receivers.push({...build,commit,...counts,decks})
+ report.receivers.push({...build,commit,...counts,decks,passages,verseGroups:reader?pairCount:0})
  console.log(version,counts)
  return {dir,build,parse:oldLinks.parseScene}
 }

@@ -12,7 +12,7 @@ import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups}){
+export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups,readPair}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  const destination=publicReceiver(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
@@ -161,22 +161,25 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    try{await navigator.share({url:url.value,title:'观络 · '+(target.reduced?target.caption:item.label)})}
    catch(error){if(error.name!=='AbortError')message('无法打开系统分享，请使用复制链接。')}
  }
+ function present(target){
+   if(target.kind==='deck')groups.receive(target.deck)
+   else if(target.kind==='versePair'){pause();readPair(target.index)}
+   else apply(target)
+ }
  $('openScene').onsubmit=e=>{
    e.preventDefault()
    const target=readPublicInput(input.value)
    if($('importScene').hidden)return
    if(!target)return message('场景编号无效或版本不兼容。请检查复制的内容。')
    modal.close()
-   if(target.kind==='deck')groups.receive(target.deck)
-   else apply(target)
+   present(target)
  }
  function receive(){
    if(document.body.dataset.reviewKit||!location.hash.startsWith('#scene/'))return
    const scene=readPublicInput(location.hash)
    if(!scene)return toast('场景链接无效或版本不兼容。')
    if(document.querySelector('dialog[open]'))return toast('请先关闭当前窗口，再从分享面板粘贴链接。')
-   if(scene.kind==='deck')groups.receive(scene.deck)
-   else apply(scene)
+   present(scene)
  }
  return {open,listen(){receive();window.addEventListener('hashchange',receive)}}
 }

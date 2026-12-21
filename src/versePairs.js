@@ -1,10 +1,11 @@
+import {shareVerse} from './verseShare.js'
 import {sourceCard} from './readings.js'
 import {word,readingWords} from './timeWords.js'
 import {verseGuide} from './verseGuide.js'
 import {versePair,pairIds,pairCount,todayPair} from './verseCatalog.js'
 import {savePlace,lastPlace,refreshVerseHome} from './versePlaces.js'
 export {pairCount,versePair,pairingFor,todayPair} from './verseCatalog.js'
-export function verseShelf(dialog,reader,date=new Date(),initial){
+export function verseShelf(dialog,reader,date=new Date(),initial,received=false){
  const $=id=>document.getElementById(id)
  const today=todayPair(date)
  const w=(cn,en)=>word(cn,en)
@@ -25,14 +26,17 @@ export function verseShelf(dialog,reader,date=new Date(),initial){
    dialog(w('读一句《灵枢》','Read the Lingshu'),'<section id="verseShelf">'+
      '<header><small>'+w('经脉第十','Jingmai 10')+(i===today?w(' · 今日',' · Today'):'')+'</small>'+
      '<select id="verseSet" aria-label="'+w('切换对读','Choose a pair')+'"></select></header>'+
+     (received&&i===initial?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
      '<p id="verseAsk">'+question+'</p><aside id="verseGuide" hidden></aside><div id="verseCards">'+cards+'</div>'+
      '<p id="verseResult" role="status"></p><footer><button id="versePlain"></button>'+
      '<button id="verseNext">'+w('下一组','Next pair')+' →</button></footer>'+
      '<div id="verseBookmarks"><button id="verseMark">'+w('保存书签','Bookmark')+'</button><button id="verseToday">'+w('今日对读','Today')+'</button><small id="verseStatus" role="status"></small></div>'+
+     '<details id="verseShare"></details>'+
      '<small>'+w('按字句选编，可自由换组。两句并读不表示两经相连。白话和图解待复核。','Grouped by wording. Read in any order. Pairing implies no connection between channels. Paraphrases and diagrams await review.')+'</small></section>')
    const host=$('verseShelf'),menu=$('verseSet'),reply=$('verseResult')
    for(let n=0;n<pairCount;n++)menu.add(new Option((n+1)+' / '+pairCount+'　'+versePair(n).title,n))
+   shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true))
    menu.value=i
    const origin=Array.from(host.querySelectorAll('.witness'))
    const sourceMask=()=>origin.reduce((mask,el,n)=>el.open?mask|(1<<n):mask,0)

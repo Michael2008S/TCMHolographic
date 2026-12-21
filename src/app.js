@@ -1936,6 +1936,7 @@ function displayShared(s,quiet=false){
 const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes(),pictures:(views,active)=>visual.deckPictures(views,active)})
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
+  readPair:index=>verseShelf(dialog,walks.reader,new Date(),index,true),
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),
   series:{
     steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?seriesSteps(showcase.snapshot(),layers.extra):[],
