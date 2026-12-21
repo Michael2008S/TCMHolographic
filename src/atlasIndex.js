@@ -1,4 +1,5 @@
-import {bodyAlias,stillFor} from './accessibleViews.js'
+import {bodyAlias} from './bodyAlias.js'
+import {stillFor} from './accessibleViews.js'
 import {studyTerms,studyText} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
 import {finderPair} from './finderPair.js'

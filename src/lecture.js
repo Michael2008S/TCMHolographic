@@ -1,4 +1,4 @@
-import {bodyAlias} from './accessibleViews.js'
+import {bodyAlias} from './bodyAlias.js'
 import {shortPair} from './finderPair.js'
 import {pathReview} from './pathReview.js'
 import {pointConnection} from './relationPath.js'
