@@ -3,11 +3,17 @@ import {readFile,stat} from 'node:fs/promises'
 import {parsePack,limit,validatePack} from '../src/extensionPacks.js'
 import {checkReport,checks} from '../src/packReview.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
+import pkg from '../package.json' with {type:'json'}
 
+// Only established releases and the local build are valid targets.
+// Patch releases inherit the catalogue of their minor release.
+const minor=Number(pkg.version.split('.')[1])
+const versions=new Set([...Array.from({length:10},(_,i)=>'3.'+i),'3.8.1',
+ ...Array.from({length:minor+1},(_,i)=>'4.'+i),'4.0.1','4.2.1','4.4.1'])
 const files=process.argv.slice(2)
 try{
  const target=files[0]?.startsWith('--target=')?files.shift().slice(9):null
- if(target!==null&&!/^(?:3\.[0-9]|3\.8\.1|4\.[0-4]|4\.[02]\.1)$/.test(target))throw Error('目标版本可选 3.0 至 3.9、3.8.1、4.0 至 4.4、4.0.1 或 4.2.1')
+ if(target!==null&&!versions.has(target))throw Error('目标版本可选 '+[...versions].join('、'))
  const review=files[0]==='--review'
  let report
  if(review){
@@ -26,7 +32,7 @@ try{
    const info=catalogRequirement(p)
    if(info){
      console.log(catalogHint(p))
-     if(target&&Number(info.version)>Number(target.slice(0,3)))throw Error('目标图谱 '+target+' 没有全部所需镜头。')
+     if(target&&info.version.localeCompare(target,'en',{numeric:true})>0)throw Error('目标图谱 '+target+' 没有全部所需镜头。')
    }
  }
  if(review){

@@ -8,6 +8,7 @@ import {shotKey,availableShots} from '../src/shotOptions.js'
 import {catalogHint,catalogRequirement,shotMinimum} from '../src/packCatalog.js'
 import {parsePack} from '../src/extensionPacks.js'
 import {storySheet} from '../src/storySheet.js'
+import pkg from '../package.json' with {type:'json'}
 import samples from '../data/addon-samples.json' with {type:'json'}
 test('扩展格式保持 v1，各种目录要求按实际镜头编号计算',()=>{
  const levels=availableShots().map(s=>shotMinimum(shotKey(s)))
@@ -34,9 +35,11 @@ test('投稿命令可指定目标版本，失败原因指向需要新版本的�
    p.data.scenes=[{key:'frame:qi.in',seconds:8}]
    const path=join(dir,'story.json')
    await writeFile(path,JSON.stringify(p))
-   for(const target of ['3.8','3.8.1','3.9','4.0','4.1','4.2','4.0.1','4.2.1','4.3','4.4','4.5','4.4.1','x']){
+   const minor=Number(pkg.version.split('.')[1])
+   const supported=['3.9','4.0.1','4.2.1','4.4.1',...Array.from({length:minor+1},(_,i)=>'4.'+i)]
+   for(const target of ['3.8','3.8.1',...supported,'4.4.2','4.'+(minor+1),'4.04','x']){
      const {status,stdout}=spawnSync(process.execPath,['tools/validate-pack.mjs','--target='+target,path],{encoding:'utf8'})
-     assert.equal(status,['3.9','4.0','4.0.1','4.1','4.2','4.2.1','4.3','4.4'].includes(target)?0:1,target)
+     assert.equal(status,supported.includes(target)?0:1,target)
      if(target.startsWith('3.8'))assert.match(stdout,/镜头 1 .*3\.9/)
    }
  }finally{await rm(dir,{recursive:true,force:true})}

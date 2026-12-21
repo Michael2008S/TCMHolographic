@@ -28,6 +28,7 @@ npm run pack:check -- --target=3.8.1 my-tour.json
 npm run pack:check -- --target=4.0 my-tour.json
 npm run pack:check -- --target=4.1 my-tour.json
 npm run pack:check -- --target=4.2 my-tour.json
+npm run pack:check -- --target=4.4.1 my-tour.json
 ```
 
 ## 安装前核对
