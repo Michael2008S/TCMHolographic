@@ -18,7 +18,9 @@
 .fieldMenu strong{font-size:14px;color:var(--amber);margin-top:4px}
 .fieldMenu p,#fieldSource{line-height:1.6;font-size:14px;overflow-wrap:anywhere;color:#b2ced3;margin:0}
 .fieldMenu #fieldMeta{padding-block:6px;white-space:pre-line}
-#fieldSource summary,#fieldSource a{color:var(--jade);cursor:pointer}
+#fieldFile .fieldNav,#fieldConfirm{margin:8px 0 4px}
+#fieldFile summary{font-size:14px;line-height:1.65;margin-bottom:4px}
+#fieldFile summary,#fieldSource summary,#fieldSource a{color:var(--jade);cursor:pointer}
 .fieldFilters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fieldNav,.fieldLayers,.fieldAlpha,#fieldLessons{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:#d0dde5}
 .fieldAlpha{justify-content:space-between}

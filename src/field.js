@@ -1,5 +1,7 @@
 import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
 import {fieldScene} from './fieldScene.js'
+import {fieldFileLimit,writeFieldView,readFieldView} from './fieldFile.js'
+import {downloadText} from './storySheet.js'
 import {fieldBytes} from './fieldBytes.js'
 import {zaUrl,zaLicense} from './zaParts.js'
 import {traditionalText} from './chineseScript.js'
@@ -33,6 +35,14 @@ function shell(say){
  <strong>${say('原位对照','Compare in place')}</strong>
  <div id="fieldLessons"></div>
  <p id="fieldHint"></p>
+ <details id="fieldFile">
+ <summary>${say('保存或找回这个角度','Save or restore this view')}</summary>
+ <p>${say('单独保存为本机文件。只记录部件编号、镜头和显示设置。请在使用相同网格的全身分层中打开，不写入足迹。','A separate local file with part IDs, camera and display settings only. Reopen it here with the same mesh. No history is written.')}</p>
+ <div class="fieldNav"><button id="fieldSaveView">${say('保存视图','Save view')}</button><button id="fieldReadView">${say('从文件找回','Open file')}</button>
+ <input id="fieldUpload" type="file" accept="application/json,.json" hidden aria-label="${say('选择视图文件','Choose view file')}"></div>
+ <p role="status" id="fieldStatus"></p>
+ <div id="fieldConfirm" hidden><button id="fieldApply">${say('恢复视图','Restore view')}</button> <button id="fieldCancel">${say('取消','Cancel')}</button></div>
+ </details>
  <details id="fieldSource"><summary>${say('网格来源与位置说明','Source and position notes')}</summary>
  <p id="fieldMeta"></p>
  <p>${say('四套网格共用原始坐标，已简化、量化并着色。按组织与区域浏览，长分支可能横跨多区。无课程经线叠加。位置、中文名称与空间对应均待复核。','Four source layers share one frame. Meshes simplified, quantized and colored. Long branches may span regions. Channel lines are excluded. Labels and alignment await review.')}</p>
@@ -93,13 +103,16 @@ export function openField(dialog,region){
      function redraw(){
        $('fieldName').textContent=name(current)
        $('fieldPair').textContent=pin===current?say('已固定，请选另一项','Pinned. Pick another.'):pin?say('青色参照 · ','Teal · ')+name(pin):say('金色选中 · 点击模型切换','Gold · Tap to select')
-       $('fieldOther').disabled=!oppositeField(items,current)
+       const missingPin=pin?.side&&pin!==current&&!oppositeField(items,pin)
+       $('fieldOther').disabled=!!missingPin||!oppositeField(items,current)
        $('fieldSolo').setAttribute('aria-pressed',String(solo))
        $('fieldSolo').textContent=solo?say('还原','Restore'):pin&&pin!==current?say('只看两项','Pair only'):say('单看','Isolate')
        $('fieldTurn').textContent=back?say('转到正面','Front'):say('转到背面','Back')
        $('fieldPin').textContent=pin?say('取消参照','Unpin'):say('固定参照','Pin')
        $('fieldPin').setAttribute('aria-pressed',String(!!pin))
        $('fieldHint').textContent=say('拖动旋转，双指缩放。固定一项后再选另一项，对照原位。金色、青色始终保留。','Drag to rotate and pinch to zoom. Pin a part and choose another. Gold and teal remain visible.')
+       if(missingPin)$('fieldHint').textContent=say('固定的参照没有对应侧。取消参照后再换侧。','The pinned part has no matching side. Unpin it before switching sides.')
+       else if($('fieldOther').disabled)$('fieldHint').textContent=say('选中结构没有独立对侧，请转动模型观察。','This part has no separate counterpart. Rotate the model to look around it.')
        $('fieldPct').textContent=alpha.value+'%'
        const meta=p=>p.name+' · ZA-'+p.id+' · '+p.sourceFaces+' → '+p.indices/3+say(' 面',' triangles')
        $('fieldMeta').textContent=[...new Set([current,pin].filter(Boolean))].map(meta).join('\n')
@@ -189,6 +202,51 @@ export function openField(dialog,region){
          syncList();redraw();frame()
        }
        $('fieldLessons').append(button)
+     }
+     // Stage only a validated view from this exact model. The file does
+     // not introduce text, change the background study, or write storage.
+     const upload=$('fieldUpload'),confirm=$('fieldConfirm'),status=$('fieldStatus')
+     let pending,read=0
+     function clear(message=''){
+       read++;pending=null;confirm.hidden=true;status.textContent=message
+     }
+     $('fieldSaveView').onclick=()=>{
+       try{
+         const data=writeFieldView(items,{current,pin,visible,alpha:+alpha.value,solo,back,all,camera:view.capture()})
+         downloadText('GuanLuo-ZA-'+current.id+'.json',data)
+         clear(say('已生成视图文件。','View file created.'))
+       }catch{clear(say('请先点定位，再保存。','Fit the model, then save again.'))}
+     }
+     $('fieldReadView').onclick=()=>{clear();upload.click()}
+     upload.onchange=async()=>{
+       clear()
+       const file=upload.files[0]
+       upload.value=''
+       if(!file)return
+       const n=read
+       const active=()=>!disposed&&root.isConnected&&modal.open&&key===token&&upload.isConnected&&read===n
+       try{
+         if(!file.size||file.size>fieldFileLimit)throw Error()
+         const text=await file.text()
+         if(!active())return
+         pending=readFieldView(items,text)
+         const names=[...new Set([pending.current,pending.pin].filter(Boolean))].map(name)
+         status.textContent=names.join(' · ')+(pending.solo?say('，单独显示。',' · Isolated.'):say('，背景层 '+pending.alpha+'%。',' · Context '+pending.alpha+'%.'))+
+           say(' 将替换当前视图。',' This will replace the current view.')
+         confirm.hidden=false
+       }catch{
+         if(active())clear(say('文件无效或网格版本不符，已保留当前视图。','Invalid file or different mesh. View kept.'))
+       }
+     }
+     $('fieldCancel').onclick=()=>clear(say('已保留当前视图。','Current view kept.'))
+     $('fieldApply').onclick=()=>{
+       if(!pending)return
+       ;({current,pin,solo,all,back}=pending)
+       visible.clear()
+       for(const k of pending.visible)visible.add(k)
+       alpha.value=String(pending.alpha)
+       syncList();redraw();view.restore(pending.camera)
+       clear(say('已恢复。需要重新居中时可点定位。','Restored. Use Fit to center the selection.'))
      }
      if(Object.hasOwn(fieldAreas,region)){
        current=items.find(p=>p.region===region&&p.type==='muscle')

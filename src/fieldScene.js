@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fittedViewZoom} from './fieldFile.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {fieldGroups,fieldLayers} from './fieldModel.js'
 
@@ -14,12 +15,30 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  const control=new OrbitControls(camera,canvas)
  control.minZoom=.65;control.maxZoom=230
  control.screenSpacePanning=true
- let next=0,ended=false,previous,focus
+ control.maxTargetRadius=1.5
+ let next=0,ended=false,previous,focus,base
  const draw=()=>{
    if(next||ended)return
    next=requestAnimationFrame(()=>{next=0;if(!ended)renderer.render(scene,camera)})
  }
- control.addEventListener('change',draw)
+ function capture(){
+   return {target:control.target.toArray(),direction:camera.position.clone().sub(control.target).normalize().toArray(),
+     zoom:camera.zoom,aspect:camera.right}
+ }
+ function changed(){
+   base=capture()
+   draw()
+ }
+ control.addEventListener('change',changed)
+ function restore(pose){
+   control.target.fromArray(pose.target)
+   camera.position.fromArray(pose.direction).multiplyScalar(3).add(control.target)
+   camera.zoom=fittedViewZoom(pose.zoom,pose.aspect,camera.right)
+   camera.updateProjectionMatrix()
+   control.update()
+   base=pose
+   draw()
+ }
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',geometry.attributes.position)
  surface.setAttribute('normal',geometry.attributes.normal)
@@ -68,15 +87,16 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
    const span=Math.max(extent.x*height/width,extent.y,extent.z,.012)
    camera.position.copy(center);camera.position.z+=back?-3:3
    control.target.copy(center)
-   camera.zoom=Math.min(220,1.73/span)
+   camera.zoom=T.MathUtils.clamp(1.73/span,control.minZoom,220)
    camera.updateProjectionMatrix();control.update()
-   draw()
+   changed()
  }
  function resize(){
    const w=canvas.clientWidth,h=canvas.clientHeight
    if(!w||!h||ended)return
    renderer.setSize(w,h,false)
    camera.left=-w/h;camera.right=w/h
+   if(base)camera.zoom=fittedViewZoom(base.zoom,base.aspect,camera.right)
    camera.updateProjectionMatrix()
    draw()
  }
@@ -99,9 +119,9 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  }
  const lost=e=>{e.preventDefault();if(!ended)onLoss()}
  canvas.addEventListener('webglcontextlost',lost)
- return {show,fit,zoom:k=>{
+ return {show,fit,capture,restore,zoom:k=>{
    camera.zoom=T.MathUtils.clamp(camera.zoom*k,control.minZoom,control.maxZoom)
-   camera.updateProjectionMatrix();draw()
+   camera.updateProjectionMatrix();changed()
  },dispose(){
    if(ended)return
    ended=true
