@@ -21,6 +21,13 @@ test('复核清单的正反引用完整，原始资料不指向已排除的图�
  assert.equal(rows.filter(r=>r.area==='hour').length,12)
  assert.equal(rows.filter(r=>r.area==='land').length,20)
  assert.equal(rows.filter(r=>r.area==='reading').length,14)
+ for(const [region,n] of [['hand',26],['foot',24]]){
+   const row=byKey.get('parts/field-'+region)
+   const paired=row.details.filter(([label])=>label.startsWith('同侧配准'))
+   assert.equal(paired.length,n)
+   for(const [label,pair] of paired)assert.match(pair,label.includes(' · L ')?/\.l ↔ FJ\d+ FMA\d+ .*left/i:/\.r ↔ FJ\d+ FMA\d+ .*right/i)
+   assert(row.sources.some(r=>r.url.includes('bodyparts3d')))
+ }
 })
 test('专项依赖当前摘要与有效日期，不会把复核凭据写进索引',()=>{
  const sign={reviewer:'unit-test-identity',date:'2026-02-28',reference:'unit-test-ref'}

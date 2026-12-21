@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
+import {bonePairs} from '../src/boneFit.js'
 import {fieldAreas,fieldLayers} from '../src/fieldCatalog.js'
 import fieldInfo from '../data/za-field.json' with {type:'json'}
 import {namePairs} from '../src/atlasNames.js'
@@ -178,10 +179,15 @@ export function reviewCatalog(record,digest){
  }
  for(const [key,[area]] of Object.entries(fieldAreas)){
    const list=field.filter(p=>p.region===key)
+   const group=key==='hand'?'hands':key==='foot'?'feet':null
+   const alignment=group?['L','R'].flatMap(side=>bonePairs(field,group,side).map(({field:p,course:c})=>[
+     '同侧配准 · '+side+' · '+p.zh,'ZA-'+p.id+' '+p.name+' ↔ '+c.source+' '+c.fma+' '+c.name
+   ])):[]
    extra('parts/field-'+key,'全身分层 · '+area,
-     '复核同源模型的左右、命名和七组原位对照。中文分区仅作导航，跨区分支和单侧标记应查源文件。未与经脉或课程人体叠置。',
-     'medical spatial rights',[],[ref(fieldInfo.credit,fieldInfo.source),ref(zaTerms.label,zaTerms.url)],true,
-     [['全身分层网格摘要',fieldInfo.sha256],...list.map(p=>['ZA-'+p.id+' · '+fieldLayers[p.type][0]+' · '+p.zh,p.name+' · '+p.sourceFaces+' → '+p.indices/3+' 面'])])
+     '复核同源模型的左右、命名和七组原位对照。中文分区仅作导航，跨区分支和单侧标记应查源文件。未与经脉或课程人体叠置。'+
+       (group?'单独复查手足骨对照图。分别检查排除和纳入目标中心的局部拟合、方向、投影误差和两套来源的许可。':''),
+     'medical spatial rights',[],[ref(fieldInfo.credit,fieldInfo.source),ref(zaTerms.label,zaTerms.url),...(group?[bp]:[])],true,
+     [['全身分层网格摘要',fieldInfo.sha256],...alignment,...list.map(p=>['ZA-'+p.id+' · '+fieldLayers[p.type][0]+' · '+p.zh,p.name+' · '+p.sourceFaces+' → '+p.indices/3+' 面'])])
  }
  extra('parts/lobe-fit','肺叶与分支 · 跨模型对照','分别核对两套模型的来源和侧别。列出各轴最大越界量，包围盒内不等于落在叶内。肺门和血管走向需专业复核，未强制把分支放进外形。','spatial medical rights',[],[bp,ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url),ref(lungSource.label,lungSource.url)],true,lobeReview())
  extra('parts/registration','手腕和肺部 · 配准例外','请核对源坐标、侧别和相邻结构。','spatial',[],[bp],true,[

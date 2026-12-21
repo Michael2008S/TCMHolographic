@@ -415,7 +415,7 @@ function paintAnatomy(){
   $('suggestions').innerHTML=['查看心脏','显示骨骼','查看肌肉'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='anatomy')))
   const p=layers.plate
-  if($('fieldOpen'))$('fieldOpen').onclick=()=>openField(dialog)
+  if($('fieldOpen'))$('fieldOpen').onclick=()=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id))
   for(const b of $('content').querySelectorAll('[data-study]'))b.onclick=()=>openStudy(b.dataset.study)
   if(p?.study){
     $('closeViews').hidden=true
@@ -2039,7 +2039,7 @@ function inspectOffline(digest){
   switch(kind){
     case 'clip':return showcase.start([key],{t,paused:true,sound:false})
     case 'observation':return observation.inspect(key)
-    case 'field':return openField(dialog,key)
+    case 'field':return openField(dialog,key,id=>visual.mapData().geometryFor(id))
     case 'anatomy':return dissect([key])
     case 'route':return go(key)
     case 'point':return go(key,index,side,channels[key].points[index].name)

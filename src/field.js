@@ -3,6 +3,7 @@ import {fieldScene} from './fieldScene.js'
 import {fieldInspection,inspectionMenu} from './fieldInspection.js'
 import {fieldFileLimit,writeFieldView,readFieldView} from './fieldFile.js'
 import {downloadText} from './storySheet.js'
+import {boneCompare,boneMenu} from './boneCompare.js'
 import {fieldBytes} from './fieldBytes.js'
 import {zaUrl,zaLicense} from './zaParts.js'
 import {traditionalText} from './chineseScript.js'
@@ -38,6 +39,7 @@ function shell(say){
  <div id="fieldLessons"></div>
  <p id="fieldHint"></p>
  ${inspectionMenu(say)}
+ ${boneMenu(say)}
  <details id="fieldFile">
  <summary>${say('保存或找回这个角度','Save or restore this view')}</summary>
  <p>${say('单独保存为本机文件。只记录部件编号、镜头和显示设置。请在使用相同网格的全身分层中打开，不写入足迹。','A separate local file with part IDs, camera and display settings only. Reopen it here with the same mesh. No history is written.')}</p>
@@ -53,7 +55,7 @@ function shell(say){
  </article>`
 }
 let closePrevious
-export function openField(dialog,region){
+export function openField(dialog,region,geometryFor){
  closePrevious?.()
  const lang=document.documentElement.lang
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
@@ -108,6 +110,10 @@ export function openField(dialog,region){
        redraw()
        view.aim(point,direction,span)
      })
+     const compare=boneCompare(root,model,say,name,geometryFor,()=>!disposed&&key===token&&modal.open&&root.isConnected,p=>{
+       pin=null;back=false;solo=false
+       choose(p)
+     })
      function redraw(){
        $('fieldName').textContent=name(current)
        $('fieldPair').textContent=pin===current?say('已固定，请选另一项','Pinned. Pick another.'):pin?say('青色参照 · ','Teal · ')+name(pin):say('金色选中 · 点击模型切换','Gold · Tap to select')
@@ -131,6 +137,7 @@ export function openField(dialog,region){
        $('fieldPrev').disabled=$('fieldNext').disabled=rows.length<2
        view.show(current,pin,visible,solo,Number(alpha.value)/100)
        inspection.selection(current,pin)
+       compare(current)
      }
      function populate(){
        rows=fieldSearch(items,query.value,layer.value,area.value)
