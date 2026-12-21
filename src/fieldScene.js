@@ -16,10 +16,35 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  control.minZoom=.65;control.maxZoom=230
  control.screenSpacePanning=true
  control.maxTargetRadius=1.5
- let next=0,ended=false,previous,focus,base
+ let next=0,ended=false,previous,focus,base,marked
+ const cursor=canvas.parentElement.querySelector('#fieldProbe')
+ const screen=new T.Vector3()
+ function mark(point){
+   marked=point
+   cursor.hidden=true
+   if(!point||ended)return
+   screen.fromArray(point).project(camera)
+   if(Math.max(Math.abs(screen.x),Math.abs(screen.y),Math.abs(screen.z))>1)return
+   cursor.style.left=canvas.offsetLeft+(screen.x+1)*canvas.clientWidth/2+'px'
+   cursor.style.top=canvas.offsetTop+(1-screen.y)*canvas.clientHeight/2+'px'
+   cursor.hidden=false
+ }
+ function aim(point,direction,span){
+   control.target.fromArray(point)
+   camera.position.fromArray(direction).multiplyScalar(3).add(control.target)
+   camera.zoom=T.MathUtils.clamp(1.85*Math.min(1,camera.right)/span,control.minZoom,control.maxZoom)
+   camera.updateProjectionMatrix();control.update()
+   changed()
+ }
  const draw=()=>{
    if(next||ended)return
-   next=requestAnimationFrame(()=>{next=0;if(!ended)renderer.render(scene,camera)})
+   next=requestAnimationFrame(()=>{
+     next=0
+     if(!ended){
+       renderer.render(scene,camera)
+       if(marked)mark(marked)
+     }
+   })
  }
  function capture(){
    return {target:control.target.toArray(),direction:camera.position.clone().sub(control.target).normalize().toArray(),
@@ -119,7 +144,7 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  }
  const lost=e=>{e.preventDefault();if(!ended)onLoss()}
  canvas.addEventListener('webglcontextlost',lost)
- return {show,fit,capture,restore,zoom:k=>{
+ return {show,fit,capture,restore,mark,aim,zoom:k=>{
    camera.zoom=T.MathUtils.clamp(camera.zoom*k,control.minZoom,control.maxZoom)
    camera.updateProjectionMatrix();changed()
  },dispose(){

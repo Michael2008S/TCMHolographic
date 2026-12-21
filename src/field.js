@@ -1,5 +1,6 @@
 import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
 import {fieldScene} from './fieldScene.js'
+import {fieldInspection,inspectionMenu} from './fieldInspection.js'
 import {fieldFileLimit,writeFieldView,readFieldView} from './fieldFile.js'
 import {downloadText} from './storySheet.js'
 import {fieldBytes} from './fieldBytes.js'
@@ -20,6 +21,7 @@ function shell(say){
  const layers=Object.entries(fieldLayers).map(([id,[zh,en,color]])=>'<button data-field="'+id+'" style="--tissue:'+color+'">'+say(zh,en)+'</button>').join('')
  return `<div class="fieldView">
  <canvas id="fieldCanvas" aria-label="${say('可转动的结构参照','Rotatable anatomical reference')}"></canvas>
+ <i id="fieldProbe" hidden aria-hidden="true"></i>
  <div class="fieldTitle" aria-live="polite"><b id="fieldName"></b><span id="fieldPair"></span></div>
  <div class="fieldZoom"><button id="fieldMore" aria-label="${say('放大','Zoom in')}">＋</button><button id="fieldLess" aria-label="${say('缩小','Zoom out')}">−</button></div>
  <div class="fieldTools"><button id="fieldAll">${say('全身','Full')}</button><button id="fieldFocus">${say('定位','Fit')}</button><button id="fieldTurn">${say('转到背面','Back')}</button><button id="fieldSolo">${say('单看','Isolate')}</button></div>
@@ -35,6 +37,7 @@ function shell(say){
  <strong>${say('原位对照','Compare in place')}</strong>
  <div id="fieldLessons"></div>
  <p id="fieldHint"></p>
+ ${inspectionMenu(say)}
  <details id="fieldFile">
  <summary>${say('保存或找回这个角度','Save or restore this view')}</summary>
  <p>${say('单独保存为本机文件。只记录部件编号、镜头和显示设置。请在使用相同网格的全身分层中打开，不写入足迹。','A separate local file with part IDs, camera and display settings only. Reopen it here with the same mesh. No history is written.')}</p>
@@ -100,6 +103,11 @@ export function openField(dialog,region){
      options(area,say('全部区域','All areas'),fieldAreas)
      options(layer,say('全部组织','All layers'),fieldLayers)
      const frame=()=>view.fit(all?null:[current,pin].filter(Boolean),back)
+     const inspection=fieldInspection(root,model,say,name,view,(point,direction,span)=>{
+       all=false;back=false
+       redraw()
+       view.aim(point,direction,span)
+     })
      function redraw(){
        $('fieldName').textContent=name(current)
        $('fieldPair').textContent=pin===current?say('已固定，请选另一项','Pinned. Pick another.'):pin?say('青色参照 · ','Teal · ')+name(pin):say('金色选中 · 点击模型切换','Gold · Tap to select')
@@ -122,6 +130,7 @@ export function openField(dialog,region){
        $('fieldCount').textContent=(idx<0?'–':idx+1)+' / '+rows.length
        $('fieldPrev').disabled=$('fieldNext').disabled=rows.length<2
        view.show(current,pin,visible,solo,Number(alpha.value)/100)
+       inspection.selection(current,pin)
      }
      function populate(){
        rows=fieldSearch(items,query.value,layer.value,area.value)
@@ -245,6 +254,7 @@ export function openField(dialog,region){
        visible.clear()
        for(const k of pending.visible)visible.add(k)
        alpha.value=String(pending.alpha)
+       inspection.clear()
        syncList();redraw();view.restore(pending.camera)
        clear(say('已恢复。需要重新居中时可点定位。','Restored. Use Fit to center the selection.'))
      }

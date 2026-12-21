@@ -54,3 +54,13 @@
  .fieldView{position:relative;top:0;height:235px}
  #dialog:has(#fieldStudy) .fieldMenu{max-height:none}
 }
+
+#fieldCheck summary{color:var(--jade);cursor:pointer;font-size:14px;line-height:1.55}
+#fieldCheck p{margin:7px 0}
+#fieldMatch{color:var(--amber)}
+#fieldPlanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#fieldStudy #fieldPlanes button{display:block;font-size:13px;color:#c5e3df;padding:3px 3px 6px;background:#0b202a}
+#fieldPlanes canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair}
+#fieldProbe{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #04202b,inset 0 0 0 1px #04202b;pointer-events:none}
+#fieldProbe::before,#fieldProbe::after{content:'';position:absolute;top:6px;left:-6px;height:2px;width:26px;background:white;box-shadow:0 0 1px 1px #04202b}
+#fieldProbe::after{transform:rotate(90deg)}
