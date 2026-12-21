@@ -68,7 +68,9 @@ import {bodyTasks} from '../tools/atlas-tasks.mjs'
 test('解剖组、可分区组与节律视图均有复核入口',()=>{
  const tasks=bodyTasks()
  assert.equal(tasks.filter(t=>t.category==='解剖结构').length,40)
- assert.equal(tasks.filter(t=>t.check.includes('逐区')).length,10)
+ assert.deepEqual(tasks.filter(t=>t.check.includes('逐区')).map(t=>t.key).sort(),
+  ['lungs','airway','heart','liver','digestive','small','colon','kidneys','arteries','veins',
+   'nerves','torso','upper','lower','ocular','orbital','palm','sole','forearm','calf','armFlow','legFlow'].map(id=>'body-'+id).sort())
  assert.equal(tasks.filter(t=>t.check.includes('固定视角')).length,3)
  assert.equal(new Set(tasks.map(t=>t.key)).size,52)
 })
