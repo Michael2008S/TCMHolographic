@@ -87,7 +87,7 @@ function plan(request,state){
  if(path)return timed(path,path.length,total)
  const channel=channelLesson(request)
  if(channel){
-   const steps=channelPlan(channel.item,channel.first)
+   const steps=channelPlan(channel.item,channel.first,channel.side)
    const n=Math.min(6,Math.floor(total/5))
    // Keep all three cited edges even in a 20 second course.
    return timed(n===4&&!channel.item.channel?steps.slice(1,5):steps,n,total)

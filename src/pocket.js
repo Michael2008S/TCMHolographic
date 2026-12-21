@@ -238,16 +238,20 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   $('readReply').hidden=false
   if(result?.lines)appendSources(out,result)
   if(result?.clarification){
+    input.blur()
     const row=add(out,'div','')
     row.className='lessonChoices'
-    for(const {label,query} of result.clarification.choices)add(row,'button',label,()=>show(query))
+    for(const {label,query,choose} of result.clarification.choices)add(row,'button',label,()=>{
+      if(choose&&!choose())return talk(q,'画面已经改变，请重新选择要问的对象。')
+      show(query,null,!!choose)
+    })
   }
   if(localReply===welcome||result?.notice){
     for(const text of ['中府属于哪条经','看看心脏','帮我讲讲睡眠'])add(out,'button',text,()=>show(text))
   }
-  requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}))
+  requestAnimationFrame(()=>out.scrollIntoView({block:result?.clarification?'start':'nearest'}))
  }
- function show(q,prepared){
+ function show(q,prepared,chosen=false){
   if(!q.trim())return
   const cloud=$('pocketCloud')
   if(cloud.dataset.retry){delete cloud.dataset.retry;cloud.open=false;cloud.dispatchEvent(new Event('retry'))}
@@ -259,10 +263,11 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
   frameButtons()
-  const {steps:lecture,clarification}=scene?{steps:[]}:conversation.lesson(q)
+  const {steps:lecture,clarification,reference}=scene?{steps:[]}:conversation.lesson(q)
+  if(reference)q=reference
   if(clarification)return talk(q,clarification.text,{clarification})
   if(!scene&&!lecture.length&&unsupportedCommand(q))return talk(q,commandHint)
-  if(!scene&&chat.active&&!lecture.length){
+  if(!scene&&chat.active&&!lecture.length&&!reference&&!chosen){
     const reason=guard(q)
     return talk(q,reason?notices[reason]:null)
   }
@@ -291,8 +296,9 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   input.value=''
   input.blur()
   if(scene){
-    prior=scene.topic&&nodes.has(scene.topic)?answer(nodes.get(scene.topic).name):null
-    if(prior)prior.anchor=pathAnchor(currentPath?.())
+    const marker=pathAnchor(currentPath?.()),topic=marker?.id||scene.topic
+    prior=topic&&nodes.has(topic)?answer(nodes.get(topic).name):null
+    if(prior)prior.anchor=marker
     input.placeholder=say('继续问眼前的画面…','Ask about this view…')
     drawSceneAnswer(out,scene,show)
     requestAnimationFrame(()=>{modal.scrollTop=0})

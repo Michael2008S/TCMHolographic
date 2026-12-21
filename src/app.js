@@ -1270,7 +1270,7 @@ async function ask(raw,manual=false){
   if(!showcase.active&&observation.handle(q))return
   if(!showcase.active){
     const lesson=conversation.lesson(q)
-    if(lesson.steps.length||lesson.clarification)return pocket.explain(q)
+    if(lesson.steps.length||lesson.clarification||lesson.reference)return pocket.explain(q)
   }
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){

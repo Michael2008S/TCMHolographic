@@ -285,7 +285,10 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    }
    const row=document.createElement('div')
    row.append(button('朗读',()=>{player.pause();voice.speak(reply.text)}))
-   for(const {label,query} of reply.clarification?.choices||[])row.append(button(label,()=>ask(query)))
+   for(const {label,query,choose} of reply.clarification?.choices||[])row.append(button(label,()=>{
+     if(choose&&!choose())return toast('画面已经改变，请重新选择要问的对象。')
+     ask(query)
+   }))
    for(const q of reply.prompts||[])row.append(button(q,()=>ask(q)))
    if(reply.ids.length){
      context=reply.ids
@@ -389,7 +392,8 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      if(player.paused)player.resume()
      return
    }
-   const {steps,clarification}=conversation.lesson(q)
+   const {steps,clarification,reference}=conversation.lesson(q)
+   if(reference)q=reference
    if(clarification){
      player.conversation();voice.stop();voice.stopMic()
      message(q,'student')

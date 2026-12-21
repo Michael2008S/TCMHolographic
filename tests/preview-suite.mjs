@@ -11,7 +11,7 @@ const groups={
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
- v45:['spokenMotion','finderPair'],
+ v45:['spokenMotion','finderPair','relationFocus'],
  v441:['bookmarkSide','namedPairs'],
  v44:['neighborCard'],
  v43:['diaphragmPeer'],

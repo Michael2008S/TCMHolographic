@@ -1,3 +1,4 @@
+import {membershipSubjects,focusQuestion} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
 import {activeLanguage} from './studyLanguages.js'
 import {frameQuestion,frameReading,frameReply,frameControl,frameComparison} from './frameDialogue.js'
@@ -204,7 +205,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
      if(point==null)return say('请先点选一个穴位，再比较这条路线上的标注。',routeSource)
      return spatialAnswer({intent,state:s,name:start,query:spatial,topic:r.points[point].id})
    }
-   if(intent.op==='related')return point==null?say('当前显示'+r.name+'。'+r.summary,routeSource,[],null,id):say(start+'属于'+r.name+'。可沿编号顺序对照整条路线。',routeSource,['回到刚才'],findRoute(id,null,side),id)
+   if(intent.op==='related')return point==null?say('当前显示'+r.name+'。'+r.summary,routeSource,[],null,id):say(start+'属于'+r.name+'。可沿编号顺序对照整条路线。',routeSource,['回到刚才'],findRoute(id,null,routeSide(r,side,point)),id)
    if(intent.op==='swap'){
      if(r.midline)return say(r.name+'沿正中线标注，没有另一侧。',routeSource)
      const next=side==='L'?'R':'L'
@@ -283,7 +284,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
 // retain its subject. A manual selection always takes precedence.
 export function sceneConversation({capture,restore,act,revision,spatial}){
  const stack=[]
- let comparison,options
+ let comparison,options,focus
  function signature(s){
    const a=s?.anatomy,p=s?.path
    if(s?.layers?.xray)return JSON.stringify([s.kind,s.layers.xray,p?.id,p?.point,p?.side])
@@ -334,6 +335,7 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
      const last=stack.pop()
      if(!last)return {text:'还没有可返回的对话画面。请先让图谱切换一个部位。',prompts:['看看心脏']}
      if(!restore(last.scene)){stack.push(last);return {retry:true,text:'画面暂未就绪，请稍后重试。'}}
+     focus=null
      mark(last.anchor,last.choices)
      return {restored:true,text:'已回到刚才的画面，恢复视角、图层与进度。演示保持暂停。',prompts:['当前画面是什么','镜头状态']}
    }
@@ -348,6 +350,8 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
      remember()
      act(reply.action)
      mark(reply.action.anchor,reply.choices)
+     const subjects=intent.op==='related'&&membershipSubjects(s?.path)
+     focus=subjects?{subjects,keys:signature(capture()),rev:revision()}:null
    }else if(reply.choices)mark(reply.anchor,reply.choices)
    else if(!['view','describe','layers'].includes(intent.op))options=null
    if(reply.source){
@@ -362,8 +366,21 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    return reply
  }
  function lesson(raw){
-   const input=sceneWords(raw)
-   return resolveLesson(input?.cn||raw,capture(),input?.language||activeLanguage())
+   const input=sceneWords(raw),text=input?.cn||raw,lang=input?.language||activeLanguage()
+   const s=capture()
+   if(focus&&!valid(focus,s))focus=null
+   const result=focusQuestion(text,focus,lang)
+   if(result?.clarification){
+     const bound=focus
+     for(const choice of result.clarification.choices)choice.choose=()=>{
+       if(bound!==focus||!valid(bound,capture()))return false
+       bound.selected=choice.id
+       return true
+     }
+     return {steps:[],...result}
+   }
+   if(result?.reference)return {...resolveLesson(result.reference,s,lang),...result}
+   return resolveLesson(text,s,lang)
  }
- return {run,remember,lesson,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;comparison=options=null}}
+ return {run,remember,lesson,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;comparison=options=focus=null}}
 }

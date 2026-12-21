@@ -1,3 +1,4 @@
+import {sidedTarget} from './navigation.js'
 import {pointLessons} from './pointLessons.js'
 import {channels,routeSide} from './routes.js'
 import {nodes,pathBetween,sources} from './graph.js'
@@ -65,10 +66,12 @@ export function channelLesson(request){
  if(!linked&&!via)return
  const words=via?via.slice(1):text.split(/与|和|及|跟|→/)
  if(words.length!==2)return
- const [left,right]=words.map(v=>names.get(v)||v)
+ const marked=words.map(sidedTarget)
+ const [left,right]=words.map((v,i)=>names.get(v)||marked[i]?.id||v)
  const item=channelPath(left,right)
  if(!item)return
- if(item.channel)return specific?undefined:{item,first:item.channel}
+ if(item.channel)return specific?undefined:{item,first:item.channel,side:marked.find(m=>m?.id===item.channel)?.side}
+ if(marked.some(Boolean))return
  if(specific==='表里'||via)return {item,first:left}
 }
 // A general question about two paired channels can mean a route
