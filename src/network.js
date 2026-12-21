@@ -3,7 +3,7 @@ import {courseText,say} from './relationLanguage.js'
 import {readingPanel} from './readingPanel.js'
 import {activeLanguage} from './studyLanguages.js'
 import {readingPath,readingPlan} from './relationPath.js'
-import {readPaths,togglePath} from './networkPaths.js'
+import {readPaths,togglePath,samePath,routeName} from './networkPaths.js'
 import {downloadPath} from './networkCard.js'
 import {nodes,networkMatches,adj,opposite,permittedEdge} from './graph.js'
 import {graphEvidence} from './graphPanel.js'
@@ -38,7 +38,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
  function leave(fn){
    modal.close()
    cleanup()
-   fn()
+   fn?.()
  }
  function move(ref){
    if(!ref)return
@@ -58,10 +58,11 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    b.hidden=!model.path?.length
    if(b.hidden)return
    try{
-     const stored=readPaths(localStorage).some(p=>p.from===root&&p.to===end)
+     const stored=readPaths(localStorage).some(p=>samePath(p,root,end,side))
      b.textContent=stored?'★ 已藏':'☆ 收藏'
      b.setAttribute('aria-pressed',String(stored))
-     b.setAttribute('aria-label',stored?'取消收藏这条路径':'收藏这条路径')
+     b.title=routeName({from:root,to:end,side})
+     b.setAttribute('aria-label',(stored?'取消收藏':'收藏')+b.title)
      b.disabled=false
    }catch{
      b.disabled=true;b.textContent='无法收藏'
@@ -84,7 +85,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    const n=nodes.get(focus.node)
    const ref=n?bodyReference(n.id,sideAt(anchor(),n.id)):pairReference(branch?.id)
    const color=n?nodeColor(n.type):'#ffd38b'
-   const place=n?.type==='经穴'&&ref?.side!=='M'||ref?.closeup==='hand'
+   const place=ref?.kind==='route'&&ref.side!=='M'||ref?.closeup==='hand'
    const title=n?n.name:nodes.get(branch.from).name+' · '+branch.relation+' → '+nodes.get(branch.to).name
    const subtitle=n?n.type+(n.type==='经穴'?' · '+n.id:'')+' · '+adj.get(n.id).filter(permittedEdge).length+' 条关系':'关系依据 · '+branch.id
    const actions=[]
@@ -111,14 +112,14 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)
    if($('netExport'))$('netExport').onclick=()=>{
-     try{downloadPath(model);$('netFeedback').textContent='已生成 PNG 路径图，请查看本机下载。'}
+     try{downloadPath({...model,side});$('netFeedback').textContent='已生成 PNG 路径图，请查看本机下载。'}
      catch{$('netFeedback').textContent='无法导出路径图，请检查浏览器画布支持和下载设置。'}
    }
    if(branch)$('netProof').onclick=()=>{
      const source=$('netDetail').querySelector('a')
      source?.scrollIntoView({block:'nearest'});source?.focus({preventScroll:true})
    }
-   if(place)$('netSide').onclick=()=>{side=side==='R'?'L':'R';choose(focus)}
+   if(place)$('netSide').onclick=()=>{side=side==='R'?'L':'R';choose(focus);setSaved()}
    if($('netCenter'))$('netCenter').onclick=()=>center(n.id)
    if(n)$('netOpen').onclick=()=>leave(()=>open(n.id,sideAt(anchor(),n.id)))
    if($('netMeridian'))$('netMeridian').onclick=()=>move(bodyReference(n.action[1],sideAt(anchor(),n.action[1])))
@@ -231,8 +232,10 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
  $('netPlus').onclick=()=>current().zoom(1.17)
  $('netMinus').onclick=()=>current().zoom(1/1.17)
  $('netReset').onclick=()=>current().reset()
- $('netClose').onclick=()=>modal.close()
- modal.onclose=cleanup
+ // A queued close event from the previous bookmark can arrive after
+ // the next one opens. Release its handlers now, never the new ones.
+ $('netClose').onclick=()=>leave()
+ modal.onclose=()=>{if(!modal.open)cleanup()}
  modal.showModal()
  render(initial.pose)
 }

@@ -5,7 +5,7 @@ import {nodeColor} from './networkModel.js'
 export const mapLimit='箭头沿用原资料的方向。连在一起只代表共有概念，不能推断病因、疗效或用药。'
 export const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 export const titleOf=id=>nodes.get(id).name
-export function routeName(p){return titleOf(p.from)+' ↔ '+titleOf(p.to)}
+export {routeName} from './networkPaths.js'
 
 // Split disconnected islands. Keep formula/herb bookmarks separate whenever
 // conditions also occur, even if two paths share an organ.

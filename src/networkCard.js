@@ -1,9 +1,10 @@
 import {nodes,sources} from './graph.js'
+import {routeName} from './networkPaths.js'
 import {nodeColor} from './networkModel.js'
 
 // Draw the ordered, cited route from the local graph. No screen capture,
 // search string, speech, conversation, user profile, or remote image.
-export function pathCard({path,ids,links}){
+export function pathCard({path,ids,links,side}){
  if(!path?.length)throw Error('此处没有可导出的关系路径。')
  const width=1200,pitch=268
  const canvas=document.createElement('canvas')
@@ -22,10 +23,10 @@ export function pathCard({path,ids,links}){
    c.fillStyle=fill;c.fill()
    c.lineWidth=2;c.strokeStyle=stroke;c.stroke()
  }
- const name=id=>nodes.get(id).name
+ const title=routeName({from:ids[0],to:ids.at(-1),side})
  text('观络   /   三维知识网络',58,63,30,jade,true)
  text('待审科普预览',1142,63,27,gold,false,'right')
- text(name(ids[0])+'  ↔  '+name(ids.at(-1)),56,143,55,white,true,'left',1088)
+ text(title,56,143,55,white,true,'left',1088)
  text('共 '+path.length+' 步'+(links.length>path.length?'，附关联经脉':'')+'  ·  箭头沿用资料中的关系方向，按编号可在图谱中查证。',60,211,25,muted)
  function node(id,x,y){
    const n=nodes.get(id),color=nodeColor(n.type)

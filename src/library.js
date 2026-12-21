@@ -2,8 +2,7 @@ import {pins,cleanPins,pinKey} from './trail.js'
 import {stories} from './explore.js'
 import {read as cleanProgress,storageKey} from './learning.js'
 import {openCombined} from './combinedPanel.js'
-import {nodes} from './graph.js'
-import {cleanPaths,readPaths,pathKey} from './networkPaths.js'
+import {cleanPaths,readPaths,pathKey,routeName} from './networkPaths.js'
 import {cleanVisits} from './visits.js'
 import {records,choice} from './journal.js'
 import pkg from '../package.json' with {type:'json'}
@@ -89,7 +88,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
    try{paths=readPaths(localStorage)}
    catch{$('savedList').insertAdjacentHTML('beforeend','<p>无法读取关系路径，请检查版本和本机存储。</p>');return}
    if(paths.length){
-     const buttons=paths.map(({from,to,via},index)=>'<button data-saved-path="'+index+'">'+nodes.get(from).name+' ↔ '+nodes.get(to).name+'<span>'+via.length+' 步 ↗</span></button>')
+     const buttons=paths.map((path,index)=>'<button data-saved-path="'+index+'">'+routeName(path)+'<span>'+path.via.length+' 步 ↗</span></button>')
      $('savedList').insertAdjacentHTML('beforeend','<h3>收藏的关系路径 · '+paths.length+'</h3><button id="combinePaths">组合个人关系地图 <span>选择路径 ↗</span></button>'+buttons.join(''))
      $('combinePaths').onclick=()=>openCombined({paths,dialog,back:()=>$('saved').click(),open({from,to,side}){
        $('dialog').close();openNetwork(from,to,'3d',null,side)
