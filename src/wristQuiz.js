@@ -4,6 +4,18 @@ import {traditionalText} from './chineseScript.js'
 // Only transcribed text is quoted. Answers live in this panel and never
 // enter a bookmark, a shared scene, a score or an analytics event.
 export const wristLines=readings.filter(r=>r.id==='LU'&&r.kind!=='deep')
+// The short film and the atlas must refer to exactly the same passages.
+export function wristSources(lang,web=false){
+ const say=(cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
+ const rows=wristLines.map(r=>{
+   const title=r.kind==='fork'?say('食指 · 支脉','Index finger · Branch'):say('拇指 · 主线','Thumb · Main line')
+   const words='<b>'+title+' ↗</b><span lang="zh-Hant">'+r.line+'</span>'
+   return web?'<a href="./atlas.html#scene/1/reading/'+r.key+'/plain">'+words+'</a>':
+     '<button type="button" data-wrist-read="'+r.index+'">'+words+'</button>'
+ }).join('')
+ return '<strong>'+say('对读《灵枢·经脉》','Compare · Lingshu, Jingmai')+'</strong>'+rows+
+   '<p>'+say('点一句看白话和出处。字形依整理稿，释义与位置待复核。','Open either line for a paraphrase and its source. Wording follows a transcription. Interpretation and placement await review.')+'</p>'
+}
 export function wristQuiz(root,lang,done){
  const say=(cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
  const prompts=[

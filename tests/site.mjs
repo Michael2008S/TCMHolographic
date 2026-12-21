@@ -1,3 +1,4 @@
+import {wristLines} from '../src/wristQuiz.js'
 import {chromium} from 'playwright'
 import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import assert from 'node:assert/strict'
@@ -35,6 +36,25 @@ try{
    }
    await p.setViewportSize({width:1280,height:800})
   }
+  assert.match(await p.title(),/观察中医的文化脉络/)
+  await p.setViewportSize({width:320,height:568})
+  await p.click('#more')
+  assert.equal(await p.locator('#handReadings a').count(),2)
+  assert(await p.locator('#notes').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  await p.screenshot({path:'.work/next/site-classics-'+offline+'.png'})
+  for(const r of wristLines){
+    const a=p.locator('#handReadings a').filter({hasText:r.line})
+    assert.equal(await a.getAttribute('href'),'./atlas.html#scene/1/reading/'+r.key+'/plain')
+    await a.click()
+    await p.waitForSelector('#reading h3')
+    assert.equal(await p.innerText('#reading h3'),r.line)
+    assert.equal(await p.getAttribute('[data-reading=plain]','aria-pressed'),'true')
+    const back=await p.goto(url)
+    if(offline)assert(back.fromServiceWorker())
+    await p.click('#more')
+  }
+  await p.click('#close')
+  await p.setViewportSize({width:1280,height:800})
   await p.click('.enter')
   await p.waitForSelector('#loading',{state:'hidden'})
   await p.click('#pins [data-region=hand]')

@@ -1,3 +1,4 @@
+import {wristSources} from '../src/wristQuiz.js'
 import {progressPage} from './progress-page.mjs'
 import {buildInfo} from './build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
@@ -17,7 +18,7 @@ const progress=progressPage(JSON.parse(await read('release/pwa/review-progress.j
 await write('review-progress.json',JSON.stringify(progress.data,null,2)+'\n')
 await write('progress.html',progress.html)
 const panel=(await read('src/install.html'))
-const head='<meta name="description" content="观络 · 旋转三维人体，跟随经脉走向，探索中医图谱。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png">'
+const head='<meta name="description" content="观络 · 观察中医的文化脉络。从《灵枢》的两句原文出发，转动人体看拇指与食指。待审预览，仅供科普体验。"><meta name="theme-color" content="#061318"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="apple-mobile-web-app-title" content="观络"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./icon-192.png">'
 const styles=`<style>
 :root{--ink:#edf8f6}
 #installAtlas,.enter{border:1px solid #488579;border-radius:25px;padding:8px 17px;text-decoration:none;color:var(--jade);white-space:nowrap}
@@ -33,17 +34,18 @@ const styles=`<style>
 @media(max-width:370px){#voice{display:none}#more{margin-left:auto}}
 </style>`
 const home=(await read('dist/hand-tour.html'))
- .replace('观络 · 肺经的两条路线','观络 · 中医三维人体图谱 | 待审预览')
+ .replace('观络 · 肺经的两条路线','观络 · 观察中医的文化脉络 | 待审预览')
  .replace('</head>',head+styles+'</head>')
  .replace('手太阴肺经</span>','中医人体图谱 · 待审预览</span>')
- .replace('图解出处 ↗</button></header>','图解出处</button><button id="installAtlas">安装</button></header>')
+ .replace('<div id="handReadings"></div>',()=>'<div id="handReadings">'+wristSources('zh-CN',true)+'</div>')
+ .replace('图解出处 ↗</button></header>','读原文</button><button id="installAtlas">安装</button></header>')
  .replace('<button id="start"','<div class="actions"><button id="start"')
  .replace('正在载入</button></section>','正在载入</button><a class="enter" href="./atlas.html">探索完整图谱</a></div></section>')
  .replace('拖动旋转 · 点击复位','单指旋转 · 双指缩放 · 复位')
  .replace('概念预览','待审预览')
  .replace('<button id="close">','<p>仅供科普，未经医学与空间定位复核。请勿输入个人病情或据此诊疗。</p><p><a href="./progress.html">复核进度</a> · <a href="./credits.txt">素材与许可</a> · <a href="https://github.com/Michael2008S/TCMHolographic">开源项目</a></p><button id="close">')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
-if(!home.includes('class="enter"')||!home.includes('id="installation"'))throw Error('首页模板改变')
+if(!home.includes('#scene/1/reading/LU-fork/plain')||!home.includes('class="enter"')||!home.includes('id="installation"'))throw Error('首页模板改变')
 await write('index.html',withAnalytics(home))
 await write('atlas.html',withAnalytics(atlas))
 // Plain-text credits are cached offline. Relative links from the source

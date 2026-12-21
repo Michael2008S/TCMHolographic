@@ -1705,7 +1705,7 @@ const preview=handTour(()=>{
   stopCycle()
   setPlaying(false)
   toggleLayers(false)
-},output=>journal.save(output),()=>sharing.open())
+},output=>journal.save(output),()=>sharing.open(),(index,back)=>walks.reader.select(index,'plain',back))
 $('handPreview').onclick=()=>preview.open()
 setupFinder({
  pause(){

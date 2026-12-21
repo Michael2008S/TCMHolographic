@@ -1,3 +1,5 @@
+import {wristSources} from './wristQuiz.js'
+import {word} from './timeWords.js'
 import {captureLens} from './captureLens.js'
 import {modalInk} from './inkPass.js'
 import {mountTour} from '../examples/hand-tour/tour.js'
@@ -5,7 +7,7 @@ import page from '../examples/hand-tour/page.html'
 
 // Keep the offline page and desktop view on the same trajectory and timeline.
 // Mount once, on first use, so the main atlas opens without a second WebGL scene.
-export function handTour(beforeOpen,save,share){
+export function handTour(beforeOpen,save,share,read){
   const dialog=document.createElement('dialog')
   dialog.id='handTour'
   dialog.setAttribute('aria-label','肺经主线和支脉的三维演示')
@@ -81,6 +83,23 @@ export function handTour(beforeOpen,save,share){
       :host(.ink) dialog{color:#17312c;background:#f8f4e9}
       @media(max-width:780px){:host(.ink) figure:after{background:none}}`
     root.append(style)
+    const sources=root.getElementById('handReadings')
+    const translate=()=>{
+      sources.innerHTML=wristSources(document.documentElement.lang)
+      root.getElementById('more').textContent=word('读原文','Texts')
+    }
+    translate()
+    document.addEventListener('guanluo:language',translate)
+    sources.onclick=event=>{
+      const button=event.target.closest('[data-wrist-read]')
+      if(!button)return
+      const frame=tour.snapshot()
+      root.getElementById('notes').close()
+      dialog.close()
+      read(Number(button.dataset.wristRead),{
+        hand:true,label:word('返回手部短片','Back to film'),run:()=>open(frame)
+      })
+    }
     const button=document.createElement('button')
     button.id='saveHand';button.textContent='保存画面';button.disabled=true
     notice=document.createElement('output')

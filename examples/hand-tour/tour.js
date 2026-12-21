@@ -10,6 +10,7 @@ import book from '../../data/lung-knowledge.json'
 export function mountTour(root,drawScene){
 const $=id=>root.getElementById(id)
 const segments=[...$('segments').children]
+const motto=$('step').textContent
 const chapters=[
   [0,6,4,'先看胸前，<br>找到中府。','从体表段看起，跟着金色光点，从胸前的中府出发。'],
   [6,15,14,'顺着手臂，<br>来到腕后。','沿着上肢内侧前缘往下看。记住腕后这个位置，等会儿还要回到这里。'],
@@ -40,8 +41,8 @@ function speak(text){
 voices()
 synth?.addEventListener('voiceschanged',voices)
 $('refs').textContent=[course.cards.main,course.cards.branch].map(c=>c.edges.join(' / ')+'　'+c.text).join('\n')
-$('more').onclick=()=>$('notes').showModal()
-$('close').onclick=()=>$('notes').close()
+$('more').onclick=()=>{$('notes').showModal();$('notes').scrollTop=0}
+$('noteExit').onclick=$('close').onclick=()=>$('notes').close()
 
 async function init(){
   const canvas=$('art')
@@ -129,7 +130,7 @@ async function init(){
     const index=time===0?-1:time<6?0:time<15?1:time<21?2:3
     if(stage!==index){
       stage=index
-      $('step').textContent=stage<0?'循 经 看 身 体':'循 经 看 身 体　/　0'+(stage+1)
+      $('step').textContent=stage<0?motto:motto+'　/　0'+(stage+1)
       $('title').innerHTML=chapters[stage]?.[3]??'一条肺经，<br>为何画到两指？'
       $('words').textContent=chapters[stage]?.[4]??'沿着手臂走到腕后，看看一条主线和一条支脉，怎样分别走向拇指与食指。'
       segments.forEach((el,i)=>el.setAttribute('aria-current',String(i===stage)))

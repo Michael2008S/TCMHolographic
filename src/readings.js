@@ -103,7 +103,7 @@ export function createReader({show,go,showPoint,clip,openLinks}){
    }
    if(back){
      const button=document.createElement('button')
-     button.id=back.pair?'returnPair':'returnHour'
+     button.id=back.pair?'returnPair':back.hand?'returnHand':'returnHour'
      button.textContent=back.label
      button.onclick=back.run
      $('allVerses').parentElement.prepend(button)
