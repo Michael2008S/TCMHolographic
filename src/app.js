@@ -1926,7 +1926,7 @@ function displayShared(s,quiet=false){
   setPlaying(false)
   if(!quiet)toast('已打开 · '+s.label)
 }
-const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes()})
+const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes(),pictures:(views,active)=>visual.deckPictures(views,active)})
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),

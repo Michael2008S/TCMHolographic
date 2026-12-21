@@ -1,3 +1,4 @@
+import {deckSheet} from './deckSheet.js'
 import {downloadText} from './storySheet.js'
 import {checkedDeck,saveDeck,deckFile} from './viewDeck.js'
 import {studyView} from './studyViews.js'
@@ -16,7 +17,7 @@ function add(host,tag,text,click){
  return el
 }
 
-export function deckShare({dialog,show,stop,edit,viewTitle,viewSources}){
+export function deckShare({dialog,show,stop,edit,viewTitle,viewSources,pictures}){
  return function open(input,options={}){
    const {received=false,back}=options
    const deck=checkedDeck(input)
@@ -107,6 +108,23 @@ export function deckShare({dialog,show,stop,edit,viewTitle,viewSources}){
      try{await navigator.share({url:url.value,title:say('观络 · 人体对照','Guanluo · Comparison')})}
      catch(e){if(e.name!=='AbortError')report(say('请改用复制链接。','Use Copy link.'))}
    }).id='groupSend'
+   const print=add(tools,'button',say('下载图文对照页','Download illustrated sheet'),async()=>{
+     if(print.disabled)return
+     const active=()=>owner.isConnected&&$('dialog').open
+     const selection=mode.value
+     print.disabled=mode.disabled=true
+     report(say('正在本机绘制模型，请保持本页打开。','Rendering locally. Keep this page open.'))
+     try{
+       const images=await pictures(views,active)
+       if(!active()||!images)return
+       const html=deckSheet(deck,images,selection)
+       downloadText('guanluo-comparison.html',html,'text/html')
+       report(say('已生成离线图文页。图中只含目录模型，链接指向公开站。','Offline sheet ready. It includes catalogue models and public links only.'))
+     }catch{
+       if(active())report(say('绘图未完成。请等模型加载后重试，或下载整组文件。','Rendering failed. Wait for models to load and retry, or download the set file.'))
+     }finally{print.disabled=mode.disabled=false}
+   })
+   print.id='groupSheet'
    function render(index=0){
      report('')
      const targets=deckTargets(deck,mode.value,location.href),target=targets[index]

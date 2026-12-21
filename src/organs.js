@@ -153,5 +153,14 @@ export function createOrgans(scene,store){
    u.accent.value.set(color).convertLinearToSRGB()
    u.alpha.value=.56+.42*intensity
  }
- return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,parts,passage:passagePlayer(parts)}
+ async function studyCopy(pieces){
+   const ids=new Set(pieces.map(p=>p.id))
+   if(ids.has('airway'))ids.add('heart')
+   const pending=[...ids].filter(id=>!all[id].geometry.index)
+   if(pending.length)await load(pending)
+   // The offscreen plate may bind travel distances or isolate valve
+   // vertices. Give it private buffers, including the study-only groups.
+   return Object.fromEntries([...ids].map(id=>[id,{geometry:all[id].geometry.clone(),material:all[id].material}]))
+ }
+ return {update,missing,load,bounds,hit,motion,plane,illuminate,plate,parts,studyCopy,passage:passagePlayer(parts)}
 }

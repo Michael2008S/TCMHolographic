@@ -30,11 +30,11 @@ export function viewSources(host,view){
  element(details,'small',phase?say('阶段与幅度为教学示意，部件配准待复核。','Illustrative phase and motion. Registration pending review.'):
    say('模型配准待复核。单看会隐藏周围结构。','Registration pending review. Isolating the part hides surrounding structures.'))
 }
-export function studyCompare({dialog,display,switchPhase,meshes}){
+export function studyCompare({dialog,display,switchPhase,meshes,pictures}){
  const bar=$('studyCompareBar')
  let active
  const creator=viewCreator({dialog,show,viewTitle,viewSources,publish:(deck,options)=>publish(deck,options)})
- const publish=deckShare({dialog,show,stop,edit:creator.open,viewTitle,viewSources})
+ const publish=deckShare({dialog,show,stop,edit:creator.open,viewTitle,viewSources,pictures})
  function stop(){active=null;bar.hidden=true}
  function render(index,previous){
    const {views}=active

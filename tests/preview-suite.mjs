@@ -8,7 +8,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- v412:['deckLink'],
+ v412:['deckLink','deckSheet','plateCatalog'],
  v411:['continuousEdits','regionalLayers','cultureHome','field','timeWords','seasonCulture','pairedPaths','cultureLinks'],
  v4101:['pairContinuity','archiveRestore','longTour'],
  v410:['worksJourney'],
@@ -39,7 +39,7 @@ const groups={
  story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
  exhibits:['landPause','visitLand','visitTube','visitHand'],
  time:['day','clockComparison','terms','seasons','life','ink','inkExhibits','sceneMedia'],
- site:['pwa-update','meshDemand','networkSite','timeSite','pwa','site','mobile-site','living','depth','immersive'],
+ site:['pwa-update','meshDemand','deckSite','networkSite','timeSite','pwa','site','mobile-site','living','depth','immersive'],
  film:['film']
 }
 const args=process.argv.slice(2)

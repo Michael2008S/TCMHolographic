@@ -9,6 +9,7 @@ import {studyRhythm} from './studyMotion.js'
 import {studyZoom} from './detailAtlas.js'
 import {ankleBands} from './ankle-bands.js'
 import {inkPass} from './inkPass.js'
+import {deckImages} from './deckImages.js'
 import {captureLens} from './captureLens.js'
 import {bindGraphics} from './renderQuality.js'
 import {limbFor} from './limbs.js'
@@ -871,5 +872,5 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     return !waiting&&!tween
   }
   const studyMeshes=()=>({waiting,plate:layers.plate,side:layers.closeSide,meshes:organs.plate.meshes})
-  return {mapData,studyMeshes,setInk,graphics,lens,captureReady,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
+  return {mapData,studyMeshes,deckPictures:(views,active)=>deckImages(renderer,organs,views,active),setInk,graphics,lens,captureReady,spatial,approach,detailSource:body.geometry,centerOf:id=>organs.bounds(id)?.getCenter(V()).toArray(),passage:organs.passage,wrist,view,restoreView,restorePose,pose:()=>({...cycles,rate,time:pulseTime}),activate,portrait,face,oblique,follow,get duration(){return traces[channel]?Math.max(11,marks.length*.22):clip.duration},propose,render,get progress(){return progress},setTime,update,reset,focusPoint,anchor:(i,s)=>({...at(i,s).m.userData,position:at(i,s).m.position.toArray()})}
 }
