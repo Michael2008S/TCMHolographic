@@ -73,3 +73,23 @@ test('时间与水墨的分栏依据、图层和完整小测在未签核时均�
    if(area==='life')assert(list.every(r=>r.details.some(([key])=>key==='参考答案')))
  }
 })
+
+test('文化问答复核底稿与实际提示、限定语和来源同步',()=>{
+ const {rows}=reviewCatalog({},'local')
+ const counts={reading:4,clock:1,term:5,season:6}
+ const entries=rows.filter(r=>Object.hasOwn(counts,r.area))
+ assert.equal(entries.length,54)
+ let total=0
+ for(const row of entries){
+   const prompts=row.details.filter(([label])=>label.includes(' · 本机追问'))
+   for(const lang of ['zh-CN','zh-Hant','en']){
+     const questions=prompts.filter(([label])=>label.startsWith(lang))
+     assert.equal(questions.length,counts[row.area])
+     assert(questions.every(([,text])=>text.split(' ｜ ').length>=3))
+   }
+   if(row.area==='reading')assert.equal(row.sources.filter(r=>r.url.includes('#:~:text=')).length,2)
+   if(row.area==='term')assert(row.roles.includes('rights')&&row.sources.some(r=>r.url.includes('wikisource')))
+   total+=prompts.length
+ }
+ assert.equal(total,636)
+})

@@ -8,6 +8,7 @@ import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {edgeReading,readingLanguages} from '../src/relationLanguage.js'
 import {pointLessons} from '../src/pointLessons.js'
 import {pairingFor} from '../src/versePairs.js'
+import {culturePrompt,cultureReply} from '../src/cultureQuestions.js'
 import {inquiry} from '../src/cultureLinks.js'
 import {partnerOf} from '../src/pairedPaths.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
@@ -79,6 +80,20 @@ function fieldParts(){
  return JSON.parse(raw.subarray(4,4+raw.readUInt32LE()).toString())
 }
 const field=fieldParts()
+// Review what the reader actually sees, including the qualification and
+// source captions. These are generated from the catalogue, never user chats.
+function questionDetails(scene,keys,lang,place=''){
+ return keys.map(key=>{
+   const reply=cultureReply(scene,key,lang)
+   return [lang+' · 本机追问'+place+' · '+culturePrompt(key,lang),
+     [reply.text,reply.source,...reply.references.map(r=>r.type+' · '+r.label)].join(' ｜ ')]
+ })
+}
+function readingSources(s){
+ const pair=pairingFor(s.key,'zh-CN')
+ return [s,pair.lines.find(l=>l.reading.key!==s.key).reading].map(line=>
+   ref(edition.book+' · '+edition.chapter+' · '+edition.version+' · '+line.heading+' '+line.start,readingLink(line)))
+}
 export function reviewCatalog(record,digest){
  const rows=[],approved=new Set(),same=record.digest===digest
  let extended=false
@@ -124,11 +139,12 @@ export function reviewCatalog(record,digest){
  for(const t of themes)extra('theme/'+t.id,t.title,t.intro+' '+t.credit+' · '+t.license,'rights medical spatial',t.scenes.flatMap(s=>s.refs),[],t.review==='approved',
    t.scenes.map((s,i)=>['镜头 '+(i+1)+' · '+s.seconds+' 秒',s.key+'　'+s.refs.join('、')]))
  for(const s of readings)extra('reading/'+s.key,s.line,s.plain+' '+s.hint+' '+s.heading+'第 '+s.start+' 字 · '+edition.status,
-   s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved',
+   s.kind==='deep'?'rights medical':'rights medical spatial',[],readingSources(s),s.review==='approved',
    readingLanguages.flatMap(([lang])=>{
      const pair=pairingFor(s.key,lang),answer=pair.lines[pair.answer]
      return [[lang+' · 首页对读题',pair.title+'　'+pair.question+'　'+answer.reading.line+' · '+answer.mark],
-       [lang+' · 对读两句',pair.lines.map(l=>l.reading.line+'　'+l.plain).join(' / ')]]
+       [lang+' · 对读两句',pair.lines.map(l=>l.reading.line+'　'+l.plain).join(' / ')],
+       ...questionDetails({kind:'reading',reading:{key:s.key}},['plain','picture','source','compare'],lang)]
    }))
  for(const r of Object.values(channels)){
    const pair=partnerOf(r.id)
@@ -152,20 +168,25 @@ export function reviewCatalog(record,digest){
        ...['zh-Hant','en'].map(lang=>{
          const row=hourWords(h,lang),r=readingWords(text,lang),s=scienceWords(card,i,lang)
          return [lang+' · '+row.label,[row.name,row.guide,r.plain,r.hint,s.title,s.text].join(' / ')]
-       })])
+       }),
+       ...readingLanguages.flatMap(([lang])=>questionDetails({kind:'clock',minute:h.start},['hour'],lang))])
  })
  for(const [id,s] of Object.entries(sleepShots)){
    const refs=s.source?[ref(s.source.name,s.source.url),bp]:[bp]
    extra('sleep/'+id,s.title,s.lines.join(''),'rights medical spatial',[],refs,true,
      [['资料类型',s.kind],['人体参照',s.ids.join('、')],['可插问',s.questions.join(' / ')]])
  }
- for(const t of terms)extra('term/'+t.longitude,t.name+' · '+t.title,t.prompt,'medical spatial',[],
-   [ref('香港天文台 · 二十四节气',calendarSource),ref('美国海军天文台 · 近似太阳位置',positionSource),bp],true,
-   [['黄经',t.longitude+'°'],['景物',t.poem],['观察图层',t.ids.join('、')],...['zh-Hant','en'].map(lang=>{const row=termWords(t.index,lang);return [lang+' · '+row.name,row.title+' · '+row.prompt]})])
+ for(const t of terms)extra('term/'+t.longitude,t.name+' · '+t.title,t.prompt,'medical spatial rights',[],
+   [ref('香港天文台 · 二十四节气',calendarSource),ref('美国海军天文台 · 近似太阳位置',positionSource),bp,ref('《素问》卷一 · 四气调神大论',seasonSource)],true,
+   [['黄经',t.longitude+'°'],['景物',t.poem],['观察图层',t.ids.join('、')],...['zh-Hant','en'].map(lang=>{const row=termWords(t.index,lang);return [lang+' · '+row.name,row.title+' · '+row.prompt]}),
+     ...readingLanguages.flatMap(([lang])=>questionDetails({kind:'anatomy',topic:{kind:'term',index:t.index}},['season','term','picture','source','peer'],lang))])
  for(const t of tours)extra('season/'+t.season,t.label+' · '+t.poem,t.lead,'medical spatial rights',[],[bp,ref('《素问》卷一 · 四气调神大论',seasonSource)],true,
    [...t.stops.map(s=>[s.label,s.prompt+'　'+s.ids.join('、')]),...['zh-CN','zh-Hant','en'].flatMap(lang=>{
      const row=seasonWords(t.season,lang)
-     return [[lang+' · '+row.line,row.plain+' '+row.question],...row.stops.map(stop=>[lang+' · '+stop.label,stop.prompt])]
+     const scene=step=>({kind:'anatomy',topic:{kind:'season',index:t.season,step}})
+     return [[lang+' · '+row.line,row.plain+' '+row.question],...row.stops.map(stop=>[lang+' · '+stop.label,stop.prompt]),
+       ...questionDetails(scene(0),['season','source','peer'],lang),
+       ...row.stops.flatMap((_,i)=>questionDetails(scene(i),['picture'],lang,' '+(i+1)))]
    })])
  stages.forEach((s,i)=>extra('life/'+i,s.stage+' · '+s.topic,s.text,'rights medical spatial',[],
    [ref(...s.source),bp],true,[['问题',s.question],['成人参照',s.prompt],['图层',[...s.ids,...s.other.ids].join('、')],
