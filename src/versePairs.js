@@ -5,7 +5,7 @@ import {verseGuide} from './verseGuide.js'
 import {versePair,pairIds,pairCount,todayPair} from './verseCatalog.js'
 import {savePlace,lastPlace,refreshVerseHome} from './versePlaces.js'
 export {pairCount,versePair,pairingFor,todayPair} from './verseCatalog.js'
-export function verseShelf(dialog,reader,date=new Date(),initial,received=false){
+export function verseShelf(dialog,reader,date=new Date(),initial,received=false,trial){
  const $=id=>document.getElementById(id)
  const today=todayPair(date)
  const w=(cn,en)=>word(cn,en)
@@ -29,6 +29,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false)
      (received&&i===initial?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
      '<p id="verseAsk">'+question+'</p><aside id="verseGuide" hidden></aside><div id="verseCards">'+cards+'</div>'+
+     (i===0&&trial?'<div id="verseCourse"><strong>'+w('试读 · 从腕后读到大肠经','Trial · From the wrist to the Large Intestine channel')+'</strong><button data-bridge="L">'+w('看左侧','Left')+'</button><button data-bridge="R">'+w('看右侧','Right')+'</button></div>':'')+
      '<p id="verseResult" role="status"></p><footer><button id="versePlain"></button>'+
      '<button id="verseNext">'+w('下一组','Next pair')+' →</button></footer>'+
      '<div id="verseBookmarks"><button id="verseMark">'+w('保存书签','Bookmark')+'</button><button id="verseToday">'+w('今日对读','Today')+'</button><small id="verseStatus" role="status"></small></div>'+
@@ -36,11 +37,17 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false)
      '<small>'+w('按字句选编，可自由换组。两句并读不表示两经相连。白话和图解待复核。','Grouped by wording. Read in any order. Pairing implies no connection between channels. Paraphrases and diagrams await review.')+'</small></section>')
    const host=$('verseShelf'),menu=$('verseSet'),reply=$('verseResult')
    for(let n=0;n<pairCount;n++)menu.add(new Option((n+1)+' / '+pairCount+'　'+versePair(n).title,n))
-   shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true))
+   shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true,trial))
    menu.value=i
    const origin=Array.from(host.querySelectorAll('.witness'))
    const sourceMask=()=>origin.reduce((mask,el,n)=>el.open?mask|(1<<n):mask,0)
    for(const [n,el] of origin.entries())el.open=!!(sources&(1<<n))
+   for(const b of host.querySelectorAll('[data-bridge]'))b.onclick=()=>{
+     const mask=sourceMask()
+     if(!trial(b.dataset.bridge,()=>open(i,answerShown,mask,false,mode))){
+       $('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
+     }
+   }
    const status=$('verseStatus')
    status.textContent=resumed?w('已回到保存的位置。','Saved place restored.'):w('手动保存，不记答题。','Save manually. Answers stay private.')
    $('verseToday').hidden=i===today

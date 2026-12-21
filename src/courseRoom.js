@@ -51,8 +51,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        return el
      }
      add('summary',t('为什么这样看 · 依据与编号','Why this view · Sources and IDs'))
+     if(s.arrows)for(const row of s.arrows)add('strong',row)
      add('p',s.cue)
-     if(s.quote)add('blockquote',s.quote).lang='zh-Hant'
      for(const {label,url} of s.sources){
        const link=add('a',label+' ↗')
        link.target='_blank';link.rel='noreferrer';link.href=url
@@ -71,6 +71,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        $('courseSelect').value=String(i)
        $('courseText').textContent=s.text
        $('coursePart').textContent=s.part
+       $('courseQuote').hidden=!s.quote
+       $('courseQuote').textContent=s.quote||''
        $('courseRefs').open=false
        details(s)
        $('coursePage').scrollTop=0
@@ -109,6 +111,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage"><h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
+   <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
    <p id="courseText"></p><p id="courseLimit"></p><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
@@ -144,6 +147,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      room.showModal()
      locate(0)
    }catch(error){finish();throw error}
+   return true
  }
  return {start,get active(){return !!session},stop(){session?.finish()}}
 }

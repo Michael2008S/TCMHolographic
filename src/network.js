@@ -1,3 +1,4 @@
+import {isWristPath} from './bridgeLesson.js'
 import {inquiryPanel} from './cultureLinks.js'
 import {anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {courseText,say} from './relationLanguage.js'
@@ -14,7 +15,7 @@ import {flatNetwork} from './networkFlat.js'
 import {createNetworkSpace} from './networkSpace.js'
 export {neighborhood} from './networkModel.js'
 
-export function network(start,{open,locate,share,compose,playChannelLesson,readExcerpt,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
+export function network(start,{open,locate,share,compose,playChannelLesson,readBridge,readExcerpt,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
  const modal=document.getElementById('network')
  const $=id=>modal.querySelector('#'+id)
  const initial=saved?.current||{root:start,end:end===start?null:end,mode,side}
@@ -109,6 +110,8 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readE
      action('netReverse',reverse(language))
      if(!place&&sideAt(anchor(),root)!=='M')action(course.trial?'netTrialSide':'netCourseSide',otherSide(language))
    }
+   const bridgeLabel=lang=>say(lang,'逐步查证 · 腕后与两条经','Check each step · Wrist and two channels')
+   if(readBridge&&isWristPath(course))action('netBridge',bridgeLabel(language))
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
    if(share&&course)action('netCard',say(language,'动态关系卡','Interactive card'))
    if(compose&&course)action('netCompose',say(language,'用整段创作','Edit full lesson'))
@@ -120,6 +123,10 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readE
      label.id='netTrial'
      label.textContent=trialNote(language)
      $('netSelection').prepend(label)
+   }
+   if($('netBridge'))$('netBridge').onclick=()=>{
+     const saved={current:state(),back:back.slice(),language}
+     leave(()=>readBridge(saved,course.reverse))
    }
    if(reversible)$('netReverse').onclick=()=>center(end,root)
    if(course&&playChannelLesson)$('netCourse').onclick=()=>{
@@ -192,6 +199,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readE
        if(course.trial)$('netTrial').textContent=trialNote(value)
        if(reversible)$('netReverse').textContent=reverse(value)
        if(!place&&sideButton)sideButton.textContent=otherSide(value)
+       if($('netBridge'))$('netBridge').textContent=bridgeLabel(value)
        if($('netCourse'))$('netCourse').textContent=courseText(course,value)
        if($('netCard'))$('netCard').textContent=say(value,'动态关系卡','Interactive card')
        if($('netCompose'))$('netCompose').textContent=say(value,'用整段创作','Edit full lesson')

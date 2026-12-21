@@ -17,6 +17,7 @@ import {drawSceneAnswer} from './sceneAnswer.js'
 import {describeShare} from './shareLink.js'
 import {courseRoom} from './courseRoom.js'
 import {motionLesson} from './motionLesson.js'
+import {bridgeLesson} from './bridgeLesson.js'
 import {studyCompare} from './studyCompare.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
@@ -198,6 +199,11 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
   openNetwork(id,{
     compose:(scene,lang,resolve)=>creator.open(null,describeShare(scene)?.hash,false,lang,resolve),
     playChannelLesson:(steps,lang,trial)=>runPlan(steps,false,false,trial?{author:trial,notes:[]}:null,lang),
+    readBridge:canReadCourse()?(saved,reverse)=>{
+      const {root,end,side,mode}=saved.current
+      const back=()=>relationsNetwork(root,end,mode,saved,side,saved.language,resolveTrial)
+      if(!classroom.start(bridgeLesson(side,saved.language,reverse),back))back()
+    }:null,
     readExcerpt:(index,where)=>walks.reader.select(index,'sketch',verseBack,where),
     readingLanguage,resolveTrial,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
     open:(topic,s)=>explore(topic,null,false,s),
@@ -1676,7 +1682,10 @@ const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
-$('openVerses').onclick=()=>verseShelf(dialog,walks.reader)
+function openVerses(value,received=false){
+  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back)=>classroom.start(bridgeLesson(side),back))
+}
+$('openVerses').onclick=()=>openVerses()
 const observation=setupObservation({
  getBody:()=>visual?.mapData(),
  display:s=>displayShared(s,true),
@@ -1732,7 +1741,7 @@ setupFinder({
      case 'season':return walks.almanac.tour(key)
      case 'life':return walks.almanac.life(key)
      case 'field':return openField(dialog,undefined,id=>visual.mapData().geometryFor(id),key)
-     case 'verse':return verseShelf(dialog,walks.reader,new Date(),key)
+     case 'verse':return openVerses(key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)
      case 'frame':return lesson?pocket.explain(lesson):displayShared({kind:'shot',steps:[{kind,id:key,seconds:10}],index:0,t:.5},true)
@@ -1938,31 +1947,53 @@ function displayShared(s,quiet=false){
   setPlaying(false)
   if(!quiet)toast('已打开 · '+s.label)
 }
+function canReadCourse(){
+  return visual&&!showcase.active&&!tutor.active&&!walks.active&&!preview.active&&!flight.active&&!visual.passage.active&&
+    (card.action==='graph'||!!captureBody(true))
+}
+function courseFrame(step){
+  const s=step.scene
+  if(s.kind==='study')return displayShared(s,true)
+  if(s.kind==='shot'){
+    const fork=s.steps[0]
+    displayShared({kind:'route',id:'LU',point:null,side:fork.side},true)
+    layers.fork=true;layers.forkTime=s.t;layers.forkHands=true
+    sync();visual.wrist();seek(1)
+  }else{
+    displayShared(s,true)
+    if(step.overlay&&route.organ===step.overlay){linkOrgan(true);seek(1,true)}
+  }
+  setPlaying(false)
+  visual.restorePose({...visual.pose(),beating:false,breathing:false,paused:true})
+}
 const classroom=courseRoom({
   capture(){
-    if(!visual||showcase.active||tutor.active)return
-    const snap=captureBody(true)
+    if(!canReadCourse())return
+    const snap=card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice(),pose:visual.pose()}:captureBody(true)
     if(!snap)return
     snap.pose.paused=$('pulse').getAttribute('aria-pressed')!=='true'
-    return {snap,previous:layers.plate?.previous,network:networkReturn,scroll:$('info').scrollTop}
+    return {snap,previous:layers.plate?.previous,back:walks.reader.returnToHour,network:networkReturn,scroll:$('info').scrollTop}
   },
-  restore({snap,previous,network,scroll}){
-    restoreVisit(snap)
+  restore({snap,previous,back,network,scroll}){
+    if(snap.kind==='graph'){
+      graph=snap.state;history=snap.history
+      go('graph');visual.restorePose(snap.pose)
+    }else restoreVisit(snap,false,back)
     if(snap.kind==='anatomy'&&layers.plate?.study){
       layers.plate.previous=previous
       if(network){networkReturn=network;paintAnatomy()}
     }
     $('info').scrollTop=scroll
   },
-  display:step=>displayShared(step.scene,true),
+  display:courseFrame,
   pose:state=>visual.restorePose({...visual.pose(),...state}),
-  reset:()=>visual.reset(),
+  reset:step=>step.scene.kind==='study'?visual.reset():courseFrame(step),
   ready:()=>visual.captureReady()
 })
 const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes(),pictures:(views,active)=>visual.deckPictures(views,active)})
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
-  readPair:index=>verseShelf(dialog,walks.reader,new Date(),index,true),
+  readPair:index=>openVerses(index,true),
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),
   series:{
     steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?seriesSteps(showcase.snapshot(),layers.extra):[],
@@ -2057,7 +2088,7 @@ const intro=firstWalk({dialog,
 })
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
-const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>verseShelf(dialog,walks.reader,new Date(),place))
+const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>openVerses(place))
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
 const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})

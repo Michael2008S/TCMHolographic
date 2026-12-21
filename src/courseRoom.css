@@ -19,7 +19,8 @@
 #courseLimit,#courseRefs{margin:16px 0 0;color:#b5cdd6;font-size:14px;line-height:1.66}
 #courseRefs summary{cursor:pointer;color:#99e6d1;padding:10px 0;border-top:1px solid #33505c}
 #courseRefs a,#courseRefs small{display:block;font-size:13px;margin:8px 0 0;color:#b7dad6}
-#courseRefs blockquote{margin:8px 0;padding:7px 12px;border-inline-start:2px solid #e4bb75;font:18px/1.6 var(--serif);color:#ffe4b0}
+#courseRefs strong{display:block;font-weight:550;margin:4px 0;color:#ffdda4}
+#courseQuote{margin:8px 0;padding:7px 12px;border-inline-start:2px solid #e4bb75;font:18px/1.6 var(--serif);color:#ffe4b0}
 .courseControls{padding:12px 18px 18px;display:grid;gap:10px;min-width:0;border-top:1px solid #31515a}
 #courseTime{color:#ffe5ac;font-size:16px;overflow-wrap:anywhere}
 #courseTransition{flex:1;font-size:12px;color:#c4e1db}
@@ -57,3 +58,7 @@
  #coursePanel{display:block;overflow:auto}
  #coursePage{overflow:visible}
 }
+
+#verseCourse{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:11px;border:1px solid #335663;border-radius:12px;margin:9px 0}
+#verseCourse strong{font-weight:500;font-size:15px;color:var(--amber);flex:1 0 min(214px,100%)}
+#verseCourse button{min-height:42px;flex:auto}
