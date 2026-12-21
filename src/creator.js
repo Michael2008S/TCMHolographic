@@ -1,3 +1,4 @@
+import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
 import {alignOrigin,generated} from './storyOrigin.js'
 import {guard} from './chatKnowledge.js'
@@ -56,7 +57,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    if(item||!history)history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="openViews">对照创作</button><button id="goExtensions">扩展管理</button></div>
-    <details id="trialPanel"></details>
+    <details id="workShelf"></details><details id="trialPanel"></details>
     <section id="workSequence" hidden>
      <strong></strong><p></p><div id="workSequenceShots"></div>
      <small></small>
@@ -313,6 +314,11 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    $('goExtensions').onclick=extensions
    $('openViews').textContent=say('对照创作','Compare views')
    $('openViews').onclick=()=>{$('dialog').close();openViews()}
+   worksPanel($('workShelf'),{
+     current:()=>validatePack(draft),
+     story:item=>{draft=item;load();$('workShelf').open=false;message('已打开副本，可撤销。')},
+     deck:item=>{$('dialog').close();openViews(item)}
+   })
    trials($('trialPanel'))
    labels();filter();load()
    const owner=$('creatorPage')

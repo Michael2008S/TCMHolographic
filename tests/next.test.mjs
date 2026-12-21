@@ -49,3 +49,11 @@ test('body aliases and held view entry',()=>{
  assert.equal(resolveLesson('二尖瓣的开合').steps.length,6)
  assert.equal(findEntries('用一分钟讲解二尖瓣的开合').matches[0].key,'cardiac')
 })
+import {checkedWorks} from '../src/works.js'
+test('archive names cannot bypass view validation',()=>{
+ const item=newDeck(candidates.motion[0].hash)
+ const row={name:'我的对照',item}
+ assert.deepEqual(checkedWorks([row]),[row])
+ assert.throws(()=>checkedWorks([{...row,item:{...item,views:[]}}]))
+ assert.throws(()=>checkedWorks(Array(65).fill(row)))
+})
