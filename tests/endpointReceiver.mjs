@@ -3,7 +3,7 @@ import jsQR from 'jsqr'
 import {publicPart} from '../src/publicScene.js'
 import {publicAtlas} from '../src/shareLink.js'
 
-async function decode(locator){
+export async function decode(locator){
  const [width,data]=await locator.evaluate(async el=>{
    let c=el
    if(el.tagName==='IMG'){

@@ -188,6 +188,15 @@
      <small id="shareScope"></small>
     </div>
    </div>
+   <section id="shareCapabilities" hidden>
+    <strong id="sentFeatures" role="status"></strong>
+    <details id="checkReceiver">
+     <summary>预览其他接收版本</summary>
+     <label>接收版本<select id="receiverVersion"></select></label>
+     <div aria-live="polite"><p id="predictedFeatures"></p><p id="fullFeatures" hidden></p></div>
+     <small>按离线版本记录预览，不更改链接和二维码。对方可在自己的图谱中粘贴链接或完整编号。扫码仍会前往所选站点。</small>
+    </details>
+   </section>
    <details id="sameVersion" hidden><summary>保留原镜头与进度</summary><p>在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。也可保存离线知识卡。</p><input id="exactScene" readonly aria-label="完整场景编号"></details>
    <details id="relationMaker" hidden>
     <summary id="relationSummary">动态关系卡</summary>

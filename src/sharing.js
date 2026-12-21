@@ -1,3 +1,4 @@
+import {receiverPreview} from './receiverPreview.js'
 import {setupRelationExport} from './relationExport.js'
 import {creatorSequence} from './pathSequence.js'
 import {creatorChoice,diaphragmPeer} from './creatorClip.js'
@@ -16,6 +17,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
  let item,target,recommendation,editSequence
  const policy=()=>receiverPolicy(location.href,receiver.value)
  const relations=setupRelationExport(policy)
+ const preview=receiverPreview()
  const media=setupMedia({lens,series,getItem:()=>item,getTarget:()=>target,policy})
  const message=text=>{status.textContent=text}
  function render(){
@@ -23,6 +25,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    message('')
    target=shareTarget(item.hash,policy())
    url.value=target.url
+   preview.render(target,destination,receiver.value==='here')
    original.hidden=!target.reduced
    original.open=false
    $('exactScene').value=target.original
@@ -124,7 +127,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    compose(hash,choice.structureOnly)
  }
  $('closeShare').onclick=()=>modal.close()
- modal.addEventListener('close',()=>{media.reset();relations.close();input.value='';url.value='';$('exactScene').value='';item=target=editSequence=null})
+ modal.addEventListener('close',()=>{media.reset();relations.close();preview.close();input.value='';url.value='';$('exactScene').value='';item=target=editSequence=null})
  $('copyScene').onclick=async()=>{
    try{
      await navigator.clipboard.writeText(url.value)

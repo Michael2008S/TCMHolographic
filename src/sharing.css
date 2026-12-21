@@ -83,3 +83,12 @@
 #relationMaker #relationFile{background:var(--jade);color:#0b302c;min-height:44px;line-height:1.4;font-weight:650}
 #relationHint{display:block;line-height:1.6;color:#bdcfd5;margin:6px 0 12px}
 #relationView{display:block;width:100%;height:min(65dvh,620px);border:0;border-radius:13px;background:#faf8f0}
+
+#shareCapabilities{padding:11px 13px;margin:11px 0;background:#153337;border:1px solid #375a60;border-radius:14px;line-height:1.65;font-size:14px}
+#sentFeatures{display:block;font-weight:500;color:#e0f4ef}
+#shareCapabilities [data-level=location],#shareCapabilities [data-level=crossing],#shareCapabilities [data-level=unknown]{color:var(--amber)}
+#shareCapabilities [data-level=course],#checkReceiver summary{color:var(--jade)}
+#checkReceiver summary{padding-top:8px;min-height:38px;cursor:pointer}
+#checkReceiver label{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+#receiverVersion{font-size:14px;min-width:0;max-width:100%;min-height:42px;padding:0 7px;color:var(--ink);border:1px solid #56767a;border-radius:10px;background:#10232d}
+#checkReceiver small{display:block;font-size:12px}

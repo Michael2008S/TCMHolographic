@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {checkEndpoints} from './endpointReceiver.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
+import {checkLevels} from './receiverLevels.mjs'
 import {catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
 import * as shots from '../src/shotOptions.js'
 import * as links from '../src/shareLink.js'
@@ -162,6 +163,13 @@ try{
  for(const receiver of receivers){
    for(const [i,hash] of checks.entries())await check(receiver,hash,i)
    console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
+ }
+ report.levels=[]
+ for(const {dir,build} of receivers){
+   if(!build.version.startsWith('4.'))continue
+   const rows=await checkLevels(browser,file(dir,'dist/index.html'),build.version)
+   report.levels.push(...rows)
+   console.log('接收版本能力',build.version,rows.length)
  }
  const v40=receivers.find(r=>r.build.version==='4.0.0-preview.1')
  report.endpoints=await checkEndpoints(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
