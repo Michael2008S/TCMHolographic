@@ -40,17 +40,18 @@ export function receiverPolicy(href='',choice=''){
  const here=choice==='here'&&local!==publicAtlas
  return {base:here?local:publicAtlas,endpoint:choice==='start'?0:choice==='end'?1:null,compat:choice==='legacy',v38:choice==='v38',v40:choice==='v40'}
 }
-export function receiverOptions(select,extended=true,hasFrame=false,hasV40=false,endpoints){
+export function receiverOptions(select,extended=true,hasFrame=false,hasV40=false,endpoints,locations){
  const base=shareBase(location.href),local=base!==publicAtlas
  select.replaceChildren()
- if(endpoints)endpoints.forEach(({label},i)=>select.add(new Option((i?'终点 · ':'起点 · ')+label,i?'end':'start')))
- select.add(new Option(endpoints?'完整网络 · 需 4.2.1 或更新版':extended?'公开站 · 完整场景':'公开站','exact'))
+ const stops=endpoints||locations
+ if(stops)stops.forEach(({label},i)=>select.add(new Option((i?'终点 · ':'起点 · ')+label,i?'end':'start')))
+ select.add(new Option(endpoints?'完整网络 · 需 4.2.1 或更新版':locations?'公开站 · 完整关系图':extended?'公开站 · 完整场景':'公开站','exact'))
  if(hasV40)select.add(new Option('兼容 4.0 · 简化镜头','v40'))
  if(hasFrame)select.add(new Option('兼容 3.8 · 省略定格','v38'))
  if(extended&&!endpoints)select.add(new Option('兼容 3.3 · 可能简化','legacy'))
  if(local)select.add(new Option('当前 HTTPS 站点 · 完整场景','here'))
  select.value='exact'
- return extended||local
+ return extended||local||!!stops
 }
 
 const prefix='#scene/1/'
@@ -97,15 +98,16 @@ function legacy(s){
 // Before 4.2.1 a network used its anchor side unchanged at every stop.
 // A direct route token, however, already accepted a side for each point.
 // Check intermediate channel nodes too (e.g. LI20 → LI → 大肠).
-function crossingEndpoints(scene,base){
+function networkStops(scene,base){
  if(scene.kind!=='net'||!scene.end)return
  const {root,end,side}=scene,anchor={id:anchorOf(root,end),side}
  const crosses=id=>{
    const place=sideAt(anchor,id)
    return place!=='M'&&place!==side
  }
- if(!pathBetween(root,end).some(e=>crosses(e.from)||crosses(e.to)))return
- return [root,end].map(id=>{
+ const crossing=pathBetween(root,end).some(e=>crosses(e.from)||crosses(e.to))
+ if(!crossing&&![root,end].every(id=>nodes.get(id)?.type==='经穴'))return
+ const stops=[root,end].map(id=>{
    const n=nodes.get(id),place=sideAt(anchor,id)
    const key=n.type==='经穴'||n.type==='经脉'?
      ['route',n.action[1],n.type==='经穴'?id:'-',place].join('/'):
@@ -113,13 +115,19 @@ function crossingEndpoints(scene,base){
    const hash=prefix+key,position=parseScene(hash)
    return {id,hash,url:base+hash,label:position.label,place:position.kind==='route'?place:null}
  })
+ return crossing?{endpoints:stops}:{locations:stops}
 }
 // The original is always available for pasting into the sender's version.
 // Only catalogued IDs are used. A fallback never serializes a camera or text.
 export function shareTarget(hash,policy=receiverPolicy()){
  const scene=parseScene(hash)
  if(!scene||!policy.base||shareBase(policy.base)!==policy.base)throw Error('请使用有效的公开场景与接收地址。')
- const endpoints=crossingEndpoints(scene,policy.base)
+ const {endpoints,locations}=networkStops(scene,policy.base)||{}
+ if(locations){
+   const single=locations[policy.endpoint]
+   return {minimum:'3.6',url:single?.url||policy.base+hash,original:hash,reduced:!!single,extended:false,locations,
+     caption:single?'仅打开'+single.label:'完整关系图'}
+ }
  if(endpoints){
    const index=policy.endpoint??(policy.compat||policy.v38||policy.v40?0:null)
    const single=endpoints[index]

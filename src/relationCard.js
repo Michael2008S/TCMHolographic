@@ -51,13 +51,15 @@ function address(url,label,make){
 }
 function addresses(hash,policy,make){
  const target=shareTarget(hash,policy||receiverPolicy('',recommendedChoice([shareTarget(hash)])))
- const {endpoints,url}=target
+ const {url}=target
+ const endpoints=target.endpoints||(target.reduced&&target.locations)
  if(!endpoints)return address(url,word('在图谱中打开','Open in atlas'),make)
  const places={L:['左侧','Left'],R:['右侧','Right'],M:['正中','Midline']}
  const identify=(item,i)=>translated(lang=>say(lang,...(i?['终点','End']:['起点','Start']))+' · '+
    (item.place?say(lang,...places[item.place])+' · ':'')+nodeText(item.id,lang))
  const entries=endpoints.map((item,i)=>address(item.url,identify(item,i),make))
  if(url===endpoints[1].url)entries.reverse()
+ if(target.locations)return '<p>'+word('分别定位两点。完整关系图编号见下方。','Locate each point separately. Full graph code below.')+'</p>'+entries.join('')+'<code>'+escape(hash)+'</code>'
  const network=word('完整网络需 4.2.1 或更新版','Full graph requires 4.2.1 or later')
  return '<p>'+word('旧版网络会混用侧别，请分别打开起点和终点。','Older graphs use one side for both stops. Open each stop separately.')+'</p>'+
    (target.reduced?entries.join('')+'<p>'+network+'</p><code>'+escape(hash)+'</code>':address(url,network,make)+entries.join(''))
