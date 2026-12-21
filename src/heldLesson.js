@@ -1,5 +1,6 @@
 import {selectedFrame,frameGroups,frameFor} from './teachingFrames.js'
 import {frameShot,phaseStep} from './frameShots.js'
+import {studyPieces} from './detailAtlas.js'
 import {studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 
@@ -57,7 +58,9 @@ export function heldLesson(request,s,lang){
  const option=(cn,en,what)=>({label:label(cn,en,lang),query:'用'+total+'秒讲解'+what})
  const choices=[]
  if(s?.anatomy?.plate?.study)choices.push(option('讲这个结构','Explain this structure','这个结构'))
- if(!h||h.frame.group==='air')choices.push(option('看膈肌呼吸','Diaphragm motion','呼吸两端'))
+ if(h?.prefix.startsWith('pulmonary.')&&studyPieces('pulmonary')[Number(h.prefix.split('.')[1])]?.id==='diaphragm'){
+   choices.push(option('从胸廓同阶段开讲','Start at this phase in the rib cage','膈肌'+h.frame.label+(h.solo?'单看':'')))
+ }else if(!h||h.frame.group==='air')choices.push(option('看膈肌呼吸','Diaphragm motion','呼吸两端'))
  if(!h||h.frame.group==='heart')choices.push(option('看二尖瓣开合','Mitral valve motion','二尖瓣的开合'))
  if(!h)choices.push(option('看气机四向','Qi directions','气机升降出入'))
  const name=h&&studyText(h.frame.label,lang)

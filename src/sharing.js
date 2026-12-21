@@ -1,5 +1,5 @@
 import {setupRelationExport} from './relationExport.js'
-import {creatorChoice} from './creatorClip.js'
+import {creatorChoice,diaphragmPeer} from './creatorClip.js'
 import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
 import {describeShare,parseScene,readSharedText} from './shareLink.js'
@@ -46,7 +46,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    message('')
    item=describeShare(scene||capture())
    const seriesList=media.chooseSeries(!scene&&item&&!item.linkOnly)
-   const nested=!!document.querySelector('dialog[open]')
+   const nested=!!document.querySelector('dialog[open]:not(#sceneShare)')
    $('importScene').hidden=nested
    const choice=!nested&&compose&&creatorChoice(item?.hash)
    $('shareCreator').hidden=!choice
@@ -54,6 +54,13 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    $('shareChanges').textContent=choice?.notice||''
    $('shareChanges').hidden=$('keepScene').hidden=!choice?.notice
    $('keepScene').textContent=makerText('保留完整链接','Keep full link')
+   const peer=choice&&diaphragmPeer(item.hash)
+   $('peerControls').hidden=$('peerNotice').hidden=!peer
+   if(peer){
+     const cage=peer.scene.id==='cage'
+     $('peerNotice').textContent=makerText('同名膈肌可在心肺和胸廓间对照。切换会更换取景和链接，保留呼吸阶段与单看选择。只有胸廓支持定格创作。','Compare the diaphragm in two models. Switching changes the view and link, keeping phase and isolation. Only the rib cage supports editing this phase.')
+     $('switchPeer').textContent=cage?makerText('切至胸廓同阶段','View this phase in the rib cage'):makerText('回到心肺同阶段','View this phase in the chest')
+   }
    if(choice)$('shareCreator').textContent=choice.action
    $('sceneMedia').hidden=!!item?.linkOnly
    $('outgoingScene').hidden=!item
@@ -72,7 +79,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
      $('sendScene').hidden=typeof navigator.share!=='function'
      render()
    }
-   modal.showModal()
+   if(!modal.open)modal.showModal()
    modal.scrollTop=0
    relations.open(item?.hash,options)
  }
@@ -82,6 +89,14 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    if(target.reduced){receiver.value='exact';render()}
    url.focus();url.select();url.scrollIntoView({block:'center'})
    message(makerText('已选中完整链接，可直接复制。','Full link selected for copying.'))
+ }
+ $('switchPeer').onclick=()=>{
+   const next=diaphragmPeer(item?.hash)
+   if(!next||$('peerControls').hidden)return
+   apply(next.scene,true)
+   open()
+   $('switchPeer').focus()
+   message(makerText('已切换至','Switched to ')+item.label)
  }
  $('shareCreator').onclick=()=>{
    const choice=creatorChoice(item?.hash)

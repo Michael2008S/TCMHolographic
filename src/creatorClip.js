@@ -4,7 +4,7 @@ import {phaseStep} from './frameShots.js'
 import {frameFor} from './teachingFrames.js'
 import {studyText,activeLanguage} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
-import {studies} from './detailAtlas.js'
+import {studies,studyPieces} from './detailAtlas.js'
 import {channels} from './routes.js'
 import {limbFor} from './limbs.js'
 import {checkedPlan,shotKey} from './shotOptions.js'
@@ -24,6 +24,18 @@ function target(s){
  if(s.kind==='route')return s.point==null?{kind:'route',id:s.id,side:s.side}:{kind:'point',id:channels[s.id].points[s.point].id,side:s.side}
  if(s.kind==='parts'&&s.ids.length===1&&!s.closeup&&!limbFor(s.ids))return s.slice?{kind:'slice',id:s.ids[0],axis:s.slice.axis}:{kind:'part',id:s.ids[0]}
  if(['season','term','life'].includes(s.kind))return {kind:'topic',id:[s.kind,s.index,s.step].join('.')}
+}
+// These two atlases intentionally share a named reference, not a camera.
+// Never infer a cross-model mapping from a translated label alone.
+export function diaphragmPeer(hash){
+ const s=parseScene(hash)
+ if(s?.kind!=='study'||s.family||!['pulmonary','cage'].includes(s.id)||
+    !['inhale','exhale'].includes(s.frame)||studyPieces(s.id,s.side)[s.focus]?.id!=='diaphragm')return
+ const study=s.id==='pulmonary'?'cage':'pulmonary'
+ const focus=studyPieces(study,s.side).findIndex(p=>p.id==='diaphragm')
+ const target='#scene/1/study/'+[study,s.side,focus,+s.solo].join('/')+'~hold.'+s.frame
+ const peer=parseScene(target)
+ if(peer&&checked(study==='cage'?peer:s))return {hash:target,scene:peer}
 }
 function checked(s){
  const step=target(s)
