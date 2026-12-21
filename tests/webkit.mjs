@@ -170,6 +170,14 @@ check('4.6 两端位置和目录中间项',"$('#netReading')?.textContent.includ
 check('4.6 旧站分端点定位',"$('#relationView')?.srcdoc.includes('/route/LI/LI20/R') && $('#relationView').srcdoc.includes('/route/LI/LI18/L')",
  "$('#netCard').click()")
 
+atlas()
+check('4.6.1 双编号与正中侧别',"$('.planCard')?.innerText.includes('G424') && $('.planCard').innerText.includes('G426')",ask('讲解GV20 GV22的关系'))
+check('4.6.1 单看倒装',"$('.planCard')?.innerText.includes('左肺上叶 · 吸气末 · 单看')","$('#pocketQuery').value='仅看吸气末的左肺上叶';$('#pocketForm button').click()")
+check('4.6.1 输入栏独立布局',"$('.pocketBody').getBoundingClientRect().bottom<=$('#pocketForm').getBoundingClientRect().top+1")
+check('4.6.1 记住两个位置',"$('#pocketAnswer h3')?.innerText.includes('列缺 与 太渊')","$('#pocketQuery').value='右侧列缺和太渊有什么关系';$('#pocketForm button').click()")
+check('4.6.1 模糊追问不猜测',"document.querySelectorAll('#pocketAnswer .lessonChoices button').length===2","$('#pocketQuery').value='它和肺经有什么关系';$('#pocketForm button').click()")
+check('4.6.1 选择第二项',"$('#pocketAnswer h3')?.innerText.includes('太渊 与 手太阴肺经')","$('#pocketAnswer .lessonChoices button:last-child').click()")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
