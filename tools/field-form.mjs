@@ -1,10 +1,27 @@
-import {tasks,phoneTasks,sheet,checked,countPeople} from './field-study.mjs'
+import {tasks,phoneTasks,sheet,checked,countPeople,reviewNeeds} from './field-study.mjs'
 const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
 let data=sheet(version,build),pending=null,revision=0
 const report=msg=>$('notice').textContent=msg
 function summary(){
  const s=countPeople(data)
+ const {advice,items}=reviewNeeds(data)
+ $('deviceAdvice').textContent=advice
+ const list=$('priorities')
+ list.replaceChildren()
+ if(!items.length)list.textContent='尚未记录具体场景。'
+ for(const item of items){
+   const row=document.createElement('li')
+   row.textContent=(item.count>1?'重复反馈':'单次反馈')+' · '+item.count+' 人 · '+(item.kind==='motion'?'定格讲解':'模型位置')
+   const link=(text,href)=>{
+     const a=document.createElement('a')
+     a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=text+' ↗'
+     row.append(a)
+   }
+   link('复现 '+item.name,'atlas.html'+item.hash)
+   for(const ref of item.sources)link(ref.label,ref.url)
+   list.append(row)
+ }
  const count=(n,total)=>total?n+' / '+total:'未观察'
  $('result').textContent='首日完整观察 '+s.observed+' / 5，四项独立完成 '+s.independent+' 人。次日主动回访 '+count(s.voluntary,s.nextKnown)+'，独立找到续看 '+count(s.resume,s.resumeKnown)+'。'
  $('verdict').textContent=s.observed<5?'首日未收齐，暂不判断。':s.independent>=4?'达到这轮试用的建议目标。':'低于建议目标，先排查首次卡点。'

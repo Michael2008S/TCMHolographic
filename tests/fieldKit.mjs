@@ -23,11 +23,19 @@ await preview(async({p,shot})=>{
  await shot('field-mobile')
  for(const k of ['wrist','explain','link','peer'])await p.locator('[data-field='+k+']').first().selectOption('1')
  assert.match(await p.innerText('#result'),/完整观察 1 \/ 5/)
+ for(const i of [0,1])await p.locator('[data-field=motion]').nth(i).selectOption('1')
+ assert.match(await p.innerText('#priorities'),/重复反馈.*2 人.*胸骨柄/s)
+ assert.match(await p.locator('#priorities a').first().getAttribute('href'),/atlas.html#scene\/1\/study\/cage\/L\/0\/0~hold.exhale$/)
+ assert.match(await p.innerText('#deviceAdvice'),/尚未完成/)
+ await p.locator('[data-field=high]').first().fill('42')
+ assert.match(await p.innerText('#deviceAdvice'),/先处理设备问题.*iPhone/)
+ await shot('field-feedback')
  const d=p.waitForEvent('download')
  await p.click('#download')
  const buffer=await readFile(await (await d).path())
  const v=checked(JSON.parse(buffer),await p.innerText('#version'),await p.innerText('#build'))
  assert.equal(v.people[0].wrist,1)
+ assert.equal(v.people[1].motion,1)
  // A slow local read must not overwrite edits or revive an old confirmation.
  await p.evaluate(()=>{
    const original=File.prototype.text
@@ -49,6 +57,7 @@ await preview(async({p,shot})=>{
  await p.click('#confirm')
  assert.match(await p.innerText('#result'),/完整观察 1 \/ 5/)
  assert.equal(await p.evaluate(()=>localStorage.length),0)
+ assert.match(await p.innerText('#priorities'),/重复反馈/)
  await p.goto(new URL('functional.html',url).href)
  await separate()
  assert.equal(await p.locator('article').count(),cases.length)
