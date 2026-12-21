@@ -75,6 +75,7 @@ import {exploration,regions} from './explore.js'
 import {setupDaily,destination} from './daily.js'
 import {pointIndex} from './atlasProgress.js'
 import {readings} from './readings.js'
+import {verseShelf} from './versePairs.js'
 import {excerptPath} from './cultureLinks.js'
 import {icon} from './icons.js'
 import {firstWalk} from './firstWalk.js'
@@ -1667,6 +1668,7 @@ function runPlan(steps,sound=false,paused=false,credit=null,language,index=0){
 }
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
+$('openVerses').onclick=()=>verseShelf(dialog,walks.reader)
 const observation=setupObservation({
  getBody:()=>visual?.mapData(),
  display:s=>displayShared(s,true),

@@ -6,6 +6,7 @@ import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {edgeReading,readingLanguages} from '../src/relationLanguage.js'
 import {pointLessons} from '../src/pointLessons.js'
+import {pairingFor} from '../src/versePairs.js'
 import {inquiry} from '../src/cultureLinks.js'
 import {partnerOf} from '../src/pairedPaths.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
@@ -122,7 +123,12 @@ export function reviewCatalog(record,digest){
  for(const t of themes)extra('theme/'+t.id,t.title,t.intro+' '+t.credit+' · '+t.license,'rights medical spatial',t.scenes.flatMap(s=>s.refs),[],t.review==='approved',
    t.scenes.map((s,i)=>['镜头 '+(i+1)+' · '+s.seconds+' 秒',s.key+'　'+s.refs.join('、')]))
  for(const s of readings)extra('reading/'+s.key,s.line,s.plain+' '+s.hint+' '+s.heading+'第 '+s.start+' 字 · '+edition.status,
-   s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved')
+   s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved',
+   readingLanguages.flatMap(([lang])=>{
+     const pair=pairingFor(s.key,lang),answer=pair.lines[pair.answer]
+     return [[lang+' · 首页对读题',pair.title+'　'+pair.question+'　'+answer.reading.line+' · '+answer.mark],
+       [lang+' · 对读两句',pair.lines.map(l=>l.reading.line+'　'+l.plain).join(' / ')]]
+   }))
  for(const r of Object.values(channels)){
    const pair=partnerOf(r.id)
    if(!pair)continue

@@ -14,7 +14,7 @@ export function welcomePanel(regions,icon){
    <button id="beginWalk" hidden>${icon('meridian',18)}跟我漫游<span>初次探索 · 4 步 ${icon('arrow',16)}</span></button>
    <button id="startAsk" aria-haspopup="dialog" title="图谱问答与 DeepSeek Flash 对话">${icon('sparkle',17)}问问 AI</button>
  </div>
- <div class="observationEntry" role="group" aria-label="日常观察"><button id="openObservation">今日观察</button><button id="openRings">身体年轮</button><button id="openWeek">七天回顾</button></div>
+ <div class="observationEntry" role="group" aria-label="日常观察"><button id="openVerses" aria-haspopup="dialog">读原文</button><button id="openObservation">今日观察</button><button id="openRings">身体年轮</button><button id="openWeek">七天回顾</button></div>
  <div id="expertTopics" hidden>${topics.map(([id,name])=>`<button data-topic="${id}">${name}${icon('right',14)}</button>`).join('')}</div>
  <div class="miniDemos"><button id="handPreview" aria-label="30 秒短片，肺经为什么画到两指" aria-haspopup="dialog">${icon('play',13)}手部特写 · 30 秒</button>
  <button id="tourHome">${icon('play',13)}十二经巡览</button></div>

@@ -159,10 +159,10 @@ body.easyView #surface{inset:0}
  #easyView .easyTools button{font-size:14px;padding-inline:6px}
 }
 
-.observationEntry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.observationEntry button{justify-content:center;min-height:44px;padding:4px;color:var(--jade);font-size:14px;border-radius:12px;border:1px solid transparent}
+.observationEntry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.observationEntry button{justify-content:center;min-height:44px;padding:4px 1px;min-width:0;color:var(--jade);font-size:13px;line-height:1.35;border-radius:12px;border:1px solid transparent}
 .observationEntry button+button{position:relative}
-.observationEntry button+button:before{content:"";position:absolute;inset:25% auto 25% -4px;border-left:1px solid var(--line)}
+.observationEntry button+button:before{content:"";position:absolute;inset:25% auto 25% -2px;border-left:1px solid var(--line)}
 .observationEntry button:hover{border-color:currentColor}
 body.observing #discover .welcome{visibility:hidden;pointer-events:none}
 body.observingScene{overflow:hidden;--guide-side:clamp(250px,36vw,370px);--guide-bottom:0px}
@@ -200,3 +200,39 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
 .wristQuiz button,#yesterday .wristQuiz button{font-size:15px;padding:7px 14px;border:1px solid #47736e;border-radius:12px;min-height:44px;margin:6px 8px 6px 0;color:var(--jade);background:#183c40}
 .wristQuiz button[aria-pressed=true],#yesterday .wristQuiz button[aria-pressed=true]{background:var(--amber);color:#152631}
 #yesterday .wristQuiz{padding:10px 0 0;border-top:1px solid #487477}
+
+#discover #openVerses{font-weight:600;color:var(--amber)}
+[data-art=ink] #discover #openVerses{color:#8a461c}
+#dialog:has(#verseShelf){width:min(94vw,748px)}
+#verseShelf{line-height:1.65;font-size:15px;overflow-wrap:anywhere}
+#verseShelf header{background:none;border:0;height:auto;padding:0}
+#verseShelf header,#verseShelf footer,#verseShelf article>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#verseShelf small{color:#acd3ce;line-height:1.6}
+#verseShelf select,#verseShelf button,#reading #returnPair{border:1px solid #407071;background:#14363b;color:#adecdb;min-height:44px;padding:6px 13px;border-radius:12px;max-width:100%;font-size:14px}
+#verseShelf select{font-size:16px}
+#verseShelf button:hover,#verseShelf button:focus-visible{border-color:#b9e2d8}
+#verseShelf button[aria-pressed=true],#verseShelf #verseNext{background:#f8d398;color:#172a2a}
+#detail #verseAsk{font:600 clamp(18px,3.6vw,23px)/1.5 var(--serif);margin:15px 0;color:#fff2da}
+#verseCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(254px,100%),1fr));gap:12px}
+#verseCards article{margin:0;display:flex;flex-direction:column;padding:14px 16px;border:1px solid #365052;border-radius:14px;background:#0b242b;min-width:0}
+#verseCards blockquote{color:#ffedcf;font:600 21px/1.6 var(--serif);margin:8px 0}
+#verseCards mark{color:#ffdc99;text-decoration:underline;text-underline-offset:4px;background:none}
+#verseCards .versePlain{flex:1}
+#verseCards p,#detail #verseResult{margin:10px 0;color:#d9e7e3}
+#detail #verseResult{scroll-margin:74px 0 10px;color:#ffdea6}
+#detail #verseResult[data-correct=true]{color:#8ee3ce}
+#verseShelf details{margin-top:6px;font-size:13px}
+#verseShelf summary{cursor:pointer;color:#a6c9cb;padding:5px 0}
+#verseShelf footer{margin:8px 0}
+@media(max-width:430px){
+ #detail:has(#verseShelf){padding:12px}
+ #verseCards article{padding:8px 11px}
+ #verseCards blockquote{font-size:19px;margin:3px 0 7px}
+ #verseShelf button{padding:5px 8px}
+ #verseShelf header small{display:none}
+ #verseShelf select{width:100%}
+ #detail #verseAsk{margin:9px 0}
+ #verseCards{gap:7px}
+ #verseCards .versePlain{margin:4px 0 8px}
+ #verseShelf details{margin-top:2px}
+}

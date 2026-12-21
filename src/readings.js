@@ -29,7 +29,7 @@ const source=[
 export const classics=source.map(s=>s.slice(0,4))
 const notes=[
  ['LU','起於中焦，下絡大腸','中焦没有经过复核的模型定位。保留原文，关闭穴位与经线。',null,'肺手太陰',8,'这段用中焦说起点，接着描述向下与大肠的联系。中焦与中府是不同概念。',null,'deep'],
- ['LU','從腕後直出次指內廉','看青色虚线从腕后向食指方向分出。虚线是教学示意。',null,'肺手太陰',84,'从手腕后方分出去，走向食指内侧。对照上方主线的拇指末端。',null,'fork']
+ ['LU','從腕後直出次指內廉','看青色虚线从腕后向食指方向分出。虚线是教学示意。',null,'肺手太陰',84,'从手腕后方分出去，走向食指内侧。对照主线所到的拇指末端。',null,'fork']
 ]
 export const readings=[...source,...notes].map(([id,line,hint,point,heading,start,plain,span,kind='surface'],index)=>({
  key:id+'-'+kind,id,line,hint,point,heading:heading+'之脈',start,plain,span,kind,index,review:'pending'
@@ -103,7 +103,7 @@ export function createReader({show,go,showPoint,clip,openLinks}){
    }
    if(back){
      const button=document.createElement('button')
-     button.id='returnHour'
+     button.id=back.pair?'returnPair':'returnHour'
      button.textContent=back.label
      button.onclick=back.run
      $('allVerses').parentElement.prepend(button)
