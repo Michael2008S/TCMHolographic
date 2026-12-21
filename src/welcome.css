@@ -264,3 +264,12 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
 .verseLibrary{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .verseLibrary button:first-child{flex:1;min-width:125px;text-align:left}
 #savedList .verseLibrary button:last-child{width:auto;padding-inline:12px}
+
+#verseModes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:12px;padding:3px;border:1px solid #375958;border-radius:14px;background:#0a2229}
+#verseShelf #verseModes button{min-width:0;margin:0;padding-inline:2px;background:transparent;border-color:transparent;font-size:14px}
+#verseShelf #verseModes button[aria-pressed=true]{background:#204447;color:#bcf8e6;border-color:#70b8ad}
+#verseShelf #verseModes button:focus-visible{outline:2px solid var(--amber)}
+#verseGuide{margin-bottom:12px;padding:9px 13px;border-left:3px solid #71bbb2;color:#c8e6e1;background:#173339;border-radius:0 9px 9px 0}
+#verseCards .verseDiagram{flex:1;color:#9ce5d6}
+#verseBookmarks{margin-bottom:9px}
+@media(max-width:430px){#verseModes{margin-top:6px}#verseShelf #verseModes button{font-size:13px}}

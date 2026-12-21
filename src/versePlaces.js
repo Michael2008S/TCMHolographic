@@ -6,12 +6,13 @@ export function checkedPlaces(list){
  if(!Array.isArray(list)||list.length>pairIds.length)invalid()
  const seen=new Set()
  return Array.from(list,item=>{
-   if(!item||typeof item!=='object'||Object.keys(item).length!==3)invalid()
+   if(!item||typeof item!=='object'||Object.keys(item).length!==(Object.hasOwn(item,'mode')?4:3))invalid()
+   if(Object.hasOwn(item,'mode')&&!['diagram','source'].includes(item.mode))invalid()
    const {pair,plain,sources}=item
    if(!pairIds.includes(pair)||seen.has(pair)||typeof plain!=='boolean'||
      !Number.isInteger(sources)||sources<0||sources>3)invalid()
    seen.add(pair)
-   return {pair,plain,sources}
+   return {pair,plain,sources,...(item.mode?{mode:item.mode}:{})}
  })
 }
 export function readPlaces(store){

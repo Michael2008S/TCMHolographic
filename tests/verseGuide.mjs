@@ -1,0 +1,46 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+import {verseGuide} from '../src/verseGuide.js'
+import {versePair} from '../src/versePairs.js'
+import {readingLink} from '../src/readings.js'
+await preview(async({p,tap,shot})=>{
+ const select=mode=>tap('[data-verse-mode='+mode+']')
+ const active=()=>p.getAttribute('#verseModes [aria-pressed=true]','data-verse-mode')
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   if(lang!=='zh-CN'){await tap('#localeSwitch');await tap('[data-locale='+lang+']')}
+   await tap('#openVerses')
+   for(let i=0;i<7;i++){
+     const pair=versePair(i,lang),notes=verseGuide(i,lang)
+     await p.selectOption('#verseSet',String(i))
+     assert.equal(await active(),'text')
+     await select('plain')
+     assert((await p.innerText('#verseGuide')).includes(notes.words))
+     await select('diagram')
+     assert((await p.innerText('#verseGuide')).includes(notes.drawing))
+     assert.equal(await p.locator('.verseDiagram:visible').count(),2)
+     assert(await p.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+     if(!i){
+       await p.locator('#dialog').evaluate(d=>d.scrollTop=0)
+       await shot('verse-guide-'+lang)
+     }
+     if(i===6&&lang==='zh-CN'){
+       await tap('[data-onbody="1"]')
+       assert(await p.isHidden('#readingPath'))
+       await tap('#returnPair')
+       assert.equal(await active(),'diagram')
+       await tap('#verseMark')
+       await tap('#close')
+       await tap('#home')
+       await tap('#openVerses')
+       assert.equal(await active(),'diagram')
+     }
+     await select('source')
+     assert.equal(await p.locator('#verseCards .witness[open]').count(),2)
+     assert.deepEqual(await p.locator('#verseCards a').evaluateAll(links=>links.map(l=>l.href)),pair.lines.map(l=>readingLink(l.reading)))
+     await select('text')
+     assert(await p.isHidden('#verseGuide'))
+     assert.deepEqual(await p.locator('#verseCards blockquote').allTextContents(),pair.lines.map(l=>l.reading.line))
+   }
+   await tap('#close')
+ }
+},{viewport:{width:320,height:640}})
