@@ -1,6 +1,6 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
-for(const phone of [true,false])await preview(async({p,tap,shot})=>{
+for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  const choose=async id=>{
    await tap('#localeSwitch')
    const selector='[data-locale="'+id+'"]'
@@ -8,8 +8,20 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
    await tap(selector)
    assert.equal(await p.getAttribute('html','lang'),id)
  }
+ const firstScreen=async text=>{
+   if(!phone)return
+   await p.evaluate(()=>window.scrollTo(0,0))
+   await wait(850)
+   assert.equal(await p.innerText('#openVerses'),text)
+   assert(await p.evaluate(()=>['.welcome h2','#openVerses','#beginWalk','#layerBtn',...['face','chest','abdomen','hand','foot'].map(id=>'#pins [data-region='+id+']')].every(key=>{
+     const el=document.querySelector(key),r=el.getBoundingClientRect()
+     return r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&
+       el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+   })))
+ }
  const width=async loc=>assert(await p.locator(loc).evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+2)),loc)
  await choose('zh-Hant')
+ await firstScreen('讀原文')
  assert.equal(await p.innerText('#journeys'),'主題漫遊')
  assert.equal(await p.innerText('#openRings'),'身體年輪')
  await tap('#openEasy')
@@ -32,6 +44,7 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
    return text.right>box.right+1||text.left<box.left-1||box.left<0||box.right>innerWidth
  }).map(el=>el.textContent))
  assert.deepEqual(clipped,[])
+ await firstScreen('Classics')
  await shot('newEnglish-'+phone)
  await width('#beginWalk, .observationEntry button')
  await tap('#openObservation')

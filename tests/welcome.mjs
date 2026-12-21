@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 
 for(const phone of [true,false])await preview(async({p,tap,wait,shot,ask})=>{
- const sizes=phone?[[320,568],[568,320],[390,664],[768,1024]]:[[1440,900],[1160,695],[900,618]]
+ const sizes=phone?[[320,568],[375,620],[360,640],[568,320],[390,664],[768,1024]]:[[1440,900],[1160,695],[900,618]]
  const visible=async selectors=>{
    const problems=await p.evaluate(s=>s.filter(key=>{
      const el=document.querySelector(key),r=el.getBoundingClientRect()
@@ -17,6 +17,15 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot,ask})=>{
    await wait(300)
    await shot('welcome-'+width)
    await visible(['#regionList summary','#beginWalk','#startAsk'])
+   if(phone&&width<height){
+     await visible(['#openVerses','#openObservation','#openRings','#openWeek'])
+     assert(await p.isVisible('.welcome h2'))
+     const hiddenPins=await p.locator('#pins button').evaluateAll(list=>list.filter(b=>{
+       const r=b.getBoundingClientRect()
+       return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+     }).map(b=>b.dataset.region))
+     assert.deepEqual(hiddenPins,[],String(width))
+   }
    await tap('#regionList summary')
    await wait(100)
    assert(await p.isVisible('#regionList[open] [data-region=foot]'))
