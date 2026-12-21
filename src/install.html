@@ -14,7 +14,7 @@
 <h2 id="installTitle">把观络放到桌面</h2>
 <p id="cacheState" role="status">正在检查离线图谱…</p>
 <p id="steps"></p>
-<p>装好后请联网打开一次，确认显示「离线就绪」再断网。可离线探索人体、经络和方剂。本地模型与原生听写请使用 Mac 完整版。</p>
+<p id="offlineHelp">装好后请联网打开一次，确认显示「离线就绪」再断网。可离线探索人体、经络和方剂。本地模型与原生听写请使用 Mac 完整版。</p>
 <p id="refreshStatus" role="status"></p>
 <footer><button id="repairCache" hidden>联网修复</button><button id="promptApp" hidden>安装观络</button><button id="closeInstall">完成</button></footer>
 </dialog>
@@ -27,13 +27,33 @@
  const ua=navigator.userAgent
  const ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>0&&matchMedia('(any-pointer: coarse)').matches)
  const ios=ipad||/iPhone|iPod/.test(ua),android=/Android/.test(ua)
- if(ios||android)el('installTitle').textContent=installed?'离线图谱':'添加到主屏幕'
- const steps=installed?'已从主屏幕启动。':ios?
-  (ipad?'iPad':'iPhone')+' 请用 Safari 打开，点「分享」或「更多 → 分享」，选择「添加到主屏幕」。如有「作为网页 App 打开」，请开启并点「添加」。':
-  android?'安卓手机请用 Chrome 打开，点右上角菜单，选择「添加到主屏幕 → 安装」或「安装应用」。':
-  '在 Safari 中选择「文件 → 添加到程序坞」，或点击 Chrome 地址栏中的安装图标。'
- el('steps').textContent=steps+(/MicroMessenger|Weibo|FBAN/.test(ua)?' 请先用右上角菜单在系统浏览器中打开。':'')
- btn.textContent=installed?'离线':'安装'
+ const repair=el('repairCache')
+ let seq=0,readyOffline=false,preparing=false,registration,reloading=false,added=false
+ const sw=isSecureContext&&location.protocol!=='file:'?navigator.serviceWorker:null
+ const t=(cn,hant,en)=>document.documentElement.lang==='en'?en:document.documentElement.lang==='zh-Hant'?hant:cn
+ // Keep the untranslated status and the actual progress. Changing language
+ // must neither restart the cache nor change the install prompt.
+ let state=['正在检查离线图谱…','正在檢查離線圖譜…','Checking offline access…'],notice=['','','']
+ const status=(...words)=>{state=words;el('cacheState').textContent=t(...words)}
+ const refresh=(...words)=>{notice=words;el('refreshStatus').textContent=t(...words)}
+ function language(){
+  el('installTitle').textContent=installed||added?t('离线图谱','離線圖譜','Offline atlas'):
+    ios||android?t('添加到主屏幕','加入主畫面','Add to Home Screen'):t('把观络放到桌面','把觀絡放到桌面','Add Guanluo to your desktop')
+  const steps=added?t('已安装，请从应用图标打开观络。','已安裝，請從應用程式圖示開啟觀絡。','Installed. Open Guanluo from its app icon.'):
+   installed?t('已从主屏幕启动。','已從主畫面啟動。','Opened from the Home Screen.'):
+   ios?(ipad?'iPad':'iPhone')+t(' 请用 Safari 打开，点「分享」或「更多 → 分享」，选择「添加到主屏幕」。如有「作为网页 App 打开」，请开启并点「添加」。',' 請用 Safari 開啟，點「分享」或「更多 → 分享」，選擇「加入主畫面」。如有「作為網頁 App 開啟」，請開啟並點「加入」。',' · Open in Safari. Choose Share or More → Share, then Add to Home Screen. If offered, enable Open as Web App and tap Add.'):
+   android?t('安卓手机请用 Chrome 打开，点右上角菜单，选择「添加到主屏幕 → 安装」或「安装应用」。','Android 手機請用 Chrome 開啟，點右上角選單，選擇「加入主畫面 → 安裝」或「安裝應用程式」。','On Android, open in Chrome. From the top-right menu choose Add to Home screen → Install, or Install app.'):
+   t('在 Safari 中选择「文件 → 添加到程序坞」，或点击 Chrome 地址栏中的安装图标。','在 Safari 選擇「檔案 → 加入 Dock」，或點 Chrome 網址列中的安裝圖示。','In Safari choose File → Add to Dock, or use the install icon in the Chrome address bar.')
+  el('steps').textContent=steps+(/MicroMessenger|Weibo|FBAN/.test(ua)?t(' 请先用右上角菜单在系统浏览器中打开。',' 請先用右上角選單在系統瀏覽器中開啟。',' Use the top-right menu to open your system browser first.'):'')
+  btn.textContent=installed||added?t('离线','離線','Offline'):t('安装','安裝','Install')
+  el('offlineHelp').textContent=t('装好后请联网打开一次，确认显示「离线就绪」再断网。可离线探索人体、经络和方剂。本地模型与原生听写请使用 Mac 完整版。','安裝後請連網開啟一次，確認顯示「離線就緒」後再斷網。可離線探索人體、經絡和方劑。本機模型與原生聽寫請使用 Mac 完整版。','Open once online after installing. Wait for “Ready offline” before disconnecting. Explore anatomy, channels and formulas offline. Local AI and native dictation require the full Mac app.')
+  repair.textContent=t('联网修复','連網修復','Repair online')
+  prompt.textContent=t('安装观络','安裝觀絡','Install Guanluo')
+  el('closeInstall').textContent=t('完成','完成','Done')
+  status(...state);refresh(...notice)
+ }
+ language()
+ new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
  btn.onclick=()=>{
   dialog.showModal()
   if(!repair.hidden||preparing)return
@@ -42,15 +62,10 @@
  el('closeInstall').onclick=()=>dialog.close()
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;prompt.hidden=false})
  prompt.onclick=async()=>{if(offer){await offer.prompt();offer=null;prompt.hidden=true}}
- addEventListener('appinstalled',()=>{if(!readyOffline&&!preparing)check('prepare');btn.textContent='离线';el('steps').textContent='已安装，请从应用图标打开观络。'})
- const repair=el('repairCache')
- const status=text=>el('cacheState').textContent=text
- const sw=isSecureContext&&location.protocol!=='file:'?navigator.serviceWorker:null
- let seq=0,readyOffline=false,preparing=false,registration,reloading=false
- const refresh=text=>el('refreshStatus').textContent=text
+ addEventListener('appinstalled',()=>{if(!readyOffline&&!preparing)check('prepare');added=true;language()})
  function update(){
   if(!registration||!navigator.onLine||registration.installing)return
-  registration.update().catch(()=>refresh('更新检查暂不可用，联网后会自动重试。'))
+  registration.update().catch(()=>refresh('更新检查暂不可用，联网后会自动重试。','暫時無法檢查更新，連網後會自動重試。','Unable to check for updates. Will retry online.'))
  }
  function watch(reg){
   if(registration===reg)return
@@ -60,10 +75,10 @@
   const observe=()=>{
    const worker=reg.installing
    if(!worker||!reg.active)return
-   refresh('正在下载新版，完成后自动更新。')
+   refresh('正在下载新版，完成后自动更新。','正在下載新版，完成後自動更新。','Downloading an update. It will apply automatically.')
    worker.addEventListener('statechange',()=>{
     if(worker.state==='installed')activate()
-    if(worker.state==='redundant')refresh('更新未完成，继续使用当前版本。')
+    if(worker.state==='redundant')refresh('更新未完成，继续使用当前版本。','更新未完成，繼續使用目前版本。','Update interrupted. You can keep using this version.')
    })
   }
   reg.addEventListener('updatefound',observe)
@@ -72,14 +87,14 @@
  sw?.addEventListener('message',event=>{
   if(event.source!==sw.controller||event.data?.type!=='guanluo-update'||reloading)return
   reloading=true
-  refresh('新版已就绪，正在切换。')
+  refresh('新版已就绪，正在切换。','新版已就緒，正在切換。','Update ready. Switching versions…')
   const apply=()=>{
    window.dispatchEvent(new Event('guanluo:upgrade-reload'))
    location.reload()
   }
   const editing=document.activeElement
   if(editing?.matches('textarea,input:not([type=button]):not([type=range]),[contenteditable=true]')){
-   refresh('新版已就绪，结束输入后自动更新。')
+   refresh('新版已就绪，结束输入后自动更新。','新版已就緒，結束輸入後自動更新。','Update ready. It will apply when you finish typing.')
    editing.addEventListener('blur',apply,{once:true})
   }else apply()
  })
@@ -91,10 +106,10 @@
   preparing=action!=='check'
   readyOffline=false
   let timer,port
-  const fail=()=>{if(id===seq){preparing=false;status('尚未确认离线缓存。请检查网络和剩余空间后重试。');repair.hidden=false}}
+  const fail=()=>{if(id===seq){preparing=false;status('尚未确认离线缓存。请检查网络和剩余空间后重试。','尚未確認離線快取。請檢查網路和可用空間後重試。','Could not verify offline access. Check your connection and available storage, then try again.');repair.hidden=false}}
   const timeout=()=>{clearTimeout(timer);timer=setTimeout(()=>{port?.close();fail()},60000)}
-  if(preparing)status('正在保存离线资源，收藏和学习记录会保留。')
-  if(!sw)return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。')
+  if(preparing)status('正在保存离线资源，收藏和学习记录会保留。','正在儲存離線資源，收藏和學習紀錄會保留。','Saving files for offline use. Your bookmarks and study history are preserved.')
+  if(!sw)return status('需要通过 HTTPS 或本机服务打开，才能安装和离线缓存。','需要透過 HTTPS 或本機服務開啟，才能安裝及離線儲存。','Open over HTTPS or a local server to install or save for offline use.')
   try{
    const reg=registration||await sw.register('./sw.js',{updateViaCache:'none'})
    watch(reg)
@@ -106,7 +121,8 @@
     if(id!==seq){port.close();clearTimeout(timer);return}
     if(e.data?.progress){
      timeout()
-     status('正在保存三维资源 · '+e.data.progress+' / '+e.data.total)
+     const count=' · '+e.data.progress+' / '+e.data.total
+     status('正在保存三维资源'+count,'正在儲存三維資源'+count,'Saving 3D resources'+count)
      return
     }
     clearTimeout(timer)
@@ -115,10 +131,10 @@
     if(e.data===true){
      readyOffline=true
      el('cacheState').dataset.readyAfter||=String(Math.max(1,Math.round(performance.now())))
-     status('离线就绪 · 已保存图谱和三维模型');repair.hidden=true
+     status('离线就绪 · 已保存图谱和三维模型','離線就緒 · 已儲存圖譜和三維模型','Ready offline · Atlas and 3D models saved');repair.hidden=true
     }
     else if(e.data==='partial'){
-     status('当前按需载入。打开安装面板可保存完整离线图谱。')
+     status('当前按需载入。打开安装面板可保存完整离线图谱。','目前按需載入。開啟安裝面板可儲存完整的離線圖譜。','Files load on demand. Open the installation panel to save the full atlas.')
      if(dialog.open||installed||(!navigator.connection?.saveData&&navigator.onLine&&!document.hidden))check('prepare')
     }else fail()
    }

@@ -184,6 +184,22 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
  body.observingScene #viewer #tools hr{display:none}
 }
 
+/* The install action is present in the online atlas, but absent in the
+   one-file atlas. Keep the brand and its tools on a single row. */
+@media(max-width:420px){
+ header:has(.headTools #installAtlas){padding-inline:6px;column-gap:3px}
+ header:has(.headTools #installAtlas) .brand{gap:4px}
+ header:has(.headTools #installAtlas) .brand b{font-size:20px;letter-spacing:1px}
+ header:has(.headTools #installAtlas) .brand svg{width:22px}
+ .headTools:has(#installAtlas) .utility{padding-inline:5px;font-size:12px}
+ .headTools:has(#installAtlas) #models{gap:3px}
+}
+@media(max-width:359px){
+ header:has(.headTools #installAtlas) .brand svg{display:none}
+ header:has(.headTools #installAtlas) .brand b{font-size:18px}
+ .headTools:has(#installAtlas) button:not(.utility){width:35px}
+ .headTools:has(#installAtlas) .utility{padding-inline:4px}
+}
 #discover #resumeVisit:has(+#compareVisit:not([hidden])){display:inline-block;vertical-align:middle;width:calc(100% - 90px)}
 #discover #compareVisit{vertical-align:middle;margin-left:6px;min-height:46px;width:84px;font-size:14px;padding:4px 6px;border-radius:12px;border:1px solid #54827d;background:#183c40;color:var(--jade)}
 #discover #compareVisit:hover{background:#225151}

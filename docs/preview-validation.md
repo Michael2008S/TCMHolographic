@@ -128,3 +128,7 @@ GUANLUO_STAGE_APP=release/darwin-arm64/mac-arm64/观络.app/Contents/MacOS/观�
 ## V4.2 网页体积与编码
 
 构建保留脚本内的 UTF-8 中文。执行 `npm run build:site` 和 `npm run check:budget` 后，查看 `.work/next/web-budget.json`，分别核对 PWA 与网站。页面列只计图谱 HTML。首屏列加上基础人体和胸部两个初始模型。完整离线列依据当前缓存清单，再计入服务工作线程脚本，同一文件只计一次。分别列出距十进制 5 MB 和工程上限 5 MiB 的字节数。实际传输量因压缩和缓存而异，真机首开时间及十分钟稳定性需另测。
+
+### 网页跨端回访模拟
+
+构建站点后可单独运行 `node tests/peerJourney.mjs`，它也包含在完整测试的 site 组。截图与简报保存在执行目录的 `.work/peers-构建标识/`。仅用本机回环服务、两份隔离数据和页面内的模拟日期。生成和识别二维码不调用相机。首次、次日与第七天的真人验收仍须使用空白记录表。

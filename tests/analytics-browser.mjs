@@ -48,6 +48,14 @@ try{
  assert.equal(await p.getAttribute('#gaSettings','aria-checked'),'true')
  await tap('#gaSettings')
  assert.equal(await p.getAttribute('#gaSettings','aria-checked'),'false')
+ for(const [lang,heading,label,notice] of [['en','Install','Off','study entries'],['zh-Hant','安裝','已關閉','提問原文'],['zh-CN','安装','已关闭','提问原文']]){
+   await p.evaluate(lang=>document.documentElement.lang=lang,lang)
+   assert.equal(await p.innerText('#installAtlas'),heading)
+   assert.equal(await p.innerText('#gaSettings strong'),label)
+   assert((await p.innerText('#gaNotice')).includes(notice))
+   assert.equal(await p.getAttribute('#gaSettings','aria-checked'),'false')
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),'no')
+ }
  await p.reload()
  assert.equal(google.length,1)
  assert.equal(await p.locator('dialog[open]').count(),0)
