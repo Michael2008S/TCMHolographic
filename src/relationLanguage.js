@@ -27,19 +27,27 @@ export function nodeText(id,lang){
 
 export function endpointText(path,id,side,lang){
  const name=nodeText(id,lang)
- if(path.kind!=='neighbors')return name
+ if(!path.pair)return name
  const place=sideAt({id:path.from,side},id)
  const label={L:['左侧','Left'],R:['右侧','Right'],M:['正中','Midline']}[place]
  return say(lang,...label)+' · '+name
 }
 export function pathReading(path,edge,side,lang){
  const row=edgeReading(edge,lang)
- if(!row||path.kind!=='neighbors')return row
+ if(!row||!path.pair)return row
  return {...row,a:endpointText(path,edge.from,side,lang)}
 }
 export const adjacentNote=lang=>say(lang,'两点在同一经脉的目录中相邻。序号不表示空间距离，两条箭头分别指向所属经脉。','Consecutive catalogue entries on one channel. The numbers do not measure distance. Each arrow points to the channel.')
+export function comparisonNote(path,lang){
+ if(path.kind==='neighbors')return adjacentNote(lang)
+ if(path.kind!=='spaced')return ''
+ const middle=nodeText(path.between,lang)
+ return say(lang,'同经非相邻对读。目录中间还有'+middle+'。序号不表示空间距离，两条箭头分别指向所属经脉，不能推断两点直接相连。',
+   'Non-adjacent points on the same channel. '+middle+' lies between them in the catalogue. Numbers do not measure distance. Each arrow points to the channel. The two records do not establish a direct link between the points.')
+}
 export function courseText({kind},lang){
  const titles={
+   spaced:['同经非相邻两点对读','Compare non-adjacent points'],
    neighbors:['同经相邻两点对读','Compare adjacent channel points'],
    channel:['讲解经脉归属','Explore the channel link'],member:['讲解经穴归属','Explore point membership'],
    two:['两步对读归属与脏腑','Follow both links'],paired:['三步对读表里','Explore the channel pair'],

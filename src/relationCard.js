@@ -2,7 +2,7 @@ import {parseScene} from './shareLink.js'
 import {publicPart} from './publicScene.js'
 import {shareTarget,receiverPolicy,recommendedChoice} from './shareTarget.js'
 import {readingPath} from './relationPath.js'
-import {nodeText,edgeReading,endpointText,pathReading,adjacentNote,readingLanguages,say} from './relationLanguage.js'
+import {nodeText,edgeReading,endpointText,pathReading,comparisonNote,readingLanguages,say} from './relationLanguage.js'
 import {drawQr} from './localQr.js'
 import {cardStyle,cardPlayer} from './relationViewer.js'
 
@@ -68,7 +68,8 @@ export function relationCard(hash,lang,policy,make=makeQr){
  if(!languages.includes(lang))lang='zh-CN'
  const {side}=parseScene(hash)
  const title=l=>[path.from,path.to].map(id=>endpointText(path,id,side,l)).join('  /  ')
- const note=path.kind==='neighbors'?translated(adjacentNote):''
+ const note=path.pair?translated(l=>comparisonNote(path,l)):''
+ const minimum=path.kind==='spaced'?'4.6':'4.4'
  const options=readingLanguages.map(([id,name])=>'<option value="'+id+'"'+(lang===id?' selected':'')+'>'+name+'</option>').join('')
  const menu=path.edges.map((e,i)=>'<button data-go="'+i+'">'+escape(e.id)+'</button>').join('')
  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
@@ -94,7 +95,7 @@ export function relationCard(hash,lang,policy,make=makeQr){
   <aside>${word('待复核科普 · 关系、位置与译文仅供学习，不用于诊疗。','For learning only. Links, positions and translations are pending review.')}</aside>
   <footer>${addresses(hash,policy,make)}
   <p>${word('此卡可离线阅读。查阅外部资料与在线图谱需联网。','Read this card offline. Sources and the online atlas require a connection.')}</p>
-  ${note?'<p>'+word('旧版可打开关系图。两点对读需要 4.4 或更新版。','Older versions open the graph. The two-point lesson requires 4.4 or later.')+'</p>':''}
+  ${note?'<p>'+word('在图谱中讲解这两点需要 '+minimum+' 或更新版。','The two-point lesson in the atlas requires '+minimum+' or later.')+'</p>':''}
   </footer>
  </main><script>${cardPlayer}</script></body></html>`
 }

@@ -52,6 +52,6 @@ test('列缺与经渠、跨侧与正中，单端或双端指定侧别，拒绝�
      assert.equal(steps.reduce((n,s)=>n+s.seconds,0),seconds)
    }
  }
- for(const text of ['左列缺与右经渠','右LI19与右LI20','列缺与太渊','列缺与合谷','左GV1与GV2','列缺与列缺'])assert.deepEqual(lecturePlan('讲解'+text+'的关系'),[],text)
- for(const id of ['LU7','LU9','LI4','GV1'])assert(!readingPath('LU7',id))
+ for(const text of ['左列缺与右经渠','右LI19与右LI20','列缺与鱼际','列缺与合谷','左GV1与GV2','列缺与列缺'])assert.deepEqual(lecturePlan('讲解'+text+'的关系'),[],text)
+ for(const id of ['LU7','LU10','LI4','GV1'])assert(!readingPath('LU7',id))
 })

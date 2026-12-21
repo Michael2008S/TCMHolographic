@@ -7,8 +7,8 @@ import {readingPath} from '../src/relationPath.js'
 
 test('已找到路径但没有整段课时只返回已有证据，方向、编号和定位保持不变',()=>{
  for(const [query,id,end,side] of [
-   ['列缺与太渊有什么关系','LU7','LU9','L'],['讲解右侧列缺和太渊的关系','LU7','LU9','R'],
-   ['用25秒讲解从太渊到右侧列缺的关系链','LU9','LU7','R'],
+   ['列缺与少商有什么关系','LU7','LU11','L'],['讲解右侧列缺和少商的关系','LU7','LU11','R'],
+   ['用25秒讲解从少商到右侧列缺的关系链','LU11','LU7','R'],
    ['讲解右侧列缺和鱼际的关系','LU7','LU10','R'],['讲解右侧列缺和合谷的关系','LU7','LI4','R'],
    ['讲解百会和神庭的关系','GV20','GV24','L']]){
    const {steps,review,clarification}=resolveLesson(query)

@@ -2,7 +2,7 @@ import {normalize} from './knowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {anchorOf} from './graphSide.js'
 import {relationPhrase,relationTokens,namedPair,exactTerm,nodes,pathBetween,condition,remedy} from './graph.js'
-import {readingPath} from './relationPath.js'
+import {readingPath,spacedExamples} from './relationPath.js'
 import {nodeText} from './relationLanguage.js'
 import {routeName,endpointPlace} from './networkPaths.js'
 
@@ -29,8 +29,14 @@ function tokens(text){
 }
 export function finderPair(raw,section){
  if(!raw||raw.length>80||/[<>\x00-\x1f]/.test(raw))return
+ if(/^(?:非相邻对读|同经非相邻对读|non-adjacent points)$/i.test(simplifiedCommand(raw.trim()))){
+   return {matches:spacedExamples().flatMap(parts=>pairResult(parts.map(normalize),section).matches||[])}
+ }
  const parts=tokens(raw)
  if(!parts)return
+ return pairResult(parts,section)
+}
+function pairResult(parts,section){
  const pair=namedPair(parts)
  if(!pair)return {issue:'请核对两个不同的名称和位置。'}
  const {id,end,side='L'}=pair
@@ -40,7 +46,7 @@ export function finderPair(raw,section){
  if(!path.length)return {issue:'没有可展示的关系路径。'}
  const group=section==='全部'?'知识':section
  if(!(group==='知识'||group==='穴位'&&types.includes('经穴')||group==='经脉'&&types.includes('经脉')))return {matches:[]}
- const course=!!readingPath(id,end)
+ const lesson=readingPath(id,end),course=!!lesson
  const anchor={id:anchorOf(id,end),side}
  const english=[id,end].map(k=>{
    const label=nodeText(k,'en')||nodes.get(k).name
@@ -48,6 +54,6 @@ export function finderPair(raw,section){
    return (place?place+' · ':'')+label
  }).join(' ↔ ')
  const title=routeName({from:id,to:end,side})
- const detail='关系路径 · '+path.length+' 条依据'+(course?' · 可讲解或制卡':' · 逐条查阅')
+ const detail=(lesson?.kind==='spaced'?'非相邻对读':'关系路径')+' · '+path.length+' 条依据'+(course?' · 可讲解或制卡':' · 逐条查阅')
  return {matches:[{rank:-1,kind:'network',section:group,key:id,end,side,title,detail,english,course,via:path.map(e=>e.id)}]}
 }

@@ -4,15 +4,15 @@ import {sources} from '../src/graph.js'
 
 await preview(async({p,tap,ask,shot})=>{
  await tap('#startAsk')
- for(const [i,q] of ['右侧列缺与太渊有什么关系','讲解右侧列缺和太渊的关系'].entries()){
+ for(const [i,q] of ['右侧列缺与鱼际有什么关系','讲解右侧列缺和鱼际的关系'].entries()){
    await ask(q)
    assert.match(await p.innerText('#pocketAnswer'),/已找到 2 条依据，暂没有整段讲解/)
    assert(!await p.isVisible('#playPlan'))
    const panel=p.locator('#pocketAnswer .pathReview')
-   assert.deepEqual(await panel.locator('p').evaluateAll(items=>items.map(p=>p.dataset.evidence)),['G78','G80'])
+   assert.deepEqual(await panel.locator('p').evaluateAll(items=>items.map(p=>p.dataset.evidence)),['G78','G81'])
    assert.deepEqual(await panel.locator('a').evaluateAll(items=>items.map(a=>a.getAttribute('href'))),[sources.STD.url,sources.STD.url])
    if(!i){await panel.scrollIntoViewIfNeeded();await shot('available-evidence')}
-   const point=i?'LU9':'LU7'
+   const point=i?'LU10':'LU7'
    await tap('[data-locate="'+point+'"]')
    await tap('#shareScene')
    assert((await p.inputValue('#sceneURL')).endsWith('/route/LU/'+point+'/R'))
