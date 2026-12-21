@@ -1,5 +1,5 @@
 import {channels,routeSide} from './routes.js'
-import {sideAt} from './graphSide.js'
+import {pathAnchor,sideAt} from './graphSide.js'
 import {lessonRequest} from './lessonLanguage.js'
 import {blockedDemo,spoken} from './navigation.js'
 import {traditionalText} from './chineseScript.js'
@@ -15,45 +15,61 @@ export function membershipSubjects(path){
 }
 // An explicit text lookup need not have moved the camera. Keep the
 // matched point or channel, including its side, until the scene changes.
-export function namedSubject(reply){
+export function namedSubjects(reply){
  const node=nodes.get(reply?.id)
  if(reply?.matched||!['经穴','经脉'].includes(node?.type))return
- return {id:node.id,side:sideAt(reply.anchor,node.id)}
+ const ids=[node.id]
+ if(reply.end!==node.id&&nodes.get(reply.end)?.type===node.type)ids.push(reply.end)
+ return ids.map(id=>({id,side:sideAt(reply.anchor,id)}))
 }
 const location={R:'右侧',L:'左侧',M:'正中'}
 function nameOf({id,side},label=false){
  return (side==='M'&&!label?'':location[side])+nodes.get(id).name
 }
 
-// Resolve only a complete, non-clinical relation question. Eligibility
-// for a full lesson is still decided by the normal lesson resolver.
-export function focusQuestion(raw,focus,lang){
+const pronoun=/^(它|这个|这个穴位|这条经|前者|后者|第一个|第二个)$/
+const pointTest=/^(它|这个|这个穴位|前者|后者|第一个|第二个)(?:(?:的)?(?:对应|属于|关联|归属|归)(?:的)?(?:是)?哪(?:一)?条经(?:脉|络)?|是什么穴位)$/
+const describe=/^(它|这个|这个穴位|这条经|前者|后者|第一个|第二个)是什么$/
+
+// Use only complete catalogue expressions. A request explicitly referring
+// to the screen still follows the live scene, not the last graph lookup.
+export function focusQuestion(raw,focus,lang,path){
  if(!focus||typeof raw!=='string'||raw.length>120||/[<>\x00-\x1f]/.test(raw)||blockedDemo(raw))return
  const request=lessonRequest(raw)
- if(request&&(!request.linked||request.specific))return
- const phrase=request?.text||relationPhrase(spoken(raw))
- if(!request&&!phrase.endsWith('的关系'))return
- const parts=relationTokens(phrase.replace(/的关系$/,''))
- if(parts.length!==2)return
- const index=parts.findIndex(t=>['它','这个','这个穴位','这条经'].includes(t))
- if(index<0)return
- const other=exactTerm(parts[1-index])
- if(!['经穴','经脉','脏腑'].includes(nodes.get(other?.id)?.type))return
- const forced=({'这个穴位':'经穴','这条经':'经脉'})[parts[index]]
- if(forced&&focus.subjects.every(s=>nodes.get(s.id).type!==forced))return
+ if(request?.specific)return
+ const phrase=request?.text||relationPhrase(spoken(raw).replace(/^那/,''))
+ const linked=request?request.linked:phrase.endsWith('的关系')
+ const point=!request&&pointTest.exec(phrase)
+ const single=request?phrase:(point||describe.exec(phrase))?.[1]
+ const parts=linked?relationTokens(phrase.replace(/的关系$/,'')):[single]
+ const index=parts.findIndex(t=>pronoun.test(t))
+ if(index<0||parts.length!==(linked?2:1))return
+ if(linked){
+   const other=exactTerm(parts[1-index])
+   if(!['经穴','经脉','脏腑'].includes(nodes.get(other?.id)?.type))return
+ }
+ const token=parts[index],subjects=focus.subjects
+ const order=['前者','第一个'].includes(token)?0:['后者','第二个'].includes(token)?1:-1
+ const forced=point?'经穴':({'这个穴位':'经穴','这条经':'经脉'})[token]
+ const screen=pathAnchor(path)
+ if(!linked&&!request&&order<0&&subjects.length===1&&screen?.id===subjects[0].id&&screen.side===subjects[0].side)return
  const choices=[]
- for(const subject of focus.subjects){
-   if(forced&&nodes.get(subject.id).type!==forced)continue
+ for(const [i,subject] of subjects.entries()){
+   if(order>=0&&i!==order||forced&&nodes.get(subject.id).type!==forced)continue
+   if(order<0&&!forced&&focus.selected&&subject.id!==focus.selected)continue
    const words=parts.slice()
    words[index]=nameOf(subject)
-   const pair=namedPair(words)
-   if(!pair||!pathBetween(pair.id,pair.end).length)continue
-   const query=(request?'用'+request.total+'秒讲解':'')+words.join('和')+'的关系'
+   if(linked){
+     const pair=namedPair(words)
+     if(!pair||!pathBetween(pair.id,pair.end).length)continue
+   }
+   const suffix=linked?'的关系':point&&!phrase.endsWith('是什么穴位')?'属于哪条经':''
+   const query=(request?'用'+request.total+'秒讲解':'')+words.join('和')+suffix
    const label=nameOf(subject,true)
    choices.push({id:subject.id,label:lang==='zh-Hant'?traditionalText(label):label,query})
  }
- const selected=choices.find(c=>c.id===focus.selected)
- if(selected||choices.length===1)return {reference:(selected||choices[0]).query}
- const text=choices.length?'这里的「它」指刚才的穴位，还是所属经脉？':'无法按这些位置建立关系，请核对名称与侧别。'
+ if(choices.length===1)return {reference:choices[0].query,...(order>=0?{selected:choices[0].id}:{})}
+ const sameType=subjects.length===2&&nodes.get(subjects[0].id).type===nodes.get(subjects[1].id).type
+ const text=choices.length?sameType?'刚才提到了两个对象。要继续看哪一个？':'这里的「它」指刚才的穴位，还是所属经脉？':'请核对刚才的对象、名称与侧别。'
  return {clarification:{text:lang==='zh-Hant'?traditionalText(text):text,choices}}
 }

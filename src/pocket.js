@@ -275,9 +275,10 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
   if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
-  const scene=prepared||(intent&&conversation.run(intent))
+  const lesson=prepared?{steps:[]}:conversation.lesson(q)
+  const scene=prepared||(!lesson.reference&&!lesson.clarification&&intent&&conversation.run(intent))
   frameButtons()
-  const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:conversation.lesson(q)
+  const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:lesson
   if(reference)q=reference
   if(clarification)return talk(q,clarification.text,{clarification})
   if(review&&!guard(q))return talk(q,review.text,{review,preserve:!!(chosen||reference)})
@@ -314,7 +315,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     const marker=pathAnchor(currentPath?.()),topic=marker?.id||scene.topic
     const current=topic&&nodes.has(topic)?answer(nodes.get(topic).name):null
     if(current)current.anchor=marker
-    rememberSubject(current,intent?.op!=='locate')
+    rememberSubject(current,intent?.op!=='locate'&&!(intent?.op==='describe'&&marker&&/当前画面|眼前|这里/.test(q)))
     input.placeholder=say('继续问眼前的画面…','Ask about this view…')
     drawSceneAnswer(out,scene,show)
     requestAnimationFrame(()=>{modal.scrollTop=0})
@@ -327,7 +328,9 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     if(scene)return
     if(demoOnly){
       const focus=conceptId(plan[0])
-      const item=focus?answer(nodes.get(focus).name):null
+      const points=plan.filter(s=>s.kind==='point')
+      const pair=points.length===2&&plan.filter(s=>s.kind==='belongs').length===2
+      const item=pair?answer(points.map(s=>nodes.get(s.id).name).join('和')+'的关系'):focus?answer(nodes.get(focus).name):null
       if(item&&plan[0].side)item.anchor={id:focus,side:plan[0].side}
       rememberSubject(item,!!(chosen||reference))
       return

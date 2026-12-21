@@ -44,7 +44,7 @@ export function exactTerm(token){
  const target=sidedTarget(token)
  if(target)return {id:target.id,side:target.side}
 }
-const prior=/^(?:它|这个|这条经|这个穴位|上一个|这里|当前画面|选中的结构|这一幕)$/
+const prior=/^(?:它|这个|这条经|这个穴位|前者|后者|第一个|第二个|上一个|这里|当前画面|选中的结构|这一幕)$/
 const complete=token=>exactTerm(token)||prior.test(token)
 const suffix=/^(?:之间)?(?:为什么|为何|怎么|如何|是怎么)?(?:在中医(?:理论)?(?:里面|里|中))?(?:会|是)?(?:有|有什么|有哪些|有何|的)?(?:关系|关联|联系|相关联|相联系|有关系|有关)(?:的|起来的|呢|吗)?$/
 function splitPair(q,question){
