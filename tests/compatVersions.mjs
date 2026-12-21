@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
 import {checkEndpoints} from './endpointReceiver.mjs'
+import {checkTrialReceivers} from './trialReceivers.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
 import {checkLevels} from './receiverLevels.mjs'
 import {catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
@@ -174,6 +175,8 @@ try{
  const v40=receivers.find(r=>r.build.version==='4.0.0-preview.1')
  report.endpoints=await checkEndpoints(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
  assert.equal(report.endpoints.length,32)
+ report.trialEndpoints=await checkTrialReceivers(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
+ assert.equal(report.trialEndpoints.length,40)
  assert.deepEqual(errors,[])
  await writeFile(join(output,'compatibility.json'),JSON.stringify(report,null,2)+'\n')
 }finally{
