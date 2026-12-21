@@ -1,4 +1,5 @@
 import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
+import {fieldChoice} from './fieldSearch.js'
 import {fieldScene} from './fieldScene.js'
 import {fieldInspection,inspectionMenu} from './fieldInspection.js'
 import {fieldFileLimit,writeFieldView,readFieldView} from './fieldFile.js'
@@ -31,6 +32,7 @@ function shell(say){
  <div class="fieldLayers">${layers}</div>
  <label class="fieldAlpha">${say('背景层','Context')}<input type="range" min="4" max="100" value="100" id="fieldAlpha"><output id="fieldPct">100%</output></label>
  <input id="fieldQuery" type="search" aria-label="${say('在全部结构中搜索','Search all parts')}" placeholder="${say('搜肌群、坐骨神经或来源号','Search by name or source ID')}">
+ <small id="fieldMatches" role="status" hidden></small>
  <div class="fieldFilters"><select id="fieldArea" aria-label="${say('区域','Area')}"></select><select id="fieldType" aria-label="${say('组织','Layer')}"></select></div>
  <select id="fieldList" aria-label="${say('切换部件','Select part')}"></select>
  <div class="fieldNav"><button id="fieldPrev" aria-label="${say('上一个','Previous')}">‹</button><output id="fieldCount"></output><button id="fieldNext" aria-label="${say('下一个','Next')}">›</button>
@@ -97,6 +99,7 @@ export function openField(dialog,region,geometryFor){
      const {items}=model,visible=new Set(['bone','muscle'])
      const name=p=>fieldName(p,lang)
      const alpha=$('fieldAlpha'),query=$('fieldQuery'),area=$('fieldArea'),layer=$('fieldType'),list=$('fieldList')
+     let pendingChoice=false
      let current=items.find(p=>p.name===lessons[0][2]),pin,solo=false,back=false,all=true,rows=[]
      const options=(menu,title,table)=>{
        menu.add(new Option(title,''))
@@ -131,8 +134,8 @@ export function openField(dialog,region,geometryFor){
        const meta=p=>p.name+' · ZA-'+p.id+' · '+p.sourceFaces+' → '+p.indices/3+say(' 面',' triangles')
        $('fieldMeta').textContent=[...new Set([current,pin].filter(Boolean))].map(meta).join('\n')
        for(const button of root.querySelectorAll('[data-field]'))button.setAttribute('aria-pressed',String(!solo&&visible.has(button.dataset.field)))
-       list.value=current.id
-       const idx=rows.indexOf(current)
+       list.value=pendingChoice||!rows.length?'':current.id
+       const idx=pendingChoice?-1:rows.indexOf(current)
        $('fieldCount').textContent=(idx<0?'–':idx+1)+' / '+rows.length
        $('fieldPrev').disabled=$('fieldNext').disabled=rows.length<2
        view.show(current,pin,visible,solo,Number(alpha.value)/100)
@@ -141,8 +144,19 @@ export function openField(dialog,region,geometryFor){
      }
      function populate(){
        rows=fieldSearch(items,query.value,layer.value,area.value)
+       const hint=$('fieldMatches')
+       pendingChoice=!!rows.length&&!fieldChoice(rows,query.value)
+       hint.hidden=!pendingChoice&&!!rows.length
+       hint.textContent=hint.hidden?'':(pendingChoice
+         ?say('有 '+rows.length+' 个候选，请从下方选择。','Choose one of '+rows.length+' matches below. ')
+         :say('没有匹配。','No match. '))+say('仍显示','Still showing ')+name(current)
        list.replaceChildren()
        const frag=document.createDocumentFragment()
+       if(pendingChoice){
+         const placeholder=new Option(say('请选择部件','Select a part'),'')
+         placeholder.disabled=true
+         frag.append(placeholder)
+       }
        for(const p of rows)frag.append(new Option(name(p),p.id))
        if(!rows.length)frag.append(new Option(say('未找到，保留当前视图','No match. View kept.'),''))
        list.append(frag)
@@ -157,6 +171,11 @@ export function openField(dialog,region,geometryFor){
        if(pin===p&&p!==current)pin=current
        current=p
        if(!rows.includes(current))syncList()
+       if(pendingChoice){
+         pendingChoice=false
+         $('fieldMatches').hidden=true
+         if(list.options[0]?.value==='')list.remove(0)
+       }
        all=false
        if(!fromCanvas&&Number(alpha.value)>45)alpha.value=18
        redraw()
@@ -164,16 +183,16 @@ export function openField(dialog,region,geometryFor){
      }
      function filter(){
        populate()
-       if(rows.length)choose(rows[0])
-       else{
-         redraw();list.selectedIndex=0
-         $('fieldHint').textContent=say('没有找到匹配部件，试试清空关键词。','No results. Try clearing the search.')
-       }
+       if(!pendingChoice&&rows.length)choose(rows[0])
+       else redraw()
      }
      query.oninput=()=>{area.value=layer.value='';filter()}
      area.onchange=layer.onchange=filter
      list.onchange=()=>choose(rows.find(p=>p.id===list.value))
-     for(const [key,inc] of [['fieldPrev',-1],['fieldNext',1]])$(key).onclick=()=>choose(rows[(rows.indexOf(current)+inc+rows.length)%rows.length])
+     for(const [key,inc] of [['fieldPrev',-1],['fieldNext',1]])$(key).onclick=()=>{
+       const i=pendingChoice?(inc>0?0:rows.length-1):(rows.indexOf(current)+inc+rows.length)%rows.length
+       choose(rows[i])
+     }
      $('fieldPin').onclick=()=>{
        if(pin)pin=null
        else{

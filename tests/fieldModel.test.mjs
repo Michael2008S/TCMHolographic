@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {fieldModel,fieldGroups,fieldLayers,fieldAreas,fieldName,oppositeField,fieldSearch} from '../src/fieldModel.js'
+import {fieldChoice} from '../src/fieldSearch.js'
 import info from '../data/za-field.json' with {type:'json'}
 const blob=readFileSync('data/za-field.bin'),raw=gunzipSync(blob)
 const {items,geometry}=fieldModel(raw)
@@ -64,4 +65,24 @@ test('七种材质最多分七组，隐藏背景时保留两项参照和原始�
  assert.equal(new Set([...layers.values()].flat()).size,items.length)
  assert.deepEqual([...fieldGroups(items,a,b,visible,true).values()].flat(),[a,b].sort((a,b)=>a.start-b.start))
  assert.equal(fieldGroups(items,a,a,new Set(),true).size,1)
+})
+
+test('所有部件按显示全名或编号优先，左右侧前缀不影响内部方位词',()=>{
+ let sided=0
+ for(const p of items){
+   const q=fieldName(p)
+   const cases=[q,fieldName(p,'zh-Hant'),fieldName(p,'en'),p.name,p.id,'ZA-'+p.id]
+   if(/^[左右]/.test(q)){
+     sided++
+     cases.push(q[0]+'侧'+q.slice(1),q[0]+'边的 '+q.slice(1),q[0]+'側的'+fieldName(p,'zh-Hant').slice(1))
+   }
+   for(const query of cases){
+     const rows=fieldSearch(items,query)
+     assert.equal(fieldChoice(rows,query)?.id,p.id,query)
+   }
+ }
+ assert.equal(sided,1230)
+ assert.equal(fieldChoice(fieldSearch(items,'坐骨神经'),'坐骨神经'),undefined)
+ assert.equal(fieldChoice(fieldSearch(items,'ZA - 472420027'),'ZA - 472420027')?.id,'472420027')
+ assert.equal(fieldSearch(items,'左侧右坐骨神经').length,0)
 })

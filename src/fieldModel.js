@@ -1,19 +1,10 @@
 import * as T from 'three'
 import {decodeMeshes} from './meshChunks.js'
-import {traditionalText} from './chineseScript.js'
+import {indexField} from './fieldSearch.js'
+export {fieldName,fieldSearch} from './fieldSearch.js'
 
 import {fieldLayers,fieldAreas} from './fieldCatalog.js'
 export {fieldLayers,fieldAreas}
-export function fieldName(p,lang){
- const name=p.name.replace(/\.[lr]$/,'')
- if(lang==='en')return (name===p.name?'':p.side==='L'?'Left ':'Right ')+name
- const cn=(name===p.name?'':p.side==='L'?'左':'右')+p.zh
- return lang==='zh-Hant'?traditionalText(cn):cn
-}
-export function fieldSearch(items,q,layer='',area=''){
- const words=q.trim().normalize('NFKC').toLowerCase().split(/\s+/)
- return items.filter(p=>(!layer||p.type===layer)&&(!area||p.region===area)&&words.every(w=>p.search.includes(w)))
-}
 export function oppositeField(items,p){
  if(!p?.side)return
  const name=p.name.replace(/\.[lr]$/,p.side==='L'?'.r':'.l').replace(/^(Left|Right) /,p.side==='L'?'Right ':'Left ')
@@ -46,7 +37,7 @@ export function fieldModel(bytes){
    const chunk=data[p.id]
    p.start=offset
    p.box=new T.Box3()
-   p.search=[p.id,'ZA-'+p.id,p.name,...['zh-CN','zh-Hant','en'].map(lang=>fieldName(p,lang))].join(' ').toLowerCase()
+   indexField(p)
    for(let i=0;i<chunk.positions.length;i+=3){
      point.fromArray(chunk.positions,i).multiplyScalar(1/32000)
      p.box.expandByPoint(point)
