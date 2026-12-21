@@ -1,3 +1,4 @@
+import {simplifiedCommand} from './chineseScript.js'
 import {blockedDemo,spoken} from './navigation.js'
 import {relationPhrase} from './graph.js'
 
@@ -9,7 +10,7 @@ const relation=/(?:的|有|有什么|之间的)?(?:表里|相生|相克)?(?:关�
 // input still goes through the privacy and urgency guards at both entry points.
 export function lessonRequest(raw){
  if(typeof raw!=='string'||!raw.trim()||raw.length>120||/[<>\x00-\x1f]/.test(raw))return
- let q=spoken(raw)
+ let q=spoken(simplifiedCommand(raw))
  const spans=q.match(durationPattern)||[]
  if(spans.length>1)return
  const duration=spans[0]

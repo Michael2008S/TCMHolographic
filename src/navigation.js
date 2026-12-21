@@ -47,6 +47,8 @@ export function displaySubjects(raw){
  const q=spoken(raw)
  const match=q.match(/^(?:演示|播放|展示|看看|带我看看|带我看|我想看|看一下|查看|显示|先看|对比|比较)(.+?)(?:在哪里|在哪儿|的位置|的联动|联动|怎么走|的路线)?$/)
  if(!match)return []
+ const whole=subjects.get(match[1])||sidedTarget(match[1])
+ if(whole)return [whole]
  const terms=match[1].split(/以及|然后看|最后看|再演示|再播放|再看|和|与|跟|→/)
  const matches=terms.map(t=>subjects.get(t)||sidedTarget(t))
  return terms.length<=6&&matches.every(Boolean)?matches:[]

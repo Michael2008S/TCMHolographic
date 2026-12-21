@@ -1,4 +1,4 @@
-import {nodes} from './graph.js'
+import {nodes} from './graphData.js'
 import {channels,routeSide} from './routes.js'
 
 // A network token stores the side of the first point in the requested

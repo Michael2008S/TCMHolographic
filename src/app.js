@@ -1299,7 +1299,7 @@ async function ask(raw,manual=false){
   const network=graphQuery(q)
   if(network){
     if(network.unmatched&&askAtlas)return pocket.explain(q)
-    return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end)
+    return network.unmatched?go('unknown',null,'L',q):explore(network.id,network.end,false,network.side)
   }
   const herbId=herbIn(q)
   if(herbId&&!['safety','distribution'].includes(result.key))return showHerb(herbId)

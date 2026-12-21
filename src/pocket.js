@@ -12,7 +12,7 @@ import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {planCard} from './planCard.js'
 import {storyboard,title,displayShot,conceptId} from './storyboard.js'
 import {narrator} from './narrator.js'
-import {relationPhrase,nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
+import {relationPhrase,relationTokens,exactTerm,nodes,adj,findNodes,opposite,pathBetween,graphTopics} from './graph.js'
 import {normalize,parseQuery} from './knowledge.js'
 
 // Local nearest-neighbour retrieval over curated paraphrases. Require shared
@@ -32,10 +32,10 @@ function nearest(text){
  }))]).sort((a,b)=>b[1]-a[1])
  if(scores[0][1]>=.68&&scores[0][1]-scores[1][1]>.12)return scores[0][0]
 }
-function term(s,prior){
+function term(s,prior,exact=false){
  if(/^(它|这个|这条经|这个穴位|上一个)$/.test(s))return prior
- const sided=sidedTarget(s)
- if(sided)return sided.id
+ const target=exactTerm(s)
+ if(target||exact)return target?.id
  const hits=findNodes(s)
  return hits.length===1?hits[0].id:undefined
 }
@@ -49,18 +49,20 @@ export function answer(raw,prior){
  const clean=fork?'肺经':intent?intent.route.name:relationPhrase(simplifiedCommand(q)).replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
   .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
  const selected=displaySubjects(raw)
- const parts=clean.split(/和|与|跟|到|→/)
+ const subject=clean.replace(/(属于哪条经脉?|归哪条经脉?|归哪几经|归哪一经|归经|归属|的表里|的起点|的终点|的支脉)$/,'')
+ const parts=relationTokens(subject)
  let id,end,matched=false
  if(selected.length&&selected.length<=2&&!intent){
    id=selected[0].id
    if(selected[1]&&selected[1].id!==id)end=selected[1].id
  }else if(parts.length===2){
-  id=term(parts[0],prior)
-  end=term(parts[1],prior)
+  id=term(parts[0],prior,true)
+  end=term(parts[1],prior,true)
   if(!parts[0])id=prior
   if(!id||!end||id===end)return {notice:'请写出两个不同的图谱名称，例如「中府与肺经有什么关系」。'}
  }else{
-  id=term(clean.replace(/(属于哪条经|归哪条经|归哪几经|归哪一经|归经|归属|的表里|的起点|的终点|的支脉)$/,''),prior)
+  if(parts.length>2)return {notice:'请只给出两个完整的图谱名称。'}
+  id=term(subject,prior)
   if(!id){id=nearest(q);matched=!!id}
  }
  if(!nodes.has(id))return {notice:'暂未找到明确的图谱条目。试试「中府」「肺经」或「肺与大肠的关系」。'}
