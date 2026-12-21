@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {preview} from './preview.mjs'
+await preview(async({p,tap,ask,wait,shot})=>{
+ const download=async selector=>{
+   const task=p.waitForEvent('download')
+   await tap(selector)
+   return readFile(await (await task).path(),'utf8')
+ }
+ await tap('#startAsk')
+ await ask('用25秒讲解左肺的吸气末')
+ await ask('第二个')
+ assert.match(await p.innerText('#pocketAnswer'),/左肺下叶.*25|25.*左肺下叶/s)
+ await p.reload()
+ await p.waitForSelector('#loading',{state:'hidden'})
+ await tap('#findAtlas')
+ await p.fill('#findInput','右侧列缺和太渊')
+ await tap('#findOption0');await tap('#netCompose');await tap('#workSequenceStart')
+ assert.match(await p.inputValue('#workSource'),/G78/)
+ await p.fill('#workPrompt','用一分钟讲解二尖瓣的开合')
+ await tap('#workGenerate')
+ await p.check('#workConsent')
+ for(const id of ['#workPack','#workSheet']){
+   const text=await download(id)
+   assert.match(text,/二尖瓣/)
+   assert.doesNotMatch(text,/G78|G80|列缺/)
+ }
+ await tap('#workSave')
+ await tap('#workShelf summary')
+ const raw=await download('#workShelf button:has-text("导出作品备份")')
+ assert.equal(JSON.parse(raw).rows.length,1)
+ p.once('dialog',d=>d.accept())
+ await p.setInputFiles('#workShelf input[type=file]',{name:'works.json',mimeType:'application/json',buffer:Buffer.from(raw)})
+ await p.waitForSelector('#workShelf button:has-text("撤回本次导入")')
+ await shot('works-410')
+ await tap('#workShelf button:has-text("撤回本次导入")')
+ await tap('#close')
+ await p.evaluate(()=>location.hash='#scene/1/study/cage/L/0/0~hold.inhale')
+ await p.waitForSelector('#studyLabel');await wait(600)
+ await tap('#shareScene');await tap('#compareStudy')
+ await tap('#compareOptions [data-view="2"]');await tap('#compareBack');await tap('#compareEdit')
+ const labels=await p.locator('#deckEdit article strong').allTextContents()
+ assert.equal(labels.length,2)
+ assert.ok(labels.every(label=>label.includes('吸气末')))
+ assert.ok(labels[1].includes('单看'))
+ await shot('selected-410')
+})

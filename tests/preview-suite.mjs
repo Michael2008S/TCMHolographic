@@ -8,6 +8,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
+ v410:['worksJourney'],
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
