@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {filmWords,filmVoice,filmLabels} from './filmWords.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {bodyBytes} from '../../src/bodyModel.js'
@@ -10,13 +11,9 @@ import book from '../../data/lung-knowledge.json'
 export function mountTour(root,drawScene){
 const $=id=>root.getElementById(id)
 const segments=[...$('segments').children]
-const motto=$('step').textContent
-const chapters=[
-  [0,6,4,'先看胸前，<br>找到中府。','从体表段看起，跟着金色光点，从胸前的中府出发。'],
-  [6,15,14,'顺着手臂，<br>来到腕后。','沿着上肢内侧前缘往下看。记住腕后这个位置，等会儿还要回到这里。'],
-  [15,21,20,'沿着主线，<br>走到拇指。','金色实线经过鱼际，走到拇指末端。图谱把这里标作少商。'],
-  [21,30,29,'再看支脉，<br>走向食指。','回到腕后。青色虚线走向食指。现在能看出主线和支脉的区别了吗？']
-]
+let lang=root.host?document.documentElement.lang:'zh-CN'
+let copy=filmWords(lang),chapters=copy.chapters
+let repaint=()=>{}
 const clamp=t=>Math.max(0,Math.min(1,t))
 const ease=t=>clamp(t)**2*(3-2*clamp(t))
 const mix=T.MathUtils.lerp
@@ -24,10 +21,10 @@ let exportView,goTo,pauseTour=()=>{},refresh=()=>{},snapshot=()=>null,restore=()
 const synth=window.speechSynthesis
 let voice,read=false
 function voices(){
-  voice=synth?.getVoices().find(v=>v.localService && /^zh[-_]CN$/i.test(v.lang))
+  voice=filmVoice(synth?.getVoices()||[],lang)
   $('voice').disabled=!voice
   if(!voice)read=false
-  $('voice').textContent=voice?(read?'朗读开':'朗读关'):'未找到本机中文语音'
+  $('voice').textContent=voice?(read?copy.voiceOn:copy.voiceOff):copy.noVoice
   $('voice').setAttribute('aria-pressed',String(read))
 }
 function speak(text){
@@ -38,9 +35,23 @@ function speak(text){
   line.lang=voice.lang
   synth.speak(line)
 }
-voices()
+function language(next){
+  if(lang!==next){
+    pauseTour()
+    read=false
+    lang=next;copy=filmWords(lang);chapters=copy.chapters
+  }
+  if(root.host)filmLabels(root,copy,lang)
+  const descriptions=[
+    'From Zhongfu on the chest, the surface path runs down the inner arm to the base and tip of the thumb. The diagram shows eleven points on each side.',
+    'The branch leaves the wrist for the index finger. Compare its ending with the main path to the thumb. The dashed line and endpoint are schematic.'
+  ]
+  $('refs').textContent=[course.cards.main,course.cards.branch].map((c,i)=>c.edges.join(' / ')+'　'+copy.say(c.text,descriptions[i])).join('\n')
+  voices()
+  repaint()
+}
+language(lang)
 synth?.addEventListener('voiceschanged',voices)
-$('refs').textContent=[course.cards.main,course.cards.branch].map(c=>c.edges.join(' / ')+'　'+c.text).join('\n')
 $('more').onclick=()=>{$('notes').showModal();$('notes').scrollTop=0}
 $('noteExit').onclick=$('close').onclick=()=>$('notes').close()
 
@@ -126,13 +137,16 @@ async function init(){
     camera.updateProjectionMatrix()
     controls.update()
   }
+  function caption(){
+    $('step').textContent=stage<0?copy.motto:copy.motto+'　/　0'+(stage+1)
+    $('title').innerHTML=chapters[stage]?.[3]??copy.title
+    $('words').textContent=chapters[stage]?.[4]??copy.words
+  }
   function draw(){
     const index=time===0?-1:time<6?0:time<15?1:time<21?2:3
     if(stage!==index){
       stage=index
-      $('step').textContent=stage<0?motto:motto+'　/　0'+(stage+1)
-      $('title').innerHTML=chapters[stage]?.[3]??'一条肺经，<br>为何画到两指？'
-      $('words').textContent=chapters[stage]?.[4]??'沿着手臂走到腕后，看看一条主线和一条支脉，怎样分别走向拇指与食指。'
+      caption()
       segments.forEach((el,i)=>el.setAttribute('aria-current',String(i===stage)))
       if(playing)speak($('words').textContent)
     }
@@ -152,7 +166,7 @@ async function init(){
     playing=false
     cancelAnimationFrame(frame)
     if(read)synth.cancel()
-    $('start').textContent=time===30?'再看一遍':time?'继续演示':'看 30 秒演示'
+    $('start').textContent=time===30?copy.again:time?copy.resume:copy.start
     $('start').classList.remove('playing')
   }
   // Advancing the scrubber to the end is not a completed viewing.
@@ -177,7 +191,7 @@ async function init(){
       root.dispatchEvent(new Event('guanluo:demo_start',{composed:true,bubbles:true}))
     }
     playing=true
-    $('start').textContent='暂停演示'
+    $('start').textContent=copy.pause
     $('start').classList.add('playing')
     last=performance.now()
     frame=requestAnimationFrame(tick)
@@ -212,6 +226,11 @@ async function init(){
   exportView=()=>[renderer,scene,camera,controls.target]
   goTo=t=>{read=false;voices();seek(t)}
   pauseTour=pause
+  repaint=()=>{
+    const saved=snapshot()
+    pause();caption();resize()
+    if(saved&&canvas.clientWidth)restore(saved)
+  }
   refresh=resize
   snapshot=()=>({type:'hand',time,eye:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom})
   restore=s=>{
@@ -231,8 +250,8 @@ async function init(){
 }
 const ready=init().catch(err=>{
   console.error(err)
-  $('start').textContent='无法载入三维模型'
-  $('words').textContent='请使用支持 WebGL 2 的浏览器，并开启图形加速。'
+  $('start').textContent=copy.say('无法载入三维模型','Cannot load the 3D model')
+  $('words').textContent=copy.say('请使用支持 WebGL 2 的浏览器，并开启图形加速。','Use a WebGL 2 browser with graphics acceleration enabled.')
 })
-return {ready,view:()=>exportView?.(),seek:t=>goTo?.(t),pause:()=>pauseTour(),refresh:()=>refresh(),snapshot:()=>snapshot(),restore:s=>restore(s)}
+return {ready,language,view:()=>exportView?.(),seek:t=>goTo?.(t),pause:()=>pauseTour(),refresh:()=>refresh(),snapshot:()=>snapshot(),restore:s=>restore(s)}
 }

@@ -37,6 +37,19 @@ export function handTour(beforeOpen,save,share,read){
       #reset{min-width:50px;min-height:34px}
       footer{gap:6px}
       #segments button{padding:8px 0 4px}
+      main[lang=en] #step{letter-spacing:.02em}
+      main[lang=en] section h1{letter-spacing:0;line-height:1.15}
+      main[lang=en] #segments button{white-space:normal}
+      main[lang=en] #handReadings button{white-space:normal;text-align:left}
+      @media(max-width:560px){
+        main[lang=en] section h1{font-size:clamp(18px,5vw,24px)}
+        main[lang=en] #step:before{display:none}
+        main[lang=en] #words{font-size:13px;line-height:1.42}
+        main[lang=en] header{gap:7px}
+        main[lang=en] .brand svg{display:none}
+        main[lang=en] #reset{min-width:0}
+        main[lang=en] .line:last-child{line-height:1.3}
+      }
       #voice:disabled{display:none}
       #voice:disabled+#more{margin-left:auto}
       @media(max-width:780px),(max-height:520px){
@@ -66,7 +79,12 @@ export function handTour(beforeOpen,save,share,read){
         small{font-size:10px;letter-spacing:.1em}
         #words{font-size:13px;line-height:1.48}#start{font-size:13px;margin-top:7px;padding:6px 14px}
         figure{grid-column:2;grid-row:2}
-        footer{grid-row:3;grid-column:1/-1;grid-template-columns:40% 1fr;gap:0 5%;padding:0 4% 6px}
+        footer{grid-row:3;grid-column:1/-1;grid-template-columns:44% 1fr;gap:0 2%;padding:0 4% 6px}
+        #clock{letter-spacing:0;white-space:nowrap}
+        #saveHand{padding-inline:6px}
+        #reset{min-width:42px}
+        main[lang=en] #step:before{display:none}
+        main[lang=en] #step{letter-spacing:0}
         #bar{grid-row:2;grid-column:1}#segments{grid-row:1;grid-column:2}
         .line{font-size:10px}#segments i{display:none}#segments button{font-size:12px}
         .line:last-child{grid-row:2;grid-column:2}
@@ -86,7 +104,8 @@ export function handTour(beforeOpen,save,share,read){
     const sources=root.getElementById('handReadings')
     const translate=()=>{
       sources.innerHTML=wristSources(document.documentElement.lang)
-      root.getElementById('more').textContent=word('读原文','Texts')
+      dialog.setAttribute('aria-label',word('肺经主线和支脉的三维演示','Lung channel · Main path and branch'))
+      tour?.language(document.documentElement.lang)
     }
     translate()
     document.addEventListener('guanluo:language',translate)
