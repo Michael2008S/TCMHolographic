@@ -1,12 +1,12 @@
 import {pathAnchor,anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {activeLanguage} from './studyLanguages.js'
-import {traditionalText} from './chineseScript.js'
+import {traditionalText,simplifiedCommand} from './chineseScript.js'
 import {commandHint,unsupportedCommand,sceneWords} from './sceneLanguages.js'
 import {atlasFact,topicText,greeting,guard,notices,welcome,views} from './chatKnowledge.js'
 import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
-import {routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
+import {sidedTarget,routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
 import {guideCard} from './guideCard.js'
 import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {planCard} from './planCard.js'
@@ -34,6 +34,8 @@ function nearest(text){
 }
 function term(s,prior){
  if(/^(它|这个|这条经|这个穴位|上一个)$/.test(s))return prior
+ const sided=sidedTarget(s)
+ if(sided)return sided.id
  const hits=findNodes(s)
  return hits.length===1?hits[0].id:undefined
 }
@@ -44,7 +46,7 @@ export function answer(raw,prior){
  if(kind==='safety'||/怎么办|推荐|能否吃|针法|几毫升|帮我看病|治病/.test(q))return {notice:'这里仅供图谱探索，不能判断个人病情、推荐用药或指导针刺。'}
  if(kind==='distribution')return {notice:'中药归经是传统理论，不能据此判断药物在体内的实际分布。'}
  const fork=forkIntent(q)
- const clean=fork?'肺经':intent?intent.route.name:relationPhrase(q).replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
+ const clean=fork?'肺经':intent?intent.route.name:relationPhrase(simplifiedCommand(q)).replace(/^(请问|请|想了解|介绍一下|看看|展示|查看|讲讲|那|再说说)+/,'')
   .replace(/(之间|有什么|是什么|有哪些|有何|什么|的关系|关系|关联|联系|相连|如何连接|图谱|呢|吗|有关)/g,'').replace(/的$/,'')
  const selected=displaySubjects(raw)
  const parts=clean.split(/和|与|跟|到|→/)
@@ -70,9 +72,12 @@ export function answer(raw,prior){
   list=list.slice(0,5)
  }
  if(!list.length)return {notice:'图谱没有可展示的对应路径，不能由此推断医疗结论。'}
+ const targets=parts.map(t=>sidedTarget(t)).filter(t=>t&&(t.id===id||t.id===end))
+ const anchor=targets.length?{id:anchorOf(id,end),side:sideForNetwork(targets[0],id,end)}:undefined
+ if(targets.some(t=>sideAt(anchor,t.id)!==t.side))return {notice:'两个位置的侧别与这条路径不一致。请核对侧别，或只指定一个位置。'}
  const name=k=>nodes.get(k).name
  const text=list.map(e=>name(e.from)+' · '+e.relation+' · '+name(e.to))
- return {id,end,matched,list,text,fork,routeText:intent?.play?intent.route.summary:'',title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
+ return {id,end,matched,list,text,fork,...(anchor?{anchor}:{}),routeText:intent?.play?intent.route.summary:'',title:name(id)+(end?' 与 '+name(end):''),related:end?[end]:[...new Set(list.map(e=>opposite(e,id)))]}
 }
 
 // Resolve references before searching, then summarize only the returned edges.

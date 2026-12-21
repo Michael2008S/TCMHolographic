@@ -8,6 +8,11 @@ await preview(async({p,tap,wait,ask,shot})=>{
    await tap('#findOption0')
    await wait(650)
  }
+ await tap('#startAsk')
+ await ask('看看二尖瓣射血')
+ await tap('#playPlan')
+ assert.match(await p.innerText('#projectTitle'),/二尖瓣 · 射血/)
+ await tap('#projectStop')
  await find('二尖瓣射血')
  assert.match(await p.innerText('#projectTitle'),/二尖瓣 · 射血/)
  assert.equal(await p.innerText('#projectPause'),'继续')

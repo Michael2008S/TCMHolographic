@@ -3,12 +3,13 @@ import {wristPlan} from './wristShot.js'
 import {pointCourse,pointPlan} from './pointLessons.js'
 import {channelLesson,channelPlan,channelChoices} from './channelLessons.js'
 import {heldLesson} from './heldLesson.js'
-import {motionScript} from './frameShots.js'
+import {motionTerms} from './motionTerms.js'
+import {motionScript,frameShot} from './frameShots.js'
 import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
-import {sidedTarget,wristLines,spoken} from './navigation.js'
+import {sidedTarget,wristLines,spoken,blockedDemo} from './navigation.js'
 import {lessonRequest} from './lessonLanguage.js'
 
 // Generate shots solely from the same catalog on disk as the player. The
@@ -155,6 +156,16 @@ function clarify(request,state){
 }
 export function resolveLesson(raw,state,lang='zh-CN'){
  const request=lessonRequest(raw)
+ if(typeof raw==='string'&&raw.length<=120&&!blockedDemo(raw)&&!request?.linked){
+   const hit=motionTerms(request?.text||raw)[0]
+   const motion=frameShot(hit?.step)
+   if(motion?.study){
+     const total=request?.total||60
+     const {list}=heldLesson({text:'这一帧',total},{kind:'study',id:motion.study,focus:motion.focus,
+       solo:!!motion.solo,frame:motion.frame.id},lang)
+     return {steps:timed(list,Math.min(list.length,Math.floor(total/5)),total)}
+   }
+ }
  if(!request){
    // A short direct question may need the same disambiguation. Keep normal
    // graph lookups and navigation intact unless it is an ambiguous relation.
