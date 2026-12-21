@@ -1,3 +1,4 @@
+import {regionalLayers,segments} from './segments.js'
 import {bodyAlias} from './bodyAlias.js'
 import {stillMatches} from './accessibleViews.js'
 import {studyTerms,studyText} from './studyLanguages.js'
@@ -122,6 +123,11 @@ function guideEntries(sided,section){
      group:p.group,english:(side==='R'?'Right ':'Left ')+(wrist?'wrist':'ankle')+' · '+p.english}
  })
 }
+const regionalEntries=regionalLayers.flatMap(id=>segments(id).map((part,index)=>({
+ rank:1,section:'人体',kind:'tissue',key:id,index,title:part.label,english:part.english,
+ detail:'原位参照 · '+part.items.map(i=>i.source).join('、'),
+ names:[part.label,part.label.replace(/^[左右]/,''),part.english,...part.items.flatMap(i=>[i.source,i.fma])].map(clean)
+})))
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
  raw=bodyAlias(raw,true)
@@ -185,6 +191,9 @@ export function findEntries(raw,section='全部'){
    const chosen=entry.midline?'M':side==='右'?'R':side==='左'?'L':entry.limb==='foot'?'R':'L'
    const label=entry.kind==='point'||entry.limb?({L:'左侧',R:'右侧',M:'正中线'})[chosen]+' · ':''
    matches.push({rank,...entry,detail:label+entry.detail,side:chosen})
+ }
+ if(input&&['全部','人体'].includes(section)&&!matches.some(m=>m.kind==='study')){
+   for(const {names,...hit} of regionalEntries)if(names.includes(sided))matches.push(hit)
  }
  matches.sort((a,b)=>a.rank-b.rank)
  return {matches,blocked}

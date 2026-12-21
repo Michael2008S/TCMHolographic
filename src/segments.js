@@ -1,3 +1,4 @@
+import {tissueNames} from './tissueNames.js'
 import atlas from '../data/atlas.json' with {type:'json'}
 import base from '../data/anatomy.json' with {type:'json'}
 
@@ -33,7 +34,26 @@ const groups={
  colon:[['升结肠',/Ascending/],['横结肠',/Transverse/],['降结肠',/Descending/],['直肠',/^Rectum/],['结肠带',/^Taenia/],['回盲交界',/Ileocecal/]],
  lungs:[['右肺估算轮廓',/./],['左肺估算轮廓',/./]]
 }
+export const regionalLayers=['torso','upper','lower','forearm','calf','palm','sole','ocular','nerves','orbital','armFlow','legFlow']
+function regionalPieces(id){
+ const result=new Map()
+ for(const item of ranges(id)){
+   const name=item.name.toLowerCase(),base=name.replace(/\b(left|right) /g,'')
+   const side=/\bleft /.test(name)?'L':/\bright /.test(name)?'R':'M'
+   if(!Object.hasOwn(tissueNames,base))throw Error('未登记的部件 '+item.source)
+   const label=({L:'左',R:'右',M:''})[side]+tissueNames[base]
+   if(!result.has(name))result.set(name,{id,side,label,english:item.name,base,items:[]})
+   result.get(name).items.push(item)
+ }
+ return Array.from(result.values())
+}
+export function oppositePiece(pieces,index){
+ const part=pieces[index]
+ if(!part?.base||part.side==='M')return -1
+ return pieces.findIndex(p=>p.base===part.base&&p.side!==part.side)
+}
 export function segments(id){
+ if(regionalLayers.includes(id))return regionalPieces(id)
  if(!Object.hasOwn(groups,id))return []
  const result=groups[id].map(([label])=>({id,label,items:[]}))
  for(const item of ranges(id)){

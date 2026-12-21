@@ -379,10 +379,12 @@ function pickPart(i){
     return
   }
   p.solo=p.solo===i?-1:i
+  if(p.solo<0)delete p.context
   p.animate=p.solo<0
   repaintPlate()
 }
 function paintAnatomy(){
+  $('viewer').classList.toggle('sourcePlate',!!layers.plate?.pieces[layers.plate.solo]?.base)
   const {title,html}=anatomyPanel(layers)
   $('headline').textContent=layers.plate?.study?title:layers.plate?.pieces[layers.plate.solo]?.label||title;$('eyebrow').textContent='HUMAN ANATOMY'
   $('subline').innerHTML='<i></i>解剖参照　·　'+layers.selected.length+' 个图层'
@@ -442,6 +444,13 @@ function paintAnatomy(){
     for(const b of $('content').querySelectorAll('[data-detail]'))b.onclick=()=>pickPart(+b.dataset.detail)
     return
   }
+  for(const b of $('content').querySelectorAll('[data-inspect-layer]'))b.onclick=()=>{
+    layers.selected=[b.dataset.inspectLayer]
+    layers.xray=layers.slice=layers.networkLabels=null
+    layers.mix=false;layers.closeup=''
+    layers.plate=makePlate(layers.selected)
+    repaintPlate()
+  }
   if($('enterTube'))$('enterTube').onclick=()=>{
     guide.stop();tutor.interrupt();setPlaying(false)
     visual.passage.open(layers.selected.includes('arteries')?'aorta':'left')
@@ -455,6 +464,11 @@ function paintAnatomy(){
     $('closeViews').hidden=true
     $('content').querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>pickPart(+b.dataset.part))
     if($('allParts'))$('allParts').onclick=()=>pickPart(p.solo)
+    if($('inPlace')){
+      $('inPlace').onclick=()=>{p.context=!p.context;repaintPlate(false)}
+      $('anatomyPrev').onclick=()=>pickPart((p.solo+p.pieces.length-1)%p.pieces.length)
+      $('anatomyNext').onclick=()=>pickPart((p.solo+1)%p.pieces.length)
+    }
     const range=$('partSpread')
     if(range){
       const move=(n,animate)=>{
@@ -796,6 +810,7 @@ function seek(value,align=false){
   }else $('motionName').textContent=card.action==='route'?'循行演示':'气机示意'
 }
 function go(key,idx=null,s='L',q='',frame=true){
+  $('viewer').classList.remove('sourcePlate')
   networkReturn=layers.networkLabels=null
   if(!directing&&showcase.active)showcase.stop()
   layers.extra=null;layers.forkHands=false;layers.fork=false;layers.forkTime=null
@@ -1130,6 +1145,7 @@ const conversation=sceneConversation({
     }else if(action.type==='component'){
       dissect([action.id])
       layers.plate=makePlate([action.id],action.solo,0)
+      if(action.context)layers.plate.context=true
       repaintPlate()
     }else if(action.type==='parts'){
       dissect(action.ids,'',action.side)
@@ -1706,6 +1722,12 @@ setupFinder({
    }
    layers.xray=null
    switch(kind){
+     case 'tissue':{
+       dissect([key])
+       layers.plate=makePlate([key],index,0)
+       layers.plate.context=true
+       return repaintPlate()
+     }
      case 'study':return still?displayShared(still,true):openStudy(key,side,index)
      case 'organ':return dissect([key],'',side)
      case 'region':return dissect(selected(sys),key,side)
@@ -1765,7 +1787,7 @@ function captureBody(manual){
   if(sandbox.active)return {...common,kind:'lab',lab:sandbox.snapshot()}
   if(card.action==='anatomy'){
     const {selected,closeup='',closeSide='L',mix,slice,plate}=layers
-    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0,...(plate.family?{family:true}:{}),...(plate.unframed?{unframed:true}:{})}:plate?{solo:plate.solo,spread:plate.spread}:null
+    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0,...(plate.family?{family:true}:{}),...(plate.unframed?{unframed:true}:{})}:plate?{solo:plate.solo,spread:plate.spread,...(plate.context?{context:true}:{})}:null
     return {...common,kind:'anatomy',topic:walks.almanac.snapshot(),anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
   }
   if(card.action==='all'){
@@ -1801,7 +1823,7 @@ function restoreVisit(s,fromConversation=false){
         layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo,plate.family)
         if(plate.unframed)layers.plate.unframed=true
       }
-      else if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}
+      else if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),context:plate.context,animate:false}
       break
     }
     case 'lab':sandbox.restore(s.lab);break

@@ -173,7 +173,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
     const margin=study?clamp(1-154/h,.43,.73):theater?Math.max(.48,Math.min(.83,1-144/h)):exploded?(mobile?(studyCycle?.49:.53):Math.min(.69,1-204/h)):mode==='all'?(mobile?.74:.86):mobile?.625:Math.min(.74,1-194/h)
     const wings=mode==='all'&&document.body.classList.contains('home')&&w>=1160&&h>=620
-    const close=exploded&&layers.plate?.study
+    const close=exploded&&(layers.plate?.study||layers.plate?.pieces[layers.plate.solo]?.base)
     const z=Math.min((cam.right-cam.left)*(wings?.438:exploded?.73:.84)/Math.max(close?.014:.1,size.x),(cam.top-cam.bottom)*margin/Math.max(close?.018:.12,size.y))
     target.y+=(study?-Math.min(.08,30/h):theater?-.012:exploded?(mobile?.078:.035):mobile?(mode==='route'?-.01:.025):['all','anatomy'].includes(mode)?0:-.041)*(cam.top-cam.bottom)/z
     fly(target,z)
@@ -449,7 +449,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     }
     for(const [key,group] of Object.entries(bands))group.visible=key===active
     mode=kind;layers=options;routeHand=side
-    control.maxZoom=kind==='anatomy'&&options.plate?.study?studyZoom:13
+    control.maxZoom=kind==='anatomy'&&(options.plate?.study||options.plate?.pieces[options.plate.solo]?.base)?studyZoom:13
     if(cam.zoom>control.maxZoom){cam.zoom=control.maxZoom;cam.updateProjectionMatrix()}
     routeMat.transparent=true;routeMat.opacity=1;haloMat.opacity=.14
     for(const mat of [routeMat,...Object.values(traces).map(t=>t.mat)]){

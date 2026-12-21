@@ -154,7 +154,16 @@ export function disassembly(scene,parts){
    }
    if(state.study)return inspect(state)
    const solo=row.children[state.solo]
-   for(const mesh of row.children)mesh.visible=!solo||solo===mesh
+   const contextual=solo&&state.context&&state.pieces[state.solo].base
+   for(const [i,mesh] of row.children.entries()){
+     const active=mesh===solo,reference=contextual&&!active
+     mesh.visible=!!(!solo||active||reference)
+     if(!state.pieces[i].base)continue
+     mesh.renderOrder=active?5:1
+     mesh.material.depthWrite=!reference
+     mesh.material.uniforms.alpha.value=reference?.15:1
+     mesh.material.uniforms.tint.value.set(contextual?(active?'#ffd27a':'#86d1d4'):swatches[i%swatches.length]).convertLinearToSRGB()
+   }
    const goal=solo?0:state.spread/100
    const from=first?0:row.userData.fraction
    tween=null

@@ -13,7 +13,7 @@ import {readings} from './readings.js'
 import {lessons} from './cases.js'
 import {moment,minuteText} from './hours.js'
 import {studies,studyPieces,studySide,studyZoom} from './detailAtlas.js'
-import {segments} from './segments.js'
+import {segments,regionalLayers} from './segments.js'
 import {checkedLocalPlan,shotKey} from './shotOptions.js'
 import {title} from './storyboard.js'
 
@@ -66,6 +66,10 @@ function anatomyOf(s){
  const count=plate&&selected.length===1?segments(selected[0]).length:selected.length
  const parts=plate==null?null:{solo:integer(plate.solo,-1,count-1),spread:integer(plate.spread,0,100)}
  if(parts)requireValue(count>1)
+ if(plate?.context!=null){
+   requireValue(bool(plate.context)&&selected.length===1&&segments(selected[0])[plate.solo]?.base)
+   parts.context=true
+ }
  return {selected,closeup,closeSide,mix:bool(s.mix),slice:cut,plate:parts}
 }
 function planOf(s){
@@ -99,7 +103,8 @@ export function cleanVisit(s){
 }
 function cleanBody(s){
  const {camera:c,pose:p,kind}=s
- const detail=kind==='anatomy'&&s.anatomy?.plate?.study||kind==='projection'&&['solo','detail','frame'].includes(s.plan?.steps?.[s.plan.index]?.kind)
+ const a=s.anatomy
+ const detail=kind==='anatomy'&&(a?.plate?.study||a?.plate?.solo>=0&&a.selected?.length===1&&regionalLayers.includes(a.selected[0]))||kind==='projection'&&['solo','detail','frame'].includes(s.plan?.steps?.[s.plan.index]?.kind)
  requireValue(validView(c,detail?studyZoom:13))
  const camera={eye:[...c.eye],target:[...c.target],zoom:c.zoom}
  const pose={breathing:bool(p.breathing),beating:bool(p.beating),rate:member(p.rate,[.5,1]),time:number(p.time,0,1e9)}
@@ -149,6 +154,8 @@ export function visitKey(s){
      const {plate,closeSide}=s.anatomy
      return 'study:'+plate.study+studySide(plate.study,closeSide)+':'+plate.focus+(plate.family?':group':'')
    }
+   if(s.anatomy.plate?.solo>=0&&s.anatomy.selected.length===1&&segments(s.anatomy.selected[0])[s.anatomy.plate.solo]?.base)
+     return 'piece:'+s.anatomy.selected[0]+':'+s.anatomy.plate.solo
    return 'anatomy:'+s.anatomy.selected.join('/')+':'+s.anatomy.closeup+limbSide(s.anatomy)
    case 'projection':return 'plan:'+s.plan.steps.map(shotKey).join('/')
    case 'reading':return 'reading:'+s.reading.key
@@ -200,7 +207,7 @@ export function describe(s,entries){
      }
      const part=plate?.solo>=0?(selected.length===1?segments(selected[0])[plate.solo].label:entries[selected[plate.solo]].label):''
      const label=selected.slice(0,2).map(k=>entries[k].label).join('、')+(selected.length>2?'等 '+selected.length+' 层':'')
-     return [plate?'拆解':slice?'剖面':'部位',limbSide(s.anatomy)+(part||label),slice?slice.depth+'%':plate?'展开 '+plate.spread+'%':'']
+     return [plate?'拆解':slice?'剖面':'部位',limbSide(s.anatomy)+(part||label),slice?slice.depth+'%':plate?.solo>=0?(plate.context?'原位参照':'单独观察'):plate?'展开 '+plate.spread+'%':'']
    }
    case 'projection':{
      const {steps,index,t}=s.plan

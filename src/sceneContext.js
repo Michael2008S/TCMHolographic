@@ -12,7 +12,7 @@ import {resolveLesson} from './lecture.js'
 import {clueIntent,clueReply} from './visibleClues.js'
 import {topicAt} from './publicScene.js'
 import {studyPieces,studySide} from './detailAtlas.js'
-import {segments} from './segments.js'
+import {segments,oppositePiece} from './segments.js'
 import {spatialAnswer,spatialIntent} from './spatialWords.js'
 import {blockedDemo,spoken,sidedTarget} from './navigation.js'
 import {catalog} from './structures.js'
@@ -253,7 +253,12 @@ export function sceneReply(intent,s,spatial,anchor,previous){
  }
  if(plate){
    const part=plate.solo>=0?(ids.length===1?segments(ids[0])[plate.solo]:entries.get(ids[plate.solo])):null
-   if(intent.op==='describe')return say(part?'正在单独观察'+part.label+'。':'当前是结构拆解，展开 '+plate.spread+'%。',anatomySource)
+   if(intent.op==='describe')return say(part?(plate.context?'金色为选中部件，半透明为原位参照。正在观察':'正在单独观察')+part.label+'。':'当前是结构拆解，展开 '+plate.spread+'%。',anatomySource)
+   if(part?.base&&intent.op==='swap'){
+     const other=oppositePiece(segments(part.id),plate.solo)
+     if(other<0)return say('这项结构没有单列对侧。',anatomySource)
+     return say('已切换到'+segments(part.id)[other].label+'。',anatomySource,['回到刚才'],{type:'component',id:part.id,solo:other,context:!!plate.context})
+   }
    if(part&&['direction','near'].includes(intent.op)){
      return spatialAnswer({intent,state:s,name:part.label,subject:part.id,query:spatial})
    }
