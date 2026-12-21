@@ -1679,7 +1679,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1691,7 +1691,7 @@ setupFinder({
      case 'life':return walks.almanac.life(key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)
-     case 'frame':return displayShared({kind:'shot',steps:[{kind,id:key,seconds:10}],index:0,t:.5},true)
+     case 'frame':return lesson?pocket.explain(lesson):displayShared({kind:'shot',steps:[{kind,id:key,seconds:10}],index:0,t:.5},true)
      case 'fork':{
        const theme=themes.find(t=>t.id===key)
        const steps=side?theme.steps.map(step=>({...step,side})):theme.steps

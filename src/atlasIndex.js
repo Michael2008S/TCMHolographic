@@ -2,7 +2,7 @@ import {studyTerms,studyText} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
 import {finderPair} from './finderPair.js'
 import {pointCodeQuery} from './navigation.js'
-import {motionTerms,wristAlias} from './motionTerms.js'
+import {motionMatches,wristAlias} from './motionTerms.js'
 import {detailTarget} from './detailShots.js'
 import {structureNames,channelName,regionNames,searchText} from './atlasNames.js'
 import {studyPieces} from './detailAtlas.js'
@@ -134,9 +134,12 @@ export function findEntries(raw,section='全部'){
  if(pair)return {matches,blocked,...pair}
  if(input)matches.push(...guideEntries(sided,section))
  if(input&&['全部','漫游','人体'].includes(section)){
-   for(const {step,label,english} of motionTerms(String(raw).slice(0,80))){
+   const report={}
+   const frames=motionMatches(String(raw),report)
+   if(report.issue)return {matches:[],blocked,...report}
+   for(const {step,label,english,lesson,total} of frames){
      if(section==='人体'&&step.id.startsWith('qi.'))continue
-     matches.push({rank:-1,section:section==='人体'?section:'漫游',kind:'frame',key:step.id,title:label,english,detail:'动作定格 · 暂停打开'})
+     matches.push({rank:-1,section:section==='人体'?section:'漫游',kind:'frame',key:step.id,title:label,english,...(lesson?{lesson,total}:{}),detail:lesson?'选择后讲解 · '+total+' 秒':'动作定格 · 暂停打开'})
    }
  }
  for(const {entry,names,context} of items){

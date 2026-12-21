@@ -1,4 +1,5 @@
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
+import {resolveLesson} from './lecture.js'
 import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
 import {creatorChoice} from './creatorClip.js'
@@ -56,6 +57,7 @@ export function setupCreator({dialog,play,extensions}){
     <p>选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。</p>
     <div class="makerRow"><input id="workPrompt" autocomplete="off" aria-label="编排提示" placeholder="用一分钟讲解心脏" maxlength="120"><button id="workGenerate">生成初稿</button></div>
     <div id="workStatus" role="status"></div>
+    <div id="workOptions" class="makerTools" hidden></div>
     <div id="workFields">
      <label>作品名称<input id="workTitle" maxlength="50" required></label><label>编排署名<input id="workAuthor" maxlength="70" required></label>
      <label>资料说明<input id="workSource" maxlength="210" required></label><label>编排许可<select id="workLicense"></select></label>
@@ -110,7 +112,17 @@ export function setupCreator({dialog,play,extensions}){
      if(!list.length)select.add(new Option(say('无匹配镜头','No matching shots'),''))
      $('workAdd').disabled=!list.length||draft.data.scenes.length>=6
    }
+   const suggestions=$('workOptions')
+   function clearSuggestions(){
+     suggestions.hidden=true
+     suggestions.replaceChildren()
+   }
+   $('workPrompt').oninput=()=>{
+     clearSuggestions()
+     $('workStatus').textContent=''
+   }
    function changed(edit){
+     clearSuggestions()
      history.record(draft,edit)
      $('workAppend').disabled=draft.data.scenes.length>=6
      $('workUndo').disabled=!history.canUndo
@@ -196,9 +208,19 @@ export function setupCreator({dialog,play,extensions}){
      draw()
      $('workScenes').lastChild.scrollIntoView({block:'nearest'})
    }
-   $('workGenerate').onclick=guarded(()=>{
-     const text=$('workPrompt').value.trim()
-     const list=storyboard(sceneWords(text)?.cn||text)
+   function generate(text){
+     clearSuggestions()
+     const local=sceneWords(text)?.cn||text
+     const {steps,clarification}=resolveLesson(local,undefined,activeLanguage())
+     if(clarification){
+       for(const {label,query} of clarification.choices){
+         button(suggestions,label,'choose',guarded(()=>generate(query)))
+       }
+       suggestions.hidden=!suggestions.childElementCount
+       message(clarification.text,suggestions.hidden)
+       return
+     }
+     const list=steps.length?steps:storyboard(local)
      if(!list.length)throw Error('未匹配内置镜头。试试「用一分钟讲解肺经」。')
      const items=list.map(fromStep)
      storySteps({data:{scenes:items}})
@@ -207,7 +229,8 @@ export function setupCreator({dialog,play,extensions}){
      $('workPrompt').value=''
      load()
      message('已替换当前分镜，导出前请核对镜头与出处。')
-   })
+   }
+   $('workGenerate').onclick=guarded(()=>generate($('workPrompt').value.trim()))
    $('workPlay').onclick=guarded(()=>{
      validatePack(draft)
      $('dialog').close()

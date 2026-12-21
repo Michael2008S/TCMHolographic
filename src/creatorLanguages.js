@@ -1,4 +1,4 @@
-import {motionTerms,wristAlias} from './motionTerms.js'
+import {motionMatches,wristAlias} from './motionTerms.js'
 import {traditionalText} from './chineseScript.js'
 import {activeLanguage} from './studyLanguages.js'
 import {displayShot,title} from './storyboard.js'
@@ -16,7 +16,7 @@ export function creatorIndex(){
  })
 }
 export function creatorChoices(text){
- const motion=motionTerms(text)
+ const motion=motionMatches(text)
  if(motion.length)return creatorIndex().filter(s=>s.step.kind==='frame'&&motion.some(m=>m.step.id===s.step.id))
  const wrist=wristAlias(text)
  if(wrist)return creatorIndex().filter(s=>s.step.kind==='fork'&&(!wrist.side||wrist.side===s.step.side))

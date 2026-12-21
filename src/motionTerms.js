@@ -2,7 +2,8 @@ import {frameShot,frameShots,soloFrames} from './frameShots.js'
 import {displayShot} from './storyboard.js'
 import {normalize} from './knowledge.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
-import {wristLines} from './navigation.js'
+import {wristLines,blockedDemo} from './navigation.js'
+import {lessonRequest} from './lessonLanguage.js'
 
 // Index names only. No splitting arbitrary text into anatomical instructions.
 const phases={
@@ -66,9 +67,31 @@ export function motionChoice(text,total,lang,requested=false){
    return name===part
  })
  const tr=(cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
- return {text:list.length?tr('请确认要讲解的部件和阶段。','Choose the part and phase to explain.'):
+ const mismatch=!!selected&&list.some(({entry})=>entry.frame.id!==selected)
+ return {mismatch,text:mismatch?tr('没有这个部件与阶段的组合。请确认是否改看下列已有阶段。','This combination is unavailable. Choose a different phase to continue.'):
+   list.length?tr('请确认要讲解的部件和阶段。','Choose the part and phase to explain.'):
    tr('没有这个部件与阶段的组合，请核对名称和阶段。','This part and phase are unavailable together. Check the requested combination.'),
-   choices:list.map(({entry,step})=>({label:tr(entry.label,displayShot(step,'en').title),query:'用'+total+'秒讲解'+entry.label}))}
+   choices:list.map(({entry,step})=>({step,label:tr(entry.label,displayShot(step,'en').title),query:'用'+total+'秒讲解'+entry.label}))}
+}
+// Search and the creator offer the exact same catalogue candidates as
+// the lesson chooser. Only an explicit lesson carries a timed action.
+export function motionMatches(raw,report){
+ if(typeof raw!=='string'||raw.length>120||/[<>\x00-\x1f]/.test(raw)||blockedDemo(raw))return []
+ const request=lessonRequest(raw)
+ if(request?.linked)return []
+ const text=request?.text||raw
+ const entries=motionTerms(text)
+ if(entries.length&&!request)return entries
+ const total=request?.total||60
+ const question=entries.length?null:motionChoice(text,total,'zh-CN',!!request)
+ if(question&&(question.mismatch||!question.choices.length)){
+   if(report)report.issue='没有这个部件与阶段的组合，请核对名称和阶段。'
+   return []
+ }
+ const candidates=entries.length?entries:question?.choices
+ return (candidates||[]).map(({step,label})=>({
+   step,label,english:displayShot(step,'en').title,...(request?{lesson:'用'+total+'秒讲解'+label,total}:{})
+ }))
 }
 export function wristAlias(text){
  const word=simplifiedCommand(normalize(text))
