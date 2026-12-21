@@ -1,5 +1,6 @@
 import {simplifiedCommand,traditionalText} from './chineseScript.js'
 import {activeLanguage,studyText,studyTerms} from './studyLanguages.js'
+import {motionTerms} from './motionTerms.js'
 import {englishRelation} from './relationCommands.js'
 import {structureNames,channelName} from './atlasNames.js'
 import {catalog} from './structures.js'
@@ -54,7 +55,7 @@ function englishCommand(q){
  const plan=q.match(/^explain (?:the )?(.+?)(?: in (one minute|1 minute|\d{2,3} seconds))?$/)
  if(plan){
    const subject=plan[1]
-   let name=lectures.get(subject)||names.get(subject)||englishRelation(subject)
+   let name=lectures.get(subject)||names.get(subject)||englishRelation(subject)||motionTerms(subject)[0]?.label
    const cycle=subject.match(/^(.+) (motion|movement|opening and closing)$/)
    if(cycle){
      const part=names.get(cycle[1])

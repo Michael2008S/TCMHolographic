@@ -6,7 +6,7 @@ import {topicTitle,topicCues,timeFor} from './topicShots.js'
 import {catalog} from './structures.js'
 import {detailFor,detailCues} from './detailShots.js'
 import {relationFor,relationCues} from './relationShots.js'
-import {lecturePlan} from './lecture.js'
+import {resolveLesson} from './lecture.js'
 import {channels,routeSide} from './routes.js'
 import {nodes} from './graph.js'
 import {displayText,blockedDemo,routeIntent,displaySubjects,forkIntent,wristLines,spoken} from './navigation.js'
@@ -49,8 +49,9 @@ export function title(step){
 export function storyboard(raw,context){
  const q=displayText(raw)
  if(!q)return []
- const lecture=lecturePlan(raw)
+ const {steps:lecture,clarification}=resolveLesson(raw)
  if(lecture.length)return lecture
+ if(clarification)return []
  if(blockedDemo(raw))return []
  if(/(?:关系|关联|联系)(?:的?(?:讲解|导览|短课))?$/.test(q))return []
  if(/^(?:用)?(?:\d+|[半一二两三])(?:秒|分钟)|(?:生成|编排|制作).*(?:讲解|解说|短课)/.test(q))return []
