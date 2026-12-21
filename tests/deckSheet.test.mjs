@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {deckSheet} from '../src/deckSheet.js'
-import {allViews,deckHash} from '../src/deckLink.js'
+import {deckMode,publicDestination} from '../src/receiverPolicy.js'
+import {allViews,deckHash,deckTargets} from '../src/deckLink.js'
 import {publicAtlas} from '../src/shareLink.js'
 const png='data:image/png;base64,AQID'
 test('图文对照按原顺序导出静态页，带完整地址、模型来源及单幅兼容入口',()=>{
@@ -12,7 +13,9 @@ test('图文对照按原顺序导出静态页，带完整地址、模型来源�
      const urls=[]
      const html=deckSheet(deck,deck.views.map(()=>png),mode,lang,url=>{urls.push(url);return png})
      assert.equal(urls.length,deck.views.length+1)
-     assert.equal(urls.at(-1),publicAtlas+deckHash(deck))
+     const option=mode==='here'?deckMode(publicDestination()):mode
+     assert.equal(urls.at(-1),deckTargets(deck,option)[0].url)
+     if(option!=='group')assert(!html.includes('href="'+publicAtlas+deckHash(deck)+'"'))
      assert(urls.every(u=>u.startsWith(publicAtlas+'#scene/')))
      assert.equal(html.split('<article>').length-1,deck.views.length)
      assert.equal(html.split('class="photo"').length-1,deck.views.length)

@@ -1,3 +1,4 @@
+import {deckMode,publicDestination} from './receiverPolicy.js'
 import {checkedDeck} from './viewDeck.js'
 import {deckHash,deckTargets} from './deckLink.js'
 import {publicAtlas,parseScene} from './shareLink.js'
@@ -20,16 +21,19 @@ main{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fit,minmax(min
 .photo{width:100%;display:block;border-radius:10px;background:#10242c}aside{display:flex;gap:12px;align-items:center;font-size:14px}.qr{width:clamp(112px,23vw,148px);image-rendering:pixelated}aside div{min-width:0}b{color:#975015}details,footer{font-size:14px}summary{padding:9px 0;cursor:pointer}footer{border-top:1px solid #719e94;padding-top:.65em}
 @media(max-width:500px){header{display:block}header .qr{width:154px}aside .qr{width:118px}}
 @media print{@page{size:A4;margin:10mm}body{padding:0;background:white;font-size:9pt}h1{font-size:18pt}h2{font-size:12pt}main{grid-template-columns:1fr 1fr;gap:3mm 6mm;margin:3mm 0}article{padding-top:1mm}.photo{width:auto;max-width:100%;height:45mm;margin:auto}.qr,aside .qr{width:25mm}aside,code,details,footer{font-size:8pt}p{margin:1mm 0}h1,h2{margin:1mm 0}header,aside{gap:2mm}aside p{margin:0}footer{padding-top:2mm}summary{padding:0}details:not([open]){display:none}}`
-export function deckSheet(input,images,mode='group',lang=activeLanguage(),make=png){
+export function deckSheet(input,images,mode=deckMode(publicDestination()),lang=activeLanguage(),make=png,index=0){
  const deck=checkedDeck(input)
  if(!['zh-CN','zh-Hant','en'].includes(lang)||images.length!==deck.views.length)throw Error('对照不完整')
  const t=(cn,en)=>makerText(cn,en,lang)
  const title=label=>label.split(' · ').map(s=>s==='单看'?t('单看','Isolated'):studyText(s,lang)).join(' · ')
  const hash=deckHash(deck)
- const link=publicAtlas+hash
+ if(mode==='here')mode=deckMode(publicDestination())
  // Rebuild only fixed, public links. A custom site or a file path must not
  // leak into the downloaded page even if the sender chose it in the dialog.
- const targets=deckTargets(deck,['group','here'].includes(mode)?'exact':mode)
+ const targets=deckTargets(deck,mode==='group'?'exact':mode)
+ const group=mode==='group'
+ const link=group?publicAtlas+hash:targets[index].url
+ const linkTitle=group?t('整组链接','Group link'):t('单幅链接','View link')+' '+(index+1)+' / '+targets.length
  const views=deck.views.map(studyView)
  const needsZa=views.some(v=>zaPart(v.part)||v.scene.id==='wrist'&&!v.scene.solo)
  const main=views.find(v=>v.hash===deck.origin)
@@ -57,7 +61,7 @@ export function deckSheet(input,images,mode='group',lang=activeLanguage(),make=p
  return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">'+
   `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`+
   '<title>'+heading+'</title><style>'+css+'</style></head><body><header><div><small>'+intro+'</small><h1>'+heading+' · '+escape(title(main.part.label))+'</h1><p>'+explainer+'</p>'+
-  '<p>'+anchor(link,t('整组链接','Group link'))+'　'+codeTip+'</p><code>'+escape(hash)+'</code></div>'+image(make(link),t('整组二维码','Group QR'),'qr')+'</header>'+
+  '<p>'+anchor(link,linkTitle)+'　'+codeTip+'</p><code>'+escape(hash)+'</code></div>'+image(make(link),group?t('整组二维码','Group QR'):t('单幅二维码','View QR'),'qr')+'</header>'+
   ((note||warn)?'<p class="notice">'+note+' <b>'+warn+'</b></p>':'')+'<main>'+sections+'</main><footer><b>'+t('教学示意 · 模型、位置与形变待复核','Illustrative only · models, positions and deformation pending review')+'</b><p>'+
   t('离线可看图文。外部资料及在线图谱需联网。','Read offline. Sources and the online atlas require a connection.')+
   '</p><p>'+anchor('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-7.html','BodyParts3D')+' © The Database Center for Life Science · '+anchor('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+

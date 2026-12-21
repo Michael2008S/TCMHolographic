@@ -4,6 +4,7 @@ import {preview} from './preview.mjs'
 import {decode} from './endpointReceiver.mjs'
 import {deckHash,parseDeck,allViews,deckTargets} from '../src/deckLink.js'
 import {viewDeckKey} from '../src/viewDeck.js'
+import {deckMode,publicDestination} from '../src/receiverPolicy.js'
 import {publicAtlas} from '../src/shareLink.js'
 
 const origin='#scene/1/study/cardiac/L/4/1~hold.eject'
@@ -26,6 +27,15 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await wait(380)
  await share();await tap('#compareStudy');await tap('#compareAll')
  const url=async()=>p.inputValue('#groupURL')
+ const recommended=deckMode(publicDestination())
+ assert.equal(await p.inputValue('#groupMode'),recommended)
+ assert.equal(await url(),deckTargets(all,recommended)[0].url)
+ assert.equal(await decode(p.locator('#groupQR')),await url())
+ await tap('#groupCopy')
+ assert.equal(await p.evaluate(()=>window.testCopy),await url())
+ await tap('#groupSend')
+ assert.equal(await p.evaluate(()=>window.testShare),await url())
+ await p.selectOption('#groupMode','group')
  assert.deepEqual(parseDeck(new URL(await url()).hash),all)
  await tap('#groupEdit')
  assert.equal(await p.locator('#deckEdit article').count(),4)
@@ -33,6 +43,8 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('#deckEdit article:nth-child(4) button:has-text("上移")')
  await tap('#deckShare')
  await fit()
+ assert.equal(await url(),deckTargets(order,recommended)[0].url)
+ await p.selectOption('#groupMode','group')
  assert.equal(await url(),publicAtlas+hash)
  assert.equal(await decode(p.locator('#groupQR')),await url())
  assert.match(await p.innerText('#groupScope'),/4.12/)
@@ -63,6 +75,8 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await share()
  assert.equal(await p.inputValue('#exactScene'),origin)
  await tap('#shareGroup')
+ assert.equal(await url(),deckTargets(order,recommended)[0].url)
+ await p.selectOption('#groupMode','group')
  assert.equal(await url(),publicAtlas+hash)
  await tap('#close')
  await share()
@@ -98,5 +112,6 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  assert.deepEqual(received,[])
 },{phone,...(phone?{viewport:{width:320,height:660}}:{}),init:()=>{
  localStorage.setItem('guanluo.creator.v1','PRIVATE')
+ Object.defineProperty(navigator,'share',{value:async data=>{window.testShare=data.url}})
  Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>{window.testCopy=s}}})
 }})

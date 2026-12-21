@@ -1,3 +1,4 @@
+import {deckMode} from './receiverPolicy.js'
 import {checkedDeck,deckChoices} from './viewDeck.js'
 import {publicAtlas,readSharedText,shareBase,parseScene} from './shareLink.js'
 import {shareTarget,receiverPolicy} from './shareTarget.js'
@@ -59,7 +60,7 @@ export function readPublicInput(text){
  const deck=parseDeck(hash)
  return deck?{kind:'deck',deck}:null
 }
-export const receivesDeck=r=>!!r&&(r.major>4||r.major===4&&r.minor>=12)
+export const receivesDeck=receiver=>deckMode({receiver})==='group'
 export function deckTargets(input,mode='group',here=''){
  const deck=checkedDeck(input)
  if(mode==='group'||mode==='here'){

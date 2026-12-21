@@ -3,7 +3,8 @@ import {allViews,deckHash,deckTargets} from '../src/deckLink.js'
 import {deckFile} from '../src/viewDeck.js'
 import {components} from '../src/detailProgress.js'
 import {sceneHash,phases,studyView} from '../src/studyViews.js'
-import {parseScene} from '../src/shareLink.js'
+import {publicDestination,deckMode} from '../src/receiverPolicy.js'
+import {publicAtlas,parseScene} from '../src/shareLink.js'
 import {supports} from './compatCatalog.mjs'
 
 const groups=[],targets=new Map()
@@ -16,6 +17,8 @@ const modeOf=version=>supports(version,'4.0')?'exact':supports(version,'3.9')||v
 const signature=s=>[s.kind,s.id,s.side,s.focus,s.solo,s.frame,s.ids,s.closeup]
 export function deckCatalogue(version,parse,importFile){
  const mode=modeOf(version)
+ const recommended=deckMode(publicDestination(publicAtlas,version))
+ assert.equal(recommended,supports(version,'4.12')?'group':mode,version)
  if(!targets.has(mode))targets.set(mode,groups.map(g=>deckTargets(g,mode).find(t=>t.original===g.origin)))
  let reduced=0
  for(const target of targets.get(mode)){

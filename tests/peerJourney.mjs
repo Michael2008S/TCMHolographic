@@ -137,6 +137,8 @@ try{
  await a.waitForSelector('#studyLabel')
  await a.waitForTimeout(800)
  await share(a);await a.tap('#compareStudy');await a.tap('#compareAll')
+ // This exercise has a known 4.12+ peer. Ask for a full set explicitly.
+ await a.selectOption('#groupMode','group')
  const address=await decode(a.locator('#groupQR'))
  assert.equal(address,await a.inputValue('#groupURL'))
  const code=await a.inputValue('#groupCode textarea')

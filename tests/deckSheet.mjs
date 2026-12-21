@@ -17,11 +17,13 @@ await preview(async({p,tap,wait,shot})=>{
  for(const id of ['cardiac/L/4/1~hold.eject','wrist/R/54/1','pulmonary/L/25/0~hold.inhale','ankle/R/1/0','cage/L/0/0~hold.inhale']){
    const deck=allViews('#scene/1/study/'+id)
    const group=id.split('/')[0]
-   const mode=group==='cardiac'?'legacy':'group'
+   const mode=group==='cardiac'?'legacy':group==='wrist'?'exact':'group'
    const hash=deckHash(deck)
    await p.evaluate(h=>location.hash=h,hash)
    await tap('#groupSender summary')
-   if(mode!=='group')await p.selectOption('#groupMode',mode)
+   await p.selectOption('#groupMode',mode)
+   if(mode==='exact')await tap('[data-link-view="1"]')
+   const picked=await p.inputValue('#groupURL')
    const pending=p.waitForEvent('download',{timeout:35000})
    await tap('#groupSheet')
    const file=await pending
@@ -51,7 +53,9 @@ await preview(async({p,tap,wait,shot})=>{
    assert(list.every(o=>o.width===640&&o.height===480&&o.pixels>100&&o.gold>=10))
    const unique=await photos.evaluateAll(images=>new Set(images.map(i=>i.src)).size)
    assert(unique>=2,'所有视图在导出时都变成了同一幅 '+group)
-   assert.equal(await decode(sheet.locator('header .qr')),publicAtlas+hash)
+   assert.equal(await decode(sheet.locator('header .qr')),picked)
+   if(mode==='group')assert.equal(picked,publicAtlas+hash)
+   else assert(!html.includes('href="'+publicAtlas+hash+'"'))
    const expected=deckTargets(deck,mode==='group'?'exact':mode)
    assert.deepEqual(await sheet.locator('article aside a').evaluateAll(a=>a.map(t=>t.href)),expected.map(t=>t.url))
    if(group==='cardiac')for(const [i,target] of expected.entries())assert.equal(await decode(sheet.locator('article .qr').nth(i)),target.url)
