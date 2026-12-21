@@ -56,6 +56,7 @@ export function culturePanel(index,lang=timeLang()){
    <button id="peerJump"></button>
   </details>
   <p>${t.question}</p>
+  <button id="askSeason" data-culture="season">${say('问这一季','Ask about this season')}</button>
   <a href="${seasonSource}" target="_blank" rel="noreferrer">${say('《素问》卷一 · 整理稿 ↗','Suwen, vol. 1 · Transcription ↗')}</a>
   <small>${say('白话和景物由观络编写，待复核。身体观察另选主题，不能据此推断脏腑变化。','Interpretations and scenery are editorial and await review. The separate model activity cannot predict changes in organs.')}</small>
  </section>`

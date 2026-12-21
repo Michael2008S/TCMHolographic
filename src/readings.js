@@ -92,7 +92,7 @@ export function createReader({show,go,showPoint,clip,openLinks}){
    panel.innerHTML=`<small>${w('灵枢 · 经脉第十','Lingshu · Jingmai 10')}${base?w(' · 补读',' · Extra'):''}　${ordinal+1} / ${group}</small>
    <h3>${choice.line}</h3><div id="readingModes">${actions.map(([k,s])=>`<button data-reading="${k}">${s}</button>`).join('')}</div>
    <section id="readingText"></section>${sourceCard(item)}
-   <div><button id="allVerses">${w("原文目录","Contents")}</button><button id="nextVerse">${w("下一句 →","Next →")}</button><button id="endReading">${w("收起","Close")}</button></div>`
+   <div><button id="askVerse" data-culture="plain">${w("问这句","Ask about this line")}</button><button id="allVerses">${w("原文目录","Contents")}</button><button id="nextVerse">${w("下一句 →","Next →")}</button><button id="endReading">${w("收起","Close")}</button></div>`
    for(const b of panel.querySelectorAll('[data-reading]'))b.onclick=()=>switchView(b.dataset.reading)
    if(openLinks){
      const jump=document.createElement('button')

@@ -286,6 +286,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      note.textContent=reply.source
      box.append(note)
      if(reply.reference)appendReference(box,reply.reference)
+     for(const ref of reply.references||[])appendReference(box,ref,reply.language)
      if(reply.shot)appendShotProof(box,reply.shot)
    }
    const row=document.createElement('div')

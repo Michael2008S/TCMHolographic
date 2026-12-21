@@ -16,6 +16,7 @@ export function drawSceneAnswer(box,reply,ask,close){
  add('p',reply.text).className='pocketReply'+(reply.comparison?' motionCompare':'')
  if(reply.source)add('small',reply.source)
  if(reply.reference)appendReference(box,reply.reference)
+ for(const ref of reply.references||[])appendReference(box,ref,reply.language)
  if(reply.shot)appendShotProof(box,reply.shot)
  for(const text of reply.prompts||[])add('button',text,()=>ask(text))
 }

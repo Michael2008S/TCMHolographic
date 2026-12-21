@@ -52,6 +52,7 @@ function verseCard(id){
   <blockquote lang="zh-Hant">${item.line}</blockquote>
   <p id="hourPlain">${readingWords(item).plain}</p>
   <button id="traceVerse">${w("在人体上看这一段 →","Trace this segment →")}</button>
+  <button id="askHour" data-culture="hour">${w("时辰和原文的关系","How are time and text related?")}</button>
   ${sourceCard(item)}`
 }
 export function clockView(go,show,clip,reader,dialog){
@@ -102,6 +103,7 @@ export function clockView(go,show,clip,reader,dialog){
    $('hourGuide').textContent=item.guide
    const verse=$('hourVerse')
    verse.innerHTML=verseCard(item.id)
+   $('askHour').onclick=()=>{stop();update(minute)}
    $('traceVerse').onclick=()=>{
      const saved=minute
      reader.select(hourReading(item.id).index,'sketch',{label:w('返回','Back to ')+item.label+' '+minuteText(saved),run:()=>start('manual',saved)})

@@ -1,3 +1,4 @@
+import {culturePrompt} from './cultureQuestions.js'
 import {viewGuide} from './viewGuide.js'
 import {studyView,sceneHash} from './studyViews.js'
 import {reviewPanel} from './pathReview.js'
@@ -452,6 +453,12 @@ export function setupPocket({openStill,chat,showChat,observation,conversation,pl
  $('pocketClear').onclick=()=>{delete $('pocketCloud').dataset.retry;$('pocketCloud').open=false;chat.clear();conversation.clear();compact(false);expand.hidden=true;cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();turns.replaceChildren();lastQuestion=reply=status.textContent='';$('readReply').hidden=true;prior=null;out.replaceChildren();input.value='';input.placeholder=say('提问或接着追问…','Try “Show the left upper lobe”')}
  $('openPocket').onclick=()=>{pause();frameButtons();open()}
  $('pocketClose').onclick=()=>modal.close()
+ document.addEventListener('click',e=>{
+   const el=e.target.closest?.('#askVerse,#askHour,#askSeason')
+   if(!el)return
+   const text=culturePrompt(el.dataset.culture)
+   if(text){pause();open();show(text)}
+ })
  return {explain(q,reply){
    pause()
    open()

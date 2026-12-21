@@ -1,3 +1,4 @@
+import {cultureIntent,cultureReply} from './cultureQuestions.js'
 import {frameShot} from './frameShots.js'
 import {lessonContext,localLesson} from './localLesson.js'
 import {followupEdit} from './lessonEdits.js'
@@ -36,6 +37,8 @@ const classSource='按图谱目录中的课程关联跳转。传统脏腑概念�
 // Match only complete local requests. Personal, clinical and multi-action
 // prompts stay in their existing safety and lesson flows.
 export function sceneIntent(raw,allowSelect=true){
+ const culture=cultureIntent(raw)
+ if(culture)return culture
  const request=sceneWords(raw)
  if(request){
    if(blockedDemo(raw))return null
@@ -318,6 +321,7 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
  }
  function run(intent){
    const lang=intent.language||activeLanguage()
+   if(intent.op==='culture')return cultureReply(capture(),intent.key,lang)
    if(!['zh-Hant','en'].includes(lang))return respond(intent)
    const previous=stack.at(-1)?.scene
    const before=capture()
