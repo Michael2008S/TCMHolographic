@@ -34,6 +34,7 @@ import {production} from '../src/sceneryNotes.js'
 import {stops} from '../src/inscriptions.js'
 import {hours,hourReading} from '../src/hours.js'
 import {sleepShots} from '../src/sleepCourse.js'
+import {hourWords,readingWords,scienceWords,hourSource} from '../src/timeWords.js'
 import {circadian} from '../src/circadian.js'
 import {terms,calendarSource,positionSource} from '../src/solarTerms.js'
 import {tours} from '../src/seasonTours.js'
@@ -119,12 +120,16 @@ export function reviewCatalog(record,digest){
    t.scenes.map((s,i)=>['镜头 '+(i+1)+' · '+s.seconds+' 秒',s.key+'　'+s.refs.join('、')]))
  for(const s of readings)extra('reading/'+s.key,s.line,s.plain+' '+s.hint+' '+s.heading+'第 '+s.start+' 字 · '+edition.status,
    s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved')
- for(const h of hours)extra('hour/'+h.id,h.label+' · '+h.name,h.span+' '+h.guide,'medical',[],[ref('北京中医药大学 · 时辰配属','https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm')])
+ for(const h of hours)extra('hour/'+h.id,h.label+' · '+h.name,h.span+' '+h.guide,'medical',[],[ref('北京中医药大学 · 时辰配属',hourSource)])
  hours.forEach((h,i)=>{
    const text=hourReading(h.id),card=circadian[i]
    extra('clock/'+h.id,h.label+' · '+card.title,card.text,'medical rights',[],
-     [ref(edition.book+' · '+text.heading,readingLink(text)),ref(card.source.name,card.source.url)],true,
-     [['原句',text.line],['白话',text.plain],['分栏说明','摘句写循行，时辰配属与现代节律各有不同的来源。']])
+     [ref(edition.book+' · '+text.heading,readingLink(text)),ref(card.source.name,card.source.url),ref('北京中医药大学 · 时辰配属',hourSource)],true,
+     [['原句',text.line],['白话',text.plain],['分栏说明','摘句写循行，时辰配属与现代节律各有不同的来源。'],
+       ...['zh-Hant','en'].map(lang=>{
+         const row=hourWords(h,lang),r=readingWords(text,lang),s=scienceWords(card,i,lang)
+         return [lang+' · '+row.label,[row.name,row.guide,r.plain,r.hint,s.title,s.text].join(' / ')]
+       })])
  })
  for(const [id,s] of Object.entries(sleepShots)){
    const refs=s.source?[ref(s.source.name,s.source.url),bp]:[bp]

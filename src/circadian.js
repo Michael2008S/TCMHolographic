@@ -1,3 +1,4 @@
+import {word as w,hourWords,readingWords,scienceWords} from './timeWords.js'
 // Reading order only. These topics have no time, channel, diagnostic score or peak.
 const sleep={name:'NHLBI · 睡眠与生物钟',url:'https://www.nhlbi.nih.gov/health/sleep-deprivation/body-clock'}
 const rhythm={name:'NIGMS · 昼夜节律',url:'https://nigms.nih.gov/education/Pages/Circadian-Rhythms'}
@@ -20,33 +21,33 @@ export const circadian=[
 // explicit return action navigates. Closing the dialog preserves the old time.
 export function compareClocks({dialog,hours,minute,moment,reading,source,open}){
  const $=id=>document.getElementById(id)
- dialog('时辰与昼夜节律',`<section id="timeCompare">
-  <div class="periodBar" aria-label="选择时辰">${hours.map((h,i)=>`<button data-compare-hour="${i}">${h.label}</button>`).join('')}</div>
-  <p class="separation">每个时辰配一则节律科普，仅作阅读顺序。两栏没有一一对应关系。</p>
+ dialog(w('时辰与昼夜节律','Hours and circadian rhythms'),`<section id="timeCompare">
+  <div class="periodBar" aria-label="${w('选择时辰','Period')}">${hours.map((h,i)=>`<button data-compare-hour="${i}">${hourWords(h).label}</button>`).join('')}</div>
+  <p class="separation">${w("每个时辰配一则节律科普，仅作阅读顺序。两栏没有一一对应关系。","Each hour opens a separate science note for reading. The two columns do not describe matching events.")}</p>
   <div id="dualColumns" aria-live="polite"></div>
   <button id="goCompare" class="almanacAction"></button>
-  <small>内容待复核 · 不能据此推断健康状况、器官活动高峰或用药时间。</small>
+  <small>${w("内容待复核 · 不能据此推断健康状况、器官活动高峰或用药时间。","Pending review. Do not infer health status, organ activity peaks or medicine schedules.")}</small>
  </section>`)
  const initial=moment(minute)
  function select(i){
-   const item=hours[i],entry=reading(item.id),card=circadian[i]
+   const item=hourWords(hours[i]),entry=readingWords(reading(item.id)),card=scienceWords(circadian[i],i)
    for(const b of $('timeCompare').querySelectorAll('[data-compare-hour]'))b.setAttribute('aria-pressed',+b.dataset.compareHour===i)
    $('dualColumns').innerHTML=`<section class="traditional">
-    <small>传统文化 · 时辰配属</small>
+    <small>${w("传统文化 · 时辰配属","Traditional hour assignment")}</small>
     <h3>${item.label} · ${item.name}</h3>
     <b>${item.span}</b>
     <blockquote lang="zh-Hant">${entry.line}</blockquote>
     <p>${entry.plain}</p>
-    <footer><a href="${entry.url}" target="_blank" rel="noreferrer">《灵枢》循行摘句 ↗</a>
-    <a href="${source}" target="_blank" rel="noreferrer">时辰配属出处 ↗</a></footer>
+    <footer><a href="${entry.url}" target="_blank" rel="noreferrer">${w("《灵枢》循行摘句 ↗","Lingshu passage ↗")}</a>
+    <a href="${source}" target="_blank" rel="noreferrer">${w("时辰配属出处 ↗","Hour source ↗")}</a></footer>
    </section>
    <section class="modern">
-    <small>现代科学 · 昼夜节律</small>
+    <small>${w("现代科学 · 昼夜节律","Science · Circadian rhythms")}</small>
     <h3>${card.title}</h3>
     <p>${card.text}</p>
     <footer><a href="${card.source.url}" target="_blank" rel="noreferrer">${card.source.name} ↗</a></footer>
    </section>`
-   $('goCompare').textContent='在图谱查看'+item.label+' · '+item.name
+   $('goCompare').textContent=w('在图谱查看','View ')+item.label+' · '+item.name
    $('goCompare').onclick=()=>open(i===initial.index?initial.minute:item.start)
  }
  for(const b of $('timeCompare').querySelectorAll('[data-compare-hour]'))b.onclick=()=>select(+b.dataset.compareHour)

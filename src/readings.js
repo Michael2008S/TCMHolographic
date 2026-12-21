@@ -1,3 +1,5 @@
+import {word as w,timeLang,readingWords} from './timeWords.js'
+import {channelName} from './atlasNames.js'
 import {channels} from './routes.js'
 
 // The text index is local to the named online transcription, not a folio
@@ -5,7 +7,7 @@ import {channels} from './routes.js'
 // interlinear variants included. Keep an explicit distinction from review.
 export const edition={
  book:'《黃帝內經》',volume:'靈樞第三卷',chapter:'經脈第十',version:'中医典籍文字整理稿，源自维基文库转录',
- url:'https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/',checked:'2026-12-19',
+ url:'https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/',checked:'2026-12-21',
  status:'整理稿待校勘，未逐字核对古刻本'
 }
 const source=[
@@ -35,7 +37,15 @@ export const readings=[...source,...notes].map(([id,line,hint,point,heading,star
 export function readingLink(item){
  return edition.url+'#:~:text='+encodeURIComponent(item.heading)+','+encodeURIComponent(item.line)
 }
-export function sourceCard(item){
+export function sourceCard(item,lang=timeLang()){
+ if(lang==='en')return `<details class="witness"><summary>Edition and location · Pending review</summary>
+  <p>Huangdi Neijing · Lingshu, Vol. 3, Jingmai 10. Section 「${item.heading}」, starting at character ${item.start}, including punctuation and notes in this transcription.</p>
+  <p>Excerpt checked against the online transcription on ${edition.checked}. Historical editions still need collation.</p>
+  <p>${item.point===null?'No surface marker':channels[item.id].points[item.point].id+' · reference only'}. Paraphrase and placement await professional review.</p>
+  <a href="${readingLink(item)}" target="_blank" rel="noreferrer">Open transcription ↗</a></details>`
+ return w(chineseSource(item),'',lang)
+}
+function chineseSource(item){
  const ref=item.point===null?'无体表锚点':channels[item.id].points[item.point].id+' · 仅作参照'
  return `<details class="witness"><summary>版本与位置 · 待复核</summary>
   <p>${edition.book} · ${edition.volume} · ${edition.chapter} · 「${item.heading}」段，第 ${item.start} 字起。字序含标点和夹注，按此版计算。</p>
@@ -46,6 +56,15 @@ export function sourceCard(item){
 
 const $=id=>document.getElementById(id)
 export function readingList(){
+ const lang=timeLang()
+ if(lang==='en')return `<h3>Lingshu · Jingmai 10</h3><p>Read the original line, a plain paraphrase and the diagram. Nearby markers may be absent from the passage.</p>
+ <div id="verses">${readings.filter(s=>s.kind==='surface').map((s,i)=>`<button data-verse="${i}"><small>${channelName(s.id,lang)}</small><b lang="zh-Hant">${s.line}</b></button>`).join('')}</div>
+ <h3>Two Lung passages</h3><p>A dashed line shows the wrist branch. The passage starting at the Middle Jiao is text only.</p>
+ <div class="relatedNotes">${readings.filter(s=>s.kind!=='surface').map(s=>`<button data-note-index="${s.index}" lang="zh-Hant">${s.line}</button>`).join('')}</div>
+ <p><a href="${edition.url}" target="_blank" rel="noreferrer">Lingshu transcription</a> · Original characters retained. Interpretation and model pending review.</p>`
+ return w(chineseList(),'')
+}
+function chineseList(){
  return `<h3>《灵枢》经脉第十</h3><p>选一句，对照白话和体表示意。模型使用附近的标记作参照，原句不一定包含这些穴名。</p>
  <div id="verses">${readings.filter(s=>s.kind==='surface').map((s,i)=>`<button data-verse="${i}"><small>${channels[s.id].name}</small><b>${s.line}</b></button>`).join('')}</div>
  <h3>肺经的两种画法</h3><p>从腕后分出的支脉可看虚线示意。起于中焦的内行段只读文字。</p>
@@ -69,11 +88,11 @@ export function createReader({show,go,showPoint,clip}){
    const group=choice.kind==='surface'?classics.length:readings.length-classics.length
    const base=choice.kind==='surface'?0:classics.length
    const ordinal=choice.index-base
-   const actions=[['original','原文'],['plain','白话'],['sketch','图解']]
-   panel.innerHTML=`<small>灵枢 · 经脉第十${base?' · 补读':''}　${ordinal+1} / ${group}</small>
+   const actions=[['original',w('原文','Text')],['plain',w('白话','Plain')],['sketch',w('图解','Diagram')]]
+   panel.innerHTML=`<small>${w('灵枢 · 经脉第十','Lingshu · Jingmai 10')}${base?w(' · 补读',' · Extra'):''}　${ordinal+1} / ${group}</small>
    <h3>${choice.line}</h3><div id="readingModes">${actions.map(([k,s])=>`<button data-reading="${k}">${s}</button>`).join('')}</div>
    <section id="readingText"></section>${sourceCard(item)}
-   <div><button id="allVerses">原文目录</button><button id="nextVerse">下一句 →</button><button id="endReading">收起</button></div>`
+   <div><button id="allVerses">${w("原文目录","Contents")}</button><button id="nextVerse">${w("下一句 →","Next →")}</button><button id="endReading">${w("收起","Close")}</button></div>`
    for(const b of panel.querySelectorAll('[data-reading]'))b.onclick=()=>switchView(b.dataset.reading)
    if(back){
      const button=document.createElement('button')
@@ -100,7 +119,7 @@ export function createReader({show,go,showPoint,clip}){
      setButton(false)
    }else{
      run=null
-     $('readMotion').textContent='播放这一段'
+     $('readMotion').textContent=w('播放这一段','Play segment')
    }
  }
  function switchView(key){
@@ -108,19 +127,19 @@ export function createReader({show,go,showPoint,clip}){
    tab=['original','plain','sketch'].includes(key)?key:'original'
    const out=$('readingText')
    for(const b of panel.querySelectorAll('[data-reading]'))b.setAttribute('aria-pressed',b.dataset.reading===tab)
-   const {kind,id,plain,hint,span,heading,point}=item
+   const {kind,id,plain,hint,span,heading,point}=readingWords(item)
    const channel=channels[id]
    const anchor=point==null?'':channel.points[point]
    if(tab==='original'){
-     out.innerHTML=`<p>「${heading}」段 · ${kind==='deep'?'内行文字，暂无三维定位':anchor?'附近参照 '+anchor.name+' '+anchor.id:'腕后支脉示意'}</p>`
+     out.innerHTML=`<p>「${heading}」 · ${kind==='deep'?w('内行文字，暂无三维定位','Text only. No deep location is mapped.'):anchor?w('附近参照 ','Nearby marker ')+anchor.name+' '+anchor.id:w('腕后支脉示意','Wrist branch diagram')}</p>`
    }else if(tab==='plain')out.innerHTML=`<p>${plain}</p>`
-   else if(kind==='deep')out.innerHTML=`<p>${hint}</p><strong>无深部路径 · 不用体表点代替</strong>`
-   else if(kind==='fork')out.innerHTML=`<p>${hint}</p><button id="pairVerse">对照拇指主线 →</button>`
+   else if(kind==='deep')out.innerHTML=`<p>${hint}</p><strong>${w("无深部路径 · 不用体表点代替","No deep path or substitute point")}</strong>`
+   else if(kind==='fork')out.innerHTML=`<p>${hint}</p><button id="pairVerse">${w("对照拇指主线 →","Compare thumb path →")}</button>`
    else{
      const marks=channel.points.slice(span[0],span[1]+1)
-     out.innerHTML=`<p>${hint} 亮点演示附近体表段，不能据此定位。</p>
+     out.innerHTML=`<p>${hint} ${w("亮点演示附近体表段，不能据此定位。","Dots show a nearby segment. Do not use for localization.")}</p>
        <ol id="readingPath">${marks.map((m,i)=>`<li data-mark="${i+span[0]}">${m.name}<small>${m.id}</small></li>`).join('')}</ol>
-       <div><button id="readMotion">播放这一段</button><progress id="lineProgress" max="1" value="0" aria-label="摘句动画进度"></progress>${id==='LU'?'<button id="pairVerse">对照支脉</button>':''}</div>`
+       <div><button id="readMotion">${w("播放这一段","Play segment")}</button><progress id="lineProgress" max="1" value="0" aria-label="${w('摘句动画进度','Segment progress')}"></progress>${id==='LU'?'<button id="pairVerse">'+w('对照支脉','Branch')+'</button>':''}</div>`
      $('readMotion').onclick=()=>{
        if(!run){
          run={start:clip.at(span[0]),end:clip.at(span[1]),t:0}
@@ -139,7 +158,7 @@ export function createReader({show,go,showPoint,clip}){
    }
  }
  function setButton(playing){
-   if(run&&$('readMotion'))$('readMotion').textContent=playing?'暂停片段':run.t>=1?'重播片段':'继续片段'
+   if(run&&$('readMotion'))$('readMotion').textContent=playing?w('暂停片段','Pause'):run.t>=1?w('重播片段','Replay'):w('继续片段','Resume')
  }
  function tick(dt){
    if(!run)return false
