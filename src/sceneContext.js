@@ -1,6 +1,6 @@
 import {frameShot} from './frameShots.js'
 import {lessonContext,localLesson} from './localLesson.js'
-import {editQuery} from './lessonEdits.js'
+import {followupEdit} from './lessonEdits.js'
 import {membershipSubjects,focusQuestion,namedSubjects} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -390,7 +390,7 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
  let recent
  function lesson(raw){
    const s=capture()
-   const edit=valid(recent,s)&&editQuery(raw,recent.query,recent.choices)
+   const edit=valid(recent,s)&&followupEdit(raw,recent.query,recent.choices)
    if(edit?.issue)return {steps:[],clarification:{text:edit.issue,choices:[]}}
    if(edit?.choose&&!edit.choose())recent=null
    const phase=/^只看第([一二])个阶段$/.exec(raw)

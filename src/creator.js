@@ -1,5 +1,5 @@
 import {timedStory,offerDuration} from './timedStory.js'
-import {editQuery} from './lessonEdits.js'
+import {followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext} from './localLesson.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
@@ -259,7 +259,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    function generate(text){
      clearSuggestions()
      if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
-     const edit=previousLesson&&editQuery(text,previousLesson.query,previousLesson.choices)
+     const edit=previousLesson&&followupEdit(text,previousLesson.query,previousLesson.choices)
      if(edit?.issue)throw Error(edit.issue)
      const query=edit?.query||text
      const local=sceneWords(query)?.cn||query

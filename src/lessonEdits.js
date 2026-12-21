@@ -1,77 +1,175 @@
 import {nodes,namedPair,relationTokens} from './graph.js'
-import {sideAt} from './graphSide.js'
-import {blockedDemo} from './navigation.js'
+import {anchorOf,sideAt} from './graphSide.js'
+import {blockedDemo,sidedTarget} from './navigation.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {lessonRequest} from './lessonLanguage.js'
 import {shortPair} from './finderPair.js'
-// Keep the actual endpoints. Inferring the second position by copying
-// the first side would put LI20 on the wrong side of the crossing.
+import {readingPath} from './relationPath.js'
+import {word} from './timeWords.js'
+
+// Keep actual endpoints across a crossing. A cultural organ concept never
+// acquires a left/right prefix just because its paired channel has one.
 function pairPrompt(items,seconds){
- const names=items.map(({id,side})=>(side==='M'?'':side==='R'?'右侧':'左侧')+nodes.get(id).name)
- if(namedPair(names))return '用'+seconds+'秒讲解'+names.join('和')+'的关系'
+ const names=items.map(({id,side})=>{
+   const node=nodes.get(id)
+   return (side==='M'||node.type==='脏腑'?'':side==='R'?'右侧':'左侧')+node.name
+ })
+ const pair=namedPair(names)
+ if(pair?.id===items[0].id&&pair.end===items[1].id)return '用'+seconds+'秒讲解'+names.join('和')+'的关系'
 }
-export function confirmedPair(steps){
+function bridgePair(request){
+ if(!request||request.specific)return
+ const via=request.subject.match(/^从(.+?)到(.+?)(?:的)?(?:关系链|关联路径|两步对读)$/)
+ const terms=via?via.slice(1):request.linked?relationTokens(request.text):[]
+ const pair=namedPair(terms)
+ if(pair&&readingPath(pair.id,pair.end)?.kind==='bridge')return pair
+}
+function pairItems(pair,side){
+ const root={id:anchorOf(pair.id,pair.end),side}
+ return [pair.id,pair.end].map(id=>({id,side:sideAt(root,id)}))
+}
+export function confirmedPair(steps,query){
+ const total=steps.reduce((n,s)=>n+s.seconds,0)
  const points=steps.filter(s=>s.kind==='point')
- if(points.length!==2||steps.filter(s=>s.kind==='belongs').length!==2)return
- return pairPrompt(points,steps.reduce((n,s)=>n+s.seconds,0))
+ if(points.length===2&&steps.filter(s=>s.kind==='belongs').length===2)
+   return pairPrompt(points,total)
+ if(!steps.some(s=>s.kind==='chain'))return
+ const pair=bridgePair(lessonRequest(query))
+ if(!pair)return
+ const id=anchorOf(pair.id,pair.end)
+ // A 20 s cross-channel reading may omit the close-up. The membership
+ // shot still records the exact point side even at a channel crossing.
+ const anchor=nodes.get(id).type==='经穴'?steps.find(s=>s.kind==='belongs'):
+   steps.find(s=>s.kind==='route'&&s.id===id)
+ if(anchor)return pairPrompt(pairItems(pair,anchor.side),total)
 }
 
-// All clauses must be recognised. Never partially apply a compound
-// instruction, or split a point name such as 耳和髎 on the character 和.
-function revisePair(q,text,total){
- const pair=namedPair(relationTokens(text))
- if(!pair)return
- const a={id:pair.id,side:pair.side||'L'}
- const items=[a.id,pair.end].map(id=>({id,side:sideAt(a,id)}))
- const seen=new Set()
- const clauses=q.split(/(?:[，,、]|然后|并且|并|再)+/).map(c=>c.trim())
- for(const clause of clauses){
-   let key
-   const change=/^换(?:到|成)(左|右)(?:边|侧)$/.exec(clause)
-   const duration=/^改成(\d{2,3})秒$/.exec(clause)
-   if(change){
-     if(items[0].side==='M')return {issue:'正中位置无需换侧。'}
-     items[0].side=change[1]==='左'?'L':'R'
-     items[1].side=sideAt(items[0],items[1].id)
-     key='side'
-   }else if(duration&&+duration[1]>=20&&+duration[1]<=180){
-     total=+duration[1]
-     key='time'
-   }else if(/^(倒过来讲|反过来讲|反向讲解)$/.test(clause)){
-     items.reverse();key='order'
-   }else if(/^(讲解它们的关系|把这两个都讲一下)$/.test(clause))key='repeat'
-   else return
-   if(seen.has(key))return
-   seen.add(key)
+const minutes={半分钟:30,一分钟:60,一分半:90,一分半钟:90,两分钟:120,二分钟:120,两分半:150,两分半钟:150,三分钟:180}
+export function editSeconds(text){
+ const m=/^(?:(?:把)?时长)?(?:改成|改为|改到|调整为|调整到|缩短到|延长到|讲解?|用)(.+)$/.exec(text)
+ if(!m)return
+ const value=m[1]
+ let n=minutes[value]
+ if(/^[1-9]\d{1,2}秒$/.test(value))n=parseInt(value)
+ if(/^[1-3]分钟$/.test(value))n=60*parseInt(value)
+ const parts=/^([12])分([0-5]?\d)秒$/.exec(value)
+ if(parts)n=60*Number(parts[1])+Number(parts[2])
+ const digits='零一二三四五六七八九'
+ const cn=/^([二三四五六七八九])十([一二三四五六七八九]?)秒$/.exec(value)
+ if(cn)n=10*digits.indexOf(cn[1])+digits.indexOf(cn[2])
+ if(Number.isInteger(n)&&n>=20&&n<=180)return n
+}
+
+function choiceFor(q,choices){
+ const n=/^(?:选|选择)?第([一二三四五六1-6])个?$/.exec(q)?.[1]
+ if(n)return choices[Number(n)-1]||choices['一二三四五六'.indexOf(n)]
+ if(/^(上叶|下叶|中叶|[左右]肺[上中下]叶|吸气末|呼气末)$/.test(q)){
+   const rows=choices.filter(c=>simplifiedCommand(c.label||'').includes(q)||c.query?.includes(q))
+   if(rows.length===1)return rows[0]
+ }
+}
+function parseClause(text){
+ const duration=editSeconds(text)
+ if(duration)return ['time',duration]
+ const change=/^(?:换到|换成|切换到|改到|改为)(左|右)(?:边|侧)$/.exec(text)
+ if(change)return ['side',change[1]]
+ if(/^(?:换侧|换个侧别|换(?:到|成)?另一(?:侧|边))$/.test(text))return ['side','opposite']
+ const next=/^(?:换成|换到|改为|改成|切换到)([吸呼]气末|充盈|射血|等容)期?$/.exec(text)
+ if(next)return ['phase',next[1]]
+ if(/^(倒过来讲|反过来讲|反向讲解|反读)$/.test(text))return ['order']
+ if(/^(讲解它们的关系|把这两个都讲一下)$/.test(text))return ['repeat']
+}
+const sideName=(value,old)=>value==='opposite'?(old==='左'?'右':'左'):value
+
+function revisePair(clauses,pair,total){
+ const items=pairItems(pair,pair.side||'L')
+ for(const [kind,value] of clauses){
+   if(kind==='side'){
+     const id=anchorOf(items[0].id,items[1].id),anchor=items.find(t=>t.id===id)
+     if(anchor.side==='M')return {issue:word('正中位置无需换侧。','This point is on the midline.')}
+     anchor.side=sideName(value,anchor.side==='L'?'左':'右')==='左'?'L':'R'
+     for(const t of items)if(t!==anchor)t.side=sideAt(anchor,t.id)
+   }else if(kind==='time')total=value
+   else if(kind==='order')items.reverse()
+   else if(kind!=='repeat')return
  }
  const query=pairPrompt(items,total)
  if(query)return {query}
 }
-export function editQuery(text,last,choices=[]){
- if(typeof text!=='string'||text.length>120||/[<>\x00-\x1f]/.test(text)||blockedDemo(text))return
- const q=simplifiedCommand(text.trim())
- if(choices.length){
-   const n=/^第([一二三四五六1-6])个?$/.exec(q)?.[1]
-   if(n)return choices[Number(n||0)-1]||choices['一二三四五六'.indexOf(n)]
-   if(/^(上叶|下叶|中叶|左肺上叶|左肺下叶|吸气末|呼气末)$/.test(q)){
-     const rows=choices.filter(c=>c.label.includes(q))
-     if(rows.length===1)return rows[0]
-   }
- }
- if(!last)return
- if(/^换(?:到|成)左边$/.test(q)&&/右肺中叶/.test(last))
-   return {query:last.replace('右肺中叶','左肺')}
- const request=lessonRequest(last)
- const pair=shortPair(request?.text||last)
- if(pair)return revisePair(q,pair,request?.total||60)
- const seconds=q.match(/^改成(\d{2,3})秒$/)?.[1]
- if(seconds&&+seconds>=20&&+seconds<=180&&request){
-   return {query:'用'+seconds+'秒讲解'+request.subject}
- }
- const next=/^(?:换成|换到|改为)([吸呼]气末|充盈|射血|等容)$/.exec(q)?.[1]
+
+function reviseSubject(clauses,last,request){
+ let subject=request?.subject||last,total=request?.total
  const stages=/[吸呼]气末|充盈|射血|等容/g
- if(next&&last.match(stages)?.length===1)return {query:last.replace(stages,next)}
- const side=/^换(?:到|成)(左|右)(?:边|侧)$/.exec(q)?.[1]
- if(side&&request&&/^[左右](?:手?腕|肺[上下]叶)/.test(request.subject))
-   return {query:'用'+request.total+'秒讲解'+side+request.subject.slice(1)}
+ let missingLobe=false
+ for(const [kind,value] of clauses){
+   if(kind==='time'){
+     if(!request&&!stages.test(subject))return
+     total=value
+   }else if(kind==='phase'){
+     const found=subject.match(stages)
+     if(found?.length!==1)return
+     if(found[0].endsWith('气末')!==value.endsWith('气末'))
+       return {issue:word('呼吸和心动使用不同的阶段，已保留原画面。','Breathing and heart motion use different phases. The current view is unchanged.')}
+     subject=subject.replace(stages,value)
+   }else if(kind==='side'){
+     // Resolved frame titles include the group ("心肺 · …") and possibly
+     // "单看". Preserve both when moving to the matching side.
+     const lobe=subject.match(/([左右])肺([上中下])叶/)
+     const wrist=subject.match(/^([左右])手?腕/)
+     const target=sidedTarget(request?.text)
+     if(lobe){
+       const side=sideName(value,lobe[1])
+       missingLobe=side==='左'&&lobe[2]==='中'
+       subject=subject.replace(lobe[0],side+'肺'+lobe[2]+'叶')
+     }else if(wrist)subject=sideName(value,wrist[1])+subject.slice(1)
+     else if(target)subject=sideName(value,target.side==='L'?'左':'右')+'侧'+target.name
+     else return
+   }else return
+ }
+ if(missingLobe){
+   const phase=subject.match(stages)?.[0]
+   if(!phase)return
+   subject='左肺的'+phase+(/单看|只看/.test(subject)?'单看':'')
+ }
+ return {query:(total?'用'+total+'秒讲解':'')+subject}
+}
+
+// Parse the entire utterance before invoking any selection callbacks. The
+// previous query refers to a catalogue result, never free-form dialogue.
+function splitClauses(text){
+ if(typeof text!=='string'||text.length>120||/[<>\x00-\x1f]/.test(text)||blockedDemo(text))return
+ const q=simplifiedCommand(text.trim().normalize('NFKC')).replace(/^(?:请|帮我|先)+/,'').replace(/[.。]$/,'')
+ return q.split(/(?:[,、;]|然后|并且|并|再)+/).map(c=>c.trim())
+}
+export function editQuery(text,last,choices=[]){
+ const words=splitClauses(text)
+ if(!words)return
+ const choice=choices.length?choiceFor(words[0],choices):null
+ if(choice){
+   if(words.length===1)return choice
+   if(!choice.query)return
+   last=choice.query
+   words.shift()
+ }
+ if(!last||words.length>4)return
+ const clauses=words.map(parseClause)
+ if(clauses.some(c=>!c)||new Set(clauses.map(c=>c[0])).size!==clauses.length)return
+ const request=lessonRequest(last)
+ const short=shortPair(request?.text||last)
+ const pair=short?namedPair(relationTokens(short)):bridgePair(request)
+ const result=pair?revisePair(clauses,pair,request?.total||60):reviseSubject(clauses,last,request)
+ if(result?.query&&choice?.choose)return {...result,choose:choice.choose}
+ return result
+}
+
+// A failed multi-part edit should neither consume the previous selection
+// nor fall through to a shorter, unrelated action in the general planner.
+export function followupEdit(text,last,choices=[]){
+ const edit=editQuery(text,last,choices)
+ if(edit||!last)return edit
+ const words=splitClauses(text)
+ if(!words)return
+ const limit=c=>/^(?:时长)?(?:改成|改为|改到|调整为|缩短到|延长到)[\d一二三四五六七八九十两半]+(?:分钟|秒)$/.test(c)
+ if(words.some(c=>limit(c)&&!editSeconds(c)))return {issue:word('请把时长设在 20 到 180 秒之间。上一次选择已保留。','Use a duration of 20 to 180 seconds. The previous selection was kept.')}
+ if(words.length>1&&(choiceFor(words[0],choices)||parseClause(words[0])))return {issue:word('这组修改不能一起完成，已保留上一次选择。请检查侧别、阶段和时长是否可用或重复。','Could not apply all changes. Your previous choice was kept. Check for conflicting or unsupported sides, phases or durations.')}
 }

@@ -1,0 +1,38 @@
+import {preview} from './preview.mjs'
+import assert from 'node:assert/strict'
+await preview(async({p,tap,shot,ask})=>{
+ await tap('#startAsk')
+ const check=async(q,re)=>{
+   await ask(q)
+   const text=await p.innerText('#pocketAnswer')
+   assert.match(text,re,q+' '+text.slice(-320))
+ }
+ await check('用25秒讲解左肺的吸气末',/上叶.*下叶/s)
+ await check('第二个，换到右侧，换成呼气末，改成一分钟',/右肺下叶.*呼气末.*60 秒/s)
+ await shot('compound-lobe')
+ await check('换到左边，再换到右边',/保留/)
+ await check('换侧并改成三十秒',/左肺下叶.*呼气末.*30 秒/s)
+ await check('换成射血',/不同的阶段/)
+ await check('改为吸气末，再改为90秒',/左肺下叶.*吸气末.*90 秒/s)
+ await check('只看右肺中叶的吸气末',/右肺中叶/)
+ await check('换到左侧，再改为30秒',/左肺上叶.*左肺下叶/s)
+ await check('第二个，改成呼气末',/左肺下叶.*呼气末.*单看.*30 秒/s)
+ await check('用20秒讲解右侧迎香和肺经的关系',/迎香/)
+ await check('换侧，然后反读，改成一分钟',/左侧.*肺经.*左侧迎香.*60 秒/s)
+ await shot('compound-bridge')
+ await tap('#pocketClose')
+ await tap('#openCreator')
+ const generate=async text=>{await p.fill('#workPrompt',text);await tap('#workGenerate')}
+ await generate('用25秒讲解左肺的吸气末')
+ await generate('第二个，换到右侧，切换到呼气末，改成一分钟')
+ const draft=await p.innerText('#workScenes')
+ assert.match(draft,/右肺下叶 · 呼气末/)
+ assert.match(await p.innerText('#workCount'),/60 秒/)
+ await generate('换到左侧，再改为200秒')
+ assert.equal(await p.innerText('#workScenes'),draft)
+ assert.match(await p.innerText('#workStatus'),/20 到 180/)
+ await generate('换侧，改成三十秒')
+ assert.match(await p.innerText('#workScenes'),/左肺下叶 · 呼气末/)
+ assert.match(await p.innerText('#workCount'),/30 秒/)
+ await shot('compound-author')
+},{viewport:{width:360,height:680}})
