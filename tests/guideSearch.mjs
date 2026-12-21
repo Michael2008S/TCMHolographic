@@ -2,8 +2,12 @@ import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 
 await preview(async({p,tap,wait,ask,shot})=>{
- const find=async word=>{
+ const find=async (word,alias)=>{
    await tap('#findAtlas')
+   if(alias){
+     await p.fill('#findInput',alias)
+     assert.match(await p.innerText('#findOption0'),/腕[后後]/)
+   }
    await p.fill('#findInput',word)
    await tap('#findOption0')
    await wait(650)
@@ -17,7 +21,7 @@ await preview(async({p,tap,wait,ask,shot})=>{
  assert.match(await p.innerText('#projectTitle'),/二尖瓣 · 射血/)
  assert.equal(await p.innerText('#projectPause'),'继续')
  await tap('#projectStop')
- await find('腕后两条线')
+ await find('腕后分叉','腕后两条线')
  assert.match(await p.innerText('#projectTitle'),/腕后/)
  assert.equal(await p.inputValue('#projectSeek'),'840')
  assert.equal(await p.innerText('#projectPause'),'继续')
@@ -25,7 +29,7 @@ await preview(async({p,tap,wait,ask,shot})=>{
  assert.match(await p.inputValue('#sceneURL'),/show\/lung-two-fingers\/2\/840\/hands$/)
  await tap('#closeShare')
  await tap('#projectStop')
- await find('右側腕後兩條線')
+ await find('右手腕两根线','右側腕後兩條線')
  await tap('#shareScene')
  assert.equal(await p.inputValue('#shareReceiver'),'v40')
  await p.selectOption('#shareReceiver','exact')

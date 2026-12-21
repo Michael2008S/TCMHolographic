@@ -73,8 +73,9 @@ export function displaySubjects(raw){
 // The names on the home screen and in a spoken request refer to the same
 // illustrated branch. A complete match keeps unrelated health questions out.
 export function wristLines(text){
- if(/^(?:主线和支脉|主线与支脉|肺经的?主线和支脉)$/.test(text))return {side:undefined}
- const match=text.replace(/^(?:演示|看看|播放|展示|讲讲|对比)/,'').match(/^(?:(?:手太阴)?肺经的?)?(?:人体)?([左右])?(?:侧|边)?的?(?:手?腕(?:后|部)?(?:上|处)?的?(?:这|那)?(?:两条线|两条经线|两根手指|双线|主线和支脉|分支|支脉)|肺经的?(?:腕后)?(?:分支|分叉|支脉|双线|两条线|两根手指))$/)
+ const phrase=text.replace(/^(?:演示|看看|播放|展示|讲讲|对比)/,'')
+ if(/^(?:(?:手太阴)?肺经的?)?(?:主线[和与]支脉|两根线|两条线)$/.test(phrase))return {side:undefined}
+ const match=phrase.match(/^(?:(?:手太阴)?肺经的?)?(?:人体)?([左右])?(?:侧|边)?的?(?:手?腕(?:后|部)?(?:上|处)?的?(?:这|那)?(?:两条线|两根线|两条经线|两根手指|双线|主线[和与]支脉|分支|分叉|支脉)|肺经的?(?:腕后)?(?:分支|分叉|支脉|双线|两条线|两根线|两根手指))$/)
  if(match)return {side:match[1]?(match[1]==='右'?'R':'L'):undefined}
 }
 export function forkIntent(raw){
