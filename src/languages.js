@@ -15,7 +15,7 @@ const visibleFields=[
  '#nav button','#journeyTabs button','#dialogTitle','#easyView button','.skyTitle b','.atlasMeters span','#atlasProgress h3',
  '#source','#playPlan','#planCard button','#flyVoice','#flyStops button','#flyToggle','#flyExit','#flyFar','#flyEvidence','#flySave','#flyReset','#flyShare',
  '#creatorPage :is(button,label,legend,summary,.makerTools small,.makerTabs strong)','#creatorPage>p:not(#workCompatibility)','#packsPage :is(button,label)','#projectPause','#projectSound','#saveScene',
- '.welcome>small','#beginWalk span','#resumeVisit','.observationEntry button','#walkPanel button','#walkStatus','#projectPrev','#projectNext','#projectStop',
+ '.welcome>small','#beginWalk span','#resumeVisit','#compareVisit','.observationEntry button','#walkPanel button','#walkStatus','#projectPrev','#projectNext','#projectStop',
  '#pocket .dialogHead :is(h2,button)','#pocket .pocketControls button','#pocketForm button',
  '#turnAsk','#turnMic','#turnEvidence summary','#turnForm button','#sceneHeading','.shareControls button','#importScene summary','#openScene button',
  '#saveMedia','#mediaProof summary','#seriesOptions summary','#seriesOptions>p'
@@ -82,9 +82,9 @@ function welcomeText(){
  const desc=document.querySelector('.welcome>p')
  if(!desc)return
  const basic=$('expertTopics').hidden
- const html=current==='en'?(basic?'Drag to turn. Try the four-step tour.':'Explore structures and connections. Pending professional review.'):
- current==='zh-Hant'?(basic?'點亮一個部位，拖動人體換個角度。<br>第一次來，試試四步漫遊。':'按結構、關係或推演路徑瀏覽。<br>科普內容待專業複核。'):
- basic?'点亮一个部位，拖动人体换个角度。<br>第一次来，试试四步漫游。':'按结构、关系或推演路径浏览。<br>科普内容待专业复核。'
+ const html=current==='en'?(basic?'Read a line from the Lingshu. Turn the model and trace two paths in four steps.':'Explore structures and connections. Pending professional review.'):
+ current==='zh-Hant'?(basic?'跟著《靈樞》讀一句，轉動人體看兩條線。<br>第一次來，試試四步漫遊。':'按結構、關係或推演路徑瀏覽。<br>科普內容待專業複核。'):
+ basic?'跟着《灵枢》读一句，转动人体看两条线。<br>第一次来，试试四步漫游。':'按结构、关系或推演路径浏览。<br>科普内容待专业复核。'
  if(desc.innerHTML!==html)desc.innerHTML=html
 }
 function update(){
@@ -94,7 +94,7 @@ function update(){
  for(const el of document.querySelectorAll('#studyQuick,.studyTabs,.studyPanel .tissues[aria-label]'))translateAttrs(el)
  const en=current==='en',hant=current==='zh-Hant'
  const caption=document.querySelector('.welcome h2')
- if(caption)caption.innerHTML=en?'Explore the <br>human body.':hant?'從一束光，<br>讀懂身體。':'从一束光，<br>读懂身体。'
+ if(caption)caption.innerHTML=en?'Chinese medicine<br> and its culture':hant?'觀察中醫的<br>文化脈絡':'观察中医的<br>文化脉络'
  welcomeText()
  for(const el of document.querySelectorAll('#rhythmFocus,#airToggle,#beatToggle,#slowPulse'))translateAttrs(el,guideText)
  for(const el of document.querySelectorAll('#query,#inkToggle,#findAtlas,#closeShare,#sceneURL,#shareQR,#saveScene,#projectSeek,#walkPanel,#easyView,.homeChoices [role=group],.observationEntry')){

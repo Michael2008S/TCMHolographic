@@ -5,7 +5,7 @@ const topics=[['anatomy','人体解剖'],['graph','知识图谱'],['formula','�
 export function welcomePanel(regions,icon){
  return `<div class="welcome">
  <small>观络　/　身体地图</small>
- <h2>从一束光，<br>读懂身体。</h2>
+ <h2>观察中医的<br>文化脉络</h2>
  <p></p>
  <button id="resumeVisit" hidden></button><button id="compareVisit" aria-haspopup="dialog" hidden>昨日对照</button>
  <div class="entryActions">
@@ -31,7 +31,7 @@ export function bindWelcome(){
    const expert=next==='expert'
    $('expertTopics').hidden=!expert
    for(const button of choices.querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',String(button.dataset.mode===(expert?'expert':'public')))
-   document.querySelector('#discover .welcome>p').innerHTML=expert?'按结构、关系或推演路径浏览。<br>科普内容待专业复核。':'点亮一个部位，拖动人体换个角度。<br>第一次来，试试四步漫游。'
+   document.querySelector('#discover .welcome>p').innerHTML=expert?'按结构、关系或推演路径浏览。<br>科普内容待专业复核。':'跟着《灵枢》读一句，转动人体看两条线。<br>第一次来，试试四步漫游。'
  }
  try{mode(localStorage.getItem(preference))}catch{mode('public')}
  for(const b of choices.querySelectorAll('[data-mode]'))b.onclick=()=>{

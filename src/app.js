@@ -2004,7 +2004,7 @@ const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,r
     displayShared(scene,true)
   }
 })
-const intro=firstWalk({
+const intro=firstWalk({dialog,
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
   read:i=>walks.reader.select(i),save:journal.save,home:landing.home,
   share:()=>sharing.open(),nextStudy:()=>openStudy('wrist','L'),

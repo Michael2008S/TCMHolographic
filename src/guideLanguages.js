@@ -43,6 +43,7 @@ export const guideLabels=[
  ['单指旋转 · 双指缩放或平移','Drag to turn · Pinch or pan','單指旋轉 · 雙指縮放或平移'],['拖动旋转　·　滚轮缩放','Drag to turn · Scroll to zoom','拖動旋轉　·　滾輪縮放'],['拖动旋转　·　滚轮缩放　·　点击穴位','Drag to turn · Scroll to zoom · Select a point','拖動旋轉　·　滾輪縮放　·　點擊穴位'],
  ['今日科普','Today','今日科普'],['呼吸起伏','Breathing','呼吸起伏'],['心脏搏动','Heartbeat','心臟搏動'],['节律图例与心肺联动','Rhythm key','節律圖例與心肺聯動'],['搜索图谱','Search the atlas','搜尋圖譜'],['东方水墨','Ink theme','東方水墨'],
  ['播放','Play','播放'],['暂停','Pause','暫停'],['呼吸','Breath','呼吸'],['吸气','In','吸氣'],['呼气','Out','呼氣'],['播放呼吸与心跳示意','Play breathing and heartbeat','播放呼吸與心跳示意'],['暂停呼吸与心跳示意','Pause breathing and heartbeat','暫停呼吸與心跳示意'],
+ ['读图练习','Try it','讀圖練習'],['昨日对照','Revisit','昨日對照'],
  ['观络　/　身体地图','Guanluo　/　Body map','觀絡　/　身體地圖'],
  ['初次探索 · 4 步','4 steps','初次探索 · 4 步'],['初次探索','First tour','初次探索'],['自由操作','Explore','自由操作'],
  ['退出','Exit','退出'],['下一站 · 手舟骨 →','Scaphoid →','下一站 · 手舟骨 →'],['上一步','Back','上一步'],['下一步','Next','下一步'],

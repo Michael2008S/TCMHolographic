@@ -1,3 +1,4 @@
+import {wristQuiz} from './wristQuiz.js'
 import {currentLanguage,label} from './languages.js'
 import {guidedWalk} from './guideLanguages.js'
 import {themes} from './themes.js'
@@ -17,7 +18,7 @@ export const walkGuide=theme?.steps.map(s=>s.kind+':'+s.id).join(',')==='point:L
 
 // Stay on the actual, paused projector. Saving produces an ordinary bookmark
 // that can be resumed without replaying the introduction or asking for audio.
-export function firstWalk({player,stage,scene,start,home,read,save,share,nextStudy}){
+export function firstWalk({player,stage,scene,start,home,read,save,share,nextStudy,dialog}){
  const bar=$('projection'),panel=$('walkPanel'),advance=$('walkAdvance'),begin=$('beginWalk')
  let step=0,saved=false
  const ready=walkGuide.length===4
@@ -43,6 +44,7 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
    saved=false
    $('walkBack').hidden=!step
    $('walkRead').hidden=step<2
+   $('walkLook').hidden=step<2
    $('walkShare').hidden=$('walkNext').hidden=step!==3
    $('walkStatus').hidden=true
    caption()
@@ -69,6 +71,11 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
    $('projectPause').focus({preventScroll:true})
  }
  $('walkExit').onclick=exit
+ $('walkLook').onclick=()=>{
+   const en=currentLanguage()==='en',tw=currentLanguage()==='zh-Hant'
+   dialog(en?'Read the diagram':tw?'讀圖練習':'读图练习','<section id="walkQuiz" class="wristQuiz"></section>')
+   wristQuiz($('walkQuiz'),currentLanguage(),()=>$('dialog').close())
+ }
  $('walkShare').onclick=()=>share()
  $('walkNext').onclick=()=>{player.stop();nextStudy()}
  $('walkBack').onclick=()=>explain(Math.max(0,step-1))

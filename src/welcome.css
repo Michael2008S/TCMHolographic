@@ -182,7 +182,21 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
 #discover #resumeVisit:has(+#compareVisit:not([hidden])){display:inline-block;vertical-align:middle;width:calc(100% - 90px)}
 #discover #compareVisit{vertical-align:middle;margin-left:6px;min-height:46px;width:84px;font-size:14px;padding:4px 6px;border-radius:12px;border:1px solid #54827d;background:#183c40;color:var(--jade)}
 #discover #compareVisit:hover{background:#225151}
-#yesterday{display:flex;flex-wrap:wrap;gap:7px;padding:14px;border:1px solid #486f69;background:#102e32;border-radius:14px;margin:4px 0 12px}
+#yesterday{scroll-margin-top:72px;display:flex;flex-wrap:wrap;gap:7px;padding:14px;border:1px solid #486f69;background:#102e32;border-radius:14px;margin:4px 0 12px}
 #yesterday strong{display:block;color:var(--amber);width:100%;font-size:16px;line-height:1.55}
 #yesterday button{font-size:14px;color:var(--jade);padding:6px 12px;border-radius:10px;min-height:44px;background:#184249}
 #yesterday button:first-of-type{background:var(--jade);color:#123035}
+
+#walkPanel #walkLook{color:var(--jade);min-height:40px;padding:0 3px}
+@media(max-width:420px),(max-height:490px){
+ #walkPanel .walkHead{gap:4px}
+ #walkPanel .walkHead button{padding:0 3px;font-size:12px;min-width:38px}
+ #walkPanel .walkHead span{font-size:12px}
+}
+.wristQuiz{width:100%;padding:6px 0 12px}
+.wristQuiz blockquote{color:var(--amber);font:600 20px/1.55 var(--serif);margin:10px 0}
+.wristQuiz small{display:block;line-height:1.65;color:var(--muted)}
+.wristQuiz p,#yesterday>p{margin:6px 0;font-size:15px;line-height:1.65}
+.wristQuiz button,#yesterday .wristQuiz button{font-size:15px;padding:7px 14px;border:1px solid #47736e;border-radius:12px;min-height:44px;margin:6px 8px 6px 0;color:var(--jade);background:#183c40}
+.wristQuiz button[aria-pressed=true],#yesterday .wristQuiz button[aria-pressed=true]{background:var(--amber);color:#152631}
+#yesterday .wristQuiz{padding:10px 0 0;border-top:1px solid #487477}

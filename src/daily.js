@@ -27,6 +27,7 @@ for(const id of codes){
  byInterest.set(id,items)
  shared.push(route)
 }
+for(const item of readings)if(item.kind!=='surface')add('reading:'+item.key,'对读「'+item.line+'」')
 for(const id of interests.filter(key=>!byInterest.has(key))){
  const group=nodes.get(id).action[0]==='formula'?'方剂配伍':'病机示例'
  byInterest.set(id,[add('graph:'+id,'查一条'+group+'关系'),add('concept:'+id,'看一段'+group+'图解')])

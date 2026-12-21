@@ -1,5 +1,26 @@
+import {hours} from './hours.js'
+import {readings} from './readings.js'
+import {wristQuiz} from './wristQuiz.js'
+import {traditionalText} from './chineseScript.js'
 import {components,detailMark} from './detailProgress.js'
 import {frameFor,frameGroups} from './teachingFrames.js'
+
+// A saved tour, reading, channel or hour can be revisited without
+// recording answers, search history or a separate return timestamp.
+export function readingReturn(scene){
+ const step=scene.kind==='projection'?scene.plan.steps[scene.plan.index]:null
+ const previous=scene.kind==='reading'&&readings.find(r=>r.key===scene.reading.key)
+ const id=previous?.id||(['route','clock'].includes(scene.kind)?scene.path.id:
+   ['route','fork'].includes(step?.kind)?step.id:step?.kind==='point'?step.id.replace(/\d+$/,''):'')
+ const i=hours.findIndex(h=>h.id===id)
+ if(i<0)return
+ const item=hours[i],lines=readings.filter(r=>r.id===id&&r.kind!=='deep')
+ const links=[]
+ for(const row of lines)if(previous!==row)links.push({key:'reading:'+row.key,text:'「'+row.line+'」',type:'reading'})
+ if(scene.kind!=='route')links.push({key:'route:'+id,text:item.name,type:'route'})
+ if(scene.kind!=='clock')links.push({key:'topic:clock/'+i,text:item.label+' · '+item.span,type:'clock'})
+ return {name:previous?'「'+previous.line+'」':step?.kind==='fork'?'腕后两条线':item.name,links,id}
+}
 
 const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000
 // Calendar days survive daylight-saving and month changes. Archived IDs have
@@ -10,7 +31,11 @@ export function revisit(value,now,tracking){
  for(const {at,scene} of list.sort((a,b)=>b.at-a.at)){
    if(day(new Date(at))!==yesterday)continue
    const {component:c,frame:f}=detailMark(scene)
-   if(!c&&!f)continue
+   if(!c&&!f){
+     const reading=readingReturn(scene)
+     if(reading)return {at,scene,...reading,alternatives:[]}
+     continue
+   }
    const name=(c?.label||'气机图例')+(f?' · '+f.label:'')
    const alternatives=[]
    const add=(item,label)=>{
@@ -44,18 +69,36 @@ export function revisit(value,now,tracking){
    return {name,at,scene,alternatives}
  }
 }
-export function revisitPanel(root,entry,open,compare){
+export function revisitPanel(root,entry,open,compare,visit){
+ const lang=document.documentElement.lang
+ const say=(cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
  const box=document.createElement('section')
  box.id='yesterday'
  const title=document.createElement('strong')
- title.textContent='昨天看过 · '+entry.name
+ title.textContent=say('昨天看过 · ','Yesterday · ')+(lang==='en'&&entry.id?entry.id:entry.name)
  box.append(title)
  function add(text,run){
    const b=document.createElement('button')
    b.type='button';b.textContent=text;b.onclick=run
    box.append(b)
  }
- add('回到原画面',()=>open(entry.scene))
+ add(say('回到原画面','Resume'),()=>open(entry.scene))
+ if(entry.links){
+   const hint=document.createElement('p')
+   hint.textContent=say('先回想沿哪条线走，再读一句原文。时辰配属另有来源。','Recall the path and check an excerpt. Hour pairings have a separate source.')
+   for(const link of entry.links){
+     const [zh,en]={route:['看路线','Trace path'],clock:['换到时辰','Hour'],reading:['读摘句','Read']}[link.type]
+     const name=lang==='en'&&link.type!=='reading'?(link.type==='route'?entry.id:link.text.split(' · ')[1]):link.text
+     add(say(zh,en)+' · '+name,()=>visit(link.key))
+   }
+   box.append(hint)
+   if(entry.id==='LU'){
+     const quiz=document.createElement('div')
+     quiz.className='wristQuiz'
+     wristQuiz(quiz,lang,()=>open(entry.scene))
+     box.append(quiz)
+   }
+ }
  for(const item of entry.alternatives)add(item.text,()=>compare(item.scene))
  root.prepend(box)
 }

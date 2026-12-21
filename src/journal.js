@@ -104,7 +104,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    compare.onclick=pair?()=>{
      $('saved').click()
      $('yesterday')?.querySelector('button')?.focus({preventScroll:true})
-     $('yesterday')?.scrollIntoView({block:'nearest'})
+     $('yesterday')?.scrollIntoView({block:'start'})
    }:null
    if(!first){b.textContent='';b.onclick=null;return}
    const [kind,label]=describe(first.scene,entries)
@@ -143,7 +143,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
        if(!other||JSON.stringify(pair)!==JSON.stringify(other)){paint();return}
        fn(scene)
      }
-     revisitPanel(container,pair,current(open),current(openDetail))
+     revisitPanel(container,pair,current(open),current(openDetail),current(openPlace))
    }
    if(map){
      disposeMap=personalMap($('mySky'),value,getBody,openPlace)
