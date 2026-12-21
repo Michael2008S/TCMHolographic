@@ -109,7 +109,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    }
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
    if(share&&published)action('netCard',say(language,'动态关系卡','Interactive card'))
-   if(compose&&published)action('netCompose',say(language,'用整段创作','Edit full lesson'))
+   if(compose&&course)action('netCompose',say(language,'用整段创作','Edit full lesson'))
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
    $('netSelection').innerHTML='<small>'+subtitle+'</small><h3 style="color:'+color+'">'+title+'</h3><div class="netActions">'+actions.join('')+'</div>'
@@ -125,10 +125,11 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language,course.trial?trialTitle(language):undefined))
    }
    const scene=(root,end)=>({kind:'network',root,end,mode,side})
-   const composePath=compose&&published?()=>leave(()=>compose(scene(course.from,course.to),language)):undefined
+   const trial=course?.trial?resolveTrial:undefined
+   const composePath=compose&&course?()=>leave(()=>compose(scene(course.from,course.to),language,trial)):undefined
    if(composePath)$('netCompose').onclick=composePath
    if(share&&published)$('netCard').onclick=()=>share(scene(course.from,course.to),{language,preview:true,composePath})
-   if(share)$('shareNetwork').onclick=()=>share(scene(root,end),{language,composePath:end?composePath:undefined})
+   if(share)$('shareNetwork').onclick=()=>share(scene(root,end),{language,composePath:end?composePath:undefined,resolveTrial:trial})
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)
    if($('netExport'))$('netExport').onclick=()=>{

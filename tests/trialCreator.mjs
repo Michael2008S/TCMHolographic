@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {preview} from './preview.mjs'
+import {courseForm} from './trialFixture.mjs'
+import {parsePack,storySteps} from '../src/extensionPacks.js'
+
+await preview(async ui=>{
+ const {p,tap,shot,wait}=ui
+ const send=await courseForm(ui,'LI17','LI20')
+ await p.fill('#workTitle','PRIVATE')
+ await p.fill('[data-order="0"] input','PRIVATE')
+ await tap('#workSave')
+ const old=await p.evaluate(()=>localStorage.getItem('guanluo.creator.v1'))
+ await send()
+ await tap('#trialRows button:has-text("本机试读")')
+ await tap('#netReverse')
+ await tap('#netReading summary')
+ await p.selectOption('#netReading select','en')
+ await tap('#shareNetwork')
+ assert.match(await p.innerText('#shareChanges'),/Local trial/)
+ await tap('#shareCreator')
+ assert.match(await p.innerText('#workSequence'),/Right LI20.*Left LI17.*Local trial.*G102 · G99.*LI19.*LI18/s)
+ assert.equal(await p.locator('#workSequenceShots details').count(),6)
+ await wait(280);await shot('trial-author')
+ await tap('#workSequenceStart')
+ assert.match(await p.inputValue('#workSource'),/Local trial.*LI19 \/ LI18.*G102 · G99.*Pending review/s)
+ await tap('#workUndo')
+ assert.equal(await p.inputValue('#workTitle'),'PRIVATE')
+ await tap('#workRedo')
+ await p.check('#workConsent')
+ const dl=p.waitForEvent('download')
+ await tap('#workPack')
+ const text=await readFile(await (await dl).path(),'utf8')
+ assert(!/PRIVATE|guanluo-study|guanluo-field-review|synthetic.json|feedback/.test(text))
+ assert.deepEqual(storySteps(parsePack(text)).filter(s=>s.kind==='point').map(s=>[s.id,s.side]),[['LI20','R'],['LI17','L']])
+ assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.creator.v1')),old)
+ await tap('#close')
+ const second=await courseForm(ui,'GV21','GV23')
+ await second()
+ await tap('#trialRows button:has-text("本机试读")')
+ assert.equal(await p.locator('#netTrialSide,#netSide').count(),0)
+ await tap('#netCompose')
+ assert.match(await p.innerText('#workSequence'),/正中.*GV21.*正中.*GV23.*本机试读.*GV22/s)
+ await tap('#workSequenceCancel')
+ assert.equal(await p.inputValue('#workTitle'),'Right LI20 / Left LI17')
+},{viewport:{width:390,height:710}})

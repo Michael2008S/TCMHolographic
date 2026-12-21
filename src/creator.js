@@ -42,8 +42,8 @@ export function playPack(pack,play){
 export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
  let draft
- function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage()){
-   const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage)
+ function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial){
+   const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
@@ -201,7 +201,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      box.hidden=false
      box.lang=sequenceLanguage
      box.querySelector('strong').textContent=sequence.route
-     box.querySelector('p').textContent=sequence.ids.join(' · ')+'　'+sequence.note
+     box.querySelector('p').textContent=(sequence.label?sequence.label+' · ':'')+sequence.ids.join(' · ')+'　'+sequence.note
      renderShots($('workSequenceShots'),sequence.steps,-1,null,sequenceLanguage)
      box.querySelector('small').textContent=tr('新建后可以撤销。已保存的草稿保持不变。','You can undo this. Your saved draft stays unchanged.')
      const confirm=$('workSequenceStart'),cancel=$('workSequenceCancel')

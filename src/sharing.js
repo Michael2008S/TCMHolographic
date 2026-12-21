@@ -62,7 +62,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    const seriesList=media.chooseSeries(!scene&&item&&!item.linkOnly)
    const nested=!!document.querySelector('dialog[open]:not(#sceneShare)')
    $('importScene').hidden=nested
-   const sequence=options?.composePath&&creatorSequence(item?.hash,options.language)
+   const sequence=options?.composePath&&creatorSequence(item?.hash,options.language,options.resolveTrial)
    editSequence=sequence&&options.composePath
    const choice=sequence||!nested&&compose&&creatorChoice(item?.hash)
    $('shareCreator').hidden=!choice
