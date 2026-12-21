@@ -37,6 +37,10 @@ export const searchText=(s,lang)=>lang==='zh-Hant'?traditionalText(s):lang==='en
 const sideName={R:'Right',L:'Left',M:'Midline'}
 export function resultLabel(row,lang){
  const {title,detail,kind,key,side,limb,route,group}=row
+ if(row.culture){
+   if(lang==='en')return [row.english,row.enDetail]
+   if(lang==='zh-Hant')return [kind==='reading'?title:traditionalText(title),traditionalText(detail)]
+ }
  if(lang==='zh-Hant'&&['network','frame','fork','study','tissue','organ','region','point','route','system'].includes(kind))return [traditionalText(title),traditionalText(detail)]
  if(lang!=='en')return [title,detail]
  const place=limb?sideName[side]+' · ':''

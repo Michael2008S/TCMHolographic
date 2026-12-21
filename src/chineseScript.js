@@ -16,5 +16,5 @@ export function traditionalText(value){
 // the original question. Ambiguous prose and source records are untouched.
 const reverse=new Map([...chars].map(([cn,tw])=>[tw,cn]))
 export function simplifiedCommand(value){
- return Array.from(value.replaceAll('穀雨','谷雨').replaceAll('關係','关系').replaceAll('恢復','恢复').replaceAll('表裏','表里'),c=>reverse.get(c)||c).join('')
+ return Array.from(value.replaceAll('穀雨','谷雨').replaceAll('關係','关系').replaceAll('聯繫','联系').replaceAll('恢復','恢复').replaceAll('表裏','表里'),c=>reverse.get(c)||c).join('')
 }

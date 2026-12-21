@@ -29,7 +29,7 @@ export function pairingFor(key,lang){
  return versePair(i,lang)
 }
 export const todayPair=date=>(date.getDay()+6)%pairCount
-export function verseShelf(dialog,reader,date=new Date()){
+export function verseShelf(dialog,reader,date=new Date(),initial=todayPair(date)){
  const $=id=>document.getElementById(id)
  const today=todayPair(date)
  const w=(cn,en)=>word(cn,en)
@@ -81,5 +81,5 @@ export function verseShelf(dialog,reader,date=new Date()){
      reader.select(item.index,'sketch',{pair:true,label:w('回到对读','Back to the pair'),run:()=>open(i,answerShown)})
    }
  }
- open(today)
+ open(initial)
 }

@@ -25,6 +25,9 @@ import {tours} from './seasonTours.js'
 import {terms} from './solarTerms.js'
 import {hours} from './hours.js'
 import {readings} from './readings.js'
+import {readingWords} from './timeWords.js'
+import {seasonWords} from './seasonCulture.js'
+import {pairCount,versePair} from './versePairs.js'
 import {themes} from './themes.js'
 
 export const sections=['全部','人体','经脉','穴位','漫游','方药','知识']
@@ -40,12 +43,16 @@ const synonyms={
 }
 const chars={經:'经',脈:'脉',陰:'阴',陽:'阳',氣:'气',腎:'肾',膽:'胆',臟:'脏',絡:'络',圖:'图',魚:'鱼',際:'际',內:'内',黃:'黄',靈:'灵',樞:'枢',醫:'医',藥:'药',門:'门',頭:'头',風:'风',關:'关',時:'时',肅:'肃',藍:'蓝',劑:'剂',湯:'汤',髒:'脏',雙:'双',頸:'颈',腸:'肠',後:'后',兩:'两',間:'间',腳:'脚',側:'侧',虛:'虚',鬱:'郁',裏:'里',問:'问',頂:'顶',會:'会'}
 const clean=raw=>normalize(raw).replace(/./gu,c=>chars[c]||c)
+// Match transcription, common punctuation and simplified input without
+// changing a single displayed character in the excerpt.
+const readingKey=raw=>clean(simplifiedCommand(raw)).replace(/[「」『』“”‘’《》"'；;]/g,'')
 const aliases=id=>synonyms[id]?.split(' ')||[]
 const items=[]
 function add(section,title,detail,kind,key,terms=[],more={}){
  const entry={section,title,detail,kind,key,...more}
- const names=[title,...terms,traditionalText(title)].map(clean)
- items.push({entry,names,context:clean(detail)})
+ const convert=more.culture?readingKey:clean
+ const names=[title,...terms,traditionalText(title)].map(convert)
+ items.push({entry,names,context:convert(detail)})
 }
 
 for(const [id,title,desc,sys] of regions){
@@ -70,9 +77,26 @@ for(const [id,label,detail] of destinations)add('漫游',label,detail,'journey',
 for(const theme of themes)add('漫游',theme.title,theme.seconds+' 秒 · 三维分镜','theme',theme.id,theme.id==='lung-two-fingers'?['肺经支脉','肺经分叉','腕后分支']:[])
 add('漫游','一条肺经，为何画到两指？','30 秒 · 手部特写','hand','short',['肺经双线','肺经短片','双线短片'])
 stops.forEach(([name,quote],i)=>add('漫游',name,'内经图 · '+chapter(i+1),'land',i+1,[quote]))
-for(const r of readings)add('漫游',r.line,'灵枢 · '+channels[r.id].name,'reading',r.index,[r.heading,r.plain,'灵枢'+channels[r.id].name.slice(3)])
+for(const r of readings){
+ const words=readingWords(r,'en')
+ add('漫游',r.line,'灵枢 · '+channels[r.id].name,'reading',r.index,
+   [r.heading,r.plain,words.plain,r.hint,'灵枢'+channels[r.id].name.slice(3),'灵枢'+r.line],
+   {culture:true,english:r.line,enDetail:'Lingshu · '+channelName(r.id,'en')})
+}
+for(let i=0;i<pairCount;i++){
+ const pair=versePair(i,'zh-CN'),en=versePair(i,'en')
+ const marks=pair.lines.map(l=>l.mark)
+ add('漫游',pair.title,'原典对读 · '+marks.join(' / '),'verse',i,
+   ['原典对读','灵枢对读',pair.question,en.title,en.question,'Lingshu',...pair.lines.map(l=>l.reading.line),marks.join('和')],
+   {culture:true,english:en.title,enDetail:'Read together · '+marks.join(' / ')})
+}
 stages.forEach((s,i)=>add('漫游',s.stage,'人生阶段 · '+s.topic,'life',i,[s.question,s.topic,...s.aliases]))
-for(const t of tours)add('漫游',t.label+'季','四季 · '+t.poem+' · '+t.name,'season',t.season,[t.label,t.label+'天',t.label+'景',t.name,t.poem])
+for(const t of tours){
+ const {line,plain,question}=seasonWords(t.season,'zh-CN'),en=seasonWords(t.season,'en')
+ add('漫游',t.label+'季','四季 · '+line+' · '+t.name,'season',t.season,
+   [t.label,t.label+'天',t.label+'景',t.name,t.poem,line,plain,question,'四气调神大论',en.label,en.plain,en.question],
+   {culture:true,english:en.label,enDetail:'Seasons · '+line+' · '+en.name})
+}
 for(const t of terms)add('漫游',t.name,'节气 · '+t.poem+' · '+t.title,'term',t.index,['节气'+t.name])
 hours.forEach((h,i)=>add('漫游',h.label,'十二时辰 · '+h.span+' · '+h.name,'hour',i))
 for(const [id,title] of stories)add('知识',title,'好奇一问 · 看图解读','story',id)
@@ -163,6 +187,7 @@ export function findEntries(raw,section='全部'){
    }
    if(views.length)return {matches:matches.sort((a,b)=>a.rank-b.rank),blocked}
  }
+ const cultureKey=readingKey(q)
  for(const {entry,names,context} of items){
    if(section!=='全部'&&entry.section!==section)continue
    if(matches[0]?.kind==='fork'&&entry.kind==='theme'&&entry.key===matches[0].key)continue
@@ -177,12 +202,14 @@ export function findEntries(raw,section='全部'){
    if(side&&!entry.limb&&entry.kind!=='point')continue
    let rank=0
    if(q){
-     if(names[0]===q)rank=entry.kind==='graph'?1:0
-     else if(names.includes(q))rank=1
-     else if(names[0].startsWith(q))rank=2
-     else if(names[0].includes(q))rank=3
-     else if(names.slice(1).some(name=>name.includes(q)))rank=4
-     else if(context.includes(q))rank=5
+     const needle=entry.culture?cultureKey:q
+     if(!needle)continue
+     if(names[0]===needle)rank=entry.kind==='graph'?1:0
+     else if(names.includes(needle))rank=1
+     else if(names[0].startsWith(needle))rank=2
+     else if(names[0].includes(needle))rank=3
+     else if(names.slice(1).some(name=>name.includes(needle)))rank=4
+     else if(context.includes(needle))rank=5
      else continue
    }else if(section==='全部'){
      rank=suggestions.indexOf(entry.title)

@@ -1723,6 +1723,7 @@ setupFinder({
      case 'term':return walks.almanac.term(key)
      case 'season':return walks.almanac.tour(key)
      case 'life':return walks.almanac.life(key)
+     case 'verse':return verseShelf(dialog,walks.reader,new Date(),key)
      case 'hand':return preview.open()
      case 'land':return walks.mountain.open(null,key)
      case 'frame':return lesson?pocket.explain(lesson):displayShared({kind:'shot',steps:[{kind,id:key,seconds:10}],index:0,t:.5},true)
