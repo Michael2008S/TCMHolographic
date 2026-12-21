@@ -134,7 +134,11 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
- let cancelPlan,cancelGuide,prior,lastQuestion='',reply='',guided=''
+ let cancelPlan,cancelGuide,prior,priorValid,lastQuestion='',reply='',guided=''
+ function rememberSubject(item,preserve=false){
+   prior=item
+   priorValid=conversation.mention(item,preserve)
+ }
  const reader=narrator($('readReply'),$('pocketRead'),()=>guided||reply)
  const say=(cn,en)=>activeLanguage()==='en'?en:activeLanguage()==='zh-Hant'?traditionalText(cn):cn
  function stopMic(){
@@ -213,7 +217,8 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   rememberTurn()
   delete out.dataset.chatScene;delete out.dataset.chatTitle
   out.replaceChildren()
-  prior=null;lastQuestion=localReply&&guard(q)?'科普范围提示':q;reply=''
+  rememberSubject(null,!!(result?.clarification||result?.review))
+  lastQuestion=localReply&&guard(q)?'科普范围提示':q;reply=''
   input.value='';input.placeholder=say('接着问，或说「回到刚才」','Ask again or type “Go back”')
   add(out,'div',lastQuestion).className='questionBubble'
   compact(false);expand.hidden=true
@@ -233,7 +238,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
    const view=views[result.scene]
    add(out,'div',(result.atlas?'图谱查表 · 未调用云端':'DeepSeek Flash · 待复核')+(view?' · '+view.title:'')).className='chatBadge'
    if(view){showChat(view);compact(true);expand.hidden=false}
-   if(result.atlas&&view?.target)prior=answer(nodes.get(view.target).name)
+   if(result.atlas&&view?.target)rememberSubject(answer(nodes.get(view.target).name))
   }
   add(out,'p',reply).className='pocketReply'
   $('readReply').hidden=false
@@ -241,8 +246,8 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(result?.review){
     input.blur()
     const {id,end,anchor}=result.review
-    prior=answer(nodes.get(id).name+'和'+nodes.get(end).name+'的关系')
-    prior.anchor=anchor
+    const path=answer(nodes.get(id).name+'和'+nodes.get(end).name+'的关系')
+    rememberSubject({...path,anchor},result.preserve)
     out.append(reviewPanel(result.review,(...args)=>{modal.close();openConcept(...args)},(...args)=>{modal.close();explore(...args)}))
   }
   if(result?.clarification){
@@ -268,13 +273,14 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(!prepared&&observation.handle(q)){input.value='';return}
   if(!prepared&&greeting(q))return talk(q,welcome)
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
+  if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
   frameButtons()
   const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:conversation.lesson(q)
   if(reference)q=reference
   if(clarification)return talk(q,clarification.text,{clarification})
-  if(review&&!guard(q))return talk(q,review.text,{review})
+  if(review&&!guard(q))return talk(q,review.text,{review,preserve:!!(chosen||reference)})
   if(!scene&&!lecture.length&&unsupportedCommand(q))return talk(q,commandHint)
   if(!scene&&chat.active&&!lecture.length&&!reference&&!chosen){
     const reason=guard(q)
@@ -306,8 +312,9 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   input.blur()
   if(scene){
     const marker=pathAnchor(currentPath?.()),topic=marker?.id||scene.topic
-    prior=topic&&nodes.has(topic)?answer(nodes.get(topic).name):null
-    if(prior)prior.anchor=marker
+    const current=topic&&nodes.has(topic)?answer(nodes.get(topic).name):null
+    if(current)current.anchor=marker
+    rememberSubject(current,intent?.op!=='locate')
     input.placeholder=say('继续问眼前的画面…','Ask about this view…')
     drawSceneAnswer(out,scene,show)
     requestAnimationFrame(()=>{modal.scrollTop=0})
@@ -320,13 +327,14 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     if(scene)return
     if(demoOnly){
       const focus=conceptId(plan[0])
-      prior=focus?answer(nodes.get(focus).name):null
-      if(prior&&plan[0].side)prior.anchor={id:focus,side:plan[0].side}
+      const item=focus?answer(nodes.get(focus).name):null
+      if(item&&plan[0].side)item.anchor={id:focus,side:plan[0].side}
+      rememberSubject(item,!!(chosen||reference))
       return
     }
   }
   if(a.notice){
-    prior=null
+    rememberSubject(null)
     if(!$('pocketCloud').hidden&&!guard(q))add(out,'small','当前使用图谱检索 · Flash 对话未开启')
     add(out,'p',a.notice)
     if(!guard(q)&&!$('pocketCloud').hidden){
@@ -342,7 +350,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     }
     return
   }
-  prior=a
+  rememberSubject(a,!!(chosen||reference))
   if(!$('pocketCloud').hidden)add(out,'small','图谱检索 · 未调用云端')
   add(out,'p',reply).className='pocketReply'
   cancelGuide=guideCard(out,a.list.map(e=>e.id),{

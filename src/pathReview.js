@@ -11,7 +11,9 @@ export function pathReview(request,state){
  if(!request.linked&&!via)return
  const parts=via?via.slice(1):relationTokens(request.text)
  const current=pathAnchor(state?.path)
- const pair=namedPair(parts.map(p=>p==='它'&&current?nodes.get(current.id).name:p))
+ // Resolve pronouns in the conversation first. The visible marker can be
+ // unrelated to the subject of the last question (e.g. after a tour).
+ const pair=namedPair(parts)
  if(!pair)return
  const {id,end}=pair
  if(![id,end].every(k=>['经穴','经脉','脏腑'].includes(nodes.get(k).type))||readingPath(id,end))return

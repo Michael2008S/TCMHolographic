@@ -1,4 +1,4 @@
-import {membershipSubjects,focusQuestion} from './relationFocus.js'
+import {membershipSubjects,focusQuestion,namedSubject} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
 import {activeLanguage} from './studyLanguages.js'
 import {frameQuestion,frameReading,frameReply,frameControl,frameComparison} from './frameDialogue.js'
@@ -365,6 +365,18 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    }
    return reply
  }
+ function mention(reply,preserve=false){
+   if(!reply){
+     if(!preserve)focus=null
+     return
+   }
+   const record={keys:signature(capture()),rev:revision()}
+   if(!preserve){
+     const target=namedSubject(reply)
+     focus=target?{subjects:[target],...record}:null
+   }
+   return ()=>valid(record,capture())
+ }
  function lesson(raw){
    const input=sceneWords(raw),text=input?.cn||raw,lang=input?.language||activeLanguage()
    const s=capture()
@@ -382,5 +394,5 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    if(result?.reference)return {...resolveLesson(result.reference,s,lang),...result}
    return resolveLesson(text,s,lang)
  }
- return {run,remember,lesson,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;comparison=options=focus=null}}
+ return {run,remember,lesson,mention,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;comparison=options=focus=null}}
 }

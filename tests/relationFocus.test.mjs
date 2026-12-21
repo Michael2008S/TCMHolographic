@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sceneConversation,sceneIntent} from '../src/sceneContext.js'
 import {answer} from '../src/pocket.js'
+import {resolveLesson} from '../src/lecture.js'
 import {membershipSubjects} from '../src/relationFocus.js'
 import {channels,routeSide} from '../src/routes.js'
 
@@ -56,4 +57,37 @@ test('上下文只在原画面有效，未知、敏感、否定和错误侧别�
  another.clear()
  assert(!choice.choose())
  assert(!another.lesson(question).reference)
+})
+
+test('只提问未移动时以刚才命名的点为准，不把漫游结束的标记当成追问对象',()=>{
+ const state={kind:'route',path:{id:'ST',point:2,side:'L'}}
+ let rev=1
+ const c=sceneConversation({capture:()=>state,revision:()=>rev})
+ for(const [name,point,side] of [['右侧中府','LU1','R'],['中府','LU1','L'],['右侧迎香','LI20','R'],['百会','GV20','M']]){
+   const active=c.mention(answer(name+'属于哪条经'))
+   const channel=point.slice(0,2)
+   assert(active())
+   const q='它和'+channels[channel].name+'有什么关系'
+   const result=c.lesson(q)
+   assert(!result.review)
+   const response=answer(result.reference)
+   assert.deepEqual([response.id,response.end],[point,channel])
+   const steps=c.lesson('用25秒讲解'+q).steps
+   assert.deepEqual([steps[0].id,steps[0].side],[point,side])
+   assert.equal(steps.reduce((n,s)=>n+s.seconds,0),25)
+   const [target,end]={LU1:['鱼际','LU10'],LI20:['合谷','LI4'],GV20:['神庭','GV24']}[point]
+   const next=c.lesson('它和'+target+'有什么关系')
+   assert.equal(next.review.id,point)
+   assert.equal(next.review.end,end)
+   assert.equal(next.review.list[0].from,point)
+   rev++
+   assert(!active())
+   const stale=c.lesson(q)
+   assert(!stale.reference&&!stale.review)
+   assert(!resolveLesson(q,state).review)
+ }
+ c.mention(answer('右侧中府'))
+ c.mention(null)
+ assert(!c.lesson('它和鱼际有什么关系').reference)
+ assert.equal(state.path.point,2)
 })

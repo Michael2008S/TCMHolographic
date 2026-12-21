@@ -1,4 +1,5 @@
 import {channels,routeSide} from './routes.js'
+import {sideAt} from './graphSide.js'
 import {lessonRequest} from './lessonLanguage.js'
 import {blockedDemo,spoken} from './navigation.js'
 import {traditionalText} from './chineseScript.js'
@@ -11,6 +12,13 @@ export function membershipSubjects(path){
  if(!p||!(r.midline?path.side==='M':['L','R'].includes(path.side)))return
  const item=(id,side)=>({id,side})
  return [item(p.id,path.side),item(r.id,routeSide(r,path.side,path.point))]
+}
+// An explicit text lookup need not have moved the camera. Keep the
+// matched point or channel, including its side, until the scene changes.
+export function namedSubject(reply){
+ const node=nodes.get(reply?.id)
+ if(reply?.matched||!['经穴','经脉'].includes(node?.type))return
+ return {id:node.id,side:sideAt(reply.anchor,node.id)}
 }
 const location={R:'右侧',L:'左侧',M:'正中'}
 function nameOf({id,side},label=false){
@@ -32,6 +40,7 @@ export function focusQuestion(raw,focus,lang){
  const other=exactTerm(parts[1-index])
  if(!['经穴','经脉','脏腑'].includes(nodes.get(other?.id)?.type))return
  const forced=({'这个穴位':'经穴','这条经':'经脉'})[parts[index]]
+ if(forced&&focus.subjects.every(s=>nodes.get(s.id).type!==forced))return
  const choices=[]
  for(const subject of focus.subjects){
    if(forced&&nodes.get(subject.id).type!==forced)continue
