@@ -34,10 +34,15 @@ button{background:#125f55;color:white;font-size:15px;padding-inline:14px}nav{dis
 <nav class="way" aria-label="填写导航"><button data-jump="phase">填试用</button><button data-jump="phones">填实机</button><button data-jump="files">导入导出</button></nav>
 <section id="results" tabindex="-1" aria-live="polite"><b id="verdict"></b><p id="result"></p><p id="fieldAlert" role="alert"></p><div id="journey"></div><small style="color:inherit">建议观察 5 人，至少 4 人独立完成首日四项。比例按各项已观察人数计算。次日和第七天的后续任务只统计已确认回访者。重开和恢复另需首日已另存。不据此推断整体留存。</small></section>
 <h2>首次使用、次日与第七天</h2>
+<p>请一次只交给试用者一张任务卡。回访日先记录是否主动回来，再给卡。</p>
+<p id="trialCards">@CARDS@</p>
 <p>依次请参与者找到手腕、用自己的话复述双线、生成分享，让同伴在空白档案中打开并核对同一幕。最后另测手动保存。下一天先观察自主回访，再做邀请测试。</p>
 <details><summary>主持人核对要点，完成前不要展示</summary><p>可通过四步漫游找到腕后。复述应区分金色主线到拇指、青色支脉走向食指，知道是传统图解。同伴应看到手骨、同一镜头和暂停状态。提示后才做对的项目单独记录。未观察的项目勿填失败。</p></details>
 <p>如有反馈，每人可各选一处定格、一个模型位置和一组希望对读的同经位置。候选限于中间隔一至两项且两端均有归属来源的组合。先按名称或编号筛选，一对位置正读和倒读合并计算。筛选词不写入文件。单看与整体分开，未提及的保留“未记录”。</p>
 <p>首日再请对方区分古文与解释，另存一组只含示例的对照，按原分类私下备份。记录求助次数，没求助填 0，没观察留空。次日从上次位置读原句，核对人体侧别。第七天请对方重开对照，并在另一个空白测试档案恢复文件，对照原顺序。请始终使用相同的试用序号。</p>
+<details><summary>追加任务 · 读懂原句，再交给同伴</summary>
+<p>首日请参与者用“从腕后直出次指内廉”找出同一组两段原文。请对方说说原句中写了哪些字，哪些颜色或线条来自编者。让同伴打开同一组并指出整理稿位置。参与者自选阅读方式、保存书签，并单独从“我的收藏”导出本机备份。限用虚构测试档案。</p>
+<p>次日先记录是否主动返回，再请参与者继续同一组、同一种读法。第七天先复看原档案，再在另一空档案导入收藏备份核对书签。作品分类备份与收藏备份要分别核对。已保存且实际回访的人才计入续读与恢复观察。不要记录姓名、答题或私人文件名。</p></details>
 <div class="phaseSelect"><label for="phase" style="display:inline">本次填写</label><select id="phase"><option value="all">全部项目</option><option value="first">首次使用</option><option value="next">次日回访</option><option value="week">第七天</option><option value="feedback">独立需求反馈</option></select></div>
 <div id="people"></div><nav><button data-jump="results">查看统计</button><button data-jump="files">导入导出</button></nav>
 <h2>实体手机与浏览器</h2>

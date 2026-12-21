@@ -75,7 +75,12 @@ try{
  }
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
- assert.equal(files.size,28)
+ assert.equal(files.size,33)
+ for(const key of ['first','read','save','next','week']){
+   const html=await readFile(join(tmp,'acceptance/trial/'+key+'.html'),'utf8')
+   assert(html.includes(expected.id)&&html.includes(expected.version))
+   assert.doesNotMatch(html,/<script|https?:|金色|拇指|青色|<a /)
+ }
  for(const name of files){
    if(!name.endsWith('.md'))continue
    const md=await readFile(join(tmp,name),'utf8')

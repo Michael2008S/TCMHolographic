@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {sheet,checked,reviewNeeds,tasks,conflict,countPeople} from '../tools/field-study.mjs'
-import {journeyStats,journeyText,fieldPhase} from '../tools/field-journey.mjs'
+import {pairStats,journeyStats,journeyText,fieldPhase} from '../tools/field-journey.mjs'
 import {openStudy,reviewFile,reviewRows} from '../tools/field-review.mjs'
 import {legacyStudy} from './legacyStudy.mjs'
 test('首日求助零次与空白分开，侧别和七日回访按实际观察任务计数',()=>{
@@ -58,4 +58,34 @@ test('拒收新增字段的越界值和额外身份，新增项目遇阻时不�
  Object.assign(d.phones.ios,{groupQr:2,sheet:3})
  assert.deepEqual(reviewNeeds(d).issues,['iPhone 实扫整组并核对顺序'])
  assert(reviewNeeds(d).unknown.includes('iPhone 离线打开图文页'))
+})
+
+test('对读仅统计首日已存书签且回访者，不把未观察当作失败',()=>{
+ const d=sheet('v','h'),[a,b,c,e]=d.people
+ Object.assign(a,{findPair:1,drawing:2,bookmark:1,readPeer:1,return:1,continuePair:1,week:2,restorePair:3})
+ Object.assign(b,{findPair:3,drawing:1,bookmark:2,return:2,continuePair:3})
+ Object.assign(c,{return:1,continuePair:1,restorePair:1})
+ Object.assign(e,{bookmark:1,return:1,week:2,restorePair:1})
+ assert.deepEqual(pairStats(d),{find:[1,2],drawing:[1,2],peer:[1,1],bookmark:[2,3],next:[1,2],week:[1,2],pending:[3]})
+ assert.equal(checked(d,'v','h'),d)
+ c.week=3
+ assert.throws(()=>checked(d,'v','h'))
+ c.week=0;c.return=3
+ assert.throws(()=>checked(d,'v','h'))
+})
+test('第四版匿名表保留旧值，追加对读字段均未观察，兼容含复查文件',async()=>{
+ const d=legacyStudy('v','h',4)
+ d.people[0].helps=0
+ d.people[0].pair=1
+ d.people[0].course=d.people[1].course=2
+ d.phones.ios.paste=1
+ const migrated=checked(d,'v','h')
+ assert.equal(migrated.people[0].pair,1)
+ assert.equal(migrated.people[0].helps,0)
+ assert.equal(migrated.people[0].findPair,0)
+ assert.equal(migrated.phones.ios.paste,1)
+ assert.equal(migrated.phones.ios.pairLink,0)
+ const rows=reviewRows(reviewNeeds(migrated))
+ const file=await reviewFile(d,rows,'v','h')
+ assert.deepEqual((await openStudy(file,'v','h')).study,migrated)
 })

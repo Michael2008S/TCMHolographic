@@ -51,7 +51,7 @@ function requireValid(ok){
  if(!ok)throw Error('复查条目或匿名观察不匹配。')
 }
 function validate(study,rows,version,build){
- requireValid(['guanluo-study/2','guanluo-study/3','guanluo-study/4'].includes(study?.format))
+ requireValid(['guanluo-study/2','guanluo-study/3','guanluo-study/4','guanluo-study/5'].includes(study?.format))
  const expected=reviewRows(reviewNeeds(checked(study,version,build)))
  requireValid(Array.isArray(rows)&&rows.length>0&&rows.length===expected.length)
  const keys=new Set(expected.map(row=>row.key))

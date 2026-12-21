@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {selections} from './field-candidates.mjs'
 import pkg from '../package.json' with {type:'json'}
+import {readingCards,readingCard} from './reading-trial.mjs'
 import {buildInfo} from './build-info.mjs'
 
 const html=await readFile('dist/index.html','utf8')
@@ -14,7 +15,9 @@ const checklist=(await build({entryPoints:['tools/functional-ui.mjs'],bundle:tru
 const functional=await readFile('tools/functional-page.html','utf8')
 const sheet=await readFile('tools/field-sheet.html','utf8')
 const folder='release/acceptance/'
-await mkdir(folder,{recursive:true})
+await mkdir(folder+'trial',{recursive:true})
+for(const card of readingCards)await writeFile(folder+'trial/'+card[0]+'.html',readingCard(card,version,id))
+const cards=readingCards.map(([key,label])=>'<a href="trial/'+key+'.html" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('　')
 await copyFile('docs/acceptance.md',folder+'acceptance.md')
 // The standalone field worksheet does not contain the review site or
 // developer guides. Retain the labels and the filenames of the full kit.
@@ -23,5 +26,5 @@ const guide=(await readFile('docs/review.md','utf8'))
 await writeFile(folder+'review.md',guide)
 await writeFile(folder+'atlas.html',html)
 await writeFile(folder+'functional.html',functional.replace('@VERSION@',version).replace('@ID@',id).replace('@SCRIPT@',()=>checklist))
-await writeFile(folder+'index.html',sheet.replace('@VERSION@',version).replace('@ID@',id).replace('@SCRIPT@',()=>script))
+await writeFile(folder+'index.html',sheet.replace('@CARDS@',cards).replace('@VERSION@',version).replace('@ID@',id).replace('@SCRIPT@',()=>script))
 console.log('匿名试用与真机验收 ·',version,id,folder+'index.html')

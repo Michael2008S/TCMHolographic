@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto'
 import {readFile,mkdir,mkdtemp,writeFile,rename,rm,cp} from 'node:fs/promises'
 import {join,dirname} from 'node:path'
 import pkg from '../package.json' with {type:'json'}
+import {readingCards,readingCard} from './reading-trial.mjs'
 import {buildInfo} from './build-info.mjs'
 import {reviewSnapshot} from './review-snapshot.mjs'
 import {prepareEdition,candidateFiles} from './edition-release.mjs'
@@ -13,6 +14,7 @@ import {cases} from './functional-cases.mjs'
 import {selections as candidates} from './field-candidates.mjs'
 
 const files=[
+ ...readingCards.map(([name])=>'acceptance/trial/'+name+'.html'),
  'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md',
  'acceptance/review.md','acceptance/atlas.html',
  ...['surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
@@ -25,6 +27,10 @@ const contents=new Map()
 for(const file of files)contents.set(file,await readFile('release/'+file))
 const text=file=>contents.get(file).toString('utf8')
 const atlas=text('acceptance/atlas.html'),{version,id}=buildInfo(atlas,pkg.version)
+for(const card of readingCards){
+ const path='acceptance/trial/'+card[0]+'.html'
+ check(text(path)===readingCard(card,version,id),path)
+}
 const current=await reviewSnapshot()
 const {digest}=current
 const report=JSON.parse(text('review/review.json')),wrist=JSON.parse(text('review/wrist.json'))

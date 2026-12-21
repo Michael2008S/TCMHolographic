@@ -49,7 +49,7 @@ test('五人每人一项，至多两组重复。平铺排序、设备遇阻和�
  const old=legacyStudy('test','blank',2)
  old.people[0].motion=old.people[1].motion=1
  const reset=checked(old,'test','blank')
- assert.equal(reset.format,'guanluo-study/4')
+ assert.equal(reset.format,'guanluo-study/5')
  assert(reset.people.every(p=>p.course===0))
  const v2=await reviewFile(old,[{key:'motion:1',feedback:1,ios:0,android:0,source:1,spatial:0}],'test','blank')
  const opened=await openStudy(v2,'test','blank')
