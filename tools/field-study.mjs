@@ -25,7 +25,7 @@ export function sheet(version,build){
  return {format:'guanluo-study/2',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
 }
 function check(ok){if(!ok)throw Error('格式、字段或构建编号不匹配，当前记录未改变。')}
-const exact=(a,b)=>a!==null&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k))
+export const exact=(a,b)=>a!==null&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k))
 function validate(row,list){
  check(exact(row,blank(list)))
  for(const [key,,values,max] of list){

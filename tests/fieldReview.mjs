@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {preview} from './preview.mjs'
 import '../tools/field-kit.mjs'
 import {sheet,phoneTasks} from '../tools/field-study.mjs'
@@ -43,6 +44,40 @@ await preview(async({p,shot})=>{
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await p.locator('#priorities legend').scrollIntoViewIfNeeded()
  await shot('field-recheck-synthetic')
+ const save=async selector=>{
+   const request=p.waitForEvent('download')
+   await p.click(selector)
+   return JSON.parse(await readFile(await (await request).path(),'utf8'))
+ }
+ const plain=await save('#download'),withChecks=await save('#downloadReview')
+ assert.equal(plain.format,'guanluo-study/2')
+ assert.equal(withChecks.format,'guanluo-field-review/1')
+ assert.deepEqual(withChecks.study,plain)
+ assert.equal(withChecks.rows[0].ios,0)
+ assert.equal(withChecks.rows[0].android,1)
+ await p.reload()
+ assert(await p.isHidden('#downloadReview'))
+ await upload(withChecks);await p.waitForSelector('#confirm')
+ assert.match(await p.innerText('#notice'),/同时恢复 1 项/)
+ assert.equal(await p.locator('[data-check]').count(),0)
+ await p.click('#confirm')
+ assert.equal(await decision(),'check')
+ assert.equal(await p.inputValue('[data-check=spatial]'),'1')
+ await choose('ios',1)
+ assert.equal(await decision(),'consider')
+ await upload({...withChecks,sha256:'invalid'})
+ await p.getByText(/文件完整性/).waitFor()
+ assert(await p.isHidden('#confirm'))
+ assert.equal(await decision(),'consider')
+ await upload(withChecks);await p.waitForSelector('#confirm')
+ await choose('spatial',2)
+ assert(await p.isHidden('#confirm'))
+ assert.equal(await decision(),'hold')
+ await upload(plain);await p.waitForSelector('#confirm')
+ assert.match(await p.innerText('#notice'),/清空本页复查/)
+ await p.click('#confirm')
+ assert.equal(await p.inputValue('[data-check=spatial]'),'0')
+ assert.equal(await decision(),'observe')
  await p.locator('[data-field=motion]').nth(1).selectOption('0')
  await p.locator('[data-field=motion]').nth(2).selectOption('0')
  assert.equal(await p.locator('[data-check]').count(),0)

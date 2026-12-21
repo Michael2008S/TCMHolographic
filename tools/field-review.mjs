@@ -1,3 +1,6 @@
+import {digest} from '../src/contentDigest.js'
+import {exact,checked,reviewNeeds} from './field-study.mjs'
+
 // A repeated entry is a prompt for a human check. These choices never
 // populate review notes, change an approval or enable new public content.
 const replay=['未测','在实机重开正常','重开遇阻','无法测量']
@@ -41,4 +44,38 @@ export function assessment(needs,rows){
  })
  const advice=blocked.length?'先处理设备问题，暂缓扩充镜头。'+blocked.join('、'):needs.advice
  return {decisions,advice}
+}
+
+const format='guanluo-field-review/1'
+function requireValid(ok){
+ if(!ok)throw Error('复查条目或匿名观察不匹配。')
+}
+function validate(study,rows,version,build){
+ requireValid(study?.format==='guanluo-study/2')
+ const expected=reviewRows(reviewNeeds(checked(study,version,build)))
+ requireValid(Array.isArray(rows)&&rows.length>0&&rows.length===expected.length)
+ const keys=new Set(expected.map(row=>row.key))
+ for(const row of rows){
+   requireValid(exact(row,expected[0])&&keys.delete(row.key))
+   for(const [key,,choices] of checks){
+     const value=row[key]
+     requireValid(Number.isInteger(value)&&value>=0&&value<choices.length)
+   }
+ }
+}
+
+// Bind a single anonymous snapshot to its enumerated checks. Derived
+// decisions, URLs, names, signatures and free text never enter the file.
+export async function reviewFile(study,rows,version,build){
+ validate(study,rows,version,build)
+ const snapshot=JSON.parse(JSON.stringify({format,study,rows}))
+ return {...snapshot,sha256:await digest(snapshot)}
+}
+export async function openStudy(value,version,build){
+ if(value?.format!==format)return {study:checked(value,version,build),rows:[]}
+ const {study,rows,sha256}=value
+ requireValid(exact(value,{format,study,rows,sha256}))
+ validate(study,rows,version,build)
+ requireValid(sha256===await digest({format,study,rows}))
+ return {study,rows}
 }

@@ -1,5 +1,5 @@
 import {tasks,phoneTasks,sheet,checked,countPeople,reviewNeeds} from './field-study.mjs'
-import {checks,reviewRows,assessment} from './field-review.mjs'
+import {checks,reviewRows,assessment,reviewFile,openStudy} from './field-review.mjs'
 const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
 let data=sheet(version,build),pending=null,revision=0,rows=[]
@@ -23,6 +23,7 @@ function summary(change){
  const needs=reviewNeeds(data)
  const {items,unknown}=needs
  rows=reviewRows(needs,rows,change)
+ $('downloadReview').hidden=$('reviewHint').hidden=!rows.length
  const gaps=$('deviceGaps')
  gaps.hidden=!unknown.length
  gaps.querySelector('summary').textContent='设备清单 · '+unknown.length+' 项待测或需修正'
@@ -102,15 +103,24 @@ function paint(){
  $('phones').replaceChildren(...['ios','android'].map(k=>renderRow(k==='ios'?'iPhone · Safari':'安卓 · Chrome',data.phones[k],phoneTasks)))
  summary()
 }
-$('download').onclick=()=>{
+async function download(withReviews){
  const invalid=document.querySelector(':invalid')
  if(invalid)return invalid.reportValidity()
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify(checked(data,version,build),null,2)],{type:'application/json'}))
- a.download='观络-匿名验收-'+build+'.json'
- a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
- report('已请求导出匿名记录。')
+ const turn=revision
+ try{
+   const record=withReviews?await reviewFile(data,rows,version,build):checked(data,version,build)
+   if(turn!==revision)return
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
+   a.download='观络-'+(withReviews?'匿名复查':'匿名验收')+'-'+build+'.json'
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+   report(withReviews?'已请求导出匿名试用、实机和复查记录。':'已请求导出匿名记录，不含复查选项。')
+ }catch{
+   if(turn===revision)report('无法导出。请检查选项和数值，并使用本机离线文件或 HTTPS 页面。')
+ }
 }
+$('download').onclick=()=>download(false)
+$('downloadReview').onclick=()=>download(true)
 $('import').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const turn=++revision
@@ -120,17 +130,18 @@ $('file').onchange=async e=>{
  if(!file)return
  if(file.size>32768)return report('文件过大，当前记录未改变。')
  try{
-   const next=checked(JSON.parse(await file.text()),version,build)
+   const next=await openStudy(JSON.parse(await file.text()),version,build)
    if(revision!==turn)return
    pending=next
-   report('将替换本页填写结果，文件含 '+countPeople(pending).observed+' 份完整首日观察。')
+   report('将整体替换本页，含 '+countPeople(next.study).observed+' 份完整首日观察。'+
+     (next.rows.length?'同时恢复 '+next.rows.length+' 项复查选项。':'文件不含复查选项，确认后清空本页复查选项。'))
    $('confirm').hidden=false
- }catch{if(revision===turn)report('只接受相同构建导出的匿名验收文件，当前记录未改变。')}
+ }catch{if(revision===turn)report('请核对版本、构建、选项与文件完整性，当前记录未改变。')}
 }
 $('confirm').onclick=()=>{
  if(!pending)return
  revision++
- data=pending;rows=[];pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
+ data=pending.study;rows=pending.rows;pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
 }
 $('print').onclick=()=>window.print()
 paint()
