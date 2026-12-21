@@ -24,6 +24,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:catalogs": "node tests/catalogVersions.mjs",
     "test:compat": "npm run build && node tests/compatVersions.mjs",
+    "clean:preview": "node tools/workspace-cleanup.mjs --preview",
+    "clean": "node tools/workspace-cleanup.mjs --apply",
     "test:full": "node tests/validate-all.mjs",
     "test:semantic": "npm run prepare:semantic && node tests/semantic.mjs",
     "test:dictation": "npm run prepare:dictation && npm run prepare:semantic && node tests/sample.mjs",
