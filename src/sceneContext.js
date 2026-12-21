@@ -1,3 +1,4 @@
+import {editQuery} from './lessonEdits.js'
 import {membershipSubjects,focusQuestion,namedSubjects} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -377,7 +378,17 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    }
    return ()=>valid(record,capture())
  }
+ let recent
  function lesson(raw){
+   const s=capture()
+   const edit=valid(recent,s)&&editQuery(raw,recent.query,recent.choices)
+   if(edit?.choose&&!edit.choose())recent=null
+   const query=recent&&edit?.query||raw
+   const result=buildLesson(query)
+   recent=result.steps.length||result.clarification?{keys:signature(s),rev:revision(),query:result.reference||query,choices:result.clarification?.choices}:null
+   return query===raw?result:{...result,reference:result.reference||query}
+ }
+ function buildLesson(raw){
    const input=sceneWords(raw),text=input?.cn||raw,lang=input?.language||activeLanguage()
    const s=capture()
    if(focus&&!valid(focus,s))focus=null
@@ -397,5 +408,5 @@ export function sceneConversation({capture,restore,act,revision,spatial}){
    }
    return resolveLesson(text,s,lang)
  }
- return {run,remember,lesson,mention,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;comparison=options=focus=null}}
+ return {run,remember,lesson,mention,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;recent=comparison=options=focus=null}}
 }

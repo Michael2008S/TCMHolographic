@@ -34,3 +34,12 @@ test('short pair input keeps both source IDs',()=>{
  assert.deepEqual(resolveLesson(q).steps.filter(s=>s.kind==='belongs').map(s=>s.id),['G78','G80'])
  }
 })
+import {editQuery} from '../src/lessonEdits.js'
+test('spoken edits reuse only the selected candidate and preserve duration',()=>{
+ const q='用25秒讲解左肺的吸气末',choices=resolveLesson(q).clarification.choices
+ for(const phrase of ['下叶','第二个'])assert.equal(editQuery(phrase,q,choices),choices[1])
+ const original='讲解右侧列缺和太渊的关系'
+ assert.equal(resolveLesson(editQuery('改成30秒',original).query).steps.reduce((n,x)=>n+x.seconds,0),30)
+ assert.equal(resolveLesson(editQuery('倒过来讲',original).query).steps[0].id,'LU9')
+ assert.equal(editQuery('换成呼气末','只看左肺上叶的吸气末').query,'只看左肺上叶的呼气末')
+})

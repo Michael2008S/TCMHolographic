@@ -35,6 +35,7 @@ const describe=/^(它|这个|这个穴位|这条经|前者|后者|第一个|第�
 // to the screen still follows the live scene, not the last graph lookup.
 export function focusQuestion(raw,focus,lang,path){
  if(!focus||typeof raw!=='string'||raw.length>120||/[<>\x00-\x1f]/.test(raw)||blockedDemo(raw))return
+ raw=raw.replace(/^(?:带我看看|看看|讲)(它|前者|后者)$/,'讲解$1').replace(/^它在哪儿$/,'它是什么')
  const request=lessonRequest(raw)
  if(request?.specific)return
  const phrase=request?.text||relationPhrase(spoken(raw).replace(/^那/,''))
