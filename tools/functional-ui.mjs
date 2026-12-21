@@ -38,13 +38,17 @@ function render(){
    '42':'经穴归属、三语对读、动态卡与持续运行',
    '421':'跨入口侧别与接收版本','43':'动作检索、阶段讲解与膈肌对照',
    '44':'相邻对读与试用反馈','441':'跨侧接收、收藏恢复与中文名称',
-   '45':'动作口语、双概念搜索与多轮追问','46':'非相邻对读与反馈复查'
+   '45':'动作口语、双概念搜索与多轮追问','46':'非相邻对读与反馈复查',
+   '461':'侧别追问、编号与窄屏操作','47':'跨入口讲解、顺序和兼容预览','48':'原画面对照及本机试读',
+   '481':'换题、原稿和单幅分享','49':'作品和足迹','410':'定格导读与投影',
+   '4101':'连续追问、整包恢复和时长','411':'初访、精细结构、时辰与原文','412':'对读、视图、整组分享与分日回访'
  }
+ const versions={'410':'4.10','4101':'4.10.1','411':'4.11','412':'4.12'}
  const groups=new Set(cases.map(([key])=>key.split('-')[0]))
  for(const id of groups){
    const title=titles[id]||'产品功能'
    const group=add($('cases'),'section')
-   add(group,'h2','V'+[...id].join('.')+'　'+title)
+   add(group,'h2','V'+(versions[id]??[...id].join('.'))+'　'+title)
    for(const [key,name,steps,expected] of cases.filter(([key])=>key.startsWith(id+'-'))){
      const row=add(group,'article'),body=add(row,'div')
      row.id=key

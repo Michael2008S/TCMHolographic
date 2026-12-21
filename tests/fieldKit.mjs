@@ -71,6 +71,9 @@ await preview(async({p,shot})=>{
  assert.deepEqual(await p.locator('article').evaluateAll(list=>list.map(el=>el.id)),cases.map(([id])=>id))
  assert.match(await p.innerText('#cases'),/V3\.8\.1[\s\S]+V3\.9[\s\S]+V4\.0[\s\S]+完成一项新手贡献/)
  assert.match(await p.innerText('#cases'),/V4\.4\.1.*跨侧接收[\s\S]*V4\.5.*动作口语[\s\S]*V4\.6.*非相邻对读与反馈复查/)
+ const chapters=await p.locator('#cases h2').allTextContents()
+ assert.deepEqual(chapters.slice(-9).map(v=>v.split('　')[0]),['V4.6.1','V4.7','V4.8','V4.8.1','V4.9','V4.10','V4.10.1','V4.11','V4.12'])
+ assert(!chapters.some(v=>v.endsWith('产品功能')))
  assert.equal(await p.innerText('#build'),v.build)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  const first='article[id="34-side"] select'
