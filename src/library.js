@@ -1,3 +1,6 @@
+import {verseKey,checkedPlaces,readPlaces,refreshVerseHome} from './versePlaces.js'
+import {versePair,pairIds} from './verseCatalog.js'
+import {word} from './timeWords.js'
 import {pins,cleanPins,pinKey} from './trail.js'
 import {stories} from './explore.js'
 import {read as cleanProgress,storageKey} from './learning.js'
@@ -24,6 +27,7 @@ export function parseBackup(value){
  }
  return {format,edition,stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[]),
    ...(Object.hasOwn(value,'networkPaths')?{networkPaths:cleanPaths(value.networkPaths)}:{}),
+   ...(Object.hasOwn(value,'verses')?{verses:checkedPlaces(value.verses)}:{}),
    ...(Object.hasOwn(value,'visits')?{visits:cleanVisits(value.visits)}:{})}
 }
 // Use a journaled write. Release space first and restore the original keys
@@ -36,6 +40,7 @@ export function replaceBackup(store,before,data){
    [storageKey,JSON.stringify(data.progress)]
  ]
  if(data.networkPaths)updates.push([pathKey,data.networkPaths.length?JSON.stringify(data.networkPaths):null])
+ if(data.verses)updates.push([verseKey,data.verses.length?JSON.stringify(data.verses):null])
  if(data.visits)updates.push([records,JSON.stringify(data.visits)],[choice,null])
  const changes=updates.map(([k,v])=>[k,v,store.getItem(k)]).filter(([,v,old])=>v!==old)
  const puts=([k,v])=>v==null?store.removeItem(k):store.setItem(k,v)
@@ -48,7 +53,7 @@ export function replaceBackup(store,before,data){
    throw err
  }
 }
-export function library(landing,tutor,dialog,toast,journal,openNetwork){
+export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair){
  const study=tutor.study
  let current=null
  function read(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -58,7 +63,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
  }
  function snapshot(withVisits=false){
    const id=read(last)
-   return {format:'guanluo/1',edition:version,map:pins(),stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress:study.snapshot(),...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage)}:{})}
+   return {format:'guanluo/1',edition:version,map:pins(),stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress:study.snapshot(),...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage),verses:readPlaces(localStorage)}:{})}
  }
  function visitLink(id,label){
    return `<button data-story="${id}">${label||stories.find(s=>s[0]===id)[1]} <span>↗</span></button>`
@@ -80,10 +85,57 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
  window.addEventListener('storage',e=>{
    if(!e.key||e.key.startsWith(prefix)){star();if($('savedList')&&$('dialog').open)list()}
  })
+ function forgetVerses(next){
+   // An imported snapshot must not silently reintroduce removed bookmarks.
+   const raw=read(undo)
+   if(raw){
+     try{
+       const backup=parseBackup(JSON.parse(raw))
+       delete backup.verses
+       if(!save(undo,JSON.stringify(backup)))return
+     }catch{if(!save(undo,null))return}
+   }
+   if(!save(verseKey,next.length?JSON.stringify(next):null))return
+   $('acceptBackup').hidden=true;$('acceptBackup').onclick=null
+   $('summary').textContent=''
+   refreshVerseHome()
+ }
+ function bookmarks(){
+   const host=$('savedList')
+   let places
+   try{places=readPlaces(localStorage)}
+   catch{
+     const warning=document.createElement('p')
+     warning.textContent=word('对读书签无法读取，原记录保留。','Cannot read bookmarks. Originals kept.')
+     host.append(warning)
+     return
+   }
+   if(!places.length)return
+   const header=document.createElement('h3')
+   header.textContent=word('原典对读 · ','Reading bookmarks · ')+places.length
+   host.append(header)
+   for(const item of places){
+     const row=document.createElement('div'),open=document.createElement('button'),remove=document.createElement('button')
+     row.className='verseLibrary'
+     open.textContent=versePair(pairIds.indexOf(item.pair)).title+(item.plain?word(' · 白话',' · Notes'):'')
+     open.onclick=()=>openPair(item)
+     remove.textContent=word('移除','Remove')
+     remove.setAttribute('aria-label',remove.textContent+' '+open.textContent)
+     remove.onclick=()=>{
+       if(!confirm(word('移除这组对读书签？','Remove this bookmark?')))return
+       if(read(verseKey)!==JSON.stringify(places)){list();toast(word('书签已更新，请重试。','Bookmarks changed. Try again.'));return}
+       forgetVerses(places.filter(p=>p!==item))
+       list()
+     }
+     row.append(open,remove)
+     host.append(row)
+   }
+ }
  function list(){
    const {stars,current}=snapshot()
    $('savedList').innerHTML=(current?visitLink(current,'接着看 · '+stories.find(s=>s[0]===current)[1]):'')+
     '<h3>收藏的问题 · '+stars.length+'</h3>'+(stars.map(id=>visitLink(id)).join('')||'<p>打开首页「好奇一问」，点 ☆ 收藏喜欢的问题。</p>')
+   bookmarks()
    let paths
    try{paths=readPaths(localStorage)}
    catch{$('savedList').insertAdjacentHTML('beforeend','<p>无法读取关系路径，请检查版本和本机存储。</p>');return}
@@ -120,7 +172,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
  const favorites=()=>ids.filter(i=>read(key(i)))
  $('saved').onclick=()=>{
    dialog('我的收藏',`<section class="visitLog"></section><div id="savedList"></div><h3>本机备份</h3>
-   <p>包含收藏的问题和关系路径、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不含年轮、打卡、录音、对话、复核笔记或自动记录授权。讲解与对照另在「科普创作 → 我的作品」备份。观察档案请在「七天回顾 → 数据与隐私」单独管理。</p>
+   <p>包含收藏的问题、关系路径、对读书签、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不含年轮、打卡、录音、对话、复核笔记或自动记录授权。讲解与对照另在「科普创作 → 我的作品」备份。观察档案请在「七天回顾 → 数据与隐私」单独管理。</p>
    <div class="links"><button id="backup">导出备份</button><button id="restore">导入备份</button><button id="revert" hidden>恢复导入前记录</button><button id="eraseStars">清空收藏</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">确认覆盖</button>`)
    journal.mount($('detail').querySelector('.visitLog'))
@@ -136,9 +188,9 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
    }
    $('restore').onclick=()=>$('backupFile').click()
    $('eraseStars').onclick=()=>{
-     if(!confirm('清空收藏的问题、关系路径和上次的问题？探索足迹、学习记录和已有备份将保留。'))return
+     if(!confirm('清空收藏的问题、关系路径、对读书签和上次的问题？探索足迹、学习记录和已有备份将保留。'))return
      for(const i of ids)save(key(i),null)
-     save(last,null);save(pathKey,null);star();list()
+     save(last,null);save(pathKey,null);forgetVerses([]);star();list()
    }
    function preview(text){
      $('acceptBackup').hidden=true;$('acceptBackup').onclick=null
@@ -146,6 +198,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
        const data=parseBackup(JSON.parse(text))
        $('summary').textContent=`将用 ${data.stars.length} 个收藏、${data.map.length} 个地图主题、${Object.keys(data.progress.courses).length} 门课程、${Object.keys(data.progress.scores).length} 条答题记录及偏好覆盖本机记录。保留一份覆盖前副本。`
        $('summary').textContent+=data.networkPaths?'本次导入含 '+data.networkPaths.length+' 条收藏的关系路径，将覆盖本机收藏的路径。':'此备份没有关系路径，保留当前路径收藏。'
+       $('summary').textContent+=data.verses?'将用 '+data.verses.length+' 组对读书签覆盖本机书签。':'此备份没有对读书签，保留本机书签。'
        $('summary').textContent+=data.visits?
          `另含 ${data.visits.saved.length} 个位置和 ${data.visits.recent.length} 条自动足迹，将覆盖本机足迹及探索进度并暂停自动记录。`:'此备份没有足迹数据，保留当前足迹与自动记录设置。'
        $('acceptBackup').hidden=false
@@ -155,7 +208,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
          tutor.close()
          study.restore(data.progress)
          window.dispatchEvent(new Event('guanluo:interests'))
-         journal.refresh();star();list();$('revert').hidden=false;$('acceptBackup').hidden=true;$('acceptBackup').onclick=null
+         journal.refresh();refreshVerseHome();star();list();$('revert').hidden=false;$('acceptBackup').hidden=true;$('acceptBackup').onclick=null
          $('summary').textContent='已恢复。重新打开应用后所有偏好生效。'
        }
      }catch{$('summary').textContent='文件损坏、过大或版本不兼容。未覆盖任何记录。'}

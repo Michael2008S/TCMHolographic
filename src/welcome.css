@@ -257,3 +257,10 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
  #verseCards .versePlain{margin:4px 0 8px}
  #verseShelf details{margin-top:2px}
 }
+
+#verseBookmarks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px}
+#verseBookmarks small{flex:1 1 126px}
+#verseBookmarks button{font-size:14px}
+.verseLibrary{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.verseLibrary button:first-child{flex:1;min-width:125px;text-align:left}
+#savedList .verseLibrary button:last-child{width:auto;padding-inline:12px}

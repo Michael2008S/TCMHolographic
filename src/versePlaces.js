@@ -1,0 +1,34 @@
+import {pairIds} from './verseCatalog.js'
+
+export const verseKey='guanluo.library.v1.verses'
+export function checkedPlaces(list){
+ const invalid=()=>{throw Error('对读书签无效')}
+ if(!Array.isArray(list)||list.length>pairIds.length)invalid()
+ const seen=new Set()
+ return Array.from(list,item=>{
+   if(!item||typeof item!=='object'||Object.keys(item).length!==3)invalid()
+   const {pair,plain,sources}=item
+   if(!pairIds.includes(pair)||seen.has(pair)||typeof plain!=='boolean'||
+     !Number.isInteger(sources)||sources<0||sources>3)invalid()
+   seen.add(pair)
+   return {pair,plain,sources}
+ })
+}
+export function readPlaces(store){
+ const raw=store.getItem(verseKey)
+ return raw===null?[]:checkedPlaces(JSON.parse(raw))
+}
+export function savePlace(store,item){
+ const [place]=checkedPlaces([item])
+ const next=[place,...readPlaces(store).filter(v=>v.pair!==place.pair)]
+ store.setItem(verseKey,JSON.stringify(next))
+ return next
+}
+export function lastPlace(){
+ try{return readPlaces(localStorage)[0]}catch{return null}
+}
+export function refreshVerseHome(){
+ const el=document.getElementById('openVerses')
+ const place=lastPlace()
+ if(el)el.textContent=place?'续读原文':'读原文'
+}

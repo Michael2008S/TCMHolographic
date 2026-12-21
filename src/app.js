@@ -75,6 +75,7 @@ import {exploration,regions} from './explore.js'
 import {setupDaily,destination} from './daily.js'
 import {pointIndex} from './atlasProgress.js'
 import {readings} from './readings.js'
+import {refreshVerseHome,verseKey} from './versePlaces.js'
 import {verseShelf} from './versePairs.js'
 import {excerptPath} from './cultureLinks.js'
 import {icon} from './icons.js'
@@ -1668,6 +1669,8 @@ function runPlan(steps,sound=false,paused=false,credit=null,language,index=0){
 }
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
+refreshVerseHome()
+window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 $('openVerses').onclick=()=>verseShelf(dialog,walks.reader)
 const observation=setupObservation({
  getBody:()=>visual?.mapData(),
@@ -2027,7 +2030,7 @@ const intro=firstWalk({dialog,
 })
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
-const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork)
+const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>verseShelf(dialog,walks.reader,new Date(),place))
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
 const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})

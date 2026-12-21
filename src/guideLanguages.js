@@ -48,7 +48,7 @@ export const guideLabels=[
  ['观络　/　身体地图','Guanluo　/　Body map','觀絡　/　身體地圖'],
  ['初次探索 · 4 步','4 steps','初次探索 · 4 步'],['初次探索','First tour','初次探索'],['自由操作','Explore','自由操作'],
  ['退出','Exit','退出'],['下一站 · 手舟骨 →','Scaphoid →','下一站 · 手舟骨 →'],['上一步','Back','上一步'],['下一步','Next','下一步'],
- ['读原文','Classics','讀原文'],['回首页','Home','回首頁'],['重试保存','Retry','重試儲存'],['接着看','Resume','接著看'],
+ ['读原文','Classics','讀原文'],['续读原文','Resume','續讀原文'],['回首页','Home','回首頁'],['重试保存','Retry','重試儲存'],['接着看','Resume','接著看'],
  ['已保存。可在「我的收藏」中接着看。','Saved. Resume from Saved.','已儲存。可在「我的收藏」中接著看。'],
  ['极简科普','Simple','極簡科普'],['拖动旋转 · 模型与讲解待复核','Drag to turn · Pending review · Chinese audio','拖動旋轉 · 模型與講解待複核'],['仅字幕','Captions only','僅字幕'],
  ['语音输入','Dictate','語音輸入'],['停止听写','Stop dictation','停止聽寫'],['清除上下文','Clear chat','清除上下文'],

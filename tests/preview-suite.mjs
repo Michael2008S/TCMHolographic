@@ -8,7 +8,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- v413:['fieldFinder','cultureFinder'],
+ v413:['versePlaces','fieldFinder','cultureFinder'],
  v4121:['retryLesson','draftGuard'],
  v412:['deckLink','deckSheet','plateCatalog','fieldJourney','versePairs','fieldFile','fieldPlanes','studyTabs','handSources','filmLanguages','compoundLesson','cultureQuestions','surfaceShader','boneCompare'],
  v411:['continuousEdits','regionalLayers','cultureHome','field','timeWords','seasonCulture','pairedPaths','cultureLinks'],
