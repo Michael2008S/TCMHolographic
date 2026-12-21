@@ -95,6 +95,8 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
      original.querySelector('summary').textContent=item.linkOnly?'查看完整场景编号':'保留原镜头与进度'
      original.querySelector('p').textContent='在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。'+(item.linkOnly?'':'也可保存离线知识卡。')
      $('shareHelp').textContent=item.linkOnly?'仅分享目录条目和公开选择，可先核对链接标题。':item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'
+     const bar=$('studyCompareBar')
+     if(bar&&!bar.hidden)$('shareHelp').textContent='仅分享当前一幅（'+$('compareBack').textContent+'）。整组请在对照创作中导出对照文件。'+$('shareHelp').textContent
      $('sendScene').hidden=typeof navigator.share!=='function'
      render()
    }
