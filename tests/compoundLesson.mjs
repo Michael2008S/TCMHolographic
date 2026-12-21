@@ -25,6 +25,10 @@ await preview(async({p,tap,shot,ask})=>{
  await check('改成两分六十秒',/20 到 180.*保留/)
  await check('改成一百二十秒',/定位左侧太渊.*定位左侧列缺.*120 秒/s)
  await shot('duration-pair')
+ await check('用一分半讲解右侧 LI19 LI20',/定位右侧口禾髎.*定位左侧迎香.*90 秒/s)
+ await check('反读，改为二十五秒',/定位左侧迎香.*定位右侧口禾髎.*25 秒/s)
+ await shot('bare-crossing')
+ await check('用二十五秒讲解右侧列缺与鱼际',/暂没有整段讲解/)
  await tap('#pocketClose')
  await tap('#openCreator')
  const generate=async text=>{await p.fill('#workPrompt',text);await tap('#workGenerate')}

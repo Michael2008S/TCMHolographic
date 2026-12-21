@@ -1,5 +1,5 @@
 import {channels,routeSide} from './routes.js'
-import {nodes,pathBetween,sources,permittedEdge} from './graph.js'
+import {nodes,pathBetween,sources,permittedEdge,exactTerm,relationTokens} from './graph.js'
 import {channelLessons,channelPath,channelPlan} from './channelLessons.js'
 import {pointLessons,pointPlan} from './pointLessons.js'
 import {relationShots,pairScript} from './relationShots.js'
@@ -110,12 +110,29 @@ export function readingPlan(path,side='L',n=6){
 export function pointConnection({text,subject,linked,specific},find,n){
  if(specific)return
  const via=subject.match(/^从(.+?)到(.+?)(?:的)?(?:关系链|关联路径|两步对读)$/)
- const terms=via?[via.slice(1)]:linked?Array.from(text.matchAll(/[与和及跟→]/g),m=>[text.slice(0,m.index),text.slice(m.index+1)]):[]
+ // Adding a duration to a two-point query must not turn it into two
+ // independent tours. Leave explicit comparison and organ requests alone.
+ const bare=!via&&!linked&&subject===text
+ let terms=[]
+ if(bare){
+   if(!/[与和及跟→到]/.test(text))return
+   const pair=relationTokens(text)
+   if(pair.length!==2)return
+   const [a,b]=pair.map(exactTerm)
+   if(nodes.get(a?.id)?.type!=='经穴'||nodes.get(b?.id)?.type!=='经穴')return
+   if(a.id===b.id)return a.side&&b.side&&a.side!==b.side?undefined:[]
+   terms=[pair]
+ }else if(via)terms=[via.slice(1)]
+ else if(linked)terms=Array.from(text.matchAll(/[与和及跟→]/g),m=>[text.slice(0,m.index),text.slice(m.index+1)])
  for(const pair of terms){
    const [a,b]=pair.map(t=>find(t)||(t.endsWith('穴')?find(t.slice(0,-1)):undefined))
    if(a?.kind==='point'&&b?.kind==='point'){
      const path=readingPath(a.id,b.id)
-     if(!path?.pair)continue
+     // A path without a course may still offer its source records.
+     if(!path?.pair){
+       if(bare)return []
+       continue
+     }
      const [start,end]=path.pair
      const r=channels[start.channel]
      const [first,last]=pair.map(t=>sidedTarget(t)?.side)
