@@ -1,4 +1,5 @@
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
+import {alignOrigin} from './storyOrigin.js'
 import {guard} from './chatKnowledge.js'
 import {reviewPanel} from './pathReview.js'
 import {resolveLesson} from './lecture.js'
@@ -135,6 +136,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    }
    function changed(edit){
      clearSuggestions()
+     alignOrigin(draft,fresh().source)
+     if(document.activeElement!==$('workSource'))$('workSource').value=draft.source
      history.record(draft,edit)
      $('workAppend').disabled=draft.data.scenes.length>=6
      $('workUndo').disabled=!history.canUndo
@@ -267,6 +270,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      const items=list.map(fromStep)
      storySteps({data:{scenes:items}})
      draft.data.scenes=items
+     alignOrigin(draft,fresh().source,true)
      draft.title=workName(list[0],say(' · 我的导览',' · My tour'))
      $('workPrompt').value=''
      load()
