@@ -283,7 +283,7 @@ export function sceneReply(intent,s,spatial,anchor,previous){
 // Keep at most six reversible moves in this tab, separate from opt-in visits.
 // The revision and selected keys both have to match before a comparison can
 // retain its subject. A manual selection always takes precedence.
-export function sceneConversation({capture,restore,act,revision,spatial}){
+export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
  const stack=[]
  let comparison,options,focus
  function signature(s){
