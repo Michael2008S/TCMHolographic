@@ -57,3 +57,11 @@ test('archive names cannot bypass view validation',()=>{
  assert.throws(()=>checkedWorks([{...row,item:{...item,views:[]}}]))
  assert.throws(()=>checkedWorks(Array(65).fill(row)))
 })
+import {mergeWorks} from '../src/works.js'
+test('archive merge preserves conflicting names and deduplicates repeats',()=>{
+ const rows=[0,1].map(i=>({name:'同名',item:newDeck(candidates.motion[i].hash)}))
+ const data={format:'guanluo-library/1',rows}
+ assert.deepEqual(mergeWorks(rows.slice(0,1),data),rows)
+ assert.deepEqual(mergeWorks(rows,data),rows)
+ assert.throws(()=>mergeWorks(rows,{...data,token:'bad'}))
+})

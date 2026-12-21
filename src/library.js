@@ -120,7 +120,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork){
  const favorites=()=>ids.filter(i=>read(key(i)))
  $('saved').onclick=()=>{
    dialog('我的收藏',`<section class="visitLog"></section><div id="savedList"></div><h3>本机备份</h3>
-   <p>包含收藏的问题和关系路径、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不含年轮、打卡、录音、对话、复核笔记或自动记录授权。观察档案请在「七天回顾 → 数据与隐私」单独管理。</p>
+   <p>包含收藏的问题和关系路径、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不含年轮、打卡、录音、对话、复核笔记或自动记录授权。讲解与对照另在「科普创作 → 我的作品」备份。观察档案请在「七天回顾 → 数据与隐私」单独管理。</p>
    <div class="links"><button id="backup">导出备份</button><button id="restore">导入备份</button><button id="revert" hidden>恢复导入前记录</button><button id="eraseStars">清空收藏</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">确认覆盖</button>`)
    journal.mount($('detail').querySelector('.visitLog'))

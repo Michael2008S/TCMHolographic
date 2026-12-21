@@ -1,3 +1,4 @@
+import {downloadText} from './storySheet.js'
 import {checkedDeck,readDecks} from './viewDeck.js'
 import {validatePack} from './extensionPacks.js'
 import {studyView} from './studyViews.js'
@@ -13,6 +14,17 @@ export function checkedWorks(list){
 export function collection(store){
  return checkedWorks(JSON.parse(store.getItem(worksKey)||'[]'))
 }
+export function mergeWorks(current,backup){
+ if(backup?.format!=='guanluo-library/1'||Object.keys(backup).length!==2)throw Error('请选择作品备份')
+ const result=checkedWorks(current)
+ const seen=new Set(result.map(r=>JSON.stringify(r)))
+ for(const row of checkedWorks(backup.rows)){
+   const key=JSON.stringify(row)
+   if(!seen.has(key))result.push(row)
+   seen.add(key)
+ }
+ return checkedWorks(result)
+}
 export function worksPanel(host,handlers){
  const add=(parent,tag,text='',click)=>{
    const el=document.createElement(tag)
@@ -27,7 +39,40 @@ export function worksPanel(host,handlers){
  input.setAttribute('aria-label',input.placeholder)
  const status=add(host,'p')
  status.setAttribute('role','status')
+ add(host,'small','作品备份包含已保存的草稿、对照和命名副本，含署名与作者文字。请私下保管。未保存的编辑和探索足迹不在其中。')
+ const backup=add(host,'div')
  const list=add(host,'div')
+ let previous,after
+ function controls(items){
+   backup.replaceChildren()
+   add(backup,'button','导出作品备份',()=>{
+     const rows=checkedWorks(items)
+     downloadText('观络-作品备份.json',JSON.stringify({format:'guanluo-library/1',rows}))
+   })
+   const file=add(backup,'input')
+   file.type='file';file.hidden=true;file.accept='.json'
+   add(backup,'button','导入作品备份',()=>file.click())
+   file.onchange=async()=>{
+     const f=file.files[0];file.value=''
+     if(!f)return
+     try{
+       if(f.size>1024*1024)throw Error('文件过大')
+       const data=JSON.parse(await f.text())
+       if(!host.isConnected)return
+       const before=collection(localStorage)
+       const next=mergeWorks(before,data)
+       const count=next.length-before.length
+       if(!count){status.textContent='没有新增作品';return}
+       if(!confirm('将加入 '+count+' 份命名副本，保留同名不同内容。原稿和对照不变。'))return
+       write(next)
+       previous=before;after=JSON.stringify(next);draw()
+     }catch(e){status.textContent='未导入。'+e.message}
+   }
+   if(previous)add(backup,'button','撤回本次导入',()=>{
+     if(JSON.stringify(collection(localStorage))!==after)throw Error('作品已有改动，已保留当前内容')
+     write(previous);previous=null;draw()
+   })
+ }
  function write(rows){
    localStorage.setItem(worksKey,JSON.stringify(checkedWorks(rows)))
    draw()
@@ -49,6 +94,7 @@ export function worksPanel(host,handlers){
      const saved=JSON.parse(localStorage.getItem('guanluo.creator.v1')||'null')
      if(saved)items.push({name:'草稿 · '+saved.title,item:validatePack(saved)})
      for(const item of readDecks(localStorage))items.push({name:item.views.map(h=>studyView(h).label).join(' → '),item})
+     controls(items)
      for(const [i,{name,item}] of items.entries()){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')
