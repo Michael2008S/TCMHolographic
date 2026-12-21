@@ -1,3 +1,4 @@
+import {stillFor} from './accessibleViews.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
 import {alignOrigin,generated} from './storyOrigin.js'
@@ -269,6 +270,13 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        return
      }
      const list=steps.length?steps:storyboard(local)
+     const still=!list.length&&!guard(text)&&stillFor(text)
+     if(still){
+       button(suggestions,'查看原定格','still',()=>{$('dialog').close();openStudy(still)})
+       suggestions.hidden=false
+       message('此阶段可用原画面对照保留，暂无专属讲稿。当前草稿保持不变。')
+       return
+     }
      if(!list.length)throw Error('未匹配内置镜头。试试「用一分钟讲解肺经」。')
      const items=list.map(fromStep)
      storySteps({data:{scenes:items}})

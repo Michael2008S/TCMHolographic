@@ -1645,7 +1645,7 @@ const observation=setupObservation({
  display:s=>displayShared(s,true),
  pause(){guide.stop();setPlaying(false);stopCycle();tutor.interrupt();tutor.stopMic();showcase.pause(true)}
 })
-const pocket=setupPocket({currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const pocket=setupPocket({openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
   enter(subject){
     guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false

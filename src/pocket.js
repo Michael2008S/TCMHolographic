@@ -1,3 +1,4 @@
+import {stillFor} from './accessibleViews.js'
 import {reviewPanel} from './pathReview.js'
 import {pathAnchor,anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -132,7 +133,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
+export function setupPocket({openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const body=modal.querySelector('.pocketBody')
@@ -313,6 +314,16 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(reference)q=reference
   if(clarification)return talk(q,clarification.text,{clarification})
   if(review&&!guard(q))return talk(q,review.text,{review,preserve:!!(chosen||reference)})
+  if(!scene&&!lecture.length&&!guard(q)){
+    const still=stillFor(q)
+    if(still){
+      talk(q,'此处可查看原定格与来源，尚无这一帧的专属讲稿。')
+      add(out,'button','打开原定格',()=>{modal.close();openStill(still)})
+      return
+    }
+    if(/^上次看到哪里了[？?]?$/.test(q))return talk(q,'请从首页探索地图打开已保存的位置。自动记录需要自行开启。')
+    if(/^[左右]?(脚后跟|跟腱)$/.test(q))return talk(q,'可从全图搜索「脚后跟」查看足踝区域。相邻部件仅作位置参照。')
+  }
   if(!scene&&!lecture.length&&unsupportedCommand(q))return talk(q,commandHint)
   if(!scene&&chat.active&&!lecture.length&&!reference&&!chosen){
     const reason=guard(q)
