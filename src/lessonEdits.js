@@ -3,6 +3,7 @@ import {anchorOf,sideAt} from './graphSide.js'
 import {blockedDemo,sidedTarget} from './navigation.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {lessonRequest} from './lessonLanguage.js'
+import {lessonSeconds} from './lessonDuration.js'
 import {shortPair} from './finderPair.js'
 import {readingPath} from './relationPath.js'
 import {word} from './timeWords.js'
@@ -44,20 +45,9 @@ export function confirmedPair(steps,query){
  if(anchor)return pairPrompt(pairItems(pair,anchor.side),total)
 }
 
-const minutes={半分钟:30,一分钟:60,一分半:90,一分半钟:90,两分钟:120,二分钟:120,两分半:150,两分半钟:150,三分钟:180}
+const durationEdit=/^(?:(?:把)?时长)?(?:改成|改为|改到|调整为|调整到|缩短到|延长到|讲解?|用)(.+)$/
 export function editSeconds(text){
- const m=/^(?:(?:把)?时长)?(?:改成|改为|改到|调整为|调整到|缩短到|延长到|讲解?|用)(.+)$/.exec(text)
- if(!m)return
- const value=m[1]
- let n=minutes[value]
- if(/^[1-9]\d{1,2}秒$/.test(value))n=parseInt(value)
- if(/^[1-3]分钟$/.test(value))n=60*parseInt(value)
- const parts=/^([12])分([0-5]?\d)秒$/.exec(value)
- if(parts)n=60*Number(parts[1])+Number(parts[2])
- const digits='零一二三四五六七八九'
- const cn=/^([二三四五六七八九])十([一二三四五六七八九]?)秒$/.exec(value)
- if(cn)n=10*digits.indexOf(cn[1])+digits.indexOf(cn[2])
- if(Number.isInteger(n)&&n>=20&&n<=180)return n
+ return lessonSeconds(durationEdit.exec(text)?.[1])
 }
 
 function choiceFor(q,choices){
@@ -169,7 +159,7 @@ export function followupEdit(text,last,choices=[]){
  if(edit||!last)return edit
  const words=splitClauses(text)
  if(!words)return
- const limit=c=>/^(?:时长)?(?:改成|改为|改到|调整为|缩短到|延长到)[\d一二三四五六七八九十两半]+(?:分钟|秒)$/.test(c)
+ const limit=c=>/^[\d零〇一二三四五六七八九十百两半分秒钟\s]+$/.test(durationEdit.exec(c)?.[1])&&/[分秒]/.test(c)
  if(words.some(c=>limit(c)&&!editSeconds(c)))return {issue:word('请把时长设在 20 到 180 秒之间。上一次选择已保留。','Use a duration of 20 to 180 seconds. The previous selection was kept.')}
  if(words.length>1&&(choiceFor(words[0],choices)||parseClause(words[0])))return {issue:word('这组修改不能一起完成，已保留上一次选择。请检查侧别、阶段和时长是否可用或重复。','Could not apply all changes. Your previous choice was kept. Check for conflicting or unsupported sides, phases or durations.')}
 }
