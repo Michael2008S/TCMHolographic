@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+import {preview} from './preview.mjs'
+
+await preview(async({p,tap,shot})=>{
+ const find=async text=>{
+   await tap('#findAtlas')
+   await p.fill('#findInput',text)
+ }
+ await find('右侧列缺和经渠')
+ assert.match(await p.innerText('#findOption0'),/右侧列缺 ↔ 右侧经渠.*2 条依据/s)
+ await shot('finder-two-terms')
+ await p.press('#findInput','Enter')
+ assert.match(await p.innerText('#netName'),/列缺 ↔ 经渠/)
+ assert.match(await p.innerText('#netReading'),/对读/)
+ await tap('#netCourse')
+ assert.match(await p.innerText('#projectTitle'),/右侧列缺/)
+ await tap('#projectStop')
+ await find('LU7 LU8')
+ await tap('#findOption0')
+ await tap('#netCard')
+ const f=p.frameLocator('#relationView')
+ await f.locator('h1').waitFor()
+ assert.match(await f.locator('h1').innerText(),/列缺 LU7.*经渠 LU8/s)
+ assert.deepEqual(await f.locator('nav button').allTextContents(),['G78','G79'])
+ await tap('#closeShare');await tap('#netClose')
+ await find('左列缺与右经渠')
+ assert.equal(await p.locator('#findList [role=option]').count(),0)
+ assert.match(await p.innerText('#findCount'),/核对/)
+ await p.fill('#findInput','失眠和桔梗')
+ assert.match(await p.innerText('#findCount'),/不提供/)
+ await p.fill('#findInput','右侧迎香和口禾髎')
+ await tap('#findOption0')
+ await p.locator('#netList [data-pick="LI19"]').first().tap()
+ assert.match(await p.innerText('#netSide'),/左侧/)
+ await tap('#netBody')
+ await tap('#shareScene')
+ assert((await p.inputValue('#sceneURL')).endsWith('/route/LI/LI19/L'))
+},{viewport:{width:390,height:664}})

@@ -24,7 +24,9 @@ export const regionNames={face:'Head and face',chest:'Chest',abdomen:'Abdomen',h
 export const searchNames={
  全部:'All',人体:'Anatomy',经脉:'Channels',穴位:'Points',漫游:'Tours',方药:'Formulas & herbs',知识:'Topics',
  搜索图谱:'Search the atlas',关闭:'Close',关闭搜索:'Close search',清空搜索:'Clear search',筛选内容:'Filter',搜索结果:'Results',
- '部位、穴名、编号或主题':'Part, name, code or topic',可以从这里开始:'Try these first',
+ '部位、编号或两项，如 LU7 LU8':'Part or pair, e.g. LU7 LU8',
+ '请核对两个不同的名称和位置。':'Check two distinct names and their sides.',
+ '没有可展示的关系路径。':'No path is available.',可以从这里开始:'Try these first',
  '这里只查科普内容，不提供诊断、取穴或用药建议。':'Educational content only. No diagnosis or advice on points or medication.',
  '本类未找到，试试切回「全部」。':'No match in this section. Try All.',
  '未找到。试试“心跳”“手腕”或“LU7”。':'No match. Try “heart”, “wrist” or “LU7”.',
@@ -34,9 +36,10 @@ export const searchText=(s,lang)=>lang==='zh-Hant'?traditionalText(s):lang==='en
 const sideName={R:'Right',L:'Left',M:'Midline'}
 export function resultLabel(row,lang){
  const {title,detail,kind,key,side,limb,route,group}=row
- if(lang==='zh-Hant'&&['frame','fork','study','organ','region','point','route','system'].includes(kind))return [traditionalText(title),traditionalText(detail)]
+ if(lang==='zh-Hant'&&['network','frame','fork','study','organ','region','point','route','system'].includes(kind))return [traditionalText(title),traditionalText(detail)]
  if(lang!=='en')return [title,detail]
  const place=limb?sideName[side]+' · ':''
+ if(kind==='network')return [row.english,'Graph · '+row.via.length+(row.via.length===1?' link':' links')+(row.course?' · Lesson and card':' · View sources')]
  if(kind==='frame')return [row.english,'Motion phase · opens paused']
  if(kind==='fork')return ['Two paths', (side?sideName[side]+' · ':'')+'Lung channel and branch · hand bones']
  if(kind==='study')return [row.english,'Details · '+studyText(group,lang)]

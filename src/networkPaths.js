@@ -6,18 +6,18 @@ export const pathLimit=24
 
 // Only endpoints with a meaningful body side distinguish two bookmarks.
 // Intermediate channel nodes don't turn a pair of concepts into two paths.
-function place(anchor,id){
+export function endpointPlace(anchor,id){
  const type=nodes.get(id)?.type
  return type==='经穴'||type==='经脉'||['thumb','index','wrist'].includes(id)?sideAt(anchor,id):null
 }
 export function samePath(record,from,to,side){
  if(record.from!==from||record.to!==to)return false
  const anchor={id:anchorOf(from,to),side}
- return record.side===side||![from,to].some(id=>['L','R'].includes(place(anchor,id)))
+ return record.side===side||![from,to].some(id=>['L','R'].includes(endpointPlace(anchor,id)))
 }
 export function routeName({from,to,side}){
  const anchor={id:anchorOf(from,to),side}
- return [from,to].map(id=>(({R:'右侧',L:'左侧',M:'正中'})[place(anchor,id)]||'')+nodes.get(id).name).join(' ↔ ')
+ return [from,to].map(id=>(({R:'右侧',L:'左侧',M:'正中'})[endpointPlace(anchor,id)]||'')+nodes.get(id).name).join(' ↔ ')
 }
 
 // Manual bookmarks only. Do not serialize the search, a camera, text from

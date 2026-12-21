@@ -1,5 +1,6 @@
 import {studyTerms,studyText} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
+import {finderPair,pointCodeQuery} from './finderPair.js'
 import {motionTerms,wristAlias} from './motionTerms.js'
 import {detailTarget} from './detailShots.js'
 import {structureNames,channelName,regionNames,searchText} from './atlasNames.js'
@@ -119,7 +120,7 @@ function guideEntries(sided,section){
 }
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
- const input=clean(String(raw).slice(0,80))
+ const input=clean(pointCodeQuery(String(raw).slice(0,80)))
  const blocked=['safety','distribution'].includes(parseQuery(input).key)
  const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边)?的?/,'$1')
  const q=sided.replace(/^(?:左|右)/,'')
@@ -128,6 +129,8 @@ export function findEntries(raw,section='全部'){
  const side=/^(左|右)/.exec(sided)?.[1]
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
+ const pair=input&&finderPair(String(raw),section)
+ if(pair)return {matches,blocked,...pair}
  if(input)matches.push(...guideEntries(sided,section))
  if(input&&['全部','漫游','人体'].includes(section)){
    for(const {step,label,english} of motionTerms(String(raw).slice(0,80))){

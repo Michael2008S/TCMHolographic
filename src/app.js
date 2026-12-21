@@ -1679,10 +1679,11 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,route:id,index,side,title,sys}){
+ openEntry({kind,key,end,route:id,index,side,title,sys}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
+     case 'network':return relationsNetwork(key,end,'2d',null,side)
      case 'symbol':return illustrate(key)
      case 'journey':return walks.show(key)
      case 'term':return walks.almanac.term(key)

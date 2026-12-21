@@ -26,7 +26,7 @@ export function setupFinder({pause,openEntry}){
  }
  function render(){
    const lang=activeLanguage(),label=s=>searchText(s,lang)
-   input.placeholder=label('部位、穴名、编号或主题')
+   input.placeholder=label('部位、编号或两项，如 LU7 LU8')
    $('findTitle').textContent=label('搜索图谱')
    $('closeFinder').textContent=label('关闭')
    for(const [el,name] of [[input,'搜索图谱'],[clear,'清空搜索'],[$('closeFinder'),'关闭搜索'],[tabs,'筛选内容'],[list,'搜索结果']])el.setAttribute('aria-label',label(name))
@@ -40,7 +40,7 @@ export function setupFinder({pause,openEntry}){
    }
    const message=empty?'可以从这里开始':matches.length?section+' · '+matches.length+' 项':
      result.blocked?'这里只查科普内容，不提供诊断、取穴或用药建议。':
-     section!=='全部'?'本类未找到，试试切回「全部」。':'未找到。试试“心跳”“手腕”或“LU7”。'
+     result.issue?result.issue:section!=='全部'?'本类未找到，试试切回「全部」。':'未找到。试试“心跳”“手腕”或“LU7”。'
    $('findCount').textContent=!empty&&matches.length&&lang==='en'?label(section)+' · '+matches.length+' results':label(message)
    list.replaceChildren(...matches.map((entry,i)=>{
      const [title,detail]=resultLabel(entry,lang),{section}=entry
