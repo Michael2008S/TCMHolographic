@@ -1,6 +1,6 @@
 import {studyTerms,studyText} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
-import {wristLines} from './navigation.js'
+import {motionTerms,wristAlias} from './motionTerms.js'
 import {detailTarget} from './detailShots.js'
 import {structureNames,channelName,regionNames,searchText} from './atlasNames.js'
 import {studyPieces} from './detailAtlas.js'
@@ -97,8 +97,7 @@ details.clear()
 // Entries are suggestions until explicitly selected. Never execute input.
 function guideEntries(sided,section){
  const word=simplifiedCommand(sided)
- const english=/^(left|right)?(?:twopaths|twolinesatthewrist|wristbranch)$/.exec(word)
- const fork=english?{side:english[1]?english[1]==='right'?'R':'L':undefined}:wristLines(word)
+ const fork=wristAlias(word)
  if(fork&&(section==='全部'||section==='漫游')&&themes.some(t=>t.id==='lung-two-fingers')){
    const where=fork.side==='R'?'右侧 · ':fork.side==='L'?'左侧 · ':''
    return [{rank:-1,section:'漫游',kind:'fork',key:'lung-two-fingers',side:fork.side,
@@ -130,6 +129,12 @@ export function findEntries(raw,section='全部'){
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
  if(input)matches.push(...guideEntries(sided,section))
+ if(input&&['全部','漫游','人体'].includes(section)){
+   for(const {step,label,english} of motionTerms(String(raw).slice(0,80))){
+     if(section==='人体'&&step.id.startsWith('qi.'))continue
+     matches.push({rank:-1,section:section==='人体'?section:'漫游',kind:'frame',key:step.id,title:label,english,detail:'动作定格 · 暂停打开'})
+   }
+ }
  for(const {entry,names,context} of items){
    if(section!=='全部'&&entry.section!==section)continue
    if(matches[0]?.kind==='fork'&&entry.kind==='theme'&&entry.key===matches[0].key)continue

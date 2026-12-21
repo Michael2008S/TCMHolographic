@@ -28,6 +28,10 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
    'frame:pulmonary.25.inhale','frame:pulmonary.25.exhale',
    'frame:pulmonary.25.inhale.solo','frame:pulmonary.25.exhale.solo'].sort())
  assert.match(await p.innerText('#workSelect'),/Left upper lobe/)
+ await find('右側腕後兩條線',2)
+ assert.equal(await p.inputValue('#workSelect'),'fork:LU.hands:R')
+ await find('二尖瓣射血',2)
+ assert.equal(await p.inputValue('#workSelect'),'frame:cardiac.4.eject')
  await find('Mitral valve ejection',2)
  assert.deepEqual(await keys(),['frame:cardiac.4.eject','frame:cardiac.4.eject.solo'])
  assert.equal(await p.inputValue('#workSelect'),'frame:cardiac.4.eject')
