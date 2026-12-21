@@ -1,3 +1,4 @@
+import {shortPair} from './finderPair.js'
 import {pathReview} from './pathReview.js'
 import {pointConnection} from './relationPath.js'
 import {wristPlan} from './wristShot.js'
@@ -157,7 +158,11 @@ function clarify(request,state){
 }
 export function resolveLesson(raw,state,lang='zh-CN'){
  raw=pointCodeQuery(raw)
- const request=lessonRequest(raw)
+ let request=lessonRequest(raw)
+ if(!request&&!blockedDemo(String(raw))&&!/关系|关联|联系|[?？]/.test(raw)){
+   const pair=shortPair(raw)
+   if(pair)request=lessonRequest('讲解'+pair+'的关系')
+ }
  if(typeof raw==='string'&&raw.length<=120&&!/[<>\x00-\x1f]/.test(raw)&&!blockedDemo(raw)&&!request?.linked){
    const duration=request?.total||25
    const match=phasePair(request?.text||raw,duration,lang)

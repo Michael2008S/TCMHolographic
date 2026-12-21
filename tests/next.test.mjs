@@ -26,3 +26,11 @@ test('all selected pairs retain origin and order',()=>{
  }
  assert.ok(count>=1059)
 })
+import {resolveLesson} from '../src/lecture.js'
+import {findEntries} from '../src/atlasIndex.js'
+test('short pair input keeps both source IDs',()=>{
+ for(const q of ['LU7 LU9','比较列缺和太渊','LU7到LU9','LU7、LU9','列缺和太渊']){
+ assert.equal(findEntries(q).matches[0].key,'LU7')
+ assert.deepEqual(resolveLesson(q).steps.filter(s=>s.kind==='belongs').map(s=>s.id),['G78','G80'])
+ }
+})

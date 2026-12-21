@@ -9,7 +9,7 @@ export function receiverFeatures(target,version,full=false){
  if(scene?.kind!=='net'||!scene.end)return
  const result=(level,text,play=false,card=false,compose=false)=>({level,text,play,card,compose})
  const parsed=/^4\.(\d+)\.(\d+)(?:-preview\.\d+)?$/.exec(version)
- if(!parsed||+parsed[1]>8)return result('unknown','版本未知。无法确认整段讲解、制卡或侧别。请先核对接收版本。')
+ if(!parsed||+parsed[1]>9)return result('unknown','版本未知。无法确认整段讲解、制卡或侧别。请先核对接收版本。')
  const minor=+parsed[1],patch=+parsed[2]
  if(target.reduced&&!full){
    const item=parseScene(new URL(target.url).hash)

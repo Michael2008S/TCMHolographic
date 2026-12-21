@@ -12,7 +12,7 @@ import {routeName,endpointPlace} from './networkPaths.js'
 // Preserve spaces between complete identifiers until after tokenisation.
 // Never join pieces of a name or split an existing single entry.
 function tokens(text){
- const raw=simplifiedCommand(text.normalize('NFKC')).trim().replace(/^(?:查看|显示|搜索|看看|查找)/,'')
+ const raw=simplifiedCommand(text.normalize('NFKC')).trim().replace(/^(?:查看|显示|搜索|看看|查找|比较|对比)/,'')
  if(exactTerm(normalize(raw)))return
  const codes=raw.toLowerCase().replace(/(sj|du|ren|[a-z]{2})-?0*(?=\d)/g,(_,c)=>({sj:'te',du:'gv',ren:'cv'})[c]||c)
  const words=codes.split(/\s+and\s+|[\s,、]+/i).map(normalize)
@@ -20,6 +20,13 @@ function tokens(text){
  const plain=relationPhrase(codes).replace(/的关系$/,'')
  const parts=relationTokens(plain)
  if(parts.length===2&&parts.every(exactTerm))return parts
+}
+export function shortPair(raw){
+ if(typeof raw!=='string'||raw.length>80||/[<>\x00-\x1f]/.test(raw))return
+ const parts=tokens(pointCodeQuery(raw))
+ const pair=parts&&namedPair(parts)
+ if(!pair||!['neighbors','spaced'].includes(readingPath(pair.id,pair.end)?.kind))return
+ return parts.join('和')
 }
 export function finderPair(raw,section){
  if(!raw||raw.length>80||/[<>\x00-\x1f]/.test(raw))return
