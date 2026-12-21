@@ -1,10 +1,11 @@
 import {bodyAlias} from './bodyAlias.js'
-import {stillFor} from './accessibleViews.js'
+import {stillMatches} from './accessibleViews.js'
 import {studyTerms,studyText} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
 import {finderPair} from './finderPair.js'
 import {pointCodeQuery} from './navigation.js'
 import {motionMatches,wristAlias} from './motionTerms.js'
+import {frameShot} from './frameShots.js'
 import {detailTarget} from './detailShots.js'
 import {structureNames,channelName,regionNames,searchText} from './atlasNames.js'
 import {studyPieces} from './detailAtlas.js'
@@ -139,13 +140,22 @@ export function findEntries(raw,section='全部'){
  if(input&&['全部','漫游','人体'].includes(section)){
    const report={}
    const frames=motionMatches(String(raw),report)
-   if(report.issue)return {matches:[],blocked,...report}
-   const still=!frames.length&&stillFor(raw)
-   if(still)return {matches:[{kind:'study',key:still.id,section:'人体',side:still.side,index:still.focus,title:raw,english:raw,detail:'打开原定格 · 查看对照与来源',still}],blocked}
+   const views=stillMatches(raw)
+   if(!views.length&&report.issue)return {matches:[],blocked,...report}
+   for(const {still,title,group,english,step} of views){
+     if(step&&frames.some(m=>m.step.id===step.id))continue
+     matches.push({rank:0,kind:'study',key:still.id,section:'人体',group,side:still.side,index:still.focus,
+       title:group+' · '+title,english:studyText(group,'en')+' · '+english,detail:'打开原定格 · 查看对照与来源',still})
+   }
    for(const {step,label,english,lesson,total} of frames){
      if(section==='人体'&&step.id.startsWith('qi.'))continue
-     matches.push({rank:-1,section:section==='人体'?section:'漫游',kind:'frame',key:step.id,title:label,english,...(lesson?{lesson,total}:{}),detail:lesson?'选择后讲解 · '+total+' 秒':'动作定格 · 暂停打开'})
+     const f=frameShot(step)
+     const still=f?.study?{kind:'study',id:f.study,focus:f.focus,side:'L',solo:!!f.solo,frame:f.frame.id}:undefined
+     const distinguish=views.length>1&&f?.study==='cage'
+     matches.push({rank:-1,section:section==='人体'?section:'漫游',kind:'frame',key:step.id,still,
+       title:distinguish?'胸廓 · '+label:label,english:distinguish?'Thorax · '+english:english,...(lesson?{lesson:distinguish?'用'+total+'秒讲解胸廓 · '+label:lesson,total}:{}),detail:lesson?'选择后讲解 · '+total+' 秒':'动作定格 · 暂停打开'})
    }
+   if(views.length)return {matches:matches.sort((a,b)=>a.rank-b.rank),blocked}
  }
  for(const {entry,names,context} of items){
    if(section!=='全部'&&entry.section!==section)continue

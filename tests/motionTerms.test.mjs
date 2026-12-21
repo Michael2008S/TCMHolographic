@@ -17,11 +17,13 @@ test('24 个动作的连写、间隔号、空格和三语标题均匹配普通�
      for(const sep of ['',' ',' · ']){
        const text=name.replace(' · ',sep)
        const expected=[s.id,s.id+'.solo']
-       assert.deepEqual(findEntries(text).matches.map(e=>e.key),expected,text)
+       const results=findEntries(text).matches
+       assert.deepEqual(results.filter(e=>e.kind==='frame').map(e=>e.key),expected,text)
+       if(s.id.startsWith('cage.')&&/膈肌/.test(text))assert(results.some(e=>e.still?.id==='pulmonary'))
        assert.deepEqual(creatorChoices(text).map(r=>r.step.id),expected,text)
      }
    }
-   assert.deepEqual(findEntries(label+'单看').matches.map(e=>e.key),[s.id+'.solo'])
+   assert.deepEqual(findEntries(label+'单看').matches.filter(e=>e.kind==='frame').map(e=>e.key),[s.id+'.solo'])
  }
  assert.deepEqual(findEntries('二尖瓣射血','经脉').matches,[])
  for(const q of ['我的二尖瓣射血怎么办','<二尖瓣射血>','左肺中叶吸气末'])assert(!findEntries(q).matches.some(e=>e.kind==='frame'))
@@ -39,7 +41,7 @@ test('24 组部件的阶段在搜索、创作和开讲中选择同一镜头，�
    const en=displayShot(step,'en').title
    for(const name of [typed,traditionalText(typed),typed+'期',typed.replace('的',' 的 '),en]){
      const ids=[step.id,step.id+'.solo']
-     assert.deepEqual(findEntries(name).matches.map(x=>x.key),ids,name)
+     assert.deepEqual(findEntries(name).matches.filter(e=>e.kind==='frame').map(x=>x.key),ids,name)
      assert.deepEqual(creatorChoices(name).map(x=>x.step.id),ids,name)
      const list=lecturePlan('用25秒讲解'+name)
      assert.equal(list[0]?.id,step.id,name)
@@ -76,7 +78,9 @@ test('只看、仅看、只显示和阶段前置在四个入口使用相同的 2
    for(const [q,solo] of [[reverse,false],['只看'+text,true],['仅看'+text,true],['只显示'+text,true],['只看'+reverse,true],[traditionalText('仅看'+reverse),true]]){
      const wanted=solo?step.id+'.solo':step.id
      const keys=solo?[wanted]:[wanted,wanted+'.solo']
-     assert.deepEqual(findEntries(q).matches.map(hit=>hit.key),keys,q)
+     const matches=findEntries(q).matches
+     assert.deepEqual(matches.filter(hit=>hit.kind==='frame').map(hit=>hit.key),keys,q)
+     assert.deepEqual(matches.filter(hit=>hit.kind!=='frame').map(hit=>hit.still.id),name==='膈肌'?['pulmonary']:[],q)
      assert.deepEqual(creatorChoices(q).map(hit=>hit.step.id),keys,q)
      for(const steps of [lecturePlan(q),storyboard(q),lecturePlan('用25秒讲解'+q)]){
        assert.equal(steps[0]?.id,wanted,q)

@@ -43,7 +43,7 @@ export function resultLabel(row,lang){
  if(kind==='network')return [row.english,'Graph · '+row.via.length+(row.via.length===1?' link':' links')+(row.course?' · Lesson and card':' · View sources '+row.via.join(', '))]
  if(kind==='frame')return [row.english,row.lesson?'Choose for a '+row.total+' s lesson':'Motion phase · opens paused']
  if(kind==='fork')return ['Two paths', (side?sideName[side]+' · ':'')+'Lung channel and branch · hand bones']
- if(kind==='study')return [row.english,'Details · '+studyText(group,lang)]
+ if(kind==='study')return [row.english,row.still?'Original hold · Compare views and sources':'Details · '+studyText(group,lang)]
  if(kind==='organ')return [structureNames[key],place+'Anatomical reference']
  if(kind==='region')return [regionNames[key]||searchText(title,lang),place+'Explore this region']
  if(kind==='system')return [searchText(title,lang),'Anatomical layers']
