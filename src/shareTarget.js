@@ -6,7 +6,8 @@ import {publicPart,topicKey} from './publicScene.js'
 import {relationFor} from './relationShots.js'
 import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
-import {nodes} from './graph.js'
+import {nodes,pathBetween} from './graph.js'
+import {anchorOf,sideAt} from './graphSide.js'
 import {topics} from './observationTopics.js'
 
 import receipt from '../data/public-receiver.json' with {type:'json'}
@@ -21,12 +22,13 @@ export function publicReceiver(href='',version='',record=receipt){
  return {major,minor,patch,source:same?'本站版本':'公开站记录',version:value}
 }
 export function recommendedChoice(targets,receiver=publicReceiver()){
- if(!receiver)return 'exact'
+ if(!receiver)return targets.some(t=>t.endpoints)?'start':'exact'
  const {major,minor,patch}=receiver
  const supports=minimum=>{
    const [a,b,c=0]=minimum.split('.').map(Number)
    return major>a||major===a&&(minor>b||minor===b&&patch>=c)
  }
+ if(targets.some(t=>t.endpoints)&&!supports('4.2.1'))return 'start'
  const missing=targets.filter(t=>!supports(t.minimum)&&t.extended)
  if(!missing.length)return 'exact'
  if(supports('4.0')&&missing.every(t=>t.hasV40))return 'v40'
@@ -36,15 +38,16 @@ export function recommendedChoice(targets,receiver=publicReceiver()){
 export function receiverPolicy(href='',choice=''){
  const local=shareBase(href)
  const here=choice==='here'&&local!==publicAtlas
- return {base:here?local:publicAtlas,compat:choice==='legacy',v38:choice==='v38',v40:choice==='v40'}
+ return {base:here?local:publicAtlas,endpoint:choice==='start'?0:choice==='end'?1:null,compat:choice==='legacy',v38:choice==='v38',v40:choice==='v40'}
 }
-export function receiverOptions(select,extended=true,hasFrame=false,hasV40=false){
+export function receiverOptions(select,extended=true,hasFrame=false,hasV40=false,endpoints){
  const base=shareBase(location.href),local=base!==publicAtlas
  select.replaceChildren()
- select.add(new Option(extended?'公开站 · 完整场景':'公开站','exact'))
+ if(endpoints)endpoints.forEach(({label},i)=>select.add(new Option((i?'终点 · ':'起点 · ')+label,i?'end':'start')))
+ select.add(new Option(endpoints?'完整网络 · 需 4.2.1 或更新版':extended?'公开站 · 完整场景':'公开站','exact'))
  if(hasV40)select.add(new Option('兼容 4.0 · 简化镜头','v40'))
  if(hasFrame)select.add(new Option('兼容 3.8 · 省略定格','v38'))
- if(extended)select.add(new Option('兼容 3.3 · 可能简化','legacy'))
+ if(extended&&!endpoints)select.add(new Option('兼容 3.3 · 可能简化','legacy'))
  if(local)select.add(new Option('当前 HTTPS 站点 · 完整场景','here'))
  select.value='exact'
  return extended||local
@@ -91,11 +94,38 @@ function legacy(s){
  const pair=relationFor(step)
  if(pair)return publicPart({kind:'network',root:pair.edge.from,end:pair.edge.to,mode:'2d',side:'L'})
 }
+// Before 4.2.1 a network used its anchor side unchanged at every stop.
+// A direct route token, however, already accepted a side for each point.
+// Check intermediate channel nodes too (e.g. LI20 → LI → 大肠).
+function crossingEndpoints(scene,base){
+ if(scene.kind!=='net'||!scene.end)return
+ const {root,end,side}=scene,anchor={id:anchorOf(root,end),side}
+ const crosses=id=>{
+   const place=sideAt(anchor,id)
+   return place!=='M'&&place!==side
+ }
+ if(!pathBetween(root,end).some(e=>crosses(e.from)||crosses(e.to)))return
+ return [root,end].map(id=>{
+   const n=nodes.get(id),place=sideAt(anchor,id)
+   const key=n.type==='经穴'||n.type==='经脉'?
+     ['route',n.action[1],n.type==='经穴'?id:'-',place].join('/'):
+     publicPart({kind:'network',root:id,mode:scene.mode,side})
+   const hash=prefix+key,position=parseScene(hash)
+   return {id,hash,url:base+hash,label:position.label,place:position.kind==='route'?place:null}
+ })
+}
 // The original is always available for pasting into the sender's version.
 // Only catalogued IDs are used. A fallback never serializes a camera or text.
 export function shareTarget(hash,policy=receiverPolicy()){
  const scene=parseScene(hash)
  if(!scene||!policy.base||shareBase(policy.base)!==policy.base)throw Error('请使用有效的公开场景与接收地址。')
+ const endpoints=crossingEndpoints(scene,policy.base)
+ if(endpoints){
+   const index=policy.endpoint??(policy.compat||policy.v38||policy.v40?0:null)
+   const single=endpoints[index]
+   return {minimum:'4.2.1',url:single?.url||policy.base+hash,original:hash,reduced:!!single,extended:true,endpoints,
+     caption:single?'仅打开'+single.label:'完整跨侧网络 · 需要 4.2.1 或更新版'}
+ }
  const foot=footTarget(scene)
  const step=scene.kind==='shot'?scene.steps[0]:null
  const chain=step&&channelFor(step)

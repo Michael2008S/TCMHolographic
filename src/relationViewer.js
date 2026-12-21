@@ -7,7 +7,7 @@ body,h1,p{margin:0}
 [hidden],.js,html[lang="en"] [data-copy]:not([data-copy="en"]),html[lang="zh-CN"] [data-copy]:not([data-copy="zh-CN"]),html[lang="zh-Hant"] [data-copy]:not([data-copy="zh-Hant"]){display:none!important}
 html.ready .js:not([hidden]){display:block!important}
 main{max-width:660px;margin:auto;background:#faf8f0;min-height:100vh;padding:clamp(14px,4vw,30px);overflow-wrap:anywhere}
-header,footer,#status,.buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,.address,#status,.buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
 button,select{font:inherit;line-height:1.25;color:#195449;background:#eff3ea;border:1px solid #94b6a9;border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer}
 :focus-visible{outline:3px solid #a44518;outline-offset:3px}
 .brand{font-size:14px;color:#3f635c;letter-spacing:.5px}
@@ -43,7 +43,8 @@ input{width:100%;height:28px;margin:4px 0;accent-color:#146658}
 .buttons button{flex:1;min-width:0;padding:8px 4px}
 button:disabled{opacity:.45;cursor:default}
 aside{margin:18px 0 10px;padding:12px 0;border-block:1px solid #cdd7ca}
-footer{gap:14px}
+.address{gap:14px;margin:10px 0}
+.address a{display:block;padding:9px 0}
 footer img{width:min(30%,116px);image-rendering:pixelated}
 footer div{flex:1;min-width:0}
 footer code{display:block;margin-top:5px;font-size:12px;overflow-wrap:anywhere}

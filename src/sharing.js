@@ -34,6 +34,11 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    scope.setAttribute('role','status')
    const note=receiver.value==='here'?'':!destination?'公开站版本未知，请先确认接收版本。':
      destination.source+' '+destination.version+' · '+(receiver.value===recommendation?'推荐选项。':'已手选。')
+   if(target.endpoints){
+     scope.textContent=note+'旧版网络会把两处按同侧打开。'+(target.reduced?
+       target.caption+'。切换起点或终点可分别复制链接或扫码。':'完整跨侧网络需 4.2.1 或更新版。旧版请分别选择起点和终点。')
+     return
+   }
    scope.textContent=note+'对方将看到'+(target.reduced?'简化画面，'+target.caption:item.label+'。'+target.caption)+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
      target.reduced&&target.hasV40&&!target.withoutFrame?'同版图谱可用完整编号重新打开。':
      target.withoutFrame?'不保留定格。对方使用同版时可选完整场景。':
@@ -70,7 +75,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
      const full=shareTarget(item.hash)
      const extended=full.extended||!$('seriesOptions').hidden
      const targets=[full,...(seriesList||[]).map(shot=>shareTarget(shot.hash))]
-     $('localHostChoice').hidden=!receiverOptions(receiver,extended,targets.some(t=>t.frame),targets.some(t=>t.hasV40))
+     $('localHostChoice').hidden=!receiverOptions(receiver,extended,targets.some(t=>t.frame),targets.some(t=>t.hasV40),full.endpoints)
      recommendation=recommendedChoice(targets,destination)
      receiver.value=recommendation
      original.querySelector('summary').textContent=item.linkOnly?'查看完整场景编号':'保留原镜头与进度'

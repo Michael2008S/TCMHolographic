@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright'
+import {checkEndpoints} from './endpointReceiver.mjs'
 import {buildInfo} from '../tools/build-info.mjs'
 import {catalogRows,examples,receivers as versions} from './compatCatalog.mjs'
 import * as shots from '../src/shotOptions.js'
@@ -162,6 +163,9 @@ try{
    for(const [i,hash] of checks.entries())await check(receiver,hash,i)
    console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
  }
+ const v40=receivers.find(r=>r.build.version==='4.0.0-preview.1')
+ report.endpoints=await checkEndpoints(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
+ assert.equal(report.endpoints.length,32)
  assert.deepEqual(errors,[])
  await writeFile(join(output,'compatibility.json'),JSON.stringify(report,null,2)+'\n')
 }finally{

@@ -1,8 +1,8 @@
 import {parseScene} from './shareLink.js'
 import {publicPart} from './publicScene.js'
-import {shareTarget} from './shareTarget.js'
+import {shareTarget,receiverPolicy,recommendedChoice} from './shareTarget.js'
 import {readingPath} from './relationPath.js'
-import {edgeReading,endpointText,pathReading,adjacentNote,readingLanguages,say} from './relationLanguage.js'
+import {nodeText,edgeReading,endpointText,pathReading,adjacentNote,readingLanguages,say} from './relationLanguage.js'
 import {drawQr} from './localQr.js'
 import {cardStyle,cardPlayer} from './relationViewer.js'
 
@@ -41,16 +41,31 @@ function pageOf(edge,index,path,side){
 function makeQr(url){
  return drawQr(document.createElement('canvas'),url,400).toDataURL('image/png')
 }
-export function relationCard(hash,lang,policy,make=makeQr){
- const path=cardPath(hash)
- if(!path)throw Error('此路径没有收录逐条讲稿。')
- if(!languages.includes(lang))lang='zh-CN'
- const {url}=shareTarget(hash,policy)
+function address(url,label,make){
  let qr=''
  try{
    const data=make(url)
    if(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(data))qr='<img alt="QR" src="'+data+'">'
- }catch{} // Retain a clickable address and copyable ID without canvas support.
+ }catch{} // A copyable address remains available without canvas support.
+ return '<section class="address">'+qr+'<div><a href="'+escape(url)+'" target="_blank" rel="noreferrer">'+label+' ↗</a><code>'+escape(new URL(url).hash)+'</code></div></section>'
+}
+function addresses(hash,policy,make){
+ const target=shareTarget(hash,policy||receiverPolicy('',recommendedChoice([shareTarget(hash)])))
+ const {endpoints,url}=target
+ if(!endpoints)return address(url,word('在图谱中打开','Open in atlas'),make)
+ const places={L:['左侧','Left'],R:['右侧','Right'],M:['正中','Midline']}
+ const identify=(item,i)=>translated(lang=>say(lang,...(i?['终点','End']:['起点','Start']))+' · '+
+   (item.place?say(lang,...places[item.place])+' · ':'')+nodeText(item.id,lang))
+ const entries=endpoints.map((item,i)=>address(item.url,identify(item,i),make))
+ if(url===endpoints[1].url)entries.reverse()
+ const network=word('完整网络需 4.2.1 或更新版','Full graph requires 4.2.1 or later')
+ return '<p>'+word('旧版网络会混用侧别，请分别打开起点和终点。','Older graphs use one side for both stops. Open each stop separately.')+'</p>'+
+   (target.reduced?entries.join('')+'<p>'+network+'</p><code>'+escape(hash)+'</code>':address(url,network,make)+entries.join(''))
+}
+export function relationCard(hash,lang,policy,make=makeQr){
+ const path=cardPath(hash)
+ if(!path)throw Error('此路径没有收录逐条讲稿。')
+ if(!languages.includes(lang))lang='zh-CN'
  const {side}=parseScene(hash)
  const title=l=>[path.from,path.to].map(id=>endpointText(path,id,side,l)).join('  /  ')
  const note=path.kind==='neighbors'?translated(adjacentNote):''
@@ -77,9 +92,9 @@ export function relationCard(hash,lang,policy,make=makeQr){
     <button id="next">${word('下一步','Next')}</button></div>
   </section>
   <aside>${word('待复核科普 · 关系、位置与译文仅供学习，不用于诊疗。','For learning only. Links, positions and translations are pending review.')}</aside>
-  <footer>${qr}<div><a href="${escape(url)}" target="_blank" rel="noreferrer">${word('在图谱中打开','Open in atlas')} ↗</a>
+  <footer>${addresses(hash,policy,make)}
   <p>${word('此卡可离线阅读。查阅外部资料与在线图谱需联网。','Read this card offline. Sources and the online atlas require a connection.')}</p>
   ${note?'<p>'+word('旧版可打开关系图。两点对读需要 4.4 或更新版。','Older versions open the graph. The two-point lesson requires 4.4 or later.')+'</p>':''}
-  <code>${escape(hash)}</code></div></footer>
+  </footer>
  </main><script>${cardPlayer}</script></body></html>`
 }

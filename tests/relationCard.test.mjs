@@ -21,7 +21,9 @@ test('对读卡只接受收录的公开路径，按图谱方向给出每条原�
      const html=relationCard(hash,'zh-CN',undefined,()=>null)
      const row=edgeReading(e,'en')
      assert(html.includes(row.url)&&html.includes(e.id)&&html.includes(row.a)&&html.includes(row.b))
-     assert(html.includes(shareTarget(hash).url))
+     const target=shareTarget(hash)
+     if(target.endpoints)for(const entry of target.endpoints)assert(html.includes(entry.url))
+     else assert(html.includes(target.url))
    }
  }
  for(const {from,channel} of pointLessons.values()){
