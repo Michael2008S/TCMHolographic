@@ -162,3 +162,18 @@
 #workSequenceShots>details>summary{min-height:42px;cursor:pointer;line-height:1.6;font-size:14px;padding-block:10px}
 #detail #workSequenceStart{background:var(--jade);color:var(--bg);--maker-hover:var(--bg);font-weight:600}
 #detail #workSequenceStart:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+#compareStudyPage,#studyDeck{overflow-wrap:anywhere;line-height:1.6}
+#compareTitle{font-size:18px;color:var(--amber)}
+#compareOptions{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin-bottom:14px}
+#compareOptions button{display:grid;gap:3px;align-content:center;text-align:left;padding:11px 14px;background:#163639;border:1px solid #456460;border-radius:13px;font-size:15px;line-height:1.45}
+#compareOptions small{color:var(--jade);font-size:13px}
+#compareOptions button:hover{border-color:var(--jade)}
+.compareRefs summary{cursor:pointer;color:var(--jade);padding:10px 0}
+.compareRefs :is(a,small){display:block;line-height:1.6;padding-block:7px;overflow-wrap:anywhere;font-size:14px}
+.compareRefs small{color:var(--muted)}
+#viewer:has(#studyCompareBar:not([hidden])) #studyQuick{visibility:hidden}
+#studyCompareBar:not([hidden]){position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:9;display:flex;width:min(406px,calc(100% - 14px));border:1px solid #5b8f8e;background:#0b252df7;border-radius:17px;align-items:stretch;padding:3px;gap:3px}
+#studyCompareBar button{min-height:44px;min-width:44px;color:var(--jade);background:#23434a;border-radius:13px;font-size:20px}
+#studyCompareBar #compareBack{flex:1;font-size:14px;line-height:1.4;overflow-wrap:anywhere;padding:6px;color:#ffe5b1;background:#39312a;white-space:normal}
+#studyCompareBar button:focus-visible{outline:2px solid var(--amber)}

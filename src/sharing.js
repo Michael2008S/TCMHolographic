@@ -1,3 +1,4 @@
+import {studyView} from './studyViews.js'
 import {receiverPreview} from './receiverPreview.js'
 import {setupRelationExport} from './relationExport.js'
 import {creatorSequence} from './pathSequence.js'
@@ -10,7 +11,7 @@ import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
+export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  const destination=publicReceiver(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
@@ -65,7 +66,10 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    editSequence=sequence&&options.composePath
    const choice=sequence||!nested&&compose&&creatorChoice(item?.hash)
    $('shareCreator').hidden=!choice
-   $('shareConversion').hidden=!choice
+   const inspect=!nested&&compare&&studyView(item?.hash)
+   $('compareStudy').hidden=!inspect
+   $('compareStudy').textContent=makerText('原画面对照与来源','Compare views and sources')
+   $('shareConversion').hidden=!choice&&!inspect
    $('shareChanges').textContent=choice?.notice||''
    $('shareChanges').hidden=$('keepScene').hidden=!choice?.notice
    $('keepScene').textContent=makerText('保留完整链接','Keep full link')
@@ -99,6 +103,12 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    relations.open(item?.hash,options)
  }
  $('shareScene').onclick=()=>open()
+ $('compareStudy').onclick=()=>{
+   const hash=item?.hash
+   if($('compareStudy').hidden||!studyView(hash))return
+   modal.close()
+   compare(hash)
+ }
  $('keepScene').onclick=()=>{
    if(!item||$('keepScene').hidden)return
    if(target.reduced){receiver.value='exact';render()}

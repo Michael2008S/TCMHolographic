@@ -21,6 +21,12 @@
 </header>
 <main>
 <section id="viewer" aria-label="人体模型">
+  <div id="studyCompareBar" hidden role="group" aria-label="原画面对照">
+   <button id="comparePrev" aria-label="上一幅">‹</button>
+   <button id="compareBack" aria-live="polite"></button>
+   <button id="compareNext" aria-label="下一幅">›</button>
+   <button id="compareEnd" aria-label="退出对照">×</button>
+  </div>
   <div class="gridBG"></div>
   <div class="rings"><i></i><b></b></div>
   <div id="inkPanorama" aria-hidden="true" hidden><canvas id="inkMountains" width="0" height="0"></canvas></div>
@@ -225,7 +231,7 @@
      <p id="shareChanges" hidden></p>
      <p id="peerNotice" hidden></p>
      <div class="shareControls" id="peerControls" hidden><button id="switchPeer" aria-describedby="peerNotice"></button></div>
-     <div class="shareControls"><button id="shareCreator" aria-describedby="shareChanges" hidden>用原镜头创作</button><button id="keepScene" hidden>保留完整链接</button></div>
+     <div class="shareControls"><button id="compareStudy" hidden>原画面对照与来源</button><button id="shareCreator" aria-describedby="shareChanges" hidden>用原镜头创作</button><button id="keepScene" hidden>保留完整链接</button></div>
    </section>
    <p id="shareHelp"></p>
   </div>

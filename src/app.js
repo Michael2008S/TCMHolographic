@@ -15,6 +15,7 @@ import {openDetail} from './local-detail.js'
 import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {describeShare} from './shareLink.js'
+import {studyCompare} from './studyCompare.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
 import {qiComparison,qiExamples} from './qiComparison.js'
@@ -1884,7 +1885,9 @@ function displayShared(s,quiet=false){
   setPlaying(false)
   if(!quiet)toast('已打开 · '+s.label)
 }
+const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame})
 const sharing=setupSharing({
+  compare:studyComparison.open,
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),
   series:{
     steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?seriesSteps(showcase.snapshot(),layers.extra):[],
