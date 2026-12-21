@@ -34,6 +34,9 @@ export function selectedFrame(s){
    if(x&&!x.moving&&Number.isFinite(x.phase))return frameGroups.qi[qiStage(x.phase).index]
    return
  }
+ // An ordinary model address can inherit a paused animation clock from
+ // the last study. Only a subsequent explicit hold should tag that view.
+ if(s?.anatomy?.plate?.unframed)return
  const p=s?.pose
  if(p?.paused===false)return
  if(!group||!p?.[group==='air'?'breathing':'beating'])return

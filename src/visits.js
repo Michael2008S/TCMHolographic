@@ -59,8 +59,9 @@ function anatomyOf(s){
    const focus=integer(plate.focus,0,pieces.length-1)
    const solo=member(plate.solo,[-1,focus])
    const family=plate.family==null?false:bool(plate.family)
+   const unframed=plate.unframed==null?false:bool(plate.unframed)
    requireValue(!family||solo<0&&pieces[focus].family)
-   return {selected,closeup,closeSide,mix:false,slice:null,plate:{study,solo,focus,spread:0,...(family?{family:true}:{})}}
+   return {selected,closeup,closeSide,mix:false,slice:null,plate:{study,solo,focus,spread:0,...(family?{family:true}:{}),...(unframed?{unframed:true}:{})}}
  }
  const count=plate&&selected.length===1?segments(selected[0]).length:selected.length
  const parts=plate==null?null:{solo:integer(plate.solo,-1,count-1),spread:integer(plate.spread,0,100)}

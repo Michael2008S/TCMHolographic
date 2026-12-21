@@ -1,7 +1,7 @@
 import {revisit} from '../src/revisit.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cleanVisits,addVisit,emptyVisits} from '../src/visits.js'
+import {cleanVisit,cleanVisits,addVisit,emptyVisits} from '../src/visits.js'
 import {components,frameBook,detailMark} from '../src/detailProgress.js'
 import {frameShots,frameShot} from '../src/frameShots.js'
 import {framePose} from '../src/teachingFrames.js'
@@ -17,6 +17,19 @@ function page(key,frame){
  const pose=frame?framePose(common.pose,frameBook.get(frame).frame):common.pose
  return {...common,pose,kind:'anatomy',anatomy:{selected:studies[study].ids,closeSide,closeup:'',slice:null,mix:false,plate:{study,focus,solo:-1}}}
 }
+test('普通模型的足迹不会因继承呼吸端点而计为已选定格，旧记录不变',()=>{
+ for(const phase of ['inhale','exhale']){
+   const s=page('pulmonary.L.25',phase)
+   assert.equal(detailMark(cleanVisit(s)).frame.id,phase)
+   s.anatomy.plate.unframed=true
+   const restored=cleanVisit(s)
+   assert.equal(restored.anatomy.plate.unframed,true)
+   assert(!detailMark(restored).frame)
+   assert.equal(detailMark(restored).component.key,'pulmonary.L.25')
+   s.anatomy.plate.unframed='private'
+   assert.throws(()=>cleanVisit(s))
+ }
+})
 const clip=(step,index=0)=>({...common,kind:'projection',plan:{steps:[step,{kind:'route',id:'LU'}],index,t:.34,sound:false,extra:[]}})
 test('精细进度单看、原位、分镜去重，所有侧别和旧脚本均可恢复',()=>{
  let state=emptyVisits()

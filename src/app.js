@@ -348,7 +348,7 @@ function repaintPlate(reframe=true){
   $('info').scrollTop=0
   sync(reframe)
 }
-function openStudy(key,side=layers.closeSide||'L',focus,isolated=false,family=false){
+function openStudy(key,side=layers.closeSide||'L',focus,isolated=false,family=false,unframed=false){
   walks.almanac.leave()
   guide.stop()
   const previous=directing?null:layers.plate?.study?layers.plate.previous:captureBody(true)
@@ -357,6 +357,7 @@ function openStudy(key,side=layers.closeSide||'L',focus,isolated=false,family=fa
   layers.mix=false;layers.closeup='';layers.closeSide=side
   layers.selected=[...studies[key].ids]
   const plate=makeStudy(key,side,focus,-1,family)
+  if(unframed)plate.unframed=true
   if(isolated)plate.solo=plate.focus
   plate.previous=previous
   layers.plate=plate
@@ -1764,7 +1765,7 @@ function captureBody(manual){
   if(sandbox.active)return {...common,kind:'lab',lab:sandbox.snapshot()}
   if(card.action==='anatomy'){
     const {selected,closeup='',closeSide='L',mix,slice,plate}=layers
-    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0,...(plate.family?{family:true}:{})}:plate?{solo:plate.solo,spread:plate.spread}:null
+    const parts=plate?.study?{study:plate.study,focus:plate.focus,solo:plate.solo,spread:0,...(plate.family?{family:true}:{}),...(plate.unframed?{unframed:true}:{})}:plate?{solo:plate.solo,spread:plate.spread}:null
     return {...common,kind:'anatomy',topic:walks.almanac.snapshot(),anatomy:{selected,closeup,closeSide,mix,slice,plate:parts}}
   }
   if(card.action==='all'){
@@ -1796,7 +1797,10 @@ function restoreVisit(s,fromConversation=false){
       if(s.topic)walks.almanac.restore(s.topic)
       else dissect(settings.selected,settings.closeup)
       Object.assign(layers,settings)
-      if(plate?.study)layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo,plate.family)
+      if(plate?.study){
+        layers.plate=makeStudy(plate.study,settings.closeSide,plate.focus,plate.solo,plate.family)
+        if(plate.unframed)layers.plate.unframed=true
+      }
       else if(plate)layers.plate={...makePlate(settings.selected,plate.solo,plate.spread),animate:false}
       break
     }
@@ -1840,7 +1844,10 @@ function applyFrame(f){
     layers.xray.moving=false
     layers.xray.phase=f.phase
     sync()
-  }else visual.restorePose(framePose(visual.pose(),f))
+  }else{
+    if(layers.plate?.study)delete layers.plate.unframed
+    visual.restorePose(framePose(visual.pose(),f))
+  }
 }
 function displayShared(s,quiet=false){
   easy.close()
@@ -1864,7 +1871,7 @@ function displayShared(s,quiet=false){
     case 'flight':flight.open(s.id,s);break
     case 'tube':visual.passage.open(s.id,{time:s.time,x:0,y:0,outside:s.outside});break
     case 'land':walks.mountain.open(null,s.index,true);break
-    case 'study':openStudy(s.id,s.side,s.focus,s.solo,s.family);break
+    case 'study':openStudy(s.id,s.side,s.focus,s.solo,s.family,!s.frame);break
     case 'net':relationsNetwork(s.root,s.end,s.mode,null,s.side);break
     case 'lab':sandbox.restore(s.lab);break
     case 'route':go(s.id,s.point,s.side,s.point==null?'':channels[s.id].points[s.point].name);break
