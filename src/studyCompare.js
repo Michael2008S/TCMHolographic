@@ -1,3 +1,4 @@
+import {viewGuide} from './viewGuide.js'
 import {addPlanes,planeSamples} from './viewPlanes.js'
 import {viewCreator} from './viewCreator.js'
 import {studyView} from './studyViews.js'

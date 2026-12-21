@@ -65,3 +65,11 @@ test('archive merge preserves conflicting names and deduplicates repeats',()=>{
  assert.deepEqual(mergeWorks(rows,data),rows)
  assert.throws(()=>mergeWorks(rows,{...data,token:'bad'}))
 })
+import {viewGuide} from '../src/viewGuide.js'
+test('observation guide uses the actual held phase and keeps references',()=>{
+ for(const {hash} of candidates.motion){
+  const v=studyView(hash)
+  assert.ok(viewGuide(v).includes(v.phase.label)&&v.sources.length)
+ }
+ assert.equal(viewGuide(studyView(candidates.model[0].hash)),'')
+})
