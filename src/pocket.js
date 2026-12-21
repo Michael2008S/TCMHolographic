@@ -7,7 +7,7 @@ import {atlasFact,topicText,greeting,guard,notices,welcome,views} from './chatKn
 import {appendSources} from './dialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
-import {sidedTarget,routeIntent,displayText,blockedDemo,displaySubjects,forkIntent} from './navigation.js'
+import {sidedTarget,routeIntent,displayText,blockedDemo,displaySubjects,forkIntent,pointCodeQuery} from './navigation.js'
 import {guideCard} from './guideCard.js'
 import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {planCard} from './planCard.js'
@@ -41,6 +41,7 @@ function term(s,prior,exact=false){
  return hits.length===1?hits[0].id:undefined
 }
 export function answer(raw,prior){
+ raw=pointCodeQuery(raw)
  const intent=routeIntent(raw)
  const q=topicText(displayText(raw))
  const kind=parseQuery(q).key
@@ -85,6 +86,7 @@ export function answer(raw,prior){
 
 // Resolve references before searching, then summarize only the returned edges.
 export function respond(raw,last){
+ raw=pointCodeQuery(raw)
  const q=normalize(raw)
  if(blockedDemo(raw))return answer(raw)
  if(!last||last.notice)return answer(raw)

@@ -1,3 +1,5 @@
+import {pointCodeQuery} from './navigation.js'
+export {pointCodeQuery}
 import {normalize} from './knowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {anchorOf} from './graphSide.js'
@@ -5,15 +7,6 @@ import {relationPhrase,relationTokens,namedPair,exactTerm,nodes,pathBetween,cond
 import {readingPath,spacedExamples} from './relationPath.js'
 import {nodeText} from './relationLanguage.js'
 import {routeName,endpointPlace} from './networkPaths.js'
-
-// Joining "GV1 GV2" would produce "1g" inside the query. Keep an
-// explicit separator only for two complete, known point codes. All
-// other input, including quantities, goes through the usual guards.
-export function pointCodeQuery(text){
- const parts=text.normalize('NFKC').trim().split(/[\s,、]+/).map(normalize)
- if(parts.length===2&&parts.every(s=>/^[a-z]{2}\d{1,2}\+?$/.test(s)&&nodes.get(exactTerm(s)?.id)?.type==='经穴'))return parts.join('和')
- return text
-}
 
 // Preserve spaces between complete identifiers until after tokenisation.
 // Never join pieces of a name or split an existing single entry.
@@ -32,7 +25,7 @@ export function finderPair(raw,section){
  if(/^(?:非相邻对读|同经非相邻对读|non-adjacent points)$/i.test(simplifiedCommand(raw.trim()))){
    return {matches:spacedExamples().flatMap(parts=>pairResult(parts.map(normalize),section).matches||[])}
  }
- const parts=tokens(raw)
+ const parts=tokens(pointCodeQuery(raw))
  if(!parts)return
  return pairResult(parts,section)
 }

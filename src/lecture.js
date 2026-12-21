@@ -10,7 +10,7 @@ import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
 import {pairScript} from './relationShots.js'
 import {channels,routeSide} from './routes.js'
-import {sidedTarget,wristLines,spoken,blockedDemo} from './navigation.js'
+import {sidedTarget,wristLines,spoken,blockedDemo,pointCodeQuery} from './navigation.js'
 import {lessonRequest} from './lessonLanguage.js'
 
 // Generate shots solely from the same catalog on disk as the player. The
@@ -156,6 +156,7 @@ function clarify(request,state){
  }
 }
 export function resolveLesson(raw,state,lang='zh-CN'){
+ raw=pointCodeQuery(raw)
  const request=lessonRequest(raw)
  if(typeof raw==='string'&&raw.length<=120&&!/[<>\x00-\x1f]/.test(raw)&&!blockedDemo(raw)&&!request?.linked){
    const hit=motionTerms(request?.text||raw)[0]

@@ -1,3 +1,4 @@
+import {pointCodeQuery} from './navigation.js'
 import {glossary} from './glossary.js'
 import {organs} from './relations.js'
 import {nodes,edges,sources,permittedEdge} from './graph.js'
@@ -86,7 +87,7 @@ const unsafe=/处方|开方|用药|服用|针灸|扎针|针刺|按揉|治疗|治
 const secret=/sk[-_][a-z0-9_-]{5,}|api[\s_-]*key|密钥|密码|身份证|手机号码?|电话是|联系方式|姓名|我叫|住址|邮箱|@|(?:\d[\s-]*){7}/i
 export function guard(text){
  if(typeof text!=='string'||!text.trim()||text.length>160||secret.test(text.normalize('NFKC'))||/[<>\x00-\x1f]/.test(text))return 'private'
- const q=normalize(text)
+ const q=normalize(pointCodeQuery(text))
  if(/自杀|自残|想死|胸痛|胸口痛|胸口疼|胸疼|喘不上气|喘不过气|窒息|呼吸困难|呼吸停止|叫不醒|昏迷|意识不清|急救/.test(q))return 'urgent'
  const topic=topicText(q)
  if(['safety','distribution'].includes(parseQuery(topic).key)||/怎么办|建议吃|吃什么|用什么药|什么病|安眠药|治失眠|调理|补肾|我.{0,12}(?:痛|难受|睡不好|发烧|心慌|头晕|肾虚)|推荐.*(?:穴|方|药)|艾灸|病历|检查报告/.test(q))return 'safety'

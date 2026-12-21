@@ -1,6 +1,6 @@
 import {normalize,parseQuery} from './knowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
-import {sidedTarget} from './navigation.js'
+import {sidedTarget,pointCodeQuery} from './navigation.js'
 import {nodes} from './graphData.js'
 import {anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 export * from './graphData.js'
@@ -87,6 +87,7 @@ export function namedPair(parts){
  return {id,end,side}
 }
 export function graphQuery(q){
+ q=pointCodeQuery(q)
  if(['safety','distribution'].includes(parseQuery(q).key))return
  const explicit=/图谱|图谱中|关系链|关联路径|知识网络/.test(q)
  const phrase=relationPhrase(q)

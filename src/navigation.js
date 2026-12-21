@@ -21,6 +21,23 @@ export function routeIntent(raw){
  if(!route)return null
  return {route,play:direction.test(q)||verb.test(q)&&!/^查看|^显示/.test(q),query:direction.test(q)}
 }
+// Preserve a separator between exactly two registered point codes before
+// normalize() collapses "GB1 GB2" into text that resembles a quantity.
+// Unknown IDs, extra words and dosage suffixes go through the original guards.
+const pointCodes=new Set(Object.values(channels).flatMap(r=>r.points.map(p=>p.id)))
+export function pointCodeQuery(raw){
+ if(typeof raw!=='string'||raw.length>120||!/[a-zＡ-Ｚａ-ｚ]/i.test(raw)||/[\x00-\x1f<>]/.test(raw))return raw
+ const match=raw.normalize('NFKC').trim().match(/^((?:请问|請問|请|請|帮我|幫我|老师|老師)?\s*(?:用(?:半|[一二两三六九十]{1,3}|\d{1,3})(?:分钟|分鐘|秒))?\s*(?:讲解|講解|介绍|介紹|看看|查看|显示|顯示|搜索|查找|比较|比較|对比|對比)?)\s*([左右](?:侧|側|边|邊)?)?([a-z]{2}|ren)-?(\d{1,3}\+?)\s*(?:[和与與及跟、,]| +)\s*([左右](?:侧|側|边|邊)?)?([a-z]{2}|ren)-?(\d{1,3}\+?)\s*((?:之间|之間)?(?:的|有|有什么|有什麼|是什么|是什麼|有何)?(?:关系|關係|关联|關聯|联系|聯繫)?(?:吗|嗎|呢)?[?。!]?)$/i)
+ if(!match)return raw
+ const [,start,a='',left,x,b='',right,y,end]=match
+ const code=(prefix,n)=>{
+   const key=prefix.toUpperCase()
+   return (({SJ:'TE',DU:'GV',REN:'CV'})[key]||key)+n.replace(/^0+(?=\d)/,'')
+ }
+ const first=code(left,x),last=code(right,y)
+ if(!pointCodes.has(first)||!pointCodes.has(last))return raw
+ return start+a+first+'和'+b+last+end
+}
 // A list request must match in full. An arbitrary phrase containing a
 // meridian must never turn symptoms or personal advice into a camera action.
 const subjects=new Map()
