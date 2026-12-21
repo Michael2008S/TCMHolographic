@@ -8,7 +8,7 @@ const capital=text=>text.charAt(0).toUpperCase()+text.slice(1)
 const terms=new Map()
 const ui={
  '三维网络 ↗':'Network ↗',展开知识:'Open details',上拉查看知识:'Swipe up for details',下拉查看人体:'Swipe down for the model',
- 精细观察:'Details',手腕:'Wrist',胸廓:'Thorax',心脏:'Heart',心肺:'Lungs',足踝:'Foot',人体解剖:'Anatomy',
+ 全身分层:'Full body',精细观察:'Details',手腕:'Wrist',胸廓:'Thorax',心脏:'Heart',心肺:'Lungs',足踝:'Foot',人体解剖:'Anatomy',
  退出精细观察:'Exit details',换到左腕:'Left wrist',换到右腕:'Right wrist',换到左足:'Left foot',换到右足:'Right foot',
  单独观察:'Isolate',回到原位:'In context',上一个部件:'Previous part',下一个部件:'Next part',精细观察快捷操作:'Detail actions',
  上一项:'Prev',下一项:'Next',换侧:'Swap',单独看:'Isolate',回原位:'Context',退出:'Exit',

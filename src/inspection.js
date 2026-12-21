@@ -1,5 +1,6 @@
 // A review link selects exactly one predeclared scene. Fragments contain no
 // text fields, model requests, storage changes, microphone or playback commands.
+import {fieldAreas} from './fieldCatalog.js'
 import {topics} from './observationTopics.js'
 import {lessons as rings} from './ringLessons.js'
 import {shotId} from './wristShot.js'
@@ -56,6 +57,7 @@ export function sceneCatalog(){
  for(const [i] of stops.entries())add('land/'+(i+1),'定位到这一景','land',i+1)
  for(const id of Object.keys(passages))add('passage/'+id,'查看内部路径','passage',id)
  for(const id of Object.keys(lessons))add('case/'+id,'打开沙盘对照','case',id)
+ for(const [area,[label]] of Object.entries(fieldAreas))add('parts/field-'+area,'全身分层 · '+label,'field',area)
  for(const id of Object.keys(sourceGroups))if(segments(id).length)add('parts/'+id,'查看拆解部件','parts',id)
  for(const id of Object.keys(symbols))if(id!=='off')add('symbol/'+id,'查看传统意象','symbol',id)
  for(const [id] of stories)add('story/'+id,'打开首页图解','story',id)

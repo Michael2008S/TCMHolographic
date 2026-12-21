@@ -7,7 +7,7 @@ import {studies,studyLabel,partHint,fingerSource} from './detailAtlas.js'
 
 export function studyTabs(key){
  const tabs=Object.entries(studies).map(([id,d])=>'<button data-study="'+id+'" aria-pressed="'+(key===id)+'">'+d.title+'</button>').join('')
- return '<div class="studyTabs" role="group" aria-label="精细观察"><b>精细观察</b>'+tabs+'</div>'
+ return '<div class="studyTabs" role="group" aria-label="精细观察"><b>精细观察</b>'+tabs+'<button id="fieldOpen" aria-haspopup="dialog">全身分层</button></div>'
 }
 export function studyPanel({plate,closeSide}){
  const {study:key,focus,pieces,solo}=plate,piece=pieces[focus],study=studies[key]

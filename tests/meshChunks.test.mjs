@@ -29,7 +29,9 @@ test('each downloaded coordinate, index and bound agrees with the offline geomet
  await assert.rejects(store.load(['feet']),/timeout/)
  assert(!store.get('sole'))
  await store.load(Object.keys(sourceGroups))
- assert.equal(requests.length,chunks.size+1)
+ assert(!requests.includes(manifest.field.file),'全身参照独立按需加载')
+ assert.deepEqual(chunks.get(manifest.field.file),readFileSync('data/za-field.bin'))
+ assert.equal(requests.length,chunks.size-1+1,'不含全身参照，足部重试一次')
  const original=readFileSync('data/anatomy.bin'),body=gunzipSync(readFileSync('data/atlas.bin'))
  for(const [key,group] of Object.entries(sourceGroups)){
   const buf=key==='lungLobes'?readFileSync('data/za-lobes.bin'):key==='handMuscles'?readFileSync('data/hand-muscles.bin'):key==='wristExtra'?readFileSync('data/za-wrist.bin'):anatomy.groups[key]?original:body

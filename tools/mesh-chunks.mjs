@@ -33,8 +33,8 @@ export async function splitGeometry(){
  const raw=await readFile('data/anatomy.bin'),expanded=gunzipSync(await readFile('data/atlas.bin'))
  const supplements={lungLobes:await readFile('data/za-lobes.bin'),handMuscles:await readFile('data/hand-muscles.bin'),wristExtra:await readFile('data/za-wrist.bin')}
  const chunks=new Map(),boxes={}
- function chunk(key,bytes){
-  const blob=gzipSync(bytes,{level:9})
+ function chunk(key,bytes,packed=false){
+  const blob=packed?bytes:gzipSync(bytes,{level:9})
   const sha256=createHash('sha256').update(blob).digest('hex')
   const file='mesh-'+key+'-'+sha256.slice(0,16)+'.bin'
   chunks.set(file,blob)
@@ -65,7 +65,8 @@ export async function splitGeometry(){
   return {...chunk(region,output.subarray(0,cursor)),records}
  })
  for(const [id] of catalog)if(!boxes[id])throw Error('缺少区域 '+id)
- return {manifest:{model,regions:groups,boxes},chunks}
+ const field=chunk('field',await readFile('data/za-field.bin'),true)
+ return {manifest:{model,regions:groups,boxes,field},chunks}
 }
 export async function writeChunks(dir,chunks){
  await mkdir(dir,{recursive:true})
@@ -76,6 +77,8 @@ export async function writeChunks(dir,chunks){
 export function webGeometry(manifest){
  return {name:'regional-geometry',setup(plugin){
   const source={resolveDir:process.cwd()+'/src',loader:'js'}
+  plugin.onLoad({filter:/[\\/]fieldBytes\.js$/},()=>({...source,
+    contents:"import {getChunk} from './meshChunks.js';export const fieldBytes=()=>getChunk("+JSON.stringify(manifest.field)+")"}))
   plugin.onLoad({filter:/[\\/]bodyModel\.js$/},()=>({...source,
     contents:"import {getChunk} from './meshChunks.js'; let body; export const bodyBytes=()=>body??=getChunk("+JSON.stringify(manifest.model)+")"}))
   plugin.onLoad({filter:/[\\/]meshData\.js$/},()=>({...source,

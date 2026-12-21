@@ -1,0 +1,201 @@
+import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
+import {fieldScene} from './fieldScene.js'
+import {fieldBytes} from './fieldBytes.js'
+import {zaUrl,zaLicense} from './zaParts.js'
+import {traditionalText} from './chineseScript.js'
+
+const $=id=>document.getElementById(id)
+const lessons=[
+ ['肩臂','Shoulder','Acromial part of deltoid muscle.l','Humerus.l'],
+ ['前臂','Forearm','Median nerve.l','Flexor carpi radialis.l'],
+ ['手掌','Palm','Superficial palmar arch.l','Ulnar nerve.l'],
+ ['躯干','Trunk','Intercostal nerves.l','Fifth rib.l'],
+ ['腰髋','Hip','Sciatic nerve.l','Piriformis muscle.l'],
+ ['膝腿','Knee','Popliteal artery.l','Tibial nerve.l'],
+ ['足背','Foot','Dorsalis pedis artery.l','Deep fibular nerve.l']
+]
+function shell(say){
+ const layers=Object.entries(fieldLayers).map(([id,[zh,en,color]])=>'<button data-field="'+id+'" style="--tissue:'+color+'">'+say(zh,en)+'</button>').join('')
+ return `<div class="fieldView">
+ <canvas id="fieldCanvas" aria-label="${say('可转动的结构参照','Rotatable anatomical reference')}"></canvas>
+ <div class="fieldTitle" aria-live="polite"><b id="fieldName"></b><span id="fieldPair"></span></div>
+ <div class="fieldZoom"><button id="fieldMore" aria-label="${say('放大','Zoom in')}">＋</button><button id="fieldLess" aria-label="${say('缩小','Zoom out')}">−</button></div>
+ <div class="fieldTools"><button id="fieldAll">${say('全身','Full')}</button><button id="fieldFocus">${say('定位','Fit')}</button><button id="fieldTurn">${say('转到背面','Back')}</button><button id="fieldSolo">${say('单看','Isolate')}</button></div>
+ </div>
+ <article class="fieldMenu">
+ <div class="fieldLayers">${layers}</div>
+ <label class="fieldAlpha">${say('背景层','Context')}<input type="range" min="4" max="100" value="100" id="fieldAlpha"><output id="fieldPct">100%</output></label>
+ <input id="fieldQuery" type="search" aria-label="${say('在全部结构中搜索','Search all parts')}" placeholder="${say('搜肌群、坐骨神经或来源号','Search by name or source ID')}">
+ <div class="fieldFilters"><select id="fieldArea" aria-label="${say('区域','Area')}"></select><select id="fieldType" aria-label="${say('组织','Layer')}"></select></div>
+ <select id="fieldList" aria-label="${say('切换部件','Select part')}"></select>
+ <div class="fieldNav"><button id="fieldPrev" aria-label="${say('上一个','Previous')}">‹</button><output id="fieldCount"></output><button id="fieldNext" aria-label="${say('下一个','Next')}">›</button>
+ <button id="fieldOther">${say('换侧','Swap side')}</button><button id="fieldPin"></button></div>
+ <strong>${say('原位对照','Compare in place')}</strong>
+ <div id="fieldLessons"></div>
+ <p id="fieldHint"></p>
+ <details id="fieldSource"><summary>${say('网格来源与位置说明','Source and position notes')}</summary>
+ <p id="fieldMeta"></p>
+ <p>${say('四套网格共用原始坐标，已简化、量化并着色。按组织与区域浏览，长分支可能横跨多区。无课程经线叠加。位置、中文名称与空间对应均待复核。','Four source layers share one frame. Meshes simplified, quantized and colored. Long branches may span regions. Channel lines are excluded. Labels and alignment await review.')}</p>
+ <a href="${zaUrl}" target="_blank" rel="noreferrer">Z-Anatomy · Lluís Vinent Juanico</a> · <a href="${zaLicense}" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></details>
+ </article>`
+}
+let closePrevious
+export function openField(dialog,region){
+ closePrevious?.()
+ const lang=document.documentElement.lang
+ const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
+ const modal=$('dialog')
+ dialog(say('全身分层 · 解剖参照','Body layers · Reference'),'<section id="fieldStudy"></section>')
+ const root=$('fieldStudy')
+ let view,disposed=false,token=0
+ const stop=()=>{
+   if(disposed)return
+   disposed=true;token++
+   observer.disconnect()
+   modal.removeEventListener('close',stop)
+   view?.dispose();view=null
+   root.replaceChildren()
+   if(closePrevious===stop)closePrevious=null
+ }
+ const observer=new MutationObserver(()=>{if(!root.isConnected||!modal.open)stop()})
+ observer.observe($('detail'),{childList:true})
+ modal.addEventListener('close',stop)
+ closePrevious=stop
+ function error(){
+   view?.dispose();view=null
+   if(disposed)return
+   root.textContent=say('模型暂不可用。可重试或关闭后继续原来的探索。','Model unavailable. Retry or close to resume your previous view.')
+   const button=document.createElement('button')
+   button.textContent=say('重试','Retry')
+   button.onclick=load
+   root.append(button)
+ }
+ async function load(){
+   const key=++token
+   root.textContent=say('正在载入全身网格…','Loading body layers…')
+   try{
+     const bytes=await fieldBytes()
+     if(disposed||key!==token||!modal.open||!root.isConnected)return
+     const model=fieldModel(bytes)
+     root.innerHTML=shell(say)
+     view=fieldScene($('fieldCanvas'),model,p=>choose(p,true),error)
+     const {items}=model,visible=new Set(['bone','muscle'])
+     const name=p=>fieldName(p,lang)
+     const alpha=$('fieldAlpha'),query=$('fieldQuery'),area=$('fieldArea'),layer=$('fieldType'),list=$('fieldList')
+     let current=items.find(p=>p.name===lessons[0][2]),pin,solo=false,back=false,all=true,rows=[]
+     const options=(menu,title,table)=>{
+       menu.add(new Option(title,''))
+       for(const [key,[cn,en]] of Object.entries(table))menu.add(new Option(say(cn,en),key))
+     }
+     options(area,say('全部区域','All areas'),fieldAreas)
+     options(layer,say('全部组织','All layers'),fieldLayers)
+     const frame=()=>view.fit(all?null:[current,pin].filter(Boolean),back)
+     function redraw(){
+       $('fieldName').textContent=name(current)
+       $('fieldPair').textContent=pin===current?say('已固定，请选另一项','Pinned. Pick another.'):pin?say('青色参照 · ','Teal · ')+name(pin):say('金色选中 · 点击模型切换','Gold · Tap to select')
+       $('fieldOther').disabled=!oppositeField(items,current)
+       $('fieldSolo').setAttribute('aria-pressed',String(solo))
+       $('fieldSolo').textContent=solo?say('还原','Restore'):pin&&pin!==current?say('只看两项','Pair only'):say('单看','Isolate')
+       $('fieldTurn').textContent=back?say('转到正面','Front'):say('转到背面','Back')
+       $('fieldPin').textContent=pin?say('取消参照','Unpin'):say('固定参照','Pin')
+       $('fieldPin').setAttribute('aria-pressed',String(!!pin))
+       $('fieldHint').textContent=say('拖动旋转，双指缩放。固定一项后再选另一项，对照原位。金色、青色始终保留。','Drag to rotate and pinch to zoom. Pin a part and choose another. Gold and teal remain visible.')
+       $('fieldPct').textContent=alpha.value+'%'
+       const meta=p=>p.name+' · ZA-'+p.id+' · '+p.sourceFaces+' → '+p.indices/3+say(' 面',' triangles')
+       $('fieldMeta').textContent=[...new Set([current,pin].filter(Boolean))].map(meta).join('\n')
+       for(const button of root.querySelectorAll('[data-field]'))button.setAttribute('aria-pressed',String(!solo&&visible.has(button.dataset.field)))
+       list.value=current.id
+       const idx=rows.indexOf(current)
+       $('fieldCount').textContent=(idx<0?'–':idx+1)+' / '+rows.length
+       $('fieldPrev').disabled=$('fieldNext').disabled=rows.length<2
+       view.show(current,pin,visible,solo,Number(alpha.value)/100)
+     }
+     function populate(){
+       rows=fieldSearch(items,query.value,layer.value,area.value)
+       list.replaceChildren()
+       const frag=document.createDocumentFragment()
+       for(const p of rows)frag.append(new Option(name(p),p.id))
+       if(!rows.length)frag.append(new Option(say('未找到，保留当前视图','No match. View kept.'),''))
+       list.append(frag)
+       list.disabled=!rows.length
+     }
+     function syncList(){
+       area.value=current.region;layer.value=current.type;query.value=''
+       populate()
+     }
+     function choose(p,fromCanvas=false){
+       if(!p)return
+       if(pin===p&&p!==current)pin=current
+       current=p
+       if(!rows.includes(current))syncList()
+       all=false
+       if(!fromCanvas&&Number(alpha.value)>45)alpha.value=18
+       redraw()
+       if(!fromCanvas)frame()
+     }
+     function filter(){
+       populate()
+       if(rows.length)choose(rows[0])
+       else{
+         redraw();list.selectedIndex=0
+         $('fieldHint').textContent=say('没有找到匹配部件，试试清空关键词。','No results. Try clearing the search.')
+       }
+     }
+     query.oninput=()=>{area.value=layer.value='';filter()}
+     area.onchange=layer.onchange=filter
+     list.onchange=()=>choose(rows.find(p=>p.id===list.value))
+     for(const [key,inc] of [['fieldPrev',-1],['fieldNext',1]])$(key).onclick=()=>choose(rows[(rows.indexOf(current)+inc+rows.length)%rows.length])
+     $('fieldPin').onclick=()=>{
+       if(pin)pin=null
+       else{
+         pin=current
+         all=false;alpha.value=18
+       }
+       redraw();frame()
+     }
+     $('fieldOther').onclick=()=>{
+       const next=oppositeField(items,current)
+       if(!next)return
+       if(pin&&pin!==next&&pin!==current){
+         const other=oppositeField(items,pin)
+         if(other)pin=other
+       }
+       choose(next)
+     }
+     $('fieldSolo').onclick=()=>{solo=!solo;all=false;redraw();frame()}
+     $('fieldFocus').onclick=()=>{all=false;frame()}
+     $('fieldAll').onclick=()=>{all=true;solo=false;redraw();frame()}
+     $('fieldTurn').onclick=()=>{back=!back;redraw();frame()}
+     $('fieldMore').onclick=()=>view.zoom(1.35)
+     $('fieldLess').onclick=()=>view.zoom(1/1.35)
+     alpha.oninput=()=>{solo=false;redraw()}
+     for(const btn of root.querySelectorAll('[data-field]'))btn.onclick=()=>{
+       const key=btn.dataset.field
+       if(solo){solo=false;visible.clear()}
+       if(visible.has(key))visible.delete(key)
+       else visible.add(key)
+       redraw()
+     }
+     for(const [cn,en,a,b] of lessons){
+       const first=items.find(p=>p.name===a),second=items.find(p=>p.name===b)
+       if(!first||!second)continue
+       const button=document.createElement('button')
+       button.textContent=say(cn,en)
+       button.title=name(first)+' · '+name(second)
+       button.onclick=()=>{
+         pin=second;current=first;back=cn==='腰髋'||cn==='膝腿';solo=false
+         alpha.value=14;all=false
+         visible.clear();visible.add('bone');visible.add('muscle')
+         syncList();redraw();frame()
+       }
+       $('fieldLessons').append(button)
+     }
+     if(Object.hasOwn(fieldAreas,region)){
+       current=items.find(p=>p.region===region&&p.type==='muscle')
+       alpha.value=18;all=false
+     }
+     syncList();redraw();frame()
+   }catch{if(key===token)error()}
+ }
+ load()
+}

@@ -21,12 +21,12 @@ const report=formal?(await import('./review-status.mjs')).report:await reviewSna
 const publicReview=item?null:publicIndex(report)
 const define={__PUBLIC_REVIEW__:JSON.stringify(publicReview)}
 const read=p=>readFile(p,'utf8')
-for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin'],['za-wrist','za-wrist.bin'],['hand-muscles','hand-muscles.bin'],['za-lobes','za-lobes.bin'],['paths','lung-meridian.glb']]){
+for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin'],['za-wrist','za-wrist.bin'],['hand-muscles','hand-muscles.bin'],['za-lobes','za-lobes.bin'],['za-field','za-field.bin'],['paths','lung-meridian.glb']]){
  const {sha256}=JSON.parse(await read('data/'+description+'.json'))
  if(createHash('sha256').update(await readFile('data/'+file)).digest('hex')!==sha256)throw Error('数据版本不匹配 '+file)
 }
 const bundle=async plugins=>(await build({plugins,define,entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.css':'text','.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',charset:'utf8',minify:true,legalComments:'none'})).outputFiles[0].text
-const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac','creative']
+const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac','creative','field']
 const rawCss=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
 const css=(await transform(rawCss,{loader:'css',minify:true,charset:'utf8',target:['safari15','chrome96'],legalComments:'none'})).code
 const page=async js=>(await read('src/shell.html')).replace('/*CSS*/',()=>css).replace('<!--LICENSE-->','<!-- Three.js and qrcode-generator\nCopyright (c) 2009 Kazuhiko Arase (qrcode-generator)\n'+await read('node_modules/three/LICENSE')+' -->').replace('/*JS*/',()=>js.replace(/<\/script/gi,'<\\/script'))

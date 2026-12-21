@@ -1,3 +1,7 @@
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {fieldAreas,fieldLayers} from '../src/fieldCatalog.js'
+import fieldInfo from '../data/za-field.json' with {type:'json'}
 import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {edgeReading,readingLanguages} from '../src/relationLanguage.js'
@@ -64,6 +68,11 @@ function signed(entry){
   return typeof entry?.reviewer==='string'&&!!entry.reviewer.trim()&&typeof entry.reference==='string'&&!!entry.reference.trim()&&
     typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().startsWith(date)
 }
+function fieldParts(){
+ const raw=gunzipSync(readFileSync(new URL('../data/za-field.bin',import.meta.url)))
+ return JSON.parse(raw.subarray(4,4+raw.readUInt32LE()).toString())
+}
+const field=fieldParts()
 export function reviewCatalog(record,digest){
  const rows=[],approved=new Set(),same=record.digest===digest
  let extended=false
@@ -137,6 +146,13 @@ export function reviewCatalog(record,digest){
    const parts=segments(id)
    if(parts.length)extra('parts/'+id,parts[0].label+'等 '+parts.length+' 个部件',parts.map(p=>p.label+' '+p.items.map(i=>i.source).join('、')).join(' ｜ '),'spatial',[],id==='lungs'?[]:[bp])
  }
+ for(const [key,[area]] of Object.entries(fieldAreas)){
+   const list=field.filter(p=>p.region===key)
+   extra('parts/field-'+key,'全身分层 · '+area,
+     '复核同源模型的左右、命名和七组原位对照。中文分区仅作导航，跨区分支和单侧标记应查源文件。未与经脉或课程人体叠置。',
+     'medical spatial rights',[],[ref(fieldInfo.credit,fieldInfo.source),ref(zaTerms.label,zaTerms.url)],true,
+     [['全身分层网格摘要',fieldInfo.sha256],...list.map(p=>['ZA-'+p.id+' · '+fieldLayers[p.type][0]+' · '+p.zh,p.name+' · '+p.sourceFaces+' → '+p.indices/3+' 面'])])
+ }
  extra('parts/lobe-fit','肺叶与分支 · 跨模型对照','分别核对两套模型的来源和侧别。列出各轴最大越界量，包围盒内不等于落在叶内。肺门和血管走向需专业复核，未强制把分支放进外形。','spatial medical rights',[],[bp,ref(zaRef.label,zaRef.url),ref(zaTerms.label,zaTerms.url),ref(lungSource.label,lungSource.url)],true,lobeReview())
  extra('parts/registration','手腕和肺部 · 配准例外','请核对源坐标、侧别和相邻结构。','spatial',[],[bp],true,[
    ['FJ1469 / FJ1469M','来源的左右拇短屈肌与同侧其余肌肉横坐标异号，拟合前按原标识做镜像并反转顶点绕序。'],
@@ -165,11 +181,11 @@ export function reviewCatalog(record,digest){
    ['传统意象',traditionalQi],['现代解剖',breathingNote],['定格对照',observeBreath]
  ])
  extra('motion/rhythm','呼吸与心跳','检查胸廓、肺轮廓、膈肌和心脏运动的示意范围与可独立暂停。','spatial medical')
- extra('motion/valves','四组瓣膜 · 开合演示',valveNote,'medical spatial rights',[],[bp,ref(heartSource.label,heartSource.url),ref(valveSource.label,valveSource.url)],true,[
+ extra('motion/valves','四组瓣膜 · 开合演示',valveNote+' 核对共用缩放、转动与单看瓣叶时的固定参照。','medical spatial rights',[],[bp,ref(heartSource.label,heartSource.url),ref(valveSource.label,valveSource.url)],true,[
    ...Object.entries(valveSpecs).map(([name,s])=>[name+' · '+s.ids.join('、'),valveHint(name)+' 局部方向 '+s.axis.join(' / ')]),
    ['复核要求','核对原形、充盈、射血、等容和减速连续播放。附着带与自由缘均为工程近似，不表示实际闭合、反流或压力。']
  ])
- extra('motion/study-breath','精细观察 · 呼吸联动',breathingNote,'medical spatial',[],[bp,ref(zaRef.label,zaRef.url),ref(breathingSource.label,breathingSource.url)],true,[
+ extra('motion/study-breath','精细观察 · 呼吸联动',breathingNote+' 核对膈顶形变、固定低位带与原形三向投影。','medical spatial',[],[bp,ref(zaRef.label,zaRef.url),ref(breathingSource.label,breathingSource.url)],true,[
    ['胸廓','胸椎作固定参照。比较吸气末与呼气末，检查肋骨、胸骨和膈肌的相对运动。'],
    ['肺叶','五叶共用同一个变换。检查吸气时的分界与两侧位置，不以模型估算肺容积。'],
    ['分支','气道和血管分支与整肺估算轮廓一同变化，分开核对心脏和膈肌。']
@@ -187,7 +203,7 @@ export function reviewCatalog(record,digest){
      ['复核提示','核对大众用语与实际画面。素材链接不能单独证明图解或文字准确。']
    ])
  }
- if(walkGuide.length)extra('story/first-walk','跟我漫游','检查四步操作、插问回复、手骨叠加与示意声明。','medical spatial',['G72','R02','R03','R04','R05'],[bp],true,
+ if(walkGuide.length)extra('story/first-walk','跟我漫游','检查四步操作、腕后两句的读图练习、手骨叠加、示意声明和次日对照。','medical spatial',['G72','R02','R03','R04','R05'],[bp],true,
    walkGuide.map(([name,text,action],i)=>['第 '+(i+1)+' 步 · '+name,text+'　【'+action+'】']))
  glossary.forEach(([term,text],i)=>extra('glossary/'+i,term,text,'medical'))
  for(const row of dictionary().filter(item=>item.group==='人体'))extra(row.key,row.name,row.note,'medical spatial',[],[bp])

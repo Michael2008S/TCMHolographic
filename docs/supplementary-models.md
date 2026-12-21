@@ -71,3 +71,26 @@ node tests/lungLobes.mjs
 - 每段取原编号对应的全部索引和顶点。以同名肺叶为参照，先看三轴外接盒，再增加六个面对角线方向和四个体对角线方向，分别归一化后量取两端投影的超出量。278 段中三轴越界 12 段，只在其他方向发现超出 11 段。不是到肺表面的最短距离，开放网格也不能作为封闭体积判定。
 - 选择编号或在图上点选分支，换视角查看边界和平移前的位置。试调按 0.25 模型毫米步长平移同叶分支组，范围 ±20。可标记复查归属、复查位置或证据不足。筛选依据原位，计数和表格实时更新。不要以减少数字为校准目标。
 - 导出文件仅含格式、内容摘要、构建号、五叶位移和分支待办，导回前会显示替换范围。脚本拒绝混版、未知字段、无效编号、超范围或额外签核。专业复核与发布审批需在各自的登记中单独完成。
+
+## 全身分层 · 4.11
+
+“人体解剖 → 全身分层”打开独立参照。选择结构、旋转、换侧、固定一项再选另一项，可以观察同一姿势下两项的相对位置。未叠加课程人体、传统经脉或其他来源的模型。不能从外观推断接触、包绕、神经支配、血流和治疗用途。网格有简化，中文名、空间关系及许可范围待复核。
+
+来源为前述 Z-Anatomy · Lluís Vinent Juanico。以下四个 [FBX](https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX) 及本组改编网格使用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。输入和输出 SHA-256 见 [数据清单](../data/za-field.json)，翻译、分区与选择依据见 [名称表](../tools/za-field.tsv)。
+
+| 源文件 | 原仓库 Git blob | 显示部件 |
+| --- | --- | ---: |
+| MuscularSystem100.fbx | 2477e1b6caf97d7174762b5eec6cf1c80db64eed | 462 |
+| NervousSystem100.fbx | 4ec6e3cb2a1ba821aca02c1d523ac614fdf41a02 | 227 |
+| SkeletalSystem100.fbx | 7c62e45211bf3992bb7239170343e06e2b073865 | 217 |
+| CardioVascular41.fbx | aa5bbcb63ae6e9ace8051111b3a85ea87f00c4f3 | 398 |
+
+将原文件放在本地 `.work/za-field/`，在项目目录运行以下命令。转换器是维护工具，用户无需安装。各部件采用 FBX 世界矩阵，在同一网格按轴量化，纵轴全体减去 87 个源单位，三轴同乘 320 取整。显示时统一除以 32000。每片单独去重和简化，保留现有顶点位置，避免跨结构焊接。源坐标登记不能证明个体适配或解剖准确性。显示编号为 FBX 对象 ID。
+
+```sh
+npm install --prefix .work/za-field --ignore-scripts --no-fund --no-audit --save-exact meshoptimizer@1.1.1
+node --max-old-space-size=4608 tools/za-field.mjs
+node --test tests/fieldModel.test.mjs tests/meshChunks.test.mjs
+```
+
+复查时发现同名的左右迷走神经和冠状动脉网格，左右范围与长度差异明显，右侧包围盒中心和按面顶点均值落在左半部。跨中线并不等于标注有误。四段数据暂留在清单的 `skipped` 记录，不在显示目录，也未手工翻转。仅有一侧命名的结构不推断另一侧。既有 [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/data-7.html) 课程模型继续按其原授权和原配准单独使用。

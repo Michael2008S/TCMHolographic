@@ -1,0 +1,115 @@
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {fieldGroups,fieldLayers} from './fieldModel.js'
+
+const colors={focus:'#ffd982',pin:'#4fefdc'}
+export function fieldScene(canvas,{items,geometry},pick,onLoss){
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'})
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,16)
+ const light=new T.DirectionalLight(0xfff6de,2.1),rim=new T.DirectionalLight(0xc1ecff,1.3)
+ light.position.set(2,5,4);rim.position.set(-3,1,-2)
+ camera.add(light,rim)
+ scene.add(new T.HemisphereLight(0xfff8ea,0x4c6979,1.45),camera)
+ const control=new OrbitControls(camera,canvas)
+ control.minZoom=.65;control.maxZoom=230
+ control.screenSpacePanning=true
+ let next=0,ended=false,previous,focus
+ const draw=()=>{
+   if(next||ended)return
+   next=requestAnimationFrame(()=>{next=0;if(!ended)renderer.render(scene,camera)})
+ }
+ control.addEventListener('change',draw)
+ const surface=new T.BufferGeometry()
+ surface.setAttribute('position',geometry.attributes.position)
+ surface.setAttribute('normal',geometry.attributes.normal)
+ surface.boundingBox=geometry.boundingBox
+ surface.boundingSphere=geometry.boundingBox.getBoundingSphere(new T.Sphere())
+ const index=geometry.index,stream=new T.BufferAttribute(new Uint32Array(index.count),1).setUsage(T.DynamicDrawUsage)
+ surface.setIndex(stream)
+ const names=['focus','pin',...Object.keys(fieldLayers)]
+ const materials=names.map(key=>new T.MeshPhongMaterial({
+   color:colors[key]||fieldLayers[key][2],shininess:key==='bone'?9:28,
+   specular:new T.Color(key==='bone'?0x161718:0x282426),side:T.DoubleSide,forceSinglePass:true
+ }))
+ const object=new T.Mesh(surface,materials)
+ scene.add(object)
+ let ranges=[]
+ function show(chosen,pin,visible,solo,opacity){
+   focus=chosen
+   const groups=fieldGroups(items,chosen,pin,visible,solo)
+   let offset=0
+   ranges=[]
+   surface.clearGroups()
+   for(const [type,parts] of groups){
+     const start=offset,idx=names.indexOf(type),material=materials[idx]
+     const alpha=idx<2?1:opacity
+     material.opacity=alpha
+     material.transparent=alpha<1
+     material.depthWrite=alpha===1
+     material.needsUpdate=true
+     for(const p of parts){
+       stream.array.set(index.array.subarray(p.start,p.start+p.indices),offset)
+       offset+=p.indices
+       ranges.push({part:p,end:offset})
+     }
+     surface.addGroup(start,offset-start,idx)
+   }
+   stream.needsUpdate=true
+   surface.setDrawRange(0,offset)
+   draw()
+ }
+ function fit(parts,back=false){
+   const bounds=new T.Box3()
+   if(parts)for(const p of parts)bounds.union(p.box)
+   else bounds.copy(geometry.boundingBox)
+   const center=bounds.getCenter(new T.Vector3()),extent=bounds.getSize(new T.Vector3())
+   const width=canvas.clientWidth||1,height=canvas.clientHeight||1
+   const span=Math.max(extent.x*height/width,extent.y,extent.z,.012)
+   camera.position.copy(center);camera.position.z+=back?-3:3
+   control.target.copy(center)
+   camera.zoom=Math.min(220,1.73/span)
+   camera.updateProjectionMatrix();control.update()
+   draw()
+ }
+ function resize(){
+   const w=canvas.clientWidth,h=canvas.clientHeight
+   if(!w||!h||ended)return
+   renderer.setSize(w,h,false)
+   camera.left=-w/h;camera.right=w/h
+   camera.updateProjectionMatrix()
+   draw()
+ }
+ const observer=new ResizeObserver(resize)
+ observer.observe(canvas)
+ resize()
+ canvas.onpointerdown=e=>{
+   previous=e.isPrimary?{x:e.clientX,y:e.clientY,id:e.pointerId}:null
+ }
+ canvas.onpointercancel=()=>{previous=null}
+ canvas.onpointerup=e=>{
+   const first=previous;previous=null
+   if(!first||first.id!==e.pointerId||Math.hypot(first.x-e.clientX,first.y-e.clientY)>5)return
+   const b=canvas.getBoundingClientRect(),ray=new T.Raycaster()
+   ray.setFromCamera({x:2*(e.clientX-b.left)/b.width-1,y:1-2*(e.clientY-b.top)/b.height},camera)
+   const hits=ray.intersectObject(object,false)
+   const hit=hits.find(h=>h.face.materialIndex<2)||hits[0]
+   const part=hit&&ranges.find(row=>row.end>3*hit.faceIndex)?.part
+   if(part&&part!==focus)pick(part)
+ }
+ const lost=e=>{e.preventDefault();if(!ended)onLoss()}
+ canvas.addEventListener('webglcontextlost',lost)
+ return {show,fit,zoom:k=>{
+   camera.zoom=T.MathUtils.clamp(camera.zoom*k,control.minZoom,control.maxZoom)
+   camera.updateProjectionMatrix();draw()
+ },dispose(){
+   if(ended)return
+   ended=true
+   observer.disconnect();cancelAnimationFrame(next);control.dispose()
+   canvas.removeEventListener('webglcontextlost',lost)
+   canvas.onpointerdown=canvas.onpointercancel=canvas.onpointerup=null
+   surface.dispose();geometry.dispose()
+   for(const m of materials)m.dispose()
+   renderer.dispose();renderer.forceContextLoss()
+ }}
+}

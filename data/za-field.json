@@ -1,0 +1,63 @@
+{
+  "license": "CC BY-SA 4.0",
+  "credit": "Z-Anatomy · Lluís Vinent Juanico",
+  "source": "https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX",
+  "files": [
+    {
+      "key": "MuscularSystem100",
+      "sha256": "4c19df534d5d84aabbce08604306aa0485b43e8a2483c72a95b569e1dfea2279",
+      "count": 462
+    },
+    {
+      "key": "NervousSystem100",
+      "sha256": "3ea1aad64956cad27348a27b8fb50494b7cc307c6bc77bee0810ec2a67dff2b1",
+      "count": 227
+    },
+    {
+      "key": "SkeletalSystem100",
+      "sha256": "294a649765cd060a62a4095da52b9c8ef2d97769aa447e196448aa5f7d596dea",
+      "count": 217
+    },
+    {
+      "key": "CardioVascular41",
+      "sha256": "ed7d049117cc944a8c47a416b16ade642cbd1392bbcce3c677450d3234dbf680",
+      "count": 398
+    }
+  ],
+  "sha256": "f7f6f37484e7b49e5f64a9dcdb9b3cc3f6dada84245e8e0f37c598fff38e97b7",
+  "table": "2d8bf9d1e494d7aab99a796fd0e1386bd83c9955debe10f7cf48be58ae9b78ed",
+  "skipped": [
+    {
+      "name": "Vagus nerve (X).l",
+      "id": "495043956",
+      "sourceFaces": 14536,
+      "boxCenterX": 1.5294209569692612,
+      "triangleMeanX": 1.732132926810867
+    },
+    {
+      "name": "Vagus nerve (X).r",
+      "id": "807336202",
+      "sourceFaces": 45920,
+      "boxCenterX": 2.042896866798401,
+      "triangleMeanX": 2.0241904253065526
+    },
+    {
+      "name": "Left coronary artery",
+      "id": "512630345",
+      "sourceFaces": 236,
+      "boxCenterX": 2.8630234003067017,
+      "triangleMeanX": 2.8652424576592312
+    },
+    {
+      "name": "Right coronary artery",
+      "id": "555347822",
+      "sourceFaces": 11098,
+      "boxCenterX": 1.7706100940704346,
+      "triangleMeanX": 1.2487393697414817
+    }
+  ],
+  "size": 2356556,
+  "parts": 1304,
+  "vertices": 332565,
+  "faces": 639943
+}
