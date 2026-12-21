@@ -3,6 +3,13 @@ import {preview} from './preview.mjs'
 
 await preview(async({p,tap,ask,shot})=>{
  await tap('#startAsk')
+ for(const q of ['只看左肺上叶的吸气末','仅看吸气末的左肺上叶','只显示左肺上叶的吸气末']){
+   await ask(q)
+   assert.match(await p.innerText('.planCard'),/左肺上叶 · 吸气末 · 单看/)
+ }
+ await shot('only-upper-lobe')
+ await ask('射血期的二尖瓣')
+ assert.match(await p.innerText('.planCard'),/二尖瓣 · 射血/)
  await ask('看看左肺上叶的吸气末')
  await tap('#playPlan')
  assert.match(await p.innerText('#projectTitle'),/左肺上叶 · 吸气末/)

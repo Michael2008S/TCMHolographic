@@ -68,3 +68,30 @@ test('只知道器官或部件与阶段不符时先确认，保留原定时长�
  }
  assert(!resolveLesson('吸气末').clarification)
 })
+
+test('只看、仅看、只显示和阶段前置在四个入口使用相同的 24 组动作',()=>{
+ for(const step of frameShots.filter(s=>frameShot(s).study)){
+   const [name,phase]=frameShot(step).label.split(' · ')
+   const text=name+'的'+phase,reverse=phase+'的'+name
+   for(const [q,solo] of [[reverse,false],['只看'+text,true],['仅看'+text,true],['只显示'+text,true],['只看'+reverse,true],[traditionalText('仅看'+reverse),true]]){
+     const wanted=solo?step.id+'.solo':step.id
+     const keys=solo?[wanted]:[wanted,wanted+'.solo']
+     assert.deepEqual(findEntries(q).matches.map(hit=>hit.key),keys,q)
+     assert.deepEqual(creatorChoices(q).map(hit=>hit.step.id),keys,q)
+     for(const steps of [lecturePlan(q),storyboard(q),lecturePlan('用25秒讲解'+q)]){
+       assert.equal(steps[0]?.id,wanted,q)
+     }
+   }
+ }
+ const c=resolveLesson('用25秒讲解只看吸气末的左肺').clarification
+ assert.deepEqual(c.choices.map(x=>x.label),['左肺上叶 · 吸气末 · 单看','左肺下叶 · 吸气末 · 单看'])
+ for(const {query} of c.choices){
+   const steps=lecturePlan(query)
+   assert(steps[0].id.endsWith('.solo'))
+   assert.equal(steps.reduce((n,s)=>n+s.seconds,0),25)
+ }
+ for(const q of ['只显示吸气末的左肺中叶','仅看左肺上叶的充盈期','只看吸气末的人工肺','不要只看二尖瓣的射血期','只看左肺上叶的吸气末怎么办']){
+   assert.equal(storyboard(q).length,0,q)
+   assert(!findEntries(q).matches.some(x=>x.kind==='frame'),q)
+ }
+})

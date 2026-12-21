@@ -14,7 +14,15 @@ function stageNames(entry){
  const part=entry.label.split(' · ')[0]
  return (phases[entry.frame.id]||[entry.frame.label]).flatMap(phase=>[part+phase,part+'的'+phase])
 }
-const keyOf=text=>simplifiedCommand(normalize(text)).replace(/^(?:请|我想看|看一下|查看|看看|看|显示|搜索|showmethe|showthe|showme|show)+/,'')
+const phaseFirst=new RegExp('^(单看)?('+Object.values(phases).flat().join('|')+')的(.+)$')
+function keyOf(text){
+ const q=simplifiedCommand(normalize(text))
+   .replace(/^(?:请|我想看|看一下|查看|看看|看|显示|搜索|showmethe|showthe|showme|show)+/,'')
+   .replace(/^(?:只看|仅看|僅看|只显示|只顯示|单独看)/,'单看')
+ // Reorder a known phase only. The remainder must still match a full
+ // catalogue name or an explicitly supported clarification.
+ return q.replace(phaseFirst,'$1$3的$2')
+}
 let index
 function build(){
  const terms=new Map()
