@@ -30,6 +30,11 @@ load('acceptance/index.html',`document.querySelectorAll('#people fieldset').leng
  document.querySelectorAll('#phones fieldset').length===2 && $('#build')?.innerText==='${id}' && ${narrow}`)
 check('虚构试用结果与本页隐私',"$('#result').innerText.includes('完整观察 1 / 5') && localStorage.length===0",
  "for(const k of ['wrist','explain','link','peer'])select($('[data-field='+k+']'),'1')")
+check('4.6 同一项需独立确认',`$('.decision')?.dataset.action==='observe' &&
+   !$('#downloadReview').hidden && $('#priorities .compare a')?.href.endsWith('/0~hold.inhale') && ${narrow}`,
+ "for(const item of [...document.querySelectorAll('[data-field=motion]')].slice(0,2))select(item,'1')")
+check('4.6 优先排查设备',"$('.decision')?.dataset.action==='repair' && $('#deviceAdvice')?.innerText.includes('iPhone')",
+ "select($('[data-check=ios]'),'2')")
 load('review/first-pass.html',"document.querySelectorAll('section').length===5")
 load('review/edition/review.html',`document.querySelectorAll('nav button').length===7 &&
  $('article h1')?.innerText==='右正中神经' && $('header')?.innerText.includes('待审样稿') && !!$('canvas') && ${narrow}`)
@@ -149,6 +154,21 @@ check('4.2 关闭卸载',"!$('#relationView') && !$('#sceneShare').open","$('#cl
 check('4.2 反向保留右侧和本次语言',"$('#projectTitle')?.innerText.includes('Right') && $('#projectLine').lang==='en' && document.documentElement.lang==='zh-CN'","$('#netCourse').click()")
 atlas()
 check('4.2 印堂在正中',"$('#projectTitle')?.innerText.includes('正中') && $('#projectTitle')?.innerText.includes('G429')","location.hash='#scene/1/shot/belongs/G429/M/500'")
+
+atlas()
+check('4.4.1 识别完整穴名',"$('.planCard')?.innerText.includes('G425') && $('.planCard').innerText.includes('G424')",ask('讲解前顶和百会的关系'))
+atlas()
+check('4.5 动作口语',"$('.planCard')?.innerText.includes('二尖瓣 · 射血')",ask('讲解二尖瓣的射血期'))
+check('4.5 单独查看两条依据',"document.querySelectorAll('#pocketAnswer [data-locate]').length===2 && !$('#playPlan')?.getClientRects().length",
+ "$('#pocketQuery').value='讲解右侧列缺与鱼际的关系';$('#pocketForm button').click()")
+atlas()
+check('4.6 搜索四组试点',"document.querySelectorAll('#findList [role=option]').length===4",
+ "$('#findAtlas').click();select($('#findInput'),'非相邻对读')")
+check('4.6 迎香倒读',"$('#findOption0')?.innerText.includes('右侧迎香 ↔ 左侧扶突')","select($('#findInput'),'右侧迎香与扶突')")
+check('4.6 两端位置和目录中间项',"$('#netReading')?.textContent.includes('口禾髎 LI19') && $('#netReading').textContent.includes('左侧 · 扶突 LI18')",
+ "$('#findOption0').click()")
+check('4.6 旧站分端点定位',"$('#relationView')?.srcdoc.includes('/route/LI/LI20/R') && $('#relationView').srcdoc.includes('/route/LI/LI18/L')",
+ "$('#netCard').click()")
 
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
