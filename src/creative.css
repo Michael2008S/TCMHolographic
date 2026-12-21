@@ -201,3 +201,15 @@
 
 .planeKey{display:grid;align-content:center;gap:6px;font-size:14px;line-height:1.5;padding:10px 11px;border-left:2px solid #507777}
 .planeKey span{color:var(--jade)}
+
+#trialPanel{padding:7px 0;margin:10px 0 4px;border-block:1px solid #335059;overflow-wrap:anywhere}
+#trialPanel summary{line-height:1.55;padding-block:9px;color:var(--jade);cursor:pointer;font-size:14px}
+#trialPanel [hidden]{display:none}
+#trialRows article{background:#16353b;margin-block:10px;padding:12px;border-radius:12px}
+#trialRows strong{color:var(--amber);line-height:1.55}
+#trialRows [data-stage=repair]{border-left:3px solid #faac72}
+#trialRows [data-stage=consider]{border-left:3px solid var(--jade)}
+@media(max-width:520px){
+ #creatorPage .makerTabs strong{flex-basis:100%}
+ #creatorPage .makerTabs button{flex:1}
+}

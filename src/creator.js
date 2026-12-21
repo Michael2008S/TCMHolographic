@@ -4,6 +4,7 @@ import {reviewPanel} from './pathReview.js'
 import {resolveLesson} from './lecture.js'
 import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
+import {trialPanel} from './trialPanel.js'
 import {creatorSequence} from './pathSequence.js'
 import {creatorChoice} from './creatorClip.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -38,7 +39,8 @@ export function playPack(pack,play){
  const notes=pack.data.scenes.map(s=>s.note||'')
  play(storySteps(pack),false,false,{author:pack.author,notes})
 }
-export function setupCreator({dialog,play,extensions,openConcept,explore,openViews}){
+export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy}){
+ const trials=trialPanel({openViews,openStudy})
  let draft
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage()){
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage)
@@ -53,6 +55,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    const history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="openViews">对照创作</button><button id="goExtensions">扩展管理</button></div>
+    <details id="trialPanel"></details>
     <section id="workSequence" hidden>
      <strong></strong><p></p><div id="workSequenceShots"></div>
      <small></small>
@@ -304,6 +307,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    $('goExtensions').onclick=extensions
    $('openViews').textContent=say('对照创作','Compare views')
    $('openViews').onclick=()=>{$('dialog').close();openViews()}
+   trials($('trialPanel'))
    labels();filter();load()
    const owner=$('creatorPage')
    let language=activeLanguage()
