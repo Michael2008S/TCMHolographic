@@ -256,7 +256,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   new ResizeObserver(resize).observe(stage);resize()
   // A toolbar or FPS readout can change size while the camera is still.
   const changedControl=new ResizeObserver(()=>need())
-  for(const id of ['frameRate','meshStatus','shareScene','cinema'])changedControl.observe($(id))
+  for(const id of ['frameRate','meshStatus','shareScene','cinema','toast'])changedControl.observe($(id))
   function fly(target,zoom){
     control.autoRotate=false
     tween={at:performance.now(),eye:cam.position.clone(),origin:control.target.clone(),from:cam.zoom,zoom:clamp(zoom,.28,control.maxZoom),target}
@@ -620,6 +620,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>(e.pointerType==='touch'?9:5))clearTouch()
   })
   canvas.addEventListener('pointerup',e=>{
+    if($('courseRoom')?.open){down=null;return}
     if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>(e.pointerType==='touch'?9:5))return
     down=null
     const rect=canvas.getBoundingClientRect()

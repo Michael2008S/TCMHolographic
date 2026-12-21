@@ -1,0 +1,149 @@
+import {word} from './timeWords.js'
+import {lessonPose} from './motionLesson.js'
+
+// Use the live atlas canvas and its existing controls. Restore both DOM
+// slots before restoring the previous camera, including on Escape.
+export function courseRoom({capture,restore,display,pose,reset,ready}){
+ let session
+ function start(lesson,returnTo){
+   if(session||!lesson?.steps?.length)return
+   const saved=capture()
+   if(!saved)return
+   const {steps,lang}=lesson,last=steps.length-1,motion=lesson.kind==='motion'
+   const t=(cn,en)=>word(cn,en,lang),$=id=>document.getElementById(id)
+   const trigger=document.activeElement
+   const room=document.createElement('dialog')
+   room.id='courseRoom'
+   room.setAttribute('aria-labelledby','courseTitle')
+   const slots=[]
+   function bring(id){
+     const node=$(id),slot=document.createComment(id)
+     node.before(slot);slots.push([node,slot])
+     $('courseModel').append(node)
+   }
+   let step=-1,position=0,request=0,stamp=null
+   const control=(id,text)=>'<button id="'+id+'">'+text+'</button>'
+   function pause(){
+     cancelAnimationFrame(request)
+     request=0;stamp=null
+     if(motion)$('coursePlay').textContent=t(position===last?'重播':'连看',position===last?'Replay':'Play')
+   }
+   const navigate=()=>finish(true)
+   function finish(navigating=false){
+     if(!session)return
+     pause()
+     document.removeEventListener('visibilitychange',pause)
+     window.removeEventListener('hashchange',navigate,true)
+     session=null
+     for(const [node,slot] of slots)slot.replaceWith(node)
+     room.close();room.remove()
+     restore(saved)
+     if(navigating)return
+     if(returnTo)returnTo()
+     else (trigger?.isConnected?trigger:$(trigger?.id))?.focus({preventScroll:true})
+   }
+   function details(s){
+     const refs=$('courseRefs')
+     refs.replaceChildren()
+     function add(tag,text){
+       const el=document.createElement(tag)
+       el.textContent=text;refs.append(el)
+       return el
+     }
+     add('summary',t('为什么这样看 · 依据与编号','Why this view · Sources and IDs'))
+     add('p',s.cue)
+     if(s.quote)add('blockquote',s.quote).lang='zh-Hant'
+     for(const {label,url} of s.sources){
+       const link=add('a',label+' ↗')
+       link.target='_blank';link.rel='noreferrer';link.href=url
+     }
+     for(const model of s.models)add('small',model)
+     add('small',s.reviews.map(([,key])=>key).join(' · '))
+   }
+   function locate(value){
+     position=Math.max(0,Math.min(last,value))
+     const clock=motion?lessonPose(lesson,position):null
+     const i=clock?clock.index:position
+     const s=steps[i]
+     if(step!==i){
+       if(!motion||step<0)display(s)
+       step=i
+       $('courseSelect').value=String(i)
+       $('courseText').textContent=s.text
+       $('coursePart').textContent=s.part
+       $('courseRefs').open=false
+       details(s)
+       $('coursePage').scrollTop=0
+     }
+     if(clock){
+       pose(clock)
+       $('courseSlider').value=String(Math.round(position*1000))
+       const moving=position!==i
+       $('courseSlider').setAttribute('aria-valuetext',clock.label)
+       for(const [id,text] of [['courseTime',clock.label],['courseTransition',moving?s.label+' → '+steps[i+1].label:''],['courseText',moving?s.transition:s.text]]){
+         if($(id).textContent!==text)$(id).textContent=text
+       }
+     }else $('courseTime').textContent=s.label
+     $('coursePrev').disabled=position===0
+     $('courseNext').disabled=position===last
+     if(!request&&motion)$('coursePlay').textContent=position===last?t('重播','Replay'):t('连看','Play')
+   }
+   function jump(i){pause();locate(i)}
+   function tick(now){
+     if(!session||!request)return
+     try{
+       if(ready()){
+         const dt=stamp==null?0:Math.min(120,Math.max(0,now-stamp))
+         if(dt)locate(position+dt/3200)
+       }
+     }catch{
+       pause()
+       $('courseTime').textContent=t('模型未就绪，请重试','Model unavailable. Retry.')
+       return
+     }
+     stamp=now
+     if(position>=last)pause()
+     else request=requestAnimationFrame(tick)
+   }
+   session={finish}
+   room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
+   <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
+   <section id="coursePage"><h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
+   <p id="courseText"></p><p id="courseLimit"></p><details id="courseRefs"></details></section>
+   <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
+   ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
+   <div class="courseLine">${control('coursePrev',t('上一步','Prev'))}
+   <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
+   </div></article>`
+   document.body.append(room)
+   $('courseTitle').textContent=lesson.title
+   $('courseLimit').textContent=lesson.limit
+   steps.forEach((s,i)=>$('courseSelect').add(new Option((i+1)+' / '+steps.length+' · '+s.label,String(i))))
+   $('courseSelect').onchange=e=>jump(Number(e.target.value))
+   $('coursePrev').onclick=()=>jump(Math.ceil(position)-1)
+   $('courseNext').onclick=()=>jump(Math.floor(position)+1)
+   $('courseFit').onclick=()=>{pause();reset(steps[step])}
+   $('courseExit').onclick=()=>finish()
+   if(motion){
+     $('courseSlider').oninput=e=>jump(+e.target.value/1000)
+     $('coursePlay').onclick=()=>{
+       if(request)return pause()
+       if(position===last)locate(0)
+       $('coursePlay').textContent=t('暂停','Pause')
+       request=requestAnimationFrame(tick)
+     }
+   }
+   room.oncancel=e=>{e.preventDefault();finish()}
+   room.onkeydown=e=>e.stopPropagation()
+   room.onclose=()=>{if(session?.finish===finish)finish()}
+   document.addEventListener('visibilitychange',pause)
+   window.addEventListener('hashchange',navigate,true)
+   try{
+     $('dialog').close()
+     bring('surface');bring('meshStatus')
+     room.showModal()
+     locate(0)
+   }catch(error){finish();throw error}
+ }
+ return {start,get active(){return !!session},stop(){session?.finish()}}
+}

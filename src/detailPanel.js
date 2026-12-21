@@ -1,3 +1,4 @@
+import {word} from './timeWords.js'
 import {studyText} from './studyLanguages.js'
 import {breathControls} from './studyMotion.js'
 import {lobeMenu} from './lungLobes.js'
@@ -27,6 +28,8 @@ export function studyPanel({plate,closeSide}){
    '<div class="sliceBox">'+side+'<button id="studySolo" aria-pressed="'+(solo>=0)+'">'+(solo>=0?'回到原位':'单独观察')+'</button>'+
    '<div class="studyPager"><button id="studyPrev" aria-label="上一个部件">‹</button><span>'+(members?members.indexOf(focus)+1:focus+1)+' / '+(members||pieces).length+'</span><button id="studyNext" aria-label="下一个部件">›</button></div></div>'+
    '<p class="note">'+(solo>=0?'已隐藏参照结构。':'金色为选中部件，点模型切换。')+partHint(key,piece)+' 位置与标注待复核。</p>'+
+   (['cage','pulmonary','cardiac'].includes(key)?'<button class="atlasLink" id="motionLesson" aria-haspopup="dialog">'+
+      (key==='cardiac'?word('试读 · 二尖瓣何时打开？','Try · Mitral valve cycle'):key==='cage'?word('试读 · 膈肌的穹顶往哪儿走？','Try · Diaphragm motion'):word('试读 · 左肺上叶怎样变化？','Try · Left upper lobe'))+'</button>':'')+
    breathControls(plate)+
    (key==='wrist'?muscleMenu(plate):key==='pulmonary'?lobeMenu(plate):'')+
    '<details class="partIds"><summary>'+piece.items.length+' 个部件 · '+count.toLocaleString('zh-CN')+' 个源三角面 · 来源</summary>'+

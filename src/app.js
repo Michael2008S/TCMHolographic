@@ -15,6 +15,8 @@ import {openDetail} from './local-detail.js'
 import {sceneConversation,sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {describeShare} from './shareLink.js'
+import {courseRoom} from './courseRoom.js'
+import {motionLesson} from './motionLesson.js'
 import {studyCompare} from './studyCompare.js'
 import {setupSharing} from './sharing.js'
 import {setupReadingMode} from './readingMode.js'
@@ -437,6 +439,7 @@ function paintAnatomy(){
     for(const b of $('content').querySelectorAll('[data-valve]'))b.onclick=()=>{
       if(+b.dataset.valve!==p.focus)pickPart(+b.dataset.valve)
     }
+    if($('motionLesson'))$('motionLesson').onclick=()=>classroom.start(motionLesson(p.study))
     if($('studyContrast'))$('studyContrast').onclick=compareQi
     for(const b of $('content').querySelectorAll('[data-respire]'))b.onclick=()=>{
       if(!showcase.active)chooseFrame(frameGroups.air.find(f=>f.time===+b.dataset.respire))
@@ -1782,7 +1785,7 @@ chat.subscribe(showChatMode)
 showChatMode(chat.active)
 let renderingSeries=false
 function captureVisit(manual){
-  if(renderingSeries||!visual||tutor.active||!$('proposeBar').hidden)return null
+  if($('courseRoom')?.open||renderingSeries||!visual||tutor.active||!$('proposeBar').hidden)return null
   const viewer=flight.active?flight:preview.active?preview:walks.active?walks.mountain:visual.passage.active?visual.passage:null
   if(viewer){
     const exhibit=viewer.snapshot()
@@ -1935,6 +1938,27 @@ function displayShared(s,quiet=false){
   setPlaying(false)
   if(!quiet)toast('已打开 · '+s.label)
 }
+const classroom=courseRoom({
+  capture(){
+    if(!visual||showcase.active||tutor.active)return
+    const snap=captureBody(true)
+    if(!snap)return
+    snap.pose.paused=$('pulse').getAttribute('aria-pressed')!=='true'
+    return {snap,previous:layers.plate?.previous,network:networkReturn,scroll:$('info').scrollTop}
+  },
+  restore({snap,previous,network,scroll}){
+    restoreVisit(snap)
+    if(snap.kind==='anatomy'&&layers.plate?.study){
+      layers.plate.previous=previous
+      if(network){networkReturn=network;paintAnatomy()}
+    }
+    $('info').scrollTop=scroll
+  },
+  display:step=>displayShared(step.scene,true),
+  pose:state=>visual.restorePose({...visual.pose(),...state}),
+  reset:()=>visual.reset(),
+  ready:()=>visual.captureReady()
+})
 const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes(),pictures:(views,active)=>visual.deckPictures(views,active)})
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,

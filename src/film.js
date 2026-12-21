@@ -26,12 +26,14 @@ export function meterPosition(w,h,width,height,boxes,preferBottom=false){
 export function filmObstacles(canvas){
  const frame=canvas.getBoundingClientRect()
  const rects=[]
- for(const selector of controls){
+ const room=canvas.closest?.('#courseRoom')
+ for(const selector of room?['#meshStatus','#courseRoom .lessonTop']:controls){
    const el=document.querySelector(selector)
    if(!el||el.hidden)continue
    const r=el.getBoundingClientRect()
    if(r.width&&r.height&&getComputedStyle(el).visibility==='visible')rects.push([r.left-frame.left-6,r.top-frame.top-6,r.right-frame.left+6,r.bottom-frame.top+6])
  }
+ if(room)return rects
  const meter=document.getElementById('frameRate')
  if(meter&&!meter.hidden){
    const {width,height}=meter.getBoundingClientRect()
