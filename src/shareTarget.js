@@ -10,18 +10,10 @@ import {nodes,pathBetween} from './graph.js'
 import {anchorOf,sideAt} from './graphSide.js'
 import {topics} from './observationTopics.js'
 
-import receipt from '../data/public-receiver.json' with {type:'json'}
+import {publicDestination} from './receiverPolicy.js'
+export {publicReceiver} from './receiverPolicy.js'
 
-// Use an offline receipt for the fixed public destination. Never send a probe.
-export function publicReceiver(href='',version='',record=receipt){
- const same=href.split(/[?#]/)[0]===publicAtlas
- const value=same?version:record?.url===publicAtlas?record.version:null
- const parts=/^(\d+)\.(\d+)\.(\d+)(?:-preview\.\d+)?$/.exec(value)
- if(!parts)return null
- const [,major,minor,patch]=parts.map(Number)
- return {major,minor,patch,source:same?'本站版本':'公开站记录',version:value}
-}
-export function recommendedChoice(targets,receiver=publicReceiver()){
+export function recommendedChoice(targets,receiver=publicDestination().receiver??null){
  if(!receiver)return targets.some(t=>t.endpoints)?'start':'exact'
  const {major,minor,patch}=receiver
  const supports=minimum=>{

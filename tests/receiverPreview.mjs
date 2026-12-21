@@ -2,9 +2,12 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {decode} from './endpointReceiver.mjs'
 import {describeShare,publicAtlas} from '../src/shareLink.js'
+import receipt from '../data/public-receiver.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 
 for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
+ const observed=Date.parse(receipt.observed+'T12:00:00Z')
+ await p.clock.setFixedTime(new Date(observed))
  const level=id=>p.getAttribute('#'+id,'data-level')
  const open=async(root,end)=>{
    const {hash}=describeShare({kind:'network',root,end,side:'R',mode:'2d'})
@@ -53,6 +56,12 @@ for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
  await open('LU7','LU10')
  assert.equal(await level('sentFeatures'),'graph')
  assert(!await p.isVisible('#relationMaker'))
+ await tap('#closeShare');await tap('#netClose')
+ await p.clock.setFixedTime(new Date(observed+31*86400000))
+ await open('LU7','LU9')
+ assert.equal(await level('sentFeatures'),same?'course':'unknown')
+ assert.match(await p.innerText('#shareScope'),same?/本站版本/:/记录已过期/)
+ assert.equal(await level('predictedFeatures'),'course')
  await tap('#closeShare');await tap('#netClose')
  await p.evaluate(()=>location.hash='#scene/1/route/LU/LU7/R')
  if(await p.isVisible('#shareScene'))await tap('#shareScene')

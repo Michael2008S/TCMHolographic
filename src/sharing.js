@@ -7,7 +7,8 @@ import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
 import {describeShare} from './shareLink.js'
 import {readPublicInput} from './deckLink.js'
-import {publicReceiver,recommendedChoice,receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
+import {publicDestination} from './receiverPolicy.js'
+import {recommendedChoice,receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
 import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
@@ -15,7 +16,7 @@ const $=id=>document.getElementById(id)
 export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups,readPair}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
- const destination=publicReceiver(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
+ let destination=null,expired=false
  let item,target,recommendation,editSequence
  const policy=()=>receiverPolicy(location.href,receiver.value)
  const relations=setupRelationExport(policy)
@@ -38,7 +39,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    const scope=$('shareScope')
    scope.dataset.limited=String(target.reduced)
    scope.setAttribute('role','status')
-   const note=receiver.value==='here'?'':!destination?'公开站版本未知，请先确认接收版本。':
+   const note=receiver.value==='here'?'':expired?'公开站记录已过期，请先确认接收版本。':!destination?'公开站版本未知，请先确认接收版本。':
      destination.source+' '+destination.version+' · '+(receiver.value===recommendation?'推荐选项。':'已手选。')
    if(target.locations&&target.reduced){
      scope.textContent=note+target.caption+'。可切换起点、终点或完整关系图。'
@@ -94,6 +95,9 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
      const extended=full.extended||!$('seriesOptions').hidden
      const targets=[full,...(seriesList||[]).map(shot=>shareTarget(shot.hash))]
      $('localHostChoice').hidden=!receiverOptions(receiver,extended,targets.some(t=>t.frame),targets.some(t=>t.hasV40),full.endpoints,full.locations)
+     const site=publicDestination(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
+     destination=site.receiver??null
+     expired=site.state==='stale'
      recommendation=recommendedChoice(targets,destination)
      receiver.value=recommendation
      original.querySelector('summary').textContent=item.linkOnly?'查看完整场景编号':'保留原镜头与进度'

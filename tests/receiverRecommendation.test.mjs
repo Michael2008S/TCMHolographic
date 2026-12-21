@@ -23,7 +23,7 @@ test('离线公开站记录与同版站点分别覆盖所有目录镜头',()=>{
 })
 test('未知接收版本不虚构降级，混合卡片照顾最高要求，手选保留原件',()=>{
  const targets=['route/LU/LU7/R','shot/belongs/G78/R/500'].map(k=>shareTarget('#scene/1/'+k))
- assert.equal(recommendedChoice(targets),'v40')
+ assert.equal(recommendedChoice(targets,publicReceiver()),'v40')
  for(const record of [null,{}, {url:links.publicAtlas,version:'4.10x.4'}]){
    const unknown=publicReceiver('','',record)
    assert.equal(unknown,null)
