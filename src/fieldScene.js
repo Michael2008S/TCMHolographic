@@ -2,16 +2,16 @@ import * as T from 'three'
 import {fittedViewZoom} from './fieldFile.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {fieldGroups,fieldLayers} from './fieldModel.js'
+import {fieldMaterial,reliefTint,shadePart} from './fieldMaterial.js'
 
-const colors={focus:'#ffd982',pin:'#4fefdc'}
 export function fieldScene(canvas,{items,geometry},pick,onLoss){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'})
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,16)
- const light=new T.DirectionalLight(0xfff6de,2.1),rim=new T.DirectionalLight(0xc1ecff,1.3)
- light.position.set(2,5,4);rim.position.set(-3,1,-2)
+ const light=new T.DirectionalLight(0xfff6de,2.35),rim=new T.DirectionalLight(0xc1ecff,1.48)
+ light.position.set(3.5,4.6,4);rim.position.set(-3,1,-2)
  camera.add(light,rim)
- scene.add(new T.HemisphereLight(0xfff8ea,0x4c6979,1.45),camera)
+ scene.add(new T.HemisphereLight(0xfff8ea,0x4c6979,1.1),camera)
  const control=new OrbitControls(camera,canvas)
  control.minZoom=.65;control.maxZoom=230
  control.screenSpacePanning=true
@@ -67,15 +67,13 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',geometry.attributes.position)
  surface.setAttribute('normal',geometry.attributes.normal)
+ surface.setAttribute('color',reliefTint(geometry))
  surface.boundingBox=geometry.boundingBox
  surface.boundingSphere=geometry.boundingBox.getBoundingSphere(new T.Sphere())
  const index=geometry.index,stream=new T.BufferAttribute(new Uint32Array(index.count),1).setUsage(T.DynamicDrawUsage)
  surface.setIndex(stream)
  const names=['focus','pin',...Object.keys(fieldLayers)]
- const materials=names.map(key=>new T.MeshPhongMaterial({
-   color:colors[key]||fieldLayers[key][2],shininess:key==='bone'?9:28,
-   specular:new T.Color(key==='bone'?0x161718:0x282426),side:T.DoubleSide,forceSinglePass:true
- }))
+ const materials=names.map(fieldMaterial)
  const object=new T.Mesh(surface,materials)
  scene.add(object)
  let ranges=[]
@@ -87,11 +85,7 @@ export function fieldScene(canvas,{items,geometry},pick,onLoss){
    surface.clearGroups()
    for(const [type,parts] of groups){
      const start=offset,idx=names.indexOf(type),material=materials[idx]
-     const alpha=idx<2?1:opacity
-     material.opacity=alpha
-     material.transparent=alpha<1
-     material.depthWrite=alpha===1
-     material.needsUpdate=true
+     shadePart(material,type,parts[0].type,opacity)
      for(const p of parts){
        stream.array.set(index.array.subarray(p.start,p.start+p.indices),offset)
        offset+=p.indices

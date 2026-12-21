@@ -27,6 +27,8 @@
 .fieldAlpha input{flex:1;min-width:80px;height:32px;accent-color:var(--jade)}
 .fieldLayers button,.fieldNav output{flex:auto;text-align:center}
 #fieldStudy .fieldLayers button{padding-inline:7px}
+#fieldStudy .fieldLayers button[aria-pressed=true]{color:#eff9f6;color:color-mix(in srgb,var(--tissue) 66%,white)}
+#fieldStudy .fieldLayers button[aria-pressed=false]::before{background:transparent;box-shadow:inset 0 0 0 1px var(--tissue)}
 #fieldStudy .fieldLayers button::before{content:"";display:inline-block;width:8px;height:8px;background:var(--tissue);border-radius:50%;margin-right:5px}
 @media(max-width:735px){
  #fieldStudy{grid-template-columns:100%;gap:7px}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
+import {comparePixels} from './pixels.mjs'
 for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await p.evaluate(()=>location.hash='#scene/1/study/wrist/L/0/0')
  await p.waitForSelector('#fieldOpen')
@@ -58,6 +59,24 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  await tap('[data-field=nerve]')
  await tap('#fieldLessons button:has-text("膝腿")')
  await see('leg')
+ for(const layer of ['nerve','artery','vein'])await tap('[data-field='+layer+']')
+ assert.equal(await p.locator('.fieldLayers [aria-pressed=true]').count(),5)
+ const set=async value=>{
+   await p.locator('#fieldAlpha').fill(String(value))
+   await wait(360)
+   assert.equal(await p.innerText('#fieldPct'),value+'%')
+   await widthOK()
+   return shot('field-material-'+value+'-'+Number(phone))
+ }
+ const at=await canvas.boundingBox()
+ const area={x:Math.floor(at.x+at.width*.22),y:Math.floor(at.y+at.height*.12),width:Math.floor(at.width*.55),height:Math.floor(at.height*.75)}
+ const faded=await set(25),solid=await set(100)
+ const diff=await comparePixels(p,faded,solid,area)
+ assert(diff.changed>300,JSON.stringify(diff))
+ const back=await set(25)
+ const repeat=await comparePixels(p,faded,back,area)
+ assert(repeat.changed<at.width*at.height*.002,JSON.stringify(repeat))
+ console.log('五层背景切换、恢复',diff.changed,repeat.changed)
  await p.keyboard.press('Escape')
  assert(!await p.isVisible('#fieldStudy'))
 },{phone,viewport:phone?{width:360,height:690}:undefined})
