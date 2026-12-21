@@ -45,12 +45,18 @@ function references({id,side,focus,solo},part,f){
 
 // Keep a captured view independent of a narrated frame. Reconstruct all
 // labels and evidence from the catalogue, never from a saved title.
-export function studyView(hash){
+export function studyChoices(hash){
  const scene=parseScene(hash)
  if(scene?.kind!=='study'||scene.family||sceneHash(scene)!==hash)return
+ return {scene,comparisons:comparisons(scene)}
+}
+export function studyView(hash){
+ const options=studyChoices(hash)
+ if(!options)return
+ const {scene}=options
  const {id,side,focus,solo,frame}=scene
  const part=studyPieces(id,side)[focus]
  const phase=phases(scene).find(f=>f.id===frame)
  const label=studySide(id,side)+part.label+(phase?' · '+phase.label:'')+(solo?' · 单看':'')
- return {scene,hash,label,part,phase,comparisons:comparisons(scene),...references(scene,part,phase)}
+ return {...options,hash,label,part,phase,...references(scene,part,phase)}
 }

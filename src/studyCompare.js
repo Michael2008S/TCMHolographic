@@ -1,3 +1,5 @@
+import {deckShare} from './deckShare.js'
+import {allViews} from './deckLink.js'
 import {viewGuide} from './viewGuide.js'
 import {addPlanes,planeSamples} from './viewPlanes.js'
 import {viewCreator} from './viewCreator.js'
@@ -31,7 +33,8 @@ export function viewSources(host,view){
 export function studyCompare({dialog,display,switchPhase,meshes}){
  const bar=$('studyCompareBar')
  let active
- const creator=viewCreator({dialog,show,viewTitle,viewSources})
+ const creator=viewCreator({dialog,show,viewTitle,viewSources,publish:(deck,options)=>publish(deck,options)})
+ const publish=deckShare({dialog,show,stop,edit:creator.open,viewTitle,viewSources})
  function stop(){active=null;bar.hidden=true}
  function render(index,previous){
    const {views}=active
@@ -45,10 +48,10 @@ export function studyCompare({dialog,display,switchPhase,meshes}){
    $('compareBack').title=say('返回对照与来源','Back to comparison')
    bar.hidden=false
  }
- function show(views,index,back){
+ function show(views,index,back,deck){
    if(!views[index])return
    $('dialog').close()
-   active={views,index,back}
+   active={views,index,back,deck:deck||{format:'guanluo-views/1',origin:views[0].hash,views:views.map(v=>v.hash)}}
    render(index)
  }
  function advance(n){
@@ -79,7 +82,7 @@ export function studyCompare({dialog,display,switchPhase,meshes}){
    dialog(say('原画面对照','Compare views'),`<section id="compareStudyPage">
      <strong id="compareTitle"></strong><p id="compareIntro"></p>
      <div id="compareOptions"></div>
-     <div id="compareSources"></div><button id="compareEdit" class="atlasLink"></button>
+     <button id="compareAll" class="atlasLink"></button><div id="compareSources"></div><button id="compareEdit" class="atlasLink"></button>
    </section>`)
    $('compareTitle').textContent=viewTitle(main.label)
    $('compareIntro').textContent=say('每次只改变一个条件。用左右按钮切换，点击中间的名称回到这里。','Change one setting at a time. Use the arrows to switch, or the name to return here.')
@@ -96,10 +99,13 @@ export function studyCompare({dialog,display,switchPhase,meshes}){
      const pair=[main,views[i||1]]
      b.onclick=()=>show(pair,i?1:0,n=>open(pair[n].hash,pair))
    }
+   $('compareAll').textContent=say('分享全部对照','Share all views')+' · '+views.length
+   $('compareAll').onclick=()=>publish(allViews(hash))
    viewSources($('compareSources'),main)
    addPlanes($('compareSources'),main,scene=>planeSamples(scene,meshes()))
    $('compareEdit').textContent=say('编排对照','Arrange views')
    $('compareEdit').onclick=()=>selection?creator.open(selection[0].hash,selection[1].hash):creator.open(hash)
  }
- return {open,show,stop,edit:creator.open}
+ return {open,show,stop,edit:creator.open,receive:deck=>publish(deck,{received:true}),
+   current:()=>active?.deck,publish:()=>{if(active)publish(active.deck)}}
 }

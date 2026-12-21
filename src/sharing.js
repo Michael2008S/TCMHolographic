@@ -5,13 +5,14 @@ import {creatorSequence} from './pathSequence.js'
 import {creatorChoice,diaphragmPeer} from './creatorClip.js'
 import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
-import {describeShare,parseScene,readSharedText} from './shareLink.js'
+import {describeShare} from './shareLink.js'
+import {readPublicInput} from './deckLink.js'
 import {publicReceiver,recommendedChoice,receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
 import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare}){
+export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  const destination=publicReceiver(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
@@ -67,9 +68,12 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    const choice=sequence||!nested&&compose&&creatorChoice(item?.hash)
    $('shareCreator').hidden=!choice
    const inspect=!nested&&compare&&studyView(item?.hash)
+   const current=!nested&&groups?.current()
+   $('shareGroup').hidden=!current
+   if(current)$('shareGroup').textContent=makerText('分享整组对照','Share set')+' · '+current.views.length
    $('compareStudy').hidden=!inspect
    $('compareStudy').textContent=makerText('原画面对照与来源','Compare views and sources')
-   $('shareConversion').hidden=!choice&&!inspect
+   $('shareConversion').hidden=!choice&&!inspect&&!current
    $('shareChanges').textContent=choice?.notice||''
    $('shareChanges').hidden=$('keepScene').hidden=!choice?.notice
    $('keepScene').textContent=makerText('保留完整链接','Keep full link')
@@ -96,7 +100,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
      original.querySelector('p').textContent='在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。'+(item.linkOnly?'':'也可保存离线知识卡。')
      $('shareHelp').textContent=item.linkOnly?'仅分享目录条目和公开选择，可先核对链接标题。':item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'
      const bar=$('studyCompareBar')
-     if(bar&&!bar.hidden)$('shareHelp').textContent='仅分享当前一幅（'+$('compareBack').textContent+'）。整组请在对照创作中导出对照文件。'+$('shareHelp').textContent
+     if(bar&&!bar.hidden)$('shareHelp').textContent=makerText('仅分享当前一幅（','Only the current view (')+$('compareBack').textContent+makerText('）。也可选“分享整组对照”。','). Choose Share set for all views.')
      $('sendScene').hidden=typeof navigator.share!=='function'
      render()
    }
@@ -105,6 +109,10 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    relations.open(item?.hash,options)
  }
  $('shareScene').onclick=()=>open()
+ $('shareGroup').onclick=()=>{
+   if($('shareGroup').hidden||!groups?.current())return
+   modal.close();groups.publish()
+ }
  $('compareStudy').onclick=()=>{
    const hash=item?.hash
    if($('compareStudy').hidden||!studyView(hash))return
@@ -155,18 +163,20 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
  }
  $('openScene').onsubmit=e=>{
    e.preventDefault()
-   const target=readSharedText(input.value)
+   const target=readPublicInput(input.value)
    if($('importScene').hidden)return
    if(!target)return message('场景编号无效或版本不兼容。请检查复制的内容。')
    modal.close()
-   apply(target)
+   if(target.kind==='deck')groups.receive(target.deck)
+   else apply(target)
  }
  function receive(){
    if(document.body.dataset.reviewKit||!location.hash.startsWith('#scene/'))return
-   const scene=parseScene(location.hash)
+   const scene=readPublicInput(location.hash)
    if(!scene)return toast('场景链接无效或版本不兼容。')
    if(document.querySelector('dialog[open]'))return toast('请先关闭当前窗口，再从分享面板粘贴链接。')
-   apply(scene)
+   if(scene.kind==='deck')groups.receive(scene.deck)
+   else apply(scene)
  }
  return {open,listen(){receive();window.addEventListener('hashchange',receive)}}
 }

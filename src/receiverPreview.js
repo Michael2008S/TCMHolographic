@@ -9,7 +9,7 @@ export function receiverFeatures(target,version,full=false){
  if(scene?.kind!=='net'||!scene.end)return
  const result=(level,text,play=false,card=false,compose=false)=>({level,text,play,card,compose})
  const parsed=/^4\.(\d+)\.(\d+)(?:-preview\.\d+)?$/.exec(version)
- if(!parsed||+parsed[1]>11)return result('unknown','版本未知。无法确认整段讲解、制卡或侧别。请先核对接收版本。')
+ if(!parsed||+parsed[1]>12)return result('unknown','版本未知。无法确认整段讲解、制卡或侧别。请先核对接收版本。')
  const minor=+parsed[1],patch=+parsed[2]
  if(target.reduced&&!full){
    const item=parseScene(new URL(target.url).hash)
@@ -36,7 +36,7 @@ export function receiverPreview(){
  const $=id=>document.getElementById(id)
  const box=$('shareCapabilities'),selector=$('receiverVersion')
  const version=document.querySelector('meta[name="guanluo-version"]')?.content
- const options=[[version,'与我同版 · '+version],['4.10.0','4.10'],['4.7.0','4.7'],['4.6.0','4.6'],['4.4.0','4.4'],['4.2.1','4.2.1'],['4.2.0','4.2'],['4.0.0','4.0'],['','版本未知']]
+ const options=[[version,'与我同版 · '+version],['4.11.0','4.11'],['4.10.0','4.10'],['4.7.0','4.7'],['4.6.0','4.6'],['4.4.0','4.4'],['4.2.1','4.2.1'],['4.2.0','4.2'],['4.0.0','4.0'],['','版本未知']]
  selector.replaceChildren(...options.filter(([v],i)=>!i||!v||!(version||'').startsWith(v)).map(([v,label])=>new Option(label,v)))
  function close(){
    box.hidden=true

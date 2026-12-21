@@ -226,3 +226,25 @@ body.hasSheet #viewer :is(#studyQuick,#studyCompareBar):not([hidden]){bottom:cal
 #workOptions>:is(small,details,label){flex-basis:100%;max-width:100%;overflow-wrap:anywhere;line-height:1.55}
 #workOptions summary{cursor:pointer;color:var(--jade)}
 #workOptions [data-edit=save-series]{border-color:var(--jade);color:var(--jade)}
+
+#groupShare{display:grid;gap:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#groupShare>*{min-width:0}
+#detail #groupShare p{font-size:14px;line-height:1.6;margin:4px 0}
+#groupViews{padding-left:26px;margin:4px 0;font-variant-numeric:tabular-nums}
+#groupViews li{padding:4px 0;border-top:1px solid #355055}
+#groupViews li::marker,#groupViews small{color:#efca89}
+#groupViews .compareRefs{padding:0;margin:0;background:transparent}
+#groupShare summary{padding:10px 0;cursor:pointer;color:var(--jade)}
+#groupShare #groupSender{padding:0 12px 8px;border:1px solid #416067;border-radius:14px;background:#0c202a}
+#groupShare #groupSender>summary{font-size:16px;font-weight:600}
+#detail #groupShare button,#detail #compareAll{font-size:14px;color:#b7f7e8;border:1px solid #427570;background:#163338;padding:8px 11px;border-radius:11px;line-height:1.45;text-align:start;min-height:44px;white-space:normal}
+#detail #groupShare button:hover,#detail #compareAll:hover{border-color:var(--jade)}
+#detail #groupShare :is(#groupPlay,#groupCopyCode,[aria-pressed=true]){background:#84e5cc;color:#0e2d2b;font-weight:600}
+#groupActions,#groupTools,#groupSteps{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+#groupQR{display:block;margin:10px auto 4px;width:min(100%,248px);height:auto;border-radius:5px;image-rendering:pixelated}
+#groupShare [hidden]{display:none}
+#groupShare :is(select,input,textarea){display:block;width:100%;min-width:0;background:#081c24;color:#ccedeb;font-size:16px;border:1px solid #47626c;min-height:44px;padding:6px 9px;margin:6px 0;border-radius:9px}
+#groupShare :is(#groupStatus,#groupCopyStatus){color:var(--jade)}
+#groupShare #groupScope[data-limited=true]{color:#ffd593}
+#groupShare #groupSteps button{width:100%}
+#groupShare small{font-size:12px}

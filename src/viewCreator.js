@@ -12,7 +12,7 @@ function add(parent,tag,text,action){
  parent.append(el)
  return el
 }
-export function viewCreator({dialog,show,viewSources,viewTitle}){
+export function viewCreator({dialog,show,viewSources,viewTitle,publish}){
  let draft=null
  const history=draftHistory(null)
  function open(origin,second){
@@ -36,7 +36,7 @@ export function viewCreator({dialog,show,viewSources,viewTitle}){
    function change(list){replace({...draft,views:list})}
    function preview(index){
      const views=draft.views.map(studyView)
-     show(views,index,()=>open())
+     show(views,index,()=>open(),draft)
    }
    function download(data){
      downloadText('guanluo-views.json',JSON.stringify(checkedDeck(data),null,2))
@@ -103,6 +103,7 @@ export function viewCreator({dialog,show,viewSources,viewTitle}){
      }
      const tools=add(host,'div');tools.className='makerTools'
      add(tools,'button',say('预览对照','Preview'),()=>preview(0)).id='deckPlay'
+     add(tools,'button',say('分享整组','Share set'),()=>publish(draft,{back:()=>open()})).id='deckShare'
      add(tools,'button',say('另存本机','Save a copy'),guarded(()=>{
        const saved=saveDeck(localStorage,draft)
        shelf()
