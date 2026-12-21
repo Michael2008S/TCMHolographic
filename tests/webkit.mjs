@@ -178,6 +178,18 @@ check('4.6.1 记住两个位置',"$('#pocketAnswer h3')?.innerText.includes('列
 check('4.6.1 模糊追问不猜测',"document.querySelectorAll('#pocketAnswer .lessonChoices button').length===2","$('#pocketQuery').value='它和肺经有什么关系';$('#pocketForm button').click()")
 check('4.6.1 选择第二项',"$('#pocketAnswer h3')?.innerText.includes('太渊 与 手太阴肺经')","$('#pocketAnswer .lessonChoices button:last-child').click()")
 
+atlas()
+check('4.7 同一部件两帧暂停切换',"$('.comparePhases [data-phase=exhale]') && $('.comparePhases [data-phase=inhale]')",ask('左肺上叶的吸气末和呼气末有什么区别'))
+check('4.7 从第二个阶段暂停打开',"$('#projectTitle')?.innerText.includes('左肺上叶 · 呼气末') && $('#projectPause').innerText==='继续'","$('.comparePhases [data-phase=exhale]').click()")
+check('4.7 上一步仍是同一肺叶',"$('#projectTitle')?.innerText.includes('左肺上叶 · 吸气末')","$('#projectPrev').click()")
+atlas()
+check('4.7 搜索保留时长',"$('#findOption1')?.innerText.includes('25 秒')","$('#findAtlas').click();select($('#findInput'),'用25秒讲解左肺的吸气末')")
+check('4.7 逐条查到两份资料',"$('#netSources')?.innerText.includes('G81') && !$('#netCompose')","select($('#findInput'),'列缺与鱼际');$('#findOption0').click()")
+check('4.7 按接收端预览',"$('#sentFeatures')?.dataset.level==='graph' && $('#predictedFeatures')?.dataset.level==='course'","$('#netClose').click();$('#findAtlas').click();select($('#findInput'),'列缺和太渊');$('#findOption0').click();$('#shareNetwork').click()")
+check('4.7 整段预览与资料顺序',"document.querySelectorAll('#workSequenceShots>details').length===6 && $('#workSequence').innerText.includes('G78 · G80')","$('#shareCreator').click()")
+check('4.7 以整段新建',"document.querySelectorAll('.workShot').length===6 && !$('#workUndo').disabled","$('#workSequenceStart').click()")
+check('4.7 撤销后原分镜仍在',"document.querySelectorAll('.workShot').length===3 && !$('#workRedo').disabled","$('#workUndo').click()")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
