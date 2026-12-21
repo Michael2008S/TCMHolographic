@@ -3,6 +3,7 @@ import {nodes,pathBetween,sources,permittedEdge} from './graph.js'
 import {channelLessons,channelPath,channelPlan} from './channelLessons.js'
 import {pointLessons,pointPlan} from './pointLessons.js'
 import {relationShots,pairScript} from './relationShots.js'
+import {sidedTarget} from './navigation.js'
 import {wristPlan} from './wristShot.js'
 
 // Only named lesson patterns may turn a graph walk into a course. The path
@@ -15,6 +16,11 @@ export function readingPath(from,to){
  if(edges.every(e=>['R03','R04','R05'].includes(e.id)))return {...path,kind:'wrist'}
  const course=channelPath(from,to)
  if(course&&course.edges.length===edges.length&&edges.every(e=>course.edges.includes(e)))return {...path,kind:course.channel?'channel':'paired',course}
+ if(edges.length===2){
+   const [a,b]=edges.map(e=>pointLessons.get(e.id))
+   if(a?.point===from&&b?.point===to&&a.channel===b.channel&&Math.abs(a.index-b.index)===1)
+     return {...path,kind:'neighbors',pair:[a,b]}
+ }
  const member=pointLessons.get(edges.find(e=>e.relation==='归属')?.id)
  if(member){
    if(edges.length===1)return {...path,kind:'member',member}
@@ -31,6 +37,21 @@ export function readingPath(from,to){
  if(pair?.index!=null)return {...path,kind:'paired',course:pair}
 }
 
+export function neighborSides(path,side){
+ if(path?.kind!=='neighbors')return
+ const [a,b]=path.pair,r=channels[a.channel]
+ return [routeSide(r,side,a.index,a.index),routeSide(r,side,a.index,b.index)]
+}
+function neighborSteps(path,side,n){
+ const [a,b]=path.pair,r=channels[a.channel]
+ const [first,last]=neighborSides(path,side)
+ const course={kind:'route',id:a.channel,side:routeSide(r,first,a.index)}
+ const list=[{kind:'point',id:a.point,side:first},{kind:'belongs',id:a.id,side:first}]
+ if(n>=5)list.push(course)
+ list.push({kind:'belongs',id:b.id,side:last},{kind:'point',id:b.point,side:last})
+ if(n===6)list.push({...course})
+ return list
+}
 function twoSteps({member,owner,from},side,n){
  const {point,channel,index}=member
  const route=channels[channel]
@@ -47,6 +68,7 @@ function twoSteps({member,owner,from},side,n){
 export function readingPlan(path,side='L',n=6){
  if(!path||!['R','L'].includes(side)||![4,5,6].includes(n))return []
  const {from,to,kind,course,member,edges}=path
+ if(kind==='neighbors')return neighborSteps(path,side,n)
  if(kind==='member')return pointPlan(member,from,side,n)
  if(kind==='two')return twoSteps(path,side,n)
  if(kind==='wrist')return wristPlan(side,n,true)
@@ -67,6 +89,18 @@ export function pointConnection({text,subject,linked,specific},find,n){
  const via=subject.match(/^从(.+?)到(.+?)(?:的)?(?:关系链|关联路径|两步对读)$/)
  const terms=via?[via.slice(1)]:linked?Array.from(text.matchAll(/[与和及跟→]/g),m=>[text.slice(0,m.index),text.slice(m.index+1)]):[]
  for(const pair of terms){
+   const [a,b]=pair.map(t=>find(t)||(t.endsWith('穴')?find(t.slice(0,-1)):undefined))
+   if(a?.kind==='point'&&b?.kind==='point'){
+     const path=readingPath(a.id,b.id)
+     if(path?.kind!=='neighbors')continue
+     const [start,end]=path.pair
+     const r=channels[start.channel]
+     const [first,last]=pair.map(t=>sidedTarget(t)?.side)
+     const fromLast=routeSide(r,last,end.index,start.index)
+     if(first&&last&&first!==fromLast)return []
+     const side=first||fromLast||a.side||'L'
+     return readingPlan(path,side==='M'?'L':side,n)
+   }
    for(const pos of [0,1]){
      const token=pair[pos],other=pair[1-pos]
      if(nodes.get(other)?.type!=='脏腑')continue

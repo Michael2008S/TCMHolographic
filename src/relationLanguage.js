@@ -26,6 +26,7 @@ export function nodeText(id,lang){
 
 export function courseText({kind},lang){
  const titles={
+   neighbors:['同经相邻两点对读','Compare adjacent channel points'],
    channel:['讲解经脉归属','Explore the channel link'],member:['讲解经穴归属','Explore point membership'],
    two:['两步对读归属与脏腑','Follow both links'],paired:['三步对读表里','Explore the channel pair'],
    wrist:['对照腕后双线','Compare both wrist paths'],concepts:['讲解这条关系','Explore this link']
