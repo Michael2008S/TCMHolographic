@@ -2,6 +2,8 @@ import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} f
 import {fieldChoice} from './fieldSearch.js'
 import {fieldScene} from './fieldScene.js'
 import {localPair,localKind,localWindow,flipPair} from './fieldDepth.js'
+import {fieldChat,chatMenu} from './fieldChat.js'
+import {fieldLook} from './fieldDialogue.js'
 import {depthMenu,fieldDepthPanel} from './fieldDepthPanel.js'
 import {fieldInspection,inspectionMenu} from './fieldInspection.js'
 import {fieldFileLimit,writeFieldView,readFieldView} from './fieldFile.js'
@@ -43,6 +45,7 @@ function shell(say){
  <strong>${say('原位对照','Compare in place')}</strong>
  <div id="fieldLessons"></div>
  <p id="fieldHint"></p>
+ ${chatMenu(say)}
  ${depthMenu(say)}
  ${inspectionMenu(say)}
  ${boneMenu(say)}
@@ -61,19 +64,20 @@ function shell(say){
  </article>`
 }
 let closePrevious
-export function openField(dialog,region,geometryFor,sourceId){
+export function openField(dialog,region,geometryFor,sourceId,command){
  closePrevious?.()
  const lang=document.documentElement.lang
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
  const modal=$('dialog')
  dialog(say('全身分层 · 解剖参照','Body layers · Reference'),'<section id="fieldStudy"></section>')
  const root=$('fieldStudy')
- let view,depth,disposed=false,token=0
+ let view,depth,chat,disposed=false,token=0
  const stop=()=>{
    if(disposed)return
    disposed=true;token++
    observer.disconnect()
    modal.removeEventListener('close',stop)
+   chat?.dispose();chat=null
    depth?.dispose();depth=null
    view?.dispose();view=null
    root.replaceChildren()
@@ -84,6 +88,7 @@ export function openField(dialog,region,geometryFor,sourceId){
  modal.addEventListener('close',stop)
  closePrevious=stop
  function error(){
+   chat?.dispose();chat=null
    depth?.dispose();depth=null
    view?.dispose();view=null
    if(disposed)return
@@ -137,14 +142,15 @@ export function openField(dialog,region,geometryFor,sourceId){
          view.aim(point,pose.direction,span)
        }else frame()
      }
-     const state=()=>({current,pin,solo,back,all})
+     const state=()=>({current,pin,solo,back,all,alpha:+alpha.value,visible:[...visible],camera:view.capture()})
+     const onMark=()=>chat?.changed()
      function reverse(){
        const camera=view.capture()
        camera.direction=camera.direction.map(v=>-v)
        back=camera.direction[2]<-1e-6
        view.restore(camera)
      }
-     depth=fieldDepthPanel(root,{model,say,name,view,state,near,swap,reverse})
+     depth=fieldDepthPanel(root,{model,say,name,view,state,near,swap,reverse,onMark})
      const facing=()=>{
        const facingBack=view.capture().direction[2]<-1e-6
        const label=facingBack?say('转到正面','Front'):say('转到背面','Back')
@@ -156,7 +162,35 @@ export function openField(dialog,region,geometryFor,sourceId){
        all=false;back=false
        redraw()
        view.aim(point,direction,span)
-     })
+     },onMark)
+     function restore(snapshot){
+       ;({current,pin,solo,all,back}=snapshot)
+       visible.clear()
+       for(const k of snapshot.visible)visible.add(k)
+       alpha.value=String(snapshot.alpha)
+       inspection.clear()
+       syncList();redraw();view.restore(snapshot.camera)
+     }
+     function apply(next,plan,before){
+       ;({current,pin,solo}=next)
+       const camera=before.camera
+       const region=localKind(current,pin)
+       const reset=plan.region||before.current!==current||before.pin!==pin
+       const direction=fieldLook(plan.view,plan.region?[0,0,region==='hip'?-1:1]:camera.direction)
+       back=direction[2]<-1e-6
+       if(reset||solo)all=false
+       if(plan.region)alpha.value=14
+       if(reset)syncList()
+       redraw()
+       if(reset&&region){
+         const {point,span}=localWindow(current,pin)
+         view.aim(point,direction,span)
+       }else{
+         if(reset)frame()
+         view.restore({...view.capture(),direction})
+       }
+     }
+     chat=fieldChat(root,{model,view,name,say,state,apply,restore,depth,inspection})
      const compare=boneCompare(root,model,say,name,geometryFor,()=>!disposed&&key===token&&modal.open&&root.isConnected,p=>{
        pin=null;back=false;solo=false
        choose(p)
@@ -316,12 +350,8 @@ export function openField(dialog,region,geometryFor,sourceId){
      $('fieldCancel').onclick=()=>clear(say('已保留当前视图。','Current view kept.'))
      $('fieldApply').onclick=()=>{
        if(!pending)return
-       ;({current,pin,solo,all,back}=pending)
-       visible.clear()
-       for(const k of pending.visible)visible.add(k)
-       alpha.value=String(pending.alpha)
-       inspection.clear()
-       syncList();redraw();view.restore(pending.camera)
+       chat.reset()
+       restore(pending)
        clear(say('已恢复。需要重新居中时可点定位。','Restored. Use Fit to center the selection.'))
      }
      if(sourceId){
@@ -334,6 +364,7 @@ export function openField(dialog,region,geometryFor,sourceId){
        alpha.value=18;all=false
      }
      syncList();redraw();frame()
+     if(command)chat.start(command)
    }catch{if(key===token)error()}
  }
  load()

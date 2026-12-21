@@ -14,7 +14,7 @@
 .fieldTools{position:absolute;bottom:9px;left:5px;right:5px;display:flex;justify-content:center;gap:5px}
 #fieldStudy :is(.fieldTools,.fieldZoom) button{background:#0c2735ed}
 #fieldStudy .fieldZoom button,#fieldStudy .fieldNav button:is(#fieldPrev,#fieldNext){font-size:19px;min-width:42px}
-.fieldMenu{min-width:0;display:grid;gap:9px;padding:6px}
+.fieldMenu{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:6px}
 .fieldMenu strong{font-size:14px;color:var(--amber);margin-top:4px}
 .fieldMenu p,#fieldSource{line-height:1.6;font-size:14px;overflow-wrap:anywhere;color:#b2ced3;margin:0}
 .fieldMenu #fieldMeta{padding-block:6px;white-space:pre-line}
@@ -106,6 +106,7 @@
 }
 
 #fieldRay{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:2px solid white;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #031e26,inset 0 0 0 2px #031e26}
+#fieldDepth,#fieldChat{min-width:0}
 #fieldDepth summary{cursor:pointer;color:var(--jade);font-size:15px;line-height:1.8}
 #fieldDepth .fieldNav{margin:5px 0 8px}
 #fieldDepth .fieldNav button{flex:auto}
@@ -117,3 +118,11 @@
 #depthPick canvas{display:block;width:100%;height:auto}
 #fieldDepth[aria-busy] :is(#depthTitle,#depthPick,#depthReport,#depthFaces){visibility:hidden}
 #fieldDepth[open]{border-top:1px solid #375659;padding:8px 0}
+
+#fieldChat summary{color:var(--jade);cursor:pointer;font-size:15px;line-height:1.8}
+#fieldChat[open]{border-block:1px solid #375659;padding:8px 0}
+#fieldChat p,#fieldPrompts{margin:7px 0}
+#fieldChat .fieldAskLine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#fieldChat #fieldReply{padding:9px 11px;white-space:pre-line;font-size:14px;color:#def4eb;background:#0f2830;border-left:2px solid #63ceb4}
+#fieldReply[aria-busy]{visibility:hidden}
+#fieldPrompts button{flex:auto}

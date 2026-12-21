@@ -8,6 +8,7 @@ import {traditionalText,simplifiedCommand} from './chineseScript.js'
 import {commandHint,unsupportedCommand,sceneWords} from './sceneLanguages.js'
 import {atlasFact,topicText,greeting,guard,notices,welcome,views} from './chatKnowledge.js'
 import {appendSources} from './dialogue.js'
+import {fieldRequest} from './fieldDialogue.js'
 import {sceneIntent} from './sceneContext.js'
 import {drawSceneAnswer} from './sceneAnswer.js'
 import {sidedTarget,routeIntent,displayText,blockedDemo,displaySubjects,forkIntent,pointCodeQuery} from './navigation.js'
@@ -135,7 +136,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
+export function setupPocket({openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const body=modal.querySelector('.pocketBody')
@@ -307,6 +308,12 @@ export function setupPocket({openStill,chat,showChat,observation,conversation,pl
   if(!prepared&&observation.handle(q)){input.value='';return}
   if(!prepared&&greeting(q))return talk(q,welcome)
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
+  const layers=!prepared&&fieldRequest(q)
+  if(layers&&openLayers){
+    prior=null;conversation.clear();input.value=''
+    modal.close()
+    return openLayers(layers)
+  }
   if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
   const lesson=prepared?{steps:[]}:conversation.lesson(q)

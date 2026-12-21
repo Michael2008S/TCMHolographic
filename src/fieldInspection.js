@@ -12,7 +12,7 @@ export function inspectionMenu(say){
    '<p>'+say('三图同尺度，只画选中和固定的部件。重叠处取近面，细小分支可取网格顶点。十字穿透遮挡，不是穴位，临时标记不写入视图文件。','Same scale for the selected and pinned parts. A tap picks the near surface or a vertex on a fine branch. Marks show through other parts. They are temporary, indicate no acupoint and are omitted from view files.')+'</p></details>'
 }
 
-export function fieldInspection(root,model,say,name,view,aim){
+export function fieldInspection(root,model,say,name,view,aim,onMark){
  const find=id=>root.querySelector('#'+id)
  const details=find('fieldCheck'),label=find('fieldMatch')
  const buttons=[...details.querySelectorAll('#fieldPlanes button')]
@@ -36,6 +36,7 @@ export function fieldInspection(root,model,say,name,view,aim){
  }
  function clear(){
    marked=null
+   onMark()
    view.mark(null)
    label.textContent=''
    center.disabled=reset.disabled=true
@@ -62,6 +63,7 @@ export function fieldInspection(root,model,say,name,view,aim){
        return
      }
      marked=hit;plane=fieldAxes[i]
+     onMark()
      const n=hit.triangle-hit.part.start/3+1
      label.textContent=name(hit.part)+' · ZA-'+hit.part.id+' · '+say('网格面 ','Face ')+n+
        (hit.corner?say(' 的顶点',' · vertex'):'')
@@ -80,6 +82,7 @@ export function fieldInspection(root,model,say,name,view,aim){
      parts=ref?[focus,ref]:[focus]
      rebuild()
    },
+   read:()=>details.open&&marked,
    clear
  }
 }

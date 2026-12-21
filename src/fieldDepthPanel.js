@@ -15,7 +15,7 @@ export function depthMenu(say){
  </details>`
 }
 
-export function fieldDepthPanel(root,{model,say,name,view,state,near,swap,reverse}){
+export function fieldDepthPanel(root,{model,say,name,view,state,near,swap,reverse,onMark}){
  const el=id=>root.querySelector('#'+id)
  const details=el('fieldDepth'),canvas=el('depthPick').querySelector('canvas')
  const context=canvas.getContext('2d'),marker=el('fieldRay'),main=el('fieldCanvas')
@@ -28,6 +28,8 @@ export function fieldDepthPanel(root,{model,say,name,view,state,near,swap,revers
    context.putImageData(new ImageData(rgb,w,h),0,0)
    marker.hidden=!sample
    label.textContent=''
+   result.sample=sample?{...sample,marked:true}:null
+   onMark()
    if(!sample)return
    const {u,v,near,points}=sample
    marker.style.left=(main.offsetLeft+main.clientWidth*u)+'px'
@@ -67,6 +69,7 @@ export function fieldDepthPanel(root,{model,say,name,view,state,near,swap,revers
    clearTimeout(timer)
    result=null
    marker.hidden=true
+   onMark()
    if(details.open){
      details.setAttribute('aria-busy','true')
      timer=setTimeout(update,95)
@@ -82,5 +85,5 @@ export function fieldDepthPanel(root,{model,say,name,view,state,near,swap,revers
  el('nearSwap').onclick=()=>swap()
  el('nearTurn').onclick=reverse
  details.ontoggle=changed
- return {changed,dispose:()=>clearTimeout(timer)}
+ return {changed,read:()=>details.open&&result,dispose:()=>clearTimeout(timer)}
 }

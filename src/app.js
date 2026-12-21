@@ -81,6 +81,7 @@ import {excerptPath} from './cultureLinks.js'
 import {icon} from './icons.js'
 import {firstWalk} from './firstWalk.js'
 import {openField} from './field.js'
+import {fieldRequest} from './fieldDialogue.js'
 import {inspectionFor} from './inspection.js'
 import {setupFinder} from './finder.js'
 import {themes} from './themes.js'
@@ -1295,6 +1296,7 @@ async function ask(raw,manual=false){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  if(!showcase.active&&fieldRequest(q))return pocket.explain(q)
   if(!showcase.active&&observation.handle(q))return
   if(!showcase.active){
     const lesson=conversation.lesson(q)
@@ -1677,7 +1679,7 @@ const observation=setupObservation({
  display:s=>displayShared(s,true),
  pause(){guide.stop();setPlaying(false);stopCycle();tutor.interrupt();tutor.stopMic();showcase.pause(true)}
 })
-const pocket=setupPocket({openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const pocket=setupPocket({openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
   enter(subject){
     guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false

@@ -19,12 +19,13 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
    assert.equal((await p.innerText('#depthFaces')).match(/ZA-\d+/g).length,2)
    assert.match(await p.innerText('#depthReport'),/重叠采样点 [1-9]/)
    assert(await p.isVisible('#fieldRay'))
-   assert(await p.evaluate(()=>{
+   const metrics=await p.evaluate(()=>{
      const box=id=>document.getElementById(id).getBoundingClientRect()
      const r=box('fieldRay'),c=box('fieldCanvas')
-     return r.left+r.width/2>c.left&&r.right-r.width/2<c.right&&r.top+r.height/2>c.top&&r.bottom-r.height/2<c.bottom&&
-       ['#dialog','.fieldMenu','#fieldDepth'].every(s=>{const d=document.querySelector(s);return d.scrollWidth<=d.clientWidth+1})
-   }))
+     return {inside:r.left+r.width/2>c.left&&r.right-r.width/2<c.right&&r.top+r.height/2>c.top&&r.bottom-r.height/2<c.bottom,
+       sizes:['#dialog','.fieldMenu','#fieldDepth'].map(s=>{const d=document.querySelector(s);return [s,d.scrollWidth,d.clientWidth]})}
+   })
+   assert(metrics.inside&&metrics.sizes.every(([,scroll,width])=>scroll<=width+1),JSON.stringify(metrics))
  }
  await tap('#nearWrist')
  await check('wrist','正面','右')
