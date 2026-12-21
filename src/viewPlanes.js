@@ -69,6 +69,18 @@ export function addPlanes(host,view,read){
      select.add(new Option(say('周围可见部件','Visible context'),''))
      for(const ref of data.refs)select.add(new Option(studyText(ref.label),ref.index))
    }
+   const place=view.scene.id==='wrist'||view.scene.id==='ankle'
+     ?view.scene.side==='R'?say('人体右侧','Body right'):say('人体左侧','Body left')
+     :studyText(view.part.label)
+   const toggle=child(body,'button',say('隐藏参照','Hide context'))
+   toggle.hidden=!select
+   toggle.setAttribute('aria-pressed','false')
+   toggle.onclick=()=>{
+     select.disabled=!select.disabled
+     toggle.textContent=select.disabled?say('恢复参照','Show context'):say('隐藏参照','Hide context')
+     toggle.setAttribute('aria-pressed',String(select.disabled))
+     draw()
+   }
    const grid=child(body,'div')
    grid.className='planeGrid'
    function draw(){
@@ -92,16 +104,17 @@ export function addPlanes(host,view,read){
          ctx.fillStyle=color
          for(const [x,y] of list)ctx.fillRect(380*x-r,380*y-r,2*r,2*r)
        }
-       dots(plane.context,1.6,'#6cd7cf8a')
+       if(!select?.disabled)dots(plane.context,1.6,'#6cd7cf8a')
        dots(plane.selected,2.5,'#ffd289db')
        child(figure,'figcaption',labels[i])
-       child(figure,'small',plane.context.length+say(' 个参照样点',' reference samples'))
+       child(figure,'small',(select?.disabled?0:plane.context.length)+say(' 个参照样点',' reference samples'))
      }
      const key=child(grid,'div')
      key.className='planeKey'
      child(key,'b',say('金色 · ','Gold · ')+studyText(data.selected.label))
      child(key,'small',data.selected.points.length+say(' 个样点',' samples'))
-     const context=select?.selectedOptions[0].textContent
+     child(key,'span',place)
+     const context=!select?.disabled&&select?.selectedOptions[0].textContent
      child(key,'span',context?say('青色 · ','Teal · ')+context:say('单看部件','Isolated'))
      child(key,'small',say('图注依次表示上方和右方的人体方向。','Captions give body directions at the top and right.'))
    }
