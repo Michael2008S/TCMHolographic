@@ -17,7 +17,7 @@ import {renderShots} from './shotEvidence.js'
 import {licenses,validatePack,parsePack,fromStep,storySteps} from './extensionPacks.js'
 import {storySheet,downloadText} from './storySheet.js'
 const $=id=>document.getElementById(id)
-const draftKey='guanluo.creator.v1'
+import {draftKey} from './workArchive.js'
 const slug=()=>'tour-'+Date.now().toString(36)
 const fresh=()=>({
  format:'guanluo-pack',api:1,requires:'3.0',kind:'story',id:slug(),version:'1.0.0',
@@ -340,7 +340,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      if(!owner.isConnected||language===activeLanguage())return
      language=activeLanguage()
      const key=select.value
-     labels();filter();select.value=key;draw()
+     labels();filter();select.value=key;draw();refreshShelf()
    }
    document.addEventListener('guanluo:language',refresh)
    $('dialog').addEventListener('close',()=>document.removeEventListener('guanluo:language',refresh),{once:true})

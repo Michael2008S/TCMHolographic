@@ -1,30 +1,7 @@
 import {downloadText} from './storySheet.js'
-import {checkedDeck,readDecks} from './viewDeck.js'
-import {validatePack} from './extensionPacks.js'
-import {studyView} from './studyViews.js'
-export const worksKey='guanluo.works.v1'
-export function checkedWorks(list){
- if(!Array.isArray(list)||list.length>96)throw Error('作品集最多 96 份')
- return list.map(row=>{
-   const {name,item}=row
-   if(typeof name!=='string'||!name.trim()||name.length>100||Object.keys(row).length!==2)throw Error('作品名称无效')
-   return {name,item:item.kind==='story'?validatePack(item):checkedDeck(item)}
- })
-}
-export function collection(store){
- return checkedWorks(JSON.parse(store.getItem(worksKey)||'[]'))
-}
-export function mergeWorks(current,backup){
- if(backup?.format!=='guanluo-library/1'||Object.keys(backup).length!==2)throw Error('请选择作品备份')
- const result=checkedWorks(current)
- const seen=new Set(result.map(r=>JSON.stringify(r)))
- for(const row of checkedWorks(backup.rows)){
-   const key=JSON.stringify(row)
-   if(!seen.has(key))result.push(row)
-   seen.add(key)
- }
- return checkedWorks(result)
-}
+import {makerText as say} from './creatorLanguages.js'
+import {worksKey,checkedWorks,collection,inventory,displayedWorks,exportWorks,archiveLimit,planRestore,applyRestore} from './workArchive.js'
+export {worksKey,checkedWorks,collection,mergeWorks} from './workArchive.js'
 export function worksPanel(host,handlers){
  const add=(parent,tag,text='',click)=>{
    const el=document.createElement(tag)
@@ -33,54 +10,56 @@ export function worksPanel(host,handlers){
    parent.append(el)
    return el
  }
- add(host,'summary','我的作品 · 讲解与对照')
+ const heading=add(host,'summary')
  const input=add(host,'input')
- input.placeholder='按作品名查找'
- input.setAttribute('aria-label',input.placeholder)
  const status=add(host,'p')
  status.setAttribute('role','status')
- add(host,'small','作品备份包含已保存的草稿、对照和命名副本，含署名与作者文字。请私下保管。未保存的编辑和探索足迹不在其中。')
+ const scope=add(host,'small')
+ function language(){
+   heading.textContent=say('我的作品 · 讲解与对照','My works · Tours and comparisons')
+   input.placeholder=say('按作品名查找','Search by name')
+   input.setAttribute('aria-label',input.placeholder)
+   scope.textContent=say('仅私下保存。包含署名、作者文字、已存草稿和对照，不含未保存编辑及探索足迹。普通备份合并为副本，超过 96 份自动按原分类备份（需 4.10.1 或新版）。','Keep private. Includes bylines, notes, saved draft and comparisons. Excludes unsaved edits and visit history. Backups restore as copies. Above 96 entries, categories are kept automatically (requires 4.10.1+).')
+ }
+ language()
  const backup=add(host,'div')
  const list=add(host,'div')
  let previous,after
- function contents(rows){
-   const items=rows.slice()
-   const saved=JSON.parse(localStorage.getItem('guanluo.creator.v1')||'null')
-   if(saved){
-     if(validatePack(saved).kind!=='story')throw Error('本机草稿类型错误')
-     items.push({name:'草稿 · '+saved.title,item:saved})
-   }
-   for(const item of readDecks(localStorage))items.push({name:item.views.map(h=>studyView(h).label).join(' → ').slice(0,100),item})
-   return items
- }
  function controls(){
    backup.replaceChildren()
-   add(backup,'button','导出作品备份',()=>{
-     const rows=mergeWorks([],{format:'guanluo-library/1',rows:contents(collection(localStorage))})
-     downloadText('观络-作品备份.json',JSON.stringify({format:'guanluo-library/1',rows}))
-   })
+   const save=exact=>{
+     const data=exportWorks(localStorage,exact)
+     downloadText(data.exact?'观络-分类备份-v2.json':'观络-作品备份.json',data.text)
+     status.textContent=say('已生成 '+data.count+' 份作品的备份。','Backed up '+data.count+' works. ')+
+       (data.exact?say('分类备份需用 4.10.1 或新版打开。','Restore by category with 4.10.1 or later.'):say('导入时合并为命名副本。','Restores as named copies.'))
+   }
+   add(backup,'button',say('导出作品备份','Export backup'),()=>save(false))
+   add(backup,'button',say('按原分类备份','Keep original categories'),()=>save(true))
    const file=add(backup,'input')
    file.type='file';file.hidden=true;file.accept='.json'
-   add(backup,'button','导入作品备份',()=>file.click())
+   add(backup,'button',say('导入作品备份','Import backup'),()=>file.click())
    file.onchange=async()=>{
      const f=file.files[0];file.value=''
      if(!f)return
      try{
-       if(f.size>1024*1024)throw Error('文件过大')
+       if(f.size>archiveLimit)throw Error(say('文件超过 1 MiB。','File exceeds 1 MiB.'))
        const data=JSON.parse(await f.text())
-       if(!host.isConnected)return
-       const before=collection(localStorage)
-       const next=mergeWorks(before,data)
-       const count=next.length-before.length
-       if(!count){status.textContent='没有新增作品';return}
-       if(!confirm('将加入 '+count+' 份命名副本，保留同名不同内容。原稿和对照不变。'))return
-       write(next)
-       previous=before;after=JSON.stringify(next);draw()
-     }catch(e){status.textContent='未导入。'+e.message}
+       if(!file.isConnected)return
+       const before=inventory(localStorage)
+       const {next,added,conflicts,views,addDraft,saveConflict,skipped}=planRestore(before,data)
+       if(!added&&!views&&!addDraft){status.textContent=say('没有新增作品。','No new works.');return}
+       const summary=say('新增命名副本 '+added+' 份（同名不同内容 '+conflicts+' 份），对照 '+views+' 份，草稿 '+Number(addDraft)+' 份。跳过重复 '+skipped+' 份。合并后副本 '+next.rows.length+'/96。',
+         'Add '+added+' copies ('+conflicts+' same name), '+views+' comparisons and '+Number(addDraft)+' draft. Skip '+skipped+' duplicates. Copies after merge '+next.rows.length+'/96.')
+       const keep=saveConflict?say('保留本机草稿，导入的草稿另作副本。','Your draft stays. The imported draft becomes a copy.'):''
+       if(!confirm(summary+keep+say('确认导入？',' Import now?')))return
+       applyRestore(localStorage,before,next)
+       previous=before;after=next;draw()
+       status.textContent=summary+keep
+     }catch(e){status.textContent=say('未导入。','Import failed. ')+e.message}
    }
-   if(previous)add(backup,'button','撤回本次导入',()=>{
-     if(JSON.stringify(collection(localStorage))!==after)throw Error('作品已有改动，已保留当前内容')
-     write(previous);previous=null;draw()
+   if(previous)add(backup,'button',say('撤回本次导入','Undo import'),()=>{
+     applyRestore(localStorage,after,previous)
+     previous=null;draw()
    })
  }
  function write(rows){
@@ -90,39 +69,39 @@ export function worksPanel(host,handlers){
  function draw(){
    list.replaceChildren()
    try{
-     const rows=collection(localStorage)
-     status.textContent='本机命名副本 '+rows.length+' · 64 份后只可合并备份'
+     const state=inventory(localStorage),rows=state.rows
+     status.textContent=say('命名副本 '+rows.length+' · 草稿 '+Number(!!state.draft)+' · 对照 '+state.decks.length+'。64 份副本后只可合并备份。','Copies '+rows.length+' · Draft '+Number(!!state.draft)+' · Comparisons '+state.decks.length+'. Above 64 copies, import only.')
      const stamp=JSON.stringify(rows)
      function persist(next){
-       if(JSON.stringify(collection(localStorage))!==stamp)throw Error('作品已更新，请重新展开作品列表。')
+       if(JSON.stringify(collection(localStorage))!==stamp)throw Error(say('作品已更新，请重新展开作品列表。','Works updated. Reopen this list.'))
        write(next)
      }
      const save=(item,name,index)=>{
-       const next=prompt('本机副本名称',name)?.trim()
+       const next=prompt(say('本机副本名称','Name this copy'),name)?.trim()
        if(!next)return
        if(index==null){
-         if(rows.length>=64)throw Error('已达 64 份命名副本上限，请先整理作品。')
+         if(rows.length>=64)throw Error(say('已达 64 份命名副本上限，请先整理作品。','64 copies reached. Organise copies before saving.'))
          rows.unshift({name:next,item})
        }
        else rows[index].name=next
        persist(rows)
      }
-     add(list,'button','另存当前讲解',()=>save(handlers.current(),handlers.current().title))
-     const items=contents(rows)
+     add(list,'button',say('另存当前讲解','Save a copy of this tour'),()=>save(handlers.current(),handlers.current().title))
+     const items=displayedWorks(state)
      controls()
      for(const [i,{name,item}] of items.entries()){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')
-       add(row,'p',(item.kind?'讲解 · ':'对照 · ')+name)
-       add(row,'button','打开',()=>item.kind?handlers.story(structuredClone(item)):handlers.deck(item))
-       add(row,'button',i<rows.length?'重命名':'命名副本',()=>save(item,name,i<rows.length?i:null))
-       if(i<rows.length)add(row,'button','移除副本',()=>{
-         if(confirm('移除这份命名副本？'))persist(rows.filter((_,j)=>j!==i))
+       add(row,'p',(item.kind?say('讲解 · ','Tour · '):say('对照 · ','Comparison · '))+name)
+       add(row,'button',say('打开','Open'),()=>item.kind?handlers.story(structuredClone(item)):handlers.deck(item))
+       add(row,'button',i<rows.length?say('重命名','Rename'):say('命名副本','Save a copy'),()=>save(item,name,i<rows.length?i:null))
+       if(i<rows.length)add(row,'button',say('移除副本','Remove copy'),()=>{
+         if(confirm(say('移除这份命名副本？','Remove this named copy?')))persist(rows.filter((_,j)=>j!==i))
        })
      }
-   }catch(e){status.textContent='读取失败，原记录保留。'+e.message}
+   }catch(e){status.textContent=say('读取失败，原记录保留。','Cannot load. Original records kept. ')+e.message}
  }
  host.ontoggle=()=>{if(host.open)draw()}
  input.oninput=draw
- return ()=>{if(host.open)draw()}
+ return ()=>{language();if(host.open)draw()}
 }
