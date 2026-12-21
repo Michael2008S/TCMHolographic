@@ -49,9 +49,9 @@ export function title(step){
 export function storyboard(raw,context){
  const q=displayText(raw)
  if(!q)return []
- const {steps:lecture,clarification}=resolveLesson(raw)
+ const {steps:lecture,clarification,review}=resolveLesson(raw)
  if(lecture.length)return lecture
- if(clarification)return []
+ if(clarification||review)return []
  if(blockedDemo(raw))return []
  if(/(?:关系|关联|联系)(?:的?(?:讲解|导览|短课))?$/.test(q))return []
  if(/^(?:用)?(?:\d+|[半一二两三])(?:秒|分钟)|(?:生成|编排|制作).*(?:讲解|解说|短课)/.test(q))return []

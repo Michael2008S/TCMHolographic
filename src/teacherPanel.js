@@ -1,3 +1,4 @@
+import {reviewPanel} from './pathReview.js'
 import {greeting,guard,notices,welcome,views} from './chatKnowledge.js'
 import {appendShotProof,appendReference} from './shotEvidence.js'
 import {appendSources} from './dialogue.js'
@@ -257,9 +258,9 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    else prompts()
    log.scrollTop=log.scrollHeight
  }
- function show(id,slide){
+ function show(id,slide,side){
    following=true
-   try{onView(id,slide)}finally{following=false}
+   try{onView(id,slide,side)}finally{following=false}
  }
  function render(reply,fromVoice){
    const box=message('','reply')
@@ -275,6 +276,10 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
        following=true
        try{showChat(view)}finally{following=false}
      }
+   }
+   if(reply.review){
+     context=[reply.review.id,reply.review.end]
+     box.append(reviewPanel(reply.review,(id,side)=>show(id,null,side),onGraph))
    }
    if(reply.source){
      const note=document.createElement('small')
@@ -392,8 +397,14 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      if(player.paused)player.resume()
      return
    }
-   const {steps,clarification,reference}=conversation.lesson(q)
+   const {steps,clarification,reference,review}=conversation.lesson(q)
    if(reference)q=reference
+   if(review&&!guard(q)){
+     player.conversation();voice.stop();voice.stopMic()
+     message(q,'student')
+     render({mode:'notice',text:review.text,ids:[],refs:[],review},fromVoice)
+     return
+   }
    if(clarification){
      player.conversation();voice.stop();voice.stopMic()
      message(q,'student')

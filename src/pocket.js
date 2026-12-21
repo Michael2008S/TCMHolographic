@@ -1,3 +1,4 @@
+import {reviewPanel} from './pathReview.js'
 import {pathAnchor,anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {activeLanguage} from './studyLanguages.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
@@ -237,6 +238,13 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   add(out,'p',reply).className='pocketReply'
   $('readReply').hidden=false
   if(result?.lines)appendSources(out,result)
+  if(result?.review){
+    input.blur()
+    const {id,end,anchor}=result.review
+    prior=answer(nodes.get(id).name+'和'+nodes.get(end).name+'的关系')
+    prior.anchor=anchor
+    out.append(reviewPanel(result.review,(...args)=>{modal.close();openConcept(...args)},(...args)=>{modal.close();explore(...args)}))
+  }
   if(result?.clarification){
     input.blur()
     const row=add(out,'div','')
@@ -249,7 +257,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(localReply===welcome||result?.notice){
     for(const text of ['中府属于哪条经','看看心脏','帮我讲讲睡眠'])add(out,'button',text,()=>show(text))
   }
-  requestAnimationFrame(()=>out.scrollIntoView({block:result?.clarification?'start':'nearest'}))
+  requestAnimationFrame(()=>out.scrollIntoView({block:result?.clarification||result?.review?'start':'nearest'}))
  }
  function show(q,prepared,chosen=false){
   if(!q.trim())return
@@ -263,9 +271,10 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   const intent=sceneIntent(q)
   const scene=prepared||(intent&&conversation.run(intent))
   frameButtons()
-  const {steps:lecture,clarification,reference}=scene?{steps:[]}:conversation.lesson(q)
+  const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:conversation.lesson(q)
   if(reference)q=reference
   if(clarification)return talk(q,clarification.text,{clarification})
+  if(review&&!guard(q))return talk(q,review.text,{review})
   if(!scene&&!lecture.length&&unsupportedCommand(q))return talk(q,commandHint)
   if(!scene&&chat.active&&!lecture.length&&!reference&&!chosen){
     const reason=guard(q)

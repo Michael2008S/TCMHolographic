@@ -237,6 +237,10 @@ body.focusViewer main #viewer{position:fixed;inset:env(safe-area-inset-top) env(
 #pocketForm input{min-width:0}
 #pocketQuery{font-size:16px;flex:1;border-radius:14px;background:#07171d;color:white;padding:10px}
 #pocketForm button{background:var(--jade);color:#082126}
+.pathReview{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px;overflow-wrap:anywhere}
+.pathReview :is(small,p,a){flex-basis:100%;min-width:0}
+.pathReview a{display:block;padding:8px 0;font-size:13px;line-height:1.55;color:var(--jade)}
+.pathReview p[data-evidence]{margin:6px 0 0;color:var(--amber)}
 #pocketAnswer h3{margin:14px 0;color:var(--amber)}
 #pocketAnswer small{color:#acbdc7}
 #pocketAnswer a{color:var(--jade)}

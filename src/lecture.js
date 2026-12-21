@@ -1,3 +1,4 @@
+import {pathReview} from './pathReview.js'
 import {pointConnection} from './relationPath.js'
 import {wristPlan} from './wristShot.js'
 import {pointCourse,pointPlan} from './pointLessons.js'
@@ -174,7 +175,9 @@ export function resolveLesson(raw,state,lang='zh-CN'){
    // A short direct question may need the same disambiguation. Keep normal
    // graph lookups and navigation intact unless it is an ambiguous relation.
    const simple=typeof raw==='string'&&raw.length<=60&&/(关系|关联|联系)/.test(raw)&&lessonRequest('讲解'+spoken(raw))
-   return {steps:[],clarification:simple?clarify(simple,state):undefined}
+   const clarification=simple?clarify(simple,state):undefined
+   const review=!clarification&&simple&&pathReview(simple,state)
+   return {steps:[],clarification,...(review?{review}:{})}
  }
  const held=heldLesson(request,state,lang)
  if(held?.clarification)return {steps:[],clarification:held.clarification}
@@ -190,7 +193,10 @@ export function resolveLesson(raw,state,lang='zh-CN'){
    request.structure=true
  }
  const clarification=clarify(request,state)
- return clarification?{steps:[],clarification}:{steps:plan(request,state)}
+ if(clarification)return {steps:[],clarification}
+ const steps=plan(request,state)
+ const review=!steps.length&&pathReview(request,state)
+ return review?{steps,review}:{steps}
 }
 export function lecturePlan(raw,state){
  return resolveLesson(raw,state).steps

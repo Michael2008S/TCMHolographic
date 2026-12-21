@@ -1225,8 +1225,8 @@ const tutor=initTeacher({
       setPlaying(position.playing)
     }
   },
-  onView(id,slide){
-    if(!slide)return nodes.get(id)?.action?openConcept(id):explore(id)
+  onView(id,slide,side){
+    if(!slide)return nodes.get(id)?.action?openConcept(id,side):explore(id)
     if(slide.kind!==undefined)return selectRelation(slide.kind,slide.index)
     if(nodes.get(id).action?.[0]==='formula'){
       const group=slide.group??0
@@ -1270,7 +1270,7 @@ async function ask(raw,manual=false){
   if(!showcase.active&&observation.handle(q))return
   if(!showcase.active){
     const lesson=conversation.lesson(q)
-    if(lesson.steps.length||lesson.clarification||lesson.reference)return pocket.explain(q)
+    if(lesson.steps.length||lesson.clarification||lesson.reference||lesson.review)return pocket.explain(q)
   }
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){
