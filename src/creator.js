@@ -1,11 +1,11 @@
 import {timedStory,offerDuration} from './timedStory.js'
-import {stillFor} from './accessibleViews.js'
+import {editQuery} from './lessonEdits.js'
+import {localLesson,lessonContext} from './localLesson.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
 import {alignOrigin,generated,orderOf} from './storyOrigin.js'
 import {guard} from './chatKnowledge.js'
 import {reviewPanel} from './pathReview.js'
-import {resolveLesson} from './lecture.js'
 import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
 import {trialPanel} from './trialPanel.js'
@@ -137,8 +137,9 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      clearSuggestions()
      $('workStatus').textContent=''
    }
-   let lastOrder
+   let lastOrder,previousLesson
    function changed(edit){
+     previousLesson=null
      clearSuggestions()
      alignOrigin(draft,fresh().source,false,lastOrder)
      lastOrder=orderOf(draft)
@@ -257,8 +258,15 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    }
    function generate(text){
      clearSuggestions()
-     const local=sceneWords(text)?.cn||text
-     const {steps,clarification,review}=resolveLesson(local,undefined,activeLanguage())
+     if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
+     const edit=previousLesson&&editQuery(text,previousLesson.query,previousLesson.choices)
+     if(edit?.issue)throw Error(edit.issue)
+     const query=edit?.query||text
+     const local=sceneWords(query)?.cn||query
+     const result=localLesson(local,undefined,activeLanguage())
+     const {steps,clarification,review,still}=result
+     const current=lessonContext(result,local)
+     if(current)previousLesson=current
      if(review&&!guard(text)){
        const leave=fn=>(...args)=>{$('dialog').close();fn(...args)}
        suggestions.append(reviewPanel(review,leave(openConcept),leave(explore)))
@@ -274,14 +282,13 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        message(clarification.text,suggestions.hidden)
        return
      }
-     const list=steps.length?steps:storyboard(local)
-     const still=!list.length&&!guard(text)&&stillFor(text)
      if(still){
-       button(suggestions,'查看原定格','still',()=>{$('dialog').close();openStudy(still)})
+       button(suggestions,say('查看原定格','Open original view'),'still',()=>{$('dialog').close();openStudy(still)})
        suggestions.hidden=false
-       message('此阶段可用原画面对照保留，暂无专属讲稿。当前草稿保持不变。')
+       message(result.label+' · '+say('此阶段可用原画面对照保留，暂无专属讲稿。当前草稿保持不变。','Use Compare views to keep this phase. No dedicated script. Your draft is unchanged.'))
        return
      }
+     const list=steps.length?steps:storyboard(local)
      if(!list.length)throw Error('未匹配内置镜头。试试「用一分钟讲解肺经」。')
      const plan=timedStory(list)
      function replace(items){
@@ -290,14 +297,15 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        draft.title=workName(list[0],say(' · 我的导览',' · My tour'))
        $('workPrompt').value=''
        load()
-       message('已替换当前分镜，导出前请核对镜头与出处。')
+       previousLesson=plan.shorter?lessonContext({steps:storySteps(draft)},local):current
+       message(draft.source!==fresh().source?say('已保留作者资料说明，请确认仍适用于新主题。','Check the retained author source against this new topic.'):'已替换当前分镜，导出前请核对镜头与出处。')
      }
      if(plan.items)return replace(plan.items)
      const base={...fresh(),author:draft.author,license:draft.license,source:draft.source}
      alignOrigin(base,fresh().source,true)
      offerDuration(suggestions,plan,{
        base,shorten:replace,message,language:()=>$('workLanguage').value,
-       keep:()=>{clearSuggestions();message(say('已保留当前稿。','Current draft kept.'))},
+       keep:()=>{previousLesson=null;clearSuggestions();message(say('已保留当前稿。','Current draft kept.'))},
        play:steps=>{$('dialog').close();play(steps,false,false)}
      })
    }

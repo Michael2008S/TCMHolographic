@@ -1,5 +1,6 @@
 import {frameShot} from './frameShots.js'
-import {confirmedPair,editQuery} from './lessonEdits.js'
+import {lessonContext,localLesson} from './localLesson.js'
+import {editQuery} from './lessonEdits.js'
 import {membershipSubjects,focusQuestion,namedSubjects} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -392,7 +393,8 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
    const wrist=s?.anatomy?.plate?.study==='wrist'&&/^看看这两条线$/.test(raw)
    const query=frame?'只看'+frame.label:wrist?(s.anatomy.closeSide==='R'?'右':'左')+'手腕的两根线':recent&&edit?.query||raw
    const result=buildLesson(query)
-   recent=result.steps.length||result.clarification?{keys:signature(s),rev:revision(),query:confirmedPair(result.steps)||result.reference||query,choices:result.clarification?.choices,frames:result.comparison?result.steps.map(frameShot):null}:null
+   const next=lessonContext(result,query)
+   recent=next?{keys:signature(s),rev:revision(),...next,frames:result.comparison?result.steps.map(frameShot):null}:null
    return query===raw?result:{...result,reference:result.reference||query}
  }
  function buildLesson(raw){
@@ -413,7 +415,7 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
      if(result.selected)focus.selected=result.selected
      return {...resolveLesson(result.reference,s,lang),reference:result.reference}
    }
-   return resolveLesson(text,s,lang)
+   return localLesson(text,s,lang)
  }
  return {run,remember,lesson,mention,heldChoices:()=>heldChoices(capture(),activeLanguage()),clear(){stack.length=0;recent=comparison=options=focus=null}}
 }

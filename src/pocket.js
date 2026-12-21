@@ -1,4 +1,5 @@
-import {stillFor} from './accessibleViews.js'
+import {viewGuide} from './viewGuide.js'
+import {studyView,sceneHash} from './studyViews.js'
 import {reviewPanel} from './pathReview.js'
 import {pathAnchor,anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -308,17 +309,18 @@ export function setupPocket({openStill,chat,showChat,observation,conversation,pl
   if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
   const lesson=prepared?{steps:[]}:conversation.lesson(q)
-  const scene=prepared||(!lesson.reference&&!lesson.clarification&&!lesson.comparison&&intent&&conversation.run(intent))
+  const scene=prepared||(!lesson.still&&!lesson.reference&&!lesson.clarification&&!lesson.comparison&&intent&&conversation.run(intent))
   frameButtons()
   const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:lesson
   if(reference)q=reference
   if(clarification)return talk(q,clarification.text,{clarification})
   if(review&&!guard(q))return talk(q,review.text,{review,preserve:!!(chosen||reference)})
   if(!scene&&!lecture.length&&!guard(q)){
-    const still=stillFor(q)
+    const {still}=lesson
     if(still){
-      talk(q,'此处可查看原定格与来源，尚无这一帧的专属讲稿。')
-      add(out,'button','打开原定格',()=>{modal.close();openStill(still)})
+      const view=studyView(sceneHash(still))
+      talk(q,lesson.label+' · '+viewGuide(view)+say('此处可查看原定格与来源，尚无这一帧的专属讲稿。','Open this view and its sources. No dedicated script yet.'))
+      add(out,'button',say('打开原定格','Open original view'),()=>{modal.close();openStill(still)})
       return
     }
     if(/^上次看到哪里了[？?]?$/.test(q))return talk(q,'请从首页探索地图打开已保存的位置。自动记录需要自行开启。')

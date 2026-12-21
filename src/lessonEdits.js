@@ -68,6 +68,10 @@ export function editQuery(text,last,choices=[]){
  if(seconds&&+seconds>=20&&+seconds<=180&&request){
    return {query:'用'+seconds+'秒讲解'+request.subject}
  }
- if(/^换成[吸呼]气末$/.test(q)&&last.match(/[吸呼]气末/g)?.length===1)
-   return {query:last.replace(/[吸呼]气末/,q.slice(2))}
+ const next=/^(?:换成|换到|改为)([吸呼]气末|充盈|射血|等容)$/.exec(q)?.[1]
+ const stages=/[吸呼]气末|充盈|射血|等容/g
+ if(next&&last.match(stages)?.length===1)return {query:last.replace(stages,next)}
+ const side=/^换(?:到|成)(左|右)(?:边|侧)$/.exec(q)?.[1]
+ if(side&&request&&/^[左右](?:手?腕|肺[上下]叶)/.test(request.subject))
+   return {query:'用'+request.total+'秒讲解'+side+request.subject.slice(1)}
 }
