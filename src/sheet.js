@@ -4,10 +4,18 @@ export function setupSheet(){
  const wide=matchMedia('(orientation: landscape) and (min-width: 560px) and (max-height: 490px)')
  const enabled=()=>touch.matches&&!wide.matches&&!body.matches('.home,.focusViewer,.teaching')
  let drag,level=1
- const stops=()=>[48,Math.max(135,innerHeight-document.getElementById('viewer').getBoundingClientRect().bottom),innerHeight*.81]
+ const viewer=document.getElementById('viewer')
+ function place(){
+  const free=innerHeight-viewer.getBoundingClientRect().bottom
+  const height=[48,Math.max(135,free),innerHeight*.81][level]
+  panel.style.setProperty('--sheet',height+'px')
+  // An expanded sheet deliberately covers the model. At the other stops
+  // keep its controls above the occupied part of the viewer.
+  if(level!==2)viewer.style.setProperty('--sheet-cover',Math.max(0,height-free)+'px')
+ }
  function snap(i){
   level=i
-  panel.style.setProperty('--sheet',stops()[i]+'px')
+  place()
   panel.dataset.level=String(i)
   grip.firstElementChild.textContent=['展开知识','上拉查看知识','下拉查看人体'][i]
   grip.setAttribute('aria-expanded',String(i>0))
@@ -16,13 +24,15 @@ export function setupSheet(){
  function sync(){
   body.classList.toggle('hasSheet',enabled())
   if(enabled())snap(1)
+  else viewer.style.removeProperty('--sheet-cover')
  }
- // The AI dialogue changes the portrait viewer's height without changing
- // the window. Keep the middle stop beneath the model after it closes.
+ // The AI dialogue can resize the viewer. A late install button can also
+ // wrap the header and move the viewer without changing its dimensions.
  const resize=new ResizeObserver(()=>{
-   if(enabled()&&level===1&&!drag)panel.style.setProperty('--sheet',stops()[level]+'px')
+   if(enabled()&&level!==2&&!drag)place()
  })
- resize.observe(document.getElementById('viewer'))
+ resize.observe(viewer)
+ resize.observe(document.querySelector('body > header'))
  const watch=new MutationObserver(()=>{if(enabled()!==body.classList.contains('hasSheet'))sync()})
  watch.observe(body,{attributes:true,attributeFilter:['class']})
  touch.addEventListener('change',sync)
@@ -36,7 +46,7 @@ export function setupSheet(){
  }
  grip.onpointermove=e=>{
   if(!drag)return
-  const h=Math.min(stops()[2],Math.max(48,drag.h+drag.y-e.clientY))
+  const h=Math.min(innerHeight*.81,Math.max(48,drag.h+drag.y-e.clientY))
   panel.style.setProperty('--sheet',h+'px')
  }
  grip.onpointerup=e=>{

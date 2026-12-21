@@ -11,10 +11,11 @@ for(const width of [390,320])await preview(async({p,tap,wait,shot})=>{
    else{await tap('#layerBtn');await tap('#shareLayer')}
    return new URL(await p.inputValue('#sceneURL')).hash
  }
- const hit=()=>p.locator('#studyCompareBar button').evaluateAll(bs=>bs.every(b=>{
-   const r=b.getBoundingClientRect()
-   return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=43&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
- }))
+ const hit=(bar='#studyCompareBar')=>p.locator(bar+' button:visible').evaluateAll((bs,min)=>bs.length>=4&&bs.every(b=>{
+   const r=b.getBoundingClientRect(),x=r.left+r.width/2
+   return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&r.height>=min&&
+     [r.top+4,r.top+r.height/2,r.bottom-4].every(y=>b.contains(document.elementFromPoint(x,y)))
+ }),bar==='#studyQuick'?41:44)
  const stem='#scene/1/study/cage/L/0/0~hold.'
  await open(stem+'inhale')
  assert.equal(await share(),stem+'inhale')
@@ -28,6 +29,21 @@ for(const width of [390,320])await preview(async({p,tap,wait,shot})=>{
  await tap('#compareOptions [data-view="1"]')
  await wait(550)
  assert(await hit())
+ if(width===320){
+   // Install UI can wrap the header after the initial sheet layout.
+   const top=await p.locator('#viewer').evaluate(el=>el.getBoundingClientRect().top)
+   await p.locator('body > header').evaluate(el=>el.style.height=el.offsetHeight+44+'px')
+   await wait(460)
+   assert((await p.locator('#viewer').evaluate(el=>el.getBoundingClientRect().top))>top+38)
+   assert(await hit())
+   await p.locator('body > header').evaluate(el=>el.style.removeProperty('height'))
+   await p.setViewportSize({width:667,height:320})
+   await wait(650)
+   assert(await hit())
+   await p.setViewportSize({width,height:568})
+   await wait(650)
+   assert(await hit())
+ }
  assert.match(await p.innerText('#compareBack'),/2 \/ 2.*呼气末/)
  assert.equal(await share(),stem+'exhale')
  await tap('#closeShare')
@@ -50,4 +66,12 @@ for(const width of [390,320])await preview(async({p,tap,wait,shot})=>{
  await tap('#closeShare')
  await tap('#compareEnd')
  assert(!await p.isVisible('#studyCompareBar'))
+ if(width===320){
+   await p.locator('body > header').evaluate(el=>el.style.height=el.offsetHeight+44+'px')
+   await wait(440)
+   assert(await hit('#studyQuick'))
+   await p.locator('body > header').evaluate(el=>el.style.removeProperty('height'))
+   await wait(430)
+   assert(await hit('#studyQuick'))
+ }
 },{viewport:{width,height:width===320?568:720}})
