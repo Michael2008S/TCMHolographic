@@ -9,7 +9,30 @@ import {detailFor} from './detailShots.js'
 import {nodes} from './graph.js'
 import {topics} from './observationTopics.js'
 
-// Never probe the destination. Select a compatible target explicitly.
+import receipt from '../data/public-receiver.json' with {type:'json'}
+
+// Use an offline receipt for the fixed public destination. Never send a probe.
+export function publicReceiver(href='',version='',record=receipt){
+ const same=href.split(/[?#]/)[0]===publicAtlas
+ const value=same?version:record?.url===publicAtlas?record.version:null
+ const parts=/^(\d+)\.(\d+)\.(\d+)(?:-preview\.\d+)?$/.exec(value)
+ if(!parts)return null
+ const [,major,minor,patch]=parts.map(Number)
+ return {major,minor,patch,source:same?'本站版本':'公开站记录',version:value}
+}
+export function recommendedChoice(targets,receiver=publicReceiver()){
+ if(!receiver)return 'exact'
+ const {major,minor,patch}=receiver
+ const supports=minimum=>{
+   const [a,b,c=0]=minimum.split('.').map(Number)
+   return major>a||major===a&&(minor>b||minor===b&&patch>=c)
+ }
+ const missing=targets.filter(t=>!supports(t.minimum)&&t.extended)
+ if(!missing.length)return 'exact'
+ if(supports('4.0')&&missing.every(t=>t.hasV40))return 'v40'
+ if(supports('3.8')&&missing.every(t=>t.frame))return 'v38'
+ return 'legacy'
+}
 export function receiverPolicy(href='',choice=''){
  const local=shareBase(href)
  const here=choice==='here'&&local!==publicAtlas
@@ -103,5 +126,5 @@ export function shareTarget(hash,policy=receiverPolicy()){
    else if((scene.symbol==='qi'||motion?.frame.group==='qi')&&policy.compat)caption='仅打开肺气宣发示意'
    else caption='仅打开'+(dest.kind==='net'?'关系图 · ':'')+dest.label
  }
- return {url:policy.base+target,original:hash,reduced,hasV40:!!v40,caption:caption+(withoutFrame?' · 无定格':''),extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame||motion?.frame.id}
+ return {minimum,url:policy.base+target,original:hash,reduced,hasV40:!!v40,caption:caption+(withoutFrame?' · 无定格':''),extended:!!(backup||scene.frame),withoutFrame,frame:scene.frame||motion?.frame.id}
 }

@@ -18,6 +18,8 @@ await preview(async({p,tap,wait,ask,shot})=>{
  await tap('#projectStop')
  await find('右側腕後兩條線')
  await tap('#shareScene')
+ assert.equal(await p.inputValue('#shareReceiver'),'v40')
+ await p.selectOption('#shareReceiver','exact')
  assert.match(await p.inputValue('#sceneURL'),/shot\/fork\/LU\.hands\/R\/840$/)
  await tap('#closeShare')
  await tap('#projectStop')

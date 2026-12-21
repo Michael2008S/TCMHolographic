@@ -3,7 +3,7 @@ import {creatorChoice} from './creatorClip.js'
 import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
 import {describeShare,parseScene,readSharedText} from './shareLink.js'
-import {receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
+import {publicReceiver,recommendedChoice,receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
 import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
@@ -11,7 +11,8 @@ const $=id=>document.getElementById(id)
 export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
- let item,target
+ const destination=publicReceiver(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
+ let item,target,recommendation
  const policy=()=>receiverPolicy(location.href,receiver.value)
  const relations=setupRelationExport(policy)
  const media=setupMedia({lens,series,getItem:()=>item,getTarget:()=>target,policy})
@@ -31,7 +32,9 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    const scope=$('shareScope')
    scope.dataset.limited=String(target.reduced)
    scope.setAttribute('role','status')
-   scope.textContent='对方将看到'+(target.reduced?'简化画面，'+target.caption:item.label+'。'+target.caption)+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
+   const note=receiver.value==='here'?'':!destination?'公开站版本未知，请先确认接收版本。':
+     destination.source+' '+destination.version+' · '+(receiver.value===recommendation?'推荐选项。':'已手选。')
+   scope.textContent=note+'对方将看到'+(target.reduced?'简化画面，'+target.caption:item.label+'。'+target.caption)+'。'+(receiver.value==='here'?'包含本站地址与路径，确认对方可访问后再分享。':
      target.reduced&&target.hasV40&&!target.withoutFrame?'同版图谱可用完整编号重新打开。':
      target.withoutFrame?'不保留定格。对方使用同版时可选完整场景。':
      target.frame?'请用同版图谱打开或粘贴。公开站版本较旧时，请选择兼容入口。':
@@ -59,7 +62,10 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose}){
    if(item){
      const full=shareTarget(item.hash)
      const extended=full.extended||!$('seriesOptions').hidden
-     $('localHostChoice').hidden=!receiverOptions(receiver,extended,!!full.frame,full.hasV40||seriesList?.some(shot=>shareTarget(shot.hash).hasV40))
+     const targets=[full,...(seriesList||[]).map(shot=>shareTarget(shot.hash))]
+     $('localHostChoice').hidden=!receiverOptions(receiver,extended,targets.some(t=>t.frame),targets.some(t=>t.hasV40))
+     recommendation=recommendedChoice(targets,destination)
+     receiver.value=recommendation
      original.querySelector('summary').textContent=item.linkOnly?'查看完整场景编号':'保留原镜头与进度'
      original.querySelector('p').textContent='在同版图谱的「分享 → 在本机打开收到的场景链接」粘贴编号。'+(item.linkOnly?'':'也可保存离线知识卡。')
      $('shareHelp').textContent=item.linkOnly?'仅分享目录条目和公开选择，可先核对链接标题。':item.simplified?'此链接保留当前公开部位或单个镜头，省略个人编排、自定义图层与拆解状态。':'接收者可以自由转动。漫游默认暂停和静音，镜头按对方的屏幕取景。'
