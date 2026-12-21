@@ -3,13 +3,11 @@ import {readFile,stat} from 'node:fs/promises'
 import {parsePack,limit,validatePack} from '../src/extensionPacks.js'
 import {checkReport,checks} from '../src/packReview.js'
 import samples from '../data/addon-samples.json' with {type:'json'}
-import pkg from '../package.json' with {type:'json'}
+import {atlasFamilies} from '../src/releaseFamilies.js'
 
 // Only established releases and the local build are valid targets.
 // Patch releases inherit the catalogue of their minor release.
-const minor=Number(pkg.version.split('.')[1])
-const versions=new Set([...Array.from({length:10},(_,i)=>'3.'+i),'3.8.1',
- ...Array.from({length:minor+1},(_,i)=>'4.'+i),'4.0.1','4.2.1','4.4.1','4.6.1','4.8.1','4.10.1'])
+const versions=new Set([...Array.from({length:10},(_,i)=>'3.'+i),'3.8.1',...atlasFamilies])
 const files=process.argv.slice(2)
 try{
  const target=files[0]?.startsWith('--target=')?files.shift().slice(9):null

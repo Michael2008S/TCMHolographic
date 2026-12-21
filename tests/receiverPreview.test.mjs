@@ -33,3 +33,14 @@ test('同一公开编号按接收版本区分单点定位、关系图、播放�
    assert(receiverFeatures(sent,'4.7.0',true).compose)
  }
 })
+
+import {atlasFamilies,localMinor,familyVersion} from '../src/releaseFamilies.js'
+import {receivers} from './compatCatalog.mjs'
+import pkg from '../package.json' with {type:'json'}
+test('已验证的 4.x 版及本机版本共享目录，未来关系课程仍需确认',()=>{
+ const expected=[...receivers.map(([version])=>version).filter(v=>v.startsWith('4.')),pkg.version]
+ assert.deepEqual(atlasFamilies.map(familyVersion),expected.map(v=>v.split('-')[0]))
+ const full=target('LU7','LU9')
+ for(const v of expected.filter(v=>Number(v.split('.')[1])>=6))assert.equal(receiverFeatures(full,v).level,'course',v)
+ assert.equal(receiverFeatures(full,'4.'+(localMinor+1)+'.0').level,'unknown')
+})

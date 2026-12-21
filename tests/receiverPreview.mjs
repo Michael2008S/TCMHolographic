@@ -21,7 +21,7 @@ for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
  assert.equal(await level('predictedFeatures'),'course')
  assert.match(await p.innerText('#predictedFeatures'),/用整段创作/)
  await wait(360);await shot('same-link-'+(same?'current':'recorded'))
- for(const [version,expected] of [['4.0.0','graph'],['4.4.0','graph'],['4.6.0','course'],['','unknown']]){
+ for(const [version,expected] of [['4.0.0','graph'],['4.4.0','graph'],['4.6.0','course'],['4.12.0','course'],['4.12.1','course'],['4.13.0','course'],['','unknown']]){
    await p.selectOption('#receiverVersion',version)
    assert.equal(await level('predictedFeatures'),expected)
    assert.equal(await p.inputValue('#sceneURL'),url)
