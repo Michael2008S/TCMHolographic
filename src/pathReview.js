@@ -8,7 +8,7 @@ import {endpointPlace,routeName} from './networkPaths.js'
 export function pathReview(request,state){
  if(!request||request.specific)return
  const via=request.subject.match(/^从(.+?)到(.+?)(?:的)?(?:关系链|关联路径|两步对读)$/)
- if(!request.linked&&!via)return
+ if(!request.linked&&!via&&request.subject!==request.text)return
  const parts=via?via.slice(1):relationTokens(request.text)
  const current=pathAnchor(state?.path)
  // Resolve pronouns in the conversation first. The visible marker can be

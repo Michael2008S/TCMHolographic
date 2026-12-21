@@ -1,4 +1,6 @@
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
+import {guard} from './chatKnowledge.js'
+import {reviewPanel} from './pathReview.js'
 import {resolveLesson} from './lecture.js'
 import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
@@ -35,7 +37,7 @@ export function playPack(pack,play){
  const notes=pack.data.scenes.map(s=>s.note||'')
  play(storySteps(pack),false,false,{author:pack.author,notes})
 }
-export function setupCreator({dialog,play,extensions}){
+export function setupCreator({dialog,play,extensions,openConcept,explore}){
  let draft
  function launch(item,hash,structureOnly=false){
    const choice=creatorChoice(hash)
@@ -211,7 +213,14 @@ export function setupCreator({dialog,play,extensions}){
    function generate(text){
      clearSuggestions()
      const local=sceneWords(text)?.cn||text
-     const {steps,clarification}=resolveLesson(local,undefined,activeLanguage())
+     const {steps,clarification,review}=resolveLesson(local,undefined,activeLanguage())
+     if(review&&!guard(text)){
+       const leave=fn=>(...args)=>{$('dialog').close();fn(...args)}
+       suggestions.append(reviewPanel(review,leave(openConcept),leave(explore)))
+       suggestions.hidden=false
+       message(review.text)
+       return
+     }
      if(clarification){
        for(const {label,query} of clarification.choices){
          button(suggestions,label,'choose',guarded(()=>generate(query)))

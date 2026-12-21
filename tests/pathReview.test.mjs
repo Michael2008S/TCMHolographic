@@ -25,3 +25,14 @@ test('已找到路径但没有整段课时只返回已有证据，方向、编�
    assert(!resolveLesson('讲解'+query+'的关系').review,query)
  }
 })
+
+test('只说两个穴名、两个编号或反向询问时，保持查阅顺序并禁止误编为课程',()=>{
+ for(const [q,a,b] of [['右侧列缺与鱼际','LU7','LU10'],['右侧LU7 LU10','LU7','LU10'],['讲解右侧鱼际和列缺','LU10','LU7']]){
+   const {review,steps}=resolveLesson(q)
+   assert.deepEqual([review?.id,review?.end,review?.anchor.side],[a,b,'R'])
+   assert.deepEqual(review.list,pathBetween(a,b))
+   assert.deepEqual(steps,[])
+   assert.deepEqual(storyboard(q),[])
+ }
+ for(const q of ['右侧列缺与左侧鱼际','我的列缺和鱼际怎么治','讲解列缺和鱼际的路线','列缺与鱼际与经渠','讲解鱼际与列缺的相克关系'])assert(!resolveLesson(q).review,q)
+})

@@ -1,5 +1,6 @@
 import {pointCodeQuery} from './navigation.js'
 export {pointCodeQuery}
+import {lessonRequest} from './lessonLanguage.js'
 import {normalize} from './knowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {anchorOf} from './graphSide.js'
@@ -25,7 +26,9 @@ export function finderPair(raw,section){
  if(/^(?:非相邻对读|同经非相邻对读|non-adjacent points)$/i.test(simplifiedCommand(raw.trim()))){
    return {matches:spacedExamples().flatMap(parts=>pairResult(parts.map(normalize),section).matches||[])}
  }
- const parts=tokens(pointCodeQuery(raw))
+ const clean=pointCodeQuery(raw)
+ const request=lessonRequest(clean)
+ const parts=tokens(clean)||request&&!request.specific&&(request.linked||request.text===request.subject)&&tokens(request.text)
  if(!parts)return
  return pairResult(parts,section)
 }
@@ -47,6 +50,6 @@ function pairResult(parts,section){
    return (place?place+' · ':'')+label
  }).join(' ↔ ')
  const title=routeName({from:id,to:end,side})
- const detail=(lesson?.kind==='spaced'?'非相邻对读':'关系路径')+' · '+path.length+' 条依据'+(course?' · 可讲解或制卡':' · 逐条查阅')
+ const detail=(lesson?.kind==='spaced'?'非相邻对读':'关系路径')+' · '+path.length+' 条依据'+(course?' · 可讲解或制卡':' · 逐条查阅 '+path.map(e=>e.id).join('、'))
  return {matches:[{rank:-1,kind:'network',section:group,key:id,end,side,title,detail,english,course,via:path.map(e=>e.id)}]}
 }

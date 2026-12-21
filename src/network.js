@@ -129,6 +129,26 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(noGL)message='设备未能启用三维网络，已切换二维。'+message
    const ends=branch?'<div class="netActions netEnds">'+[branch.from,branch.to].map(id=>'<button data-pick="'+id+'">'+nodes.get(id).name+' ↗</button>').join('')+'</div>':''
    $('netDetail').innerHTML=(message?'<p>'+message+'</p>':'')+ends+(branch?graphEvidence([branch]):'')
+   if(end&&!course&&model.path.length){
+     const sources=document.createElement('div')
+     sources.className='netActions'
+     sources.id='netSources'
+     sources.setAttribute('role','group')
+     sources.setAttribute('aria-label',say(language,'路径依据','Path references'))
+     for(const e of model.path){
+       const b=document.createElement('button')
+       b.textContent=say(language,'查阅 ','Source ')+e.id
+       b.dataset.sourceId=e.id
+       b.setAttribute('aria-pressed',String(branch===e))
+       b.onclick=()=>{
+         choose({edge:e.id})
+         $('netDetail').querySelector('article')?.scrollIntoView({block:'nearest'})
+         $('netSources').querySelector('[data-source-id="'+e.id+'"]').focus({preventScroll:true})
+       }
+       sources.append(b)
+     }
+     $('netSelection').append(sources)
+   }
    if(course){
      const panel=readingPanel(course,language,value=>{
        language=value
@@ -139,7 +159,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    }
    $('netList').hidden=unavailable
    $('netList').innerHTML='<div class="netListHead">'+(end?model.path.length===model.links.length?'路径依据':'路径与关联经脉':'本组关系')+' · 点关系查依据</div>'+
-     model.links.map(({edge:e,level})=>'<div class="netRow level'+level+'"><button data-pick="'+e.from+'">'+nodes.get(e.from).name+'</button><button data-relation="'+e.id+'" aria-pressed="'+(e.id===focus.edge)+'">'+e.relation+' →</button><button data-pick="'+e.to+'">'+nodes.get(e.to).name+'</button></div>').join('')+
+     model.links.map(({edge:e,level})=>'<div class="netRow level'+level+'"><button data-pick="'+e.from+'">'+nodes.get(e.from).name+'</button><button data-relation="'+e.id+'" aria-pressed="'+(e.id===focus.edge)+'">'+(end&&!course?e.id+' · ':'')+e.relation+' →</button><button data-pick="'+e.to+'">'+nodes.get(e.to).name+'</button></div>').join('')+
      '<p>箭头按资料原意显示。颜色区分概念类别，距离不表示关联强弱。第二层每支最多列两条。内容待审。</p>'
    $('netPane').scrollTop=0
  }

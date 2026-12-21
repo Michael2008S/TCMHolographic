@@ -175,8 +175,8 @@ export function resolveLesson(raw,state,lang='zh-CN'){
  if(!request){
    // A short direct question may need the same disambiguation. Keep normal
    // graph lookups and navigation intact unless it is an ambiguous relation.
-   const simple=typeof raw==='string'&&raw.length<=60&&/(关系|关联|联系)/.test(raw)&&lessonRequest('讲解'+spoken(raw))
-   const clarification=simple?clarify(simple,state):undefined
+   const simple=typeof raw==='string'&&raw.length<=60&&/[和与及跟到→关系联]/.test(raw)&&lessonRequest('讲解'+spoken(raw))
+   const clarification=simple&&/(关系|关联|联系)/.test(raw)?clarify(simple,state):undefined
    const review=!clarification&&simple&&pathReview(simple,state)
    return {steps:[],clarification,...(review?{review}:{})}
  }
