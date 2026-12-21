@@ -1,6 +1,8 @@
 # 观络 GuanLuo · 观察中医的文化脉络
 
-开源软件 · 本地优先 · 无需账号 · **4.12.0-preview.1**
+开源软件 · 本地优先 · 无需账号 · **4.12.1-preview.1**
+
+查看[本轮功能、修复与验收记录](docs/reading-roadmap.md)。
 
 在源码目录执行 `npm ci` 和 `npm start`，用终端提示的地址打开。也可执行 `npm run build` 后用浏览器打开 `dist/index.html`，离线体验内置图谱。
 

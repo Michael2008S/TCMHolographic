@@ -1,3 +1,4 @@
+import {withDraftLock} from './draftStorage.js'
 import {downloadText} from './storySheet.js'
 import {makerText as say} from './creatorLanguages.js'
 import {worksKey,checkedWorks,collection,inventory,displayedWorks,exportWorks,archiveLimit,planRestore,applyRestore} from './workArchive.js'
@@ -6,7 +7,7 @@ export function worksPanel(host,handlers){
  const add=(parent,tag,text='',click)=>{
    const el=document.createElement(tag)
    el.textContent=text
-   if(click)el.onclick=()=>{try{click()}catch(e){status.textContent=e.message}}
+   if(click)el.onclick=async()=>{try{await click()}catch(e){status.textContent=e.message}}
    parent.append(el)
    return el
  }
@@ -52,15 +53,21 @@ export function worksPanel(host,handlers){
          'Add '+added+' copies ('+conflicts+' same name), '+views+' comparisons and '+Number(addDraft)+' draft. Skip '+skipped+' duplicates. Copies after merge '+next.rows.length+'/96.')
        const keep=saveConflict?say('保留本机草稿，导入的草稿另作副本。','Your draft stays. The imported draft becomes a copy.'):''
        if(!confirm(summary+keep+say('确认导入？',' Import now?')))return
-       applyRestore(localStorage,before,next)
-       previous=before;after=next;draw()
-       status.textContent=summary+keep
+       await withDraftLock(()=>{
+         if(!file.isConnected)return
+         applyRestore(localStorage,before,next)
+         previous=before;after=next;draw()
+         status.textContent=summary+keep+(addDraft?handlers.restored():'')
+       })
      }catch(e){status.textContent=say('未导入。','Import failed. ')+e.message}
    }
-   if(previous)add(backup,'button',say('撤回本次导入','Undo import'),()=>{
+   if(previous)add(backup,'button',say('撤回本次导入','Undo import'),()=>withDraftLock(()=>{
+     if(!previous||!host.isConnected)return
      applyRestore(localStorage,after,previous)
+     if(!previous.draft&&after.draft)handlers.removed()
      previous=null;draw()
-   })
+     status.textContent=say('已撤回导入，编辑区保留。','Import undone. The open editor is unchanged.')
+   }))
  }
  function write(rows){
    localStorage.setItem(worksKey,JSON.stringify(checkedWorks(rows)))
@@ -86,14 +93,14 @@ export function worksPanel(host,handlers){
        else rows[index].name=next
        persist(rows)
      }
-     add(list,'button',say('另存当前讲解','Save a copy of this tour'),()=>save(handlers.current(),handlers.current().title))
+     add(list,'button',say('另存当前讲解','Save a copy of this tour'),()=>save(handlers.current(),handlers.current().title)).id='workCopy'
      const items=displayedWorks(state)
      controls()
      for(const [i,{name,item}] of items.entries()){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')
        add(row,'p',(item.kind?say('讲解 · ','Tour · '):say('对照 · ','Comparison · '))+name)
-       add(row,'button',say('打开','Open'),()=>item.kind?handlers.story(structuredClone(item)):handlers.deck(item))
+       add(row,'button',say('打开','Open'),()=>item===state.draft?handlers.openDraft():item.kind?handlers.story(structuredClone(item)):handlers.deck(item))
        add(row,'button',i<rows.length?say('重命名','Rename'):say('命名副本','Save a copy'),()=>save(item,name,i<rows.length?i:null))
        if(i<rows.length)add(row,'button',say('移除副本','Remove copy'),()=>{
          if(confirm(say('移除这份命名副本？','Remove this named copy?')))persist(rows.filter((_,j)=>j!==i))

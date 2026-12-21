@@ -15,10 +15,11 @@ import {activeLanguage} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
 import {storyboard,displayShot} from './storyboard.js'
 import {renderShots} from './shotEvidence.js'
-import {licenses,validatePack,parsePack,fromStep,storySteps} from './extensionPacks.js'
+import {licenses,validatePack,fromStep,storySteps} from './extensionPacks.js'
 import {storySheet,downloadText} from './storySheet.js'
 const $=id=>document.getElementById(id)
 import {draftKey} from './workArchive.js'
+import {draftStorage} from './draftStorage.js'
 const slug=()=>'tour-'+Date.now().toString(36)
 const fresh=()=>({
  format:'guanluo-pack',api:1,requires:'3.0',kind:'story',id:slug(),version:'1.0.0',
@@ -45,7 +46,8 @@ export function playPack(pack,play){
 }
 export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
- let draft,history
+ const saved=draftStorage()
+ let draft,history,clean
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial){
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
    const choice=creatorChoice(hash)
@@ -55,7 +57,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      draft=JSON.parse(JSON.stringify(item))
      draft.id=slug()
    }
-   draft??=fresh()
+   if(!draft){draft=fresh();clean=JSON.stringify(draft)}
    if(item||!history)history=draftHistory(draft)
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="openViews">对照创作</button><button id="goExtensions">扩展管理</button></div>
@@ -73,6 +75,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
     <p>选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。</p>
     <div class="makerRow"><input id="workPrompt" autocomplete="off" aria-label="编排提示" placeholder="用一分钟讲解心脏" maxlength="120"><button id="workGenerate">生成初稿</button></div>
     <div id="workStatus" role="status"></div>
+    <div id="workConflict" class="makerTools" hidden></div>
     <div id="workOptions" class="makerTools" hidden></div>
     <div id="workFields">
      <label>作品名称<input id="workTitle" maxlength="50" required></label><label>编排署名<input id="workAuthor" maxlength="70" required></label>
@@ -116,8 +119,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      box.textContent=makerStatus(text);box.classList.toggle('makerError',alert)
      if(text)box.scrollIntoView({block:'nearest'})
    }
-   const guarded=fn=>()=>{
-     try{fn()}catch(e){message(e.message,true)}
+   const guarded=fn=>async()=>{
+     try{await fn()}catch(e){message(e.message,true)}
    }
    const all=new Map(creatorIndex().map(row=>[row.key,row.step]))
    const select=$('workSelect')
@@ -315,22 +318,49 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      $('dialog').close()
      playPack(draft,play)
    })
-   $('workSave').onclick=guarded(()=>{
-     localStorage.setItem(draftKey,JSON.stringify(validatePack(draft)))
+   const conflict=$('workConflict')
+   function openDraft(){
+     draft=saved.open(localStorage)
+     clean=JSON.stringify(draft)
+     conflict.hidden=true
+     load()
+     message('已打开本机草稿。')
+   }
+   function offerRecovery(){
+     conflict.replaceChildren()
+     conflict.hidden=false
+     button(conflict,say('另存当前讲解','Save a copy'),'copy',()=>{
+       $('workShelf').open=true
+       refreshShelf()
+       $('workCopy')?.click()
+       $('workShelf').scrollIntoView({block:'start'})
+     })
+     if(localStorage.getItem(draftKey)!==null){
+       button(conflict,say('打开最新草稿','Open latest draft'),'load',guarded(openDraft))
+     }else button(conflict,say('新建草稿','Save as new draft'),'create',guarded(()=>{
+       if(confirm(say('将当前编辑保存为新草稿？','Save the current edit as a new draft?')))return persist(false,true)
+     }))
+   }
+   async function persist(remove,create=false){
+     if(owner.hasAttribute('aria-busy'))return
+     owner.setAttribute('aria-busy','true')
+     try{
+       if(remove){
+         saved.verify(localStorage)
+         if(!confirm(say('删除本机保存的草稿？当前编辑画面会保留。','Delete the saved draft? The open editor will stay unchanged.')))return
+       }
+       clean=await saved.write(localStorage,remove?null:draft,create)
+     }catch(e){
+       try{saved.verify(localStorage)}catch{offerRecovery()}
+       throw e
+     }finally{owner.removeAttribute('aria-busy')}
+     conflict.hidden=true
      refreshShelf()
-     message('已保存一份本机草稿。')
-   })
-   $('workLoad').onclick=guarded(()=>{
-     const raw=localStorage.getItem(draftKey)
-     if(!raw)throw Error('尚无本机草稿。')
-     const pack=parsePack(raw)
-     if(pack.kind!=='story')throw Error('草稿类型不符。')
-     draft=pack;load();message('已打开本机草稿。')
-   })
-   $('workDiscard').onclick=guarded(()=>{
-     if(!confirm(say('删除本机保存的草稿？当前编辑画面会保留。','Delete the saved draft? The open editor will stay unchanged.')))return
-     localStorage.removeItem(draftKey);refreshShelf();message('已删除本机草稿。')
-   })
+     message(remove?'已删除本机草稿。':'已保存一份本机草稿。')
+   }
+   $('workSave').onclick=guarded(()=>persist(false))
+   $('workLoad').onclick=guarded(openDraft)
+   $('workDiscard').onclick=guarded(()=>persist(true))
    function publish(sheet){
      validatePack(draft)
      if(!$('workConsent').checked)throw Error('请先确认编排的分发许可。')
@@ -346,12 +376,27 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    $('openViews').textContent=say('对照创作','Compare views')
    $('openViews').onclick=()=>{$('dialog').close();openViews()}
    const refreshShelf=worksPanel($('workShelf'),{
-     current:()=>validatePack(draft),
+     current:()=>validatePack(draft),openDraft,
+     restored(){
+       if(clean===JSON.stringify(draft)){
+         openDraft()
+         return say('已打开恢复的草稿。','Restored draft opened.')
+       }
+       offerRecovery()
+       const note=say('草稿已恢复。当前编辑保留，可另存后打开最新草稿。','Draft restored. Save a copy of your current edits before opening it.')
+       message(note)
+       return note
+     },
+     removed(){saved.removed();clean=null;conflict.hidden=true},
      story:item=>{draft=item;load();$('workShelf').open=false;message('已打开副本，可撤销。')},
      deck:item=>{$('dialog').close();openViews(item)}
    })
    trials($('trialPanel'))
    labels();filter();load()
+   try{saved.verify(localStorage)}catch(e){
+     message(e.message,true)
+     try{offerRecovery()}catch{conflict.hidden=true}
+   }
    const owner=$('creatorPage')
    let language=activeLanguage()
    function refresh(){

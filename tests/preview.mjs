@@ -5,12 +5,17 @@ import assert from 'node:assert/strict'
 export async function preview(run,{phone=true,init,setup,url=process.env.PREVIEW_URL,viewport,offline=!url}={}){
  await mkdir('.work/next',{recursive:true})
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']})
- const p=await browser.newPage({...(phone?devices[process.env.DEVICE||'iPhone 13']:{viewport:{width:1440,height:900}}),...(viewport?{viewport}:{}),deviceScaleFactor:1,offline})
+ const context=await browser.newContext({...(phone?devices[process.env.DEVICE||'iPhone 13']:{viewport:{width:1440,height:900}}),...(viewport?{viewport}:{}),deviceScaleFactor:1,offline})
+ const p=await context.newPage()
  const errors=[]
  p.setDefaultTimeout(16000)
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  p.on('console',m=>{if(m.type()==='error'&&/Shader|WebGL|Uncaught/.test(m.text())){errors.push(m.text());console.log(m.text().slice(0,400))}})
- const tap=s=>phone?p.tap(s):p.click(s),wait=ms=>p.waitForTimeout(ms)
+ const tap=async s=>{
+   if(phone)await p.tap(s)
+   else await p.click(s)
+   if(s==='#workSave'||s==='#workDiscard')await p.waitForSelector('#creatorPage[aria-busy]',{state:'detached'})
+ },wait=ms=>p.waitForTimeout(ms)
  const shot=name=>p.screenshot({path:'.work/next/'+name+'.png'})
  try{
    // These previews exercise offline behavior, including against a local URL.
