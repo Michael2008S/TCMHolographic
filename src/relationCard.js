@@ -13,10 +13,10 @@ const word=(cn,en)=>translated(lang=>say(lang,cn,en))
 
 // Decode a public graph URL and resolve it again against the built-in graph.
 // Don't export the network inspector, its history, free text or personal data.
-export function cardPath(hash){
+export function cardPath(hash,resolveTrial){
  const s=parseScene(hash)
  if(s?.kind!=='net'||!s.end||'#scene/1/'+publicPart({...s,kind:'network'})!==hash)return
- const path=readingPath(s.root,s.end)
+ const path=readingPath(s.root,s.end)||resolveTrial?.(s.root,s.end)
  if(!path||path.edges.some(e=>!edgeReading(e,'zh-CN')))return
  return path
 }
@@ -64,14 +64,17 @@ function addresses(hash,policy,make){
  return '<p>'+word('旧版网络会混用侧别，请分别打开起点和终点。','Older graphs use one side for both stops. Open each stop separately.')+'</p>'+
    (target.reduced?entries.join('')+'<p>'+network+'</p><code>'+escape(hash)+'</code>':address(url,network,make)+entries.join(''))
 }
-export function relationCard(hash,lang,policy,make=makeQr){
- const path=cardPath(hash)
+export function relationCard(hash,lang,policy,make=makeQr,resolveTrial){
+ const path=cardPath(hash,resolveTrial)
  if(!path)throw Error('此路径没有收录逐条讲稿。')
  if(!languages.includes(lang))lang='zh-CN'
  const {side}=parseScene(hash)
  const title=l=>[path.from,path.to].map(id=>endpointText(path,id,side,l)).join('  /  ')
  const note=path.pair?translated(l=>comparisonNote(path,l)):''
  const minimum=path.kind==='spaced'?'4.6':'4.4'
+ const brand=path.trial?word('观络　/　本机试读 · 未公开','Guanluo  /  Local trial · Unpublished'):word('观络　/　关系卡','Guanluo  /  Links')
+ const destination=path.trial?word('链接只打开原关系图或对应位置，不能开启试读。','Links open only the original graph or location. The trial is not available by link.'):
+   note?word('在图谱中讲解这两点需要 '+minimum+' 或更新版。','The two-point lesson in the atlas requires '+minimum+' or later.'):''
  const options=readingLanguages.map(([id,name])=>'<option value="'+id+'"'+(lang===id?' selected':'')+'>'+name+'</option>').join('')
  const menu=path.edges.map((e,i)=>'<button data-go="'+i+'">'+escape(e.id)+'</button>').join('')
  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">
@@ -79,7 +82,7 @@ export function relationCard(hash,lang,policy,make=makeQr){
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
  <title>${escape(title(lang))} · 观络</title><style>${cardStyle}</style></head>
  <body><main>
-  <header class="brand"><b>${word('观络　/　关系卡','Guanluo  /  Links')}</b><select class="js" id="language" aria-label="语言 / Language">${options}</select></header>
+  <header class="brand"><b>${brand}</b><select class="js" id="language" aria-label="语言 / Language">${options}</select></header>
   <h1>${translated(title)}</h1>
   <p class="intro">${word('按原文方向读箭头，反向查找时箭头不翻转。','Arrows follow the source, even when the path is read in reverse.')}</p>
   ${note?'<p class="intro">'+note+'</p>':''}
@@ -97,7 +100,7 @@ export function relationCard(hash,lang,policy,make=makeQr){
   <aside>${word('待复核科普 · 关系、位置与译文仅供学习，不用于诊疗。','For learning only. Links, positions and translations are pending review.')}</aside>
   <footer>${addresses(hash,policy,make)}
   <p>${word('此卡可离线阅读。查阅外部资料与在线图谱需联网。','Read this card offline. Sources and the online atlas require a connection.')}</p>
-  ${note?'<p>'+word('在图谱中讲解这两点需要 '+minimum+' 或更新版。','The two-point lesson in the atlas requires '+minimum+' or later.')+'</p>':''}
+  ${destination?'<p>'+destination+'</p>':''}
   </footer>
  </main><script>${cardPlayer}</script></body></html>`
 }

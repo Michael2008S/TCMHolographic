@@ -11,7 +11,7 @@ export function setupRelationExport(policy){
  // Keep the idle atlas free of a blank frame. WebKit otherwise navigates
  // it to about:blank even when the entire share dialog is hidden.
  const view=$('relationTemplate').content.firstElementChild.cloneNode()
- let hash,lang,html
+ let hash,lang,html,resolveTrial
  function reset(){
    view.remove()
    view.removeAttribute('srcdoc')
@@ -20,14 +20,14 @@ export function setupRelationExport(policy){
  }
  function close(){
    box.hidden=true;box.open=false
-   hash=null
+   hash=resolveTrial=null
    reset()
  }
  function refresh(){
    reset()
    if(!hash||!box.open)return
    try{
-     html=relationCard(hash,lang,policy())
+     html=relationCard(hash,lang,policy(),undefined,resolveTrial)
      view.srcdoc=html
      box.append(view)
      save.disabled=false
@@ -42,14 +42,17 @@ export function setupRelationExport(policy){
    // height. A later animation frame can race a tap inside the new document.
    if(box.open&&hash)box.scrollIntoView({block:'start',behavior:'instant'})
  }
- save.onclick=()=>{if(html)downloadText('观络-动态关系卡.html',html,'text/html')}
+ save.onclick=()=>{if(html)downloadText(resolveTrial?'观络-本机试读-待复核.html':'观络-动态关系卡.html',html,'text/html')}
  function open(token,options){
    close()
-   if(!cardPath(token))return
+   const path=cardPath(token,options?.resolveTrial)
+   if(!path)return
+   if(path.trial)resolveTrial=options.resolveTrial
    hash=token
    lang=options?.language||activeLanguage()
    if(!readingLanguages.some(([id])=>lang===id))lang='zh-CN'
-   $('relationSummary').textContent=say(lang,'动态关系卡 · 离线阅读','Interactive relationship card · Offline')
+   $('relationSummary').textContent=resolveTrial?say(lang,'本机试读卡 · 未公开','Local trial card · Unpublished'):
+     say(lang,'动态关系卡 · 离线阅读','Interactive relationship card · Offline')
    save.textContent=say(lang,'保存 HTML 图卡','Save HTML card')
    view.title=say(lang,'动态关系卡预览','Interactive card preview')
    box.hidden=false

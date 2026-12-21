@@ -98,7 +98,6 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    if(n)action('netOpen','图谱详情')
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
    const course=end?readingPath(root,end)||resolveTrial?.(root,end):branch&&readingPath(branch.from,branch.to)
-   const published=course&&!course.trial
    const trialTitle=lang=>say(lang,'本机试读','Local trial')
    const trialNote=lang=>trialTitle(lang)+say(lang,' · 分享链接只保留原图，这组对读尚未公开。',' · Shared links open the original graph. This lesson is unpublished.')
    const reverse=lang=>say(lang,'反向对读','Reverse order')
@@ -108,7 +107,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      if(!place&&sideAt(anchor(),root)!=='M')action('netTrialSide',otherSide(language))
    }
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
-   if(share&&published)action('netCard',say(language,'动态关系卡','Interactive card'))
+   if(share&&course)action('netCard',say(language,'动态关系卡','Interactive card'))
    if(compose&&course)action('netCompose',say(language,'用整段创作','Edit full lesson'))
    if(share)action('shareNetwork','分享网络')
    if(model.path?.length)action('netExport','导出路径图')
@@ -128,7 +127,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    const trial=course?.trial?resolveTrial:undefined
    const composePath=compose&&course?()=>leave(()=>compose(scene(course.from,course.to),language,trial)):undefined
    if(composePath)$('netCompose').onclick=composePath
-   if(share&&published)$('netCard').onclick=()=>share(scene(course.from,course.to),{language,preview:true,composePath})
+   if(share&&course)$('netCard').onclick=()=>share(scene(course.from,course.to),{language,preview:true,composePath,resolveTrial:trial})
    if(share)$('shareNetwork').onclick=()=>share(scene(root,end),{language,composePath:end?composePath:undefined,resolveTrial:trial})
    if(ref)$('netBody').onclick=()=>move(ref)
    if($('netTrail'))$('netTrail').onclick=()=>center(branch.from,branch.to)
