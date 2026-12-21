@@ -11,6 +11,7 @@ const groups={
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
  v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
  v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
+ v44:['neighborCard'],
  v43:['diaphragmPeer'],
  v421:['graphSide','defaultReceiver'],
  v42:['pointLessons','relationPath','relationLanguage','relationCard'],

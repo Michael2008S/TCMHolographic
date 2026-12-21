@@ -1,7 +1,7 @@
-import {readingLanguages,say,edgeReading} from './relationLanguage.js'
+import {readingLanguages,say,pathReading,adjacentNote} from './relationLanguage.js'
 
-export function readingPanel(path,lang,change){
- const rows=path.edges.map(e=>edgeReading(e,lang))
+export function readingPanel(path,lang,change,side='L'){
+ const rows=path.edges.map(e=>pathReading(path,e,side,lang))
  if(rows.some(r=>!r))return
  const box=document.createElement('details')
  box.id='netReading'
@@ -19,10 +19,11 @@ export function readingPanel(path,lang,change){
  select.value=lang
  select.onchange=()=>{
    change(select.value)
-   const next=readingPanel(path,select.value,change)
+   const next=readingPanel(path,select.value,change,side)
    next.open=true;box.replaceWith(next)
    next.querySelector('select').focus({preventScroll:true})
  }
+ if(path.kind==='neighbors')add(box,'p',adjacentNote(lang))
  for(const row of rows){
    const article=add(box,'section','')
    add(article,'b',row.id+' · '+row.a+'　'+row.verb+' → '+row.b)

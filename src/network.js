@@ -133,7 +133,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
        language=value
        if($('netCourse'))$('netCourse').textContent=courseText(course,value)
        if($('netCard'))$('netCard').textContent=say(value,'动态关系卡','Interactive card')
-     })
+     },side)
      if(panel)$('netSelection').append(panel)
    }
    $('netList').hidden=unavailable

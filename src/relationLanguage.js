@@ -1,3 +1,4 @@
+import {sideAt} from './graphSide.js'
 import {nodes,edges,sources} from './graph.js'
 import {channelNames,channelName} from './atlasNames.js'
 import {traditionalText} from './chineseScript.js'
@@ -24,6 +25,19 @@ export function nodeText(id,lang){
  return regions[id]||channelNames[node.action?.[1]]||''
 }
 
+export function endpointText(path,id,side,lang){
+ const name=nodeText(id,lang)
+ if(path.kind!=='neighbors')return name
+ const place=sideAt({id:path.from,side},id)
+ const label={L:['左侧','Left'],R:['右侧','Right'],M:['正中','Midline']}[place]
+ return say(lang,...label)+' · '+name
+}
+export function pathReading(path,edge,side,lang){
+ const row=edgeReading(edge,lang)
+ if(!row||path.kind!=='neighbors')return row
+ return {...row,a:endpointText(path,edge.from,side,lang)}
+}
+export const adjacentNote=lang=>say(lang,'两点在同一经脉的目录中相邻。序号不表示空间距离，两条箭头分别指向所属经脉。','Consecutive catalogue entries on one channel. The numbers do not measure distance. Each arrow points to the channel.')
 export function courseText({kind},lang){
  const titles={
    neighbors:['同经相邻两点对读','Compare adjacent channel points'],
