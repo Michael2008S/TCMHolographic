@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {legacyStudy} from './legacyStudy.mjs'
 import assert from 'node:assert/strict'
 import {courseCandidates} from '../tools/course-candidates.mjs'
 import {sheet,checked,reviewNeeds} from '../tools/field-study.mjs'
@@ -45,12 +46,10 @@ test('五人每人一项，至多两组重复。平铺排序、设备遇阻和�
    const bad=structuredClone(d);bad.people[0].course=invalid
    assert.throws(()=>checked(bad,'test','blank'))
  }
- const old=sheet('test','blank')
- old.format='guanluo-study/2'
- for(const p of old.people)delete p.course
+ const old=legacyStudy('test','blank',2)
  old.people[0].motion=old.people[1].motion=1
  const reset=checked(old,'test','blank')
- assert.equal(reset.format,'guanluo-study/3')
+ assert.equal(reset.format,'guanluo-study/4')
  assert(reset.people.every(p=>p.course===0))
  const v2=await reviewFile(old,[{key:'motion:1',feedback:1,ios:0,android:0,source:1,spatial:0}],'test','blank')
  const opened=await openStudy(v2,'test','blank')

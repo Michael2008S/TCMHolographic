@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {legacyStudy} from './legacyStudy.mjs'
 import assert from 'node:assert/strict'
 import {candidates} from '../tools/field-candidates.mjs'
 import {reviewNeeds,sheet,checked} from '../tools/field-study.mjs'
@@ -72,9 +73,7 @@ test('单次和重复反馈分开统计，实机未测、遇阻或掉帧不建�
  assert.match(reviewNeeds(data).advice,/暂缓扩充/)
 })
 test('只迁移同构建的完整旧表，保留原记录和未测状态',()=>{
- const data=sheet('v','h')
- data.format='guanluo-study/1'
- for(const person of data.people){delete person.motion;delete person.model;delete person.course}
+ const data=legacyStudy('v','h',1)
  data.people[0].wrist=2
  const updated=checked(data,'v','h')
  assert.equal(updated.people[0].wrist,2)

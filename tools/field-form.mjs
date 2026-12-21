@@ -1,4 +1,5 @@
-import {tasks,phoneTasks,sheet,checked,countPeople,reviewNeeds} from './field-study.mjs'
+import {fieldPhase,journeyText} from './field-journey.mjs'
+import {tasks,conflict,phoneTasks,sheet,checked,countPeople,reviewNeeds} from './field-study.mjs'
 import {checks,reviewRows,assessment,reviewFile,openStudy} from './field-review.mjs'
 const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
@@ -20,6 +21,11 @@ function updateAdvice(needs){
 }
 function summary(change){
  const s=countPeople(data)
+ const alert=conflict(data)
+ $('fieldAlert').textContent=alert
+ $('journey').replaceChildren(...(alert?[]:journeyText(data,tasks)).map(text=>{
+   const p=document.createElement('p');p.textContent=text;return p
+ }))
  const needs=reviewNeeds(data)
  const {items,unknown}=needs
  rows=reviewRows(needs,rows,change)
@@ -69,15 +75,16 @@ function summary(change){
  }
  updateAdvice(needs)
  const count=(n,total)=>total?n+' / '+total:'未观察'
- $('result').textContent='首日完整观察 '+s.observed+' / 5，四项独立完成 '+s.independent+' 人。次日主动回访 '+count(s.voluntary,s.nextKnown)+'，独立找到续看 '+count(s.resume,s.resumeKnown)+'。'
- $('verdict').textContent=s.observed<5?'首日未收齐，暂不判断。':s.independent>=4?'达到这轮试用的建议目标。':'低于建议目标，先排查首次卡点。'
+ $('result').textContent=alert?'':('首日完整观察 '+s.observed+' / 5，四项独立完成 '+s.independent+' 人。次日主动回访 '+count(s.voluntary,s.nextKnown)+'，独立找到续看 '+count(s.resume,s.resumeKnown)+'。')
+ $('verdict').textContent=alert?'请先核对互相矛盾的记录。':s.observed<5?'首日未收齐，暂不判断。':s.independent>=4?'达到这轮试用的建议目标。':'低于建议目标，先排查首次卡点。'
 }
 function renderRow(title,row,list,update){
  const div=document.createElement('fieldset')
  const legend=document.createElement('legend')
  legend.textContent=title
  div.append(legend)
- for(const [key,label,values,max] of list){
+ const fields=list===tasks?['first','next','week','feedback'].flatMap(day=>tasks.filter(([k])=>fieldPhase(k)===day)):list
+ for(const [key,label,values,max,min=1] of fields){
    const wrap=document.createElement('label')
    wrap.textContent=label
    const field=document.createElement(values?'select':'input')
@@ -101,7 +108,7 @@ function renderRow(title,row,list,update){
      fill()
      box.append(filter,wrap);div.append(box)
    }else if(values)values.forEach((v,i)=>field.add(new Option(v,i)))
-   else{field.type='number';field.min='1';field.max=String(max);field.step='1';field.placeholder='未测'}
+   else{field.type='number';field.min=String(min);field.max=String(max);field.step='1';field.placeholder='未测'}
    field.value=row[key]??''
    field.oninput=()=>{
      changed()
@@ -113,17 +120,32 @@ function renderRow(title,row,list,update){
      summary(previous===row[key]?{}:{device,affected})
    }
    wrap.append(field);if(key!=='course')div.append(wrap)
+   if(list===tasks)div.lastElementChild.dataset.phase=fieldPhase(key)
  }
  return div
+}
+function filterPhase(){
+ const phase=$('phase').value
+ for(const el of $('people').querySelectorAll('[data-phase]')){
+   el.hidden=phase!=='all'&&el.dataset.phase!==phase
+ }
+}
+$('phase').onchange=filterPhase
+for(const button of document.querySelectorAll('[data-jump]'))button.onclick=()=>{
+ const section=$(button.dataset.jump)
+ section.scrollIntoView({block:'start'})
+ section.focus({preventScroll:true})
 }
 function paint(){
  $('people').replaceChildren(...data.people.map((row,i)=>renderRow('试用 '+(i+1),row,tasks)))
  $('phones').replaceChildren(...['ios','android'].map(k=>renderRow(k==='ios'?'iPhone · Safari':'安卓 · Chrome',data.phones[k],phoneTasks)))
+ filterPhase()
  summary()
 }
 async function download(withReviews){
  const invalid=document.querySelector(':invalid')
- if(invalid)return invalid.reportValidity()
+ if(invalid){$('phase').value='all';filterPhase();return invalid.reportValidity()}
+ if(conflict(data))return report(conflict(data))
  const turn=revision
  try{
    const record=withReviews?await reviewFile(data,rows,version,build):checked(data,version,build)

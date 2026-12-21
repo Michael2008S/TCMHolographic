@@ -12,6 +12,7 @@ li{margin-bottom:14px;overflow-wrap:anywhere}li a{display:block}label{min-width:
 .compare{background:#e5f1ed;border-left:3px solid #397568;padding:9px 14px;margin:10px 0}
 #priorities li{padding:12px 16px;background:white;border:1px solid #c4dbd6;border-radius:14px}
 #priorities a,#priorities summary{padding:6px 0}
+[hidden]{display:none!important}#fieldAlert{color:#ffd698}#journey p{font-size:15px}#phase{margin-left:10px}
 #priorities fieldset{padding:10px 0;border:none;border-radius:0;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
 #priorities legend{padding:0}#priorities li{break-inside:avoid}
 .decision{background:#fff2db;color:#704104;border-radius:10px;padding:10px 14px}
@@ -21,22 +22,26 @@ li{margin-bottom:14px;overflow-wrap:anywhere}li a{display:block}label{min-width:
 section{background:#123c3a;color:white;padding:16px 22px;border-radius:16px;margin:18px 0}
 b{color:#ffd492}p{margin:8px 0}select,input,button{color:inherit;background:#ecf5f2;font:inherit;border-radius:9px;border:1px solid #b7d8d0;min-height:42px;padding:6px 9px;max-width:100%}
 button{background:#125f55;color:white;font-size:15px;padding-inline:14px}nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}#notice{color:#875319}
+.way{margin-top:12px;gap:6px}.way button{padding-inline:10px;font-size:14px}
 .courseFilter{display:grid;align-content:start;gap:5px;min-width:0}.courseFilter input{width:100%;font-size:14px}.courseFilter select{width:100%}
-@media print{body{background:white}nav,#notice{display:none}*{color:#111!important}fieldset{break-inside:avoid}section{background:white;border:1px solid #999}}
+@media print{#people label[hidden]{display:flex!important}#people .courseFilter[hidden]{display:grid!important}.phaseSelect{display:none}body{background:white}nav,#notice{display:none}*{color:#111!important}fieldset{break-inside:avoid}section{background:white;border:1px solid #999}}
 </style></head><body><main>
 <small>观络　/　人工验收　·　v<span id="version">@VERSION@</span>　·　构建 <span id="build">@ID@</span></small>
-<h1>从找到手腕，到再次打开</h1>
+<h1>从读懂一句，到第七天再打开</h1>
 <p>仅记录自愿试用的匿名结果。请用干净的浏览器档案和虚构内容。此页不收集提问、个人感受、姓名、设备标识或网址。刷新即清空，次日通过同一构建的导出文件继续填写。</p>
 <a href="atlas.html" target="_blank" rel="noopener noreferrer">打开配套离线图谱 ↗</a>　<a href="acceptance.md" target="_blank" rel="noreferrer">查看主持与设备检查说明 ↗</a>　<a href="functional.html" target="_blank" rel="noreferrer">逐项功能验收 ↗</a>
-<section aria-live="polite"><b id="verdict"></b><p id="result"></p><div>建议观察 5 人，至少 4 人独立完成首日四项。次日另记，两项的分母都是已观察人数。仅供这轮改进参考。</div></section>
-<h2>首次使用与次日回访</h2>
+<nav class="way" aria-label="填写导航"><button data-jump="phase">填试用</button><button data-jump="phones">填实机</button><button data-jump="files">导入导出</button></nav>
+<section id="results" tabindex="-1" aria-live="polite"><b id="verdict"></b><p id="result"></p><p id="fieldAlert" role="alert"></p><div id="journey"></div><small style="color:inherit">建议观察 5 人，至少 4 人独立完成首日四项。比例按各项已观察人数计算。次日和第七天的后续任务只统计已确认回访者。重开和恢复另需首日已另存。不据此推断整体留存。</small></section>
+<h2>首次使用、次日与第七天</h2>
 <p>依次请参与者找到手腕、用自己的话复述双线、生成分享，让同伴在空白档案中打开并核对同一幕。最后另测手动保存。下一天先观察自主回访，再做邀请测试。</p>
 <details><summary>主持人核对要点，完成前不要展示</summary><p>可通过四步漫游找到腕后。复述应区分金色主线到拇指、青色支脉走向食指，知道是传统图解。同伴应看到手骨、同一镜头和暂停状态。提示后才做对的项目单独记录。未观察的项目勿填失败。</p></details>
 <p>如有反馈，每人可各选一处定格、一个模型位置和一组希望对读的同经位置。候选限于中间隔一至两项且两端均有归属来源的组合。先按名称或编号筛选，一对位置正读和倒读合并计算。筛选词不写入文件。单看与整体分开，未提及的保留“未记录”。</p>
-<div id="people"></div>
+<p>首日再请对方区分古文与解释，另存一组只含示例的对照，按原分类私下备份。记录求助次数，没求助填 0，没观察留空。次日从上次位置读原句，核对人体侧别。第七天请对方重开对照，并在另一个空白测试档案恢复文件，对照原顺序。请始终使用相同的试用序号。</p>
+<div class="phaseSelect"><label for="phase" style="display:inline">本次填写</label><select id="phase"><option value="all">全部项目</option><option value="first">首次使用</option><option value="next">次日回访</option><option value="week">第七天</option><option value="feedback">独立需求反馈</option></select></div>
+<div id="people"></div><nav><button data-jump="results">查看统计</button><button data-jump="files">导入导出</button></nav>
 <h2>实体手机与浏览器</h2>
-<p>使用同一构建的 HTTPS 体验站和真机。先核对版本，未部署时保留未测。固定动画和相机，前台稳定后测 30 秒，记录每档平均每秒呈现帧数的整数值。没有测量工具时保留空白。模拟手机结果另列。</p>
-<div id="phones"></div>
+<p>使用同一构建的 HTTPS 体验站和真机。先核对版本，未部署时保留未测。固定动画和相机，前台稳定后测 30 秒，记录每档平均每秒呈现帧数的整数值。用同一次冷启动计时，分别记录可操作、腕后第一镜可看、显示离线就绪的毫秒数。实扫、粘贴、旧版接收和视频回放分开评价。没有测量工具时保留空白。模拟手机结果另列。</p>
+<div id="phones" tabindex="-1"></div>
 <h2>下一轮复查</h2>
 <p id="deviceAdvice" role="status"></p>
 <details id="deviceGaps" hidden><summary></summary><ul></ul></details>
@@ -44,7 +49,7 @@ button{background:#125f55;color:white;font-size:15px;padding-inline:14px}nav{dis
 <ol id="priorities"></ol>
 <p>先完成设备清单。两人独立提出同一项、来源与空间依据可评估、两类手机复查通过后，可导出含复查的结果。在同一构建的图谱打开“创作与扩展 → 按匿名复查结果试编”，选择文件。遇阻时先排查，重测后重新导出。此流程不提交外部评估，也不更改签核结果。</p>
 <p id="reviewHint" hidden>下次继续复查时，选择“导出含复查的结果”。该文件含匿名试用和实机数据，可整体恢复。“仅导出匿名结果”会省略复查选项。</p>
-<nav><button id="downloadReview" hidden>导出含复查的结果</button><button id="download">仅导出匿名结果</button><button id="import">读入上次结果</button><button id="confirm" hidden>确认替换本页</button><button id="print">打印</button></nav>
+<nav id="files" tabindex="-1"><button data-jump="results">回到统计</button><button id="downloadReview" hidden>导出含复查的结果</button><button id="download">仅导出匿名结果</button><button id="import">读入上次结果</button><button id="confirm" hidden>确认替换本页</button><button id="print">打印</button></nav>
 <input type="file" hidden id="file" accept=".json,application/json">
 <p id="notice" role="status"></p><small>表单仅用于可用性和设备检查。专业复核与正式发布签核单独办理。</small>
 </main><script>@SCRIPT@</script></body></html>

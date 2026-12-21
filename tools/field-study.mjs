@@ -1,7 +1,7 @@
 // Anonymous formative study. A blank observation is different from a failed task.
 import {selections as candidates} from './field-candidates.mjs'
 export const attempts=['未观察','独立完成','提示后完成','未完成']
-export const tasks=[
+const priorTasks=[
  ['wrist','找到手腕',attempts],['explain','复述两条线',attempts],
  ['link','生成分享',attempts],['peer','同伴打开同一幕',attempts],
  ['save','本机保存',attempts],['return','次日回访',['未观察','主动回来','邀请后回来','未回来']],
@@ -12,8 +12,21 @@ export const tasks=[
  ['model','需复查的模型位置',['未记录',...candidates.model.map(item=>item.name)]],
  ['course','想对读的两处位置',['未记录',...candidates.course.map(item=>item.name)]]
 ]
+const revisit=['未观察','主动回来','邀请后回来','未回来']
+export const tasks=[
+ ...priorTasks,
+ ['helps','首日求助次数',null,999,0],
+ ['side','同伴核对人体侧别',['未观察','始终正确','自行纠正','提示后纠正','未纠正']],
+ ['verse','说出原文与白话的区别',attempts],
+ ['pair','另存一组虚构对照',attempts],
+ ['original','次日找回原画面与侧别',attempts],
+ ['recall','次日读原句指认两线',attempts],
+ ['week','第七天回访',revisit],
+ ['reopen','第七天重开原对照',attempts],
+ ['restore','在空档案恢复并核对顺序',attempts]
+]
 const results=['未测','通过','遇阻','无法测量']
-export const phoneTasks=[
+const priorPhones=[
  ['cold','弱网首次进入可操作',results],['qr','扫码打开同一幕和侧别',results],
  ['rotate','横竖屏与双指缩放',results],['resume','切后台后继续',results],
  ['offline','断网关闭后重开',results],['cache','恢复网络后修复缓存',results],
@@ -21,39 +34,65 @@ export const phoneTasks=[
  ['ms','冷启动毫秒',null,600000],['eco','节能 FPS',null,240],['smooth','流畅 FPS',null,240],
  ['high','高清 FPS',null,240],['ultra','极致 FPS',null,240]
 ]
+export const phoneTasks=[
+ ...priorPhones,
+ ['groupQr','实扫整组并核对顺序',results],
+ ['paste','离线粘贴完整编号换侧',results],
+ ['legacy','旧版逐幅与简化说明',results],
+ ['video','导出视频并在相册回放',results],
+ ['sheet','离线打开图文页',results],
+ ['layers','分层换侧与退出重开',results],
+ ['archive','分类备份及恢复',results],
+ ['wristMs','腕后首镜可看毫秒',null,600000],
+ ['readyMs','离线就绪毫秒',null,600000]
+]
 const blank=list=>Object.fromEntries(list.map(([key,,values])=>[key,values?0:null]))
 export function sheet(version,build){
- return {format:'guanluo-study/3',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
+ return {format:'guanluo-study/4',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
 }
 function check(ok){if(!ok)throw Error('格式、字段或构建编号不匹配，当前记录未改变。')}
 export const exact=(a,b)=>a!==null&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k))
 function validate(row,list){
  check(exact(row,blank(list)))
- for(const [key,,values,max] of list){
+ for(const [key,,values,max,min=1] of list){
    const n=row[key]
-   check(values?Number.isInteger(n)&&n>=0&&n<values.length:n===null||Number.isInteger(n)&&n>=1&&n<=max)
+   check(values?Number.isInteger(n)&&n>=0&&n<values.length:n===null||Number.isInteger(n)&&n>=min&&n<=max)
  }
 }
 export function checked(data,version,build){
  const base=sheet(version,build)
  check(exact(data,base)&&data.version===version&&data.build===build)
- if(['guanluo-study/1','guanluo-study/2'].includes(data.format)&&Array.isArray(data.people)){
-   const previous=tasks.filter(([k])=>data.format==='guanluo-study/1'?!Object.hasOwn(candidates,k):k!=='course')
+ check(Array.isArray(data.people)&&data.people.length===5&&exact(data.phones,base.phones))
+ if(['guanluo-study/1','guanluo-study/2','guanluo-study/3'].includes(data.format)){
+   const previous=priorTasks.filter(([k])=>data.format==='guanluo-study/1'?!Object.hasOwn(candidates,k):data.format==='guanluo-study/2'?k!=='course':true)
    for(const row of data.people)validate(row,previous)
-   data={...data,format:base.format,people:data.people.map(row=>({motion:0,model:0,...row,course:0}))}
+   for(const row of Object.values(data.phones))validate(row,priorPhones)
+   // A same-build older form can supply only fields it actually measured.
+   for(const [i,row] of data.people.entries())Object.assign(base.people[i],row)
+   for(const key of Object.keys(base.phones))Object.assign(base.phones[key],data.phones[key])
+   check(!conflict(base))
+   return base
  }
  check(data.format===base.format)
- check(Array.isArray(data.people)&&data.people.length===5&&exact(data.phones,base.phones))
  for(const row of data.people)validate(row,tasks)
  for(const row of Object.values(data.phones))validate(row,phoneTasks)
+ check(!conflict(data))
  return data
+}
+export function conflict({people}){
+ for(const [i,row] of people.entries()){
+   const who='试用 '+(i+1)+' · '
+   if(row.return===3&&(row.resume||row.original||row.recall))return who+'选择了次日未回来，请核对次日任务。'
+   if(row.week===3&&(row.reopen||row.restore))return who+'选择了第七天未回来，请核对第七天任务。'
+ }
+ return ''
 }
 export function countPeople({people}){
  const total=predicate=>people.filter(predicate).length
  const done=(row,min)=>['wrist','explain','link','peer'].every(k=>min?row[k]===1:row[k]!==0)
  return {observed:total(r=>done(r,false)),independent:total(r=>done(r,true)),
   nextKnown:total(r=>r.return!==0),voluntary:total(r=>r.return===1),
-  resumeKnown:total(r=>r.resume!==0),resume:total(r=>r.resume===1)}
+  resumeKnown:total(r=>[1,2].includes(r.return)&&r.resume!==0),resume:total(r=>[1,2].includes(r.return)&&r.resume===1)}
 }
 
 export function reviewNeeds({people,phones}){
