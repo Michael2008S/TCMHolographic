@@ -45,7 +45,7 @@ export function confirmedPair(steps,query){
  if(anchor)return pairPrompt(pairItems(pair,anchor.side),total)
 }
 
-const durationEdit=/^(?:(?:把)?时长)?(?:改成|改为|改到|调整为|调整到|缩短到|延长到|讲解?|用)(.+)$/
+const durationEdit=/^(?:把)?(?:讲解)?(?:时长|时间)?(?:改成|改为|改到|调整为|调整到|缩短到|延长到|讲解?|用)(.+)$/
 export function editSeconds(text){
  return lessonSeconds(durationEdit.exec(text)?.[1])
 }
@@ -129,7 +129,9 @@ function reviseSubject(clauses,last,request){
 function splitClauses(text){
  if(typeof text!=='string'||text.length>120||/[<>\x00-\x1f]/.test(text)||blockedDemo(text))return
  const q=simplifiedCommand(text.trim().normalize('NFKC')).replace(/^(?:请|帮我|先)+/,'').replace(/[.。]$/,'')
- return q.split(/(?:[,、;]|然后|并且|并|再)+/).map(c=>c.trim())
+ return q.split(/(?:[,、;]|然后|并且|并|再)+/).map(c=>c.trim()
+   .replace(/^(?:把|将)(?:它|这个|这一段|这一镜|刚才那段)(?:的)?(?=换|切换|改|调|缩短|延长|时长|时间|倒过来|反过来)/,'')
+   .replace(/^(?:把|将)(?:讲解)?(?=时间|时长)/,''))
 }
 export function editQuery(text,last,choices=[]){
  const words=splitClauses(text)
@@ -161,5 +163,7 @@ export function followupEdit(text,last,choices=[]){
  if(!words)return
  const limit=c=>/^[\d零〇一二三四五六七八九十百两半分秒钟\s]+$/.test(durationEdit.exec(c)?.[1])&&/[分秒]/.test(c)
  if(words.some(c=>limit(c)&&!editSeconds(c)))return {issue:word('请把时长设在 20 到 180 秒之间。上一次选择已保留。','Use a duration of 20 to 180 seconds. The previous selection was kept.')}
- if(words.length>1&&(choiceFor(words[0],choices)||parseClause(words[0])))return {issue:word('这组修改不能一起完成，已保留上一次选择。请检查侧别、阶段和时长是否可用或重复。','Could not apply all changes. Your previous choice was kept. Check for conflicting or unsupported sides, phases or durations.')}
+ const first=words[0]
+ const retry=/^(?:(?:选|选择)?第[一二三四五六七八九十0-9]+个|(?:时间|时长)?(?:调整|缩短|延长|改成|改为|改到).*|(?:换到|切换到|换成)(?:[左右另一]|那边|这边|[吸呼]气|充盈|射血|等容).*|(?:把|将)(?:它|这个|这一段|这一镜).*)$/.test(first)
+ if(retry||words.length>1&&(choiceFor(first,choices)||parseClause(first)))return {issue:word('这组修改不能一起完成，已保留上一次选择。请检查侧别、阶段和时长是否可用或重复。','Could not apply all changes. Your previous choice was kept. Check for conflicting or unsupported sides, phases or durations.')}
 }

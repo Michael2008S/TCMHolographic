@@ -269,7 +269,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      const result=localLesson(local,undefined,activeLanguage())
      const {steps,clarification,review,still}=result
      const current=lessonContext(result,local)
-     if(current)previousLesson=current
+     previousLesson=current
      if(review&&!guard(text)){
        const leave=fn=>(...args)=>{$('dialog').close();fn(...args)}
        suggestions.append(reviewPanel(review,leave(openConcept),leave(explore)))

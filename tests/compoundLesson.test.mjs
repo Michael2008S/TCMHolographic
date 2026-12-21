@@ -83,3 +83,38 @@ test('630 组跨结构讲解的 1260 个方向含最短版，换侧反读均查�
  }
  assert.equal(n,1260)
 })
+
+test('口语改稿、未识别的复合修改与换话题的边界一致',()=>{
+ let rev=0
+ const c=sceneConversation({capture:()=>({kind:'route',path:{id:'LU',point:6,side:'R'}}),revision:()=>rev})
+ const start=()=>{
+   c.lesson('用25秒讲解左肺的吸气末')
+   const right=c.lesson('第二个，换到右侧，换成呼气末，改成一分钟')
+   assert.equal(total(right),60)
+   assert.match(right.reference,/右肺下叶/)
+ }
+ start()
+ for(const bad of ['将它换到那边，时间变快','换到左边，时间改成两百秒','把它换到左边，再倒过来讲','时间缩短一点','把它移到那一边']){
+   const denied=c.lesson(bad)
+   assert.match(denied.clarification.text,/保留/,bad)
+   assert.equal(denied.steps.length,0)
+   assert.match(c.lesson('改成三十秒').reference,/右肺下叶.*呼气末/,bad)
+ }
+ for(const phrase of ['把它换到左边，时间缩短到半分钟','將它換到左側，把時間改成三十秒','换到左边，改成半分钟']){
+   start()
+   const answer=c.lesson(phrase)
+   assert.match(answer.reference,/左肺下叶.*呼气末/)
+   assert.equal(total(answer),30)
+   assert.equal(total(c.lesson('改成45秒')),45)
+ }
+ start()
+ rev++
+ assert.equal(total(c.lesson('改为一分钟')),0)
+ start()
+ c.lesson('介绍一个未收录的新主题')
+ assert.equal(total(c.lesson('改为一分钟')),0)
+ const other=chat()
+ other.lesson('用25秒讲解左肺的吸气末')
+ assert.match(other.lesson('第五个').clarification.text,/保留/)
+ assert.match(other.lesson('第二个').reference,/左肺下叶/)
+})

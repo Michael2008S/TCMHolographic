@@ -16,7 +16,7 @@ export function localLesson(text,state,lang){
 }
 export function lessonContext(result,query){
  const wrist=wristLines(spoken(query))
- if(!result.steps.length&&!result.still&&!result.clarification&&!wrist)return
+ if(!result.steps.length&&!result.still&&!result.clarification?.choices?.length&&!wrist)return
  const basis=result.query||result.reference||bodyAlias(query)
  let next=confirmedPair(result.steps,basis)||basis
  if(wrist&&!lessonRequest(next))next='用20秒讲解'+(wrist.side==='R'?'右':wrist.side==='L'?'左':'')+'腕后两条线'
