@@ -1,12 +1,34 @@
 import {tasks,phoneTasks,sheet,checked,countPeople,reviewNeeds} from './field-study.mjs'
+import {checks,reviewRows,assessment} from './field-review.mjs'
 const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
-let data=sheet(version,build),pending=null,revision=0
+let data=sheet(version,build),pending=null,revision=0,rows=[]
 const report=msg=>$('notice').textContent=msg
-function summary(){
- const s=countPeople(data)
- const {advice,items}=reviewNeeds(data)
+function changed(){
+ revision++
+ pending=null;$('confirm').hidden=true
+ report('仅保留在本页，请在离开前导出。')
+}
+function updateAdvice(needs){
+ const {advice,decisions}=assessment(needs,rows)
  $('deviceAdvice').textContent=advice
+ $('priorities').querySelectorAll('.decision').forEach((box,i)=>{
+   const [action,message]=decisions[i]
+   box.dataset.action=action
+   box.textContent=message
+ })
+}
+function summary(change){
+ const s=countPeople(data)
+ const needs=reviewNeeds(data)
+ const {items,unknown}=needs
+ rows=reviewRows(needs,rows,change)
+ const gaps=$('deviceGaps')
+ gaps.hidden=!unknown.length
+ gaps.querySelector('summary').textContent='设备清单 · '+unknown.length+' 项待测或需修正'
+ gaps.querySelector('ul').replaceChildren(...unknown.map(text=>{
+   const li=document.createElement('li');li.textContent=text;return li
+ }))
  const list=$('priorities')
  list.replaceChildren()
  if(!items.length)list.textContent='尚未记录具体场景。'
@@ -35,27 +57,41 @@ function summary(){
    title.textContent='外部来源 · '+item.sources.length+' 项，需联网'
    refs.append(title);row.append(refs)
    for(const ref of item.sources)link(ref.label,ref.url,refs)
+   if(item.count>1){
+     const record=rows.find(r=>r.key===item.key)
+     const decision=document.createElement('p')
+     decision.className='decision'
+     decision.setAttribute('role','status')
+     row.append(renderRow('逐项复查',record,checks,()=>updateAdvice(needs)),decision)
+   }
    list.append(row)
  }
+ updateAdvice(needs)
  const count=(n,total)=>total?n+' / '+total:'未观察'
  $('result').textContent='首日完整观察 '+s.observed+' / 5，四项独立完成 '+s.independent+' 人。次日主动回访 '+count(s.voluntary,s.nextKnown)+'，独立找到续看 '+count(s.resume,s.resumeKnown)+'。'
  $('verdict').textContent=s.observed<5?'首日未收齐，暂不判断。':s.independent>=4?'达到这轮试用的建议目标。':'低于建议目标，先排查首次卡点。'
 }
-function renderRow(title,row,list){
+function renderRow(title,row,list,update){
  const div=document.createElement('fieldset')
- div.innerHTML='<legend>'+title+'</legend>'
+ const legend=document.createElement('legend')
+ legend.textContent=title
+ div.append(legend)
  for(const [key,label,values,max] of list){
    const wrap=document.createElement('label')
    wrap.textContent=label
    const field=document.createElement(values?'select':'input')
-   field.dataset.field=key
+   field.dataset[update?'check':'field']=key
    if(values)values.forEach((v,i)=>field.add(new Option(v,i)))
    else{field.type='number';field.min='1';field.max=String(max);field.step='1';field.placeholder='未测'}
    field.value=row[key]??''
    field.oninput=()=>{
-     revision++
+     changed()
+     const previous=row[key]
      row[key]=field.value===''?null:+field.value
-     pending=null;$('confirm').hidden=true;report('仅保留在本页，请在离开前导出。');summary()
+     if(update)return update()
+     const device=Object.keys(data.phones).find(k=>data.phones[k]===row)
+     const affected=[previous,row[key]].map(n=>key+':'+n)
+     summary(previous===row[key]?{}:{device,affected})
    }
    wrap.append(field);div.append(wrap)
  }
@@ -94,7 +130,7 @@ $('file').onchange=async e=>{
 $('confirm').onclick=()=>{
  if(!pending)return
  revision++
- data=pending;pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
+ data=pending;rows=[];pending=null;$('confirm').hidden=true;paint();report('已读入，未写入浏览器存储。')
 }
 $('print').onclick=()=>window.print()
 paint()

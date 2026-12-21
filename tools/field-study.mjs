@@ -61,7 +61,7 @@ export function reviewNeeds({people,phones}){
    const value=row[kind]
    if(!value)continue
    const key=kind+':'+value
-   if(!selected.has(key))selected.set(key,{kind,count:0,...list[value-1]})
+   if(!selected.has(key))selected.set(key,{key,kind,count:0,...list[value-1]})
    selected.get(key).count++
  }
  const items=[...selected.values()].sort((a,b)=>b.count-a.count||a.hash.localeCompare(b.hash))
@@ -69,10 +69,12 @@ export function reviewNeeds({people,phones}){
  const target={eco:24,smooth:30,high:60,ultra:60}
  for(const [key,title] of [['ios','iPhone'],['android','Android']]){
    const row=phones[key]
-   for(const [name,label,values] of phoneTasks){
+   for(const [name,label,values,max] of phoneTasks){
      const v=row[name]
-     if(values?v===2:v!=null&&v<target[name])issues.push(title+' '+label)
-     else if(values?v!==1:!Number.isInteger(v)||v<=0)unknown.push(title+' '+label)
+     const field=title+' '+label
+     if(!values&&(!Number.isInteger(v)||v<=0||v>max))unknown.push(field)
+     else if(values?v===2:v<target[name])issues.push(field+(values?'':' '+v+'，参考 '+target[name]))
+     else if(values&&v!==1)unknown.push(field)
    }
  }
  const advice=issues.length?'先处理设备问题，暂缓扩充镜头。'+issues.join('、'):
