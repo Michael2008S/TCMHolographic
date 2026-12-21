@@ -1,3 +1,4 @@
+import {anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {unsupportedCommand} from './sceneLanguages.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
@@ -177,6 +178,8 @@ function returnLink(){
    (origin?'<button class="netPaneButton" data-network-origin>'+(origin.kind==='graph'?'原关系图':'原观察位置')+'</button>':'')+
    '<small>'+referenceNote(ref)+'</small></section>'
 }
+const currentPath=()=>card.action==='route'?{id:route.id,point,side}:null
+const graphAnchor=()=>({id:anchorOf(graph.id,graph.end),side:graph.side})
 function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readingLanguage){
   if(!nodes.has(id))return
   const origin=networkReturn?.origin||(card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice()}:['anatomy','route'].includes(card.action)&&visual?captureBody(true):null)
@@ -184,7 +187,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
     playChannelLesson:(steps,lang)=>runPlan(steps,false,false,null,lang),readingLanguage,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
-    open:topic=>explore(topic),
+    open:(topic,s)=>explore(topic,null,false,s),
     locate(ref,bookmark){
       layers.xray=null;layers.mix=false
       if(ref.kind==='route')go(ref.code,ref.index,ref.side,ref.index==null?'':channels[ref.code].points[ref.index].name)
@@ -199,22 +202,25 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
     }
   })
 }
-function explore(id,end=null,semantic=false){
+function explore(id,end=null,semantic=false,preferred){
   if(!nodes.has(id))return
   if(card.action==='graph'){
     history.push(graph)
     if(history.length>32)history.shift()
   }else history=[]
-  graph={id,end:end===id?null:end,page:0,semantic}
+  const origin=card.action==='graph'?graphAnchor():null
+  graph={id,end:end===id?null:end,page:0,semantic,side:preferred||sideForNetwork(origin,id,end)}
   go('graph')
 }
-function openConcept(id){
+function openConcept(id,preferred){
+  const selected=preferred||(card.action==='graph'?sideAt(graphAnchor(),id):undefined)
   const a=nodes.get(id)?.action
   if(!a)return dialog('关系依据',graphEvidence(graphView(graph).list))
   if(['formula','pathways'].includes(a[0]))return enterStudy(...a)
   if(a[0]==='herb')return showHerb(a[1])
   if(a[0]==='case')return runCase(a[1])
-  if(a[0]==='point')return go(a[1],a[2],a[3],nodes.get(id).name)
+  if(a[0]==='point')return go(a[1],a[2],selected||a[3],nodes.get(id).name)
+  if(a[0]==='channel'&&selected)return go(a[1],null,selected)
   go(a[1])
 }
 function paintGraph(){
@@ -224,8 +230,8 @@ function paintGraph(){
   $('sectionName').textContent='资料关系'
   $('source').hidden=false
   $('content').innerHTML='<div class="netLaunch"><button id="showNetwork" class="bodyNetAction">三维知识网络</button><button id="expandNet" class="bodyNetAction">二维关系图</button></div>'+graphPanel(graph)+'<button class="bodyNetAction" data-public-study>分享关系</button>'
-  $('showNetwork').onclick=()=>relationsNetwork(graph.id,graph.end)
-  $('expandNet').onclick=()=>relationsNetwork(graph.id,graph.end,'2d')
+  $('showNetwork').onclick=()=>relationsNetwork(graph.id,graph.end,'3d',null,graph.side)
+  $('expandNet').onclick=()=>relationsNetwork(graph.id,graph.end,'2d',null,graph.side)
   $('graphMap').innerHTML=(history.length?'<button id="gBack">← 上一步</button>':'')+graphMap(graph)
   $('suggestions').innerHTML=['失眠和太溪的关系','桔梗汤与少商的关系','足三里图谱'].map(q=>'<button data-q="'+q+'">'+q+'</button>').join('')
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='graph')))
@@ -1634,7 +1640,7 @@ const observation=setupObservation({
  display:s=>displayShared(s,true),
  pause(){guide.stop();setPlaying(false);stopCycle();tutor.interrupt();tutor.stopMic();showcase.pause(true)}
 })
-const pocket=setupPocket({chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const pocket=setupPocket({currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
   enter(subject){
     guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false
@@ -1911,7 +1917,7 @@ const sharing=setupSharing({
     if(!showcase.active&&!walks.reader.snapshot()&&walks.clock.snapshot()==null){
       if(card.action==='all'&&layers.xray?.symbol&&layers.xray.symbol!=='off')return {kind:'image',symbol:layers.xray.symbol,frame:selectedFrame({kind:'all',layers})?.id}
       if(card.action==='formula'||card.action==='pathways')return {kind:card.action,lesson:card.action==='formula'?formula:path}
-      if(card.action==='graph')return {kind:'network',root:graph.id,end:graph.end,mode:'2d',side:'L'}
+      if(card.action==='graph')return {kind:'network',root:graph.id,end:graph.end,mode:'2d',side:graph.side||'L'}
       if(card.action==='tropism')return {kind:'herb',id:layers.herb,time,unison:layers.unison}
       if(card.action==='relations')return {kind:'pair',mode:kind,index:element}
       if(card.action==='simulation'&&!sandbox.active)return {kind:'case',id:layers.caseId,normal:layers.normal,time}

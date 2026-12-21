@@ -1,3 +1,4 @@
+import {anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {courseText,say} from './relationLanguage.js'
 import {readingPanel} from './readingPanel.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -44,9 +45,11 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    const saved={current:state(),back:back.slice()}
    leave(()=>locate(ref,saved))
  }
+ const anchor=()=>({id:anchorOf(root,end),side})
  function center(id,goal=null){
    if(!nodes.has(id)||goal&&(goal===id||!nodes.has(goal)))return
    remember()
+   side=sideForNetwork(anchor(),id,goal)
    root=id;end=goal;type='';page=0;focus=null;views={}
    render()
  }
@@ -79,7 +82,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    else flat?.highlight(focus)
    const branch=model.links.find(a=>a.edge.id===focus.edge)?.edge
    const n=nodes.get(focus.node)
-   const ref=n?bodyReference(n.id,side):pairReference(branch?.id)
+   const ref=n?bodyReference(n.id,sideAt(anchor(),n.id)):pairReference(branch?.id)
    const color=n?nodeColor(n.type):'#ffd38b'
    const place=n?.type==='经穴'&&ref?.side!=='M'||ref?.closeup==='hand'
    const title=n?n.name:nodes.get(branch.from).name+' · '+branch.relation+' → '+nodes.get(branch.to).name
@@ -89,7 +92,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    if(ref)action('netBody',branch?'在人体上对照':n.type==='经脉'?'定位经脉':n.type==='经穴'?'定位穴位':'定位人体')
    if(branch)action('netProof','查阅出处')
    if(branch&&!end)action('netTrail','单看这条关系')
-   if(place)action('netSide',(side==='R'?'右侧':'左侧')+' ⇄')
+   if(place)action('netSide',(ref.side==='R'?'右侧':'左侧')+' ⇄')
    if(n&&(n.id!==root||end))action('netCenter','展开关系')
    if(n)action('netOpen','图谱详情')
    if(n?.type==='脏腑'&&n.action?.[0]==='channel')action('netMeridian','相关经脉')
@@ -117,8 +120,8 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    }
    if(place)$('netSide').onclick=()=>{side=side==='R'?'L':'R';choose(focus)}
    if($('netCenter'))$('netCenter').onclick=()=>center(n.id)
-   if(n)$('netOpen').onclick=()=>leave(()=>open(n.id))
-   if($('netMeridian'))$('netMeridian').onclick=()=>move(bodyReference(n.action[1],side))
+   if(n)$('netOpen').onclick=()=>leave(()=>open(n.id,sideAt(anchor(),n.id)))
+   if($('netMeridian'))$('netMeridian').onclick=()=>move(bodyReference(n.action[1],sideAt(anchor(),n.action[1])))
    const unavailable=end&&!model.path.length
    let message=ref?referenceNote(ref):n?'没有可直接定位的解剖网格。可沿已收录的关系查看资料。':''
    if(unavailable)message='这两个节点没有可展示的路径。最多查找五步，排除症状、疾病、证候和病机到方药的推荐式串联。'
@@ -175,7 +178,7 @@ export function network(start,{open,locate,share,playChannelLesson,mode='3d',end
    }else{
      surface?.dispose();surface=null
      flat=flatNetwork($('netSurface'),model,root,id=>{
-       if(id===root&&!end)leave(()=>open(id))
+       if(id===root&&!end)leave(()=>open(id,sideAt(anchor(),id)))
        else center(id)
      },edge=>choose({edge}),view)
    }

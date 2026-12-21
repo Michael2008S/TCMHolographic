@@ -1,3 +1,4 @@
+import {pathAnchor,anchorOf,sideAt,sideForNetwork} from './graphSide.js'
 import {activeLanguage} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 import {commandHint,unsupportedCommand,sceneWords} from './sceneLanguages.js'
@@ -121,7 +122,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause}){
+export function setupPocket({chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const mic=$('talk'),status=$('pocketStatus'),turns=$('turns')
@@ -259,6 +260,10 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     return talk(q,reason?notices[reason]:null)
   }
   const a=scene?null:respond(q,prior)
+  if(a?.id&&!a.anchor){
+   const context=prior?.anchor||pathAnchor(currentPath?.())
+   a.anchor={id:anchorOf(a.id,a.end),side:sideForNetwork(context,a.id,a.end)}
+  }
   if(!scene&&!chat.active&&!lecture.length&&(a.notice||/穴位|经穴/.test(q))){
     const fact=atlasFact(q,chat.currentView())
     if(fact)return talk(q,null,fact)
@@ -280,6 +285,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   input.blur()
   if(scene){
     prior=scene.topic&&nodes.has(scene.topic)?answer(nodes.get(scene.topic).name):null
+    if(prior)prior.anchor=pathAnchor(currentPath?.())
     input.placeholder=say('继续问眼前的画面…','Ask about this view…')
     drawSceneAnswer(out,scene,show)
     requestAnimationFrame(()=>{modal.scrollTop=0})
@@ -293,6 +299,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
     if(demoOnly){
       const focus=conceptId(plan[0])
       prior=focus?answer(nodes.get(focus).name):null
+      if(prior&&plan[0].side)prior.anchor={id:focus,side:plan[0].side}
       return
     }
   }
@@ -324,9 +331,9 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   for(const line of a.text)add(out,'small',line).className='relationLine'
   add(out,'small','关系按资料原方向列出，路径不代表因果。')
   const row=add(out,'div','')
-  add(row,'button','查看关系图',()=>{modal.close();explore(a.id,a.end)})
+  add(row,'button','查看关系图',()=>{modal.close();explore(a.id,a.end,false,a.anchor?.side)})
   const target=[a.id,a.end].find(k=>['channel','point'].includes(nodes.get(k)?.action?.[0]))
-  if(target)add(row,'button','定位三维人体',()=>{modal.close();openConcept(target)})
+  if(target)add(row,'button','定位三维人体',()=>{modal.close();openConcept(target,sideAt(a.anchor,target))})
   add(row,'button','逐条出处',()=>{
    const old=out.querySelector('section')
    if(old)return old.remove()
