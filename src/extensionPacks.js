@@ -35,7 +35,8 @@ function stepList(list){
 }
 export const storySteps=p=>stepList(p.data.scenes)
 export function fromStep(s){
- return {key:shotKey(s),seconds:Math.min(20,s.seconds??(s.kind==='route'?10:7)),...(s.view?{view:s.view}:{}),...(s.axis?{axis:s.axis}:{})}
+ if(s.seconds>20)throw Error('单镜超过 20 秒，请先选择分段或缩短。')
+ return {key:shotKey(s),seconds:s.seconds??(s.kind==='route'?10:7),...(s.view?{view:s.view}:{}),...(s.axis?{axis:s.axis}:{})}
 }
 const checkModel=data=>{
  fields(data,['vertices','triangles','color','anchor'])

@@ -220,3 +220,7 @@ body.hasSheet #viewer :is(#studyQuick,#studyCompareBar):not([hidden]){bottom:cal
 #workShelf article{padding:8px 0;border-top:1px solid #406363}
 #workShelf input{max-width:100%;box-sizing:border-box}
 #workShelf button{margin:4px;min-height:42px}
+
+#workOptions>:is(small,details,label){flex-basis:100%;max-width:100%;overflow-wrap:anywhere;line-height:1.55}
+#workOptions summary{cursor:pointer;color:var(--jade)}
+#workOptions [data-edit=save-series]{border-color:var(--jade);color:var(--jade)}

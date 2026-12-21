@@ -1,3 +1,4 @@
+import {timedStory,offerDuration} from './timedStory.js'
 import {stillFor} from './accessibleViews.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
@@ -282,14 +283,23 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        return
      }
      if(!list.length)throw Error('未匹配内置镜头。试试「用一分钟讲解肺经」。')
-     const items=list.map(fromStep)
-     storySteps({data:{scenes:items}})
-     draft.data.scenes=items
-     alignOrigin(draft,fresh().source,true)
-     draft.title=workName(list[0],say(' · 我的导览',' · My tour'))
-     $('workPrompt').value=''
-     load()
-     message('已替换当前分镜，导出前请核对镜头与出处。')
+     const plan=timedStory(list)
+     function replace(items){
+       draft.data.scenes=items
+       alignOrigin(draft,fresh().source,true)
+       draft.title=workName(list[0],say(' · 我的导览',' · My tour'))
+       $('workPrompt').value=''
+       load()
+       message('已替换当前分镜，导出前请核对镜头与出处。')
+     }
+     if(plan.items)return replace(plan.items)
+     const base={...fresh(),author:draft.author,license:draft.license,source:draft.source}
+     alignOrigin(base,fresh().source,true)
+     offerDuration(suggestions,plan,{
+       base,shorten:replace,message,language:()=>$('workLanguage').value,
+       keep:()=>{clearSuggestions();message(say('已保留当前稿。','Current draft kept.'))},
+       play:steps=>{$('dialog').close();play(steps,false,false)}
+     })
    }
    $('workGenerate').onclick=guarded(()=>generate($('workPrompt').value.trim()))
    $('workPlay').onclick=guarded(()=>{
