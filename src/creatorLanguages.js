@@ -17,7 +17,8 @@ export function creatorIndex(){
 }
 export function creatorChoices(text){
  const motion=motionMatches(text)
- if(motion.length)return creatorIndex().filter(s=>s.step.kind==='frame'&&motion.some(m=>m.step.id===s.step.id))
+ if(motion.length)return motion.flatMap(m=>m.pair||[m.step])
+   .map(step=>creatorIndex().find(s=>s.step.kind==='frame'&&s.step.id===step.id)).filter(Boolean)
  const wrist=wristAlias(text)
  if(wrist)return creatorIndex().filter(s=>s.step.kind==='fork'&&(!wrist.side||wrist.side===s.step.side))
    .sort((a,b)=>Number(!!b.step.hands)-Number(!!a.step.hands))

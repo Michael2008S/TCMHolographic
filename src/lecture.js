@@ -4,7 +4,7 @@ import {wristPlan} from './wristShot.js'
 import {pointCourse,pointPlan} from './pointLessons.js'
 import {channelLesson,channelPlan,channelChoices} from './channelLessons.js'
 import {heldLesson} from './heldLesson.js'
-import {motionTerms,motionChoice} from './motionTerms.js'
+import {motionTerms,motionChoice,phasePair} from './motionTerms.js'
 import {motionScript,frameShot} from './frameShots.js'
 import {timeTarget,topicScript,partTarget,partScript} from './topicShots.js'
 import {detailTarget,detailScript} from './detailShots.js'
@@ -159,6 +159,15 @@ export function resolveLesson(raw,state,lang='zh-CN'){
  raw=pointCodeQuery(raw)
  const request=lessonRequest(raw)
  if(typeof raw==='string'&&raw.length<=120&&!/[<>\x00-\x1f]/.test(raw)&&!blockedDemo(raw)&&!request?.linked){
+   const duration=request?.total||25
+   const match=phasePair(request?.text||raw,duration,lang)
+   if(match){
+     if(match.choices.length!==1)return {steps:[],clarification:match}
+     const [{pair}]=match.choices
+     const n=Math.min(6,Math.ceil(duration/40)*2)
+     const list=Array.from({length:n},(_,i)=>pair[i%2])
+     return {steps:timed(list,n,duration),comparison:true}
+   }
    const hit=motionTerms(request?.text||raw)[0]
    const motion=frameShot(hit?.step)
    if(motion?.study){

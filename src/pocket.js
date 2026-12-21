@@ -307,7 +307,7 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
   const lesson=prepared?{steps:[]}:conversation.lesson(q)
-  const scene=prepared||(!lesson.reference&&!lesson.clarification&&intent&&conversation.run(intent))
+  const scene=prepared||(!lesson.reference&&!lesson.clarification&&!lesson.comparison&&intent&&conversation.run(intent))
   frameButtons()
   const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:lesson
   if(reference)q=reference
@@ -355,7 +355,10 @@ export function setupPocket({chat,showChat,observation,conversation,playPlan,ope
   if(plan.length){
     const box=add(out,'div','')
     box.className='planCard'
-    cancelPlan=planCard(add,box,plan,(steps,sound)=>{modal.close();playPlan(steps,sound)})
+    cancelPlan=planCard(add,box,plan,(steps,sound,at)=>{
+      modal.close()
+      playPlan(steps,sound,at!=null,null,undefined,at)
+    },lesson.comparison)
     if(scene)return
     if(demoOnly){
       const focus=conceptId(plan[0])

@@ -1627,11 +1627,11 @@ $('projectTitle').onclick=()=>{
   addReview($('detail'),{entries:[{id:shotReviewKey(steps[index]),name:'当前镜头 · '+(index+1)}]})
   host.children[index].scrollIntoView({block:'nearest'})
 }
-function runPlan(steps,sound=false,paused=false,credit=null,language){
+function runPlan(steps,sound=false,paused=false,credit=null,language,index=0){
   conversation.remember()
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
-  showcase.start(steps,{sound,paused,credit,language})
+  showcase.start(steps,{sound,paused,credit,language,index})
 }
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})

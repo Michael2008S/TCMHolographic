@@ -1,4 +1,4 @@
-import {frameShot,frameShots,soloFrames} from './frameShots.js'
+import {frameShot,frameShots,soloFrames,phaseStep} from './frameShots.js'
 import {displayShot} from './storyboard.js'
 import {normalize} from './knowledge.js'
 import {traditionalText,simplifiedCommand} from './chineseScript.js'
@@ -73,6 +73,38 @@ export function motionChoice(text,total,lang,requested=false){
    tr('没有这个部件与阶段的组合，请核对名称和阶段。','This part and phase are unavailable together. Check the requested combination.'),
    choices:list.map(({entry,step})=>({step,label:tr(entry.label,displayShot(step,'en').title),query:'用'+total+'秒讲解'+entry.label}))}
 }
+
+// Two different phases must be registered on the very same part and
+// visibility mode. Candidate text is reconstructed from the catalogue.
+const phaseWord='('+Object.values(phases).flat().sort((a,b)=>b.length-a.length).join('|')+')'
+const pairWords=new RegExp('^(单看)?(心脏?瓣膜|瓣膜|[左右]?肺(?:部|叶|[上中下]叶)?|膈肌|二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣)的?'+phaseWord+'(?:和|与|跟|及|对照|对比|到)(?:(?:单看)?\\2的?)?'+phaseWord+'(?:有什么变化|有什么区别|有什么不同|有何不同|有何区别|的区别|的对照|怎么变化|对照|对比)?$')
+export function phasePair(text,total,lang='zh-CN'){
+ if(typeof text!=='string'||text.length>120||/[<>\x00-\x1f]/.test(text)||blockedDemo(text))return
+ const raw=simplifiedCommand(normalize(text)).replace(/^(?:请)?(?:比较|对比|对照)(?:一下)?/,'')
+ const m=pairWords.exec(keyOf(raw))
+ if(!m)return
+ const [,only,part,a,b]=m
+ const phase=name=>Object.keys(phases).find(k=>phases[k].includes(name))
+ const first=phase(a),last=phase(b)
+ const tr=(cn,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(cn):cn
+ const choices=[]
+ for(const step of only?soloFrames:frameShots){
+   const entry=frameShot(step)
+   if(!entry.study||entry.frame.id!==first||first===last)continue
+   const name=entry.label.split(' · ')[0]
+   if(part!==name&&!(/^[左右]?肺[部叶]?$/.test(part)&&entry.study==='pulmonary'&&(!/^[左右]/.test(part)||part[0]===name[0]))&&
+      !(/^(?:心脏?瓣膜|瓣膜)$/.test(part)&&entry.study==='cardiac'))continue
+   const peer=phaseStep(entry.study+'.'+entry.focus,last,!!only)
+   const other=frameShot(peer)
+   if(!other)continue
+   const title=name+' · '+entry.frame.label+' ⇄ '+other.frame.label+(only?' · 单看':'')
+   const english=[step,peer].map(s=>displayShot(s,'en').title).join(' ⇄ ')
+   const query='用'+total+'秒讲解'+(only?'单看':'')+name+'的'+entry.frame.label+'和'+other.frame.label
+   choices.push({step,pair:[step,peer],query,label:tr(title,english),english})
+ }
+ return {choices,text:choices.length?tr('请选择要切换对照的部件。','Select a part to compare its phases.'):
+   tr('请选择同一部件已收录的两个不同阶段。','Choose two different available phases of the same part.')}
+}
 // Search and the creator offer the exact same catalogue candidates as
 // the lesson chooser. Only an explicit lesson carries a timed action.
 export function motionMatches(raw,report){
@@ -80,6 +112,11 @@ export function motionMatches(raw,report){
  const request=lessonRequest(raw)
  if(request?.linked)return []
  const text=request?.text||raw
+ const comparison=phasePair(text,request?.total||25)
+ if(comparison){
+   if(report&&!comparison.choices.length)report.issue=comparison.text
+   return comparison.choices.map(({step,pair,query,label,english})=>({step,pair,label,english,lesson:query,total:request?.total||25}))
+ }
  const entries=motionTerms(text)
  if(entries.length&&!request)return entries
  const total=request?.total||60

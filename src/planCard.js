@@ -1,10 +1,12 @@
+import {lineFor} from './frameDialogue.js'
+import {frameShot} from './frameShots.js'
 import {renderShots,shotSeconds} from './shotEvidence.js'
 import {displayShot} from './storyboard.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {shotKey,checkedPlan} from './shotOptions.js'
 import {local,cloudOnly} from './models.js'
 
-export function planCard(add,box,base,play){
+export function planCard(add,box,base,play,comparison=false){
  const enabled=local()?document.body.dataset.planners?.split(',')||[]:[]
  const cloud=cloudOnly(),fallback=cloud?'图谱预设分镜':'本机方案'
  let steps=base,job
@@ -14,6 +16,20 @@ export function planCard(add,box,base,play){
  const list=add(sources,'div','')
  const en=activeLanguage()==='en',say=(text,translated)=>en?translated:studyText(text)
  const camera=en?{x:'Sagittal',y:'Transverse',z:'Coronal',front:'Front',rear:'Back',side:'Side'}:{x:'矢状',y:'横断',z:'冠状',front:'正面',rear:'背面',side:'侧面'}
+ if(comparison){
+   const group=add(box,'div','')
+   group.className='comparePhases'
+   box.insertBefore(group,sources)
+   add(group,'small',say('选择定格，可用上一步和下一步来回对照。','Open a still, then switch with Previous and Next.'))
+   for(const [i,s] of base.slice(0,2).entries()){
+     const {frame,label}=frameShot(s)
+     const copy=displayShot(s)
+     const line=lineFor({name:label.split(' · ')[0],group:frame.group},frame.label)
+     const pick=add(group,'button',say(line,copy.title),()=>play(base,false,i))
+     pick.dataset.phase=frame.id
+   }
+   add(group,'small',displayShot(base[0]).note)
+ }
  const draw=()=>{
    label.textContent=say('逐镜讲稿与出处 · 约 ','Transcript and sources · ~')+steps.reduce((n,s)=>n+shotSeconds(s),0)+say(' 秒',' s')
    renderShots(list,steps)

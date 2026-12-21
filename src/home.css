@@ -776,3 +776,7 @@ html[lang=en] #studyQuick button{min-width:40px;padding:0 7px}
  html[lang=en] #studyLabel{font-size:11px;padding:4px 6px}
  html[lang=en] #valvePhase{font-size:10px}
 }
+
+.comparePhases{display:grid;gap:7px}
+#pocket .comparePhases button{text-align:left;height:auto;line-height:1.55;margin:0;min-height:44px;white-space:normal;padding:9px 12px;color:var(--jade);overflow-wrap:anywhere}
+.comparePhases small{margin:0}

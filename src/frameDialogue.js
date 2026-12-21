@@ -143,7 +143,7 @@ function compareIntent(q){
  const m=q.match(pair)
  if(m&&(m[1]||m[4]||q.includes('对比')))return {op:'frameCompare',labels:[m[2],m[3]]}
 }
-function lineFor(r,label){
+export function lineFor(r,label){
  const f=byName.get(label)
  if(r.group==='air')return label+' · '+(label.startsWith('吸')?'胸廓扩张，膈肌下降':'胸廓和膈肌回到呼气一侧')
  if(r.group==='qi')return label+' · '+f.tip
