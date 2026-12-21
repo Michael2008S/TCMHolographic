@@ -8,7 +8,7 @@ import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
 const groups={
- v411:['continuousEdits','regionalLayers','cultureHome','field','timeWords','seasonCulture'],
+ v411:['continuousEdits','regionalLayers','cultureHome','field','timeWords','seasonCulture','pairedPaths'],
  v4101:['pairContinuity','archiveRestore','longTour'],
  v410:['worksJourney'],
  v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],

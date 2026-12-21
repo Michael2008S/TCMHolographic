@@ -88,7 +88,7 @@ export function shotEvidence({kind,id,side,family}){
    if(!family&&!detail.solo&&!zaPart(part)&&zaStudy(detail.study))refs.push(zaRef,zaTerms)
  }else if(pair){
    const source=sources[pair.edge.source]
-   refs.push({type:'传统关系',label:id+' · '+pair.ref.label+' · '+source.locator+' · 待复核',url:source.url},...modelReferences(pair.ref.ids))
+   refs.push({type:'传统关系',key:'graph/'+id,label:id+' · '+pair.ref.label+' · '+source.locator+' · 待复核',url:source.url},...modelReferences(pair.ref.ids))
  }else if(kind==='organ'||kind==='slice'){
    refs.push(...modelReferences(shotOrgans(id)))
  }else{

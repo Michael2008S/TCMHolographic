@@ -40,10 +40,9 @@ export function channelPath(from,to){
  }
 }
 export function channelPlan(item,first=item?.from,side){
- if(!item||channelLessons.get(item.id)!==item)return []
+ if(!item||channelLessons.get(item.id)!==item||side!=null&&!['L','R'].includes(side))return []
  if(item.channel){
    const c=channels[item.channel]
-   if(side!=null&&!['L','R'].includes(side))return []
    const path=side?{...route(c.id),side}:route(c.id)
    const link=side?{...shot(item.id),side}:shot(item.id)
    const markers=[0,c.points.length-1].map(i=>({kind:'point',id:c.points[i].id,...(side?{side:routeSide(c,side,null,i)}:{})}))
@@ -52,6 +51,7 @@ export function channelPlan(item,first=item?.from,side){
  const a=first===item.to?item.to:item.from
  const {edge,other}=routes.get(a)
  return [route(a),shot(edge.id),shot(item.id),shot(other.id),route(other.from),shot(item.id)]
+   .map(s=>side&&s.id!==item.id?{...s,side}:s)
 }
 export function channelLesson(request){
  const {text,subject,linked,specific}=request

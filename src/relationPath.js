@@ -4,6 +4,7 @@ import {channelLessons,channelPath,channelPlan} from './channelLessons.js'
 import {pointLessons,pointPlan} from './pointLessons.js'
 import {relationShots,pairScript} from './relationShots.js'
 import {sidedTarget} from './navigation.js'
+import {pairedPath,pairedSteps} from './pairedPaths.js'
 import {wristPlan} from './wristShot.js'
 
 // Pin both original membership records and the intervening catalogue entry.
@@ -40,6 +41,8 @@ export function readingPath(from,to){
        return {...path,kind:'spaced',pair:[a,b],between}
    }
  }
+ const bridge=pairedPath(path)
+ if(bridge)return {...path,...bridge}
  const member=pointLessons.get(edges.find(e=>e.relation==='归属')?.id)
  if(member){
    if(edges.length===1)return {...path,kind:'member',member}
@@ -88,6 +91,7 @@ export function readingPlan(path,side='L',n=6){
  if(!path||!['R','L'].includes(side)||![4,5,6].includes(n))return []
  const {from,to,kind,course,member,edges}=path
  if(path.pair)return neighborSteps(path,side,n)
+ if(kind==='bridge')return pairedSteps(path,side,n)
  if(kind==='member')return pointPlan(member,from,side,n)
  if(kind==='two')return twoSteps(path,side,n)
  if(kind==='wrist')return wristPlan(side,n,true)
@@ -97,7 +101,7 @@ export function readingPlan(path,side='L',n=6){
  }
  if(!course)return []
  const start=course.to===from||nodes.get(from).action?.[1]===course.to?course.to:course.from
- const plan=channelPlan(course,start,course.channel?side:undefined)
+ const plan=channelPlan(course,start,side)
  return kind==='paired'&&n===4?plan.slice(1,5):plan.slice(0,n)
 }
 
@@ -120,13 +124,21 @@ export function pointConnection({text,subject,linked,specific},find,n){
      const side=first||fromLast||a.side||'L'
      return readingPlan(path,side==='M'?'L':side,n)
    }
+   if(a&&b&&[a,b].some(item=>item.kind==='point')&&[a,b].some(item=>item.kind==='route')){
+     const path=readingPath(a.id,b.id)
+     if(path?.kind!=='bridge')continue
+     const [first,last]=pair.map(t=>sidedTarget(t)?.side)
+     if(first&&last&&first!==last)return []
+     const point=a.kind==='point'?a:b
+     return readingPlan(path,first||last||point.side,n)
+   }
    for(const pos of [0,1]){
      const token=pair[pos],other=pair[1-pos]
      if(nodes.get(other)?.type!=='脏腑')continue
      const p=find(token)||(token.endsWith('穴')?find(token.slice(0,-1)):undefined)
-     if(p?.kind!=='point')continue
+     if(!['point','route'].includes(p?.kind))continue
      const path=pos?readingPath(other,p.id):readingPath(p.id,other)
-     if(path?.kind==='two')return readingPlan(path,p.side,n)
+     if(['two','bridge'].includes(path?.kind))return readingPlan(path,p.side,n)
    }
  }
 }

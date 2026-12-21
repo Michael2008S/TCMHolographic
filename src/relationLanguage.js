@@ -27,18 +27,20 @@ export function nodeText(id,lang){
 
 export function endpointText(path,id,side,lang){
  const name=nodeText(id,lang)
- if(!path.pair)return name
- const place=sideAt({id:path.from,side},id)
+ if(!path.pair&&!(path.kind==='bridge'&&['经穴','经脉'].includes(nodes.get(id)?.type)))return name
+ const place=sideAt({id:path.kind==='bridge'?path.member?.point||path.owner.from:path.from,side},id)
  const label={L:['左侧','Left'],R:['右侧','Right'],M:['正中','Midline']}[place]
  return say(lang,...label)+' · '+name
 }
 export function pathReading(path,edge,side,lang){
  const row=edgeReading(edge,lang)
- if(!row||!path.pair)return row
+ if(!row||!path.pair&&path.kind!=='bridge')return row
+ if(path.kind==='bridge')return {...row,a:endpointText(path,edge.from,side,lang),b:endpointText(path,edge.to,side,lang)}
  return {...row,a:endpointText(path,edge.from,side,lang)}
 }
 export const adjacentNote=lang=>say(lang,'两点在同一经脉的目录中相邻。序号不表示空间距离，两条箭头分别指向所属经脉。','Consecutive catalogue entries on one channel. The numbers do not measure distance. Each arrow points to the channel.')
 export function comparisonNote(path,lang){
+ if(path.kind==='bridge')return say(lang,'沿目录和传统配属逐条对读。起点与终点没有直接连线。人体仅作位置参照，不能推断疗效。','Follow the catalogue and traditional pairings one link at a time. The endpoints have no direct link. Anatomy is for orientation only.')
  if(path.kind==='neighbors')return adjacentNote(lang)
  if(path.kind!=='spaced')return ''
  const middle=(path.middle||[path.between]).map(id=>nodeText(id,lang)).join(lang==='en'?' / ':'、')
@@ -48,6 +50,7 @@ export function comparisonNote(path,lang){
 }
 export function courseText({kind},lang){
  const titles={
+   bridge:['沿表里关系对读','Follow the traditional pair'],
    spaced:['同经非相邻两点对读','Compare non-adjacent points'],
    neighbors:['同经相邻两点对读','Compare adjacent channel points'],
    channel:['讲解经脉归属','Explore the channel link'],member:['讲解经穴归属','Explore point membership'],

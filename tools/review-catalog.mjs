@@ -6,6 +6,7 @@ import {namePairs} from '../src/atlasNames.js'
 import {studyTerms,studyText,studyControls} from '../src/studyLanguages.js'
 import {edgeReading,readingLanguages} from '../src/relationLanguage.js'
 import {pointLessons} from '../src/pointLessons.js'
+import {partnerOf} from '../src/pairedPaths.js'
 import {channelLessons,channelFor} from '../src/channelLessons.js'
 import {domains as names,reviewers} from './review-work.mjs'
 import {traditional,easyTraditional,guidedWalk,guideLabels} from '../src/guideLanguages.js'
@@ -121,6 +122,18 @@ export function reviewCatalog(record,digest){
    t.scenes.map((s,i)=>['镜头 '+(i+1)+' · '+s.seconds+' 秒',s.key+'　'+s.refs.join('、')]))
  for(const s of readings)extra('reading/'+s.key,s.line,s.plain+' '+s.hint+' '+s.heading+'第 '+s.start+' 字 · '+edition.status,
    s.kind==='deep'?'rights medical':'rights medical spatial',[],[ref(edition.book+' · '+edition.chapter+' · '+edition.version,readingLink(s))],s.review==='approved')
+ for(const r of Object.values(channels)){
+   const pair=partnerOf(r.id)
+   if(!pair)continue
+   const {owner,edge,peer}=pair
+   const links=r.points.map(p=>[...pointLessons.values()].find(m=>m.point===p.id).id)
+   extra('story/pair-'+r.id,r.name+' · 由目录读表里','核对归属、属、表里和对经的属。两端没有直接关系，传统关联不作为解剖连接。','medical spatial',
+     [owner.id,edge.id,peer.id,...links],[],true,[
+       ['目录和归属',r.points.map((p,i)=>p.id+' '+links[i]).join(' / ')],
+       ['保留资料方向',[owner,edge,peer].map(e=>e.from+' '+e.relation+' → '+e.to).join(' / ')],
+       ['空间与侧别','核查两种次序、左右位置、大肠经交叉和无独立心包三焦模型时的范围说明。']
+     ])
+ }
  for(const h of hours)extra('hour/'+h.id,h.label+' · '+h.name,h.span+' '+h.guide,'medical',[],[ref('北京中医药大学 · 时辰配属',hourSource)])
  hours.forEach((h,i)=>{
    const text=hourReading(h.id),card=circadian[i]

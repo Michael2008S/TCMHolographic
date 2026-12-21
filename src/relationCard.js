@@ -70,10 +70,11 @@ export function relationCard(hash,lang,policy,make=makeQr,resolveTrial){
  if(!languages.includes(lang))lang='zh-CN'
  const {side}=parseScene(hash)
  const title=l=>[path.from,path.to].map(id=>endpointText(path,id,side,l)).join('  /  ')
- const note=path.pair?translated(l=>comparisonNote(path,l)):''
+ const note=path.pair||path.kind==='bridge'?translated(l=>comparisonNote(path,l)):''
  const minimum=path.kind==='spaced'?'4.6':'4.4'
  const brand=path.trial?word('观络　/　本机试读 · 未公开','Guanluo  /  Local trial · Unpublished'):word('观络　/　关系卡','Guanluo  /  Links')
  const destination=path.trial?word('链接只打开原关系图或对应位置，不能开启试读。','Links open only the original graph or location. The trial is not available by link.'):
+   path.kind==='bridge'?word('旧版可查看原图，整段课需要 4.11 或更新版。','Older versions show the graph. The full lesson requires 4.11 or later.'):
    note?word('在图谱中讲解这两点需要 '+minimum+' 或更新版。','The two-point lesson in the atlas requires '+minimum+' or later.'):''
  const options=readingLanguages.map(([id,name])=>'<option value="'+id+'"'+(lang===id?' selected':'')+'>'+name+'</option>').join('')
  const menu=path.edges.map((e,i)=>'<button data-go="'+i+'">'+escape(e.id)+'</button>').join('')

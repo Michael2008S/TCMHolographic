@@ -23,7 +23,7 @@ export function readingPanel(path,lang,change,side='L'){
    next.open=true;box.replaceWith(next)
    next.querySelector('select').focus({preventScroll:true})
  }
- if(path.pair)add(box,'p',comparisonNote(path,lang))
+ if(path.pair||path.kind==='bridge')add(box,'p',comparisonNote(path,lang))
  for(const row of rows){
    const article=add(box,'section','')
    add(article,'b',row.id+' · '+row.a+'　'+row.verb+' → '+row.b)

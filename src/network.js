@@ -102,9 +102,10 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    const trialNote=lang=>trialTitle(lang)+say(lang,' · 分享链接只保留原图，这组对读尚未公开。',' · Shared links open the original graph. This lesson is unpublished.')
    const reverse=lang=>say(lang,'反向对读','Reverse order')
    const otherSide=lang=>say(lang,side==='R'?'切换到左侧':'切换到右侧',side==='R'?'Switch to left':'Switch to right')
-   if(course?.trial){
+   const reversible=end&&(course?.trial||course?.kind==='bridge'||course?.kind==='paired')
+   if(reversible){
      action('netReverse',reverse(language))
-     if(!place&&sideAt(anchor(),root)!=='M')action('netTrialSide',otherSide(language))
+     if(!place&&sideAt(anchor(),root)!=='M')action(course.trial?'netTrialSide':'netCourseSide',otherSide(language))
    }
    if(course&&playChannelLesson)action('netCourse',courseText(course,language))
    if(share&&course)action('netCard',say(language,'动态关系卡','Interactive card'))
@@ -117,8 +118,8 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      label.id='netTrial'
      label.textContent=trialNote(language)
      $('netSelection').prepend(label)
-     $('netReverse').onclick=()=>center(end,root)
    }
+   if(reversible)$('netReverse').onclick=()=>center(end,root)
    if(course&&playChannelLesson)$('netCourse').onclick=()=>{
      const steps=readingPlan(course,side)
      leave(()=>playChannelLesson(steps.map(s=>({...s,seconds:10})),language,course.trial?trialTitle(language):undefined))
@@ -139,7 +140,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
      const source=$('netDetail').querySelector('a')
      source?.scrollIntoView({block:'nearest'});source?.focus({preventScroll:true})
    }
-   const sideButton=$('netSide')||$('netTrialSide')
+   const sideButton=$('netSide')||$('netTrialSide')||$('netCourseSide')
    if(sideButton)sideButton.onclick=()=>{side=side==='R'?'L':'R';choose(focus);setSaved()}
    if($('netCenter'))$('netCenter').onclick=()=>center(n.id)
    if(n)$('netOpen').onclick=()=>leave(()=>open(n.id,sideAt(anchor(),n.id)))
@@ -173,11 +174,9 @@ export function network(start,{open,locate,share,compose,playChannelLesson,mode=
    if(course){
      const panel=readingPanel(course,language,value=>{
        language=value
-       if(course.trial){
-         $('netTrial').textContent=trialNote(value)
-         $('netReverse').textContent=reverse(value)
-         if($('netTrialSide'))$('netTrialSide').textContent=otherSide(value)
-       }
+       if(course.trial)$('netTrial').textContent=trialNote(value)
+       if(reversible)$('netReverse').textContent=reverse(value)
+       if(!place&&sideButton)sideButton.textContent=otherSide(value)
        if($('netCourse'))$('netCourse').textContent=courseText(course,value)
        if($('netCard'))$('netCard').textContent=say(value,'动态关系卡','Interactive card')
        if($('netCompose'))$('netCompose').textContent=say(value,'用整段创作','Edit full lesson')
