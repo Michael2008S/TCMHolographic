@@ -55,7 +55,7 @@ test('archive names cannot bypass view validation',()=>{
  const row={name:'我的对照',item}
  assert.deepEqual(checkedWorks([row]),[row])
  assert.throws(()=>checkedWorks([{...row,item:{...item,views:[]}}]))
- assert.throws(()=>checkedWorks(Array(65).fill(row)))
+ assert.throws(()=>checkedWorks(Array(97).fill(row)))
 })
 import {mergeWorks} from '../src/works.js'
 test('archive merge preserves conflicting names and deduplicates repeats',()=>{

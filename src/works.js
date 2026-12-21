@@ -4,7 +4,7 @@ import {validatePack} from './extensionPacks.js'
 import {studyView} from './studyViews.js'
 export const worksKey='guanluo.works.v1'
 export function checkedWorks(list){
- if(!Array.isArray(list)||list.length>64)throw Error('作品集最多 64 份')
+ if(!Array.isArray(list)||list.length>96)throw Error('作品集最多 96 份')
  return list.map(row=>{
    const {name,item}=row
    if(typeof name!=='string'||!name.trim()||name.length>100||Object.keys(row).length!==2)throw Error('作品名称无效')
@@ -81,11 +81,14 @@ export function worksPanel(host,handlers){
    list.replaceChildren()
    try{
      const rows=collection(localStorage)
-     status.textContent='本机命名副本 '+rows.length+' / 64'
+     status.textContent='本机命名副本 '+rows.length+' · 64 份后只可合并备份'
      const save=(item,name,index)=>{
        const next=prompt('本机副本名称',name)?.trim()
        if(!next)return
-       if(index==null)rows.unshift({name:next,item})
+       if(index==null){
+         if(rows.length>=64)throw Error('已达 64 份命名副本上限，请先整理作品。')
+         rows.unshift({name:next,item})
+       }
        else rows[index].name=next
        write(rows)
      }

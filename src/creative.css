@@ -214,3 +214,9 @@ body.hasSheet #viewer :is(#studyQuick,#studyCompareBar):not([hidden]){bottom:cal
  #creatorPage .makerTabs strong{flex-basis:100%}
  #creatorPage .makerTabs button{flex:1}
 }
+
+#workShelf{line-height:1.6;overflow-wrap:anywhere}
+#workShelf summary{cursor:pointer;color:var(--jade);padding:10px 0}
+#workShelf article{padding:8px 0;border-top:1px solid #406363}
+#workShelf input{max-width:100%;box-sizing:border-box}
+#workShelf button{margin:4px;min-height:42px}
