@@ -80,6 +80,8 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
    status.hidden=false
    if(save(status)){
      saved=true
+     const hint={en:' Resume from Home. Ask a friend to trace both lines.', 'zh-Hant':' 下次從首頁續看，可請同伴指出兩條線。'}
+     status.append(hint[currentLanguage()]||' 下次从首页续看，可请同伴指出两条线。')
      advance.textContent='回首页'
    }else advance.textContent='重试保存'
  }
