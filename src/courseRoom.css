@@ -76,3 +76,15 @@
 #wristGuide button{flex:auto}
 #wristGuide .glossChoices button{transition:none;-webkit-tap-highlight-color:transparent}
 #wristGuide .glossChoices button:focus-visible{outline:2px solid #b5f6e7;outline-offset:1px}
+
+#courseActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+#courseActions button{flex:auto;min-height:44px}
+#courseSaved:not(:empty){display:block;color:#bce4db;margin:7px 0;line-height:1.5}
+.observationEntry:has(#resumeCourse:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
+.observationEntry #resumeCourse{color:var(--amber);font-weight:600;overflow-wrap:anywhere;line-height:1.15}
+#savedList .courseLibrary{display:flex;border-bottom:1px solid var(--line);gap:10px}
+#savedList .courseLibrary button{border-bottom:0;min-width:0;overflow-wrap:anywhere}
+#savedList .courseLibrary button:last-child{width:auto;white-space:nowrap;color:#d3bba3}
+@media(max-width:390px){
+ .observationEntry:has(#resumeCourse:not([hidden])) button{font-size:12px;letter-spacing:0;overflow-wrap:anywhere}
+}

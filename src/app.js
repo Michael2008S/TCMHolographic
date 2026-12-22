@@ -1,5 +1,6 @@
 import {anchorOf,pathAnchor,sideAt,sideForNetwork} from './graphSide.js'
 import {unsupportedCommand} from './sceneLanguages.js'
+import {setupCourseHome,reopenCourse} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
@@ -1687,6 +1688,12 @@ function openVerses(value,received=false){
   verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step)=>classroom.start(bridgeLesson(side),back,{step}))
 }
 $('openVerses').onclick=()=>openVerses()
+function resumeCourse(item,fromSaved){
+  const {lesson,position,refs}=reopenCourse(item)
+  const back=fromSaved?()=>$('saved').click():null
+  if(!classroom.start(lesson,back,{step:position,refs}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+}
+setupCourseHome(resumeCourse,toast)
 const observation=setupObservation({
  getBody:()=>visual?.mapData(),
  display:s=>displayShared(s,true),
@@ -2094,7 +2101,7 @@ const intro=firstWalk({dialog,
 })
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
-const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>openVerses(place))
+const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>openVerses(place),resumeCourse)
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
 const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})

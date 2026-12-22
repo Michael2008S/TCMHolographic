@@ -7,7 +7,7 @@ const chars=new Map([...hans].map((c,i)=>[c,hant[i]]))
 export function traditionalText(value){
  return Array.from(value,c=>chars.get(c)||c).join('')
    .replaceAll('谷雨','穀雨').replaceAll('表裡','表裏').replaceAll('恢複','恢復').replaceAll('答複','答覆')
-   .replaceAll('複原','復原').replaceAll('繫統','系統')
+   .replaceAll('書簽','書籤').replaceAll('複原','復原').replaceAll('繫統','系統')
    .replaceAll('關系','關係').replaceAll('聯系','聯繫')
    .replaceAll('裡程','里程').replaceAll('合並','合併').replaceAll('並發','併發')
 }
@@ -16,5 +16,5 @@ export function traditionalText(value){
 // the original question. Ambiguous prose and source records are untouched.
 const reverse=new Map([...chars].map(([cn,tw])=>[tw,cn]))
 export function simplifiedCommand(value){
- return Array.from(value.replaceAll('穀雨','谷雨').replaceAll('關係','关系').replaceAll('聯繫','联系').replaceAll('恢復','恢复').replaceAll('表裏','表里'),c=>reverse.get(c)||c).join('')
+ return Array.from(value.replaceAll('書籤','书签').replaceAll('穀雨','谷雨').replaceAll('關係','关系').replaceAll('聯繫','联系').replaceAll('恢復','恢复').replaceAll('表裏','表里'),c=>reverse.get(c)||c).join('')
 }

@@ -1,3 +1,4 @@
+import {word,timeLang} from './timeWords.js'
 import {revisit,revisitPanel} from './revisit.js'
 import {bindDetailPanel,detailMark} from './detailProgress.js'
 import {progressOf} from './atlasProgress.js'
@@ -8,7 +9,7 @@ const $=id=>document.getElementById(id)
 export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
 const hiddenRevisit='guanluo.library.v1.hideRevisit'
 const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
-const timestamp=at=>new Date(at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+const timestamp=at=>new Date(at).toLocaleString(timeLang(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 
 export function setupJournal({getBody,capture,restore,entries,toast,openPlace,openDetail}){
  let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
@@ -25,10 +26,10 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    tracking=false
    $('saved').classList.remove('recording')
    if($('trackVisits')){
-     $('trackVisits').textContent='开启自动记录'
+     $('trackVisits').textContent=word('开启自动记录','Start logging')
      $('trackVisits').setAttribute('aria-pressed','false')
    }
-   message('本机存储不可用，记录未写入。请检查浏览器设置或剩余空间。')
+   message(word('本机存储不可用，记录未写入。请检查浏览器设置或剩余空间。','Could not save. Check storage settings and free space.'))
  }
  function read(){
    try{
@@ -61,9 +62,9 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
  function record(manual=false,forced=false){
    if(!manual&&!tracking)return
    const raw=capture(manual)
-   if(!raw){if(manual)message('请先打开人体、经脉、古籍、沙盘或分镜。');return}
+   if(!raw){if(manual)message(word('请先打开人体、经脉、古籍、沙盘或分镜。','Open the body, a channel, a text, sandbox or scene first.'));return}
    const value=read()
-   if(broken)return message('记录不兼容或浏览器禁用了存储。未覆盖旧记录。')
+   if(broken)return message(word('记录不兼容或浏览器禁用了存储。未覆盖旧记录。','Incompatible records or storage disabled. Original records kept.'))
    if(!manual&&!tracking)return
    let next
    try{
@@ -71,7 +72,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
      skip=null
      next=addVisit(value,raw,manual)
    }catch(err){
-     if(manual)message(value.saved.length>=saveLimit?err.message:'当前镜头还未就绪，请稍后再试。')
+     if(manual)message(value.saved.length>=saveLimit?err.message:word('当前镜头还未就绪，请稍后再试。','View is loading. Try again shortly.'))
      return
    }
    if(value!==next){
@@ -85,13 +86,13 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    }
    if(manual){
      paint()
-     message('已保存。可在「我的收藏」中接着看。')
+     message(word('已保存。可在「我的收藏」中接着看。','Saved. Resume from Saved.'))
      return true
    }
  }
  function open(s){
    if(!s)return
-   if(!restore(cleanVisit(s)))message('人体尚未加载完成，请稍后再试。')
+   if(!restore(cleanVisit(s)))message(word('人体尚未加载完成，请稍后再试。','The model is loading. Try again shortly.'))
    else window.dispatchEvent(new Event('guanluo:exploration_resume'))
  }
  function home(value){
@@ -108,15 +109,15 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    }:null
    if(!first){b.textContent='';b.onclick=null;return}
    const [kind,label]=describe(first.scene,entries)
-   b.textContent='接着看 · '+kind+'　'+label
+   b.textContent=word('接着看 · ','Resume · ')+kind+'　'+label
    b.onclick=()=>open(latest(read())?.scene)
  }
  function rows(list,key){
    if(!list.length)return ''
-   const heading=key==='saved'?'我的位置':'最近足迹'
+   const heading=key==='saved'?word('我的位置','My positions'):word('最近足迹','Recent visits')
    return `<h3>${heading} · ${list.length}</h3><ol>${list.map(({at,scene},i)=>{
      const [kind,name,detail]=describe(scene,entries)
-     return `<li><button data-visit="${key}" data-index="${i}"><small>${kind}　${timestamp(at)}　${detail}</small><strong>${name}</strong></button><button data-remove="${key}" data-index="${i}" aria-label="移除${name}">移除</button></li>`
+     return `<li><button data-visit="${key}" data-index="${i}"><small>${kind}　${timestamp(at)}　${detail}</small><strong>${name}</strong></button><button data-remove="${key}" data-index="${i}" aria-label="${word('移除','Remove ')}${name}">${word('移除','Remove')}</button></li>`
    }).join('')}</ol>`
  }
  function paint(){
@@ -129,12 +130,12 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    const known=isMap&&!broken?progressOf(value):null
    const pair=broken||hide?null:revisit(value,new Date(),tracking)
    const map=known?mapPanel(value,!!latest(value),known):''
-   container.innerHTML=map+`<h3>探索足迹</h3>
-     <div class="links"><button id="saveVisit" ${unavailable}>保存当前画面</button>
-     <button id="trackVisits" aria-pressed="${tracking}" ${unavailable}>${tracking?'停止自动记录':'开启自动记录'}</button>
-     ${!broken&&(latest(value)||hide)?'<button id="revisitToggle" aria-pressed="'+!hide+'">'+(hide?'开启昨日对照':'关闭昨日对照')+'</button>':''}
-     ${broken||latest(value)||value.archive?'<button id="clearVisits">清空足迹</button>':''}</div>
-     <p>${broken?'记录无法读取，请检查存储设置或备份。':`仅存本机。可手动保存 ${saveLimit} 个位置，${tracking?'正在':'开启后'}另记最近 ${recentLimit} 次探索。合并和超出上限的自动足迹只留去重的图谱编号。清空足迹也清除这些编号。恢复后暂停播放，不保存问题、对话或录音。`}</p>
+   container.innerHTML=map+`<h3>${word('探索足迹','Visits')}</h3>
+     <div class="links"><button id="saveVisit" ${unavailable}>${word('保存当前画面','Save view')}</button>
+     <button id="trackVisits" aria-pressed="${tracking}" ${unavailable}>${tracking?word('停止自动记录','Stop logging'):word('开启自动记录','Start logging')}</button>
+     ${!broken&&(latest(value)||hide)?'<button id="revisitToggle" aria-pressed="'+!hide+'">'+(hide?word('开启昨日对照','Compare with yesterday'):word('关闭昨日对照','Hide yesterday'))+'</button>':''}
+     ${broken||latest(value)||value.archive?'<button id="clearVisits">'+word('清空足迹','Clear visits')+'</button>':''}</div>
+     <p>${broken?word('记录无法读取，请检查存储设置或备份。','Cannot read records. Check storage settings or your backup.'):word(`仅存本机。可手动保存 ${saveLimit} 个位置，${tracking?'正在':'开启后'}另记最近 ${recentLimit} 次探索。合并和超出上限的自动足迹只留去重的图谱编号。清空足迹也清除这些编号。恢复后暂停播放，不保存问题、对话或录音。`,`On this device only. Save up to ${saveLimit} positions. ${tracking?'Automatic logging keeps':'Enable logging to keep'} the latest ${recentLimit} visits. Merged and older automatic visits keep only unique atlas IDs until you clear visits. Restored scenes start paused. Questions, chats and recordings stay out of the visit log.`)}</p>
      <p id="trailStatus" role="status"></p>${rows(value.saved,'saved')}${rows(value.recent,'recent')}`
    if(pair){
      const current=fn=>scene=>{
@@ -178,35 +179,35 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
        try{
          if(hide)localStorage.removeItem(hiddenRevisit)
          else localStorage.setItem(hiddenRevisit,'yes')
-       }catch{message('本机不能保存此偏好。');return}
+       }catch{message(word('本机不能保存此偏好。','Could not save this preference.'));return}
        paint()
-       message(hide?'昨日对照已关闭，原记录保留。':'昨日对照已开启，只读取昨天手动保存和已启用的自动记录。')
+       message(hide?word('昨日对照已关闭，原记录保留。','Comparison hidden. Records kept.'):word('昨日对照已开启，只读取昨天手动保存和已启用的自动记录。','Compare only the manual and enabled automatic visits from yesterday.'))
        return
      }
      if(b.id==='trackVisits'){
        if(!changeTracking(!tracking))return
        if(tracking&&record()===false)return
        paint()
-       message(tracking?'自动记录已开启，随时可停止。':'已停止自动记录，已有足迹保留。')
+       message(tracking?word('自动记录已开启，随时可停止。','Logging enabled. Stop at any time.'):word('已停止自动记录，已有足迹保留。','Logging stopped. Existing visits kept.'))
        return
      }
      const {visit,remove,index}=b.dataset
      if(visit)return open(value[visit][index].scene)
      if(!remove&&b.id!=='clearVisits')return
      if(remove){
-       if(!confirm('移除这个位置？'))return
+       if(!confirm(word('移除这个位置？','Remove this position?')))return
        const current=read()
-       if(broken||JSON.stringify(value)!==JSON.stringify(current)){paint();message('记录已变化，请重新选择。');return}
+       if(broken||JSON.stringify(value)!==JSON.stringify(current)){paint();message(word('记录已变化，请重新选择。','Records changed. Select again.'));return}
        value[remove].splice(+index,1)
        const here=capture(false)
        if(here)skip=visitKey(here)
        if(!beforeErase()||!write(value))return
      }else{
-       if(!confirm('停止自动记录，并清空本机所有手动保存的位置、足迹、上次打开的科普问题和探索进度？收藏、兴趣和学习进度保留。'))return
+       if(!confirm(word('停止自动记录，并清空本机所有手动保存的位置、足迹、上次打开的科普问题和探索进度？收藏、兴趣和学习进度保留。','Stop logging and clear all manual positions, visits, the last question and exploration progress? Saved items, interests and study progress stay.')))return
        if(!beforeErase(true)||!changeTracking(false)||!write(emptyVisits()))return
      }
      paint()
-     message(remove?'已移除。':'已清空探索足迹。')
+     message(remove?word('已移除。','Removed.'):word('已清空探索足迹。','Visits cleared.'))
    }
  }
  function mount(el){
