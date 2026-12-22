@@ -14,3 +14,4 @@
 - 六个可用逻辑核心且内存至少 15 GiB 时，启动两个预览队列，并行执行跨版接收；TEST_SERIAL=1 可复现串行。站点、工作台、连续巡览在两队列完成后依次执行。统计脚本等接收和预览都退出才可改写站点。
 - 遇到部分脚本用 import.meta.url 定位，还有脚本用工作目录定位。第二队列复制源码和构建，单独写证据，结束统一归档，重名证据另存 duplicate-evidence。每例日志在 .work/logs。定向检查 v40 也需站点进度页，已补齐准备步骤。
 - 首轮版本回归发现 verseShare、versePlaces、groupReview 使用 Download.path()，连接浏览器时 Playwright 禁止直接读取远端路径。调度器现在对涉及该 API 的脚本保留本机启动，继续校验真实下载文件。测试脚本的 npm 命令会被 src/library.js 和 releaseFamilies.js 引入页面，故构建标识随 package.json 改变，比较时单独列出两次标识。
+- 历史版本仍从固定的 Git 提交提取源码并执行全部解析断言。仅缓存 dist/index.html，键包含提交、Node、平台架构及依赖锁文件，命中还需校验 SHA-256 和页面版本。损坏重建，CI 或 TEST_NO_CACHE=1 禁用。test:compat:sample 仅供开发检查最早版、发布版、最近版及关键能力边界，写独立的 compatibility-sample.json。完整回归依然运行所有版本的真实浏览器场景。

@@ -53,3 +53,34 @@ test('并行分组不重不漏，性能与离线组独占主目录',async()=>{
  const manifest=[...select()].flatMap(([g,ns])=>ns.map(n=>g+'/'+n))
  assert.deepEqual(seen.sort(),manifest.sort())
 })
+
+import {cacheKey,cachedPage,sampleVersions} from './receiver-cache.mjs'
+import {receivers} from './compatCatalog.mjs'
+import {scratch} from '../tools/workspace-cleanup.mjs'
+import {writeFile,readFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+test('接收抽样保留发布版和兼容边界，完整模式不启用抽样',()=>{
+ const sample=sampleVersions(receivers,'3.6.0-preview.1')
+ assert(sample.length<receivers.length)
+ for(const v of ['3.6.0-preview.1','4.0.0-preview.1',receivers[0][0],receivers.at(-1)[0]])assert(sample.some(r=>r[0]===v))
+ assert.equal(plan('changed',['src/shareLink.js']).sample,true)
+ assert(!plan('full').sample)
+})
+test('历史页面缓存命中、损坏重建、锁文件变更和禁用缓存',async()=>{
+ await scratch(tmpdir(),'cache-test-',async dir=>{
+   let builds=0
+   const version='1',html='<meta name="guanluo-version" content="1"><meta name="guanluo-build" content="1234567890">'
+   const target=join(dir,'page'),key=cacheKey('a'.repeat(40),'lock')
+   const options={dir,key,version,target,rebuild(){builds++;return writeFile(target,html)}}
+   assert.notEqual(key,cacheKey('a'.repeat(40),'changed'))
+   assert.equal(await cachedPage(options),false)
+   await writeFile(target,'')
+   assert.equal(await cachedPage(options),true)
+   assert.equal(await readFile(target,'utf8'),html)
+   await writeFile(join(dir,key),'bad')
+   assert.equal(await cachedPage(options),false)
+   assert.equal(await cachedPage({...options,disabled:true}),false)
+   assert.equal(builds,3)
+ })
+})

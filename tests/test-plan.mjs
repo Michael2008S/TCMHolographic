@@ -21,7 +21,7 @@ const modules=[
  [/^(network|relation|pairedPaths|pathSequence)/,'core/networkLink body/networkPairs v42 v411/pairedPaths site/networkSite'],
  [/^(pocket|lecture|sceneAnswer|teacher|shotLanguages)/,'roadmap/roadmapAI v414/fieldChat v39 v34 v461'],
  [/^(welcome|navigation|publicScene|quickstart)/,'core/welcome roadmap/publicScene story/navigation story/quickstart story/firstWalk'],
- [/^(viewDeck|workArchive|works|viewCreator|viewPlanes)/,'v410 v4101 v48 v412/deckLink v412/deckSheet site/deckSite'],
+ [/^(deckLink|viewDeck|workArchive|works|viewCreator|viewPlanes)/,'v410 v4101 v48 v412/deckLink v412/deckSheet site/deckSite'],
  [/^(share|receiver|releaseFamilies)/,'core/sharing v47/receiverPreview v421/defaultReceiver site/pwa']
 ]
 export function plan(mode,paths=[]){
@@ -40,7 +40,7 @@ export function plan(mode,paths=[]){
    }
  }else if(mode!=='quick')throw Error('未知模式 '+mode)
  select(keys)
- return {mode,keys:[...new Set(keys)]}
+ return {mode,keys:[...new Set(keys)],sample:paths.some(p=>/^src\/(share|receiver|releaseFamilies|verseLink|deckLink)/.test(p))}
 }
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024})
 export const untracked=()=>git('ls-files','--others','--exclude-standard','-z').split('\0').filter(Boolean)

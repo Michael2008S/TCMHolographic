@@ -21,6 +21,11 @@ import {shareTarget,receiverPolicy,recommendedChoice,publicReceiver} from '../sr
 import {topics} from '../src/observationTopics.js'
 import pkg from '../package.json' with {type:'json'}
 
+import {cacheKey,cachedPage,sampleVersions} from './receiver-cache.mjs'
+import published from '../docs/published-preview.json' with {type:'json'}
+const sample=process.argv[2]==='--sample'
+if(process.argv.length>(sample?3:2))throw Error('仅支持 --sample')
+const lock=await readFile('package-lock.json')
 const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
 const output=resolve('.work/next')
 await mkdir(output,{recursive:true})
@@ -100,7 +105,13 @@ async function rebuild([version,commit,count]){
    ...topics.map(t=>'#scene/1/observe/'+t.id)]){
    assert(oldLinks.parseScene(version.startsWith('3.3')?compatible(token):exact(token)),token)
  }
- execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'})
+ await mkdir(join(dir,'dist'),{recursive:true})
+ const hit=await cachedPage({
+   dir:join(root,'.work','receiver-cache'),key:cacheKey(commit,lock),version,
+   target:join(dir,'dist/index.html'),disabled:!!process.env.CI||process.env.TEST_NO_CACHE==='1',
+   rebuild:()=>execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'})
+ })
+ console.log(version,hit?'历史页面命中':'历史页面重建')
  const build=buildInfo(await readFile(join(dir,'dist/index.html'),'utf8'),version)
  report.receivers.push({...build,commit,...counts,decks,passages,verseGroups:reader?pairCount:0})
  console.log(version,counts)
@@ -175,7 +186,7 @@ async function check(receiver,hash,index){
 }
 try{
  const receivers=[]
- for(const spec of versions)receivers.push(await rebuild(spec))
+ for(const spec of sample?sampleVersions(versions,published.version):versions)receivers.push(await rebuild(spec))
  receivers.push({dir:resolve('.'),parse:links.parseScene,build:report.sender})
  browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
  for(const receiver of receivers){
@@ -207,7 +218,8 @@ try{
  report.trialEndpoints=await checkTrialReceivers(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
  assert.equal(report.trialEndpoints.length,40)
  assert.deepEqual(errors,[])
- await writeFile(join(output,'compatibility.json'),JSON.stringify(report,null,2)+'\n')
+ assert.equal(report.examples.length,receivers.length*checks.length)
+ await writeFile(join(output,sample?'compatibility-sample.json':'compatibility.json'),JSON.stringify(report,null,2)+'\n')
 }finally{
  await browser?.close()
  await rm(staging,{recursive:true,force:true})

@@ -26,7 +26,7 @@ async function previous(name){
  return retryPlan(JSON.parse(await readFile(latest.file,'utf8')))
 }
 if(requested==='retry'?(base!==undefined):flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
-const {mode,keys,reason,compat}=requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
+const {mode,keys,reason,compat,sample}=requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
 const full=mode==='full'
 if(reason)console.log('未映射的改动，执行完整检查',reason)
 const started=Date.now()
@@ -65,7 +65,7 @@ const npm=process.env.npm_execpath
 if(!npm)throw Error('请使用 npm run test:full')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
 await run('unit',[npm,'test'])
-if(!full&&compat&&await task('build'))await run('receivers',['tests/compatVersions.mjs'])
+if(!full&&(compat||sample)&&await task('build'))await run('receivers',['tests/compatVersions.mjs',...(sample?['--sample']:[])])
 if(!full&&keys.length){
  console.log('定向检查',keys.join(' '))
  if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')&&
