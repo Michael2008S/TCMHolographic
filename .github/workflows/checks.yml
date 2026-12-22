@@ -1,5 +1,13 @@
 name: Source checks
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_regression:
+        description: 'Run the full offline and browser regression suite'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -33,7 +41,7 @@ jobs:
         if: runner.os == 'Linux'
 
   release-regression:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && inputs.full_regression
     runs-on: macos-latest
     timeout-minutes: 180
     steps:

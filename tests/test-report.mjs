@@ -26,6 +26,7 @@ export async function markdown(cwd,report,checks){
   '',report.jobs.length+' 个任务，'+checks.length+' 个预览组，'+rows.length+' 个预览用例。','',
   '| 任务 | 状态 | 秒 |','| --- | --- | ---: |',
   ...report.jobs.map(j=>'| ['+j.name+']('+j.log+') | '+(j.status===0?'通过':j.signal||'失败')+' | '+(j.ms/1000).toFixed(1)+' |')]
+ if(report.unmapped?.length)lines.push('','## 需核对覆盖的改动','','以下文件补测了首页、搜索和画面上下文，尚无专门映射。','',...report.unmapped.map(file=>'- '+JSON.stringify(file)))
  if(failed.length)lines.push('','## 失败定位','',...failed.map(r=>'- ['+r.key+']('+r.log+')'))
  if(rows.length)lines.push('','## 最慢的预览用例','',...rows.sort((a,b)=>b.ms-a.ms).slice(0,8).map(r=>'- ['+r.key+']('+r.log+') '+(r.ms/1000).toFixed(1)+' 秒'))
  await writeFile(join(cwd,'report.md'),lines.join('\n')+'\n')

@@ -34,7 +34,7 @@
     "test:changed": "node tests/validate-all.mjs changed",
     "test:core": "node tests/validate-all.mjs core",
     "test:version": "node tests/validate-all.mjs version",
-    "test:full": "node tests/validate-all.mjs",
+    "test:full": "node tests/validate-all.mjs full",
     "test:semantic": "npm run prepare:semantic && node tests/semantic.mjs",
     "test:dictation": "npm run prepare:dictation && npm run prepare:semantic && node tests/sample.mjs",
     "test:classroom": "node tests/classroom.mjs",

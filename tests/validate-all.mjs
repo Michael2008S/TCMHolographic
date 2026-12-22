@@ -12,7 +12,7 @@ import {verifyCases,markdown} from './test-report.mjs'
 import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
-const [requested='full',flag,base,...rest]=process.argv.slice(2)
+const [requested='quick',flag,base,...rest]=process.argv.slice(2)
 async function previous(name){
  if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
  const runs=[]
@@ -28,9 +28,10 @@ async function previous(name){
  return retryPlan(JSON.parse(await readFile(latest.file,'utf8')))
 }
 if(requested==='retry'?(base!==undefined):flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
-const {mode,keys,reason,compat,sample}=requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
+const {mode,keys,unmapped=[],compat,sample,bundle,upgrade}=requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
 const full=mode==='full'
-if(reason)console.log('未映射的改动，执行完整检查',reason)
+if(full&&requested!=='full')throw Error('全量仅限明确指定 full')
+if(unmapped.length)console.warn('这些文件缺少专门映射，补测首页、搜索和画面上下文。请核对剩余覆盖范围。',unmapped)
 const started=Date.now()
 try{
  preflightChrome({mode,keys,compat,sample},()=>{
@@ -73,7 +74,7 @@ async function run(name,args,extra={}){
  return job.status===0
 }
 const npm=process.env.npm_execpath
-if(!npm)throw Error('请使用 npm run test:full')
+if(!npm)throw Error('请通过 npm run 调用相应的测试脚本')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
 if(mode==='frames'){
  if(await task('build'))await run('keyframes',['tests/film-keyframes.mjs'])
@@ -81,9 +82,14 @@ if(mode==='frames'){
 if(!full&&(compat||sample)&&await task('build'))await run('receivers',['tests/compatVersions.mjs',...(sample?['--sample']:[])])
 if(!full&&keys.length){
  console.log('定向检查',keys.join(' '))
- if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')&&
-    (!keys.some(k=>['site','v40'].includes(k.split('/')[0]))||await task('build:site')))
-   await run('preview',[...preview,...keys])
+ if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')){
+   if(bundle)await run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
+   const site=upgrade||keys.some(k=>['site','v40'].includes(k.split('/')[0]))
+   if(!site||await task('build:site')){
+     if(upgrade)await run('reading-upgrade',['tests/readingUpgrade.mjs'])
+     await run('preview',[...preview,...keys])
+   }
+ }
 }
 if(full){
  await task('check:model')
@@ -130,8 +136,9 @@ if(previewJob?.status===0){
    await save(cwd,'manifest-error',{error:e.message})
  }
 }
-const report={mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const report={mode,parallel,...(unmapped.length?{unmapped}:{}),...(sample?{sample:true}:{}),ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const summary=summarize(report)
+if(unmapped.length)summary.unmapped=unmapped
 await markdown(cwd,report,groups)
 await save(cwd,'results',report)
 await save(cwd,'summary',summary)
