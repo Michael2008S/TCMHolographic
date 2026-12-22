@@ -1,3 +1,4 @@
+import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
 import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
@@ -70,6 +71,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      const clock=motion?lessonPose(lesson,position):null
      const i=clock?clock.index:position
      const s=steps[i]
+     look(i,position!==i)
      if(step!==i){
        if(!motion||step<0)display(s)
        step=i
@@ -119,7 +121,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage">${received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
-   <p id="courseText"></p><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
+   <p id="courseText"></p><details id="courseLook"></details><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
    <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
@@ -127,6 +129,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
    </div></article>`
    document.body.append(room)
+   const look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs')})
    $('courseTitle').textContent=lesson.title
    if(!motion)room.querySelector('.lessonTop small').textContent=(lesson.side==='R'?t('右腕','Right wrist'):t('左腕','Left wrist'))+' · '+
      (lesson.reverse?t('反读','Reverse'):t('正读','Forward'))

@@ -107,3 +107,12 @@
 #shareWrist input,#shareWrist select{box-sizing:border-box;width:100%;min-width:0;padding:7px 10px;font-size:16px;background:#0d2931;color:#e0eae8;border:1px solid #366364;border-radius:10px;min-height:44px}
 #shareWrist canvas:not([hidden]){display:block;max-width:min(100%,240px);height:auto;margin:12px auto}
 #shareWrist #wristStatus{color:#ffdc93}
+
+#courseLook{margin-block:9px;border-radius:10px;background:#16313a;padding:2px 12px;font-size:15px;line-height:1.6}
+#courseLook summary{cursor:pointer;padding:10px 0;color:#ffe1a3}
+#courseLook h4,#courseLook p{margin:7px 0}
+#courseLook button{max-width:100%;margin:4px 4px 6px 0;overflow-wrap:anywhere}
+#courseLook button[aria-pressed=true]{color:#072d2b;background:#a0e4d1}
+#courseLook small{display:block;white-space:pre-line;font-size:14px;color:#b7d8d9}
+#courseLook #lookReply{color:#ffdf96}
+#courseLook #lookReply:empty{display:none}
