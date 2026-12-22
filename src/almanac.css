@@ -196,3 +196,8 @@
  :lang(en) .termRow div{grid-template-columns:repeat(2,minmax(0,1fr))}
  :lang(en) .seasonCards button{height:auto;padding-right:38px}
 }
+
+#seasonPair{padding-block:8px}
+#seasonPair article{border-inline-start:2px solid #73958980;padding-inline-start:10px;margin:12px 0}
+#seasonPair textarea{width:100%;min-height:9em;box-sizing:border-box}
+#seasonPair button{max-width:100%;white-space:normal;margin-bottom:5px}

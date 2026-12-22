@@ -116,3 +116,12 @@
 #courseLook small{display:block;white-space:pre-line;font-size:14px;color:#b7d8d9}
 #courseLook #lookReply{color:#ffdf96}
 #courseLook #lookReply:empty{display:none}
+#wristPackage{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:#102b35;border:1px solid #52798a;padding:9px;border-radius:10px}
+#wristPreview{line-height:1.65;overflow-wrap:anywhere}
+#digitLesson{padding:10px;border:1px solid #457074;border-radius:14px;margin-block:10px;overflow-wrap:anywhere}
+#digitLesson summary{color:#f1d199;cursor:pointer;padding:6px}
+#digitLesson button{white-space:normal;height:auto;min-height:44px;margin:6px 5px 5px 0;padding:9px;border-radius:10px;border:1px solid #458381;background:#133840;color:#daf5ed}
+#digitLesson [aria-pressed=true],#digitLesson mark{background:#b3ecdc;color:#143235}
+#digitLesson small{display:block;line-height:1.7;margin-block:10px}
+#courseLook input{font:inherit;width:100%;min-height:44px;background:#0b222c;border:1px solid #578687;color:#effaff;border-radius:9px;padding:8px;box-sizing:border-box;margin-block:6px}
+#stopReply{white-space:pre-line;color:#ffdf96}

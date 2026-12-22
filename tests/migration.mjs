@@ -28,7 +28,7 @@ await preview(async({p,tap,shot})=>{
  }
  const move=async()=>{await tap('#saved');await tap('#moveData')}
  const saved=coursePlace(bridgeLesson('R'),3,true)
- const book={pair:pairIds[0],plain:false,side:'R',sources:1}
+ const book={pair:pairIds[0],gloss:'pairing',plain:false,side:'R',sources:1}
  const calls=[]
  p.on('request',r=>{if(/^https?:/.test(r.url()))calls.push(r.url())})
  await move()
@@ -62,6 +62,7 @@ await preview(async({p,tap,shot})=>{
  await upload(places)
  await tap('#moveApply')
  await p.waitForSelector('#moveRead')
+ assert.match(await p.innerText('#moveReceipt summary'),/已导入 1 类/)
  assert.equal(await data(choice),'yes')
  assert.deepEqual(await read(courseKey),[saved])
  for(const width of [320,780,360]){
@@ -102,6 +103,11 @@ await preview(async({p,tap,shot})=>{
  await tap('#moveData')
  await tap('[data-move=places]')
  await tap('#moveVerse')
+ assert.equal(await p.getAttribute('[data-gloss="5"]','aria-pressed'),'true')
+ await tap('[data-gloss="6"]')
+ await tap('#verseMark')
+ await p.waitForSelector('#verseStatus[aria-busy]',{state:'detached'})
+ assert.equal((await read(verseKey))[0].gloss,'middle')
  assert.equal(await p.inputValue('#verseSet'),'0')
  assert.equal(await p.getAttribute('[data-hand=R]','aria-pressed'),'true')
  await tap('#close')

@@ -28,3 +28,28 @@ test('对读侧别只随手动保存的腕后对读保留，旧书签不补写�
  for(const item of [standard,{...standard,side:'R',mode:'diagram'}])assert.deepEqual(checkedPlaces([item]),[item])
  for(const patch of [{side:'M'},{side:'R',pair:pairIds[1]},{side:'R',query:'secret'}])assert.throws(()=>checkedPlaces([{...standard,...patch}]))
 })
+
+test('编号和对象都要匹配同一幅，表里问题不能靠本幅编号覆盖',()=>{
+ for(const side of ['L','R'])for(const reverse of [false,true]){
+   for(const s of bridgeLesson(side,'zh-CN',reverse).steps){
+     const key=s.reviews[0][1].split('/')[1]
+     for(const q of ['肺和大肠为什么放在一起','表里','表裏','Pairing','Why are Lung and Large Intestine shown together?']){
+       assert.equal(wristIntent(q,s),key==='G31'?'together':undefined)
+       if(key.startsWith('G'))assert.equal(wristIntent(key+' '+q,s),key==='G31'?'together':undefined)
+     }
+     assert.equal(wristIntent('原文出自哪里',s),'source')
+     assert.equal(wristIntent('侧别',s),'side')
+     assert.equal(wristIntent('G999 表里',s),undefined)
+   }
+ }
+})
+
+import {wristMove} from '../src/wristQuestion.js'
+test('正反读均按引文回看，只允许明确的移动，不把复合自由指令拆开执行',()=>{
+ for(const reverse of [false,true]){
+   const l=bridgeLesson('R','zh-CN',reverse)
+   assert.equal(wristMove('回到原句',l,2).at,reverse?5:0)
+   assert.equal(wristMove('换到另一侧',l,2).side,'L')
+   assert.equal(wristMove('换到左侧，再删除收藏',l,2),undefined)
+ }
+})

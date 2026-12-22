@@ -31,3 +31,19 @@ test('四季摘词、十二站和二十四节气在三种语言下使用同一�
    }
  }
 })
+import {seasonReading} from '../src/seasonCulture.js'
+import {parseScene} from '../src/shareLink.js'
+test('春冬摘句保留原字和同段上下文，交接只含公开出处和对应第一站',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const first of [0,1,2,3]){
+   const {text,entries}=seasonReading(first,lang)
+   assert.deepEqual(entries.map(e=>e.index),first===3?[3,0]:[0,3])
+   assert.equal(text.split(seasonSource).length,3)
+   assert.match(text,/此謂發陳。天地俱生/)
+   assert.match(text,/此謂閉藏。水冰地坼/)
+   for(const e of entries){
+     const s=parseScene(new URL(e.url).hash)
+     assert.deepEqual([s.kind,s.index,s.step],['season',e.index,0])
+     for(const k of ['url','task','ref','quote','gloss','scene'])assert(text.includes(e[k]))
+   }
+ }
+})

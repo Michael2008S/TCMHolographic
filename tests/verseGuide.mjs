@@ -23,6 +23,19 @@ await preview(async({p,tap,shot})=>{
        await p.locator('#dialog').evaluate(d=>d.scrollTop=0)
        await shot('verse-guide-'+lang)
      }
+     if(i===2){
+       await tap('#digitLesson summary')
+       for(const [n,part] of ['足','手','手'].entries()){
+         await tap('[data-digit="'+n+'"]')
+         assert.equal(await p.innerText('#digitLesson mark >> nth=0'),part)
+       }
+       if(lang==='zh-CN'){
+         await tap('#digitLesson button:not([data-digit]) >> nth=0')
+         assert.match(await p.innerText('#reading h3'),/循魚際/)
+         await tap('#returnPair')
+         assert.equal(await p.getAttribute('[data-digit="2"]','aria-pressed'),'true')
+       }
+     }
      if(i===6&&lang==='zh-CN'){
        await tap('[data-onbody="1"]')
        assert(await p.isHidden('#readingPath'))

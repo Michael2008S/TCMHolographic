@@ -20,6 +20,9 @@ const modules=[
  [/^(meshChunks|renderQuality|meshData|surfaceShader|tissueNames)/,'core/renderQuality core/spatial site/meshDemand v412/surfaceShader'],
  [/^(learning|library|readingMode|bookmark)/,'story/visitBackup story/visits v441/bookmarkSide v37/progressLessons v39/revisit'],
  [/^(air|valve|studyCycle|motionCue)/,'v38/studyBreath v38/valveCycle v414/motionLesson'],
+ [/^firstWalk$/,'story/firstWalk v413/verseGuide v415/wristGuide'],
+ [/^almanac$/,'time/terms time/seasons time/life v411/seasonCulture'],
+ [/^readingMode$/,'core/renderQuality'],
  [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
  [/^journal/,'v36/languages story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],
  [/^(chineseScript|languages)$/,'v36/languages v40/studyLanguages v42/relationLanguage'],
@@ -80,7 +83,7 @@ export function plan(mode,paths=[]){
        keys.push('v413/versePlaces',...releases)
        continue
      }
-     if(/^tools\/(?:space[-.]|contribution[-.]|acceptance[-.]|functional[-.]|review-kit\.|review-snapshot\.|group-dependencies\.)/.test(path)||
+     if(/^tools\/(?:space[-.]|contribution[-.]|field-kit\.|acceptance[-.]|functional[-.]|review-kit\.|review-snapshot\.|group-dependencies\.)/.test(path)||
         /^(?:tests\/(?:acceptanceBundle|webkit)\.mjs|data\/space-rays\.json|THIRD_PARTY_NOTICES\.md)$/.test(path)){
        bundle=true
        keys.push('v35/fieldKit','v414/groupReview',...releases)

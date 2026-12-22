@@ -18,7 +18,7 @@ export const walkGuide=theme?.steps.map(s=>s.kind+':'+s.id).join(',')==='point:L
 
 // Stay on the actual, paused projector. Saving produces an ordinary bookmark
 // that can be resumed without replaying the introduction or asking for audio.
-export function firstWalk({player,stage,scene,start,home,read,save,share,nextStudy,dialog}){
+export function firstWalk({player,stage,scene,start,home,read,pair,save,share,nextStudy,dialog}){
  const bar=$('projection'),panel=$('walkPanel'),advance=$('walkAdvance'),begin=$('beginWalk')
  let step=0,saved=false
  const ready=walkGuide.length===4
@@ -34,6 +34,8 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
  function caption(){
    $('walkCount').textContent=label('初次探索')+'　'+(step+1)+' / 4'
    const [title,text,action]=(guidedWalk[currentLanguage()]||walkGuide)[step]
+   const lang=currentLanguage()
+   $('walkRead').textContent=step===3?(lang==='en'?'Compare':lang==='zh-Hant'?'對讀兩句':'对读两句'):label('读原文')
    $('walkTitle').textContent=title
    $('walkText').textContent=text
    if(!saved&&$('walkStatus').hidden)advance.textContent=action
@@ -80,7 +82,11 @@ export function firstWalk({player,stage,scene,start,home,read,save,share,nextStu
  $('walkShare').onclick=()=>share()
  $('walkNext').onclick=()=>{player.stop();nextStudy()}
  $('walkBack').onclick=()=>explain(Math.max(0,step-1))
- $('walkRead').onclick=()=>{player.stop();read(theme.note.index)}
+ $('walkRead').onclick=()=>{
+   player.stop()
+   if(step===3)pair()
+   else read(theme.note.index)
+ }
  advance.onclick=()=>{
    if(step<3)return explain(step+1)
    if(saved)return exit()

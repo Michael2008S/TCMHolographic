@@ -1741,7 +1741,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1752,10 +1752,10 @@ setupFinder({
      case 'season':return walks.almanac.tour(key)
      case 'life':return walks.almanac.life(key)
      case 'field':return openField(dialog,undefined,id=>visual.mapData().geometryFor(id),key)
-     case 'verse':return openVerses(key)
+     case 'verse':return openVerses(gloss==null?key:{index:key,gloss})
      case 'course':{
        const trial=key==='wrist-bridge'?bridgeLesson(side,undefined,reverse):motionLesson(key)
-       if(!classroom.start(trial))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+       if(!classroom.start(trial,null,{step,look}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
        return
      }
      case 'hand':return preview.open()
@@ -2010,6 +2010,9 @@ const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:app
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
   readPair:index=>openVerses(index,true),
+  readStop({id,step}){
+    if(!classroom.start(motionLesson(id),null,{step,received:true,look:true}))toast(word('请回到图谱再打开定格。','Return to the atlas to open this stop.'))
+  },
   readWrist({side,reverse,step}){
     if(!classroom.start(bridgeLesson(side,undefined,reverse),null,{step,received:true})){
       toast(word('请先回首页，再从分享面板粘贴本幅编号。','Return home and paste the step code in Share.'))
@@ -2103,7 +2106,7 @@ const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,r
 })
 const intro=firstWalk({dialog,
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
-  read:i=>walks.reader.select(i),save:journal.save,home:landing.home,
+  read:i=>walks.reader.select(i),pair:()=>openVerses(0),save:journal.save,home:landing.home,
   share:()=>sharing.open(),nextStudy:()=>openStudy('wrist','L'),
   stage:ids=>{layers.extra=ids;sync()}
 })
@@ -2152,10 +2155,11 @@ function inspectOffline(digest){
   }
 }
 const readingMode=setupReadingMode(()=>{
+  classroom.pause()
   setPlaying(false);guide.stop();stopCycle()
   tutor.interrupt();tutor.stopMic()
   if(showcase.active)showcase.pause(true)
-})
+},classroom.reading)
 createScene(choose,(id,faceIndex)=>{
   if(showcase.active||easy.active)return
   const topic=!layers.xray&&!layers.plate&&!layers.slice&&linkedTopicAt(layers.networkLabels,id,faceIndex,layers.closeSide)

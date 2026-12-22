@@ -70,3 +70,26 @@ test('日常说法能指向原句、两句或全部六组表里关系，保留�
  assert(!hits('原典对读').some(r=>r.kind==='course'))
  assert.equal(hits('表里','方药').length,0)
 })
+
+import {wristGlosses} from '../src/wristGuide.js'
+import {courseLook} from '../src/courseLook.js'
+import {terms} from '../src/solarTerms.js'
+test('用三语词解和看图题找回对应位置，手腕不能静默选侧，结果不含答案',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   for(const [i,g] of wristGlosses(lang).entries())assert.equal(hits(g.question)[0]?.gloss,i,g.question)
+   for(const l of [...motionKeys.map(k=>motionLesson(k,lang)),bridgeLesson('R',lang)]){
+     for(const [i] of l.steps.entries()){
+       const q=courseLook(l,i).question,rows=hits(q)
+       assert.equal(rows.length,l.side?2:1,q)
+       for(const r of rows){
+         assert.equal(r.key,l.id);assert.equal(r.step,i);assert.equal(r.look,true)
+         if(l.side)assert(r.choose)
+         assert(!('answer' in r))
+       }
+     }
+   }
+ }
+ for(const t of terms)assert(hits(t.name+'是什么意思').some(e=>e.kind==='term'&&e.key===t.index),t.name)
+ for(const [q,g] of [['Lieque',4],['Pairing',5],['手腕为什么有两条线',3]])assert.equal(hits(q)[0].gloss,g)
+ assert.deepEqual(hits('手腕为什么有两条线','方药'),[])
+})

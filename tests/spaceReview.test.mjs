@@ -74,3 +74,24 @@ test('逐段草案锁定构建、来源、原因与完整集合，无签核写�
    assert.throws(()=>checkedSpace(value,data))
  }
 })
+
+import {courseSpace} from '../src/courseSpace.js'
+import {bridgeLesson} from '../src/bridgeLesson.js'
+import {motionLesson} from '../src/motionLesson.js'
+
+test('课堂空间说明逐组匹配复核结果，腕后仅在对应侧分支显示',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   const l=motionLesson('pulmonary',lang)
+   const ids=courseSpace(l,l.steps[0]).groups.map(([,keys])=>keys)
+   const rows=data.rows.filter(r=>r.code==='FMA7370')
+   assert.deepEqual(ids[0],rows.filter(r=>r.axis).map(r=>r.key))
+   assert.deepEqual(ids.slice(1).flat(),rows.filter(r=>!r.axis).map(r=>r.key))
+   assert.ok(!courseSpace(motionLesson('cage',lang)))
+   for(const side of ['L','R'])for(const rev of [true,false]){
+     const b=bridgeLesson(side,lang,rev)
+     const notes=b.steps.map(s=>courseSpace(b,s)).filter(Boolean)
+     assert.equal(notes.length,1)
+     notes[0].groups.forEach(([,keys],i)=>assert.deepEqual(keys,data.rows.filter(r=>r.kind==='wrist'&&r.side===side&&!!r.uv===(i===0)).map(r=>r.key)))
+   }
+ }
+})

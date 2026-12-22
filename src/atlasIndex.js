@@ -1,3 +1,4 @@
+import {questionEntries} from './courseQuestions.js'
 import {courseEntries,wristTerms,fingerTerms} from './courseSearch.js'
 import {fieldEntries} from './fieldFinder.js'
 import {regionalLayers,segments} from './segments.js'
@@ -99,7 +100,7 @@ for(const t of tours){
    [t.label,t.label+'天',t.label+'景',t.name,t.poem,line,plain,question,'四气调神大论',en.label,en.plain,en.question],
    {culture:true,english:en.label,enDetail:'Seasons · '+line+' · '+en.name})
 }
-for(const t of terms)add('漫游',t.name,'节气 · '+t.poem+' · '+t.title,'term',t.index,['节气'+t.name])
+for(const t of terms)add('漫游',t.name,'节气 · '+t.poem+' · '+t.title,'term',t.index,['节气'+t.name,t.name+'是什么意思',traditionalText(t.name+'是什么意思')])
 hours.forEach((h,i)=>add('漫游',h.label,'十二时辰 · '+h.span+' · '+h.name,'hour',i))
 for(const [id,title] of stories)add('知识',title,'好奇一问 · 看图解读','story',id)
 for(const n of nodes.values()){
@@ -176,6 +177,8 @@ export function findEntries(raw,section='全部'){
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
  if(input){
+   const prompt=questionEntries(String(raw),section)
+   if(prompt.length)return {matches:prompt,blocked}
    const courses=courseEntries(String(raw),section,finderPair,edges)
    if(courses.length)return {matches:courses,blocked}
  }

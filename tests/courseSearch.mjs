@@ -33,6 +33,17 @@ await preview(async({p,tap,shot})=>{
      await tap('#courseExit')
    }
  }
+ await search('手腕为什么有两条线')
+ await p.press('#findInput','Enter')
+ await p.waitForSelector('#glossText')
+ assert.equal(await p.getAttribute('[data-gloss="3"]','aria-pressed'),'true')
+ await tap('#close')
+ await search('这两句原文写了“列缺”吗？')
+ await tap('#findOption1')
+ await p.waitForSelector('#lookQuestion')
+ assert.equal(await p.inputValue('#courseSelect'),'1')
+ assert.equal(await p.textContent('#lookReply'),'')
+ await tap('#courseExit')
  const longTitle=bridgeLesson('R','en')
  const query='Right side: '+longTitle.title
  await search(query)

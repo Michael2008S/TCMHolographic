@@ -1,4 +1,4 @@
-import {wristHash,wristMode,wristTarget,wristHint,parseWrist} from './wristLink.js'
+import {handoff,wristHash,wristMode,wristTarget,wristHint,parseWrist} from './wristLink.js'
 import {publicDestination} from './receiverPolicy.js'
 import {publicAtlas,shareBase} from './shareLink.js'
 import {bridgeLesson} from './bridgeLesson.js'
@@ -89,6 +89,21 @@ export function mountWristCard(host,lesson,i){
        status.textContent=w('已生成离线卡，图谱链接只用公开站。','Offline card ready. Atlas links point only to the public site.')
      }catch{status.textContent=w('无法生成离线卡，请复制本幅编号。','Could not make the card. Copy the step code.')}
    })
+   const preview=add('small','','wristPreview')
+   preview.setAttribute('role','status')
+   const combined=add('textarea','','wristPackage')
+   combined.readOnly=true;combined.hidden=true;combined.rows=6
+   combined.setAttribute('aria-label',w('完整交接文字','Complete sharing text'))
+   add('button',w('一起复制 · 说明、链接和编号','Copy note, link and code'),'wristCopyAll',async()=>{
+     const text=combined.value
+     try{
+       await navigator.clipboard.writeText(text)
+       if(text===combined.value)status.textContent=w('已复制说明、公开链接和本幅编号。','Note, public link and step code copied.')
+     }catch{
+       combined.hidden=false;combined.focus();combined.select()
+       status.textContent=w('请手动复制完整文字。','Select and copy the full note.')
+     }
+   })
    const qr=add('canvas','','wristQR')
    qr.setAttribute('role','img')
    function show(){
@@ -96,6 +111,14 @@ export function mountWristCard(host,lesson,i){
      const id=mode.value
      const warned=id==='here'?w('请确认收件人可访问本站。下载的离线卡仍用公开站。','Check access to this site. Downloads still link to the public site.'):
        id==='step'&&suggested!=='step'||id==='group'&&suggested==='first'?w('公开站未确认支持所选方式。请另发本幅编号或离线卡。','Public support unconfirmed. Send the code or offline card as well.'):''
+     const copyMode=id==='here'?suggested:id
+     combined.hidden=true
+     combined.value=handoff(place,copyMode,lang)
+     const opens=copyMode==='group'?w('两句对读，未定位本幅','Both lines without the step'):
+       copyMode==='step'?w('本幅，需 4.15 或更新版本','Exact step with 4.15+'):
+       versePair(0,lang).lines[copyMode==='first'?0:1].reading.line
+     preview.textContent=w('一起复制的公开链接指向「','Bundled public link targets “')+opens+
+       w('」。4.16.1 起可把整段粘贴到分享面板打开本幅。旧版可单独复制编号。','”. Paste the full note into Share in 4.16.1+ or copy the code separately in 4.15+.')
      url.value=wristTarget(place,id,href)
      hint.textContent=wristHint(place,id,lang).note+' '+warned
      qr.setAttribute('aria-label',mode.selectedOptions[0].text)

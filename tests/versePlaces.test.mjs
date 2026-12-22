@@ -37,3 +37,10 @@ test('收藏备份保留书签，旧文件和写入失败不改本机书签',()=
  replaceBackup(store,first,parseBackup({...base,verses:[]}))
  assert.equal(store.getItem(verseKey),null)
 })
+
+test('词级书签只允许本组目录键，旧版记录无词，备份不带任意解释',()=>{
+ const g={...bookmark(0),side:'R',gloss:'pairing'}
+ assert.deepEqual(checkedPlaces([g]),[g])
+ assert.deepEqual(checkedPlaces([bookmark(0)]),[bookmark(0)])
+ for(const value of [{...g,pair:pairIds[1]},{...g,gloss:null},{...g,gloss:'personal note'}])assert.throws(()=>checkedPlaces([value]))
+})

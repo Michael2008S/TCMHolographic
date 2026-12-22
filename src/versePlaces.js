@@ -1,19 +1,24 @@
+import {digitIds} from './verseDigits.js'
 import {pairIds} from './verseCatalog.js'
 
+// Stable catalogue keys survive translation, and old records may omit them.
+export const glossIds=['thumb','index','inner','wrist','lieque','pairing','middle']
+export const keysForPair=i=>i===0?glossIds:i===2?digitIds:[]
 export const verseKey='guanluo.library.v1.verses'
 export function checkedPlaces(list){
  const invalid=()=>{throw Error('对读书签无效')}
  if(!Array.isArray(list)||list.length>pairIds.length)invalid()
  const seen=new Set()
  return Array.from(list,item=>{
-   if(!item||typeof item!=='object'||Object.keys(item).length!==3+Number(Object.hasOwn(item,'mode'))+Number(Object.hasOwn(item,'side')))invalid()
+   if(!item||typeof item!=='object'||Object.keys(item).length!==3+Number(Object.hasOwn(item,'mode'))+Number(Object.hasOwn(item,'side'))+Number(Object.hasOwn(item,'gloss')))invalid()
+   if(Object.hasOwn(item,'gloss')&&!keysForPair(pairIds.indexOf(item.pair)).includes(item.gloss))invalid()
    if(Object.hasOwn(item,'mode')&&!['diagram','source'].includes(item.mode))invalid()
    const {pair,plain,sources,side}=item
    if(Object.hasOwn(item,'side')&&(pair!==pairIds[0]||!['L','R'].includes(side)))invalid()
    if(!pairIds.includes(pair)||seen.has(pair)||typeof plain!=='boolean'||
      !Number.isInteger(sources)||sources<0||sources>3)invalid()
    seen.add(pair)
-   return {pair,plain,sources,...(item.mode?{mode:item.mode}:{}),...(side?{side}:{})}
+   return {pair,plain,sources,...(item.mode?{mode:item.mode}:{}),...(side?{side}:{}),...(item.gloss?{gloss:item.gloss}:{})}
  })
 }
 export function readPlaces(store){

@@ -20,6 +20,8 @@ for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
  assert.equal(await p.inputValue('#sceneURL'),url)
  assert.equal(await decode(p.locator('#shareQR')),url)
  await tap('#checkReceiver summary')
+ const versions=await p.locator('#receiverVersion option').evaluateAll(rows=>rows.map(row=>row.value.split('-')[0]))
+ assert.equal(versions.filter(v=>v==='4.16.1').length,1)
  assert.equal(await p.inputValue('#receiverVersion'),pkg.version)
  assert.equal(await level('predictedFeatures'),'course')
  assert.match(await p.innerText('#predictedFeatures'),/用整段创作/)
