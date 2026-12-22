@@ -62,3 +62,17 @@
 #verseCourse{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:11px;border:1px solid #335663;border-radius:12px;margin:9px 0}
 #verseCourse strong{font-weight:500;font-size:15px;color:var(--amber);flex:1 0 min(214px,100%)}
 #verseCourse button{min-height:42px;flex:auto}
+
+#verseShelf #wristGuide{margin:9px 0 14px;border:1px solid #3b6061;background:#0c262c;border-radius:14px;padding:0 12px;font-size:15px}
+#verseShelf #wristGuide summary{line-height:1.5;padding:11px 0;color:#f5d297}
+#wristGuide .glossChoices,#wristGuide section>div{display:flex;flex-wrap:wrap;gap:6px}
+#wristGuide section{border-top:1px solid #33565d;margin:12px 0;padding:10px 0 2px}
+#detail #wristGuide h4{font:600 18px/1.5 var(--serif);color:#fff0cc;margin:0 0 5px}
+#detail #wristGuide blockquote{font:500 20px/1.55 var(--serif);color:#f1e5cc;margin:6px 0}
+#wristGuide mark{background:#edd5a0;color:#102126;border-radius:3px;padding:0 2px}
+#detail #wristGuide p{margin:6px 0;line-height:1.7;color:#d5e5e3}
+#detail #wristGuide a{display:block;overflow-wrap:anywhere;color:#96d9cc;font-size:14px;padding:9px 0}
+#wristGuide section small{display:block;margin-top:6px}
+#wristGuide button{flex:auto}
+#wristGuide .glossChoices button{transition:none;-webkit-tap-highlight-color:transparent}
+#wristGuide .glossChoices button:focus-visible{outline:2px solid #b5f6e7;outline-offset:1px}

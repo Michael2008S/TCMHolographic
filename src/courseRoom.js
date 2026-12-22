@@ -5,8 +5,8 @@ import {lessonPose} from './motionLesson.js'
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({capture,restore,display,pose,reset,ready}){
  let session
- function start(lesson,returnTo){
-   if(session||!lesson?.steps?.length)return
+ function start(lesson,returnTo,{step:initial=0,refs=false}={}){
+   if(session||!lesson?.steps?.length||!Number.isInteger(initial)||initial<0||initial>=lesson.steps.length||typeof refs!=='boolean')return
    const saved=capture()
    if(!saved)return
    const {steps,lang}=lesson,last=steps.length-1,motion=lesson.kind==='motion'
@@ -145,7 +145,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      $('dialog').close()
      bring('surface');bring('meshStatus')
      room.showModal()
-     locate(0)
+     locate(initial)
+     $('courseRefs').open=refs
    }catch(error){finish();throw error}
    return true
  }

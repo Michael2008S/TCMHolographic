@@ -68,6 +68,10 @@ export function plan(mode,paths=[]){
        keys.push(...releases)
        continue
      }
+     if(/^tools\/(group-catalog|review-groups|group-work|group-page|functional-cases)\.mjs$/.test(path)){
+       keys.push('v414/groupReview','v35/fieldKit',...releases)
+       continue
+     }
      if(path==='tests/compatCatalog.mjs'||path==='tests/receiver-cache.mjs'){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue

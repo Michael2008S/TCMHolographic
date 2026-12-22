@@ -1684,7 +1684,7 @@ const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 function openVerses(value,received=false){
-  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back)=>classroom.start(bridgeLesson(side),back))
+  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step)=>classroom.start(bridgeLesson(side),back,{step}))
 }
 $('openVerses').onclick=()=>openVerses()
 const observation=setupObservation({

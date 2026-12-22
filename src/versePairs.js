@@ -1,3 +1,4 @@
+import {mountWristGuide} from './wristGuide.js'
 import {withLibraryLock} from './learning.js'
 import {shareVerse} from './verseShare.js'
 import {sourceCard} from './readings.js'
@@ -10,7 +11,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
  const $=id=>document.getElementById(id)
  const today=todayPair(date)
  const w=(cn,en)=>word(cn,en)
- function open(i,answerShown=false,sources=0,resumed=false,mode=answerShown?'plain':'text'){
+ function open(i,answerShown=false,sources=0,resumed=false,mode=answerShown?'plain':'text',gloss=null){
    const guide=verseGuide(i)
    const modes=[['text',w('原句','Text')],['plain',w('白话','Plain')],['diagram',w('图解','View')],['source',w('依据','Source')]]
    const pair=versePair(i),{lines,question,answer}=pair
@@ -29,7 +30,9 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      '<select id="verseSet" aria-label="'+w('切换对读','Choose a pair')+'"></select></header>'+
      (received&&i===initial?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
-     '<p id="verseAsk">'+question+'</p><aside id="verseGuide" hidden></aside><div id="verseCards">'+cards+'</div>'+
+     '<p id="verseAsk">'+question+'</p>'+
+     (i===0?'<details id="wristGuide"></details>':'')+
+     '<aside id="verseGuide" hidden></aside><div id="verseCards">'+cards+'</div>'+
      (i===0&&trial?'<div id="verseCourse"><strong>'+w('试读 · 从腕后读到大肠经','Trial · From the wrist to the Large Intestine channel')+'</strong><button data-bridge="L">'+w('看左侧','Left')+'</button><button data-bridge="R">'+w('看右侧','Right')+'</button></div>':'')+
      '<p id="verseResult" role="status"></p><footer><button id="versePlain"></button>'+
      '<button id="verseNext">'+w('下一组','Next pair')+' →</button></footer>'+
@@ -43,12 +46,20 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    const origin=Array.from(host.querySelectorAll('.witness'))
    const sourceMask=()=>origin.reduce((mask,el,n)=>el.open?mask|(1<<n):mask,0)
    for(const [n,el] of origin.entries())el.open=!!(sources&(1<<n))
-   for(const b of host.querySelectorAll('[data-bridge]'))b.onclick=()=>{
-     const mask=sourceMask()
-     if(!trial(b.dataset.bridge,()=>open(i,answerShown,mask,false,mode))){
-       $('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
-     }
+   function back(){
+     const mask=sourceMask(),index=selectedGloss?.()
+     return ()=>open(i,answerShown,mask,false,mode,index)
    }
+   function openLine(item){
+     const run=back()
+     $('dialog').close()
+     reader.select(item.index,'sketch',{pair:true,label:w('回到对读','Back to the pair'),run})
+   }
+   function openTrial(side,step=0){
+     if(!trial(side,back(),step))$('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
+   }
+   const selectedGloss=i===0?mountWristGuide($('wristGuide'),{select:openLine,trial:trial&&openTrial,initial:gloss}):null
+   for(const b of host.querySelectorAll('[data-bridge]'))b.onclick=()=>openTrial(b.dataset.bridge)
    const status=$('verseStatus')
    status.textContent=resumed?w('已回到保存的位置。','Saved place restored.'):w('手动保存，不记答题。','Save manually. Answers stay private.')
    $('verseToday').hidden=i===today
@@ -94,12 +105,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      if(ok)present('plain')
      reply.scrollIntoView({block:'nearest'})
    }
-   for(const b of host.querySelectorAll('[data-onbody]'))b.onclick=()=>{
-     const item=lines[+b.dataset.onbody].reading
-     const mask=sourceMask()
-     $('dialog').close()
-     reader.select(item.index,'sketch',{pair:true,label:w('回到对读','Back to the pair'),run:()=>open(i,answerShown,mask,false,mode)})
-   }
+   for(const b of host.querySelectorAll('[data-onbody]'))b.onclick=()=>openLine(lines[+b.dataset.onbody].reading)
  }
  if(Number.isInteger(initial)&&pairIds[initial])return open(initial)
  const saved=initial||lastPlace()
