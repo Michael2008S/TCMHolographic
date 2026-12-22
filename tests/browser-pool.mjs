@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 const options={channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']}
 
 export async function groupBrowser(group){

@@ -2,7 +2,7 @@ import pkg from '../package.json' with {type:'json'}
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
-import {chromium,devices} from 'playwright'
+import {chromium,devices} from './chrome.mjs'
 import {resolve} from 'node:path'
 const port=4197,origin='http://127.0.0.1:'+port
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})

@@ -80,12 +80,12 @@ test('离线页面按序进入，异常时关闭在用和预备页面',async()=>
 })
 
 import {plan} from './test-plan.mjs'
-test('安装图标与发布脚本覆盖安装、更新和两类站点，未知构建入口回退全量',()=>{
+test('安装图标与发布脚本覆盖安装、更新和两类站点，核心构建保留增量冒烟检查',()=>{
  for(const f of ['desktop/pwa/icon-192.png','desktop/pwa/icon-512.png','vercel.json','tools/pwa.mjs']){
    assert.deepEqual(plan('changed',[f]).keys,['site/pwa','site/pwa-update','site/site','site/mobile-site'])
  }
  for(const name of ['meshData','learning','valveCycle'])assert(plan('changed',['src/'+name+'.js']).keys.length>1)
- assert.equal(plan('changed',['tools/build.mjs']).mode,'full')
+ assert(plan('changed',['tools/build.mjs']).keys.includes('site/pwa'))
 })
 
 import {evidence} from './artifacts.mjs'

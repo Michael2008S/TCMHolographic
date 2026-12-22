@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {mkdir,readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 

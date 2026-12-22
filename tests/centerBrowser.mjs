@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {pathToFileURL} from 'node:url'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'

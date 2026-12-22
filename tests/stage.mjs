@@ -1,4 +1,4 @@
-import {chromium,_electron} from 'playwright'
+import {chromium,_electron} from './chrome.mjs'
 import assert from 'node:assert/strict'
 import {checkMotion} from './pixels.mjs'
 import {mkdir,mkdtemp,rm,realpath} from 'node:fs/promises'

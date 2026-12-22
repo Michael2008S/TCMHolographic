@@ -29,6 +29,7 @@ await preview(async({p,tap,shot})=>{
        await tap('#returnPair')
        assert.equal(await active(),'diagram')
        await tap('#verseMark')
+       await p.locator('#verseStatus:not([aria-busy])').filter({hasText:/^(已保存|未保存)/}).waitFor()
        await tap('#close')
        await tap('#home')
        await tap('#openVerses')

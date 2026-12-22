@@ -1,6 +1,6 @@
-import {readFileSync} from 'node:fs'
 import {groups} from './suite-groups.mjs'
 import {execFileSync} from 'node:child_process'
+import {readFileSync} from 'node:fs'
 
 // Always resolve group/test pairs against the checked-in manifest. No user paths.
 export function select(keys=[]){
@@ -14,10 +14,22 @@ export function select(keys=[]){
  }
  return chosen
 }
+const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
+const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(meshChunks|renderQuality|meshData|surfaceShader|tissueNames)/,'core/renderQuality core/spatial site/meshDemand v412/surfaceShader'],
  [/^(learning|library|readingMode|bookmark)/,'story/visitBackup story/visits v441/bookmarkSide v37/progressLessons v39/revisit'],
  [/^(air|valve|studyCycle|motionCue)/,'v38/studyBreath v38/valveCycle v414/motionLesson'],
+ [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
+ [/^journal/,'story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],
+ [/^chineseScript$/,'v36/languages v40/studyLanguages v42/relationLanguage'],
+ [/^scene$/,'core/sceneMedia core/sceneContext core/spatial v38/studyBreath v38/valveCycle v414/motionLesson'],
+ [/^readings$/,'body/readings v412/versePairs v413/verseGuide v413/versePlaces site/peerJourney'],
+ [/^lobeViewer$/,'v38/lungLobes v40/lobeFit v414/motionLesson'],
+ [/^(library|learning|coursePlaces)/,'v4141/restoreGuard v413/versePlaces story/visitBackup story/daily core/explore v441/bookmarkSide'],
+ [/^(atlasIndex|atlasNames|finder|courseSearch)/,'core/finder v45/finderPair v413/cultureFinder v413/fieldFinder v401/guideSearch v40/findDetails'],
+ [/^(course|wristGuide|wristCard|wristQuestion)/,'v414/bridgeLesson v414/motionLesson v413/verseGuide v413/versePlaces v413/verseShare'],
+ [/^(migration)/,'v410/worksJourney v4101/archiveRestore v412/fieldFile v35/observationPrivacy story/visitBackup'],
  [/^(verse|culture|seasonCulture|timeWords|handSources)/,'v413 v412/versePairs v412/handSources v411/seasonCulture v411/timeWords'],
  [/^(field|groupReview|trial|reviewProgress)/,'v414 v413/fieldFinder v412/fieldJourney v412/fieldFile v412/fieldPlanes v35/fieldKit'],
  [/^(motionLesson|bridgeLesson|lessonEdits|lessonDuration|studyMotion)/,'v414 v4121 v412/compoundLesson'],
@@ -31,15 +43,22 @@ const modules=[
 export function plan(mode,paths=[]){
  if(mode==='full')return {mode}
  if(mode==='frames')return {mode,keys:[]}
- let keys=[]
+ const unmapped=[]
+ let keys=[],bundle=false,upgrade=false
  if(mode==='core')keys=['core','roadmap']
- else if(mode==='version')keys=['v4121','v413','v414']
+ else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
-     if(/^(docs\/.*\.md|AGENTS\.md|README\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
-     if(/^tests\/(resources|validate-all|test-plan|preview-lanes|preview-suite|browser-pool|receiver-cache|compatVersions|metrics|artifacts|shards|verify-shards|run-log|test-report|preview)\.mjs$/.test(path))continue
      if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|site|web-assets)\.mjs|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
+       continue
+     }
+     if(/^tests\/(resources|preview-lanes|preview-suite|browser-pool|metrics|artifacts|shards|verify-shards|run-log|preview)\.mjs$/.test(path)){
+       keys.push(...smoke)
+       continue
+     }
+     if(path==='tests/compatVersions.mjs'){
+       keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
      }
      if(path==='tests/pixels.mjs'){
@@ -51,29 +70,106 @@ export function plan(mode,paths=[]){
        }
        continue
      }
-     const file=path.match(/^src\/(\w+)\.(js|css)$/)?.[1]
+     if(/^(docs\/.*\.md|README\.md|AGENTS\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
+     if(/^(?:package(?:-lock)?\.json|\.github\/workflows\/checks\.yml|tools\/(?:build|pwa|site)\.mjs|tests\/(?:validate-all|test-report|chrome|chrome-check|browser-isolation)\.mjs)$/.test(path)){
+       keys.push(...smoke,'site/pwa')
+       continue
+     }
+     if(path==='tests/readingUpgrade.mjs'){
+       upgrade=true
+       keys.push('v413/versePlaces',...releases)
+       continue
+     }
+     if(/^tools\/(?:space[-.]|contribution[-.]|acceptance[-.]|functional[-.]|review-kit\.|review-snapshot\.|group-dependencies\.)/.test(path)||
+        /^(?:tests\/(?:acceptanceBundle|webkit)\.mjs|data\/space-rays\.json|THIRD_PARTY_NOTICES\.md)$/.test(path)){
+       bundle=true
+       keys.push('v35/fieldKit','v414/groupReview',...releases)
+       continue
+     }
+     // Map the versioned manifest explicitly. The runner unit tests check
+     // selection, lanes, duplicates and completeness against these same lists.
+     if(['tests/suite-groups.mjs','tests/test-plan.mjs'].includes(path)){
+       keys.push(...releases)
+       continue
+     }
+     if(path==='tests/compatCatalog.mjs'||path==='tests/receiver-cache.mjs'){
+       keys.push('v47/receiverPreview','v421/defaultReceiver')
+       continue
+     }
+     const file=path.match(/^src\/(\w+)\.(js|css|html)$/)?.[1]
      const matches=file?modules.filter(([re])=>re.test(file)).flatMap(([,value])=>value.split(' ')):
        Object.entries(groups).flatMap(([group,names])=>names.filter(n=>path==='tests/'+n+'.mjs').map(n=>group+'/'+n))
-     if(!matches.length)return {mode:'full',reason:path}
+     if(!matches.length){
+       unmapped.push(path)
+       keys.push(...smoke)
+       continue
+     }
      keys.push(...matches)
+     if(file&&/^(field|course|wrist|verse|atlasIndex|atlasNames|finder|library|migration)/.test(file))keys.push(...releases)
    }
  }else if(mode!=='quick')throw Error('未知模式 '+mode)
  select(keys)
- return {mode,keys:[...new Set(keys)],sample:paths.some(p=>/^src\/(share|receiver|releaseFamilies|verseLink|deckLink)/.test(p))}
+ return {mode,keys:[...new Set(keys)],unmapped,bundle,upgrade,sample:paths.some(p=>p==='tests/compatCatalog.mjs'||p==='tests/compatVersions.mjs'||p==='tests/receiver-cache.mjs'||/^src\/(share|receiver|releaseFamilies|verseLink|deckLink)/.test(p))}
 }
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024})
 export const untracked=()=>git('ls-files','--others','--exclude-standard','-z').split('\0').filter(Boolean)
+export function versionOnly(previous,current){
+ const a=JSON.parse(previous),b=JSON.parse(current)
+ if(typeof b.version!=='string'||a.version===b.version)return false
+ a.version=b.version
+ if(a.packages?.[''])a.packages[''].version=b.version
+ return JSON.stringify(a)===JSON.stringify(b)
+}
+// Resolve only changes wholly inside existing entry-point registrations.
+// The rest of app.js (including the renderer and scene restoration) remains
+// a shared dependency and runs the application smoke checks.
+export function entryPoints(before,after){
+ const modules=[]
+ const sections=[
+   ['finder','setupFinder({','modelPanel(dialog,chat)'],
+   ['versePairs','function openVerses(','const observation=setupObservation('],
+   ['library','const favorites=library(','setupDaily({'],
+   ['sharing','const sharing=setupSharing({','  series:{']
+ ]
+ const imports=/^import \{[^{}\n]+\} from '\.\/(?:timeWords|coursePlaces|courseRoom|wristCard|migration)\.js'\n/gm
+ let left=before.replace(imports,''),right=after.replace(imports,'')
+ for(const [name,start,end] of sections){
+   const slice=s=>{
+     const a=s.indexOf(start),b=s.indexOf(end,a+start.length)
+     if(a<0||b<0||a!==s.lastIndexOf(start))return
+     return s.slice(a,b)
+   }
+   const a=slice(left),b=slice(right)
+   if(!a||!b||a===b)continue
+   modules.push('src/'+name+'.js')
+   left=left.replace(a,'');right=right.replace(b,'')
+ }
+ return modules.length&&left===right?modules:['src/app.js']
+}
 export function changes(base='HEAD'){
  const rev=git('rev-parse','--verify','--end-of-options',base+'^{commit}').trim()
- return [...git('diff','--no-renames','--name-only','-z',rev,'--').split('\0').filter(Boolean),...untracked()]
+ return [...git('diff','--no-renames','--name-only','-z',rev,'--').split('\0').filter(Boolean),...untracked()].flatMap(path=>{
+   if(path==='src/app.js')return entryPoints(git('show',rev+':'+path),readFileSync(path,'utf8'))
+   // A version bump must check real receiver builds. Any script, dependency
+   // or other change to either manifest gets the build and PWA checks.
+   if(path==='package.json'||path==='package-lock.json'){
+     try{
+       if(versionOnly(git('show',rev+':'+path),readFileSync(path,'utf8')))return 'tests/compatCatalog.mjs'
+     }catch{}
+   }
+   return path
+ })
 }
 
 export function retryPlan({jobs,results,success}){
  const failed=jobs.filter(j=>j.status!==0).map(j=>j.name)
  if(success!==false||!failed.length)throw Error('所选记录没有失败任务')
  const keys=results.flatMap(r=>r.failed.map(name=>r.group+'/'+name))
- if(failed.some(name=>!['preview','unit','receivers'].includes(name))||
-    (failed.includes('preview')&&!keys.length))return {mode:'full',reason:'上游失败或缺少用例索引'}
+ if(failed.some(name=>!['preview','unit','receivers','reading-upgrade','acceptance-bundle'].includes(name))||
+    (failed.includes('preview')&&!keys.length))throw Error('缺少可定位的失败用例，请检查报告并按改动复测。未启动全量回归。')
+ const upgrade=failed.includes('reading-upgrade'),bundle=failed.includes('acceptance-bundle')
+ if(upgrade)keys.push('v413/versePlaces')
+ if(bundle)keys.push('v35/fieldKit')
  select(keys)
- return {mode:'retry',keys,compat:failed.includes('receivers')}
+ return {mode:'retry',keys:[...new Set(keys)],compat:failed.includes('receivers'),sample:failed.includes('receivers'),upgrade,bundle}
 }

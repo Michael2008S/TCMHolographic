@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {preview} from './preview.mjs'
 import {comparePixels} from './pixels.mjs'
 import assert from 'node:assert/strict'

@@ -1,7 +1,8 @@
 // Keep one disposable browser profile, origin and service worker scope.
 // Rebuild the actual intervening releases. Do not synthesize old storage.
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {execFileSync} from 'node:child_process'
+import {extractVersion} from './extractVersion.mjs'
 import {once} from 'node:events'
 import {mkdir,mkdtemp,readFile,writeFile,rm,symlink,copyFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
@@ -25,10 +26,7 @@ async function build(version){
  const [,commit]=receivers.find(r=>r[0]===version)
  const cwd=join(staging,commit)
  await mkdir(cwd)
- const maxBuffer=128*1024*1024
- const input=execFileSync('git',['-C',git,'archive','--format=tar',commit,
-    'src','data','tools','docs','examples','desktop/icon.png','package.json','THIRD_PARTY_NOTICES.md'],{maxBuffer})
- execFileSync('tar',['-xf','-'],{cwd,input,maxBuffer})
+ await extractVersion(git,commit,cwd,['src','data','tools','docs','examples','desktop/icon.png','package.json','THIRD_PARTY_NOTICES.md'])
  await symlink(resolve('node_modules'),join(cwd,'node_modules'),process.platform==='win32'?'junction':'dir')
  const opts={cwd,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'}
  execFileSync(process.execPath,['tools/build.mjs','--web'],opts)

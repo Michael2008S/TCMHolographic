@@ -32,6 +32,26 @@ export function fieldChat(root,{model,view,name,say,state,apply,restore,depth,in
        plot.sample=plot.pick()
      }
    }
+   if(question==='nearby'){
+     const {current,pin}=selection
+     if(!pin||pin===current)return notice(say('只有一个选中项。请先固定参照并另选一项，才能比较当前投影。','Pin a reference and choose another part before comparing projections.'))
+     notice(say('“它”指哪一项？请选择。这里能比较当前投影，不能据此判断解剖相邻或知识关系。','Which part do you mean? Choose one. A projection alone cannot establish anatomical proximity or a knowledge link.'))
+     for(const [i,part] of [current,pin].entries()){
+       const button=document.createElement('button')
+       button.type='button'
+       button.textContent=(i?say('青色','Teal'):say('金色','Gold'))+' · '+name(part)
+       button.onclick=()=>{
+         const now=state()
+         if(!button.isConnected||output.hasAttribute('aria-busy')||current!==now.current||pin!==now.pin)return
+         const other=i?current:pin
+         question='depth'
+         reply()
+         output.prepend(say('你指的是','You chose ')+name(part)+say('。图中与它对照的是',' compared here with ')+name(other)+say('。对照不代表相邻。','. Comparison does not imply adjacency.')+'\n')
+       }
+       output.append(button)
+     }
+     return
+   }
    const lines=describeField(selection,pose,plot,inspection.read(),question,say,name)
    output.removeAttribute('aria-busy')
    output.textContent=lines.join('\n')
@@ -54,6 +74,10 @@ export function fieldChat(root,{model,view,name,say,state,apply,restore,depth,in
      restore(history.pop())
    }else{
      const before=state(),next=planField(model.items,before,plan)
+     if(!next&&plan?.mode==='named'){
+       const labels=[...new Set([before.current,before.pin].filter(Boolean))].map(p=>name(p)+' · ZA-'+p.id)
+       return notice(say('未改变画面。请用当前项或参照的完整名称、侧别或编号。','View unchanged. Use the full name, side or ID of one of these parts.')+'\n'+labels.join('\n'))
+     }
      if(!next)return notice(say('未改变画面。请核对侧别、参照或整句要求。可先问“这两个是什么”。','View unchanged. Check the side, reference or full request. Try “What are these two?”'))
      if(plan.region||plan.side||plan.mode||plan.view){
        history.push(before)

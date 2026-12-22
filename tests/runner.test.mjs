@@ -11,28 +11,58 @@ test('摘要保留信号中止、分组同名用例和日志位置',()=>{
  assert.equal(summary.failed[0].signal,job.signal)
 })
 
-import {select,plan} from './test-plan.mjs'
+import {groups} from './suite-groups.mjs'
+import {select,plan,versionOnly} from './test-plan.mjs'
 test('共享脚本保留不同分组和参数，清单拒绝注入',()=>{
  assert.deepEqual(plan('changed',['tests/sceneMedia.mjs']).keys,['core/sceneMedia','time/sceneMedia'])
  assert.deepEqual(select(['v414/fieldChat','v414']).get('v414'),select().get('v414'))
  for(const bad of ['__proto__','body/','core/../film','core/missing'])assert.throws(()=>select([bad]))
 })
-test('增量覆盖相关模块，共享基础设施及未知文件完整回归',()=>{
+test('增量命中具体模块和共享入口，保留所有当前改动',()=>{
  assert.ok(plan('changed',['src/verseGuide.js']).keys.includes('v413'))
- assert.equal(plan('changed',['src/scene.js']).mode,'full')
- assert.equal(plan('changed',['tools/build.mjs']).mode,'full')
+ assert(plan('changed',['src/scene.js']).keys.includes('core/spatial'))
+ assert(plan('changed',['tools/build.mjs']).keys.includes('site/pwa'))
  assert.deepEqual(plan('changed',['docs/test-speed.md']).keys,[])
- assert.equal(select(plan('version').keys).size,3)
+ for(const name of ['v4121','v413','v414','v4141','v415','v416'].filter(n=>groups[n]))assert(select(plan('version').keys).has(name))
+ assert.equal(plan('changed',['package.json']).mode,'changed')
+ assert.equal(plan('changed',['tests/compatCatalog.mjs']).sample,true)
+ assert(versionOnly('{"version":"1","packages":{"":{"version":"1"}}}','{"version":"2","packages":{"":{"version":"2"}}}'))
+ assert(!versionOnly('{"version":"1"}','{"version":"2","scripts":{}}'))
  assert.equal(select(plan('core').keys).size,2)
 })
 
+test('公共文件和未知文件只补增量检查，须明确选 full 才能全量',async()=>{
+ const pkg=JSON.parse(await readFile('package.json','utf8'))
+ assert.equal(pkg.scripts['test:full'],'node tests/validate-all.mjs full')
+ const p=plan('changed',['src/never-mapped.js','src/versePairs.js','tests/new-fixture.mjs'])
+ assert.equal(p.mode,'changed')
+ assert.deepEqual(p.unmapped,['src/never-mapped.js','tests/new-fixture.mjs'])
+ assert(p.keys.includes('v413')&&p.keys.includes('core/welcome')&&p.keys.includes('core/finder'))
+ assert.equal(new Set(p.keys).size,p.keys.length)
+ for(const path of ['src/home.css','src/shell.html','src/journal.js','src/chineseScript.js','src/scene.js',
+   'src/lobeViewer.js','tests/readingUpgrade.mjs','tests/acceptanceBundle.mjs','tools/contribution.html',
+   'tools/space-view.mjs','data/space-rays.json','src/readings.js','tests/validate-all.mjs']){
+   const check=plan('changed',[path])
+   assert.equal(check.mode,'changed',path)
+   assert.deepEqual(check.unmapped,[],path)
+   assert(check.keys.length&&select(check.keys).size<select().size,path)
+ }
+ assert(plan('changed',['tests/readingUpgrade.mjs']).upgrade)
+ assert(plan('changed',['tools/space-view.mjs']).bundle)
+ assert.equal(plan('full').mode,'full')
+ assert.equal(plan('quick').keys.length,0)
+})
 import {retryPlan} from './test-plan.mjs'
 test('复测拒绝过期成功、错误分组及不完整失败定位',()=>{
  const r={success:false,jobs:[{name:'preview',status:1}],results:[{group:'body',failed:['day']}]}
  assert.deepEqual(retryPlan(r).keys,['body/day'])
  assert.throws(()=>retryPlan({...r,success:true}))
  assert.throws(()=>retryPlan({...r,results:[{group:'body',failed:['../../a']}]}))
- assert.equal(retryPlan({...r,results:[]}).mode,'full')
+ assert.throws(()=>retryPlan({...r,results:[]}),/未启动全量/)
+ assert.throws(()=>retryPlan({...r,jobs:[{name:'theme',status:1}]}),/未启动全量/)
+ assert(retryPlan({...r,jobs:[{name:'receivers',status:1}]}).sample)
+ assert(retryPlan({...r,jobs:[{name:'reading-upgrade',status:1}]}).upgrade)
+ assert(retryPlan({...r,jobs:[{name:'acceptance-bundle',status:1}]}).bundle)
  assert.ok(retryPlan({...r,jobs:[{name:'receivers',status:null}],results:[]}).compat)
 })
 
@@ -94,4 +124,14 @@ test('清单核对拒绝缺项、重复、失败、混合构建和跳过的单�
    [rows[0],{...rows[1],tests:[{name:'day',code:1}]}]])assert.throws(()=>verifyCases(bad,keys))
  assert.deepEqual(unitNames('✔ 案例 (0.23ms)\nℹ tests 1'),['案例'])
  assert.throws(()=>unitNames('﹣ 跳过\nℹ tests 1'))
+})
+
+import {entryPoints} from './test-plan.mjs'
+test('独立分发按模块选用例，主程序其余改动也只检查公共入口',()=>{
+ const initial="import {word} from './timeWords.js'\nsetupFinder({open:old})\nmodelPanel(dialog,chat)\nconst favorites=library(previous)\nsetupDaily({})"
+ const current=initial.replace('old','new').replace('previous','next')
+ assert.deepEqual(entryPoints(initial,current),['src/finder.js','src/library.js'])
+ assert.deepEqual(entryPoints(initial,current+'\nother()'),['src/app.js'])
+ assert(plan('changed',entryPoints(initial,current+'\nother()')).keys.includes('core/sceneContext'))
+ assert.deepEqual(entryPoints(initial,current.replace('setupFinder','renamed')),['src/app.js'])
 })

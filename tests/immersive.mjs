@@ -1,4 +1,4 @@
-import {chromium,devices} from 'playwright'
+import {chromium,devices} from './chrome.mjs'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{

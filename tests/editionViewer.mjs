@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {mkdir,mkdtemp,rm,readFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
 import {join} from 'node:path'

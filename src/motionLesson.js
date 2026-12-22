@@ -1,3 +1,4 @@
+import {courseTitle} from './courseSearch.js'
 import {word,timeLang} from './timeWords.js'
 import {studyView,sceneHash} from './studyViews.js'
 import {studyText} from './studyLanguages.js'
@@ -7,17 +8,17 @@ import {valvePhase} from './valveCycle.js'
 // Trial narration reuses the existing hold IDs. Times are animation clock
 // positions only. Keep each comparison on the same structure and camera.
 const scripts={
- cage:[31,'膈肌的穹顶往哪儿走？','Which way does the dome move?',[
+ cage:[31,[
    ['exhale','在胸廓下缘找到金色的膈肌。记住弧顶相对肋骨的位置。','Find the gold diaphragm at the lower ribs. Notice the height of the dome.'],
    ['inhale','沿同一侧肋骨向下看，弧顶比刚才低。肋骨也在动，试着把目光放回中间。','Follow the ribs down the same side. The dome sits lower. The ribs also move, so check the centre again.'],
    ['exhale','回看开始的弧线。拖动进度条，分辨穹顶回升和镜头移动的区别。','Compare with the opening curve. Scrub back to see the dome rise without moving the camera.']
  ]],
- pulmonary:[25,'左肺上叶的轮廓怎样变化？','How does the upper left lobe change?',[
+ pulmonary:[25,[
    ['exhale','先找金色的左肺上叶，沿外缘看一遍。记住它与胸廓的相对位置。','Trace the edge of the gold upper left lobe. Note its position in the chest.'],
    ['inhale','外缘向外展开。试着沿同一条边来回拖看，其他肺叶也随演示变化。','The outer edge expands. Scrub back and forth along that edge. Other lobes also move in the demonstration.'],
    ['exhale','再看一次起点。五个肺叶共用一组变换，不能用这幅图比较各叶的通气量。','Look back at the start. The five lobes share one transform. This view cannot compare ventilation among lobes.']
  ]],
- cardiac:[4,'二尖瓣何时打开？','When does the mitral valve open?',[
+ cardiac:[4,[
    ['eject','先看二尖瓣的两片瓣叶。射血定格里，模型把房室瓣画成关闭。','Find the two mitral leaflets. In the ejection view the model shows the atrioventricular valves closed.'],
    ['closed','继续看射血后的这一刻。房室瓣和动脉瓣在示意中都关闭。单看时这里只显示二尖瓣。','Just after ejection both sets of valves are shown closed. The isolated view shows only the mitral valve.'],
    ['fill','两片瓣叶分开。比较前后两个定格，留意开合方向。','The two leaflets separate. Compare with the previous stop and watch the direction of opening.'],
@@ -27,9 +28,9 @@ const scripts={
 export const motionKeys=Object.keys(scripts)
 export function motionLesson(id,lang=timeLang()){
  if(!Object.hasOwn(scripts,id))return
- const [focus,cn,en,rows]=scripts[id],heart=id==='cardiac'
+ const [focus,rows]=scripts[id],heart=id==='cardiac'
  const w=(s,t)=>word(s,t,lang)
- const title=w(cn,en)
+ const title=courseTitle(id,lang)
  const limit=heart?w('转轴与时长为教学设定，未模拟密闭、压力或血流。讲稿与位置待复核。','Illustrative timing and hinge axes. No simulation of sealing, pressure or flow. Narration and alignment await review.'):
    w('幅度、颜色与时长为教学设定，不能读出实测通气量。讲稿与位置待复核。','Illustrative motion, colour and timing. No measured ventilation. Narration and alignment await review.')
  const steps=rows.map(([frame,text,translation],i)=>{

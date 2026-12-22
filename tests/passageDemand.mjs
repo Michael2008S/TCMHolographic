@@ -1,5 +1,5 @@
 import {serve} from '../tools/pwa-server.mjs'
-import {chromium,devices} from 'playwright'
+import {chromium,devices} from './chrome.mjs'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 

@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url'
 import {once} from 'node:events'
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {chromium,devices} from 'playwright'
+import {chromium,devices} from './chrome.mjs'
 import {serve} from '../tools/pwa-server.mjs'
 import {decode} from './endpointReceiver.mjs'
 import {viewDeckKey} from '../src/viewDeck.js'
@@ -164,6 +164,9 @@ try{
  assert.match(await author.innerText('#verseResult'),/找对了/)
  await author.tap('[data-verse-mode=source]')
  await author.tap('#verseMark')
+ // Web Locks can complete after the tap, especially on an installed PWA.
+ await author.locator('#verseStatus:not([aria-busy])').filter({hasText:/^(已保存|未保存)/}).waitFor()
+ assert.match(await author.innerText('#verseStatus'),/^已保存/)
  const bookmark=[{pair:pairIds[0],plain:false,sources:3,mode:'source'}]
  assert.deepEqual(await store(author,verseKey),bookmark)
  await author.tap('#verseShare summary')

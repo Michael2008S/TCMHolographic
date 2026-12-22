@@ -1,3 +1,4 @@
+import {withLibraryLock} from './learning.js'
 import {shareVerse} from './verseShare.js'
 import {sourceCard} from './readings.js'
 import {word,readingWords} from './timeWords.js'
@@ -52,12 +53,15 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    status.textContent=resumed?w('已回到保存的位置。','Saved place restored.'):w('手动保存，不记答题。','Save manually. Answers stay private.')
    $('verseToday').hidden=i===today
    $('verseToday').onclick=()=>open(today)
-   $('verseMark').onclick=()=>{
+   $('verseMark').onclick=async()=>{
+     status.setAttribute('aria-busy','true')
+     const place={pair:pairIds[i],plain:answerShown,sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
      try{
-       savePlace(localStorage,{pair:pairIds[i],plain:answerShown,sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})})
+       await withLibraryLock(()=>savePlace(localStorage,place))
        refreshVerseHome()
        status.textContent=w('已保存。首页可续读，在收藏中管理。','Saved. Resume on Home or manage in Saved.')
      }catch{status.textContent=w('未保存。请检查本机空间和书签。','Not saved. Check storage and bookmarks.')}
+     finally{status.removeAttribute('aria-busy')}
    }
    menu.onchange=()=>{open(+menu.value);$('verseSet').focus({preventScroll:true})}
    $('verseNext').onclick=()=>{open((i+1)%pairCount);$('verseSet').focus({preventScroll:true})}

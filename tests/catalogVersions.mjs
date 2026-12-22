@@ -1,6 +1,7 @@
 // Compare capability notices with actual importers, not just counts. Use
 // pinned local history only and do not execute any extension code.
 import {execFileSync} from 'node:child_process'
+import {extractVersion} from './extractVersion.mjs'
 import {mkdir,mkdtemp,rm,symlink,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -38,9 +39,7 @@ function check(version,commit,count,validate){
 for(const [version,commit,count] of versions){
  const dir=await mkdtemp(resolve('.work','pack-catalog-'))
  try{
-   const maxBuffer=64*1024*1024
-   const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','package.json'],{maxBuffer})
-   execFileSync('tar',['-xf','-'],{cwd:dir,input,maxBuffer})
+   await extractVersion(root,commit,dir,['src','data','package.json'])
    await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
    // The 4.9 entry module initializes the public scene catalogue before
    // the isolated importer. Starting inside that release's dependency cycle

@@ -1,6 +1,6 @@
 import {execFileSync,spawnSync} from 'node:child_process'
 import {serve} from '../tools/pwa-server.mjs'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {mkdir,mkdtemp,readdir,rm} from 'node:fs/promises'

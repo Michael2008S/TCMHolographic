@@ -1,7 +1,7 @@
 // Start with a controlled page and an already waiting legacy release.
 import {build} from 'esbuild'
 import {createHash} from 'node:crypto'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {once} from 'node:events'

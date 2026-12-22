@@ -1,5 +1,5 @@
 import {wristLines} from '../src/wristQuiz.js'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {mkdtemp,mkdir,rm} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const url=process.argv[2]

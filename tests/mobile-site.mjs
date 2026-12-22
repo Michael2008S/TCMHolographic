@@ -1,4 +1,4 @@
-import {chromium,devices} from 'playwright'
+import {chromium,devices} from './chrome.mjs'
 import assert from 'node:assert/strict'
 import {mkdir} from 'node:fs/promises'
 const url=process.argv[2]

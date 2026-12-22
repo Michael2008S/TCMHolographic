@@ -687,6 +687,12 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 #finder.compact #findTabs button{min-height:34px}
 #finder.compact #findCount{padding-block:3px}
 #finder.compact #findList [role=option]{padding-block:6px}
+@media(max-width:550px){
+ #finder[lang=en]:not(.compact) #findTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #finder[lang=en]:not(.compact) #findTabs [data-section="方药"]{grid-column:span 2}
+ #finder[lang=en].compact #findTabs{overflow-x:auto;overscroll-behavior-x:contain}
+ #finder[lang=en].compact #findTabs button{flex:1 0 auto;padding-inline:8px;white-space:nowrap}
+}
 #finder.shortest #findTabs{display:none}
 
 #projection.firstWalk>:not(#walkPanel){display:none}

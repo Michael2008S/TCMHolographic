@@ -1,5 +1,6 @@
 // Copy current tracked files into a fresh workspace. Browser tests create
 // screenshots, simulated analytics builds and package fixtures there only.
+import {preflightChrome} from './chrome-check.mjs'
 import {totalmem,availableParallelism} from 'node:os'
 import {lstat,copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
@@ -15,7 +16,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {legacyBusy,reserve,shared,signature,concurrentSuccess} from './resources.mjs'
 import {measure,durations} from './metrics.mjs'
 import {shardKeys} from './shards.mjs'
-const [requested='full',flag,base,...rest]=process.argv.slice(2)
+const [requested='quick',flag,base,...rest]=process.argv.slice(2)
 async function previous(name){
  if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
  const runs=[]
@@ -34,10 +35,20 @@ const shard=requested==='shard'
 const revision=shard?execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim():null
 if(shard&&execFileSync('git',['status','--porcelain']).length)throw Error('分片需要干净工作树')
 if(shard||requested==='retry'?(base!==undefined):flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
-const {mode,keys,reason,compat,sample}=shard?{mode:'shard',keys:shardKeys(flag)}:requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
+const {mode,keys,unmapped=[],compat,sample,bundle,upgrade}=shard?{mode:'shard',keys:shardKeys(flag)}:requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
 const full=mode==='full'
-if(reason)console.log('未映射的改动，执行完整检查',reason)
+if(full&&requested!=='full')throw Error('全量仅限明确指定 full')
+if(unmapped.length)console.warn('这些文件缺少专门映射，补测首页、搜索和画面上下文。请核对剩余覆盖范围。',unmapped)
 const started=Date.now()
+try{
+ preflightChrome({mode,keys,compat,sample},()=>{
+   execFileSync(process.execPath,['tests/browser-isolation.mjs'],{stdio:'inherit',timeout:60000})
+   console.log('Chrome 启动与临时档案隔离预检查通过')
+ })
+}catch(error){
+ console.error(error.message)
+ process.exit(1)
+}
 await mkdir('.work',{recursive:true})
 const cwd=await mkdtemp(resolve('.work',full?'validation-':'focus-'))
 console.log('独立测试目录',cwd)
@@ -70,11 +81,11 @@ async function run(name,args,extra={}){
  return job.status===0
 }
 const npm=process.env.npm_execpath
-if(!npm)throw Error('请使用 npm run test:full')
+if(!npm)throw Error('请通过 npm run 调用相应的测试脚本')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
 const sharedRoot=shared()
 const dedup=!full&&['version','core','changed'].includes(mode)&&keys?.length&&!process.env.CI&&process.env.TEST_FRESH!=='1'
-const key=dedup?await signature(cwd,files,{mode,keys,sample,parallel,env:Object.entries(env).sort()}):null
+const key=dedup?await signature(cwd,files,{mode,keys,sample,compat,bundle,upgrade,parallel,env:Object.entries(env).sort()}):null
 const receipt=join(sharedRoot,'queue',key+'-receipt.json')
 const queued=Date.now()
 const release=full||keys?.length||compat||sample||mode==='frames'?await reserve(join(sharedRoot,'queue'),{mode,cwd}):async()=>{}
@@ -100,9 +111,14 @@ if(mode==='frames'){
 if(!full&&(compat||sample)&&await task('build'))await run('receivers',['tests/compatVersions.mjs',...(sample?['--sample']:[])])
 if(!full&&keys.length){
  console.log('定向检查',keys.join(' '))
- if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')&&
-    (!keys.some(k=>['site','v40'].includes(k.split('/')[0]))||await task('build:site')))
-   await run('preview',[...preview,...keys])
+ if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')){
+   if(bundle)await run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
+   const site=upgrade||keys.some(k=>['site','v40'].includes(k.split('/')[0]))
+   if(!site||await task('build:site')){
+     if(upgrade)await run('reading-upgrade',['tests/readingUpgrade.mjs'])
+     await run('preview',[...preview,...keys])
+   }
+ }
 }
 if(full){
  await task('check:model')
@@ -149,12 +165,13 @@ if(previewJob?.status===0){
    await save(cwd,'manifest-error',{error:e.message})
  }
 }
-const report={revision,signature:key,mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const report={revision,signature:key,mode,parallel,...(unmapped.length?{unmapped}:{}),...(sample?{sample:true}:{}),ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const times=durations(groups)
 const samples=finish()
 await save(cwd,'performance',{queueMs,samples,times,previous:previousTimes,deltaMs:previousTimes.ms?report.ms-queueMs-previousTimes.ms:null})
 if(full&&report.success)await save(sharedRoot,'timings',{ms:report.ms-queueMs,times})
 const summary=summarize(report)
+if(unmapped.length)summary.unmapped=unmapped
 await markdown(cwd,report,groups)
 await save(cwd,'results',report)
 await save(cwd,'summary',summary)

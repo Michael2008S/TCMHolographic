@@ -27,7 +27,10 @@ export function setupFinder({pause,openEntry}){
  function render(){
    const lang=activeLanguage(),label=s=>searchText(s,lang)
    input.placeholder=label('部位、编号或两项，如 LU7 LU8')
+   dialog.lang=lang
    $('findTitle').textContent=label('搜索图谱')
+   dialog.querySelector('.findFoot span').textContent=label('离线可用 · 搜索词不保存')
+   dialog.querySelector('.findFoot span+span').textContent=label('↑ ↓ 选择　回车打开')
    $('closeFinder').textContent=label('关闭')
    for(const [el,name] of [[input,'搜索图谱'],[clear,'清空搜索'],[$('closeFinder'),'关闭搜索'],[tabs,'筛选内容'],[list,'搜索结果']])el.setAttribute('aria-label',label(name))
    const result=findEntries(input.value,section)
@@ -57,7 +60,11 @@ export function setupFinder({pause,openEntry}){
      return row
    }))
    list.scrollTop=0
-   select(0,false)
+   if(matches.length>1&&matches[0].choose){
+     index=-1
+     input.removeAttribute('aria-activedescendant')
+     $('findCount').textContent+=lang==='en'?' · Choose a result':lang==='zh-Hant'?' · 請選擇一項':' · 请选择一项'
+   }else select(0,false)
  }
  for(const title of sections){
    const b=document.createElement('button')
