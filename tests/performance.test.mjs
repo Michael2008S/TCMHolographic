@@ -33,3 +33,8 @@ test('只合并时间重叠、指纹一致且成功的定向请求',()=>scratch(
  assert.equal(await concurrentSuccess(file,4,'a'),undefined)
  assert.equal(await concurrentSuccess(file,2,'b'),undefined)
 }))
+
+import {durations} from './metrics.mjs'
+test('分组统计包括全部用例实际时间',()=>{
+ assert.deepEqual(durations([{group:'core',tests:[{ms:2},{ms:3}]}]),{core:5})
+})

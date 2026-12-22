@@ -12,6 +12,7 @@ import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
 import {reserve,shared,signature,concurrentSuccess} from './resources.mjs'
+import {measure,durations} from './metrics.mjs'
 const [requested='full',flag,base,...rest]=process.argv.slice(2)
 async function previous(name){
  if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
@@ -70,11 +71,15 @@ const sharedRoot=shared()
 const dedup=!full&&['version','core','changed'].includes(mode)&&keys?.length&&!process.env.CI&&process.env.TEST_FRESH!=='1'
 const key=dedup?await signature(cwd,files,{mode,keys,sample,parallel,env:Object.entries(env).sort()}):null
 const receipt=join(sharedRoot,'queue',key+'-receipt.json')
+const queued=Date.now()
 const release=full||keys?.length||compat||sample||mode==='frames'?await reserve(join(sharedRoot,'queue'),{mode,cwd}):async()=>{}
 try{
 const prior=key&&await concurrentSuccess(receipt,started,key)
 if(prior)console.log('相同的并发定向检查已通过，使用原始记录',prior)
 else{
+const queueMs=Date.now()-queued
+const finish=measure()
+const previousTimes=await readFile(join(sharedRoot,'timings.json'),'utf8').then(JSON.parse).catch(()=>({}))
 if(mode==='frames'){
  if(await task('build'))await run('keyframes',['tests/film-keyframes.mjs'])
 }else await run('unit',[npm,'test'])
@@ -131,6 +136,10 @@ if(previewJob?.status===0){
  }
 }
 const report={signature:key,mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const times=durations(groups)
+const samples=finish()
+await save(cwd,'performance',{queueMs,samples,times,previous:previousTimes,deltaMs:previousTimes.ms?report.ms-queueMs-previousTimes.ms:null})
+if(full&&report.success)await save(sharedRoot,'timings',{ms:report.ms-queueMs,times})
 const summary=summarize(report)
 await markdown(cwd,report,groups)
 await save(cwd,'results',report)
