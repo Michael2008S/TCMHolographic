@@ -31,3 +31,7 @@ export function measure(){
 export function durations(groups){
  return Object.fromEntries(groups.map(g=>[g.group,g.tests.reduce((n,t)=>n+t.ms,0)]))
 }
+
+export function pressure(load=loadavg()[0],cores=cpus().length,free=freemem()){
+ return load>cores*2&&free<256*1024**2
+}

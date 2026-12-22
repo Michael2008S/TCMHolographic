@@ -35,11 +35,20 @@ export async function withLane(run){
  })
 }
 
+import {pressure} from './metrics.mjs'
+import {setTimeout as wait} from 'node:timers/promises'
 export async function schedule(selected,lanes,execute){
  const queue=[],serial=[]
  for(const row of selected)(['site','film','workbench'].includes(row[0])?serial:queue).push(row)
  async function worker(dir){
-   while(queue.length)await execute(...queue.shift(),dir)
+   while(queue.length){
+     // Only pause admission on the secondary worker, never stall the main one.
+     if(dir!==lanes[0]&&pressure()){
+       await wait(1200)
+       if(pressure()&&queue.length<2)return
+     }
+     if(queue.length)await execute(...queue.shift(),dir)
+   }
  }
  const outcomes=await Promise.allSettled(lanes.map(worker))
  for(const result of outcomes)if(result.status==='rejected')throw result.reason

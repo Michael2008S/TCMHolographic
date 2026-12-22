@@ -38,3 +38,10 @@ import {durations} from './metrics.mjs'
 test('分组统计包括全部用例实际时间',()=>{
  assert.deepEqual(durations([{group:'core',tests:[{ms:2},{ms:3}]}]),{core:5})
 })
+
+import {pressure} from './metrics.mjs'
+test('仅在高负载且空闲内存偏低时收缩并发',()=>{
+ assert(pressure(20,8,100))
+ assert(!pressure(20,8,2**30))
+ assert(!pressure(1,8,100))
+})
