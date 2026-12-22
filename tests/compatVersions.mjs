@@ -27,7 +27,7 @@ import published from '../docs/published-preview.json' with {type:'json'}
 const sample=process.argv[2]==='--sample'
 if(process.argv.length>(sample?3:2))throw Error('仅支持 --sample')
 const lock=await readFile('package-lock.json')
-import {shared} from './resources.mjs'
+import {checkpoint,shared} from './resources.mjs'
 const cacheDir=join(shared(),'receiver-cache')
 const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
 const output=resolve('.work/next')
@@ -123,6 +123,7 @@ async function rebuild([version,commit,count]){
 let browser
 const errors=[]
 async function check(receiver,hash,index,page){
+ await checkpoint()
  const {dir,build,parse}=receiver
  const atLeast=min=>supports(build.version,min)
  const hasHolds=atLeast('3.9')||build.version.startsWith('3.8.1')
@@ -197,18 +198,21 @@ try{
  }
  report.verses=[]
  for(const {dir,build} of receivers){
+   await checkpoint()
    const entry=await checkVerseReceiver(browser,file(dir,'dist/index.html'),build.version)
    report.verses.push(entry)
    console.log('原典接收',entry.version,entry.via,entry.passages.length,entry.pairs.length)
  }
  report.decks=[]
  for(const {dir,build} of receivers){
+   await checkpoint()
    const entry=await checkDeckReceiver(browser,file(dir,'dist/index.html'),build.version)
    report.decks.push(entry)
    console.log('对照接收',entry.version,entry.via,entry.opened.length)
  }
  report.levels=[]
  for(const {dir,build} of receivers){
+   await checkpoint()
    if(!build.version.startsWith('4.'))continue
    const rows=await checkLevels(browser,file(dir,'dist/index.html'),build.version)
    report.levels.push(...rows)

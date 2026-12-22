@@ -13,7 +13,7 @@ import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
 import {setTimeout as wait} from 'node:timers/promises'
-import {legacyBusy,reserve,shared,signature,concurrentSuccess} from './resources.mjs'
+import {checkpoint,monitorLegacy,legacyBusy,reserve,shared,signature,concurrentSuccess} from './resources.mjs'
 import {measure,durations} from './metrics.mjs'
 import {shardKeys} from './shards.mjs'
 const [requested='quick',flag,base,...rest]=process.argv.slice(2)
@@ -40,15 +40,6 @@ const full=mode==='full'
 if(full&&requested!=='full')throw Error('全量仅限明确指定 full')
 if(unmapped.length)console.warn('这些文件缺少专门映射，补测首页、搜索和画面上下文。请核对剩余覆盖范围。',unmapped)
 const started=Date.now()
-try{
- preflightChrome({mode,keys,compat,sample},()=>{
-   execFileSync(process.execPath,['tests/browser-isolation.mjs'],{stdio:'inherit',timeout:60000})
-   console.log('Chrome 启动与临时档案隔离预检查通过')
- })
-}catch(error){
- console.error(error.message)
- process.exit(1)
-}
 await mkdir('.work',{recursive:true})
 const cwd=await mkdtemp(resolve('.work',full?'validation-':'focus-'))
 console.log('独立测试目录',cwd)
@@ -72,6 +63,7 @@ const preview=['tests/preview-suite.mjs',...(parallel?['--parallel']:[])]
 const jobs=[]
 let writing=Promise.resolve()
 async function run(name,args,extra={}){
+ if(full)await checkpoint(cwd)
  const job=await logged(cwd,name,args,{...env,...extra})
  jobs.push(job)
  writing=writing.then(()=>save(cwd,'progress',{jobs,ms:Date.now()-started}))
@@ -88,11 +80,12 @@ const dedup=!full&&['version','core','changed'].includes(mode)&&keys?.length&&!p
 const key=dedup?await signature(cwd,files,{mode,keys,sample,compat,bundle,upgrade,parallel,env:Object.entries(env).sort()}):null
 const receipt=join(sharedRoot,'queue',key+'-receipt.json')
 const queued=Date.now()
-const release=full||keys?.length||compat||sample||mode==='frames'?await reserve(join(sharedRoot,'queue'),{mode,cwd}):async()=>{}
+const release=await reserve(join(sharedRoot,'queue'),{mode,cwd})
+let monitor
 try{
 if(full||keys?.length||compat||sample||mode==='frames'){
  let noted=false
- while(await legacyBusy()){
+ while(await legacyBusy(cwd)){
    if(!noted)console.log('同仓库其他工作区仍在测试，等待释放资源')
    noted=true
    await wait(15000)
@@ -102,7 +95,20 @@ const prior=key&&await concurrentSuccess(receipt,started,key)
 if(prior)console.log('相同的并发定向检查已通过，使用原始记录',prior)
 else{
 const queueMs=Date.now()-queued
+try{
+ preflightChrome({mode,keys,compat,sample},()=>{
+   execFileSync(process.execPath,['tests/browser-isolation.mjs'],{stdio:'inherit',timeout:60000})
+   console.log('Chrome 启动与临时档案隔离预检查通过')
+ })
+}catch(error){
+ console.error(error.message)
+ throw error
+}
 const finish=measure()
+if(full){
+ env.GUANLUO_TEST_OWNER=cwd
+ monitor=monitorLegacy(cwd)
+}
 const previousTimes=await readFile(join(sharedRoot,'timings.json'),'utf8').then(JSON.parse).catch(()=>({}))
 await save(cwd,'schedule',previousTimes.times||{})
 if(mode==='frames'){
@@ -168,8 +174,11 @@ if(previewJob?.status===0){
 const report={revision,signature:key,mode,parallel,...(unmapped.length?{unmapped}:{}),...(sample?{sample:true}:{}),ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const times=durations(groups)
 const samples=finish()
-await save(cwd,'performance',{queueMs,samples,times,previous:previousTimes,deltaMs:previousTimes.ms?report.ms-queueMs-previousTimes.ms:null})
-if(full&&report.success)await save(sharedRoot,'timings',{ms:report.ms-queueMs,times})
+const overlaps=monitor?await monitor.stop():[]
+monitor=null
+if(overlaps.length)console.warn('发现旧版并发任务，勿使用本轮做独占性能基准')
+await save(cwd,'performance',{queueMs,overlaps,samples,times,previous:previousTimes,deltaMs:previousTimes.ms?report.ms-queueMs-previousTimes.ms:null})
+if(full&&report.success&&!overlaps.length)await save(sharedRoot,'timings',{ms:report.ms-queueMs,times})
 const summary=summarize(report)
 if(unmapped.length)summary.unmapped=unmapped
 await markdown(cwd,report,groups)
@@ -189,4 +198,4 @@ if(full)try{
 
 if(key&&report.success)await save(join(sharedRoot,'queue'),key+'-receipt',{key,start:started,end:Date.now(),cwd})
 }
-}finally{await release()}
+}finally{try{await monitor?.stop()}finally{await release()}}

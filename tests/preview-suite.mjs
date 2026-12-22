@@ -10,6 +10,7 @@ import pkg from '../package.json' with {type:'json'}
 import {lanePools} from './browser-pool.mjs'
 import {select} from './test-plan.mjs'
 import {withLane,schedule} from './preview-lanes.mjs'
+import {checkpoint} from './resources.mjs'
 import {logged} from './run-log.mjs'
 const args=process.argv.slice(2)
 const parallel=args[0]==='--parallel'
@@ -68,6 +69,7 @@ async function execute(group,names,cwd){
  const report={group,id,version,tests:[]}
  try{
    for(const name of names){
+     await checkpoint()
      console.log('开始',group,name,id)
      const script=['tests/'+name+'.mjs']
      if(group==='time'&&name==='sceneMedia')script.push('--ink')

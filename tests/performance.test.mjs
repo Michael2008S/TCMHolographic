@@ -125,3 +125,20 @@ test('同时申请的任务不会并发进入',()=>scratch(tmpdir(),'burst-',asy
  }))
  assert.equal(peak,1)
 }))
+
+import {checkpoint,monitorLegacy} from './resources.mjs'
+import {mkdir} from 'node:fs/promises'
+test('后启动的旧任务让新队列在用例边界暂停，退出后放行并标记重叠',()=>scratch(tmpdir(),'legacy-',async dir=>{
+ await mkdir(join(dir,'.work'))
+ let busy=true,entered=false
+ const monitor=monitorLegacy(dir,async()=>busy)
+ await monitor.poll()
+ const next=checkpoint(dir).then(()=>{entered=true})
+ await wait(50)
+ assert(!entered)
+ busy=false
+ await monitor.poll()
+ await next
+ const [record]=await monitor.stop()
+ assert(record.end>=record.start)
+}))

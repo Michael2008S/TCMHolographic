@@ -45,7 +45,7 @@ export async function reserve(dir,info={}){
 
 // Older branches do not publish tickets. Only block on active log handles,
 // never on a directory left behind by an interrupted run.
-export async function legacyBusy(){
+export async function legacyBusy(own,probe=hasOpenLogs){
  const paths=execFileSync('git',['worktree','list','--porcelain','-z'],{encoding:'utf8'}).split('\0')
  const logs=[]
  for(const row of paths.filter(p=>p.startsWith('worktree '))){
@@ -53,13 +53,16 @@ export async function legacyBusy(){
    for(const dir of await readdir(work).catch(()=>[])){
      if(!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(dir))continue
      const root=join(work,dir)
+     if(root===own)continue
      if(await readFile(join(root,'results.json')).then(()=>true,()=>false))continue
      for(const name of await readdir(join(root,'logs')).catch(()=>[])){
        if(name.endsWith('.log'))logs.push(join(root,'logs',name))
      }
    }
  }
- if(!logs.length)return false
+ return logs.length>0&&probe(logs)
+}
+function hasOpenLogs(logs){
  try{return !!execFileSync('lsof',['-nP','-t',...logs],{timeout:4000,stdio:['ignore','pipe','ignore']}).length}
  catch(e){return !!e.stdout?.length}
 }
@@ -84,4 +87,51 @@ export async function concurrentSuccess(path,started,key){
    const report=JSON.parse(await readFile(join(ref.cwd,'results.json'),'utf8'))
    if(report.success&&report.signature===key&&report.mode!=='full')return ref.cwd
  }catch{/* Missing or incomplete receipts always require execution. */}
+}
+
+
+// Legacy runners do not know about the queue. Only gate this runner's
+// next case, never signal a browser or suspend an in-flight assertion.
+export function monitorLegacy(cwd,probe=legacyBusy,period=10000){
+ const marker=join(cwd,'.work','yield-to-legacy')
+ const overlaps=[]
+ let running,paused=false
+ async function update(){
+   const busy=await probe(cwd)
+   if(busy===paused)return
+   if(busy){
+     await writeFile(marker,'')
+     overlaps.push({start:Date.now()})
+   }else{
+     await rm(marker,{force:true})
+     overlaps.at(-1).end=Date.now()
+   }
+   paused=busy
+ }
+ let failure
+ function poll(){
+   if(!running)running=update().catch(async error=>{
+     failure=error
+     await rm(marker,{force:true}).catch(()=>{})
+   }).finally(()=>{running=null})
+   return running
+ }
+ const timer=setInterval(poll,period)
+ timer.unref()
+ return {poll,async stop(){
+   clearInterval(timer)
+   await running
+   await rm(marker,{force:true})
+   if(failure)throw failure
+   return overlaps
+ }}
+}
+
+import {access} from 'node:fs/promises'
+export async function checkpoint(root=process.env.GUANLUO_TEST_OWNER){
+ if(!root)return
+ while(await access(join(root,'.work','yield-to-legacy')).then(()=>true,e=>{
+   if(e.code!=='ENOENT')throw e
+   return false
+ }))await wait(500)
 }
