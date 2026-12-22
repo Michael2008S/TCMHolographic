@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import {groups} from './suite-groups.mjs'
 import {execFileSync} from 'node:child_process'
 
@@ -39,6 +40,15 @@ export function plan(mode,paths=[]){
      if(/^tests\/(resources|validate-all|test-plan|preview-lanes|preview-suite|browser-pool|receiver-cache|compatVersions|metrics|artifacts|shards|verify-shards|run-log|test-report|preview)\.mjs$/.test(path))continue
      if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|site|web-assets)\.mjs|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
+       continue
+     }
+     if(path==='tests/pixels.mjs'){
+       for(const [group,names] of Object.entries(groups)){
+         for(const name of names){
+           const source=readFileSync(new URL('./'+name+'.mjs',import.meta.url),'utf8')
+           if(source.includes('./pixels.mjs'))keys.push(group+'/'+name)
+         }
+       }
        continue
      }
      const file=path.match(/^src\/(\w+)\.(js|css)$/)?.[1]
