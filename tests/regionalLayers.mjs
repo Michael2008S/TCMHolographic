@@ -3,6 +3,11 @@ import assert from 'node:assert/strict'
 await preview(async({p,tap,wait,shot})=>{
  await tap('#findAtlas')
  await p.fill('#findInput','右侧肱二头肌长头')
+ assert.equal(await p.getAttribute('#findOption0','data-kind'),'tissue')
+ assert.match(await p.innerText('#findOption0'),/原位参照.*FJ1478/)
+ assert.equal(await p.getAttribute('#findOption1','data-kind'),'field')
+ assert.match(await p.innerText('#findOption1'),/全身分层.*ZA-290927627/)
+ await wait(300);await shot('tissue-both')
  await tap('#findOption0')
  await p.waitForSelector('#inPlace')
  assert.match(await p.innerText('#headline'),/右肱二头肌长头/)

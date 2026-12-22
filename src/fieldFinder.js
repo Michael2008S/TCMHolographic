@@ -23,7 +23,7 @@ export function fieldEntries(raw){
  const partial=!code&&q.length>=2&&!/^(?:left|right)$/.test(q)
  const exact=[],other=[]
  for(const {names,aliases,entry} of labels??=build()){
-   if(names.includes(q))exact.push({...entry,rank:code?1:.5})
+   if(names.includes(q))exact.push({...entry,rank:1})
    else if(aliases.includes(q))exact.push({...entry,rank:1.5})
    else if(partial&&other.length<12&&names.slice(3).some(n=>n.includes(q)))other.push({...entry,rank:5})
  }

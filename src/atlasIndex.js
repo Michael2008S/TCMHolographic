@@ -148,17 +148,26 @@ function guideEntries(sided,section){
      group:p.group,english:(side==='R'?'Right ':'Left ')+(wrist?'wrist':'ankle')+' · '+p.english}
  })
 }
-const regionalEntries=regionalLayers.flatMap(id=>segments(id).map((part,index)=>({
- rank:1,section:'人体',kind:'tissue',key:id,index,title:part.label,english:part.english,
- detail:'原位参照 · '+part.items.map(i=>i.source).join('、'),
- names:[part.label,part.label.replace(/^[左右]/,''),part.english,...part.items.flatMap(i=>[i.source,i.fma])].map(clean)
-})))
+// One name can have a close study, an in-place view and a separate
+// whole-body reference. Keep those entries distinct, even with shared IDs.
+const regionalEntries=new Map()
+for(const key of regionalLayers)for(const [index,part] of segments(key).entries()){
+ const title=part.label,english=part.english
+ const hit={rank:1,section:'人体',kind:'tissue',key,index,title,english,
+   detail:'原位参照 · '+part.items.map(i=>i.source).join('、')}
+ const names=[title,traditionalText(title)].flatMap(s=>[s,s.replace(/^[左右]/,'')])
+ names.push(english,...part.items.flatMap(i=>[i.source,i.fma]))
+ for(const term of new Set(names.filter(Boolean).map(clean))){
+   if(!regionalEntries.has(term))regionalEntries.set(term,[])
+   regionalEntries.get(term).push(hit)
+ }
+}
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
  raw=bodyAlias(raw,true)
  const input=clean(pointCodeQuery(String(raw).slice(0,80)))
  const blocked=['safety','distribution'].includes(parseQuery(input).key)
- const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边)?的?/,'$1')
+ const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边|邊)?的?/,'$1')
  const q=sided.replace(/^(?:左|右)/,'')
    .replace(/^sj(?=\d)/,'te').replace(/^du(?=\d)/,'gv').replace(/^ren(?=\d)/,'cv')
    .replace(/^([a-z]{2})0+(?=\d)/,'$1')
@@ -220,10 +229,12 @@ export function findEntries(raw,section='全部'){
    const label=entry.kind==='point'||entry.limb?({L:'左侧',R:'右侧',M:'正中线'})[chosen]+' · ':''
    matches.push({rank,...entry,detail:label+entry.detail,side:chosen})
  }
- if(input&&['全部','人体'].includes(section)&&!matches.some(m=>m.kind==='study')){
-   for(const {names,...hit} of regionalEntries)if(names.includes(sided))matches.push(hit)
+ if(input&&['全部','人体'].includes(section)){
+   // Stable ranking preserves the original first hit for Enter. A full
+   // name in any of the three catalogues still precedes a partial match.
+   for(const hit of regionalEntries.get(sided)||[])matches.push({...hit})
+   matches.push(...fieldEntries(String(raw)))
  }
- if(input&&['全部','人体'].includes(section))matches.push(...fieldEntries(String(raw)))
  matches.sort((a,b)=>a.rank-b.rank)
  return {matches,blocked}
 }
