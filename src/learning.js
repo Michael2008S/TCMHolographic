@@ -18,6 +18,11 @@ export const options={
  captionsOnly:[true,false]
 }
 export const storageKey='guanluo.learning.v1'
+// Learning updates, explicit bookmark writes and shelf restores share a queue.
+// In viewers without a lock manager the callback runs synchronously.
+export function withLibraryLock(commit,locks=globalThis.window?.navigator?.locks){
+ return locks?.request?locks.request(storageKey,commit):commit()
+}
 function preferences(raw){
  return Object.fromEntries(Object.entries(options).map(([k,values])=>[k,values.includes(raw?.[k])?raw[k]:values[0]]))
 }
@@ -153,7 +158,7 @@ export function learning(getStore=()=>window.localStorage){
  return {visit,complete,record,stats,recent,position,practice,recommend,checkpoint,
    get persistent(){return persistent},get prefs(){return data.prefs},
    course:id=>data.courses[id],score:id=>data.scores[id],
-   snapshot:()=>read(data),
+   snapshot:()=>read(data),refresh:sync,
    restore(raw){
      if(raw?.version!==1||!raw.courses||!raw.scores||!raw.prefs)throw Error('学习记录格式不匹配')
      change(d=>Object.assign(d,read(raw)))

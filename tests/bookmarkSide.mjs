@@ -51,15 +51,15 @@ await preview(async({p,tap,shot})=>{
  await tap('#saved')
  const restore=async data=>{
    await p.setInputFiles('#backupFile',{name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
-   await tap('#acceptBackup')
+   await tap('#acceptBackup');await p.locator('#summary').filter({hasText:'已恢复'}).waitFor()
    assert.deepEqual(await records(),data.networkPaths)
  }
  await restore({...backup,edition:'4.4.0-preview.1',networkPaths:[backup.networkPaths.at(-1)]})
  assert.equal(await paths.count(),1)
  await restore(backup)
- await tap('#revert');await tap('#acceptBackup')
+ await tap('#revert');await tap('#acceptBackup');await p.locator('#summary').filter({hasText:'已恢复'}).waitFor()
  assert.equal(await paths.count(),1)
- await tap('#revert');await tap('#acceptBackup')
+ await tap('#revert');await tap('#acceptBackup');await p.locator('#summary').filter({hasText:'已恢复'}).waitFor()
  assert.equal(await paths.count(),4)
  for(const i of [2,3]){
    await tap('[data-saved-path="'+i+'"]')

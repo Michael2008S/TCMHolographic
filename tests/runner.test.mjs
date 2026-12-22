@@ -11,7 +11,8 @@ test('摘要保留信号中止、分组同名用例和日志位置',()=>{
  assert.equal(summary.failed[0].signal,job.signal)
 })
 
-import {select,plan} from './test-plan.mjs'
+import {groups} from './suite-groups.mjs'
+import {select,plan,versionOnly} from './test-plan.mjs'
 test('共享脚本保留不同分组和参数，清单拒绝注入',()=>{
  assert.deepEqual(plan('changed',['tests/sceneMedia.mjs']).keys,['core/sceneMedia','time/sceneMedia'])
  assert.deepEqual(select(['v414/fieldChat','v414']).get('v414'),select().get('v414'))
@@ -22,7 +23,11 @@ test('增量覆盖相关模块，共享基础设施及未知文件完整回归',
  assert.equal(plan('changed',['src/scene.js']).mode,'full')
  assert.equal(plan('changed',['tools/build.mjs']).mode,'full')
  assert.deepEqual(plan('changed',['docs/test-speed.md']).keys,[])
- assert.equal(select(plan('version').keys).size,3)
+ for(const name of ['v4121','v413','v414','v4141','v415','v416'].filter(n=>groups[n]))assert(select(plan('version').keys).has(name))
+ assert.equal(plan('changed',['package.json']).mode,'full')
+ assert.equal(plan('changed',['tests/compatCatalog.mjs']).sample,true)
+ assert(versionOnly('{"version":"1","packages":{"":{"version":"1"}}}','{"version":"2","packages":{"":{"version":"2"}}}'))
+ assert(!versionOnly('{"version":"1"}','{"version":"2","scripts":{}}'))
  assert.equal(select(plan('core').keys).size,2)
 })
 

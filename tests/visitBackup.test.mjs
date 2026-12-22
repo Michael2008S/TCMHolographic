@@ -27,3 +27,27 @@ test('导入时存储配额不足，回滚收藏、授权和本机撤销副本',
    assert(count<stop)
  }
 })
+
+import {backupStamp} from '../src/library.js'
+import {storageKey,withLibraryLock} from '../src/learning.js'
+import {verseKey} from '../src/versePlaces.js'
+test('同数目的替换、换源、学习进度与授权更新使旧确认失效，不依赖跨窗事件',async()=>{
+ const data=new Map([[verseKey,'one']])
+ const state=backupStamp({getItem:k=>data.get(k)??null})
+ assert(state.matches())
+ data.set('elsewhere','ok')
+ assert(state.matches())
+ for(const key of [verseKey,'guanluo.library.v1.undo','guanluo.library.v1.track','guanluo.library.v1.star.lu',storageKey]){
+   const before=new Map(data)
+   data.set(key,'two')
+   assert(!state.matches())
+   data.clear();before.forEach((v,k)=>data.set(k,v))
+ }
+ assert.equal(withLibraryLock(()=>23,null),23)
+ const result=await withLibraryLock(()=>state.matches(),{request:async(key,fn)=>{
+   assert.equal(key,storageKey)
+   data.delete(verseKey)
+   return fn()
+ }})
+ assert.equal(result,false)
+})

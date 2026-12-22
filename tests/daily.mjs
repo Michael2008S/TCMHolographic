@@ -106,7 +106,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  assert.deepEqual(await counts(),empty)
  await tap('#clearMap')
  await tap('#atlasBackup')
- await upload(data);await tap('#acceptBackup')
+ await upload(data);await tap('#acceptBackup');await p.locator('#summary').filter({hasText:'已恢复'}).waitFor()
  assert.equal(await get('track'),null)
  await tap('#close')
  await tap('#home')
