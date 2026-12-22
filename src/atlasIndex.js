@@ -1,3 +1,4 @@
+import {anchorEntries} from './courseAnchor.js'
 import {questionEntries} from './courseQuestions.js'
 import {courseEntries,wristTerms,fingerTerms} from './courseSearch.js'
 import {fieldEntries} from './fieldFinder.js'
@@ -177,6 +178,8 @@ export function findEntries(raw,section='全部'){
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
  if(input){
+   const anchors=['全部','漫游','知识'].includes(section)?anchorEntries(String(raw)):[]
+   if(anchors.length)return {matches:anchors,blocked}
    const prompt=questionEntries(String(raw),section)
    if(prompt.length)return {matches:prompt,blocked}
    const courses=courseEntries(String(raw),section,finderPair,edges)

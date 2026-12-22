@@ -1,5 +1,6 @@
 import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
+import {anchorEntries} from './courseAnchor.js'
 import {findEntries} from './atlasIndex.js'
 
 import {digitRows} from './verseDigits.js'
@@ -15,12 +16,8 @@ export function textChoices(query,current){
  const q=query.trim()
  if(!q)return [...(current?[current]:[]),{kind:'verse',key:0,title:word('腕后两句','Two lines at the wrist')},
    ...Object.values(channels).map(r=>({key:r.id,title:r.name}))]
- const match=q.toUpperCase().match(/^(?:GRAPH\/)?(G\d+|R0[345])$/)
- if(match){
-   const lesson=bridgeLesson('L')
-   const step=lesson.steps.findIndex(s=>s.reviews.some(([,id])=>id==='graph/'+match[1]))
-   return step<0?[]:[{kind:'course',key:lesson.id,title:match[1]+' · '+lesson.steps[step].label,step}]
- }
+ const anchors=anchorEntries(q,current)
+ if(anchors.length)return anchors
  return findEntries(q).matches.filter(e=>['point','reading','course','verse'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
 }
 
@@ -115,7 +112,7 @@ export function setupReadingMode(pause,current=()=>null){
    const button=document.createElement('button')
    if(['reading','verse','course'].includes(entry.kind)){
      const title=entry.culture?resultLabel(entry,timeLang())[0]:entry.title
-     button.textContent=title+(entry.side?' · '+entry.side:'')
+     button.textContent=title+(entry.anchor?' · '+word(entry.detail,entry.enDetail):entry.side?' · '+entry.side:'')
      button.onclick=()=>{
        for(const el of list.children)el.setAttribute('aria-pressed',String(el===button))
        article(entry)
@@ -130,7 +127,10 @@ export function setupReadingMode(pause,current=()=>null){
    button.onclick=()=>select(id,entry.index)
    list.append(button)
   }
-  if(list.firstElementChild)list.firstElementChild.click()
+  if(matches[0]?.choose&&matches[0].anchor){
+   const first=matches[0]
+   summary.textContent=word(first.title+' · 请选择腕侧与读序。',first.english+' · Choose wrist and reading direction.')
+  }else if(list.firstElementChild)list.firstElementChild.click()
   else summary.textContent='可搜索“腕后两句”“次指是哪个手指”、经脉或编号，例如 LU7、G31。'
   list.scrollLeft=0;list.scrollTop=0
  }
