@@ -54,6 +54,10 @@ export function fieldChat(root,{model,view,name,say,state,apply,restore,depth,in
      restore(history.pop())
    }else{
      const before=state(),next=planField(model.items,before,plan)
+     if(!next&&plan?.mode==='named'){
+       const labels=[...new Set([before.current,before.pin].filter(Boolean))].map(p=>name(p)+' · ZA-'+p.id)
+       return notice(say('未改变画面。请用当前项或参照的完整名称、侧别或编号。','View unchanged. Use the full name, side or ID of one of these parts.')+'\n'+labels.join('\n'))
+     }
      if(!next)return notice(say('未改变画面。请核对侧别、参照或整句要求。可先问“这两个是什么”。','View unchanged. Check the side, reference or full request. Try “What are these two?”'))
      if(plan.region||plan.side||plan.mode||plan.view){
        history.push(before)

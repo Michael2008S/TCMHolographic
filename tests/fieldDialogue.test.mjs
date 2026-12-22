@@ -59,3 +59,40 @@ test('取景未覆盖、没有重叠与同一视线上的投影关系分开回�
  assert.match(answer({hits:[24,42],overlap:3,near:[1,2,0],sample:{near:1,marked:true,points:[{face:3},{face:9}]}}),
    /次序会变.*白圈处.*左月骨更靠近镜头.*面 3.*面 9.*不能据此/)
 })
+
+test('分层检索与单看逐项回查三语全名、来源号和 1230 个加侧名称',()=>{
+ let sided=0
+ for(const current of items){
+   const state={current,solo:false}
+   const cn=fieldName(current),tw=fieldName(current,'zh-Hant'),en=fieldName(current,'en')
+   const terms=[cn,tw,current.id,'ZA - '+current.id,current.name,en,en.replace(/^(Left|Right) /,'$1 side ')]
+   if(/^[左右]/.test(cn)){
+     sided++
+     terms.push(cn[0]+'侧'+cn.slice(1),cn[0]+'边的 '+cn.slice(1),tw[0]+'側的'+tw.slice(1))
+     assert.equal(plan('只看'+(cn[0]==='左'?'右':'左')+'侧'+cn.slice(1),state),undefined)
+   }
+   for(const term of terms){
+     const query=(/[a-z]/i.test(term)?'only ':'只看')+term
+     const picked=plan(query,state)
+     assert.equal(picked?.current,current,query)
+     assert.equal(picked.solo,true)
+     assert.equal(picked.pin,null)
+   }
+ }
+ assert.equal(sided,1230)
+ assert.equal(items.length,1304)
+})
+test('单看只在当前两项中查找，重名时要求来源号，别名与错侧不改选',()=>{
+ const {current,pin}=start
+ const same={...current,id:'1234',labels:['1234','za-1234',...current.labels.slice(2)]}
+ const state={...start,pin:same}
+ assert.equal(plan('只看左侧正中神经',state),undefined)
+ assert.equal(plan('只看 ZA-1234',state).current,same)
+ assert.equal(plan('单看左邊的月骨').current,pin)
+ assert.equal(plan('只看右边的月骨'),undefined)
+ assert.equal(plan('只看正中'),undefined)
+ assert.equal(plan('只看ZA-'+current.id.slice(0,-1)),undefined)
+ assert.equal(plan('取消参照').pin,null)
+ assert.equal(plan('只看月骨',plan('取消参照')),undefined)
+ assert.deepEqual(start,{current,pin,solo:true})
+})

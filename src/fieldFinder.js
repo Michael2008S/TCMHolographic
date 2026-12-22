@@ -1,9 +1,8 @@
 import rows from '../data/za-field-names.json' with {type:'json'}
 import {fieldName,fieldQuery} from './fieldSearch.js'
 import {fieldLayers,fieldAreas} from './fieldCatalog.js'
-import {simplifiedCommand} from './chineseScript.js'
 
-const normalize=text=>simplifiedCommand(fieldQuery(text)).replace(/\s+/g,'')
+const normalize=text=>fieldQuery(text).replace(/\s+/g,'')
 let labels
 function build(){
  return rows.map(([id,name,zh,side,type,region])=>{

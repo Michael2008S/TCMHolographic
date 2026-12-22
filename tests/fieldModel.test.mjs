@@ -85,4 +85,6 @@ test('所有部件按显示全名或编号优先，左右侧前缀不影响内�
  assert.equal(fieldChoice(fieldSearch(items,'坐骨神经'),'坐骨神经'),undefined)
  assert.equal(fieldChoice(fieldSearch(items,'ZA - 472420027'),'ZA - 472420027')?.id,'472420027')
  assert.equal(fieldSearch(items,'左侧右坐骨神经').length,0)
+ assert.equal(fieldSearch(items,'ZA-47242002').length,0)
+ assert.equal(fieldChoice(fieldSearch(items,'left side Sciatic nerve'),'left side Sciatic nerve').id,'472420027')
 })

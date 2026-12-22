@@ -1,3 +1,4 @@
+import {matchFieldName} from './fieldSearch.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {flipPair,localPair,viewDirection} from './fieldDepth.js'
 import {fieldLayers} from './fieldCatalog.js'
@@ -33,7 +34,7 @@ export function fieldIntent(raw){
  const plan={}
  const parts=simplifiedCommand(raw.normalize('NFKC').toLowerCase()).replace(/[嗎麼]/g,c=>c==='嗎'?'吗':'么')
    .replace(/(?:打开|看看?|换到|切换到)?([左右])(?:侧|边)?(腕部|手腕|腕后|腰髋|髋部)/g,'$2|$1')
-   .replace(/(?:show )?(?:the )?(left|right) (hip|wrist)\b/g,'$2|$1')
+   .replace(/(?:show )?(?:the )?(left|right) (hip|wrist)(?=\s*(?:$|[,，、;；。?？！!]|\b(?:and|then)\b))/g,'$2|$1')
    .replace(/(腕部|手腕|腰髋|髋部)(换到?[左右])/g,'$1|$2')
    .replace(/(?:[，,、;；。?？！!]|然后|并且|接着|再(?=[看换转只])|\band then\b|\band\b)+/g,'|').split('|')
  for(const token of parts){
@@ -41,7 +42,7 @@ export function fieldIntent(raw){
    if(!token.trim())continue
    const found=phrases.find(([, ,match])=>match.test(clause))
    if(!found){
-     const match=clause.match(/^(?:只看|单看|仅看|isolate |(?:show )?only )(.{1,70})$/)
+     const match=clause.match(/^(?:只看|单看|仅看|isolate |(?:show )?only )(.{1,96})$/)
      if(!match||plan.mode)return
      plan.mode='named'
      plan.term=match[1]
@@ -73,13 +74,9 @@ export function planField(items,selection,plan){
    }
  }
  if(plan.mode==='named'){
-   const matched=[...new Set([current,pin].filter(Boolean))].filter(p=>{
-     const [cn,en]=fieldLayers[p.type]
-     const label=p.name.replace(/\.[rl]$/,'').toLowerCase()
-     return [cn,en.toLowerCase(),label,p.zh,...p.labels].includes(plan.term)
-   })
-   if(matched.length!==1)return
-   current=matched[0];pin=null
+   const matched=matchFieldName([current,pin],plan.term,fieldLayers)
+   if(!matched)return
+   current=matched;pin=null
  }
  if(['pin','pair'].includes(plan.mode)&&(!pin||pin===current))return
  if(plan.mode==='pin')current=pin
