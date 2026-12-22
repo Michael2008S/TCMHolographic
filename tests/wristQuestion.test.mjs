@@ -43,3 +43,13 @@ test('编号和对象都要匹配同一幅，表里问题不能靠本幅编号�
    }
  }
 })
+
+import {wristMove} from '../src/wristQuestion.js'
+test('正反读均按引文回看，只允许明确的移动，不把复合自由指令拆开执行',()=>{
+ for(const reverse of [false,true]){
+   const l=bridgeLesson('R','zh-CN',reverse)
+   assert.equal(wristMove('回到原句',l,2).at,reverse?5:0)
+   assert.equal(wristMove('换到另一侧',l,2).side,'L')
+   assert.equal(wristMove('换到左侧，再删除收藏',l,2),undefined)
+ }
+})

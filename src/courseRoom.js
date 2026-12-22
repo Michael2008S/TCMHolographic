@@ -1,3 +1,4 @@
+import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
@@ -14,7 +15,9 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
       lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
    if(!saved)return
-   const {steps,lang}=lesson,last=steps.length-1,motion=lesson.kind==='motion'
+   let {steps}=lesson
+   const history=[]
+   const {lang}=lesson,last=steps.length-1,motion=lesson.kind==='motion'
    const t=(cn,en)=>word(cn,en,lang),$=id=>document.getElementById(id)
    const trigger=document.activeElement
    const room=document.createElement('dialog')
@@ -44,7 +47,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      room.close();room.remove()
      restore(saved)
      if(navigating)return
-     if(returnTo)returnTo()
+     if(returnTo)returnTo(lesson.side)
      else (trigger?.isConnected?trigger:$(trigger?.id))?.focus({preventScroll:true})
    }
    function details(s){
@@ -82,7 +85,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        $('courseQuote').textContent=s.quote||''
        $('courseRefs').open=false
        details(s)
-       mountWristQuestion($('askWrist'),lesson,i,jump)
+       mountWristQuestion($('askWrist'),lesson,i,follow,history.length>0)
        mountWristCard($('shareWrist'),lesson,i)
        $('coursePage').scrollTop=0
      }
@@ -100,6 +103,32 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      if(!request&&motion)$('coursePlay').textContent=position===last?t('重播','Replay'):t('连看','Play')
    }
    function jump(i){pause();locate(i)}
+   function follow(action){
+     if(!session||motion)return
+     const to=action.back?history.pop():action
+     if(!to)return
+     const at=to.at??step,side=to.side??lesson.side
+     if(!steps[at]||!['L','R'].includes(side))return
+     if(!action.back&&(at!==step||side!==lesson.side)){
+       history.push({side:lesson.side,at:step,refs:$('courseRefs').open})
+       if(history.length>12)history.shift()
+     }
+     if(side!==lesson.side){
+       lesson=bridgeLesson(side,lang,lesson.reverse)
+       steps=lesson.steps
+       look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs')})
+       updateHeader()
+       confirmed=null
+       $('courseSaved').textContent=''
+     }
+     step=-1
+     jump(at)
+     $('courseRefs').open=!!to.refs
+     const ask=$('askWrist')
+     ask.open=true
+     ask.querySelector('summary').focus({preventScroll:true})
+     $('coursePage').scrollTop=0
+   }
    function tick(now){
      if(!session||!request)return
      try{
@@ -129,10 +158,13 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
    </div></article>`
    document.body.append(room)
-   const look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs')})
+   let look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs')})
    $('courseTitle').textContent=lesson.title
-   if(!motion)room.querySelector('.lessonTop small').textContent=(lesson.side==='R'?t('右腕','Right wrist'):t('左腕','Left wrist'))+' · '+
+   function updateHeader(){
+     if(!motion)room.querySelector('.lessonTop small').textContent=(lesson.side==='R'?t('右腕','Right wrist'):t('左腕','Left wrist'))+' · '+
      (lesson.reverse?t('反读','Reverse'):t('正读','Forward'))
+   }
+   updateHeader()
    $('courseLimit').textContent=lesson.limit
    steps.forEach((s,i)=>$('courseSelect').add(new Option((i+1)+' / '+steps.length+' · '+s.label,String(i))))
    $('courseSelect').onchange=e=>jump(Number(e.target.value))

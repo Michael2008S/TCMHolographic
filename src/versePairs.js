@@ -47,7 +47,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    for(let n=0;n<pairCount;n++)menu.add(new Option((n+1)+' / '+pairCount+'　'+versePair(n).title,n))
    shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true,trial),
      trial&&(({side,step,reverse})=>{
-       if(!trial(side,()=>open(0),step,reverse,true))return false
+       if(!trial(side,hand=>{wristSide=hand??side;open(0)},step,reverse,true))return false
        wristSide=side
        return true
      }))
@@ -77,7 +77,8 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      reader.select(item.index,'sketch',{pair:true,label:w('回到对读','Back to the pair'),run,...(wrist?{chooseHand:updateHand}:{})},wrist?wristSide:undefined)
    }
    function openTrial(side,step=0){
-     if(trial(side,back(),step))wristSide=side
+     const resume=back()
+     if(trial(side,hand=>{wristSide=hand??side;resume()},step))wristSide=side
      else $('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
    }
    const selectedGloss=i===0?mountWristGuide($('wristGuide'),{select:openLine,trial:trial&&openTrial,initial:gloss}):i===2?digitLesson($('digitLesson'),openLine,gloss):null

@@ -49,7 +49,17 @@ export function wristAnswers(lesson,i){
      (pair?w('本幅对照整体轮廓。',' This step compares whole outlines.'):'')]
  ].map(([id,label,text])=>({id,label,answer:[scope,text,id==='side'?'':arrows].filter(Boolean).join('\n')}))
 }
-export function mountWristQuestion(root,lesson,i,jump){
+export function wristMove(raw,lesson,i){
+ if(typeof raw!=='string'||raw.length>96||lesson?.id!=='wrist-bridge'||!lesson.steps[i])return
+ const q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase()).replace(/[？?。!]$/,'').replaceAll('側','侧')
+ if(/^(回到刚才|回到刚才那句话|上一步|go back|back)$/.test(q))return {back:true}
+ if(/^(回到原句|原句在哪里|看原句|看两句原文|show (the )?quotes?)$/.test(q))return {at:lesson.steps.findIndex(s=>s.quote)}
+ if(/^(上一幅说了什么|上一幅|previous step)$/.test(q)&&i>0)return {at:i-1}
+ if(/^(换到|换|切换到|看看)?(另[一]?侧|对侧)(再看)?$|^(swap sides|other side)$/.test(q))return {side:lesson.side==='R'?'L':'R'}
+ const m=/^(?:换到|切换到|换)(左|右)侧(?:再看)?$|^switch to (left|right)$/.exec(q)
+ if(m)return {side:['左','left'].includes(m[1]||m[2])?'L':'R'}
+}
+export function mountWristQuestion(root,lesson,i,navigate,canBack){
  const rows=wristAnswers(lesson,i)
  root.replaceChildren();root.open=false;root.hidden=!rows
  if(!rows)return
@@ -61,6 +71,14 @@ export function mountWristQuestion(root,lesson,i,jump){
  add(root,'summary',w('问这一幅','Ask about this step'))
  add(root,'small',w('按当前资料在本机回答。换幅清空，不记录提问。','Local answers for this step only. Questions are cleared on navigation.'))
  const choices=add(root,'div')
+ const moves=add(root,'div')
+ const move=(name,label,action)=>{
+   const b=add(moves,'button',label)
+   b.dataset.wristMove=name;b.type='button';b.onclick=()=>navigate(action)
+ }
+ move('quote',w('对照原句','Read the lines'),{at:lesson.steps.findIndex(s=>s.quote)})
+ move('side',lesson.side==='L'?w('看右腕','Right wrist'):w('看左腕','Left wrist'),{side:lesson.side==='L'?'R':'L'})
+ if(canBack)move('back',w('回到刚才','Go back'),{back:true})
  const form=add(root,'form')
  const input=add(form,'input')
  input.type='search';input.maxLength=96;input.autocomplete='off'
@@ -82,6 +100,18 @@ export function mountWristQuestion(root,lesson,i,jump){
  }
  form.onsubmit=e=>{
    e.preventDefault()
+   const action=wristMove(input.value,lesson,i)
+   if(action){
+     input.value=''
+     if(!action.back||canBack)return navigate(action)
+     reply.textContent=w('没有更早的问答画面。','No previous question view.')
+     return
+   }
+   if(/^(?:图中哪些是示意|图上哪一处是编者画的|圖中哪些是示意|what does the diagram add)[?？]?$/i.test(input.value.trim())){
+     input.value=''
+     reply.textContent=w('编者图示 · ','Editorial view · ')+lesson.steps[i].cue+'\n'+lesson.limit
+     return
+   }
    const query=wristRequest(input.value,lesson.steps[i])
    ask(query?.intent)
    if(!query?.conflict)return
@@ -91,7 +121,7 @@ export function mountWristQuestion(root,lesson,i,jump){
      reply.append(w('。肺与大肠的表里关系见 G31。',' · See G31 for the Lung and Large Intestine pairing.'))
      const go=add(reply,'button',w('查看第 '+(target+1)+' 幅','Open step '+(target+1)))
      go.type='button'
-     go.onclick=()=>jump(target)
+     go.onclick=()=>navigate({at:target})
    }
  }
 }
