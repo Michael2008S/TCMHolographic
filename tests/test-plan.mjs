@@ -40,6 +40,7 @@ const modules=[
  [/^(network|relation|pairedPaths|pathSequence)/,'core/networkLink body/networkPairs v42 v411/pairedPaths site/networkSite'],
  [/^(pocket|lecture|sceneAnswer|teacher|shotLanguages)/,'roadmap/roadmapAI v414/fieldChat v39 v34 v461'],
  [/^(welcome|navigation|publicScene|quickstart)/,'core/welcome roadmap/publicScene story/navigation story/quickstart story/firstWalk'],
+ [/^(deckLink|courseStop|qiDirections)$/,'v38/qiDirections v414/motionLesson'],
  [/^(deckLink|viewDeck|workArchive|works|viewCreator|viewPlanes)/,'v410 v4101 v48 v412/deckLink v412/deckSheet site/deckSite'],
  [/^(shar|receiver|releaseFamilies)/,'core/sharing v47/receiverPreview v421/defaultReceiver site/pwa']
 ]

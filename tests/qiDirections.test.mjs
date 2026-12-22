@@ -1,3 +1,4 @@
+import {readPublicInput} from '../src/deckLink.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {directions,qiSource,qiStage,qiLegend} from '../src/qiDirections.js'
@@ -45,4 +46,18 @@ test('独立图例可检索、可复核，完整场景标识版本，旧版仅�
  assert.match(source.note,/不代表真实气流/)
  assert.equal(sceneLinks(source.review,sceneCatalog()).length,1)
  assert(sceneBasis({action:'all',symbol:'qi'}).sources.includes(qiSource))
+})
+
+test('九条旧课程编号及完整链接仍能打开，非法定格不能降级为课程',()=>{
+ for(const id of ['inner','branch','cough','sink','spread','reverse','asthma','reflux','cold']){
+   const hash='#scene/1/lesson/'+id
+   for(const input of [hash,'https://example.org/'+hash]){
+     const scene=readPublicInput(input)
+     assert.equal(scene?.kind,'lesson',id)
+     assert.equal(scene.id,id)
+   }
+ }
+ for(const path of ['1/','1/cage/0/unknown','2/cage/0/in','spread/extra','unknown']){
+   assert.equal(readPublicInput('#scene/1/lesson/'+path),null)
+ }
 })
