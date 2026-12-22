@@ -1,13 +1,12 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises'
+import {copyFile,readFile,writeFile,mkdir} from 'node:fs/promises'
 import {writeWorker} from './web-assets.mjs'
-import {execFileSync} from 'node:child_process'
 const dir='release/pwa/'
 await mkdir(dir,{recursive:true})
 const icons=[]
 for(const size of [192,512]){
  const src='icon-'+size+'.png'
- if(process.platform==='darwin')execFileSync('sips',['-z',String(size),String(size),'desktop/icon.png','--out',dir+src])
- else execFileSync('magick',['desktop/icon.png','-resize',size+'x'+size,dir+src])
+ // Commit both sizes alongside desktop/icon.png so CI needs no image tools.
+ await copyFile('desktop/pwa/'+src,dir+src)
  icons.push({src,type:'image/png',sizes:size+'x'+size})
 }
 const manifest={name:'观络 · 中医人体图谱',short_name:'观络',lang:'zh-CN',id:'./',start_url:'./',scope:'./',display:'standalone',background_color:'#080f15',theme_color:'#080f15',icons}
