@@ -84,3 +84,14 @@ test('历史页面缓存命中、损坏重建、锁文件变更和禁用缓存',
    assert.equal(builds,3)
  })
 })
+
+import {verifyCases,unitNames} from './test-report.mjs'
+test('清单核对拒绝缺项、重复、失败、混合构建和跳过的单测',()=>{
+ const keys=['time/day','body/day']
+ const rows=['time','body'].map(group=>({group,id:'id',tests:[{name:'day',code:0}]}))
+ verifyCases(rows,keys)
+ for(const bad of [[rows[0]],[rows[0],rows[0]],[rows[0],{...rows[1],id:'wrong'}],
+   [rows[0],{...rows[1],tests:[{name:'day',code:1}]}]])assert.throws(()=>verifyCases(bad,keys))
+ assert.deepEqual(unitNames('✔ 案例 (0.23ms)\nℹ tests 1'),['案例'])
+ assert.throws(()=>unitNames('﹣ 跳过\nℹ tests 1'))
+})

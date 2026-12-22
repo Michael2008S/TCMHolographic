@@ -7,6 +7,7 @@ import {join,dirname,resolve} from 'node:path'
 import {recordRun,cleanup} from '../tools/workspace-cleanup.mjs'
 import {officialId} from '../tools/analytics-config.mjs'
 
+import {verifyCases,markdown} from './test-report.mjs'
 import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
@@ -103,14 +104,25 @@ if(full){
   await run('restore-site',['tools/site.mjs'])
  }
 }
-const results=[]
+const results=[],groups=[]
 const checks=join(cwd,'.work/next')
 for(const file of (await readdir(checks).catch(()=>[])).filter(f=>/^check-.*\.json$/.test(f))){
  const {group,id,version,tests}=JSON.parse(await readFile(join(checks,file),'utf8'))
+ groups.push({group,id,version,tests})
  results.push({group,id,version,total:tests.length,failed:tests.filter(t=>t.code!==0).map(t=>t.name)})
+}
+const previewJob=jobs.find(j=>j.name==='preview')
+if(previewJob?.status===0){
+ try{verifyCases(groups,keys)}
+ catch(e){
+   previewJob.status=1
+   console.error('用例清单校验失败',e.message.slice(0,180))
+   await save(cwd,'manifest-error',{error:e.message})
+ }
 }
 const report={mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const summary=summarize(report)
+await markdown(cwd,report,groups)
 await save(cwd,'results',report)
 await save(cwd,'summary',summary)
 console.log(report.success?'通过':'失败',summary.jobs+' 项任务',summary.groups+' 组',summary.cases+' 个浏览器用例',Math.round(report.ms/1000)+'s')
