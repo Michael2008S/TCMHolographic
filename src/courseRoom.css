@@ -62,3 +62,57 @@
 #verseCourse{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:11px;border:1px solid #335663;border-radius:12px;margin:9px 0}
 #verseCourse strong{font-weight:500;font-size:15px;color:var(--amber);flex:1 0 min(214px,100%)}
 #verseCourse button{min-height:42px;flex:auto}
+
+#verseShelf #wristGuide{margin:9px 0 14px;border:1px solid #3b6061;background:#0c262c;border-radius:14px;padding:0 12px;font-size:15px}
+#verseShelf #wristGuide summary{line-height:1.5;padding:11px 0;color:#f5d297}
+#wristGuide .glossChoices,#wristGuide section>div{display:flex;flex-wrap:wrap;gap:6px}
+#wristGuide section{border-top:1px solid #33565d;margin:12px 0;padding:10px 0 2px}
+#detail #wristGuide h4{font:600 18px/1.5 var(--serif);color:#fff0cc;margin:0 0 5px}
+#detail #wristGuide blockquote{font:500 20px/1.55 var(--serif);color:#f1e5cc;margin:6px 0}
+#wristGuide mark{background:#edd5a0;color:#102126;border-radius:3px;padding:0 2px}
+#detail #wristGuide p{margin:6px 0;line-height:1.7;color:#d5e5e3}
+#detail #wristGuide a{display:block;overflow-wrap:anywhere;color:#96d9cc;font-size:14px;padding:9px 0}
+#wristGuide section small{display:block;margin-top:6px}
+#wristGuide button{flex:auto}
+#wristGuide .glossChoices button{transition:none;-webkit-tap-highlight-color:transparent}
+#wristGuide .glossChoices button:focus-visible{outline:2px solid #b5f6e7;outline-offset:1px}
+
+#courseActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px}
+#courseActions button{flex:auto;min-height:44px}
+#courseSaved:not(:empty){display:block;color:#bce4db;margin:7px 0;line-height:1.5}
+.observationEntry:has(#resumeCourse:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
+.observationEntry #resumeCourse{color:var(--amber);font-weight:600;overflow-wrap:anywhere;line-height:1.15}
+#savedList .courseLibrary{display:flex;border-bottom:1px solid var(--line);gap:10px}
+#savedList .courseLibrary button{border-bottom:0;min-width:0;overflow-wrap:anywhere}
+#savedList .courseLibrary button:last-child{width:auto;white-space:nowrap;color:#d3bba3}
+@media(max-width:390px){
+ .observationEntry:has(#resumeCourse:not([hidden])) button{font-size:12px;letter-spacing:0;overflow-wrap:anywhere}
+}
+
+#verseHand,#askWrist div,#askWrist form{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#verseHand span{flex:1 0 min(190px,100%);color:#a1d9cb;font-size:14px}
+#askWrist{padding:4px 10px;margin-top:10px;background:#0b1b24;border:1px solid #386762;border-radius:12px}
+#askWrist summary{color:#b9f1df;padding:7px 0;cursor:pointer}
+#askWrist input{min-height:44px;background:transparent;border:1px solid #639e97;border-radius:10px;min-width:0;flex:1;padding:6px;color:#ddf4f0;font-size:16px}
+#askWrist div button{flex:auto}
+#askWrist small{font-size:13px;color:#a9cbcd}
+#courseReply{white-space:pre-line;line-height:1.65;color:#f3e5b7}
+#courseReply:empty{display:none}
+#reading #readingHand{color:var(--jade);min-height:40px;font-size:14px}
+
+#shareWrist{margin:10px 0;font-size:14px;border-block:1px solid #3e6766;overflow-wrap:anywhere}
+#shareWrist summary{padding:10px 0;color:#f6d59c;cursor:pointer;font-size:16px}
+#shareWrist :is(strong,small),#wristReceived{display:block;color:#b3dad6;font-size:14px;margin-block:6px}
+#shareWrist button{margin:4px 5px 4px 0;max-width:100%}
+#shareWrist input,#shareWrist select{box-sizing:border-box;width:100%;min-width:0;padding:7px 10px;font-size:16px;background:#0d2931;color:#e0eae8;border:1px solid #366364;border-radius:10px;min-height:44px}
+#shareWrist canvas:not([hidden]){display:block;max-width:min(100%,240px);height:auto;margin:12px auto}
+#shareWrist #wristStatus{color:#ffdc93}
+
+#courseLook{margin-block:9px;border-radius:10px;background:#16313a;padding:2px 12px;font-size:15px;line-height:1.6}
+#courseLook summary{cursor:pointer;padding:10px 0;color:#ffe1a3}
+#courseLook h4,#courseLook p{margin:7px 0}
+#courseLook button{max-width:100%;margin:4px 4px 6px 0;overflow-wrap:anywhere}
+#courseLook button[aria-pressed=true]{color:#072d2b;background:#a0e4d1}
+#courseLook small{display:block;white-space:pre-line;font-size:14px;color:#b7d8d9}
+#courseLook #lookReply{color:#ffdf96}
+#courseLook #lookReply:empty{display:none}

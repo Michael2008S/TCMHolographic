@@ -65,7 +65,7 @@ export function fieldInspection(root,model,say,name,view,aim,onMark){
      marked=hit;plane=fieldAxes[i]
      onMark()
      const n=hit.triangle-hit.part.start/3+1
-     label.textContent=name(hit.part)+' · ZA-'+hit.part.id+' · '+say('网格面 ','Face ')+n+
+     label.textContent=name(hit.part)+' · ZA-'+hit.part.id+' · '+say('简化网格面 ','Simplified face ')+n+
        (hit.corner?say(' 的顶点',' · vertex'):'')
      center.disabled=reset.disabled=false
      view.mark(hit.point)

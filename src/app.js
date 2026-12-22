@@ -1,5 +1,6 @@
 import {anchorOf,pathAnchor,sideAt,sideForNetwork} from './graphSide.js'
 import {unsupportedCommand} from './sceneLanguages.js'
+import {setupCourseHome,reopenCourse} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
@@ -759,7 +760,10 @@ function showContent(){
       visual?.approach(point,side,back=>openDetail(kind,visual.detailSource,side,back))
     }
     $('focusPoint').onclick=()=>{setPlaying(false);visual?.focusPoint(point,side)}
-    $('swap').onclick=()=>{choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)}
+    $('swap').onclick=()=>{
+      if(walks.reader.switchHand())return
+      choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)
+    }
     $('note').onclick=openNote
   }
 }
@@ -1481,10 +1485,10 @@ const walks=journeys({creator:()=>creator.open(),packs:()=>packs(),flight:()=>fl
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
 },playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{share:()=>sharing.open(),voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index,where)=>go(id,index,where,'古籍对读'),
-  openLinks:item=>{
+  openLinks:(item,hand)=>{
     const path=excerptPath(item)
     if(!path)return
-    const where=sideForNetwork(pathAnchor(currentPath()),path.from,path.to)
+    const where=hand||sideForNetwork(pathAnchor(currentPath()),path.from,path.to)
     relationsNetwork(path.from,path.to,'2d',null,where)
   },
   clip:{
@@ -1684,9 +1688,15 @@ const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 function openVerses(value,received=false){
-  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back)=>classroom.start(bridgeLesson(side),back))
+  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received}))
 }
 $('openVerses').onclick=()=>openVerses()
+function resumeCourse(item,fromSaved){
+  const {lesson,position,refs}=reopenCourse(item)
+  const back=fromSaved?()=>$('saved').click():null
+  if(!classroom.start(lesson,back,{step:position,refs}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+}
+setupCourseHome(resumeCourse,toast)
 const observation=setupObservation({
  getBody:()=>visual?.mapData(),
  display:s=>displayShared(s,true),
@@ -2000,6 +2010,11 @@ const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:app
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
   readPair:index=>openVerses(index,true),
+  readWrist({side,reverse,step}){
+    if(!classroom.start(bridgeLesson(side,undefined,reverse),null,{step,received:true})){
+      toast(word('请先回首页，再从分享面板粘贴本幅编号。','Return home and paste the step code in Share.'))
+    }
+  },
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),
   series:{
     steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?seriesSteps(showcase.snapshot(),layers.extra):[],
@@ -2094,7 +2109,10 @@ const intro=firstWalk({dialog,
 })
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
-const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>openVerses(place))
+const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>openVerses(place),resumeCourse,{
+  privacy:observation.privacy,
+  openView:text=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,{text})
+})
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
 const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})

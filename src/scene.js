@@ -211,6 +211,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(!bounds.isEmpty())frameBox(bounds,layers.selected.length===1&&['kidneys','spine'].includes(layers.selected[0]))
   }
   function reset(){
+    if(mode==='branch')return fly(V(routeHand==='R'?-.555:.555,.087,.02),Math.min(3.25,(cam.right-cam.left)/.37))
     if(mode==='tropism'){
       const bounds=new T.Box3()
       for(const id of layers.codes){
@@ -518,8 +519,7 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       item.m.scale.setScalar(selection===item?1.42:.91)
     }
     if(resetView){
-      if(all||added||dissect||herbal)reset()
-      else if(mode==='branch')fly(V(.555,.087,.02),Math.min(3.25,(cam.right-cam.left)/.37))
+      if(all||added||dissect||herbal||mode==='branch')reset()
       else if(['airway','digestive','spread','sink','reverse'].includes(mode))fly(V(0,.395,.05),Math.min(mode==='spread'?(cam.right-cam.left)/.59:2.28,(cam.top-cam.bottom)/.485))
       else fly(V(0,baseY,0),1)
     }

@@ -160,4 +160,8 @@ $('apply').onclick=()=>{
  invalidate();options()
  text('result','已载入本页，未修改原模型。')
 }
+const branchId=/^#branch\/(FJ\d+)$/.exec(location.hash)?.[1]
+const owner=branchId&&data.lobes.find(l=>l.branches.some(b=>b.source===branchId))
+if(owner){lobe.value=owner.code;filter.value='all'}
 options()
+if(owner){list.value=branchId;draw()}

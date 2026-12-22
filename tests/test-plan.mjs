@@ -28,7 +28,7 @@ const modules=[
  [/^lobeViewer$/,'v38/lungLobes v40/lobeFit v414/motionLesson'],
  [/^(library|learning|coursePlaces)/,'v4141/restoreGuard v413/versePlaces story/visitBackup story/daily core/explore v441/bookmarkSide'],
  [/^(atlasIndex|atlasNames|finder|courseSearch)/,'core/finder v45/finderPair v413/cultureFinder v413/fieldFinder v401/guideSearch v40/findDetails'],
- [/^(course|wristGuide|wristCard|wristQuestion)/,'v414/bridgeLesson v414/motionLesson v413/verseGuide v413/versePlaces v413/verseShare'],
+ [/^(course|wristGuide|wristCard|wristLink|wristQuestion)/,'v414/bridgeLesson v414/motionLesson v413/verseGuide v413/versePlaces v413/verseShare'],
  [/^(migration)/,'v410/worksJourney v4101/archiveRestore v412/fieldFile v35/observationPrivacy story/visitBackup'],
  [/^(verse|culture|seasonCulture|timeWords|handSources)/,'v413 v412/versePairs v412/handSources v411/seasonCulture v411/timeWords'],
  [/^(field|groupReview|trial|reviewProgress)/,'v414 v413/fieldFinder v412/fieldJourney v412/fieldFile v412/fieldPlanes v35/fieldKit'],
@@ -38,7 +38,7 @@ const modules=[
  [/^(pocket|lecture|sceneAnswer|teacher|shotLanguages)/,'roadmap/roadmapAI v414/fieldChat v39 v34 v461'],
  [/^(welcome|navigation|publicScene|quickstart)/,'core/welcome roadmap/publicScene story/navigation story/quickstart story/firstWalk'],
  [/^(deckLink|viewDeck|workArchive|works|viewCreator|viewPlanes)/,'v410 v4101 v48 v412/deckLink v412/deckSheet site/deckSite'],
- [/^(share|receiver|releaseFamilies)/,'core/sharing v47/receiverPreview v421/defaultReceiver site/pwa']
+ [/^(shar|receiver|releaseFamilies)/,'core/sharing v47/receiverPreview v421/defaultReceiver site/pwa']
 ]
 export function plan(mode,paths=[]){
  if(mode==='full')return {mode}
@@ -92,6 +92,14 @@ export function plan(mode,paths=[]){
        keys.push(...releases)
        continue
      }
+     if(/^tools\/(group-catalog|review-groups|group-work|group-page|functional-cases)\.mjs$/.test(path)){
+       keys.push('v414/groupReview','v35/fieldKit',...releases)
+       continue
+     }
+     if(path==='tests/verseReceivers.mjs'){
+       keys.push('v413/verseShare',...releases)
+       continue
+     }
      if(path==='tests/compatCatalog.mjs'||path==='tests/receiver-cache.mjs'){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
@@ -109,7 +117,7 @@ export function plan(mode,paths=[]){
    }
  }else if(mode!=='quick')throw Error('未知模式 '+mode)
  select(keys)
- return {mode,keys:[...new Set(keys)],unmapped,bundle,upgrade,sample:paths.some(p=>p==='tests/compatCatalog.mjs'||p==='tests/compatVersions.mjs'||p==='tests/receiver-cache.mjs'||/^src\/(share|receiver|releaseFamilies|verseLink|deckLink)/.test(p))}
+ return {mode,keys:[...new Set(keys)],unmapped,bundle,upgrade,sample:paths.some(p=>p==='tests/compatCatalog.mjs'||p==='tests/compatVersions.mjs'||p==='tests/receiver-cache.mjs'||p==='tests/verseReceivers.mjs'||/^src\/(shar|receiver|releaseFamilies|verseLink|deckLink|wristCard|wristLink)/.test(p))}
 }
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024})
 export const untracked=()=>git('ls-files','--others','--exclude-standard','-z').split('\0').filter(Boolean)

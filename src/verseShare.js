@@ -7,7 +7,7 @@ import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
 import {timeLang,word} from './timeWords.js'
 
-export function shareVerse(host,index,pair,receive){
+export function shareVerse(host,index,pair,receive,receiveWrist){
  const lang=timeLang(),t=(cn,en)=>word(cn,en,lang)
  const code=verseHash(index),href=location.href
  const dest=publicDestination(href,document.querySelector('meta[name="guanluo-version"]')?.content)
@@ -25,12 +25,16 @@ export function shareVerse(host,index,pair,receive){
    const input=add('input','')
    input.id='verseImport'
    input.autocomplete='off';input.spellcheck=false;input.maxLength=800
-   input.placeholder=t('粘贴对读编号或链接','Paste a pair code or link')
+   input.placeholder=t('粘贴对读、腕后文化卡编号或链接','Paste a pair or wrist card code or link')
    input.setAttribute('aria-label',input.placeholder)
    const feedback=add('small','')
    feedback.setAttribute('role','status')
    function open(){
      const target=readPublicInput(input.value)
+     if(target?.kind==='wristLesson'&&receiveWrist){
+       if(!receiveWrist(target))feedback.textContent=t('请先回到图谱，再打开文化卡。','Return to the atlas before opening a card.')
+       return
+     }
      if(target?.kind!=='versePair'){
        feedback.textContent=t('请核对整组对读编号，单句链接可在分享面板打开。','Check the pair code. Use Share for individual links.')
        return
@@ -38,7 +42,7 @@ export function shareVerse(host,index,pair,receive){
      receive(target.index)
    }
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();open()}}
-   add('button',t('打开收到的对读','Open shared pair'),open).id='openVerseCode'
+   add('button',t('打开收到的对读或文化卡','Open shared pair or wrist card'),open).id='openVerseCode'
    add('p',t('只带公开原文和编者内容，不含书签、答题或个人文字。','Only public passages and editorial notes. No bookmarks, answers or personal text.'))
    add('button',t('下载整组离线读本','Download both to read offline'),()=>{
      try{

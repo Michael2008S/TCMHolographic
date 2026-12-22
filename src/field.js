@@ -64,7 +64,7 @@ function shell(say){
  </article>`
 }
 let closePrevious
-export function openField(dialog,region,geometryFor,sourceId,command){
+export function openField(dialog,region,geometryFor,sourceId,command,migration){
  closePrevious?.()
  const lang=document.documentElement.lang
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
@@ -364,6 +364,15 @@ export function openField(dialog,region,geometryFor,sourceId,command){
        alpha.value=18;all=false
      }
      syncList();redraw();frame()
+     if(migration){
+       $('fieldFile').open=true
+       if(migration.text){
+         // Revalidate against the actual decoded mesh after asynchronous loading.
+         restore(readFieldView(items,migration.text))
+         clear(say('已按文件恢复本次视图。','View restored from the file.'))
+       }
+       $('fieldSaveView').focus()
+     }
      if(command)chat.start(command)
    }catch{if(key===token)error()}
  }

@@ -3,6 +3,9 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {pairIds,versePair} from '../src/verseCatalog.js'
+import {courseLook} from '../src/courseLook.js'
+import {wristAnswers} from '../src/wristQuestion.js'
+import {wristGlosses} from '../src/wristGuide.js'
 import {verseGuide} from '../src/verseGuide.js'
 import {verseHash} from '../src/verseLink.js'
 import {readingLink,edition} from '../src/readings.js'
@@ -43,7 +46,7 @@ function credit(label){
 const surface=['data/atlas.bin','data/atlas.json','data/paths.json','src/routes.js','src/traces.js','src/scene.js']
 const lung=['data/lung-meridian.glb','data/lung-knowledge.json','src/wristBranch.js']
 const anatomy=['data/anatomy.bin','data/anatomy.json','src/segments.js','src/scene.js']
-const fieldFiles=['data/za-field.bin','data/za-field.json','src/fieldModel.js','src/fieldDepth.js','src/fieldDepthPanel.js']
+const fieldFiles=['data/za-field.bin','data/za-field.json','data/space-rays.json','src/fieldModel.js','src/fieldDepth.js','src/fieldDepthPanel.js']
 const none='本组没有古籍原句。按模型或阶段资料复查。'
 function make({id,title,kind,entry,hash='',keys,quote=[],source,script,model,paths,licenses}){
  const task=cases.find(row=>row[0]===id)
@@ -86,15 +89,27 @@ function excerpts(pair){
 function readingGroup(pairId,i){
  const pair=versePair(i,'zh-CN'),lines=pair.lines.map(l=>l.reading)
  const keys=lines.flatMap(r=>['reading/'+r.key,...(r.kind==='deep'?[]:['route/'+r.id])])
+ const gloss=i===0?wristGlosses('zh-CN'):[]
+ const citations=excerpts(pair)
+ if(gloss.length){
+   keys.push('reading/LU-deep','graph/G78','graph/G31')
+   const deep=gloss.find(g=>g.reading?.kind==='deep')
+   const extra=excerpts({lines:[deep]})
+   citations.quote.push(...extra.quote)
+   citations.source.push(...extra.source)
+   for(const {term,source} of gloss)citations.source.push([term,source.label,source.url])
+ }
  const model=lines.map(r=>[r.key,r.kind==='fork'?'腕后两指分支示意':r.kind==='deep'?'纯文字。没有模型坐标。':
    channels[r.id].name+' · '+(r.span||[r.point]).map(n=>channels[r.id].points[n].id).join(' → ')])
+ for(const g of gloss)model.push([g.term,g.reading?.kind==='deep'?'纯文字。没有模型坐标。':g.reading?.key||'试读 · 第 '+(g.step+1)+' 幅'])
  return make({id:'413-'+tasks[pairId],kind:'verse',title:pair.title,entry:'读原文 → '+pair.title,hash:verseHash(i),
-   keys,...excerpts(pair),model,paths:surface.concat(lines.some(r=>r.id==='LU'&&r.kind!=='deep')?lung:[]),licenses:['体表网格'],
+   keys,...citations,model,paths:surface.concat(lines.some(r=>r.id==='LU'&&r.kind!=='deep')?lung:[]),licenses:['体表网格'],
    script:lang=>{
      const v=versePair(i,lang),info=verseGuide(i,lang)
      return [['题目',v.title+' · '+v.question],...v.lines.flatMap(({reading:r,name,plain,mark})=>[
        [name+' · '+mark,plain],[r.key,readingWords(r,lang).hint]
-     ]),['对读提示',info.words],['图解说明',info.drawing],['题目指向',v.lines[v.answer].reading.key]]
+     ]),['对读提示',info.words],['图解说明',info.drawing],['题目指向',v.lines[v.answer].reading.key],
+        ...(gloss.length?wristGlosses(lang).map(g=>[g.term,[g.question,g.note,g.view].join(' ｜ ')]):[])]
    }})
 }
 function fieldGroup(field,region){
@@ -134,6 +149,11 @@ function lessonGroup(id){
    script:lang=>{
      const l=course(lang)
      return [['题目',l.title],['边界',l.limit],...(bridge?[['反向题目',course(lang,'R',true).title],['右侧标注',course(lang,'R').steps.map(s=>s.part).join(' ｜ ')]]:[]),
+       ...(bridge?[l,course(lang,'R',true)].flatMap(v=>v.steps.flatMap((s,i)=>wristAnswers(v,i).map(q=>[(v.reverse?'反读':'正读')+' · '+q.label,q.answer]))):[]),
+       ...l.steps.map((s,i)=>{
+         const q=courseLook(l,i)
+         return ['编者提问 · '+s.label,[q.question,...q.choices,'✓ '+q.choices[q.answer],q.hint,'对照 '+l.steps[q.to].hash].join(' ｜ ')]
+       }),
        ...l.steps.map((s,i)=>[(i+1)+' · '+s.label+' · '+s.part,
          [s.text,s.cue,s.transition,...(s.arrows||[])].filter(Boolean).join(' ｜ ')])]
    }})

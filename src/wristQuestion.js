@@ -1,0 +1,78 @@
+import {simplifiedCommand} from './chineseScript.js'
+import {word} from './timeWords.js'
+
+// The selected step is the whole context. No previous answers or free text
+// are interpolated into a reply, persisted or sent to a model.
+const patterns={
+ literal:/^(?:(?:这句(?:话)?|这一句|这段(?:话)?|它|这)?(?:是|是不是)(?:古籍|经文|原书|灵枢)?原文(?:吗|么)?|原文|is (?:it|this|that) (?:a quote|a quotation|the original|the original text))$/,
+ together:/^(?:(?:它们|这两[个项]|肺和大肠|肺与大肠)?为什么(?:要|会)?(?:把它们|把肺和大肠)?(?:放在一起|放一起|一起看|同框|并列|相表里)|为什么|why(?: are (?:these|they)(?: shown)? together| together)?)$/,
+ source:/^(?:依据|来源|凭什么|根据什么|出处|source|sources|where is this from)$/,
+ direction:/^(?:箭头|箭头(?:会|要|能)?(?:倒过来|反过来|反向)(?:吗)?|怎么读箭头|direction|do the arrows reverse)$/,
+ side:/^(?:哪一?侧|这是哪一?边|现在是哪一?侧|which side)$/
+}
+export function wristIntent(raw,step){
+ if(typeof raw!=='string'||!raw.trim()||raw.length>96)return
+ let q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase())
+   .replaceAll('嗎','吗').replaceAll('麼','么').replace(/[?？!！。.]$/,'').replace(/\s+/g,' ')
+ const code=q.match(/^g(\d+)\s*[,，:：]?\s*(.*)$/)
+ const named=code?'G'+code[1]:/肺和大肠|肺与大肠|相表里/.test(q)?'G31':null
+ if(named&&!step?.reviews.some(([,id])=>id==='graph/'+named))return
+ if(code)q=code[2]||'依据'
+ return Object.keys(patterns).find(k=>patterns[k].test(q))
+}
+export function wristAnswers(lesson,i){
+ if(lesson?.id!=='wrist-bridge'||!Number.isInteger(i)||!lesson.steps[i])return
+ const {steps,side,reverse,lang}=lesson,s=steps[i]
+ const w=(cn,en)=>word(cn,en,lang)
+ const pair=s.reviews.some(([,key])=>key==='graph/G31')
+ const scope=w('第 '+(i+1)+' 幅','Step '+(i+1))+' · '+s.label
+ const arrows=s.arrows.join('\n')
+ const quote=s.quote?w('下列引号内是整理稿的摘句。颜色、虚线和两句的并置来自编者。','The quoted lines below come from the transcription. Colour, dashes and juxtaposition are editorial.')+'\n'+s.quote:
+   pair?w('“表里关系”是编者对 G31 的概括。腕后两句没有写出这条关系。可在“腕后分支”一幅查原文。','The caption summarises G31. The wrist lines do not state this relation. Read the quotations in Wrist branch.'):
+     w('本幅是编者讲解。下方按资料方向列出关系，原文摘句见“腕后分支”。','This step is an editorial explanation. The links below follow the source. See Wrist branch for quotations.')
+ const together=pair?w('资料 G31 把肺与大肠列为传统表里配对。编者把轮廓放在一起方便比较，画面无法证明两者有实体通道。','G31 records a traditional interior–exterior pairing. The two outlines are shown together for comparison. This does not establish a physical conduit.'):s.cue
+ const direction=reverse?w('正在反读。读图次序改变，资料箭头保持原方向。','Reading backwards changes the sequence. Each source arrow keeps its direction.'):
+   w('正在正读。箭头标出资料关系，不能当作体内流动方向。','Reading forwards. Arrows describe recorded relationships and give no direction of physical flow.')
+ const hand=side==='R'?w('人体右侧','Subject’s right'):w('人体左侧','Subject’s left')
+ return [
+   ['literal',w('这句话是原文吗？','Is this a quote?'),quote],
+   ['together',w('为什么放在一起？','Why together?'),together],
+   ['direction',w('怎么读箭头？','Direction?'),direction],
+   ['source',w('依据','Sources'),s.sources.map(r=>r.label).join('\n')],
+   ['side',w('哪一侧？','Which side?'),hand+w('是本次读手腕的选择，原句没有指定左右。',' is the selected wrist. The passage does not specify a side.')+
+     (pair?w('本幅对照整体轮廓。',' This step compares whole outlines.'):'')]
+ ].map(([id,label,text])=>({id,label,answer:[scope,text,id==='side'?'':arrows].filter(Boolean).join('\n')}))
+}
+export function mountWristQuestion(root,lesson,i){
+ const rows=wristAnswers(lesson,i)
+ root.replaceChildren();root.open=false;root.hidden=!rows
+ if(!rows)return
+ const w=(cn,en)=>word(cn,en,lesson.lang)
+ const add=(parent,tag,text='')=>{
+   const el=document.createElement(tag)
+   el.textContent=text;parent.append(el);return el
+ }
+ add(root,'summary',w('问这一幅','Ask about this step'))
+ add(root,'small',w('按当前资料在本机回答。换幅清空，不记录提问。','Local answers for this step only. Questions are cleared on navigation.'))
+ const choices=add(root,'div')
+ const form=add(root,'form')
+ const input=add(form,'input')
+ input.type='search';input.maxLength=96;input.autocomplete='off'
+ input.placeholder=w('原文、箭头、表里或侧别','Quote, direction or side')
+ input.setAttribute('aria-label',w('关于本幅的问题','Question about this step'))
+ add(form,'button',w('提问','Ask')).type='submit'
+ const reply=add(root,'p')
+ reply.id='courseReply';reply.setAttribute('role','status')
+ const ask=id=>{
+   const result=rows.find(r=>r.id===id)
+   reply.textContent=result?.answer||w('请就本幅选一个问题。换幅后请重新选择对象。','Choose a question about the current step.')
+   input.value=''
+   reply.scrollIntoView({block:'nearest'})
+ }
+ for(const row of rows){
+   const b=add(choices,'button',row.label)
+   b.dataset.askStep=row.id
+   b.onclick=()=>ask(row.id)
+ }
+ form.onsubmit=e=>{e.preventDefault();ask(wristIntent(input.value,lesson.steps[i]))}
+}

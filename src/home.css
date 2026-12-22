@@ -803,3 +803,13 @@ html[lang=en] #studyQuick button{min-width:40px;padding:0 7px}
 
 #passage[data-loading] #tubeView>:not(#tubeStatus),#passage[data-loading] #tubeControl{visibility:hidden}
 #passage #tubeStatus:not([hidden]){display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:18px;background:#122a34;color:#effbfb;font-size:15px;line-height:1.65;text-align:center}
+
+#moveGuide{max-width:100%;overflow-wrap:anywhere;padding-bottom:1em}
+#moveGuide #moveKinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:7px;margin-block:14px}
+#moveGuide button,#moveData{max-width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#moveGuide #moveKinds button{border:1px solid #406761;border-radius:12px;padding:7px 6px;font-size:14px;line-height:1.4}
+#moveGuide #moveKinds [aria-pressed=true],#moveApply{background:#a5ead5;color:#062c28}
+#moveGuide #moveCurrent,#moveGuide #moveMessage{line-height:1.65;color:var(--jade)}
+#moveGuide #moveMessage:not(:empty){padding:9px 12px;border-inline-start:3px solid currentColor}
+#moveGuide .links+.links{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#moveGuide [hidden]{display:none!important}

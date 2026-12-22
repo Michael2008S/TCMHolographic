@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import {publicAtlas} from '../src/shareLink.js'
 import {verseTarget,verseDefault} from '../src/verseLink.js'
 import {versePair,pairCount} from '../src/verseCatalog.js'
+import {wristMode,wristTarget} from '../src/wristLink.js'
+import {courseKey} from '../src/coursePlaces.js'
 import {verseKey} from '../src/versePlaces.js'
 import {publicDestination} from '../src/receiverPolicy.js'
 import {supports} from './compatCatalog.mjs'
@@ -44,8 +46,23 @@ export async function checkVerseReceiver(browser,url,version){
      await page.waitForSelector('#reading h3')
      passages.push(hash)
    }
+   const mode=wristMode(publicDestination(publicAtlas,version))
+   assert.equal(mode,supports(version,'4.15')?'step':via)
+   const wrist={mode,hash:new URL(wristTarget({side:'R',reverse:false,step:3},mode)).hash}
+   // For older receivers the exact URL has already been exercised above.
+   if(mode==='first')assert.equal(wrist.hash,passages[0])
+   else if(mode==='group')assert.equal(wrist.hash,pairs[0])
+   else{
+     await page.evaluate(h=>location.hash=h,wrist.hash)
+     await page.waitForSelector('#wristReceived')
+     assert.equal(await page.inputValue('#courseSelect'),'3')
+     assert.match(await page.innerText('.lessonTop small'),/右腕.*正读/)
+     await page.tap('#courseRefs summary')
+     assert.match(await page.innerText('#courseRefs'),/G31.*肺.*大肠/s)
+     assert.equal(await page.evaluate(k=>localStorage.getItem(k),courseKey),null)
+   }
    assert.deepEqual(errors,[])
-   return {version,via,passages,pairs}
+   return {version,via,passages,pairs,wrist}
  }catch(e){console.error('原典接收失败',version,page.url().split('#').at(-1));throw e}
  finally{await page.close()}
 }

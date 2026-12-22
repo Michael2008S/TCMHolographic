@@ -1,3 +1,7 @@
+import {mountCourseLook} from './courseLook.js'
+import {mountWristCard} from './wristCard.js'
+import {mountWristQuestion} from './wristQuestion.js'
+import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose} from './motionLesson.js'
 
@@ -5,8 +9,9 @@ import {lessonPose} from './motionLesson.js'
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({capture,restore,display,pose,reset,ready}){
  let session
- function start(lesson,returnTo){
-   if(session||!lesson?.steps?.length)return
+ function start(lesson,returnTo,{step:initial=0,refs=false,received=false}={}){
+   if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
+      lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
    if(!saved)return
    const {steps,lang}=lesson,last=steps.length-1,motion=lesson.kind==='motion'
@@ -61,10 +66,12 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      add('small',s.reviews.map(([,key])=>key).join(' · '))
    }
    function locate(value){
+     if(position!==value)$('courseSaved').textContent=''
      position=Math.max(0,Math.min(last,value))
      const clock=motion?lessonPose(lesson,position):null
      const i=clock?clock.index:position
      const s=steps[i]
+     look(i,position!==i)
      if(step!==i){
        if(!motion||step<0)display(s)
        step=i
@@ -75,6 +82,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        $('courseQuote').textContent=s.quote||''
        $('courseRefs').open=false
        details(s)
+       mountWristQuestion($('askWrist'),lesson,i)
+       mountWristCard($('shareWrist'),lesson,i)
        $('coursePage').scrollTop=0
      }
      if(clock){
@@ -110,16 +119,20 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    session={finish}
    room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
-   <section id="coursePage"><h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
+   <section id="coursePage">${received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
-   <p id="courseText"></p><p id="courseLimit"></p><details id="courseRefs"></details></section>
+   <p id="courseText"></p><details id="courseLook"></details><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
+   <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
    <div class="courseLine">${control('coursePrev',t('上一步','Prev'))}
    <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
    </div></article>`
    document.body.append(room)
+   const look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs')})
    $('courseTitle').textContent=lesson.title
+   if(!motion)room.querySelector('.lessonTop small').textContent=(lesson.side==='R'?t('右腕','Right wrist'):t('左腕','Left wrist'))+' · '+
+     (lesson.reverse?t('反读','Reverse'):t('正读','Forward'))
    $('courseLimit').textContent=lesson.limit
    steps.forEach((s,i)=>$('courseSelect').add(new Option((i+1)+' / '+steps.length+' · '+s.label,String(i))))
    $('courseSelect').onchange=e=>jump(Number(e.target.value))
@@ -127,6 +140,29 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    $('courseNext').onclick=()=>jump(Math.floor(position)+1)
    $('courseFit').onclick=()=>{pause();reset(steps[step])}
    $('courseExit').onclick=()=>finish()
+   const keep=$('courseKeep'),status=$('courseSaved'),references=$('courseRefs')
+   let confirmed=null
+   function showSaveState(){
+     if(confirmed?.at!==position)return
+     status.textContent=references.open===confirmed.open?
+       t('已保存本幅和依据的展开状态。首页续课，收藏中管理。','Saved with source visibility. Resume on Home or manage in Saved.'):
+       t('本幅已保存。依据的展开状态已改变，想保留请再保存一次。','Step saved. Source visibility changed. Save again to keep this change.')
+   }
+   references.ontoggle=showSaveState
+   keep.onclick=async()=>{
+     pause()
+     if(motion)locate(Math.round(position*1000)/1000)
+     const at=position,open=references.open
+     confirmed=null
+     keep.disabled=true
+     status.textContent=t('正在保存…','Saving…')
+     try{
+       await keepCourse(localStorage,coursePlace(lesson,at,open))
+       refreshCourseHome()
+       if(at===position){confirmed={at,open};showSaveState()}
+     }catch{status.textContent=t('保存失败。请检查书签版本与本机空间。','Save failed. Check bookmark compatibility and storage.')}
+     finally{keep.disabled=false}
+   }
    if(motion){
      $('courseSlider').oninput=e=>jump(+e.target.value/1000)
      $('coursePlay').onclick=()=>{
@@ -145,7 +181,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      $('dialog').close()
      bring('surface');bring('meshStatus')
      room.showModal()
-     locate(0)
+     locate(initial)
+     $('courseRefs').open=refs
    }catch(error){finish();throw error}
    return true
  }

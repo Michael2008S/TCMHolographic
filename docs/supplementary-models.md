@@ -103,3 +103,9 @@ node --test tests/fieldModel.test.mjs tests/meshChunks.test.mjs
 - 从每一块实际参与三角面的顶点计算源坐标轴向外接盒中心。用单位四元数求最小二乘旋转，再估计一个正比例与平移。无反射，不单独拉伸各轴。默认在拟合时剔除所看的一块，使用其余 12 或 11 块作参照。可纳入该骨再看差异。转后的圆圈表示原中心的变换结果，不重新按投影包围盒求中心。
 - 显示两中心的三维距离占该组课程中心外接盒对角线的比例，保留一位小数。沿三个方向共用一个画面尺度。不同模型姿势、拓扑和简化都会影响结果。中心偏差仅反映当前算法和这两套数据，重合投影不能说明三维表面贴合。此图不对跨模型的神经、血管、穴位、筋膜作位置推断。名称、许可适用范围和几何对应需专业复查。
 - 在验收包逐项检查“手足骨对照”，在复核资料的手、足分区逐对检查来源号。复现可用 `node --test tests/boneFit.test.mjs`，完成站点构建后运行 `node tests/boneCompare.mjs` 和 `node tests/boneDemand.mjs`。
+
+### V4.16　空间复查抽样
+
+在验收包打开 review/space.html 查看腕髋两侧、正背和两个斜侧方向，以及 23 个肺叶待核项。用 node tools/space-source.mjs .work/za-field 复算 data/space-rays.json。输入为 za-field.json 所列 NervousSystem100、MuscularSystem100、SkeletalSystem100 的原始 FBX。先比对文件摘要、编号、名称、原始面数，再按 FBXLoader 展开次序从 1 开始计面。世界坐标 Y 减 87，三轴乘 0.01，统一为分层图单位。以简化投影选定同一条视线，逐面与未简化三角形相交并保留最近命中。原始面和简化面不建立一一映射关系。该抽样和投影为 Z-Anatomy 的选取与改编，署名、原件下载和 CC BY-SA 4.0 许可沿用上文。
+
+肺内分支的顶点编号和面序取自 BodyParts3D 4.0 的原 OBJ 部件，坐标沿用 anatomy.py 的配准，肺叶面沿用 za-register.py 焊接、重排后的局部面序。草案仅供复核，不写回网格。

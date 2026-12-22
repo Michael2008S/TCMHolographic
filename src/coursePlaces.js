@@ -1,0 +1,92 @@
+import {word,timeLang} from './timeWords.js'
+import {motionKeys,motionLesson} from './motionLesson.js'
+import {bridgeLesson} from './bridgeLesson.js'
+import {withLibraryLock} from './learning.js'
+
+export const courseKey='guanluo.library.v1.coursePlaces'
+const fields=['v','id','side','reverse','step','tick','refs','anchor']
+const invalid=()=>{throw Error('试读书签格式或课程版本不兼容')}
+const slot=p=>[p.id,p.side,p.reverse].join('/')
+const wrist='wrist-bridge'
+const anchor=s=>s.phase?s.scene.id+'.'+s.scene.focus+'.'+s.phase.id:s.reviews[0][1]
+
+// The thousandths match the slider. No question, camera or translated prose
+// is persisted. Rebuild from the current local catalogue on every open.
+export function coursePlace(lesson,position,refs){
+ const ticks=Math.round(position*1000),step=Math.floor(ticks/1000)
+ if(!Number.isFinite(position)||position<0||position>lesson.steps.length-1||
+    lesson.kind!=='motion'&&!Number.isInteger(position)||typeof refs!=='boolean')invalid()
+ return {v:1,id:lesson.id,side:lesson.side||null,reverse:!!lesson.reverse,step,tick:ticks%1000,refs,anchor:anchor(lesson.steps[step])}
+}
+export function reopenCourse(p,lang=timeLang()){
+ if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==fields.length||!fields.every(k=>Object.hasOwn(p,k))||
+    p.v!==1||typeof p.refs!=='boolean'||typeof p.reverse!=='boolean'||!Number.isSafeInteger(p.step)||p.step<0||
+    !Number.isInteger(p.tick)||p.tick<0||p.tick>999)invalid()
+ let lesson
+ if(p.id===wrist){
+   if(!['L','R'].includes(p.side)||p.tick!==0)invalid()
+   lesson=bridgeLesson(p.side,lang,p.reverse)
+ }else{
+   if(!motionKeys.includes(p.id)||p.reverse||p.side!==null)invalid()
+   lesson=motionLesson(p.id,lang)
+ }
+ const at=p.step+p.tick/1000
+ if(!lesson||at>lesson.steps.length-1||anchor(lesson.steps[p.step])!==p.anchor)invalid()
+ return {lesson,position:at,refs:p.refs}
+}
+export function checkedCourses(value){
+ if(!Array.isArray(value)||value.length>motionKeys.length+4)invalid()
+ const used=new Set()
+ return Array.from(value,p=>{
+   const {lesson,position,refs}=reopenCourse(p)
+   const key=slot(p)
+   if(used.has(key))invalid()
+   used.add(key)
+   return coursePlace(lesson,position,refs)
+ })
+}
+export function readCourses(store){
+ const raw=store.getItem(courseKey)
+ return raw===null?[]:checkedCourses(JSON.parse(raw))
+}
+export function keepCourse(store,value,locks){
+ const [item]=checkedCourses([value])
+ return withLibraryLock(()=>{
+   const next=[item,...readCourses(store).filter(p=>slot(item)!==slot(p))]
+   store.setItem(courseKey,JSON.stringify(next))
+   return next
+ },locks)
+}
+export function courseLabel(p,lang=timeLang()){
+ const {lesson}=reopenCourse(p,lang)
+ const w=(cn,en)=>word(cn,en,lang)
+ const label=p.side?(p.side==='R'?w('右侧','Right'):w('左侧','Left'))+' · '+
+   (p.reverse?w('反读','Reverse'):w('正读','Forward')):lesson.steps[p.step].part
+ return [label,(p.step+1)+' / '+lesson.steps.length,lesson.steps[p.step].label+(p.tick?' → '+lesson.steps[p.step+1].label:'')].join(' · ')
+}
+export function refreshCourseHome(){
+ const entry=document.getElementById('resumeCourse')
+ if(!entry)return
+ let p
+ try{p=readCourses(localStorage)[0]}catch{/* The shelf reports incompatibility. */}
+ entry.hidden=!p
+ if(!p)return
+ entry.textContent=word('续课','Resume')
+ entry.title=word('接着试读 · ','Resume lesson · ')+courseLabel(p)
+ entry.setAttribute('aria-label',entry.title)
+}
+export function setupCourseHome(open,toast){
+ const entry=document.createElement('button')
+ entry.id='resumeCourse';entry.hidden=true;entry.setAttribute('aria-haspopup','dialog')
+ document.getElementById('openVerses').after(entry)
+ entry.onclick=()=>{
+   try{
+     const item=readCourses(localStorage)[0]
+     if(item)return open(item,false)
+     refreshCourseHome()
+   }catch{toast(word('试读书签无法读取，请在收藏中核对。','Check this bookmark in Saved.'))}
+ }
+ refreshCourseHome()
+ window.addEventListener('storage',e=>{if(!e.key||e.key===courseKey)refreshCourseHome()})
+ document.addEventListener('guanluo:language',refreshCourseHome)
+}

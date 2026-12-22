@@ -38,7 +38,17 @@ test('13 组验收项与专业索引逐项绑定，转录的 14 段可按出处�
    if(g.hash)assert(parseVerse(g.hash)||parseScene(g.hash))
  }
  const verses=groups.filter(g=>g.kind==='verse')
- assert.equal(verses.flatMap(g=>facet(g,'quote').rows).length,readings.length)
+ // 中焦 reuses the text-only LU-deep reading in the glossary.
+ const occurrences=verses.flatMap(g=>facet(g,'quote').rows)
+ assert.equal(occurrences.length,readings.length+1)
+ assert.equal(new Set(occurrences.map(([k])=>k)).size,readings.length)
+ assert.deepEqual(occurrences.map(([k])=>k).filter((k,i,a)=>a.indexOf(k)!==i),['LU-deep'])
+ for(const g of verses)for(const [key,line] of facet(g,'quote').rows){
+   const r=readings.find(r=>r.key===key)
+   assert.equal(r.line,line)
+   assert(g.keys.includes('reading/'+r.key))
+   assert(facet(g,'source').rows.some(([k,v,url])=>k===key&&v.includes('第 '+r.start+' 字')&&url===readingLink(r)))
+ }
  for(const r of readings){
    const g=verses.find(g=>facet(g,'quote').rows.some(([key,line])=>r.key===key&&line===r.line))
    assert(g?.keys.includes('reading/'+r.key))

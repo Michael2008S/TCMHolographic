@@ -39,7 +39,7 @@ export function fieldDepthPanel(root,{model,say,name,view,state,near,swap,revers
    context.arc(u*w,v*h,11,0,Math.PI*2)
    context.strokeStyle='#031c22';context.lineWidth=5;context.stroke()
    context.strokeStyle='white';context.lineWidth=2;context.stroke()
-   const lines=points.map(({part,face})=>name(part)+' · ZA-'+part.id+' · '+say('面 ','face ')+face)
+   const lines=points.map(({part,face})=>name(part)+' · ZA-'+part.id+' · '+say('简化面 ','simplified face ')+face)
    label.textContent=(near===2?say('两者在此采样精度下接近。','Indistinguishable at this precision.'):
      say('圆圈内更靠近镜头的是','Nearer at the circle · ')+name(points[near].part))+'\n'+lines.join('\n')
  }
