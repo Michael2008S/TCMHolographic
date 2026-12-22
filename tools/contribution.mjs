@@ -1,37 +1,49 @@
 import {facetValues} from './group-dependencies.mjs'
 
-const asset='src/wristBranch.js',scope='体表网格',key='LU-fork'
+const scope='体表网格'
+const subjects=[
+ {group:'413-fingers',key:'LU-fork',asset:'src/wristBranch.js',gloss:'手太阴肺经 · 次指'},
+ {group:'413-toes',key:'SP-surface',asset:'data/paths.json',gloss:'足太阴脾经 · 大指'}
+]
 const facet=(g,id)=>g.facets.find(f=>f.key===id)
 const row=(g,id,label)=>facet(g,id).rows.find(r=>r[0]===label)
 const bad=()=>{throw Error('请检查模板字段、版本、出处和正文。')}
 const exact=(v,keys)=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k))
-export const fields=['en','zh-Hant','model','rights']
-export function contribution(catalog){
- const g=catalog.groups.find(g=>g.id==='413-fingers')
+export const fields=['en','zh-Hant','model','rights','script','gloss','source']
+export function contribution(catalog,group='413-fingers'){
+ const subject=subjects.find(s=>s.group===group)
+ if(!subject)bad()
+ const {key,asset,gloss}=subject
+ const g=catalog.groups.find(g=>g.id===group)
  const {version,build,digest}=catalog
  const [id,line]=row(g,'quote',key),[,locator,url]=row(g,'source',key)
  const [,revision]=facet(g,'model').files.find(f=>f[0]===asset)
  const [,credit]=row(g,'rights',scope)
- return {format:'guanluo-contribution/1',version,build,digest,group:g.id,id,line,locator,url,
+ return {format:'guanluo-contribution/2',version,build,digest,group:g.id,id,line,locator,url,
    asset,revision,scope,credit,
-   proposed:{en:row(g,'en',key)[1],'zh-Hant':row(g,'zh-Hant',key)[1],model:'',rights:''}}
+   proposed:{en:row(g,'en',key)[1],'zh-Hant':row(g,'zh-Hant',key)[1],model:'',rights:'',script:row(g,'script',key)[1],gloss:row(g,'script',gloss)[1],source:''}}
 }
 export function checkedContribution(text,catalog){
  if(typeof text!=='string'||text.length>16384||new TextEncoder().encode(text).length>16384)bad()
- const value=JSON.parse(text),out=contribution(catalog)
+ const value=JSON.parse(text),out=contribution(catalog,value?.group)
  if(!exact(value,Object.keys(out))||!exact(value.proposed,fields))bad()
  for(const k of Object.keys(out))if(k!=='proposed'&&value[k]!==out[k])bad()
  for(const id of fields){
    const v=value.proposed[id]
    if(typeof v!=='string'||v.length>500||/[<>\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(v)||
-     (!v.trim()&&(id==='en'||id==='zh-Hant')))bad()
+     (!v.trim()&&['en','zh-Hant','script','gloss'].includes(id)))bad()
    out.proposed[id]=v.trim()
  }
  return out
 }
-export function example(catalog,field){
- const value=contribution(catalog)
- const choices={en:'From the wrist, follow the teal dashes toward the index finger. These marks are an editorial guide.',
+export function example(catalog,field,group){
+ const value=contribution(catalog,group)
+ const choices=value.group==='413-toes'?{
+   script:'先看段名的“足”，再找图中的大脚趾。',gloss:'这里的“大指”从段名“足太阴”读作大脚趾。',source:'复核脾足太阴段开头与大指原字。',
+   en:'Use the foot in the heading to identify the big toe.', 'zh-Hant':'從段名中的「足」看大腳趾。',
+   model:'请核对足部路径在双侧图示中的起点。',rights:'请核对足部截图的署名和分发范围。'
+ }:{script:'找腕后分出的虚线，再看食指一侧。',gloss:'对读“大指”，这里的“次指”指食指。',source:'复核腕后分支在整理稿中的起字。',
+   en:'From the wrist, follow the teal dashes toward the index finger. These marks are an editorial guide.',
    'zh-Hant':'由腕後沿青色虛線看向食指，虛線是編者的圖示。',
    model:'示例提议 · 调整腕后分支的虚线间距，需核对原图与两侧显示。',
    rights:'示例提议 · 补核体表网格截图放入离线读本的使用范围。'}
@@ -42,11 +54,16 @@ export function example(catalog,field){
 // Simulate a change to shared material everywhere that the exact asset or
 // credit is used. The catalogue itself, files and signoffs remain immutable.
 export function proposedGroup(group,value){
- const {proposed}=value
+ const {proposed,asset}=value
+ const subject=subjects.find(s=>s.group===value.group)
  return {...group,facets:group.facets.map(f=>{
    const {key:id}=f
    if(group.id===value.group&&['zh-Hant','en'].includes(id))
      return {...f,rows:f.rows.map(r=>r[0]===value.id?[r[0],proposed[id]]:r)}
+   if(group.id===value.group&&id==='script')
+     return {...f,rows:f.rows.map(r=>r[0]===value.id?[r[0],proposed.script]:r[0]===subject.gloss?[r[0],proposed.gloss]:r)}
+   if(group.id===value.group&&id==='source'&&proposed.source)
+     return {...f,rows:[...f.rows,[value.id,proposed.source]]}
    const graphic=id==='model'&&proposed.model&&f.files.some(([name,d])=>name===asset&&d===value.revision)
    const license=id==='rights'&&proposed.rights&&f.rows.some(([name,c])=>name===scope&&c===value.credit)
    return graphic||license?{...f,rows:[...f.rows,[graphic?asset:scope,proposed[id]]]}:f
@@ -68,4 +85,20 @@ export function impact(text,catalog){
    return {id:group.id,title:group.title,affected,same}
  })
  return {value,groups}
+}
+
+// Keep one round of revision history in an offline envelope. Both drafts
+// must match the current catalogue before any editable fields are shown.
+export function revision(text,catalog){
+ if(typeof text!=='string'||new TextEncoder().encode(text).length>40960)bad()
+ const raw=JSON.parse(text)
+ if(raw?.format!=='guanluo-revision/1')return {value:checkedContribution(text,catalog)}
+ if(!exact(raw,['format','reason','before','after']))bad()
+ const {reason}=raw
+ if(typeof reason!=='string'||!reason.trim()||reason.length>500||/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(reason))bad()
+ const check=v=>checkedContribution(JSON.stringify(v),catalog)
+ const before=check(raw.before),after=raw.after===null?null:check(raw.after)
+ if(after&&(before.group!==after.group||fields.every(k=>before.proposed[k]===after.proposed[k])))bad()
+ const record={format:raw.format,reason:reason.trim(),before,after}
+ return {value:after||before,record}
 }

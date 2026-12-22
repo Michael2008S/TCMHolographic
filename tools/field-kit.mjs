@@ -19,6 +19,7 @@ await mkdir(folder+'trial',{recursive:true})
 for(const card of readingCards)await writeFile(folder+'trial/'+card[0]+'.html',readingCard(card,version,id))
 const cards=readingCards.map(([key,label])=>'<a href="trial/'+key+'.html" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('　')
 await copyFile('docs/acceptance.md',folder+'acceptance.md')
+await copyFile('docs/culture-418.md',folder+'culture-418.md')
 // The standalone field worksheet does not contain the review site or
 // developer guides. Retain the labels and the filenames of the full kit.
 const guide=(await readFile('docs/review.md','utf8'))
