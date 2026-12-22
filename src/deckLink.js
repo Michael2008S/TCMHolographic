@@ -1,4 +1,4 @@
-import {parseWrist} from './wristLink.js'
+import {parseWrist,readHandoff} from './wristLink.js'
 import {parseVerse} from './verseLink.js'
 import {deckMode} from './receiverPolicy.js'
 import {checkedDeck,deckChoices} from './viewDeck.js'
@@ -50,6 +50,7 @@ export function parseDeck(hash){
 export function readPublicInput(text){
  if(typeof text!=='string'||text.length>800)return null
  const s=text.trim()
+ if(s.startsWith('观络 · '))return readHandoff(s)
  let hash=s
  if(!s.startsWith('#')){
    try{

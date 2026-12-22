@@ -116,3 +116,5 @@
 #courseLook small{display:block;white-space:pre-line;font-size:14px;color:#b7d8d9}
 #courseLook #lookReply{color:#ffdf96}
 #courseLook #lookReply:empty{display:none}
+#wristPackage{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:#102b35;border:1px solid #52798a;padding:9px;border-radius:10px}
+#wristPreview{line-height:1.65;overflow-wrap:anywhere}

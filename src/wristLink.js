@@ -44,3 +44,22 @@ export function wristHint(place,mode,lang=timeLang()){
    w('链接只打开“'+line+'”一句。请同时发送离线卡查看两句和本幅。','The link opens only the '+line+' line. Send the offline card for both lines and this step.')
  return {label,note:note+' '+exact}
 }
+
+// Keep the copyable message deterministic. Pasting it can only reopen the
+// local catalogue. Never follow a URL extracted from arbitrary prose.
+export function handoff(place,mode,lang){
+ const code=wristHash(place),{label,note}=wristHint(place,mode,lang)
+ const target=wristTarget(place,mode)
+ return ['观络 · '+label,note,target,code].join('\n')
+}
+export function readHandoff(s){
+ if(!s.startsWith('观络 · '))return null
+ const place=parseWrist(s.slice(s.lastIndexOf('#')))
+ if(!place)return null
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const mode of ['first','second','group','step']){
+   const message=handoff(place,mode,lang)
+   // Single-line inputs remove line breaks when pasting.
+   if([message,message.replaceAll('\n',''),message.replaceAll('\n',' '),message.replaceAll('\n','\r\n')].includes(s))return place
+ }
+ return null
+}

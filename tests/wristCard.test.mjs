@@ -67,3 +67,17 @@ test('接收取决于目标站能力，旧版退到两句或单句，未核版�
  assert.match(wristHint(item,'group','zh-CN').note,/4.13.*离线卡.*4.14.*腕侧.*4.15/)
  assert.match(wristHint({...item,reverse:true},'group','zh-CN').note,/反读/)
 })
+
+import {handoff} from '../src/wristLink.js'
+test('交接文字只接受本机重建的整份资料，兼容单行粘贴，不使用私人字段',()=>{
+ for(const side of ['L','R'])for(const reverse of [false,true])for(let step=0;step<6;step++){
+   const p={side,reverse,step}
+   for(const mode of ['first','second','group','step'])for(const lang of ['zh-CN','zh-Hant','en']){
+     const note=handoff({...p,private:'PRIVATE'},mode,lang)
+     assert(note.length<800&&!note.includes('PRIVATE')&&note.includes(wristTarget(p,mode)))
+     for(const s of [note,note.replaceAll('\n','')])assert.deepEqual(readPublicInput(s),parseWrist(wristHash(p)))
+     assert.equal(readPublicInput(note.replace(publicAtlas,'https://other.invalid/')),null)
+     assert.equal(readPublicInput(note+' x'),null)
+   }
+ }
+})
