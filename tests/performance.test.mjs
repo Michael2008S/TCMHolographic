@@ -100,3 +100,16 @@ test('重复截图可独立编辑，异步写盘错误不得漏报',()=>scratch(
  await q.submit(dir,bytes)
  await assert.rejects(q.finish())
 }))
+
+import {shardKeys,verifyShards} from './shards.mjs'
+import {select} from './test-plan.mjs'
+test('分片核对拒绝漏组、重复或混合提交',()=>{
+ const rows=['1/2','2/2'].map(spec=>({success:true,mode:'shard',revision:'abc',results:shardKeys(spec).map(group=>({
+   group,id:'a',failed:[],total:select([group]).get(group).length
+ }))}))
+ assert.equal(verifyShards(rows).groups,select().size)
+ assert.throws(()=>verifyShards(rows.slice(1)))
+ assert.throws(()=>verifyShards([...rows,rows[0]]))
+ assert.throws(()=>verifyShards([rows[0],{...rows[1],revision:'bad'}]))
+ assert.throws(()=>shardKeys('3/2'))
+})

@@ -13,6 +13,7 @@ import {logged,save,summarize} from './run-log.mjs'
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
 import {reserve,shared,signature,concurrentSuccess} from './resources.mjs'
 import {measure,durations} from './metrics.mjs'
+import {shardKeys} from './shards.mjs'
 const [requested='full',flag,base,...rest]=process.argv.slice(2)
 async function previous(name){
  if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
@@ -28,8 +29,11 @@ async function previous(name){
  console.log('复测依据',latest.file)
  return retryPlan(JSON.parse(await readFile(latest.file,'utf8')))
 }
-if(requested==='retry'?(base!==undefined):flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
-const {mode,keys,reason,compat,sample}=requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
+const shard=requested==='shard'
+const revision=shard?execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim():null
+if(shard&&execFileSync('git',['status','--porcelain']).length)throw Error('分片需要干净工作树')
+if(shard||requested==='retry'?(base!==undefined):flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
+const {mode,keys,reason,compat,sample}=shard?{mode:'shard',keys:shardKeys(flag)}:requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
 const full=mode==='full'
 if(reason)console.log('未映射的改动，执行完整检查',reason)
 const started=Date.now()
@@ -136,7 +140,7 @@ if(previewJob?.status===0){
    await save(cwd,'manifest-error',{error:e.message})
  }
 }
-const report={signature:key,mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const report={revision,signature:key,mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const times=durations(groups)
 const samples=finish()
 await save(cwd,'performance',{queueMs,samples,times,previous:previousTimes,deltaMs:previousTimes.ms?report.ms-queueMs-previousTimes.ms:null})

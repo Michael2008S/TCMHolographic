@@ -36,7 +36,7 @@ export function plan(mode,paths=[]){
  else if(mode==='changed'){
    for(const path of paths){
      if(/^(docs\/.*\.md|AGENTS\.md|README\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
-     if(/^tests\/(resources|validate-all|test-plan|preview-lanes|preview-suite|browser-pool|receiver-cache|compatVersions|metrics|artifacts|shards|run-log|test-report|preview)\.mjs$/.test(path))continue
+     if(/^tests\/(resources|validate-all|test-plan|preview-lanes|preview-suite|browser-pool|receiver-cache|compatVersions|metrics|artifacts|shards|verify-shards|run-log|test-report|preview)\.mjs$/.test(path))continue
      if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|site|web-assets)\.mjs|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
