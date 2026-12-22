@@ -18,8 +18,8 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
- [/^journal/,'story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],
- [/^chineseScript$/,'v36/languages v40/studyLanguages v42/relationLanguage'],
+ [/^journal/,'v36/languages story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],
+ [/^(chineseScript|languages)$/,'v36/languages v40/studyLanguages v42/relationLanguage'],
  [/^scene$/,'core/sceneMedia core/sceneContext core/spatial v38/studyBreath v38/valveCycle v414/motionLesson'],
  [/^readings$/,'body/readings v412/versePairs v413/verseGuide v413/versePlaces site/peerJourney'],
  [/^lobeViewer$/,'v38/lungLobes v40/lobeFit v414/motionLesson'],

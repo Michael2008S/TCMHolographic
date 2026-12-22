@@ -15,7 +15,7 @@ const visibleFields=[
  '#nav button','#journeyTabs button','#dialogTitle','#easyView button','.skyTitle b','.atlasMeters span','#atlasProgress h3',
  '#source','#playPlan','#planCard button','#flyVoice','#flyStops button','#flyToggle','#flyExit','#flyFar','#flyEvidence','#flySave','#flyReset','#flyShare',
  '#creatorPage :is(button,label,legend,summary,.makerTools small,.makerTabs strong)','#creatorPage>p:not(#workCompatibility)','#packsPage :is(button,label)','#projectPause','#projectSound','#saveScene',
- '.welcome>small','#beginWalk span','#resumeVisit','#compareVisit','.observationEntry button','#walkPanel button','#walkStatus','#projectPrev','#projectNext','#projectStop',
+ '.welcome>small','#beginWalk span','#compareVisit','.observationEntry button','#walkPanel button','#walkStatus','#projectPrev','#projectNext','#projectStop',
  '#pocket .dialogHead :is(h2,button)','#pocket .pocketControls button','#pocketForm button',
  '#turnAsk','#turnMic','#turnEvidence summary','#turnForm button','#sceneHeading','.shareControls button','#importScene summary','#openScene button',
  '#saveMedia','#mediaProof summary','#seriesOptions summary','#seriesOptions>p'

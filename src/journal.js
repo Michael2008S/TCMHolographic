@@ -1,4 +1,5 @@
 import {word,timeLang} from './timeWords.js'
+import {displayShot} from './storyboard.js'
 import {revisit,revisitPanel} from './revisit.js'
 import {bindDetailPanel,detailMark} from './detailProgress.js'
 import {progressOf} from './atlasProgress.js'
@@ -10,6 +11,16 @@ export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.trac
 const hiddenRevisit='guanluo.library.v1.hideRevisit'
 const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
 const timestamp=at=>new Date(at).toLocaleString(timeLang(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+
+// Translate a saved frame from its stable scene, never from the last text
+// displayed on the button. Leave quotations and source labels unchanged.
+export function visitCaption(scene,entries,lang=timeLang()){
+ const original=describe(scene,entries)
+ if(scene.kind!=='projection'||scene.exhibit||lang==='zh-CN')return original
+ const {steps,index}=scene.plan
+ const {title}=displayShot(steps[index],lang)
+ return [word('分镜','Scene',lang),title,original[2]]
+}
 
 export function setupJournal({getBody,capture,restore,entries,toast,openPlace,openDetail}){
  let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
@@ -108,7 +119,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
      $('yesterday')?.scrollIntoView({block:'start'})
    }:null
    if(!first){b.textContent='';b.onclick=null;return}
-   const [kind,label]=describe(first.scene,entries)
+   const [kind,label]=visitCaption(first.scene,entries)
    b.textContent=word('接着看 · ','Resume · ')+kind+'　'+label
    b.onclick=()=>open(latest(read())?.scene)
  }
@@ -116,7 +127,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
    if(!list.length)return ''
    const heading=key==='saved'?word('我的位置','My positions'):word('最近足迹','Recent visits')
    return `<h3>${heading} · ${list.length}</h3><ol>${list.map(({at,scene},i)=>{
-     const [kind,name,detail]=describe(scene,entries)
+     const [kind,name,detail]=visitCaption(scene,entries)
      return `<li><button data-visit="${key}" data-index="${i}"><small>${kind}　${timestamp(at)}　${detail}</small><strong>${name}</strong></button><button data-remove="${key}" data-index="${i}" aria-label="${word('移除','Remove ')}${name}">${word('移除','Remove')}</button></li>`
    }).join('')}</ol>`
  }
@@ -213,6 +224,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
  function mount(el){
    container=el;paint()
  }
+ document.addEventListener('guanluo:language',paint)
  window.addEventListener('storage',e=>{if([null,records,choice,hiddenRevisit].includes(e.key))paint()})
  // Capture a settled frame and also flush on backgrounding, tab close and
  // before switching topics. No listener starts the microphone or playback.
