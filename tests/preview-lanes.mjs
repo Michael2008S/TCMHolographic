@@ -37,9 +37,10 @@ export async function withLane(run){
 
 import {pressure} from './metrics.mjs'
 import {setTimeout as wait} from 'node:timers/promises'
-export async function schedule(selected,lanes,execute){
+export async function schedule(selected,lanes,execute,times={}){
  const queue=[],serial=[]
  for(const row of selected)(['site','film','workbench'].includes(row[0])?serial:queue).push(row)
+ if(lanes.length>1)queue.sort(([a],[b])=>(times[b]||0)-(times[a]||0))
  async function worker(dir){
    while(queue.length){
      // Only pause admission on the secondary worker, never stall the main one.

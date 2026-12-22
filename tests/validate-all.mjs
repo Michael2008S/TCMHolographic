@@ -80,6 +80,7 @@ else{
 const queueMs=Date.now()-queued
 const finish=measure()
 const previousTimes=await readFile(join(sharedRoot,'timings.json'),'utf8').then(JSON.parse).catch(()=>({}))
+await save(cwd,'schedule',previousTimes.times||{})
 if(mode==='frames'){
  if(await task('build'))await run('keyframes',['tests/film-keyframes.mjs'])
 }else await run('unit',[npm,'test'])

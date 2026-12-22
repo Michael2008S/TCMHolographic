@@ -82,7 +82,8 @@ async function execute(group,names,cwd){
    }
  }finally{server?.close();await pool?.close()}
 }
-if(parallel&&selected.size>1)await withLane(dir=>schedule(selected,[process.cwd(),dir],execute))
+const timings=parallel?await readFile('schedule.json','utf8').then(JSON.parse).catch(()=>({})):{}
+if(parallel&&selected.size>1)await withLane(dir=>schedule(selected,[process.cwd(),dir],execute,timings))
 else await schedule(selected,[process.cwd()],execute)
 const failed=results.filter(r=>r.code!==0)
 console.log('图谱构建',id,'通过',results.length-failed.length,'/',results.length)

@@ -45,3 +45,10 @@ test('仅在高负载且空闲内存偏低时收缩并发',()=>{
  assert(!pressure(20,8,2**30))
  assert(!pressure(1,8,100))
 })
+
+import {schedule} from './preview-lanes.mjs'
+test('双队列优先长分组，站点最后独占',async()=>{
+ const order=[]
+ await schedule([['a',[]],['site',[]],['b',[]]],['A','B'],async g=>order.push(g),{a:1,b:5,site:10})
+ assert.deepEqual(order,['b','a','site'])
+})
