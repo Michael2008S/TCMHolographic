@@ -18,6 +18,7 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^firstWalk$/,'story/firstWalk v413/verseGuide v415/wristGuide'],
+ [/^almanac$/,'time/terms time/seasons time/life v411/seasonCulture'],
  [/^readingMode$/,'core/renderQuality'],
  [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
  [/^journal/,'v36/languages story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],

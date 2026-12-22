@@ -47,9 +47,11 @@ export function createAlmanac({openAnatomy,show}){
  let current=null,paused=false,position=null,relabel=false,refresh
  document.addEventListener('guanluo:language',()=>{
    if(!current||!refresh)return
+   const pairOpen=$('seasonPair')?.open
    const previous=$('seasonPeer')?.open,peer=panel.querySelector('[data-peer-season][aria-pressed=true]')?.dataset.peerSeason
    relabel=true
    try{refresh()}finally{relabel=false}
+   if(pairOpen&&$('seasonPair'))$('seasonPair').open=true
    if(previous&&$('seasonPeer')){
      $('seasonPeer').open=true
      panel.querySelector('[data-peer-season="'+peer+'"]')?.click()
@@ -127,7 +129,7 @@ export function createAlmanac({openAnatomy,show}){
    })
    position={kind:'term',index:i,step:0}
    refresh=()=>term(i,stop)
-   bindCulture(t.season,other=>tour(other,stop))
+   bindCulture(t.season,(other,at=stop)=>tour(other,at))
    $('visitTour').onclick=()=>tour(t.season,stop,i)
  }
  function tour(i,stop=0,origin){
@@ -149,7 +151,7 @@ export function createAlmanac({openAnatomy,show}){
    })
    position={kind:'season',index:i,step:stop}
    refresh=()=>tour(i,stop,origin)
-   bindCulture(i,other=>tour(other,stop))
+   bindCulture(i,(other,at=stop)=>tour(other,at))
    for(const b of panel.querySelectorAll('[data-stop-time]'))b.onclick=e=>{
      tour(i,+b.dataset.stopTime,origin)
      if(e.detail===0)panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})

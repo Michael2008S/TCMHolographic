@@ -1,3 +1,5 @@
+import {publicAtlas} from './shareLink.js'
+import {downloadText} from './storySheet.js'
 import {word,timeLang} from './timeWords.js'
 import {terms,termDate,termStart} from './solarTerms.js'
 import {tours} from './seasonTours.js'
@@ -43,6 +45,38 @@ export function localTermDate(year,index,full=false,lang=timeLang()){
  if(lang!=='en')return termDate(year,index,full)
  return new Date(termStart(year,index)).toLocaleDateString('en-GB',{month:'short',day:'numeric',...(full?{year:'numeric'}:{})})
 }
+// Both excerpts are openings in the same chapter. Leave their script intact.
+const contexts=['春三月，此謂發陳。天地俱生，萬物以榮。','冬三月，此謂閉藏。水冰地坼，無擾乎陽。']
+export function seasonReading(first=0,lang=timeLang()){
+ const w=(cn,en)=>word(cn,en,lang)
+ const source=w('《素问·四气调神大论篇第二》','Suwen · Chapter 2')
+ const entries=(first===3?[3,0]:[0,3]).map(i=>{
+   const t=seasonWords(i,lang)
+   return {index:i,line:t.line,ref:source+' · '+(i===0?w('春段开头','Spring opening'):w('冬段开头','Winter opening')),
+     quote:contexts[Number(i===3)],
+     gloss:i===0?w('读“发”时，接着找“生”和“荣”，看这一段如何展开春景。','Read 發 with 生 and 榮 in the next sentence. Look for an image of emerging life.'):
+       w('读“藏”时，接着找“冰”和“坼”，想一想藏在地表之下的景象。','Read 藏 with 冰 and 坼 in the next sentence. Imagine what stays out of sight beneath the ground.'),
+     scene:t.plain,task:t.stops[0].prompt,url:publicAtlas+'#scene/1/season/'+i+'/0'}
+ })
+ const note=w('这是同篇两段。释读和选景待复核。模型任务由编者另选，现代节律资料需另查，不能从古文推出个人作息。','Two passages from one chapter. Readings and imagery await review. Model tasks are separate editorial choices. Modern rhythms need independent sources. These excerpts give no personal schedule.')
+ const title=w('春冬对读','Spring and winter')+' · '+entries.map(e=>e.line).join(' / ')
+ const labels=[w('原句','Text'),w('读词','Reading'),w('编者景物','Editorial imagery'),w('另看人体','Model task')]
+ const rows=entries.map(e=>[e.ref+' · '+e.line,...[e.quote,e.gloss,e.scene,e.task].map((v,j)=>labels[j]+' · '+v)])
+ const text=[title,...entries.map((e,i)=>[...rows[i],seasonSource,e.url].join('\n')),note].join('\n\n')
+ return {entries,title,rows,text,note}
+}
+function seasonPair(index,lang){
+ const w=(cn,en)=>word(cn,en,lang),pair=seasonReading(index,lang)
+ return `<details id="seasonPair"><summary>${pair.title}</summary>
+  ${pair.rows.map((rows,i)=>`<article><strong>${rows[0]}</strong>
+   ${rows.slice(1).map(line=>'<p>'+line+'</p>').join('')}
+   <a href="${seasonSource}" target="_blank" rel="noreferrer">${w('核对出处','Check source')} ↗</a>
+   <button data-pair-tour="${pair.entries[i].index}">${w('看人体第一站','View model stop 1')}</button></article>`).join('')}
+  <small>${pair.note}</small>
+  <button id="seasonSave">${w('保存对读文本','Save reading as text')}</button>
+  <button id="seasonCopy">${w('复制两段与观察链接','Copy readings and model links')}</button>
+  <small role="status"></small><textarea readonly hidden aria-label="${w('对读文本','Reading text')}"></textarea></details>`
+}
 export function culturePanel(index,lang=timeLang()){
  const t=seasonWords(index,lang)
  const say=(cn,en)=>word(cn,en,lang)
@@ -55,6 +89,7 @@ export function culturePanel(index,lang=timeLang()){
    <article aria-live="polite"></article>
    <button id="peerJump"></button>
   </details>
+  ${seasonPair(index,lang)}
   <p>${t.question}</p>
   <button id="askSeason" data-culture="season">${say('问这一季','Ask about this season')}</button>
   <a href="${seasonSource}" target="_blank" rel="noreferrer">${say('《素问》卷一 · 整理稿 ↗','Suwen, vol. 1 · Transcription ↗')}</a>
@@ -74,4 +109,22 @@ export function bindCulture(index,open){
  }
  for(const b of buttons)b.onclick=()=>show(+b.dataset.peerSeason)
  show((index+1)%4)
+ const pair=document.getElementById('seasonPair')
+ if(!pair)return
+ const status=pair.querySelector('[role=status]'),box=pair.querySelector('textarea')
+ for(const b of pair.querySelectorAll('[data-pair-tour]'))b.onclick=()=>open(+b.dataset.pairTour,0)
+ function manual(text){
+   box.hidden=false;box.value=text;box.focus();box.select()
+   status.textContent=word('请手动复制下方文本。','Copy the text below manually.')
+ }
+ pair.querySelector('#seasonSave').onclick=()=>{
+   const {text}=seasonReading(index)
+   try{downloadText('guanluo-spring-winter.txt',text,'text/plain')}
+   catch{manual(text)}
+ }
+ pair.querySelector('#seasonCopy').onclick=async()=>{
+   const {text}=seasonReading(index)
+   try{await navigator.clipboard.writeText(text);box.hidden=true;status.textContent=word('两段及链接已复制。','Both excerpts and links copied.')}
+   catch{manual(text)}
+ }
 }
