@@ -7,6 +7,7 @@ import {once} from 'node:events'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
+import {groupBrowser} from './browser-pool.mjs'
 import {select} from './test-plan.mjs'
 const selected=select(process.argv.slice(2))
 const env={...process.env,GUANLUO_MOCK_ONLY:'1'}
@@ -36,6 +37,7 @@ async function siteServer(){
  return server
 }
 
+execFileSync(process.execPath,['tests/browser-isolation.mjs'],{env,stdio:'inherit'})
 const results=[]
 for(const [group,names] of selected){
  if(group==='workbench'){
@@ -47,6 +49,9 @@ for(const [group,names] of selected){
  }
  const server=group==='site'?await siteServer():null
  const url=server?'http://127.0.0.1:'+server.address().port+'/':''
+ const pool=await groupBrowser(group)
+ const childEnv={...env,...(group==='workbench'?{GUANLUO_TEST_PAGES:'1'}:{}),
+   ...(pool?{GUANLUO_GROUP_BROWSER:pool.wsEndpoint()}:{})}
  const report={group,id,version,tests:[]}
  try{
    for(const name of names){
@@ -55,7 +60,7 @@ for(const [group,names] of selected){
      if(group==='time'&&name==='sceneMedia')script.push('--ink')
      if(server&&!['pwa','peerJourney'].includes(name))script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
      const started=Date.now()
-     const child=spawn(process.execPath,script,{env:group==='workbench'?{...env,GUANLUO_TEST_PAGES:'1'}:env,stdio:'inherit',timeout:name==='film'?2400000:480000})
+     const child=spawn(process.execPath,script,{env:childEnv,stdio:'inherit',timeout:name==='film'?2400000:480000})
      const [code,signal]=await once(child,'exit')
      const item={name,code,signal,ms:Date.now()-started}
      report.tests.push(item)
@@ -63,7 +68,7 @@ for(const [group,names] of selected){
      await writeFile('.work/next/check-'+group+'.json',JSON.stringify(report,null,2))
      console.log('结束',group,name,code===0?'通过':'失败',item.ms+'ms')
    }
- }finally{server?.close()}
+ }finally{server?.close();await pool?.close()}
 }
 const failed=results.filter(r=>r.code!==0)
 console.log('图谱构建',id,'通过',results.length-failed.length,'/',results.length)
