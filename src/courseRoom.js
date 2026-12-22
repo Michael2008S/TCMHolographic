@@ -1,3 +1,4 @@
+import {mountWristQuestion} from './wristQuestion.js'
 import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose} from './motionLesson.js'
@@ -78,6 +79,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        $('courseQuote').textContent=s.quote||''
        $('courseRefs').open=false
        details(s)
+       mountWristQuestion($('askWrist'),lesson,i)
        $('coursePage').scrollTop=0
      }
      if(clock){
@@ -115,7 +117,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage"><h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
-   <p id="courseText"></p><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
+   <p id="courseText"></p><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
    <small id="courseSaved" role="status"></small><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
@@ -124,6 +126,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    </div></article>`
    document.body.append(room)
    $('courseTitle').textContent=lesson.title
+   if(!motion)room.querySelector('.lessonTop small').textContent=(lesson.side==='R'?t('右腕','Right wrist'):t('左腕','Left wrist'))+' · '+
+     (lesson.reverse?t('反读','Reverse'):t('正读','Forward'))
    $('courseLimit').textContent=lesson.limit
    steps.forEach((s,i)=>$('courseSelect').add(new Option((i+1)+' / '+steps.length+' · '+s.label,String(i))))
    $('courseSelect').onchange=e=>jump(Number(e.target.value))

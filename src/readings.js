@@ -73,7 +73,15 @@ function chineseList(){
 }
 export function createReader({show,go,showPoint,clip,openLinks}){
  const panel=$('reading')
- let item,tab='original',run=null,returnToHour=null
+ let item,tab='original',run=null,returnToHour=null,hand
+ const wrist=()=>item?.id==='LU'&&item.kind!=='deep'
+ function switchHand(){
+   if(!wrist())return false
+   const next=hand==='L'?'R':'L'
+   returnToHour?.chooseHand?.(next)
+   select(item.index,tab,returnToHour,next)
+   return true
+ }
  function leave(){
    run=null;item=null;returnToHour=null
    panel.hidden=true
@@ -82,8 +90,8 @@ export function createReader({show,go,showPoint,clip,openLinks}){
    const choice=readings[i]
    if(!choice)return
    if(choice.kind==='surface')showPoint(choice.id,choice.point,side)
-   else go(choice.kind==='deep'?'inner':'branch')
-   item=choice;returnToHour=back
+   else go(choice.kind==='deep'?'inner':'branch',null,choice.kind==='fork'?side:'L')
+   item=choice;returnToHour=back;hand=side
    panel.hidden=false
    const group=choice.kind==='surface'?classics.length:readings.length-classics.length
    const base=choice.kind==='surface'?0:classics.length
@@ -94,11 +102,18 @@ export function createReader({show,go,showPoint,clip,openLinks}){
    <section id="readingText"></section>${sourceCard(item)}
    <div><button id="askVerse" data-culture="plain">${w("问这句","Ask about this line")}</button><button id="allVerses">${w("原文目录","Contents")}</button><button id="nextVerse">${w("下一句 →","Next →")}</button><button id="endReading">${w("收起","Close")}</button></div>`
    for(const b of panel.querySelectorAll('[data-reading]'))b.onclick=()=>switchView(b.dataset.reading)
+   if(wrist()){
+     const button=document.createElement('button')
+     button.id='readingHand'
+     button.textContent=side==='R'?w('图示右侧 · 换到左侧','Right wrist · Switch to left'):w('图示左侧 · 换到右侧','Left wrist · Switch to right')
+     button.onclick=switchHand
+     $('readingModes').after(button)
+   }
    if(openLinks){
      const jump=document.createElement('button')
      jump.id='verseLinks'
      jump.textContent=choice.kind==='fork'?w('读腕后两条线','Explore the wrist paths'):w('从原文看关系','Explore related concepts')
-     jump.onclick=()=>{clip.play(false);openLinks(choice)}
+     jump.onclick=()=>{clip.play(false);openLinks(choice,wrist()?hand:undefined)}
      $('allVerses').parentElement.prepend(jump)
    }
    if(back){
@@ -156,7 +171,7 @@ export function createReader({show,go,showPoint,clip,openLinks}){
        setButton(clip.playing())
      }
    }
-   if($('pairVerse'))$('pairVerse').onclick=()=>select(id==='LU'&&kind==='surface'?readings.length-1:0,'sketch',returnToHour)
+   if($('pairVerse'))$('pairVerse').onclick=()=>select(id==='LU'&&kind==='surface'?readings.length-1:0,'sketch',returnToHour,hand)
    if(tab==='sketch'&&span)align(clip.at(point),point)
    if(document.body.classList.contains('hasSheet')){
      const grip=$('sheetGrip')
@@ -183,11 +198,11 @@ export function createReader({show,go,showPoint,clip,openLinks}){
      if(el.getAttribute('aria-current')!==on)el.setAttribute('aria-current',on)
    }
  }
- return {select,leave,stop,scrub,tick,align,setButton,
-   snapshot:()=>item?{key:item.key,tab,clip:run?.t??null}:null,
+ return {select,leave,stop,scrub,tick,align,setButton,switchHand,
+   snapshot:()=>item?{key:item.key,tab,clip:run?.t??null,...(item.kind==='fork'?{side:hand}:{})}:null,
    get returnToHour(){return returnToHour},
    restore(s,back=null,side='L'){
-     select(readings.findIndex(p=>p.key===s.key),s.tab,back,side)
+     select(readings.findIndex(p=>p.key===s.key),s.tab,back,s.side||side)
      if(s.clip!=null&&item.span){
        run={start:clip.at(item.span[0]),end:clip.at(item.span[1]),t:s.clip}
        setButton(false)

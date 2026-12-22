@@ -10,8 +10,10 @@ export {pairCount,versePair,pairingFor,todayPair} from './verseCatalog.js'
 export function verseShelf(dialog,reader,date=new Date(),initial,received=false,trial){
  const $=id=>document.getElementById(id)
  const today=todayPair(date)
+ let wristSide
  const w=(cn,en)=>word(cn,en)
  function open(i,answerShown=false,sources=0,resumed=false,mode=answerShown?'plain':'text',gloss=null){
+   if(i!==0)wristSide=undefined
    const guide=verseGuide(i)
    const modes=[['text',w('原句','Text')],['plain',w('白话','Plain')],['diagram',w('图解','View')],['source',w('依据','Source')]]
    const pair=versePair(i),{lines,question,answer}=pair
@@ -31,7 +33,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      (received&&i===initial?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
      '<p id="verseAsk">'+question+'</p>'+
-     (i===0?'<details id="wristGuide"></details>':'')+
+     (i===0?'<details id="wristGuide"></details><div id="verseHand"><span></span><button data-hand="L">'+w('左侧','Left')+'</button><button data-hand="R">'+w('右侧','Right')+'</button></div>':'')+
      '<aside id="verseGuide" hidden></aside><div id="verseCards">'+cards+'</div>'+
      (i===0&&trial?'<div id="verseCourse"><strong>'+w('试读 · 从腕后读到大肠经','Trial · From the wrist to the Large Intestine channel')+'</strong><button data-bridge="L">'+w('看左侧','Left')+'</button><button data-bridge="R">'+w('看右侧','Right')+'</button></div>':'')+
      '<p id="verseResult" role="status"></p><footer><button id="versePlain"></button>'+
@@ -50,13 +52,26 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      const mask=sourceMask(),index=selectedGloss?.()
      return ()=>open(i,answerShown,mask,false,mode,index)
    }
+   function updateHand(side){
+     wristSide=side
+     if(!host.isConnected||!$('verseHand'))return
+     $('verseHand').querySelector('span').textContent=w('原句没有指定左右。','The text gives no side. ')+
+       (side?side==='R'?w('图示选右侧','Showing right'):w('图示选左侧','Showing left'):w('图示默认左侧','Diagram defaults to left'))
+     for(const b of host.querySelectorAll('[data-hand]'))b.setAttribute('aria-pressed',String(side===b.dataset.hand))
+   }
+   if(i===0){
+     updateHand(wristSide)
+     for(const b of host.querySelectorAll('[data-hand]'))b.onclick=()=>updateHand(b.dataset.hand)
+   }
    function openLine(item){
      const run=back()
      $('dialog').close()
-     reader.select(item.index,'sketch',{pair:true,label:w('回到对读','Back to the pair'),run})
+     const wrist=i===0&&item.kind!=='deep'
+     reader.select(item.index,'sketch',{pair:true,label:w('回到对读','Back to the pair'),run,...(wrist?{chooseHand:updateHand}:{})},wrist?wristSide:undefined)
    }
    function openTrial(side,step=0){
-     if(!trial(side,back(),step))$('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
+     if(trial(side,back(),step))wristSide=side
+     else $('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
    }
    const selectedGloss=i===0?mountWristGuide($('wristGuide'),{select:openLine,trial:trial&&openTrial,initial:gloss}):null
    for(const b of host.querySelectorAll('[data-bridge]'))b.onclick=()=>openTrial(b.dataset.bridge)
@@ -66,7 +81,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    $('verseToday').onclick=()=>open(today)
    $('verseMark').onclick=async()=>{
      status.setAttribute('aria-busy','true')
-     const place={pair:pairIds[i],plain:answerShown,sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
+     const place={pair:pairIds[i],plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
      try{
        await withLibraryLock(()=>savePlace(localStorage,place))
        refreshVerseHome()
@@ -111,5 +126,5 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
  const saved=initial||lastPlace()
  const index=pairIds.indexOf(saved?.pair)
  if(index<0)open(today)
- else open(index,saved.plain,saved.sources,true,saved.mode)
+ else{wristSide=saved.side;open(index,saved.plain,saved.sources,true,saved.mode)}
 }

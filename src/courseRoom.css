@@ -88,3 +88,14 @@
 @media(max-width:390px){
  .observationEntry:has(#resumeCourse:not([hidden])) button{font-size:12px;letter-spacing:0;overflow-wrap:anywhere}
 }
+
+#verseHand,#askWrist div,#askWrist form{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+#verseHand span{flex:1 0 min(190px,100%);color:#a1d9cb;font-size:14px}
+#askWrist{padding:4px 10px;margin-top:10px;background:#0b1b24;border:1px solid #386762;border-radius:12px}
+#askWrist summary{color:#b9f1df;padding:7px 0;cursor:pointer}
+#askWrist input{min-height:44px;background:transparent;border:1px solid #639e97;border-radius:10px;min-width:0;flex:1;padding:6px;color:#ddf4f0;font-size:16px}
+#askWrist div button{flex:auto}
+#askWrist small{font-size:13px;color:#a9cbcd}
+#courseReply{white-space:pre-line;line-height:1.65;color:#f3e5b7}
+#courseReply:empty{display:none}
+#reading #readingHand{color:var(--jade);min-height:40px;font-size:14px}

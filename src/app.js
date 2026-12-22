@@ -760,7 +760,10 @@ function showContent(){
       visual?.approach(point,side,back=>openDetail(kind,visual.detailSource,side,back))
     }
     $('focusPoint').onclick=()=>{setPlaying(false);visual?.focusPoint(point,side)}
-    $('swap').onclick=()=>{choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)}
+    $('swap').onclick=()=>{
+      if(walks.reader.switchHand())return
+      choose(point,side==='L'?'R':'L');visual?.focusPoint(point,side)
+    }
     $('note').onclick=openNote
   }
 }
@@ -1482,10 +1485,10 @@ const walks=journeys({creator:()=>creator.open(),packs:()=>packs(),flight:()=>fl
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
 },playTheme:runPlan,showVisits:el=>journal.mount(el),stars:()=>favorites(),explore,openConcept,openLab:sandbox.open,illustrate,scroll:{share:()=>sharing.open(),voice:tutor.voice,save:output=>journal.save(output),capture:()=>{guide.stop();return visual.view()},restore:view=>visual.restoreView(view)},inside:()=>{guide.stop();visual.passage.open()},showPoint:(id,index,where)=>go(id,index,where,'古籍对读'),
-  openLinks:item=>{
+  openLinks:(item,hand)=>{
     const path=excerptPath(item)
     if(!path)return
-    const where=sideForNetwork(pathAnchor(currentPath()),path.from,path.to)
+    const where=hand||sideForNetwork(pathAnchor(currentPath()),path.from,path.to)
     relationsNetwork(path.from,path.to,'2d',null,where)
   },
   clip:{

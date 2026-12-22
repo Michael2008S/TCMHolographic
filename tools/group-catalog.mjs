@@ -3,6 +3,7 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {pairIds,versePair} from '../src/verseCatalog.js'
+import {wristAnswers} from '../src/wristQuestion.js'
 import {wristGlosses} from '../src/wristGuide.js'
 import {verseGuide} from '../src/verseGuide.js'
 import {verseHash} from '../src/verseLink.js'
@@ -147,6 +148,7 @@ function lessonGroup(id){
    script:lang=>{
      const l=course(lang)
      return [['题目',l.title],['边界',l.limit],...(bridge?[['反向题目',course(lang,'R',true).title],['右侧标注',course(lang,'R').steps.map(s=>s.part).join(' ｜ ')]]:[]),
+       ...(bridge?[l,course(lang,'R',true)].flatMap(v=>v.steps.flatMap((s,i)=>wristAnswers(v,i).map(q=>[(v.reverse?'反读':'正读')+' · '+q.label,q.answer]))):[]),
        ...l.steps.map((s,i)=>[(i+1)+' · '+s.label+' · '+s.part,
          [s.text,s.cue,s.transition,...(s.arrows||[])].filter(Boolean).join(' ｜ ')])]
    }})

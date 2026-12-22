@@ -128,7 +128,8 @@ function cleanBody(s){
      member(tab,['original','plain','sketch'])
      const path=item.kind==='surface'?routeOf(s.path):null
      if(path)requireValue(path.id===item.id)
-     return {...clean,reading:{key,tab,clip:clip===null?null:number(clip)},path}
+     const side=item.kind==='fork'&&Object.hasOwn(s.reading,'side')?member(s.reading.side,['L','R']):null
+     return {...clean,reading:{key,tab,clip:clip===null?null:number(clip),...(side?{side}:{})},path}
    }
    case 'lab':return {...clean,lab:labOf(s.lab)}
    case 'home':case 'all':return {...clean,central:bool(s.central)}
