@@ -2103,7 +2103,7 @@ const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,r
 })
 const intro=firstWalk({dialog,
   player:showcase,scene:()=>visual,start:steps=>runPlan(steps,false,true),
-  read:i=>walks.reader.select(i),save:journal.save,home:landing.home,
+  read:i=>walks.reader.select(i),pair:()=>openVerses(0),save:journal.save,home:landing.home,
   share:()=>sharing.open(),nextStudy:()=>openStudy('wrist','L'),
   stage:ids=>{layers.extra=ids;sync()}
 })
