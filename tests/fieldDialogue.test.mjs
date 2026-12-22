@@ -96,3 +96,25 @@ test('单看只在当前两项中查找，重名时要求来源号，别名与�
  assert.equal(plan('只看月骨',plan('取消参照')),undefined)
  assert.deepEqual(start,{current,pin,solo:true})
 })
+
+test('口语追问和连接词保留整句语义，有歧义时不先做半步',()=>{
+ for(const [standard,...variants] of [
+   ['这两个是什么','这两个叫什么','它们各自叫什么名字','這兩個分別叫什麼名字','What are these two called?'],
+   ['谁在前面','哪个更靠前','這兩個哪一個更靠前','Which one is in front?'],
+   ['换到左边，从背面看','换到左边，再从背面看','換到左側再從背面看','switch to the left, then from the back'],
+   ['从右侧看','再从右侧看','從右側看','from the right'],
+   ['换到右侧','再换到右侧','切換到右側','switch to the right']
+ ]){
+   assert(fieldIntent(standard))
+   for(const q of variants)assert.deepEqual(fieldIntent(q),fieldIntent(standard),q)
+ }
+ const next=plan('右手腕')
+ for(const q of ['换到左边，再','换到左边，再从背面看，再看不认识的东西','换到左边，右边','从右侧看，再从左边看','右边，左手腕','swap sides, then','right hip, and then','换到左边，它旁边是什么']){
+   assert.equal(plan(q,next),undefined,q)
+ }
+ for(const q of ['它旁边是什么','它旁邊是什麼','What is beside it?']){
+   assert.deepEqual(fieldIntent(q),{question:'nearby'})
+   assert.deepEqual(plan(q,next),next)
+ }
+ assert.equal(next.current.side,'R')
+})

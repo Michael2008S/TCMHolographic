@@ -6,8 +6,9 @@ import {fieldLayers} from './fieldCatalog.js'
 // Parse whole clauses. “From the right” is a camera instruction. “Switch
 // to the right” selects the subject's right side, including the reference.
 const phrases=[
- ['question','parts',/^(?:这两(?:个|项|个结构)|它们|这是什么|[这那]个|这两者|金色和青色|当前画面|现在|现在这两个|现在看到什么|谁是谁|左右侧|哪一?侧|哪个方向|what(?: am i seeing| is selected| are these| are these two)|which side|which view|what now)(?:分别|各自|都)?(?:是(?:什么|谁|哪两个结构)|有什么不同|有什么区别|在哪一侧|在哪边|怎么看)?$/],
- ['question','depth',/^(?:(?:这两[个项者]|它们|两者|这两种颜色|这里|现在|圆圈里|圆圈内|这个角度)(?:为什么|怎么|是|会|有|真的|是否)?)?(?:谁(?:在前面?|更近|更靠近(?:我|镜头)|离我更近)|哪(?:一)?个(?:在前面?|更近|离我近|更靠近镜头)|重叠(?:了)?|投影重叠|真的接触|接触|碰在一起|相交|挨在一起|前后关系|空间关系|(?:有|有什么)关系|是什么关系|怎么看|为什么(?:会)?重叠|which is (?:in front|closer|nearer)|do they (?:touch|overlap)|why do they overlap|are they touching|who is closer|which one is closer|which comes first)(?:了|吗|么)?$/],
+ ['question','nearby',/^(?:它|这[个项]|这一个|那个)(?:的)?(?:旁边|边上|附近)(?:有|是)什么$|^what(?: is|'s) (?:next to|beside|near) (?:it|this|that)$/],
+ ['question','parts',/^(?:这两(?:个|项|个结构)|它们|这是什么|[这那]个|这两者|金色和青色|当前画面|现在|现在这两个|现在看到什么|谁是谁|左右侧|哪一?侧|哪个方向|what(?: am i seeing| is selected| are these(?: two)?(?: called)?| are their names)|which side|which view|what now)(?:分别|各自|都)?(?:叫(?:什么|啥)(?:名字)?|是(?:什么|谁|哪两个结构)|有什么不同|有什么区别|在哪一侧|在哪边|怎么看)?$/],
+ ['question','depth',/^(?:(?:这两[个项者]|它们|两者|这两种颜色|这里|现在|圆圈里|圆圈内|这个角度)(?:为什么|怎么|是|会|有|真的|是否)?)?(?:谁(?:在前面?|更靠前(?:面)?|更近|更靠近(?:我|镜头)|离我更近)|哪(?:一)?[个项](?:在前面?|更靠前(?:面)?|更近|离我近|更靠近镜头)|重叠(?:了)?|投影重叠|真的接触|接触|碰在一起|相交|挨在一起|前后关系|空间关系|(?:有|有什么)关系|是什么关系|怎么看|为什么(?:会)?重叠|which(?: one)? is (?:in front|closer(?: to the camera)?|nearer|further forward)|do they (?:touch|overlap)|why do they overlap|are they touching|who is closer|which one is closer|which comes first)(?:了|吗|么)?$/],
  ['question','source',/^(?:查看|看看|核对|显示)?(?:来源|出处|原始编号|依据|模型来源|来源编号|source|sources|show sources|where is this from)$/],
  ['question','point',/^(?:这个点|十字|标记|十字标记|我点的|选点|刚才点的|圆圈|白圈|这个十字|标记的点|what did i pick|what is marked|marked point)(?:是(?:什么|哪一项|谁)|在哪[里个部件]*|呢)?$/],
  ['region','wrist',/^(?:看|看看|换到|打开|近看)?(?:腕部|手腕|腕后|wrist|show (?:the )?wrist)(?:近看)?$/],
@@ -32,11 +33,14 @@ const phrases=[
 export function fieldIntent(raw){
  if(typeof raw!=='string'||!raw.trim()||raw.length>140)return
  const plan={}
- const parts=simplifiedCommand(raw.normalize('NFKC').toLowerCase()).replace(/[嗎麼]/g,c=>c==='嗎'?'吗':'么')
+ const sentence=simplifiedCommand(raw.normalize('NFKC').toLowerCase()).replace(/[嗎麼]/g,c=>c==='嗎'?'吗':'么')
+ // A dangling connector is an incomplete request. Never run the prefix.
+ if(/(?:然后|并且|接着|再|\b(?:and|then))[\s,、;。?!.]*$/.test(sentence))return
+ const parts=sentence
    .replace(/(?:打开|看看?|换到|切换到)?([左右])(?:侧|边)?(腕部|手腕|腕后|腰髋|髋部)/g,'$2|$1')
    .replace(/(?:show )?(?:the )?(left|right) (hip|wrist)(?=\s*(?:$|[,，、;；。?？！!]|\b(?:and|then)\b))/g,'$2|$1')
    .replace(/(腕部|手腕|腰髋|髋部)(换到?[左右])/g,'$1|$2')
-   .replace(/(?:[，,、;；。?？！!]|然后|并且|接着|再(?=[看换转只])|\band then\b|\band\b)+/g,'|').split('|')
+   .replace(/(?:[，,、;；。?？！!]|然后|并且|接着|再(?=\s*(?:看|换|转|只|从|切|单|问|显示|反向|俯视|保留|取消|哪|谁))|\band then\b|\band\b|\bthen\b)+/g,'|').split('|')
  for(const token of parts){
    const clause=token.trim().replace(/^(?:请(?:帮我)?|帮我|please )/,'').replace(/(?:呢|吧)$/,'').replace(/\s+/g,' ')
    if(!token.trim())continue
@@ -53,6 +57,7 @@ export function fieldIntent(raw){
    if(plan[key]&&plan[key]!==value)return
    plan[key]=value
  }
+ if(plan.question==='nearby'&&Object.keys(plan).length!==1)return
  if(!Object.keys(plan).length||plan.undo&&Object.keys(plan).length!==1||plan.region&&plan.side==='swap')return
  return plan
 }

@@ -124,5 +124,6 @@
 #fieldChat p,#fieldPrompts{margin:7px 0}
 #fieldChat .fieldAskLine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 #fieldChat #fieldReply{padding:9px 11px;white-space:pre-line;font-size:14px;color:#def4eb;background:#0f2830;border-left:2px solid #63ceb4}
+#fieldReply button{display:block;width:100%;margin-top:7px;min-height:44px;height:auto;white-space:normal;overflow-wrap:anywhere}
 #fieldReply[aria-busy]{visibility:hidden}
 #fieldPrompts button{flex:auto}
