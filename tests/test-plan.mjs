@@ -33,6 +33,7 @@ export function plan(mode,paths=[]){
  else if(mode==='changed'){
    for(const path of paths){
      if(/^(docs\/.*\.md|README\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
+     if(/^tests\/(resources|validate-all|test-plan|preview-lanes|preview-suite|browser-pool|receiver-cache|compatVersions|metrics|artifacts|shards|run-log|test-report|preview)\.mjs$/.test(path))continue
      const file=path.match(/^src\/(\w+)\.(js|css)$/)?.[1]
      const matches=file?modules.filter(([re])=>re.test(file)).flatMap(([,value])=>value.split(' ')):
        Object.entries(groups).flatMap(([group,names])=>names.filter(n=>path==='tests/'+n+'.mjs').map(n=>group+'/'+n))

@@ -11,6 +11,7 @@ import {verifyCases,markdown} from './test-report.mjs'
 import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
+import {reserve,shared} from './resources.mjs'
 const [requested='full',flag,base,...rest]=process.argv.slice(2)
 async function previous(name){
  if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
@@ -65,6 +66,9 @@ async function run(name,args,extra={}){
 const npm=process.env.npm_execpath
 if(!npm)throw Error('请使用 npm run test:full')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
+const sharedRoot=shared()
+const release=full||keys?.length||compat||sample||mode==='frames'?await reserve(join(sharedRoot,'queue'),{mode,cwd}):async()=>{}
+try{
 if(mode==='frames'){
  if(await task('build'))await run('keyframes',['tests/film-keyframes.mjs'])
 }else await run('unit',[npm,'test'])
@@ -136,3 +140,5 @@ if(full)try{
  await recordRun(resolve('.work'),cwd)
  await cleanup(resolve('.work'),{apply:true})
 }catch(e){console.warn('保留回归副本，清理未完成。',e.message)}
+
+}finally{await release()}
