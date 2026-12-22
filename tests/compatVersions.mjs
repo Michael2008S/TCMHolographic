@@ -21,7 +21,7 @@ import {shareTarget,receiverPolicy,recommendedChoice,publicReceiver} from '../sr
 import {topics} from '../src/observationTopics.js'
 import pkg from '../package.json' with {type:'json'}
 
-import {cacheKey,cachedPage,sampleVersions} from './receiver-cache.mjs'
+import {pipeline,cacheKey,cachedPage,sampleVersions} from './receiver-cache.mjs'
 import published from '../docs/published-preview.json' with {type:'json'}
 const sample=process.argv[2]==='--sample'
 if(process.argv.length>(sample?3:2))throw Error('仅支持 --sample')
@@ -122,7 +122,7 @@ async function rebuild([version,commit,count]){
 
 let browser
 const errors=[]
-async function check(receiver,hash,index){
+async function check(receiver,hash,index,page){
  const {dir,build,parse}=receiver
  const atLeast=min=>supports(build.version,min)
  const hasHolds=atLeast('3.9')||build.version.startsWith('3.8.1')
@@ -131,7 +131,7 @@ async function check(receiver,hash,index){
  const target=receive(hash,build.version,allowed)
  const scene=parse(target)
  assert(scene&&scene.kind!=='home',hash+' → '+target)
- const page=await browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true})
+
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('外部请求 '+new URL(r.url()).origin)})
  try{
@@ -184,7 +184,7 @@ async function check(receiver,hash,index){
    if([0,4,8,10,11].includes(index))await page.screenshot({path:join(output,'receiver-'+build.id+'-'+index+'.png')})
    report.examples.push({version:build.version,hash,target,kind:scene.kind,label:scene.label})
  }catch(error){console.error(build,target,error.message);throw error}
- finally{await page.close()}
+
 }
 try{
  const receivers=[]
@@ -192,7 +192,7 @@ try{
  receivers.push({dir:resolve('.'),parse:links.parseScene,build:report.sender})
  browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
  for(const receiver of receivers){
-   for(const [i,hash] of checks.entries())await check(receiver,hash,i)
+   await pipeline(checks,()=>browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true}),(page,hash,i)=>check(receiver,hash,i,page))
    console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
  }
  report.verses=[]

@@ -42,3 +42,22 @@ export async function cachedPage({dir,key,version,target,rebuild,disabled=false}
  finally{await rm(tmp,{force:true}).catch(()=>{})}
  return false
 }
+
+// Prepare only an empty isolated page while validating the preceding one.
+// Never navigate two historical scenes concurrently.
+export async function pipeline(items,create,visit){
+ const open=()=>Promise.resolve().then(create).then(page=>({page}),error=>({error}))
+ let pending=items.length?open():null
+ try{
+   for(const [index,item] of items.entries()){
+     const result=await pending
+     pending=null
+     if(result.error)throw result.error
+     if(index+1<items.length)pending=open()
+     try{await visit(result.page,item,index)}
+     finally{await result.page.close()}
+   }
+ }finally{
+   if(pending)await (await pending).page?.close()
+ }
+}

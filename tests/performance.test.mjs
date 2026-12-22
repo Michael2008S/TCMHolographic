@@ -66,3 +66,15 @@ test('不同队列隔离，四组后回收，连续动画禁用复用',async()=>
  await pool.close()
  assert.equal(closed,3)
 })
+
+import {pipeline} from './receiver-cache.mjs'
+test('离线页面按序进入，异常时关闭在用和预备页面',async()=>{
+ let closed=0
+ const seen=[]
+ await assert.rejects(pipeline([1,2,3],()=>({close(){closed++}}),async(_,n)=>{
+   seen.push(n)
+   if(n===2)throw Error('检查中断')
+ }))
+ assert.deepEqual(seen,[1,2])
+ assert.equal(closed,3)
+})
