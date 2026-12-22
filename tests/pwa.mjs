@@ -17,10 +17,15 @@ await once(server,'listening')
 const chunks=[]
 server.on('request',req=>{if(req.url.startsWith('/mesh-'))chunks.push(req.url)})
 const url='http://127.0.0.1:'+server.address().port+'/'
-await mkdir('.work',{recursive:true})
+await mkdir('.work/next',{recursive:true})
 const profile=await mkdtemp('.work/pwa-')
 const launch=()=>chromium.launchPersistentContext(profile,{channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--disable-background-networking']})
-let context
+let context,firstBuild
+// The help paragraph also says “离线就绪” while chunks are still downloading.
+async function waitForCache(page){
+ await page.locator('#cacheState').filter({hasText:/^离线就绪 ·/}).waitFor({timeout:15000})
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+}
 try{
  for(const offline of [false,true]){
   context=await launch()
@@ -34,7 +39,7 @@ try{
   await page.waitForSelector('#loading',{state:'hidden'})
   if(!offline)assert.deepEqual(chunks.map(f=>f.split('-')[1]).sort(),['body','chest'])
   await page.click('#installAtlas',{timeout:10000})
-  await page.getByText(/离线就绪 ·/).waitFor({timeout:15000})
+  await waitForCache(page)
   await page.click('#closeInstall')
   if(!offline){
    assert.deepEqual([...chunks].sort(),expected,'首次缓存逐块下载且不重复请求首屏资源')
@@ -47,16 +52,29 @@ try{
      await cache.put(path,new Response('damaged'))
     },target)
     await page.click('#installAtlas')
-    await page.getByText(/离线就绪 ·/).waitFor()
+    await waitForCache(page)
     await page.click('#closeInstall')
     assert.deepEqual(chunks.slice(before),[target],'只应重取已损坏的文件 '+target)
    }
   }
   const version=await page.getAttribute('meta[name=guanluo-build]','content')
   assert.equal(await page.evaluate(async()=> (await (await fetch('./review-progress.json')).json()).build),version)
+  assert(await page.evaluate(()=>!!document.querySelector('#atlas').getContext('webgl2')))
+  if(!offline)firstBuild=version
+  else{
+   assert(firstBuild)
+   assert.equal(version,firstBuild)
+   assert.equal(await page.evaluate(()=>navigator.onLine),false)
+   await page.screenshot({path:'.work/next/pwa-offline.png'})
+  }
   await page.click('#pins [data-region=hand]')
   await page.waitForSelector('.atlasTabs')
   await page.waitForSelector('#meshStatus',{state:'hidden'})
+  if(offline){
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+   await page.screenshot({path:'.work/next/pwa-hand.png'})
+   console.log('离线构建与首次一致，WebGL 2 和手部模型已就绪',version)
+  }
   await page.click('#plateBtn')
   await page.waitForSelector('[data-part]')
   for(const [key,name] of [['ankle/R/1/1','右跟骨'],['wrist/R/54/1','右正中神经'],['pulmonary/L/25/0','左肺上叶']]){
