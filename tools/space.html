@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>观络 · 原始面与配准复查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3e9;color:#1a3938;font:16px/1.65 system-ui;overflow-wrap:anywhere}
+main{width:min(1120px,100%);padding:clamp(12px,3vw,32px);margin:auto}header,nav,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid #b0c2b9;padding-bottom:12px}
+h1{font:600 clamp(25px,3.5vw,40px)/1.35 serif;margin:22px 0 4px}h2{font-size:20px;margin:0 0 10px}p{margin:8px 0}a,summary{color:#126665;cursor:pointer}
+small{font-size:14px;color:#4c6866}section,.sheet{padding:clamp(12px,2vw,23px);border:1px solid #c9d3c7;border-radius:16px;background:#fffdf8;margin:16px 0}
+section{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}section>*{min-width:0}
+button,select,textarea{font:inherit;color:inherit;padding:8px 10px;border-radius:9px;border:1px solid #92aea5;min-height:44px;max-width:100%;background:white}
+button,select{cursor:pointer}button:hover,select:hover{border-color:#006959}
+nav button[aria-pressed=true],#save{color:white;background:#175c54}#where{flex:1 1 260px;min-width:0}
+textarea{display:block;width:100%;min-height:100px;margin:8px 0}details{margin-top:14px}pre{font:13px/1.7 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#fact{background:#e3eee7;border-left:4px solid #427569;padding:10px 14px;margin-block:14px}
+#reason{color:#82501b}canvas{width:min(100%,352px);display:block;margin:12px auto;background:#102b34;border-radius:12px}
+[hidden]{display:none!important}#status{color:#0b6661}#held{white-space:pre-line}
+@media(max-width:760px){section{grid-template-columns:1fr}.bar select{width:100%}}
+</style><body><main>
+<header><b>观络　/　空间复核</b><small id="version"></small><a href="groups.html">逐组核对 ↗</a></header>
+<h1>原始三角面与配准复查</h1>
+<p id="summary"></p>
+<p>只记录工程筛查和复核建议。模型毫米只用于比较模型。原始位置保持不变，专业签核另行办理。</p>
+<nav><button data-which="lung">肺叶与分支</button><button data-which="wrist">腕部</button><button data-which="hip">腰髋</button></nav>
+<section><div>
+<div class="bar"><select id="where" aria-label="复查位置"></select><button id="prev">上一项</button><button id="next">下一项</button></div>
+<p><small id="ordinal"></small></p><h2 id="heading"></h2>
+<canvas id="plot" width="352" height="352" aria-label="同一取景的简化模型投影，圆圈标记采样视线"></canvas>
+<div id="fact"></div><div id="sources"></div><a id="link" href="lobe-fit.html">打开本段的肺叶对照 ↗</a>
+<details><summary id="coordsToggle">展开角度、坐标和三角面顶点</summary><pre id="coords"></pre></details>
+</div><aside>
+<h2>逐项处理记录</h2><p id="reason"></p>
+<label>处理建议　<select id="action"></select></label>
+<p><label>补充说明（可选，240 字以内）<textarea id="note" maxlength="240" placeholder="只填资料或复查依据，不填个人与病情信息。"></textarea></label></p>
+<p id="counts"></p><div class="bar"><button id="save">导出全表</button><button id="load">导入草案</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<p id="status" role="status"></p><div class="bar" id="plan" hidden><button id="apply">确认替换本页</button><button id="cancel">取消</button></div>
+<small>只在本页暂存。离开前请导出。同一构建可预览后恢复，编辑会撤销待确认的导入。</small>
+</aside></section>
+<div class="sheet"><h2>读数与保留项</h2>
+<p>腕髋以 352 × 352 的正交投影取样。金色表示神经，青色表示参照，白色表示共同投影。从两者重叠区选取靠近中心的一条视线，分别取每个部件离镜头最近的三角面。原始面按 FBXLoader 在世界坐标中展开三角形的次序从 1 计数，简化面按全身分层部件内部次序从 1 计数。成对结果只在这一条视线上可比。</p>
+<p>肺部分支面沿用 BodyParts3D 部件原始 OBJ 顺序，坐标经过教学图谱变换。肺叶面已配准、焊接和重排。列出十三向最大值两端的极值点各自所在的首个面。两个点并非最近点对。判据仅检查投影范围，无法证明包含或接触。</p>
+<p id="held"></p><details><summary>本批文件与转换版本</summary><pre id="versions"></pre></details>
+<p><small>BodyParts3D 4.0 © The Database Center for Life Science · CC BY 4.0。Z-Anatomy · Lluís Vinent Juanico · 选取、转换、投影和重新编号，改编网格及采样图沿用 CC BY-SA 4.0。<a href="supplementary-models.md">模型来源</a>　<a href="THIRD_PARTY_NOTICES.md">许可与声明</a></small></p>
+</div></main>
+<script type="application/json" id="data">@DATA@</script><script>@JS@</script></body></html>

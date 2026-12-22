@@ -113,7 +113,7 @@ export function describeField({current,pin,solo},pose,plot,mark,question,say,nam
    const p=mark?.part
    if(p&&parts.includes(p)){
      const n=mark.triangle-p.start/3+1
-     lines.push(say('三视图十字','Three-view cross')+' · '+name(p)+' · ZA-'+p.id+' · '+say('面 ','face ')+n+
+     lines.push(say('三视图十字','Three-view cross')+' · '+name(p)+' · ZA-'+p.id+' · '+say('简化面 ','simplified face ')+n+
        (mark.corner?say(' 的顶点',' · vertex'):''))
    }else if(!plot?.sample?.marked)lines.push(say('还没有选点。请展开三方向核对并点一处彩色网格。','No point selected. Open the three views and tap a colored mesh.'))
  }
@@ -133,7 +133,7 @@ export function describeField({current,pin,solo},pose,plot,mark,question,say,nam
      const where=sample.marked?say('白圈处','At the white circle'):say('其中一条采样视线','One sampled ray')
      lines.push(where+' · '+(sample.near===2?say('难以分辨先后','Depth order unresolved'):
        name(parts[sample.near])+say('更靠近镜头',' is closer to the camera'))+' · '+
-       sample.points.map(({face})=>say('面 ','face ')+face).join(' / '))
+       sample.points.map(({face})=>say('简化面 ','simplified face ')+face).join(' / '))
    }
  }
  lines.push(say('只比较两项简化网格的投影。细枝可能漏采，不能据此判断接触或经脉位置。','Only the two simplified projections are compared. Fine branches may be missed. This cannot establish contact or channel locations.'))

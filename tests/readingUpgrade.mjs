@@ -12,6 +12,7 @@ import {serve} from '../tools/pwa-server.mjs'
 import {writeWorker} from '../tools/web-assets.mjs'
 import {receivers} from './compatCatalog.mjs'
 import {draftKey} from '../src/workArchive.js'
+import {courseKey} from '../src/coursePlaces.js'
 import {verseKey} from '../src/versePlaces.js'
 import {pairIds} from '../src/verseCatalog.js'
 import pkg from '../package.json' with {type:'json'}
@@ -26,7 +27,7 @@ async function build(version){
  const [,commit]=receivers.find(r=>r[0]===version)
  const cwd=join(staging,commit)
  await mkdir(cwd)
- await extractVersion(git,commit,cwd,['src','data','tools','docs','examples','desktop/icon.png','package.json','THIRD_PARTY_NOTICES.md'])
+ await extractVersion(git,commit,cwd,['src','data','tools','docs','examples','desktop','package.json','THIRD_PARTY_NOTICES.md'])
  await symlink(resolve('node_modules'),join(cwd,'node_modules'),process.platform==='win32'?'junction':'dir')
  const opts={cwd,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'}
  execFileSync(process.execPath,['tools/build.mjs','--web'],opts)
@@ -49,7 +50,7 @@ async function stop(){
 const json=async path=>JSON.parse(await readFile(path,'utf8'))
 try{
  const series=[]
- for(const v of ['4.12.0','4.12.1','4.13.0'])series.push(await build(v+'-preview.1'))
+ for(const v of ['4.12.0','4.12.1','4.13.0','4.14.0','4.14.1','4.15.0'])series.push(await build(v+'-preview.1'))
  const dir=resolve('release/pwa')
  series.push({dir,version:pkg.version})
  browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-background-networking','--enable-unsafe-swiftshader']})
@@ -79,7 +80,7 @@ try{
    assert.equal(JSON.parse(text).title,title)
    return text
  }
- let draft=null,places=null
+ let draft=null,places=null,course=null
  page.on('pageerror',e=>summary.errors.push(e.message))
  page.on('crash',()=>summary.errors.push('crash'))
  context.on('request',r=>{
@@ -104,6 +105,7 @@ try{
    await offline(id)
    assert.equal(await raw(draftKey),draft)
    assert.equal(await raw(verseKey),places)
+   assert.equal(await raw(courseKey),course)
    await tap('#openCreator')
    if(!i)draft=await save('腕后旧稿')
    else{
@@ -124,7 +126,7 @@ try{
      await shot('bookmarks')
      await tap('#close')
    }
-   if(i===3){
+   if(i>=3){
      await tap('#openVerses')
      assert.equal(await page.inputValue('#verseSet'),'0')
      assert.equal(await page.locator('#verseCards .witness[open]').count(),2)
@@ -132,15 +134,33 @@ try{
      await page.waitForSelector('#courseRoom #atlas')
      await page.selectOption('#courseSelect','3')
      assert.equal(await page.innerText('#courseTime'),'表里关系')
+     if(step.version.startsWith('4.15.')){
+       await tap('#courseRefs summary')
+       await tap('#courseKeep')
+       await page.locator('#courseSaved').filter({hasText:/已保存/}).waitFor()
+       course=await raw(courseKey)
+       const [mark]=JSON.parse(course)
+       assert.deepEqual([mark.side,mark.step,mark.refs,mark.anchor],['R',3,true,'graph/G31'])
+     }
      await tap('#courseExit')
      assert.equal(await page.locator('#verseCards .witness[open]').count(),2)
      assert.equal(await page.innerText('#verseResult'),'')
-     await shot('returned')
+     await shot('returned-'+i)
      await tap('#close')
    }
    assert.equal(await raw(draftKey),draft)
    assert.equal(await raw(verseKey),places)
-   summary.steps.push({version:info.version,commit:step.commit,build:id,draft:JSON.parse(draft).title,bookmarks:JSON.parse(places)?.length||0,offline:true})
+   assert.equal(await raw(courseKey),course)
+   if(i===series.length-1){
+     assert(course)
+     await tap('#resumeCourse')
+     assert.equal(await page.inputValue('#courseSelect'),'3')
+     assert.match(await page.innerText('.lessonTop small'),/右腕.*正读/)
+     assert.match(await page.innerText('#courseRefs'),/G31/)
+     await shot('resume-wrist')
+     await tap('#courseExit')
+   }
+   summary.steps.push({version:info.version,commit:step.commit,build:id,draft:JSON.parse(draft).title,bookmarks:JSON.parse(places)?.length||0,lessons:JSON.parse(course)?.length||0,offline:true})
    console.log('重启离线页',info.version,id)
  }
 
@@ -192,6 +212,7 @@ try{
  assert.equal(await page.getAttribute('meta[name=cache-test]','content'),'new')
  assert.equal(await raw(draftKey),draft)
  assert.equal(await raw(verseKey),places)
+ assert.equal(await raw(courseKey),course)
  await tap('#openCreator')
  await tap('#workLoad')
  assert.equal(await page.inputValue('#workTitle'),unsaved)

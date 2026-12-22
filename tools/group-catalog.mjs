@@ -45,7 +45,7 @@ function credit(label){
 const surface=['data/atlas.bin','data/atlas.json','data/paths.json','src/routes.js','src/traces.js','src/scene.js']
 const lung=['data/lung-meridian.glb','data/lung-knowledge.json','src/wristBranch.js']
 const anatomy=['data/anatomy.bin','data/anatomy.json','src/segments.js','src/scene.js']
-const fieldFiles=['data/za-field.bin','data/za-field.json','src/fieldModel.js','src/fieldDepth.js','src/fieldDepthPanel.js']
+const fieldFiles=['data/za-field.bin','data/za-field.json','data/space-rays.json','src/fieldModel.js','src/fieldDepth.js','src/fieldDepthPanel.js']
 const none='本组没有古籍原句。按模型或阶段资料复查。'
 function make({id,title,kind,entry,hash='',keys,quote=[],source,script,model,paths,licenses}){
  const task=cases.find(row=>row[0]===id)
