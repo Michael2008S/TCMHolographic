@@ -1,5 +1,6 @@
 // Assemble the actual bilingual glosses, original graphs, scenes and
 // credits used by the reader. No observation or approval file is read here.
+import {facetValues} from './group-dependencies.mjs'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {pairIds,versePair} from '../src/verseCatalog.js'
@@ -67,13 +68,7 @@ function make({id,title,kind,entry,hash='',keys,quote=[],source,script,model,pat
 // translation need not expire a source check. The permission scope, however,
 // includes the particular adaptation, translations and media.
 export function stampFacets(group){
- const stamps={}
- const uses={quote:[],source:['quote'],model:[],script:['source','model'],'zh-Hant':['script'],en:['script'],rights:['source','script','zh-Hant','en','model']}
- for(const [key,deps] of Object.entries(uses)){
-   const {rows,files=[]}=group.facets.find(f=>f.key===key)
-   stamps[key]=content(['group/1',group.id,group.kind,key,rows,files,deps.map(k=>stamps[k])])
- }
- return stamps
+ return facetValues(group,content)
 }
 const tasks={
  'LU-surface_LU-fork':'fingers','LI-surface_TE-surface':'between','SP-surface_SI-surface':'toes',

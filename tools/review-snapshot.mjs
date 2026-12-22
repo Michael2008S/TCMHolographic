@@ -12,7 +12,7 @@ export async function contentDigest(){
   }
   // Group review also names the rights scope and the dependencies of
   // each group. A change there must expire any earlier formal signature.
-  for(const path of ['THIRD_PARTY_NOTICES.md','tools/group-catalog.mjs']){
+  for(const path of ['THIRD_PARTY_NOTICES.md','tools/group-catalog.mjs','tools/group-dependencies.mjs']){
     hash.update(path+'\0').update(await readFile(path))
   }
   return hash.digest('hex')

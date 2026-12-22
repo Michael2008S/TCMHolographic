@@ -1,6 +1,7 @@
 import {groupPage} from './group-page.mjs'
 import {groupJSON} from './review-groups.mjs'
 import {surfacePage} from './surface-audit.mjs'
+import {contributionPage,sampleContribution} from './contribution-page.mjs'
 import {spacePage} from './space-audit.mjs'
 import {lobePage} from './lobe-kit.mjs'
 import {mkdir,writeFile,copyFile,readFile} from 'node:fs/promises'
@@ -35,6 +36,8 @@ export async function writeReviewKit(html,id){
  await writeFile(folder+'surface.html',await surfacePage(id,digest))
  await writeFile(folder+'lobe-fit.html',await lobePage(id,digest))
  await writeFile(folder+'space.html',await spacePage(id,digest))
+ await writeFile(folder+'contribution.html',await contributionPage(report,id))
+ await writeFile(folder+'contribution.json',sampleContribution(report,id))
  await writeFile(folder+'first-pass.html',focusPage(report,rows,id))
  await writeFile(folder+'groups.html',await groupPage(report,id))
  await writeFile(folder+'groups.json',groupJSON(report,id))
