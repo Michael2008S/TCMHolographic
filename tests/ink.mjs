@@ -2,15 +2,8 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {artKey} from '../src/ink.js'
 
-// Preserve the buffer in this test only. Read GPU pixels before the DOM is
-// composited so changing the background alone cannot satisfy the assertions.
-function keepBuffer(){
- const get=HTMLCanvasElement.prototype.getContext
- HTMLCanvasElement.prototype.getContext=function(kind,options){
-   if(this.id==='atlas'&&kind==='webgl2')return get.call(this,kind,{...options,preserveDrawingBuffer:true})
-   return get.call(this,kind,options)
- }
-}
+import {keepBuffer} from './pixels.mjs'
+
 function fingerprint(){
  const canvas=document.querySelector('#atlas')
  const gl=canvas.getContext('webgl2')

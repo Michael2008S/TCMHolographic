@@ -1,7 +1,7 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 import {motionLesson} from '../src/motionLesson.js'
-import {comparePixels} from './pixels.mjs'
+import {comparePixels,keepBuffer} from './pixels.mjs'
 for(const [lang,phone] of [['zh-CN',true],['en',false],['zh-Hant',true]])await preview(async({p,tap,wait,shot})=>{
  await p.emulateMedia({reducedMotion:'reduce'})
  if(lang!=='zh-CN'){
@@ -15,7 +15,35 @@ for(const [lang,phone] of [['zh-CN',true],['en',false],['zh-Hant',true]])await p
    }))
    assert(sizes.every(([a,b])=>a<=b+1)&&sizes[0][2]<=sizes[0][3]+1,JSON.stringify(sizes))
  }
- const picture=async()=>{await wait(350);return p.locator('#atlas').screenshot()}
+ // Keep the compositor surface fixed. A locator screenshot clips while
+ // drawing and can change rounding on the gradient behind the canvas.
+ const picture=async(viewer=false)=>{
+   await wait(350)
+   const {x,y,width,height}=await p.locator('#atlas').boundingBox()
+   const area={x:Math.round(x),y:Math.round(y),width:Math.round(width),height:Math.round(height)}
+   if(!viewer)return {area,screen:await p.screenshot({scale:'css'})}
+   // The main viewer has a separate compass, labels and toolbars. Test the
+   // actual restored frame, including its alpha channel, without those layers.
+   const state=await p.locator('#atlas').evaluate(canvas=>{
+     const gl=canvas.getContext('webgl2')
+     if(!gl.getContextAttributes()?.preserveDrawingBuffer||gl.isContextLost())throw Error('无法读取画布')
+     const {width,height}=canvas
+     const pixels=new Uint8Array(width*height*4)
+     gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+     let visible=0
+     for(let i=3;i<pixels.length;i+=4)if(pixels[i]>32)visible++
+     const labels=document.getElementById('labels').innerText
+     return {visible,labels,image:canvas.toDataURL('image/png').split(',')[1]}
+   })
+   assert(state.visible>1000,'恢复比较需要可见模型')
+   return {area,labels:state.labels,screen:Buffer.from(state.image,'base64'),viewer}
+ }
+ const compare=async(a,b)=>{
+   assert.deepEqual(b.area,a.area,'比较时画布位置和尺寸应保持一致')
+   assert.equal(b.viewer,a.viewer)
+   assert.equal(b.labels,a.labels)
+   return comparePixels(p,a.screen,b.screen,a.viewer?null:a.area)
+ }
  for(const [id,index,hold] of [['cage',0,'inhale'],['cardiac',5,'fill'],['pulmonary',22,'exhale']]){
    const lesson=motionLesson(id,lang)
    await p.evaluate(hash=>location.hash=hash,'#scene/1/study/'+id+'/L/'+index+'/0~hold.'+hold)
@@ -26,7 +54,7 @@ for(const [lang,phone] of [['zh-CN',true],['en',false],['zh-Hant',true]])await p
    const heading=await p.innerText('#headline')
    const phase=id==='cardiac'?'#valvePhase':'#airPhase'
    const prior=await p.innerText(phase)
-   const before=await picture()
+   const before=await picture(true)
    await tap('#motionLesson')
    await p.waitForSelector('#courseRoom #atlas')
    assert(await p.isHidden('#studyQuick'))
@@ -46,12 +74,12 @@ for(const [lang,phone] of [['zh-CN',true],['en',false],['zh-Hant',true]])await p
      assert.equal(await p.inputValue('#courseSelect'),String(i))
      assert.equal(await p.locator('#courseRefs a').count(),s.sources.length)
      if(i===(id==='cardiac'?2:1)){
-       const diff=await comparePixels(p,first,await picture())
+       const diff=await compare(first,await picture())
        assert(diff.changed>60&&diff.peak>3,JSON.stringify(diff))
        console.log('固定镜头变化',id,lang,diff.changed)
      }
    }
-   const back=await comparePixels(p,first,await picture())
+   const back=await compare(first,await picture())
    assert(back.changed<20,JSON.stringify(back))
    await tap('#courseRefs summary')
    await fit()
@@ -84,9 +112,10 @@ for(const [lang,phone] of [['zh-CN',true],['en',false],['zh-Hant',true]])await p
    assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
    assert(await p.isVisible('[data-detail="'+index+'"][aria-pressed=true]'))
    if(!phone||id!=='pulmonary'){
-     const diff=await comparePixels(p,before,await picture())
+     await p.waitForSelector('#meshStatus',{state:'hidden'})
+     const diff=await compare(before,await picture(true))
      console.log('返回原图差异',id,lang,diff.changed)
      assert(diff.changed<30,JSON.stringify(diff))
    }
  }
-},{phone,viewport:phone?{width:320,height:610}:{width:1380,height:825}})
+},{phone,init:keepBuffer,viewport:phone?{width:320,height:610}:{width:1380,height:825}})
