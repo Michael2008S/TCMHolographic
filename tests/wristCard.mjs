@@ -48,6 +48,7 @@ await preview(async({p,tap,shot})=>{
    const sent=await p.evaluate(()=>window.sent)
    assert.equal(sent.url,link)
    assert.match(sent.title,/右侧.*正读.*第 4 幅.*G31/)
+   assert.equal(sent.text,full)
    assert(sent.text.includes(code))
    assert.doesNotMatch(JSON.stringify(sent),/PRIVATE|file:/)
    if(mode==='step')assert.match(await p.innerText('#wristHint'),/未确认/)

@@ -80,7 +80,7 @@ export function mountWristCard(host,lesson,i){
    url.readOnly=true;url.setAttribute('aria-label',w('所选链接','Selected link'))
    add('button',w('复制链接','Copy link'),'wristCopy',()=>copy(url))
    if(typeof navigator.share==='function')add('button',w('系统分享','Share'),'wristSend',async()=>{
-     try{await navigator.share({title,text:title+'\n'+hint.textContent+'\n'+code.value,url:url.value})}
+     try{await navigator.share({title,text:combined.value,...(mode.value==='here'?{}:{url:url.value})})}
      catch(error){if(error.name!=='AbortError')status.textContent=w('请改用复制。','Try copying instead.')}
    })
    add('button',w('下载本幅与两句 · 离线卡','Download step and lines · Offline'),'wristSheet',()=>{
@@ -109,7 +109,7 @@ export function mountWristCard(host,lesson,i){
    function show(){
      status.textContent=''
      const id=mode.value
-     const warned=id==='here'?w('请确认收件人可访问本站。下载的离线卡仍用公开站。','Check access to this site. Downloads still link to the public site.'):
+     const warned=id==='here'?w('本站链接用于单独复制和扫码。系统分享、一起复制及离线卡仍用公开站。','Copy or scan this site link separately. Sharing, bundled text and offline cards use the public site.'):
        id==='step'&&suggested!=='step'||id==='group'&&suggested==='first'?w('公开站未确认支持所选方式。请另发本幅编号或离线卡。','Public support unconfirmed. Send the code or offline card as well.'):''
      const copyMode=id==='here'?suggested:id
      combined.hidden=true

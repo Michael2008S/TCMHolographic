@@ -54,12 +54,18 @@ export function handoff(place,mode,lang){
 }
 export function readHandoff(s){
  if(!s.startsWith('观络 · '))return null
- const place=parseWrist(s.slice(s.lastIndexOf('#')))
+ // Some share targets append the URL field even when it is in the text.
+ // Never trust or follow it. Match the entire regenerated payload below.
+ const code=s.match(/#scene\/1\/wrist\/1\/[LR]\/(?:read|back)\/[GR]\d{2}/)?.[0]
+ const place=parseWrist(code)
  if(!place)return null
  for(const lang of ['zh-CN','zh-Hant','en'])for(const mode of ['first','second','group','step']){
    const message=handoff(place,mode,lang)
-   // Single-line inputs remove line breaks when pasting.
-   if([message,message.replaceAll('\n',''),message.replaceAll('\n',' '),message.replaceAll('\n','\r\n')].includes(s))return place
+   const url=wristTarget(place,mode)
+   for(const sep of ['\n','',' ','\r\n']){
+     const text=message.replaceAll('\n',sep)
+     if(s===text||['\n','\r\n',' ',''].some(join=>s===text+join+url))return place
+   }
  }
  return null
 }

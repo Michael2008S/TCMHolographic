@@ -77,6 +77,10 @@ test('交接文字只接受本机重建的整份资料，兼容单行粘贴，�
      assert(note.length<800&&!note.includes('PRIVATE')&&note.includes(wristTarget(p,mode)))
      for(const s of [note,note.replaceAll('\n','')])assert.deepEqual(readPublicInput(s),parseWrist(wristHash(p)))
      assert.equal(readPublicInput(note.replace(publicAtlas,'https://other.invalid/')),null)
+     const link=wristTarget(p,mode)
+     for(const sep of ['\n',' ','','\r\n'])assert.deepEqual(readPublicInput(note.replaceAll('\n',sep)+sep+link),parseWrist(wristHash(p)))
+     assert.equal(readPublicInput(note+' '+link+'x'),null)
+     assert.equal(readPublicInput(note+'\n'+wristTarget({...p,side:side==='R'?'L':'R'},'step')),null)
      assert.equal(readPublicInput(note+' x'),null)
    }
  }
