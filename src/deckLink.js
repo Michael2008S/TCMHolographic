@@ -1,3 +1,4 @@
+import {parseStop} from './courseStop.js'
 import {parseWrist,readHandoff} from './wristLink.js'
 import {parseVerse} from './verseLink.js'
 import {deckMode} from './receiverPolicy.js'
@@ -59,6 +60,7 @@ export function readPublicInput(text){
      hash=u.hash
    }catch{return null}
  }
+ if(hash.startsWith('#scene/1/lesson/'))return parseStop(hash)
  if(hash.startsWith('#scene/1/wrist/'))return parseWrist(hash)
  if(hash.startsWith('#scene/1/verses/'))return parseVerse(hash)
  if(!hash.startsWith('#scene/1/deck/'))return readSharedText(s)

@@ -51,5 +51,6 @@ export const receivers=[
  ['4.14.1-preview.1','20ea68c6b3dddb40c0e3992383d8dd0f58718fbc',3282],
  ['4.15.0-preview.1','97463469ab288a4b685731bb967ce84099275bf1',3282],
  ['4.16.0-preview.1','ff905f6d903d9ad0c6188c0b56091362396a6af4',3282],
- ['4.16.1-preview.1','20c7fefb620b3efe6981df89b4e626906cbb7a7a',3282]
+ ['4.16.1-preview.1','20c7fefb620b3efe6981df89b4e626906cbb7a7a',3282],
+ ['4.17.0-preview.1','054f58515cb3d2aaa65b6580e006f5f204b548ff',3282]
 ]

@@ -1,0 +1,55 @@
+import {motionLesson,motionKeys} from './motionLesson.js'
+import {word} from './timeWords.js'
+
+// Only published discrete stops can travel. The local lesson, including
+// its question, companion stop and sources, is rebuilt on both devices.
+export function stopCode(id,at){
+ if(!motionKeys.includes(id)||!Number.isInteger(at))return
+ const step=motionLesson(id,'zh-CN').steps[at]
+ if(step)return '#scene/1/lesson/1/'+id+'/'+at+'/'+step.phase.id
+}
+export function parseStop(hash){
+ if(typeof hash!=='string'||hash.length>90)return null
+ const match=/^#scene\/1\/lesson\/1\/([a-z]+)\/(\d)\/[a-z]+$/.exec(hash)
+ if(!match||stopCode(match[1],+match[2])!==hash)return null
+ return {kind:'motionStop',id:match[1],step:+match[2]}
+}
+export function stopAnswer(lesson,i,raw){
+ const s=lesson.steps[i]
+ if(lesson.kind!=='motion'||!s||typeof raw!=='string'||raw.length>80)return
+ const q=raw.toLowerCase().trim().replace(/[?？。]$/,'')
+ if(/^(?:what changes|变化|變化|哪里变了|哪裡變了|什么变了|什麼變了|what changed)$/.test(q))return s.text
+ if(/^(?:limits|what is omitted|不能说明什么|不能說明什麼|看不出什么|看不出什麼|局限)$/.test(q))return lesson.limit
+ if(/^(?:source|sources|依据|依據|出处|出處|来源|來源)$/.test(q))return [s.cue,...s.sources.map(x=>x.label)].join('\n')
+}
+export function mountStop(root,lesson,i,to,pause){
+ const t=(zh,en)=>word(zh,en,lesson.lang)
+ const add=(tag,text)=>{
+   const el=document.createElement(tag)
+   el.textContent=text;root.append(el);return el
+ }
+ const ask=q=>{
+   pause()
+   reply.textContent=stopAnswer(lesson,i,q)||t('请按本幅的变化、局限或依据提问。','Ask about changes, limits or sources at this stop.')
+ }
+ add('small',t('只按本幅讲稿回答 · 本机处理','Local answers from this step'))
+ for(const q of [t('哪里变了','What changes'),t('不能说明什么','Limits'),t('依据','Sources')]){
+   const b=add('button',q);b.type='button';b.dataset.stopQuery=q;b.onclick=()=>ask(q)
+ }
+ const input=add('input','')
+ input.placeholder=t('变化、局限或依据','Changes, limits or sources')
+ input.setAttribute('aria-label',input.placeholder);input.maxLength=80
+ input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();ask(input.value);input.value=''}}
+ const reply=add('p','');reply.id='stopReply';reply.setAttribute('role','status')
+ add('small',t('交给同伴 · 第 '+(i+1)+' 幅对照第 '+(to+1)+' 幅。4.18 起在分享面板粘贴编号。','Compare step '+(i+1)+' with '+(to+1)+'. Paste the code into Share in 4.18+.'))
+ const code=add('input','');code.readOnly=true;code.id='stopCode'
+ code.setAttribute('aria-label',t('定格编号','Stop code'))
+ code.value=stopCode(lesson.id,i)
+ const copy=add('button',t('复制定格与对照编号','Copy comparison code'))
+ copy.type='button'
+ copy.onclick=async()=>{
+   pause()
+   try{await navigator.clipboard.writeText(code.value);copy.textContent=t('已复制','Copied')}
+   catch{code.focus();code.select();copy.textContent=t('请手动复制','Copy the selection')}
+ }
+}

@@ -2010,6 +2010,9 @@ const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:app
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
   readPair:index=>openVerses(index,true),
+  readStop({id,step}){
+    if(!classroom.start(motionLesson(id),null,{step,received:true,look:true}))toast(word('请回到图谱再打开定格。','Return to the atlas to open this stop.'))
+  },
   readWrist({side,reverse,step}){
     if(!classroom.start(bridgeLesson(side,undefined,reverse),null,{step,received:true})){
       toast(word('请先回首页，再从分享面板粘贴本幅编号。','Return home and paste the step code in Share.'))

@@ -1,3 +1,4 @@
+import {mountStop} from './courseStop.js'
 import {word} from './timeWords.js'
 
 // Editorial prompts refer only to existing scenes and citations. Bridge
@@ -84,6 +85,8 @@ export function mountCourseLook(root,lesson,{jump,pause,refs}){
    if(moving){
      add('p',w('两幅之间只看变化。到定格后再答。','Watch the transition. Answer at a stop.'))
      add('button',label(i),'lookStop',()=>openAt(i))
+     add('button',label(i+1),'lookNextStop',()=>openAt(i+1))
+     add('small',w('选择一个定格后才能交给同伴。','Choose a stop before sharing.'))
      return
    }
    const {question,choices,answer,hint,to}=courseLook(lesson,i)
@@ -116,6 +119,7 @@ export function mountCourseLook(root,lesson,{jump,pause,refs}){
      pause()
      refs.open=true;refs.querySelector('summary').focus()
    })
+   if(lesson.kind==='motion')mountStop(root,lesson,i,to,pause)
  }
  return render
 }
