@@ -11,7 +11,7 @@ import {lessonPose} from './motionLesson.js'
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({capture,restore,display,pose,reset,ready}){
  let session
- function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false}={}){
+ function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
       lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
@@ -159,7 +159,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    session={finish,pause,reading:()=>({kind:'course',lesson,step:Math.max(step,0),title:t('当前试读','Current lesson')+' · '+steps[Math.max(step,0)].label})}
    room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
-   <section id="coursePage">${received&&motion?'<small id="stopReceived">'+t('收到的定格与对照 · 不自动保存','Shared comparison · Not saved')+'</small>':received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
+   <section id="coursePage">${received&&motion?'<small id="stopReceived">'+(companion==null?t('旧编号 · 按本幅默认问题对照','Legacy code · Default comparison'):t('收到的定格与对照 · 不自动保存','Shared comparison · Not saved'))+'</small>':received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
    <p id="courseText"></p><details id="courseLook"></details><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
    <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
@@ -169,7 +169,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
    </div></article>`
    document.body.append(room)
-   let look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs')})
+   let look=mountCourseLook($('courseLook'),lesson,{pause,jump,companion,refs:$('courseRefs')})
    $('courseTitle').textContent=lesson.title
    function updateHeader(){
      if(!motion)room.querySelector('.lessonTop small').textContent=(lesson.side==='R'?t('右腕','Right wrist'):t('左腕','Left wrist'))+' · '+

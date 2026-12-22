@@ -21,3 +21,20 @@ test('十个定格交接后按本地目录恢复问题、阶段与对照，不�
  assert.equal(codes.size,10)
  assert.equal(stopCode('cage',1.5),undefined)
 })
+
+test('10 个定格双向交接，拒绝同幅、越界、跨阶段与未编对照',()=>{
+ for(const id of motionKeys){
+   const l=motionLesson(id,'zh-CN')
+   for(const [i] of l.steps.entries()){
+     const j=courseLook(l,i).to
+     for(const [step,companion] of [[i,j],[j,i]]){
+       const code=stopCode(id,step,companion)
+       assert.deepEqual(readPublicInput(code),{kind:'motionStop',id,step,companion})
+       assert.equal(parseStop(code.replace(/\w+$/,'other')),null)
+     }
+     assert.equal(stopCode(id,i,i),undefined)
+     assert.equal(stopCode(id,i,99),undefined)
+   }
+ }
+ assert.equal(parseStop('#scene/1/lesson/2/cage/0/exhale/2/exhale'),null)
+})

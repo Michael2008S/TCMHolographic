@@ -1,15 +1,27 @@
 import {motionLesson,motionKeys} from './motionLesson.js'
+import {courseLook} from './coursePrompts.js'
 import {word} from './timeWords.js'
 
 // Only published discrete stops can travel. The local lesson, including
 // its question, companion stop and sources, is rebuilt on both devices.
-export function stopCode(id,at){
+export function stopCode(id,at,to){
  if(!motionKeys.includes(id)||!Number.isInteger(at))return
- const step=motionLesson(id,'zh-CN').steps[at]
+ const lesson=motionLesson(id,'zh-CN'),step=lesson.steps[at]
+ if(to!==undefined){
+   const peer=lesson.steps[to]
+   if(!step||!Number.isInteger(to)||!peer||to===at)return
+   if(courseLook(lesson,at).to!==to&&courseLook(lesson,to).to!==at)return
+   return ['#scene','1','lesson','2',id,at,step.phase.id,to,peer.phase.id].join('/')
+ }
  if(step)return '#scene/1/lesson/1/'+id+'/'+at+'/'+step.phase.id
 }
 export function parseStop(hash){
  if(typeof hash!=='string'||hash.length>90)return null
+ const pair=/^#scene\/1\/lesson\/2\/([a-z]+)\/(\d)\/[a-z]+\/(\d)\/[a-z]+$/.exec(hash)
+ if(pair){
+   const [,id,a,b]=pair
+   return stopCode(id,+a,+b)===hash?{kind:'motionStop',id,step:+a,companion:+b}:null
+ }
  const match=/^#scene\/1\/lesson\/1\/([a-z]+)\/(\d)\/[a-z]+$/.exec(hash)
  if(!match||stopCode(match[1],+match[2])!==hash)return null
  return {kind:'motionStop',id:match[1],step:+match[2]}
@@ -41,10 +53,10 @@ export function mountStop(root,lesson,i,to,pause){
  input.setAttribute('aria-label',input.placeholder);input.maxLength=80
  input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();ask(input.value);input.value=''}}
  const reply=add('p','');reply.id='stopReply';reply.setAttribute('role','status')
- add('small',t('交给同伴 · 第 '+(i+1)+' 幅对照第 '+(to+1)+' 幅。4.18 起在分享面板粘贴编号。','Compare step '+(i+1)+' with '+(to+1)+'. Paste the code into Share in 4.18+.'))
+ add('small',t('交给同伴 · 第 '+(i+1)+' 幅对照第 '+(to+1)+' 幅。4.18.1 起在分享面板粘贴编号。','Compare step '+(i+1)+' with '+(to+1)+'. Paste the code into Share in 4.18.1+.'))
  const code=add('input','');code.readOnly=true;code.id='stopCode'
  code.setAttribute('aria-label',t('定格编号','Stop code'))
- code.value=stopCode(lesson.id,i)
+ code.value=stopCode(lesson.id,i,to)
  const copy=add('button',t('复制定格与对照编号','Copy comparison code'))
  copy.type='button'
  copy.onclick=async()=>{
