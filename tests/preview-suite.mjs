@@ -54,11 +54,12 @@ async function execute(group,names,cwd){
  }
  const server=group==='site'?await siteServer():null
  const url=server?'http://127.0.0.1:'+server.address().port+'/':''
+ // Media switches also require the original launch and startup settling.
  // Playwright's Download.path() is local-launch only, even over loopback.
  const local=new Set()
  for(const name of names){
    const source=await readFile('tests/'+name+'.mjs','utf8')
-   if(/\.path\s*\(/.test(source))local.add(name)
+   if(/\.(?:path|emulateMedia)\s*\(/.test(source))local.add(name)
  }
  const pool=local.size===names.length?null:await groupBrowser(group)
  const childEnv={...env,...(group==='workbench'?{GUANLUO_TEST_PAGES:'1'}:{}),
