@@ -7,7 +7,7 @@ import {once} from 'node:events'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
-import {groupBrowser} from './browser-pool.mjs'
+import {lanePools} from './browser-pool.mjs'
 import {select} from './test-plan.mjs'
 import {withLane,schedule} from './preview-lanes.mjs'
 import {logged} from './run-log.mjs'
@@ -44,6 +44,7 @@ async function siteServer(){
 
 execFileSync(process.execPath,['tests/browser-isolation.mjs'],{env,stdio:'inherit'})
 const results=[]
+const pools=lanePools()
 async function execute(group,names,cwd){
  if(group==='workbench'){
    // Keep operator-created review pages and their drafts untouched.
@@ -61,7 +62,7 @@ async function execute(group,names,cwd){
    const source=await readFile('tests/'+name+'.mjs','utf8')
    if(/\.(?:path|emulateMedia)\s*\(/.test(source))local.add(name)
  }
- const pool=local.size===names.length?null:await groupBrowser(group)
+ const pool=local.size===names.length?null:await pools.get(cwd,group)
  const childEnv={...env,...(group==='workbench'?{GUANLUO_TEST_PAGES:'1'}:{}),
    ...(pool?{GUANLUO_GROUP_BROWSER:pool.wsEndpoint()}:{})}
  const report={group,id,version,tests:[]}
@@ -80,11 +81,13 @@ async function execute(group,names,cwd){
      await writeFile('.work/next/check-'+group+'.json',JSON.stringify(report,null,2))
      console.log('结束',group,name,code===0?'通过':'失败',item.ms+'ms')
    }
- }finally{server?.close();await pool?.close()}
+ }finally{server?.close()}
 }
 const timings=parallel?await readFile('schedule.json','utf8').then(JSON.parse).catch(()=>({})):{}
+try{
 if(parallel&&selected.size>1)await withLane(dir=>schedule(selected,[process.cwd(),dir],execute,timings))
 else await schedule(selected,[process.cwd()],execute)
+}finally{await pools.close()}
 const failed=results.filter(r=>r.code!==0)
 console.log('图谱构建',id,'通过',results.length-failed.length,'/',results.length)
 if(failed.length){console.error('需检查',failed.map(s=>s.name).join('、'));process.exitCode=1}

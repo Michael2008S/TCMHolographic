@@ -52,3 +52,17 @@ test('双队列优先长分组，站点最后独占',async()=>{
  await schedule([['a',[]],['site',[]],['b',[]]],['A','B'],async g=>order.push(g),{a:1,b:5,site:10})
  assert.deepEqual(order,['b','a','site'])
 })
+
+import {lanePools} from './browser-pool.mjs'
+test('不同队列隔离，四组后回收，连续动画禁用复用',async()=>{
+ let closed=0
+ const pool=lanePools(async()=>({close(){closed++}}))
+ const acquire=()=>pool.get('A','body')
+ const a=await acquire()
+ assert.notEqual(a,await pool.get('B','core'))
+ for(let i=0;i<3;i++)assert.equal(a,await acquire())
+ assert.notEqual(a,await acquire())
+ assert.equal(await pool.get('A','film'),null)
+ await pool.close()
+ assert.equal(closed,3)
+})
