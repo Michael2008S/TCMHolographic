@@ -127,11 +127,19 @@ try{
    await shot('acceptance-1280')
    for(const [href,selector,count] of [
      ['acceptance/functional.html','article',cases.length],['acceptance/index.html','fieldset',7],
-     ['review/contribution.html','#results li',13],['review/space.html','#where option',39],['review/groups.html','#list button',13],['review/surface.html','#task',1],['review/lobe-fit.html','#fitCanvas',1],['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
+     ['review/contribution.html','#results li',13],['review/space.html','select#where',1],['review/groups.html','#list button',13],['review/surface.html','#task',1],['review/lobe-fit.html','#fitCanvas',1],['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
      await p.locator('a[href="'+href+'"]').first().click()
      await p.waitForURL(new URL(href,url).href)
      await p.waitForSelector(selector)
      assert.equal(await p.locator(selector).count(),count)
+     if(href==='review/space.html'){
+       // Closed native selects do not paint the individual options.
+       const where=p.locator(selector)
+       assert.equal(await where.locator('option').count(),39)
+       assert.equal(await where.inputValue(),'FJ2943')
+       await where.selectOption('FJ2940')
+       assert.match(await p.innerText('#reason'),/斜向投影/)
+     }
      if(href==='acceptance/index.html'){
        const model=candidates.model.findIndex(c=>c.hash.endsWith('pulmonary/L/25/0'))+1
        assert(model>0)
