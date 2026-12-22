@@ -10,29 +10,58 @@ export function shared(){
 export function alive(pid){
  try{process.kill(pid,0);return true}catch(e){return e.code!=='ESRCH'}
 }
-// Atomic publication, unique filenames, FIFO. A dead owner never blocks a later run.
+// Publish intent before choosing a sequence number. Concurrent entrants can
+// choose the same number, in which case their unique file names break ties.
 export async function reserve(dir,info={}){
  await mkdir(dir,{recursive:true})
- const id=Date.now()+'-'+process.pid+'-'+randomUUID()+'.json'
- const file=join(dir,id)
- await writeFile(file+'.tmp',JSON.stringify(info))
- await rename(file+'.tmp',file)
- const release=()=>rm(file,{force:true})
- try{
-   for(;;){
-     let busy=false
-     for(const name of await readdir(dir)){
-       if(name>=id||!/^\d+-\d+-[a-f0-9-]+\.json$/.test(name))continue
-       if(!alive(Number(name.split('-')[1]))){
-         await rm(join(dir,name),{force:true})
-         continue
-       }
-       busy=true
+ const id=process.pid+'-'+randomUUID()
+ const prefix=join(dir,id)
+ const release=async()=>{for(const ext of ['.waiting','.ticket','.tmp'])await rm(prefix+ext,{force:true})}
+ async function entries(){
+   const list=[]
+   for(const name of await readdir(dir)){
+     if(!/^\d+-[a-f0-9-]+\.(waiting|ticket)$/.test(name)||name.startsWith(id+'.'))continue
+     if(!alive(Number(name.split('-')[0]))){
+       await rm(join(dir,name),{force:true})
+       continue
      }
-     if(!busy)return release
-     await wait(500)
+     if(name.endsWith('.waiting'))list.push({name,number:0})
+     else try{
+       list.push({name,number:JSON.parse(await readFile(join(dir,name),'utf8')).number})
+     }catch(e){if(e.code!=='ENOENT')throw e}
    }
+   return list
+ }
+ await writeFile(prefix+'.waiting','')
+ try{
+   const number=1+Math.max(0,...(await entries()).map(t=>t.number))
+   await writeFile(prefix+'.tmp',JSON.stringify({...info,number}))
+   await rename(prefix+'.tmp',prefix+'.ticket')
+   await rm(prefix+'.waiting')
+   while((await entries()).some(t=>t.number<number||t.number===number&&t.name<id+'.ticket'))await wait(500)
+   return release
  }catch(e){await release();throw e}
+}
+
+// Older branches do not publish tickets. Only block on active log handles,
+// never on a directory left behind by an interrupted run.
+export async function legacyBusy(){
+ const paths=execFileSync('git',['worktree','list','--porcelain','-z'],{encoding:'utf8'}).split('\0')
+ const logs=[]
+ for(const row of paths.filter(p=>p.startsWith('worktree '))){
+   const work=join(row.slice(9),'.work')
+   for(const dir of await readdir(work).catch(()=>[])){
+     if(!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(dir))continue
+     const root=join(work,dir)
+     if(await readFile(join(root,'results.json')).then(()=>true,()=>false))continue
+     for(const name of await readdir(join(root,'logs')).catch(()=>[])){
+       if(name.endsWith('.log'))logs.push(join(root,'logs',name))
+     }
+   }
+ }
+ if(!logs.length)return false
+ try{return !!execFileSync('lsof',['-nP','-t',...logs],{timeout:4000,stdio:['ignore','pipe','ignore']}).length}
+ catch(e){return !!e.stdout?.length}
 }
 
 import {createHash} from 'node:crypto'

@@ -113,3 +113,15 @@ test('分片核对拒绝漏组、重复或混合提交',()=>{
  assert.throws(()=>verifyShards([rows[0],{...rows[1],revision:'bad'}]))
  assert.throws(()=>shardKeys('3/2'))
 })
+
+test('同时申请的任务不会并发进入',()=>scratch(tmpdir(),'burst-',async dir=>{
+ let active=0,peak=0
+ await Promise.all(Array.from({length:4},async()=>{
+   const end=await reserve(dir)
+   peak=Math.max(peak,++active)
+   await wait(50)
+   active--
+   await end()
+ }))
+ assert.equal(peak,1)
+}))

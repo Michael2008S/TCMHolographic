@@ -11,7 +11,8 @@ import {verifyCases,markdown} from './test-report.mjs'
 import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
-import {reserve,shared,signature,concurrentSuccess} from './resources.mjs'
+import {setTimeout as wait} from 'node:timers/promises'
+import {legacyBusy,reserve,shared,signature,concurrentSuccess} from './resources.mjs'
 import {measure,durations} from './metrics.mjs'
 import {shardKeys} from './shards.mjs'
 const [requested='full',flag,base,...rest]=process.argv.slice(2)
@@ -78,6 +79,14 @@ const receipt=join(sharedRoot,'queue',key+'-receipt.json')
 const queued=Date.now()
 const release=full||keys?.length||compat||sample||mode==='frames'?await reserve(join(sharedRoot,'queue'),{mode,cwd}):async()=>{}
 try{
+if(full||keys?.length||compat||sample||mode==='frames'){
+ let noted=false
+ while(await legacyBusy()){
+   if(!noted)console.log('同仓库其他工作区仍在测试，等待释放资源')
+   noted=true
+   await wait(15000)
+ }
+}
 const prior=key&&await concurrentSuccess(receipt,started,key)
 if(prior)console.log('相同的并发定向检查已通过，使用原始记录',prior)
 else{
