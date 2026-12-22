@@ -93,7 +93,7 @@
 #creatorPage summary,#packsPage summary{cursor:pointer;padding:10px 0;min-height:44px}
 #creatorPage .makerConfirm{display:flex;align-items:flex-start;gap:8px;line-height:1.6;padding:14px 0;font-size:14px}
 .makerConfirm input{width:20px;height:20px;accent-color:var(--jade);flex:none}
-#workStatus:not(:empty),#packStatus:not(:empty){color:var(--jade);background:#72cbb611;margin:10px 0;padding:12px;border-radius:10px;line-height:1.55;scroll-margin-block:110px}
+#workStatus:not(:empty),#workUpdate:not(:empty),#packStatus:not(:empty){color:var(--jade);background:#72cbb611;margin:10px 0;padding:12px;border-radius:10px;line-height:1.55;scroll-margin-block:110px}
 #detail :is(#packStatus,#workStatus).makerError{color:var(--amber)}
 #packInspect article{border-color:var(--jade)}
 #packList [data-enabled=false]>strong{color:var(--muted)}

@@ -89,6 +89,11 @@
   reloading=true
   refresh('新版已就绪，正在切换。','新版已就緒，正在切換。','Update ready. Switching versions…')
   const apply=()=>{
+   // Blur can precede a click on Save. Ask the editor even if it is closed.
+   if(!window.dispatchEvent(new Event('guanluo:before-upgrade-reload',{cancelable:true}))){
+    refresh('新版已就绪。请先保存创作内容，下次打开时使用新版。','新版已就緒。請先儲存創作內容，下次開啟時使用新版。','Update ready. Save your work first. The new version will open next time.')
+    return
+   }
    window.dispatchEvent(new Event('guanluo:upgrade-reload'))
    location.reload()
   }

@@ -47,7 +47,19 @@ export function playPack(pack,play){
 export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
  const saved=draftStorage()
- let draft,history,clean
+ let draft,history,clean,updatePending=false
+ function updateNotice(){
+   const notice=$('workUpdate')
+   if(notice&&updatePending)notice.textContent=say('新版已就绪，本次编辑没有刷新。请先保存或另存，下次打开时使用新版。','Update ready. This editor stayed open. Save your work or a copy before reopening.')
+ }
+ // The editor survives closing its dialog and previewing a lesson. A
+ // service-worker reload would erase its in-memory copy in either case.
+ window.addEventListener('guanluo:before-upgrade-reload',event=>{
+   if(!draft||clean===JSON.stringify(draft)&&!$('creatorPage')?.hasAttribute('aria-busy')&&!$('workPrompt')?.value)return
+   event.preventDefault()
+   updatePending=true
+   updateNotice()
+ })
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial){
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
    const choice=creatorChoice(hash)
@@ -87,6 +99,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
     <small id="workCount"></small><p id="workCompatibility" role="status"></p>
     <details id="workReferences"><summary>逐镜预览讲稿与出处</summary><div></div></details>
     <div class="makerTools"><button id="workPlay">预览分镜</button><button id="workSave">保存草稿</button><button id="workLoad">打开草稿</button><button id="workDiscard">删除草稿</button></div>
+    <div id="workUpdate" role="status"></div>
     <p>保存将覆盖此浏览器的一份本机草稿。只在导出时填写希望公开的署名与说明。作者文字不会由语音朗读，也不会写入普通分享链接。</p>
     <label class="makerLanguage">讲义语言<select id="workLanguage"><option value="zh-CN">简体中文</option><option value="zh-Hant">繁體中文 ＋ 原文</option><option value="en">English ＋ 原文</option></select></label>
     <label class="makerConfirm"><input id="workConsent" type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
@@ -94,6 +107,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
     <p>扩展包可在另一台设备的「扩展管理」中导入。讲义可离线阅读或打印，内含每一镜的公开图谱入口。</p>
    </section>`)
    function labels(){
+     updateNotice()
      $('workPrompt').placeholder=say('用一分钟讲解心脏','Explain the mitral valve motion')
      $('workPrompt').setAttribute('aria-label',say('编排提示','Tour prompt'))
      $('workFilter').placeholder=say('搜镜头或编号','Find a shot or ID')
