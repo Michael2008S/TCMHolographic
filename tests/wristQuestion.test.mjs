@@ -28,3 +28,18 @@ test('对读侧别只随手动保存的腕后对读保留，旧书签不补写�
  for(const item of [standard,{...standard,side:'R',mode:'diagram'}])assert.deepEqual(checkedPlaces([item]),[item])
  for(const patch of [{side:'M'},{side:'R',pair:pairIds[1]},{side:'R',query:'secret'}])assert.throws(()=>checkedPlaces([{...standard,...patch}]))
 })
+
+test('编号和对象都要匹配同一幅，表里问题不能靠本幅编号覆盖',()=>{
+ for(const side of ['L','R'])for(const reverse of [false,true]){
+   for(const s of bridgeLesson(side,'zh-CN',reverse).steps){
+     const key=s.reviews[0][1].split('/')[1]
+     for(const q of ['肺和大肠为什么放在一起','表里','表裏','Pairing','Why are Lung and Large Intestine shown together?']){
+       assert.equal(wristIntent(q,s),key==='G31'?'together':undefined)
+       if(key.startsWith('G'))assert.equal(wristIntent(key+' '+q,s),key==='G31'?'together':undefined)
+     }
+     assert.equal(wristIntent('原文出自哪里',s),'source')
+     assert.equal(wristIntent('侧别',s),'side')
+     assert.equal(wristIntent('G999 表里',s),undefined)
+   }
+ }
+})

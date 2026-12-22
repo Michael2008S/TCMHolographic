@@ -82,7 +82,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        $('courseQuote').textContent=s.quote||''
        $('courseRefs').open=false
        details(s)
-       mountWristQuestion($('askWrist'),lesson,i)
+       mountWristQuestion($('askWrist'),lesson,i,jump)
        mountWristCard($('shareWrist'),lesson,i)
        $('coursePage').scrollTop=0
      }

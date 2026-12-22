@@ -5,20 +5,26 @@ import {word} from './timeWords.js'
 // are interpolated into a reply, persisted or sent to a model.
 const patterns={
  literal:/^(?:(?:这句(?:话)?|这一句|这段(?:话)?|它|这)?(?:是|是不是)(?:古籍|经文|原书|灵枢)?原文(?:吗|么)?|原文|is (?:it|this|that) (?:a quote|a quotation|the original|the original text))$/,
- together:/^(?:(?:它们|这两[个项]|肺和大肠|肺与大肠)?为什么(?:要|会)?(?:把它们|把肺和大肠)?(?:放在一起|放一起|一起看|同框|并列|相表里)|为什么|why(?: are (?:these|they)(?: shown)? together| together)?)$/,
- source:/^(?:依据|来源|凭什么|根据什么|出处|source|sources|where is this from)$/,
+ together:/^(?:表里(?:关系)?|肺与大肠为什么在中医里有关联|pairing|why are lung and large intestine shown together|(?:它们|这两[个项]|肺和大肠|肺与大肠)?为什么(?:要|会)?(?:把它们|把肺和大肠)?(?:放在一起|放一起|一起看|同框|并列|相表里)|为什么|why(?: are (?:these|they)(?: shown)? together| together)?)$/,
+ source:/^(?:原文出自哪里|原文出处|where is this line from|依据|来源|凭什么|根据什么|出处|source|sources|where is this from)$/,
  direction:/^(?:箭头|箭头(?:会|要|能)?(?:倒过来|反过来|反向)(?:吗)?|怎么读箭头|direction|do the arrows reverse)$/,
- side:/^(?:哪一?侧|这是哪一?边|现在是哪一?侧|which side)$/
+ side:/^(?:侧别|side|哪一?侧|这是哪一?边|现在是哪一?侧|which side)$/
 }
-export function wristIntent(raw,step){
+export function wristRequest(raw,step){
  if(typeof raw!=='string'||!raw.trim()||raw.length>96)return
  let q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase())
-   .replaceAll('嗎','吗').replaceAll('麼','么').replace(/[?？!！。.]$/,'').replace(/\s+/g,' ')
+   .replaceAll('嗎','吗').replaceAll('裏','里').replaceAll('裡','里').replaceAll('側','侧').replaceAll('別','别').replaceAll('哪裡','哪里').replaceAll('麼','么').replace(/[?？!！。.]$/,'').replace(/\s+/g,' ')
  const code=q.match(/^g(\d+)\s*[,，:：]?\s*(.*)$/)
- const named=code?'G'+code[1]:/肺和大肠|肺与大肠|相表里/.test(q)?'G31':null
- if(named&&!step?.reviews.some(([,id])=>id==='graph/'+named))return
  if(code)q=code[2]||'依据'
- return Object.keys(patterns).find(k=>patterns[k].test(q))
+ const intent=Object.keys(patterns).find(k=>patterns[k].test(q))
+ if(!intent)return
+ const has=id=>step?.reviews.some(([,key])=>key==='graph/'+id)
+ const pair=/肺和大肠|肺与大肠|表里|pairing|lung and large intestine/.test(q)
+ if(code&&!has('G'+code[1])||pair&&!has('G31'))return {conflict:true,pair}
+ return {intent}
+}
+export function wristIntent(raw,step){
+ return wristRequest(raw,step)?.intent
 }
 export function wristAnswers(lesson,i){
  if(lesson?.id!=='wrist-bridge'||!Number.isInteger(i)||!lesson.steps[i])return
@@ -43,7 +49,7 @@ export function wristAnswers(lesson,i){
      (pair?w('本幅对照整体轮廓。',' This step compares whole outlines.'):'')]
  ].map(([id,label,text])=>({id,label,answer:[scope,text,id==='side'?'':arrows].filter(Boolean).join('\n')}))
 }
-export function mountWristQuestion(root,lesson,i){
+export function mountWristQuestion(root,lesson,i,jump){
  const rows=wristAnswers(lesson,i)
  root.replaceChildren();root.open=false;root.hidden=!rows
  if(!rows)return
@@ -74,5 +80,18 @@ export function mountWristQuestion(root,lesson,i){
    b.dataset.askStep=row.id
    b.onclick=()=>ask(row.id)
  }
- form.onsubmit=e=>{e.preventDefault();ask(wristIntent(input.value,lesson.steps[i]))}
+ form.onsubmit=e=>{
+   e.preventDefault()
+   const query=wristRequest(input.value,lesson.steps[i])
+   ask(query?.intent)
+   if(!query?.conflict)return
+   const target=lesson.steps.findIndex(s=>s.reviews.some(([,key])=>key==='graph/G31'))
+   reply.textContent=w('请就本幅核对编号和对象。当前为','Check the ID and subject. Current step · ')+lesson.steps[i].label
+   if(query.pair&&target!==i&&target>=0){
+     reply.append(w('。肺与大肠的表里关系见 G31。',' · See G31 for the Lung and Large Intestine pairing.'))
+     const go=add(reply,'button',w('查看第 '+(target+1)+' 幅','Open step '+(target+1)))
+     go.type='button'
+     go.onclick=()=>jump(target)
+   }
+ }
 }
