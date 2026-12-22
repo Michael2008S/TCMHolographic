@@ -1,3 +1,4 @@
+import {dialogueIntent} from './courseDialogue.js'
 import {edition,readings,readingLink} from './readings.js'
 import {word,timeLang} from './timeWords.js'
 
@@ -31,6 +32,15 @@ export function digitLesson(root,select,initial,pair=2){
    const el=document.createElement(tag);el.textContent=text;root.append(el);return el
  }
  let at=initial??0
+ const trail=[]
+ function move(n,back=false){
+   if(!back&&n!==at){
+     trail.push(at)
+     if(trail.length>12)trail.shift()
+   }
+   render(n)
+   root.querySelector('h4').scrollIntoView({block:'nearest'})
+ }
  function render(i){
    at=i
    root.replaceChildren()
@@ -39,7 +49,7 @@ export function digitLesson(root,select,initial,pair=2){
    for(const [n,item] of rows.entries()){
      const b=add('button',(n+1)+' · '+item.reading.heading+' · '+item.term)
      b.type='button';b.setAttribute('aria-pressed',String(n===i));b.dataset.digit=n
-     b.onclick=()=>{render(n);root.querySelector('[aria-pressed=true]').focus()}
+     b.onclick=()=>{move(n);root.querySelector('[aria-pressed=true]').focus()}
    }
    add('h4',question)
    for(const [text,key] of [[r.heading,part],[r.line,term]]){
@@ -51,7 +61,27 @@ export function digitLesson(root,select,initial,pair=2){
    a.href=readingLink(r);a.target='_blank';a.rel='noreferrer'
    add('small',word('正文字形依本版整理稿。图上线条和标记供对照，不能从并读推出两经相连。','Text follows this transcription. Lines are illustrative. Comparing passages does not connect channels.'))
    add('button',r.kind==='deep'?word('读文字说明','Read text note'):word('在人体看这一句','View this passage')).onclick=()=>select(r)
-   add('button',word('对照下一句','Compare next')).onclick=()=>{render((i+1)%rows.length);root.querySelector('h4').scrollIntoView({block:'nearest'})}
+   add('button',word('对照下一句','Compare next')).onclick=()=>move((i+1)%rows.length)
+   const input=add('input','')
+   input.type='search';input.maxLength=80;input.autocomplete='off'
+   input.placeholder=word('原文、图示、换幅或回到刚才','Original text, diagram, next or back')
+   input.setAttribute('aria-label',input.placeholder)
+   function ask(){
+     const action=dialogueIntent(input.value)
+     input.value=''
+     if(action==='compare')return move((i+1)%rows.length)
+     if(action==='back'&&trail.length)return move(trail.pop(),true)
+     reply.textContent=action==='back'?word('已在第一处。','No earlier view.'):
+       action==='text'?r.heading+' · '+r.line:
+       action==='art'?note+' '+(r.kind==='deep'?word('只读文字，图中未定位。','Text only. No model location.'):
+         word('线条与标记为编者所加。','The lines and markers are editorial.')):
+       action==='diff'?note+' '+rows[(i+1)%rows.length].note:
+       word('这里按句对读，不能切换人体侧别。可问“原文是什么”“图上加了什么”，或说“换幅”“回到刚才”。','These excerpts have no side control. Try Original text, What does the diagram add, Next or Back.')
+   }
+   add('button',word('问本句','Ask here')).onclick=ask
+   input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();ask()}}
+   const reply=add('p','')
+   reply.setAttribute('role','status')
  }
  render(at)
  root.open=initial!=null

@@ -54,6 +54,18 @@ await preview(async({p,tap,shot,wait})=>{
  const code=await p.inputValue('#stopCode')
  await tap('[data-stop-query="不能说明什么"]')
  assert.match(await p.innerText('#stopReply'),/教学设定/)
+ const ask=async q=>{
+   await p.fill('#courseLook input:not([readonly])',q)
+   await p.press('#courseLook input:not([readonly])','Enter')
+ }
+ await ask('原文是什么')
+ assert.match(await p.innerText('#stopReply'),/编者阶段讲稿/)
+ await ask('换到左侧，再从背面看')
+ assert.match(await p.innerText('#stopReply'),/不能换侧/)
+ await ask('换幅')
+ assert.notEqual(await p.inputValue('#courseSlider'),'1000')
+ await ask('回到刚才')
+ assert.equal(await p.inputValue('#courseSlider'),'1000')
  await tap('#courseExit')
  await p.evaluate(h=>location.hash=h,code)
  await p.waitForSelector('#stopReceived')

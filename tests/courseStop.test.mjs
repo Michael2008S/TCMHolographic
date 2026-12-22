@@ -38,3 +38,12 @@ test('10 个定格双向交接，拒绝同幅、越界、跨阶段与未编对�
  }
  assert.equal(parseStop('#scene/1/lesson/2/cage/0/exhale/2/exhale'),null)
 })
+
+import {dialogueIntent} from '../src/courseDialogue.js'
+test('连续询问只读本课与实际对照幅，整句判定动作',()=>{
+ for(const q of ['圖上加了什麼','图上加了什么？','What does the diagram add?'])assert.equal(dialogueIntent(q),'art')
+ assert.equal(dialogueIntent('换幅再删除'),undefined)
+ const lesson=motionLesson('cardiac','zh-CN')
+ assert.match(stopAnswer(lesson,2,'原文是什么'),/没有古籍原句/)
+ for(const i of [0,3])assert(stopAnswer(lesson,2,'两幅有什么不同',i).includes(lesson.steps[i].text))
+})

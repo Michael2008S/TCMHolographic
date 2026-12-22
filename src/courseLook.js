@@ -63,7 +63,7 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
      pause()
      refs.open=true;refs.querySelector('summary').focus()
    })
-   if(lesson.kind==='motion')mountStop(root,lesson,i,other,pause)
+   if(lesson.kind==='motion')mountStop(root,lesson,i,other,pause,()=>pair.click(),from!=null)
  }
  return render
 }

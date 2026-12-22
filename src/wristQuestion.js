@@ -1,3 +1,4 @@
+import {dialogueIntent} from './courseDialogue.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {word} from './timeWords.js'
 
@@ -52,10 +53,11 @@ export function wristAnswers(lesson,i){
 export function wristMove(raw,lesson,i){
  if(typeof raw!=='string'||raw.length>96||lesson?.id!=='wrist-bridge'||!lesson.steps[i])return
  const q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase()).replace(/[？?。!]$/,'').replaceAll('側','侧')
+ if(dialogueIntent(raw)==='compare')return {at:(i+1)%lesson.steps.length}
  if(/^(回到刚才|回到刚才那句话|上一步|go back|back)$/.test(q))return {back:true}
  if(/^(回到原句|原句在哪里|看原句|看两句原文|show (the )?quotes?)$/.test(q))return {at:lesson.steps.findIndex(s=>s.quote)}
  if(/^(上一幅说了什么|上一幅|previous step)$/.test(q)&&i>0)return {at:i-1}
- if(/^(换到|换|切换到|看看)?(另[一]?侧|对侧)(再看)?$|^(swap sides|other side)$/.test(q))return {side:lesson.side==='R'?'L':'R'}
+ if(q==='换侧'||/^(换到|换|切换到|看看)?(另[一]?侧|对侧)(再看)?$|^(swap sides|other side)$/.test(q))return {side:lesson.side==='R'?'L':'R'}
  const m=/^(?:换到|切换到|换)(左|右)侧(?:再看)?$|^switch to (left|right)$/.exec(q)
  if(m)return {side:['左','left'].includes(m[1]||m[2])?'L':'R'}
 }
@@ -89,7 +91,7 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack){
  reply.id='courseReply';reply.setAttribute('role','status')
  const ask=id=>{
    const result=rows.find(r=>r.id===id)
-   reply.textContent=result?.answer||w('请就本幅选一个问题。换幅后请重新选择对象。','Choose a question about the current step.')
+   reply.textContent=result?.answer||w('请就本幅选一个问题。暂不支持这个组合，可单独说“换侧”“换幅”或“回到刚才”。','Choose a question about the current step. Try Swap sides, Next or Back.')
    input.value=''
    reply.scrollIntoView({block:'nearest'})
  }
@@ -107,7 +109,15 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack){
      reply.textContent=w('没有更早的问答画面。','No previous question view.')
      return
    }
-   if(/^(?:图中哪些是示意|图上哪一处是编者画的|圖中哪些是示意|what does the diagram add)[?？]?$/i.test(input.value.trim())){
+   const intent=dialogueIntent(input.value)
+   if(intent==='text')return ask('literal')
+   if(intent==='diff'){
+     input.value=''
+     const a=lesson.steps[i],b=lesson.steps[(i+1)%lesson.steps.length]
+     reply.textContent=a.label+' · '+a.text+'\n'+b.label+' · '+b.text
+     return
+   }
+   if(intent==='art'||/^(?:图中哪些是示意|图上哪一处是编者画的|圖中哪些是示意|what does the diagram add)[?？]?$/i.test(input.value.trim())){
      input.value=''
      reply.textContent=w('编者图示 · ','Editorial view · ')+lesson.steps[i].cue+'\n'+lesson.limit
      return

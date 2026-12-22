@@ -35,6 +35,11 @@ await preview(async({p,tap,shot})=>{
          assert.equal(await p.innerText('#digitLesson mark >> nth=0'),part)
        }
        if(lang==='zh-CN'){
+         for(const q of ['原文是什么','图上加了什么','换幅','回到刚才']){
+           await p.fill('#digitLesson input',q)
+           await p.press('#digitLesson input','Enter')
+         }
+         assert.equal(await p.getAttribute('[data-digit="2"]','aria-pressed'),'true')
          await tap('#digitLesson button:not([data-digit]) >> nth=0')
          assert.match(await p.innerText('#reading h3'),/循魚際/)
          await tap('#returnPair')

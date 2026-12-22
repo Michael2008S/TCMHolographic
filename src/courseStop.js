@@ -1,3 +1,4 @@
+import {dialogueIntent} from './courseDialogue.js'
 import {motionLesson,motionKeys} from './motionLesson.js'
 import {courseLook} from './coursePrompts.js'
 import {word} from './timeWords.js'
@@ -26,15 +27,22 @@ export function parseStop(hash){
  if(!match||stopCode(match[1],+match[2])!==hash)return null
  return {kind:'motionStop',id:match[1],step:+match[2]}
 }
-export function stopAnswer(lesson,i,raw){
+export function stopAnswer(lesson,i,raw,to){
  const s=lesson.steps[i]
  if(lesson.kind!=='motion'||!s||typeof raw!=='string'||raw.length>80)return
+ const intent=dialogueIntent(raw)
+ if(intent==='text')return word('本幅为编者阶段讲稿，没有古籍原句。','This step is editorial and has no classical quotation.',lesson.lang)+' '+s.text
+ if(intent==='art')return [s.cue,lesson.limit].join('\n')
+ if(intent==='diff'&&lesson.steps[to]){
+   const peer=lesson.steps[to]
+   return [s.label+' · '+s.text,peer.label+' · '+peer.text].join('\n')
+ }
  const q=raw.toLowerCase().trim().replace(/[?？。]$/,'')
  if(/^(?:what changes|变化|變化|哪里变了|哪裡變了|什么变了|什麼變了|what changed)$/.test(q))return s.text
  if(/^(?:limits|what is omitted|不能说明什么|不能說明什麼|看不出什么|看不出什麼|局限)$/.test(q))return lesson.limit
  if(/^(?:source|sources|依据|依據|出处|出處|来源|來源)$/.test(q))return [s.cue,...s.sources.map(x=>x.label)].join('\n')
 }
-export function mountStop(root,lesson,i,to,pause){
+export function mountStop(root,lesson,i,to,pause,compare,hasPrevious){
  const t=(zh,en)=>word(zh,en,lesson.lang)
  const add=(tag,text)=>{
    const el=document.createElement(tag)
@@ -42,10 +50,13 @@ export function mountStop(root,lesson,i,to,pause){
  }
  const ask=q=>{
    pause()
-   reply.textContent=stopAnswer(lesson,i,q)||t('请按本幅的变化、局限或依据提问。','Ask about changes, limits or sources at this stop.')
+   const intent=dialogueIntent(q)
+   if(intent==='compare'||intent==='back'&&hasPrevious)return compare()
+   reply.textContent=intent==='back'?t('还没有切换对照幅。','No previous comparison.'):
+     stopAnswer(lesson,i,q,to)||t('本课只对照指定两幅，不能换侧。可问“图上加了什么”“换幅”或“回到刚才”。','This comparison has no side control. Try What does the diagram add, Compare or Back.')
  }
  add('small',t('只按本幅讲稿回答 · 本机处理','Local answers from this step'))
- for(const q of [t('哪里变了','What changes'),t('不能说明什么','Limits'),t('依据','Sources')]){
+ for(const q of [t('哪里变了','What changes'),t('不能说明什么','Limits'),t('依据','Sources'),t('两幅有什么不同','Compare changes')]){
    const b=add('button',q);b.type='button';b.dataset.stopQuery=q;b.onclick=()=>ask(q)
  }
  const input=add('input','')
