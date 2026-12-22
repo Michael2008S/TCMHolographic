@@ -1,5 +1,6 @@
 // Copy current tracked files into a fresh workspace. Browser tests create
 // screenshots, simulated analytics builds and package fixtures there only.
+import {preflightChrome} from './chrome-check.mjs'
 import {totalmem,availableParallelism} from 'node:os'
 import {lstat,copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
@@ -31,6 +32,15 @@ const {mode,keys,reason,compat,sample}=requested==='retry'?await previous(flag):
 const full=mode==='full'
 if(reason)console.log('未映射的改动，执行完整检查',reason)
 const started=Date.now()
+try{
+ preflightChrome({mode,keys,compat,sample},()=>{
+   execFileSync(process.execPath,['tests/browser-isolation.mjs'],{stdio:'inherit',timeout:60000})
+   console.log('Chrome 启动与临时档案隔离预检查通过')
+ })
+}catch(error){
+ console.error(error.message)
+ process.exit(1)
+}
 await mkdir('.work',{recursive:true})
 const cwd=await mkdtemp(resolve('.work',full?'validation-':'focus-'))
 console.log('独立测试目录',cwd)

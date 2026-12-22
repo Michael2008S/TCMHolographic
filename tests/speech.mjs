@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {verify,available} from '../speech/assets.mjs'
 
 assert(available,'请先执行 npm run speech:setup')

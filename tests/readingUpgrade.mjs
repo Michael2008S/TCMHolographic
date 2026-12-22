@@ -1,6 +1,6 @@
 // Keep one disposable browser profile, origin and service worker scope.
 // Rebuild the actual intervening releases. Do not synthesize old storage.
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {execFileSync} from 'node:child_process'
 import {once} from 'node:events'
 import {mkdir,mkdtemp,readFile,writeFile,rm,symlink,copyFile} from 'node:fs/promises'

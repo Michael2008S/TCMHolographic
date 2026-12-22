@@ -1,6 +1,6 @@
 // Run against an isolated site build. Mock every network request, including
 // the official host and Google, without touching a live Analytics property.
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {features} from '../src/analyticsEvents.js'

@@ -1,6 +1,6 @@
 // A fresh browser profile and a server with intercepted fetch. Never use the
 // real keychain, upstream credentials or a running desktop application's port.
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
 import {mkdtemp,rm} from 'node:fs/promises'

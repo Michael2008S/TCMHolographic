@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import assert from 'node:assert/strict'
 import {stories} from '../src/explore.js'
 

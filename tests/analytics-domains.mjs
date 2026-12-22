@@ -1,5 +1,5 @@
 // Test the official build against intercepted origins only. No live traffic.
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {officialSites,officialId} from '../tools/analytics-config.mjs'

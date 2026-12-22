@@ -1,7 +1,7 @@
 // Compare the real overview vertex shader with the points used by picking.
 // No headless screenshot comparison or remote renderer is involved.
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import * as T from 'three'
 import {heartGeometry} from './valveModel.mjs'

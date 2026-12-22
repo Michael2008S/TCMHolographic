@@ -1,5 +1,5 @@
 import {mkdir} from 'node:fs/promises'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 await mkdir('.work',{recursive:true})

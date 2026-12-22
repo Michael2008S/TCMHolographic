@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process'
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 const sample=process.env.GUANLUO_SPEECH_TEST
 const audioArgs=sample?['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+sample+'%noloop']:[]
 const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,GUANLUO_MODEL:'apple-local'},stdio:['ignore','pipe','inherit']})

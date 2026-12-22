@@ -1,5 +1,5 @@
 import {simulatedMic} from './simulatedMic.mjs'
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import assert from 'node:assert/strict'
 import {byCourse} from '../src/quiz.js'
 import {mkdir} from 'node:fs/promises'

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {chromium} from 'playwright'
+import {chromium} from '../../tests/chrome.mjs'
 import {fileURLToPath} from 'node:url'
 const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']})
 try {

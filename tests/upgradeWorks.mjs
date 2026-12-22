@@ -1,5 +1,5 @@
 // Build just the pinned pre-fix PWA. Never load a user profile or a live site.
-import {chromium} from 'playwright'
+import {chromium} from './chrome.mjs'
 import {once} from 'node:events'
 import {execFileSync} from 'node:child_process'
 import {readFile,writeFile,mkdir,readdir,copyFile,mkdtemp,symlink,rm} from 'node:fs/promises'
