@@ -34,3 +34,25 @@ export async function reserve(dir,info={}){
    }
  }catch(e){await release();throw e}
 }
+
+import {createHash} from 'node:crypto'
+import {realpath} from 'node:fs/promises'
+export async function signature(cwd,files,options){
+ const hash=createHash('sha256')
+ hash.update(JSON.stringify([process.execPath,process.version,process.arch,process.platform,
+   await realpath(join(cwd,'node_modules')),options]))
+ for(const file of [...files].sort()){
+   const bytes=await readFile(join(cwd,file)).catch(e=>{if(e.code!=='ENOENT')throw e})
+   hash.update(JSON.stringify([file,bytes?.length??null]))
+   if(bytes)hash.update(bytes)
+ }
+ return hash.digest('hex')
+}
+export async function concurrentSuccess(path,started,key){
+ try{
+   const ref=JSON.parse(await readFile(path,'utf8'))
+   if(ref.key!==key||ref.end<started||ref.start>started)return
+   const report=JSON.parse(await readFile(join(ref.cwd,'results.json'),'utf8'))
+   if(report.success&&report.signature===key&&report.mode!=='full')return ref.cwd
+ }catch{/* Missing or incomplete receipts always require execution. */}
+}

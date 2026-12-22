@@ -22,3 +22,14 @@ test('共享资源定位在仓库的公共元数据目录',()=>{
  assert(isAbsolute(shared()))
  assert(shared().endsWith('guanluo-tests'))
 })
+
+import {concurrentSuccess} from './resources.mjs'
+import {writeFile} from 'node:fs/promises'
+test('只合并时间重叠、指纹一致且成功的定向请求',()=>scratch(tmpdir(),'receipt-',async cwd=>{
+ const file=join(cwd,'receipt')
+ await writeFile(file,JSON.stringify({cwd,key:'a',start:1,end:3}))
+ await writeFile(join(cwd,'results.json'),JSON.stringify({success:true,mode:'core',signature:'a'}))
+ assert.equal(await concurrentSuccess(file,2,'a'),cwd)
+ assert.equal(await concurrentSuccess(file,4,'a'),undefined)
+ assert.equal(await concurrentSuccess(file,2,'b'),undefined)
+}))

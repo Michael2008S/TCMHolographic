@@ -11,7 +11,7 @@ import {verifyCases,markdown} from './test-report.mjs'
 import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
-import {reserve,shared} from './resources.mjs'
+import {reserve,shared,signature,concurrentSuccess} from './resources.mjs'
 const [requested='full',flag,base,...rest]=process.argv.slice(2)
 async function previous(name){
  if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
@@ -67,8 +67,14 @@ const npm=process.env.npm_execpath
 if(!npm)throw Error('请使用 npm run test:full')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
 const sharedRoot=shared()
+const dedup=!full&&['version','core','changed'].includes(mode)&&keys?.length&&!process.env.CI&&process.env.TEST_FRESH!=='1'
+const key=dedup?await signature(cwd,files,{mode,keys,sample,parallel,env:Object.entries(env).sort()}):null
+const receipt=join(sharedRoot,'queue',key+'-receipt.json')
 const release=full||keys?.length||compat||sample||mode==='frames'?await reserve(join(sharedRoot,'queue'),{mode,cwd}):async()=>{}
 try{
+const prior=key&&await concurrentSuccess(receipt,started,key)
+if(prior)console.log('相同的并发定向检查已通过，使用原始记录',prior)
+else{
 if(mode==='frames'){
  if(await task('build'))await run('keyframes',['tests/film-keyframes.mjs'])
 }else await run('unit',[npm,'test'])
@@ -124,7 +130,7 @@ if(previewJob?.status===0){
    await save(cwd,'manifest-error',{error:e.message})
  }
 }
-const report={mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const report={signature:key,mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const summary=summarize(report)
 await markdown(cwd,report,groups)
 await save(cwd,'results',report)
@@ -141,4 +147,6 @@ if(full)try{
  await cleanup(resolve('.work'),{apply:true})
 }catch(e){console.warn('保留回归副本，清理未完成。',e.message)}
 
+if(key&&report.success)await save(join(sharedRoot,'queue'),key+'-receipt',{key,start:started,end:Date.now(),cwd})
+}
 }finally{await release()}
