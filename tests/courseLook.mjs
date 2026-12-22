@@ -94,6 +94,18 @@ await preview(async({p,tap,shot,wait})=>{
  await tap('#courseSpace > summary')
  assert.match(await p.innerText('#courseSpace'),/右腕[\s\S]*wrist-R-2/)
  assert.doesNotMatch(await p.innerText('#courseSpace'),/wrist-L-/)
+ await tap('#courseLayers')
+ for(const [layer,id] of Object.entries({muscle:'672824902',bone:'351627303',nerve:'874085510',artery:'7653057',vein:'153319187'})){
+   await tap('[data-wrist-layer="'+layer+'"]')
+   const meta=await p.textContent('#fieldMeta')
+   assert(meta.includes('ZA-'+id),layer+' · '+meta)
+   assert((await p.innerText('#wristLayers [role=status]')).includes('ZA-'+id))
+   assert.equal(await p.inputValue('#fieldList'),id)
+ }
+ await tap('#wristNear')
+ assert.match(await p.innerText('#wristLayers'),/没有共同命中/)
+ await tap('#wristReturn')
+ assert.equal(await p.inputValue('#courseSelect'),'5')
  await p.keyboard.press('Escape')
  assert(!await p.isVisible('#courseRoom'))
 },{viewport:{width:360,height:758}})

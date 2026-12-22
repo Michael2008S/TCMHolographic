@@ -7,6 +7,7 @@ import {pairIds,versePair} from '../src/verseCatalog.js'
 import {digitRows} from '../src/verseDigits.js'
 import {courseSpace} from '../src/courseSpace.js'
 import {courseLook} from '../src/courseLook.js'
+import {wristLayers} from '../src/fieldWrist.js'
 import {wristAnswers} from '../src/wristQuestion.js'
 import {wristGlosses} from '../src/wristGuide.js'
 import {verseGuide} from '../src/verseGuide.js'
@@ -118,15 +119,15 @@ function readingGroup(pairId,i){
 }
 function fieldGroup(field,region){
  const pairs=['L','R'].map(side=>localPair(field,region,side))
- const parts=pairs.flatMap(({current,pin})=>[current,pin])
+ const parts=region==='wrist'?['L','R'].flatMap(side=>wristLayers(field,side).map(row=>row.part)):pairs.flatMap(({current,pin})=>[current,pin])
  const place=region==='wrist'?'腕部':'腰髋'
- return make({id:'414-'+region,kind:'field',title:place+' · '+parts[0].zh+'和'+parts[1].zh,entry:'全身分层 → 谁在前面 → '+place+'近看',
-   keys:parts.map(p=>'parts/field-'+p.region),paths:fieldFiles,licenses:['全身分层参照'],
+ return make({id:'414-'+region,kind:'field',title:place+' · '+pairs[0].current.zh+'和'+pairs[0].pin.zh,entry:'全身分层 → 谁在前面 → '+place+'近看',
+   keys:parts.map(p=>'parts/field-'+p.region),paths:region==='wrist'?[...fieldFiles,'src/fieldWrist.js']:fieldFiles,licenses:['全身分层参照'],
    model:parts.map(p=>['ZA-'+p.id,p.side+' · '+p.zh+' · '+p.name+' · '+p.sourceFaces+' → '+p.indices/3+' 面']),
    source:[['源模型',fieldInfo.credit,fieldInfo.source],['改编许可',zaTerms.label,zaTerms.url]],
    script:lang=>{
      const say=(a,b)=>word(a,b,lang)
-     return [['投影说明',depthGuide(say)],...pairs.map(pair=>['正面 · '+pair.current.side,
+     return [['投影说明',depthGuide(say)],...(region==='wrist'?['L','R'].flatMap(side=>wristLayers(field,side,lang).map(r=>[r.label,side+' · ZA-'+r.part.id])):[]),...pairs.map(pair=>['正面 · '+pair.current.side,
        describeField({...pair,solo:true},{direction:[0,0,1]},null,null,'source',say,p=>fieldName(p,lang)).join(' ｜ ')])]
    }})
 }

@@ -1,3 +1,4 @@
+import {wristLayers} from './fieldWrist.js'
 import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
 import {fieldChoice} from './fieldSearch.js'
 import {fieldScene} from './fieldScene.js'
@@ -64,7 +65,7 @@ function shell(say){
  </article>`
 }
 let closePrevious
-export function openField(dialog,region,geometryFor,sourceId,command,migration){
+export function openField(dialog,region,geometryFor,sourceId,command,migration,wrist){
  closePrevious?.()
  const lang=document.documentElement.lang
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
@@ -364,6 +365,40 @@ export function openField(dialog,region,geometryFor,sourceId,command,migration){
        alpha.value=18;all=false
      }
      syncList();redraw();frame()
+     if(wrist){
+       const rows=wristLayers(items,wrist.side)
+       const nav=document.createElement('section')
+       nav.id='wristLayers'
+       root.querySelector('.fieldMenu').prepend(nav)
+       const side=wrist.side==='L'?say('左腕','Left wrist'):say('右腕','Right wrist')
+       const note=document.createElement('p')
+       note.textContent=side+' · '+wrist.quote+' · '+say('逐层单看同侧完整部件。再次点层名复位。体表图示另看，空间归属待核。','Isolated whole parts. Select again to reset. Surface diagram separate. Alignment awaits review.')
+       nav.append(note)
+       function button(label,run){
+         const b=document.createElement('button')
+         b.textContent=label;b.onclick=run;nav.append(b)
+         return b
+       }
+       function show(i){
+         chat.reset()
+         clear()
+         pendingChoice=false;$('fieldMatches').hidden=true
+         current=rows[i].part;pin=null;solo=true;back=false;all=false
+         alpha.value=14
+         syncList();redraw();frame()
+         status.textContent=side+' · '+rows[i].label+' · ZA-'+current.id
+       }
+       for(const [i,row] of rows.entries())button(row.label,()=>show(i)).dataset.wristLayer=row.part.type
+       const status=document.createElement('p')
+       status.setAttribute('role','status')
+       button(say('正中神经与月骨近看','Compare nerve and lunate'),()=>{
+         chat.reset();clear();near('wrist',wrist.side)
+         status.textContent=wrist.warning
+       }).id='wristNear'
+       button(say('返回体表原句','Return to surface'),()=>modal.close()).id='wristReturn'
+       nav.append(status)
+       show(0)
+     }
      if(migration){
        $('fieldFile').open=true
        if(migration.text){

@@ -1988,6 +1988,7 @@ function courseFrame(step){
   visual.restorePose({...visual.pose(),beating:false,breathing:false,paused:true})
 }
 const classroom=courseRoom({
+  layers:wrist=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,null,wrist),
   capture(){
     if(!canReadCourse())return
     const snap=card.action==='graph'?{kind:'graph',state:{...graph},history:history.slice(),pose:visual.pose()}:captureBody(true)

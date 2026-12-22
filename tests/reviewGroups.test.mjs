@@ -59,7 +59,7 @@ test('13 组验收项与专业索引逐项绑定，转录的 14 段可按出处�
 test('双侧来源号、三语试读和工作分工取自内置内容，复核底稿不含凭据',()=>{
  for(const g of groups.filter(g=>g.kind==='field')){
    const codes=facet(g,'model').rows.map(r=>r[0])
-   assert.equal(new Set(codes).size,4)
+   assert.equal(new Set(codes).size,g.id==='414-wrist'?10:4)
    for(const code of codes){
      assert.match(code,/^ZA-[0-9]+$/)
      assert(JSON.stringify(facet(g,'en')).includes(code))

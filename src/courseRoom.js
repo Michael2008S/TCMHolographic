@@ -10,7 +10,7 @@ import {lessonPose} from './motionLesson.js'
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
-export function courseRoom({capture,restore,display,pose,reset,ready}){
+export function courseRoom({capture,restore,display,pose,reset,ready,layers}){
  let session
  function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
@@ -73,6 +73,11 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      if(space){
        const panel=add('details','')
        panel.id='courseSpace'
+       if(layers&&s.quote&&lesson.side){
+         const b=add('button',t('体表之后 · 同侧分层','From surface to layers'))
+         b.id='courseLayers'
+         b.onclick=()=>{pause();layers({side:lesson.side,quote:s.quote,warning:space.groups.map(([why])=>why).join(' ')})}
+       }
        for(const [tag,text] of [['summary',space.title],['p',space.intro],...space.groups.map(([why,ids])=>['small',why+' · '+ids.join(' / ')])]){
          const row=document.createElement(tag)
          row.textContent=text
