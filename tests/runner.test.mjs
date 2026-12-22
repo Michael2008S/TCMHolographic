@@ -35,3 +35,21 @@ test('复测拒绝过期成功、错误分组及不完整失败定位',()=>{
  assert.equal(retryPlan({...r,results:[]}).mode,'full')
  assert.ok(retryPlan({...r,jobs:[{name:'receivers',status:null}],results:[]}).compat)
 })
+
+import {schedule} from './preview-lanes.mjs'
+test('并行分组不重不漏，性能与离线组独占主目录',async()=>{
+ const seen=[],active=new Set()
+ await schedule(select(),['primary','secondary'],async(group,names,dir)=>{
+   assert(!active.has(dir))
+   if(['film','site','workbench'].includes(group)){
+     assert.equal(dir,'primary')
+     assert.equal(active.size,0)
+   }
+   active.add(dir)
+   await new Promise(done=>setImmediate(done))
+   active.delete(dir)
+   seen.push(...names.map(n=>group+'/'+n))
+ })
+ const manifest=[...select()].flatMap(([g,ns])=>ns.map(n=>g+'/'+n))
+ assert.deepEqual(seen.sort(),manifest.sort())
+})

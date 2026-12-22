@@ -1,7 +1,7 @@
 // Run from the repository root after npm run build:site and npm run review.
 // No model credentials, platform speech capture or remote host required.
 import {createServer} from 'node:http'
-import {spawn,execFileSync} from 'node:child_process'
+import {execFileSync} from 'node:child_process'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {once} from 'node:events'
 import {buildInfo} from '../tools/build-info.mjs'
@@ -9,7 +9,12 @@ import pkg from '../package.json' with {type:'json'}
 
 import {groupBrowser} from './browser-pool.mjs'
 import {select} from './test-plan.mjs'
-const selected=select(process.argv.slice(2))
+import {withLane,schedule} from './preview-lanes.mjs'
+import {logged} from './run-log.mjs'
+const args=process.argv.slice(2)
+const parallel=args[0]==='--parallel'
+if(parallel)args.shift()
+const selected=select(args)
 const env={...process.env,GUANLUO_MOCK_ONLY:'1'}
 for(const name of Object.keys(env))if(/^(GUANLUO_(?!MOCK_ONLY$)|DEEPSEEK_|THEME_FILE$|PREVIEW_URL$|RELOAD_OFFLINE$|FAST$|NET_ONLY$)/.test(name))delete env[name]
 const {id,version}=buildInfo(await readFile('dist/index.html','utf8'),pkg.version)
@@ -39,7 +44,7 @@ async function siteServer(){
 
 execFileSync(process.execPath,['tests/browser-isolation.mjs'],{env,stdio:'inherit'})
 const results=[]
-for(const [group,names] of selected){
+async function execute(group,names,cwd){
  if(group==='workbench'){
    // Keep operator-created review pages and their drafts untouched.
    for(const [name,args] of [['center',['tools/review-center.mjs']],['lung',['tools/review.mjs','--html']]]){
@@ -59,10 +64,10 @@ for(const [group,names] of selected){
      const script=['tests/'+name+'.mjs']
      if(group==='time'&&name==='sceneMedia')script.push('--ink')
      if(server&&!['pwa','peerJourney'].includes(name))script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
-     const started=Date.now()
-     const child=spawn(process.execPath,script,{env:childEnv,stdio:'inherit',timeout:name==='film'?2400000:480000})
-     const [code,signal]=await once(child,'exit')
-     const item={name,code,signal,ms:Date.now()-started}
+     const job=await logged('.work','preview-'+group+'-'+name,script,childEnv,{cwd,timeout:name==='film'?2400000:480000})
+     const {status:code,signal,ms,log}=job
+     const item={name,code,signal,ms,log:'.work/'+log}
+     if(code!==0)console.error('用例日志',item.log)
      report.tests.push(item)
      results.push(item)
      await writeFile('.work/next/check-'+group+'.json',JSON.stringify(report,null,2))
@@ -70,6 +75,8 @@ for(const [group,names] of selected){
    }
  }finally{server?.close();await pool?.close()}
 }
+if(parallel&&selected.size>1)await withLane(dir=>schedule(selected,[process.cwd(),dir],execute))
+else await schedule(selected,[process.cwd()],execute)
 const failed=results.filter(r=>r.code!==0)
 console.log('图谱构建',id,'通过',results.length-failed.length,'/',results.length)
 if(failed.length){console.error('需检查',failed.map(s=>s.name).join('、'));process.exitCode=1}

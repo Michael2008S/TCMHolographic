@@ -1,5 +1,6 @@
 // Copy current tracked files into a fresh workspace. Browser tests create
 // screenshots, simulated analytics builds and package fixtures there only.
+import {totalmem,availableParallelism} from 'node:os'
 import {lstat,copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {join,dirname,resolve} from 'node:path'
@@ -47,11 +48,15 @@ await mkdir(join(cwd,'.work'))
 const env={...process.env}
 for(const k of Object.keys(env))if(/^(GUANLUO_|DEEPSEEK_|PREVIEW_URL|RELOAD_OFFLINE|THEME_FILE|SPEED$|DEVICE$)/.test(k))delete env[k]
 env.GUANLUO_MOCK_ONLY='1'
+const parallel=process.env.TEST_SERIAL!=='1'&&availableParallelism()>=6&&totalmem()>=15*1024**3
+const preview=['tests/preview-suite.mjs',...(parallel?['--parallel']:[])]
 const jobs=[]
+let writing=Promise.resolve()
 async function run(name,args,extra={}){
  const job=await logged(cwd,name,args,{...env,...extra})
  jobs.push(job)
- await save(cwd,'progress',{jobs,ms:Date.now()-started})
+ writing=writing.then(()=>save(cwd,'progress',{jobs,ms:Date.now()-started}))
+ await writing
  if(job.status!==0)console.error('失败',name,job.log)
  else if(job.ms>30000)console.log('通过',name,Math.round(job.ms/1000)+'s')
  return job.status===0
@@ -64,8 +69,8 @@ if(!full&&compat&&await task('build'))await run('receivers',['tests/compatVersio
 if(!full&&keys.length){
  console.log('定向检查',keys.join(' '))
  if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')&&
-    (!keys.some(k=>k.split('/')[0]==='site')||await task('build:site')))
-   await run('preview',['tests/preview-suite.mjs',...keys])
+    (!keys.some(k=>['site','v40'].includes(k.split('/')[0]))||await task('build:site')))
+   await run('preview',[...preview,...keys])
 }
 if(full){
  await task('check:model')
@@ -82,8 +87,9 @@ if(full){
   await task('check:receiver')
   await run('work-upgrade',['tests/upgradeWorks.mjs'])
   await run('reading-upgrade',['tests/readingUpgrade.mjs'])
-  await run('receivers',['tests/compatVersions.mjs'])
-  await run('preview',['tests/preview-suite.mjs'])
+  const receivers=run('receivers',['tests/compatVersions.mjs'])
+  if(!parallel)await receivers
+  await Promise.all([receivers,run('preview',preview)])
   // These two scripts intercept every browser request, including Google.
   // The instrumented builds stay inside the isolated workspace.
   for(const [name,mode] of [
@@ -101,7 +107,7 @@ for(const file of (await readdir(checks).catch(()=>[])).filter(f=>/^check-.*\.js
  const {group,id,version,tests}=JSON.parse(await readFile(join(checks,file),'utf8'))
  results.push({group,id,version,total:tests.length,failed:tests.filter(t=>t.code!==0).map(t=>t.name)})
 }
-const report={mode,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const report={mode,parallel,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const summary=summarize(report)
 await save(cwd,'results',report)
 await save(cwd,'summary',summary)
