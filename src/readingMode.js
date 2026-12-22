@@ -2,8 +2,29 @@ import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
 import {findEntries} from './atlasIndex.js'
 
+import {versePair} from './verseCatalog.js'
+import {verseGuide} from './verseGuide.js'
+import {wristGlosses} from './wristGuide.js'
+import {motionLesson} from './motionLesson.js'
+import {bridgeLesson} from './bridgeLesson.js'
+import {timeLang,word} from './timeWords.js'
+import {resultLabel} from './atlasNames.js'
+
+export function textChoices(query,current){
+ const q=query.trim()
+ if(!q)return [...(current?[current]:[]),{kind:'verse',key:0,title:word('腕后两句','Two lines at the wrist')},
+   ...Object.values(channels).map(r=>({key:r.id,title:r.name}))]
+ const match=q.toUpperCase().match(/^(?:GRAPH\/)?(G\d+|R0[345])$/)
+ if(match){
+   const lesson=bridgeLesson('L')
+   const step=lesson.steps.findIndex(s=>s.reviews.some(([,id])=>id==='graph/'+match[1]))
+   return step<0?[]:[{kind:'course',key:lesson.id,title:match[1]+' · '+lesson.steps[step].label,step}]
+ }
+ return findEntries(q).matches.filter(e=>['point','reading','course','verse'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
+}
+
 const $=key=>document.getElementById(key)
-export function setupReadingMode(pause){
+export function setupReadingMode(pause,current=()=>null){
  const issue=$('displayIssue'),reader=$('textAtlas'),list=$('textIndex')
  const summary=$('textArticle'),input=$('textSearch')
  function select(id,index){
@@ -32,15 +53,72 @@ export function setupReadingMode(pause){
   summary.scrollTop=0
   for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.id===id&&b.dataset.index===String(index)))
  }
+ function article(entry){
+   summary.replaceChildren()
+   summary.scrollTop=0
+   const add=(tag,text)=>{
+     const el=document.createElement(tag)
+     el.textContent=text;summary.append(el)
+     return el
+   }
+   const {key,gloss}=entry
+   const line=(r,plain)=>{
+     add('blockquote',r.line);add('p',plain||r.plain)
+     summary.insertAdjacentHTML('beforeend',sourceCard(r))
+   }
+   if(entry.kind==='reading')return line(readings[key])
+   if(entry.kind==='verse'){
+     const pair=versePair(key),guide=verseGuide(key)
+     add('h3',pair.title)
+     if(key===0)for(const g of wristGlosses().filter((_,i)=>gloss==null||gloss===i)){
+       const box=add('details','')
+       const name=document.createElement('summary')
+       name.textContent=g.term+' · '+g.question;box.append(name)
+       box.append(document.createTextNode(g.note+' '+g.view))
+       const link=document.createElement('a')
+       link.href=g.source.url;link.target='_blank';link.rel='noreferrer';link.textContent=' '+g.source.label;box.append(link)
+       box.open=gloss!=null
+     }
+     for(const {reading,plain} of pair.lines)line(reading,plain)
+     add('p',guide.words);add('p',guide.drawing)
+     return
+   }
+   const lesson=entry.lesson||(key==='wrist-bridge'?bridgeLesson(entry.side||'L',timeLang(),!!entry.reverse):motionLesson(key))
+   const at=entry.step??0
+   add('h3',lesson.title)
+   for(const [i,s] of lesson.steps.entries()){
+     const box=add('details','')
+     const label=document.createElement('summary')
+     label.textContent=(i+1)+' · '+s.label;box.append(label)
+     for(const text of [s.quote,s.text,s.cue,...s.arrows||[]].filter(Boolean)){
+       const p=document.createElement('p');p.textContent=text;box.append(p)
+     }
+     for(const source of s.sources){
+       const a=document.createElement('a')
+       a.textContent=source.label+' ↗ ';a.href=source.url;a.target='_blank';a.rel='noreferrer';box.append(a)
+     }
+     box.open=i===at
+   }
+   add('p',lesson.limit)
+ }
  function render(){
   const query=input.value.trim()
-  const channelResults=Object.values(channels).map(r=>({key:r.id,title:r.name}))
-  const matches=query?findEntries(query).matches.filter(e=>e.kind==='point'||e.kind==='route'&&Object.hasOwn(channels,e.key)):channelResults
+  const matches=textChoices(query,current())
   list.replaceChildren()
   for(const entry of matches.slice(0,20)){
    const id=entry.route||entry.key
-   if(!Object.hasOwn(channels,id))continue
    const button=document.createElement('button')
+   if(['reading','verse','course'].includes(entry.kind)){
+     const title=entry.culture?resultLabel(entry,timeLang())[0]:entry.title
+     button.textContent=title+(entry.side?' · '+entry.side:'')
+     button.onclick=()=>{
+       for(const el of list.children)el.setAttribute('aria-pressed',String(el===button))
+       article(entry)
+     }
+     list.append(button)
+     continue
+   }
+   if(!Object.hasOwn(channels,id))continue
    button.textContent=entry.title
    button.dataset.id=id
    button.dataset.index=String(entry.index)
@@ -48,7 +126,7 @@ export function setupReadingMode(pause){
    list.append(button)
   }
   if(list.firstElementChild)list.firstElementChild.click()
-  else summary.textContent='请搜索图谱中的经脉、穴名或编号，例如“肺经”或“LU7”。'
+  else summary.textContent='可搜索“腕后两句”“次指是哪个手指”、经脉或编号，例如 LU7、G31。'
   list.scrollLeft=0;list.scrollTop=0
  }
  function open(){

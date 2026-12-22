@@ -2152,10 +2152,11 @@ function inspectOffline(digest){
   }
 }
 const readingMode=setupReadingMode(()=>{
+  classroom.pause()
   setPlaying(false);guide.stop();stopCycle()
   tutor.interrupt();tutor.stopMic()
   if(showcase.active)showcase.pause(true)
-})
+},classroom.reading)
 createScene(choose,(id,faceIndex)=>{
   if(showcase.active||easy.active)return
   const topic=!layers.xray&&!layers.plate&&!layers.slice&&linkedTopicAt(layers.networkLabels,id,faceIndex,layers.closeSide)

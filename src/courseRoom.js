@@ -116,7 +116,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      if(position>=last)pause()
      else request=requestAnimationFrame(tick)
    }
-   session={finish}
+   session={finish,pause,reading:()=>({kind:'course',lesson,step:Math.max(step,0),title:t('当前试读','Current lesson')+' · '+steps[Math.max(step,0)].label})}
    room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage">${received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
@@ -190,5 +190,5 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    }catch(error){finish();throw error}
    return true
  }
- return {start,get active(){return !!session},stop(){session?.finish()}}
+ return {start,pause:()=>session?.pause(),reading:()=>session?.reading(),get active(){return !!session},stop(){session?.finish()}}
 }

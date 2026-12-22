@@ -17,6 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
+ [/^readingMode$/,'core/renderQuality'],
  [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
  [/^journal/,'v36/languages story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],
  [/^(chineseScript|languages)$/,'v36/languages v40/studyLanguages v42/relationLanguage'],
