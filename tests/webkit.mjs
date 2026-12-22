@@ -297,6 +297,29 @@ check('4.14 从射血开始', "$('#courseSlider')?.value==='0' && $('#courseTime
 check('4.14 二尖瓣充盈阶段',"$('#courseTime').innerText.includes('充盈') && $('#courseSelect').value==='2'","select($('#courseSlider'),'2000')")
 check('4.14 回原定格', "!$('#courseRoom') && $('#valvePhase')?.innerText.startsWith('充盈') && $('#studySolo')?.getAttribute('aria-pressed')==='true'","$('#courseExit').click()")
 
+// Exercise real file storage in the system engine. The neighboring edit
+// below is a controlled byte change, separate from Chrome's two real tabs.
+atlas()
+const draftTitle="JSON.parse(localStorage.getItem('guanluo.creator.v1'))?.title"
+const settled="!$('#creatorPage').hasAttribute('aria-busy')"
+check('4.12.1 文件中保存讲解',settled+" && "+draftTitle+"==='腕后初稿'",
+ "$('#openCreator').click();select($('#workTitle'),'腕后初稿');$('#workSave').click()")
+check('4.12.1 旧编辑保留当前文字',settled+" && !$('#workConflict').hidden && $('#workTitle').value==='窗口内的改稿' && "+draftTitle+"==='其他窗口的新稿'",
+ "const key='guanluo.creator.v1';localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),title:'其他窗口的新稿'}));select($('#workTitle'),'窗口内的改稿');$('#workSave').click()")
+check('4.12.1 不用旧编辑删除新稿',settled+" && "+draftTitle+"==='其他窗口的新稿' && !$('#workConflict').hidden && $('#workStatus').innerText.includes('已更新')",
+ "$('#workDiscard').click()")
+check('4.12.1 打开最新版本再写',settled+" && $('#workConflict').hidden && $('#workTitle').value==='其他窗口的新稿'",
+ "$('#workConflict [data-edit=load]').click()")
+check('4.12.1 显式保存修订稿',settled+" && "+draftTitle+"==='腕后共同修订稿'",
+ "select($('#workTitle'),'腕后共同修订稿');$('#workSave').click()")
+atlas()
+check('4.12.1 重开文件保护未读草稿',"!$('#workConflict').hidden && !!$('#workConflict [data-edit=copy]') && "+draftTitle+"==='腕后共同修订稿'",
+ "$('#openCreator').click()")
+check('4.12.1 重读修订稿',"$('#workTitle').value==='腕后共同修订稿' && $('#workConflict').hidden",
+ "$('#workLoad').click()")
+check('4.13 重开文件仍有对读书签',"$('#verseSet').value==='0' && $('[data-verse-mode=diagram]').getAttribute('aria-pressed')==='true' && $('#verseResult').innerText===''",
+ "$('#close').click();$('#openVerses').click()")
+
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
 try{
