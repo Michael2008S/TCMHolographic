@@ -34,6 +34,7 @@ await preview(async({p,tap,ask,wait,shot})=>{
  await p.waitForSelector('#workShelf button:has-text("撤回本次导入")')
  await shot('works-410')
  await tap('#workShelf button:has-text("撤回本次导入")')
+ await p.locator('#workShelf [role=status]').filter({hasText:'已撤回导入'}).waitFor()
  await tap('#close')
  await p.evaluate(()=>location.hash='#scene/1/study/cage/L/0/0~hold.inhale')
  await p.waitForSelector('#studyLabel');await wait(600)

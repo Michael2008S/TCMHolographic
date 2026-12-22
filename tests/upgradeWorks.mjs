@@ -242,6 +242,7 @@ async function check(){
   await center()
   await snap('recovered')
   await tap('#workShelf button:has-text("撤回本次导入")')
+  await p.locator('#workShelf [role=status]').filter({hasText:'已撤回导入'}).waitFor()
   await state('undo',blank)
   assert.equal(await upload(file),message)
   await p.reload()

@@ -38,7 +38,6 @@ await preview(async({p,tap,shot})=>{
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.works.v1'))[0].item.title),'窗口乙')
  await b.click('#workConflict [data-edit=load]')
  assert.equal(await b.inputValue('#workTitle'),'窗口甲')
- await b.close()
  await tap('#workShelf button:has-text("撤回本次导入")')
  await p.locator('#workShelf [role=status]').filter({hasText:'已有改动'}).waitFor()
  p.once('dialog',d=>d.dismiss());await tap('#workDiscard')
@@ -54,8 +53,19 @@ await preview(async({p,tap,shot})=>{
  await shot('draft-conflict')
  await tap('#workConflict [data-edit=load]')
  assert.equal(await p.inputValue('#workTitle'),draft.title)
+ // A click can return while the tab is still waiting for the storage lock.
+ // Keep it occupied from the second window so this is deterministic.
+ await b.evaluate(()=>new Promise(ready=>{
+   navigator.locks.request('guanluo.creator.v1',()=>new Promise(release=>{
+     window.releaseTestDraft=release
+     ready()
+   }))
+ }))
  await tap('#workShelf button:has-text("撤回本次导入")')
- await p.waitForFunction(()=>!localStorage.getItem('guanluo.creator.v1'))
+ assert.equal((await read()).title,draft.title)
+ await b.evaluate(()=>window.releaseTestDraft())
+ await p.locator('#workShelf [role=status]').filter({hasText:'已撤回导入'}).waitFor()
+ await b.close()
  assert.equal(await read(),null)
  await tap('#workUndo')
  assert.equal(await p.inputValue('#workTitle'),'未保存的编辑')
