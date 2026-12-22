@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>观络 · 一句原文的修订练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ea;color:#163c37;font:16px/1.65 system-ui;overflow-wrap:anywhere}
+main{width:min(1130px,100%);padding:clamp(12px,3vw,30px);margin:auto}
+header,nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #abc8bd;padding-bottom:12px}
+a{color:#116962}small{color:#48635f;font-size:14px}h1{font:600 clamp(24px,4vw,38px)/1.4 serif;margin:18px 0 0}
+h2{margin:0;font-size:20px}p{margin:8px 0 14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}article{background:#fffef9;border:1px solid #c6d9ce;border-radius:15px;padding:clamp(10px,2.2vw,22px);min-width:0}
+blockquote{margin:12px 0;font:500 23px/1.5 serif;border-left:4px solid #b7873b;padding-left:12px}
+label{display:block;margin:9px 0}textarea,button{font:inherit;color:inherit;max-width:100%;border:1px solid #8ab1a4;border-radius:9px;min-height:44px;padding:7px 10px;background:white}
+textarea{width:100%;min-height:86px;display:block}button{cursor:pointer}button:hover{border-color:#165c53}
+#download,#apply{background:#155c52;color:#fff}li{list-style:none;border-top:1px solid #d2ddd6;padding:10px 0}ul{padding:0}
+li strong,li small{display:block}li.changed strong,#message{color:#935016}#totals{background:#e3f1e8;padding:10px;border-radius:8px}
+#basis,details{margin:10px 0}summary{cursor:pointer}#body,#pending{white-space:pre-line}
+[hidden]{display:none!important}@media(max-width:760px){section{grid-template-columns:1fr}}
+</style>
+<body><main><header><b>观络　/　内容贡献与复核</b><small id="version"></small><a href="groups.html">打开分组核对页 ↗</a></header>
+<h1>从一句“次指”看修订范围</h1>
+<p>示例取自“两根手指”。填写一份待审提议，在本页离线检查。记录和样例都不能代替整版专业签核，也不会更改图谱、图示文件或授权。</p>
+<nav><a href="contribution.json" download>下载空白模板</a><button id="read">读取本版模板</button><input id="file" type="file" accept=".json,application/json" hidden><button id="download">导出待审提议</button><button id="reset">恢复原稿</button></nav>
+<p id="message" role="status"></p><aside id="preview" hidden><p id="pending"></p><nav><button id="apply">用这份提议替换表单</button><button id="cancel">取消</button></nav></aside>
+<section><article><h2>1　先读原句，再选一项试改</h2>
+<blockquote lang="zh-Hant" id="line"></blockquote><small id="basis"></small>　<a id="citation" rel="noreferrer" target="_blank">联网核对出处 ↗</a>
+<p>原文、出处与版本锁定。点击示例会替换下方四个输入框。只填写教材内容，勿填个人经历或身份信息。</p>
+<nav id="examples"></nav><div id="editor"></div>
+<details><summary>共享图示与原有署名范围</summary><p id="body"></p></details>
+</article>
+<article><h2>2　查看需要重新核对的内容</h2><p id="totals" role="status"></p>
+<p>图示改动按同一文件和版本检查所有引用组。授权提议按相同资料与署名记录检查。未变表示核对材料相同，不能据此认定已获许可。</p>
+<ul id="results"></ul><button id="report">导出影响清单</button>
+</article></section>
+<p>只在当前页面保留输入。提交前请另附版本、来源和权利材料，由复核人对照原件。正式签核另行办理。<a href="THIRD_PARTY_NOTICES.md">查看来源与许可</a></p>
+</main><script id="catalog" type="application/json">@CATALOG@</script><script>@JS@</script></body></html>

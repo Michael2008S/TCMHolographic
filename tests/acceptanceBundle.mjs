@@ -75,7 +75,7 @@ try{
  }
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
- assert.equal(files.size,36)
+ assert.equal(files.size,38)
  for(const key of ['first','read','save','next','week']){
    const html=await readFile(join(tmp,'acceptance/trial/'+key+'.html'),'utf8')
    assert(html.includes(expected.id)&&html.includes(expected.version))
@@ -127,10 +127,18 @@ try{
    await shot('acceptance-1280')
    for(const [href,selector,count] of [
      ['acceptance/functional.html','article',cases.length],['acceptance/index.html','fieldset',7],
-     ['review/space.html','#where option',39],['review/groups.html','#list button',13],['review/surface.html','#task',1],['review/lobe-fit.html','#fitCanvas',1],['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
+     ['review/contribution.html','#results li',13],['review/space.html','#where option',39],['review/groups.html','#list button',13],['review/surface.html','#task',1],['review/lobe-fit.html','#fitCanvas',1],['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
      await p.locator('a[href="'+href+'"]').first().click()
      await p.waitForURL(new URL(href,url).href)
-     await p.waitForSelector(selector)
+     if(selector==='#where option'){
+       // A closed native select renders the selected value, not each option.
+       const control=p.locator('#where')
+       await control.waitFor({state:'visible'})
+       assert(await control.isEnabled())
+       await p.waitForFunction(n=>document.querySelector('#where')?.options.length===n,count)
+       await control.selectOption({index:count-1})
+       assert.equal(await control.evaluate(el=>el.selectedIndex),count-1)
+     }else await p.waitForSelector(selector)
      assert.equal(await p.locator(selector).count(),count)
      if(href==='acceptance/index.html'){
        const model=candidates.model.findIndex(c=>c.hash.endsWith('pulmonary/L/25/0'))+1

@@ -205,7 +205,7 @@ check('4.8 按两个编号筛选候选',"$('[data-field=course]')?.options.lengt
 
 check('4.12 首日不展示回访项',"$('[data-field=helps]').getClientRects().length && !$('[data-field=week]').getClientRects().length","select($('#phase'),'first')")
 check('4.12 七日恢复单独记录',"$('[data-field=week]').getClientRects().length && !$('[data-field=helps]').getClientRects().length && !localStorage.length","select($('#phase'),'week')")
-load('acceptance/functional.html',"[...document.querySelectorAll('#cases h2')].slice(-7).map(item=>item.innerText.split('　')[0]).join('/')==='V4.10/V4.10.1/V4.11/V4.12/V4.12.1/V4.13/V4.14'")
+load('acceptance/functional.html',"[...document.querySelectorAll('#cases h2')].slice(-10).map(item=>item.innerText.split('　')[0]).join('/')==='V4.10/V4.10.1/V4.11/V4.12/V4.12.1/V4.13/V4.14/V4.14.1/V4.15/V4.16'")
 const follow=text=>`$('#pocketQuery').value=${JSON.stringify(text)};$('#pocketForm button').click()`
 atlas()
 check('4.10.1 双点讲解',"$('#pocketAnswer')?.innerText.includes('定位右侧太渊')",ask('用25秒讲解右侧列缺和太渊的关系'))
@@ -320,6 +320,27 @@ check('4.12.1 重读修订稿',"$('#workTitle').value==='腕后共同修订稿' 
  "$('#workLoad').click()")
 check('4.13 重开文件仍有对读书签',"$('#verseSet').value==='0' && $('[data-verse-mode=diagram]').getAttribute('aria-pressed')==='true' && $('#verseResult').innerText===''",
  "$('#close').click();$('#openVerses').click()")
+
+load('review/space.html',`$('#where')?.length===39 && $('#where').value==='FJ2943' && ${narrow}`)
+check('4.16 同侧腕部原件',"$('#sources').innerText.includes('原始面') && !$('#plot').hidden","$('[data-which=wrist]').click()")
+load('review/contribution.html',`document.querySelectorAll('#results li').length===13 && ${narrow}`)
+check('4.16 译文复核范围',"$('#totals').textContent.includes('重核 1 组')","$('[data-sample=en]').click()")
+check('4.16 图示共用范围',"$('#totals').textContent.includes('重核 2 组')","$('[data-sample=model]').click()")
+atlas()
+check('4.14.1 日常词找课',"$('#findOption0')?.textContent.includes('两根手指')","$('#findAtlas').click();select($('#findInput'),'腕后两句')")
+check('4.15 腕后词义',"$('#verseSet').value==='0' && document.querySelectorAll('[data-gloss]').length===7","$('#findOption0').click()")
+check('4.15 表里的依据',"$('#wristGuide a')?.textContent.includes('G31')","$('#wristGuide').open=true;$('[data-gloss=\"5\"]').click()")
+check('4.15 右腕第 4 幅',"$('#courseSelect')?.value==='3' && $('.lessonTop').textContent.includes('右腕')","$('[data-gloss-side=R]').click()")
+check('4.15 当前幅说明',"$('#courseReply')?.textContent.includes('G31')","$('#askWrist').open=true;$('[data-ask-step=together]').click()")
+check('4.15 本幅编号',"$('#wristCode')?.value==='#scene/1/wrist/1/R/read/G31'","$('#shareWrist').open=true")
+check('4.15 保存本幅',"$('#courseSaved')?.textContent.includes('已保存')","$('#courseRefs').open=true;$('#courseKeep').click()")
+check('4.16 跨结构回看',"$('#courseSelect').value==='2' && $('#lookPair').textContent.includes('回到')","$('#courseLook').open=true;$('#lookPair').click()")
+check('4.16 返回原幅',"$('#courseSelect').value==='3' && $('#lookDirection').textContent.includes('G31')","$('#lookPair').click()")
+check('4.15 回到同侧',"$('#verseSet')?.value==='0' && $('[data-hand=R]').getAttribute('aria-pressed')==='true'","$('#courseExit').click()")
+atlas()
+check('4.16 迁移五类',"document.querySelectorAll('[data-move]').length===5","$('#saved').click();$('#moveData').click()")
+check('4.16 书签继续读',"!$('#moveRead').hidden","$('[data-move=places]').click()")
+check('4.16 找回侧别与依据',"$('#courseSelect')?.value==='3' && $('#courseRefs').open && $('.lessonTop').textContent.includes('右腕')","$('#moveRead').click()")
 
 await mkdir('.work',{recursive:true})
 const temp=await mkdtemp(resolve('.work','webkit-'))
