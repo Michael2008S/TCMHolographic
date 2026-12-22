@@ -1,4 +1,5 @@
-import {digitRows} from './verseDigits.js'
+import {versePair} from './verseCatalog.js'
+import {digitRows,digitGroups} from './verseDigits.js'
 import {lookTitles} from './courseLook.js'
 import {wristGlosses} from './wristGuide.js'
 import {simplifiedCommand} from './chineseScript.js'
@@ -8,12 +9,15 @@ let index
 function directory(){
  const map=new Map()
  const langs=['zh-CN','zh-Hant','en']
- const digits=langs.map(digitRows)
+ for(const key of Object.keys(digitGroups).map(Number)){
+ const digits=langs.map(lang=>digitRows(lang,key))
  digits[0].forEach(({question},gloss)=>{
-   const entry={kind:'verse',key:2,gloss,title:question,english:digits[2][gloss].question,detail:'手还是足 · 读段名',enDetail:'Hand or foot · Heading',section:'漫游'}
+   const entry={kind:'verse',key,gloss,title:question,english:digits[2][gloss].question,detail:versePair(key,'zh-CN').title+' · 读词',enDetail:versePair(key,'en').title+' · Word guide',section:'漫游'}
    for(const rows of digits)add(rows[gloss].question,entry)
-   if(!gloss)for(const q of ['大指是脚趾吗','大指是手指还是脚趾','大指是拇指还是大脚趾'])add(q,entry)
+   if(key===3)for(const q of gloss?['銳眥','锐眦','outer corner']:['內眥','内眦','inner corner'])add(q,entry)
+   if(key===2&&!gloss)for(const q of ['大指是脚趾吗','大指是手指还是脚趾','大指是拇指还是大脚趾'])add(q,entry)
  })
+ }
  const glosses=langs.map(wristGlosses),lessons=langs.map(lookTitles)
  function add(q,row){map.set(clean(q),row)}
  glosses[0].forEach(({question},gloss)=>{

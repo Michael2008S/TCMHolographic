@@ -1,4 +1,4 @@
-import {seasonReading,seasonSource,termWords} from './seasonCulture.js'
+import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
 import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
 import {anchorEntries} from './courseAnchor.js'
@@ -77,6 +77,11 @@ export function setupReadingMode(pause,current=()=>null){
      for(const row of pair.rows)row.forEach((line,i)=>add(i===1?'blockquote':'p',line))
      add('p',pair.note)
      const source=add('a',word('核对出处','Check source'))
+     for(const row of shapeReading()){
+       const a=add('a',row.ref)
+       a.href=row.url;a.target='_blank';a.rel='noreferrer'
+       add('blockquote',row.quote);add('p',row.note)
+     }
      source.href=seasonSource;source.target='_blank';source.rel='noreferrer'
      return
    }
@@ -84,7 +89,7 @@ export function setupReadingMode(pause,current=()=>null){
    if(entry.kind==='verse'){
      const pair=versePair(key),guide=verseGuide(key)
      add('h3',pair.title)
-     if(key===2)for(const [n,g] of digitRows().entries()){
+     for(const [n,g] of digitRows(undefined,key).entries()){
        if(gloss!=null&&n!==gloss)continue
        add('h4',g.question);line(g.reading);add('p',g.note)
      }

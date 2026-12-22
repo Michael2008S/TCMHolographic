@@ -112,7 +112,7 @@ function readingGroup(pairId,i){
      return [['题目',v.title+' · '+v.question],...v.lines.flatMap(({reading:r,name,plain,mark})=>[
        [name+' · '+mark,plain],[r.key,readingWords(r,lang).hint]
      ]),['对读提示',info.words],['图解说明',info.drawing],['题目指向',v.lines[v.answer].reading.key],
-        ...(i===2?digitRows(lang).map(g=>[g.id,[g.reading.heading,g.question,g.note].join(' ｜ ')]):[]),
+        ...digitRows(lang,i).map(g=>[g.id,[g.reading.heading,g.question,g.note].join(' ｜ ')]),
         ...(gloss.length?wristGlosses(lang).map(g=>[g.term,[g.question,g.note,g.view].join(' ｜ ')]):[])]
    }})
 }

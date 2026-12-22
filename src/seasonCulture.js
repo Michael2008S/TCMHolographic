@@ -69,6 +69,15 @@ export function seasonReading(first=0,lang=timeLang()){
  const text=[title,...entries.map((e,i)=>[...rows[i],seasonSource,e.url].join('\n')),note].join('\n\n')
  return {entries,title,rows,text,note}
 }
+export function shapeReading(lang=timeLang()){
+ const w=(a,b)=>word(a,b,lang)
+ return [
+   {ref:w('上古天真论篇第一','Suwen · Chapter 1'),quote:'故能形與神俱',url:seasonSource.split('#')[0]+'#上古天真論篇第一',
+    note:w('读“俱”，看“形”和哪个字并列。这里把形与神放在一起读。','Look at 俱. Which character stands alongside 形? Read 形 and 神 as a pair.')},
+   {ref:w('四气调神大论篇第二 · 春段','Suwen · Chapter 2 · Spring'),quote:'被髮緩形',url:seasonSource,
+    note:w('转到春段，读“缓”怎样修饰“形”。两处同字的语境不同，图中没有对应的定位点。','In the spring passage, see how 緩 modifies 形. The contexts differ. Neither gives a model location.')}
+ ]
+}
 function seasonPair(index,lang){
  const w=(cn,en)=>word(cn,en,lang),pair=seasonReading(index,lang)
  return `<details id="seasonPair"><summary>${pair.title}</summary>
@@ -94,6 +103,9 @@ export function culturePanel(index,lang=timeLang()){
    <button id="peerJump"></button>
   </details>
   ${seasonPair(index,lang)}
+  <details id="shapeReading"><summary>${say('跨篇读“形”','Compare 形 in two chapters')}</summary>
+   ${shapeReading(lang).map(e=>`<article><a href="${e.url}" target="_blank" rel="noreferrer">${e.ref} ↗</a><blockquote>${e.quote}</blockquote><p>${say('编者导读 · ','Editorial note · ')}${e.note}</p></article>`).join('')}
+  </details>
   <p>${t.question}</p>
   <button id="askSeason" data-culture="season">${say('问这一季','Ask about this season')}</button>
   <a href="${seasonSource}" target="_blank" rel="noreferrer">${say('《素问》卷一 · 整理稿 ↗','Suwen, vol. 1 · Transcription ↗')}</a>

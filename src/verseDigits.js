@@ -4,9 +4,17 @@ import {word,timeLang} from './timeWords.js'
 // These three locations come from the transcribed paragraphs. Keeping
 // separate keys prevents the two occurrences of 大指 sharing a destination.
 export const digitIds=['sp-toe','si-little','lu-thumb']
-export function digitRows(lang=timeLang()){
+export const digitGroups={2:digitIds,3:['bl-inner','gb-outer'],6:['st-nose','lu-text']}
+export function digitRows(lang=timeLang(),pair=2){
+ if(!Object.hasOwn(digitGroups,pair))return []
  const w=(zh,en)=>word(zh,en,lang)
- const rows=[
+ const rows=pair===3?[
+   ['BL-surface','內眥','足',w('內眥靠近哪一边？','Which side is 內眥?'),w('在“目”后找“內”，这里读作靠鼻一侧的眼角。图中起点只作方向提示。','Find 內 after 目. Read this as the corner toward the nose. The diagram only suggests direction.')],
+   ['GB-surface','銳眥','足',w('銳眥与內眥是一处吗？','Do 銳眥 and 內眥 refer to one corner?'),w('这里把“銳眥”读作外眼角。两句都说“起於目”，辨别位置要读到末尾。','Here 銳眥 is read as the outer corner. Both begin 起於目. Read to the end to tell them apart.')]
+ ]:pair===6?[
+   ['ST-surface','鼻外','足',w('鼻外在图上怎样读？','How is 鼻外 drawn?'),w('沿“下循”读方向，再看“鼻外”。体表线是编者给出的方向示意，不能逐字推定坐标。','下循 gives a direction and 鼻外 a reference. The surface line illustrates a reading. The words give no exact coordinates.')],
+   ['LU-deep','中焦','手',w('为什么图上找不到中焦？','Why is 中焦 absent from the diagram?'),w('“起於中焦”保留在文本中。本图没有为中焦设点，也没有把“下絡”补成一条内部连线。','起於中焦 remains in the text. The diagram gives 中焦 no point and adds no internal line for 下絡.')]
+ ]:[
    ['SP-surface','大指','足',w('这一句的大指是脚趾吗？','Does 大指 mean a toe here?'),w('先在段名找“足”，再看句尾的“大指”。这里读作足的大趾。','Find 足 (foot) in the heading. Here 大指 refers to the big toe.')],
    ['SI-surface','小指','手',w('同样说起於，从哪一端看？','Where does the second 起於 begin?'),w('这段的段名写“手”，小指指手的小指。两句开头相同，所说的部位不同。','手 (hand) in this heading places 小指 at the little finger. The shared verb does not put them in the same place.')],
    ['LU-surface','大指','手',w('回看腕后，同一个词还指脚趾吗？','At the wrist, does the same word still mean a toe?'),w('段名是“肺手太陰”，还有“魚際”作提示。这里读作拇指。把三句并列是编者的选择。','Here 手 and 魚際 give context. Read 大指 as the thumb. Comparing these three excerpts is an editorial choice.')]
@@ -14,11 +22,11 @@ export function digitRows(lang=timeLang()){
  return rows.map(([key,term,part,question,note],i)=>{
    const reading=readings.find(r=>r.key===key)
    if(!reading.heading.includes(part)||!reading.line.includes(term))throw Error('手足对读与原句不一致')
-   return {reading,term,part,question,note,id:digitIds[i]}
+   return {reading,term,part,question,note,id:digitGroups[pair][i]}
  })
 }
-export function digitLesson(root,select,initial){
- const rows=digitRows()
+export function digitLesson(root,select,initial,pair=2){
+ const rows=digitRows(timeLang(),pair)
  const add=(tag,text)=>{
    const el=document.createElement(tag);el.textContent=text;root.append(el);return el
  }
@@ -26,7 +34,7 @@ export function digitLesson(root,select,initial){
  function render(i){
    at=i
    root.replaceChildren()
-   add('summary',word('读段名 · 同一个大指在哪里？','Read the headings · Which digit?'))
+   add('summary',pair===3?word('读方位 · 内外眼角','Read the corners'):pair===6?word('看图示 · 哪一句只读文字？','Where does the drawing stop?'):word('读段名 · 同一个大指在哪里？','Read the headings · Which digit?'))
    const {reading:r,part,question,note,term}=rows[i]
    for(const [n,item] of rows.entries()){
      const b=add('button',(n+1)+' · '+item.reading.heading+' · '+item.term)
@@ -42,7 +50,7 @@ export function digitLesson(root,select,initial){
    const a=add('a',edition.chapter+' · '+r.heading+word(' · 第 '+r.start+' 字起',' · from character '+r.start)+' ↗')
    a.href=readingLink(r);a.target='_blank';a.rel='noreferrer'
    add('small',word('正文字形依本版整理稿。图上线条和标记供对照，不能从并读推出两经相连。','Text follows this transcription. Lines are illustrative. Comparing passages does not connect channels.'))
-   add('button',word('在人体看这一句','View this passage')).onclick=()=>select(r)
+   add('button',r.kind==='deep'?word('读文字说明','Read text note'):word('在人体看这一句','View this passage')).onclick=()=>select(r)
    add('button',word('对照下一句','Compare next')).onclick=()=>{render((i+1)%rows.length);root.querySelector('h4').scrollIntoView({block:'nearest'})}
  }
  render(at)

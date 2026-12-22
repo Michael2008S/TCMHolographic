@@ -190,7 +190,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
      open.textContent=versePair(pairIds.indexOf(item.pair)).title+(item.plain?word(' · 白话',' · Notes'):'')
      if(item.gloss){
        const n=pairIds.indexOf(item.pair),pos=keysForPair(n).indexOf(item.gloss)
-       const row=n===0?wristGlosses()[pos]:digitRows()[pos]
+       const row=n===0?wristGlosses()[pos]:digitRows(undefined,n)[pos]
        open.textContent+=' · '+(row.part||'')+row.term
      }
      open.onclick=()=>openPair(item)

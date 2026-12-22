@@ -17,3 +17,18 @@ test('同词按段名区分手足并保存原来的出处，错组不覆盖',()=
    }
  }
 })
+
+test('眼角、鼻外与中焦均可定位词解与出处，深部词不增加坐标',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const key of [3,6]){
+   const rows=digitRows(lang,key)
+   assert.deepEqual(rows.map(g=>g.term),key===3?['內眥','銳眥']:['鼻外','中焦'])
+   for(const [gloss,g] of rows.entries()){
+     const hit=findEntries(g.question).matches[0]
+     assert.deepEqual([hit.key,hit.gloss],[key,gloss])
+     const place={pair:pairIds[key],gloss:g.id,plain:false,sources:3}
+     assert.deepEqual(checkedPlaces([place]),[place])
+     assert.throws(()=>checkedPlaces([{...place,pair:pairIds[2]}]))
+     if(g.term==='中焦')assert.equal(g.reading.kind,'deep')
+   }
+ }
+})

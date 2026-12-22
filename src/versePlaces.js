@@ -1,9 +1,9 @@
-import {digitIds} from './verseDigits.js'
+import {digitGroups} from './verseDigits.js'
 import {pairIds} from './verseCatalog.js'
 
 // Stable catalogue keys survive translation, and old records may omit them.
 export const glossIds=['thumb','index','inner','wrist','lieque','pairing','middle']
-export const keysForPair=i=>i===0?glossIds:i===2?digitIds:[]
+export const keysForPair=i=>i===0?glossIds:Object.hasOwn(digitGroups,i)?digitGroups[i]:[]
 export const verseKey='guanluo.library.v1.verses'
 export function checkedPlaces(list){
  const invalid=()=>{throw Error('对读书签无效')}
