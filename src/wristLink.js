@@ -1,0 +1,46 @@
+import {publicAtlas,shareBase} from './shareLink.js'
+import {verseTarget} from './verseLink.js'
+import {word,timeLang} from './timeWords.js'
+
+// Version 1 identifies a fixed editorial stop, never an arbitrary route,
+// question, scene or source supplied by another person.
+const stops=['R03','G78','G29','G31','G30','G83']
+const prefix='#scene/1/wrist/1/'
+const order=reverse=>reverse?[...stops].reverse():stops
+export function wristHash({side,reverse,step}){
+ if(!['R','L'].includes(side)||typeof reverse!=='boolean'||!Number.isInteger(step)||step<0||step>=stops.length)throw Error('无效的腕后文化卡')
+ return prefix+side+'/'+(reverse?'back':'read')+'/'+order(reverse)[step]
+}
+export function parseWrist(hash){
+ if(typeof hash!=='string'||!hash.startsWith(prefix)||hash.length>40)return null
+ const [side,mode,id]=hash.slice(prefix.length).split('/')
+ const reverse=mode==='back',step=order(reverse).indexOf(id)
+ if(step<0||!['R','L'].includes(side))return null
+ const value={kind:'wristLesson',side,reverse,step}
+ return wristHash(value)===hash?value:null
+}
+export function wristMode({receiver:r}={}){
+ if(r?.major!==4)return 'first'
+ return r.minor>=15?'step':r.minor>=13?'group':'first'
+}
+export function wristTarget(place,mode,here=''){
+ const hash=wristHash(place)
+ if(mode==='step')return publicAtlas+hash
+ if(mode==='here'&&shareBase(here)!==publicAtlas)return shareBase(here)+hash
+ if(['first','second','group'].includes(mode))return verseTarget(0,mode)
+ throw Error('未知的腕后接收方式')
+}
+export function wristHint(place,mode,lang=timeLang()){
+ const w=(a,b)=>word(a,b,lang)
+ const label=(place.side==='R'?w('右侧','Right'):w('左侧','Left'))+' · '+
+   (place.reverse?w('反读','Reverse'):w('正读','Forward'))+' · '+
+   w('第 '+(place.step+1)+' 幅','Step '+(place.step+1))+' · '+wristHash(place).split('/').at(-1)
+ const exact=w('4.15 起可在分享面板粘贴本幅编号。','From 4.15, paste the step code into Share.')
+ const follow=place.reverse?w('4.14 可从大肠经到列缺的关系路径反读，选择腕侧和步骤。','In 4.14, follow the path from the Large Intestine channel to LU7, then choose wrist and step.'):
+   w('4.14 请在“两根手指”选择腕侧，再选对应步骤。','In 4.14, choose the wrist in Two fingers, then the step.')
+ const line=mode==='second'?w('次指','index finger'):w('大指','thumb')
+ const note=mode==='step'||mode==='here'?w('支持 4.15 的站点会直接打开这一幅。','A 4.15+ site opens this step directly.'):
+   mode==='group'?w('链接打开两句。4.13 可对读，请用离线卡看本幅。','This link opens both lines in 4.13+. In 4.13, use the offline card for the step.')+follow:
+   w('链接只打开“'+line+'”一句。请同时发送离线卡查看两句和本幅。','The link opens only the '+line+' line. Send the offline card for both lines and this step.')
+ return {label,note:note+' '+exact}
+}

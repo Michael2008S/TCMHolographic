@@ -43,7 +43,12 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      '<small>'+w('按字句选编，可自由换组。两句并读不表示两经相连。白话和图解待复核。','Grouped by wording. Read in any order. Pairing implies no connection between channels. Paraphrases and diagrams await review.')+'</small></section>')
    const host=$('verseShelf'),menu=$('verseSet'),reply=$('verseResult')
    for(let n=0;n<pairCount;n++)menu.add(new Option((n+1)+' / '+pairCount+'　'+versePair(n).title,n))
-   shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true,trial))
+   shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true,trial),
+     trial&&(({side,step,reverse})=>{
+       if(!trial(side,()=>open(0),step,reverse,true))return false
+       wristSide=side
+       return true
+     }))
    menu.value=i
    const origin=Array.from(host.querySelectorAll('.witness'))
    const sourceMask=()=>origin.reduce((mask,el,n)=>el.open?mask|(1<<n):mask,0)

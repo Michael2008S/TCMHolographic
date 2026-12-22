@@ -1,3 +1,4 @@
+import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
 import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
@@ -7,7 +8,7 @@ import {lessonPose} from './motionLesson.js'
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({capture,restore,display,pose,reset,ready}){
  let session
- function start(lesson,returnTo,{step:initial=0,refs=false}={}){
+ function start(lesson,returnTo,{step:initial=0,refs=false,received=false}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
       lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
@@ -80,6 +81,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        $('courseRefs').open=false
        details(s)
        mountWristQuestion($('askWrist'),lesson,i)
+       mountWristCard($('shareWrist'),lesson,i)
        $('coursePage').scrollTop=0
      }
      if(clock){
@@ -115,10 +117,10 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    session={finish}
    room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
-   <section id="coursePage"><h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
+   <section id="coursePage">${received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
    <p id="courseText"></p><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
-   <small id="courseSaved" role="status"></small><details id="courseRefs"></details></section>
+   <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
    <div class="courseLine">${control('coursePrev',t('上一步','Prev'))}

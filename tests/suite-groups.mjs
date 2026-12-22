@@ -1,5 +1,5 @@
 export const groups={
- v415:['wristGuide','coursePlaces','wristQuestion'],
+ v415:['wristGuide','coursePlaces','wristQuestion','wristCard'],
  v4141:['restoreGuard','courseSearch'],
  v414:['groupReview','bridgeLesson','motionLesson','fieldChat','fieldDepth'],
  v413:['verseShare','verseGuide','versePlaces','fieldFinder','cultureFinder'],

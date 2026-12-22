@@ -99,3 +99,11 @@
 #courseReply{white-space:pre-line;line-height:1.65;color:#f3e5b7}
 #courseReply:empty{display:none}
 #reading #readingHand{color:var(--jade);min-height:40px;font-size:14px}
+
+#shareWrist{margin:10px 0;font-size:14px;border-block:1px solid #3e6766;overflow-wrap:anywhere}
+#shareWrist summary{padding:10px 0;color:#f6d59c;cursor:pointer;font-size:16px}
+#shareWrist :is(strong,small),#wristReceived{display:block;color:#b3dad6;font-size:14px;margin-block:6px}
+#shareWrist button{margin:4px 5px 4px 0;max-width:100%}
+#shareWrist input,#shareWrist select{box-sizing:border-box;width:100%;min-width:0;padding:7px 10px;font-size:16px;background:#0d2931;color:#e0eae8;border:1px solid #366364;border-radius:10px;min-height:44px}
+#shareWrist canvas:not([hidden]){display:block;max-width:min(100%,240px);height:auto;margin:12px auto}
+#shareWrist #wristStatus{color:#ffdc93}

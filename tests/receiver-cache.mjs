@@ -9,7 +9,8 @@ export function cacheKey(commit,lock){
  return sha(JSON.stringify([1,commit,process.version,process.platform,process.arch,sha(lock)]))
 }
 export function sampleVersions(versions,published){
- const points=new Set([versions[0][0],versions.at(-1)[0],published,'4.0.0-preview.1','3.8.1-preview.1','4.2.0-preview.1'])
+ const points=new Set([versions[0][0],versions.at(-1)[0],published,'4.0.0-preview.1','3.8.1-preview.1','4.2.0-preview.1',
+   '4.13.0-preview.1','4.14.0-preview.1','4.15.0-preview.1'])
  return versions.filter(([version])=>points.has(version))
 }
 export async function cachedPage({dir,key,version,target,rebuild,disabled=false}){

@@ -1688,7 +1688,7 @@ const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 function openVerses(value,received=false){
-  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step)=>classroom.start(bridgeLesson(side),back,{step}))
+  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received}))
 }
 $('openVerses').onclick=()=>openVerses()
 function resumeCourse(item,fromSaved){
@@ -2010,6 +2010,11 @@ const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:app
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
   readPair:index=>openVerses(index,true),
+  readWrist({side,reverse,step}){
+    if(!classroom.start(bridgeLesson(side,undefined,reverse),null,{step,received:true})){
+      toast(word('请先回首页，再从分享面板粘贴本幅编号。','Return home and paste the step code in Share.'))
+    }
+  },
   compose:(hash,structureOnly)=>creator.open(null,hash,structureOnly),
   series:{
     steps:()=>showcase.paused&&$('turnPanel').hidden&&$('turnLive').getAttribute('aria-pressed')!=='true'?seriesSteps(showcase.snapshot(),layers.extra):[],
