@@ -1,0 +1,50 @@
+import {groups} from './suite-groups.mjs'
+import {execFileSync} from 'node:child_process'
+
+// Always resolve group/test pairs against the checked-in manifest. No user paths.
+export function select(keys=[]){
+ const chosen=new Map()
+ for(const key of keys.length?keys:Object.keys(groups)){
+   const [group,name,...rest]=key.split('/')
+   if(rest.length||!Object.hasOwn(groups,group)||name!==undefined&&!groups[group].includes(name))
+     throw Error('未知测试 '+key)
+   const wanted=new Set([...(chosen.get(group)||[]),...(name?[name]:groups[group])])
+   chosen.set(group,groups[group].filter(n=>wanted.has(n)))
+ }
+ return chosen
+}
+const modules=[
+ [/^(verse|culture|seasonCulture|timeWords|handSources)/,'v413 v412/versePairs v412/handSources v411/seasonCulture v411/timeWords'],
+ [/^(field|groupReview|trial|reviewProgress)/,'v414 v413/fieldFinder v412/fieldJourney v412/fieldFile v412/fieldPlanes v35/fieldKit'],
+ [/^(motionLesson|bridgeLesson|lessonEdits|lessonDuration|studyMotion)/,'v414 v4121 v412/compoundLesson'],
+ [/^(observation|personalMap|revisit|visits)/,'v35 roadmap/personalMap v39/revisit story/visitBackup'],
+ [/^(network|relation|pairedPaths|pathSequence)/,'core/networkLink body/networkPairs v42 v411/pairedPaths site/networkSite'],
+ [/^(pocket|lecture|sceneAnswer|teacher|shotLanguages)/,'roadmap/roadmapAI v414/fieldChat v39 v34 v461'],
+ [/^(welcome|navigation|publicScene|quickstart)/,'core/welcome roadmap/publicScene story/navigation story/quickstart story/firstWalk'],
+ [/^(viewDeck|workArchive|works|viewCreator|viewPlanes)/,'v410 v4101 v48 v412/deckLink v412/deckSheet site/deckSite'],
+ [/^(share|receiver|releaseFamilies)/,'core/sharing v47/receiverPreview v421/defaultReceiver site/pwa']
+]
+export function plan(mode,paths=[]){
+ if(mode==='full')return {mode}
+ let keys=[]
+ if(mode==='core')keys=['core','roadmap']
+ else if(mode==='version')keys=['v4121','v413','v414']
+ else if(mode==='changed'){
+   for(const path of paths){
+     if(/^(docs\/.*\.md|README\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
+     const file=path.match(/^src\/(\w+)\.(js|css)$/)?.[1]
+     const matches=file?modules.filter(([re])=>re.test(file)).flatMap(([,value])=>value.split(' ')):
+       Object.entries(groups).flatMap(([group,names])=>names.filter(n=>path==='tests/'+n+'.mjs').map(n=>group+'/'+n))
+     if(!matches.length)return {mode:'full',reason:path}
+     keys.push(...matches)
+   }
+ }else if(mode!=='quick')throw Error('未知模式 '+mode)
+ select(keys)
+ return {mode,keys:[...new Set(keys)]}
+}
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:16*1024*1024})
+export const untracked=()=>git('ls-files','--others','--exclude-standard','-z').split('\0').filter(Boolean)
+export function changes(base='HEAD'){
+ const rev=git('rev-parse','--verify','--end-of-options',base+'^{commit}').trim()
+ return [...git('diff','--no-renames','--name-only','-z',rev,'--').split('\0').filter(Boolean),...untracked()]
+}

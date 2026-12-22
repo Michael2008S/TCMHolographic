@@ -1,6 +1,6 @@
 // Copy current tracked files into a fresh workspace. Browser tests create
 // screenshots, simulated analytics builds and package fixtures there only.
-import {copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
+import {lstat,copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {join,dirname,resolve} from 'node:path'
 import {recordRun,cleanup} from '../tools/workspace-cleanup.mjs'
@@ -8,12 +8,22 @@ import {officialId} from '../tools/analytics-config.mjs'
 
 import {logged,save,summarize} from './run-log.mjs'
 
+import {changes,plan,untracked} from './test-plan.mjs'
+const [requested='full',flag,base,...rest]=process.argv.slice(2)
+if(flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
+const {mode,keys,reason}=plan(requested,requested==='changed'?changes(base):[])
+const full=mode==='full'
+if(reason)console.log('未映射的改动，执行完整检查',reason)
 const started=Date.now()
 await mkdir('.work',{recursive:true})
-const cwd=await mkdtemp(resolve('.work','validation-'))
+const cwd=await mkdtemp(resolve('.work',full?'validation-':'focus-'))
 console.log('独立测试目录',cwd)
 const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)
+if(requested!=='full')files.push(...untracked().filter(p=>/^(src|tests|tools|docs|data|examples)\//.test(p)))
 for(const file of files){
+ const stat=await lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e})
+ if(!stat)continue
+ if(!stat.isFile())throw Error('仅支持复制普通文件 '+file)
  const dest=join(cwd,file)
  await mkdir(dirname(dest),{recursive:true})
  await copyFile(file,dest)
@@ -36,31 +46,39 @@ const npm=process.env.npm_execpath
 if(!npm)throw Error('请使用 npm run test:full')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
 await run('unit',[npm,'test'])
-await task('check:model')
-await task('theme','--','check')
-await task('pack:check')
-await task('test:catalogs')
-await task('review:engines')
-await task('review:kit')
-await task('acceptance:kit')
-await run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
-const site=await task('build:site')
-if(site){
- await task('check:budget')
- await task('check:receiver')
- await run('work-upgrade',['tests/upgradeWorks.mjs'])
- await run('reading-upgrade',['tests/readingUpgrade.mjs'])
- await run('receivers',['tests/compatVersions.mjs'])
- await run('preview',['tests/preview-suite.mjs'])
- // These two scripts intercept every browser request, including Google.
- // The instrumented builds stay inside the isolated workspace.
- for(const [name,mode] of [
-   ['analytics-browser',{GUANLUO_GA4_ID:'G-TEST123456',GUANLUO_GA4_SITES:'https://atlas.example.org/TCMHolographic/'}],
-   ['analytics-domains',{GUANLUO_GA4_ID:officialId}]
- ]){
-   if(await run(name+'-build',['tools/site.mjs'],mode))await run(name,['tests/'+name+'.mjs'])
+if(!full&&keys.length){
+ console.log('定向检查',keys.join(' '))
+ if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')&&
+    (!keys.some(k=>k.split('/')[0]==='site')||await task('build:site')))
+   await run('preview',['tests/preview-suite.mjs',...keys])
+}
+if(full){
+ await task('check:model')
+ await task('theme','--','check')
+ await task('pack:check')
+ await task('test:catalogs')
+ await task('review:engines')
+ await task('review:kit')
+ await task('acceptance:kit')
+ await run('acceptance-bundle',['tests/acceptanceBundle.mjs'])
+ const site=await task('build:site')
+ if(site){
+  await task('check:budget')
+  await task('check:receiver')
+  await run('work-upgrade',['tests/upgradeWorks.mjs'])
+  await run('reading-upgrade',['tests/readingUpgrade.mjs'])
+  await run('receivers',['tests/compatVersions.mjs'])
+  await run('preview',['tests/preview-suite.mjs'])
+  // These two scripts intercept every browser request, including Google.
+  // The instrumented builds stay inside the isolated workspace.
+  for(const [name,mode] of [
+    ['analytics-browser',{GUANLUO_GA4_ID:'G-TEST123456',GUANLUO_GA4_SITES:'https://atlas.example.org/TCMHolographic/'}],
+    ['analytics-domains',{GUANLUO_GA4_ID:officialId}]
+  ]){
+    if(await run(name+'-build',['tools/site.mjs'],mode))await run(name,['tests/'+name+'.mjs'])
+  }
+  await run('restore-site',['tools/site.mjs'])
  }
- await run('restore-site',['tools/site.mjs'])
 }
 const results=[]
 const checks=join(cwd,'.work/next')
@@ -68,7 +86,7 @@ for(const file of (await readdir(checks).catch(()=>[])).filter(f=>/^check-.*\.js
  const {group,id,version,tests}=JSON.parse(await readFile(join(checks,file),'utf8'))
  results.push({group,id,version,total:tests.length,failed:tests.filter(t=>t.code!==0).map(t=>t.name)})
 }
-const report={mode:'full',ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
+const report={mode,ms:Date.now()-started,jobs,results,success:jobs.every(job=>job.status===0)}
 const summary=summarize(report)
 await save(cwd,'results',report)
 await save(cwd,'summary',summary)
@@ -79,7 +97,7 @@ if(!report.success){
 }
 // Publish the completion record only after all child processes exited.
 // Cleanup diagnostics must not mask or turn a failed test into a pass.
-try{
+if(full)try{
  await recordRun(resolve('.work'),cwd)
  await cleanup(resolve('.work'),{apply:true})
 }catch(e){console.warn('保留回归副本，清理未完成。',e.message)}

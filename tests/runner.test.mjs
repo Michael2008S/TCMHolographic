@@ -10,3 +10,18 @@ test('摘要保留信号中止、分组同名用例和日志位置',()=>{
  assert.equal(summary.failed[0].log,job.log)
  assert.equal(summary.failed[0].signal,job.signal)
 })
+
+import {select,plan} from './test-plan.mjs'
+test('共享脚本保留不同分组和参数，清单拒绝注入',()=>{
+ assert.deepEqual(plan('changed',['tests/sceneMedia.mjs']).keys,['core/sceneMedia','time/sceneMedia'])
+ assert.deepEqual(select(['v414/fieldChat','v414']).get('v414'),select().get('v414'))
+ for(const bad of ['__proto__','body/','core/../film','core/missing'])assert.throws(()=>select([bad]))
+})
+test('增量覆盖相关模块，共享基础设施及未知文件完整回归',()=>{
+ assert.ok(plan('changed',['src/verseGuide.js']).keys.includes('v413'))
+ assert.equal(plan('changed',['src/scene.js']).mode,'full')
+ assert.equal(plan('changed',['tools/build.mjs']).mode,'full')
+ assert.deepEqual(plan('changed',['docs/test-speed.md']).keys,[])
+ assert.equal(select(plan('version').keys).size,3)
+ assert.equal(select(plan('core').keys).size,2)
+})

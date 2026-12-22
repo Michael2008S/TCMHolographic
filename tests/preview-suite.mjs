@@ -7,47 +7,8 @@ import {once} from 'node:events'
 import {buildInfo} from '../tools/build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 
-const groups={
- v414:['groupReview','bridgeLesson','motionLesson','fieldChat','fieldDepth'],
- v413:['verseShare','verseGuide','versePlaces','fieldFinder','cultureFinder'],
- v4121:['retryLesson','draftGuard'],
- v412:['deckLink','deckSheet','plateCatalog','fieldJourney','versePairs','fieldFile','fieldPlanes','studyTabs','handSources','filmLanguages','compoundLesson','cultureQuestions','surfaceShader','boneCompare'],
- v411:['continuousEdits','regionalLayers','cultureHome','field','timeWords','seasonCulture','pairedPaths','cultureLinks'],
- v4101:['pairContinuity','archiveRestore','longTour'],
- v410:['worksJourney'],
- v34:['lectureSide','relationShots','detailShots','topicShots','sourceTrail','flash','flashDefault'],
- v35:['returnHome','observationFlow','observation','ringEdit','observationPrivacy','fieldKit'],
- v36:['fingers','combinedMap','seriesCard','serviceCards','languages','packReview','packUpgrade','desktopRecovery'],
- v48:['ordinaryViews','studyCompare','viewDeck','viewPlanes','trialPanel','courseStudy','localCourses','trialCreator','trialCards'],
- v47:['choiceParity','creatorEvidence','phasePair','pathSequence','receiverPreview'],
- v461:['subjectFollowup','pointCodes','pocketViewport','creatorContrast'],
- v46:['spacedPoints','fieldReview'],
- v45:['spokenMotion','finderPair','relationFocus','pathReview'],
- v441:['bookmarkSide','namedPairs'],
- v44:['neighborCard'],
- v43:['diaphragmPeer'],
- v421:['graphSide','defaultReceiver'],
- v42:['pointLessons','relationPath','relationLanguage','relationCard'],
- v41:['heldLesson','wristShot'],
- v401:['guideSearch','creatorFallback'],
- v40:['lobeFit','surfaceAudit','footStudy','channelLessons','studyLanguages','findDetails','shotLanguages','sceneLanguages','dictationLanguage','creatorClip','creatorLanguages','reviewProgress','starterTasks'],
- v39:['publicQuestions','frameDialogue','frameShots','detailProgress','revisit'],
- v381:['frameShare','framePoster'],
- v38:['wristExtra','handMuscles','muscleGroups','lungLobes','studyBreath','valveCycle','qiDirections','qiComparison','reviewWork','reviewDiff','edition','editionViewer'],
- v37:['shareTarget','lessonLanguage','progressLessons','dataGuide'],
- workbench:['centerBrowser','detailsBrowser','modelQualityBrowser','lungWorkbench','zoomBrowser','release-parts'],
- roadmap:['publicScene','roadmapAI','personalMap','plainReview','flight','creator'],
- core:['labelClearance','sceneMedia','sceneContext','spatial','networkLink','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
- body:['pulseStudy','sideCuts','sideChange','vitals','detailAtlas','networkPairs','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
- story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],
- exhibits:['landPause','visitLand','visitTube','visitHand'],
- time:['day','clockComparison','terms','seasons','life','ink','inkExhibits','sceneMedia'],
- site:['pwa-update','meshDemand','passageDemand','boneDemand','deviceCheck','peerJourney','deckSite','networkSite','timeSite','pwa','site','mobile-site','living','depth','immersive'],
- film:['film']
-}
-const args=process.argv.slice(2)
-const selected=args.length?[...new Set(args)]:Object.keys(groups)
-if(selected.some(k=>!Object.hasOwn(groups,k)))throw Error('请选择 '+Object.keys(groups).join('、'))
+import {select} from './test-plan.mjs'
+const selected=select(process.argv.slice(2))
 const env={...process.env,GUANLUO_MOCK_ONLY:'1'}
 for(const name of Object.keys(env))if(/^(GUANLUO_(?!MOCK_ONLY$)|DEEPSEEK_|THEME_FILE$|PREVIEW_URL$|RELOAD_OFFLINE$|FAST$|NET_ONLY$)/.test(name))delete env[name]
 const {id,version}=buildInfo(await readFile('dist/index.html','utf8'),pkg.version)
@@ -76,7 +37,7 @@ async function siteServer(){
 }
 
 const results=[]
-for(const group of selected){
+for(const [group,names] of selected){
  if(group==='workbench'){
    // Keep operator-created review pages and their drafts untouched.
    for(const [name,args] of [['center',['tools/review-center.mjs']],['lung',['tools/review.mjs','--html']]]){
@@ -88,7 +49,7 @@ for(const group of selected){
  const url=server?'http://127.0.0.1:'+server.address().port+'/':''
  const report={group,id,version,tests:[]}
  try{
-   for(const name of groups[group]){
+   for(const name of names){
      console.log('开始',group,name,id)
      const script=['tests/'+name+'.mjs']
      if(group==='time'&&name==='sceneMedia')script.push('--ink')
