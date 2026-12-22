@@ -14,7 +14,7 @@ export function migrationPanel(dialog,api){
  const control=(id,text)=>'<button id="'+id+'">'+text+'</button>'
  const close=w('回我的收藏','Back to Saved')
  dialog(w('分类迁移与恢复','Move and restore'),'<section id="moveGuide"><p>'+w('先在原设备逐类导出，妥善保管明文文件。换到新设备后选同一类，预览并确认。','Export each category on your old device. Keep plain files private. Select the same category here, preview and confirm.')+
-   '</p><div id="moveKinds" role="group" aria-label="'+w('资料分类','Data categories')+'"></div><h3 id="moveTitle"></h3><p id="moveScope"></p><p id="moveCurrent"></p><div class="links">'+
+   '</p><details id="moveReceipt"><summary></summary><ul></ul></details><div id="moveKinds" role="group" aria-label="'+w('资料分类','Data categories')+'"></div><h3 id="moveTitle"></h3><p id="moveScope"></p><p id="moveCurrent"></p><div class="links">'+
    control('moveSave',w('导出这一类','Export category'))+control('moveLoad',w('选择文件','Choose file'))+
    control('movePrivate',w('进入数据与隐私','Open Data & privacy'))+'<input type="file" id="moveFile" accept=".json,application/json" hidden></div>'+
    '<p id="moveMessage" role="status"></p><div class="links">'+control('moveApply',w('确认导入','Confirm import'))+
@@ -25,6 +25,27 @@ export function migrationPanel(dialog,api){
  const host=$('moveGuide'),modal=$('dialog')
  const file=$('moveFile'),status=$('moveMessage'),apply=$('moveApply'),cancel=$('moveCancel')
  let index,kind,request=0,undo=null,started=false
+ const events=new Map()
+ function record(id,action,message){
+   if(!host.isConnected)return
+   if(id){
+     const item=events.get(id)||{}
+     item[action]=message
+     events.set(id,item)
+   }
+   const box=$('moveReceipt'),list=box.querySelector('ul')
+   const n=key=>[...events.values()].filter(row=>row[key]).length
+   box.querySelector('summary').textContent=w('本次核对 · 请求导出 '+n('sent')+' 类，已导入 '+n('received')+' 类','Session · Exports requested '+n('sent')+' · Imported '+n('received'))
+   list.replaceChildren()
+   for(const [key,name] of categories){
+     const li=document.createElement('li')
+     const row=events.get(key)
+     li.textContent=name+' · '+(row?Object.values(row).filter(Boolean).join(' · '):
+       ['private','field'].includes(key)?w('在独立页面核对','Check separately'):w('未操作','No activity'))
+     list.append(li)
+   }
+ }
+ record()
  const stale=w('本机内容已变。请重新预览。','Local records changed. Preview again.')
  const fail=w('未写入。请核对分类、文件版本、容量及本机权限。','No change. Check the category, version, space and storage permissions.')
  const readable=()=>host.isConnected&&modal.open
@@ -77,6 +98,7 @@ export function migrationPanel(dialog,api){
    try{
      const text=moveExport(kind,localStorage,api.snapshot)
      downloadText('guanluo-'+kind+'.json',text,'application/json')
+     record(kind,'sent',w('已请求导出，需检查文件','Download requested. Check the file.'))
      status.textContent=w('已请求下载，请检查文件。','Download requested. Check your files.')
      counts()
    }catch{status.textContent=fail}
@@ -90,14 +112,17 @@ export function migrationPanel(dialog,api){
    }catch{status.textContent=fail}
  }
  $('moveLoad').onclick=()=>{reset();file.click()}
- cancel.onclick=()=>reset(w('已取消，没有覆盖记录。','Cancelled. Records kept.'))
+ cancel.onclick=()=>{
+   record(kind,'note',w('取消这次预览','Preview cancelled'))
+   reset(w('已取消，没有覆盖记录。','Cancelled. Records kept.'))
+ }
  $('moveUndo').onclick=async()=>{
    if(!undo||kind!=='works')return
    reset()
    const at=request
    try{
      const ok=await applyMove('works',localStorage,undo.next,{next:undo.before},api,()=>readable()&&request===at)
-     if(ok){undo=null;counts();status.textContent=w('已撤回本次作品导入。','Works import undone.')}
+     if(ok){record('works','received','');record('works','note',w('已撤回','Undone'));undo=null;counts();status.textContent=w('已撤回本次作品导入。','Works import undone.')}
    }catch{if(request===at)status.textContent=stale}
  }
  file.onchange=async()=>{
@@ -118,7 +143,7 @@ export function migrationPanel(dialog,api){
      const still=()=>!state||state.matches()
      if(!still())return reset(stale)
      const plan=movePlan(kind,text,before,api.parseBackup)
-     if(plan.empty)return reset(plan.summary)
+     if(plan.empty){record(kind,'note',plan.summary);return reset(plan.summary)}
      counts();status.textContent=plan.summary
      apply.hidden=false
      apply.onclick=async()=>{
@@ -133,6 +158,8 @@ export function migrationPanel(dialog,api){
          const ok=await applyMove(here,localStorage,before,plan,api,()=>active()&&still())
          if(!active())return
          if(!ok)return reset(stale)
+         record(here,'note','')
+         record(here,'received',w('已导入 · ','Imported · ')+plan.summary+(here==='places'?w(' 在本类继续对读或试读。',' Resume from Bookmarks.'):''))
          if(here==='works')undo={before,next:plan.next}
          else api.refresh()
          reset(w('已导入。','Imported. ')+(here==='works'?w('退出向导前可撤回本次导入。','Undo is available until you exit.'):
@@ -141,6 +168,7 @@ export function migrationPanel(dialog,api){
        }catch{if(active()){reset(here==='works'?w('作品变化或存储空间不足，未合并。','Works changed or storage is full. Merge cancelled.'):fail);counts()}}
      }
    }catch(e){
+     if(active())record(here,'note',w('文件未导入，请核对格式、版本和容量','Skipped. Check file, version and size.'))
      if(active())reset(here==='field'?w('文件无效或网格版本不符，不能套用。','Invalid file or mesh mismatch. View kept.'):
        here==='works'&&/96|24/.test(e.message)?w('合并会超出分类上限。先整理本机作品。','Category limit exceeded. Organise local works first.'):fail)
    }

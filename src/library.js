@@ -1,7 +1,8 @@
 import {migrationPanel} from './migrationPanel.js'
 import {placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
 import {courseKey,checkedCourses,readCourses,courseLabel,refreshCourseHome} from './coursePlaces.js'
-import {verseKey,checkedPlaces,readPlaces,refreshVerseHome} from './versePlaces.js'
+import {wristGlosses} from './wristGuide.js'
+import {glossIds,verseKey,checkedPlaces,readPlaces,refreshVerseHome} from './versePlaces.js'
 import {versePair,pairIds} from './verseCatalog.js'
 import {word} from './timeWords.js'
 import {pins,cleanPins,pinKey} from './trail.js'
@@ -186,6 +187,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
      const row=document.createElement('div'),open=document.createElement('button'),remove=document.createElement('button')
      row.className='verseLibrary'
      open.textContent=versePair(pairIds.indexOf(item.pair)).title+(item.plain?word(' · 白话',' · Notes'):'')
+     if(item.gloss)open.textContent+=' · '+wristGlosses()[glossIds.indexOf(item.gloss)].term
      open.onclick=()=>openPair(item)
      remove.textContent=word('移除','Remove')
      remove.setAttribute('aria-label',remove.textContent+' '+open.textContent)

@@ -5,7 +5,7 @@ import {sourceCard} from './readings.js'
 import {word,readingWords} from './timeWords.js'
 import {verseGuide} from './verseGuide.js'
 import {versePair,pairIds,pairCount,todayPair} from './verseCatalog.js'
-import {savePlace,lastPlace,refreshVerseHome} from './versePlaces.js'
+import {glossIds,savePlace,lastPlace,refreshVerseHome} from './versePlaces.js'
 export {pairCount,versePair,pairingFor,todayPair} from './verseCatalog.js'
 export function verseShelf(dialog,reader,date=new Date(),initial,received=false,trial){
  const $=id=>document.getElementById(id)
@@ -86,7 +86,8 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    $('verseToday').onclick=()=>open(today)
    $('verseMark').onclick=async()=>{
      status.setAttribute('aria-busy','true')
-     const place={pair:pairIds[i],plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
+     const term=selectedGloss?.()
+     const place={pair:pairIds[i],...(term!=null?{gloss:glossIds[term]}:{}),plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
      try{
        await withLibraryLock(()=>savePlace(localStorage,place))
        refreshVerseHome()
@@ -132,5 +133,5 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
  const saved=initial||lastPlace()
  const index=pairIds.indexOf(saved?.pair)
  if(index<0)open(today)
- else{wristSide=saved.side;open(index,saved.plain,saved.sources,true,saved.mode)}
+ else{wristSide=saved.side;open(index,saved.plain,saved.sources,true,saved.mode,saved.gloss?glossIds.indexOf(saved.gloss):null)}
 }
