@@ -15,3 +15,10 @@ test('共享队列按顺序放行且可释放',()=>scratch(tmpdir(),'queue-',asy
  await release()
  await (await second)()
 }))
+
+import {shared} from './resources.mjs'
+import {isAbsolute} from 'node:path'
+test('共享资源定位在仓库的公共元数据目录',()=>{
+ assert(isAbsolute(shared()))
+ assert(shared().endsWith('guanluo-tests'))
+})

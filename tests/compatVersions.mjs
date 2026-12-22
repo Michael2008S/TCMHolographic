@@ -26,6 +26,8 @@ import published from '../docs/published-preview.json' with {type:'json'}
 const sample=process.argv[2]==='--sample'
 if(process.argv.length>(sample?3:2))throw Error('仅支持 --sample')
 const lock=await readFile('package-lock.json')
+import {shared} from './resources.mjs'
+const cacheDir=join(shared(),'receiver-cache')
 const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
 const output=resolve('.work/next')
 await mkdir(output,{recursive:true})
@@ -107,7 +109,7 @@ async function rebuild([version,commit,count]){
  }
  await mkdir(join(dir,'dist'),{recursive:true})
  const hit=await cachedPage({
-   dir:join(root,'.work','receiver-cache'),key:cacheKey(commit,lock),version,
+   dir:cacheDir,key:cacheKey(commit,lock),version,
    target:join(dir,'dist/index.html'),disabled:!!process.env.CI||process.env.TEST_NO_CACHE==='1',
    rebuild:()=>execFileSync(process.execPath,['tools/build.mjs'],{cwd:dir,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'})
  })
