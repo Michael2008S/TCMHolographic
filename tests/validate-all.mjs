@@ -64,7 +64,9 @@ async function run(name,args,extra={}){
 const npm=process.env.npm_execpath
 if(!npm)throw Error('请使用 npm run test:full')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
-await run('unit',[npm,'test'])
+if(mode==='frames'){
+ if(await task('build'))await run('keyframes',['tests/film-keyframes.mjs'])
+}else await run('unit',[npm,'test'])
 if(!full&&(compat||sample)&&await task('build'))await run('receivers',['tests/compatVersions.mjs',...(sample?['--sample']:[])])
 if(!full&&keys.length){
  console.log('定向检查',keys.join(' '))

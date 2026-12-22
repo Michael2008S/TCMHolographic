@@ -26,6 +26,7 @@ const modules=[
 ]
 export function plan(mode,paths=[]){
  if(mode==='full')return {mode}
+ if(mode==='frames')return {mode,keys:[]}
  let keys=[]
  if(mode==='core')keys=['core','roadmap']
  else if(mode==='version')keys=['v4121','v413','v414']

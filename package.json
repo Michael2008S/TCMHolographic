@@ -28,6 +28,7 @@
     "clean:preview": "node tools/workspace-cleanup.mjs --preview",
     "clean": "node tools/workspace-cleanup.mjs --apply",
     "test:retry": "node tests/validate-all.mjs retry",
+    "test:frames": "node tests/validate-all.mjs frames",
     "test:quick": "node tests/validate-all.mjs quick",
     "test:changed": "node tests/validate-all.mjs changed",
     "test:core": "node tests/validate-all.mjs core",
