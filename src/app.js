@@ -1741,7 +1741,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss,openPair}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1749,7 +1749,12 @@ setupFinder({
      case 'symbol':return illustrate(key)
      case 'journey':return walks.show(key)
      case 'term':return walks.almanac.term(key)
-     case 'season':return walks.almanac.tour(key)
+     case 'season':{
+       walks.almanac.tour(key)
+       const pair=$('seasonPair')
+       if(openPair&&pair){pair.open=true;pair.querySelector('summary').focus();pair.scrollIntoView({block:'nearest'})}
+       return
+     }
      case 'life':return walks.almanac.life(key)
      case 'field':return openField(dialog,undefined,id=>visual.mapData().geometryFor(id),key)
      case 'verse':return openVerses(gloss==null?key:{index:key,gloss})

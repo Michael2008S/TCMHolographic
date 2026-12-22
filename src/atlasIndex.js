@@ -30,7 +30,7 @@ import {terms} from './solarTerms.js'
 import {hours} from './hours.js'
 import {readings} from './readings.js'
 import {readingWords} from './timeWords.js'
-import {seasonWords} from './seasonCulture.js'
+import {seasonEntries,seasonWords} from './seasonCulture.js'
 import {pairCount,versePair} from './versePairs.js'
 import {themes} from './themes.js'
 
@@ -180,10 +180,13 @@ export function findEntries(raw,section='全部'){
  if(input){
    const anchors=['全部','漫游','知识'].includes(section)?anchorEntries(String(raw)):[]
    if(anchors.length)return {matches:anchors,blocked}
+   const seasons=seasonEntries(String(raw),section)
+   if(seasons.length)return {matches:seasons,blocked}
    const prompt=questionEntries(String(raw),section)
-   if(prompt.length)return {matches:prompt,blocked}
+   if(prompt.length&&prompt[0].also)matches.push(...prompt)
+   else if(prompt.length)return {matches:prompt,blocked}
    const courses=courseEntries(String(raw),section,finderPair,edges)
-   if(courses.length)return {matches:courses,blocked}
+   if(courses.length)return {matches:[...matches,...courses],blocked}
  }
  const pair=input&&finderPair(String(raw),section)
  if(pair)return {matches,blocked,...pair}

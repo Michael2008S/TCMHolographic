@@ -20,6 +20,10 @@ function directory(){
    const entry={kind:'verse',key:0,gloss,title:question,english:glosses[2][gloss].question,detail:'腕后两句 · 词解',enDetail:'Wrist · Word guide',section:'漫游'}
    for(const rows of glosses)add(rows[gloss].question,entry)
    if(gloss===3)for(const q of ['手腕为什么有两条线','肺经为什么画到两指','为什么有两条线','这里为什么分开','为什么一条到拇指一条到食指'])add(q,entry)
+   if(gloss===5||gloss===6){
+     const aliases=gloss===5?['表里','表裏','表裡','interior and exterior']:['中焦','middle jiao']
+     for(const term of aliases)add(term,{...entry,choose:true,also:true})
+   }
    if(gloss===4||gloss===5)add(glosses[2][gloss].term,entry)
  })
  lessons[0].forEach(({question,key,step},i)=>{

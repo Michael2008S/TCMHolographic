@@ -1,3 +1,4 @@
+import {simplifiedCommand} from './chineseScript.js'
 import {publicAtlas} from './shareLink.js'
 import {downloadText} from './storySheet.js'
 import {word,timeLang} from './timeWords.js'
@@ -46,20 +47,23 @@ export function localTermDate(year,index,full=false,lang=timeLang()){
  return new Date(termStart(year,index)).toLocaleDateString('en-GB',{month:'short',day:'numeric',...(full?{year:'numeric'}:{})})
 }
 // Both excerpts are openings in the same chapter. Leave their script intact.
-const contexts=['春三月，此謂發陳。天地俱生，萬物以榮。','冬三月，此謂閉藏。水冰地坼，無擾乎陽。']
+const contexts=['春三月，此謂發陳。天地俱生，萬物以榮。','夏三月，此謂蕃秀。天地氣交，萬物華實。','秋三月，此謂容平。天氣以急，地氣以明。','冬三月，此謂閉藏。水冰地坼，無擾乎陽。']
 export function seasonReading(first=0,lang=timeLang()){
  const w=(cn,en)=>word(cn,en,lang)
  const source=w('《素问·四气调神大论篇第二》','Suwen · Chapter 2')
- const entries=(first===3?[3,0]:[0,3]).map(i=>{
+ const middle=first===1||first===2
+ const entries=[first,3-first].map(i=>{
    const t=seasonWords(i,lang)
-   return {index:i,line:t.line,ref:source+' · '+(i===0?w('春段开头','Spring opening'):w('冬段开头','Winter opening')),
-     quote:contexts[Number(i===3)],
-     gloss:i===0?w('读“发”时，接着找“生”和“荣”，看这一段如何展开春景。','Read 發 with 生 and 榮 in the next sentence. Look for an image of emerging life.'):
+   return {index:i,line:t.line,ref:source+' · '+t.label+w('段开头',' opening'),
+     quote:contexts[i],
+     gloss:i===1?w('读“蕃秀”时，接着看“華實”，把视线从花移向果实。','Read 蕃秀 alongside 華實. Shift your attention from blossom to fruit.'):
+       i===2?w('读“容平”时，找下一句中分别写天与地的两个字“急”和“明”。','Read 容平 with the paired descriptions of sky and earth. Look for 急 and 明.'):
+       i===0?w('读“发”时，接着找“生”和“荣”，看这一段如何展开春景。','Read 發 with 生 and 榮 in the next sentence. Look for an image of emerging life.'):
        w('读“藏”时，接着找“冰”和“坼”，想一想藏在地表之下的景象。','Read 藏 with 冰 and 坼 in the next sentence. Imagine what stays out of sight beneath the ground.'),
      scene:t.plain,task:t.stops[0].prompt,url:publicAtlas+'#scene/1/season/'+i+'/0'}
  })
  const note=w('这是同篇两段。释读和选景待复核。模型任务由编者另选，现代节律资料需另查，不能从古文推出个人作息。','Two passages from one chapter. Readings and imagery await review. Model tasks are separate editorial choices. Modern rhythms need independent sources. These excerpts give no personal schedule.')
- const title=w('春冬对读','Spring and winter')+' · '+entries.map(e=>e.line).join(' / ')
+ const title=(middle?w('夏秋对读','Summer and autumn'):w('春冬对读','Spring and winter'))+' · '+entries.map(e=>e.line).join(' / ')
  const labels=[w('原句','Text'),w('读词','Reading'),w('编者景物','Editorial imagery'),w('另看人体','Model task')]
  const rows=entries.map(e=>[e.ref+' · '+e.line,...[e.quote,e.gloss,e.scene,e.task].map((v,j)=>labels[j]+' · '+v)])
  const text=[title,...entries.map((e,i)=>[...rows[i],seasonSource,e.url].join('\n')),note].join('\n\n')
@@ -119,7 +123,7 @@ export function bindCulture(index,open){
  }
  pair.querySelector('#seasonSave').onclick=()=>{
    const {text}=seasonReading(index)
-   try{downloadText('guanluo-spring-winter.txt',text,'text/plain')}
+   try{downloadText(index===1||index===2?'guanluo-summer-autumn.txt':'guanluo-spring-winter.txt',text,'text/plain')}
    catch{manual(text)}
  }
  pair.querySelector('#seasonCopy').onclick=async()=>{
@@ -127,4 +131,23 @@ export function bindCulture(index,open){
    try{await navigator.clipboard.writeText(text);box.hidden=true;status.textContent=word('两段及链接已复制。','Both excerpts and links copied.')}
    catch{manual(text)}
  }
+}
+
+const normal=s=>simplifiedCommand(s.toLowerCase()).replace(/[謂]/g,'谓').replace(/[\s\p{P}]/gu,'')
+const chapter=['四气调神大论','四气调神大论篇第二','素问四气调神大论','素问四气调神大论篇第二','suwenchapter2','fourseasons']
+export function seasonEntries(raw,section){
+ if(!['全部','漫游'].includes(section)||raw.length>96)return []
+ const q=normal(raw)
+ if(!q)return []
+ const both=['春冬对读','春冬對讀','发陈和闭藏','springandwinter'].includes(q)
+ const summer=['夏秋对读','蕃秀和容平','summerandautumn'].includes(q)
+ const rows=[]
+ for(const [key,quote] of contexts.entries()){
+   const t=seasonWords(key,'zh-CN'),en=seasonWords(key,'en')
+   if(!(summer&&(key===1||key===2))&&!(both&&(key===0||key===3))&&!chapter.includes(q)&&
+      !(q.length>=2&&normal(quote).includes(q))&&q!==normal(en.label+' opening')&&q!==normal(t.line+'是什么意思'))continue
+   rows.push({kind:'season',key,openPair:true,section:'漫游',culture:true,rank:-2,
+     title:t.label+'季 · '+t.line,english:en.label+' · '+t.line,detail:'四气调神大论 · '+quote,enDetail:'Suwen · Chapter 2 · '+quote})
+ }
+ return rows.map(r=>({...r,choose:rows.length>1}))
 }

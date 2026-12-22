@@ -1,3 +1,4 @@
+import {seasonReading,seasonSource,termWords} from './seasonCulture.js'
 import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
 import {anchorEntries} from './courseAnchor.js'
@@ -18,7 +19,7 @@ export function textChoices(query,current){
    ...Object.values(channels).map(r=>({key:r.id,title:r.name}))]
  const anchors=anchorEntries(q,current)
  if(anchors.length)return anchors
- return findEntries(q).matches.filter(e=>['point','reading','course','verse'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
+ return findEntries(q).matches.filter(e=>['point','reading','course','verse','season','term'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
 }
 
 const $=key=>document.getElementById(key)
@@ -63,6 +64,21 @@ export function setupReadingMode(pause,current=()=>null){
    const line=(r,plain)=>{
      add('blockquote',r.line);add('p',plain||r.plain)
      summary.insertAdjacentHTML('beforeend',sourceCard(r))
+   }
+   if(entry.kind==='season'||entry.kind==='term'){
+     let index=key
+     if(entry.kind==='term'){
+       const t=termWords(key)
+       add('h3',t.name+' · '+t.title);add('p',t.prompt)
+       index=t.season
+     }
+     const pair=seasonReading(index)
+     add('h3',pair.title)
+     for(const row of pair.rows)row.forEach((line,i)=>add(i===1?'blockquote':'p',line))
+     add('p',pair.note)
+     const source=add('a',word('核对出处','Check source'))
+     source.href=seasonSource;source.target='_blank';source.rel='noreferrer'
+     return
    }
    if(entry.kind==='reading')return line(readings[key])
    if(entry.kind==='verse'){
@@ -110,7 +126,7 @@ export function setupReadingMode(pause,current=()=>null){
   for(const entry of matches.slice(0,20)){
    const id=entry.route||entry.key
    const button=document.createElement('button')
-   if(['reading','verse','course'].includes(entry.kind)){
+   if(['reading','verse','course','season','term'].includes(entry.kind)){
      const title=entry.culture?resultLabel(entry,timeLang())[0]:entry.title
      button.textContent=title+(entry.anchor?' · '+word(entry.detail,entry.enDetail):entry.side?' · '+entry.side:'')
      button.onclick=()=>{
