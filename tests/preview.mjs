@@ -1,3 +1,4 @@
+import {evidence} from './artifacts.mjs'
 import {openBrowser} from './browser-pool.mjs'
 import {devices} from 'playwright'
 import {mkdir} from 'node:fs/promises'
@@ -5,11 +6,12 @@ import assert from 'node:assert/strict'
 
 export async function preview(run,{phone=true,init,setup,url=process.env.PREVIEW_URL,viewport,offline=!url}={}){
  await mkdir('.work/next',{recursive:true})
+ const files=evidence()
  const browser=await openBrowser(process.env.GUANLUO_GROUP_BROWSER)
  try{
    return await exercise(browser)
  }finally{
-   await browser.close()
+   try{await files.finish()}finally{await browser.close()}
  }
  async function exercise(browser){
    const context=await browser.newContext({...(phone?devices[process.env.DEVICE||'iPhone 13']:{viewport:{width:1440,height:900}}),...(viewport?{viewport}:{}),deviceScaleFactor:1,offline})
@@ -23,7 +25,7 @@ export async function preview(run,{phone=true,init,setup,url=process.env.PREVIEW
      else await p.click(s)
      if(s==='#workSave'||s==='#workDiscard')await p.waitForSelector('#creatorPage[aria-busy]',{state:'detached'})
    },wait=ms=>p.waitForTimeout(ms)
-   const shot=name=>p.screenshot({path:'.work/next/'+name+'.png'})
+   const shot=async name=>files.submit('.work/next/'+name+'.png',await p.screenshot())
    try{
      // These previews exercise offline behavior, including against a local URL.
      if(url&&new URL(url).hostname==='127.0.0.1'){

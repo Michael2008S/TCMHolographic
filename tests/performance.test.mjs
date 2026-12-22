@@ -87,3 +87,16 @@ test('安装图标与发布脚本覆盖安装、更新和两类站点，未知�
  for(const name of ['meshData','learning','valveCycle'])assert(plan('changed',['src/'+name+'.js']).keys.length>1)
  assert.equal(plan('changed',['tools/build.mjs']).mode,'full')
 })
+
+import {evidence} from './artifacts.mjs'
+import {readFile} from 'node:fs/promises'
+test('重复截图可独立编辑，异步写盘错误不得漏报',()=>scratch(tmpdir(),'shots-',async dir=>{
+ const a=join(dir,'a'),b=join(dir,'b'),q=evidence(),bytes=Buffer.from('test')
+ assert.equal(await q.submit(a,bytes),bytes)
+ await q.submit(b,bytes)
+ await q.finish()
+ await writeFile(a,'changed')
+ assert.deepEqual(await readFile(b),bytes)
+ await q.submit(dir,bytes)
+ await assert.rejects(q.finish())
+}))
