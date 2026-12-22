@@ -100,3 +100,13 @@ test('清单核对拒绝缺项、重复、失败、混合构建和跳过的单�
  assert.deepEqual(unitNames('✔ 案例 (0.23ms)\nℹ tests 1'),['案例'])
  assert.throws(()=>unitNames('﹣ 跳过\nℹ tests 1'))
 })
+
+import {entryPoints} from './test-plan.mjs'
+test('只有入口内的独立分发改动可定向回归，主程序其余改动仍执行全部',()=>{
+ const initial="import {word} from './timeWords.js'\nsetupFinder({open:old})\nmodelPanel(dialog,chat)\nconst favorites=library(previous)\nsetupDaily({})"
+ const current=initial.replace('old','new').replace('previous','next')
+ assert.deepEqual(entryPoints(initial,current),['src/finder.js','src/library.js'])
+ assert.deepEqual(entryPoints(initial,current+'\nother()'),['src/app.js'])
+ assert.equal(plan('changed',entryPoints(initial,current+'\nother()')).mode,'full')
+ assert.deepEqual(entryPoints(initial,current.replace('setupFinder','renamed')),['src/app.js'])
+})

@@ -69,9 +69,36 @@ export function versionOnly(previous,current){
  if(a.packages?.[''])a.packages[''].version=b.version
  return JSON.stringify(a)===JSON.stringify(b)
 }
+// Resolve only changes wholly inside existing entry-point registrations.
+// The rest of app.js (including the renderer and scene restoration) remains
+// a shared dependency and still falls back to the full run.
+export function entryPoints(before,after){
+ const modules=[]
+ const sections=[
+   ['finder','setupFinder({','modelPanel(dialog,chat)'],
+   ['versePairs','function openVerses(','const observation=setupObservation('],
+   ['library','const favorites=library(','setupDaily({'],
+   ['sharing','const sharing=setupSharing({','  series:{']
+ ]
+ const imports=/^import \{[^{}\n]+\} from '\.\/(?:timeWords|coursePlaces|courseRoom|wristCard|migration)\.js'\n/gm
+ let left=before.replace(imports,''),right=after.replace(imports,'')
+ for(const [name,start,end] of sections){
+   const slice=s=>{
+     const a=s.indexOf(start),b=s.indexOf(end,a+start.length)
+     if(a<0||b<0||a!==s.lastIndexOf(start))return
+     return s.slice(a,b)
+   }
+   const a=slice(left),b=slice(right)
+   if(!a||!b||a===b)continue
+   modules.push('src/'+name+'.js')
+   left=left.replace(a,'');right=right.replace(b,'')
+ }
+ return modules.length&&left===right?modules:['src/app.js']
+}
 export function changes(base='HEAD'){
  const rev=git('rev-parse','--verify','--end-of-options',base+'^{commit}').trim()
- return [...git('diff','--no-renames','--name-only','-z',rev,'--').split('\0').filter(Boolean),...untracked()].map(path=>{
+ return [...git('diff','--no-renames','--name-only','-z',rev,'--').split('\0').filter(Boolean),...untracked()].flatMap(path=>{
+   if(path==='src/app.js')return entryPoints(git('show',rev+':'+path),readFileSync(path,'utf8'))
    // A version bump must check real receiver builds. Any script, dependency
    // or other change to either manifest still triggers the full run.
    if(path==='package.json'||path==='package-lock.json'){

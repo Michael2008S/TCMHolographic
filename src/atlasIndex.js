@@ -1,3 +1,4 @@
+import {courseEntries,wristTerms,fingerTerms} from './courseSearch.js'
 import {fieldEntries} from './fieldFinder.js'
 import {regionalLayers,segments} from './segments.js'
 import {bodyAlias} from './bodyAlias.js'
@@ -16,7 +17,7 @@ import {studyPieces} from './detailAtlas.js'
 import {channels} from './routes.js'
 import {catalog,systems} from './structures.js'
 import {limbFor} from './limbs.js'
-import {nodes} from './graph.js'
+import {nodes,edges} from './graph.js'
 import {normalize,parseQuery} from './knowledge.js'
 import {regions,stories} from './explore.js'
 import {destinations} from './help.js'
@@ -42,7 +43,7 @@ const synonyms={
  inside:'内部漫游 血管漫游 气道漫游',land:'山水 内景图',illustrate:'阴阳 气血 五行 生克',trail:'收藏 足迹 进度',
  life:'成长 人生 人生阶段科普 年龄 一生',seasons:'春夏秋冬 四时 四季场景',terms:'节气 24节气 节气表 太阳黄经',classic:'灵枢 原文 白话 黄帝内经 古籍',clock:'子午流注 时辰表 昼夜节律 生物钟',lab:'病机 对比 病机模拟',collection:'专题片 分镜演示'
 }
-const chars={經:'经',脈:'脉',陰:'阴',陽:'阳',氣:'气',腎:'肾',膽:'胆',臟:'脏',絡:'络',圖:'图',魚:'鱼',際:'际',內:'内',黃:'黄',靈:'灵',樞:'枢',醫:'医',藥:'药',門:'门',頭:'头',風:'风',關:'关',時:'时',肅:'肃',藍:'蓝',劑:'剂',湯:'汤',髒:'脏',雙:'双',頸:'颈',腸:'肠',後:'后',兩:'两',間:'间',腳:'脚',側:'侧',虛:'虚',鬱:'郁',裏:'里',問:'问',頂:'顶',會:'会'}
+const chars={經:'经',脈:'脉',陰:'阴',陽:'阳',氣:'气',腎:'肾',膽:'胆',臟:'脏',絡:'络',圖:'图',魚:'鱼',際:'际',內:'内',黃:'黄',靈:'灵',樞:'枢',醫:'医',藥:'药',門:'门',頭:'头',風:'风',關:'关',時:'时',肅:'肃',藍:'蓝',劑:'剂',湯:'汤',髒:'脏',雙:'双',頸:'颈',腸:'肠',後:'后',兩:'两',間:'间',腳:'脚',側:'侧',虛:'虚',鬱:'郁',裏:'里',問:'问',請:'请',頂:'顶',會:'会'}
 const clean=raw=>normalize(raw).replace(/./gu,c=>chars[c]||c)
 // Match transcription, common punctuation and simplified input without
 // changing a single displayed character in the excerpt.
@@ -81,14 +82,14 @@ stops.forEach(([name,quote],i)=>add('漫游',name,'内经图 · '+chapter(i+1),'
 for(const r of readings){
  const words=readingWords(r,'en')
  add('漫游',r.line,'灵枢 · '+channels[r.id].name,'reading',r.index,
-   [r.heading,r.plain,words.plain,r.hint,'灵枢'+channels[r.id].name.slice(3),'灵枢'+r.line],
+   [r.heading,r.plain,words.plain,r.hint,...(fingerTerms[r.key]||[]),'灵枢'+channels[r.id].name.slice(3),'灵枢'+r.line],
    {culture:true,english:r.line,enDetail:'Lingshu · '+channelName(r.id,'en')})
 }
 for(let i=0;i<pairCount;i++){
  const pair=versePair(i,'zh-CN'),en=versePair(i,'en')
  const marks=pair.lines.map(l=>l.mark)
  add('漫游',pair.title,'原典对读 · '+marks.join(' / '),'verse',i,
-   ['原典对读','灵枢对读',pair.question,en.title,en.question,'Lingshu',...pair.lines.map(l=>l.reading.line),marks.join('和')],
+   ['原典对读','灵枢对读',pair.question,en.title,en.question,'Lingshu',...(i===0?wristTerms:[]),...pair.lines.map(l=>l.reading.line),marks.join('和')],
    {culture:true,english:en.title,enDetail:'Read together · '+marks.join(' / ')})
 }
 stages.forEach((s,i)=>add('漫游',s.stage,'人生阶段 · '+s.topic,'life',i,[s.question,s.topic,...s.aliases]))
@@ -165,7 +166,7 @@ for(const key of regionalLayers)for(const [index,part] of segments(key).entries(
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
  raw=bodyAlias(raw,true)
- const input=clean(pointCodeQuery(String(raw).slice(0,80)))
+ const input=clean(pointCodeQuery(String(raw).slice(0,96)))
  const blocked=['safety','distribution'].includes(parseQuery(input).key)
  const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边|邊)?的?/,'$1')
  const q=sided.replace(/^(?:左|右)/,'')
@@ -174,6 +175,10 @@ export function findEntries(raw,section='全部'){
  const side=/^(左|右)/.exec(sided)?.[1]
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
+ if(input){
+   const courses=courseEntries(String(raw),section,finderPair,edges)
+   if(courses.length)return {matches:courses,blocked}
+ }
  const pair=input&&finderPair(String(raw),section)
  if(pair)return {matches,blocked,...pair}
  if(input)matches.push(...guideEntries(sided,section))

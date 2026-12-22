@@ -23,6 +23,7 @@ export const channelName=(id,lang)=>lang==='en'?channelNames[id]+(channels[id].m
 export const regionNames={face:'Head and face',chest:'Chest',abdomen:'Abdomen',hand:'Hand',foot:'Foot'}
 export const searchNames={
  全部:'All',人体:'Anatomy',经脉:'Channels',穴位:'Points',漫游:'Tours',方药:'Formulas & herbs',知识:'Topics',
+ '离线可用 · 搜索词不保存':'Offline · Searches are never saved','↑ ↓ 选择　回车打开':'↑ ↓ Select · Enter to open',
  搜索图谱:'Search the atlas',关闭:'Close',关闭搜索:'Close search',清空搜索:'Clear search',筛选内容:'Filter',搜索结果:'Results',
  '部位、编号或两项，如 LU7 LU8':'Part or pair, e.g. LU7 LU8',
  '请核对两个不同的名称和位置。':'Check two distinct names and their sides.',

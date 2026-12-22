@@ -1,3 +1,4 @@
+import {courseTitle} from './courseSearch.js'
 import {word,timeLang} from './timeWords.js'
 import {edges} from './graph.js'
 import {readingPath} from './relationPath.js'
@@ -19,8 +20,7 @@ export function bridgeLesson(side='L',lang=timeLang(),reverse=false){
  const path=readingPath(reverse?'LI':'LU7',reverse?'LU7':'LI')
  if(!isWristPath(path)||!['L','R'].includes(side))return
  const w=(cn,en)=>word(cn,en,lang)
- const title=reverse?w('从大肠经回看腕后，箭头会反过来吗？','From the Large Intestine channel to the wrist. Do the arrows reverse?'):
-   w('从腕后读到大肠经，线和箭头各说什么？','From the wrist to the Large Intestine channel. What do the arrows mean?')
+ const title=courseTitle(reverse?'reverse':'forward',lang)
  const limit=w('编者选读。读图顺序不等于原文顺序。人体只供辨认位置，图中没有从穴位直通脏器的管道。讲稿与位置待复核。','Editorial sequence, independent of textual order. Anatomy is for orientation. The diagram shows no duct from a point to an organ. Text and positions await review.')
  const pair=versePair(0,lang),hand=side==='R'?w('右侧','Right'):w('左侧','Left')
  const reading=pair.lines.map(({reading})=>reading)
