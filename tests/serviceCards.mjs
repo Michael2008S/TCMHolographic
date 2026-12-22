@@ -26,6 +26,16 @@ try{
    await tap('#playPlan')
    await tap('#projectNext')
    await tap('#shareScene')
+   // scene.fly uses a 500 ms camera tween. Capture only after the renderer
+   // has drawn the end pose, including when the sharing dialog opens early.
+   await p.evaluate(()=>new Promise(done=>{
+     const end=performance.now()+500
+     function frame(now){
+       if(now<end)requestAnimationFrame(frame)
+       else requestAnimationFrame(()=>done())
+     }
+     requestAnimationFrame(frame)
+   }))
    await tap('#makeBook')
    const frame=p.frameLocator('#bookView')
    await p.locator('#bookView').waitFor()
