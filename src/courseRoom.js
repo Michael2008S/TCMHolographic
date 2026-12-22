@@ -1,3 +1,4 @@
+import {courseSpace} from './courseSpace.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
@@ -67,6 +68,16 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
      }
      for(const model of s.models)add('small',model)
      add('small',s.reviews.map(([,key])=>key).join(' · '))
+     const space=courseSpace(lesson,s)
+     if(space){
+       const panel=add('details','')
+       panel.id='courseSpace'
+       for(const [tag,text] of [['summary',space.title],['p',space.intro],...space.groups.map(([why,ids])=>['small',why+' · '+ids.join(' / ')])]){
+         const row=document.createElement(tag)
+         row.textContent=text
+         panel.append(row)
+       }
+     }
    }
    function locate(value){
      if(position!==value)$('courseSaved').textContent=''
