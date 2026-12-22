@@ -127,6 +127,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    }
    for(const b of host.querySelectorAll('[data-onbody]'))b.onclick=()=>openLine(lines[+b.dataset.onbody].reading)
  }
+ if(initial?.index===0&&Number.isInteger(initial.gloss))return open(0,false,0,false,'text',initial.gloss)
  if(Number.isInteger(initial)&&pairIds[initial])return open(initial)
  const saved=initial||lastPlace()
  const index=pairIds.indexOf(saved?.pair)

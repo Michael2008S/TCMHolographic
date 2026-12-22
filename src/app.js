@@ -1741,7 +1741,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1752,10 +1752,10 @@ setupFinder({
      case 'season':return walks.almanac.tour(key)
      case 'life':return walks.almanac.life(key)
      case 'field':return openField(dialog,undefined,id=>visual.mapData().geometryFor(id),key)
-     case 'verse':return openVerses(key)
+     case 'verse':return openVerses(gloss==null?key:{index:key,gloss})
      case 'course':{
        const trial=key==='wrist-bridge'?bridgeLesson(side,undefined,reverse):motionLesson(key)
-       if(!classroom.start(trial))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+       if(!classroom.start(trial,null,{step,look}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
        return
      }
      case 'hand':return preview.open()

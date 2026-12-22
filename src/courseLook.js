@@ -44,6 +44,9 @@ const prompts={
     '食指','Index finger','拇指','Thumb','从 LI1 回看两句，看哪一句提到次指。','Move from LI1 back to the two lines and find 次指.']
  ]
 }
+export function lookTitles(lang){
+ return Object.entries(prompts).flatMap(([key,rows])=>rows.map(([, ,cn,en],step)=>({key,step,question:word(cn,en,lang)})))
+}
 export function courseLook(lesson,i){
  const {id,steps,reverse,lang}=lesson
  const index=n=>reverse?steps.length-1-n:n
