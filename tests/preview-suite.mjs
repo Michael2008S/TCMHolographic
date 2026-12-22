@@ -54,7 +54,13 @@ async function execute(group,names,cwd){
  }
  const server=group==='site'?await siteServer():null
  const url=server?'http://127.0.0.1:'+server.address().port+'/':''
- const pool=await groupBrowser(group)
+ // Playwright's Download.path() is local-launch only, even over loopback.
+ const local=new Set()
+ for(const name of names){
+   const source=await readFile('tests/'+name+'.mjs','utf8')
+   if(/\.path\s*\(/.test(source))local.add(name)
+ }
+ const pool=local.size===names.length?null:await groupBrowser(group)
  const childEnv={...env,...(group==='workbench'?{GUANLUO_TEST_PAGES:'1'}:{}),
    ...(pool?{GUANLUO_GROUP_BROWSER:pool.wsEndpoint()}:{})}
  const report={group,id,version,tests:[]}
@@ -64,7 +70,7 @@ async function execute(group,names,cwd){
      const script=['tests/'+name+'.mjs']
      if(group==='time'&&name==='sceneMedia')script.push('--ink')
      if(server&&!['pwa','peerJourney'].includes(name))script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
-     const job=await logged('.work','preview-'+group+'-'+name,script,childEnv,{cwd,timeout:name==='film'?2400000:480000})
+     const job=await logged('.work','preview-'+group+'-'+name,script,local.has(name)?{...childEnv,GUANLUO_GROUP_BROWSER:''}:childEnv,{cwd,timeout:name==='film'?2400000:480000})
      const {status:code,signal,ms,log}=job
      const item={name,code,signal,ms,log:'.work/'+log}
      if(code!==0)console.error('用例日志',item.log)
