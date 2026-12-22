@@ -4,6 +4,8 @@ import {facetValues} from './group-dependencies.mjs'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {pairIds,versePair} from '../src/verseCatalog.js'
+import {digitRows} from '../src/verseDigits.js'
+import {courseSpace} from '../src/courseSpace.js'
 import {courseLook} from '../src/courseLook.js'
 import {wristAnswers} from '../src/wristQuestion.js'
 import {wristGlosses} from '../src/wristGuide.js'
@@ -86,6 +88,12 @@ function readingGroup(pairId,i){
  const keys=lines.flatMap(r=>['reading/'+r.key,...(r.kind==='deep'?[]:['route/'+r.id])])
  const gloss=i===0?wristGlosses('zh-CN'):[]
  const citations=excerpts(pair)
+ if(i===2){
+   const extra=excerpts({lines:digitRows('zh-CN').slice(2)})
+   citations.quote.push(...extra.quote)
+   citations.source.push(...extra.source)
+   keys.push('reading/LU-surface')
+ }
  if(gloss.length){
    keys.push('reading/LU-deep','graph/G78','graph/G31')
    const deep=gloss.find(g=>g.reading?.kind==='deep')
@@ -98,12 +106,13 @@ function readingGroup(pairId,i){
    channels[r.id].name+' · '+(r.span||[r.point]).map(n=>channels[r.id].points[n].id).join(' → ')])
  for(const g of gloss)model.push([g.term,g.reading?.kind==='deep'?'纯文字。没有模型坐标。':g.reading?.key||'试读 · 第 '+(g.step+1)+' 幅'])
  return make({id:'413-'+tasks[pairId],kind:'verse',title:pair.title,entry:'读原文 → '+pair.title,hash:verseHash(i),
-   keys,...citations,model,paths:surface.concat(lines.some(r=>r.id==='LU'&&r.kind!=='deep')?lung:[]),licenses:['体表网格'],
+   keys,...citations,model,paths:surface.concat(i===2?lung.filter(p=>p!=='src/wristBranch.js'):lines.some(r=>r.id==='LU'&&r.kind!=='deep')?lung:[]),licenses:['体表网格'],
    script:lang=>{
      const v=versePair(i,lang),info=verseGuide(i,lang)
      return [['题目',v.title+' · '+v.question],...v.lines.flatMap(({reading:r,name,plain,mark})=>[
        [name+' · '+mark,plain],[r.key,readingWords(r,lang).hint]
      ]),['对读提示',info.words],['图解说明',info.drawing],['题目指向',v.lines[v.answer].reading.key],
+        ...(i===2?digitRows(lang).map(g=>[g.id,[g.reading.heading,g.question,g.note].join(' ｜ ')]):[]),
         ...(gloss.length?wristGlosses(lang).map(g=>[g.term,[g.question,g.note,g.view].join(' ｜ ')]):[])]
    }})
 }
@@ -144,6 +153,10 @@ function lessonGroup(id){
    script:lang=>{
      const l=course(lang)
      return [['题目',l.title],['边界',l.limit],...(bridge?[['反向题目',course(lang,'R',true).title],['右侧标注',course(lang,'R').steps.map(s=>s.part).join(' ｜ ')]]:[]),
+       ...(bridge?[l,course(lang,'R')]:[l]).flatMap(value=>{
+         const space=courseSpace(value,value.steps[0])
+         return space?[[space.title,space.intro],...space.groups.map(([why,ids])=>[ids.join(' / '),why])]:[]
+       }),
        ...(bridge?[l,course(lang,'R',true)].flatMap(v=>v.steps.flatMap((s,i)=>wristAnswers(v,i).map(q=>[(v.reverse?'反读':'正读')+' · '+q.label,q.answer]))):[]),
        ...l.steps.map((s,i)=>{
          const q=courseLook(l,i)

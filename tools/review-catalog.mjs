@@ -43,7 +43,7 @@ import {sleepShots} from '../src/sleepCourse.js'
 import {hourWords,readingWords,scienceWords,hourSource} from '../src/timeWords.js'
 import {circadian} from '../src/circadian.js'
 import {terms,calendarSource,positionSource} from '../src/solarTerms.js'
-import {seasonSource,seasonWords,termWords} from '../src/seasonCulture.js'
+import {seasonSource,seasonWords,seasonReading,termWords} from '../src/seasonCulture.js'
 import {tours} from '../src/seasonTours.js'
 import {stages} from '../src/lifeStages.js'
 import {lessons} from '../src/cases.js'
@@ -186,7 +186,10 @@ export function reviewCatalog(record,digest){
    [...t.stops.map(s=>[s.label,s.prompt+'　'+s.ids.join('、')]),...['zh-CN','zh-Hant','en'].flatMap(lang=>{
      const row=seasonWords(t.season,lang)
      const scene=step=>({kind:'anatomy',topic:{kind:'season',index:t.season,step}})
-     return [[lang+' · '+row.line,row.plain+' '+row.question],...row.stops.map(stop=>[lang+' · '+stop.label,stop.prompt]),
+     const pair=seasonReading(t.season,lang)
+     const context=pair.entries.find(e=>e.index===t.season)
+     return [...(context?[[context.ref,context.quote],[lang+' · 读词',context.gloss],[lang+' · 说明',pair.note]]:[]),
+       [lang+' · '+row.line,row.plain+' '+row.question],...row.stops.map(stop=>[lang+' · '+stop.label,stop.prompt]),
        ...questionDetails(scene(0),['season','source','peer'],lang),
        ...row.stops.flatMap((_,i)=>questionDetails(scene(i),['picture'],lang,' '+(i+1)))]
    })])
