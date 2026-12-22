@@ -25,3 +25,13 @@ test('增量覆盖相关模块，共享基础设施及未知文件完整回归',
  assert.equal(select(plan('version').keys).size,3)
  assert.equal(select(plan('core').keys).size,2)
 })
+
+import {retryPlan} from './test-plan.mjs'
+test('复测拒绝过期成功、错误分组及不完整失败定位',()=>{
+ const r={success:false,jobs:[{name:'preview',status:1}],results:[{group:'body',failed:['day']}]}
+ assert.deepEqual(retryPlan(r).keys,['body/day'])
+ assert.throws(()=>retryPlan({...r,success:true}))
+ assert.throws(()=>retryPlan({...r,results:[{group:'body',failed:['../../a']}]}))
+ assert.equal(retryPlan({...r,results:[]}).mode,'full')
+ assert.ok(retryPlan({...r,jobs:[{name:'receivers',status:null}],results:[]}).compat)
+})

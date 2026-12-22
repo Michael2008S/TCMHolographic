@@ -8,10 +8,24 @@ import {officialId} from '../tools/analytics-config.mjs'
 
 import {logged,save,summarize} from './run-log.mjs'
 
-import {changes,plan,untracked} from './test-plan.mjs'
+import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
 const [requested='full',flag,base,...rest]=process.argv.slice(2)
-if(flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
-const {mode,keys,reason}=plan(requested,requested==='changed'?changes(base):[])
+async function previous(name){
+ if(name&&!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(name))throw Error('无效记录名')
+ const runs=[]
+ for(const d of await readdir('.work',{withFileTypes:true})){
+   if(!d.isDirectory()||!/^(validation|focus)-[a-zA-Z0-9]{6}$/.test(d.name)||name&&d.name!==name)continue
+   const file=join('.work',d.name,'results.json')
+   const stat=await lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e})
+   if(stat?.isFile())runs.push({file,time:stat.mtimeMs})
+ }
+ const latest=runs.sort((a,b)=>b.time-a.time)[0]
+ if(!latest)throw Error('找不到已完成的测试记录')
+ console.log('复测依据',latest.file)
+ return retryPlan(JSON.parse(await readFile(latest.file,'utf8')))
+}
+if(requested==='retry'?(base!==undefined):flag!==undefined&&(requested!=='changed'||flag!=='--base'||!base||rest.length))throw Error('用法 test:changed -- --base <commit>')
+const {mode,keys,reason,compat}=requested==='retry'?await previous(flag):plan(requested,requested==='changed'?changes(base):[])
 const full=mode==='full'
 if(reason)console.log('未映射的改动，执行完整检查',reason)
 const started=Date.now()
@@ -46,6 +60,7 @@ const npm=process.env.npm_execpath
 if(!npm)throw Error('请使用 npm run test:full')
 const task=(name,...args)=>run(name,[npm,'run',name,...args])
 await run('unit',[npm,'test'])
+if(!full&&compat&&await task('build'))await run('receivers',['tests/compatVersions.mjs'])
 if(!full&&keys.length){
  console.log('定向检查',keys.join(' '))
  if(await task('review:engines')&&await task('review:kit')&&await task('acceptance:kit')&&

@@ -48,3 +48,13 @@ export function changes(base='HEAD'){
  const rev=git('rev-parse','--verify','--end-of-options',base+'^{commit}').trim()
  return [...git('diff','--no-renames','--name-only','-z',rev,'--').split('\0').filter(Boolean),...untracked()]
 }
+
+export function retryPlan({jobs,results,success}){
+ const failed=jobs.filter(j=>j.status!==0).map(j=>j.name)
+ if(success!==false||!failed.length)throw Error('所选记录没有失败任务')
+ const keys=results.flatMap(r=>r.failed.map(name=>r.group+'/'+name))
+ if(failed.some(name=>!['preview','unit','receivers'].includes(name))||
+    (failed.includes('preview')&&!keys.length))return {mode:'full',reason:'上游失败或缺少用例索引'}
+ select(keys)
+ return {mode:'retry',keys,compat:failed.includes('receivers')}
+}
