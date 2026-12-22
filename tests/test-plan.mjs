@@ -29,7 +29,7 @@ const modules=[
  [/^scene$/,'core/sceneMedia core/sceneContext core/spatial v38/studyBreath v38/valveCycle v414/motionLesson'],
  [/^readings$/,'body/readings v412/versePairs v413/verseGuide v413/versePlaces site/peerJourney'],
  [/^lobeViewer$/,'v38/lungLobes v40/lobeFit v414/motionLesson'],
- [/^(library|learning|coursePlaces)/,'v4141/restoreGuard v413/versePlaces story/visitBackup story/daily core/explore v441/bookmarkSide'],
+ [/^(library|libraryPositions|learning|coursePlaces)/,'v4141/restoreGuard v413/versePlaces story/visitBackup story/daily core/explore v441/bookmarkSide'],
  [/^(atlasIndex|atlasNames|finder|courseSearch)/,'core/finder v45/finderPair v413/cultureFinder v413/fieldFinder v401/guideSearch v40/findDetails'],
  [/^(course|wristGuide|wristCard|wristLink|wristQuestion)/,'v414/bridgeLesson v414/motionLesson v413/verseGuide v413/versePlaces v413/verseShare'],
  [/^(migration)/,'v410/worksJourney v4101/archiveRestore v412/fieldFile v35/observationPrivacy story/visitBackup'],

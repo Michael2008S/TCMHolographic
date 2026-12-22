@@ -1,5 +1,6 @@
 import {migrationPanel} from './migrationPanel.js'
 import {placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
+import {positionsKey,readPositions,checkedPositions,positionLabel,positionsNote} from './libraryPositions.js'
 import {courseKey,checkedCourses,readCourses,courseLabel,refreshCourseHome} from './coursePlaces.js'
 import {wristGlosses} from './wristGuide.js'
 import {digitRows} from './verseDigits.js'
@@ -23,7 +24,7 @@ const valid=id=>typeof id==='string'&&ids.includes(id)
 
 // The undo source is itself mutable. A count or timestamp would miss edits
 // that keep the number of bookmarks unchanged.
-const covered=new Set([undo,last,pinKey,storageKey,pathKey,verseKey,courseKey,records,choice,...ids.map(key)])
+const covered=new Set([undo,last,pinKey,storageKey,pathKey,verseKey,courseKey,positionsKey,records,choice,...ids.map(key)])
 export function backupStamp(store){
  const bytes=[...covered].map(k=>[k,store.getItem(k)])
  return {undo:bytes[0][1],matches:()=>bytes.every(([k,v])=>store.getItem(k)===v)}
@@ -39,6 +40,7 @@ export function parseBackup(value){
  }
  return {format,edition,stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[]),
    ...(Object.hasOwn(value,'networkPaths')?{networkPaths:cleanPaths(value.networkPaths)}:{}),
+   ...(Object.hasOwn(value,'positions')?{positions:checkedPositions(value.positions)}:{}),
    ...(Object.hasOwn(value,'verses')?{verses:checkedPlaces(value.verses)}:{}),
    ...(Object.hasOwn(value,'coursePlaces')?{coursePlaces:checkedCourses(value.coursePlaces)}:{}),
    ...(Object.hasOwn(value,'visits')?{visits:cleanVisits(value.visits)}:{})}
@@ -46,7 +48,7 @@ export function parseBackup(value){
 export function bookmarkSummary(data,lang){
  const w=(zh,en)=>word(zh,en,lang)
  return (data.verses?w('将用 '+data.verses.length+' 组对读书签覆盖本机书签。','Reading bookmarks will be replaced ('+data.verses.length+'). '):w('此备份没有对读书签，保留本机书签。','No reading bookmarks field. Local reading bookmarks stay. '))+
-   (data.coursePlaces?w('将用 '+data.coursePlaces.length+' 个试读书签覆盖本机试读位置。','Lesson bookmarks will be replaced ('+data.coursePlaces.length+'). '):w('此备份没有试读书签，保留本机试读位置。','No lesson bookmarks field. Local lesson bookmarks stay. '))
+   (data.coursePlaces?w('将用 '+data.coursePlaces.length+' 个试读书签覆盖本机试读位置。','Lesson bookmarks will be replaced ('+data.coursePlaces.length+'). '):w('此备份没有试读书签，保留本机试读位置。','No lesson bookmarks field. Local lesson bookmarks stay. '))+positionsNote(data.positions,lang)
 }
 function backupSummary(data){
  const {stars,map,progress,networkPaths:paths,visits}=data
@@ -65,7 +67,7 @@ export function replaceBackup(store,before,data){
  // Undo only the categories this import actually changes. A second undo
  // must not acquire newer bookmarks when the file omitted those fields.
  const previous={...before}
- for(const field of ['networkPaths','verses','coursePlaces','visits']){
+ for(const field of ['networkPaths','verses','coursePlaces','positions','visits']){
    if(!Object.hasOwn(data,field))delete previous[field]
  }
  const updates=[
@@ -76,6 +78,7 @@ export function replaceBackup(store,before,data){
  ]
  if(data.networkPaths)updates.push([pathKey,data.networkPaths.length?JSON.stringify(data.networkPaths):null])
  if(data.verses)updates.push([verseKey,data.verses.length?JSON.stringify(data.verses):null])
+ if(data.positions)updates.push([positionsKey,data.positions.length?JSON.stringify(data.positions):null])
  if(data.coursePlaces)updates.push([courseKey,data.coursePlaces.length?JSON.stringify(data.coursePlaces):null])
  if(data.visits)updates.push([records,JSON.stringify(data.visits)],[choice,null])
  applyChanges(store,updates)
@@ -114,7 +117,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
    // The event for an update in another tab may not have arrived yet.
    const map=withVisits?cleanPins(JSON.parse(localStorage.getItem(pinKey)??'[]')):pins()
    const progress=withVisits?cleanProgress(JSON.parse(localStorage.getItem(storageKey)??'null')):study.snapshot()
-   return {format:'guanluo/1',edition:version,map,stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress,...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage),...(withoutPlaces?{}:{verses:readPlaces(localStorage),coursePlaces:readCourses(localStorage)})}:{})}
+   return {format:'guanluo/1',edition:version,map,stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress,...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage),...(withoutPlaces?{}:{verses:readPlaces(localStorage),coursePlaces:readCourses(localStorage),positions:readPositions(localStorage)})}:{})}
  }
  function visitLink(id,label){
    return `<button data-story="${id}">${label||stories.find(s=>s[0]===id)[1]} <span>↗</span></button>`
@@ -140,25 +143,26 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
      if($('savedList')&&$('dialog').open){list();$('revert').hidden=!read(undo)}
    }
  })
- async function forgetBookmarks(next,expected,all=false,course=false){
+ async function forgetBookmarks(next,expected,all=false,course=false,pinned=false){
    dismiss()
    const host=$('savedList')
    host.setAttribute('aria-busy','true')
    try{
      await withLibraryLock(()=>{
        if(!expected.matches()){dismiss(staleNotice());return}
-       const updates=[[course?courseKey:verseKey,next.length?JSON.stringify(next):null]]
-       if(all)updates.push([courseKey,null])
+       const updates=[[pinned?positionsKey:course?courseKey:verseKey,next.length?JSON.stringify(next):null]]
+       if(all)updates.push([courseKey,null],[positionsKey,null])
        if(all)updates.push(...ids.map(id=>[key(id),null]),[last,null],[pathKey,null])
        if(expected.undo!==null){
          let value=null
          try{
            const raw=JSON.parse(expected.undo)
            const backup=raw.format===placeFormat?onlyBookmarks(raw):parseBackup(raw)
-           if(!course||all)delete backup.verses
+           if(all||pinned)delete backup.positions
+           if(!course&&!pinned||all)delete backup.verses
            if(course||all)delete backup.coursePlaces
            if(all&&backup.format!==placeFormat){backup.networkPaths=[];backup.stars=[];backup.current=null}
-           if(backup.format!==placeFormat||backup.verses||backup.coursePlaces)value=JSON.stringify(backup)
+           if(backup.format!==placeFormat||backup.verses||backup.coursePlaces||backup.positions)value=JSON.stringify(backup)
          }catch{/* Never reuse a damaged undo copy. */}
          updates.push([undo,value])
        }
@@ -245,6 +249,24 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
     '<h3>'+word('收藏的问题 · ','Saved questions · ')+stars.length+'</h3>'+(stars.map(id=>visitLink(id)).join('')||'<p>'+word('打开首页「好奇一问」，点 ☆ 收藏喜欢的问题。','Open a question from Home and tap ☆ to save it.')+'</p>')
    bookmarks()
    courseMarks()
+   try{
+     const positions=readPositions(localStorage),expected=backupStamp(localStorage)
+     const host=$('savedList')
+     if(positions.length){
+       const title=document.createElement('h3')
+       title.textContent=word('多处收藏','Pinned positions')+' · '+positions.length+'/100'
+       host.append(title)
+     }
+     positions.forEach((item,i)=>{
+       const row=document.createElement('div'),open=document.createElement('button'),remove=document.createElement('button')
+       row.className='verseLibrary pinnedPlace'
+       open.textContent=positionLabel(item)
+       open.onclick=()=>expected.matches()?(item.pair?openPair(item):openCourse(item,true)):list()
+       remove.textContent=word('移除','Remove')
+       remove.onclick=()=>forgetBookmarks(positions.filter((_,n)=>n!==i),expected,false,false,true)
+       row.append(open,remove);host.append(row)
+     })
+   }catch{toast(word('无法读取多处收藏。','Cannot read pinned positions.'))}
    let paths
    try{paths=readPaths(localStorage)}
    catch{$('savedList').insertAdjacentHTML('beforeend','<p>'+word('无法读取关系路径，请检查版本和本机存储。','Cannot read paths. Check the version and local storage.')+'</p>');return}
@@ -288,7 +310,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
  $('saved').onclick=()=>{
    dismiss()
    dialog(word('我的收藏','Saved'),`<div class="links"><button id="moveData">${word('分类迁移与恢复','Move and restore')} ↗</button></div><section class="visitLog"></section><div id="savedList"></div><h3>${word('本机备份','Local backup')}</h3>
-   <p>${word('包含收藏的问题、关系路径、对读书签、试读书签、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不含年轮、打卡、录音、对话、复核笔记或自动记录授权。讲解与对照另在「科普创作 → 我的作品」备份。观察档案请在「七天回顾 → 数据与隐私」单独管理。','Includes saved questions and paths, reading and lesson bookmarks, interests, exploration progress, positions, visits, the last question, course progress, quiz scores and preferences. Keep this file private. It excludes body records, check-ins, recordings, chats, review notes and consent to automatic logging. Back up works and comparisons in My works. Manage personal observations in Data & privacy.')}</p>
+   <p>${word('包含收藏的问题、关系路径、多处收藏、对读书签、试读书签、兴趣、探索进度、手动位置和足迹、上次看的问题、学习进度、测验统计和偏好。请妥善保管文件。不含年轮、打卡、录音、对话、复核笔记或自动记录授权。讲解与对照另在「科普创作 → 我的作品」备份。观察档案请在「七天回顾 → 数据与隐私」单独管理。','Includes saved questions and paths, pinned positions, reading and lesson bookmarks, interests, exploration progress, positions, visits, the last question, course progress, quiz scores and preferences. Keep this file private. It excludes body records, check-ins, recordings, chats, review notes and consent to automatic logging. Back up works and comparisons in My works. Manage personal observations in Data & privacy.')}</p>
    <div class="links"><button id="backup">${word('导出备份','Export backup')}</button><button id="restore">${word('导入备份','Import backup')}</button><button id="revert" hidden>${word('恢复导入前记录','Undo import')}</button><button id="eraseStars">${word('清空收藏','Clear saved items')}</button></div>
    <input type="file" hidden id="backupFile" accept=".json"><p id="summary" role="status"></p><button hidden id="acceptBackup">${word('确认覆盖','Confirm replacement')}</button><button hidden id="cancelBackup">${word('取消','Cancel')}</button>`)
    $('moveData').onclick=()=>{
@@ -316,7 +338,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
    $('eraseStars').onclick=()=>{
      let expected
      try{expected=backupStamp(localStorage)}catch{toast(word('本机记录无法读取。','Cannot read local records.'));return}
-     if(!confirm(word('清空收藏的问题、关系路径、对读与试读书签和上次的问题？探索足迹、学习记录和已导出的文件将保留。','Clear saved questions, paths, reading and lesson bookmarks and the last question? Visits, learning history and exported files will stay.')))return
+     if(!confirm(word('清空收藏的问题、关系路径、多处收藏、对读与试读书签和上次的问题？探索足迹、学习记录和已导出的文件将保留。','Clear saved questions, paths, pinned positions, reading and lesson bookmarks and the last question? Visits, learning history and exported files will stay.')))return
      forgetBookmarks([],expected,true)
    }
    async function preview(file){

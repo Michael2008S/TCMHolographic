@@ -1,3 +1,4 @@
+import {pinPosition} from './libraryPositions.js'
 import {courseSpace} from './courseSpace.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
@@ -161,7 +162,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage">${received&&motion?'<small id="stopReceived">'+(companion==null?t('旧编号 · 按本幅默认问题对照','Legacy code · Default comparison'):t('收到的定格与对照 · 不自动保存','Shared comparison · Not saved'))+'</small>':received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
-   <p id="courseText"></p><details id="courseLook"></details><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}</div>
+   <p id="courseText"></p><details id="courseLook"></details><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}${control('coursePin',t('另存到多处收藏','Pin separately'))}</div>
    <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
@@ -192,6 +193,13 @@ export function courseRoom({capture,restore,display,pose,reset,ready}){
        t('本幅已保存。依据的展开状态已改变，想保留请再保存一次。','Step saved. Source visibility changed. Save again to keep this change.')
    }
    references.ontoggle=showSaveState
+   $('coursePin').onclick=async()=>{
+     pause();confirmed=null
+     try{
+       await pinPosition(localStorage,coursePlace(lesson,position,references.open))
+       status.textContent=t('已加入多处收藏，首页进度不变。','Pinned. Home progress unchanged.')
+     }catch{status.textContent=t('无法收藏，请检查空间或 100 处上限。','Check storage or the 100-position limit.')}
+   }
    keep.onclick=async()=>{
      pause()
      if(motion)locate(Math.round(position*1000)/1000)

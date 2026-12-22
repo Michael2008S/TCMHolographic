@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {positionsKey,readPositions,pinPosition,positionLabel,checkedPositions} from '../src/libraryPositions.js'
+import {pairIds} from '../src/verseCatalog.js'
+import {coursePlace} from '../src/coursePlaces.js'
+import {bridgeLesson} from '../src/bridgeLesson.js'
+import {bookmarkData,bookmarkUpdates,onlyBookmarks,onlyRecords} from '../src/migration.js'
+import {backupStamp} from '../src/library.js'
+const make=()=>{
+ const data=new Map()
+ return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+}
+test('按词、侧别、幅和出处分别收藏，移机预览与撤回不改变最近进度',async()=>{
+ const store=make(),stamp=backupStamp(store)
+ const book={pair:pairIds[0],plain:true,sources:2,side:'L',gloss:'middle'}
+ const lesson=bridgeLesson('R','zh-CN',true)
+ const rows=[book,{...book,gloss:'pairing'},{...book,side:'R'},coursePlace(lesson,1,false),coursePlace(lesson,2,true)]
+ for(const v of [...rows,book])await pinPosition(store,v)
+ assert(!stamp.matches())
+ const copy=bookmarkData(store)
+ assert.equal(copy.positions.length,5)
+ assert.deepEqual(copy.verses,[]);assert.deepEqual(copy.coursePlaces,[])
+ for(const p of copy.positions)assert(positionLabel(p,'en').length)
+ for(const bad of [[book,book],[{...book,note:'private'}],[{...rows[4],anchor:'G31'}]])assert.throws(()=>checkedPositions(bad))
+ const legacy={...copy};delete legacy.positions
+ assert(!bookmarkUpdates(store,onlyBookmarks(legacy),'undo').some(([k])=>k===positionsKey))
+ assert(!('positions' in onlyRecords({...copy,format:'guanluo/1'})))
+ const write=data=>{
+   for(const [k,v] of bookmarkUpdates(store,onlyBookmarks(data),'undo'))v?store.setItem(k,v):store.removeItem(k)
+ }
+ write({...copy,positions:[]})
+ assert.deepEqual(readPositions(store),[])
+ write(JSON.parse(store.getItem('undo')))
+ assert.deepEqual(readPositions(store),copy.positions)
+})

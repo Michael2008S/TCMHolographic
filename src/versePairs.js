@@ -1,4 +1,5 @@
 import {mountWristGuide} from './wristGuide.js'
+import {pinPosition} from './libraryPositions.js'
 import {withLibraryLock} from './learning.js'
 import {shareVerse} from './verseShare.js'
 import {sourceCard} from './readings.js'
@@ -40,7 +41,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      (i===0&&trial?'<div id="verseCourse"><strong>'+w('试读 · 从腕后读到大肠经','Trial · From the wrist to the Large Intestine channel')+'</strong><button data-bridge="L">'+w('看左侧','Left')+'</button><button data-bridge="R">'+w('看右侧','Right')+'</button></div>':'')+
      '<p id="verseResult" role="status"></p><footer><button id="versePlain"></button>'+
      '<button id="verseNext">'+w('下一组','Next pair')+' →</button></footer>'+
-     '<div id="verseBookmarks"><button id="verseMark">'+w('保存书签','Bookmark')+'</button><button id="verseToday">'+w('今日对读','Today')+'</button><small id="verseStatus" role="status"></small></div>'+
+     '<div id="verseBookmarks"><button id="verseMark">'+w('保存书签','Bookmark')+'</button><button id="versePin">'+w('另存到多处收藏','Pin separately')+'</button><button id="verseToday">'+w('今日对读','Today')+'</button><small id="verseStatus" role="status"></small></div>'+
      '<details id="verseShare"></details>'+
      '<small>'+w('按字句选编，可自由换组。两句并读不表示两经相连。白话和图解待复核。','Grouped by wording. Read in any order. Pairing implies no connection between channels. Paraphrases and diagrams await review.')+'</small></section>')
    const host=$('verseShelf'),menu=$('verseSet'),reply=$('verseResult')
@@ -87,11 +88,18 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    status.textContent=resumed?w('已回到保存的位置。','Saved place restored.'):w('手动保存，不记答题。','Save manually. Answers stay private.')
    $('verseToday').hidden=i===today
    $('verseToday').onclick=()=>open(today)
-   $('verseMark').onclick=async()=>{
+   $('verseMark').onclick=()=>keep(false)
+   $('versePin').onclick=()=>keep(true)
+   async function keep(pin){
      status.setAttribute('aria-busy','true')
      const term=selectedGloss?.()
      const place={pair:pairIds[i],...(term!=null?{gloss:keysForPair(i)[term]}:{}),plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
      try{
+       if(pin){
+         await pinPosition(localStorage,place)
+         status.textContent=w('已加入多处收藏，首页进度不变。','Pinned. Home progress unchanged.')
+         return
+       }
        await withLibraryLock(()=>savePlace(localStorage,place))
        refreshVerseHome()
        status.textContent=w('已保存。首页可续读，在收藏中管理。','Saved. Resume on Home or manage in Saved.')

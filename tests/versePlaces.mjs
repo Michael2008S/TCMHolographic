@@ -58,4 +58,17 @@ await preview(async({p,tap,shot})=>{
  await tap('.verseLibrary button:first-child')
  assert.equal(await p.inputValue('#verseSet'),'3')
  assert(await p.evaluate(()=>document.getElementById('dialog').scrollWidth<=innerWidth))
+ await p.selectOption('#verseSet','0')
+ await tap('#wristGuide summary')
+ for(const i of [5,6]){
+   await tap('[data-gloss="'+i+'"]')
+   await tap('#versePin')
+   await p.waitForSelector('#verseStatus[aria-busy]',{state:'detached'})
+ }
+ assert.deepEqual(await get(),expected)
+ await tap('#close')
+ await tap('#saved')
+ assert.equal(await p.locator('.pinnedPlace').count(),2)
+ await tap('.pinnedPlace:last-child button:first-child')
+ assert.equal(await p.getAttribute('[data-gloss="5"]','aria-pressed'),'true')
 },{viewport:{width:320,height:638}})

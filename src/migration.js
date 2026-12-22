@@ -1,6 +1,7 @@
 import rows from '../data/za-field-names.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 import {verseKey,checkedPlaces,readPlaces} from './versePlaces.js'
+import {positionsKey,readPositions,checkedPositions,positionsNote} from './libraryPositions.js'
 import {courseKey,checkedCourses,readCourses} from './coursePlaces.js'
 import {withLibraryLock} from './learning.js'
 import {withDraftLock} from './draftStorage.js'
@@ -13,26 +14,27 @@ const w=(s,t)=>word(s,t)
 export const placeFormat='guanluo-places/1'
 const invalid=()=>{throw Error(w('文件与所选分类或版本不符。','The file does not match this category or version.'))}
 export function bookmarkData(store){
- return {format:placeFormat,edition:pkg.version,verses:readPlaces(store),coursePlaces:readCourses(store)}
+ return {format:placeFormat,edition:pkg.version,verses:readPlaces(store),coursePlaces:readCourses(store),positions:readPositions(store)}
 }
 export function onlyBookmarks(v){
  if(!v||![placeFormat,'guanluo/1'].includes(v.format)||typeof v.edition!=='string'||v.edition.length>96||
-   !Object.hasOwn(v,'verses')&&!Object.hasOwn(v,'coursePlaces'))invalid()
- if(v.format===placeFormat&&Object.keys(v).some(k=>!['edition','format','verses','coursePlaces'].includes(k)))invalid()
+   !Object.hasOwn(v,'verses')&&!Object.hasOwn(v,'coursePlaces')&&!Object.hasOwn(v,'positions'))invalid()
+ if(v.format===placeFormat&&Object.keys(v).some(k=>!['edition','format','verses','coursePlaces','positions'].includes(k)))invalid()
  return {format:placeFormat,edition:v.edition,
+   ...(Object.hasOwn(v,'positions')?{positions:checkedPositions(v.positions)}:{}),
    ...(Object.hasOwn(v,'verses')?{verses:checkedPlaces(v.verses)}:{}),
    ...(Object.hasOwn(v,'coursePlaces')?{coursePlaces:checkedCourses(v.coursePlaces)}:{})}
 }
 export function onlyRecords(value){
  if(value?.format!=='guanluo/1')invalid()
- const {verses,coursePlaces,...out}=value
+ const {verses,coursePlaces,positions,...out}=value
  return out
 }
 // A bookmark-only import never writes tracking consent, shelf progress or
 // works, even when the user later restores the local undo copy.
 export function bookmarkUpdates(store,data,undo){
  const before=bookmarkData(store),changes=[]
- for(const [field,key] of [['verses',verseKey],['coursePlaces',courseKey]]){
+ for(const [field,key] of [['verses',verseKey],['coursePlaces',courseKey],['positions',positionsKey]]){
    if(!Object.hasOwn(data,field)){delete before[field];continue}
    const values=data[field]
    changes.push([key,values.length?JSON.stringify(values):null])
@@ -93,7 +95,7 @@ export function movePlan(kind,text,before,parseBackup){
    w('同时替换偏好与上次的问题。','Also replace preferences and the last question. ')+
    (next.visits?w('自动记录会暂停。','Automatic logging will pause. '):'')
  return {next,summary:w('导入后 · ','After import · ')+countMoved(kind,next)+w('。','. ')+note+
-   w('保留一份导入前副本，替换上次的恢复副本。','Replaces the previous undo copy with this pre-import copy.')}
+   w('保留一份导入前副本，替换上次的恢复副本。','Replaces the previous undo copy with this pre-import copy.')+(kind==='places'?positionsNote(next.positions):'')}
 }
 export function applyMove(kind,store,before,plan,api,valid){
  const lock=kind==='works'?withDraftLock:withLibraryLock
