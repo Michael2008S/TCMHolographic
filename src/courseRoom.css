@@ -118,3 +118,8 @@
 #courseLook #lookReply:empty{display:none}
 #wristPackage{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:#102b35;border:1px solid #52798a;padding:9px;border-radius:10px}
 #wristPreview{line-height:1.65;overflow-wrap:anywhere}
+#digitLesson{padding:10px;border:1px solid #457074;border-radius:14px;margin-block:10px;overflow-wrap:anywhere}
+#digitLesson summary{color:#f1d199;cursor:pointer;padding:6px}
+#digitLesson button{white-space:normal;height:auto;min-height:44px;margin:6px 5px 5px 0;padding:9px;border-radius:10px;border:1px solid #458381;background:#133840;color:#daf5ed}
+#digitLesson [aria-pressed=true],#digitLesson mark{background:#b3ecdc;color:#143235}
+#digitLesson small{display:block;line-height:1.7;margin-block:10px}

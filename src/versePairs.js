@@ -5,7 +5,8 @@ import {sourceCard} from './readings.js'
 import {word,readingWords} from './timeWords.js'
 import {verseGuide} from './verseGuide.js'
 import {versePair,pairIds,pairCount,todayPair} from './verseCatalog.js'
-import {glossIds,savePlace,lastPlace,refreshVerseHome} from './versePlaces.js'
+import {digitLesson} from './verseDigits.js'
+import {keysForPair,savePlace,lastPlace,refreshVerseHome} from './versePlaces.js'
 export {pairCount,versePair,pairingFor,todayPair} from './verseCatalog.js'
 export function verseShelf(dialog,reader,date=new Date(),initial,received=false,trial){
  const $=id=>document.getElementById(id)
@@ -34,6 +35,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
      '<p id="verseAsk">'+question+'</p>'+
      (i===0?'<details id="wristGuide"></details><div id="verseHand"><span></span><button data-hand="L">'+w('左侧','Left')+'</button><button data-hand="R">'+w('右侧','Right')+'</button></div>':'')+
+     (i===2?'<details id="digitLesson"></details>':'')+
      '<aside id="verseGuide" hidden></aside><div id="verseCards">'+cards+'</div>'+
      (i===0&&trial?'<div id="verseCourse"><strong>'+w('试读 · 从腕后读到大肠经','Trial · From the wrist to the Large Intestine channel')+'</strong><button data-bridge="L">'+w('看左侧','Left')+'</button><button data-bridge="R">'+w('看右侧','Right')+'</button></div>':'')+
      '<p id="verseResult" role="status"></p><footer><button id="versePlain"></button>'+
@@ -78,7 +80,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      if(trial(side,back(),step))wristSide=side
      else $('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
    }
-   const selectedGloss=i===0?mountWristGuide($('wristGuide'),{select:openLine,trial:trial&&openTrial,initial:gloss}):null
+   const selectedGloss=i===0?mountWristGuide($('wristGuide'),{select:openLine,trial:trial&&openTrial,initial:gloss}):i===2?digitLesson($('digitLesson'),openLine,gloss):null
    for(const b of host.querySelectorAll('[data-bridge]'))b.onclick=()=>openTrial(b.dataset.bridge)
    const status=$('verseStatus')
    status.textContent=resumed?w('已回到保存的位置。','Saved place restored.'):w('手动保存，不记答题。','Save manually. Answers stay private.')
@@ -87,7 +89,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    $('verseMark').onclick=async()=>{
      status.setAttribute('aria-busy','true')
      const term=selectedGloss?.()
-     const place={pair:pairIds[i],...(term!=null?{gloss:glossIds[term]}:{}),plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
+     const place={pair:pairIds[i],...(term!=null?{gloss:keysForPair(i)[term]}:{}),plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
      try{
        await withLibraryLock(()=>savePlace(localStorage,place))
        refreshVerseHome()
@@ -128,10 +130,10 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    }
    for(const b of host.querySelectorAll('[data-onbody]'))b.onclick=()=>openLine(lines[+b.dataset.onbody].reading)
  }
- if(initial?.index===0&&Number.isInteger(initial.gloss))return open(0,false,0,false,'text',initial.gloss)
+ if(keysForPair(initial?.index)[initial?.gloss]&&Number.isInteger(initial.gloss))return open(initial.index,false,0,false,'text',initial.gloss)
  if(Number.isInteger(initial)&&pairIds[initial])return open(initial)
  const saved=initial||lastPlace()
  const index=pairIds.indexOf(saved?.pair)
  if(index<0)open(today)
- else{wristSide=saved.side;open(index,saved.plain,saved.sources,true,saved.mode,saved.gloss?glossIds.indexOf(saved.gloss):null)}
+ else{wristSide=saved.side;open(index,saved.plain,saved.sources,true,saved.mode,saved.gloss?keysForPair(index).indexOf(saved.gloss):null)}
 }

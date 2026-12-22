@@ -1,3 +1,4 @@
+import {digitRows} from './verseDigits.js'
 import {lookTitles} from './courseLook.js'
 import {wristGlosses} from './wristGuide.js'
 import {simplifiedCommand} from './chineseScript.js'
@@ -7,8 +8,14 @@ let index
 function directory(){
  const map=new Map()
  const langs=['zh-CN','zh-Hant','en']
+ const digits=langs.map(digitRows)
+ digits[0].forEach(({question},gloss)=>{
+   const entry={kind:'verse',key:2,gloss,title:question,english:digits[2][gloss].question,detail:'手还是足 · 读段名',enDetail:'Hand or foot · Heading',section:'漫游'}
+   for(const rows of digits)add(rows[gloss].question,entry)
+   if(!gloss)for(const q of ['大指是脚趾吗','大指是手指还是脚趾','大指是拇指还是大脚趾'])add(q,entry)
+ })
  const glosses=langs.map(wristGlosses),lessons=langs.map(lookTitles)
- const add=(q,row)=>map.set(clean(q),row)
+ function add(q,row){map.set(clean(q),row)}
  glosses[0].forEach(({question},gloss)=>{
    const entry={kind:'verse',key:0,gloss,title:question,english:glosses[2][gloss].question,detail:'腕后两句 · 词解',enDetail:'Wrist · Word guide',section:'漫游'}
    for(const rows of glosses)add(rows[gloss].question,entry)

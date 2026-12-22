@@ -2,6 +2,7 @@ import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
 import {findEntries} from './atlasIndex.js'
 
+import {digitRows} from './verseDigits.js'
 import {versePair} from './verseCatalog.js'
 import {verseGuide} from './verseGuide.js'
 import {wristGlosses} from './wristGuide.js'
@@ -70,6 +71,10 @@ export function setupReadingMode(pause,current=()=>null){
    if(entry.kind==='verse'){
      const pair=versePair(key),guide=verseGuide(key)
      add('h3',pair.title)
+     if(key===2)for(const [n,g] of digitRows().entries()){
+       if(gloss!=null&&n!==gloss)continue
+       add('h4',g.question);line(g.reading);add('p',g.note)
+     }
      if(key===0)for(const g of wristGlosses().filter((_,i)=>gloss==null||gloss===i)){
        const box=add('details','')
        const name=document.createElement('summary')
@@ -79,7 +84,7 @@ export function setupReadingMode(pause,current=()=>null){
        link.href=g.source.url;link.target='_blank';link.rel='noreferrer';link.textContent=' '+g.source.label;box.append(link)
        box.open=gloss!=null
      }
-     for(const {reading,plain} of pair.lines)line(reading,plain)
+     if(key!==2)for(const {reading,plain} of pair.lines)line(reading,plain)
      add('p',guide.words);add('p',guide.drawing)
      return
    }
