@@ -2,6 +2,7 @@
 import {chromium} from './chrome.mjs'
 import {once} from 'node:events'
 import {execFileSync} from 'node:child_process'
+import {extractVersion} from './extractVersion.mjs'
 import {readFile,writeFile,mkdir,readdir,copyFile,mkdtemp,symlink,rm} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -20,10 +21,7 @@ await mkdir(dir,{recursive:true})
 const old=await mkdtemp(resolve('.work','upgrade-'))
 try{
  const root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim()
- const maxBuffer=128*1024*1024
- const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,
-   'src','data','tools','docs','examples','desktop/icon.png','package.json'],{maxBuffer})
- execFileSync('tar',['-xf','-'],{cwd:old,input,maxBuffer})
+ await extractVersion(root,commit,old,['src','data','tools','docs','examples','desktop/icon.png','package.json'])
  await symlink(resolve('node_modules'),join(old,'node_modules'),process.platform==='win32'?'junction':'dir')
  const options={cwd:old,env:{...process.env,GUANLUO_MOCK_ONLY:'1'},stdio:'inherit'}
  execFileSync(process.execPath,['tools/build.mjs','--web'],options)

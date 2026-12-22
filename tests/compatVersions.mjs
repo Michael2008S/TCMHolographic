@@ -1,6 +1,7 @@
 // Only the pinned project versions below are executed. No code from a
 // remote destination, operator directory, named branch or user link is run.
 import {execFileSync} from 'node:child_process'
+import {extractVersion} from './extractVersion.mjs'
 import {mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -62,10 +63,9 @@ function receive(hash,version,exactAvailable){
  return new URL(shareTarget(hash,receiverPolicy('',choice)).url).hash
 }
 async function rebuild([version,commit,count]){
- const dir=join(staging,version),maxBuffer=128*1024*1024
+ const dir=join(staging,version)
  await mkdir(dir)
- const input=execFileSync('git',['-C',root,'archive','--format=tar',commit,'src','data','tools','docs','examples','package.json','THIRD_PARTY_NOTICES.md'],{maxBuffer})
- execFileSync('tar',['-xf','-'],{cwd:dir,input,maxBuffer})
+ await extractVersion(root,commit,dir,['src','data','tools','docs','examples','package.json','THIRD_PARTY_NOTICES.md'])
  await symlink(resolve('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
  const oldLinks=await import(file(dir,'src/shareLink.js')),oldShots=await import(file(dir,'src/shotOptions.js'))
  const old=catalogRows(oldShots,oldLinks)
