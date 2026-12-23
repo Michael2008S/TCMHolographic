@@ -57,6 +57,9 @@ await preview(async({p,tap,shot,wait})=>{
  await tap('#lookStop')
  assert.equal(await p.inputValue('#courseSlider'),'1000')
  const code=await p.inputValue('#stopCode')
+ const download=p.waitForEvent('download')
+ await tap('#breathBook')
+ assert.equal((await download).suggestedFilename(),'guanluo-cage-reader.html')
  await tap('[data-stop-query="不能说明什么"]')
  assert.match(await p.innerText('#stopReply'),/教学设定/)
  const ask=async q=>{

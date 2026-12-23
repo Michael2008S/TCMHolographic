@@ -49,7 +49,13 @@ function reader(){
  document.addEventListener('visibilitychange',stop)
  bar.hidden=false;show(0)
 }
-function diagram(phase,n,count){
+export function diagram(phase,n,count,kind){
+ if(kind==='cage'||kind==='pulmonary'){
+   const inhale=phase==='inhale'
+   const shape=kind==='cage'?'<path d="M46 15V83 M254 15V83" stroke="#cfb58e" stroke-width="6"/><path fill="none" stroke="#a7462c" stroke-width="7" d="M46 84 Q150 '+(inhale?'15':'-42')+' 254 84"/>':
+     '<path fill="#e6c18b" stroke="#975528" stroke-width="3" d="M80 80Q80 16 140 12Q'+(inhale?'243 3 244 87':'202 8 206 76')+'  L80 80Z"/>'
+   return '<svg viewBox="0 0 300 100" aria-hidden="true"><path d="M15 50H285" stroke="#808080" stroke-dasharray="3 4"/>'+shape+'</svg>'
+ }
  const open=phase==='fill'
  const drawing=phase?
    '<ellipse cx="150" cy="50" rx="98" ry="36" fill="#f6e3d5" stroke="#90432f"/><path stroke="#963f2b" stroke-linecap="round" stroke-width="8" fill="none" d="'+
@@ -60,10 +66,10 @@ function diagram(phase,n,count){
 }
 export function cultureBook(code,lang='zh-CN',qr=verseQr){
  const wrist=parseWrist(code),heart=parseStop(code)
- if(!['zh-CN','zh-Hant','en'].includes(lang)||!wrist&&!(heart?.id==='cardiac'&&heart.companion!=null))throw Error('无效的文化卡编号')
+ if(!['zh-CN','zh-Hant','en'].includes(lang)||!wrist&&heart?.companion==null)throw Error('无效的文化卡编号')
  const w=(a,b)=>word(a,b,lang)
- const lesson=wrist?bridgeLesson(wrist.side,lang,wrist.reverse):motionLesson('cardiac',lang)
- const title=wrist?wristHint(wrist,'step',lang).label:w('二尖瓣 · 两幅对照','Mitral valve · Two views')
+ const lesson=wrist?bridgeLesson(wrist.side,lang,wrist.reverse):motionLesson(heart.id,lang)
+ const title=wrist?wristHint(wrist,'step',lang).label:heart.id!=='cardiac'?lesson.title:w('二尖瓣 · 两幅对照','Mitral valve · Two views')
  const order=wrist?lesson.steps.map((_,i)=>(i+wrist.step)%lesson.steps.length):[heart.step,heart.companion]
  const ids=order.map(n=>n+1).join(' → ')
  const raster=url=>{
@@ -74,10 +80,11 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
  const send=url=>[false,true].map(copy=>'<button '+(copy?'data-copy ':'')+'data-send="'+safe(url)+'" data-done="'+w('再来一次','Again')+'" data-fallback="'+w('请手动复制链接','Copy link manually')+'">'+(copy?w('复制链接','Copy link'):w('系统分享','Share'))+'</button>').join('')
  const pages=order.map(n=>{
    const s=lesson.steps[n]
-   const page=wrist?wristHash({...wrist,step:n}):stopCode('cardiac',n,order.find(i=>i!==n))
+   const page=wrist?wristHash({...wrist,step:n}):stopCode(heart.id,n,order.find(i=>i!==n))
    const caption=wrist?w('阅读顺序示意，资料箭头见下方','Reading order. See source arrows below.'):
+     heart.id!=='cardiac'?w('同一机位示意，虚线仅作对照，不能量取距离或通气量。','Fixed-view sketch. The guide cannot measure distance or ventilation.'):
      w('编者开合示意，非实测轮廓','Editorial opening diagram. Illustrative shape.')
-   return '<article><h2>'+safe((n+1)+' · '+s.label)+'</h2>'+diagram(s.phase?.id,n,lesson.steps.length)+
+   return '<article><h2>'+safe((n+1)+' · '+s.label)+'</h2>'+diagram(s.phase?.id,n,lesson.steps.length,lesson.id)+
     '<small>'+caption+'</small><p>'+safe(s.text)+'</p><p>'+safe(s.cue)+'</p>'+
     (s.arrows||[]).map(a=>'<p>'+safe(a)+'</p>').join('')+s.sources.map(a=>link(a.url,a.label)).join(' · ')+
     '<p>'+link(publicAtlas+page,w('从本页打开','Start here'))+'</p><samp style="overflow-wrap:anywhere;user-select:all">'+safe(page)+'</samp>'+
@@ -111,5 +118,5 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
  <script>(${reader.toString()})()</script></body></html>`
 }
 export function saveBook(code,lang){
- downloadText('guanluo-'+(parseWrist(code)?'wrist':'mitral')+'-reader.html',cultureBook(code,lang),'text/html')
+ downloadText('guanluo-'+(parseWrist(code)?'wrist':parseStop(code)?.id==='cardiac'?'mitral':parseStop(code)?.id)+'-reader.html',cultureBook(code,lang),'text/html')
 }

@@ -155,3 +155,20 @@ test('当页、整本与旧版各有独立链接和二维码，系统交接只�
  assert.equal(html.match(/data-send="/g).length,14)
  assert.throws(()=>cultureBook(wristHash(w),'en',()=>'" onload="'))
 })
+
+test('膈肌和左肺上叶八组有向读本保留次序、示意与两端来源',()=>{
+ for(const lang of langs){
+   let total=0
+   for(const id of ['cage','pulmonary'])for(const i of [0,1,2])for(const j of [0,1,2]){
+     const code=stopCode(id,i,j)
+     if(!code)continue
+     const l=motionLesson(id,lang),html=cultureBook(code,lang,()=> 'data:image/png;base64,AA==')
+     assert(html.includes(stopCode(id,j,i)))
+     assert(html.indexOf(l.steps[i].text)<html.indexOf(l.steps[j].text))
+     assert.equal(new Set(html.match(/<svg.*?<\/svg>/g)).size,2)
+     for(const k of [i,j])for(const src of l.steps[k].sources)assert(html.includes(src.url.replaceAll('&','&amp;')))
+     total++
+   }
+   assert.equal(total,8)
+ }
+})

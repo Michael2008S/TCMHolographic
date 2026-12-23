@@ -75,9 +75,9 @@ export function mountStop(root,lesson,i,to,pause,compare,navigate){
  const code=add('input','');code.readOnly=true;code.id='stopCode'
  code.setAttribute('aria-label',t('定格编号','Stop code'))
  code.value=stopCode(lesson.id,i,to)
- if(lesson.id==='cardiac'){
+ if(code.value){
    const book=add('button',t('下载两幅动态读本','Download comparison reader'))
-   book.id='mitralBook'
+   book.id=lesson.id==='cardiac'?'mitralBook':'breathBook'
    book.onclick=()=>{
      pause()
      try{saveBook(stopCode(lesson.id,i,to),lesson.lang)}

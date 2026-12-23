@@ -25,7 +25,7 @@ test('六幅腕后与二尖瓣双向离线读本仅由本机目录重建，静�
      assert.doesNotMatch(html,/localStorage|fetch\(|<iframe|<script src|undefined/)
    }
  }
- for(const code of ['PRIVATE',stopCode('cage',0,1),stopCode('cardiac',0),wristHash({side:'R',reverse:true,step:0})+'?key'])assert.throws(()=>cultureBook(code,'en',qr))
+ for(const code of ['PRIVATE',stopCode('cage',0),stopCode('cardiac',0),wristHash({side:'R',reverse:true,step:0})+'?key'])assert.throws(()=>cultureBook(code,'en',qr))
 })
 
 import {readPublicInput} from '../src/deckLink.js'
