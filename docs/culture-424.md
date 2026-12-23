@@ -63,3 +63,6 @@
 
 ### 腕后英文图示落稿并重建前后目录核对
 实际改动 LU-fork 英文图示，写明青色虚线由编者添加，终点为食指。`node tools/contribution-example.mjs 原版/groups.json > 清单.json` 生成该次演练清单，`node tools/contribution-check.mjs 清单.json 原版/groups.json 新版/groups.json` 复算。3c55ad9d1b → 8f57737ebf 文字匹配，413-fingers 的 en 与 rights 仍为 pending。退回理由为编辑演练，不计为专家意见。
+
+### 补齐十五项验收任务和两份离线呼吸读本
+验收包增加膈肌、左肺上叶读本和本说明。逐项表共 242 项，初始状态为未测。没有外部真机、连续七天使用或专业复核记录，不代填结论。

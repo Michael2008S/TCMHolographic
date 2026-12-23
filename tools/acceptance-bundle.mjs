@@ -23,7 +23,7 @@ import {selections as candidates} from './field-candidates.mjs'
 
 const files=[
  ...readingCards.map(([name])=>'acceptance/trial/'+name+'.html'),
- 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md','acceptance/culture-418.md','acceptance/culture-420.md','acceptance/culture-422.md',
+ 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md','acceptance/culture-418.md','acceptance/culture-420.md','acceptance/culture-422.md','acceptance/culture-424.md',
  'acceptance/review.md','acceptance/atlas.html',
  ...['groups.html','groups.json','contribution.html','contribution.json','space.html','surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
     'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
@@ -77,7 +77,7 @@ const guide=text('acceptance/review.md').replace(/`review\/(lobe-fit|surface)\.h
 contents.set('acceptance/review.md',Buffer.from(guide))
 const editionDoc=await readFile('docs/edition.md','utf8')
 contents.set('review/edition.md',Buffer.from(editionDoc.replace(/\[([^\]]+)\]\(edition-approvals\.json\)/g,'$1（源码 docs/edition-approvals.json）')))
-for(const [name,code] of [['wrist',wristHash({side:'R',reverse:true,step:2})],['mitral',stopCode('cardiac',3,2)]]){
+for(const [name,code] of [['wrist',wristHash({side:'R',reverse:true,step:2})],['mitral',stopCode('cardiac',3,2)],['cage',stopCode('cage',0,1)],['pulmonary',stopCode('pulmonary',2,1)]]){
  const sample=cultureBook(code,'zh-CN',url=>{
    const qr=qrcode(0,'M')
    qr.addData(url,'Byte');qr.make()

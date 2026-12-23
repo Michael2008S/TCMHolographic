@@ -75,8 +75,9 @@ try{
  }
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
- // 42 payload files and the checksum manifest itself.
- assert.equal(files.size,43)
+ // 45 payload files and the checksum manifest itself.
+ assert.equal(files.size,46)
+ assert.equal(await readFile(join(tmp,'acceptance/culture-424.md'),'utf8'),await readFile('docs/culture-424.md','utf8'))
  assert(files.has('acceptance/culture-422.md'))
  assert.equal(await readFile(join(tmp,'acceptance/culture-422.md'),'utf8'),await readFile('docs/culture-422.md','utf8'))
  assert.equal(await readFile(join(tmp,'acceptance/culture-420.md'),'utf8'),await readFile('docs/culture-420.md','utf8'))
@@ -133,6 +134,7 @@ try{
    await shot('acceptance-1280')
    for(const [href,selector,count] of [
      ['acceptance/wrist-reader.html','article',6],['acceptance/mitral-reader.html','article',2],
+     ['acceptance/cage-reader.html','article',2],['acceptance/pulmonary-reader.html','article',2],
      ['acceptance/functional.html','article',cases.length],['acceptance/index.html','fieldset',7],
      ['review/contribution.html','#results li',13],['review/space.html','select#where',1],['review/groups.html','#list button',13],['review/surface.html','#task',1],['review/lobe-fit.html','#fitCanvas',1],['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
      await p.locator('a[href="'+href+'"]').first().click()
