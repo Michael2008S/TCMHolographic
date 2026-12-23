@@ -153,8 +153,8 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
        if(!expected.matches()){dismiss(staleNotice());return}
        const updates=[[pinned?positionsKey:course?courseKey:verseKey,next.length?JSON.stringify(next):null]]
        const shelf=pinned?'positions':course?'coursePlaces':'verses'
-       const key=pinned?positionsKey:course?courseKey:verseKey
-       if(all||read(resumeShelf)===shelf&&JSON.stringify(JSON.parse(read(key)||'[]')[0])!==JSON.stringify(next[0]))updates.push([resumeShelf,null])
+       const storage=pinned?positionsKey:course?courseKey:verseKey
+       if(all||read(resumeShelf)===shelf&&JSON.stringify(JSON.parse(read(storage)||'[]')[0])!==JSON.stringify(next[0]))updates.push([resumeShelf,null])
        if(all)updates.push([courseKey,null],[positionsKey,null])
        if(all)updates.push(...ids.map(id=>[key(id),null]),[last,null],[pathKey,null])
        if(expected.undo!==null){
@@ -165,6 +165,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
            if(all||pinned)delete backup.positions
            if(!course&&!pinned||all)delete backup.verses
            if(course||all)delete backup.coursePlaces
+           if(backup.resumeShelf&&!backup[backup.resumeShelf])delete backup.resumeShelf
            if(all&&backup.format!==placeFormat){backup.networkPaths=[];backup.stars=[];backup.current=null}
            if(backup.format!==placeFormat||backup.verses||backup.coursePlaces||backup.positions)value=JSON.stringify(backup)
          }catch{/* Never reuse a damaged undo copy. */}

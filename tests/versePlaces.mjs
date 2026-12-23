@@ -47,6 +47,7 @@ await preview(async({p,tap,shot})=>{
  p.on('dialog',d=>d.accept())
  await tap('#eraseStars');await p.waitForSelector('#savedList[aria-busy]',{state:'detached'})
  assert.equal(await get(),null)
+ assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.library.v1.resumeShelf')),null)
  await p.setInputFiles('#backupFile',{name:'marks.json',mimeType:'application/json',buffer:file})
  await tap('#acceptBackup');await p.locator('#summary').filter({hasText:'已恢复'}).waitFor()
  assert.deepEqual(await get(),data.verses)
