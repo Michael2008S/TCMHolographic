@@ -5,7 +5,7 @@ import {readCourses,reopenCourse,coursePlace} from './coursePlaces.js'
 import {readPositions,pinPosition,positionLabel,checkedPositions} from './libraryPositions.js'
 import {seasonPlace,passageRows} from './seasonPlaces.js'
 import {lifeWords} from './lifeStages.js'
-import {inquiry} from './cultureLinks.js'
+import {inquiry,pairInquiry} from './cultureLinks.js'
 import {edges,sources} from './graphData.js'
 import {courseSpace} from './courseSpace.js'
 import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
@@ -125,7 +125,8 @@ export function setupReadingMode(pause,current=()=>null,resume){
        add('h3',timeLang()==='en'?entry.english||entry.title:entry.title)
        const lesson=inquiry(key,timeLang())
        if(lesson&&entry.via?.includes(lesson.id)){
-         add('strong',lesson.ask)
+         const route=pairInquiry(lesson,timeLang())||[lesson.ask]
+         route.forEach((text,i)=>add(i?'p':'strong',(i+1)+' · '+text))
          for(const r of lesson.lines){
            add('blockquote',r.line);add('p',r.plain);link(r.name,r.source)
          }

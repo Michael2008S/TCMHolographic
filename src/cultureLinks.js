@@ -55,6 +55,28 @@ export function lungInquiry(entry,lang){
    t('编者对照 · 在人体上对照两处，返回后想一想，哪条资料讲表里？模型位置不能证明传统关系。','Editorial comparison · Compare the two structures and return. Which record names the pair? Model positions cannot establish this traditional relation.')
  ]
 }
+// Every lesson needs both affiliations and the independent pairing edge.
+// Keep catalogue direction even when the reader starts on the second side.
+const affiliations={G22:['G20','G21'],G25:['G23','G24'],G28:['G26','G27'],G34:['G32','G33'],G37:['G35','G36']}
+export function pairInquiry(entry,lang){
+ if(entry?.id==='G31')return lungInquiry(entry,lang)
+ const ids=affiliations[entry?.id],path=entry?.paths?.[0]?.edges
+ if(!ids||path?.length!==3)return
+ const [left,right,link]=[...ids,entry.id].map(id=>path.find(e=>e.id===id&&e.source==='PAIR'))
+ if(!left||!right||link?.relation!=='表里'||left.to!==link.from||right.to!==link.to)return
+ const t=(a,b)=>say(lang,a,b)
+ const name=id=>nodeText(id,lang)
+ const affiliation=e=>e.id+' '+name(e.from)+t('属',' belongs to ')+name(e.to)
+ const terms=entry.lines.map(l=>l.name).join(t('与',' and '))
+ return [
+   entry.ask,
+   t('逐句看'+terms+'的段名与方向，再按原文核对图解。','Read the headings and direction words of '+terms+'. Check each diagram against its line.'),
+   [affiliation(left),affiliation(right),link.id+' '+name(link.from)+t('与',' and ')+name(link.to)+t('的表里关系另据关系资料。',' are paired in a separate record.')].join(' · '),
+   (entry.id==='G37'?t('只对读传统概念和经文。','Compare the traditional concepts and passages only.'):t('对照人体后返回，位置不能证明传统关系。','Return after comparing the models. Position cannot establish pairing.'))+
+     t('哪条资料讲表里？',' Which record states the pairing?')
+ ]
+}
+
 export function inquiryPanel(id,lang,{read,move,center,root,end,stage=0}){
  const entry=inquiry(id,lang)
  if(!entry||!read)return
@@ -69,7 +91,7 @@ export function inquiryPanel(id,lang,{read,move,center,root,end,stage=0}){
  const {lines,ask,paths}=entry
  add(box,'summary',tr('从《灵枢》读到表里','Read two Lingshu passages')+' · '+entry.id)
  add(box,'p',ask).className='pairQuestion'
- const route=lungInquiry(entry,lang)
+ const route=pairInquiry(entry,lang)
  if(route){
    const guide=add(box,'section','')
    const status=add(guide,'p','')
@@ -82,7 +104,7 @@ export function inquiryPanel(id,lang,{read,move,center,root,end,stage=0}){
    source.href=sources.PAIR.url;source.target='_blank';source.rel='noreferrer'
    const quiz=add(guide,'details','')
    add(quiz,'summary',tr('核对回答','Check answer'))
-   add(quiz,'p',tr('G31 记录表里。两句原文写循行，模型由编者选作位置参照。','G31 records the pairing. The lines describe routes. The model is an editorial reference.'))
+   add(quiz,'p',entry.id+' '+tr('记录表里。两句原文写循行，模型由编者选作位置参照。','records the pairing. The lines describe routes. The model is an editorial reference.'))
    const show=n=>{
      stage=route[n]?n:0
      box.dataset.stage=stage

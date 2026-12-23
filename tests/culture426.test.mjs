@@ -106,3 +106,15 @@ test('文字图谱和主检索可按关系、人生阶段和季节顺序直接�
    assert.deepEqual(rows.map(r=>r.ordered),[0,1].map(at=>({season:a,peer:b,at})))
  }
 })
+
+import {inquiry,pairInquiry} from '../src/cultureLinks.js'
+test('六组表里双向分步核对两段原文、两条所属和一条表里，不接受缺证据的路径',()=>{
+ for(const key of ['心','小肠','脾','胃','肾','膀胱','肝','胆','肺','大肠','心包','三焦'])for(const lang of ['zh-CN','zh-Hant','en']){
+   const lesson=inquiry(key,lang),steps=pairInquiry(lesson,lang)
+   assert.equal(steps.length,4)
+   for(const e of lesson.paths[0].edges)assert.ok(steps[2].includes(e.id))
+   assert.ok(lesson.lines.every(l=>l.source.startsWith('https:')&&l.line&&l.plain))
+   lesson.paths[0].edges=[]
+   assert.equal(pairInquiry(lesson,lang),undefined)
+ }
+})
