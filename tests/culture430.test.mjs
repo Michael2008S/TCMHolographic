@@ -59,3 +59,14 @@ test('引用换段重新判断对应依据',()=>{
  delete s.citation
  assert.equal(citationFor(s),undefined)
 })
+import {editionRange} from '../src/lessonEdition.js'
+test('第三镜起读，全篇、节选、单镜互不污染',()=>{
+ const p=pack()
+ p.data.scenes[0].peer=true
+ for(const [mode,count] of [['single',1],['from',2],['all',4]]){
+   const items=validatePack(editionRange(p,mode)).data.scenes
+   assert.equal(items.length,count)
+   if(count<4)assert.ok(items[0].start&&!items.some(s=>s.peer))
+ }
+ assert.ok(p.data.scenes[0].peer)
+})

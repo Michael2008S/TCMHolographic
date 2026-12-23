@@ -6,6 +6,14 @@ import {word} from './timeWords.js'
 import {storySheet,downloadText} from './storySheet.js'
 import {photo,record} from './sceneMedia.js'
 
+export function editionRange(pack,range='all'){
+ const copy=structuredClone(pack),items=copy.data.scenes
+ if(!['all','from','single'].includes(range))throw Error('请选择导出范围')
+ const start=range==='all'?0:Math.max(0,items.findIndex(s=>s.start))
+ copy.data.scenes=items.slice(start,range==='single'?start+1:undefined)
+ return copy
+}
+
 export function lessonEdition(pack,lang){
  const steps=storySteps(validatePack(pack))
  let seconds=0
@@ -41,7 +49,7 @@ function cardFor(edition,movie){
    ctx.fillText(line,80,y)
  }
  function paint(t=0){
-   const r=movie?currentRow(edition,t):rows.find(v=>v.quote)||rows[0]
+   const r=movie?currentRow(edition,t):rows[0]
    ctx.fillStyle='#faf6e9';ctx.fillRect(0,0,1200,1680)
    ctx.fillStyle='#163d39';ctx.fillRect(0,0,1200,270)
    write(w('观络   /   文化短课','GUANLUO   /   CULTURE')+'    ·    '+edition.seconds+' s',77,32,'#edc791')

@@ -5,7 +5,7 @@ import {markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
-import {exportEdition} from './lessonEdition.js'
+import {editionRange,exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
@@ -50,7 +50,11 @@ function options(parent,items,value,fn){
 export function playPack(pack,play){
  validatePack(pack)
  if(pack.kind!=='story')throw Error('只能播放分镜')
- const notes=pack.data.scenes.map(s=>s.note||'')
+ const notes=pack.data.scenes.map(s=>{
+   const r=citationFor(s,activeLanguage())
+   return [r&&'「'+r.quote+'」 '+r.ref,r?.relation,r&&(r.adapted?say('作者白话','Author reading'):say('内置白话','Atlas reading'))+' · '+r.plain,
+     s.note&&say('作者补充','Author note')+' · '+s.note].filter(Boolean).join(' ｜ ')
+ })
  play(storySteps(pack),false,false,{author:pack.author,notes},undefined,startOf(pack.data.scenes))
 }
 export function setupCreator({topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
@@ -114,7 +118,9 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
     <div id="workUpdate" role="status"></div>
     <p>保存将覆盖此浏览器的一份本机草稿。只在导出时填写希望公开的署名与说明。作者文字不会由语音朗读，也不会写入普通分享链接。</p>
     <label class="makerLanguage">讲义语言<select id="workLanguage"><option value="zh-CN">简体中文</option><option value="zh-Hant">繁體中文 ＋ 原文</option><option value="en">English ＋ 原文</option></select></label>
-    <label class="makerConfirm"><input id="workConsent" type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
+    <label class="makerLanguage">${say('讲义与媒体范围','Handout and media')}<select id="workRange"><option value="all">${say('全篇','All')}</option><option value="from">${say('从起点到末镜','From start mark')}</option><option value="single">${say('仅起点镜头','Start shot only')}</option></select></label>
+    <p id="workRangeInfo" aria-live="polite"></p>
+    <label class="makerConfirm"><input id="workConsent"  type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
     <div class="makerTools" id="editionActions"></div>
     <details id="workSend"><summary>给同伴预览</summary><p></p><textarea readonly rows="3" style="width:100%" aria-label="公开短课编号"></textarea><div class="makerTools"></div></details>
@@ -170,7 +176,15 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    }
    let lastOrder,previousLesson
    let encoding
+   const scoped=()=>editionRange(draft,$('workRange').value)
+   function previewRange(){
+     const items=scoped().data.scenes
+     const offset=$('workRange').value==='all'?0:startOf(draft.data.scenes)
+     $('workRangeInfo').textContent=items.map((s,i)=>(i+1+offset)+' · '+s.key+' ('+s.seconds+'s)').join(' → ')+
+       ' · '+items.reduce((n,s)=>n+s.seconds,0)+'s '+say('海报取所列首镜。讲义含署名、改写和说明。扩展包与整课编号始终使用全篇。','Poster uses first listed shot. Handout includes credit, readings and notes. Pack and lesson ID always cover all shots.')
+   }
    function changed(edit){
+     previewRange()
      encoding?.abort()
      $('workSend').open=false
      $('workSend').querySelector('textarea').value=''
@@ -549,7 +563,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    function publish(sheet){
      validatePack(draft)
      if(!$('workConsent').checked)throw Error('请先确认编排的分发许可。')
-     if(sheet)downloadText(draft.id+'.html',storySheet(draft,$('workLanguage').value),'text/html')
+     if(sheet)downloadText(draft.id+'.html',storySheet(scoped(),$('workLanguage').value),'text/html')
      else downloadText(draft.id+'.json',JSON.stringify(draft,null,2))
      message('已生成本机文件，没有上传或发布。')
    }
@@ -591,7 +605,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        encoding=new AbortController()
        cancel.hidden=false
        try{
-         await exportEdition(structuredClone(draft),$('workLanguage').value,kind,encoding.signal,t=>message(Math.round(t*100)+'%'))
+         await exportEdition(scoped(),$('workLanguage').value,kind,encoding.signal,t=>message(Math.round(t*100)+'%'))
          if(!encoding.signal.aborted)message(say('已生成本机文件。','File created locally.'))
        }catch(e){
          if(e.name!=='AbortError')throw e
@@ -602,6 +616,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      }))
    }
    $('workConsent').onchange=()=>encoding?.abort()
+   $('workRange').onchange=()=>{encoding?.abort();$('workConsent').checked=false;previewRange()}
    $('workLanguage').onchange=()=>{encoding?.abort();$('workConsent').checked=false}
    $('goExtensions').onclick=extensions
    $('openViews').textContent=say('对照创作','Compare views')
