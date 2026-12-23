@@ -127,3 +127,21 @@ test('六处原文随镜头移动，作者白话独立、可复原，拒绝伪�
  delete s.citation;s.paraphrase='x';assert.throws(()=>validatePack(p))
  s.citation='w1';s.paraphrase='<script>';assert.throws(()=>validatePack(p))
 })
+
+import {findEntries} from '../src/atlasIndex.js'
+import {inquiry,pairInquiry} from '../src/cultureLinks.js'
+test('编号和自然语言共用六条导读，G31 仍可选旧腕后课，G37 不含人体对照',()=>{
+ for(const q of ['肺与大肠','心和小肠','脾和胃','肝和胆','肾和膀胱','心包和三焦']){
+   const a=textChoices(q).find(e=>e.kind==='network'),id=a.via[0]
+   for(const search of [textChoices,s=>findEntries(s).matches])for(const key of [id,'graph/'+id,q]){
+     const entry=search(key).find(e=>e.kind==='network'&&e.via[0]===id)
+     assert.ok(entry,key)
+     const lesson=inquiry(entry.key,'zh-CN')
+     assert.equal(lesson.id,id)
+     assert.equal(lesson.paths[1].kind==='concepts',id!=='G37')
+     const route=pairInquiry(lesson,'zh-CN')
+     for(const e of lesson.paths[0].edges)assert.ok(route[2].includes(e.id))
+   }
+ }
+ assert.equal(textChoices('G31')[0].step,3)
+})

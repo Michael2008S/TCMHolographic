@@ -180,15 +180,17 @@ export function findEntries(raw,section='全部'){
  if(blocked||input&&!q)return {matches,blocked}
  if(input){
    const anchors=['全部','漫游','知识'].includes(section)?anchorEntries(String(raw)):[]
-   if(anchors.length)return {matches:anchors,blocked}
    const graph=/^(?:graph\/)?(G\d+)$/i.exec(raw.trim())
    if(graph&&['全部','知识'].includes(section)){
      const edge=edges.find(e=>e.id===graph[1].toUpperCase())
      if(edge){
        const match=finderPair(edge.from+'和'+edge.to,'知识')?.matches?.find(x=>x.via?.length===1&&x.via[0]===edge.id)
-       if(match)return {matches:[{...match,reference:edge.id}],blocked}
+       if(match&&edge.relation==='表里')return {matches:[...anchors,{...match,reference:edge.id,
+         title:edge.id+' · '+match.title+' · 两句导读',english:edge.id+' · '+match.english+' · Read both lines'}],blocked}
+       if(match&&!anchors.length)return {matches:[{...match,reference:edge.id}],blocked}
      }
    }
+   if(anchors.length)return {matches:anchors,blocked}
    const seasons=seasonEntries(String(raw),section)
    if(seasons.length)return {matches:seasons,blocked}
    const prompt=questionEntries(String(raw),section)

@@ -77,12 +77,12 @@ export function pairInquiry(entry,lang){
  ]
 }
 
-export function inquiryPanel(id,lang,{read,move,center,root,end,stage=0}){
+export function inquiryPanel(id,lang,{read,move,center,root,end,previousId,stage=0}){
  const entry=inquiry(id,lang)
  if(!entry||!read)return
  const tr=(cn,en)=>say(lang,cn,en)
  const box=document.createElement('details')
- box.id='netInquiry';box.lang=lang
+ box.id='netInquiry';box.lang=lang;box.dataset.relation=entry.id
  function add(host,tag,title){
    const el=document.createElement(tag)
    el.textContent=title;host.append(el)
@@ -114,7 +114,10 @@ export function inquiryPanel(id,lang,{read,move,center,root,end,stage=0}){
    }
    prev.onclick=()=>show(stage-1);next.onclick=()=>show(stage+1)
    next.dataset.pairNext=''
-   show(stage)
+   const restart=add(nav,'button',tr('回到两句','Both lines'))
+   restart.dataset.pairFirst=''
+   restart.onclick=()=>show(0)
+   show(previousId&&entry.id!==previousId?0:stage)
  }
  for(const line of lines){
    const section=add(box,'section','')

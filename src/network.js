@@ -184,7 +184,7 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
      const subject=n?.id||course?.member?.point||branch?.from
      const old=$('netInquiry')
      const box=inquiryPanel(subject,language,{root,end,center,
-       stage:old?.dataset.stage!==undefined?Number(old.dataset.stage):saved?.stage,
+       stage:old?Number(old.dataset.stage):saved?.stage,previousId:old?.dataset.relation,
        move:(key,stage)=>move(pairReference(key),stage),
        read:readExcerpt?(line,stage)=>{
          const snapshot={current:state(),back:back.slice(),language,stage,excerpt:line.channel}

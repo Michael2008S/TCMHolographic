@@ -61,10 +61,10 @@ export function textChoices(query,current){
    return entry?[entry]:[]
  }
  const anchors=anchorEntries(q,current)
- if(anchors.length)return anchors
+ if(anchors.length)return anchors.concat(findEntries(q).matches.filter(e=>e.kind==='network'&&e.reference))
  const {matches}=findEntries(q)
  if(/^(?:ZA-?|FJ)\d+$/i.test(q))return matches.filter(e=>['study','field'].includes(e.kind)).map(e=>({...e,kind:'reference',reference:q.toUpperCase()}))
- if(matches[0]?.reference)return matches.map(e=>({...e,kind:'reference'}))
+ if(matches[0]?.reference)return matches.map(e=>inquiry(e.key,timeLang())?.id===e.reference?e:{...e,kind:'reference'})
  return matches.filter(e=>anatomyKinds.includes(e.kind)||['point','reading','course','verse','season','term','life','network'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
 }
 

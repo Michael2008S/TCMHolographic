@@ -19,7 +19,9 @@ test('24 个位置按资料锚点恢复，无课堂时选择侧别和读序',()=
      const id=s.reviews[0][1]
      const [r]=textChoices(id,{lesson,step:0})
      assert.deepEqual([r.step,r.side,r.reverse,r.lesson===lesson],[i,side,reverse,true])
-     const {matches}=findEntries(id)
+     const {matches:all}=findEntries(id)
+     const matches=all.filter(m=>m.kind==='course')
+     assert.deepEqual(all.filter(m=>m.kind!=='course').map(m=>m.reference),id==='graph/G31'?['G31']:[])
      assert.equal(matches.length,4)
      assert(matches.every(m=>m.choose))
      assert(matches.some(m=>m.step===i&&m.side===side&&m.reverse===reverse))
