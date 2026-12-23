@@ -52,7 +52,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
        if(!trial(side,hand=>{wristSide=hand??side;open(0)},step,reverse,true))return false
        wristSide=side
        return true
-     }))
+     }),()=>selectedGloss?.())
    menu.value=i
    const origin=Array.from(host.querySelectorAll('.witness'))
    const sourceMask=()=>origin.reduce((mask,el,n)=>el.open?mask|(1<<n):mask,0)

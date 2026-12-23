@@ -31,6 +31,15 @@ await preview(async({p,tap,shot})=>{
    }
    await tap('#verseSend')
    assert.equal(await p.evaluate(()=>window.sent),verseTarget(i,'group'))
+   if(i===2){
+     await tap('#digitLesson summary')
+     await tap('[data-digit="2"]')
+     const pending=p.waitForEvent('download')
+     await tap('[data-digit-sheet="all"]')
+     const doc=await readFile(await (await pending).path(),'utf8')
+     assert.equal(doc.match(/<article>/g).length,3)
+     assert.match(doc.split('</article>')[0],/lu-thumb/)
+   }
    await p.selectOption('#verseTarget','first')
    const wait=p.waitForEvent('download')
    await tap('#verseSheet')

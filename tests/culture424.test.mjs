@@ -49,3 +49,18 @@ test('收藏冲突与导入方向无关，完整相同的两组与同源多条�
  assert.deepEqual(positionChanges([a],[b]),{kept:0,added:1,removed:1})
  assert.deepEqual(positionChanges([a,b],[a]),{kept:1,added:0,removed:1})
 })
+
+import {digitSheet} from '../src/verseSheet.js'
+import {digitRows,digitStudy} from '../src/verseDigits.js'
+import {parsePassage} from '../src/culturePosition.js'
+test('三站合订、当前两句和单句分别保留每一站的出处、先后及精确入口',()=>{
+ for(const lang of langs)for(const [i,row] of digitRows(lang).entries())for(const [scope,n] of [['all',3],['pair',2],['single',1]]){
+   const html=digitSheet(i,scope,lang)
+   const codes=[...html.matchAll(/<code>(.*?)<\/code>/g)].map(m=>parsePassage(m[1]).place.gloss)
+   assert.equal(new Set(codes).size,n)
+   assert.equal(codes[0],row.id)
+   if(n===2)assert.equal(codes[1],digitStudy(i,lang).peer)
+   for(const item of digitRows(lang))assert.equal(html.includes(item.reading.line),codes.includes(item.id))
+   assert.doesNotMatch(html,/<script|<iframe/)
+ }
+})

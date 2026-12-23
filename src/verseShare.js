@@ -2,12 +2,12 @@ import {readPublicInput} from './deckLink.js'
 import {publicAtlas,shareBase} from './shareLink.js'
 import {publicDestination} from './receiverPolicy.js'
 import {verseDefault,verseHash,verseTarget} from './verseLink.js'
-import {verseSheet} from './verseSheet.js'
+import {verseSheet,digitSheet} from './verseSheet.js'
 import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
 import {timeLang,word} from './timeWords.js'
 
-export function shareVerse(host,index,pair,receive,receiveWrist){
+export function shareVerse(host,index,pair,receive,receiveWrist,selected){
  const lang=timeLang(),t=(cn,en)=>word(cn,en,lang)
  const code=verseHash(index),href=location.href
  const dest=publicDestination(href,document.querySelector('meta[name="guanluo-version"]')?.content)
@@ -44,7 +44,20 @@ export function shareVerse(host,index,pair,receive,receiveWrist){
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();open()}}
    add('button',t('打开收到的对读或文化卡','Open shared pair or wrist card'),open).id='openVerseCode'
    add('p',t('只带公开原文和编者内容，不含书签、答题或个人文字。','Only public passages and editorial notes. No bookmarks, answers or personal text.'))
-   add('button',t('下载整组离线读本','Download both to read offline'),()=>{
+   if(index===2)for(const [scope,label] of [
+     ['all',t('下载完整三站 · 从所选站起读','All three stops · Selected first')],
+     ['pair',t('下载当前站和参照句','Current and comparison')],
+     ['single',t('只下载当前站','Current stop only')]]){
+     const b=add('button',label,()=>{
+       const at=selected?.()??0
+       try{
+         downloadText('guanluo-digits-'+scope+'-'+(at+1)+'.html',digitSheet(at,scope,lang),'text/html')
+         status.textContent=label+' · '+(at+1)+'/3'
+       }catch{status.textContent=t('请重新选择段名后再试。','Select a stop and retry.')}
+     })
+     b.dataset.digitSheet=scope
+   }
+   add('button',index===2?t('下载原对读 · 足大指与手小指','Original pair · Toe and little finger'):t('下载整组离线读本','Download both to read offline'),()=>{
      try{
        downloadText('guanluo-read-'+(index+1)+'.html',verseSheet(index,lang,mode.value==='here'?recommended:mode.value),'text/html')
        status.textContent=t('已生成读本，链接只指向公开站与整理稿。','Reader ready. Links use only the public atlas and transcription.')

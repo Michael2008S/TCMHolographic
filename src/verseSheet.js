@@ -3,6 +3,10 @@ import {verseGuide} from './verseGuide.js'
 import {versePair} from './verseCatalog.js'
 import {verseHash,verseTarget,verseDefault} from './verseLink.js'
 import {readingLink,edition} from './readings.js'
+import {digitRows,digitStudy} from './verseDigits.js'
+import {pairIds} from './verseCatalog.js'
+import {passageCode} from './culturePosition.js'
+import {publicAtlas} from './shareLink.js'
 import {drawQr} from './localQr.js'
 
 export function verseQr(url){
@@ -52,4 +56,24 @@ export function verseSheet(index,lang=timeLang(),mode=verseDefault(),make=verseQ
    '<footer>'+edition.book+' · '+edition.volume+' · '+edition.chapter+'<p>'+
    t('字序含标点和夹注，只按此整理稿计算。两句按字义选编，白话、译文和图解待复核。图文可离线阅读，外部链接和人体图谱需联网。','Character counts include punctuation and notes in this transcription. Pairing is editorial. Translations and diagrams await review. Read offline. Links and atlas views require a connection.')+'</p>'+
    t('在观络 4.13 或以上的分享面板粘贴整组编号。','Paste the pair code into Share on Guanluo 4.13 or later.')+'<code>'+code+'</code></footer></body></html>'
+}
+
+export function digitSheet(at,scope,lang=timeLang()){
+ if(!['zh-CN','zh-Hant','en'].includes(lang)||!['all','single','pair'].includes(scope))throw Error('未知导出范围')
+ const study=digitStudy(at,lang),rows=digitRows(lang,2)
+ const order=scope==='single'?[at]:scope==='pair'?[at,rows.findIndex(r=>r.id===study.peer)]:[at,(at+1)%3,(at+2)%3]
+ const w=(a,b)=>word(a,b,lang)
+ const title=w('手还是足','Hand or foot?')+' · '+order.map(i=>i+1).join(' → ')
+ const cards=order.map(i=>{
+   const {id,reading:r,question,note}=rows[i]
+   const code=passageCode({pair:pairIds[2],gloss:id,plain:false,sources:0})
+   return '<article><small>'+(i+1)+' / 3 · '+edition.chapter+' · '+r.heading+'</small>'+
+     '<blockquote lang="zh-Hant">'+r.line+'</blockquote><h2>'+question+'</h2><p>'+note+'</p>'+
+     '<a rel="noreferrer" href="'+readingLink(r)+'">'+w('核对原文','Check source')+' ↗</a>'+
+     '<a rel="noreferrer" href="'+publicAtlas+code+'">'+w('在 4.22+ 定位本句','Open in 4.22+')+'</a><code>'+code+'</code></article>'
+ }).join('')
+ return '<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+   '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'">'+
+   '<title>'+title+'</title><style>'+styles+'</style><h1>'+title+'</h1><main>'+cards+'</main><footer>'+
+   w('编者导读待核。离线可读，外链需联网。旧版请直接读本页，在新版分享面板粘贴对应编号。','Editorial notes pending review. Read offline. Links need a connection. Paste a code in Share on 4.22+.')+'</footer></html>'
 }
