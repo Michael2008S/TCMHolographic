@@ -1,3 +1,4 @@
+import {saveBook} from './cultureBook.js'
 import {handoff,wristHash,wristMode,wristTarget,wristHint,parseWrist} from './wristLink.js'
 import {publicDestination} from './receiverPolicy.js'
 import {publicAtlas,shareBase} from './shareLink.js'
@@ -88,6 +89,10 @@ export function mountWristCard(host,lesson,i){
        downloadText('guanluo-wrist-'+side+'-'+(reverse?'back':'read')+'-'+(i+1)+'.html',wristSheet(place,lang,mode.value==='here'?suggested:mode.value),'text/html')
        status.textContent=w('已生成离线卡，图谱链接只用公开站。','Offline card ready. Atlas links point only to the public site.')
      }catch{status.textContent=w('无法生成离线卡，请复制本幅编号。','Could not make the card. Copy the step code.')}
+   })
+   add('button',w('下载六幅动态读本','Download six-step reader'),'wristBook',()=>{
+     try{saveBook(wristHash(place),lang)}
+     catch{status.textContent=w('未能导出，请复制编号。','Export failed. Copy code instead.')}
    })
    const preview=add('small','','wristPreview')
    preview.setAttribute('role','status')

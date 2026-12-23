@@ -1,3 +1,4 @@
+import {saveBook} from './cultureBook.js'
 import {dialogueIntent} from './courseDialogue.js'
 import {motionLesson,motionKeys} from './motionLesson.js'
 import {courseLook} from './coursePrompts.js'
@@ -68,6 +69,15 @@ export function mountStop(root,lesson,i,to,pause,compare,hasPrevious){
  const code=add('input','');code.readOnly=true;code.id='stopCode'
  code.setAttribute('aria-label',t('定格编号','Stop code'))
  code.value=stopCode(lesson.id,i,to)
+ if(lesson.id==='cardiac'){
+   const book=add('button',t('下载两幅动态读本','Download comparison reader'))
+   book.id='mitralBook'
+   book.onclick=()=>{
+     pause()
+     try{saveBook(stopCode(lesson.id,i,to),lesson.lang)}
+     catch{reply.textContent=t('未能导出，请复制编号。','Export failed. Copy code instead.')}
+   }
+ }
  const copy=add('button',t('复制定格与对照编号','Copy comparison code'))
  copy.type='button'
  copy.onclick=async()=>{
