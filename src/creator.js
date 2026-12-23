@@ -5,6 +5,7 @@ import {markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
+import {lessonMovie} from './lessonMovie.js'
 import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
@@ -58,7 +59,7 @@ export function playPack(pack,play){
  })
  play(storySteps(pack),false,false,{author:pack.author,notes},undefined,startOf(pack.data.scenes))
 }
-export function setupCreator({topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
+export function setupCreator({projection,topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
  const saved=draftStorage()
  let draft,history,clean,updatePending=false
@@ -610,6 +611,18 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    send.querySelector('summary').onclick=()=>{if(!send.open)prepareSend()}
    send.ontoggle=()=>{if(send.open&&!send.querySelector('textarea').value)prepareSend()}
    const editions=$('editionActions')
+   button(editions,say('录制三维短课','Record 3D lesson'),'record-3d',guarded(async()=>{
+     if(encoding)return
+     if(!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
+     const copy=validatePack(scoped()),lang=$('workLanguage').value
+     $('dialog').close()
+     let result=say('三维作品已保存','3D recording saved')
+     try{await lessonMovie(copy,lang,projection())}
+     catch(e){result=e.name==='AbortError'?say('已取消','Cancelled'):e.message+say(' · 可改用图文视频或读本。',' · Try a text video or reader.')}
+     launch(null,null,false,lang)
+     $('workStatus').textContent=result
+     $('workStatus').scrollIntoView({block:'nearest'})
+   }))
    const cancel=button(editions,say('取消制作','Cancel export'),'cancel-export',()=>encoding?.abort())
    cancel.hidden=true
    const close=()=>encoding?.abort()

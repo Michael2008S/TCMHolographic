@@ -137,6 +137,19 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  assert.equal(await p.textContent('.welcome h2'),'观察中医的文化脉络')
  assert.equal(await p.textContent('#openVerses'),'读原文')
  await creator()
+ if(!phone){
+   await tap('[data-edit=spring-example]')
+   await tap('[data-edit=season-story]')
+   for(const el of await p.locator('.workShot .makerTools select:first-of-type').all())await el.selectOption('4')
+   await tap('#workConsent')
+   const pending=p.waitForEvent('download',{timeout:45000})
+   await tap('[data-edit=record-3d]')
+   const video=await pending
+   assert.match(video.suggestedFilename(),/-3d\.(webm|mp4)$/)
+   assert.ok((await readFile(await video.path())).length>5000)
+   await p.waitForSelector('#workConsent')
+   assert.equal(await p.locator('.workShot').count(),2)
+ }
  await tap('#goExtensions')
  p.once('dialog',d=>d.accept())
  await tap(installed+' [data-pack-action=remove]')

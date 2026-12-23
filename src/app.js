@@ -2164,7 +2164,7 @@ const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,plac
   openView:text=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,{text})
 })
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
-const creator=setupCreator({topic:()=>walks.almanac.snapshot(),dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
+const creator=setupCreator({projection:()=>({play:runPlan,player:showcase,visual}),topic:()=>walks.almanac.snapshot(),dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})
 const packs=extensions({dialog,creator:creator.open,play:runPlan,locate:key=>dissect([key])})
 setupLanguages(dialog)

@@ -119,3 +119,7 @@ test('原稿绑定逐条退修，改稿后不沿用结果，拒绝改写引文',
  file.rows[1].quote='不同原句'
  await assert.rejects(compareReview(p,file))
 })
+import {phaseAt} from '../src/lessonMovie.js'
+test('分镜首尾帧独立分配时长',()=>{
+ assert.deepEqual([0,6,9,12,15].map(t=>phaseAt({start:6,end:12},t)),[0,0,.5,1,1])
+})

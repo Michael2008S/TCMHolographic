@@ -37,13 +37,22 @@ export async function record(card,signal,progress,seconds){
        if(reason)reject(reason)
      }
      const stop=()=>finish(cancel())
-     const draw=now=>{
+     const draw=async now=>{
        if(done)return
        if(signal.aborted||document.hidden)return stop()
        start??=now
        const t=Math.min(1,(now-start)/(seconds*1000))
        if(now-last>=1000/24||t>=1){
          try{
+           if(card.transition?.(t)){
+             const before=performance.now()
+             recorder.pause()
+             await card.advance()
+             if(done)return
+             if(signal.aborted||document.hidden)return stop()
+             start+=performance.now()-before
+             recorder.resume()
+           }
            card.paint(t,true)
            progress(t)
            last=now;count++
@@ -67,7 +76,7 @@ export async function record(card,signal,progress,seconds){
        const problem=Error('短视频生成超时，请重试或改用海报。')
        finish(problem)
        reject(problem)
-     },Math.max(30000,(seconds+10)*1000))
+     },Math.max(30000,(seconds+10+(card.transition?60:0))*1000))
      recorder.start()
      frame=requestAnimationFrame(draw)
    })
