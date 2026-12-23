@@ -77,6 +77,24 @@ export function pairInquiry(entry,lang){
  ]
 }
 
+// Scope the active line to this panel. Free text never triggers a scene change.
+export function pairAnswer(entry,lang,text,selected){
+ const route=pairInquiry(entry,lang)
+ if(!route||typeof text!=='string'||text.length>80)return
+ const t=(a,b)=>say(lang,a,b)
+ const q=text.trim().toLowerCase().replace(/[？?。]$/,'')
+ const line=entry.lines.find(l=>l.channel===selected)
+ if(['回到两句','回到兩句','both lines'].includes(q))return {stage:0,text:entry.lines.map(l=>l.name+' · '+l.line).join(' / '),links:entry.lines.map(l=>[l.name,l.source])}
+ if(['哪条资料说表里','哪條資料說表裏','哪條資料說表里','which source states the pairing'].includes(q))return {
+   stage:2,text:route[2],links:[[entry.id+' · '+sources.PAIR.locator,sources.PAIR.url]]}
+ const where=['它在画面哪里','它在畫面哪裡','where is it'].includes(q)
+ if(!where&&!['这句说什么','這句說什麼','what does this line mean'].includes(q))return
+ if(!line)return {choose:true,text:t('先选一句，再问这句或它。','Select one line first.')}
+ const detail=!where?line.plain:entry.id==='G37'?t('只对读概念和经文，不对应实体器官。','Concepts and text only. No organ mapping.'):
+   t('请看下方本段图解，编者参照点 ','See the diagram below. Editorial marker ')+line.point+t('，不能从位置推出表里。','. Position does not establish pairing.')
+ return {stage:where?3:1,text:line.name+' · 「'+line.line+'」 · '+detail,links:[['《灵枢·经脉第十》',line.source]],segment:where&&entry.id!=='G37'?line:undefined}
+}
+
 export function inquiryPanel(id,lang,{read,move,center,root,end,previousId,stage=0}){
  const entry=inquiry(id,lang)
  if(!entry||!read)return
@@ -117,6 +135,40 @@ export function inquiryPanel(id,lang,{read,move,center,root,end,previousId,stage
    const restart=add(nav,'button',tr('回到两句','Both lines'))
    restart.dataset.pairFirst=''
    restart.onclick=()=>show(0)
+   const askBox=add(guide,'details','')
+   add(askBox,'summary',tr('问老师 · 本地资料问答','Ask the teacher · Local sources'))
+   const select=add(askBox,'select','')
+   select.style.maxWidth='100%'
+   select.setAttribute('aria-label',tr('选一句','Select a line'))
+   add(select,'option',tr('请选择一句','Select a line')).value=''
+   for(const l of lines)add(select,'option',l.name+' · '+l.line).value=l.channel
+   const bar=add(askBox,'div','')
+   bar.className='netActions'
+   const input=add(askBox,'input','')
+   input.maxLength=80;input.style.maxWidth='100%'
+   input.placeholder=tr('问当前两句','Ask about these lines')
+   input.setAttribute('aria-label',input.placeholder)
+   const send=add(askBox,'button',tr('提问','Ask'))
+   const output=add(askBox,'p','')
+   output.id='pairAnswer';output.setAttribute('role','status')
+   select.onchange=()=>{output.replaceChildren();input.value=''}
+   function answer(q){
+     const r=pairAnswer(entry,lang,q,select.value)
+     if(!r){output.textContent=tr('请用上方问题核对这组资料。','Choose one of the questions above.');return}
+     if(!r.choose)show(r.stage)
+     if(r.stage===0)select.value=''
+     output.textContent=r.text+' '
+     for(const [label,url] of r.links||[]){
+       const a=add(output,'a',label+' ↗ ')
+       a.href=url;a.rel='noreferrer';a.target='_blank'
+     }
+     if(r.segment)add(output,'button',tr('看这句的图解','View this segment')).onclick=()=>read(r.segment,stage)
+   }
+   send.onclick=()=>answer(input.value)
+   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send.click()}}
+   for(const q of [tr('这句说什么','What does this line mean'),tr('哪条资料说表里','Which source states the pairing'),tr('它在画面哪里','Where is it'),tr('回到两句','Both lines')]){
+     add(bar,'button',q).onclick=()=>answer(q)
+   }
    show(previousId&&entry.id!==previousId?0:stage)
  }
  for(const line of lines){

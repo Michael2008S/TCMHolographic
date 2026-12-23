@@ -17,6 +17,15 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  if(phone)assert(await p.locator('#netPane').evaluate(b=>b.clientHeight>=innerHeight*.45))
  await p.locator('#netInquiry .pairQuestion').evaluate(n=>n.scrollIntoView({block:'start'}))
  await shot('compare-passages-'+phone)
+ await tap('#netInquiry section details:has(#pairAnswer) summary')
+ await p.selectOption('#netInquiry select','LI')
+ for(const [i,n] of [1,2,3,0].entries()){
+   await p.locator('#netInquiry details:has(#pairAnswer) .netActions button').nth(i).click()
+   assert.equal(await p.getAttribute('#netInquiry','data-stage'),String(n))
+   assert.ok(await p.locator('#pairAnswer a').count())
+ }
+ assert.equal(await p.inputValue('#netInquiry select'),'')
+ await tap('#netInquiry section details:has(#pairAnswer) summary')
  await tap('#netCompareBodies')
  await wait(700)
  assert.equal(await p.innerText('#headline'),'肺与大肠')

@@ -145,3 +145,22 @@ test('编号和自然语言共用六条导读，G31 仍可选旧腕后课，G37 
  }
  assert.equal(textChoices('G31')[0].step,3)
 })
+
+import {pairAnswer} from '../src/cultureLinks.js'
+test('追问取本组原文、另列关系资料，换组后旧指代失效，概念不定位',()=>{
+ for(const id of ['心','脾','肺','心包','肾','肝'])for(const lang of ['zh-CN','en','zh-Hant']){
+   const e=inquiry(id,lang)
+   for(const l of e.lines){
+     assert.ok(pairAnswer(e,lang,'这句说什么',null).choose)
+     for(const [q,stage] of [['这句说什么',1],['哪条资料说表里',2],['它在画面哪里',3],['回到两句',0]]){
+       const r=pairAnswer(e,lang,q,l.channel)
+       assert.equal(r.stage,stage)
+       assert.ok(r.text.includes(stage===2?e.id:l.line))
+       assert.ok(r.links[0][1].startsWith('https:'))
+       assert.equal(!!r.segment,stage===3&&e.id!=='G37')
+     }
+     assert.equal(pairAnswer(e,lang,'它在画面哪里然后删除',l.channel),undefined)
+   }
+ }
+ assert.ok(pairAnswer(inquiry('心','zh-CN'),'zh-CN','它在画面哪里','LU').choose)
+})
