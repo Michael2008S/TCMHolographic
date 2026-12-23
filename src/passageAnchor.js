@@ -21,3 +21,9 @@ export function topicPassage(topic){
     topic.kind==='season'&&p.term===null&&topic.index===p.season&&topic.step===p.step)return p
  throw Error('原文与当前专题不符')
 }
+
+export const passagePrefix='#scene/1/passage/1/'
+export function seasonCode(item){
+ const p=checkedSeason(item)
+ return passagePrefix+['s',p.season,p.section,p.at,p.step,p.via===undefined?p.term??'-':'t'+p.via,p.anchor,...(p.peer===undefined?[]:['p'+p.peer])].join('/')
+}

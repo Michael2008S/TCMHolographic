@@ -26,7 +26,7 @@ await preview(async({p,tap,shot,wait})=>{
    assert(await p.locator('#seasonPair article canvas').first().isVisible())
    await tap('#seasonSave')
    const file=await pending
-   assert.equal(await readFile(await file.path(),'utf8'),seasonReading(0,lang).text)
+   assert.equal(await readFile(await file.path(),'utf8'),seasonReading(0,lang,3,{step:1,via:5}).text)
    await tap('#seasonPair summary')
    await tap('#seasonPeer summary')
    await tap('[data-peer-season="2"]')

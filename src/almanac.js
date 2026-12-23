@@ -135,7 +135,7 @@ export function createAlmanac({openAnatomy,show,creator}){
    position={kind:'term',index:i,step:0}
    refresh=()=>term(i,stop,peer)
    bindPassages(t.season,stop,i,undefined,peer)
-   bindCulture(t.season,(other,at=stop)=>tour(other,at),n=>term(i,stop,n),peer)
+   bindCulture(t.season,(other,at=stop)=>tour(other,at),n=>term(i,stop,n),peer,()=>position.passage)
    $('visitTour').onclick=()=>tour(t.season,stop,i,peer)
  }
  function tour(i,stop=0,origin,peer){
@@ -158,7 +158,7 @@ export function createAlmanac({openAnatomy,show,creator}){
    position={kind:'season',index:i,step:stop}
    refresh=()=>tour(i,stop,origin,peer)
    bindPassages(i,stop,null,previous?.index,peer)
-   bindCulture(i,(other,at=stop)=>tour(other,at),n=>tour(i,stop,origin,n),peer)
+   bindCulture(i,(other,at=stop)=>tour(other,at),n=>tour(i,stop,origin,n),peer,()=>position.passage)
    for(const b of panel.querySelectorAll('[data-stop-time]'))b.onclick=e=>{
      tour(i,+b.dataset.stopTime,origin,peer)
      if(e.detail===0)panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})

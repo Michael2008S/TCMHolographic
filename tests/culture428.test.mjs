@@ -74,3 +74,19 @@ test('无腕侧先询问，显式侧优先，反读按来源方向倒排，保�
  const r=localLesson('用30秒讲解当前两句',{topic:{kind:'season',index:2,step:2,passage}},'zh-CN')
  assert.deepEqual(r.steps[1].item,passage)
 })
+
+import {seasonReading} from '../src/seasonCulture.js'
+import {passageCode,parsePassage} from '../src/culturePosition.js'
+test('936 个位置的对读文本首链还原定位，另有两段和两个独立观察入口',()=>{
+ let count=0
+ for(let season=0;season<4;season++)for(let peer=0;peer<4;peer++)if(peer!==season)
+ for(const at of [0,1])for(const step of [0,1,2])for(let via=-1;via<12;via++){
+   const place=seasonPlace(season,'opening',at,step,via>=0&&via<6?season*6+via:null,via>=6?season*6+via-6:undefined,peer)
+   const pair=seasonReading(season,'zh-CN',peer,place)
+   assert.equal(new URL(pair.text.split('\n').find(row=>row.startsWith('https://'))).hash,passageCode(place))
+   assert.deepEqual(parsePassage(new URL(pair.entries[at].readingURL).hash).place,place)
+   assert.ok(pair.entries.every(e=>pair.text.includes(e.url)))
+   count++
+ }
+ assert.equal(count,936)
+})

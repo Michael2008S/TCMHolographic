@@ -1,3 +1,4 @@
+import {seasonPlace,seasonCode} from './passageAnchor.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {publicAtlas} from './shareLink.js'
 import {downloadText} from './storySheet.js'
@@ -48,14 +49,15 @@ export function localTermDate(year,index,full=false,lang=timeLang()){
 }
 // Both excerpts are openings in the same chapter. Leave their script intact.
 const contexts=['春三月，此謂發陳。天地俱生，萬物以榮。','夏三月，此謂蕃秀。天地氣交，萬物華實。','秋三月，此謂容平。天氣以急，地氣以明。','冬三月，此謂閉藏。水冰地坼，無擾乎陽。']
-export function seasonReading(first=0,lang=timeLang(),peer=3-first){
+export function seasonReading(first=0,lang=timeLang(),peer=3-first,origin={}){
  if(![0,1,2,3].includes(peer)||peer===first)throw Error('无效对照季')
  const w=(cn,en)=>word(cn,en,lang)
  const source=w('《素问·四气调神大论篇第二》','Suwen · Chapter 2')
  const middle=first===1||first===2
- const entries=[first,peer].map(i=>{
+ const entries=[first,peer].map((i,at)=>{
+   const place=seasonPlace(first,'opening',at,origin.step,origin.term,origin.via,peer)
    const t=seasonWords(i,lang)
-   return {index:i,line:t.line,ref:source+' · '+t.label+w('段开头',' opening'),
+   return {index:i,readingURL:publicAtlas+seasonCode(place),line:t.line,ref:source+' · '+t.label+w('段开头',' opening'),
      quote:contexts[i],
      gloss:i===1?w('读“蕃秀”时，接着看“華實”，把视线从花移向果实。','Read 蕃秀 alongside 華實. Shift your attention from blossom to fruit.'):
        i===2?w('读“容平”时，找下一句中分别写天与地的两个字“急”和“明”。','Read 容平 with the paired descriptions of sky and earth. Look for 急 and 明.'):
@@ -67,7 +69,9 @@ export function seasonReading(first=0,lang=timeLang(),peer=3-first){
  const title=(first>1||peer!==3-first?[first,peer].map(i=>seasonWords(i,lang).label).join(' / ')+w('对读',' comparison'):middle?w('夏秋对读','Summer and autumn'):w('春冬对读','Spring and winter'))+' · '+entries.map(e=>e.line).join(' / ')
  const labels=[w('原句','Text'),w('读词','Reading'),w('编者景物','Editorial imagery'),w('另看人体','Model task')]
  const rows=entries.map(e=>[e.ref+' · '+e.line,...[e.quote,e.gloss,e.scene,e.task].map((v,j)=>labels[j]+' · '+v)])
- const text=[title,...entries.map((e,i)=>[...rows[i],seasonSource,e.url].join('\n')),note].join('\n\n')
+ const focus=origin.section==='opening'?origin.at:0
+ const text=[title,w('从当前句重开对读','Reopen at the selected line'),entries[focus].readingURL,
+   ...entries.map((e,i)=>[...rows[i],seasonSource,w('从本句重开对读','Reopen from this line'),e.readingURL,w('另看人体第一站','Model stop 1'),e.url].join('\n')),note].join('\n\n')
  return {entries,title,rows,text,note}
 }
 export function shapeReading(lang=timeLang()){
@@ -114,7 +118,7 @@ export function culturePanel(index,lang=timeLang(),peer){
   <small>${say('白话和景物由观络编写，待复核。身体观察另选主题，不能据此推断脏腑变化。','Interpretations and scenery are editorial and await review. The separate model activity cannot predict changes in organs.')}</small>
  </section>`
 }
-export function bindCulture(index,open,select,peer){
+export function bindCulture(index,open,select,peer,origin=()=>undefined){
  const panel=document.getElementById('seasonPeer')
  if(!panel)return
  const buttons=panel.querySelectorAll('[data-peer-season]'),jump=panel.querySelector('#peerJump')
@@ -141,12 +145,12 @@ export function bindCulture(index,open,select,peer){
    status.textContent=word('请手动复制下方文本。','Copy the text below manually.')
  }
  pair.querySelector('#seasonSave').onclick=()=>{
-   const {text}=seasonReading(index,timeLang(),peer)
+   const {text}=seasonReading(index,timeLang(),peer,origin())
    try{downloadText(peer!==undefined&&peer!==3-index?`guanluo-seasons-${index}-${peer}.txt`:index===1||index===2?'guanluo-summer-autumn.txt':'guanluo-spring-winter.txt',text,'text/plain')}
    catch{manual(text)}
  }
  pair.querySelector('#seasonCopy').onclick=async()=>{
-   const {text}=seasonReading(index,timeLang(),peer)
+   const {text}=seasonReading(index,timeLang(),peer,origin())
    try{await navigator.clipboard.writeText(text);box.hidden=true;status.textContent=word('两段及链接已复制。','Both excerpts and links copied.')}
    catch{manual(text)}
  }

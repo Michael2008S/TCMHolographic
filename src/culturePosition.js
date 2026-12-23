@@ -2,16 +2,15 @@ import {publicAtlas} from './shareLink.js'
 import {drawQr} from './localQr.js'
 import {pairIds} from './verseCatalog.js'
 import {checkedPlaces} from './versePlaces.js'
-import {seasonPlace,checkedSeason} from './seasonPlaces.js'
+import {seasonPlace} from './seasonPlaces.js'
 import {word} from './timeWords.js'
 
 // Only public catalogue coordinates. Parse and re-encode to reject aliases,
 // unknown IDs, extra fields, malformed numbers and appended text.
-const prefix='#scene/1/passage/1/'
+import {passagePrefix as prefix,seasonCode} from './passageAnchor.js'
 export function passageCode(item){
  if(Object.hasOwn(item,'season')){
-   const p=checkedSeason(item)
-   return prefix+['s',p.season,p.section,p.at,p.step,p.via===undefined?p.term??'-':'t'+p.via,p.anchor,...(p.peer===undefined?[]:['p'+p.peer])].join('/')
+   return seasonCode(item)
  }
  const [p]=checkedPlaces([item])
  return prefix+['v',p.pair,p.gloss||'-',p.side||'-',p.mode||(p.plain?'plain':'text'),p.sources].join('/')
