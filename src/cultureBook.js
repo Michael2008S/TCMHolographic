@@ -120,3 +120,50 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
 export function saveBook(code,lang){
  downloadText('guanluo-'+(parseWrist(code)?'wrist':parseStop(code)?.id==='cardiac'?'mitral':parseStop(code)?.id)+'-reader.html',cultureBook(code,lang),'text/html')
 }
+
+// Rebuild from the public pair rather than capturing the user's screen.
+export async function comparisonCard(code,lang){
+ const pair=parseStop(code)
+ if(pair?.companion==null)throw Error('需要两幅')
+ const lesson=motionLesson(pair.id,lang),w=(a,b)=>word(a,b,lang)
+ const canvas=document.createElement('canvas')
+ canvas.width=1080;canvas.height=1540
+ const ctx=canvas.getContext('2d')
+ async function image(url){
+   const img=new Image()
+   img.src=url
+   await img.decode()
+   return img
+ }
+ const qr=await image(verseQr(publicAtlas+code))
+ const rows=await Promise.all([pair.step,pair.companion].map(async n=>{
+   const step=lesson.steps[n]
+   const svg=diagram(step.phase.id,n,lesson.steps.length,pair.id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" ')
+   return {step,n,img:await image('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))}
+ }))
+ function paint(progress=0,video=false){
+   ctx.fillStyle='#fbf5e9';ctx.fillRect(0,0,1080,1540)
+   function line(str,x,y,size,width=960){
+     ctx.fillStyle='#153e36';ctx.font=size+'px system-ui';ctx.fillText(str,x,y,width)
+   }
+   line(w('观络 · 两幅对照 · 编者示意，待复核','Guanluo · Editorial sketch · Pending review'),60,76,32)
+   line(lesson.title,60,153,48)
+   rows.forEach(({step,n,img},i)=>{
+     const top=196+i*500
+     ctx.fillStyle=video&&i===Number(progress>=.5)?'#ffe5b9':'#fff'
+     ctx.fillRect(45,top,990,470)
+     line((n+1)+' · '+step.part+' · '+step.label,78,top+54,36,914)
+     ctx.drawImage(img,240,top+62,600,200)
+     const parts=step.text.match(/.{1,30}/gu)||[]
+     parts.forEach((text,j)=>line(text,78,top+302+j*34,27,914))
+     line(step.sources.map(s=>s.label).join(' / '),78,top+446,23,914)
+   })
+   ctx.drawImage(qr,790,1230,230,230)
+   line(w('两端资料与同机位教学演示见图谱 · 4.18.1+','Both sources and model views · Atlas 4.18.1+'),60,1280,26,690)
+   const parts=lesson.limit.match(/.{1,29}/gu)||[]
+   parts.forEach((text,i)=>line(text,60,1336+i*32,25,685))
+   line(code,60,1500,24)
+   if(video){ctx.fillStyle='#a7462c';ctx.fillRect(0,1525,progress*1080,15)}
+ }
+ return {paint,canvas}
+}

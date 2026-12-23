@@ -10,12 +10,12 @@ function supported(){
  if(!globalThis.MediaRecorder?.isTypeSupported||!HTMLCanvasElement.prototype.captureStream)return []
  return availableFormats.filter(m=>MediaRecorder.isTypeSupported(m))
 }
-function photo(card){
+export function photo(card){
  card.paint()
  return new Promise((resolve,reject)=>card.canvas.toBlob(blob=>blob?.size?resolve(blob):reject(Error('无法保存图片，请关闭其他窗口后重试。')),'image/png'))
 }
 
-async function record(card,signal,progress,seconds){
+export async function record(card,signal,progress,seconds){
  const formats=supported()
  if(!formats.length)throw Error('当前浏览器不支持视频导出，请改用海报。')
  card.paint()

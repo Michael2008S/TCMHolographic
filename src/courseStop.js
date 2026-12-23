@@ -1,3 +1,5 @@
+import {photo,record} from './sceneMedia.js'
+import {comparisonCard} from './cultureBook.js'
 import {saveBook} from './cultureBook.js'
 import {dialogueIntent} from './courseDialogue.js'
 import {motionLesson,motionKeys} from './motionLesson.js'
@@ -77,6 +79,38 @@ export function mountStop(root,lesson,i,to,pause,compare,navigate){
  code.value=stopCode(lesson.id,i,to)
  if(code.value){
    const book=add('button',t('下载两幅动态读本','Download comparison reader'))
+   let controller
+   const poster=add('button',t('保存对照海报','Save poster'))
+   const movie=add('button',t('导出双幅短片','Export two-view clip'))
+   poster.dataset.pairPoster='';movie.dataset.pairClip=''
+   const movieLabel=movie.textContent
+   async function render(video){
+     if(controller){controller.abort();return}
+     pause()
+     controller=new AbortController()
+     const {signal}=controller
+     poster.disabled=true;movie.disabled=!video
+     if(video)movie.textContent=t('取消短片','Cancel clip')
+     try{
+       const card=await comparisonCard(stopCode(lesson.id,i,to),lesson.lang)
+       if(signal.aborted||!movie.isConnected)return
+       const blob=video?await record(card,signal,p=>{
+         if(!movie.isConnected)controller.abort()
+         reply.textContent=t('制作中 ','Rendering ')+Math.round(100*p)+'%'
+       },8):await photo(card)
+       if(signal.aborted||!movie.isConnected)return
+       const a=document.createElement('a')
+       a.download='guanluo-'+lesson.id+'-'+i+'-'+to+(video?(blob.type.startsWith('video/mp4')?'.mp4':'.webm'):'.png')
+       a.href=URL.createObjectURL(blob)
+       try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+       reply.textContent=t('已生成，查看下载。','Ready. Check downloads.')
+     }catch(e){
+       reply.textContent=e.name==='AbortError'?t('已取消','Cancelled'):t('导出失败，请改用静态读本。','Export unavailable. Try the reader.')
+     }finally{
+       controller=null;poster.disabled=movie.disabled=false;movie.textContent=movieLabel
+     }
+   }
+   poster.onclick=()=>render(false);movie.onclick=()=>render(true)
    book.id=lesson.id==='cardiac'?'mitralBook':'breathBook'
    book.onclick=()=>{
      pause()

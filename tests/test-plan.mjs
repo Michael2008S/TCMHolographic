@@ -27,6 +27,8 @@ const modules=[
  [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
  [/^journal/,'v36/languages story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],
  [/^(chineseScript|languages)$/,'v36/languages v40/studyLanguages v42/relationLanguage'],
+ [/^(courseStop|cultureBook|fieldWrist|motionLesson)$/,'v416/courseLook'],
+ [/^sceneMedia$/,'core/sceneMedia'],
  [/^scene$/,'core/sceneMedia core/sceneContext core/spatial v38/studyBreath v38/valveCycle v414/motionLesson'],
  [/^readings$/,'body/readings v412/versePairs v413/verseGuide v413/versePlaces site/peerJourney'],
  [/^lobeViewer$/,'v38/lungLobes v40/lobeFit v414/motionLesson'],
