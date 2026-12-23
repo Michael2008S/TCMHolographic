@@ -206,7 +206,11 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
       const back=()=>relationsNetwork(root,end,mode,saved,side,saved.language,resolveTrial)
       if(!classroom.start(bridgeLesson(side,saved.language,reverse),back))back()
     }:null,
-    readExcerpt:(index,where)=>walks.reader.select(index,'sketch',verseBack,where),
+    readExcerpt:(index,where,snapshot)=>{
+      const {root,end,mode,side}=snapshot.current
+      const inquiry=()=>relationsNetwork(root,end,mode,snapshot,side,snapshot.language,resolveTrial)
+      walks.reader.select(index,'sketch',{...verseBack,inquiry},where)
+    },
     readingLanguage,resolveTrial,share:sharing.open,mode,end,saved,side:preferred==='R'?'R':'L',
     open:(topic,s)=>explore(topic,null,false,s),
     locate(ref,bookmark){

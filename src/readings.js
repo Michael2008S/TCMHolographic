@@ -116,7 +116,14 @@ export function createReader({show,go,showPoint,clip,openLinks}){
      jump.onclick=()=>{clip.play(false);openLinks(choice,wrist()?hand:undefined)}
      $('allVerses').parentElement.prepend(jump)
    }
-   if(back){
+   if(back?.inquiry){
+     const button=document.createElement('button')
+     button.id='returnInquiry'
+     button.textContent=w('回到这条关系','Return to this relationship')
+     button.onclick=()=>{clip.play(false);back.inquiry()}
+     $('allVerses').parentElement.prepend(button)
+   }
+   if(back?.run){
      const button=document.createElement('button')
      button.id=back.pair?'returnPair':back.hand?'returnHand':'returnHour'
      button.textContent=back.label

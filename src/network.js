@@ -185,7 +185,11 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
      const old=$('netInquiry')
      const box=inquiryPanel(subject,language,{root,end,center,
        move:key=>move(pairReference(key)),
-       read:readExcerpt?line=>leave(()=>readExcerpt(line.index,sideAt(anchor(),line.point))):null})
+       read:readExcerpt?line=>{
+         const snapshot={current:state(),back:back.slice(),language,excerpt:line.channel}
+         const where=sideAt(anchor(),line.point)
+         leave(()=>readExcerpt(line.index,where,snapshot))
+       }:null})
      if(box){
        box.open=!!old?.open
        if(old)old.replaceWith(box)
@@ -308,4 +312,12 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
  modal.onclose=()=>{if(!modal.open)cleanup()}
  modal.showModal()
  render(initial.pose)
+ if(saved?.excerpt&&$('netInquiry')){
+   const button=[...$('netInquiry').querySelectorAll('[data-excerpt]')].find(b=>b.dataset.excerpt===saved.excerpt)
+   if(button){
+     $('netInquiry').open=true
+     button.focus()
+     button.scrollIntoView({block:'nearest'})
+   }
+ }
 }
