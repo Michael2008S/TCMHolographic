@@ -258,3 +258,11 @@ test('对照标记随镜次交换与移机，撤回不覆盖另一窗口的新�
  assert.equal(db.get('authorization'),'off')
  s[3].peer=true;assert.throws(()=>validatePack(p))
 })
+
+test('腕后口语进入目录和短课保持同侧，缩写不丢失分叉入口',()=>{
+ for(const suffix of ['手腕两条线','腕后两线','手腕的两条线','腕後兩條線']){
+   assert.equal(findEntries(suffix).matches[0]?.kind,'fork')
+   assert.equal(findEntries('右'+suffix).matches[0]?.side,'R')
+   assert.equal(wristStory('用30秒讲解右'+suffix,'zh-CN').side,'R')
+ }
+})

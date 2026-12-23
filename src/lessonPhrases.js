@@ -20,7 +20,7 @@ export function readingWordsForCommand(raw){
    if(/^(?:the )?(?:current|these) two lines$/.test(tell[1]))return '用'+tell[2]+'秒讲解当前两句'
  }
  const cn=q.replace(/([春夏秋冬])(?:天|季)?(?:和|与|、)?([春夏秋冬])(?:天|季)?对读$/,'$1$2对读')
-   .replace(/手腕(?:后)?的?两(?:条)?线$/,'腕后两线')
+   .replace(/(?:手腕(?:后)?|腕后)的?两(?:条)?线$/,'腕后两条线')
    .replace(/讲(?=(?:[左右]侧?)?腕后(?:的)?两(?:条)?线$|[春夏秋冬]{2}对读$|当前两句$)/,'讲解')
  return /(?:腕后(?:的)?两(?:条)?线|对读|当前两句)$/.test(cn)?cn:raw
 }
