@@ -164,3 +164,17 @@ test('追问取本组原文、另列关系资料，换组后旧指代失效，�
  }
  assert.ok(pairAnswer(inquiry('心','zh-CN'),'zh-CN','它在画面哪里','LU').choose)
 })
+
+import {cultureTalk,seasonStory} from '../src/cultureTalk.js'
+test('十二种季节对读，可选首镜并保存三语 30 秒作品，跨篇不指定人体',()=>{
+ for(const lang of ['en','zh-Hant','zh-CN'])for(const a of '春夏秋冬')for(const b of '春夏秋冬')if(a!==b){
+   const talk=cultureTalk('用30秒讲解'+a+b+'对读',lang)
+   for(const start of [0,1]){
+     const p=sample(),{scenes,title,source}=seasonStory(talk,start)
+     const copy=validatePack({...p,title,source,data:{scenes}})
+     assert.equal(citationFor(scenes[0],lang).quote,talk.steps[start].quote)
+     assert.equal(storySteps(copy).reduce((s,r)=>s+r.seconds,0),30)
+   }
+ }
+ assert.equal(seasonStory(cultureTalk('用30秒讲解跨篇读形')),undefined)
+})

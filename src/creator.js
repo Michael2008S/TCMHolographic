@@ -232,6 +232,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        controls.className='makerTools'
        const items=draft.data.scenes
        const move=n=>{const j=i+n;[items[j],items[i]]=[items[i],items[j]];draw();host.children[j].querySelector('button:not(:disabled)').focus()}
+       if(i)button(controls,say('设为首镜','Make first'),'first',()=>{items.unshift(items.splice(i,1)[0]);draw()})
        button(controls,'上移','up',()=>move(-1)).disabled=!i
        button(controls,'下移','down',()=>move(1)).disabled=i===items.length-1
        button(controls,'删除','remove',()=>{items.splice(i,1);draw()}).disabled=items.length===1
@@ -375,7 +376,25 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        suggestions.hidden=false
        const host=document.createElement('section')
        suggestions.append(host)
-       mountTalk(host,result,{},reading?.passage?.at??0)
+       const at=/(当前|眼前|这|current|these)/i.test(local)?reading?.passage?.at??0:0
+       const stop=mountTalk(host,result,{},at)
+       const story=seasonStory(result,at)
+       if(story){
+         const first=options(host,result.steps.map((r,i)=>[i,say('首镜 · ','First · ')+r.ref]),at,()=>{})
+         first.setAttribute('aria-label',say('选择首镜','Choose the first shot'))
+         button(host,say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
+           const {scenes,title,source}=seasonStory(result,Number(first.value))
+           const next={...fresh(),title,source,data:{scenes}}
+           validatePack(next)
+           stop();draft=next;$('workPrompt').value='';load()
+           message(say('可编辑、撤销或另存。模型任务由编者另选。','Edit, undo or save a copy. Model tasks are editorial.'))
+         }))
+         button(host,say('保留原稿','Keep draft'),'cancel-story',()=>{stop();clearSuggestions()})
+       }else{
+         const hint=document.createElement('p')
+         hint.textContent=say('保留文字对读。选两季并指定 8 至 40 秒可编排两镜。','Text reading only. Choose two seasons and 8–40 seconds for two shots.')
+         host.append(hint)
+       }
        message(result.title+' · '+say('文本短讲预览，不改变当前草稿','Reading preview · draft unchanged'))
        return
      }
@@ -526,4 +545,4 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
  $('openCreator').onclick=()=>launch()
  return {open:launch,compose:context=>launch(null,null,false,activeLanguage(),undefined,context)}
 }
-import {mountTalk} from './cultureTalk.js'
+import {mountTalk,seasonStory} from './cultureTalk.js'

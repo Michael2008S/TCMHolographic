@@ -81,3 +81,19 @@ export function mountTalk(host,plan,{open,read}={},initial=0){
  show(plan.steps[initial]?initial:0)
  return pause
 }
+
+// Each opening has a separate editorial observation. Cross-chapter readings
+// deliberately remain text-only when the catalogue has no matching activity.
+export function seasonStory(plan,first=0){
+ if(!plan?.reading||plan.steps.length!==2||![0,1].includes(first))return
+ const scenes=[]
+ for(const {item:p,seconds,quote} of plan.steps){
+   if(p?.section!=='opening'||!Number.isInteger(seconds)||seconds<4||seconds>20)return
+   const line=passageRows(p,plan.lang)[p.at]
+   if(line.quote!==quote)return
+   scenes.push({key:'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,seconds})
+ }
+ if(first)scenes.reverse()
+ const w=(cn,en)=>word(cn,en,plan.lang)
+ return {title:plan.title.slice(0,50),source:w('《素问·四气调神大论篇第二》 · 两季段首。模型观察由编者另选，待核。','Suwen · Chapter 2 · Season openings. Separate editorial model tasks pending review.'),scenes}
+}
