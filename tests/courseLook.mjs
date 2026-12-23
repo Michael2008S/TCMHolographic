@@ -118,8 +118,17 @@ await preview(async({p,tap,shot,wait})=>{
    assert(meta.includes('ZA-'+id),layer+' · '+meta)
    assert((await p.innerText('#wristLayers [role=status]')).includes('ZA-'+id))
    assert.equal(await p.inputValue('#fieldList'),id)
+   await tap('#fieldOther')
+   const left={muscle:'515084879',bone:'545245167',nerve:'498796664',artery:'24849637',vein:'610701702'}[layer]
+   assert.equal(await p.inputValue('#fieldList'),left)
+   assert.match(await p.innerText('#wristLayers [role=status]'),new RegExp('左腕.*ZA-'+left))
+   await tap('[data-wrist-layer="'+layer+'"]')
+   assert.equal(await p.inputValue('#fieldList'),left)
+   await tap('#fieldOther')
  }
+ await tap('#fieldOther')
  await tap('#wristNear')
+ assert.match(await p.innerText('#wristLayers [role=status]'),/左腕.*498796664/)
  assert.match(await p.innerText('#wristLayers'),/没有共同命中/)
  await tap('#wristReturn')
  assert.equal(await p.inputValue('#courseSelect'),'5')

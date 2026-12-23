@@ -196,7 +196,9 @@ export function openField(dialog,region,geometryFor,sourceId,command,migration,w
        pin=null;back=false;solo=false
        choose(p)
      })
+     let syncWrist
      function redraw(){
+       syncWrist?.()
        $('fieldName').textContent=name(current)
        $('fieldPair').textContent=pin===current?say('已固定，请选另一项','Pinned. Pick another.'):pin?say('青色参照 · ','Teal · ')+name(pin):say('金色选中 · 点击模型切换','Gold · Tap to select')
        const missingPin=pin?.side&&pin!==current&&!oppositeField(items,pin)
@@ -366,13 +368,14 @@ export function openField(dialog,region,geometryFor,sourceId,command,migration,w
      }
      syncList();redraw();frame()
      if(wrist){
-       const rows=wristLayers(items,wrist.side)
+       let observed=wrist.side
+       const layers={L:wristLayers(items,'L'),R:wristLayers(items,'R')}
        const nav=document.createElement('section')
        nav.id='wristLayers'
        root.querySelector('.fieldMenu').prepend(nav)
-       const side=wrist.side==='L'?say('左腕','Left wrist'):say('右腕','Right wrist')
+       const sideLabel=s=>s==='L'?say('左腕','Left wrist'):say('右腕','Right wrist')
        const note=document.createElement('p')
-       note.textContent=side+' · '+wrist.quote+' · '+say('逐层单看同侧完整部件。再次点层名复位。体表图示另看，空间归属待核。','Isolated whole parts. Select again to reset. Surface diagram separate. Alignment awaits review.')
+       note.textContent=say('原句起始侧 · ','Started at · ')+sideLabel(wrist.side)+' · '+wrist.quote+' · '+say('逐层单看同侧完整部件。再次点层名复位。体表图示另看，空间归属待核。','Isolated whole parts. Select again to reset. Surface diagram separate. Alignment awaits review.')
        nav.append(note)
        function button(label,run){
          const b=document.createElement('button')
@@ -383,20 +386,27 @@ export function openField(dialog,region,geometryFor,sourceId,command,migration,w
          chat.reset()
          clear()
          pendingChoice=false;$('fieldMatches').hidden=true
-         current=rows[i].part;pin=null;solo=true;back=false;all=false
+         current=layers[observed][i].part;pin=null;solo=true;back=false;all=false
          alpha.value=14
          syncList();redraw();frame()
-         status.textContent=side+' · '+rows[i].label+' · ZA-'+current.id
+
        }
-       for(const [i,row] of rows.entries())button(row.label,()=>show(i)).dataset.wristLayer=row.part.type
+       for(const [i,row] of layers[observed].entries())button(row.label,()=>show(i)).dataset.wristLayer=row.part.type
        const status=document.createElement('p')
        status.setAttribute('role','status')
        button(say('正中神经与月骨近看','Compare nerve and lunate'),()=>{
-         chat.reset();clear();near('wrist',wrist.side)
-         status.textContent=wrist.warning
+         chat.reset();clear();near('wrist',observed)
        }).id='wristNear'
        button(say('返回体表原句','Return to surface'),()=>modal.close()).id='wristReturn'
        nav.append(status)
+       syncWrist=()=>{
+         if(current.side==='L'||current.side==='R')observed=current.side
+         const selected=layers[observed].find(row=>row.part===current)
+         for(const b of nav.querySelectorAll('[data-wrist-layer]'))
+           b.setAttribute('aria-pressed',String(!!selected&&b.dataset.wristLayer===current.type))
+         status.textContent=sideLabel(observed)+' · '+(selected?selected.label+' · ZA-'+current.id:say('选择一层回到手腕','Pick a layer to return to the wrist'))+
+           (localKind(current,pin)==='wrist'?' · '+wrist.warning:'')
+       }
        show(0)
      }
      if(migration){
