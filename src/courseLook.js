@@ -3,7 +3,7 @@ import {word} from './timeWords.js'
 import {courseLook} from './coursePrompts.js'
 export {courseLook,lookTitles} from './coursePrompts.js'
 
-export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
+export function mountCourseLook(root,lesson,{jump,pause,refs,companion,compareWrist}){
  const w=(cn,en)=>word(cn,en,lesson.lang)
  let current,next=companion,navigating=false
  const history=[]
@@ -69,6 +69,7 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
      openAt(target)
    }
    const pair=add('button',(from==null?w('对照 ','Compare '):w('回到 ','Back to '))+label(other),'lookPair',()=>{
+     if(compareWrist)return compareWrist({at:other,peer:i,panel:'look'})
      go(other,i)
    })
    pair.setAttribute('aria-controls','courseModel')

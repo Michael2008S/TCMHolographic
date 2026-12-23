@@ -1,3 +1,4 @@
+import {courseLook} from './coursePrompts.js'
 import {dialogueIntent} from './courseDialogue.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {word} from './timeWords.js'
@@ -50,7 +51,7 @@ export function wristAnswers(lesson,i){
      (pair?w('本幅对照整体轮廓。',' This step compares whole outlines.'):'')]
  ].map(([id,label,text])=>({id,label,answer:[scope,text,id==='side'?'':arrows].filter(Boolean).join('\n')}))
 }
-export function wristMove(raw,lesson,i){
+export function wristMove(raw,lesson,i,peer){
  if(typeof raw!=='string'||raw.length>96||lesson?.id!=='wrist-bridge'||!lesson.steps[i])return
  const q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase()).replace(/[？?。!]$/,'').replaceAll('側','侧')
  // Match both clauses before applying either change. Only allow named views.
@@ -59,7 +60,7 @@ export function wristMove(raw,lesson,i){
  const source=/^(?:换到|切换到)(左|右)侧,?再(?:看原句|回到原句)$/.exec(q)
  if(source)return {side:source[1]==='左'?'L':'R',at:lesson.steps.findIndex(s=>s.quote)}
  if(dialogueIntent(raw)==='next'&&i+1<lesson.steps.length)return {at:i+1}
- if(dialogueIntent(raw)==='compare')return {at:(i+1)%lesson.steps.length}
+ if(dialogueIntent(raw)==='compare')return {at:peer??courseLook(lesson,i).to,peer:i}
  if(/^(回到刚才|回到刚才那句话|上一步|go back|back)$/.test(q))return {back:true}
  if(/^(回到原句|原句在哪里|看原句|看两句原文|show (the )?quotes?)$/.test(q))return {at:lesson.steps.findIndex(s=>s.quote)}
  if(/^(上一幅说了什么|上一幅|previous step)$/.test(q)&&i>0)return {at:i-1}
@@ -67,7 +68,7 @@ export function wristMove(raw,lesson,i){
  const m=/^(?:换到|切换到|换)(左|右)侧(?:再看)?$|^switch to (left|right)$/.exec(q)
  if(m)return {side:['左','left'].includes(m[1]||m[2])?'L':'R'}
 }
-export function mountWristQuestion(root,lesson,i,navigate,canBack){
+export function mountWristQuestion(root,lesson,i,navigate,canBack,peer){
  const rows=wristAnswers(lesson,i)
  root.replaceChildren();root.open=false;root.hidden=!rows
  if(!rows)return
@@ -108,7 +109,7 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack){
  }
  form.onsubmit=e=>{
    e.preventDefault()
-   const action=wristMove(input.value,lesson,i)
+   const action=wristMove(input.value,lesson,i,peer)
    if(action){
      input.value=''
      if(!action.back||canBack)return navigate(action)
@@ -135,7 +136,7 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack){
    if(intent==='text')return ask('literal')
    if(intent==='diff'){
      input.value=''
-     const a=lesson.steps[i],b=lesson.steps[(i+1)%lesson.steps.length]
+     const a=lesson.steps[i],b=lesson.steps[peer??courseLook(lesson,i).to]
      reply.textContent=a.label+' · '+a.text+'\n'+b.label+' · '+b.text
      return
    }
