@@ -205,7 +205,7 @@ check('4.8 按两个编号筛选候选',"$('[data-field=course]')?.options.lengt
 
 check('4.12 首日不展示回访项',"$('[data-field=helps]').getClientRects().length && !$('[data-field=week]').getClientRects().length","select($('#phase'),'first')")
 check('4.12 七日恢复单独记录',"$('[data-field=week]').getClientRects().length && !$('[data-field=helps]').getClientRects().length && !localStorage.length","select($('#phase'),'week')")
-load('acceptance/functional.html',"[...document.querySelectorAll('#cases h2')].slice(-28).map(item=>item.innerText.split('　')[0]).join('/')==='V4.10/V4.10.1/V4.11/V4.12/V4.12.1/V4.13/V4.14/V4.14.1/V4.15/V4.16/V4.16.1/V4.17/V4.18/V4.18.1/V4.19/V4.20/V4.20.1/V4.21/V4.22/V4.22.1/V4.23/V4.24/V4.24.1/V4.25/V4.26/V4.26.1/V4.27/V4.28'")
+load('acceptance/functional.html',"[...document.querySelectorAll('#cases h2')].slice(-31).map(item=>item.innerText.split('　')[0]).join('/')==='V4.10/V4.10.1/V4.11/V4.12/V4.12.1/V4.13/V4.14/V4.14.1/V4.15/V4.16/V4.16.1/V4.17/V4.18/V4.18.1/V4.19/V4.20/V4.20.1/V4.21/V4.22/V4.22.1/V4.23/V4.24/V4.24.1/V4.25/V4.26/V4.26.1/V4.27/V4.28/V4.28.1/V4.29/V4.30'")
 const follow=text=>`$('#pocketQuery').value=${JSON.stringify(text)};$('#pocketForm button').click()`
 atlas()
 check('4.10.1 双点讲解',"$('#pocketAnswer')?.innerText.includes('定位右侧太渊')",ask('用25秒讲解右侧列缺和太渊的关系'))

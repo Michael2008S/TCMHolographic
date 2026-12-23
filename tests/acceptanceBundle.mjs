@@ -76,7 +76,8 @@ try{
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
  // 46 payload files and the checksum manifest itself.
- assert.equal(files.size,48)
+ assert.equal(files.size,49)
+ assert(files.has('acceptance/culture-430.md'))
  assert(files.has('acceptance/culture-426.md'))
  assert(files.has('acceptance/culture-428.md'))
  assert.equal(await readFile(join(tmp,'acceptance/culture-424.md'),'utf8'),await readFile('docs/culture-424.md','utf8'))
