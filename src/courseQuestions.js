@@ -20,7 +20,15 @@ function directory(){
    const entry={kind:'verse',key,gloss,title:question,english:digits[2][gloss].question,detail:versePair(key,'zh-CN').title+' · 读词',enDetail:versePair(key,'en').title+' · Word guide',section:'漫游'}
    for(const rows of digits){add(rows[gloss].question,entry);term(rows[gloss].term,entry)}
    if(key===3)for(const q of gloss?['銳眥','锐眦','outer corner']:['內眥','内眦','inner corner'])add(q,entry)
-   if(key===2&&!gloss)for(const q of ['大指是脚趾吗','大指是手指还是脚趾','大指是拇指还是大脚趾'])add(q,entry)
+   if(key===2){
+     const names=[
+       ['足大指','足的大指','大指是脚趾吗','腳的大指','脚的大指','big toe','大脚趾'],
+       ['手小指','手的小指','手上的小指','little finger'],
+       ['手大指','手的大指','手上的大指','手的大拇指','hand thumb']
+     ]
+     for(const q of names[gloss])term(q,entry)
+     if(gloss!==1)for(const q of ['大指是手指还是脚趾','大指是拇指还是大脚趾','为什么两句都写大指','两个大指','两句里的大指有什么不同','thumb or big toe','why do both say 大指'])term(q,entry)
+   }
  })
  }
  const glosses=langs.map(wristGlosses),lessons=langs.map(lookTitles)

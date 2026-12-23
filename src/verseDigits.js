@@ -79,6 +79,7 @@ export function digitLesson(root,select,initial,pair=2){
      const p=add('p',''),mark=document.createElement('mark'),pos=text.indexOf(key)
      mark.textContent=key;p.append(text.slice(0,pos),mark,text.slice(pos+key.length))
    }
+   if(pair!==2)add('small',word('段名中的“手、足”标识经脉。请另看本句所指的“'+term+'”。','手 and 足 belong to the channel heading. Read '+term+' in its own context.'))
    add('p',word('编者导读 · ','Reading note · ')+note)
    const a=add('a',edition.chapter+' · '+r.heading+word(' · 第 '+r.start+' 字起',' · from character '+r.start)+' ↗')
    a.href=readingLink(r);a.target='_blank';a.rel='noreferrer'

@@ -219,6 +219,8 @@ export function setupReadingMode(pause,current=()=>null){
   if(matches[0]?.choose&&matches[0].anchor){
    const first=matches[0]
    summary.textContent=word(first.title+' · 请选择腕侧与读序。',first.english+' · Choose wrist and reading direction.')
+  }else if(matches[0]?.choose&&matches.filter(e=>e.choose).length>1&&['verse','season'].includes(matches[0].kind)){
+    summary.textContent=word('有多处原文，请先选一句，再看语境。','Choose a passage to read in context.')
   }else if(list.firstElementChild)list.firstElementChild.click()
   else summary.textContent='可搜索“腕后两句”“次指是哪个手指”、经脉或编号，例如 LU7、G31。'
   list.scrollLeft=0;list.scrollTop=0

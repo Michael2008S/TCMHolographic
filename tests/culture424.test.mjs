@@ -27,3 +27,16 @@ test('左右正反读的三语问答、按钮与有序搭档相同',()=>{
    }
  }
 })
+
+import {findEntries} from '../src/atlasIndex.js'
+import {pairIds} from '../src/verseCatalog.js'
+import {positionLabel} from '../src/libraryPositions.js'
+test('明确手足时定位，比较同字时给出两处段落',()=>{
+ for(const search of [textChoices,q=>findEntries(q).matches]){
+   const places=q=>search(q).filter(e=>e.kind==='verse'&&e.key===2&&e.gloss!=null).map(e=>e.gloss)
+   for(const q of ['手大指','手的大指','手小指','足大指','足的大指'])assert.deepEqual(places(q),[q.includes('足')?0:q.includes('小')?1:2])
+   for(const q of ['为什么两句都写大指','大指是手指还是脚趾','大指是拇指还是大脚趾','thumb or big toe'])assert.deepEqual(places(q),[0,2])
+ }
+ const label=positionLabel({pair:pairIds[6],gloss:'lu-text',sources:0,plain:false},'zh-CN')
+ assert.match(label,/中焦 · 段名/)
+})

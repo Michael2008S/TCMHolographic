@@ -39,7 +39,7 @@ export function positionLabel(item,lang=timeLang()){
  const i=pairIds.indexOf(item.pair)
  const index=keysForPair(i).indexOf(item.gloss)
  const row=i===0?wristGlosses(lang)[index]:digitRows(lang,i)[index]
- const context=row?.part?(w(row.part,row.part==='手'?'Hand':'Foot')+' · '+row.reading.heading):''
+ const context=row?.part?[(i===2?w(row.part==='手'?'手指':'足趾',row.part==='手'?'Finger':'Toe')+' · ':'')+w('段名','Heading')+' '+row.reading.heading]:''
  return [versePair(i,lang).title,row?.term,context,item.side,
    item.mode==='source'?w('出处','Source'):item.mode==='diagram'?w('图示','Diagram'):w('正文','Text'),
    item.plain?w('白话','Notes'):'',item.sources?w('依据','Sources')+' '+[1,2].filter(n=>item.sources&n).join('+'):''].filter(Boolean).join(' · ')
