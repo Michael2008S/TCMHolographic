@@ -1,3 +1,4 @@
+import {readingWordsForCommand} from './lessonPhrases.js'
 import {simplifiedCommand,traditionalText} from './chineseScript.js'
 import {activeLanguage,studyText,studyTerms} from './studyLanguages.js'
 import {motionTerms} from './motionTerms.js'
@@ -67,6 +68,8 @@ function englishCommand(q){
 }
 export function sceneWords(text){
  if(typeof text!=='string'||!text.trim()||text.length>120||/[<>\x00-\x1f]/.test(text))return
+ const reading=readingWordsForCommand(text)
+ if(reading!==text)return {cn:reading,language:/[a-z]/i.test(text)?'en':text!==simplifiedCommand(text)?'zh-Hant':'zh-CN'}
  if(/\p{Script=Han}/u.test(text)){
    const cn=simplifiedCommand(text)
    if(cn!==text)return {cn,language:'zh-Hant'}

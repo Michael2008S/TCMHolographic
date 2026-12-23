@@ -1,3 +1,4 @@
+import {readingWordsForCommand} from './lessonPhrases.js'
 import {anchorEntries} from './courseAnchor.js'
 import {questionEntries} from './courseQuestions.js'
 import {courseEntries,wristTerms,fingerTerms} from './courseSearch.js'
@@ -167,7 +168,7 @@ for(const key of regionalLayers)for(const [index,part] of segments(key).entries(
 }
 const suggestions=['手部','足三里','心脏','手太阴肺经','阴阳水车','古籍对读','人体内部','四君子汤']
 export function findEntries(raw,section='全部'){
- raw=bodyAlias(raw,true)
+ raw=bodyAlias(readingWordsForCommand(raw),true)
  const input=clean(pointCodeQuery(String(raw).slice(0,96)))
  const blocked=['safety','distribution'].includes(parseQuery(input).key)
  const sided=input.replace(/^(?:请问|请|我想看|看一下|查看|看看|显示|找一找|搜索)+/,'').replace(/(?:在哪里|在哪儿|的位置|怎么走|经过哪里|的路线|是什么)$/,'').replace(/^([左右])(?:侧|边|邊)?的?/,'$1')

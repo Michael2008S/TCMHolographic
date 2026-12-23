@@ -90,3 +90,21 @@ test('936 个位置的对读文本首链还原定位，另有两段和两个独�
  }
  assert.equal(count,936)
 })
+
+import {sceneIntent} from '../src/sceneContext.js'
+import {textChoices} from '../src/readingMode.js'
+test('礼貌词和英文机位全句匹配，冲突、否定及尾随命令不执行',()=>{
+ for(const [cn,en] of [['心脏','heart'],['肺','lungs'],['肝脏','liver'],['左肺上叶','left upper lobe']])
+ for(const [face,view] of [['正面','front'],['侧面','side'],['背面','back']]){
+   const q='看看'+cn+'，再从'+face+'看'
+   const act=sceneIntent(q)
+   assert.deepEqual(sceneIntent('请'+q),act)
+   assert.equal(sceneIntent('Show the '+en+' from the '+view).portrait,act.portrait)
+   for(const bad of ['不要'+q,q+'再删除',q+'再从侧面看'])assert.equal(sceneIntent(bad),null)
+ }
+ assert.equal(sceneIntent('請看看心臟，再從背面看')?.portrait,'rear')
+ for(const q of ['秋天和春天对读','秋季和春季对读','秋與春對讀','Autumn and spring'])assert.deepEqual(textChoices(q).map(r=>r.key),[2,0])
+ assert.deepEqual(textChoices('Lung and Large Intestine')[0].via,['G31'])
+ assert.equal(wristStory('用30秒讲腕后的两条线','zh-CN').chooseSide,true)
+ for(const q of ['用30秒讲解右手腕的两条线','Explain the two lines behind the right wrist in 30 seconds'])assert.equal(wristStory(q,'en').side,'R')
+})

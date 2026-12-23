@@ -1,3 +1,4 @@
+import {readingWordsForCommand} from './lessonPhrases.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {blockedDemo,spoken,pointCodeQuery} from './navigation.js'
 import {relationPhrase} from './graph.js'
@@ -9,7 +10,7 @@ const relation=/(?:的|有|有什么|之间的)?(?:表里|相生|相克)?(?:关�
 // input still goes through the privacy and urgency guards at both entry points.
 export function lessonRequest(raw){
  if(typeof raw!=='string'||!raw.trim()||raw.length>120||/[<>\x00-\x1f]/.test(raw))return
- const timing=lessonTiming(simplifiedCommand(raw.normalize('NFKC')))
+ const timing=lessonTiming(simplifiedCommand(readingWordsForCommand(raw).normalize('NFKC')))
  if(!timing)return
  const {query,total,explicit:duration}=timing
  let q=spoken(pointCodeQuery(query))

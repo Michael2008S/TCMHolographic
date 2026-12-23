@@ -1,3 +1,4 @@
+import {readingWordsForCommand} from './lessonPhrases.js'
 import {seasonPlace,seasonCode} from './passageAnchor.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {publicAtlas} from './shareLink.js'
@@ -160,7 +161,7 @@ const normal=s=>simplifiedCommand(s.toLowerCase()).replace(/[謂]/g,'谓').repla
 const chapter=['四气调神大论','四气调神大论篇第二','素问四气调神大论','素问四气调神大论篇第二','suwenchapter2','fourseasons']
 export function seasonEntries(raw,section){
  if(!['全部','漫游'].includes(section)||raw.length>96)return []
- const q=normal(raw).replace(/^(?:我想看|查看|搜索|请问)/,'')
+ const q=normal(readingWordsForCommand(raw)).replace(/^(?:我想看|查看|搜索|请问)/,'')
  if(!q)return []
  const term=solar.findIndex(([name])=>normal(name)===q)
  if(term>=0)return [{kind:'term',key:term,section:'漫游',culture:true,rank:-2,title:terms[term].name,english:solar[term][0],detail:terms[term].title,enDetail:solar[term][1]}]

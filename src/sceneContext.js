@@ -1,3 +1,4 @@
+import {cameraPhrase} from './lessonPhrases.js'
 import {cultureIntent,cultureReply} from './cultureQuestions.js'
 import {frameShot} from './frameShots.js'
 import {lessonContext,localLesson} from './localLesson.js'
@@ -40,11 +41,8 @@ export function sceneIntent(raw,allowSelect=true){
  if(typeof raw==='string'&&raw.length<60&&!blockedDemo(raw)){
    const phrase=raw.trim().replace(/[？?。]$/,'')
    if(/^(刚才为什么变了|剛才為什麼變了|why did it change)$/i.test(phrase))return {op:'change',language:/why/i.test(phrase)?'en':phrase.includes('剛')?'zh-Hant':'zh-CN'}
-   const move=/^看看(心[脏臟]|肺部?|肝[脏臟]?|左肺上[叶葉])[，,]?再(?:从|從)(正面|背面|侧面|側面)看$/.exec(phrase)
-   if(move&&allowSelect){
-     const id=({心:'heart',肺:'lungs',肝:'liver',左:'leftUpperLobe'})[move[1][0]]
-     return {op:'select',id,portrait:({正面:'front',背面:'rear',侧面:'side',側面:'side'})[move[2]]}
-   }
+   const move=allowSelect&&cameraPhrase(raw)
+   if(move)return move
  }
  const culture=cultureIntent(raw)
  if(culture)return culture
