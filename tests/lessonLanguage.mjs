@@ -25,7 +25,7 @@ await preview(async({p,ask,tap,shot,wait})=>{
  await choose('用一分钟讲解这里','手腕结构',/手舟骨/)
  await plan('用一分钟讲解右侧列缺',/定位右侧列缺/)
  await plan('请花一分钟给我讲讲右侧列缺',/定位右侧列缺/)
- await plan('用一分钟讲解腕后两条线',/腕后.*拇指与食指/)
+ await choose('用一分钟讲解腕后两条线','右腕',/腕后.*拇指与食指/,2)
  await plan('用一分钟讲解肺与大肠的关系',/G31/)
  await choose('用一分钟讲解肺经和大肠经的关系','两经循行对照',/肺经.*大肠经/,4)
  await choose('用一分钟讲解肺经和大肠经的关系','沿三条关系对读',/G29.*G31.*G30/,4)

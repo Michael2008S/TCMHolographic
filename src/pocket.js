@@ -386,8 +386,21 @@ export function setupPocket({openReading,openLayers,openStill,chat,showChat,obse
     box.className='planCard'
     cancelPlan=planCard(add,box,plan,(steps,sound,at)=>{
       modal.close()
-      playPlan(steps,sound,at!=null,null,undefined,at)
+      const story=steps===plan&&lesson.story
+      const credit=story?{author:story.title,notes:story.scenes.map(s=>s.note)}:null
+      playPlan(steps,sound,at!=null,credit,undefined,at)
     },lesson.comparison)
+    if(lesson.story?.refs){
+      const section=add(box,'details','')
+      section.id='planPassages'
+      add(section,'summary',lesson.story.title)
+      for(const r of lesson.story.refs){
+        add(section,'blockquote',r.quote)
+        add(section,'p',r.note)
+        const link=add(section,'a',r.ref+' ↗')
+        link.href=r.url;link.target='_blank';link.rel='noreferrer'
+      }
+    }
     if(scene)return
     if(demoOnly){
       const focus=conceptId(plan[0])
