@@ -166,6 +166,14 @@ export function seasonEntries(raw,section){
    return [{kind:'season',key:0,shape:i,choose:q==='形',section:'漫游',culture:true,rank:-2,title:ref+' · '+quote,english:en.ref+' · '+quote,detail:'跨篇读形',enDetail:'Compare 形'}]
  })
  if(shape.length)return shape
+ const ordered=/^([春夏秋冬])(?:与|和)?([春夏秋冬])对读$/.exec(q)
+ if(ordered&&ordered[1]!==ordered[2]){
+   const [season,peer]=ordered.slice(1).map(s=>'春夏秋冬'.indexOf(s))
+   const rows=seasonReading(season,'zh-CN',peer).entries
+   return rows.map(({index:key,line,quote},at)=>({kind:'season',key,openPair:true,section:'漫游',culture:true,rank:-2,choose:true,
+     title:seasonWords(key,'zh-CN').label+'季 · '+line,english:seasonWords(key,'en').label+' · '+line,
+     detail:'四气调神大论 · '+quote,enDetail:'Suwen · Chapter 2 · '+quote,ordered:{season,peer,at}}))
+ }
  const both=['春冬对读','春冬對讀','发陈和闭藏','springandwinter'].includes(q)
  const summer=['夏秋对读','蕃秀和容平','summerandautumn'].includes(q)
  const rows=[]

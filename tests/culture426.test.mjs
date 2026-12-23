@@ -93,3 +93,16 @@ test('四季 12 种有序短讲三语各保留两端原文、来路、时长与�
  assert.deepEqual(plan.steps[1].item,p)
  assert(!localLesson('用20秒讲解春春对读',null,'zh-CN').reading)
 })
+
+import {textChoices} from '../src/readingMode.js'
+import {findEntries} from '../src/atlasIndex.js'
+test('文字图谱和主检索可按关系、人生阶段和季节顺序直接进入',()=>{
+ for(const q of ['婴儿期','青春期'])assert.equal(textChoices(q)[0].kind,'life')
+ assert.equal(textChoices('人生阶段').filter(x=>x.kind==='life').length,6)
+ assert.deepEqual(textChoices('肺与大肠')[0].via,['G31'])
+ for(const [q,a,b] of [['春秋对读',0,2],['秋春對讀',2,0]]){
+   const rows=textChoices(q)
+   assert.deepEqual(rows,findEntries(q).matches)
+   assert.deepEqual(rows.map(r=>r.ordered),[0,1].map(at=>({season:a,peer:b,at})))
+ }
+})

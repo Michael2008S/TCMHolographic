@@ -4,6 +4,8 @@ import {keysForPair,readPlaces} from './versePlaces.js'
 import {readCourses,reopenCourse,coursePlace} from './coursePlaces.js'
 import {readPositions,pinPosition,positionLabel,checkedPositions} from './libraryPositions.js'
 import {seasonPlace,passageRows} from './seasonPlaces.js'
+import {lifeWords} from './lifeStages.js'
+import {inquiry} from './cultureLinks.js'
 import {edges,sources} from './graphData.js'
 import {courseSpace} from './courseSpace.js'
 import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
@@ -63,7 +65,7 @@ export function textChoices(query,current){
  const {matches}=findEntries(q)
  if(/^(?:ZA-?|FJ)\d+$/i.test(q))return matches.filter(e=>['study','field'].includes(e.kind)).map(e=>({...e,kind:'reference',reference:q.toUpperCase()}))
  if(matches[0]?.reference)return matches.map(e=>({...e,kind:'reference'}))
- return matches.filter(e=>anatomyKinds.includes(e.kind)||['point','reading','course','verse','season','term'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
+ return matches.filter(e=>anatomyKinds.includes(e.kind)||['point','reading','course','verse','season','term','life','network'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
 }
 
 const $=key=>document.getElementById(key)
@@ -104,7 +106,43 @@ export function setupReadingMode(pause,current=()=>null,resume){
      el.textContent=text;summary.append(el)
      return el
    }
+   if(entry.ordered){
+     const {season,at,peer}=entry.ordered
+     return article(textPosition(seasonPlace(season,'opening',at,0,null,undefined,peer)))
+   }
    const {key,gloss,item}=entry
+   if(entry.kind==='life'||entry.kind==='network'){
+     const link=(label,url)=>{
+       const a=add('a',label);a.href=url;a.target='_blank';a.rel='noreferrer'
+     }
+     if(entry.kind==='life'){
+       const s=lifeWords(key)
+       add('h3',s.stage+' · '+s.topic);add('strong',s.question)
+       add('p',s.text);add('p',s.prompt)
+       add('small',word('各阶段共用成人参考模型，科普待审，不评估个人发育。','Same adult reference at all stages. Pending review. No individual assessment.'))
+       link(...s.source)
+     }else{
+       add('h3',timeLang()==='en'?entry.english||entry.title:entry.title)
+       const lesson=inquiry(key,timeLang())
+       if(lesson&&entry.via?.includes(lesson.id)){
+         add('strong',lesson.ask)
+         for(const r of lesson.lines){
+           add('blockquote',r.line);add('p',r.plain);link(r.name,r.source)
+         }
+       }
+       for(const id of entry.via||[]){
+         const e=edges.find(edge=>edge.id===id),s=sources[e?.source]
+         if(!e)continue
+         add('p',[id,e.from,e.relation,e.to].join(' · '))
+         if(s?.url)link(s.locator,s.url)
+       }
+       add('small',word('关系资料待核，空间位置不能证明传统关系。','Pending review. Model positions cannot establish traditional relations.'))
+     }
+     const back=add('button',word('回到图谱这一处','Resume in atlas'))
+     back.id='textResume';back.disabled=issue.open
+     back.onclick=()=>{if(!issue.open){reader.close();resume(entry)}}
+     return
+   }
    if(item){
      add('small',entry.title)
      const restore=add('button',word('回到图谱这一处','Resume in atlas'))
@@ -242,7 +280,7 @@ export function setupReadingMode(pause,current=()=>null,resume){
   for(const entry of matches.slice(0,query?20:matches.length)){
    const id=entry.route||entry.key
    const button=document.createElement('button')
-   if(anatomyKinds.includes(entry.kind)||['reference','reading','verse','course','season','term'].includes(entry.kind)){
+   if(anatomyKinds.includes(entry.kind)||['reference','reading','verse','course','season','term','life','network'].includes(entry.kind)){
      const title=anatomyKinds.includes(entry.kind)?textStructure(entry).title:entry.culture?resultLabel(entry,timeLang())[0]:entry.title
      button.textContent=title+(entry.anchor?' · '+word(entry.detail,entry.enDetail):entry.side?' · '+entry.side:'')
      button.onclick=()=>{

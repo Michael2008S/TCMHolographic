@@ -24,6 +24,7 @@ import {motionLesson} from './motionLesson.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {studyCompare} from './studyCompare.js'
 import {setupSharing} from './sharing.js'
+import {seasonPlace} from './seasonPlaces.js'
 import {setupReadingMode,textPosition} from './readingMode.js'
 import {qiComparison,qiExamples} from './qiComparison.js'
 import {qiLegend} from './qiDirections.js'
@@ -1748,7 +1749,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss,openPair,shape,anchor}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss,openPair,shape,anchor,ordered}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1757,6 +1758,7 @@ setupFinder({
      case 'journey':return walks.show(key)
      case 'term':return walks.almanac.term(key)
      case 'season':{
+       if(ordered)return walks.almanac.readPlace(seasonPlace(ordered.season,'opening',ordered.at,0,null,undefined,ordered.peer))
        walks.almanac.tour(key)
        if(shape!=null){
          const panel=$('shapeReading')
@@ -2201,6 +2203,8 @@ const readingMode=setupReadingMode(()=>{
 },item=>{
   if(classroom.active)classroom.stop()
   if($('dialog').open)$('dialog').close()
+  if(item.kind==='life')return walks.almanac.life(item.key)
+  if(item.kind==='network')return relationsNetwork(item.key,item.end,'2d',null,item.side)
   resumeReading(item)
 })
 createScene(choose,(id,faceIndex)=>{
