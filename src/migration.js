@@ -2,7 +2,7 @@ import {resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
 import rows from '../data/za-field-names.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 import {verseKey,checkedPlaces,readPlaces} from './versePlaces.js'
-import {positionsKey,readPositions,checkedPositions,positionsNote} from './libraryPositions.js'
+import {positionsKey,readPositions,checkedPositions,positionsNote,positionLabel} from './libraryPositions.js'
 import {courseKey,checkedCourses,readCourses} from './coursePlaces.js'
 import {withLibraryLock} from './learning.js'
 import {withDraftLock} from './draftStorage.js'
@@ -78,6 +78,19 @@ export function countMoved(kind,d){
  }
  return ''
 }
+// The first item can change while selecting an import. Keep the incoming
+// resume marker only when its original coordinate remains first.
+export function selectedBookmarks(incoming,picked){
+ const next={...incoming,positions:checkedPositions(picked)}
+ if(next.resumeShelf==='positions'&&JSON.stringify(incoming.positions[0])!==JSON.stringify(next.positions[0]))delete next.resumeShelf
+ return next
+}
+export function resumePreview(before,next){
+ const prev=before?.resumeShelf
+ const key=next.resumeShelf??(prev&&!Object.hasOwn(next,prev)?prev:undefined)
+ const item=key&&(next[key]??before[key])?.[0]
+ return item?w(' 首页续读 · ',' Resume on Home · ')+positionLabel(item):w(' 首页不指定优先书签。',' No priority bookmark on Home.')
+}
 export function movePlan(kind,text,before,parseBackup){
  if(typeof text!=='string'||!text||new TextEncoder().encode(text).length>moveLimit(kind))invalid()
  if(kind==='field'){
@@ -100,7 +113,7 @@ export function movePlan(kind,text,before,parseBackup){
    w('同时替换偏好与上次的问题。','Also replace preferences and the last question. ')+
    (next.visits?w('自动记录会暂停。','Automatic logging will pause. '):'')
  return {next,summary:w('导入后 · ','After import · ')+countMoved(kind,next)+w('。','. ')+note+
-   w('保留一份导入前副本，替换上次的恢复副本。','Replaces the previous undo copy with this pre-import copy.')+(kind==='places'?positionsNote(next.positions):'')}
+   w('保留一份导入前副本，替换上次的恢复副本。','Replaces the previous undo copy with this pre-import copy.')+(kind==='places'?positionsNote(next.positions)+resumePreview(before,next):'')}
 }
 export function applyMove(kind,store,before,plan,api,valid){
  const lock=kind==='works'?withDraftLock:withLibraryLock

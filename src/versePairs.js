@@ -102,7 +102,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      try{
        if(pin){
          await pinPosition(localStorage,place)
-         status.textContent=w('已加入多处收藏，首页进度不变。','Pinned. Home progress unchanged.')
+         status.textContent=w('已加入多处收藏，首页优先续读此处。','Pinned. Resume here from Home.')
          return
        }
        await withLibraryLock(()=>savePlace(localStorage,place))

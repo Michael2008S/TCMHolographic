@@ -1,7 +1,7 @@
 import {positionPicker,positionsNote} from './libraryPositions.js'
 import {word} from './timeWords.js'
 import {downloadText} from './storySheet.js'
-import {moveExport,moveState,countMoved,movePlan,applyMove,moveLimit} from './migration.js'
+import {selectedBookmarks,resumePreview,moveExport,moveState,countMoved,movePlan,applyMove,moveLimit} from './migration.js'
 
 export function migrationPanel(dialog,api){
  const w=(zh,en)=>word(zh,en)
@@ -153,15 +153,16 @@ export function migrationPanel(dialog,api){
        const host=document.createElement('section')
        host.id='movePositions'
        status.before(host)
-       const base=plan.summary.slice(0,-positionsNote(plan.next.positions).length)
+       const incoming=plan.next
+       const base=plan.summary.slice(0,-(positionsNote(incoming.positions)+resumePreview(before,incoming)).length)
        freeze=positionPicker(host,before.positions,plan.next.positions,picked=>{
          apply.disabled=!picked
          if(!picked){
            status.textContent=w('超过 100 处，取消部分勾选后再确认。','Over 100 positions. Deselect some to continue.')
            return
          }
-         plan.next.positions=picked
-         status.textContent=plan.summary=base+positionsNote(picked)
+         plan.next=selectedBookmarks(incoming,picked)
+         status.textContent=plan.summary=base+positionsNote(picked)+resumePreview(before,plan.next)
        })
      }
      apply.onclick=async()=>{

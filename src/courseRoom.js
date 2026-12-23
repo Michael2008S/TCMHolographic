@@ -210,7 +210,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
      pause();confirmed=null
      try{
        await pinPosition(localStorage,coursePlace(lesson,position,references.open,look.companion))
-       status.textContent=t('已加入多处收藏，首页进度不变。','Pinned. Home progress unchanged.')
+       status.textContent=t('已加入多处收藏，首页优先续读此处。','Pinned. Resume here from Home.')
      }catch{status.textContent=t('无法收藏，请检查空间或 100 处上限。','Check storage or the 100-position limit.')}
    }
    keep.onclick=async()=>{

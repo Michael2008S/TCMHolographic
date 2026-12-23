@@ -60,3 +60,19 @@ test('同字对照与讲义目标一致，顺读只向前',()=>{
  assert.equal(digitTarget(2,0,'compare'),2)
  assert.equal(digitTarget(2,2,'compare'),0)
 })
+
+import {selectedBookmarks,resumePreview,bookmarkUpdates,onlyBookmarks} from '../src/migration.js'
+import {resumeShelf} from '../src/libraryResume.js'
+test('取消文件首项不把 B 误当 A，重新选回可恢复，撤回副本保留原位置',()=>{
+ const a=seasonPlace(0,'opening',0,0,null,undefined,2),b=seasonPlace(1,'opening',1)
+ const incoming=onlyBookmarks({format:'guanluo-places/1',edition:'4.24',positions:[a,b],resumeShelf:'positions'})
+ const store={getItem:k=>k===resumeShelf?'positions':k.endsWith('.positions')?JSON.stringify([a]):null}
+ for(const items of [[b],[],[b,a],[a],[a,b]]){
+   const next=selectedBookmarks(incoming,items),retain=items[0]===a
+   assert.equal(next.resumeShelf,retain?'positions':undefined)
+   const changes=new Map(bookmarkUpdates(store,next,'undo'))
+   assert.equal(changes.get(resumeShelf),retain?'positions':null)
+   assert.equal(onlyBookmarks(JSON.parse(changes.get('undo'))).resumeShelf,'positions')
+   assert.equal(resumePreview(incoming,next).includes('首页续读'),retain)
+ }
+})
