@@ -49,3 +49,25 @@ test('七组标题、提问、季节摘词和古今词汇可以找到实际入�
  assert.equal(findEntries('针刺合谷').matches.length,0)
  assert.equal(findEntries('「」').matches.length,0)
 })
+
+import {textChoices} from '../src/readingMode.js'
+import {digitGroups,digitRows} from '../src/verseDigits.js'
+import {wristGlosses} from '../src/wristGuide.js'
+import {termWords} from '../src/seasonCulture.js'
+test('三语逐词、节气与公开编号在全图及文字端保留语境',()=>{
+ for(const search of [textChoices,q=>findEntries(q).matches]){
+   for(const lang of languages){
+     for(const key of [0,...Object.keys(digitGroups).map(Number)]){
+       const rows=key?digitRows(lang,key):wristGlosses(lang)
+       for(const [i,row] of rows.entries())for(const q of [row.term,row.question]){
+         assert(search(q).some(e=>e.kind==='verse'&&e.key===key&&e.gloss===i),q)
+       }
+     }
+     for(let i=0;i<24;i++)assert(search(termWords(i,lang).name).some(e=>e.kind==='term'&&e.key===i),termWords(i,lang).name)
+   }
+   assert.deepEqual(search('形').map(e=>e.shape),[0,1])
+   for(const [q,index] of [['故能形與神俱',0],['上古天真论',0],['被髮緩形',1]])assert.equal(search(q)[0].shape,index)
+   for(const q of ['G22','G31','FJ2943','ZA-874085510','wrist-R-2'])assert(search(q).length,q)
+   assert.equal(search('我想看春冬对读').length,2)
+ }
+})

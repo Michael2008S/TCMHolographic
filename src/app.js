@@ -1741,7 +1741,7 @@ setupFinder({
    guide.stop();tutor.interrupt();stopCycle()
    setPlaying(false);toggleLayers(false)
  },
- openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss,openPair}){
+ openEntry({kind,key,end,route:id,index,side,title,sys,lesson,still,reverse,step,look,gloss,openPair,shape,anchor}){
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
@@ -1751,6 +1751,11 @@ setupFinder({
      case 'term':return walks.almanac.term(key)
      case 'season':{
        walks.almanac.tour(key)
+       if(shape!=null){
+         const panel=$('shapeReading')
+         panel.open=true
+         panel.querySelectorAll('article a')[shape].focus()
+       }
        const pair=$('seasonPair')
        if(openPair&&pair){pair.open=true;pair.querySelector('summary').focus();pair.scrollIntoView({block:'nearest'})}
        return
@@ -1760,7 +1765,9 @@ setupFinder({
      case 'verse':return openVerses(gloss==null?key:{index:key,gloss})
      case 'course':{
        const trial=key==='wrist-bridge'?bridgeLesson(side,undefined,reverse):motionLesson(key)
-       if(!classroom.start(trial,null,{step,look}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+       const ray=anchor?.startsWith('wrist-')
+       if(!classroom.start(trial,null,{step,look,refs:!!ray}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+       else if(ray&&$('courseSpace'))$('courseSpace').open=true
        return
      }
      case 'hand':return preview.open()

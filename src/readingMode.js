@@ -1,3 +1,5 @@
+import {edges,sources} from './graphData.js'
+import {courseSpace} from './courseSpace.js'
 import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
 import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
@@ -19,7 +21,10 @@ export function textChoices(query,current){
    ...Object.values(channels).map(r=>({key:r.id,title:r.name}))]
  const anchors=anchorEntries(q,current)
  if(anchors.length)return anchors
- return findEntries(q).matches.filter(e=>['point','reading','course','verse','season','term'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
+ const {matches}=findEntries(q)
+ if(/^(?:ZA-?|FJ)\d+$/i.test(q))return matches.filter(e=>['study','field'].includes(e.kind)).map(e=>({...e,kind:'reference',reference:q.toUpperCase()}))
+ if(matches[0]?.reference)return matches.map(e=>({...e,kind:'reference'}))
+ return matches.filter(e=>['point','reading','course','verse','season','term'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
 }
 
 const $=key=>document.getElementById(key)
@@ -64,6 +69,23 @@ export function setupReadingMode(pause,current=()=>null){
    const line=(r,plain)=>{
      add('blockquote',r.line);add('p',plain||r.plain)
      summary.insertAdjacentHTML('beforeend',sourceCard(r))
+   }
+   if(entry.kind==='reference'){
+     add('h3',entry.title+' · '+entry.reference)
+     add('p',entry.detail)
+     const edge=edges.find(e=>e.id===entry.reference),source=sources[edge?.source]
+     if(source){
+       const a=add('a',source.locator)
+       a.href=source.url;a.target='_blank';a.rel='noreferrer'
+     }
+     add('p',word('仅核对资料，位置和关系待复核。','Reference only. Alignment and relationships await review.'))
+     return
+   }
+   if(entry.shape!=null){
+     const row=shapeReading()[entry.shape]
+     add('h3',row.ref);add('blockquote',row.quote);add('p',row.note)
+     const a=add('a',word('核对出处','Source'));a.href=row.url;a.target='_blank';a.rel='noreferrer'
+     return
    }
    if(entry.kind==='season'||entry.kind==='term'){
      let index=key
@@ -120,6 +142,9 @@ export function setupReadingMode(pause,current=()=>null){
        const a=document.createElement('a')
        a.textContent=source.label+' ↗ ';a.href=source.url;a.target='_blank';a.rel='noreferrer';box.append(a)
      }
+     if(entry.anchor?.startsWith('wrist-')&&i===at){
+       for(const [text,ids] of courseSpace(lesson,s).groups)if(ids.includes(entry.anchor))box.append(text+' · '+entry.anchor)
+     }
      box.open=i===at
    }
    add('p',lesson.limit)
@@ -131,7 +156,7 @@ export function setupReadingMode(pause,current=()=>null){
   for(const entry of matches.slice(0,20)){
    const id=entry.route||entry.key
    const button=document.createElement('button')
-   if(['reading','verse','course','season','term'].includes(entry.kind)){
+   if(['reference','reading','verse','course','season','term'].includes(entry.kind)){
      const title=entry.culture?resultLabel(entry,timeLang())[0]:entry.title
      button.textContent=title+(entry.anchor?' · '+word(entry.detail,entry.enDetail):entry.side?' · '+entry.side:'')
      button.onclick=()=>{

@@ -149,8 +149,16 @@ const normal=s=>simplifiedCommand(s.toLowerCase()).replace(/[謂]/g,'谓').repla
 const chapter=['四气调神大论','四气调神大论篇第二','素问四气调神大论','素问四气调神大论篇第二','suwenchapter2','fourseasons']
 export function seasonEntries(raw,section){
  if(!['全部','漫游'].includes(section)||raw.length>96)return []
- const q=normal(raw)
+ const q=normal(raw).replace(/^(?:我想看|查看|搜索|请问)/,'')
  if(!q)return []
+ const term=solar.findIndex(([name])=>normal(name)===q)
+ if(term>=0)return [{kind:'term',key:term,section:'漫游',culture:true,rank:-2,title:terms[term].name,english:solar[term][0],detail:terms[term].title,enDetail:solar[term][1]}]
+ const shape=shapeReading('zh-CN').flatMap(({ref,quote},i)=>{
+   if(q!=='形'&&q!==normal(quote)&&!(i===0&&['上古天真论','上古天真论篇第一','素问上古天真论','suwenchapter1'].includes(q)))return []
+   const en=shapeReading('en')[i]
+   return [{kind:'season',key:0,shape:i,choose:q==='形',section:'漫游',culture:true,rank:-2,title:ref+' · '+quote,english:en.ref+' · '+quote,detail:'跨篇读形',enDetail:'Compare 形'}]
+ })
+ if(shape.length)return shape
  const both=['春冬对读','春冬對讀','发陈和闭藏','springandwinter'].includes(q)
  const summer=['夏秋对读','蕃秀和容平','summerandautumn'].includes(q)
  const rows=[]
