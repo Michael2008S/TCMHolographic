@@ -2,18 +2,20 @@ import {digitRows} from './verseDigits.js'
 import {readingLink} from './readings.js'
 import {pairIds} from './verseCatalog.js'
 import {shapeReading,seasonReading,seasonSource} from './seasonCulture.js'
-import {seasonPlace} from './seasonPlaces.js'
+import {seasonPlace,topicPassage,passageRows} from './seasonPlaces.js'
 import {word} from './timeWords.js'
 import {lessonRequest} from './lessonLanguage.js'
 
 // Text cuts keep a public reading destination. They never enter the 3D
 // storyboard parser as model commands or turn a metaphor into a coordinate.
-export function cultureTalk(raw,lang='zh-CN'){
+export function cultureTalk(raw,lang='zh-CN',topic){
  const question=/^为什么两句都写[“「]?大指[”」]?[?？]?$/.test(raw)
  const req=lessonRequest(question?'用30秒讲解两个大指':raw)
  if(!req||req.linked)return
  const w=(cn,en)=>word(cn,en,lang)
  const subject=req.text
+ const seasons='春夏秋冬'
+ const pairName=/^([春夏秋冬])(?:与|和)?([春夏秋冬])对读$/.exec(subject)
  let rows,title
  if(['两个大指','手还是足','手足大指','手指和脚趾'].includes(subject)){
    title=w('读段名 · 手还是足','Read the headings · Hand or foot?')
@@ -24,10 +26,15 @@ export function cultureTalk(raw,lang='zh-CN'){
    title=w('两个篇章里的“形”','形 in two chapters')
    rows=shapeReading(lang).map((r,i)=>({...r,item:seasonPlace(0,'shape',i)}))
    if(subject.startsWith('被'))rows.reverse()
- }else if(['春冬对读','夏秋对读'].includes(subject)){
-   const season=Number(subject.startsWith('夏')),pair=seasonReading(season,lang)
-   title=pair.title
-   rows=pair.entries.map(({ref,quote,gloss},i)=>({ref,quote,note:gloss,url:seasonSource,item:seasonPlace(season,'opening',i)}))
+ }else if(pairName||['当前两句','眼前两句','这两句','当前两段'].includes(subject)){
+   if(pairName&&pairName[1]===pairName[2])return
+   const p=pairName?seasonPlace(seasons.indexOf(pairName[1]),'opening',0,0,null,undefined,seasons.indexOf(pairName[2])):topicPassage(topic)
+   if(!p)return
+   title=p.section==='shape'?w('两个篇章里的“形”','形 in two chapters'):seasonReading(p.season,lang,p.peer).title
+   rows=passageRows(p,lang).map((r,i)=>({
+     ref:r.ref,quote:r.quote,note:r.gloss||r.note,url:r.note?r.url:seasonSource,
+     item:seasonPlace(p.season,p.section,i,p.step,p.term,p.via,p.peer)
+   }))
  }else return
  const total=req.total
  const steps=rows.map((r,i)=>({...r,seconds:Math.round(total*(i+1)/rows.length)-Math.round(total*i/rows.length)}))

@@ -76,3 +76,20 @@ test('取消文件首项不把 B 误当 A，重新选回可恢复，撤回副本
    assert.equal(resumePreview(incoming,next).includes('首页续读'),retain)
  }
 })
+
+import {localLesson} from '../src/localLesson.js'
+import {parsePassage,passageCode} from '../src/culturePosition.js'
+test('四季 12 种有序短讲三语各保留两端原文、来路、时长与可重开编号',()=>{
+ const seasons='春夏秋冬'
+ for(const a of seasons)for(const b of seasons)if(a!==b)for(const lang of ['zh-CN','zh-Hant','en']){
+   const plan=localLesson('用20秒讲解'+a+b+'对读',null,lang)
+   assert.equal(plan.steps.length,2)
+   assert.deepEqual(plan.steps.map(r=>r.item.anchor),[a,b].map(x=>'opening-'+seasons.indexOf(x)))
+   assert.equal(plan.steps.reduce((n,r)=>n+r.seconds,0),20)
+   for(const r of plan.steps)assert.deepEqual(parsePassage(passageCode(r.item)).place,r.item)
+ }
+ const p=seasonPlace(2,'opening',1,2,null,12,0)
+ const plan=localLesson('用30秒讲解当前两句',{topic:{kind:'season',index:2,step:2,passage:p}},'zh-CN')
+ assert.deepEqual(plan.steps[1].item,p)
+ assert(!localLesson('用20秒讲解春春对读',null,'zh-CN').reading)
+})

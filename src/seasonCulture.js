@@ -64,7 +64,7 @@ export function seasonReading(first=0,lang=timeLang(),peer=3-first){
      scene:t.plain,task:t.stops[0].prompt,url:publicAtlas+'#scene/1/season/'+i+'/0'}
  })
  const note=w('这是同篇两段。释读和选景待复核。模型任务由编者另选，现代节律资料需另查，不能从古文推出个人作息。','Two passages from one chapter. Readings and imagery await review. Model tasks are separate editorial choices. Modern rhythms need independent sources. These excerpts give no personal schedule.')
- const title=(peer!==3-first?[first,peer].map(i=>seasonWords(i,lang).label).join(' / ')+w('对读',' comparison'):middle?w('夏秋对读','Summer and autumn'):w('春冬对读','Spring and winter'))+' · '+entries.map(e=>e.line).join(' / ')
+ const title=(first>1||peer!==3-first?[first,peer].map(i=>seasonWords(i,lang).label).join(' / ')+w('对读',' comparison'):middle?w('夏秋对读','Summer and autumn'):w('春冬对读','Spring and winter'))+' · '+entries.map(e=>e.line).join(' / ')
  const labels=[w('原句','Text'),w('读词','Reading'),w('编者景物','Editorial imagery'),w('另看人体','Model task')]
  const rows=entries.map(e=>[e.ref+' · '+e.line,...[e.quote,e.gloss,e.scene,e.task].map((v,j)=>labels[j]+' · '+v)])
  const text=[title,...entries.map((e,i)=>[...rows[i],seasonSource,e.url].join('\n')),note].join('\n\n')

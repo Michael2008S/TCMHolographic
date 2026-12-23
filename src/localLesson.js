@@ -9,7 +9,7 @@ import {lessonRequest} from './lessonLanguage.js'
 // Browser catalogue resolution is separate from the lightweight planner.
 // Keep the user's most recent confirmed catalogue query in memory only.
 export function localLesson(text,state,lang){
- const culture=cultureTalk(text,lang)
+ const culture=cultureTalk(text,lang,state?.topic)
  if(culture)return culture
  const view=viewRequest(text,lang)
  if(view&&!view.narrated)return view
