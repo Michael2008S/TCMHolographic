@@ -19,7 +19,7 @@ for(const phone of [true,false])await preview(async({p,tap,ask,wait,shot})=>{
  assert.match(await p.textContent('#turnReply'),/目录分类/)
  await tap('#turnAsk')
  await tap('#shareScene')
- assert.equal(await p.inputValue('#shareReceiver'),'v40')
+ assert.equal(await p.inputValue('#shareReceiver'),'exact')
  await p.selectOption('#shareReceiver','exact')
  const full=await p.inputValue('#sceneURL')
  assert(full.includes('/shot/belongs/'+id+'/'+side+'/'))

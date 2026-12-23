@@ -21,7 +21,7 @@ await preview(async({p,tap,shot})=>{
    await p.waitForSelector('#verseCode')
    const code=verseHash(i)
    assert.equal(await p.inputValue('#verseCode'),code)
-   assert.equal(await p.inputValue('#verseTarget'),'first')
+   assert.equal(await p.inputValue('#verseTarget'),'group')
    await tap('#verseCopyCode')
    assert.equal(await p.evaluate(()=>window.copied),code)
    for(const mode of ['first','second','group']){

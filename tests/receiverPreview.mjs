@@ -16,7 +16,7 @@ for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
    return publicAtlas+hash
  }
  const url=await open('LU7','LU9')
- assert.equal(await level('sentFeatures'),same?'course':'graph')
+ assert.equal(await level('sentFeatures'),'course')
  assert.equal(await p.inputValue('#sceneURL'),url)
  assert.equal(await decode(p.locator('#shareQR')),url)
  await tap('#checkReceiver summary')
@@ -42,11 +42,11 @@ for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
  assert.equal(await p.inputValue('#sceneURL'),url)
  await tap('#closeShare');await tap('#netClose')
  const cross=await open('LI20','LI18')
- assert.equal(await level('sentFeatures'),same?'course':'location')
+ assert.equal(await level('sentFeatures'),'course')
  assert.equal(await p.inputValue('#receiverVersion'),pkg.version)
  await p.selectOption('#shareReceiver','exact')
  assert.equal(await p.inputValue('#sceneURL'),cross)
- assert.equal(await level('sentFeatures'),same?'course':'crossing')
+ assert.equal(await level('sentFeatures'),'course')
  await tap('#checkReceiver summary')
  await p.selectOption('#receiverVersion','4.2.0')
  assert.equal(await level('predictedFeatures'),'crossing')

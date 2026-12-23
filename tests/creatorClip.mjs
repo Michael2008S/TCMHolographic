@@ -50,7 +50,7 @@ for(const phone of [true,false])await preview(async({p,tap,wait,shot})=>{
  assert.match(await p.innerText('#projectTitle'),/二尖瓣 · 射血 · 单看/)
  assert.equal(await p.getAttribute('#studySolo','aria-pressed'),'true')
  await tap('#shareScene')
- assert.equal(await p.inputValue('#shareReceiver'),'v40')
+ assert.equal(await p.inputValue('#shareReceiver'),'exact')
  await p.selectOption('#shareReceiver','exact')
  assert.match(await p.inputValue('#sceneURL'),/shot\/frame\/cardiac\.4\.eject\.solo\//)
  await p.selectOption('#shareReceiver','v40')

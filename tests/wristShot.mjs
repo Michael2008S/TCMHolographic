@@ -51,7 +51,7 @@ await preview(async({p,tap,wait,shot})=>{
  assert.equal(plan.steps[1].id,'cardiac.4.eject.solo')
  await shot('wrist-preset-play')
  await tap('#shareScene')
- assert.equal(await p.inputValue('#shareReceiver'),'v40')
+ assert.equal(await p.inputValue('#shareReceiver'),'exact')
  await p.selectOption('#shareReceiver','exact')
  const link=await p.inputValue('#sceneURL')
  assert(link.endsWith('shot/fork/LU.hands/R/840'))

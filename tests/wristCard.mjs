@@ -30,7 +30,7 @@ await preview(async({p,tap,shot})=>{
  await p.fill('#askWrist input','PRIVATE')
  await tap('#shareWrist summary')
  assert.equal(await p.inputValue('#wristCode'),code)
- assert.equal(await p.inputValue('#wristTarget'),'first')
+ assert.equal(await p.inputValue('#wristTarget'),'step')
  await tap('#wristCopyCode')
  assert.equal(await p.evaluate(()=>window.copied),code)
  for(const mode of ['step','group','first','second']){

@@ -14,7 +14,7 @@ await preview(async({p,tap,ask,wait,shot})=>{
  await tap('#projectNext')
  assert.match(await p.innerText('#projectTitle'),/右侧手太阴肺经.*G29/)
  await tap('#shareScene')
- assert.equal(await p.inputValue('#shareReceiver'),'v40')
+ assert.equal(await p.inputValue('#shareReceiver'),'exact')
  await p.selectOption('#shareReceiver','exact')
  assert((await p.inputValue('#sceneURL')).includes('/shot/chain/G29/R/'))
  await p.selectOption('#shareReceiver','v40')

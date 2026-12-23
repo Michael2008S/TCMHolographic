@@ -25,14 +25,14 @@ async function decode(p,selector){
 }
 for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
  for(const [source,old] of cases){
-   const url=publicAtlas+prefix+(same?source:old)
+   const url=publicAtlas+prefix+source
    await p.evaluate(hash=>location.hash=hash,prefix+source)
    await p.waitForSelector('#projectSeek')
    await wait(740)
    await tap('#shareScene')
    assert.equal(await p.inputValue('#sceneURL'),url)
    assert.equal(await p.inputValue('#exactScene'),prefix+source)
-   assert.equal(await p.inputValue('#shareReceiver'),same||old===source?'exact':'v40')
+   assert.equal(await p.inputValue('#shareReceiver'),'exact')
    assert.match(await p.innerText('#shareScope'),same?/本站版本/:/公开站记录/)
    assert.equal(await decode(p,'#shareQR'),url)
    if(source.includes('belongs')){
@@ -40,6 +40,10 @@ for(const same of [false,true])await preview(async({p,tap,wait,shot})=>{
      await tap('#makePoster')
      await p.waitForSelector('#posterView:visible')
      assert.equal(await decode(p,'#posterView'),url)
+   }
+   if(old!==source){
+     await p.selectOption('#shareReceiver','v40')
+     assert.equal(await p.inputValue('#sceneURL'),publicAtlas+prefix+old)
    }
    await tap('#closeShare')
    await tap('#projectStop')

@@ -32,6 +32,7 @@ export async function checkTrialReceivers(browser,current,older){
          if(!midline&&await p.innerText('#netTrialSide')!==(side==='L'?'切换到右侧':'切换到左侧'))await tap('#netTrialSide')
          const raw=describeShare({kind:'network',mode:'2d',root,end,side}).hash
          await tap('#netCard')
+         if(cross)await p.selectOption('#shareReceiver','start')
          const frame=p.frameLocator('#relationView')
          await frame.locator('#play').waitFor()
          const links=await frame.locator('footer a').evaluateAll(nodes=>nodes.map(a=>a.href))
