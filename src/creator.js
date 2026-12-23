@@ -1,3 +1,4 @@
+import {markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
@@ -103,6 +104,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
     </div>
     <div class="makerRow"><input id="workFilter" type="search" placeholder="搜镜头或编号" aria-label="搜镜头" maxlength="96"><select id="workSelect" aria-label="镜头目录"></select><button id="workAdd">添加镜头</button></div>
     <div class="makerTools"><button id="workUndo">撤销</button><button id="workRedo">重做</button><small>本次编辑 · 不改动已保存草稿</small></div>
+    <section id="workResume"></section>
     <section id="workScenes"></section>
     <small id="workCount"></small><p id="workCompatibility" role="status"></p>
     <details id="workReferences"><summary>逐镜预览讲稿与出处</summary><div></div></details>
@@ -184,6 +186,21 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      $('workConsent').checked=false
      $('workStatus').textContent=''
      const items=draft.data.scenes
+     const resume=$('workResume')
+     resume.replaceChildren()
+     const marks=readingMarks(items,activeLanguage())
+     for(const [i,r] of marks.entries()){
+       const panel=document.createElement('article')
+       const text=document.createElement('p')
+       text.textContent=[i?say('对照','Compare'):say('续读','Resume'),r.number,r.key,r.quote,r.ref,r.plain].filter(Boolean).join(' · ')
+       panel.append(text)
+       button(panel,say('回到这一镜','Find shot'),'locate',()=>{
+         const details=hostSource(r.number-1)
+         details.open=true;details.querySelector('summary').focus()
+       })
+       resume.append(panel)
+     }
+     if(marks.length)resume.append(say('请保存草稿或另存作品以保留此处。公开编号不含私人对照标记。','Save a draft or copy to keep these positions. Public IDs omit the comparison mark.'))
      $('workCompatibility').textContent=catalogHint(draft,activeLanguage())
      $('workCount').textContent=items.length+say(' / 6 镜 · 约 ',' / 6 shots · ~')+items.reduce((n,s)=>n+s.seconds,0)+say(' 秒',' s')
      $('workAdd').disabled=!select.value||items.length>=6
@@ -243,15 +260,17 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        const items=draft.data.scenes
        const move=n=>{const j=i+n;[items[j],items[i]]=[items[i],items[j]];draw();host.children[j].querySelector('button:not(:disabled)').focus()}
        const mark=button(controls,say('播放起点','Play from here'),'start',()=>{
-         for(const other of items)delete other.start
-         s.start=true;draw()
+         markReading(items,i);draw()
        })
        mark.setAttribute('aria-pressed',String(i===startOf(items)))
        if(i===startOf(items))mark.textContent='▶ '+mark.textContent
+       if(i!==startOf(items))button(controls,s.peer?say('取消对照','Remove comparison'):say('与起点对照','Compare with start'),'peer',()=>{
+         markReading(items,i,true);draw()
+       })
        if(i)button(controls,say('设为首镜','Make first'),'first',()=>{items.unshift(items.splice(i,1)[0]);draw()})
        button(controls,'上移','up',()=>move(-1)).disabled=!i
        button(controls,'下移','down',()=>move(1)).disabled=i===items.length-1
-       button(controls,'删除','remove',()=>{items.splice(i,1);draw()}).disabled=items.length===1
+       button(controls,'删除','remove',()=>{items.splice(i,1);if(s.start)for(const v of items)delete v.peer;draw()}).disabled=items.length===1
        const seconds=options(controls,Array.from({length:17},(_,j)=>[j+4,(j+4)+say(' 秒',' s')]),s.seconds,n=>{s.seconds=+n;changed()})
        seconds.dataset.edit='seconds';seconds.setAttribute('aria-label',say('第 '+(i+1)+' 镜时长','Shot '+(i+1)+' duration'))
        if(['organ','part'].includes(step.kind)){

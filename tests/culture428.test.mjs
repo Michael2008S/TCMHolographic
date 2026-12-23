@@ -230,3 +230,31 @@ test('公开短课只能携带目录字段，异版单镜、离线编号、未�
  for(const bad of [hash+'/',hash+',note',hash.replace('w0','w4'),hash.replace('/1/route','/5/route'),hash.replace('LU','ZZ'),url+'?private=1'])assert.equal(shortInput(bad),undefined,bad)
  scenes[0].start=true;assert.throws(()=>delivery(p))
 })
+
+import {readingMarks,markReading} from '../src/lessonResume.js'
+import {inventory,planRestore,applyRestore,exportWorks,draftKey} from '../src/workArchive.js'
+test('对照标记随镜次交换与移机，撤回不覆盖另一窗口的新稿，不动记录授权',()=>{
+ const p=sample(),s=p.data.scenes
+ markReading(s,1);markReading(s,3,true);markReading(s,3)
+ const before=readingMarks(s,'zh-CN')
+ assert.deepEqual(before.map(r=>r.number),[4,2])
+ assert.ok(before[0].quote.includes('次指'))
+ assert.ok(!shortInput(delivery(p,{}).hash).sequence.scenes.some(s=>s.peer))
+ const db=new Map([['authorization','off']])
+ const store={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)}
+ const blank=inventory(store)
+ db.set(draftKey,JSON.stringify(p))
+ const file=exportWorks(store,true)
+ db.delete(draftKey)
+ const {next}=planRestore(blank,JSON.parse(file.text))
+ applyRestore(store,blank,next)
+ assert.deepEqual(readingMarks(inventory(store).draft.data.scenes,'zh-CN'),before)
+ applyRestore(store,next,blank)
+ assert.deepEqual(inventory(store),blank)
+ applyRestore(store,blank,next)
+ db.set(draftKey,JSON.stringify({...p,title:'另一窗口'}))
+ assert.throws(()=>applyRestore(store,next,blank))
+ assert.equal(inventory(store).draft.title,'另一窗口')
+ assert.equal(db.get('authorization'),'off')
+ s[3].peer=true;assert.throws(()=>validatePack(p))
+})

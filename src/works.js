@@ -1,3 +1,4 @@
+import {readingMarks} from './lessonResume.js'
 import {withDraftLock} from './draftStorage.js'
 import {downloadText} from './storySheet.js'
 import {makerText as say} from './creatorLanguages.js'
@@ -100,6 +101,9 @@ export function worksPanel(host,handlers){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')
        add(row,'p',(item.kind?say('讲解 · ','Tour · '):say('对照 · ','Comparison · '))+name)
+       if(item.kind==='story')for(const r of readingMarks(item.data.scenes,'zh-CN')){
+         add(row,'small','#'+r.number+' · '+(r.quote||r.key))
+       }
        add(row,'button',say('打开','Open'),()=>item===state.draft?handlers.openDraft():item.kind?handlers.story(structuredClone(item)):handlers.deck(item))
        add(row,'button',i<rows.length?say('重命名','Rename'):say('命名副本','Save a copy'),()=>save(item,name,i<rows.length?i:null))
        if(i<rows.length)add(row,'button',say('移除副本','Remove copy'),()=>{
