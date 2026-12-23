@@ -50,7 +50,7 @@ await preview(async({p,shot})=>{
    return JSON.parse(await readFile(await (await request).path(),'utf8'))
  }
  const plain=await save('#download'),withChecks=await save('#downloadReview')
- assert.equal(plain.format,'guanluo-study/5')
+ assert.equal(plain.format,'guanluo-study/6')
  assert.equal(withChecks.format,'guanluo-field-review/1')
  assert.deepEqual(withChecks.study,plain)
  assert.equal(withChecks.rows[0].ios,0)

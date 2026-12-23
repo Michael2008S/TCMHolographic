@@ -36,15 +36,20 @@ export function pairStats({people}){
    pending:people.flatMap((p,i)=>p.continuePair&&(!saved(p)||!came(p.return))||p.restorePair&&(!saved(p)||!came(p.week))?[i+1]:[])
  }
 }
-export const fieldPhase=key=>['return','resume','original','recall','continuePair'].includes(key)?'next':
- ['week','reopen','restore','restorePair'].includes(key)?'week':['motion','model','course'].includes(key)?'feedback':'first'
+export const fieldPhase=key=>['return','resume','original','recall','continuePair','sameNext'].includes(key)?'next':
+ ['week','reopen','restore','restorePair','sameWeek'].includes(key)?'week':['motion','model','course'].includes(key)?'feedback':'first'
 export function journeyText(data,tasks){
  const s=journeyStats(data),book=pairStats(data)
  const show=([n,base])=>base?n+' / '+base:'未观察'
+ const measured=(key,condition=()=>true)=>{
+   const known=data.people.filter(p=>p[key]&&condition(p))
+   return show([known.filter(p=>p[key]===1).length,known.length])
+ }
  const barrier=tasks.find(([key])=>key==='barrier')[2]
  const issues=s.blockers.map(([key,n])=>barrier[key]+' '+n+' 人').join('、')
  const help=s.helps[1]?s.helps[1]+' 人共 '+s.helps[0]+' 次':'未观察'
  return [
+  '独立辨词并保存 '+measured('sameWord')+'。同伴找回词位 '+measured('samePeer')+'。次日恢复原对照 '+measured('sameNext',p=>[1,2].includes(p.return)&&[1,2].includes(p.pair))+'。第七天合并并辨词 '+measured('sameWeek',p=>[1,2].includes(p.week)&&[1,2].includes(p.sameWord))+'。',
   '首日求助 '+help+'。同伴独立打开 '+show(s.peer)+'。出现错侧 '+show(s.wrong)+(s.wrong[0]?'，未纠正 '+s.unresolved+' 人':'')+'。独立区分原文和白话 '+show(s.verse)+'。',
   '次日独立找回原画面 '+show(s.original)+'，独立指认两线 '+show(s.recall)+'。',
   '第七天主动回访 '+show(s.week)+'。首日已另存对照 '+s.paired+' 人，独立重开 '+show(s.reopen)+'，独立恢复 '+show(s.restore)+'。',

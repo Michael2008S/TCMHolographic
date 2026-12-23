@@ -25,7 +25,7 @@ const journeyTasks=[
  ['reopen','第七天重开原对照',attempts],
  ['restore','在空档案恢复并核对顺序',attempts]
 ]
-export const tasks=[
+const readingTasks=[
  ...journeyTasks,
  ['findPair','从简体词句找到原典对读',attempts],
  ['drawing','区分古文与编者画法',attempts],
@@ -34,6 +34,11 @@ export const tasks=[
  ['continuePair','次日回到同一组和阅读方式',attempts],
  ['restorePair','第七天在空档案找回对读书签',attempts]
 ]
+export const tasks=[...readingTasks,
+ ['sameWord','首日区分两处大指并保存',attempts],
+ ['samePeer','同伴找回当前词位和出处',attempts],
+ ['sameNext','次日回到原来的两幅和顺序',attempts],
+ ['sameWeek','第七天合并收藏并辨认词位',attempts]]
 const results=['未测','通过','遇阻','无法测量']
 const priorPhones=[
  ['cold','弱网首次进入可操作',results],['qr','扫码打开同一幕和侧别',results],
@@ -55,14 +60,19 @@ const journeyPhones=[
  ['wristMs','腕后首镜可看毫秒',null,600000],
  ['readyMs','离线就绪毫秒',null,600000]
 ]
-export const phoneTasks=[
+const readingPhones=[
  ...journeyPhones,
  ['pairLink','接收原典编号并核对两段原文',results],
  ['pairSheet','离线读本、单句二维码与返回',results]
 ]
+export const phoneTasks=[...readingPhones,
+ ['pageCode','实扫整份后打开另一页的精确编号',results],
+ ['systemShare','经系统分享转发并核对接收内容',results],
+ ['coldPair','离线重启后重开原对照与依据',results],
+ ['pinMerge','换机逐条合并并撤回',results]]
 const blank=list=>Object.fromEntries(list.map(([key,,values])=>[key,values?0:null]))
 export function sheet(version,build){
- return {format:'guanluo-study/5',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
+ return {format:'guanluo-study/6',version,build,people:Array.from({length:5},()=>blank(tasks)),phones:{ios:blank(phoneTasks),android:blank(phoneTasks)}}
 }
 function check(ok){if(!ok)throw Error('格式、字段或构建编号不匹配，当前记录未改变。')}
 export const exact=(a,b)=>a!==null&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k))
@@ -77,11 +87,12 @@ export function checked(data,version,build){
  const base=sheet(version,build)
  check(exact(data,base)&&data.version===version&&data.build===build)
  check(Array.isArray(data.people)&&data.people.length===5&&exact(data.phones,base.phones))
- if(['guanluo-study/1','guanluo-study/2','guanluo-study/3','guanluo-study/4'].includes(data.format)){
+ if(['guanluo-study/1','guanluo-study/2','guanluo-study/3','guanluo-study/4','guanluo-study/5'].includes(data.format)){
    const journey=data.format==='guanluo-study/4'
-   const previous=journey?journeyTasks:priorTasks.filter(([k])=>data.format==='guanluo-study/1'?!Object.hasOwn(candidates,k):data.format==='guanluo-study/2'?k!=='course':true)
+   const reading=data.format==='guanluo-study/5'
+   const previous=reading?readingTasks:journey?journeyTasks:priorTasks.filter(([k])=>data.format==='guanluo-study/1'?!Object.hasOwn(candidates,k):data.format==='guanluo-study/2'?k!=='course':true)
    for(const row of data.people)validate(row,previous)
-   for(const row of Object.values(data.phones))validate(row,journey?journeyPhones:priorPhones)
+   for(const row of Object.values(data.phones))validate(row,reading?readingPhones:journey?journeyPhones:priorPhones)
    // A same-build older form can supply only fields it actually measured.
    for(const [i,row] of data.people.entries())Object.assign(base.people[i],row)
    for(const key of Object.keys(base.phones))Object.assign(base.phones[key],data.phones[key])
@@ -97,8 +108,8 @@ export function checked(data,version,build){
 export function conflict({people}){
  for(const [i,row] of people.entries()){
    const who='试用 '+(i+1)+' · '
-   if(row.return===3&&(row.resume||row.original||row.recall||row.continuePair))return who+'选择了次日未回来，请核对次日任务。'
-   if(row.week===3&&(row.reopen||row.restore||row.restorePair))return who+'选择了第七天未回来，请核对第七天任务。'
+   if(row.return===3&&(row.resume||row.original||row.recall||row.continuePair||row.sameNext))return who+'选择了次日未回来，请核对次日任务。'
+   if(row.week===3&&(row.reopen||row.restore||row.restorePair||row.sameWeek))return who+'选择了第七天未回来，请核对第七天任务。'
  }
  return ''
 }

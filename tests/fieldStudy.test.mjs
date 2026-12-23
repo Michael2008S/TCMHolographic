@@ -5,8 +5,8 @@ import {sheet,checked,countPeople} from '../tools/field-study.mjs'
 
 test('逐项功能表绑定构建与完整条目，拒绝跨构建、缺项、任意文字与未定义状态',()=>{
  const data=empty('3.6','1234')
- assert.equal(cases.length,212)
- for(const [v,n] of [['481',3],['49',2],['410',2],['4101',4],['411',12],['412',16],['4121',4],['413',12],['414',8],['4141',4],['415',4],['416',4],['4161',4],['417',4],['418',4],['4181',4],['419',4],['420',4]])assert.equal(cases.filter(([key])=>key.startsWith(v+'-')).length,n,v)
+ assert.equal(cases.length,227)
+ for(const [v,n] of [['481',3],['49',2],['410',2],['4101',4],['411',12],['412',16],['4121',4],['413',12],['414',8],['4141',4],['415',4],['416',4],['4161',4],['417',4],['418',4],['4181',4],['419',4],['420',4],['4201',5],['4210',5],['4220',5]])assert.equal(cases.filter(([key])=>key.startsWith(v+'-')).length,n,v)
  for(const row of cases)assert(row.length===4&&row.every(v=>typeof v==='string'&&v.length>0),row[0])
  assert.equal(cases.filter(([key])=>key.startsWith('48-')).length,8)
  assert.equal(cases.filter(([key])=>key.startsWith('47-')).length,7)

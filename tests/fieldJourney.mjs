@@ -36,7 +36,7 @@ await preview(async({p,shot})=>{
  await p.click('#download')
  const buffer=await readFile(await (await pending).path())
  const raw=JSON.parse(buffer)
- assert.equal(raw.format,'guanluo-study/5')
+ assert.equal(raw.format,'guanluo-study/6')
  assert.equal(raw.people[0].helps,0)
  assert.equal(raw.people[0].bookmark,1)
  assert.equal(raw.people[1].continuePair,0)

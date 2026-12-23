@@ -89,3 +89,19 @@ test('第四版匿名表保留旧值，追加对读字段均未观察，兼容�
  const file=await reviewFile(d,rows,'v','h')
  assert.deepEqual((await openStudy(file,'v','h')).study,migrated)
 })
+
+test('第五版匿名表不会自动填入新实机与回访结果',()=>{
+ const old=legacyStudy('v','h',5)
+ old.people[1].bookmark=2
+ old.phones.ios.pairSheet=1
+ const data=checked(old,'v','h')
+ assert.equal(data.format,'guanluo-study/6')
+ assert.equal(data.people[1].bookmark,2)
+ assert.equal(data.phones.ios.pairSheet,1)
+ assert.equal(data.people[1].sameNext,0)
+ assert.equal(data.phones.ios.pageCode,0)
+ data.phones.android.coldPair=2
+ assert(reviewNeeds(data).issues.some(s=>s.includes('离线重启')))
+ Object.assign(data.people[1],{return:3,sameNext:1})
+ assert.throws(()=>checked(data,'v','h'))
+})

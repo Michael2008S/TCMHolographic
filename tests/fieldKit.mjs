@@ -72,7 +72,7 @@ await preview(async({p,shot})=>{
  assert.match(await p.innerText('#cases'),/V3\.8\.1[\s\S]+V3\.9[\s\S]+V4\.0[\s\S]+完成一项新手贡献/)
  assert.match(await p.innerText('#cases'),/V4\.4\.1.*跨侧接收[\s\S]*V4\.5.*动作口语[\s\S]*V4\.6.*非相邻对读与反馈复查/)
  const chapters=await p.locator('#cases h2').allTextContents()
- assert.deepEqual(chapters.slice(-21).map(v=>v.split('　')[0]),['V4.6.1','V4.7','V4.8','V4.8.1','V4.9','V4.10','V4.10.1','V4.11','V4.12','V4.12.1','V4.13','V4.14','V4.14.1','V4.15','V4.16','V4.16.1','V4.17','V4.18','V4.18.1','V4.19','V4.20'])
+ assert.deepEqual(chapters.slice(-24).map(v=>v.split('　')[0]),['V4.6.1','V4.7','V4.8','V4.8.1','V4.9','V4.10','V4.10.1','V4.11','V4.12','V4.12.1','V4.13','V4.14','V4.14.1','V4.15','V4.16','V4.16.1','V4.17','V4.18','V4.18.1','V4.19','V4.20','V4.20.1','V4.21','V4.22'])
  assert(!chapters.some(v=>v.endsWith('产品功能')))
  assert.equal(await p.innerText('#build'),v.build)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

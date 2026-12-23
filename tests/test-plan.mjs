@@ -80,6 +80,10 @@ export function plan(mode,paths=[]){
        keys.push(...smoke,'site/pwa')
        continue
      }
+     if(/^tools\/(field-(study|review|journey)|reading-trial)\.mjs$/.test(path)||path==='tests/legacyStudy.mjs'){
+       keys.push('v35/fieldKit','v414/groupReview')
+       continue
+     }
      if(path==='tests/readingUpgrade.mjs'){
        upgrade=true
        keys.push('v413/versePlaces',...releases)

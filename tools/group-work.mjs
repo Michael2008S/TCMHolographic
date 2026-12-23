@@ -82,7 +82,7 @@ export async function prepare(raw,catalog,work,reviewKeys){
    for(const key of notes.keys())if(!relevant.has(key))notes.delete(key)
    return {type:'notes',notes,description:'替换本页专业意见 · '+notes.size+' 条与本页有关。原文仅在本页可见。'}
  }
- if(value?.format==='guanluo-field-review/1'||/^guanluo-study\/[1-5]$/.test(value?.format)){
+ if(value?.format==='guanluo-field-review/1'||/^guanluo-study\/[1-6]$/.test(value?.format)){
    const {study}=await openStudy(value,version,build)
    return {type:'observed',observed:counts(study),description:'替换匿名观察摘要 · 只看对读统计和两种手机的结果。'}
  }
