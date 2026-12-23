@@ -7,7 +7,7 @@ import {seasonPlace,passageRows} from './seasonPlaces.js'
 import {lifeWords} from './lifeStages.js'
 import {inquiry,pairInquiry} from './cultureLinks.js'
 import {edges,sources} from './graphData.js'
-import {courseSpace} from './courseSpace.js'
+import {courseSpace,showObservationRows} from './courseSpace.js'
 import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
 import {channels,sourceLinks} from './routes.js'
 import {readings,sourceCard} from './readings.js'
@@ -257,6 +257,7 @@ export function setupReadingMode(pause,current=()=>null,resume){
        const a=document.createElement('a')
        a.textContent=source.label+' ↗ ';a.href=source.url;a.target='_blank';a.rel='noreferrer';box.append(a)
      }
+     if(i===at)showObservationRows(box,lesson,s,entry.anchor)
      if(entry.anchor?.startsWith('wrist-')&&i===at){
        for(const [text,ids] of courseSpace(lesson,s).groups)if(ids.includes(entry.anchor))box.append(text+' · '+entry.anchor)
      }

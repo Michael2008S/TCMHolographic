@@ -162,3 +162,21 @@ test('呼吸定格从当前端点新建，保留同部件与单看选择，胸�
  }
  assert(!breathPair('#scene/1/study/cage/L/32/1~hold.inhale'))
 })
+
+import {observationRows} from '../src/courseSpace.js'
+import {motionLesson} from '../src/motionLesson.js'
+import rays from '../data/space-rays.json' with {type:'json'}
+test('八个腕部视角逐一核对模型号和观察限制，九个分段保留两种来源编号',()=>{
+ for(const side of ['L','R']){
+   const l=bridgeLesson(side,'zh-CN'),rows=observationRows(l,l.steps.find(s=>s.quote))
+   assert.equal(rows.length,4)
+   for(const v of rays.rows.filter(r=>r.kind==='wrist'&&r.side===side)){
+     const row=rows.find(r=>r.label===v.label)
+     for(const id of v.ids)assert.ok(row.detail.includes('ZA-'+id))
+     assert.equal(row.detail.includes('有共同命中'),!!v.uv)
+   }
+ }
+ const rows=observationRows(motionLesson('pulmonary','en'))
+ assert.equal(new Set(rows.map(r=>r.id)).size,9)
+ assert.ok(rows.every(r=>/FMA[0-9]+.*FMA7370/.test(r.detail)))
+})

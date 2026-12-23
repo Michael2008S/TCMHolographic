@@ -1,3 +1,4 @@
+import {studyPieces} from './detailAtlas.js'
 import {word} from './timeWords.js'
 
 // Public identifiers only. Tests compare these groups with the mesh audit,
@@ -21,4 +22,37 @@ export function courseSpace(lesson,step){
      [w('正面、背面各有共同命中点，仅该视线可比较前后','Front and back each have a shared hit. Compare depth only along that ray.'),[prefix+0,prefix+1]],
      [w('同侧外方、后上斜位没有共同命中点，只能并列看，前后待核','Lateral and upper rear oblique views lack a shared hit. Compare side by side. Depth remains unresolved.'),[prefix+2,prefix+3]]
    ]}
+}
+
+// Keep the room lightweight. IDs are checked against the actual fixed
+// camera audit in tests, without shipping the full ray triangle tables.
+export function observationRows(lesson,step){
+ const space=courseSpace(lesson,step)
+ if(!space)return []
+ const w=(a,b)=>word(a,b,lesson.lang)
+ if(lesson.id==='pulmonary'){
+   const parts=studyPieces('pulmonary')
+   return space.groups.flatMap(([limit,ids])=>ids.map(id=>{
+     const part=parts.find(p=>p.items?.some(item=>item.source===id))
+     const item=part?.items.find(item=>item.source===id)
+     if(!item)throw Error('分支编号需复核 '+id)
+     return {id,label:lesson.lang==='en'?item.name:w(part.label,item.name),
+       detail:[item.name,item.fma,w('参照叶壳','Lobe reference')+' FMA7370',limit].join(' · ')}
+   }))
+ }
+ const ids=lesson.side==='L'?['498796664','545245167']:['874085510','351627303']
+ const names=[w('正面','Front'),w('背面','Back'),w('同侧外方','Lateral'),w('后上斜位','Upper rear oblique')]
+ const parts=[w('正中神经','Median nerve'),w('月骨','Lunate')]
+ return names.map((label,n)=>({id:'wrist-'+lesson.side+'-'+n,label,detail:[
+   ...parts.map((part,i)=>part+' ZA-'+ids[i]),
+   n<2?w('有共同命中。仅此固定视线可比前后，不能判断接触。','Shared hit. Compare depth on this ray only. Contact is unresolved.'):
+   w('无共同命中。只看方向，不能判断前后。','No shared hit. Compare direction only. Depth is unresolved.')
+ ].join(' · ')}))
+}
+export function showObservationRows(host,lesson,step,selected){
+ for(const {id,label,detail} of observationRows(lesson,step)){
+   const row=document.createElement('details'),name=document.createElement('summary'),p=document.createElement('p')
+   name.textContent=id+' · '+label;p.textContent=detail
+   row.append(name,p);row.open=id===selected;host.append(row)
+ }
 }

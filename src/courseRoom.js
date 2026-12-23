@@ -1,5 +1,5 @@
 import {pinPosition} from './libraryPositions.js'
-import {courseSpace} from './courseSpace.js'
+import {courseSpace,showObservationRows} from './courseSpace.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
@@ -83,6 +83,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
          row.textContent=text
          panel.append(row)
        }
+       showObservationRows(panel,lesson,s)
      }
    }
    function locate(value){
