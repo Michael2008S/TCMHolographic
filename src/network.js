@@ -42,9 +42,9 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
    cleanup()
    fn?.()
  }
- function move(ref){
+ function move(ref,stage){
    if(!ref)return
-   const saved={current:state(),back:back.slice(),language}
+   const saved={current:state(),back:back.slice(),language,stage}
    leave(()=>locate(ref,saved))
  }
  const anchor=()=>({id:anchorOf(root,end),side})
@@ -184,9 +184,10 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
      const subject=n?.id||course?.member?.point||branch?.from
      const old=$('netInquiry')
      const box=inquiryPanel(subject,language,{root,end,center,
-       move:key=>move(pairReference(key)),
-       read:readExcerpt?line=>{
-         const snapshot={current:state(),back:back.slice(),language,excerpt:line.channel}
+       stage:old?.dataset.stage!==undefined?Number(old.dataset.stage):saved?.stage,
+       move:(key,stage)=>move(pairReference(key),stage),
+       read:readExcerpt?(line,stage)=>{
+         const snapshot={current:state(),back:back.slice(),language,stage,excerpt:line.channel}
          const where=sideAt(anchor(),line.point)
          leave(()=>readExcerpt(line.index,where,snapshot))
        }:null})
@@ -312,6 +313,10 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
  modal.onclose=()=>{if(!modal.open)cleanup()}
  modal.showModal()
  render(initial.pose)
+ if(saved?.stage!=null&&$('netInquiry')){
+   $('netInquiry').open=true
+   $('netInquiry').querySelector('summary').focus()
+ }
  if(saved?.excerpt&&$('netInquiry')){
    const button=[...$('netInquiry').querySelectorAll('[data-excerpt]')].find(b=>b.dataset.excerpt===saved.excerpt)
    if(button){

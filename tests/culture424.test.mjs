@@ -97,3 +97,13 @@ test('原典短讲按目标秒数分段，段段含出处和可重开的公开�
  }
  assert(!localLesson('讲解两个大指再删除收藏').reading)
 })
+
+import {inquiry,lungInquiry} from '../src/cultureLinks.js'
+test('肺与大肠双向核对属、表里和原文',()=>{
+ for(const lang of langs)for(const id of ['LU','LI','肺','大肠','LU10']){
+   const item=inquiry(id,lang),list=lungInquiry(item,lang)
+   assert.equal(list.length,4);assert.match(list[2],/G29.*G30.*G31/)
+   item.paths[0].edges=[];assert.equal(lungInquiry(item,lang),undefined)
+ }
+ assert.equal(lungInquiry(inquiry('SP','en'),'en'),undefined)
+})

@@ -1,3 +1,4 @@
+import {sources} from './graphData.js'
 import {nodes} from './graph.js'
 import {partnerOf} from './pairedPaths.js'
 import {readingPath} from './relationPath.js'
@@ -42,7 +43,19 @@ export function inquiry(id,lang){
  if(paths.some(p=>!p))return
  return {id:edge.id,lines,ask:say(lang,...questions[edge.id]),paths}
 }
-export function inquiryPanel(id,lang,{read,move,center,root,end}){
+export function lungInquiry(entry,lang){
+ if(entry?.id!=='G31')return
+ const edges=entry.paths[0].edges
+ if(edges.length!==3||!['G29','G30','G31'].every(id=>edges.some(e=>e.id===id&&e.source==='PAIR')))return
+ const t=(a,b)=>say(lang,a,b)
+ return [
+   entry.ask,
+   t('原文 · 逐句看两经写到的位置，点下方图解核对。','Passages · Compare the locations in both lines using the diagrams below.'),
+   t('属 · G29 肺经属肺，G30 大肠经属大肠。表里 · G31 另据经脉关系资料。','Affiliation · G29 Lung channel to Lung and G30 Large Intestine channel to Large Intestine. Pairing · G31 comes from a separate source.'),
+   t('编者对照 · 在人体上对照两处，返回后想一想，哪条资料讲表里？模型位置不能证明传统关系。','Editorial comparison · Compare the two structures and return. Which record names the pair? Model positions cannot establish this traditional relation.')
+ ]
+}
+export function inquiryPanel(id,lang,{read,move,center,root,end,stage=0}){
  const entry=inquiry(id,lang)
  if(!entry||!read)return
  const tr=(cn,en)=>say(lang,cn,en)
@@ -56,6 +69,31 @@ export function inquiryPanel(id,lang,{read,move,center,root,end}){
  const {lines,ask,paths}=entry
  add(box,'summary',tr('从《灵枢》读到表里','Read two Lingshu passages')+' · '+entry.id)
  add(box,'p',ask).className='pairQuestion'
+ const route=lungInquiry(entry,lang)
+ if(route){
+   const guide=add(box,'section','')
+   const status=add(guide,'p','')
+   status.setAttribute('role','status')
+   const nav=add(guide,'div','')
+   nav.className='netActions'
+   const prev=add(nav,'button',tr('上一步','Previous'))
+   const next=add(nav,'button',tr('下一步','Next'))
+   const source=add(guide,'a',tr(sources.PAIR.locator,'Beijing University of Chinese Medicine · channel pairs'))
+   source.href=sources.PAIR.url;source.target='_blank';source.rel='noreferrer'
+   const quiz=add(guide,'details','')
+   add(quiz,'summary',tr('核对回答','Check answer'))
+   add(quiz,'p',tr('G31 记录表里。两句原文写循行，模型由编者选作位置参照。','G31 records the pairing. The lines describe routes. The model is an editorial reference.'))
+   const show=n=>{
+     stage=route[n]?n:0
+     box.dataset.stage=stage
+     status.textContent=(stage+1)+' / '+route.length+' · '+route[stage]
+     prev.disabled=!stage;next.disabled=stage===route.length-1
+     source.hidden=stage<2;quiz.open=false;quiz.hidden=stage!==3
+   }
+   prev.onclick=()=>show(stage-1);next.onclick=()=>show(stage+1)
+   next.dataset.pairNext=''
+   show(stage)
+ }
  for(const line of lines){
    const section=add(box,'section','')
    add(section,'small',line.name+' · '+tr('经脉第十','Jingmai 10'))
@@ -65,7 +103,7 @@ export function inquiryPanel(id,lang,{read,move,center,root,end}){
    actions.className='netActions'
    const open=add(actions,'button',tr('看这段图解','View segment')+' · '+line.point)
    open.dataset.excerpt=line.channel
-   open.onclick=()=>read(line)
+   open.onclick=()=>read(line,stage)
    const link=add(actions,'a',tr('整理稿','Transcription')+' ↗')
    link.target='_blank';link.rel='noreferrer';link.href=line.source
  }
@@ -76,7 +114,7 @@ export function inquiryPanel(id,lang,{read,move,center,root,end}){
  if(concept.kind==='concepts'){
    const show=add(buttons,'button',tr('在人体上对照两处','Compare both structures'))
    show.id='netCompareBodies'
-   show.onclick=()=>move(entry.id)
+   show.onclick=()=>move(entry.id,stage)
  }else add(box,'small',tr('心包与三焦仅看传统概念和经脉图。','Pericardium and Triple energizer are shown as concepts and channels only.'))
  for(const p of paths){
    const name=key=>nodeText(key,lang)
