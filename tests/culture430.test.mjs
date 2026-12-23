@@ -82,3 +82,16 @@ test('三组关系五镜，经典与关系资料分列，旧站不接收新引�
  }
  assert.equal(pairSequence({entry:inquiry('心包','en')}),undefined)
 })
+import {pairAnswer} from '../src/cultureLinks.js'
+test('三语口语追问绑定到当前经句，换组后澄清',()=>{
+ for(const [lang,words] of [['zh-CN',['回到刚才那两句','这句话是什么意思','表里关系出自哪里','它在哪儿']],['zh-Hant',['回到剛才那兩句','這句話是什麼意思','表裏關係出自哪裡','它在哪兒']],['en',['Show both lines again','What does this passage mean','What is the source of this pairing','Where is it on the model']]]){
+   for(const [stage,q] of words.entries()){
+     const entry=inquiry('肺',lang)
+     assert.equal(pairAnswer(entry,lang,q+'?', 'LU').stage,stage)
+     if(stage%2){
+       assert.ok(pairAnswer(inquiry('脾',lang),lang,q,'LU').choose)
+       assert.match(pairAnswer(entry,lang,q,'LI').text,new RegExp(entry.lines[1].line))
+     }
+   }
+ }
+})

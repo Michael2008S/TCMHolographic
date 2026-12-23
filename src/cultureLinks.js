@@ -82,13 +82,13 @@ export function pairAnswer(entry,lang,text,selected){
  const route=pairInquiry(entry,lang)
  if(!route||typeof text!=='string'||text.length>80)return
  const t=(a,b)=>say(lang,a,b)
- const q=text.trim().toLowerCase().replace(/[？?。]$/,'')
+ const q=text.trim().toLowerCase().replace(/[？?。.]$/,'').trim()
  const line=entry.lines.find(l=>l.channel===selected)
- if(['回到两句','回到兩句','both lines'].includes(q))return {stage:0,text:entry.lines.map(l=>l.name+' · '+l.line).join(' / '),links:entry.lines.map(l=>[l.name,l.source])}
- if(['哪条资料说表里','哪條資料說表裏','哪條資料說表里','which source states the pairing'].includes(q))return {
+ if(['回到两句','回到兩句','both lines','回到刚才那两句','回到剛才那兩句','show both lines again'].includes(q))return {stage:0,text:entry.lines.map(l=>l.name+' · '+l.line).join(' / '),links:entry.lines.map(l=>[l.name,l.source])}
+ if(['哪条资料说表里','哪條資料說表裏','哪條資料說表里','which source states the pairing','表里关系出自哪里','表裡關係出自哪裡','表裏關係出自哪裡','what is the source of this pairing'].includes(q))return {
    stage:2,text:route[2],links:[[entry.id+' · '+sources.PAIR.locator,sources.PAIR.url]]}
- const where=['它在画面哪里','它在畫面哪裡','where is it'].includes(q)
- if(!where&&!['这句说什么','這句說什麼','what does this line mean'].includes(q))return
+ const where=['它在画面哪里','它在畫面哪裡','where is it','它在哪儿','它在哪兒','where is it on the model'].includes(q)
+ if(!where&&!['这句说什么','這句說什麼','what does this line mean','这句话是什么意思','這句話是什麼意思','what does this passage mean'].includes(q))return
  if(!line)return {choose:true,text:t('先选一句，再问这句或它。','Select one line first.')}
  const detail=!where?line.plain:entry.id==='G37'?t('只对读概念和经文，不对应实体器官。','Concepts and text only. No organ mapping.'):
    t('请看下方本段图解，编者参照点 ','See the diagram below. Editorial marker ')+line.point+t('，不能从位置推出表里。','. Position does not establish pairing.')
