@@ -9,18 +9,18 @@ const prefix='#scene/1/passage/1/'
 export function passageCode(item){
  if(Object.hasOwn(item,'season')){
    const p=checkedSeason(item)
-   return prefix+['s',p.season,p.section,p.at,p.step,p.via===undefined?p.term??'-':'t'+p.via,p.anchor].join('/')
+   return prefix+['s',p.season,p.section,p.at,p.step,p.via===undefined?p.term??'-':'t'+p.via,p.anchor,...(p.peer===undefined?[]:['p'+p.peer])].join('/')
  }
  const [p]=checkedPlaces([item])
  return prefix+['v',p.pair,p.gloss||'-',p.side||'-',p.mode||(p.plain?'plain':'text'),p.sources].join('/')
 }
 export function parsePassage(raw){
  if(typeof raw!=='string'||!raw.startsWith(prefix)||raw.length>150)return null
- const [kind,a,b,c,d,e]=raw.slice(prefix.length).split('/')
+ const [kind,a,b,c,d,e,,other]=raw.slice(prefix.length).split('/')
  try{
    if(kind==='s'){
      const via=e?.startsWith('t')?Number(e.slice(1)):undefined
-     const place=seasonPlace(+a,b,+c,+d,via!==undefined||e==='-'?null:+e,via)
+     const place=seasonPlace(+a,b,+c,+d,via!==undefined||e==='-'?null:+e,via,other===undefined?undefined:Number(other.slice(1)))
      if(passageCode(place)===raw)return {kind:'seasonPlace',place}
    }
    if(kind==='v'){

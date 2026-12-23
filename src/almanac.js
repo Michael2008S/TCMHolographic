@@ -119,7 +119,7 @@ export function createAlmanac({openAnatomy,show}){
      toggle.onclick=()=>{paused=!paused;paint()}
    }
  }
- function term(i,stop=0){
+ function term(i,stop=0,peer){
    if(!terms[i])return
    const t=termWords(i),season=seasonWords(t.season)
    const {year}=currentTerm()
@@ -129,16 +129,16 @@ export function createAlmanac({openAnatomy,show}){
      title:t.name+' · '+t.title,
      caption:w('节气 ','Term ')+(i+1)+' / 24　'+t.longitude+'°',
      extra:`<p>${w('约 ','~ ')}${localTermDate(year,i,true)} · ${w('本机时区','Local time')}<br>${w(t.poem+'是景物意象，人体为独立观察主题。',t.poem+' is a visual theme. The anatomy is a separate activity.')}</p>
-      <button id="visitTour">${w('看'+season.label+'景 · ','See '+season.label+' · ')}${season.name} →</button>${culturePanel(t.season)}`,
+      <button id="visitTour">${w('看'+season.label+'景 · ','See '+season.label+' · ')}${season.name} →</button>${culturePanel(t.season,timeLang(),peer)}`,
      references:`<p>${w("节气按太阳黄经划分，交节日期由本机近似计算。临近交节时可能有偏差。景物取自北半球四时印象，不预报当地天气，也不推断脏腑变化。","Solar longitude sets the terms. Dates are local estimates. Northern Hemisphere imagery does not forecast weather or changes in the body.")}</p>${calendarLinks()}`
    })
    position={kind:'term',index:i,step:0}
-   refresh=()=>term(i,stop)
-   bindPassages(t.season,stop,i)
-   bindCulture(t.season,(other,at=stop)=>tour(other,at))
-   $('visitTour').onclick=()=>tour(t.season,stop,i)
+   refresh=()=>term(i,stop,peer)
+   bindPassages(t.season,stop,i,undefined,peer)
+   bindCulture(t.season,(other,at=stop)=>tour(other,at),n=>term(i,stop,n),peer)
+   $('visitTour').onclick=()=>tour(t.season,stop,i,peer)
  }
- function tour(i,stop=0,origin){
+ function tour(i,stop=0,origin,peer){
    if(!tours[i])return
    const t=seasonWords(i),scene=t.stops[stop]
    if(!scene)return
@@ -152,18 +152,18 @@ export function createAlmanac({openAnatomy,show}){
        ${t.stops.map((s,j)=>`<button data-stop-time="${j}" aria-pressed="${j===stop}">${s.label}</button>`).join('')}
      </div>
      <p>${w(t.label+'季六节气','Six terms · '+t.label)}${previous?w(' · 可返回',' · Return to ')+previous.name:''}</p>
-     <div class="tourTerms">${t.terms.map(r=>`<button data-solar="${r.index}" aria-label="${r===previous?w('返回','Return to '):w('看','Open ')}${r.name}">${r===previous?'↩ ':''}${r.name}</button>`).join('')}</div>${culturePanel(i)}`,
+     <div class="tourTerms">${t.terms.map(r=>`<button data-solar="${r.index}" aria-label="${r===previous?w('返回','Return to '):w('看','Open ')}${r.name}">${r===previous?'↩ ':''}${r.name}</button>`).join('')}</div>${culturePanel(i,timeLang(),peer)}`,
      references:`<p>${w("依北半球四时取景，三站连成一条观察路线。创作主题不代表哪个器官在当季发生特定变化。呼吸、心跳均沿用图谱原有的演示速度。","Three activities follow a Northern Hemisphere landscape. There is no claim of seasonal effects. Breathing and heartbeat keep the atlas demonstration speed.")}</p>${calendarLinks()}`
    })
    position={kind:'season',index:i,step:stop}
-   refresh=()=>tour(i,stop,origin)
-   bindPassages(i,stop,null,previous?.index)
-   bindCulture(i,(other,at=stop)=>tour(other,at))
+   refresh=()=>tour(i,stop,origin,peer)
+   bindPassages(i,stop,null,previous?.index,peer)
+   bindCulture(i,(other,at=stop)=>tour(other,at),n=>tour(i,stop,origin,n),peer)
    for(const b of panel.querySelectorAll('[data-stop-time]'))b.onclick=e=>{
-     tour(i,+b.dataset.stopTime,origin)
+     tour(i,+b.dataset.stopTime,origin,peer)
      if(e.detail===0)panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
    }
-   for(const b of panel.querySelectorAll('[data-solar]'))b.onclick=()=>term(+b.dataset.solar,stop)
+   for(const b of panel.querySelectorAll('[data-solar]'))b.onclick=()=>term(+b.dataset.solar,stop,peer)
  }
  function life(i,alt=false,selected){
    const s=stages[i]
@@ -202,7 +202,7 @@ export function createAlmanac({openAnatomy,show}){
    target.querySelector('a').focus({preventScroll:true})
    target.scrollIntoView({block:'nearest'})
  }
- function bindPassages(season,step,term,via){
+ function bindPassages(season,step,term,via,peer){
    for(const section of ['opening','shape']){
      const box=$(section==='shape'?'shapeReading':'seasonPair')
      if(!box)continue
@@ -216,7 +216,7 @@ export function createAlmanac({openAnatomy,show}){
        save.textContent=w('收藏本句','Pin passage')
        save.onclick=async()=>{
          try{
-           await pinPosition(localStorage,seasonPlace(season,section,at,step,term,via))
+           await pinPosition(localStorage,seasonPlace(season,section,at,step,term,via,section==='opening'?peer:undefined))
            save.textContent=w('已收藏','Pinned')
          }catch{save.textContent=w('未保存，检查容量后重试','Storage full? Retry')}
        }
@@ -224,14 +224,14 @@ export function createAlmanac({openAnatomy,show}){
        peer.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
        peer.onclick=()=>focusPassage(section,1-at)
        a.append(select,save,peer)
-       sharePassage(a,()=>seasonPlace(season,section,at,step,term,via))
+       sharePassage(a,()=>seasonPlace(season,section,at,step,term,via,section==='opening'?peer:undefined))
      })
    }
  }
  function readPlace(item){
    const p=checkedSeason(item)
-   if(p.term===null)tour(p.season,p.step,p.via)
-   else term(p.term,p.step)
+   if(p.term===null)tour(p.season,p.step,p.via,p.peer)
+   else term(p.term,p.step,p.peer)
    focusPassage(p.section,p.at)
  }
  function restore(t){

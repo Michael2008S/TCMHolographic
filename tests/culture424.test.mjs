@@ -120,3 +120,16 @@ test('复合操作整步解释、撤销，不部分执行',()=>{
  assert.deepEqual(wristMove('Switch to left then show quotes',l,3),{side:'L',at:0})
  assert.deepEqual(wristMove('换到左侧再看背面',l,3),{side:'L',view:'rear'})
 })
+
+import {seasonPlace as makeSeason,passageRows} from '../src/seasonPlaces.js'
+import {passageCode as encodeSeason,parsePassage as decodeSeason} from '../src/culturePosition.js'
+test('任意两季双向三站保留起读季、伙伴、节气和词位',()=>{
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(i!==j)for(const at of [0,1])for(const step of [0,1,2]){
+   const p=makeSeason(i,'opening',at,step,null,i*6,j)
+   const code=encodeSeason(p)
+   assert.deepEqual(decodeSeason(code).place,p)
+   assert.equal(passageRows(p,'en')[1].index,j)
+   assert.equal(decodeSeason(code+'/p0/p1'),null)
+ }
+ assert.throws(()=>makeSeason(1,'opening',0,0,null,undefined,1))
+})

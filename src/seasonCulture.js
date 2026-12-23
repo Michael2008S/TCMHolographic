@@ -48,11 +48,12 @@ export function localTermDate(year,index,full=false,lang=timeLang()){
 }
 // Both excerpts are openings in the same chapter. Leave their script intact.
 const contexts=['春三月，此謂發陳。天地俱生，萬物以榮。','夏三月，此謂蕃秀。天地氣交，萬物華實。','秋三月，此謂容平。天氣以急，地氣以明。','冬三月，此謂閉藏。水冰地坼，無擾乎陽。']
-export function seasonReading(first=0,lang=timeLang()){
+export function seasonReading(first=0,lang=timeLang(),peer=3-first){
+ if(![0,1,2,3].includes(peer)||peer===first)throw Error('无效对照季')
  const w=(cn,en)=>word(cn,en,lang)
  const source=w('《素问·四气调神大论篇第二》','Suwen · Chapter 2')
  const middle=first===1||first===2
- const entries=[first,3-first].map(i=>{
+ const entries=[first,peer].map(i=>{
    const t=seasonWords(i,lang)
    return {index:i,line:t.line,ref:source+' · '+t.label+w('段开头',' opening'),
      quote:contexts[i],
@@ -63,7 +64,7 @@ export function seasonReading(first=0,lang=timeLang()){
      scene:t.plain,task:t.stops[0].prompt,url:publicAtlas+'#scene/1/season/'+i+'/0'}
  })
  const note=w('这是同篇两段。释读和选景待复核。模型任务由编者另选，现代节律资料需另查，不能从古文推出个人作息。','Two passages from one chapter. Readings and imagery await review. Model tasks are separate editorial choices. Modern rhythms need independent sources. These excerpts give no personal schedule.')
- const title=(middle?w('夏秋对读','Summer and autumn'):w('春冬对读','Spring and winter'))+' · '+entries.map(e=>e.line).join(' / ')
+ const title=(peer!==3-first?[first,peer].map(i=>seasonWords(i,lang).label).join(' / ')+w('对读',' comparison'):middle?w('夏秋对读','Summer and autumn'):w('春冬对读','Spring and winter'))+' · '+entries.map(e=>e.line).join(' / ')
  const labels=[w('原句','Text'),w('读词','Reading'),w('编者景物','Editorial imagery'),w('另看人体','Model task')]
  const rows=entries.map(e=>[e.ref+' · '+e.line,...[e.quote,e.gloss,e.scene,e.task].map((v,j)=>labels[j]+' · '+v)])
  const text=[title,...entries.map((e,i)=>[...rows[i],seasonSource,e.url].join('\n')),note].join('\n\n')
@@ -78,8 +79,8 @@ export function shapeReading(lang=timeLang()){
     note:w('转到春段，读“缓”怎样修饰“形”。两处同字的语境不同，图中没有对应的定位点。','In the spring passage, see how 緩 modifies 形. The contexts differ. Neither gives a model location.')}
  ]
 }
-function seasonPair(index,lang){
- const w=(cn,en)=>word(cn,en,lang),pair=seasonReading(index,lang)
+function seasonPair(index,lang,peer){
+ const w=(cn,en)=>word(cn,en,lang),pair=seasonReading(index,lang,peer)
  return `<details id="seasonPair"><summary>${pair.title}</summary>
   ${pair.rows.map((rows,i)=>`<article><strong>${rows[0]}</strong>
    ${rows.slice(1).map(line=>'<p>'+line+'</p>').join('')}
@@ -90,7 +91,7 @@ function seasonPair(index,lang){
   <button id="seasonCopy">${w('复制两段与观察链接','Copy readings and model links')}</button>
   <small role="status"></small><textarea readonly hidden aria-label="${w('对读文本','Reading text')}"></textarea></details>`
 }
-export function culturePanel(index,lang=timeLang()){
+export function culturePanel(index,lang=timeLang(),peer){
  const t=seasonWords(index,lang)
  const say=(cn,en)=>word(cn,en,lang)
  return `<section id="seasonCulture">
@@ -100,9 +101,10 @@ export function culturePanel(index,lang=timeLang()){
   <details id="seasonPeer"><summary>${say('换一季对读','Compare seasons')}</summary>
    <div class="peerTabs">${tours.map((_,i)=>i===index?'':`<button data-peer-season="${i}">${seasonWords(i,lang).label}</button>`).join('')}</div>
    <article aria-live="polite"></article>
+   <button id="pairChosen">${say('按这两季对读','Read these two seasons')}</button>
    <button id="peerJump"></button>
   </details>
-  ${seasonPair(index,lang)}
+  ${seasonPair(index,lang,peer)}
   <details id="shapeReading"><summary>${say('跨篇读“形”','Compare 形 in two chapters')}</summary>
    ${shapeReading(lang).map(e=>`<article><a href="${e.url}" target="_blank" rel="noreferrer">${e.ref} ↗</a><blockquote>${e.quote}</blockquote><p>${say('编者导读 · ','Editorial note · ')}${e.note}</p></article>`).join('')}
   </details>
@@ -112,7 +114,7 @@ export function culturePanel(index,lang=timeLang()){
   <small>${say('白话和景物由观络编写，待复核。身体观察另选主题，不能据此推断脏腑变化。','Interpretations and scenery are editorial and await review. The separate model activity cannot predict changes in organs.')}</small>
  </section>`
 }
-export function bindCulture(index,open){
+export function bindCulture(index,open,select,peer){
  const panel=document.getElementById('seasonPeer')
  if(!panel)return
  const buttons=panel.querySelectorAll('[data-peer-season]'),jump=panel.querySelector('#peerJump')
@@ -122,9 +124,14 @@ export function bindCulture(index,open){
    panel.querySelector('article').textContent='「'+other.line+'」 · '+other.plain
    jump.textContent=word('去看'+other.label+'季 · '+other.name,'Explore '+other.label+' · '+other.name)+' →'
    jump.onclick=()=>open(i)
+   panel.querySelector('#pairChosen').onclick=()=>{
+     select(i)
+     const pair=document.getElementById('seasonPair')
+     pair.open=true;pair.querySelector('summary').focus()
+   }
  }
  for(const b of buttons)b.onclick=()=>show(+b.dataset.peerSeason)
- show((index+1)%4)
+ show(peer??(index+1)%4)
  const pair=document.getElementById('seasonPair')
  if(!pair)return
  const status=pair.querySelector('[role=status]'),box=pair.querySelector('textarea')
@@ -134,12 +141,12 @@ export function bindCulture(index,open){
    status.textContent=word('请手动复制下方文本。','Copy the text below manually.')
  }
  pair.querySelector('#seasonSave').onclick=()=>{
-   const {text}=seasonReading(index)
-   try{downloadText(index===1||index===2?'guanluo-summer-autumn.txt':'guanluo-spring-winter.txt',text,'text/plain')}
+   const {text}=seasonReading(index,timeLang(),peer)
+   try{downloadText(peer!==undefined&&peer!==3-index?`guanluo-seasons-${index}-${peer}.txt`:index===1||index===2?'guanluo-summer-autumn.txt':'guanluo-spring-winter.txt',text,'text/plain')}
    catch{manual(text)}
  }
  pair.querySelector('#seasonCopy').onclick=async()=>{
-   const {text}=seasonReading(index)
+   const {text}=seasonReading(index,timeLang(),peer)
    try{await navigator.clipboard.writeText(text);box.hidden=true;status.textContent=word('两段及链接已复制。','Both excerpts and links copied.')}
    catch{manual(text)}
  }

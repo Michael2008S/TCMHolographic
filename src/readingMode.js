@@ -151,7 +151,7 @@ export function setupReadingMode(pause,current=()=>null,resume){
      const row=passageRows(place)[place.at]
      add('h3',row.ref);add('blockquote',row.quote);add('p',row.note||row.gloss)
      const a=add('a',word('核对出处','Source'));a.href=row.note?row.url:seasonSource;a.target='_blank';a.rel='noreferrer'
-     add('button',word('对照另一句','Compare')).onclick=()=>article(textPosition(seasonPlace(place.season,place.section,1-place.at,place.step,place.term,place.via)))
+     add('button',word('对照另一句','Compare')).onclick=()=>article(textPosition(seasonPlace(place.season,place.section,1-place.at,place.step,place.term,place.via,place.peer)))
      const b=add('button',word('收藏本句','Pin passage'))
      b.onclick=async()=>{
        try{await pinPosition(localStorage,place);b.textContent=word('已收藏','Pinned')}
