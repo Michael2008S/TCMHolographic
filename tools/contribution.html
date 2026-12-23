@@ -19,9 +19,9 @@ li strong,li small{display:block}li.changed strong,#message{color:#935016}#total
 [hidden]{display:none!important}@media(max-width:760px){section{grid-template-columns:1fr}}
 </style>
 <body><main><header><b>观络　/　内容贡献与复核</b><small id="version"></small><a href="groups.html">打开分组核对页 ↗</a></header>
-<h1>从手指和脚趾看修订范围</h1>
-<p>示例取自“两根手指”和“手还是足”。填写一份待审提议，在本页离线检查。记录和样例都不能代替整版专业签核，也不会更改图谱、图示文件或授权。</p>
-<label>选择主题，切换前请先导出当前输入 <select id="subject"><option value="413-fingers">腕后 · 次指</option><option value="413-toes">足太阴 · 大指</option></select></label>
+<h1>从逐词对读看两轮修订</h1>
+<p>覆盖腕后、手足、眼角与图示边界。填写一份待审提议，在本页离线检查。记录和样例都不能代替整版专业签核，也不会更改图谱、图示文件或授权。</p>
+<label>选择主题，切换前请先导出当前输入 <select id="subject"><option value="413-fingers">腕后 · 次指</option><option value="413-toes">足太阴 · 大指</option><option value="413-eyes">眼角 · 內眥</option><option value="413-limits">只读文字 · 中焦</option></select></label>
 <nav><button id="blank">下载本组模板</button><button id="read">读取本版模板</button><input id="file" type="file" accept=".json,application/json" hidden><button id="download">导出待审提议</button><button id="reset">恢复原稿</button></nav>
 <p id="message" role="status"></p><aside id="preview" hidden><p id="pending"></p><nav><button id="apply">用这份提议替换表单</button><button id="cancel">取消</button></nav></aside>
 <section><article><h2>1　先读原句，再选一项试改</h2>
@@ -35,6 +35,9 @@ li strong,li small{display:block}li.changed strong,#message{color:#935016}#total
 <details><summary>逐项差异</summary><p id="changes"></p></details>
 <label>退回理由（不写个人信息）<input id="reason" maxlength="500"></label>
 <p id="history"></p><nav><button id="return">导出退回单</button><button id="resubmit" disabled>修改后再提交</button></nav>
+<fieldset id="adopt" hidden><legend>逐项采纳预览</legend>
+<p>选择已重提稿中要保留的改动。未选字段沿用原稿。导出的候选文案供编辑核对，不更改图谱或签核。新构建须重新核对。</p>
+<div id="options"></div><p id="recheck"></p><button id="candidate" disabled>导出采纳预览</button></fieldset>
 <ul id="results"></ul><button id="report">导出影响清单</button>
 </article></section>
 <p>只在当前页面保留输入。提交前请另附版本、来源和权利材料，由复核人对照原件。正式签核另行办理。<a href="THIRD_PARTY_NOTICES.md">查看来源与许可</a></p>

@@ -50,7 +50,7 @@ async function stop(){
 const json=async path=>JSON.parse(await readFile(path,'utf8'))
 try{
  const series=[]
- for(const v of ['4.12.0','4.12.1','4.13.0','4.14.0','4.14.1','4.15.0','4.16.0','4.16.1','4.17.0'])series.push(await build(v+'-preview.1'))
+ for(const v of ['4.12.0','4.12.1','4.13.0','4.14.0','4.14.1','4.15.0','4.16.0','4.16.1','4.17.0','4.18.0','4.18.1','4.19.0'])series.push(await build(v+'-preview.1'))
  const dir=resolve('release/pwa')
  series.push({dir,version:pkg.version})
  browser=await chromium.launch({channel:'chrome',headless:true,args:['--mute-audio','--disable-background-networking','--enable-unsafe-swiftshader']})

@@ -3,7 +3,9 @@ import {facetValues} from './group-dependencies.mjs'
 const scope='体表网格'
 const subjects=[
  {group:'413-fingers',key:'LU-fork',asset:'src/wristBranch.js',gloss:'手太阴肺经 · 次指'},
- {group:'413-toes',key:'SP-surface',asset:'data/paths.json',gloss:'足太阴脾经 · 大指'}
+ {group:'413-toes',key:'SP-surface',asset:'data/paths.json',gloss:'足太阴脾经 · 大指'},
+ {group:'413-eyes',key:'BL-surface',asset:'data/paths.json',gloss:'bl-inner'},
+ {group:'413-limits',key:'LU-deep',asset:'data/paths.json',gloss:'lu-text'}
 ]
 const facet=(g,id)=>g.facets.find(f=>f.key===id)
 const row=(g,id,label)=>facet(g,id).rows.find(r=>r[0]===label)
@@ -48,7 +50,12 @@ export function example(catalog,field,group){
    model:'示例提议 · 调整腕后分支的虚线间距，需核对原图与两侧显示。',
    rights:'示例提议 · 补核体表网格截图放入离线读本的使用范围。'}
  if(!fields.includes(field))bad()
- value.proposed[field]=choices[field]
+ if(['413-eyes','413-limits'].includes(value.group)){
+   const term=value.group==='413-eyes'?'內眥':'中焦'
+   value.proposed[field]=({en:'Compare '+term+' with the words around it. Read the source before the diagram.',
+     'zh-Hant':'先核對原句中的「'+term+'」，再看圖示範圍。',script:'回到段名，在原句中找“'+term+'”。',gloss:'先看“'+term+'”的上下文，再讨论图示的边界。',
+     source:'核对整理稿字形。',model:'检查示意图有没有补画原文未指明的位置。',rights:'请复查体表图示的改编说明。'})[field]
+ }else value.proposed[field]=choices[field]
  return value
 }
 // Simulate a change to shared material everywhere that the exact asset or
@@ -87,11 +94,19 @@ export function impact(text,catalog){
  return {value,groups}
 }
 
-// Keep one round of revision history in an offline envelope. Both drafts
+// A v1 record is one complete return. A v2 record links it to the next round. Both drafts
 // must match the current catalogue before any editable fields are shown.
 export function revision(text,catalog){
- if(typeof text!=='string'||new TextEncoder().encode(text).length>40960)bad()
+ if(typeof text!=='string'||new TextEncoder().encode(text).length>81920)bad()
  const raw=JSON.parse(text)
+ if(raw?.format==='guanluo-revision/2'){
+   if(!exact(raw,['format','previous','reason','before','after'])||raw.previous?.format!=='guanluo-revision/1')bad()
+   const previous=revision(JSON.stringify(raw.previous),catalog).record
+   const {previous:unused,...last}=raw
+   const current=revision(JSON.stringify({...last,format:'guanluo-revision/1'}),catalog)
+   if(!previous.after||JSON.stringify(previous.after)!==JSON.stringify(current.record.before))bad()
+   return {value:current.value,record:{...current.record,format:raw.format,previous}}
+ }
  if(raw?.format!=='guanluo-revision/1')return {value:checkedContribution(text,catalog)}
  if(!exact(raw,['format','reason','before','after']))bad()
  const {reason}=raw
@@ -101,4 +116,16 @@ export function revision(text,catalog){
  if(after&&(before.group!==after.group||fields.every(k=>before.proposed[k]===after.proposed[k])))bad()
  const record={format:raw.format,reason:reason.trim(),before,after}
  return {value:after||before,record}
+}
+
+export function adoption(text,catalog,keys){
+ const {value,record}=revision(text,catalog)
+ if(!record?.after||!Array.isArray(keys)||!keys.length||new Set(keys).size!==keys.length)bad()
+ const next=contribution(catalog,value.group)
+ for(const k of keys){
+   if(!fields.includes(k)||next.proposed[k]===value.proposed[k])bad()
+   next.proposed[k]=value.proposed[k]
+ }
+ const {groups}=impact(JSON.stringify(next),catalog)
+ return {format:'guanluo-adoption-preview/1',record,keys,value:next,recheck:groups.filter(g=>g.affected.length)}
 }

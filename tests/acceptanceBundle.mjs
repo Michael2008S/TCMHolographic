@@ -75,7 +75,8 @@ try{
  }
  const unpacked=await readdir(tmp,{recursive:true,withFileTypes:true})
  const paths=unpacked.filter(d=>d.isFile()).map(d=>relative(tmp,join(d.parentPath,d.name)).split(sep).join('/'))
- assert.equal(files.size,39)
+ assert.equal(files.size,42)
+ assert.equal(await readFile(join(tmp,'acceptance/culture-420.md'),'utf8'),await readFile('docs/culture-420.md','utf8'))
  assert(files.has('acceptance/culture-418.md'))
  assert.equal(await readFile(join(tmp,'acceptance/culture-418.md'),'utf8'),await readFile('docs/culture-418.md','utf8'))
  for(const key of ['first','read','save','next','week']){
@@ -128,12 +129,19 @@ try{
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('footer').getBoundingClientRect().bottom<=innerHeight))
    await shot('acceptance-1280')
    for(const [href,selector,count] of [
+     ['acceptance/wrist-reader.html','article',6],['acceptance/mitral-reader.html','article',2],
      ['acceptance/functional.html','article',cases.length],['acceptance/index.html','fieldset',7],
      ['review/contribution.html','#results li',13],['review/space.html','select#where',1],['review/groups.html','#list button',13],['review/surface.html','#task',1],['review/lobe-fit.html','#fitCanvas',1],['review/edition/review.html','nav button',scope.keys.length],['review/first-pass.html','section',5],['acceptance/atlas.html','#startAsk',1]]){
      await p.locator('a[href="'+href+'"]').first().click()
      await p.waitForURL(new URL(href,url).href)
      await p.waitForSelector(selector)
      assert.equal(await p.locator(selector).count(),count)
+     if(href.endsWith('-reader.html')){
+       assert.equal(await p.locator('article:visible').count(),1)
+       await p.locator('nav button').nth(2).click()
+       assert.match(await p.innerText('output'),/^2 \//)
+       assert.equal(await p.locator('img').count(),2)
+     }
      if(href==='review/space.html'){
        // Closed native selects do not paint the individual options.
        const where=p.locator(selector)

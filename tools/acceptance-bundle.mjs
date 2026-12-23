@@ -14,12 +14,16 @@ import {groupJSON} from './review-groups.mjs'
 import {buildInfo} from './build-info.mjs'
 import {reviewSnapshot} from './review-snapshot.mjs'
 import {prepareEdition,candidateFiles} from './edition-release.mjs'
+import qrcode from 'qrcode-generator'
+import {cultureBook} from '../src/cultureBook.js'
+import {wristHash} from '../src/wristLink.js'
+import {stopCode} from '../src/courseStop.js'
 import {cases} from './functional-cases.mjs'
 import {selections as candidates} from './field-candidates.mjs'
 
 const files=[
  ...readingCards.map(([name])=>'acceptance/trial/'+name+'.html'),
- 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md','acceptance/culture-418.md',
+ 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md','acceptance/culture-418.md','acceptance/culture-420.md',
  'acceptance/review.md','acceptance/atlas.html',
  ...['groups.html','groups.json','contribution.html','contribution.json','space.html','surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
     'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
@@ -73,6 +77,14 @@ const guide=text('acceptance/review.md').replace(/`review\/(lobe-fit|surface)\.h
 contents.set('acceptance/review.md',Buffer.from(guide))
 const editionDoc=await readFile('docs/edition.md','utf8')
 contents.set('review/edition.md',Buffer.from(editionDoc.replace(/\[([^\]]+)\]\(edition-approvals\.json\)/g,'$1（源码 docs/edition-approvals.json）')))
+for(const [name,code] of [['wrist',wristHash({side:'R',reverse:true,step:2})],['mitral',stopCode('cardiac',3,2)]]){
+ const sample=cultureBook(code,'zh-CN',url=>{
+   const qr=qrcode(0,'M')
+   qr.addData(url,'Byte');qr.make()
+   return qr.createDataURL(6)
+ })
+ contents.set('acceptance/'+name+'-reader.html',Buffer.from(sample))
+}
 const template=await readFile('tools/acceptance-home.html','utf8')
 const home=template.replace('@ID@',id).replace('@VERSION@',version).replace('@CASES@',cases.length)
   .replace('@APPROVED@',report.approved).replace('@EDGES@',report.edges)

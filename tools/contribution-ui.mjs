@@ -1,4 +1,4 @@
-import {contribution,fields,example,impact,revision} from './contribution.mjs'
+import {contribution,fields,example,impact,revision,adoption} from './contribution.mjs'
 
 const $=id=>document.getElementById(id)
 const catalog=JSON.parse($('catalog').textContent)
@@ -31,6 +31,7 @@ function read(){
 }
 function render(){
  const out=$('results')
+ $('adopt').hidden=true
  $('return').disabled=$('resubmit').disabled=true
  $('changes').textContent=''
  out.replaceChildren()
@@ -40,8 +41,10 @@ function render(){
    const changed=fields.filter(k=>base.proposed[k]!==value.proposed[k])
    $('changes').textContent=(round?'相对退回稿':'相对原稿')+'\n'+
      (changed.map(k=>labels[k]+'　'+(base.proposed[k]||'空')+' → '+(value.proposed[k]||'空')).join('\n')||'暂无差异')
-   $('return').disabled=!$('reason').value.trim()
-   $('resubmit').disabled=!round||!changed.length
+   const exact=round?.after&&fields.every(k=>round.after.proposed[k]===value.proposed[k])
+   $('return').disabled=!$('reason').value.trim()||!!round&&(!exact||!!round.previous)
+   $('resubmit').disabled=!round||!!round.after||!changed.length
+   if(exact)previewChoice()
    const affected=groups.filter(g=>g.affected.length).length
    const n=groups.reduce((v,g)=>v+g.affected.length,0)
    $('totals').textContent='需重核 '+affected+' 组 · '+n+' 项。材料未变 '+(groups.length-affected)+' 组。'
@@ -69,7 +72,9 @@ function edit(v,record){
  select(v.group)
  if(record){
    round=record
-   $('history').textContent=(record.after?'已重提':'已退回')+' · '+record.reason
+   $('history').textContent=[record.previous,record].filter(Boolean).map((r,i)=>
+     '第 '+(i+1)+' 轮 · '+(r.after?'已重提':'已退回')+' · '+r.reason+'\n'+
+     (r.after?fields.filter(k=>r.before.proposed[k]!==r.after.proposed[k]).map(k=>labels[k]+'　'+r.before.proposed[k]+' → '+r.after.proposed[k]).join('\n'):'')).join('\n')
  }
  for(const key of fields)$('text-'+key).value=v.proposed[key]
  render()
@@ -106,10 +111,17 @@ $('file').onchange=async e=>{
  invalidate()
  const token=serial
  try{
-   if(file.size>40960)throw Error()
+   if(file.size>81920)throw Error()
    const text=await file.text()
    if(token!==serial)return
    const {value,record}=revision(text,catalog)
+   if(round&&value.group===original.group){
+     const origin=record?.previous||record
+     const active=round.previous||round
+     const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+     if(!origin||!same(origin.before,active.before)||origin.reason!==active.reason||
+       active.after&&!same(active,origin)||round.previous&&(!record.previous||round.reason!==record.reason||round.after&&!same(round,record)))throw Error()
+   }
    const {groups}=impact(JSON.stringify(value),catalog)
    pending={value,record}
    $('pending').textContent=value.group+' · '+value.line+'\n'+(record?(record.after?'已重提':'退回')+' · '+record.reason+'\n':'')+fields.map(k=>labels[k]+'　'+(value.proposed[k]||'未提出变动')).join('\n')
@@ -126,11 +138,35 @@ function save(label,value){
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  invalidate('已生成待审文件，未变更核对或签核记录。')
 }
+function previewChoice(){
+ $('adopt').hidden=false
+ const parent=$('options')
+ parent.replaceChildren()
+ const text=JSON.stringify(round)
+ function update(){
+   const selected=Array.from(parent.querySelectorAll('input:checked'),el=>el.value)
+   const plan=selected.length?adoption(text,catalog,selected):null
+   $('candidate').disabled=!plan
+   $('recheck').textContent=plan?plan.recheck.map(g=>g.title+' · '+legend(g.affected)).join('\n'):'请选择改动'
+   $('candidate').onclick=()=>{if(plan)save('adoption-preview',plan)}
+ }
+ for(const key of fields){
+   if(round.after.proposed[key]===original.proposed[key])continue
+   const label=document.createElement('label'),box=document.createElement('input')
+   box.type='checkbox';box.value=key;box.onchange=update
+   label.append(box,labels[key]+'　'+(original.proposed[key]||'空')+' → '+(round.after.proposed[key]||'空'))
+   parent.append(label)
+ }
+ update()
+}
 function issue(after){
  try{
    const before=after?round.before:read().value
    const reason=after?round.reason:$('reason').value
-   const {record}=revision(JSON.stringify({format:'guanluo-revision/1',before,reason,after}),catalog)
+   const previous=after?round.previous:round
+   const raw=previous?{format:'guanluo-revision/2',previous,before,reason,after}:{format:'guanluo-revision/1',before,reason,after}
+   const {record}=revision(JSON.stringify(raw),catalog)
+   edit(record.after||record.before,record)
    save(after?'resubmission':'return',record)
  }catch{invalidate('请填写有效的单行理由，重提时应有实际修改。')}
 }

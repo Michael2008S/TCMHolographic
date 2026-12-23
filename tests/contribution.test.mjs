@@ -60,3 +60,22 @@ test('退回及再提交同时锁定两稿，拒绝跨组、旧稿、伪签核�
    }
  }
 })
+
+import {adoption} from '../tools/contribution.mjs'
+test('连续两次退回锁定上一稿，逐项预览只改选中字段，新构建重核',()=>{
+ for(const group of ['413-fingers','413-toes','413-eyes','413-limits']){
+   const before=contribution(catalog,group),mid=example(catalog,'en',group)
+   const previous={format:'guanluo-revision/1',before,reason:'请改英文',after:mid}
+   const after=structuredClone(mid)
+   after.proposed.gloss='待核对的词义'
+   const current={format:'guanluo-revision/2',before:mid,previous,reason:'请改词义',after}
+   const text=JSON.stringify(current)
+   const preview=adoption(text,catalog,['gloss'])
+   assert.equal(preview.value.proposed.en,before.proposed.en)
+   assert.equal(preview.value.proposed.gloss,after.proposed.gloss)
+   assert(preview.recheck.some(g=>g.affected.includes('script')))
+   for(const keys of [[],['en','en'],['signed'],['model']])assert.throws(()=>adoption(text,catalog,keys))
+   for(const patch of [{previous:{...previous,after:null}},{before},{approved:true},{previous:current}])assert.throws(()=>revision(JSON.stringify({...current,...patch}),catalog))
+   assert.throws(()=>revision(text,{...catalog,build:'2222222222'}))
+ }
+})
