@@ -1156,6 +1156,11 @@ const conversation=sceneConversation({
     }
     if(action.type==='topic')return walks.almanac.restore(action.target)
     if(action.type==='detail'){
+      if(action.portrait){
+        openStudy(action.study,action.side,action.focus)
+        visual.portrait(action.portrait)
+        return
+      }
       const p=layers.plate
       if(action.family)return openStudy(action.study,action.side||layers.closeSide,action.focus,false,true)
       if(p?.study!==action.study)return openStudy(action.study,action.side||layers.closeSide,action.focus)

@@ -40,8 +40,11 @@ export function sceneIntent(raw,allowSelect=true){
  if(typeof raw==='string'&&raw.length<60&&!blockedDemo(raw)){
    const phrase=raw.trim().replace(/[？?。]$/,'')
    if(/^(刚才为什么变了|剛才為什麼變了|why did it change)$/i.test(phrase))return {op:'change',language:/why/i.test(phrase)?'en':phrase.includes('剛')?'zh-Hant':'zh-CN'}
-   const move=/^看看心[脏臟][，,]?再(?:从|從)(正面|背面|侧面|側面)看$/.exec(phrase)
-   if(move&&allowSelect)return {op:'select',id:'heart',portrait:({正面:'front',背面:'rear',侧面:'side',側面:'side'})[move[1]]}
+   const move=/^看看(心[脏臟]|肺部?|肝[脏臟]?|左肺上[叶葉])[，,]?再(?:从|從)(正面|背面|侧面|側面)看$/.exec(phrase)
+   if(move&&allowSelect){
+     const id=({心:'heart',肺:'lungs',肝:'liver',左:'leftUpperLobe'})[move[1][0]]
+     return {op:'select',id,portrait:({正面:'front',背面:'rear',侧面:'side',側面:'side'})[move[2]]}
+   }
  }
  const culture=cultureIntent(raw)
  if(culture)return culture
@@ -141,11 +144,14 @@ export function sceneReply(intent,s,spatial,anchor,previous){
  }
  if(intent.op==='select'){
    const entry=entries.get(intent.id)
-   if(!entry)return unclear()
-   if(intent.portrait&&entry.id==='heart'){
+   if(intent.portrait&&['heart','lungs','liver','leftUpperLobe'].includes(intent.id)){
      const label={front:'正面',rear:'背面',side:'侧面'}[intent.portrait]
-     return say('已聚焦心脏，从'+label+'观察。',anatomySource,['刚才为什么变了','它旁边是什么','回到刚才'],{...select(['heart']),portrait:intent.portrait},entry.channel)
+     if(!label)return unclear()
+     const lobe=intent.id==='leftUpperLobe'
+     const action=lobe?{type:'detail',study:'pulmonary',focus:25,side:'L'}:select([entry.id])
+     return say('已聚焦'+(lobe?'左肺上叶':entry.label)+'，从'+label+'观察。',anatomySource,['刚才为什么变了','它旁边是什么','回到刚才'],{...action,portrait:intent.portrait},entry?.channel)
    }
+   if(!entry)return unclear()
    return say('已聚焦'+entry.label+'。可以转动人体，也可以继续问它旁边有什么。',anatomySource,['它旁边是什么','看看它的剖面'],select([entry.id]),entry.channel)
  }
  if(!s)return unclear()
@@ -336,7 +342,17 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
      const last=stack.at(-1),now=capture()
      const t=(zh,tw,en)=>lang==='en'?en:lang==='zh-Hant'?tw:zh
      if(!last||!now)return {text:t('没有可比较的画面。','沒有可比較的畫面。','No earlier view available.')}
-     const label=s=>s.anatomy?names(s.anatomy.selected):s.path?sideName(s.path.side)+channels[s.path.id].name:s.topic?topicAt(s.topic)?.label:t('人体总览','人體總覽','Overview')
+     const label=s=>{
+       if(s.topic)return topicAt(s.topic)?.label
+       if(s.path)return sideName(s.path.side)+channels[s.path.id].name
+       const a=s.anatomy
+       if(!a)return t('人体总览','人體總覽','Overview')
+       const p=a.plate,part=p?.study&&studyPieces(p.study,a.closeSide)[p.focus]
+       return [names(a.selected),part&&studySide(p.study,a.closeSide)+part.label,
+         p?.solo>=0&&t('单看','單看','Isolated'),a.mix&&t('混合图层','混合圖層','Mixed layers'),
+         a.slice&&t('剖面','剖面','Cut')+' '+a.slice.axis+' '+a.slice.depth+'%',
+         s.layers?.xray&&t('透视','透視','X-ray')].filter(Boolean).join(' · ')
+     }
      const view=last.portrait&&valid(last.after,now)?{front:t('正面','正面','front'),side:t('侧面','側面','side'),rear:t('背面','背面','back')}[last.portrait]:''
      return {text:t('上次操作前','上次操作前','Before')+' · '+label(last.scene)+' → '+t('目前','目前','Now')+' · '+label(now)+(view?' · '+t('切换视角','切換視角','Requested view')+' · '+view:'')+'。'+t('按观察指令比较画面，模型本身没有改变。','按觀察指令比較畫面，模型本身沒有改變。','Only the display changes.'),prompts:[t('回到刚才','回到剛才','Go back')]}
    }

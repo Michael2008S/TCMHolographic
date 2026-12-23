@@ -118,3 +118,23 @@ test('六组表里双向分步核对两段原文、两条所属和一条表里�
    assert.equal(pairInquiry(lesson,lang),undefined)
  }
 })
+
+import {sceneConversation,sceneIntent} from '../src/sceneContext.js'
+test('四个对象三种机位整步执行和返回，解释部件与剖面',()=>{
+ for(const obj of ['心脏','肺','肝脏','左肺上叶'])for(const face of ['正面','侧面','背面']){
+   const before={kind:'anatomy',anatomy:{selected:['heart'],slice:{axis:'z',depth:35}}}
+   let state=before,calls=0
+   const c=sceneConversation({capture:()=>state,act:a=>{
+     calls++
+     state={kind:'anatomy',anatomy:{selected:a.ids||['lungs'],closeSide:'L',plate:a.study?{study:a.study,focus:a.focus}:null}}
+   },restore:s=>!!(state=s)})
+   const q='看看'+obj+'，再从'+face+'看'
+   const answer=c.run(sceneIntent(q))
+   assert.equal(calls,1)
+   if(obj==='左肺上叶')assert.equal(answer.action.focus,25)
+   const text=c.run(sceneIntent('刚才为什么变了')).text
+   assert.ok(text.includes(face)&&text.includes('35%'),text)
+   c.run(sceneIntent('回到刚才'));assert.deepEqual(state,before)
+   assert.equal(sceneIntent(q+'再删除收藏'),null)
+ }
+})
