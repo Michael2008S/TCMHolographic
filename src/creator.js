@@ -1,3 +1,4 @@
+import {wristStory} from './wristStory.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext} from './localLesson.js'
@@ -86,7 +87,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
     </section>
     <p>选镜、调整观看顺序，或用一句话生成初稿。每镜 4 至 20 秒，资料依据随镜头自动附上。</p>
     <div class="makerRow"><input id="workPrompt" autocomplete="off" aria-label="编排提示" placeholder="用一分钟讲解心脏" maxlength="120"><button id="workGenerate">生成初稿</button></div>
-    <div id="workStatus" role="status"></div>
+    <button type="button" id="workWrist">腕后两线 · 从原文编排 30 秒</button>
+    <div id="workStatus"  role="status"></div>
     <div id="workConflict" class="makerTools" hidden></div>
     <div id="workOptions" class="makerTools" hidden></div>
     <div id="workFields">
@@ -280,6 +282,34 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      if(edit?.issue)throw Error(edit.issue)
      const query=edit?.query||text
      const local=sceneWords(query)?.cn||query
+     const story=wristStory(local,activeLanguage())
+     if(story){
+       previousLesson=null
+       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes}}
+       validatePack(next)
+       suggestions.hidden=false
+       const box=document.createElement('section')
+       suggestions.append(box)
+       const intro=document.createElement('strong')
+       intro.textContent=story.title+' · '+story.source
+       box.append(intro)
+       for(const row of story.refs){
+         const p=document.createElement('p'),a=document.createElement('a')
+         p.textContent=row.quote+' · '+row.note+' '
+         a.textContent=row.ref+' ↗';a.href=row.url;a.target='_blank';a.rel='noreferrer'
+         p.append(a);box.append(p)
+       }
+       renderShots(box,storySteps(next))
+       button(box,say('确认以四镜新建','Start a four-shot draft'),'wrist-story',guarded(()=>{
+         draft=next
+         $('workPrompt').value=''
+         load()
+         message(say('分镜已带入，可编辑、撤销或另存。','Edit, undo or save this storyboard.'))
+       }))
+       button(box,say('保留原稿','Keep draft'),'cancel-story',clearSuggestions)
+       message(say('请先核对原句与镜头。确认前保留当前草稿。','Check the passages and shots. Draft unchanged until confirmed.'))
+       return
+     }
      const result=localLesson(local,undefined,activeLanguage())
      if(result.reading){
        previousLesson=null
@@ -335,6 +365,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        play:steps=>{$('dialog').close();play(steps,false,false)}
      })
    }
+   $('workWrist').textContent=say('腕后两线 · 从原文编排 30 秒','Two wrist lines · 30 s from the text')
+   $('workWrist').onclick=guarded(()=>generate('用30秒讲解腕后两线'))
    $('workGenerate').onclick=guarded(()=>generate($('workPrompt').value.trim()))
    $('workPlay').onclick=guarded(()=>{
      validatePack(draft)

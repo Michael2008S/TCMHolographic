@@ -138,3 +138,17 @@ test('四个对象三种机位整步执行和返回，解释部件与剖面',()=
    assert.equal(sceneIntent(q+'再删除收藏'),null)
  }
 })
+
+import {wristStory} from '../src/wristStory.js'
+import {storySteps,validatePack} from '../src/extensionPacks.js'
+test('原文编排双侧四镜可作为作品保存和回放',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const side of ['左','右']){
+   const {title,source,refs,scenes}=wristStory('用30秒讲解'+side+'腕后两线',lang)
+   const work={format:'guanluo-pack',api:1,requires:'3.0',kind:'story',id:'tour-test',version:'1.0.0',title,source,author:'local',license:'CC-BY-4.0',data:{scenes}}
+   validatePack(work)
+   assert.equal(scenes.reduce((n,s)=>n+s.seconds,0),30)
+   assert.ok(storySteps(work).every(s=>s.side===(side==='左'?'L':'R')))
+   for(const ref of refs)assert.ok(ref.url.startsWith('https:')&&scenes.some(s=>s.note.includes(ref.quote)))
+ }
+ assert.equal(wristStory('讲解腕后两线再删掉原稿','zh-CN'),undefined)
+})
