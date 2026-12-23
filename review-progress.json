@@ -1,11 +1,11 @@
 {
   "format": "guanluo-review-progress",
   "schema": 1,
-  "version": "4.24.0-preview.1",
-  "build": "810797e45c",
-  "digest": "f83b37ca472fd861e2e44bc5e65f9b16401f8c5be59fdf33e637cbc28dc64070",
-  "total": 2717,
-  "pending": 2717,
+  "version": "4.28.0-preview.1",
+  "build": "f35cbe6384",
+  "digest": "7f47a0feeb7cf90a6661c082dbf1c777c85dd03c38b3f9e472bc73d5500fe457",
+  "total": 2725,
+  "pending": 2725,
   "signed": 0,
   "matching": false,
   "groups": [
@@ -16,8 +16,8 @@
     },
     {
       "id": "shot",
-      "total": 1516,
-      "pending": 1516
+      "total": 1524,
+      "pending": 1524
     },
     {
       "id": "model",
