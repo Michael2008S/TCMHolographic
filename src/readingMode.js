@@ -1,5 +1,9 @@
-import {readPositions,pinPosition} from './libraryPositions.js'
-import {seasonPlace,passageRows,seasonLabel} from './seasonPlaces.js'
+import {readPublicInput} from './deckLink.js'
+import {pairIds} from './verseCatalog.js'
+import {keysForPair,readPlaces} from './versePlaces.js'
+import {readCourses,reopenCourse,coursePlace} from './coursePlaces.js'
+import {readPositions,pinPosition,positionLabel,checkedPositions} from './libraryPositions.js'
+import {seasonPlace,passageRows} from './seasonPlaces.js'
 import {edges,sources} from './graphData.js'
 import {courseSpace} from './courseSpace.js'
 import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
@@ -28,10 +32,32 @@ export function textStructure(entry,lang=timeLang()){
    hint:lang==='en'?piece?.label:piece?.hint||studies[key]?.hint}
 }
 
+export function textPosition(value){
+ const [item]=checkedPositions([value])
+ const title=positionLabel(item)
+ if(item.section)return {kind:'season',place:item,item,title}
+ if(item.pair){
+   const key=pairIds.indexOf(item.pair)
+   return {kind:'verse',key,gloss:item.gloss?keysForPair(key).indexOf(item.gloss):null,item,title}
+ }
+ const {lesson,companion}=reopenCourse(item)
+ return {kind:'course',lesson,step:item.step,companion,item,title}
+}
+export function textCode(q){
+ const p=readPublicInput(q)
+ if(p?.kind==='seasonPlace')return textPosition(p.place)
+ if(p?.kind==='versePair')return textPosition(p.place||{pair:pairIds[p.index],plain:false,sources:0})
+ if(p?.kind==='motionStop')return textPosition(coursePlace(motionLesson(p.id),p.step,false,p.companion))
+ if(p?.kind==='wristLesson')return textPosition(coursePlace(bridgeLesson(p.side,timeLang(),p.reverse),p.step,false))
+}
 export function textChoices(query,current){
  const q=query.trim()
  if(!q)return [...(current?[current]:[]),{kind:'verse',key:0,title:word('腕后两句','Two lines at the wrist')},
    ...Object.values(channels).map(r=>({key:r.id,title:r.name}))]
+ if(q.startsWith('#scene/')||/^https:\/\//i.test(q)){
+   const entry=textCode(q)
+   return entry?[entry]:[]
+ }
  const anchors=anchorEntries(q,current)
  if(anchors.length)return anchors
  const {matches}=findEntries(q)
@@ -41,7 +67,7 @@ export function textChoices(query,current){
 }
 
 const $=key=>document.getElementById(key)
-export function setupReadingMode(pause,current=()=>null){
+export function setupReadingMode(pause,current=()=>null,resume){
  const issue=$('displayIssue'),reader=$('textAtlas'),list=$('textIndex')
  const summary=$('textArticle'),input=$('textSearch')
  function select(id,index){
@@ -78,7 +104,21 @@ export function setupReadingMode(pause,current=()=>null){
      el.textContent=text;summary.append(el)
      return el
    }
-   const {key,gloss}=entry
+   const {key,gloss,item}=entry
+   if(item){
+     add('small',entry.title)
+     const restore=add('button',word('回到图谱这一处','Resume in atlas'))
+     restore.id='textResume'
+     restore.disabled=issue.open
+     restore.onclick=()=>{if(!issue.open){reader.close();resume(item)}}
+     if(!item.section){
+       const pin=add('button',word('另存到多处收藏','Pin separately'))
+       pin.onclick=async()=>{
+         try{await pinPosition(localStorage,item);pin.textContent=word('已收藏','Pinned')}
+         catch{pin.textContent=word('无法保存，请检查容量','Check storage')}
+       }
+     }
+   }
    const line=(r,plain)=>{
      add('blockquote',r.line);add('p',plain||r.plain)
      summary.insertAdjacentHTML('beforeend',sourceCard(r))
@@ -111,7 +151,7 @@ export function setupReadingMode(pause,current=()=>null){
      const row=passageRows(place)[place.at]
      add('h3',row.ref);add('blockquote',row.quote);add('p',row.note||row.gloss)
      const a=add('a',word('核对出处','Source'));a.href=row.note?row.url:seasonSource;a.target='_blank';a.rel='noreferrer'
-     add('button',word('对照另一句','Compare')).onclick=()=>article({place:seasonPlace(place.season,place.section,1-place.at,place.step,place.term,place.via)})
+     add('button',word('对照另一句','Compare')).onclick=()=>article(textPosition(seasonPlace(place.season,place.section,1-place.at,place.step,place.term,place.via)))
      const b=add('button',word('收藏本句','Pin passage'))
      b.onclick=async()=>{
        try{await pinPosition(localStorage,place);b.textContent=word('已收藏','Pinned')}
@@ -130,7 +170,7 @@ export function setupReadingMode(pause,current=()=>null){
      add('h3',pair.title)
      for(const [at,row] of pair.rows.entries()){
        row.forEach((line,i)=>add(i===1?'blockquote':'p',line))
-       add('button',word('定位本句','Focus here')).onclick=()=>article({place:seasonPlace(index,'opening',at,0,entry.kind==='term'?key:null)})
+       add('button',word('定位本句','Focus here')).onclick=()=>article(textPosition(seasonPlace(index,'opening',at,0,entry.kind==='term'?key:null)))
      }
      add('p',pair.note)
      const source=add('a',word('核对出处','Check source'))
@@ -166,6 +206,7 @@ export function setupReadingMode(pause,current=()=>null){
    const lesson=entry.lesson||(key==='wrist-bridge'?bridgeLesson(entry.side||'L',timeLang(),!!entry.reverse):motionLesson(key))
    const at=entry.step??0
    add('h3',lesson.title)
+   if(item?.tick)add('p',lesson.steps[at].transition)
    for(const [i,s] of lesson.steps.entries()){
      const box=add('details','')
      const label=document.createElement('summary')
@@ -180,7 +221,7 @@ export function setupReadingMode(pause,current=()=>null){
      if(entry.anchor?.startsWith('wrist-')&&i===at){
        for(const [text,ids] of courseSpace(lesson,s).groups)if(ids.includes(entry.anchor))box.append(text+' · '+entry.anchor)
      }
-     box.open=i===at
+     box.open=i===at||i===entry.companion||!!item?.tick&&i===at+1
    }
    add('p',lesson.limit)
  }
@@ -188,15 +229,17 @@ export function setupReadingMode(pause,current=()=>null){
   const query=input.value.trim()
   const matches=textChoices(query,current())
   list.replaceChildren()
-  if(!query)try{
-    for(const place of readPositions(localStorage).filter(p=>p.section)){
-      const button=document.createElement('button')
-      button.textContent=seasonLabel(place)
-      button.onclick=()=>article({place})
-      list.append(button)
-    }
-  }catch{/* Reading remains available without storage. */}
-  for(const entry of matches.slice(0,20)){
+  if(!query){
+    const seen=new Set()
+    for(const read of [readPositions,readPlaces,readCourses])try{
+      for(const p of read(localStorage)){
+        const id=JSON.stringify(p)
+        if(!seen.has(id))matches.push(textPosition(p))
+        seen.add(id)
+      }
+    }catch{/* A stale shelf must not hide the others. */}
+  }
+  for(const entry of matches.slice(0,query?20:matches.length)){
    const id=entry.route||entry.key
    const button=document.createElement('button')
    if(anatomyKinds.includes(entry.kind)||['reference','reading','verse','course','season','term'].includes(entry.kind)){
@@ -227,9 +270,9 @@ export function setupReadingMode(pause,current=()=>null){
  }
  function open(){
   pause()
-  input.value=''
-  render()
+  input.value=issue.open&&!document.body.dataset.reviewKit&&textCode(location.hash)?location.hash:''
   reader.showModal()
+  render()
  }
  input.oninput=render
  reader.onkeydown=e=>{
@@ -250,6 +293,6 @@ export function setupReadingMode(pause,current=()=>null){
  }
  issue.oncancel=e=>e.preventDefault()
  $('atlas').addEventListener('webglcontextlost',e=>{e.preventDefault();report(true)})
- $('atlas').addEventListener('webglcontextrestored',()=>issue.close())
+ $('atlas').addEventListener('webglcontextrestored',()=>{issue.close();const b=$('textResume');if(b)b.disabled=false})
  return {open,fail:()=>report(false),get blocked(){return issue.open||reader.open}}
 }

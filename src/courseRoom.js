@@ -167,7 +167,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
      if(position>=last)pause()
      else request=requestAnimationFrame(tick)
    }
-   session={finish,pause,reading:()=>({kind:'course',lesson,step:Math.max(step,0),title:t('当前试读','Current lesson')+' · '+steps[Math.max(step,0)].label})}
+   session={finish,pause,reading:()=>({kind:'course',lesson,step:Math.floor(position),item:coursePlace(lesson,position,$('courseRefs').open,look.companion),title:t('当前试读','Current lesson')+' · '+steps[Math.max(step,0)].label})}
    room.innerHTML=`<div id="courseModel"></div><article id="coursePanel">
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage">${received&&motion?'<small id="stopReceived">'+(companion==null?t('旧编号 · 按本幅默认问题对照','Legacy code · Default comparison'):t('收到的定格与对照 · 不自动保存','Shared comparison · Not saved'))+'</small>':received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>

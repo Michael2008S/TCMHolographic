@@ -22,7 +22,7 @@ import {motionLesson} from './motionLesson.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {studyCompare} from './studyCompare.js'
 import {setupSharing} from './sharing.js'
-import {setupReadingMode} from './readingMode.js'
+import {setupReadingMode,textPosition} from './readingMode.js'
 import {qiComparison,qiExamples} from './qiComparison.js'
 import {qiLegend} from './qiDirections.js'
 import {symbolicPreset,configureSymbol,readingKey} from './theory.js'
@@ -2179,7 +2179,16 @@ const readingMode=setupReadingMode(()=>{
   setPlaying(false);guide.stop();stopCycle()
   tutor.interrupt();tutor.stopMic()
   if(showcase.active)showcase.pause(true)
-},classroom.reading)
+},()=>{
+  const current=classroom.reading()
+  return current?textPosition(current.item):null
+},item=>{
+  if(classroom.active)classroom.stop()
+  if($('dialog').open)$('dialog').close()
+  if(item.section)walks.almanac.readPlace(item)
+  else if(item.pair)openVerses(item,true)
+  else resumeCourse(item,false)
+})
 createScene(choose,(id,faceIndex)=>{
   if(showcase.active||easy.active)return
   const topic=!layers.xray&&!layers.plate&&!layers.slice&&linkedTopicAt(layers.networkLabels,id,faceIndex,layers.closeSide)

@@ -64,3 +64,22 @@ test('三站合订、当前两句和单句分别保留每一站的出处、先�
    assert.doesNotMatch(html,/<script|<iframe/)
  }
 })
+
+import {textPosition,textCode} from '../src/readingMode.js'
+import {motionLesson} from '../src/motionLesson.js'
+import {coursePlace} from '../src/coursePlaces.js'
+import {seasonPlace} from '../src/seasonPlaces.js'
+import {passageCode} from '../src/culturePosition.js'
+import {stopCode} from '../src/courseStop.js'
+import {wristHash} from '../src/wristLink.js'
+test('文字入口解析公开编号并保留收藏的阶段、搭档和来处',()=>{
+ for(const item of [seasonPlace(0,'shape',1,1,null,5),{pair:pairIds[2],gloss:'lu-thumb',plain:false,sources:0}]){
+   assert.deepEqual(textChoices(passageCode(item))[0].item,item)
+   assert.equal(textCode(passageCode(item)+'/secret'),undefined)
+ }
+ assert.equal(textCode(wristHash({side:'R',reverse:true,step:3})).item.reverse,true)
+ assert.equal(textCode(stopCode('cardiac',2,3)).companion,3)
+ const item=coursePlace(motionLesson('cage'),.5,true)
+ assert.deepEqual(textPosition(item).item,item)
+ assert.match(textPosition(item).title,/50%/)
+})
