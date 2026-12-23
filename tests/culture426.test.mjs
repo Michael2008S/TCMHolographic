@@ -50,3 +50,13 @@ test('腕后 72 种对照保存、反读、交接和旧版降级',()=>{
  }
  assert.equal(parseWrist('#scene/1/wrist/2/L/read/G78/G31'),null)
 })
+
+import {digitTarget,digitStudy,digitIds} from '../src/verseDigits.js'
+test('同字对照与讲义目标一致，顺读只向前',()=>{
+ for(const i of [0,1,2]){
+   assert.equal(digitIds[digitTarget(2,i,'compare')],digitStudy(i).peer)
+   assert.equal(digitTarget(2,i,'next'),[1,2,undefined][i])
+ }
+ assert.equal(digitTarget(2,0,'compare'),2)
+ assert.equal(digitTarget(2,2,'compare'),0)
+})

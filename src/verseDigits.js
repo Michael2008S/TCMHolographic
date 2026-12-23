@@ -36,10 +36,16 @@ export function digitRows(lang=timeLang(),pair=2){
  })
 }
 // Three editorial stops. Answers and moves are never written to the library.
+export function digitTarget(pair,index,action){
+ const ids=digitGroups[pair]
+ if(!ids?.[index])return
+ if(action==='next')return index+1<ids.length?index+1:undefined
+ if(action==='compare')return pair===2?(index===2?0:2):1-index
+}
 export function digitStudy(index,lang=timeLang()){
  const rows=digitRows(lang,2),item=rows[index]
  if(!Number.isInteger(index)||!item)throw Error('未知试读位置')
- const other=rows[index===2?0:2],w=(cn,en)=>word(cn,en,lang)
+ const other=rows[digitTarget(2,index,'compare')],w=(cn,en)=>word(cn,en,lang)
  const title=w('手还是足','Hand or foot?')+' · '+(index+1)+' / '+rows.length
  const question=w('先看段名。这里的“'+item.term+'”指手还是足？','Read the heading. Does '+item.term+' refer to hand or foot?')
  const compare=w('比较两段','Compare the passages')+' · '+other.reading.heading+'　'+other.reading.line
@@ -85,7 +91,11 @@ export function digitLesson(root,select,initial,pair=2){
    a.href=readingLink(r);a.target='_blank';a.rel='noreferrer'
    add('small',word('正文字形依本版整理稿。图上线条和标记供对照，不能从并读推出两经相连。','Text follows this transcription. Lines are illustrative. Comparing passages does not connect channels.'))
    add('button',r.kind==='deep'?word('读文字说明','Read text note'):word('在人体看这一句','View this passage')).onclick=()=>select(r)
-   add('button',word('对照下一句','Compare next')).onclick=()=>move((i+1)%rows.length)
+   const next=digitTarget(pair,i,'next')
+   const forward=add('button',word('下一句','Next passage'))
+   forward.disabled=next==null
+   forward.onclick=()=>move(next)
+   const target=digitTarget(pair,i,'compare')
    if(pair===2){
      const study=digitStudy(i)
      add('strong',study.title)
@@ -101,9 +111,9 @@ export function digitLesson(root,select,initial,pair=2){
          feedback.dataset.correct=String(study.answer===part)
        }
      }
-     const peer=add('button',study.compare)
+     const peer=add('button',(i===1?word('异字参照 · ','Different words · '):word('同字对照 · ','Same word · '))+study.compare)
      peer.id='digitPeer'
-     peer.onclick=()=>move(rows.findIndex(x=>x.id===study.peer))
+     peer.onclick=()=>move(target)
      const handout=add('button',word('带走本句与参照原文','Take both passages'))
      handout.onclick=()=>{
        const box=add('textarea',study.text)
@@ -117,20 +127,26 @@ export function digitLesson(root,select,initial,pair=2){
    input.placeholder=word('原文、图示、换幅或回到刚才','Original text, diagram, next or back')
    input.setAttribute('aria-label',input.placeholder)
    function ask(){
+     const same=/^(同字[对對]照|same word)$/i.test(input.value.trim())
      const action=dialogueIntent(input.value)
      input.value=''
+     if(same){
+       if(pair===2&&i!==1)return move(target)
+       reply.textContent=word('这里没有同字参照。请选择上方的段名。','No matching term. Choose a passage above.')
+       return
+     }
      if(action==='next'){
        if(i+1<rows.length)return move(i+1)
        reply.textContent=word('已到最后一句。','Last passage.')
        return
      }
-     if(action==='compare')return move((i+1)%rows.length)
+     if(action==='compare')return move(target)
      if(action==='back'&&trail.length)return move(trail.pop(),true)
      reply.textContent=action==='back'?word('已在第一处。','No earlier view.'):
        action==='text'?r.heading+' · '+r.line:
        action==='art'?note+' '+(r.kind==='deep'?word('只读文字，图中未定位。','Text only. No model location.'):
          word('线条与标记为编者所加。','The lines and markers are editorial.')):
-       action==='diff'?note+' '+rows[(i+1)%rows.length].note:
+       action==='diff'?note+' '+rows[target].note:
        word('这里按句对读，不能切换人体侧别。可问“原文是什么”“图上加了什么”，或说“换幅”“回到刚才”。','These excerpts have no side control. Try Original text, What does the diagram add, Next or Back.')
    }
    add('button',word('问本句','Ask here')).onclick=ask

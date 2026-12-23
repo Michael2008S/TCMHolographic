@@ -42,6 +42,11 @@ await preview(async({p,tap,shot})=>{
        assert.equal(await p.getAttribute('[data-digit="0"]','aria-pressed'),'true')
        await tap('#digitPeer')
        if(lang==='zh-CN'){
+         for(const [q,n] of [['对照另一幅',0],['下一句',1],['回到刚才',0],['同字对照',2]]){
+           await p.fill('#digitLesson input',q)
+           await p.press('#digitLesson input','Enter')
+           assert.equal(await p.getAttribute('[data-digit="'+n+'"]','aria-pressed'),'true')
+         }
          for(const q of ['原文是什么','图上加了什么','换幅','回到刚才']){
            await p.fill('#digitLesson input',q)
            await p.press('#digitLesson input','Enter')
