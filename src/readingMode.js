@@ -15,7 +15,18 @@ import {wristGlosses} from './wristGuide.js'
 import {motionLesson} from './motionLesson.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {timeLang,word} from './timeWords.js'
+import {studyPieces,studies} from './detailAtlas.js'
 import {resultLabel} from './atlasNames.js'
+
+const anatomyKinds=['organ','region','system','field','study','tissue']
+export function textStructure(entry,lang=timeLang()){
+ const {key,side,index,kind}=entry
+ const piece=kind==='study'&&studies[key]&&Number.isInteger(index)?studyPieces(key,side)[index]:null
+ const [title,detail]=resultLabel(entry,lang)
+ const ids=[...new Set([piece?.lobe,piece?.parent,...(piece?.items||[]).flatMap(i=>[i.source,i.fma])].filter(s=>/^(ZA-|FMA|FJ)\d+$/.test(s)))]
+ return {title:title||entry.title,detail:detail||entry.detail,ids,source:piece?.source,
+   hint:lang==='en'?piece?.label:piece?.hint||studies[key]?.hint}
+}
 
 export function textChoices(query,current){
  const q=query.trim()
@@ -26,7 +37,7 @@ export function textChoices(query,current){
  const {matches}=findEntries(q)
  if(/^(?:ZA-?|FJ)\d+$/i.test(q))return matches.filter(e=>['study','field'].includes(e.kind)).map(e=>({...e,kind:'reference',reference:q.toUpperCase()}))
  if(matches[0]?.reference)return matches.map(e=>({...e,kind:'reference'}))
- return matches.filter(e=>['point','reading','course','verse','season','term'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
+ return matches.filter(e=>anatomyKinds.includes(e.kind)||['point','reading','course','verse','season','term'].includes(e.kind)||e.kind==='route'&&Object.hasOwn(channels,e.key))
 }
 
 const $=key=>document.getElementById(key)
@@ -71,6 +82,18 @@ export function setupReadingMode(pause,current=()=>null){
    const line=(r,plain)=>{
      add('blockquote',r.line);add('p',plain||r.plain)
      summary.insertAdjacentHTML('beforeend',sourceCard(r))
+   }
+   if(anatomyKinds.includes(entry.kind)){
+     const row=textStructure(entry)
+     add('h3',row.title)
+     add('p',row.detail)
+     if(row.hint)add('p',row.hint)
+     if(row.ids.length)add('p',row.ids.join(' · '))
+     if(row.source?.url){
+       const a=add('a',row.source.label);a.href=row.source.url;a.target='_blank';a.rel='noreferrer'
+     }
+     add('p',word('人体结构目录 · 文字参照。空间位置待核。下方的节气等关联仅供延伸阅读。','Anatomy catalogue · Spatial review pending. Related terms are separate cultural readings.'))
+     return
    }
    if(entry.kind==='reference'){
      add('h3',entry.title+' · '+entry.reference)
@@ -176,8 +199,8 @@ export function setupReadingMode(pause,current=()=>null){
   for(const entry of matches.slice(0,20)){
    const id=entry.route||entry.key
    const button=document.createElement('button')
-   if(['reference','reading','verse','course','season','term'].includes(entry.kind)){
-     const title=entry.culture?resultLabel(entry,timeLang())[0]:entry.title
+   if(anatomyKinds.includes(entry.kind)||['reference','reading','verse','course','season','term'].includes(entry.kind)){
+     const title=anatomyKinds.includes(entry.kind)?textStructure(entry).title:entry.culture?resultLabel(entry,timeLang())[0]:entry.title
      button.textContent=title+(entry.anchor?' · '+word(entry.detail,entry.enDetail):entry.side?' · '+entry.side:'')
      button.onclick=()=>{
        for(const el of list.children)el.setAttribute('aria-pressed',String(el===button))

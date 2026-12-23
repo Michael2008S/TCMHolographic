@@ -44,6 +44,10 @@ await preview(async({p,tap,wait,shot})=>{
  await p.waitForSelector('#displayIssue[open]')
  await shot('graphics-lost')
  await tap('#readOffline')
+ for(const q of ['心脏','膈肌','正中神经','二尖瓣']){
+   await p.fill('#textSearch',q)
+   assert((await p.innerText('#textArticle h3')).includes(q))
+ }
  await p.fill('#textSearch','腕后两句')
  assert.match(await p.innerText('#textArticle'),/從腕後/)
  await p.fill('#textSearch','GV24+')
