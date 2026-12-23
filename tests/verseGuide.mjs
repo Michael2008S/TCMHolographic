@@ -23,10 +23,10 @@ await preview(async({p,tap,shot})=>{
        await p.locator('#dialog').evaluate(d=>d.scrollTop=0)
        await shot('verse-guide-'+lang)
      }
-     if(i===3||i===6){
+     if([1,3,4,5,6].includes(i)){
        await tap('#digitLesson summary')
        await tap('[data-digit="1"]')
-       assert.equal(await p.innerText('#digitLesson mark >> nth=1'),i===3?'銳眥':'中焦')
+       assert.equal(await p.innerText('#digitLesson mark >> nth=1'),({1:'兩指',3:'銳眥',4:'入',5:'足跗',6:'中焦'})[i])
      }
      if(i===2){
        await tap('#digitLesson summary')

@@ -32,3 +32,16 @@ test('眼角、鼻外与中焦均可定位词解与出处，深部词不增加�
    }
  }
 })
+
+test('三组新导读按段落保存，只有原文中实际出现的词位可选',()=>{
+ for(const index of [1,4,5])for(const lang of ['zh-CN','zh-Hant','en']){
+   const rows=digitRows(lang,index)
+   assert.equal(rows.length,2)
+   for(const row of rows){
+     assert(row.reading.line.includes(row.term))
+     const p={pair:pairIds[index],plain:false,sources:1,gloss:row.id}
+     assert.deepEqual(checkedPlaces([p]),[p])
+     assert.throws(()=>checkedPlaces([{...p,pair:pairIds[2]}]))
+   }
+ }
+})

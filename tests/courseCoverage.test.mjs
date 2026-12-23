@@ -16,7 +16,7 @@ test('逐字检查三语新导读和空间参照，修订只使相关材料过�
  }
  for(const lang of ['zh-CN','zh-Hant','en']){
    for(const item of digitRows(lang))check('group/413-toes',item.note)
-   for(const [pair,group] of [[3,'eyes'],[6,'limits']])for(const item of digitRows(lang,pair))check('group/413-'+group,item.note)
+   for(const [pair,group] of [[1,'between'],[3,'eyes'],[4,'in-out'],[5,'foot'],[6,'limits']])for(const item of digitRows(lang,pair))check('group/413-'+group,item.note)
    for(const item of shapeReading(lang))check('season/0',item.note)
    for(const e of [0,1].flatMap(i=>seasonReading(i,lang).entries)){
      for(const text of [e.quote,e.gloss])check('season/'+e.index,text)

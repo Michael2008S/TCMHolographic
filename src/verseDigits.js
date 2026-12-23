@@ -5,11 +5,20 @@ import {word,timeLang} from './timeWords.js'
 // These three locations come from the transcribed paragraphs. Keeping
 // separate keys prevents the two occurrences of 大指 sharing a destination.
 export const digitIds=['sp-toe','si-little','lu-thumb']
-export const digitGroups={2:digitIds,3:['bl-inner','gb-outer'],6:['st-nose','lu-text']}
+export const digitGroups={1:['li-bones','te-fingers'],4:['ht-out','pc-in'],5:['ki-sole','lr-instep'],2:digitIds,3:['bl-inner','gb-outer'],6:['st-nose','lu-text']}
 export function digitRows(lang=timeLang(),pair=2){
  if(!Object.hasOwn(digitGroups,pair))return []
  const w=(zh,en)=>word(zh,en,lang)
- const rows=pair===3?[
+ const rows=pair===1?[
+   ['LI-surface','兩骨','手',w('第一处“之间”以什么为参照？','What frames the first gap?'),w('先读“合谷”，再找“兩骨”。这里用骨作参照，不能从“之间”二字推出准确位置。','Read 合谷, then 兩骨. The wording gives no precise coordinates.')],
+   ['TE-surface','兩指','手',w('同是“之间”，这句换了什么字？','What changes in the second gap?'),w('把“兩指”与上句“兩骨”并读。两处都写间隔，参照却从骨换成了指。','Compare 兩指 with 兩骨. Both describe gaps, but this one names fingers.')]
+ ]:pair===4?[
+   ['HT-surface','出','手',w('读到“出”，接下来是哪一处？','Which words follow 出?'),w('把“下出”连起来读，再看“腋下”。图上只供辨认原句所说的方向。','Read 下出 together, then 腋下. The diagram only suggests direction.')],
+   ['PC-surface','入','手',w('“入”与哪两个字相连？','What follows 入?'),w('“入”后面紧接“肘中”。两句分属不同段落，不能把出入拼成一条路径。','肘中 follows 入. Do not join the two passages into a single route.')]
+ ]:pair===5?[
+   ['KI-surface','足心','足',w('读“斜走足心”要看脚的哪一面？','Which side of the foot helps read 足心?'),w('从足底看“足心”，再回到“斜走”读方向。','Look from the sole, then read 斜走 for direction.')],
+   ['LR-surface','足跗','足',w('“足跗”与“足心”能用同一面读吗？','How does 足跗 differ from 足心?'),w('换到足背一面，连读“足跗上廉”。两句并读是为了辨别方位。','Turn to the top of the foot and read 足跗上廉. Compare the phrases for orientation.')]
+ ]:pair===3?[
    ['BL-surface','內眥','足',w('內眥靠近哪一边？','Which side is 內眥?'),w('在“目”后找“內”，这里读作靠鼻一侧的眼角。图中起点只作方向提示。','Find 內 after 目. Read this as the corner toward the nose. The diagram only suggests direction.')],
    ['GB-surface','銳眥','足',w('銳眥与內眥是一处吗？','Do 銳眥 and 內眥 refer to one corner?'),w('这里把“銳眥”读作外眼角。两句都说“起於目”，辨别位置要读到末尾。','Here 銳眥 is read as the outer corner. Both begin 起於目. Read to the end to tell them apart.')]
  ]:pair===6?[
@@ -44,7 +53,7 @@ export function digitLesson(root,select,initial,pair=2){
  function render(i){
    at=i
    root.replaceChildren()
-   add('summary',pair===3?word('读方位 · 内外眼角','Read the corners'):pair===6?word('看图示 · 哪一句只读文字？','Where does the drawing stop?'):word('读段名 · 同一个大指在哪里？','Read the headings · Which digit?'))
+   add('summary',pair===1?word('读参照 · 骨与指','Bones and fingers'):pair===4?word('读动词 · 出与入','Read the verbs'):pair===5?word('读方位 · 足心与足跗','Sole and instep'):pair===3?word('读方位 · 内外眼角','Read the corners'):pair===6?word('看图示 · 哪一句只读文字？','Where does the drawing stop?'):word('读段名 · 同一个大指在哪里？','Read the headings · Which digit?'))
    const {reading:r,part,question,note,term}=rows[i]
    for(const [n,item] of rows.entries()){
      const b=add('button',(n+1)+' · '+item.reading.heading+' · '+item.term)
