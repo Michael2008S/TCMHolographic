@@ -1,3 +1,4 @@
+import {constants as fileFlags} from 'node:fs'
 import {cp,mkdir,readdir,symlink,rename,realpath,lstat} from 'node:fs/promises'
 import {join,resolve,basename} from 'node:path'
 import {scratch} from '../tools/workspace-cleanup.mjs'
@@ -22,13 +23,13 @@ export async function withLane(run){
  await scratch(resolve('.work'),'lane-',async dir=>{
    for(const name of await readdir('.')){
      if(['.git','.work','node_modules','logs','progress.json'].includes(name))continue
-     await cp(name,join(dir,name),{recursive:true})
+     await cp(name,join(dir,name),{recursive:true,mode:fileFlags.COPYFILE_FICLONE})
    }
    await symlink(await realpath('node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
    const work=join(dir,'.work')
    await mkdir(join(work,'next'),{recursive:true})
    for(const file of await readdir('.work')){
-     if(/^review[.]/.test(file))await cp(join('.work',file),join(work,file))
+     if(/^review[.]/.test(file))await cp(join('.work',file),join(work,file),{mode:fileFlags.COPYFILE_FICLONE})
    }
    try{await run(dir)}
    finally{await preserve(work,'.work','.work/duplicate-evidence')}

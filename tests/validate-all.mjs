@@ -1,5 +1,6 @@
 // Copy current tracked files into a fresh workspace. Browser tests create
 // screenshots, simulated analytics builds and package fixtures there only.
+import {constants as fileFlags} from 'node:fs'
 import {preflightChrome} from './chrome-check.mjs'
 import {totalmem,availableParallelism} from 'node:os'
 import {lstat,copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
@@ -51,7 +52,7 @@ for(const file of files){
  if(!stat.isFile())throw Error('仅支持复制普通文件 '+file)
  const dest=join(cwd,file)
  await mkdir(dirname(dest),{recursive:true})
- await copyFile(file,dest)
+ await copyFile(file,dest,fileFlags.COPYFILE_FICLONE)
 }
 await symlink(resolve('node_modules'),join(cwd,'node_modules'),process.platform==='win32'?'junction':'dir')
 await mkdir(join(cwd,'.work'))
