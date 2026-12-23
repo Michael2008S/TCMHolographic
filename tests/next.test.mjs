@@ -24,7 +24,7 @@ test('all selected pairs retain origin and order',()=>{
   assert.deepEqual(checkedDeck(newDeck(hash,b.hash)).views,[hash,b.hash])
   count++
  }
- assert.ok(count>=1059)
+ assert.equal(count,1051)
 })
 import {resolveLesson} from '../src/lecture.js'
 import {findEntries} from '../src/atlasIndex.js'

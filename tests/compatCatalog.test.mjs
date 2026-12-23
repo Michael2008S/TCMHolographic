@@ -34,7 +34,7 @@ test('锁定经旧接收端实测的 3.3 至 3.8 默认镜头与兼容目标，�
    }
    if(entry.kind==='frame'){
      assert(out.reduced&&out.withoutFrame)
-     assert.match(full.caption,entry.id.endsWith('.solo')?/4\.1/:/3\.9/)
+     assert.match(full.caption,entry.id.startsWith('pulmonary.19.')?/4\.20/:entry.id.endsWith('.solo')?/4\.1/:/3\.9/)
      continue
    }
    if(entry.kind==='chain'){

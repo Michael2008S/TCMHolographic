@@ -12,8 +12,8 @@ import pkg from '../package.json' with {type:'json'}
 import samples from '../data/addon-samples.json' with {type:'json'}
 test('扩展格式保持 v1，各种目录要求按实际镜头编号计算',()=>{
  const levels=availableShots().map(s=>shotMinimum(shotKey(s)))
- for(const [version,count] of [['3.0',399],['3.4',1698],['3.6',1782],['3.8',1900],['3.9',1928],['4.0',2198],['4.1',2225],['4.2',3282]]){
-   assert.equal(levels.filter(v=>Number(v)<=Number(version)).length,count,version)
+ for(const [version,count] of [['3.0',399],['3.4',1698],['3.6',1782],['3.8',1900],['3.9',1928],['4.0',2198],['4.1',2225],['4.2',3282],['4.20',3286]]){
+   assert.equal(levels.filter(v=>v.localeCompare(version,'en',{numeric:true})<=0).length,count,version)
  }
  for(const [key,version] of Object.entries({'route:LU':'3.0','route:LU:R':'3.4','detail:wrist.40':'3.6','solo:pulmonary.25':'3.8','frame:qi.out':'3.9','frame:cardiac.4.eject.solo':'4.1','belongs:G78:R':'4.2','chain:G31':'4.0','solo:ankle.2:L':'4.0'}))assert.equal(shotMinimum(key),version)
  assert.throws(()=>shotMinimum('chain:__proto__'))

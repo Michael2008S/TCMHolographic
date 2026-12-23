@@ -19,6 +19,7 @@ const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(meshChunks|renderQuality|meshData|surfaceShader|tissueNames)/,'core/renderQuality core/spatial site/meshDemand v412/surfaceShader'],
  [/^(learning|library|readingMode|bookmark)/,'story/visitBackup story/visits v441/bookmarkSide v37/progressLessons v39/revisit'],
+ [/^(frameShots|accessibleViews|motionTerms|packCatalog|heldLesson)$/,'v43/diaphragmPeer v39/frameShots v414/motionLesson'],
  [/^(air|valve|studyCycle|motionCue)/,'v38/studyBreath v38/valveCycle v414/motionLesson'],
  [/^firstWalk$/,'story/firstWalk v413/verseGuide v415/wristGuide'],
  [/^almanac$/,'time/terms time/seasons time/life v411/seasonCulture'],

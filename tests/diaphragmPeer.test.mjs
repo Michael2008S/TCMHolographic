@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {creatorChoice,diaphragmPeer} from '../src/creatorClip.js'
+import {creatorSequence} from '../src/pathSequence.js'
 import {parseScene} from '../src/shareLink.js'
 import {resolveLesson} from '../src/lecture.js'
 import {studyPieces} from '../src/detailAtlas.js'
@@ -13,9 +14,13 @@ test('仅允许已确认的膈肌对照，往返保留阶段、侧别、单看�
    assert.equal(diaphragmPeer(peer.hash).hash,hash)
    const key='cage.31.'+phase+(solo?'.solo':'')
    assert.equal(creatorChoice(peer.hash).clip.id,key)
-   assert(creatorChoice(hash).structureOnly)
-   const option=resolveLesson('讲这一帧',parseScene(hash)).clarification.choices.find(c=>c.label.includes('胸廓'))
-   assert.equal(resolveLesson(option.query).steps[0].id,key)
+   const pulmonary='pulmonary.19.'+phase+(solo?'.solo':'')
+   assert.equal(creatorChoice(hash).clip.id,pulmonary)
+   assert.equal(resolveLesson('讲这一帧',parseScene(hash)).steps[0].id,pulmonary)
+   for(const lang of ['zh-CN','zh-Hant','en']){
+     assert.deepEqual(creatorSequence(hash,lang).steps.map(s=>s.id),[pulmonary,key])
+     assert.deepEqual(creatorSequence(peer.hash,lang).steps.map(s=>s.id),[key,pulmonary])
+   }
  }
  for(const id of ['cage','pulmonary'])for(const [i,p] of studyPieces(id).entries()){
    const hash='#scene/1/study/'+id+'/L/'+i+'/0'

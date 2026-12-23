@@ -54,7 +54,7 @@ test('所有允许的部件定格均有创作选择，未收录的动作只有�
      }
    }
  }
- assert.deepEqual([n,missing],[319,271])
+ assert.deepEqual([n,missing],[319,267])
  for(const invalid of ['study/cage/L/0/0~hold.eject','study/cardiac/L/4/1~hold.fake','study/ankle/R/1/1~hold.inhale','study/wrist/R/34/2','home','observe/noon','study/cage/L/0/0~hold.inhale~memo','study/cage/L/0/0~hold.inhale?query=abc'])assert.equal(creatorChoice('#scene/1/'+invalid),null,invalid)
  assert.match(creatorChoice('#scene/1/show/lung-two-fingers/2/840/hands').notice,/手骨/)
  assert.match(creatorChoice('#scene/1/study/cardiac/L/4/1~hold.eject').notice,/保留当前定格和单独观察/)

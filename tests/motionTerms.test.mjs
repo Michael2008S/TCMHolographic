@@ -8,9 +8,9 @@ import {sceneWords} from '../src/sceneLanguages.js'
 import {displayShot,storyboard} from '../src/storyboard.js'
 import {traditionalText} from '../src/chineseScript.js'
 
-test('24 个动作的连写、间隔号、空格和三语标题均匹配普通与单看镜头',()=>{
+test('26 个动作的连写、间隔号、空格和三语标题均匹配普通与单看镜头',()=>{
  const list=frameShots.filter(s=>frameShot(s).study)
- assert.equal(list.length,24)
+ assert.equal(list.length,26)
  for(const s of list){
    const label=frameShot(s).label
    for(const name of [label,traditionalText(label),displayShot(s,'en').title]){
@@ -34,7 +34,7 @@ test('腕后别名在创作中优先显示同侧带手骨的镜头',()=>{
  }
 })
 
-test('24 组部件的阶段在搜索、创作和开讲中选择同一镜头，保留语种、单看与时长',()=>{
+test('26 组部件的阶段在搜索、创作和开讲中选择同一镜头，保留语种、单看与时长',()=>{
  for(const step of frameShots.filter(s=>frameShot(s).study)){
    const entry=frameShot(step)
    const typed=entry.label.replace(' · ','的')
@@ -71,7 +71,7 @@ test('只知道器官或部件与阶段不符时先确认，保留原定时长�
  assert(!resolveLesson('吸气末').clarification)
 })
 
-test('只看、仅看、只显示和阶段前置在四个入口使用相同的 24 组动作',()=>{
+test('只看、仅看、只显示和阶段前置在四个入口使用相同的 26 组动作',()=>{
  for(const step of frameShots.filter(s=>frameShot(s).study)){
    const [name,phase]=frameShot(step).label.split(' · ')
    const text=name+'的'+phase,reverse=phase+'的'+name

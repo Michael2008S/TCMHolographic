@@ -67,6 +67,6 @@ export function viewRequest(raw,lang='zh-CN'){
    return {steps:[],clarification:{choices,text:lang==='en'?'Choose the surrounding structures for this view.':lang==='zh-Hant'?traditionalText(message):message}}
  }
  const [choice]=choices
- if(choice.step)return {narrated:(total?'用'+total+'秒讲解':'')+choice.title,query:choice.query}
+ if(choice.step)return {narrated:(total?'用'+total+'秒讲解':'')+frameShot(choice.step).label,query:choice.query,still:choice.still}
  return {steps:[],still:choice.still,label:choice.label,query:choice.query}
 }

@@ -45,7 +45,7 @@ function englishFrame({frame,study,focus,solo}){
  const phase=frameNames[frame.id]
  if(!study)return {title:'Qi · '+phase,lines:qi[frame.id],note:'Direction diagram only. No air or blood flow is simulated.'}
  const part=studyPieces(study)[focus],name=studyText(part.label,'en')
- const title=name+' · '+phase+(solo?' · Isolated':'')
+ const title=(study==='pulmonary'&&part.id==='diaphragm'?'Pulmonary · ':'')+name+' · '+phase+(solo?' · Isolated':'')
  if(frame.group==='heart'){
    const open=valvePhase(rhythm(frame.time).cardiac)[valveSpecs[part.label].side]
    return {title,lines:[phase+'. The '+name.toLowerCase()+' is '+(open?'open':'closed')+' in this frame.',studyText(frame.tip,'en')+'. Compare the neighboring frames.'],note:'Illustration only. No pressure, sealing or flow simulation.'}

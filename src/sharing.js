@@ -82,7 +82,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    $('peerControls').hidden=$('peerNotice').hidden=!peer
    if(peer){
      const cage=peer.scene.id==='cage'
-     $('peerNotice').textContent=makerText('同名膈肌可在心肺和胸廓间对照。切换会更换取景和链接，保留呼吸阶段与单看选择。只有胸廓支持定格创作。','Compare the diaphragm in two models. Switching changes the view and link, keeping phase and isolation. Only the rib cage supports editing this phase.')
+     $('peerNotice').textContent=makerText('同名膈肌可在心肺和胸廓间对照。切换会更换取景和链接，保留呼吸阶段与单看选择。两幅均可定格创作。','Compare the diaphragm in two models. Switching changes the view and link, keeping phase and isolation. Both views support phase editing.')
      $('switchPeer').textContent=cage?makerText('切至胸廓同阶段','View this phase in the rib cage'):makerText('回到心肺同阶段','View this phase in the chest')
    }
    if(choice)$('shareCreator').textContent=choice.action

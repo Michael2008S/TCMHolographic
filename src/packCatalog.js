@@ -8,6 +8,7 @@ function introduced({kind,id,side,hands}){
  if(kind==='belongs'||kind==='chain'&&side)return '4.2'
  if(kind==='fork'&&hands)return '4.1'
  if(kind==='chain'||/^(detail|solo)$/.test(kind)&&id.startsWith('ankle.'))return '4.0'
+ if(kind==='frame'&&id.startsWith('pulmonary.19.'))return '4.20'
  if(kind==='frame')return id.endsWith('.solo')?'4.1':'3.9'
  if(kind==='detail'||kind==='solo'){
    const [group,num]=id.split('.')
@@ -28,7 +29,7 @@ export function catalogRequirement(pack){
  const items=pack.kind==='story'?pack.data.scenes:pack.kind==='resource'?pack.data.entries:[]
  if(!items.length)return null
  const selected=items.map(({key})=>shotMinimum(key))
- const version=selected.reduce((a,b)=>Number(a)>Number(b)?a:b)
+ const version=selected.reduce((a,b)=>a.localeCompare(b,'en',{numeric:true})>0?a:b)
  const indices=selected.flatMap((v,i)=>v===version?[i+1]:[])
  return {version,indices}
 }

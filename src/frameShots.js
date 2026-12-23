@@ -9,7 +9,7 @@ const catalogue=new Map()
 const shot=id=>({kind:'frame',id})
 function register(frame,study,focus){
  const part=study&&studyPieces(study)[focus]
- const name=part?.label||'气机'
+ const name=study==='pulmonary'&&part.id==='diaphragm'?'心肺膈肌':part?.label||'气机'
  const id=(part?study+'.'+focus:'qi')+'.'+frame.id
  const label=name+' · '+frame.label
  let first,second,note
@@ -34,7 +34,7 @@ function register(frame,study,focus){
 for(const f of frameGroups.qi)register(f)
 for(const [i,p] of studyPieces('cardiac').entries())if(Object.hasOwn(valveSpecs,p.label))for(const f of frameGroups.heart)register(f,'cardiac',i)
 for(const study of ['cage','pulmonary'])for(const [i,p] of studyPieces(study).entries()){
- if(p.lobe||study==='cage'&&p.id==='diaphragm')for(const f of frameGroups.air)register(f,study,i)
+ if(p.lobe||p.id==='diaphragm')for(const f of frameGroups.air)register(f,study,i)
 }
 export const frameShots=[...catalogue.keys()].map(shot)
 // A single-part phase is a separate, allow-listed shot. Keep the original
