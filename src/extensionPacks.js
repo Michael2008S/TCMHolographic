@@ -24,8 +24,10 @@ function readable(hex){
 function stepList(list){
  must(Array.isArray(list)&&between(list.length,1,6),'需要一至六镜')
  for(const s of list){
-   fields(s,['key','seconds','view','axis','note'],['key','seconds'])
+   fields(s,['key','seconds','view','axis','note','citation','paraphrase'],['key','seconds'])
    must(typeof s.key==='string'&&(!Object.hasOwn(s,'note')||safe(s.note,100)),'请检查镜头编号和作者说明')
+   if(Object.hasOwn(s,'citation'))must(typeof s.citation==='string'&&/^(w[01]|s[0-3])$/.test(s.citation),'引用已失效')
+   if(Object.hasOwn(s,'paraphrase'))must(Object.hasOwn(s,'citation')&&safe(s.paraphrase,160),'请核对引用与白话')
    must(!Object.hasOwn(s,'view')||/^(organ|part):/.test(s.key),'只有器官或结构可以指定观察方向')
    must(!Object.hasOwn(s,'axis')||s.key.startsWith('slice:'),'只有剖面可以指定切入方向')
  }

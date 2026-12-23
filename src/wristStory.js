@@ -20,7 +20,7 @@ export function wristStory(raw,lang,context){
    '「'+refs[0].quote+'」 · '+w('先找魚際。','Look for 魚際.'),
    w('大指指拇指。穴位标记为编者参照。','大指 means thumb. Point markers are editorial.'),
    '「'+refs[1].quote+'」 · '+w('次指指食指。虚线为编者示意。','次指 means index finger. The dotted line is editorial.')]
- const scenes=keys.map((key,i)=>({key:key+':'+side,note:notes[i],seconds:Math.floor(request.total*(i+1)/4)-Math.floor(request.total*i/4)}))
+ const scenes=keys.map((key,i)=>({key:key+':'+side,note:notes[i],...(i%2?{citation:i===1?'w0':'w1'}:{}),seconds:Math.floor(request.total*(i+1)/4)-Math.floor(request.total*i/4)}))
  if(context?.reverse){scenes.reverse();refs.reverse()}
  const source=w('《灵枢·经脉第十》观络整理稿，','Lingshu · Jingmai 10, Guanluo transcription, ')+refs.map(r=>r.ref).join(' / ')+w('。腕侧、穴位参照和镜头为编者选取，待核。','. Side, points and shots are editorial. Pending review.')
  return {title,source,scenes,refs,side}

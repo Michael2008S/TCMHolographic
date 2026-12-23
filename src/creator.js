@@ -1,3 +1,4 @@
+import {lessonSources,citationFor} from './lessonSources.js'
 import {wristStory} from './wristStory.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
@@ -184,8 +185,39 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    function editable(field,update){
      let edit
      field.onfocus=()=>{edit=Symbol()}
-     field.oninput=()=>{update(field.value.trim());changed(field.tagName==='INPUT'?edit:null)}
+     field.oninput=()=>{update(field.value.trim());changed(edit)}
    }
+   function sourceEditor(row,s,i){
+     const box=document.createElement('details')
+     const label=document.createElement('summary')
+     const r=citationFor(s,activeLanguage())
+     label.textContent=r?'「'+r.quote+'」 · '+r.ref:say('选择原文与白话','Choose a passage')
+     box.append(label)
+     options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote])],s.citation||'',id=>{
+       if(id)s.citation=id
+       else delete s.citation
+       delete s.paraphrase
+       draw()
+       hostSource(i).open=true
+     }).setAttribute('aria-label',say('引用原文','Passage'))
+     if(r){
+       const link=document.createElement('a')
+       link.href=r.url;link.target='_blank';link.rel='noreferrer'
+       link.textContent=say('查上下文 ↗','Read in context ↗')
+       const plain=document.createElement('textarea')
+       plain.rows=3;plain.maxLength=160;plain.style.width='100%'
+       plain.setAttribute('aria-label',say('白话改写','Paraphrase'))
+       plain.value=s.paraphrase||''
+       plain.placeholder=say('另写白话 · 待审，原句保持不变','Optional unreviewed paraphrase')
+       const gloss=document.createElement('p')
+       gloss.textContent=say('内置白话 · ','Atlas reading · ')+lessonSources(activeLanguage()).find(v=>v.id===s.citation).plain
+       editable(plain,text=>{if(text)s.paraphrase=text;else delete s.paraphrase})
+       box.append(link,gloss,plain)
+       button(box,say('恢复内置白话','Reset reading'),'reset-reading',()=>{delete s.paraphrase;draw();hostSource(i).open=true})
+     }
+     row.append(box)
+   }
+   const hostSource=i=>$('workScenes').children[i].querySelector('details')
    function draw(){
      const host=$('workScenes')
      host.replaceChildren()
@@ -215,7 +247,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        note.maxLength=100;note.setAttribute('aria-label',say('第 '+(i+1)+' 镜作者补充','Shot '+(i+1)+' author note'))
        note.value=s.note||''
        editable(note,text=>{if(text)s.note=text;else delete s.note})
-       row.append(controls,note);host.append(row)
+       row.append(controls,note);sourceEditor(row,s,i);host.append(row)
      }
      changed()
    }
@@ -308,7 +340,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      }
      if(story){
        previousLesson=null
-       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes}}
+       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(s=>s.citation?{...s,note:s.note.split('」 · ').at(-1)}:s)}}
        validatePack(next)
        suggestions.hidden=false
        const box=document.createElement('section')

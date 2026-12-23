@@ -108,3 +108,22 @@ test('礼貌词和英文机位全句匹配，冲突、否定及尾随命令不�
  assert.equal(wristStory('用30秒讲腕后的两条线','zh-CN').chooseSide,true)
  for(const q of ['用30秒讲解右手腕的两条线','Explain the two lines behind the right wrist in 30 seconds'])assert.equal(wristStory(q,'en').side,'R')
 })
+
+import {lessonSources,citationFor} from '../src/lessonSources.js'
+import {storySheet} from '../src/storySheet.js'
+import {validatePack,storySteps} from '../src/extensionPacks.js'
+const sample=()=>{const {title,source,scenes}=wristStory('用30秒讲解右腕后两线','zh-CN')
+ return {format:'guanluo-pack',api:1,requires:'3.0',kind:'story',id:'tour-test',version:'1.0.0',title,source,author:'local',license:'CC-BY-4.0',data:{scenes}}}
+test('六处原文随镜头移动，作者白话独立、可复原，拒绝伪造来源和脱离出处的改写',()=>{
+ const p=sample(),s=p.data.scenes[1]
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const r of lessonSources(lang)){
+   s.citation=r.id;s.paraphrase='个人释读';s.note='作者附记'
+   const html=storySheet(p,lang)
+   for(const v of [r.ref,r.quote,'个人释读','作者附记'])assert.ok(html.includes(v),v)
+   delete s.paraphrase
+   assert.deepEqual(citationFor(s,lang),{...r,adapted:false})
+ }
+ for(const value of ['s4','w2',null,['s0'],'https://a']){s.citation=value;assert.throws(()=>validatePack(p))}
+ delete s.citation;s.paraphrase='x';assert.throws(()=>validatePack(p))
+ s.citation='w1';s.paraphrase='<script>';assert.throws(()=>validatePack(p))
+})

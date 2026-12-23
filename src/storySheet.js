@@ -1,3 +1,4 @@
+import {citationFor} from './lessonSources.js'
 import {catalogHint,shotMinimum} from './packCatalog.js'
 import {shotKey} from './shotOptions.js'
 import {usesZa,zaNotice} from './zaParts.js'
@@ -47,10 +48,13 @@ export function storySheet(value,language='zh-CN'){
      links=`<nav>${open}${alternate.reduced?' · '+anchor(alternate.url,note):''}</nav>
        <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`
    }
+   const r=citationFor(scene,lang)
+   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)}</blockquote><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
    const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
    return `<article><small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
      <p>${lines(copy)}</p><p class="limit">${escape(copy.note)}</p>
      ${lang==='zh-CN'?'':`<blockquote lang="zh-CN"><b>原文 · ${escape(original.title)}</b><p>${lines(original)}</p>${escape(original.note)}</blockquote>`}
+     ${quote}
      ${scene.note?`<aside>${say('作者补充','Author note')} · ${escape(scene.note)}</aside>`:''}
      <ul>${refs}</ul>${links}</article>`
  }).join('')
