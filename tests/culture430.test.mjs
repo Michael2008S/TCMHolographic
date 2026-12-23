@@ -136,3 +136,18 @@ test('无三维整课接收保留起点和引文，去除作者与私人字段',
  }
  assert.equal(textCode(hash+'%'),undefined)
 })
+import {markPause,readerPosition,publicCopy} from '../src/lessonResume.js'
+import {planRestore,exportWorks,draftKey} from '../src/workArchive.js'
+test('私人暂停与起点、对照独立，跨设备恢复后可清除，公开扩展包不带入',()=>{
+ const p=pack(),items=p.data.scenes
+ items[0].peer=true;markPause(items,1,.627)
+ const {text}=exportWorks({getItem:k=>k===draftKey?JSON.stringify(p):null},true)
+ const after=planRestore({draft:null,rows:[],decks:[]},JSON.parse(text)).next.draft
+ assert.deepEqual(readerPosition(after.data.scenes),{index:1,t:.627})
+ const clean=publicCopy(after).data.scenes
+ assert.ok(!readerPosition(clean)&&!clean[0].peer&&clean[2].start)
+ markPause(items,null)
+ assert.ok(!readerPosition(items)&&items[0].peer&&items[2].start)
+ items[1].pauseAt=-1
+ assert.throws(()=>validatePack(p))
+})

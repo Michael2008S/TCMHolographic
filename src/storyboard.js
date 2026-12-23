@@ -183,6 +183,16 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    const note=$('creatorCaption')
    note.hidden=!credit
    note.textContent=credit?(activeLanguage()==='en'?'Author sequence · Pending review · ':activeLanguage()==='zh-Hant'?'作者編排 · 待複核 · ':'作者编排 · 待复核 · ')+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
+   if(credit?.bookmark){
+     const b=document.createElement('button')
+     b.textContent=activeLanguage()==='en'?'Mark here and edit':'记下此处并回到创作'
+     b.id='markPause'
+     b.onclick=()=>{
+       const save=credit.bookmark,index=i,progress=t
+       stop();save(index,progress)
+     }
+     note.prepend(b)
+   }
    const lang=currentLanguage(),copy=displayShot(s,lang)
    line.lang=$('projectTitle').lang=$('projectNote').lang=lang
    script=copy.cues

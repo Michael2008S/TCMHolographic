@@ -1,7 +1,7 @@
 import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
-import {markReading,readingMarks} from './lessonResume.js'
+import {markPause,readerPosition,publicCopy,markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
@@ -50,7 +50,7 @@ function options(parent,items,value,fn){
  select.value=value;select.onchange=()=>fn(select.value);parent.append(select)
  return select
 }
-export function playPack(pack,play){
+export function playPack(pack,play,bookmark,resume){
  validatePack(pack)
  if(pack.kind!=='story')throw Error('只能播放分镜')
  const notes=pack.data.scenes.map(s=>{
@@ -58,7 +58,7 @@ export function playPack(pack,play){
    return [r&&'「'+r.quote+'」 '+r.ref,r?.relation,r&&(r.adapted?say('作者白话','Author reading'):say('内置白话','Atlas reading'))+' · '+r.plain,
      s.note&&say('作者补充','Author note')+' · '+s.note].filter(Boolean).join(' ｜ ')
  })
- play(storySteps(pack),false,false,{author:pack.author,notes},undefined,startOf(pack.data.scenes))
+ play(storySteps(pack),false,!!resume,{author:pack.author,notes,bookmark},undefined,resume?.index??startOf(pack.data.scenes),resume?.t??0)
 }
 export function setupCreator({projection,topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
@@ -180,7 +180,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    }
    let lastOrder,previousLesson
    let encoding
-   const clearReview=mountReview($('lineReview'),()=>draft,()=>$('workLanguage').value,downloadText,guarded)
+   const clearReview=mountReview($('lineReview'),()=>publicCopy(draft),()=>$('workLanguage').value,downloadText,guarded)
    const scoped=()=>editionRange(draft,$('workRange').value)
    function previewRange(){
      const items=scoped().data.scenes
@@ -210,11 +210,16 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      const items=draft.data.scenes
      const resume=$('workResume')
      resume.replaceChildren()
+     const held=readerPosition(items)
+     if(held){
+       button(resume,say('从私人暂停处继续','Resume private position')+' · '+(held.index+1)+' · '+Math.round(held.t*100)+'%','resume-pause',guarded(()=>preview(held)))
+       button(resume,say('清除暂停','Clear pause'),'clear-pause',()=>{markPause(items,null);draw()})
+     }
      const marks=readingMarks(items,activeLanguage())
      for(const [i,r] of marks.entries()){
        const panel=document.createElement('article')
        const text=document.createElement('p')
-       text.textContent=[i?say('对照','Compare'):say('续读','Resume'),r.number,r.key,r.quote,r.ref,r.plain].filter(Boolean).join(' · ')
+       text.textContent=[i?say('对照','Compare'):say('作者起点','Author start'),r.number,r.key,r.quote,r.ref,r.plain].filter(Boolean).join(' · ')
        panel.append(text)
        button(panel,say('回到这一镜','Find shot'),'locate',()=>{
          const details=hostSource(r.number-1)
@@ -530,11 +535,17 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    $('workWrist').onclick=guarded(()=>generate('用30秒讲解腕后两线'))
    button($('workGenerate').parentNode,say('立春读春秋','Spring and autumn'),'spring-example',guarded(()=>generate('用30秒讲解从立春到春秋段首')))
    $('workGenerate').onclick=guarded(()=>generate($('workPrompt').value.trim()))
-   $('workPlay').onclick=guarded(()=>{
+   $('workPlay').onclick=guarded(()=>preview())
+   function preview(resume){
      validatePack(draft)
      $('dialog').close()
-     playPack(draft,play)
-   })
+     playPack(draft,play,(index,t)=>{
+       markPause(draft.data.scenes,index,t)
+       launch()
+       $('workStatus').textContent=say('已标记暂停。保存草稿或另存作品后可跨日续读。','Marked. Save your draft or a copy to resume another day.')
+       $('workResume').scrollIntoView({block:'nearest'})
+     },resume)
+   }
    const conflict=$('workConflict')
    function openDraft(){
      draft=saved.open(localStorage)
@@ -582,7 +593,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      validatePack(draft)
      if(!$('workConsent').checked)throw Error('请先确认编排的分发许可。')
      if(sheet)downloadText(draft.id+'.html',storySheet(scoped(),$('workLanguage').value),'text/html')
-     else downloadText(draft.id+'.json',JSON.stringify(draft,null,2))
+     else downloadText(draft.id+'.json',JSON.stringify(publicCopy(draft),null,2))
      message('已生成本机文件，没有上传或发布。')
    }
    $('workLanguage').value=['en','zh-Hant'].includes(sequenceLanguage)?sequenceLanguage:'zh-CN'

@@ -101,6 +101,8 @@ export function worksPanel(host,handlers){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')
        add(row,'p',(item.kind?say('讲解 · ','Tour · '):say('对照 · ','Comparison · '))+name)
+       const held=item.kind==='story'?item.data.scenes.findIndex(s=>s.pauseAt!=null):-1
+       if(held>=0)add(row,'small',say('私人暂停','Private pause')+' · '+(held+1)+' · '+Math.round(item.data.scenes[held].pauseAt/10)+'%')
        if(item.kind==='story')for(const r of readingMarks(item.data.scenes,'zh-CN')){
          add(row,'small','#'+r.number+' · '+(r.quote||r.key))
        }

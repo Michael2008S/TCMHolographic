@@ -25,8 +25,9 @@ import {checkedSeason} from './passageAnchor.js'
 function stepList(list){
  must(Array.isArray(list)&&between(list.length,1,6),'需要一至六镜')
  for(const s of list){
-   fields(s,['key','seconds','view','axis','note','citation','paraphrase','start','peer','origin'],['key','seconds'])
+   fields(s,['key','seconds','view','axis','note','citation','paraphrase','start','peer','origin','pauseAt'],['key','seconds'])
    must(typeof s.key==='string'&&(!Object.hasOwn(s,'note')||safe(s.note,100)),'请检查镜头编号和作者说明')
+   if(Object.hasOwn(s,'pauseAt'))must(between(s.pauseAt,0,1000),'无效暂停位置')
    if(Object.hasOwn(s,'origin')){
      const p=checkedSeason(s.origin)
      must(p.section==='opening'&&p.anchor==='opening-'+s.citation?.slice(1)&&s.key==='topic:season.'+s.citation.slice(1)+'.'+p.step,'请核对原文来路')
@@ -38,6 +39,7 @@ function stepList(list){
    must(!Object.hasOwn(s,'view')||/^(organ|part):/.test(s.key),'只有器官或结构可以指定观察方向')
    must(!Object.hasOwn(s,'axis')||s.key.startsWith('slice:'),'只有剖面可以指定切入方向')
  }
+ must(list.filter(s=>s.pauseAt!=null).length<=1,'只能记录一处暂停')
  must(list.filter(s=>s.start).length<=1,'只能指定一个起点')
  must(list.filter(s=>s.peer).length<=Number(list.some(s=>s.start)),'请选择一个起点和一个对照端')
  const keys=list.map(s=>s.key)
