@@ -261,7 +261,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
        const row=document.createElement('div'),open=document.createElement('button'),remove=document.createElement('button')
        row.className='verseLibrary pinnedPlace'
        open.textContent=positionLabel(item)
-       open.onclick=()=>expected.matches()?(item.pair?openPair(item):openCourse(item,true)):list()
+       open.onclick=()=>expected.matches()?(item.section?tools.openSeason(item):item.pair?openPair(item):openCourse(item,true)):list()
        remove.textContent=word('移除','Remove')
        remove.setAttribute('aria-label',remove.textContent+' '+open.textContent)
        remove.onclick=()=>forgetBookmarks(positions.filter((_,n)=>n!==i),expected,false,false,true)

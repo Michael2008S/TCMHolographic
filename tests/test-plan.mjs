@@ -22,7 +22,7 @@ const modules=[
  [/^(frameShots|accessibleViews|motionTerms|packCatalog|heldLesson)$/,'v43/diaphragmPeer v39/frameShots v414/motionLesson'],
  [/^(air|valve|studyCycle|motionCue)/,'v38/studyBreath v38/valveCycle v414/motionLesson'],
  [/^firstWalk$/,'story/firstWalk v413/verseGuide v415/wristGuide'],
- [/^almanac$/,'time/terms time/seasons time/life v411/seasonCulture'],
+ [/^(almanac|seasonPlaces)$/,'time/terms time/seasons time/life v411/seasonCulture'],
  [/^readingMode$/,'core/renderQuality'],
  [/^(app|home|shell|style)$/,'core/welcome core/compact core/finder core/sceneContext story/firstWalk'],
  [/^journal/,'v36/languages story/visits story/visitBackup story/visitLayers v39/revisit site/peerJourney'],

@@ -1,3 +1,5 @@
+import {readPositions,pinPosition} from './libraryPositions.js'
+import {seasonPlace,passageRows,seasonLabel} from './seasonPlaces.js'
 import {edges,sources} from './graphData.js'
 import {courseSpace} from './courseSpace.js'
 import {shapeReading,seasonReading,seasonSource,termWords} from './seasonCulture.js'
@@ -81,10 +83,17 @@ export function setupReadingMode(pause,current=()=>null){
      add('p',word('仅核对资料，位置和关系待复核。','Reference only. Alignment and relationships await review.'))
      return
    }
-   if(entry.shape!=null){
-     const row=shapeReading()[entry.shape]
-     add('h3',row.ref);add('blockquote',row.quote);add('p',row.note)
-     const a=add('a',word('核对出处','Source'));a.href=row.url;a.target='_blank';a.rel='noreferrer'
+   if(entry.shape!=null||entry.place){
+     const place=entry.place??seasonPlace(0,'shape',entry.shape)
+     const row=passageRows(place)[place.at]
+     add('h3',row.ref);add('blockquote',row.quote);add('p',row.note||row.gloss)
+     const a=add('a',word('核对出处','Source'));a.href=row.note?row.url:seasonSource;a.target='_blank';a.rel='noreferrer'
+     add('button',word('对照另一句','Compare')).onclick=()=>article({place:seasonPlace(place.season,place.section,1-place.at,place.step,place.term)})
+     const b=add('button',word('收藏本句','Pin passage'))
+     b.onclick=async()=>{
+       try{await pinPosition(localStorage,place);b.textContent=word('已收藏','Pinned')}
+       catch{b.textContent=word('无法写入，请重试','Unable to save. Retry')}
+     }
      return
    }
    if(entry.kind==='season'||entry.kind==='term'){
@@ -96,7 +105,10 @@ export function setupReadingMode(pause,current=()=>null){
      }
      const pair=seasonReading(index)
      add('h3',pair.title)
-     for(const row of pair.rows)row.forEach((line,i)=>add(i===1?'blockquote':'p',line))
+     for(const [at,row] of pair.rows.entries()){
+       row.forEach((line,i)=>add(i===1?'blockquote':'p',line))
+       add('button',word('定位本句','Focus here')).onclick=()=>article({place:seasonPlace(index,'opening',at,0,entry.kind==='term'?key:null)})
+     }
      add('p',pair.note)
      const source=add('a',word('核对出处','Check source'))
      for(const row of shapeReading()){
@@ -153,6 +165,14 @@ export function setupReadingMode(pause,current=()=>null){
   const query=input.value.trim()
   const matches=textChoices(query,current())
   list.replaceChildren()
+  if(!query)try{
+    for(const place of readPositions(localStorage).filter(p=>p.section)){
+      const button=document.createElement('button')
+      button.textContent=seasonLabel(place)
+      button.onclick=()=>article({place})
+      list.append(button)
+    }
+  }catch{/* Reading remains available without storage. */}
   for(const entry of matches.slice(0,20)){
    const id=entry.route||entry.key
    const button=document.createElement('button')

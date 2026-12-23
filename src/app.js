@@ -1754,7 +1754,7 @@ setupFinder({
        if(shape!=null){
          const panel=$('shapeReading')
          panel.open=true
-         panel.querySelectorAll('article a')[shape].focus()
+         panel.querySelectorAll('[data-read-passage]')[shape].click()
        }
        const pair=$('seasonPair')
        if(openPair&&pair){pair.open=true;pair.querySelector('summary').focus();pair.scrollIntoView({block:'nearest'})}
@@ -2126,6 +2126,7 @@ const intro=firstWalk({dialog,
 $('saveScene').onclick=()=>{showcase.pause(true);journal.save()}
 $('saveFocus').onclick=()=>{setPlaying(false);journal.save()}
 const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,place=>openVerses(place),resumeCourse,{
+  openSeason:item=>{$('dialog').close();walks.almanac.readPlace(item)},
   privacy:observation.privacy,
   openView:text=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,{text})
 })

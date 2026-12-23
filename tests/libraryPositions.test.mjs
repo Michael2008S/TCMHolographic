@@ -47,3 +47,13 @@ test('三语导入与移除名称区分同字手足、进度及对照方向',()=
    assert(labels.every(t=>positionsNote(rows,lang).includes(t)))
  }
 })
+
+import {seasonPlace,passageRows} from '../src/seasonPlaces.js'
+test('四季与跨篇词位按先后次序、篇章锚点、节气及人体站位恢复',()=>{
+ for(let season=0;season<4;season++)for(const section of ['opening','shape'])for(const at of [0,1]){
+   const p=seasonPlace(season,section,at,2,season*6)
+   const [copy]=checkedPositions([JSON.parse(JSON.stringify(p))])
+   for(const lang of ['zh-CN','zh-Hant','en'])assert(positionLabel(copy,lang).includes(passageRows(p,lang)[at].quote))
+   for(const patch of [{term:24},{step:-1},{season:-1},{at:1-at},{note:'private'}])assert.throws(()=>checkedPositions([{...p,...patch}]))
+ }
+})

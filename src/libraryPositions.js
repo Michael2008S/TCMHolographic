@@ -1,3 +1,4 @@
+import {checkedSeason,seasonLabel} from './seasonPlaces.js'
 import {withLibraryLock} from './learning.js'
 import {checkedCourses,courseLabel} from './coursePlaces.js'
 import {checkedPlaces,keysForPair} from './versePlaces.js'
@@ -13,7 +14,7 @@ export function checkedPositions(values){
  const seen=new Set()
  return Array.from(values,item=>{
    if(!item||typeof item!=='object'||Array.isArray(item))invalid()
-   const [value]=Object.hasOwn(item,'pair')?checkedPlaces([item]):checkedCourses([item])
+   const [value]=Object.hasOwn(item,'season')?[checkedSeason(item)]:Object.hasOwn(item,'pair')?checkedPlaces([item]):checkedCourses([item])
    const key=JSON.stringify(value)
    if(seen.has(key))invalid()
    seen.add(key)
@@ -33,6 +34,7 @@ export function pinPosition(store,item){
 }
 export function positionLabel(item,lang=timeLang()){
  const w=(s,t)=>word(s,t,lang)
+ if(item.section)return seasonLabel(item,lang)
  if(!item.pair)return courseLabel(item,lang)+' · '+item.anchor+(item.refs?w(' · 依据',' · Sources'):'')
  const i=pairIds.indexOf(item.pair)
  const index=keysForPair(i).indexOf(item.gloss)

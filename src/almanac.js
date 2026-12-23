@@ -1,3 +1,5 @@
+import {pinPosition} from './libraryPositions.js'
+import {seasonPlace,checkedSeason} from './seasonPlaces.js'
 import {structureNames} from './atlasNames.js'
 import {word as w,timeLang} from './timeWords.js'
 import {culturePanel,bindCulture,termWords,seasonWords,localTermDate} from './seasonCulture.js'
@@ -47,10 +49,12 @@ export function createAlmanac({openAnatomy,show}){
  let current=null,paused=false,position=null,relabel=false,refresh
  document.addEventListener('guanluo:language',()=>{
    if(!current||!refresh)return
+   const selected=panel.querySelector('details[open] [data-read-passage][aria-pressed=true]')
    const pairOpen=$('seasonPair')?.open
    const previous=$('seasonPeer')?.open,peer=panel.querySelector('[data-peer-season][aria-pressed=true]')?.dataset.peerSeason
    relabel=true
    try{refresh()}finally{relabel=false}
+   if(selected)focusPassage(selected.dataset.section,+selected.dataset.readPassage)
    if(pairOpen&&$('seasonPair'))$('seasonPair').open=true
    if(previous&&$('seasonPeer')){
      $('seasonPeer').open=true
@@ -129,6 +133,7 @@ export function createAlmanac({openAnatomy,show}){
    })
    position={kind:'term',index:i,step:0}
    refresh=()=>term(i,stop)
+   bindPassages(t.season,stop,i)
    bindCulture(t.season,(other,at=stop)=>tour(other,at))
    $('visitTour').onclick=()=>tour(t.season,stop,i)
  }
@@ -151,6 +156,7 @@ export function createAlmanac({openAnatomy,show}){
    })
    position={kind:'season',index:i,step:stop}
    refresh=()=>tour(i,stop,origin)
+   bindPassages(i,stop,null)
    bindCulture(i,(other,at=stop)=>tour(other,at))
    for(const b of panel.querySelectorAll('[data-stop-time]'))b.onclick=e=>{
      tour(i,+b.dataset.stopTime,origin)
@@ -179,10 +185,53 @@ export function createAlmanac({openAnatomy,show}){
      if(e.detail===0)$('lifeSwap').focus({preventScroll:true})
    }
  }
+ function focusPassage(section,at){
+   const box=$(section==='shape'?'shapeReading':'seasonPair')
+   box.open=true
+   const articles=box.querySelectorAll('article')
+   articles.forEach((a,n)=>{
+     a.querySelector('[data-read-passage]').setAttribute('aria-pressed',String(n===at))
+     a.querySelector('[data-pin-passage]').hidden=n!==at
+   })
+   const target=articles[at]
+   target.querySelector('a').focus({preventScroll:true})
+   target.scrollIntoView({block:'nearest'})
+ }
+ function bindPassages(season,step,term){
+   for(const section of ['opening','shape']){
+     const box=$(section==='shape'?'shapeReading':'seasonPair')
+     if(!box)continue
+     box.querySelectorAll('article').forEach((a,at)=>{
+       const select=document.createElement('button'),save=document.createElement('button')
+       select.textContent=w('定位本句','Focus here')
+       select.dataset.section=section;select.dataset.readPassage=at
+       select.setAttribute('aria-pressed','false')
+       select.onclick=()=>focusPassage(section,at)
+       save.hidden=true;save.dataset.pinPassage=at
+       save.textContent=w('收藏本句','Pin passage')
+       save.onclick=async()=>{
+         try{
+           await pinPosition(localStorage,seasonPlace(season,section,at,step,term))
+           save.textContent=w('已收藏','Pinned')
+         }catch{save.textContent=w('未保存，检查容量后重试','Storage full? Retry')}
+       }
+       const peer=document.createElement('button')
+       peer.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
+       peer.onclick=()=>focusPassage(section,1-at)
+       a.append(select,save,peer)
+     })
+   }
+ }
+ function readPlace(item){
+   const p=checkedSeason(item)
+   if(p.term===null)tour(p.season,p.step)
+   else term(p.term,p.step)
+   focusPassage(p.section,p.at)
+ }
  function restore(t){
    if(t.kind==='term')term(t.index)
    if(t.kind==='season')tour(t.index,t.step)
    if(t.kind==='life')life(t.index,!!t.step)
  }
- return {term,tour,life,leave,restore,snapshot:()=>position?{...position}:null}
+ return {term,tour,readPlace,life,leave,restore,snapshot:()=>position?{...position}:null}
 }
