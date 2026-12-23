@@ -41,7 +41,7 @@ export function delivery(pack,site=publicDestination()){
  const start=startOf(scenes)
  const frame=describeShare({kind:'projection',plan:{steps:storySteps(pack),index:start,t:0,extra:[]}})
  const fallback=frame&&shareTarget(frame.hash)
- const [a,b]=fallback?.minimum?.split('.').map(Number)||[]
- const supports=major>a||major===a&&minor>=b
+ const [a,b,c=0]=fallback?.minimum?.split('.').map(Number)||[]
+ const supports=major>a||major===a&&(minor>b||minor===b&&(site.receiver.patch??0)>=c)
  return {hash,start,full:same,url:same?publicAtlas+hash:supports?fallback.url:null,minimum:fallback?.minimum}
 }

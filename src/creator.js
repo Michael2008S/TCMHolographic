@@ -555,7 +555,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      box.value=data.hash
      bar.replaceChildren()
      send.querySelector('p').textContent=say('4.28 起可在分享面板粘贴编号。保留镜序、侧别、时长、引用和起点，不含署名、白话改写与说明。','Paste the ID in Share on 4.28+. Order, side, timing, sources and start only. No byline or private text.')+
-       (data.full?'':say(' 公开站未确认支持整课。单镜链接仅保留第 '+(data.start+1)+' 镜，省略其他镜头、文字、引用与时长。可另存离线读本。',' Public site support unconfirmed. Single shot only, without sequence, text, references or timing. Save the offline reader for full content.'))
+       (data.full?' · '+dest.receiver.version:!data.url?say(' 公开站版本未知、过期或不足。请复制同版编号或保存离线读本。',' Public site unverified or too old. Copy the ID or save an offline reader.'):say(' 公开站未确认支持整课。单镜链接仅保留第 '+(data.start+1)+' 镜，省略其他镜头、文字、引用与时长。可另存离线读本。',' Public site support unconfirmed. Single shot only, without sequence, text, references or timing. Save the offline reader for full content.'))
      const copy=async text=>{
        try{await navigator.clipboard.writeText(text);message(say('已复制','Copied'))}
        catch{box.value=text;box.focus();box.select()}
