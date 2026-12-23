@@ -72,3 +72,8 @@ test('逐条合并去重、保留冲突，预览可超限，写入不能截断',
  assert.throws(()=>checkedPositions(union))
  assert.equal(checkedPositions(union.slice(1)).length,100)
 })
+test('四季篇章的节气来路可经备份保留，标题区分两种入口',()=>{
+ const from=seasonPlace(0,'shape',1,1,null,5),direct=seasonPlace(0,'shape',1,1)
+ assert.deepEqual(checkedPositions(JSON.parse(JSON.stringify([from,direct]))),[from,direct])
+ for(const lang of ['zh-CN','zh-Hant','en'])assert.notEqual(positionLabel(from,lang),positionLabel(direct,lang))
+})

@@ -157,7 +157,7 @@ export function createAlmanac({openAnatomy,show}){
    })
    position={kind:'season',index:i,step:stop}
    refresh=()=>tour(i,stop,origin)
-   bindPassages(i,stop,null)
+   bindPassages(i,stop,null,previous?.index)
    bindCulture(i,(other,at=stop)=>tour(other,at))
    for(const b of panel.querySelectorAll('[data-stop-time]'))b.onclick=e=>{
      tour(i,+b.dataset.stopTime,origin)
@@ -187,6 +187,10 @@ export function createAlmanac({openAnatomy,show}){
    }
  }
  function focusPassage(section,at){
+   for(const button of panel.querySelectorAll('[data-read-passage][aria-pressed=true]')){
+     button.setAttribute('aria-pressed','false')
+     button.closest('article').querySelector('[data-pin-passage]').hidden=true
+   }
    const box=$(section==='shape'?'shapeReading':'seasonPair')
    box.open=true
    const articles=box.querySelectorAll('article')
@@ -198,7 +202,7 @@ export function createAlmanac({openAnatomy,show}){
    target.querySelector('a').focus({preventScroll:true})
    target.scrollIntoView({block:'nearest'})
  }
- function bindPassages(season,step,term){
+ function bindPassages(season,step,term,via){
    for(const section of ['opening','shape']){
      const box=$(section==='shape'?'shapeReading':'seasonPair')
      if(!box)continue
@@ -212,7 +216,7 @@ export function createAlmanac({openAnatomy,show}){
        save.textContent=w('收藏本句','Pin passage')
        save.onclick=async()=>{
          try{
-           await pinPosition(localStorage,seasonPlace(season,section,at,step,term))
+           await pinPosition(localStorage,seasonPlace(season,section,at,step,term,via))
            save.textContent=w('已收藏','Pinned')
          }catch{save.textContent=w('未保存，检查容量后重试','Storage full? Retry')}
        }
@@ -220,13 +224,13 @@ export function createAlmanac({openAnatomy,show}){
        peer.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
        peer.onclick=()=>focusPassage(section,1-at)
        a.append(select,save,peer)
-       sharePassage(a,()=>seasonPlace(season,section,at,step,term))
+       sharePassage(a,()=>seasonPlace(season,section,at,step,term,via))
      })
    }
  }
  function readPlace(item){
    const p=checkedSeason(item)
-   if(p.term===null)tour(p.season,p.step)
+   if(p.term===null)tour(p.season,p.step,p.via)
    else term(p.term,p.step)
    focusPassage(p.section,p.at)
  }

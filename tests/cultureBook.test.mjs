@@ -54,3 +54,15 @@ test('每幅导出编号可独立返回该幅，另保留原读本起点',()=>{
  const html=cultureBook(stopCode('cardiac',3,2),'en',qr)
  assert(html.includes(stopCode('cardiac',2,3)))
 })
+test('从节气进入四季再定位，保留原入口并区分直接在节气页定位',()=>{
+ for(let i=0;i<24;i++){
+   const season=Math.floor(i/6)
+   const p=seasonPlace(season,'opening',1,2,null,i)
+   const code=passageCode(p)
+   assert.deepEqual(readPublicInput(code).place,p)
+   assert.notEqual(code,passageCode(seasonPlace(season,'opening',1,2,i)))
+   assert.equal(readPublicInput(code.replace('/t'+i+'/', '/t0'+i+'/')),null)
+   assert.throws(()=>passageCode({...p,via:(i+6)%24}))
+   assert.throws(()=>passageCode({...p,term:i}))
+ }
+})
