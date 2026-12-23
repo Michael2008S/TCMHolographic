@@ -38,7 +38,7 @@ const excerpts={
  'GB-surface':['The passage starts at the outer corner of the eye.','Compare the outer corner of the eye.'],
  'LR-surface':['Follow the upper edge of the top of the foot.','Follow the top of the foot.'],
  'LU-deep':['This line begins with the Middle Jiao and describes a link to the large intestine. Middle Jiao and Zhongfu are distinct terms.','There is no reviewed model location for the Middle Jiao. Only text is shown.'],
- 'LU-fork':['A branch leaves the wrist for the inner side of the index finger. Compare the main path to the thumb.','Follow the dashed teal line from the wrist. It is a visual guide.']
+ 'LU-fork':['A branch leaves the wrist for the inner side of the index finger. Compare the main path to the thumb.','From the wrist, follow the dashed teal line to the index finger. The editors added this line as a guide.']
 }
 export function readingWords(r,lang=timeLang()){
  const [plain,hint]=excerpts[r.key]

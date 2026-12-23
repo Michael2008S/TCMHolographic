@@ -60,3 +60,6 @@
 
 ### 首页优先手动续读并在移机和撤回时核对保存类别
 只记录最后主动保存的类别，从该类已校验列表取首项。主动保存人体画面后切回该位置，自动足迹不抢占入口。书签备份可恢复类别，删除首项会撤去优先标记。旧文件没有类别时不猜顺序。
+
+### 腕后英文图示落稿并重建前后目录核对
+实际改动 LU-fork 英文图示，写明青色虚线由编者添加，终点为食指。`node tools/contribution-example.mjs 原版/groups.json > 清单.json` 生成该次演练清单，`node tools/contribution-check.mjs 清单.json 原版/groups.json 新版/groups.json` 复算。3c55ad9d1b → 8f57737ebf 文字匹配，413-fingers 的 en 与 rights 仍为 pending。退回理由为编辑演练，不计为专家意见。
