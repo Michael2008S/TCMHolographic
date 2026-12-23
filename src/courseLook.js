@@ -58,7 +58,7 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion,compareWr
    add('p',hint,'lookHint')
    if(step.arrows)add('small',step.arrows.join('\n'),'lookDirection')
    const other=from??to
-   if(lesson.kind==='motion')render.companion=other
+   if(lesson.kind==='motion'||from!=null)render.companion=other
    function go(target,peer,back=false){
      if(!back){
        history.push({i,from})

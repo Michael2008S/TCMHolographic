@@ -32,13 +32,15 @@ export function wristSheet(value,lang=timeLang(),mode='first',make=verseQr){
    '<img alt="QR" src="'+image+'">'+link(url,w('联网打开所选内容','Open selected content online'))+
    '<p>'+w('离线可读本幅与两句。链接需联网，原文未指定左右，词义、图示和翻译待复核。','Read the step and both lines offline. Links require a connection. The text does not specify a side. Glosses, diagrams and translations await review.')+'</p></footer></body></html>'
 }
-export function mountWristCard(host,lesson,i){
+export function mountWristCard(host,lesson,i,companion){
  host.replaceChildren();host.open=false;host.hidden=lesson.id!=='wrist-bridge'
  if(host.hidden)return
- const {lang,side,reverse}=lesson,place={side,reverse,step:i}
+ const {lang,side,reverse}=lesson,place={side,reverse,step:i,companion}
  const w=(a,b)=>word(a,b,lang)
  const href=location.href,version=document.querySelector('meta[name="guanluo-version"]')?.content
- const destination=publicDestination(href,version),suggested=wristMode(destination)
+ const destination=publicDestination(href,version),r=destination.receiver
+ const pair=companion!=null
+ const suggested=pair&&wristMode(destination)==='step'&&r.minor<=24&&!(r.minor===24&&r.patch>=1)?'single':wristMode(destination)
  const add=(tag,text,id,click)=>{
    const el=document.createElement(tag)
    el.textContent=text
@@ -62,14 +64,15 @@ export function mountWristCard(host,lesson,i){
      try{await navigator.clipboard.writeText(input.value);status.textContent=w('已复制。','Copied.')}
      catch{input.focus();input.select();status.textContent=w('请手动复制选中内容。','Copy the selected text manually.')}
    }
-   add('button',w('复制本幅编号 · 4.15 起','Copy step code · 4.15+'),'wristCopyCode',()=>copy(code))
+   add('button',pair?w('复制双幅编号 · 4.24.1 起','Copy pair · 4.24.1+'):w('复制本幅编号 · 4.15 起','Copy step code · 4.15+'),'wristCopyCode',()=>copy(code))
    const dest=destination.receiver
    add('small',dest?(destination.state==='current'?w('本站版本 ','This site '):w('公开站记录 ','Public site record '))+dest.version+(destination.date?' · '+destination.date:''):
      w('公开站接收版本尚未确认。','Public receiver version unconfirmed.'))
    const mode=add('select','','wristTarget')
    mode.setAttribute('aria-label',w('接收方式','Receiver format'))
    for(const [id,label] of [
-     ['step',w('本幅 · 公开站 4.15 起','Step · public 4.15+')],
+     ['step',pair?w('双幅 · 4.24.1 起','Pair · 4.24.1+'):w('本幅 · 公开站 4.15 起','Step · public 4.15+')],
+     ...(pair?[['single',w('仅本幅 · 4.15 起','Step only · 4.15+')]]:[]),
      ['group',w('两句 · 公开站 4.13 起','Both lines · public 4.13+')],
      ['first',w('第一句 · 大指','First line · thumb')],
      ['second',w('第二句 · 次指','Second line · index finger')]
@@ -124,6 +127,7 @@ export function mountWristCard(host,lesson,i){
        versePair(0,lang).lines[copyMode==='first'?0:1].reading.line
      preview.textContent=w('一起复制的公开链接指向「','Bundled public link targets “')+opens+
        w('」。4.16.1 起可把整段粘贴到分享面板打开本幅。旧版可单独复制编号。','”. Paste the full note into Share in 4.16.1+ or copy the code separately in 4.15+.')
+     if(pair)preview.textContent=wristHint(place,copyMode,lang).note
      url.value=wristTarget(place,id,href)
      hint.textContent=wristHint(place,id,lang).note+' '+warned
      qr.setAttribute('aria-label',mode.selectedOptions[0].text)

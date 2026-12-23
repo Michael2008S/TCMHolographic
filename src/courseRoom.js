@@ -31,7 +31,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
      node.before(slot);slots.push([node,slot])
      $('courseModel').append(node)
    }
-   let peer,step=-1,position=0,request=0,stamp=null
+   let peer=motion?undefined:companion,step=-1,position=0,request=0,stamp=null
    const control=(id,text)=>'<button id="'+id+'">'+text+'</button>'
    function pause(){
      cancelAnimationFrame(request)
@@ -104,7 +104,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
        $('courseRefs').open=false
        details(s)
        mountWristQuestion($('askWrist'),lesson,i,follow,history.length>0,peer,history.at(-1))
-       mountWristCard($('shareWrist'),lesson,i)
+       mountWristCard($('shareWrist'),lesson,i,peer)
        $('coursePage').scrollTop=0
      }
      if(clock){

@@ -1695,7 +1695,7 @@ const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 function openVerses(value,received=false){
-  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received}))
+  verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false,companion)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received,companion,look:companion!=null}))
 }
 $('openVerses').onclick=()=>openVerses()
 function resumeCourse(item,fromSaved){
@@ -2035,8 +2035,8 @@ const sharing=setupSharing({
   readStop({id,step,companion}){
     if(!classroom.start(motionLesson(id),null,{step,received:true,look:true,companion}))toast(word('请回到图谱再打开定格。','Return to the atlas to open this stop.'))
   },
-  readWrist({side,reverse,step}){
-    if(!classroom.start(bridgeLesson(side,undefined,reverse),null,{step,received:true})){
+  readWrist({side,reverse,step,companion}){
+    if(!classroom.start(bridgeLesson(side,undefined,reverse),null,{step,received:true,companion,look:companion!=null})){
       toast(word('请先回首页，再从分享面板粘贴本幅编号。','Return home and paste the step code in Share.'))
     }
   },

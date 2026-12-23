@@ -48,8 +48,8 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    const host=$('verseShelf'),menu=$('verseSet'),reply=$('verseResult')
    for(let n=0;n<pairCount;n++)menu.add(new Option((n+1)+' / '+pairCount+'　'+versePair(n).title,n))
    shareVerse($('verseShare'),i,pair,index=>verseShelf(dialog,reader,new Date(),index,true,trial),
-     trial&&(({side,step,reverse})=>{
-       if(!trial(side,hand=>{wristSide=hand??side;open(0)},step,reverse,true))return false
+     trial&&(({side,step,reverse,companion})=>{
+       if(!trial(side,hand=>{wristSide=hand??side;open(0)},step,reverse,true,companion))return false
        wristSide=side
        return true
      }),()=>selectedGloss?.())

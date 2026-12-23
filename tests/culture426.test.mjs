@@ -31,3 +31,22 @@ test('原文快照保留自选两季、节气来路和焦点，跨篇按本句�
    assert.throws(()=>topicPassage({...topic,index:1}))
  }
 })
+
+import {bridgeLesson} from '../src/bridgeLesson.js'
+import {courseLook} from '../src/coursePrompts.js'
+import {coursePlace,reopenCourse} from '../src/coursePlaces.js'
+import {wristHash,parseWrist,readHandoff,handoff} from '../src/wristLink.js'
+test('腕后 72 种对照保存、反读、交接和旧版降级',()=>{
+ for(const side of ['L','R'])for(const reverse of [true,false])for(const lang of ['zh-CN','zh-Hant','en']){
+   const l=bridgeLesson(side,lang,reverse)
+   for(const [i] of l.steps.entries()){
+     const step=courseLook(l,i).to,p={side,reverse,step,companion:i}
+     assert.equal(reopenCourse(coursePlace(l,step,true,i),lang).companion,i)
+     assert.equal(parseWrist(wristHash(p)).companion,i)
+     for(const mode of ['single','step','group'])assert.equal(readHandoff(handoff(p,mode,lang)).companion,i)
+     assert.equal(parseWrist(new URL(wristTarget(p,'single')).hash).companion,undefined)
+     assert.throws(()=>wristHash({...p,companion:step}))
+   }
+ }
+ assert.equal(parseWrist('#scene/1/wrist/2/L/read/G78/G31'),null)
+})

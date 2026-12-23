@@ -54,3 +54,10 @@ export function courseLook(lesson,i){
  const w=(s,t)=>word(s,t,lang)
  return {to:index(other),answer,question:w(cn,en),choices:[w(a,b),w(c,d)],hint:w(how,hint)}
 }
+
+export function wristPartners(reverse,a,b){
+ const rows=prompts['wrist-bridge']
+ const index=n=>reverse?rows.length-1-n:n
+ return [a,b].every(x=>Number.isInteger(x)&&x>=0&&x<rows.length)&&
+   (rows[index(a)][0]===index(b)||rows[index(b)][0]===index(a))
+}

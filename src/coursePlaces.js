@@ -20,7 +20,7 @@ export function coursePlace(lesson,position,refs,companion){
     lesson.kind!=='motion'&&!Number.isInteger(position)||typeof refs!=='boolean')invalid()
  const base={v:1,id:lesson.id,side:lesson.side||null,reverse:!!lesson.reverse,step,tick:ticks%1000,refs,anchor:anchor(lesson.steps[step])}
  if(companion===undefined)return base
- if(lesson.kind!=='motion'||!Number.isInteger(position)||!Number.isSafeInteger(companion)||
+ if((lesson.kind!=='motion'&&lesson.id!==wrist)||!Number.isInteger(position)||!Number.isSafeInteger(companion)||
     !lesson.steps[companion]||step===companion||
     (courseLook(lesson,step).to!==companion&&courseLook(lesson,companion).to!==step))invalid()
  return {...base,v:2,companion,peer:anchor(lesson.steps[companion])}

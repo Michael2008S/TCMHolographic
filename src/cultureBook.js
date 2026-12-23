@@ -80,7 +80,7 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
  const send=url=>[false,true].map(copy=>'<button '+(copy?'data-copy ':'')+'data-send="'+safe(url)+'" data-done="'+w('再来一次','Again')+'" data-fallback="'+w('请手动复制链接','Copy link manually')+'">'+(copy?w('复制链接','Copy link'):w('系统分享','Share'))+'</button>').join('')
  const pages=order.map(n=>{
    const s=lesson.steps[n]
-   const page=wrist?wristHash({...wrist,step:n}):stopCode(heart.id,n,order.find(i=>i!==n))
+   const page=wrist?wristHash({...wrist,step:n,companion:n===wrist.step?wrist.companion:n===wrist.companion?wrist.step:undefined}):stopCode(heart.id,n,order.find(i=>i!==n))
    const caption=wrist?w('阅读顺序示意，资料箭头见下方','Reading order. See source arrows below.'):
      heart.id!=='cardiac'?w('同一机位示意，虚线仅作对照，不能量取距离或通气量。','Fixed-view sketch. The guide cannot measure distance or ventilation.'):
      w('编者开合示意，非实测轮廓','Editorial opening diagram. Illustrative shape.')
@@ -88,7 +88,7 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
     '<small>'+caption+'</small><p>'+safe(s.text)+'</p><p>'+safe(s.cue)+'</p>'+
     (s.arrows||[]).map(a=>'<p>'+safe(a)+'</p>').join('')+s.sources.map(a=>link(a.url,a.label)).join(' · ')+
     '<p>'+link(publicAtlas+page,w('从本页打开','Start here'))+'</p><samp style="overflow-wrap:anywhere;user-select:all">'+safe(page)+'</samp>'+
-    '<details><summary>'+w('分享这一页','Share this page')+'</summary>'+w('从本幅开始，按图谱目录重建。','Reopens at this view in the atlas.')+(wrist?' 4.15+':' 4.18.1+')+
+    '<details><summary>'+w('分享这一页','Share this page')+'</summary>'+w('从本幅开始，按图谱目录重建。','Reopens at this view in the atlas.')+(wrist?page.startsWith('#scene/1/wrist/2/')?' 4.24.1+':' 4.15+':' 4.18.1+')+
     '<div role="img" aria-label="QR" style="width:min(100%,230px);aspect-ratio:1;background:center/contain no-repeat url('+raster(publicAtlas+page)+')"></div>'+send(publicAtlas+page)+'</details></article>'
  }).join('')
  const notes=wrist?'<blockquote>'+safe(lesson.steps.find(s=>s.quote).quote)+'</blockquote>'+

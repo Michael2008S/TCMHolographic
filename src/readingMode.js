@@ -48,7 +48,7 @@ export function textCode(q){
  if(p?.kind==='seasonPlace')return textPosition(p.place)
  if(p?.kind==='versePair')return textPosition(p.place||{pair:pairIds[p.index],plain:false,sources:0})
  if(p?.kind==='motionStop')return textPosition(coursePlace(motionLesson(p.id),p.step,false,p.companion))
- if(p?.kind==='wristLesson')return textPosition(coursePlace(bridgeLesson(p.side,timeLang(),p.reverse),p.step,false))
+ if(p?.kind==='wristLesson')return textPosition(coursePlace(bridgeLesson(p.side,timeLang(),p.reverse),p.step,false,p.companion))
 }
 export function textChoices(query,current){
  const q=query.trim()
