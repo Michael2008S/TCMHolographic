@@ -5,8 +5,8 @@ import {sheet,checked,countPeople} from '../tools/field-study.mjs'
 
 test('逐项功能表绑定构建与完整条目，拒绝跨构建、缺项、任意文字与未定义状态',()=>{
  const data=empty('3.6','1234')
- assert.equal(cases.length,257)
- for(const [v,n] of [['481',3],['49',2],['410',2],['4101',4],['411',12],['412',16],['4121',4],['413',12],['414',8],['4141',4],['415',4],['416',4],['4161',4],['417',4],['418',4],['4181',4],['419',4],['420',4],['4201',5],['4210',5],['4220',5],['4221',5],['4230',5],['4240',5],['4241',5],['4250',5],['4260',5]])assert.equal(cases.filter(([key])=>key.startsWith(v+'-')).length,n,v)
+ assert.equal(cases.length,272)
+ for(const [v,n] of [['481',3],['49',2],['410',2],['4101',4],['411',12],['412',16],['4121',4],['413',12],['414',8],['4141',4],['415',4],['416',4],['4161',4],['417',4],['418',4],['4181',4],['419',4],['420',4],['4201',5],['4210',5],['4220',5],['4221',5],['4230',5],['4240',5],['4241',5],['4250',5],['4260',5],['4261',5],['4270',5],['4280',5]])assert.equal(cases.filter(([key])=>key.startsWith(v+'-')).length,n,v)
  for(const row of cases)assert(row.length===4&&row.every(v=>typeof v==='string'&&v.length>0),row[0])
  assert.equal(cases.filter(([key])=>key.startsWith('48-')).length,8)
  assert.equal(cases.filter(([key])=>key.startsWith('47-')).length,7)
@@ -58,4 +58,15 @@ test('复测清单只导出实际登记的问题与受限条件，绑定原构�
  assert.throws(()=>retestList(row,'4.26','a124'))
  row.name='私有字段'
  assert.throws(list)
+})
+
+test('阻断复测与缺少条件分别列出，记录原始版本、构建与条目',()=>{
+ const row=empty('4.28','abcde')
+ assert.equal(retestList(row,'4.28','abcde'),'')
+ Object.assign(row.results,{'4280-audit':3,'4280-phone':2})
+ const list=retestList(row,'4.28','abcde')
+ assert.ok(list.includes('4.28 / abcde / 4280-audit'))
+ assert.match(list,/阻断与修复责任/)
+ assert.match(list,/缺少的设备/)
+ assert.doesNotMatch(list,/4280-move/)
 })

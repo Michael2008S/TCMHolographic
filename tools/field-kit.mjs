@@ -21,6 +21,7 @@ const cards=readingCards.map(([key,label])=>'<a href="trial/'+key+'.html" target
 await copyFile('docs/acceptance.md',folder+'acceptance.md')
 await copyFile('docs/culture-424.md',folder+'culture-424.md')
 await copyFile('docs/culture-426.md',folder+'culture-426.md')
+await copyFile('docs/culture-428.md',folder+'culture-428.md')
 await copyFile('docs/culture-422.md',folder+'culture-422.md')
 await copyFile('docs/culture-420.md',folder+'culture-420.md')
 await copyFile('docs/culture-418.md',folder+'culture-418.md')
