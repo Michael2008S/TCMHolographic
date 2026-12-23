@@ -70,3 +70,15 @@ test('第三镜起读，全篇、节选、单镜互不污染',()=>{
  }
  assert.ok(p.data.scenes[0].peer)
 })
+import {inquiry} from '../src/cultureLinks.js'
+import {pairSequence} from '../src/lessonOrigin.js'
+test('三组关系五镜，经典与关系资料分列，旧站不接收新引文',()=>{
+ for(const k of ['心','肺','脾']){
+   const entry=inquiry(k,'en'),{scenes}=pairSequence({entry,stage:3},'en')
+   assert.ok(scenes[4].start)
+   for(let i=0;i<2;i++)assert.equal(citationFor(scenes[i]).quote,entry.lines[i].line)
+   const p=validatePack({...pack(),data:{scenes}})
+   for(const minor of [28,29])assert.equal(delivery(p,{receiver:{major:4,minor}}).full,minor===29)
+ }
+ assert.equal(pairSequence({entry:inquiry('心包','en')}),undefined)
+})

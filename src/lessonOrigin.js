@@ -18,3 +18,16 @@ export function bridgeSequence(item,lang){
  return {title:lesson.title,source,route:lesson.title,steps:storySteps({data:{scenes}}),scenes,
    ids:keys,label:w('从第 '+(step+1)+' 镜开始','Start at shot '+(step+1)),note:source}
 }
+
+export function pairSequence({entry,stage},lang){
+ if(!['G25','G28','G31'].includes(entry.id))return
+ const w=(a,b)=>word(a,b,lang)
+ const [a,pair,b]=entry.paths[0].edges.map(e=>e.id)
+ const title=entry.lines.map(l=>l.name).join(' · ')+' · '+pair
+ const source=w('《灵枢·经脉第十》两段对读。归属与表里另查关系资料。','Lingshu, Jingmai 10. Check separate records for affiliation and pairing.')
+ const scenes=['route:'+entry.lines[0].channel,'route:'+entry.lines[1].channel,'chain:'+a,'chain:'+b,'relation:'+pair].map((key,i)=>({
+   key,seconds:6,...(i<2?{citation:pair.toLowerCase()+i}:{}),
+   ...(i===[0,1,2,4][stage]?{start:true}:{})
+ }))
+ return {route:title,title,source,note:entry.ask,ids:[a,b,pair],steps:storySteps({data:{scenes}}),scenes}
+}

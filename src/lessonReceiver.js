@@ -37,7 +37,7 @@ export function delivery(pack,site=publicDestination()){
  const scenes=validatePack(pack).data.scenes
  const hash=code(scenes)
  const {major=0,minor=0}=site.receiver||{}
- const same=major>4||major===4&&minor>=28
+ const same=major>4||major===4&&minor>=(scenes.some(s=>s.citation?.startsWith('g'))?29:28)
  const start=startOf(scenes)
  const frame=describeShare({kind:'projection',plan:{steps:storySteps(pack),index:start,t:0,extra:[]}})
  const fallback=frame&&shareTarget(frame.hash)

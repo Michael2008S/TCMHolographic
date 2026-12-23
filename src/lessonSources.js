@@ -2,12 +2,21 @@ import {versePair} from './verseCatalog.js'
 import {readingLink} from './readings.js'
 import {seasonReading,seasonSource} from './seasonCulture.js'
 
+import {inquiry} from './cultureLinks.js'
+function pairSources(lang){
+ return ['心','脾','肺'].flatMap(node=>{
+   const {id,lines}=inquiry(node,lang)
+   return lines.map((l,i)=>({id:id.toLowerCase()+i,ref:'《灵枢·经脉第十》 · '+l.name+' · '+l.channel,quote:l.line,plain:l.plain,url:l.source,channel:l.channel}))
+ })
+}
 import {word} from './timeWords.js'
 
 // Labels describe editorial use, never anatomical correspondence.
 export function citationRelation({key='',citation},lang='zh-CN'){
  if(!citation)return ''
  const w=(a,b)=>word(a,b,lang)
+ if(citation[0]==='g'&&key==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)
+   return w('同经对读 · 表里另据关系资料','Same channel · pairing from separate records')
  if(citation[0]==='s'&&key.startsWith('topic:season.'+citation[1]+'.'))
    return w('同季段首 · 人体任务由编者另选','Same season · model task selected separately')
  if((citation==='w0'&&/^(point:LU1[01]|fork:LU.hands):[LR]$/.test(key))||
@@ -21,7 +30,7 @@ export function lessonSources(lang='zh-CN'){
  const wrist=versePair(0,lang).lines.map(({reading:r,plain},i)=>({
    id:'w'+i,ref:'《灵枢·经脉第十》 · '+r.heading+' · '+r.start,quote:r.line,plain,url:readingLink(r)
  }))
- return wrist.concat([0,1,2,3].map(i=>{
+ return wrist.concat(pairSources(lang),[0,1,2,3].map(i=>{
    const {quote,ref,gloss}=seasonReading(i,lang).entries[0]
    return {id:'s'+i,quote,ref,plain:gloss,url:seasonSource}
  }))

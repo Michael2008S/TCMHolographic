@@ -202,7 +202,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
-    compose:(scene,lang,resolve)=>creator.open(null,describeShare(scene)?.hash,false,lang,resolve),
+    compose:(scene,lang,resolve,pair)=>creator.open(null,scene?describeShare(scene)?.hash:null,false,lang,resolve,pair),
     playChannelLesson:(steps,lang,trial)=>runPlan(steps,false,false,trial?{author:trial,notes:[]}:null,lang),
     readBridge:canReadCourse()?(saved,reverse)=>{
       const {root,end,side,mode}=saved.current

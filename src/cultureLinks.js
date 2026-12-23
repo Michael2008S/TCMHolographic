@@ -95,7 +95,7 @@ export function pairAnswer(entry,lang,text,selected){
  return {stage:where?3:1,text:line.name+' · 「'+line.line+'」 · '+detail,links:[['《灵枢·经脉第十》',line.source]],segment:where&&entry.id!=='G37'?line:undefined}
 }
 
-export function inquiryPanel(id,lang,{read,move,center,root,end,previousId,stage=0}){
+export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,previousId,stage=0}){
  const entry=inquiry(id,lang)
  if(!entry||!read)return
  const tr=(cn,en)=>say(lang,cn,en)
@@ -134,6 +134,11 @@ export function inquiryPanel(id,lang,{read,move,center,root,end,previousId,stage
    next.dataset.pairNext=''
    const restart=add(nav,'button',tr('回到两句','Both lines'))
    restart.dataset.pairFirst=''
+   if(composePair&&['G25','G28','G31'].includes(entry.id)){
+     const make=add(nav,'button',tr('把两句编成短课','Edit as a lesson'))
+     make.id='pairCreate'
+     make.onclick=()=>composePair(entry,stage)
+   }
    restart.onclick=()=>show(0)
    const askBox=add(guide,'details','')
    add(askBox,'summary',tr('问老师 · 本地资料问答','Ask the teacher · Local sources'))

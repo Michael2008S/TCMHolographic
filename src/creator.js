@@ -1,4 +1,4 @@
-import {bridgeSequence} from './lessonOrigin.js'
+import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
 import {markReading,readingMarks} from './lessonResume.js'
@@ -75,7 +75,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
  })
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial,context){
    const reading=context?.topic??(!context?topic?.():undefined)
-   const sequence=context?.wrist?bridgeSequence(context.wrist,sequenceLanguage):context?.sequence??(context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial))
+   const sequence=context?.entry?pairSequence(context,sequenceLanguage):context?.wrist?bridgeSequence(context.wrist,sequenceLanguage):context?.sequence??(context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial))
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
