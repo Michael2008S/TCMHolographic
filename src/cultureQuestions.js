@@ -4,6 +4,7 @@ import {pairingFor} from './versePairs.js'
 import {word,timeLang,readingWords,hourWords,hourSource} from './timeWords.js'
 import {moment,hourReading,minuteText} from './hours.js'
 import {termWords,seasonWords,seasonSource} from './seasonCulture.js'
+import {topicPassage,passageRows} from './seasonPlaces.js'
 import {calendarSource,positionSource} from './solarTerms.js'
 import {blockedDemo} from './navigation.js'
 
@@ -57,6 +58,14 @@ export function cultureReply(s,key,lang=timeLang()){
    const season=seasonWords(index,lang)
    const intro=(term?term.name+' · ':'')+season.label+' '+quote(season)
    const prompts=[...(term?['term']:[]),'season','picture','peer','source']
+   const p=topicPassage(topic)
+   if(p&&['compare','source','plain'].includes(key)){
+     const rows=passageRows(p,lang),selected=rows[p.at]
+     const lines=key==='compare'?rows:[selected]
+     const references=lines.map(r=>({type:w('《素问》','Suwen'),label:r.ref,url:r.note?r.url:seasonSource}))
+     const text=lines.map(r=>r.ref+' · '+r.quote+(key==='source'?'':'\n'+w('编者导读 · ','Reading note · ')+(r.note||r.gloss))).join('\n')
+     return reply(text,pending,['plain','source','compare','peer','picture'],references)
+   }
    if(key==='term'){
      return reply(term.name+w('对应太阳黄经 ',' begins at a solar longitude of ')+term.longitude+'°'+w('。一年按黄经每隔 15° 划分一个节气。','. Each of the 24 terms spans 15°.'),
        w('日期按本机时区近似推算。画中的景物用来引读，不能据此预报当地天气。','Dates are local estimates. The landscape illustrates the reading and cannot predict local weather.'),prompts,

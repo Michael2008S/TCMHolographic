@@ -1,6 +1,6 @@
 import {sharePassage} from './culturePosition.js'
 import {pinPosition} from './libraryPositions.js'
-import {seasonPlace,checkedSeason} from './seasonPlaces.js'
+import {seasonPlace,checkedSeason,topicPassage} from './seasonPlaces.js'
 import {structureNames} from './atlasNames.js'
 import {word as w,timeLang} from './timeWords.js'
 import {culturePanel,bindCulture,termWords,seasonWords,localTermDate} from './seasonCulture.js'
@@ -188,6 +188,9 @@ export function createAlmanac({openAnatomy,show}){
    }
  }
  function focusPassage(section,at){
+   const p=position.passage
+   position.passage=seasonPlace(p.season,section,at,p.step,p.term,p.via,section==='opening'?position.pairSeason:undefined)
+   position.focused=true
    for(const button of panel.querySelectorAll('[data-read-passage][aria-pressed=true]')){
      button.setAttribute('aria-pressed','false')
      button.closest('article').querySelector('[data-pin-passage]').hidden=true
@@ -204,6 +207,8 @@ export function createAlmanac({openAnatomy,show}){
    target.scrollIntoView({block:'nearest'})
  }
  function bindPassages(season,step,term,via,peer){
+   position.passage=seasonPlace(season,'opening',0,step,term,via,peer)
+   if(peer!=null)position.pairSeason=peer
    for(const section of ['opening','shape']){
      const box=$(section==='shape'?'shapeReading':'seasonPair')
      if(!box)continue
@@ -236,6 +241,13 @@ export function createAlmanac({openAnatomy,show}){
    focusPassage(p.section,p.at)
  }
  function restore(t){
+   const p=topicPassage(t)
+   if(p){
+     if(p.term===null)tour(p.season,p.step,p.via,t.pairSeason??p.peer)
+     else term(p.term,p.step,t.pairSeason??p.peer)
+     if(t.focused)focusPassage(p.section,p.at)
+     return
+   }
    if(t.kind==='term')term(t.index)
    if(t.kind==='season')tour(t.index,t.step)
    if(t.kind==='life')life(t.index,!!t.step)

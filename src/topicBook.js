@@ -1,3 +1,4 @@
+import {topicPassage} from './passageAnchor.js'
 import {terms} from './solarTerms.js'
 import {tours} from './seasonTours.js'
 import {stages} from './lifeStages.js'
@@ -25,5 +26,13 @@ export function checkedTopic(raw,anatomy){
  if(raw==null)return {}
  const t=topicAt(raw)
  if(!t||anatomy.plate||anatomy.selected.join('/')!==t.ids.join('/'))throw Error('专题与当前解剖图层不符')
- return {topic:{kind:t.kind,index:t.index,step:t.step}}
+ const topic={kind:t.kind,index:t.index,step:t.step}
+ const p=topicPassage(raw)
+ if(p){
+   topic.passage=p
+   if(raw.focused===true)topic.focused=true
+   const peer=raw.pairSeason
+   if(Number.isInteger(peer)&&peer>=0&&peer<4&&peer!==p.season&&(p.section==='shape'||peer===(p.peer??3-p.season)))topic.pairSeason=peer
+ }
+ return {topic}
 }

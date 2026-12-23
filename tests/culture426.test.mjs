@@ -14,3 +14,20 @@ test('公开站与桌面记录解耦，离线和本机可发右腕反读、整�
    assert.equal(deckMode(d),'group')
  }
 })
+
+import {seasonPlace,topicPassage} from '../src/seasonPlaces.js'
+import {cultureReply} from '../src/cultureQuestions.js'
+import {checkedTopic} from '../src/topicBook.js'
+import {topicAt} from '../src/publicScene.js'
+test('原文快照保留自选两季、节气来路和焦点，跨篇按本句给出处',()=>{
+ const ask=(topic,k)=>cultureReply({kind:'anatomy',topic},k,'zh-CN')
+ for(const section of ['opening','shape'])for(const kind of ['season','term']){
+   const topic={kind,index:0,step:kind==='term'?0:2,pairSeason:2,focused:true,
+     passage:seasonPlace(0,section,section==='shape'?0:1,2,kind==='term'?0:null,kind==='term'?undefined:0,section==='shape'?undefined:2)}
+   const {topic:stored}=checkedTopic(topic,{selected:topicAt(topic).ids})
+   assert.deepEqual(stored,topic)
+   assert.match(ask(stored,'source').text,section==='shape'?/上古天真论/:/容平/)
+   assert.match(ask(stored,'compare').text,section==='shape'?/形與神俱[\s\S]*缓形|形與神俱[\s\S]*緩形/:/發陳[\s\S]*容平/)
+   assert.throws(()=>topicPassage({...topic,index:1}))
+ }
+})
