@@ -17,7 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
- [/^(lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
+ [/^(lessonReview|lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
  [/^lessonPhrases$/,'core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
  [/^phaseSequence$/,'v414/motionLesson roadmap/creator'],
  [/^cultureLinks$/,'v411/cultureLinks'],

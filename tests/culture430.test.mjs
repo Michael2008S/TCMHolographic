@@ -106,3 +106,16 @@ test('立春到春秋，区分时辰和节气，秋段起读仍可回立春',()=
    assert.equal(scenes[1].origin.peer,2)
  }
 })
+import {reviewCopy,compareReview} from '../src/lessonReview.js'
+test('原稿绑定逐条退修，改稿后不沿用结果，拒绝改写引文',async()=>{
+ const p=pack(),file=await reviewCopy(p,'zh-CN')
+ file.rows[1].status='issue'
+ await assert.rejects(compareReview(p,file))
+ file.rows[1].feedback='请补明参照'
+ assert.ok((await compareReview(p,file)).same)
+ p.data.scenes[1].note='编者参照'
+ const result=await compareReview(p,file)
+ assert.ok(!result.same&&result.rows[1].revised&&!result.rows[0].revised)
+ file.rows[1].quote='不同原句'
+ await assert.rejects(compareReview(p,file))
+})

@@ -5,6 +5,7 @@ import {markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
+import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
@@ -122,7 +123,8 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
     <p id="workRangeInfo" aria-live="polite"></p>
     <label class="makerConfirm"><input id="workConsent"  type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
-    <div class="makerTools" id="editionActions"></div>
+    <details id="lineReview"><summary>${say('逐镜复核与退修 · 文件含完整原稿，请先移除私人内容','Line review · file includes full draft, remove personal details')}</summary></details>
+    <div class="makerTools" id="editionActions" ></div>
     <details id="workSend"><summary>给同伴预览</summary><p></p><textarea readonly rows="3" style="width:100%" aria-label="公开短课编号"></textarea><div class="makerTools"></div></details>
     <p>扩展包可在另一台设备的「扩展管理」中导入。讲义可离线阅读或打印，内含每一镜的公开图谱入口。</p>
    </section>`)
@@ -176,6 +178,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    }
    let lastOrder,previousLesson
    let encoding
+   const clearReview=mountReview($('lineReview'),()=>draft,()=>$('workLanguage').value,downloadText,guarded)
    const scoped=()=>editionRange(draft,$('workRange').value)
    function previewRange(){
      const items=scoped().data.scenes
@@ -184,6 +187,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        ' · '+items.reduce((n,s)=>n+s.seconds,0)+'s '+say('海报取所列首镜。讲义含署名、改写和说明。扩展包与整课编号始终使用全篇。','Poster uses first listed shot. Handout includes credit, readings and notes. Pack and lesson ID always cover all shots.')
    }
    function changed(edit){
+     clearReview()
      previewRange()
      encoding?.abort()
      $('workSend').open=false
