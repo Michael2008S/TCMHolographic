@@ -51,7 +51,7 @@ export function storySheet(value,language='zh-CN',reader=false){
        <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`
    }
    const r=citationFor(scene,lang)
-   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)}</blockquote><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
+   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)}</blockquote><p>${escape(r.relation)}</p><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
    const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
    const nav=reader?`<nav>${i?anchor('#shot-'+i,say('上一镜','Previous')):''} · ${anchor('#contents',say('目录','Contents'))} · ${i+1<steps.length?anchor('#shot-'+(i+2),say('下一镜','Next')):''}</nav>`:''
    return `<article${reader?' id="shot-'+(i+1)+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>

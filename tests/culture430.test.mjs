@@ -48,3 +48,14 @@ test('课堂六站、两侧、正反读及两季原位',()=>{
  scenes[0].origin.at=0
  assert.throws(()=>validatePack({...pack(),data:{scenes}}))
 })
+import {citationFor} from '../src/lessonSources.js'
+test('引用换段重新判断对应依据',()=>{
+ const s={key:'organ:heart',citation:'s3'}
+ assert.match(citationFor(s).relation,/作者联想/)
+ s.key='topic:season.3.1'
+ assert.match(citationFor(s).relation,/同季段首/)
+ s.citation='s1'
+ assert.match(citationFor(s,'en').relation,/association/)
+ delete s.citation
+ assert.equal(citationFor(s),undefined)
+})

@@ -220,7 +220,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      const box=document.createElement('details')
      const label=document.createElement('summary')
      const r=citationFor(s,activeLanguage())
-     label.textContent=r?'「'+r.quote+'」 · '+r.ref:say('选择原文与白话','Choose a passage')
+     label.textContent=r?'「'+r.quote+'」 · '+r.ref+' · '+r.relation:say('选择原文与白话','Choose a passage')
      box.append(label)
      options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote])],s.citation||'',id=>{
        delete s.origin

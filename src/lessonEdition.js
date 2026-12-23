@@ -14,7 +14,7 @@ export function lessonEdition(pack,lang){
    const {title,cues}=displayShot(s,lang)
    const start=seconds
    seconds+=s.seconds
-   return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,ref:r?.ref||shotEvidence(s)[0]?.label||scene.key,
+   return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:r?.ref||shotEvidence(s)[0]?.label||scene.key,
      plain:r?.plain||cues.map(c=>c[1]).join(' '),adapted:r?.adapted,note:scene.note}
  })
  return {lang,title:pack.title,by:pack.author+' · '+pack.license,rows,seconds}
@@ -48,7 +48,7 @@ function cardFor(edition,movie){
    write(title,155,52,'#fffaf0',2,'serif')
    write((movie?w('当前段落','Now'):w('单镜节选','Excerpt'))+'   '+r.number+' / '+rows.length+'     '+r.key,345,32,'#92432b')
    write(r.quote?'「'+r.quote+'」':r.title,435,48,'#143f39',3,'serif')
-   write(r.ref,640,30,'#92432b',2)
+   write([r.ref,r.relation].filter(Boolean).join(" · "),640,30,'#92432b',2)
    write((r.adapted?w('作者白话','Author reading'):w('导读','Reading'))+'   '+r.plain,746,32,'#214c47',4)
    if(r.note)write(w('作者补充','Author note')+'   '+r.note,935,27,'#73412c',2)
    rows.forEach((v,i)=>{

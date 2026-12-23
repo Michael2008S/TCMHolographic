@@ -121,7 +121,9 @@ test('六处原文随镜头移动，作者白话独立、可复原，拒绝伪�
    const html=storySheet(p,lang)
    for(const v of [r.ref,r.quote,'个人释读','作者附记'])assert.ok(html.includes(v),v)
    delete s.paraphrase
-   assert.deepEqual(citationFor(s,lang),{...r,adapted:false})
+   const {relation,...resolved}=citationFor(s,lang)
+   assert.ok(relation)
+   assert.deepEqual(resolved,{...r,adapted:false})
  }
  for(const value of ['s4','w2',null,['s0'],'https://a']){s.citation=value;assert.throws(()=>validatePack(p))}
  delete s.citation;s.paraphrase='x';assert.throws(()=>validatePack(p))
