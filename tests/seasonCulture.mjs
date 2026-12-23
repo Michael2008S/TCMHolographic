@@ -23,6 +23,7 @@ await preview(async({p,tap,shot,wait})=>{
    await p.locator('#seasonPair article').first().locator('button').last().tap()
    assert.match(await p.inputValue('#seasonPair input[readonly]'),/\/s\/0\/opening\/0\/1\/t5\//)
    const pending=p.waitForEvent('download')
+   assert(await p.locator('#seasonPair article canvas').first().isVisible())
    await tap('#seasonSave')
    const file=await pending
    assert.equal(await readFile(await file.path(),'utf8'),seasonReading(0,lang).text)
@@ -36,6 +37,8 @@ await preview(async({p,tap,shot,wait})=>{
    await shot('season-reading-'+lang)
    await tap('#pairChosen')
    assert.match(await p.innerText('#seasonPair article:last-of-type'),/容平/)
+   await p.locator('#seasonPair article').first().locator('button').last().tap()
+   assert.match(await p.inputValue('#seasonPair input[readonly]'),/\/p2$/)
    await tap('#seasonPeer summary')
    await tap('#peerJump')
    assert.equal(await p.getAttribute('#timeExhibit','data-season'),'2')

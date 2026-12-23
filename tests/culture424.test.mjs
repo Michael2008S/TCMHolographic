@@ -143,3 +143,15 @@ test('人生阶段三语问题、对照、答案及来源一一对应',()=>{
    if(lang==='en')assert.doesNotMatch([v.stage,v.topic,v.question,v.text,v.prompt,v.reason,v.title,v.other.title,...v.choices,v.source[0]].join(''),/[一-龥]|undefined/)
  }
 })
+
+import {cultureBook} from '../src/cultureBook.js'
+import {publicAtlas} from '../src/shareLink.js'
+test('当页、整本与旧版各有独立链接和二维码，系统交接只含公开坐标',()=>{
+ const urls=[],w={side:'L',step:4,reverse:true}
+ const html=cultureBook(wristHash(w),'zh-CN',url=>{urls.push(url);return 'data:image/png;base64,AA=='})
+ assert.equal(urls.length,8)
+ for(let j=0;j<6;j++)assert.equal(urls[j],publicAtlas+wristHash({...w,step:(4+j)%6}))
+ assert.equal(urls[6],urls[0])
+ assert.equal(html.match(/data-send="/g).length,14)
+ assert.throws(()=>cultureBook(wristHash(w),'en',()=>'" onload="'))
+})

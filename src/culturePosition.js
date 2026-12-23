@@ -1,3 +1,5 @@
+import {publicAtlas} from './shareLink.js'
+import {drawQr} from './localQr.js'
 import {pairIds} from './verseCatalog.js'
 import {checkedPlaces} from './versePlaces.js'
 import {seasonPlace,checkedSeason} from './seasonPlaces.js'
@@ -37,9 +39,40 @@ export function sharePassage(host,current){
  b.onclick=()=>{
    const text=document.createElement('input')
    text.readOnly=true;text.style.maxWidth='100%'
-   text.value=passageCode(current())
+   const item=current()
+   text.value=passageCode(item)
+   const url=publicAtlas+text.value
    text.setAttribute('aria-label',b.textContent)
-   result.replaceChildren(word('本次生成的位置 · 在 4.22+ 分享面板粘贴。旧版请分享整组。','Captured here · Paste in Share on 4.22+. For older readers share the group.'),text)
+   const min=item.peer===undefined?'4.22+':'4.23+'
+   result.replaceChildren(word(item.section?'本次篇章与观察站':'本次对读与词位',item.section?'Passage and stop':'Reading and word')+' · '+min+word(' 分享面板可粘贴。旧版请用整组或静态读本。',' · Paste in Share. For older versions use a group or static reader.'),text)
+   const link=document.createElement('a')
+   link.href=url;link.textContent=url;link.style.overflowWrap='anywhere'
+   link.rel='noreferrer';link.target='_blank'
+   result.append(link)
+   try{
+     const canvas=drawQr(document.createElement('canvas'),url,312)
+     canvas.style.maxWidth='100%';canvas.style.height='auto'
+     canvas.setAttribute('aria-label',word('本次阅读二维码','Reading QR'))
+     result.append(canvas)
+   }catch{result.append(word('二维码不可用，请复制链接。','QR unavailable. Copy the link.'))}
+   const status=document.createElement('small')
+   status.setAttribute('role','status')
+   for(const share of [false,true]){
+     const button=document.createElement('button')
+     button.type='button'
+     button.textContent=share?word('系统分享','Share'):word('复制链接','Copy link')
+     button.onclick=async()=>{
+       try{
+         if(share)await navigator.share({url})
+         else await navigator.clipboard.writeText(url)
+         status.textContent=share?'':word('已复制','Copied')
+       }catch(e){
+         if(e.name!=='AbortError')status.textContent=word('请长按链接复制，或复制编号。','Copy the link or code manually.')
+       }
+     }
+     result.append(button)
+   }
+   result.append(status)
    text.focus();text.select()
  }
  host.append(b,result)

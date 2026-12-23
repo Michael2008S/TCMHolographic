@@ -221,10 +221,10 @@ export function createAlmanac({openAnatomy,show}){
            save.textContent=w('已收藏','Pinned')
          }catch{save.textContent=w('未保存，检查容量后重试','Storage full? Retry')}
        }
-       const peer=document.createElement('button')
-       peer.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
-       peer.onclick=()=>focusPassage(section,1-at)
-       a.append(select,save,peer)
+       const otherLine=document.createElement('button')
+       otherLine.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
+       otherLine.onclick=()=>focusPassage(section,1-at)
+       a.append(select,save,otherLine)
        sharePassage(a,()=>seasonPlace(season,section,at,step,term,via,section==='opening'?peer:undefined))
      })
    }
