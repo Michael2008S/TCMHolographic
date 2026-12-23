@@ -1,5 +1,6 @@
 import {wristPartners} from './coursePrompts.js'
 import {pinPosition} from './libraryPositions.js'
+import {compareFrames} from './courseFrames.js'
 import {courseSpace,showObservationRows} from './courseSpace.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
@@ -95,6 +96,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
        }
        showObservationRows(panel,lesson,s)
      }
+     compareFrames(refs,lesson,steps.indexOf(s),{pause,ready,lens,pose,current:()=>position})
    }
    function locate(value){
      if(position!==value)$('courseSaved').textContent=''

@@ -151,3 +151,17 @@ test('私人暂停与起点、对照独立，跨设备恢复后可清除，公�
  items[1].pauseAt=-1
  assert.throws(()=>validatePack(p))
 })
+import {framePair} from '../src/courseFrames.js'
+import {bridgeLesson} from '../src/bridgeLesson.js'
+import {motionLesson,motionKeys} from '../src/motionLesson.js'
+test('同机位跨阶段与腕侧反向图，区分射线资料和画面',()=>{
+ for(const id of motionKeys){
+   const lesson=motionLesson(id)
+   const {frames}=framePair(lesson,lesson.steps.length-1)
+   assert.equal(frames[0].angle,frames[1].angle)
+   assert.notEqual(frames[0].position,frames[1].position)
+ }
+ const {frames,details}=framePair(bridgeLesson('R'),0)
+ assert.equal(frames[1].angle,Math.PI)
+ assert.match(details.join(' '),/ZA-874085510/)
+})
