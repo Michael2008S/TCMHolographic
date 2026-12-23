@@ -43,7 +43,7 @@ export function stopAnswer(lesson,i,raw,to){
  if(/^(?:limits|what is omitted|不能说明什么|不能說明什麼|看不出什么|看不出什麼|局限)$/.test(q))return lesson.limit
  if(/^(?:source|sources|依据|依據|出处|出處|来源|來源)$/.test(q))return [s.cue,...s.sources.map(x=>x.label)].join('\n')
 }
-export function mountStop(root,lesson,i,to,pause,compare,hasPrevious){
+export function mountStop(root,lesson,i,to,pause,compare,navigate){
  const t=(zh,en)=>word(zh,en,lesson.lang)
  const add=(tag,text)=>{
    const el=document.createElement(tag)
@@ -52,8 +52,12 @@ export function mountStop(root,lesson,i,to,pause,compare,hasPrevious){
  const ask=q=>{
    pause()
    const intent=dialogueIntent(q)
-   if(intent==='compare'||intent==='back'&&hasPrevious)return compare()
-   reply.textContent=intent==='back'?t('还没有切换对照幅。','No previous comparison.'):
+   if(intent==='compare')return compare()
+   if(intent==='back'||intent==='next'){
+     if(!navigate(intent))reply.textContent=intent==='back'?t('没有更早的画面。','No earlier view.'):t('已到最后一幅。可选择第一幅重读。','Last step. Select step 1 to restart.')
+     return
+   }
+   reply.textContent=
      stopAnswer(lesson,i,q,to)||t('本课只对照指定两幅，不能换侧。可问“图上加了什么”“换幅”或“回到刚才”。','This comparison has no side control. Try What does the diagram add, Compare or Back.')
  }
  add('small',t('只按本幅讲稿回答 · 本机处理','Local answers from this step'))
@@ -61,7 +65,7 @@ export function mountStop(root,lesson,i,to,pause,compare,hasPrevious){
    const b=add('button',q);b.type='button';b.dataset.stopQuery=q;b.onclick=()=>ask(q)
  }
  const input=add('input','')
- input.placeholder=t('变化、局限或依据','Changes, limits or sources')
+ input.placeholder=t('下一幅、对照另一幅或回到刚才','Next, compare or back')
  input.setAttribute('aria-label',input.placeholder);input.maxLength=80
  input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();ask(input.value);input.value=''}}
  const reply=add('p','');reply.id='stopReply';reply.setAttribute('role','status')

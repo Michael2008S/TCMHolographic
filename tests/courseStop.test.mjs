@@ -47,3 +47,9 @@ test('连续询问只读本课与实际对照幅，整句判定动作',()=>{
  assert.match(stopAnswer(lesson,2,'原文是什么'),/没有古籍原句/)
  for(const i of [0,3])assert(stopAnswer(lesson,2,'两幅有什么不同',i).includes(lesson.steps[i].text))
 })
+
+test('顺读与比较独立，三种语言未识别组合不移动',()=>{
+ for(const q of ['下一句','下一幅','Next step','Next'])assert.equal(dialogueIntent(q),'next')
+ for(const q of ['对照另一幅','換幅','compare'])assert.equal(dialogueIntent(q),'compare')
+ for(const q of ['下一幅再返回','Next and compare'])assert.equal(dialogueIntent(q),undefined)
+})

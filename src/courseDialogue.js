@@ -4,7 +4,8 @@ import {simplifiedCommand} from './chineseScript.js'
 const intents={
  text:['原文是什么','原文是什麼','原句是什么','原文','what is the original','original text'],
  art:['图上加了什么','圖上加了什麼','图上画了什么','图上多了什么','what does the diagram add'],
- compare:['换幅','換幅','换一幅','下一句','对照另一幅','下一幅','compare','next','next step'],
+ compare:['换幅','換幅','换一幅','对照另一幅','compare'],
+ next:['下一句','下一幅','next','next step'],
  back:['回到刚才','回到剛才','回到上一句','go back','back'],
  diff:['两幅有什么不同','兩幅有什麼不同','compare changes']
 }

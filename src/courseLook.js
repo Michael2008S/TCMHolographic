@@ -5,7 +5,8 @@ export {courseLook,lookTitles} from './coursePrompts.js'
 
 export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
  const w=(cn,en)=>word(cn,en,lesson.lang)
- let current,next=companion
+ let current,next=companion,navigating=false
+ const history=[]
  function add(tag,text,id,handler){
    const el=document.createElement(tag)
    if(id)el.id=id
@@ -28,6 +29,8 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
    root.open=false
    const from=next
    next=undefined
+   if(!navigating)history.length=0
+   navigating=false
    const label=n=>w('第 '+(n+1)+' 幅','Step '+(n+1))+' · '+lesson.steps[n].label
    add('summary',w('看图答一问 · 来回对照','Look and compare'))
    render.companion=undefined
@@ -56,16 +59,32 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
    if(step.arrows)add('small',step.arrows.join('\n'),'lookDirection')
    const other=from??to
    if(lesson.kind==='motion')render.companion=other
+   function go(target,peer,back=false){
+     if(!back){
+       history.push({i,from})
+       if(history.length>24)history.shift()
+     }
+     navigating=true
+     next=peer
+     openAt(target)
+   }
    const pair=add('button',(from==null?w('对照 ','Compare '):w('回到 ','Back to '))+label(other),'lookPair',()=>{
-     next=i
-     openAt(other)
+     go(other,i)
    })
    pair.setAttribute('aria-controls','courseModel')
    add('button',w('查本幅依据','Check sources'),'lookSource',()=>{
      pause()
      refs.open=true;refs.querySelector('summary').focus()
    })
-   if(lesson.kind==='motion')mountStop(root,lesson,i,other,pause,()=>pair.click(),from!=null)
+   if(lesson.kind==='motion')mountStop(root,lesson,i,other,pause,()=>pair.click(),action=>{
+     if(action==='next'&&i+1<lesson.steps.length){go(i+1);return true}
+     if(action==='back'&&history.length){
+       const previous=history.pop()
+       go(previous.i,previous.from,true)
+       return true
+     }
+     return false
+   })
  }
  return render
 }

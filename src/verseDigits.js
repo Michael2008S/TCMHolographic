@@ -69,6 +69,11 @@ export function digitLesson(root,select,initial,pair=2){
    function ask(){
      const action=dialogueIntent(input.value)
      input.value=''
+     if(action==='next'){
+       if(i+1<rows.length)return move(i+1)
+       reply.textContent=word('已到最后一句。','Last passage.')
+       return
+     }
      if(action==='compare')return move((i+1)%rows.length)
      if(action==='back'&&trail.length)return move(trail.pop(),true)
      reply.textContent=action==='back'?word('已在第一处。','No earlier view.'):

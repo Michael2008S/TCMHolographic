@@ -53,6 +53,7 @@ export function wristAnswers(lesson,i){
 export function wristMove(raw,lesson,i){
  if(typeof raw!=='string'||raw.length>96||lesson?.id!=='wrist-bridge'||!lesson.steps[i])return
  const q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase()).replace(/[？?。!]$/,'').replaceAll('側','侧')
+ if(dialogueIntent(raw)==='next'&&i+1<lesson.steps.length)return {at:i+1}
  if(dialogueIntent(raw)==='compare')return {at:(i+1)%lesson.steps.length}
  if(/^(回到刚才|回到刚才那句话|上一步|go back|back)$/.test(q))return {back:true}
  if(/^(回到原句|原句在哪里|看原句|看两句原文|show (the )?quotes?)$/.test(q))return {at:lesson.steps.findIndex(s=>s.quote)}
@@ -110,6 +111,7 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack){
      return
    }
    const intent=dialogueIntent(input.value)
+   if(intent==='next'){input.value='';reply.textContent=w('已到最后一幅。','Last step.');return}
    if(intent==='text')return ask('literal')
    if(intent==='diff'){
      input.value=''

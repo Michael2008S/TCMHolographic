@@ -58,6 +58,12 @@ await preview(async({p,tap,shot,wait})=>{
    await p.fill('#courseLook input:not([readonly])',q)
    await p.press('#courseLook input:not([readonly])','Enter')
  }
+ await ask('下一幅')
+ assert.equal(await p.inputValue('#courseSlider'),'2000')
+ await ask('next step')
+ assert.match(await p.innerText('#stopReply'),/最后一幅/)
+ await ask('back')
+ assert.equal(await p.inputValue('#courseSlider'),'1000')
  await ask('原文是什么')
  assert.match(await p.innerText('#stopReply'),/编者阶段讲稿/)
  await ask('换到左侧，再从背面看')
