@@ -12,7 +12,7 @@ import {traditionalText} from './chineseScript.js'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const lines=copy=>escape(copy.cues.map(c=>c[1]).join(' '))
 const anchor=(url,text)=>`<a href="${escape(url)}" rel="noreferrer">${escape(text)} ↗</a>`
-export function storySheet(value,language='zh-CN'){
+export function storySheet(value,language='zh-CN',reader=false){
  const parts=Array.isArray(value)?value:[value]
  const [p]=parts
  if(!p||parts.length>3||parts.some(v=>validatePack(v).kind!=='story'||['author','source','license','version'].some(k=>p[k]!==v[k])))throw Error('请核对分段作者、来源、许可和版本。')
@@ -51,7 +51,8 @@ export function storySheet(value,language='zh-CN'){
    const r=citationFor(scene,lang)
    const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)}</blockquote><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
    const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
-   return `<article><small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
+   const nav=reader?`<nav>${i?anchor('#shot-'+i,say('上一镜','Previous')):''} · ${anchor('#contents',say('目录','Contents'))} · ${i+1<steps.length?anchor('#shot-'+(i+2),say('下一镜','Next')):''}</nav>`:''
+   return `<article${reader?' id="shot-'+(i+1)+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
      <p>${lines(copy)}</p><p class="limit">${escape(copy.note)}</p>
      ${lang==='zh-CN'?'':`<blockquote lang="zh-CN"><b>原文 · ${escape(original.title)}</b><p>${lines(original)}</p>${escape(original.note)}</blockquote>`}
      ${quote}
@@ -61,12 +62,13 @@ export function storySheet(value,language='zh-CN'){
  }).join('')
  return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
- <title>${escape(p.title)} · ${say('观络讲义','Guanluo handout')}</title>
+ <title>${escape(p.title)} · ${reader?say('观络读本','Guanluo reader'):say('观络讲义','Guanluo handout')}</title>
  <style>body{background:#f9f7ef;color:#1b3837;font:17px/1.8 system-ui;margin:auto;padding:5vw;max-width:760px;overflow-wrap:anywhere}h1,h2{font-family:serif;line-height:1.4}article{margin:2em 0;padding-top:1em;border-top:1px solid #9ebcb6}a{color:#00605a}ul{padding-left:1.4em;font-size:.86em;color:#405c57}aside{background:#ecead8;padding:1em}small,.limit{color:#87482e}blockquote{border-left:3px solid #5d8f86;margin:1em 0;padding-left:1em;font-size:.92em}blockquote p{margin:.4em 0}code{font-size:.9em}nav,aside,blockquote,li{break-inside:avoid}@media print{body{font-size:11pt;background:white}a{color:inherit}h2,small{break-after:avoid}article{break-before:page}header+article{break-before:auto}}</style>
  <header><small>${say('观络　/　作者编排 · 待专业复核','Guanluo · Author sequence and translations pending professional review')}</small><h1>${parts.length===1?escape(p.title):say('完整讲解 · '+parts.length+' 段','Full tour · '+parts.length+' parts')}</h1>
  <p>${escape(p.author)} · ${say('编排许可','Sequence license')} ${escape(p.license)} · ${escape(p.version)}<br>${escape(p.source)}</p>
  <p>${say('计划总时长 '+total+' 秒','Planned duration '+total+' s')} · ${escape([...new Set(parts.map(item=>catalogHint(item,lang)))].join(' · '))}</p>
  <p>${say('仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。','For learning only. Model positions and motion are illustrative. Author notes are separate from the atlas transcript. Do not use this handout for diagnosis, treatment or procedures.')}</p></header>
+ ${reader?`<nav id="contents"><ol>${steps.map((step,i)=>'<li>'+anchor('#shot-'+(i+1),displayShot(step,lang).title)+'</li>').join('')}</ol></nav>`:''}
  ${content}<footer>${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}
  ${say('外链需联网，讲义本身可离线阅读。','Read offline. External links require a connection.')}</footer></html>`
 }

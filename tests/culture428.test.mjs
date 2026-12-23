@@ -178,3 +178,18 @@ test('十二种季节对读，可选首镜并保存三语 30 秒作品，跨篇�
  }
  assert.equal(seasonStory(cultureTalk('用30秒讲解跨篇读形')),undefined)
 })
+
+import {lessonEdition,currentRow} from '../src/lessonEdition.js'
+test('读本、讲义、节选与视频共用编辑后的顺序、来源和逐镜时长',()=>{
+ const p=sample(),s=p.data.scenes
+ ;[s[1],s[2]]=[s[2],s[1]]
+ const edition=lessonEdition(p,'zh-CN')
+ for(const [i,row] of edition.rows.entries()){
+   assert.equal(row.key,s[i].key)
+   assert.equal(currentRow(edition,(row.start+.01)/30),row)
+   assert.equal(currentRow(edition,(row.end-.01)/30),row)
+   if(row.quote)for(const reader of [true,false])assert.ok(storySheet(p,'zh-CN',reader).includes(row.quote))
+ }
+ assert.equal(currentRow(edition,1).number,4)
+ assert.match(storySheet(p,'en',true),/href="#shot-4"/)
+})

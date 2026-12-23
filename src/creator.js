@@ -1,3 +1,4 @@
+import {exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
 import {wristStory} from './wristStory.js'
 import {timedStory,offerDuration} from './timedStory.js'
@@ -108,6 +109,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
     <label class="makerLanguage">讲义语言<select id="workLanguage"><option value="zh-CN">简体中文</option><option value="zh-Hant">繁體中文 ＋ 原文</option><option value="en">English ＋ 原文</option></select></label>
     <label class="makerConfirm"><input id="workConsent" type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
+    <div class="makerTools" id="editionActions"></div>
     <p>扩展包可在另一台设备的「扩展管理」中导入。讲义可离线阅读或打印，内含每一镜的公开图谱入口。</p>
    </section>`)
    function labels(){
@@ -159,7 +161,9 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      $('workStatus').textContent=''
    }
    let lastOrder,previousLesson
+   let encoding
    function changed(edit){
+     encoding?.abort()
      previousLesson=null
      clearSuggestions()
      alignOrigin(draft,fresh().source,false,lastOrder)
@@ -505,6 +509,30 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    $('workLanguage').onchange=()=>{$('workConsent').checked=false}
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))
+   const editions=$('editionActions')
+   const cancel=button(editions,say('取消制作','Cancel export'),'cancel-export',()=>encoding?.abort())
+   cancel.hidden=true
+   const close=()=>encoding?.abort()
+   $('dialog').addEventListener('close',close,{once:true})
+   for(const [kind,label] of [['reader',say('离线读本','Offline reader')],['poster',say('节选海报','Excerpt poster')],['movie',say('无声图文视频','Silent text video')]]){
+     button(editions,label,kind,guarded(async()=>{
+       if(encoding)return
+       if(!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
+       encoding=new AbortController()
+       cancel.hidden=false
+       try{
+         await exportEdition(structuredClone(draft),$('workLanguage').value,kind,encoding.signal,t=>message(Math.round(t*100)+'%'))
+         if(!encoding.signal.aborted)message(say('已生成本机文件。','File created locally.'))
+       }catch(e){
+         if(e.name!=='AbortError')throw e
+       }finally{
+         if(encoding.signal.aborted&&editions.isConnected)message(say('已取消。','Cancelled.'))
+         encoding=null;cancel.hidden=true
+       }
+     }))
+   }
+   $('workConsent').onchange=()=>encoding?.abort()
+   $('workLanguage').onchange=()=>{encoding?.abort();$('workConsent').checked=false}
    $('goExtensions').onclick=extensions
    $('openViews').textContent=say('对照创作','Compare views')
    $('openViews').onclick=()=>{$('dialog').close();openViews()}

@@ -17,6 +17,8 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
+ [/^(lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
+ [/^cultureLinks$/,'v411/cultureLinks'],
  [/^(meshChunks|renderQuality|meshData|surfaceShader|tissueNames)/,'core/renderQuality core/spatial site/meshDemand v412/surfaceShader'],
  [/^(learning|library|readingMode|bookmark)/,'story/visitBackup story/visits v441/bookmarkSide v37/progressLessons v39/revisit'],
  [/^(frameShots|accessibleViews|motionTerms|packCatalog|heldLesson)$/,'v43/diaphragmPeer v39/frameShots v414/motionLesson'],

@@ -67,7 +67,7 @@ export async function record(card,signal,progress,seconds){
        const problem=Error('短视频生成超时，请重试或改用海报。')
        finish(problem)
        reject(problem)
-     },30000)
+     },Math.max(30000,(seconds+10)*1000))
      recorder.start()
      frame=requestAnimationFrame(draw)
    })
