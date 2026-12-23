@@ -55,10 +55,10 @@ export function wristMove(raw,lesson,i,peer){
  if(typeof raw!=='string'||raw.length>96||lesson?.id!=='wrist-bridge'||!lesson.steps[i])return
  const q=simplifiedCommand(raw.normalize('NFKC').trim().toLowerCase()).replace(/[？?。!]$/,'').replaceAll('側','侧')
  // Match both clauses before applying either change. Only allow named views.
- const turn=/^(?:切换到|换到|换)(左|右)侧[, ]*再?从(背面|正面|侧面)看$|^switch to (left|right),? (?:and |then )?(?:view from the |show )(back|front|side)$/.exec(q)
- if(turn)return {side:['左','left'].includes(turn[1]||turn[3])?'L':'R',view:({背面:'rear',正面:'front',侧面:'side',back:'rear',front:'front',side:'side'})[turn[2]||turn[4]]}
- const source=/^(?:换到|切换到)(左|右)侧,?再(?:看原句|回到原句)$/.exec(q)
- if(source)return {side:source[1]==='左'?'L':'R',at:lesson.steps.findIndex(s=>s.quote)}
+ const turn=/^(?:切换到|换到|换)(左|右)侧[, ]*再?(?:从(背面|正面|侧面)看|看(背面|正面|侧面))$|^switch to (left|right),? (?:and |then )?(?:view from the |show )(back|front|side)$/.exec(q)
+ if(turn)return {side:['左','left'].includes(turn[1]||turn[4])?'L':'R',view:({背面:'rear',正面:'front',侧面:'side',back:'rear',front:'front',side:'side'})[turn[2]||turn[3]||turn[5]]}
+ const source=/^(?:换到|切换到)(左|右)侧,?再(?:看原句|回到原句)$|^switch to (left|right),? (?:then |and )show (?:the )?quotes?$/.exec(q)
+ if(source)return {side:source[1]==='左'||source[2]==='left'?'L':'R',at:lesson.steps.findIndex(s=>s.quote)}
  if(dialogueIntent(raw)==='next'&&i+1<lesson.steps.length)return {at:i+1}
  if(dialogueIntent(raw)==='compare')return {at:peer??courseLook(lesson,i).to,peer:i}
  if(/^(回到刚才|回到刚才那句话|上一步|go back|back)$/.test(q))return {back:true}
@@ -68,7 +68,7 @@ export function wristMove(raw,lesson,i,peer){
  const m=/^(?:换到|切换到|换)(左|右)侧(?:再看)?$|^switch to (left|right)$/.exec(q)
  if(m)return {side:['左','left'].includes(m[1]||m[2])?'L':'R'}
 }
-export function mountWristQuestion(root,lesson,i,navigate,canBack,peer){
+export function mountWristQuestion(root,lesson,i,navigate,canBack,peer,previous){
  const rows=wristAnswers(lesson,i)
  root.replaceChildren();root.open=false;root.hidden=!rows
  if(!rows)return
@@ -120,14 +120,17 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack,peer){
    if(intent==='why'){
      input.value=''
      const s=lesson.steps[i]
-     reply.textContent=s.label+' · '+s.text+' '+s.cue+' '+s.sources.map(v=>v.label).join(' / ')
+     const hand=side=>side==='L'?w('左腕','Left wrist'):w('右腕','Right wrist')
+     const angle={front:w('正面','front'),rear:w('背面','back'),side:w('侧面','side')}[previous?.turn]
+     const before=previous?[hand(previous.side),lesson.steps[previous.at].label,'→',hand(lesson.side),angle].filter(Boolean).join(' · ')+' · ':w('本次没有上一步。','No earlier step. ')
+     reply.textContent=before+s.label+' · '+s.text+' '+s.cue+' '+s.sources.map(v=>v.label).join(' / ')
      return
    }
    if(intent==='near'){
      input.value=''
      reply.textContent=w('请选择想比较的部位。当前原文不能证明相邻关系。','Choose a part to compare. This passage cannot establish adjacency.')
      for(const [n,s] of lesson.steps.entries())if(n!==i){
-       const b=add(reply,'button',s.label)
+       const b=add(reply,'button',s.label+' · '+s.part)
        b.onclick=()=>navigate({at:n})
      }
      return

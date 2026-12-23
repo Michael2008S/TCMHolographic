@@ -107,3 +107,16 @@ test('肺与大肠双向核对属、表里和原文',()=>{
  }
  assert.equal(lungInquiry(inquiry('SP','en'),'en'),undefined)
 })
+
+import {sceneIntent,sceneConversation} from '../src/sceneContext.js'
+test('复合操作整步解释、撤销，不部分执行',()=>{
+ let state={kind:'home'}
+ const c=sceneConversation({capture:()=>state,act:a=>state={kind:'anatomy',anatomy:{selected:a.ids}},restore:s=>!!(state=s)})
+ assert.equal(c.run(sceneIntent('看看心脏，再从背面看')).action.portrait,'rear')
+ assert.match(c.run(sceneIntent('刚才为什么变了')).text,/总览.*心脏.*背面/)
+ assert.equal(sceneIntent('看看心脏，再从背面看再删除'),null)
+ c.run(sceneIntent('回到刚才'));assert.equal(state.kind,'home')
+ const l=bridgeLesson('R','en')
+ assert.deepEqual(wristMove('Switch to left then show quotes',l,3),{side:'L',at:0})
+ assert.deepEqual(wristMove('换到左侧再看背面',l,3),{side:'L',view:'rear'})
+})

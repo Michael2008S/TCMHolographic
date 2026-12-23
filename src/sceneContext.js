@@ -37,6 +37,12 @@ const classSource='按图谱目录中的课程关联跳转。传统脏腑概念�
 // Match only complete local requests. Personal, clinical and multi-action
 // prompts stay in their existing safety and lesson flows.
 export function sceneIntent(raw,allowSelect=true){
+ if(typeof raw==='string'&&raw.length<60&&!blockedDemo(raw)){
+   const phrase=raw.trim().replace(/[？?。]$/,'')
+   if(/^(刚才为什么变了|剛才為什麼變了|why did it change)$/i.test(phrase))return {op:'change',language:/why/i.test(phrase)?'en':phrase.includes('剛')?'zh-Hant':'zh-CN'}
+   const move=/^看看心[脏臟][，,]?再(?:从|從)(正面|背面|侧面|側面)看$/.exec(phrase)
+   if(move&&allowSelect)return {op:'select',id:'heart',portrait:({正面:'front',背面:'rear',侧面:'side',側面:'side'})[move[1]]}
+ }
  const culture=cultureIntent(raw)
  if(culture)return culture
  const request=sceneWords(raw)
@@ -136,6 +142,10 @@ export function sceneReply(intent,s,spatial,anchor,previous){
  if(intent.op==='select'){
    const entry=entries.get(intent.id)
    if(!entry)return unclear()
+   if(intent.portrait&&entry.id==='heart'){
+     const label={front:'正面',rear:'背面',side:'侧面'}[intent.portrait]
+     return say('已聚焦心脏，从'+label+'观察。',anatomySource,['刚才为什么变了','它旁边是什么','回到刚才'],{...select(['heart']),portrait:intent.portrait},entry.channel)
+   }
    return say('已聚焦'+entry.label+'。可以转动人体，也可以继续问它旁边有什么。',anatomySource,['它旁边是什么','看看它的剖面'],select([entry.id]),entry.channel)
  }
  if(!s)return unclear()
@@ -318,9 +328,18 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
    const snap={scene:JSON.parse(JSON.stringify(s)),anchor:subject(s),choices:valid(options,s)?options.choices:null}
    stack.push(snap)
    if(stack.length>6)stack.shift()
+   return snap
  }
  function run(intent){
    const lang=intent.language||activeLanguage()
+   if(intent.op==='change'){
+     const last=stack.at(-1),now=capture()
+     const t=(zh,tw,en)=>lang==='en'?en:lang==='zh-Hant'?tw:zh
+     if(!last||!now)return {text:t('没有可比较的画面。','沒有可比較的畫面。','No earlier view available.')}
+     const label=s=>s.anatomy?names(s.anatomy.selected):s.path?sideName(s.path.side)+channels[s.path.id].name:s.topic?topicAt(s.topic)?.label:t('人体总览','人體總覽','Overview')
+     const view=last.portrait&&valid(last.after,now)?{front:t('正面','正面','front'),side:t('侧面','側面','side'),rear:t('背面','背面','back')}[last.portrait]:''
+     return {text:t('上次操作前','上次操作前','Before')+' · '+label(last.scene)+' → '+t('目前','目前','Now')+' · '+label(now)+(view?' · '+t('切换视角','切換視角','Requested view')+' · '+view:'')+'。'+t('按观察指令比较画面，模型本身没有改变。','按觀察指令比較畫面，模型本身沒有改變。','Only the display changes.'),prompts:[t('回到刚才','回到剛才','Go back')]}
+   }
    if(intent.op==='culture')return cultureReply(capture(),intent.key,lang)
    if(!['zh-Hant','en'].includes(lang))return respond(intent)
    const previous=stack.at(-1)?.scene
@@ -359,8 +378,12 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
      reply={text:'已选中'+choice.label+'。',source:'依据上一条本机空间比较。',action:choice.action,topic:choice.topic,prompts:['它是什么','它前面是什么','回到刚才']}
    }else reply=sceneReply(intent,s,spatial,subject(s),stack.at(-1)?.scene)
    if(reply.action){
-     remember()
+     const prior=remember()
      act(reply.action)
+     if(prior&&reply.action.portrait){
+       prior.portrait=reply.action.portrait
+       prior.after={keys:signature(capture()),rev:revision()}
+     }
      mark(reply.action.anchor,reply.choices)
      const subjects=intent.op==='related'&&membershipSubjects(s?.path)
      focus=subjects?{subjects,keys:signature(capture()),rev:revision()}:null

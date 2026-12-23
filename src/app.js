@@ -1175,6 +1175,7 @@ const conversation=sceneConversation({
       repaintPlate()
     }else if(action.type==='parts'){
       dissect(action.ids,'',action.side)
+      if(action.portrait)visual.portrait(action.portrait)
       if(action.cut){layers.slice={axis:'z',depth:35};paintAnatomy();sync()}
     }
   }

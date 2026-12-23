@@ -103,7 +103,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
        $('courseQuote').textContent=s.quote||''
        $('courseRefs').open=false
        details(s)
-       mountWristQuestion($('askWrist'),lesson,i,follow,history.length>0,peer)
+       mountWristQuestion($('askWrist'),lesson,i,follow,history.length>0,peer,history.at(-1))
        mountWristCard($('shareWrist'),lesson,i)
        $('coursePage').scrollTop=0
      }
@@ -128,7 +128,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
      const at=to.at??step,side=to.side??lesson.side
      if(!steps[at]||!['L','R'].includes(side))return
      if(!action.back&&(at!==step||side!==lesson.side||to.view)){
-       history.push({side:lesson.side,at:step,peer,refs:$('courseRefs').open,camera:camera?.get()})
+       history.push({turn:to.view,side:lesson.side,at:step,peer,refs:$('courseRefs').open,camera:camera?.get()})
        if(history.length>12)history.shift()
      }
      if(side!==lesson.side){

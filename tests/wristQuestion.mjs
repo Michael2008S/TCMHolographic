@@ -46,7 +46,7 @@ await preview(async({p,tap,shot,wait})=>{
  await p.fill('#askWrist input','换到左侧，再从背面看')
  await p.press('#askWrist input','Enter')
  assert.match(await p.innerText('.lessonTop small'),/左腕/)
- await ask('刚才为什么变了',/G31|肺与大肠/)
+ await ask('刚才为什么变了',/右腕.*左腕.*背面/)
  await tap('[data-wrist-move=back]')
  assert.match(await p.innerText('.lessonTop small'),/右腕/)
  await ask('图中哪些是示意？',/编者图示/)
