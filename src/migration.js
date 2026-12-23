@@ -36,7 +36,7 @@ export function onlyRecords(value){
 }
 // A bookmark-only import never writes tracking consent, shelf progress or
 // works, even when the user later restores the local undo copy.
-const unchangedShelf=Symbol('unchangedShelf')
+export const unchangedShelf=Symbol('unchangedShelf')
 export function bookmarkUpdates(store,data,undo){
  const before=bookmarkData(store),changes=[]
  for(const [field,key] of [['verses',verseKey],['coursePlaces',courseKey],['positions',positionsKey]]){
@@ -55,6 +55,9 @@ export function bookmarkUpdates(store,data,undo){
 export function undoBookmarks(store,raw){
  const {resumeGuard,...fields}=raw
  const data=onlyBookmarks(fields)
+ return restorePriority(store,data,resumeGuard)
+}
+export function restorePriority(store,data,resumeGuard){
  const key=resumeGuard?.shelf
  if(!shelves.includes(key)||Object.hasOwn(data,key))return data
  const live=bookmarkData(store)[key]

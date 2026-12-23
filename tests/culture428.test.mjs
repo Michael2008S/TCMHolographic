@@ -33,3 +33,31 @@ test('96 份双幅读本按页和整本都标明版本，兼容按钮和二维�
    assert.ok(html.includes('4.15+'))
  }
 })
+
+import {parseBackup,replaceBackup,undoBackup} from '../src/library.js'
+import {read} from '../src/learning.js'
+import {bookmarkData} from '../src/migration.js'
+import {resumeShelf} from '../src/libraryResume.js'
+import {positionsKey} from '../src/libraryPositions.js'
+import {pairIds} from '../src/verseCatalog.js'
+import {seasonPlace} from '../src/seasonPlaces.js'
+test('部分通用备份撤回与重做只恢复有效首项，不信任文件中的优先权保护字段',()=>{
+ const base={format:'guanluo/1',edition:'4.26',stars:[],current:null,progress:read(null),map:[]}
+ const incoming=parseBackup({...base,verses:[{pair:pairIds[0],plain:true,mode:'source',sources:2}],resumeShelf:'verses'})
+ assert.equal(incoming.verses[0].plain,false)
+ const a=seasonPlace(0,'opening',1),b=seasonPlace(2,'opening',0)
+ for(const list of [[a,b],[b],[]]){
+   const db=new Map([[positionsKey,JSON.stringify([a])],[resumeShelf,'positions']])
+   const store={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)}
+   const snapshot=()=>parseBackup({...bookmarkData(store),...base})
+   const undo=()=>JSON.parse(db.get('guanluo.library.v1.undo'))
+   replaceBackup(store,snapshot(),incoming)
+   assert.equal(parseBackup(undo()).resumeShelf,undefined)
+   db.set(positionsKey,JSON.stringify(list))
+   replaceBackup(store,snapshot(),undoBackup(store,undo()))
+   assert.equal(store.getItem(resumeShelf),list[0]===a?'positions':null)
+   assert.deepEqual(bookmarkData(store).positions,list)
+   replaceBackup(store,snapshot(),undoBackup(store,undo()))
+   assert.equal(store.getItem(resumeShelf),'verses')
+ }
+})

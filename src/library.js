@@ -1,6 +1,6 @@
 import {resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
 import {migrationPanel} from './migrationPanel.js'
-import {undoBookmarks,bookmarkData,resumePreview,placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
+import {restorePriority,unchangedShelf,undoBookmarks,bookmarkData,resumePreview,placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
 import {positionsKey,readPositions,checkedPositions,positionLabel,positionsNote} from './libraryPositions.js'
 import {courseKey,checkedCourses,readCourses,courseLabel,refreshCourseHome} from './coursePlaces.js'
 import {wristGlosses} from './wristGuide.js'
@@ -64,12 +64,21 @@ function backupSummary(data){
 }
 // Use a journaled write. Release space first and restore the original keys
 // on quota failure, including the previous undo copy.
+// Only the local undo path may use a guard. Ignore any guard in a file.
+export function undoBackup(store,raw){
+ return restorePriority(store,parseBackup(raw),raw.resumeGuard)
+}
 export function replaceBackup(store,before,data){
  // Undo only the categories this import actually changes. A second undo
  // must not acquire newer bookmarks when the file omitted those fields.
  const previous={...before}
  for(const field of ['networkPaths','verses','coursePlaces','positions','visits']){
-   if(!Object.hasOwn(data,field))delete previous[field]
+   if(!Object.hasOwn(data,field)||data[unchangedShelf]===field)delete previous[field]
+ }
+ const prior=before.resumeShelf
+ if(prior&&!previous[prior]){
+   if(data.resumeShelf&&before[prior]?.length)previous.resumeGuard={shelf:prior,first:before[prior][0]}
+   delete previous.resumeShelf
  }
  const updates=[
    [undo,JSON.stringify(previous)],...resumeUpdate(store,data),
@@ -78,9 +87,9 @@ export function replaceBackup(store,before,data){
    [storageKey,JSON.stringify(data.progress)]
  ]
  if(data.networkPaths)updates.push([pathKey,data.networkPaths.length?JSON.stringify(data.networkPaths):null])
- if(data.verses)updates.push([verseKey,data.verses.length?JSON.stringify(data.verses):null])
- if(data.positions)updates.push([positionsKey,data.positions.length?JSON.stringify(data.positions):null])
- if(data.coursePlaces)updates.push([courseKey,data.coursePlaces.length?JSON.stringify(data.coursePlaces):null])
+ if(data.verses&&data[unchangedShelf]!=='verses')updates.push([verseKey,data.verses.length?JSON.stringify(data.verses):null])
+ if(data.positions&&data[unchangedShelf]!=='positions')updates.push([positionsKey,data.positions.length?JSON.stringify(data.positions):null])
+ if(data.coursePlaces&&data[unchangedShelf]!=='coursePlaces')updates.push([courseKey,data.coursePlaces.length?JSON.stringify(data.coursePlaces):null])
  if(data.visits)updates.push([records,JSON.stringify(data.visits)],[choice,null])
  applyChanges(store,updates)
 }
@@ -163,7 +172,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
            const raw=JSON.parse(expected.undo)
            const {resumeGuard,...fields}=raw
            const backup=raw.format===placeFormat?onlyBookmarks(fields):parseBackup(raw)
-           if(raw.format===placeFormat&&resumeGuard&&!all&&resumeGuard.shelf!==shelf)backup.resumeGuard=resumeGuard
+           if(resumeGuard&&!all&&resumeGuard.shelf!==shelf)backup.resumeGuard=resumeGuard
            if(all||pinned)delete backup.positions
            if(!course&&!pinned||all)delete backup.verses
            if(course||all)delete backup.coursePlaces
@@ -301,6 +310,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
      const original=JSON.parse(raw)
      if(original.format===placeFormat)return true
      const backup=parseBackup(original)
+     if(original.resumeGuard)backup.resumeGuard=original.resumeGuard
      if(all)backup.current=null
      else if(!backup.visits)return true
      delete backup.visits
@@ -360,10 +370,10 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
        if(!token.matches())return dismiss(staleNotice())
        const raw=JSON.parse(text)
        const positions=raw.format===placeFormat
-       const data=positions?(file?onlyBookmarks(raw):undoBookmarks(localStorage,raw)):parseBackup(raw)
+       const data=positions?(file?onlyBookmarks(raw):undoBookmarks(localStorage,raw)):(file?parseBackup(raw):undoBackup(localStorage,raw))
        $('summary').textContent=positions?
          word('只恢复书签。其他收藏与足迹保留。','Only bookmarks will change. Saved items and visits stay. ')+bookmarkSummary(data)+resumePreview(bookmarkData(localStorage),data):
-         backupSummary(data)
+         backupSummary(data)+resumePreview(bookmarkData(localStorage),data)
        button.hidden=false
        button.onclick=async()=>{
          if(!active(token)||button.disabled)return

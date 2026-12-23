@@ -19,7 +19,7 @@ export function checkedPlaces(list){
    if(!pairIds.includes(pair)||seen.has(pair)||typeof plain!=='boolean'||
      !Number.isInteger(sources)||sources<0||sources>3)invalid()
    seen.add(pair)
-   return {pair,plain,sources,...(item.mode?{mode:item.mode}:{}),...(side?{side}:{}),...(item.gloss?{gloss:item.gloss}:{})}
+   return {pair,plain:item.mode?false:plain,sources,...(item.mode?{mode:item.mode}:{}),...(side?{side}:{}),...(item.gloss?{gloss:item.gloss}:{})}
  })
 }
 export function readPlaces(store){
