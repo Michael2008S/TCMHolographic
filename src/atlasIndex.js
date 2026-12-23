@@ -1,3 +1,4 @@
+import {wristStory} from './wristStory.js'
 import {readingWordsForCommand} from './lessonPhrases.js'
 import {anchorEntries} from './courseAnchor.js'
 import {questionEntries} from './courseQuestions.js'
@@ -179,6 +180,10 @@ export function findEntries(raw,section='全部'){
  const matches=[]
  if(blocked||input&&!q)return {matches,blocked}
  if(input){
+   const wrist=['全部','漫游'].includes(section)&&wristStory(raw,'zh-CN')
+   if(wrist)return {matches:[{kind:'shortDraft',section:'漫游',rank:-1,key:raw,
+     title:wrist.title||'腕后两线 · 选择腕侧',english:wristStory(raw,'en').title||'Choose a wrist',
+     detail:'预览短课与两句出处',enDetail:'Preview the lesson and sources'}],blocked}
    const anchors=['全部','漫游','知识'].includes(section)?anchorEntries(String(raw)):[]
    const graph=/^(?:graph\/)?(G\d+)$/i.exec(raw.trim())
    if(graph&&['全部','知识'].includes(section)){

@@ -17,3 +17,19 @@ test('同址、异址、过期及未知接收端分别保留整课或同版编�
  }
  for(const record of [receipt,null])assert.equal(delivery(pack(),publicDestination('','',record,date+32*86400000)).url,null)
 })
+
+import {localLesson} from '../src/localLesson.js'
+import {findEntries} from '../src/atlasIndex.js'
+import {shotKey} from '../src/shotOptions.js'
+test('讲解与创作共用四镜、两处出处、时长与侧别选择',()=>{
+ for(const text of [q,'用30秒讲解右腕后两线','Explain the two lines behind the right wrist in 30 seconds']){
+   const entry=findEntries(text).matches[0]
+   assert.equal(entry.kind,'shortDraft')
+   const a=localLesson(entry.key,{},'zh-CN')
+   assert.deepEqual(a.steps.map(shotKey),pack().data.scenes.map(s=>s.key))
+   assert.equal(a.story.refs.length,2)
+   assert.equal(a.steps.reduce((n,r)=>n+r.seconds,0),30)
+ }
+ assert.equal(localLesson('用30秒讲解腕后两线',{},'zh-CN').clarification.choices.length,2)
+ for(const text of ['不要'+q,q+'再删除','用30秒讲解左右腕后两线'])assert.ok(!localLesson(text,{},'zh-CN').story)
+})

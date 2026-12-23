@@ -4,7 +4,6 @@ import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
 import {exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
-import {wristStory} from './wristStory.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext} from './localLesson.js'
@@ -373,7 +372,8 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      if(edit?.issue)throw Error(edit.issue)
      const query=edit?.query||text
      const local=sceneWords(query)?.cn||query
-     const story=wristStory(local,activeLanguage(),context?.wrist)
+     const result=localLesson(local,{topic:reading,wrist:context?.wrist},activeLanguage())
+     const {story}=result
      if(story?.chooseSide){
        suggestions.hidden=false
        for(const [side,en] of [['左','Left'],['右','Right']]){
@@ -409,7 +409,6 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        message(say('请先核对原句与镜头。确认前保留当前草稿。','Check the passages and shots. Draft unchanged until confirmed.'))
        return
      }
-     const result=localLesson(local,{topic:reading},activeLanguage())
      if(!result.reading&&/(当前|眼前|这)两[句段]/.test(local)){
        message(say('请从原文选中两句，或输入两季名称，例如秋春对读。','Select two passages or name the seasons.'))
        return
@@ -615,7 +614,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    })
    trials($('trialPanel'))
    labels();filter();load()
-   if(context&&!context.phase&&!context.sequence)guarded(()=>generate(context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
+   if(context&&!context.phase&&!context.sequence)guarded(()=>generate(context.request?context.request:context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
    try{saved.verify(localStorage)}catch(e){
      message(e.message,true)
      try{offerRecovery()}catch{conflict.hidden=true}

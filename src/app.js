@@ -1758,6 +1758,7 @@ setupFinder({
    tutor.close();savedRoute=null;returnTo=null
    // The selected name, never the free-form search, labels a focused point.
    switch(kind){
+     case 'shortDraft':return creator.compose({request:key})
      case 'network':return relationsNetwork(key,end,'2d',null,side)
      case 'symbol':return illustrate(key)
      case 'journey':return walks.show(key)
