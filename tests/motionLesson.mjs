@@ -94,6 +94,12 @@ for(const [lang,phone] of [['zh-CN',true],['en',false],['zh-Hant',true]])await p
    const position=await p.inputValue('#courseSlider')
    await wait(300)
    assert.equal(await p.inputValue('#courseSlider'),position)
+   const solo=await p.getAttribute('#courseIsolate','aria-pressed')
+   await tap('#courseIsolate')
+   assert.notEqual(await p.getAttribute('#courseIsolate','aria-pressed'),solo)
+   assert.equal(await p.inputValue('#courseSlider'),position)
+   await tap('#courseIsolate')
+   assert.equal(await p.getAttribute('#courseIsolate','aria-pressed'),solo)
    await tap('#courseFit')
    if(id==='pulmonary'&&phone){
      await p.setViewportSize({width:674,height:332})

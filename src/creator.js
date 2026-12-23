@@ -1,3 +1,4 @@
+import {phaseSequence} from './phaseSequence.js'
 import {exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
 import {wristStory} from './wristStory.js'
@@ -65,7 +66,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
  })
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial,context){
    const reading=context?.topic??(!context?topic?.():undefined)
-   const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
+   const sequence=context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
@@ -554,7 +555,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    })
    trials($('trialPanel'))
    labels();filter();load()
-   if(context)guarded(()=>generate(context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
+   if(context&&!context.phase)guarded(()=>generate(context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
    try{saved.verify(localStorage)}catch(e){
      message(e.message,true)
      try{offerRecovery()}catch{conflict.hidden=true}

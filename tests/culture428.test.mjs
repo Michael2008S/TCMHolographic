@@ -193,3 +193,20 @@ test('读本、讲义、节选与视频共用编辑后的顺序、来源和逐�
  assert.equal(currentRow(edition,1).number,4)
  assert.match(storySheet(p,'en',true),/href="#shot-4"/)
 })
+
+import {motionKeys,motionLesson} from '../src/motionLesson.js'
+import {phaseSequence} from '../src/phaseSequence.js'
+test('三门动态课任选起始阶段，单看与整体均回到原帧，时长共 30 秒',()=>{
+ for(const lang of ['zh-CN','en','zh-Hant'])for(const id of motionKeys)for(const solo of [true,false]){
+   const lesson=motionLesson(id,lang)
+   for(const [index,s] of lesson.steps.entries()){
+     const {title,source,scenes}=phaseSequence({id,index,solo},lang)
+     const p=validatePack({...sample(),title,source,data:{scenes}})
+     assert.equal(storySteps(p).reduce((t,s)=>t+s.seconds,0),30)
+     assert.equal(scenes[0].key,scenes.at(-1).key)
+     assert.ok(scenes[0].key.includes(s.scene.frame))
+     assert.ok(scenes.every(s=>s.key.endsWith('.solo')===solo))
+   }
+   assert.equal(phaseSequence({id,index:.3,solo},lang),undefined)
+ }
+})

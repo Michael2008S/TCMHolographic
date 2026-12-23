@@ -209,6 +209,38 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
    $('courseNext').onclick=()=>direct(Math.floor(position)+1)
    $('courseFit').onclick=()=>{pause();reset(steps[step])}
    $('courseExit').onclick=()=>finish()
+   if(motion){
+     let solo=steps[0].scene.solo
+     const tools=document.createElement('div')
+     $('phaseStudy').after(tools)
+     const toggle=document.createElement('button')
+     toggle.id='courseIsolate'
+     const label=()=>{
+       toggle.textContent=t('单看当前结构','Isolate structure')
+       toggle.setAttribute('aria-pressed',String(solo))
+     }
+     label();tools.append(toggle)
+     toggle.onclick=()=>{
+       pause()
+       solo=!solo
+       const fixed=camera?.get()
+       display({...steps[step],scene:{...steps[step].scene,solo}})
+       if(fixed)camera.restore(fixed)
+       pose(lessonPose(lesson,position));label()
+     }
+     if(compose){
+       const make=document.createElement('button')
+       tools.append(make)
+       make.id='composePhase'
+       make.textContent=t('从最近定格编排 30 秒','Compose 30 s from nearest stop')
+       make.onclick=()=>{
+         pause()
+         const phase={id:lesson.id,index:Math.round(position),solo}
+         finish(true)
+         compose({phase})
+       }
+     }
+   }
    if(!motion&&compose){
      const make=document.createElement('button')
      make.id='composeWrist'
