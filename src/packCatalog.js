@@ -29,7 +29,7 @@ export function shotMinimum(key){
 export function catalogRequirement(pack){
  const items=pack.kind==='story'?pack.data.scenes:pack.kind==='resource'?pack.data.entries:[]
  if(!items.length)return null
- const selected=items.map(({key,citation,start})=>start?'4.28':citation?'4.27':shotMinimum(key))
+ const selected=items.map(({key,citation,start,origin})=>origin?'4.28.1':start?'4.28':citation?'4.27':shotMinimum(key))
  const version=selected.reduce((a,b)=>a.localeCompare(b,'en',{numeric:true})>0?a:b)
  const indices=selected.flatMap((v,i)=>v===version?[i+1]:[])
  return {version,indices}

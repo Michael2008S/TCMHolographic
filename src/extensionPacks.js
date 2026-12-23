@@ -21,11 +21,16 @@ function readable(hex){
  const l=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722
  return l>.48
 }
+import {checkedSeason} from './passageAnchor.js'
 function stepList(list){
  must(Array.isArray(list)&&between(list.length,1,6),'需要一至六镜')
  for(const s of list){
-   fields(s,['key','seconds','view','axis','note','citation','paraphrase','start','peer'],['key','seconds'])
+   fields(s,['key','seconds','view','axis','note','citation','paraphrase','start','peer','origin'],['key','seconds'])
    must(typeof s.key==='string'&&(!Object.hasOwn(s,'note')||safe(s.note,100)),'请检查镜头编号和作者说明')
+   if(Object.hasOwn(s,'origin')){
+     const p=checkedSeason(s.origin)
+     must(p.section==='opening'&&p.anchor==='opening-'+s.citation?.slice(1)&&s.key==='topic:season.'+s.citation.slice(1)+'.'+p.step,'请核对原文来路')
+   }
    if(Object.hasOwn(s,'peer'))must(s.peer===true&&!s.start,'对照镜与起点不能相同')
    if(Object.hasOwn(s,'start'))must(s.start===true,'请检查起点')
    if(Object.hasOwn(s,'citation'))must(typeof s.citation==='string'&&/^(w[01]|s[0-3])$/.test(s.citation),'引用已失效')

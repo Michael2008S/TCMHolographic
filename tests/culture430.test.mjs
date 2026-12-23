@@ -33,3 +33,18 @@ test('讲解与创作共用四镜、两处出处、时长与侧别选择',()=>{
  assert.equal(localLesson('用30秒讲解腕后两线',{},'zh-CN').clarification.choices.length,2)
  for(const text of ['不要'+q,q+'再删除','用30秒讲解左右腕后两线'])assert.ok(!localLesson(text,{},'zh-CN').story)
 })
+import {bridgeSequence} from '../src/lessonOrigin.js'
+import {cultureTalk,seasonStory} from '../src/cultureTalk.js'
+import {validatePack} from '../src/extensionPacks.js'
+test('课堂六站、两侧、正反读及两季原位',()=>{
+ for(const side of ['L','R'])for(const reverse of [true,false])for(let step=0;step<6;step++){
+   const {scenes}=bridgeSequence({id:'wrist-bridge',side,reverse,step,companion:5-step},'en')
+   assert.ok(scenes[step].start&&scenes[5-step].peer)
+   assert.equal(scenes[reverse?2:3].key,'relation:G31')
+   validatePack({...pack(),data:{scenes}})
+ }
+ const {scenes}=seasonStory(cultureTalk('用30秒讲解春秋对读'),1)
+ assert.equal(scenes[0].origin.at,1)
+ scenes[0].origin.at=0
+ assert.throws(()=>validatePack({...pack(),data:{scenes}}))
+})

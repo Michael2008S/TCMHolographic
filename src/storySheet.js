@@ -1,3 +1,5 @@
+import {seasonCode} from './passageAnchor.js'
+import {publicAtlas as atlasBase} from './shareLink.js'
 import {citationFor} from './lessonSources.js'
 import {catalogHint,shotMinimum} from './packCatalog.js'
 import {shotKey} from './shotOptions.js'
@@ -55,7 +57,7 @@ export function storySheet(value,language='zh-CN',reader=false){
    return `<article${reader?' id="shot-'+(i+1)+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
      <p>${lines(copy)}</p><p class="limit">${escape(copy.note)}</p>
      ${lang==='zh-CN'?'':`<blockquote lang="zh-CN"><b>原文 · ${escape(original.title)}</b><p>${lines(original)}</p>${escape(original.note)}</blockquote>`}
-     ${quote}
+     ${quote}${scene.origin?anchor(atlasBase+seasonCode(scene.origin),say('所选段落与来路','Original passage and entry')):''}
      ${scene.note?`<aside>${say('作者补充','Author note')} · ${escape(scene.note)}</aside>`:''}
      <ul>${refs}</ul>${links}</article>`
  }).join('')

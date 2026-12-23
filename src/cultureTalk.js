@@ -91,7 +91,7 @@ export function seasonStory(plan,first=0){
    if(p?.section!=='opening'||!Number.isInteger(seconds)||seconds<4||seconds>20)return
    const line=passageRows(p,plan.lang)[p.at]
    if(line.quote!==quote)return
-   scenes.push({key:'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,seconds})
+   scenes.push({key:'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,origin:{...p},seconds})
  }
  if(first)scenes.reverse()
  const w=(cn,en)=>word(cn,en,plan.lang)

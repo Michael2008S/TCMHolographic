@@ -1,3 +1,6 @@
+import {bridgeSequence} from './lessonOrigin.js'
+import {seasonCode} from './passageAnchor.js'
+import {publicAtlas} from './shareLink.js'
 import {markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
@@ -68,7 +71,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
  })
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial,context){
    const reading=context?.topic??(!context?topic?.():undefined)
-   const sequence=context?.sequence??(context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial))
+   const sequence=context?.wrist?bridgeSequence(context.wrist,sequenceLanguage):context?.sequence??(context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial))
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
@@ -220,6 +223,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      label.textContent=r?'「'+r.quote+'」 · '+r.ref:say('选择原文与白话','Choose a passage')
      box.append(label)
      options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote])],s.citation||'',id=>{
+       delete s.origin
        if(id)s.citation=id
        else delete s.citation
        delete s.paraphrase
@@ -238,6 +242,12 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        const gloss=document.createElement('p')
        gloss.textContent=say('内置白话 · ','Atlas reading · ')+lessonSources(activeLanguage()).find(v=>v.id===s.citation).plain
        editable(plain,text=>{if(text)s.paraphrase=text;else delete s.paraphrase})
+       if(s.origin){
+         const back=link.cloneNode()
+         back.href=publicAtlas+seasonCode(s.origin)
+         back.textContent=say('回到所选段落与节气入口 ↗','Return to the selected passage and term ↗')
+         box.append(back)
+       }
        box.append(link,gloss,plain)
        button(box,say('恢复内置白话','Reset reading'),'reset-reading',()=>{delete s.paraphrase;draw();hostSource(i).open=true})
      }
@@ -614,7 +624,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    })
    trials($('trialPanel'))
    labels();filter();load()
-   if(context&&!context.phase&&!context.sequence)guarded(()=>generate(context.request?context.request:context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
+   if(context&&!sequence)guarded(()=>generate(context.request?context.request:context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
    try{saved.verify(localStorage)}catch(e){
      message(e.message,true)
      try{offerRecovery()}catch{conflict.hidden=true}
