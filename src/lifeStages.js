@@ -1,3 +1,4 @@
+import {word,timeLang} from './timeWords.js'
 // Curated reading sequence, not an age input or a personal assessment.
 // Subjects without an age-specific mesh always name the missing detail.
 export const stages=[
@@ -63,21 +64,37 @@ export const stages=[
  }
 ]
 
+const english=[
+ ['Infancy','Skull and soft spots','Why are there gaps in an infant’s skull?','Sutures join skull bones. Soft spots between them allow room for growth.','Skull and brain','Brain','Turn from the side to the top. This adult model does not show infant soft spots.','Where are the soft spots?','Between skull bones','Inside the brain','Soft tissue covers these areas. The model cannot show when they close.','Sutures and fontanelles'],
+ ['Childhood','Growth plates','Where do long arm bones grow in length?','Growth plates near the ends shape growing bones. Bone tissue replaces them as the skeleton matures.','Arm bones','Forearm muscles and bones','Trace the bone from shoulder to elbow. Growth plates are absent from this adult outline.','Where are growth plates usually found?','Middle of the shaft','Near the ends','Their location cannot predict a child’s height from this model.','Growth plates'],
+ ['Adolescence','Sleep and the body clock','Why do many teens feel sleepy later?','Melatonin timing and preferred bedtimes often shift later in adolescence. Individual patterns vary.','Eyes and brain','Eyes and eye muscles','Look from the side. Light helps set the body clock. Signals and hormone levels are invisible here.','Can clock time alone tell us if someone is sleepy?','Yes','No','Light and time awake matter too. Age trends describe groups.','Body clock'],
+ ['Early adulthood','Bone renewal','Does bone change after growth stops?','Bone is living tissue. Cells remove old bone and form new bone. In healthy young adults these processes are often in balance.','Hand bones','Hand bones and muscles','Compare the shapes of the palm bones. Microscopic renewal is invisible here.','What happens in bone remodelling?','Removal and formation','Only growth in length','Tissue can change within a stable outline. This image cannot show bone density.','Bone remodelling'],
+ ['Midlife','Focusing','Why might people hold small print farther away?','As the lens becomes less flexible, near focus may become harder. This is called presbyopia.','Eye and socket','Eye shape','Turn to the side. The sclera and iris are shown. The lens and light paths are omitted.','Which part was discussed?','Eye socket','Lens','The lens helps focus. The model cannot assess your eyesight.','Presbyopia'],
+ ['Later life','Joint movement','Why can joints become less flexible?','Cartilage and fluid help cushion joints. Both can change with age. Movement varies between people.','Knee and leg bones','Leg bones and calf muscles','Follow the thigh bone to the knee. This model does not simulate cartilage wear or fluid changes.','Can the gap tell us about cartilage condition?','No','Yes','Reference bones cannot show an individual’s joint condition.','Ageing and joints']
+]
+export function lifeWords(i,lang=timeLang()){
+ const s=stages[i]
+ if(!s)return
+ const t=(v,n)=>word(v,english[i][n],lang)
+ return {...s,stage:t(s.stage,0),topic:t(s.topic,1),question:t(s.question,2),text:t(s.text,3),
+   title:t(s.title,4),other:{...s.other,title:t(s.other.title,5)},prompt:t(s.prompt,6),check:t(s.check,7),
+   choices:s.choices.map((v,j)=>t(v,8+j)),reason:t(s.reason,10),source:[s.source[0].split(' · ')[0]+' · '+t(s.source[0].split(' · ')[1],11),s.source[1]]}
+}
 export function lifePage(){
  return `<section id="lifePage">
-   <h3>身体在一生中怎样变化？</h3>
-   <p>每个阶段选一个问题。所有画面沿用同一成人参考模型，只看位置与外形。无需填写年龄。</p>
-   <div class="lifeChoices">${stages.map((s,i)=>`<button data-life="${i}"><small>0${i+1}</small>
+   <h3>${word('身体在一生中怎样变化？','How does the body change across life?')}</h3>
+   <p>${word('每个阶段选一个问题。所有画面沿用同一成人参考模型，只看位置与外形。无需填写年龄。','Choose a question. All views use the same adult reference for shape and location. No age required.')}</p>
+   <div class="lifeChoices">${stages.map((_,i)=>lifeWords(i)).map((s,i)=>`<button data-life="${i}"><small>0${i+1}</small>
     <span>${s.stage} · ${s.topic}</span><b>${s.question}</b></button>`).join('')}</div>
-   <p class="almanacNote">阶段名称方便浏览。发育与年龄变化有个体差异，不能用来评估自己或家人。</p>
+   <p class="almanacNote">${word('阶段名称方便浏览。发育与年龄变化有个体差异，不能用来评估自己或家人。','Stages are for browsing. Development varies. This cannot assess a person.')}</p>
  </section>`
 }
 
 export function lifeLesson(s,alt){
  return `<p class="lifeText">${s.text}</p>
-   <p class="lifeTask"><strong>对照成人模型</strong>　${s.prompt}</p>
-   <button id="lifeSwap">${alt?'回看':'对照'} · ${alt?s.title:s.other.title}</button>
-   <fieldset class="lifeQuiz"><legend>想一想 · ${s.check}</legend>
+   <p class="lifeTask"><strong>${word('对照成人模型','Adult reference')}</strong>　${s.prompt}</p>
+   <button id="lifeSwap">${alt?word('回看','Return'):word('对照','Compare')} · ${alt?s.title:s.other.title}</button>
+   <fieldset class="lifeQuiz"><legend>${word('想一想','Think about it')} · ${s.check}</legend>
     ${s.choices.map((c,j)=>`<button data-answer-life="${j}" aria-pressed="false">${c}</button>`).join('')}
     <p aria-live="polite" role="status"></p>
    </fieldset>`
@@ -88,7 +105,7 @@ export function bindLifeQuiz(panel,s,selected){
  function choose(index){
    const right=index===s.answer
    for(const [i,option] of buttons.entries())option.setAttribute('aria-pressed',String(i===index))
-   output.textContent=(right?'答对了。':'再想一想。')+s.reason
+   output.textContent=(right?word('答对了。','Correct. '):word('再想一想。','Try again. '))+s.reason
  }
  for(const [i,b] of buttons.entries())b.onclick=()=>choose(i)
  if(buttons[selected])choose(selected)

@@ -133,3 +133,13 @@ test('任意两季双向三站保留起读季、伙伴、节气和词位',()=>{
  }
  assert.throws(()=>makeSeason(1,'opening',0,0,null,undefined,1))
 })
+
+import {lifeWords,stages} from '../src/lifeStages.js'
+test('人生阶段三语问题、对照、答案及来源一一对应',()=>{
+ for(const [i,s] of stages.entries())for(const lang of langs){
+   const v=lifeWords(i,lang)
+   assert.equal(v.source[1],s.source[1]);assert.equal(v.answer,s.answer)
+   assert.deepEqual(v.other.ids,s.other.ids)
+   if(lang==='en')assert.doesNotMatch([v.stage,v.topic,v.question,v.text,v.prompt,v.reason,v.title,v.other.title,...v.choices,v.source[0]].join(''),/[一-龥]|undefined/)
+ }
+})

@@ -1,5 +1,6 @@
 import {themePage,themes} from './themes.js'
 import {createAlmanac,solarPage,seasonPage} from './almanac.js'
+import {word} from './timeWords.js'
 import {lifePage} from './lifeStages.js'
 import {trailPage,updateTrail} from './trail.js'
 import {clockPage,clockView} from './hours.js'
@@ -18,7 +19,7 @@ export function journeys({flight,creator,packs,dialog,go,openAnatomy,showPoint,o
    if(key==='flight'){$('dialog').close();flight();return}
    if(key==='inside'){$('dialog').close();inside();return}
    if(key==='land'){$('dialog').close();mountain.open();return}
-   const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${title}</button>`).join('')
+   const menu=Object.entries(tabs).map(([id,title])=>`<button data-journey="${id}" aria-pressed="${id===key}">${id==='life'?word(title,'Life stages'):title}</button>`).join('')
    let html=''
    if(key==='classic')html=readingList()
    if(key==='collection')html=themePage()

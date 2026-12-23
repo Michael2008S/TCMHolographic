@@ -5,7 +5,7 @@ import {structureNames} from './atlasNames.js'
 import {word as w,timeLang} from './timeWords.js'
 import {culturePanel,bindCulture,termWords,seasonWords,localTermDate} from './seasonCulture.js'
 import {calendarSource,currentTerm,positionSource,seasons,terms} from './solarTerms.js'
-import {stages,lifeLesson,bindLifeQuiz} from './lifeStages.js'
+import {stages,lifeWords,lifeLesson,bindLifeQuiz} from './lifeStages.js'
 import {tours} from './seasonTours.js'
 import {flora} from './flora.js'
 import {scenery} from './seasonArt.js'
@@ -80,7 +80,7 @@ export function createAlmanac({openAnatomy,show}){
      openAnatomy([...scene.ids])
      current={headline:$('headline').textContent,eyebrow:$('eyebrow').textContent}
    }
-   const lang=topic==='life'?'zh-CN':timeLang()
+   const lang=timeLang()
    const say=(cn,en)=>w(cn,en,lang)
    $('headline').textContent=scene.title
    $('eyebrow').textContent=eyebrow
@@ -166,19 +166,20 @@ export function createAlmanac({openAnatomy,show}){
    for(const b of panel.querySelectorAll('[data-solar]'))b.onclick=()=>term(+b.dataset.solar,stop,peer)
  }
  function life(i,alt=false,selected){
-   const s=stages[i]
+   const s=lifeWords(i)
    if(!s)return
    const [label,url]=s.source
    present({
      topic:'life',navigation:'阶段',step:delta=>life((i+delta+stages.length)%stages.length),
      scene:{...(alt?s.other:s),prompt:s.question},
-     eyebrow:s.stage+' · 成人模型参照',
+     eyebrow:s.stage+w(' · 成人模型参照',' · Adult reference'),
      title:s.stage+' · '+s.topic,
-     caption:`人生阶段 ${i+1} / ${stages.length}　科普待审`,
+     caption:`${w('人生阶段','Life stages')} ${i+1} / ${stages.length}　${w('科普待审','Pending review')}`,
      extra:lifeLesson(s,alt),
-     references:`<p>${link(url,label)}</p><p>阶段根据阅读主题划分，不是个人的发育或健康评估。不同年龄共用同一成人参考模型，未按年龄变形。</p>`
+     references:`<p>${link(url,label)}</p><p>${w('阶段根据阅读主题划分，不是个人的发育或健康评估。不同年龄共用同一成人参考模型，未按年龄变形。','Stages group topics for reading only. The same adult model is used at every age. It cannot assess an individual.')}</p>`
    })
    position={kind:'life',index:i,step:+alt}
+   refresh=()=>life(i,alt,Number(panel.querySelector('[data-answer-life][aria-pressed=true]')?.dataset.answerLife))
    bindLifeQuiz(panel,s,selected)
    $('lifeSwap').onclick=e=>{
      const choice=panel.querySelector('[data-answer-life][aria-pressed=true]')?.dataset.answerLife
