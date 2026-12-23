@@ -8,9 +8,9 @@ import {sceneWords} from '../src/sceneLanguages.js'
 import {displayShot,storyboard} from '../src/storyboard.js'
 import {traditionalText} from '../src/chineseScript.js'
 
-test('26 个动作的连写、间隔号、空格和三语标题均匹配普通与单看镜头',()=>{
+test('30 个动作的连写、间隔号、空格和三语标题均匹配普通与单看镜头',()=>{
  const list=frameShots.filter(s=>frameShot(s).study)
- assert.equal(list.length,26)
+ assert.equal(list.length,30)
  for(const s of list){
    const label=frameShot(s).label
    for(const name of [label,traditionalText(label),displayShot(s,'en').title]){

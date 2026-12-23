@@ -50,7 +50,7 @@ function englishFrame({frame,study,focus,solo}){
    const open=valvePhase(rhythm(frame.time).cardiac)[valveSpecs[part.label].side]
    return {title,lines:[phase+'. The '+name.toLowerCase()+' is '+(open?'open':'closed')+' in this frame.',studyText(frame.tip,'en')+'. Compare the neighboring frames.'],note:'Illustration only. No pressure, sealing or flow simulation.'}
  }
- const second=part.lobe?'Compare the same lobe in the other frame. The lobe and branches use different models.':frame.id==='inhale'?'Compare the chest expansion and diaphragm position with the end of exhalation.':'Use this as a reference and compare with the end of inhalation.'
+ const second=part.id==='ribs'?'Compare the same rib at both ends of the cycle. It moves with the thorax. This cannot measure individual rib motion.':part.lobe?'Compare the same lobe in the other frame. The lobe and branches use different models.':frame.id==='inhale'?'Compare the chest expansion and diaphragm position with the end of exhalation.':'Use this as a reference and compare with the end of inhalation.'
  return {title,lines:[name+'. View held at the '+phase.toLowerCase()+'.',second],note:'Illustrative motion. Alignment pending review.'}
 }
 function englishChain(course){

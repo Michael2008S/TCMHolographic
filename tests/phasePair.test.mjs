@@ -9,7 +9,7 @@ import {storyboard} from '../src/storyboard.js'
 import {traditionalText} from '../src/chineseScript.js'
 import {resultLabel} from '../src/atlasNames.js'
 
-test('按提问顺序完成同一结构的 76 种双相对照，常规和单看分别往返',()=>{
+test('按提问顺序完成同一结构的 84 种双相对照，常规和单看分别往返',()=>{
  let count=0
  for(const shots of [frameShots,soloFrames])for(const start of shots)for(const end of shots){
    const a=frameShot(start),b=frameShot(end)
@@ -30,7 +30,7 @@ test('按提问顺序完成同一结构的 76 种双相对照，常规和单看�
      assert.deepEqual(creatorChoices(raw).map(x=>x.step.id),ids)
    }
  }
- assert.equal(count,76)
+ assert.equal(count,84)
 })
 test('模糊对照保留候选与时长，禁止混用两侧、器官、阶段或越界表达',()=>{
  const q='用45秒讲解左肺的呼气末与吸气末'

@@ -152,3 +152,13 @@ test('原文编排双侧四镜可作为作品保存和回放',()=>{
  }
  assert.equal(wristStory('讲解腕后两线再删掉原稿','zh-CN'),undefined)
 })
+
+import {breathPair} from '../src/creatorClip.js'
+test('呼吸定格从当前端点新建，保留同部件与单看选择，胸椎不补动作',()=>{
+ for(const part of ['cage/L/9','cage/L/23','cage/L/31','pulmonary/L/19','pulmonary/L/25'])for(const solo of [0,1])for(const phase of ['inhale','exhale']){
+   const p=breathPair('#scene/1/study/'+part+'/'+solo+'~hold.'+phase)
+   const root=part.replace('/L/','.')
+   assert.deepEqual(p.map(s=>s.id),[phase,phase==='inhale'?'exhale':'inhale'].map(q=>root+'.'+q+(solo?'.solo':'')))
+ }
+ assert(!breathPair('#scene/1/study/cage/L/32/1~hold.inhale'))
+})

@@ -11,7 +11,7 @@ import {sceneWords} from './sceneLanguages.js'
 import {catalogHint} from './packCatalog.js'
 import {trialPanel} from './trialPanel.js'
 import {creatorSequence} from './pathSequence.js'
-import {creatorChoice} from './creatorClip.js'
+import {creatorChoice,breathPair} from './creatorClip.js'
 import {activeLanguage} from './studyLanguages.js'
 import {draftHistory} from './draftHistory.js'
 import {storyboard,displayShot} from './storyboard.js'
@@ -261,6 +261,20 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        if(!start)alignOrigin(draft,fresh().source,false,lastOrder)
        load()
        message(say('已加入镜头。草稿仍需手动保存。','Added. Save the draft to keep it on this device.'))
+     }
+     const pair=breathPair(hash)
+     if(pair){
+       const box=$('workCapture')
+       const preview=document.createElement('details'),label=document.createElement('summary')
+       label.textContent=say('对照呼吸两端 · 从本幅开始','Compare both phases · current first')
+       preview.append(label);box.append(preview)
+       const shots=document.createElement('div')
+       preview.append(shots);renderShots(shots,pair)
+       button(preview,say('确认以两幅新建','Start with both phases'),'breath-pair',guarded(()=>{
+         const next={...fresh(),title:workName(pair[0]),data:{scenes:pair.map(fromStep)}}
+         validatePack(next);draft=next;load()
+         message(say('两幅已带入，保留部件与单看状态。','Both phases added with view mode preserved.'))
+       }))
      }
      $('workStart').onclick=()=>apply(true)
      $('workAppend').onclick=()=>apply(false)

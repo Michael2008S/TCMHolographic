@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {candidates} from '../tools/field-candidates.mjs'
 import {studyView} from '../src/studyViews.js'
 import {creatorChoice} from '../src/creatorClip.js'
-test('267 个待补定格和 315 个位置与验收表共用原图、单项对照和部件来源',()=>{
+test('259 个待补定格和 315 个位置与验收表共用原图、单项对照和部件来源',()=>{
  let n=0
  for(const item of [...candidates.motion,...candidates.model]){
    const view=studyView(item.hash)
@@ -21,7 +21,7 @@ test('267 个待补定格和 315 个位置与验收表共用原图、单项对�
    }
    n++
  }
- assert.equal(n,582)
+ assert.equal(n,574)
 })
 test('单看对侧保留原模式，非法组合、家族视图和非目录内容不得进入',()=>{
  const hash='#scene/1/study/wrist/R/0/1'

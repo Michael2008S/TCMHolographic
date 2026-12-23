@@ -1,6 +1,6 @@
 import {channelFor} from './channelLessons.js'
 import {studyPieces} from './detailAtlas.js'
-import {frameShot} from './frameShots.js'
+import {frameShot,ribFocus} from './frameShots.js'
 import {parseScene,publicAtlas,shareBase} from './shareLink.js'
 import {publicPart,topicKey} from './publicScene.js'
 import {relationFor} from './relationShots.js'
@@ -139,7 +139,8 @@ export function shareTarget(hash,policy=receiverPolicy()){
  // right wrist just to keep the bones. Drop that layer and say so instead.
  const wrist=hands&&(step.side==='R'?'shot/fork/LU/R/'+Math.round(scene.t*1000):'show/lung-two-fingers/2/'+Math.round(scene.t*1000)+'/hands')
  const peerFrame=motion?.study==='pulmonary'&&motion.focus===19
- const v40=peerFrame||motion?.solo?v38+'~hold.'+motion.frame.id:chain&&step.side?graph:point||wrist
+ const rib=motion?.study==='cage'&&ribFocus.includes(motion.focus)
+ const v40=rib||peerFrame||motion?.solo?v38+'~hold.'+motion.frame.id:chain&&step.side?graph:point||wrist
  const withoutFrame=!!((scene.frame||motion)&&(policy.compat||policy.v38))
  const alternate=policy.v40?v40:policy.compat?backup:policy.v38?v38||wrist:null
  const target=alternate?prefix+alternate:withoutFrame?hash.split('~')[0]:hash
@@ -147,7 +148,7 @@ export function shareTarget(hash,policy=receiverPolicy()){
  const dest=reduced?parseScene(target):scene
  if(!dest)throw Error('没有可用的接收画面。')
  const detail=scene.kind==='study'?{study:scene.id,focus:scene.focus}:scene.kind==='shot'?detailFor(scene.steps[0]):null
- const minimum=peerFrame?'4.20':point||chain&&step.side?'4.2':v40?'4.1':chain||foot?'4.0':motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
+ const minimum=rib?'4.26':peerFrame?'4.20':point||chain&&step.side?'4.2':v40?'4.1':chain||foot?'4.0':motion?'3.9':scene.frame?'3.8.1':scene.symbol==='qi'||scene.family||detail?.study==='wrist'&&detail.focus>=54||detail?.study==='pulmonary'&&detail.focus>=22?'3.8':'3.6'
  let caption=backup||scene.frame?'完整场景 · 需要 '+minimum+' 或更新版':'打开公开场景'
  if(reduced){
    if(point)caption='仅打开'+dest.label+' · 省略归属讲解和进度'

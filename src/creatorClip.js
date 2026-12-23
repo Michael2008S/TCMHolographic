@@ -77,3 +77,12 @@ export function creatorChoice(hash,lang=activeLanguage(),useHands){
  return {clip:withHandBones(clip,keep),structureOnly,notice:translate(notes.join(en?' ':'')),
    action:translate(structureOnly?(en?'Edit structure only':'仅用结构创作'):(en?'Use this shot':'用原镜头创作'))}
 }
+
+// Start with the requested phase and require an independently registered
+// shot for the opposite phase, preserving isolation and the component.
+export function breathPair(hash){
+ const scene=parseScene(hash)
+ if(scene?.kind!=='study'||!['cage','pulmonary'].includes(scene.id)||!['inhale','exhale'].includes(scene.frame))return
+ const first=checked(scene),other=checked({...scene,frame:scene.frame==='inhale'?'exhale':'inhale'})
+ if(first&&other)return [first,other].map(s=>({...s,seconds:10}))
+}

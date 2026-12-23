@@ -8,6 +8,7 @@ function introduced({kind,id,side,hands}){
  if(kind==='belongs'||kind==='chain'&&side)return '4.2'
  if(kind==='fork'&&hands)return '4.1'
  if(kind==='chain'||/^(detail|solo)$/.test(kind)&&id.startsWith('ankle.'))return '4.0'
+ if(kind==='frame'&&/^cage\.(9|23)\./.test(id))return '4.26'
  if(kind==='frame'&&id.startsWith('pulmonary.19.'))return '4.20'
  if(kind==='frame')return id.endsWith('.solo')?'4.1':'3.9'
  if(kind==='detail'||kind==='solo'){

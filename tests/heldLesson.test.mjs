@@ -50,8 +50,8 @@ test('从任意登记定格开讲，先读这一帧，再比较另一帧；没�
      for(const d of [20,25,60,121,180])check(lecturePlan('用'+d+'秒讲解这一帧',state),d)
    }
  }
- assert.equal(holds,52)
- assert.equal(other,267)
+ assert.equal(holds,60)
+ assert.equal(other,259)
 })
 test('气机四向以选中方向为首镜，演示中不读取随机时刻，无效和个人指令不触发',()=>{
  for(const f of frameGroups.qi){

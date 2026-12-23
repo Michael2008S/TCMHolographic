@@ -8,8 +8,8 @@ import {creatorChoice} from '../src/creatorClip.js'
 import {studies} from '../src/detailAtlas.js'
 import {frameFor} from '../src/teachingFrames.js'
 
-test('只重放目录中的 267 个缺少专用讲解的定格和 315 个模型位置',()=>{
- for(const [kind,n] of [['motion',267],['model',315]]){
+test('只重放目录中的 259 个缺少专用讲解的定格和 315 个模型位置',()=>{
+ for(const [kind,n] of [['motion',259],['model',315]]){
    const list=candidates[kind]
    assert.equal(list.length,n)
    assert.equal(new Set(list.map(item=>item.hash)).size,n)
@@ -25,7 +25,7 @@ test('只重放目录中的 267 个缺少专用讲解的定格和 315 个模型�
    }
  }
 })
-test('1051 个复查入口只改变一个条件，保留部件、原始来源与对应复核目录',()=>{
+test('1035 个复查入口只改变一个条件，保留部件、原始来源与对应复核目录',()=>{
  let total=0
  for(const [kind,list] of Object.entries(candidates))for(const item of list){
    const {comparisons,reviews}=item
@@ -52,7 +52,7 @@ test('1051 个复查入口只改变一个条件，保留部件、原始来源与
      }
    }
  }
- assert.equal(total,1051)
+ assert.equal(total,1035)
 })
 test('单次和重复反馈分开统计，实机未测、遇阻或掉帧不建议扩充',()=>{
  const data=sheet('v','h')

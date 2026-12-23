@@ -53,7 +53,7 @@ export function motionTerms(text){
 // arbitrary prose. A wrong pairing cannot turn into a generic organ tour.
 export function motionChoice(text,total,lang,requested=false){
  const key=keyOf(text)
- const m=/^(单看)?(心脏?|瓣膜|心脏瓣膜|心瓣膜|[左右]?肺(?:部|叶|[上中下]叶)?|心肺膈肌|膈肌|二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣)?的?(充盈期?|射血期?|等容期?|[呼吸]气(?:末期?|结束时)?)(单看)?$/.exec(key)
+ const m=/^(单看)?(心脏?|瓣膜|心脏瓣膜|心瓣膜|[左右]?肺(?:部|叶|[上中下]叶)?|[左右]第6肋|心肺膈肌|膈肌|二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣)?的?(充盈期?|射血期?|等容期?|[呼吸]气(?:末期?|结束时)?)(单看)?$/.exec(key)
  if(!m)return
  const [,front,part,phase,last]=m
  if(!part&&(!requested||!/末|射血|充盈|等容/.test(phase)))return
@@ -77,7 +77,7 @@ export function motionChoice(text,total,lang,requested=false){
 // Two different phases must be registered on the very same part and
 // visibility mode. Candidate text is reconstructed from the catalogue.
 const phaseWord='('+Object.values(phases).flat().sort((a,b)=>b.length-a.length).join('|')+')'
-const pairWords=new RegExp('^(单看)?(心脏?瓣膜|瓣膜|[左右]?肺(?:部|叶|[上中下]叶)?|心肺膈肌|膈肌|二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣)的?'+phaseWord+'(?:和|与|跟|及|对照|对比|到)(?:(?:单看)?\\2的?)?'+phaseWord+'(?:有什么变化|有什么区别|有什么不同|有何不同|有何区别|的区别|的对照|怎么变化|对照|对比)?$')
+const pairWords=new RegExp('^(单看)?(心脏?瓣膜|瓣膜|[左右]?肺(?:部|叶|[上中下]叶)?|[左右]第6肋|心肺膈肌|膈肌|二尖瓣|三尖瓣|主动脉瓣|肺动脉瓣)的?'+phaseWord+'(?:和|与|跟|及|对照|对比|到)(?:(?:单看)?\\2的?)?'+phaseWord+'(?:有什么变化|有什么区别|有什么不同|有何不同|有何区别|的区别|的对照|怎么变化|对照|对比)?$')
 export function phasePair(text,total,lang='zh-CN'){
  if(typeof text!=='string'||text.length>120||/[<>\x00-\x1f]/.test(text)||blockedDemo(text))return
  const raw=simplifiedCommand(normalize(text)).replace(/^(?:请)?(?:比较|对比|对照)(?:一下)?/,'')
@@ -92,7 +92,7 @@ export function phasePair(text,total,lang='zh-CN'){
    const entry=frameShot(step)
    if(!entry.study||entry.frame.id!==first||first===last)continue
    const name=entry.label.split(' · ')[0]
-   if(part!==name&&!(/^[左右]?肺[部叶]?$/.test(part)&&entry.study==='pulmonary'&&name!=='心肺膈肌'&&(!/^[左右]/.test(part)||part[0]===name[0]))&&
+   if(part!==keyOf(name)&&!(/^[左右]?肺[部叶]?$/.test(part)&&entry.study==='pulmonary'&&name!=='心肺膈肌'&&(!/^[左右]/.test(part)||part[0]===name[0]))&&
       !(/^(?:心脏?瓣膜|瓣膜)$/.test(part)&&entry.study==='cardiac'))continue
    const peer=phaseStep(entry.study+'.'+entry.focus,last,!!only)
    const other=frameShot(peer)

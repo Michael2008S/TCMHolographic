@@ -26,6 +26,7 @@ function register(frame,study,focus){
  }else{
    first='观察'+name+'，画面定格在'+frame.label+'。'
    second=frame.id==='inhale'?'与呼气末对照，注意胸廓的扩张和膈肌的下降。':'以这一帧作参照，切到吸气末再比较外形。'
+   if(part.id==='ribs')second='对照同一根肋骨在呼吸两端的位置。模型随胸廓整体转动，不能量取单根肋骨的活动度。'
    if(part.lobe)second='与另一端的同名肺叶比较轮廓。分叶外形与分支来自不同模型。'
    note='呼吸幅度为演示设定 · 空间配准待复核'
  }
@@ -36,6 +37,10 @@ for(const [i,p] of studyPieces('cardiac').entries())if(Object.hasOwn(valveSpecs,
 for(const study of ['cage','pulmonary'])for(const [i,p] of studyPieces(study).entries()){
  if(p.lobe||p.id==='diaphragm')for(const f of frameGroups.air)register(f,study,i)
 }
+// These two ribs use the existing chest-wall pivot. Their phase is a
+// reference for the chest motion, never a measurement of joint excursion.
+export const ribFocus=[9,23]
+for(const i of ribFocus)for(const f of frameGroups.air)register(f,'cage',i)
 export const frameShots=[...catalogue.keys()].map(shot)
 // A single-part phase is a separate, allow-listed shot. Keep the original
 // list intact for scripts which compare ordinary views and count phases.

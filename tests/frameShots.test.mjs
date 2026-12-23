@@ -9,7 +9,7 @@ import {receiverPolicy,shareTarget} from '../src/shareTarget.js'
 import {frameFor} from '../src/teachingFrames.js'
 
 test('逐一还原方向、瓣膜与呼吸讲解，接收范围与分镜对应',()=>{
- assert.equal(frameShots.length,30)
+ assert.equal(frameShots.length,34)
  for(const s of frameShots){
    const info=frameShot(s)
    const {hash}=describeShare({kind:'projection',plan:{steps:[s],index:0,t:.5}})
@@ -36,8 +36,8 @@ test('方向图例独立讲解，瓣膜与肺叶可接原位观察，时长受�
  for(const q of ['我胸痛','气机升降出入怎么治','左肺中叶的呼吸','气机图例<script>','二尖瓣用药'])assert.deepEqual(lecturePlan('用一分钟讲解'+q),[])
 })
 
-test('26 个单看定格只允许已验证部件，兼容 4.0 保留单看和阶段，3.8 保留单看',()=>{
- assert.equal(soloFrames.length,26)
+test('30 个单看定格只允许已验证部件，兼容 4.0 保留单看和阶段，3.8 保留单看',()=>{
+ assert.equal(soloFrames.length,30)
  for(const s of soloFrames){
    const info=frameShot(s)
    assert(info.solo&&info.study)
@@ -45,7 +45,7 @@ test('26 个单看定格只允许已验证部件，兼容 4.0 保留单看和阶
    const get=choice=>shareTarget(hash,receiverPolicy('',choice))
    assert.equal(parseScene(hash).steps[0].id,s.id)
    assert.equal(shotEvidence(s)[0].url,info.frame.source.url)
-   assert.equal(get('exact').minimum,info.study==='pulmonary'&&info.focus===19?'4.20':'4.1')
+   assert.equal(get('exact').minimum,info.study==='cage'&&[9,23].includes(info.focus)?'4.26':info.study==='pulmonary'&&info.focus===19?'4.20':'4.1')
    for(const choice of ['v40','v38']){
      const out=get(choice)
      const view=parseScene(new URL(out.url).hash)

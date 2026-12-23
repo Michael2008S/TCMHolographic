@@ -8,19 +8,19 @@ import {publicReceiver,recommendedChoice,receiverPolicy,shareTarget} from '../sr
 
 test('离线公开站记录与同版站点分别覆盖所有目录镜头',()=>{
  const old=publicReceiver(links.publicAtlas,'4.0.0')
- const same=publicReceiver(links.publicAtlas+'?v=123#scene/1/home','4.20.0-preview.1')
+ const same=publicReceiver(links.publicAtlas+'?v=123#scene/1/home','4.26.0-preview.1')
  let reduced=0
  for(const {hash} of catalogRows(shots,links)){
    const full=shareTarget(hash)
    assert.equal(recommendedChoice([full],same),'exact')
-   assert.equal(recommendedChoice([full],publicReceiver('file:///atlas.html')),'exact')
+   assert.equal(recommendedChoice([full],publicReceiver('file:///atlas.html')),full.minimum==='4.26'?'v40':'exact')
    const choice=recommendedChoice([full],old)
    const sent=shareTarget(hash,receiverPolicy('',choice))
    assert.equal(sent.original,hash)
    assert.equal(sent.reduced,full.hasV40)
    if(sent.reduced)reduced++
  }
- assert.equal(reduced,1088)
+ assert.equal(reduced,1096)
 })
 test('未知接收版本不虚构降级，混合卡片照顾最高要求，手选保留原件',()=>{
  const targets=['route/LU/LU7/R','shot/belongs/G78/R/500'].map(k=>shareTarget('#scene/1/'+k))
