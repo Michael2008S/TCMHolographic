@@ -1,3 +1,4 @@
+import {publicDestination} from './receiverPolicy.js'
 import {publicAtlas} from './shareLink.js'
 import {wristHash,parseWrist,wristTarget,wristHint} from './wristLink.js'
 import {stopCode,parseStop} from './courseStop.js'
@@ -78,6 +79,16 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
    return png
  }
  const send=url=>[false,true].map(copy=>'<button '+(copy?'data-copy ':'')+'data-send="'+safe(url)+'" data-done="'+w('再来一次','Again')+'" data-fallback="'+w('请手动复制链接','Copy link manually')+'">'+(copy?w('复制链接','Copy link'):w('系统分享','Share'))+'</button>').join('')
+ const minimum=hash=>!wrist?'4.18.1+':parseWrist(hash).companion==null?'4.15+':'4.24.1+'
+ const site=publicDestination(globalThis.location?.href,globalThis.document?.querySelector?.('meta[name="guanluo-version"]')?.content).receiver
+ const fallbackStep=hash=>{
+   const item=parseWrist(hash)
+   if(item?.companion==null)return ''
+   const url=wristTarget(item,'single')
+   const older=site?.major===4&&site.minor>=15&&(site.minor<24||site.minor===24&&site.patch<1)
+   return '<div>'+link(url,(older?w('推荐 · ','Recommended · '):'')+w('4.15+ 仅本幅，同侧，省略对照','4.15+ Same side, one step only'))+
+     '<div role="img" aria-label="QR" style="width:148px;max-width:100%;aspect-ratio:1;background:center/contain no-repeat url('+raster(url)+')"></div>'+send(url)+'</div>'
+ }
  const pages=order.map(n=>{
    const s=lesson.steps[n]
    const page=wrist?wristHash({...wrist,step:n,companion:n===wrist.step?wrist.companion:n===wrist.companion?wrist.step:undefined}):stopCode(heart.id,n,order.find(i=>i!==n))
@@ -88,8 +99,8 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
     '<small>'+caption+'</small><p>'+safe(s.text)+'</p><p>'+safe(s.cue)+'</p>'+
     (s.arrows||[]).map(a=>'<p>'+safe(a)+'</p>').join('')+s.sources.map(a=>link(a.url,a.label)).join(' · ')+
     '<p>'+link(publicAtlas+page,w('从本页打开','Start here'))+'</p><samp style="overflow-wrap:anywhere;user-select:all">'+safe(page)+'</samp>'+
-    '<details><summary>'+w('分享这一页','Share this page')+'</summary>'+w('从本幅开始，按图谱目录重建。','Reopens at this view in the atlas.')+(wrist?page.startsWith('#scene/1/wrist/2/')?' 4.24.1+':' 4.15+':' 4.18.1+')+
-    '<div role="img" aria-label="QR" style="width:min(100%,230px);aspect-ratio:1;background:center/contain no-repeat url('+raster(publicAtlas+page)+')"></div>'+send(publicAtlas+page)+'</details></article>'
+    '<details><summary>'+w('分享这一页','Share this page')+'</summary>'+w('从本幅开始，按图谱目录重建。','Reopens at this view in the atlas.')+' '+minimum(page)+
+    '<div role="img" aria-label="QR" style="width:min(100%,230px);aspect-ratio:1;background:center/contain no-repeat url('+raster(publicAtlas+page)+')"></div>'+send(publicAtlas+page)+fallbackStep(page)+'</details></article>'
  }).join('')
  const notes=wrist?'<blockquote>'+safe(lesson.steps.find(s=>s.quote).quote)+'</blockquote>'+
    wristGlosses(lang).map(g=>'<section><h3>'+safe(g.term)+' · '+safe(g.question)+'</h3><p>'+safe(g.note)+' '+safe(g.view)+'</p>'+link(g.source.url,g.source.label)+'</section>').join(''):''
@@ -114,7 +125,7 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
  <nav hidden><button>${w('上幅','Prev')}</button><button data-start="${play}" data-pause="${w('暂停','Pause')}">${play}</button><button>${w('下幅','Next')}</button><button>${w('展开全部','Show all')}</button> ${w('读本页码','Page')} <output aria-live="polite"></output></nav>
  <main>${pages}</main><p>${safe(lesson.limit)}</p>${notes}
  <p>${w('文字、图示及翻译待复核。离线直接读，联网核对出处。公开站可能尚未升级，可复制编号到新版分享面板。','Editorial readings, diagrams and translations await review. Read offline. Sources require a connection. If the public site is older, paste this code in Share in an updated atlas.')}</p>
- <p>${w('分享整份读本 · 保留起读处','Complete reader · Original start')}</p><code>${safe(code)}</code><p>${w("链接重建原顺序。离线请发送此文件。","Link restores the original order. Send this file for offline reading.")}</p>${send(publicAtlas+code)}<footer>${jump(publicAtlas+code,wrist?'4.15+':'4.18.1+')}${jump(legacy,fallback)}</footer>
+ <p>${w('分享整份读本 · 保留起读处','Complete reader · Original start')}</p><code>${safe(code)}</code><p>${w("链接重建原顺序。离线请发送此文件。","Link restores the original order. Send this file for offline reading.")}</p><p>${minimum(code)}</p>${send(publicAtlas+code)}${fallbackStep(code)}<footer>${jump(publicAtlas+code,minimum(code))}${jump(legacy,fallback)}</footer>
  <script>(${reader.toString()})()</script></body></html>`
 }
 export function saveBook(code,lang){
