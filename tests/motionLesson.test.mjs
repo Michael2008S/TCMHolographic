@@ -54,3 +54,21 @@ test('每千分之一步核对相位，跨周期时继续前进，起止处完�
    for(const p of [-.1,NaN,Infinity,null,'1',last+1])assert.throws(()=>lessonPose(lesson,p))
  }
 })
+
+import {motionWindow} from '../src/motionLesson.js'
+test('三门课的每段五帧均与既有动画时钟、双端出处和暂停一致',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const id of motionKeys){
+   const lesson=motionLesson(id,lang)
+   for(let i=0;i<lesson.steps.length-1;i++){
+     const {a,b,frames}=motionWindow(lesson,i+.25)
+     assert(a.sources[0].url&&b.sources[0].url)
+     assert.deepEqual(frames.map(v=>v.at),[i,i+.25,i+.5,i+.75,i+1])
+     assert(frames[1].selected)
+     for(const v of frames){
+       const actual=lessonPose(lesson,v.at)
+       assert.equal(v.label,actual.label)
+       assert(actual.paused)
+     }
+   }
+ }
+})

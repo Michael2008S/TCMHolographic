@@ -6,7 +6,7 @@ import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
 import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
-import {lessonPose} from './motionLesson.js'
+import {lessonPose,phaseStudy} from './motionLesson.js'
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
@@ -92,6 +92,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
      const i=clock?clock.index:position
      const s=steps[i]
      look(i,position!==i)
+     study?.(position)
      if(step!==i){
        if(!motion||step<0)display(s)
        step=i
@@ -169,7 +170,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
    <div class="lessonTop"><small>${t('观络 · 课程试读','Guanluo · Trial lesson')}</small>${control('courseExit',t('回到原图','Return'))}</div>
    <section id="coursePage">${received&&motion?'<small id="stopReceived">'+(companion==null?t('旧编号 · 按本幅默认问题对照','Legacy code · Default comparison'):t('收到的定格与对照 · 不自动保存','Shared comparison · Not saved'))+'</small>':received?'<small id="wristReceived">'+t('收到的腕后文化卡 · 不自动保存','Shared wrist card · No automatic save')+'</small>':''}<h2 id="courseTitle"></h2><h3 id="coursePart"></h3>
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
-   <p id="courseText"></p><details id="courseLook"></details><details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}${control('coursePin',t('另存到多处收藏','Pin separately'))}</div>
+   <p id="courseText"></p><details id="courseLook"></details>${motion?'<details id="phaseStudy"></details>':''}<details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}${control('coursePin',t('另存到多处收藏','Pin separately'))}</div>
    <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
    <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
@@ -177,6 +178,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
    <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
    </div></article>`
    document.body.append(room)
+   const study=motion?phaseStudy($('phaseStudy'),lesson,jump):null
+   if(study)$('phaseStudy').ontoggle=()=>{if($('phaseStudy').open){pause();study(position)}}
    let look=mountCourseLook($('courseLook'),lesson,{pause,jump,companion,refs:$('courseRefs')})
    $('courseTitle').textContent=lesson.title
    function updateHeader(){

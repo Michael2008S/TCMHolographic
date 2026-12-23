@@ -74,3 +74,54 @@ export function lessonPose(lesson,position){
    studyText(t?valvePhase(rhythm(time).cardiac).label:phase.label,lang)
  return {time,index,label,beating:heart,breathing:!heart,paused:true}
 }
+
+export function motionWindow(lesson,position){
+ const {index}=lessonPose(lesson,position)
+ const start=Math.min(index,lesson.steps.length-2)
+ const a=lesson.steps[start],b=lesson.steps[start+1]
+ return {start,a,b,frames:Array.from({length:5},(_,i)=>{
+   const at=start+i/4
+   return {at,label:lessonPose(lesson,at).label,selected:position===at}
+ })}
+}
+
+// Each control samples the existing clock. No auto-play, measured time or
+// inferred coordinates. The two ends remain readable without moving the model.
+export function phaseStudy(host,lesson,jump){
+ const w=(a,b)=>word(a,b,lesson.lang)
+ const add=(tag,text)=>{
+   const el=document.createElement(tag)
+   el.textContent=text;host.append(el);return el
+ }
+ add('summary',w('分步看变化 · 两端与中间三帧','Five stills · Compare a transition'))
+ const title=add('strong',''),first=add('p','')
+ const controls=Array.from({length:5},()=>add('button',''))
+ const last=add('p','')
+ add('small',w('百分比是本段演示进度。逐次点选，保持相同机位。无需播放也可对读两端。','Percentages mark progress within this illustration. Compare the endpoints without playback.'))
+ const source=add('a','')
+ source.rel='noreferrer';source.target='_blank'
+ let fixed,previous
+ function update(at){
+   if(!host.open)return
+   const start=at===fixed+1?fixed:Math.min(Math.floor(at),lesson.steps.length-2)
+   if(previous===start){
+     controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(at===start+i/4)))
+     return
+   }
+   previous=start
+   const {a,b,frames}=motionWindow(lesson,start)
+   title.textContent=a.part+' · '+a.label+' → '+b.label
+   first.textContent=a.text;last.textContent=b.text
+   source.href=a.sources[0].url;source.textContent=a.sources[0].label+' ↗'
+   controls.forEach((btn,i)=>{
+     const frame=frames[i]
+     btn.textContent=i*25+'% · '+frame.label
+     btn.setAttribute('aria-pressed',String(at===frame.at))
+     btn.onclick=()=>{
+       fixed=start
+       try{jump(frame.at)}finally{fixed=undefined}
+     }
+   })
+ }
+ return update
+}

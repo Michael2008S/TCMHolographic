@@ -108,14 +108,14 @@
 #shareWrist canvas:not([hidden]){display:block;max-width:min(100%,240px);height:auto;margin:12px auto}
 #shareWrist #wristStatus{color:#ffdc93}
 
-#courseLook{margin-block:9px;border-radius:10px;background:#16313a;padding:2px 12px;font-size:15px;line-height:1.6}
-#courseLook summary{cursor:pointer;padding:10px 0;color:#ffe1a3}
-#courseLook h4,#courseLook p{margin:7px 0}
-#courseLook button{max-width:100%;margin:4px 4px 6px 0;overflow-wrap:anywhere}
-#courseLook button[aria-pressed=true]{color:#072d2b;background:#a0e4d1}
-#courseLook small{display:block;white-space:pre-line;font-size:14px;color:#b7d8d9}
-#courseLook #lookReply{color:#ffdf96}
-#courseLook #lookReply:empty{display:none}
+:is(#courseLook,#phaseStudy){margin-block:9px;border-radius:10px;background:#16313a;padding:2px 12px;font-size:15px;line-height:1.6}
+:is(#courseLook,#phaseStudy) summary{cursor:pointer;padding:10px 0;color:#ffe1a3}
+:is(#courseLook,#phaseStudy) h4,#courseLook p{margin:7px 0}
+:is(#courseLook,#phaseStudy) button{max-width:100%;margin:4px 4px 6px 0;overflow-wrap:anywhere}
+:is(#courseLook,#phaseStudy) button[aria-pressed=true]{color:#072d2b;background:#a0e4d1}
+:is(#courseLook,#phaseStudy) small{display:block;white-space:pre-line;font-size:14px;color:#b7d8d9}
+:is(#courseLook,#phaseStudy) #lookReply{color:#ffdf96}
+:is(#courseLook,#phaseStudy) #lookReply:empty{display:none}
 #wristPackage{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:#102b35;border:1px solid #52798a;padding:9px;border-radius:10px}
 #wristPreview{line-height:1.65;overflow-wrap:anywhere}
 #digitLesson{padding:10px;border:1px solid #457074;border-radius:14px;margin-block:10px;overflow-wrap:anywhere}
@@ -123,5 +123,5 @@
 #digitLesson button{white-space:normal;height:auto;min-height:44px;margin:6px 5px 5px 0;padding:9px;border-radius:10px;border:1px solid #458381;background:#133840;color:#daf5ed}
 #digitLesson [aria-pressed=true],#digitLesson mark{background:#b3ecdc;color:#143235}
 #digitLesson small{display:block;line-height:1.7;margin-block:10px}
-#courseLook input{font:inherit;width:100%;min-height:44px;background:#0b222c;border:1px solid #578687;color:#effaff;border-radius:9px;padding:8px;box-sizing:border-box;margin-block:6px}
+:is(#courseLook,#phaseStudy) input{font:inherit;width:100%;min-height:44px;background:#0b222c;border:1px solid #578687;color:#effaff;border-radius:9px;padding:8px;box-sizing:border-box;margin-block:6px}
 #stopReply{white-space:pre-line;color:#ffdf96}
