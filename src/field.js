@@ -1,4 +1,4 @@
-import {wristLayers} from './fieldWrist.js'
+import {wristLayers,wristViews} from './fieldWrist.js'
 import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
 import {fieldChoice} from './fieldSearch.js'
 import {fieldScene} from './fieldScene.js'
@@ -397,9 +397,22 @@ export function openField(dialog,region,geometryFor,sourceId,command,migration,w
        button(say('正中神经与月骨近看','Compare nerve and lunate'),()=>{
          chat.reset();clear();near('wrist',observed)
        }).id='wristNear'
+       const reference=document.createElement('p')
+       for(const [i,row] of wristViews(observed).entries()){
+         button(row.label,()=>{
+           chat.reset();clear();near('wrist',observed)
+           const ray=wristViews(observed)[i]
+           const {point,span}=localWindow(current,pin)
+           back=ray.direction[2]<0
+           view.aim(point,ray.direction,span)
+           reference.textContent=say('所选参考视角 · ','Selected reference · ')+ray.id+' · '+ray.label+' · '+ray.note+say(' 转动后请重新选取。',' Select again after rotating.')
+         }).dataset.wristRay=i
+       }
+       nav.append(reference)
        button(say('返回体表原句','Return to surface'),()=>modal.close()).id='wristReturn'
        nav.append(status)
        syncWrist=()=>{
+         reference.textContent=''
          if(current.side==='L'||current.side==='R')observed=current.side
          const selected=layers[observed].find(row=>row.part===current)
          for(const b of nav.querySelectorAll('[data-wrist-layer]'))

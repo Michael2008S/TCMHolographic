@@ -172,3 +172,16 @@ test('膈肌和左肺上叶八组有向读本保留次序、示意与两端来�
    assert.equal(total,8)
  }
 })
+
+import {wristViews} from '../src/fieldWrist.js'
+import {loadField,viewList} from '../tools/space-camera.mjs'
+test('腕后八视角方向和共同命中状态与原始网格独立投影一致',()=>{
+ const views=viewList(loadField()).filter(v=>v.kind==='wrist')
+ assert.equal(views.length,8)
+ for(const side of ['L','R'])for(const [i,r] of wristViews(side,'zh-CN').entries()){
+   const actual=views.filter(v=>v.side===side)[i]
+   assert.equal(r.shared,!!actual.sample)
+   assert.equal(r.label,actual.label)
+   assert(r.direction.every((d,j)=>Math.abs(actual.direction[j]-d)<1e-10))
+ }
+})

@@ -15,3 +15,16 @@ export function wristLayers(items,side,lang=timeLang()){
    return {part,label:word(zh,en,lang)}
  })
 }
+
+export function wristViews(side,lang=timeLang()){
+ if(side!=='L'&&side!=='R')throw Error('腕侧无效')
+ const x=side==='L'?1:-1
+ return [
+   ['正面','Front',[0,0,1]],['背面','Back',[0,0,-1]],
+   ['同侧外方','Lateral',[x,0,0]],['后上斜位','Upper rear oblique',[x*.5,.1,-.8]]
+ ].map(([zh,en,d],i)=>({
+   id:'wrist-'+side+'-'+i,label:word(zh,en,lang),direction:d.map(v=>v/Math.hypot(...d)),shared:i<2,
+   note:i<2?word('固定视线有共同命中，仅比较该射线上的前后，不证明接触。','Shared hit in the reference view only. Depth along that ray cannot prove contact.',lang):
+     word('固定视线没有共同命中，仅并列观察。','No shared hit in this reference view. Compare side by side only.',lang)
+ }))
+}
