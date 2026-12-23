@@ -10,7 +10,7 @@ import {addVisit,cleanVisit,cleanVisits,emptyVisits,describe,recentLimit,saveLim
 const $=id=>document.getElementById(id)
 export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
 const hiddenRevisit='guanluo.library.v1.hideRevisit'
-const latest=value=>value.saved[0]||value.recent[0]
+const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
 const timestamp=at=>new Date(at).toLocaleString(timeLang(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 
 // Translate a saved frame from its stable scene, never from the last text
@@ -120,16 +120,26 @@ export function setupJournal({manualPlace,getBody,capture,restore,entries,toast,
      $('yesterday')?.querySelector('button')?.focus({preventScroll:true})
      $('yesterday')?.scrollIntoView({block:'start'})
    }:null
-   const place=manualPlace?.()
+   const place=manualPlace?.(),manual=$('resumeManual')
+   const saved=value.saved[0]
+   manual.hidden=true;manual.textContent='';manual.onclick=null
    if(place){
-     b.hidden=false
-     b.textContent=word('续读 · ','Resume · ')+place.label
-     b.onclick=()=>{
+     manual.hidden=false
+     manual.textContent=word('续读 · ','Resume reading · ')+place.label
+     manual.onclick=()=>{
        const current=manualPlace()
        if(current?.key===place.key)current.open()
        else home(read())
      }
-     return
+   }else if(saved&&saved!==first&&visitKey(saved.scene)!==visitKey(first.scene)){
+     const [kind,label]=visitCaption(saved.scene,entries)
+     manual.hidden=false
+     manual.textContent=word('手动保存 · ','Saved · ')+kind+'　'+label
+     manual.onclick=()=>{
+       const value=read()
+       if(value.saved[0]?.at===saved.at&&visitKey(value.saved[0].scene)===visitKey(saved.scene))open(value.saved[0].scene)
+       else home(value)
+     }
    }
    if(!first){b.textContent='';b.onclick=null;return}
    const [kind,label]=visitCaption(first.scene,entries)

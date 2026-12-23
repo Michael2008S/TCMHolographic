@@ -91,6 +91,7 @@ for(const phone of [true,false])await preview(async({p,tap,ask,shot,wait})=>{
  await restart()
  const recent=(await state()).recent.map(v=>v.scene.kind)
  assert.deepEqual(recent.slice(0,3),['lab','clock','reading'])
+ assert.match(await p.innerText('#resumeManual'),/手动保存/)
  await tap('#resumeVisit');await wait(490)
  assert.equal(await p.inputValue('#labTime'),'41')
  assert.equal(await p.getAttribute('[data-factor="0"]','aria-pressed'),'true')

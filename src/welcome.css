@@ -12,15 +12,15 @@
 #discover .regions button{padding:10px 6px;gap:6px}
 #expertTopics{margin-top:8px;gap:3px 9px}
 #expertTopics button{min-height:40px;color:#c0d1dc;justify-content:space-between;border-bottom:1px solid var(--line)}
-#discover #resumeVisit{margin:8px 0;min-height:46px;background:var(--amber);color:#292116;border-color:transparent;font-weight:600}
-#discover #resumeVisit:hover{background:#ffe5b9}
-#resumeVisit:not([hidden])~.entryActions #beginWalk{background:#17383c;color:var(--jade);border-color:#326260}
-#resumeVisit:not([hidden])~.entryActions #beginWalk:hover{background:#245052}
-.home .welcome:has(#resumeVisit:not([hidden]))>p{display:none}
+#discover :is(#resumeManual,#resumeVisit){margin:8px 0;min-height:46px;background:var(--amber);color:#292116;border-color:transparent;font-weight:600}
+#discover :is(#resumeManual,#resumeVisit):hover{background:#ffe5b9}
+:is(#resumeManual,#resumeVisit):not([hidden])~.entryActions #beginWalk{background:#17383c;color:var(--jade);border-color:#326260}
+:is(#resumeManual,#resumeVisit):not([hidden])~.entryActions #beginWalk:hover{background:#245052}
+.home .welcome:has(:is(#resumeManual,#resumeVisit):not([hidden]))>p{display:none}
 @media(max-width:1159px),(max-height:694px){
- .home .welcome:has(#resumeVisit:not([hidden]))>:is(h2,small){display:none}
- #discover #resumeVisit{margin-top:0}
- #resumeVisit:not([hidden])~.entryActions{margin-top:6px}
+ .home .welcome:has(:is(#resumeManual,#resumeVisit):not([hidden]))>:is(h2,small){display:none}
+ #discover :is(#resumeManual,#resumeVisit){margin-top:0}
+ :is(#resumeManual,#resumeVisit):not([hidden])~.entryActions{margin-top:6px}
 }
 .miniDemos{margin:6px 0 2px;border-bottom:1px solid var(--line)}
 .miniDemos button{font-size:13px;min-height:44px;color:#c5d7db;white-space:nowrap}
@@ -46,7 +46,7 @@
  #discover .regions{bottom:calc(100% + 6px);top:auto;margin:0}
  .home .welcome:has(#expertTopics:not([hidden])) p{display:none}
  @media(max-height:870px){
-  .home .welcome:has(#resumeVisit:not([hidden])) p{display:none}
+  .home .welcome:has(:is(#resumeManual,#resumeVisit):not([hidden])) p{display:none}
   .home .welcome:has(#expertTopics:not([hidden]))>small{display:none}
   .home .welcome:has(#expertTopics:not([hidden])) h2{font-size:27px}
   .home .welcome:has(#expertTopics:not([hidden])) h2 br{display:none}
@@ -54,8 +54,8 @@
  @media(max-height:770px){
   .home .welcome>small,.home .welcome p{display:none}
   .home .welcome h2{font-size:34px}
-  .home .welcome:has(#resumeVisit:not([hidden])) h2{font-size:24px}
-  .home .welcome:has(#resumeVisit:not([hidden])) h2 br{display:none}
+  .home .welcome:has(:is(#resumeManual,#resumeVisit):not([hidden])) h2{font-size:24px}
+  .home .welcome:has(:is(#resumeManual,#resumeVisit):not([hidden])) h2 br{display:none}
   #discover .regions{top:-50px;bottom:auto}
  }
 }
@@ -85,7 +85,7 @@
  @media(max-height:661px){
   /* Keep the purpose, all three first actions and Read on one screen. */
   .home #viewer{height:clamp(302px,calc(100svh - 246px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),392px)}
-  .home:has(#resumeVisit:not([hidden])) #viewer{height:clamp(300px,calc(100svh - 235px),376px)}
+  .home:has(:is(#resumeManual,#resumeVisit):not([hidden])) #viewer{height:clamp(300px,calc(100svh - 235px),376px)}
   .home #info{padding-top:8px}
   .home #viewer :is(#vitals,.layerHost){top:5px}
   .home .welcome h2{font-size:19px;line-height:1.3;margin:0}
@@ -200,7 +200,7 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
  .headTools:has(#installAtlas) button:not(.utility){width:35px}
  .headTools:has(#installAtlas) .utility{padding-inline:4px}
 }
-#discover #resumeVisit:has(+#compareVisit:not([hidden])){display:inline-block;vertical-align:middle;width:calc(100% - 90px)}
+#discover :is(#resumeManual,#resumeVisit):has(+#compareVisit:not([hidden])){display:inline-block;vertical-align:middle;width:calc(100% - 90px)}
 #discover #compareVisit{vertical-align:middle;margin-left:6px;min-height:46px;width:84px;font-size:14px;padding:4px 6px;border-radius:12px;border:1px solid #54827d;background:#183c40;color:var(--jade)}
 #discover #compareVisit:hover{background:#225151}
 #yesterday{scroll-margin-top:72px;display:flex;flex-wrap:wrap;gap:7px;padding:14px;border:1px solid #486f69;background:#102e32;border-radius:14px;margin:4px 0 12px}
@@ -280,3 +280,5 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
 #verseShare input{padding:9px;border-radius:8px;background:#0b242b;border:1px solid #385c64;color:#c4e7df}
 #verseShare button{margin:3px 6px 3px 0}
 #verseShare canvas:not([hidden]){display:block;width:min(204px,100%);margin:12px auto;image-rendering:pixelated}
+#discover #resumeManual:not([hidden])+#resumeVisit{margin-top:0;background:#17383c;color:var(--jade);border-color:#326260}
+#discover #resumeManual:not([hidden])+#resumeVisit:hover{background:#245052}

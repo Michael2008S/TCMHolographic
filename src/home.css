@@ -552,8 +552,8 @@ body:not(.focusViewer) #linkFocus{display:none}
 .showTime #eyebrow{font-size:0;letter-spacing:0}
 .showTime #eyebrow:after{content:attr(data-hour);display:block;color:#ffdb9e;font:12px/1.6 var(--mono)}
 
-#resumeVisit{width:100%;text-align:left;justify-content:flex-start;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#f8d598;min-height:44px;padding:9px 12px;font-size:14px;background:#2c302b;border:1px solid #756047;border-radius:11px;margin:4px 0 10px}
-#resumeVisit:hover{background:#393b30}
+#resumeManual,#resumeVisit{width:100%;text-align:left;justify-content:flex-start;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#f8d598;min-height:44px;padding:9px 12px;font-size:14px;background:#2c302b;border:1px solid #756047;border-radius:11px;margin:4px 0 10px}
+#resumeManual:hover,#resumeVisit:hover{background:#393b30}
 #saved.recording::after{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;background:var(--jade);border-radius:50%;margin-left:4px}
 .visitLog{margin:8px 0 22px}
 .visitLog ol{margin:0;padding:0 0 0 9px;list-style:none;max-height:min(38dvh,335px);overflow:auto}

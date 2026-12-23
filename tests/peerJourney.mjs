@@ -256,6 +256,8 @@ try{
  assert.deepEqual(await store(week),saved)
  assert.deepEqual(await store(week,verseKey),bookmark)
  log('day 7 manual bookmark intact',pairIds[0])
+ assert.match(await week.innerText('#resumeManual'),/续读/)
+ assert(await week.isVisible('#resumeVisit'))
  await week.tap('#resumeVisit')
  await week.waitForTimeout(850)
  await shot(week,'day7')
