@@ -1,4 +1,4 @@
-import {cases,states,contexts,empty,validate} from './functional-cases.mjs'
+import {cases,retestList,states,contexts,empty,validate} from './functional-cases.mjs'
 const $=id=>document.getElementById(id)
 const version=$('version').textContent,build=$('build').textContent
 let data=empty(version,build),pending,revision=0
@@ -47,9 +47,10 @@ function render(){
    '4161':'原文查找、交接与文字图谱','417':'漫游对读、按词续读与接续提问','4181':'交接、文字续读与复核','419':'跨篇阅读、追问与收藏','420':'腕部分层、两镜创作、离线读本和修订',
    '4201':'续读、换侧和三语检索','4210':'逐词、跨篇与连续追问','4220':'当前页、合并、落稿与实机交接',
    '4221':'文字图谱、对照和恢复','4230':'原文与图谱连续讲解','4240':'同伴交接与次日续读',
+   '4241':'选择与恢复','4250':'原典与人体讲解','4260':'作品与跨设备复核',
    '418':'定格交接、空间依据、春冬对读与提议'
  }
- const versions={'410':'4.10','4101':'4.10.1','411':'4.11','412':'4.12','4121':'4.12.1','413':'4.13','414':'4.14','4141':'4.14.1','415':'4.15','416':'4.16','4161':'4.16.1','417':'4.17','418':'4.18','4181':'4.18.1','419':'4.19','420':'4.20','4201':'4.20.1','4210':'4.21','4220':'4.22','4221':'4.22.1','4230':'4.23','4240':'4.24'}
+ const versions={'410':'4.10','4101':'4.10.1','411':'4.11','412':'4.12','4121':'4.12.1','413':'4.13','414':'4.14','4141':'4.14.1','415':'4.15','416':'4.16','4161':'4.16.1','417':'4.17','418':'4.18','4181':'4.18.1','419':'4.19','420':'4.20','4201':'4.20.1','4210':'4.21','4220':'4.22','4221':'4.22.1','4230':'4.23','4240':'4.24','4241':'4.24.1','4250':'4.25','4260':'4.26'}
  const groups=new Set(cases.map(([key])=>key.split('-')[0]))
  for(const id of groups){
    const title=titles[id]||'产品功能'
@@ -76,6 +77,16 @@ states.forEach((name,i)=>$('filter').add(new Option(name,i)))
 $('environment').onchange=()=>{data.context=+$('environment').value;change()}
 $('filter').onchange=update
 $('print').onclick=()=>window.print()
+$('retest').onclick=()=>{
+ const text=retestList(data,version,build)
+ if(!text)return message('暂无不符合或条件不足的条目。未测项仍需实际操作。')
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}))
+ link.download='观络-复测-'+build+'.md'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+ message('已请求导出复测清单。请另存完整核对表。')
+}
 $('export').onclick=()=>{
  const text=JSON.stringify(validate(data,version,build),null,2)
  const link=document.createElement('a')

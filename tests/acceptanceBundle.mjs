@@ -78,6 +78,7 @@ try{
  // 45 payload files and the checksum manifest itself.
  assert.equal(files.size,46)
  assert.equal(await readFile(join(tmp,'acceptance/culture-424.md'),'utf8'),await readFile('docs/culture-424.md','utf8'))
+ assert.equal(await readFile(join(tmp,'acceptance/culture-426.md'),'utf8'),await readFile('docs/culture-426.md','utf8'))
  assert(files.has('acceptance/culture-422.md'))
  assert.equal(await readFile(join(tmp,'acceptance/culture-422.md'),'utf8'),await readFile('docs/culture-422.md','utf8'))
  assert.equal(await readFile(join(tmp,'acceptance/culture-420.md'),'utf8'),await readFile('docs/culture-420.md','utf8'))

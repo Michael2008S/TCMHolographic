@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cases,empty,validate} from '../tools/functional-cases.mjs'
+import {cases,empty,validate,retestList} from '../tools/functional-cases.mjs'
 import {sheet,checked,countPeople} from '../tools/field-study.mjs'
 
 test('逐项功能表绑定构建与完整条目，拒绝跨构建、缺项、任意文字与未定义状态',()=>{
  const data=empty('3.6','1234')
- assert.equal(cases.length,242)
- for(const [v,n] of [['481',3],['49',2],['410',2],['4101',4],['411',12],['412',16],['4121',4],['413',12],['414',8],['4141',4],['415',4],['416',4],['4161',4],['417',4],['418',4],['4181',4],['419',4],['420',4],['4201',5],['4210',5],['4220',5],['4221',5],['4230',5],['4240',5]])assert.equal(cases.filter(([key])=>key.startsWith(v+'-')).length,n,v)
+ assert.equal(cases.length,257)
+ for(const [v,n] of [['481',3],['49',2],['410',2],['4101',4],['411',12],['412',16],['4121',4],['413',12],['414',8],['4141',4],['415',4],['416',4],['4161',4],['417',4],['418',4],['4181',4],['419',4],['420',4],['4201',5],['4210',5],['4220',5],['4221',5],['4230',5],['4240',5],['4241',5],['4250',5],['4260',5]])assert.equal(cases.filter(([key])=>key.startsWith(v+'-')).length,n,v)
  for(const row of cases)assert(row.length===4&&row.every(v=>typeof v==='string'&&v.length>0),row[0])
  assert.equal(cases.filter(([key])=>key.startsWith('48-')).length,8)
  assert.equal(cases.filter(([key])=>key.startsWith('47-')).length,7)
@@ -46,4 +46,16 @@ test('拒绝跨版本、缺项、虚假数值和附带自由文本的表单',()=
    const d=sheet('v','id');mutate(d)
    assert.throws(()=>checked(d,'v','id'))
  }
+})
+
+test('复测清单只导出实际登记的问题与受限条件，绑定原构建，拒绝私有字段',()=>{
+ const row=empty('4.26','a123')
+ const list=()=>retestList(row,'4.26','a123')
+ assert.equal(list(),'')
+ Object.assign(row.results,{'4260-check':1,'4260-space':2,'4260-media':3})
+ assert.match(list(),/a123[\s\S]+4260-space.*不符合[\s\S]+4260-media.*条件不足/)
+ assert.doesNotMatch(list(),/4260-check|4260-return/)
+ assert.throws(()=>retestList(row,'4.26','a124'))
+ row.name='私有字段'
+ assert.throws(list)
 })
