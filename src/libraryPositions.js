@@ -39,7 +39,7 @@ export function positionLabel(item,lang=timeLang()){
  const i=pairIds.indexOf(item.pair)
  const index=keysForPair(i).indexOf(item.gloss)
  const row=i===0?wristGlosses(lang)[index]:digitRows(lang,i)[index]
- const context=row?.part?[(i===2?w(row.part==='手'?'手指':'足趾',row.part==='手'?'Finger':'Toe')+' · ':'')+w('段名','Heading')+' '+row.reading.heading]:''
+ const context=row?.part?(i===2?w(row.part==='手'?'手指':'足趾',row.part==='手'?'Finger':'Toe')+' · ':'')+w('段名','Heading')+' '+row.reading.heading:''
  return [versePair(i,lang).title,row?.term,context,item.side,
    item.mode==='source'?w('出处','Source'):item.mode==='diagram'?w('图示','Diagram'):w('正文','Text'),
    item.plain?w('白话','Notes'):'',item.sources?w('依据','Sources')+' '+[1,2].filter(n=>item.sources&n).join('+'):''].filter(Boolean).join(' · ')
@@ -62,7 +62,24 @@ export function mergeCandidates(local,incoming){
    }
  }
  const list=[...rows.values()]
- return list.map(row=>({...row,conflict:list.some(r=>r!==row&&r.slot===row.slot&&r.file!==row.file)}))
+ const slots=new Map()
+ for(const row of list){
+   const group=slots.get(row.slot)||{local:false,file:false,different:false}
+   group.local||=row.local
+   group.file||=row.file
+   group.different||=row.local!==row.file
+   slots.set(row.slot,group)
+ }
+ return list.map(row=>{
+   const group=slots.get(row.slot)
+   return {...row,conflict:group.local&&group.file&&group.different&&list.some(r=>r!==row&&r.slot===row.slot)}
+ })
+}
+export function positionChanges(local,picked){
+ const original=new Set(checkedPositions(local).map(p=>JSON.stringify(p)))
+ const next=checkedPositions(picked)
+ const kept=next.filter(p=>original.has(JSON.stringify(p))).length
+ return {kept,added:next.length-kept,removed:original.size-kept}
 }
 
 export function positionPicker(host,local,incoming,change){
@@ -73,18 +90,26 @@ export function positionPicker(host,local,incoming,change){
  const all=document.createElement('button')
  all.textContent=word('保留两边全部','Keep both sets')
  host.append(all)
+ const counts=document.createElement('p');counts.setAttribute('role','status');host.append(counts)
  const inputs=choices.map(row=>{
    const label=document.createElement('label'),box=document.createElement('input')
    box.type='checkbox';box.checked=row.file;box.onchange=refresh
    label.style.cssText='display:flex;align-items:center;gap:10px;min-height:44px'
-   const source=row.file&&row.local?word('两边相同','Both'):row.file?word('文件','File'):word('本机','Local')
+   const source=row.file&&row.local?word('两边相同','Both'):row.file?word('仅文件','File only'):word('仅本机','Local only')
    label.append(box,source+(row.conflict?word(' · 同处不同状态',' · Different state'):'')+' · '+positionLabel(row.value))
    host.append(label)
    return box
  })
  function refresh(){
    const picked=choices.filter((_,i)=>inputs[i].checked).map(row=>row.value)
-   change(picked.length>100?null:checkedPositions(picked))
+   const valid=picked.length<=100
+   counts.textContent=picked.length+' / 100'
+   if(valid){
+     const {kept,added,removed}=positionChanges(local,picked)
+     counts.textContent+=word(' · 本机保留 '+kept+' · 新增 '+added+' · 将移除 '+removed,
+       ' · Keep '+kept+' · Add '+added+' · Remove '+removed)
+   }
+   change(valid?checkedPositions(picked):null)
  }
  all.onclick=()=>{for(const box of inputs)box.checked=true;refresh()}
  refresh()

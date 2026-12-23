@@ -52,7 +52,9 @@ await preview(async({p,tap,shot})=>{
  const places={...empty,verses:[book],coursePlaces:[saved]}
  await upload({...places,positions:[book,saved]})
  assert.equal(await p.locator('#movePositions input:checked').count(),2)
+ assert.match(await p.innerText('#movePositions [role=status]'),/新增 2 · 将移除 0/)
  await tap('#movePositions label:first-of-type')
+ assert.match(await p.innerText('#movePositions [role=status]'),/新增 1 · 将移除 0/)
  assert.equal(await p.locator('#movePositions input:checked').count(),1)
  await tap('#moveCancel')
  assert.equal((await download()).positions.length,0)

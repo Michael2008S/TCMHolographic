@@ -40,3 +40,12 @@ test('明确手足时定位，比较同字时给出两处段落',()=>{
  const label=positionLabel({pair:pairIds[6],gloss:'lu-text',sources:0,plain:false},'zh-CN')
  assert.match(label,/中焦 · 段名/)
 })
+
+import {mergeCandidates,positionChanges} from '../src/libraryPositions.js'
+test('收藏冲突与导入方向无关，完整相同的两组与同源多条不报冲突',()=>{
+ const a={pair:pairIds[2],gloss:'lu-thumb',plain:false,sources:0},b={...a,plain:true}
+ for(const [x,y] of [[[a,b],[a]],[[a],[a,b]],[[a],[b]]])assert.deepEqual(mergeCandidates(x,y).map(r=>r.conflict),[true,true])
+ for(const local of [[],[a,b]])assert(mergeCandidates(local,[b,a]).every(r=>!r.conflict))
+ assert.deepEqual(positionChanges([a],[b]),{kept:0,added:1,removed:1})
+ assert.deepEqual(positionChanges([a,b],[a]),{kept:1,added:0,removed:1})
+})
