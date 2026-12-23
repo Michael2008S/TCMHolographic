@@ -1,3 +1,4 @@
+import {resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
 import {migrationPanel} from './migrationPanel.js'
 import {placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
 import {positionsKey,readPositions,checkedPositions,positionLabel,positionsNote} from './libraryPositions.js'
@@ -24,7 +25,7 @@ const valid=id=>typeof id==='string'&&ids.includes(id)
 
 // The undo source is itself mutable. A count or timestamp would miss edits
 // that keep the number of bookmarks unchanged.
-const covered=new Set([undo,last,pinKey,storageKey,pathKey,verseKey,courseKey,positionsKey,records,choice,...ids.map(key)])
+const covered=new Set([undo,resumeShelf,last,pinKey,storageKey,pathKey,verseKey,courseKey,positionsKey,records,choice,...ids.map(key)])
 export function backupStamp(store){
  const bytes=[...covered].map(k=>[k,store.getItem(k)])
  return {undo:bytes[0][1],matches:()=>bytes.every(([k,v])=>store.getItem(k)===v)}
@@ -38,7 +39,7 @@ export function parseBackup(value){
  for(const k of ['courses','scores','prefs']){
    if(Object.keys(clean[k]).length!==Object.keys(progress[k]).length)throw Error('版本不兼容')
  }
- return {format,edition,stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[]),
+ return {format,edition,...shelfMetadata(value),stars:[...new Set(stars)],current,progress:clean,map:cleanPins(value.map??[]),
    ...(Object.hasOwn(value,'networkPaths')?{networkPaths:cleanPaths(value.networkPaths)}:{}),
    ...(Object.hasOwn(value,'positions')?{positions:checkedPositions(value.positions)}:{}),
    ...(Object.hasOwn(value,'verses')?{verses:checkedPlaces(value.verses)}:{}),
@@ -71,7 +72,7 @@ export function replaceBackup(store,before,data){
    if(!Object.hasOwn(data,field))delete previous[field]
  }
  const updates=[
-   [undo,JSON.stringify(previous)],
+   [undo,JSON.stringify(previous)],...resumeUpdate(store,data),
    ...ids.map(id=>[key(id),data.stars.includes(id)?'1':null]),
    [last,data.current],[pinKey,JSON.stringify(data.map)],
    [storageKey,JSON.stringify(data.progress)]
@@ -117,7 +118,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
    // The event for an update in another tab may not have arrived yet.
    const map=withVisits?cleanPins(JSON.parse(localStorage.getItem(pinKey)??'[]')):pins()
    const progress=withVisits?cleanProgress(JSON.parse(localStorage.getItem(storageKey)??'null')):study.snapshot()
-   return {format:'guanluo/1',edition:version,map,stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress,...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage),...(withoutPlaces?{}:{verses:readPlaces(localStorage),coursePlaces:readCourses(localStorage),positions:readPositions(localStorage)})}:{})}
+   return {format:'guanluo/1',edition:version,map,stars:ids.filter(i=>read(key(i))),current:valid(id)?id:null,progress,...(withVisits?{visits:journal.snapshot(),networkPaths:readPaths(localStorage),...(withoutPlaces?{}:{verses:readPlaces(localStorage),coursePlaces:readCourses(localStorage),positions:readPositions(localStorage),...(read(resumeShelf)?{resumeShelf:read(resumeShelf)}:{})})}:{})}
  }
  function visitLink(id,label){
    return `<button data-story="${id}">${label||stories.find(s=>s[0]===id)[1]} <span>↗</span></button>`
@@ -151,6 +152,9 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
      await withLibraryLock(()=>{
        if(!expected.matches()){dismiss(staleNotice());return}
        const updates=[[pinned?positionsKey:course?courseKey:verseKey,next.length?JSON.stringify(next):null]]
+       const shelf=pinned?'positions':course?'coursePlaces':'verses'
+       const key=pinned?positionsKey:course?courseKey:verseKey
+       if(all||read(resumeShelf)===shelf&&JSON.stringify(JSON.parse(read(key)||'[]')[0])!==JSON.stringify(next[0]))updates.push([resumeShelf,null])
        if(all)updates.push([courseKey,null],[positionsKey,null])
        if(all)updates.push(...ids.map(id=>[key(id),null]),[last,null],[pathKey,null])
        if(expected.undo!==null){
@@ -167,7 +171,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
          updates.push([undo,value])
        }
        applyChanges(localStorage,updates)
-       refreshVerseHome();refreshCourseHome()
+       refreshVerseHome();refreshCourseHome();journal.refresh()
      })
    }catch{toast(word('移除失败。请检查本机存储或可用空间。','Removal failed. Check storage and free space.'))}
    finally{host.removeAttribute('aria-busy')}

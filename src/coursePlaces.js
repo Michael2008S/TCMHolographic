@@ -1,3 +1,4 @@
+import {rememberShelf} from './libraryResume.js'
 import {courseLook} from './coursePrompts.js'
 import {word,timeLang} from './timeWords.js'
 import {motionKeys,motionLesson} from './motionLesson.js'
@@ -66,6 +67,7 @@ export function keepCourse(store,value,locks){
  return withLibraryLock(()=>{
    const next=[item,...readCourses(store).filter(p=>slot(item)!==slot(p))]
    store.setItem(courseKey,JSON.stringify(next))
+   rememberShelf(store,'coursePlaces')
    return next
  },locks)
 }

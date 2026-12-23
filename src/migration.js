@@ -1,3 +1,4 @@
+import {resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
 import rows from '../data/za-field-names.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 import {verseKey,checkedPlaces,readPlaces} from './versePlaces.js'
@@ -14,20 +15,23 @@ const w=(s,t)=>word(s,t)
 export const placeFormat='guanluo-places/1'
 const invalid=()=>{throw Error(w('文件与所选分类或版本不符。','The file does not match this category or version.'))}
 export function bookmarkData(store){
- return {format:placeFormat,edition:pkg.version,verses:readPlaces(store),coursePlaces:readCourses(store),positions:readPositions(store)}
+ const values={format:placeFormat,edition:pkg.version,verses:readPlaces(store),coursePlaces:readCourses(store),positions:readPositions(store)}
+ const key=store.getItem(resumeShelf)
+ if(['positions','coursePlaces','verses'].includes(key)&&values[key].length)values.resumeShelf=key
+ return values
 }
 export function onlyBookmarks(v){
  if(!v||![placeFormat,'guanluo/1'].includes(v.format)||typeof v.edition!=='string'||v.edition.length>96||
    !Object.hasOwn(v,'verses')&&!Object.hasOwn(v,'coursePlaces')&&!Object.hasOwn(v,'positions'))invalid()
- if(v.format===placeFormat&&Object.keys(v).some(k=>!['edition','format','verses','coursePlaces','positions'].includes(k)))invalid()
- return {format:placeFormat,edition:v.edition,
+ if(v.format===placeFormat&&Object.keys(v).some(k=>!['edition','format','verses','coursePlaces','positions','resumeShelf'].includes(k)))invalid()
+ return {format:placeFormat,edition:v.edition,...shelfMetadata(v),
    ...(Object.hasOwn(v,'positions')?{positions:checkedPositions(v.positions)}:{}),
    ...(Object.hasOwn(v,'verses')?{verses:checkedPlaces(v.verses)}:{}),
    ...(Object.hasOwn(v,'coursePlaces')?{coursePlaces:checkedCourses(v.coursePlaces)}:{})}
 }
 export function onlyRecords(value){
  if(value?.format!=='guanluo/1')invalid()
- const {verses,coursePlaces,positions,...out}=value
+ const {verses,coursePlaces,positions,resumeShelf,...out}=value
  return out
 }
 // A bookmark-only import never writes tracking consent, shelf progress or
@@ -39,7 +43,8 @@ export function bookmarkUpdates(store,data,undo){
    const values=data[field]
    changes.push([key,values.length?JSON.stringify(values):null])
  }
- return [[undo,JSON.stringify(before)],...changes]
+ if(before.resumeShelf&&!before[before.resumeShelf])delete before.resumeShelf
+ return [[undo,JSON.stringify(before)],...changes,...resumeUpdate(store,data)]
 }
 export function moveLimit(kind){
  return kind==='works'?archiveLimit:kind==='field'?fieldFileLimit:['records','places'].includes(kind)?512000:0

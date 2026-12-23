@@ -200,3 +200,27 @@ test('三语五帧讲解与演示时钟相同，段末仍可回看起点',()=>{
    }
  }
 })
+
+import {resumeShelf} from '../src/libraryResume.js'
+import {keepCourse} from '../src/coursePlaces.js'
+import {pinPosition} from '../src/libraryPositions.js'
+import {bookmarkData,onlyBookmarks,bookmarkUpdates,onlyRecords} from '../src/migration.js'
+test('最后手动保存类别随移机恢复，空表、回退、清除和损坏输入可区分',async()=>{
+ const data=new Map(),store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+ const place=coursePlace(motionLesson('cage'),1,true,0)
+ await keepCourse(store,place,null)
+ assert.equal(store.getItem(resumeShelf),'coursePlaces')
+ const snapshot=bookmarkData(store)
+ assert(!('resumeShelf' in onlyRecords({...snapshot,format:'guanluo/1'})))
+ await pinPosition(store,makeSeason(0,'opening',1,2,null,5,2))
+ const write=v=>{for(const [k,val] of bookmarkUpdates(store,onlyBookmarks(v),'undo'))val?store.setItem(k,val):store.removeItem(k)}
+ write(snapshot)
+ assert.equal(store.getItem(resumeShelf),'coursePlaces')
+ assert.deepEqual(bookmarkData(store).coursePlaces[0],place)
+ write(JSON.parse(store.getItem('undo')))
+ assert.equal(store.getItem(resumeShelf),'positions')
+ assert.equal(bookmarkData(store).positions[0].peer,2)
+ write({...snapshot,positions:[],coursePlaces:[]})
+ assert.equal(store.getItem(resumeShelf),null)
+ assert.throws(()=>onlyBookmarks({...snapshot,resumeShelf:'__proto__'}))
+})

@@ -1,3 +1,4 @@
+import {rememberShelf} from './libraryResume.js'
 import {checkedSeason,seasonLabel} from './seasonPlaces.js'
 import {withLibraryLock} from './learning.js'
 import {checkedCourses,courseLabel} from './coursePlaces.js'
@@ -30,6 +31,7 @@ export function pinPosition(store,item){
    const list=readPositions(store).filter(v=>JSON.stringify(v)!==JSON.stringify(value))
    const next=checkedPositions([value,...list])
    store.setItem(positionsKey,JSON.stringify(next))
+   rememberShelf(store,'positions')
  })
 }
 export function positionLabel(item,lang=timeLang()){

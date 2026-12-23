@@ -1,3 +1,4 @@
+import {rememberShelf,resumeShelf} from './libraryResume.js'
 import {word,timeLang} from './timeWords.js'
 import {displayShot} from './storyboard.js'
 import {revisit,revisitPanel} from './revisit.js'
@@ -9,7 +10,7 @@ import {addVisit,cleanVisit,cleanVisits,emptyVisits,describe,recentLimit,saveLim
 const $=id=>document.getElementById(id)
 export const records='guanluo.library.v1.visits',choice='guanluo.library.v1.track'
 const hiddenRevisit='guanluo.library.v1.hideRevisit'
-const latest=value=>[value.recent[0],value.saved[0]].filter(Boolean).sort((a,b)=>b.at-a.at)[0]
+const latest=value=>value.saved[0]||value.recent[0]
 const timestamp=at=>new Date(at).toLocaleString(timeLang(),{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
 
 // Translate a saved frame from its stable scene, never from the last text
@@ -22,7 +23,7 @@ export function visitCaption(scene,entries,lang=timeLang()){
  return [word('分镜','Scene',lang),title,original[2]]
 }
 
-export function setupJournal({getBody,capture,restore,entries,toast,openPlace,openDetail}){
+export function setupJournal({manualPlace,getBody,capture,restore,entries,toast,openPlace,openDetail}){
  let tracking=false,skip=null,broken=false,container=null,beforeErase=()=>true
  let status,disposeMap,hide=false
  function message(text){
@@ -96,6 +97,7 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
      if(manual)window.dispatchEvent(new Event('guanluo:exploration_save'))
    }
    if(manual){
+     rememberShelf(localStorage,null)
      paint()
      message(word('已保存。可在「我的收藏」中接着看。','Saved. Resume from Saved.'))
      return true
@@ -118,6 +120,17 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
      $('yesterday')?.querySelector('button')?.focus({preventScroll:true})
      $('yesterday')?.scrollIntoView({block:'start'})
    }:null
+   const place=manualPlace?.()
+   if(place){
+     b.hidden=false
+     b.textContent=word('续读 · ','Resume · ')+place.label
+     b.onclick=()=>{
+       const current=manualPlace()
+       if(current?.key===place.key)current.open()
+       else home(read())
+     }
+     return
+   }
    if(!first){b.textContent='';b.onclick=null;return}
    const [kind,label]=visitCaption(first.scene,entries)
    b.textContent=word('接着看 · ','Resume · ')+kind+'　'+label
@@ -224,8 +237,9 @@ export function setupJournal({getBody,capture,restore,entries,toast,openPlace,op
  function mount(el){
    container=el;paint()
  }
+ document.addEventListener('guanluo:manual-position',()=>home(read()))
  document.addEventListener('guanluo:language',paint)
- window.addEventListener('storage',e=>{if([null,records,choice,hiddenRevisit].includes(e.key))paint()})
+ window.addEventListener('storage',e=>{if([null,records,choice,hiddenRevisit].includes(e.key))paint();else if(e.key===resumeShelf||/^guanluo\.library\.v1\.(positions|coursePlaces|verses)$/.test(e.key))home(read())})
  // Capture a settled frame and also flush on backgrounding, tab close and
  // before switching topics. No listener starts the microphone or playback.
  setInterval(()=>{if(tracking&&!document.hidden&&!$('dialog').open)record()},1100)

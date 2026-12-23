@@ -1,3 +1,4 @@
+import {rememberShelf} from './libraryResume.js'
 import {digitGroups} from './verseDigits.js'
 import {pairIds} from './verseCatalog.js'
 
@@ -29,6 +30,7 @@ export function savePlace(store,item){
  const [place]=checkedPlaces([item])
  const next=[place,...readPlaces(store).filter(v=>v.pair!==place.pair)]
  store.setItem(verseKey,JSON.stringify(next))
+ rememberShelf(store,'verses')
  return next
 }
 export function lastPlace(){

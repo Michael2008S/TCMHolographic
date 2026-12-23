@@ -107,6 +107,7 @@ await preview(async({p,tap,shot,wait})=>{
  await p.waitForFunction(()=>document.querySelector('#courseSaved').textContent.includes('已保存'))
  await tap('#courseExit')
  await tap('#home')
+ assert.match(await p.innerText('#resumeVisit'),/续读/)
  await tap('#resumeCourse')
  assert.equal(await p.inputValue('#stopCode'),back)
  await tap('#lookPair')

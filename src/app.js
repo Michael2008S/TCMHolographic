@@ -1,6 +1,8 @@
 import {anchorOf,pathAnchor,sideAt,sideForNetwork} from './graphSide.js'
 import {unsupportedCommand} from './sceneLanguages.js'
-import {setupCourseHome,reopenCourse} from './coursePlaces.js'
+import {resumeShelf} from './libraryResume.js'
+import {positionLabel,readPositions} from './libraryPositions.js'
+import {setupCourseHome,reopenCourse,readCourses} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
@@ -80,7 +82,7 @@ import {exploration,regions} from './explore.js'
 import {setupDaily,destination} from './daily.js'
 import {pointIndex} from './atlasProgress.js'
 import {readings} from './readings.js'
-import {refreshVerseHome,verseKey} from './versePlaces.js'
+import {refreshVerseHome,verseKey,readPlaces} from './versePlaces.js'
 import {verseShelf} from './versePairs.js'
 import {excerptPath} from './cultureLinks.js'
 import {icon} from './icons.js'
@@ -2117,7 +2119,20 @@ function openPlace(key){
     case 'concept':return openConcept(id)
   }
 }
-const journal=setupJournal({getBody:()=>visual?.mapData(),capture:captureVisit,restore:restoreVisit,entries,toast,openPlace,
+function resumeReading(item){
+  if(item.section)walks.almanac.readPlace(item)
+  else if(item.pair)openVerses(item,true)
+  else resumeCourse(item,false)
+}
+function manualPlace(){
+  try{
+    const shelf=localStorage.getItem(resumeShelf)
+    const read=new Map([['positions',readPositions],['coursePlaces',readCourses],['verses',readPlaces]]).get(shelf)
+    const item=read?.(localStorage)[0]
+    if(item)return {key:JSON.stringify(item),label:positionLabel(item),open:()=>resumeReading(item)}
+  }catch{/* Damaged positions remain available for inspection in Saved. */}
+}
+const journal=setupJournal({manualPlace,getBody:()=>visual?.mapData(),capture:captureVisit,restore:restoreVisit,entries,toast,openPlace,
   openDetail(scene){
     if(!visual)return toast('图谱还没有就绪，请稍后重试。')
     $('dialog').close()
@@ -2186,9 +2201,7 @@ const readingMode=setupReadingMode(()=>{
 },item=>{
   if(classroom.active)classroom.stop()
   if($('dialog').open)$('dialog').close()
-  if(item.section)walks.almanac.readPlace(item)
-  else if(item.pair)openVerses(item,true)
-  else resumeCourse(item,false)
+  resumeReading(item)
 })
 createScene(choose,(id,faceIndex)=>{
   if(showcase.active||easy.active)return
