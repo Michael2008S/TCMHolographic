@@ -1692,9 +1692,9 @@ function openVerses(value,received=false){
 }
 $('openVerses').onclick=()=>openVerses()
 function resumeCourse(item,fromSaved){
-  const {lesson,position,refs}=reopenCourse(item)
+  const {lesson,position,refs,companion}=reopenCourse(item)
   const back=fromSaved?()=>$('saved').click():null
-  if(!classroom.start(lesson,back,{step:position,refs}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+  if(!classroom.start(lesson,back,{step:position,refs,companion,look:companion!=null}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
 }
 setupCourseHome(resumeCourse,toast)
 const observation=setupObservation({

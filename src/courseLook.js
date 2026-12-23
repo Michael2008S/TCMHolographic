@@ -30,6 +30,7 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
    next=undefined
    const label=n=>w('第 '+(n+1)+' 幅','Step '+(n+1))+' · '+lesson.steps[n].label
    add('summary',w('看图答一问 · 来回对照','Look and compare'))
+   render.companion=undefined
    if(moving){
      add('p',w('两幅之间只看变化。到定格后再答。','Watch the transition. Answer at a stop.'))
      add('button',label(i),'lookStop',()=>openAt(i))
@@ -54,6 +55,7 @@ export function mountCourseLook(root,lesson,{jump,pause,refs,companion}){
    add('p',hint,'lookHint')
    if(step.arrows)add('small',step.arrows.join('\n'),'lookDirection')
    const other=from??to
+   if(lesson.kind==='motion')render.companion=other
    const pair=add('button',(from==null?w('对照 ','Compare '):w('回到 ','Back to '))+label(other),'lookPair',()=>{
      next=i
      openAt(other)

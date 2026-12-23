@@ -1,3 +1,4 @@
+import {courseLook} from './coursePrompts.js'
 import {word,timeLang} from './timeWords.js'
 import {motionKeys,motionLesson} from './motionLesson.js'
 import {bridgeLesson} from './bridgeLesson.js'
@@ -12,15 +13,21 @@ const anchor=s=>s.phase?s.scene.id+'.'+s.scene.focus+'.'+s.phase.id:s.reviews[0]
 
 // The thousandths match the slider. No question, camera or translated prose
 // is persisted. Rebuild from the current local catalogue on every open.
-export function coursePlace(lesson,position,refs){
+export function coursePlace(lesson,position,refs,companion){
  const ticks=Math.round(position*1000),step=Math.floor(ticks/1000)
  if(!Number.isFinite(position)||position<0||position>lesson.steps.length-1||
     lesson.kind!=='motion'&&!Number.isInteger(position)||typeof refs!=='boolean')invalid()
- return {v:1,id:lesson.id,side:lesson.side||null,reverse:!!lesson.reverse,step,tick:ticks%1000,refs,anchor:anchor(lesson.steps[step])}
+ const base={v:1,id:lesson.id,side:lesson.side||null,reverse:!!lesson.reverse,step,tick:ticks%1000,refs,anchor:anchor(lesson.steps[step])}
+ if(companion===undefined)return base
+ if(lesson.kind!=='motion'||!Number.isInteger(position)||!Number.isSafeInteger(companion)||
+    !lesson.steps[companion]||step===companion||
+    (courseLook(lesson,step).to!==companion&&courseLook(lesson,companion).to!==step))invalid()
+ return {...base,v:2,companion,peer:anchor(lesson.steps[companion])}
 }
 export function reopenCourse(p,lang=timeLang()){
- if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==fields.length||!fields.every(k=>Object.hasOwn(p,k))||
-    p.v!==1||typeof p.refs!=='boolean'||typeof p.reverse!=='boolean'||!Number.isSafeInteger(p.step)||p.step<0||
+ const keys=p?.v===2?[...fields,'companion','peer']:fields
+ if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==keys.length||!keys.every(k=>Object.hasOwn(p,k))||
+    ![1,2].includes(p.v)||typeof p.refs!=='boolean'||typeof p.reverse!=='boolean'||!Number.isSafeInteger(p.step)||p.step<0||
     !Number.isInteger(p.tick)||p.tick<0||p.tick>999)invalid()
  let lesson
  if(p.id===wrist){
@@ -32,17 +39,22 @@ export function reopenCourse(p,lang=timeLang()){
  }
  const at=p.step+p.tick/1000
  if(!lesson||at>lesson.steps.length-1||anchor(lesson.steps[p.step])!==p.anchor)invalid()
- return {lesson,position:at,refs:p.refs}
+ const restored={lesson,position:at,refs:p.refs}
+ if(p.v===2){
+   if(!Number.isInteger(p.companion)||coursePlace(lesson,at,p.refs,p.companion).peer!==p.peer)invalid()
+   restored.companion=p.companion
+ }
+ return restored
 }
 export function checkedCourses(value){
  if(!Array.isArray(value)||value.length>motionKeys.length+4)invalid()
  const used=new Set()
  return Array.from(value,p=>{
-   const {lesson,position,refs}=reopenCourse(p)
+   const {lesson,position,refs,companion}=reopenCourse(p)
    const key=slot(p)
    if(used.has(key))invalid()
    used.add(key)
-   return coursePlace(lesson,position,refs)
+   return coursePlace(lesson,position,refs,companion)
  })
 }
 export function readCourses(store){

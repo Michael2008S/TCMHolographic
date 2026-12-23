@@ -201,7 +201,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers}){
    $('coursePin').onclick=async()=>{
      pause();confirmed=null
      try{
-       await pinPosition(localStorage,coursePlace(lesson,position,references.open))
+       await pinPosition(localStorage,coursePlace(lesson,position,references.open,look.companion))
        status.textContent=t('已加入多处收藏，首页进度不变。','Pinned. Home progress unchanged.')
      }catch{status.textContent=t('无法收藏，请检查空间或 100 处上限。','Check storage or the 100-position limit.')}
    }
@@ -213,7 +213,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers}){
      keep.disabled=true
      status.textContent=t('正在保存…','Saving…')
      try{
-       await keepCourse(localStorage,coursePlace(lesson,at,open))
+       await keepCourse(localStorage,coursePlace(lesson,at,open,look.companion))
        refreshCourseHome()
        if(at===position){confirmed={at,open};showSaveState()}
      }catch{status.textContent=t('保存失败。请检查书签版本与本机空间。','Save failed. Check bookmark compatibility and storage.')}

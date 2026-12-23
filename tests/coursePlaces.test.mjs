@@ -89,3 +89,25 @@ test('导入保留旧版缺失字段，区分主动清空，写入失败回滚�
  replaceBackup(store,next,parseBackup({...base,coursePlaces:[]}))
  assert.equal(store.getItem(courseKey),null)
 })
+
+import {courseLook} from '../src/coursePrompts.js'
+import {checkedPositions} from '../src/libraryPositions.js'
+test('每条对照经收藏、书签备份和换语言后仍能回到出发幅，拒绝篡改',()=>{
+ let n=0
+ for(const id of motionKeys){
+   const l=motionLesson(id)
+   for(const i of l.steps.keys()){
+     const j=courseLook(l,i).to,p=coursePlace(l,j,true,i)
+     const restored=parseBackup({...base,coursePlaces:[p],positions:[p]})
+     for(const v of [restored.coursePlaces[0],checkedPositions(restored.positions)[0]]){
+       assert.equal(reopenCourse(v,'en').companion,i)
+       assert.equal(reopenCourse(v,'zh-Hant').position,j)
+       n++
+     }
+     for(const patch of [{peer:'stale'},{companion:j},{tick:1},{companion:999},{companion:null}]){
+       assert.throws(()=>reopenCourse({...p,...patch}))
+     }
+   }
+ }
+ assert.equal(n,20)
+})
