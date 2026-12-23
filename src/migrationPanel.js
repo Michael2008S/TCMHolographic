@@ -1,3 +1,4 @@
+import {positionPicker,positionsNote} from './libraryPositions.js'
 import {word} from './timeWords.js'
 import {downloadText} from './storySheet.js'
 import {moveExport,moveState,countMoved,movePlan,applyMove,moveLimit} from './migration.js'
@@ -51,6 +52,7 @@ export function migrationPanel(dialog,api){
  const readable=()=>host.isConnected&&modal.open
  function reset(msg=''){
    ++request
+   $('movePositions')?.remove()
    status.textContent=msg
    apply.hidden=cancel.hidden=true
    apply.disabled=false;apply.onclick=null
@@ -146,9 +148,26 @@ export function migrationPanel(dialog,api){
      if(plan.empty){record(kind,'note',plan.summary);return reset(plan.summary)}
      counts();status.textContent=plan.summary
      apply.hidden=false
+     let freeze
+     if(here==='places'&&plan.next.positions&&(before.positions.length||plan.next.positions.length)){
+       const host=document.createElement('section')
+       host.id='movePositions'
+       status.before(host)
+       const base=plan.summary.slice(0,-positionsNote(plan.next.positions).length)
+       freeze=positionPicker(host,before.positions,plan.next.positions,picked=>{
+         apply.disabled=!picked
+         if(!picked){
+           status.textContent=w('超过 100 处，取消部分勾选后再确认。','Over 100 positions. Deselect some to continue.')
+           return
+         }
+         plan.next.positions=picked
+         status.textContent=plan.summary=base+positionsNote(picked)
+       })
+     }
      apply.onclick=async()=>{
        if(!active()||apply.disabled)return
        apply.disabled=true
+       freeze?.()
        try{
          if(here==='field'){
            reset()

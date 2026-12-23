@@ -50,6 +50,12 @@ await preview(async({p,tap,shot})=>{
  const empty=await download()
  assert.deepEqual(empty.verses,[])
  const places={...empty,verses:[book],coursePlaces:[saved]}
+ await upload({...places,positions:[book,saved]})
+ assert.equal(await p.locator('#movePositions input:checked').count(),2)
+ await tap('#movePositions label:first-of-type')
+ assert.equal(await p.locator('#movePositions input:checked').count(),1)
+ await tap('#moveCancel')
+ assert.equal((await download()).positions.length,0)
  await set(choice,'yes')
  await upload(places)
  await tap('#moveCancel')

@@ -57,3 +57,18 @@ test('四季与跨篇词位按先后次序、篇章锚点、节气及人体站�
    for(const patch of [{term:24},{step:-1},{season:-1},{at:1-at},{note:'private'}])assert.throws(()=>checkedPositions([{...p,...patch}]))
  }
 })
+
+import {mergeCandidates} from '../src/libraryPositions.js'
+test('逐条合并去重、保留冲突，预览可超限，写入不能截断',()=>{
+ const l=motionLesson('cardiac')
+ const a=coursePlace(l,2,true,0),b=coursePlace(l,2,true,3),c=seasonPlace(0,'shape',1)
+ const options=mergeCandidates([a,c],[b,c])
+ assert.equal(options.length,3)
+ assert.deepEqual(options.filter(x=>x.conflict).map(x=>x.value),[b,a])
+ assert.deepEqual(options.filter(x=>x.file&&x.local).map(x=>x.value),[c])
+ const local=Array.from({length:100},(_,i)=>coursePlace(l,i/1000,true))
+ const union=mergeCandidates(local,[c]).map(r=>r.value)
+ assert.equal(union.length,101)
+ assert.throws(()=>checkedPositions(union))
+ assert.equal(checkedPositions(union.slice(1)).length,100)
+})

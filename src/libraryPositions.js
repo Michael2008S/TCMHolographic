@@ -47,3 +47,46 @@ export function positionLabel(item,lang=timeLang()){
 export function positionsNote(items,lang=timeLang()){
  return items?word('多处收藏将替换为以下 '+items.length+' 处。','Replace saved positions with '+items.length+' entries. ',lang)+items.map(p=>positionLabel(p,lang)).join(' / '):word('文件未含多处收藏，本机保留。','No positions in file. Local positions stay.',lang)
 }
+
+// Canonicalise each side before comparing. The union may exceed the storage
+// limit while it is being previewed, but never at confirmation.
+export function mergeCandidates(local,incoming){
+ const rows=new Map()
+ const slot=p=>p.pair?[p.pair,p.gloss,p.side]:p.section?[p.section,p.season,p.at]:[p.id,p.side,p.reverse,p.step]
+ for(const [origin,items] of [['file',incoming],['local',local]]){
+   for(const value of checkedPositions(items)){
+     const id=JSON.stringify(value)
+     const row=rows.get(id)||{value,file:false,local:false,slot:JSON.stringify(slot(value))}
+     row[origin]=true
+     rows.set(id,row)
+   }
+ }
+ const list=[...rows.values()]
+ return list.map(row=>({...row,conflict:list.some(r=>r!==row&&r.slot===row.slot&&r.file!==row.file)}))
+}
+
+export function positionPicker(host,local,incoming,change){
+ const choices=mergeCandidates(local,incoming)
+ const note=document.createElement('p')
+ note.textContent=word('勾选导入后要保留的多处收藏。默认按文件替换，可同时选两处。','Select positions to keep. File entries are initially selected. Select both to keep both.')
+ host.append(note)
+ const all=document.createElement('button')
+ all.textContent=word('保留两边全部','Keep both sets')
+ host.append(all)
+ const inputs=choices.map(row=>{
+   const label=document.createElement('label'),box=document.createElement('input')
+   box.type='checkbox';box.checked=row.file;box.onchange=refresh
+   label.style.cssText='display:flex;align-items:center;gap:10px;min-height:44px'
+   const source=row.file&&row.local?word('两边相同','Both'):row.file?word('文件','File'):word('本机','Local')
+   label.append(box,source+(row.conflict?word(' · 同处不同状态',' · Different state'):'')+' · '+positionLabel(row.value))
+   host.append(label)
+   return box
+ })
+ function refresh(){
+   const picked=choices.filter((_,i)=>inputs[i].checked).map(row=>row.value)
+   change(picked.length>100?null:checkedPositions(picked))
+ }
+ all.onclick=()=>{for(const box of inputs)box.checked=true;refresh()}
+ refresh()
+ return ()=>{all.disabled=true;for(const box of inputs)box.disabled=true}
+}
