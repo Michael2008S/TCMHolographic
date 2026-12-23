@@ -4,12 +4,14 @@ import {word} from './timeWords.js'
 import {readingLink} from './readings.js'
 
 // Editorial order, side and camera timing are distinct from the quotations.
-export function wristStory(raw,lang){
+export function wristStory(raw,lang,context){
  const request=lessonRequest(raw)
  if(!request||request.linked||request.total>80)return
  const match=/^([左右])?(?:侧)?(?:手)?腕后(?:的)?两(?:条)?线$/.exec(request.text)
  if(!match)return
- const side=match[1]==='右'?'R':'L',w=(a,b)=>word(a,b,lang)
+ const side=match[1]?(match[1]==='右'?'R':'L'):context?.side
+ if(!['L','R'].includes(side))return {chooseSide:true,total:request.total}
+ const w=(a,b)=>word(a,b,lang)
  const title=w((side==='R'?'右':'左')+'腕后两线 · 大指与次指',(side==='R'?'Right':'Left')+' wrist · Thumb and index')
  const lines=versePair(0,lang).lines
  const refs=lines.map(({reading:r,plain})=>({ref:r.heading+' · '+r.start,quote:r.line,note:plain,url:readingLink(r)}))
@@ -19,6 +21,7 @@ export function wristStory(raw,lang){
    w('大指指拇指。穴位标记为编者参照。','大指 means thumb. Point markers are editorial.'),
    '「'+refs[1].quote+'」 · '+w('次指指食指。虚线为编者示意。','次指 means index finger. The dotted line is editorial.')]
  const scenes=keys.map((key,i)=>({key:key+':'+side,note:notes[i],seconds:Math.floor(request.total*(i+1)/4)-Math.floor(request.total*i/4)}))
+ if(context?.reverse){scenes.reverse();refs.reverse()}
  const source=w('《灵枢·经脉第十》观络整理稿，','Lingshu · Jingmai 10, Guanluo transcription, ')+refs.map(r=>r.ref).join(' / ')+w('。腕侧、穴位参照和镜头为编者选取，待核。','. Side, points and shots are editorial. Pending review.')
  return {title,source,scenes,refs,side}
 }

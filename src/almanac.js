@@ -45,7 +45,7 @@ export function seasonPage(){
   </section>`
 }
 
-export function createAlmanac({openAnatomy,show}){
+export function createAlmanac({openAnatomy,show,creator}){
  const panel=$('timeExhibit'),sky=$('seasonSky')
  let current=null,paused=false,position=null,relabel=false,refresh
  document.addEventListener('guanluo:language',()=>{
@@ -230,6 +230,12 @@ export function createAlmanac({openAnatomy,show}){
        otherLine.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
        otherLine.onclick=()=>focusPassage(section,1-at)
        a.append(select,save,otherLine)
+       if(creator){
+         const make=document.createElement('button')
+         make.type='button';make.textContent=w('从本句编排','Compose from this line')
+         make.onclick=()=>{focusPassage(section,at);creator({topic:{...position}})}
+         a.append(make)
+       }
        sharePassage(a,()=>seasonPlace(season,section,at,step,term,via,section==='opening'?peer:undefined))
      })
    }

@@ -45,7 +45,7 @@ export function playPack(pack,play){
  const notes=pack.data.scenes.map(s=>s.note||'')
  play(storySteps(pack),false,false,{author:pack.author,notes})
 }
-export function setupCreator({dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
+export function setupCreator({topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
  const saved=draftStorage()
  let draft,history,clean,updatePending=false
@@ -61,7 +61,8 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    updatePending=true
    updateNotice()
  })
- function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial){
+ function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial,context){
+   const reading=context?.topic??(!context?topic?.():undefined)
    const sequence=!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
@@ -296,7 +297,15 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      if(edit?.issue)throw Error(edit.issue)
      const query=edit?.query||text
      const local=sceneWords(query)?.cn||query
-     const story=wristStory(local,activeLanguage())
+     const story=wristStory(local,activeLanguage(),context?.wrist)
+     if(story?.chooseSide){
+       suggestions.hidden=false
+       for(const [side,en] of [['左','Left'],['右','Right']]){
+         button(suggestions,say(side+'腕',en+' wrist'),'side-'+en,guarded(()=>generate('用'+story.total+'秒讲解'+side+'腕后两线')))
+       }
+       message(say('原文未指定腕侧，请选择。','Choose the wrist. The text gives no side.'))
+       return
+     }
      if(story){
        previousLesson=null
        const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes}}
@@ -324,13 +333,17 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
        message(say('请先核对原句与镜头。确认前保留当前草稿。','Check the passages and shots. Draft unchanged until confirmed.'))
        return
      }
-     const result=localLesson(local,undefined,activeLanguage())
+     const result=localLesson(local,{topic:reading},activeLanguage())
+     if(!result.reading&&/(当前|眼前|这)两[句段]/.test(local)){
+       message(say('请从原文选中两句，或输入两季名称，例如秋春对读。','Select two passages or name the seasons.'))
+       return
+     }
      if(result.reading){
        previousLesson=null
        suggestions.hidden=false
        const host=document.createElement('section')
        suggestions.append(host)
-       mountTalk(host,result)
+       mountTalk(host,result,{},reading?.passage?.at??0)
        message(result.title+' · '+say('文本短讲预览，不改变当前草稿','Reading preview · draft unchanged'))
        return
      }
@@ -462,6 +475,7 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    })
    trials($('trialPanel'))
    labels();filter();load()
+   if(context)guarded(()=>generate(context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
    try{saved.verify(localStorage)}catch(e){
      message(e.message,true)
      try{offerRecovery()}catch{conflict.hidden=true}
@@ -478,6 +492,6 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
    $('dialog').addEventListener('close',()=>document.removeEventListener('guanluo:language',refresh),{once:true})
  }
  $('openCreator').onclick=()=>launch()
- return {open:launch}
+ return {open:launch,compose:context=>launch(null,null,false,activeLanguage(),undefined,context)}
 }
 import {mountTalk} from './cultureTalk.js'

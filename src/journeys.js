@@ -56,7 +56,7 @@ export function journeys({flight,creator,packs,dialog,go,openAnatomy,showPoint,o
      if(key==='trail')updateTrail(b,show,explore,openConcept)
    }
  }
- const almanac=createAlmanac({openAnatomy,show})
+ const almanac=createAlmanac({openAnatomy,show,creator})
  const reader=createReader({show,go,showPoint,clip,openLinks})
  const clock=clockView(go,show,clip,reader,dialog)
  $('journeys').onclick=()=>show()

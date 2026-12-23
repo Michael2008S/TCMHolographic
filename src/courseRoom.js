@@ -20,7 +20,7 @@ export function wristTransition(current,to,reverse,back=false){
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
-export function courseRoom({capture,restore,display,pose,reset,ready,layers,camera,lens}){
+export function courseRoom({compose,capture,restore,display,pose,reset,ready,layers,camera,lens}){
  let session
  function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
@@ -209,6 +209,17 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
    $('courseNext').onclick=()=>direct(Math.floor(position)+1)
    $('courseFit').onclick=()=>{pause();reset(steps[step])}
    $('courseExit').onclick=()=>finish()
+   if(!motion&&compose){
+     const make=document.createElement('button')
+     make.id='composeWrist'
+     make.textContent=t('按本侧和读序编排','Compose with this side and order')
+     $('shareWrist').after(make)
+     make.onclick=()=>{
+       const item=coursePlace(lesson,step,$('courseRefs').open,peer)
+       finish(true)
+       compose({wrist:item})
+     }
+   }
    const keep=$('courseKeep'),status=$('courseSaved'),references=$('courseRefs')
    let confirmed=null
    function showSaveState(){

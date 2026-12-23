@@ -1493,7 +1493,7 @@ const flight=setupFlight({
   body:()=>visual?.mapData(),pause:()=>{guide.stop();setPlaying(false);tutor.interrupt();stopCycle()},
   save:output=>journal.save(output),share:()=>sharing.open(),voice:tutor.voice
 })
-const walks=journeys({creator:()=>creator.open(),packs:()=>packs(),flight:()=>flight.open(),dialog,go,openAnatomy:ids=>{
+const walks=journeys({creator:context=>context?creator.compose(context):creator.open(),packs:()=>packs(),flight:()=>flight.open(),dialog,go,openAnatomy:ids=>{
   guide.stop();focusViewer(false)
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
@@ -2009,6 +2009,7 @@ function courseFrame(step){
   visual.restorePose({...visual.pose(),beating:false,breathing:false,paused:true})
 }
 const classroom=courseRoom({
+  compose:context=>creator.compose(context),
   lens:(width,height)=>visual.lens(width,height),
   layers:wrist=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,null,wrist),
   capture(){
@@ -2161,7 +2162,7 @@ const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,plac
   openView:text=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,{text})
 })
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
-const creator=setupCreator({dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
+const creator=setupCreator({topic:()=>walks.almanac.snapshot(),dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})
 const packs=extensions({dialog,creator:creator.open,play:runPlan,locate:key=>dissect([key])})
 setupLanguages(dialog)

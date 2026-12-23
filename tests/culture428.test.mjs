@@ -61,3 +61,16 @@ test('部分通用备份撤回与重做只恢复有效首项，不信任文件�
    assert.equal(store.getItem(resumeShelf),'verses')
  }
 })
+
+import {wristStory} from '../src/wristStory.js'
+import {localLesson} from '../src/localLesson.js'
+test('无腕侧先询问，显式侧优先，反读按来源方向倒排，保留秋春聚焦句',()=>{
+ const q='用30秒讲解腕后两线'
+ assert.ok(wristStory(q,'zh-CN').chooseSide)
+ const right=wristStory(q,'zh-CN',{side:'R',reverse:true})
+ assert.equal(right.scenes[0].key,'fork:LU.hands:R')
+ assert.equal(wristStory('用30秒讲解左腕后两线','zh-CN',right).side,'L')
+ const passage=seasonPlace(2,'opening',1,2,null,12,0)
+ const r=localLesson('用30秒讲解当前两句',{topic:{kind:'season',index:2,step:2,passage}},'zh-CN')
+ assert.deepEqual(r.steps[1].item,passage)
+})

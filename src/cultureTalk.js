@@ -40,7 +40,7 @@ export function cultureTalk(raw,lang='zh-CN',topic){
  const steps=rows.map((r,i)=>({...r,seconds:Math.round(total*(i+1)/rows.length)-Math.round(total*i/rows.length)}))
  return {reading:true,lang,title,total,steps}
 }
-export function mountTalk(host,plan,{open,read}={}){
+export function mountTalk(host,plan,{open,read}={},initial=0){
  const w=(a,b)=>word(a,b,plan.lang)
  const add=(tag,text,fn)=>{
    const el=document.createElement(tag)
@@ -78,6 +78,6 @@ export function mountTalk(host,plan,{open,read}={}){
    document.addEventListener('visibilitychange',pause)
    timer=setTimeout(()=>index===plan.steps.length-1?pause():run(index+1),plan.steps[i].seconds*1000)
  }
- show(0)
+ show(plan.steps[initial]?initial:0)
  return pause
 }
