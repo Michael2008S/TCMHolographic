@@ -27,3 +27,30 @@ test('六幅腕后与二尖瓣双向离线读本仅由本机目录重建，静�
  }
  for(const code of ['PRIVATE',stopCode('cage',0,1),stopCode('cardiac',0),wristHash({side:'R',reverse:true,step:0})+'?key'])assert.throws(()=>cultureBook(code,'en',qr))
 })
+
+import {readPublicInput} from '../src/deckLink.js'
+import {passageCode} from '../src/culturePosition.js'
+import {pairIds} from '../src/verseCatalog.js'
+import {keysForPair} from '../src/versePlaces.js'
+import {seasonPlace} from '../src/seasonPlaces.js'
+test('三类阅读位置只交接已知词位、篇章和读序，拒绝追加字段',()=>{
+ const entries=pairIds.flatMap((pair,i)=>keysForPair(i).map(gloss=>({pair,gloss,plain:false,sources:3,mode:'source',...(!i?{side:'R'}:{})})))
+ for(const at of [0,1])entries.push(seasonPlace(1,'shape',at,1,6),seasonPlace(3,'opening',at))
+ for(const p of entries){
+   const code=passageCode(p)
+   assert.deepEqual(readPublicInput(code).place,p)
+   assert.equal(readPublicInput(code+'/private'),null)
+   assert.throws(()=>passageCode({...p,secret:1}))
+ }
+ assert.equal(readPublicInput(passageCode(entries[0]).replace('/thumb/','/lu-thumb/')),null)
+})
+test('每幅导出编号可独立返回该幅，另保留原读本起点',()=>{
+ for(const side of ['L','R'])for(const reverse of [true,false])for(let step=0;step<6;step++){
+   const code=wristHash({side,reverse,step}),html=cultureBook(code,'en',qr)
+   const pages=[...html.matchAll(/<samp [^>]+>([^<]+)<\/samp>/g)]
+   assert.equal(pages.length,6)
+   pages.forEach(([,value],n)=>assert.equal(value,wristHash({side,reverse,step:(step+n)%6})))
+ }
+ const html=cultureBook(stopCode('cardiac',3,2),'en',qr)
+ assert(html.includes(stopCode('cardiac',2,3)))
+})

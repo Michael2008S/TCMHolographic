@@ -13,7 +13,7 @@ import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups,readPair,readWrist,readStop}){
+export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups,readPair,readWrist,readStop,readSeason}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  let destination=null,expired=false
@@ -169,7 +169,8 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    if(target.kind==='deck')groups.receive(target.deck)
    else if(target.kind==='motionStop'){pause();readStop(target)}
    else if(target.kind==='wristLesson'){pause();readWrist(target)}
-   else if(target.kind==='versePair'){pause();readPair(target.index)}
+   else if(target.kind==='versePair'){pause();readPair(target.place??target.index)}
+   else if(target.kind==='seasonPlace'){pause();readSeason(target.place)}
    else apply(target)
  }
  $('openScene').onsubmit=e=>{

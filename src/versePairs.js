@@ -1,3 +1,4 @@
+import {sharePassage} from './culturePosition.js'
 import {mountWristGuide} from './wristGuide.js'
 import {pinPosition} from './libraryPositions.js'
 import {withLibraryLock} from './learning.js'
@@ -32,7 +33,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    dialog(w('读一句《灵枢》','Read the Lingshu'),'<section id="verseShelf">'+
      '<header><small>'+w('经脉第十','Jingmai 10')+(i===today?w(' · 今日',' · Today'):'')+'</small>'+
      '<select id="verseSet" aria-label="'+w('切换对读','Choose a pair')+'"></select></header>'+
-     (received&&i===initial?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
+     (received&&(i===initial||pairIds[i]===initial?.pair)?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
      '<p id="verseAsk">'+question+'</p>'+
      (i===0?'<details id="wristGuide"></details><div id="verseHand"><span></span><button data-hand="L">'+w('左侧','Left')+'</button><button data-hand="R">'+w('右侧','Right')+'</button></div>':'')+
@@ -90,10 +91,14 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
    $('verseToday').onclick=()=>open(today)
    $('verseMark').onclick=()=>keep(false)
    $('versePin').onclick=()=>keep(true)
+   function currentPlace(){
+     const term=selectedGloss?.()
+     return {pair:pairIds[i],...(term!=null?{gloss:keysForPair(i)[term]}:{}),plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
+   }
+   sharePassage($('verseBookmarks'),currentPlace)
    async function keep(pin){
      status.setAttribute('aria-busy','true')
-     const term=selectedGloss?.()
-     const place={pair:pairIds[i],...(term!=null?{gloss:keysForPair(i)[term]}:{}),plain:answerShown,...(i===0&&wristSide?{side:wristSide}:{}),sources:sourceMask(),...(['diagram','source'].includes(mode)?{mode}:{})}
+     const place=currentPlace()
      try{
        if(pin){
          await pinPosition(localStorage,place)
@@ -144,5 +149,5 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
  const saved=initial||lastPlace()
  const index=pairIds.indexOf(saved?.pair)
  if(index<0)open(today)
- else{wristSide=saved.side;open(index,saved.plain,saved.sources,true,saved.mode,saved.gloss?keysForPair(index).indexOf(saved.gloss):null)}
+ else{wristSide=saved.side;open(index,saved.plain,saved.sources,!received,saved.mode,saved.gloss?keysForPair(index).indexOf(saved.gloss):null)}
 }

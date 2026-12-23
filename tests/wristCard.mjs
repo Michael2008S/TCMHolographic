@@ -82,6 +82,8 @@ await preview(async({p,tap,shot})=>{
  assert.equal(await decode(sheet.locator('img').first()),wristTarget(place,'step'))
  await sheet.locator('nav button').nth(2).click()
  assert.match(await sheet.innerText('article:visible h2'),/^5/)
+ assert.equal(await sheet.innerText('article:visible samp'),wristHash({...place,step:4}))
+ assert.equal(await sheet.innerText('code'),code)
  await sheet.locator('nav button').nth(0).click()
  assert.match(await sheet.innerText('article:visible h2'),/^4/)
  await sheet.locator('nav button').nth(1).click()

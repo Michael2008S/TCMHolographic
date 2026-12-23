@@ -39,7 +39,7 @@ export function shareVerse(host,index,pair,receive,receiveWrist){
        feedback.textContent=t('请核对整组对读编号，单句链接可在分享面板打开。','Check the pair code. Use Share for individual links.')
        return
      }
-     receive(target.index)
+     receive(target.place??target.index)
    }
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();open()}}
    add('button',t('打开收到的对读或文化卡','Open shared pair or wrist card'),open).id='openVerseCode'

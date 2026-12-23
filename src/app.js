@@ -2028,6 +2028,7 @@ const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:app
 const sharing=setupSharing({
   compare:studyComparison.open,groups:studyComparison,
   readPair:index=>openVerses(index,true),
+  readSeason:place=>walks.almanac.readPlace(place),
   readStop({id,step,companion}){
     if(!classroom.start(motionLesson(id),null,{step,received:true,look:true,companion}))toast(word('请回到图谱再打开定格。','Return to the atlas to open this stop.'))
   },

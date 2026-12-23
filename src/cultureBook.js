@@ -1,6 +1,6 @@
 import {publicAtlas} from './shareLink.js'
-import {parseWrist,wristTarget,wristHint} from './wristLink.js'
-import {parseStop} from './courseStop.js'
+import {wristHash,parseWrist,wristTarget,wristHint} from './wristLink.js'
+import {stopCode,parseStop} from './courseStop.js'
 import {motionLesson} from './motionLesson.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {wristGlosses} from './wristGuide.js'
@@ -59,11 +59,13 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
  const ids=order.map(n=>n+1).join(' → ')
  const pages=order.map(n=>{
    const s=lesson.steps[n]
+   const page=wrist?wristHash({...wrist,step:n}):stopCode('cardiac',n,order.find(i=>i!==n))
    const caption=wrist?w('阅读顺序示意，资料箭头见下方','Reading order. See source arrows below.'):
      w('编者开合示意，非实测轮廓','Editorial opening diagram. Illustrative shape.')
    return '<article><h2>'+safe((n+1)+' · '+s.label)+'</h2>'+diagram(s.phase?.id,n,lesson.steps.length)+
     '<small>'+caption+'</small><p>'+safe(s.text)+'</p><p>'+safe(s.cue)+'</p>'+
-    (s.arrows||[]).map(a=>'<p>'+safe(a)+'</p>').join('')+s.sources.map(a=>link(a.url,a.label)).join(' · ')+'</article>'
+    (s.arrows||[]).map(a=>'<p>'+safe(a)+'</p>').join('')+s.sources.map(a=>link(a.url,a.label)).join(' · ')+
+    '<p>'+link(publicAtlas+page,w('从本页打开','Start here'))+'</p><samp style="overflow-wrap:anywhere;user-select:all">'+safe(page)+'</samp></article>'
  }).join('')
  const notes=wrist?'<blockquote>'+safe(lesson.steps.find(s=>s.quote).quote)+'</blockquote>'+
    wristGlosses(lang).map(g=>'<section><h3>'+safe(g.term)+' · '+safe(g.question)+'</h3><p>'+safe(g.note)+' '+safe(g.view)+'</p>'+link(g.source.url,g.source.label)+'</section>').join(''):''
@@ -89,7 +91,7 @@ export function cultureBook(code,lang='zh-CN',qr=verseQr){
  <nav hidden><button>${w('上幅','Prev')}</button><button data-start="${play}" data-pause="${w('暂停','Pause')}">${play}</button><button>${w('下幅','Next')}</button><button>${w('展开全部','Show all')}</button> ${w('读本页码','Page')} <output aria-live="polite"></output></nav>
  <main>${pages}</main><p>${safe(lesson.limit)}</p>${notes}
  <p>${w('文字、图示及翻译待复核。离线直接读，联网核对出处。公开站可能尚未升级，可复制编号到新版分享面板。','Editorial readings, diagrams and translations await review. Read offline. Sources require a connection. If the public site is older, paste this code in Share in an updated atlas.')}</p>
- <code>${safe(code)}</code><footer>${jump(publicAtlas+code,wrist?'4.15+':'4.18.1+')}${jump(legacy,fallback)}</footer>
+ <p>${w('分享整份读本 · 保留起读处','Complete reader · Original start')}</p><code>${safe(code)}</code><footer>${jump(publicAtlas+code,wrist?'4.15+':'4.18.1+')}${jump(legacy,fallback)}</footer>
  <script>(${reader.toString()})()</script></body></html>`
 }
 export function saveBook(code,lang){

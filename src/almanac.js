@@ -1,3 +1,4 @@
+import {sharePassage} from './culturePosition.js'
 import {pinPosition} from './libraryPositions.js'
 import {seasonPlace,checkedSeason} from './seasonPlaces.js'
 import {structureNames} from './atlasNames.js'
@@ -219,6 +220,7 @@ export function createAlmanac({openAnatomy,show}){
        peer.textContent=at?w('回到前句','Back to first'):w('读另一句','Read the other')
        peer.onclick=()=>focusPassage(section,1-at)
        a.append(select,save,peer)
+       sharePassage(a,()=>seasonPlace(season,section,at,step,term))
      })
    }
  }
