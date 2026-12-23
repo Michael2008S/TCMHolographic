@@ -10,7 +10,7 @@ import {lessonPose,phaseStudy} from './motionLesson.js'
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
-export function courseRoom({capture,restore,display,pose,reset,ready,layers,camera}){
+export function courseRoom({capture,restore,display,pose,reset,ready,layers,camera,lens}){
  let session
  function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
@@ -105,7 +105,7 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
        $('courseRefs').open=false
        details(s)
        mountWristQuestion($('askWrist'),lesson,i,follow,history.length>0,peer,history.at(-1))
-       mountWristCard($('shareWrist'),lesson,i,peer)
+       mountWristCard($('shareWrist'),lesson,i,peer,lens)
        $('coursePage').scrollTop=0
      }
      if(clock){

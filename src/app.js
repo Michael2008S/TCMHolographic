@@ -2009,6 +2009,7 @@ function courseFrame(step){
   visual.restorePose({...visual.pose(),beating:false,breathing:false,paused:true})
 }
 const classroom=courseRoom({
+  lens:(width,height)=>visual.lens(width,height),
   layers:wrist=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,null,wrist),
   capture(){
     if(!canReadCourse())return

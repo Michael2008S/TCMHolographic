@@ -51,8 +51,21 @@ await preview(async({p,tap,shot})=>{
    assert.equal(sent.text,full)
    assert(sent.text.includes(code))
    assert.doesNotMatch(JSON.stringify(sent),/PRIVATE|file:/)
-   if(mode==='step')assert.match(await p.innerText('#wristHint'),/未确认/)
+   if(mode==='step'){
+     assert.match(await p.innerText('#wristHint'),/直接打开这一幅/)
+     assert.doesNotMatch(await p.innerText('#wristHint'),/未确认/)
+   }
    if(mode==='group')assert.match(sent.text,/4.13.*4.14.*4.15/)
+ }
+ for(const [id,ext] of [['#wristPoster',/png$/],['#wristMovie',/mp4$|webm$/]]){
+   const pending=p.waitForEvent('download')
+   await tap(id)
+   const download=await pending
+   assert.match(download.suggestedFilename(),ext)
+   const body=await readFile(await download.path())
+   assert(body.length>10000)
+   assert(!body.includes('PRIVATE'))
+   await writeFile(folder+'/'+download.suggestedFilename(),body)
  }
  await p.selectOption('#wristTarget','first')
  const file=p.waitForEvent('download')

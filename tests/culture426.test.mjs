@@ -180,3 +180,15 @@ test('八个腕部视角逐一核对模型号和观察限制，九个分段保�
  assert.equal(new Set(rows.map(r=>r.id)).size,9)
  assert.ok(rows.every(r=>/FMA[0-9]+.*FMA7370/.test(r.detail)))
 })
+
+import {wristContent} from '../src/wristMedia.js'
+test('腕后媒体按公开编号取两句、出处、三维站位和对照，不接受私有字段',()=>{
+ for(const side of ['L','R'])for(const reverse of [true,false])for(let step=0;step<6;step++){
+   const hash=wristHash({side,reverse,step})
+   const c=wristContent(hash,'zh-CN')
+   assert.equal(c.lines.length,2)
+   assert.equal(c.url,publicAtlas+hash)
+   assert.ok(c.source&&c.lines.every(r=>r.source&&r.quote&&r.plain))
+   assert.throws(()=>wristContent(hash+'?PRIVATE','zh-CN'))
+ }
+})

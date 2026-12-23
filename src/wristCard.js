@@ -1,3 +1,4 @@
+import {mountWristMedia} from './wristMedia.js'
 import {saveBook} from './cultureBook.js'
 import {handoff,wristHash,wristMode,wristTarget,wristHint,parseWrist} from './wristLink.js'
 import {publicDestination} from './receiverPolicy.js'
@@ -32,7 +33,7 @@ export function wristSheet(value,lang=timeLang(),mode='first',make=verseQr){
    '<img alt="QR" src="'+image+'">'+link(url,w('联网打开所选内容','Open selected content online'))+
    '<p>'+w('离线可读本幅与两句。链接需联网，原文未指定左右，词义、图示和翻译待复核。','Read the step and both lines offline. Links require a connection. The text does not specify a side. Glosses, diagrams and translations await review.')+'</p></footer></body></html>'
 }
-export function mountWristCard(host,lesson,i,companion){
+export function mountWristCard(host,lesson,i,companion,lens){
  host.replaceChildren();host.open=false;host.hidden=lesson.id!=='wrist-bridge'
  if(host.hidden)return
  const {lang,side,reverse}=lesson,place={side,reverse,step:i,companion}
@@ -97,6 +98,7 @@ export function mountWristCard(host,lesson,i,companion){
      try{saveBook(wristHash(place),lang)}
      catch{status.textContent=w('未能导出，请复制编号。','Export failed. Copy code instead.')}
    })
+   if(lens)mountWristMedia({add,status,place,lang,lens})
    const preview=add('small','','wristPreview')
    preview.setAttribute('role','status')
    const combined=add('textarea','','wristPackage')
