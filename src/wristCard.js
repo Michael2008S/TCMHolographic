@@ -98,7 +98,7 @@ export function mountWristCard(host,lesson,i,companion,lens){
      try{saveBook(wristHash(place),lang)}
      catch{status.textContent=w('未能导出，请复制编号。','Export failed. Copy code instead.')}
    })
-   if(lens)mountWristMedia({add,status,place,lang,lens})
+   if(lens)mountWristMedia({add,status,place,lang,lens,publicMode:()=>mode.value==='here'?suggested:mode.value})
    const preview=add('small','','wristPreview')
    preview.setAttribute('role','status')
    const combined=add('textarea','','wristPackage')

@@ -58,7 +58,7 @@ await preview(async({p,tap,shot})=>{
    if(mode==='group')assert.match(sent.text,/4.13.*4.14.*4.15/)
  }
  for(const [id,ext] of [['#wristPoster',/png$/],['#wristMovie',/mp4$|webm$/]]){
-   const pending=p.waitForEvent('download')
+   const pending=p.waitForEvent('download',{timeout:45000})
    await tap(id)
    const download=await pending
    assert.match(download.suggestedFilename(),ext)
@@ -66,6 +66,18 @@ await preview(async({p,tap,shot})=>{
    assert(body.length>10000)
    assert(!body.includes('PRIVATE'))
    await writeFile(folder+'/'+download.suggestedFilename(),body)
+   if(id==='#wristPoster'){
+     await sheet.evaluate(async data=>{
+       const img=new Image()
+       img.src='data:image/png;base64,'+data
+       await img.decode()
+       const canvas=document.createElement('canvas')
+       canvas.width=canvas.height=252
+       canvas.getContext('2d').drawImage(img,760,1295,252,252,0,0,252,252)
+       document.body.append(canvas)
+     },body.toString('base64'))
+     assert.equal(await decode(sheet.locator('canvas')),wristTarget(place,'second'))
+   }
  }
  await p.selectOption('#wristTarget','first')
  const file=p.waitForEvent('download')

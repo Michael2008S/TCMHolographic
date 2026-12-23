@@ -45,6 +45,11 @@ test('腕后 72 种对照保存、反读、交接和旧版降级',()=>{
      assert.equal(parseWrist(wristHash(p)).companion,i)
      for(const mode of ['single','step','group'])assert.equal(readHandoff(handoff(p,mode,lang)).companion,i)
      assert.equal(parseWrist(new URL(wristTarget(p,'single')).hash).companion,undefined)
+     for(const mode of ['single','step','group','first','second']){
+       const c=wristContent(wristHash(p),lang,mode)
+       assert.equal(c.url,wristTarget(p,mode))
+       assert.equal(c.code,wristHash(p))
+     }
      assert.throws(()=>wristHash({...p,companion:step}))
    }
  }
