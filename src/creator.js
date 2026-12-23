@@ -345,6 +345,17 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        draft=next
        box.hidden=true
        load()
+       if(context?.retell){
+         const note=$('workScenes').lastElementChild.querySelector(':scope > input')
+         if(note){
+           note.placeholder=tr('哪句话写次指？哪条资料讲表里？','Which line mentions the index finger? Which record explains the pairing?')
+           note.value=''
+           note.dispatchEvent(new Event('input',{bubbles:true}))
+           note.focus()
+           message(note.placeholder)
+           return
+         }
+       }
        message(tr('已带入整段分镜。可撤销，保存草稿前请核对。','Added all shots. You can undo this. Check before saving.'))
        $('workUndo').focus({preventScroll:true})
      })

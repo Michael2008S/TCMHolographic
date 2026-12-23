@@ -127,6 +127,8 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
          if($(id).textContent!==text)$(id).textContent=text
        }
      }else $('courseTime').textContent=s.label
+     if(!motion&&$('composeWrist'))$('composeWrist').textContent=position===last?
+       t('复述两句与表里的区别 · 写进作品','Retell the difference · Compose'):t('按本侧和读序编排','Compose with this side and order')
      $('coursePrev').disabled=position===0
      $('courseNext').disabled=position===last
      if(!request&&motion)$('coursePlay').textContent=position===last?t('重播','Replay'):t('连看','Play')
@@ -249,7 +251,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
      make.onclick=()=>{
        const item=coursePlace(lesson,step,$('courseRefs').open,peer)
        finish(true)
-       compose({wrist:item})
+       compose({wrist:item,retell:step===last})
      }
    }
    const keep=$('courseKeep'),status=$('courseSaved'),references=$('courseRefs')

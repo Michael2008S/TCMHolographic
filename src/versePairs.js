@@ -34,6 +34,7 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      '<header><small>'+w('经脉第十','Jingmai 10')+(i===today?w(' · 今日',' · Today'):'')+'</small>'+
      '<select id="verseSet" aria-label="'+w('切换对读','Choose a pair')+'"></select></header>'+
      (received&&(i===initial||pairIds[i]===initial?.pair)?'<small>'+w('收到的对读 · 不自动保存','Shared pair · No automatic save')+'</small>':'')+
+     (trial?'<details id="firstWrist"><summary>'+w('新手导览 · 两句话怎样读到表里？','First tour · From two lines to a pairing')+'</summary><p>'+w('先对读“大指”和“次指”。用右手作例子，走到 G31 时找一找表里的资料。可随时保存本幅，最后用自己的话讲一遍。','Compare 大指 and 次指. Follow the right wrist to G31 and check the source. Save any stop and retell the story.')+'</p><button id="learnWrist">'+(i?w('先看两句','Show both lines'):w('从右腕开始','Start at right wrist'))+'</button></details>':'')+
      '<div id="verseModes" role="group" aria-label="'+w('阅读方式','Reading mode')+'">'+modes.map(([key,title])=>'<button data-verse-mode="'+key+'">'+title+'</button>').join('')+'</div>'+
      '<p id="verseAsk">'+question+'</p>'+
      (i===0?'<details id="wristGuide"></details><div id="verseHand"><span></span><button data-hand="L">'+w('左侧','Left')+'</button><button data-hand="R">'+w('右侧','Right')+'</button></div>':'')+
@@ -82,6 +83,12 @@ export function verseShelf(dialog,reader,date=new Date(),initial,received=false,
      const resume=back()
      if(trial(side,hand=>{wristSide=hand??side;resume()},step))wristSide=side
      else $('verseStatus').textContent=w('先回到人体图谱，再打开试读。','Return to the atlas before trying the lesson.')
+   }
+   if(trial)$('learnWrist').onclick=()=>{
+     if(!i)return openTrial('R')
+     open(0)
+     $('firstWrist').open=true
+     $('learnWrist').focus()
    }
    const selectedGloss=i===0?mountWristGuide($('wristGuide'),{select:openLine,trial:trial&&openTrial,initial:gloss}):keysForPair(i).length?digitLesson($('digitLesson'),openLine,gloss,i):null
    for(const b of host.querySelectorAll('[data-bridge]'))b.onclick=()=>openTrial(b.dataset.bridge)

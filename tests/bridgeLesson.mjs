@@ -39,7 +39,8 @@ for(const [phone,lang] of [[true,'zh-CN'],[false,'en'],[true,'zh-Hant']])await p
  await tap('[data-verse-mode=source]')
  const before=await p.evaluate(()=>JSON.stringify(localStorage))
  const lesson=bridgeLesson('R',lang)
- await tap('[data-bridge=R]')
+ if(phone){await tap('#firstWrist summary');await tap('#learnWrist')}
+ else await tap('[data-bridge=R]')
  await enter()
  assert.equal(await p.innerText('#courseTitle'),lesson.title)
  assert.equal(await p.innerText('#courseLimit'),lesson.limit)
