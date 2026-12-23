@@ -263,6 +263,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
        open.textContent=positionLabel(item)
        open.onclick=()=>expected.matches()?(item.pair?openPair(item):openCourse(item,true)):list()
        remove.textContent=word('移除','Remove')
+       remove.setAttribute('aria-label',remove.textContent+' '+open.textContent)
        remove.onclick=()=>forgetBookmarks(positions.filter((_,n)=>n!==i),expected,false,false,true)
        row.append(open,remove);host.append(row)
      })

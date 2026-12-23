@@ -33,3 +33,17 @@ test('按词、侧别、幅和出处分别收藏，移机预览与撤回不改�
  write(JSON.parse(store.getItem('undo')))
  assert.deepEqual(readPositions(store),copy.positions)
 })
+
+import {motionLesson} from '../src/motionLesson.js'
+import {positionsNote} from '../src/libraryPositions.js'
+test('三语导入与移除名称区分同字手足、进度及对照方向',()=>{
+ const l=motionLesson('cardiac')
+ const rows=checkedPositions([...['sp-toe','lu-thumb'].map(gloss=>({pair:pairIds[2],gloss,plain:false,sources:0})),
+   ...[.125,.875].map(p=>coursePlace(l,p,true)),...[0,3,undefined].map(i=>coursePlace(l,2,true,i))])
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   const labels=rows.map(x=>positionLabel(x,lang))
+   assert.equal(new Set(labels).size,rows.length)
+   assert.match(labels[2],/12.5%/)
+   assert(labels.every(t=>positionsNote(rows,lang).includes(t)))
+ }
+})

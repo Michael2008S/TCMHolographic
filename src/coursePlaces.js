@@ -74,7 +74,11 @@ export function courseLabel(p,lang=timeLang()){
  const w=(cn,en)=>word(cn,en,lang)
  const label=p.side?(p.side==='R'?w('右侧','Right'):w('左侧','Left'))+' · '+
    (p.reverse?w('反读','Reverse'):w('正读','Forward')):lesson.steps[p.step].part
- return [label,(p.step+1)+' / '+lesson.steps.length,lesson.steps[p.step].label+(p.tick?' → '+lesson.steps[p.step+1].label:'')].join(' · ')
+ const parts=[label,(p.step+1)+' / '+lesson.steps.length,lesson.steps[p.step].label]
+ if(p.tick)parts.push('→ '+lesson.steps[p.step+1].label+' '+(p.tick/10)+'%')
+ else if(p.companion!=null)parts.push(w('对照第 '+(p.companion+1)+' 幅','Compare step '+(p.companion+1)))
+ else if(lesson.kind==='motion')parts.push(w('默认对照','Default comparison'))
+ return parts.join(' · ')
 }
 export function refreshCourseHome(){
  const entry=document.getElementById('resumeCourse')
