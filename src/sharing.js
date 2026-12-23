@@ -6,6 +6,7 @@ import {creatorChoice,diaphragmPeer} from './creatorClip.js'
 import {makerText} from './creatorLanguages.js'
 import {setupMedia} from './sceneMedia.js'
 import {describeShare} from './shareLink.js'
+import {shortInput} from './lessonReceiver.js'
 import {readPublicInput} from './deckLink.js'
 import {publicDestination} from './receiverPolicy.js'
 import {recommendedChoice,receiverOptions,receiverPolicy,shareTarget} from './shareTarget.js'
@@ -13,7 +14,7 @@ import {drawQr} from './localQr.js'
 
 const $=id=>document.getElementById(id)
 
-export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups,readPair,readWrist,readStop,readSeason}){
+export function setupSharing({capture,pause,apply,toast,lens,series,compose,compare,groups,readPair,readShort,readWrist,readStop,readSeason}){
  const modal=$('sceneShare'),status=$('shareStatus'),url=$('sceneURL'),input=$('sceneText'),qr=$('shareQR')
  const receiver=$('shareReceiver'),original=$('sameVersion')
  let destination=null,expired=false
@@ -166,7 +167,8 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
    catch(error){if(error.name!=='AbortError')message('无法打开系统分享，请使用复制链接。')}
  }
  function present(target){
-   if(target.kind==='deck')groups.receive(target.deck)
+   if(target.kind==='shortLesson'){pause();readShort(target)}
+   else if(target.kind==='deck')groups.receive(target.deck)
    else if(target.kind==='motionStop'){pause();readStop(target)}
    else if(target.kind==='wristLesson'){pause();readWrist(target)}
    else if(target.kind==='versePair'){pause();readPair(target.place??target.index)}
@@ -175,7 +177,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
  }
  $('openScene').onsubmit=e=>{
    e.preventDefault()
-   const target=readPublicInput(input.value)
+   const target=shortInput(input.value)||readPublicInput(input.value)
    if($('importScene').hidden)return
    if(!target)return message('场景编号无效或版本不兼容。请检查复制的内容。')
    modal.close()
@@ -183,7 +185,7 @@ export function setupSharing({capture,pause,apply,toast,lens,series,compose,comp
  }
  function receive(){
    if(document.body.dataset.reviewKit||!location.hash.startsWith('#scene/'))return
-   const scene=readPublicInput(location.hash)
+   const scene=shortInput(location.hash)||readPublicInput(location.hash)
    if(!scene)return toast('场景链接无效或版本不兼容。')
    if(document.querySelector('dialog[open]'))return toast('请先关闭当前窗口，再从分享面板粘贴链接。')
    present(scene)

@@ -1,3 +1,5 @@
+import {startOf,delivery} from './lessonReceiver.js'
+import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
 import {exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor} from './lessonSources.js'
@@ -46,7 +48,7 @@ export function playPack(pack,play){
  validatePack(pack)
  if(pack.kind!=='story')throw Error('只能播放分镜')
  const notes=pack.data.scenes.map(s=>s.note||'')
- play(storySteps(pack),false,false,{author:pack.author,notes})
+ play(storySteps(pack),false,false,{author:pack.author,notes},undefined,startOf(pack.data.scenes))
 }
 export function setupCreator({topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
@@ -66,7 +68,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
  })
  function launch(item,hash,structureOnly=false,sequenceLanguage=activeLanguage(),resolveTrial,context){
    const reading=context?.topic??(!context?topic?.():undefined)
-   const sequence=context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial)
+   const sequence=context?.sequence??(context?.phase?phaseSequence(context.phase,sequenceLanguage):!item&&!structureOnly&&creatorSequence(hash,sequenceLanguage,resolveTrial))
    const choice=creatorChoice(hash)
    let clip=choice?.structureOnly===structureOnly?choice.clip:null
    if(item){
@@ -111,6 +113,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
     <label class="makerConfirm"><input id="workConsent" type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
     <div class="makerTools" id="editionActions"></div>
+    <details id="workSend"><summary>给同伴预览</summary><p></p><textarea readonly rows="3" style="width:100%" aria-label="公开短课编号"></textarea><div class="makerTools"></div></details>
     <p>扩展包可在另一台设备的「扩展管理」中导入。讲义可离线阅读或打印，内含每一镜的公开图谱入口。</p>
    </section>`)
    function labels(){
@@ -165,6 +168,8 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    let encoding
    function changed(edit){
      encoding?.abort()
+     $('workSend').open=false
+     $('workSend').querySelector('textarea').value=''
      previousLesson=null
      clearSuggestions()
      alignOrigin(draft,fresh().source,false,lastOrder)
@@ -237,6 +242,12 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        controls.className='makerTools'
        const items=draft.data.scenes
        const move=n=>{const j=i+n;[items[j],items[i]]=[items[i],items[j]];draw();host.children[j].querySelector('button:not(:disabled)').focus()}
+       const mark=button(controls,say('播放起点','Play from here'),'start',()=>{
+         for(const other of items)delete other.start
+         s.start=true;draw()
+       })
+       mark.setAttribute('aria-pressed',String(i===startOf(items)))
+       if(i===startOf(items))mark.textContent='▶ '+mark.textContent
        if(i)button(controls,say('设为首镜','Make first'),'first',()=>{items.unshift(items.splice(i,1)[0]);draw()})
        button(controls,'上移','up',()=>move(-1)).disabled=!i
        button(controls,'下移','down',()=>move(1)).disabled=i===items.length-1
@@ -273,6 +284,14 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      box.querySelector('strong').textContent=sequence.route
      box.querySelector('p').textContent=(sequence.label?sequence.label+' · ':'')+sequence.ids.join(' · ')+'　'+sequence.note
      renderShots($('workSequenceShots'),sequence.steps,-1,null,sequenceLanguage)
+     for(const [i,s] of sequence.scenes.entries()){
+       const row=citationFor(s,sequenceLanguage)
+       if(row){
+         const p=document.createElement('p')
+         p.textContent=(i+1)+' · '+row.quote+' · '+row.ref
+         $('workSequenceShots').append(p)
+       }
+     }
      box.querySelector('small').textContent=tr('新建后可以撤销。已保存的草稿保持不变。','You can undo this. Your saved draft stays unchanged.')
      const confirm=$('workSequenceStart'),cancel=$('workSequenceCancel')
      confirm.textContent=tr('以整段新建','Start a new draft')
@@ -510,6 +529,26 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    $('workLanguage').onchange=()=>{$('workConsent').checked=false}
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))
+   const send=$('workSend')
+   send.ontoggle=guarded(()=>{
+     if(!send.open)return
+     const dest=publicDestination(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
+     const data=delivery(draft,dest)
+     const box=send.querySelector('textarea'),bar=send.querySelector('div')
+     box.value=data.hash
+     bar.replaceChildren()
+     send.querySelector('p').textContent=say('4.28 起可在分享面板粘贴编号。保留镜序、侧别、时长、引用和起点，不含署名、白话改写与说明。','Paste the ID in Share on 4.28+. Order, side, timing, sources and start only. No byline or private text.')+
+       (data.full?'':say(' 公开站未确认支持整课。单镜链接仅保留第 '+(data.start+1)+' 镜，省略其他镜头、文字、引用与时长。可另存离线读本。',' Public site support unconfirmed. Single shot only, without sequence, text, references or timing. Save the offline reader for full content.'))
+     const copy=async text=>{
+       try{await navigator.clipboard.writeText(text);message(say('已复制','Copied'))}
+       catch{box.value=text;box.focus();box.select()}
+     }
+     button(bar,say('复制同版编号','Copy lesson ID'),'short-code',()=>copy(data.hash))
+     if(data.url)button(bar,data.full?say('复制整课链接','Copy link'):say('仅复制起点单镜','Copy first view only'),'short-url',()=>copy(data.url))
+     if(navigator.share)button(bar,say('分享同版编号','Share ID'),'short-send',guarded(async()=>{
+       try{await navigator.share({text:data.hash})}catch(e){if(e.name!=='AbortError')throw e}
+     }))
+   })
    const editions=$('editionActions')
    const cancel=button(editions,say('取消制作','Cancel export'),'cancel-export',()=>encoding?.abort())
    cancel.hidden=true
@@ -555,7 +594,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    })
    trials($('trialPanel'))
    labels();filter();load()
-   if(context&&!context.phase)guarded(()=>generate(context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
+   if(context&&!context.phase&&!context.sequence)guarded(()=>generate(context.wrist?'用30秒讲解腕后两线':'用30秒讲解当前两句'))()
    try{saved.verify(localStorage)}catch(e){
      message(e.message,true)
      try{offerRecovery()}catch{conflict.hidden=true}

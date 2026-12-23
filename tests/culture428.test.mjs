@@ -210,3 +210,23 @@ test('三门动态课任选起始阶段，单看与整体均回到原帧，时�
    assert.equal(phaseSequence({id,index:.3,solo},lang),undefined)
  }
 })
+
+import {delivery,shortInput,startOf} from '../src/lessonReceiver.js'
+test('公开短课只能携带目录字段，异版单镜、离线编号、未知版本、越界与篡改',()=>{
+ const p=sample(),scenes=p.data.scenes
+ scenes[1].start=true;scenes[1].paraphrase='秘密';p.author='私密署名'
+ const old=delivery(p,{receiver:{major:4,minor:24}})
+ assert.ok(old.url&&!old.full&&!old.url.includes('/short/'))
+ assert.equal(delivery(p,{}).url,null)
+ const {url,hash}=delivery(p,{receiver:{major:4,minor:28}})
+ for(const raw of [url,hash]){
+   assert.doesNotMatch(raw,/秘密|署名|note|author|tour-test/)
+   const copy=shortInput(raw).sequence.scenes
+   assert.equal(startOf(copy),1)
+   assert.deepEqual(copy.map(s=>s.key),scenes.map(s=>s.key))
+   assert.equal(copy[1].citation,'w0')
+   assert.ok(copy.every(s=>!s.paraphrase&&!s.note))
+ }
+ for(const bad of [hash+'/',hash+',note',hash.replace('w0','w4'),hash.replace('/1/route','/5/route'),hash.replace('LU','ZZ'),url+'?private=1'])assert.equal(shortInput(bad),undefined,bad)
+ scenes[0].start=true;assert.throws(()=>delivery(p))
+})

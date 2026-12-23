@@ -2038,6 +2038,7 @@ const classroom=courseRoom({
 })
 const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes(),pictures:(views,active)=>visual.deckPictures(views,active)})
 const sharing=setupSharing({
+  readShort:({sequence})=>creator.compose({sequence}),
   compare:studyComparison.open,groups:studyComparison,
   readPair:index=>openVerses(index,true),
   readSeason:place=>walks.almanac.readPlace(place),
