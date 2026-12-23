@@ -1,4 +1,4 @@
-// Only the full test runner registers finished copies. A name, age or
+// Only the test runner registers finished copies. A name, age or
 // results.json by itself never grants permission to delete a directory.
 import {createReadStream} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -64,6 +64,70 @@ export async function recordRun(work,dir){
  await writeFile(join(work,history,name+'.json'),JSON.stringify(entry,null,2)+'\n',{flag:'wx'})
 }
 
+// Only register after the runner has closed all child processes and written
+// the final reports. Keep reports at their original paths for retry and compare.
+const focusName=/^focus-[A-Za-z0-9]{6}$/
+const focusHistory='incremental-history'
+const transient=['src','tests','tools','data','desktop','runtime','speech','examples',
+ 'dist','release','deck.pdf','cover.jpg','node_modules']
+
+export async function recordFocus(work,dir){
+ const name=basename(dir)
+ if(!focusName.test(name)||resolve(dirname(dir))!==resolve(work))throw Error('增量目录无效')
+ await directory(work)
+ await directory(dir)
+ const ledger=join(work,focusHistory)
+ await directory(ledger,true)
+ for(const file of ['results.json','summary.json','report.md']){
+   if(!(await lstat(join(dir,file))).isFile())throw Error('缺少增量报告')
+ }
+ const json=async file=>JSON.parse(await readFile(join(dir,file),'utf8'))
+ const report=await json('results.json'),summary=await json('summary.json')
+ if(!Array.isArray(report.jobs)||!report.jobs.length||!Array.isArray(report.results)||
+    typeof report.success!=='boolean'||summary.success!==report.success||
+    summary.jobs!==report.jobs.length||report.mode==='full')throw Error('增量未完成')
+ const entry={schema:1,name,finished:Date.now(),success:report.success,...await fingerprint(dir)}
+ await writeFile(join(ledger,name+'.json'),JSON.stringify(entry)+'\n',{flag:'wx'})
+}
+
+export async function rotateFocus(work,{apply=false,log=console.log}={}){
+ const ledger=join(work,focusHistory)
+ if(!await directory(work)||!await directory(ledger))return []
+ const records=[],targets=[]
+ for(const file of await readdir(ledger)){
+   if(!/^focus-[a-zA-Z0-9]{6}\.json$/.test(file))continue
+   try{
+     const path=join(ledger,file)
+     if(!(await lstat(path)).isFile())continue
+     const r=JSON.parse(await readFile(path,'utf8'))
+     if(r.schema===1&&r.name===file.slice(0,-5)&&Number.isSafeInteger(r.finished)&&
+        typeof r.success==='boolean'&&/^[a-f0-9]{64}$/.test(r.digest)&&
+        await directory(join(work,r.name)))records.push(r)
+   }catch{log('跳过异常增量登记',file)}
+ }
+ records.sort((a,b)=>b.finished-a.finished||b.name.localeCompare(a.name))
+ const failure=records.find(r=>!r.success)
+ for(const r of records.slice(5)){
+   if(r===failure)continue
+   const dir=join(work,r.name)
+   try{
+     if((await fingerprint(dir)).digest!==r.digest){
+       log('保留已变动的增量副本',r.name)
+       continue
+     }
+     if(apply){
+       // Do not follow the dependency symlink. Preserve all root reports,
+       // logs and .work evidence, including browser results and screenshots.
+       for(const name of transient)await rm(join(dir,name),{recursive:true,force:true,maxRetries:2})
+       await rm(join(ledger,r.name+'.json'))
+     }
+     targets.push(r.name)
+     log(apply?'已精简增量副本':'预计精简增量副本',r.name)
+   }catch(e){log('跳过增量副本',r.name,e.message)}
+ }
+ return targets
+}
+
 async function size(path){
  const stat=await lstat(path)
  if(stat.isFile())return stat.size
@@ -113,5 +177,6 @@ export async function cleanup(work,{apply=false,log=console.log}={}){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const args=process.argv.slice(2)
  if(args.length!==1||!['--apply','--preview'].includes(args[0]))throw Error('请使用 npm run clean:preview 或 npm run clean')
+ await rotateFocus(resolve('.work'),{apply:args[0]==='--apply'})
  await cleanup(resolve('.work'),{apply:args[0]==='--apply'})
 }

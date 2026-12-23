@@ -102,3 +102,54 @@ test('损坏的记录不能挤占最近两次回归的名额',async t=>{
  assert.deepEqual(await cleanup(work,{apply:true,...silent}),[])
  assert.ok(existsSync(join(work,'validation-111111')))
 })
+
+import {recordFocus,rotateFocus} from '../tools/workspace-cleanup.mjs'
+
+async function focus(work,n,success=true){
+ const dir=join(work,'focus-'+String(n).padStart(6,'0'))
+ await mkdir(dir)
+ for(const name of ['dist','release','src','.work','logs']){
+   await mkdir(join(dir,name))
+   await writeFile(join(dir,name,'test.txt'),'keep evidence')
+ }
+ await symlink(join(work,'..','node_modules'),join(dir,'node_modules'),process.platform==='win32'?'junction':'dir')
+ await writeFile(join(dir,'results.json'),JSON.stringify({jobs:[{}],results:[],success,mode:'changed'}))
+ await writeFile(join(dir,'summary.json'),JSON.stringify({jobs:1,success}))
+ await writeFile(join(dir,'report.md'),'report')
+ return dir
+}
+
+test('增量轮换保留最近五份、最近失败、未登记、后改动及所有历史报告',async t=>{
+ const {work,root}=await setup(t)
+ const pending=await focus(work,0)
+ const dirs=[]
+ for(let i=1;i<=9;i++){
+   const dir=await focus(work,i,i>2)
+   dirs.push(dir)
+   await recordFocus(work,dir)
+ }
+ await writeFile(join(dirs[2],'src/test.txt'),'edited')
+ const expected=['focus-000004','focus-000001']
+ assert.deepEqual(await rotateFocus(work,silent),expected)
+ assert(existsSync(join(dirs[0],'dist')))
+ assert.deepEqual(await rotateFocus(work,{...silent,apply:true}),expected)
+ assert.deepEqual(await rotateFocus(work,silent),[])
+ for(const dir of [pending,...dirs]){
+   const retained=![dirs[0],dirs[3]].includes(dir)
+   for(const file of ['src','dist','release','node_modules'])assert.equal(existsSync(join(dir,file)),retained)
+   for(const file of ['report.md','results.json','summary.json','logs/test.txt','.work/test.txt'])assert(existsSync(join(dir,file)))
+ }
+ assert.equal(await readFile(join(root,'node_modules/keep'),'utf8'),'original')
+})
+
+test('增量登记拒绝不完整报告、外部路径与非依赖链接',async t=>{
+ const {work,root}=await setup(t)
+ const dir=await focus(work,1)
+ await assert.rejects(recordFocus(work,join(root,'focus-111111')))
+ await writeFile(join(dir,'summary.json'),'{}')
+ await assert.rejects(recordFocus(work,dir))
+ await writeFile(join(dir,'summary.json'),'{"jobs":1,"success":true}')
+ await symlink(join(root,'node_modules'),join(dir,'dist','outside'),process.platform==='win32'?'junction':'dir')
+ await assert.rejects(recordFocus(work,dir))
+ assert.deepEqual(await rotateFocus(work,{...silent,apply:true}),[])
+})

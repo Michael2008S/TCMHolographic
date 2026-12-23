@@ -6,7 +6,7 @@ import {totalmem,availableParallelism} from 'node:os'
 import {lstat,copyFile,mkdir,mkdtemp,readFile,readdir,symlink} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {join,dirname,resolve} from 'node:path'
-import {recordRun,cleanup} from '../tools/workspace-cleanup.mjs'
+import {recordRun,cleanup,recordFocus,rotateFocus} from '../tools/workspace-cleanup.mjs'
 import {officialId} from '../tools/analytics-config.mjs'
 
 import {verifyCases,markdown} from './test-report.mjs'
@@ -196,6 +196,11 @@ if(full)try{
  await recordRun(resolve('.work'),cwd)
  await cleanup(resolve('.work'),{apply:true})
 }catch(e){console.warn('保留回归副本，清理未完成。',e.message)}
+
+if(!full)try{
+ await recordFocus(resolve('.work'),cwd)
+ await rotateFocus(resolve('.work'),{apply:true})
+}catch(e){console.warn('保留增量副本，清理未完成。',e.message)}
 
 if(key&&report.success)await save(join(sharedRoot,'queue'),key+'-receipt',{key,start:started,end:Date.now(),cwd})
 }
