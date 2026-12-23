@@ -13,7 +13,7 @@ test('离线公开站记录与同版站点分别覆盖所有目录镜头',()=>{
  for(const {hash} of catalogRows(shots,links)){
    const full=shareTarget(hash)
    assert.equal(recommendedChoice([full],same),'exact')
-   assert.equal(recommendedChoice([full],publicReceiver('file:///atlas.html')),full.minimum==='4.26'?'v40':'exact')
+   assert.equal(recommendedChoice([full],publicReceiver('file:///atlas.html')),'exact')
    const choice=recommendedChoice([full],old)
    const sent=shareTarget(hash,receiverPolicy('',choice))
    assert.equal(sent.original,hash)
