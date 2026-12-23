@@ -5,7 +5,7 @@ import {randomBytes} from 'node:crypto'
 import {pipeline} from 'node:stream/promises'
 import {weights,home,modelFile,verify} from '../runtime/weights.mjs'
 
-export async function manager({force=false,request=fetch,load=async()=>(await import('../runtime/inference.mjs')).loadTeacher()}={}){
+export async function manager({force=false,diskInfo=statfs,request=fetch,load=async()=>(await import('../runtime/inference.mjs')).loadTeacher()}={}){
  const pref=join(home,'provider.json'),part=modelFile+'.part'
  const runtime=existsSync(new URL('../runtime/node_modules/node-llama-cpp/package.json',import.meta.url))
  const token=randomBytes(24).toString('hex')
@@ -37,7 +37,7 @@ export async function manager({force=false,request=fetch,load=async()=>(await im
  async function install(source,signal){
    received=0
    try{
-     const disk=await statfs(home)
+     const disk=await diskInfo(home)
      if(disk.bavail*disk.bsize<weights.size+1048576)throw Error('space')
      if(!source){
        const resp=await request(weights.url,{signal})

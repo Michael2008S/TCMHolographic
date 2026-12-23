@@ -25,7 +25,12 @@ test('不完整或取消的下载不影响旧文件，加载失败保持离线�
  const file=join(dir,'teacher.gguf')
  await writeFile(file,'old')
  let called=0,disposed=false
- const m=await manager({request:async(url,{signal})=>{
+ const low=await manager({diskInfo:async()=>({bavail:1,bsize:4096}),request:async()=>{called++;throw Error('unexpected download')}})
+ await low.action('download')
+ assert.match((await low.snapshot()).error,/可用空间不足/)
+ assert.equal(called,0)
+ assert.equal(await readFile(file,'utf8'),'old')
+ const m=await manager({diskInfo:async()=>({bavail:1048576,bsize:4096}),request:async(url,{signal})=>{
    assert.ok(url.startsWith('https://huggingface.co/Qwen/'))
    if(++called===2)return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)))
    return {url,ok:true,body:[Buffer.from('corrupt')]}
