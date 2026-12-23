@@ -2019,6 +2019,7 @@ const classroom=courseRoom({
     $('info').scrollTop=scroll
   },
   display:courseFrame,
+  camera:{get:()=>visual.view(),restore:v=>visual.restoreView(v),turn:v=>visual.portrait(v)},
   pose:state=>visual.restorePose({...visual.pose(),...state}),
   reset:step=>step.scene.kind==='study'?visual.reset():courseFrame(step),
   ready:()=>visual.captureReady()

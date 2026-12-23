@@ -53,3 +53,11 @@ test('正反读均按引文回看，只允许明确的移动，不把复合自�
    assert.equal(wristMove('换到左侧，再删除收藏',l,2),undefined)
  }
 })
+
+test('完整换侧与视角短句才可执行，拒绝不明的后续动作',()=>{
+ const l=bridgeLesson('R','zh-CN',true)
+ for(const q of ['换到左侧，再从背面看','換到左側，再從背面看','Switch to left and view from the back'])
+   assert.deepEqual(wristMove(q,l,2),{side:'L',view:'rear'})
+ assert.deepEqual(wristMove('换到右侧，再看原句',l,2),{side:'R',at:5})
+ for(const q of ['换到左侧，再从背面看并保存','换到左侧，再从背面','切换到右侧再'])assert.equal(wristMove(q,l,2),undefined)
+})

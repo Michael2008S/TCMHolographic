@@ -32,6 +32,8 @@ export function stopAnswer(lesson,i,raw,to){
  const s=lesson.steps[i]
  if(lesson.kind!=='motion'||!s||typeof raw!=='string'||raw.length>80)return
  const intent=dialogueIntent(raw)
+ if(intent==='why')return [s.label,s.text,s.cue,...s.sources.map(v=>v.label)].join('\n')
+ if(intent==='near')return word('请先选定要比较的结构。阶段画面不能证明空间相邻。','Choose a structure first. Stages cannot establish adjacency.',lesson.lang)
  if(intent==='text')return word('本幅为编者阶段讲稿，没有古籍原句。','This step is editorial and has no classical quotation.',lesson.lang)+' '+s.text
  if(intent==='art')return [s.cue,lesson.limit].join('\n')
  if(intent==='diff'&&lesson.steps[to]){

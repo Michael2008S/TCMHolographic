@@ -10,7 +10,7 @@ import {lessonPose} from './motionLesson.js'
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
-export function courseRoom({capture,restore,display,pose,reset,ready,layers}){
+export function courseRoom({capture,restore,display,pose,reset,ready,layers,camera}){
  let session
  function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
@@ -126,8 +126,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers}){
      if(!to)return
      const at=to.at??step,side=to.side??lesson.side
      if(!steps[at]||!['L','R'].includes(side))return
-     if(!action.back&&(at!==step||side!==lesson.side)){
-       history.push({side:lesson.side,at:step,refs:$('courseRefs').open})
+     if(!action.back&&(at!==step||side!==lesson.side||to.view)){
+       history.push({side:lesson.side,at:step,refs:$('courseRefs').open,camera:camera?.get()})
        if(history.length>12)history.shift()
      }
      if(side!==lesson.side){
@@ -140,6 +140,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers}){
      }
      step=-1
      jump(at)
+     if(action.back&&to.camera)camera.restore(to.camera)
+     else if(to.view)camera.turn(to.view)
      $('courseRefs').open=!!to.refs
      const ask=$('askWrist')
      ask.open=true
