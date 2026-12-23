@@ -1,3 +1,4 @@
+import {mountTalk} from './cultureTalk.js'
 import {culturePrompt} from './cultureQuestions.js'
 import {viewGuide} from './viewGuide.js'
 import {studyView,sceneHash} from './studyViews.js'
@@ -136,7 +137,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
+export function setupPocket({openReading,openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const body=modal.querySelector('.pocketBody')
@@ -317,6 +318,13 @@ export function setupPocket({openLayers,openStill,chat,showChat,observation,conv
   if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
   const lesson=prepared?{steps:[]}:conversation.lesson(q)
+  if(lesson.reading&&!guard(q)){
+    talk(q,lesson.title+' · '+lesson.total+say(' 秒',' s'))
+    const host=add(out,'section','')
+    host.id='cultureTalk'
+    cancelPlan=mountTalk(host,lesson,{open:item=>{modal.close();openReading(item)},read:text=>{reader.stop();guided=text;$('readReply').click()}})
+    return
+  }
   const scene=prepared||(!lesson.still&&!lesson.reference&&!lesson.clarification&&!lesson.comparison&&intent&&conversation.run(intent))
   frameButtons()
   const {steps:lecture,clarification,reference,review}=scene?{steps:[]}:lesson

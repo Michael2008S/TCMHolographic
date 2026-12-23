@@ -3,6 +3,12 @@ import assert from 'node:assert/strict'
 
 for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
  await tap('#startAsk')
+ await ask('用20秒讲解两个大指')
+ assert.match(await p.innerText('#cultureTalk'),/起於大指/)
+ await tap('[data-talk-next]')
+ assert.match(await p.innerText('#cultureTalk'),/循魚際/)
+ await ask('用20秒讲解被髮緩形')
+ assert.match(await p.innerText('#cultureTalk'),/被髮緩形/)
  await ask('看看心脏')
  await wait(1000)
  await ask('画面上红色的是什么')

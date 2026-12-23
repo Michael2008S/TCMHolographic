@@ -1,0 +1,76 @@
+import {digitRows} from './verseDigits.js'
+import {readingLink} from './readings.js'
+import {pairIds} from './verseCatalog.js'
+import {shapeReading,seasonReading,seasonSource} from './seasonCulture.js'
+import {seasonPlace} from './seasonPlaces.js'
+import {word} from './timeWords.js'
+import {lessonRequest} from './lessonLanguage.js'
+
+// Text cuts keep a public reading destination. They never enter the 3D
+// storyboard parser as model commands or turn a metaphor into a coordinate.
+export function cultureTalk(raw,lang='zh-CN'){
+ const question=/^为什么两句都写[“「]?大指[”」]?[?？]?$/.test(raw)
+ const req=lessonRequest(question?'用30秒讲解两个大指':raw)
+ if(!req||req.linked)return
+ const w=(cn,en)=>word(cn,en,lang)
+ const subject=req.text
+ let rows,title
+ if(['两个大指','手还是足','手足大指','手指和脚趾'].includes(subject)){
+   title=w('读段名 · 手还是足','Read the headings · Hand or foot?')
+   rows=digitRows(lang).filter((_,i)=>subject==='手还是足'||i!==1).map(({reading:r,id,note})=>({
+     ref:r.heading,quote:r.line,note,url:readingLink(r),item:{pair:pairIds[2],gloss:id,plain:false,sources:0}
+   }))
+ }else if(['形','跨篇读形','被髮缓形','被发缓形','故能形与神俱'].includes(subject)){
+   title=w('两个篇章里的“形”','形 in two chapters')
+   rows=shapeReading(lang).map((r,i)=>({...r,item:seasonPlace(0,'shape',i)}))
+   if(subject.startsWith('被'))rows.reverse()
+ }else if(['春冬对读','夏秋对读'].includes(subject)){
+   const season=Number(subject.startsWith('夏')),pair=seasonReading(season,lang)
+   title=pair.title
+   rows=pair.entries.map(({ref,quote,gloss},i)=>({ref,quote,note:gloss,url:seasonSource,item:seasonPlace(season,'opening',i)}))
+ }else return
+ const total=req.total
+ const steps=rows.map((r,i)=>({...r,seconds:Math.round(total*(i+1)/rows.length)-Math.round(total*i/rows.length)}))
+ return {reading:true,lang,title,total,steps}
+}
+export function mountTalk(host,plan,{open,read}={}){
+ const w=(a,b)=>word(a,b,plan.lang)
+ const add=(tag,text,fn)=>{
+   const el=document.createElement(tag)
+   el.textContent=text
+   if(fn){el.type='button';el.onclick=fn}
+   host.append(el);return el
+ }
+ let index=0,timer
+ const header=add('strong',''),quote=add('blockquote',''),note=add('p','')
+ const link=add('a',w('核对原文 ↗','Check source ↗'))
+ link.target='_blank';link.rel='noreferrer'
+ const prev=add('button',w('上一段','Previous'),()=>show(index-1))
+ const play=add('button','',()=>timer?pause():run(index))
+ const next=add('button',w('下一段','Next'),()=>show(index+1))
+ next.dataset.talkNext=''
+ if(read)add('button',w('朗读本段','Read aloud'),()=>{pause();read(quote.textContent+'。'+note.textContent)})
+ if(open)add('button',w('到原文继续','Continue reading'),()=>{pause();open(plan.steps[index].item)})
+ add('small',w(' · 编者导读待核。时长指自动翻页，朗读单独控制。',' · Notes pending review. Timing controls pages only.'))
+ function pause(){
+   clearTimeout(timer);timer=null
+   play.textContent=w('连看','Play')
+   document.removeEventListener('visibilitychange',pause)
+ }
+ function show(i){
+   pause()
+   const s=plan.steps[index=i]
+   header.textContent=(index+1)+' / '+plan.steps.length+' · '+s.ref
+   quote.textContent=s.quote;note.textContent=s.note
+   link.href=s.url;prev.disabled=index===0;next.disabled=index===plan.steps.length-1
+ }
+ function run(i){
+   if(!host.isConnected||document.hidden)return pause()
+   show(i)
+   play.textContent=w('暂停','Pause')
+   document.addEventListener('visibilitychange',pause)
+   timer=setTimeout(()=>index===plan.steps.length-1?pause():run(index+1),plan.steps[i].seconds*1000)
+ }
+ show(0)
+ return pause
+}

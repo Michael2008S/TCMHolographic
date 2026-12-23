@@ -281,6 +281,15 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
      const query=edit?.query||text
      const local=sceneWords(query)?.cn||query
      const result=localLesson(local,undefined,activeLanguage())
+     if(result.reading){
+       previousLesson=null
+       suggestions.hidden=false
+       const host=document.createElement('section')
+       suggestions.append(host)
+       mountTalk(host,result)
+       message(result.title+' · '+say('文本短讲预览，不改变当前草稿','Reading preview · draft unchanged'))
+       return
+     }
      const {steps,clarification,review,still}=result
      const current=lessonContext(result,local)
      previousLesson=current
@@ -425,3 +434,4 @@ export function setupCreator({dialog,play,extensions,openConcept,explore,openVie
  $('openCreator').onclick=()=>launch()
  return {open:launch}
 }
+import {mountTalk} from './cultureTalk.js'

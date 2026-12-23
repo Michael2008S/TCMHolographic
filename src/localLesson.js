@@ -1,3 +1,4 @@
+import {cultureTalk} from './cultureTalk.js'
 import {viewRequest} from './accessibleViews.js'
 import {resolveLesson} from './lecture.js'
 import {confirmedPair} from './lessonEdits.js'
@@ -8,6 +9,8 @@ import {lessonRequest} from './lessonLanguage.js'
 // Browser catalogue resolution is separate from the lightweight planner.
 // Keep the user's most recent confirmed catalogue query in memory only.
 export function localLesson(text,state,lang){
+ const culture=cultureTalk(text,lang)
+ if(culture)return culture
  const view=viewRequest(text,lang)
  if(view&&!view.narrated)return view
  const result=resolveLesson(view?.narrated||text,state,lang)
@@ -15,6 +18,7 @@ export function localLesson(text,state,lang){
  return result
 }
 export function lessonContext(result,query){
+ if(result.reading)return
  const wrist=wristLines(spoken(query))
  if(!result.steps.length&&!result.still&&!result.clarification?.choices?.length&&!wrist)return
  const basis=result.query||result.reference||bodyAlias(query)

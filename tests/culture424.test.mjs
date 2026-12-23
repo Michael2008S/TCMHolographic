@@ -83,3 +83,17 @@ test('文字入口解析公开编号并保留收藏的阶段、搭档和来处',
  assert.deepEqual(textPosition(item).item,item)
  assert.match(textPosition(item).title,/50%/)
 })
+
+import {localLesson} from '../src/localLesson.js'
+test('原典短讲按目标秒数分段，段段含出处和可重开的公开位置',()=>{
+ for(const lang of langs)for(const topic of ['两个大指','手还是足','被髮緩形','春冬对读','夏秋对读']){
+   const plan=localLesson('用20秒讲解'+topic,undefined,lang)
+   assert.equal(plan.reading,true,topic)
+   assert.equal(plan.steps.reduce((s,r)=>s+r.seconds,0),20)
+   for(const row of plan.steps){
+     assert.match(row.url,/^https:/)
+     assert.deepEqual(textCode(passageCode(row.item)).item,row.item)
+   }
+ }
+ assert(!localLesson('讲解两个大指再删除收藏').reading)
+})
