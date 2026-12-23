@@ -36,6 +36,8 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  await tap('#workSend summary')
  const publicCode=await p.inputValue('#workSend textarea')
  assert.match(publicCode,/^#scene\/1\/short\/1\//)
+ await tap('[data-edit=lesson-qr]')
+ assert.ok(await p.locator('#workSend canvas').isVisible())
  assert.doesNotMatch(publicCode,/我读到了|peer|paraphrase/)
  await tap('#workSend summary')
  await tap('#workSend summary')

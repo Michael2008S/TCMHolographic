@@ -5,6 +5,7 @@ import {markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
+import {drawQr} from './localQr.js'
 import {lessonMovie} from './lessonMovie.js'
 import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
@@ -594,8 +595,22 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      const box=send.querySelector('textarea'),bar=send.querySelector('div')
      box.value=data.hash
      bar.replaceChildren()
-     send.querySelector('p').textContent=say('4.28 起可在分享面板粘贴编号。保留镜序、侧别、时长、引用和起点，不含署名、白话改写与说明。','Paste the ID in Share on 4.28+. Order, side, timing, sources and start only. No byline or private text.')+
+     send.querySelector('p').textContent=say('在兼容版本的分享面板粘贴编号。保留镜序、侧别、时长、引用和起点，不含署名、白话改写与说明。','Paste the ID in Share on a compatible version. Order, side, timing, sources and start only. No byline or private text.')+
        (data.full?' · '+dest.receiver.version:!data.url?say(' 公开站版本未知、过期或不足。请复制同版编号或保存离线读本。',' Public site unverified or too old. Copy the ID or save an offline reader.'):say(' 公开站未确认支持整课。单镜链接仅保留第 '+(data.start+1)+' 镜，省略其他镜头、文字、引用与时长。可另存离线读本。',' Public site support unconfirmed. Single shot only, without sequence, text, references or timing. Save the offline reader for full content.'))
+     const notice=document.createElement('small')
+     notice.textContent=(draft.data.scenes.some(s=>s.citation?.startsWith('g'))?'4.29+':'4.28+')+
+       say(' · 文字图谱粘贴需 4.30。不会发送私人标记与节气来路。若需署名和补充，请先检查后导出读本。',' · Paste into text mode on 4.30. Private marks and term origins are excluded. Review before sending an attributed reader.')
+     bar.append(notice)
+     if(data.full&&data.url&&data.url.length<=780){
+       button(bar,say('显示整课二维码','Show lesson QR'),'lesson-qr',()=>{
+         const old=bar.querySelector('canvas')
+         if(old)return old.remove()
+         const qr=drawQr(document.createElement('canvas'),data.url,420)
+         qr.style.maxWidth='100%';qr.style.height='auto'
+         qr.setAttribute('aria-label',say('公开整课链接','Public lesson link'))
+         bar.append(qr)
+       })
+     }
      const copy=async text=>{
        try{await navigator.clipboard.writeText(text);message(say('已复制','Copied'))}
        catch{box.value=text;box.focus();box.select()}

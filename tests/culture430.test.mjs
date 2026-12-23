@@ -123,3 +123,16 @@ import {phaseAt} from '../src/lessonMovie.js'
 test('分镜首尾帧独立分配时长',()=>{
  assert.deepEqual([0,6,9,12,15].map(t=>phaseAt({start:6,end:12},t)),[0,0,.5,1,1])
 })
+import {textCode} from '../src/readingMode.js'
+test('无三维整课接收保留起点和引文，去除作者与私人字段',()=>{
+ const p=pack()
+ p.data.scenes[0].peer=true
+ const {url,hash}=delivery(p,{receiver:{major:4,minor:28}})
+ for(const q of [url,hash]){
+   const result=textCode(q)
+   assert.ok(result.sequence.scenes[2].start)
+   assert.ok(citationFor(result.sequence.scenes[1]).quote)
+   assert.ok(result.sequence.scenes.every(s=>!s.peer&&!s.note))
+ }
+ assert.equal(textCode(hash+'%'),undefined)
+})

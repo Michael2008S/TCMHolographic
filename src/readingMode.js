@@ -1,3 +1,6 @@
+import {shortInput,startOf} from './lessonReceiver.js'
+import {displayShot} from './storyboard.js'
+import {citationFor} from './lessonSources.js'
 import {readPublicInput} from './deckLink.js'
 import {pairIds} from './verseCatalog.js'
 import {keysForPair,readPlaces} from './versePlaces.js'
@@ -46,6 +49,8 @@ export function textPosition(value){
  return {kind:'course',lesson,step:item.step,companion,item,title}
 }
 export function textCode(q){
+ const shared=shortInput(q,timeLang())
+ if(shared)return {...shared,title:shared.sequence.title}
  const p=readPublicInput(q)
  if(p?.kind==='seasonPlace')return textPosition(p.place)
  if(p?.kind==='versePair')return textPosition(p.place||{pair:pairIds[p.index],plain:false,sources:0})
@@ -72,6 +77,7 @@ const $=key=>document.getElementById(key)
 export function setupReadingMode(pause,current=()=>null,resume){
  const issue=$('displayIssue'),reader=$('textAtlas'),list=$('textIndex')
  const summary=$('textArticle'),input=$('textSearch')
+ input.maxLength=800
  function select(id,index){
   const route=channels[id]
   const title=document.createElement('h3')
@@ -105,6 +111,28 @@ export function setupReadingMode(pause,current=()=>null,resume){
      const el=document.createElement(tag)
      el.textContent=text;summary.append(el)
      return el
+   }
+   if(entry.kind==='shortLesson'){
+     const {steps,scenes,label,source}=entry.sequence
+     add('p',source)
+     const start=startOf(scenes)
+     let focus
+     for(const [i,s] of scenes.entries()){
+       const {title,cues}=displayShot(steps[i],timeLang())
+       const heading=add('h3',(i===start?word('起点 · ','Start · '):'')+(i+1)+' · '+title+' · '+s.seconds+'s')
+       if(i===start)focus=heading
+       add('small',s.key)
+       const r=citationFor(s,timeLang())
+       if(r){
+         add('blockquote',r.quote)
+         add('p',r.plain+' · '+r.relation)
+         const link=add('a',r.ref)
+         link.href=r.url;link.target='_blank';link.rel='noreferrer'
+       }
+       add('p',cues.map(c=>c[1]).join(' '))
+     }
+     summary.scrollTop=focus.getBoundingClientRect().top-summary.getBoundingClientRect().top
+     return
    }
    if(entry.ordered){
      const {season,at,peer}=entry.ordered
@@ -282,7 +310,7 @@ export function setupReadingMode(pause,current=()=>null,resume){
   for(const entry of matches.slice(0,query?20:matches.length)){
    const id=entry.route||entry.key
    const button=document.createElement('button')
-   if(anatomyKinds.includes(entry.kind)||['reference','reading','verse','course','season','term','life','network'].includes(entry.kind)){
+   if(anatomyKinds.includes(entry.kind)||['shortLesson','reference','reading','verse','course','season','term','life','network'].includes(entry.kind)){
      const title=anatomyKinds.includes(entry.kind)?textStructure(entry).title:entry.culture?resultLabel(entry,timeLang())[0]:entry.title
      button.textContent=title+(entry.anchor?' · '+word(entry.detail,entry.enDetail):entry.side?' · '+entry.side:'')
      button.onclick=()=>{
