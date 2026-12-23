@@ -1,7 +1,7 @@
 import {digitRows} from './verseDigits.js'
 import {readingLink} from './readings.js'
 import {pairIds} from './verseCatalog.js'
-import {shapeReading,seasonReading,seasonSource} from './seasonCulture.js'
+import {termWords,shapeReading,seasonReading,seasonSource} from './seasonCulture.js'
 import {seasonPlace,topicPassage,passageRows} from './seasonPlaces.js'
 import {word} from './timeWords.js'
 import {lessonRequest} from './lessonLanguage.js'
@@ -15,7 +15,8 @@ export function cultureTalk(raw,lang='zh-CN',topic){
  const w=(cn,en)=>word(cn,en,lang)
  const subject=req.text
  const seasons='春夏秋冬'
- const pairName=/^([春夏秋冬])(?:与|和)?([春夏秋冬])对读$/.exec(subject)
+ const spring=['从立春到春秋段首','立春和秋分','立春与秋分','立春到春秋'].includes(subject)
+ const pairName=spring?['','春','秋']:/^([春夏秋冬])(?:与|和)?([春夏秋冬])对读$/.exec(subject)
  let rows,title
  if(['两个大指','手还是足','手足大指','手指和脚趾'].includes(subject)){
    title=w('读段名 · 手还是足','Read the headings · Hand or foot?')
@@ -28,13 +29,19 @@ export function cultureTalk(raw,lang='zh-CN',topic){
    if(subject.startsWith('被'))rows.reverse()
  }else if(pairName||['当前两句','眼前两句','这两句','当前两段'].includes(subject)){
    if(pairName&&pairName[1]===pairName[2])return
-   const p=pairName?seasonPlace(seasons.indexOf(pairName[1]),'opening',0,0,null,undefined,seasons.indexOf(pairName[2])):topicPassage(topic)
+   const p=pairName?seasonPlace(seasons.indexOf(pairName[1]),'opening',0,0,null,spring?0:undefined,seasons.indexOf(pairName[2])):topicPassage(topic)
    if(!p)return
    title=p.section==='shape'?w('两个篇章里的“形”','形 in two chapters'):seasonReading(p.season,lang,p.peer).title
    rows=passageRows(p,lang).map((r,i)=>({
      ref:r.ref,quote:r.quote,note:r.gloss||r.note,url:r.note?r.url:seasonSource,
      item:seasonPlace(p.season,p.section,i,p.step,p.term,p.via,p.peer)
    }))
+   if(spring){
+     const term=termWords(0,lang)
+     title=term.name+' · '+title
+     rows[0].note+=w(' 立春是节气，“'+term.poem+'”是编者意象。时辰用来分一天，和节气的年内位置分开读。',' Start of Spring marks a place in the year. “'+term.poem+'” is editorial imagery. The twelve double hours divide a day.')
+     rows[1].note+=w(' 两句都写季节段首。另看人体是观察任务，不能据此推断器官的活跃时刻。',' Both lines open a season. Model tasks cannot establish organ timing.')
+   }
  }else return
  const total=req.total
  const steps=rows.map((r,i)=>({...r,seconds:Math.round(total*(i+1)/rows.length)-Math.round(total*i/rows.length)}))
@@ -91,7 +98,10 @@ export function seasonStory(plan,first=0){
    if(p?.section!=='opening'||!Number.isInteger(seconds)||seconds<4||seconds>20)return
    const line=passageRows(p,plan.lang)[p.at]
    if(line.quote!==quote)return
-   scenes.push({key:'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,origin:{...p},seconds})
+   const note=p.via===0&&p.season===0&&p.peer===2?
+     (p.at?word('两季段首对读。人体为另选的观察任务。','Compare seasonal openings. The model task is editorial.',plan.lang):
+       word('立春是年内节气，时辰划分一日。新芽是编者意象。','Solar terms mark a year, double hours a day. The bud is editorial imagery.',plan.lang)):undefined
+   scenes.push({...(note?{note}:{}),key:'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,origin:{...p},seconds})
  }
  if(first)scenes.reverse()
  const w=(cn,en)=>word(cn,en,plan.lang)

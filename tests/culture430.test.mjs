@@ -95,3 +95,14 @@ test('三语口语追问绑定到当前经句，换组后澄清',()=>{
    }
  }
 })
+test('立春到春秋，区分时辰和节气，秋段起读仍可回立春',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   const plan=cultureTalk('用30秒讲解从立春到春秋段首',lang)
+   assert.match(plan.steps[0].note,/時辰|时辰|double hours/)
+   const {scenes,title,source}=seasonStory(plan,1)
+   validatePack({...pack(),title,source,data:{scenes}})
+   assert.equal(scenes[0].citation,'s2')
+   assert.equal(scenes[0].origin.via,0)
+   assert.equal(scenes[1].origin.peer,2)
+ }
+})

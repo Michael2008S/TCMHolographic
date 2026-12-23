@@ -522,6 +522,7 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
    }
    $('workWrist').textContent=say('腕后两线 · 从原文编排 30 秒','Two wrist lines · 30 s from the text')
    $('workWrist').onclick=guarded(()=>generate('用30秒讲解腕后两线'))
+   button($('workGenerate').parentNode,say('立春读春秋','Spring and autumn'),'spring-example',guarded(()=>generate('用30秒讲解从立春到春秋段首')))
    $('workGenerate').onclick=guarded(()=>generate($('workPrompt').value.trim()))
    $('workPlay').onclick=guarded(()=>{
      validatePack(draft)
