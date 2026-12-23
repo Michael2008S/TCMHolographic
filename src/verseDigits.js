@@ -35,6 +35,20 @@ export function digitRows(lang=timeLang(),pair=2){
    return {reading,term,part,question,note,id:digitGroups[pair][i]}
  })
 }
+// Three editorial stops. Answers and moves are never written to the library.
+export function digitStudy(index,lang=timeLang()){
+ const rows=digitRows(lang,2),item=rows[index]
+ if(!Number.isInteger(index)||!item)throw Error('未知试读位置')
+ const other=rows[index===2?0:2],w=(cn,en)=>word(cn,en,lang)
+ const title=w('手还是足','Hand or foot?')+' · '+(index+1)+' / '+rows.length
+ const question=w('先看段名。这里的“'+item.term+'”指手还是足？','Read the heading. Does '+item.term+' refer to hand or foot?')
+ const compare=w('比较两段','Compare the passages')+' · '+other.reading.heading+'　'+other.reading.line
+ const text=[title,edition.chapter,item.reading.heading,item.reading.line,question,
+   w('编者导读 · 待核','Editorial note · Pending review'),item.note,readingLink(item.reading),
+   compare,other.note,readingLink(other.reading),
+   w('按字句并读，图示仅供辨认方向。','Paired by wording. Diagrams indicate direction only.')].join('\n')
+ return {title,question,compare,text,answer:item.part,peer:other.id}
+}
 export function digitLesson(root,select,initial,pair=2){
  const rows=digitRows(timeLang(),pair)
  const add=(tag,text)=>{
@@ -71,6 +85,32 @@ export function digitLesson(root,select,initial,pair=2){
    add('small',word('正文字形依本版整理稿。图上线条和标记供对照，不能从并读推出两经相连。','Text follows this transcription. Lines are illustrative. Comparing passages does not connect channels.'))
    add('button',r.kind==='deep'?word('读文字说明','Read text note'):word('在人体看这一句','View this passage')).onclick=()=>select(r)
    add('button',word('对照下一句','Compare next')).onclick=()=>move((i+1)%rows.length)
+   if(pair===2){
+     const study=digitStudy(i)
+     add('strong',study.title)
+     add('p',study.question)
+     const feedback=add('p','')
+     feedback.setAttribute('role','status')
+     for(const [part,label] of [['手','Hand'],['足','Foot']]){
+       const b=add('button',word(part,label))
+       b.dataset.digitAnswer=part
+       b.onclick=()=>{
+         feedback.textContent=study.answer===part?note+' '+study.compare:
+           word('再找段名中的“'+study.answer+'”字。','Check the heading for '+study.answer+'.')
+         feedback.dataset.correct=String(study.answer===part)
+       }
+     }
+     const peer=add('button',study.compare)
+     peer.id='digitPeer'
+     peer.onclick=()=>move(rows.findIndex(x=>x.id===study.peer))
+     const handout=add('button',word('带走本句与参照原文','Take both passages'))
+     handout.onclick=()=>{
+       const box=add('textarea',study.text)
+       box.readOnly=true;box.rows=7
+       box.setAttribute('aria-label',handout.textContent)
+       handout.disabled=true;box.focus();box.select()
+     }
+   }
    const input=add('input','')
    input.type='search';input.maxLength=80;input.autocomplete='off'
    input.placeholder=word('原文、图示、换幅或回到刚才','Original text, diagram, next or back')

@@ -45,3 +45,19 @@ test('三组新导读按段落保存，只有原文中实际出现的词位可�
    }
  }
 })
+
+import {digitStudy} from '../src/verseDigits.js'
+import {readingLink} from '../src/readings.js'
+test('手足课堂从每处回到同词或相邻参照，带走两段出处',()=>{
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   const rows=digitRows(lang)
+   for(const [i,item] of rows.entries()){
+     const lesson=digitStudy(i,lang)
+     assert.equal(lesson.answer,item.part)
+     const peer=rows.find(r=>r.id===lesson.peer)
+     if(i!==1)assert.notEqual(peer.part,item.part)
+     for(const r of [item,peer])for(const line of [r.note,r.reading.line,readingLink(r.reading)])assert(lesson.text.includes(line))
+   }
+ }
+ assert.throws(()=>digitStudy(3))
+})

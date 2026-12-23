@@ -34,6 +34,13 @@ await preview(async({p,tap,shot})=>{
          await tap('[data-digit="'+n+'"]')
          assert.equal(await p.innerText('#digitLesson mark >> nth=0'),part)
        }
+       await tap('[data-digit-answer="足"]')
+       assert.equal(await p.locator('#digitLesson [data-correct]').getAttribute('data-correct'),'false')
+       await tap('[data-digit-answer="手"]')
+       assert.equal(await p.locator('#digitLesson [data-correct]').getAttribute('data-correct'),'true')
+       await tap('#digitPeer')
+       assert.equal(await p.getAttribute('[data-digit="0"]','aria-pressed'),'true')
+       await tap('#digitPeer')
        if(lang==='zh-CN'){
          for(const q of ['原文是什么','图上加了什么','换幅','回到刚才']){
            await p.fill('#digitLesson input',q)
