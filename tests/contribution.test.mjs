@@ -79,3 +79,23 @@ test('连续两次退回锁定上一稿，逐项预览只改选中字段，新�
    assert.throws(()=>revision(text,{...catalog,build:'2222222222'}))
  }
 })
+
+import {handoff,verifyHandoff} from '../tools/contribution.mjs'
+test('落稿清单按原稿复算，未选改动不进入差异，匹配仍须重核',()=>{
+ const before=contribution(catalog),after=example(catalog,'en')
+ after.proposed.rights='复查分发'
+ const text=JSON.stringify({format:'guanluo-revision/1',before,reason:'英文重提',after})
+ const packet=handoff(adoption(text,catalog,['en']),catalog)
+ assert.deepEqual(packet.changes.map(c=>[c.key,c.file]),[['en','src/timeWords.js']])
+ assert.throws(()=>verifyHandoff(packet,catalog,catalog))
+ const current={...catalog,build:'9876543210'}
+ assert.throws(()=>verifyHandoff({...packet,approved:true},catalog,current))
+ assert.throws(()=>verifyHandoff({...packet,recheck:[]},catalog,current))
+ assert.equal(verifyHandoff(packet,catalog,current).fields[0].status,'check-difference')
+ current.groups=catalog.groups.map(g=>proposedGroup(g,after))
+ const result=verifyHandoff(packet,catalog,current)
+ assert.equal(result.fields[0].status,'text-matches')
+ assert(result.recheck.every(g=>g.state==='pending'))
+ const manual=handoff(adoption(text,catalog,['rights']),catalog)
+ assert.equal(verifyHandoff(manual,catalog,current).fields[0].status,'manual')
+})

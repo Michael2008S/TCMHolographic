@@ -1,4 +1,4 @@
-import {contribution,fields,example,impact,revision,adoption} from './contribution.mjs'
+import {contribution,fields,example,impact,revision,adoption,handoff} from './contribution.mjs'
 
 const $=id=>document.getElementById(id)
 const catalog=JSON.parse($('catalog').textContent)
@@ -146,7 +146,8 @@ function previewChoice(){
  function update(){
    const selected=Array.from(parent.querySelectorAll('input:checked'),el=>el.value)
    const plan=selected.length?adoption(text,catalog,selected):null
-   $('candidate').disabled=!plan
+   $('handoff').disabled=$('candidate').disabled=!plan
+   $('handoff').onclick=()=>{if(plan)save('maintainer',handoff(plan,catalog))}
    $('recheck').textContent=plan?plan.recheck.map(g=>g.title+' · '+legend(g.affected)).join('\n'):'请选择改动'
    $('candidate').onclick=()=>{if(plan)save('adoption-preview',plan)}
  }

@@ -129,3 +129,35 @@ export function adoption(text,catalog,keys){
  const {groups}=impact(JSON.stringify(next),catalog)
  return {format:'guanluo-adoption-preview/1',record,keys,value:next,recheck:groups.filter(g=>g.affected.length)}
 }
+
+// Authoritative rows and paths are rebuilt locally. A handoff is a work list,
+// never executable source, approved material or a substitute for a new review.
+export function handoff(preview,catalog){
+ const plan=adoption(JSON.stringify(preview.record),catalog,preview.keys)
+ if(JSON.stringify(plan)!==JSON.stringify(preview))bad()
+ const {value,keys,record,recheck}=plan
+ const base=contribution(catalog,value.group)
+ const subject=subjects.find(s=>s.group===value.group)
+ const files={en:'src/timeWords.js','zh-Hant':'src/readings.js',script:'src/readings.js',
+   gloss:['413-eyes','413-limits'].includes(value.group)?'src/verseDigits.js':'src/readings.js',
+   model:base.asset,rights:'THIRD_PARTY_NOTICES.md',source:'src/readings.js'}
+ const changes=keys.map(key=>({
+   key,file:files[key],row:key==='gloss'?subject.gloss:base.id,
+   before:base.proposed[key],after:value.proposed[key],
+   kind:['source','model','rights'].includes(key)?'review-request':'editorial'
+ }))
+ return {format:'guanluo-maintainer/1',version:catalog.version,build:catalog.build,digest:catalog.digest,
+   group:value.group,record,keys,changes,recheck:recheck.map(({id,affected})=>({id,affected}))}
+}
+export function verifyHandoff(packet,old,current){
+ const expected=handoff(adoption(JSON.stringify(packet.record),old,packet.keys),old)
+ if(JSON.stringify(expected)!==JSON.stringify(packet)||!current.build||old.build===current.build)bad()
+ const now=contribution(current,packet.group)
+ return {build:current.build,from:old.build,
+   fields:expected.changes.map(({key,kind,after})=>({key,
+     status:kind==='review-request'?'manual':now.proposed[key]===after?'text-matches':'check-difference'})),
+   recheck:expected.recheck.map(({id,affected})=>{
+     const group=current.groups.find(g=>g.id===id)
+     return {id,affected,state:group?'pending':'missing'}
+   })}
+}
