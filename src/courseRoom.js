@@ -1,3 +1,4 @@
+import {wristPartners} from './coursePrompts.js'
 import {pinPosition} from './libraryPositions.js'
 import {courseSpace,showObservationRows} from './courseSpace.js'
 import {bridgeLesson} from './bridgeLesson.js'
@@ -7,6 +8,15 @@ import {mountWristQuestion} from './wristQuestion.js'
 import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose,phaseStudy} from './motionLesson.js'
+
+// Only camera/side changes inherit the pair. Back restores the exact
+// historical state, including an intentionally absent companion.
+export function wristTransition(current,to,reverse,back=false){
+ const at=to.at??current.step
+ const inherit=!back&&at===current.step&&to.at==null
+ const peer=to.peer??(inherit?current.peer:undefined)
+ return {at,peer:wristPartners(reverse,at,peer)?peer:undefined,refs:to.refs??(inherit&&current.refs)}
+}
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
@@ -126,7 +136,8 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
      if(!session||motion)return
      const to=action.back?history.pop():action
      if(!to)return
-     const at=to.at??step,side=to.side??lesson.side
+     const {at,peer:nextPeer,refs:nextRefs}=wristTransition({step,peer,refs:$('courseRefs').open},to,lesson.reverse,action.back)
+     const side=to.side??lesson.side
      if(!steps[at]||!['L','R'].includes(side))return
      if(!action.back&&(at!==step||side!==lesson.side||to.view)){
        history.push({turn:to.view,side:lesson.side,at:step,peer,refs:$('courseRefs').open,camera:camera?.get()})
@@ -139,13 +150,13 @@ export function courseRoom({capture,restore,display,pose,reset,ready,layers,came
        confirmed=null
        $('courseSaved').textContent=''
      }
-     peer=to.peer
+     peer=nextPeer
      look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs'),companion:peer,compareWrist:follow})
      step=-1
      jump(at)
      if(action.back&&to.camera)camera.restore(to.camera)
      else if(to.view)camera.turn(to.view)
-     $('courseRefs').open=!!to.refs
+     $('courseRefs').open=!!nextRefs
      if(to.panel==='manual')return
      const ask=$(to.panel==='look'?'courseLook':'askWrist')
      ask.open=true
