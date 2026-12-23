@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
+import {publicDestination} from '../src/receiverPolicy.js'
 import {preview} from './preview.mjs'
 import {courseForm} from './trialFixture.mjs'
 import {decode} from './endpointReceiver.mjs'
@@ -30,7 +31,17 @@ await preview(async ui=>{
    assert((await f.locator('article:visible .start').innerText()).includes(a))
    if(a==='LI17')await shot('trial-card')
    const full=publicAtlas+describeShare({kind:'network',mode:'2d',root:b,end:a,side:a==='LI17'?'R':'L'}).hash
-   assert.equal(await p.inputValue('#sceneURL'),a==='LI17'?publicAtlas+'#scene/1/route/'+places[0]:full)
+   // Cross-side networks require 4.2.1. A recent receiver receipt can
+   // support the complete graph, even though the trial itself stays private.
+   const r=publicDestination().receiver
+   const complete=r&&(r.major>4||r.major===4&&(r.minor>2||r.minor===2&&r.patch>=1))
+   const first=publicAtlas+'#scene/1/route/'+places[0]
+   const expected=a==='LI17'&&!complete?first:full
+   assert.equal(await p.inputValue('#sceneURL'),expected)
+   assert.equal(await decode(p.locator('#shareQR')),expected)
+   await p.selectOption('#shareReceiver','start')
+   assert.equal(await p.inputValue('#sceneURL'),first)
+   assert.equal(await decode(p.locator('#shareQR')),first)
    await p.selectOption('#shareReceiver','end')
    const links=places.map(s=>publicAtlas+'#scene/1/route/'+s).reverse()
    assert.equal(await p.inputValue('#sceneURL'),links[0])
