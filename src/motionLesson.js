@@ -75,6 +75,21 @@ export function lessonPose(lesson,position){
  return {time,index,label,beating:heart,breathing:!heart,paused:true}
 }
 
+export function phaseExplanation(lesson,start,at){
+ if(!Number.isInteger(start)||!lesson.steps[start+1]||at<start||at>start+1)throw Error('无效演示区间')
+ const w=(a,b)=>word(a,b,lesson.lang)
+ const label=lessonPose(lesson,at).label
+ const subject=lesson.id==='cage'?w('穹顶中部与两侧肋缘','Dome centre and rib margins'):
+   lesson.id==='pulmonary'?w('左上叶同一条外缘','The same upper left lobe edge'):w('两片瓣叶的间隙','The gap between the two leaflets')
+ const cues=[
+   w('先记住这一幅的位置。','Remember the starting position.'),
+   w('与起点比较，哪一处开始变？','What starts changing from the first view?'),
+   w('保持机位，比较两端。进度一半不代表形变一半。','Keep the view fixed. Halfway in time need not mean halfway in shape.'),
+   w('对照下一幅，观察还在变化的部分。','Compare with the next stop. What still changes?'),
+   w('回看起点。仅比较示意，不能测量个体功能。','Return to the start. Illustrative only. No individual measurements.')
+ ]
+ return [label,subject,cues[at===start+1?4:Math.floor((at-start)*4)]].join(' · ')
+}
 export function motionWindow(lesson,position){
  const {index}=lessonPose(lesson,position)
  const start=Math.min(index,lesson.steps.length-2)
@@ -96,6 +111,8 @@ export function phaseStudy(host,lesson,jump){
  add('summary',w('分步看变化 · 两端与中间三帧','Five stills · Compare a transition'))
  const title=add('strong',''),first=add('p','')
  const controls=Array.from({length:5},()=>add('button',''))
+ const explanation=add('p','')
+ explanation.id='phaseExplanation'
  const last=add('p','')
  add('small',w('百分比是本段演示进度。逐次点选，保持相同机位。无需播放也可对读两端。','Percentages mark progress within this illustration. Compare the endpoints without playback.'))
  const source=add('a','')
@@ -104,6 +121,8 @@ export function phaseStudy(host,lesson,jump){
  function update(at){
    if(!host.open)return
    const start=at===fixed+1?fixed:Math.min(Math.floor(at),lesson.steps.length-2)
+   const hint=phaseExplanation(lesson,start,at)
+   if(explanation.textContent!==hint)explanation.textContent=hint
    if(previous===start){
      controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(at===start+i/4)))
      return

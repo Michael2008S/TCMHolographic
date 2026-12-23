@@ -185,3 +185,18 @@ test('腕后八视角方向和共同命中状态与原始网格独立投影一�
    assert(r.direction.every((d,j)=>Math.abs(actual.direction[j]-d)<1e-10))
  }
 })
+
+import {phaseExplanation,lessonPose} from '../src/motionLesson.js'
+test('三语五帧讲解与演示时钟相同，段末仍可回看起点',()=>{
+ for(const lang of langs)for(const id of ['cardiac','cage','pulmonary']){
+   const lesson=motionLesson(id,lang)
+   for(let j=0;j<lesson.steps.length-1;j++){
+     const rows=[0,.25,.5,.75,1].map(t=>{
+       const s=phaseExplanation(lesson,j,j+t)
+       assert(s.startsWith(lessonPose(lesson,j+t).label))
+       return s
+     })
+     assert.equal(new Set(rows).size,5)
+   }
+ }
+})

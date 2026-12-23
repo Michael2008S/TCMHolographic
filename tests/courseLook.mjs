@@ -49,6 +49,7 @@ await preview(async({p,tap,shot,wait})=>{
  await p.locator('#phaseStudy button').nth(2).tap()
  assert.equal(await p.inputValue('#courseSlider'),'1500')
  assert.match(await p.innerText('#phaseStudy [aria-pressed=true]'),/50%/)
+ assert.match(await p.innerText('#phaseExplanation'),/穹顶.*形变/)
  await tap('#phaseStudy summary')
  await slide(1350)
  await open()
