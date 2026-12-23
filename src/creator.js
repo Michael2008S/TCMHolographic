@@ -545,12 +545,10 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
      message('已生成本机文件，没有上传或发布。')
    }
    $('workLanguage').value=['en','zh-Hant'].includes(sequenceLanguage)?sequenceLanguage:'zh-CN'
-   $('workLanguage').onchange=()=>{$('workConsent').checked=false}
    $('workPack').onclick=guarded(()=>publish(false))
    $('workSheet').onclick=guarded(()=>publish(true))
    const send=$('workSend')
-   send.ontoggle=guarded(()=>{
-     if(!send.open)return
+   const prepareSend=guarded(()=>{
      const dest=publicDestination(location.href,document.querySelector('meta[name="guanluo-version"]')?.content)
      const data=delivery(draft,dest)
      const box=send.querySelector('textarea'),bar=send.querySelector('div')
@@ -568,6 +566,10 @@ export function setupCreator({topic,dialog,play,extensions,openConcept,explore,o
        try{await navigator.share({text:data.hash})}catch(e){if(e.name!=='AbortError')throw e}
      }))
    })
+   // The native toggle event is queued after opening. Populate the code
+   // on activation so that the expanded panel never exposes an empty ID.
+   send.querySelector('summary').onclick=()=>{if(!send.open)prepareSend()}
+   send.ontoggle=()=>{if(send.open&&!send.querySelector('textarea').value)prepareSend()}
    const editions=$('editionActions')
    const cancel=button(editions,say('取消制作','Cancel export'),'cancel-export',()=>encoding?.abort())
    cancel.hidden=true
