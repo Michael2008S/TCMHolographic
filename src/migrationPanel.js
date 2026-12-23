@@ -1,7 +1,7 @@
 import {positionPicker,positionsNote} from './libraryPositions.js'
 import {word} from './timeWords.js'
 import {downloadText} from './storySheet.js'
-import {selectedBookmarks,resumePreview,moveExport,moveState,countMoved,movePlan,applyMove,moveLimit} from './migration.js'
+import {restoreBreakdown,selectedBookmarks,resumePreview,moveExport,moveState,countMoved,movePlan,applyMove,moveLimit} from './migration.js'
 
 export function migrationPanel(dialog,api){
  const w=(zh,en)=>word(zh,en)
@@ -154,7 +154,7 @@ export function migrationPanel(dialog,api){
        host.id='movePositions'
        status.before(host)
        const incoming=plan.next
-       const base=plan.summary.slice(0,-(positionsNote(incoming.positions)+resumePreview(before,incoming)).length)
+       const base=plan.summary.slice(0,-(restoreBreakdown(here,before,incoming)+positionsNote(incoming.positions)+resumePreview(before,incoming)).length)
        freeze=positionPicker(host,before.positions,plan.next.positions,picked=>{
          apply.disabled=!picked
          if(!picked){
@@ -162,7 +162,7 @@ export function migrationPanel(dialog,api){
            return
          }
          plan.next=selectedBookmarks(incoming,picked)
-         status.textContent=plan.summary=base+positionsNote(picked)+resumePreview(before,plan.next)
+         status.textContent=plan.summary=base+restoreBreakdown(here,before,plan.next)+positionsNote(picked)+resumePreview(before,plan.next)
        })
      }
      apply.onclick=async()=>{

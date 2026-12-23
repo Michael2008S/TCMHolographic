@@ -1,6 +1,6 @@
 import {resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
 import {migrationPanel} from './migrationPanel.js'
-import {placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
+import {undoBookmarks,bookmarkData,resumePreview,placeFormat,onlyBookmarks,bookmarkUpdates} from './migration.js'
 import {positionsKey,readPositions,checkedPositions,positionLabel,positionsNote} from './libraryPositions.js'
 import {courseKey,checkedCourses,readCourses,courseLabel,refreshCourseHome} from './coursePlaces.js'
 import {wristGlosses} from './wristGuide.js'
@@ -161,7 +161,9 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
          let value=null
          try{
            const raw=JSON.parse(expected.undo)
-           const backup=raw.format===placeFormat?onlyBookmarks(raw):parseBackup(raw)
+           const {resumeGuard,...fields}=raw
+           const backup=raw.format===placeFormat?onlyBookmarks(fields):parseBackup(raw)
+           if(raw.format===placeFormat&&resumeGuard&&!all&&resumeGuard.shelf!==shelf)backup.resumeGuard=resumeGuard
            if(all||pinned)delete backup.positions
            if(!course&&!pinned||all)delete backup.verses
            if(course||all)delete backup.coursePlaces
@@ -358,9 +360,9 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
        if(!token.matches())return dismiss(staleNotice())
        const raw=JSON.parse(text)
        const positions=raw.format===placeFormat
-       const data=positions?onlyBookmarks(raw):parseBackup(raw)
+       const data=positions?(file?onlyBookmarks(raw):undoBookmarks(localStorage,raw)):parseBackup(raw)
        $('summary').textContent=positions?
-         word('只恢复书签。其他收藏与足迹保留。','Only bookmarks will change. Saved items and visits stay. ')+bookmarkSummary(data):
+         word('只恢复书签。其他收藏与足迹保留。','Only bookmarks will change. Saved items and visits stay. ')+bookmarkSummary(data)+resumePreview(bookmarkData(localStorage),data):
          backupSummary(data)
        button.hidden=false
        button.onclick=async()=>{

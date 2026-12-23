@@ -192,3 +192,27 @@ test('腕后媒体按公开编号取两句、出处、三维站位和对照，�
    assert.throws(()=>wristContent(hash+'?PRIVATE','zh-CN'))
  }
 })
+
+import {restoreBreakdown,undoBookmarks} from '../src/migration.js'
+import {pairIds} from '../src/verseCatalog.js'
+import {positionsKey} from '../src/libraryPositions.js'
+test('跨分类撤回只在原首项不变时恢复续读，忽略对象字段顺序，未提供的类别保留',()=>{
+ const a=seasonPlace(0,'opening',0),b=seasonPlace(1,'opening',1)
+ const values=new Map([[resumeShelf,'positions'],[positionsKey,JSON.stringify([a])]])
+ const store={getItem:key=>values.get(key)??null}
+ const incoming=onlyBookmarks({format:'guanluo-places/1',edition:'4.26',verses:[{pair:pairIds[0],plain:true,sources:2}],resumeShelf:'verses'})
+ for(const [key,value] of bookmarkUpdates(store,incoming,'undo'))values.set(key,value)
+ const raw=JSON.parse(values.get('undo'))
+ assert.throws(()=>onlyBookmarks(raw))
+ assert.equal(values.get(resumeShelf),'verses')
+ values.set(positionsKey,JSON.stringify([a,b]))
+ const back=undoBookmarks(store,raw)
+ assert.equal(back.resumeShelf,'positions')
+ assert.deepEqual(back.positions,[a,b])
+ assert.equal(new Map(bookmarkUpdates(store,back,'redo')).get(resumeShelf),'positions')
+ values.set(positionsKey,JSON.stringify([b]))
+ assert.equal(undoBookmarks(store,raw).positions,undefined)
+ const works={rows:[{a:1,b:2}],draft:{x:1},decks:[]}
+ assert.match(restoreBreakdown('works',works,{...works,rows:[{b:2,a:1},{a:1}]}),/命名副本 1\/1\/0/)
+ assert.match(restoreBreakdown('places',{verses:[a],positions:[b]},incoming),/多处收藏 1\/0\/0/)
+})

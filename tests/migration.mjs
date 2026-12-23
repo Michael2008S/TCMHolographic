@@ -57,6 +57,7 @@ await preview(async({p,tap,shot})=>{
  await tap('#movePositions label:first-of-type')
  assert.match(await p.innerText('#moveMessage'),/首页不指定优先书签/)
  assert.match(await p.innerText('#movePositions [role=status]'),/新增 1 · 将移除 0/)
+ assert.match(await p.innerText('#moveMessage'),/多处收藏 0\/1\/0/)
  assert.equal(await p.locator('#movePositions input:checked').count(),1)
  await tap('#moveCancel')
  assert.equal((await download()).positions.length,0)

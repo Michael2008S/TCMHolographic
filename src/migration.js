@@ -1,4 +1,4 @@
-import {resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
+import {shelves,resumeShelf,shelfMetadata,resumeUpdate} from './libraryResume.js'
 import rows from '../data/za-field-names.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 import {verseKey,checkedPlaces,readPlaces} from './versePlaces.js'
@@ -36,16 +36,36 @@ export function onlyRecords(value){
 }
 // A bookmark-only import never writes tracking consent, shelf progress or
 // works, even when the user later restores the local undo copy.
+const unchangedShelf=Symbol('unchangedShelf')
 export function bookmarkUpdates(store,data,undo){
  const before=bookmarkData(store),changes=[]
  for(const [field,key] of [['verses',verseKey],['coursePlaces',courseKey],['positions',positionsKey]]){
-   if(!Object.hasOwn(data,field)){delete before[field];continue}
+   if(!Object.hasOwn(data,field)||data[unchangedShelf]===field){delete before[field];continue}
    const values=data[field]
    changes.push([key,values.length?JSON.stringify(values):null])
  }
- if(before.resumeShelf&&!before[before.resumeShelf])delete before.resumeShelf
+ if(before.resumeShelf&&!before[before.resumeShelf]){
+   // Keep a conditional reference only in the local undo copy. Never
+   // restore an old list over edits on a shelf omitted by this import.
+   if(data.resumeShelf)before.resumeGuard={shelf:before.resumeShelf,first:bookmarkData(store)[before.resumeShelf][0]}
+   delete before.resumeShelf
+ }
  return [[undo,JSON.stringify(before)],...changes,...resumeUpdate(store,data)]
 }
+export function undoBookmarks(store,raw){
+ const {resumeGuard,...fields}=raw
+ const data=onlyBookmarks(fields)
+ const key=resumeGuard?.shelf
+ if(!shelves.includes(key)||Object.hasOwn(data,key))return data
+ const live=bookmarkData(store)[key]
+ if(live.length&&JSON.stringify(live[0])===JSON.stringify(resumeGuard.first)){
+   data[unchangedShelf]=key
+   data[key]=live
+   data.resumeShelf=key
+ }
+ return data
+}
+
 export function moveLimit(kind){
  return kind==='works'?archiveLimit:kind==='field'?fieldFileLimit:['records','places'].includes(kind)?512000:0
 }
@@ -91,6 +111,32 @@ export function resumePreview(before,next){
  const item=key&&(next[key]??before[key])?.[0]
  return item?w(' 首页续读 · ',' Resume on Home · ')+positionLabel(item):w(' 首页不指定优先书签。',' No priority bookmark on Home.')
 }
+// Compare contents, retaining duplicates and the order inside a story.
+// Object property order can differ between app versions.
+function difference(before=[],after=before){
+ const id=item=>JSON.stringify(item,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?
+   Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
+ const counts=new Map()
+ for(const row of before){const key=id(row);counts.set(key,(counts.get(key)||0)+1)}
+ let kept=0
+ for(const row of after){
+   const key=id(row),n=counts.get(key)
+   if(n){kept++;counts.set(key,n-1)}
+ }
+ return [kept,after.length-kept,before.length-kept]
+}
+export function restoreBreakdown(kind,before,next){
+ if(!before||kind==='field')return ''
+ const values=d=>kind==='works'?[d.rows,d.draft?[d.draft]:[],d.decks]:
+   kind==='places'?[d.verses,d.coursePlaces,d.positions]:
+   [d.stars,d.networkPaths,d.map,d.visits?.saved,d.visits?.recent,Object.entries(d.progress.courses),Object.entries(d.progress.scores)]
+ const labels=kind==='works'?w('命名副本|草稿|对照','Copies|Draft|Comparisons'):
+   kind==='places'?w('对读|试读|多处收藏','Reading|Lesson|Pinned'):
+   w('收藏|路径|地图|位置|足迹|课程|答题','Stars|Paths|Map|Saved|Recent|Courses|Results')
+ const a=values(before),b=values(next)
+ return w(' 逐项核对（保留 / 新增 / 移除） ',' Check each group (kept / added / removed) ')+
+   labels.split('|').map((label,i)=>label+' '+difference(a[i],b[i]).join('/')).join(' · ')+w('。','. ')
+}
 export function movePlan(kind,text,before,parseBackup){
  if(typeof text!=='string'||!text||new TextEncoder().encode(text).length>moveLimit(kind))invalid()
  if(kind==='field'){
@@ -106,14 +152,14 @@ export function movePlan(kind,text,before,parseBackup){
    const summary=w('新增副本 '+added+'，其中同名不同稿 '+conflicts+'，新增草稿 '+Number(addDraft)+'，对照 '+views+'，跳过重复 '+skipped+'。',
      'Add '+added+' copies ('+conflicts+' same name), '+Number(addDraft)+' draft and '+views+' comparisons. Skip '+skipped+' duplicates. ')+
      (saveConflict?w('本机草稿保留，外来草稿另存为副本。','Keep the local draft. Import the other draft as a copy. '):'')+countMoved(kind,next)
-   return {summary,next,empty:!added&&!views&&!addDraft}
+   return {summary:summary+restoreBreakdown(kind,before,next),next,empty:!added&&!views&&!addDraft}
  }
  const next=kind==='places'?onlyBookmarks(data):parseBackup(onlyRecords(data))
  const note=kind==='places'?w('只替换文件所含的书签。','Replace only included bookmarks. '):
    w('同时替换偏好与上次的问题。','Also replace preferences and the last question. ')+
    (next.visits?w('自动记录会暂停。','Automatic logging will pause. '):'')
  return {next,summary:w('导入后 · ','After import · ')+countMoved(kind,next)+w('。','. ')+note+
-   w('保留一份导入前副本，替换上次的恢复副本。','Replaces the previous undo copy with this pre-import copy.')+(kind==='places'?positionsNote(next.positions)+resumePreview(before,next):'')}
+   w('保留一份导入前副本，替换上次的恢复副本。','Replaces the previous undo copy with this pre-import copy.')+restoreBreakdown(kind,before,next)+(kind==='places'?positionsNote(next.positions)+resumePreview(before,next):'')}
 }
 export function applyMove(kind,store,before,plan,api,valid){
  const lock=kind==='works'?withDraftLock:withLibraryLock
