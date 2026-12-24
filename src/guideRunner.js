@@ -1,8 +1,11 @@
 import {searchClassics,queryKnowledge,findScene,createStoryboard,generateNarration,createQuiz} from './guideTools.js'
+import {preflightTask} from './guideTask.js'
 import {checkContext,checkDecision} from './guideDecision.js'
 import {verifyGuide} from './guideVerify.js'
 
 export async function runGuide(task,{signal,report=()=>{},previous,decide,revision}={}){
+ const check=preflightTask(task)
+ if(check&&!check.steps)throw Error(check.issue||'请先确认导览主题和腕侧')
  const trace=[]
  function record(tool,state,detail,start){
    const event={seq:trace.length+1,tool,state,detail,ms:Math.round(performance.now()-start)}
@@ -25,7 +28,7 @@ export async function runGuide(task,{signal,report=()=>{},previous,decide,revisi
  if(task.topic==='wrist')
    pending.set('query_knowledge',()=>relations=call('query_knowledge',queryKnowledge,s=>s.map(e=>e.id+' '+e.relation).join(' · ')))
  const find=task.topic==='digits'?'find_readings':'find_scene'
- pending.set(find,()=>lesson=call(find,()=>findScene(task),v=>v.steps.length+' 个候选'))
+ pending.set(find,()=>lesson=call(find,()=>check||findScene(task),v=>v.steps.length+' 个候选'))
  // A confirmed edit already has verified readings and shots. Reuse them
  // and ask for pacing only after the user chooses the whole tour or a tail.
  if(revision){

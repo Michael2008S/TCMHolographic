@@ -1,4 +1,4 @@
-import {guideRequest,parseTask,resolveTask,themes} from './guideTask.js'
+import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
 import {guideReader,guidePrefix,prepareDelivery,importGuide} from './guideDelivery.js'
 import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
@@ -36,8 +36,20 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    for(const id of choices)add(provider,'option','同意使用 '+id+' 编排').value=id
    add(mode,'small','制作与确认改稿时，所选模型会收到主题、语言、受众、时长和目录结果，不发送原始提问。')
  }
- const examples=['用一分钟带我看懂肺经为什么分成两条线。','帮我比较古籍中的手大指和足大指。','给小学生制作一段通俗的呼吸过程讲解。','将当前三维画面制作成一段可以分享的科普内容。']
- Object.values(themes).forEach((s,i)=>add(modal.querySelector('nav'),'button',s,()=>{input.value=examples[i];input.focus()}))
+ const examples=[
+   [themes.wrist,'用一分钟带我看懂肺经为什么分成两条线。'],
+   ['英文导览','给外国游客制作一份英文中医文化导览。'],
+   [themes.digits,'帮我比较古籍中的手大指和足大指。'],
+   ['儿童呼吸','给小学生制作一段通俗的呼吸过程讲解。'],
+   [themes.frame,'将当前三维画面制作成一段可以分享的科普内容。']
+ ]
+ for(const [name,text] of examples)add(modal.querySelector('nav'),'button',name,()=>{
+   job?.abort()
+   pendingTask=null
+   out.replaceChildren()
+   input.value=text
+   input.focus()
+ })
  modal.querySelector('header button').onclick=()=>modal.close()
  const pocket=document.getElementById('pocket')
  const entry=add(pocket.querySelector('.dialogHead'),'button','制作导览',()=>{pocket.close();open()})
@@ -53,15 +65,22 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const current=job=new AbortController()
    pendingTask=t.issue||t.topic==='middle'?null:t
    out.replaceChildren()
-   const result=t.issue||!t.topic||t.topic==='middle'||t.topic==='wrist'&&!t.side?resolveTask(t):{}
-   if(result.issue){if(t.blocked)input.value='';return add(out,'p',result.issue)}
+   const result=preflightTask(t)||{}
+   if(result.issue){
+     if(t.blocked)input.value=''
+     add(out,'p',result.issue)
+     if(result.suggest)add(out,'button','改为 '+result.suggest+' 秒',()=>render({...t,seconds:result.suggest,explicit:true}))
+     if(result.missingScene)add(out,'button','改用示例镜头 · 膈肌吸气末',()=>render({...t,hash:'#scene/1/study/cage/L/31/0~hold.inhale',sample:true}))
+     return
+   }
+   if(t.sample)add(out,'small','使用示例镜头 · 膈肌吸气末')
    const provider=mode.querySelector('select')?.value
    const label=add(out,'small',[provider||'本机规则',t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':t.seconds+' 秒'].join(' · '))
    if(result.choose){
      const side=result.choose==='side'
      add(out,'p',side?'原文未指定左右。想观察哪一侧？':'请选择导览主题。')
      for(const [id,label] of Object.entries(side?{L:'左腕',R:'右腕'}:themes))
-       add(out,'button',label,()=>render({...t,[result.choose]:id,...(id==='frame'&&!t.explicit?{seconds:8}:{})}))
+       add(out,'button',label,()=>render(side?{...t,side:id}:chooseTheme(t,id)))
      return
    }
    if(result.textOnly){
@@ -203,7 +222,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const edit=pendingTask&&tourIntent(code)
    if(edit&&['edit','side'].includes(edit.op)){
      const {lang,seconds,side}=pendingTask
-     return render({...pendingTask,lang:edit.lang||lang,seconds:edit.seconds||seconds,side:edit.side||side})
+     return render({...pendingTask,lang:edit.lang||lang,seconds:edit.seconds||seconds,explicit:!!edit.seconds||pendingTask.explicit,side:edit.side||side})
    }
    render(parseTask(input.value,{...capture(),lang:activeLanguage()}))
  }

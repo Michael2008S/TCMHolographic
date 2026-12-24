@@ -35,3 +35,22 @@ test('游客、文字对读、儿童、当前场景和中焦',()=>{
  assert.equal(resolveTask({...frame,hash:'#scene/1/study/cage/L/31/0~hold.inhale'}).steps[0].id,'cage.31.inhale')
  assert.equal(resolveTask(parseTask('请在人体模型上精确标出中焦的位置。')).textOnly.reading.point,null)
 })
+
+import {chooseTheme,preflightTask} from '../src/guideTask.js'
+import {runGuide} from '../src/guideRunner.js'
+test('选择主题才应用默认时长，不能静默覆盖指定时长或为缺少画面的任务请求模型',async()=>{
+ const visitor=parseTask('给外国游客制作一份英文中医文化导览。')
+ for(const [topic,seconds] of Object.entries({digits:30,breath:30,wrist:60,frame:8})){
+   const task=chooseTheme(visitor,topic)
+   assert.equal(task.lang,'en')
+   assert.equal(task.seconds,seconds)
+ }
+ const long=chooseTheme(parseTask('用一分钟制作英文导览'),'digits')
+ assert.equal(long.seconds,60)
+ assert.equal(preflightTask(long).suggest,30)
+ let calls=0
+ for(const t of [long,visitor,parseTask('当前画面'),parseTask('精确标出中焦'),parseTask('给我开药'),parseTask('腕后两线')]){
+   await assert.rejects(runGuide(t,{decide:()=>calls++}))
+ }
+ assert.equal(calls,0)
+})
