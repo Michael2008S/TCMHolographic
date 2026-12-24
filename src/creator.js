@@ -504,12 +504,12 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        suggestions.append(host)
        const at=/(当前|眼前|这|current|these)/i.test(local)?reading?.passage?.at??0:0
        const stop=mountTalk(host,result,{},at)
-       const build=textStory(result,at)?textStory:seasonStory
+       const build=hourStory(result,at)?hourStory:textStory(result,at)?textStory:seasonStory
        const story=build(result,at)
        if(story){
          const first=options(host,result.steps.map((r,i)=>[i,say('首镜 · ','First · ')+r.ref]),at,()=>{})
          first.setAttribute('aria-label',say('选择首镜','Choose the first shot'))
-         button(host,build===textStory?say('新建文字对读','Create reading'):result.steps.every(r=>r.item?.term!=null)?say('以两个节气新建','Create two solar terms'):say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
+         button(host,build===hourStory?say('以两个时辰新建','Create period comparison'):build===textStory?say('新建文字对读','Create reading'):result.steps.every(r=>r.item?.term!=null)?say('以两个节气新建','Create two solar terms'):say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
            const {scenes,title,source}=build(result,Number(first.value))
            const next={...fresh(),title,source,data:{scenes}}
            validatePack(next)
@@ -753,4 +753,4 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
  $('openCreator').onclick=()=>launch()
  return {open:launch,compose:context=>launch(null,null,false,activeLanguage(),undefined,context)}
 }
-import {mountTalk,seasonStory,textStory} from './cultureTalk.js'
+import {mountTalk,seasonStory,textStory,hourStory} from './cultureTalk.js'

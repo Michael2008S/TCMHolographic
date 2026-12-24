@@ -1,3 +1,6 @@
+import {hours,hourReading} from './hours.js'
+import {hourWords,hourSource,scienceWords} from './timeWords.js'
+import {circadian} from './circadian.js'
 import {terms} from './solarTerms.js'
 import {digitRows} from './verseDigits.js'
 import {readingLink} from './readings.js'
@@ -20,7 +23,15 @@ export function cultureTalk(raw,lang='zh-CN',topic){
  const pairName=spring?['','春','秋']:/^([春夏秋冬])(?:与|和)?([春夏秋冬])对读$/.exec(subject)
  let rows,title
  const pair=subject.replace(/对读$/,'').split(/[和与]/).map(name=>terms.find(t=>t.name===name))
- if(pair.length===2&&pair.every(Boolean)&&pair[0]!==pair[1]){
+ const clock=subject.replace(/对读$/,'').split(/[和与]/).map(name=>hours.findIndex(h=>h.label===name))
+ if(clock.length===2&&clock.every(i=>i>=0)&&clock[0]!==clock[1]){
+   title=clock.map(i=>hourWords(hours[i],lang).label).join(' · ')
+   rows=clock.map(i=>{
+     const h=hourWords(hours[i],lang),r=hourReading(h.id)
+     return {ref:h.label+' '+h.span+' · '+h.name,quote:r.line,note:h.guide,url:readingLink(r),
+       item:{hour:i},science:scienceWords(circadian[i],i,lang)}
+   })
+ }else if(pair.length===2&&pair.every(Boolean)&&pair[0]!==pair[1]){
    title=pair.map(t=>termWords(t.index,lang).name).join(' · ')
    rows=pair.map(({index,season})=>{
      const item=seasonPlace(Math.floor(index/6),'opening',0,0,index)
@@ -74,7 +85,8 @@ export function mountTalk(host,plan,{open,read}={},initial=0){
  const next=add('button',w('下一段','Next'),()=>show(index+1))
  next.dataset.talkNext=''
  if(read)add('button',w('朗读本段','Read aloud'),()=>{pause();read(quote.textContent+'。'+note.textContent)})
- if(open)add('button',w('到原文继续','Continue reading'),()=>{pause();open(plan.steps[index].item)})
+ const extra=add('section','')
+ if(open&&!plan.steps[0].science)add('button',w('到原文继续','Continue reading'),()=>{pause();open(plan.steps[index].item)})
  add('small',w(' · 编者导读待核。时长指自动翻页，朗读单独控制。',' · Notes pending review. Timing controls pages only.'))
  function pause(){
    clearTimeout(timer);timer=null
@@ -85,6 +97,15 @@ export function mountTalk(host,plan,{open,read}={},initial=0){
    pause()
    const s=plan.steps[index=i]
    header.textContent=(index+1)+' / '+plan.steps.length+' · '+s.ref
+   extra.replaceChildren()
+   if(s.science){
+     const source=document.createElement('a'),modern=document.createElement('p'),ref=document.createElement('a')
+     source.href=hourSource;source.textContent=w('传统时辰配属资料 ↗','Traditional time reference ↗')
+     modern.textContent=w('独立阅读 · 昼夜节律，与时辰配属无对应关系。','Independent circadian reading. No equivalence with the traditional period. ')+s.science.title+' · '+s.science.text
+     ref.href=s.science.source.url;ref.textContent=s.science.source.name+' ↗'
+     for(const a of [source,ref]){a.rel='noreferrer';a.target='_blank'}
+     extra.append(source,modern,ref)
+   }
    quote.textContent=s.quote;note.textContent=s.note
    link.href=s.url;prev.disabled=index===0;next.disabled=index===plan.steps.length-1
  }
@@ -131,4 +152,12 @@ export function textStory(plan,first=0){
  }
  scenes[first].start=true
  return {title:plan.title,source:word('观络原典整理稿 4.31 / 1 · 纯文字对读，待校勘','Guanluo transcription 4.31 / 1 · Text only, pending review',plan.lang),scenes}
+}
+
+export function hourStory(plan,first=0){
+ if(!plan?.reading||!plan.steps[first]||!plan.steps.every(s=>s.science&&s.seconds<=20))return
+ const scenes=plan.steps.map(({item,seconds},i)=>({
+   key:'route:'+hours[item.hour].id,citation:'h'+item.hour,seconds,...(i===first?{start:true}:{})
+ }))
+ return {title:plan.title,source:word('时辰配属与经脉摘句分读 · ','Traditional periods and separate channel excerpts · ',plan.lang)+hourSource,scenes}
 }

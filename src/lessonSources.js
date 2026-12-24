@@ -4,11 +4,15 @@ import {readingLink} from './readings.js'
 import {seasonReading,seasonSource} from './seasonCulture.js'
 
 import {inquiry} from './cultureLinks.js'
+const pairs=new Map(),catalogues=new Map()
 function pairSources(lang){
- return ['心','脾','肺','肝','肾','心包'].flatMap(node=>{
+ if(pairs.has(lang))return pairs.get(lang)
+ const result= ['心','脾','肺','肝','肾','心包'].flatMap(node=>{
    const {id,lines}=inquiry(node,lang)
    return lines.map((l,i)=>({id:id.toLowerCase()+i,ref:'《灵枢·经脉第十》 · '+l.name+' · '+l.channel,quote:l.line,plain:l.plain,url:l.source,channel:l.channel}))
  })
+ pairs.set(lang,result)
+ return result
 }
 export function pairedCitation(pair,channel,lang){
  const row=pairSources(lang).find(r=>r.id.slice(0,-1)===pair.toLowerCase()&&r.channel===channel)
@@ -25,6 +29,8 @@ export function citationRepairs(pack,lang){
    return to&&to!==from?[{index,from,to}]:[]
  })
 }
+import {hourWords} from './timeWords.js'
+import {hours,hourReading} from './hours.js'
 import {word} from './timeWords.js'
 
 // Labels describe editorial use, never anatomical correspondence.
@@ -32,6 +38,8 @@ export function citationRelation({key='',citation},lang='zh-CN'){
  if(key==='reading:'+citation)return word('文字对读 · 无空间定位','Reading only · No model location',lang)
  if(!citation)return ''
  const w=(a,b)=>word(a,b,lang)
+ if(citation[0]==='h'&&key.split(':')[1]===hours[+citation.slice(1)]?.id&&key.startsWith('route:'))
+   return w('原文写经脉，时辰配属另据传统资料。现代昼夜节律单独阅读。','Passage about a channel. Traditional time pairings and circadian research are separate.')
  if(citation[0]==='g'&&key.replace(/:[LR]$/,'')==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)
    return w('同经对读 · 表里另据关系资料','Same channel · pairing from separate records')
  if(citation[0]==='s'&&key.startsWith('topic:term.')&&Math.floor(Number(key.split('.')[1])/6)===Number(citation[1]))
@@ -46,14 +54,21 @@ export function citationRelation({key='',citation},lang='zh-CN'){
 
 // Only local identifiers travel with a draft. Resolve quotations at display time.
 export function lessonSources(lang='zh-CN'){
+ if(catalogues.has(lang))return catalogues.get(lang)
  const wrist=versePair(0,lang).lines.map(({reading:r,plain},i)=>({
    id:'w'+i,ref:'《灵枢·经脉第十》 · '+r.heading+' · '+r.start,quote:r.line,plain,url:readingLink(r)
  }))
  const texts=Object.values(textEdition(lang))
- return wrist.concat(pairSources(lang),[0,1,2,3].map(i=>{
+ const periods=hours.map((h,i)=>{
+   const row=hourWords(h,lang),r=hourReading(h.id)
+   return {id:'h'+i,ref:row.label+' '+h.span+' · 《灵枢·经脉》 · '+r.heading,quote:r.line,plain:row.guide,url:readingLink(r)}
+ })
+ const result=wrist.concat(pairSources(lang),[0,1,2,3].map(i=>{
    const {quote,ref,gloss}=seasonReading(i,lang).entries[0]
    return {id:'s'+i,quote,ref,plain:gloss,url:seasonSource}
- }),texts).map(row=>({...row,revision:'4.31 / 1'}))
+ }),texts,periods).map(row=>Object.freeze({...row,revision:row.revision||'4.31 / 1'}))
+ catalogues.set(lang,Object.freeze(result))
+ return result
 }
 export function citationFor(scene,lang){
  if(!scene.citation)return

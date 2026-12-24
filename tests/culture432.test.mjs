@@ -136,3 +136,20 @@ test('六组双向可编排，G37 只读经脉和概念，新编号不投递到�
    if(entry.id==='G37')assert.ok(scenes.every(s=>/^(chain|route):/.test(s.key)))
  }
 })
+
+import {hourStory} from '../src/cultureTalk.js'
+import {hours} from '../src/hours.js'
+import {terms} from '../src/solarTerms.js'
+test('十二时辰和二十四节气两两组合不混用原文和现代资料',()=>{
+ for(const lang of langs)for(const rows of [hours,terms])for(const a of rows)for(const b of rows){
+   if(a===b)continue
+   const plan=cultureTalk('用30秒讲解'+(a.label||a.name)+'与'+(b.label||b.name)+'的区别',lang)
+   const story=rows===hours?hourStory(plan):seasonStory(plan)
+   validatePack(pack(story.scenes))
+   assert.equal(story.scenes.length,2)
+   for(const [i,row] of plan.steps.entries()){
+     assert.equal(citationFor(story.scenes[i],lang).quote,row.quote)
+     assert.equal(!!row.science,rows===hours)
+   }
+ }
+})

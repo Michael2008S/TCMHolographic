@@ -35,7 +35,7 @@ function stepList(list){
    }
    if(Object.hasOwn(s,'peer'))must(s.peer===true&&!s.start,'对照镜与起点不能相同')
    if(Object.hasOwn(s,'start'))must(s.start===true,'请检查起点')
-   if(Object.hasOwn(s,'citation'))must(typeof s.citation==='string'&&/^(w[01]|s[0-3]|t1(h[01]|d[012])|g(22|25|28|31|34|37)[01])$/.test(s.citation),'引用已失效')
+   if(Object.hasOwn(s,'citation'))must(typeof s.citation==='string'&&/^(w[01]|s[0-3]|h([0-9]|1[01])|t1(h[01]|d[012])|g(22|25|28|31|34|37)[01])$/.test(s.citation),'引用已失效')
    if(Object.hasOwn(s,'paraphrase'))must(Object.hasOwn(s,'citation')&&safe(s.paraphrase,160),'请核对引用与白话')
    must(!Object.hasOwn(s,'view')||/^(organ|part):/.test(s.key),'只有器官或结构可以指定观察方向')
    must(!Object.hasOwn(s,'axis')||s.key.startsWith('slice:'),'只有剖面可以指定切入方向')
