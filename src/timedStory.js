@@ -9,17 +9,27 @@ export const secondsOf=list=>list.reduce((sum,s)=>sum+s.seconds,0)
 // A local lecture allows 30 seconds per shot, while every v1 document
 // requires 4–20 seconds. Split a long hold without losing the original ID,
 // camera or side. Never divide one hold across two documents.
-export function timedStory(list){
- const shorter=list.map(s=>fromStep(s.seconds>20?{...s,seconds:20}:s))
+export function timedStory(list,original){
+ const scene=(s,index,seconds)=>{
+   const source=original?.[index]
+   if(!source)return fromStep({...s,seconds})
+   if(source.key!==shotKey(s))throw Error('请重新核对镜头与引文')
+   return {...source,seconds}
+ }
+ const shorter=list.map((s,i)=>scene(s,i,Math.min(s.seconds??(s.kind==='route'?10:7),20)))
  const preview=storySteps({data:{scenes:shorter}})
  if(!list.some(s=>s.seconds>20))return {items:shorter}
  const steps=checkedLocalPlan(list.map(shotKey),list.map(({seconds,view,axis},index)=>({index,seconds,view,axis})))
  const parts=[[]]
- for(const step of steps){
+ for(const [index,step] of steps.entries()){
    const n=step.seconds
    const group=n>20?[Math.ceil(n/2),Math.floor(n/2)]:[n]
    if(parts.at(-1).length+group.length>6)parts.push([])
-   for(const seconds of group)parts.at(-1).push(fromStep({...step,seconds}))
+   for(const [j,seconds] of group.entries()){
+     const copy=scene(step,index,seconds)
+     if(j)delete copy.start
+     parts.at(-1).push(copy)
+   }
  }
  return {steps,parts,shorter,total:secondsOf(steps),short:secondsOf(preview)}
 }

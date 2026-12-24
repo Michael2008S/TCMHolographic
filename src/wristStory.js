@@ -6,7 +6,7 @@ import {readingLink} from './readings.js'
 // Editorial order, side and camera timing are distinct from the quotations.
 export function wristStory(raw,lang,context){
  const request=lessonRequest(raw)
- if(!request||request.linked||request.total>120)return
+ if(!request||request.linked)return
  const match=/^([左右])?(?:侧)?(?:手)?腕后(?:的)?两(?:条)?线$/.exec(request.text)
  if(!match)return
  const side=match[1]?(match[1]==='右'?'R':'L'):context?.side

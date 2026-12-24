@@ -44,7 +44,7 @@ export function catalogueStory(raw,lang,context){
  const wrist=wristStory(raw,lang,context)
  if(wrist)return wrist
  const req=lessonRequest(raw)
- if(!req||req.total>100)return
+ if(!req)return
  const match=/^(?:为什么|为何)?(肺|大肠|心|小肠|脾|胃|肝|胆|肾|膀胱|心包|三焦)(?:和|与)(肺|大肠|心|小肠|脾|胃|肝|胆|肾|膀胱|心包|三焦)(?:为什么|为何|怎么|如何)?(?:在中医里)?(?:的|有何|有|相|互为)?(?:表里关系|表里|关系|关联|联系|有关)$/.exec(req.subject)
  if(!match||match[1]===match[2])return
  const entry=inquiry(match[1],lang)
@@ -52,7 +52,11 @@ export function catalogueStory(raw,lang,context){
  const lesson=pairSequence({entry,stage:0},lang)
  if(!lesson)return
  const refs=entry.lines.map(l=>({ref:l.name,quote:l.line,note:l.plain,url:l.source}))
- const scenes=lesson.scenes.map((s,i)=>({...s,seconds:Math.floor(req.total*(i+1)/5)-Math.floor(req.total*i/5),
+ // A playable local shot may last 30 s. Revisit the selected channel
+ // when five shots cannot hold the complete request.
+ const list=lesson.scenes
+ if(req.total>150)list.push({key:list[0].key,note:word('回到第一条经脉，试着说出两句的区别。','Return to the first channel and compare the passages.',lang)})
+ const scenes=list.map((s,i)=>({...s,seconds:Math.floor(req.total*(i+1)/list.length)-Math.floor(req.total*i/list.length),
    ...(i<2?{note:'「'+refs[i].quote+'」 · '+refs[i].ref}:i===4?{note:lesson.source}:{})}))
  return {title:lesson.title,source:lesson.source,scenes,refs}
 }

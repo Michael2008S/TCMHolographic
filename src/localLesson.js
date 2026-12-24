@@ -1,5 +1,5 @@
 import {catalogueStory} from './lessonOrigin.js'
-import {storySteps} from './extensionPacks.js'
+import {checkedLocalPlan} from './shotOptions.js'
 import {word} from './timeWords.js'
 import {cultureTalk} from './cultureTalk.js'
 import {viewRequest} from './accessibleViews.js'
@@ -19,7 +19,7 @@ export function localLesson(text,state,lang){
      text:w('请选择腕侧，原文没有指定。','Choose a wrist. The text does not specify a side.'),
      choices:['左','右'].map((v,i)=>({label:w(v+'腕',i?'Right wrist':'Left wrist'),query:'用'+story.total+'秒讲解'+v+'腕后两线'}))
    }}
-   return {story,steps:storySteps({data:{scenes:story.scenes}})}
+   return {story,steps:checkedLocalPlan(story.scenes.map(s=>s.key),story.scenes.map(({seconds},index)=>({index,seconds})))}
  }
  const culture=cultureTalk(text,lang,state?.topic)
  if(culture)return culture

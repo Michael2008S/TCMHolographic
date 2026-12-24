@@ -496,6 +496,21 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      if(story){
        previousLesson=null
        const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(s=>s.citation&&s.note?{...s,note:s.note.split('」 · ').at(-1)}:s)}}
+       if(result.steps.some(s=>s.seconds>20)){
+         const plan=timedStory(result.steps,next.data.scenes)
+         const current=lessonContext(result,local)
+         previousLesson=current
+         offerDuration(suggestions,plan,{
+           base:{...next,author:draft.author,license:draft.license},message,language:()=>$('workLanguage').value,
+           keep:()=>{clearSuggestions();message(say('已保留当前稿。','Current draft kept.'))},
+           shorten:scenes=>{
+             draft=validatePack({...next,author:draft.author,license:draft.license,data:{scenes}})
+             load();previousLesson=current
+           },
+           play:steps=>{$('dialog').close();play(steps,false,false,{author:story.title,notes:story.scenes.map(s=>s.note)})}
+         })
+         return
+       }
        validatePack(next)
        suggestions.hidden=false
        const box=document.createElement('section')

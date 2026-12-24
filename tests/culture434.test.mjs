@@ -25,3 +25,26 @@ test('混合课六种双向对照均可重排和迁移，公开副本不带对�
    a[start].start=true;a[1].seconds=21;assert.throws(()=>validatePack(p))
  }
 })
+
+import {localLesson} from '../src/localLesson.js'
+import {followupEdit} from '../src/lessonEdits.js'
+import {timedStory,seriesCopies,secondsOf} from '../src/timedStory.js'
+const pairs=['肺与大肠','心与小肠','肝与胆','脾与胃','肾与膀胱','心包与三焦']
+test('六组正反长讲在三个语言版本下保留时长、两句与来源',()=>{
+ for(const lang of langs)for(const pair of pairs)for(const subject of [pair,pair.split('与').reverse().join('与')]){
+   const last='用30秒讲解'+subject+'的关系'
+   for(const n of [20,30,90,100,101,120,180]){
+     const q='用'+n+'秒讲解'+subject+'的关系'
+     assert.equal(followupEdit('改成'+n+'秒',last).query,q)
+     const {story,steps}=localLesson(q,{},lang)
+     assert.equal(story.refs.length,2)
+     assert.equal(secondsOf(steps),n)
+     const plan=timedStory(steps,story.scenes)
+     const all=plan.items||seriesCopies(plan,{...pack([]),source:story.source}).rows.flatMap(r=>r.item.data.scenes)
+     assert.equal(secondsOf(all),n)
+     assert.deepEqual([...new Set(all.map(s=>s.citation).filter(Boolean))],story.scenes.slice(0,2).map(s=>s.citation))
+     assert.equal(all.filter(s=>s.start).length,1)
+     if(subject.includes('心包'))assert.ok(all.every(s=>/^(chain|route):/.test(s.key)))
+   }
+ }
+})
