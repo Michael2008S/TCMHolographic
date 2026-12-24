@@ -1,4 +1,5 @@
 import {guideRequest,parseTask,resolveTask,themes} from './guideTask.js'
+import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
 import {readingLink} from './readings.js'
 import {activeLanguage} from './studyLanguages.js'
@@ -19,6 +20,18 @@ export function setupGuide({capture,play,pause}){
  document.body.append(modal)
  add(document.head,'style',css)
  const input=modal.querySelector('textarea'),out=modal.querySelector('section')
+ const mode=document.createElement('div')
+ modal.querySelector('form').before(mode)
+ function pickProvider(){
+   mode.replaceChildren()
+   const choices=local()?(document.body.dataset.planners||'').split(',').filter(v=>['ollama','deepseek'].includes(v)):[]
+   if(!choices.length){add(mode,'small','模型未配置或此版本不提供服务 · 本机规则');return}
+   const provider=add(mode,'select','')
+   provider.setAttribute('aria-label','编排方式')
+   add(provider,'option','本机规则').value=''
+   for(const id of choices)add(provider,'option','同意使用 '+id+' 编排').value=id
+   add(mode,'small','选择模型会发送主题、语言、受众、时长和目录结果，不发送原始提问。')
+ }
  const examples=['用一分钟带我看懂肺经为什么分成两条线。','帮我比较古籍中的手大指和足大指。','给小学生制作一段通俗的呼吸过程讲解。','将当前三维画面制作成一段可以分享的科普内容。']
  Object.values(themes).forEach((s,i)=>add(modal.querySelector('nav'),'button',s,()=>{input.value=examples[i];input.focus()}))
  modal.querySelector('header button').onclick=()=>modal.close()
@@ -30,7 +43,8 @@ export function setupGuide({capture,play,pause}){
    out.replaceChildren()
    const result=t.issue||!t.topic||t.topic==='middle'||t.topic==='wrist'&&!t.side?resolveTask(t):{}
    if(result.issue){if(t.blocked)input.value='';return add(out,'p',result.issue)}
-   add(out,'small',['本机规则',t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':t.seconds+' 秒'].join(' · '))
+   const provider=mode.querySelector('select')?.value
+   const label=add(out,'small',[provider||'本机规则',t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':t.seconds+' 秒'].join(' · '))
    if(result.choose){
      const side=result.choose==='side'
      add(out,'p',side?'原文未指定左右。想观察哪一侧？':'请选择导览主题。')
@@ -48,23 +62,43 @@ export function setupGuide({capture,play,pause}){
    }
    const log=add(out,'details','')
    const progress=add(log,'summary','制作记录')
+   const stop=add(out,'button','停止制作',()=>{current.abort();stop.remove();add(out,'p','已取消制作')})
    function report({seq,tool,detail,state,ms}){
      if(current.signal.aborted)return
+     if(state!=='ok')log.open=true
      progress.textContent='制作记录 · '+seq+' 步 · '+tool
      const row=add(log,'details','')
      add(row,'summary',(state==='ok'?'✓ ':'! ')+tool+' · '+ms+' ms')
      add(row,'p',detail)
    }
    try{
-     const draft=await runGuide(t,{signal:current.signal,report})
-     if(!current.signal.aborted)present(draft)
+     const decide=provider?async(context,signal,ms)=>{
+       const timer=setTimeout(()=>timeout.abort(),ms)
+       const timeout=new AbortController()
+       const cancel=()=>timeout.abort()
+       signal.addEventListener('abort',cancel)
+       try{
+         const res=await fetch('/agent/step',{method:'POST',signal:timeout.signal,redirect:'error',
+           headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
+           body:JSON.stringify({consent:true,provider,context})})
+         if(!res.ok)throw Error(res.status===429?'busy':'service')
+         return await res.json()
+       }catch(e){if(timeout.signal.aborted)throw Error('timeout');throw e}
+       finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
+     }:null
+     const draft=await runGuide(t,{signal:current.signal,report,decide})
+     if(!current.signal.aborted){
+       if(provider&&draft.mode==='local')label.textContent='已改用本机规则 · '+t.lang+' · '+t.seconds+' 秒'
+       present(draft)
+     }
    }catch(e){
      if(!current.signal.aborted){log.open=true;add(out,'p',e.message)}
-   }
+   }finally{stop.remove()}
  }
  function present(draft){
    const {rows,quiz,notice,task,relations}=draft
    if(notice)add(out,'p',notice)
+   if(draft.mode==='model')add(out,'p','AI 编排时长与工具 · 内置资料和编者讲稿')
    add(out,'p','镜头与资料已匹配 · 图示、释义及翻译待专业复核')
    const list=add(out,'div','')
    for(const [i,r] of rows.entries()){
@@ -110,6 +144,7 @@ export function setupGuide({capture,play,pause}){
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit()}
  function open(q=''){
    pause()
+   pickProvider()
    input.value=q
    out.replaceChildren()
    add(out,'p','从上方选择示例或输入任务。仅供文化科普，请勿输入个人信息或病情。')

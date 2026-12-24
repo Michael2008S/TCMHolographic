@@ -1,3 +1,4 @@
+import {agentStep} from './agentStep.mjs'
 import {chat as flashChat} from './chat.mjs'
 import {localChat,localName} from './ollama.mjs'
 import {guideSpec,guideText} from '../src/guided.js'
@@ -45,6 +46,7 @@ export function planner(env=process.env,request=fetch){
    checkedPlan(keys,shots)
    return shots.map(({index,seconds,view,axis})=>({index,seconds,view,axis}))
  }
+ const step=(input,signal)=>agentStep(input,run,signal)
  const sleepFlash=providers.includes('deepseek')&&model==='deepseek-flash'
  let busy=false
  async function handle(req,res,address,token){
@@ -65,11 +67,11 @@ export function planner(env=process.env,request=fetch){
      for await(const part of req)raw+=part
      const job=AbortSignal.any([abort.signal,AbortSignal.timeout(chat?26000:30000)])
      const input=JSON.parse(raw)
-     const result=chat?await flashChat(input,run,job):req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
+     const result=req.url==='/agent/step'?await step(input,job):chat?await flashChat(input,run,job):req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
      res.writeHead(200,{'Content-Type':'application/json'})
      res.end(JSON.stringify(result))
    }catch{if(!res.destroyed)reject(502)}
    finally{busy=false}
  }
- return {providers,sleepFlash,generate,guide,handle}
+ return {providers,sleepFlash,generate,guide,step,handle}
 }

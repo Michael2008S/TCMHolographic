@@ -52,9 +52,11 @@ export function generateNarration(t,rows,sources){
      cues,origin:child?'儿童版编者稿':'内置讲解',warning:copy.note}
  })
 }
-export function createQuiz(t,rows){
+export function createQuiz(t,rows,focus){
  const at=prefix=>rows.find(r=>r.key.startsWith(prefix))?.uid
  if(t.topic==='wrist'){
+   if(focus==='overview')return {prompt:say(t,['这段经文中的“大指”指什么？','What does 大指 mean here?']),
+     choices:[say(t,['拇指','Thumb']),say(t,['食指','Index finger'])],answer:0,target:at('point:LU10:')}
    const v=versePair(0,t.lang)
    return {prompt:v.question,choices:v.lines.map(x=>x.reading.line),answer:v.answer,target:at('fork:')}
  }

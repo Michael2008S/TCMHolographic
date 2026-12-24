@@ -45,7 +45,7 @@ let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
-  if(req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
+  if(req.url==='/agent/step'||req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(speech&&req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(installed.length&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address,installed)

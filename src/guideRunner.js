@@ -1,7 +1,8 @@
 import {searchClassics,queryKnowledge,findScene,createStoryboard,generateNarration,createQuiz} from './guideTools.js'
+import {checkContext,checkDecision} from './guideDecision.js'
 import {verifyGuide} from './guideVerify.js'
 
-export async function runGuide(task,{signal,report=()=>{},previous}={}){
+export async function runGuide(task,{signal,report=()=>{},previous,decide}={}){
  const trace=[]
  function record(tool,state,detail,start){
    const event={seq:trace.length+1,tool,state,detail,ms:Math.round(performance.now()-start)}
@@ -17,15 +18,58 @@ export async function runGuide(task,{signal,report=()=>{},previous}={}){
      return result
    }catch(e){record(tool,'error',e.message,start);throw e}
  }
- const sources=['wrist','digits'].includes(task.topic)?
-   call('search_classics',()=>searchClassics(task),s=>s.map(r=>r.quote).join(' / ')):[]
- const relations=task.topic==='wrist'?
-   call('query_knowledge',queryKnowledge,s=>s.map(e=>e.id+' '+e.relation).join(' · ')):[]
- const lesson=call(task.topic==='digits'?'find_readings':'find_scene',()=>findScene(task),v=>v.steps.length+' 个候选')
- const shots=call('create_storyboard',()=>createStoryboard(task,lesson,previous?.rows),v=>v.map(r=>r.seconds+'s').join(' + '))
+ let sources=[],relations=[],lesson,proposal,repair='none',retries=0
+ const pending=new Map()
+ if(['wrist','digits'].includes(task.topic))
+   pending.set('search_classics',()=>sources=call('search_classics',()=>searchClassics(task),s=>s.map(r=>r.quote).join(' / ')))
+ if(task.topic==='wrist')
+   pending.set('query_knowledge',()=>relations=call('query_knowledge',queryKnowledge,s=>s.map(e=>e.id+' '+e.relation).join(' · ')))
+ const find=task.topic==='digits'?'find_readings':'find_scene'
+ pending.set(find,()=>lesson=call(find,()=>findScene(task),v=>v.steps.length+' 个候选'))
+ const {topic,lang,seconds,audience}=task
+ const deadline=performance.now()+30000
+ // Each valid round removes a tool, or proposes an arrangement.
+ while(decide&&!proposal){
+   signal?.throwIfAborted()
+   const start=performance.now()
+   const context={topic,lang,seconds,audience,pending:[...pending.keys()],sources:sources.length,edges:relations.length,
+     kinds:lesson?.steps.map(s=>lesson.reading?'reading':s.kind)||[],repair}
+   let action
+   try{
+     const remaining=deadline-start
+     if(remaining<=0)throw Error('timeout')
+     const output=await decide(checkContext(context),signal,remaining)
+     signal?.throwIfAborted()
+     if(output?.invalid==='timing')throw Error('timing')
+     action=checkDecision(context,output)
+   }catch(e){
+     signal?.throwIfAborted()
+     const invalid=['timing','action'].includes(e.message)
+     const issue=e.message==='timing'?'镜头时长不符合要求':invalid?'动作或字段未获允许':e.message==='busy'?'模型繁忙':
+       e.message==='timeout'||e.name==='TimeoutError'?'等待模型超时':'模型不可用'
+     record('agent_step','error',issue,start)
+     if(invalid&&retries++<2){
+       repair=e.message
+       record('revise_plan','retry','请模型修正 · '+issue,performance.now())
+       continue
+     }
+     record('fallback','local',issue+'，改用本机规则',performance.now())
+     break
+   }
+   repair='none'
+   record('agent_step','ok',action.tools?.join(' · ')||action.focus+' · '+action.durations.join(' + '),start)
+   if(action.tools)for(const name of action.tools){pending.get(name)();pending.delete(name)}
+   else proposal=action
+ }
+ for(const execute of pending.values())execute()
+ const shots=call('create_storyboard',()=>{
+   const rows=createStoryboard(task,lesson,previous?.rows)
+   if(!proposal)return rows
+   return rows.map((r,i)=>({...r,seconds:proposal.durations[i],step:{...r.step,seconds:proposal.durations[i]}}))
+ },v=>v.map(r=>r.seconds+'s').join(' + '))
  const rows=call('generate_narration',()=>generateNarration(task,shots,sources),r=>task.lang+' · '+r[0].origin)
- const quiz=task.topic==='frame'?null:call('create_quiz',()=>createQuiz(task,rows),q=>q.prompt)
- const draft={task,rows,sources,relations,quiz,trace,notice:lesson.notice}
+ const quiz=task.topic==='frame'?null:call('create_quiz',()=>createQuiz(task,rows,proposal?.focus),q=>q.prompt)
+ const draft={mode:proposal?"model":"local",task,rows,sources,relations,quiz,trace,notice:lesson.notice}
  call('verify_evidence',()=>verifyGuide(draft),v=>v)
  return draft
 }
