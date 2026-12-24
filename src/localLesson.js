@@ -4,7 +4,7 @@ import {word} from './timeWords.js'
 import {cultureTalk} from './cultureTalk.js'
 import {viewRequest} from './accessibleViews.js'
 import {resolveLesson} from './lecture.js'
-import {confirmedPair} from './lessonEdits.js'
+import {focusedEdit,confirmedPair} from './lessonEdits.js'
 import {wristLines,spoken} from './navigation.js'
 import {bodyAlias} from './bodyAlias.js'
 import {lessonRequest} from './lessonLanguage.js'
@@ -56,6 +56,18 @@ export function continueReading(input,context){
  const side=/^(?:看|看看|换到|换成)(左|右)(?:边|侧|手|脚)?$|^show (left|right)(?: side)?$/.exec(q)
  const w=(c,e)=>word(c,e,plan.lang)
  const clarify=(cn,en)=>({steps:[],clarification:{text:w(cn,en),choices:[]},readingParent:plan})
+ if(/^(?:这段和上一句是什么关系|这句和上一句有什么关系|how (?:does this (?:line|passage) relate to|is this (?:line|passage) related to) the previous (?:line|one))$/.test(q)){
+   if(!at)return clarify('当前是首句，请先选择下一句。','This is the first line. Select another line.')
+   const [a,b]=steps.slice(at-1,at+1)
+   const boundary=a.item?.gloss&&b.item?.gloss?w('按段名分辨手足，指名相似不能证明两经相接。','Check hand and foot in the headings. Similar names do not establish a physical link.'):
+     w('这是编者并读，先看各段出处。','An editorial comparison. Check each source.')
+   return {steps:[],readingParent:plan,clarification:{text:[a.ref,a.quote,b.ref,b.quote,boundary].join(' · '),choices:[]}}
+ }
+ const focused=focusedEdit(q,steps)
+ if(focused){
+   if(focused.issue)return clarify('请核对镜号，每镜 4 至 20 秒。','Check shot number and duration (4–20 seconds).')
+   return {...plan,steps:focused.rows,at:focused.at,total:focused.rows.reduce((n,r)=>n+r.seconds,0)}
+ }
  const line=/^(?:读第([123])句|read line ([123]))$/.exec(q)
  if(line){
    at=Number(line[1]||line[2])-1
@@ -83,7 +95,8 @@ export function continueReading(input,context){
    const direction=side[1]==='右'||side[2]==='right'?'R':'L'
    const scene={key:'route:'+channel+':'+direction,seconds:15,citation:row.item.hour!=null?'h'+row.item.hour:textStory({...plan,steps:[{...row,seconds:15}]}).scenes[0].citation}
    const story={title:plan.title,source:row.ref,refs:[row],scenes:[scene]}
-   return {readingParent:plan,story,steps:checkedLocalPlan([scene.key],[{index:0,seconds:15}])}
+   return {readingParent:{...plan,steps:steps.map((r,i)=>i===at?{...r,model:scene}:r)},story,steps:checkedLocalPlan([scene.key],[{index:0,seconds:15}])}
  }else if(!/^(回到(刚才那句|原文)|这句是什么意思|back to the text|explain this line)$/.test(q))return
+ if(!t)return {...plan,at,total,steps}
  return {...plan,at,total,steps:steps.map((s,i)=>({...s,seconds:Math.round(total*(i+1)/steps.length)-Math.round(total*i/steps.length)}))}
 }

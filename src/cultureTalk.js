@@ -148,13 +148,15 @@ export function seasonStory(plan,first=0){
 export function textStory(plan,first=0){
  if(!plan?.reading||!plan.steps[first])return
  const scenes=[]
- for(const {item,seconds,quote} of plan.steps){
+ for(const {item,seconds,quote,model} of plan.steps){
    if(seconds<4||seconds>20)return
    const digit=digitRows(plan.lang).findIndex(v=>v.id===item?.gloss&&v.reading.line===quote)
    const shape=item?.section==='shape'&&shapeReading(plan.lang)[item.at]?.quote===quote
    if(!shape&&digit<0)return
    const citation=shape?'t1h'+item.at:'t1d'+digit
-   scenes.push({key:'reading:'+citation,citation,seconds})
+   const ch=['SP','SI','LU'][digit]
+   const sided=ch&&model?.citation===citation&&['L','R'].some(side=>model.key==='route:'+ch+':'+side)
+   scenes.push({key:sided?model.key:'reading:'+citation,citation,seconds})
  }
  scenes[first].start=true
  return {title:plan.title,source:word('观络原典整理稿 4.31 / 1 · 纯文字对读，待校勘','Guanluo transcription 4.31 / 1 · Text only, pending review',plan.lang),scenes}

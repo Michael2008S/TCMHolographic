@@ -13,7 +13,7 @@ import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
 import {editorialGuide,noteLabel,lessonSources,citationFor,citationRepairs,appendTimeEvidence} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
-import {followupEdit} from './lessonEdits.js'
+import {focusedEdit,followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext,continueReading} from './localLesson.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
@@ -553,6 +553,18 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    function generate(text){
      clearSuggestions()
      if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
+     const before=previousLesson
+     const focused=!before?.reading&&focusedEdit(text,draft.data.scenes)
+     if(focused){
+       if(focused.issue)return message(say('请核对镜号，每镜 4 至 20 秒。','Check shot number and duration (4–20 seconds).'))
+       const copy=structuredClone({...draft,data:{...draft.data,scenes:focused.rows}})
+       validatePack(copy)
+       suggestions.hidden=false
+       renderShots(suggestions,storySteps(copy))
+       button(suggestions,say('确认只改这一镜','Apply single edit'),'apply-focus',()=>{draft=copy;load()})
+       button(suggestions,say('取消','Cancel'),'cancel-focus',clearSuggestions)
+       return
+     }
      const continued=continueReading(text,previousLesson)
      if(continued?.clarification){
        for(const {label,query} of continued.clarification.choices)button(suggestions,label,'choose',guarded(()=>generate(query)))
@@ -600,7 +612,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        box.append(intro)
        for(const row of story.refs){
          const p=document.createElement('p'),a=document.createElement('a')
-         p.textContent=row.quote+' · '+row.note+' '
+         p.textContent=[row.quote,row.note].filter(Boolean).join(' · ')+' '
          a.textContent=row.ref+' ↗';a.href=row.url;a.target='_blank';a.rel='noreferrer'
          p.append(a);box.append(p)
        }
@@ -612,7 +624,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          previousLesson=lessonContext(result,local)
          message(say('分镜已带入，可编辑、撤销或另存。','Edit, undo or save this storyboard.'))
        }))
-       button(box,say('保留原稿','Keep draft'),'cancel-story',clearSuggestions)
+       button(box,say('保留原稿','Keep draft'),'cancel-story',()=>{previousLesson=before;clearSuggestions()})
        message(say('请先核对原句与镜头。确认前保留当前草稿。','Check the passages and shots. Draft unchanged until confirmed.'))
        return
      }
@@ -647,7 +659,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
            stop();draft=next;$('workPrompt').value='';load();previousLesson=previous
            message(build===textStory?say('纯文字对读。可编辑、撤销或另存。','Text reading. Edit, undo or save a copy.'):say('可编辑、撤销或另存。模型任务由编者另选。','Edit, undo or save a copy. Model tasks are editorial.'))
          }))
-         button(host,say('保留原稿','Keep draft'),'cancel-story',()=>{stop();clearSuggestions()})
+         button(host,say('保留原稿','Keep draft'),'cancel-story',()=>{stop();previousLesson=before;clearSuggestions()})
        }else{
          const hint=document.createElement('p')
          hint.textContent=say('保留文字对读。选两季并指定 8 至 40 秒可编排两镜。','Text reading only. Choose two seasons and 8–40 seconds for two shots.')

@@ -171,3 +171,20 @@ export function followupEdit(text,last,choices=[]){
  const retry=/^(?:(?:选|选择)?第[一二三四五六七八九十0-9]+个|(?:时间|时长)?(?:调整|缩短|延长|改成|改为|改到).*|(?:换到|切换到|换成)(?:[左右另一]|那边|这边|[吸呼]气|充盈|射血|等容).*|(?:把|将)(?:它|这个|这一段|这一镜).*)$/.test(first)
  if(retry||words.length>1&&(choiceFor(first,choices)||parseClause(first)))return {issue:word('这组修改不能一起完成，已保留上一次选择。请检查侧别、阶段和时长是否可用或重复。','Could not apply all changes. Your previous choice was kept. Check for conflicting or unsupported sides, phases or durations.')}
 }
+
+// Anchored commands only. Preserve every field on the original occurrence.
+export function focusedEdit(input,rows){
+ const q=simplifiedCommand(input.trim()).toLowerCase().replace(/[。.!！]$/,'')
+ const move=/^(?:只)?(?:把|将)?第([一二三四五六1-6])(?:句|镜)(?:移|放)到开头(?:[，,]?其他不动)?$|^move (?:only )?(?:the )?(first|second|third|fourth|fifth|sixth|[1-6]) (?:line|shot) (?:to the (?:start|front)|first)(?:,? keep (?:everything else|the rest) unchanged)?$/.exec(q)
+ const time=/^(?:只)?(?:把|将)?第([一二三四五六1-6])(?:句|镜)(?:时长)?改[成为](\d+)秒(?:[，,]?其他不动)?$|^(?:make|set) (?:only )?(?:the )?(first|second|third|fourth|fifth|sixth|[1-6]) (?:shot|line) (?:to )?(\d+) seconds?$/.exec(q)
+ if(!move&&!time)return
+ const n=move?.[1]||move?.[2]||time?.[1]||time?.[3]
+ const at=Number(n)-1||0
+ const i=/^\d$/.test(n)?at:Math.max('一二三四五六'.indexOf(n),'first second third fourth fifth sixth'.split(' ').indexOf(n))
+ const seconds=time&&Number(time[2]||time[4])
+ if(!rows[i]||time&&(seconds<4||seconds>20))return {issue:true}
+ const next=rows.slice()
+ if(move)next.unshift(next.splice(i,1)[0])
+ else next[i]={...next[i],seconds}
+ return {rows:next,at:move?0:i}
+}

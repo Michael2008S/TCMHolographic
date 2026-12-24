@@ -119,3 +119,25 @@ test('36 条定位完整，模拟三类校订，另存不修改旧稿',()=>{
    }
  }
 })
+
+import {focusedEdit} from '../src/lessonEdits.js'
+import {textStory} from '../src/cultureTalk.js'
+test('切侧、对读、改一镜与移镜保留原稿和时长',()=>{
+ for(const [lang,ask,move,time] of [
+  ['zh-CN','这段和上一句是什么关系','只把第二句放到开头，其他不动','只把第二镜改成8秒'],
+  ['zh-Hant','這段和上一句是什麼關係','只把第二句放到開頭，其他不動','只把第二鏡改成8秒'],
+  ['en','How does this line relate to the previous one?','Move only the second line to the front','Set only the second shot to 8 seconds']]){
+   let plan={...cultureTalk('用30秒讲解两个大指',lang),at:1}
+   const prior=structuredClone(plan)
+   const side=continueReading('show right',{reading:plan}).readingParent
+   const a=continueReading(ask,{reading:side})
+   assert.ok(a?.clarification.text.includes(plan.steps[0].quote),lang)
+   const b=continueReading(time,{reading:side})
+   const c=continueReading(move,{reading:b})
+   assert.equal(textStory(c).scenes[0].key,'route:LU:R')
+   assert.deepEqual(c.steps.map(v=>v.seconds),[8,15])
+   assert.deepEqual(plan,prior)
+   assert.ok(focusedEdit('只把第六镜改成8秒',c.steps).issue)
+   assert.equal(focusedEdit(move+' delete',c.steps),undefined)
+ }
+})
