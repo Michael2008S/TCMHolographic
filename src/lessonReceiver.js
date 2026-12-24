@@ -6,6 +6,7 @@ import {word} from './timeWords.js'
 
 const prefix='#scene/1/short/1/'
 export const startOf=scenes=>Math.max(0,scenes.findIndex(s=>s.start))
+export {code as shortCode}
 function code(scenes){
  storySteps({data:{scenes}})
  return prefix+startOf(scenes)+'/'+scenes.map(s=>[encodeURIComponent(s.key),s.seconds,s.view||'-',s.axis||'-',s.citation||'-'].join(',')).join('/')

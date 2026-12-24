@@ -1,0 +1,76 @@
+import {shortCode,shortInput} from './lessonReceiver.js'
+import {searchClassics,queryKnowledge,createStoryboard,findScene,generateNarration,createQuiz} from './guideTools.js'
+import {verifyGuide} from './guideVerify.js'
+import {ensureShotIds} from './lessonResume.js'
+import {publicAtlas} from './shareLink.js'
+import {usesZa,zaLabel} from './zaParts.js'
+import {traditionalText} from './chineseScript.js'
+
+// Independent of legacy scene links. The last component names the local
+// narration and quiz catalogue. Increment it if any template changes.
+export const guidePrefix='#guide/2/1/'
+const shortPrefix='#scene/1/short/1/'
+function encode({task,rows,quiz}){
+ const {topic,lang,audience}=task
+ const scenes=rows.map(({key,citation,seconds,step:{axis,view}})=>({
+   key,seconds,...(citation?{citation}:{}),...(axis?{axis}:{}),...(view?{view}:{})
+ }))
+ const focus=topic==='wrist'&&rows.find(r=>r.uid===quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
+ return guidePrefix+[topic,lang,audience,focus,shortCode(scenes).slice(shortPrefix.length)].join('/')
+}
+export function importGuide(text){
+ if(typeof text!=='string'||text.length>780||!text.startsWith(guidePrefix))throw Error('导览编号无效或版本不兼容')
+ const [topic,lang,audience,focus,...parts]=text.slice(guidePrefix.length).split('/')
+ const seq=shortInput(shortPrefix+parts.join('/'),lang)?.sequence
+ if(!seq||!['wrist','digits','frame','breath'].includes(topic)||!['zh-CN','zh-Hant','en'].includes(lang)||
+    !['visitor','child'].includes(audience)||!['overview','contrast'].includes(focus))throw Error('导览编号不匹配')
+ const task={topic,lang,audience,seconds:seq.steps.reduce((n,s)=>n+s.seconds,0)}
+ if(topic==='wrist')task.side=seq.steps[0].side
+ const shots=seq.scenes.map(({key,citation,seconds},i)=>({key,citation,seconds,step:seq.steps[i]}))
+ if(topic==='frame'){
+   if(shots.length!==1||shots[0].citation||shots[0].step.kind==='reading')throw Error('只接收单个公开画面')
+ }else{
+   const expected=createStoryboard(task,findScene(task)).slice(-shots.length)
+   if(shots.length!==expected.length||shots.some(({key,citation},i)=>key!==expected[i].key||citation!==expected[i].citation))throw Error('画面与来源不匹配')
+ }
+ ensureShotIds(shots)
+ const sources=searchClassics(task),relations=topic==='wrist'?queryKnowledge():[]
+ const rows=generateNarration(task,shots,sources)
+ const draft={task,rows,sources,relations,quiz:createQuiz(task,rows,focus),trace:[],mode:'received'}
+ verifyGuide(draft)
+ if(encode(draft)!==text)throw Error('编号格式无效')
+ return draft
+}
+export function prepareDelivery(draft,href=''){
+ verifyGuide(draft)
+ const code=encode(draft)
+ const received=importGuide(code)
+ const visible=d=>JSON.stringify([d.task.lang,d.rows.map(r=>[r.key,r.seconds,r.cues,r.citationData?.revision]),
+   d.quiz?.prompt,d.quiz?.choices,d.quiz?.answer,d.rows.findIndex(r=>r.uid===d.quiz?.target)])
+ if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
+ // Never advertise an older deployment as a receiver for a local preview.
+ const url=href.split(/[?#]/)[0]===publicAtlas?publicAtlas+code:null
+ return {code,received,url}
+}
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+export function guideReader(code){
+ const {task,rows,quiz}=importGuide(code)
+ const en=task.lang==='en'
+ const say=(z,e)=>en?e:task.lang==='zh-Hant'?traditionalText(z):z
+ const title=say('观络 · 文化导览','GuanLuo · Cultural guide')
+ const target=quiz?rows.findIndex(r=>r.uid===quiz.target)+1:null
+ const chapters=rows.map((r,i)=>{
+   const c=r.citationData
+   const original=c?'<blockquote lang="zh-Hant">'+esc(c.quote)+'</blockquote><a rel="noreferrer" href="'+esc(c.url)+'">'+esc(c.ref+' · '+c.revision)+'</a><p>'+esc(c.relation)+'</p>':''
+   const proof=r.proof.map(p=>'<li>'+esc(p.type+' · '+p.label)+'</li>').join('')
+   return '<article id="step-'+(i+1)+'"><small>'+String(i+1).padStart(2,'0')+' / '+rows.length+'　·　'+r.seconds+' s</small><h2>'+esc(r.title)+'</h2><p>'+esc(r.cues.map(c=>c[1]).join(' '))+'</p>'+original+
+     (proof?'<details><summary>'+say('图示与出处','References')+'</summary><ul>'+proof+'</ul></details>':'')+'</article>'
+ }).join('')
+ const test=quiz?'<article><h2>'+esc(quiz.prompt)+'</h2>'+quiz.choices.map((v,i)=>
+   '<details><summary>'+esc(v)+'</summary><p>'+(i===quiz.answer?say('回答正确','Correct'):say('再看看原句与图示','Check the passage and try again'))+' · <a href="#step-'+target+'">'+say('回看','Review')+'</a></p></details>').join('')+'</article>':''
+ const credits=task.topic==='digits'?'':'<p>BodyParts3D © DBCLS · CC BY 4.0'+(rows.some(r=>usesZa({refs:r.proof}))?' · '+esc(zaLabel):'')+'</p>'
+ return '<!doctype html><html lang="'+task.lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+title+'</title>'+
+ '<style>body{max-width:42rem;margin:auto;padding:5vw;background:#f4f3ec;color:#203533;font:17px/1.65 system-ui;overflow-wrap:anywhere}article{background:white;border-radius:16px;padding:1.3rem;margin:1rem 0}article:target{outline:3px solid #348575}blockquote{border-left:3px solid #b78947;padding-left:1rem;margin:1rem 0}summary,a,small{color:#096155}summary{padding:10px;cursor:pointer}h2{line-height:1.3}code{font-size:.85em}</style><h1>'+title+'</h1><p>'+task.seconds+' s · '+
+ say('编者讲稿与图示待复核，仅供文化科普。原文链接需要联网。','Editorial notes and illustrations pending review. For cultural education only. Source links need a connection.')+'</p>'+chapters+test+credits+
+ '<p>'+say('离线读本不含三维模型。在同版观络的“制作导览”中粘贴下方编号可继续体验。','This reader does not contain the 3D model. Paste this code in the matching version of GuanLuo to open the tour.')+'</p><code>'+esc(code)+'</code></html>'
+}

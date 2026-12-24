@@ -15,3 +15,6 @@
 #guideMaker summary{cursor:pointer;color:#d4f4e8}
 #guideMaker small{display:block;margin:5px 0}
 #guideMaker section>button{margin-block:14px}
+#guideExport textarea{box-sizing:border-box;width:100%;font:14px/1.5 monospace;overflow-wrap:anywhere}
+#guideExport canvas{display:block;max-width:100%;height:auto;margin:auto}
+#guideMaker select{min-height:38px;font:inherit;color:inherit;background:#173e3c;border:1px solid #577b72;border-radius:10px;padding:5px}

@@ -1,4 +1,7 @@
 import {guideRequest,parseTask,resolveTask,themes} from './guideTask.js'
+import {guideReader,guidePrefix,prepareDelivery,importGuide} from './guideDelivery.js'
+import {drawQr} from './localQr.js'
+import {downloadText} from './storySheet.js'
 import {tourIntent,reviseGuide,cueSource} from './guidePlayback.js'
 import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
@@ -17,7 +20,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  const modal=document.createElement('dialog')
  modal.id='guideMaker'
  modal.setAttribute('aria-labelledby','guideName')
- modal.innerHTML='<header><h2 id="guideName">制作导览</h2><button type="button">关闭</button></header><form><textarea maxlength="160" rows="2" aria-label="导览任务" placeholder="说出展项、受众和讲解时长" required></textarea><button>制作</button></form><nav></nav><section aria-live="polite"></section>'
+ modal.innerHTML='<header><h2 id="guideName">制作导览</h2><button type="button">关闭</button></header><form><textarea maxlength="780" rows="2" aria-label="导览任务" placeholder="说出展项、受众和讲解时长" required></textarea><button>制作</button></form><nav></nav><section aria-live="polite"></section>'
  document.body.append(modal)
  add(document.head,'style',css)
  const input=modal.querySelector('textarea'),out=modal.querySelector('section')
@@ -138,8 +141,51 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        })
      }))
    }
+   const box=add(out,'details','')
+   box.id='guideExport'
+   add(box,'summary','分享与离线读本')
+   box.ontoggle=()=>{
+     if(!box.open||box.children.length>1)return
+     const start=performance.now()
+     try{
+       const {received,code,url}=prepareDelivery(draft,location.href)
+       const detail='已回读 · '+received.task.lang+' · '+received.rows.length+' 镜 · '+received.task.seconds+' 秒'+(received.quiz?' · 含互动题':'')
+       draft.trace.push({seq:draft.trace.length+1,tool:'export_guide',state:'ok',detail,ms:Math.round(performance.now()-start)})
+       add(box,'p','export_guide · '+detail)
+       add(box,'small','仅分享目录镜头、讲稿版本、受众与题目。临时机位、用户提问、答题和私人记录不会传递。')
+       add(box,'p',url?'整课链接 · 手机打开后可预览':'同版编号 · 在另一台设备的“制作导览”粘贴编号。尚未确认公开站支持，离线读本可单独阅读。')
+       const field=add(box,'textarea','')
+       field.readOnly=true;field.value=url||code;field.rows=3
+       field.setAttribute('aria-label','分享导览编号')
+       const status=add(box,'small','')
+       status.role='status'
+       add(box,'button',url?'复制链接':'复制同版编号',async()=>{
+         try{await navigator.clipboard.writeText(field.value);status.textContent='已复制'}
+         catch{field.select();status.textContent='请复制选中的编号'}
+       })
+       add(box,'button','保存离线读本',()=>downloadText('GuanLuo-'+task.lang+'.html',guideReader(code),'text/html'))
+       if(url&&url.length<=780)add(box,'button','显示二维码',()=>{
+         if(!box.querySelector('canvas'))box.append(drawQr(document.createElement('canvas'),url,420))
+       })
+       if(navigator.share)add(box,'button','打开系统分享',async()=>{
+         try{await navigator.share(url?{url}:{text:code})}
+         catch(e){status.textContent=e.name==='AbortError'?'分享已取消':'系统分享不可用，请复制编号'}
+       })
+     }catch(e){add(box,'p','无法完整交付 · '+e.message)}
+   }
+ }
+ function receive(text){
+   job?.abort()
+   out.replaceChildren()
+   try{
+     const d=importGuide(text)
+     add(out,'p','收到导览 · '+d.task.lang+' · '+d.task.seconds+' 秒 · 仅预览，未保存')
+     present(d)
+   }catch{add(out,'p','编号无效或目录版本不同。请索取同版编号或离线读本。')}
  }
  function submit(){
+   const code=input.value.trim()
+   if(code.startsWith('#guide/'))return receive(code)
    render(parseTask(input.value,{...capture(),lang:activeLanguage()}))
  }
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit()}
@@ -148,7 +194,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    pickProvider()
    input.value=q
    out.replaceChildren()
-   add(out,'p','从上方选择示例或输入任务。仅供文化科普，请勿输入个人信息或病情。')
+   add(out,'p','选择示例，输入任务或粘贴 #guide/ 导览编号。仅供文化科普，请勿输入个人信息或病情。')
    modal.showModal()
    if(q)submit()
    else input.focus()
@@ -271,6 +317,15 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    for(const event of draft.trace)add(log,'p',event.tool+' · '+event.detail)
    present(draft)
    modal.showModal()
+   const box=$('guideExport')
+   box.open=true
+   box.scrollIntoView({block:'center'})
  }
+ function receiveLink(){
+   if(location.hash.startsWith(guidePrefix)&&!document.querySelector('dialog[open]'))open(location.hash)
+ }
+ window.addEventListener('hashchange',receiveLink)
+ if(document.readyState==='complete')queueMicrotask(receiveLink)
+ else window.addEventListener('load',receiveLink,{once:true})
  return {interrupt,request(q){if(!guideRequest(q))return false;open(q);return true}}
 }
