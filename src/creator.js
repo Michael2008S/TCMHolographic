@@ -2,7 +2,7 @@ import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
 import {ensureShotIds,markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
-import {startOf,delivery,lessonMinimum,receiverPreview} from './lessonReceiver.js'
+import {startOf,delivery,lessonMinimum,receiverPreview,missingReaderDetails} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
 import {drawQr} from './localQr.js'
@@ -237,7 +237,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          const names=list=>list.map(k=>say(labels[k]||k,k)).join(' / ')
          for(const row of receiverPreview(draft,shown,target.value,activeLanguage())){
            const p=document.createElement('p')
-           p.textContent=[row.name+' ≥ '+row.minimum,modes[row.mode],names(row.fields),
+           p.textContent=[row.name+' ≥ '+row.minimum,modes[row.mode]+(row.mode==='first'?' #'+row.start:''),row.warning,names(row.fields),
              row.omitted.length?say('不含 ','Excluded ')+names(row.omitted):'',
              row.scenes.map((s,i)=>(i+1)+' '+s.key+(s.start?' ★':'')+' '+s.seconds+'s').join(' → ')].filter(Boolean).join(' · ')
            report.append(p)
@@ -758,6 +758,8 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      const notice=document.createElement('small')
      notice.textContent='4.'+lessonMinimum(draft.data.scenes)+'+'+
        say(' · 文字图谱粘贴需 4.30。不会发送私人标记与节气来路。若需署名和补充，请先检查后导出读本。',' · Paste into text mode on 4.30. Private marks and term origins are excluded. Review before sending an attributed reader.')
+     const warning=missingReaderDetails(draft.data.scenes,dest.receiver,activeLanguage())
+     if(warning)notice.append(' · '+warning)
      bar.append(notice)
      if(data.full&&data.url&&data.url.length<=780){
        button(bar,say('显示整课二维码','Show lesson QR'),'lesson-qr',()=>{

@@ -263,3 +263,13 @@ test('混合稿专项只要求适用镜头，其他待核和退修均保留',asy
  assert.equal((await compareReview(p,f)).statement.conclusion,'checked')
  assert.equal(reviewStatement(f,{...data,scope:'text'}).conclusion,'revise')
 })
+
+import {missingReaderDetails} from '../src/lessonReceiver.js'
+test('4.31 能开时辰编号仍需配读本，4.32.1 恢复资料',()=>{
+ const s=hourStory(cultureTalk('用30秒讲解子时与午时')).scenes
+ const d=pack(s)
+ const [code]=receiverPreview(d,publicCopy(d),'4.31')
+ assert.equal(code.mode,'all');assert.match(code.warning,/昼夜节律/)
+ assert.equal(missingReaderDetails(s,{major:4,minor:32,patch:1},'en'),'')
+ assert.match(missingReaderDetails([{key:'topic:term.0.0'}],null,'en'),/solar term/)
+})

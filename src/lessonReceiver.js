@@ -50,6 +50,15 @@ export function delivery(pack,site=publicDestination()){
 
 import {catalogRequirement} from './packCatalog.js'
 
+export function missingReaderDetails(scenes,receiver,lang){
+ if(receiver&&(receiver.major>4||receiver.major===4&&(receiver.minor>32||receiver.minor===32&&receiver.patch>=1)))return ''
+ const w=(a,b)=>word(a,b,lang)
+ const missing=[]
+ if(scenes.some(s=>/^h\d+$/.test(s.citation)))missing.push(w('时辰配属来源和独立昼夜节律栏','time references and separate circadian reading'))
+ if(scenes.some(s=>s.key.startsWith('topic:term.')))missing.push(w('节气观察任务','solar term activity'))
+ return missing.length?w('旧版或未知版本可能缺少','Older or unknown versions may miss ')+missing.join(' / ')+w('。请另送本版完整离线读本。','. Send the complete offline reader too.'):''
+}
+
 // Predict file and code compatibility separately. This never changes the public destination.
 export function receiverPreview(draft,shown,version,lang='zh-CN'){
  const w=(a,b)=>word(a,b,lang)
@@ -67,7 +76,8 @@ export function receiverPreview(draft,shown,version,lang='zh-CN'){
  }
  return [
    {name:w('公开编号','Public code'),minimum:'4.'+lessonMinimum(decoded),
-    mode:link.full?'all':link.url?'first':'reader',scenes:decoded,fields:[]},
+    mode:link.full?'all':link.url?'first':'reader',scenes:decoded,fields:[],
+    warning:missingReaderDetails(decoded,site.receiver,lang),start:link.start+1},
    file(w('署名包','Attributed pack'),published,false),
    file(w('私人备份 · 仅本人','Private backup · Personal only'),raw,true)
  ].map(row=>({...row,fields:[...new Set([...row.fields,...row.scenes.flatMap(s=>Object.keys(s))])],
