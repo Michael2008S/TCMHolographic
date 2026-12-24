@@ -23,7 +23,7 @@ import {selections as candidates} from './field-candidates.mjs'
 
 const files=[
  ...readingCards.map(([name])=>'acceptance/trial/'+name+'.html'),
- 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md','acceptance/culture-418.md','acceptance/culture-420.md','acceptance/culture-422.md','acceptance/culture-424.md','acceptance/culture-426.md','acceptance/culture-430.md','acceptance/culture-428.md',
+ 'acceptance/index.html','acceptance/functional.html','acceptance/acceptance.md','acceptance/culture-418.md','acceptance/culture-420.md','acceptance/culture-422.md','acceptance/culture-424.md','acceptance/culture-426.md','acceptance/culture-430.md','acceptance/culture-432.md','acceptance/culture-428.md',
  'acceptance/review.md','acceptance/atlas.html',
  ...['groups.html','groups.json','contribution.html','contribution.json','space.html','surface.html','lobe-fit.html','first-pass.html','review.html','wrist.html','review.json','wrist.json','atlas.html',
     'adapter.md','speech.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','supplementary-models.md',
