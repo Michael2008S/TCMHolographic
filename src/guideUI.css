@@ -18,3 +18,8 @@
 #guideExport textarea{box-sizing:border-box;width:100%;font:14px/1.5 monospace;overflow-wrap:anywhere}
 #guideExport canvas{display:block;max-width:100%;height:auto;margin:auto}
 #guideMaker select{min-height:38px;font:inherit;color:inherit;background:#173e3c;border:1px solid #577b72;border-radius:10px;padding:5px}
+#guideDoor{padding:6px 10px;color:var(--jade);font-size:14px;white-space:nowrap}
+#guideMaker::backdrop{background:#021415ae}
+#guideMaker :is(button,summary):focus-visible{outline:2px solid #f4cd85;outline-offset:2px}
+#guideTiming{font-size:14px;color:#efc87c}
+@media(max-width:380px){#pocket .dialogHead #guideDoor{font-size:12px;padding-inline:5px}#pocket .dialogHead h2{font-size:15px}}

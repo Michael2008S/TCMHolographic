@@ -39,11 +39,17 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  const examples=['用一分钟带我看懂肺经为什么分成两条线。','帮我比较古籍中的手大指和足大指。','给小学生制作一段通俗的呼吸过程讲解。','将当前三维画面制作成一段可以分享的科普内容。']
  Object.values(themes).forEach((s,i)=>add(modal.querySelector('nav'),'button',s,()=>{input.value=examples[i];input.focus()}))
  modal.querySelector('header button').onclick=()=>modal.close()
- let job
+ const pocket=document.getElementById('pocket')
+ const entry=add(pocket.querySelector('.dialogHead'),'button','制作导览',()=>{pocket.close();open()})
+ entry.id='guideDoor'
+ entry.setAttribute('aria-haspopup','dialog')
+ pocket.querySelector('.dialogHead').insertBefore(entry,document.getElementById('pocketExpand'))
+ let job,pendingTask
  modal.addEventListener('close',()=>{if(!modal.open)job?.abort()})
  async function render(t){
    job?.abort()
    const current=job=new AbortController()
+   pendingTask=t.issue||t.topic==='middle'?null:t
    out.replaceChildren()
    const result=t.issue||!t.topic||t.topic==='middle'||t.topic==='wrist'&&!t.side?resolveTask(t):{}
    if(result.issue){if(t.blocked)input.value='';return add(out,'p',result.issue)}
@@ -58,6 +64,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    if(result.textOnly){
      const {reading,note}=result.textOnly
+     add(out,'small','search_classics · '+reading.key+' · 缺少已复核坐标，仅提供文字')
      add(out,'blockquote',reading.line)
      add(out,'p',note)
      const a=add(out,'a','核对《灵枢·经脉》整理稿 · 待复核')
@@ -130,6 +137,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    if(task.topic!=='digits')add(out,'button',notice?'确认画面并播放':'播放导览',()=>start()).id='guidePlay'
    if(quiz){
      const box=add(out,'details','')
+     box.id='guideQuiz'
      add(box,'summary','互动问题 · '+quiz.prompt)
      const reply=add(box,'p','')
      quiz.choices.forEach((label,i)=>add(box,'button',label,()=>{
@@ -179,6 +187,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    out.replaceChildren()
    try{
      const d=importGuide(text)
+     pendingTask=d.task
      add(out,'p','收到导览 · '+d.task.lang+' · '+d.task.seconds+' 秒 · 仅预览，未保存')
      present(d)
    }catch{add(out,'p','编号无效或目录版本不同。请索取同版编号或离线读本。')}
@@ -186,11 +195,17 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  function submit(){
    const code=input.value.trim()
    if(code.startsWith('#guide/'))return receive(code)
+   const edit=pendingTask&&tourIntent(code)
+   if(edit&&['edit','side'].includes(edit.op)){
+     const {lang,seconds,side}=pendingTask
+     return render({...pendingTask,lang:edit.lang||lang,seconds:edit.seconds||seconds,side:edit.side||side})
+   }
    render(parseTask(input.value,{...capture(),lang:activeLanguage()}))
  }
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit()}
  function open(q=''){
    pause()
+   pendingTask=null
    pickProvider()
    input.value=q
    out.replaceChildren()
@@ -307,17 +322,30 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    handle().catch(e=>{if(valid())say(e.message)})
    return true
  }
- function review(draft){
+ function review(draft,trial){
+   pendingTask=draft.task
    out.replaceChildren()
    input.value=''
    mode.replaceChildren()
-   add(out,'p','已暂停 · '+draft.task.lang+' · '+draft.task.seconds+' 秒')
+   add(out,'p',(trial?'导览结束':'已暂停')+' · '+draft.task.lang+' · 计划 '+draft.task.seconds+' 秒')
+   if(trial){
+     const timing=(trial.continuous?'连续播放':'跳镜或从中途播放')+' · '+(trial.soundRequested?'曾开启讲解':'字幕模式')+
+       ' · 有效播放 '+(trial.activeMs/1000).toFixed(1)+' 秒，已扣除暂停'
+     add(out,'small',timing).id='guideTiming'
+     const save=add(out,'button','保存本次验收记录',()=>{
+       const data={mode:draft.mode,lang:draft.task.lang,topic:draft.task.topic,budget:draft.task.seconds,
+         ...trial,shots:draft.rows.map(r=>({key:r.key,seconds:r.seconds,source:r.citation})),
+         tools:draft.trace.map(({tool,state,ms})=>({tool,state,ms}))}
+       downloadText('guanluo-guide-trial.json',JSON.stringify(data,null,2))
+     })
+     save.title='仅含目录编号、编排模式和计时，不含提问与作答'
+   }
    const log=add(out,'details','')
    add(log,'summary','制作记录 · '+draft.trace.length+' 步')
    for(const event of draft.trace)add(log,'p',event.tool+' · '+event.detail)
    present(draft)
    modal.showModal()
-   const box=$('guideExport')
+   const box=trial&&$('guideQuiz')||$('guideExport')
    box.open=true
    box.scrollIntoView({block:'center'})
  }
@@ -327,5 +355,5 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  window.addEventListener('hashchange',receiveLink)
  if(document.readyState==='complete')queueMicrotask(receiveLink)
  else window.addEventListener('load',receiveLink,{once:true})
- return {interrupt,request(q){if(!guideRequest(q))return false;open(q);return true}}
+ return {complete:review,interrupt,request(q){if(!guideRequest(q))return false;open(q);return true}}
 }

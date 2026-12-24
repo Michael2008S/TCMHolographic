@@ -69,6 +69,9 @@ export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
      $('turnEvidence').hidden=true
      $('turnExamples').replaceChildren()
      const options=player.current.id==='LU'?['这里为什么分开','叠加手骨']:['这是哪里','放大','叠加胸廓']
+     if(player.tour){
+       options.splice(0,options.length,'这段话出自哪里？','改成英文，压缩到30秒','分享','撤销')
+     }
      for(const prompt of options){
        const btn=document.createElement('button')
        btn.textContent=prompt;btn.onclick=()=>submit(prompt)

@@ -48,5 +48,25 @@ export async function reviseGuide(draft,edit,from=0){
    next.from=from
    verifyGuide(next)
  }
+ next.trace=[...draft.trace,...next.trace].slice(-80).map((r,i)=>({...r,seq:i+1}))
  return next
+}
+
+// Separate observed wall time from the storyboard budget. Seeking and
+// entering partway through a tour invalidate a continuous playback trial.
+export function playbackClock(now=()=>performance.now()){
+ let since,elapsed=0,interrupted=false,sound=false
+ function pause(){
+   if(since!=null){elapsed+=now()-since;since=null}
+ }
+ return {
+   pause,
+   resume(){since??=now()},
+   seek(){interrupted=true},
+   audio(){sound=true},
+   finish(){
+     pause()
+     return {activeMs:Math.round(elapsed),continuous:!interrupted,soundRequested:sound}
+   }
+ }
 }

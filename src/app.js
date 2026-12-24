@@ -57,6 +57,7 @@ import {openGuide} from './help.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
+import {playbackClock} from './guidePlayback.js'
 import {setupGuide} from './guideUI.js'
 import {setupTurns} from './interlude.js'
 import {timeFor} from './topicShots.js'
@@ -1758,7 +1759,7 @@ const guideMaker=setupGuide({
     return {hash:scene?describeShare(scene)?.hash:null,side:wrist?scene.anatomy.closeSide:currentPath()?.id==='LU'?currentPath().side:undefined}
   },
   player:showcase,scene:()=>visual,side:()=>side,ask:()=>turns.begin(),
-  play:(steps,lang,index,paused,draft,t=0,sound=false)=>runPlan(steps,sound,paused,{author:'观络 · 编者示意',notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index,t)
+  play:(steps,lang,index,paused,draft,t=0,sound=false)=>runPlan(steps,sound,paused,{author:'观络 · 编者示意',clock:playbackClock(),complete:guideMaker.complete,notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index,t)
 })
 const pocket=setupPocket({guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({

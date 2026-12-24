@@ -154,6 +154,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    line.textContent=text
    if(!sound||paused)return
    reading=true
+   credit?.clock?.audio()
    voice.speak(text,{
      language,
      caption:(sentence,index,silent)=>{
@@ -174,6 +175,8 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(!steps.length)return
    if(!value)finishTurn('resume')
    paused=value
+   if(paused)credit?.clock?.pause()
+   else credit?.clock?.resume()
    $('projectPause').textContent=value?'继续':'暂停'
    toggle(value)
    if(paused)hush()
@@ -213,8 +216,14 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    scriptFor(steps[i])
    narrate()
  })
- function jump(index,progress=0){
-   if(index>=steps.length)return stop()
+ function jump(index,progress=0,advance=false){
+   if(!advance)credit?.clock?.seek()
+   if(index>=steps.length){
+     const current=credit
+     stop()
+     if(current?.tour)current.complete?.(current.tour,current.clock.finish())
+     return
+   }
    finishTurn('jump');hush()
    i=Math.max(0,index)
    const s=steps[i]
@@ -237,7 +246,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  $('projectPause').onclick=()=>pause(!paused)
  $('projectStop').onclick=stop
  soundBtn.onclick=()=>{setSound(!sound);narrate()}
- range.oninput=()=>{pause(true);position(+range.value/1000)}
+ range.oninput=()=>{credit?.clock?.seek();pause(true);position(+range.value/1000)}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)})
  window.addEventListener('pagehide',()=>pause(true))
  return {
@@ -260,7 +269,8 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
      document.body.classList.add('projecting')
      paused=!!options.paused||matchMedia('(prefers-reduced-motion: reduce)').matches
      setSound(options.sound)
-     jump(options.index||0,options.t||0)
+     if(!paused)credit?.clock?.resume()
+     jump(options.index||0,options.t||0,!options.index&&!options.t)
    },
    stop,pause,jump,
    preview(t){if(paused&&steps.length)draw(steps[i],t)},
@@ -269,7 +279,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
      const s=steps[i],next=t+dt/(s.seconds??(s.kind==='route'?10:5))
      if(reading&&next>=(script[cue+1]?.[0]??1))return
      position(next)
-     if(t>=1&&!reading)jump(i+1)
+     if(t>=1&&!reading)jump(i+1,0,true)
    }
  }
 }

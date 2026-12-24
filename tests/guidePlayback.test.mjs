@@ -32,3 +32,15 @@ test('当前句取证，换侧重编，整课和剩余分开，原稿不变',asy
  assert.equal(tail.quiz.target,tail.rows[1].uid)
  await assert.rejects(reviseGuide(left,edit,3),/无法容纳/)
 })
+import {playbackClock} from '../src/guidePlayback.js'
+test('播放计时排除停顿并标记中途进入、跳转和讲解状态',()=>{
+ let t=0
+ const clock=playbackClock(()=>t)
+ clock.resume()
+ t=1000;clock.pause()
+ t=20000;clock.pause()
+ clock.seek();clock.audio();clock.resume()
+ t=22000;clock.resume()
+ t=23000
+ assert.deepEqual(clock.finish(),{continuous:false,activeMs:4000,soundRequested:true})
+})
