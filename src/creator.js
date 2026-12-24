@@ -489,7 +489,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        if(story){
          const first=options(host,result.steps.map((r,i)=>[i,say('首镜 · ','First · ')+r.ref]),at,()=>{})
          first.setAttribute('aria-label',say('选择首镜','Choose the first shot'))
-         button(host,say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
+         button(host,result.steps.every(r=>r.item?.term!=null)?say('以两个节气新建','Create two solar terms'):say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
            const {scenes,title,source}=seasonStory(result,Number(first.value))
            const next={...fresh(),title,source,data:{scenes}}
            validatePack(next)

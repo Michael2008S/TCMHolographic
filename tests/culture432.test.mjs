@@ -52,3 +52,18 @@ test('正反读两句、归属和表里分别进入五个位置并保持侧别',
    }
  }
 })
+
+import {cultureTalk,seasonStory} from '../src/cultureTalk.js'
+import {validatePack} from '../src/extensionPacks.js'
+test('节气镜头保持独立身份，换起点不改所属季节',()=>{
+ for(const lang of langs)for(const [q,ids] of [['立春和秋分',[0,15]],['立秋与春分',[12,3]],['立春和雨水',[0,1]]]){
+   const plan=cultureTalk('用30秒讲解'+q,lang)
+   assert.deepEqual(plan.steps.map(s=>s.item.term),ids)
+   const {scenes}=seasonStory(plan,1)
+   validatePack(pack(scenes))
+   assert.deepEqual(scenes.map(s=>s.key),ids.slice().reverse().map(id=>'topic:term.'+id+'.0'))
+   assert.match(citationFor(scenes[0],'en').relation,/season opening/)
+   scenes[0].origin.term=23
+   assert.throws(()=>validatePack(pack(scenes)))
+ }
+})

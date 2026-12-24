@@ -32,6 +32,8 @@ export function citationRelation({key='',citation},lang='zh-CN'){
  const w=(a,b)=>word(a,b,lang)
  if(citation[0]==='g'&&key.replace(/:[LR]$/,'')==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)
    return w('同经对读 · 表里另据关系资料','Same channel · pairing from separate records')
+ if(citation[0]==='s'&&key.startsWith('topic:term.')&&Math.floor(Number(key.split('.')[1])/6)===Number(citation[1]))
+   return w('相关季节段首 · 非节气专文','Related season opening · not a term-specific passage')
  if(citation[0]==='s'&&key.startsWith('topic:season.'+citation[1]+'.'))
    return w('同季段首 · 人体任务由编者另选','Same season · model task selected separately')
  if((citation==='w0'&&/^(point:LU1[01]|fork:LU.hands):[LR]$/.test(key))||

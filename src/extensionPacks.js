@@ -30,7 +30,7 @@ function stepList(list){
    if(Object.hasOwn(s,'pauseAt'))must(between(s.pauseAt,0,1000),'无效暂停位置')
    if(Object.hasOwn(s,'origin')){
      const p=checkedSeason(s.origin)
-     must(p.section==='opening'&&p.anchor==='opening-'+s.citation?.slice(1)&&s.key==='topic:season.'+s.citation.slice(1)+'.'+p.step,'请核对原文来路')
+     must(p.section==='opening'&&p.anchor==='opening-'+s.citation?.slice(1)&&(s.key==='topic:season.'+s.citation.slice(1)+'.'+p.step||p.term!==null&&p.at===0&&s.key==='topic:term.'+p.term+'.0'),'请核对原文来路')
    }
    if(Object.hasOwn(s,'peer'))must(s.peer===true&&!s.start,'对照镜与起点不能相同')
    if(Object.hasOwn(s,'start'))must(s.start===true,'请检查起点')
