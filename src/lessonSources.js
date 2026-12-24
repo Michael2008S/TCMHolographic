@@ -5,7 +5,7 @@ import {seasonReading,seasonSource} from './seasonCulture.js'
 
 import {inquiry} from './cultureLinks.js'
 function pairSources(lang){
- return ['心','脾','肺'].flatMap(node=>{
+ return ['心','脾','肺','肝','肾','心包'].flatMap(node=>{
    const {id,lines}=inquiry(node,lang)
    return lines.map((l,i)=>({id:id.toLowerCase()+i,ref:'《灵枢·经脉第十》 · '+l.name+' · '+l.channel,quote:l.line,plain:l.plain,url:l.source,channel:l.channel}))
  })

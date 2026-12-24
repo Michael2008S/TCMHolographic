@@ -80,7 +80,7 @@ test('三组关系五镜，经典与关系资料分列，旧站不接收新引�
    const p=validatePack({...pack(),data:{scenes}})
    for(const minor of [28,29])assert.equal(delivery(p,{receiver:{major:4,minor}}).full,minor===29)
  }
- assert.equal(pairSequence({entry:inquiry('心包','en')}),undefined)
+ assert.equal(pairSequence({entry:inquiry('心包','en')},'en').scenes[4].key,'chain:G37')
 })
 import {pairAnswer} from '../src/cultureLinks.js'
 test('三语口语追问绑定到当前经句，换组后澄清',()=>{

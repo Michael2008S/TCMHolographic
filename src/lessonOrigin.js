@@ -24,15 +24,16 @@ export function bridgeSequence(item,lang){
 }
 
 export function pairSequence({entry,stage,selected,intent,sides={}},lang){
- if(!['G25','G28','G31'].includes(entry.id))return
+ if(!['G22','G25','G28','G31','G34','G37'].includes(entry.id))return
  const w=(a,b)=>word(a,b,lang)
  const [a,pair,b]=entry.paths[0].edges.map(e=>e.id)
- const title=entry.lines.map(l=>l.name).join(' · ')+' · '+pair
- const source=w('《灵枢·经脉第十》两段对读。归属与表里另查关系资料。','Lingshu, Jingmai 10. Check separate records for affiliation and pairing.')
+ const names=entry.lines.map(l=>l.name).join(' · ')
+ const title=(names.length>42?entry.lines.map(l=>l.channel).join(' · '):names)+' · '+pair
+ const source=pair==='G37'?w('《灵枢·经脉第十》 · 心包三焦只对读概念与经脉，不绑定实体器官。','Lingshu · Jingmai 10. Compare concepts and channels only. No organ mapping.'):w('《灵枢·经脉第十》两段对读。归属与表里另查关系资料。','Lingshu, Jingmai 10. Check separate records for affiliation and pairing.')
  const line=entry.lines.findIndex(l=>l.channel===selected)
  if(selected&&line<0)throw Error('请重新选择本组原句')
  const start=intent==='pair'?4:intent==='affiliation'&&line>=0?line+2:line>=0?line:[0,1,2,4][stage]??0
- const scenes=['route:'+entry.lines[0].channel,'route:'+entry.lines[1].channel,'chain:'+a,'chain:'+b,'relation:'+pair].map((key,i)=>({
+ const scenes=['route:'+entry.lines[0].channel,'route:'+entry.lines[1].channel,'chain:'+a,'chain:'+b,(pair==='G37'?'chain:':'relation:')+pair].map((key,i)=>({
    key:key+(i<4&&['L','R'].includes(sides[entry.lines[i%2].channel])?':'+sides[entry.lines[i%2].channel]:''),seconds:6,...(i<2?{citation:pairedCitation(pair,entry.lines[i].channel,lang)}:{}),
    ...(i===start?{start:true}:{})
  }))

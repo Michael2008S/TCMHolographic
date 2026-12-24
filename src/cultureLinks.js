@@ -140,7 +140,7 @@ export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,prev
    next.dataset.pairNext=''
    const restart=add(nav,'button',tr('回到两句','Both lines'))
    restart.dataset.pairFirst=''
-   if(composePair&&['G25','G28','G31'].includes(entry.id)){
+   if(composePair){
      const make=add(nav,'button',tr('把两句编成短课','Edit as a lesson'))
      make.id='pairCreate'
      make.onclick=()=>composePair(entry,stage,select.value,box.dataset.intent)

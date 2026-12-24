@@ -124,3 +124,15 @@ test('文字镜头不虚构人体位置，校订编号须匹配，读本、送�
    assert.throws(()=>validatePack(p))
  }
 })
+
+test('六组双向可编排，G37 只读经脉和概念，新编号不投递到旧站',()=>{
+ for(const lang of langs)for(const id of ['心包','三焦','肝','胆','肾','膀胱','心','小肠','脾','胃','肺','大肠']){
+   const entry=inquiry(id,lang),{scenes,title,source}=pairSequence({entry,stage:0},lang)
+   const p=validatePack({...pack(scenes),title,source})
+   for(const [i,line] of entry.lines.entries())assert.equal(citationFor(scenes[i],lang).quote,line.line)
+   const current=delivery(p,{receiver:{major:4,minor:31}})
+   assert.ok(current.full&&shortInput(current.hash))
+   assert.equal(delivery(p,{receiver:{major:4,minor:30}}).full,['G25','G28','G31'].includes(entry.id))
+   if(entry.id==='G37')assert.ok(scenes.every(s=>/^(chain|route):/.test(s.key)))
+ }
+})
