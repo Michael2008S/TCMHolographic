@@ -71,7 +71,7 @@ export function storySheet(value,language='zh-CN',reader=false){
  <p>${say('计划总时长 '+total+' 秒','Planned duration '+total+' s')} · ${escape([...new Set(parts.map(item=>catalogHint(item,lang)))].join(' · '))}</p>
  <p>${say('仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。','For learning only. Model positions and motion are illustrative. Author notes are separate from the atlas transcript. Do not use this handout for diagnosis, treatment or procedures.')}</p></header>
  ${reader?`<nav id="contents"><ol>${steps.map((step,i)=>'<li>'+anchor('#shot-'+(i+1),displayShot(step,lang).title)+'</li>').join('')}</ol></nav>`:''}
- ${content}<footer>${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}
+ ${content}<footer>${say('模型示意 · 编排及内容待核','Model illustration · Content pending review')} · ${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}
  ${say('外链需联网，讲义本身可离线阅读。','Read offline. External links require a connection.')}</footer></html>`
 }
 export function downloadText(name,text,type='application/json'){

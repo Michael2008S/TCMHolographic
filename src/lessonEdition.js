@@ -2,6 +2,7 @@ import {storySteps,validatePack} from './extensionPacks.js'
 import {citationFor} from './lessonSources.js'
 import {displayShot} from './storyboard.js'
 import {shotEvidence} from './shotEvidence.js'
+import {usesZa,zaLabel} from './zaParts.js'
 import {word} from './timeWords.js'
 import {storySheet,downloadText} from './storySheet.js'
 import {photo,record} from './sceneMedia.js'
@@ -20,9 +21,13 @@ export function lessonEdition(pack,lang){
  const rows=steps.map((s,i)=>{
    const scene=pack.data.scenes[i],r=citationFor(scene,lang)
    const {title,cues}=displayShot(s,lang)
+   const refs=shotEvidence(s)
+   const credits=['BodyParts3D © DBCLS · CC BY 4.0']
+   if(usesZa({refs}))credits.push(lang==='en'?'Z-Anatomy · Lluís Vinent Juanico · aligned, wrist trimmed · CC BY-SA 4.0':zaLabel)
+   const pending=word('模型示意 · 编排及内容待核','Model illustration · Content pending review',lang)
    const start=seconds
    seconds+=s.seconds
-   return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:r?.ref||shotEvidence(s)[0]?.label||scene.key,
+   return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:r?.ref||refs[0]?.label||scene.key,credits,pending,refs,
      plain:r?.plain||cues.map(c=>c[1]).join(' '),adapted:r?.adapted,note:scene.note}
  })
  return {lang,title:pack.title,by:pack.author+' · '+pack.license,rows,seconds}
@@ -64,7 +69,8 @@ function cardFor(edition,movie){
      if(v===r){ctx.fillStyle='#deebde';ctx.fillRect(50,y-45,1100,66)}
      write(v.number+'   '+v.start+'s   '+v.title+'   ·   '+v.ref,y,27,v===r?'#9a422c':'#214c47')
    })
-   write(by,1519,25)
+   write(by+' · '+r.pending,1497,22)
+   r.credits.forEach((text,i)=>write(text,1524+26*i,20))
    write(w('图文节选 · 编排和释读待核 · 详见同序讲义','Illustrated notes · Pending review · See the accompanying handout'),1584,26,'#914126')
    ctx.fillStyle='#b1613b';ctx.fillRect(80,1620,1040*(movie?t:1),9)
  }

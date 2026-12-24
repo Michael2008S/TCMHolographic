@@ -31,13 +31,13 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
    ctx.save();ctx.translate(0,720);ctx.scale(1,-1);ctx.drawImage(view.frame(),0,0);ctx.restore()
    ctx.fillStyle='#faf6eb';ctx.fillRect(0,720,720,360)
    const lines=[(index+1)+' / '+steps.length+'   '+row.key+'   '+row.title,
-     row.quote?'「'+row.quote+'」':row.title,row.ref,row.relation||w('模型示意 · 待核','Model · pending review'),
+     row.quote?'「'+row.quote+'」':row.title,row.ref,[row.relation,row.pending].filter(Boolean).join(' · '),
      (row.adapted?w('作者白话','Author reading'):w('导读','Reading'))+' · '+row.plain,
-     row.note?w('补充','Note')+' · '+row.note:'',edition.by+' · BodyParts3D © DBCLS · CC BY 4.0']
+     row.note?w('补充','Note')+' · '+row.note:'',edition.by+' · '+row.credits[0],...row.credits.slice(1)]
    lines.forEach((line,i)=>{
      ctx.fillStyle=i===2?'#914126':'#163d39'
      ctx.font=i===1?'bold 29px serif':'21px system-ui'
-     ctx.fillText(line,26,763+i*47,668)
+     ctx.fillText(line,26,759+i*43,668)
    })
    count++
  }

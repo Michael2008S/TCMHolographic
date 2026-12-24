@@ -67,3 +67,18 @@ test('节气镜头保持独立身份，换起点不改所属季节',()=>{
    assert.throws(()=>validatePack(pack(scenes)))
  }
 })
+
+import {availableShots,shotKey} from '../src/shotOptions.js'
+import {usesZa} from '../src/zaParts.js'
+import {shotEvidence} from '../src/shotEvidence.js'
+test('逐镜核对补充模型署名与待审标识',()=>{
+ let count=0
+ for(const step of availableShots()){
+   const key=shotKey(step),za=usesZa({refs:shotEvidence(step)})
+   const row=lessonEdition(pack([{key,seconds:4,citation:'w0'}]),'zh-CN').rows[0]
+   assert.equal(row.credits.join(' ').includes('Z-Anatomy'),za,key)
+   assert.match(row.pending,/待核/)
+   if(za){count++;assert.match(row.credits[1],/Lluís.*CC BY-SA/)}
+ }
+ assert.equal(count,279)
+})
