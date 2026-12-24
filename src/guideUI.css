@@ -25,3 +25,10 @@
 #guideMaker :is(button,summary):focus-visible{outline:2px solid #f4cd85;outline-offset:2px}
 #guideTiming{font-size:14px;color:#efc87c}
 @media(max-width:380px){#pocket .dialogHead #guideDoor{font-size:12px;padding-inline:5px}#pocket .dialogHead h2{font-size:15px}}
+#guideMaker form textarea{min-height:3em;height:3em;line-height:1.5}
+#guideMaker nav{display:flex;flex-wrap:wrap;gap:5px}
+#guideMaker nav button{margin:0;padding-inline:10px;font-size:14px}
+#guideRun{margin-top:10px;background:#183637;padding:12px 14px;border-radius:12px;border-left:3px solid #d9b172}
+#guideRun[data-mode=model]{border-color:#94e5ce}
+#guideRun small{margin-bottom:0}
+#guideMaker section>details:first-of-type>summary{color:#9edbc9}

@@ -9,6 +9,17 @@ import {readingLink} from './readings.js'
 import {activeLanguage} from './studyLanguages.js'
 import css from './guideUI.css'
 
+const toolNames={
+ agent_step:'模型决策',search_classics:'检索古籍',query_knowledge:'查询知识关系',find_scene:'匹配三维镜头',
+ find_readings:'匹配对读段落',create_storyboard:'编排分镜',generate_narration:'选配编者讲稿',
+ verify_evidence:'核对时长与来源',create_quiz:'生成互动题',revise_plan:'调整方案',
+ fallback:'切换本机规则',control_3d:'调整三维画面',export_guide:'导览回读'
+}
+function providerName(id){
+ if(id==='deepseek')return document.body.dataset.sleepFlash==='true'?'DeepSeek Flash':'DeepSeek'
+ return id==='ollama'?'Ollama':'本机规则'
+}
+
 export function add(host,tag,text,click){
  const n=document.createElement(tag)
  n.textContent=text
@@ -33,7 +44,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const provider=add(mode,'select','')
    provider.setAttribute('aria-label','编排方式')
    add(provider,'option','本机规则').value=''
-   for(const id of choices)add(provider,'option','同意使用 '+id+' 编排').value=id
+   for(const id of choices)add(provider,'option','同意使用 '+providerName(id)+' 编排').value=id
    add(mode,'small','制作与确认改稿时，所选模型会收到主题、语言、受众、时长和目录结果，不发送原始提问。')
  }
  const examples=[
@@ -75,7 +86,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    if(t.sample)add(out,'small','使用示例镜头 · 膈肌吸气末')
    const provider=mode.querySelector('select')?.value
-   const label=add(out,'small',[provider||'本机规则',t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':t.seconds+' 秒'].join(' · '))
+   const name=providerName(result.textOnly?null:provider)
+   const info=[t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':!t.topic&&!t.explicit?'时长随主题确定':t.seconds+' 秒'].join(' · ')
+   const label=add(out,'small',name+' · '+info)
    if(result.choose){
      const side=result.choose==='side'
      add(out,'p',side?'原文未指定左右。想观察哪一侧？':'请选择导览主题。')
@@ -92,16 +105,24 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      a.href=readingLink(reading);a.target='_blank';a.rel='noreferrer'
      return
    }
+   const start=performance.now()
+   const run=add(out,'div','')
+   run.id='guideRun'
+   const headline=add(run,'strong',provider?'等待 '+name+' 选择工具…':'正在匹配资料…')
+   const summary=add(run,'small','')
    const log=add(out,'details','')
    const progress=add(log,'summary','制作记录')
-   const stop=add(out,'button','停止制作',()=>{current.abort();stop.remove();add(out,'p','已取消制作')})
+   const stop=add(out,'button','停止制作',()=>{current.abort();stop.remove();headline.textContent='已取消制作'})
+   let accepted=0,retries=0
    function report({seq,tool,detail,state,ms}){
      if(current.signal.aborted)return
-     if(state!=='ok')log.open=true
-     progress.textContent='制作记录 · '+seq+' 步 · '+tool
+     if(tool==='agent_step'&&state==='ok')accepted++
+     if(state==='retry')retries++
+     progress.textContent='制作记录 · '+seq+' 步'
      const row=add(log,'details','')
-     add(row,'summary',(state==='ok'?'✓ ':'! ')+tool+' · '+ms+' ms')
-     add(row,'p',detail)
+     add(row,'summary',(state==='ok'?'✓ ':'! ')+toolNames[tool]+' · '+ms+' ms')
+     add(row,'p',tool+' · '+detail)
+     summary.textContent=(state==='ok'?'已完成 · ':'')+toolNames[tool]+' · '+seq+' 步'
    }
    try{
      const decide=provider?async(context,signal,ms)=>{
@@ -118,14 +139,26 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        }catch(e){if(timeout.signal.aborted)throw Error('timeout');throw e}
        finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
      }:null
-     const draft=await runGuide(t,{signal:current.signal,report,decide})
+     const plan=decide?async(...args)=>{
+       const context=args[0]
+       headline.textContent=name+' 正在'+(context.repair!=='none'?'修正方案':context.pending.length?'选择资料工具':'编排 '+context.kinds.length+' 镜节奏')+'…'
+       return decide(...args)
+     }:null
+     const draft=await runGuide(t,{signal:current.signal,report,decide:plan})
      if(!current.signal.aborted){
-       if(provider&&draft.mode==='local')label.textContent='已改用本机规则 · '+t.lang+' · '+t.seconds+' 秒'
-       if(draft.mode==='model')sessions.set(draft,{provider,decide})
+       const elapsed=((performance.now()-start)/1000).toFixed(1)
+       const fallback=draft.trace.find(e=>e.tool==='fallback')
+       const count=draft.rows.length+(t.topic==='digits'?' 段对读':' 个镜头')
+       headline.textContent='导览就绪 · '+count+(draft.quiz?' · 1 道互动题':'')
+       run.dataset.mode=draft.mode
+       summary.textContent=[fallback?.detail,accepted?'模型决策 '+accepted+' 次':'',retries?'重试 '+retries+' 次':'',
+         draft.sources.length?'原文 '+draft.sources.length+' 条':'','制作用时 '+elapsed+' 秒'].filter(Boolean).join(' · ')
+       if(fallback)label.textContent='本机规则 · '+info
+       if(draft.mode==='model')sessions.set(draft,{provider:name,decide})
        present(draft)
      }
    }catch(e){
-     if(!current.signal.aborted){log.open=true;add(out,'p',e.message)}
+     if(!current.signal.aborted){log.open=true;headline.textContent='未完成制作';add(out,'p',e.message)}
    }finally{stop.remove()}
  }
  function present(draft){
@@ -382,7 +415,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    const log=add(out,'details','')
    add(log,'summary',(draft.mode==='received'?'本机接收记录':'制作记录')+' · '+draft.trace.length+' 步')
-   for(const event of draft.trace)add(log,'p',event.tool+' · '+event.detail)
+   for(const event of draft.trace)add(log,'p',toolNames[event.tool]+' · '+event.tool+' · '+event.detail+' · '+event.ms+' ms')
    present(draft)
    modal.showModal()
    const box=trial&&$('guideQuiz')||$('guideExport')
