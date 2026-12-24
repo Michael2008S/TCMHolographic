@@ -184,11 +184,13 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  }
  function receive(text){
    job?.abort()
+   pendingTask=null
    out.replaceChildren()
    try{
      const d=importGuide(text)
      pendingTask=d.task
      add(out,'p','收到导览 · '+d.task.lang+' · '+d.task.seconds+' 秒 · 仅预览，未保存')
+     add(out,'small',d.trace[0].detail+'。原设备的操作日志未传入。')
      present(d)
    }catch{add(out,'p','编号无效或目录版本不同。请索取同版编号或离线读本。')}
  }
@@ -211,6 +213,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    out.replaceChildren()
    add(out,'p','选择示例，输入任务或粘贴 #guide/ 导览编号。仅供文化科普，请勿输入个人信息或病情。')
    modal.showModal()
+   modal.scrollTop=0
    if(q)submit()
    else input.focus()
  }
@@ -327,6 +330,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    out.replaceChildren()
    input.value=''
    mode.replaceChildren()
+   if(draft.mode==='received')add(mode,'small','同版导览 · 仅展示接收端本机操作。')
    add(out,'p',(trial?'导览结束':'已暂停')+' · '+draft.task.lang+' · 计划 '+draft.task.seconds+' 秒')
    if(trial){
      const timing=(trial.continuous?'连续播放':'跳镜或从中途播放')+' · '+(trial.soundRequested?'曾开启讲解':'字幕模式')+
@@ -341,7 +345,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      save.title='仅含目录编号、编排模式和计时，不含提问与作答'
    }
    const log=add(out,'details','')
-   add(log,'summary','制作记录 · '+draft.trace.length+' 步')
+   add(log,'summary',(draft.mode==='received'?'本机接收记录':'制作记录')+' · '+draft.trace.length+' 步')
    for(const event of draft.trace)add(log,'p',event.tool+' · '+event.detail)
    present(draft)
    modal.showModal()

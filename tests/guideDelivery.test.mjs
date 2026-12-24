@@ -16,6 +16,8 @@ test('四类导览往返，不公开镜号、用户文字、暂停点、模型�
    const {code,received,url}=prepareDelivery(d,'http://127.0.0.1/')
    assert.equal(url,null)
    assert.equal(received.task.lang,lang)
+   assert.deepEqual(received.trace.map(e=>e.tool),['verify_evidence'])
+   assert.match(received.trace[0].detail,/重新核对/)
    assert.equal(received.rows[0].uid===d.rows[0].uid,false)
    assert.equal(received.quiz?.prompt,d.quiz?.prompt)
    const reader=guideReader(code)

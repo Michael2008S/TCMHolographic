@@ -19,6 +19,7 @@ function encode({task,rows,quiz}){
  return guidePrefix+[topic,lang,audience,focus,shortCode(scenes).slice(shortPrefix.length)].join('/')
 }
 export function importGuide(text){
+ const start=performance.now()
  if(typeof text!=='string'||text.length>780||!text.startsWith(guidePrefix))throw Error('导览编号无效或版本不兼容')
  const [topic,lang,audience,focus,...parts]=text.slice(guidePrefix.length).split('/')
  const seq=shortInput(shortPrefix+parts.join('/'),lang)?.sequence
@@ -37,8 +38,10 @@ export function importGuide(text){
  const sources=searchClassics(task),relations=topic==='wrist'?queryKnowledge():[]
  const rows=generateNarration(task,shots,sources)
  const draft={task,rows,sources,relations,quiz:createQuiz(task,rows,focus),trace:[],mode:'received'}
- verifyGuide(draft)
+ const status=verifyGuide(draft)
  if(encode(draft)!==text)throw Error('编号格式无效')
+ draft.trace.push({seq:1,tool:'verify_evidence',state:'ok',detail:'已解码并重新核对 '+rows.length+' 镜 · '+status,
+   ms:Math.round(performance.now()-start)})
  return draft
 }
 export function prepareDelivery(draft,href=''){

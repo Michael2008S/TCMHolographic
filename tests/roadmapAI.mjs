@@ -111,5 +111,7 @@ await preview(async({p,tap,shot})=>{
  assert.match(timing,/连续播放.*字幕模式/)
  assert.ok(parseFloat(timing.match(/播放 ([\d.]+) 秒/)[1])>=29)
  assert.ok(await p.locator('#guideQuiz').evaluate(el=>el.open))
+ assert.match(await p.innerText('#guideMaker'),/本机接收记录 · 1 步/)
+ assert.ok(await p.locator('#guideMaker header button').evaluate(el=>el.getBoundingClientRect().top>=el.closest('dialog').getBoundingClientRect().top))
  await shot('guide-finished')
 },{phone:false})
