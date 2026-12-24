@@ -111,6 +111,7 @@ try{
    await p.locator('#turnExamples button',{hasText:'整课'}).click()
    await p.waitForFunction(()=>document.querySelector('#projectLine').lang==='en',null,{timeout:35000})
    assert.match(await p.textContent('#turnReply'),/编排/)
+   assert.match(await p.innerText('#turnReply div[lang=en]'),/One channel/)
    await shot('flash-edit')
    await turn('把刚才的内容发给朋友。')
    await p.waitForSelector('#guideExport textarea')

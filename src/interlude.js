@@ -70,7 +70,10 @@ export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
      $('turnExamples').replaceChildren()
      const options=player.current.id==='LU'?['这里为什么分开','叠加手骨']:['这是哪里','放大','叠加胸廓']
      if(player.tour){
-       options.splice(0,options.length,'这段话出自哪里？','改成英文，压缩到30秒','分享','撤销')
+       const {topic,lang,seconds}=player.tour.task
+       const edit=lang==='en'?'改成中文':seconds>30?'改成英文，压缩到30秒':'改成英文'
+       options.splice(0,options.length,...(topic==='wrist'?['放大手腕']:[]),'这段话出自哪里？',
+         ...(topic==='frame'&&!player.tour.task.hash?[]:[edit]),'分享','撤销')
      }
      for(const prompt of options){
        const btn=document.createElement('button')
@@ -114,7 +117,7 @@ export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
    const id=++turnId
    if(player.tour){
      turnJob=new AbortController()
-     if(onTour?.(raw,()=>id===turnId&&!!before,turnJob.signal))return
+     if(onTour?.(raw,()=>id===turnId&&!!before,turnJob.signal,submit))return
    }
    const a=turnAnswer(raw,player.current,selected,player.snapshot().t,selectedSide)
    if(a.action==='resume'){player.pause(false);return}

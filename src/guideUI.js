@@ -275,7 +275,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-make-guide]'))open()})
  const undo=new WeakMap()
  const $=id=>document.getElementById(id)
- function interrupt(raw,valid,signal){
+ function interrupt(raw,valid,signal,submitTurn){
    const intent=tourIntent(raw)
    if(!intent)return false
    const draft=player.tour,snapshot=player.snapshot(),{index,t,sound}=snapshot
@@ -300,6 +300,12 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      say('已恢复上一版与暂停位置。')
    }
    function source(){
+     const {lang,seconds,topic}=draft.task
+     if(lang!=='en'&&topic!=='frame'&&seconds>30){
+       action('改成英文，压缩到30秒',()=>submitTurn('改成英文，压缩到30秒'))
+     }
+     action('分享',()=>submitTurn('分享'))
+     action('继续',back)
      const c=cueSource(draft,index,t)
      if(!c){
        say('当前为编者图示，没有直接引文。'+(draft.rows[index].proof.find(p=>p.type==='现代解剖'||p.type==='模型参照')?.label||''))
@@ -345,7 +351,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
            record(next,'revise_plan',next.task.lang+' · '+next.task.seconds+'s')
            start(next,0,0)
            const origin=next.mode==='model'?session.provider+' 编排':session?'已改用本机规则':'本机规则'
-           say('已更新 · '+origin+' · '+next.task.lang+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒。可输入“撤销”。')
+           say('已更新 · '+origin+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒')
+           const line=add(reply,'div',next.rows[0].cues[0][1])
+           line.lang=next.task.lang
          }catch(e){if(valid())say('已保留原稿。'+e.message)}
        }
        const suffix=session?' · '+session.provider:''
@@ -363,6 +371,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        $('plus').click()
        record(draft,'control_3d','临时查看手腕 · 缩放 '+scene().view().zoom.toFixed(2))
        say('临时查看手腕 · 继续时回到原镜。')
+       const flip=draft.task.side==='R'?'换到左手，从背面看':'换到右手，从背面看'
+       action(flip,()=>submitTurn(flip))
+       action('这段话出自哪里？',()=>submitTurn('这段话出自哪里？'))
        action('继续',back)
        return
      }
