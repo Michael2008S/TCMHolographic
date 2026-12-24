@@ -6,7 +6,7 @@ import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
-import {withCourseView,coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
+import {withFork,withCourseView,coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose,phaseStudy} from './motionLesson.js'
 
@@ -18,6 +18,11 @@ export function courseAdvance(motion,position,elapsed,delta,speed=1){
  return next>=5000?{position:position+1,elapsed:0}:{position,elapsed:next}
 }
 
+export function advanceStation(motion,position,elapsed,dt,speed,last,traceFork){
+ const next=courseAdvance(motion,position,elapsed,dt,speed)
+ if(traceFork&&position===last&&next.position>last)return {position,elapsed:5000}
+ return next
+}
 export const isFork=step=>step?.scene.kind==='shot'&&step.scene.steps[0]?.kind==='fork'
 // Only camera/side changes inherit the pair. Back restores the exact
 // historical state, including an intentionally absent companion.
@@ -32,7 +37,7 @@ export function wristTransition(current,to,reverse,back=false){
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({trackFork,compose,capture,restore,display,pose,reset,ready,layers,camera,lens}){
  let session
- function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion,camera:savedCamera,solo:savedSolo}={}){
+ function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion,camera:savedCamera,solo:savedSolo,forkTick,trace}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
       lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
@@ -53,7 +58,8 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    }
    let peer=motion?undefined:companion,step=-1,position=0,request=0,stamp=null,elapsed=0,speed=1
    const pinned=new Map(),observations=new Map()
-   let tracing=false
+   let tracing=!!trace,adjusted=false
+   const atEnd=()=>position>=last&&!(tracing&&isFork(steps[step])&&elapsed<5000)
    function drawFork(phase){
      if(!isFork(steps[step])||!trackFork)return
      trackFork(phase)
@@ -63,7 +69,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    function pause(){
      cancelAnimationFrame(request)
      request=0;stamp=null
-     if($('coursePlay'))$('coursePlay').textContent=t(position===last?'重播':'连看',position===last?'Replay':'Play')
+     if($('coursePlay'))$('coursePlay').textContent=t(atEnd()?'重播':'连看',atEnd()?'Replay':'Play')
    }
    const navigate=()=>finish(true)
    function finish(navigating=false){
@@ -127,7 +133,11 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
        step=i
        if(!motion&&trackFork){
          $('forkControls').hidden=!isFork(s)
-         if(isFork(s))$('forkPosition').value=String(Math.round(s.scene.t*1000))
+         adjusted=false
+         if(isFork(s)){
+           $('forkPosition').value=String(Math.round(s.scene.t*1000))
+           if(tracing)drawFork(0)
+         }
        }
        $('courseSelect').value=String(i)
        $('courseText').textContent=s.text
@@ -153,7 +163,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
        t('复述两句与表里的区别 · 写进作品','Retell the difference · Compose'):t('按本侧和读序编排','Compose with this side and order')
      $('coursePrev').disabled=position===0
      $('courseNext').disabled=position===last
-     if(!request)$('coursePlay').textContent=position===last?t('重播','Replay'):t('连看','Play')
+     if(!request)$('coursePlay').textContent=atEnd()?t('重播','Replay'):t('连看','Play')
    }
    function jump(i){pause();locate(i)}
    function follow(action){
@@ -192,7 +202,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      try{
        if(ready()){
          const dt=stamp==null?0:Math.min(120,Math.max(0,now-stamp))
-         const next=courseAdvance(motion,position,elapsed,dt,speed)
+         const next=advanceStation(motion,position,elapsed,dt,speed,last,tracing&&isFork(steps[step]))
          elapsed=next.elapsed
          if(tracing&&isFork(steps[step]))drawFork(next.position===position?elapsed/5000:1)
          if(next.position!==position){
@@ -210,7 +220,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
        return
      }
      stamp=now
-     if(position>=last)pause()
+     if(atEnd())pause()
      else request=requestAnimationFrame(tick)
    }
    session={finish,pause,reading:()=>({kind:'course',lesson,step:Math.floor(position),item:coursePlace(lesson,position,$('courseRefs').open,look.companion),title:t('当前试读','Current lesson')+' · '+steps[Math.max(step,0)].label})}
@@ -241,7 +251,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    $('courseSelect').onchange=e=>direct(Number(e.target.value))
    $('coursePrev').onclick=()=>direct(Math.ceil(position)-1)
    $('courseNext').onclick=()=>direct(Math.floor(position)+1)
-   $('courseFit').onclick=()=>{pause();reset(steps[step]);if(isFork(steps[step])&&trackFork){elapsed=0;drawFork(steps[step].scene.t)}}
+   $('courseFit').onclick=()=>{pause();reset(steps[step]);if(isFork(steps[step])&&trackFork){elapsed=0;adjusted=false;drawFork(tracing?0:steps[step].scene.t);pause()}}
    $('courseExit').onclick=()=>finish()
    let solo=motion?!!steps[0].scene.solo:null
    if(motion){
@@ -281,8 +291,9 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      controls.innerHTML='<label><input type="checkbox">'+t('连看时跟随腕后两支 · 编者示意','Trace both branches during playback · Editorial')+'</label><input id="forkPosition" type="range" min="0" max="1000">'
      $('courseQuote').after(controls)
      $('forkPosition').setAttribute('aria-label',t('腕后路线进度','Branch progress'))
-     controls.querySelector('input').onchange=e=>{pause();tracing=e.target.checked}
-     $('forkPosition').oninput=e=>{pause();elapsed=+e.target.value*5;drawFork(elapsed/5000)}
+     controls.querySelector('input').checked=tracing
+     controls.querySelector('input').onchange=e=>{tracing=e.target.checked;pause()}
+     $('forkPosition').oninput=e=>{adjusted=true;elapsed=+e.target.value*5;pause();drawFork(elapsed/5000)}
    }
    if(!motion&&compose){
      const make=document.createElement('button')
@@ -302,9 +313,9 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    $('courseActions').after(opt)
    function placeAt(at,open){
      const base=coursePlace(lesson,at,open,look.companion)
-     if(!remember.checked)return base
-     if(!ready())throw Error('Model pending')
-     return withCourseView(base,camera.get(),solo)
+     if(remember.checked&&!ready())throw Error('Model pending')
+     const view=remember.checked?withCourseView(base,camera.get(),solo):base
+     return isFork(steps[step])&&(adjusted||tracing)?withFork(view,+$('forkPosition').value,tracing):view
    }
    let confirmed=null
    function showSaveState(){
@@ -360,7 +371,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      if(motion)$('courseSlider').oninput=e=>jump(+e.target.value/1000)
      $('coursePlay').onclick=()=>{
        if(request)return pause()
-       if(position===last)locate(0)
+       if(atEnd())locate(0)
        $('coursePlay').textContent=t('暂停','Pause')
        request=requestAnimationFrame(tick)
      }
@@ -375,6 +386,9 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      bring('surface');bring('meshStatus')
      room.showModal()
      locate(initial)
+     if(forkTick!=null&&isFork(steps[step])){
+       adjusted=true;elapsed=forkTick*5;drawFork(forkTick/1000);pause()
+     }
      if(savedCamera){
        if(motion&&savedSolo!==solo)$('courseIsolate').click()
        if(!camera.restore(savedCamera))$('courseSaved').textContent=t('机位未恢复，请重新取景。','Angle unavailable. Reframe the view.')

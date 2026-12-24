@@ -31,7 +31,19 @@ export function coursePlace(lesson,position,refs,companion){
     (courseLook(lesson,step).to!==companion&&courseLook(lesson,companion).to!==step))invalid()
  return {...base,v:2,companion,peer:anchor(lesson.steps[companion])}
 }
+export function withFork(place,forkTick,trace){
+ const next={...place,v:4,baseV:place.v,forkTick,trace}
+ reopenCourse(next)
+ return next
+}
 export function reopenCourse(p,lang=timeLang()){
+ if(p?.v===4){
+   const {baseV,forkTick,trace,...rest}=p
+   if(![1,2,3].includes(baseV)||!Number.isInteger(forkTick)||forkTick<0||forkTick>1000||typeof trace!=='boolean')invalid()
+   const base=reopenCourse({...rest,v:baseV},lang)
+   if(p.id!==wrist||base.lesson.steps[p.step]?.scene.steps?.[0]?.kind!=='fork')invalid()
+   return {...base,forkTick,trace}
+ }
  const custom=p?.v===3
  const pair=p?.v===2||custom&&Object.hasOwn(p,'companion')
  const keys=pair?[...fields,'companion','peer']:fields
@@ -71,7 +83,8 @@ export function checkedCourses(value){
    if(used.has(key))invalid()
    used.add(key)
    const place=coursePlace(lesson,position,refs,companion)
-   return camera?withCourseView(place,camera,solo):place
+   const view=camera?withCourseView(place,camera,solo):place
+   return p.v===4?withFork(view,p.forkTick,p.trace):view
  })
 }
 export function readCourses(store){
@@ -93,7 +106,8 @@ export function courseLabel(p,lang=timeLang()){
  const label=p.side?(p.side==='R'?w('右侧','Right'):w('左侧','Left'))+' · '+
    (p.reverse?w('反读','Reverse'):w('正读','Forward')):lesson.steps[p.step].part
  const parts=[label,(p.step+1)+' / '+lesson.steps.length,lesson.steps[p.step].label]
- if(p.v===3)parts.push(w('含私人机位','Private camera'))
+ if(p.v===4)parts.push(w('腕后分支','Branches')+' '+p.forkTick/10+'%')
+ if(p.camera)parts.push(w('含私人机位','Private camera'))
  if(p.tick)parts.push('→ '+lesson.steps[p.step+1].label+' '+(p.tick/10)+'%')
  else if(p.companion!=null)parts.push(w('对照第 '+(p.companion+1)+' 幅','Compare step '+(p.companion+1)))
  else if(lesson.kind==='motion')parts.push(w('默认对照','Default comparison'))

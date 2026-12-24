@@ -1738,9 +1738,9 @@ firstCourse.onclick=()=>{
  panel.querySelector('summary').focus()
 }
 function resumeCourse(item,fromSaved){
-  const {lesson,position,refs,companion,camera,solo}=reopenCourse(item)
+  const {lesson,position,refs,companion,camera,solo,forkTick,trace}=reopenCourse(item)
   const back=fromSaved?()=>$('saved').click():null
-  if(!classroom.start(lesson,back,{step:position,refs,companion,camera,solo,look:companion!=null}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+  if(!classroom.start(lesson,back,{step:position,refs,companion,camera,solo,forkTick,trace,look:companion!=null}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
 }
 setupCourseHome(resumeCourse,toast)
 const observation=setupObservation({

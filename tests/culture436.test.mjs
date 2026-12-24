@@ -69,3 +69,22 @@ test('小指追问大指不跳段，三句两侧以原编号说明',()=>{
    assert.equal(continueReading('大指指什么',{reading:cultureTalk('用30秒讲解跨篇读形',lang)}).clarification.choices.length,1)
  }
 })
+
+import {advanceStation,isFork} from '../src/courseRoom.js'
+import {bridgeLesson} from '../src/bridgeLesson.js'
+import {coursePlace,withFork,reopenCourse,checkedCourses} from '../src/coursePlaces.js'
+test('腕后分支两侧双向可重开并完整播完',()=>{
+ for(const side of ['L','R'])for(const reverse of [false,true]){
+   const l=bridgeLesson(side,'zh-CN',reverse),i=l.steps.findIndex(isFork),last=l.steps.length-1
+   assert.equal(i,reverse?last:0)
+   for(const t of [0,250,600,990,1000])for(const speed of [1,.5]){
+     const saved=withFork(coursePlace(l,i,true),t,true)
+     const p=reopenCourse(checkedCourses([saved])[0])
+     assert.equal(p.forkTick,t)
+     let row={position:i,elapsed:p.forkTick*5}
+     for(let j=0;j<(1000-t)/10/speed;j++)row=advanceStation(false,row.position,row.elapsed,50,speed,last,true)
+     if(t<1000)assert.deepEqual(row,reverse?{position:last,elapsed:5000}:{position:1,elapsed:0})
+   }
+   assert.throws(()=>withFork(coursePlace(l,1,true),250,true))
+ }
+})
