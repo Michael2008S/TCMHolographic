@@ -191,27 +191,37 @@ try{
  const receivers=[]
  for(const spec of sample?sampleVersions(versions,published.version):versions)receivers.push(await rebuild(spec))
  receivers.push({dir:resolve('.'),parse:links.parseScene,build:report.sender})
- browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
- for(const receiver of receivers){
+ // Limit WebGL contexts per browser process across historical builds.
+ // Rotate only after a completed version. A failed assertion still ends the run.
+ async function* batches(){
+   for(const [i,receiver] of receivers.entries()){
+     if(i%8===0){
+       await browser?.close()
+       browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
+     }
+     yield receiver
+   }
+ }
+ for await(const receiver of batches()){
    await pipeline(checks,()=>browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true}),(page,hash,i)=>check(receiver,hash,i,page))
    console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
  }
  report.verses=[]
- for(const {dir,build} of receivers){
+ for await(const {dir,build} of batches()){
    await checkpoint()
    const entry=await checkVerseReceiver(browser,file(dir,'dist/index.html'),build.version)
    report.verses.push(entry)
    console.log('原典接收',entry.version,entry.via,entry.passages.length,entry.pairs.length)
  }
  report.decks=[]
- for(const {dir,build} of receivers){
+ for await(const {dir,build} of batches()){
    await checkpoint()
    const entry=await checkDeckReceiver(browser,file(dir,'dist/index.html'),build.version)
    report.decks.push(entry)
    console.log('对照接收',entry.version,entry.via,entry.opened.length)
  }
  report.levels=[]
- for(const {dir,build} of receivers){
+ for await(const {dir,build} of batches()){
    await checkpoint()
    if(!build.version.startsWith('4.'))continue
    const rows=await checkLevels(browser,file(dir,'dist/index.html'),build.version)
