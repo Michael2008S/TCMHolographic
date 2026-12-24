@@ -64,7 +64,7 @@ import {relationFor} from './relationShots.js'
 import {projector,displayShot} from './storyboard.js'
 import {setupLanguages} from './languages.js'
 import {extensions} from './extensionManager.js'
-import {courseShelf} from './cultureClass.js'
+import {courseShelf,timeShelf} from './cultureClass.js'
 import {setupCreator} from './creator.js'
 import {checkedPlan as extensionShot} from './shotOptions.js'
 import {setupFlight} from './flight.js'
@@ -1734,6 +1734,7 @@ firstCourse.onclick=()=>{
  }
  panel.append(result,word('可跳过问题。保存本幅后，下次从首页续课回到原镜。','Skip this question or save a stop, then use Resume on Home.'))
  courseShelf(panel,document.documentElement.lang,c=>creator.compose(c),'R')
+ timeShelf(panel,document.documentElement.lang,c=>creator.compose(c),id=>{$('dialog').close();walks.mountain.open(null,id,true)})
  panel.querySelector('summary').focus()
 }
 function resumeCourse(item,fromSaved){

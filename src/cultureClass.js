@@ -69,3 +69,46 @@ export function courseShelf(host,lang,compose,side,edge){
    action.onclick=()=>compose({sequence:row.sequence,retell:true,question:row.question})
  }
 }
+
+import {hourStory,seasonStory} from './cultureTalk.js'
+import {appendTimeEvidence} from './lessonSources.js'
+import {stops} from './inscriptions.js'
+
+export function timeClasses(lang){
+ return ['子时与午时','立春与秋分'].map((subject,i)=>{
+   const plan=cultureTalk('用30秒讲解'+subject,lang)
+   const story=(i?seasonStory:hourStory)(plan)
+   return {plan,sequence:{...story,route:story.title,ids:story.scenes.map(s=>s.key),steps:storySteps({data:story})}}
+ })
+}
+export function timeShelf(host,lang,compose,view){
+ const w=(a,b)=>word(a,b,lang)
+ const group=document.createElement('details')
+ group.dataset.timeClass=''
+ const add=(tag,text)=>{
+   const e=document.createElement(tag)
+   e.textContent=text;group.append(e);return e
+ }
+ add('summary',w('一日与一年 · 从子午读到《内经图》','Day and year · Read across to the Inner Landscape'))
+ for(const {plan,sequence} of timeClasses(lang)){
+   add('h4',sequence.title)
+   plan.steps.forEach((step,i)=>{
+     add('p',(step.science?w('传统配属','Traditional pairing'):w('节气与相关季节段首','Solar term and season opening'))+' · '+step.ref)
+     add('blockquote','「'+step.quote+'」')
+     const link=add('a',w('查看古文上下文','Read in context')+' ↗')
+     link.href=step.url;link.target='_blank';link.rel='noreferrer'
+     add('p',step.science?w('编者导读','Editorial guide')+' · '+step.note:step.note)
+     appendTimeEvidence(group,sequence.scenes[i],lang)
+   })
+   if(!plan.steps[0].science)add('p',w('节气对读没有配套现代研究。两段谈的是季节，观察任务由编者另选。','No modern study attached. These are seasonal openings. The observation tasks are editorial.'))
+   add('button',w('用这两段创作','Create from this pair')).onclick=()=>compose({sequence})
+ }
+ const id=stops.findIndex(s=>s[0]==='阴阳水车')
+ if(id>=0){
+   add('h4',w('跨题阅读 · 《内经图》水车题字','Read across · Waterwheel inscription'))
+   add('blockquote',stops[id][1])
+   add('p',w('编者把水车的回转与昼夜、四季的往复放在一起看。试着找出逆流的金色光点。颜色和动作是重绘意象，不能据此定位人体结构或证明时辰配属。','Compare the turning wheel with returning days and seasons. Find the rising golden dots. Colour and motion are artistic choices, with no anatomical or timing claim.'))
+   add('button',w('去图中找水车','Find the waterwheel')).onclick=()=>view(id)
+ }
+ host.append(group)
+}

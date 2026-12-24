@@ -160,3 +160,16 @@ test('三节示范课可对读、自测、编排与同版重开',()=>{
    assert.ok(list[0].sequence.scenes[0].key.endsWith(side))
  }
 })
+
+import {timeClasses} from '../src/cultureClass.js'
+test('时令两课各按对应目录建课，保留四个锚点',()=>{
+ for(const lang of langs){
+   const [h,t]=timeClasses(lang)
+   for(const x of [h,t]){
+     assert.equal(x.sequence.steps.length,2)
+     validatePack(pack(x.sequence.scenes))
+   }
+   assert.deepEqual(h.sequence.scenes.map(s=>s.citation),['h10','h4'])
+   assert.deepEqual(t.sequence.scenes.map(s=>s.key),['topic:term.0.0','topic:term.15.0'])
+ }
+})
