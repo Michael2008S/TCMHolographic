@@ -34,6 +34,20 @@ for(const [phone,lang] of [[true,'zh-CN'],[false,'en'],[true,'zh-Hant']])await p
    assert.deepEqual(await p.locator('#courseRefs strong').allTextContents(),s.arrows)
    assert.equal(await p.locator('#courseRefs a').count(),s.sources.length)
  }
+ if(lang==='zh-CN'){
+   await tap('#firstCourse')
+   await tap('#firstWrist [data-courses] > summary')
+   await tap('#firstWrist [data-courses] > details:first-of-type > summary')
+   await tap('#firstWrist [data-courses] > details:first-of-type [data-study-stages] button:first-of-type')
+   await tap('#markPause')
+   await p.waitForFunction(()=>{
+     const e=document.querySelector('#workSequence [data-study-stages] blockquote')
+     if(!e||!e.textContent.includes('循魚際'))return false
+     const rect=e.getBoundingClientRect()
+     return rect.top>=0&&rect.bottom<=innerHeight&&document.activeElement===e.previousElementSibling
+   })
+   await tap('#close')
+ }
  await tap('#firstCourse')
  assert.ok(await p.locator('#firstWrist').evaluate(e=>e.open))
  await tap('#firstWrist button:text-is("G31")')

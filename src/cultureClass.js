@@ -65,6 +65,12 @@ export function matchCourse(scenes,lang){
    scenes.every((s,i)=>s.key===r.sequence.scenes[i].key&&s.citation===r.sequence.scenes[i].citation))
 }
 
+export function focusPassage(panel){
+ const heading=panel.querySelector('h4')
+ heading.focus({preventScroll:true})
+ heading.scrollIntoView({block:'center',behavior:'instant'})
+}
+
 export function studyStages(host,sequence,lang,{view,retell,initial=0,course}){
  const w=(a,b)=>word(a,b,lang)
  const row=course||matchCourse(sequence.scenes,lang)
@@ -78,6 +84,7 @@ export function studyStages(host,sequence,lang,{view,retell,initial=0,course}){
    panel.append(el);return el
  }
  function show(i){
+   const changing=panel.childElementCount>0
    panel.replaceChildren()
    const s=sequence.scenes[i],r=citationFor(s,lang,sequence.scenes),shot=displayShot(sequence.steps[i],lang)
    const n=sequence.scenes.length
@@ -105,6 +112,7 @@ export function studyStages(host,sequence,lang,{view,retell,initial=0,course}){
    }
    if(i)add('button',w('回到首句','First passage'),()=>show(0))
    if(retell)add('button',w('试着复述','Retell'),()=>retell(i,row))
+   if(changing)focusPassage(panel)
  }
  show(initial)
  return panel

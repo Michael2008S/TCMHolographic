@@ -1,5 +1,5 @@
 import {sourceContext,changesBetween,revisedCopy} from './sourceContext.js'
-import {studyStages} from './cultureClass.js'
+import {focusPassage,studyStages} from './cultureClass.js'
 import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
@@ -489,9 +489,12 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        const back=()=>launch(null,null,false,sequenceLanguage,null,{...context,sequence,studyAt:i,model:false})
        play([sequence.steps[i]],false,false,{author:sequence.title,notes:[citationFor(sequence.scenes[i],sequenceLanguage)?.quote||''],bookmark:back,returnLabel:tr('返回本句','Return to passage')},sequenceLanguage)
      }
-     studyStages(box,sequence,sequenceLanguage,{view,initial:context?.studyAt??startOf(sequence.scenes),
+     const stages=studyStages(box,sequence,sequenceLanguage,{view,initial:context?.studyAt??startOf(sequence.scenes),
        retell:(i,row)=>{context={...context,retell:true,question:row?.question};confirm.click()}})
      if(context?.model)queueMicrotask(()=>view(context.studyAt))
+     else if(context?.studyAt!=null)requestAnimationFrame(()=>{
+       if(stages.isConnected&&$('dialog').open&&!box.hidden)focusPassage(stages)
+     })
      confirm.onclick=guarded(()=>{
        const next={...fresh(),title:sequence.title,source:sequence.source,data:{scenes:sequence.scenes.map(s=>({...s}))}}
        validatePack(next)
