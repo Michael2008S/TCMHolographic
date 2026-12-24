@@ -2,7 +2,7 @@ import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
 import {markPause,readerPosition,publicCopy,markReading,readingMarks} from './lessonResume.js'
-import {startOf,delivery} from './lessonReceiver.js'
+import {startOf,delivery,lessonMinimum} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
 import {drawQr} from './localQr.js'
@@ -53,6 +53,24 @@ function options(parent,items,value,fn){
 export function playPack(pack,play,bookmark,resume){
  validatePack(pack)
  if(pack.kind!=='story')throw Error('只能播放分镜')
+ if(pack.data.scenes.some(s=>s.key.startsWith('reading:'))){
+   const dialog=document.createElement('dialog'),frame=document.createElement('iframe')
+   const html=storySheet(pack,activeLanguage(),true)
+   const at=resume?.index??startOf(pack.data.scenes)
+   frame.title=pack.title;frame.style='width:80vw;height:72dvh;border:0;display:block'
+   frame.srcdoc=html
+   frame.onload=()=>frame.contentDocument?.getElementById('shot-'+(at+1))?.scrollIntoView()
+   dialog.append(frame);document.body.append(dialog)
+   button(dialog,say('关闭读本','Close reader'),'close-reader',()=>dialog.close())
+   if(bookmark)button(dialog,say('记下当前段落','Mark passage'),'mark-reading',()=>{
+     const rows=[...frame.contentDocument.querySelectorAll('article')]
+     const i=rows.findIndex(r=>r.getBoundingClientRect().bottom>0)
+     if(i>=0){dialog.close();bookmark(i,0)}
+   })
+   dialog.onclose=()=>dialog.remove()
+   dialog.showModal()
+   return
+ }
  const notes=pack.data.scenes.map(s=>{
    const r=citationFor(s,activeLanguage())
    return [r&&'「'+r.quote+'」 '+r.ref,r?.relation,r&&(r.adapted?say('作者白话','Author reading'):say('内置白话','Atlas reading'))+' · '+r.plain,
@@ -266,7 +284,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      const r=citationFor(s,activeLanguage())
      label.textContent=r?'「'+r.quote+'」 · '+r.ref+' · '+r.relation:say('选择原文与白话','Choose a passage')
      box.append(label)
-     options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote])],s.citation||'',id=>{
+     if(!s.key.startsWith('reading:'))options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote])],s.citation||'',id=>{
        delete s.origin
        if(id)s.citation=id
        else delete s.citation
@@ -304,7 +322,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      for(const [i,s] of draft.data.scenes.entries()){
        const row=document.createElement('article')
        row.className='workShot';row.dataset.order=i
-       const step=all.get(s.key)
+       const step=s.key.startsWith('reading:')?{kind:'reading',id:s.citation}:all.get(s.key)
        const heading=document.createElement('strong')
        heading.textContent=(i+1)+'　'+displayShot(step).title
        row.append(heading)
@@ -486,16 +504,17 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        suggestions.append(host)
        const at=/(当前|眼前|这|current|these)/i.test(local)?reading?.passage?.at??0:0
        const stop=mountTalk(host,result,{},at)
-       const story=seasonStory(result,at)
+       const build=textStory(result,at)?textStory:seasonStory
+       const story=build(result,at)
        if(story){
          const first=options(host,result.steps.map((r,i)=>[i,say('首镜 · ','First · ')+r.ref]),at,()=>{})
          first.setAttribute('aria-label',say('选择首镜','Choose the first shot'))
-         button(host,result.steps.every(r=>r.item?.term!=null)?say('以两个节气新建','Create two solar terms'):say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
-           const {scenes,title,source}=seasonStory(result,Number(first.value))
+         button(host,build===textStory?say('新建文字对读','Create reading'):result.steps.every(r=>r.item?.term!=null)?say('以两个节气新建','Create two solar terms'):say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
+           const {scenes,title,source}=build(result,Number(first.value))
            const next={...fresh(),title,source,data:{scenes}}
            validatePack(next)
            stop();draft=next;$('workPrompt').value='';load()
-           message(say('可编辑、撤销或另存。模型任务由编者另选。','Edit, undo or save a copy. Model tasks are editorial.'))
+           message(build===textStory?say('纯文字对读。可编辑、撤销或另存。','Text reading. Edit, undo or save a copy.'):say('可编辑、撤销或另存。模型任务由编者另选。','Edit, undo or save a copy. Model tasks are editorial.'))
          }))
          button(host,say('保留原稿','Keep draft'),'cancel-story',()=>{stop();clearSuggestions()})
        }else{
@@ -629,7 +648,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      send.querySelector('p').textContent=say('在兼容版本的分享面板粘贴编号。保留镜序、侧别、时长、引用和起点，不含署名、白话改写与说明。','Paste the ID in Share on a compatible version. Order, side, timing, sources and start only. No byline or private text.')+
        (data.full?' · '+dest.receiver.version:!data.url?say(' 公开站版本未知、过期或不足。请复制同版编号或保存离线读本。',' Public site unverified or too old. Copy the ID or save an offline reader.'):say(' 公开站未确认支持整课。单镜链接仅保留第 '+(data.start+1)+' 镜，省略其他镜头、文字、引用与时长。可另存离线读本。',' Public site support unconfirmed. Single shot only, without sequence, text, references or timing. Save the offline reader for full content.'))
      const notice=document.createElement('small')
-     notice.textContent=(draft.data.scenes.some(s=>s.citation?.startsWith('g'))?'4.29+':'4.28+')+
+     notice.textContent='4.'+lessonMinimum(draft.data.scenes)+'+'+
        say(' · 文字图谱粘贴需 4.30。不会发送私人标记与节气来路。若需署名和补充，请先检查后导出读本。',' · Paste into text mode on 4.30. Private marks and term origins are excluded. Review before sending an attributed reader.')
      bar.append(notice)
      if(data.full&&data.url&&data.url.length<=780){
@@ -661,6 +680,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      if(encoding)return
      if(!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
      const copy=validatePack(scoped()),lang=$('workLanguage').value
+     if(copy.data.scenes.some(s=>s.key.startsWith('reading:')))throw Error(say('含文字镜头，请选择图文视频或读本。','Use a text video or reader for text shots.'))
      $('dialog').close()
      let result=say('三维作品已保存','3D recording saved')
      try{await lessonMovie(copy,lang,projection())}
@@ -733,4 +753,4 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
  $('openCreator').onclick=()=>launch()
  return {open:launch,compose:context=>launch(null,null,false,activeLanguage(),undefined,context)}
 }
-import {mountTalk,seasonStory} from './cultureTalk.js'
+import {mountTalk,seasonStory,textStory} from './cultureTalk.js'

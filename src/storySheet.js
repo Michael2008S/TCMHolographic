@@ -28,7 +28,7 @@ export function storySheet(value,language='zh-CN',reader=false){
  const heading=parts.length===1?'':'<h2>'+escape(p.title)+'</h2>'
  return heading+steps.map((s,i)=>{
    const scene=p.data.scenes[i]
-   const link=describeShare({kind:'projection',plan:{steps,index:i,t:0,extra:[]}})
+   const link=s.kind!=='reading'&&describeShare({kind:'projection',plan:{steps,index:i,t:0,extra:[]}})
    const copy=displayShot(s,lang)
    const original=displayShot(s,'zh-CN')
    const refs=shotEvidence(s).map(r=>{
@@ -51,7 +51,7 @@ export function storySheet(value,language='zh-CN',reader=false){
        <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`
    }
    const r=citationFor(scene,lang)
-   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)}</blockquote><p>${escape(r.relation)}</p><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
+   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)+' · '+escape(r.revision)}</blockquote><p>${escape(r.relation)}</p><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
    const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
    const nav=reader?`<nav>${i?anchor('#shot-'+i,say('上一镜','Previous')):''} · ${anchor('#contents',say('目录','Contents'))} · ${i+1<steps.length?anchor('#shot-'+(i+2),say('下一镜','Next')):''}</nav>`:''
    return `<article${reader?' id="shot-'+(i+1)+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
@@ -71,7 +71,7 @@ export function storySheet(value,language='zh-CN',reader=false){
  <p>${say('计划总时长 '+total+' 秒','Planned duration '+total+' s')} · ${escape([...new Set(parts.map(item=>catalogHint(item,lang)))].join(' · '))}</p>
  <p>${say('仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。','For learning only. Model positions and motion are illustrative. Author notes are separate from the atlas transcript. Do not use this handout for diagnosis, treatment or procedures.')}</p></header>
  ${reader?`<nav id="contents"><ol>${steps.map((step,i)=>'<li>'+anchor('#shot-'+(i+1),displayShot(step,lang).title)+'</li>').join('')}</ol></nav>`:''}
- ${content}<footer>${say('模型示意 · 编排及内容待核','Model illustration · Content pending review')} · ${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}
+ ${content}<footer>${steps.some(s=>s.kind!=='reading')?`${say('模型示意 · 编排及内容待核','Model illustration · Content pending review')} · ${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}`:''}
  ${say('外链需联网，讲义本身可离线阅读。','Read offline. External links require a connection.')}</footer></html>`
 }
 export function downloadText(name,text,type='application/json'){

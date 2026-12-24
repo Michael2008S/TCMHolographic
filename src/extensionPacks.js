@@ -27,6 +27,7 @@ function stepList(list){
  for(const s of list){
    fields(s,['key','seconds','view','axis','note','citation','paraphrase','start','peer','origin','pauseAt'],['key','seconds'])
    must(typeof s.key==='string'&&(!Object.hasOwn(s,'note')||safe(s.note,100)),'请检查镜头编号和作者说明')
+   if(s.key.startsWith('reading:'))must(s.key==='reading:'+s.citation&&/^t1(h[01]|d[012])$/.test(s.citation)&&between(s.seconds,4,20),'请核对文字镜头')
    if(Object.hasOwn(s,'pauseAt'))must(between(s.pauseAt,0,1000),'无效暂停位置')
    if(Object.hasOwn(s,'origin')){
      const p=checkedSeason(s.origin)
@@ -34,7 +35,7 @@ function stepList(list){
    }
    if(Object.hasOwn(s,'peer'))must(s.peer===true&&!s.start,'对照镜与起点不能相同')
    if(Object.hasOwn(s,'start'))must(s.start===true,'请检查起点')
-   if(Object.hasOwn(s,'citation'))must(typeof s.citation==='string'&&/^(w[01]|s[0-3]|g(25|28|31)[01])$/.test(s.citation),'引用已失效')
+   if(Object.hasOwn(s,'citation'))must(typeof s.citation==='string'&&/^(w[01]|s[0-3]|t1(h[01]|d[012])|g(25|28|31)[01])$/.test(s.citation),'引用已失效')
    if(Object.hasOwn(s,'paraphrase'))must(Object.hasOwn(s,'citation')&&safe(s.paraphrase,160),'请核对引用与白话')
    must(!Object.hasOwn(s,'view')||/^(organ|part):/.test(s.key),'只有器官或结构可以指定观察方向')
    must(!Object.hasOwn(s,'axis')||s.key.startsWith('slice:'),'只有剖面可以指定切入方向')
@@ -42,6 +43,8 @@ function stepList(list){
  must(list.filter(s=>s.pauseAt!=null).length<=1,'只能记录一处暂停')
  must(list.filter(s=>s.start).length<=1,'只能指定一个起点')
  must(list.filter(s=>s.peer).length<=Number(list.some(s=>s.start)),'请选择一个起点和一个对照端')
+ if(list.some(s=>s.key.startsWith('reading:')))return list.map(s=>s.key.startsWith('reading:')?
+   {kind:'reading',id:s.citation,seconds:s.seconds}:stepList([s])[0])
  const keys=list.map(s=>s.key)
  try{return checkedPlan(keys,list.map(({seconds,view,axis},index)=>({index,seconds,view,axis})))}
  catch{throw Error('请检查镜头、时长（4 至 20 秒）和方向')}

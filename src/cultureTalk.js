@@ -117,3 +117,18 @@ export function seasonStory(plan,first=0){
  const w=(cn,en)=>word(cn,en,plan.lang)
  return {title:plan.title.slice(0,50),source:w('《素问·四气调神大论篇第二》 · 两季段首。模型观察由编者另选，待核。','Suwen · Chapter 2 · Season openings. Separate editorial model tasks pending review.'),scenes}
 }
+
+export function textStory(plan,first=0){
+ if(!plan?.reading||!plan.steps[first])return
+ const scenes=[]
+ for(const {item,seconds,quote} of plan.steps){
+   if(seconds<4||seconds>20)return
+   const digit=digitRows(plan.lang).findIndex(v=>v.id===item?.gloss&&v.reading.line===quote)
+   const shape=item?.section==='shape'&&shapeReading(plan.lang)[item.at]?.quote===quote
+   if(!shape&&digit<0)return
+   const citation=shape?'t1h'+item.at:'t1d'+digit
+   scenes.push({key:'reading:'+citation,citation,seconds})
+ }
+ scenes[first].start=true
+ return {title:plan.title,source:word('观络原典整理稿 4.31 / 1 · 纯文字对读，待校勘','Guanluo transcription 4.31 / 1 · Text only, pending review',plan.lang),scenes}
+}

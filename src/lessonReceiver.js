@@ -33,13 +33,15 @@ export function shortInput(text,lang='zh-CN'){
  }catch{return}
 }
 
+export const lessonMinimum=scenes=>scenes.some(s=>s.citation?.startsWith('t1'))?31:scenes.some(s=>s.citation?.startsWith('g'))?29:28
 export function delivery(pack,site=publicDestination()){
  const scenes=validatePack(pack).data.scenes
  const hash=code(scenes)
  const {major=0,minor=0}=site.receiver||{}
- const same=major>4||major===4&&minor>=(scenes.some(s=>s.citation?.startsWith('g'))?29:28)
+ const minimum=lessonMinimum(scenes)
+ const same=major>4||major===4&&minor>=minimum
  const start=startOf(scenes)
- const frame=describeShare({kind:'projection',plan:{steps:storySteps(pack),index:start,t:0,extra:[]}})
+ const frame=!scenes[start].key.startsWith('reading:')&&describeShare({kind:'projection',plan:{steps:storySteps(pack),index:start,t:0,extra:[]}})
  const fallback=frame&&shareTarget(frame.hash)
  const [a,b,c=0]=fallback?.minimum?.split('.').map(Number)||[]
  const supports=major>a||major===a&&(minor>b||minor===b&&(site.receiver.patch??0)>=c)

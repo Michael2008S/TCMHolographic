@@ -108,3 +108,19 @@ test('课程同义问法、搜索和讲解保持两句与读序',()=>{
  }
  assert.ok(!localLesson('用30秒讲解心和大肠的关系',{},'zh-CN').story)
 })
+
+import {textStory} from '../src/cultureTalk.js'
+import {reviewCopy} from '../src/lessonReview.js'
+test('文字镜头不虚构人体位置，校订编号须匹配，读本、送审与回读保留出处',async()=>{
+ for(const q of ['两个大指','跨篇读形','手还是足'])for(const lang of langs){
+   const plan=cultureTalk('用30秒讲解'+q,lang),{scenes}=textStory(plan,1)
+   const p=pack(scenes)
+   const html=storySheet(p,lang,true)
+   assert.ok(!html.includes('BodyParts3D')&&html.includes('4.31 / 1'))
+   assert.equal((await reviewCopy(p,lang)).rows[0].quote,plan.steps[0].quote)
+   assert.equal(delivery(p,{receiver:{major:4,minor:30}}).full,false)
+   assert.deepEqual(shortInput(delivery(p,{receiver:{major:4,minor:31}}).hash).sequence.scenes,scenes)
+   scenes[0].citation='s1'
+   assert.throws(()=>validatePack(p))
+ }
+})

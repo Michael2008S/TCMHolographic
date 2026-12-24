@@ -22,9 +22,9 @@ export function lessonEdition(pack,lang){
    const scene=pack.data.scenes[i],r=citationFor(scene,lang)
    const {title,cues}=displayShot(s,lang)
    const refs=shotEvidence(s)
-   const credits=['BodyParts3D © DBCLS · CC BY 4.0']
+   const credits=s.kind==='reading'?[]:['BodyParts3D © DBCLS · CC BY 4.0']
    if(usesZa({refs}))credits.push(lang==='en'?'Z-Anatomy · Lluís Vinent Juanico · aligned, wrist trimmed · CC BY-SA 4.0':zaLabel)
-   const pending=word('模型示意 · 编排及内容待核','Model illustration · Content pending review',lang)
+   const pending=s.kind==='reading'?word('文字对读 · 待核','Text · pending review',lang):word('模型示意 · 编排及内容待核','Model illustration · Content pending review',lang)
    const start=seconds
    seconds+=s.seconds
    return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:r?.ref||refs[0]?.label||scene.key,credits,pending,refs,

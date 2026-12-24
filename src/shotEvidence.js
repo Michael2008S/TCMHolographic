@@ -41,7 +41,12 @@ export function modelReferences(ids){
  }
  return rows
 }
+import {citationFor} from './lessonSources.js'
 export function shotEvidence({kind,id,side,family}){
+ if(kind==='reading'){
+   const r=citationFor({citation:id})
+   return [{type:'原典',label:r.ref+' · '+r.revision,url:r.url}]
+ }
  const refs=[]
  const course=channelFor({kind,id})
  if(course){

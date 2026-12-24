@@ -1,3 +1,5 @@
+import {shapeReading} from './seasonCulture.js'
+import {digitRows} from './verseDigits.js'
 import {versePair} from './verseCatalog.js'
 import {readingLink} from './readings.js'
 import {seasonReading,seasonSource} from './seasonCulture.js'
@@ -28,6 +30,7 @@ import {word} from './timeWords.js'
 
 // Labels describe editorial use, never anatomical correspondence.
 export function citationRelation({key='',citation},lang='zh-CN'){
+ if(key==='reading:'+citation)return word('文字对读 · 无空间定位','Reading only · No model location',lang)
  if(!citation)return ''
  const w=(a,b)=>word(a,b,lang)
  if(citation[0]==='g'&&key.replace(/:[LR]$/,'')==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)
@@ -47,10 +50,12 @@ export function lessonSources(lang='zh-CN'){
  const wrist=versePair(0,lang).lines.map(({reading:r,plain},i)=>({
    id:'w'+i,ref:'《灵枢·经脉第十》 · '+r.heading+' · '+r.start,quote:r.line,plain,url:readingLink(r)
  }))
+ const texts=shapeReading(lang).map((r,i)=>({id:'t1h'+i,quote:r.quote,plain:r.note,url:r.url,ref:'《素问》 · '+r.ref}))
+ const digits=digitRows(lang).map(({reading:r,note},i)=>({id:'t1d'+i,quote:r.line,plain:note,url:readingLink(r),ref:'《灵枢·经脉》 · '+r.heading+' · '+r.start}))
  return wrist.concat(pairSources(lang),[0,1,2,3].map(i=>{
    const {quote,ref,gloss}=seasonReading(i,lang).entries[0]
    return {id:'s'+i,quote,ref,plain:gloss,url:seasonSource}
- }))
+ }),texts,digits).map(row=>({...row,revision:'4.31 / 1'}))
 }
 export function citationFor(scene,lang){
  if(!scene.citation)return
