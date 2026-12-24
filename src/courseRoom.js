@@ -116,7 +116,10 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
          row.textContent=text
          panel.append(row)
        }
-       showObservationRows(panel,lesson,s,null,observations)
+       showObservationRows(panel,lesson,s,null,observations,()=>{
+         pause()
+         if(ready())return {view:camera.get(),position,phase:s.phase?.id,solo,models:s.models,time:new Date().toISOString()}
+       })
      }
      compareFrames(refs,lesson,steps.indexOf(s),{pause,ready,lens,pose,current:()=>position,view:()=>camera?.get()})
    }
@@ -356,6 +359,19 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      action(t('慢看 × 0.5','Slow × 0.5'),b=>{
        speed=speed===1?.5:1
        b.textContent=speed===1?t('慢看 × 0.5','Slow × 0.5'):t('恢复原速','Normal speed')
+     })
+     let priorAngle
+     for(const [key,label] of [['front',t('正面','Front')],['side',t('侧面','Side')],['rear',t('背面','Back')]]){
+       action(label,()=>{
+         if(!ready())return
+         if(priorAngle?.at!==viewKey())priorAngle={at:viewKey(),view:camera.get()}
+         camera.turn(key)
+         $('courseSaved').textContent=steps[step].cue
+       })
+     }
+     action(t('返回原观察角','Return to original angle'),()=>{
+       if(priorAngle?.at===viewKey())camera.restore(priorAngle.view)
+       priorAngle=null
      })
      action(t('记住机位','Keep angle'),()=>{
        if(!ready()){$('courseSaved').textContent=t('请等待画面就绪','Wait for the model');return}

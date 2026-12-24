@@ -156,3 +156,13 @@ test('六组表里和五行都有实际可回读的镜头、资料和复述问�
    }
  }
 })
+
+import {observationReport} from '../src/courseSpace.js'
+test('九段有证据、视角和理由才登记，不能生成正式批准',()=>{
+ const m=new Map([['FJ2943',{state:'checked',reason:'edge',evidence:'E1'}]])
+ const report=()=>observationReport({id:'pulmonary',lang:'en'},{},m,'test')
+ assert.equal(report().rows[0].state,'pending')
+ m.get('FJ2943').capture={position:.25}
+ assert.equal(report().rows[0].state,'checked')
+ assert.equal(report().approved,false)
+})

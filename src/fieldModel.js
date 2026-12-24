@@ -11,6 +11,8 @@ export function oppositeField(items,p){
  return items.find(v=>v.type===p.type&&v.side&&v.side!==p.side&&v.name===name)
 }
 
+export const withoutCounterpart=items=>items.filter(p=>p.side&&!oppositeField(items,p))
+
 // Decode trusted bundled assets only. Individual parts retain their own
 // indexing and names but share a vertex buffer, normals and world frame.
 export function fieldModel(bytes){

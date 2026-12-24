@@ -49,11 +49,17 @@ export function observationRows(lesson,step){
    w('无共同命中。只看方向，不能判断前后。','No shared hit. Compare direction only. Depth is unresolved.')
  ].join(' · ')}))
 }
+function observationEntry(value){
+ if(typeof value==='string')return {state:['checked','reserve'].includes(value)?value:'pending'}
+ const {state,reason='',evidence='',capture}=value||{}
+ const documented=reason.trim()&&evidence.trim()&&capture
+ return {state:documented&&['checked','reserve'].includes(state)?state:'pending',reason,evidence,capture}
+}
 export function observationReport(lesson,step,records,build){
  return {format:'guanluo-spatial-notes/1',build,lesson:lesson.id,approved:false,
-   rows:observationRows(lesson,step).map(({id,detail})=>({id,detail,state:['checked','reserve'].includes(records.get(id))?records.get(id):'pending'}))}
+   rows:observationRows(lesson,step).map(({id,detail})=>({id,detail,...observationEntry(records.get(id))}))}
 }
-export function showObservationRows(host,lesson,step,selected,records){
+export function showObservationRows(host,lesson,step,selected,records,capture){
  const collect=records&&lesson.id==='pulmonary'
  const w=(a,b)=>word(a,b,lesson.lang)
  for(const {id,label,detail} of observationRows(lesson,step)){
@@ -64,9 +70,27 @@ export function showObservationRows(host,lesson,step,selected,records){
      const select=document.createElement('select')
      select.setAttribute('aria-label',id)
      for(const [key,text] of [['pending',w('待核','Pending')],['checked',w('已逐项查看','Inspected')],['reserve',w('保留意见','Reservation')]])select.add(new Option(text,key))
-     select.value=records.get(id)||'pending'
-     select.onchange=()=>records.set(id,select.value)
-     row.append(select)
+     const old=records.get(id)||{}
+     select.value=old.state||'pending'
+     const input=(placeholder,initial)=>{
+       const el=document.createElement('input')
+       el.placeholder=placeholder;el.setAttribute('aria-label',id+' · '+placeholder)
+       el.maxLength=160;el.value=initial||''
+       return el
+     }
+     const reason=input(w('观察理由，不填个人信息','Reason, no personal data'),old.reason)
+     const evidence=input(w('证据编号','Evidence ID'),old.evidence)
+     const save=document.createElement('button'),hint=document.createElement('small')
+     save.textContent=w('记录当前观察角与阶段','Capture angle and phase')
+     const update=(frame=records.get(id)?.capture)=>{
+       const record={state:select.value,reason:reason.value,evidence:evidence.value,capture:frame}
+       records.set(id,record)
+       hint.textContent=observationEntry(record).state==='pending'?w('未齐或待核，按待核导出','Pending until documented'):w('已记录，未签核','Recorded, no approval')
+     }
+     select.onchange=reason.oninput=evidence.oninput=()=>update()
+     save.onclick=()=>{const frame=capture?.();if(frame)update(frame);else hint.textContent=w('等待模型就绪','Wait for the model')}
+     row.append(select,reason,evidence,save,hint)
+     update()
    }
    row.open=id===selected;host.append(row)
  }

@@ -1,5 +1,5 @@
 import {wristLayers,wristViews} from './fieldWrist.js'
-import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField} from './fieldModel.js'
+import {fieldModel,fieldName,fieldLayers,fieldAreas,fieldSearch,oppositeField,withoutCounterpart} from './fieldModel.js'
 import {fieldChoice} from './fieldSearch.js'
 import {fieldScene} from './fieldScene.js'
 import {localPair,localKind,localWindow,flipPair} from './fieldDepth.js'
@@ -59,7 +59,7 @@ function shell(say){
  <div id="fieldConfirm" hidden><button id="fieldApply">${say('恢复视图','Restore view')}</button> <button id="fieldCancel">${say('取消','Cancel')}</button></div>
  </details>
  <details id="fieldSource"><summary>${say('网格来源与位置说明','Source and position notes')}</summary>
- <p id="fieldMeta"></p>
+ <p id="fieldMeta"></p><details id="fieldUnpaired"></details>
  <p>${say('四套网格共用原始坐标，已简化、量化并着色。按组织与区域浏览，长分支可能横跨多区。无课程经线叠加。位置、中文名称与空间对应均待复核。','Four source layers share one frame. Meshes simplified, quantized and colored. Long branches may span regions. Channel lines are excluded. Labels and alignment await review.')}</p>
  <a href="${zaUrl}" target="_blank" rel="noreferrer">Z-Anatomy · Lluís Vinent Juanico</a> · <a href="${zaLicense}" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></details>
  </article>`
@@ -196,6 +196,15 @@ export function openField(dialog,region,geometryFor,sourceId,command,migration,w
        pin=null;back=false;solo=false
        choose(p)
      })
+     const unpaired=$('fieldUnpaired'),summary=document.createElement('summary')
+     summary.textContent=say('模型中未匹配对侧 · 逐项待核','No matching model part · pending review')
+     unpaired.append(summary)
+     for(const p of withoutCounterpart(items)){
+       const b=document.createElement('button')
+       b.textContent=name(p)+' · ZA-'+p.id
+       b.onclick=()=>{pin=null;solo=true;choose(p)}
+       unpaired.append(b,say(' 保留意见 · 尚无独立对侧网格，不能推断人体差异。',' Unresolved. A missing mesh cannot establish an anatomical difference.'))
+     }
      let syncWrist
      function redraw(){
        syncWrist?.()
