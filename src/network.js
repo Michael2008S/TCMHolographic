@@ -197,7 +197,7 @@ export function network(start,{open,locate,share,compose,courses,playChannelLess
          leave(()=>readExcerpt(line.index,where,snapshot))
        }:null})
      if(box){
-       if(compose&&courses&&['G28','G31','G37'].includes(box.dataset.relation))
+       if(compose&&courses&&['G22','G25','G28','G31','G34','G37'].includes(box.dataset.relation))
          courses(box,language,ctx=>leave(()=>compose(null,language,null,ctx)),side,box.dataset.relation)
        box.open=!!old?.open
        if(old)old.replaceWith(box)

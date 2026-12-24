@@ -141,3 +141,18 @@ test('切侧、对读、改一镜与移镜保留原稿和时长',()=>{
    assert.equal(focusedEdit(move+' delete',c.steps),undefined)
  }
 })
+
+import {relationCourses} from '../src/cultureClass.js'
+import {storySteps} from '../src/extensionPacks.js'
+test('六组表里和五行都有实际可回读的镜头、资料和复述问题',()=>{
+ for(const lang of langs){
+   const rows=relationCourses(lang)
+   assert.deepEqual(rows.map(r=>r.edge),['G22','G25','G28','G31','G34','G37','G38'])
+   for(const r of rows){
+     const scenes=r.sequence.scenes
+     assert.equal(storySteps(pack(scenes)).at(-1).id,r.edge)
+     assert.ok(r.why.includes(r.edge)&&r.question&&r.answers[r.correct]===r.edge)
+     assert.equal(scenes.filter(s=>s.start).length,1)
+   }
+ }
+})

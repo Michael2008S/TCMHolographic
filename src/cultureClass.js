@@ -31,9 +31,37 @@ export function sampleCourses(lang,side='R'){
 }
 
 import {displayShot} from './storyboard.js'
+export function relationCourses(lang){
+ const w=(a,b)=>word(a,b,lang)
+ const rows=[
+   ['肝与胆','G22',w('足跗与目锐眦','Foot and outer eye')],
+   ['心与小肠','G25',w('腋下与小指','Underarm and little finger')],
+   ['脾与胃','G28',w('大趾与鼻外','Big toe and nose')],
+   ['肺与大肠','G31',w('鱼际与合谷','Thenar region and Hegu')],
+   ['肾与膀胱','G34',w('足心与目内眦','Sole and inner eye')],
+   ['心包与三焦','G37',w('肘中与两指之间','Elbow and between two fingers')]
+ ]
+ const result=rows.map(([topic,edge,name])=>{
+   const story=catalogueStory('用30秒讲解'+topic+'的关系',lang)
+   const ids=story.scenes.map(s=>s.key),affiliation=ids.slice(2,4).map(k=>k.split(':')[1]).join(' / ')
+   const title=edge+' · '+name
+   const why=name+' · '+w('原句各写一处。','Separate passages. ')+affiliation+w(' 说明归属，',' give affiliation. ')+edge+w(' 说明表里。',' records pairing.')+
+     (edge==='G37'?w('心包三焦按传统概念读。',' Read these as traditional concepts.'):w('不能据此推断组织接触。',' No tissue contact follows.'))
+   return {edge,title,question:w('哪一项是表里依据？','Which record supports pairing?'),answers:[affiliation,edge],correct:1,why,
+     sequence:{...story,title,route:title,note:why,ids,steps:storySteps({data:story})}}
+ })
+ const title=w('木生火 · 从两段话读到五行','Wood generates fire · Reading the Five Phases')
+ const scenes=[result[0].sequence.scenes[0],{...result[1].sequence.scenes[0]},{key:'relation:G38',seconds:10}]
+ delete scenes[1].start
+ const why=w('原文各写经脉。木生火是五行次序，G38 是传统配属，画面并列是编者选择。','The passages describe channels. Wood generating fire belongs to the Five Phases. G38 records the traditional association. The juxtaposition is editorial.')
+ result.push({edge:'G38',title,why,question:w('哪一项说明木生火？','What supports this order?'),answers:[w('经脉原句','The excerpts'),'G38'],correct:1,
+   sequence:{title,route:title,source:sources.FIVE.locator,note:why,scenes,ids:scenes.map(s=>s.key),steps:storySteps({data:{scenes}})}})
+ return result
+}
+const evidenceFor=row=>row.edge==='G38'?sources.FIVE:sources.PAIR
 export function matchCourse(scenes,lang){
  const side=scenes.some(s=>s.key.endsWith(':L'))?'L':'R'
- return sampleCourses(lang,side).find(r=>r.sequence.scenes.length===scenes.length&&
+ return [...sampleCourses(lang,side),...relationCourses(lang)].find(r=>r.sequence.scenes.length===scenes.length&&
    scenes.every((s,i)=>s.key===r.sequence.scenes[i].key&&s.citation===r.sequence.scenes[i].citation))
 }
 
@@ -53,7 +81,7 @@ export function studyStages(host,sequence,lang,{view,retell,initial=0,course}){
    panel.replaceChildren()
    const s=sequence.scenes[i],r=citationFor(s,lang,sequence.scenes),shot=displayShot(sequence.steps[i],lang)
    const n=sequence.scenes.length
-   add('h4',(i+1)+' / '+n+' · '+shot.title).setAttribute('role','status')
+   add('h4',(i+1)+' / '+n+' · '+shot.title).setAttribute('tabindex','-1')
    if(r){
      add('blockquote',r.quote)
      add('p',r.plain+' · '+r.relation)
@@ -67,11 +95,11 @@ export function studyStages(host,sequence,lang,{view,retell,initial=0,course}){
    else if(row){
      if(row.edge){
        const a=add('a',row.edge+' ↗')
-       a.href=sources.PAIR.url;a.target='_blank';a.rel='noreferrer'
+       a.href=evidenceFor(row).url;a.target='_blank';a.rel='noreferrer'
      }
      add('p',row.question)
      const result=add('p','')
-     result.setAttribute('role','status')
+     result.setAttribute('tabindex','-1')
      row.answers.forEach((a,j)=>add('button',a,()=>{result.textContent=(j===row.correct?w('答对了。','Correct. '):w('再看看。','Check again. '))+row.why}))
      add('button',w('跳过，读解释','Skip and read'),()=>{result.textContent=row.why})
    }
@@ -94,7 +122,8 @@ export function courseShelf(host,lang,compose,side,edge){
  const group=add(host,'details','')
  group.dataset.courses='';group.style.overflowWrap='anywhere'
  add(group,'summary',w('读两句 · 查依据 · 试着复述','Read, check and retell'))
- for(const row of sampleCourses(lang,side)){
+ const samples=sampleCourses(lang,side)
+ for(const row of [...samples,...relationCourses(lang)]){
    if(edge&&edge!==row.edge&&!(edge==='G28'&&!row.edge))continue
    const section=add(group,'details','')
    add(section,'summary',row.title)
@@ -105,7 +134,7 @@ export function courseShelf(host,lang,compose,side,edge){
      link(section,r.url,r.ref)
      add(section,'p',r.plain)
    }
-   if(row.edge)link(section,sources.PAIR.url,row.edge+' · '+w('关系资料','Pairing source'))
+   if(row.edge)link(section,evidenceFor(row).url,row.edge+' · '+w('关系资料','Pairing source'))
    add(section,'p',row.question)
    const answer=document.createElement('p')
    answer.setAttribute('aria-live','polite')
@@ -120,7 +149,8 @@ export function courseShelf(host,lang,compose,side,edge){
    studyStages(section,row.sequence,lang,{course:row,
      view:i=>compose({sequence:row.sequence,studyAt:i,model:true,retell:true,question:row.question}),
      retell:i=>compose({sequence:row.sequence,studyAt:i,retell:true,question:row.question})})
-   action.dataset.retell=row.edge||'digits'
+   if(samples.includes(row))action.dataset.retell=row.edge||'digits'
+   else action.dataset.relationLesson=row.edge
    action.onclick=()=>compose({sequence:row.sequence,retell:true,question:row.question})
  }
 }
@@ -163,6 +193,10 @@ export function timeShelf(host,lang,compose,view){
    add('h4',w('跨题阅读 · 《内经图》水车题字','Read across · Waterwheel inscription'))
    add('blockquote',stops[id][1])
    add('p',w('编者把水车的回转与昼夜、四季的往复放在一起看。试着找出逆流的金色光点。颜色和动作是重绘意象，不能据此定位人体结构或证明时辰配属。','Compare the turning wheel with returning days and seasons. Find the rising golden dots. Colour and motion are artistic choices, with no anatomical or timing claim.'))
+   const check=add('p',w('金色光点来自题字还是重绘？','Are the golden dots in the inscription or the redraw?'))
+   add('button',w('核对图文','Check inscription')).onclick=()=>{
+     check.textContent=stops[id][1]+' · '+w('题字写逆流。金色来自重绘，请用自己的话解释两者的区别。','The inscription mentions reverse flow. Gold belongs to the redraw. Explain this distinction in your own words.')
+   }
    add('button',w('去图中找水车','Find the waterwheel')).onclick=()=>view(id)
  }
  host.append(group)
