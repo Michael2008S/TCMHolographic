@@ -4,7 +4,7 @@ import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
 import {ensureShotIds,markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
-import {startOf,delivery,lessonMinimum,receiverPreview,missingReaderDetails} from './lessonReceiver.js'
+import {receiverVersions,startOf,delivery,lessonMinimum,receiverPreview,missingReaderDetails} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
 import {drawQr} from './localQr.js'
@@ -223,8 +223,8 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    const heading=document.createElement('summary'),target=document.createElement('select'),report=document.createElement('div')
    heading.textContent=say('模拟接收 · 逐项核对发送内容','Simulate receipt · Check contents')
    target.setAttribute('aria-label',heading.textContent)
-   for(const v of ['4.28','4.29','4.30','4.31','4.34','unknown','offline'])
-     target.add(new Option(v==='unknown'?say('未知版本','Unknown'):v==='offline'?say('离线读本','Offline reader'):v==='4.34'?say('当前版','Current')+' '+v:v,v))
+   for(const v of [...receiverVersions,'unknown','offline'])
+     target.add(new Option(v==='unknown'?say('未知版本','Unknown'):v==='offline'?say('离线读本','Offline reader'):v===receiverVersions.at(-1)?say('当前版','Current')+' '+v:v,v))
    target.value='unknown';target.onchange=previewRange;audience.ontoggle=previewRange
    report.id='receiverPreview';report.style.overflowWrap='anywhere'
    audience.append(heading,target,report);$('audiencePreview').after(audience)
@@ -240,9 +240,11 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          const names=list=>list.map(k=>say(labels[k]||k,k)).join(' / ')
          for(const row of receiverPreview(draft,shown,target.value,activeLanguage())){
            const p=document.createElement('p')
-           p.textContent=[row.name+' ≥ '+row.minimum,modes[row.mode]+(row.mode==='first'?' #'+row.start:''),row.warning,names(row.fields),
+           p.textContent=[row.name+' ≥ '+row.minimum,modes[row.mode]+(row.mode==='first'?' #'+row.start:''),row.warning,row.fallback,
+             say('可见镜头 ','Visible shots ')+row.visible.length+'/'+row.scenes.length,names(row.visibleFields),
+             row.lost.length?say('接收端不可读 ','Unavailable ')+names(row.lost):'',
              row.omitted.length?say('不含 ','Excluded ')+names(row.omitted):'',
-             row.scenes.map((s,i)=>(i+1)+' '+s.key+(s.start?' ★':'')+' '+s.seconds+'s').join(' → ')].filter(Boolean).join(' · ')
+             row.lines.join(' → ')].filter(Boolean).join(' · ')
            report.append(p)
          }
          report.append(say('按目录推算。读本仅供阅读，不恢复私人进度。请另行核对实际链接。','Catalogue estimate. Readers cannot restore private progress. Check the live link separately.'))

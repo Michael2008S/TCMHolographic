@@ -195,3 +195,15 @@ test('90 秒原典与跨章边界保留总秒数，读本逐镜可达',()=>{
    assert.ok(d.rows.every(r=>r.end-r.start<=20))
  }
 })
+
+import {receiverPreview} from '../src/lessonReceiver.js'
+test('接收端按补丁边界拆分文件与编号，只显示实际能看到的镜头',()=>{
+ const p=pack([{key:'route:LU:R',citation:'w0b',note:'mine',own:true,seconds:6},{key:'reading:t1d0',citation:'t1d0',seconds:8}])
+ for(const v of ['unknown','offline','4.28','4.32.1','4.34','4.34.1','4.36']){
+   const [code,file]=receiverPreview(p,publicCopy(p),v)
+   assert.equal(file.visible.length,['4.34.1','4.36'].includes(v)?2:0)
+   assert.equal(code.visible.length,['offline','unknown'].includes(v)?0:['4.28','4.32.1'].includes(v)?1:2)
+   assert.ok(!code.lines.join('').includes('mine'))
+   if(code.mode==='first')assert.deepEqual(code.visible,[{key:'route:LU:R'}])
+ }
+})
