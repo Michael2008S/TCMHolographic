@@ -149,8 +149,7 @@ export function versionOnly(previous,current){
 // The rest of app.js (including the renderer and scene restoration) remains
 // a shared dependency and runs the application smoke checks.
 export function entryPoints(before,after){
- const modules=[
- [/^(readingEdition|storyboard|shotEvidence)$/,'core/welcome core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],]
+ const modules=[]
  const sections=[
    ['finder','setupFinder({','modelPanel(dialog,chat)'],
    ['versePairs','function openVerses(','const observation=setupObservation('],
