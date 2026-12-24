@@ -26,7 +26,7 @@ for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
  assert.match(await current.innerText(),phone?/G35[\s\S]*G37[\s\S]*G36/:/G29[\s\S]*G31[\s\S]*G30/)
  await current.getByText('打开关系网络 · '+key).click()
  await p.waitForSelector('#netCourse')
- assert.equal(await p.locator('[data-relation='+key+']').count(),1)
+ assert.equal(await p.locator('#netList button[data-relation='+key+']').count(),1)
  await tap('#netCourse')
  await p.waitForSelector('#projectTitle')
  assert((await p.textContent('#projectTitle')).includes(a))
