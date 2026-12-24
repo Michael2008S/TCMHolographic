@@ -23,11 +23,12 @@ export function captionPage(lines,measure,t,limit=7){
 
 // Use the projector's fixed camera and a separate WebGL render target.
 // Loading the next shot is excluded from the recording clock.
-export async function lessonMovie(pack,lang,{play,player,visual}){
+export async function lessonMovie(pack,lang,{play,player,visual},{preview=false}={}){
  const edition=lessonEdition(pack,lang),steps=storySteps(pack),w=(a,b)=>word(a,b,lang)
  const modal=document.createElement('dialog'),status=document.createElement('p'),cancel=document.createElement('button')
  const controller=new AbortController(),{signal}=controller
- cancel.textContent=w('取消制作','Cancel recording')
+ cancel.textContent=preview?w('返回编辑','Back to editor'):w('取消制作','Cancel recording')
+ if(preview)modal.id='lessonRehearsal'
  cancel.onclick=modal.oncancel=()=>controller.abort()
  modal.append(status,cancel);document.body.append(modal);modal.showModal()
  const canvas=document.createElement('canvas')
@@ -38,7 +39,7 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
  const reading=()=>steps[index]?.kind==='reading'
  const check=()=>{
    signal.throwIfAborted()
-   if(document.hidden||model>=0&&(!player.paused||player.current!==models[model]))throw Error(w('画面已切换，请重新制作。','View changed. Restart recording.'))
+   if(!preview&&document.hidden||model>=0&&(!player.paused||player.current!==models[model]))throw Error(w('画面已切换，请重新制作。','View changed. Restart recording.'))
  }
  const render=t=>{
    check()
@@ -72,13 +73,14 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
    ;[edition.by,...row.credits].forEach((credit,i)=>ctx.fillText(credit,26,1010+i*27,668))
    count++
  }
- const advance=async()=>{
+ const advance=async(next=index+1)=>{
    view?.dispose();view=null
-   index++;count=0
+   index=next;count=0
    status.textContent=w('准备镜头 ','Preparing shot ')+(index+1)
    if(reading())return render(0)
-   model++
-   if(!model)play(models,false,true,null,lang)
+   const first=model<0
+   model=models.indexOf(steps[index])
+   if(first)play(models,false,true,null,lang,model)
    else player.jump(model)
    const deadline=performance.now()+9000
    do{
@@ -98,6 +100,42 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
  try{
    await advance()
    const progress=t=>{status.textContent=(index+1)+' / '+steps.length+' · '+Math.round(t*100)+'%'}
+   if(preview){
+     canvas.style.cssText='display:block;max-width:80vw;max-height:60vh;margin:auto'
+     const pause=document.createElement('button'),choose=document.createElement('select'),seek=document.createElement('input')
+     choose.style.maxWidth='70vw'
+     choose.setAttribute('aria-label',w('预演镜头','Preview shot'))
+     for(const row of edition.rows)choose.add(new Option(row.number+' · '+row.start+'s – '+row.end+'s · '+row.title,String(row.number-1)))
+     seek.type='range';seek.min='0';seek.max=String(edition.seconds);seek.step='.01'
+     seek.setAttribute('aria-label',w('预演秒数','Preview seconds'))
+     modal.prepend(canvas,choose,pause,seek)
+     let time=0,paused=false,stamp,seekTo
+     const toggle=v=>{paused=v;stamp=null;pause.textContent=v?w('继续','Resume'):w('暂停','Pause')}
+     toggle(false)
+     pause.onclick=()=>{if(time>=edition.seconds)seekTo=0;toggle(!paused)}
+     choose.onchange=()=>{seekTo=edition.rows[+choose.value].start;toggle(true)}
+     seek.oninput=()=>{seekTo=+seek.value;toggle(true)}
+     document.addEventListener('visibilitychange',()=>toggle(true),{signal})
+     while(!signal.aborted){
+       await new Promise(resolve=>setTimeout(resolve,40))
+       if(signal.aborted)break
+       if(document.hidden)continue
+       if(paused&&seekTo==null)continue
+       const now=performance.now()
+       time=seekTo??Math.min(edition.seconds,time+(stamp==null?0:Math.min(.25,(now-stamp)/1000)))
+       seekTo=undefined;stamp=now
+       const row=currentRow(edition,time/edition.seconds)
+       if(row.number!==index+1){
+         await advance(row.number-1)
+         stamp=null
+       }
+       render(phaseAt(row,time))
+       choose.value=String(index);seek.value=String(time)
+       status.textContent=edition.lang+' · '+time.toFixed(1)+' / '+edition.seconds+'s · '+row.key+' · '+edition.by
+       if(time>=edition.seconds)toggle(true)
+     }
+     return
+   }
    const blob=await encodeLesson(card,signal,progress,edition.seconds)??await record(card,signal,progress,edition.seconds)
    check()
    if(index!==steps.length-1||count<6)throw Error(w('镜头不完整','Incomplete shots'))

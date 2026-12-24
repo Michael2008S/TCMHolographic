@@ -166,3 +166,14 @@ test('九段有证据、视角和理由才登记，不能生成正式批准',()=
  assert.equal(report().rows[0].state,'checked')
  assert.equal(report().approved,false)
 })
+
+import {currentRow} from '../src/lessonEdition.js'
+import {phaseAt} from '../src/lessonMovie.js'
+test('预演切镜和录像共用混合课时间轴',()=>{
+ const d=lessonEdition(pack(['reading:t1d0','fork:LU.hands:R','relation:G31','frame:cage.9.inhale','reading:t1d2'].map((key,i)=>({key,seconds:i+4,...(key.startsWith('reading:')?{citation:key.slice(8)}:{})}))), 'en')
+ for(const r of d.rows){
+   assert.equal(currentRow(d,r.start/d.seconds),r)
+   assert.equal(phaseAt(r,r.start),0)
+ }
+ assert.equal(currentRow(d,1),d.rows.at(-1))
+})

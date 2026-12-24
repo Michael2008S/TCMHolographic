@@ -822,18 +822,23 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    send.querySelector('summary').onclick=()=>{if(!send.open)prepareSend()}
    send.ontoggle=()=>{if(send.open&&!send.querySelector('textarea').value)prepareSend()}
    const editions=$('editionActions')
-   button(editions,say('录制原文与三维短课','Record text and 3D lesson'),'record-3d',guarded(async()=>{
+   const projectLesson=preview=>guarded(async()=>{
      if(encoding)return
-     if(!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
+     if(!preview&&!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
      const copy=validatePack(scoped()),lang=$('workLanguage').value
+     const range=$('workRange').value,notes=$('shareNotes').checked,readings=$('shareReadings').checked
      $('dialog').close()
-     let result=say('三维作品已保存','3D recording saved')
-     try{await lessonMovie(copy,lang,projection())}
+     let result=preview?say('已返回编辑','Returned to editor'):say('三维作品已保存','3D recording saved')
+     try{await lessonMovie(copy,lang,projection(),{preview})}
      catch(e){result=e.name==='AbortError'?say('已取消','Cancelled'):e.message+say(' · 可改用图文视频或读本。',' · Try a text video or reader.')}
      launch(null,null,false,lang)
+     $('workRange').value=range;$('shareNotes').checked=notes;$('shareReadings').checked=readings
+     $('workRange').dispatchEvent(new Event('change'))
      $('workStatus').textContent=result
      $('workStatus').scrollIntoView({block:'nearest'})
-   }))
+   })
+   button(editions,say('预演原文与三维短课','Rehearse text and 3D lesson'),'preview-3d',projectLesson(true))
+   button(editions,say('录制原文与三维短课','Record text and 3D lesson'),'record-3d',projectLesson(false))
    const cancel=button(editions,say('取消制作','Cancel export'),'cancel-export',()=>encoding?.abort())
    cancel.hidden=true
    const close=()=>encoding?.abort()

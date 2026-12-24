@@ -197,6 +197,12 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
    assert.ok(decoded.visible&&decoded.change>1&&Math.abs(decoded.duration-seconds)<=.25,JSON.stringify(decoded))
    await p.waitForSelector('#workConsent')
    }
+   await tap('[data-edit=preview-3d]')
+   await p.waitForSelector('#lessonRehearsal canvas')
+   await p.selectOption('#lessonRehearsal select','1')
+   await p.waitForFunction(()=>+document.querySelector('#lessonRehearsal input').value>=4)
+   await p.locator('#lessonRehearsal button').last().click()
+   await p.waitForSelector('#creatorPage')
    await recordMovie(8)
    assert.equal(await p.locator('.workShot').count(),2)
    await tap('#workPlay')
