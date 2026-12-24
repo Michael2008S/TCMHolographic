@@ -204,3 +204,15 @@ test('设备切换清空数据和结果，未完成区间不计入实测',()=>{
  assert.notEqual(a.session,b.session);assert.ok(b.draws.every(x=>x===null))
  assert.equal(b.cases.share,'untested')
 })
+
+import {receiverPreview} from '../src/lessonReceiver.js'
+test('按剥离后的字段推算七种接收环境，不发送私人标记',()=>{
+ const d=pack([{key:'reading:t1d0',citation:'t1d0',seconds:5,start:true,note:'hello',uid:'abcdef1234567890abcdef12',pauseAt:0}])
+ for(const v of ['4.28','4.29','4.30','4.31','4.34','unknown','offline']){
+   const [code,shown,personal]=receiverPreview(d,publicCopy(d,{notes:false}),v)
+   assert.equal(code.mode,['4.31','4.34'].includes(v)?'all':'reader')
+   assert.equal(shown.minimum,'4.31');assert.equal(personal.minimum,'4.32')
+   assert.ok(shown.omitted.includes('note')&&code.omitted.includes('author')&&personal.fields.includes('pauseAt'))
+   assert.equal(personal.mode,v==='4.34'?'file':'reader')
+ }
+})

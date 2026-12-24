@@ -2,7 +2,7 @@ import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
 import {ensureShotIds,relocatePause,markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
-import {startOf,delivery,lessonMinimum} from './lessonReceiver.js'
+import {startOf,delivery,lessonMinimum,receiverPreview} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
 import {drawQr} from './localQr.js'
@@ -216,10 +216,35 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    button($('audience'),say('下载私人备份 · 仅供本人','Private backup · personal use'),'private-copy',guarded(()=>{
      downloadText(draft.id+'-private.json',JSON.stringify(privateEdition(validatePack(draft)),null,2))
    }))
+   const audience=document.createElement('details')
+   const heading=document.createElement('summary'),target=document.createElement('select'),report=document.createElement('div')
+   heading.textContent=say('模拟接收 · 逐项核对发送内容','Simulate receipt · Check contents')
+   target.setAttribute('aria-label',heading.textContent)
+   for(const v of ['4.28','4.29','4.30','4.31','4.34','unknown','offline'])
+     target.add(new Option(v==='unknown'?say('未知版本','Unknown'):v==='offline'?say('离线读本','Offline reader'):v==='4.34'?say('当前版','Current')+' '+v:v,v))
+   target.value='unknown';target.onchange=previewRange;audience.ontoggle=previewRange
+   report.id='receiverPreview';report.style.overflowWrap='anywhere'
+   audience.append(heading,target,report);$('audiencePreview').after(audience)
    function previewRange(){
      const shown=attributed()
      $('audiencePreview').textContent=[shown.title,shown.author,shown.license,shown.source,...shown.data.scenes.map((s,i)=>
        [i+1,s.key,s.paraphrase,s.note].filter(Boolean).join(' · '))].join(' ｜ ')
+     if(audience.open){
+       report.replaceChildren()
+       try{
+         const modes={all:say('整课','All shots'),first:say('仅起点画面','Opening frame only'),file:say('可导入','Importable'),reader:say('另送离线读本','Send a separate offline reader')}
+         const labels={author:'署名',note:'说明',paraphrase:'改写',origin:'来路',uid:'私人镜号',pauseAt:'暂停',peer:'对照',key:'镜头',seconds:'时长',citation:'引文',start:'起点',title:'标题',source:'出处',license:'许可',view:'视角',axis:'方向'}
+         const names=list=>list.map(k=>say(labels[k]||k,k)).join(' / ')
+         for(const row of receiverPreview(draft,shown,target.value,activeLanguage())){
+           const p=document.createElement('p')
+           p.textContent=[row.name+' ≥ '+row.minimum,modes[row.mode],names(row.fields),
+             row.omitted.length?say('不含 ','Excluded ')+names(row.omitted):'',
+             row.scenes.map((s,i)=>(i+1)+' '+s.key+(s.start?' ★':'')+' '+s.seconds+'s').join(' → ')].filter(Boolean).join(' · ')
+           report.append(p)
+         }
+         report.append(say('按目录推算。读本仅供阅读，不恢复私人进度。请另行核对实际链接。','Catalogue estimate. Readers cannot restore private progress. Check the live link separately.'))
+       }catch{report.textContent=say('请先补全作品再预览。','Complete the draft first.')}
+     }
      const items=scoped().data.scenes
      const offset=$('workRange').value==='all'?0:startOf(draft.data.scenes)
      $('workRangeInfo').textContent=items.map((s,i)=>(i+1+offset)+' · '+s.key+' ('+s.seconds+'s)').join(' → ')+

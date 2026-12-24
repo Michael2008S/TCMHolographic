@@ -47,3 +47,29 @@ export function delivery(pack,site=publicDestination()){
  const supports=major>a||major===a&&(minor>b||minor===b&&(site.receiver.patch??0)>=c)
  return {hash,start,full:same,url:same?publicAtlas+hash:supports?fallback.url:null,minimum:fallback?.minimum}
 }
+
+import {catalogRequirement} from './packCatalog.js'
+
+// Predict file and code compatibility separately. This never changes the public destination.
+export function receiverPreview(draft,shown,version,lang='zh-CN'){
+ const w=(a,b)=>word(a,b,lang)
+ const raw=validatePack(draft),published=validatePack(shown)
+ const target=/^4\.(28|29|30|31|34)$/.test(version)?version:null
+ const site=target?{receiver:{major:4,minor:Number(target.slice(2))}}:{receiver:null}
+ const link=delivery(raw,site)
+ const decoded=shortInput(link.hash,lang)?.sequence.scenes
+ if(!decoded)throw Error(w('编号无法完整还原','Code could not be restored'))
+ const file=(name,pack,privateFile)=>{
+   const minimum=catalogRequirement(pack).version
+   const readable=target&&target.localeCompare(minimum,'en',{numeric:true})>=0
+   return {name,minimum,mode:readable?'file':'reader',scenes:pack.data.scenes,
+     fields:Object.keys(pack).filter(k=>k!=='data').concat(privateFile?['draft']:[])}
+ }
+ return [
+   {name:w('公开编号','Public code'),minimum:'4.'+lessonMinimum(decoded),
+    mode:link.full?'all':link.url?'first':'reader',scenes:decoded,fields:[]},
+   file(w('署名包','Attributed pack'),published,false),
+   file(w('私人备份 · 仅本人','Private backup · Personal only'),raw,true)
+ ].map(row=>({...row,fields:[...new Set([...row.fields,...row.scenes.flatMap(s=>Object.keys(s))])],
+   omitted:['author','note','paraphrase','origin','uid','pauseAt','peer'].filter(k=>!(row.fields.includes(k)||row.scenes.some(s=>Object.hasOwn(s,k))))}))
+}
