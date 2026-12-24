@@ -2,6 +2,24 @@ import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 
 for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
+ await tap('[data-make-guide]')
+ const request=async q=>{
+   await p.fill('#guideMaker textarea',q)
+   await tap('#guideMaker form button')
+ }
+ await request('用60秒给我讲解手太阴肺经为什么同时提到大指和次指。')
+ await p.locator('#guideMaker section button',{hasText:'右腕'}).click()
+ await p.waitForSelector('#guidePlay')
+ assert.equal(await p.locator('[data-guide-shot]').count(),4)
+ assert.match(await p.textContent('#guideMaker section'),/從腕後直出次指內廉/)
+ assert.match(await p.textContent('#guideMaker section'),/verify_evidence/)
+ assert(await p.evaluate(()=>{const d=document.getElementById('guideMaker');return d.scrollWidth<=d.clientWidth+1}))
+ await request('请在人体模型上精确标出中焦的位置。')
+ assert.match(await p.textContent('#guideMaker section'),/起於中焦/)
+ assert.equal(await p.locator('#guidePlay').count(),0)
+ await request('帮我比较古籍中的手大指和足大指。')
+ assert.equal(await p.locator('[data-guide-shot]').count(),2)
+ await tap('#guideMaker header button')
  await tap('#startAsk')
  await ask('用20秒讲解两个大指')
  assert.match(await p.innerText('#cultureTalk'),/起於大指/)

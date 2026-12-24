@@ -202,12 +202,13 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    }
    const lang=currentLanguage(),copy=displayShot(s,lang)
    line.lang=$('projectTitle').lang=$('projectNote').lang=lang
-   script=copy.cues
+   script=credit?.tour?.rows[i]?.cues||copy.cues
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+copy.title
    $('projectNote').textContent=copy.note
  }
  document.addEventListener('guanluo:language',()=>{
    if(!steps.length||cue<0)return
+   if(credit?.tour)return
    lessonLanguage=undefined
    scriptFor(steps[i])
    narrate()

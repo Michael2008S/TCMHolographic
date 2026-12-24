@@ -1,5 +1,5 @@
 import {guideRequest,parseTask,resolveTask,themes} from './guideTask.js'
-import {displayShot} from './storyboard.js'
+import {runGuide} from './guideRunner.js'
 import {readingLink} from './readings.js'
 import {activeLanguage} from './studyLanguages.js'
 import css from './guideUI.css'
@@ -22,16 +22,20 @@ export function setupGuide({capture,play,pause}){
  const examples=['用一分钟带我看懂肺经为什么分成两条线。','帮我比较古籍中的手大指和足大指。','给小学生制作一段通俗的呼吸过程讲解。','将当前三维画面制作成一段可以分享的科普内容。']
  Object.values(themes).forEach((s,i)=>add(modal.querySelector('nav'),'button',s,()=>{input.value=examples[i];input.focus()}))
  modal.querySelector('header button').onclick=()=>modal.close()
- function render(t){
+ let job
+ modal.addEventListener('close',()=>{if(!modal.open)job?.abort()})
+ async function render(t){
+   job?.abort()
+   const current=job=new AbortController()
    out.replaceChildren()
-   const result=resolveTask(t)
+   const result=t.issue||!t.topic||t.topic==='middle'||t.topic==='wrist'&&!t.side?resolveTask(t):{}
    if(result.issue){if(t.blocked)input.value='';return add(out,'p',result.issue)}
    add(out,'small',['本机规则',t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':t.seconds+' 秒'].join(' · '))
    if(result.choose){
      const side=result.choose==='side'
      add(out,'p',side?'原文未指定左右。想观察哪一侧？':'请选择导览主题。')
      for(const [id,label] of Object.entries(side?{L:'左腕',R:'右腕'}:themes))
-       add(out,'button',label,()=>render({...t,[result.choose]:id}))
+       add(out,'button',label,()=>render({...t,[result.choose]:id,...(id==='frame'&&!t.explicit?{seconds:8}:{})}))
      return
    }
    if(result.textOnly){
@@ -42,20 +46,63 @@ export function setupGuide({capture,play,pause}){
      a.href=readingLink(reading);a.target='_blank';a.rel='noreferrer'
      return
    }
-   if(result.notice)add(out,'p',result.notice)
-   if(result.reading){
-     for(const s of result.steps){
-       add(out,'blockquote',s.quote)
-       add(out,'p',s.ref+' · '+s.note)
-     }
-     return
+   const log=add(out,'details','')
+   const progress=add(log,'summary','制作记录')
+   function report({seq,tool,detail,state,ms}){
+     if(current.signal.aborted)return
+     progress.textContent='制作记录 · '+seq+' 步 · '+tool
+     const row=add(log,'details','')
+     add(row,'summary',(state==='ok'?'✓ ':'! ')+tool+' · '+ms+' ms')
+     add(row,'p',detail)
    }
-   const list=add(out,'ol','')
-   result.steps.forEach(s=>add(list,'li',displayShot(s,t.lang).title+' · '+s.seconds+' s'))
-   add(out,'button',result.notice?'确认画面并播放':'播放导览',()=>{
+   try{
+     const draft=await runGuide(t,{signal:current.signal,report})
+     if(!current.signal.aborted)present(draft)
+   }catch(e){
+     if(!current.signal.aborted){log.open=true;add(out,'p',e.message)}
+   }
+ }
+ function present(draft){
+   const {rows,quiz,notice,task,relations}=draft
+   if(notice)add(out,'p',notice)
+   add(out,'p','镜头与资料已匹配 · 图示、释义及翻译待专业复核')
+   const list=add(out,'div','')
+   for(const [i,r] of rows.entries()){
+     const card=add(list,'details','')
+     card.dataset.guideShot=i
+     add(card,'summary',(i+1)+'　'+r.title+' · '+r.seconds+' s')
+     card.open=task.topic==='digits'
+     const c=r.citationData
+     if(c){
+       add(card,'blockquote',c.quote)
+       const a=add(card,'a','原文 · '+c.ref+' · '+c.edition+' · '+c.revision)
+       a.href=c.url;a.target='_blank';a.rel='noreferrer'
+       add(card,'p','编者解释 · '+c.plain+' · '+c.relation)
+     }
+     if(r.step.kind==='fork')for(const e of relations)add(card,'small',e.id+' · '+e.from+' '+e.relation+' '+e.to+' · '+e.review)
+     if(r.step.kind!=='reading'){
+       add(card,'p',r.origin+' · '+r.cues.map(c=>c[1]).join(' '))
+       for(const proof of r.proof)add(card,'small',proof.type+' · '+proof.label)
+     }
+   }
+   function start(index=0,paused=false){
      modal.close()
-     play(result.steps,t.lang)
-   })
+     play(rows.map(r=>r.step),task.lang,index,paused,draft)
+   }
+   if(task.topic!=='digits')add(out,'button',notice?'确认画面并播放':'播放导览',()=>start()).id='guidePlay'
+   if(quiz){
+     const box=add(out,'details','')
+     add(box,'summary','互动问题 · '+quiz.prompt)
+     const reply=add(box,'p','')
+     quiz.choices.forEach((label,i)=>add(box,'button',label,()=>{
+       const index=rows.findIndex(r=>r.uid===quiz.target)
+       reply.textContent=i===quiz.answer?'回答正确':'再看一下依据'
+       add(reply,'button','回看第 '+(index+1)+' 镜',()=>{
+         if(task.topic!=='digits')return start(index,true)
+         const el=list.children[index];el.open=true;el.scrollIntoView({block:'center'})
+       })
+     }))
+   }
  }
  function submit(){
    render(parseTask(input.value,{...capture(),lang:activeLanguage()}))

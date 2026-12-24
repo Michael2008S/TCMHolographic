@@ -25,7 +25,7 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
  }
  return {topic,lang:/英语|英文/.test(q)?'en':/繁体/.test(q)?'zh-Hant':/简体/.test(q)?'zh-CN':lang,
    side,hash,audience:/小学生|儿童|小朋友/.test(q)?'child':'visitor',
-   seconds:timing.explicit?timing.total:topic==='frame'?8:topic==='digits'||topic==='breath'?30:60}
+   explicit:timing.explicit,seconds:timing.explicit?timing.total:topic==='frame'?8:topic==='digits'||topic==='breath'?30:60}
 }
 export function resolveTask(t){
  if(t.issue)return t

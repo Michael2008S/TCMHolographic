@@ -10,3 +10,8 @@
 #guideMaker blockquote{margin:12px 0;padding-left:12px;border-left:2px solid #e5c083;color:#ffdfab}
 #guideMaker li{padding:4px 0}
 .creatorDoor{flex-wrap:wrap}
+#guideMaker details{padding:9px 0;border-bottom:1px solid #355150}
+#guideMaker details details{margin-left:10px}
+#guideMaker summary{cursor:pointer;color:#d4f4e8}
+#guideMaker small{display:block;margin:5px 0}
+#guideMaker section>button{margin-block:14px}

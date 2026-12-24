@@ -1757,7 +1757,7 @@ const guideMaker=setupGuide({
     const wrist=scene?.anatomy?.plate?.study==='wrist'
     return {hash:scene?describeShare(scene)?.hash:null,side:wrist?scene.anatomy.closeSide:currentPath()?.id==='LU'?currentPath().side:undefined}
   },
-  play:(steps,lang)=>runPlan(steps,false,false,null,lang)
+  play:(steps,lang,index,paused,draft)=>runPlan(steps,false,paused,{author:'观络 · 编者示意',notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index)
 })
 const pocket=setupPocket({guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
