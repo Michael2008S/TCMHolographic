@@ -10,6 +10,14 @@ import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose,phaseStudy} from './motionLesson.js'
 
+// Keep the traditional pairing as a discrete stop. Never interpolate a physical link.
+export function courseAdvance(motion,position,elapsed,delta,speed=1){
+ const ms=Math.min(120,Math.max(0,delta))*speed
+ if(motion)return {position:position+ms/3200,elapsed:0}
+ const next=elapsed+ms
+ return next>=5000?{position:position+1,elapsed:0}:{position,elapsed:next}
+}
+
 // Only camera/side changes inherit the pair. Back restores the exact
 // historical state, including an intentionally absent companion.
 export function wristTransition(current,to,reverse,back=false){
@@ -42,12 +50,13 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
      node.before(slot);slots.push([node,slot])
      $('courseModel').append(node)
    }
-   let peer=motion?undefined:companion,step=-1,position=0,request=0,stamp=null
+   let peer=motion?undefined:companion,step=-1,position=0,request=0,stamp=null,elapsed=0,speed=1
+   const pinned=new Map()
    const control=(id,text)=>'<button id="'+id+'">'+text+'</button>'
    function pause(){
      cancelAnimationFrame(request)
      request=0;stamp=null
-     if(motion)$('coursePlay').textContent=t(position===last?'重播':'连看',position===last?'Replay':'Play')
+     if($('coursePlay'))$('coursePlay').textContent=t(position===last?'重播':'连看',position===last?'Replay':'Play')
    }
    const navigate=()=>finish(true)
    function finish(navigating=false){
@@ -96,10 +105,10 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
        }
        showObservationRows(panel,lesson,s)
      }
-     compareFrames(refs,lesson,steps.indexOf(s),{pause,ready,lens,pose,current:()=>position})
+     compareFrames(refs,lesson,steps.indexOf(s),{pause,ready,lens,pose,current:()=>position,view:()=>camera?.get()})
    }
    function locate(value){
-     if(position!==value)$('courseSaved').textContent=''
+     if(position!==value){$('courseSaved').textContent='';elapsed=0}
      position=Math.max(0,Math.min(last,value))
      const clock=motion?lessonPose(lesson,position):null
      const i=clock?clock.index:position
@@ -133,7 +142,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
        t('复述两句与表里的区别 · 写进作品','Retell the difference · Compose'):t('按本侧和读序编排','Compose with this side and order')
      $('coursePrev').disabled=position===0
      $('courseNext').disabled=position===last
-     if(!request&&motion)$('coursePlay').textContent=position===last?t('重播','Replay'):t('连看','Play')
+     if(!request)$('coursePlay').textContent=position===last?t('重播','Replay'):t('连看','Play')
    }
    function jump(i){pause();locate(i)}
    function follow(action){
@@ -172,7 +181,16 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
      try{
        if(ready()){
          const dt=stamp==null?0:Math.min(120,Math.max(0,now-stamp))
-         if(dt)locate(position+dt/3200)
+         const next=courseAdvance(motion,position,elapsed,dt,speed)
+         elapsed=next.elapsed
+         if(next.position!==position){
+           if(!motion){
+             peer=undefined
+             look=mountCourseLook($('courseLook'),lesson,{pause,jump,refs:$('courseRefs'),compareWrist:follow})
+           }
+           locate(next.position)
+           if(!motion&&pinned.has(viewKey()))camera.restore(pinned.get(viewKey()))
+         }
        }
      }catch{
        pause()
@@ -190,7 +208,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
    <blockquote id="courseQuote" lang="zh-Hant" hidden></blockquote>
    <p id="courseText"></p><details id="courseLook"></details>${motion?'<details id="phaseStudy"></details>':''}<details id="askWrist" hidden></details><p id="courseLimit"></p><div id="courseActions">${control('courseKeep',t('保存本幅','Save place'))}${control('coursePin',t('另存到多处收藏','Pin separately'))}</div>
    <small id="courseSaved" role="status"></small><details id="shareWrist" hidden></details><details id="courseRefs"></details></section>
-   <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${control('courseFit',t('重新定位','Refocus'))}</div>
+   <div class="courseControls"><div class="courseLine"><b id="courseTime"></b><span id="courseTransition"></span>${motion?'':control('coursePlay',t('连看','Play'))}${control('courseFit',t('重新定位','Refocus'))}</div>
    ${motion?'<div class="courseLine">'+control('coursePlay',t('连看','Play'))+'<input type="range" id="courseSlider" aria-label="'+t('阶段进度','Lesson progress')+'" min="0" max="'+last*1000+'" value="0" step="1"></div>':''}
    <div class="courseLine">${control('coursePrev',t('上一步','Prev'))}
    <select id="courseSelect" aria-label="${t('直接定位','Jump to a step')}"></select>${control('courseNext',t('下一步','Next'))}</div>
@@ -286,8 +304,29 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
      }catch{status.textContent=t('保存失败。请检查书签版本与本机空间。','Save failed. Check bookmark compatibility and storage.')}
      finally{keep.disabled=false}
    }
-   if(motion){
-     $('courseSlider').oninput=e=>jump(+e.target.value/1000)
+   function viewKey(){return motion?lesson.id:lesson.side+'-'+step}
+   {
+     const tools=$('courseActions')
+     const action=(label,fn)=>{
+       const b=document.createElement('button')
+       b.textContent=label;b.onclick=()=>{pause();fn(b)};tools.append(b)
+     }
+     action(t('慢看 × 0.5','Slow × 0.5'),b=>{
+       speed=speed===1?.5:1
+       b.textContent=speed===1?t('慢看 × 0.5','Slow × 0.5'):t('恢复原速','Normal speed')
+     })
+     action(t('记住机位','Keep angle'),()=>{
+       if(!ready()){$('courseSaved').textContent=t('请等待画面就绪','Wait for the model');return}
+       pinned.set(viewKey(),camera.get())
+       $('courseSaved').textContent=t('机位仅在本次课堂保留','Angle kept for this session')
+     })
+     action(t('回到机位','Restore angle'),()=>{
+       const v=pinned.get(viewKey())
+       if(v)camera.restore(v)
+       else $('courseSaved').textContent=t('请先在此处记住机位','Keep a view here first')
+     })
+     room.addEventListener('pointerdown',event=>{if(request&&!event.target.closest('#coursePlay'))pause()})
+     if(motion)$('courseSlider').oninput=e=>jump(+e.target.value/1000)
      $('coursePlay').onclick=()=>{
        if(request)return pause()
        if(position===last)locate(0)

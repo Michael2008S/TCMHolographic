@@ -14,7 +14,7 @@ export function framePair(lesson,at){
    ...rows.map(r=>r.id+' · '+r.label+' · '+r.detail),
    w('课堂画面供检查遮挡，固定视线编号是另列资料，不能从截图推断接触、深度或临床结论。专业意见待填。','Inspect occlusion only. Ray IDs refer to separate observations. No inference of depth, contact or clinical conclusions. Professional review pending.')]}
 }
-export function compareFrames(panel,lesson,index,{pause,ready,lens,pose,current}){
+export function compareFrames(panel,lesson,index,{pause,ready,lens,pose,current,view:camera}){
  const pair=framePair(lesson,index)
  if(!pair)return
  const w=(a,b)=>word(a,b,lesson.lang)
@@ -42,7 +42,11 @@ export function compareFrames(panel,lesson,index,{pause,ready,lens,pose,current}
      }
      const file=document.createElement('article')
      file.append(canvas)
-     for(const text of pair.details){
+     for(const text of [...pair.details,
+       w('构建','Build')+' · '+document.querySelector('meta[name=guanluo-build]')?.content,
+       w('原进度','Original position')+' · '+saved,
+       w('拍摄机位','Camera')+' · '+JSON.stringify(camera?.()),
+       w('遮挡、可见标志、复核意见 · 待填','Occlusion, landmarks, review · pending')]){
        const p=document.createElement('p')
        p.textContent=text;file.append(p)
      }

@@ -46,6 +46,10 @@ for(const [phone,lang] of [[true,'zh-CN'],[false,'en'],[true,'zh-Hant']])await p
  if(phone){await tap('#firstWrist summary');await tap('#learnWrist')}
  else await tap('[data-bridge=R]')
  await enter()
+ await tap('#coursePlay')
+ await wait(250)
+ await tap('#coursePlay')
+ assert.equal(await p.inputValue('#courseSelect'),'0')
  assert.equal(await p.innerText('#courseTitle'),lesson.title)
  assert.equal(await p.innerText('#courseLimit'),lesson.limit)
  for(const [i,s] of lesson.steps.entries()){

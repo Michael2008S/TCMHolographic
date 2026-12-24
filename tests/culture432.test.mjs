@@ -165,3 +165,13 @@ test('作品可选复述与改写，私人备份含来路与暂停，读本提�
  assert.match(storySheet(file,'en',true),/href="#shot-2"[^>]*>Read from author start/)
  assert.deepEqual(planRestore({rows:[],draft:null,decks:[]},privateEdition(p)).next.draft,p)
 })
+
+import {courseAdvance} from '../src/courseRoom.js'
+test('腕部只走整数站，慢速和停顿不跨站，心肺保留连续插值',()=>{
+ let state={position:0,elapsed:0}
+ for(let i=0;i<99;i++)state=courseAdvance(false,state.position,state.elapsed,100,.5)
+ assert.equal(state.position,0)
+ assert.deepEqual(courseAdvance(false,0,state.elapsed,100,.5),{position:1,elapsed:0})
+ assert.equal(courseAdvance(true,1,0,100,.5).position,1+50/3200)
+ assert.equal(courseAdvance(false,2,0,60000).elapsed,120)
+})
