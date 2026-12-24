@@ -152,6 +152,7 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  if(!phone){
    await tap('[data-edit=spring-example]')
    await tap('[data-edit=season-story]')
+   const recordMovie=async seconds=>{
    for(const el of await p.locator('.workShot .makerTools select:first-of-type').all())await el.selectOption('4')
    await tap('#workConsent')
    const pending=p.waitForEvent('download',{timeout:45000})
@@ -179,21 +180,23 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
        const seek=async t=>{const done=wait('seeked');el.currentTime=t;await done}
        if(!Number.isFinite(el.duration))await seek(1e5)
        const frames=[]
-       for(const t of [.08,3.6,4.4,el.duration-.12]){
+       for(const t of [.08,3.6,4.4,...(el.duration>15?[7.8,8.2,11.8,12.2,15.8,16.2]:[]),el.duration-.12]){
          await seek(t)
          ctx.drawImage(el,0,0,72,108)
          frames.push(Array.from(ctx.getImageData(0,0,72,108).data).filter((_,i)=>i%4===0))
        }
        const diff=(a,b)=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length
-       return {duration:el.duration,size:[el.videoWidth,el.videoHeight],change:diff(frames[1],frames[2]),
+       return {duration:el.duration,size:[el.videoWidth,el.videoHeight],change:Math.min(...frames.flatMap((f,i)=>i%2&&i+1<frames.length?[diff(f,frames[i+1])]:[])),
          visible:frames.every(f=>Math.max(...f.slice(0,5184))-Math.min(...f.slice(0,5184))>20&&Math.min(...f.slice(5184))<200)}
      }finally{URL.revokeObjectURL(url)}
    },bytes.toString('base64'))
-   console.log('双镜解码',decoded)
-   await writeFile('.work/next/'+video.suggestedFilename().replace(/^.*-3d\./,'lesson-3d.'),bytes)
+   console.log('短课解码',decoded)
+   await writeFile('.work/next/'+video.suggestedFilename().replace(/^.*-3d\./,'lesson-'+seconds+'-3d.'),bytes)
    assert.deepEqual(decoded.size,[720,1080])
-   assert.ok(decoded.visible&&decoded.change>1&&Math.abs(decoded.duration-8)<=.25,JSON.stringify(decoded))
+   assert.ok(decoded.visible&&decoded.change>1&&Math.abs(decoded.duration-seconds)<=.25,JSON.stringify(decoded))
    await p.waitForSelector('#workConsent')
+   }
+   await recordMovie(8)
    assert.equal(await p.locator('.workShot').count(),2)
    await tap('#workPlay')
    await tap('#projectNext')
@@ -206,6 +209,22 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
    await creator()
    await tap('[data-edit=clear-pause]')
    assert.equal(await p.locator('[data-edit=resume-pause]').count(),0)
+   await p.fill('#workPrompt','用30秒讲解两个大指')
+   await tap('#workGenerate')
+   await tap('[data-edit=season-story]')
+   for(const key of ['fork:LU.hands:R','relation:G31','frame:cage.9.inhale']){
+     await p.selectOption('#workSelect',key)
+     await tap('#workAdd')
+   }
+   await tap('[data-order="1"] [data-edit=down]')
+   await tap('[data-order="2"] [data-edit=down]')
+   await tap('[data-order="3"] [data-edit=down]')
+   await p.fill('[data-order="4"] input','我的复述')
+   await tap('#audience > summary')
+   await tap('#audience details > summary')
+   await p.selectOption('#audience details select','4.31')
+   assert.match(await p.innerText('#receiverPreview'),/整课/)
+   await recordMovie(20)
  }
  await tap('#goExtensions')
  p.once('dialog',d=>d.accept())

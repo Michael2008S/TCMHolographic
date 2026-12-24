@@ -216,3 +216,12 @@ test('按剥离后的字段推算七种接收环境，不发送私人标记',()=
    assert.equal(personal.mode,v==='4.34'?'file':'reader')
  }
 })
+
+import {currentRow as atTime} from '../src/lessonEdition.js'
+test('混合录像在整秒切镜，读句、右腕、关系、阶段、复述保持原序',()=>{
+ const rows=[{key:'reading:t1d0',citation:'t1d0'},{key:'fork:LU.hands:R'},{key:'relation:G31'},{key:'frame:cage.9.inhale'},{key:'reading:t1d2',citation:'t1d2',note:'复述'}]
+ const movie=lessonEdition(pack(rows.map(s=>({...s,seconds:4}))),'zh-CN')
+ assert.equal(movie.seconds,20)
+ for(let i=0;i<5;i++)assert.equal(atTime(movie,i/5).key,rows[i].key)
+ assert.equal(atTime(movie,1).note,'复述')
+})

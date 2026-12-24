@@ -770,11 +770,10 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    send.querySelector('summary').onclick=()=>{if(!send.open)prepareSend()}
    send.ontoggle=()=>{if(send.open&&!send.querySelector('textarea').value)prepareSend()}
    const editions=$('editionActions')
-   button(editions,say('录制三维短课','Record 3D lesson'),'record-3d',guarded(async()=>{
+   button(editions,say('录制原文与三维短课','Record text and 3D lesson'),'record-3d',guarded(async()=>{
      if(encoding)return
      if(!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
      const copy=validatePack(scoped()),lang=$('workLanguage').value
-     if(copy.data.scenes.some(s=>s.key.startsWith('reading:')))throw Error(say('含文字镜头，请选择图文视频或读本。','Use a text video or reader for text shots.'))
      $('dialog').close()
      let result=say('三维作品已保存','3D recording saved')
      try{await lessonMovie(copy,lang,projection())}

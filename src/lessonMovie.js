@@ -33,18 +33,31 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
  const canvas=document.createElement('canvas')
  canvas.width=720;canvas.height=1080
  const ctx=canvas.getContext('2d')
- let view,index=-1,count=0
+ const models=steps.filter(s=>s.kind!=='reading')
+ let view,index=-1,count=0,model=-1
+ const reading=()=>steps[index]?.kind==='reading'
  const check=()=>{
    signal.throwIfAborted()
-   if(document.hidden||!player.paused||player.current!==steps[index])throw Error(w('画面已切换，请重新制作。','View changed. Restart recording.'))
+   if(document.hidden||model>=0&&(!player.paused||player.current!==models[model]))throw Error(w('画面已切换，请重新制作。','View changed. Restart recording.'))
  }
  const render=t=>{
    check()
-   player.preview(t)
-   visual.render(performance.now(),true)
    const row=edition.rows[index]
-   ctx.fillStyle=view.useInk?'#faf6eb':'#10363b';ctx.fillRect(0,0,720,1080)
-   ctx.save();ctx.translate(0,720);ctx.scale(1,-1);ctx.drawImage(view.frame(),0,0);ctx.restore()
+   if(reading()){
+     ctx.fillStyle='#123d39';ctx.fillRect(0,0,720,720)
+     ctx.fillStyle='#eccc99';ctx.font='26px system-ui'
+     ctx.fillText(edition.title,34,74,650)
+     ctx.fillRect(34,109,74,3)
+     ctx.fillText(row.ref,34,650,650)
+     ctx.font='40px serif';ctx.fillStyle='#fff8e9'
+     const passage=captionPage(['「'+row.quote+'」'],s=>ctx.measureText(s).width,t,8)
+     passage.lines.forEach((line,i)=>ctx.fillText(line,26,180+i*56,668))
+   }else{
+     player.preview(t)
+     visual.render(performance.now(),true)
+     ctx.fillStyle=view.useInk?'#faf6eb':'#10363b';ctx.fillRect(0,0,720,1080)
+     ctx.save();ctx.translate(0,720);ctx.scale(1,-1);ctx.drawImage(view.frame(),0,0);ctx.restore()
+   }
    ctx.fillStyle='#faf6eb';ctx.fillRect(0,720,720,360)
    ctx.font='22px system-ui'
    const page=captionPage([row.title,
@@ -63,8 +76,10 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
    view?.dispose();view=null
    index++;count=0
    status.textContent=w('准备镜头 ','Preparing shot ')+(index+1)
-   if(!index)play(steps,false,true,null,lang)
-   else player.jump(index)
+   if(reading())return render(0)
+   model++
+   if(!model)play(models,false,true,null,lang)
+   else player.jump(model)
    const deadline=performance.now()+9000
    do{
      await new Promise(resolve=>setTimeout(resolve,40))
@@ -92,6 +107,7 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }finally{
    controller.abort();view?.dispose();modal.close();modal.remove()
-   player.stop();canvas.width=canvas.height=1
+   if(model>=0)player.stop()
+   canvas.width=canvas.height=1
  }
 }

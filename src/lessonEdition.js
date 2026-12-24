@@ -33,7 +33,7 @@ export function lessonEdition(pack,lang){
  return {lang,title:pack.title,by:pack.author+' · '+pack.license,rows,seconds}
 }
 export function currentRow(edition,t){
- return edition.rows.find(r=>r.end>t*edition.seconds)||edition.rows.at(-1)
+ return edition.rows.find(r=>r.end-t*edition.seconds>1e-9)||edition.rows.at(-1)
 }
 
 function cardFor(edition,movie){
