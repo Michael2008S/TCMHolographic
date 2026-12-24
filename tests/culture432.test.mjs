@@ -82,3 +82,12 @@ test('逐镜核对补充模型署名与待审标识',()=>{
  }
  assert.equal(count,279)
 })
+
+import {captionPage} from '../src/lessonMovie.js'
+test('长字幕逐页完整保留，终点能读到最后一个字',()=>{
+ const text='长句📖'.repeat(120),page=t=>captionPage([text],s=>Array.from(s).length*22,t)
+ const n=page(0).total
+ assert.ok(n>1)
+ assert.equal(Array.from({length:n},(_,i)=>page((i+.5)/n).lines.join('')).join(''),text)
+ assert.equal(page(1).index,n-1)
+})

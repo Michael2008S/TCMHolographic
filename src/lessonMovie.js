@@ -5,6 +5,21 @@ import {word} from './timeWords.js'
 
 export const phaseAt=(row,time)=>Math.max(0,Math.min(1,(time-row.start)/(row.end-row.start)))
 
+export function captionPage(lines,measure,t,limit=7){
+ const wrapped=[]
+ for(const text of lines.filter(Boolean)){
+   let line=''
+   for(const char of text){
+     if(line&&measure(line+char)>668){wrapped.push(line);line=''}
+     line+=char
+   }
+   wrapped.push(line)
+ }
+ const total=Math.max(1,Math.ceil(wrapped.length/limit))
+ const index=Math.min(total-1,Math.floor(t*total))
+ return {lines:wrapped.slice(index*limit,(index+1)*limit),index,total}
+}
+
 // Use the projector's fixed camera and a separate WebGL render target.
 // Loading the next shot is excluded from the recording clock.
 export async function lessonMovie(pack,lang,{play,player,visual}){
@@ -30,15 +45,17 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
    ctx.fillStyle=view.useInk?'#faf6eb':'#10363b';ctx.fillRect(0,0,720,1080)
    ctx.save();ctx.translate(0,720);ctx.scale(1,-1);ctx.drawImage(view.frame(),0,0);ctx.restore()
    ctx.fillStyle='#faf6eb';ctx.fillRect(0,720,720,360)
-   const lines=[(index+1)+' / '+steps.length+'   '+row.key+'   '+row.title,
-     row.quote?'「'+row.quote+'」':row.title,row.ref,[row.relation,row.pending].filter(Boolean).join(' · '),
+   ctx.font='22px system-ui'
+   const page=captionPage([row.title,
+     row.quote?'「'+row.quote+'」':'',row.ref,row.relation,
      (row.adapted?w('作者白话','Author reading'):w('导读','Reading'))+' · '+row.plain,
-     row.note?w('补充','Note')+' · '+row.note:'',edition.by+' · '+row.credits[0],...row.credits.slice(1)]
-   lines.forEach((line,i)=>{
-     ctx.fillStyle=i===2?'#914126':'#163d39'
-     ctx.font=i===1?'bold 29px serif':'21px system-ui'
-     ctx.fillText(line,26,759+i*43,668)
-   })
+     row.note?w('补充','Note')+' · '+row.note:''],text=>ctx.measureText(text).width,t)
+   ctx.fillStyle='#914126'
+   ctx.fillText((index+1)+' / '+steps.length+' · '+row.key+' · '+row.pending+'  '+(page.index+1)+'/'+page.total,26,749,668)
+   ctx.fillStyle='#163d39'
+   page.lines.forEach((line,i)=>ctx.fillText(line,26,785+i*32))
+   ctx.font='17px system-ui'
+   ;[edition.by,...row.credits].forEach((credit,i)=>ctx.fillText(credit,26,1010+i*27,668))
    count++
  }
  const advance=async()=>{

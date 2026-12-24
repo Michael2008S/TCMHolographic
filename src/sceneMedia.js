@@ -37,6 +37,12 @@ export async function record(card,signal,progress,seconds){
        if(reason)reject(reason)
      }
      const stop=()=>finish(cancel())
+     const track=stream.getVideoTracks()[0]
+     // Canvas recording is asynchronous. Submit a final frame before pausing or stopping.
+     const flush=async()=>{
+       track.requestFrame?.()
+       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+     }
      const draw=async now=>{
        if(done)return
        if(signal.aborted||document.hidden)return stop()
@@ -46,12 +52,15 @@ export async function record(card,signal,progress,seconds){
          try{
            if(card.transition?.(t)){
              const before=performance.now()
+             await flush()
+             if(done)return
              recorder.pause()
              await card.advance()
              if(done)return
              if(signal.aborted||document.hidden)return stop()
-             start+=performance.now()-before
              recorder.resume()
+             start+=performance.now()-before
+             track.requestFrame?.()
            }
            card.paint(t,true)
            progress(t)
@@ -60,6 +69,7 @@ export async function record(card,signal,progress,seconds){
        }
        if(t>=1){
          if(count<6)return finish(Error('当前设备生成的帧数太少，请改用海报。'))
+         await flush()
          return finish()
        }
        frame=requestAnimationFrame(draw)
@@ -77,8 +87,9 @@ export async function record(card,signal,progress,seconds){
        finish(problem)
        reject(problem)
      },Math.max(30000,(seconds+10+(card.transition?60:0))*1000))
+     recorder.onstart=()=>{if(!done)frame=requestAnimationFrame(draw)}
      recorder.start()
-     frame=requestAnimationFrame(draw)
+     track.requestFrame?.()
    })
  }finally{
    clearTimeout(timeout)

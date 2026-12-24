@@ -148,7 +148,39 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
    await tap('[data-edit=record-3d]')
    const video=await pending
    assert.match(video.suggestedFilename(),/-3d\.(webm|mp4)$/)
-   assert.ok((await readFile(await video.path())).length>5000)
+   const bytes=await readFile(await video.path())
+   assert.ok(bytes.length>5000)
+   const decoded=await p.evaluate(async data=>{
+     const el=document.createElement('video')
+     el.muted=true
+     const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))]))
+     const canvas=document.createElement('canvas')
+     canvas.width=72;canvas.height=108
+     const ctx=canvas.getContext('2d',{willReadFrequently:true})
+     const wait=event=>new Promise((resolve,reject)=>{
+       const timer=setTimeout(()=>reject(Error(event+' timeout')),8000)
+       el.addEventListener(event,()=>{clearTimeout(timer);resolve()},{once:true})
+       el.onerror=()=>reject(Error('video decode'))
+     })
+     try{
+       const loaded=wait('loadeddata')
+       el.src=url
+       await loaded
+       const seek=async t=>{const done=wait('seeked');el.currentTime=t;await done}
+       if(!Number.isFinite(el.duration))await seek(1e5)
+       const frames=[]
+       for(const t of [.08,3.6,4.4,el.duration-.12]){
+         await seek(t)
+         ctx.drawImage(el,0,0,72,108)
+         frames.push(Array.from(ctx.getImageData(0,0,72,108).data).filter((_,i)=>i%4===0))
+       }
+       const diff=(a,b)=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length
+       return {duration:el.duration,size:[el.videoWidth,el.videoHeight],change:diff(frames[1],frames[2]),
+         visible:frames.every(f=>Math.max(...f.slice(0,5184))-Math.min(...f.slice(0,5184))>20&&Math.min(...f.slice(5184))<200)}
+     }finally{URL.revokeObjectURL(url)}
+   },bytes.toString('base64'))
+   assert.deepEqual(decoded.size,[720,1080])
+   assert.ok(decoded.visible&&decoded.change>1&&Math.abs(decoded.duration-8)<=.25,JSON.stringify(decoded))
    await p.waitForSelector('#workConsent')
    assert.equal(await p.locator('.workShot').count(),2)
    await tap('#workPlay')
