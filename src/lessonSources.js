@@ -1,7 +1,7 @@
 import {textEdition} from './readingEdition.js'
 import {versePair} from './verseCatalog.js'
 import {readingLink} from './readings.js'
-import {seasonReading,seasonSource} from './seasonCulture.js'
+import {seasonReading,seasonSource,termWords} from './seasonCulture.js'
 
 import {inquiry} from './cultureLinks.js'
 const pairs=new Map(),catalogues=new Map()
@@ -29,7 +29,8 @@ export function citationRepairs(pack,lang){
    return to&&to!==from?[{index,from,to}]:[]
  })
 }
-import {hourWords} from './timeWords.js'
+import {circadian} from './circadian.js'
+import {hourWords,hourSource,scienceWords} from './timeWords.js'
 import {hours,hourReading} from './hours.js'
 import {word} from './timeWords.js'
 
@@ -75,4 +76,32 @@ export function citationFor(scene,lang){
  const row=lessonSources(lang).find(r=>r.id===scene.citation)
  if(!row)throw Error('引用已失效')
  return {...row,relation:citationRelation(scene,lang),adapted:!!scene.paraphrase,plain:scene.paraphrase||row.plain}
+}
+
+export function timeEvidence(scene,lang){
+ const w=(cn,en)=>word(cn,en,lang)
+ const term=/^topic:term\.(\d+)\.\d+$/.exec(scene.key)
+ if(term&&Number(term[1])<24){
+   const row=termWords(+term[1],lang)
+   return [{label:w('编者观察','Editorial observation'),text:row.prompt}]
+ }
+ const m=/^h(\d+)$/.exec(scene.citation)
+ if(!m||!hours[+m[1]])return []
+ const i=+m[1],s=scienceWords(circadian[i],i,lang)
+ return [
+   {label:w('传统时辰配属资料','Traditional period source'),text:hourWords(hours[i],lang).label,url:hourSource},
+   {label:w('独立阅读 · 昼夜节律，与时辰配属无对应关系。','Independent circadian reading. No equivalence with the traditional period. ')+s.title,text:s.text,url:s.source.url,source:s.source.name}
+ ]
+}
+export function appendTimeEvidence(host,scene,lang){
+ for(const {label,text,url,source} of timeEvidence(scene,lang)){
+   const p=document.createElement('p')
+   p.textContent=label+' · '+text+' '
+   if(url){
+     const a=document.createElement('a')
+     a.href=url;a.textContent=(source||label)+' ↗';a.target='_blank';a.rel='noreferrer'
+     p.append(a)
+   }
+   host.append(p)
+ }
 }

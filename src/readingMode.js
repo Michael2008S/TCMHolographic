@@ -1,6 +1,6 @@
 import {shortInput,startOf} from './lessonReceiver.js'
 import {displayShot} from './storyboard.js'
-import {citationFor} from './lessonSources.js'
+import {citationFor,appendTimeEvidence} from './lessonSources.js'
 import {readPublicInput} from './deckLink.js'
 import {pairIds} from './verseCatalog.js'
 import {keysForPair,readPlaces} from './versePlaces.js'
@@ -129,6 +129,7 @@ export function setupReadingMode(pause,current=()=>null,resume){
          const link=add('a',r.ref)
          link.href=r.url;link.target='_blank';link.rel='noreferrer'
        }
+       appendTimeEvidence(summary,s,timeLang())
        add('p',cues.map(c=>c[1]).join(' '))
      }
      summary.scrollTop=focus.getBoundingClientRect().top-summary.getBoundingClientRect().top

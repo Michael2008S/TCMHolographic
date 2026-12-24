@@ -9,7 +9,7 @@ import {drawQr} from './localQr.js'
 import {lessonMovie} from './lessonMovie.js'
 import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
-import {lessonSources,citationFor,citationRepairs} from './lessonSources.js'
+import {lessonSources,citationFor,citationRepairs,appendTimeEvidence} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext} from './localLesson.js'
@@ -408,6 +408,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          const p=document.createElement('p')
          p.textContent=(i+1)+' · '+row.quote+' · '+row.ref
          $('workSequenceShots').append(p)
+         appendTimeEvidence($('workSequenceShots'),s,sequenceLanguage)
        }
      }
      box.querySelector('small').textContent=tr('新建后可以撤销。已保存的草稿保持不变。','You can undo this. Your saved draft stays unchanged.')

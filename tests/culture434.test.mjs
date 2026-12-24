@@ -63,3 +63,28 @@ test('三步对读突出配对记录，逐镜送审保留主出处，读本保�
    assert.ok(lessonEdition(p,lang).rows[0].ref.includes(row.ref))
  }
 })
+
+import {cultureTalk,hourStory,seasonStory,textStory} from '../src/cultureTalk.js'
+import {hours} from '../src/hours.js'
+import {terms} from '../src/solarTerms.js'
+import {hourSource} from '../src/timeWords.js'
+import {shortInput,delivery} from '../src/lessonReceiver.js'
+import {timeEvidence} from '../src/lessonSources.js'
+test('396 套时辰对读的传统和现代栏独立，节气观察任务随编号还原',()=>{
+ for(const lang of langs)for(const list of [hours,terms])for(const a of list)for(const b of list){
+   if(a===b)continue
+   const q=cultureTalk('用30秒讲解'+(a.label||a.name)+'与'+(b.label||b.name)+'的区别',lang)
+   const p=pack((hourStory(q)||seasonStory(q)).scenes)
+   const scenes=shortInput(delivery(p).hash,lang).sequence.scenes
+   const html=storySheet(pack(scenes),lang,true)
+   for(const [i,s] of scenes.entries()){
+     const rows=timeEvidence(s,lang)
+     assert.ok(html.includes(q.steps[i].quote))
+     if(list===hours){
+       assert.equal(rows[0].url,hourSource)
+       assert.equal(rows[1].text,q.steps[i].science.text)
+       for(const r of rows)assert.ok(html.includes(r.url)&&html.includes(r.text))
+     }else assert.ok(rows[0].text&&html.includes(rows[0].text))
+   }
+ }
+})
