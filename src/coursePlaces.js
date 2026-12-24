@@ -6,14 +6,20 @@ import {bridgeLesson} from './bridgeLesson.js'
 import {withLibraryLock} from './learning.js'
 
 export const courseKey='guanluo.library.v1.coursePlaces'
+import {validView} from './viewState.js'
+import {studyZoom} from './detailAtlas.js'
 const fields=['v','id','side','reverse','step','tick','refs','anchor']
 const invalid=()=>{throw Error('试读书签格式或课程版本不兼容')}
 const slot=p=>[p.id,p.side,p.reverse].join('/')
 const wrist='wrist-bridge'
 const anchor=s=>s.phase?s.scene.id+'.'+s.scene.focus+'.'+s.phase.id:s.reviews[0][1]
 
-// The thousandths match the slider. No question, camera or translated prose
-// is persisted. Rebuild from the current local catalogue on every open.
+// Only v3 opts in to bounded local camera and layer data. Never store questions.
+export function withCourseView(place,camera,solo){
+ const v={...place,v:3,camera,solo}
+ reopenCourse(v)
+ return structuredClone(v)
+}
 export function coursePlace(lesson,position,refs,companion){
  const ticks=Math.round(position*1000),step=Math.floor(ticks/1000)
  if(!Number.isFinite(position)||position<0||position>lesson.steps.length-1||
@@ -26,7 +32,16 @@ export function coursePlace(lesson,position,refs,companion){
  return {...base,v:2,companion,peer:anchor(lesson.steps[companion])}
 }
 export function reopenCourse(p,lang=timeLang()){
- const keys=p?.v===2?[...fields,'companion','peer']:fields
+ const custom=p?.v===3
+ const pair=p?.v===2||custom&&Object.hasOwn(p,'companion')
+ const keys=pair?[...fields,'companion','peer']:fields
+ if(custom){
+   const {camera,solo,...base}=p
+   if(!validView(camera,p.id===wrist?13:studyZoom)||Object.keys(camera).length!==3||
+      !['eye','target'].every(k=>Array.from(camera[k]).every(Number.isFinite))||
+      (p.id===wrist?solo!==null:typeof solo!=='boolean'))invalid()
+   return {...reopenCourse({...base,v:pair?2:1},lang),camera:structuredClone(camera),solo}
+ }
  if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==keys.length||!keys.every(k=>Object.hasOwn(p,k))||
     ![1,2].includes(p.v)||typeof p.refs!=='boolean'||typeof p.reverse!=='boolean'||!Number.isSafeInteger(p.step)||p.step<0||
     !Number.isInteger(p.tick)||p.tick<0||p.tick>999)invalid()
@@ -51,11 +66,12 @@ export function checkedCourses(value){
  if(!Array.isArray(value)||value.length>motionKeys.length+4)invalid()
  const used=new Set()
  return Array.from(value,p=>{
-   const {lesson,position,refs,companion}=reopenCourse(p)
+   const {lesson,position,refs,companion,camera,solo}=reopenCourse(p)
    const key=slot(p)
    if(used.has(key))invalid()
    used.add(key)
-   return coursePlace(lesson,position,refs,companion)
+   const place=coursePlace(lesson,position,refs,companion)
+   return camera?withCourseView(place,camera,solo):place
  })
 }
 export function readCourses(store){
@@ -77,6 +93,7 @@ export function courseLabel(p,lang=timeLang()){
  const label=p.side?(p.side==='R'?w('右侧','Right'):w('左侧','Left'))+' · '+
    (p.reverse?w('反读','Reverse'):w('正读','Forward')):lesson.steps[p.step].part
  const parts=[label,(p.step+1)+' / '+lesson.steps.length,lesson.steps[p.step].label]
+ if(p.v===3)parts.push(w('含私人机位','Private camera'))
  if(p.tick)parts.push('→ '+lesson.steps[p.step+1].label+' '+(p.tick/10)+'%')
  else if(p.companion!=null)parts.push(w('对照第 '+(p.companion+1)+' 幅','Compare step '+(p.companion+1)))
  else if(lesson.kind==='motion')parts.push(w('默认对照','Default comparison'))

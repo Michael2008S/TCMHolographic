@@ -235,3 +235,19 @@ test('同名私人稿的暂停和内容差异可在写入前查看',()=>{
  assert.deepEqual(row.diff,[['1.note',undefined,'复述'],['1.pauseAt',0,123]])
  assert.equal(before.draft.data.scenes[0].pauseAt,0)
 })
+
+import {coursePlace,withCourseView,reopenCourse,checkedCourses} from '../src/coursePlaces.js'
+import {motionLesson} from '../src/motionLesson.js'
+test('可选书签保留有界机位和单看状态，旧格式与分享数据不扩展',()=>{
+ const view={eye:[0,3,0],target:[0,0,0],zoom:5}
+ for(const [lesson,solo] of [[motionLesson('cardiac'),true],[bridgeLesson('L'),null]]){
+   const place=coursePlace(lesson,0,true)
+   const data=withCourseView(place,view,solo)
+   assert.equal(place.v,1)
+   assert.deepEqual(checkedCourses([data]),[data])
+   assert.deepEqual(reopenCourse(data).camera,view)
+   assert.throws(()=>withCourseView(place,{...view,private:'text'},solo))
+   assert.throws(()=>withCourseView(place,{...view,zoom:1e6},solo))
+   assert.throws(()=>withCourseView(place,view,'yes'))
+ }
+})

@@ -6,7 +6,7 @@ import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
-import {coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
+import {withCourseView,coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose,phaseStudy} from './motionLesson.js'
 
@@ -32,7 +32,7 @@ export function wristTransition(current,to,reverse,back=false){
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({trackFork,compose,capture,restore,display,pose,reset,ready,layers,camera,lens}){
  let session
- function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
+ function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion,camera:savedCamera,solo:savedSolo}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
       lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
@@ -243,8 +243,8 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    $('courseNext').onclick=()=>direct(Math.floor(position)+1)
    $('courseFit').onclick=()=>{pause();reset(steps[step]);if(isFork(steps[step])&&trackFork){elapsed=0;drawFork(steps[step].scene.t)}}
    $('courseExit').onclick=()=>finish()
+   let solo=motion?!!steps[0].scene.solo:null
    if(motion){
-     let solo=steps[0].scene.solo
      const tools=document.createElement('div')
      $('phaseStudy').after(tools)
      const toggle=document.createElement('button')
@@ -296,6 +296,16 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      }
    }
    const keep=$('courseKeep'),status=$('courseSaved'),references=$('courseRefs')
+   const opt=document.createElement('label'),remember=document.createElement('input')
+   remember.id='courseRememberView';remember.type='checkbox';remember.checked=!!savedCamera
+   opt.append(remember,t('书签附机位与单看状态 · 私人备份需 4.34+','Include angle and isolation · Private bookmarks need 4.34+'))
+   $('courseActions').after(opt)
+   function placeAt(at,open){
+     const base=coursePlace(lesson,at,open,look.companion)
+     if(!remember.checked)return base
+     if(!ready())throw Error('Model pending')
+     return withCourseView(base,camera.get(),solo)
+   }
    let confirmed=null
    function showSaveState(){
      if(confirmed?.at!==position)return
@@ -307,7 +317,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    $('coursePin').onclick=async()=>{
      pause();confirmed=null
      try{
-       await pinPosition(localStorage,coursePlace(lesson,position,references.open,look.companion))
+       await pinPosition(localStorage,placeAt(position,references.open))
        status.textContent=t('已加入多处收藏，首页优先续读此处。','Pinned. Resume here from Home.')
      }catch{status.textContent=t('无法收藏，请检查空间或 100 处上限。','Check storage or the 100-position limit.')}
    }
@@ -319,7 +329,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      keep.disabled=true
      status.textContent=t('正在保存…','Saving…')
      try{
-       await keepCourse(localStorage,coursePlace(lesson,at,open,look.companion))
+       await keepCourse(localStorage,placeAt(at,open))
        refreshCourseHome()
        if(at===position){confirmed={at,open};showSaveState()}
      }catch{status.textContent=t('保存失败。请检查书签版本与本机空间。','Save failed. Check bookmark compatibility and storage.')}
@@ -365,6 +375,10 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      bring('surface');bring('meshStatus')
      room.showModal()
      locate(initial)
+     if(savedCamera){
+       if(motion&&savedSolo!==solo)$('courseIsolate').click()
+       if(!camera.restore(savedCamera))$('courseSaved').textContent=t('机位未恢复，请重新取景。','Angle unavailable. Reframe the view.')
+     }
      if(showLook){
        $('courseLook').open=true
        $('courseLook').querySelector('summary').focus()
