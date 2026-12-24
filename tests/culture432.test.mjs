@@ -188,3 +188,26 @@ test('重复镜头重排、改时长、删除与跨设备恢复',()=>{
  assert.equal(planRestore({rows:[],draft:null,decks:[]},privateEdition(pack(items))).next.draft.data.scenes[1].uid,items[1].uid)
  assert.throws(()=>validatePack(pack([items[0],items[0]])))
 })
+
+import {compareReview,reviewStatement} from '../src/lessonReview.js'
+test('带镜号的退修跨副本定位，变动和退回结论可查',async()=>{
+ const p=pack([{key:'route:LU',seconds:5},{key:'route:LU',seconds:5}])
+ ensureShotIds(p.data.scenes)
+ const file=await reviewCopy(p,'en')
+ const scope={reviewer:'fixture',scope:'text',date:'2026-12-24',evidence:'test',build:'fixture'}
+ assert.throws(()=>reviewStatement(file,scope))
+ file.rows[0].status='checked'
+ Object.assign(file.rows[1],{status:'issue',feedback:'check'})
+ file.statement=reviewStatement(file,scope)
+ assert.equal(file.statement.conclusion,'revise')
+ assert.ok((await compareReview(p,file)).same)
+ p.id='tour-copy'
+ p.data.scenes.reverse()[0].note='edit'
+ const r=await compareReview(p,file)
+ assert.ok(!r.same&&r.rows[0].moved&&!r.rows[0].revised&&r.rows[1].revised)
+ assert.equal(r.rows[1].numberNow,1)
+ p.data.scenes.shift()
+ assert.ok((await compareReview(p,file)).rows[1].removed)
+ file.statement.conclusion='checked'
+ await assert.rejects(compareReview(p,file))
+})

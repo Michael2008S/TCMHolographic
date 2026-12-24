@@ -204,7 +204,10 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    }
    let lastOrder,previousLesson
    let encoding
-   const clearReview=mountReview($('lineReview'),()=>publicCopy(draft),()=>$('workLanguage').value,downloadText,guarded)
+   const clearReview=mountReview($('lineReview'),(assign=false)=>{
+     if(assign)ensureShotIds(draft.data.scenes)
+     return publicCopy(draft,{review:true})
+   },()=>$('workLanguage').value,downloadText,guarded)
    const attributed=()=>publicCopy(draft,{notes:$('shareNotes').checked,readings:$('shareReadings').checked})
    const scoped=()=>editionRange(attributed(),$('workRange').value)
    for(const id of ['shareNotes','shareReadings'])$(id).onchange=()=>{
