@@ -1,0 +1,35 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {nodes} from '../src/graph.js'
+import {inquiry} from '../src/cultureLinks.js'
+import {pairSequence} from '../src/lessonOrigin.js'
+import {citationFor,citationRepairs} from '../src/lessonSources.js'
+import {delivery,shortInput} from '../src/lessonReceiver.js'
+import {lessonEdition} from '../src/lessonEdition.js'
+import {storySheet} from '../src/storySheet.js'
+const pack=scenes=>({format:'guanluo-pack',api:1,requires:'3.0',kind:'story',id:'tour-test',version:'1.0.0',title:'test',source:'test',author:'local',license:'CC-BY-4.0',data:{scenes}})
+const langs=['zh-CN','zh-Hant','en']
+test('所有入口的原句随经脉走，含反读、讲义、视频数据、旧稿和编号',()=>{
+ for(const lang of langs){
+   let count=0
+   for(const id of nodes.keys()){
+     const entry=inquiry(id,lang)
+     if(!['G25','G28','G31'].includes(entry?.id))continue
+     count++
+     const {scenes}=pairSequence({entry,stage:1},lang)
+     const p=pack(scenes),rows=lessonEdition(p,lang).rows
+     const reopened=shortInput(delivery(p,{receiver:{major:4,minor:30}}).hash,lang).sequence
+     const articles=storySheet(p,lang,true).split('<article')
+     for(const [i,l] of entry.lines.entries()){
+       assert.equal(rows[i].quote,l.line)
+       assert.equal(citationFor(reopened.scenes[i],lang).quote,l.line)
+       assert.ok(articles[i+1].includes('<blockquote lang="zh">「'+l.line+'」'))
+     }
+     assert.deepEqual(citationRepairs(p,lang),[])
+     scenes[0].citation=scenes[1].citation
+     assert.equal(citationRepairs(p,lang)[0].to.quote,entry.lines[0].line)
+     assert.equal(scenes[0].citation,scenes[1].citation)
+   }
+   assert.equal(count,137)
+ }
+})

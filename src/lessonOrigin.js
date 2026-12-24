@@ -1,3 +1,4 @@
+import {pairedCitation} from './lessonSources.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {storySteps} from './extensionPacks.js'
 import {word} from './timeWords.js'
@@ -26,7 +27,7 @@ export function pairSequence({entry,stage},lang){
  const title=entry.lines.map(l=>l.name).join(' · ')+' · '+pair
  const source=w('《灵枢·经脉第十》两段对读。归属与表里另查关系资料。','Lingshu, Jingmai 10. Check separate records for affiliation and pairing.')
  const scenes=['route:'+entry.lines[0].channel,'route:'+entry.lines[1].channel,'chain:'+a,'chain:'+b,'relation:'+pair].map((key,i)=>({
-   key,seconds:6,...(i<2?{citation:pair.toLowerCase()+i}:{}),
+   key,seconds:6,...(i<2?{citation:pairedCitation(pair,entry.lines[i].channel,lang)}:{}),
    ...(i===[0,1,2,4][stage]?{start:true}:{})
  }))
  return {route:title,title,source,note:entry.ask,ids:[a,b,pair],steps:storySteps({data:{scenes}}),scenes}

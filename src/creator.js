@@ -9,7 +9,7 @@ import {drawQr} from './localQr.js'
 import {lessonMovie} from './lessonMovie.js'
 import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
-import {lessonSources,citationFor} from './lessonSources.js'
+import {lessonSources,citationFor,citationRepairs} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext} from './localLesson.js'
@@ -210,6 +210,25 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      const items=draft.data.scenes
      const resume=$('workResume')
      resume.replaceChildren()
+     const repairs=citationRepairs(draft,activeLanguage())
+     if(repairs.length){
+       const tip=document.createElement('p')
+       tip.textContent=say('引文跨经。可保留作者联想，或创建同经副本并重置相应改写。','Cross-reading. Keep it or copy with matching lines and reset their paraphrases.')
+       resume.append(tip)
+       for(const {index,from,to} of repairs){
+         const line=document.createElement('p')
+         line.textContent=(index+1)+' · '+items[index].key+' · '+from.quote+' → '+to.quote
+         resume.append(line)
+       }
+       button(resume,say('创建同经副本','Copy with matching lines'),'repair-lines',()=>{
+         draft=structuredClone(draft);draft.id=slug()
+         for(const {index,to} of repairs){
+           const row=draft.data.scenes[index]
+           row.citation=to.id;delete row.paraphrase
+         }
+         load()
+       })
+     }
      const held=readerPosition(items)
      if(held){
        button(resume,say('从私人暂停处继续','Resume private position')+' · '+(held.index+1)+' · '+Math.round(held.t*100)+'%','resume-pause',guarded(()=>preview(held)))

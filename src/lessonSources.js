@@ -9,6 +9,21 @@ function pairSources(lang){
    return lines.map((l,i)=>({id:id.toLowerCase()+i,ref:'《灵枢·经脉第十》 · '+l.name+' · '+l.channel,quote:l.line,plain:l.plain,url:l.source,channel:l.channel}))
  })
 }
+export function pairedCitation(pair,channel,lang){
+ const row=pairSources(lang).find(r=>r.id.slice(0,-1)===pair.toLowerCase()&&r.channel===channel)
+ if(!row)throw Error('请核对经脉与关系')
+ return row.id
+}
+
+// A cross-reading can be intentional. Offer a preview and never mutate the original.
+export function citationRepairs(pack,lang){
+ const rows=pairSources(lang)
+ return pack.data.scenes.flatMap(({key,citation},index)=>{
+   const from=rows.find(r=>r.id===citation)
+   const to=from&&rows.find(r=>r.id.slice(0,-1)===citation.slice(0,-1)&&key==='route:'+r.channel)
+   return to&&to!==from?[{index,from,to}]:[]
+ })
+}
 import {word} from './timeWords.js'
 
 // Labels describe editorial use, never anatomical correspondence.
