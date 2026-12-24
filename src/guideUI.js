@@ -1,4 +1,5 @@
 import {guideRequest,parseTask,resolveTask,themes} from './guideTask.js'
+import {tourIntent,reviseGuide,cueSource} from './guidePlayback.js'
 import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
 import {readingLink} from './readings.js'
@@ -12,7 +13,7 @@ export function add(host,tag,text,click){
  host.append(n)
  return n
 }
-export function setupGuide({capture,play,pause}){
+export function setupGuide({capture,play,pause,player,scene,side,ask}){
  const modal=document.createElement('dialog')
  modal.id='guideMaker'
  modal.setAttribute('aria-labelledby','guideName')
@@ -73,8 +74,8 @@ export function setupGuide({capture,play,pause}){
    }
    try{
      const decide=provider?async(context,signal,ms)=>{
-       const timer=setTimeout(()=>timeout.abort(),ms)
        const timeout=new AbortController()
+       const timer=setTimeout(()=>timeout.abort(),ms)
        const cancel=()=>timeout.abort()
        signal.addEventListener('abort',cancel)
        try{
@@ -153,5 +154,123 @@ export function setupGuide({capture,play,pause}){
    else input.focus()
  }
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-make-guide]'))open()})
- return {request(q){if(!guideRequest(q))return false;open(q);return true}}
+ const undo=new WeakMap()
+ const $=id=>document.getElementById(id)
+ function interrupt(raw,valid){
+   const intent=tourIntent(raw)
+   if(!intent)return false
+   const draft=player.tour,snapshot=player.snapshot(),{index,t,sound}=snapshot
+   const started=performance.now()
+   const record=(d,tool,detail,state='ok')=>d.trace.push({seq:d.trace.length+1,tool,state,detail,ms:Math.round(performance.now()-started)})
+   const reply=$('turnReply'),choices=$('turnExamples')
+   choices.replaceChildren()
+   $('turnEvidence').hidden=true
+   const say=text=>{reply.textContent=text;reply.scrollTop=0}
+   const back=()=>{if(valid())player.pause(false)}
+   const action=(label,fn)=>add(choices,'button',label,()=>{if(valid())fn()})
+   function start(next,at,progress,keep=true){
+     if(keep)undo.set(next,{draft,index,t})
+     play(next.rows.map(r=>r.step),next.task.lang,at,true,next,progress,sound)
+     return ask()
+   }
+   function revert(){
+     const old=undo.get(draft)
+     if(!old)return say('没有上一版可恢复。')
+     start(old.draft,old.index,old.t,false)
+     say('已恢复上一版与暂停位置。')
+   }
+   function source(){
+     const c=cueSource(draft,index,t)
+     if(!c){
+       say('当前为编者图示，没有直接引文。'+(draft.rows[index].proof.find(p=>p.type==='现代解剖'||p.type==='模型参照')?.label||''))
+       return
+     }
+     say('「'+c.quote+'」 '+c.ref+' · 整理稿待核。图示为编者参照。')
+     const a=add(reply,'a',' 核对原文 ↗')
+     a.href=c.url;a.target='_blank';a.rel='noreferrer'
+   }
+   async function ready(check){
+     const until=performance.now()+5000
+     while(check()&&performance.now()<until){
+       await new Promise(requestAnimationFrame)
+       if(scene().captureReady())return
+     }
+     if(check())throw Error('未确认画面就绪，请等待模型加载。')
+   }
+   async function handle(){
+     if(intent.issue)return say(intent.issue)
+     if(intent.op==='source')return source()
+     if(intent.op==='undo')return revert()
+     if(intent.op==='share')return review(draft)
+     if(intent.op==='edit'){
+       say('正在核对新稿…')
+       let tail
+       if(index&&!intent.whole){
+         try{tail=await reviseGuide(draft,intent,index)}catch{tail=null}
+       }
+       const whole=await reviseGuide(draft,intent)
+       if(!valid())return
+       say('原稿 '+draft.task.lang+' '+draft.task.seconds+' 秒 → '+whole.task.lang+' '+whole.task.seconds+' 秒。'+
+         (index&&!tail&&!intent.whole?'剩余镜头无法单独满足要求，可选择整课重排。':'')+'原稿已保留。')
+       const apply=next=>{
+         record(next,'revise_plan',next.task.lang+' · '+next.task.seconds+'s')
+         start(next,0,0)
+         say('已更新 · '+next.task.lang+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒。可输入“撤销”。')
+       }
+       if(tail)action('从本镜起 · '+tail.task.seconds+' 秒',()=>apply(tail))
+       action('整课 · '+whole.task.seconds+' 秒',()=>apply(whole))
+       action('保留原稿',back)
+       return
+     }
+     if(draft.task.topic!=='wrist')return say('当前不在腕后导览中，请选择腕后主题。')
+     if(intent.op==='focus'){
+       say('已暂停，正在聚焦手腕…')
+       scene().wrist()
+       await ready(valid)
+       if(!valid())return
+       $('plus').click()
+       record(draft,'control_3d','临时查看手腕 · 缩放 '+scene().view().zoom.toFixed(2))
+       say('临时查看手腕 · 继续时回到原镜。')
+       action('继续',back)
+       return
+     }
+     if(intent.op==='side'){
+       const next=await reviseGuide(draft,intent)
+       if(!valid())return
+       const at=next.rows.findIndex(r=>r.key.slice(0,-2)===draft.rows[index].key.slice(0,-2))
+       if(at<0)throw Error('当前镜头没有对应侧别。')
+       const unchanged=start(next,at,t)
+       const active=()=>unchanged()&&player.tour===next&&player.paused&&!$('turnPanel').hidden&&player.snapshot().index===at
+       say('正在核对侧别和机位…')
+       if(intent.view)scene().portrait(intent.view)
+       try{
+         await ready(active)
+         if(!active())return
+         const {eye,target}=scene().view()
+         const dx=eye[0]-target[0],dz=eye[2]-target[2]
+         if(side()!==intent.side||intent.view==='rear'&&dz>=0||intent.view==='front'&&dz<=0||
+            intent.view==='side'&&Math.abs(dx)<Math.abs(dz))throw Error('机位不符')
+         const message=(intent.side==='L'?'左手':'右手')+({rear:' · 背面',front:' · 正面',side:' · 侧面'}[intent.view]||'')
+         record(next,'control_3d',message)
+         say(message+'。侧别已写入新稿，机位只用于本次查看。可输入“撤销”。')
+       }catch{
+         if(active()){start(draft,index,t,false);say('未能确认新机位，已恢复原稿。')}
+       }
+     }
+   }
+   handle().catch(e=>{if(valid())say(e.message)})
+   return true
+ }
+ function review(draft){
+   out.replaceChildren()
+   input.value=''
+   mode.replaceChildren()
+   add(out,'p','已暂停 · '+draft.task.lang+' · '+draft.task.seconds+' 秒')
+   const log=add(out,'details','')
+   add(log,'summary','制作记录 · '+draft.trace.length+' 步')
+   for(const event of draft.trace)add(log,'p',event.tool+' · '+event.detail)
+   present(draft)
+   modal.showModal()
+ }
+ return {interrupt,request(q){if(!guideRequest(q))return false;open(q);return true}}
 }

@@ -1,0 +1,52 @@
+import {guard,notices} from './chatKnowledge.js'
+import {simplifiedCommand} from './chineseScript.js'
+import {lessonTiming} from './lessonDuration.js'
+import {runGuide} from './guideRunner.js'
+import {verifyGuide} from './guideVerify.js'
+import {createQuiz} from './guideTools.js'
+
+export function tourIntent(input){
+ const q=simplifiedCommand(input.normalize('NFKC')).replace(/[。,！？?!\s]/g,'')
+ const blocked=guard(input)||guard(q)
+ if(blocked)return {issue:notices[blocked]}
+ if(/^(?:等一下|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|放大)(?:手腕|腕后)(?:这里|这儿|位置)?$/.test(q))return {op:'focus'}
+ const move=/^(?:换到|切换到|换|看)(左|右)(?:手|腕|侧)(?:再?从?(背面|正面|侧面)看)?$/.exec(q)
+ if(move)return {op:'side',side:move[1]==='左'?'L':'R',view:({背面:'rear',正面:'front',侧面:'side'})[move[2]]}
+ if(/^(?:这段话|这句话|这句|原文|这段)?(?:出自哪里|出处呢|出处|有什么依据|的出处|来源|来源是什么)$/.test(q))return {op:'source'}
+ if(/^(?:分享|把刚才的内容发给朋友|发送给朋友|分享给朋友|生成分享链接)$/.test(q))return {op:'share'}
+ if(/^(撤销|撤回|恢复上一版)$/.test(q))return {op:'undo'}
+ const timing=lessonTiming(q)
+ if(/^(?:整课|后续|剩余)?(?:改为|改成|换成|压缩到|缩短到)/.test(q)&&/秒|分钟|英文|英语|中文|繁体/.test(q)){
+   if(!timing)return {issue:'请指定 20 至 120 秒的可用时长。'}
+   if(!/^(?:整课|后续|剩余)?(?:改为|改成|换成|压缩到|缩短到|英文|英语|中文|繁体中文|繁体)+$/.test(timing.query))return {issue:'请分别调整语言、时长和腕侧。'}
+   return {op:'edit',lang:/英/.test(q)?'en':/繁体/.test(q)?'zh-Hant':/中文/.test(q)?'zh-CN':undefined,
+     seconds:timing.explicit?timing.total:undefined,whole:q.startsWith('整课')}
+ }
+}
+export function cueSource(draft,index,t){
+ const r=draft.rows[index]
+ if(r.step.kind==='fork'&&draft.task.topic==='wrist'){
+   const id=r.cues.length>1&&t<.5?'w0':'w1'
+   return draft.sources.find(s=>s.id===id)
+ }
+ return r.citationData
+}
+export async function reviseGuide(draft,edit,from=0){
+ const task={...draft.task,lang:edit.lang||draft.task.lang,seconds:edit.seconds||draft.task.seconds,side:edit.side||draft.task.side}
+ const next=await runGuide(task,{previous:draft})
+ if(from){
+   const key=draft.rows[from].key
+   const start=next.rows.findIndex(r=>r.key===key)
+   if(start<0||draft.rows.filter(r=>r.key===key).length>1)throw Error('无法唯一匹配当前镜头')
+   const rows=next.rows.slice(start)
+   if(task.seconds<4*rows.length||task.seconds>20*rows.length)throw Error('剩余镜头无法容纳该时长')
+   for(const [i,r] of rows.entries()){
+     r.seconds=r.step.seconds=Math.floor(task.seconds*(i+1)/rows.length)-Math.floor(task.seconds*i/rows.length)
+   }
+   next.rows=rows
+   next.quiz=createQuiz(task,rows)
+   next.from=from
+   verifyGuide(next)
+ }
+ return next
+}

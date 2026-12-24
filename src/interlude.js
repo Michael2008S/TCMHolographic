@@ -48,7 +48,7 @@ export function turnAnswer(text,step,selected,t,selectedSide){
  return {text:summary(answer),list:answer.list}
 }
 
-export function setupTurns({player,voice,scene,evidence,prefs}){
+export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
  const $=id=>document.getElementById(id)
  const box=$('turnPanel'),ask=$('turnAsk'),field=$('turnText'),mic=$('talk'),liveBtn=$('turnLive')
  const available=!!(local()&&document.body.dataset.dictation==='mac'&&navigator.mediaDevices?.getUserMedia)
@@ -80,13 +80,17 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
    ask.textContent='收起'
    box.hidden=false
    $('projection').classList.add('questioning')
+   const token=turnId
+   return ()=>token===turnId&&!!before
  }
  function stopMic(){
    if(mic.dataset.command!=='turn')return
    voice.stopMic();delete mic.dataset.command
    $('turnMic').textContent='听写'
  }
+ let turnId=0
  function finish(reason){
+   turnId++
    stopMic()
    if(reason==='end')live?.stop()
    if(!before)return
@@ -101,8 +105,10 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
  function submit(raw){
    if(!player.active||!raw.trim())return
    begin();stopMic()
-   const a=turnAnswer(raw,player.current,selected,player.snapshot().t,selectedSide)
    field.value='';field.blur()
+   const id=++turnId
+   if(player.tour&&onTour?.(raw,()=>id===turnId&&!!before))return
+   const a=turnAnswer(raw,player.current,selected,player.snapshot().t,selectedSide)
    if(a.action==='resume'){player.pause(false);return}
    if(a.action==='view')scene.view(a.op)
    if(a.action==='add'){scene.add(a.ids);$('turnKeep').hidden=false}
@@ -156,7 +162,7 @@ export function setupTurns({player,voice,scene,evidence,prefs}){
  const disconnect=()=>{stopMic();live?.stop();if(player.active)voice.stop()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect()})
  window.addEventListener('pagehide',disconnect)
- return {finish,
+ return {finish,begin,
    bookmark(){
      if(!before)return scene.capture()
      const keep=$('turnKeep').querySelector('input').checked

@@ -42,14 +42,21 @@ const kids={
  'solo:cage.31':['现在只看膈肌。想想刚才哪幅图里它更低？','Look at the diaphragm alone. When was it lower?']
 }
 const say=(t,[zh,en])=>t.lang==='en'?en:t.lang==='zh-Hant'?traditionalText(zh):zh
+const wristShort={
+ 'route:LU':['先看金色主线，沿着手臂找到手腕。','One channel, two fingers. Follow the gold line toward the hand.'],
+ 'point:LU10':['“循魚際”说的是经过拇指根部隆起的区域。','The text describes a path past the base of the thumb.'],
+ 'point:LU11':['这里的“大指”是拇指，主线通到指端。','Here, “da zhi” means the thumb. The main path reaches its tip.'],
+ 'fork:LU.hands':['虚线从腕后分出，走向食指。两条线是对原文的示意。','From the wrist, the dashed branch leads to the index finger. These lines illustrate the text.']
+}
 export function generateNarration(t,rows,sources){
  return rows.map(r=>{
    const copy=displayShot(r.step,t.lang)
    const citation=r.citation&&sources.some(s=>s.id===r.citation)?citationFor(r,t.lang):null
    const child=t.audience==='child'&&t.topic==='breath'&&kids[r.key]
-   const cues=child?[[0,say(t,child)]]:r.step.kind==='reading'?[[0,citation?.plain]]:copy.cues
+   const short=t.topic==='wrist'&&t.seconds<=40&&wristShort[r.key.slice(0,-2)]
+   const cues=short?[[0,say(t,short)]]:child?[[0,say(t,child)]]:r.step.kind==='reading'?[[0,citation?.plain]]:copy.cues
    return {...r,title:copy.title,citationData:citation,proof:r.step.kind==='reading'?[]:shotEvidence(r.step),
-     cues,origin:child?'儿童版编者稿':'内置讲解',warning:copy.note}
+     cues,origin:short?'精简编者稿':child?'儿童版编者稿':'内置讲解',warning:copy.note}
  })
 }
 export function createQuiz(t,rows,focus){

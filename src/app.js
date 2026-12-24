@@ -1640,7 +1640,7 @@ const showcase=projector({
  }
 })
 const turns=setupTurns({
- player:showcase,voice:tutor.voice,prefs:()=>tutor.study.prefs,evidence:graphEvidence,
+ player:showcase,onTour:(raw,valid)=>guideMaker.interrupt(raw,valid),voice:tutor.voice,prefs:()=>tutor.study.prefs,evidence:graphEvidence,
  scene:{
    capture:()=>({camera:visual.view(),extra:layers.extra,overlay:layers.overlay}),
    restore(saved,keep){
@@ -1757,7 +1757,8 @@ const guideMaker=setupGuide({
     const wrist=scene?.anatomy?.plate?.study==='wrist'
     return {hash:scene?describeShare(scene)?.hash:null,side:wrist?scene.anatomy.closeSide:currentPath()?.id==='LU'?currentPath().side:undefined}
   },
-  play:(steps,lang,index,paused,draft)=>runPlan(steps,false,paused,{author:'观络 · 编者示意',notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index)
+  player:showcase,scene:()=>visual,side:()=>side,ask:()=>turns.begin(),
+  play:(steps,lang,index,paused,draft,t=0,sound=false)=>runPlan(steps,sound,paused,{author:'观络 · 编者示意',notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index,t)
 })
 const pocket=setupPocket({guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({

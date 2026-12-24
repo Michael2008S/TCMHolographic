@@ -250,6 +250,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    get current(){return steps[i]},
    get sound(){return sound},
    get language(){return currentLanguage()},
+   get tour(){return credit?.tour},
    snapshot:()=>({steps:steps.map(s=>({...s})),index:i,t,sound}),
    start(list,options={}){
      if(!list.length)return
