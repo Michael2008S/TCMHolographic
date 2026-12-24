@@ -91,3 +91,20 @@ test('长字幕逐页完整保留，终点能读到最后一个字',()=>{
  assert.equal(Array.from({length:n},(_,i)=>page((i+.5)/n).lines.join('')).join(''),text)
  assert.equal(page(1).index,n-1)
 })
+
+import {localLesson} from '../src/localLesson.js'
+import {findEntries} from '../src/atlasIndex.js'
+test('课程同义问法、搜索和讲解保持两句与读序',()=>{
+ for(const q of ['肺与大肠为什么相表里','肺与大肠的关系','心和小肠互为表里','胃和脾的关系','右腕后两线']){
+   for(const n of [30,90]){
+     const text='用'+n+'秒讲解'+q
+     assert.equal(findEntries(text).matches[0].kind,'shortDraft',q)
+     const {story}=localLesson(text,{},'zh-CN')
+     assert.equal(story.refs.length,2)
+     assert.equal(story.scenes.reduce((x,s)=>x+s.seconds,0),n)
+     validatePack(pack(story.scenes))
+     if(q.startsWith('右'))assert.ok(story.scenes.every(s=>s.key.endsWith(':R')))
+   }
+ }
+ assert.ok(!localLesson('用30秒讲解心和大肠的关系',{},'zh-CN').story)
+})

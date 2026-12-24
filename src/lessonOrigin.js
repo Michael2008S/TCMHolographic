@@ -1,3 +1,6 @@
+import {inquiry} from './cultureLinks.js'
+import {lessonRequest} from './lessonLanguage.js'
+import {wristStory} from './wristStory.js'
 import {pairedCitation} from './lessonSources.js'
 import {bridgeLesson} from './bridgeLesson.js'
 import {storySteps} from './extensionPacks.js'
@@ -34,4 +37,21 @@ export function pairSequence({entry,stage,selected,intent,sides={}},lang){
    ...(i===start?{start:true}:{})
  }))
  return {route:title,title,source,note:entry.ask,ids:[a,b,pair],steps:storySteps({data:{scenes}}),scenes}
+}
+
+export function catalogueStory(raw,lang,context){
+ const wrist=wristStory(raw,lang,context)
+ if(wrist)return wrist
+ const req=lessonRequest(raw)
+ if(!req||req.total>100)return
+ const match=/^(?:为什么|为何)?(肺|大肠|心|小肠|脾|胃|肝|胆|肾|膀胱|心包|三焦)(?:和|与)(肺|大肠|心|小肠|脾|胃|肝|胆|肾|膀胱|心包|三焦)(?:为什么|为何|怎么|如何)?(?:在中医里)?(?:的|有何|有|相|互为)?(?:表里关系|表里|关系|关联|联系|有关)$/.exec(req.subject)
+ if(!match||match[1]===match[2])return
+ const entry=inquiry(match[1],lang)
+ if(!entry||inquiry(match[2],lang)?.id!==entry.id)return
+ const lesson=pairSequence({entry,stage:0},lang)
+ if(!lesson)return
+ const refs=entry.lines.map(l=>({ref:l.name,quote:l.line,note:l.plain,url:l.source}))
+ const scenes=lesson.scenes.map((s,i)=>({...s,seconds:Math.floor(req.total*(i+1)/5)-Math.floor(req.total*i/5),
+   ...(i<2?{note:'「'+refs[i].quote+'」 · '+refs[i].ref}:i===4?{note:lesson.source}:{})}))
+ return {title:lesson.title,source:lesson.source,scenes,refs}
 }

@@ -1,4 +1,4 @@
-import {wristStory} from './wristStory.js'
+import {catalogueStory} from './lessonOrigin.js'
 import {storySteps} from './extensionPacks.js'
 import {word} from './timeWords.js'
 import {cultureTalk} from './cultureTalk.js'
@@ -12,7 +12,7 @@ import {lessonRequest} from './lessonLanguage.js'
 // Browser catalogue resolution is separate from the lightweight planner.
 // Keep the user's most recent confirmed catalogue query in memory only.
 export function localLesson(text,state,lang){
- const story=wristStory(text,lang,state?.wrist)
+ const story=catalogueStory(text,lang,state?.wrist)
  if(story){
    const w=(a,b)=>word(a,b,lang)
    if(story.chooseSide)return {story,steps:[],clarification:{

@@ -449,7 +449,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      }
      if(story){
        previousLesson=null
-       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(s=>s.citation?{...s,note:s.note.split('」 · ').at(-1)}:s)}}
+       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(s=>s.citation&&s.note?{...s,note:s.note.split('」 · ').at(-1)}:s)}}
        validatePack(next)
        suggestions.hidden=false
        const box=document.createElement('section')
@@ -464,10 +464,11 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          p.append(a);box.append(p)
        }
        renderShots(box,storySteps(next))
-       button(box,say('确认以四镜新建','Start a four-shot draft'),'wrist-story',guarded(()=>{
+       button(box,story.scenes.length===4?say('确认以四镜新建','Start a four-shot draft'):say('确认新建短课','Create lesson'),'wrist-story',guarded(()=>{
          draft=next
          $('workPrompt').value=''
          load()
+         previousLesson=lessonContext(result,local)
          message(say('分镜已带入，可编辑、撤销或另存。','Edit, undo or save this storyboard.'))
        }))
        button(box,say('保留原稿','Keep draft'),'cancel-story',clearSuggestions)
