@@ -1,9 +1,10 @@
 import {shotKey,checkedLocalPlan} from './shotOptions.js'
 import {citationFor} from './lessonSources.js'
-import {evidenceIds} from './guideTools.js'
+import {composeScript} from './guideScript.js'
+import {evidenceIds,generateNarration} from './guideTools.js'
 
 // A structural check never upgrades the editorial or professional review.
-export function verifyGuide({task,rows,sources,relations,quiz}){
+export function verifyGuide({task,rows,sources,relations,quiz,script}){
  const failures=[]
  const ids=new Set()
  if(!rows.length||rows.length>6)failures.push('镜头数不符合 1–6 镜限制')
@@ -41,6 +42,12 @@ export function verifyGuide({task,rows,sources,relations,quiz}){
    }
  }
  if(quiz&&(!ids.has(quiz.target)||!quiz.choices[quiz.answer]))failures.push('测验缺少答案或回看目标')
+ if(script){
+   const base=generateNarration(task,rows,sources)
+   const expected=composeScript({task,rows:base},script)
+   if(rows.some((r,i)=>r.basis!==expected[i].basis||r.origin!==expected[i].origin||
+     JSON.stringify(r.cues)!==JSON.stringify(expected[i].cues)))failures.push('动态讲稿与镜头依据不匹配')
+ }else if(rows.some(r=>r.basis))failures.push('缺少动态讲稿编号')
  if(failures.length)throw Error(failures.join(' / '))
  return '时长、镜头与来源已匹配 · 内容待专业复核'
 }

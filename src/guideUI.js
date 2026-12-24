@@ -10,7 +10,7 @@ import {activeLanguage} from './studyLanguages.js'
 import css from './guideUI.css'
 
 const toolNames={
- agent_step:'模型决策',search_classics:'检索古籍',query_knowledge:'查询知识关系',find_scene:'匹配三维镜头',
+ write_script:'按依据动态组稿',agent_step:'模型决策',search_classics:'检索古籍',query_knowledge:'查询知识关系',find_scene:'匹配三维镜头',
  find_readings:'匹配对读段落',create_storyboard:'编排分镜',generate_narration:'选配编者讲稿',
  verify_evidence:'核对时长与来源',create_quiz:'生成互动题',revise_plan:'调整方案',
  fallback:'切换本机规则',control_3d:'调整三维画面',export_guide:'导览回读'
@@ -45,7 +45,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    provider.setAttribute('aria-label','编排方式')
    add(provider,'option','本机规则').value=''
    for(const id of choices)add(provider,'option','同意使用 '+providerName(id)+' 编排').value=id
-   add(mode,'small','制作与确认改稿时，所选模型会收到主题、语言、受众、时长和目录结果，不发送原始提问。')
+   add(mode,'small','制作与确认改稿时，所选模型会收到主题、语言、受众、时长、公开镜头与相关原文及讲稿素材，不发送原始提问。')
  }
  const examples=[
    [themes.wrist,'用一分钟带我看懂肺经为什么分成两条线。'],
@@ -116,7 +116,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    let accepted=0,retries=0
    function report({seq,tool,detail,state,ms}){
      if(current.signal.aborted)return
-     if(tool==='agent_step'&&state==='ok')accepted++
+     if((tool==='agent_step'||tool==='write_script')&&state==='ok')accepted++
      if(state==='retry')retries++
      progress.textContent='制作记录 · '+seq+' 步'
      const row=add(log,'details','')
@@ -144,7 +144,11 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        headline.textContent=name+' 正在'+(context.repair!=='none'?'修正方案':context.pending.length?'选择资料工具':'编排 '+context.kinds.length+' 镜节奏')+'…'
        return decide(...args)
      }:null
-     const draft=await runGuide(t,{signal:current.signal,report,decide:plan})
+     const write=decide?async(...args)=>{
+       headline.textContent=name+' 正在逐镜组稿…'
+       return decide(...args)
+     }:null
+     const draft=await runGuide(t,{signal:current.signal,report,decide:plan,write})
      if(!current.signal.aborted){
        const elapsed=((performance.now()-start)/1000).toFixed(1)
        const fallback=draft.trace.find(e=>e.tool==='fallback')
@@ -164,7 +168,8 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  function present(draft){
    const {rows,quiz,notice,task,relations}=draft
    if(notice)add(out,'p',notice)
-   if(draft.mode==='model')add(out,'p','AI 编排时长与工具 · 内置资料和编者讲稿')
+   if(draft.script)add(out,'p','AI 编排与逐镜组稿 · 仅使用本镜依据和编者语句 · 待复核')
+   else if(draft.mode==='model')add(out,'p','AI 编排时长与工具 · 动态组稿未通过，使用编者讲稿')
    add(out,'p','镜头与资料已匹配 · 图示、释义及翻译待专业复核')
    const list=add(out,'div','')
    for(const [i,r] of rows.entries()){
@@ -180,8 +185,12 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        add(card,'p','编者解释 · '+c.plain+' · '+c.relation)
      }
      if(r.step.kind==='fork')for(const e of relations)add(card,'small',e.id+' · '+e.from+' '+e.relation+' '+e.to+' · '+e.review)
-     if(r.step.kind!=='reading'){
-       add(card,'p',r.origin+' · '+r.cues.map(c=>c[1]).join(' '))
+     if(r.basis||r.step.kind!=='reading'){
+       const script=add(card,'p',r.origin+' · '+r.cues.map(c=>c[1]).join(task.lang==='en'?' ':''))
+       if(r.basis){
+         script.dataset.basis=r.basis
+         add(card,'small','本镜依据 · '+r.basis+' · '+(c?.ref||r.proof[0].label))
+       }
        for(const proof of r.proof)add(card,'small',proof.type+' · '+proof.label)
      }
    }
@@ -345,12 +354,12 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
            action('取消改稿',back)
          }
          try{
-           const next=await confirmRevision(preview,session?.decide,signal)
+           const next=await confirmRevision(preview,session?.decide,signal,session?.decide)
            if(!valid())return
            if(next.mode==='model')sessions.set(next,session)
            record(next,'revise_plan',next.task.lang+' · '+next.task.seconds+'s')
            start(next,0,0)
-           const origin=next.mode==='model'?session.provider+' 编排':session?'已改用本机规则':'本机规则'
+           const origin=next.mode==='model'?session.provider+' 编排'+(next.script?'与组稿':' · 讲稿已回退'):session?'已改用本机规则':'本机规则'
            say('已更新 · '+origin+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒')
            const line=add(reply,'div',next.rows[0].cues[0][1])
            line.lang=next.task.lang

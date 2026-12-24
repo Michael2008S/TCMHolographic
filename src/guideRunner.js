@@ -1,9 +1,11 @@
 import {searchClassics,queryKnowledge,findScene,createStoryboard,generateNarration,createQuiz} from './guideTools.js'
+import {composeScript} from './guideScript.js'
+import {prepareDelivery} from './guideDelivery.js'
 import {preflightTask} from './guideTask.js'
 import {checkContext,checkDecision} from './guideDecision.js'
 import {verifyGuide} from './guideVerify.js'
 
-export async function runGuide(task,{signal,report=()=>{},previous,decide,revision}={}){
+export async function runGuide(task,{signal,report=()=>{},previous,decide,revision,write}={}){
  const check=preflightTask(task)
  if(check&&!check.steps)throw Error(check.issue||'请先确认导览主题和腕侧')
  const trace=[]
@@ -84,6 +86,32 @@ export async function runGuide(task,{signal,report=()=>{},previous,decide,revisi
  const focus=task.topic==='wrist'&&!rows.some(r=>r.key.startsWith('point:LU10:'))?'contrast':proposal?.focus
  const quiz=task.topic==='frame'?null:call('create_quiz',()=>createQuiz(task,rows,focus),q=>q.prompt)
  const draft={mode:proposal?"model":"local",task,rows,sources,relations,quiz,trace,notice:lesson.notice}
+ if(proposal&&write){
+   const start=performance.now()
+   try{
+     signal?.throwIfAborted()
+     const remaining=deadline-start
+     if(remaining<=0)throw Error('timeout')
+     const {code}=prepareDelivery(draft)
+     let response=await write({narrate:code},signal,remaining)
+     signal?.throwIfAborted()
+     if(response?.invalid==='script'&&deadline>performance.now()){
+       record('revise_plan','retry','讲稿选句超出本镜范围，请模型重新组稿',performance.now())
+       signal?.throwIfAborted()
+       response=await write({narrate:code},signal,deadline-performance.now())
+     }
+     const {script}=response
+     signal?.throwIfAborted()
+     const candidate={...draft,script,rows:composeScript(draft,script)}
+     prepareDelivery(candidate)
+     draft.rows=candidate.rows
+     draft.script=script
+     record('write_script','ok',draft.rows.map((r,i)=>(i+1)+' · '+r.basis+' · '+r.cues.map(c=>c[1]).join(' ')).join('\n'),start)
+   }catch{
+     signal?.throwIfAborted()
+     record('write_script','local','动态讲稿不可用或校验未通过，保留编者讲稿',start)
+   }
+ }
  call('verify_evidence',()=>verifyGuide(draft),v=>v)
  return draft
 }

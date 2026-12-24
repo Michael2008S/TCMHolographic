@@ -1,5 +1,5 @@
 import {citationFor} from './lessonSources.js'
-import {startOf} from './lessonReceiver.js'
+import {startOf} from './shortLesson.js'
 
 // Attach the position to the occurrence, not the key. A cycle repeats its first frame.
 export function markReading(items,index,compare=false){

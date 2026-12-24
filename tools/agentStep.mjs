@@ -1,3 +1,5 @@
+import {importGuide} from '../src/guideDelivery.js'
+import {composeScript,scriptMaterials} from '../src/guideScript.js'
 import {checkContext,checkDecision} from '../src/guideDecision.js'
 
 // Offer complete, feasible schedules so Flash can choose pacing without
@@ -22,6 +24,25 @@ export function pacingOptions({kinds,seconds}){
 }
 
 export async function agentStep(input,run,signal){
+ if(input.context&&Object.hasOwn(input.context,'narrate')){
+   if(Object.keys(input.context).length!==1)throw Error('context')
+   const draft=importGuide(input.context.narrate)
+   if(draft.script)throw Error('context')
+   const {task}=draft
+   const materials=scriptMaterials(draft)
+   const system='你是观络导览撰稿人。读各镜 evidence，用给定的语句组合出连贯的讲稿。每镜 choices 中的字母对应句子组合，三位数字分别表示 open 开场（0提问、1观察、2省略）、fact 核心句索引、close 结尾（1采用）。按受众、时长编排问答，重复场景要变换表达。只输出 JSON 对象，每个镜头名对应一个有效大写字母。不要输出数字或正文。'
+   const shots=Object.fromEntries(materials.map((m,i)=>['S'+(i+1),{...m,choices:
+     Object.fromEntries(m.choices.map((code,j)=>[String.fromCharCode(65+j),code]))}]))
+   const fields=Object.fromEntries(Object.entries(shots).map(([id,m])=>[id,{type:'string',enum:Object.keys(m.choices)}]))
+   const format={type:'object',properties:fields,required:Object.keys(fields),additionalProperties:false}
+   const content=JSON.stringify({lang:task.lang,audience:task.audience,shots})
+   const result=await run(input,{format,messages:[{role:'system',content:system},{role:'user',content}]},signal)
+   if(!result||Object.keys(result).length!==materials.length||
+     Object.entries(fields).some(([k,v])=>!v.enum.includes(result[k])))return {invalid:'script'}
+   const script=Object.keys(fields).map(k=>shots[k].choices[result[k]]).join('')
+   composeScript(draft,script)
+   return {script}
+ }
  const context=checkContext(input.context)
  const {pending}=context
  const schedules=pending.length?null:Object.fromEntries(pacingOptions(context).map((plan,i)=>['P'+i,plan]))

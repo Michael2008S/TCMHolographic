@@ -1,4 +1,5 @@
-import {shortCode,shortInput} from './lessonReceiver.js'
+import {composeScript} from './guideScript.js'
+import {shortCode,shortInput} from './shortLesson.js'
 import {searchClassics,queryKnowledge,createStoryboard,findScene,generateNarration,createQuiz} from './guideTools.js'
 import {verifyGuide} from './guideVerify.js'
 import {ensureShotIds} from './lessonResume.js'
@@ -10,18 +11,19 @@ import {traditionalText} from './chineseScript.js'
 // narration and quiz catalogue. Increment it if any template changes.
 export const guidePrefix='#guide/2/1/'
 const shortPrefix='#scene/1/short/1/'
-function encode({task,rows,quiz}){
+function encode({task,rows,quiz,script}){
  const {topic,lang,audience}=task
  const scenes=rows.map(({key,citation,seconds,step:{axis,view}})=>({
    key,seconds,...(citation?{citation}:{}),...(axis?{axis}:{}),...(view?{view}:{})
  }))
  const focus=topic==='wrist'&&rows.find(r=>r.uid===quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
- return guidePrefix+[topic,lang,audience,focus,shortCode(scenes).slice(shortPrefix.length)].join('/')
+ return guidePrefix+[topic,lang,audience,focus,...(script?['s1-'+script]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
 }
 export function importGuide(text){
  const start=performance.now()
  if(typeof text!=='string'||text.length>780||!text.startsWith(guidePrefix))throw Error('导览编号无效或版本不兼容')
  const [topic,lang,audience,focus,...parts]=text.slice(guidePrefix.length).split('/')
+ const script=parts[0]?.startsWith('s1-')?parts.shift().slice(3):null
  const seq=shortInput(shortPrefix+parts.join('/'),lang)?.sequence
  if(!seq||!['wrist','digits','frame','breath'].includes(topic)||!['zh-CN','zh-Hant','en'].includes(lang)||
     !['visitor','child'].includes(audience)||!['overview','contrast'].includes(focus))throw Error('导览编号不匹配')
@@ -38,6 +40,10 @@ export function importGuide(text){
  const sources=searchClassics(task),relations=topic==='wrist'?queryKnowledge():[]
  const rows=generateNarration(task,shots,sources)
  const draft={task,rows,sources,relations,quiz:createQuiz(task,rows,focus),trace:[],mode:'received'}
+ if(script){
+   draft.rows=composeScript(draft,script)
+   draft.script=script
+ }
  const status=verifyGuide(draft)
  if(encode(draft)!==text)throw Error('编号格式无效')
  draft.trace.push({seq:1,tool:'verify_evidence',state:'ok',detail:'已解码并重新核对 '+rows.length+' 镜 · '+status,
@@ -65,8 +71,9 @@ export function guideReader(code){
  const chapters=rows.map((r,i)=>{
    const c=r.citationData
    const original=c?'<blockquote lang="zh-Hant">'+esc(c.quote)+'</blockquote><a rel="noreferrer" href="'+esc(c.url)+'">'+esc(c.ref+' · '+c.revision)+'</a><p>'+esc(c.relation)+'</p>':''
+   const origin=r.basis?'<small>'+say('AI 依据式组稿 · 待复核','AI-assisted narration · Pending review')+' · '+esc(r.basis)+'</small>':''
    const proof=r.proof.map(p=>'<li>'+esc(p.type+' · '+p.label)+'</li>').join('')
-   return '<article id="step-'+(i+1)+'"><small>'+String(i+1).padStart(2,'0')+' / '+rows.length+'　·　'+r.seconds+' s</small><h2>'+esc(r.title)+'</h2><p>'+esc(r.cues.map(c=>c[1]).join(' '))+'</p>'+original+
+   return '<article id="step-'+(i+1)+'"><small>'+String(i+1).padStart(2,'0')+' / '+rows.length+'　·　'+r.seconds+' s</small><h2>'+esc(r.title)+'</h2>'+origin+'<p>'+esc(r.cues.map(c=>c[1]).join(' '))+'</p>'+original+
      (proof?'<details><summary>'+say('图示与出处','References')+'</summary><ul>'+proof+'</ul></details>':'')+'</article>'
  }).join('')
  const test=quiz?'<article><h2>'+esc(quiz.prompt)+'</h2>'+quiz.choices.map((v,i)=>

@@ -3,6 +3,7 @@ import {simplifiedCommand} from './chineseScript.js'
 import {lessonTiming} from './lessonDuration.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
+import {composeScript} from './guideScript.js'
 import {shotKey} from './shotOptions.js'
 import {createQuiz,generateNarration} from './guideTools.js'
 
@@ -40,6 +41,7 @@ export async function reviseGuide(draft,edit,from=0){
      return {...r,step,key:shotKey(step)}
    })
    const next={...draft,task,rows:generateNarration(task,shots,draft.sources),trace:draft.trace.slice()}
+   if(next.script)next.rows=composeScript(next,next.script)
    verifyGuide(next)
    return next
  }
@@ -65,9 +67,9 @@ function withHistory(draft,next){
  return next
 }
 
-export async function confirmRevision(preview,decide,signal){
+export async function confirmRevision(preview,decide,signal,write){
  if(!decide)return preview
- const next=await runGuide(preview.task,{revision:preview,decide,signal})
+ const next=await runGuide(preview.task,{revision:preview,decide,signal,write})
  return withHistory(preview,next)
 }
 
