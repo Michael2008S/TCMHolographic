@@ -184,11 +184,15 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
      const subject=n?.id||course?.member?.point||branch?.from
      const old=$('netInquiry')
      const box=inquiryPanel(subject,language,{root,end,center,
-       composePair:compose&&((entry,stage)=>leave(()=>compose(null,language,null,{entry,stage}))),
+       composePair:compose&&((entry,stage,selected,intent)=>{
+         const sides=Object.fromEntries(entry.lines.map(l=>[l.channel,sideAt(anchor(),l.channel)]))
+         leave(()=>compose(null,language,null,{entry,stage,selected,intent,sides}))
+       }),
+       selected:old?.dataset.selected??saved?.excerpt,intent:old?.dataset.intent??saved?.intent,
        stage:old?Number(old.dataset.stage):saved?.stage,previousId:old?.dataset.relation,
        move:(key,stage)=>move(pairReference(key),stage),
        read:readExcerpt?(line,stage)=>{
-         const snapshot={current:state(),back:back.slice(),language,stage,excerpt:line.channel}
+         const snapshot={current:state(),back:back.slice(),language,stage,excerpt:line.channel,intent:box.dataset.intent}
          const where=sideAt(anchor(),line.point)
          leave(()=>readExcerpt(line.index,where,snapshot))
        }:null})

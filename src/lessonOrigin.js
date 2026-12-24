@@ -20,15 +20,18 @@ export function bridgeSequence(item,lang){
    ids:keys,label:w('从第 '+(step+1)+' 镜开始','Start at shot '+(step+1)),note:source}
 }
 
-export function pairSequence({entry,stage},lang){
+export function pairSequence({entry,stage,selected,intent,sides={}},lang){
  if(!['G25','G28','G31'].includes(entry.id))return
  const w=(a,b)=>word(a,b,lang)
  const [a,pair,b]=entry.paths[0].edges.map(e=>e.id)
  const title=entry.lines.map(l=>l.name).join(' · ')+' · '+pair
  const source=w('《灵枢·经脉第十》两段对读。归属与表里另查关系资料。','Lingshu, Jingmai 10. Check separate records for affiliation and pairing.')
+ const line=entry.lines.findIndex(l=>l.channel===selected)
+ if(selected&&line<0)throw Error('请重新选择本组原句')
+ const start=intent==='pair'?4:intent==='affiliation'&&line>=0?line+2:line>=0?line:[0,1,2,4][stage]??0
  const scenes=['route:'+entry.lines[0].channel,'route:'+entry.lines[1].channel,'chain:'+a,'chain:'+b,'relation:'+pair].map((key,i)=>({
-   key,seconds:6,...(i<2?{citation:pairedCitation(pair,entry.lines[i].channel,lang)}:{}),
-   ...(i===[0,1,2,4][stage]?{start:true}:{})
+   key:key+(i<4&&['L','R'].includes(sides[entry.lines[i%2].channel])?':'+sides[entry.lines[i%2].channel]:''),seconds:6,...(i<2?{citation:pairedCitation(pair,entry.lines[i].channel,lang)}:{}),
+   ...(i===start?{start:true}:{})
  }))
  return {route:title,title,source,note:entry.ask,ids:[a,b,pair],steps:storySteps({data:{scenes}}),scenes}
 }

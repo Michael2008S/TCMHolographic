@@ -20,7 +20,7 @@ export function citationRepairs(pack,lang){
  const rows=pairSources(lang)
  return pack.data.scenes.flatMap(({key,citation},index)=>{
    const from=rows.find(r=>r.id===citation)
-   const to=from&&rows.find(r=>r.id.slice(0,-1)===citation.slice(0,-1)&&key==='route:'+r.channel)
+   const to=from&&rows.find(r=>r.id.slice(0,-1)===citation.slice(0,-1)&&key.replace(/:[LR]$/,'')==='route:'+r.channel)
    return to&&to!==from?[{index,from,to}]:[]
  })
 }
@@ -30,7 +30,7 @@ import {word} from './timeWords.js'
 export function citationRelation({key='',citation},lang='zh-CN'){
  if(!citation)return ''
  const w=(a,b)=>word(a,b,lang)
- if(citation[0]==='g'&&key==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)
+ if(citation[0]==='g'&&key.replace(/:[LR]$/,'')==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)
    return w('同经对读 · 表里另据关系资料','Same channel · pairing from separate records')
  if(citation[0]==='s'&&key.startsWith('topic:season.'+citation[1]+'.'))
    return w('同季段首 · 人体任务由编者另选','Same season · model task selected separately')

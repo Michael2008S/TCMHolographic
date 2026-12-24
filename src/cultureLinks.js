@@ -86,7 +86,12 @@ export function pairAnswer(entry,lang,text,selected){
  const line=entry.lines.find(l=>l.channel===selected)
  if(['回到两句','回到兩句','both lines','回到刚才那两句','回到剛才那兩句','show both lines again'].includes(q))return {stage:0,text:entry.lines.map(l=>l.name+' · '+l.line).join(' / '),links:entry.lines.map(l=>[l.name,l.source])}
  if(['哪条资料说表里','哪條資料說表裏','哪條資料說表里','which source states the pairing','表里关系出自哪里','表裡關係出自哪裡','表裏關係出自哪裡','what is the source of this pairing'].includes(q))return {
-   stage:2,text:route[2],links:[[entry.id+' · '+sources.PAIR.locator,sources.PAIR.url]]}
+   stage:2,intent:'pair',text:route[2],links:[[entry.id+' · '+sources.PAIR.locator,sources.PAIR.url]]}
+ if(['它属于哪里','它屬於哪裡','which affiliation'].includes(q)){
+   if(!line)return {choose:true,text:t('请先选一句','Select a line first')}
+   const link=entry.paths[0].edges.find(e=>e.from===selected)
+   return {stage:2,intent:'affiliation',text:line.name+' · '+link.id+' · '+nodeText(link.to,lang),links:[[link.id,sources.PAIR.url]]}
+ }
  const where=['它在画面哪里','它在畫面哪裡','where is it','它在哪儿','它在哪兒','where is it on the model'].includes(q)
  if(!where&&!['这句说什么','這句說什麼','what does this line mean','这句话是什么意思','這句話是什麼意思','what does this passage mean'].includes(q))return
  if(!line)return {choose:true,text:t('先选一句，再问这句或它。','Select one line first.')}
@@ -95,7 +100,7 @@ export function pairAnswer(entry,lang,text,selected){
  return {stage:where?3:1,text:line.name+' · 「'+line.line+'」 · '+detail,links:[['《灵枢·经脉第十》',line.source]],segment:where&&entry.id!=='G37'?line:undefined}
 }
 
-export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,previousId,stage=0}){
+export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,previousId,selected,intent,stage=0}){
  const entry=inquiry(id,lang)
  if(!entry||!read)return
  const tr=(cn,en)=>say(lang,cn,en)
@@ -124,6 +129,7 @@ export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,prev
    add(quiz,'summary',tr('核对回答','Check answer'))
    add(quiz,'p',entry.id+' '+tr('记录表里。两句原文写循行，模型由编者选作位置参照。','records the pairing. The lines describe routes. The model is an editorial reference.'))
    const show=n=>{
+     delete box.dataset.intent
      stage=route[n]?n:0
      box.dataset.stage=stage
      status.textContent=(stage+1)+' / '+route.length+' · '+route[stage]
@@ -137,9 +143,9 @@ export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,prev
    if(composePair&&['G25','G28','G31'].includes(entry.id)){
      const make=add(nav,'button',tr('把两句编成短课','Edit as a lesson'))
      make.id='pairCreate'
-     make.onclick=()=>composePair(entry,stage)
+     make.onclick=()=>composePair(entry,stage,select.value,box.dataset.intent)
    }
-   restart.onclick=()=>show(0)
+   restart.onclick=()=>{select.value='';select.onchange();show(0)}
    const askBox=add(guide,'details','')
    add(askBox,'summary',tr('问老师 · 本地资料问答','Ask the teacher · Local sources'))
    const select=add(askBox,'select','')
@@ -156,12 +162,13 @@ export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,prev
    const send=add(askBox,'button',tr('提问','Ask'))
    const output=add(askBox,'p','')
    output.id='pairAnswer';output.setAttribute('role','status')
-   select.onchange=()=>{output.replaceChildren();input.value=''}
+   select.onchange=()=>{box.dataset.selected=select.value;delete box.dataset.intent;output.replaceChildren();input.value=''}
    function answer(q){
      const r=pairAnswer(entry,lang,q,select.value)
      if(!r){output.textContent=tr('请用上方问题核对这组资料。','Choose one of the questions above.');return}
      if(!r.choose)show(r.stage)
-     if(r.stage===0)select.value=''
+     if(r.stage===0){select.value='';box.dataset.selected=''}
+     if(r.intent)box.dataset.intent=r.intent
      output.textContent=r.text+' '
      for(const [label,url] of r.links||[]){
        const a=add(output,'a',label+' ↗ ')
@@ -171,10 +178,14 @@ export function inquiryPanel(id,lang,{composePair,read,move,center,root,end,prev
    }
    send.onclick=()=>answer(input.value)
    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send.click()}}
-   for(const q of [tr('这句说什么','What does this line mean'),tr('哪条资料说表里','Which source states the pairing'),tr('它在画面哪里','Where is it'),tr('回到两句','Both lines')]){
+   for(const q of [tr('这句说什么','What does this line mean'),tr('哪条资料说表里','Which source states the pairing'),tr('它在画面哪里','Where is it'),tr('回到两句','Both lines'),tr('它属于哪里','Which affiliation')]){
      add(bar,'button',q).onclick=()=>answer(q)
    }
    show(previousId&&entry.id!==previousId?0:stage)
+   if(!previousId||previousId===entry.id){
+     if(lines.some(l=>l.channel===selected))box.dataset.selected=select.value=selected
+     if(intent)box.dataset.intent=intent
+   }
  }
  for(const line of lines){
    const section=add(box,'section','')

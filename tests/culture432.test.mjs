@@ -33,3 +33,22 @@ test('所有入口的原句随经脉走，含反读、讲义、视频数据、�
    assert.equal(count,137)
  }
 })
+
+import {pairAnswer} from '../src/cultureLinks.js'
+import {startOf} from '../src/lessonReceiver.js'
+test('正反读两句、归属和表里分别进入五个位置并保持侧别',()=>{
+ for(const id of ['肺','大肠','脾','心']){
+   const entry=inquiry(id,'zh-CN')
+   for(const [i,{channel:selected}] of entry.lines.entries()){
+     for(const [q,index] of [['它在哪儿',i],['这句话是什么意思',i],['它属于哪里',i+2],['哪条资料说表里',4]]){
+       const answer=pairAnswer(entry,'zh-CN',q,selected)
+       const {scenes}=pairSequence({entry,...answer,selected,sides:{[selected]:'R'}},'zh-CN')
+       assert.equal(startOf(scenes),index)
+       assert.ok(scenes[i].key.endsWith(':R')&&scenes[i+2].key.endsWith(':R'))
+       assert.match(citationFor(scenes[i]).relation,/同经/)
+       assert.deepEqual(citationRepairs(pack(scenes)),[])
+       lessonEdition(pack(scenes),'zh-CN')
+     }
+   }
+ }
+})
