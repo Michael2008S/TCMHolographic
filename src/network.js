@@ -15,7 +15,7 @@ import {flatNetwork} from './networkFlat.js'
 import {createNetworkSpace} from './networkSpace.js'
 export {neighborhood} from './networkModel.js'
 
-export function network(start,{open,locate,share,compose,playChannelLesson,readBridge,readExcerpt,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
+export function network(start,{open,locate,share,compose,courses,playChannelLesson,readBridge,readExcerpt,mode='3d',end=null,side='L',saved,readingLanguage,resolveTrial}){
  const modal=document.getElementById('network')
  const $=id=>modal.querySelector('#'+id)
  const initial=saved?.current||{root:start,end:end===start?null:end,mode,side}
@@ -197,6 +197,8 @@ export function network(start,{open,locate,share,compose,playChannelLesson,readB
          leave(()=>readExcerpt(line.index,where,snapshot))
        }:null})
      if(box){
+       if(compose&&courses&&['G28','G31','G37'].includes(box.dataset.relation))
+         courses(box,language,ctx=>leave(()=>compose(null,language,null,ctx)),side,box.dataset.relation)
        box.open=!!old?.open
        if(old)old.replaceWith(box)
        else $('netSelection').append(box)

@@ -146,3 +146,17 @@ test('逐句追问、切侧、回读、改时长和反读保留语境',()=>{
  assert.equal(localLesson('Explain lung and large intestine in 30 seconds',{},'en').story.refs.length,2)
  assert.equal(followupEdit('反过来讲','用30秒讲解肺与大肠的关系').query,'用30秒讲解大肠与肺的关系')
 })
+
+import {sampleCourses} from '../src/cultureClass.js'
+test('三节示范课可对读、自测、编排与同版重开',()=>{
+ for(const lang of langs)for(const side of ['L','R']){
+   const list=sampleCourses(lang,side)
+   assert.deepEqual(list.map(c=>c.edge),['G31',undefined,'G37'])
+   for(const {sequence:s,correct,answers,why} of list){
+     const p=validatePack({...pack(s.scenes),source:s.source,title:s.title})
+     assert.ok(why&&answers[correct]&&shortInput(delivery(p).hash))
+     assert.equal(s.scenes.filter(v=>v.citation).length,2)
+   }
+   assert.ok(list[0].sequence.scenes[0].key.endsWith(side))
+ }
+})

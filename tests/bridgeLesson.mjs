@@ -39,6 +39,12 @@ for(const [phone,lang] of [[true,'zh-CN'],[false,'en'],[true,'zh-Hant']])await p
  await tap('#firstWrist button:text-is("G31")')
  assert.match(await p.innerText('#firstWrist [role=status]'),/G31/)
  assert.equal(await p.inputValue('#verseSet'),'0')
+ assert.equal(await p.locator('#firstWrist [data-retell]').count(),3)
+ await p.locator('#firstWrist [data-retell="digits"]').evaluate(b=>{
+   b.parentElement.open=true;b.parentElement.parentElement.open=true
+   b.parentElement.querySelector('button').click()
+ })
+ assert.ok((await p.innerText('#firstWrist [data-courses] [aria-live] >> nth=1')).length>0)
  await p.locator('#firstWrist').evaluate(e=>e.open=false)
  await tap('[data-verse-mode=source]')
  const before=await p.evaluate(()=>JSON.stringify(localStorage))

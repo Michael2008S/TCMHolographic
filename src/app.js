@@ -64,6 +64,7 @@ import {relationFor} from './relationShots.js'
 import {projector,displayShot} from './storyboard.js'
 import {setupLanguages} from './languages.js'
 import {extensions} from './extensionManager.js'
+import {courseShelf} from './cultureClass.js'
 import {setupCreator} from './creator.js'
 import {checkedPlan as extensionShot} from './shotOptions.js'
 import {setupFlight} from './flight.js'
@@ -202,6 +203,7 @@ function relationsNetwork(id,end=null,mode='3d',saved=null,storedSide=null,readi
   const preferred=storedSide||(card.action==='route'?side:layers.closeSide)
   guide.stop();setPlaying(false);tutor.stopMic()
   openNetwork(id,{
+    courses:courseShelf,
     compose:(scene,lang,resolve,pair)=>creator.open(null,scene?describeShare(scene)?.hash:null,false,lang,resolve,pair),
     playChannelLesson:(steps,lang,trial)=>runPlan(steps,false,false,trial?{author:trial,notes:[]}:null,lang),
     readBridge:canReadCourse()?(saved,reverse)=>{
@@ -1703,7 +1705,7 @@ window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHo
 function openVerses(value,received=false){
   verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false,companion)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received,companion,look:companion!=null}))
 }
-$('openVerses').onclick=()=>openVerses()
+$('openVerses').onclick=()=>{openVerses();courseShelf($('verseShelf'),document.documentElement.lang,c=>creator.compose(c),'R')}
 const firstCourse=document.createElement('button')
 firstCourse.id='firstCourse';firstCourse.setAttribute('aria-haspopup','dialog')
 $('handPreview').before(firstCourse)
@@ -1731,6 +1733,7 @@ firstCourse.onclick=()=>{
    panel.append(btn)
  }
  panel.append(result,word('可跳过问题。保存本幅后，下次从首页续课回到原镜。','Skip this question or save a stop, then use Resume on Home.'))
+ courseShelf(panel,document.documentElement.lang,c=>creator.compose(c),'R')
  panel.querySelector('summary').focus()
 }
 function resumeCourse(item,fromSaved){
