@@ -16,6 +16,30 @@ export function fieldReport(build,platform,results,samples){
  const cases=Object.fromEntries(deviceTasks.map(k=>[k,['pass','issue','unavailable'].includes(results[k])?results[k]:'untested']))
  return {format:'guanluo-field-432/1',build,platform,cases,draws:grades.map(key=>samples.get(key)?.timings??null)}
 }
+export function measurementSession(){
+ const samples=new Map(),results={}
+ let platform='',session=0
+ return {samples,results,get platform(){return platform},
+   change(next){
+     if(next===platform)return
+     samples.clear()
+     for(const key of deviceTasks)delete results[key]
+     platform=next
+     session++
+   },
+   report(build,version){
+     const report=fieldReport(build,platform,results,samples)
+     const profiles=grades.map((grade,i)=>{
+       const r=samples.get(grade)
+       if(!r?.timings||r.frames!==r.timings.intervals||!Number.isInteger(r.ms)||r.ms<duration||r.ms>duration+1500){
+         report.draws[i]=null
+         return {grade,sample:null}
+       }
+       return {grade,sample:{ms:r.ms,intervals:r.frames,p50:r.timings.p50,p95:r.timings.p95,worst:r.timings.worst}}
+     })
+     return {...report,format:'guanluo-field-434/1',version,session,profiles,maxGapMs:1500}
+   }}
+}
 export function intervalCheck(intervals){
  let first,last,frames=0
  return now=>{
@@ -32,7 +56,7 @@ const $=id=>document.getElementById(id)
 const elapsed=()=>Math.max(1,Math.round(performance.now()))
 export function deviceCheck(state,refresh){
  let first=null,wrist=null,status='',active
- const samples=new Map()
+ const measurement=measurementSession(),{samples,results}=measurement
  let info,button,report,summary,clear
  const ready=()=>{
    const n=Number($('cacheState')?.dataset.readyAfter)
@@ -67,6 +91,12 @@ export function deviceCheck(state,refresh){
    if(active)return stop(w('已停止，未写入本次结果。','Stopped. No new result.'))
    if(!eligible()||state.mode==='auto'){
      status=w('请在首页开启正常速度的呼吸与心跳，关闭自转，选择手动画质。','Use normal breathing and heartbeat at Home, stop rotation and select a manual quality.')
+     return paint()
+   }
+   if(!measurement.platform){
+     $('fieldPlatform').parentElement.open=true
+     $('fieldPlatform').focus()
+     status=w('请先选择本次实测设备，切换会清空本组数据。','Select platform first. Switching resets this session.')
      return paint()
    }
    const intervals=[]
@@ -111,28 +141,33 @@ export function deviceCheck(state,refresh){
    field.innerHTML='<summary>'+w('真机与恢复验收','Device and recovery checks')+'</summary>'
    platform.add(new Option(w('选择设备','Select platform'),''))
    for(const name of ['iPhone','Android','Windows x64','Mac Apple Silicon'])platform.add(new Option(name,name))
-   field.append(platform)
+   platform.id='fieldPlatform'
+   platform.value=measurement.platform
+   field.append(platform,w(' 切换设备将清空本组帧耗时和验收记录。',' Switching clears timings and checks.'))
    const labels=['断网重开','弱网首课','图形故障恢复','私人备份重开','跨机接收','安装','升级保留资料','次日续读','第七天重开']
-   const results={}
    for(const [i,key] of deviceTasks.entries()){
      const line=document.createElement('label'),choice=document.createElement('select')
      line.style.display='block';line.textContent=w(labels[i],key)+' '
      for(const [v,title] of [['untested','未测'],['pass','通过'],['issue','有问题'],['unavailable','条件不足']])choice.add(new Option(w(title,v),v))
+     choice.value=results[key]||'untested'
      choice.onchange=()=>{results[key]=choice.value}
      line.append(choice);field.append(line)
    }
    const file=document.createElement('button')
    file.textContent=w('导出本次验收与帧耗时','Export checks and frame timings')
-   file.type='button';file.id='fieldReport';file.disabled=true
+   file.type='button';file.id='fieldReport';file.disabled=!platform.value
    platform.onchange=()=>{
+     stop()
+     measurement.change(platform.value)
+     status=''
+     paint()
      file.disabled=!platform.value
      for(const select of field.querySelectorAll('label select'))select.selectedIndex=0
-     for(const key of deviceTasks)delete results[key]
    }
    file.onclick=()=>{
      const build=document.querySelector('meta[name=guanluo-build]').content
      const a=document.createElement('a')
-     a.href=URL.createObjectURL(new Blob([JSON.stringify(fieldReport(build,platform.value,results,samples),null,2)],{type:'application/json'}))
+     a.href=URL.createObjectURL(new Blob([JSON.stringify(measurement.report(build,document.querySelector('meta[name=guanluo-version]').content),null,2)],{type:'application/json'}))
      a.download='guanluo-field-'+build+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
    }
    field.append(file);wrap.append(field)

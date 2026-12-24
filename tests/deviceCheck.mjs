@@ -85,7 +85,12 @@ try{
    }
    await writeFile('.work/next/device-check-simulated.json',JSON.stringify({browser:'Chrome mobile emulation only',build:original.build,measurements:results},null,2))
    await shot('device-simulated')
-   await tap('#clearDevice')
+   await tap('#deviceCheck details summary')
+   assert.equal(await p.inputValue('#fieldPlatform'),'Android')
+   await p.selectOption('#fieldPlatform','iPhone')
+   assert.deepEqual((await read()).rates,[null,null,null,null])
+   await tap('#deviceCheck details summary')
+   assert.ok(await p.isDisabled('#clearDevice'))
    assert.deepEqual(await read(),original)
    assert(await p.evaluate(()=>document.getElementById('layers').scrollWidth<=document.getElementById('layers').clientWidth+1))
  },{url,viewport:{width:375,height:707}})

@@ -187,3 +187,20 @@ test('跟随只在双支原图开放，肺九段保留意见不作签核',()=>{
  assert.equal(r.rows.length,9);assert.equal(r.approved,false)
  assert.equal(r.rows.filter(x=>x.state==='pending').length,7)
 })
+
+import {measurementSession} from '../src/deviceCheck.js'
+test('设备切换清空数据和结果，未完成区间不计入实测',()=>{
+ const m=measurementSession()
+ assert.throws(()=>m.report('x','4'))
+ m.change('Android')
+ const r={frames:30,ms:30000,timings:{intervals:30,p50:1000,p95:1000,worst:1000}}
+ m.samples.set('eco',r);m.samples.set('high',{...r,ms:20})
+ m.results.share='pass'
+ const a=m.report('x','4')
+ assert.equal(a.profiles[0].grade,'eco');assert.equal(a.profiles[0].sample.ms,30000)
+ assert.equal(a.draws[2],null)
+ m.change('iPhone')
+ const b=m.report('x','4')
+ assert.notEqual(a.session,b.session);assert.ok(b.draws.every(x=>x===null))
+ assert.equal(b.cases.share,'untested')
+})
