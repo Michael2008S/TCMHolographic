@@ -282,3 +282,7 @@ body.observingScene #viewer #tools :is(#commandBtn,#saveFocus){display:none}
 #verseShare canvas:not([hidden]){display:block;width:min(204px,100%);margin:12px auto;image-rendering:pixelated}
 #discover #resumeManual:not([hidden])+#resumeVisit{margin-top:0;background:#17383c;color:var(--jade);border-color:#326260}
 #discover #resumeManual:not([hidden])+#resumeVisit:hover{background:#245052}
+
+.miniDemos:has(#firstCourse){grid-template-columns:auto minmax(0,1.5fr) minmax(0,1fr)}
+.miniDemos #firstCourse{color:var(--amber);padding-inline:6px}
+.miniDemos:has(#firstCourse) button{white-space:normal;line-height:1.25;min-width:0;overflow-wrap:anywhere}

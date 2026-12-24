@@ -1704,6 +1704,35 @@ function openVerses(value,received=false){
   verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false,companion)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received,companion,look:companion!=null}))
 }
 $('openVerses').onclick=()=>openVerses()
+const firstCourse=document.createElement('button')
+firstCourse.id='firstCourse';firstCourse.setAttribute('aria-haspopup','dialog')
+$('handPreview').before(firstCourse)
+function labelFirstCourse(){
+ firstCourse.textContent=word('第一课','First lesson')
+ firstCourse.title=word('读两句，找表里，讲给朋友听','Read, compare and retell')
+}
+labelFirstCourse()
+document.addEventListener('guanluo:language',labelFirstCourse)
+firstCourse.onclick=()=>{
+ openVerses(0)
+ const panel=$('firstWrist')
+ if(!panel)return
+ panel.open=true
+ const question=document.createElement('p')
+ question.textContent=word('哪份资料写了表里配对？','Which record gives the traditional pairing?')
+ const result=document.createElement('p')
+ result.setAttribute('role','status')
+ panel.append(question)
+ for(const [label,feedback] of [
+   [word('指端原句','Passages'),word('原文描述方向和指端。到第四站核对关系资料。','The lines describe fingers and direction. Check the fourth stop.')],
+   ['G31',word('G31 记载表里。试着说说两句原文各指哪里。','G31 records the pairing. Where does each line lead?')]]){
+   const btn=document.createElement('button')
+   btn.textContent=label;btn.onclick=()=>{result.textContent=feedback}
+   panel.append(btn)
+ }
+ panel.append(result,word('可跳过问题。保存本幅后，下次从首页续课回到原镜。','Skip this question or save a stop, then use Resume on Home.'))
+ panel.querySelector('summary').focus()
+}
 function resumeCourse(item,fromSaved){
   const {lesson,position,refs,companion}=reopenCourse(item)
   const back=fromSaved?()=>$('saved').click():null
