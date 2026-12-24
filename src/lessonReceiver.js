@@ -33,7 +33,7 @@ export function shortInput(text,lang='zh-CN'){
  }catch{return}
 }
 
-export const lessonMinimum=scenes=>scenes.some(s=>/^(h|t1|g(22|34|37))/.test(s.citation))?31:scenes.some(s=>s.citation?.startsWith('g'))?29:28
+export const lessonMinimum=scenes=>scenes.some(s=>s.citation==='w0b')?33:scenes.some(s=>/^(h|t1|g(22|34|37))/.test(s.citation))?31:scenes.some(s=>s.citation?.startsWith('g'))?29:28
 export function delivery(pack,site=publicDestination()){
  const scenes=validatePack(pack).data.scenes
  const hash=code(scenes)

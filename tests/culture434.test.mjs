@@ -106,3 +106,23 @@ test('专项核对区分送审与审阅构建，排除未来日期和不适用�
  mixed.origin='abcde00002'
  await assert.rejects(compareReview(p,mixed))
 })
+
+import {lessonSources,citationFor} from '../src/lessonSources.js'
+import {catalogRequirement} from '../src/packCatalog.js'
+test('35 条旧版原文固定，新增白话不覆盖旧课，版本要求随副本变化',()=>{
+ for(const lang of langs){
+   const rows=lessonSources(lang)
+   assert.equal(rows.filter(r=>r.revision==='4.31 / 1').length,35)
+   assert.ok(rows.every(r=>Object.isFrozen(r)&&r.lang===lang&&r.edition&&r.url))
+   const p=pack([{key:'point:LU10:L',seconds:10,citation:'w0'}])
+   const old=citationFor(p.data.scenes[0],lang)
+   p.data.scenes[0].citation='w0b'
+   assert.equal(catalogRequirement(p).version,'4.33')
+   const data=delivery(p,{receiver:{major:4,minor:32}})
+   assert.equal(data.full,false)
+   const fresh=citationFor(shortInput(data.hash,lang).sequence.scenes[0],lang)
+   assert.equal(old.quote,fresh.quote);assert.notEqual(old.plain,fresh.plain)
+   assert.equal(fresh.previous,old.id)
+   assert.ok(storySheet(p,lang,true).includes('4.33 / 2'))
+ }
+})

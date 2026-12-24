@@ -1,130 +1,57 @@
-// Frozen text and translations. Assign new IDs to editorial revisions.
-const readings={
- "zh-CN": {
-  "t1h0": {
-   "id": "t1h0",
-   "quote": "故能形與神俱",
-   "plain": "读“俱”，看“形”和哪个字并列。这里把形与神放在一起读。",
-   "url": "https://zh.wikisource.org/zh/黃帝內經/素問第一卷#上古天真論篇第一",
-   "ref": "《素问》 · 上古天真论篇第一",
-   "revision": "4.31 / 1"
-  },
-  "t1h1": {
-   "id": "t1h1",
-   "quote": "被髮緩形",
-   "plain": "转到春段，读“缓”怎样修饰“形”。两处同字的语境不同，图中没有对应的定位点。",
-   "url": "https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二",
-   "ref": "《素问》 · 四气调神大论篇第二 · 春段",
-   "revision": "4.31 / 1"
-  },
-  "t1d0": {
-   "id": "t1d0",
-   "quote": "起於大指之端",
-   "plain": "先在段名找“足”，再看句尾的“大指”。这里读作足的大趾。",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%84%BE%E8%B6%B3%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 脾足太陰之脈 · 8",
-   "revision": "4.31 / 1"
-  },
-  "t1d1": {
-   "id": "t1d1",
-   "quote": "起於小指之端",
-   "plain": "这段的段名写“手”，小指指手的小指。两句开头相同，所说的部位不同。",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%B0%8F%E8%85%B8%E6%89%8B%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%B0%8F%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 小腸手太陽之脈 · 9",
-   "revision": "4.31 / 1"
-  },
-  "t1d2": {
-   "id": "t1d2",
-   "quote": "循魚際，出大指之端",
-   "plain": "段名是“肺手太陰”，还有“魚際”作提示。这里读作拇指。把三句并列是编者的选择。",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 肺手太陰之脈 · 70",
-   "revision": "4.31 / 1"
-  }
- },
- "zh-Hant": {
-  "t1h0": {
-   "id": "t1h0",
-   "quote": "故能形與神俱",
-   "plain": "讀“俱”，看“形”和哪個字並列。這裡把形與神放在一起讀。",
-   "url": "https://zh.wikisource.org/zh/黃帝內經/素問第一卷#上古天真論篇第一",
-   "ref": "《素问》 · 上古天真論篇第一",
-   "revision": "4.31 / 1"
-  },
-  "t1h1": {
-   "id": "t1h1",
-   "quote": "被髮緩形",
-   "plain": "轉到春段，讀“緩”怎樣修饰“形”。兩處同字的語境不同，圖中沒有對應的定位點。",
-   "url": "https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二",
-   "ref": "《素问》 · 四氣調神大論篇第二 · 春段",
-   "revision": "4.31 / 1"
-  },
-  "t1d0": {
-   "id": "t1d0",
-   "quote": "起於大指之端",
-   "plain": "先在段名找“足”，再看句尾的“大指”。這裡讀作足的大趾。",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%84%BE%E8%B6%B3%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 脾足太陰之脈 · 8",
-   "revision": "4.31 / 1"
-  },
-  "t1d1": {
-   "id": "t1d1",
-   "quote": "起於小指之端",
-   "plain": "這段的段名寫“手”，小指指手的小指。兩句開頭相同，所說的部位不同。",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%B0%8F%E8%85%B8%E6%89%8B%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%B0%8F%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 小腸手太陽之脈 · 9",
-   "revision": "4.31 / 1"
-  },
-  "t1d2": {
-   "id": "t1d2",
-   "quote": "循魚際，出大指之端",
-   "plain": "段名是“肺手太陰”，還有“魚際”作提示。這裡讀作拇指。把三句並列是編者的選擇。",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 肺手太陰之脈 · 70",
-   "revision": "4.31 / 1"
-  }
- },
- "en": {
-  "t1h0": {
-   "id": "t1h0",
-   "quote": "故能形與神俱",
-   "plain": "Look at 俱. Which character stands alongside 形? Read 形 and 神 as a pair.",
-   "url": "https://zh.wikisource.org/zh/黃帝內經/素問第一卷#上古天真論篇第一",
-   "ref": "《素问》 · Suwen · Chapter 1",
-   "revision": "4.31 / 1"
-  },
-  "t1h1": {
-   "id": "t1h1",
-   "quote": "被髮緩形",
-   "plain": "In the spring passage, see how 緩 modifies 形. The contexts differ. Neither gives a model location.",
-   "url": "https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二",
-   "ref": "《素问》 · Suwen · Chapter 2 · Spring",
-   "revision": "4.31 / 1"
-  },
-  "t1d0": {
-   "id": "t1d0",
-   "quote": "起於大指之端",
-   "plain": "Find 足 (foot) in the heading. Here 大指 refers to the big toe.",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%84%BE%E8%B6%B3%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 脾足太陰之脈 · 8",
-   "revision": "4.31 / 1"
-  },
-  "t1d1": {
-   "id": "t1d1",
-   "quote": "起於小指之端",
-   "plain": "手 (hand) in this heading places 小指 at the little finger. The shared verb does not put them in the same place.",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%B0%8F%E8%85%B8%E6%89%8B%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%B0%8F%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 小腸手太陽之脈 · 9",
-   "revision": "4.31 / 1"
-  },
-  "t1d2": {
-   "id": "t1d2",
-   "quote": "循魚際，出大指之端",
-   "plain": "Here 手 and 魚際 give context. Read 大指 as the thumb. Comparing these three excerpts is an editorial choice.",
-   "url": "https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF",
-   "ref": "《灵枢·经脉》 · 肺手太陰之脈 · 70",
-   "revision": "4.31 / 1"
-  }
- }
-}
-export const textEdition=(lang="zh-CN")=>readings[lang]??readings["zh-CN"]
+// Published IDs pin both the transcription and all three editorial readings.
+// Keep previous rows when a revision is added.
+const archive=[
+ {"id":"w0","quote":"循魚際，出大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["《灵枢·经脉第十》 · 肺手太陰之脈 · 70","沿着拇指根部隆起的区域走，来到拇指末端。"],["《灵枢·经脉第十》 · 肺手太陰之脈 · 70","沿著拇指根部隆起的區域走，來到拇指末端。"],["《灵枢·经脉第十》 · 肺手太陰之脈 · 70","Along the raised area at the base of the thumb to its tip."]]},
+ {"id":"w1","quote":"從腕後直出次指內廉","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%9E%E8%85%95%E5%BE%8C%E7%9B%B4%E5%87%BA%E6%AC%A1%E6%8C%87%E5%85%A7%E5%BB%89","words":[["《灵枢·经脉第十》 · 肺手太陰之脈 · 84","从手腕后方分出去，走向食指内侧。对照主线所到的拇指末端。"],["《灵枢·经脉第十》 · 肺手太陰之脈 · 84","從手腕後方分出去，走向食指內側。對照主線所到的拇指末端。"],["《灵枢·经脉第十》 · 肺手太陰之脈 · 84","A branch leaves the wrist for the inner side of the index finger. Compare the main path to the thumb."]]},
+ {"id":"g250","quote":"下出腋下","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%BF%83%E6%89%8B%E5%B0%91%E9%99%B0%E4%B9%8B%E8%84%88,%E4%B8%8B%E5%87%BA%E8%85%8B%E4%B8%8B","channel":"HT","words":[["《灵枢·经脉第十》 · 手少阴心经 · HT","向下行，到腋下这一带显出。"],["《灵枢·经脉第十》 · 手少陰心經 · HT","向下行，到腋下這一帶顯出。"],["《灵枢·经脉第十》 · Heart channel · HT","The route descends and emerges near the armpit."]]},
+ {"id":"g251","quote":"起於小指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%B0%8F%E8%85%B8%E6%89%8B%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%B0%8F%E6%8C%87%E4%B9%8B%E7%AB%AF","channel":"SI","words":[["《灵枢·经脉第十》 · 手太阳小肠经 · SI","这一段以小指末端为起点。"],["《灵枢·经脉第十》 · 手太陽小腸經 · SI","這一段以小指末端為起點。"],["《灵枢·经脉第十》 · Small intestine channel · SI","The route begins at the tip of the little finger."]]},
+ {"id":"g280","quote":"起於大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%84%BE%E8%B6%B3%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","channel":"SP","words":[["《灵枢·经脉第十》 · 足太阴脾经 · SP","这里说从大脚趾末端开始。对照肺经的“大指”，留意手足之别。"],["《灵枢·经脉第十》 · 足太陰脾經 · SP","這裡說從大腳趾末端開始。對照肺經的“大指”，留意手足之別。"],["《灵枢·经脉第十》 · Spleen channel · SP","The first digit here is the big toe. Compare the thumb in the Lung passage."]]},
+ {"id":"g281","quote":"下循鼻外","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%83%83%E8%B6%B3%E9%99%BD%E6%98%8E%E4%B9%8B%E8%84%88,%E4%B8%8B%E5%BE%AA%E9%BC%BB%E5%A4%96","channel":"ST","words":[["《灵枢·经脉第十》 · 足阳明胃经 · ST","沿着鼻子的外侧向下走。"],["《灵枢·经脉第十》 · 足陽明胃經 · ST","沿著鼻子的外側向下走。"],["《灵枢·经脉第十》 · Stomach channel · ST","The route descends beside the nose."]]},
+ {"id":"g310","quote":"循魚際，出大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","channel":"LU","words":[["《灵枢·经脉第十》 · 手太阴肺经 · LU","沿着拇指根部隆起的区域走，来到拇指末端。"],["《灵枢·经脉第十》 · 手太陰肺經 · LU","沿著拇指根部隆起的區域走，來到拇指末端。"],["《灵枢·经脉第十》 · Lung channel · LU","Along the raised area at the base of the thumb to its tip."]]},
+ {"id":"g311","quote":"出合谷兩骨之間","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%A4%A7%E8%85%B8%E6%89%8B%E9%99%BD%E6%98%8E%E4%B9%8B%E8%84%88,%E5%87%BA%E5%90%88%E8%B0%B7%E5%85%A9%E9%AA%A8%E4%B9%8B%E9%96%93","channel":"LI","words":[["《灵枢·经脉第十》 · 手阳明大肠经 · LI","这一段提到合谷，写的是从两骨之间经过。"],["《灵枢·经脉第十》 · 手陽明大腸經 · LI","這一段提到合谷，寫的是從兩骨之間經過。"],["《灵枢·经脉第十》 · Large intestine channel · LI","The passage describes Hegu between two bones."]]},
+ {"id":"g220","quote":"上循足跗上廉","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%9D%E8%B6%B3%E5%8E%A5%E9%99%B0%E4%B9%8B%E8%84%88,%E4%B8%8A%E5%BE%AA%E8%B6%B3%E8%B7%97%E4%B8%8A%E5%BB%89","channel":"LR","words":[["《灵枢·经脉第十》 · 足厥阴肝经 · LR","沿着足背上缘向上行。"],["《灵枢·经脉第十》 · 足厥陰肝經 · LR","沿著足背上緣向上行。"],["《灵枢·经脉第十》 · Liver channel · LR","Follow the upper edge of the top of the foot."]]},
+ {"id":"g221","quote":"起於目銳眥","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%86%BD%E8%B6%B3%E5%B0%91%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E7%9B%AE%E9%8A%B3%E7%9C%A5","channel":"GB","words":[["《灵枢·经脉第十》 · 足少阳胆经 · GB","这里的锐眦指外眼角，这一段从这里写起。"],["《灵枢·经脉第十》 · 足少陽膽經 · GB","這裡的銳眥指外眼角，這一段從這裡寫起。"],["《灵枢·经脉第十》 · Gallbladder channel · GB","The passage starts at the outer corner of the eye."]]},
+ {"id":"g340","quote":"斜走足心","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%85%8E%E8%B6%B3%E5%B0%91%E9%99%B0%E4%B9%8B%E8%84%88,%E6%96%9C%E8%B5%B0%E8%B6%B3%E5%BF%83","channel":"KI","words":[["《灵枢·经脉第十》 · 足少阴肾经 · KI","斜着走向脚底中央一带。模型只显示已有的足部标注。"],["《灵枢·经脉第十》 · 足少陰腎經 · KI","斜著走向腳底中央一帶。模型只顯示已有的足部標注。"],["《灵枢·经脉第十》 · Kidney channel · KI","The line runs diagonally toward the middle of the sole. The atlas shows selected markers."]]},
+ {"id":"g341","quote":"起於目內眥","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%86%80%E8%83%B1%E8%B6%B3%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E7%9B%AE%E5%85%A7%E7%9C%A5","channel":"BL","words":[["《灵枢·经脉第十》 · 足太阳膀胱经 · BL","从靠近鼻梁的内眼角起。可与胆经的外眼角对读。"],["《灵枢·经脉第十》 · 足太陽膀胱經 · BL","從靠近鼻梁的內眼角起。可與膽經的外眼角對讀。"],["《灵枢·经脉第十》 · Bladder channel · BL","Start at the inner corner of the eye, near the nose. Compare the outer corner in the Gallbladder passage."]]},
+ {"id":"g370","quote":"入肘中","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%BF%83%E4%B8%BB%E6%89%8B%E5%8E%A5%E9%99%B0%E5%BF%83%E5%8C%85%E7%B5%A1%E4%B9%8B%E8%84%88,%E5%85%A5%E8%82%98%E4%B8%AD","channel":"PC","words":[["《灵枢·经脉第十》 · 手厥阴心包经 · PC","经过肘部的中间区域。"],["《灵枢·经脉第十》 · 手厥陰心包經 · PC","經過肘部的中間區域。"],["《灵枢·经脉第十》 · Pericardium channel · PC","The line passes through the middle of the elbow area."]]},
+ {"id":"g371","quote":"上出兩指之間","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E4%B8%89%E7%84%A6%E6%89%8B%E5%B0%91%E9%99%BD%E4%B9%8B%E8%84%88,%E4%B8%8A%E5%87%BA%E5%85%A9%E6%8C%87%E4%B9%8B%E9%96%93","channel":"TE","words":[["《灵枢·经脉第十》 · 手少阳三焦经 · TE","沿着前文提到的手指向上，从相邻两指之间走出。"],["《灵枢·经脉第十》 · 手少陽三焦經 · TE","沿著前文提到的手指向上，從相鄰兩指之間走出。"],["《灵枢·经脉第十》 · Triple energizer channel · TE","Moving up from the finger mentioned earlier, the path emerges between two fingers."]]},
+ {"id":"s0","quote":"春三月，此謂發陳。天地俱生，萬物以榮。","url":"https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二","words":[["《素问·四气调神大论篇第二》 · 春段开头","读“发”时，接着找“生”和“荣”，看这一段如何展开春景。"],["《素問·四氣調神大論篇第二》 · 春段開頭","讀“發”時，接著找“生”和“榮”，看這一段如何展開春景。"],["Suwen · Chapter 2 · Spring opening","Read 發 with 生 and 榮 in the next sentence. Look for an image of emerging life."]]},
+ {"id":"s1","quote":"夏三月，此謂蕃秀。天地氣交，萬物華實。","url":"https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二","words":[["《素问·四气调神大论篇第二》 · 夏段开头","读“蕃秀”时，接着看“華實”，把视线从花移向果实。"],["《素問·四氣調神大論篇第二》 · 夏段開頭","讀“蕃秀”時，接著看“華實”，把視線從花移向果實。"],["Suwen · Chapter 2 · Summer opening","Read 蕃秀 alongside 華實. Shift your attention from blossom to fruit."]]},
+ {"id":"s2","quote":"秋三月，此謂容平。天氣以急，地氣以明。","url":"https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二","words":[["《素问·四气调神大论篇第二》 · 秋段开头","读“容平”时，找下一句中分别写天与地的两个字“急”和“明”。"],["《素問·四氣調神大論篇第二》 · 秋段開頭","讀“容平”時，找下一句中分別寫天與地的兩個字“急”和“明”。"],["Suwen · Chapter 2 · Autumn opening","Read 容平 with the paired descriptions of sky and earth. Look for 急 and 明."]]},
+ {"id":"s3","quote":"冬三月，此謂閉藏。水冰地坼，無擾乎陽。","url":"https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二","words":[["《素问·四气调神大论篇第二》 · 冬段开头","读“藏”时，接着找“冰”和“坼”，想一想藏在地表之下的景象。"],["《素問·四氣調神大論篇第二》 · 冬段開頭","讀“藏”時，接著找“冰”和“坼”，想一想藏在地表之下的景象。"],["Suwen · Chapter 2 · Winter opening","Read 藏 with 冰 and 坼 in the next sentence. Imagine what stays out of sight beneath the ground."]]},
+ {"id":"t1h0","quote":"故能形與神俱","url":"https://zh.wikisource.org/zh/黃帝內經/素問第一卷#上古天真論篇第一","words":[["《素问》 · 上古天真论篇第一","读“俱”，看“形”和哪个字并列。这里把形与神放在一起读。"],["《素问》 · 上古天真論篇第一","讀“俱”，看“形”和哪個字並列。這裡把形與神放在一起讀。"],["《素问》 · Suwen · Chapter 1","Look at 俱. Which character stands alongside 形? Read 形 and 神 as a pair."]]},
+ {"id":"t1h1","quote":"被髮緩形","url":"https://zh.wikisource.org/zh/黃帝內經/素問第一卷#四氣調神大論篇第二","words":[["《素问》 · 四气调神大论篇第二 · 春段","转到春段，读“缓”怎样修饰“形”。两处同字的语境不同，图中没有对应的定位点。"],["《素问》 · 四氣調神大論篇第二 · 春段","轉到春段，讀“緩”怎樣修饰“形”。兩處同字的語境不同，圖中沒有對應的定位點。"],["《素问》 · Suwen · Chapter 2 · Spring","In the spring passage, see how 緩 modifies 形. The contexts differ. Neither gives a model location."]]},
+ {"id":"t1d0","quote":"起於大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%84%BE%E8%B6%B3%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["《灵枢·经脉》 · 脾足太陰之脈 · 8","先在段名找“足”，再看句尾的“大指”。这里读作足的大趾。"],["《灵枢·经脉》 · 脾足太陰之脈 · 8","先在段名找“足”，再看句尾的“大指”。這裡讀作足的大趾。"],["《灵枢·经脉》 · 脾足太陰之脈 · 8","Find 足 (foot) in the heading. Here 大指 refers to the big toe."]]},
+ {"id":"t1d1","quote":"起於小指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%B0%8F%E8%85%B8%E6%89%8B%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%B0%8F%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["《灵枢·经脉》 · 小腸手太陽之脈 · 9","这段的段名写“手”，小指指手的小指。两句开头相同，所说的部位不同。"],["《灵枢·经脉》 · 小腸手太陽之脈 · 9","這段的段名寫“手”，小指指手的小指。兩句開頭相同，所說的部位不同。"],["《灵枢·经脉》 · 小腸手太陽之脈 · 9","手 (hand) in this heading places 小指 at the little finger. The shared verb does not put them in the same place."]]},
+ {"id":"t1d2","quote":"循魚際，出大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["《灵枢·经脉》 · 肺手太陰之脈 · 70","段名是“肺手太陰”，还有“魚際”作提示。这里读作拇指。把三句并列是编者的选择。"],["《灵枢·经脉》 · 肺手太陰之脈 · 70","段名是“肺手太陰”，還有“魚際”作提示。這裡讀作拇指。把三句並列是編者的選擇。"],["《灵枢·经脉》 · 肺手太陰之脈 · 70","Here 手 and 魚際 give context. Read 大指 as the thumb. Comparing these three excerpts is an editorial choice."]]},
+ {"id":"h0","quote":"循魚際，出大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%BA%E6%89%8B%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E5%BE%AA%E9%AD%9A%E9%9A%9B%EF%BC%8C%E5%87%BA%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["寅时 03:00–05:00 · 《灵枢·经脉》 · 肺手太陰之脈","从胸前跟到大拇指，再读腕后向食指分出的支脉。下一段从手指看起。"],["寅時 03:00–05:00 · 《灵枢·经脉》 · 肺手太陰之脈","從胸前跟到大拇指，再讀腕後向食指分出的支脈。下一段從手指看起。"],["Yin 03:00–05:00 · 《灵枢·经脉》 · 肺手太陰之脈","Follow the line to the thumb, then find the branch from the wrist to the index finger."]]},
+ {"id":"h1","quote":"出合谷兩骨之間","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%A4%A7%E8%85%B8%E6%89%8B%E9%99%BD%E6%98%8E%E4%B9%8B%E8%84%88,%E5%87%BA%E5%90%88%E8%B0%B7%E5%85%A9%E9%AA%A8%E4%B9%8B%E9%96%93","words":[["卯时 05:00–07:00 · 《灵枢·经脉》 · 大腸手陽明之脈","从食指沿手背向上观察，留意路线最后怎样靠近鼻旁。转到侧面更容易看清手背。"],["卯時 05:00–07:00 · 《灵枢·经脉》 · 大腸手陽明之脈","從食指沿手背向上觀察，留意路線最後怎樣靠近鼻旁。轉到側面更容易看清手背。"],["Mao 05:00–07:00 · 《灵枢·经脉》 · 大腸手陽明之脈","Trace the back of the hand from the index finger. Turn to the side and follow the line toward the nose."]]},
+ {"id":"h2","quote":"下循鼻外","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%83%83%E8%B6%B3%E9%99%BD%E6%98%8E%E4%B9%8B%E8%84%88,%E4%B8%8B%E5%BE%AA%E9%BC%BB%E5%A4%96","words":[["辰时 07:00–09:00 · 《灵枢·经脉》 · 胃足陽明之脈","从鼻旁转向躯干，顺着腿部看到足背。换段时光点短暂消失，模型没有在缺口补画连线。"],["辰時 07:00–09:00 · 《灵枢·经脉》 · 胃足陽明之脈","從鼻旁轉向軀幹，順著腿部看到足背。換段時光點短暫消失，模型沒有在缺口補畫連線。"],["Chen 07:00–09:00 · 《灵枢·经脉》 · 胃足陽明之脈","Follow the nose, trunk and leg to the top of the foot. A gap in the drawing has no connecting line."]]},
+ {"id":"h3","quote":"起於大指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%84%BE%E8%B6%B3%E5%A4%AA%E9%99%B0%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%A4%A7%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["巳时 09:00–11:00 · 《灵枢·经脉》 · 脾足太陰之脈","先找大脚趾，再从足内侧往上看。和寅时肺经对照，两条摘句中的“大指”所指不同。"],["巳時 09:00–11:00 · 《灵枢·经脉》 · 脾足太陰之脈","先找大腳趾，再從足內側往上看。和寅時肺經對照，兩條摘句中的“大指”所指不同。"],["Si 09:00–11:00 · 《灵枢·经脉》 · 脾足太陰之脈","Follow the big toe and inner foot. Compare the same wording in the Lung passage about the hand."]]},
+ {"id":"h4","quote":"下出腋下","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%BF%83%E6%89%8B%E5%B0%91%E9%99%B0%E4%B9%8B%E8%84%88,%E4%B8%8B%E5%87%BA%E8%85%8B%E4%B8%8B","words":[["午时 11:00–13:00 · 《灵枢·经脉》 · 心手少陰之脈","从腋下到手的小指，观察手臂内侧的路线。转动模型，再和下一时辰的手外侧对照。"],["午時 11:00–13:00 · 《灵枢·经脉》 · 心手少陰之脈","從腋下到手的小指，觀察手臂內側的路線。轉動模型，再和下一時辰的手外側對照。"],["Wu 11:00–13:00 · 《灵枢·经脉》 · 心手少陰之脈","Trace the inner arm from the armpit to the little finger. Compare the outer arm in the next period."]]},
+ {"id":"h5","quote":"起於小指之端","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%B0%8F%E8%85%B8%E6%89%8B%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E5%B0%8F%E6%8C%87%E4%B9%8B%E7%AB%AF","words":[["未时 13:00–15:00 · 《灵枢·经脉》 · 小腸手太陽之脈","从小指外侧沿手臂走向肩背。试着把视角转到背面，找出肩部曲折的一段。"],["未時 13:00–15:00 · 《灵枢·经脉》 · 小腸手太陽之脈","從小指外側沿手臂走向肩背。試著把視角轉到背面，找出肩部曲折的一段。"],["Wei 13:00–15:00 · 《灵枢·经脉》 · 小腸手太陽之脈","Turn toward the back to see the bends near the shoulder. Start at the little finger."]]},
+ {"id":"h6","quote":"起於目內眥","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%86%80%E8%83%B1%E8%B6%B3%E5%A4%AA%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E7%9B%AE%E5%85%A7%E7%9C%A5","words":[["申时 15:00–17:00 · 《灵枢·经脉》 · 膀胱足太陽之脈","从内眼角起，转到背面，看脊背两行体表标记。两列换行按标注次序展示。"],["申時 15:00–17:00 · 《灵枢·经脉》 · 膀胱足太陽之脈","從內眼角起，轉到背面，看脊背兩行體表標記。兩列換行按標注次序展示。"],["Shen 15:00–17:00 · 《灵枢·经脉》 · 膀胱足太陽之脈","Find the inner corner of the eye. Turn to the back to follow two rows in catalogue order."]]},
+ {"id":"h7","quote":"斜走足心","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%85%8E%E8%B6%B3%E5%B0%91%E9%99%B0%E4%B9%8B%E8%84%88,%E6%96%9C%E8%B5%B0%E8%B6%B3%E5%BF%83","words":[["酉时 17:00–19:00 · 《灵枢·经脉》 · 腎足少陰之脈","先转到足底，再从腿的内侧向上看。对照前一时辰的背面路线。"],["酉時 17:00–19:00 · 《灵枢·经脉》 · 腎足少陰之脈","先轉到足底，再從腿的內側向上看。對照前一時辰的背面路線。"],["You 17:00–19:00 · 《灵枢·经脉》 · 腎足少陰之脈","Look at the sole, then follow the inner leg upward. Compare the back in the previous period."]]},
+ {"id":"h8","quote":"入肘中","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E5%BF%83%E4%B8%BB%E6%89%8B%E5%8E%A5%E9%99%B0%E5%BF%83%E5%8C%85%E7%B5%A1%E4%B9%8B%E8%84%88,%E5%85%A5%E8%82%98%E4%B8%AD","words":[["戌时 19:00–21:00 · 《灵枢·经脉》 · 心主手厥陰心包絡之脈","看胸前的标记如何经过肘部走向中指。可以停在肘部，对读古籍里的短句。"],["戌時 19:00–21:00 · 《灵枢·经脉》 · 心主手厥陰心包絡之脈","看胸前的標記如何經過肘部走向中指。可以停在肘部，對讀古籍裡的短句。"],["Xu 19:00–21:00 · 《灵枢·经脉》 · 心主手厥陰心包絡之脈","Trace the chest, elbow and middle finger. Pause at the elbow to read the passage."]]},
+ {"id":"h9","quote":"上出兩指之間","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E4%B8%89%E7%84%A6%E6%89%8B%E5%B0%91%E9%99%BD%E4%B9%8B%E8%84%88,%E4%B8%8A%E5%87%BA%E5%85%A9%E6%8C%87%E4%B9%8B%E9%96%93","words":[["亥时 21:00–23:00 · 《灵枢·经脉》 · 三焦手少陽之脈","从无名指一端向手背观察，再沿前臂看向耳旁。转动头部所在的画面，可看见绕行。"],["亥時 21:00–23:00 · 《灵枢·经脉》 · 三焦手少陽之脈","從無名指一端向手背觀察，再沿前臂看向耳旁。轉動頭部所在的畫面，可看見繞行。"],["Hai 21:00–23:00 · 《灵枢·经脉》 · 三焦手少陽之脈","Follow the back of the hand from the ring finger. Turn to see the route near the ear."]]},
+ {"id":"h10","quote":"起於目銳眥","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%86%BD%E8%B6%B3%E5%B0%91%E9%99%BD%E4%B9%8B%E8%84%88,%E8%B5%B7%E6%96%BC%E7%9B%AE%E9%8A%B3%E7%9C%A5","words":[["子时 23:00–01:00 · 《灵枢·经脉》 · 膽足少陽之脈","子时跨越午夜。把时间从 23 点移到次日 0 点，留意仍是同一条路线，从外眼角看向身体外侧。"],["子時 23:00–01:00 · 《灵枢·经脉》 · 膽足少陽之脈","子時跨越午夜。把時間從 23 點移到次日 0 點，留意仍是同一條路線，從外眼角看向身體外側。"],["Zi 23:00–01:00 · 《灵枢·经脉》 · 膽足少陽之脈","Move from 23:00 to midnight. Both times share this period. Start at the outer corner of the eye."]]},
+ {"id":"h11","quote":"上循足跗上廉","url":"https://www.zhongyidianji.com/books/huang-di-nei-jing/jing-mai/#:~:text=%E8%82%9D%E8%B6%B3%E5%8E%A5%E9%99%B0%E4%B9%8B%E8%84%88,%E4%B8%8A%E5%BE%AA%E8%B6%B3%E8%B7%97%E4%B8%8A%E5%BB%89","words":[["丑时 01:00–03:00 · 《灵枢·经脉》 · 肝足厥陰之脈","从足背往上找腿内侧的标记。再往后一个时辰，会回到以胸前为观察起点的肺经。"],["丑時 01:00–03:00 · 《灵枢·经脉》 · 肝足厥陰之脈","從足背往上找腿內側的標記。再往後一個時辰，會回到以胸前為觀察起點的肺經。"],["Chou 01:00–03:00 · 《灵枢·经脉》 · 肝足厥陰之脈","Follow the top of the foot to the inner leg. The next period returns to the Lung path shown from the chest."]]}
+]
+const languages=['zh-CN','zh-Hant','en']
+const updated=[
+ '读“出大指之端”，沿拇指根部隆起处看到拇指末端。画面中的穴位是编者选取的参照。',
+ '讀「出大指之端」，沿拇指根部隆起處看到拇指末端。畫面中的穴位是編者選取的參照。',
+ 'Follow the raised area at the base of the thumb to its tip. The point on the model is an editorial landmark.'
+]
+const editions=languages.map((lang,i)=>{
+ const rows=archive.map(({words,...r})=>{
+   const [ref,plain]=words[i]
+   const edition=r.url.includes('zhongyidianji.com')?'《靈樞·經脈》 · 中医典籍文字整理稿':'《素問》 · 維基文庫轉錄'
+   return Object.freeze({...r,ref,plain,lang,edition,revision:'4.31 / 1'})
+ })
+ rows.push(Object.freeze({...rows.find(r=>r.id==='w0'),id:'w0b',previous:'w0',plain:updated[i],revision:'4.33 / 2'}))
+ return Object.freeze(rows)
+})
+export const sourceEdition=lang=>editions[languages.indexOf(lang)]??editions[0]
+const texts=editions.map(rows=>Object.freeze(Object.fromEntries(rows.filter(r=>r.id.startsWith('t1')).map(r=>[r.id,r]))))
+export const textEdition=lang=>texts[languages.indexOf(lang)]??texts[0]

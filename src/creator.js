@@ -303,7 +303,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      const r=citationFor(s,activeLanguage())
      label.textContent=r?'「'+r.quote+'」 · '+r.ref+' · '+r.relation:say('选择原文与白话','Choose a passage')
      box.append(label)
-     if(!s.key.startsWith('reading:'))options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote])],s.citation||'',id=>{
+     if(!s.key.startsWith('reading:'))options(box,[['',say('无引用','None')],...lessonSources(activeLanguage()).map(v=>[v.id,v.ref+' · '+v.quote+' · '+v.revision])],s.citation||'',id=>{
        delete s.origin
        if(id)s.citation=id
        else delete s.citation
@@ -329,7 +329,21 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          back.textContent=say('回到所选段落与节气入口 ↗','Return to the selected passage and term ↗')
          box.append(back)
        }
-       box.append(link,gloss,plain)
+       const stamp=document.createElement('small')
+       stamp.textContent=[r.edition,r.id,r.revision,r.lang].join(' · ')
+       box.append(stamp,link,gloss,plain)
+       const revisions=lessonSources(r.lang).filter(v=>v.previous===r.id||v.id===r.previous)
+       for(const next of revisions){
+         const preview=document.createElement('p')
+         preview.textContent=next.revision+' · '+next.quote+' · '+next.plain
+         box.append(preview)
+         button(box,say('按此版本新建副本 · 重置本镜作者白话','Use this edition in a copy · reset this paraphrase'),'revise-edition',()=>{
+           draft=structuredClone(draft);draft.id=slug()
+           const shot=draft.data.scenes[i]
+           shot.citation=next.id;delete shot.paraphrase
+           load();hostSource(i).open=true
+         })
+       }
        button(box,say('恢复内置白话','Reset reading'),'reset-reading',()=>{delete s.paraphrase;draw();hostSource(i).open=true})
      }
      row.append(box)
