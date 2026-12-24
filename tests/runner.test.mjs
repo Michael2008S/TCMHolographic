@@ -49,6 +49,9 @@ test('公共文件和未知文件只补增量检查，须明确选 full 才能�
  }
  assert(plan('changed',['tests/readingUpgrade.mjs']).upgrade)
  assert(plan('changed',['tools/space-view.mjs']).bundle)
+ const sheet=plan('changed',['tools/field-sheet.html'])
+ assert(sheet.bundle&&sheet.keys.includes('v35/fieldKit'))
+ assert.deepEqual(sheet.unmapped,[])
  assert.equal(plan('full').mode,'full')
  assert.equal(plan('quick').keys.length,0)
 })

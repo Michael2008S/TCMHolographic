@@ -98,7 +98,7 @@ export function plan(mode,paths=[]){
        keys.push('v413/versePlaces',...releases)
        continue
      }
-     if(/^tools\/(?:space[-.]|contribution[-.]|field-kit\.|acceptance[-.]|functional[-.]|review-kit\.|review-catalog\.|review-snapshot\.|group-dependencies\.)/.test(path)||
+     if(/^tools\/(?:space[-.]|contribution[-.]|field-kit\.|field-sheet\.html$|acceptance[-.]|functional[-.]|review-kit\.|review-catalog\.|review-snapshot\.|group-dependencies\.)/.test(path)||
         /^(?:tests\/(?:acceptanceBundle|webkit)\.mjs|data\/space-rays\.json|THIRD_PARTY_NOTICES\.md)$/.test(path)){
        bundle=true
        keys.push('v35/fieldKit','v414/groupReview',...releases)
