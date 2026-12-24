@@ -48,3 +48,18 @@ test('六组正反长讲在三个语言版本下保留时长、两句与来源',
    }
  }
 })
+
+import {lessonEdition} from '../src/lessonEdition.js'
+import {reviewCopy} from '../src/lessonReview.js'
+test('三步对读突出配对记录，逐镜送审保留主出处，读本保留全部关系',async()=>{
+ for(const id of [22,25,28,31,34,37])for(const lang of langs){
+   const key='chain:G'+id,p=pack([{key,seconds:6}])
+   const row=lessonEdition(p,lang).rows[0]
+   assert.ok(row.ref.startsWith('G'+id+' · '))
+   assert.equal((await reviewCopy(p,lang)).rows[0].source,row.ref)
+   const html=storySheet(p,lang,true)
+   for(const n of [id-2,id-1,id])assert.ok(html.includes('G'+n))
+   p.data.scenes[0].citation='w0'
+   assert.ok(lessonEdition(p,lang).rows[0].ref.includes(row.ref))
+ }
+})

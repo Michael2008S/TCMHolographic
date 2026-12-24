@@ -1,7 +1,7 @@
 import {storySteps,validatePack} from './extensionPacks.js'
 import {citationFor} from './lessonSources.js'
 import {displayShot} from './storyboard.js'
-import {shotEvidence} from './shotEvidence.js'
+import {shotEvidence,primaryRelation} from './shotEvidence.js'
 import {usesZa,zaLabel} from './zaParts.js'
 import {word} from './timeWords.js'
 import {storySheet,downloadText} from './storySheet.js'
@@ -21,13 +21,13 @@ export function lessonEdition(pack,lang){
  const rows=steps.map((s,i)=>{
    const scene=pack.data.scenes[i],r=citationFor(scene,lang)
    const {title,cues}=displayShot(s,lang)
-   const refs=shotEvidence(s)
+   const refs=shotEvidence(s),primary=primaryRelation(s,refs)
    const credits=s.kind==='reading'?[]:['BodyParts3D © DBCLS · CC BY 4.0']
    if(usesZa({refs}))credits.push(lang==='en'?'Z-Anatomy · Lluís Vinent Juanico · aligned, wrist trimmed · CC BY-SA 4.0':zaLabel)
    const pending=s.kind==='reading'?word('文字对读 · 待核','Text · pending review',lang):word('模型示意 · 编排及内容待核','Model illustration · Content pending review',lang)
    const start=seconds
    seconds+=s.seconds
-   return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:r?.ref||refs[0]?.label||scene.key,credits,pending,refs,
+   return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:[r?.ref,primary?.label].filter(Boolean).join(' · ')||refs[0]?.label||scene.key,credits,pending,refs,
      plain:r?.plain||cues.map(c=>c[1]).join(' '),adapted:r?.adapted,note:scene.note}
  })
  return {lang,title:pack.title,by:pack.author+' · '+pack.license,rows,seconds}

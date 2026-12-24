@@ -42,6 +42,11 @@ export function modelReferences(ids){
  return rows
 }
 import {textEdition} from './readingEdition.js'
+// The highlighted claim and the order of a walking tour can differ.
+export function primaryRelation(step,refs){
+ if(!['chain','relation','belongs'].includes(step.kind))return
+ return refs.find(r=>r.key==='graph/'+step.id)
+}
 export function shotEvidence({kind,id,side,family}){
  if(kind==='reading'){
    const r=textEdition()[id]

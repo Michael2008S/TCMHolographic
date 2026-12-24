@@ -6,7 +6,7 @@ import {shotKey} from './shotOptions.js'
 import {usesZa,zaNotice} from './zaParts.js'
 import {storySteps,validatePack} from './extensionPacks.js'
 import {displayShot} from './storyboard.js'
-import {shotEvidence,shotReviewKey} from './shotEvidence.js'
+import {shotEvidence,shotReviewKey,primaryRelation} from './shotEvidence.js'
 import {describeShare} from './shareLink.js'
 import {shareTarget,receiverPolicy} from './shareTarget.js'
 import {traditionalText} from './chineseScript.js'
@@ -31,9 +31,10 @@ export function storySheet(value,language='zh-CN',reader=false){
    const link=s.kind!=='reading'&&describeShare({kind:'projection',plan:{steps,index:i,t:0,extra:[]}})
    const copy=displayShot(s,lang)
    const original=displayShot(s,'zh-CN')
-   const refs=shotEvidence(s).map(r=>{
+   const evidence=shotEvidence(s),primary=primaryRelation(s,evidence)
+   const refs=evidence.map(r=>{
      const url=r.url&&/^https:\/\//.test(r.url)?anchor(r.url,say('资料','Source')):''
-     return `<li><span lang="zh-CN">${escape(r.type)} · ${escape(r.label)}</span> ${url}</li>`
+     return `<li>${r===primary?'<strong>'+say('本镜依据','Primary record')+' · </strong>':''}<span lang="zh-CN">${escape(r.type)} · ${escape(r.label)}</span> ${url}</li>`
    }).join('')
    let links=''
    if(link){
