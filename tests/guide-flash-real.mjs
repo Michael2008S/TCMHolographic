@@ -1,4 +1,6 @@
 // Opt-in only. Run after npm run build, outside the ordinary mock suite.
+import {scanGuide} from './guideQr.mjs'
+import {writeFile} from 'node:fs/promises'
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
 import {createServer} from 'node:net'
@@ -73,7 +75,7 @@ try{
      assert.match(await p.textContent('#guideMaker section'),/AI 编排/)
      const ms=Date.now()-start
      await tap('#guideExport summary')
-     const d=importGuide(await p.inputValue('#guideExport textarea'))
+     const d=importGuide(await scanGuide(p))
      const calls=events.length-before
      const row={task:i+1,calls,ms,topic:d.task.topic,lang:d.task.lang,seconds:d.rows.map(r=>r.seconds),repairs:events.slice(before).filter(x=>x.repair&&x.repair!=='none').length}
      assert.match(await p.innerText('#guideRun'),/模型决策 .*制作用时/)
@@ -119,7 +121,8 @@ try{
    await shot('flash-edit')
    await turn('把刚才的内容发给朋友。')
    await p.waitForSelector('#guideExport textarea')
-   const received=importGuide(await p.inputValue('#guideExport textarea'))
+   const link=await scanGuide(p)
+   const received=importGuide(link)
    assert.equal(received.task.lang,'en')
    assert.equal(received.task.side,'L')
    assert.equal(received.task.seconds,30)
@@ -127,6 +130,7 @@ try{
    assert.equal(received.rows[0].cues[0][1],opening)
    assert.ok([1,2].includes(events.slice(initial).filter(x=>x.narrate).length))
    assert.ok(events.slice(initial).filter(x=>!x.narrate).every(x=>x.lang==='en'&&x.seconds===30&&!x.pending.length))
+   await writeFile('.work/next/flash-guide.url',link+'\n')
    await shot('flash-share')
    await tap('#guideMaker header button')
    await turn('撤销','已恢复')

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {runGuide} from '../src/guideRunner.js'
-import {prepareDelivery,importGuide,guideReader} from '../src/guideDelivery.js'
+import {prepareDelivery,importGuide,guideReader,publicGuide} from '../src/guideDelivery.js'
 import {parseTask} from '../src/guideTask.js'
 import {publicAtlas} from '../src/shareLink.js'
 import {reviseGuide} from '../src/guidePlayback.js'
@@ -14,7 +14,10 @@ test('四类导览往返，不公开镜号、用户文字、暂停点、模型�
    d.task.input='PRIVATE'
    d.task.secret='PRIVATE'
    const {code,received,url}=prepareDelivery(d,'http://127.0.0.1/')
-   assert.equal(url,null)
+   assert.equal(url,publicGuide+code)
+   assert.equal(importGuide(url).task.lang,lang)
+   assert.throws(()=>importGuide(url.replace('michael2008s.github.io','invalid.example')))
+   assert.throws(()=>importGuide(url.replace('#','?tracking=1#')))
    assert.equal(received.task.lang,lang)
    assert.deepEqual(received.trace.map(e=>e.tool),['verify_evidence'])
    assert.match(received.trace[0].detail,/重新核对/)
@@ -24,7 +27,7 @@ test('四类导览往返，不公开镜号、用户文字、暂停点、模型�
    assert.ok(!reader.includes(d.rows[0].uid)&&!reader.includes('PRIVATE'))
    assert.ok(!reader.includes('<script'))
    if(d.quiz)assert.match(reader,/href="#step-/)
-   assert.equal(prepareDelivery(d,publicAtlas).url,publicAtlas+code)
+   assert.equal(prepareDelivery(d,publicAtlas).url,publicGuide+code)
  }
 })
 test('旧端不承诺完整接收，非法引用、重复参数和改写字幕阻止分享',async()=>{

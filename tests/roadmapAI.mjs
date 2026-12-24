@@ -1,3 +1,4 @@
+import {scanGuide} from './guideQr.mjs'
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 
@@ -99,6 +100,9 @@ await preview(async({p,tap,shot})=>{
  await shortcut('分享')
  await p.waitForSelector('#guideExport textarea')
  mobileGuide=await p.inputValue('#guideExport textarea')
+ const qr=await scanGuide(p)
+ assert.equal(new URL(qr).hash,mobileGuide)
+ await shot('guide-qr-mobile')
  assert.match(mobileGuide,/^#guide\/2\/1\/wrist\/en\//)
  assert.match(await p.innerText('#guideExport'),/已回读/)
  await tap('#guideMaker header button')

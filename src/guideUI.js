@@ -1,5 +1,5 @@
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
-import {guideReader,guidePrefix,prepareDelivery,importGuide} from './guideDelivery.js'
+import {guideReader,prepareDelivery,importGuide} from './guideDelivery.js'
 import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
 import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.js'
@@ -220,25 +220,36 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(!box.open||box.children.length>1)return
      const start=performance.now()
      try{
-       const {received,code,url}=prepareDelivery(draft,location.href)
+       const {received,code,url}=prepareDelivery(draft)
        const detail='已回读 · '+received.task.lang+' · '+received.rows.length+' 镜 · '+received.task.seconds+' 秒'+(received.quiz?' · 含互动题':'')
        draft.trace.push({seq:draft.trace.length+1,tool:'export_guide',state:'ok',detail,ms:Math.round(performance.now()-start)})
        add(box,'p','export_guide · '+detail)
        add(box,'small','仅分享目录镜头、讲稿版本、受众与题目。临时机位、用户提问、答题和私人记录不会传递。')
-       add(box,'p',url?'整课链接 · 手机打开后可预览':'同版编号 · 在另一台设备的“制作导览”粘贴编号。尚未确认公开站支持，离线读本可单独阅读。')
+       add(box,'p',url?'扫码在手机打开 · 无需账号或模型密钥':'同版编号 · 在另一台设备的“制作导览”粘贴编号。链接过长时可改用离线读本。')
        const field=add(box,'textarea','')
-       field.readOnly=true;field.value=url||code;field.rows=3
+       field.readOnly=true;field.value=code;field.rows=3
        field.setAttribute('aria-label','分享导览编号')
        const status=add(box,'small','')
        status.role='status'
-       add(box,'button',url?'复制链接':'复制同版编号',async()=>{
-         try{await navigator.clipboard.writeText(field.value);status.textContent='已复制'}
-         catch{field.select();status.textContent='请复制选中的编号'}
-       })
+       function copy(label,value){
+         add(box,'button',label,async()=>{
+           try{await navigator.clipboard.writeText(value);status.textContent='已复制'}
+           catch{field.value=value;field.select();status.textContent='请手动复制选中内容'}
+         })
+       }
+       if(url){
+         const qr=add(box,'figure','')
+         qr.id='guideQr'
+         box.insertBefore(qr,field)
+         const canvas=drawQr(document.createElement('canvas'),url,512)
+         canvas.setAttribute('aria-label','手机扫码打开互动导览')
+         qr.append(canvas)
+         const link=add(qr,'a','在浏览器中打开导览 ↗')
+         link.href=url;link.rel='noopener noreferrer';link.target='_blank'
+         copy('复制公网链接',url)
+       }
+       copy('复制同版编号',code)
        add(box,'button','保存离线读本',()=>downloadText('GuanLuo-'+task.lang+'.html',guideReader(code),'text/html'))
-       if(url&&url.length<=780)add(box,'button','显示二维码',()=>{
-         if(!box.querySelector('canvas'))box.append(drawQr(document.createElement('canvas'),url,420))
-       })
        if(navigator.share)add(box,'button','打开系统分享',async()=>{
          try{await navigator.share(url?{url}:{text:code})}
          catch(e){status.textContent=e.name==='AbortError'?'分享已取消':'系统分享不可用，请复制编号'}
@@ -260,7 +271,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  }
  function submit(){
    const code=input.value.trim()
-   if(code.startsWith('#guide/'))return receive(code)
+   if(code.includes('#guide/'))return receive(code)
    const edit=pendingTask&&tourIntent(code)
    if(edit&&['edit','side'].includes(edit.op)){
      const {lang,seconds,side}=pendingTask
@@ -270,6 +281,8 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  }
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit()}
  function open(q=''){
+   delete modal.dataset.reading
+   modal.querySelector('h2').textContent='制作导览'
    pause()
    pendingTask=null
    pickProvider()
@@ -440,10 +453,18 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    modal.showModal()
    const box=trial&&$('guideQuiz')||$('guideExport')
    box.open=true
-   box.scrollIntoView({block:'center'})
+   box.scrollIntoView({block:'start'})
  }
  function receiveLink(){
-   if(location.hash.startsWith(guidePrefix)&&!document.querySelector('dialog[open]'))open(location.hash)
+   if(!location.hash.startsWith('#guide/'))return
+   if(!modal.hasAttribute('data-reading')&&document.querySelector('dialog[open]'))return
+   if(!modal.open)open()
+   modal.dataset.reading='true'
+   modal.querySelector('h2').textContent='观络 · 互动导览'
+   input.value=''
+   receive(location.hash)
+   modal.scrollTop=0
+   modal.querySelector('header button').focus({preventScroll:true})
  }
  window.addEventListener('hashchange',receiveLink)
  if(document.readyState==='complete')queueMicrotask(receiveLink)

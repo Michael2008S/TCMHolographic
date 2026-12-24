@@ -32,3 +32,8 @@
 #guideRun[data-mode=model]{border-color:#94e5ce}
 #guideRun small{margin-bottom:0}
 #guideMaker section>details:first-of-type>summary{color:#9edbc9}
+#guideQr{margin:12px 0;text-align:center}
+#guideQr canvas{width:min(100%,300px);height:auto;border-radius:6px;image-rendering:pixelated}
+#guideQr a{display:inline-block;margin-top:8px}
+#guideMaker[data-reading] > :is(form,nav,div){display:none}
+#guideMaker[data-reading] section{margin-top:2px}

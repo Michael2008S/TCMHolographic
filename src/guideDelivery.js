@@ -10,6 +10,9 @@ import {traditionalText} from './chineseScript.js'
 // Independent of legacy scene links. The last component names the local
 // narration and quiz catalogue. Increment it if any template changes.
 export const guidePrefix='#guide/2/1/'
+// The isolated Pages receiver shares the atlas's versioned geometry files.
+// Never derive the public destination from a pasted link or a local host.
+export const publicGuide=new URL('guide-v1.html',publicAtlas).href
 const shortPrefix='#scene/1/short/1/'
 function encode({task,rows,quiz,script}){
  const {topic,lang,audience}=task
@@ -21,6 +24,7 @@ function encode({task,rows,quiz,script}){
 }
 export function importGuide(text){
  const start=performance.now()
+ if(typeof text==='string'&&text.startsWith(publicGuide+guidePrefix))text=text.slice(publicGuide.length)
  if(typeof text!=='string'||text.length>780||!text.startsWith(guidePrefix))throw Error('导览编号无效或版本不兼容')
  const [topic,lang,audience,focus,...parts]=text.slice(guidePrefix.length).split('/')
  const script=parts[0]?.startsWith('s1-')?parts.shift().slice(3):null
@@ -50,15 +54,14 @@ export function importGuide(text){
    ms:Math.round(performance.now()-start)})
  return draft
 }
-export function prepareDelivery(draft,href=''){
+export function prepareDelivery(draft){
  verifyGuide(draft)
  const code=encode(draft)
  const received=importGuide(code)
  const visible=d=>JSON.stringify([d.task.lang,d.rows.map(r=>[r.key,r.seconds,r.cues,r.citationData?.revision]),
    d.quiz?.prompt,d.quiz?.choices,d.quiz?.answer,d.rows.findIndex(r=>r.uid===d.quiz?.target)])
  if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
- // Never advertise an older deployment as a receiver for a local preview.
- const url=href.split(/[?#]/)[0]===publicAtlas?publicAtlas+code:null
+ const url=(publicGuide+code).length<=780?publicGuide+code:null
  return {code,received,url}
 }
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
