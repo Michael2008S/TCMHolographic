@@ -1,5 +1,6 @@
 import {storySteps} from './extensionPacks.js'
 import {lessonEdition,currentRow} from './lessonEdition.js'
+import {encodeLesson} from './lessonWebm.js'
 import {record} from './sceneMedia.js'
 import {word} from './timeWords.js'
 
@@ -81,7 +82,8 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
  },paint(t=0){render(phaseAt(edition.rows[index],t*edition.seconds))}}
  try{
    await advance()
-   const blob=await record(card,signal,t=>{status.textContent=(index+1)+' / '+steps.length+' · '+Math.round(t*100)+'%'},edition.seconds)
+   const progress=t=>{status.textContent=(index+1)+' / '+steps.length+' · '+Math.round(t*100)+'%'}
+   const blob=await encodeLesson(card,signal,progress,edition.seconds)??await record(card,signal,progress,edition.seconds)
    check()
    if(index!==steps.length-1||count<6)throw Error(w('镜头不完整','Incomplete shots'))
    const a=document.createElement('a')

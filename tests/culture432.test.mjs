@@ -236,3 +236,13 @@ test('自然提问只接收完整同类时令名称，保留三语入口',()=>{
  }
  for(const q of ['子时与立夏的区别','立夏与冬至的区别再删除','不要子时与午时的区别'])assert.ok(!cultureTalk(q))
 })
+
+import {lessonWebm} from '../src/lessonWebm.js'
+test('帧时钟拒绝丢帧、乱序与未从关键帧开始的视频',async()=>{
+ const list=Array.from({length:60},(_,i)=>({timestamp:Math.round(i*1e6/15),data:new Uint8Array([1,2]),key:i%15===0}))
+ const encode=()=>lessonWebm(720,1080,15,4,list)
+ assert.deepEqual([...new Uint8Array(await encode().slice(0,4).arrayBuffer())],[26,69,223,163])
+ list[0].key=false;assert.throws(encode)
+ list[0].key=true;list[16].timestamp++;assert.throws(encode)
+ list.pop();assert.throws(encode)
+})

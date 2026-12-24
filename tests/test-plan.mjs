@@ -19,7 +19,7 @@ const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^deviceCheck$/,'site/deviceCheck'],
  [/^(readingEdition|storyboard|shotEvidence)$/,'core/welcome core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
- [/^(lessonMovie|lessonReview|lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
+ [/^(lessonWebm|lessonMovie|lessonReview|lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
  [/^lessonPhrases$/,'core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
  [/^phaseSequence$/,'v414/motionLesson roadmap/creator'],
  [/^cultureLinks$/,'v411/cultureLinks'],

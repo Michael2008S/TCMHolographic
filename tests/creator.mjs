@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 import {preview} from './preview.mjs'
 import {parsePack} from '../src/extensionPacks.js'
 
@@ -189,6 +189,8 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
          visible:frames.every(f=>Math.max(...f.slice(0,5184))-Math.min(...f.slice(0,5184))>20&&Math.min(...f.slice(5184))<200)}
      }finally{URL.revokeObjectURL(url)}
    },bytes.toString('base64'))
+   console.log('双镜解码',decoded)
+   await writeFile('.work/next/'+video.suggestedFilename().replace(/^.*-3d\./,'lesson-3d.'),bytes)
    assert.deepEqual(decoded.size,[720,1080])
    assert.ok(decoded.visible&&decoded.change>1&&Math.abs(decoded.duration-8)<=.25,JSON.stringify(decoded))
    await p.waitForSelector('#workConsent')
