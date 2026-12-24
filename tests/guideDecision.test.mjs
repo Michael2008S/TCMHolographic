@@ -5,7 +5,8 @@ import {runGuide} from '../src/guideRunner.js'
 import {planner} from '../tools/planner.mjs'
 
 const task={...parseTask('用60秒讲解右腕后两线'),hash:'PRIVATE',secret:'PRIVATE'}
-const good={durations:[12,14,14,20],focus:'overview'}
+const pick={pace:'P1',focus:'overview'}
+const good={durations:[13,13,14,20],focus:'overview'}
 test('模型可先选原文，再根据已得记录调其他工具，错误时长触发一次修正',async()=>{
  const history=[]
  const service=planner({DEEPSEEK_API_KEY:'fixture'},async(_,init)=>{
@@ -14,7 +15,7 @@ test('模型可先选原文，再根据已得记录调其他工具，错误时�
    const x=JSON.parse(payload.messages[1].content)
    history.push(x)
    const data=x.sources===0?{tools:['search_classics']}:x.pending.length?{tools:x.pending}:
-     x.repair==='timing'?good:{...good,durations:[4,4,4,4]}
+     x.repair==='timing'?pick:{...pick,pace:'P99'}
    return Response.json({choices:[{message:{content:JSON.stringify(data)}}]})
  })
  const d=await runGuide(task,{decide:context=>service.step({consent:true,provider:'deepseek',context})})
@@ -52,7 +53,7 @@ test('受限 agent/step 使用现有本地来源与令牌校验，错误请求�
  let calls=0
  const service=planner({DEEPSEEK_API_KEY:'fixture'},async()=>{
    calls++
-   return Response.json({choices:[{message:{content:JSON.stringify(good)}}]})
+   return Response.json({choices:[{message:{content:JSON.stringify(pick)}}]})
  })
  async function send(origin,token){
    const body=JSON.stringify({provider:'deepseek',consent:true,context:{topic:'wrist',audience:'visitor',lang:'zh-CN',seconds:60,
@@ -71,4 +72,28 @@ test('受限 agent/step 使用现有本地来源与令牌校验，错误请求�
  assert.equal(res.status,200)
  assert.deepEqual(JSON.parse(res.body),good)
  assert.equal(calls,1)
+})
+
+import {pacingOptions} from '../tools/agentStep.mjs'
+import {checkDecision} from '../src/guideDecision.js'
+test('模型只需选择完整节奏，每个候选满足镜头上下限且总秒数准确',()=>{
+ for(let n=1;n<=6;n++){
+   const kinds=Array.from({length:n},(_,i)=>i===n-1?'fork':'frame')
+   for(let seconds=4*n;seconds<=20*n;seconds++){
+     const context={pending:[],kinds,seconds}
+     const plans=pacingOptions(context)
+     assert.ok(plans.length)
+     for(const durations of plans)checkDecision(context,{durations,focus:'contrast'})
+   }
+ }
+ assert.throws(()=>pacingOptions({kinds:['reading','reading'],seconds:60}),/timing/)
+ assert.ok(pacingOptions({kinds:['route','point','point','fork'],seconds:60}).some(p=>p[3]===20))
+})
+test('编排阶段只接受已提供的节奏编号与合法重点，拒绝越权字段',async()=>{
+ const context={topic:'wrist',audience:'visitor',lang:'en',seconds:60,sources:2,edges:3,
+   kinds:['route','point','point','fork'],pending:[],repair:'none'}
+ for(const data of [{...pick,pace:'constructor'},{...pick,pace:['P1']},{...pick,focus:'unknown'},{...pick,coordinates:[]},good]){
+   const service=planner({DEEPSEEK_API_KEY:'fixture'},async()=>Response.json({choices:[{message:{content:JSON.stringify(data)}}]}))
+   assert.ok((await service.step({provider:'deepseek',consent:true,context})).invalid)
+ }
 })
