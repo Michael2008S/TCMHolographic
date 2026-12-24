@@ -225,3 +225,13 @@ test('混合录像在整秒切镜，读句、右腕、关系、阶段、复述�
  for(let i=0;i<5;i++)assert.equal(atTime(movie,i/5).key,rows[i].key)
  assert.equal(atTime(movie,1).note,'复述')
 })
+
+import {restoreDifferences} from '../src/workArchive.js'
+test('同名私人稿的暂停和内容差异可在写入前查看',()=>{
+ const a=pack([{key:'route:LU',seconds:5,pauseAt:0}]),b=structuredClone(a)
+ b.data.scenes[0].pauseAt=123;b.data.scenes[0].note='复述'
+ const before={draft:a,rows:[],decks:[]},plan=planRestore(before,privateEdition(b))
+ const [row]=restoreDifferences(before,plan)
+ assert.deepEqual(row.diff,[['1.note',undefined,'复述'],['1.pauseAt',0,123]])
+ assert.equal(before.draft.data.scenes[0].pauseAt,0)
+})

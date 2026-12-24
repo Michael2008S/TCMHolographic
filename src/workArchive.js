@@ -71,6 +71,30 @@ export function exportWorks(store,exact=false){
  check(new TextEncoder().encode(text).length<=archiveLimit)
  return {text,exact:backup.format===separate,count:backup.format===flat?rows.length:state.rows.length+state.decks.length+Number(!!state.draft)}
 }
+export function restoreDifferences(before,plan){
+ const changes=[]
+ const compare=(name,a,b)=>{
+   const shots=item=>item?.data?.scenes||[]
+   const diff=[]
+   for(const k of ['title','author','source','license','version'])if(a[k]!==b[k])diff.push([k,a[k],b[k]])
+   const local=shots(a),incoming=shots(b)
+   for(let i=0;i<Math.max(local.length,incoming.length);i++){
+     for(const k of ['key','seconds','citation','paraphrase','note','start','pauseAt','peer','view','axis','origin','uid']){
+       const x=local[i]?.[k],y=incoming[i]?.[k]
+       if(JSON.stringify(x)!==JSON.stringify(y))diff.push([(i+1)+'.'+k,x,y])
+     }
+   }
+   changes.push({name,diff})
+ }
+ if(plan.saveConflict)compare(before.draft.title,before.draft,plan.importedDraft)
+ const seen=before.rows.slice()
+ for(const row of plan.next.rows.slice(before.rows.length)){
+   const match=seen.find(r=>r.name===row.name)
+   if(match)compare(row.name,match.item,row.item)
+   seen.push(row)
+ }
+ return changes
+}
 export function planRestore(before,backup){
  const data=validate(backup)
  const draft=before.draft||data.draft
@@ -86,7 +110,7 @@ export function planRestore(before,backup){
  }
  const decks=unique(data.decks,before.decks)
  const next=validate({format:separate,rows:[...before.rows,...added],draft,decks:[...before.decks,...decks]})
- return {next,addDraft,saveConflict,conflicts,added:added.length,views:decks.length,
+ return {next,addDraft,saveConflict,importedDraft:data.draft,conflicts,added:added.length,views:decks.length,
    skipped:incoming.length-added.length+data.decks.length-decks.length+Number(!!data.draft&&!saveConflict&&!addDraft)}
 }
 export function mergeWorks(rows,backup){

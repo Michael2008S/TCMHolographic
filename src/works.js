@@ -2,7 +2,7 @@ import {readingMarks} from './lessonResume.js'
 import {withDraftLock} from './draftStorage.js'
 import {downloadText} from './storySheet.js'
 import {makerText as say} from './creatorLanguages.js'
-import {worksKey,checkedWorks,collection,inventory,displayedWorks,exportWorks,archiveLimit,planRestore,applyRestore} from './workArchive.js'
+import {worksKey,checkedWorks,collection,inventory,displayedWorks,exportWorks,archiveLimit,planRestore,restoreDifferences,applyRestore} from './workArchive.js'
 export {worksKey,checkedWorks,collection,mergeWorks} from './workArchive.js'
 export function worksPanel(host,handlers){
  const add=(parent,tag,text='',click)=>{
@@ -48,7 +48,8 @@ export function worksPanel(host,handlers){
        const data=JSON.parse(await f.text())
        if(!file.isConnected)return
        const before=inventory(localStorage)
-       const {next,added,conflicts,views,addDraft,saveConflict,skipped}=planRestore(before,data)
+       const plan=planRestore(before,data)
+       const {next,added,conflicts,views,addDraft,saveConflict,skipped}=plan
        if(!added&&!views&&!addDraft){status.textContent=say('没有新增作品。','No new works.');return}
        const summary=say('新增命名副本 '+added+' 份（同名不同内容 '+conflicts+' 份），对照 '+views+' 份，草稿 '+Number(addDraft)+' 份。跳过重复 '+skipped+' 份。合并后副本 '+next.rows.length+'/96。',
          'Add '+added+' copies ('+conflicts+' same name), '+views+' comparisons and '+Number(addDraft)+' draft. Skip '+skipped+' duplicates. Copies after merge '+next.rows.length+'/96.')
@@ -61,7 +62,18 @@ export function worksPanel(host,handlers){
          return [item.title+' · '+(i+1)+' · '+shot.key+' · '+Math.round(shot.pauseAt/10)+'%']
        })
        const preview=places.length?'\n'+say('将恢复私人暂停','Restore private positions')+' ('+places.length+')\n'+places.slice(0,6).join('\n')+'\n':''
-       if(!confirm(summary+keep+preview+say('确认导入？',' Import now?')))return
+       const value=v=>v===undefined?'—':JSON.stringify(v).slice(0,64)
+       const differences=restoreDifferences(before,plan)
+       const lines=differences.map(({name,diff})=>name+' · '+(diff.length?diff.map(([field,a,b])=>field+' '+value(a)+' → '+value(b)).join(' / '):say('不同版本或对照内容','Different version or comparison')))
+       const compare=lines.length?'\n'+say('本机 → 导入（同名另存，暂停按千分比）','Local → Incoming (copies kept, pause in thousandths)')+'\n'+lines.join('\n').slice(0,1200)+'\n':''
+       backup.querySelector('[data-differences]')?.remove()
+       if(lines.length){
+         const box=add(backup,'details')
+         box.dataset.differences=''
+         add(box,'summary',say('查看同名差异','Review conflicts'))
+         for(const line of lines)add(box,'p',line).style.overflowWrap='anywhere'
+       }
+       if(!confirm(summary+keep+preview+compare+say('确认导入？',' Import now?')))return
        await withDraftLock(()=>{
          if(!file.isConnected)return
          applyRestore(localStorage,before,next)

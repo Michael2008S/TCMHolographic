@@ -1,7 +1,7 @@
 import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
-import {ensureShotIds,relocatePause,markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
+import {ensureShotIds,markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery,lessonMinimum,receiverPreview} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
@@ -401,9 +401,23 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        button(controls,'下移','down',()=>move(1)).disabled=i===items.length-1
        button(controls,'删除','remove',()=> {
          if(s.pauseAt!=null){
-           const next=items.filter(v=>v!==s),where=relocatePause(items,next)
-           if(!confirm(say('删除暂停镜头并改从相邻镜头开始？取消可保留原稿。','Remove the paused shot and resume at the adjacent shot? Cancel to keep it.')+' '+(where.index+1)+' · '+next[where.index].key))return
-           markPause(next,where.index,0)
+           if(row.querySelector('[data-resolve-pause]'))return
+           const choices=document.createElement('div')
+           choices.dataset.resolvePause=''
+           choices.textContent=say('删除后从哪里续读？','After deletion, resume from…')
+           row.prepend(choices)
+           for(const j of [i-1,i+1]){
+             const target=items[j]
+             if(!target)continue
+             button(choices,(j<i?say('前一镜','Previous'):say('后一镜','Next'))+' · '+(j+1)+' '+target.key,j<i?'pause-prev':'pause-next',()=>{
+               items.splice(i,1)
+               if(s.start)for(const v of items)delete v.peer
+               markPause(items,items.indexOf(target),0)
+               draw()
+             })
+           }
+           button(choices,say('保留原镜','Keep original'),'pause-keep',()=>choices.remove()).focus()
+           return
          }
          items.splice(i,1)
          if(s.start)for(const v of items)delete v.peer
