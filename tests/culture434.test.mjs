@@ -88,3 +88,21 @@ test('396 套时辰对读的传统和现代栏独立，节气观察任务随编�
    }
  }
 })
+
+import {reviewStatement,compareReview} from '../src/lessonReview.js'
+test('专项核对区分送审与审阅构建，排除未来日期和不适用镜头',async()=>{
+ const p=pack(textStory(cultureTalk('用30秒讲解两个大指')).scenes)
+ const scope={reviewer:'A',date:'2020-02-29',evidence:'demo',build:'0123456789',scope:'space'}
+ const f=await reviewCopy(p,'zh-CN','abcde00001')
+ f.rows.forEach(r=>r.status='checked')
+ assert.throws(()=>reviewStatement(f,scope))
+ p.data.scenes.push({key:'chain:G37',seconds:5})
+ const mixed=await reviewCopy(p,'zh-CN','abcde00001')
+ mixed.rows.forEach(r=>r.status='checked')
+ for(const delta of [{date:'2099-01-01'},{date:'2021-02-29'},{build:'unverified'}])assert.throws(()=>reviewStatement(mixed,{...scope,...delta}))
+ mixed.statement=reviewStatement(mixed,{...scope,scope:'relation'})
+ assert.deepEqual(mixed.statement.targets,[3])
+ assert.equal((await compareReview(p,mixed)).statement.origin,'abcde00001')
+ mixed.origin='abcde00002'
+ await assert.rejects(compareReview(p,mixed))
+})

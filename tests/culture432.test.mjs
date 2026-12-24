@@ -194,7 +194,7 @@ test('带镜号的退修跨副本定位，变动和退回结论可查',async()=>
  const p=pack([{key:'route:LU',seconds:5},{key:'route:LU',seconds:5}])
  ensureShotIds(p.data.scenes)
  const file=await reviewCopy(p,'en')
- const scope={reviewer:'fixture',scope:'text',date:'2026-12-24',evidence:'test',build:'fixture'}
+ const scope={reviewer:'fixture',scope:'text',date:'2020-01-01',evidence:'test',build:'0123456789'}
  assert.throws(()=>reviewStatement(file,scope))
  file.rows[0].status='checked'
  Object.assign(file.rows[1],{status:'issue',feedback:'check'})

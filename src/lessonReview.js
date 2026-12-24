@@ -2,27 +2,40 @@ import {canonical,digest,choices} from './packReview.js'
 import {lessonEdition} from './lessonEdition.js'
 import {word} from './timeWords.js'
 
-export async function reviewCopy(pack,lang){
+const currentBuild=()=>globalThis.document?.querySelector('meta[name=guanluo-build]')?.content
+const validBuild=id=>typeof id==='string'&&/^[a-f0-9]{10}$/.test(id)
+const today=()=>{
+ const now=new Date()
+ return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
+export function applicableShots(file,scope){
+ return file.rows.filter(r=>scope==='space'?!r.key.startsWith('reading:'):
+   scope==='relation'?/^(chain|relation|belongs|recap):/.test(r.key):true).map(r=>r.number)
+}
+export async function reviewCopy(pack,lang,origin=currentBuild()){
  const snapshot=structuredClone(pack)
  const edition=lessonEdition(snapshot,lang)
- return {format:'guanluo-line-review-1',lang,pack:snapshot,hash:await digest(snapshot),
+ if(origin!==null&&origin!==undefined&&!validBuild(origin))throw Error('原稿构建号无效')
+ return {format:'guanluo-line-review-1',lang,pack:snapshot,...(origin?{origin}:{}),hash:await digest(origin?{origin,snapshot}:snapshot),
    rows:edition.rows.map(r=>({number:r.number,key:r.key,quote:r.quote||'',source:r.ref,
      reading:r.plain,comment:r.note||'',status:'pending',feedback:''}))}
 }
 
 export function reviewStatement(file,{reviewer,date,scope,evidence,build}){
  const valid=s=>typeof s==='string'&&s.trim()&&s.length<=120&&!/[<>\u0000-\u001f]/.test(s)
- if(![reviewer,date,evidence,build].every(valid)||!['text','space','rights','translation'].includes(scope)||
+ const targets=applicableShots(file,scope)
+ if(!targets.length)throw Error('没有适用于此复核范围的镜头')
+ if(![reviewer,date,evidence,build].every(valid)||!validBuild(build)||date>today()||!['text','space','rights','translation','relation'].includes(scope)||
    !/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||
-   file.rows.some(r=>r.status==='pending'))throw Error('请逐镜核对，并填写复核人、实际日期、范围与凭据编号')
- return {reviewer,date,scope,evidence,build,hash:file.hash,lang:file.lang,
+   file.rows.some(r=>!['issue','checked'].includes(r.status)||r.status==='issue'&&!r.feedback.trim()))throw Error('请逐镜核对，并填写复核人、实际日期、范围与凭据编号')
+ return {reviewer,date,scope,evidence,build,...(file.origin?{origin:file.origin,targets}:{}),hash:file.hash,lang:file.lang,
    conclusion:file.rows.some(r=>r.status==='issue')?'revise':'checked'}
 }
 
 export async function compareReview(current,file){
  const invalid=()=>{throw Error('请核对复核文件、原稿与逐镜意见')}
  if(!['en','zh-CN','zh-Hant'].includes(file?.lang)||!file.pack?.id)invalid()
- const expected=await reviewCopy(file.pack,file.lang)
+ const expected=await reviewCopy(file.pack,file.lang,file.origin??null)
  if(!Array.isArray(file.rows)||file.rows.length!==expected.rows.length)invalid()
  for(const [i,row] of file.rows.entries()){
    if(!Object.hasOwn(choices,row?.status)||typeof row.status!=='string'||typeof row.feedback!=='string'||
@@ -31,7 +44,7 @@ export async function compareReview(current,file){
  }
  if(file.statement)expected.statement=reviewStatement(expected,file.statement)
  if(canonical(expected)!==canonical(file))invalid()
- const now=await reviewCopy(current,file.lang)
+ const now=await reviewCopy(current,file.lang,file.origin??null)
  const original=expected.pack.data.scenes,items=current.data.scenes
  const matched=new Set()
  const rows=expected.rows.map((r,i)=>{
@@ -59,18 +72,26 @@ export function mountReview(host,get,lang,save,guarded){
  label.textContent=w('登记专项复核 · 需另行核实身份与凭据','Record scoped review · verify identity and evidence separately')
  fields.append(label)
  const scope=document.createElement('select')
- for(const [key,title] of Object.entries({text:w('原文','Text'),space:w('空间','Space'),rights:w('授权','Rights'),translation:w('翻译','Translation')}))scope.add(new Option(title,key))
+ for(const [key,title] of Object.entries({text:w('原文','Text'),space:w('空间','Space'),relation:w('关系依据','Relations'),rights:w('授权','Rights'),translation:w('翻译','Translation')}))scope.add(new Option(title,key))
  const who=document.createElement('input'),date=document.createElement('input'),evidence=document.createElement('input')
- who.placeholder=w('复核人或授权代号','Reviewer ID');date.type='date';evidence.placeholder=w('凭据编号，请勿填私人联系方式','Evidence ID, no contact details')
+ who.placeholder=w('复核人或授权代号','Reviewer ID');date.type='date';date.max=today();evidence.placeholder=w('凭据编号，请勿填私人联系方式','Evidence ID, no contact details')
  fields.append(scope,who,date,evidence)
- const build=document.querySelector('meta[name=guanluo-build]')?.content
+ const build=currentBuild()
+ const applies=document.createElement('p')
+ fields.append(applies)
+ function refreshScope(){
+   const targets=report&&applicableShots(report,scope.value)
+   applies.textContent=!targets?'':targets.length?w('专项适用镜次 · ','Applicable shots · ')+targets.join(', '):w('不适用 · 无对应镜头','Not applicable to these shots')
+ }
+ scope.onchange=refreshScope
  const standalone=document.createElement('input')
  standalone.type='checkbox'
  const independent=document.createElement('label')
  independent.append(standalone,w('作为外部复核者打开原稿，不覆盖编辑区','Open a review copy independently'))
  standalone.onchange=()=>clear()
- function clear(){out.replaceChildren();input.value='';epoch++;report=null;external=false;who.value=date.value=evidence.value=''}
+ function clear(){out.replaceChildren();input.value='';epoch++;report=null;refreshScope();external=false;who.value=date.value=evidence.value=''}
  function show(result){
+   refreshScope()
    out.replaceChildren()
    out.append(result.same?w('同稿 · 仅为外部意见，未签认','Same draft · unsigned comments'):
      w('稿件已变，旧意见仅供对照，请重新送审。','Changed draft. Request a fresh review.'))
@@ -78,7 +99,8 @@ export function mountReview(host,get,lang,save,guarded){
    if(result.statement){
      const s=result.statement
      out.append(' · '+[s.scope,s.reviewer,s.date,s.evidence,s.build,s.conclusion].join(' · '))
-     if(!result.same||s.build!==build)out.append(w(' · 超出复核版本，仅供参考',' · Different revision, historical only'))
+     if(s.origin)out.append(w(' · 原稿构建 ',' · Draft build ')+s.origin+w(' · 适用镜次 ',' · Shots ')+s.targets.join(', '))
+     if(!result.same||s.build!==build||s.origin!==build)out.append(w(' · 超出复核版本，仅供参考',' · Different revision, historical only'))
    }
    if(result.added?.length)out.append(w(' · 新镜 ',' · Added ')+result.added.join(', '))
    for(const r of result.rows){
