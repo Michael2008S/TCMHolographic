@@ -49,10 +49,37 @@ export function observationRows(lesson,step){
    w('无共同命中。只看方向，不能判断前后。','No shared hit. Compare direction only. Depth is unresolved.')
  ].join(' · ')}))
 }
-export function showObservationRows(host,lesson,step,selected){
+export function observationReport(lesson,step,records,build){
+ return {format:'guanluo-spatial-notes/1',build,lesson:lesson.id,approved:false,
+   rows:observationRows(lesson,step).map(({id,detail})=>({id,detail,state:['checked','reserve'].includes(records.get(id))?records.get(id):'pending'}))}
+}
+export function showObservationRows(host,lesson,step,selected,records){
+ const collect=records&&lesson.id==='pulmonary'
+ const w=(a,b)=>word(a,b,lesson.lang)
  for(const {id,label,detail} of observationRows(lesson,step)){
    const row=document.createElement('details'),name=document.createElement('summary'),p=document.createElement('p')
    name.textContent=id+' · '+label;p.textContent=detail
-   row.append(name,p);row.open=id===selected;host.append(row)
+   row.append(name,p)
+   if(collect){
+     const select=document.createElement('select')
+     select.setAttribute('aria-label',id)
+     for(const [key,text] of [['pending',w('待核','Pending')],['checked',w('已逐项查看','Inspected')],['reserve',w('保留意见','Reservation')]])select.add(new Option(text,key))
+     select.value=records.get(id)||'pending'
+     select.onchange=()=>records.set(id,select.value)
+     row.append(select)
+   }
+   row.open=id===selected;host.append(row)
+ }
+ if(collect){
+   const file=document.createElement('button')
+   file.textContent=w('导出本次九段观察 · 不作签核','Export nine observations · No approval')
+   file.onclick=()=>{
+     const build=document.querySelector('meta[name=guanluo-build]').content
+     const a=document.createElement('a')
+     a.download='pulmonary-'+build+'.json'
+     a.href=URL.createObjectURL(new Blob([JSON.stringify(observationReport(lesson,step,records,build),null,2)],{type:'application/json'}))
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+   }
+   host.append(file)
  }
 }

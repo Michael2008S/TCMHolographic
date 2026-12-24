@@ -173,3 +173,17 @@ test('时令两课各按对应目录建课，保留四个锚点',()=>{
    assert.deepEqual(t.sequence.scenes.map(s=>s.key),['topic:term.0.0','topic:term.15.0'])
  }
 })
+
+import {isFork} from '../src/courseRoom.js'
+import {bridgeLesson} from '../src/bridgeLesson.js'
+import {observationReport} from '../src/courseSpace.js'
+test('跟随只在双支原图开放，肺九段保留意见不作签核',()=>{
+ for(const side of ['L','R'])for(const reverse of [true,false]){
+   const l=bridgeLesson(side,'en',reverse)
+   assert.equal(l.steps.filter(isFork).length,1)
+   assert.ok(isFork(l.steps[reverse?5:0]))
+ }
+ const r=observationReport({id:'pulmonary',lang:'en'},{},new Map([['FJ2943','reserve'],['FJ2475','checked']]),'test')
+ assert.equal(r.rows.length,9);assert.equal(r.approved,false)
+ assert.equal(r.rows.filter(x=>x.state==='pending').length,7)
+})

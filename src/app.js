@@ -2065,6 +2065,12 @@ const classroom=courseRoom({
     $('info').scrollTop=scroll
   },
   display:courseFrame,
+  trackFork(t){
+    if(!layers.fork||!Number.isFinite(visual.progress[6]))return
+    layers.forkTime=t
+    const start=visual.progress[6]
+    seek(start+(1-start)*Math.min(1,t/.46))
+  },
   camera:{get:()=>visual.view(),restore:v=>visual.restoreView(v),turn:v=>visual.portrait(v)},
   pose:state=>visual.restorePose({...visual.pose(),...state}),
   reset:step=>step.scene.kind==='study'?visual.reset():courseFrame(step),

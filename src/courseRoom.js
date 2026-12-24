@@ -18,6 +18,7 @@ export function courseAdvance(motion,position,elapsed,delta,speed=1){
  return next>=5000?{position:position+1,elapsed:0}:{position,elapsed:next}
 }
 
+export const isFork=step=>step?.scene.kind==='shot'&&step.scene.steps[0]?.kind==='fork'
 // Only camera/side changes inherit the pair. Back restores the exact
 // historical state, including an intentionally absent companion.
 export function wristTransition(current,to,reverse,back=false){
@@ -29,7 +30,7 @@ export function wristTransition(current,to,reverse,back=false){
 
 // Use the live atlas canvas and its existing controls. Restore both DOM
 // slots before restoring the previous camera, including on Escape.
-export function courseRoom({compose,capture,restore,display,pose,reset,ready,layers,camera,lens}){
+export function courseRoom({trackFork,compose,capture,restore,display,pose,reset,ready,layers,camera,lens}){
  let session
  function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
@@ -51,7 +52,13 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
      $('courseModel').append(node)
    }
    let peer=motion?undefined:companion,step=-1,position=0,request=0,stamp=null,elapsed=0,speed=1
-   const pinned=new Map()
+   const pinned=new Map(),observations=new Map()
+   let tracing=false
+   function drawFork(phase){
+     if(!isFork(steps[step])||!trackFork)return
+     trackFork(phase)
+     $('forkPosition').value=String(Math.round(phase*1000))
+   }
    const control=(id,text)=>'<button id="'+id+'">'+text+'</button>'
    function pause(){
      cancelAnimationFrame(request)
@@ -103,7 +110,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
          row.textContent=text
          panel.append(row)
        }
-       showObservationRows(panel,lesson,s)
+       showObservationRows(panel,lesson,s,null,observations)
      }
      compareFrames(refs,lesson,steps.indexOf(s),{pause,ready,lens,pose,current:()=>position,view:()=>camera?.get()})
    }
@@ -118,6 +125,10 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
      if(step!==i){
        if(!motion||step<0)display(s)
        step=i
+       if(!motion&&trackFork){
+         $('forkControls').hidden=!isFork(s)
+         if(isFork(s))$('forkPosition').value=String(Math.round(s.scene.t*1000))
+       }
        $('courseSelect').value=String(i)
        $('courseText').textContent=s.text
        $('coursePart').textContent=s.part
@@ -183,6 +194,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
          const dt=stamp==null?0:Math.min(120,Math.max(0,now-stamp))
          const next=courseAdvance(motion,position,elapsed,dt,speed)
          elapsed=next.elapsed
+         if(tracing&&isFork(steps[step]))drawFork(next.position===position?elapsed/5000:1)
          if(next.position!==position){
            if(!motion){
              peer=undefined
@@ -229,7 +241,7 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
    $('courseSelect').onchange=e=>direct(Number(e.target.value))
    $('coursePrev').onclick=()=>direct(Math.ceil(position)-1)
    $('courseNext').onclick=()=>direct(Math.floor(position)+1)
-   $('courseFit').onclick=()=>{pause();reset(steps[step])}
+   $('courseFit').onclick=()=>{pause();reset(steps[step]);if(isFork(steps[step])&&trackFork){elapsed=0;drawFork(steps[step].scene.t)}}
    $('courseExit').onclick=()=>finish()
    if(motion){
      let solo=steps[0].scene.solo
@@ -262,6 +274,15 @@ export function courseRoom({compose,capture,restore,display,pose,reset,ready,lay
          compose({phase})
        }
      }
+   }
+   if(!motion&&trackFork){
+     const controls=document.createElement('div')
+     controls.id='forkControls'
+     controls.innerHTML='<label><input type="checkbox">'+t('连看时跟随腕后两支 · 编者示意','Trace both branches during playback · Editorial')+'</label><input id="forkPosition" type="range" min="0" max="1000">'
+     $('courseQuote').after(controls)
+     $('forkPosition').setAttribute('aria-label',t('腕后路线进度','Branch progress'))
+     controls.querySelector('input').onchange=e=>{pause();tracing=e.target.checked}
+     $('forkPosition').oninput=e=>{pause();elapsed=+e.target.value*5;drawFork(elapsed/5000)}
    }
    if(!motion&&compose){
      const make=document.createElement('button')
