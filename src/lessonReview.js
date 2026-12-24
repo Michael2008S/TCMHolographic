@@ -24,12 +24,13 @@ export async function reviewCopy(pack,lang,origin=currentBuild()){
 export function reviewStatement(file,{reviewer,date,scope,evidence,build}){
  const valid=s=>typeof s==='string'&&s.trim()&&s.length<=120&&!/[<>\u0000-\u001f]/.test(s)
  const targets=applicableShots(file,scope)
+ const rows=file.rows.filter(r=>targets.includes(r.number))
  if(!targets.length)throw Error('没有适用于此复核范围的镜头')
  if(![reviewer,date,evidence,build].every(valid)||!validBuild(build)||date>today()||!['text','space','rights','translation','relation'].includes(scope)||
    !/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||
-   file.rows.some(r=>!['issue','checked'].includes(r.status)||r.status==='issue'&&!r.feedback.trim()))throw Error('请逐镜核对，并填写复核人、实际日期、范围与凭据编号')
+   rows.some(r=>!['issue','checked'].includes(r.status)||r.status==='issue'&&!r.feedback.trim()))throw Error('请逐镜核对，并填写复核人、实际日期、范围与凭据编号')
  return {reviewer,date,scope,evidence,build,...(file.origin?{origin:file.origin,targets}:{}),hash:file.hash,lang:file.lang,
-   conclusion:file.rows.some(r=>r.status==='issue')?'revise':'checked'}
+   conclusion:rows.some(r=>r.status==='issue')?'revise':'checked'}
 }
 
 export async function compareReview(current,file){
@@ -81,6 +82,7 @@ export function mountReview(host,get,lang,save,guarded){
  fields.append(applies)
  function refreshScope(){
    const targets=report&&applicableShots(report,scope.value)
+   for(const field of out.querySelectorAll('[data-scope-shot]'))field.disabled=!targets?.includes(+field.dataset.scopeShot)
    applies.textContent=!targets?'':targets.length?w('专项适用镜次 · ','Applicable shots · ')+targets.join(', '):w('不适用 · 无对应镜头','Not applicable to these shots')
  }
  scope.onchange=refreshScope
@@ -113,8 +115,10 @@ export function mountReview(host,get,lang,save,guarded){
      select.value=r.status;text.value=r.feedback;text.maxLength=300;text.placeholder=w('退修时请说明原因','Explain requested revisions')
      select.onchange=()=>{report.rows[r.number-1].status=select.value}
      text.oninput=()=>{report.rows[r.number-1].feedback=text.value}
+     select.dataset.scopeShot=text.dataset.scopeShot=r.number
      out.append(select,text)
    }
+   refreshScope()
  }
  button(w('逐镜核对','Review shots'),async()=>{
    clear()

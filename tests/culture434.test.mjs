@@ -251,3 +251,15 @@ test('可选书签保留有界机位和单看状态，旧格式与分享数据�
    assert.throws(()=>withCourseView(place,view,'yes'))
  }
 })
+
+test('混合稿专项只要求适用镜头，其他待核和退修均保留',async()=>{
+ const p=pack([{key:'reading:t1d0',citation:'t1d0',seconds:5},{key:'relation:G31',seconds:5}])
+ const f=await reviewCopy(p,'zh-CN','d03f000000')
+ const data={reviewer:'A',date:'2020-02-29',evidence:'demo',build:'0123456789',scope:'relation'}
+ f.rows[1].status='checked'
+ assert.equal(reviewStatement(f,data).conclusion,'checked')
+ Object.assign(f.rows[0],{status:'issue',feedback:'文字建议'})
+ f.statement=reviewStatement(f,data)
+ assert.equal((await compareReview(p,f)).statement.conclusion,'checked')
+ assert.equal(reviewStatement(f,{...data,scope:'text'}).conclusion,'revise')
+})
