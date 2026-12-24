@@ -53,7 +53,15 @@ export function worksPanel(host,handlers){
        const summary=say('新增命名副本 '+added+' 份（同名不同内容 '+conflicts+' 份），对照 '+views+' 份，草稿 '+Number(addDraft)+' 份。跳过重复 '+skipped+' 份。合并后副本 '+next.rows.length+'/96。',
          'Add '+added+' copies ('+conflicts+' same name), '+views+' comparisons and '+Number(addDraft)+' draft. Skip '+skipped+' duplicates. Copies after merge '+next.rows.length+'/96.')
        const keep=saveConflict?say('保留本机草稿，导入的草稿另作副本。','Your draft stays. The imported draft becomes a copy.'):''
-       if(!confirm(summary+keep+say('确认导入？',' Import now?')))return
+       const incoming=[...next.rows.slice(before.rows.length).map(r=>r.item),...(addDraft?[next.draft]:[])]
+       const places=incoming.flatMap(item=>{
+         const i=item.kind==='story'?item.data.scenes.findIndex(s=>s.pauseAt!=null):-1
+         if(i<0)return []
+         const shot=item.data.scenes[i]
+         return [item.title+' · '+(i+1)+' · '+shot.key+' · '+Math.round(shot.pauseAt/10)+'%']
+       })
+       const preview=places.length?'\n'+say('将恢复私人暂停','Restore private positions')+' ('+places.length+')\n'+places.slice(0,6).join('\n')+'\n':''
+       if(!confirm(summary+keep+preview+say('确认导入？',' Import now?')))return
        await withDraftLock(()=>{
          if(!file.isConnected)return
          applyRestore(localStorage,before,next)

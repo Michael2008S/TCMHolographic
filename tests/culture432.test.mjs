@@ -175,3 +175,16 @@ test('腕部只走整数站，慢速和停顿不跨站，心肺保留连续插�
  assert.equal(courseAdvance(true,1,0,100,.5).position,1+50/3200)
  assert.equal(courseAdvance(false,2,0,60000).elapsed,120)
 })
+
+import {ensureShotIds,relocatePause,markPause} from '../src/lessonResume.js'
+test('重复镜头重排、改时长、删除与跨设备恢复',()=>{
+ const items=[4,8,12].map(seconds=>({key:'route:LU',seconds}))
+ ensureShotIds(items);markPause(items,1,.42)
+ const after=structuredClone(items).reverse()
+ after[1].seconds=6;after.unshift(after.splice(1,1)[0])
+ assert.deepEqual(relocatePause(items,after),{index:0,t:.42,exact:true})
+ assert.deepEqual(relocatePause(items,after.slice(1)),{index:0,t:0,exact:false})
+ assert.ok(!JSON.stringify(publicCopy(pack(items))).includes('uid'))
+ assert.equal(planRestore({rows:[],draft:null,decks:[]},privateEdition(pack(items))).next.draft.data.scenes[1].uid,items[1].uid)
+ assert.throws(()=>validatePack(pack([items[0],items[0]])))
+})

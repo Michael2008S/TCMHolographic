@@ -1,7 +1,7 @@
 import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
-import {markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
+import {ensureShotIds,relocatePause,markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery,lessonMinimum} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
@@ -357,7 +357,16 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        if(i)button(controls,say('设为首镜','Make first'),'first',()=>{items.unshift(items.splice(i,1)[0]);draw()})
        button(controls,'上移','up',()=>move(-1)).disabled=!i
        button(controls,'下移','down',()=>move(1)).disabled=i===items.length-1
-       button(controls,'删除','remove',()=>{items.splice(i,1);if(s.start)for(const v of items)delete v.peer;draw()}).disabled=items.length===1
+       button(controls,'删除','remove',()=> {
+         if(s.pauseAt!=null){
+           const next=items.filter(v=>v!==s),where=relocatePause(items,next)
+           if(!confirm(say('删除暂停镜头并改从相邻镜头开始？取消可保留原稿。','Remove the paused shot and resume at the adjacent shot? Cancel to keep it.')+' '+(where.index+1)+' · '+next[where.index].key))return
+           markPause(next,where.index,0)
+         }
+         items.splice(i,1)
+         if(s.start)for(const v of items)delete v.peer
+         draw()
+       }).disabled=items.length===1
        const seconds=options(controls,Array.from({length:17},(_,j)=>[j+4,(j+4)+say(' 秒',' s')]),s.seconds,n=>{s.seconds=+n;changed()})
        seconds.dataset.edit='seconds';seconds.setAttribute('aria-label',say('第 '+(i+1)+' 镜时长','Shot '+(i+1)+' duration'))
        if(['organ','part'].includes(step.kind)){
@@ -595,6 +604,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      validatePack(draft)
      $('dialog').close()
      playPack(draft,play,(index,t)=>{
+       ensureShotIds(draft.data.scenes)
        markPause(draft.data.scenes,index,t)
        launch()
        $('workStatus').textContent=say('已标记暂停。保存草稿或另存作品后可跨日续读。','Marked. Save your draft or a copy to resume another day.')

@@ -35,9 +35,26 @@ export function readerPosition(items){
  const index=items.findIndex(s=>s.pauseAt!=null)
  if(index>=0)return {index,t:items[index].pauseAt/1000}
 }
-export function publicCopy(draft,{notes=true,readings=true}={}){
+export function ensureShotIds(items){
+ for(const row of items)row.uid??=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
+}
+export function relocatePause(previous,items){
+ const old=readerPosition(previous)
+ if(!old||!items.length)return
+ const id=previous[old.index].uid
+ const current=id&&items.findIndex(s=>s.uid===id)
+ if(current>=0&&id)return {...old,index:current,exact:true}
+ // Never assume duplicate catalogue keys identify the same occurrence.
+ for(let d=1;d<previous.length;d++)for(const i of [old.index+d,old.index-d]){
+   const uid=previous[i]?.uid,at=uid?items.findIndex(s=>s.uid===uid):-1
+   if(at>=0)return {index:at,t:0,exact:false}
+ }
+ return {index:Math.min(old.index,items.length-1),t:0,exact:false}
+}
+export function publicCopy(draft,{notes=true,readings=true,review=false}={}){
  const copy=structuredClone(draft)
  for(const item of copy.data.scenes){delete item.pauseAt;delete item.peer;delete item.origin
+   if(!review)delete item.uid
    if(!notes)delete item.note
    if(!readings)delete item.paraphrase
  }
