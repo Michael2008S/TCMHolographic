@@ -13,6 +13,9 @@ export function readingWordsForCommand(raw){
  if(pair.length===2&&pair.every(k=>organs.has(k)))return pair.map(k=>organs.get(k)).join('与')
  const tell=/^explain (.+) in (\d{2,3}) seconds?$/.exec(en)
  if(tell){
+   const names=tell[1].replace(/^the relationship between /,'').split(' and ').map(s=>s.replace(/^the /,''))
+   if(names.length===2&&names.every(k=>organs.has(k)))return '用'+tell[2]+'秒讲解'+names.map(k=>organs.get(k)).join('与')+'的关系'
+   if(tell[1]==='the two meanings of 大指')return '用'+tell[2]+'秒讲解两个大指'
    const wrist=/^(?:the )?two lines behind (?:the )?(?:(left|right) )?wrist$/.exec(tell[1])
    if(wrist)return '用'+tell[2]+'秒讲解'+(wrist[1]==='right'?'右':wrist[1]?'左':'')+'腕后两线'
    const topic=/^(spring|summer|autumn|fall|winter) and (spring|summer|autumn|fall|winter)$/.exec(tell[1])

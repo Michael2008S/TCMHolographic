@@ -1,7 +1,7 @@
 import {cameraPhrase} from './lessonPhrases.js'
 import {cultureIntent,cultureReply} from './cultureQuestions.js'
 import {frameShot} from './frameShots.js'
-import {lessonContext,localLesson} from './localLesson.js'
+import {lessonContext,localLesson,continueReading} from './localLesson.js'
 import {followupEdit} from './lessonEdits.js'
 import {membershipSubjects,focusQuestion,namedSubjects} from './relationFocus.js'
 import {sceneWords,localReply} from './sceneLanguages.js'
@@ -431,7 +431,12 @@ export function sceneConversation({capture,restore,act,revision=()=>0,spatial}){
  let recent
  function lesson(raw){
    const s=capture()
-   const edit=valid(recent,s)&&followupEdit(raw,recent.query,recent.choices)
+   const continuation=valid(recent,s)&&continueReading(raw,recent)
+   if(continuation){
+     recent={keys:signature(s),rev:revision(),...lessonContext(continuation,recent.query)}
+     return continuation
+   }
+   const edit=valid(recent,s)&&!recent.reading&&followupEdit(raw,recent.query,recent.choices)
    if(edit?.issue)return {steps:[],clarification:{text:edit.issue,choices:[]}}
    if(edit?.choose&&!edit.choose())recent=null
    const phase=/^只看第([一二])个阶段$/.exec(raw)

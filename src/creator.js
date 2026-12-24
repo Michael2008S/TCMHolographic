@@ -12,7 +12,7 @@ import {editionRange,exportEdition} from './lessonEdition.js'
 import {lessonSources,citationFor,citationRepairs,appendTimeEvidence} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
-import {localLesson,lessonContext} from './localLesson.js'
+import {localLesson,lessonContext,continueReading} from './localLesson.js'
 import {worksPanel} from './works.js'
 import {creatorIndex,creatorChoices,workName,makerText as say,makerStatus} from './creatorLanguages.js'
 import {alignOrigin,generated,orderOf} from './storyOrigin.js'
@@ -494,11 +494,13 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    function generate(text){
      clearSuggestions()
      if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
-     const edit=previousLesson&&followupEdit(text,previousLesson.query,previousLesson.choices)
+     const continued=continueReading(text,previousLesson)
+     if(continued?.clarification)return message(continued.clarification.text)
+     const edit=previousLesson&&!previousLesson.reading&&followupEdit(text,previousLesson.query,previousLesson.choices)
      if(edit?.issue)throw Error(edit.issue)
      const query=edit?.query||text
      const local=sceneWords(query)?.cn||query
-     const result=localLesson(local,{topic:reading,wrist:context?.wrist},activeLanguage())
+     const result=continued||localLesson(local,{topic:reading,wrist:context?.wrist},activeLanguage())
      const {story}=result
      if(story?.chooseSide){
        suggestions.hidden=false
@@ -509,7 +511,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        return
      }
      if(story){
-       previousLesson=null
+       previousLesson=result.readingParent?lessonContext(result,local):null
        const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(s=>s.citation&&s.note?{...s,note:s.note.split('」 · ').at(-1)}:s)}}
        if(result.steps.some(s=>s.seconds>20)){
          const plan=timedStory(result.steps,next.data.scenes)
@@ -556,11 +558,12 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        return
      }
      if(result.reading){
-       previousLesson=null
+       const previous=lessonContext(result,local)
+       previousLesson=previous
        suggestions.hidden=false
        const host=document.createElement('section')
        suggestions.append(host)
-       const at=/(当前|眼前|这|current|these)/i.test(local)?reading?.passage?.at??0:0
+       const at=result.at??(/(当前|眼前|这|current|these)/i.test(local)?reading?.passage?.at??0:0)
        const stop=mountTalk(host,result,{},at)
        const shorten=result.steps.some(s=>s.seconds>20)
        const editablePlan=shorten?{...result,steps:result.steps.map(s=>({...s,seconds:Math.min(20,s.seconds)}))}:result
@@ -578,7 +581,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
            const {scenes,title,source}=build(editablePlan,Number(first.value))
            const next={...fresh(),title,source,data:{scenes}}
            validatePack(next)
-           stop();draft=next;$('workPrompt').value='';load()
+           stop();draft=next;$('workPrompt').value='';load();previousLesson=previous
            message(build===textStory?say('纯文字对读。可编辑、撤销或另存。','Text reading. Edit, undo or save a copy.'):say('可编辑、撤销或另存。模型任务由编者另选。','Edit, undo or save a copy. Model tasks are editorial.'))
          }))
          button(host,say('保留原稿','Keep draft'),'cancel-story',()=>{stop();clearSuggestions()})

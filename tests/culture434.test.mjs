@@ -126,3 +126,23 @@ test('35 条旧版原文固定，新增白话不覆盖旧课，版本要求随�
    assert.ok(storySheet(p,lang,true).includes('4.33 / 2'))
  }
 })
+
+import {lessonContext,continueReading} from '../src/localLesson.js'
+test('逐句追问、切侧、回读、改时长和反读保留语境',()=>{
+ for(const [lang,q,other,right,back,first] of [
+ ['zh-CN','用30秒讲解两个大指','换到另一句','看右边','回到原文','把这句放到开头'],
+ ['zh-Hant','用30秒講解兩個大指','換到另一句','看右邊','回到原文','把這句放到開頭'],
+ ['en','Explain the two meanings of 大指 in 30 seconds','Next line','Show right','Back to the text','Start here']]){
+   let r=localLesson(q,{},lang)
+   const next=text=>r=continueReading(text,lessonContext(r,q))
+   assert.equal(next(other).at,1)
+   assert.equal(next(right).story.scenes[0].key,'route:LU:R')
+   assert.equal(next(back).at,1)
+   assert.equal(next(first).steps[0].item.gloss,'lu-thumb')
+   assert.equal(next('改成90秒').total,90)
+   assert.equal(next('反过来讲').steps[0].item.gloss,'sp-toe')
+ }
+ assert.ok(localLesson('请问子时与午时有什么区别？',{},'zh-CN').reading)
+ assert.equal(localLesson('Explain lung and large intestine in 30 seconds',{},'en').story.refs.length,2)
+ assert.equal(followupEdit('反过来讲','用30秒讲解肺与大肠的关系').query,'用30秒讲解大肠与肺的关系')
+})

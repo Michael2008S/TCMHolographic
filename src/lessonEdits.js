@@ -95,6 +95,10 @@ function reviseSubject(clauses,last,request){
    if(kind==='time'){
      if(!request&&!stages.test(subject))return
      total=value
+   }else if(kind==='order'){
+     const pair=/^(肺|大肠|心|小肠|脾|胃|肝|胆|肾|膀胱|心包|三焦)[和与](肺|大肠|心|小肠|脾|胃|肝|胆|肾|膀胱|心包|三焦)(.*)$/.exec(subject)
+     if(!pair)return
+     subject=pair[2]+'与'+pair[1]+pair[3]
    }else if(kind==='phase'){
      const found=subject.match(stages)
      if(found?.length!==1)return
@@ -134,7 +138,7 @@ function splitClauses(text){
    .replace(/^(?:把|将)(?:讲解)?(?=时间|时长)/,''))
 }
 export function editQuery(text,last,choices=[]){
- const words=splitClauses(text)
+ const words=splitClauses(/^reverse (?:the )?order[.!]?$/i.test(text)?'反过来讲':text)
  if(!words)return
  const choice=choices.length?choiceFor(words[0],choices):null
  if(choice){

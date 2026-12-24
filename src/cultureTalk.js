@@ -13,6 +13,7 @@ import {lessonRequest} from './lessonLanguage.js'
 // Text cuts keep a public reading destination. They never enter the 3D
 // storyboard parser as model commands or turn a metaphor into a coordinate.
 export function cultureTalk(raw,lang='zh-CN',topic){
+ if(typeof raw==='string')raw=raw.trim().replace(/^(?:请问|請問|麻烦问一下)/,'')
  const question=/^为什么两句都写[“「]?大指[”」]?[?？]?$/.test(raw)
  // Direct time comparisons must match two entire catalogue names.
  const direct=typeof raw==='string'&&/^.{2}[与與和].{2}(?:的区別|的区别|的區別|有何不同|有什么区别|有什麼區別|对读|對讀)[?？]?$/.test(raw)
@@ -75,7 +76,7 @@ export function cultureTalk(raw,lang='zh-CN',topic){
  const steps=rows.map((r,i)=>({...r,seconds:Math.round(total*(i+1)/rows.length)-Math.round(total*i/rows.length)}))
  return {reading:true,lang,title,total,steps}
 }
-export function mountTalk(host,plan,{open,read}={},initial=0){
+export function mountTalk(host,plan,{open,read}={},initial=plan.at??0){
  const w=(a,b)=>word(a,b,plan.lang)
  const add=(tag,text,fn)=>{
    const el=document.createElement(tag)
@@ -103,6 +104,7 @@ export function mountTalk(host,plan,{open,read}={},initial=0){
  function show(i){
    pause()
    const s=plan.steps[index=i]
+   plan.at=i
    header.textContent=(index+1)+' / '+plan.steps.length+' · '+s.ref
    extra.replaceChildren()
    if(s.science){
