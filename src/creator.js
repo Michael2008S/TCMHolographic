@@ -542,7 +542,11 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      clearSuggestions()
      if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
      const continued=continueReading(text,previousLesson)
-     if(continued?.clarification)return message(continued.clarification.text)
+     if(continued?.clarification){
+       for(const {label,query} of continued.clarification.choices)button(suggestions,label,'choose',guarded(()=>generate(query)))
+       suggestions.hidden=!suggestions.childElementCount
+       return message(continued.clarification.text,suggestions.hidden)
+     }
      const edit=previousLesson&&!previousLesson.reading&&followupEdit(text,previousLesson.query,previousLesson.choices)
      if(edit?.issue)throw Error(edit.issue)
      const query=edit?.query||text

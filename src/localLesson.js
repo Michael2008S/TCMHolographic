@@ -56,7 +56,19 @@ export function continueReading(input,context){
  const side=/^(?:看|看看|换到|换成)(左|右)(?:边|侧|手|脚)?$|^show (left|right)(?: side)?$/.exec(q)
  const w=(c,e)=>word(c,e,plan.lang)
  const clarify=(cn,en)=>({steps:[],clarification:{text:w(cn,en),choices:[]},readingParent:plan})
- if(t){
+ const line=/^(?:读第([123])句|read line ([123]))$/.exec(q)
+ if(line){
+   at=Number(line[1]||line[2])-1
+   if(!steps[at])return clarify('没有这一句。','Line unavailable.')
+ }else if(/^(?:刚才那个大指指什么|大指指什么|what (?:did|does) 大指 mean)$/.test(q)){
+   const matches=steps.flatMap(({item,ref,quote},i)=>['sp-toe','lu-thumb'].includes(item?.gloss)?[{label:ref+' · '+quote,query:'读第'+(i+1)+'句',i}]:[])
+   if(!matches.some(m=>m.i===at)){
+     const result=matches.length?clarify('当前句没有“大指”。请选择原句。','This line does not mention 大指. Choose a passage.'):
+       clarify('这节课没有对应句。要切换到两个大指吗？','Switch to the two readings of 大指?')
+     result.clarification.choices=matches.length?matches:[{label:w('两个大指','Two readings of 大指'),query:'用30秒讲解两个大指'}]
+     return result
+   }
+ }else if(t){
    total=lessonSeconds(t[1].replace(/ seconds?$/,'秒'))
    if(!total)return clarify('请输入 20 至 180 秒。','Choose 20 to 180 seconds.')
  }else if(/^(反过来讲|倒过来讲|反读|reverse (the )?order)$/.test(q)){
@@ -70,8 +82,8 @@ export function continueReading(input,context){
    if(!channel)return clarify('这段没有可切侧的经脉，请回到原文。','This passage has no sided channel. Return to the passage.')
    const direction=side[1]==='右'||side[2]==='right'?'R':'L'
    const scene={key:'route:'+channel+':'+direction,seconds:15,citation:row.item.hour!=null?'h'+row.item.hour:textStory({...plan,steps:[{...row,seconds:15}]}).scenes[0].citation}
-   const story={title:plan.title,source:row.ref,refs:[row],scenes:[{...scene,note:row.quote}]}
+   const story={title:plan.title,source:row.ref,refs:[row],scenes:[scene]}
    return {readingParent:plan,story,steps:checkedLocalPlan([scene.key],[{index:0,seconds:15}])}
- }else if(!/^(回到(刚才那句|原文)|这句是什么意思|刚才那个大指指什么|back to the text|explain this line)$/.test(q))return
+ }else if(!/^(回到(刚才那句|原文)|这句是什么意思|back to the text|explain this line)$/.test(q))return
  return {...plan,at,total,steps:steps.map((s,i)=>({...s,seconds:Math.round(total*(i+1)/steps.length)-Math.round(total*i/steps.length)}))}
 }

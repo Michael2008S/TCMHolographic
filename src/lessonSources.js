@@ -27,6 +27,9 @@ export function citationRelation({key='',citation},lang='zh-CN'){
  if(key==='reading:'+citation)return word('文字对读 · 无空间定位','Reading only · No model location',lang)
  if(!citation)return ''
  const w=(a,b)=>word(a,b,lang)
+ const route=/^route:(SP|SI|LU):([LR])$/.exec(key)
+ if(route&&({t1d0:'SP',t1d1:'SI',t1d2:'LU'})[citation]===route[1])
+   return route[1]+' · '+(route[2]==='L'?w('左侧','Left'):w('右侧','Right'))+' · '+w('同经对读，侧别与画面标记由编者选取，原文未指定。','Same channel. Side and landmarks are editorial choices.')
  if(citation[0]==='h'&&key.split(':')[1]===hours[+citation.slice(1)]?.id&&key.startsWith('route:'))
    return w('原文写经脉，时辰配属另据传统资料。现代昼夜节律单独阅读。','Passage about a channel. Traditional time pairings and circadian research are separate.')
  if(citation[0]==='g'&&key.replace(/:[LR]$/,'')==='route:'+pairSources(lang).find(r=>r.id===citation)?.channel)

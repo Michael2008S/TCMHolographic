@@ -51,3 +51,21 @@ test('36 份自动课程不冒充作者，选择隐藏复述仍保留内置导�
    assert.doesNotMatch(cultureTalk('用30秒讲解两个大指',lang).steps[1].note,/三句|three excerpts/)
  }
 })
+
+import {lessonContext,continueReading} from '../src/localLesson.js'
+import {citationRelation} from '../src/lessonSources.js'
+test('小指追问大指不跳段，三句两侧以原编号说明',()=>{
+ for(const lang of langs){
+   const p={...cultureTalk('用30秒讲解手还是足',lang),at:1}
+   const c=lessonContext(p,'')
+   const a=continueReading('刚才那个大指指什么',c)
+   assert.equal(a.readingParent,p)
+   assert.deepEqual(a.clarification.choices.map(m=>continueReading(m.query,c).at),[0,2])
+   for(const [at,ch] of ['SP','SI','LU'].entries())for(const side of ['left','right']){
+     const s=continueReading('show '+side,{reading:{...p,at}}).story.scenes[0]
+     assert.equal(s.citation,'t1d'+at)
+     assert.match(citationRelation(s,'en'),new RegExp(ch+' .*'+side,'i'))
+   }
+   assert.equal(continueReading('大指指什么',{reading:cultureTalk('用30秒讲解跨篇读形',lang)}).clarification.choices.length,1)
+ }
+})
