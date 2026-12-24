@@ -44,7 +44,21 @@ export async function compareReview(current,file){
    Object.assign(expected.rows[i],{status:row.status,feedback:row.feedback})
  }
  if(file.statement)expected.statement=reviewStatement(expected,file.statement)
- if(canonical(expected)!==canonical(file))invalid()
+ // A pre-4.32.1 summary displayed the first walking reference on G37.
+ // Accept only that exact historical rendering, never an arbitrary source.
+ const updates=new Map()
+ if(canonical(expected)!==canonical(file)){
+   if(file.origin!=null)invalid()
+   const edition=lessonEdition(expected.pack,file.lang)
+   for(const [i,r] of expected.rows.entries()){
+     if(r.source===file.rows[i].source)continue
+     const old=edition.rows[i].refs[0]
+     if(r.key!=='chain:G37'||old?.key!=='graph/G35'||old.label!==file.rows[i].source||r.quote)invalid()
+     updates.set(i,r.source)
+     r.source=old.label
+   }
+   if(!updates.size||canonical(expected)!==canonical(file))invalid()
+ }
  const now=await reviewCopy(current,file.lang,file.origin??null)
  const original=expected.pack.data.scenes,items=current.data.scenes
  const matched=new Set()
@@ -53,10 +67,11 @@ export async function compareReview(current,file){
    const index=before.uid?items.findIndex(s=>s.uid===before.uid):items.findIndex((s,j)=>!matched.has(j)&&canonical(before)===canonical(s))
    if(index>=0)matched.add(index)
    return {...r,numberNow:index+1,removed:index<0,moved:index>=0&&index!==i,
-     revised:index<0||canonical(before)!==canonical(items[index])}
+     ...(updates.has(i)?{currentSource:updates.get(i)}:{}),
+     revised:updates.has(i)||index<0||canonical(before)!==canonical(items[index])}
  })
  if(file.pack.id!==current.id&&!original.some(s=>s.uid&&items.some(t=>s.uid===t.uid)))invalid()
- return {same:expected.hash===now.hash,rows,statement:expected.statement,
+ return {same:!updates.size&&expected.hash===now.hash,historical:updates.size>0,rows,statement:expected.statement,
    added:items.flatMap((s,i)=>matched.has(i)?[]:[i+1])}
 }
 
@@ -97,7 +112,8 @@ export function mountReview(host,get,lang,save,guarded){
    out.replaceChildren()
    out.append(result.same?w('同稿 · 仅为外部意见，未签认','Same draft · unsigned comments'):
      w('稿件已变，旧意见仅供对照，请重新送审。','Changed draft. Request a fresh review.'))
-   if(external)out.append(w(' · 外部稿件 · ',' · External draft · ')+report.pack.title)
+   if(result.historical)out.append(w(' · 历史出处已校订，原意见只读，请重新核对标记镜头。',' · Historical sources changed. Read only. Review the marked shots again.'))
+   if(external)out.append(w(' · 外部稿件 · ',' · External draft · ')+result.title)
    if(result.statement){
      const s=result.statement
      out.append(' · '+[s.scope,s.reviewer,s.date,s.evidence,s.build,s.conclusion].join(' · '))
@@ -107,7 +123,7 @@ export function mountReview(host,get,lang,save,guarded){
    if(result.added?.length)out.append(w(' · 新镜 ',' · Added ')+result.added.join(', '))
    for(const r of result.rows){
      const p=document.createElement('p')
-     p.textContent=[r.number,r.key,r.quote,r.source,r.reading,r.comment,r.removed?w('已删除','Removed'):r.moved?' → '+r.numberNow:'',r.revised?w('此镜已修改','Changed'):'',r.status,r.feedback].filter(Boolean).join(' · ')
+     p.textContent=[r.number,r.key,r.quote,r.source,r.currentSource?' → '+r.currentSource:'',r.reading,r.comment,r.removed?w('已删除','Removed'):r.moved?' → '+r.numberNow:'',r.revised?w('此镜已修改','Changed'):'',r.status,r.feedback].filter(Boolean).join(' · ')
      out.append(p)
      if(!result.same)continue
      const select=document.createElement('select'),text=document.createElement('textarea')
@@ -139,7 +155,7 @@ export function mountReview(host,get,lang,save,guarded){
    clear()
    if(file.size>262144)throw Error('文件过大')
    const ticket=epoch,data=JSON.parse(await file.text()),result=await compareReview(standalone.checked?data.pack:get(),data)
-   if(ticket===epoch){external=standalone.checked;report=result.same?data:null;show(result)}
+   if(ticket===epoch){external=standalone.checked;report=result.same?data:null;show({...result,title:data.pack.title})}
  })
  host.append(independent,input,out,fields)
  return clear
