@@ -35,8 +35,15 @@ export function readerPosition(items){
  const index=items.findIndex(s=>s.pauseAt!=null)
  if(index>=0)return {index,t:items[index].pauseAt/1000}
 }
-export function publicCopy(draft){
+export function publicCopy(draft,{notes=true,readings=true}={}){
  const copy=structuredClone(draft)
- for(const item of copy.data.scenes){delete item.pauseAt;delete item.peer}
+ for(const item of copy.data.scenes){delete item.pauseAt;delete item.peer;delete item.origin
+   if(!notes)delete item.note
+   if(!readings)delete item.paraphrase
+ }
  return copy
+}
+
+export function privateEdition(draft){
+ return {format:'guanluo-library/2',draft:structuredClone(draft),rows:[],decks:[]}
 }

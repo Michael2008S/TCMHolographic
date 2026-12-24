@@ -153,3 +153,15 @@ test('十二时辰和二十四节气两两组合不混用原文和现代资料',
    }
  }
 })
+
+import {publicCopy,privateEdition} from '../src/lessonResume.js'
+import {planRestore} from '../src/workArchive.js'
+test('作品可选复述与改写，私人备份含来路与暂停，读本提供起点',()=>{
+ const p=pack(seasonStory(cultureTalk('用30秒讲解从立春到春秋段首')).scenes)
+ Object.assign(p.data.scenes[0],{note:'private',paraphrase:'personal',pauseAt:97,peer:true})
+ p.data.scenes[1].start=true
+ const file=publicCopy(p,{notes:false,readings:false})
+ assert.doesNotMatch(JSON.stringify(file),/private|personal|origin|pauseAt|peer/)
+ assert.match(storySheet(file,'en',true),/href="#shot-2"[^>]*>Read from author start/)
+ assert.deepEqual(planRestore({rows:[],draft:null,decks:[]},privateEdition(p)).next.draft,p)
+})

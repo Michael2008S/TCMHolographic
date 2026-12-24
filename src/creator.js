@@ -1,7 +1,7 @@
 import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas} from './shareLink.js'
-import {markPause,readerPosition,publicCopy,markReading,readingMarks} from './lessonResume.js'
+import {markPause,readerPosition,publicCopy,privateEdition,markReading,readingMarks} from './lessonResume.js'
 import {startOf,delivery,lessonMinimum} from './lessonReceiver.js'
 import {publicDestination} from './receiverPolicy.js'
 import {phaseSequence} from './phaseSequence.js'
@@ -140,6 +140,12 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
     <p>保存将覆盖此浏览器的一份本机草稿。只在导出时填写希望公开的署名与说明。作者文字不会由语音朗读，也不会写入普通分享链接。</p>
     <label class="makerLanguage">讲义语言<select id="workLanguage"><option value="zh-CN">简体中文</option><option value="zh-Hant">繁體中文 ＋ 原文</option><option value="en">English ＋ 原文</option></select></label>
     <label class="makerLanguage">${say('讲义与媒体范围','Handout and media')}<select id="workRange"><option value="all">${say('全篇','All')}</option><option value="from">${say('从起点到末镜','From start mark')}</option><option value="single">${say('仅起点镜头','Start shot only')}</option></select></label>
+    <details id="audience"><summary>${say('导出前核对 · 谁能看到什么','Review before export')}</summary>
+     <p>${say('公开编号只含内置镜头和原文标识。署名文件包含下列文字。个人备份保留暂停、对照、来路和全部文字，仅供本人迁移。','Public IDs contain catalogue data only. Attributed files include the text below. Private backups include pauses, comparisons, origins and all text.')}</p>
+     <label><input id="shareNotes" type="checkbox" checked>${say('包含复述和补充','Include notes')}</label>
+     <label><input id="shareReadings" type="checkbox" checked>${say('包含白话改写','Include paraphrases')}</label>
+     <p id="audiencePreview" style="overflow-wrap:anywhere"></p>
+    </details>
     <p id="workRangeInfo" aria-live="polite"></p>
     <label class="makerConfirm"><input id="workConsent"  type="checkbox">我可以按所选许可分发编排与补充文字。内置素材沿用原许可。</label>
     <div class="makerTools"><button id="workPack">导出扩展包</button><button id="workSheet">导出讲义</button></div>
@@ -199,8 +205,18 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    let lastOrder,previousLesson
    let encoding
    const clearReview=mountReview($('lineReview'),()=>publicCopy(draft),()=>$('workLanguage').value,downloadText,guarded)
-   const scoped=()=>editionRange(draft,$('workRange').value)
+   const attributed=()=>publicCopy(draft,{notes:$('shareNotes').checked,readings:$('shareReadings').checked})
+   const scoped=()=>editionRange(attributed(),$('workRange').value)
+   for(const id of ['shareNotes','shareReadings'])$(id).onchange=()=>{
+     $('workConsent').checked=false;encoding?.abort();previewRange()
+   }
+   button($('audience'),say('下载私人备份 · 仅供本人','Private backup · personal use'),'private-copy',guarded(()=>{
+     downloadText(draft.id+'-private.json',JSON.stringify(privateEdition(validatePack(draft)),null,2))
+   }))
    function previewRange(){
+     const shown=attributed()
+     $('audiencePreview').textContent=[shown.title,shown.author,shown.license,shown.source,...shown.data.scenes.map((s,i)=>
+       [i+1,s.key,s.paraphrase,s.note].filter(Boolean).join(' · '))].join(' ｜ ')
      const items=scoped().data.scenes
      const offset=$('workRange').value==='all'?0:startOf(draft.data.scenes)
      $('workRangeInfo').textContent=items.map((s,i)=>(i+1+offset)+' · '+s.key+' ('+s.seconds+'s)').join(' → ')+
@@ -632,7 +648,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      validatePack(draft)
      if(!$('workConsent').checked)throw Error('请先确认编排的分发许可。')
      if(sheet)downloadText(draft.id+'.html',storySheet(scoped(),$('workLanguage').value),'text/html')
-     else downloadText(draft.id+'.json',JSON.stringify(publicCopy(draft),null,2))
+     else downloadText(draft.id+'.json',JSON.stringify(attributed(),null,2))
      message('已生成本机文件，没有上传或发布。')
    }
    $('workLanguage').value=['en','zh-Hant'].includes(sequenceLanguage)?sequenceLanguage:'zh-CN'
