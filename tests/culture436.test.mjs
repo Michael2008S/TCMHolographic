@@ -18,3 +18,19 @@ test('六种历史心包三焦课只读核对，不容许替换其他字段',asy
    await assert.rejects(compareReview(d,f))
  }
 })
+
+import {scopedReview,applicableShots} from '../src/lessonReview.js'
+test('专项不能跨范围沿用勾选、意见和凭据',async()=>{
+ const p=pack(catalogueStory('用30秒讲解心包与三焦的关系','zh-CN').scenes)
+ const f=scopedReview(await reviewCopy(p,'zh-CN','74b09c4c4d'),'relation')
+ for(const r of f.rows.slice(2))r.status='checked'
+ const meta={reviewer:'A',date:'2021-01-01',scope:'relation',evidence:'example',build:'74b09c4c4d'}
+ f.statement=reviewStatement(f,meta)
+ assert.ok((await compareReview(p,f)).same)
+ assert.throws(()=>reviewStatement(f,{...meta,scope:'rights'}))
+ const g=scopedReview(f,'space')
+ assert.ok(g.rows.every(r=>r.status==='pending')&&!g.statement)
+ assert.deepEqual(applicableShots(g,'space'),[1,2])
+ g.rows[4].status='checked'
+ await assert.rejects(compareReview(p,g))
+})

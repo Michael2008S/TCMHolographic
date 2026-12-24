@@ -8,8 +8,14 @@ const today=()=>{
  const now=new Date()
  return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
 }
+const scopes=['text','space','relation','translation','rights']
+export function scopedReview(file,scope){
+ if(!scopes.includes(scope))throw Error('请核对专项范围')
+ const {statement,...base}=file
+ return {...base,scope,rows:file.rows.map(row=>({...row,status:'pending',feedback:''}))}
+}
 export function applicableShots(file,scope){
- return file.rows.filter(r=>scope==='space'?!r.key.startsWith('reading:'):
+ return file.rows.filter(r=>scope==='space'?!r.key.startsWith('reading:')&&!(file.scope&&/^chain:G3[567](:|$)/.test(r.key)):
    scope==='relation'?/^(chain|relation|belongs|recap):/.test(r.key):true).map(r=>r.number)
 }
 export async function reviewCopy(pack,lang,origin=currentBuild()){
@@ -23,6 +29,7 @@ export async function reviewCopy(pack,lang,origin=currentBuild()){
 
 export function reviewStatement(file,{reviewer,date,scope,evidence,build}){
  const valid=s=>typeof s==='string'&&s.trim()&&s.length<=120&&!/[<>\u0000-\u001f]/.test(s)
+ if(file.scope&&file.scope!==scope)throw Error('意见仅适用于原专项')
  const targets=applicableShots(file,scope)
  const rows=file.rows.filter(r=>targets.includes(r.number))
  if(!targets.length)throw Error('没有适用于此复核范围的镜头')
@@ -36,11 +43,14 @@ export function reviewStatement(file,{reviewer,date,scope,evidence,build}){
 export async function compareReview(current,file){
  const invalid=()=>{throw Error('请核对复核文件、原稿与逐镜意见')}
  if(!['en','zh-CN','zh-Hant'].includes(file?.lang)||!file.pack?.id)invalid()
- const expected=await reviewCopy(file.pack,file.lang,file.origin??null)
+ let expected=await reviewCopy(file.pack,file.lang,file.origin??null)
+ if(Object.hasOwn(file,'scope'))expected=scopedReview(expected,file.scope)
+ const allowed=applicableShots(expected,expected.scope)
  if(!Array.isArray(file.rows)||file.rows.length!==expected.rows.length)invalid()
  for(const [i,row] of file.rows.entries()){
    if(!Object.hasOwn(choices,row?.status)||typeof row.status!=='string'||typeof row.feedback!=='string'||
       row.feedback.length>300||row.status==='issue'&&!row.feedback.trim())invalid()
+   if(file.scope&&!allowed.includes(i+1)&&(row.status!=='pending'||row.feedback))invalid()
    Object.assign(expected.rows[i],{status:row.status,feedback:row.feedback})
  }
  if(file.statement)expected.statement=reviewStatement(expected,file.statement)
@@ -48,7 +58,7 @@ export async function compareReview(current,file){
  // Accept only that exact historical rendering, never an arbitrary source.
  const updates=new Map()
  if(canonical(expected)!==canonical(file)){
-   if(file.origin!=null)invalid()
+   if(file.origin!=null||file.scope)invalid()
    const edition=lessonEdition(expected.pack,file.lang)
    for(const [i,r] of expected.rows.entries()){
      if(r.source===file.rows[i].source)continue
@@ -83,7 +93,8 @@ export function mountReview(host,get,lang,save,guarded){
    const b=document.createElement('button')
    b.textContent=title;b.onclick=guarded(fn);host.append(b)
  }
- let report,epoch=0,external=false
+ let report,epoch=0,external=false,imported
+ const drafts=new Map()
  const fields=document.createElement('details'),label=document.createElement('summary')
  label.textContent=w('登记专项复核 · 需另行核实身份与凭据','Record scoped review · verify identity and evidence separately')
  fields.append(label)
@@ -100,17 +111,24 @@ export function mountReview(host,get,lang,save,guarded){
    for(const field of out.querySelectorAll('[data-scope-shot]'))field.disabled=!targets?.includes(+field.dataset.scopeShot)
    applies.textContent=!targets?'':targets.length?w('专项适用镜次 · ','Applicable shots · ')+targets.join(', '):w('不适用 · 无对应镜头','Not applicable to these shots')
  }
- scope.onchange=refreshScope
+ scope.onchange=()=>{
+   if(!report)return
+   drafts.set(report.scope,{report,who:who.value,date:date.value,evidence:evidence.value})
+   const saved=drafts.get(scope.value)
+   report=saved?.report??scopedReview(report,scope.value)
+   who.value=saved?.who||'';date.value=saved?.date||'';evidence.value=saved?.evidence||''
+   show({same:true,rows:report.rows,title:report.pack.title,statement:report.statement})
+ }
  const standalone=document.createElement('input')
  standalone.type='checkbox'
  const independent=document.createElement('label')
  independent.append(standalone,w('作为外部复核者打开原稿，不覆盖编辑区','Open a review copy independently'))
  standalone.onchange=()=>clear()
- function clear(){out.replaceChildren();input.value='';epoch++;report=null;refreshScope();external=false;who.value=date.value=evidence.value=''}
+ function clear(){imported?.remove();imported=null;drafts.clear();out.replaceChildren();input.value='';epoch++;report=null;refreshScope();external=false;who.value=date.value=evidence.value=''}
  function show(result){
    refreshScope()
    out.replaceChildren()
-   out.append(result.same?w('同稿 · 仅为外部意见，未签认','Same draft · unsigned comments'):
+   out.append(result.imported?w('原始意见，独立留存。','Original comments, kept separately.'):result.same?w('同稿 · 仅为外部意见，未签认','Same draft · unsigned comments'):
      w('稿件已变，旧意见仅供对照，请重新送审。','Changed draft. Request a fresh review.'))
    if(result.historical)out.append(w(' · 历史出处已校订，原意见只读，请重新核对标记镜头。',' · Historical sources changed. Read only. Review the marked shots again.'))
    if(external)out.append(w(' · 外部稿件 · ',' · External draft · ')+result.title)
@@ -139,15 +157,16 @@ export function mountReview(host,get,lang,save,guarded){
  button(w('逐镜核对','Review shots'),async()=>{
    clear()
    const ticket=epoch,file=await reviewCopy(get(true),lang())
-   if(ticket===epoch){report=file;show({same:true,rows:file.rows})}
+   if(ticket===epoch){report=scopedReview(file,scope.value);show({same:true,rows:report.rows})}
  })
- button(w('导出原稿与意见','Export draft and comments'),async()=>{
+ fields.append(w('每个专项单独导出。切换暂存于本页，改稿或离开前请分别下载。','Download each scope before editing or leaving.'))
+ button(w('导出当前专项与原稿','Export this scope and draft'),async()=>{
    const file=structuredClone(report)
    if(!file||!document.getElementById('workConsent').checked)throw Error(w('请先逐镜核对并确认分发许可','Review the draft and confirm rights first'))
    const ticket=epoch
    delete file.statement
    if(who.value||date.value||evidence.value)file.statement=reviewStatement(file,{reviewer:who.value,date:date.value,scope:scope.value,evidence:evidence.value,build})
-   if((await compareReview(external?file.pack:get(),file)).same&&ticket===epoch)save(file.pack.id+'-review.json',JSON.stringify(file,null,2),'application/json')
+   if((await compareReview(external?file.pack:get(),file)).same&&ticket===epoch)save(file.pack.id+'-'+file.scope+'-review.json',JSON.stringify(file,null,2),'application/json')
  })
  input.onchange=guarded(async()=>{
    const file=input.files[0]
@@ -155,7 +174,21 @@ export function mountReview(host,get,lang,save,guarded){
    clear()
    if(file.size>262144)throw Error('文件过大')
    const ticket=epoch,data=JSON.parse(await file.text()),result=await compareReview(standalone.checked?data.pack:get(),data)
-   if(ticket===epoch){external=standalone.checked;report=result.same?data:null;show({...result,title:data.pack.title})}
+   if(ticket!==epoch)return
+   external=standalone.checked
+   // Imported opinions are evidence, never a pre-checked new assessment.
+   report=result.same?scopedReview(data,data.scope||data.statement?.scope||scope.value):null
+   if(report)scope.value=report.scope
+   const history=document.createElement('details')
+   const summary=document.createElement('summary')
+   summary.textContent=w('查看导入的原始意见 · 只读','Imported opinions · read only')
+   history.append(summary)
+   show({...result,imported:result.same,same:false,title:data.pack.title})
+   if(report){
+     history.append(...out.childNodes)
+     show({same:true,rows:report.rows,title:data.pack.title})
+     out.before(history);imported=history;history.open=true
+   }
  })
  host.append(independent,input,out,fields)
  return clear
