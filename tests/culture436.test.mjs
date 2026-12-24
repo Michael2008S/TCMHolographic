@@ -177,3 +177,21 @@ test('预演切镜和录像共用混合课时间轴',()=>{
  }
  assert.equal(currentRow(d,1),d.rows.at(-1))
 })
+
+import {readingParts,seriesCopies,completeSeries,timedStory} from '../src/timedStory.js'
+import {chapterEdition} from '../src/lessonMovie.js'
+import {localLesson} from '../src/localLesson.js'
+test('90 秒原典与跨章边界保留总秒数，读本逐镜可达',()=>{
+ for(const n of [90,101,102,150,151,180]){
+   const r=localLesson('用'+n+'秒讲解'+(n===90?'两个大指':'心包与三焦的关系'),{},'zh-CN')
+   const p=r.reading?readingParts(r,textStory({...r,steps:r.steps.map(s=>({...s,seconds:20}))})):timedStory(r.steps,r.story.scenes)
+   const chapters=seriesCopies(p,pack([])).rows.map(x=>x.item)
+   assert.deepEqual(completeSeries([...chapters].reverse()),[chapters])
+   assert.deepEqual(completeSeries(chapters.slice(1)),[])
+   const d=chapterEdition(chapters,'en')
+   assert.equal(d.seconds,n)
+   const html=storySheet(chapters,'en',true)
+   assert.equal(new Set(html.match(/id="shot-\d+"/g)).size,d.rows.length)
+   assert.ok(d.rows.every(r=>r.end-r.start<=20))
+ }
+})

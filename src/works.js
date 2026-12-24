@@ -1,3 +1,4 @@
+import {completeSeries} from './timedStory.js'
 import {readingMarks} from './lessonResume.js'
 import {withDraftLock} from './draftStorage.js'
 import {downloadText} from './storySheet.js'
@@ -117,6 +118,9 @@ export function worksPanel(host,handlers){
      add(list,'button',say('另存当前讲解','Save a copy of this tour'),()=>save(handlers.current(),handlers.current().title)).id='workCopy'
      const items=displayedWorks(state)
      controls()
+     for(const parts of completeSeries(rows.map(r=>r.item))){
+       add(list,'button',say('整课续读 · ','Resume series · ')+parts[0].title,()=>handlers.series(parts))
+     }
      for(const [i,{name,item}] of items.entries()){
        if(!name.toLowerCase().includes(input.value.trim().toLowerCase()))continue
        const row=add(list,'article')

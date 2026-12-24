@@ -55,8 +55,9 @@ export function storySheet(value,language='zh-CN',reader=false){
    const r=citationFor(scene,lang,p.data.scenes)
    const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)+' · '+escape([r.edition,r.revision,r.lang,r.id,sourceContext(r).locator,sourceContext(r).basis].join(' · '))}</blockquote><p>${escape(r.relation)}</p><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
    const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
-   const nav=reader?`<nav>${i?anchor('#shot-'+i,say('上一镜','Previous')):''} · ${anchor('#contents',say('目录','Contents'))} · ${i+1<steps.length?anchor('#shot-'+(i+2),say('下一镜','Next')):''}</nav>`:''
-   return `<article${reader?' id="shot-'+(i+1)+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
+   const number=sequence.slice(0,j).flat().length+i+1
+   const nav=reader?`<nav>${number>1?anchor('#shot-'+(number-1),say('上一镜','Previous')):''} · ${anchor('#contents',say('目录','Contents'))} · ${number<sequence.flat().length?anchor('#shot-'+(number+1),say('下一镜','Next')):''}</nav>`:''
+   return `<article${reader?' id="shot-'+number+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>
      <p>${lines(copy)}</p><p class="limit">${escape(copy.note)}</p>
      ${lang==='zh-CN'?'':`<blockquote lang="zh-CN"><b>原文 · ${escape(original.title)}</b><p>${lines(original)}</p>${escape(original.note)}</blockquote>`}
      ${timeEvidence(scene,lang).map(r=>`<aside><strong>${escape(r.label)}</strong><p>${escape(r.text)}</p>${r.url?anchor(r.url,r.source||r.label):''}</aside>`).join('')}
@@ -74,7 +75,7 @@ export function storySheet(value,language='zh-CN',reader=false){
  <p>${escape(p.author)} · ${say('编排许可','Sequence license')} ${escape(p.license)} · ${escape(p.version)}<br>${escape(p.source)}</p>
  <p>${say('计划总时长 '+total+' 秒','Planned duration '+total+' s')} · ${escape([...new Set(parts.map(item=>catalogHint(item,lang)))].join(' · '))}</p>
  <p>${say('仅供科普，模型位置和动画为示意。作者补充独立于内置讲稿，不能用于诊疗或操作。','For learning only. Model positions and motion are illustrative. Author notes are separate from the atlas transcript. Do not use this handout for diagnosis, treatment or procedures.')}</p></header>
- ${reader?`<nav id="contents">${anchor('#shot-'+(Math.max(0,p.data.scenes.findIndex(s=>s.start))+1),say('从作者起点阅读','Read from author start'))}<ol>${steps.map((step,i)=>'<li>'+anchor('#shot-'+(i+1),displayShot(step,lang).title)+'</li>').join('')}</ol></nav>`:''}
+ ${reader?`<nav id="contents">${anchor('#shot-'+(Math.max(0,parts.flatMap(v=>v.data.scenes).findIndex(s=>s.start))+1),say('从作者起点阅读','Read from author start'))}<ol>${steps.map((step,i)=>'<li>'+anchor('#shot-'+(i+1),displayShot(step,lang).title)+'</li>').join('')}</ol></nav>`:''}
  ${content}<footer>${steps.some(s=>s.kind!=='reading')?`${say('模型示意 · 编排及内容待核','Model illustration · Content pending review')} · ${say('内置资料与作者编排分别遵循原许可。模型采用','Built-in materials and the sequence retain their respective licenses. Models from')} BodyParts3D © The Database Center for Life Science · CC BY 4.0. ${steps.some(s=>usesZa({refs:shotEvidence(s)}))?zaNotice:''}`:''}
  ${say('外链需联网，讲义本身可离线阅读。','Read offline. External links require a connection.')}</footer></html>`
 }

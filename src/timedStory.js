@@ -33,6 +33,37 @@ export function timedStory(list,original){
  }
  return {steps,parts,shorter,total:secondsOf(steps),short:secondsOf(preview)}
 }
+export function readingParts(plan,story){
+ if(!story||plan.steps.length!==story.scenes.length)throw Error('请核对长课分镜')
+ const parts=[[]]
+ for(const [i,scene] of story.scenes.entries()){
+   const n=plan.steps[i].seconds
+   if(!Number.isInteger(n)||n<4||n>180)throw Error('请核对时长')
+   const count=Math.ceil(n/20)
+   for(let j=0;j<count;j++){
+     if(parts.at(-1).length===6)parts.push([])
+     const copy={...scene,seconds:Math.floor(n*(j+1)/count)-Math.floor(n*j/count)}
+     if(j)delete copy.start
+     parts.at(-1).push(copy)
+   }
+ }
+ return {steps:storySteps({data:story}),parts,total:secondsOf(plan.steps)}
+}
+
+export function completeSeries(items){
+ const groups=new Map()
+ for(const p of items){
+   if(p.kind!=='story')continue
+   const m=/^(.+)-p([1-3])$/.exec(p.id),title=/^([1-3])\/([1-3]) · (.+)$/.exec(p.title)
+   if(!m||!title||m[2]!==title[1])continue
+   const key=JSON.stringify([m[1],title[2],title[3],p.author,p.source,p.license,p.version])
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(p)
+ }
+ return [...groups.values()].map(g=>g.sort((a,b)=>a.id.localeCompare(b.id))).filter(g=>
+   g.length===Number(g[0].title[2])&&g.every((p,i)=>p.id.endsWith('-p'+(i+1))))
+}
+
 export function seriesCopies(plan,base){
  return {format:'guanluo-library/1',rows:plan.parts.map((scenes,i)=>{
    const name=(i+1)+'/'+plan.parts.length+' · '+workName(plan.steps[0]).slice(0,42)
@@ -41,7 +72,7 @@ export function seriesCopies(plan,base){
  })}
 }
 
-export function offerDuration(host,plan,{base,keep,shorten,play,message,language}){
+export function offerDuration(host,plan,{base,keep,shorten,play,message,language,series}){
  const {total,short,steps,parts}=plan
  host.hidden=false
  const add=(parent,tag,text='')=>{
@@ -56,7 +87,8 @@ export function offerDuration(host,plan,{base,keep,shorten,play,message,language
    b.onclick=()=>{try{fn()}catch(e){message(e.message,true)}}
  }
  const copies=seriesCopies(plan,base)
- add(host,'small',say('原稿未动。完整讲解分 '+parts.length+' 段，超过 20 秒的镜头在旧格式中连续出现两次。导出后在“我的作品”导入分段文件。','Original unchanged. '+parts.length+' parts. Shots over 20 s repeat in the compatible copies. Import the collection in My works.'))
+ series?.(host,copies.rows.map(r=>r.item))
+ add(host,'small',say('原稿未动。完整讲解分 '+parts.length+' 段，超过 20 秒的镜头在兼容格式中拆分。导出后在“我的作品”导入分段文件。','Original unchanged. '+parts.length+' parts. Shots over 20 s repeat in the compatible copies. Import the collection in My works.'))
  const preview=add(host,'details')
  add(preview,'summary',say('核对原镜头、来源与待审说明','Review original shots, references and review status'))
  renderShots(add(preview,'div'),steps)
@@ -75,7 +107,7 @@ export function offerDuration(host,plan,{base,keep,shorten,play,message,language
    message(say('已导出。当前编辑和已存草稿均未改变。','Exported without changing your drafts.'))
  }
  button(say('下载完整分段作品','Download all parts'),'save-series',publish(()=>downloadText(base.id+'-series.json',JSON.stringify(copies))))
- button(say('下载完整讲义','Download full handout'),'sheet-series',publish(()=>downloadText(base.id+'-series.html',storySheet(copies.rows.map(r=>r.item),language()),'text/html')))
+ button(say('下载完整讲义','Download full handout'),'sheet-series',publish(()=>downloadText(base.id+'-series.html',storySheet(copies.rows.map(r=>r.item),language(),true),'text/html')))
  for(const [i,{item}] of copies.rows.entries()){
    const n=secondsOf(item.data.scenes)
    button(say('单独下载第 '+(i+1)+' 段 · '+n+' 秒','Download part '+(i+1)+' · '+n+' s'),'part',publish(()=>downloadText(item.id+'.json',JSON.stringify(item))))

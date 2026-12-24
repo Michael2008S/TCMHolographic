@@ -12,7 +12,8 @@ import {lessonMovie} from './lessonMovie.js'
 import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
 import {editorialGuide,noteLabel,lessonSources,citationFor,citationRepairs,appendTimeEvidence} from './lessonSources.js'
-import {timedStory,offerDuration} from './timedStory.js'
+import {digest} from './contentDigest.js'
+import {readingParts,seriesCopies,timedStory,offerDuration} from './timedStory.js'
 import {focusedEdit,followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext,continueReading} from './localLesson.js'
 import {worksPanel} from './works.js'
@@ -550,6 +551,20 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      draw()
      $('workScenes').lastChild.scrollIntoView({block:'nearest'})
    }
+   async function resumeSeries(parts){
+     const lang=$('workLanguage').value
+     const key='guanluo.series.'+await digest(parts)
+     const position=Number(localStorage.getItem(key))
+     $('dialog').close()
+     let error
+     try{await lessonMovie(parts,lang,projection(),{preview:true,position,save:t=>localStorage.setItem(key,String(t))})}
+     catch(e){if(e.name!=='AbortError')error=e.message}
+     launch(null,null,false,lang)
+     if(error)$('workStatus').textContent=error
+   }
+   function series(host,parts){
+     button(host,say('整课播放与续读','Play or resume series'),'series-play',guarded(()=>resumeSeries(parts)))
+   }
    function generate(text){
      clearSuggestions()
      if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
@@ -592,7 +607,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          const plan=timedStory(result.steps,next.data.scenes)
          const current=lessonContext(result,local)
          previousLesson=current
-         offerDuration(suggestions,plan,{
+         offerDuration(suggestions,plan,{series,
            base:{...next,author:draft.author,license:draft.license},message,language:()=>$('workLanguage').value,
            keep:()=>{clearSuggestions();message(say('已保留当前稿。','Current draft kept.'))},
            shorten:scenes=>{
@@ -649,6 +664,16 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
            const tip=document.createElement('p')
            tip.textContent=say('预览保留原时长。新建时每镜最多 20 秒，确认后全课为 ','Preview keeps the requested duration. The editable copy is limited to 20 s per shot. Total ')+story.scenes.reduce((n,s)=>n+s.seconds,0)+' s'
            host.append(tip)
+           const plan=readingParts(result,story)
+           const base={...fresh(),author:draft.author,license:draft.license,source:story.source}
+           const copies=seriesCopies(plan,base),parts=copies.rows.map(r=>r.item)
+           series(host,parts)
+           const saveSeries=fn=>guarded(()=>{
+             if(!$('workConsent').checked)throw Error(say('请先确认编排的分发许可。','Confirm distribution rights first.'))
+             fn()
+           })
+           button(host,say('保留全长 · 分章包','Full duration · collection')+' '+plan.total+' s','save-series',saveSeries(()=>downloadText(base.id+'-series.json',JSON.stringify(copies))))
+           button(host,say('完整离线读本','Complete reader'),'sheet-series',saveSeries(()=>downloadText(base.id+'-reader.html',storySheet(parts,$('workLanguage').value,true),'text/html')))
          }
          const first=options(host,result.steps.map((r,i)=>[i,say('首镜 · ','First · ')+r.ref]),at,()=>{})
          first.setAttribute('aria-label',say('选择首镜','Choose the first shot'))
@@ -707,7 +732,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      if(plan.items)return replace(plan.items)
      const base={...fresh(),author:draft.author,license:draft.license,source:draft.source}
      alignOrigin(base,fresh().source,true)
-     offerDuration(suggestions,plan,{
+     offerDuration(suggestions,plan,{series,
        base,shorten:replace,message,language:()=>$('workLanguage').value,
        keep:()=>{previousLesson=null;clearSuggestions();message(say('已保留当前稿。','Current draft kept.'))},
        play:steps=>{$('dialog').close();play(steps,false,false)}
@@ -867,7 +892,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
    $('openViews').textContent=say('对照创作','Compare views')
    $('openViews').onclick=()=>{$('dialog').close();openViews()}
    const refreshShelf=worksPanel($('workShelf'),{
-     current:()=>validatePack(draft),openDraft,
+     current:()=>validatePack(draft),openDraft,series:resumeSeries,
      restored(){
        if(clean===JSON.stringify(draft)){
          openDraft()

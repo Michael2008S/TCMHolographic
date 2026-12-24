@@ -23,8 +23,21 @@ export function captionPage(lines,measure,t,limit=7){
 
 // Use the projector's fixed camera and a separate WebGL render target.
 // Loading the next shot is excluded from the recording clock.
-export async function lessonMovie(pack,lang,{play,player,visual},{preview=false}={}){
- const edition=lessonEdition(pack,lang),steps=storySteps(pack),w=(a,b)=>word(a,b,lang)
+export function chapterEdition(parts,lang){
+ if(!parts.length||parts.length>3)throw Error('请核对章数')
+ const first=lessonEdition(parts[0],lang),rows=[]
+ let seconds=0
+ for(const [i,part] of parts.entries()){
+   const edition=i?lessonEdition(part,lang):first
+   if(part.source!==parts[0].source||edition.by!==first.by)throw Error('请核对署名与来源')
+   for(const r of edition.rows)rows.push({...r,chapter:i+1,number:rows.length+1,start:seconds+r.start,end:seconds+r.end})
+   seconds+=edition.seconds
+ }
+ return {...first,rows,seconds}
+}
+export async function lessonMovie(pack,lang,{play,player,visual},{preview=false,position=0,save}={}){
+ const parts=Array.isArray(pack)?pack:[pack]
+ const edition=chapterEdition(parts,lang),steps=parts.flatMap(p=>storySteps(p)),w=(a,b)=>word(a,b,lang)
  const modal=document.createElement('dialog'),status=document.createElement('p'),cancel=document.createElement('button')
  const controller=new AbortController(),{signal}=controller
  cancel.textContent=preview?w('返回编辑','Back to editor'):w('取消制作','Cancel recording')
@@ -98,18 +111,29 @@ export async function lessonMovie(pack,lang,{play,player,visual},{preview=false}
    return true
  },paint(t=0){render(phaseAt(edition.rows[index],t*edition.seconds))}}
  try{
-   await advance()
+   const start=preview&&Number.isFinite(position)&&position>0&&position<edition.seconds?position:0
+   await advance(currentRow(edition,start/edition.seconds).number-1)
    const progress=t=>{status.textContent=(index+1)+' / '+steps.length+' · '+Math.round(t*100)+'%'}
    if(preview){
      canvas.style.cssText='display:block;max-width:80vw;max-height:60vh;margin:auto'
      const pause=document.createElement('button'),choose=document.createElement('select'),seek=document.createElement('input')
      choose.style.maxWidth='70vw'
      choose.setAttribute('aria-label',w('预演镜头','Preview shot'))
-     for(const row of edition.rows)choose.add(new Option(row.number+' · '+row.start+'s – '+row.end+'s · '+row.title,String(row.number-1)))
+     for(const row of edition.rows)choose.add(new Option((parts.length>1?w('第 '+row.chapter+' 章 · ','Ch '+row.chapter+' · '):'')+row.number+' · '+row.start+'s – '+row.end+'s · '+row.title,String(row.number-1)))
      seek.type='range';seek.min='0';seek.max=String(edition.seconds);seek.step='.01'
      seek.setAttribute('aria-label',w('预演秒数','Preview seconds'))
      modal.prepend(canvas,choose,pause,seek)
-     let time=0,paused=false,stamp,seekTo
+     let time=start,paused=false,stamp,seekTo
+     if(save){
+       const mark=document.createElement('button')
+       mark.textContent=w('记下整课进度','Bookmark series')
+       mark.onclick=()=>{
+         toggle(true)
+         try{save(time);status.textContent=w('已记下','Saved')+' · '+time.toFixed(1)+'s'}
+         catch{status.textContent=w('保存失败','Save failed')}
+       }
+       modal.append(mark)
+     }
      const toggle=v=>{paused=v;stamp=null;pause.textContent=v?w('继续','Resume'):w('暂停','Pause')}
      toggle(false)
      pause.onclick=()=>{if(time>=edition.seconds)seekTo=0;toggle(!paused)}
