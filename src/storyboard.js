@@ -31,9 +31,9 @@ export function conceptId(step){
  return Object.keys(organs).find(key=>organs[key]===step.id)
 }
 const position=side=>({R:'右侧',L:'左侧',M:'正中'})[side]||''
-import {citationFor} from './lessonSources.js'
+import {textEdition} from './readingEdition.js'
 export function title(step){
- if(step.kind==='reading')return citationFor({citation:step.id}).ref
+ if(step.kind==='reading')return textEdition()[step.id].ref
  const {kind,id}=step,side=position(step.side),pair=relationFor(step)
  if(kind==='belongs')return side+channelFor(step).title+' '+id
  if(kind==='chain')return side+channelFor(step).title+' '+id
@@ -107,7 +107,7 @@ export function storyboard(raw,context){
 // Short, source-bound cues. Never render arbitrary model output or read a
 // private query aloud. A cue may finish late, in which case its frame waits.
 export function cues({kind,id,axis,side,view,hands}){
- if(kind==='reading')return [[0,citationFor({citation:id}).quote]]
+ if(kind==='reading')return [[0,textEdition()[id].quote]]
  if(kind==='chain'||kind==='belongs')return channelFor({kind,id}).cues
  if(kind==='frame')return frameShot({kind,id}).cues
  if(kind==='part'||timeFor({kind,id}))return topicCues({kind,id,view})
@@ -132,8 +132,8 @@ export function cues({kind,id,axis,side,view,hands}){
 }
 export function displayShot(s,lang){
  if(s.kind==='reading'){
-   const r=citationFor({citation:s.id,key:'reading:'+s.id},lang)
-   return {title:r.ref,cues:[[0,r.quote]],note:r.relation}
+   const r=textEdition(lang)[s.id]
+   return {title:r.ref,cues:[[0,r.quote]],note:lang==='en'?'Text only':'文字对读'}
  }
  const note=channelFor(s)?.path||(s.kind==='chain'?'传统配属 · 解剖仅作位置参照 · 待复核':'')||frameShot(s)?.note||(timeFor(s)?'主题配对为创作 · 成人参考模型':detailFor(s)?'原始部件分组 · 配准待复核 · 仅作观察':relationFor(s)?s.id+' · 传统关系与人体位置分开看 · 待复核':s.kind==='fork'?'金色至拇指 · 青色至食指 · 分支位置为示意':s.kind==='route'?'传统关联示意 · 不代表解剖通道':s.kind==='slice'?'金色为切缘 · 仅显示已建模的表面':'空间配准与节律均为示意')
  return localizeShot(s,{title:title(s),cues:cues(s),note},lang)

@@ -17,6 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
+ [/^(readingEdition|storyboard|shotEvidence)$/,'core/welcome core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
  [/^(lessonMovie|lessonReview|lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
  [/^lessonPhrases$/,'core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
  [/^phaseSequence$/,'v414/motionLesson roadmap/creator'],
@@ -148,7 +149,8 @@ export function versionOnly(previous,current){
 // The rest of app.js (including the renderer and scene restoration) remains
 // a shared dependency and runs the application smoke checks.
 export function entryPoints(before,after){
- const modules=[]
+ const modules=[
+ [/^(readingEdition|storyboard|shotEvidence)$/,'core/welcome core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],]
  const sections=[
    ['finder','setupFinder({','modelPanel(dialog,chat)'],
    ['versePairs','function openVerses(','const observation=setupObservation('],

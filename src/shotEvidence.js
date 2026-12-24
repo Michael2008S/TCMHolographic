@@ -41,10 +41,10 @@ export function modelReferences(ids){
  }
  return rows
 }
-import {citationFor} from './lessonSources.js'
+import {textEdition} from './readingEdition.js'
 export function shotEvidence({kind,id,side,family}){
  if(kind==='reading'){
-   const r=citationFor({citation:id})
+   const r=textEdition()[id]
    return [{type:'原典',label:r.ref+' · '+r.revision,url:r.url}]
  }
  const refs=[]
