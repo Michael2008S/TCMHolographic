@@ -17,6 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
+ [/^(guideTask|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideDelivery|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^sceneContext$/,'core/sceneContext roadmap/roadmapAI'],
  [/^cultureClass$/,'v414/bridgeLesson roadmap/creator'],
  [/^timedStory$/,'v4101/longTour roadmap/creator'],

@@ -81,7 +81,7 @@ export function playPack(pack,play,bookmark,resume){
  })
  play(storySteps(pack),false,!!resume,{author:pack.author,notes,bookmark},undefined,resume?.index??startOf(pack.data.scenes),resume?.t??0)
 }
-export function setupCreator({projection,topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
+export function setupCreator({guideMaker,projection,topic,dialog,play,extensions,openConcept,explore,openViews,openStudy,openCourse}){
  const trials=trialPanel({openViews,openStudy,openCourse})
  const saved=draftStorage()
  let draft,history,clean,updatePending=false
@@ -571,6 +571,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      button(host,say('整课播放与续读','Play or resume series'),'series-play',guarded(()=>resumeSeries(parts)))
    }
    function generate(text){
+     if(guideMaker?.request(text))return
      clearSuggestions()
      if(guard(text))throw Error(say('请输入不含私人信息的图谱科普请求。','Please enter an educational request without personal data.'))
      const before=previousLesson

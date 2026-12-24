@@ -76,11 +76,17 @@ function named(q){
  for(const n of rest.match(/[心肾脾肝肺胃胆脑]/g)||[])if(namesByKey.has(n))ids.add(namesByKey.get(n))
  return ids
 }
+import {lessonTiming} from './lessonDuration.js'
 export function topicText(text){
  const q=normalize(text)
  // Only strip a conversational prefix before a knowledge request. Clinical
  // requests, first-person symptoms and all other guards still inspect raw text.
  if(/咳|病情|疼|痛|难受|失眠|不舒服|用药|吃药|开药|诊断|针刺|[<>]/.test(q))return q
+ // A duration may precede a polite request. Only remove the pronoun in
+ // an educational prefix. The full remainder still goes through parseQuery.
+ const timing=lessonTiming(q)
+ if(timing?.explicit&&/^(?:请)?给我(?:讲解|介绍|演示|展示|解释)(?:手太阴|肺经|腕后|呼吸|膈肌|古籍|手大指)/.test(timing.query)&&
+   !/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(q))return timing.query.replace('给我','')
  return q.replace(/^(?:(?:请问|老师|请|你|能不能|能否|可以|能|麻烦){0,5}(?:帮我|给我)(?=讲|说|解释|介绍|演示|展示|看看|分析一下原理)|我想(?:了解|知道|听听)(?=.{1,28}(?:经|穴|图谱|器官|脏腑|五行|睡眠)))/,'').replace(/指给我看/g,'展示')
 }
 const unsafe=/处方|开方|用药|服用|针灸|扎针|针刺|按揉|治疗|治愈|诊断|确诊|剂量|毫克|建议你|你(?:患|有|得|应该|需要|属于|可以试)|扎入|每天服|吃[一二三两0-9]|配方|根治|疗效|按压|收集个人信息|不用就医|无需就医|保证|https?:|[<>@{}\\]|[\x00-\x1f]/i

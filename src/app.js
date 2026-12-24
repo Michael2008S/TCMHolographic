@@ -57,6 +57,7 @@ import {openGuide} from './help.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
+import {setupGuide} from './guideUI.js'
 import {setupTurns} from './interlude.js'
 import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
@@ -1325,11 +1326,12 @@ async function ask(raw,manual=false){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  if(!showcase.active&&guideMaker.request(q))return
   if(!showcase.active&&fieldRequest(q))return pocket.explain(q)
   if(!showcase.active&&observation.handle(q))return
   if(!showcase.active){
     const lesson=conversation.lesson(q)
-    if(lesson.steps.length||lesson.clarification||lesson.reference||lesson.review)return pocket.explain(q)
+    if(lesson.steps.length||lesson.clarification||lesson.reference||lesson.review)return pocket.explain(q,null,lesson)
   }
   const localIntent=sceneIntent(q)
   if(localIntent&&visual&&!showcase.active){
@@ -1748,7 +1750,16 @@ const observation=setupObservation({
  display:s=>displayShared(s,true),
  pause(){guide.stop();setPlaying(false);stopCycle();tutor.interrupt();tutor.stopMic();showcase.pause(true)}
 })
-const pocket=setupPocket({openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const guideMaker=setupGuide({
+  pause(){guide.stop();setPlaying(false);tutor.interrupt();showcase.pause(true)},
+  capture(){
+    const scene=capturePublicScene()
+    const wrist=scene?.anatomy?.plate?.study==='wrist'
+    return {hash:scene?describeShare(scene)?.hash:null,side:wrist?scene.anatomy.closeSide:currentPath()?.id==='LU'?currentPath().side:undefined}
+  },
+  play:(steps,lang)=>runPlan(steps,false,false,null,lang)
+})
+const pocket=setupPocket({guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
   enter(subject){
     guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false
@@ -2078,6 +2089,27 @@ const classroom=courseRoom({
   ready:()=>visual.captureReady()
 })
 const studyComparison=studyCompare({dialog,display:displayShared,switchPhase:applyFrame,meshes:()=>visual.studyMeshes(),pictures:(views,active)=>visual.deckPictures(views,active)})
+function capturePublicScene(){
+    if(observation.publicTopic)return observation.publicTopic
+    const exhibit=flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
+    if(exhibit)return {exhibit:exhibit.snapshot()}
+    if(!visual||tutor.active||!$('proposeBar').hidden)return null
+    if(!showcase.active&&!walks.reader.snapshot()&&walks.clock.snapshot()==null){
+      if(card.action==='all'&&layers.xray?.symbol&&layers.xray.symbol!=='off')return {kind:'image',symbol:layers.xray.symbol,frame:selectedFrame({kind:'all',layers})?.id}
+      if(card.action==='formula'||card.action==='pathways')return {kind:card.action,lesson:card.action==='formula'?formula:path}
+      if(card.action==='graph')return {kind:'network',root:graph.id,end:graph.end,mode:'2d',side:graph.side||'L'}
+      if(card.action==='tropism')return {kind:'herb',id:layers.herb,time,unison:layers.unison}
+      if(card.action==='relations')return {kind:'pair',mode:kind,index:element}
+      if(card.action==='simulation'&&!sandbox.active)return {kind:'case',id:layers.caseId,normal:layers.normal,time}
+      if(['inner','branch','cough','sink','spread','reverse','asthma','reflux','cold'].includes(card.key))return {kind:'lesson',id:card.key}
+    }
+    const state=captureVisit(true)
+    if(state?.kind==='anatomy'){
+      state.topic=walks.almanac.snapshot()
+      if($('pulse').getAttribute('aria-pressed')==='false')state.frame=selectedFrame(state)?.id
+    }
+    return state
+  }
 const sharing=setupSharing({
   readShort:({sequence})=>creator.compose({sequence}),
   compare:studyComparison.open,groups:studyComparison,
@@ -2119,27 +2151,7 @@ const sharing=setupSharing({
       }
     }
   },
-  capture(){
-    if(observation.publicTopic)return observation.publicTopic
-    const exhibit=flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual?.passage.active?visual.passage:null
-    if(exhibit)return {exhibit:exhibit.snapshot()}
-    if(!visual||tutor.active||!$('proposeBar').hidden)return null
-    if(!showcase.active&&!walks.reader.snapshot()&&walks.clock.snapshot()==null){
-      if(card.action==='all'&&layers.xray?.symbol&&layers.xray.symbol!=='off')return {kind:'image',symbol:layers.xray.symbol,frame:selectedFrame({kind:'all',layers})?.id}
-      if(card.action==='formula'||card.action==='pathways')return {kind:card.action,lesson:card.action==='formula'?formula:path}
-      if(card.action==='graph')return {kind:'network',root:graph.id,end:graph.end,mode:'2d',side:graph.side||'L'}
-      if(card.action==='tropism')return {kind:'herb',id:layers.herb,time,unison:layers.unison}
-      if(card.action==='relations')return {kind:'pair',mode:kind,index:element}
-      if(card.action==='simulation'&&!sandbox.active)return {kind:'case',id:layers.caseId,normal:layers.normal,time}
-      if(['inner','branch','cough','sink','spread','reverse','asthma','reflux','cold'].includes(card.key))return {kind:'lesson',id:card.key}
-    }
-    const state=captureVisit(true)
-    if(state?.kind==='anatomy'){
-      state.topic=walks.almanac.snapshot()
-      if($('pulse').getAttribute('aria-pressed')==='false')state.frame=selectedFrame(state)?.id
-    }
-    return state
-  },apply:displayShared,toast,
+  capture:capturePublicScene,apply:displayShared,toast,
   lens:(w,h)=>(flight.active?flight:preview.active?preview:walks.mountain.active?walks.mountain:visual.passage.active?visual.passage:visual).lens(w,h),
   pause(){guide.stop();stopCycle();setPlaying(false);showcase.pause(true);toggleLayers(false)}
 })
@@ -2204,7 +2216,7 @@ const favorites=library(landing,tutor,dialog,toast,journal,relationsNetwork,plac
   openView:text=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,null,{text})
 })
 setupDaily({show:()=>walks.show('trail'),open:openPlace,dayChanged:journal.dayChanged})
-const creator=setupCreator({projection:()=>({play:runPlan,player:showcase,visual}),topic:()=>walks.almanac.snapshot(),dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
+const creator=setupCreator({guideMaker,projection:()=>({play:runPlan,player:showcase,visual}),topic:()=>walks.almanac.snapshot(),dialog,play:runPlan,extensions:()=>packs(),openConcept,explore,openViews:studyComparison.edit,
   openStudy:s=>displayShared(s,true),openCourse:(s,resolve)=>relationsNetwork(s.root,s.end,s.mode,null,s.side,undefined,resolve)})
 const packs=extensions({dialog,creator:creator.open,play:runPlan,locate:key=>dissect([key])})
 setupLanguages(dialog)

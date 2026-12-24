@@ -137,7 +137,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({openReading,openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
+export function setupPocket({guideMaker,openReading,openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const body=modal.querySelector('.pocketBody')
@@ -300,12 +300,13 @@ export function setupPocket({openReading,openLayers,openStill,chat,showChat,obse
   }
   reveal()
  }
- function show(q,prepared,chosen=false){
+ function show(q,prepared,chosen=false,resolved){
   if(!q.trim())return
   const cloud=$('pocketCloud')
   if(cloud.dataset.retry){delete cloud.dataset.retry;cloud.open=false;cloud.dispatchEvent(new Event('retry'))}
   cancelChat()
   cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();status.textContent=''
+  if(!prepared&&!resolved&&guideMaker?.request(q)){modal.close();input.value='';return}
   if(!prepared&&observation.handle(q)){input.value='';return}
   if(!prepared&&greeting(q))return talk(q,welcome)
   if(!prepared&&['private','urgent'].includes(guard(q)))return talk(q,notices[guard(q)])
@@ -317,7 +318,7 @@ export function setupPocket({openReading,openLayers,openStill,chat,showChat,obse
   }
   if(prior&&priorValid&&!priorValid())prior=null
   const intent=sceneIntent(q)
-  const lesson=prepared?{steps:[]}:conversation.lesson(q)
+  const lesson=prepared?{steps:[]}:resolved||conversation.lesson(q)
   if(lesson.reading&&!guard(q)){
     talk(q,lesson.title+' · '+lesson.total+say(' 秒',' s'))
     const host=add(out,'section','')
@@ -487,9 +488,9 @@ export function setupPocket({openReading,openLayers,openStill,chat,showChat,obse
    const text=culturePrompt(el.dataset.culture)
    if(text){pause();open();show(text)}
  })
- return {explain(q,reply){
+ return {explain(q,reply,resolved){
    pause()
    open()
-   show(q,reply)
+   show(q,reply,false,resolved)
  }}
 }

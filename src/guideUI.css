@@ -1,0 +1,12 @@
+#guideMaker{box-sizing:border-box;width:min(560px,94vw);max-height:88vh;max-height:88dvh;overflow:auto;border:1px solid #476861;background:#102829;color:#f4f3de;padding:clamp(14px,3vw,24px);border-radius:20px;line-height:1.55;overflow-wrap:anywhere}
+#guideMaker header,#guideMaker form{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#guideMaker h2{font-size:21px;margin:0}
+#guideMaker button{border-radius:11px;background:#214341;color:#ddf8eb;min-height:40px;padding:7px 12px;margin:3px 5px 3px 0}
+#guideMaker textarea{min-width:0;flex:1;resize:vertical;border:1px solid #587872;background:#091c1e;color:inherit;font:inherit;padding:10px;border-radius:10px}
+#guideMaker form{margin:16px 0 9px}
+#guideMaker form button,#guideMaker section>button{background:#94e5ce;color:#092726;font-weight:600}
+#guideMaker small,#guideMaker a{color:#a1ddcb}
+#guideMaker section{margin-top:16px;border-top:1px solid #345454;padding-top:14px}
+#guideMaker blockquote{margin:12px 0;padding-left:12px;border-left:2px solid #e5c083;color:#ffdfab}
+#guideMaker li{padding:4px 0}
+.creatorDoor{flex-wrap:wrap}
