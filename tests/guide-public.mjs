@@ -43,8 +43,24 @@ try{
    const index=expected.rows.findIndex(r=>r.uid===expected.quiz.target)
    await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,expected.rows[index].cues[0][1])
    assert.match(await p.innerText('#projectTitle'),/Left/)
-   await p.waitForTimeout(1300)
+   // The caption can change before the on-demand hand geometry has arrived.
+   await p.waitForSelector('#meshStatus',{state:'hidden',timeout:60000})
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
    await shot(live?'guide-public-play':'guide-local-play')
+   for(let i=index;i<expected.rows.length;i++)await tap('#projectNext')
+   await tap('#guidePlay')
+   for(const row of expected.rows){
+     for(const [,line] of row.cues){
+       await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,line,{timeout:30000})
+       assert.equal(await p.getAttribute('#projectLine','lang'),'en')
+     }
+   }
+   await p.waitForSelector('#guideMaker[open] #guideTiming',{timeout:45000})
+   const timing=await p.innerText('#guideTiming')
+   assert.match(timing,/连续播放.*字幕模式/)
+   assert.ok(parseFloat(timing.match(/播放 ([\d.]+) 秒/)[1])>=29)
+   assert.ok(await p.locator('#guideQuiz').evaluate(el=>el.open))
+   console.log(timing)
    assert.ok(!requests.some(s=>s.includes('#guide/')||s.includes('/agent/')||s.includes('/chat')))
    console.log(JSON.stringify({id,public:live,shots:expected.rows.length,seconds:expected.task.seconds,replay:index+1,language:expected.task.lang}))
  },{phone:true,url,setup:p=>{p.on('request',r=>requests.push(r.url()))}})
