@@ -47,7 +47,10 @@ function stepList(list){
  must(list.filter(s=>s.start).length<=1,'只能指定一个起点')
  must(list.filter(s=>s.peer).length<=Number(list.some(s=>s.start)),'请选择一个起点和一个对照端')
  if(list.some(s=>s.key.startsWith('reading:')))return list.map(s=>s.key.startsWith('reading:')?
-   {kind:'reading',id:s.citation,seconds:s.seconds}:stepList([s])[0])
+   {kind:'reading',id:s.citation,seconds:s.seconds}:modelSteps([s])[0])
+ return modelSteps(list)
+}
+function modelSteps(list){
  const keys=list.map(s=>s.key)
  try{return checkedPlan(keys,list.map(({seconds,view,axis},index)=>({index,seconds,view,axis})))}
  catch{throw Error('请检查镜头、时长（4 至 20 秒）和方向')}
