@@ -45,11 +45,13 @@ export function citationRelation({key='',citation},lang='zh-CN'){
 }
 
 export const lessonSources=sourceEdition
-export function citationFor(scene,lang){
+export function citationFor(scene,lang,scenes){
  if(!scene.citation)return
  const row=lessonSources(lang).find(r=>r.id===scene.citation)
  if(!row)throw Error('引用已失效')
- return {...row,relation:citationRelation(scene,lang),adapted:!!scene.paraphrase,plain:scene.paraphrase||row.plain}
+ const contextual=row.id==='t1d2'&&scenes&&!['t1d0','t1d1'].every(id=>scenes.some(s=>s.citation===id))
+ const plain=contextual?row.plain.replace(/把三句[并並]列.*$|Comparing these three excerpts.*$/,'').trim():row.plain
+ return {...row,relation:citationRelation(scene,lang),adapted:!!scene.paraphrase,plain:scene.paraphrase||plain}
 }
 
 export function timeEvidence(scene,lang){

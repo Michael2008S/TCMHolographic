@@ -20,7 +20,7 @@ export function applicableShots(file,scope){
 }
 export async function reviewCopy(pack,lang,origin=currentBuild()){
  const snapshot=structuredClone(pack)
- const edition=lessonEdition(snapshot,lang)
+ const edition=lessonEdition(snapshot,lang,true)
  if(origin!==null&&origin!==undefined&&!validBuild(origin))throw Error('原稿构建号无效')
  return {format:'guanluo-line-review-1',lang,pack:snapshot,...(origin?{origin}:{}),hash:await digest(origin?{origin,snapshot}:snapshot),
    rows:edition.rows.map(r=>({number:r.number,key:r.key,quote:r.quote||'',source:r.ref,

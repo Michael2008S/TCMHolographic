@@ -15,11 +15,11 @@ export function editionRange(pack,range='all'){
  return copy
 }
 
-export function lessonEdition(pack,lang){
+export function lessonEdition(pack,lang,archived=false){
  const steps=storySteps(validatePack(pack))
  let seconds=0
  const rows=steps.map((s,i)=>{
-   const scene=pack.data.scenes[i],r=citationFor(scene,lang)
+   const scene=pack.data.scenes[i],r=citationFor(scene,lang,archived?undefined:pack.data.scenes)
    const {title,cues}=displayShot(s,lang)
    const refs=shotEvidence(s),primary=primaryRelation(s,refs)
    const credits=s.kind==='reading'?[]:['BodyParts3D © DBCLS · CC BY 4.0']

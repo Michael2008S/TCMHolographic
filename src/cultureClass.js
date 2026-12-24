@@ -51,7 +51,7 @@ export function studyStages(host,sequence,lang,{view,retell,initial=0,course}){
  }
  function show(i){
    panel.replaceChildren()
-   const s=sequence.scenes[i],r=citationFor(s,lang),shot=displayShot(sequence.steps[i],lang)
+   const s=sequence.scenes[i],r=citationFor(s,lang,sequence.scenes),shot=displayShot(sequence.steps[i],lang)
    const n=sequence.scenes.length
    add('h4',(i+1)+' / '+n+' · '+shot.title).setAttribute('role','status')
    if(r){
@@ -99,7 +99,7 @@ export function courseShelf(host,lang,compose,side,edge){
    const section=add(group,'details','')
    add(section,'summary',row.title)
    for(const s of row.sequence.scenes){
-     const r=citationFor(s,lang)
+     const r=citationFor(s,lang,row.sequence.scenes)
      if(!r)continue
      add(section,'blockquote','「'+r.quote+'」')
      link(section,r.url,r.ref)

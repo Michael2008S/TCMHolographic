@@ -1,3 +1,4 @@
+import {sourceContext} from './sourceContext.js'
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas as atlasBase} from './shareLink.js'
 import {editorialGuide,noteLabel,citationFor,timeEvidence} from './lessonSources.js'
@@ -51,8 +52,8 @@ export function storySheet(value,language='zh-CN',reader=false){
      links=`<nav>${open}${alternate.reduced?' · '+anchor(alternate.url,note):''}</nav>
        <p>${say('同版图谱可粘贴镜头编号','Paste this ID into the matching atlas version')}<br><code>${escape(link.hash)}</code></p>`
    }
-   const r=citationFor(scene,lang)
-   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)+' · '+escape([r.edition,r.revision,r.lang,r.id].join(' · '))}</blockquote><p>${escape(r.relation)}</p><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
+   const r=citationFor(scene,lang,p.data.scenes)
+   const quote=r?`<blockquote lang="zh">「${escape(r.quote)}」 · ${anchor(r.url,r.ref)+' · '+escape([r.edition,r.revision,r.lang,r.id,sourceContext(r).locator,sourceContext(r).basis].join(' · '))}</blockquote><p>${escape(r.relation)}</p><p>${r.adapted?say('作者白话 · 待审','Author reading · unreviewed'):say('内置白话','Atlas reading')} · ${escape(r.plain)}</p>`:''
    const position=say('第 '+(i+1)+' 镜 · '+s.seconds+' 秒','Shot '+(i+1)+' · '+s.seconds+' s')
    const nav=reader?`<nav>${i?anchor('#shot-'+i,say('上一镜','Previous')):''} · ${anchor('#contents',say('目录','Contents'))} · ${i+1<steps.length?anchor('#shot-'+(i+2),say('下一镜','Next')):''}</nav>`:''
    return `<article${reader?' id="shot-'+(i+1)+'"':''}>${nav}<small>${position} · ${escape(shotReviewKey(s))}</small><h2>${escape(copy.title)}</h2>

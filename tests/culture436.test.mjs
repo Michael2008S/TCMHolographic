@@ -98,3 +98,24 @@ test('三课两侧按实际镜头认课，跳过被换句的同名稿',()=>{
    assert.equal(matchCourse(s,l),undefined)
  }
 })
+
+import {sourceContext,changesBetween,revisedCopy} from '../src/sourceContext.js'
+import {sourceEdition} from '../src/readingEdition.js'
+test('36 条定位完整，模拟三类校订，另存不修改旧稿',()=>{
+ for(const lang of langs){
+   const rows=sourceEdition(lang)
+   assert.equal(rows.length,36)
+   for(const row of rows){
+     const info=sourceContext(row)
+     assert.ok(info.header.includes(row.id)&&info.locator&&info.basis)
+   }
+   const a=rows[0],p=pack([{key:'point:LU10:R',citation:a.id,seconds:8,paraphrase:'mine'}])
+   for(const field of ['plain','quote','url']){
+     const b={...a,previous:a.id,id:'fixture',[field]:a[field]+'1'}
+     assert.equal(changesBetween(a,b)[0].field,field)
+     const d=revisedCopy(p,0,b.id,lang,'another',[a,b])
+     assert.equal(d.data.scenes[0].paraphrase,field==='url'?'mine':undefined)
+     assert.equal(p.data.scenes[0].citation,a.id)
+   }
+ }
+})

@@ -1,3 +1,4 @@
+import {sourceContext,changesBetween,revisedCopy} from './sourceContext.js'
 import {studyStages} from './cultureClass.js'
 import {pairSequence,bridgeSequence} from './lessonOrigin.js'
 import {seasonCode} from './passageAnchor.js'
@@ -73,7 +74,7 @@ export function playPack(pack,play,bookmark,resume){
    return
  }
  const notes=pack.data.scenes.map(s=>{
-   const r=citationFor(s,activeLanguage())
+   const r=citationFor(s,activeLanguage(),pack.data.scenes)
    return [r&&'「'+r.quote+'」 '+r.ref,r?.relation,r&&(r.adapted?say('作者白话','Author reading'):say('内置白话','Atlas reading'))+' · '+r.plain,
      editorialGuide(s,activeLanguage()),s.note&&noteLabel(s,activeLanguage())+' · '+s.note].filter(Boolean).join(' ｜ ')
  })
@@ -347,7 +348,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        plain.value=s.paraphrase||''
        plain.placeholder=say('另写白话 · 待审，原句保持不变','Optional unreviewed paraphrase')
        const gloss=document.createElement('p')
-       gloss.textContent=say('内置白话 · ','Atlas reading · ')+lessonSources(activeLanguage()).find(v=>v.id===s.citation).plain
+       gloss.textContent=say('内置白话 · ','Atlas reading · ')+citationFor({...s,paraphrase:undefined},activeLanguage(),draft.data.scenes).plain
        editable(plain,text=>{if(text)s.paraphrase=text;else delete s.paraphrase})
        if(s.origin){
          const back=link.cloneNode()
@@ -356,17 +357,19 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
          box.append(back)
        }
        const stamp=document.createElement('small')
-       stamp.textContent=[r.edition,r.id,r.revision,r.lang].join(' · ')
+       const info=sourceContext(r)
+       stamp.textContent=[info.header,info.locator,info.basis].join(' · ')
        box.append(stamp,link,gloss,plain)
        const revisions=lessonSources(r.lang).filter(v=>v.previous===r.id||v.id===r.previous)
        for(const next of revisions){
          const preview=document.createElement('p')
-         preview.textContent=next.revision+' · '+next.quote+' · '+next.plain
+         const origin=lessonSources(r.lang).find(v=>v.id===s.citation)
+         const labels={quote:say('原文','Text'),plain:say('白话','Reading'),url:say('链接','URL'),ref:say('出处','Source')}
+         preview.textContent=next.revision+' · '+changesBetween(origin,next).map(d=>labels[d.field]+' · '+d.from+' → '+d.to).join(' ｜ ')
          box.append(preview)
          button(box,say('按此版本新建副本 · 重置本镜作者白话','Use this edition in a copy · reset this paraphrase'),'revise-edition',()=>{
-           draft=structuredClone(draft);draft.id=slug()
-           const shot=draft.data.scenes[i]
-           shot.citation=next.id;delete shot.paraphrase
+           const copy=revisedCopy(draft,i,next.id,r.lang,slug())
+           validatePack(copy);draft=copy
            load();hostSource(i).open=true
          })
        }
