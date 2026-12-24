@@ -1,3 +1,4 @@
+import {layersOf} from './visits.js'
 import {rememberShelf} from './libraryResume.js'
 import {courseLook} from './coursePrompts.js'
 import {word,timeLang} from './timeWords.js'
@@ -36,7 +37,19 @@ export function withFork(place,forkTick,trace){
  reopenCourse(next)
  return next
 }
+export function withLayers(place,layers){
+ const result={...place,v:5,prior:place.v,layers:layersOf(layers)}
+ reopenCourse(result)
+ return result
+}
 export function reopenCourse(p,lang=timeLang()){
+ if(p?.v===5){
+   const {layers,prior,...rest}=p
+   if(![3,4].includes(prior)||!layers||!rest.camera)invalid()
+   const clean=layersOf(layers)
+   if(Object.keys(layers).some(k=>!Object.hasOwn(clean,k))||layers.xray&&Object.keys(layers.xray).some(k=>!Object.hasOwn(clean.xray,k)))invalid()
+   return {...reopenCourse({...rest,v:prior},lang),layers:clean}
+ }
  if(p?.v===4){
    const {baseV,forkTick,trace,...rest}=p
    if(![1,2,3].includes(baseV)||!Number.isInteger(forkTick)||forkTick<0||forkTick>1000||typeof trace!=='boolean')invalid()
@@ -84,7 +97,8 @@ export function checkedCourses(value){
    used.add(key)
    const place=coursePlace(lesson,position,refs,companion)
    const view=camera?withCourseView(place,camera,solo):place
-   return p.v===4?withFork(view,p.forkTick,p.trace):view
+   const full=p.forkTick!=null?withFork(view,p.forkTick,p.trace):view
+   return p.v===5?withLayers(full,p.layers):full
  })
 }
 export function readCourses(store){
@@ -106,7 +120,8 @@ export function courseLabel(p,lang=timeLang()){
  const label=p.side?(p.side==='R'?w('右侧','Right'):w('左侧','Left'))+' · '+
    (p.reverse?w('反读','Reverse'):w('正读','Forward')):lesson.steps[p.step].part
  const parts=[label,(p.step+1)+' / '+lesson.steps.length,lesson.steps[p.step].label]
- if(p.v===4)parts.push(w('腕后分支','Branches')+' '+p.forkTick/10+'%')
+ if(p.layers)parts.push(w('含图层','Layers'))
+ if(p.forkTick!=null)parts.push(w('腕后分支','Branches')+' '+p.forkTick/10+'%')
  if(p.camera)parts.push(w('含私人机位','Private camera'))
  if(p.tick)parts.push('→ '+lesson.steps[p.step+1].label+' '+(p.tick/10)+'%')
  else if(p.companion!=null)parts.push(w('对照第 '+(p.companion+1)+' 幅','Compare step '+(p.companion+1)))

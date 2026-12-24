@@ -6,7 +6,7 @@ import {bridgeLesson} from './bridgeLesson.js'
 import {mountCourseLook} from './courseLook.js'
 import {mountWristCard} from './wristCard.js'
 import {mountWristQuestion} from './wristQuestion.js'
-import {withFork,withCourseView,coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
+import {withLayers,withFork,withCourseView,coursePlace,keepCourse,refreshCourseHome} from './coursePlaces.js'
 import {word} from './timeWords.js'
 import {lessonPose,phaseStudy} from './motionLesson.js'
 
@@ -37,7 +37,7 @@ export function wristTransition(current,to,reverse,back=false){
 // slots before restoring the previous camera, including on Escape.
 export function courseRoom({trackFork,compose,capture,restore,display,pose,reset,ready,layers,camera,lens}){
  let session
- function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion,camera:savedCamera,solo:savedSolo,forkTick,trace}={}){
+ function start(lesson,returnTo,{step:initial=0,refs=false,received=false,look:showLook=false,companion,camera:savedCamera,solo:savedSolo,forkTick,trace,settings}={}){
    if(session||!lesson?.steps?.length||!Number.isFinite(initial)||initial<0||initial>lesson.steps.length-1||
       lesson.kind!=='motion'&&!Number.isInteger(initial)||typeof refs!=='boolean')return
    const saved=capture()
@@ -312,13 +312,14 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
    const keep=$('courseKeep'),status=$('courseSaved'),references=$('courseRefs')
    const opt=document.createElement('label'),remember=document.createElement('input')
    remember.id='courseRememberView';remember.type='checkbox';remember.checked=!!savedCamera
-   opt.append(remember,t('书签附机位与单看状态 · 私人备份需 4.34+','Include angle and isolation · Private bookmarks need 4.34+'))
+   opt.append(remember,t('书签附机位、图层与单看状态 · 私人备份需 4.36+','Include angle, layers and isolation · Requires 4.36+'))
    $('courseActions').after(opt)
    function placeAt(at,open){
      const base=coursePlace(lesson,at,open,look.companion)
      if(remember.checked&&!ready())throw Error('Model pending')
      const view=remember.checked?withCourseView(base,camera.get(),solo):base
-     return isFork(steps[step])&&(adjusted||tracing)?withFork(view,+$('forkPosition').value,tracing):view
+     const full=isFork(steps[step])&&(adjusted||tracing)?withFork(view,+$('forkPosition').value,tracing):view
+     return remember.checked&&camera.settings?withLayers(full,camera.settings()):full
    }
    let confirmed=null
    function showSaveState(){
@@ -407,6 +408,7 @@ export function courseRoom({trackFork,compose,capture,restore,display,pose,reset
      }
      if(savedCamera){
        if(motion&&savedSolo!==solo)$('courseIsolate').click()
+       if(settings)camera.apply?.(settings)
        if(!camera.restore(savedCamera))$('courseSaved').textContent=t('机位未恢复，请重新取景。','Angle unavailable. Reframe the view.')
      }
      if(showLook){

@@ -207,3 +207,21 @@ test('接收端按补丁边界拆分文件与编号，只显示实际能看到�
    if(code.mode==='first')assert.deepEqual(code.visible,[{key:'route:LU:R'}])
  }
 })
+
+import {withLayers,withCourseView} from '../src/coursePlaces.js'
+import {restoreChoices,selectedBackup,planRestore} from '../src/workArchive.js'
+test('导入可跳过同名冲突，带层书签保留腕后进度，拒绝附加字段',()=>{
+ const a=pack([{key:'organ:lungs',seconds:10}])
+ const b=structuredClone(a);b.data.scenes[0].seconds=8
+ const rows=[{name:'A',item:a}],before={rows,draft:null,decks:[]}
+ const incoming=restoreChoices({format:'guanluo-library/1',rows:[{name:'A',item:b},{name:'B',item:b}]})
+ const plan=planRestore(before,selectedBackup(incoming.slice(1)))
+ assert.equal(plan.conflicts,0);assert.deepEqual(plan.next.rows.map(r=>r.name),['A','B'])
+ const base=coursePlace(bridgeLesson('L','en',true),5,true)
+ const view=withCourseView(base,{eye:[0,3,0],target:[0,0,0],zoom:5},null)
+ const p=withLayers(withFork(view,600,true),{particles:false,labels:true,bones:true,organs:true,stomach:false,opacity:.25,skin:.6})
+ assert.deepEqual(checkedCourses([p]),[p])
+ assert.equal(reopenCourse(p).layers.skin,.6)
+ assert.equal(reopenCourse(p).forkTick,600)
+ assert.throws(()=>reopenCourse({...p,layers:{...p.layers,query:'private'}}))
+})

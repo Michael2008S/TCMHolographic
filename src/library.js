@@ -115,6 +115,7 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
    if(!button)return
    button.hidden=true;button.disabled=false;button.onclick=null
    $('cancelBackup').hidden=true
+   $('courseImportPreview')?.remove()
    $('summary').textContent=note
  }
  function read(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -374,6 +375,19 @@ export function library(landing,tutor,dialog,toast,journal,openNetwork,openPair,
        $('summary').textContent=positions?
          word('只恢复书签。其他收藏与足迹保留。','Only bookmarks will change. Saved items and visits stay. ')+bookmarkSummary(data)+resumePreview(bookmarkData(localStorage),data):
          backupSummary(data)+resumePreview(bookmarkData(localStorage),data)
+       const panel=document.createElement('details'),title=document.createElement('summary')
+       panel.id='courseImportPreview'
+       title.textContent=word('逐项核对私人位置、机位和图层','Check private positions, angles and layers')
+       panel.append(title)
+       for(const [label,snapshot] of [[word('本机','Local'),bookmarkData(localStorage)],[word('导入','Incoming'),data]]){
+         for(const place of [...snapshot.coursePlaces||[],...snapshot.positions||[]]){
+           const p=document.createElement('p')
+           p.style.overflowWrap='anywhere'
+           p.textContent=[label,positionLabel(place),place.solo===true&&word('单看','Isolated'),place.solo===false&&word('整体','Together'),JSON.stringify(place)].filter(Boolean).join(' · ')
+           panel.append(p)
+         }
+       }
+       if(panel.childElementCount>1)$('summary').after(panel)
        button.hidden=false
        button.onclick=async()=>{
          if(!active(token)||button.disabled)return

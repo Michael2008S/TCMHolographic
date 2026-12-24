@@ -30,7 +30,7 @@ const organs=ids=>{
  requireValue(Array.isArray(ids)&&ids.length<=Object.keys(tissue).length&&new Set(ids).size===ids.length)
  return ids.map(organ)
 }
-function layersOf(s){
+export function layersOf(s){
  const flags=Object.fromEntries(['particles','labels','organs','bones','stomach'].map(k=>[k,bool(s[k])]))
  const x=s.xray
  let xray=null

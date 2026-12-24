@@ -79,7 +79,7 @@ export function restoreDifferences(before,plan){
    for(const k of ['title','author','source','license','version'])if(a[k]!==b[k])diff.push([k,a[k],b[k]])
    const local=shots(a),incoming=shots(b)
    for(let i=0;i<Math.max(local.length,incoming.length);i++){
-     for(const k of ['key','seconds','citation','paraphrase','note','start','pauseAt','peer','view','axis','origin','uid']){
+     for(const k of ['key','seconds','citation','paraphrase','note','own','start','pauseAt','peer','view','axis','origin','uid']){
        const x=local[i]?.[k],y=incoming[i]?.[k]
        if(JSON.stringify(x)!==JSON.stringify(y))diff.push([(i+1)+'.'+k,x,y])
      }
@@ -94,6 +94,22 @@ export function restoreDifferences(before,plan){
    seen.push(row)
  }
  return changes
+}
+export function restoreChoices(backup){
+ const {rows,draft,decks}=validate(backup)
+ return [...rows.map(r=>({type:'rows',...r})),...(draft?[{type:'draft',name:draft.title,item:draft}]:[]),
+   ...decks.map(item=>({type:'decks',name:item.origin,item}))]
+}
+export function selectedBackup(choices){
+ const data={format:separate,rows:[],decks:[],draft:null}
+ for(const {type,name,item} of choices){
+   if(type==='rows')data.rows.push({name,item})
+   else if(type==='draft')data.draft=item
+   else if(type==='decks')data.decks.push(item)
+   else check(false)
+ }
+ validate(data)
+ return data
 }
 export function planRestore(before,backup){
  const data=validate(backup)

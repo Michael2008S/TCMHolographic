@@ -3,7 +3,7 @@ import {readingMarks} from './lessonResume.js'
 import {withDraftLock} from './draftStorage.js'
 import {downloadText} from './storySheet.js'
 import {makerText as say} from './creatorLanguages.js'
-import {worksKey,checkedWorks,collection,inventory,displayedWorks,exportWorks,archiveLimit,planRestore,restoreDifferences,applyRestore} from './workArchive.js'
+import {worksKey,checkedWorks,collection,inventory,displayedWorks,exportWorks,archiveLimit,restoreChoices,selectedBackup,planRestore,restoreDifferences,applyRestore} from './workArchive.js'
 export {worksKey,checkedWorks,collection,mergeWorks} from './workArchive.js'
 export function worksPanel(host,handlers){
  const add=(parent,tag,text='',click)=>{
@@ -40,15 +40,45 @@ export function worksPanel(host,handlers){
    add(backup,'button',say('按原分类备份','Keep original categories'),()=>save(true))
    const file=add(backup,'input')
    file.type='file';file.hidden=true;file.accept='.json'
-   add(backup,'button',say('导入作品备份','Import backup'),()=>file.click())
+   add(backup,'button',say('导入作品备份','Import backup'),()=>{selectItems=false;file.click()})
+   let selectItems=false
+   add(backup,'button',say('逐项预览并选择导入','Preview and select items'),()=>{selectItems=true;file.click()})
+   file.oncancel=()=>{selectItems=false}
    file.onchange=async()=>{
+     const select=selectItems
+     selectItems=false
      const f=file.files[0];file.value=''
      if(!f)return
      try{
        if(f.size>archiveLimit)throw Error(say('文件超过 1 MiB。','File exceeds 1 MiB.'))
-       const data=JSON.parse(await f.text())
+       let data=JSON.parse(await f.text())
        if(!file.isConnected)return
        const before=inventory(localStorage)
+       if(select){
+         const choices=restoreChoices(data),box=add(backup,'section')
+         const selected=choices.map(({name,item,type})=>{
+           const row=add(box,'details'),label=add(row,'summary')
+           const check=add(label,'input')
+           check.type='checkbox';check.checked=true
+           label.append(' '+type+' · '+name)
+           if(item.kind==='story')for(const [i,s] of item.data.scenes.entries()){
+             const marks=[s.start&&say('起点','Start'),s.peer&&say('私人对照','Private comparison'),s.pauseAt!=null&&say('暂停','Pause')+' '+s.pauseAt/10+'%',s.view,s.axis,s.citation]
+             add(row,'p',[i+1,s.key,s.seconds+'s',...marks].filter(Boolean).join(' · '))
+           }
+           const same=before.rows.filter(r=>r.name===name).map(r=>r.item)
+           if(type==='draft'&&before.draft)same.push(before.draft)
+           for(const prior of same)add(row,'p',say('本机','Local')+' · '+JSON.stringify(prior)).style.overflowWrap='anywhere'
+           add(row,'p',say('导入','Incoming')+' · '+JSON.stringify(item)).style.overflowWrap='anywhere'
+           return check
+         })
+         const ok=await new Promise(resolve=>{
+           add(box,'button',say('核对所选项目','Review selection'),()=>resolve(true))
+           add(box,'button',say('取消选择','Cancel selection'),()=>resolve(false))
+         })
+         box.remove()
+         if(!ok||!file.isConnected)return
+         data=selectedBackup(choices.filter((_,i)=>selected[i].checked))
+       }
        const plan=planRestore(before,data)
        const {next,added,conflicts,views,addDraft,saveConflict,skipped}=plan
        if(!added&&!views&&!addDraft){status.textContent=say('没有新增作品。','No new works.');return}
@@ -63,7 +93,7 @@ export function worksPanel(host,handlers){
          return [item.title+' · '+(i+1)+' · '+shot.key+' · '+Math.round(shot.pauseAt/10)+'%']
        })
        const preview=places.length?'\n'+say('将恢复私人暂停','Restore private positions')+' ('+places.length+')\n'+places.slice(0,6).join('\n')+'\n':''
-       const value=v=>v===undefined?'—':JSON.stringify(v).slice(0,64)
+       const value=v=>v===undefined?'—':JSON.stringify(v)
        const differences=restoreDifferences(before,plan)
        const lines=differences.map(({name,diff})=>name+' · '+(diff.length?diff.map(([field,a,b])=>field+' '+value(a)+' → '+value(b)).join(' / '):say('不同版本或对照内容','Different version or comparison')))
        const compare=lines.length?'\n'+say('本机 → 导入（同名另存，暂停按千分比）','Local → Incoming (copies kept, pause in thousandths)')+'\n'+lines.join('\n').slice(0,1200)+'\n':''

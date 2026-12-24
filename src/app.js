@@ -1738,9 +1738,9 @@ firstCourse.onclick=()=>{
  panel.querySelector('summary').focus()
 }
 function resumeCourse(item,fromSaved){
-  const {lesson,position,refs,companion,camera,solo,forkTick,trace}=reopenCourse(item)
+  const {lesson,position,refs,companion,camera,solo,forkTick,trace,layers:settings}=reopenCourse(item)
   const back=fromSaved?()=>$('saved').click():null
-  if(!classroom.start(lesson,back,{step:position,refs,companion,camera,solo,forkTick,trace,look:companion!=null}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
+  if(!classroom.start(lesson,back,{step:position,refs,companion,camera,solo,forkTick,trace,settings,look:companion!=null}))toast(word('请先回到人体图谱，再打开试读。','Return to the atlas before opening a lesson.'))
 }
 setupCourseHome(resumeCourse,toast)
 const observation=setupObservation({
@@ -2071,7 +2071,8 @@ const classroom=courseRoom({
     const start=visual.progress[6]
     seek(start+(1-start)*Math.min(1,t/.46))
   },
-  camera:{get:()=>visual.view(),restore:v=>visual.restoreView(v),turn:v=>visual.portrait(v)},
+  camera:{get:()=>visual.view(),restore:v=>visual.restoreView(v),turn:v=>visual.portrait(v),
+    settings:()=>snapshotLayers(layers),apply:settings=>{Object.assign(layers,settings);sync()}},
   pose:state=>visual.restorePose({...visual.pose(),...state}),
   reset:step=>step.scene.kind==='study'?visual.reset():courseFrame(step),
   ready:()=>visual.captureReady()
