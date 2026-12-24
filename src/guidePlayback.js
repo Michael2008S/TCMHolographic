@@ -3,7 +3,8 @@ import {simplifiedCommand} from './chineseScript.js'
 import {lessonTiming} from './lessonDuration.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
-import {createQuiz} from './guideTools.js'
+import {shotKey} from './shotOptions.js'
+import {createQuiz,generateNarration} from './guideTools.js'
 
 export function tourIntent(input){
  const q=simplifiedCommand(input.normalize('NFKC')).replace(/[。,！？?!\s]/g,'')
@@ -33,6 +34,15 @@ export function cueSource(draft,index,t){
 }
 export async function reviseGuide(draft,edit,from=0){
  const task={...draft.task,lang:edit.lang||draft.task.lang,seconds:edit.seconds||draft.task.seconds,side:edit.side||draft.task.side}
+ if(edit.side&&!edit.seconds&&!edit.lang&&draft.task.topic==='wrist'){
+   const shots=draft.rows.map(r=>{
+     const step={...r.step,side:task.side}
+     return {...r,step,key:shotKey(step)}
+   })
+   const next={...draft,task,rows:generateNarration(task,shots,draft.sources),trace:draft.trace.slice()}
+   verifyGuide(next)
+   return next
+ }
  const next=await runGuide(task,{previous:draft})
  if(from){
    const key=draft.rows[from].key
@@ -48,8 +58,17 @@ export async function reviseGuide(draft,edit,from=0){
    next.from=from
    verifyGuide(next)
  }
+ return withHistory(draft,next)
+}
+function withHistory(draft,next){
  next.trace=[...draft.trace,...next.trace].slice(-80).map((r,i)=>({...r,seq:i+1}))
  return next
+}
+
+export async function confirmRevision(preview,decide,signal){
+ if(!decide)return preview
+ const next=await runGuide(preview.task,{revision:preview,decide,signal})
+ return withHistory(preview,next)
 }
 
 // Separate observed wall time from the storyboard budget. Seeking and

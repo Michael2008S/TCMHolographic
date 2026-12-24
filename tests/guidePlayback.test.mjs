@@ -44,3 +44,42 @@ test('播放计时排除停顿并标记中途进入、跳转和讲解状态',()=
  t=23000
  assert.deepEqual(clock.finish(),{continuous:false,activeMs:4000,soundRequested:true})
 })
+
+import {confirmRevision} from '../src/guidePlayback.js'
+import {prepareDelivery} from '../src/guideDelivery.js'
+test('换手保持模型节奏与问答，选定英文改稿后只请求一次节奏，不透传原稿或场景',async()=>{
+ const d=await runGuide(parseTask('用60秒讲解右腕后两线'),{
+   decide:x=>x.pending.length?{tools:x.pending}:{durations:[13,13,14,20],focus:'overview'}
+ })
+ const left=await reviseGuide(d,{side:'L'})
+ assert.equal(left.mode,'model')
+ assert.deepEqual(left.rows.map(r=>r.seconds),[13,13,14,20])
+ assert.deepEqual(left.quiz,d.quiz)
+ assert.equal(prepareDelivery(left).received.task.side,'L')
+ const edit={lang:'en',seconds:30}
+ const preview=await reviseGuide(left,edit)
+ const contexts=[]
+ const next=await confirmRevision(preview,ctx=>{
+   contexts.push(ctx)
+   return {durations:[6,7,7,10],focus:'contrast'}
+ })
+ assert.equal(contexts.length,1)
+ assert.deepEqual(contexts[0],{audience:'visitor',topic:'wrist',lang:'en',seconds:30,pending:[],
+   kinds:['route','point','point','fork'],edges:3,sources:2,repair:'none'})
+ assert.equal(next.mode,'model')
+ assert.deepEqual(prepareDelivery(next).received.rows.map(r=>r.seconds),[6,7,7,10])
+ const tail=await reviseGuide(left,edit,2)
+ const part=await confirmRevision(tail,ctx=>({durations:ctx.kinds.map(()=>15),focus:'overview'}))
+ assert.equal(prepareDelivery(part).received.rows.length,2)
+ assert.equal(part.quiz.target,part.rows[1].uid)
+ assert.equal((await reviseGuide(part,{side:'R'})).rows.length,2)
+})
+test('未授权改稿保持本机，断网留痕，取消后禁止继续重试',async()=>{
+ const d=await runGuide(parseTask('用30秒讲解左腕后两线'))
+ assert.equal(await confirmRevision(d),d)
+ const fallback=await confirmRevision(d,()=>{throw Error('offline')})
+ assert.equal(fallback.mode,'local')
+ assert.ok(fallback.trace.some(r=>r.tool==='fallback'))
+ const ctrl=new AbortController()
+ await assert.rejects(confirmRevision(d,()=>ctrl.abort(),ctrl.signal),{name:'AbortError'})
+})

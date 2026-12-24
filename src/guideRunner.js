@@ -2,7 +2,7 @@ import {searchClassics,queryKnowledge,findScene,createStoryboard,generateNarrati
 import {checkContext,checkDecision} from './guideDecision.js'
 import {verifyGuide} from './guideVerify.js'
 
-export async function runGuide(task,{signal,report=()=>{},previous,decide}={}){
+export async function runGuide(task,{signal,report=()=>{},previous,decide,revision}={}){
  const trace=[]
  function record(tool,state,detail,start){
    const event={seq:trace.length+1,tool,state,detail,ms:Math.round(performance.now()-start)}
@@ -26,6 +26,15 @@ export async function runGuide(task,{signal,report=()=>{},previous,decide}={}){
    pending.set('query_knowledge',()=>relations=call('query_knowledge',queryKnowledge,s=>s.map(e=>e.id+' '+e.relation).join(' · ')))
  const find=task.topic==='digits'?'find_readings':'find_scene'
  pending.set(find,()=>lesson=call(find,()=>findScene(task),v=>v.steps.length+' 个候选'))
+ // A confirmed edit already has verified readings and shots. Reuse them
+ // and ask for pacing only after the user chooses the whole tour or a tail.
+ if(revision){
+   verifyGuide(revision)
+   pending.clear()
+   sources=revision.sources
+   relations=revision.relations
+   lesson={steps:revision.rows.map(r=>r.step),notice:revision.notice}
+ }
  const {topic,lang,seconds,audience}=task
  const deadline=performance.now()+30000
  // Each valid round removes a tool, or proposes an arrangement.
@@ -63,12 +72,14 @@ export async function runGuide(task,{signal,report=()=>{},previous,decide}={}){
  }
  for(const execute of pending.values())execute()
  const shots=call('create_storyboard',()=>{
-   const rows=createStoryboard(task,lesson,previous?.rows)
+   const rows=revision?.rows||createStoryboard(task,lesson,previous?.rows)
    if(!proposal)return rows
    return rows.map((r,i)=>({...r,seconds:proposal.durations[i],step:{...r.step,seconds:proposal.durations[i]}}))
  },v=>v.map(r=>r.seconds+'s').join(' + '))
  const rows=call('generate_narration',()=>generateNarration(task,shots,sources),r=>task.lang+' · '+r[0].origin)
- const quiz=task.topic==='frame'?null:call('create_quiz',()=>createQuiz(task,rows,proposal?.focus),q=>q.prompt)
+ // A shortened tour may no longer include the overview question's target.
+ const focus=task.topic==='wrist'&&!rows.some(r=>r.key.startsWith('point:LU10:'))?'contrast':proposal?.focus
+ const quiz=task.topic==='frame'?null:call('create_quiz',()=>createQuiz(task,rows,focus),q=>q.prompt)
  const draft={mode:proposal?"model":"local",task,rows,sources,relations,quiz,trace,notice:lesson.notice}
  call('verify_evidence',()=>verifyGuide(draft),v=>v)
  return draft

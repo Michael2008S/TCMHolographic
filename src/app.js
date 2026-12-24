@@ -1641,7 +1641,7 @@ const showcase=projector({
  }
 })
 const turns=setupTurns({
- player:showcase,onTour:(raw,valid)=>guideMaker.interrupt(raw,valid),voice:tutor.voice,prefs:()=>tutor.study.prefs,evidence:graphEvidence,
+ player:showcase,onTour:(...args)=>guideMaker.interrupt(...args),voice:tutor.voice,prefs:()=>tutor.study.prefs,evidence:graphEvidence,
  scene:{
    capture:()=>({camera:visual.view(),extra:layers.extra,overlay:layers.overlay}),
    restore(saved,keep){

@@ -2,7 +2,7 @@ import {guideRequest,parseTask,resolveTask,themes} from './guideTask.js'
 import {guideReader,guidePrefix,prepareDelivery,importGuide} from './guideDelivery.js'
 import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
-import {tourIntent,reviseGuide,cueSource} from './guidePlayback.js'
+import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.js'
 import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
 import {readingLink} from './readings.js'
@@ -34,7 +34,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    provider.setAttribute('aria-label','编排方式')
    add(provider,'option','本机规则').value=''
    for(const id of choices)add(provider,'option','同意使用 '+id+' 编排').value=id
-   add(mode,'small','选择模型会发送主题、语言、受众、时长和目录结果，不发送原始提问。')
+   add(mode,'small','制作与确认改稿时，所选模型会收到主题、语言、受众、时长和目录结果，不发送原始提问。')
  }
  const examples=['用一分钟带我看懂肺经为什么分成两条线。','帮我比较古籍中的手大指和足大指。','给小学生制作一段通俗的呼吸过程讲解。','将当前三维画面制作成一段可以分享的科普内容。']
  Object.values(themes).forEach((s,i)=>add(modal.querySelector('nav'),'button',s,()=>{input.value=examples[i];input.focus()}))
@@ -44,6 +44,8 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  entry.id='guideDoor'
  entry.setAttribute('aria-haspopup','dialog')
  pocket.querySelector('.dialogHead').insertBefore(entry,document.getElementById('pocketExpand'))
+ // A shared code must never carry consent or a provider callback.
+ const sessions=new WeakMap()
  let job,pendingTask
  modal.addEventListener('close',()=>{if(!modal.open)job?.abort()})
  async function render(t){
@@ -100,6 +102,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      const draft=await runGuide(t,{signal:current.signal,report,decide})
      if(!current.signal.aborted){
        if(provider&&draft.mode==='local')label.textContent='已改用本机规则 · '+t.lang+' · '+t.seconds+' 秒'
+       if(draft.mode==='model')sessions.set(draft,{provider,decide})
        present(draft)
      }
    }catch(e){
@@ -220,10 +223,11 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-make-guide]'))open()})
  const undo=new WeakMap()
  const $=id=>document.getElementById(id)
- function interrupt(raw,valid){
+ function interrupt(raw,valid,signal){
    const intent=tourIntent(raw)
    if(!intent)return false
    const draft=player.tour,snapshot=player.snapshot(),{index,t,sound}=snapshot
+   const session=sessions.get(draft)
    const started=performance.now()
    const record=(d,tool,detail,state='ok')=>d.trace.push({seq:d.trace.length+1,tool,state,detail,ms:Math.round(performance.now()-started)})
    const reply=$('turnReply'),choices=$('turnExamples')
@@ -276,13 +280,25 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        if(!valid())return
        say('原稿 '+draft.task.lang+' '+draft.task.seconds+' 秒 → '+whole.task.lang+' '+whole.task.seconds+' 秒。'+
          (index&&!tail&&!intent.whole?'剩余镜头无法单独满足要求，可选择整课重排。':'')+'原稿已保留。')
-       const apply=next=>{
-         record(next,'revise_plan',next.task.lang+' · '+next.task.seconds+'s')
-         start(next,0,0)
-         say('已更新 · '+next.task.lang+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒。可输入“撤销”。')
+       const apply=async preview=>{
+         choices.replaceChildren()
+         if(session){
+           say('正在用 '+session.provider+' 重排镜头…')
+           action('取消改稿',back)
+         }
+         try{
+           const next=await confirmRevision(preview,session?.decide,signal)
+           if(!valid())return
+           if(next.mode==='model')sessions.set(next,session)
+           record(next,'revise_plan',next.task.lang+' · '+next.task.seconds+'s')
+           start(next,0,0)
+           const origin=next.mode==='model'?session.provider+' 编排':session?'已改用本机规则':'本机规则'
+           say('已更新 · '+origin+' · '+next.task.lang+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒。可输入“撤销”。')
+         }catch(e){if(valid())say('已保留原稿。'+e.message)}
        }
-       if(tail)action('从本镜起 · '+tail.task.seconds+' 秒',()=>apply(tail))
-       action('整课 · '+whole.task.seconds+' 秒',()=>apply(whole))
+       const suffix=session?' · '+session.provider:''
+       if(tail)action('从本镜起 · '+tail.task.seconds+' 秒'+suffix,()=>apply(tail))
+       action('整课 · '+whole.task.seconds+' 秒'+suffix,()=>apply(whole))
        action('保留原稿',back)
        return
      }
@@ -301,6 +317,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(intent.op==='side'){
        const next=await reviseGuide(draft,intent)
        if(!valid())return
+       if(session)sessions.set(next,session)
        const at=next.rows.findIndex(r=>r.key.slice(0,-2)===draft.rows[index].key.slice(0,-2))
        if(at<0)throw Error('当前镜头没有对应侧别。')
        const unchanged=start(next,at,t)

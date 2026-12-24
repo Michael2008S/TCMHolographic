@@ -91,8 +91,9 @@ export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
    voice.stopMic();delete mic.dataset.command
    $('turnMic').textContent='听写'
  }
- let turnId=0
+ let turnId=0,turnJob
  function finish(reason){
+   turnJob?.abort()
    turnId++
    stopMic()
    if(reason==='end')live?.stop()
@@ -109,8 +110,12 @@ export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
    if(!player.active||!raw.trim())return
    begin();stopMic()
    field.value='';field.blur()
+   turnJob?.abort()
    const id=++turnId
-   if(player.tour&&onTour?.(raw,()=>id===turnId&&!!before))return
+   if(player.tour){
+     turnJob=new AbortController()
+     if(onTour?.(raw,()=>id===turnId&&!!before,turnJob.signal))return
+   }
    const a=turnAnswer(raw,player.current,selected,player.snapshot().t,selectedSide)
    if(a.action==='resume'){player.pause(false);return}
    if(a.action==='view')scene.view(a.op)
