@@ -226,3 +226,13 @@ test('真机表默认未测，帧耗时独立统计，不导出作者文字',()=
  assert.doesNotMatch(JSON.stringify(row),/private/)
  assert.deepEqual(row.draws,[timings,null,null,null])
 })
+
+test('自然提问只接收完整同类时令名称，保留三语入口',()=>{
+ for(const text of ['子时与午时的区别','子時與午時的區別？','春分和秋分有什么区别','立夏与冬至有何不同']){
+   const lesson=localLesson(text,{},'zh-CN')
+   assert.ok(lesson.reading,text)
+   assert.equal(lesson.steps.length,2)
+   assert.equal(findEntries(text).matches[0].kind,'shortDraft')
+ }
+ for(const q of ['子时与立夏的区别','立夏与冬至的区别再删除','不要子时与午时的区别'])assert.ok(!cultureTalk(q))
+})

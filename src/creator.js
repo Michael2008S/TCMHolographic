@@ -532,13 +532,20 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        suggestions.append(host)
        const at=/(当前|眼前|这|current|these)/i.test(local)?reading?.passage?.at??0:0
        const stop=mountTalk(host,result,{},at)
-       const build=hourStory(result,at)?hourStory:textStory(result,at)?textStory:seasonStory
-       const story=build(result,at)
+       const shorten=result.steps.some(s=>s.seconds>20)
+       const editablePlan=shorten?{...result,steps:result.steps.map(s=>({...s,seconds:Math.min(20,s.seconds)}))}:result
+       const build=hourStory(editablePlan,at)?hourStory:textStory(editablePlan,at)?textStory:seasonStory
+       const story=build(editablePlan,at)
        if(story){
+         if(shorten){
+           const tip=document.createElement('p')
+           tip.textContent=say('预览保留原时长。新建时每镜最多 20 秒，确认后全课为 ','Preview keeps the requested duration. The editable copy is limited to 20 s per shot. Total ')+story.scenes.reduce((n,s)=>n+s.seconds,0)+' s'
+           host.append(tip)
+         }
          const first=options(host,result.steps.map((r,i)=>[i,say('首镜 · ','First · ')+r.ref]),at,()=>{})
          first.setAttribute('aria-label',say('选择首镜','Choose the first shot'))
          button(host,build===hourStory?say('以两个时辰新建','Create period comparison'):build===textStory?say('新建文字对读','Create reading'):result.steps.every(r=>r.item?.term!=null)?say('以两个节气新建','Create two solar terms'):say('确认以两季新建','Create two seasonal shots'),'season-story',guarded(()=>{
-           const {scenes,title,source}=build(result,Number(first.value))
+           const {scenes,title,source}=build(editablePlan,Number(first.value))
            const next={...fresh(),title,source,data:{scenes}}
            validatePack(next)
            stop();draft=next;$('workPrompt').value='';load()

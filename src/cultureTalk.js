@@ -14,10 +14,17 @@ import {lessonRequest} from './lessonLanguage.js'
 // storyboard parser as model commands or turn a metaphor into a coordinate.
 export function cultureTalk(raw,lang='zh-CN',topic){
  const question=/^为什么两句都写[“「]?大指[”」]?[?？]?$/.test(raw)
- const req=lessonRequest(question?'用30秒讲解两个大指':raw)
+ // Direct time comparisons must match two entire catalogue names.
+ const direct=typeof raw==='string'&&/^.{2}[与與和].{2}(?:的区別|的区别|的區別|有何不同|有什么区别|有什麼區別|对读|對讀)[?？]?$/.test(raw)
+ const request=direct?'用30秒讲解'+raw.slice(0,5):raw
+ const req=lessonRequest(question?'用30秒讲解两个大指':request)
  if(!req||req.linked)return
  const w=(cn,en)=>word(cn,en,lang)
  const subject=req.text
+ if(direct&&!([hours.map(h=>h.label),terms.map(t=>t.name)].some(names=>{
+   const pair=subject.split(/[与和]/)
+   return pair.length===2&&pair.every(name=>names.includes(name))
+ })))return
  const seasons='春夏秋冬'
  const spring=['从立春到春秋段首','立春到春秋'].includes(subject)
  const pairName=spring?['','春','秋']:/^([春夏秋冬])(?:与|和)?([春夏秋冬])对读$/.exec(subject)
@@ -33,7 +40,7 @@ export function cultureTalk(raw,lang='zh-CN',topic){
    })
  }else if(pair.length===2&&pair.every(Boolean)&&pair[0]!==pair[1]){
    title=pair.map(t=>termWords(t.index,lang).name).join(' · ')
-   rows=pair.map(({index,season})=>{
+   rows=pair.map(({index})=>{
      const item=seasonPlace(Math.floor(index/6),'opening',0,0,index)
      const opening=passageRows(item,lang)[0],term=termWords(index,lang)
      return {item,url:seasonSource,ref:term.name+' · '+opening.ref,quote:opening.quote,
