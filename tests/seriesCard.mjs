@@ -8,7 +8,7 @@ for(const phone of [true,false])await preview(async({p,ask,tap,wait,shot})=>{
  const output=p.locator('#bookView'),selected=phone?[0,5]:[0,2,5]
  const snapshot=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('guanluo.library.v1.visits')).saved[0].scene)
  await tap('#startAsk')
- await ask(phone?'用一分钟讲解右侧列缺':'用一分钟讲解肺和大肠的关系')
+ await ask(phone?'用一分钟讲解右侧列缺':'用一分钟讲解肺和大肠之间的关系')
  await tap('#playPlan')
  await tap('#projectNext')
  await p.locator('#projectSeek').fill('457')

@@ -12,7 +12,7 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  await tap('#verseLinks')
  await tap('#netInquiry summary')
  assert.equal(await p.innerText('.pairQuestion'),inquiry('LU','zh-CN').ask)
- assert.deepEqual(await p.locator('#netInquiry blockquote').allTextContents(),readings.slice(0,2).map(r=>r.line))
+ assert.deepEqual(await p.locator('#netInquiry > section > blockquote').allTextContents(),readings.slice(0,2).map(r=>r.line))
  assert(await p.locator('#netInquiry').evaluate(b=>b.scrollWidth<=b.clientWidth+1))
  if(phone)assert(await p.locator('#netPane').evaluate(b=>b.clientHeight>=innerHeight*.45))
  await p.locator('#netInquiry .pairQuestion').evaluate(n=>n.scrollIntoView({block:'start'}))

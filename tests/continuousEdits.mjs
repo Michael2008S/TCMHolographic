@@ -11,7 +11,7 @@ await preview(async({p,tap,shot,ask})=>{
  await check('改成30秒',/二尖瓣.*约 30 秒/s)
  await check('用25秒讲解膈肌吸气末',/胸廓.*心肺/s)
  await check('第二个',/心肺 · 膈肌 · 吸气末/)
- await check('换成呼气末',/心肺 · 膈肌 · 呼气末/)
+ await check('换成呼气末',/心肺膈肌 · 呼气末 5秒.*约 25 秒/s)
  await shot('phase-followup')
  await tap('#pocketClose')
  await tap('#openCreator')

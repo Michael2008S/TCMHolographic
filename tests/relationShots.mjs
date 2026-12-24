@@ -2,7 +2,7 @@ import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
  await tap('#startAsk')
- await ask('用一分钟讲解肺与大肠的关系')
+ await ask('用一分钟讲解肺与大肠之间的关系')
  assert.match(await p.innerText('.planCard'),/G31/)
  await tap('#playPlan')
  await tap('#projectNext');await tap('#projectNext')

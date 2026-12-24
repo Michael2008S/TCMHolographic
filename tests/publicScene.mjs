@@ -86,7 +86,7 @@ for(const phone of [false,true])await preview(async({p,tap,wait,shot})=>{
  await find('青春期')
  if(phone)await tap('#sheetGrip')
  await tap('#lifeSwap');await tap('[data-answer-life="1"]')
- if(phone)await tap('#sheetGrip')
+ if(phone&&await p.locator('aside[data-level="2"] #sheetGrip').count())await tap('#sheetGrip')
  await tap('#shareScene')
  const life=await read('life')
  await tap('#home');await visit(life)
