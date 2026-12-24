@@ -88,3 +88,13 @@ test('腕后分支两侧双向可重开并完整播完',()=>{
    assert.throws(()=>withFork(coursePlace(l,1,true),250,true))
  }
 })
+
+import {sampleCourses,matchCourse} from '../src/cultureClass.js'
+test('三课两侧按实际镜头认课，跳过被换句的同名稿',()=>{
+ for(const l of langs)for(const side of ['L','R'])for(const r of sampleCourses(l,side)){
+   const s=structuredClone(r.sequence.scenes)
+   assert.equal(matchCourse(s,l)?.title,r.title)
+   s[0].citation='wrong'
+   assert.equal(matchCourse(s,l),undefined)
+ }
+})

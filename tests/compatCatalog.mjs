@@ -77,5 +77,6 @@ export const receivers=[
  ['4.32.0-preview.1','16e1d294fc5e8a39d2eaf1b34067892e8f781137',3294],
  ['4.32.1-preview.1','c0ad834e9b52e796fc5620ba3de79681bc43c9b6',3294],
  ['4.33.0-preview.1','87b3b6e5f9fcd3be1dd45f10dbf060a00af10a2f',3294],
- ['4.34.0-preview.1','0ad4935511f6f1b0a7978b31257c5555bde69c8d',3294]
+ ['4.34.0-preview.1','0ad4935511f6f1b0a7978b31257c5555bde69c8d',3294],
+ ['4.34.1-preview.1','5e1b2ed286c3c9a867141db20d936b8bd3028321',3294]
 ]
