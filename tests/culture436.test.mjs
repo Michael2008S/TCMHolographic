@@ -34,3 +34,20 @@ test('专项不能跨范围沿用勾选、意见和凭据',async()=>{
  g.rows[4].status='checked'
  await assert.rejects(compareReview(p,g))
 })
+
+import {storySheet} from '../src/storySheet.js'
+import {publicCopy} from '../src/lessonResume.js'
+import {cultureTalk} from '../src/cultureTalk.js'
+test('36 份自动课程不冒充作者，选择隐藏复述仍保留内置导读',()=>{
+ for(const lang of langs){
+   for(const p of ['肺与大肠','心与小肠','肝与胆','脾与胃','肾与膀胱','心包与三焦'])for(const pair of [p,p.split('与').reverse().join('与')]){
+     const d=pack(catalogueStory('用30秒讲解'+pair+'的关系',lang).scenes)
+     assert.ok(d.data.scenes.every(s=>!s.note))
+     Object.assign(d.data.scenes[0],{note:'私下复述',own:true})
+     const html=storySheet(publicCopy(d,{notes:false}),lang,true)
+     assert.doesNotMatch(html,/私下复述|作者复述 ·|Author retelling ·/)
+     assert.match(html,/编者说明|編者說明|Editorial guide/)
+   }
+   assert.doesNotMatch(cultureTalk('用30秒讲解两个大指',lang).steps[1].note,/三句|three excerpts/)
+ }
+})

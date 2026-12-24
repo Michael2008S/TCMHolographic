@@ -76,3 +76,19 @@ export function appendTimeEvidence(host,scene,lang){
    host.append(p)
  }
 }
+
+export function noteLabel(scene,lang){
+ return scene.own?word('作者复述','Author retelling',lang):word('旧稿说明 · 来源待确认','Legacy note · origin unconfirmed',lang)
+}
+// Derived only from known catalogue identifiers. The author cannot provide
+// editorial text through a file. These explanations survive a public copy.
+export function editorialGuide(scene,lang){
+ const w=(c,e)=>word(c,e,lang)
+ if(scene.key.startsWith('fork:LU.hands'))return w('金色到大指，青色向次指。颜色与路线是编者示意。','Gold leads to the thumb, teal to the index finger. Colours and traces are editorial.')
+ if(/^(belongs:G(78|83)|point:LU1[01])(:|$)/.test(scene.key))return w('穴位是编者选取的参照，请对读原来的身体区域。','Point markers are editorial landmarks. Compare with the region in the text.')
+ if(/^(relation|chain):G(22|25|28|31|34|37)$/.test(scene.key))return w('表里另查关系资料。画面不表示实体直接相连。','Check the pairing record separately. The image implies no physical connection.')
+ if(scene.key.startsWith('topic:term.'))return w('节气与季节段首分读。画面是编者另选的观察任务。','The image is an editorial exercise alongside a seasonal opening.')
+ if(scene.key.startsWith('topic:season.'))return w('本镜人体观察由编者另选。','The body observation is editorial.')
+ if(scene.citation?.startsWith('g'))return w('从段名辨认经脉，再读这句话的方向。','Read the heading for the channel, then follow the wording.')
+ return ''
+}

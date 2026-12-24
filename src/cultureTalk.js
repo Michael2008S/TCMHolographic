@@ -50,7 +50,7 @@ export function cultureTalk(raw,lang='zh-CN',topic){
  }else if(['两个大指','手还是足','手足大指','手指和脚趾'].includes(subject)){
    title=w('读段名 · 手还是足','Read the headings · Hand or foot?')
    rows=digitRows(lang).filter((_,i)=>subject==='手还是足'||i!==1).map(({reading:r,id,note})=>({
-     ref:r.heading,quote:r.line,note,url:readingLink(r),item:{pair:pairIds[2],gloss:id,plain:false,sources:0}
+     ref:r.heading,quote:r.line,note:subject==='手还是足'?note:note.replace(/把三句[并並]列.*$|Comparing these three excerpts.*$/,'').trim(),url:readingLink(r),item:{pair:pairIds[2],gloss:id,plain:false,sources:0}
    }))
  }else if(['形','跨篇读形','被髮缓形','被发缓形','故能形与神俱'].includes(subject)){
    title=w('两个篇章里的“形”','形 in two chapters')
@@ -138,10 +138,7 @@ export function seasonStory(plan,first=0){
    if(p?.section!=='opening'||!Number.isInteger(seconds)||seconds<4||seconds>20)return
    const line=passageRows(p,plan.lang)[p.at]
    if(line.quote!==quote)return
-   const note=p.term!==null?termWords(p.term,plan.lang).name+word(' · 相关季节段首，另看编者选取的观察任务。',' · Related season opening and editorial activity.',plan.lang):p.via===0&&p.season===0&&p.peer===2?
-     (p.at?word('两季段首对读。人体为另选的观察任务。','Compare seasonal openings. The model task is editorial.',plan.lang):
-       word('立春是年内节气，时辰划分一日。新芽是编者意象。','Solar terms mark a year, double hours a day. The bud is editorial imagery.',plan.lang)):undefined
-   scenes.push({...(note?{note}:{}),key:p.term!==null&&line.index===p.season?'topic:term.'+p.term+'.0':'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,origin:{...p},seconds})
+   scenes.push({key:p.term!==null&&line.index===p.season?'topic:term.'+p.term+'.0':'topic:season.'+line.index+'.'+p.step,citation:'s'+line.index,origin:{...p},seconds})
  }
  if(first)scenes.reverse()
  const w=(cn,en)=>word(cn,en,plan.lang)

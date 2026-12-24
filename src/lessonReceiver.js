@@ -70,7 +70,7 @@ export function receiverPreview(draft,shown,version,lang='zh-CN'){
  if(!decoded)throw Error(w('编号无法完整还原','Code could not be restored'))
  const file=(name,pack,privateFile)=>{
    const minimum=catalogRequirement(pack).version
-   const readable=target&&target.localeCompare(minimum,'en',{numeric:true})>=0
+   const readable=target&&(target==='4.34'?'4.34.1':target).localeCompare(minimum,'en',{numeric:true})>=0
    return {name,minimum,mode:readable?'file':'reader',scenes:pack.data.scenes,
      fields:Object.keys(pack).filter(k=>k!=='data').concat(privateFile?['draft']:[])}
  }

@@ -9,7 +9,7 @@ import {drawQr} from './localQr.js'
 import {lessonMovie} from './lessonMovie.js'
 import {mountReview} from './lessonReview.js'
 import {editionRange,exportEdition} from './lessonEdition.js'
-import {lessonSources,citationFor,citationRepairs,appendTimeEvidence} from './lessonSources.js'
+import {editorialGuide,noteLabel,lessonSources,citationFor,citationRepairs,appendTimeEvidence} from './lessonSources.js'
 import {timedStory,offerDuration} from './timedStory.js'
 import {followupEdit} from './lessonEdits.js'
 import {localLesson,lessonContext,continueReading} from './localLesson.js'
@@ -74,7 +74,7 @@ export function playPack(pack,play,bookmark,resume){
  const notes=pack.data.scenes.map(s=>{
    const r=citationFor(s,activeLanguage())
    return [r&&'「'+r.quote+'」 '+r.ref,r?.relation,r&&(r.adapted?say('作者白话','Author reading'):say('内置白话','Atlas reading'))+' · '+r.plain,
-     s.note&&say('作者补充','Author note')+' · '+s.note].filter(Boolean).join(' ｜ ')
+     editorialGuide(s,activeLanguage()),s.note&&noteLabel(s,activeLanguage())+' · '+s.note].filter(Boolean).join(' ｜ ')
  })
  play(storySteps(pack),false,!!resume,{author:pack.author,notes,bookmark},undefined,resume?.index??startOf(pack.data.scenes),resume?.t??0)
 }
@@ -233,7 +233,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        report.replaceChildren()
        try{
          const modes={all:say('整课','All shots'),first:say('仅起点画面','Opening frame only'),file:say('可导入','Importable'),reader:say('另送离线读本','Send a separate offline reader')}
-         const labels={author:'署名',note:'说明',paraphrase:'改写',origin:'来路',uid:'私人镜号',pauseAt:'暂停',peer:'对照',key:'镜头',seconds:'时长',citation:'引文',start:'起点',title:'标题',source:'出处',license:'许可',view:'视角',axis:'方向'}
+         const labels={own:'作者标记',author:'署名',note:'说明',paraphrase:'改写',origin:'来路',uid:'私人镜号',pauseAt:'暂停',peer:'对照',key:'镜头',seconds:'时长',citation:'引文',start:'起点',title:'标题',source:'出处',license:'许可',view:'视角',axis:'方向'}
          const names=list=>list.map(k=>say(labels[k]||k,k)).join(' / ')
          for(const row of receiverPreview(draft,shown,target.value,activeLanguage())){
            const p=document.createElement('p')
@@ -433,8 +433,16 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
        const note=document.createElement('input')
        note.placeholder=say('作者补充 · 仅以待审字幕展示（可选）','Optional note · Unreviewed caption only')
        note.maxLength=100;note.setAttribute('aria-label',say('第 '+(i+1)+' 镜作者补充','Shot '+(i+1)+' author note'))
+       const guide=editorialGuide(s,activeLanguage())
+       if(guide){
+         const p=document.createElement('p')
+         p.dataset.editorial=''
+         p.textContent=say('编者说明','Editorial guide')+' · '+guide
+         row.append(p)
+       }
+       if(s.note&&!s.own)note.title=noteLabel(s,activeLanguage())
        note.value=s.note||''
-       editable(note,text=>{if(text)s.note=text;else delete s.note})
+       editable(note,text=>{if(text){s.note=text;s.own=true}else{delete s.note;delete s.own}})
        row.append(controls,note);sourceEditor(row,s,i);host.append(row)
      }
      changed()
@@ -551,7 +559,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
      }
      if(story){
        previousLesson=result.readingParent?lessonContext(result,local):null
-       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(s=>s.citation&&s.note?{...s,note:s.note.split('」 · ').at(-1)}:s)}}
+       const next={...fresh(),title:story.title,source:story.source,data:{scenes:story.scenes.map(({note,...s})=>s)}}
        if(result.steps.some(s=>s.seconds>20)){
          const plan=timedStory(result.steps,next.data.scenes)
          const current=lessonContext(result,local)
@@ -563,7 +571,7 @@ export function setupCreator({projection,topic,dialog,play,extensions,openConcep
              draft=validatePack({...next,author:draft.author,license:draft.license,data:{scenes}})
              load();previousLesson=current
            },
-           play:steps=>{$('dialog').close();play(steps,false,false,{author:story.title,notes:story.scenes.map(s=>s.note)})}
+           play:steps=>{$('dialog').close();play(steps,false,false,{author:story.title,notes:story.scenes.map(s=>s.note||editorialGuide(s,activeLanguage()))})}
          })
          return
        }

@@ -1,6 +1,6 @@
 import {seasonCode} from './passageAnchor.js'
 import {publicAtlas as atlasBase} from './shareLink.js'
-import {citationFor,timeEvidence} from './lessonSources.js'
+import {editorialGuide,noteLabel,citationFor,timeEvidence} from './lessonSources.js'
 import {catalogHint,shotMinimum} from './packCatalog.js'
 import {shotKey} from './shotOptions.js'
 import {usesZa,zaNotice} from './zaParts.js'
@@ -60,7 +60,8 @@ export function storySheet(value,language='zh-CN',reader=false){
      ${lang==='zh-CN'?'':`<blockquote lang="zh-CN"><b>原文 · ${escape(original.title)}</b><p>${lines(original)}</p>${escape(original.note)}</blockquote>`}
      ${timeEvidence(scene,lang).map(r=>`<aside><strong>${escape(r.label)}</strong><p>${escape(r.text)}</p>${r.url?anchor(r.url,r.source||r.label):''}</aside>`).join('')}
      ${quote}${scene.origin?anchor(atlasBase+seasonCode(scene.origin),say('所选段落与来路','Original passage and entry')):''}
-     ${scene.note?`<aside>${say('作者补充','Author note')} · ${escape(scene.note)}</aside>`:''}
+     ${editorialGuide(scene,lang)?`<aside>${say('编者说明','Editorial guide')} · ${escape(editorialGuide(scene,lang))}</aside>`:''}
+     ${scene.note?`<aside>${noteLabel(scene,lang)} · ${escape(scene.note)}</aside>`:''}
      <ul>${refs}</ul>${links}</article>`
  }).join('')
  }).join('')

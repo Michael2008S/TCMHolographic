@@ -55,7 +55,7 @@ export function publicCopy(draft,{notes=true,readings=true,review=false}={}){
  const copy=structuredClone(draft)
  for(const item of copy.data.scenes){delete item.pauseAt;delete item.peer;delete item.origin
    if(!review)delete item.uid
-   if(!notes)delete item.note
+   if(!notes){delete item.note;delete item.own}
    if(!readings)delete item.paraphrase
  }
  return copy

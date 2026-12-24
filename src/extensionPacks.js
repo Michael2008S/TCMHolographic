@@ -25,8 +25,9 @@ import {checkedSeason} from './passageAnchor.js'
 function stepList(list){
  must(Array.isArray(list)&&between(list.length,1,6),'需要一至六镜')
  for(const s of list){
-   fields(s,['key','seconds','view','axis','note','citation','paraphrase','start','peer','origin','pauseAt','uid'],['key','seconds'])
+   fields(s,['key','seconds','view','axis','note','own','citation','paraphrase','start','peer','origin','pauseAt','uid'],['key','seconds'])
    must(typeof s.key==='string'&&(!Object.hasOwn(s,'note')||safe(s.note,100)),'请检查镜头编号和作者说明')
+   if(Object.hasOwn(s,'own'))must(s.own===true&&!!s.note,'作者复述须包含文字')
    if(Object.hasOwn(s,'uid'))must(typeof s.uid==='string'&&/^[0-9a-f]{24}$/.test(s.uid),'镜头标识无效')
    if(s.key.startsWith('reading:'))must(s.key==='reading:'+s.citation&&/^t1(h[01]|d[012])$/.test(s.citation)&&between(s.seconds,4,20),'请核对文字镜头')
    if(Object.hasOwn(s,'pauseAt'))must(between(s.pauseAt,0,1000),'无效暂停位置')

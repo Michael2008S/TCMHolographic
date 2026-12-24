@@ -1,5 +1,5 @@
 import {storySteps,validatePack} from './extensionPacks.js'
-import {citationFor} from './lessonSources.js'
+import {editorialGuide,noteLabel,citationFor} from './lessonSources.js'
 import {displayShot} from './storyboard.js'
 import {shotEvidence,primaryRelation} from './shotEvidence.js'
 import {usesZa,zaLabel} from './zaParts.js'
@@ -28,7 +28,7 @@ export function lessonEdition(pack,lang){
    const start=seconds
    seconds+=s.seconds
    return {number:i+1,title,key:scene.key,start,end:seconds,quote:r?.quote,relation:r?.relation,ref:[r?.ref,primary?.label].filter(Boolean).join(' · ')||refs[0]?.label||scene.key,credits,pending,refs,
-     plain:r?.plain||cues.map(c=>c[1]).join(' '),adapted:r?.adapted,note:scene.note}
+     plain:r?.plain||cues.map(c=>c[1]).join(' '),adapted:r?.adapted,guide:editorialGuide(scene,lang),noteLabel:noteLabel(scene,lang),note:scene.note}
  })
  return {lang,title:pack.title,by:pack.author+' · '+pack.license,rows,seconds}
 }
@@ -63,7 +63,7 @@ function cardFor(edition,movie){
    write(r.quote?'「'+r.quote+'」':r.title,435,48,'#143f39',3,'serif')
    write([r.ref,r.relation].filter(Boolean).join(" · "),640,30,'#92432b',2)
    write((r.adapted?w('作者白话','Author reading'):w('导读','Reading'))+'   '+r.plain,746,32,'#214c47',4)
-   if(r.note)write(w('作者补充','Author note')+'   '+r.note,935,27,'#73412c',2)
+   if(r.note||r.guide)write(r.note?r.noteLabel+'   '+r.note:w('编者说明','Editorial guide')+'   '+r.guide,935,27,'#73412c',2)
    rows.forEach((v,i)=>{
      const y=1048+i*74
      if(v===r){ctx.fillStyle='#deebde';ctx.fillRect(50,y-45,1100,66)}

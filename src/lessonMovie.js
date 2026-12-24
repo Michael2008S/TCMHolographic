@@ -63,7 +63,7 @@ export async function lessonMovie(pack,lang,{play,player,visual}){
    const page=captionPage([row.title,
      row.quote?'「'+row.quote+'」':'',row.ref,row.relation,
      (row.adapted?w('作者白话','Author reading'):w('导读','Reading'))+' · '+row.plain,
-     row.note?w('补充','Note')+' · '+row.note:''],text=>ctx.measureText(text).width,t)
+     row.guide?w('编者说明','Editorial guide')+' · '+row.guide:'',row.note?row.noteLabel+' · '+row.note:''],text=>ctx.measureText(text).width,t)
    ctx.fillStyle='#914126'
    ctx.fillText((index+1)+' / '+steps.length+' · '+row.key+' · '+row.pending+'  '+(page.index+1)+'/'+page.total,26,749,668)
    ctx.fillStyle='#163d39'

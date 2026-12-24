@@ -14,7 +14,7 @@ export function bridgeSequence(item,lang){
  const keys=['fork:LU.hands','belongs:G78','chain:G29','relation:G31','chain:G30','belongs:G83']
  if(reverse)keys.reverse()
  const scenes=keys.map((key,i)=>({
-   key:key+(key==='relation:G31'?'':':'+side),seconds:5,note:lesson.steps[i].part,
+   key:key+(key==='relation:G31'?'':':'+side),seconds:5,
    ...(key==='fork:LU.hands'?{citation:'w0'}:key==='belongs:G83'?{citation:'w1'}:{}),
    ...(step===i?{start:true}:companion===i?{peer:true}:{})
  }))
@@ -55,8 +55,7 @@ export function catalogueStory(raw,lang,context){
  // A playable local shot may last 30 s. Revisit the selected channel
  // when five shots cannot hold the complete request.
  const list=lesson.scenes
- if(req.total>150)list.push({key:list[0].key,note:word('回到第一条经脉，试着说出两句的区别。','Return to the first channel and compare the passages.',lang)})
- const scenes=list.map((s,i)=>({...s,seconds:Math.floor(req.total*(i+1)/list.length)-Math.floor(req.total*i/list.length),
-   ...(i<2?{note:'「'+refs[i].quote+'」 · '+refs[i].ref}:i===4?{note:lesson.source}:{})}))
+ if(req.total>150)list.push({key:list[0].key})
+ const scenes=list.map((s,i)=>({...s,seconds:Math.floor(req.total*(i+1)/list.length)-Math.floor(req.total*i/list.length)}))
  return {title:lesson.title,source:lesson.source,scenes,refs}
 }
