@@ -19,10 +19,19 @@ try{
    }
    const open=async()=>{
      await tap('#layerBtn')
-     await tap('#deviceCheck summary')
+     await tap('#deviceCheck > summary')
    }
    await open()
    const first=await read()
+   assert.ok(await p.isDisabled('#fieldReport'))
+   await tap('#deviceCheck details summary')
+   await p.selectOption('#deviceCheck details > select','Android')
+   const exported=p.waitForEvent('download')
+   await tap('#fieldReport')
+   const form=JSON.parse(await readFile(await (await exported).path(),'utf8'))
+   assert.ok(Object.values(form.cases).every(v=>v==='untested'))
+   assert.equal(form.build,first.build)
+   await tap('#deviceCheck details summary')
    assert(first.times[0]>0)
    assert.equal(first.times[1],null)
    await tap('#runDevice')

@@ -4,11 +4,24 @@ import {word as w} from './timeWords.js'
 // callbacks, offscreen exports, screen refreshes or GPU presentation.
 export const duration=30000
 export const grades=['eco','smooth','high','ultra']
-export function intervalCheck(){
+export function drawTimings(frames){
+ if(!frames.length||frames.some(ms=>!Number.isFinite(ms)||ms<=0||ms>1500))return null
+ const sorted=frames.slice().sort((a,b)=>a-b)
+ const percentile=p=>Math.round(sorted[Math.ceil(p*sorted.length)-1]*10)/10
+ return {p50:percentile(.5),p95:percentile(.95),worst:percentile(1),intervals:frames.length}
+}
+export const deviceTasks=['offline','weakNetwork','restore','reopen','share','install','update','returnDay2','returnDay7']
+export function fieldReport(build,platform,results,samples){
+ if(!['iPhone','Android','Windows x64','Mac Apple Silicon'].includes(platform))throw Error('请选择实测设备')
+ const cases=Object.fromEntries(deviceTasks.map(k=>[k,['pass','issue','unavailable'].includes(results[k])?results[k]:'untested']))
+ return {format:'guanluo-field-432/1',build,platform,cases,draws:grades.map(key=>samples.get(key)?.timings??null)}
+}
+export function intervalCheck(intervals){
  let first,last,frames=0
  return now=>{
    if(!Number.isFinite(now)||last!=null&&(now<=last||now-last>1500))return {stopped:true}
    if(first==null){first=last=now;return {remaining:30}}
+   intervals?.push(now-last)
    frames++;last=now
    const ms=now-first
    if(ms<duration)return {remaining:Math.ceil((duration-ms)/1000)}
@@ -56,7 +69,8 @@ export function deviceCheck(state,refresh){
      status=w('请在首页开启正常速度的呼吸与心跳，关闭自转，选择手动画质。','Use normal breathing and heartbeat at Home, stop rotation and select a manual quality.')
      return paint()
    }
-   const trial=active={profile:state.mode,tick:intervalCheck(),last:performance.now(),seconds:0}
+   const intervals=[]
+   const trial=active={profile:state.mode,intervals,tick:intervalCheck(intervals),last:performance.now(),seconds:0}
    trial.timer=setInterval(()=>{
      if(trial===active&&(!eligible()||performance.now()-trial.last>1500))cancel()
    },400)
@@ -76,8 +90,9 @@ export function deviceCheck(state,refresh){
    active.last=now
    if(r.stopped)return cancel()
    if(r.fps){
-     samples.set(active.profile,r)
-     return stop(w('完成。','Done. ')+r.frames+w(' 帧间隔，',' intervals in ')+r.ms+' ms · '+r.fps+w(' 帧/秒',' fps'))
+     const timings=drawTimings(active.intervals)
+     samples.set(active.profile,{...r,timings})
+     return stop(w('完成。','Done. ')+r.frames+w(' 帧间隔，',' intervals in ')+r.ms+' ms · '+r.fps+w(' 帧/秒',' fps')+' · P50 / P95 '+timings.p50+' / '+timings.p95+' ms')
    }
    if(active.seconds!==r.remaining){
      active.seconds=r.remaining
@@ -92,6 +107,35 @@ export function deviceCheck(state,refresh){
     '<p>'+w('从打开页面到首帧、漫游第 2 步腕后镜头稳定、站点离线就绪。含操作等待，未见为 —。','Times since navigation, including your actions. Wrist needs step 2 of the tour. Missing values are shown as —.')+'</p>'+
     '<p>'+w('在首页依次手选画质，保持机位不动。统计主画布连续绘制，不测屏幕刷新。仅留在本页。','Select each manual quality at Home and keep the camera still. Counts main canvas draws, not display refreshes. Session only.')+'</p>'+
     '<button type="button" id="exportDevice">'+w('导出测量值','Export readings')+'</button><button type="button" id="clearDevice">'+w('清除帧率','Clear fps')+'</button>'
+   const field=document.createElement('details'),platform=document.createElement('select')
+   field.innerHTML='<summary>'+w('真机与恢复验收','Device and recovery checks')+'</summary>'
+   platform.add(new Option(w('选择设备','Select platform'),''))
+   for(const name of ['iPhone','Android','Windows x64','Mac Apple Silicon'])platform.add(new Option(name,name))
+   field.append(platform)
+   const labels=['断网重开','弱网首课','图形故障恢复','私人备份重开','跨机接收','安装','升级保留资料','次日续读','第七天重开']
+   const results={}
+   for(const [i,key] of deviceTasks.entries()){
+     const line=document.createElement('label'),choice=document.createElement('select')
+     line.style.display='block';line.textContent=w(labels[i],key)+' '
+     for(const [v,title] of [['untested','未测'],['pass','通过'],['issue','有问题'],['unavailable','条件不足']])choice.add(new Option(w(title,v),v))
+     choice.onchange=()=>{results[key]=choice.value}
+     line.append(choice);field.append(line)
+   }
+   const file=document.createElement('button')
+   file.textContent=w('导出本次验收与帧耗时','Export checks and frame timings')
+   file.type='button';file.id='fieldReport';file.disabled=true
+   platform.onchange=()=>{
+     file.disabled=!platform.value
+     for(const select of field.querySelectorAll('label select'))select.selectedIndex=0
+     for(const key of deviceTasks)delete results[key]
+   }
+   file.onclick=()=>{
+     const build=document.querySelector('meta[name=guanluo-build]').content
+     const a=document.createElement('a')
+     a.href=URL.createObjectURL(new Blob([JSON.stringify(fieldReport(build,platform.value,results,samples),null,2)],{type:'application/json'}))
+     a.download='guanluo-field-'+build+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+   }
+   field.append(file);wrap.append(field)
    group.append(wrap)
    info=wrap.querySelector('output')
    summary=wrap.querySelector('[role=status]')

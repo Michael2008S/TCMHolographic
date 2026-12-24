@@ -211,3 +211,18 @@ test('带镜号的退修跨副本定位，变动和退回结论可查',async()=>
  file.statement.conclusion='checked'
  await assert.rejects(compareReview(p,file))
 })
+
+import {drawTimings,fieldReport,intervalCheck} from '../src/deviceCheck.js'
+test('真机表默认未测，帧耗时独立统计，不导出作者文字',()=>{
+ const arr=[],tick=intervalCheck(arr)
+ for(let i=0;i<=300;i++)tick(100*i)
+ const timings=drawTimings(arr)
+ assert.deepEqual(timings,{p50:100,p95:100,worst:100,intervals:300})
+ assert.equal(drawTimings([1600]),null)
+ assert.throws(()=>fieldReport('test','',{},{ }))
+ const row=fieldReport('test','iPhone',{offline:'pass',restore:'ok',note:'private'},new Map([['eco',{timings}]]))
+ assert.equal(row.cases.offline,'pass')
+ assert.equal(row.cases.restore,'untested')
+ assert.doesNotMatch(JSON.stringify(row),/private/)
+ assert.deepEqual(row.draws,[timings,null,null,null])
+})
