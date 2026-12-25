@@ -1,0 +1,20 @@
+{
+  "build": "3777a081bb",
+  "url": "https://michael2008s.github.io/TCMHolographic/guide-v1.html",
+  "meshes": [
+    "mesh-body-20423fafb4ac1398.bin",
+    "mesh-chest-75096e145768a40a.bin",
+    "mesh-cage-607d83bb8dab81b6.bin",
+    "mesh-core-e239d12db0b01e6c.bin",
+    "mesh-reference-caccd97907fca9a7.bin",
+    "mesh-abdomen-2f4b06814b220382.bin",
+    "mesh-hand-3759eeef3425e8bf.bin",
+    "mesh-wrist-182f164f1783eaa9.bin",
+    "mesh-lobes-9d040d2ea1c643d9.bin",
+    "mesh-foot-8256bf9f039656e0.bin",
+    "mesh-face-ef3a39770390824b.bin",
+    "mesh-head-0cd1947096a12ddd.bin",
+    "mesh-torso-79921e67e3513638.bin",
+    "mesh-field-f7f6f37484e7b49e.bin"
+  ]
+}

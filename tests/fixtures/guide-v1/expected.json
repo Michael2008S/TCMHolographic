@@ -1,0 +1,80 @@
+{
+  "url": "https://michael2008s.github.io/TCMHolographic/guide-v1.html#guide/2/1/wrist/en/visitor/contrast/s1-210210210011/0/route%3ALU%3AL,5,-,-,-/point%3ALU10%3AL,6,-,-,w0/point%3ALU11%3AL,5,-,-,w0/fork%3ALU.hands%3AL,14,-,-,w1",
+  "task": {
+    "topic": "wrist",
+    "lang": "en",
+    "audience": "visitor",
+    "seconds": 30,
+    "side": "L"
+  },
+  "script": "210210210011",
+  "rows": [
+    {
+      "key": "route:LU:L",
+      "seconds": 5,
+      "title": "Left · Lung channel",
+      "basis": "route:LU:L",
+      "cues": [
+        {
+          "t": 0,
+          "text": "Trace the main path along the arm to the thumb."
+        }
+      ]
+    },
+    {
+      "key": "point:LU10:L",
+      "seconds": 6,
+      "title": "Left · LU10 · Lung channel",
+      "citation": "w0",
+      "quote": "循魚際，出大指之端",
+      "basis": "w0",
+      "cues": [
+        {
+          "t": 0,
+          "text": "The term yu ji points to the raised area at the base of the thumb."
+        }
+      ]
+    },
+    {
+      "key": "point:LU11:L",
+      "seconds": 5,
+      "title": "Left · LU11 · Lung channel",
+      "citation": "w0",
+      "quote": "循魚際，出大指之端",
+      "basis": "w0",
+      "cues": [
+        {
+          "t": 0,
+          "text": "The passage takes us to the tip of the thumb."
+        }
+      ]
+    },
+    {
+      "key": "fork:LU.hands:L",
+      "seconds": 14,
+      "title": "Left · Wrist · Two paths · Hand bones",
+      "citation": "w1",
+      "quote": "從腕後直出次指內廉",
+      "basis": "w1",
+      "cues": [
+        {
+          "t": 0,
+          "text": "The main path reaches the thumb. What about the index finger?"
+        },
+        {
+          "t": 0.5,
+          "text": "The dashed line from the wrist leads to the index finger, the second finger in the text. The lines illustrate the traditional account. The bones are a reference."
+        }
+      ]
+    }
+  ],
+  "quiz": {
+    "prompt": "Which line reaches the index finger after branching at the wrist?",
+    "choices": [
+      "循魚際，出大指之端",
+      "從腕後直出次指內廉"
+    ],
+    "answer": 1,
+    "reviewShot": 4
+  }
+}
