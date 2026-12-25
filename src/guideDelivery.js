@@ -67,8 +67,12 @@ export function prepareDelivery(draft){
  verifyGuide(draft)
  const code=encode(draft)
  const received=importGuide(code)
- const visible=d=>JSON.stringify([d.task.lang,d.rows.map(r=>[r.key,r.seconds,r.cues,r.citationData?.revision]),
-   d.quiz?.prompt,d.quiz?.choices,d.quiz?.answer,d.rows.findIndex(r=>r.uid===d.quiz?.target)])
+ const visible=d=>JSON.stringify([
+   d.task.topic,d.task.lang,d.task.audience,d.task.side??null,
+   d.rows.map(r=>[r.key,r.seconds,r.title,r.warning,r.origin,r.basis??null,r.cues,r.citationData??null,r.proof]),
+   d.relations,
+   d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null
+ ])
  if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
  const url=(publicGuide+code).length<=780?publicGuide+code:null
  return {code,received,url}
