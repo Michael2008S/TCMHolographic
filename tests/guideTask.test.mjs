@@ -50,9 +50,16 @@ test('选择主题才应用默认时长，不能静默覆盖指定时长或为�
  assert.equal(long.seconds,60)
  assert.equal(preflightTask(long).suggest,30)
  let calls=0
- for(const t of [long,visitor,parseTask('当前画面'),parseTask('精确标出中焦'),parseTask('给我开药'),parseTask('腕后两线')]){
+ for(const t of [long,visitor,parseTask('当前画面'),parseTask('给我开药'),parseTask('腕后两线')]){
    await assert.rejects(runGuide(t,{decide:()=>calls++}))
  }
+ const middle=await runGuide(parseTask('精确标出中焦'),{decide:()=>calls++})
+ assert.equal(middle.outcome,'text_only')
+ assert.equal(middle.shareable,false)
+ assert.equal(middle.decisionBy,'local')
+ assert.equal(middle.gap.faultInjected,false)
+ assert.throws(()=>verifyGuide(middle),/不可交付或分享/)
+ assert.throws(()=>prepareDelivery(middle),/不可交付或分享/)
  assert.equal(calls,0)
 })
 

@@ -63,6 +63,11 @@ export function inspectGuide(draft){
    add('INVALID_TASK',null,'导览数据无效')
    return {ok:false,issues,status:null}
  }
+ if(draft.shareable===false||(draft.outcome&&draft.outcome!=='complete')){
+   const outcome=draft.outcome||'incomplete'
+   add('INCOMPLETE_EVIDENCE',null,'未完成完整证据核验（'+outcome+'），不可交付或分享')
+   return {ok:false,issues,status:null}
+ }
  const {task,rows,sources,relations,quiz,script}=draft
  const validTask=task&&typeof task==='object'&&
    TOPICS.includes(task.topic)&&
