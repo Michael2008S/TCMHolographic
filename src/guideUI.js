@@ -546,7 +546,7 @@ export function formatCueEvidence(sourceResult,row,lang='zh-CN',cueEv=null){
    proofs
  }
 }
-export function renderConfirmEdit(reply,intent,{onConfirm,onKeep}={}){
+export function renderConfirmEdit(reply,intent,{onConfirm,onKeep,actionsHost}={}){
  if(typeof reply.replaceChildren==='function')reply.replaceChildren()
  else if(Array.isArray(reply.children))reply.children=[]
  const box=add(reply,'div','')
@@ -578,8 +578,8 @@ export function renderConfirmEdit(reply,intent,{onConfirm,onKeep}={}){
      chip.dataset.confirmPreserved=String(item)
    }
  }
- const actions=add(box,'div','')
- actions.className='confirmEditActions'
+ const actions=actionsHost||add(box,'div','')
+ if(!actionsHost)actions.className='confirmEditActions'
  const proceedBtn=add(actions,'button','按规范顺序继续改稿',()=>onConfirm?.(intent?.confirmPrompt))
  proceedBtn.dataset.confirmEditProceed=''
  const keepBtn=add(actions,'button','保留原稿',()=>onKeep?.())
@@ -1206,6 +1206,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    async function handle(){
      if(intent.op==='confirm_edit'){
        renderConfirmEdit(reply,intent,{
+         actionsHost:choices,
          onConfirm:prompt=>{if(valid()&&prompt)submitTurn(prompt)},
          onKeep:back
        })

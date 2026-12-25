@@ -98,7 +98,7 @@ try{
    const confirmText=await p.innerText('#turnConfirmEdit')
    assert.match(confirmText,/先看食指/)
    assert.match(confirmText,/保留/)
-   await tap('#turnConfirmEdit [data-confirm-edit-proceed]')
+   await tap('#turnExamples [data-confirm-edit-proceed]')
    await p.waitForSelector('#turnEditPreview')
    const confirmPreview=await p.innerText('#turnEditPreview')
    assert.match(confirmPreview,/en/)
