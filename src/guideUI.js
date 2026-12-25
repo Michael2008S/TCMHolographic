@@ -561,14 +561,31 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      box.id='guideQuiz'
      add(box,'summary',c.quizPrefix+' · '+quiz.prompt)
      const reply=add(box,'p','')
-     quiz.choices.forEach((label,i)=>add(box,'button',label,()=>{
-       const index=rows.findIndex(r=>r.uid===quiz.target)
-       reply.textContent=i===quiz.answer?c.quizCorrect:c.quizWrong
-       add(reply,'button',task.topic==='digits'?c.viewPassage(index+1):c.reviewShot(index+1),()=>{
-         if(task.topic!=='digits')return start(index,true)
-         const el=list.children[index];el.open=true;el.scrollIntoView({block:'center'})
+     reply.id='guideQuizFeedback'
+     reply.setAttribute('aria-live','polite')
+     const choiceButtons=[]
+     quiz.choices.forEach((label,i)=>{
+       const btn=add(box,'button',label,()=>{
+         for(const [bi,b] of choiceButtons.entries())b.setAttribute('aria-pressed',String(bi===i))
+         const index=rows.findIndex(r=>r.uid===quiz.target)
+         const ok=i===quiz.answer
+         reply.dataset.guideAnswerState=ok?'correct':'wrong'
+         reply.textContent=ok?c.quizCorrect:c.quizWrong
+         const reviewBtn=add(reply,'button',task.topic==='digits'?c.viewPassage(index+1):c.reviewShot(index+1),()=>{
+           if(task.topic!=='digits')return start(index,true)
+           if(listHost!==out)listHost.open=true
+           const el=list.children[index];if(el){el.open=true;el.scrollIntoView({block:'center'})}
+         })
+         reviewBtn.dataset.guideReview=''
+         if(ok&&task.topic!=='digits'){
+           const replayBtn=add(reply,'button',c.replayTour,()=>start(0,false))
+           replayBtn.dataset.guideReplay=''
+         }
        })
-     }))
+       btn.dataset.guideChoice=String(i)
+       btn.setAttribute('aria-pressed','false')
+       choiceButtons.push(btn)
+     })
    }
    const box=add(out,'details','')
    box.id='guideExport'

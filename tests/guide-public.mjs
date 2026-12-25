@@ -94,58 +94,142 @@ export async function runGuidePublic(options=resolveGuidePublicOptions()){
      const id=await p.locator('meta[name=guanluo-build]').getAttribute('content')
      assert.equal(id,receipt.build)
      await p.waitForSelector('#guideMaker[open] #guidePlay')
-     assert.ok((await p.innerText('#guideMaker section')).includes('收到导览 · '+spec.task.lang+' · '+spec.task.seconds+' 秒'))
-     assert.equal(await p.locator('#guideMaker select').count(),0)
-     assert.equal(await p.locator('[data-guide-shot]').count(),spec.rows.length)
-     const joiner=spec.task.lang==='en'?' ':''
-     for(const [i,r] of spec.rows.entries()){
-       const card=p.locator('[data-guide-shot="'+i+'"]')
-       const text=await card.textContent()
-       assert.ok(text.includes(r.title),'第 '+(i+1)+' 镜缺少标题')
-       assert.ok(text.includes(r.seconds+' s'),'第 '+(i+1)+' 镜缺少时长')
-       assert.ok(text.includes(r.cues.map(c=>c.text).join(joiner)),'第 '+(i+1)+' 镜缺少讲稿')
-       if(r.quote)assert.ok(text.includes(r.quote),'第 '+(i+1)+' 镜缺少引文')
-       if(r.basis)assert.ok(text.includes(r.basis),'第 '+(i+1)+' 镜缺少依据标识')
-     }
-     assert.ok(await p.locator('#guideMaker').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
-     await shot(isPublic?'guide-public-received':'guide-local-received')
-     await tap('#guideExport summary')
-     assert.equal(await scanGuide(p),link)
-     await tap('#guideExport summary')
-     assert.ok(spec.quiz,'导览缺少互动题')
-     await tap('#guideQuiz summary')
-     assert.ok((await p.innerText('#guideQuiz summary')).includes(spec.quiz.prompt))
-     const choices=p.locator('#guideQuiz>button')
-     assert.equal(await choices.count(),spec.quiz.choices.length)
-     for(const [ci,choice] of spec.quiz.choices.entries())assert.equal(await choices.nth(ci).innerText(),choice)
-     await choices.nth(spec.quiz.answer).click()
-     assert.match(await p.innerText('#guideQuiz'),/回答正确/)
-     assert.ok((await p.innerText('#guideQuiz p button')).includes('第 '+spec.quiz.reviewShot+' 镜'))
-     await tap('#guideQuiz p button')
-     const index=spec.quiz.reviewShot-1
-     await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,spec.rows[index].cues[0].text)
-     if(spec.task.topic==='wrist'){
-       const sideRe=spec.task.lang==='en'?(spec.task.side==='L'?/Left/:/Right/):(spec.task.side==='L'?/左/:/右/)
-       assert.match(await p.innerText('#projectTitle'),sideRe)
-     }
-     // The caption can change before the on-demand hand geometry has arrived.
-     await p.waitForSelector('#meshStatus',{state:'hidden',timeout:60000})
-     await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
-     await shot(isPublic?'guide-public-play':'guide-local-play')
-     for(let i=index;i<spec.rows.length;i++)await tap('#projectNext')
-     await tap('#guidePlay')
-     for(const row of spec.rows){
-       for(const cue of row.cues){
-         await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,cue.text,{timeout:30000})
-         assert.equal(await p.getAttribute('#projectLine','lang'),spec.task.lang)
+     if(isPublic){
+       assert.ok((await p.innerText('#guideMaker section')).includes('收到导览 · '+spec.task.lang+' · '+spec.task.seconds+' 秒'))
+       assert.equal(await p.locator('#guideMaker select').count(),0)
+       assert.equal(await p.locator('[data-guide-shot]').count(),spec.rows.length)
+       const joiner=spec.task.lang==='en'?' ':''
+       for(const [i,r] of spec.rows.entries()){
+         const card=p.locator('[data-guide-shot="'+i+'"]')
+         const text=await card.textContent()
+         assert.ok(text.includes(r.title),'第 '+(i+1)+' 镜缺少标题')
+         assert.ok(text.includes(r.seconds+' s'),'第 '+(i+1)+' 镜缺少时长')
+         assert.ok(text.includes(r.cues.map(c=>c.text).join(joiner)),'第 '+(i+1)+' 镜缺少讲稿')
+         if(r.quote)assert.ok(text.includes(r.quote),'第 '+(i+1)+' 镜缺少引文')
+         if(r.basis)assert.ok(text.includes(r.basis),'第 '+(i+1)+' 镜缺少依据标识')
        }
+       assert.ok(await p.locator('#guideMaker').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+       await shot('guide-public-received')
+       await tap('#guideExport summary')
+       assert.equal(await scanGuide(p),link)
+       await tap('#guideExport summary')
+       assert.ok(spec.quiz,'导览缺少互动题')
+       await tap('#guideQuiz summary')
+       assert.ok((await p.innerText('#guideQuiz summary')).includes(spec.quiz.prompt))
+       const choices=p.locator('#guideQuiz>button')
+       assert.equal(await choices.count(),spec.quiz.choices.length)
+       for(const [ci,choice] of spec.quiz.choices.entries())assert.equal(await choices.nth(ci).innerText(),choice)
+       await choices.nth(spec.quiz.answer).click()
+       assert.match(await p.innerText('#guideQuiz'),/回答正确/)
+       assert.ok((await p.innerText('#guideQuiz p button')).includes('第 '+spec.quiz.reviewShot+' 镜'))
+       await tap('#guideQuiz p button')
+       const index=spec.quiz.reviewShot-1
+       await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,spec.rows[index].cues[0].text)
+       if(spec.task.topic==='wrist'){
+         const sideRe=spec.task.lang==='en'?(spec.task.side==='L'?/Left/:/Right/):(spec.task.side==='L'?/左/:/右/)
+         assert.match(await p.innerText('#projectTitle'),sideRe)
+       }
+       // The caption can change before the on-demand hand geometry has arrived.
+       await p.waitForSelector('#meshStatus',{state:'hidden',timeout:60000})
+       await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+       await shot('guide-public-play')
+       for(let i=index;i<spec.rows.length;i++)await tap('#projectNext')
+       await tap('#guidePlay')
+       for(const row of spec.rows){
+         for(const cue of row.cues){
+           await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,cue.text,{timeout:30000})
+           assert.equal(await p.getAttribute('#projectLine','lang'),spec.task.lang)
+         }
+       }
+       await p.waitForSelector('#guideMaker[open] #guideTiming',{timeout:45000})
+       const timing=await p.innerText('#guideTiming')
+       assert.match(timing,/连续播放.*字幕模式/)
+       assert.ok(parseFloat(timing.match(/播放 ([\d.]+) 秒/)[1])>=spec.task.seconds-1)
+       assert.ok(await p.locator('#guideQuiz').evaluate(el=>el.open))
+       console.log(timing)
+     }else{
+       assert.equal(await p.innerText('#guideClose'),'Close')
+       assert.equal(await p.innerText('#guidePlay'),'Start tour')
+       const sectionText=await p.innerText('#guideMaker section')
+       assert.ok(sectionText.includes('Received tour'))
+       assert.ok(sectionText.includes('English'))
+       assert.ok(sectionText.includes(spec.task.seconds+' s'))
+       assert.ok(sectionText.includes('Quick check'))
+       assert.ok(sectionText.includes('Share & offline reader'))
+       assert.equal(await p.locator('#guideMaker select').count(),0)
+       assert.equal(await p.locator('[data-guide-shot]').count(),spec.rows.length)
+       const joiner=spec.task.lang==='en'?' ':''
+       for(const [i,r] of spec.rows.entries()){
+         const card=p.locator('[data-guide-shot="'+i+'"]')
+         const text=await card.textContent()
+         assert.ok(text.includes(r.title),'Shot '+(i+1)+' missing title')
+         assert.ok(text.includes(r.seconds+' s'),'Shot '+(i+1)+' missing duration')
+         assert.ok(text.includes(r.cues.map(c=>c.text).join(joiner)),'Shot '+(i+1)+' missing narration')
+         if(r.quote)assert.ok(text.includes(r.quote),'Shot '+(i+1)+' missing quote')
+         if(r.basis)assert.ok(text.includes(r.basis),'Shot '+(i+1)+' missing basis')
+       }
+       // Assert zero CJK UI chrome outside blockquote[lang="zh-Hant"] and classical quiz choices.
+       const chromeText=await p.evaluate(()=>{
+         const clone=document.getElementById('guideMaker').cloneNode(true)
+         clone.querySelectorAll('blockquote[lang="zh-Hant"],#guideQuiz [data-guide-choice]').forEach(el=>el.remove())
+         clone.querySelectorAll('div,form,nav').forEach(el=>{if(el.parentElement===clone)el.remove()})
+         return clone.textContent
+       })
+       assert.equal(/[\u3400-\u9fff\uf900-\ufaff]/.test(chromeText),false,'Unexpected CJK in English UI chrome: '+chromeText)
+       assert.ok(await p.locator('#guideMaker').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+       await shot('guide-local-received')
+       await tap('#guideExport summary')
+       assert.equal(await scanGuide(p),link)
+       await tap('#guideExport summary')
+       assert.ok(spec.quiz,'Tour missing quiz')
+       await tap('#guideQuiz summary')
+       assert.ok((await p.innerText('#guideQuiz summary')).includes(spec.quiz.prompt))
+       const choices=p.locator('#guideQuiz [data-guide-choice]')
+       assert.equal(await choices.count(),spec.quiz.choices.length)
+       for(const [ci,choice] of spec.quiz.choices.entries())assert.equal(await choices.nth(ci).innerText(),choice)
+       // Step 1: Wrong answer -> review shot
+       const wrongIndex=(spec.quiz.answer+1)%spec.quiz.choices.length
+       await p.locator('[data-guide-choice="'+wrongIndex+'"]').click()
+       assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'wrong')
+       assert.equal(await p.innerText('[data-guide-review]'),'Review shot '+spec.quiz.reviewShot)
+       // Step 2: Review shot paused with English projection controls
+       await tap('[data-guide-review]')
+       const index=spec.quiz.reviewShot-1
+       await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,spec.rows[index].cues[0].text)
+       assert.equal(await p.innerText('#projectPrev'),'Previous')
+       assert.equal(await p.innerText('#projectPause'),'Resume')
+       assert.equal(await p.innerText('#projectNext'),'Done')
+       assert.equal(await p.innerText('#projectStop'),'Exit')
+       if(spec.task.topic==='wrist'){
+         const sideRe=spec.task.side==='L'?/Left/:/Right/
+         assert.match(await p.innerText('#projectTitle'),sideRe)
+       }
+       // The caption can change before the on-demand hand geometry has arrived.
+       await p.waitForSelector('#meshStatus',{state:'hidden',timeout:60000})
+       await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
+       await shot('guide-local-play')
+       // Step 3: Advance to completion -> quiz open -> answer correctly -> replay visible
+       for(let i=index;i<spec.rows.length;i++)await tap('#projectNext')
+       await p.waitForSelector('#guideMaker[open] #guideQuiz')
+       assert.ok(await p.locator('#guideQuiz').evaluate(el=>el.open))
+       await p.locator('[data-guide-choice="'+spec.quiz.answer+'"]').click()
+       assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'correct')
+       assert.ok(await p.locator('[data-guide-replay]').isVisible())
+       // Step 4: Replay full 30s English playback and verify English completion timing
+       await tap('[data-guide-replay]')
+       for(const row of spec.rows){
+         for(const cue of row.cues){
+           await p.waitForFunction(text=>document.querySelector('#projectLine').textContent===text,cue.text,{timeout:30000})
+           assert.equal(await p.getAttribute('#projectLine','lang'),spec.task.lang)
+         }
+       }
+       await p.waitForSelector('#guideMaker[open] #guideTiming',{timeout:45000})
+       const timing=await p.innerText('#guideTiming')
+       assert.match(timing,/Continuous playback.*Captions only/)
+       assert.ok(parseFloat(timing.match(/Active playback ([\d.]+) s/)[1])>=spec.task.seconds-1)
+       assert.ok(await p.locator('#guideQuiz').evaluate(el=>el.open))
+       console.log(timing)
      }
-     await p.waitForSelector('#guideMaker[open] #guideTiming',{timeout:45000})
-     const timing=await p.innerText('#guideTiming')
-     assert.match(timing,/连续播放.*字幕模式/)
-     assert.ok(parseFloat(timing.match(/播放 ([\d.]+) 秒/)[1])>=spec.task.seconds-1)
-     assert.ok(await p.locator('#guideQuiz').evaluate(el=>el.open))
-     console.log(timing)
      if(!isPublic){
        assert.ok(requests.length>0,'离线本地模式未记录到任何请求')
        const external=requests.filter(s=>new URL(s).hostname!=='127.0.0.1')
