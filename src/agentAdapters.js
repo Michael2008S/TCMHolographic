@@ -18,6 +18,7 @@ import { describeShare } from './shareLink.js'
 import { activeLanguage } from './studyLanguages.js'
 import { agentCopy } from './agentLocale.js'
 import { snapshotLayers } from './viewState.js'
+import { hasByokConfig } from './agentByokClient.js'
 
 function agentError(code, message) {
   const err = new Error(message)
@@ -163,12 +164,21 @@ export function createAgentAdapters(env) {
           reason: pendingConfirmEdit.reason,
           confirmPrompt: pendingConfirmEdit.confirmPrompt,
           unsupported: pendingConfirmEdit.unsupported
+        } : null,
+        quiz: draft?.quiz ? {
+          prompt: draft.quiz.prompt,
+          choices: [...draft.quiz.choices],
+          hasTarget: Boolean(draft.quiz.target)
         } : null
       },
       capabilities: {
         localService: Boolean(local?.()),
         agentBridge: Boolean(typeof document !== 'undefined' && document.body.dataset.agentBridge),
-        providers: ['local', ...(typeof document !== 'undefined' && document.body.dataset.planners ? document.body.dataset.planners.split(',').filter(Boolean) : [])].filter((v, i, a) => a.indexOf(v) === i),
+        providers: [
+          'local',
+          ...(typeof document !== 'undefined' && document.body.dataset.planners ? document.body.dataset.planners.split(',').filter(Boolean) : []),
+          ...(hasByokConfig() ? ['byok'] : [])
+        ].filter((v, i, a) => a.indexOf(v) === i),
         dictation: getDictation?.() || 'off',
         offline: typeof navigator !== 'undefined' ? !navigator.onLine : false
       },

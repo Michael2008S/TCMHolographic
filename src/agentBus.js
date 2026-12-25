@@ -136,6 +136,40 @@ export function createAgentBus(adapters = {}, options = {}) {
     }
   }
 
+  function performRedo(steps = 1) {
+    if (!redoStack.length) {
+      const err = new Error('重做栈为空，当前没有可重做的操作。')
+      err.agentCode = ERROR_CODES.VALIDATION_FAILED
+      throw err
+    }
+    const count = Math.min(Math.max(1, steps), redoStack.length)
+    let redone = 0
+    const tools = []
+    for (let i = 0; i < count; i++) {
+      const entry = redoStack.pop()
+      if (!entry) break
+      const current = typeof adapters.captureSnapshot === 'function' ? adapters.captureSnapshot() : null
+      if (typeof adapters.restoreSnapshot === 'function') {
+        adapters.restoreSnapshot(entry.snapshot)
+      }
+      if (current) {
+        undoStack.push({ tool: entry.tool, summary: entry.summary, snapshot: current })
+        if (undoStack.length > MAX_UNDO) undoStack.splice(0, undoStack.length - MAX_UNDO)
+      }
+      tools.push(entry.tool)
+      redone++
+    }
+    stateVersion++
+    const summary = `已重做 ${redone} 步（${tools.join(' → ')}）`
+    const state = getWorldState()
+    emit({ type: 'state_changed', stateVersion, state })
+    return {
+      mutates: false,
+      summary,
+      data: { redone, tools, undoDepth: undoStack.length, redoDepth: redoStack.length, stateVersion }
+    }
+  }
+
   const kernel = createAgentKernel({
     getState: () => getWorldState(),
     getStateVersion: () => stateVersion,
@@ -152,6 +186,7 @@ export function createAgentBus(adapters = {}, options = {}) {
     onStateChange: state => emit({ type: 'state_changed', stateVersion, state }),
     onApprovalRequest: approval => emit({ type: 'approval_request', approval }),
     onApprovalResolved: info => emit({ type: 'approval_resolved', ...info }),
+    onApprovalCompleted: info => emit({ type: 'approval_completed', ...info }),
     async execute(tool, args, ctx) {
       if (tool === 'world.get_state') {
         return {
@@ -161,7 +196,7 @@ export function createAgentBus(adapters = {}, options = {}) {
         }
       }
       if (tool === 'session.undo') {
-        return performUndo(args.steps ?? 1)
+        return args.direction === 'redo' ? performRedo(args.steps ?? 1) : performUndo(args.steps ?? 1)
       }
       const handler = adapters.tools?.[tool]
       if (typeof handler !== 'function') {

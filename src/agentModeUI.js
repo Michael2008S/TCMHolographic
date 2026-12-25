@@ -7,6 +7,7 @@ import { activeLanguage } from './studyLanguages.js'
 import { agentCopy, localizeTraceBadge } from './agentLocale.js'
 import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agentAudit.js'
 import { isGuideReceiverPage, loadByokConfig, saveByokConfig, clearByokConfig, testByokConnection } from './agentByokClient.js'
+import { drawQr } from './localQr.js'
 
 const UI_MODE_KEY = 'guanluo.uiMode.v1'
 
@@ -141,10 +142,12 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     type: 'button',
     ...(isGuideReceiverPage() ? { hidden: '' } : {})
   }, c0.byokBtn)
+  const quizBtn = el('button', { id: 'agentQuizBtn', type: 'button', hidden: '' }, c0.quizBtn)
   const auditBtn = el('button', { id: 'agentExportAuditBtn', type: 'button' }, c0.exportAudit)
   const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, c0.undo)
+  const redoBtn = el('button', { id: 'agentRedoBtn', type: 'button', disabled: '' }, c0.redo)
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
-  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, auditBtn, undoBtn, takeoverBtn)
+  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
@@ -178,8 +181,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
     const byokCfg = loadByokConfig()
     byokBtn.textContent = byokCfg ? c.byokBtnActive : c.byokBtn
+    quizBtn.textContent = c.quizBtn
     auditBtn.textContent = c.exportAudit
     undoBtn.textContent = c.undo
+    redoBtn.textContent = c.redo
     drawerClose.textContent = c.drawerClose
     root.setAttribute('aria-label', c.brandTitle)
     if (noWebglEnterBtn) noWebglEnterBtn.textContent = c.noWebglEnter
@@ -389,10 +394,124 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     drawer.hidden = false
   }
 
+  function renderShareDrawer(data) {
+    if (!data?.url) return
+    const c = curCopy()
+    drawerTitle.textContent = c.shareHeading
+    drawerBody.replaceChildren()
+    const card = el('article', { className: 'agentEvidenceItem agentShareCard' })
+    const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
+    try {
+      drawQr(canvas, data.url, 200)
+      card.append(canvas)
+    } catch {
+      card.append(el('small', {}, data.url))
+    }
+    card.append(el('small', {}, c.shareCodeLabel))
+    card.append(el('small', { className: 'agentShareUrl' }, data.url))
+    if (data.offlineHint) card.append(el('small', {}, data.offlineHint))
+
+    const actions = el('div', { className: 'agentAuditActions' })
+    const copyBtn = el('button', { id: 'agentCopyShareUrl', type: 'button' }, c.shareCopyLink)
+    copyBtn.onclick = async () => {
+      const copy = curCopy()
+      try {
+        await navigator.clipboard.writeText(data.url)
+        copyBtn.textContent = copy.shareCopied
+        setStatus(copy.shareCopied, 'info')
+      } catch {
+        setStatus(copy.shareCopyFailed, 'error')
+      }
+    }
+    const dlOffline = el('button', { id: 'agentDownloadOfflineReader', type: 'button' }, c.shareDownloadOffline)
+    dlOffline.onclick = async () => {
+      const copy = curCopy()
+      dlOffline.disabled = true
+      try {
+        const res = await bus.executeTool('delivery.export_offline_reader', { lang: activeLanguage() }, { source: 'agent_ui' })
+        if (res.ok && res.data?.html) {
+          triggerDownload(`guanluo-reader-${res.data.lang}-${Date.now()}.html`, res.data.html, 'text/html;charset=utf-8')
+          setStatus(copy.shareOfflineDownloaded, 'info')
+        } else {
+          setStatus(res.error?.message || copy.actionFail, 'error')
+        }
+      } finally {
+        dlOffline.disabled = false
+      }
+    }
+    actions.append(copyBtn, dlOffline)
+    card.append(actions)
+    drawerBody.append(card)
+    drawer.hidden = false
+  }
+
+  function openQuizDrawer() {
+    const c = curCopy()
+    const state = bus.getWorldState({ includeVisibleParts: false })
+    const quiz = state.guide?.quiz
+    if (!quiz || !Array.isArray(quiz.choices) || !quiz.choices.length) return
+    drawerTitle.textContent = c.quizHeading
+    drawerBody.replaceChildren()
+    const card = el('article', { className: 'agentEvidenceItem' })
+    card.append(el('strong', { className: 'agentQuizPrompt' }, quiz.prompt))
+    const choicesWrap = el('div', { id: 'agentQuizChoices' })
+    const resultOut = el('output', { id: 'agentQuizResult', role: 'status', 'aria-live': 'polite' })
+    quiz.choices.forEach((label, idx) => {
+      const btn = el('button', { type: 'button', 'data-agent-quiz-choice': String(idx) }, label)
+      btn.onclick = async () => {
+        const copy = curCopy()
+        const res = await bus.executeTool('quiz.answer', { choiceIndex: idx, autoReviewOnWrong: true }, { source: 'agent_ui' })
+        if (!res.ok) {
+          resultOut.textContent = res.error?.message || copy.actionFail
+          resultOut.dataset.tone = 'error'
+          return
+        }
+        if (res.data?.correct) {
+          resultOut.textContent = copy.quizCorrect
+          resultOut.dataset.tone = 'ok'
+          setStatus(copy.quizCorrect, 'info')
+        } else {
+          const msg = res.data?.reviewShotIndex != null
+            ? copy.quizWrong(res.data.reviewShotIndex + 1)
+            : copy.quizNoReview
+          resultOut.textContent = msg
+          resultOut.dataset.tone = 'error'
+          setStatus(msg, 'info')
+        }
+        renderState()
+      }
+      choicesWrap.append(btn)
+    })
+    card.append(choicesWrap, resultOut)
+    drawerBody.append(card)
+    drawer.hidden = false
+  }
+
   function maybeShowEvidenceFromResults(results) {
     const c = curCopy()
     for (const res of results || []) {
       if (!res?.ok) continue
+      if (res.tool === 'delivery.prepare_share' && res.data?.url) {
+        renderShareDrawer(res.data)
+        return
+      }
+      if (res.tool === 'delivery.export_offline_reader' && res.data?.html) {
+        drawerTitle.textContent = c.shareHeading
+        drawerBody.replaceChildren()
+        const card = el('article', { className: 'agentEvidenceItem' })
+        card.append(el('strong', {}, `${c.shareDownloadOffline} · ${res.data.lang} (${res.data.bytes} B)`))
+        const actions = el('div', { className: 'agentAuditActions' })
+        const dlBtn = el('button', { id: 'agentDownloadOfflineReader', type: 'button' }, c.shareDownloadOffline)
+        dlBtn.onclick = () => {
+          triggerDownload(`guanluo-reader-${res.data.lang}-${Date.now()}.html`, res.data.html, 'text/html;charset=utf-8')
+          setStatus(curCopy().shareOfflineDownloaded, 'info')
+        }
+        actions.append(dlBtn)
+        card.append(actions)
+        drawerBody.append(card)
+        drawer.hidden = false
+        return
+      }
       if (res.tool === 'evidence.get_active_cue') {
         const ev = res.data?.evidence
         const items = (ev?.items || []).map(it => ({
@@ -503,7 +622,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         else s2ProviderSelect.value = providers[0]
       }
     }
+    quizBtn.hidden = !(state.guide.active && state.guide.quiz && state.guide.outcome !== 'text_only')
     undoBtn.disabled = state.undoDepth <= 0
+    redoBtn.disabled = state.redoDepth <= 0
     if (state.guide.active) {
       liveCaption.hidden = false
       liveCaption.textContent = state.guide.outcome === 'text_only'
@@ -579,6 +700,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   toggleBtn.onclick = () => setMode(!document.body.classList.contains('agentFirst'))
   exitBtn.onclick = () => setMode(false)
   byokBtn.onclick = () => openByokDrawer()
+  quizBtn.onclick = () => openQuizDrawer()
   auditBtn.onclick = () => showAuditExport()
 
   form.onsubmit = e => {
@@ -592,6 +714,13 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const c = curCopy()
     const res = await bus.executeTool('session.undo', { steps: 1 }, { source: 'agent_ui' })
     setStatus(res.ok ? (res.traceEvent?.summary || c.undoneFallback) : (res.error?.message || c.undoFailFallback), res.ok ? 'info' : 'error')
+    renderState()
+  }
+
+  redoBtn.onclick = async () => {
+    const c = curCopy()
+    const res = await bus.executeTool('session.undo', { steps: 1, direction: 'redo' }, { source: 'agent_ui' })
+    setStatus(res.ok ? (res.traceEvent?.summary || c.redoneFallback) : (res.error?.message || c.redoFailFallback), res.ok ? 'info' : 'error')
     renderState()
   }
 
@@ -609,7 +738,13 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     renderState()
   }
 
-  bus.subscribe(() => renderState())
+  bus.subscribe(evt => {
+    if (evt?.type === 'approval_completed' && evt.result?.ok && evt.tool === 'delivery.prepare_share' && evt.result.data?.url) {
+      setStatus(evt.result.traceEvent?.summary || curCopy().done, 'info')
+      renderShareDrawer(evt.result.data)
+    }
+    renderState()
+  })
   document.addEventListener('guanluo:byok', () => renderState())
   window.addEventListener('hashchange', () => renderState())
   document.addEventListener('guanluo:language', () => {

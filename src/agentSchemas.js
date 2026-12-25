@@ -292,14 +292,15 @@ export const AGENT_TOOLS = Object.freeze([
   Object.freeze({
     name: 'session.undo',
     domain: 'guide',
-    title: '撤销最近操作',
-    description: '从 30 步事务撤销栈回退最近的可撤销操作（恢复视角、图层与导览状态）。',
+    title: '撤销或重做操作',
+    description: '从 30 步事务撤销/重做栈回退或重做最近的可撤销操作（恢复视角、图层与导览状态）；direction 默认为 undo，可传 redo 重做。',
     risk: 'L1',
     undoable: false,
     requiresWebgl: false,
     freeTextFields: [],
     inputSchema: schema({
-      steps: { type: 'integer', minimum: 1, maximum: 5 }
+      steps: { type: 'integer', minimum: 1, maximum: 5 },
+      direction: { type: 'string', enum: ['undo', 'redo'] }
     })
   }),
 

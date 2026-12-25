@@ -105,9 +105,12 @@ export function classifySystem1(input, state = {}) {
   const lang = state?.lang || 'zh-CN'
   const guideActive = Boolean(state?.guide?.active)
 
-  // 1. Undo
+  // 1. Undo / Redo
   if (/^(?:撤销|撤回|复原上一版|恢复上一版|还原上一版|退回一步)$/.test(q) || /^(?:undo|undo\s+last(?:\s+step)?)$/i.test(enClean)) {
     return { routed: 'system1', calls: [{ tool: 'session.undo', args: { steps: 1 } }] }
+  }
+  if (/^(?:重做|恢复撤销|取消撤销|前进一步)$/.test(q) || /^(?:redo|redo\s+last(?:\s+step)?)$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'session.undo', args: { steps: 1, direction: 'redo' } }] }
   }
 
   // 2. Playback controls

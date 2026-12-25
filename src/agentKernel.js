@@ -42,6 +42,7 @@ export function createAgentKernel({
   onStateChange = () => {},
   onApprovalRequest = () => {},
   onApprovalResolved = () => {},
+  onApprovalCompleted = () => {},
   now = () => Date.now(),
   approvalTtlMs = DEFAULT_APPROVAL_TTL_MS
 }) {
@@ -324,7 +325,7 @@ export function createAgentKernel({
     const spec = getToolSpec(record.tool)
     const started = now()
     const callId = nextId('call', ++callSeq)
-    return runValidated(spec, record.args, {
+    const result = await runValidated(spec, record.args, {
       source: `human_approved:${record.source}`,
       callId,
       effectiveRisk: 'L2',
@@ -332,6 +333,8 @@ export function createAgentKernel({
       skipApprovalCheck: true,
       approvalMeta: { summary: record.summary, reason: record.reason, diff: record.diff }
     })
+    onApprovalCompleted({ approvalId, tool: record.tool, result })
+    return result
   }
 
   function reject(approvalId) {
