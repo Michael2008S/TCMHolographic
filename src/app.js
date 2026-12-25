@@ -1696,6 +1696,7 @@ $('projectTitle').onclick=()=>{
   host.children[index].scrollIntoView({block:'nearest'})
 }
 function runPlan(steps,sound=false,paused=false,credit=null,language,index=0,t=0){
+  if(!visual){toast(word('当前设备不支持三维画面，请继续浏览文字导览或离线读本。','3D view is unavailable on this device. Continue in text tour or offline reader.'));return false}
   conversation.remember()
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null

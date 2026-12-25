@@ -15,7 +15,7 @@ const result=await build({
  logLevel:'silent'
 })
 const modUrl='data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64')
-const {classifyTraceEvent,formatCueEvidence,describeTailError}=await import(modUrl)
+const {classifyTraceEvent,formatCueEvidence,describeTailError,resolveTailOption,isNonShareableOutcome,renderOutcomePanel}=await import(modUrl)
 
 test('classifyTraceEvent maps all supported trace event kinds accurately',()=>{
  assert.deepEqual(classifyTraceEvent({tool:'agent_step',state:'ok'}),{kind:'model',badge:'模型决策'})
@@ -137,4 +137,107 @@ test('describeTailError maps legacy exact messages and C4 structured errors',()=
  assert.equal(mapped.hint,'请选择 8–40 秒或改用整课重排')
  assert.equal(mapped.options.length,2)
  assert.equal(mapped.options[0].label,'改为 30 秒')
+})
+
+test('resolveTailOption handles opt.from, opt.prompt, opt.seconds and skips whole/empty',()=>{
+ assert.equal(resolveTailOption(null,{lang:'en',seconds:30}),null)
+ assert.equal(resolveTailOption({label:'整课重排',whole:true},{lang:'en',seconds:30}),null)
+ assert.deepEqual(
+   resolveTailOption({label:'从第 2 镜起重排',from:1,seconds:20},{lang:'en',seconds:30}),
+   {kind:'revise_from',from:1,edit:{lang:'en',seconds:20}}
+ )
+ assert.deepEqual(
+   resolveTailOption({label:'从第 1 镜起',from:0},{lang:'zh-Hant',seconds:40}),
+   {kind:'revise_from',from:0,edit:{lang:'zh-Hant',seconds:40}}
+ )
+ assert.deepEqual(
+   resolveTailOption({label:'改为英文 30 秒',seconds:30,lang:'en'},{lang:'zh-CN',seconds:60}),
+   {kind:'prompt',prompt:'改成英文，压缩到30秒'}
+ )
+ assert.deepEqual(
+   resolveTailOption({label:'自定义指令',prompt:'整课改为英文，压缩到45秒'},{}),
+   {kind:'prompt',prompt:'整课改为英文，压缩到45秒'}
+ )
+})
+
+test('classifyTraceEvent maps C5 gap, confirm, stopped, recheck_edition, switch_topic and check_evidence',()=>{
+ assert.deepEqual(classifyTraceEvent({tool:'check_evidence',state:'ok'}),{kind:'local',badge:'核验依据'})
+ assert.deepEqual(classifyTraceEvent({tool:'check_evidence',state:'gap'}),{kind:'fallback',badge:'依据缺口'})
+ assert.deepEqual(classifyTraceEvent({tool:'recheck_edition',state:'ok'}),{kind:'retry',badge:'复核版本'})
+ assert.deepEqual(classifyTraceEvent({tool:'recheck_edition',state:'confirm'}),{kind:'retry',badge:'待确认'})
+ assert.deepEqual(classifyTraceEvent({tool:'switch_topic',state:'ok'}),{kind:'narrow',badge:'切换主题'})
+ assert.deepEqual(classifyTraceEvent({tool:'stop_safe',state:'ok'}),{kind:'error',badge:'安全中止'})
+ assert.deepEqual(classifyTraceEvent({tool:'verify_evidence',state:'stopped'}),{kind:'error',badge:'安全中止'})
+})
+
+test('renderOutcomePanel renders C5 non-shareable outcomes with zero #guidePlay/#guideExport and handles suggestedTopics',()=>{
+ const makeEl=tag=>({
+   tagName:tag.toUpperCase(),
+   id:'',
+   className:'',
+   textContent:'',
+   dataset:{},
+   attrs:{},
+   children:[],
+   type:'',
+   onclick:null,
+   setAttribute(k,v){this.attrs[k]=String(v)},
+   append(...nodes){this.children.push(...nodes)}
+ })
+ const prevDoc=globalThis.document
+ globalThis.document={createElement:makeEl}
+ const collect=node=>{
+   const all=[node]
+   for(const ch of node.children||[])all.push(...collect(ch))
+   return all
+ }
+ try{
+   assert.equal(isNonShareableOutcome({outcome:'text_only'}),true)
+   assert.equal(isNonShareableOutcome({outcome:'switch_topic'}),true)
+   assert.equal(isNonShareableOutcome({outcome:'stopped'}),true)
+   assert.equal(isNonShareableOutcome({outcome:'ok',shareable:false}),true)
+   assert.equal(isNonShareableOutcome({outcome:'ok',shareable:true}),false)
+
+   // text_only
+   const host1=makeEl('section')
+   renderOutcomePanel(host1,{outcome:'text_only',gap:{reason:'缺少复核坐标'}},'zh-CN')
+   const all1=collect(host1)
+   assert.equal(host1.children[0].dataset.guideOutcome,'text_only')
+   assert.ok(!all1.some(n=>n.id==='guidePlay'||n.id==='guideExport'))
+   assert.ok(all1.some(n=>n.textContent==='缺少复核坐标'))
+
+   // switch_topic with clickable suggestedTopics
+   const chosen=[]
+   const host2=makeEl('section')
+   renderOutcomePanel(host2,{
+     outcome:'switch_topic',
+     suggestedTopics:['breath',{topic:'wrist',label:'腕后两线'}],
+     gap:{reason:'主题超出范围'}
+   },'en',item=>chosen.push(item))
+   const all2=collect(host2)
+   assert.equal(host2.children[0].dataset.guideOutcome,'switch_topic')
+   assert.ok(!all2.some(n=>n.id==='guidePlay'||n.id==='guideExport'))
+   const topicBtns=all2.filter(n=>n.dataset?.suggestedTopic)
+   assert.equal(topicBtns.length,2)
+   assert.equal(topicBtns[0].dataset.suggestedTopic,'breath')
+   assert.equal(topicBtns[0].textContent,'Diaphragm & breathing')
+   topicBtns[1].onclick()
+   assert.deepEqual(chosen,[{topic:'wrist',label:'腕后两线'}])
+
+   // stopped with faultInjected
+   const host3=makeEl('section')
+   renderOutcomePanel(host3,{
+     outcome:'stopped',
+     gap:{reason:'版本哈希不一致',faultInjected:true,hint:'仅作演练测试'}
+   },'en')
+   const all3=collect(host3)
+   assert.equal(host3.children[0].dataset.guideOutcome,'stopped')
+   assert.ok(!all3.some(n=>n.id==='guidePlay'||n.id==='guideExport'))
+   const fault=all3.find(n=>n.dataset?.faultInjected==='true')
+   assert.ok(fault)
+   assert.equal(fault.textContent,'Fault-injected drill')
+   assert.ok(all3.some(n=>n.textContent==='版本哈希不一致'))
+ }finally{
+   globalThis.document=prevDoc
+ }
 })

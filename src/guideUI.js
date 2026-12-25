@@ -334,19 +334,85 @@ function localizeProofLabel(proof,lang){
 const toolNames={
  write_script:'按依据动态组稿',agent_step:'模型决策',search_classics:'检索古籍',query_knowledge:'查询知识关系',find_scene:'匹配三维镜头',
  find_readings:'匹配对读段落',create_storyboard:'编排分镜',generate_narration:'选配编者讲稿',
- verify_evidence:'核对时长与来源',create_quiz:'生成互动题',revise_plan:'调整方案',
- fallback:'切换本机规则',narrow_scope:'缩小范围',control_3d:'调整三维画面',export_guide:'导览回读'
+ verify_evidence:'核对时长与来源',check_evidence:'核验依据',recheck_edition:'复核版本',create_quiz:'生成互动题',
+ revise_plan:'调整方案',fallback:'切换本机规则',narrow_scope:'缩小范围',switch_topic:'建议切换主题',
+ stop_safe:'安全中止',control_3d:'调整三维画面',export_guide:'导览回读'
 }
 export function classifyTraceEvent(event){
  const tool=event?.tool||''
  const state=event?.state||''
+ if(tool==='stop_safe'||state==='stopped')return {kind:'error',badge:'安全中止'}
+ if(state==='error')return {kind:'error',badge:'异常'}
+ if(state==='gap')return {kind:'fallback',badge:'依据缺口'}
+ if(state==='confirm')return {kind:'retry',badge:'待确认'}
  if(tool==='agent_step'&&state==='ok')return {kind:'model',badge:'模型决策'}
  if(tool==='write_script'&&state==='ok')return {kind:'script',badge:'模型组稿'}
+ if(tool==='recheck_edition')return {kind:'retry',badge:'复核版本'}
  if(state==='retry'||tool==='revise_plan')return {kind:'retry',badge:'重排修正'}
  if(tool==='fallback'||(tool==='write_script'&&state==='local'))return {kind:'fallback',badge:'本机回退'}
+ if(tool==='switch_topic')return {kind:'narrow',badge:'切换主题'}
  if(tool==='narrow_scope'||state==='narrow'||state==='text_only')return {kind:'narrow',badge:'缩小范围'}
- if(state==='error')return {kind:'error',badge:'异常'}
+ if(tool==='check_evidence')return {kind:'local',badge:'核验依据'}
  return {kind:'local',badge:'本机规则'}
+}
+const NON_SHAREABLE_OUTCOMES=['text_only','switch_topic','stopped']
+export function isNonShareableOutcome(draft){
+ return NON_SHAREABLE_OUTCOMES.includes(draft?.outcome)||draft?.shareable===false
+}
+export function resolveTailOption(opt,intent){
+ if(!opt||!opt.label||opt.whole)return null
+ if(opt.from!=null){
+   return {
+     kind:'revise_from',
+     from:opt.from,
+     edit:{lang:opt.lang??intent?.lang,seconds:opt.seconds??intent?.seconds}
+   }
+ }
+ if(opt.prompt)return {kind:'prompt',prompt:opt.prompt}
+ if(opt.seconds){
+   const langText=opt.lang==='en'?'改成英文，':opt.lang==='zh-Hant'?'改成繁体，':opt.lang==='zh-CN'?'改成中文，':''
+   return {kind:'prompt',prompt:langText+'压缩到'+opt.seconds+'秒'}
+ }
+ return null
+}
+export function renderOutcomePanel(host,draft,lang='zh-CN',onSelectTopic){
+ const l=normLang(lang),c=guideCopy(l)
+ const outcome=draft?.outcome||'stopped'
+ const titles={
+   text_only:{'zh-CN':'仅提供文字对读','zh-Hant':'僅提供文字對讀',en:'Text reading only'},
+   switch_topic:{'zh-CN':'建议切换导览主题','zh-Hant':'建議切換導覽主題',en:'Suggested topic switch'},
+   stopped:{'zh-CN':'已安全中止，未生成可分享导览','zh-Hant':'已安全中止，未產生可分享導覽',en:'Safely stopped · Not shareable'}
+ }
+ const defaults={
+   text_only:{'zh-CN':'当前依据不足以支持三维编排，仅保留可核对的文字内容。','zh-Hant':'目前依據不足以支援三維編排，僅保留可核對的文字內容。',en:'Available evidence supports text reading only, not a shareable 3D tour.'},
+   switch_topic:{'zh-CN':'当前主题存在依据缺口，可改选以下可核验主题继续制作。','zh-Hant':'目前主題存在依據缺口，可改選以下可核驗主題繼續製作。',en:'This topic has an evidence gap. Choose a supported topic below.'},
+   stopped:{'zh-CN':'核验未通过，已停止输出三维导览与分享链接。','zh-Hant':'核驗未通過，已停止輸出三維導覽與分享連結。',en:'Verification did not pass. No 3D tour or share link was generated.'}
+ }
+ const panel=add(host,'div','')
+ panel.id='guideOutcomePanel'
+ panel.dataset.guideOutcome=outcome
+ panel.setAttribute('role','status')
+ add(panel,'strong',(titles[outcome]||titles.stopped)[l])
+ if(draft?.gap?.faultInjected){
+   const badge=add(panel,'small',l==='en'?'Fault-injected drill':l==='zh-Hant'?'演練注入故障':'演练注入故障')
+   badge.dataset.faultInjected='true'
+ }
+ const reason=draft?.gap?.reason||draft?.notice||(defaults[outcome]||defaults.stopped)[l]
+ add(panel,'p',reason)
+ if(draft?.gap?.hint)add(panel,'small',draft.gap.hint)
+ if(draft?.gap?.detail)add(panel,'small',draft.gap.detail)
+ if(outcome==='switch_topic'&&Array.isArray(draft?.suggestedTopics)&&draft.suggestedTopics.length){
+   const row=add(panel,'div','')
+   row.className='suggestedTopics'
+   for(const item of draft.suggestedTopics){
+     const key=typeof item==='string'?item:item?.topic
+     const label=typeof item==='string'?(c.themes[item]||themes[item]||item):(item?.label||c.themes[item?.topic]||themes[item?.topic]||item?.topic||'')
+     if(!label)continue
+     const btn=add(row,'button',label,()=>onSelectTopic?.(item))
+     if(key)btn.dataset.suggestedTopic=key
+   }
+ }
+ return panel
 }
 const evidenceCategoryLabels={
  primary:{'zh-CN':'原典','zh-Hant':'原典',en:'Primary text'},
@@ -729,11 +795,16 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(isCurrent()&&modal.open){
        const elapsed=((performance.now()-start)/1000).toFixed(1)
        const fallback=draft.trace.find(e=>e.tool==='fallback')
-       const count=draft.rows.length+(t.topic==='digits'?' 段对读':' 个镜头')
-       headline.textContent='导览就绪 · '+count+(draft.quiz?' · 1 道互动题':'')
+       if(isNonShareableOutcome(draft)){
+         const statusLabel=draft.outcome==='switch_topic'?'建议切换主题':draft.outcome==='stopped'?'已安全中止':'仅文字对读'
+         headline.textContent='未能生成三维导览 · '+statusLabel
+       }else{
+         const count=draft.rows.length+(t.topic==='digits'?' 段对读':' 个镜头')
+         headline.textContent='导览就绪 · '+count+(draft.quiz?' · 1 道互动题':'')
+       }
        run.dataset.mode=draft.mode
        summary.textContent=[fallback?.detail,accepted?'模型决策 '+accepted+' 次':'',retries?'重试 '+retries+' 次':'',
-         draft.sources.length?'原文 '+draft.sources.length+' 条':'','制作用时 '+elapsed+' 秒'].filter(Boolean).join(' · ')
+         draft.sources?.length?'原文 '+draft.sources.length+' 条':'','制作用时 '+elapsed+' 秒'].filter(Boolean).join(' · ')
        if(fallback)label.textContent='本机规则 · '+info
        if(draft.mode==='model')sessions.set(draft,{provider:name,decide})
        present(draft)
@@ -743,12 +814,52 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }finally{stop.remove()}
  }
  function present(draft,opts={}){
-   const {rows,quiz,notice,task,relations}=draft
+   const {rows=[],quiz,notice,task,relations=[]}=draft
    const isReceiver=!!opts.received||draft.mode==='received'
    const uiLang=isReceiver?normLang(task.lang):normLang(activeLanguage())
    const c=guideCopy(uiLang)
    if(isReceiver)applyModalChrome(uiLang,true)
+   if(isNonShareableOutcome(draft)){
+     renderOutcomePanel(out,draft,uiLang,item=>{
+       if(typeof item==='string')render(chooseTheme(task,item))
+       else if(item?.prompt)render(parseTask(item.prompt,{...capture(),lang:activeLanguage()}))
+       else if(item?.topic)render(chooseTheme(task,item.topic))
+     })
+     if(rows.length){
+       const list=add(out,'div','')
+       for(const [i,r] of rows.entries()){
+         const card=add(list,'details','')
+         card.dataset.guideShot=i
+         card.open=true
+         add(card,'summary',(i+1)+'　'+r.title)
+         const cit=r.citationData
+         if(cit){
+           const bq=add(card,'blockquote',cit.quote)
+           bq.lang='zh-Hant'
+           const a=add(card,'a',c.source+' · '+localizeCitationLabel(cit,uiLang))
+           a.href=cit.url;a.target='_blank';a.rel='noreferrer'
+           add(card,'p',c.editorialNote+' · '+cit.plain+' · '+cit.relation)
+         }
+       }
+     }
+     return
+   }
    function start(index=0,paused=false){
+     if(!scene()){
+       let noticeEl=out.querySelector('#guideNoWebglNotice')
+       if(!noticeEl){
+         noticeEl=add(out,'p','')
+         noticeEl.id='guideNoWebglNotice'
+         noticeEl.setAttribute('role','status')
+       }
+       noticeEl.textContent=uiLang==='en'
+         ?'3D view is unavailable on this device. You can continue reading the shots, quiz, and offline reader here.'
+         :uiLang==='zh-Hant'
+         ?'目前裝置無法顯示三維畫面，可在此繼續閱讀分鏡、作答互動題或儲存離線讀本。'
+         :'当前设备无法显示三维画面，可在此继续阅读分镜、作答互动题或保存离线读本。'
+       noticeEl.scrollIntoView({block:'nearest'})
+       return
+     }
      modal.close()
      play(rows.map(r=>r.step),task.lang,index,paused,draft)
    }
@@ -1142,15 +1253,44 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        action('整课 · '+whole.task.seconds+' 秒'+suffix,()=>apply(whole))
        if(tailInfo?.options?.length){
          for(const opt of tailInfo.options){
-           if(!opt?.label)continue
-           if(opt.whole)continue
-           action(opt.label,()=>{
-             if(opt.prompt)submitTurn(opt.prompt)
-             else if(opt.seconds){
-               const langText=opt.lang==='en'?'改成英文，':opt.lang==='zh-Hant'?'改成繁体，':opt.lang==='zh-CN'?'改成中文，':''
-               submitTurn(langText+'压缩到'+opt.seconds+'秒')
-             }
-           })
+           const resolved=resolveTailOption(opt,intent)
+           if(!resolved)continue
+           if(resolved.kind==='revise_from'){
+             action(opt.label,async()=>{
+               if(applying||!valid()||signal?.aborted||player.tour!==draft)return
+               say('正在按新起点核对余段…')
+               try{
+                 const nextPreview=await reviseGuide(draft,resolved.edit,resolved.from)
+                 if(!valid()||signal?.aborted||player.tour!==draft)return
+                 reply.replaceChildren()
+                 const box=add(reply,'div','')
+                 box.id='turnEditPreview'
+                 const row=(label,text)=>{
+                   const r=add(box,'div','')
+                   r.className='editScopeRow'
+                   const l=add(r,'span',label)
+                   l.className='editScopeLabel'
+                   r.append(document.createTextNode(' '+text))
+                 }
+                 row('原稿',draft.task.lang+' · '+draft.rows.length+' 镜 · '+draft.task.seconds+' 秒')
+                 row('新起点','第 '+(resolved.from+1)+' 镜起 · '+nextPreview.task.lang+' · '+nextPreview.rows.length+' 镜 · '+nextPreview.task.seconds+' 秒')
+                 add(box,'small','原稿已保留；确认前不会调用外部模型。')
+                 choices.replaceChildren()
+                 action('确认应用 · '+nextPreview.task.seconds+' 秒'+suffix,()=>apply(nextPreview))
+                 action('整课 · '+whole.task.seconds+' 秒'+suffix,()=>apply(whole))
+                 action('保留原稿',back)
+               }catch(e){
+                 if(!valid()||signal?.aborted||player.tour!==draft)return
+                 const nextErr=describeTailError(e)
+                 say('该起点仍不可用：'+nextErr.reason+'（'+nextErr.hint+'）')
+                 choices.replaceChildren()
+                 action('整课 · '+whole.task.seconds+' 秒'+suffix,()=>apply(whole))
+                 action('保留原稿',back)
+               }
+             })
+           }else{
+             action(opt.label,()=>submitTurn(resolved.prompt))
+           }
          }
        }
        action('保留原稿',back)

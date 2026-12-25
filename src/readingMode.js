@@ -354,10 +354,56 @@ export function setupReadingMode(pause,current=()=>null,resume){
  $('reloadAtlas').onclick=()=>location.reload()
  // Leave reading available after a lost context. Three.js recreates GPU resources
  // on restore. The main animation loop then paints the existing camera and layers.
+ function issueLang(){
+   const active=document.querySelector('#guideMaker[open]')?.lang
+     ||(location.hash.startsWith('#guide/')?location.hash.split('/')[4]:'')
+     ||document.documentElement.lang
+   return active==='en'||active==='zh-Hant'?active:'zh-CN'
+ }
+ function ensureGuideTextButton(lang){
+   const footer=issue.querySelector('footer')
+   if(!footer)return
+   let btn=$('readGuideText')
+   if(!btn){
+     btn=document.createElement('button')
+     btn.id='readGuideText'
+     btn.type='button'
+     btn.onclick=()=>issue.close()
+     footer.prepend(btn)
+   }
+   const showGuide=!!document.querySelector('#guideMaker[open]')||location.hash.startsWith('#guide/')
+   btn.hidden=!showGuide
+   btn.textContent=lang==='en'?'Continue in text tour':lang==='zh-Hant'?'繼續瀏覽文字導覽':'继续浏览文字导览'
+ }
  function report(temporary){
   pause()
-  $('issueTitle').textContent=temporary?'三维画面暂时中断':'暂时无法打开三维人体'
-  $('issueBody').textContent=temporary?'已暂停当前演示，等待浏览器恢复。你也可以先阅读文字图谱。':'请检查网络和离线资源，或使用开启了硬件加速、支持 WebGL 2 的浏览器。'
+  const lang=issueLang()
+  issue.lang=lang
+  const copy={
+    'zh-CN':{
+      title:temporary?'三维画面暂时中断':'暂时无法打开三维人体',
+      body:temporary?'已暂停当前演示，等待浏览器恢复。你也可以先阅读文字图谱。':'请检查网络和离线资源，或使用开启了硬件加速、支持 WebGL 2 的浏览器。',
+      offline:'打开文字图谱',
+      reload:'重新加载'
+    },
+    'zh-Hant':{
+      title:temporary?'三維畫面暫時中斷':'暫時無法開啟三維人體',
+      body:temporary?'已暫停目前演示，等待瀏覽器恢復。你也可以先閱讀文字圖譜。':'請檢查網路與離線資源，或使用已開啟硬體加速、支援 WebGL 2 的瀏覽器。',
+      offline:'開啟文字圖譜',
+      reload:'重新載入'
+    },
+    en:{
+      title:temporary?'3D view temporarily interrupted':'Unable to open 3D atlas',
+      body:temporary?'Playback paused while waiting for the browser to recover. You can continue reading the text atlas.':'Check your connection and offline assets, or use a browser with hardware acceleration and WebGL 2 enabled.',
+      offline:'Open text atlas',
+      reload:'Reload'
+    }
+  }[lang]
+  $('issueTitle').textContent=copy.title
+  $('issueBody').textContent=copy.body
+  $('readOffline').textContent=copy.offline
+  $('reloadAtlas').textContent=copy.reload
+  ensureGuideTextButton(lang)
   if(!issue.open)issue.showModal()
  }
  issue.oncancel=e=>e.preventDefault()

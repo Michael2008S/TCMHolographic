@@ -173,13 +173,16 @@ try{
      const sumText=await p.innerText('#guideSummary')
      assert.ok(sumText.includes('Received tour'),'no-webgl: #guideSummary missing Received tour')
      assert.ok(sumText.includes(spec.task.seconds+' s'),'no-webgl: #guideSummary missing duration')
-     // Known app behavior (readingMode.fail() in src/app.js): #displayIssue modal opens over #guideMaker.
-     // Assert the fallback modal appeared, record it, then close it solely to verify the guide UI underneath.
+     // Verify localized #displayIssue fallback modal and exit via the real #readGuideText button.
      const displayIssueOpen=await p.locator('#displayIssue[open]').isVisible()
-     if(displayIssueOpen){
-       assert.ok(await p.locator('#readOffline').isVisible(),'no-webgl: #readOffline fallback button missing')
-       await p.$eval('#displayIssue',el=>el.close())
-     }
+     assert.equal(displayIssueOpen,true,'no-webgl: expected #displayIssue modal to open')
+     assert.equal(await p.innerText('#issueTitle'),'Unable to open 3D atlas')
+     assert.equal(await p.innerText('#readOffline'),'Open text atlas')
+     assert.equal(await p.innerText('#reloadAtlas'),'Reload')
+     assert.equal(await p.innerText('#readGuideText'),'Continue in text tour')
+     await p.locator('#readGuideText').click()
+     assert.equal(await p.locator('#displayIssue[open]').isVisible(),false,'no-webgl: #readGuideText must close #displayIssue')
+     assert.equal(await p.locator('#guideMaker[open]').isVisible(),true,'no-webgl: #guideMaker must remain open underneath')
      // Verify #guideShots contains 4 shots and classical quotes
      await p.tap('#guideShots > summary')
      const shots=p.locator('#guideShots [data-guide-shot]')
@@ -195,7 +198,7 @@ try{
          assert.ok((await quoteEl.innerText()).includes(r.quote),'no-webgl: shot '+(i+1)+' quote mismatch')
        }
      }
-     // Verify #guideQuiz works without WebGL (do not trigger playback/#guidePlay)
+     // Verify #guideQuiz works without WebGL
      await p.tap('#guideQuiz > summary')
      await p.locator('[data-guide-choice="'+wrongChoice+'"]').click()
      assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'wrong')
@@ -206,9 +209,14 @@ try{
      await p.waitForSelector('#guideQr canvas',{state:'visible'})
      assert.equal(await p.locator('#guideExport textarea').inputValue(),hash)
      assert.ok(await p.locator('[data-guide-reader]').isVisible(),'no-webgl: offline reader button missing')
+     // Clicking #guidePlay without WebGL must keep #guideMaker open with inline notice and zero pageerror.
+     await p.locator('#guidePlay').click()
+     assert.equal(await p.locator('#guideMaker[open]').isVisible(),true,'no-webgl: #guideMaker must remain open after #guidePlay')
+     assert.equal(await p.locator('#guideNoWebglNotice').isVisible(),true,'no-webgl: #guideNoWebglNotice must appear')
+     assert.match(await p.innerText('#guideNoWebglNotice'),/3D view is unavailable/)
      assert.equal(pageErrors.length,0,'no-webgl: unexpected pageerror: '+pageErrors.join('; '))
      assertNoExternalOrModelRequests(requests,'no-webgl')
-     summary.noWebgl={shots:spec.rows.length,pageErrors:0,displayIssueOpen}
+     summary.noWebgl={shots:spec.rows.length,pageErrors:0,displayIssueOpen,readGuideTextClosed:true,playKeptOpen:true}
      await context.close()
    }finally{await browser.close()}
  }
