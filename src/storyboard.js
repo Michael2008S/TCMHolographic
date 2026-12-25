@@ -144,6 +144,42 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  let steps=[],i=0,t=0,paused=false,sound=false,credit=null
  let script=[],cue=-1,reading=false,serial=0,lessonLanguage
  const currentLanguage=()=>lessonLanguage||activeLanguage()
+ function barLabels(lang){
+   if(lang==='en')return {
+     prev:'Previous',next:'Next',done:'Done',pause:'Pause',resume:'Resume',stop:'Exit',
+     soundOn:'Mute',soundOff:'Audio',ask:'Ask',save:'Save',saveTitle:'Save scene',
+     saveAria:'Save current shot',titleTip:'Shot script & sources',seekAria:'Shot progress',
+     retry:'Retry',barAria:'3D tour'
+   }
+   if(lang==='zh-Hant')return {
+     prev:'上一步',next:'下一步',done:'完成',pause:'暫停',resume:'繼續',stop:'退出',
+     soundOn:'關講解',soundOff:'聽講解',ask:'插問',save:'儲存',saveTitle:'儲存至我的收藏',
+     saveAria:'儲存當前分鏡',titleTip:'逐鏡講稿與出處',seekAria:'當前鏡頭進度',
+     retry:'重試',barAria:'三維分鏡'
+   }
+   return {
+     prev:'上一步',next:'下一步',done:'完成',pause:'暂停',resume:'继续',stop:'退出',
+     soundOn:'关讲解',soundOff:'听讲解',ask:'插问',save:'保存',saveTitle:'保存到我的收藏',
+     saveAria:'保存当前分镜',titleTip:'逐镜讲稿与出处',seekAria:'当前镜头进度',
+     retry:'重试',barAria:'三维分镜'
+   }
+ }
+ function applyBarLanguage(lang){
+   const t=barLabels(lang)
+   const prev=$('projectPrev'),next=$('projectNext'),pauseBtn=$('projectPause'),stopBtn=$('projectStop')
+   const askBtn=$('turnAsk'),saveBtn=$('saveScene'),titleBtn=$('projectTitle'),retryBtn=document.querySelector('#meshStatus button')
+   if(bar)bar.setAttribute('aria-label',t.barAria)
+   if(prev)prev.textContent=t.prev
+   if(next)next.textContent=steps.length&&i===steps.length-1?t.done:t.next
+   if(pauseBtn)pauseBtn.textContent=paused?t.resume:t.pause
+   if(stopBtn)stopBtn.textContent=t.stop
+   if(soundBtn)soundBtn.textContent=sound?t.soundOn:t.soundOff
+   if(askBtn)askBtn.textContent=t.ask
+   if(saveBtn){saveBtn.textContent=t.save;saveBtn.title=t.saveTitle;saveBtn.setAttribute('aria-label',t.saveAria)}
+   if(titleBtn)titleBtn.title=t.titleTip
+   if(range)range.setAttribute('aria-label',t.seekAria)
+   if(retryBtn)retryBtn.textContent=t.retry
+ }
  function hush(){
    serial++;reading=false;voice.stop()
  }
@@ -166,7 +202,8 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  function stop(){
    if(!steps.length)return
    finishTurn('end');hush()
-   steps=[];bar.hidden=true;credit=null
+   steps=[];bar.hidden=true;credit=null;lessonLanguage=undefined
+   applyBarLanguage(activeLanguage())
    $('creatorCaption').replaceChildren();$('creatorCaption').hidden=true
    document.body.classList.remove('projecting')
    leave()
@@ -177,7 +214,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    paused=value
    if(paused)credit?.clock?.pause()
    else credit?.clock?.resume()
-   $('projectPause').textContent=value?'继续':'暂停'
+   applyBarLanguage(currentLanguage())
    toggle(value)
    if(paused)hush()
    else narrate()
@@ -190,12 +227,20 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(cue!==index){cue=index;narrate()}
  }
  function scriptFor(s){
+   const lang=currentLanguage(),copy=displayShot(s,lang)
    const note=$('creatorCaption')
    note.hidden=!credit
-   note.textContent=credit?(activeLanguage()==='en'?'Author sequence · Pending review · ':activeLanguage()==='zh-Hant'?'作者編排 · 待複核 · ':'作者编排 · 待复核 · ')+credit.author+(credit.notes[i]?'　'+credit.notes[i]:''):''
+   const prefix=lang==='en'?'Author sequence · Pending review · ':lang==='zh-Hant'?'作者編排 · 待複核 · ':'作者编排 · 待复核 · '
+   const author=credit?.tour
+     ?(lang==='en'?(credit.tour.script?'GuanLuo · AI-assisted guide':'GuanLuo · Editorial guide')
+       :lang==='zh-Hant'?(credit.tour.script?'觀絡 · AI 輔助導覽':'觀絡 · 編者導覽')
+       :(credit.tour.script?'观络 · AI 辅助导览':'观络 · 编者导览'))
+     :credit?.author
+   note.textContent=credit?prefix+author+(credit.notes[i]?'　'+credit.notes[i]:''):''
+   note.lang=lang
    if(credit?.bookmark){
      const b=document.createElement('button')
-     b.textContent=credit.returnLabel||(activeLanguage()==='en'?'Mark here and edit':'记下此处并回到创作')
+     b.textContent=credit.returnLabel||(lang==='en'?'Mark here and edit':lang==='zh-Hant'?'記下此處並回到創作':'记下此处并回到创作')
      b.id='markPause'
      b.onclick=()=>{
        const save=credit.bookmark,index=i,progress=t
@@ -203,7 +248,6 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
      }
      note.prepend(b)
    }
-   const lang=currentLanguage(),copy=displayShot(s,lang)
    line.lang=$('projectTitle').lang=$('projectNote').lang=lang
    script=credit?.tour?.rows[i]?.cues||copy.cues
    $('projectTitle').textContent=(i+1)+' / '+steps.length+'　'+copy.title
@@ -213,6 +257,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(!steps.length||cue<0)return
    if(credit?.tour)return
    lessonLanguage=undefined
+   applyBarLanguage(currentLanguage())
    scriptFor(steps[i])
    narrate()
  })
@@ -228,18 +273,18 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    i=Math.max(0,index)
    const s=steps[i]
    bar.dataset.shot=s.kind
+   line.hidden=false;range.hidden=false
    scriptFor(s);cue=-1
    $('projectPrev').disabled=!i
-   $('projectNext').textContent=i===steps.length-1?'完成':'下一步'
+   applyBarLanguage(currentLanguage())
    enter(s)
-   $('projectPause').textContent=paused?'继续':'暂停'
    toggle(paused)
    position(progress)
  }
  function setSound(on){
    sound=!!on
-   soundBtn.textContent=sound?'关讲解':'听讲解'
    soundBtn.setAttribute('aria-pressed',String(sound))
+   applyBarLanguage(currentLanguage())
  }
  $('projectPrev').onclick=()=>jump(i-1)
  $('projectNext').onclick=()=>jump(i+1)

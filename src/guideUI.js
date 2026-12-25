@@ -7,7 +7,328 @@ import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
 import {readingLink} from './readings.js'
 import {activeLanguage} from './studyLanguages.js'
+import {traditionalText} from './chineseScript.js'
 import css from './guideUI.css'
+
+const SUPPORTED_LANGS=['zh-CN','zh-Hant','en']
+const normLang=lang=>SUPPORTED_LANGS.includes(lang)?lang:'zh-CN'
+
+const proofTypes={
+ 现代解剖:{'zh-CN':'现代解剖','zh-Hant':'現代解剖',en:'Modern anatomy'},
+ 模型参照:{'zh-CN':'模型参照','zh-Hant':'模型參照',en:'Model reference'},
+ 传统图示:{'zh-CN':'传统图示','zh-Hant':'傳統圖示',en:'Traditional diagram'},
+ 古籍:{'zh-CN':'古籍','zh-Hant':'古籍',en:'Classical text'},
+ 古籍对读:{'zh-CN':'古籍对读','zh-Hant':'古籍對讀',en:'Classical text'},
+ 原典:{'zh-CN':'原典','zh-Hant':'原典',en:'Primary text'},
+ 知识关系:{'zh-CN':'知识关系','zh-Hant':'知識關係',en:'Knowledge relation'},
+ 图谱关系:{'zh-CN':'图谱关系','zh-Hant':'圖譜關係',en:'Atlas relation'},
+ 传统关系:{'zh-CN':'传统关系','zh-Hant':'傳統關係',en:'Traditional relation'},
+ 传统关联:{'zh-CN':'传统关联','zh-Hant':'傳統關聯',en:'Traditional association'},
+ 估算外形:{'zh-CN':'估算外形','zh-Hant':'估算外形',en:'Estimated shape'},
+ 编号依据:{'zh-CN':'编号依据','zh-Hant':'編號依據',en:'Point numbering'},
+ 创作演示:{'zh-CN':'创作演示','zh-Hant':'創作演示',en:'Editorial visualization'},
+ 演示范围:{'zh-CN':'演示范围','zh-Hant':'演示範圍',en:'Display scope'},
+ 专题资料:{'zh-CN':'专题资料','zh-Hant':'專題資料',en:'Topic reference'},
+ 指骨对照:{'zh-CN':'指骨对照','zh-Hant':'指骨對照',en:'Phalanx reference'},
+ 节律资料:{'zh-CN':'节律资料','zh-Hant':'節律資料',en:'Breathing reference'},
+ 心动周期:{'zh-CN':'心动周期','zh-Hant':'心動週期',en:'Cardiac cycle'},
+ 心脏资料:{'zh-CN':'心脏资料','zh-Hant':'心臟資料',en:'Heart reference'},
+ 局部网格:{'zh-CN':'局部网格','zh-Hant':'局部網格',en:'Adapted mesh'},
+ 改编许可:{'zh-CN':'改编许可','zh-Hant':'改編許可',en:'Adaptation license'},
+ 解剖资料:{'zh-CN':'解剖资料','zh-Hant':'解剖資料',en:'Anatomy reference'}
+}
+export function proofTypeLabel(type,lang='zh-CN'){
+ const l=normLang(lang)
+ if(Object.hasOwn(proofTypes,type))return proofTypes[type][l]
+ if(l==='en')return 'Reference'
+ return l==='zh-Hant'?traditionalText(String(type||'')):String(type||'')
+}
+
+const copies={
+ 'zh-CN':{
+   makerTitle:'制作导览',
+   receiverTitle:'观络 · 互动导览',
+   close:'关闭',
+   taskLabel:'导览任务',
+   taskPlaceholder:'说出展项、受众和讲解时长',
+   create:'制作',
+   providerLabel:'编排方式',
+   localRules:'本机规则',
+   noProvider:'模型未配置或此版本不提供服务 · 本机规则',
+   themes:{wrist:'腕后两线',digits:'两个大指',breath:'膈肌运动',frame:'当前画面'},
+   languages:{'zh-CN':'简体中文','zh-Hant':'繁体中文',en:'英文'},
+   audiences:{visitor:'游客',child:'儿童'},
+   duration:s=>s+' 秒',
+   receivedLabel:'收到导览',
+   previewNote:'仅预览，未保存',
+   localVerified:n=>'本机已完成核验 · '+n+' 步',
+   authorLogExcluded:'原设备的操作日志未传入。',
+   shotsAndSources:n=>'镜头与出处（'+n+'）',
+   startTour:'开始播放',
+   playTour:'播放导览',
+   confirmPlay:'确认画面并播放',
+   pendingReview:'镜头与资料已匹配 · 图示、释义及翻译待专业复核',
+   aiSummary:'AI 编排与逐镜组稿 · 仅使用本镜依据和编者语句 · 待复核',
+   aiFallback:'AI 编排时长与工具 · 动态组稿未通过，使用编者讲稿',
+   aiNarration:'AI 依据式组稿 · 待复核',
+   editorialNarration:'内置讲解',
+   shortEditorial:'精简编者稿',
+   childEditorial:'儿童版编者稿',
+   source:'原文',
+   editorialNote:'编者解释',
+   references:'图示与出处',
+   shotBasis:'本镜依据',
+   reviewPending:'待复核',
+   quizPrefix:'互动问题',
+   quizCorrect:'回答正确。',
+   quizWrong:'再看看原句与图示，核对后可重新作答。',
+   reviewShot:n=>'回看第 '+n+' 镜',
+   viewPassage:n=>'查看第 '+n+' 段',
+   replayTour:'从头重播',
+   shareSummary:'分享与离线读本',
+   exportVerified:(langName,shots,seconds,hasQuiz)=>'已回读 · '+langName+' · '+shots+' 镜 · '+seconds+' 秒'+(hasQuiz?' · 含互动题':''),
+   privacyNote:'仅分享目录镜头、讲稿版本、受众与题目。临时机位、用户提问、答题和私人记录不会传递。',
+   qrNote:'扫码在手机打开 · 无需账号或模型密钥',
+   codeNote:'同版编号 · 在另一台设备的“制作导览”粘贴编号。链接过长时可改用离线读本。',
+   codeAria:'分享导览编号',
+   qrAria:'手机扫码打开互动导览',
+   openBrowser:'在浏览器中打开导览 ↗',
+   copyUrl:'复制公网链接',
+   copyCode:'复制同版编号',
+   saveReader:'保存离线读本',
+   systemShare:'打开系统分享',
+   copied:'已复制',
+   copyManual:'请手动复制选中内容',
+   shareCancelled:'分享已取消',
+   shareUnavailable:'系统分享不可用，请复制编号',
+   exportFailed:'无法完整交付',
+   tourComplete:'导览结束',
+   paused:'已暂停',
+   planned:s=>'计划 '+s+' 秒',
+   continuous:'连续播放',
+   partway:'跳镜或从中途播放',
+   audioRequested:'曾开启讲解',
+   captionsOnly:'字幕模式',
+   activeTime:sec=>'有效播放 '+sec+' 秒，已扣除暂停',
+   saveTrial:'保存本次验收记录',
+   saveTrialTitle:'仅含目录编号、编排模式和计时，不含提问与作答',
+   receiveLog:'本机接收记录',
+   makerLog:'制作记录',
+   steps:n=>n+' 步',
+   invalidCode:'编号无效或目录版本不同。请索取同版编号或离线读本。'
+ },
+ 'zh-Hant':{
+   makerTitle:'製作導覽',
+   receiverTitle:'觀絡 · 互動導覽',
+   close:'關閉',
+   taskLabel:'導覽任務',
+   taskPlaceholder:'說出展項、受眾和講解時長',
+   create:'製作',
+   providerLabel:'編排方式',
+   localRules:'本機規則',
+   noProvider:'模型未設定或此版本不提供服務 · 本機規則',
+   themes:{wrist:'腕後兩線',digits:'兩個大指',breath:'膈肌運動',frame:'當前畫面'},
+   languages:{'zh-CN':'簡體中文','zh-Hant':'繁體中文',en:'英文'},
+   audiences:{visitor:'遊客',child:'兒童'},
+   duration:s=>s+' 秒',
+   receivedLabel:'收到導覽',
+   previewNote:'僅預覽，未儲存',
+   localVerified:n=>'本機已完成核驗 · '+n+' 步',
+   authorLogExcluded:'不含原裝置操作紀錄。',
+   shotsAndSources:n=>'鏡頭與出處（'+n+'）',
+   startTour:'開始播放',
+   playTour:'播放導覽',
+   confirmPlay:'確認畫面並播放',
+   pendingReview:'鏡頭與資料已配對 · 圖示、釋義及翻譯待專業複核',
+   aiSummary:'AI 編排與逐鏡組稿 · 僅使用本鏡依據與編者語句 · 待複核',
+   aiFallback:'AI 編排時長與工具 · 動態組稿未通過，使用編者講稿',
+   aiNarration:'AI 依據式組稿 · 待複核',
+   editorialNarration:'內建講解',
+   shortEditorial:'精簡編者稿',
+   childEditorial:'兒童版編者稿',
+   source:'原文',
+   editorialNote:'編者解釋',
+   references:'圖示與出處',
+   shotBasis:'本鏡依據',
+   reviewPending:'待複核',
+   quizPrefix:'互動問題',
+   quizCorrect:'回答正確。',
+   quizWrong:'再看看原句與圖示，核對後可重新作答。',
+   reviewShot:n=>'回看第 '+n+' 鏡',
+   viewPassage:n=>'檢視第 '+n+' 段',
+   replayTour:'從頭重播',
+   shareSummary:'分享與離線讀本',
+   exportVerified:(langName,shots,seconds,hasQuiz)=>'已回讀 · '+langName+' · '+shots+' 鏡 · '+seconds+' 秒'+(hasQuiz?' · 含互動題':''),
+   privacyNote:'僅分享目錄鏡頭、講稿版本、受眾與題目。臨時機位、使用者提問、答題與私人紀錄不會傳遞。',
+   qrNote:'掃碼在手機開啟 · 無需帳號或模型金鑰',
+   codeNote:'同版編號 · 在另一台裝置的「製作導覽」貼上編號。連結過長時可改用離線讀本。',
+   codeAria:'分享導覽編號',
+   qrAria:'手機掃碼開啟互動導覽',
+   openBrowser:'在瀏覽器中開啟導覽 ↗',
+   copyUrl:'複製公網連結',
+   copyCode:'複製同版編號',
+   saveReader:'儲存離線讀本',
+   systemShare:'開啟系統分享',
+   copied:'已複製',
+   copyManual:'請手動複製選取內容',
+   shareCancelled:'分享已取消',
+   shareUnavailable:'系統分享不可用，請複製編號',
+   exportFailed:'無法完整交付',
+   tourComplete:'導覽結束',
+   paused:'已暫停',
+   planned:s=>'計劃 '+s+' 秒',
+   continuous:'連續播放',
+   partway:'跳鏡或從中途播放',
+   audioRequested:'曾開啟講解',
+   captionsOnly:'字幕模式',
+   activeTime:sec=>'有效播放 '+sec+' 秒，已扣除暫停',
+   saveTrial:'儲存本次驗收紀錄',
+   saveTrialTitle:'僅含目錄編號、編排模式與計時，不含提問與作答',
+   receiveLog:'本機接收紀錄',
+   makerLog:'製作紀錄',
+   steps:n=>n+' 步',
+   invalidCode:'編號無效或目錄版本不同。請索取同版編號或離線讀本。'
+ },
+ en:{
+   makerTitle:'Create tour',
+   receiverTitle:'GuanLuo · Interactive tour',
+   close:'Close',
+   taskLabel:'Tour brief',
+   taskPlaceholder:'Describe topic, audience, and duration',
+   create:'Create',
+   providerLabel:'Planner',
+   localRules:'Local rules',
+   noProvider:'Model unavailable in this build · Local rules',
+   themes:{wrist:'Wrist · Two paths',digits:'Two readings of 大指',breath:'Diaphragm & breathing',frame:'Current view'},
+   languages:{'zh-CN':'Simplified Chinese','zh-Hant':'Traditional Chinese',en:'English'},
+   audiences:{visitor:'Visitor',child:'Child'},
+   duration:s=>s+' s',
+   receivedLabel:'Received tour',
+   previewNote:'Preview only, not saved',
+   localVerified:n=>'Local verification · '+n+' '+(n===1?'step':'steps'),
+   authorLogExcluded:'Author activity log not included.',
+   shotsAndSources:n=>'Shots & sources ('+n+')',
+   startTour:'Start tour',
+   playTour:'Play tour',
+   confirmPlay:'Confirm view and play',
+   pendingReview:'Pending specialist review',
+   aiSummary:'AI-assisted sequence and narration · Based on verified shot sources · Pending review',
+   aiFallback:'AI-assisted pacing · Script fell back to editorial narration',
+   aiNarration:'AI-assisted narration · Pending review',
+   editorialNarration:'Editorial narration',
+   shortEditorial:'Concise editorial narration',
+   childEditorial:'Child-friendly narration',
+   source:'Source',
+   editorialNote:'Editorial note',
+   references:'Visual references',
+   shotBasis:'Shot basis',
+   reviewPending:'Pending review',
+   quizPrefix:'Quick check',
+   quizCorrect:'Correct.',
+   quizWrong:'Not quite — check the passage and scene, then try again.',
+   reviewShot:n=>'Review shot '+n,
+   viewPassage:n=>'View passage '+n,
+   replayTour:'Replay from start',
+   shareSummary:'Share & offline reader',
+   exportVerified:(langName,shots,seconds,hasQuiz)=>'Verified round-trip · '+langName+' · '+shots+' '+(shots===1?'shot':'shots')+' · '+seconds+' s'+(hasQuiz?' · Includes quiz':''),
+   privacyNote:'Only catalog shots, script version, audience, and quiz are shared. Camera tweaks, questions, answers, and personal notes are excluded.',
+   qrNote:'Scan on a phone to open · No account or API key needed',
+   codeNote:'Matching tour code · Paste into Create tour on another device, or use the offline reader if the link is too long.',
+   codeAria:'Shareable tour code',
+   qrAria:'Scan QR code to open interactive tour',
+   openBrowser:'Open tour in browser ↗',
+   copyUrl:'Copy public link',
+   copyCode:'Copy tour code',
+   saveReader:'Save offline reader',
+   systemShare:'System share',
+   copied:'Copied',
+   copyManual:'Select and copy manually',
+   shareCancelled:'Share cancelled',
+   shareUnavailable:'System share unavailable',
+   exportFailed:'Export failed',
+   tourComplete:'Tour complete',
+   paused:'Paused',
+   planned:s=>'Planned '+s+' s',
+   continuous:'Continuous playback',
+   partway:'Partway or skipped',
+   audioRequested:'Audio requested',
+   captionsOnly:'Captions only',
+   activeTime:sec=>'Active playback '+sec+' s (pauses excluded)',
+   saveTrial:'Save trial log',
+   saveTrialTitle:'Contains catalog IDs, mode, and timing only — no questions or answers',
+   receiveLog:'Local verification log',
+   makerLog:'Build log',
+   steps:n=>n+' '+(n===1?'step':'steps'),
+   invalidCode:'Invalid or incompatible tour code. Ask for a matching code or offline reader.'
+ }
+}
+export function guideCopy(lang='zh-CN'){
+ return copies[normLang(lang)]
+}
+
+const edgeRelationsEn={
+ R03:'main path ends at',
+ R04:'branch departs at',
+ R05:'branch reaches'
+}
+function localizeRelation(e,lang){
+ const l=normLang(lang)
+ if(l==='en')return e.id+' · '+e.from+' '+(edgeRelationsEn[e.id]||'→')+' '+e.to+' · '+guideCopy(l).reviewPending
+ const rel=l==='zh-Hant'?traditionalText(e.relation):e.relation
+ const rev=l==='zh-Hant'?traditionalText(e.review==='pending'?'待复核':e.review):e.review
+ return e.id+' · '+e.from+' '+rel+' '+e.to+' · '+rev
+}
+function localizeOrigin(r,lang){
+ const c=guideCopy(lang)
+ if(r.basis)return c.aiNarration
+ if(r.origin==='精简编者稿')return c.shortEditorial
+ if(r.origin==='儿童版编者稿')return c.childEditorial
+ return c.editorialNarration
+}
+function localizeCitationLabel(citation,lang){
+ const l=normLang(lang)
+ if(l==='zh-CN')return citation.ref+' · '+citation.edition+' · '+citation.revision
+ if(l==='zh-Hant')return traditionalText(citation.ref)+' · '+traditionalText(citation.edition)+' · '+citation.revision
+ const chapter=({
+   w0:'Ling Shu · Jingmai (Ch. 10) · Lung channel · char 70',
+   w1:'Ling Shu · Jingmai (Ch. 10) · Lung channel · char 84',
+   t1d0:'Ling Shu · Jingmai (Ch. 10) · Spleen channel · char 8',
+   t1d2:'Ling Shu · Jingmai (Ch. 10) · Lung channel · char 70'
+ })[citation.id]
+ return (chapter||citation.id)+' · '+citation.revision
+}
+function localizeProofLabel(proof,lang){
+ const l=normLang(lang)
+ if(l==='zh-CN')return proof.label
+ if(l==='zh-Hant')return traditionalText(proof.label)
+ const {type,label}=proof
+ if(type==='模型参照')return 'BodyParts3D · Aligned reference model'
+ if(type==='创作演示')return 'Camera, palette, alignment, and motion are authored by GuanLuo for cultural education.'
+ if(type==='估算外形')return 'Lung outline · Derived from bronchial branches; not a measured lung surface or lobe geometry.'
+ if(type==='传统关联')return 'Traditional channel–organ pairing shown alongside the model; anatomical and classical concepts are distinct.'
+ if(type==='图谱关系')return 'R03 main path to thumb · R04 wrist branch · R05 branch to index finger. Lines illustrate sequence.'
+ if(type==='古籍对读'){
+   const pos=label.match(/第\s*(\d+)\s*字/)?.[1]
+   return 'Ling Shu · Jingmai'+(pos?' · char '+pos:'')+' · Excerpt pending collation.'
+ }
+ if(type==='编号依据'){
+   const range=label.match(/(LU\d+\s*至\s*LU\d+)/)?.[1]?.replace('至','to')||label.match(/([A-Z]{2,}\d+)/)?.[1]||''
+   return 'GB/T 12346—2021 · Lung channel'+(range?' · '+range:'')+'. Model positions pending review.'
+ }
+ if(type==='现代解剖'){
+   const fma=label.match(/(FMA\d+)/)?.[1]
+   const count=label.match(/(\d+)\s*个(?:来源)?部件/)?.[1]
+   const subject=label.includes('手骨')?'Hand bones':label.includes('膈肌')?'Diaphragm':'Anatomy'
+   return subject+' · BodyParts3D 4.0'+(fma?' · '+fma:'')+(count?' · '+count+' parts':'')+'. Alignment pending review.'
+ }
+ if(type==='节律资料')return 'NHLBI · Diaphragm and rib cage motion during breathing'
+ if(type==='演示范围')return 'Illustrative breathing amplitude · Alignment pending review'
+ if(type==='心动周期')return 'NCBI Bookshelf · Cardiac cycle'
+ if(type==='心脏资料')return 'NHLBI · How the heart beats'
+ if(type==='指骨对照')return 'Johns Hopkins Medicine · Anatomy of the hand'
+ if(/BodyParts3D/i.test(label))return 'BodyParts3D 4.0 · Alignment pending review'
+ return 'Reference metadata · '+guideCopy(l).reviewPending
+}
 
 const toolNames={
  write_script:'按依据动态组稿',agent_step:'模型决策',search_classics:'检索古籍',query_knowledge:'查询知识关系',find_scene:'匹配三维镜头',
@@ -31,12 +352,22 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  const modal=document.createElement('dialog')
  modal.id='guideMaker'
  modal.setAttribute('aria-labelledby','guideName')
- modal.innerHTML='<header><h2 id="guideName">制作导览</h2><button type="button">关闭</button></header><form><textarea maxlength="780" rows="2" aria-label="导览任务" placeholder="说出展项、受众和讲解时长" required></textarea><button>制作</button></form><nav></nav><section aria-live="polite"></section>'
+ modal.innerHTML='<header><h2 id="guideName">制作导览</h2><button type="button" id="guideClose">关闭</button></header><form><textarea maxlength="780" rows="2" aria-label="导览任务" placeholder="说出展项、受众和讲解时长" required></textarea><button>制作</button></form><nav></nav><section aria-live="polite"></section>'
  document.body.append(modal)
  add(document.head,'style',css)
+ const closeBtn=modal.querySelector('#guideClose')
  const input=modal.querySelector('textarea'),out=modal.querySelector('section')
  const mode=document.createElement('div')
  modal.querySelector('form').before(mode)
+ function applyModalChrome(lang,isReceiver){
+   const l=normLang(lang),c=guideCopy(l)
+   modal.lang=l
+   modal.querySelector('h2').textContent=isReceiver?c.receiverTitle:c.makerTitle
+   closeBtn.textContent=c.close
+   input.setAttribute('aria-label',c.taskLabel)
+   input.placeholder=c.taskPlaceholder
+   modal.querySelector('form button').textContent=c.create
+ }
  function pickProvider(){
    mode.replaceChildren()
    const choices=local()?(document.body.dataset.planners||'').split(',').filter(v=>['ollama','deepseek'].includes(v)):[]
@@ -61,7 +392,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    input.value=text
    input.focus()
  })
- modal.querySelector('header button').onclick=()=>modal.close()
+ closeBtn.onclick=()=>modal.close()
  const pocket=document.getElementById('pocket')
  const entry=add(pocket.querySelector('.dialogHead'),'button','制作导览',()=>{pocket.close();open()})
  entry.id='guideDoor'
@@ -70,7 +401,12 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  // A shared code must never carry consent or a provider callback.
  const sessions=new WeakMap()
  let job,pendingTask
- modal.addEventListener('close',()=>{if(!modal.open)job?.abort()})
+ modal.addEventListener('close',()=>{
+   if(!modal.open){
+     job?.abort()
+     modal.lang=normLang(activeLanguage())
+   }
+ })
  async function render(t){
    job?.abort()
    const current=job=new AbortController()
@@ -165,49 +501,70 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(!current.signal.aborted){log.open=true;headline.textContent='未完成制作';add(out,'p',e.message)}
    }finally{stop.remove()}
  }
- function present(draft){
+ function present(draft,opts={}){
    const {rows,quiz,notice,task,relations}=draft
-   if(notice)add(out,'p',notice)
-   if(draft.script)add(out,'p','AI 编排与逐镜组稿 · 仅使用本镜依据和编者语句 · 待复核')
-   else if(draft.mode==='model')add(out,'p','AI 编排时长与工具 · 动态组稿未通过，使用编者讲稿')
-   add(out,'p','镜头与资料已匹配 · 图示、释义及翻译待专业复核')
-   const list=add(out,'div','')
+   const isReceiver=!!opts.received||draft.mode==='received'
+   const uiLang=isReceiver?normLang(task.lang):normLang(activeLanguage())
+   const c=guideCopy(uiLang)
+   if(isReceiver)applyModalChrome(uiLang,true)
+   function start(index=0,paused=false){
+     modal.close()
+     play(rows.map(r=>r.step),task.lang,index,paused,draft)
+   }
+   if(isReceiver&&!opts.skipSummary){
+     const summaryParts=[c.receivedLabel,c.themes[task.topic]||task.topic,c.languages[task.lang]||task.lang,c.duration(task.seconds)]
+     const head=add(out,'p',summaryParts.join(' · '))
+     head.id='guideSummary'
+     if(draft.trace?.[0]){
+       add(out,'small',c.localVerified(draft.trace.length)+' · '+c.authorLogExcluded)
+     }
+   }
+   if(task.topic!=='digits'&&isReceiver){
+     add(out,'button',notice?c.confirmPlay:c.startTour,()=>start()).id='guidePlay'
+   }
+   if(notice)add(out,'p',uiLang==='zh-CN'?notice:c.reviewPending)
+   if(draft.script)add(out,'p',c.aiSummary)
+   else if(draft.mode==='model')add(out,'p',c.aiFallback)
+   add(out,'p',c.pendingReview)
+   const listHost=isReceiver&&task.topic!=='digits'?add(out,'details',''):out
+   if(listHost!==out){
+     listHost.id='guideShots'
+     add(listHost,'summary',c.shotsAndSources(rows.length))
+   }
+   const list=add(listHost,'div','')
    for(const [i,r] of rows.entries()){
      const card=add(list,'details','')
      card.dataset.guideShot=i
      add(card,'summary',(i+1)+'　'+r.title+' · '+r.seconds+' s')
      card.open=task.topic==='digits'
-     const c=r.citationData
-     if(c){
-       add(card,'blockquote',c.quote)
-       const a=add(card,'a','原文 · '+c.ref+' · '+c.edition+' · '+c.revision)
-       a.href=c.url;a.target='_blank';a.rel='noreferrer'
-       add(card,'p','编者解释 · '+c.plain+' · '+c.relation)
+     const cit=r.citationData
+     if(cit){
+       const bq=add(card,'blockquote',cit.quote)
+       bq.lang='zh-Hant'
+       const a=add(card,'a',c.source+' · '+localizeCitationLabel(cit,uiLang))
+       a.href=cit.url;a.target='_blank';a.rel='noreferrer'
+       add(card,'p',c.editorialNote+' · '+cit.plain+' · '+cit.relation)
      }
-     if(r.step.kind==='fork')for(const e of relations)add(card,'small',e.id+' · '+e.from+' '+e.relation+' '+e.to+' · '+e.review)
+     if(r.step.kind==='fork')for(const e of relations)add(card,'small',localizeRelation(e,uiLang))
      if(r.basis||r.step.kind!=='reading'){
-       const script=add(card,'p',r.origin+' · '+r.cues.map(c=>c[1]).join(task.lang==='en'?' ':''))
+       const script=add(card,'p',localizeOrigin(r,uiLang)+' · '+r.cues.map(cue=>cue[1]).join(task.lang==='en'?' ':''))
        if(r.basis){
          script.dataset.basis=r.basis
-         add(card,'small','本镜依据 · '+r.basis+' · '+(c?.ref||r.proof[0].label))
+         add(card,'small',c.shotBasis+' · '+r.basis+' · '+(cit?localizeCitationLabel(cit,uiLang):localizeProofLabel(r.proof[0],uiLang)))
        }
-       for(const proof of r.proof)add(card,'small',proof.type+' · '+proof.label)
+       for(const proof of r.proof)add(card,'small',proofTypeLabel(proof.type,uiLang)+' · '+localizeProofLabel(proof,uiLang))
      }
    }
-   function start(index=0,paused=false){
-     modal.close()
-     play(rows.map(r=>r.step),task.lang,index,paused,draft)
-   }
-   if(task.topic!=='digits')add(out,'button',notice?'确认画面并播放':'播放导览',()=>start()).id='guidePlay'
+   if(task.topic!=='digits'&&!isReceiver)add(out,'button',notice?c.confirmPlay:c.playTour,()=>start()).id='guidePlay'
    if(quiz){
      const box=add(out,'details','')
      box.id='guideQuiz'
-     add(box,'summary','互动问题 · '+quiz.prompt)
+     add(box,'summary',c.quizPrefix+' · '+quiz.prompt)
      const reply=add(box,'p','')
      quiz.choices.forEach((label,i)=>add(box,'button',label,()=>{
        const index=rows.findIndex(r=>r.uid===quiz.target)
-       reply.textContent=i===quiz.answer?'回答正确':'再看一下依据'
-       add(reply,'button','回看第 '+(index+1)+' 镜',()=>{
+       reply.textContent=i===quiz.answer?c.quizCorrect:c.quizWrong
+       add(reply,'button',task.topic==='digits'?c.viewPassage(index+1):c.reviewShot(index+1),()=>{
          if(task.topic!=='digits')return start(index,true)
          const el=list.children[index];el.open=true;el.scrollIntoView({block:'center'})
        })
@@ -215,59 +572,73 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    const box=add(out,'details','')
    box.id='guideExport'
-   add(box,'summary','分享与离线读本')
+   add(box,'summary',c.shareSummary)
    box.ontoggle=()=>{
      if(!box.open||box.children.length>1)return
-     const start=performance.now()
+     const startMs=performance.now()
      try{
        const {received,code,url}=prepareDelivery(draft)
-       const detail='已回读 · '+received.task.lang+' · '+received.rows.length+' 镜 · '+received.task.seconds+' 秒'+(received.quiz?' · 含互动题':'')
-       draft.trace.push({seq:draft.trace.length+1,tool:'export_guide',state:'ok',detail,ms:Math.round(performance.now()-start)})
-       add(box,'p','export_guide · '+detail)
-       add(box,'small','仅分享目录镜头、讲稿版本、受众与题目。临时机位、用户提问、答题和私人记录不会传递。')
-       add(box,'p',url?'扫码在手机打开 · 无需账号或模型密钥':'同版编号 · 在另一台设备的“制作导览”粘贴编号。链接过长时可改用离线读本。')
+       const traceDetail='已回读 · '+received.task.lang+' · '+received.rows.length+' 镜 · '+received.task.seconds+' 秒'+(received.quiz?' · 含互动题':'')
+       draft.trace.push({seq:draft.trace.length+1,tool:'export_guide',state:'ok',detail:traceDetail,ms:Math.round(performance.now()-startMs)})
+       const displayDetail=c.exportVerified(c.languages[received.task.lang]||received.task.lang,received.rows.length,received.task.seconds,!!received.quiz)
+       add(box,'p',isReceiver?displayDetail:'export_guide · '+traceDetail)
+       add(box,'small',c.privacyNote)
+       add(box,'p',url?c.qrNote:c.codeNote)
        const field=add(box,'textarea','')
        field.readOnly=true;field.value=code;field.rows=3
-       field.setAttribute('aria-label','分享导览编号')
+       field.setAttribute('aria-label',c.codeAria)
        const status=add(box,'small','')
        status.role='status'
-       function copy(label,value){
-         add(box,'button',label,async()=>{
-           try{await navigator.clipboard.writeText(value);status.textContent='已复制'}
-           catch{field.value=value;field.select();status.textContent='请手动复制选中内容'}
+       function copy(label,value,attr){
+         const btn=add(box,'button',label,async()=>{
+           try{await navigator.clipboard.writeText(value);status.textContent=c.copied}
+           catch{field.value=value;field.select();status.textContent=c.copyManual}
          })
+         if(attr)btn.dataset[attr]=''
        }
        if(url){
          const qr=add(box,'figure','')
          qr.id='guideQr'
          box.insertBefore(qr,field)
          const canvas=drawQr(document.createElement('canvas'),url,512)
-         canvas.setAttribute('aria-label','手机扫码打开互动导览')
+         canvas.setAttribute('aria-label',c.qrAria)
          qr.append(canvas)
-         const link=add(qr,'a','在浏览器中打开导览 ↗')
+         const link=add(qr,'a',c.openBrowser)
          link.href=url;link.rel='noopener noreferrer';link.target='_blank'
-         copy('复制公网链接',url)
+         copy(c.copyUrl,url,'guideCopyUrl')
        }
-       copy('复制同版编号',code)
-       add(box,'button','保存离线读本',()=>downloadText('GuanLuo-'+task.lang+'.html',guideReader(code),'text/html'))
-       if(navigator.share)add(box,'button','打开系统分享',async()=>{
-         try{await navigator.share(url?{url}:{text:code})}
-         catch(e){status.textContent=e.name==='AbortError'?'分享已取消':'系统分享不可用，请复制编号'}
-       })
-     }catch(e){add(box,'p','无法完整交付 · '+e.message)}
+       copy(c.copyCode,code,'guideCopyCode')
+       const readerBtn=add(box,'button',c.saveReader,()=>downloadText('GuanLuo-'+task.lang+'.html',guideReader(code),'text/html'))
+       readerBtn.dataset.guideReader=''
+       if(navigator.share){
+         const shareBtn=add(box,'button',c.systemShare,async()=>{
+           try{await navigator.share(url?{url}:{text:code})}
+           catch(e){status.textContent=e.name==='AbortError'?c.shareCancelled:c.shareUnavailable}
+         })
+         shareBtn.dataset.guideShare=''
+       }
+     }catch(e){add(box,'p',c.exportFailed+' · '+e.message)}
    }
  }
  function receive(text){
    job?.abort()
    pendingTask=null
    out.replaceChildren()
+   mode.replaceChildren()
+   modal.dataset.reading='true'
    try{
      const d=importGuide(text)
      pendingTask=d.task
-     add(out,'p','收到导览 · '+d.task.lang+' · '+d.task.seconds+' 秒 · 仅预览，未保存')
-     add(out,'small',d.trace[0].detail+'。原设备的操作日志未传入。')
-     present(d)
-   }catch{add(out,'p','编号无效或目录版本不同。请索取同版编号或离线读本。')}
+     applyModalChrome(d.task.lang,true)
+     present(d,{received:true})
+   }catch{
+     const match=typeof text==='string'&&text.match(/#guide\/[^/]+\/[^/]+\/[^/]+\/(zh-CN|zh-Hant|en)(?:\/|$)/)
+     const uiLang=match?match[1]:normLang(activeLanguage())
+     const c=guideCopy(uiLang)
+     applyModalChrome(uiLang,true)
+     const err=add(out,'p',c.invalidCode)
+     err.setAttribute('role','alert')
+   }
  }
  function submit(){
    const code=input.value.trim()
@@ -282,7 +653,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit()}
  function open(q=''){
    delete modal.dataset.reading
-   modal.querySelector('h2').textContent='制作导览'
+   applyModalChrome(activeLanguage(),false)
    pause()
    pendingTask=null
    pickProvider()
@@ -432,24 +803,35 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    out.replaceChildren()
    input.value=''
    mode.replaceChildren()
-   if(draft.mode==='received')add(mode,'small','同版导览 · 仅展示接收端本机操作。')
-   add(out,'p',(trial?'导览结束':'已暂停')+' · '+draft.task.lang+' · 计划 '+draft.task.seconds+' 秒')
+   const isReceiver=draft.mode==='received'
+   const uiLang=isReceiver?normLang(draft.task.lang):normLang(activeLanguage())
+   const c=guideCopy(uiLang)
+   if(isReceiver){
+     modal.dataset.reading='true'
+     applyModalChrome(uiLang,true)
+   }
+   add(out,'p',(trial?c.tourComplete:c.paused)+' · '+(c.languages[draft.task.lang]||draft.task.lang)+' · '+c.planned(draft.task.seconds))
    if(trial){
-     const timing=(trial.continuous?'连续播放':'跳镜或从中途播放')+' · '+(trial.soundRequested?'曾开启讲解':'字幕模式')+
-       ' · 有效播放 '+(trial.activeMs/1000).toFixed(1)+' 秒，已扣除暂停'
+     const timing=(trial.continuous?c.continuous:c.partway)+' · '+(trial.soundRequested?c.audioRequested:c.captionsOnly)+
+       ' · '+c.activeTime((trial.activeMs/1000).toFixed(1))
      add(out,'small',timing).id='guideTiming'
-     const save=add(out,'button','保存本次验收记录',()=>{
+     const save=add(out,'button',c.saveTrial,()=>{
        const data={mode:draft.mode,lang:draft.task.lang,topic:draft.task.topic,budget:draft.task.seconds,
          ...trial,shots:draft.rows.map(r=>({key:r.key,seconds:r.seconds,source:r.citation})),
          tools:draft.trace.map(({tool,state,ms})=>({tool,state,ms}))}
        downloadText('guanluo-guide-trial.json',JSON.stringify(data,null,2))
      })
-     save.title='仅含目录编号、编排模式和计时，不含提问与作答'
+     save.dataset.guideSaveTrial=''
+     save.title=c.saveTrialTitle
    }
    const log=add(out,'details','')
-   add(log,'summary',(draft.mode==='received'?'本机接收记录':'制作记录')+' · '+draft.trace.length+' 步')
-   for(const event of draft.trace)add(log,'p',toolNames[event.tool]+' · '+event.tool+' · '+event.detail+' · '+event.ms+' ms')
-   present(draft)
+   add(log,'summary',(isReceiver?c.receiveLog:c.makerLog)+' · '+c.steps(draft.trace.length))
+   if(isReceiver){
+     add(log,'p',c.localVerified(draft.trace.length)+' · '+c.authorLogExcluded)
+   }else{
+     for(const event of draft.trace)add(log,'p',toolNames[event.tool]+' · '+event.tool+' · '+event.detail+' · '+event.ms+' ms')
+   }
+   present(draft,{received:isReceiver,skipSummary:true})
    modal.showModal()
    const box=trial&&$('guideQuiz')||$('guideExport')
    box.open=true
@@ -460,11 +842,10 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    if(!modal.hasAttribute('data-reading')&&document.querySelector('dialog[open]'))return
    if(!modal.open)open()
    modal.dataset.reading='true'
-   modal.querySelector('h2').textContent='观络 · 互动导览'
    input.value=''
    receive(location.hash)
    modal.scrollTop=0
-   modal.querySelector('header button').focus({preventScroll:true})
+   closeBtn.focus({preventScroll:true})
  }
  window.addEventListener('hashchange',receiveLink)
  if(document.readyState==='complete')queueMicrotask(receiveLink)
