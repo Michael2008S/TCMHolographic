@@ -1,0 +1,95 @@
+// Pure ESM shared System 2 planner core (zero DOM / zero Node dependencies).
+// Reused by both local server (tools/agentStep.mjs) and static browser BYOK client.
+import { AGENT_TOOLS, validateToolArgs } from './agentSchemas.js'
+import { guard } from './chatKnowledge.js'
+import { simplifiedCommand } from './chineseScript.js'
+
+export const AGENT_NATIVE_SYSTEM_PROMPT =
+  '你是观络（GuanLuo）三维中医文化图谱的受控多步规划器（System 2）。\n' +
+  '只返回一个合法 JSON 对象，严禁 Markdown 代码块或多余文字：\n' +
+  '- 调用一个工具：{"action":"tool","tool":"<工具名>","arguments":{...}}\n' +
+  '- 完成并总结：{"action":"done","reply":"<简短中文科普总结，须含待专业复核提示>"}\n' +
+  '硬性规则：\n' +
+  '1. 仅限文化科普，禁止诊疗、开药、针刺建议。\n' +
+  '2. 严禁虚构未声明的参数字段（additionalProperties: false），也严禁编造中焦（middle）的三维坐标。\n' +
+  '3. L2 工具（delivery.prepare_share、review.propose_note）会触发页面内人工确认；需要时直接发起工具调用即可，不得声称已自动批准。\n' +
+  '4. 不要重复 history 中已经 ok:true 且参数相同的工具调用；目标所需步骤均已执行完毕时，立即返回 {"action":"done","reply":"..."}。\n' +
+  '5. 注意查看 history 中上一步返回的状态或校验错误（invalid），若出错请修正参数后重试。'
+
+export function compactToolCatalog() {
+  return AGENT_TOOLS.map(t => {
+    const props = t.inputSchema?.properties || {}
+    const fields = Object.entries(props)
+      .filter(([k]) => k !== 'expectedStateVersion')
+      .map(([k, v]) => {
+        const meta = v.enum ? v.enum.join('|') : Array.isArray(v.type) ? v.type.join('|') : v.type || 'any'
+        const req = (t.inputSchema.required || []).includes(k) ? '*' : ''
+        return `${k}${req}:${meta}`
+      })
+      .join(', ')
+    return { name: t.name, risk: t.risk, desc: t.description, args: fields }
+  })
+}
+
+export function buildAgentNativePrompt(ctx) {
+  if (!ctx || typeof ctx !== 'object' || Array.isArray(ctx)) throw Error('context')
+  const goal = typeof ctx.goal === 'string' ? ctx.goal.trim() : ''
+  if (!goal || goal.length > 160) throw Error('context')
+  if (!Number.isInteger(ctx.step) || ctx.step < 0 || ctx.step > 7) throw Error('context')
+  if (!ctx.state || typeof ctx.state !== 'object' || Array.isArray(ctx.state)) throw Error('context')
+  const history = Array.isArray(ctx.history) ? ctx.history.slice(-8) : []
+
+  // Defense-in-depth safety guard (0 model calls).
+  const blocked = guard(goal) || guard(simplifiedCommand(goal))
+  if (blocked) return { blocked }
+
+  const tools = compactToolCatalog()
+  const format = {
+    type: 'object',
+    properties: {
+      action: { type: 'string', enum: ['tool', 'done'] },
+      tool: { type: 'string', enum: tools.map(t => t.name) },
+      arguments: { type: 'object' },
+      reply: { type: 'string' }
+    },
+    required: ['action'],
+    additionalProperties: false
+  }
+  const messages = [
+    { role: 'system', content: AGENT_NATIVE_SYSTEM_PROMPT },
+    { role: 'user', content: JSON.stringify({ goal, step: ctx.step, state: ctx.state, history, tools }) }
+  ]
+  return { tools, format, messages }
+}
+
+function stripJsonFence(text) {
+  const trimmed = text.trim()
+  const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed)
+  return match ? match[1].trim() : trimmed
+}
+
+export function parseAgentNativeModelOutput(rawOrObj) {
+  let data = rawOrObj
+  if (typeof rawOrObj === 'string') {
+    const cleaned = stripJsonFence(rawOrObj)
+    try {
+      data = JSON.parse(cleaned)
+    } catch {
+      return { invalid: 'format' }
+    }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return { invalid: 'format' }
+  if (data.action === 'done') {
+    if (typeof data.reply !== 'string' || !data.reply.trim()) return { invalid: 'format' }
+    const reply = data.reply.trim().slice(0, 300)
+    if (guard(reply) || guard(simplifiedCommand(reply))) return { invalid: 'safety' }
+    return { done: true, reply }
+  }
+  if (data.action === 'tool' && typeof data.tool === 'string') {
+    const args = data.arguments && typeof data.arguments === 'object' && !Array.isArray(data.arguments) ? data.arguments : {}
+    const validated = validateToolArgs(data.tool, args)
+    if (!validated.ok) return { invalid: 'tool', reason: validated.errors.join('；') }
+    return { tool: data.tool, arguments: validated.args }
+  }
+  return { invalid: 'format' }
+}

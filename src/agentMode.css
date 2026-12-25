@@ -54,6 +54,20 @@ body.agentFirst #agentFirstRoot{display:block}
 .agentAuditActions button{padding:5px 10px;border-radius:8px;border:1px solid #48857d;background:#143a3c;color:#e0f7f0;font-size:12px;cursor:pointer}
 .agentAuditActions button:hover{background:#1d5053}
 .agentAuditPreview{margin:6px 0 0;padding:8px;border-radius:8px;background:#061318;color:#c9e5e0;font:11px/1.45 ui-monospace,monospace;max-height:140px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.agentByokForm{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.agentByokNote{display:block;font-size:11.5px;line-height:1.45;color:#ffdca3;padding:6px 8px;border-radius:8px;background:#2f2616;border-left:3px solid #d9ab59}
+.agentByokField{display:grid;gap:4px;font-size:11.5px;color:#bde6dc}
+.agentByokField input{width:100%;min-width:0;padding:7px 9px;border-radius:9px;border:1px solid #487978;background:#08191e;color:#f2fbf9;font:inherit;font-size:12.5px}
+.agentByokField input:focus-visible{outline:2px solid #82e3cc;outline-offset:1px}
+.agentByokActions{display:flex;flex-wrap:wrap;gap:6px}
+.agentByokActions button{padding:5px 10px;border-radius:8px;border:1px solid #48857d;background:#143a3c;color:#e0f7f0;font-size:12px;cursor:pointer}
+.agentByokActions button:hover{background:#1d5053}
+.agentByokActions button:disabled{opacity:.5;cursor:default}
+.agentByokActions #agentByokSave{background:#2a816f;border-color:#5bc0ab;color:#fff}
+#agentByokResult{font-size:12px;line-height:1.4;color:#bfe5dd;min-height:1.2em;overflow-wrap:anywhere}
+#agentByokResult[data-tone=ok]{color:#8df0cc}
+#agentByokResult[data-tone=error]{color:#ffc4c8}
+#agentByokBtn[data-active=true]{border-color:#5ac4ad;background:#194342;color:#d6fff2}
 
 #agentDock{pointer-events:auto;padding:10px 12px;border-radius:18px;background:rgba(10,26,32,.93);border:1px solid #3c7072;box-shadow:0 10px 30px rgba(0,0,0,.42);backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:7px}
 #agentNoWebglBanner{padding:6px 10px;border-radius:9px;background:#3a2817;border-left:3px solid #f0b26c;color:#ffe2be;font-size:12px}

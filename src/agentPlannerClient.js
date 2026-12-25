@@ -1,14 +1,20 @@
-// Browser client connecting System 2 agentRouter to the local /agent/step
-// endpoint (mode: 'agent_native'). Returns null on public static builds.
+// Browser client connecting System 2 agentRouter to local /agent/step
+// (mode: 'agent_native') or session-scoped pure-static BYOK CORS endpoints.
 import { local } from './models.js'
+import { hasByokConfig, runByokAgentStep } from './agentByokClient.js'
 
 export function availableLiveProviders() {
-  if (typeof document === 'undefined' || !local()) return []
-  const allowed = new Set(['ollama', 'deepseek'])
-  return (document.body.dataset.planners || '')
-    .split(',')
-    .map(s => s.trim())
-    .filter((s, i, arr) => allowed.has(s) && arr.indexOf(s) === i)
+  if (typeof document === 'undefined') return []
+  const list = []
+  if (local()) {
+    const allowed = new Set(['ollama', 'deepseek'])
+    for (const raw of (document.body.dataset.planners || '').split(',')) {
+      const s = raw.trim()
+      if (allowed.has(s) && !list.includes(s)) list.push(s)
+    }
+  }
+  if (hasByokConfig() && !list.includes('byok')) list.push('byok')
+  return list
 }
 
 export function availableLiveProvider(preferred = null) {
@@ -17,6 +23,7 @@ export function availableLiveProvider(preferred = null) {
   if (preferred && list.includes(preferred)) return preferred
   if (list.includes('deepseek')) return 'deepseek'
   if (list.includes('ollama')) return 'ollama'
+  if (list.includes('byok')) return 'byok'
   return null
 }
 
@@ -76,10 +83,18 @@ function compactHistory(history) {
 }
 
 export function createLivePlanner() {
-  if (!local()) return null
   return async function livePlanner({ input, step, state, history, provider }, signal) {
     const chosen = availableLiveProvider(provider)
-    if (!chosen) throw new Error('当前本机服务未配置可用的规划模型（DeepSeek 或 Ollama）。')
+    if (!chosen) throw new Error('当前未配置可用的规划模型（本机 DeepSeek / Ollama 或自定义 BYOK）。')
+    if (chosen === 'byok') {
+      return runByokAgentStep({
+        input,
+        step,
+        state: compactState(state),
+        history: compactHistory(history),
+        signal
+      })
+    }
     const payload = {
       mode: 'agent_native',
       provider: chosen,

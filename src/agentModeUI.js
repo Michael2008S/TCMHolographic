@@ -6,6 +6,7 @@ import { availableLiveProviders } from './agentPlannerClient.js'
 import { activeLanguage } from './studyLanguages.js'
 import { agentCopy, localizeTraceBadge } from './agentLocale.js'
 import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agentAudit.js'
+import { isGuideReceiverPage, loadByokConfig, saveByokConfig, clearByokConfig, testByokConnection } from './agentByokClient.js'
 
 const UI_MODE_KEY = 'guanluo.uiMode.v1'
 
@@ -96,7 +97,11 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const drawerHead = el('div', { className: 'agentDrawerHead' })
   const drawerTitle = el('strong', {}, c0.drawerTitle)
   const drawerClose = el('button', { type: 'button', className: 'agentDrawerClose' }, c0.drawerClose)
-  drawerClose.onclick = () => { drawer.hidden = true }
+  drawerClose.onclick = () => {
+    const keyField = drawerBody.querySelector('#agentByokKey')
+    if (keyField) keyField.value = ''
+    drawer.hidden = true
+  }
   drawerHead.append(drawerTitle, drawerClose)
   const drawerBody = el('div', { id: 'agentEvidenceBody' })
   drawer.append(drawerHead, drawerBody)
@@ -131,10 +136,15 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const s2ConsentText = el('span', {}, c0.consentLabel)
   s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
   const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': c0.providerAria, hidden: '' })
+  const byokBtn = el('button', {
+    id: 'agentByokBtn',
+    type: 'button',
+    ...(isGuideReceiverPage() ? { hidden: '' } : {})
+  }, c0.byokBtn)
   const auditBtn = el('button', { id: 'agentExportAuditBtn', type: 'button' }, c0.exportAudit)
   const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, c0.undo)
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
-  dockActions.append(s2ConsentLabel, s2ProviderSelect, auditBtn, undoBtn, takeoverBtn)
+  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, auditBtn, undoBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
@@ -166,12 +176,36 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     for (const opt of s2ProviderSelect.options) {
       opt.textContent = c.providerLabels[opt.value] || opt.value
     }
+    const byokCfg = loadByokConfig()
+    byokBtn.textContent = byokCfg ? c.byokBtnActive : c.byokBtn
     auditBtn.textContent = c.exportAudit
     undoBtn.textContent = c.undo
     drawerClose.textContent = c.drawerClose
     root.setAttribute('aria-label', c.brandTitle)
     if (noWebglEnterBtn) noWebglEnterBtn.textContent = c.noWebglEnter
     if (!statusCustomized) statusLine.textContent = c.defaultStatus
+    const byokForm = drawerBody.querySelector('.agentByokForm')
+    if (byokForm && !drawer.hidden) {
+      drawerTitle.textContent = c.byokHeading
+      const note = byokForm.querySelector('.agentByokNote')
+      if (note) note.textContent = c.byokPrivacyNote
+      const labels = byokForm.querySelectorAll('.agentByokField > span')
+      if (labels[0]) labels[0].textContent = c.byokBaseUrlLabel
+      if (labels[1]) labels[1].textContent = c.byokModelLabel
+      if (labels[2]) labels[2].textContent = c.byokKeyLabel
+      const baseInput = byokForm.querySelector('#agentByokBaseUrl')
+      if (baseInput) baseInput.placeholder = c.byokBaseUrlPlaceholder
+      const modelInput = byokForm.querySelector('#agentByokModel')
+      if (modelInput) modelInput.placeholder = c.byokModelPlaceholder
+      const keyInput = byokForm.querySelector('#agentByokKey')
+      if (keyInput) keyInput.placeholder = byokCfg?.apiKey ? c.byokKeySavedPlaceholder : c.byokKeyPlaceholder
+      const testBtn = byokForm.querySelector('#agentByokTest')
+      if (testBtn) testBtn.textContent = c.byokTest
+      const saveBtn = byokForm.querySelector('#agentByokSave')
+      if (saveBtn) saveBtn.textContent = c.byokSave
+      const clearBtn = byokForm.querySelector('#agentByokClear')
+      if (clearBtn) clearBtn.textContent = c.byokClear
+    }
   }
 
   function setStatus(text, tone = 'info') {
@@ -234,6 +268,125 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     drawerBody.append(summary, preview)
     drawer.hidden = false
     setStatus(c.auditExported, 'info')
+  }
+
+  function openByokDrawer() {
+    if (isGuideReceiverPage()) return
+    const c = curCopy()
+    const saved = loadByokConfig()
+    drawerTitle.textContent = c.byokHeading
+    drawerBody.replaceChildren()
+
+    const formBox = el('div', { className: 'agentByokForm' })
+    formBox.append(el('small', { className: 'agentByokNote' }, c.byokPrivacyNote))
+
+    const baseWrap = el('label', { className: 'agentByokField' })
+    baseWrap.append(el('span', {}, c.byokBaseUrlLabel))
+    const baseInput = el('input', {
+      id: 'agentByokBaseUrl',
+      type: 'url',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      maxlength: '300',
+      placeholder: c.byokBaseUrlPlaceholder
+    })
+    baseInput.value = saved?.baseUrl || ''
+    baseWrap.append(baseInput)
+
+    const modelWrap = el('label', { className: 'agentByokField' })
+    modelWrap.append(el('span', {}, c.byokModelLabel))
+    const modelInput = el('input', {
+      id: 'agentByokModel',
+      type: 'text',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      maxlength: '120',
+      placeholder: c.byokModelPlaceholder
+    })
+    modelInput.value = saved?.model || ''
+    modelWrap.append(modelInput)
+
+    const keyWrap = el('label', { className: 'agentByokField' })
+    keyWrap.append(el('span', {}, c.byokKeyLabel))
+    const keyInput = el('input', {
+      id: 'agentByokKey',
+      type: 'password',
+      autocomplete: 'new-password',
+      spellcheck: 'false',
+      autocorrect: 'off',
+      autocapitalize: 'off',
+      maxlength: '512',
+      placeholder: saved?.apiKey ? c.byokKeySavedPlaceholder : c.byokKeyPlaceholder
+    })
+    keyWrap.append(keyInput)
+
+    const result = el('output', { id: 'agentByokResult', role: 'status', 'aria-live': 'polite' })
+    const setResult = (text, tone = 'info') => {
+      result.textContent = text
+      result.dataset.tone = tone
+    }
+
+    const actions = el('div', { className: 'agentByokActions' })
+    const testBtn = el('button', { id: 'agentByokTest', type: 'button' }, c.byokTest)
+    const saveBtn = el('button', { id: 'agentByokSave', type: 'button' }, c.byokSave)
+    const clearBtn = el('button', { id: 'agentByokClear', type: 'button' }, c.byokClear)
+    clearBtn.hidden = !saved
+    actions.append(testBtn, saveBtn, clearBtn)
+
+    const readPayload = () => {
+      const current = loadByokConfig()
+      return {
+        baseUrl: baseInput.value.trim(),
+        model: modelInput.value.trim(),
+        apiKey: keyInput.value.trim() || current?.apiKey || ''
+      }
+    }
+
+    testBtn.onclick = async () => {
+      const copy = curCopy()
+      const payload = readPayload()
+      testBtn.disabled = true
+      saveBtn.disabled = true
+      setResult(copy.byokTesting, 'info')
+      try {
+        const res = await testByokConnection(payload)
+        if (res.ok) setResult(copy.byokTestOk(res.model, res.ms), 'ok')
+        else setResult(res.message || copy.errorFallback, 'error')
+      } finally {
+        testBtn.disabled = false
+        saveBtn.disabled = false
+      }
+    }
+
+    saveBtn.onclick = () => {
+      const copy = curCopy()
+      try {
+        const stored = saveByokConfig(readPayload())
+        keyInput.value = ''
+        keyInput.placeholder = stored.apiKey ? copy.byokKeySavedPlaceholder : copy.byokKeyPlaceholder
+        clearBtn.hidden = false
+        setResult(copy.byokSaved, 'ok')
+        renderState()
+      } catch (err) {
+        setResult(err?.message || copy.errorFallback, 'error')
+      }
+    }
+
+    clearBtn.onclick = () => {
+      const copy = curCopy()
+      clearByokConfig()
+      baseInput.value = ''
+      modelInput.value = ''
+      keyInput.value = ''
+      keyInput.placeholder = copy.byokKeyPlaceholder
+      clearBtn.hidden = true
+      setResult(copy.byokCleared, 'info')
+      renderState()
+    }
+
+    formBox.append(baseWrap, modelWrap, keyWrap, actions, result)
+    drawerBody.append(formBox)
+    drawer.hidden = false
   }
 
   function maybeShowEvidenceFromResults(results) {
@@ -322,7 +475,13 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const c = curCopy()
     const state = bus.getWorldState({ includeVisibleParts: false })
     noWebglBanner.hidden = state.viewport.webglAvailable !== false
-    const providers = availableLiveProviders()
+    const receiver = isGuideReceiverPage()
+    const byokCfg = receiver ? null : loadByokConfig()
+    byokBtn.hidden = receiver
+    byokBtn.textContent = byokCfg ? c.byokBtnActive : c.byokBtn
+    byokBtn.dataset.active = String(Boolean(byokCfg))
+
+    const providers = receiver ? [] : availableLiveProviders()
     const hasLivePlanner = providers.length > 0
     s2ConsentLabel.hidden = !hasLivePlanner
     s2ProviderSelect.hidden = !hasLivePlanner
@@ -340,6 +499,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         }
         if (providers.includes(prev)) s2ProviderSelect.value = prev
         else if (providers.includes('deepseek')) s2ProviderSelect.value = 'deepseek'
+        else if (providers.includes('ollama')) s2ProviderSelect.value = 'ollama'
+        else s2ProviderSelect.value = providers[0]
       }
     }
     undoBtn.disabled = state.undoDepth <= 0
@@ -417,6 +578,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   toggleBtn.onclick = () => setMode(!document.body.classList.contains('agentFirst'))
   exitBtn.onclick = () => setMode(false)
+  byokBtn.onclick = () => openByokDrawer()
   auditBtn.onclick = () => showAuditExport()
 
   form.onsubmit = e => {
@@ -448,6 +610,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   bus.subscribe(() => renderState())
+  document.addEventListener('guanluo:byok', () => renderState())
+  window.addEventListener('hashchange', () => renderState())
   document.addEventListener('guanluo:language', () => {
     applyLocale()
     renderState()
