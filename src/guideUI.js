@@ -941,7 +941,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    if(!Array.isArray(list)||!list.length)return null
    let chosen=null
    for(const entry of list){
-     const at=Array.isArray(entry)?entry[0]:entry?.at
+     const at=Array.isArray(entry)?entry[0]:(entry?.t??entry?.at)
      const ev=Array.isArray(entry)?entry[1]:entry
      if(typeof at==='number'?at<=t:true)chosen=ev
    }

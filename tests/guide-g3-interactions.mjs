@@ -15,6 +15,14 @@ try{
      await tap('#turnForm button:last-child')
    }
    const shortcut=name=>p.locator('#turnExamples').getByRole('button',{name,exact:true}).click()
+   const openMaker=async()=>{
+     if(await p.locator('[data-make-guide]').isVisible())return tap('[data-make-guide]')
+     const pocketTrigger=await p.locator('#openPocket').isVisible()?'#openPocket':'#startAsk'
+     await tap(pocketTrigger)
+     await p.waitForSelector('#pocket[open]')
+     await tap('#guideDoor')
+     await p.waitForSelector('#guideMaker[open]')
+   }
    const requestGuide=async q=>{
      await p.fill('#guideMaker textarea',q)
      await tap('#guideMaker form button')
@@ -47,7 +55,13 @@ try{
    for(const name of expectedShortcuts){
      assert.equal(await p.locator('#turnExamples').getByRole('button',{name,exact:true}).count(),1,'missing shortcut: '+name)
    }
-   await shortcut('这段话出自哪里？')
+   await shortcut('放大手腕')
+   await p.waitForFunction(()=>document.querySelector('#turnReply').textContent.includes('临时查看'))
+   await shortcut('换到左手，从背面看')
+   await p.waitForFunction(()=>document.querySelector('#turnReply').textContent.includes('左手 · 背面'))
+   assert.equal(await p.inputValue('#projectSeek'),'610')
+   assert.match(await p.innerText('#projectTitle'),/左侧/)
+   await submitTurn('这段话出自哪里？')
    assert.match(await p.textContent('#turnReply'),/從腕後直出次指內廉/)
    assert.match(await p.textContent('#turnReply'),/核对原文/)
    assert.equal(await p.locator('#turnEvidence').evaluate(el=>el.hidden),false,'#turnEvidence should be unhidden')
@@ -56,13 +70,6 @@ try{
    assert.match(evText,/從腕後直出次指內廉/)
    assert.match(evText,/BodyParts3D|现代解剖|模型参照/)
    assert.match(evText,/待专业复核/)
-
-   await shortcut('放大手腕')
-   await p.waitForFunction(()=>document.querySelector('#turnReply').textContent.includes('临时查看'))
-   await shortcut('换到左手，从背面看')
-   await p.waitForFunction(()=>document.querySelector('#turnReply').textContent.includes('左手 · 背面'))
-   assert.equal(await p.inputValue('#projectSeek'),'610')
-   assert.match(await p.innerText('#projectTitle'),/左侧/)
    await submitTurn('撤销')
    assert.equal(await p.inputValue('#projectSeek'),'610')
    assert.equal(await p.getAttribute('#projectLine','lang'),'zh-CN')
@@ -70,7 +77,7 @@ try{
 
    // (3) Tail error surfacing & scope preview on 6-shot child breath tour
    await tap('#projectStop')
-   await tap('[data-make-guide]')
+   await openMaker()
    await requestGuide('给小学生制作一段通俗的呼吸过程讲解。')
    await p.waitForSelector('#guidePlay')
    assert.equal(await p.locator('[data-guide-shot]').count(),6)
@@ -89,12 +96,12 @@ try{
 
    // (4) Cancellation / stale-response race guard (A09)
    await tap('#projectStop')
-   await tap('[data-make-guide]')
+   await openMaker()
    await requestGuide('用60秒讲解右腕后两线')
    await tap('#guideClose')
    await wait(300)
    assert.equal(await p.locator('#guideMaker').evaluate(el=>el.open),false,'#guideMaker reopened after close')
-   await tap('[data-make-guide]')
+   await openMaker()
    await requestGuide('用60秒讲解右腕后两线')
    await p.locator('#guideMaker nav button',{hasText:'两个大指'}).click()
    await requestGuide('帮我比较古籍中的手大指和足大指。')
