@@ -55,6 +55,30 @@ test('公共文件和未知文件只补增量检查，须明确选 full 才能�
  assert.equal(plan('full').mode,'full')
  assert.equal(plan('quick').keys.length,0)
 })
+test('导览模块、工具、夹具与验收脚本增量映射完整且隔离付费公网脚本',()=>{
+ const guidePaths=[
+   'src/guideDecision.js','src/guideScript.js','src/shortLesson.js','src/interlude.js',
+   'tools/agentStep.mjs','tools/guide-page.mjs','tools/guide-release-check.mjs',
+   'tests/fixtures/guide-v1/expected.json',
+   'tests/guideQr.mjs','tests/guide-public.mjs','tests/guide-i18n-receiver.mjs',
+   'tests/guide-g3-interactions.mjs','tests/guide-resilience.mjs','tests/guide-flash-real.mjs'
+ ]
+ const allKeys=Object.entries(groups).flatMap(([g,ns])=>ns.map(n=>g+'/'+n))
+ assert(!allKeys.some(k=>k.endsWith('/guide-flash-real')||k.endsWith('/guide-public')||k.endsWith('/guide-resilience')))
+ for(const path of guidePaths){
+   const check=plan('changed',[path])
+   assert.equal(check.mode,'changed',path)
+   assert.deepEqual(check.unmapped,[],path)
+   assert(check.keys.length&&select(check.keys).size<select().size,path)
+   assert.equal(check.bundle,false,path)
+   assert.equal(check.upgrade,false,path)
+   assert.equal(check.sample,false,path)
+ }
+ assert.deepEqual(plan('changed',['src/shortLesson.js']).keys,['roadmap/creator'])
+ assert.deepEqual(plan('changed',['src/interlude.js']).keys,['core/welcome','core/sceneContext','roadmap/roadmapAI','roadmap/creator'])
+ assert.deepEqual(plan('changed',['tools/guide-page.mjs']).keys,['site/pwa','site/site','site/mobile-site'])
+ assert.deepEqual(plan('changed',['tools/guide-release-check.mjs']).keys,['site/pwa','site/site','site/mobile-site'])
+})
 import {retryPlan} from './test-plan.mjs'
 test('复测拒绝过期成功、错误分组及不完整失败定位',()=>{
  const r={success:false,jobs:[{name:'preview',status:1}],results:[{group:'body',failed:['day']}]}
