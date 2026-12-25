@@ -147,7 +147,7 @@ export function formatTimingSummary(trial,lang='zh-CN'){
 
  const labels={
    en:{
-     cont:continuous?'Continuous playback':'Partway entry or seek',
+     cont:continuous?'Continuous playback':'Partway or skipped',
      status:{
        captions_only:'Captions only',
        no_voice_fallback:'No local voice · Captions fallback',

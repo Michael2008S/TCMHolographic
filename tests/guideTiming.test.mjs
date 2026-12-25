@@ -181,7 +181,7 @@ test('formatTimingSummary preserves exact captions_only wording and localizes al
    '連續播放 · 字幕模式 · 有效播放 30.0 秒，已扣除暫停'
  )
 
- assert.match(formatTimingSummary({...base,continuous:false,audioStatus:'captions_only'},'en'),/^Partway entry or seek · Captions only/)
+ assert.match(formatTimingSummary({...base,continuous:false,audioStatus:'captions_only'},'en'),/^Partway or skipped · Captions only/)
  assert.match(formatTimingSummary({...base,continuous:false,audioStatus:'captions_only'},'zh-CN'),/^中途进入或跳转 · 字幕模式/)
  assert.match(formatTimingSummary({...base,continuous:false,audioStatus:'captions_only'},'zh-Hant'),/^中途進入或跳轉 · 字幕模式/)
 

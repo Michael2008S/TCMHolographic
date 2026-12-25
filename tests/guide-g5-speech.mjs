@@ -263,7 +263,7 @@ try{
      for(let i=0;i<spec.rows.length;i++)await tap('#projectNext')
      await p.waitForSelector('#guideMaker[open] #guideTiming',{timeout:15000})
      const timing=await p.innerText('#guideTiming')
-     assert.match(timing,/Partway entry or seek/)
+     assert.match(timing,/Partway or skipped/)
      assert.match(timing,/Paused [\d.]+ s/)
      const trial=await readTrialDownload(p)
      assert.equal(trial.continuous,false)
