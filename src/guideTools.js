@@ -9,6 +9,7 @@ import {displayShot} from './storyboard.js'
 import {textStory} from './cultureTalk.js'
 import {ensureShotIds} from './lessonResume.js'
 import {traditionalText} from './chineseScript.js'
+import {buildCueEvidence} from './guideScript.js'
 
 export const evidenceIds={wrist:['w0','w1'],digits:['t1d0','t1d2']}
 export const searchClassics=t=>sourceEdition(t.lang).filter(s=>evidenceIds[t.topic]?.includes(s.id))
@@ -48,15 +49,16 @@ const wristShort={
  'point:LU11':['这里的“大指”是拇指，主线通到指端。','Here, “da zhi” means the thumb. The main path reaches its tip.'],
  'fork:LU.hands':['虚线从腕后分出，走向食指。两条线是对原文的示意。','From the wrist, the dashed branch leads to the index finger. These lines illustrate the text.']
 }
-export function generateNarration(t,rows,sources){
+export function generateNarration(t,rows,sources,relations=(t.topic==='wrist'?queryKnowledge():[])){
  return rows.map(r=>{
    const copy=displayShot(r.step,t.lang)
    const citation=r.citation&&sources.some(s=>s.id===r.citation)?citationFor(r,t.lang):null
    const child=t.audience==='child'&&t.topic==='breath'&&kids[r.key]
    const short=t.topic==='wrist'&&t.seconds<=40&&wristShort[r.key.slice(0,-2)]
    const cues=short?[[0,say(t,short)]]:child?[[0,say(t,child)]]:r.step.kind==='reading'?[[0,citation?.plain]]:copy.cues
-   return {...r,title:copy.title,citationData:citation,proof:r.step.kind==='reading'?[]:shotEvidence(r.step),
+   const next={...r,title:copy.title,citationData:citation,proof:r.step.kind==='reading'?[]:shotEvidence(r.step),
      cues,origin:short?'精简编者稿':child?'儿童版编者稿':'内置讲解',warning:copy.note}
+   return {...next,cueEvidence:buildCueEvidence(t,next,sources,relations)}
  })
 }
 export function createQuiz(t,rows,focus){

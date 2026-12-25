@@ -164,10 +164,10 @@ export function inspectGuide(draft){
  let expectedRows=null
  if(shotOk.every(Boolean)&&rows.every(r=>Number.isInteger(r.seconds)&&r.seconds>=4&&r.seconds<=20)){
    try{
-     const baseRows=generateNarration(task,rows,trustedSources)
+     const baseRows=generateNarration(task,rows,trustedSources,trustedRelations)
      if(script){
        try{
-         expectedRows=composeScript({task,rows:baseRows},script)
+         expectedRows=composeScript({task,rows:baseRows,sources:trustedSources,relations:trustedRelations},script)
        }catch{
          add('TAMPERED_SCRIPT',null,'动态讲稿与镜头依据不匹配')
        }
@@ -191,6 +191,7 @@ export function inspectGuide(draft){
        fail('TAMPERED_SCRIPT','动态讲稿与镜头依据不匹配')
      if(!same(r.proof,exp.proof))fail('TAMPERED_PROOF','图示来源与规范不符')
      if(!same(r.citationData??null,exp.citationData??null))fail('TAMPERED_CITATION','引文与镜头不符')
+     if(!same(r.cueEvidence,exp.cueEvidence))fail('TAMPERED_CUE_EVIDENCE','逐句依据与规范不匹配')
    }
  }
 

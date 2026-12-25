@@ -62,3 +62,38 @@ test('拒绝非法组稿时保留有效规划，最多修正一次，取消时�
  const ctrl=new AbortController()
  await assert.rejects(runGuide(task,{decide,signal:ctrl.signal,write:()=>ctrl.abort()}),{name:'AbortError'})
 })
+
+test('C3b: 受控 s1 组稿逐句生成可追溯依据，包含 open=0 提问、open=2+end=1 拆分与呼吸无古籍',async()=>{
+ const t=parseTask('用60秒讲解右腕后两线')
+ const d=await runGuide(t,{
+   decide:x=>x.pending.length?{tools:x.pending}:{durations:[15,15,15,15],focus:'contrast'},
+   write:()=>({script:'001001001011'})
+ })
+ assert.equal(d.script,'001001001011')
+ // route:LU open=0 -> cue 0 is pure question, cue 1 is classic(w0)+relation(R03)+visual+question
+ assert.equal(d.rows[0].cueEvidence[0].hasClassic,false)
+ assert.ok(d.rows[0].cueEvidence[0].items.some(x=>x.kind==='question'))
+ assert.equal(d.rows[0].cueEvidence[1].hasClassic,true)
+ assert.ok(d.rows[0].cueEvidence[1].items.some(x=>x.kind==='classic'&&x.id==='w0'))
+ assert.ok(d.rows[0].cueEvidence[1].items.some(x=>x.kind==='relation'&&x.id==='R03'))
+ assert.ok(d.rows[0].cueEvidence[1].items.some(x=>x.kind==='visual'))
+ // Breathing with s1 never claims classic source
+ const breath=await runGuide(parseTask('用30秒讲解呼吸'),{
+   decide:x=>x.pending.length?{tools:x.pending}:{durations:[5,5,5,5,5,5],focus:'overview'},
+   write:({narrate})=>({script:scriptMaterials(importGuide(narrate)).map(m=>m.choices[0]).join('')})
+ })
+ assert.ok(breath.rows.every(r=>r.cueEvidence.every(e=>e.hasClassic===false&&e.reviewStatus==='pending')))
+ // Digits s1 open=0, fact=0, end=1 -> 2 cues: cue 0 question (no classic), cue 1 classic + editorial
+ const digits=await runGuide(parseTask('用30秒讲解两个大指'),{
+   decide:x=>x.pending.length?{tools:x.pending}:{durations:[15,15],focus:'overview'},
+   write:()=>({script:'001001'})
+ })
+ assert.equal(digits.rows[0].cueEvidence[0].hasClassic,false)
+ assert.ok(digits.rows[0].cueEvidence[0].items.some(x=>x.kind==='question'))
+ assert.equal(digits.rows[0].cueEvidence[1].hasClassic,true)
+ assert.ok(digits.rows[0].cueEvidence[1].items.some(x=>x.kind==='classic'&&x.id==='t1d0'))
+ assert.ok(digits.rows[0].cueEvidence[1].items.some(x=>x.kind==='editorial'))
+ // Round-trip through prepareDelivery preserves cueEvidence identically
+ const {received}=prepareDelivery(d)
+ assert.deepEqual(received.rows.map(r=>r.cueEvidence),d.rows.map(r=>r.cueEvidence))
+})

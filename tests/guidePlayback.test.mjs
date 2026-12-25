@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseTask} from '../src/guideTask.js'
-import {tourIntent,reviseGuide,cueSource} from '../src/guidePlayback.js'
+import {tourIntent,reviseGuide,cueSource,cueEvidence} from '../src/guidePlayback.js'
+import {importGuide} from '../src/guideDelivery.js'
 import {runGuide} from '../src/guideRunner.js'
 import {notices} from '../src/chatKnowledge.js'
 
@@ -109,4 +110,67 @@ test('C1a: 播放中英混合与英语安全插问在 tourIntent 阶段拦截',(
  assert.ok(chest&&[notices.safety,notices.urgent].includes(chest.issue))
  assert.deepEqual(tourIntent('改成英文。My name is John Doe.'),{issue:notices.private})
  assert.deepEqual(tourIntent('改成英文。給我開藥'),{issue:notices.safety})
+})
+
+test('C3b: cueEvidence 与 cueSource 按实际字幕起时查证，兼容历史 v1 与纯提问/呼吸镜头',async()=>{
+ const legacy='#guide/2/1/wrist/en/visitor/contrast/s1-210210210011/0/route%3ALU%3AL,5,-,-,-/point%3ALU10%3AL,6,-,-,w0/point%3ALU11%3AL,5,-,-,w0/fork%3ALU.hands%3AL,14,-,-,w1'
+ const v1=importGuide(legacy)
+ // Frozen v1 cue texts
+ assert.equal(v1.rows[0].cues[0][1],'Trace the main path along the arm to the thumb.')
+ // Shot 1 cue 0 now cites w0 + R03 + visual
+ const s1c0=cueEvidence(v1,0,0)
+ assert.equal(s1c0.shotIndex,0)
+ assert.equal(s1c0.cueIndex,0)
+ assert.equal(s1c0.cueStart,0)
+ assert.equal(s1c0.hasClassic,true)
+ assert.equal(s1c0.reviewStatus,'pending')
+ assert.ok(s1c0.items.some(x=>x.kind==='classic'&&x.id==='w0'&&x.quote==='循魚際，出大指之端'))
+ assert.ok(s1c0.items.some(x=>x.kind==='relation'&&x.id==='R03'))
+ assert.ok(s1c0.items.some(x=>x.kind==='visual'))
+ assert.equal(cueSource(v1,0,0).id,'w0')
+ assert.deepEqual(cueSource(v1,0,0).evidence,s1c0)
+ // Shot 4 cue 0 (t=0.2) cites w0 + R03 + question
+ const s4c0=cueEvidence(v1,3,0.2)
+ assert.equal(s4c0.cueIndex,0)
+ assert.ok(s4c0.items.some(x=>x.kind==='classic'&&x.id==='w0'))
+ assert.ok(s4c0.items.some(x=>x.kind==='relation'&&x.id==='R03'))
+ assert.ok(s4c0.items.some(x=>x.kind==='question'))
+ assert.equal(cueSource(v1,3,0.2).id,'w0')
+ // Shot 4 cue 1 (t=0.6) cites w1 + R04 + R05 + visual + anatomy_ref
+ const s4c1=cueEvidence(v1,3,0.6)
+ assert.equal(s4c1.cueIndex,1)
+ assert.equal(s4c1.cueStart,0.5)
+ assert.ok(s4c1.items.some(x=>x.kind==='classic'&&x.id==='w1'&&x.quote==='從腕後直出次指內廉'))
+ assert.ok(s4c1.items.some(x=>x.kind==='relation'&&x.id==='R04'))
+ assert.ok(s4c1.items.some(x=>x.kind==='relation'&&x.id==='R05'))
+ assert.ok(s4c1.items.some(x=>x.kind==='visual'))
+ assert.ok(s4c1.items.some(x=>x.kind==='anatomy_ref'&&/BodyParts3D/.test(x.id)&&x.review==='pending'))
+ assert.equal(cueSource(v1,3,0.6).id,'w1')
+ // Standard 4-cue fork backward compatibility
+ const d=await runGuide(parseTask('用一分钟讲解右腕后两线'))
+ assert.equal(cueSource(d,3,0.23).id,'w0')
+ assert.equal(cueSource(d,3,0.6).id,'w1')
+ // Pure visual intro cue on standard route:LU has no classic source
+ const r0=cueEvidence(d,0,0)
+ assert.equal(r0.hasClassic,false)
+ assert.equal(cueSource(d,0,0),null)
+ assert.equal(r0.reviewStatus,'pending')
+ // Breathing tour has no classic source, keeps visual + anatomy_ref pending
+ const breath=await runGuide(parseTask('用30秒讲解呼吸'))
+ const b0=cueEvidence(breath,0,0)
+ assert.equal(b0.hasClassic,false)
+ assert.equal(b0.reviewStatus,'pending')
+ assert.equal(cueSource(breath,0,0),null)
+ assert.ok(b0.items.some(x=>x.kind==='visual'))
+ assert.ok(b0.items.some(x=>x.kind==='anatomy_ref'&&x.review==='pending'))
+ // Verbatim Traditional Chinese classical quotes & pending review across languages and revisions
+ for(const lang of ['zh-CN','zh-Hant','en']){
+   const dl=await runGuide(parseTask('用60秒讲解右腕后两线',{lang}))
+   const c1=cueSource(dl,3,0.6)
+   assert.equal(c1.quote,'從腕後直出次指內廉')
+   assert.equal(c1.evidence.reviewStatus,'pending')
+   assert.ok(dl.rows.every(r=>r.cueEvidence.every(e=>e.reviewStatus==='pending')))
+ }
+ const revised=await reviseGuide(d,{side:'L'})
+ assert.ok(revised.rows.every(r=>r.cueEvidence.every(e=>e.reviewStatus==='pending')))
 })

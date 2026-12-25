@@ -269,3 +269,21 @@ test('C3a: 全部合法场景通过校验（三语×四主题、85s/110s 腕后�
   assert.equal(verifyGuide(v1),expectedStatus)
   assert.ok(guideReader(legacyV1).includes('<!doctype html>'))
 })
+
+test('C3b: cueEvidence 篡改被 verifyGuide (TAMPERED_CUE_EVIDENCE) 与 prepareDelivery 拦截且回读一致',async()=>{
+  const base=await runGuide(parseTask('用60秒讲解右腕后两线'))
+  const {received}=prepareDelivery(base)
+  assert.deepEqual(received.rows.map(r=>r.cueEvidence),base.rows.map(r=>r.cueEvidence))
+  const mutations=[
+    d=>{d.rows[3].cueEvidence[2].items.pop()},
+    d=>{d.rows[3].cueEvidence[2].hasClassic=false},
+    d=>{d.rows[3].cueEvidence[2].reviewStatus='approved'},
+    d=>{d.rows[3].cueEvidence[2].items[0].quote='伪造原句'},
+    d=>{d.rows[0].cueEvidence=undefined}
+  ]
+  for(const mutate of mutations){
+    const d=structuredClone(base)
+    mutate(d)
+    expectReject(d,'TAMPERED_CUE_EVIDENCE')
+  }
+})

@@ -28,13 +28,32 @@ export function tourIntent(input){
      seconds:timing.explicit?timing.total:undefined,whole:q.startsWith('整课')}
  }
 }
-export function cueSource(draft,index,t){
+export function cueEvidence(draft,index,t=0){
  const r=draft.rows[index]
- if(r.step.kind==='fork'&&draft.task.topic==='wrist'){
-   const id=r.cues.length>1&&t<.5?'w0':'w1'
-   return draft.sources.find(s=>s.id===id)
+ if(!r)return null
+ const cues=r.cues||[]
+ const cueIndex=cues.reduce((best,[at],j)=>at<=t?j:best,0)
+ const [cueStart,cueText]=cues[cueIndex]||[0,'']
+ const ev=r.cueEvidence?.[cueIndex]
+ const items=ev?.items||[]
+ const hasClassic=typeof ev?.hasClassic==='boolean'?ev.hasClassic:items.some(it=>it.kind==='classic')
+ return {
+   shotIndex:index,
+   cueIndex,
+   cueStart,
+   cueText,
+   hasClassic,
+   reviewStatus:ev?.reviewStatus||'pending',
+   items
  }
- return r.citationData
+}
+export function cueSource(draft,index,t=0){
+ const ev=cueEvidence(draft,index,t)
+ if(!ev)return null
+ const classic=ev.items.find(it=>it.kind==='classic')
+ if(!classic)return null
+ const src=draft.sources.find(s=>s.id===classic.id)
+ return src?{...src,evidence:ev}:null
 }
 export async function reviseGuide(draft,edit,from=0){
  const task={...draft.task,lang:edit.lang||draft.task.lang,seconds:edit.seconds||draft.task.seconds,side:edit.side||draft.task.side}
@@ -43,7 +62,7 @@ export async function reviseGuide(draft,edit,from=0){
      const step={...r.step,side:task.side}
      return {...r,step,key:shotKey(step)}
    })
-   const next={...draft,task,rows:generateNarration(task,shots,draft.sources),trace:draft.trace.slice()}
+   const next={...draft,task,rows:generateNarration(task,shots,draft.sources,draft.relations),trace:draft.trace.slice()}
    if(next.script)next.rows=composeScript(next,next.script)
    verifyGuide(next)
    return next
