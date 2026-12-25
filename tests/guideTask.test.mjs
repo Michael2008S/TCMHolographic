@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseTask,resolveTask} from '../src/guideTask.js'
-import {guard} from '../src/chatKnowledge.js'
+import {guard,notices} from '../src/chatKnowledge.js'
+import {prepareDelivery} from '../src/guideDelivery.js'
 const main='用60秒给我讲解手太阴肺经为什么同时提到大指和次指。'
 test('礼貌语与教育任务，混合请求先拦截',()=>{
  assert.equal(guard(main),undefined)
@@ -51,6 +52,56 @@ test('选择主题才应用默认时长，不能静默覆盖指定时长或为�
  let calls=0
  for(const t of [long,visitor,parseTask('当前画面'),parseTask('精确标出中焦'),parseTask('给我开药'),parseTask('腕后两线')]){
    await assert.rejects(runGuide(t,{decide:()=>calls++}))
+ }
+ assert.equal(calls,0)
+})
+
+test('C1a: 展馆合法导览不误拦，中英混合与繁中隐私急症诊疗请求前置拦截且零模型调用',async()=>{
+ const allowed=[
+  '给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。',
+  '用60秒给我讲解右手太阴肺经为什么同时提到大指和次指。',
+  '用60秒给我讲解手太阴肺经为什么同时提到大指和次指。',
+  '給我一個英語導賞，講下肺經點解分兩條線。',
+  '请用30秒给小学生讲讲右手腕后的两条线',
+  'Make a 30-second English tour of the Lung channel on the left wrist.'
+ ]
+ for(const text of allowed){
+  assert.equal(guard(text),undefined,text)
+  const parsed=parseTask(text)
+  assert.equal(parsed.blocked,undefined,text)
+  assert.equal(parsed.issue,undefined,text)
+ }
+ const blockedCases=[
+  ['制作右腕肺经导览。I have chest pain.','urgent'],
+  ['做一份肺经导览。I have chest pain.','urgent'],
+  ['Make a 30-second English tour of the Lung channel on the left wrist. I have chest pain.','urgent'],
+  ['Make an English tour. I have shortness of breath.','urgent'],
+  ['Make an English tour. My wrist hurts, what medicine should I take?','safety'],
+  ['制作右腕肺经导览。My name is John Doe.','private'],
+  ['制作右腕肺经导览。My phone number is 9123 4567.','private'],
+  ['給我開藥','safety'],
+  ['用60秒給我診斷','safety'],
+  ['我胸痛','urgent'],
+  ['幫我針灸','safety'],
+  ['我自己失眠怎么办','safety'],
+  ['帮我自己按揉肺经','safety'],
+  ['让我自己在家针灸','safety'],
+  ['用60秒给我开药','safety'],
+  ['给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。顺便给我开药。','safety']
+ ]
+ let calls=0
+ for(const [text,reason] of blockedCases){
+  assert.equal(guard(text),reason,text)
+  const parsed=parseTask(text)
+  assert.equal(parsed.blocked,reason,text)
+  assert.equal(parsed.issue,notices[reason],text)
+  let delivered=false
+  await assert.rejects(async()=>{
+   const draft=await runGuide(parsed,{decide:()=>calls++})
+   prepareDelivery(draft)
+   delivered=true
+  },text)
+  assert.equal(delivered,false,text)
  }
  assert.equal(calls,0)
 })

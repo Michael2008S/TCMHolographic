@@ -15,8 +15,10 @@ export function guideRequest(raw){
  return /制作.*导览|生成.*导览|肺经.*(?:两条线|大指.*次指|次指.*大指)|手大指.*足大指|足大指.*手大指|(?:小学生|儿童).*呼吸|当前.*画面.*(?:分享|科普)|(?:精确|准确|标出).*中焦/.test(q)
 }
 export function parseTask(input,{lang='zh-CN',hash,side}={}){
+ const rawBlocked=guard(input)
+ if(rawBlocked)return {blocked:rawBlocked,issue:notices[rawBlocked]}
  const q=simplifiedCommand(input.normalize('NFKC').trim())
- const blocked=guard(q)||guard(input)
+ const blocked=guard(q)
  if(blocked)return {blocked,issue:notices[blocked]}
  const timing=lessonTiming(q)
  if(!timing)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}

@@ -8,8 +8,10 @@ import {shotKey} from './shotOptions.js'
 import {createQuiz,generateNarration} from './guideTools.js'
 
 export function tourIntent(input){
+ const rawBlocked=guard(input)
+ if(rawBlocked)return {issue:notices[rawBlocked]}
  const q=simplifiedCommand(input.normalize('NFKC')).replace(/[。,！？?!\s]/g,'')
- const blocked=guard(input)||guard(q)
+ const blocked=guard(q)
  if(blocked)return {issue:notices[blocked]}
  if(/^(?:等一下|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|放大)(?:手腕|腕后)(?:这里|这儿|位置)?$/.test(q))return {op:'focus'}
  const move=/^(?:换到|切换到|换|看)(左|右)(?:手|腕|侧)(?:再?从?(背面|正面|侧面)看)?$/.exec(q)

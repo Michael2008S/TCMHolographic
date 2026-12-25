@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {parseTask} from '../src/guideTask.js'
 import {tourIntent,reviseGuide,cueSource} from '../src/guidePlayback.js'
 import {runGuide} from '../src/guideRunner.js'
+import {notices} from '../src/chatKnowledge.js'
 
 test('真实插问、复合改稿和时长边界',()=>{
  assert.equal(tourIntent('等一下，我没看清楚手腕这里。').op,'focus')
@@ -82,4 +83,12 @@ test('未授权改稿保持本机，断网留痕，取消后禁止继续重试',
  assert.ok(fallback.trace.some(r=>r.tool==='fallback'))
  const ctrl=new AbortController()
  await assert.rejects(confirmRevision(d,()=>ctrl.abort(),ctrl.signal),{name:'AbortError'})
+})
+
+test('C1a: 播放中英混合与英语安全插问在 tourIntent 阶段拦截',()=>{
+ assert.deepEqual(tourIntent('改成英文，压缩到30秒。I have chest pain.'),{issue:notices.urgent})
+ const chest=tourIntent('Switch to English. My chest hurts.')
+ assert.ok(chest&&[notices.safety,notices.urgent].includes(chest.issue))
+ assert.deepEqual(tourIntent('改成英文。My name is John Doe.'),{issue:notices.private})
+ assert.deepEqual(tourIntent('改成英文。給我開藥'),{issue:notices.safety})
 })

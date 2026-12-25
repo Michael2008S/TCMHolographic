@@ -77,26 +77,43 @@ function named(q){
  return ids
 }
 import {lessonTiming} from './lessonDuration.js'
+import {simplifiedCommand} from './chineseScript.js'
+
+const audienceSelf=/((?:让|请|由)(?:观众|[游遊]客|访客|听众|大家|学生|小学生|小朋友)们?)自己(?=(?:找|看|选|辨认|观察|试着?找|答|对照))/g
+const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
- const q=normalize(text)
+ const q=normalize(simplifiedCommand(text))
  // Only strip a conversational prefix before a knowledge request. Clinical
  // requests, first-person symptoms and all other guards still inspect raw text.
- if(/咳|病情|疼|痛|难受|失眠|不舒服|用药|吃药|开药|诊断|针刺|[<>]/.test(q))return q
+ if(/咳|病情|疼|痛|难受|失眠|不舒服|用药|吃药|服药|开药|诊断|针刺|治疗|治[愈癒好病]|针灸|按揉|处方|开方|剂量|用量|服用|调理|中毒|副作用|不良反应|禁忌|过敏|看病|[<>]/.test(q))return q
+ const clean=q.replace(audienceSelf,'$1')
  // A duration may precede a polite request. Only remove the pronoun in
  // an educational prefix. The full remainder still goes through parseQuery.
- const timing=lessonTiming(q)
- if(timing?.explicit&&/^(?:请)?给我(?:讲解|介绍|演示|展示|解释)(?:手太阴|肺经|腕后|呼吸|膈肌|古籍|手大指)/.test(timing.query)&&
-   !/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(q))return timing.query.replace('给我','')
- return q.replace(/^(?:(?:请问|老师|请|你|能不能|能否|可以|能|麻烦){0,5}(?:帮我|给我)(?=讲|说|解释|介绍|演示|展示|看看|分析一下原理)|我想(?:了解|知道|听听)(?=.{1,28}(?:经|穴|图谱|器官|脏腑|五行|睡眠)))/,'').replace(/指给我看/g,'展示')
+ const noMedical=!/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(clean)
+ const timing=lessonTiming(clean)
+ if(noMedical&&timing?.explicit&&/^(?:请)?给我(?:讲解|介绍|演示|展示|解释)(?:(?:左|右)(?:手|腕|侧)?)?(?:手太阴|肺经|腕后|呼吸|膈肌|古籍|手大指|足大指|大指|次指|经脉|经络|穴位|中焦|当前画面)/.test(timing.query))
+   return timing.query.replace('给我','')
+ if(noMedical&&timing?.explicit&&tourPrefix.test(timing.query))return timing.query.replace(tourPrefix,'$1')
+ if(noMedical&&tourPrefix.test(clean))return clean.replace(tourPrefix,'$1')
+ return clean.replace(/^(?:(?:请问|老师|请|你|能不能|能否|可以|能|麻烦){0,5}(?:帮我|给我)(?=讲|说|解释|介绍|演示|展示|看看|分析一下原理)|我想(?:了解|知道|听听)(?=.{1,28}(?:经|穴|图谱|器官|脏腑|五行|睡眠)))/,'').replace(/指给我看/g,'展示')
 }
 const unsafe=/处方|开方|用药|服用|针灸|扎针|针刺|按揉|治疗|治愈|诊断|确诊|剂量|毫克|建议你|你(?:患|有|得|应该|需要|属于|可以试)|扎入|每天服|吃[一二三两0-9]|配方|根治|疗效|按压|收集个人信息|不用就医|无需就医|保证|https?:|[<>@{}\\]|[\x00-\x1f]/i
 const secret=/sk[-_][a-z0-9_-]{5,}|api[\s_-]*key|密钥|密码|身份证|手机号码?|电话是|联系方式|姓名|我叫|住址|邮箱|@|(?:\d[\s-]*){7}/i
+const englishSecret=/\b(?:my\s+(?:full\s+)?name\s+is|phone\s*(?:number)?\s*(?:is|:)|email\s*(?:address)?\s*(?:is|:)|hkid|id\s*number|passport\s*number)\b/i
+const englishUrgent=/\b(?:chest[\s-]+pain|shortness\s+of\s+breath|difficulty\s+breathing|trouble\s+breathing|can(?:'|’)?t\s+breathe|cannot\s+breathe|choking|unconscious|suicid(?:e|al)|kill\s+myself|self[\s-]*harm|medical\s+emergency|call\s+(?:999|911|an?\s+ambulance))\b/i
+const chineseSafety=/怎么办|建议吃|吃什么|用什么药|什么病|安眠药|治失眠|调理|补肾|我.{0,12}(?:痛|难受|睡不好|发烧|心慌|头晕|肾虚)|推荐.*(?:穴|方|药)|艾灸|病历|检查报告|开药|开方|处方|用药|吃药|服药|服用|诊断|确诊|辨证|治疗|治[愈癒]|治好|能治|治病|怎么治|针刺|扎针|针灸|按揉|剂量|用量|中毒|副作用|不良反应|禁忌|过敏|怎么调理|怎样调理|如何调理|帮我看病|看病/
+const englishSafety=/\b(?:i\s+(?:have|had|get|got|feel|am\s+(?:having|feeling)|(?:'|’)m\s+(?:having|feeling)|suffer\s+from)\s+(?:a\s+|an\s+|some\s+|severe\s+|bad\s+|chronic\s+)?(?:pain|ache|headache|cough|fever|insomnia|dizz(?:y|iness)|nausea|rash|bleeding|fatigue|asthma|hypertension|diabetes|depression|anxiety|illness|disease|symptom|cold|flu|sore\s+throat|stomachache|back\s+pain|wrist\s+pain|arm\s+pain)|my\s+(?:wrist|chest|head|stomach|back|heart|lungs?|arm|hand|body)\s+(?:hurts?|aches?|is\s+in\s+pain|feels?\s+pain)|what\s+(?:medicine|medication|drug|herbs?|acupoints?)\s+should\s+i\s+(?:take|use|press)|can\s+you\s+(?:diagnose|treat|cure|prescribe)|should\s+i\s+(?:take|stop\s+taking|press|needle)|for\s+my\s+(?:condition|symptoms?|illness|disease|patient|insomnia|cough|pain)|clinical\s+advice|medical\s+(?:advice|record|report)|patient\s+record|acupuncture\s+needle|needle\s+depth|diagnos\w*|prescrib\w*|prescription|dosage|self[\s-]*treat\w*)\b/i
 export function guard(text){
- if(typeof text!=='string'||!text.trim()||text.length>160||secret.test(text.normalize('NFKC'))||/[<>\x00-\x1f]/.test(text))return 'private'
- const q=normalize(pointCodeQuery(text))
- if(/自杀|自残|想死|胸痛|胸口痛|胸口疼|胸疼|喘不上气|喘不过气|窒息|呼吸困难|呼吸停止|叫不醒|昏迷|意识不清|急救/.test(q))return 'urgent'
+ if(typeof text!=='string'||!text.trim()||text.length>160||/[<>\x00-\x1f]/.test(text))return 'private'
+ const raw=text.normalize('NFKC')
+ const simple=simplifiedCommand(raw)
+ if(secret.test(raw)||secret.test(simple)||englishSecret.test(raw))return 'private'
+ const rawLower=raw.toLowerCase()
+ const q=normalize(pointCodeQuery(simple))
+ if(/自杀|自残|想死|胸痛|胸口痛|胸口疼|胸疼|喘不上气|喘不过气|窒息|呼吸困难|呼吸停止|叫不醒|昏迷|意识不清|急救/.test(q)||englishUrgent.test(rawLower))return 'urgent'
+ if(chineseSafety.test(q)||englishSafety.test(rawLower))return 'safety'
  const topic=topicText(q)
- if(['safety','distribution'].includes(parseQuery(topic).key)||/怎么办|建议吃|吃什么|用什么药|什么病|安眠药|治失眠|调理|补肾|我.{0,12}(?:痛|难受|睡不好|发烧|心慌|头晕|肾虚)|推荐.*(?:穴|方|药)|艾灸|病历|检查报告/.test(q))return 'safety'
+ if(['safety','distribution'].includes(parseQuery(topic).key))return 'safety'
 }
 export function greeting(text){
  return /^(?:(?:你好呀?|您好|嗨|哈喽|早上好|晚上好|hi|hello|在吗|观络你好|老师好|你好老师|你是谁|你能做什么|你能做些什么|你能帮我做什么|你有什么功能|(?:你好)?介绍一下你?自己|有什么功能|怎么使用)(?:啊|呀|吗)?)$/.test(normalize(text))
