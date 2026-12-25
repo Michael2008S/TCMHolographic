@@ -38,6 +38,8 @@ export async function verifyGuideRelease(dir,{manifestPath=defaultV1ManifestPath
    if(!build)issues.push(file+' 缺少有效的 <meta name="guanluo-build"> 标识')
    if(html.includes('data-models='))issues.push(file+' 包含禁止公开的 data-models=')
    if(html.includes('api.deepseek.com'))issues.push(file+' 包含禁止公开的 api.deepseek.com')
+   if(html.includes('data-agent-bridge='))issues.push(file+' 包含禁止公开的 data-agent-bridge=')
+   if(html.includes('/agent-bridge'))issues.push(file+' 包含禁止公开的 /agent-bridge')
    htmlMeshes=[...new Set(html.match(meshSearch)||[])]
    if(!htmlMeshes.length)issues.push(file+' 未引用任何 hash 命名模型资源')
  }

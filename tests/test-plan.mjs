@@ -18,6 +18,7 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
+ [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^interlude$/,'core/welcome core/sceneContext roadmap/roadmapAI roadmap/creator'],
  [/^sceneContext$/,'core/sceneContext roadmap/roadmapAI'],
  [/^cultureClass$/,'v414/bridgeLesson roadmap/creator'],
@@ -127,8 +128,8 @@ export function plan(mode,paths=[]){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
      }
-     if(path==='tools/agentStep.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
-        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real)\.mjs$/.test(path)){
+     if(path==='tools/agentStep.mjs'||path==='tools/agent-bridge.mjs'||path==='tools/mcp-server.mjs'||path==='tools/serve.mjs'||path==='tools/dictation.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
+        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e)\.mjs$/.test(path)){
        // Keep paid/public/browser-only guide scripts isolated from suite-groups;
        // map them to offline core/roadmap checks when changed.
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')

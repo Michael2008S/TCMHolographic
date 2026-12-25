@@ -13,7 +13,7 @@ export async function buildGuidePage(){
  const file=new URL(publicGuide).pathname.split('/').pop()
  const {id:build}=buildInfo(source,pkg.version)
  const meshes=[...new Set(source.match(/mesh-[a-z]+-[0-9a-f]{16}\.bin/g))]
- if(!meshes.length||!source.includes(file)||source.includes('data-models=')||source.includes('api.deepseek.com'))throw Error('请检查公开构建')
+ if(!meshes.length||!source.includes(file)||source.includes('data-models=')||source.includes('api.deepseek.com')||source.includes('data-agent-bridge=')||source.includes('/agent-bridge'))throw Error('请检查公开构建')
  const html=source.replace('<head>','<head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">')
  await mkdir('release/guide/local',{recursive:true})
  await writeFile('release/guide/'+file,html)

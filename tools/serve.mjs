@@ -1,6 +1,6 @@
 import {installedDictation,transcribe,attachSpeech} from './dictation.mjs'
 import {createServer} from 'node:http'
-import {readFile,stat} from 'node:fs/promises'
+import {readFile,stat,mkdir,writeFile} from 'node:fs/promises'
 import {retrieve} from './vector.mjs'
 import {direct} from '../src/director.js'
 import {teach} from './tutor.mjs'
@@ -11,8 +11,16 @@ import {speechService} from '../speech/host.mjs'
 import {localName} from './ollama.mjs'
 import {buildInfo} from './build-info.mjs'
 import {deepseekSettings} from './deepseek-settings.mjs'
+import {attachAgentBridge} from './agent-bridge.mjs'
 import {randomBytes} from 'node:crypto'
 const cloudOnly=process.argv.includes('--deepseek-only')
+const bridgeEnabled=process.argv.includes('--enable-agent-bridge')||process.env.GUANLUO_AGENT_BRIDGE==='1'
+const customBridgeToken=process.env.GUANLUO_BRIDGE_TOKEN?.trim()||''
+const bridgeToken=bridgeEnabled?(customBridgeToken||randomBytes(24).toString('hex')):''
+if(bridgeEnabled&&!customBridgeToken){
+  await mkdir(new URL('../.work/',import.meta.url),{recursive:true})
+  await writeFile(new URL('../.work/agent-bridge.token',import.meta.url),bridgeToken,{mode:0o600})
+}
 // Pass an allowlist even after saving or clearing credentials in the UI.
 const {DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}=process.env
 const settings=await deepseekSettings(undefined,cloudOnly?{DEEPSEEK_API_KEY,GUANLUO_DEEPSEEK_MODEL}:process.env)
@@ -39,11 +47,12 @@ const speech=cloudOnly?null:await speechService(address,models.token)
 const installed=(native||process.argv.includes('--dictation'))?await installedDictation():[]
 const dictation=installed.includes('zh-CN')
 function page(){
- return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'" data-dictation-languages="'+installed.join(',')+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'"'+(bridgeEnabled?' data-agent-bridge="'+bridgeToken+'"':'')+' data-dictation-languages="'+installed.join(',')+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
+  if(bridgeEnabled&&req.url.startsWith('/agent-bridge/'))return agentBridge.handle(req,res)
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
   if(req.url==='/agent/step'||req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
@@ -84,6 +93,7 @@ const server=createServer(async(req,res)=>{
     res.end(page())
   }else{res.writeHead(404);res.end()}
 })
+const agentBridge=bridgeEnabled?attachAgentBridge(server,address,bridgeToken):null
 if(dictation)attachSpeech(server,address)
 server.requestTimeout=3600000
 server.once('error',error=>{
@@ -99,6 +109,6 @@ server.once('error',error=>{
 server.listen(port,'127.0.0.1',()=>{
  console.error('观络 v'+version+' · 构建 '+info.id)
  console.log('http://'+address)
- process.send?.({ready:true,...info})
+ process.send?.({ready:true,...info,bridgeEnabled,...(bridgeEnabled?{bridgeToken}:{})})
 })
 if(process.send)process.once('disconnect',()=>process.exit())

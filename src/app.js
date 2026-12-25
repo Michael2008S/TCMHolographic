@@ -50,6 +50,7 @@ import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowled
 import {createScene} from './scene.js'
 import {createAgentBus} from './agentBus.js'
 import {createAgentAdapters,mountApprovalHost} from './agentAdapters.js'
+import {connectAgentBridge} from './agentBridgeClient.js'
 import {library} from './library.js'
 import {setupJournal} from './journal.js'
 import {lab} from './lab.js'
@@ -2297,6 +2298,7 @@ function bootAgent(){
   mountApprovalHost(agentBus)
   if(local()){
     window.__guanluoAgent=agentBus
+    if(typeof __ALLOW_AGENT_BRIDGE__!=='undefined'&&__ALLOW_AGENT_BRIDGE__&&document.body.dataset.agentBridge)connectAgentBridge(agentBus)
   }
 }
 createScene(choose,(id,faceIndex)=>{
