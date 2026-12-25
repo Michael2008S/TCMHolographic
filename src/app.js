@@ -53,6 +53,7 @@ import {createAgentAdapters,mountApprovalHost} from './agentAdapters.js'
 import {connectAgentBridge} from './agentBridgeClient.js'
 import {createAgentRouter} from './agentRouter.js'
 import {mountAgentModeUI} from './agentModeUI.js'
+import {createLivePlanner} from './agentPlannerClient.js'
 import {library} from './library.js'
 import {setupJournal} from './journal.js'
 import {lab} from './lab.js'
@@ -2299,6 +2300,7 @@ function bootAgent(){
   const agentBus=createAgentBus(adapters)
   const agentRouter=createAgentRouter({
     bus:agentBus,
+    planner:createLivePlanner(),
     onLanguageChange:lang=>{
       try{localStorage.setItem('guanluo.language.v1',lang)}catch{}
       refreshExtensions()

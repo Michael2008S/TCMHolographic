@@ -56,7 +56,7 @@ export function planner(env=process.env,request=fetch){
    if(chat&&!sleepFlash)return reject(403)
    const len=Number(req.headers['content-length'])
    if(req.method!=='POST'||req.headers.origin!=='http://'+address||req.headers['x-guanluo']!==token||
-      req.headers['content-type']!=='application/json'||!(len>0&&len<=(chat?12288:1024)))return reject(403)
+      req.headers['content-type']!=='application/json'||!(len>0&&len<=(chat?12288:req.url==='/agent/step'?8192:1024)))return reject(403)
    if(busy)return reject(429)
    busy=true
    const abort=new AbortController()

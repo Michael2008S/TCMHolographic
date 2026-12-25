@@ -70,7 +70,10 @@ body.agentFirst #agentFirstRoot{display:block}
 #agentIntentSend{flex:none;padding:8px 14px;border-radius:11px;border:none;background:#2f8f7c;color:#fff;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
 #agentIntentSend:disabled{opacity:.55;cursor:default}
 
-#agentDockActions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+#agentDockActions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#agentS2ConsentLabel{margin-right:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#c7eae1;cursor:pointer;white-space:nowrap}
+#agentS2ConsentLabel[hidden]{display:none}
+#agentS2Consent{accent-color:#34a890;cursor:pointer}
 #agentDockActions button{padding:4px 10px;border-radius:9px;border:1px solid #497173;background:#132f33;color:#dff3ee;font-size:12px;cursor:pointer;white-space:nowrap}
 #agentDockActions button:disabled{opacity:.45;cursor:default}
 

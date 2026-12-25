@@ -419,11 +419,23 @@ export function createAgentRouter({
           continue
         }
 
+        if (proposal?.blocked) {
+          return {
+            ok: false,
+            tier: 'system2',
+            code: ERROR_CODES.SAFETY_BLOCKED,
+            message: notices[proposal.blocked] || notices.safety,
+            results,
+            modelCalls
+          }
+        }
+
         if (proposal?.done) {
           return { ok: true, tier: 'system2', message: proposal.reply || '已完成多步任务', results, modelCalls }
         }
 
-        if (!proposal || typeof proposal.tool !== 'string') {
+        if (proposal?.invalid || !proposal || typeof proposal.tool !== 'string') {
+          results.push({ ok: false, invalid: proposal?.invalid || 'format', reason: proposal?.reason || '输出不符合工具 JSON 格式' })
           retries++
           if (retries > maxRetries) {
             return { ok: false, tier: 'system2', code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, modelCalls }

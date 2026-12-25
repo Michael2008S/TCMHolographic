@@ -1,0 +1,101 @@
+// Browser client connecting System 2 agentRouter to the local /agent/step
+// endpoint (mode: 'agent_native'). Returns null on public static builds.
+import { local } from './models.js'
+
+export function availableLiveProvider() {
+  if (typeof document === 'undefined' || !local()) return null
+  const list = (document.body.dataset.planners || '').split(',').map(s => s.trim()).filter(Boolean)
+  if (list.includes('deepseek')) return 'deepseek'
+  if (list.includes('ollama')) return 'ollama'
+  return null
+}
+
+function compactState(state) {
+  const vp = state?.viewport || {}
+  const g = state?.guide || {}
+  return {
+    lang: state?.lang || 'zh-CN',
+    mode: state?.mode || 'atlas',
+    viewport: {
+      webglAvailable: vp.webglAvailable !== false,
+      side: vp.side || 'L',
+      viewPreset: vp.viewPreset || 'front',
+      activeRoute: vp.activeRoute || null,
+      layers: {
+        particles: !!vp.layers?.particles,
+        labels: !!vp.layers?.labels,
+        organs: !!vp.layers?.organs,
+        bones: !!vp.layers?.bones,
+        stomach: !!vp.layers?.stomach,
+        ink: !!vp.layers?.ink
+      }
+    },
+    guide: {
+      active: !!g.active,
+      outcome: g.outcome || null,
+      shareable: !!g.shareable,
+      topic: g.topic || null,
+      lang: g.lang || 'zh-CN',
+      seconds: g.seconds || 0,
+      shotIndex: g.shotIndex || 0,
+      shotCount: g.shotCount || 0,
+      playing: !!g.playing
+    },
+    undoDepth: state?.undoDepth || 0
+  }
+}
+
+function summarizeData(data) {
+  if (data == null) return null
+  try {
+    const raw = JSON.stringify(data)
+    return raw.length > 240 ? raw.slice(0, 240) + '…' : JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
+function compactHistory(history) {
+  return (Array.isArray(history) ? history.slice(-8) : []).map(item => ({
+    tool: item?.tool || item?.invalid || 'unknown',
+    ok: !!item?.ok,
+    ...(item?.error?.code ? { code: item.error.code } : {}),
+    summary: String(item?.traceEvent?.summary || item?.reason || item?.error?.message || '').slice(0, 120),
+    ...(item?.data !== undefined ? { data: summarizeData(item.data) } : {})
+  }))
+}
+
+export function createLivePlanner() {
+  if (!local()) return null
+  return async function livePlanner({ input, step, state, history }, signal) {
+    const provider = availableLiveProvider()
+    if (!provider) throw new Error('当前本机服务未配置可用的规划模型（DeepSeek 或 Ollama）。')
+    const payload = {
+      mode: 'agent_native',
+      provider,
+      consent: true,
+      context: {
+        goal: String(input || '').slice(0, 160),
+        step,
+        state: compactState(state),
+        history: compactHistory(history)
+      }
+    }
+    const res = await fetch('/agent/step', {
+      method: 'POST',
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Guanluo': document.body.dataset.models || ''
+      },
+      body: JSON.stringify(payload)
+    })
+    if (!res.ok) {
+      throw new Error(`规划服务暂不可用 (HTTP ${res.status})`)
+    }
+    const data = await res.json()
+    if (data?.blocked) return { blocked: data.blocked }
+    if (data?.invalid) return { invalid: data.invalid, reason: data.reason || '' }
+    return data
+  }
+}

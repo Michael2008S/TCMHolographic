@@ -22,6 +22,7 @@ function mapTraceBadge(event) {
   if (event.state === 'approval') return { kind: 'retry', badge: '待确认' }
   if (event.state === 'narrowed') return { kind: 'narrow', badge: '收窄' }
   if (event.state === 'rejected') return { kind: 'fallback', badge: '已拒绝' }
+  if (String(event.source || '').endsWith(':s2') && event.state === 'ok') return { kind: 'model', badge: '模型规划' }
   return classifyTraceEvent(event)
 }
 
@@ -128,9 +129,13 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   form.append(input, micBtn, sendBtn)
 
   const dockActions = el('div', { id: 'agentDockActions' })
+  const s2ConsentLabel = el('label', { id: 'agentS2ConsentLabel', hidden: '' })
+  const s2ConsentInput = el('input', { id: 'agentS2Consent', type: 'checkbox' })
+  const s2ConsentText = el('span', {}, '授权多步规划')
+  s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
   const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, '撤销')
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, '暂停 / 接管')
-  dockActions.append(undoBtn, takeoverBtn)
+  dockActions.append(s2ConsentLabel, undoBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
@@ -242,6 +247,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   function renderState() {
     const state = bus.getWorldState({ includeVisibleParts: false })
     noWebglBanner.hidden = state.viewport.webglAvailable !== false
+    const hasLivePlanner = Boolean(local() && (state.capabilities?.providers || []).some(p => p === 'deepseek' || p === 'ollama'))
+    s2ConsentLabel.hidden = !hasLivePlanner
+    if (!hasLivePlanner) s2ConsentInput.checked = false
     undoBtn.disabled = state.undoDepth <= 0
     if (state.guide.active) {
       liveCaption.hidden = false
@@ -284,7 +292,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     sendBtn.disabled = true
     setStatus(`执行中：${trimmed}`, 'info')
     try {
-      const out = await router.handle(trimmed, { consent: false, source: 'agent_ui' })
+      const out = await router.handle(trimmed, { consent: Boolean(s2ConsentInput?.checked), source: 'agent_ui' })
       if (out.ok) {
         setStatus(out.message || '已完成', 'info')
         maybeShowEvidenceFromResults(out.results)
