@@ -74,8 +74,8 @@ test('受限 agent/step 使用现有本地来源与令牌校验，错误请求�
  assert.equal(calls,1)
 })
 
-import {pacingOptions} from '../tools/agentStep.mjs'
-import {checkContext,checkDecision,guideRanges,guideDurationBounds} from '../src/guideDecision.js'
+import {pacingOptions,agentStep} from '../tools/agentStep.mjs'
+import {checkContext,checkDecision,guideRanges,guideDurationBounds,gapReasons,recoveryActions} from '../src/guideDecision.js'
 test('C2: guideRanges 与 guideDurationBounds 为唯一边界来源，checkContext 拦截越界时长并放行合法短尾',()=>{
  assert.deepEqual(guideRanges,{
   wrist:{min:20,max:120,default:60},
@@ -127,4 +127,94 @@ test('编排阶段只接受已提供的节奏编号与合法重点，拒绝越�
    const service=planner({DEEPSEEK_API_KEY:'fixture'},async()=>Response.json({choices:[{message:{content:JSON.stringify(data)}}]}))
    assert.ok((await service.step({provider:'deepseek',consent:true,context})).invalid)
  }
+})
+
+test('C5a: checkContext 保留 9 键正常形态并支持 11 键证据缺口恢复形态，严格拒绝非法值与私人字段',()=>{
+ assert.deepEqual(gapReasons,['missing_classic','missing_relation','missing_scene','tool_error'])
+ assert.deepEqual(recoveryActions,['recheck_edition','text_only','switch_topic','stop'])
+
+ const base={topic:'wrist',lang:'zh-CN',seconds:60,audience:'visitor',pending:['search_classics'],sources:0,edges:0,kinds:[],repair:'none'}
+ // Normal 9-key context remains valid
+ assert.equal(Object.keys(checkContext(base)).length,9)
+ assert.throws(()=>checkContext({...base,pending:[],kinds:[]}),/context/)
+ assert.throws(()=>checkContext({...base,gap:undefined}),/context/)
+ assert.throws(()=>checkContext({...base,allowed:['stop']}),/context/)
+
+ // 11-key recovery context valid across all gapReasons and empty pending/kinds
+ for(const gap of gapReasons){
+   const ctx={...base,pending:[],kinds:[],gap,allowed:['recheck_edition','text_only','switch_topic','stop']}
+   assert.equal(Object.keys(checkContext(ctx)).length,11)
+ }
+ assert.ok(checkContext({...base,gap:'missing_classic',allowed:['stop']}))
+
+ // Illegal gap / allowed / duplicates / extra keys / private fields rejected
+ const badGap={...base,gap:'missing_classic',allowed:['recheck_edition','stop']}
+ for(const bad of [
+   {...badGap,gap:'unknown_gap'},
+   {...badGap,gap:''},
+   {...badGap,allowed:[]},
+   {...badGap,allowed:'stop'},
+   {...badGap,allowed:['stop','stop']},
+   {...badGap,allowed:['fabricate']},
+   {...badGap,allowed:['recheck_edition','text_only','switch_topic','stop','stop']},
+   {...badGap,extra:1},
+   {...badGap,secret:'PRIVATE'},
+   {...badGap,seconds:19},
+   {...badGap,repair:'other'},
+   {...badGap,sources:3}
+ ]){
+   assert.throws(()=>checkContext(bad),/context/)
+ }
+ // Valid short tail inside gap context
+ assert.ok(checkContext({...base,seconds:12,pending:[],kinds:['point','fork'],gap:'missing_scene',allowed:['text_only','stop']}))
+})
+
+test('C5a: checkDecision 与 agentStep/planner 在缺口上下文下仅接受 allowed 内的单键 recovery',async()=>{
+ const ctx={topic:'wrist',lang:'zh-CN',seconds:60,audience:'visitor',pending:['search_classics'],sources:1,edges:0,kinds:[],repair:'none',
+   gap:'missing_classic',allowed:['text_only','switch_topic','stop']}
+ assert.deepEqual(checkDecision(ctx,{recovery:'text_only'}),{recovery:'text_only'})
+ assert.deepEqual(checkDecision(ctx,{recovery:'stop'}),{recovery:'stop'})
+ for(const bad of [
+   {recovery:'recheck_edition'}, // exhausted / not in allowed
+   {recovery:'unknown'},
+   {recovery:'stop',extra:true},
+   {tools:['search_classics']},
+   {durations:[15,15,15,15],focus:'overview'},
+   null,
+   'stop'
+ ]){
+   assert.throws(()=>checkDecision(ctx,bad),/action/)
+ }
+
+ // agentStep routes gap context with strict JSON schema enum & Chinese prompt
+ let seenSpec
+ const stepRes=await agentStep({context:ctx},async(_input,spec)=>{
+   seenSpec=spec
+   return {recovery:'text_only'}
+ })
+ assert.deepEqual(stepRes,{recovery:'text_only'})
+ assert.deepEqual(seenSpec.format,{
+   type:'object',
+   properties:{recovery:{type:'string',enum:ctx.allowed}},
+   required:['recovery'],
+   additionalProperties:false
+ })
+ assert.match(seenSpec.messages[0].content,/recheck_edition/)
+ assert.match(seenSpec.messages[0].content,/text_only/)
+ assert.match(seenSpec.messages[0].content,/switch_topic/)
+ assert.match(seenSpec.messages[0].content,/stop/)
+
+ // Illegal model recovery output yields {invalid: 'action'}
+ for(const bad of [{recovery:'recheck_edition'},{recovery:'hallucinate'},{tools:['search_classics']},{durations:[30,30],focus:'overview'},{recovery:'stop',note:'extra'}]){
+   const service=planner({DEEPSEEK_API_KEY:'fixture'},async()=>Response.json({choices:[{message:{content:JSON.stringify(bad)}}]}))
+   assert.deepEqual(await service.step({provider:'deepseek',consent:true,context:ctx}),{invalid:'action'})
+ }
+
+ // Valid planner roundtrip with no private field leakage
+ const service=planner({DEEPSEEK_API_KEY:'fixture'},async(_,init)=>{
+   assert.ok(!init.body.includes('PRIVATE'))
+   return Response.json({choices:[{message:{content:JSON.stringify({recovery:'switch_topic'})}}]})
+ })
+ assert.deepEqual(await service.step({provider:'deepseek',consent:true,context:ctx}),{recovery:'switch_topic'})
+ await assert.rejects(service.step({provider:'deepseek',consent:true,context:{...ctx,note:'PRIVATE'}}),/context/)
 })
