@@ -2,9 +2,19 @@
 // endpoint (mode: 'agent_native'). Returns null on public static builds.
 import { local } from './models.js'
 
-export function availableLiveProvider() {
-  if (typeof document === 'undefined' || !local()) return null
-  const list = (document.body.dataset.planners || '').split(',').map(s => s.trim()).filter(Boolean)
+export function availableLiveProviders() {
+  if (typeof document === 'undefined' || !local()) return []
+  const allowed = new Set(['ollama', 'deepseek'])
+  return (document.body.dataset.planners || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter((s, i, arr) => allowed.has(s) && arr.indexOf(s) === i)
+}
+
+export function availableLiveProvider(preferred = null) {
+  const list = availableLiveProviders()
+  if (!list.length) return null
+  if (preferred && list.includes(preferred)) return preferred
   if (list.includes('deepseek')) return 'deepseek'
   if (list.includes('ollama')) return 'ollama'
   return null
@@ -67,12 +77,12 @@ function compactHistory(history) {
 
 export function createLivePlanner() {
   if (!local()) return null
-  return async function livePlanner({ input, step, state, history }, signal) {
-    const provider = availableLiveProvider()
-    if (!provider) throw new Error('当前本机服务未配置可用的规划模型（DeepSeek 或 Ollama）。')
+  return async function livePlanner({ input, step, state, history, provider }, signal) {
+    const chosen = availableLiveProvider(provider)
+    if (!chosen) throw new Error('当前本机服务未配置可用的规划模型（DeepSeek 或 Ollama）。')
     const payload = {
       mode: 'agent_native',
-      provider,
+      provider: chosen,
       consent: true,
       context: {
         goal: String(input || '').slice(0, 160),

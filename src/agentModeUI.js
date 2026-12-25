@@ -2,6 +2,9 @@
 // Reuses trace badge colors from guideUI.css and connects strictly through bus/router.
 import css from './agentMode.css'
 import { classifyTraceEvent } from './guideUI.js'
+import { availableLiveProviders } from './agentPlannerClient.js'
+
+const PROVIDER_LABELS = { ollama: '本机 Ollama', deepseek: 'DeepSeek Flash' }
 
 const UI_MODE_KEY = 'guanluo.uiMode.v1'
 
@@ -133,9 +136,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const s2ConsentInput = el('input', { id: 'agentS2Consent', type: 'checkbox' })
   const s2ConsentText = el('span', {}, '授权多步规划')
   s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
+  const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': '多步规划模型提供商', hidden: '' })
   const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, '撤销')
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, '暂停 / 接管')
-  dockActions.append(s2ConsentLabel, undoBtn, takeoverBtn)
+  dockActions.append(s2ConsentLabel, s2ProviderSelect, undoBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
@@ -247,9 +251,26 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   function renderState() {
     const state = bus.getWorldState({ includeVisibleParts: false })
     noWebglBanner.hidden = state.viewport.webglAvailable !== false
-    const hasLivePlanner = Boolean(local() && (state.capabilities?.providers || []).some(p => p === 'deepseek' || p === 'ollama'))
+    const providers = availableLiveProviders()
+    const hasLivePlanner = providers.length > 0
     s2ConsentLabel.hidden = !hasLivePlanner
-    if (!hasLivePlanner) s2ConsentInput.checked = false
+    s2ProviderSelect.hidden = !hasLivePlanner
+    if (!hasLivePlanner) {
+      s2ConsentInput.checked = false
+      s2ProviderSelect.replaceChildren()
+    } else {
+      const existing = [...s2ProviderSelect.options].map(o => o.value).join(',')
+      const nextKey = providers.join(',')
+      if (existing !== nextKey) {
+        const prev = s2ProviderSelect.value
+        s2ProviderSelect.replaceChildren()
+        for (const id of providers) {
+          s2ProviderSelect.append(new Option(PROVIDER_LABELS[id] || id, id))
+        }
+        if (providers.includes(prev)) s2ProviderSelect.value = prev
+        else if (providers.includes('deepseek')) s2ProviderSelect.value = 'deepseek'
+      }
+    }
     undoBtn.disabled = state.undoDepth <= 0
     if (state.guide.active) {
       liveCaption.hidden = false
@@ -292,7 +313,11 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     sendBtn.disabled = true
     setStatus(`执行中：${trimmed}`, 'info')
     try {
-      const out = await router.handle(trimmed, { consent: Boolean(s2ConsentInput?.checked), source: 'agent_ui' })
+      const out = await router.handle(trimmed, {
+        consent: Boolean(s2ConsentInput?.checked),
+        provider: s2ProviderSelect?.value || null,
+        source: 'agent_ui'
+      })
       if (out.ok) {
         setStatus(out.message || '已完成', 'info')
         maybeShowEvidenceFromResults(out.results)

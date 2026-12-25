@@ -296,7 +296,7 @@ export function createAgentRouter({
     }
   }
 
-  async function handle(input, { consent = false, signal, source = 'agent_router' } = {}) {
+  async function handle(input, { consent = false, provider = null, signal, source = 'agent_router' } = {}) {
     const state = bus.getWorldState({ includeVisibleParts: false })
     const route = classifySystem1(input, state)
 
@@ -406,15 +406,16 @@ export function createAgentRouter({
             step,
             maxSteps,
             state: stepState,
-            history: results
+            history: results,
+            provider
           }, linkedSignal)
         } catch (err) {
           if (linkedSignal.aborted) {
-            return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
           }
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, modelCalls }
           }
           continue
         }
@@ -423,6 +424,7 @@ export function createAgentRouter({
           return {
             ok: false,
             tier: 'system2',
+            ...(provider ? { provider } : {}),
             code: ERROR_CODES.SAFETY_BLOCKED,
             message: notices[proposal.blocked] || notices.safety,
             results,
@@ -431,14 +433,14 @@ export function createAgentRouter({
         }
 
         if (proposal?.done) {
-          return { ok: true, tier: 'system2', message: proposal.reply || '已完成多步任务', results, modelCalls }
+          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, modelCalls }
         }
 
         if (proposal?.invalid || !proposal || typeof proposal.tool !== 'string') {
           results.push({ ok: false, invalid: proposal?.invalid || 'format', reason: proposal?.reason || '输出不符合工具 JSON 格式' })
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, modelCalls }
           }
           continue
         }
@@ -449,16 +451,16 @@ export function createAgentRouter({
         if (!res.ok) {
           const code = res.error?.code
           if ([ERROR_CODES.SAFETY_BLOCKED, ERROR_CODES.APPROVAL_REQUIRED, ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER].includes(code)) {
-            return { ok: false, tier: 'system2', code, message: res.error.message, approval: res.approval || null, results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code, message: res.error.message, approval: res.approval || null, results, modelCalls }
           }
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, modelCalls }
           }
         }
       }
 
-      return { ok: false, tier: 'system2', code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, modelCalls }
+      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, modelCalls }
     } finally {
       if (activeController === controller) activeController = null
     }

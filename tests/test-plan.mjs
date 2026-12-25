@@ -128,8 +128,8 @@ export function plan(mode,paths=[]){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
      }
-     if(path==='tools/agentStep.mjs'||path==='tools/planner.mjs'||path==='tools/agent-bridge.mjs'||path==='tools/mcp-server.mjs'||path==='tools/serve.mjs'||path==='tools/dictation.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
-        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e|agent-first-ui|agent-system2-real)\.mjs$/.test(path)){
+     if(path==='tools/agentStep.mjs'||path==='tools/planner.mjs'||path==='tools/ollama.mjs'||path==='tools/agent-bridge.mjs'||path==='tools/mcp-server.mjs'||path==='tools/serve.mjs'||path==='tools/dictation.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
+        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e|agent-first-ui|agent-system2-real|agent-system2-compare)\.mjs$/.test(path)){
        // Keep paid/public/browser-only guide scripts isolated from suite-groups;
        // map them to offline core/roadmap checks when changed.
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')

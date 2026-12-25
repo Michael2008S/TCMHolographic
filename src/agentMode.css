@@ -74,6 +74,8 @@ body.agentFirst #agentFirstRoot{display:block}
 #agentS2ConsentLabel{margin-right:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#c7eae1;cursor:pointer;white-space:nowrap}
 #agentS2ConsentLabel[hidden]{display:none}
 #agentS2Consent{accent-color:#34a890;cursor:pointer}
+#agentS2Provider{padding:3px 7px;border-radius:8px;border:1px solid #497173;background:#0c2227;color:#d8f4ec;font-size:12px;max-width:140px}
+#agentS2Provider[hidden]{display:none}
 #agentDockActions button{padding:4px 10px;border-radius:9px;border:1px solid #497173;background:#132f33;color:#dff3ee;font-size:12px;cursor:pointer;white-space:nowrap}
 #agentDockActions button:disabled{opacity:.45;cursor:default}
 

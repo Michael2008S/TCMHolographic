@@ -1,4 +1,10 @@
-const host='http://127.0.0.1:11434/api/'
+export function ollamaHost(env=process.env){
+ const raw=env?.GUANLUO_OLLAMA_PORT
+ if(raw===undefined||raw==='')return 'http://127.0.0.1:11434/api/'
+ const port=Number(raw)
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error('invalid ollama port')
+ return 'http://127.0.0.1:'+port+'/api/'
+}
 export function localName(name){
  return typeof name==='string'&&/^[a-z0-9][a-z0-9._/-]*(?::[a-z0-9._-]+)?$/i.test(name)&&
     !/cloud/i.test(name)&&!name.includes('..')&&!name.includes('//')
@@ -7,6 +13,7 @@ export function localName(name){
 // alias can still point at a remote model. Never pull or follow redirects.
 export async function localChat(request,name,messages,format,signal,limit=384){
  if(!localName(name))throw Error('invalid model')
+ const host=ollamaHost()
  const tags=await request(host+'tags',{signal,redirect:'error'})
  if(!tags.ok)throw Error('unavailable')
  const {models}=await tags.json()
