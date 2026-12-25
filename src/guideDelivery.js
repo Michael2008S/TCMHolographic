@@ -1,4 +1,5 @@
 import {composeScript} from './guideScript.js'
+import {guideDurationBounds,guideRanges} from './guideDecision.js'
 import {shortCode,shortInput} from './shortLesson.js'
 import {searchClassics,queryKnowledge,createStoryboard,findScene,generateNarration,createQuiz} from './guideTools.js'
 import {verifyGuide} from './guideVerify.js'
@@ -22,6 +23,7 @@ function encode({task,rows,quiz,script}){
  const focus=topic==='wrist'&&rows.find(r=>r.uid===quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
  return guidePrefix+[topic,lang,audience,focus,...(script?['s1-'+script]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
 }
+const canonicalLengths={breath:[30,26,22],wrist:[60,90,110],digits:[30]}
 export function importGuide(text){
  const start=performance.now()
  if(typeof text==='string'&&text.startsWith(publicGuide+guidePrefix))text=text.slice(publicGuide.length)
@@ -36,9 +38,24 @@ export function importGuide(text){
  const shots=seq.scenes.map(({key,citation,seconds},i)=>({key,citation,seconds,step:seq.steps[i]}))
  if(topic==='frame'){
    if(shots.length!==1||shots[0].citation||shots[0].step.kind==='reading')throw Error('只接收单个公开画面')
+   const frameBounds=guideDurationBounds('frame',1)
+   if(task.seconds<frameBounds.min||task.seconds>frameBounds.max)throw Error('时长与镜头不匹配')
  }else{
-   const expected=createStoryboard(task,findScene(task)).slice(-shots.length)
-   if(shots.length!==expected.length||shots.some(({key,citation},i)=>key!==expected[i].key||citation!==expected[i].citation))throw Error('画面与来源不匹配')
+   // Validate total against shot-count bounds (also blocks >120s and >topic max since
+   // wrist/breath <=6 shots -> 120s and digits =2 shots -> 40s) before resolving the base storyboard.
+   const tailBounds=guideDurationBounds(topic,shots.length)
+   const topicBounds=guideDurationBounds(topic)
+   if(!tailBounds||task.seconds<tailBounds.min||task.seconds>tailBounds.max)throw Error('时长与镜头不匹配')
+   const primarySeconds=task.seconds<topicBounds.min?guideRanges[topic].default:task.seconds
+   const candidateLengths=[...new Set([primarySeconds,...(canonicalLengths[topic]||[])])]
+   const matches=candidateLengths.some(seconds=>{
+     const lookup={...task,seconds}
+     const template=createStoryboard(lookup,findScene(lookup))
+     if(shots.length>template.length)return false
+     const expected=template.slice(-shots.length)
+     return shots.every(({key,citation},i)=>key===expected[i].key&&citation===expected[i].citation)
+   })
+   if(!matches)throw Error('画面与来源不匹配')
  }
  ensureShotIds(shots)
  const sources=searchClassics(task),relations=topic==='wrist'?queryKnowledge():[]
@@ -58,8 +75,12 @@ export function prepareDelivery(draft){
  verifyGuide(draft)
  const code=encode(draft)
  const received=importGuide(code)
- const visible=d=>JSON.stringify([d.task.lang,d.rows.map(r=>[r.key,r.seconds,r.cues,r.citationData?.revision]),
-   d.quiz?.prompt,d.quiz?.choices,d.quiz?.answer,d.rows.findIndex(r=>r.uid===d.quiz?.target)])
+ const visible=d=>JSON.stringify([
+   d.task.topic,d.task.lang,d.task.audience,d.task.side??null,
+   d.rows.map(r=>[r.key,r.seconds,r.title,r.warning,r.origin,r.basis??null,r.cues,r.citationData??null,r.proof,r.cueEvidence]),
+   d.relations,
+   d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null
+ ])
  if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
  const url=(publicGuide+code).length<=780?publicGuide+code:null
  return {code,received,url}

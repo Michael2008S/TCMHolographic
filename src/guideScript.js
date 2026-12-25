@@ -97,22 +97,187 @@ export function scriptMaterials({task,rows}){
  })
 }
 
+function loc(task,zh,en){
+ return task.lang==='en'?en:task.lang==='zh-Hant'?traditionalText(zh):zh
+}
+function dedupeItems(items){
+ const seen=new Set(),out=[]
+ for(const item of items){
+   if(!item)continue
+   const k=item.kind+':'+item.id
+   if(seen.has(k))continue
+   seen.add(k)
+   out.push(item)
+ }
+ return out
+}
+function classicItem(sources,id,scope,task){
+ const s=sources?.find(x=>x.id===id)
+ if(!s)return null
+ return {
+   kind:'classic',
+   id:s.id,
+   scope,
+   quote:s.quote,
+   ref:s.ref,
+   edition:s.edition,
+   revision:s.revision,
+   url:s.url,
+   note:loc(task,'古籍摘句（整理稿待核）','Classical excerpt (edition pending review)'),
+   review:'pending'
+ }
+}
+function relationItem(relations,id,scope,task){
+ const e=relations?.find(x=>x.id===id)
+ if(!e)return null
+ return {
+   kind:'relation',
+   id:e.id,
+   scope,
+   ref:e.id+' · '+e.from+' '+e.relation+' '+e.to,
+   note:loc(task,'图谱关系 · '+(e.context||e.relation)+'（待复核）','Graph relation · '+(e.context||e.relation)+' (pending review)'),
+   review:'pending'
+ }
+}
+function proofAnatomyItems(row,scope,task){
+ const proofs=(row.proof||[]).filter(p=>['现代解剖','估算外形','模型参照','指骨对照'].includes(p.type))
+ const chosen=proofs.filter(p=>p.type==='现代解剖'||p.type==='估算外形'||p.type==='指骨对照')
+ const list=chosen.length?chosen:proofs.slice(0,1)
+ return list.map((p,i)=>({
+   kind:'anatomy_ref',
+   id:p.type==='现代解剖'||p.type==='模型参照'?'BodyParts3D:'+row.key+(i?':'+i:''):row.key+':anat:'+i,
+   scope,
+   ref:p.label,
+   ...(p.url?{url:p.url}:{}),
+   note:loc(task,'解剖与模型参照（待复核）','Anatomy & model reference (pending review)'),
+   review:'pending'
+ }))
+}
+function questionItem(id,task){
+ return {
+   kind:'question',
+   id,
+   scope:'cue',
+   note:loc(task,'观察提问，引导核对画面与文字','Guiding question to inspect the view and text'),
+   review:'editorial'
+ }
+}
+function visualItem(id,task){
+ return {
+   kind:'visual',
+   id,
+   scope:'cue',
+   note:loc(task,'编者画面示意与观察引导','Editorial visual guidance'),
+   review:'editorial'
+ }
+}
+function editorialItem(id,task){
+ return {
+   kind:'editorial',
+   id,
+   scope:'cue',
+   note:loc(task,'编者白话释读，待专业复核','Editorial explanation, pending review'),
+   review:'editorial'
+ }
+}
+
+function controlledClauseItems(task,row,sources,relations,clause,open,fact,end){
+ const key=row.key
+ const baseKey=task.topic==='wrist'?key.slice(0,-2):key
+ if(task.topic==='wrist'&&baseKey==='route:LU'){
+   if(clause==='open')return open===0?[questionItem(key+':q',task)]:[visualItem(key+':vis',task)]
+   if(clause==='fact')return [classicItem(sources,'w0','cue',task),relationItem(relations,'R03','cue',task),visualItem('route:LU',task)]
+   if(clause==='end')return [questionItem(key+':q:end',task)]
+ }
+ if(task.topic==='wrist'&&(baseKey==='point:LU10'||baseKey==='point:LU11')){
+   if(clause==='open')return open===0?[questionItem(key+':q',task)]:[visualItem(key+':vis',task)]
+   if(clause==='fact')return [classicItem(sources,'w0','cue',task),editorialItem(key+':ed',task)]
+   if(clause==='end')return [editorialItem(key+':ed',task),visualItem(key+':vis:ref',task)]
+ }
+ if(task.topic==='wrist'&&baseKey==='fork:LU.hands'){
+   if(clause==='open'){
+     return open===0
+       ?[classicItem(sources,'w0','cue',task),relationItem(relations,'R03','cue',task),questionItem(key+':q',task)]
+       :[classicItem(sources,'w0','cue',task),relationItem(relations,'R03','cue',task),relationItem(relations,'R04','cue',task)]
+   }
+   if(clause==='fact')return [classicItem(sources,'w1','cue',task),relationItem(relations,'R04','cue',task),relationItem(relations,'R05','cue',task)]
+   if(clause==='end')return [visualItem(key+':vis',task),...proofAnatomyItems(row,'reference',task)]
+ }
+ if(task.topic==='digits'&&(key==='reading:t1d0'||key==='reading:t1d2')){
+   if(clause==='open')return open===0?[questionItem(key+':q',task)]:[editorialItem(key+':ed',task)]
+   return [classicItem(sources,row.citation,'cue',task),editorialItem(key+':ed',task)]
+ }
+ // breath, frame, and extended wrist shots (belongs:G83, route:LI): no classic quote
+ if(clause==='open')return open===0?[questionItem(key+':q',task)]:[visualItem(key+':vis',task)]
+ return [visualItem(key+':vis',task),...proofAnatomyItems(row,'reference',task)]
+}
+
+function standardCueItems(task,row,sources,relations,cueIndex){
+ const key=row.key
+ const baseKey=task.topic==='wrist'?key.slice(0,-2):key
+ const cues=row.cues||[]
+ if(task.topic==='wrist'&&baseKey==='fork:LU.hands'){
+   if(cues.length>=4){
+     if(cueIndex===0)return [classicItem(sources,'w0','cue',task),relationItem(relations,'R03','cue',task),...proofAnatomyItems(row,'reference',task)]
+     if(cueIndex===1)return [classicItem(sources,'w0','cue',task),relationItem(relations,'R03','cue',task)]
+     if(cueIndex===2)return [classicItem(sources,'w1','cue',task),relationItem(relations,'R04','cue',task),relationItem(relations,'R05','cue',task)]
+     return [classicItem(sources,'w1','cue',task),visualItem(key+':vis',task)]
+   }
+   return [classicItem(sources,'w1','cue',task),relationItem(relations,'R04','cue',task),relationItem(relations,'R05','cue',task),visualItem(key+':vis',task)]
+ }
+ if(task.topic==='wrist'&&baseKey==='route:LU'){
+   if(cues.length===1)return [visualItem('route:LU',task),...proofAnatomyItems(row,'reference',task)]
+   if(cueIndex===0)return [visualItem('route:LU',task),...proofAnatomyItems(row,'reference',task)]
+   return [classicItem(sources,'w0','cue',task),relationItem(relations,'R03','cue',task),visualItem('route:LU',task)]
+ }
+ if(task.topic==='wrist'&&(baseKey==='point:LU10'||baseKey==='point:LU11')){
+   return [classicItem(sources,'w0','shot',task),editorialItem(key+':ed',task)]
+ }
+ if(task.topic==='digits'&&row.citation){
+   return [classicItem(sources,row.citation,'cue',task),editorialItem(key+':ed',task)]
+ }
+ return [visualItem(key+':vis',task),...proofAnatomyItems(row,'reference',task)]
+}
+
+export function buildCueEvidence(task,row,sources=[],relations=[],scriptCodeForRow=null){
+ const cues=row.cues||[]
+ if(typeof scriptCodeForRow==='string'&&/^[012]{3}$/.test(scriptCodeForRow)){
+   const [open,fact,end]=scriptCodeForRow.split('').map(Number)
+   const clauses=[]
+   if(open!==2)clauses.push('open')
+   clauses.push('fact')
+   if(end===1)clauses.push('end')
+   const grouped=cues.length===2?[[clauses[0]],clauses.slice(1)]:[clauses]
+   return cues.map(([t,text],i)=>{
+     const active=grouped[i]||clauses
+     const items=dedupeItems(active.flatMap(cl=>controlledClauseItems(task,row,sources,relations,cl,open,fact,end)))
+     return {t,text,hasClassic:items.some(x=>x.kind==='classic'),reviewStatus:'pending',items}
+   })
+ }
+ return cues.map(([t,text],i)=>{
+   const items=dedupeItems(standardCueItems(task,row,sources,relations,i))
+   return {t,text,hasClassic:items.some(x=>x.kind==='classic'),reviewStatus:'pending',items}
+ })
+}
+
 // Each code gives the opening, the mandatory factual clause and an optional
 // closing. Recreate the exact same cues for playback, export and import.
 export function composeScript(draft,script){
- const {task,rows}=draft
+ const {task,rows,sources=[],relations=[]}=draft
  if(typeof script!=='string'||script.length!==3*rows.length||!/^[012]+$/.test(script))throw Error('讲稿长度或编号无效')
  const materials=scriptMaterials(draft)
  return rows.map((r,i)=>{
-   const [open,fact,end]=script.slice(3*i,3*i+3).split('').map(Number)
+   const code=script.slice(3*i,3*i+3)
+   const [open,fact,end]=code.split('').map(Number)
    const m=materials[i]
-   if(!m.choices.includes(script.slice(3*i,3*i+3)))throw Error('讲稿选句与依据不符')
+   if(!m.choices.includes(code))throw Error('讲稿选句与依据不符')
    const fork=task.topic==='wrist'&&r.step.kind==='fork'
    const parts=[m.open[open],m.fact[fact],end?m.close:null].filter(Boolean)
    const join=task.lang==='en'?' ':''
    let cues=[[0,parts.join(join)]]
    if(fork&&open!==2&&r.seconds>=9)cues=[[0,parts[0]],[.5,parts.slice(1).join(join)]]
    else if(!fork&&r.seconds>=9&&parts.length>1)cues=[[0,parts[0]],[.45,parts.slice(1).join(join)]]
-   return {...r,cues,origin:'AI 依据式组稿 · 待复核',basis:m.evidence.id}
+   const next={...r,cues,origin:'AI 依据式组稿 · 待复核',basis:m.evidence.id}
+   return {...next,cueEvidence:buildCueEvidence(task,next,sources,relations,code)}
  })
 }

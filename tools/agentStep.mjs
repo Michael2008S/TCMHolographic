@@ -44,6 +44,14 @@ export async function agentStep(input,run,signal){
    return {script}
  }
  const context=checkContext(input.context)
+ if(context.gap){
+   const format={type:'object',properties:{recovery:{type:'string',enum:context.allowed}},required:['recovery'],additionalProperties:false}
+   const system='导览制作遇到证据缺口或工具异常。依据 gap 与 allowed 选择一个恢复动作，只返回 JSON 对象 {"recovery":"..."}。'+
+     '可选动作含义：recheck_edition 复查同版原文或重试该工具一次；text_only 仅依据已核实原文收窄为纯文字阅读（不虚构缺失结论）；switch_topic 建议改讲其他主题；stop 安全停止。'+
+     '严禁虚构来源、严禁绕过核验，不要输出任何解释或额外字段。'
+   const data=await run(input,{format,messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(context)}]},signal)
+   return validate(data)
+ }
  const {pending}=context
  const schedules=pending.length?null:Object.fromEntries(pacingOptions(context).map((plan,i)=>['P'+i,plan]))
  const fields=pending.length?{tools:{type:'array',items:{type:'string',enum:pending},minItems:1,maxItems:pending.length}}:
