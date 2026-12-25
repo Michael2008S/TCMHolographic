@@ -4,6 +4,7 @@ import {parseTask} from '../src/guideTask.js'
 import {tourIntent,reviseGuide,cueSource,cueEvidence} from '../src/guidePlayback.js'
 import {importGuide} from '../src/guideDelivery.js'
 import {runGuide} from '../src/guideRunner.js'
+import {createStoryboard} from '../src/guideTools.js'
 import {notices} from '../src/chatKnowledge.js'
 
 test('真实插问、复合改稿和时长边界',()=>{
@@ -173,4 +174,82 @@ test('C3b: cueEvidence 与 cueSource 按实际字幕起时查证，兼容历史 
  }
  const revised=await reviseGuide(d,{side:'L'})
  assert.ok(revised.rows.every(r=>r.cueEvidence.every(e=>e.reviewStatus==='pending')))
+})
+
+test('C4a: 按镜号与出现次序定位剩余段改稿、二次尾改不复活已删镜头、重复镜号映射与接收帧改稿',async()=>{
+ // 1. Breath from Shot 2 (from=1, 5 shots): en 30s and compressed 20s
+ const breath=await runGuide(parseTask('用30秒讲解呼吸'))
+ assert.equal(breath.rows.length,6)
+ const bTail30=await reviseGuide(breath,{lang:'en',seconds:30},1)
+ assert.equal(bTail30.rows.length,5)
+ assert.equal(bTail30.task.lang,'en')
+ assert.equal(bTail30.task.seconds,30)
+ assert.deepEqual(bTail30.rows.map(r=>r.uid),breath.rows.slice(1).map(r=>r.uid))
+ assert.deepEqual(bTail30.rows.map(r=>r.key),breath.rows.slice(1).map(r=>r.key))
+ assert.equal(prepareDelivery(bTail30).received.rows.length,5)
+
+ const bTail20=await reviseGuide(breath,{lang:'en',seconds:20},1)
+ assert.equal(bTail20.rows.length,5)
+ assert.equal(bTail20.task.seconds,20)
+ assert.deepEqual(bTail20.rows.map(r=>r.uid),breath.rows.slice(1).map(r=>r.uid))
+ assert.deepEqual(prepareDelivery(bTail20).received.rows.map(r=>r.seconds),[4,4,4,4,4])
+
+ // 2. Sequential 2nd tail edit on already-sliced tail never resurrects deleted Shot 1
+ const bTail2=await reviseGuide(bTail30,{lang:'zh-Hant',seconds:20},1)
+ assert.equal(bTail2.rows.length,4)
+ assert.equal(bTail2.task.lang,'zh-Hant')
+ assert.equal(bTail2.task.seconds,20)
+ assert.deepEqual(bTail2.rows.map(r=>r.uid),breath.rows.slice(2).map(r=>r.uid))
+ assert.deepEqual(bTail2.rows.map(r=>r.key),breath.rows.slice(2).map(r=>r.key))
+ assert.equal(prepareDelivery(bTail2).received.rows.length,4)
+
+ // 3. Breath Shots 1 (from=0) and 3 (from=2)
+ const bShot1=await reviseGuide(breath,{lang:'en',seconds:30},0)
+ assert.equal(bShot1.rows.length,6)
+ assert.deepEqual(bShot1.rows.map(r=>r.uid),breath.rows.map(r=>r.uid))
+ const bShot3=await reviseGuide(breath,{lang:'en',seconds:24},2)
+ assert.equal(bShot3.rows.length,4)
+ assert.deepEqual(bShot3.rows.map(r=>r.uid),breath.rows.slice(2).map(r=>r.uid))
+ assert.equal(prepareDelivery(bShot3).received.rows.length,4)
+
+ // Default seconds when !edit.seconds sums remaining shots
+ const bLangOnly=await reviseGuide(breath,{lang:'en'},1)
+ assert.equal(bLangOnly.rows.length,5)
+ assert.equal(bLangOnly.task.seconds,breath.rows.slice(1).reduce((n,r)=>n+r.seconds,0))
+
+ // 4. Wrist Shots 2 (from=1) and 3 (from=2)
+ const wrist=await runGuide(parseTask('用60秒讲解右腕后两线'))
+ const wShot2=await reviseGuide(wrist,{lang:'en',seconds:30},1)
+ assert.equal(wShot2.rows.length,3)
+ assert.deepEqual(wShot2.rows.map(r=>r.uid),wrist.rows.slice(1).map(r=>r.uid))
+ assert.equal(prepareDelivery(wShot2).received.rows.length,3)
+ const wShot3=await reviseGuide(wrist,{lang:'en',seconds:16},2)
+ assert.equal(wShot3.rows.length,2)
+ assert.deepEqual(wShot3.rows.map(r=>r.uid),wrist.rows.slice(2).map(r=>r.uid))
+ assert.equal(prepareDelivery(wShot3).received.rows.length,2)
+
+ // 5. 4 repeated same-key mapping (A06) preserving occurrence order + wrist side-switch stripped match
+ const prev4=['u1','u2','u3','u4'].map(uid=>({key:'frame:cage.31.inhale',uid}))
+ const lesson4={steps:[0,1,2,3].map(()=>({kind:'frame',id:'cage.31.inhale',seconds:5}))}
+ const mapped4=createStoryboard({topic:'breath',lang:'zh-CN'},lesson4,prev4)
+ assert.deepEqual(mapped4.map(r=>r.uid),['u1','u2','u3','u4'])
+
+ const prevWrist=['wl1','wl2'].map(uid=>({key:'point:LU10:L',uid}))
+ const lessonWrist={steps:[0,1].map(()=>({kind:'point',id:'LU10',side:'R',seconds:8}))}
+ const mappedWrist=createStoryboard({topic:'wrist',lang:'zh-CN',side:'R'},lessonWrist,prevWrist)
+ assert.deepEqual(mappedWrist.map(r=>r.uid),['wl1','wl2'])
+
+ // 6. Received frame without hash edited to en 12s reuses verified step and keeps uid
+ const frame=await runGuide(parseTask('8秒讲解当前画面',{hash:'#scene/1/study/cage/L/31/0~hold.inhale'}))
+ const receivedFrame=importGuide(prepareDelivery(frame).code)
+ assert.equal(receivedFrame.task.hash,undefined)
+ const frameEn12=await reviseGuide(receivedFrame,{lang:'en',seconds:12})
+ assert.equal(frameEn12.task.lang,'en')
+ assert.equal(frameEn12.task.seconds,12)
+ assert.equal(frameEn12.rows[0].uid,receivedFrame.rows[0].uid)
+ assert.equal(frameEn12.rows[0].key,receivedFrame.rows[0].key)
+ assert.equal(frameEn12.quiz,null)
+ assert.equal(prepareDelivery(frameEn12).received.task.seconds,12)
+ await assert.rejects(reviseGuide(receivedFrame,{lang:'en',seconds:3}),/4 秒.*20 秒/)
+ await assert.rejects(reviseGuide(receivedFrame,{lang:'en',seconds:21}),/4 秒.*20 秒/)
 })

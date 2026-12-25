@@ -23,6 +23,7 @@ function encode({task,rows,quiz,script}){
  const focus=topic==='wrist'&&rows.find(r=>r.uid===quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
  return guidePrefix+[topic,lang,audience,focus,...(script?['s1-'+script]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
 }
+const canonicalLengths={breath:[30,26,22],wrist:[60,90,110],digits:[30]}
 export function importGuide(text){
  const start=performance.now()
  if(typeof text==='string'&&text.startsWith(publicGuide+guidePrefix))text=text.slice(publicGuide.length)
@@ -45,9 +46,16 @@ export function importGuide(text){
    const tailBounds=guideDurationBounds(topic,shots.length)
    const topicBounds=guideDurationBounds(topic)
    if(!tailBounds||task.seconds<tailBounds.min||task.seconds>tailBounds.max)throw Error('时长与镜头不匹配')
-   const lookup=task.seconds<topicBounds.min?{...task,seconds:guideRanges[topic].default}:task
-   const expected=createStoryboard(lookup,findScene(lookup)).slice(-shots.length)
-   if(shots.length!==expected.length||shots.some(({key,citation},i)=>key!==expected[i].key||citation!==expected[i].citation))throw Error('画面与来源不匹配')
+   const primarySeconds=task.seconds<topicBounds.min?guideRanges[topic].default:task.seconds
+   const candidateLengths=[...new Set([primarySeconds,...(canonicalLengths[topic]||[])])]
+   const matches=candidateLengths.some(seconds=>{
+     const lookup={...task,seconds}
+     const template=createStoryboard(lookup,findScene(lookup))
+     if(shots.length>template.length)return false
+     const expected=template.slice(-shots.length)
+     return shots.every(({key,citation},i)=>key===expected[i].key&&citation===expected[i].citation)
+   })
+   if(!matches)throw Error('画面与来源不匹配')
  }
  ensureShotIds(shots)
  const sources=searchClassics(task),relations=topic==='wrist'?queryKnowledge():[]

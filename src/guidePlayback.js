@@ -1,12 +1,12 @@
 import {guard,notices} from './chatKnowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {guideTiming} from './guideTask.js'
-import {guideDurationBounds,guideRanges} from './guideDecision.js'
+import {guideDurationBounds} from './guideDecision.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
 import {composeScript} from './guideScript.js'
 import {shotKey} from './shotOptions.js'
-import {createQuiz,generateNarration} from './guideTools.js'
+import {createQuiz,generateNarration,searchClassics,queryKnowledge} from './guideTools.js'
 
 export function tourIntent(input){
  const rawBlocked=guard(input)
@@ -56,7 +56,13 @@ export function cueSource(draft,index,t=0){
  return src?{...src,evidence:ev}:null
 }
 export async function reviseGuide(draft,edit,from=0){
- const task={...draft.task,lang:edit.lang||draft.task.lang,seconds:edit.seconds||draft.task.seconds,side:edit.side||draft.task.side}
+ const baseSeconds=edit.seconds!=null?edit.seconds:draft.task.seconds
+ const task={
+   ...draft.task,
+   lang:edit.lang||draft.task.lang,
+   seconds:baseSeconds,
+   ...(draft.task.topic==='wrist'?{side:edit.side||draft.task.side}:{})
+ }
  if(edit.side&&!edit.seconds&&!edit.lang&&draft.task.topic==='wrist'){
    const shots=draft.rows.map(r=>{
      const step={...r.step,side:task.side}
@@ -68,25 +74,57 @@ export async function reviseGuide(draft,edit,from=0){
    return next
  }
  if(from){
-   const remainingCount=draft.rows.length-from
-   const tailBounds=Number.isInteger(from)&&from>0&&guideDurationBounds(task.topic,remainingCount)
-   if(!tailBounds||!Number.isInteger(task.seconds)||task.seconds<tailBounds.min||task.seconds>tailBounds.max)
+   if(!Number.isInteger(from)||from<0||from>=draft.rows.length)
      throw Error('剩余镜头无法容纳该时长')
-   const topicBounds=guideRanges[task.topic]
-   const baseSeconds=task.seconds<topicBounds.min?Math.max(topicBounds.min,Math.min(topicBounds.max,draft.task.seconds)):task.seconds
-   const next=await runGuide(baseSeconds===task.seconds?task:{...task,seconds:baseSeconds},{previous:draft})
-   const key=draft.rows[from].key
-   const start=next.rows.findIndex(r=>r.key===key)
-   if(start<0||draft.rows.filter(r=>r.key===key).length>1)throw Error('无法唯一匹配当前镜头')
-   const rows=next.rows.slice(start)
-   if(task.seconds<4*rows.length||task.seconds>20*rows.length)throw Error('剩余镜头无法容纳该时长')
-   for(const [i,r] of rows.entries()){
-     r.seconds=r.step.seconds=Math.floor(task.seconds*(i+1)/rows.length)-Math.floor(task.seconds*i/rows.length)
+   const remaining=draft.rows.slice(from)
+   const remainingSum=remaining.reduce((n,r)=>n+r.seconds,0)
+   const tailSeconds=edit.seconds!=null?edit.seconds:remainingSum
+   const tailTask={...task,seconds:tailSeconds}
+   const tailBounds=guideDurationBounds(tailTask.topic,remaining.length)
+   if(!tailBounds||!Number.isInteger(tailTask.seconds)||tailTask.seconds<tailBounds.min||tailTask.seconds>tailBounds.max)
+     throw Error('剩余镜头无法容纳该时长')
+   const shots=remaining.map((r,i)=>{
+     const seconds=Math.floor(tailTask.seconds*(i+1)/remaining.length)-Math.floor(tailTask.seconds*i/remaining.length)
+     const step=tailTask.topic==='wrist'&&tailTask.side?{...r.step,side:tailTask.side,seconds}:{...r.step,seconds}
+     return {key:shotKey(step),uid:r.uid,...(r.citation?{citation:r.citation}:{}),seconds,step}
+   })
+   const sources=searchClassics(tailTask)
+   const relations=tailTask.topic==='wrist'?queryKnowledge():[]
+   const rows=generateNarration(tailTask,shots,sources,relations)
+   const quiz=tailTask.topic==='frame'?null:createQuiz(tailTask,rows)
+   const next={
+     mode:'local',
+     task:tailTask,
+     rows,
+     sources,
+     relations,
+     quiz,
+     from,
+     ...(draft.notice!==undefined?{notice:draft.notice}:{}),
+     trace:[]
    }
-   next.task=task
-   next.rows=generateNarration(task,rows,next.sources)
-   next.quiz=createQuiz(task,next.rows)
-   next.from=from
+   verifyGuide(next)
+   return withHistory(draft,next)
+ }
+ if(draft.task.topic==='frame'&&!task.hash){
+   verifyGuide(draft)
+   const frameBounds=guideDurationBounds('frame',1)
+   if(!Number.isInteger(task.seconds)||task.seconds<frameBounds.min||task.seconds>frameBounds.max)
+     throw Error('单个画面至少 4 秒，最多 20 秒。')
+   const r=draft.rows[0]
+   const step={...r.step,seconds:task.seconds}
+   const shots=[{key:shotKey(step),uid:r.uid,seconds:task.seconds,step}]
+   const rows=generateNarration(task,shots,[],[])
+   const next={
+     mode:'local',
+     task,
+     rows,
+     sources:[],
+     relations:[],
+     quiz:null,
+     ...(draft.notice!==undefined?{notice:draft.notice}:{}),
+     trace:[]
+   }
    verifyGuide(next)
    return withHistory(draft,next)
  }

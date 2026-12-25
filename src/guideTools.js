@@ -28,8 +28,13 @@ export function createStoryboard(t,lesson,previous=[]){
  })
  if(!rows)throw Error('文字对读每句最多 20 秒，请选择 20 至 40 秒。' )
  const pool=previous.slice()
+ const stripSide=k=>typeof k==='string'&&/:[LR]$/.test(k)?k.slice(0,-2):null
  const scenes=rows.map((r,i)=>{
-   const same=pool.findIndex(v=>v.key===r.key)
+   let same=pool.findIndex(v=>v.key===r.key)
+   if(same<0&&t.topic==='wrist'){
+     const base=stripSide(r.key)
+     if(base)same=pool.findIndex(v=>stripSide(v.key)===base)
+   }
    const uid=same<0?undefined:pool.splice(same,1)[0].uid
    return {...r,uid,step:lesson.reading?{kind:'reading',id:r.citation,seconds:r.seconds}:lesson.steps[i]}
  })
