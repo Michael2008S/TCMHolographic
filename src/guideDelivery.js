@@ -76,7 +76,7 @@ export function prepareDelivery(draft){
  const code=encode(draft)
  const received=importGuide(code)
  const visible=d=>JSON.stringify([
-   d.task.topic,d.task.lang,d.task.audience,d.task.side??null,
+   d.task.topic,d.task.lang,d.task.audience,d.task.topic==='wrist'?(d.task.side??null):null,
    d.rows.map(r=>[r.key,r.seconds,r.title,r.warning,r.origin,r.basis??null,r.cues,r.citationData??null,r.proof,r.cueEvidence]),
    d.relations,
    d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null
