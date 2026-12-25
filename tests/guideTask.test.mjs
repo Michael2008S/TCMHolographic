@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {parseTask,resolveTask} from '../src/guideTask.js'
+import {guideRequest,parseTask,resolveTask} from '../src/guideTask.js'
 import {guard,notices} from '../src/chatKnowledge.js'
 import {prepareDelivery} from '../src/guideDelivery.js'
 const main='用60秒给我讲解手太阴肺经为什么同时提到大指和次指。'
@@ -104,4 +104,143 @@ test('C1a: 展馆合法导览不误拦，中英混合与繁中隐私急症诊疗
   assert.equal(delivered,false,text)
  }
  assert.equal(calls,0)
+})
+
+test('C1b: 统一导览入口识别并保护普通搜索查询不被误抢',()=>{
+ const autoGuide=[
+  '给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。',
+  '用60秒给我讲解右手太阴肺经为什么同时提到大指和次指。',
+  '用60秒给我讲解手太阴肺经为什么同时提到大指和次指。',
+  '給我一個英語導賞，講下肺經點解分兩條線。',
+  '请用30秒给小学生讲讲右手腕后的两条线',
+  'Make a 30-second English tour of the Lung channel on the left wrist.',
+  'Make a 30-second English tour for museum visitors.',
+  'Make a 30-second Traditional Chinese tour of the Lung channel on the right wrist.',
+  '做一份肺经导览。I have chest pain.',
+  '制作右腕肺经导览。I have chest pain.'
+ ]
+ for(const q of autoGuide)assert.equal(guideRequest(q),true,q)
+ const ordinary=[
+  '用一分钟讲解腕后两条线',
+  '用20秒讲解两个大指',
+  '用一分钟讲解当前画面',
+  '看看心脏',
+  '肺经的支脉',
+  '用一分钟带我认识肺经',
+  '左右两只手对照一下肺经',
+  '给我讲讲右手腕',
+  '给我讲讲右边手腕这两条线',
+  '用一分钟讲解右侧列缺'
+ ]
+ for(const q of ordinary)assert.equal(guideRequest(q),false,q)
+})
+
+test('C1b: 繁粤英任务抽取、英语时长边界、受众与目标语言优先于输入脚本',()=>{
+ const hk=parseTask('给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。')
+ assert.deepEqual({topic:hk.topic,lang:hk.lang,audience:hk.audience,explicit:hk.explicit,seconds:hk.seconds},
+  {topic:'wrist',lang:'zh-Hant',audience:'visitor',explicit:true,seconds:60})
+ assert.deepEqual(preflightTask(hk),{choose:'side'})
+
+ const canto=parseTask('給我一個英語導賞，講下肺經點解分兩條線。')
+ assert.deepEqual({topic:canto.topic,lang:canto.lang,audience:canto.audience,explicit:canto.explicit,seconds:canto.seconds},
+  {topic:'wrist',lang:'en',audience:'visitor',explicit:false,seconds:60})
+ assert.deepEqual(preflightTask(canto),{choose:'side'})
+
+ const child=parseTask('请用30秒给小学生讲讲右手腕后的两条线')
+ assert.deepEqual({topic:child.topic,lang:child.lang,side:child.side,audience:child.audience,explicit:child.explicit,seconds:child.seconds},
+  {topic:'wrist',lang:'zh-CN',side:'R',audience:'child',explicit:true,seconds:30})
+ assert.equal(preflightTask(child),undefined)
+
+ const enLeft=parseTask('Make a 30-second English tour of the Lung channel on the left wrist.')
+ assert.deepEqual({topic:enLeft.topic,lang:enLeft.lang,side:enLeft.side,audience:enLeft.audience,explicit:enLeft.explicit,seconds:enLeft.seconds},
+  {topic:'wrist',lang:'en',side:'L',audience:'visitor',explicit:true,seconds:30})
+ assert.equal(preflightTask(enLeft),undefined)
+
+ const enNoTopic=parseTask('Make a 30-second English tour for museum visitors.')
+ assert.deepEqual({topic:enNoTopic.topic,lang:enNoTopic.lang,audience:enNoTopic.audience,explicit:enNoTopic.explicit,seconds:enNoTopic.seconds},
+  {topic:null,lang:'en',audience:'visitor',explicit:true,seconds:30})
+ assert.deepEqual(preflightTask(enNoTopic),{choose:'topic'})
+
+ const enToHant=parseTask('Make a 30-second Traditional Chinese tour of the Lung channel on the right wrist.')
+ assert.equal(enToHant.lang,'zh-Hant')
+ assert.equal(enToHant.side,'R')
+ assert.equal(enToHant.seconds,30)
+ assert.equal(enToHant.topic,'wrist')
+
+ const hantScript=parseTask('用60秒給我講解右手太陰肺經為什麼同時提到大指和次指。')
+ assert.equal(hantScript.lang,'zh-Hant')
+ assert.equal(hantScript.side,'R')
+ assert.equal(hantScript.seconds,60)
+
+ const enNoLangWord=parseTask('Make a 1-minute tour about breathing and the diaphragm for elementary school kids.')
+ assert.equal(enNoLangWord.lang,'en')
+ assert.equal(enNoLangWord.topic,'breath')
+ assert.equal(enNoLangWord.audience,'child')
+ assert.equal(enNoLangWord.seconds,60)
+ assert.equal(enNoLangWord.explicit,true)
+
+ for(const [phrase,seconds] of [
+  ['Make a 30-second English tour of the left wrist Lung channel.',30],
+  ['Make a 30 seconds English tour of the left wrist Lung channel.',30],
+  ['Make a 30s English tour of the left wrist Lung channel.',30],
+  ['Make a 1-minute English tour of the left wrist Lung channel.',60],
+  ['Make a one minute English tour of the left wrist Lung channel.',60],
+  ['Make a half a minute English tour of the left wrist Lung channel.',30],
+  ['Make a 2 minutes English tour of the left wrist Lung channel.',120],
+  ['Make a 1 minute 30 seconds English tour of the left wrist Lung channel.',90]
+ ]){
+  const t=parseTask(phrase)
+  assert.equal(t.seconds,seconds,phrase)
+  assert.equal(t.explicit,true,phrase)
+ }
+ for(const bad of [
+  'Make a 300-second English tour of the left wrist Lung channel.',
+  'Make a 10-second English tour of the left wrist Lung channel.',
+  'Make a 30-second and 60-second English tour of the left wrist Lung channel.',
+  'Make a 1.5 minutes English tour of the left wrist Lung channel.',
+  '用60秒制作30-second English tour of the left wrist Lung channel.'
+ ]){
+  assert.deepEqual(parseTask(bad),{issue:'请指定一个可用时长，例如 30 秒或一分钟。'},bad)
+ }
+ // Ordinary words such as "ones" must not be misread as durations.
+ const ones=parseTask('Make an English tour showing which ones are the two lines on the left wrist.')
+ assert.equal(ones.issue,undefined)
+ assert.equal(ones.topic,'wrist')
+ assert.equal(ones.side,'L')
+ assert.equal(ones.explicit,false)
+})
+
+test('C1b: 侧别优先级、双侧不代选与 chooseTheme 字段保留',()=>{
+ const dual=parseTask('左右两只手对照一下肺经',{side:'R'})
+ assert.equal(dual.topic,'wrist')
+ assert.equal(dual.side,undefined)
+ assert.equal(dual.dualSide,true)
+ assert.deepEqual(preflightTask(dual),{choose:'side',reason:'dual'})
+
+ const dualEn=parseTask('Make a 30-second English tour of both wrists for the Lung channel.',{side:'L'})
+ assert.equal(dualEn.side,undefined)
+ assert.equal(dualEn.dualSide,true)
+ assert.deepEqual(preflightTask(dualEn),{choose:'side',reason:'dual'})
+
+ const dualNoTopic=parseTask('Make a 30-second English tour for both hands.',{side:'R'})
+ const chosen=chooseTheme(dualNoTopic,'wrist')
+ assert.equal(chosen.lang,'en')
+ assert.equal(chosen.audience,'visitor')
+ assert.equal(chosen.side,undefined)
+ assert.equal(chosen.dualSide,true)
+ assert.equal(chosen.explicit,true)
+ assert.equal(chosen.seconds,30)
+ assert.deepEqual(preflightTask(chosen),{choose:'side',reason:'dual'})
+
+ const inherited=parseTask('用60秒讲解肺经腕后两线',{side:'L'})
+ assert.equal(inherited.side,'L')
+ assert.equal(preflightTask(inherited),undefined)
+
+ const overridden=parseTask('用60秒讲解右腕后两线',{side:'L'})
+ assert.equal(overridden.side,'R')
+ assert.equal(preflightTask(overridden),undefined)
+
+ const invalidSide=parseTask('用60秒讲解肺经腕后两线',{side:'X'})
+ assert.equal(invalidSide.side,undefined)
+ assert.deepEqual(preflightTask(invalidSide),{choose:'side'})
 })

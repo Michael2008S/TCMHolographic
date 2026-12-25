@@ -10,34 +10,105 @@ const defaultSeconds=topic=>topic==='frame'?8:topic==='digits'||topic==='breath'
 export function chooseTheme(task,topic){
  return {...task,topic,seconds:task.explicit?task.seconds:defaultSeconds(topic)}
 }
+const enUnits={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19}
+const enTens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90}
+function enNumber(raw){
+ const s=raw.trim().toLowerCase().replace(/-/g,' ')
+ if(/^\d{1,4}$/.test(s))return Number(s)
+ const parts=s.split(/\s+/).filter(w=>w!=='and')
+ let total=0,cur=0
+ for(const w of parts){
+   if(Object.hasOwn(enUnits,w))cur+=enUnits[w]
+   else if(Object.hasOwn(enTens,w))cur+=enTens[w]
+   else if(w==='hundred'){if(!cur)return;total+=cur*100;cur=0}
+   else return
+ }
+ return parts.length?total+cur:undefined
+}
+const enWord='(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\\s-]+(?:hundred(?:[\\s-]+and)?|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|one|two|three|four|five|six|seven|eight|nine)){0,3}'
+const enSpan=new RegExp(
+ `\\b(?:(half\\s+a\\s+minute|half[\\s-]+minute)`+
+ `|(?:(\\d{1,4})[\\s-]*|(${enWord})[\\s-]+)(?:minutes?|mins?)(?:(?:[\\s-]+and)?[\\s-]+(?:(\\d{1,4})[\\s-]*(?:seconds?|secs?|s)|(${enWord})[\\s-]+(?:seconds?|secs?)))?`+
+ `|(\\d{1,2})m\\s*(\\d{1,2})s`+
+ `|(\\d{1,4})[\\s-]*(?:seconds?|secs?|s)`+
+ `|(${enWord})[\\s-]+(?:seconds?|secs?))\\b`,
+ 'gi'
+)
+function englishTiming(input){
+ const spans=[...input.matchAll(enSpan)]
+ if(!spans.length)return {total:60,explicit:false}
+ if(spans.length!==1)return
+ const m=spans[0]
+ if(/[.+\-−]\s*$/.test(input.slice(0,m.index)))return
+ let total
+ if(m[1])total=30
+ else if(m[2]||m[3]){
+   const mins=enNumber(m[2]||m[3])
+   const secRaw=m[4]||m[5]
+   const secs=secRaw?enNumber(secRaw):0
+   if(!Number.isInteger(mins)||!Number.isInteger(secs)||secs>=60)return
+   total=mins*60+secs
+ }else if(m[6]){
+   const mins=Number(m[6]),secs=Number(m[7])
+   if(secs>=60)return
+   total=mins*60+secs
+ }else{
+   total=enNumber(m[8]||m[9])
+ }
+ if(Number.isInteger(total)&&total>=20&&total<=180)return {total,explicit:true}
+}
 export function guideRequest(raw){
- const q=simplifiedCommand(raw)
- return /制作.*导览|生成.*导览|肺经.*(?:两条线|大指.*次指|次指.*大指)|手大指.*足大指|足大指.*手大指|(?:小学生|儿童).*呼吸|当前.*画面.*(?:分享|科普)|(?:精确|准确|标出).*中焦/.test(q)
+ if(typeof raw!=='string')return false
+ const q=simplifiedCommand(raw.normalize('NFKC').trim())
+ return /(?:[制製]作|生成|做|给.{0,20}做|给我).*(?:导[览赏賞])|(?:英语|英文|繁体|简体|中文|[游遊]客|文化)(?:导[览赏賞])|肺经.*(?:两条线|两线|点解分两条线|大指.*次指|次指.*大指)|手大指.*足大指|足大指.*手大指|(?:小学生|儿童|小朋友|[游遊]客|观众|外宾).*(?:呼吸|膈肌|腕后.*两(?:条)?线|肺经.*两(?:条)?线)|当前.*(?:三维)?画面.*(?:分享|科普|导[览赏賞])|(?:精确|准确|标出).*中焦/.test(q)||
+  /\b(?:make|create|build|prepare|generate|give\s+me)\b.*\b(?:tour|guide)\b/i.test(q)||
+  /\b(?:english|chinese|cultural|tcm|museum)\s+(?:tour|guide)\b/i.test(q)
 }
 export function parseTask(input,{lang='zh-CN',hash,side}={}){
  const rawBlocked=guard(input)
  if(rawBlocked)return {blocked:rawBlocked,issue:notices[rawBlocked]}
- const q=simplifiedCommand(input.normalize('NFKC').trim())
+ const raw=input.normalize('NFKC').trim()
+ const q=simplifiedCommand(raw)
  const blocked=guard(q)
  if(blocked)return {blocked,issue:notices[blocked]}
- const timing=lessonTiming(q)
- if(!timing)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
- const topic=/中焦/.test(q)?'middle':/足大指|两个大指/.test(q)?'digits':
-  /当前.*画面|当前帧/.test(q)?'frame':/呼吸|膈肌/.test(q)?'breath':
-  /腕后|肺经|手太阴|次指/.test(q)?'wrist':null
- if(/左(?:侧|腕|手)|右(?:侧|腕|手)/.test(q)){
-   if(/左/.test(q)&&/右/.test(q))return {issue:'请先选择一侧手腕。'}
-   side=q.includes('左')?'L':'R'
- }
- return {topic,lang:/英语|英文/.test(q)?'en':/繁体/.test(q)?'zh-Hant':/简体/.test(q)?'zh-CN':lang,
-   side,hash,audience:/小学生|儿童|小朋友/.test(q)?'child':'visitor',
+ const zhTiming=lessonTiming(q)
+ if(!zhTiming)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
+ const enTiming=englishTiming(q)
+ if(!enTiming||zhTiming.explicit&&enTiming.explicit)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
+ const timing=zhTiming.explicit?zhTiming:enTiming
+ const topic=/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(q)?'middle':
+  /足大指|两个大指|\b(?:big\s+toe.*thumb|thumb.*big\s+toe|hand.*foot.*da\s*zhi|two\s+da\s*zhi)\b/i.test(q)?'digits':
+  /当前.*画面|当前帧|\b(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)?'frame':
+  /呼吸|膈肌|\b(?:breath(?:ing)?|diaphragm)\b/i.test(q)?'breath':
+  /腕后|肺经|手太阴|次指|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|wrist.*(?:two\s+(?:lines|paths)|branch)|two\s+(?:lines|paths).*wrist)\b/i.test(q)?'wrist':null
+ let resolvedSide=side==='L'||side==='R'?side:undefined
+ let dualSide=false
+ const dual=/左右(?:两[只隻]?手|双?腕|两腕|对照)?|两[只隻]手|双手|两侧手腕|\bboth\s+(?:wrists?|hands?|sides?)\b|\bleft\s+and\s+right\b/i.test(q)
+ const explicitLeft=/左(?:侧|腕|手)|左边|\bleft(?:\s+(?:wrist|hand|side|arm))?\b/i.test(q)
+ const explicitRight=/右(?:侧|腕|手)|右边|\bright(?!\s+now\b)(?:\s+(?:wrist|hand|side|arm))?\b/i.test(q)
+ if(dual||explicitLeft&&explicitRight){
+   resolvedSide=undefined
+   dualSide=true
+ }else if(explicitLeft)resolvedSide='L'
+ else if(explicitRight)resolvedSide='R'
+ const fallbackLang=['zh-CN','zh-Hant','en'].includes(lang)?lang:'zh-CN'
+ const hasTraditional=q!==raw||/[賞遊製粵癒隻]/.test(raw)
+ const englishOnly=/[a-z]/i.test(raw)&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(raw)
+ const resolvedLang=/英语|英文|\benglish\b/i.test(q)?'en':
+  /繁体|\btraditional\s+chinese\b/i.test(q)?'zh-Hant':
+  /简体|\bsimplified\s+chinese\b/i.test(q)?'zh-CN':
+  hasTraditional?'zh-Hant':
+  englishOnly?'en':
+  fallbackLang
+ const audience=/小学生|儿童|小朋友|\b(?:kids?|child(?:ren)?|elementary|primary\s+school)\b/i.test(q)?'child':'visitor'
+ return {topic,lang:resolvedLang,side:resolvedSide,...(dualSide?{dualSide:true}:{}),hash,audience,
    explicit:timing.explicit,seconds:timing.explicit?timing.total:defaultSeconds(topic)}
 }
 export function preflightTask(t){
  if(t.issue)return t
  if(!t.topic)return {choose:'topic'}
  if(t.topic==='middle')return {textOnly:digitRows(t.lang,6).find(v=>v.id==='lu-text')}
- if(t.topic==='wrist'&&!t.side)return {choose:'side'}
+ if(t.topic==='wrist'&&!t.side)return {choose:'side',...(t.dualSide?{reason:'dual'}:{})}
  if(t.topic==='digits'&&t.seconds>40)return {issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30}
  if(t.topic==='frame'){
    if(t.seconds>20)return {issue:'单个画面最多 20 秒。',suggest:8}
