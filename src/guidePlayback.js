@@ -4,9 +4,10 @@ import {guideTiming} from './guideTask.js'
 import {guideDurationBounds} from './guideDecision.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
+import {prepareDelivery} from './guideDelivery.js'
 import {composeScript} from './guideScript.js'
 import {shotKey} from './shotOptions.js'
-import {createQuiz,generateNarration,searchClassics,queryKnowledge} from './guideTools.js'
+import {createQuiz,generateNarration,searchClassics,queryKnowledge,evidenceIds} from './guideTools.js'
 
 export function tourIntent(input){
  const rawBlocked=guard(input)
@@ -55,7 +56,59 @@ export function cueSource(draft,index,t=0){
  const src=draft.sources.find(s=>s.id===classic.id)
  return src?{...src,evidence:ev}:null
 }
+export function revisionError(code,message,{hint='',options=[]}={}){
+ return Object.assign(Error(message),{code,reason:message,hint,options})
+}
+function missingCitations(topic,rows){
+ return (evidenceIds[topic]||[]).filter(id=>!rows.some(r=>r?.citation===id))
+}
+function hasValidQuizTarget(task,rows){
+ if(task.topic==='frame')return true
+ const quiz=createQuiz(task,rows)
+ return Boolean(quiz?.target&&rows.some(r=>r.uid===quiz.target))
+}
+function findValidStart(draft,from,task,{checkSeconds=false}={}){
+ for(let i=from-1;i>=0;i--){
+   const slice=draft.rows.slice(i)
+   if(missingCitations(task.topic,slice).length)continue
+   if(!hasValidQuizTarget(task,slice))continue
+   const bounds=guideDurationBounds(task.topic,slice.length)
+   if(!bounds)continue
+   if(checkSeconds&&(!Number.isInteger(task.seconds)||task.seconds<bounds.min||task.seconds>bounds.max))continue
+   return i
+ }
+ return -1
+}
+function startOption(draft,minStart,task){
+ if(minStart<=0)return null
+ const slice=draft.rows.slice(minStart)
+ const bounds=guideDurationBounds(task.topic,slice.length)
+ const sum=slice.reduce((n,r)=>n+r.seconds,0)
+ const seconds=Number.isInteger(task.seconds)&&task.seconds>=bounds.min&&task.seconds<=bounds.max
+   ?task.seconds
+   :Math.max(bounds.min,Math.min(bounds.max,sum))
+ return {label:'从第 '+(minStart+1)+' 镜起',from:minStart,seconds,lang:task.lang}
+}
+function tagPhase(events,phase){
+ return events.map(e=>({...e,phase}))
+}
+function previewEvent(tool,detail,start){
+ return {seq:1,tool,state:'ok',detail,phase:'preview',ms:Math.round(performance.now()-start)}
+}
+function verifyDeliverable(next,code='v1_incompatible'){
+ try{
+   const status=verifyGuide(next)
+   prepareDelivery(next)
+   return status
+ }catch(e){
+   throw revisionError(code,'该改稿无法通过交付与回读校验：'+e.message,{
+     hint:'请调整起始镜头或改为整课重排，以保持分享与回读兼容。',
+     options:[{label:'改为整课',whole:true}]
+   })
+ }
+}
 export async function reviseGuide(draft,edit,from=0){
+ const started=performance.now()
  const baseSeconds=edit.seconds!=null?edit.seconds:draft.task.seconds
  const task={
    ...draft.task,
@@ -68,21 +121,57 @@ export async function reviseGuide(draft,edit,from=0){
      const step={...r.step,side:task.side}
      return {...r,step,key:shotKey(step)}
    })
-   const next={...draft,task,rows:generateNarration(task,shots,draft.sources,draft.relations),trace:draft.trace.slice()}
+   const next={...draft,task,rows:generateNarration(task,shots,draft.sources,draft.relations),trace:[]}
    if(next.script)next.rows=composeScript(next,next.script)
-   verifyGuide(next)
-   return next
+   const status=verifyDeliverable(next)
+   next.trace=[
+     previewEvent('revise_plan','切换腕侧 · '+task.side,started),
+     previewEvent('verify_evidence',status,started)
+   ]
+   return withHistory(draft,next)
  }
- if(from){
-   if(!Number.isInteger(from)||from<0||from>=draft.rows.length)
-     throw Error('剩余镜头无法容纳该时长')
+ if(from!==0&&from!==undefined){
+   if(!Number.isInteger(from)||from<0||from>=draft.rows.length){
+     throw revisionError('shot_not_found','找不到要改稿的起始镜头',{
+       hint:'请选择当前导览中的有效镜头，或改为整课重排。',
+       options:[{label:'改为整课',whole:true}]
+     })
+   }
    const remaining=draft.rows.slice(from)
    const remainingSum=remaining.reduce((n,r)=>n+r.seconds,0)
    const tailSeconds=edit.seconds!=null?edit.seconds:remainingSum
    const tailTask={...task,seconds:tailSeconds}
    const tailBounds=guideDurationBounds(tailTask.topic,remaining.length)
-   if(!tailBounds||!Number.isInteger(tailTask.seconds)||tailTask.seconds<tailBounds.min||tailTask.seconds>tailBounds.max)
-     throw Error('剩余镜头无法容纳该时长')
+   if(!tailBounds||!Number.isInteger(tailTask.seconds)||tailTask.seconds<tailBounds.min||tailTask.seconds>tailBounds.max){
+     const options=[]
+     if(tailBounds){
+       const minStart=findValidStart(draft,from,tailTask,{checkSeconds:true})
+       const opt=startOption(draft,minStart,tailTask)
+       if(opt)options.push(opt)
+       if(Number.isFinite(tailTask.seconds)&&!missingCitations(tailTask.topic,remaining).length&&hasValidQuizTarget(tailTask,remaining)){
+         const clamped=Math.max(tailBounds.min,Math.min(tailBounds.max,Math.round(tailTask.seconds)))
+         options.push({label:'改为 '+clamped+' 秒',seconds:clamped,lang:tailTask.lang})
+       }
+     }
+     options.push({label:'改为整课',whole:true})
+     const range=tailBounds?tailBounds.min+'–'+tailBounds.max+' 秒':'有效范围'
+     throw revisionError('duration_out_of_range','剩余镜头无法容纳该时长（可用范围 '+range+'）',{
+       hint:'请调整为余段可容纳的时长、提前起始镜头，或改为整课重排。',
+       options
+     })
+   }
+   const missing=missingCitations(tailTask.topic,remaining)
+   if(missing.length){
+     const minStart=findValidStart(draft,from,tailTask)
+     const options=[]
+     const opt=startOption(draft,minStart,tailTask)
+     if(opt)options.push(opt)
+     options.push({label:'改为整课',whole:true})
+     throw revisionError('missing_citation','剩余镜头缺少必需原文依据（'+missing.join('、')+'）',{
+       hint:'请从包含全部依据的更早镜头起改，或改为整课重排。',
+       options
+     })
+   }
    const shots=remaining.map((r,i)=>{
      const seconds=Math.floor(tailTask.seconds*(i+1)/remaining.length)-Math.floor(tailTask.seconds*i/remaining.length)
      const step=tailTask.topic==='wrist'&&tailTask.side?{...r.step,side:tailTask.side,seconds}:{...r.step,seconds}
@@ -92,6 +181,17 @@ export async function reviseGuide(draft,edit,from=0){
    const relations=tailTask.topic==='wrist'?queryKnowledge():[]
    const rows=generateNarration(tailTask,shots,sources,relations)
    const quiz=tailTask.topic==='frame'?null:createQuiz(tailTask,rows)
+   if(tailTask.topic!=='frame'&&(!quiz?.target||!rows.some(r=>r.uid===quiz.target))){
+     const minStart=findValidStart(draft,from,tailTask)
+     const options=[]
+     const opt=startOption(draft,minStart,tailTask)
+     if(opt)options.push(opt)
+     options.push({label:'改为整课',whole:true})
+     throw revisionError('quiz_target_excluded','剩余镜头不包含互动题回看目标镜头',{
+       hint:'请从包含互动题目标的更早镜头起改，或改为整课重排。',
+       options
+     })
+   }
    const next={
      mode:'local',
      task:tailTask,
@@ -103,14 +203,23 @@ export async function reviseGuide(draft,edit,from=0){
      ...(draft.notice!==undefined?{notice:draft.notice}:{}),
      trace:[]
    }
-   verifyGuide(next)
+   const status=verifyDeliverable(next)
+   next.trace=[
+     previewEvent('revise_plan','第 '+(from+1)+' 镜起 · '+tailTask.lang+' · '+tailTask.seconds+'s',started),
+     previewEvent('verify_evidence',status,started)
+   ]
    return withHistory(draft,next)
  }
  if(draft.task.topic==='frame'&&!task.hash){
    verifyGuide(draft)
    const frameBounds=guideDurationBounds('frame',1)
-   if(!Number.isInteger(task.seconds)||task.seconds<frameBounds.min||task.seconds>frameBounds.max)
-     throw Error('单个画面至少 4 秒，最多 20 秒。')
+   if(!Number.isInteger(task.seconds)||task.seconds<frameBounds.min||task.seconds>frameBounds.max){
+     const clamped=Number.isFinite(task.seconds)?Math.max(frameBounds.min,Math.min(frameBounds.max,Math.round(task.seconds))):frameBounds.min
+     throw revisionError('duration_out_of_range','单个画面至少 4 秒，最多 20 秒。',{
+       hint:'请将单个画面时长调整到 4–20 秒。',
+       options:[{label:'改为 '+clamped+' 秒',seconds:clamped,lang:task.lang}]
+     })
+   }
    const r=draft.rows[0]
    const step={...r.step,seconds:task.seconds}
    const shots=[{key:shotKey(step),uid:r.uid,seconds:task.seconds,step}]
@@ -125,21 +234,28 @@ export async function reviseGuide(draft,edit,from=0){
      ...(draft.notice!==undefined?{notice:draft.notice}:{}),
      trace:[]
    }
-   verifyGuide(next)
+   const status=verifyDeliverable(next)
+   next.trace=[
+     previewEvent('revise_plan','单帧改稿 · '+task.lang+' · '+task.seconds+'s',started),
+     previewEvent('verify_evidence',status,started)
+   ]
    return withHistory(draft,next)
  }
  const next=await runGuide(task,{previous:draft})
- return withHistory(draft,next)
+ return withHistory(draft,{...next,trace:tagPhase(next.trace,'preview')})
 }
 function withHistory(draft,next){
- next.trace=[...draft.trace,...next.trace].slice(-80).map((r,i)=>({...r,seq:i+1}))
- return next
+ return {...next,trace:[...draft.trace,...next.trace].slice(-80).map((r,i)=>({...r,seq:i+1}))}
 }
 
 export async function confirmRevision(preview,decide,signal,write){
+ signal?.throwIfAborted()
  if(!decide)return preview
  const next=await runGuide(preview.task,{revision:preview,decide,signal,write})
- return withHistory(preview,next)
+ signal?.throwIfAborted()
+ const tagged={...next,trace:tagPhase(next.trace,'final')}
+ verifyDeliverable(tagged)
+ return withHistory(preview,tagged)
 }
 
 // Separate observed wall time from the storyboard budget. Seeking and

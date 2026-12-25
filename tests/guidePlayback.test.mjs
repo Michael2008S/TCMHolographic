@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseTask} from '../src/guideTask.js'
-import {tourIntent,reviseGuide,cueSource,cueEvidence} from '../src/guidePlayback.js'
+import {tourIntent,reviseGuide,cueSource,cueEvidence,revisionError} from '../src/guidePlayback.js'
 import {importGuide} from '../src/guideDelivery.js'
+import {scriptMaterials} from '../src/guideScript.js'
 import {runGuide} from '../src/guideRunner.js'
 import {createStoryboard} from '../src/guideTools.js'
 import {notices} from '../src/chatKnowledge.js'
@@ -252,4 +253,170 @@ test('C4a: 按镜号与出现次序定位剩余段改稿、二次尾改不复活
  assert.equal(prepareDelivery(frameEn12).received.task.seconds,12)
  await assert.rejects(reviseGuide(receivedFrame,{lang:'en',seconds:3}),/4 秒.*20 秒/)
  await assert.rejects(reviseGuide(receivedFrame,{lang:'en',seconds:21}),/4 秒.*20 秒/)
+})
+
+test('C4b: breath 全部 6 个起点、wrist/digits 冲突选项、v1_incompatible、预览/最终留痕与取消安全',async()=>{
+ // Helper contract for G3 describeTailError
+ const sampleErr=revisionError('duplicate_shot','重复镜头',{hint:'请调整起点',options:[{label:'改为整课',whole:true}]})
+ assert.equal(sampleErr.code,'duplicate_shot')
+ assert.equal(sampleErr.reason,'重复镜头')
+ assert.equal(sampleErr.hint,'请调整起点')
+ assert.deepEqual(sampleErr.options,[{label:'改为整课',whole:true}])
+
+ const breath=await runGuide(parseTask('用30秒讲解呼吸'))
+ // Breath from=0..5 with {lang:'en', seconds:30}
+ for(const from of [0,1,2]){
+   const next=await reviseGuide(breath,{lang:'en',seconds:30},from)
+   assert.equal(next.rows.length,6-from)
+   assert.equal(next.task.seconds,30)
+   assert.equal(next.task.lang,'en')
+   assert.deepEqual(next.rows.map(r=>r.uid),breath.rows.slice(from).map(r=>r.uid))
+   const added=next.trace.slice(breath.trace.length)
+   assert.ok(added.length>0&&added.every(e=>e.phase==='preview'))
+   assert.equal(prepareDelivery(next).received.rows.length,6-from)
+ }
+ for(const from of [3,4]){
+   await assert.rejects(reviseGuide(breath,{lang:'en',seconds:30},from),err=>{
+     assert.equal(err.code,'quiz_target_excluded')
+     assert.ok(err.reason&&err.hint)
+     assert.ok(err.options.some(o=>o.from===2&&o.seconds===30&&o.lang==='en'))
+     assert.ok(err.options.some(o=>o.whole===true))
+     return true
+   })
+ }
+ await assert.rejects(reviseGuide(breath,{lang:'en',seconds:30},5),err=>{
+   assert.equal(err.code,'duration_out_of_range')
+   assert.ok(err.reason&&err.hint)
+   assert.ok(err.options.some(o=>o.from===2&&o.seconds===30&&o.lang==='en'))
+   assert.ok(!err.options.some(o=>o.seconds===20)) // detail#2 lacks quiz target
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+
+ // Breath from=0..5 with {lang:'en'} (lang-only, defaults to remaining shots' sum)
+ for(const from of [0,1,2]){
+   const next=await reviseGuide(breath,{lang:'en'},from)
+   const expectedSum=from===0?breath.task.seconds:breath.rows.slice(from).reduce((n,r)=>n+r.seconds,0)
+   assert.equal(next.rows.length,6-from)
+   assert.equal(next.task.seconds,expectedSum)
+   assert.equal(next.task.lang,'en')
+   assert.ok(next.trace.slice(breath.trace.length).every(e=>e.phase==='preview'))
+ }
+ for(const from of [3,4,5]){
+   let recoveredOpt
+   await assert.rejects(reviseGuide(breath,{lang:'en'},from),err=>{
+     assert.equal(err.code,'quiz_target_excluded')
+     assert.ok(err.reason&&err.hint)
+     recoveredOpt=err.options.find(o=>o.from===2)
+     assert.ok(recoveredOpt&&recoveredOpt.seconds===20&&recoveredOpt.lang==='en')
+     assert.ok(err.options.some(o=>o.whole===true))
+     return true
+   })
+   // Suggested minStart option must actually execute cleanly
+   const recovered=await reviseGuide(breath,{lang:recoveredOpt.lang,seconds:recoveredOpt.seconds},recoveredOpt.from)
+   assert.equal(recovered.rows.length,4)
+   assert.equal(recovered.task.seconds,20)
+ }
+
+ // Wrist from=1, 2, 3
+ const wrist=await runGuide(parseTask('用60秒讲解右腕后两线'))
+ const w1=await reviseGuide(wrist,{lang:'en',seconds:30},1)
+ assert.equal(w1.rows.length,3)
+ assert.ok(w1.trace.slice(wrist.trace.length).every(e=>e.phase==='preview'))
+ const w2=await reviseGuide(wrist,{lang:'en',seconds:16},2)
+ assert.equal(w2.rows.length,2)
+ await assert.rejects(reviseGuide(wrist,{lang:'en',seconds:7},2),err=>{
+   assert.equal(err.code,'duration_out_of_range')
+   assert.ok(!err.options.some(o=>o.from!=null))
+   assert.ok(err.options.some(o=>o.seconds===8&&o.lang==='en'))
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+ await assert.rejects(reviseGuide(wrist,{lang:'en',seconds:41},2),err=>{
+   assert.equal(err.code,'duration_out_of_range')
+   assert.ok(err.options.some(o=>o.from===1&&o.seconds===41&&o.lang==='en'))
+   assert.ok(err.options.some(o=>o.seconds===40&&o.lang==='en'))
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+ await assert.rejects(reviseGuide(wrist,{lang:'en',seconds:30},3),err=>{
+   assert.equal(err.code,'duration_out_of_range')
+   assert.ok(err.options.some(o=>o.from===2&&o.seconds===30&&o.lang==='en'))
+   assert.ok(!err.options.some(o=>o.seconds===20)) // fork alone missing w0
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+ await assert.rejects(reviseGuide(wrist,{lang:'en'},3),err=>{
+   assert.equal(err.code,'missing_citation')
+   assert.match(err.reason,/w0/)
+   assert.ok(err.options.some(o=>o.from===2&&o.seconds===15&&o.lang==='en'))
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+
+ // Digits Shot 2 alone misses t1d0
+ const digits=await runGuide(parseTask('用30秒讲解两个大指'))
+ await assert.rejects(reviseGuide(digits,{lang:'en'},1),err=>{
+   assert.equal(err.code,'missing_citation')
+   assert.match(err.reason,/t1d0/)
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+
+ // Invalid from -> shot_not_found
+ for(const badFrom of [-1,99,1.5]){
+   await assert.rejects(reviseGuide(wrist,{lang:'en',seconds:30},badFrom),err=>{
+     assert.equal(err.code,'shot_not_found')
+     assert.ok(err.options.some(o=>o.whole===true))
+     return true
+   })
+ }
+
+ // Non-suffix tail -> v1_incompatible pre-commit error
+ const nonSuffix=structuredClone(wrist)
+ nonSuffix.rows=[nonSuffix.rows[0],nonSuffix.rows[1],nonSuffix.rows[3]]
+ nonSuffix.rows[0].seconds=nonSuffix.rows[0].step.seconds=20
+ nonSuffix.rows[1].seconds=nonSuffix.rows[1].step.seconds=20
+ nonSuffix.rows[2].seconds=nonSuffix.rows[2].step.seconds=20
+ await assert.rejects(reviseGuide(nonSuffix,{lang:'en',seconds:30},1),err=>{
+   assert.equal(err.code,'v1_incompatible')
+   assert.ok(err.options.some(o=>o.whole===true))
+   return true
+ })
+
+ // Side-switch preserves rows.length, s1 script, mode, and quiz + preview trace
+ const s1=await runGuide(wrist.task,{
+   decide:x=>x.pending.length?{tools:x.pending}:{durations:wrist.rows.map(r=>r.seconds),focus:'overview'},
+   write:({narrate})=>({script:scriptMaterials(importGuide(narrate)).map(m=>m.choices[0]).join('')})
+ })
+ assert.ok(s1.script)
+ const s1Left=await reviseGuide(s1,{side:'L'})
+ assert.equal(s1Left.rows.length,s1.rows.length)
+ assert.equal(s1Left.script,s1.script)
+ assert.equal(s1Left.mode,s1.mode)
+ assert.deepEqual(s1Left.quiz,s1.quiz)
+ assert.ok(s1Left.trace.slice(s1.trace.length).every(e=>e.phase==='preview'))
+
+ // Whole-tour preview trace + confirmRevision final trace + upfront abort + cancel safety
+ const preview=await reviseGuide(breath,{lang:'en',seconds:30},0)
+ const previewSnapshot=structuredClone(preview)
+ const previewAdded=preview.trace.slice(breath.trace.length)
+ assert.ok(previewAdded.length>0&&previewAdded.every(e=>e.phase==='preview'))
+
+ const preAborted=new AbortController()
+ preAborted.abort()
+ let decideCalls=0
+ await assert.rejects(confirmRevision(preview,()=>{decideCalls++;return {durations:[5,5,5,5,5,5],focus:'contrast'}},preAborted.signal),{name:'AbortError'})
+ assert.equal(decideCalls,0)
+ assert.deepEqual(preview,previewSnapshot)
+
+ const cancelMid=new AbortController()
+ await assert.rejects(confirmRevision(preview,()=>{cancelMid.abort();return {durations:[5,5,5,5,5,5],focus:'contrast'}},cancelMid.signal),{name:'AbortError'})
+ assert.deepEqual(preview,previewSnapshot)
+
+ const finalized=await confirmRevision(preview,ctx=>({durations:ctx.kinds.map(()=>5),focus:'contrast'}))
+ assert.equal(finalized.mode,'model')
+ assert.ok(finalized.trace.slice(preview.trace.length).every(e=>e.phase==='final'))
+ assert.equal(prepareDelivery(finalized).received.task.seconds,30)
+ assert.deepEqual(preview,previewSnapshot)
 })
