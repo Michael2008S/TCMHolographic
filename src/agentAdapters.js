@@ -16,6 +16,7 @@ import { sceneBasis, feedback, review } from './reviewPanel.js'
 import { createGuideClock } from './guideTiming.js'
 import { describeShare } from './shareLink.js'
 import { activeLanguage } from './studyLanguages.js'
+import { agentCopy } from './agentLocale.js'
 import { snapshotLayers } from './viewState.js'
 
 function agentError(code, message) {
@@ -705,6 +706,7 @@ export function mountApprovalHost(bus) {
   }
 
   function render() {
+    const c = agentCopy(activeLanguage())
     const list = bus.listPendingApprovals()
     host.replaceChildren()
     host.hidden = !list.length
@@ -714,7 +716,7 @@ export function mountApprovalHost(bus) {
       card.style.cssText = 'background:#132624;color:#f4f3ec;border:1px solid #4ca694;border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:13px/1.5 system-ui,-apple-system,sans-serif;'
 
       const badge = document.createElement('div')
-      badge.textContent = `L2 人工确认 · ${item.tool}`
+      badge.textContent = c.approvalBadge(item.tool)
       badge.style.cssText = 'font-size:11px;font-weight:600;color:#8ee0cc;margin-bottom:4px;letter-spacing:.02em;'
 
       const summary = document.createElement('div')
@@ -730,7 +732,7 @@ export function mountApprovalHost(bus) {
 
       const rejectBtn = document.createElement('button')
       rejectBtn.type = 'button'
-      rejectBtn.textContent = '拒绝'
+      rejectBtn.textContent = c.approvalReject
       rejectBtn.dataset.agentReject = item.approvalId
       rejectBtn.style.cssText = 'padding:6px 12px;border-radius:8px;border:1px solid #6b807c;background:transparent;color:#e0ece9;cursor:pointer;'
       rejectBtn.onclick = () => {
@@ -740,7 +742,7 @@ export function mountApprovalHost(bus) {
 
       const approveBtn = document.createElement('button')
       approveBtn.type = 'button'
-      approveBtn.textContent = '允许执行'
+      approveBtn.textContent = c.approvalApprove
       approveBtn.dataset.agentApprove = item.approvalId
       approveBtn.style.cssText = 'padding:6px 12px;border-radius:8px;border:none;background:#2f8f7c;color:#fff;font-weight:600;cursor:pointer;'
       approveBtn.onclick = async () => {
@@ -759,6 +761,7 @@ export function mountApprovalHost(bus) {
   bus.subscribe(evt => {
     if (evt.type === 'approval_request' || evt.type === 'approval_resolved') render()
   })
+  document.addEventListener('guanluo:language', render)
   render()
   return host
 }

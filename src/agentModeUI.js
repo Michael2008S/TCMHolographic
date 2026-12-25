@@ -1,10 +1,11 @@
 // Optional Agent-First minimalist UI mode (default OFF; Classic UI preserved).
-// Reuses trace badge colors from guideUI.css and connects strictly through bus/router.
+// Full trilingual (zh-CN / zh-Hant / en), multi-turn memory, sanitized audit export.
 import css from './agentMode.css'
 import { classifyTraceEvent } from './guideUI.js'
 import { availableLiveProviders } from './agentPlannerClient.js'
-
-const PROVIDER_LABELS = { ollama: '本机 Ollama', deepseek: 'DeepSeek Flash' }
+import { activeLanguage } from './studyLanguages.js'
+import { agentCopy, localizeTraceBadge } from './agentLocale.js'
+import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agentAudit.js'
 
 const UI_MODE_KEY = 'guanluo.uiMode.v1'
 
@@ -19,28 +20,21 @@ function el(tag, attrs = {}, text = '') {
   return node
 }
 
-function mapTraceBadge(event) {
-  if (!event) return { kind: 'local', badge: '就绪' }
-  if (event.state === 'blocked') return { kind: 'error', badge: '拦截' }
-  if (event.state === 'approval') return { kind: 'retry', badge: '待确认' }
-  if (event.state === 'narrowed') return { kind: 'narrow', badge: '收窄' }
-  if (event.state === 'rejected') return { kind: 'fallback', badge: '已拒绝' }
-  if (String(event.source || '').endsWith(':s2') && event.state === 'ok') return { kind: 'model', badge: '模型规划' }
-  return classifyTraceEvent(event)
-}
-
-function quickChipsFor(state) {
-  if (!state?.viewport?.webglAvailable) {
-    return ['中焦', '查原文', '列出审校依据']
-  }
-  if (state?.guide?.active) {
-    return ['下一镜', '查看本镜出处', '分享二维码']
-  }
-  return ['60秒繁体左腕导览', '看手腕背面', '查原文']
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function mountAgentModeUI({ bus, router, local = () => false, getDictation = () => 'off' }) {
   if (typeof document === 'undefined') return null
+  const c0 = agentCopy(activeLanguage())
 
   if (!document.getElementById('agentModeStyle')) {
     const style = document.createElement('style')
@@ -49,29 +43,29 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     document.head.appendChild(style)
   }
 
-  // Toggle button inside existing header tools
+  // Toggle button inside existing header tools (hidden on <=820px via CSS)
   const headTools = document.querySelector('.headTools')
   const toggleBtn = document.getElementById('agentModeToggle') || el('button', {
     id: 'agentModeToggle',
     type: 'button',
     'data-agent-mode-toggle': '',
     'aria-pressed': 'false',
-    title: '切换为 Agent 极简操作模式'
-  }, 'Agent 模式')
+    title: c0.toggleTitle
+  }, c0.toggleAgent)
   if (headTools && !toggleBtn.parentNode) {
     const helpBtn = document.getElementById('help')
     if (helpBtn) headTools.insertBefore(toggleBtn, helpBtn)
     else headTools.appendChild(toggleBtn)
   }
 
-  // Secondary compact entry inside #pocket header so ultra-narrow (<=380px) phones can also enter Agent Mode.
+  // Secondary compact entry inside #pocket header for <=820px mobile/tablet viewports
   const pocketDialog = document.getElementById('pocket')
   const pocketHead = pocketDialog?.querySelector('.dialogHead')
   if (pocketHead && !document.getElementById('agentModePocketBtn')) {
     const pocketBtn = el('button', {
       id: 'agentModePocketBtn',
       type: 'button',
-      title: '切换为 Agent 极简操作模式'
+      title: c0.toggleTitle
     }, 'Agent')
     pocketBtn.onclick = () => {
       try { if (pocketDialog.open) pocketDialog.close() } catch { /* ignore */ }
@@ -83,12 +77,12 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   // Build Agent-First root overlay
-  const root = el('div', { id: 'agentFirstRoot', 'aria-label': 'Agent 极简操作模式' })
+  const root = el('div', { id: 'agentFirstRoot', 'aria-label': c0.brandTitle })
 
   const brandBar = el('div', { id: 'agentBrandBar' })
-  const brandTitle = el('strong', {}, '观络 · Agent 模式')
-  const boundaryPill = el('span', { className: 'agentBoundaryPill' }, '非诊疗科普 · 待复核')
-  const exitBtn = el('button', { id: 'agentExitMode', type: 'button' }, '切回经典模式')
+  const brandTitle = el('strong', {}, c0.brandTitle)
+  const boundaryPill = el('span', { className: 'agentBoundaryPill' }, c0.boundaryPill)
+  const exitBtn = el('button', { id: 'agentExitMode', type: 'button' }, c0.exitClassic)
   brandBar.append(brandTitle, boundaryPill, exitBtn)
 
   const tracePill = el('details', { id: 'agentTracePill' })
@@ -98,19 +92,19 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   const bottomStack = el('div', { id: 'agentBottomStack' })
 
-  const drawer = el('section', { id: 'agentEvidenceDrawer', hidden: '', 'aria-label': '原文与审校依据' })
+  const drawer = el('section', { id: 'agentEvidenceDrawer', hidden: '', 'aria-label': c0.drawerTitle })
   const drawerHead = el('div', { className: 'agentDrawerHead' })
-  const drawerTitle = el('strong', {}, '依据与出处')
-  const drawerClose = el('button', { type: 'button', className: 'agentDrawerClose' }, '收起')
+  const drawerTitle = el('strong', {}, c0.drawerTitle)
+  const drawerClose = el('button', { type: 'button', className: 'agentDrawerClose' }, c0.drawerClose)
   drawerClose.onclick = () => { drawer.hidden = true }
   drawerHead.append(drawerTitle, drawerClose)
   const drawerBody = el('div', { id: 'agentEvidenceBody' })
   drawer.append(drawerHead, drawerBody)
 
-  const dock = el('section', { id: 'agentDock', 'aria-label': '意图指令条' })
-  const noWebglBanner = el('div', { id: 'agentNoWebglBanner', hidden: '' }, '当前设备无 WebGL：三维视角工具已禁用，文字对读、原典查证与审校依据仍可正常使用。')
+  const dock = el('section', { id: 'agentDock', 'aria-label': c0.brandTitle })
+  const noWebglBanner = el('div', { id: 'agentNoWebglBanner', hidden: '' }, c0.noWebglBanner)
   const liveCaption = el('div', { id: 'agentLiveCaption', hidden: '' })
-  const statusLine = el('div', { id: 'agentStatusLine', role: 'status', 'aria-live': 'polite' }, '输入自然语言指令，例如「60秒繁体左腕导览」「看背面」「查原文」。')
+  const statusLine = el('div', { id: 'agentStatusLine', role: 'status', 'aria-live': 'polite' }, c0.defaultStatus)
   const quickChips = el('div', { id: 'agentQuickChips' })
 
   const form = el('form', { id: 'agentIntentForm' })
@@ -119,108 +113,183 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     type: 'text',
     maxlength: '160',
     autocomplete: 'off',
-    'aria-label': '输入操作意图',
-    placeholder: '输入指令，例如：60秒繁体左腕导览 / 看背面 / 查看本镜出处'
+    'aria-label': c0.inputPlaceholder,
+    placeholder: c0.inputPlaceholder
   })
   const micAvailable = Boolean(local() && getDictation() === 'mac')
-  const micBtn = el('button', { id: 'agentMicBtn', type: 'button', ...(micAvailable ? {} : { hidden: '' }) }, '听写')
+  const micBtn = el('button', { id: 'agentMicBtn', type: 'button', ...(micAvailable ? {} : { hidden: '' }) }, c0.mic)
   micBtn.onclick = () => {
     const cmdBtn = document.getElementById('commandBtn')
     if (cmdBtn) cmdBtn.click()
   }
-  const sendBtn = el('button', { id: 'agentIntentSend', type: 'submit' }, '执行')
+  const sendBtn = el('button', { id: 'agentIntentSend', type: 'submit' }, c0.send)
   form.append(input, micBtn, sendBtn)
 
   const dockActions = el('div', { id: 'agentDockActions' })
   const s2ConsentLabel = el('label', { id: 'agentS2ConsentLabel', hidden: '' })
   const s2ConsentInput = el('input', { id: 'agentS2Consent', type: 'checkbox' })
-  const s2ConsentText = el('span', {}, '授权多步规划')
+  const s2ConsentText = el('span', {}, c0.consentLabel)
   s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
-  const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': '多步规划模型提供商', hidden: '' })
-  const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, '撤销')
-  const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, '暂停 / 接管')
-  dockActions.append(s2ConsentLabel, s2ProviderSelect, undoBtn, takeoverBtn)
+  const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': c0.providerAria, hidden: '' })
+  const auditBtn = el('button', { id: 'agentExportAuditBtn', type: 'button' }, c0.exportAudit)
+  const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, c0.undo)
+  const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
+  dockActions.append(s2ConsentLabel, s2ProviderSelect, auditBtn, undoBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
   root.append(brandBar, tracePill, bottomStack)
   document.body.appendChild(root)
 
+  let noWebglEnterBtn = null
+  let statusCustomized = false
+
+  function curCopy() {
+    return agentCopy(activeLanguage())
+  }
+
+  function applyLocale() {
+    const c = curCopy()
+    const isAgent = document.body.classList.contains('agentFirst')
+    toggleBtn.textContent = isAgent ? c.toggleClassic : c.toggleAgent
+    toggleBtn.title = c.toggleTitle
+    brandTitle.textContent = c.brandTitle
+    boundaryPill.textContent = c.boundaryPill
+    exitBtn.textContent = c.exitClassic
+    noWebglBanner.textContent = c.noWebglBanner
+    input.placeholder = c.inputPlaceholder
+    input.setAttribute('aria-label', c.inputPlaceholder)
+    micBtn.textContent = c.mic
+    sendBtn.textContent = c.send
+    s2ConsentText.textContent = c.consentLabel
+    s2ProviderSelect.setAttribute('aria-label', c.providerAria)
+    for (const opt of s2ProviderSelect.options) {
+      opt.textContent = c.providerLabels[opt.value] || opt.value
+    }
+    auditBtn.textContent = c.exportAudit
+    undoBtn.textContent = c.undo
+    drawerClose.textContent = c.drawerClose
+    root.setAttribute('aria-label', c.brandTitle)
+    if (noWebglEnterBtn) noWebglEnterBtn.textContent = c.noWebglEnter
+    if (!statusCustomized) statusLine.textContent = c.defaultStatus
+  }
+
   function setStatus(text, tone = 'info') {
+    statusCustomized = true
     statusLine.textContent = text
     statusLine.dataset.tone = tone
   }
 
   function renderEvidence(title, items = []) {
+    const c = curCopy()
     drawerTitle.textContent = title
     drawerBody.replaceChildren()
     if (!items.length) {
-      drawerBody.append(el('small', {}, '暂无可展示的原典或审校条目。'))
+      drawerBody.append(el('small', {}, c.drawerEmpty))
       drawer.hidden = false
       return
     }
     for (const item of items) {
       const box = el('article', { className: 'agentEvidenceItem' })
       if (item.heading) box.append(el('strong', {}, item.heading))
-      if (item.quote) {
-        const bq = el('blockquote', { lang: 'zh-Hant' }, item.quote)
-        box.append(bq)
-      }
+      if (item.quote) box.append(el('blockquote', { lang: 'zh-Hant' }, item.quote))
       if (item.text) box.append(el('small', {}, item.text))
       if (item.ref) box.append(el('small', {}, item.ref))
-      if (item.reviewStatus) box.append(el('small', {}, `复核状态：${item.reviewStatus}`))
+      if (item.reviewStatus) box.append(el('small', {}, c.reviewLabel(item.reviewStatus)))
       if (item.url && /^https?:\/\//i.test(item.url)) {
-        const a = el('a', { href: item.url, target: '_blank', rel: 'noreferrer' }, '查看原典来源 ↗')
-        box.append(a)
+        box.append(el('a', { href: item.url, target: '_blank', rel: 'noreferrer' }, c.viewSource))
       }
       drawerBody.append(box)
     }
     drawer.hidden = false
   }
 
+  function showAuditExport() {
+    const c = curCopy()
+    const report = buildAuditReport({
+      bus,
+      memory: router.getMemory?.() || null,
+      lang: c.lang
+    })
+    const jsonText = JSON.stringify(report, null, 2)
+    const mdText = formatAuditMarkdown(report, c.lang)
+    assertAuditClean(jsonText)
+    assertAuditClean(mdText)
+
+    drawerTitle.textContent = c.auditHeading
+    drawerBody.replaceChildren()
+    const summary = el('article', { className: 'agentEvidenceItem' })
+    summary.append(el('strong', {}, c.auditSummary(report.stats)))
+    summary.append(el('small', {}, `Schema: ${report.schemaVersion} · piiClean: ${report.piiClean} · evidence: ${report.evidenceRefs.length}`))
+
+    const actions = el('div', { className: 'agentAuditActions' })
+    const dlMd = el('button', { type: 'button', 'data-audit-download': 'md' }, c.auditDownloadMd)
+    dlMd.onclick = () => triggerDownload(`guanluo-audit-${Date.now()}.md`, mdText, 'text/markdown;charset=utf-8')
+    const dlJson = el('button', { type: 'button', 'data-audit-download': 'json' }, c.auditDownloadJson)
+    dlJson.onclick = () => triggerDownload(`guanluo-audit-${Date.now()}.json`, jsonText, 'application/json;charset=utf-8')
+    actions.append(dlMd, dlJson)
+    summary.append(actions)
+
+    const preview = el('pre', { className: 'agentAuditPreview' }, mdText.slice(0, 1200))
+    drawerBody.append(summary, preview)
+    drawer.hidden = false
+    setStatus(c.auditExported, 'info')
+  }
+
   function maybeShowEvidenceFromResults(results) {
+    const c = curCopy()
     for (const res of results || []) {
       if (!res?.ok) continue
       if (res.tool === 'evidence.get_active_cue') {
         const ev = res.data?.evidence
         const items = (ev?.items || []).map(it => ({
-          heading: `${it.category || '依据'}${it.id ? ' · ' + it.id : ''}`,
+          heading: `${it.category || c.drawerTitle}${it.id ? ' · ' + it.id : ''}`,
           quote: it.quote,
           text: it.note,
           ref: it.ref,
           url: it.url,
           reviewStatus: it.reviewStatus || res.data?.reviewStatus || 'pending'
         }))
-        renderEvidence(`第 ${(res.data?.shotIndex ?? 0) + 1} 镜出处 · ${res.data?.title || ''}`, items)
+        renderEvidence(c.evidenceHeading((res.data?.shotIndex ?? 0) + 1, res.data?.title), items)
         return
       }
       if (res.tool === 'knowledge.search_classics') {
         const items = (res.data?.items || []).map(it => ({
-          heading: it.id || '原典条目',
+          heading: it.id || c.drawerTitle,
           quote: it.quote,
           text: it.plain,
           ref: it.ref,
           url: it.url,
           reviewStatus: 'pending'
         }))
-        renderEvidence(`古籍检索（${res.data?.count ?? items.length} 条）`, items)
+        renderEvidence(c.classicsHeading(res.data?.count ?? items.length), items)
         return
       }
       if (res.tool === 'review.list_basis') {
         const items = (res.data?.entries || []).map(e => ({
           heading: e.name || e.id,
-          text: `条目 ${e.id}`,
+          text: e.id,
           reviewStatus: e.reviewStatus || 'pending'
         }))
-        renderEvidence('审校依据（官方签核态只读）', items)
+        renderEvidence(c.basisHeading, items)
+        return
+      }
+      if (res.tool === 'knowledge.query_graph') {
+        const edgeList = res.data?.edges || []
+        const items = edgeList.slice(0, 12).map(e => ({
+          heading: `${e.id} · ${e.relation}`,
+          text: `${e.from} → ${e.to}`,
+          ref: e.source || ''
+        }))
+        renderEvidence(c.basisHeading, items)
         return
       }
       if (res.tool === 'guide.plan' && res.data?.outcome === 'text_only') {
         const shot = res.data.shots?.[0]
-        renderEvidence('文字边界 · text_only（不可分享）', [{
-          heading: shot?.title || '中焦文字说明',
+        renderEvidence(c.textOnlyHeading, [{
+          heading: shot?.title || c.textOnlyTitleFallback,
           quote: shot?.citation || '',
-          text: res.data.notice || '当前概念无可靠三维锚点，仅保留文字对读。',
+          text: res.data.notice || c.textOnlyFallback,
           reviewStatus: 'pending'
         }])
         return
@@ -229,16 +298,17 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   function renderTrace() {
+    const c = curCopy()
     const events = bus.getRecentTrace(12)
     const latest = events.at(-1)
-    const meta = mapTraceBadge(latest)
+    const meta = localizeTraceBadge(latest, c.lang, classifyTraceEvent)
     traceSummary.replaceChildren(
       el('span', { className: 'traceBadge', 'data-trace-kind': meta.kind }, meta.badge),
-      document.createTextNode(latest ? ` ${latest.tool} · ${latest.ms} ms` : ' 轨迹就绪')
+      document.createTextNode(latest ? ` ${latest.tool} · ${latest.ms} ms` : ` ${c.traceReady}`)
     )
     traceList.replaceChildren()
     for (const evt of [...events].reverse()) {
-      const m = mapTraceBadge(evt)
+      const m = localizeTraceBadge(evt, c.lang, classifyTraceEvent)
       const row = el('div', { className: 'agentTraceRow' })
       row.append(
         el('span', { className: 'traceBadge', 'data-trace-kind': m.kind }, m.badge),
@@ -249,6 +319,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   function renderState() {
+    const c = curCopy()
     const state = bus.getWorldState({ includeVisibleParts: false })
     noWebglBanner.hidden = state.viewport.webglAvailable !== false
     const providers = availableLiveProviders()
@@ -265,7 +336,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         const prev = s2ProviderSelect.value
         s2ProviderSelect.replaceChildren()
         for (const id of providers) {
-          s2ProviderSelect.append(new Option(PROVIDER_LABELS[id] || id, id))
+          s2ProviderSelect.append(new Option(c.providerLabels[id] || id, id))
         }
         if (providers.includes(prev)) s2ProviderSelect.value = prev
         else if (providers.includes('deepseek')) s2ProviderSelect.value = 'deepseek'
@@ -275,15 +346,15 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (state.guide.active) {
       liveCaption.hidden = false
       liveCaption.textContent = state.guide.outcome === 'text_only'
-        ? `文字边界 · ${state.guide.topic || 'text_only'}（不可分享）`
-        : `导览 ${state.guide.topic || ''} · 第 ${state.guide.shotIndex + 1}/${Math.max(1, state.guide.shotCount)} 镜 · ${state.guide.playing ? '播放中' : '已暂停'}`
-      takeoverBtn.textContent = state.guide.playing ? '暂停 / 接管' : '继续播放'
+        ? c.textOnlyCaption(state.guide.topic)
+        : c.shotCaption(state.guide.topic, state.guide.shotIndex, state.guide.shotCount, state.guide.playing)
+      takeoverBtn.textContent = state.guide.playing ? c.pauseTakeover : c.resumePlay
     } else {
       liveCaption.hidden = true
-      takeoverBtn.textContent = '暂停 / 接管'
+      takeoverBtn.textContent = c.pauseTakeover
     }
 
-    const chips = quickChipsFor(state)
+    const chips = c.quickChips(state)
     quickChips.replaceChildren()
     for (const label of chips) {
       const b = el('button', { type: 'button', 'data-agent-chip': label }, label)
@@ -297,7 +368,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const changed = document.body.classList.contains('agentFirst') !== agentFirst
     document.body.classList.toggle('agentFirst', agentFirst)
     toggleBtn.setAttribute('aria-pressed', String(agentFirst))
-    toggleBtn.textContent = agentFirst ? '经典模式' : 'Agent 模式'
+    const c = curCopy()
+    toggleBtn.textContent = agentFirst ? c.toggleClassic : c.toggleAgent
     if (notify) {
       try {
         localStorage.setItem(UI_MODE_KEY, agentFirst ? 'agent_first' : 'classic')
@@ -308,10 +380,11 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   async function runIntent(text) {
+    const c = curCopy()
     const trimmed = String(text || '').trim()
     if (!trimmed) return
     sendBtn.disabled = true
-    setStatus(`执行中：${trimmed}`, 'info')
+    setStatus(c.running(trimmed), 'info')
     try {
       const out = await router.handle(trimmed, {
         consent: Boolean(s2ConsentInput?.checked),
@@ -319,17 +392,23 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         source: 'agent_ui'
       })
       if (out.ok) {
-        setStatus(out.message || '已完成', 'info')
-        maybeShowEvidenceFromResults(out.results)
+        if (out.action === 'export_audit') {
+          showAuditExport()
+        } else {
+          setStatus(out.message || c.done, 'info')
+          maybeShowEvidenceFromResults(out.results)
+        }
       } else if (out.code === 'SAFETY_BLOCKED') {
-        setStatus(`已拦截：${out.message}`, 'blocked')
+        setStatus(`${c.blockedPrefix}${out.message}`, 'blocked')
+      } else if (out.code === 'CLARIFICATION_NEEDED') {
+        setStatus(c.clarifyNoReferent, 'info')
       } else if (out.code === 'APPROVAL_REQUIRED' || out.code === 'CONFLICT_UNSUPPORTED_REORDER') {
-        setStatus(`待人工确认：${out.message}`, 'approval')
+        setStatus(`${c.approvalPrefix}${out.message}`, 'approval')
       } else {
         setStatus(`${out.code ? out.code + '：' : ''}${out.message}`, 'error')
       }
     } catch (err) {
-      setStatus(err?.message || '指令执行异常', 'error')
+      setStatus(err?.message || c.errorFallback, 'error')
     } finally {
       sendBtn.disabled = false
       renderState()
@@ -338,6 +417,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   toggleBtn.onclick = () => setMode(!document.body.classList.contains('agentFirst'))
   exitBtn.onclick = () => setMode(false)
+  auditBtn.onclick = () => showAuditExport()
 
   form.onsubmit = e => {
     e.preventDefault()
@@ -347,43 +427,50 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   undoBtn.onclick = async () => {
+    const c = curCopy()
     const res = await bus.executeTool('session.undo', { steps: 1 }, { source: 'agent_ui' })
-    setStatus(res.ok ? (res.traceEvent?.summary || '已撤销') : (res.error?.message || '无法撤销'), res.ok ? 'info' : 'error')
+    setStatus(res.ok ? (res.traceEvent?.summary || c.undoneFallback) : (res.error?.message || c.undoFailFallback), res.ok ? 'info' : 'error')
     renderState()
   }
 
   takeoverBtn.onclick = async () => {
+    const c = curCopy()
     router.cancel()
     const state = bus.getWorldState({ includeVisibleParts: false })
     if (state.guide.active) {
       const action = state.guide.playing ? 'pause' : 'play'
       const res = await bus.executeTool('playback.control', { action }, { source: 'agent_ui' })
-      setStatus(res.ok ? (action === 'pause' ? '已暂停并接管控制权' : '已继续播放') : (res.error?.message || '操作失败'), res.ok ? 'info' : 'error')
+      setStatus(res.ok ? (action === 'pause' ? c.pausedTakeover : c.resumedPlay) : (res.error?.message || c.actionFail), res.ok ? 'info' : 'error')
     } else {
-      setStatus('已停止自动任务，可手动操作三维画布。', 'info')
+      setStatus(c.stoppedAuto, 'info')
     }
     renderState()
   }
 
   bus.subscribe(() => renderState())
+  document.addEventListener('guanluo:language', () => {
+    applyLocale()
+    renderState()
+  })
 
-  // Provide an explicit escape hatch into Agent-First text/evidence mode when WebGL fails.
+  // Explicit escape hatch into Agent-First text/evidence mode when WebGL fails.
   const issueDialog = document.getElementById('displayIssue')
   const issueFooter = issueDialog?.querySelector('footer')
   if (issueFooter && !document.getElementById('agentNoWebglEnter')) {
-    const enterBtn = el('button', { id: 'agentNoWebglEnter', type: 'button' }, '进入 Agent 文字模式')
-    enterBtn.onclick = () => {
+    noWebglEnterBtn = el('button', { id: 'agentNoWebglEnter', type: 'button' }, curCopy().noWebglEnter)
+    noWebglEnterBtn.onclick = () => {
       try { if (issueDialog.open) issueDialog.close() } catch { /* ignore */ }
       setMode(true)
     }
-    issueFooter.appendChild(enterBtn)
+    issueFooter.appendChild(noWebglEnterBtn)
   }
 
   let savedMode = 'classic'
   try {
     if (localStorage.getItem(UI_MODE_KEY) === 'agent_first') savedMode = 'agent_first'
   } catch { /* default to classic */ }
+  applyLocale()
   setMode(savedMode === 'agent_first', false)
 
-  return { setMode, runIntent, root }
+  return { setMode, runIntent, showAuditExport, root }
 }

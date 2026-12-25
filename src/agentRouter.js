@@ -8,6 +8,7 @@ import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
 import { guideRequest, parseTask } from './guideTask.js'
+import { createAgentMemory } from './agentMemory.js'
 
 const LAYER_TARGETS = [
   [/粒子|循行粒子|\bparticles?\b/i, 'particles'],
@@ -135,7 +136,7 @@ export function classifySystem1(input, state = {}) {
     return { routed: 'system1', calls: [{ tool: 'knowledge.search_classics', args: { query: '灵枢', lang } }] }
   }
 
-  if (ti?.op === 'share' || /^(?:分享二维码|生成二维码|生成分享二维码|分享链接|准备分享)$/.test(q)) {
+  if (ti?.op === 'share' || /^(?:分享二维码|生成二维码|生成分享二维码|分享链接|准备分享)$/.test(q) || /^share\s+qr$/i.test(enClean)) {
     return { routed: 'system1', calls: [{ tool: 'delivery.prepare_share', args: { target: 'qr' } }] }
   }
 
@@ -281,11 +282,13 @@ export function classifySystem1(input, state = {}) {
 export function createAgentRouter({
   bus,
   planner = null,
+  memory = createAgentMemory(),
   maxSteps = 8,
   budgetMs = 30_000,
   maxRetries = 2,
   now = () => Date.now(),
-  onLanguageChange = null
+  onLanguageChange = null,
+  onExportAudit = null
 }) {
   let activeController = null
 
@@ -298,15 +301,31 @@ export function createAgentRouter({
 
   async function handle(input, { consent = false, provider = null, signal, source = 'agent_router' } = {}) {
     const state = bus.getWorldState({ includeVisibleParts: false })
-    const route = classifySystem1(input, state)
+    const rawRoute = classifySystem1(input, state)
 
-    if (route.routed === 'blocked') {
+    if (rawRoute.routed === 'blocked') {
       return {
         ok: false,
         tier: 'guard',
-        code: route.code,
+        code: rawRoute.code,
+        reason: rawRoute.reason,
+        message: rawRoute.message,
+        results: [],
+        modelCalls: 0
+      }
+    }
+
+    // Multi-turn coreference & explicit audit export take priority after safety guard.
+    const memRoute = memory?.resolveReference?.(input, state)
+    const route = memRoute || rawRoute
+
+    if (route.routed === 'clarify') {
+      return {
+        ok: false,
+        tier: 'memory',
+        code: 'CLARIFICATION_NEEDED',
         reason: route.reason,
-        message: route.message,
+        message: '当前没有可指代的上一目标，请先说明具体的经脉、部位或图层。',
         results: [],
         modelCalls: 0
       }
@@ -316,12 +335,18 @@ export function createAgentRouter({
       if (route.action === 'set_language' && typeof onLanguageChange === 'function') {
         onLanguageChange(route.lang)
       }
+      if (route.action === 'export_audit' && typeof onExportAudit === 'function') {
+        onExportAudit(route.format)
+      }
       return {
         ok: true,
         tier: 'system1',
         action: route.action,
-        lang: route.lang,
-        message: route.lang === 'en' ? 'Switched language to English' : route.lang === 'zh-Hant' ? '已切換為繁體中文' : '已切换为简体中文',
+        ...(route.lang ? { lang: route.lang } : {}),
+        ...(route.format ? { format: route.format } : {}),
+        message: route.action === 'export_audit'
+          ? '已生成脱敏合规审计报告。'
+          : route.lang === 'en' ? 'Switched language to English' : route.lang === 'zh-Hant' ? '已切換為繁體中文' : '已切换为简体中文',
         results: [],
         modelCalls: 0
       }
@@ -329,9 +354,11 @@ export function createAgentRouter({
 
     if (route.routed === 'system1') {
       const results = []
+      const memResults = []
       for (const call of route.calls) {
         const res = await bus.executeTool(call.tool, call.args, { source })
         results.push(res)
+        memResults.push({ ...res, args: call.args })
         if (!res.ok) {
           return {
             ok: false,
@@ -344,10 +371,12 @@ export function createAgentRouter({
           }
         }
       }
+      memory?.record?.({ input, tier: 'system1', results: memResults, ok: true })
       const last = results.at(-1)
       return {
         ok: true,
         tier: 'system1',
+        ...(route.fromMemory ? { fromMemory: true } : {}),
         message: last?.traceEvent?.summary || '已完成',
         results,
         modelCalls: 0
@@ -433,6 +462,7 @@ export function createAgentRouter({
         }
 
         if (proposal?.done) {
+          memory?.record?.({ input, tier: 'system2', results, ok: true })
           return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, modelCalls }
         }
 
@@ -447,6 +477,9 @@ export function createAgentRouter({
 
         const res = await bus.executeTool(proposal.tool, proposal.arguments || {}, { source: `${source}:s2` })
         results.push(res)
+        if (res.ok) {
+          memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })
+        }
 
         if (!res.ok) {
           const code = res.error?.code
@@ -466,5 +499,5 @@ export function createAgentRouter({
     }
   }
 
-  return { classifySystem1, handle, cancel }
+  return { classifySystem1, handle, cancel, getMemory: () => memory }
 }
