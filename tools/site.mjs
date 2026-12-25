@@ -5,6 +5,8 @@ import pkg from '../package.json' with {type:'json'}
 import {readFile,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {writeWorker} from './web-assets.mjs'
 import {siteAnalytics} from './site-analytics.mjs'
+import {buildGuidePage} from './guide-page.mjs'
+import {verifyGuideRelease} from './guide-release-check.mjs'
 const withAnalytics=await siteAnalytics(process.env.GUANLUO_GA4_ID,process.env.GUANLUO_GA4_SITES)
 const out='release/site/'
 await mkdir(out,{recursive:true})
@@ -53,11 +55,15 @@ await write('atlas.html',withAnalytics(atlas))
 const notices=(await read('THIRD_PARTY_NOTICES.md')).replace(/\[([^\]]+)\]\(\.\/([^)]+)\)/g,
  (_,title,file)=>file==='LICENSE'?title+'（许可全文见下方）':title+'（见配套源码中的 '+file+'）')
 await write('credits.txt',[await read('NOTICE'),notices,await read('LICENSE'),await read('node_modules/three/LICENSE')].join('\n\n'))
+const guide=await buildGuidePage()
+// Keep guide-v1.html standalone without analytics or Service Worker precache.
+await copyFile('release/guide/'+guide.file,out+guide.file)
 const files=['index.html','atlas.html','credits.txt','progress.html','review-progress.json',...assets]
 if(process.env.GUANLUO_GA4_ID?.trim()){
  await write('ga.html','<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>观络访问统计</title><body></body>')
  files.push('ga.html')
 }
 await writeWorker(out,files)
+await verifyGuideRelease(out)
 await write('.nojekyll','')
 console.log('待审体验站已生成',out)
