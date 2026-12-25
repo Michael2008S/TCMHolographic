@@ -334,7 +334,198 @@ const toolNames={
  write_script:'按依据动态组稿',agent_step:'模型决策',search_classics:'检索古籍',query_knowledge:'查询知识关系',find_scene:'匹配三维镜头',
  find_readings:'匹配对读段落',create_storyboard:'编排分镜',generate_narration:'选配编者讲稿',
  verify_evidence:'核对时长与来源',create_quiz:'生成互动题',revise_plan:'调整方案',
- fallback:'切换本机规则',control_3d:'调整三维画面',export_guide:'导览回读'
+ fallback:'切换本机规则',narrow_scope:'缩小范围',control_3d:'调整三维画面',export_guide:'导览回读'
+}
+export function classifyTraceEvent(event){
+ const tool=event?.tool||''
+ const state=event?.state||''
+ if(tool==='agent_step'&&state==='ok')return {kind:'model',badge:'模型决策'}
+ if(tool==='write_script'&&state==='ok')return {kind:'script',badge:'模型组稿'}
+ if(state==='retry'||tool==='revise_plan')return {kind:'retry',badge:'重排修正'}
+ if(tool==='fallback'||(tool==='write_script'&&state==='local'))return {kind:'fallback',badge:'本机回退'}
+ if(tool==='narrow_scope'||state==='narrow'||state==='text_only')return {kind:'narrow',badge:'缩小范围'}
+ if(state==='error')return {kind:'error',badge:'异常'}
+ return {kind:'local',badge:'本机规则'}
+}
+const evidenceCategoryLabels={
+ primary:{'zh-CN':'原典','zh-Hant':'原典',en:'Primary text'},
+ graph:{'zh-CN':'图谱关系','zh-Hant':'圖譜關係',en:'Atlas relation'},
+ editorial:{'zh-CN':'编者解释','zh-Hant':'編者解釋',en:'Editorial note'},
+ visual:{'zh-CN':'图示观察','zh-Hant':'圖示觀察',en:'Visual observation'},
+ modern:{'zh-CN':'现代参照','zh-Hant':'現代參照',en:'Modern reference'},
+ question:{'zh-CN':'引导提问','zh-Hant':'引導提問',en:'Guided prompt'}
+}
+function evidenceCategory(raw,lang='zh-CN'){
+ const l=normLang(lang)
+ const key=String(raw||'').trim()
+ const map={
+   primary:'primary',source:'primary',citation:'primary',原典:'primary',古籍:'primary',古籍对读:'primary',古籍對讀:'primary',
+   graph:'graph',relation:'graph',图谱关系:'graph',圖譜關係:'graph',知识关系:'graph',知識關係:'graph',传统关系:'graph',傳統關係:'graph',传统关联:'graph',傳統關聯:'graph',
+   editorial:'editorial',note:'editorial',编者解释:'editorial',編者解釋:'editorial',
+   visual:'visual',observation:'visual',diagram:'visual',图示观察:'visual',圖示觀察:'visual',传统图示:'visual',傳統圖示:'visual',创作演示:'visual',創作演示:'visual',
+   modern:'modern',anatomy:'modern',现代参照:'modern',現代參照:'modern',现代解剖:'modern',現代解剖:'modern',模型参照:'modern',模型參照:'modern',节律资料:'modern',心動週期:'modern',心动周期:'modern',心脏资料:'modern',指骨对照:'modern',解剖资料:'modern',
+   question:'question',prompt:'question',quiz:'question',引导提问:'question',引導提問:'question'
+ }
+ const kind=map[key]||map[key.toLowerCase()]||'editorial'
+ return {kind,label:evidenceCategoryLabels[kind][l]}
+}
+function reviewLabel(status,lang='zh-CN'){
+ const l=normLang(lang)
+ if(!status||status==='pending'||status==='待复核'||status==='待专业复核'){
+   return l==='en'?'Pending specialist review':l==='zh-Hant'?'待專業複核':'待专业复核'
+ }
+ return l==='zh-Hant'?traditionalText(String(status)):String(status)
+}
+export function formatCueEvidence(sourceResult,row,lang='zh-CN',cueEv=null){
+ const l=normLang(lang)
+ const proofs=(Array.isArray(row?.proof)?row.proof:[]).map(p=>({
+   type:proofTypeLabel(p.type,l),
+   rawType:p.type||'',
+   label:localizeProofLabel(p,l),
+   url:p.url||'',
+   license:p.license||''
+ }))
+ const structured=cueEv?.items?.length?cueEv:(sourceResult?.evidence?.items?.length?sourceResult.evidence:null)
+ if(structured){
+   const items=structured.items.map((item,idx)=>{
+     const cat=evidenceCategory(item.category||item.kind||item.type,l)
+     return {
+       category:cat.label,
+       kind:cat.kind,
+       id:item.id||'',
+       title:item.title||item.label||'',
+       quote:item.quote||'',
+       ref:item.ref||'',
+       edition:item.edition||'',
+       revision:item.revision||'',
+       url:item.url||'',
+       note:item.note||item.plain||item.relation||'',
+       reviewStatus:reviewLabel(item.review||item.reviewStatus||structured.review,l),
+       index:idx
+     }
+   })
+   const hasCitation=items.some(it=>it.kind==='primary'&&!!(it.quote||it.ref))
+   const summary=structured.summary||(l==='en'
+     ?items.length+' evidence '+(items.length===1?'item':'items')+' · Pending specialist review'
+     :l==='zh-Hant'?'已列 '+items.length+' 項依據 · 待專業複核'
+     :'已列 '+items.length+' 项依据 · 待专业复核')
+   return {hasCitation,isStructured:true,summary,reviewStatus:reviewLabel(structured.review,l),items,proofs}
+ }
+ if(sourceResult&&(sourceResult.quote||sourceResult.ref||sourceResult.id)){
+   const items=[]
+   const primaryCat=evidenceCategory('primary',l)
+   items.push({
+     category:primaryCat.label,
+     kind:primaryCat.kind,
+     id:sourceResult.id||'',
+     title:'',
+     quote:sourceResult.quote||'',
+     ref:sourceResult.ref||'',
+     edition:sourceResult.edition||'',
+     revision:sourceResult.revision||'',
+     url:sourceResult.url||'',
+     note:sourceResult.relation||'',
+     reviewStatus:reviewLabel(sourceResult.review,l)
+   })
+   if(sourceResult.plain){
+     const edCat=evidenceCategory('editorial',l)
+     items.push({
+       category:edCat.label,
+       kind:edCat.kind,
+       id:sourceResult.id?sourceResult.id+'-note':'',
+       title:'',
+       quote:'',
+       ref:'',
+       edition:'',
+       revision:'',
+       url:'',
+       note:sourceResult.plain,
+       reviewStatus:reviewLabel(sourceResult.review,l)
+     })
+   }
+   const summary=l==='en'?'Source & visual reference · Pending specialist review'
+     :l==='zh-Hant'?'原文引證與圖示參照 · 待專業複核'
+     :'原文引证与图示参照 · 待专业复核'
+   return {hasCitation:true,isStructured:false,summary,reviewStatus:reviewLabel(sourceResult.review,l),items,proofs}
+ }
+ const visCat=evidenceCategory('visual',l)
+ const note=l==='en'
+   ?'Editorial visual illustration (not a direct classical quotation).'
+   :l==='zh-Hant'
+   ?'當前為編者圖示與說明，非直接古籍引文。'
+   :'当前为编者图示与说明，非直接古籍引文。'
+ const summary=l==='en'?'Visual illustration · No direct classical quote · Pending specialist review'
+   :l==='zh-Hant'?'編者圖示 · 無直接古籍引文 · 待專業複核'
+   :'编者图示 · 无直接古籍引文 · 待专业复核'
+ return {
+   hasCitation:false,
+   isStructured:false,
+   summary,
+   reviewStatus:reviewLabel('pending',l),
+   items:[{
+     category:visCat.label,
+     kind:visCat.kind,
+     id:'',
+     title:'',
+     quote:'',
+     ref:'',
+     edition:'',
+     revision:'',
+     url:'',
+     note,
+     reviewStatus:reviewLabel('pending',l)
+   }],
+   proofs
+ }
+}
+export function describeTailError(err){
+ const msg=String(err?.message||err||'')
+ const options=Array.isArray(err?.options)?err.options:[]
+ if(err?.code){
+   const byCode={
+     duplicate_shot:{reason:'当前镜头在方案中重复出现，无法唯一匹配起点',hint:'请改为“整课”重排，或切换到唯一镜头后再试'},
+     shot_not_found:{reason:'目标方案中找不到当前镜头，无法从本镜续接',hint:'请改为“整课”重排'},
+     duration_out_of_range:{reason:'剩余镜头无法容纳该时长（每镜需 4–20 秒）',hint:'请调整目标时长，或改为“整课”重排'},
+     quiz_target_excluded:{reason:'原互动题的答案或回看目标不在剩余镜头内',hint:'请改为“整课”重排，以保留完整问答与回看目标'}
+   }
+   const mapped=byCode[err.code]
+   return {
+     code:err.code,
+     reason:err.reason||mapped?.reason||msg||'剩余镜头无法单独重排',
+     hint:err.hint||mapped?.hint||'可改为“整课”重排或保留原稿',
+     options
+   }
+ }
+ if(msg.includes('无法唯一匹配当前镜头')){
+   return {
+     code:'duplicate_shot',
+     reason:'当前镜头在方案中重复出现，无法唯一匹配余段起点',
+     hint:'请改为“整课”重排，或切换到其他唯一镜头后再试',
+     options
+   }
+ }
+ if(msg.includes('剩余镜头无法容纳该时长')){
+   return {
+     code:'duration_out_of_range',
+     reason:'剩余镜头无法容纳该时长（每镜需 4–20 秒）',
+     hint:'请调整时长，或改为“整课”重排',
+     options
+   }
+ }
+ if(msg.includes('测验缺少答案或回看目标')){
+   return {
+     code:'quiz_target_excluded',
+     reason:'原互动题的答案或回看目标不在剩余镜头内',
+     hint:'请改为“整课”重排，以保留完整问答与回看目标',
+     options
+   }
+ }
+ return {
+   code:'unknown',
+   reason:msg||'剩余镜头无法单独重排',
+   hint:'可改为“整课”重排或保留原稿',
+   options
+ }
 }
 function providerName(id){
  if(id==='deepseek')return document.body.dataset.sleepFlash==='true'?'DeepSeek Flash':'DeepSeek'
@@ -371,12 +562,34 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  function pickProvider(){
    mode.replaceChildren()
    const choices=local()?(document.body.dataset.planners||'').split(',').filter(v=>['ollama','deepseek'].includes(v)):[]
-   if(!choices.length){add(mode,'small','模型未配置或此版本不提供服务 · 本机规则');return}
+   const status=add(mode,'div','')
+   status.id='guideModeStatus'
+   status.setAttribute('role','status')
+   status.setAttribute('aria-live','polite')
+   if(!choices.length){
+     status.dataset.mode='local'
+     status.textContent='当前模式：本机规则 · 不调用外部模型'
+     add(mode,'small','模型未配置或此版本不提供服务 · 本机规则')
+     return
+   }
    const provider=add(mode,'select','')
    provider.setAttribute('aria-label','编排方式')
    add(provider,'option','本机规则').value=''
    for(const id of choices)add(provider,'option','同意使用 '+providerName(id)+' 编排').value=id
-   add(mode,'small','制作与确认改稿时，所选模型会收到主题、语言、受众、时长、公开镜头与相关原文及讲稿素材，不发送原始提问。')
+   provider.value=''
+   mode.insertBefore(status,provider.nextSibling)
+   const syncStatus=()=>{
+     if(provider.value){
+       status.dataset.mode='model'
+       status.textContent='当前模式：已授权本次使用 '+providerName(provider.value)+' · 仅发送主题、语言、受众、时长、公开镜头与目录素材，不发送原始提问，不继承其他对话授权'
+     }else{
+       status.dataset.mode='local'
+       status.textContent='当前模式：本机规则 · 不调用外部模型'
+     }
+   }
+   provider.onchange=syncStatus
+   syncStatus()
+   add(mode,'small','默认使用本机规则；仅在你主动选择模型后，本次制作与确认改稿才会请求外部模型。')
  }
  const examples=[
    [themes.wrist,'用一分钟带我看懂肺经为什么分成两条线。'],
@@ -426,10 +639,15 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const info=[t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':!t.topic&&!t.explicit?'时长随主题确定':t.seconds+' 秒'].join(' · ')
    const label=add(out,'small',name+' · '+info)
    if(result.choose){
-     const side=result.choose==='side'
-     add(out,'p',side?'原文未指定左右。想观察哪一侧？':'请选择导览主题。')
-     for(const [id,label] of Object.entries(side?{L:'左腕',R:'右腕'}:themes))
-       add(out,'button',label,()=>render(side?{...t,side:id}:chooseTheme(t,id)))
+     const isSide=result.choose==='side'
+     const prompt=isSide
+       ?(result.reason==='dual'
+         ?'当前导览每次仅展示一侧手腕，暂不支持双侧同时对照。请先选择左腕或右腕：'
+         :'原文未指定左右。想观察哪一侧？')
+       :'请选择导览主题。'
+     add(out,'p',prompt)
+     for(const [id,label] of Object.entries(isSide?{L:'左腕',R:'右腕'}:themes))
+       add(out,'button',label,()=>render(isSide?{...t,side:id}:chooseTheme(t,id)))
      return
    }
    if(result.textOnly){
@@ -447,6 +665,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const headline=add(run,'strong',provider?'等待 '+name+' 选择工具…':'正在匹配资料…')
    const summary=add(run,'small','')
    const log=add(out,'details','')
+   log.dataset.guideTrace='creator'
    const progress=add(log,'summary','制作记录')
    const stop=add(out,'button','停止制作',()=>{current.abort();stop.remove();headline.textContent='已取消制作'})
    let accepted=0,retries=0
@@ -454,11 +673,18 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(current.signal.aborted)return
      if((tool==='agent_step'||tool==='write_script')&&state==='ok')accepted++
      if(state==='retry')retries++
+     const {kind,badge}=classifyTraceEvent({tool,state})
+     const toolTitle=toolNames[tool]||tool
      progress.textContent='制作记录 · '+seq+' 步'
      const row=add(log,'details','')
-     add(row,'summary',(state==='ok'?'✓ ':'! ')+toolNames[tool]+' · '+ms+' ms')
+     row.dataset.traceKind=kind
+     const sum=add(row,'summary','')
+     const chip=add(sum,'span',badge)
+     chip.className='traceBadge'
+     chip.dataset.traceKind=kind
+     sum.append(document.createTextNode(' '+toolTitle+' · '+ms+' ms'))
      add(row,'p',tool+' · '+detail)
-     summary.textContent=(state==='ok'?'已完成 · ':'')+toolNames[tool]+' · '+seq+' 步'
+     summary.textContent=(state==='ok'?'已完成 · ':'')+toolTitle+' · '+seq+' 步'
    }
    try{
      const decide=provider?async(context,signal,ms)=>{
@@ -842,11 +1068,22 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      save.title=c.saveTrialTitle
    }
    const log=add(out,'details','')
+   log.dataset.guideTrace=isReceiver?'received':'creator'
    add(log,'summary',(isReceiver?c.receiveLog:c.makerLog)+' · '+c.steps(draft.trace.length))
    if(isReceiver){
      add(log,'p',c.localVerified(draft.trace.length)+' · '+c.authorLogExcluded)
    }else{
-     for(const event of draft.trace)add(log,'p',toolNames[event.tool]+' · '+event.tool+' · '+event.detail+' · '+event.ms+' ms')
+     for(const event of draft.trace){
+       const {kind,badge}=classifyTraceEvent(event)
+       const row=add(log,'details','')
+       row.dataset.traceKind=kind
+       const sum=add(row,'summary','')
+       const chip=add(sum,'span',badge)
+       chip.className='traceBadge'
+       chip.dataset.traceKind=kind
+       sum.append(document.createTextNode(' '+(toolNames[event.tool]||event.tool)+' · '+event.ms+' ms'))
+       add(row,'p',event.tool+' · '+event.detail)
+     }
    }
    present(draft,{received:isReceiver,skipSummary:true})
    modal.showModal()

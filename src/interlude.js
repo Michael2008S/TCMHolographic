@@ -70,10 +70,15 @@ export function setupTurns({player,voice,scene,evidence,prefs,onTour}){
      $('turnExamples').replaceChildren()
      const options=player.current.id==='LU'?['这里为什么分开','叠加手骨']:['这是哪里','放大','叠加胸廓']
      if(player.tour){
-       const {topic,lang,seconds}=player.tour.task
+       const {topic,lang,seconds,side}=player.tour.task
+       const flip=side==='R'?'换到左手，从背面看':'换到右手，从背面看'
        const edit=lang==='en'?'改成中文':seconds>30?'改成英文，压缩到30秒':'改成英文'
-       options.splice(0,options.length,...(topic==='wrist'?['放大手腕']:[]),'这段话出自哪里？',
-         ...(topic==='frame'&&!player.tour.task.hash?[]:[edit]),'分享','撤销')
+       const canEdit=!(topic==='frame'&&!player.tour.task.hash)
+       options.splice(0,options.length,
+         ...(topic==='wrist'?['放大手腕',flip]:[]),
+         '这段话出自哪里？',
+         ...(canEdit?[edit]:[]),
+         '分享','撤销')
      }
      for(const prompt of options){
        const btn=document.createElement('button')
