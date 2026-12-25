@@ -48,6 +48,8 @@ import {catalog,systems,entries} from './organs.js'
 import {rhythmViews} from './structures.js'
 import {book,course,modes,normalize,parseQuery,resolve,evidence} from './knowledge.js'
 import {createScene} from './scene.js'
+import {createAgentBus} from './agentBus.js'
+import {createAgentAdapters,mountApprovalHost} from './agentAdapters.js'
 import {library} from './library.js'
 import {setupJournal} from './journal.js'
 import {lab} from './lab.js'
@@ -2271,6 +2273,32 @@ const readingMode=setupReadingMode(()=>{
   if(item.kind==='network')return relationsNetwork(item.key,item.end,'2d',null,item.side)
   resumeReading(item)
 })
+let agentBooted=false
+function bootAgent(){
+  if(agentBooted)return
+  agentBooted=true
+  const adapters=createAgentAdapters({
+    getVisual:()=>visual,
+    showcase,
+    getState:()=>({action:card.action,cardKey:card.key,routeId:route?.id,pointIndex:point,pointId:point!=null?points[point]?.id:null,side}),
+    layers,
+    sync,
+    go,
+    dissect,
+    setInk:enabled=>{const b=$('inkToggle');if(appearance.enabled!==enabled&&b)b.click();else visual?.setInk(enabled)},
+    getInk:()=>appearance.enabled,
+    runPlan,
+    guideMaker,
+    capturePublicScene,
+    local,
+    getDictation:()=>document.body.dataset.dictation||'off'
+  })
+  const agentBus=createAgentBus(adapters)
+  mountApprovalHost(agentBus)
+  if(local()){
+    window.__guanluoAgent=agentBus
+  }
+}
 createScene(choose,(id,faceIndex)=>{
   if(showcase.active||easy.active)return
   const topic=!layers.xray&&!layers.plate&&!layers.slice&&linkedTopicAt(layers.networkLabels,id,faceIndex,layers.closeSide)
@@ -2284,6 +2312,7 @@ createScene(choose,(id,faceIndex)=>{
   v.activate(route.id)
   $('loading').hidden=true;sync(true);seek(point===null?0:v.progress[point])
   requestAnimationFrame(tick)
+  bootAgent()
   // The normal atlas and the service never react to review fragments.
   if(document.body.dataset.reviewKit&&location.protocol==='file:'&&location.hash){
     inspectOffline(document.body.dataset.reviewKit)
@@ -2293,4 +2322,5 @@ createScene(choose,(id,faceIndex)=>{
   $('loading').hidden=true
   readingMode.fail()
   $('motion').hidden=true
+  bootAgent()
 })
