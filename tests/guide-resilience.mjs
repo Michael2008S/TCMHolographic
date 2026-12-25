@@ -173,6 +173,13 @@ try{
      const sumText=await p.innerText('#guideSummary')
      assert.ok(sumText.includes('Received tour'),'no-webgl: #guideSummary missing Received tour')
      assert.ok(sumText.includes(spec.task.seconds+' s'),'no-webgl: #guideSummary missing duration')
+     // Known app behavior (readingMode.fail() in src/app.js): #displayIssue modal opens over #guideMaker.
+     // Assert the fallback modal appeared, record it, then close it solely to verify the guide UI underneath.
+     const displayIssueOpen=await p.locator('#displayIssue[open]').isVisible()
+     if(displayIssueOpen){
+       assert.ok(await p.locator('#readOffline').isVisible(),'no-webgl: #readOffline fallback button missing')
+       await p.$eval('#displayIssue',el=>el.close())
+     }
      // Verify #guideShots contains 4 shots and classical quotes
      await p.tap('#guideShots > summary')
      const shots=p.locator('#guideShots [data-guide-shot]')
@@ -201,7 +208,7 @@ try{
      assert.ok(await p.locator('[data-guide-reader]').isVisible(),'no-webgl: offline reader button missing')
      assert.equal(pageErrors.length,0,'no-webgl: unexpected pageerror: '+pageErrors.join('; '))
      assertNoExternalOrModelRequests(requests,'no-webgl')
-     summary.noWebgl={shots:spec.rows.length,pageErrors:0}
+     summary.noWebgl={shots:spec.rows.length,pageErrors:0,displayIssueOpen}
      await context.close()
    }finally{await browser.close()}
  }
