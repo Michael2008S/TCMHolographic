@@ -61,10 +61,10 @@ test('导览模块、工具、夹具与验收脚本增量映射完整且隔离�
    'tools/agentStep.mjs','tools/guide-page.mjs','tools/guide-release-check.mjs',
    'tests/fixtures/guide-v1/expected.json',
    'tests/guideQr.mjs','tests/guide-public.mjs','tests/guide-i18n-receiver.mjs',
-   'tests/guide-g3-interactions.mjs','tests/guide-resilience.mjs','tests/guide-g5-speech.mjs','tests/guide-flash-real.mjs'
+   'tests/guide-g3-interactions.mjs','tests/guide-resilience.mjs','tests/guide-g5-speech.mjs','tests/guide-integration.mjs','tests/guide-flash-real.mjs'
  ]
  const allKeys=Object.entries(groups).flatMap(([g,ns])=>ns.map(n=>g+'/'+n))
- assert(!allKeys.some(k=>k.endsWith('/guide-flash-real')||k.endsWith('/guide-public')||k.endsWith('/guide-resilience')||k.endsWith('/guide-g5-speech')))
+ assert(!allKeys.some(k=>k.endsWith('/guide-flash-real')||k.endsWith('/guide-public')||k.endsWith('/guide-resilience')||k.endsWith('/guide-g5-speech')||k.endsWith('/guide-integration')))
  for(const path of guidePaths){
    const check=plan('changed',[path])
    assert.equal(check.mode,'changed',path)

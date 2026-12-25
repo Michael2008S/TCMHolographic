@@ -6,7 +6,6 @@ import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.
 import {formatTimingSummary} from './guideTiming.js'
 import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
-import {readingLink} from './readings.js'
 import {activeLanguage} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 import css from './guideUI.css'
@@ -397,10 +396,12 @@ export function renderOutcomePanel(host,draft,lang='zh-CN',onSelectTopic){
    const badge=add(panel,'small',l==='en'?'Fault-injected drill':l==='zh-Hant'?'演練注入故障':'演练注入故障')
    badge.dataset.faultInjected='true'
  }
- const reason=draft?.gap?.reason||draft?.notice||(defaults[outcome]||defaults.stopped)[l]
+ const rawReason=draft?.gap?.reason
+ const isCode=typeof rawReason==='string'&&/^[a-z0-9_]+$/.test(rawReason)
+ const reason=(!isCode&&rawReason)||draft?.notice||draft?.gap?.detail||(defaults[outcome]||defaults.stopped)[l]
  add(panel,'p',reason)
  if(draft?.gap?.hint)add(panel,'small',draft.gap.hint)
- if(draft?.gap?.detail)add(panel,'small',draft.gap.detail)
+ if(draft?.gap?.detail&&draft.gap.detail!==reason)add(panel,'small',draft.gap.detail)
  if(outcome==='switch_topic'&&Array.isArray(draft?.suggestedTopics)&&draft.suggestedTopics.length){
    const row=add(panel,'div','')
    row.className='suggestedTopics'
@@ -426,7 +427,7 @@ function evidenceCategory(raw,lang='zh-CN'){
  const l=normLang(lang)
  const key=String(raw||'').trim()
  const map={
-   primary:'primary',source:'primary',citation:'primary',原典:'primary',古籍:'primary',古籍对读:'primary',古籍對讀:'primary',
+   primary:'primary',classic:'primary',source:'primary',citation:'primary',原典:'primary',古籍:'primary',古籍对读:'primary',古籍對讀:'primary',
    graph:'graph',relation:'graph',图谱关系:'graph',圖譜關係:'graph',知识关系:'graph',知識關係:'graph',传统关系:'graph',傳統關係:'graph',传统关联:'graph',傳統關聯:'graph',
    editorial:'editorial',note:'editorial',编者解释:'editorial',編者解釋:'editorial',
    visual:'visual',observation:'visual',diagram:'visual',图示观察:'visual',圖示觀察:'visual',传统图示:'visual',傳統圖示:'visual',创作演示:'visual',創作演示:'visual',
@@ -467,7 +468,7 @@ export function formatCueEvidence(sourceResult,row,lang='zh-CN',cueEv=null){
        revision:item.revision||'',
        url:item.url||'',
        note:item.note||item.plain||item.relation||'',
-       reviewStatus:reviewLabel(item.review||item.reviewStatus||structured.review,l),
+       reviewStatus:reviewLabel(item.review||item.reviewStatus||structured.review||structured.reviewStatus,l),
        index:idx
      }
    })
@@ -476,7 +477,7 @@ export function formatCueEvidence(sourceResult,row,lang='zh-CN',cueEv=null){
      ?items.length+' evidence '+(items.length===1?'item':'items')+' · Pending specialist review'
      :l==='zh-Hant'?'已列 '+items.length+' 項依據 · 待專業複核'
      :'已列 '+items.length+' 项依据 · 待专业复核')
-   return {hasCitation,isStructured:true,summary,reviewStatus:reviewLabel(structured.review,l),items,proofs}
+   return {hasCitation,isStructured:true,summary,reviewStatus:reviewLabel(structured.review||structured.reviewStatus,l),items,proofs}
  }
  if(sourceResult&&(sourceResult.quote||sourceResult.ref||sourceResult.id)){
    const items=[]
@@ -544,6 +545,46 @@ export function formatCueEvidence(sourceResult,row,lang='zh-CN',cueEv=null){
    }],
    proofs
  }
+}
+export function renderConfirmEdit(reply,intent,{onConfirm,onKeep}={}){
+ if(typeof reply.replaceChildren==='function')reply.replaceChildren()
+ else if(Array.isArray(reply.children))reply.children=[]
+ const box=add(reply,'div','')
+ box.id='turnConfirmEdit'
+ box.setAttribute('role','status')
+ if(intent?.issue)add(box,'p',intent.issue)
+ const unsupported=Array.isArray(intent?.unsupported)?intent.unsupported:[]
+ if(unsupported.length){
+   const row=add(box,'div','')
+   row.className='confirmEditUnsupported'
+   for(const item of unsupported){
+     const text=typeof item==='string'?item:item?.text||''
+     if(!text)continue
+     const chip=add(row,'span','暂不支持：'+text)
+     chip.className='traceBadge'
+     chip.dataset.traceKind='retry'
+     chip.dataset.confirmUnsupported=typeof item==='string'?'unsupported':(item?.kind||'unsupported')
+   }
+ }
+ const preserved=Array.isArray(intent?.preserved)?intent.preserved:[]
+ if(preserved.length){
+   const row=add(box,'div','')
+   row.className='confirmEditPreserved'
+   for(const item of preserved){
+     const label=item==='sources'?'全部出处':String(item)
+     const chip=add(row,'span','已保留：'+label)
+     chip.className='traceBadge'
+     chip.dataset.traceKind='local'
+     chip.dataset.confirmPreserved=String(item)
+   }
+ }
+ const actions=add(box,'div','')
+ actions.className='confirmEditActions'
+ const proceedBtn=add(actions,'button','按规范顺序继续改稿',()=>onConfirm?.(intent?.confirmPrompt))
+ proceedBtn.dataset.confirmEditProceed=''
+ const keepBtn=add(actions,'button','保留原稿',()=>onKeep?.())
+ keepBtn.dataset.confirmEditKeep=''
+ return box
 }
 export function describeTailError(err){
  const msg=String(err?.message||err||'')
@@ -716,7 +757,8 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    if(t.sample)add(out,'small','使用示例镜头 · 膈肌吸气末')
    const provider=mode.querySelector('select')?.value
-   const name=providerName(result.textOnly?null:provider)
+   const activeProvider=result.textOnly?null:provider
+   const name=providerName(activeProvider)
    const info=[t.lang,t.audience==='child'?'儿童':'游客',t.topic==='middle'?'文字对读':!t.topic&&!t.explicit?'时长随主题确定':t.seconds+' 秒'].join(' · ')
    const label=add(out,'small',name+' · '+info)
    if(result.choose){
@@ -731,19 +773,10 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        add(out,'button',label,()=>render(isSide?{...t,side:id}:chooseTheme(t,id)))
      return
    }
-   if(result.textOnly){
-     const {reading,note}=result.textOnly
-     add(out,'small','search_classics · '+reading.key+' · 缺少已复核坐标，仅提供文字')
-     add(out,'blockquote',reading.line)
-     add(out,'p',note)
-     const a=add(out,'a','核对《灵枢·经脉》整理稿 · 待复核')
-     a.href=readingLink(reading);a.target='_blank';a.rel='noreferrer'
-     return
-   }
    const start=performance.now()
    const run=add(out,'div','')
    run.id='guideRun'
-   const headline=add(run,'strong',provider?'等待 '+name+' 选择工具…':'正在匹配资料…')
+   const headline=add(run,'strong',activeProvider?'等待 '+name+' 选择工具…':'正在匹配资料…')
    const summary=add(run,'small','')
    const log=add(out,'details','')
    log.dataset.guideTrace='creator'
@@ -768,7 +801,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      summary.textContent=(state==='ok'?'已完成 · ':'')+toolTitle+' · '+stepSeq+' 步'
    }
    try{
-     const decide=provider?async(context,signal,ms)=>{
+     const decide=activeProvider?async(context,signal,ms)=>{
        const timeout=new AbortController()
        const timer=setTimeout(()=>timeout.abort(),ms)
        const cancel=()=>timeout.abort()
@@ -776,7 +809,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        try{
          const res=await fetch('/agent/step',{method:'POST',signal:timeout.signal,redirect:'error',
            headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
-           body:JSON.stringify({consent:true,provider,context})})
+           body:JSON.stringify({consent:true,provider:activeProvider,context})})
          if(!res.ok)throw Error(res.status===429?'busy':'service')
          return await res.json()
        }catch(e){if(timeout.signal.aborted)throw Error('timeout');throw e}
@@ -1053,7 +1086,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    if(!Array.isArray(list)||!list.length)return null
    let chosen=null
    for(const entry of list){
-     const at=Array.isArray(entry)?entry[0]:(entry?.t??entry?.at)
+     const at=Array.isArray(entry)?entry[0]:(entry?.t??entry?.at??entry?.cueStart)
      const ev=Array.isArray(entry)?entry[1]:entry
      if(typeof at==='number'?at<=t:true)chosen=ev
    }
@@ -1171,6 +1204,14 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(check())throw Error('未确认画面就绪，请等待模型加载。')
    }
    async function handle(){
+     if(intent.op==='confirm_edit'){
+       renderConfirmEdit(reply,intent,{
+         onConfirm:prompt=>{if(valid()&&prompt)submitTurn(prompt)},
+         onKeep:back
+       })
+       reply.scrollTop=0
+       return
+     }
      if(intent.issue)return say(intent.issue)
      if(intent.op==='source')return source()
      if(intent.op==='undo')return revert()
@@ -1276,6 +1317,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
                  row('新起点','第 '+(resolved.from+1)+' 镜起 · '+nextPreview.task.lang+' · '+nextPreview.rows.length+' 镜 · '+nextPreview.task.seconds+' 秒')
                  add(box,'small','原稿已保留；确认前不会调用外部模型。')
                  choices.replaceChildren()
+                 reply.scrollTop=0
                  action('确认应用 · '+nextPreview.task.seconds+' 秒'+suffix,()=>apply(nextPreview))
                  action('整课 · '+whole.task.seconds+' 秒'+suffix,()=>apply(whole))
                  action('保留原稿',back)

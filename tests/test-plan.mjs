@@ -128,7 +128,7 @@ export function plan(mode,paths=[]){
        continue
      }
      if(path==='tools/agentStep.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
-        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-flash-real)\.mjs$/.test(path)){
+        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real)\.mjs$/.test(path)){
        // Keep paid/public/browser-only guide scripts isolated from suite-groups;
        // map them to offline core/roadmap checks when changed.
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')

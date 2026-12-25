@@ -15,7 +15,10 @@ const result=await build({
  logLevel:'silent'
 })
 const modUrl='data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64')
-const {classifyTraceEvent,formatCueEvidence,describeTailError,resolveTailOption,isNonShareableOutcome,renderOutcomePanel}=await import(modUrl)
+const {classifyTraceEvent,formatCueEvidence,renderConfirmEdit,describeTailError,resolveTailOption,isNonShareableOutcome,renderOutcomePanel}=await import(modUrl)
+const {parseTask}=await import('../src/guideTask.js')
+const {runGuide}=await import('../src/guideRunner.js')
+const {tourIntent,reviseGuide,cueEvidence}=await import('../src/guidePlayback.js')
 
 test('classifyTraceEvent maps all supported trace event kinds accurately',()=>{
  assert.deepEqual(classifyTraceEvent({tool:'agent_step',state:'ok'}),{kind:'model',badge:'模型决策'})
@@ -237,6 +240,123 @@ test('renderOutcomePanel renders C5 non-shareable outcomes with zero #guidePlay/
    assert.ok(fault)
    assert.equal(fault.textContent,'Fault-injected drill')
    assert.ok(all3.some(n=>n.textContent==='版本哈希不一致'))
+ }finally{
+   globalThis.document=prevDoc
+ }
+})
+
+test('renderConfirmEdit renders unsupported & preserved badges without auto-executing',()=>{
+ const makeEl=tag=>({
+   tagName:tag.toUpperCase(),
+   id:'',
+   className:'',
+   textContent:'',
+   dataset:{},
+   attrs:{},
+   children:[],
+   type:'',
+   onclick:null,
+   setAttribute(k,v){this.attrs[k]=String(v)},
+   append(...nodes){this.children.push(...nodes)},
+   replaceChildren(...nodes){this.children=[...nodes]}
+ })
+ const prevDoc=globalThis.document
+ globalThis.document={createElement:makeEl}
+ const collect=node=>{
+   const all=[node]
+   for(const ch of node.children||[])all.push(...collect(ch))
+   return all
+ }
+ try{
+   const intent=tourIntent('改成 30 秒英文，先看食指，保留出处。')
+   assert.equal(intent.op,'confirm_edit')
+   const reply=makeEl('div')
+   const confirmed=[]
+   let kept=0
+   const box=renderConfirmEdit(reply,intent,{
+     onConfirm:p=>confirmed.push(p),
+     onKeep:()=>{kept++}
+   })
+   assert.equal(box.id,'turnConfirmEdit')
+   const all=collect(reply)
+   assert.ok(all.some(n=>n.textContent===intent.issue))
+   assert.ok(all.some(n=>n.textContent.includes('先看食指')&&n.textContent.includes('暂不支持')))
+   assert.ok(all.some(n=>n.textContent.includes('保留')&&n.textContent.includes('全部出处')))
+   // Never auto-execute on render
+   assert.deepEqual(confirmed,[])
+   assert.equal(kept,0)
+   const proceed=all.find(n=>n.dataset?.confirmEditProceed==='')
+   const keep=all.find(n=>n.dataset?.confirmEditKeep==='')
+   assert.ok(proceed&&keep)
+   assert.equal(proceed.textContent,'按规范顺序继续改稿')
+   assert.equal(keep.textContent,'保留原稿')
+   proceed.onclick()
+   assert.deepEqual(confirmed,[intent.confirmPrompt])
+   assert.equal(kept,0)
+   keep.onclick()
+   assert.equal(kept,1)
+
+   // Works when preserved is empty
+   const reply2=makeEl('div')
+   renderConfirmEdit(reply2,{...intent,preserved:[]},{})
+   const all2=collect(reply2)
+   assert.ok(!all2.some(n=>n.dataset?.confirmPreserved))
+ }finally{
+   globalThis.document=prevDoc
+ }
+})
+
+test('real C4 reviseGuide quiz_target_excluded flows through describeTailError and resolveTailOption to 4-shot preview',async()=>{
+ const breath=await runGuide(parseTask('给小学生制作一段通俗的呼吸过程讲解。'))
+ assert.equal(breath.rows.length,6)
+ assert.equal(breath.rows[3].key,'solo:cage.31')
+ const intent=tourIntent('剩下的改成英文')
+ assert.deepEqual(intent,{op:'edit',lang:'en',seconds:undefined,whole:false})
+ let caught=null
+ try{
+   await reviseGuide(breath,intent,3)
+ }catch(e){
+   caught=e
+ }
+ assert.ok(caught,'expected C4 quiz_target_excluded error at shot 4')
+ const info=describeTailError(caught)
+ assert.equal(info.code,'quiz_target_excluded')
+ assert.match(info.reason,/回看目标/)
+ const startOpt=info.options.find(o=>o.label==='从第 3 镜起')
+ assert.ok(startOpt,'expected 从第 3 镜起 option')
+ const resolved=resolveTailOption(startOpt,intent)
+ assert.deepEqual(resolved,{kind:'revise_from',from:2,edit:{lang:'en',seconds:20}})
+ const next=await reviseGuide(breath,resolved.edit,resolved.from)
+ assert.equal(next.from,2)
+ assert.equal(next.rows.length,4)
+ assert.equal(next.task.lang,'en')
+ assert.equal(next.task.seconds,20)
+})
+
+test('formatCueEvidence handles real C3b kind:classic and reviewStatus:pending, and renderOutcomePanel humanizes real middle draft',async()=>{
+ const hk=await runGuide({...parseTask('给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。'),side:'R'})
+ const ev=cueEvidence(hk,3,0.6)
+ const formatted=formatCueEvidence(null,hk.rows[3],'zh-Hant',ev)
+ assert.equal(formatted.hasCitation,true)
+ assert.equal(formatted.reviewStatus,'待專業複核')
+ const classic=formatted.items.find(it=>it.quote==='從腕後直出次指內廉')
+ assert.ok(classic)
+ assert.equal(classic.kind,'primary')
+ assert.equal(classic.category,'原典')
+
+ const makeEl=tag=>({
+   tagName:tag.toUpperCase(),id:'',className:'',textContent:'',dataset:{},attrs:{},children:[],type:'',onclick:null,
+   setAttribute(k,v){this.attrs[k]=String(v)},append(...nodes){this.children.push(...nodes)}
+ })
+ const prevDoc=globalThis.document
+ globalThis.document={createElement:makeEl}
+ try{
+   const middle=await runGuide(parseTask('请在人体模型上精确标出中焦的位置。'))
+   const host=makeEl('section')
+   renderOutcomePanel(host,middle,'zh-CN')
+   const texts=host.children[0].children.map(n=>n.textContent)
+   assert.ok(!texts.includes('missing_scene'),'should display human notice instead of raw gap code')
+   assert.equal(texts.filter(t=>t===middle.notice).length,1,'should not duplicate notice/detail')
  }finally{
    globalThis.document=prevDoc
  }
