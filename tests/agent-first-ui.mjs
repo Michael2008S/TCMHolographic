@@ -1,0 +1,153 @@
+// Browser E2E test for Phase 3 Agent-First minimalist UI mode against release/guide/local/.
+// Covers desktop (1280x720), mobile (390x664), no-WebGL degradation, zero overlap, zero pageErrors.
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { serve } from '../tools/pwa-server.mjs'
+import { preview } from './preview.mjs'
+import { openBrowser } from './browser-pool.mjs'
+
+function overlaps(a, b) {
+  return !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1)
+}
+
+async function assertNoOverlap(p, selectors, label) {
+  const rects = await p.evaluate(sels => {
+    const out = []
+    for (const sel of sels) {
+      const el = document.querySelector(sel)
+      if (!el || el.hidden) continue
+      const style = getComputedStyle(el)
+      if (style.display === 'none' || style.visibility === 'hidden') continue
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      out.push({ sel, left: r.left, top: r.top, right: r.right, bottom: r.bottom })
+    }
+    return { out, scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth }
+  }, selectors)
+  assert.ok(rects.scrollW <= rects.innerW + 1, `${label}: horizontal overflow ${rects.scrollW} > ${rects.innerW}`)
+  for (let i = 0; i < rects.out.length; i++) {
+    for (let j = i + 1; j < rects.out.length; j++) {
+      assert.equal(
+        overlaps(rects.out[i], rects.out[j]),
+        false,
+        `${label}: overlap between ${rects.out[i].sel} and ${rects.out[j].sel}: ${JSON.stringify([rects.out[i], rects.out[j]])}`
+      )
+    }
+  }
+}
+
+async function submitIntent(p, text) {
+  await p.fill('#agentIntentInput', text)
+  await p.click('#agentIntentSend')
+}
+
+const loopback = serve(new URL('../release/guide/local/', import.meta.url), 0)
+try {
+  await once(loopback, 'listening')
+  const url = 'http://127.0.0.1:' + loopback.address().port + '/index.html'
+
+  // 1. Desktop 1280x720 full flow
+  const desktopErrors = []
+  await preview(async ({ p }) => {
+    p.on('pageerror', e => desktopErrors.push(e.message))
+    assert.equal(await p.evaluate(() => document.body.classList.contains('agentFirst')), false, 'classic mode must be default')
+    assert.equal(await p.locator('#agentMicBtn').isVisible(), false, 'mic button must stay hidden on static build')
+
+    await p.click('#agentModeToggle')
+    await p.waitForSelector('body.agentFirst #agentDock')
+    await assertNoOverlap(p, ['#agentBrandBar', '#agentTracePill', '#agentDock'], 'desktop-idle')
+
+    await submitIntent(p, '60秒繁体左腕导览')
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption')?.textContent?.includes('wrist'))
+
+    for (let i = 0; i < 3; i++) {
+      await submitIntent(p, '下一镜')
+      const expected = `第 ${i + 2}/`
+      await p.waitForFunction(exp => document.querySelector('#agentLiveCaption')?.textContent?.includes(exp), expected)
+    }
+
+    await submitIntent(p, '查看本镜出处')
+    await p.waitForSelector('#agentEvidenceDrawer:not([hidden])')
+    await assertNoOverlap(p, ['#agentBrandBar', '#agentTracePill', '#agentEvidenceDrawer', '#agentDock'], 'desktop-evidence')
+    await p.click('.agentDrawerClose')
+    await p.waitForSelector('#agentEvidenceDrawer[hidden]', { state: 'attached' })
+
+    await submitIntent(p, '分享二维码')
+    await p.waitForSelector('#agentApprovalHost [data-agent-approve]')
+    await assertNoOverlap(p, ['#agentBrandBar', '#agentTracePill', '#agentApprovalHost', '#agentDock'], 'desktop-approval')
+    await p.click('#agentApprovalHost [data-agent-approve]')
+    await p.waitForSelector('#agentApprovalHost [data-agent-approve]', { state: 'detached' })
+
+    await submitIntent(p, '关闭骨骼图层')
+    await p.waitForFunction(() => !document.querySelector('#agentUndoBtn')?.disabled)
+    await p.click('#agentUndoBtn')
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine')?.textContent?.includes('已撤销'))
+
+    await p.click('#agentExitMode')
+    assert.equal(await p.evaluate(() => document.body.classList.contains('agentFirst')), false)
+    assert.deepEqual(desktopErrors, [])
+  }, { url, phone: false, viewport: { width: 1280, height: 720 }, offline: false })
+
+  // 2. Mobile 390x664 layout & non-overlap (enter via #pocket -> #agentModePocketBtn)
+  const mobileErrors = []
+  await preview(async ({ p }) => {
+    p.on('pageerror', e => mobileErrors.push(e.message))
+    const openBtn = await p.locator('#openPocket').isVisible() ? '#openPocket' : '#startAsk'
+    await p.click(openBtn)
+    await p.waitForSelector('#pocket[open]')
+    await p.click('#agentModePocketBtn')
+    await p.waitForSelector('body.agentFirst #agentDock')
+    await assertNoOverlap(p, ['#agentBrandBar', '#agentTracePill', '#agentDock'], 'mobile-idle')
+
+    await submitIntent(p, '60秒繁体左腕导览')
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption')?.textContent?.includes('wrist'))
+    await submitIntent(p, '分享二维码')
+    await p.waitForSelector('#agentApprovalHost [data-agent-reject]')
+    await assertNoOverlap(p, ['#agentBrandBar', '#agentTracePill', '#agentApprovalHost', '#agentDock'], 'mobile-approval')
+    await p.click('#agentApprovalHost [data-agent-reject]')
+    await p.waitForSelector('#agentApprovalHost [data-agent-reject]', { state: 'detached' })
+
+    await p.click('#agentExitMode')
+    assert.equal(await p.evaluate(() => document.body.classList.contains('agentFirst')), false)
+    assert.deepEqual(mobileErrors, [])
+  }, { url, phone: false, viewport: { width: 390, height: 664 }, offline: false })
+
+  // 3. No-WebGL graceful degradation (run with openBrowser directly since preview.mjs fails on intentional WebGL error logs)
+  const noGlErrors = []
+  const browser = await openBrowser(process.env.GUANLUO_GROUP_BROWSER)
+  try {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, offline: false })
+    const p = await context.newPage()
+    p.setDefaultTimeout(16000)
+    p.on('pageerror', e => noGlErrors.push(e.message))
+    await p.addInitScript(() => {
+      if (window === top) localStorage.setItem('guanluo:flash-chat', 'off')
+      const orig = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') return null
+        return orig.call(this, type, ...args)
+      }
+    })
+    await p.goto(url, { timeout: 100000 })
+    await p.waitForSelector('#loading', { state: 'hidden' })
+    await p.waitForSelector('#displayIssue[open]')
+    await p.click('#agentNoWebglEnter')
+    await p.waitForSelector('body.agentFirst #agentNoWebglBanner:not([hidden])')
+
+    await submitIntent(p, '查原文')
+    await p.waitForFunction(() => document.querySelector('#agentEvidenceDrawer')?.textContent?.includes('古籍检索'))
+
+    await submitIntent(p, '中焦')
+    await p.waitForFunction(() => document.querySelector('#agentEvidenceDrawer')?.textContent?.includes('text_only'))
+
+    await submitIntent(p, '看背面')
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine')?.textContent?.includes('WEBGL_UNAVAILABLE'))
+    assert.deepEqual(noGlErrors, [])
+  } finally {
+    await browser.close()
+  }
+
+  console.log('agent-first-ui: desktop, mobile, and no-WebGL degradation all passed!')
+} finally {
+  loopback.close()
+}

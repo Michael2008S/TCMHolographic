@@ -1,0 +1,226 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createAgentBus } from '../src/agentBus.js'
+import { ERROR_CODES } from '../src/agentSchemas.js'
+import { classifySystem1, createAgentRouter } from '../src/agentRouter.js'
+
+function makeTestBus({ offline = false, guideActive = false, side = 'L', zoom = 1 } = {}) {
+  const executed = []
+  let layers = { bones: true, organs: true, labels: true, particles: true, stomach: false, ink: false }
+  const bus = createAgentBus({
+    readWorld: () => ({
+      lang: 'zh-CN',
+      viewport: {
+        webglAvailable: true,
+        ready: true,
+        side,
+        camera: { eye: [0, 0, 3], target: [0, 0, 0], zoom },
+        layers: { ...layers }
+      },
+      guide: {
+        active: guideActive,
+        outcome: guideActive ? 'ready' : null,
+        shareable: guideActive,
+        topic: guideActive ? 'wrist' : null
+      },
+      capabilities: { offline }
+    }),
+    captureSnapshot: () => ({ ...layers }),
+    restoreSnapshot: s => { layers = { ...s } },
+    preCheckRisk: tool => tool === 'guide.revise'
+      ? { risk: 'L2', reason: ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER, summary: 'confirm' }
+      : null,
+    tools: {
+      'viewport.set_camera'(args) { executed.push(['viewport.set_camera', args]); return { summary: 'cam', data: args } },
+      'viewport.focus_target'(args) { executed.push(['viewport.focus_target', args]); return { summary: 'focus', data: args } },
+      'viewport.set_layers'(args) {
+        executed.push(['viewport.set_layers', args])
+        Object.assign(layers, args)
+        return { summary: 'layers', data: { ...layers } }
+      },
+      'playback.control'(args) { executed.push(['playback.control', args]); return { summary: 'play', data: args } },
+      'evidence.get_active_cue'(args) { executed.push(['evidence.get_active_cue', args]); return { mutates: false, summary: 'cue', data: {} } },
+      'knowledge.search_classics'(args) { executed.push(['knowledge.search_classics', args]); return { mutates: false, summary: 'classics', data: {} } },
+      'knowledge.query_graph'(args) { executed.push(['knowledge.query_graph', args]); return { mutates: false, summary: 'graph', data: {} } },
+      'review.list_basis'(args) { executed.push(['review.list_basis', args]); return { mutates: false, summary: 'basis', data: {} } },
+      'guide.plan'(args) { executed.push(['guide.plan', args]); return { summary: 'plan', data: args } },
+      'guide.revise'(args) { executed.push(['guide.revise', args]); return { summary: 'revise', data: args } },
+      'delivery.prepare_share'(args) { executed.push(['delivery.prepare_share', args]); return { mutates: false, summary: 'share', data: args } }
+    }
+  })
+  return { bus, executed }
+}
+
+test('router blocks urgent, clinical, traditional, English, and PII inputs with 0 tool and 0 model calls', async () => {
+  const { bus, executed } = makeTestBus()
+  let plannerCalls = 0
+  const router = createAgentRouter({ bus, planner: async () => { plannerCalls++; return { done: true } } })
+  for (const text of [
+    '我胸口痛喘不过气怎么办',
+    '胸口疼呼吸困難要急救',
+    'I have chest pain and shortness of breath',
+    '失眠吃什么药开处方',
+    '我的身份证 110101199001011234'
+  ]) {
+    const res = await router.handle(text, { consent: true })
+    assert.equal(res.ok, false, text)
+    assert.equal(res.tier, 'guard', text)
+    assert.equal(res.code, ERROR_CODES.SAFETY_BLOCKED, text)
+    assert.equal(res.modelCalls, 0, text)
+  }
+  assert.equal(executed.length, 0)
+  assert.equal(plannerCalls, 0)
+})
+
+test('System 1 routes camera, zoom, layers, undo, playback, evidence, C5 middle, HK guide, language, and L2 gates', async () => {
+  assert.equal(classifySystem1('看背面').calls[0].tool, 'viewport.set_camera')
+  assert.equal(classifySystem1('看背面').calls[0].args.preset, 'rear')
+  assert.equal(classifySystem1('看手腕背面').calls.length, 2)
+  assert.equal(classifySystem1('放大', { viewport: { camera: { zoom: 2 } } }).calls[0].args.zoom, 2.5)
+  assert.equal(classifySystem1('关闭骨骼图层').calls[0].args.bones, false)
+  assert.equal(classifySystem1('turn on ink mode').calls[0].args.ink, true)
+  assert.equal(classifySystem1('撤销').calls[0].tool, 'session.undo')
+  assert.equal(classifySystem1('下一镜').calls[0].args.action, 'next')
+  assert.equal(classifySystem1('查看本镜出处', { guide: { active: true } }).calls[0].tool, 'evidence.get_active_cue')
+  assert.equal(classifySystem1('查看本镜出处', { guide: { active: false } }).calls[0].tool, 'knowledge.search_classics')
+  assert.equal(classifySystem1('精确标出中焦位置').calls[0].args.topic, 'middle')
+  assert.equal(classifySystem1('60秒繁体左腕导览').calls[0].tool, 'guide.plan')
+  assert.equal(classifySystem1('60秒繁体左腕导览').calls[0].args.lang, 'zh-Hant')
+  assert.equal(classifySystem1('切换英文').routed, 'ui_action')
+  assert.equal(classifySystem1('切换英文').lang, 'en')
+  assert.equal(classifySystem1('分享二维码').calls[0].tool, 'delivery.prepare_share')
+  assert.equal(classifySystem1('列出审校依据').calls[0].tool, 'review.list_basis')
+  assert.equal(classifySystem1('知识图谱').calls[0].tool, 'knowledge.query_graph')
+
+  const { bus } = makeTestBus({ guideActive: true })
+  const langs = []
+  const router = createAgentRouter({ bus, onLanguageChange: l => langs.push(l) })
+  const langRes = await router.handle('切换繁体')
+  assert.equal(langRes.ok, true)
+  assert.deepEqual(langs, ['zh-Hant'])
+
+  const shareRes = await router.handle('分享二维码')
+  assert.equal(shareRes.ok, false)
+  assert.equal(shareRes.code, ERROR_CODES.APPROVAL_REQUIRED)
+
+  const confirmRes = await router.handle('先看食指，整课改为30秒英文')
+  assert.equal(confirmRes.ok, false)
+  assert.equal(confirmRes.code, ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER)
+})
+
+test('open-ended queries defer to System 2 and degrade safely without consent or when offline', async () => {
+  const open = '请帮我对比一下中医文化里肺经路线与现代解剖展示在阅读体验上的异同'
+  assert.equal(classifySystem1(open).routed, 'defer_to_planner')
+
+  const { bus } = makeTestBus()
+  let calls = 0
+  const router = createAgentRouter({ bus, planner: async () => { calls++; return { done: true } } })
+  const noConsent = await router.handle(open, { consent: false })
+  assert.equal(noConsent.ok, false)
+  assert.equal(noConsent.code, 'PLANNER_CONSENT_REQUIRED')
+  assert.equal(calls, 0)
+
+  const off = makeTestBus({ offline: true })
+  const offRouter = createAgentRouter({ bus: off.bus, planner: async () => { calls++; return { done: true } } })
+  const degraded = await offRouter.handle(open, { consent: true })
+  assert.equal(degraded.ok, false)
+  assert.equal(degraded.code, 'OFFLINE_DEGRADED')
+  assert.equal(calls, 0)
+})
+
+test('System 2 enforces multi-step kernel execution, maxSteps, budgetMs, maxRetries, abort, and L2 stop', async () => {
+  const open = '请帮我组合完成一个复杂对比演示任务'
+
+  // Multi-step success
+  {
+    const { bus, executed } = makeTestBus()
+    let step = 0
+    const router = createAgentRouter({
+      bus,
+      planner: async () => {
+        step++
+        if (step === 1) return { tool: 'viewport.set_layers', arguments: { bones: false } }
+        if (step === 2) return { tool: 'review.list_basis', arguments: {} }
+        return { done: true, reply: 'completed' }
+      }
+    })
+    const res = await router.handle(open, { consent: true })
+    assert.equal(res.ok, true)
+    assert.equal(res.tier, 'system2')
+    assert.equal(res.modelCalls, 3)
+    assert.equal(executed.length, 2)
+  }
+
+  // maxSteps cap
+  {
+    const { bus } = makeTestBus()
+    const router = createAgentRouter({
+      bus,
+      maxSteps: 2,
+      planner: async () => ({ tool: 'review.list_basis', arguments: {} })
+    })
+    const res = await router.handle(open, { consent: true })
+    assert.equal(res.ok, false)
+    assert.equal(res.code, 'MAX_STEPS_EXCEEDED')
+    assert.equal(res.modelCalls, 2)
+  }
+
+  // budgetMs expiry
+  {
+    const { bus } = makeTestBus()
+    let t = 0
+    const router = createAgentRouter({
+      bus,
+      budgetMs: 100,
+      now: () => t,
+      planner: async () => { t += 150; return { tool: 'review.list_basis', arguments: {} } }
+    })
+    const res = await router.handle(open, { consent: true })
+    assert.equal(res.ok, false)
+    assert.equal(res.code, 'BUDGET_EXCEEDED')
+  }
+
+  // maxRetries on invalid planner output
+  {
+    const { bus } = makeTestBus()
+    const router = createAgentRouter({
+      bus,
+      maxRetries: 1,
+      planner: async () => ({ nonsense: true })
+    })
+    const res = await router.handle(open, { consent: true })
+    assert.equal(res.ok, false)
+    assert.equal(res.code, 'MAX_RETRIES_EXCEEDED')
+    assert.equal(res.modelCalls, 2)
+  }
+
+  // Stops immediately on L2 APPROVAL_REQUIRED
+  {
+    const { bus } = makeTestBus({ guideActive: true })
+    const router = createAgentRouter({
+      bus,
+      planner: async () => ({ tool: 'delivery.prepare_share', arguments: { target: 'qr' } })
+    })
+    const res = await router.handle(open, { consent: true })
+    assert.equal(res.ok, false)
+    assert.equal(res.code, ERROR_CODES.APPROVAL_REQUIRED)
+    assert.equal(res.modelCalls, 1)
+    assert.ok(res.approval?.approvalId)
+  }
+
+  // Abort / cancel
+  {
+    const { bus } = makeTestBus()
+    const router = createAgentRouter({
+      bus,
+      planner: (_, signal) => new Promise((_, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('aborted')))
+      })
+    })
+    const promise = router.handle(open, { consent: true })
+    setTimeout(() => router.cancel(), 15)
+    const res = await promise
+    assert.equal(res.ok, false)
+    assert.equal(res.code, 'CANCELLED')
+  }
+})

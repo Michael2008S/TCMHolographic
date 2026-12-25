@@ -51,6 +51,8 @@ import {createScene} from './scene.js'
 import {createAgentBus} from './agentBus.js'
 import {createAgentAdapters,mountApprovalHost} from './agentAdapters.js'
 import {connectAgentBridge} from './agentBridgeClient.js'
+import {createAgentRouter} from './agentRouter.js'
+import {mountAgentModeUI} from './agentModeUI.js'
 import {library} from './library.js'
 import {setupJournal} from './journal.js'
 import {lab} from './lab.js'
@@ -67,7 +69,7 @@ import {timeFor} from './topicShots.js'
 import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {projector,displayShot} from './storyboard.js'
-import {setupLanguages} from './languages.js'
+import {setupLanguages,refreshExtensions} from './languages.js'
 import {extensions} from './extensionManager.js'
 import {courseShelf,timeShelf} from './cultureClass.js'
 import {setupCreator} from './creator.js'
@@ -2295,9 +2297,19 @@ function bootAgent(){
     getDictation:()=>document.body.dataset.dictation||'off'
   })
   const agentBus=createAgentBus(adapters)
+  const agentRouter=createAgentRouter({
+    bus:agentBus,
+    onLanguageChange:lang=>{
+      try{localStorage.setItem('guanluo.language.v1',lang)}catch{}
+      refreshExtensions()
+      agentBus.markExternalChange('language')
+    }
+  })
   mountApprovalHost(agentBus)
+  mountAgentModeUI({bus:agentBus,router:agentRouter,local,getDictation:()=>document.body.dataset.dictation||'off'})
   if(local()){
     window.__guanluoAgent=agentBus
+    window.__guanluoRouter=agentRouter
     if(typeof __ALLOW_AGENT_BRIDGE__!=='undefined'&&__ALLOW_AGENT_BRIDGE__&&document.body.dataset.agentBridge)connectAgentBridge(agentBus)
   }
 }

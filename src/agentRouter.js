@@ -1,0 +1,456 @@
+// Dual-speed cognitive router:
+//   1. guard() zero-call safety pre-flight (zh-CN / zh-Hant / EN / PII)
+//   2. System 1 deterministic offline micro-router (<50ms, 0 tokens)
+//   3. System 2 optional bounded multi-step planner (consent required, maxSteps/budget/retries)
+import { guard, notices } from './chatKnowledge.js'
+import { simplifiedCommand } from './chineseScript.js'
+import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
+import { sceneIntent } from './sceneContext.js'
+import { tourIntent } from './guidePlayback.js'
+import { guideRequest, parseTask } from './guideTask.js'
+
+const LAYER_TARGETS = [
+  [/粒子|循行粒子|\bparticles?\b/i, 'particles'],
+  [/标签|穴位名(?:称)?|穴名|\blabels?\b/i, 'labels'],
+  [/脏腑|器官|气道|\borgans?\b/i, 'organs'],
+  [/骨骼|骨头|胸廓|脊柱|\bbones?\b/i, 'bones'],
+  [/食管|胃|\bstomach\b/i, 'stomach'],
+  [/水墨|\bink\b/i, 'ink']
+]
+
+const ON_RE = /^(?:打开|开启|显示|叠加|启用|亮起|turn\s+on|show|enable)\s*/i
+const OFF_RE = /^(?:关闭|隐藏|去掉|关掉|取消|移除|turn\s+off|hide|disable)\s*/i
+
+function clampZoom(z) {
+  return Math.max(0.4, Math.min(6, Number(z.toFixed(2))))
+}
+
+function defaultSide(state) {
+  return state?.viewport?.side === 'R' ? 'R' : 'L'
+}
+
+function parseLayerToggle(q, rawLower) {
+  const isOff = OFF_RE.test(q) || OFF_RE.test(rawLower)
+  const isOn = !isOff && (ON_RE.test(q) || ON_RE.test(rawLower))
+  if (!isOn && !isOff) return null
+  const value = isOn
+  const body = q.replace(isOff ? OFF_RE : ON_RE, '')
+  const bodyEn = rawLower.replace(isOff ? OFF_RE : ON_RE, '')
+  const patch = {}
+  for (const [re, key] of LAYER_TARGETS) {
+    if (re.test(body) || re.test(bodyEn)) patch[key] = value
+  }
+  if (!Object.keys(patch).length) return null
+  // Reject multi-intent compound commands beyond layer toggling
+  const remainder = body
+    .replace(/图层|层|开关|的|和|与|及|以及|、|,|，|\s+/g, '')
+    .replace(/粒子|循行|标签|穴位名(?:称)?|穴名|脏腑|器官|气道|骨骼|骨头|胸廓|脊柱|食管|胃|水墨/g, '')
+  const enRemainder = bodyEn
+    .replace(/\b(?:layers?|the|and|mode|view)\b|[\s,]/gi, '')
+    .replace(/\b(?:particles?|labels?|organs?|bones?|stomach|ink)\b/gi, '')
+  if (/[\u3400-\u9fff]/.test(body) ? remainder.length > 0 : enRemainder.length > 0) return null
+  return patch
+}
+
+function parseViewPreset(q, enClean) {
+  if (/^(?:看|转到|切换到|切到|调到|回到|恢复)?(?:正面|正视图|前方)(?:视角|视图)?$/.test(q) || /^(?:front|front\s+view)$/i.test(enClean)) return 'front'
+  if (/^(?:看|转到|切换到|切到|调到)?(?:背面|手背|后方|背侧)(?:视角|视图)?$/.test(q) || /^(?:rear|back|rear\s+view|back\s+view)$/i.test(enClean)) return 'rear'
+  if (/^(?:看|转到|切换到|切到|调到)?(?:侧面|侧视图|侧方)(?:视角|视图)?$/.test(q) || /^(?:side|side\s+view)$/i.test(enClean)) return 'side'
+  if (/^(?:看|转到|切换到|切到|调到)?(?:斜视|斜角|斜向)(?:视角|视图)?$/.test(q) || /^(?:oblique|oblique\s+view)$/i.test(enClean)) return 'oblique'
+  if (/^(?:看|转到|切换到|切到|拉近看?)?(?:手腕|腕后)(?:特写|视角|视图)?$/.test(q) || /^(?:wrist|wrist\s+view)$/i.test(enClean)) return 'wrist'
+  if (/^(?:复位|重置|恢复默认|回到默认)(?:视角)?$/.test(q) || /^(?:reset|reset\s+view)$/i.test(enClean)) return 'reset'
+  return null
+}
+
+function parseWristWithView(q, enClean, state) {
+  const zh = /^(?:看|转到|切换到|查看|聚焦)?(左|右)?(?:手|腕|侧)?(?:手腕|腕后|腕部)(?:的)?(背面|手背|正面|掌心|侧面)$/.exec(q)
+  if (zh) {
+    const side = zh[1] === '右' ? 'R' : zh[1] === '左' ? 'L' : defaultSide(state)
+    const view = zh[2] === '背面' || zh[2] === '手背' ? 'rear' : zh[2] === '侧面' ? 'side' : 'front'
+    return { side, view }
+  }
+  const en = /^(?:show\s+|look\s+at\s+|view\s+)?(?:the\s+)?(left|right)?\s*wrist\s+(rear|back|front|palm|side)(?:\s+view)?$/i.exec(enClean)
+  if (en) {
+    const side = en[1]?.toLowerCase() === 'right' ? 'R' : en[1]?.toLowerCase() === 'left' ? 'L' : defaultSide(state)
+    const rawView = en[2].toLowerCase()
+    const view = rawView === 'back' || rawView === 'rear' ? 'rear' : rawView === 'side' ? 'side' : 'front'
+    return { side, view }
+  }
+  return null
+}
+
+function sanitizeCalls(calls) {
+  return calls.filter(c => {
+    const spec = getToolSpec(c.tool)
+    if (!spec) return false
+    return validateToolArgs(c.tool, c.args || {}).ok
+  })
+}
+
+export function classifySystem1(input, state = {}) {
+  if (typeof input !== 'string') {
+    return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: 'private', message: notices.private }
+  }
+  const raw = input.normalize('NFKC').trim()
+  const simple = simplifiedCommand(raw)
+  const blockedReason = guard(raw) || guard(simple)
+  if (blockedReason) {
+    return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: blockedReason, message: notices[blockedReason] || notices.safety }
+  }
+
+  const q = simple.replace(/[。,，、！？?!；;\s]/g, '')
+  const rawLower = raw.toLowerCase()
+  const enClean = rawLower.replace(/[.!?,;:]+$/g, '').replace(/\s+/g, ' ').trim()
+  const lang = state?.lang || 'zh-CN'
+  const guideActive = Boolean(state?.guide?.active)
+
+  // 1. Undo
+  if (/^(?:撤销|撤回|复原上一版|恢复上一版|还原上一版|退回一步)$/.test(q) || /^(?:undo|undo\s+last(?:\s+step)?)$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'session.undo', args: { steps: 1 } }] }
+  }
+
+  // 2. Playback controls
+  if (/^(?:暂停|停一下|暂停播放|暂停导览|暂停讲解)$/.test(q) || /^(?:pause|pause\s+(?:tour|guide|playback))$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'pause' } }] }
+  }
+  if (/^(?:继续|播放|继续播放|继续导览|继续讲解|接着讲)$/.test(q) || /^(?:play|resume|resume\s+(?:tour|guide|playback))$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'play' } }] }
+  }
+  if (/^(?:下一镜|下一步|下个镜头|往后一镜)$/.test(q) || /^(?:next|next\s+(?:shot|step|slide))$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'next' } }] }
+  }
+  if (/^(?:上一镜|上一步|上个镜头|往前一镜)$/.test(q) || /^(?:prev|previous|previous\s+(?:shot|step|slide)|prev\s+shot)$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'prev' } }] }
+  }
+  if (/^(?:停止导览|退出导览|结束导览|停止播放)$/.test(q) || /^(?:stop|stop\s+tour|exit\s+tour)$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'stop' } }] }
+  }
+
+  // 3. Tour intent reuse: source, share, edit, confirm_edit, side
+  const ti = tourIntent(raw)
+  if (ti?.op === 'source' || /^(?:查看本镜出处|查看出处|本镜出处|看本镜依据|查看依据|看依据|看原文|查出处)$/.test(q) || /^(?:show\s+evidence|show\s+citation|where\s+is\s+this\s+from)$/i.test(enClean)) {
+    if (guideActive) {
+      return { routed: 'system1', calls: [{ tool: 'evidence.get_active_cue', args: {} }] }
+    }
+    return { routed: 'system1', calls: [{ tool: 'knowledge.search_classics', args: { query: '灵枢', lang } }] }
+  }
+
+  if (ti?.op === 'share' || /^(?:分享二维码|生成二维码|生成分享二维码|分享链接|准备分享)$/.test(q)) {
+    return { routed: 'system1', calls: [{ tool: 'delivery.prepare_share', args: { target: 'qr' } }] }
+  }
+
+  if (ti?.op === 'confirm_edit') {
+    const scope = ti.edit?.whole ? 'whole' : 'tail'
+    return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { scope, prompt: raw } }] }
+  }
+
+  if (ti?.op === 'edit') {
+    const args = {
+      scope: ti.whole ? 'whole' : 'tail',
+      prompt: raw,
+      ...(ti.lang ? { lang: ti.lang } : {}),
+      ...(ti.seconds != null ? { seconds: ti.seconds } : {})
+    }
+    return { routed: 'system1', calls: sanitizeCalls([{ tool: 'guide.revise', args }]) }
+  }
+
+  if (ti?.op === 'side') {
+    const calls = guideActive
+      ? [{ tool: 'guide.revise', args: { scope: 'whole', side: ti.side } }]
+      : [{ tool: 'viewport.focus_target', args: { kind: 'topic', id: 'wrist', side: ti.side } }]
+    if (ti.view) calls.push({ tool: 'viewport.set_camera', args: { preset: ti.view } })
+    return { routed: 'system1', calls: sanitizeCalls(calls) }
+  }
+
+  // 4. Language switch (standalone UI switch, not a guide edit)
+  if (/^(?:切换|切到|换成|改为|使用)?(?:繁体|繁体中文)$/.test(q) || /^(?:switch\s+to\s+)?traditional\s+chinese$/i.test(enClean)) {
+    return { routed: 'ui_action', action: 'set_language', lang: 'zh-Hant' }
+  }
+  if (/^(?:切换|切到|换成|改为|使用)?(?:英文|英语|英文版)$/.test(q) || /^(?:switch\s+to\s+)?english$/i.test(enClean)) {
+    return { routed: 'ui_action', action: 'set_language', lang: 'en' }
+  }
+  if (/^(?:切换|切到|换成|改为|使用)?(?:简体|简体中文|中文)$/.test(q) || /^(?:switch\s+to\s+)?simplified\s+chinese$/i.test(enClean)) {
+    return { routed: 'ui_action', action: 'set_language', lang: 'zh-CN' }
+  }
+
+  // 5. C5 middle-jiao boundary -> always text_only guide.plan
+  if (/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(simple)) {
+    return {
+      routed: 'system1',
+      calls: [{
+        tool: 'guide.plan',
+        args: { prompt: raw.slice(0, 160), topic: 'middle', lang, seconds: 8 }
+      }]
+    }
+  }
+
+  // 6. Layer toggles
+  const layerPatch = parseLayerToggle(q, enClean)
+  if (layerPatch) {
+    return { routed: 'system1', calls: [{ tool: 'viewport.set_layers', args: layerPatch }] }
+  }
+
+  // 7. Compound wrist + view preset
+  const wristView = parseWristWithView(q, enClean, state)
+  if (wristView) {
+    return {
+      routed: 'system1',
+      calls: [
+        { tool: 'viewport.focus_target', args: { kind: 'topic', id: 'wrist', side: wristView.side } },
+        { tool: 'viewport.set_camera', args: { preset: wristView.view } }
+      ]
+    }
+  }
+
+  // 8. Camera presets & relative zoom
+  const preset = parseViewPreset(q, enClean)
+  if (preset) {
+    return { routed: 'system1', calls: [{ tool: 'viewport.set_camera', args: { preset } }] }
+  }
+  if (/^(?:放大|放大一点|拉近|拉近一点|凑近一点)$/.test(q) || /^zoom\s+in$/i.test(enClean)) {
+    const curZoom = Number(state?.viewport?.camera?.zoom) || 1
+    return { routed: 'system1', calls: [{ tool: 'viewport.set_camera', args: { zoom: clampZoom(curZoom * 1.25) } }] }
+  }
+  if (/^(?:缩小|缩小一点|拉远|拉远一点)$/.test(q) || /^zoom\s+out$/i.test(enClean)) {
+    const curZoom = Number(state?.viewport?.camera?.zoom) || 1
+    return { routed: 'system1', calls: [{ tool: 'viewport.set_camera', args: { zoom: clampZoom(curZoom / 1.25) } }] }
+  }
+
+  // 9. Review basis & knowledge graph
+  if (/^(?:列出审校依据|审校依据|查看审校依据|为什么这样展示|审校状态)$/.test(q) || /^(?:review\s+basis|list\s+basis|why\s+is\s+this\s+shown)$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'review.list_basis', args: {} }] }
+  }
+  if (/^(?:知识图谱|查看知识图谱|表里关系|关系图谱|查看关系)$/.test(q) || /^(?:knowledge\s+graph|query\s+graph|show\s+relations?)$/i.test(enClean)) {
+    return { routed: 'system1', calls: [{ tool: 'knowledge.query_graph', args: {} }] }
+  }
+
+  // 10. Classics search
+  const classicsMatch = /^(?:查原文|检索古籍|搜索古籍|查古籍|搜原典|查灵枢|检索原典)(.*)$/.exec(q)
+  if (classicsMatch || /^(?:search\s+classics?|find\s+quote)(?:\s+(.+))?$/i.test(enClean)) {
+    const enQ = /^(?:search\s+classics?|find\s+quote)(?:\s+(.+))?$/i.exec(enClean)?.[1]
+    const term = (classicsMatch?.[1] || enQ || '灵枢').replace(/[《》「」"'“”]/g, '').trim() || '灵枢'
+    return { routed: 'system1', calls: [{ tool: 'knowledge.search_classics', args: { query: term.slice(0, 120), lang } }] }
+  }
+
+  // 11. Guide creation (wrist / digits / breath / frame)
+  const isGuidePrompt = guideRequest(raw) || /(?:导览|导赏|\btour\b|\bguide\b)/i.test(simple)
+  if (isGuidePrompt) {
+    const parsed = parseTask(raw, { lang })
+    const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
+    if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
+      const args = {
+        prompt: raw.slice(0, 160),
+        topic,
+        lang: parsed?.lang || lang,
+        seconds: Math.max(4, Math.min(120, parsed?.seconds || 60)),
+        audience: parsed?.audience || 'visitor',
+        mode: 'local'
+      }
+      if (topic === 'wrist') {
+        args.side = parsed?.side || defaultSide(state)
+      }
+      return { routed: 'system1', calls: sanitizeCalls([{ tool: 'guide.plan', args }]) }
+    }
+  }
+
+  // 12. Reuse existing sceneIntent for organ / point / route focus
+  const si = sceneIntent(raw, true)
+  if (si?.op === 'locate' && si.id) {
+    const isPoint = si.point != null
+    const focusArgs = {
+      kind: isPoint ? 'point' : 'route',
+      id: si.id,
+      ...(si.side ? { side: si.side } : {})
+    }
+    const calls = sanitizeCalls([{ tool: 'viewport.focus_target', args: focusArgs }])
+    if (calls.length) return { routed: 'system1', calls }
+  }
+  if (si?.op === 'select' && si.id) {
+    const calls = sanitizeCalls([{ tool: 'viewport.focus_target', args: { kind: 'part', id: si.id } }])
+    if (calls.length) return { routed: 'system1', calls }
+  }
+
+  // 13. Defer everything open-ended / multi-step to System 2
+  return {
+    routed: 'defer_to_planner',
+    reason: 'multi_step_or_open_query',
+    input: raw
+  }
+}
+
+export function createAgentRouter({
+  bus,
+  planner = null,
+  maxSteps = 8,
+  budgetMs = 30_000,
+  maxRetries = 2,
+  now = () => Date.now(),
+  onLanguageChange = null
+}) {
+  let activeController = null
+
+  function cancel() {
+    if (activeController) {
+      activeController.abort()
+      activeController = null
+    }
+  }
+
+  async function handle(input, { consent = false, signal, source = 'agent_router' } = {}) {
+    const state = bus.getWorldState({ includeVisibleParts: false })
+    const route = classifySystem1(input, state)
+
+    if (route.routed === 'blocked') {
+      return {
+        ok: false,
+        tier: 'guard',
+        code: route.code,
+        reason: route.reason,
+        message: route.message,
+        results: [],
+        modelCalls: 0
+      }
+    }
+
+    if (route.routed === 'ui_action') {
+      if (route.action === 'set_language' && typeof onLanguageChange === 'function') {
+        onLanguageChange(route.lang)
+      }
+      return {
+        ok: true,
+        tier: 'system1',
+        action: route.action,
+        lang: route.lang,
+        message: route.lang === 'en' ? 'Switched language to English' : route.lang === 'zh-Hant' ? '已切換為繁體中文' : '已切换为简体中文',
+        results: [],
+        modelCalls: 0
+      }
+    }
+
+    if (route.routed === 'system1') {
+      const results = []
+      for (const call of route.calls) {
+        const res = await bus.executeTool(call.tool, call.args, { source })
+        results.push(res)
+        if (!res.ok) {
+          return {
+            ok: false,
+            tier: 'system1',
+            code: res.error?.code || ERROR_CODES.EXECUTION_FAILED,
+            message: res.error?.message || '指令执行失败',
+            approval: res.approval || null,
+            results,
+            modelCalls: 0
+          }
+        }
+      }
+      const last = results.at(-1)
+      return {
+        ok: true,
+        tier: 'system1',
+        message: last?.traceEvent?.summary || '已完成',
+        results,
+        modelCalls: 0
+      }
+    }
+
+    // System 2: explicit consent + planner function + online capability required
+    const offline = Boolean(state?.capabilities?.offline)
+    if (offline || !consent || typeof planner !== 'function') {
+      const code = offline
+        ? 'OFFLINE_DEGRADED'
+        : !consent
+          ? 'PLANNER_CONSENT_REQUIRED'
+          : 'PLANNER_UNAVAILABLE'
+      const message = offline
+        ? '当前处于离线状态，仅支持本机离线指令（视角、图层、原典、导览规则与撤销）。'
+        : !consent
+          ? '该复杂请求需要多步规划；为保障隐私与费用透明，需您授权后再调用规划模型。'
+          : '未配置外部规划模型，可改用明确指令（如“60秒繁体左腕导览”“看背面”“查原文”）。'
+      return {
+        ok: false,
+        tier: 'local_fallback',
+        code,
+        message,
+        suggestions: ['60秒繁体左腕导览', '看手腕背面', '查看本镜出处'],
+        results: [],
+        modelCalls: 0
+      }
+    }
+
+    // Bounded System 2 loop
+    cancel()
+    const controller = new AbortController()
+    activeController = controller
+    const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
+    const started = now()
+    const results = []
+    let modelCalls = 0
+    let retries = 0
+
+    try {
+      for (let step = 0; step < maxSteps; step++) {
+        if (linkedSignal.aborted) {
+          return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
+        }
+        if (now() - started >= budgetMs) {
+          return { ok: false, tier: 'system2', code: 'BUDGET_EXCEEDED', message: '规划已达时间预算上限，已安全停在当前状态。', results, modelCalls }
+        }
+
+        const stepState = bus.getWorldState({ includeVisibleParts: false })
+        modelCalls++
+        let proposal
+        try {
+          proposal = await planner({
+            input: route.input,
+            step,
+            maxSteps,
+            state: stepState,
+            history: results
+          }, linkedSignal)
+        } catch (err) {
+          if (linkedSignal.aborted) {
+            return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
+          }
+          retries++
+          if (retries > maxRetries) {
+            return { ok: false, tier: 'system2', code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, modelCalls }
+          }
+          continue
+        }
+
+        if (proposal?.done) {
+          return { ok: true, tier: 'system2', message: proposal.reply || '已完成多步任务', results, modelCalls }
+        }
+
+        if (!proposal || typeof proposal.tool !== 'string') {
+          retries++
+          if (retries > maxRetries) {
+            return { ok: false, tier: 'system2', code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, modelCalls }
+          }
+          continue
+        }
+
+        const res = await bus.executeTool(proposal.tool, proposal.arguments || {}, { source: `${source}:s2` })
+        results.push(res)
+
+        if (!res.ok) {
+          const code = res.error?.code
+          if ([ERROR_CODES.SAFETY_BLOCKED, ERROR_CODES.APPROVAL_REQUIRED, ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER].includes(code)) {
+            return { ok: false, tier: 'system2', code, message: res.error.message, approval: res.approval || null, results, modelCalls }
+          }
+          retries++
+          if (retries > maxRetries) {
+            return { ok: false, tier: 'system2', code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, modelCalls }
+          }
+        }
+      }
+
+      return { ok: false, tier: 'system2', code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, modelCalls }
+    } finally {
+      if (activeController === controller) activeController = null
+    }
+  }
+
+  return { classifySystem1, handle, cancel }
+}
