@@ -98,12 +98,14 @@ export function initVoice({interrupt,toast}){
    install.hidden=true
  }
  function stop(){
+   const prev=task
+   const wasActive=!!(prev&&!prev.completed&&(utterance||prev.neuralText||prev.trailing))
    ticket++
    clearTimeout(timer)
    neural.stop()
    $('neuralState').hidden=true
    if(utterance){
-     utterance.onend=utterance.onerror=null
+     utterance.onstart=utterance.onend=utterance.onerror=null
      utterance=null
      // Chrome on macOS may discard a replacement utterance while the
      // previous native voice is still completing its cancellation.
@@ -112,20 +114,23 @@ export function initVoice({interrupt,toast}){
    }
    task=null
    $('voiceStop').hidden=true
+   if(wasActive)prev.onEvent?.({type:'interrupted',language:prev.language,index:prev.index})
  }
- function speak(text,{done,caption,muted=false,start=0,language='zh-CN'}={}){
+ function speak(text,{done,caption,muted=false,start=0,language='zh-CN',onEvent}={}){
    stopMic();stop()
    const token=ticket,parts=splitSpeech(text)
    const rate=Number($('voiceRate').value)
    let voice=['en','zh-Hant'].includes(language)?localVoices(synth?.getVoices()||[],language)[0]:voices.find(v=>v.voiceURI===menu.value)
-   task={text,done,caption,muted,language,index:start}
+   task={text,done,caption,muted,language,index:start,onEvent,completed:false}
    let silent=muted||!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)
+   let silentReason=silent&&!muted?'no_voice':null
    if(silent&&!muted)status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')
    let read
    const phraseAt=i=>language==='en'?{text:parts[i].replaceAll('→',' to ').replaceAll(' · ','. '),rate,pause:250}:phrasing(parts[i],rate,!!caption&&i===parts.length-1)
    function play(i){
      if(ticket!==token)return
      if(i>=parts.length){
+       task.completed=true
        stop()
        done?.()
        return
@@ -135,7 +140,11 @@ export function initVoice({interrupt,toast}){
      const duration=speechDuration(line,language)/rate
      caption?.(line,i,silent)
      if(silent){
-       if(!done){stop();return}
+       if(!muted&&silentReason==='no_voice'){
+         onEvent?.({type:'no_voice',language,index:i})
+         onEvent?.({type:'caption_fallback',reason:'no_voice',language,index:i})
+       }
+       if(!done){task.completed=true;stop();return}
        timer=setTimeout(()=>play(i+1),duration)
        return
      }
@@ -168,14 +177,24 @@ export function initVoice({interrupt,toast}){
          voice=voices.find(v=>v.sid===undefined)
          silent=!voice||!window.SpeechSynthesisUtterance
          $('voiceStop').hidden=silent
+         onEvent?.({type:'error',language,index:i})
+         if(silent){
+           silentReason='error'
+           onEvent?.({type:'caption_fallback',reason:'error',language,index:i})
+         }
          status(silent?'本机语音不可用，已切换到文字。':'神经语音超时或不可用，本段改用系统音色。')
          play(i)
        }
        try{
          read??=neural.start(voice.sid)
+         onEvent?.({type:'start',language,index:i,voice:voice.name})
          read(phrase,i+1<parts.length?phraseAt(i+1):null,()=>{
            if(token===ticket)$('neuralState').hidden=true
-         },advance).catch(fallback)
+         },()=>{
+           if(ticket!==token)return
+           onEvent?.({type:'end',language,index:i})
+           advance()
+         }).catch(fallback)
        }catch{fallback()}
        return
      }
@@ -185,15 +204,22 @@ export function initVoice({interrupt,toast}){
      function finish(failed){
        if(ticket!==token||utterance!==u)return
        clearTimeout(timer);utterance=null
-       u.onend=u.onerror=null
+       u.onstart=u.onend=u.onerror=null
        if(failed){
+         onEvent?.({type:'error',language,index:i})
+         onEvent?.({type:'caption_fallback',reason:'error',language,index:i})
          synth.cancel()
          silent=true
+         silentReason='error'
          $('voiceStop').hidden=true
          status('朗读未完成，已切换到文字。')
          play(i)
-       }else advance()
+       }else{
+         onEvent?.({type:'end',language,index:i})
+         advance()
+       }
      }
+     u.onstart=()=>{if(ticket===token&&utterance===u)onEvent?.({type:'start',language,index:i,voice:voice.name})}
      u.onend=()=>finish(false)
      u.onerror=()=>finish(true)
      function startAudio(){

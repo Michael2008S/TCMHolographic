@@ -3,6 +3,7 @@ import {guideReader,prepareDelivery,importGuide} from './guideDelivery.js'
 import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
 import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.js'
+import {formatTimingSummary} from './guideTiming.js'
 import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
 import {readingLink} from './readings.js'
@@ -1212,9 +1213,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    add(out,'p',(trial?c.tourComplete:c.paused)+' · '+(c.languages[draft.task.lang]||draft.task.lang)+' · '+c.planned(draft.task.seconds))
    if(trial){
-     const timing=(trial.continuous?c.continuous:c.partway)+' · '+(trial.soundRequested?c.audioRequested:c.captionsOnly)+
-       ' · '+c.activeTime((trial.activeMs/1000).toFixed(1))
-     add(out,'small',timing).id='guideTiming'
+     const timingEl=add(out,'small',formatTimingSummary(trial,uiLang))
+     timingEl.id='guideTiming'
+     timingEl.dataset.audioStatus=trial.audioStatus||(trial.soundRequested?'requested':'captions_only')
      const save=add(out,'button',c.saveTrial,()=>{
        const data={mode:draft.mode,lang:draft.task.lang,topic:draft.task.topic,budget:draft.task.seconds,
          ...trial,shots:draft.rows.map(r=>({key:r.key,seconds:r.seconds,source:r.citation})),

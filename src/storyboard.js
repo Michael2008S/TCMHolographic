@@ -188,13 +188,21 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    const token=serial
    const text=script[cue][1],language=currentLanguage()
    line.textContent=text
-   if(!sound||paused)return
+   if(!sound||paused){bar.dataset.audioState='captions_only';return}
    reading=true
-   credit?.clock?.audio()
+   credit?.clock?.audioEvent?.({type:'requested',language})
    voice.speak(text,{
      language,
      caption:(sentence,index,silent)=>{
        if(serial===token)line.textContent=(silent?(language==='en'?'Captions · ':language==='zh-Hant'?'僅字幕 · ':'仅字幕 · '):'')+sentence
+     },
+     onEvent:evt=>{
+       credit?.clock?.audioEvent?.(evt)
+       if(serial!==token)return
+       if(evt.type==='start')bar.dataset.audioState='speaking'
+       else if(evt.type==='no_voice')bar.dataset.audioState='no_voice_fallback'
+       else if(evt.type==='error')bar.dataset.audioState='error_fallback'
+       else if(evt.type==='interrupted'&&bar.dataset.audioState!=='no_voice_fallback'&&bar.dataset.audioState!=='error_fallback')bar.dataset.audioState='interrupted'
      },
      done(){if(serial===token)reading=false}
    })
@@ -203,6 +211,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(!steps.length)return
    finishTurn('end');hush()
    steps=[];bar.hidden=true;credit=null;lessonLanguage=undefined
+   delete bar.dataset.audioState
    applyBarLanguage(activeLanguage())
    $('creatorCaption').replaceChildren();$('creatorCaption').hidden=true
    document.body.classList.remove('projecting')
@@ -212,7 +221,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(!steps.length)return
    if(!value)finishTurn('resume')
    paused=value
-   if(paused)credit?.clock?.pause()
+   if(paused){credit?.clock?.pause();bar.dataset.audioState='captions_only'}
    else credit?.clock?.resume()
    applyBarLanguage(currentLanguage())
    toggle(value)
