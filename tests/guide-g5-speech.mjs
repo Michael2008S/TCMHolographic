@@ -32,7 +32,6 @@ async function readTrialDownload(p){
 }
 
 function speechMockScript(mode){
- return ()=>{
    const listeners=new Map()
    let timers=[]
    let current=null
@@ -115,7 +114,6 @@ function speechMockScript(mode){
      }
    }
    Object.defineProperty(window,'speechSynthesis',{value:synth,configurable:true})
- }
 }
 
 const loopback=serve(new URL('../release/guide/local/',import.meta.url),0)
@@ -180,7 +178,7 @@ try{
    },{phone:true,url:base+hash,setup:async p=>{
      p.on('pageerror',e=>pageErrors.push(e.message))
      p.on('request',r=>requests.push(r.url()))
-     await p.addInitScript(speechMockScript('missing'))
+     await p.addInitScript(speechMockScript,'missing')
      await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.fallback():r.abort())
    }})
  }
@@ -215,7 +213,7 @@ try{
    },{phone:true,url:base+hash,setup:async p=>{
      p.on('pageerror',e=>pageErrors.push(e.message))
      p.on('request',r=>requests.push(r.url()))
-     await p.addInitScript(speechMockScript('spoken'))
+     await p.addInitScript(speechMockScript,'spoken')
      await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.fallback():r.abort())
    }})
  }
@@ -245,7 +243,7 @@ try{
    },{phone:true,url:base+hash,setup:async p=>{
      p.on('pageerror',e=>pageErrors.push(e.message))
      p.on('request',r=>requests.push(r.url()))
-     await p.addInitScript(speechMockScript('error'))
+     await p.addInitScript(speechMockScript,'error')
      await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.fallback():r.abort())
    }})
  }
@@ -277,7 +275,7 @@ try{
    },{phone:true,url:base+hash,setup:async p=>{
      p.on('pageerror',e=>pageErrors.push(e.message))
      p.on('request',r=>requests.push(r.url()))
-     await p.addInitScript(speechMockScript('hold'))
+     await p.addInitScript(speechMockScript,'hold')
      await p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.fallback():r.abort())
    }})
  }
