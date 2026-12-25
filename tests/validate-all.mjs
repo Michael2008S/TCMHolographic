@@ -45,7 +45,7 @@ await mkdir('.work',{recursive:true})
 const cwd=await mkdtemp(resolve('.work',full?'validation-':'focus-'))
 console.log('独立测试目录',cwd)
 const files=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(Boolean)
-if(requested!=='full')files.push(...untracked().filter(p=>/^(src|tests|tools|docs|data|examples)\//.test(p)))
+if(requested!=='full')files.push(...untracked().filter(p=>/^(src|tests|tools|docs|data|examples|proxy)\//.test(p)))
 for(const file of files){
  const stat=await lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e})
  if(!stat)continue

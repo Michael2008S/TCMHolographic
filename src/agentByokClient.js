@@ -2,6 +2,9 @@
 // Session-only storage (sessionStorage + in-memory fallback); NEVER writes to localStorage,
 // URLs, logs, error messages, or audit reports. Disabled on QR guide receiver pages.
 import { buildAgentNativePrompt, parseAgentNativeModelOutput } from './agentPlannerCore.js'
+import { buildChatPrompt, buildPlanPrompt, parseJsonObject } from './chatPromptCore.js'
+import { checked } from './chatKnowledge.js'
+import { checkedPlan } from './shotOptions.js'
 
 export const BYOK_SESSION_KEY = 'guanluo.byok.session.v1'
 
@@ -330,4 +333,61 @@ export async function runByokAgentStep({
     signal
   })
   return parseAgentNativeModelOutput(content)
+}
+
+export async function runByokChat({
+  entry,
+  question,
+  scene = 'none',
+  history = [],
+  config = null,
+  fetchImpl = globalThis.fetch,
+  signal = null
+} = {}) {
+  const built = buildChatPrompt({ entry, question, scene, history, consent: true }, checked)
+  if (built.insufficient) return { insufficient: true }
+
+  const resolved = config || loadByokConfig()
+  if (!resolved) {
+    throw Object.assign(new Error('未配置当前会话的自定义 API（BYOK）。'), { code: 'BYOK_NOT_CONFIGURED' })
+  }
+  const { content } = await callByokChatCompletions({
+    config: resolved,
+    messages: built.messages,
+    maxTokens: 600,
+    fetchImpl,
+    signal
+  })
+  const data = parseJsonObject(content)
+  if (!data) {
+    throw Object.assign(new Error('问答返回内容不符合 JSON 格式。'), { code: 'INVALID_RESPONSE' })
+  }
+  if (data.insufficient === true) return { insufficient: true }
+  return checked(data, built.cards)
+}
+
+export async function runByokPlan({
+  keys,
+  config = null,
+  fetchImpl = globalThis.fetch,
+  signal = null
+} = {}) {
+  const built = buildPlanPrompt(keys)
+  const resolved = config || loadByokConfig()
+  if (!resolved) {
+    throw Object.assign(new Error('未配置当前会话的自定义 API（BYOK）。'), { code: 'BYOK_NOT_CONFIGURED' })
+  }
+  const { content } = await callByokChatCompletions({
+    config: resolved,
+    messages: built.messages,
+    maxTokens: 600,
+    fetchImpl,
+    signal
+  })
+  const data = parseJsonObject(content)
+  if (!data || !Array.isArray(data.shots)) {
+    throw Object.assign(new Error('分镜编排返回内容无效。'), { code: 'INVALID_RESPONSE' })
+  }
+  checkedPlan(keys, data.shots)
+  return data.shots.map(({ index, seconds, view, axis }) => ({ index, seconds, view, axis }))
 }

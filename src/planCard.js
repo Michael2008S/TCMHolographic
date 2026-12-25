@@ -5,9 +5,10 @@ import {displayShot} from './storyboard.js'
 import {activeLanguage,studyText} from './studyLanguages.js'
 import {shotKey,checkedPlan} from './shotOptions.js'
 import {local,cloudOnly} from './models.js'
+import {hasByokConfig,runByokPlan} from './agentByokClient.js'
 
 export function planCard(add,box,base,play,comparison=false){
- const enabled=local()?document.body.dataset.planners?.split(',')||[]:[]
+ const enabled=local()?(document.body.dataset.planners?.split(',').filter(Boolean)||[]):(hasByokConfig()?['byok']:[])
  const cloud=cloudOnly(),fallback=cloud?'图谱预设分镜':'本机方案'
  let steps=base,job
  const preview=add(box,'small','')
@@ -53,12 +54,18 @@ export function planCard(add,box,base,play,comparison=false){
    steps=base;draw()
    state.textContent=name+' 正在编排，可随时播放'+fallback+'。'
    try{
-     const response=await fetch('/plan',{method:'POST',headers:{'X-Guanluo':document.body.dataset.models,'Content-Type':'application/json'},
-       body:JSON.stringify({provider,keys,consent:true}),signal:controller.signal})
-     if(!response.ok)throw Error('plan')
-     const data=await response.json()
+     let shots
+     if(provider==='byok'){
+       shots=await runByokPlan({keys,signal:controller.signal})
+     }else{
+       const response=await fetch('/plan',{method:'POST',headers:{'X-Guanluo':document.body.dataset.models,'Content-Type':'application/json'},
+         body:JSON.stringify({provider,keys,consent:true}),signal:controller.signal})
+       if(!response.ok)throw Error('plan')
+       const data=await response.json()
+       shots=data.shots
+     }
      if(controller.signal.aborted)return
-     steps=checkedPlan(keys,data.shots);draw()
+     steps=checkedPlan(keys,shots);draw()
      state.textContent=name+' 已编排，确认分镜后播放。'
    }catch{
      if(!controller.signal.aborted)state.textContent=name+' 暂不可用或返回内容无效，已保留'+fallback+'。'
@@ -81,6 +88,10 @@ export function planCard(add,box,base,play,comparison=false){
  if(enabled.includes('deepseek')){
    add(details,'small','点击即同意将候选镜头名称和顺序发给 DeepSeek，可能计费。不发送提问原文和聊天记录。')
    buttons.push(add(details,'button','同意并用 DeepSeek 编排',()=>arrange('deepseek','DeepSeek')))
+ }
+ if(enabled.includes('byok')){
+   add(details,'small','点击即同意将候选镜头名称和顺序发给当前会话的自定义 API（BYOK），可能计费。不发送提问原文和聊天记录。')
+   buttons.push(add(details,'button','同意并用自定义 API (BYOK) 编排',()=>arrange('byok','自定义 API (BYOK)')))
  }
  add(details,'button','恢复'+fallback,()=>{cancel();steps=base;draw();state.textContent='已恢复'+fallback+'。'})
  return cancel

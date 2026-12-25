@@ -85,6 +85,18 @@ function startMockGateway({ cors }) {
     let content
     if (systemText.includes('{"ok":true}')) {
       content = JSON.stringify({ ok: true })
+    } else if (systemText.includes('中文科普老师')) {
+      const user = JSON.parse(body.messages?.[1]?.content || '{}')
+      const first = user.passages?.[0] || { id: 'LU', scene: 'none' }
+      content = JSON.stringify({
+        lines: ['这是经由会话 BYOK 跨源中转生成的科普说明。'],
+        refs: [first.id],
+        scene: first.scene
+      })
+    } else if (systemText.includes('编排三维科普分镜')) {
+      const choices = JSON.parse(body.messages?.[1]?.content || '[]')
+      const shots = choices.filter(c => c.required).map(c => ({ index: c.index, seconds: 11, view: 'front', axis: 'z' }))
+      content = JSON.stringify({ shots })
     } else {
       plannerStep++
       if (plannerStep === 1) {
@@ -204,9 +216,43 @@ try {
     { timeout: 25000 }
   )
   assert.equal(gwB.requests.length - countBeforeS2, 3, 'expected 3 cross-origin BYOK calls (layers -> classics -> done)')
+  // 7b. Verify Undo + Redo buttons round-trip
   assert.equal(await p.locator('#agentUndoBtn').isDisabled(), false, 'Undo button should be enabled after layers edit')
   await p.click('#agentUndoBtn')
   await p.waitForFunction(() => document.querySelector('#agentStatusLine')?.textContent?.includes('已撤销'))
+  assert.equal(await p.locator('#agentRedoBtn').isDisabled(), false, 'Redo button should be enabled after undo')
+  await p.click('#agentRedoBtn')
+  await p.waitForFunction(() => document.querySelector('#agentStatusLine')?.textContent?.includes('已重做'))
+
+  // 7c. Plan 60s Traditional Chinese wrist guide -> L2 share QR drawer + offline reader download + quiz card
+  await p.fill('#agentIntentInput', '60秒繁体左腕导览')
+  await p.click('#agentIntentSend')
+  await p.waitForFunction(() => document.querySelector('#agentLiveCaption')?.textContent?.includes('wrist'))
+  await p.waitForSelector('#agentQuizBtn:not([hidden])')
+
+  await p.fill('#agentIntentInput', '分享二维码')
+  await p.click('#agentIntentSend')
+  await p.waitForSelector('#agentApprovalHost [data-agent-approve]')
+  await p.click('#agentApprovalHost [data-agent-approve]')
+  await p.waitForSelector('.agentShareQr')
+  const qrSize = await p.evaluate(() => {
+    const c = document.querySelector('.agentShareQr')
+    return { w: c?.width || 0, h: c?.height || 0 }
+  })
+  assert.ok(qrSize.w > 0 && qrSize.h > 0, 'QR canvas must be rendered with non-zero dimensions')
+  assert.equal(await p.locator('#agentCopyShareUrl').isVisible(), true)
+  const dlPromise = p.waitForEvent('download')
+  await p.click('#agentDownloadOfflineReader')
+  const dl = await dlPromise
+  assert.match(dl.suggestedFilename(), /^guanluo-reader-.*\.html$/)
+
+  // Quiz card: wrong option triggers review notice -> correct option passes
+  await p.click('#agentQuizBtn')
+  await p.waitForSelector('#agentQuizChoices button')
+  await p.click('[data-agent-quiz-choice="0"]')
+  await p.waitForFunction(() => document.querySelector('#agentQuizResult')?.dataset?.tone === 'error')
+  await p.click('[data-agent-quiz-choice="1"]')
+  await p.waitForFunction(() => document.querySelector('#agentQuizResult')?.dataset?.tone === 'ok')
 
   // 8. Export sanitized compliance audit report -> zero key / Bearer leak
   await p.click('#agentExportAuditBtn')
@@ -214,6 +260,33 @@ try {
   const previewText = await p.textContent('.agentAuditPreview')
   assert.equal(previewText.includes(SECRET_KEY), false, 'audit preview must not contain API key')
   assert.equal(/Bearer\s+/i.test(previewText), false, 'audit preview must not contain Bearer token')
+
+  // 8b. Classic mode reuses the exact same session BYOK config for Ask AI & planCard
+  await p.click('#agentExitMode')
+  await p.waitForSelector('body:not(.agentFirst)')
+  if (await p.locator('#projectStop').isVisible()) await p.click('#projectStop')
+  const openPocketBtn = await p.locator('#startAsk').isVisible() ? '#startAsk' : '#openPocket'
+  await p.click(openPocketBtn)
+  await p.waitForSelector('#pocket[open]')
+  await p.waitForSelector('#pocketCloud:not([hidden])')
+  await p.click('#pocketCloud > summary')
+  await p.click('#pocketAgree')
+  const beforeClassicChat = gwB.requests.length
+  await p.fill('#pocketQuery', '为什么说肺和大肠相表里？')
+  await p.click('#pocketForm button[type="submit"], #pocketForm button:last-of-type')
+  await p.waitForFunction(() => document.querySelector('#pocketAnswer')?.textContent?.includes('BYOK 跨源中转生成的科普说明'), null, { timeout: 20000 })
+  assert.ok(gwB.requests.length > beforeClassicChat, 'classic chat should call BYOK gateway')
+
+  await p.fill('#pocketQuery', '用一分钟讲解当前画面')
+  await p.click('#pocketForm button[type="submit"], #pocketForm button:last-of-type')
+  await p.waitForSelector('.planCard summary:has-text("可选模型编排")')
+  await p.click('.planCard summary:has-text("可选模型编排")')
+  await p.click('.planCard button:has-text("BYOK")')
+  await p.waitForFunction(() => document.querySelector('.planCard')?.textContent?.includes('11秒'), null, { timeout: 20000 })
+
+  await p.click('#pocketClose')
+  await p.click('#agentModeToggle')
+  await p.waitForSelector('body.agentFirst #agentDock')
 
   // 9. Clear key removes sessionStorage and hides S2 consent
   await p.click('#agentByokBtn')
@@ -235,7 +308,10 @@ try {
     sessionOnlyStorage: true,
     guardZeroCall: true,
     byokCalls: gwB.requests.length,
-    undoVerified: true,
+    undoRedoVerified: true,
+    shareQrAndOfflineVerified: true,
+    quizVerified: true,
+    classicByokVerified: true,
     auditClean: true,
     pageErrors: pageErrors.length
   }, null, 2))

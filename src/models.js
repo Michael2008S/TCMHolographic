@@ -1,8 +1,64 @@
 import {deepseekPanel} from './deepseekPanel.js'
 import {speechPanel} from './neuralVoice.js'
+import {isGuideReceiverPage,loadByokConfig,saveByokConfig,clearByokConfig,testByokConnection} from './agentByokClient.js'
 const $=id=>document.getElementById(id)
 export const local=()=>location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!!document.body.dataset.models
 export const cloudOnly=()=>local()&&document.body.dataset.ai==='deepseek'
+
+function mountClassicByokPanel(host){
+ if(!host||isGuideReceiverPage())return
+ const saved=loadByokConfig()
+ host.innerHTML=`<style>
+ #classicByokPanel{margin:16px 0;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+ #detail #classicByokPanel h3,#detail #classicByokPanel p{margin:0}
+ #classicByokPanel label{display:grid;gap:5px;font-size:14px}
+ #classicByokPanel input{box-sizing:border-box;font:inherit;font-size:16px;min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+ #classicByokPanel .links{margin:0;gap:8px;flex-wrap:wrap}
+ #classicByokPanel button{min-height:42px}
+ #classicByokPanel #cByokSave{background:var(--jade);color:var(--bg)}
+ #classicByokPanel small{line-height:1.6}
+ #classicByokPanel output{font-size:14px;color:var(--jade)}
+ #classicByokPanel output[data-error=true]{color:var(--amber)}
+ </style>
+ <h3>自定义 API（BYOK · 会话级）</h3>
+ <small>与 Agent-First 模式共用当前标签页 sessionStorage（关闭标签页即清除，不写入 localStorage）。浏览器直连需目标端点开启 CORS（Access-Control-Allow-Origin）。</small>
+ <label>Base URL<input id="cByokBaseUrl" type="url" autocomplete="off" spellcheck="false" maxlength="300" placeholder="https://your-cors-gateway.example/v1"></label>
+ <label>模型<input id="cByokModel" type="text" autocomplete="off" spellcheck="false" maxlength="120" placeholder="deepseek-flash"></label>
+ <label>API Key<input id="cByokKey" type="password" autocomplete="new-password" spellcheck="false" autocorrect="off" autocapitalize="off" maxlength="512" placeholder="粘贴你的 API Key（本机回环可留空）"></label>
+ <div class="links"><button type="button" id="cByokTest">测试连接</button><button type="button" id="cByokSave">保存至当前会话</button><button type="button" id="cByokClear">清除密钥</button></div>
+ <output role="status" id="cByokResult"></output>`
+ const base=host.querySelector('#cByokBaseUrl'),model=host.querySelector('#cByokModel'),key=host.querySelector('#cByokKey'),out=host.querySelector('#cByokResult')
+ const clearBtn=host.querySelector('#cByokClear'),testBtn=host.querySelector('#cByokTest'),saveBtn=host.querySelector('#cByokSave')
+ if(saved){base.value=saved.baseUrl;model.value=saved.model;if(saved.apiKey)key.placeholder='已保存在当前会话，留空沿用原密钥'}
+ clearBtn.hidden=!saved
+ const say=(text,err=false)=>{out.textContent=text;out.dataset.error=String(err)}
+ const payload=()=>{const cur=loadByokConfig();return {baseUrl:base.value.trim(),model:model.value.trim(),apiKey:key.value.trim()||cur?.apiKey||''}}
+ testBtn.onclick=async()=>{
+   testBtn.disabled=saveBtn.disabled=true
+   say('正在测试连接…')
+   try{
+     const res=await testByokConnection(payload())
+     if(res.ok)say('连接成功 · '+res.model+' · '+res.ms+' ms（测试不会自动保存）')
+     else say(res.message||'连接测试失败',true)
+   }finally{testBtn.disabled=saveBtn.disabled=false}
+ }
+ saveBtn.onclick=()=>{
+   try{
+     const stored=saveByokConfig(payload())
+     key.value=''
+     if(stored.apiKey)key.placeholder='已保存在当前会话，留空沿用原密钥'
+     clearBtn.hidden=false
+     say('已保存至当前会话，经典问答、分镜编排与 Agent-First 模式将共用此配置。')
+   }catch(e){say(e?.message||'配置无效',true)}
+ }
+ clearBtn.onclick=()=>{
+   clearByokConfig()
+   base.value='';model.value='';key.value='';key.placeholder='粘贴你的 API Key（本机回环可留空）'
+   clearBtn.hidden=true
+   say('已清除当前会话的自定义 API 配置与密钥。')
+ }
+ host.closest('dialog')?.addEventListener('close',()=>{key.value=''},{once:true})
+}
 export function modelPanel(dialog,chat){
  if(cloudOnly()){
    $('models').textContent='DeepSeek'
@@ -65,7 +121,12 @@ export function modelPanel(dialog,chat){
    const features=['中文朗读 · '+(window.speechSynthesis?.getVoices().some(v=>v.localService&&/^zh/i.test(v.lang))?'检测到本机音色':'暂未检测到本机音色，可读字幕'),
      '听写 · '+(document.body.dataset.dictation==='mac'?'Mac 本机可用':'取决于浏览器本机听写支持'),
      '语义检索 · '+(document.body.dataset.localModel==='apple'?'Mac 本机':document.body.dataset.localModel==='true'?'本机 Ollama':'使用离线关键词')].join('<br>')
-   if(!local())return dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。DeepSeek 密钥仅可在桌面版或本机服务中设置。</p><p>'+features+'</p>')
+   if(!local()){
+     const extra=isGuideReceiverPage()?'':'<section id="classicByokPanel" aria-label="自定义 API（BYOK）会话设置"></section>'
+     dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。DeepSeek 密钥仅可在桌面版或本机服务中设置。</p><p>'+features+'</p>'+extra)
+     mountClassicByokPanel($('classicByokPanel'))
+     return
+   }
    dialog('本机 AI',`<h3>当前使用 <span id="activeModel"></span></h3><p>${features}</p>
    <section id="dsPanel" aria-label="DeepSeek API 设置"></section>
    <section id="speechPanel"></section>

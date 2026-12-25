@@ -16,8 +16,13 @@ import {
   hasByokConfig,
   callByokChatCompletions,
   testByokConnection,
-  runByokAgentStep
+  runByokAgentStep,
+  runByokChat,
+  runByokPlan
 } from '../src/agentByokClient.js'
+import { createAgentBus } from '../src/agentBus.js'
+import { classifySystem1 } from '../src/agentRouter.js'
+import { AGENT_TOOLS } from '../src/agentSchemas.js'
 import { assertAuditClean } from '../src/agentAudit.js'
 
 function memStorage() {
@@ -186,4 +191,92 @@ test('assertAuditClean rejects any leaked sk- key or Bearer token', () => {
   assert.throws(() => assertAuditClean('{"msg":"sk-leaked-secret-99999"}'))
   assert.throws(() => assertAuditClean('{"hdr":"Bearer abcdef123456"}'))
   assert.equal(assertAuditClean('{"msg":"[REDACTED]","piiClean":true}'), true)
+})
+
+test('agentBus supports Redo via session.undo direction=redo while preserving 18-tool contract', async () => {
+  assert.equal(AGENT_TOOLS.length, 18)
+  assert.deepEqual(classifySystem1('重做', {}).calls, [{ tool: 'session.undo', args: { steps: 1, direction: 'redo' } }])
+  assert.deepEqual(classifySystem1('redo', {}).calls, [{ tool: 'session.undo', args: { steps: 1, direction: 'redo' } }])
+
+  let bones = true
+  const bus = createAgentBus({
+    readWorld: () => ({ viewport: { webglAvailable: true, layers: { bones } } }),
+    captureSnapshot: () => ({ bones }),
+    restoreSnapshot: s => { bones = s.bones },
+    tools: {
+      'viewport.set_layers'(args) {
+        if (typeof args.bones === 'boolean') bones = args.bones
+        return { summary: `bones=${bones}`, data: { bones } }
+      }
+    }
+  })
+
+  assert.equal((await bus.executeTool('viewport.set_layers', { bones: false }, { source: 'test' })).ok, true)
+  assert.equal(bones, false)
+  assert.equal(bus.getUndoDepth(), 1)
+  assert.equal(bus.getRedoDepth(), 0)
+
+  const undone = await bus.executeTool('session.undo', { steps: 1 }, { source: 'test' })
+  assert.equal(undone.ok, true)
+  assert.equal(bones, true)
+  assert.equal(bus.getUndoDepth(), 0)
+  assert.equal(bus.getRedoDepth(), 1)
+
+  const redone = await bus.executeTool('session.undo', { steps: 1, direction: 'redo' }, { source: 'test' })
+  assert.equal(redone.ok, true)
+  assert.equal(bones, false)
+  assert.equal(bus.getUndoDepth(), 1)
+  assert.equal(bus.getRedoDepth(), 0)
+
+  // Undoing again then executing a new mutating tool clears redoStack
+  await bus.executeTool('session.undo', { steps: 1 }, { source: 'test' })
+  assert.equal(bus.getRedoDepth(), 1)
+  await bus.executeTool('viewport.set_layers', { bones: true }, { source: 'test' })
+  assert.equal(bus.getRedoDepth(), 0)
+})
+
+test('runByokChat and runByokPlan reuse shared prompt builders and enforce safety & validation', async () => {
+  const cfg = { baseUrl: 'https://gateway.example/v1', model: 'deepseek-flash', apiKey: 'sk-test-secret-0002' }
+  await assert.rejects(
+    runByokChat({ entry: 'pocket', question: '我胸口痛喘不过气怎么办', config: cfg, fetchImpl: async () => { throw Error('should not call') } })
+  )
+
+  let chatCalled = 0
+  const chatAns = await runByokChat({
+    entry: 'pocket',
+    question: '肺经有哪些穴位？',
+    scene: 'none',
+    history: [],
+    config: cfg,
+    fetchImpl: async (_, init) => {
+      chatCalled++
+      const user = JSON.parse(JSON.parse(init.body).messages[1].content)
+      const first = user.passages[0]
+      return Response.json({
+        choices: [{ message: { content: JSON.stringify({ lines: ['这是来自图谱资料的说明。'], refs: [first.id], scene: first.scene }) } }]
+      })
+    }
+  })
+  assert.equal(chatCalled, 1)
+  assert.equal(chatAns.lines.length, 1)
+
+  const insuff = await runByokChat({
+    entry: 'pocket',
+    question: '肺经有哪些穴位？',
+    config: cfg,
+    fetchImpl: async () => Response.json({ choices: [{ message: { content: '{"insufficient":true}' } }] })
+  })
+  assert.deepEqual(insuff, { insufficient: true })
+
+  const planShots = await runByokPlan({
+    keys: ['organ:lungs', 'route:LU'],
+    config: cfg,
+    fetchImpl: async (_, init) => {
+      const choices = JSON.parse(JSON.parse(init.body).messages[1].content)
+      const reqShots = choices.filter(c => c.required).map(c => ({ index: c.index, seconds: 8, view: 'front', axis: 'z' }))
+      return Response.json({ choices: [{ message: { content: JSON.stringify({ shots: reqShots }) } }] })
+    }
+  })
+  assert.ok(planShots.length >= 2)
+  assert.equal(planShots[0].seconds, 8)
 })
