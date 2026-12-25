@@ -1,6 +1,7 @@
 import {guard,notices} from './chatKnowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
-import {lessonTiming} from './lessonDuration.js'
+import {guideTiming} from './guideTask.js'
+import {guideDurationBounds,guideRanges} from './guideDecision.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
 import {composeScript} from './guideScript.js'
@@ -19,9 +20,9 @@ export function tourIntent(input){
  if(/^(?:这段话|这句话|这句|原文|这段)?(?:出自哪里|出处呢|出处|有什么依据|的出处|来源|来源是什么)$/.test(q))return {op:'source'}
  if(/^(?:分享|把刚才的内容发给朋友|发送给朋友|分享给朋友|生成分享链接)$/.test(q))return {op:'share'}
  if(/^(撤销|撤回|恢复上一版)$/.test(q))return {op:'undo'}
- const timing=lessonTiming(q)
+ const timing=guideTiming(q)
  if(/^(?:整课|后续|剩余)?(?:改为|改成|换成|压缩到|缩短到)/.test(q)&&/秒|分钟|英文|英语|中文|繁体/.test(q)){
-   if(!timing)return {issue:'请指定 20 至 120 秒的可用时长。'}
+   if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:'请指定 4 至 120 秒的可用时长。'}
    if(!/^(?:整课|后续|剩余)?(?:改为|改成|换成|压缩到|缩短到|英文|英语|中文|繁体中文|繁体)+$/.test(timing.query))return {issue:'请分别调整语言、时长和腕侧。'}
    return {op:'edit',lang:/英/.test(q)?'en':/繁体/.test(q)?'zh-Hant':/中文/.test(q)?'zh-CN':undefined,
      seconds:timing.explicit?timing.total:undefined,whole:q.startsWith('整课')}
@@ -47,8 +48,14 @@ export async function reviseGuide(draft,edit,from=0){
    verifyGuide(next)
    return next
  }
- const next=await runGuide(task,{previous:draft})
  if(from){
+   const remainingCount=draft.rows.length-from
+   const tailBounds=Number.isInteger(from)&&from>0&&guideDurationBounds(task.topic,remainingCount)
+   if(!tailBounds||!Number.isInteger(task.seconds)||task.seconds<tailBounds.min||task.seconds>tailBounds.max)
+     throw Error('剩余镜头无法容纳该时长')
+   const topicBounds=guideRanges[task.topic]
+   const baseSeconds=task.seconds<topicBounds.min?Math.max(topicBounds.min,Math.min(topicBounds.max,draft.task.seconds)):task.seconds
+   const next=await runGuide(baseSeconds===task.seconds?task:{...task,seconds:baseSeconds},{previous:draft})
    const key=draft.rows[from].key
    const start=next.rows.findIndex(r=>r.key===key)
    if(start<0||draft.rows.filter(r=>r.key===key).length>1)throw Error('无法唯一匹配当前镜头')
@@ -57,11 +64,14 @@ export async function reviseGuide(draft,edit,from=0){
    for(const [i,r] of rows.entries()){
      r.seconds=r.step.seconds=Math.floor(task.seconds*(i+1)/rows.length)-Math.floor(task.seconds*i/rows.length)
    }
-   next.rows=rows
-   next.quiz=createQuiz(task,rows)
+   next.task=task
+   next.rows=generateNarration(task,rows,next.sources)
+   next.quiz=createQuiz(task,next.rows)
    next.from=from
    verifyGuide(next)
+   return withHistory(draft,next)
  }
+ const next=await runGuide(task,{previous:draft})
  return withHistory(draft,next)
 }
 function withHistory(draft,next){

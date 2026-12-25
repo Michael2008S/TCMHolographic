@@ -1,16 +1,33 @@
 // This wire format contains only bounded task attributes and tool results.
 export const actions=['search_classics','query_knowledge','find_scene','find_readings']
 export const kinds=['route','point','fork','belongs','detail','frame','solo','reading','organ','slice','part','topic','relation','chain','recap']
+export const guideRanges={
+ wrist:{min:20,max:120,default:60},
+ breath:{min:20,max:120,default:30},
+ digits:{min:20,max:40,default:30},
+ frame:{min:4,max:20,default:8}
+}
+export function guideDurationBounds(topic,shotCount){
+ if(shotCount){
+   if(!Number.isInteger(shotCount)||shotCount<1||shotCount>6)return
+   return {min:4*shotCount,max:Math.min(120,20*shotCount)}
+ }
+ if(!Object.hasOwn(guideRanges,topic))return
+ const {min,max}=guideRanges[topic]
+ return {min,max}
+}
 const shape=(value,names)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===names.length&&names.every(n=>Object.hasOwn(value,n))
 export function checkContext(x){
  if(!shape(x,['topic','lang','seconds','audience','pending','sources','edges','kinds','repair'])||
-   !['wrist','breath','digits','frame'].includes(x.topic)||!['zh-CN','zh-Hant','en'].includes(x.lang)||
-   !['child','visitor'].includes(x.audience)||!Number.isInteger(x.seconds)||x.seconds<4||x.seconds>180||
+   !Object.hasOwn(guideRanges,x.topic)||!['zh-CN','zh-Hant','en'].includes(x.lang)||
+   !['child','visitor'].includes(x.audience)||!Number.isInteger(x.seconds)||x.seconds<4||x.seconds>120||
    ![0,1,2].includes(x.sources)||![0,1,2,3].includes(x.edges)||!['none','timing','action'].includes(x.repair)||
    !Array.isArray(x.kinds)||x.kinds.length>6||x.kinds.some(s=>!kinds.includes(s))||
    !Array.isArray(x.pending)||x.pending.length>4||x.pending.some(s=>!actions.includes(s))||
    !x.pending.length&&!x.kinds.length)throw Error('context')
+ const bounds=x.kinds.length?guideDurationBounds(x.topic,x.kinds.length):guideDurationBounds(x.topic)
+ if(!bounds||x.seconds<bounds.min||x.seconds>bounds.max)throw Error('context')
  return x
 }
 export function checkDecision(x,d){

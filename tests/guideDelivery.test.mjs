@@ -38,6 +38,19 @@ test('旧端不承诺完整接收，非法引用、重复参数和改写字幕�
  }
  const tail=await reviseGuide(d,{lang:'en',seconds:30},2)
  assert.equal(prepareDelivery(tail).received.rows.length,2)
+ const shortTail=await reviseGuide(d,{lang:'en',seconds:12},2)
+ const shortCode=prepareDelivery(shortTail)
+ assert.deepEqual(shortCode.received.rows.map(r=>r.seconds),[6,6])
+ assert.throws(()=>importGuide(shortCode.code.replace(',6,-,-,w0',',3,-,-,w0')))
+ assert.throws(()=>importGuide(shortCode.code.replace(',6,-,-,w0',',21,-,-,w0')))
  d.rows[0].cues=[[0,'手动修改']]
  assert.throws(()=>prepareDelivery(d),/回读内容/)
+})
+test('C2: 历史 v1 分享编号继续正确解码',()=>{
+ const legacy='#guide/2/1/wrist/en/visitor/contrast/s1-210210210011/0/route%3ALU%3AL,5,-,-,-/point%3ALU10%3AL,6,-,-,w0/point%3ALU11%3AL,5,-,-,w0/fork%3ALU.hands%3AL,14,-,-,w1'
+ const decoded=importGuide(legacy)
+ assert.deepEqual(decoded.task,{topic:'wrist',lang:'en',audience:'visitor',seconds:30,side:'L'})
+ assert.deepEqual(decoded.rows.map(r=>[r.key,r.seconds]),[
+  ['route:LU:L',5],['point:LU10:L',6],['point:LU11:L',5],['fork:LU.hands:L',14]
+ ])
 })

@@ -75,7 +75,38 @@ test('受限 agent/step 使用现有本地来源与令牌校验，错误请求�
 })
 
 import {pacingOptions} from '../tools/agentStep.mjs'
-import {checkDecision} from '../src/guideDecision.js'
+import {checkContext,checkDecision,guideRanges,guideDurationBounds} from '../src/guideDecision.js'
+test('C2: guideRanges 与 guideDurationBounds 为唯一边界来源，checkContext 拦截越界时长并放行合法短尾',()=>{
+ assert.deepEqual(guideRanges,{
+  wrist:{min:20,max:120,default:60},
+  breath:{min:20,max:120,default:30},
+  digits:{min:20,max:40,default:30},
+  frame:{min:4,max:20,default:8}
+ })
+ assert.deepEqual(guideDurationBounds('wrist'),{min:20,max:120})
+ assert.deepEqual(guideDurationBounds('breath'),{min:20,max:120})
+ assert.deepEqual(guideDurationBounds('digits'),{min:20,max:40})
+ assert.deepEqual(guideDurationBounds('frame'),{min:4,max:20})
+ assert.deepEqual(guideDurationBounds('wrist',2),{min:8,max:40})
+ assert.deepEqual(guideDurationBounds('wrist',6),{min:24,max:120})
+ assert.equal(guideDurationBounds('unknown'),undefined)
+ assert.equal(guideDurationBounds('wrist',7),undefined)
+
+ const base={topic:'wrist',lang:'zh-CN',audience:'visitor',sources:2,edges:3,repair:'none'}
+ // Initial tour (kinds empty): enforce topic bounds
+ assert.ok(checkContext({...base,seconds:20,pending:['search_classics'],kinds:[]}))
+ assert.ok(checkContext({...base,seconds:120,pending:['search_classics'],kinds:[]}))
+ assert.throws(()=>checkContext({...base,seconds:19,pending:['search_classics'],kinds:[]}),/context/)
+ assert.throws(()=>checkContext({...base,seconds:121,pending:['search_classics'],kinds:[]}),/context/)
+ assert.throws(()=>checkContext({...base,topic:'digits',seconds:41,pending:['find_readings'],kinds:[]}),/context/)
+ assert.throws(()=>checkContext({...base,topic:'frame',seconds:21,pending:['find_scene'],kinds:[]}),/context/)
+ // Valid short tail (2-shot wrist at 12s): allowed when kinds present
+ assert.ok(checkContext({...base,seconds:12,pending:[],kinds:['point','fork']}))
+ assert.ok(checkContext({...base,seconds:8,pending:[],kinds:['point','fork']}))
+ assert.ok(checkContext({...base,seconds:40,pending:[],kinds:['point','fork']}))
+ assert.throws(()=>checkContext({...base,seconds:7,pending:[],kinds:['point','fork']}),/context/)
+ assert.throws(()=>checkContext({...base,seconds:41,pending:[],kinds:['point','fork']}),/context/)
+})
 test('模型只需选择完整节奏，每个候选满足镜头上下限且总秒数准确',()=>{
  for(let n=1;n<=6;n++){
    const kinds=Array.from({length:n},(_,i)=>i===n-1?'fork':'frame')

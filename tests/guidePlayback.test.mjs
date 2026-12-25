@@ -10,9 +10,14 @@ test('真实插问、复合改稿和时长边界',()=>{
  assert.deepEqual(tourIntent('换到左手，从背面看。'),{op:'side',side:'L',view:'rear'})
  assert.equal(tourIntent('这段话出自哪里？').op,'source')
  assert.deepEqual(tourIntent('改成英文，压缩到30秒。'),{op:'edit',lang:'en',seconds:30,whole:false})
+ assert.deepEqual(tourIntent('改成英文，压缩到12秒。'),{op:'edit',lang:'en',seconds:12,whole:false})
+ assert.deepEqual(tourIntent('改成英文，压缩到4秒。'),{op:'edit',lang:'en',seconds:4,whole:false})
+ assert.deepEqual(tourIntent('改成英文，压缩到120秒。'),{op:'edit',lang:'en',seconds:120,whole:false})
  assert.equal(tourIntent('把刚才的内容发给朋友。').op,'share')
  assert.ok(tourIntent('改成英文，压缩到30秒。顺便给我开药').issue)
- assert.ok(tourIntent('改成英文，压缩到3秒。').issue)
+ for(const bad of ['改成英文，压缩到3秒。','改成英文，压缩到121秒。','改成英文，压缩到-8秒。','改成英文，压缩到8.5秒。','改成英文，压缩到1.5分钟。','改成英文，压缩到30秒和60秒。']){
+  assert.equal(tourIntent(bad).issue,'请指定 4 至 120 秒的可用时长。',bad)
+ }
  assert.equal(tourIntent('继续'),undefined)
 })
 test('当前句取证，换侧重编，整课和剩余分开，原稿不变',async()=>{
@@ -31,6 +36,19 @@ test('当前句取证，换侧重编，整课和剩余分开，原稿不变',asy
  const tail=await reviseGuide(left,edit,2)
  assert.deepEqual(tail.rows.map(r=>r.seconds),[15,15])
  assert.equal(tail.quiz.target,tail.rows[1].uid)
+ const shortTail=await reviseGuide(left,{lang:'en',seconds:12},2)
+ assert.equal(shortTail.task.seconds,12)
+ assert.deepEqual(shortTail.rows.map(r=>r.seconds),[6,6])
+ assert.equal(prepareDelivery(shortTail).received.task.seconds,12)
+ const shortPart=await confirmRevision(shortTail,ctx=>{
+  assert.equal(ctx.seconds,12)
+  assert.deepEqual(ctx.kinds,['point','fork'])
+  return {durations:[5,7],focus:'contrast'}
+ })
+ assert.deepEqual(shortPart.rows.map(r=>r.seconds),[5,7])
+ assert.equal(shortPart.mode,'model')
+ await assert.rejects(reviseGuide(left,{lang:'en',seconds:7},2),/无法容纳/)
+ await assert.rejects(reviseGuide(left,{lang:'en',seconds:41},2),/无法容纳/)
  await assert.rejects(reviseGuide(left,edit,3),/无法容纳/)
 })
 import {playbackClock} from '../src/guidePlayback.js'

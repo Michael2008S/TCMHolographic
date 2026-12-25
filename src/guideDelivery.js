@@ -1,4 +1,5 @@
 import {composeScript} from './guideScript.js'
+import {guideDurationBounds,guideRanges} from './guideDecision.js'
 import {shortCode,shortInput} from './shortLesson.js'
 import {searchClassics,queryKnowledge,createStoryboard,findScene,generateNarration,createQuiz} from './guideTools.js'
 import {verifyGuide} from './guideVerify.js'
@@ -36,8 +37,16 @@ export function importGuide(text){
  const shots=seq.scenes.map(({key,citation,seconds},i)=>({key,citation,seconds,step:seq.steps[i]}))
  if(topic==='frame'){
    if(shots.length!==1||shots[0].citation||shots[0].step.kind==='reading')throw Error('只接收单个公开画面')
+   const frameBounds=guideDurationBounds('frame',1)
+   if(task.seconds<frameBounds.min||task.seconds>frameBounds.max)throw Error('时长与镜头不匹配')
  }else{
-   const expected=createStoryboard(task,findScene(task)).slice(-shots.length)
+   // Validate total against shot-count bounds (also blocks >120s and >topic max since
+   // wrist/breath <=6 shots -> 120s and digits =2 shots -> 40s) before resolving the base storyboard.
+   const tailBounds=guideDurationBounds(topic,shots.length)
+   const topicBounds=guideDurationBounds(topic)
+   if(!tailBounds||task.seconds<tailBounds.min||task.seconds>tailBounds.max)throw Error('时长与镜头不匹配')
+   const lookup=task.seconds<topicBounds.min?{...task,seconds:guideRanges[topic].default}:task
+   const expected=createStoryboard(lookup,findScene(lookup)).slice(-shots.length)
    if(shots.length!==expected.length||shots.some(({key,citation},i)=>key!==expected[i].key||citation!==expected[i].citation))throw Error('画面与来源不匹配')
  }
  ensureShotIds(shots)

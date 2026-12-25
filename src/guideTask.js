@@ -1,14 +1,52 @@
 import {guard,notices} from './chatKnowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
-import {lessonTiming} from './lessonDuration.js'
+import {guideRanges,guideDurationBounds} from './guideDecision.js'
 import {localLesson} from './localLesson.js'
 import {creatorChoice} from './creatorClip.js'
 import {digitRows} from './verseDigits.js'
 
 export const themes={wrist:'腕后两线',digits:'两个大指',breath:'膈肌运动',frame:'当前画面'}
-const defaultSeconds=topic=>topic==='frame'?8:topic==='digits'||topic==='breath'?30:60
+const defaultSeconds=topic=>guideRanges[topic]?.default??60
 export function chooseTheme(task,topic){
  return {...task,topic,seconds:task.explicit?task.seconds:defaultSeconds(topic)}
+}
+const zhDigits='零一二三四五六七八九'
+function zhNumber(text){
+ if(/^\d{1,3}$/.test(text))return Number(text)
+ if(text==='两')return 2
+ if(text==='〇')return 0
+ if(text?.length===1&&zhDigits.includes(text))return zhDigits.indexOf(text)
+ const hundred=/^一百(?:零([一二三四五六七八九])|([一二三四五六七八]?)十([一二三四五六七八九])?)?$/.exec(text)
+ if(hundred)return 100+10*(hundred[2]?zhDigits.indexOf(hundred[2]):hundred[1]||!text.includes('十')?0:1)+zhDigits.indexOf(hundred[1]||hundred[3]||'零')
+ const tens=/^([一二三四五六七八九]?)十([一二三四五六七八九]?)$/.exec(text)
+ if(tens)return (tens[1]?zhDigits.indexOf(tens[1]):1)*10+zhDigits.indexOf(tens[2]||'零')
+}
+function zhSeconds(words){
+ if(typeof words!=='string'||words.length>40)return
+ const text=words.normalize('NFKC').replaceAll('鐘','钟').replaceAll('兩','两').replace(/\s+/g,'')
+ if(text==='半分钟')return 30
+ const m=/^([0123零〇一二两三])分(?:钟)?(?:(半)钟?|([零〇一二两三四五六七八九十\d]{1,3})秒钟?)$/.exec(text)
+ let n
+ if(m){
+   const s=m[2]?30:zhNumber(m[3].replace(/^[零〇](?=[一二三四五六七八九]$)/,''))
+   if(!Number.isInteger(s)||s>=60||/^\d{3}$/.test(m[3]))return
+   n=zhNumber(m[1])*60+s
+ }else if(/^[0123零〇一二两三]分钟$/.test(text))n=zhNumber(text[0])*60
+ else if(/秒钟?$/.test(text))n=zhNumber(text.replace(/秒钟?$/,''))
+ if(Number.isInteger(n)&&n>=4&&n<=180)return n
+}
+const zhSpan=/半\s*分钟|[零〇一二两三四五六七八九十百\d]+\s*(?:分钟?\s*(?:半钟?|[零〇一二两三四五六七八九十\d]+\s*秒钟?)|分钟|秒钟?)/g
+const badPrefix=/(?:\d\.|\s\.|^\.|[+\-−–]\s*)$/
+function chineseTiming(input){
+ const spans=[...input.matchAll(zhSpan)]
+ if(!spans.length)return {query:input,total:60,explicit:false}
+ if(spans.length!==1)return
+ const {index,0:duration}=spans[0]
+ const total=zhSeconds(duration)
+ const prefix=input.slice(0,index)
+ if(!total||badPrefix.test(prefix))return
+ const query=prefix.replace(/(?:用|花上?|拿出)\s*$/,'')+input.slice(index+duration.length)
+ return {query,total,explicit:true}
 }
 const enUnits={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19}
 const enTens={twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90}
@@ -29,17 +67,18 @@ const enWord='(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|
 const enSpan=new RegExp(
  `\\b(?:(half\\s+a\\s+minute|half[\\s-]+minute)`+
  `|(?:(\\d{1,4})[\\s-]*|(${enWord})[\\s-]+)(?:minutes?|mins?)(?:(?:[\\s-]+and)?[\\s-]+(?:(\\d{1,4})[\\s-]*(?:seconds?|secs?|s)|(${enWord})[\\s-]+(?:seconds?|secs?)))?`+
- `|(\\d{1,2})m\\s*(\\d{1,2})s`+
+ `|(\\d{1,2})m\\s*(\\d{1,3})s`+
  `|(\\d{1,4})[\\s-]*(?:seconds?|secs?|s)`+
  `|(${enWord})[\\s-]+(?:seconds?|secs?))\\b`,
  'gi'
 )
 function englishTiming(input){
  const spans=[...input.matchAll(enSpan)]
- if(!spans.length)return {total:60,explicit:false}
+ if(!spans.length)return {query:input,total:60,explicit:false}
  if(spans.length!==1)return
  const m=spans[0]
- if(/[.+\-−]\s*$/.test(input.slice(0,m.index)))return
+ const prefix=input.slice(0,m.index)
+ if(badPrefix.test(prefix))return
  let total
  if(m[1])total=30
  else if(m[2]||m[3]){
@@ -55,7 +94,18 @@ function englishTiming(input){
  }else{
    total=enNumber(m[8]||m[9])
  }
- if(Number.isInteger(total)&&total>=20&&total<=180)return {total,explicit:true}
+ if(!Number.isInteger(total)||total<4||total>180)return
+ const query=prefix+input.slice(m.index+m[0].length)
+ return {query,total,explicit:true}
+}
+export function guideTiming(input){
+ if(typeof input!=='string')return
+ const text=input.normalize('NFKC').replaceAll('鐘','钟').replaceAll('兩','两')
+ const zh=chineseTiming(text)
+ if(!zh)return
+ const en=englishTiming(text)
+ if(!en||zh.explicit&&en.explicit)return
+ return zh.explicit?zh:en
 }
 export function guideRequest(raw){
  if(typeof raw!=='string')return false
@@ -71,11 +121,8 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
  const q=simplifiedCommand(raw)
  const blocked=guard(q)
  if(blocked)return {blocked,issue:notices[blocked]}
- const zhTiming=lessonTiming(q)
- if(!zhTiming)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
- const enTiming=englishTiming(q)
- if(!enTiming||zhTiming.explicit&&enTiming.explicit)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
- const timing=zhTiming.explicit?zhTiming:enTiming
+ const timing=guideTiming(q)
+ if(!timing)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
  const topic=/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(q)?'middle':
   /足大指|两个大指|\b(?:big\s+toe.*thumb|thumb.*big\s+toe|hand.*foot.*da\s*zhi|two\s+da\s*zhi)\b/i.test(q)?'digits':
   /当前.*画面|当前帧|\b(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)?'frame':
@@ -109,12 +156,20 @@ export function preflightTask(t){
  if(!t.topic)return {choose:'topic'}
  if(t.topic==='middle')return {textOnly:digitRows(t.lang,6).find(v=>v.id==='lu-text')}
  if(t.topic==='wrist'&&!t.side)return {choose:'side',...(t.dualSide?{reason:'dual'}:{})}
- if(t.topic==='digits'&&t.seconds>40)return {issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30}
- if(t.topic==='frame'){
-   if(t.seconds>20)return {issue:'单个画面最多 20 秒。',suggest:8}
+ const bounds=guideDurationBounds(t.topic)
+ if(!bounds||!Number.isInteger(t.seconds))return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
+ if(t.topic==='digits'){
+   if(t.seconds<bounds.min)return {issue:'文字对读每句至少 4 秒，总长请选择 20 至 40 秒。',suggest:20}
+   if(t.seconds>bounds.max)return {issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30}
+ }else if(t.topic==='frame'){
+   if(t.seconds<bounds.min)return {issue:'单个画面至少 4 秒，最多 20 秒。',suggest:8}
+   if(t.seconds>bounds.max)return {issue:'单个画面最多 20 秒。',suggest:8}
    const choice=t.hash&&creatorChoice(t.hash,t.lang)
    if(!choice)return {missingScene:true,issue:'当前没有可用镜头。请先在图谱中选定部位或定格，再从“问问 AI”打开制作导览。'}
    return {steps:[{...choice.clip,seconds:t.seconds}],notice:choice.notice}
+ }else{
+   if(t.seconds<bounds.min)return {issue:themes[t.topic]+'导览需要 20 至 120 秒，请调整时长。',suggest:20}
+   if(t.seconds>bounds.max)return {issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120}
  }
 }
 export function resolveTask(t){

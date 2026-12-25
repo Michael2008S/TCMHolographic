@@ -2,12 +2,22 @@ import {searchClassics,queryKnowledge,findScene,createStoryboard,generateNarrati
 import {composeScript} from './guideScript.js'
 import {prepareDelivery} from './guideDelivery.js'
 import {preflightTask} from './guideTask.js'
-import {checkContext,checkDecision} from './guideDecision.js'
+import {checkContext,checkDecision,guideDurationBounds} from './guideDecision.js'
 import {verifyGuide} from './guideVerify.js'
 
 export async function runGuide(task,{signal,report=()=>{},previous,decide,revision,write}={}){
- const check=preflightTask(task)
- if(check&&!check.steps)throw Error(check.issue||'请先确认导览主题和腕侧')
+ let check
+ if(revision){
+   if(task.issue)throw Error(task.issue)
+   if(!Array.isArray(revision.rows)||revision.rows.length<1||revision.rows.length>6)
+     throw Error('镜头数不符合 1–6 镜限制')
+   const bounds=guideDurationBounds(task.topic,revision.rows.length)
+   if(!guideDurationBounds(task.topic)||!bounds||!Number.isInteger(task.seconds)||task.seconds<bounds.min||task.seconds>bounds.max)
+     throw Error('剩余镜头无法容纳该时长')
+ }else{
+   check=preflightTask(task)
+   if(check&&!check.steps)throw Error(check.issue||'请先确认导览主题和腕侧')
+ }
  const trace=[]
  function record(tool,state,detail,start){
    const event={seq:trace.length+1,tool,state,detail,ms:Math.round(performance.now()-start)}

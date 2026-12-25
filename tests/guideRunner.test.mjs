@@ -45,3 +45,31 @@ test('单帧只使用当前目录，取消时无后续记录',async()=>{
  await assert.rejects(runGuide(t,{signal:ctrl.signal,report:r=>{log.push(r);ctrl.abort()}}),{name:'AbortError'})
  assert.equal(log.length,1)
 })
+
+import {checkedLocalPlan} from '../src/shotOptions.js'
+test('C2: verifyGuide 强制单镜 4-20 秒且保留 checkedLocalPlan 21-30 秒普通课程能力',async()=>{
+ const base=await runGuide(parseTask('用60秒讲解右腕后两线'))
+ const over=structuredClone(base)
+ over.task.seconds=70
+ over.rows[3].seconds=over.rows[3].step.seconds=25
+ assert.throws(()=>verifyGuide(over),/单镜时长|无效镜头/)
+ const digits=await runGuide(parseTask('用30秒讲解两个大指'))
+ const badRead=structuredClone(digits)
+ badRead.task.seconds=36
+ badRead.rows[0].seconds=badRead.rows[0].step.seconds=21
+ assert.throws(()=>verifyGuide(badRead),/单镜时长/)
+ // Ordinary local lesson plan still accepts 21-30s shots
+ const [ordinary]=checkedLocalPlan(['route:LU:L'],[{index:0,seconds:25}])
+ assert.equal(ordinary.seconds,25)
+ // Revision upfront bounds check happens before any decide call
+ const tail=structuredClone(base)
+ tail.rows=tail.rows.slice(2)
+ tail.rows[0].seconds=tail.rows[0].step.seconds=6
+ tail.rows[1].seconds=tail.rows[1].step.seconds=6
+ tail.task={...tail.task,seconds:12}
+ let calls=0
+ await assert.rejects(runGuide({...tail.task,seconds:7},{revision:tail,decide:()=>{calls++;return {durations:[4,3],focus:'contrast'}}}),/无法容纳/)
+ await assert.rejects(runGuide({...tail.task,seconds:41},{revision:tail,decide:()=>{calls++;return {durations:[20,21],focus:'contrast'}}}),/无法容纳/)
+ await assert.rejects(runGuide(parseTask('121秒讲解右腕后两线'),{decide:()=>{calls++;return {tools:[]}}}),/120/)
+ assert.equal(calls,0)
+})

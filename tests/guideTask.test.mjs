@@ -195,13 +195,17 @@ test('C1b: 繁粤英任务抽取、英语时长边界、受众与目标语言优
  }
  for(const bad of [
   'Make a 300-second English tour of the left wrist Lung channel.',
-  'Make a 10-second English tour of the left wrist Lung channel.',
+  'Make a 3-second English tour of the left wrist Lung channel.',
   'Make a 30-second and 60-second English tour of the left wrist Lung channel.',
   'Make a 1.5 minutes English tour of the left wrist Lung channel.',
   '用60秒制作30-second English tour of the left wrist Lung channel.'
  ]){
   assert.deepEqual(parseTask(bad),{issue:'请指定一个可用时长，例如 30 秒或一分钟。'},bad)
  }
+ const shortWrist=parseTask('Make a 10-second English tour of the left wrist Lung channel.')
+ assert.equal(shortWrist.seconds,10)
+ assert.equal(shortWrist.explicit,true)
+ assert.deepEqual(preflightTask(shortWrist),{issue:'腕后两线导览需要 20 至 120 秒，请调整时长。',suggest:20})
  // Ordinary words such as "ones" must not be misread as durations.
  const ones=parseTask('Make an English tour showing which ones are the two lines on the left wrist.')
  assert.equal(ones.issue,undefined)
@@ -243,4 +247,130 @@ test('C1b: 侧别优先级、双侧不代选与 chooseTheme 字段保留',()=>{
  const invalidSide=parseTask('用60秒讲解肺经腕后两线',{side:'X'})
  assert.equal(invalidSide.side,undefined)
  assert.deepEqual(preflightTask(invalidSide),{choose:'side'})
+})
+
+import {guideTiming} from '../src/guideTask.js'
+import {guideRanges} from '../src/guideDecision.js'
+import {verifyGuide} from '../src/guideVerify.js'
+import {lessonSeconds} from '../src/lessonDuration.js'
+
+test('C2: guideTiming 统一支持中繁英与短长时长，拒绝非法表达式且不改 lessonSeconds',()=>{
+ assert.equal(lessonSeconds('19秒'),undefined)
+ const validCases=[
+  ['4秒',4],['8秒',8],['八秒',8],['15秒',15],['十五秒',15],['19秒',19],
+  ['四秒鐘',4],['八秒鐘',8],['兩分鐘',120],['一百二十秒',120],['１５秒',15],
+  ['半分钟',30],['一分半',90],['两分半',150],['121秒',121],['180秒',180],['二分零秒',120],
+  ['4-second',4],['four seconds',4],['eight seconds',8],['8 seconds',8],['8s',8],
+  ['15s',15],['fifteen seconds',15],['19-second',19],['30-second',30],
+  ['half a minute',30],['1 minute',60],['2 minutes',120],['two minutes',120],
+  ['121 seconds',121],['180s',180],['2m 30s',150]
+ ]
+ for(const [text,expected] of validCases){
+  const r=guideTiming(text)
+  assert.equal(r?.explicit,true,text)
+  assert.equal(r?.total,expected,text)
+ }
+ const invalidCases=[
+  '30秒和60秒','用30秒再用60秒','30s and 60s','30秒 and 30s',
+  '-8秒','-25秒','-10s','1.5分钟','8.5秒','1.5 minutes','12.5 seconds',
+  '1分60秒','2m 60s','0秒','3秒','3 seconds','181秒','300秒','181 seconds'
+ ]
+ for(const text of invalidCases){
+  assert.equal(guideTiming(text),undefined,text)
+ }
+})
+
+test('C2: 四类主题边界值、未选主题保留时长、单帧短时长全链路可用',async()=>{
+ const frameHash='#scene/1/study/cage/L/31/0~hold.inhale'
+ for(const [q,expected] of [
+  ['8秒讲解当前画面',8],
+  ['15秒讲解当前画面',15],
+  ['4秒讲解当前画面',4]
+ ]){
+  const t=parseTask(q,{hash:frameHash})
+  assert.equal(t.topic,'frame',q)
+  assert.equal(t.seconds,expected,q)
+  assert.ok(preflightTask(t).steps,q)
+  const d=await runGuide(t)
+  assert.match(verifyGuide(d),/已匹配/)
+  assert.equal(prepareDelivery(d).received.task.seconds,expected,q)
+ }
+
+ // Unselected topic preserves explicit short & long durations through chooseTheme
+ const shortEn=parseTask('用8秒制作英文导览')
+ assert.equal(shortEn.topic,null)
+ assert.equal(shortEn.seconds,8)
+ assert.equal(shortEn.explicit,true)
+ assert.deepEqual(preflightTask(chooseTheme(shortEn,'digits')),{issue:'文字对读每句至少 4 秒，总长请选择 20 至 40 秒。',suggest:20})
+ assert.deepEqual(preflightTask(chooseTheme(shortEn,'wrist')),{choose:'side'})
+ assert.deepEqual(preflightTask({...chooseTheme(shortEn,'wrist'),side:'L'}),{issue:'腕后两线导览需要 20 至 120 秒，请调整时长。',suggest:20})
+ assert.ok(preflightTask({...chooseTheme(shortEn,'frame'),hash:frameHash}).steps)
+
+ const longEn=parseTask('用150秒制作英文导览')
+ assert.equal(longEn.topic,null)
+ assert.equal(longEn.seconds,150)
+ assert.equal(longEn.explicit,true)
+ assert.deepEqual(preflightTask(chooseTheme(longEn,'digits')),{issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30})
+ assert.deepEqual(preflightTask(chooseTheme(longEn,'frame')),{issue:'单个画面最多 20 秒。',suggest:8})
+ assert.deepEqual(preflightTask(chooseTheme(longEn,'breath')),{issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120})
+ assert.deepEqual(preflightTask({...chooseTheme(longEn,'wrist'),side:'R'}),{issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120})
+
+ // Explicit boundary checks for all 4 topics
+ assert.deepEqual(preflightTask(parseTask('19秒讲解右腕后两线')),{issue:'腕后两线导览需要 20 至 120 秒，请调整时长。',suggest:20})
+ assert.equal(preflightTask(parseTask('20秒讲解右腕后两线')),undefined)
+ assert.equal(preflightTask(parseTask('120秒讲解右腕后两线')),undefined)
+ assert.deepEqual(preflightTask(parseTask('121秒讲解右腕后两线')),{issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120})
+ assert.deepEqual(preflightTask(parseTask('180秒讲解右腕后两线')),{issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120})
+
+ assert.deepEqual(preflightTask(parseTask('19秒讲解呼吸')),{issue:'膈肌运动导览需要 20 至 120 秒，请调整时长。',suggest:20})
+ assert.equal(preflightTask(parseTask('20秒讲解呼吸')),undefined)
+ assert.equal(preflightTask(parseTask('120秒讲解呼吸')),undefined)
+ assert.deepEqual(preflightTask(parseTask('121秒讲解呼吸')),{issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120})
+ assert.deepEqual(preflightTask(parseTask('180秒讲解呼吸')),{issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120})
+
+ assert.deepEqual(preflightTask(parseTask('19秒讲解两个大指')),{issue:'文字对读每句至少 4 秒，总长请选择 20 至 40 秒。',suggest:20})
+ assert.equal(preflightTask(parseTask('20秒讲解两个大指')),undefined)
+ assert.equal(preflightTask(parseTask('40秒讲解两个大指')),undefined)
+ assert.deepEqual(preflightTask(parseTask('41秒讲解两个大指')),{issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30})
+ assert.deepEqual(preflightTask(parseTask('180秒讲解两个大指')),{issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30})
+
+ assert.deepEqual(parseTask('3秒讲解当前画面',{hash:frameHash}),{issue:'请指定一个可用时长，例如 30 秒或一分钟。'})
+ assert.deepEqual(preflightTask({topic:'frame',lang:'zh-CN',hash:frameHash,audience:'visitor',explicit:true,seconds:3}),{issue:'单个画面至少 4 秒，最多 20 秒。',suggest:8})
+ for(const s of [4,8,15,19,20]){
+  assert.ok(preflightTask(parseTask(s+'秒讲解当前画面',{hash:frameHash})).steps,String(s))
+ }
+ assert.deepEqual(preflightTask(parseTask('21秒讲解当前画面',{hash:frameHash})),{issue:'单个画面最多 20 秒。',suggest:8})
+ assert.deepEqual(preflightTask(parseTask('180秒讲解当前画面',{hash:frameHash})),{issue:'单个画面最多 20 秒。',suggest:8})
+
+ // Full sweep: 20..180 x 4 topics (644 inputs) + frame 4..19 (16 inputs)
+ let calls=0
+ const decide=()=>{calls++;return {tools:[]}}
+ const topics=[
+  ['wrist','讲解右腕后两线'],
+  ['breath','讲解呼吸'],
+  ['digits','讲解两个大指'],
+  ['frame','讲解当前画面']
+ ]
+ let validCount=0,invalidCount=0
+ for(const [topic,suffix] of topics){
+  const start=topic==='frame'?4:20
+  const {min,max}=guideRanges[topic]
+  for(let s=start;s<=180;s++){
+   const t=parseTask(s+'秒'+suffix,{hash:frameHash})
+   assert.equal(t.topic,topic)
+   assert.equal(t.seconds,s)
+   if(s>=min&&s<=max){
+    validCount++
+    const d=await runGuide(t)
+    assert.match(verifyGuide(d),/已匹配/)
+    assert.equal(prepareDelivery(d).received.task.seconds,s)
+   }else{
+    invalidCount++
+    assert.ok(preflightTask(t).issue,topic+' '+s)
+    await assert.rejects(runGuide(t,{decide}),topic+' '+s)
+   }
+  }
+ }
+ assert.equal(calls,0)
+ assert.equal(validCount+invalidCount,660)
 })
