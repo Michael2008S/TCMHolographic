@@ -598,13 +598,6 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    ['儿童呼吸','给小学生制作一段通俗的呼吸过程讲解。'],
    [themes.frame,'将当前三维画面制作成一段可以分享的科普内容。']
  ]
- for(const [name,text] of examples)add(modal.querySelector('nav'),'button',name,()=>{
-   job?.abort()
-   pendingTask=null
-   out.replaceChildren()
-   input.value=text
-   input.focus()
- })
  closeBtn.onclick=()=>modal.close()
  const pocket=document.getElementById('pocket')
  const entry=add(pocket.querySelector('.dialogHead'),'button','制作导览',()=>{pocket.close();open()})
@@ -613,16 +606,37 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  pocket.querySelector('.dialogHead').insertBefore(entry,document.getElementById('pocketExpand'))
  // A shared code must never carry consent or a provider callback.
  const sessions=new WeakMap()
- let job,pendingTask
+ let job,pendingTask,renderSeq=0,activeEditCtrl=null
+ function abortInFlight(){
+   renderSeq++
+   job?.abort()
+   activeEditCtrl?.abort()
+   activeEditCtrl=null
+ }
  modal.addEventListener('close',()=>{
    if(!modal.open){
-     job?.abort()
+     abortInFlight()
      modal.lang=normLang(activeLanguage())
    }
  })
+ document.addEventListener('click',e=>{
+   if(e.target.closest?.('#projectStop')){
+     abortInFlight()
+     if(!modal.open)modal.lang=normLang(activeLanguage())
+   }
+ })
+ for(const [name,text] of examples)add(modal.querySelector('nav'),'button',name,()=>{
+   abortInFlight()
+   pendingTask=null
+   out.replaceChildren()
+   input.value=text
+   input.focus()
+ })
  async function render(t){
+   const seq=++renderSeq
    job?.abort()
    const current=job=new AbortController()
+   const isCurrent=()=>seq===renderSeq&&!current.signal.aborted
    pendingTask=t.issue||t.topic==='middle'?null:t
    out.replaceChildren()
    const result=preflightTask(t)||{}
@@ -667,15 +681,15 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const log=add(out,'details','')
    log.dataset.guideTrace='creator'
    const progress=add(log,'summary','制作记录')
-   const stop=add(out,'button','停止制作',()=>{current.abort();stop.remove();headline.textContent='已取消制作'})
+   const stop=add(out,'button','停止制作',()=>{renderSeq++;current.abort();stop.remove();headline.textContent='已取消制作'})
    let accepted=0,retries=0
-   function report({seq,tool,detail,state,ms}){
-     if(current.signal.aborted)return
+   function report({seq:stepSeq,tool,detail,state,ms}){
+     if(!isCurrent())return
      if((tool==='agent_step'||tool==='write_script')&&state==='ok')accepted++
      if(state==='retry')retries++
      const {kind,badge}=classifyTraceEvent({tool,state})
      const toolTitle=toolNames[tool]||tool
-     progress.textContent='制作记录 · '+seq+' 步'
+     progress.textContent='制作记录 · '+stepSeq+' 步'
      const row=add(log,'details','')
      row.dataset.traceKind=kind
      const sum=add(row,'summary','')
@@ -684,7 +698,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      chip.dataset.traceKind=kind
      sum.append(document.createTextNode(' '+toolTitle+' · '+ms+' ms'))
      add(row,'p',tool+' · '+detail)
-     summary.textContent=(state==='ok'?'已完成 · ':'')+toolTitle+' · '+seq+' 步'
+     summary.textContent=(state==='ok'?'已完成 · ':'')+toolTitle+' · '+stepSeq+' 步'
    }
    try{
      const decide=provider?async(context,signal,ms)=>{
@@ -711,7 +725,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        return decide(...args)
      }:null
      const draft=await runGuide(t,{signal:current.signal,report,decide:plan,write})
-     if(!current.signal.aborted){
+     if(isCurrent()&&modal.open){
        const elapsed=((performance.now()-start)/1000).toFixed(1)
        const fallback=draft.trace.find(e=>e.tool==='fallback')
        const count=draft.rows.length+(t.topic==='digits'?' 段对读':' 个镜头')
@@ -724,7 +738,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        present(draft)
      }
    }catch(e){
-     if(!current.signal.aborted){log.open=true;headline.textContent='未完成制作';add(out,'p',e.message)}
+     if(isCurrent()&&modal.open){log.open=true;headline.textContent='未完成制作';add(out,'p',e.message)}
    }finally{stop.remove()}
  }
  function present(draft,opts={}){
@@ -864,6 +878,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
  }
  function receive(text){
+   renderSeq++
    job?.abort()
    pendingTask=null
    out.replaceChildren()
@@ -895,6 +910,8 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  }
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();submit()}
  function open(q=''){
+   renderSeq++
+   job?.abort()
    delete modal.dataset.reading
    applyModalChrome(activeLanguage(),false)
    pause()
@@ -911,6 +928,76 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  document.addEventListener('click',e=>{if(e.target.closest?.('[data-make-guide]'))open()})
  const undo=new WeakMap()
  const $=id=>document.getElementById(id)
+ function safeUrl(u){
+   if(!u||typeof u!=='string')return ''
+   if(u.startsWith('#')||u.startsWith('./')||u.startsWith('/'))return u
+   try{
+     const parsed=new URL(u)
+     return ['http:','https:'].includes(parsed.protocol)?parsed.href:''
+   }catch{return ''}
+ }
+ function activeCueEvidence(row,t){
+   const list=row?.cueEvidence
+   if(!Array.isArray(list)||!list.length)return null
+   let chosen=null
+   for(const entry of list){
+     const at=Array.isArray(entry)?entry[0]:entry?.at
+     const ev=Array.isArray(entry)?entry[1]:entry
+     if(typeof at==='number'?at<=t:true)chosen=ev
+   }
+   return chosen
+ }
+ function renderTurnEvidence(evBox,evData){
+   const article=evBox.querySelector('article')
+   article.replaceChildren()
+   const sum=add(article,'p',evData.summary)
+   sum.className='evidenceSummary'
+   for(const item of evData.items){
+     const card=add(article,'div','')
+     card.className='evidenceItem'
+     card.dataset.evKind=item.kind
+     const head=add(card,'div','')
+     head.className='evidenceHead'
+     const cat=add(head,'span',item.category)
+     cat.className='evidenceCat'
+     if(item.id){
+       const idEl=add(head,'small',item.id)
+       idEl.className='evidenceId'
+     }
+     const rev=add(head,'span',item.reviewStatus)
+     rev.className='evidenceReview'
+     if(item.quote){
+       const bq=add(card,'blockquote',item.quote)
+       bq.lang='zh-Hant'
+     }
+     const meta=[item.title,item.ref,item.edition,item.revision].filter(Boolean).join(' · ')
+     if(meta)add(card,'small',meta)
+     if(item.note)add(card,'p',item.note)
+     const href=safeUrl(item.url)
+     if(href){
+       const link=add(card,'a','核对原文 ↗')
+       link.href=href;link.target='_blank';link.rel='noreferrer'
+     }
+   }
+   if(evData.proofs.length){
+     const proofsBox=add(article,'div','')
+     proofsBox.className='evidenceProofs'
+     for(const proof of evData.proofs){
+       const row=add(proofsBox,'p','')
+       row.className='evidenceProof'
+       const strong=add(row,'strong',proof.type)
+       row.append(document.createTextNode(' · '+proof.label+(proof.license?' · '+proof.license:'')))
+       const href=safeUrl(proof.url)
+       if(href){
+         const link=add(row,'a',' ↗')
+         link.href=href;link.target='_blank';link.rel='noreferrer'
+       }
+       void strong
+     }
+   }
+   evBox.open=false
+   evBox.hidden=false
+ }
  function interrupt(raw,valid,signal,submitTurn){
    const intent=tourIntent(raw)
    if(!intent)return false
@@ -918,9 +1005,10 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const session=sessions.get(draft)
    const started=performance.now()
    const record=(d,tool,detail,state='ok')=>d.trace.push({seq:d.trace.length+1,tool,state,detail,ms:Math.round(performance.now()-started)})
-   const reply=$('turnReply'),choices=$('turnExamples')
+   const reply=$('turnReply'),choices=$('turnExamples'),evBox=$('turnEvidence')
    choices.replaceChildren()
-   $('turnEvidence').hidden=true
+   evBox.hidden=true
+   evBox.open=false
    const say=text=>{reply.textContent=text;reply.scrollTop=0}
    const back=()=>{if(valid())player.pause(false)}
    const action=(label,fn)=>add(choices,'button',label,()=>{if(valid())fn()})
@@ -932,6 +1020,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    function revert(){
      const old=undo.get(draft)
      if(!old)return say('没有上一版可恢复。')
+     if(old.draft.mode!=='model')sessions.delete(old.draft)
      start(old.draft,old.index,old.t,false)
      say('已恢复上一版与暂停位置。')
    }
@@ -942,14 +1031,24 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      }
      action('分享',()=>submitTurn('分享'))
      action('继续',back)
+     const row=draft.rows[index]
+     const cueEv=activeCueEvidence(row,t)
      const c=cueSource(draft,index,t)
-     if(!c){
-       say('当前为编者图示，没有直接引文。'+(draft.rows[index].proof.find(p=>p.type==='现代解剖'||p.type==='模型参照')?.label||''))
+     const evData=formatCueEvidence(c,row,lang,cueEv)
+     renderTurnEvidence(evBox,evData)
+     const primary=evData.items.find(it=>it.kind==='primary'&&it.quote)
+     if(!c&&!primary){
+       say('当前为编者图示，没有直接引文。'+(row.proof.find(p=>p.type==='现代解剖'||p.type==='模型参照')?.label||''))
        return
      }
-     say('「'+c.quote+'」 '+c.ref+' · 整理稿待核。图示为编者参照。')
-     const a=add(reply,'a',' 核对原文 ↗')
-     a.href=c.url;a.target='_blank';a.rel='noreferrer'
+     const quoteText=c?.quote||primary.quote
+     const refText=c?.ref||primary.ref||primary.edition||''
+     const linkHref=safeUrl(c?.url||primary?.url)
+     say('「'+quoteText+'」 '+refText+' · 整理稿待核。图示为编者参照。')
+     if(linkHref){
+       const a=add(reply,'a',' 核对原文 ↗')
+       a.href=linkHref;a.target='_blank';a.rel='noreferrer'
+     }
    }
    async function ready(check){
      const until=performance.now()+5000
@@ -965,24 +1064,63 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(intent.op==='undo')return revert()
      if(intent.op==='share')return review(draft)
      if(intent.op==='edit'){
+       if(draft.mode==='received'){
+         say('当前为收到的只读共享导览，暂不支持原地改稿。请回到“制作导览”新建任务或调整后重新分享。')
+         action('保留原稿',back)
+         return
+       }
+       if(draft.task.topic==='frame'&&!draft.task.hash){
+         say('当前画面导览缺少原始场景定格，无法原地改写。请重新打开“制作导览”选择场景。')
+         action('保留原稿',back)
+         return
+       }
        say('正在核对新稿…')
-       let tail
+       let tail=null,tailError=null
        if(index&&!intent.whole){
-         try{tail=await reviseGuide(draft,intent,index)}catch{tail=null}
+         try{tail=await reviseGuide(draft,intent,index)}catch(e){tail=null;tailError=e}
        }
        const whole=await reviseGuide(draft,intent)
-       if(!valid())return
-       say('原稿 '+draft.task.lang+' '+draft.task.seconds+' 秒 → '+whole.task.lang+' '+whole.task.seconds+' 秒。'+
-         (index&&!tail&&!intent.whole?'剩余镜头无法单独满足要求，可选择整课重排。':'')+'原稿已保留。')
+       if(!valid()||signal?.aborted||player.tour!==draft)return
+       const tailInfo=tailError?describeTailError(tailError):null
+       reply.replaceChildren()
+       const previewBox=add(reply,'div','')
+       previewBox.id='turnEditPreview'
+       const addScope=(label,text)=>{
+         const r=add(previewBox,'div','')
+         r.className='editScopeRow'
+         const l=add(r,'span',label)
+         l.className='editScopeLabel'
+         r.append(document.createTextNode(' '+text))
+       }
+       addScope('原稿',draft.task.lang+' · '+draft.rows.length+' 镜 · '+draft.task.seconds+' 秒')
+       addScope('整课',whole.task.lang+' · '+whole.rows.length+' 镜 · '+whole.task.seconds+' 秒')
+       if(tail)addScope('余段',tail.task.lang+' · '+tail.rows.length+' 镜 · '+tail.task.seconds+' 秒')
+       if(tailInfo){
+         const errEl=add(previewBox,'p','余段暂不可用：'+tailInfo.reason+'（'+tailInfo.hint+'）')
+         errEl.className='editScopeError'
+         errEl.dataset.tailErrorCode=tailInfo.code
+       }
+       add(previewBox,'small','原稿已保留；确认前不会调用外部模型。')
+       reply.scrollTop=0
+       let editCtrl=null,applying=false
        const apply=async preview=>{
+         if(applying||!valid()||player.tour!==draft)return
+         applying=true
+         editCtrl?.abort()
+         const ctrl=editCtrl=activeEditCtrl=new AbortController()
+         const onSignalAbort=()=>ctrl.abort()
+         signal?.addEventListener('abort',onSignalAbort,{once:true})
          choices.replaceChildren()
-         if(session){
-           say('正在用 '+session.provider+' 重排镜头…')
-           action('取消改稿',back)
-         }
+         say(session?'正在用 '+session.provider+' 重排镜头…':'正在应用新方案…')
+         action('取消改稿',()=>{
+           ctrl.abort()
+           applying=false
+           say('已取消改稿，已保留原稿。')
+           back()
+         })
          try{
-           const next=await confirmRevision(preview,session?.decide,signal,session?.decide)
-           if(!valid())return
+           const next=await confirmRevision(preview,session?.decide,ctrl.signal,session?.decide)
+           if(!valid()||ctrl.signal.aborted||player.tour!==draft)return
            if(next.mode==='model')sessions.set(next,session)
            record(next,'revise_plan',next.task.lang+' · '+next.task.seconds+'s')
            start(next,0,0)
@@ -990,11 +1128,30 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
            say('已更新 · '+origin+' · '+next.rows.length+' 镜 · '+next.task.seconds+' 秒')
            const line=add(reply,'div',next.rows[0].cues[0][1])
            line.lang=next.task.lang
-         }catch(e){if(valid())say('已保留原稿。'+e.message)}
+         }catch(e){
+           if(valid()&&!ctrl.signal.aborted&&player.tour===draft)say('已保留原稿。'+e.message)
+         }finally{
+           applying=false
+           signal?.removeEventListener('abort',onSignalAbort)
+           if(activeEditCtrl===ctrl)activeEditCtrl=null
+         }
        }
        const suffix=session?' · '+session.provider:''
        if(tail)action('从本镜起 · '+tail.task.seconds+' 秒'+suffix,()=>apply(tail))
        action('整课 · '+whole.task.seconds+' 秒'+suffix,()=>apply(whole))
+       if(tailInfo?.options?.length){
+         for(const opt of tailInfo.options){
+           if(!opt?.label)continue
+           if(opt.whole)continue
+           action(opt.label,()=>{
+             if(opt.prompt)submitTurn(opt.prompt)
+             else if(opt.seconds){
+               const langText=opt.lang==='en'?'改成英文，':opt.lang==='zh-Hant'?'改成繁体，':opt.lang==='zh-CN'?'改成中文，':''
+               submitTurn(langText+'压缩到'+opt.seconds+'秒')
+             }
+           })
+         }
+       }
        action('保留原稿',back)
        return
      }

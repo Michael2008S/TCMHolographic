@@ -70,6 +70,7 @@
 .traceBadge[data-trace-kind=narrow]{background:#2e2942;color:#d7c6ff;border-color:#7d68b0}
 .traceBadge[data-trace-kind=error]{background:#441e22;color:#ffb3b8;border-color:#b84c57}
 #turnEditPreview{margin:6px 0;padding:8px 10px;border-radius:10px;background:#0d232b;border:1px solid #355a66;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+#turnReply:has(#turnEditPreview){max-height:min(34dvh,14em)}
 #turnEditPreview .editScopeRow{display:flex;flex-wrap:wrap;gap:4px 8px;margin:2px 0;color:#d9f1f5}
 #turnEditPreview .editScopeLabel{font-weight:600;color:#94e5ce;flex:none}
 #turnEditPreview .editScopeError{margin:5px 0 0;padding:5px 8px;border-radius:7px;background:#3a2817;border-left:3px solid #f0b26c;color:#ffe2be}
