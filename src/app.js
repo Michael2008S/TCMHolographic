@@ -57,7 +57,7 @@ import {openGuide} from './help.js'
 import {handTour} from './handTour.js'
 import {network as openNetwork} from './network.js'
 import {anatomyTopics,anatomyButtons,referenceNote,referenceMarkers,linkedTopicAt} from './bodyLinks.js'
-import {playbackClock} from './guidePlayback.js'
+import {createGuideClock} from './guideTiming.js'
 import {setupGuide} from './guideUI.js'
 import {setupTurns} from './interlude.js'
 import {timeFor} from './topicShots.js'
@@ -1696,6 +1696,7 @@ $('projectTitle').onclick=()=>{
   host.children[index].scrollIntoView({block:'nearest'})
 }
 function runPlan(steps,sound=false,paused=false,credit=null,language,index=0,t=0){
+  if(!visual){toast(word('当前设备不支持三维画面，请继续浏览文字导览或离线读本。','3D view is unavailable on this device. Continue in text tour or offline reader.'));return false}
   conversation.remember()
   guide.stop();tutor.stopMic();tutor.close();setPlaying(false)
   savedRoute=null
@@ -1759,7 +1760,7 @@ const guideMaker=setupGuide({
     return {hash:scene?describeShare(scene)?.hash:null,side:wrist?scene.anatomy.closeSide:currentPath()?.id==='LU'?currentPath().side:undefined}
   },
   player:showcase,scene:()=>visual,side:()=>side,ask:()=>turns.begin(),
-  play:(steps,lang,index,paused,draft,t=0,sound=false)=>runPlan(steps,sound,paused,{author:draft.script?'观络 · AI 依据式组稿':'观络 · 编者示意',clock:playbackClock(),complete:guideMaker.complete,notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index,t)
+  play:(steps,lang,index,paused,draft,t=0,sound=false)=>runPlan(steps,sound,paused,{author:draft.script?'观络 · AI 依据式组稿':'观络 · 编者示意',clock:createGuideClock(),complete:guideMaker.complete,notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index,t)
 })
 const pocket=setupPocket({guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({

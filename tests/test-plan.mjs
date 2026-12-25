@@ -17,13 +17,14 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
- [/^(guideTask|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideDelivery|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
+ [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
+ [/^interlude$/,'core/welcome core/sceneContext roadmap/roadmapAI roadmap/creator'],
  [/^sceneContext$/,'core/sceneContext roadmap/roadmapAI'],
  [/^cultureClass$/,'v414/bridgeLesson roadmap/creator'],
  [/^timedStory$/,'v4101/longTour roadmap/creator'],
  [/^deviceCheck$/,'site/deviceCheck'],
  [/^(sourceContext|readingEdition|storyboard|shotEvidence)$/,'core/welcome core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
- [/^(lessonWebm|lessonMovie|lessonReview|lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume)$/,'roadmap/creator'],
+ [/^(lessonWebm|lessonMovie|lessonReview|lessonOrigin|lessonEdition|lessonSources|wristStory|creator|storySheet|extensionPacks|lessonReceiver|lessonResume|shortLesson)$/,'roadmap/creator'],
  [/^lessonPhrases$/,'core/finder core/sceneContext roadmap/creator roadmap/roadmapAI'],
  [/^phaseSequence$/,'v414/motionLesson roadmap/creator'],
  [/^cultureLinks$/,'v411/cultureLinks'],
@@ -124,6 +125,17 @@ export function plan(mode,paths=[]){
      }
      if(path==='tests/compatCatalog.mjs'||path==='tests/receiver-cache.mjs'){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
+       continue
+     }
+     if(path==='tools/agentStep.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
+        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-flash-real)\.mjs$/.test(path)){
+       // Keep paid/public/browser-only guide scripts isolated from suite-groups;
+       // map them to offline core/roadmap checks when changed.
+       keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')
+       continue
+     }
+     if(path==='tools/guide-page.mjs'||path==='tools/guide-release-check.mjs'){
+       keys.push('site/pwa','site/site','site/mobile-site')
        continue
      }
      const file=path.match(/^src\/(\w+)\.(js|css|html)$/)?.[1]
