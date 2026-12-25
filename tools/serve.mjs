@@ -12,6 +12,7 @@ import {localName} from './ollama.mjs'
 import {buildInfo} from './build-info.mjs'
 import {deepseekSettings} from './deepseek-settings.mjs'
 import {attachAgentBridge} from './agent-bridge.mjs'
+import {createMcpHttpHandler} from './mcp-http.mjs'
 import {randomBytes} from 'node:crypto'
 const cloudOnly=process.argv.includes('--deepseek-only')
 const bridgeEnabled=process.argv.includes('--enable-agent-bridge')||process.env.GUANLUO_AGENT_BRIDGE==='1'
@@ -52,6 +53,7 @@ function page(){
 let busy=false
 const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
+  if(bridgeEnabled&&req.url==='/mcp')return mcpHttp.handle(req,res)
   if(bridgeEnabled&&req.url.startsWith('/agent-bridge/'))return agentBridge.handle(req,res)
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
   if(req.url==='/agent/step'||req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
@@ -94,6 +96,7 @@ const server=createServer(async(req,res)=>{
   }else{res.writeHead(404);res.end()}
 })
 const agentBridge=bridgeEnabled?attachAgentBridge(server,address,bridgeToken):null
+const mcpHttp=bridgeEnabled?createMcpHttpHandler({bridge:agentBridge,address,bridgeToken}):null
 if(dictation)attachSpeech(server,address)
 server.requestTimeout=3600000
 server.once('error',error=>{

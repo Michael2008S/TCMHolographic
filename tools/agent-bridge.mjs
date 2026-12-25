@@ -74,6 +74,7 @@ export function attachAgentBridge(server, address, bridgeToken, {
   let controllerExpiresAt = 0
   const pending = new Map()
   const sseClients = new Set()
+  const eventListeners = new Set()
 
   function clearPending(reason) {
     for (const [id, entry] of pending) {
@@ -161,10 +162,14 @@ export function attachAgentBridge(server, address, bridgeToken, {
           return
         }
         if (msg?.type === 'event' && msg.event === 'state_changed') {
-          broadcastSse('state_changed', {
+          const payload = {
             uri: msg.uri || 'guanluo://world/state',
             stateVersion: msg.stateVersion
-          })
+          }
+          broadcastSse('state_changed', payload)
+          for (const fn of eventListeners) {
+            try { fn('state_changed', payload) } catch { /* ignore listener errors */ }
+          }
           return
         }
         if (msg?.type === 'rpc_result' && msg.id && pending.has(msg.id)) {
@@ -204,6 +209,77 @@ export function attachAgentBridge(server, address, bridgeToken, {
       return false
     }
     return true
+  }
+
+  async function callRpc(controllerId, method, params = {}) {
+    if (typeof method !== 'string' || !ALLOWED_METHODS.has(method)) {
+      throw Object.assign(new Error('控制桥严禁远程审批 L2 动作或调用非白名单方法。'), {
+        status: 403,
+        code: 'FORBIDDEN_REMOTE_APPROVAL'
+      })
+    }
+    releaseExpiredLease()
+    if (!controllerId || typeof controllerId !== 'string' || controllerId.length > 96) {
+      throw Object.assign(new Error('缺少有效的 X-Guanluo-Controller-Id 请求头。'), {
+        status: 400,
+        code: 'MISSING_CONTROLLER_ID'
+      })
+    }
+    if (activeControllerId && activeControllerId !== controllerId) {
+      throw Object.assign(new Error(`已有其他控制器（${activeControllerId}）持有租约，拒绝并发抢占。`), {
+        status: 409,
+        code: 'CONTROLLER_LOCKED'
+      })
+    }
+    activeControllerId = controllerId
+    controllerExpiresAt = Date.now() + controllerTtlMs
+
+    if (!isConnected()) {
+      throw Object.assign(new Error('观络浏览器页面尚未连接或未完成鉴权。'), {
+        status: 503,
+        code: 'PAGE_NOT_CONNECTED'
+      })
+    }
+    if (busy) {
+      throw Object.assign(new Error('当前正在执行另一条控制指令，并发深度上限为 1。'), {
+        status: 429,
+        code: 'BUSY'
+      })
+    }
+
+    busy = true
+    const id = randomUUID()
+    try {
+      return await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          pending.delete(id)
+          reject(Object.assign(new Error('等待页面响应超时'), { status: 504, code: 'RPC_TIMEOUT' }))
+        }, rpcTimeoutMs)
+        pending.set(id, { resolve, reject, timer })
+        pageWs.send(JSON.stringify({
+          type: 'rpc',
+          id,
+          method,
+          params: { ...(params && typeof params === 'object' ? params : {}), controllerId }
+        }))
+      })
+    } finally {
+      busy = false
+    }
+  }
+
+  function releaseController(controllerId) {
+    if (activeControllerId && activeControllerId === controllerId) {
+      activeControllerId = null
+      controllerExpiresAt = 0
+      return true
+    }
+    return false
+  }
+
+  function subscribe(listener) {
+    eventListeners.add(listener)
+    return () => eventListeners.delete(listener)
   }
 
   async function handle(req, res) {
@@ -250,82 +326,15 @@ export function attachAgentBridge(server, address, bridgeToken, {
 
       const method = payload?.method
       const params = payload?.params && typeof payload.params === 'object' ? payload.params : {}
-
-      // Hard-block remote L2 approval or non-allowlisted RPC methods.
-      if (typeof method !== 'string' || !ALLOWED_METHODS.has(method)) {
-        sendJson(res, 403, {
-          ok: false,
-          error: {
-            code: 'FORBIDDEN_REMOTE_APPROVAL',
-            message: '控制桥严禁远程审批 L2 动作或调用非白名单方法。'
-          }
-        })
-        return true
-      }
-
-      // Single-controller lease lock (60s TTL).
-      releaseExpiredLease()
       const controllerId = req.headers['x-guanluo-controller-id']
-      if (!controllerId || typeof controllerId !== 'string' || controllerId.length > 96) {
-        sendJson(res, 400, {
-          ok: false,
-          error: { code: 'MISSING_CONTROLLER_ID', message: '缺少有效的 X-Guanluo-Controller-Id 请求头。' }
-        })
-        return true
-      }
-      if (activeControllerId && activeControllerId !== controllerId) {
-        sendJson(res, 409, {
-          ok: false,
-          error: {
-            code: 'CONTROLLER_LOCKED',
-            message: `已有其他控制器（${activeControllerId}）持有租约，拒绝并发抢占。`
-          }
-        })
-        return true
-      }
-      activeControllerId = controllerId
-      controllerExpiresAt = Date.now() + controllerTtlMs
-
-      if (!isConnected()) {
-        sendJson(res, 503, {
-          ok: false,
-          error: { code: 'PAGE_NOT_CONNECTED', message: '观络浏览器页面尚未连接或未完成鉴权。' }
-        })
-        return true
-      }
-
-      if (busy) {
-        sendJson(res, 429, {
-          ok: false,
-          error: { code: 'BUSY', message: '当前正在执行另一条控制指令，并发深度上限为 1。' }
-        })
-        return true
-      }
-
-      busy = true
-      const id = randomUUID()
       try {
-        const result = await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => {
-            pending.delete(id)
-            reject(Object.assign(new Error('等待页面响应超时'), { status: 504, code: 'RPC_TIMEOUT' }))
-          }, rpcTimeoutMs)
-          pending.set(id, { resolve, reject, timer })
-          pageWs.send(JSON.stringify({
-            type: 'rpc',
-            id,
-            method,
-            params: { ...params, controllerId }
-          }))
-        })
+        const result = await callRpc(controllerId, method, params)
         sendJson(res, 200, result)
       } catch (err) {
         sendJson(res, err.status || 500, {
           ok: false,
           error: { code: err.code || 'BRIDGE_ERROR', message: err.message }
         })
-      } finally {
-        busy = false
       }
       return true
     }
@@ -340,10 +349,11 @@ export function attachAgentBridge(server, address, bridgeToken, {
       try { res.end() } catch { /* ignore */ }
     }
     sseClients.clear()
+    eventListeners.clear()
     try { pageWs?.close() } catch { /* ignore */ }
     server.off('upgrade', onUpgrade)
     wss.close()
   }
 
-  return { handle, isConnected, close }
+  return { handle, isConnected, callRpc, releaseController, subscribe, close }
 }
