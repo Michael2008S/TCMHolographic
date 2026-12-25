@@ -106,6 +106,100 @@ test('未授权改稿保持本机，断网留痕，取消后禁止继续重试',
  await assert.rejects(confirmRevision(d,()=>ctrl.abort(),ctrl.signal),{name:'AbortError'})
 })
 
+test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与部分可行改稿确认',()=>{
+ // source
+ for(const q of [
+   '原文在哪里？','原文在哪？','原文在哪裏？','原文係邊？',
+   '出处在哪里？','出處在哪裡？','引用来源？','引文在哪？','看原文',
+   'Where is this from?','Where does this come from','Show the source','Show citation','Source?','Citation?'
+ ]){
+   assert.deepEqual(tourIntent(q),{op:'source'},q)
+ }
+ // side
+ assert.deepEqual(tourIntent('换左手，看手背'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('換左手，看手背'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('换右手看掌心'),{op:'side',side:'R',view:'front'})
+ assert.deepEqual(tourIntent('换右手看正面'),{op:'side',side:'R',view:'front'})
+ assert.deepEqual(tourIntent('换左手看背面'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('换左手看手背'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('换到右手侧面'),{op:'side',side:'R',view:'side'})
+ assert.deepEqual(tourIntent('轉去左手背'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('Switch to the left wrist'),{op:'side',side:'L',view:undefined})
+ assert.deepEqual(tourIntent('Switch to left hand, back view'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('Left wrist from the back'),{op:'side',side:'L',view:'rear'})
+ assert.deepEqual(tourIntent('Right hand front view'),{op:'side',side:'R',view:'front'})
+ assert.deepEqual(tourIntent('Right wrist side view'),{op:'side',side:'R',view:'side'})
+ // focus
+ for(const q of ['Zoom in on the wrist','Zoom in','Closer look at the wrist','拉近一點看手腕','放大手腕這裡','沒看清楚手腕']){
+   assert.deepEqual(tourIntent(q),{op:'focus'},q)
+ }
+ // share
+ for(const q of ['Share this tour','Send to a friend','Show QR code','分享給朋友','生成二維碼']){
+   assert.deepEqual(tourIntent(q),{op:'share'},q)
+ }
+ // undo
+ for(const q of ['撤销','Undo','Go back to previous version','撤銷','復原上一版','還原上一版','恢复上一版']){
+   assert.deepEqual(tourIntent(q),{op:'undo'},q)
+ }
+ // edit remaining vs whole (Chinese + English)
+ assert.deepEqual(tourIntent('剩下的改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:false})
+ assert.deepEqual(tourIntent('剩餘的改成繁體'),{op:'edit',lang:'zh-Hant',seconds:undefined,whole:false})
+ assert.deepEqual(tourIntent('后面的改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:false})
+ assert.deepEqual(tourIntent('余下压缩到20秒'),{op:'edit',lang:undefined,seconds:20,whole:false})
+ assert.deepEqual(tourIntent('整段改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:true})
+ assert.deepEqual(tourIntent('整份改成60秒'),{op:'edit',lang:undefined,seconds:60,whole:true})
+ assert.deepEqual(tourIntent('从头改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:true})
+ assert.deepEqual(tourIntent('全部改成繁体'),{op:'edit',lang:'zh-Hant',seconds:undefined,whole:true})
+ assert.deepEqual(tourIntent('Switch to English and make it 30 seconds.'),{op:'edit',lang:'en',seconds:30,whole:false})
+ assert.deepEqual(tourIntent('Switch to English'),{op:'edit',lang:'en',seconds:undefined,whole:false})
+ assert.deepEqual(tourIntent('Switch the rest to English'),{op:'edit',lang:'en',seconds:undefined,whole:false})
+ assert.deepEqual(tourIntent('Make the whole tour 45 seconds in Traditional Chinese'),{op:'edit',lang:'zh-Hant',seconds:45,whole:true})
+ assert.deepEqual(tourIntent('Change to Simplified Chinese'),{op:'edit',lang:'zh-CN',seconds:undefined,whole:false})
+ assert.deepEqual(tourIntent('Shorten to 20 seconds'),{op:'edit',lang:undefined,seconds:20,whole:false})
+ assert.deepEqual(tourIntent('Compress to 30s'),{op:'edit',lang:undefined,seconds:30,whole:false})
+ // English invalid durations rejected with same error message
+ for(const bad of ['Shorten to 3 seconds','Compress to 121s','Shorten to -8 seconds','Shorten to 8.5 seconds','Switch to English and make it 30 seconds and 60 seconds']){
+   assert.equal(tourIntent(bad).issue,'请指定 4 至 120 秒的可用时长。',bad)
+ }
+ // Partial-feasible compound edits require confirmation & preserve constraints
+ const c1=tourIntent('改成 30 秒英文，先看食指，保留出处。')
+ assert.equal(c1.op,'confirm_edit')
+ assert.deepEqual(c1.edit,{op:'edit',lang:'en',seconds:30,whole:false})
+ assert.deepEqual(c1.unsupported,[{kind:'reorder',text:'先看食指'}])
+ assert.deepEqual(c1.preserved,['sources'])
+ assert.match(c1.issue,/先看食指/)
+ assert.match(c1.issue,/30 秒英文/)
+ assert.match(c1.issue,/保留全部出处/)
+ assert.deepEqual(tourIntent(c1.confirmPrompt),c1.edit)
+
+ const c2=tourIntent('把剩下的改成英文，先看拇指，保留原文')
+ assert.equal(c2.op,'confirm_edit')
+ assert.deepEqual(c2.edit,{op:'edit',lang:'en',seconds:undefined,whole:false})
+ assert.deepEqual(c2.unsupported,[{kind:'reorder',text:'先看拇指'}])
+ assert.deepEqual(c2.preserved,['sources'])
+ assert.deepEqual(tourIntent(c2.confirmPrompt),c2.edit)
+
+ const c3=tourIntent('Switch to 30s English, start with the index finger, keep sources.')
+ assert.equal(c3.op,'confirm_edit')
+ assert.deepEqual(c3.edit,{op:'edit',lang:'en',seconds:30,whole:false})
+ assert.deepEqual(c3.unsupported,[{kind:'reorder',text:'start with the index finger'}])
+ assert.deepEqual(c3.preserved,['sources'])
+ assert.deepEqual(tourIntent(c3.confirmPrompt),c3.edit)
+
+ const c4=tourIntent('改成 30 秒英文，从食指开始')
+ assert.equal(c4.op,'confirm_edit')
+ assert.deepEqual(c4.preserved,[])
+ assert.deepEqual(c4.unsupported,[{kind:'reorder',text:'从食指开始'}])
+ assert.deepEqual(tourIntent(c4.confirmPrompt),c4.edit)
+
+ // Invalid duration inside compound edit must still fail validation
+ assert.equal(tourIntent('改成 3 秒英文，先看食指，保留出处。').issue,'请指定 4 至 120 秒的可用时长。')
+ // Mixed edit + unsupported side stays distinct error
+ assert.equal(tourIntent('改成英文，换左手。').issue,'请分别调整语言、时长和腕侧。')
+ // Non-commands remain undefined
+ for(const q of ['继续','你好','这个模型真好看','I like English.'])assert.equal(tourIntent(q),undefined,q)
+})
+
 test('C1a: 播放中英混合与英语安全插问在 tourIntent 阶段拦截',()=>{
  assert.deepEqual(tourIntent('改成英文，压缩到30秒。I have chest pain.'),{issue:notices.urgent})
  const chest=tourIntent('Switch to English. My chest hurts.')
