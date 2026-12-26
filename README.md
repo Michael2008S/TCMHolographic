@@ -1,6 +1,8 @@
 # 观络 GuanLuo · 观察中医的文化脉络
 
-开源软件 · 本地优先 · 无需账号 · **4.36.0-preview.1**
+开源软件 · 本地优先 · 无需账号 · **4.37.0-preview.1**
+
+- **4.37.0**　[免密试用三维导览](https://michael2008s.github.io/TCMHolographic/atlas.html?agent=1)。选择展项、查看工具实际结果、逐镜核对、改稿和交给手机。普通二维码默认打开 V2 Plus 弹窗版，可切换 V3 快速版。参见[试用与复验指南](./docs/competition-delivery.md)。
 
 - **4.36.0**　按导出画面预演混合课、分章续读与恢复核对。参见[开发与验证记录](./docs/culture-436.md)。
 
