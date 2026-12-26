@@ -31,4 +31,31 @@ export async function buildGuidePage(){
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  await buildGuidePage()
+ if(process.argv.includes("--mobile"))await buildMobileReceiver()
+}
+
+// Local, independent distribution. Never replace the existing public receiver.
+export async function buildMobileReceiver(){
+ const {gzipSync}=await import('node:zlib')
+ const {createHash}=await import('node:crypto')
+ const {build}=await import('esbuild')
+ const out='release/guide-v3/'
+ await mkdir(out,{recursive:true})
+ const source=await readFile('release/guide/local/index.html')
+ const data=gzipSync(source,{level:9})
+ const sha=createHash('sha256').update(data).digest('hex')
+ const file='player-'+sha.slice(0,16)+'.bin'
+ await writeFile(out+file,data)
+ const boot=await build({entryPoints:['src/receiverBoot.js'],bundle:true,write:false,minify:true,
+   charset:'utf8',define:{__RECEIVER__:JSON.stringify({file,bytes:data.length,sha})}})
+ const template=await readFile('src/receiverBoot.html','utf8')
+ const html=template.replace('/*BOOT*/',()=>boot.outputFiles[0].text)
+ if(Buffer.byteLength(html)>20480)throw Error('启动页超过 20 KiB')
+ const {meshes}=JSON.parse(await readFile('release/guide/receipt.json'))
+ const manifest=JSON.parse(await readFile('src/staticAudioManifest.json'))
+ for(const name of [...meshes,...new Set(Object.values(manifest).map(hash=>'tts-'+hash+'.mp3'))]){
+   await copyFile('release/guide/local/'+name,out+name)
+ }
+ await writeFile(out+'index.html',html)
+ console.log('独立接收端',out,Buffer.byteLength(html),data.length)
 }
