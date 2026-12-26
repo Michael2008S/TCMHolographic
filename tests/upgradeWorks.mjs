@@ -267,7 +267,11 @@ async function check(){
   await state('replay',restored)
   assert.deepEqual(result.errors,[])
   assert.deepEqual(result.network,[])
-  assert(result.active.some(x=>x.label==='interrupted'&&x.f===missing&&x.code===500))
+  // The fixture omits a file (ENOENT), not a server-side read failure.
+  const interrupted=result.active.findIndex(x=>x.label==='interrupted'&&x.f===missing&&x.code===404)
+  assert.notEqual(interrupted,-1,'the missing model must return 404')
+  assert(result.active.slice(interrupted+1).some(x=>x.label==='retry'&&x.f===missing&&x.code===200),
+    'the retry must fetch the same model after it becomes available')
   const fetched=result.active.filter(x=>x.f.startsWith('mesh-')&&x.label!=='original')
   assert.deepEqual([...new Set(fetched.filter(x=>x.code===200).map(x=>x.f))].sort(),added)
   result.ok=true
