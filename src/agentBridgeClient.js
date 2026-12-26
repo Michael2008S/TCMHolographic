@@ -11,7 +11,9 @@ export function connectAgentBridge(bus) {
   const token = document.body.dataset.agentBridge
   if (!token || location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return null
 
-  const url = `ws://${location.host}/agent-bridge`
+  const path = document.body.dataset.controlPath
+  if (!/^\/[a-z][a-z0-9-]*$/.test(path || '')) return null
+  const url = `ws://${location.host}${path}`
   let ws = null
   let closed = false
   let backoff = MIN_BACKOFF_MS
