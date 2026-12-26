@@ -148,3 +148,34 @@ test('V3 保真回读 28 例，含旧接收页无法还原的儿童和余段导�
  assert.equal(i,28)
  assert.equal(legacyMatches,16)
 })
+
+test('面向观众的腕部方向随换手、重排、余段、V3 扫码保留，旧稿与普通短课格式不变',async()=>{
+ const base=await runGuide(parseTask('用60秒讲解右腕后两线'))
+ const old=prepareDelivery(base).code
+ for(const view of ['front','rear','side']){
+   const left=await reviseGuide(base,{side:'L',view})
+   const short=await reviseGuide(left,{lang:'en',seconds:30})
+   const tail=await reviseGuide(left,{lang:'zh-Hant',seconds:16},2)
+   for(const draft of [left,short,tail]){
+     const {code,url}=prepareDelivery(draft)
+     assert.ok(code.startsWith('#guide/3/1/wrist/'))
+     assert.equal(url,publicGuide+code)
+     for(const link of [code,url,publicGuide+'index.html'+code]){
+       const restored=importGuide(link)
+       assert.equal(restored.task.wristView,view)
+       assert.equal(restored.task.side,'L')
+       assert.equal(restored.task.lang,draft.task.lang)
+       assert.equal(restored.task.seconds,draft.task.seconds)
+       assert.deepEqual(visible(restored),visible(draft))
+     }
+     for(const invalid of [url.replace('/3/1/','/2/1/'),url.replace('.'+view,''),
+       url.replace('.'+view,'.random'),url.replace('.'+view,'.side.side'),
+       url.replace('wrist','breath'),url.replace('guide-v3/','guide-v2/')]){
+       assert.throws(()=>importGuide(invalid))
+     }
+   }
+ }
+ assert.equal(prepareDelivery(base).code,old)
+ assert.ok(old.startsWith('#guide/2/1/'))
+ assert.throws(()=>prepareDelivery({...base,task:{...base.task,wristView:'unknown'}}))
+})

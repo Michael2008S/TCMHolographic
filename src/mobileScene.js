@@ -31,9 +31,11 @@ export async function mobileScene(canvas,task,rows){
  }
  function focus(box,padding){
    const size=box.getSize(new T.Vector3())
-   width=size.x+padding;height=size.y+padding
+   const view=task.wristView
+   width=(view==='side'?size.z:size.x)+padding;height=size.y+padding
    box.getCenter(orbit.target)
-   camera.position.copy(orbit.target).add(new T.Vector3(0,0,2))
+   const offset=view==='side'?new T.Vector3(2,0,0):new T.Vector3(0,0,view==='rear'?-2:2)
+   camera.position.copy(orbit.target).add(offset)
    camera.zoom=1
    orbit.update()
    resize()

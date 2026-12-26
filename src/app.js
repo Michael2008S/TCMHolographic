@@ -1621,6 +1621,8 @@ const showcase=projector({
        }
        if(step.view)visual.portrait(step.view)
      }
+     const orientation=showcase.tour?.task?.wristView
+     if(orientation)visual.portrait(orientation)
      $('toast').hidden=true
    }finally{directing=false}
  },

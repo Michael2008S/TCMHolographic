@@ -73,6 +73,7 @@ export function inspectGuide(draft){
    TOPICS.includes(task.topic)&&
    LANGS.includes(task.lang)&&
    AUDIENCES.includes(task.audience)&&
+   (task.wristView===undefined||task.topic==='wrist'&&['front','rear','side'].includes(task.wristView))&&
    (task.topic!=='wrist'||task.side==='L'||task.side==='R')
  if(!validTask)add('INVALID_TASK',null,'任务参数无效')
  if(!Number.isInteger(task?.seconds))add('INVALID_DURATION',null,'导览总时长需为整数')

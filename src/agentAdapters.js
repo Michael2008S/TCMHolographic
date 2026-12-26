@@ -618,6 +618,7 @@ export function createAgentAdapters(env) {
           edit = { ...intent.edit, ...edit, whole: intent.edit.whole || args.scope === 'whole' }
         } else if (intent?.op === 'side' && intent.side === edit.side) {
           view = intent.view
+          if (view) edit.view = view
         } else if (intent?.op === 'edit') {
           edit = { ...intent, ...edit }
         } else if (intent?.issue) {

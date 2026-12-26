@@ -11,6 +11,9 @@ import {traditionalText} from './chineseScript.js'
 // Independent of legacy scene links. The last component names the local
 // narration and quiz catalogue. Increment it if any template changes.
 export const guidePrefix='#guide/2/1/'
+// Explicit wrist orientations are tour-wide. Keep the original #guide/2/1/
+// grammar and short-lesson camera vocabulary byte-for-byte compatible.
+const orientedPrefix='#guide/3/1/'
 // The isolated Pages receiver shares the atlas's versioned geometry files.
 // Never derive the public destination from a pasted link or a local host.
 export const publicGuide=new URL('guide-v3/',publicAtlas).href
@@ -24,23 +27,30 @@ function encode({task,rows,quiz,script}){
    key,seconds,...(citation?{citation}:{}),...(axis?{axis}:{}),...(view?{view}:{})
  }))
  const focus=topic==='wrist'&&rows.find(r=>r.uid===quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
- return guidePrefix+[topic,lang,audience,focus,...(script?['s1-'+script]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
+ const prefix=task.wristView?orientedPrefix:guidePrefix
+ return prefix+[topic,lang,audience,task.wristView?focus+'.'+task.wristView:focus,...(script?['s1-'+script]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
 }
 const canonicalLengths={breath:[30,26,22],wrist:[60,90,110],digits:[30]}
 export function importGuide(text){
  const start=performance.now()
  if(typeof text==='string'&&text.length<=780){
-   const base=receivers.find(url=>text.startsWith(url+guidePrefix))
+   const base=receivers.find(url=>text.startsWith(url+guidePrefix)||
+     (url===publicGuide||url===publicGuide+'index.html')&&text.startsWith(url+orientedPrefix))
    if(base)text=text.slice(base.length)
  }
- if(typeof text!=='string'||text.length>780||!text.startsWith(guidePrefix))throw Error('导览编号无效或版本不兼容')
- const [topic,lang,audience,focus,...parts]=text.slice(guidePrefix.length).split('/')
+ const prefix=typeof text==='string'&&text.startsWith(orientedPrefix)?orientedPrefix:guidePrefix
+ if(typeof text!=='string'||text.length>780||!text.startsWith(prefix))throw Error('导览编号无效或版本不兼容')
+ const [topic,lang,audience,choice,...parts]=text.slice(prefix.length).split('/')
+ const [focus,wristView]=String(choice).split('.')
+ if(prefix===orientedPrefix&&(topic!=='wrist'||!['front','rear','side'].includes(wristView)))throw Error('腕部观察方向无效')
+ if(prefix===guidePrefix&&choice!==focus)throw Error('导览版本不支持指定观察方向')
  const script=parts[0]?.startsWith('s1-')?parts.shift().slice(3):null
  const seq=shortInput(shortPrefix+parts.join('/'),lang)?.sequence
  if(!seq||!['wrist','digits','frame','breath'].includes(topic)||!['zh-CN','zh-Hant','en'].includes(lang)||
     !['visitor','child'].includes(audience)||!['overview','contrast'].includes(focus))throw Error('导览编号不匹配')
  const task={topic,lang,audience,seconds:seq.steps.reduce((n,s)=>n+s.seconds,0)}
  if(topic==='wrist')task.side=seq.steps[0].side
+ if(wristView)task.wristView=wristView
  const shots=seq.scenes.map(({key,citation,seconds},i)=>({key,citation,seconds,step:seq.steps[i]}))
  if(topic==='frame'){
    if(shots.length!==1||shots[0].citation||shots[0].step.kind==='reading')throw Error('只接收单个公开画面')
@@ -82,7 +92,7 @@ export function prepareDelivery(draft){
  const code=encode(draft)
  const received=importGuide(code)
  const visible=d=>JSON.stringify([
-   d.task.topic,d.task.lang,d.task.audience,d.task.topic==='wrist'?(d.task.side??null):null,
+   d.task.topic,d.task.lang,d.task.audience,d.task.wristView??null,d.task.topic==='wrist'?(d.task.side??null):null,
    d.rows.map(r=>[r.key,r.seconds,r.step.view??null,r.step.axis??null,r.title,r.warning,r.origin,r.basis??null,r.cues,r.citationData??null,r.proof,r.cueEvidence]),
    d.relations,
    d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null

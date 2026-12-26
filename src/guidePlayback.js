@@ -235,7 +235,8 @@ export async function reviseGuide(draft,edit,from=0){
    ...draft.task,
    lang:edit.lang||draft.task.lang,
    seconds:baseSeconds,
-   ...(draft.task.topic==='wrist'?{side:edit.side||draft.task.side}:{})
+   ...(draft.task.topic==='wrist'?{side:edit.side||draft.task.side}:{}),
+   ...(draft.task.topic==='wrist'&&edit.view?{wristView:edit.view}:{})
  }
  if(edit.side&&!edit.seconds&&!edit.lang&&draft.task.topic==='wrist'){
    const shots=draft.rows.map(r=>{
