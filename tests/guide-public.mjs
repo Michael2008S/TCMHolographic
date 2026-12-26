@@ -8,7 +8,7 @@ import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {preview} from './preview.mjs'
 import {serve} from '../tools/pwa-server.mjs'
-import {publicGuide,importGuide} from '../src/guideDelivery.js'
+import {publicGuide,legacyGuide,importGuide} from '../src/guideDelivery.js'
 import {scanGuide} from './guideQr.mjs'
 
 const fixtureFile=name=>fileURLToPath(new URL('./fixtures/guide-v1/'+name,import.meta.url))
@@ -76,7 +76,7 @@ export async function runGuidePublic(options=resolveGuidePublicOptions()){
  if(expectedPath){
    spec=JSON.parse(await readFile(expectedPath,'utf8'))
    assert.equal(link,spec.url)
-   assert.ok(link.startsWith(publicGuide+'#guide/')&&spec.script)
+   assert.ok(link.startsWith(legacyGuide+'#guide/')&&spec.script)
  }else{
    const imported=importGuide(link)
    assert.ok(link.startsWith(publicGuide+'#guide/')&&imported.script)
@@ -111,7 +111,7 @@ export async function runGuidePublic(options=resolveGuidePublicOptions()){
        assert.ok(await p.locator('#guideMaker').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
        await shot('guide-public-received')
        await tap('#guideExport summary')
-       assert.equal(await scanGuide(p),link)
+       assert.equal(await scanGuide(p,legacyGuide),link)
        await tap('#guideExport summary')
        assert.ok(spec.quiz,'导览缺少互动题')
        await tap('#guideQuiz summary')
@@ -179,7 +179,7 @@ export async function runGuidePublic(options=resolveGuidePublicOptions()){
        assert.ok(await p.locator('#guideMaker').evaluate(d=>d.scrollWidth<=d.clientWidth+1))
        await shot('guide-local-received')
        await tap('#guideExport summary')
-       assert.equal(await scanGuide(p),link)
+       assert.equal(await scanGuide(p),publicGuide+hash)
        await tap('#guideExport summary')
        assert.ok(spec.quiz,'Tour missing quiz')
        await tap('#guideQuiz summary')

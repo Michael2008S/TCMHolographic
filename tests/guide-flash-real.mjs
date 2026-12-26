@@ -75,8 +75,8 @@ try{
      assert.match(await p.textContent('#guideMaker section'),/AI 编排/)
      const ms=Date.now()-start
      await tap('#guideExport summary')
-     if(i===3)assert.equal(await p.locator('#guideQr,[data-guide-copy-url],[data-guide-share]').count(),0)
-     const d=importGuide(i===3?await p.inputValue('#guideExport textarea'):await scanGuide(p))
+     const d=importGuide(await scanGuide(p))
+     if(i===3)assert.equal(d.task.audience,'child')
      const calls=events.length-before
      const row={task:i+1,calls,ms,topic:d.task.topic,lang:d.task.lang,seconds:d.rows.map(r=>r.seconds),repairs:events.slice(before).filter(x=>x.repair&&x.repair!=='none').length}
      assert.match(await p.innerText('#guideRun'),/模型决策 .*制作用时/)

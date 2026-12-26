@@ -124,16 +124,17 @@ function visible(d){
   target:rows.findIndex(r=>r.uid===d.quiz?.target)}
 }
 
-test('旧接收页 28 例只输出保真公网链接，同版编号和离线读本始终保留',async()=>{
- let i=0, allowed=0
+test('V3 保真回读 28 例，含旧接收页无法还原的儿童和余段导览',async()=>{
+ let i=0, legacyMatches=0
  function check(draft){
    const {code,url,received}=prepareDelivery(draft)
    const local=visible(importGuide(code))
    assert.deepEqual(local,visible(draft))
    assert.ok(guideReader(code).includes(received.rows[0].title))
    const matches=createHash('sha256').update(JSON.stringify(local)).digest('hex')===v1Visible[i++]
-   assert.equal(url,matches?publicGuide+code:null,JSON.stringify(draft.task))
-   if(url)allowed++
+   assert.equal(url,publicGuide+code,JSON.stringify(draft.task))
+   assert.deepEqual(visible(importGuide(url)),local)
+   if(matches)legacyMatches++
  }
  for(const lang of ['zh-CN','zh-Hant','en'])for(const audience of ['visitor','child']){
    for(const q of ['右腕后两线','呼吸','手大指与足大指','当前画面']){
@@ -145,5 +146,5 @@ test('旧接收页 28 例只输出保真公网链接，同版编号和离线读�
    check(await reviseGuide(await runGuide(parseTask(q)),{seconds,lang:'en'},from))
  }
  assert.equal(i,28)
- assert.equal(allowed,16)
+ assert.equal(legacyMatches,16)
 })

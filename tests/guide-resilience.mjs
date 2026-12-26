@@ -7,7 +7,7 @@ import {devices} from 'playwright'
 import {chromium} from './chrome.mjs'
 import {preview} from './preview.mjs'
 import {serve} from '../tools/pwa-server.mjs'
-import {publicGuide,guideReader,importGuide} from '../src/guideDelivery.js'
+import {legacyGuide,guideReader,importGuide} from '../src/guideDelivery.js'
 
 const fixtureFile=name=>fileURLToPath(new URL('./fixtures/guide-v1/'+name,import.meta.url))
 const browserOptions={channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']}
@@ -24,7 +24,7 @@ function assertNoExternalOrModelRequests(requests,label){
 const frozenUrl=(await readFile(fixtureFile('flash-guide.url'),'utf8')).trim()
 const spec=JSON.parse(await readFile(fixtureFile('expected.json'),'utf8'))
 assert.equal(frozenUrl,spec.url)
-assert.ok(frozenUrl.startsWith(publicGuide+'#guide/'))
+assert.ok(frozenUrl.startsWith(legacyGuide+'#guide/'))
 importGuide(frozenUrl)
 const hash=new URL(frozenUrl).hash
 const reviewIndex=spec.quiz.reviewShot-1

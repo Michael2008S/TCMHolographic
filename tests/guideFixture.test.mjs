@@ -5,7 +5,7 @@ import {inflateSync} from 'node:zlib'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import jsQR from 'jsqr'
-import {importGuide,prepareDelivery,publicGuide} from '../src/guideDelivery.js'
+import {importGuide,prepareDelivery,publicGuide,legacyGuide} from '../src/guideDelivery.js'
 import {resolveGuidePublicOptions} from './guide-public.mjs'
 
 const fixtureDir=new URL('./fixtures/guide-v1/',import.meta.url)
@@ -128,13 +128,22 @@ test('公开冻结 v1 链接解码后的全部可见事实与 expected.json 逐�
  assert.equal(imported.rows.findIndex(r=>r.uid===imported.quiz.target)+1,expected.quiz.reviewShot)
 
  const delivery=prepareDelivery(imported)
- assert.equal(delivery.url,frozenUrl)
+ assert.equal(publicGuide,'https://michael2008s.github.io/TCMHolographic/guide-v3/')
+ const code=new URL(frozenUrl).hash
+ assert.equal(delivery.url,publicGuide+code)
+ for(const page of ['guide-v1.html','guide-v2/','guide-v3/','guide-v2-plus/','guide-v2/index.html','guide-v3/index.html','guide-v2-plus/index.html']){
+   const url=new URL(page,publicGuide+'../').href
+   assert.equal(prepareDelivery(importGuide(url+code)).url,delivery.url)
+   assert.throws(()=>importGuide(url+'?redirect=1'+code))
+   assert.throws(()=>importGuide(url.replace('github.io','github.io.invalid')+code))
+ }
+ assert.throws(()=>importGuide(publicGuide+'other/'+code))
 })
 
 test('冻结 v1 发布收据锁定历史构建号与 14 个唯一模型块',async()=>{
  const receipt=JSON.parse(await readFile(fixturePath('receipt.json'),'utf8'))
  assert.equal(receipt.build,'3777a081bb')
- assert.equal(receipt.url,publicGuide)
+ assert.equal(receipt.url,legacyGuide)
  assert.ok(Array.isArray(receipt.meshes))
  assert.equal(receipt.meshes.length,14)
  assert.equal(new Set(receipt.meshes).size,14)
@@ -158,7 +167,7 @@ test('importGuide 安全拒绝篡改或非法导览输入',async()=>{
    ['超出词汇组合的讲稿编码',frozenUrl.replace('s1-210210210011','s1-212210210011')],
    ['超长链接 (>780 chars full URL)',frozenUrl+'/'+'x'.repeat(781)],
    ['超长编号 (>780 chars hash)',frozenHash+'/'+'a'.repeat(781-frozenHash.length)],
-   ['伪造外部源站 URL',frozenUrl.replace(publicGuide,'https://evil.example.com/guide-v1.html')]
+   ['伪造外部源站 URL',frozenUrl.replace(legacyGuide,'https://evil.example.com/guide-v1.html')]
  ]
  for(const [label,input] of badInputs){
    assert.throws(()=>importGuide(input),label)

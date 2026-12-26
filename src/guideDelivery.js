@@ -13,7 +13,10 @@ import {traditionalText} from './chineseScript.js'
 export const guidePrefix='#guide/2/1/'
 // The isolated Pages receiver shares the atlas's versioned geometry files.
 // Never derive the public destination from a pasted link or a local host.
-export const publicGuide=new URL('guide-v1.html',publicAtlas).href
+export const publicGuide=new URL('guide-v3/',publicAtlas).href
+export const legacyGuide=new URL('guide-v1.html',publicAtlas).href
+const receivers=[legacyGuide,...['guide-v2/','guide-v3/','guide-v2-plus/'].flatMap(path=>
+ [new URL(path,publicAtlas).href,new URL(path+'index.html',publicAtlas).href])]
 const shortPrefix='#scene/1/short/1/'
 function encode({task,rows,quiz,script}){
  const {topic,lang,audience}=task
@@ -26,7 +29,10 @@ function encode({task,rows,quiz,script}){
 const canonicalLengths={breath:[30,26,22],wrist:[60,90,110],digits:[30]}
 export function importGuide(text){
  const start=performance.now()
- if(typeof text==='string'&&text.startsWith(publicGuide+guidePrefix))text=text.slice(publicGuide.length)
+ if(typeof text==='string'&&text.length<=780){
+   const base=receivers.find(url=>text.startsWith(url+guidePrefix))
+   if(base)text=text.slice(base.length)
+ }
  if(typeof text!=='string'||text.length>780||!text.startsWith(guidePrefix))throw Error('导览编号无效或版本不兼容')
  const [topic,lang,audience,focus,...parts]=text.slice(guidePrefix.length).split('/')
  const script=parts[0]?.startsWith('s1-')?parts.shift().slice(3):null
@@ -71,29 +77,18 @@ export function importGuide(text){
    ms:Math.round(performance.now()-start)})
  return draft
 }
-// The public v1 page (d490860) reconstructs its own catalogue and storyboard
-// from the transmitted total. Local suffixes and the newer child text can differ.
-function compatibleWithPublicV1({task,rows}){
- if(task.topic==='frame')return true
- if(task.audience==='child'||task.seconds<guideRanges[task.topic].min)return false
- try{
-   const expected=createStoryboard(task,findScene(task)).slice(-rows.length)
-   return expected.length===rows.length&&rows.every(({key,citation},i)=>
-     key===expected[i].key&&citation===expected[i].citation)
- }catch{return false}
-}
 export function prepareDelivery(draft){
  verifyGuide(draft)
  const code=encode(draft)
  const received=importGuide(code)
  const visible=d=>JSON.stringify([
    d.task.topic,d.task.lang,d.task.audience,d.task.topic==='wrist'?(d.task.side??null):null,
-   d.rows.map(r=>[r.key,r.seconds,r.title,r.warning,r.origin,r.basis??null,r.cues,r.citationData??null,r.proof,r.cueEvidence]),
+   d.rows.map(r=>[r.key,r.seconds,r.step.view??null,r.step.axis??null,r.title,r.warning,r.origin,r.basis??null,r.cues,r.citationData??null,r.proof,r.cueEvidence]),
    d.relations,
    d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null
  ])
  if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
- const url=(publicGuide+code).length<=780&&compatibleWithPublicV1(received)?publicGuide+code:null
+ const url=(publicGuide+code).length<=780?publicGuide+code:null
  return {code,received,url}
 }
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

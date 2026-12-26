@@ -66,8 +66,9 @@ try {
     await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('breath'))
     await submitIntent(p, '分享二维码')
     await p.click('#agentApprovalHost [data-agent-approve]')
-    await p.waitForSelector('#agentCopyShareCode')
-    assert.equal(await p.locator('#agentCopyShareUrl, .agentShareQr').count(),0)
+    await p.waitForSelector('#agentCopyShareUrl')
+    assert.equal(await p.locator('.agentShareQr').count(),1)
+    assert.match(await p.innerText('.agentShareUrl'),/guide-v3\/#guide\/2\/1\/breath\/zh-CN\/child\//)
     await p.click('.agentDrawerClose')
 
     await submitIntent(p, '60秒繁体左腕导览')
