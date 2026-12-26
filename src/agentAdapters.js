@@ -11,6 +11,7 @@ import { simplifiedCommand } from './chineseScript.js'
 import { sourceEdition } from './readingEdition.js'
 import { tourIntent, reviseGuide, confirmRevision, cueEvidence, cueSource } from './guidePlayback.js'
 import { verifyGuide } from './guideVerify.js'
+import {guideActivity,guideStep} from './guideTrace.js'
 import { prepareDelivery, guideReader, deliveryPreview } from './guideDelivery.js'
 import { formatCueEvidence } from './guideUI.js'
 import { sceneBasis, feedback, review } from './reviewPanel.js'
@@ -571,7 +572,11 @@ export function createAgentAdapters(env) {
       delete task.dualSide
       const requestedMode = args.mode === 'model' ? 'model' : 'local'
       const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider(ctx.session) : null
-      const draft = await runGuide(task, { signal: ctx.signal, ...(decider ? { decide: decider, write: decider } : {}) })
+      const draft = await runGuide(task, {
+        signal: ctx.signal,
+        report: event => ctx.report?.(guideStep(event,activeLanguage())),
+        ...(decider ? { decide: decider, write: decider } : {})
+      })
       ctx.signal?.throwIfAborted()
       const fallbackReason = requestedMode === 'model' && task.topic !== 'middle' && !decider ? 'no_live_provider' : null
       const outcome = draftOutcome(draft)
@@ -876,7 +881,8 @@ export function createAgentAdapters(env) {
     }
   }
 
-  return { readWorld, captureSnapshot, restoreSnapshot, isTweenBusy, preCheckRisk, tools }
+  return { readWorld, captureSnapshot, restoreSnapshot, isTweenBusy, preCheckRisk, tools,
+    readGuideActivity: lang => guideActivity(currentDraft(),lang) }
 }
 
 // Compact in-page human approval host for L2 actions. Only real DOM clicks

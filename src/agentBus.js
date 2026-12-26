@@ -204,6 +204,12 @@ export function createAgentBus(adapters = {}, options = {}) {
         err.agentCode = ERROR_CODES.TOOL_NOT_FOUND
         throw err
       }
+      if (tool === 'guide.plan') {
+        const report = step => {
+          if (step && !ctx.signal?.aborted) emit({ type:'guide_progress', step })
+        }
+        return handler(args, { ...ctx, report })
+      }
       return handler(args, ctx)
     }
   })
@@ -227,6 +233,8 @@ export function createAgentBus(adapters = {}, options = {}) {
     reject: kernel.reject,
     listPendingApprovals: kernel.listPendingApprovals,
     getRecentTrace: kernel.getRecentTrace,
+    // In-page inspector only. Not part of the world or the MCP interface.
+    readGuideActivity: lang => adapters.readGuideActivity?.(lang),
     getPolicy: () => BOUNDARIES_POLICY,
     subscribe,
     markExternalChange,

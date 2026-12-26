@@ -136,3 +136,17 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
 #agentGuideSubtitle[hidden]{display:none}
 #agentEvidenceDrawer:not([hidden])+#agentDock #agentGuideSubtitle{max-height:3.1em}
 @media(max-width:640px){#agentGuideSubtitle{max-height:3.1em}}
+
+#agentTracePill[open]{width:min(346px,calc(100vw - 24px))}
+#agentTraceList{max-height:min(48dvh,460px)}
+#agentGuideSteps{padding:10px 0;color:#d3ede7}
+#agentGuideSteps strong{font-size:12px;line-height:1.65;color:#c7f7e8}
+#agentGuideSteps details{border:0;border-bottom:1px solid #284851;padding:0}
+#agentGuideSteps summary{padding:9px 0;justify-content:space-between}
+#agentGuideSteps summary span:first-child{flex:1;text-align:start}
+#agentGuideSteps small,.agentStepCount{color:#9fd6c9;font-size:11px}
+#agentGuideSteps>small{display:block;margin-top:8px}
+#agentGuideSteps code{color:#92d8c7}
+#agentGuideSteps p{margin:6px 0;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line;font-size:12px}
+#agentGuideSteps details[open]{padding-bottom:8px}
+@media(max-width:640px){#agentTracePill[open]{width:auto;z-index:10015}#agentTraceList{max-height:40dvh}}

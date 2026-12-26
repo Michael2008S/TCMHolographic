@@ -843,6 +843,38 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   let lastUsage
+  let inProgress = []
+  function renderActivity(c) {
+    const current = inProgress.length ? null : bus.readGuideActivity?.(c.lang)
+    const steps = current?.events || inProgress
+    if (!steps.length) return
+    const en = c.lang === 'en', tw = c.lang === 'zh-Hant'
+    const section = el('section', { id:'agentGuideSteps' })
+    const mode = current?.mode === 'model' ? (en?'Model plan':tw?'模型編排':'模型编排') :
+      current?.mode === 'received' ? (en?'Received':'接收') : (en?'Local rules':tw?'本機規則':'本机规则')
+    const title = current ? [c.guideLabels[current.topic] || current.topic, current.language,
+      current.audience === 'child' ? c.workshop[6] : c.workshop[5], current.seconds + 's', mode].join(' · ')
+      : (en?'Working…':tw?'正在執行…':'正在执行…')
+    section.append(el('strong',{},title))
+    const expanded = new Set([...traceList.querySelectorAll('[data-step][open]')].map(node=>node.dataset.step))
+    steps.forEach((step,index) => {
+      const key = index+'-'+step.tool
+      const line = el('details', { 'data-step':key, 'data-state':step.state })
+      line.open = expanded.has(key)
+      const badge = localizeTraceBadge(step,c.lang,classifyTraceEvent)
+      const head = el('summary', {})
+      head.append(el('span',{},(index+1)+'. '+step.name),
+        el('span',{ className:'traceBadge','data-trace-kind':badge.kind },badge.badge),
+        el('small',{},step.ms+' ms'))
+      line.append(head,el('code',{},step.tool),el('p',{},step.detail))
+      if (step.tool==='search_classics' && current) for(const source of current.sources){
+        line.append(el('small',{},[source.id,source.ref,source.revision].filter(Boolean).join(' · ')))
+      }
+      section.append(line)
+    })
+    section.append(el('small',{},c.boundaryPill))
+    return section
+  }
   function renderTrace() {
     const c = curCopy()
     const events = bus.getRecentTrace(12)
@@ -852,7 +884,12 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       el('span', { className: 'traceBadge', 'data-trace-kind': meta.kind }, meta.badge),
       document.createTextNode(latest ? ` ${latest.tool} · ${latest.ms} ms` : ` ${c.traceReady}`)
     )
+    const activity = renderActivity(c)
     traceList.replaceChildren()
+    if (activity) {
+      traceSummary.append(el('span',{className:'agentStepCount'},activity.querySelectorAll('details').length + (c.lang==='en'?' steps':' 步')))
+      traceList.append(activity)
+    }
     if (lastUsage) traceList.append(el('div', {}, c.requestsLabel + ' · ' + lastUsage.planner + ' / ' + lastUsage.guide))
     for (const evt of [...events].reverse()) {
       const m = localizeTraceBadge(evt, c.lang, classifyTraceEvent)
@@ -979,6 +1016,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const version = ++intentVersion
     sendBtn.disabled = true
     guideChoices = null
+    inProgress = []
     setStatus(c.running(trimmed), 'info')
     try {
       const out = await router.handle(trimmed, {
@@ -1063,6 +1101,13 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   bus.subscribe(evt => {
+    if (evt?.type === 'guide_progress') {
+      inProgress.push(evt.step)
+      renderTrace()
+      return
+    }
+    if (evt?.type === 'trace' && evt.event.tool === 'guide.plan') inProgress = []
+    if (evt?.type === 'approval_request') tracePill.open = false
     if (evt?.type === 'approval_completed' && evt.tool === 'delivery.prepare_share' && !evt.result?.ok) {
       setStatus(evt.result?.error?.message || curCopy().actionFail, 'error')
     }

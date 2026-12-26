@@ -63,3 +63,31 @@ test('markExternalChange increments stateVersion and triggers subscribers', () =
   bus.markExternalChange('human_click')
   assert.equal(seen.length, 1)
 })
+
+test('in-page guide steps show actual calls, keep errors and private context out of world state',async()=>{
+ const {guideStep,guideActivity}=await import('../src/guideTrace.js')
+ const {runGuide}=await import('../src/guideRunner.js')
+ const {parseTask}=await import('../src/guideTask.js')
+ let draft
+ const bus=createAgentBus({
+   tools:{async 'guide.plan'(_args,ctx){
+     draft=await runGuide(parseTask('小学生呼吸',{hash:'PRIVATE'}),{report:e=>ctx.report(guideStep(e,'en'))})
+     return {summary:'ready'}
+   }},
+   readGuideActivity:lang=>guideActivity(draft,lang)
+ })
+ const steps=[]
+ bus.subscribe(evt=>{if(evt.type==='guide_progress')steps.push(evt.step)})
+ const r=await bus.executeTool('guide.plan',{prompt:'小学生呼吸',topic:'breath'})
+ assert.equal(r.ok,true)
+ const activity=bus.readGuideActivity('en')
+ assert.deepEqual(steps,activity.events)
+ assert.equal(activity.language,'zh-CN')
+ assert.equal(activity.shots,6)
+ assert.equal(activity.verified,true)
+ assert.ok(steps.some(s=>s.tool==='create_storyboard'))
+ assert.ok(!steps.some(s=>s.tool==='search_classics'))
+ assert.ok(!JSON.stringify(activity).includes('PRIVATE'))
+ assert.ok(!JSON.stringify(bus.getWorldState()).includes('create_storyboard'))
+ assert.equal(guideStep({tool:'write_script',state:'error',detail:'PRIVATE'},'en').detail,'Step failed')
+})
