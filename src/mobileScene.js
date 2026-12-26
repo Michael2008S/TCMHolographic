@@ -69,7 +69,7 @@ export async function mobileScene(canvas,task,rows){
    }}
  }
  const needsBones=rows.some(r=>r.step.hands)
- const [glb,regional]=await Promise.all([getChunk(body),needsBones?getChunk(hand):null])
+ const glb=await getChunk(body)
  const model=await new GLTFLoader().parseAsync(glb.buffer,'')
  const side=task.side
  const point=id=>model.scene.getObjectByName(id+'_'+side).position
@@ -96,12 +96,19 @@ export async function mobileScene(canvas,task,rows){
    return dot
  })
  const cursor=add(new T.SphereGeometry(.006,16,12),0xfff6d8)
- let bones
- if(regional){
-   const geo=geometry(decodeMeshes(regional,hand.records).hands)
-   bones=new T.Mesh(geo,new T.MeshNormalMaterial({transparent:true,opacity:.65,depthTest:false}))
-   bones.renderOrder=2
-   scene.add(bones)
+ let bones,loading
+ function prepareHands(){
+   if(!needsBones||bones)return Promise.resolve()
+   if(loading)return loading
+   loading=getChunk(hand).then(regional=>{
+     const geo=geometry(decodeMeshes(regional,hand.records).hands)
+     bones=new T.Mesh(geo,new T.MeshNormalMaterial({transparent:true,opacity:.65,depthTest:false}))
+     bones.renderOrder=2
+     scene.add(bones)
+     bones.visible=!!shot?.hands
+     draw()
+   }).finally(()=>{loading=null})
+   return loading
  }
  function show(step){
    shot=step
@@ -118,5 +125,6 @@ export async function mobileScene(canvas,task,rows){
    else path.getPointAt(shot.kind==='fork' ? wrist+2*t*(1-wrist) : t,cursor.position)
    draw()
  }
- return {show,tick}
+ return {show,tick,prepareHands,
+   waitingForHands:()=>!!shot?.hands&&!bones}
 }

@@ -63,6 +63,13 @@ try{
      assert.equal(new URL(page.url()).pathname,'/atlas.html')
    }else{
      assert.equal(requests.includes('atlas.html'),false)
+     if(name==='right'){
+       const voice=requests.findIndex(f=>f.startsWith('tts-'))
+       const body=requests.findIndex(f=>f.startsWith('mesh-body'))
+       assert.ok(voice>=0&&voice<body,requests.join(','))
+       assert.ok(!requests.some(f=>/^mesh-(hand|chest|cage|reference)/.test(f)))
+     }
+     if(name==='digits')assert.ok(!requests.some(f=>f.startsWith('mesh-')))
      assert.equal(await page.isVisible('canvas'),name!=='digits')
      assert.equal(await page.locator('html').getAttribute('lang'),lang)
      await page.tap('#guidePlay')
@@ -71,6 +78,10 @@ try{
        assert.ok((await page.innerText('#projectTitle')).includes(row.title))
        assert.equal(await page.textContent('#projectLine'),row.cues[0][1])
        if(row.citationData)assert.ok((await page.textContent('#sources')).includes(row.citationData.quote))
+     }
+     if(name==='right'){
+       await page.waitForSelector('#meshStatus',{state:'hidden'})
+       assert.equal(requests.filter(f=>f.startsWith('mesh-hand')).length,1)
      }
      await page.tap('#guidePlay')
      await page.locator('#quiz').evaluate(el=>el.open=true)

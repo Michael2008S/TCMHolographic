@@ -43,6 +43,10 @@ function start(draft){
   $('#next').disabled=index===rows.length-1
   if(topic==='digits'){$('figure').hidden=true;$('#sources').open=true}
   view?.show(row.step)
+  $('#retryMesh').hidden=true
+  $('#meshStatus').hidden=!view?.waitingForHands?.()
+  $('#meshStatus span').textContent=t('正在加载手骨…','正在載入手骨…','Loading hand model…')
+  if(row.step.hands||rows[index+1]?.step.hands)prepareHands()
  }
  function hush(){
   token++;reading=false
@@ -50,7 +54,7 @@ function start(draft){
  }
  async function narrate(){
   hush()
-  if(!audible||!playing)return
+  if(!audible||!playing||view?.waitingForHands?.())return
   const id=token,text=rows[index].cues[cue][1]
   reading=true
   try{
@@ -63,6 +67,26 @@ function start(draft){
   }catch{
     if(id===token)notice.textContent=t('仅字幕','僅字幕','Captions only')
   }finally{if(id===token)reading=false}
+ }
+ function prepareHands(){
+  if(!view?.prepareHands)return
+  view.prepareHands().then(()=>{
+    if(!view.waitingForHands()&&!$('#meshStatus').hidden){
+      $('#meshStatus').hidden=$('#retryMesh').hidden=true
+      narrate()
+    }
+  }).catch(()=>{
+    if(view.waitingForHands()){
+      $('#meshStatus').hidden=true
+      $('#retryMesh').hidden=false
+    }
+  })
+ }
+ $('#retryMesh').textContent=t('重新加载手骨','重新載入手骨','Retry hand model')
+ $('#retryMesh').onclick=()=>{
+  $('#meshStatus').hidden=false
+  $('#retryMesh').hidden=true
+  prepareHands()
  }
  function jump(n){
   index=n;cue=0;elapsed=0
@@ -78,7 +102,7 @@ function start(draft){
  }
  function tick(now){
   requestAnimationFrame(tick)
-  if(!playing)return
+  if(!playing||view?.waitingForHands?.()){last=now;return}
   const row=rows[index],duration=row.seconds*1000
   elapsed+=Math.max(0,Math.min(now-last,250))
   last=now
@@ -136,10 +160,19 @@ function start(draft){
   review()
   $('#guideDownload').lang=lang
   $('#loading').hidden=false
+  // Start only the first verified clip before the large geometry requests.
+  const first=rows[0].cues[0][1]
+  const lines=lang==='en'?recordedLines(first):splitSpeech(first)
+  player.prefetch(lookupStaticClip(lang,lines[0]))
   if(topic!=='digits')view=await mobileScene($('canvas'),draft.task,rows)
   render()
   $('#loading').hidden=$('#guideDownload').hidden=true
   play.disabled=false
+  // Leave the first paint and the first gesture clear of later anatomy.
+  const connection=navigator.connection
+  if(!connection?.saveData&&!/2g/.test(connection?.effectiveType||'')){
+    setTimeout(prepareHands,1200)
+  }
   requestAnimationFrame(tick)
  }
  init().catch(()=>{
