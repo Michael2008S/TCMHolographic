@@ -570,3 +570,12 @@ test('组合展项不能悄悄丢弃另一项，按问题提供一次确认且�
  assert.equal(parseTask('制作对照膈肌和呼吸过程的导览').topic,'breath')
  assert.equal(classifySystem1('请做肺经与呼吸导览，再开处方').routed,'blocked')
 })
+
+test('英文 Make a / another 创建与 make the rest 改稿分开路由',()=>{
+ const state={guide:{active:true,topic:'wrist',shotIndex:1}}
+ for(const text of ['Make a 45-second tour about breathing.','Please make another English guide on the diaphragm for children.','Make me an English tour of the right wrist branches.']){
+   assert.equal(classifySystem1(text,state).calls?.[0]?.tool,'guide.plan',text)
+ }
+ assert.equal(classifySystem1('Make the rest 30 seconds.',state).calls[0].tool,'guide.revise')
+ assert.equal(classifySystem1('Make a tour about chest pain.',state).routed,'blocked')
+})

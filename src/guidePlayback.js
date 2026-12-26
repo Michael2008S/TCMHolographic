@@ -64,6 +64,8 @@ function parseZhEdit(text){
 }
 function parseEnEdit(text){
  const clean=text.trim()
+ // Making a new tour is distinct from "make the rest shorter".
+ if(/^(?:please\s+)?make\s+(?:me\s+)?(?:a|an|another|new)\s+.*\b(?:tour|guide)\b/i.test(clean))return null
  if(!/^(?:please\s+)?(?:switch|change|make|shorten|compress|translate|turn)\b/i.test(clean))return null
  if(!/\b(?:english|traditional\s+chinese|simplified\s+chinese|chinese|seconds?|secs?|minutes?|mins?|\d+\s*s)\b/i.test(clean))return null
  const timing=guideTiming(clean)
