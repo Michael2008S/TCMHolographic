@@ -19,7 +19,6 @@ import { activeLanguage } from './studyLanguages.js'
 import { agentCopy } from './agentLocale.js'
 import { snapshotLayers } from './viewState.js'
 import { hasByokConfig, runByokGuideStep } from './agentByokClient.js'
-import { availableLiveProvider } from './agentPlannerClient.js'
 import { creatorClip } from './creatorClip.js'
 import { fromStep, validatePack } from './extensionPacks.js'
 import { worksKey, collection, checkedWorks } from './workArchive.js'
@@ -95,21 +94,24 @@ export function createAgentAdapters(env) {
     return cleaned || fallback
   }
 
-  function resolveGuideDecider() {
+  function resolveGuideDecider(session) {
+    if (!session?.current()) return null
     if (typeof guideModelStep === 'function') return guideModelStep
-    const chosen = availableLiveProvider()
+    const chosen = session.provider
     if (!chosen) return null
     if (chosen === 'byok') {
       return (context, signal, ms) => {
-        const timeout = AbortSignal.timeout(ms || 28000)
-        const linked = signal ? AbortSignal.any([signal, timeout]) : timeout
+        if (!session.current()) throw Error('provider unavailable')
+        const timeout = AbortSignal.timeout(Math.max(1, Math.floor(ms ?? 28000)))
+        const linked = AbortSignal.any([session.signal, timeout, signal].filter(Boolean))
         return runByokGuideStep({ context, signal: linked })
       }
     }
     if (local?.() && (chosen === 'deepseek' || chosen === 'ollama') && typeof fetch === 'function') {
       return async (context, signal, ms) => {
-        const timeout = AbortSignal.timeout(ms || 28000)
-        const linked = signal ? AbortSignal.any([signal, timeout]) : timeout
+        if (!session.current()) throw Error('provider unavailable')
+        const timeout = AbortSignal.timeout(Math.max(1, Math.floor(ms ?? 28000)))
+        const linked = AbortSignal.any([session.signal, timeout, signal].filter(Boolean))
         const res = await fetch('/agent/step', {
           method: 'POST',
           signal: linked,
@@ -521,7 +523,7 @@ export function createAgentAdapters(env) {
       }
     },
 
-    async 'guide.plan'(args) {
+    async 'guide.plan'(args, ctx = {}) {
       const parsed = parseTask(args.prompt, {
         lang: args.lang || activeLanguage(),
         side: args.side,
@@ -541,7 +543,7 @@ export function createAgentAdapters(env) {
       }
       delete task.dualSide
       const requestedMode = args.mode === 'model' ? 'model' : 'local'
-      const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider() : null
+      const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider(ctx.session) : null
       const draft = await runGuide(task, decider ? { decide: decider, write: decider } : {})
       const fallbackReason = requestedMode === 'model' && task.topic !== 'middle' && !decider ? 'no_live_provider' : null
       const outcome = draftOutcome(draft)

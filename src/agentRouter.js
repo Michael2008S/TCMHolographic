@@ -415,6 +415,7 @@ export function createAgentRouter({
     const controller = new AbortController()
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
+    const session = planner.openSession?.(provider, linkedSignal)
     const started = now()
     const results = []
     let modelCalls = 0
@@ -439,7 +440,7 @@ export function createAgentRouter({
             maxSteps,
             state: stepState,
             history: results,
-            provider
+            session, provider
           }, linkedSignal)
         } catch (err) {
           if (linkedSignal.aborted) {
@@ -478,7 +479,7 @@ export function createAgentRouter({
           continue
         }
 
-        const res = await bus.executeTool(proposal.tool, proposal.arguments || {}, { source: `${source}:s2` })
+        const res = await bus.executeTool(proposal.tool, proposal.arguments || {}, { source: `${source}:s2`, session })
         results.push(res)
         if (res.ok) {
           memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })

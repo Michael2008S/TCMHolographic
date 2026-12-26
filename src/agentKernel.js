@@ -142,7 +142,7 @@ export function createAgentKernel({
     return null
   }
 
-  async function runValidated(spec, args, { source, callId, effectiveRisk, started, skipApprovalCheck = false, skipUndoPush = false, approvalMeta = null }) {
+  async function runValidated(spec, args, { source, session, callId, effectiveRisk, started, skipApprovalCheck = false, skipUndoPush = false, approvalMeta = null }) {
     // Step 4: Capability & evidence boundary gate
     const state = getState()
     const boundary = checkBoundaries(spec, args, state)
@@ -198,7 +198,7 @@ export function createAgentKernel({
     // Step 7: Atomic execution + optional post-verify with auto-rollback
     let result
     try {
-      result = await execute(spec.name, args, { source, approved: skipApprovalCheck })
+      result = await execute(spec.name, args, { source, session, approved: skipApprovalCheck })
       if (verifyResult) {
         const issue = await verifyResult(spec.name, args, result)
         if (issue) throw new Error(typeof issue === 'string' ? issue : issue.message || '核验未通过')
@@ -305,6 +305,7 @@ export function createAgentKernel({
       callId,
       effectiveRisk,
       started,
+      session: ctx.session,
       skipApprovalCheck: false,
       approvalMeta
     })

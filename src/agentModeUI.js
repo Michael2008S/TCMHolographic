@@ -146,7 +146,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const s2ConsentInput = el('input', { id: 'agentS2Consent', type: 'checkbox' })
   const s2ConsentText = el('span', {}, c0.consentLabel)
   s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
+  const revokePlanner = () => { s2ConsentInput.checked = false; router.cancel() }
+  s2ConsentInput.onchange = () => { if (!s2ConsentInput.checked) router.cancel() }
   const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': c0.providerAria, hidden: '' })
+  s2ProviderSelect.onchange = revokePlanner
   const byokBtn = el('button', {
     id: 'agentByokBtn',
     type: 'button',
@@ -789,6 +792,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       const nextKey = providers.join(',')
       if (existing !== nextKey) {
         const prev = s2ProviderSelect.value
+        if (prev && !providers.includes(prev)) s2ConsentInput.checked = false
         s2ProviderSelect.replaceChildren()
         for (const id of providers) {
           s2ProviderSelect.append(new Option(c.providerLabels[id] || id, id))

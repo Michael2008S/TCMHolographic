@@ -224,3 +224,23 @@ test('System 2 enforces multi-step kernel execution, maxSteps, budgetMs, maxRetr
     assert.equal(res.code, 'CANCELLED')
   }
 })
+
+test('nested guide steps use only the explicitly authorized session, never tool arguments', async () => {
+  const seen = []
+  const bus = createAgentBus({tools: {
+    'guide.plan': async (args, ctx) => {
+      seen.push(ctx.session?.provider ?? null)
+      return {summary:'guide'}
+    }
+  }})
+  const args = {mode:'model',topic:'wrist',side:'R',prompt:'右腕后两线'}
+  const planner = Object.assign(async ({step}) => step
+    ? {done:true,reply:'ok'}
+    : {tool:'guide.plan',arguments:args}, {
+    openSession: (provider, signal) => Object.freeze({provider, signal})
+  })
+  const router = createAgentRouter({bus,planner})
+  await router.handle('请帮我组合完成一个复杂对比演示任务',{provider:'ollama',consent:true})
+  await bus.executeTool('guide.plan',args,{source:'agent_router:s2'})
+  assert.deepEqual(seen,['ollama',null])
+})
