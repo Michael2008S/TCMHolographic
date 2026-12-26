@@ -149,7 +149,8 @@ export function createAgentAdapters(env) {
     let shotIndex = snap.index || 0
     if (requestedUid) {
       const idx = draft.rows.findIndex(r => r.uid === requestedUid)
-      if (idx >= 0) shotIndex = idx
+      if (idx < 0) return null
+      shotIndex = idx
     }
     shotIndex = Math.max(0, Math.min(draft.rows.length - 1, shotIndex))
     const row = draft.rows[shotIndex]

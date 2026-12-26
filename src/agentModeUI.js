@@ -681,8 +681,12 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       drawer.hidden = true
       drawerBody.replaceChildren()
     }
-    for (const res of results || []) {
-      if (!res?.ok) continue
+    // An explicit shot lookup supersedes the research used to build that guide.
+    const list = results || []
+    const changed = list.findLastIndex(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))
+    const cue = list.findLast((r,i) => i > changed && r.ok && r.tool === 'evidence.get_active_cue' && r.data?.active)
+    for (const res of list) {
+      if (!res?.ok || (cue && res !== cue && !res.tool.startsWith('delivery.'))) continue
       if (res.tool === 'delivery.prepare_share' && res.data?.code) {
         renderShareDrawer(res.data)
         return

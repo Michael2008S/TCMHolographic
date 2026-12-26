@@ -345,6 +345,8 @@ test('done requires actual results for requested operations and permits plain ex
   assert.equal(zero.missing.length, 3)
   const partial = await run(input, [{tool:'viewport.set_layers',arguments:{bones:false}}, {tool:'knowledge.search_classics',arguments:{query:'不存在'}}])
   assert.deepEqual(partial.missing, ['检索古籍','查询图谱关系'])
+  const separate=await run('为展馆先检索腕后古籍，再总结。',[{done:true,reply:'已规划，图谱仅作文化科普。'}])
+  assert.deepEqual(separate.missing,['检索古籍'])
   const info = '请简要说明这套系统的用途'
   assert.equal((await run(info,[{done:true,reply:'这是一套文化导览系统。'}])).ok,true)
   assert.equal((await run(info,[{done:true,reply:'已完成分享。'}])).ok,false)
@@ -413,4 +415,15 @@ test('paired meridians require both affiliation edges and the organ relationship
   assert.equal(out.results[0].invalid,'missing_relation')
   assert.equal(out.ok,true)
   assert.deepEqual(executed[0][1].edgeIds,['G29','G30','G31'])
+})
+
+test('a previous shot cannot prove the first shot of a newly requested model guide', async()=>{
+  const {bus}=makeTestBus()
+  const tools=['evidence.get_active_cue','guide.plan']
+  const proxy={...bus,executeTool:async tool=>({ok:true,tool,data:tool==='guide.plan'
+    ?{mode:'local',shareable:true,shots:[{}]}:{active:true,shotIndex:0,evidence:{items:[{}]}}})}
+  const router=createAgentRouter({bus:proxy,planner:async({step})=>step<2
+    ?{tool:tools[step],arguments:{}}:{done:true,reply:'已完成'}})
+  const result=await router.handle('为展馆先查询资料，再用模型编排右腕两线讲解，最后展示第一镜出处。',{consent:true})
+  assert.deepEqual(result.missing,['用模型生成导览','展示第一镜出处'])
 })

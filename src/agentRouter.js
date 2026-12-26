@@ -351,12 +351,21 @@ function incompleteSteps(input, reply, results, state, restoreLayer) {
     state.viewport?.layers?.[restoreLayer] !== true)) missing.push('恢复上次隐藏的图层')
   if (!restoreLayer && /隐藏|关闭|hide|turn off/i.test(operations) && /骨骼|骨架|bones?|skeleton/i.test(operations)
     && (!has('viewport.set_layers', d => d?.bones === false) || state.viewport?.layers?.bones !== false)) missing.push('隐藏骨骼')
-  if (/检索|查找|查询|查阅|搜索|search|look up|query/i.test(operations)) {
-    if (/古籍|原典|原文|classics?|sources?/i.test(operations) && !has('knowledge.search_classics', d => d?.items?.length)) missing.push('检索古籍')
-    if (/图谱|知识关系|graph/i.test(operations) && !has('knowledge.query_graph', d => d?.edges?.length)) missing.push('查询图谱关系')
+  // Don't combine a verb in the request with an unrelated noun in the reply.
+  const searches = operations.split('\n').filter(line => /检索|查找|查询|查阅|搜索|search|look up|query/i.test(line)).join(' ')
+  if (searches) {
+    if (/古籍|原典|原文|classics?|sources?/i.test(searches) && !has('knowledge.search_classics', d => d?.items?.length)) missing.push('检索古籍')
+    if (/图谱|知识关系|graph/i.test(searches) && !has('knowledge.query_graph', d => d?.edges?.length)) missing.push('查询图谱关系')
   }
   if (/(生成|制作|创建|编排|generate|make|create).{0,20}(导览|guide|tour)/i.test(operations)
     && !has('guide.plan', d => d?.shareable && d?.shots?.length)) missing.push('生成可用导览')
+  if (/模型.{0,4}(编排|生成|制作)/.test(operations) &&
+      !has('guide.plan', d => d?.mode === 'model' && d.shareable && d.shots?.length)) missing.push('用模型生成导览')
+  if (/(展示|查看|打开|显示)第[一1]镜的?(出处|依据)/.test(operations)) {
+    const changed = results.findLastIndex(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))
+    const cue = results.slice(changed + 1).findLast(r => r.ok && r.tool === 'evidence.get_active_cue')?.data
+    if (!cue?.active || cue.shotIndex !== 0 || !cue.evidence?.items?.length) missing.push('展示第一镜出处')
+  }
   if (/分享|二维码|发送|share|send|qr code/i.test(operations) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
   if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
   if (results.at(-1)?.ok === false || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
