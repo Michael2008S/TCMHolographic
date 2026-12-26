@@ -11,6 +11,10 @@ test('源码独立更新时，两个下载入口仍与已发布版本的四份�
    return
  }
  const block=downloadSection(record)
+ const giteeRelease='https://gitee.com/michael2008s/tcmholographic/releases/tag/'+record.tag
+ assert.doesNotMatch(downloadSection({...record,giteeRelease:undefined}),/gitee/i)
+ assert.ok(downloadSection({...record,giteeRelease}).includes('('+giteeRelease+')'))
+ for(const value of [giteeRelease+'0','https://example.com/',null])assert.throws(()=>downloadSection({...record,giteeRelease:value}))
  assert.equal((block.match(/\/releases\/download\//g)||[]).length,4)
  for(const change of [{version:'9.9.9-preview.1'},{tag:'latest'},{installers:record.installers.slice(1)}])assert.throws(()=>downloadSection({...record,...change}))
  for(const patch of [{url:'https://example.com'}, {name:'GuanLuo.dmg'}, {sha256:'0'}, {bytes:0}]){

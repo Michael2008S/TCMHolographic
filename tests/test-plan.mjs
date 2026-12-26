@@ -103,7 +103,7 @@ export function plan(mode,paths=[]){
        }
        continue
      }
-     if(path==='tools/portable.py'||path==='docs/guide-trial.html'){
+     if(['tools/portable.py','docs/guide-trial.html','tools/downloads.mjs','docs/published-preview.json'].includes(path)){
        keys.push('core/portable')
        continue
      }

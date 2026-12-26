@@ -19,7 +19,7 @@
 ## 第一次打开
 
 <!-- published-preview -->
-**已发布的待审预览 v4.36.0-preview.1**　构建 `63759b55f1`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v4.36.0-preview.1) · [Gitee 发布说明](https://gitee.com/michael2008s/tcmholographic/releases/tag/v4.36.0-preview.1)
+**已发布的待审预览 v4.36.0-preview.1**　构建 `63759b55f1`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v4.36.0-preview.1)
 
 [Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-source.zip)
 
@@ -81,7 +81,7 @@ npm run desktop:setup
 
 ## 验证与下载
 
-维护者在实际发布后用发布回执更新 `docs/published-preview.json`，将四份附件放在同一目录，执行 `node tools/downloads.mjs 附件目录 --sync`。文件大小和摘要均通过校验后，README 与本页会同步更新。只运行 `node tools/downloads.mjs` 可离线检查两个入口。
+维护者在实际发布后用发布回执更新 `docs/published-preview.json`，将四份附件放在同一目录，执行 `node tools/downloads.mjs 附件目录 --sync`。文件大小和摘要均通过校验后，README 与本页会同步更新。只运行 `node tools/downloads.mjs` 可离线检查两个入口。仅在核实同一标签已在 Gitee 发布后，才在回执中填写 `giteeRelease` 的完整发布链接。
 
 本机有两份桌面测试程序时，可在同一工作目录顺序运行 `node desktop/test-profile.mjs 旧版可执行文件 before` 和 `node desktop/test-profile.mjs 新版可执行文件 after`。命令在 `.work/` 建临时档案，通过 4188 测试端口核对课程、偏好、收藏、三维书签和版本升级。若旧版提供七天观察，还会填入一条虚构的年轮备注、一个关注和一次打卡，在新版读取并核对备份隐私默认值。新版维护菜单用模拟对话框核对诊断与更新开关。请勿用日常用户目录或并发占用同一测试端口。单个版本运行 `roundtrip` 可验证同版重启。
 

@@ -123,7 +123,7 @@
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
 <!-- published-preview -->
-**已发布的待审预览 v4.36.0-preview.1**　构建 `63759b55f1`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v4.36.0-preview.1) · [Gitee 发布说明](https://gitee.com/michael2008s/tcmholographic/releases/tag/v4.36.0-preview.1)
+**已发布的待审预览 v4.36.0-preview.1**　构建 `63759b55f1`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v4.36.0-preview.1)
 
 [Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-source.zip)
 

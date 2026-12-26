@@ -30,10 +30,13 @@ export function archiveSection(manifest){
    '<!-- /published-preview -->'
  ].join('\n')
 }
-export function downloadSection({version,tag,build,commit,preview,installers,scope}){
+export function downloadSection({version,tag,build,commit,preview,installers,scope,giteeRelease}){
  if(scope!==undefined||!Array.isArray(installers))throw Error('需要已发布的附件清单')
  if(!/^\d+\.\d+\.\d+-preview\.\d+$/.test(version)||tag!=='v'+version||preview!==true||
     !/^[a-f0-9]{10}$/.test(build)||!/^[a-f0-9]{40}$/.test(commit)||installers.length!==suffixes.length)throw Error('预览清单不完整')
+ // GitHub and Gitee have independent publication receipts.
+ if(giteeRelease!==undefined&&giteeRelease!=='https://gitee.com/michael2008s/tcmholographic/releases/tag/'+tag)throw Error('镜像发布记录不符')
+ const mirror=giteeRelease?' · [Gitee 发布说明]('+giteeRelease+')':''
  const links=suffixes.map((end,i)=>{
    const name='GuanLuo-'+version+'-'+end,a=installers.find(item=>item.name===name)
    if(a?.url!==remote+'/download/'+tag+'/'+name||!Number.isSafeInteger(a.bytes)||a.bytes<=0||!/^[a-f0-9]{64}$/.test(a.sha256))throw Error('附件或校验值有误 '+name)
@@ -41,7 +44,7 @@ export function downloadSection({version,tag,build,commit,preview,installers,sco
  })
  return [
    '<!-- published-preview -->',
-   '**已发布的待审预览 '+tag+'**　构建 `'+build+'`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256]('+remote+'/tag/'+tag+') · [Gitee 发布说明](https://gitee.com/michael2008s/tcmholographic/releases/tag/'+tag+')',
+   '**已发布的待审预览 '+tag+'**　构建 `'+build+'`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256]('+remote+'/tag/'+tag+')'+mirror,
    '',links.join(' · '),'',
    '下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。',
    '<!-- /published-preview -->'
