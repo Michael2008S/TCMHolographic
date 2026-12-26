@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {runGuide} from '../src/guideRunner.js'
@@ -7,7 +8,7 @@ import {publicAtlas} from '../src/shareLink.js'
 import {reviseGuide} from '../src/guidePlayback.js'
 
 test('四类导览往返，不公开镜号、用户文字、暂停点、模型配置或答案记录',async()=>{
- for(const lang of ['zh-CN','zh-Hant','en'])for(const q of ['用30秒讲解左腕后两线','两个大指','小学生呼吸','当前画面']){
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const q of ['用30秒讲解左腕后两线','两个大指','游客呼吸','当前画面']){
    const d=await runGuide(parseTask(q,{lang,hash:'#scene/1/study/cage/L/31/0~hold.inhale'}))
    d.rows[0].note='PRIVATE'
    d.rows[0].pauseAt=556
@@ -81,4 +82,68 @@ test('C4a: importGuide 规范模板后缀回读与篡改/非后缀/非法时长�
  assert.throws(()=>importGuide(bCode20.replace(',4,-,-,-',',3,-,-,-')))
  assert.throws(()=>importGuide(bCode20.replace(',4,-,-,-',',21,-,-,-')))
  assert.throws(()=>importGuide(prepareDelivery(w90Tail).code.replace('w0','w1')))
+})
+
+// Independent visible-data hashes from the d490860 guide-v1 decoder.
+// A null entry means that decoder refused the code.
+const v1Visible = [
+ '1f8c44d9700592b51f241b84476235d540ed31bb628373cd3a154c3eadfa8bea', // zh-CN visitor wrist
+ 'ebd8286599e8543ec1bef41b101537f0c10e2b525cbe23fc65d326084087c07b', // zh-CN visitor breath
+ '7e3d728cdf9b6c63e69f16719dacd988e70f2a7db8b8261579b70be9fff4674c', // zh-CN visitor digits
+ '388eacb2fc2c59a6176e6e81539b306b0be835306f5cea2cdfa9be8844955026', // zh-CN visitor frame
+ '1f8c44d9700592b51f241b84476235d540ed31bb628373cd3a154c3eadfa8bea', // zh-CN child wrist
+ '5703ce4bd33dd5adb880b00600240c2d228dd220c7dc7efd8eed39907aba8e68', // zh-CN child breath
+ '7e3d728cdf9b6c63e69f16719dacd988e70f2a7db8b8261579b70be9fff4674c', // zh-CN child digits
+ '388eacb2fc2c59a6176e6e81539b306b0be835306f5cea2cdfa9be8844955026', // zh-CN child frame
+ '5a398a35a3e50e1e215f15ad1f03126527890047ef8ff03928438e0237e97ba2', // zh-Hant visitor wrist
+ '7111449df6b9a0b1dfb2eae3f298df26cba7c6f6286e4f9cad4dca7431805efa', // zh-Hant visitor breath
+ '16cf6b236c633c19e688fff133e3cebc884237d7581eb7722fae000a8604f086', // zh-Hant visitor digits
+ '647f61103346e8f00cbafc5dcdd49fd971757df8da6a52ef984e0357f932acdf', // zh-Hant visitor frame
+ '5a398a35a3e50e1e215f15ad1f03126527890047ef8ff03928438e0237e97ba2', // zh-Hant child wrist
+ 'a2ecb5ed4080193f810ca5ed4efa893489bb488b9a03bbebcf5b030b3f34faaa', // zh-Hant child breath
+ '16cf6b236c633c19e688fff133e3cebc884237d7581eb7722fae000a8604f086', // zh-Hant child digits
+ '647f61103346e8f00cbafc5dcdd49fd971757df8da6a52ef984e0357f932acdf', // zh-Hant child frame
+ '0a93051cf7f5a9b89f6d76d1eb0edd90ea77bf87a3e2a592338c605394a45ec9', // en visitor wrist
+ '9eb4d97bec896a4171592985c932ecc98f31ea59706575a99e909c18c61fd095', // en visitor breath
+ '8781f8f25bfb3eac91d507e1e870af6d1eb0a201c16fd506c6e834f2baaf6ee4', // en visitor digits
+ '403bea228ea2170258357ea052dc0ed4ee4c2b39c72517466f1131f50bd9b3dd', // en visitor frame
+ '0a93051cf7f5a9b89f6d76d1eb0edd90ea77bf87a3e2a592338c605394a45ec9', // en child wrist
+ 'a0fad6ac4534e27f0757149f94b934feab333d0d4361b89e52fee966a0a99d4e', // en child breath
+ '8781f8f25bfb3eac91d507e1e870af6d1eb0a201c16fd506c6e834f2baaf6ee4', // en child digits
+ '403bea228ea2170258357ea052dc0ed4ee4c2b39c72517466f1131f50bd9b3dd', // en child frame
+ null, // {'q': '呼吸', 'seconds': 22, 'from': 2}
+ null, // {'q': '呼吸', 'seconds': 20, 'from': 3}
+ null, // {'q': '右腕后两线', 'seconds': 16, 'from': 3}
+ '45c699bdc527ffcdd1c522353b40d53a00839c24d0d61d1225129611d97e9d21', // {'q': '右腕后两线', 'seconds': 30, 'from': 3}
+]
+function visible(d){
+ const rows=d.rows
+ return {keys:rows.map(r=>r.key),seconds:rows.map(r=>r.seconds),titles:rows.map(r=>r.title),
+  cues:rows.map(r=>r.cues),quotes:rows.map(r=>r.citationData?.quote??null),
+  quiz:d.quiz?.prompt,options:d.quiz?.choices,answer:d.quiz?.answer,
+  target:rows.findIndex(r=>r.uid===d.quiz?.target)}
+}
+
+test('旧接收页 28 例只输出保真公网链接，同版编号和离线读本始终保留',async()=>{
+ let i=0, allowed=0
+ function check(draft){
+   const {code,url,received}=prepareDelivery(draft)
+   const local=visible(importGuide(code))
+   assert.deepEqual(local,visible(draft))
+   assert.ok(guideReader(code).includes(received.rows[0].title))
+   const matches=createHash('sha256').update(JSON.stringify(local)).digest('hex')===v1Visible[i++]
+   assert.equal(url,matches?publicGuide+code:null,JSON.stringify(draft.task))
+   if(url)allowed++
+ }
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const audience of ['visitor','child']){
+   for(const q of ['右腕后两线','呼吸','手大指与足大指','当前画面']){
+     const task={...parseTask(q,{hash:'#scene/1/study/cage/L/31/0~hold.inhale'}),lang,audience}
+     check(await runGuide(task))
+   }
+ }
+ for(const [q,seconds,from] of [['呼吸',22,1],['呼吸',20,2],['右腕后两线',16,2],['右腕后两线',30,2]]){
+   check(await reviseGuide(await runGuide(parseTask(q)),{seconds,lang:'en'},from))
+ }
+ assert.equal(i,28)
+ assert.equal(allowed,16)
 })

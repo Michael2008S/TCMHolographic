@@ -730,9 +730,10 @@ export function createAgentAdapters(env) {
       const delivery = prepareDelivery(draft)
       return {
         mutates: false,
-        summary: `已核验并生成 ${args.target} 分享载荷`,
+        summary: delivery.url ? `已核验并生成 ${args.target} 分享载荷` : '已生成同版编号。公网接收页无法保证保真，已停用扫码。',
         data: {
           target: args.target,
+          lang: draft.task.lang,
           verified: true,
           code: delivery.code,
           url: delivery.url,

@@ -572,28 +572,32 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   function renderShareDrawer(data) {
-    if (!data?.url) return
+    if (!data?.code) return
     const c = curCopy()
     drawerTitle.textContent = c.shareHeading
     drawerBody.replaceChildren()
     const card = el('article', { className: 'agentEvidenceItem agentShareCard' })
-    const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
-    try {
-      drawQr(canvas, data.url, 200)
-      card.append(canvas)
-    } catch {
-      card.append(el('small', {}, data.url))
+    if (data.url) {
+      const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
+      try {
+        drawQr(canvas, data.url, 200)
+        card.append(canvas)
+      } catch {
+        card.append(el('small', {}, data.url))
+      }
+      card.append(el('small', {}, c.shareCodeLabel))
+      card.append(el('small', { className: 'agentShareUrl' }, data.url))
+    } else {
+      card.append(el('small', {}, c.shareLocalOnly), el('small', { className: 'agentShareUrl' }, data.code))
     }
-    card.append(el('small', {}, c.shareCodeLabel))
-    card.append(el('small', { className: 'agentShareUrl' }, data.url))
     if (data.offlineHint) card.append(el('small', {}, data.offlineHint))
 
     const actions = el('div', { className: 'agentAuditActions' })
-    const copyBtn = el('button', { id: 'agentCopyShareUrl', type: 'button' }, c.shareCopyLink)
+    const copyBtn = el('button', { id: data.url ? 'agentCopyShareUrl' : 'agentCopyShareCode', type: 'button' }, data.url ? c.shareCopyLink : c.shareCopyCode)
     copyBtn.onclick = async () => {
       const copy = curCopy()
       try {
-        await navigator.clipboard.writeText(data.url)
+        await navigator.clipboard.writeText(data.url || data.code)
         copyBtn.textContent = copy.shareCopied
         setStatus(copy.shareCopied, 'info')
       } catch {
@@ -605,7 +609,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       const copy = curCopy()
       dlOffline.disabled = true
       try {
-        const res = await bus.executeTool('delivery.export_offline_reader', { lang: activeLanguage() }, { source: 'agent_ui' })
+        const res = await bus.executeTool('delivery.export_offline_reader', { lang: data.lang || activeLanguage() }, { source: 'agent_ui' })
         if (res.ok && res.data?.html) {
           triggerDownload(`guanluo-reader-${res.data.lang}-${Date.now()}.html`, res.data.html, 'text/html;charset=utf-8')
           setStatus(copy.shareOfflineDownloaded, 'info')
@@ -668,7 +672,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const c = curCopy()
     for (const res of results || []) {
       if (!res?.ok) continue
-      if (res.tool === 'delivery.prepare_share' && res.data?.url) {
+      if (res.tool === 'delivery.prepare_share' && res.data?.code) {
         renderShareDrawer(res.data)
         return
       }
@@ -924,7 +928,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   bus.subscribe(evt => {
-    if (evt?.type === 'approval_completed' && evt.result?.ok && evt.tool === 'delivery.prepare_share' && evt.result.data?.url) {
+    if (evt?.type === 'approval_completed' && evt.result?.ok && evt.tool === 'delivery.prepare_share' && evt.result.data?.code) {
       setStatus(evt.result.traceEvent?.summary || curCopy().done, 'info')
       renderShareDrawer(evt.result.data)
     }
