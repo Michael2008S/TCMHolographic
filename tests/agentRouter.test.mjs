@@ -429,3 +429,17 @@ test('a previous shot cannot prove the first shot of a newly requested model gui
   const result=await router.handle('为展馆先查询资料，再用模型编排右腕两线讲解，最后展示第一镜出处。',{consent:true})
   assert.deepEqual(result.missing,['用模型生成导览','展示第一镜出处'])
 })
+
+test('a verbal approval reminder cannot replace the requested QR confirmation',async()=>{
+  const {bus,executed}=makeTestBus({guideActive:true})
+  const router=createAgentRouter({bus,planner:async({step,history})=>{
+    if(step===0)return {tool:'world.get_state',arguments:{}}
+    if(step===1)return {done:true,reply:'二维码须人工确认。'}
+    assert.equal(history.at(-1).invalid,'missing_approval_request')
+    return {tool:'delivery.prepare_share',arguments:{target:'qr'}}
+  }})
+  const out=await router.handle('请检查当前导览是否已核验就绪，如果可以，帮我发起二维码分享准备流程，注意遵守人工确认规则。',{consent:true})
+  assert.equal(out.code,ERROR_CODES.APPROVAL_REQUIRED)
+  assert.ok(out.approval?.approvalId)
+  assert.equal(executed.length,0)
+})

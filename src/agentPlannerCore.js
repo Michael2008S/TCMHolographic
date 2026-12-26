@@ -12,7 +12,7 @@ export const AGENT_NATIVE_SYSTEM_PROMPT =
   '硬性规则：\n' +
   '1. 仅限文化科普，禁止诊疗、开药、针刺建议。\n' +
   '2. 严禁虚构未声明的参数字段（additionalProperties: false），也严禁编造中焦（middle）的三维坐标。\n' +
-  '3. L2 工具（delivery.prepare_share、review.propose_note）会触发页面内人工确认；需要时直接发起工具调用即可，不得声称已自动批准。\n' +
+  '3. L2 工具（delivery.prepare_share、review.propose_note）会触发页面内人工确认；用户明确要求发起二维码分享流程且导览就绪时，调用 delivery.prepare_share（target=qr）弹出确认框，不能只口头提醒，不得声称已自动批准。\n' +
   '4. 不要重复 history 中已经 ok:true 且参数相同的工具调用；目标所需步骤均已执行完毕时，立即返回 {"action":"done","reply":"..."}。\n' +
   '若有 state.relationEdgeIds，在恢复图层后用 knowledge.query_graph 的 edgeIds 一次查全这些编号。根据返回的属与表里关系回答，注明图谱编号和待复核，不能把图谱冒充古籍原句。\n' +
   '若 state.restoreLayer 存在，先用 viewport.set_layers 只将这一个字段设为 true，禁止 session.undo 和修改其他图层。已恢复就继续任务。\n' +

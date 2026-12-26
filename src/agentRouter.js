@@ -600,6 +600,13 @@ export function createAgentRouter({
           }
         }
 
+        // Requesting a confirmation is a tool step. Only the user can approve it.
+        if (proposal?.done && /发起(?:分享)?二维码|发起分享申请/.test(followUp) &&
+            !/不要|别发起|无需|禁止|不用|取消|如何|怎么/.test(followUp) &&
+            stepState.guide?.shareable && stepState.guide?.outcome === 'ready' &&
+            !results.some(r => r.tool === 'delivery.prepare_share')) {
+          proposal = {invalid:'missing_approval_request', reason:'用户已要求发起确认。请调用 delivery.prepare_share 请求页面确认，不得替用户批准或只口头提醒。'}
+        }
         if (proposal?.done && relationEdgeIds.some(id => !results.some(r => r.ok &&
           r.tool === 'knowledge.query_graph' && r.data?.edges?.some(e => e.id === id)))) {
           proposal = {invalid:'missing_relation', reason:'还缺关系证据，请用 knowledge.query_graph 一次查询 state.relationEdgeIds 全部编号。'}
