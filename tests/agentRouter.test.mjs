@@ -282,3 +282,18 @@ test('cancel, deadline and a newer local intent suppress stale planner actions a
     assert.equal(result.modelCalls, 1)
   }
 })
+
+test('done requires actual results for requested operations and permits plain explanation', async () => {
+  const input = '准备展馆演示：先隐藏骨骼图层，再检索肺经古籍与知识图谱关系，最后用一句中文总结并提示待复核。'
+  const {bus} = makeTestBus()
+  const done = {done:true, reply:'已隐藏骨骼，完成检索。'}
+  const run = (input, steps) => createAgentRouter({bus, planner:async ({step}) => steps[step] || done}).handle(input, {consent:true})
+  const zero = await run(input, [])
+  assert.equal(zero.code, 'INCOMPLETE_TASK')
+  assert.equal(zero.missing.length, 3)
+  const partial = await run(input, [{tool:'viewport.set_layers',arguments:{bones:false}}, {tool:'knowledge.search_classics',arguments:{query:'不存在'}}])
+  assert.deepEqual(partial.missing, ['检索古籍','查询图谱关系'])
+  const info = '请简要说明这套系统的用途'
+  assert.equal((await run(info,[{done:true,reply:'这是一套文化导览系统。'}])).ok,true)
+  assert.equal((await run(info,[{done:true,reply:'已完成分享。'}])).ok,false)
+})

@@ -7,6 +7,7 @@ import { pointIndex } from './atlasProgress.js'
 import { parseTask } from './guideTask.js'
 import { runGuide } from './guideRunner.js'
 import { evidenceIds, queryKnowledge } from './guideTools.js'
+import { simplifiedCommand } from './chineseScript.js'
 import { sourceEdition } from './readingEdition.js'
 import { tourIntent, reviseGuide, confirmRevision, cueEvidence, cueSource } from './guidePlayback.js'
 import { verifyGuide } from './guideVerify.js'
@@ -456,16 +457,15 @@ export function createAgentAdapters(env) {
     'knowledge.search_classics'(args) {
       const lang = args.lang || activeLanguage()
       const list = sourceEdition(lang)
-      const needle = args.query.trim().toLowerCase()
+      const needle = simplifiedCommand(args.query.trim().toLowerCase())
       let hits = list
       if (args.topic && evidenceIds[args.topic]) {
         const allow = new Set(evidenceIds[args.topic])
         hits = hits.filter(s => allow.has(s.id))
       }
-      const matched = hits.filter(s =>
-        [s.id, s.quote, s.plain, s.ref].some(v => String(v || '').toLowerCase().includes(needle))
+      const results = hits.filter(s =>
+        [s.id, s.quote, s.plain, s.ref].some(v => simplifiedCommand(String(v || '').toLowerCase()).includes(needle))
       )
-      const results = matched.length ? matched : hits.slice(0, 6)
       return {
         mutates: false,
         summary: `检索原典「${args.query}」命中 ${results.length} 条`,
