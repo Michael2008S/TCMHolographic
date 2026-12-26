@@ -29,13 +29,14 @@ meshes=worker.scan(/"(mesh-[a-z]+-[0-9a-f]{16}\.bin)"/).flatten.uniq
 meshes.each{|name|files[name]='application/octet-stream'}
 server.mount_proc('/') do |req,res|
  name=req.path=='/' ? 'index.html' : req.path[1..-1]
- unless req['host']=="127.0.0.1:#{port}" && files.key?(name)
+ audio=name.match?(/\Atts-[0-9a-f]{16}\.mp3\z/) && File.file?(File.join(root,name))
+ unless req['host']=="127.0.0.1:#{port}" && (files.key?(name) || audio)
   res.status=404
   res.body=''
   next
  end
- res['Content-Type']=files[name]
- res['Cache-Control']='no-cache'
+ res['Content-Type']=audio ? 'audio/mpeg' : files[name]
+ res['Cache-Control']=audio ? 'public, max-age=31536000, immutable' : 'no-cache'
  res.body=File.binread(File.join(root,name))
 end
 trap('INT'){server.shutdown}

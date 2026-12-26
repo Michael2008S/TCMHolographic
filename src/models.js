@@ -1,6 +1,7 @@
 import {deepseekPanel} from './deepseekPanel.js'
 import {speechPanel} from './neuralVoice.js'
 import {isGuideReceiverPage,loadByokConfig,saveByokConfig,clearByokConfig,testByokConnection} from './agentByokClient.js'
+import {isBrowserNeuralVoiceEnabled,setBrowserNeuralVoiceEnabled} from './staticSpeech.js'
 const $=id=>document.getElementById(id)
 export const local=()=>location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!!document.body.dataset.models
 export const cloudOnly=()=>local()&&document.body.dataset.ai==='deepseek'
@@ -123,7 +124,10 @@ export function modelPanel(dialog,chat){
      '语义检索 · '+(document.body.dataset.localModel==='apple'?'Mac 本机':document.body.dataset.localModel==='true'?'本机 Ollama':'使用离线关键词')].join('<br>')
    if(!local()){
      const extra=isGuideReceiverPage()?'':'<section id="classicByokPanel" aria-label="自定义 API（BYOK）会话设置"></section>'
-     dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。DeepSeek 密钥仅可在桌面版或本机服务中设置。</p><p>'+features+'</p>'+extra)
+     const voicePref='<p><label><input type="checkbox" id="dialogBrowserNeuralVoice"'+(isBrowserNeuralVoiceEnabled()?' checked':'')+'> 启用浏览器自然神经音色（仅限内置公开导览与原典，默认优先播放预合成静态切片）</label></p>'
+     dialog('本机 AI','<h3>当前使用离线图谱</h3><p>无需下载模型即可探索、提问和播放讲解。请使用观络桌面版或本机服务管理模型。DeepSeek 密钥仅可在桌面版或本机服务中设置。</p><p>'+features+'</p>'+voicePref+extra)
+     const neuralBox=$('dialogBrowserNeuralVoice')
+     if(neuralBox)neuralBox.onchange=()=>setBrowserNeuralVoiceEnabled(neuralBox.checked)
      mountClassicByokPanel($('classicByokPanel'))
      return
    }

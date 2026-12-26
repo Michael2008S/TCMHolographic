@@ -67,7 +67,7 @@ body.agentFirst #agentFirstRoot{display:block}
 #agentByokResult{font-size:12px;line-height:1.4;color:#bfe5dd;min-height:1.2em;overflow-wrap:anywhere}
 #agentByokResult[data-tone=ok]{color:#8df0cc}
 #agentByokResult[data-tone=error]{color:#ffc4c8}
-#agentByokBtn[data-active=true],#agentSpeakBtn[aria-pressed=true]{border-color:#5ac4ad;background:#194342;color:#d6fff2}
+#agentByokBtn[data-active=true],#agentSpeakBtn[aria-pressed=true],#agentNeuralVoiceBtn[aria-pressed=true]{border-color:#5ac4ad;background:#194342;color:#d6fff2}
 .agentShareCard{display:grid;gap:6px;justify-items:start}
 .agentShareQr{display:block;width:min(168px,55vw);height:auto;border-radius:10px;background:#fff;padding:4px}
 .agentShareUrl{word-break:break-all;font-family:ui-monospace,monospace;font-size:10.5px;color:#b8ddd5}

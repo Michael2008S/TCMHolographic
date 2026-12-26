@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "speech:setup": "npm ci --prefix speech --ignore-scripts --no-fund --no-audit && node speech/setup.mjs",
+    "audio:static": "node tools/build-static-audio.mjs",
     "speech": "npm run build && node tools/serve.mjs",
     "test:dictation:languages": "node tests/dictationSamples.mjs",
     "test:speech": "node tests/speech.mjs",

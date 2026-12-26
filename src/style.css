@@ -419,6 +419,9 @@ dialog:has(#practice)::backdrop{background:#071119f5}
 #studio select{background:#0c1c26;color:#d2e8ea;min-width:0;border:1px solid #31515c;border-radius:8px;padding:5px 7px;font:inherit;height:34px;cursor:pointer}
 #studio button,#lecturePage button,#cancelMic,#installSpeech{min-height:32px;color:var(--jade);font-size:13px}
 .audioTools,.programPick,.lectureNav,.programTitle,.lectureLinks{display:flex;gap:8px;align-items:center;font-size:13px}
+.audioTools{flex-wrap:wrap}
+.audioTools .neuralToggle{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#b7c6cc;white-space:nowrap;cursor:pointer}
+.audioTools .neuralToggle input{margin:0;accent-color:#4fb39f}
 .audioTools #autoRead{border:1px solid #365260;border-radius:8px;padding-inline:9px;color:#b7c6cc}
 #autoRead[aria-pressed=true]{background:#193d40;color:var(--jade);border-color:#4c9a88}
 #autoRead:before{content:'';border-radius:100%;width:6px;height:6px;background:currentColor}

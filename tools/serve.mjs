@@ -83,6 +83,13 @@ const server=createServer(async(req,res)=>{
     }catch{res.writeHead(400);res.end()}
     return
   }
+  if(req.method==='GET'&&/^\/tts-[0-9a-f]{16}\.mp3$/.test(req.url)){
+    try{
+      const clip=await readFile(new URL('../speech/static-audio'+req.url,import.meta.url))
+      res.writeHead(200,{'Content-Type':'audio/mpeg','Cache-Control':'public, max-age=31536000, immutable'})
+      return res.end(clip)
+    }catch{res.writeHead(404);return res.end()}
+  }
   if(req.method==='GET'&&['/','/index.html'].includes(req.url)){
     try{await refresh()}catch{
       res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'})

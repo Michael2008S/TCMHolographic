@@ -1,6 +1,7 @@
 // After npm run build -- --web. Only publish the standalone HTML alongside
 // the existing hash-addressed Pages meshes. No install worker or analytics.
-import {readFile,mkdir,writeFile,copyFile} from 'node:fs/promises'
+import {readFile,readdir,mkdir,writeFile,copyFile} from 'node:fs/promises'
+import {constants as fileFlags} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {buildInfo} from './build-info.mjs'
@@ -21,6 +22,8 @@ export async function buildGuidePage(){
  // A local mirror for the same fresh-profile phone test before publication.
  await copyFile('release/guide/'+file,'release/guide/local/index.html')
  for(const mesh of meshes)await copyFile('release/pwa/'+mesh,'release/guide/local/'+mesh)
+ const audioFiles=(await readdir('speech/static-audio').catch(()=>[])).filter(f=>/^tts-[0-9a-f]{16}\.mp3$/.test(f))
+ for(const f of audioFiles)await copyFile('speech/static-audio/'+f,'release/guide/local/'+f,fileFlags.COPYFILE_FICLONE)
  await verifyGuideRelease('release/guide/local',{htmlFile:'index.html'})
  console.log('接收页',file,build,meshes.length,'个模型文件')
  return {file,build,meshes}

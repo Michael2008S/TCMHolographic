@@ -1,4 +1,5 @@
-import {copyFile,readFile,writeFile,mkdir} from 'node:fs/promises'
+import {copyFile,readFile,readdir,writeFile,mkdir} from 'node:fs/promises'
+import {constants as fileFlags} from 'node:fs'
 import {writeWorker} from './web-assets.mjs'
 const dir='release/pwa/'
 await mkdir(dir,{recursive:true})
@@ -17,6 +18,8 @@ const html=(await readFile('.work/web/index.html','utf8'))
  .replace('<button id="models"','<button class="utility" id="installAtlas">安装</button><button id="models"')
  .replace(/<\/body>\s*<\/html>\s*$/,()=>panel+'</body></html>')
 await writeFile(dir+'index.html',html)
+const audioFiles=(await readdir('speech/static-audio').catch(()=>[])).filter(f=>/^tts-[0-9a-f]{16}\.mp3$/.test(f))
+for(const f of audioFiles)await copyFile('speech/static-audio/'+f,dir+f,fileFlags.COPYFILE_FICLONE)
 const files=['index.html','review-progress.json','app.webmanifest',...icons.map(i=>i.src)]
 await writeWorker(dir,files)
-console.log('已生成 '+dir)
+console.log('已生成 '+dir+(audioFiles.length?'（含 '+audioFiles.length+' 条按需语音切片）':''))

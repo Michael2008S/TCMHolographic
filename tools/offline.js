@@ -119,6 +119,33 @@ self.addEventListener('fetch',event=>{
  url.hash=url.search=''
  const mesh=meshFiles.find(name=>asset(name)===url.href)
  if(mesh){event.respondWith(model(mesh).catch(()=>Response.error()));return}
+ if(url.href.startsWith(self.registration.scope)){
+  const rel=url.href.slice(self.registration.scope.length)
+  const audioMatch=/^tts-([0-9a-f]{16})\.mp3$/.exec(rel)
+  if(audioMatch){
+   const expectedSha16=audioMatch[1]
+   event.respondWith((async()=>{
+    const cacheName='guanluo-audio:'+self.registration.scope
+    const matchesAudio=async resp=>{
+     if(!resp?.ok||resp.redirected)return false
+     const digest=await crypto.subtle.digest('SHA-256',await resp.clone().arrayBuffer())
+     return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('').slice(0,16)===expectedSha16
+    }
+    const cache=await caches.open(cacheName)
+    const hit=await cache.match(url.href)
+    if(await matchesAudio(hit))return hit
+    if(hit)await cache.delete(url.href)
+    try{
+     const response=await fetch(event.request)
+     if(await matchesAudio(response))await cache.put(url.href,response.clone()).catch(()=>{})
+     return response
+    }catch{
+     return Response.error()
+    }
+   })())
+   return
+  }
+ }
  const file=url.href===self.registration.scope?'index.html':files.find(name=>asset(name)===url.href)
  if(file)event.respondWith((async()=>{
   const cache=await caches.open(current)

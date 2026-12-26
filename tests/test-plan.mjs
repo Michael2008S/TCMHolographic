@@ -17,7 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
- [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
+ [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^(dialogue|models|planCard|guideCard)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^interlude$/,'core/welcome core/sceneContext roadmap/roadmapAI roadmap/creator'],
@@ -70,8 +70,12 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
-     if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|site|web-assets)\.mjs|vercel\.json|src\/install\.html)$/.test(path)){
+     if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
+       continue
+     }
+     if(path==='src/staticAudioManifest.json'||/^speech\/static-audio\/tts-[0-9a-f]{16}\.mp3$/.test(path)||path==='tools/build-static-audio.mjs'){
+       keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI','site/pwa')
        continue
      }
      if(/^tests\/(resources|preview-lanes|preview-suite|browser-pool|metrics|artifacts|shards|verify-shards|run-log|preview)\.mjs$/.test(path)){
@@ -130,7 +134,7 @@ export function plan(mode,paths=[]){
        continue
      }
      if(/^proxy\//.test(path)||path==='tools/chat.mjs'||path==='tools/agentStep.mjs'||path==='tools/planner.mjs'||path==='tools/ollama.mjs'||path==='tools/agent-bridge.mjs'||path==='tools/mcp-server.mjs'||path==='tools/mcp-http.mjs'||path==='tools/mcp-config.mjs'||path==='tools/mcp-demo.mjs'||path==='tools/serve.mjs'||path==='tools/dictation.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
-        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e|agent-first-ui|agent-system2-real|agent-system2-compare|agent-mcp-http-e2e|agent-byok-static-e2e)\.mjs$/.test(path)){
+        /^tests\/(guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e|agent-first-ui|agent-system2-real|agent-system2-compare|agent-mcp-http-e2e|agent-byok-static-e2e|static-voice-e2e)\.mjs$/.test(path)){
        // Keep paid/public/browser-only guide scripts isolated from suite-groups;
        // map them to offline core/roadmap checks when changed.
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')

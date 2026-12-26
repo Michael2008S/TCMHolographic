@@ -9,6 +9,15 @@ import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agent
 import { isGuideReceiverPage, loadByokConfig, saveByokConfig, clearByokConfig, testByokConnection } from './agentByokClient.js'
 import { drawQr } from './localQr.js'
 import { localVoices, splitSpeech } from './voice.js'
+import {
+  createStaticClipPlayer,
+  formatSpokenSegment,
+  isBrowserNeuralVoiceEnabled,
+  isNativeSpeechSynthesis,
+  lookupStaticClip,
+  selectVoices,
+  setBrowserNeuralVoiceEnabled
+} from './staticSpeech.js'
 
 const UI_MODE_KEY = 'guanluo.uiMode.v1'
 
@@ -147,9 +156,15 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const auditBtn = el('button', { id: 'agentExportAuditBtn', type: 'button' }, c0.exportAudit)
   const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, c0.undo)
   const redoBtn = el('button', { id: 'agentRedoBtn', type: 'button', disabled: '' }, c0.redo)
+  const neuralVoiceBtn = el('button', {
+    id: 'agentNeuralVoiceBtn',
+    type: 'button',
+    'aria-pressed': String(isBrowserNeuralVoiceEnabled()),
+    title: c0.neuralVoiceTitle
+  }, isBrowserNeuralVoiceEnabled() ? c0.neuralVoiceOn : c0.neuralVoiceOff)
   const speakBtn = el('button', { id: 'agentSpeakBtn', type: 'button', 'aria-pressed': 'false' }, c0.speak)
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
-  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, speakBtn, takeoverBtn)
+  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, neuralVoiceBtn, speakBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
@@ -160,15 +175,28 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   let statusCustomized = false
   let speaking = false
   let speakToken = 0
+  let speakTimer = null
   let activeUtterance = null
+  const staticClips = createStaticClipPlayer()
 
   function curCopy() {
     return agentCopy(activeLanguage())
   }
 
+  function syncNeuralVoiceBtn() {
+    const c = curCopy()
+    const enabled = isBrowserNeuralVoiceEnabled()
+    neuralVoiceBtn.setAttribute('aria-pressed', String(enabled))
+    neuralVoiceBtn.textContent = enabled ? c.neuralVoiceOn : c.neuralVoiceOff
+    neuralVoiceBtn.title = c.neuralVoiceTitle
+  }
+
   function stopSpeaking(silent = true) {
     speakToken++
     speaking = false
+    clearTimeout(speakTimer)
+    speakTimer = null
+    staticClips.stop()
     if (activeUtterance) {
       activeUtterance = null
       try { window.speechSynthesis?.cancel?.() } catch { /* ignore */ }
@@ -178,60 +206,132 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (!silent) setStatus(curCopy().speakStopped, 'info')
   }
 
-  function readSpeakableText() {
+  function readSpeakableSegments() {
     const state = bus.getWorldState({ includeVisibleParts: false })
-    const parts = []
+    const segments = []
     if (state.guide?.active) {
       const projLine = document.getElementById('projectLine')?.textContent?.trim()
-      if (projLine) parts.push(projLine)
-      else if (!liveCaption.hidden && liveCaption.textContent?.trim()) parts.push(liveCaption.textContent.trim())
+      if (projLine) segments.push({ text: projLine, publicText: true, isClassical: false })
+      else if (!liveCaption.hidden && liveCaption.textContent?.trim()) {
+        segments.push({ text: liveCaption.textContent.trim(), publicText: true, isClassical: false })
+      }
     }
-    if (!parts.length && !drawer.hidden && !drawerBody.querySelector('.agentByokForm')) {
-      const quote = drawerBody.querySelector('blockquote')?.textContent?.trim()
-      const heading = drawerBody.querySelector('strong')?.textContent?.trim()
-      if (heading) parts.push(heading)
-      if (quote) parts.push(quote)
+    if (!segments.length && !drawer.hidden && !drawerBody.querySelector('.agentByokForm')) {
+      const firstItem = drawerBody.querySelector('.agentEvidenceItem')
+      const quote = firstItem?.querySelector('blockquote')?.textContent?.trim()
+      const plain = firstItem?.querySelector('p')?.textContent?.trim()
+      const heading = firstItem?.querySelector('strong')?.textContent?.trim()
+      if (quote) {
+        segments.push({ text: quote, publicText: true, isClassical: true })
+        if (plain) segments.push({ text: plain, publicText: true, isClassical: false })
+      } else {
+        if (heading) segments.push({ text: heading, publicText: true, isClassical: false })
+        if (plain) segments.push({ text: plain, publicText: true, isClassical: false })
+      }
     }
-    if (!parts.length && statusLine.textContent?.trim()) parts.push(statusLine.textContent.trim())
-    return parts.join('。').slice(0, 600)
+    if (!segments.length && statusLine.textContent?.trim()) {
+      segments.push({ text: statusLine.textContent.trim(), publicText: false, isClassical: false })
+    }
+    return segments
   }
 
   function startSpeaking() {
     const c = curCopy()
     if (speaking) { stopSpeaking(false); return }
-    const body = readSpeakableText()
-    if (!body) { setStatus(c.speakEmpty, 'info'); return }
-    const synth = typeof window !== 'undefined' ? window.speechSynthesis : null
-    const hasHan = /\p{Script=Han}/u.test(body)
-    const lang = !hasHan && /[A-Za-z]{3,}/.test(body) ? 'en' : activeLanguage() === 'en' && hasHan ? 'zh-CN' : activeLanguage()
-    const voice = synth && typeof window.SpeechSynthesisUtterance === 'function'
-      ? localVoices(synth.getVoices() || [], lang)[0]
-      : null
-    if (!voice) {
-      stopSpeaking(true)
-      setStatus(c.speakNoVoice, 'info')
-      return
+    const rawSegments = readSpeakableSegments()
+    const queue = []
+    for (const seg of rawSegments) {
+      for (const line of splitSpeech(seg.text)) {
+        if (queue.length < 16) queue.push({ text: line, publicText: seg.publicText, isClassical: seg.isClassical })
+      }
     }
-    const lines = splitSpeech(body)
-    if (!lines.length) { setStatus(c.speakEmpty, 'info'); return }
+    if (!queue.length) { setStatus(c.speakEmpty, 'info'); return }
+
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : null
+    const useEnhanced = isNativeSpeechSynthesis()
+    const allowNeural = useEnhanced && isBrowserNeuralVoiceEnabled()
+    const hasStatic = useEnhanced && staticClips.supported()
     const token = ++speakToken
+    let spokeAny = false
     speaking = true
     speakBtn.setAttribute('aria-pressed', 'true')
     speakBtn.textContent = c.stopSpeak
     setStatus(c.speaking, 'info')
 
+    const pickVoice = (lang, allowRemote) => {
+      if (!synth || typeof window.SpeechSynthesisUtterance !== 'function') return null
+      const list = synth.getVoices() || []
+      return allowRemote ? selectVoices(list, lang, { allowBrowserNeural: true })[0] : localVoices(list, lang)[0]
+    }
+
     const next = () => {
       if (token !== speakToken) return
-      const line = lines.shift()
-      if (!line) { stopSpeaking(true); return }
-      const u = new SpeechSynthesisUtterance(line)
-      activeUtterance = u
-      u.voice = voice
-      u.lang = voice.lang
-      u.rate = 0.98
-      u.onend = () => { if (token === speakToken && activeUtterance === u) { activeUtterance = null; next() } }
-      u.onerror = () => { if (token === speakToken && activeUtterance === u) { stopSpeaking(true); setStatus(curCopy().speakNoVoice, 'info') } }
-      try { synth.speak(u) } catch { stopSpeaking(true); setStatus(curCopy().speakNoVoice, 'info') }
+      const item = queue.shift()
+      if (!item) {
+        stopSpeaking(true)
+        if (!spokeAny) setStatus(curCopy().speakNoVoice, 'info')
+        return
+      }
+      const hasHan = /\p{Script=Han}/u.test(item.text)
+      const lang = !hasHan && /[A-Za-z]{3,}/.test(item.text)
+        ? 'en'
+        : activeLanguage() === 'en' && hasHan
+          ? 'zh-CN'
+          : activeLanguage()
+      const phrase = useEnhanced
+        ? formatSpokenSegment(item.text, { language: lang, rate: 1, sectionEnd: !queue.length, isClassical: item.isClassical })
+        : { text: item.text, rate: 0.98, pitch: 1, pause: 160 }
+      const clipUrl = hasStatic && item.publicText ? lookupStaticClip(lang, item.text) : null
+      const speakWithSynth = () => {
+        if (token !== speakToken) return
+        const voice = pickVoice(lang, allowNeural && item.publicText)
+        if (!voice) {
+          if (queue.length) { next(); return }
+          stopSpeaking(true)
+          if (!spokeAny) setStatus(curCopy().speakNoVoice, 'info')
+          return
+        }
+        spokeAny = true
+        const u = new SpeechSynthesisUtterance(phrase.text)
+        activeUtterance = u
+        u.voice = voice
+        u.lang = voice.lang
+        u.rate = phrase.rate
+        if (useEnhanced && typeof phrase.pitch === 'number') u.pitch = phrase.pitch
+        u.onend = () => {
+          if (token !== speakToken || activeUtterance !== u) return
+          activeUtterance = null
+          if (queue.length && useEnhanced) speakTimer = setTimeout(next, phrase.pause)
+          else next()
+        }
+        u.onerror = () => {
+          if (token === speakToken && activeUtterance === u) {
+            stopSpeaking(true)
+            setStatus(curCopy().speakNoVoice, 'info')
+          }
+        }
+        try { synth.speak(u) } catch { stopSpeaking(true); setStatus(curCopy().speakNoVoice, 'info') }
+      }
+      if (clipUrl) {
+        const nextUrl = queue[0] && queue[0].publicText ? lookupStaticClip(lang, queue[0].text) : null
+        staticClips.playClip(clipUrl, {
+          rate: 1,
+          nextUrl,
+          onStart() {
+            if (token === speakToken) spokeAny = true
+          },
+          onEnd() {
+            if (token !== speakToken) return
+            if (queue.length) speakTimer = setTimeout(next, phrase.pause)
+            else next()
+          }
+        }).catch(err => {
+          if (token !== speakToken || err?.name === 'AbortError') return
+          speakWithSynth()
+        })
+        return
+      }
+      speakWithSynth()
     }
     next()
   }
@@ -260,6 +360,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     auditBtn.textContent = c.exportAudit
     undoBtn.textContent = c.undo
     redoBtn.textContent = c.redo
+    syncNeuralVoiceBtn()
     speakBtn.textContent = speaking ? c.stopSpeak : c.speak
     drawerClose.textContent = c.drawerClose
     root.setAttribute('aria-label', c.brandTitle)
@@ -801,6 +902,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     renderState()
   }
 
+  neuralVoiceBtn.onclick = () => {
+    setBrowserNeuralVoiceEnabled(!isBrowserNeuralVoiceEnabled())
+    syncNeuralVoiceBtn()
+  }
   speakBtn.onclick = () => startSpeaking()
 
   takeoverBtn.onclick = async () => {
@@ -828,6 +933,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeaking(true) })
   window.addEventListener('pagehide', () => stopSpeaking(true))
   document.addEventListener('guanluo:byok', () => renderState())
+  document.addEventListener('guanluo:voice-prefs', () => syncNeuralVoiceBtn())
   window.addEventListener('hashchange', () => renderState())
   document.addEventListener('guanluo:language', () => {
     applyLocale()

@@ -2,6 +2,15 @@ import {dictationConfig,voiceMessage} from './dictationLanguage.js'
 import {local} from './models.js'
 import {macMic} from './macMic.js'
 import {neuralReader,speakers} from './neuralVoice.js'
+import {
+  createStaticClipPlayer,
+  formatSpokenSegment,
+  isBrowserNeuralVoiceEnabled,
+  isNativeSpeechSynthesis,
+  lookupStaticClip,
+  selectVoices,
+  setBrowserNeuralVoiceEnabled
+} from './staticSpeech.js'
 
 // Use device voices only. A missing recognizer must never start network recognition.
 function voiceRank(v,language){
@@ -59,25 +68,39 @@ export function initVoice({interrupt,toast}){
  document.addEventListener('guanluo:language',controls)
  controls()
  const neural=neuralReader()
+ const staticClips=createStaticClipPlayer()
+ const neuralToggle=$('browserNeuralVoice')
  let voices=[],recording=null,listenToken=0,ticket=0,timer,utterance=null,task=null
  let releaseAt=0
  const preference='guanluo.voice.local.v1'
  let preferred=''
  try{preferred=localStorage.getItem(preference)||''}catch{}
+ function syncNeuralToggle(){
+   if(neuralToggle)neuralToggle.checked=isBrowserNeuralVoiceEnabled()
+ }
  function load(){
-   voices=localVoices(synth?.getVoices()||[])
+   const useEnhanced=isNativeSpeechSynthesis()
+   const allowNeural=useEnhanced&&isBrowserNeuralVoiceEnabled()
+   voices=allowNeural
+     ?selectVoices(synth?.getVoices()||[],'zh-CN',{allowBrowserNeural:true})
+     :localVoices(synth?.getVoices()||[])
    if(local()&&document.body.dataset.speech==='kokoro'&&window.AudioContext)voices.unshift(...speakers)
    // Keep the main teacher on system voices in DeepSeek-only mode.
    const general=document.body.dataset.ai==='deepseek'?voices.filter(v=>v.sid===undefined):voices
-   menu.replaceChildren(...general.map(v=>new Option(v.name,v.voiceURI)))
+   menu.replaceChildren(...general.map(v=>new Option(v.localService||v.sid!==undefined?v.name:v.name+' · 自然音色',v.voiceURI)))
    if(!general.length)menu.add(new Option('无本机中文音色',''))
    if(general.some(v=>v.voiceURI===preferred))menu.value=preferred
    menu.disabled=!general.length
    $('voicePreview').disabled=!general.length
+   syncNeuralToggle()
  }
  load()
  document.addEventListener('speechchange',load)
+ document.addEventListener('guanluo:voice-prefs',load)
  synth?.addEventListener('voiceschanged',load)
+ if(neuralToggle){
+   neuralToggle.onchange=()=>{setBrowserNeuralVoiceEnabled(neuralToggle.checked)}
+ }
  function status(text){
    text=voiceMessage(text,language())
    if(mic.dataset.command){
@@ -99,10 +122,11 @@ export function initVoice({interrupt,toast}){
  }
  function stop(){
    const prev=task
-   const wasActive=!!(prev&&!prev.completed&&(utterance||prev.neuralText||prev.trailing))
+   const wasActive=!!(prev&&!prev.completed&&(utterance||prev.neuralText||prev.staticText||prev.trailing))
    ticket++
    clearTimeout(timer)
    neural.stop()
+   staticClips.stop()
    $('neuralState').hidden=true
    if(utterance){
      utterance.onstart=utterance.onend=utterance.onerror=null
@@ -116,17 +140,29 @@ export function initVoice({interrupt,toast}){
    $('voiceStop').hidden=true
    if(wasActive)prev.onEvent?.({type:'interrupted',language:prev.language,index:prev.index})
  }
- function speak(text,{done,caption,muted=false,start=0,language='zh-CN',onEvent}={}){
+ function speak(text,{done,caption,muted=false,start=0,language='zh-CN',onEvent,publicText=false,isClassical=false}={}){
    stopMic();stop()
    const token=ticket,parts=splitSpeech(text)
    const rate=Number($('voiceRate').value)
-   let voice=['en','zh-Hant'].includes(language)?localVoices(synth?.getVoices()||[],language)[0]:voices.find(v=>v.voiceURI===menu.value)
-   task={text,done,caption,muted,language,index:start,onEvent,completed:false}
-   let silent=muted||!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)
+   const useEnhanced=isNativeSpeechSynthesis()
+   const allowBrowserNeural=useEnhanced&&publicText&&isBrowserNeuralVoiceEnabled()
+   const availableVoices=synth?.getVoices()||[]
+   let voice=['en','zh-Hant'].includes(language)
+     ?(allowBrowserNeural?selectVoices(availableVoices,language,{allowBrowserNeural:true})[0]:localVoices(availableVoices,language)[0])
+     :allowBrowserNeural
+       ?(voices.find(v=>v.voiceURI===menu.value)||selectVoices(availableVoices,language,{allowBrowserNeural:true})[0])
+       :voices.find(v=>v.voiceURI===menu.value&&v.localService)
+   task={text,done,caption,muted,language,index:start,onEvent,completed:false,publicText,isClassical}
+   let hasStaticPossible=useEnhanced&&publicText&&!muted&&voice?.sid===undefined&&staticClips.supported()
+   let silent=muted||(!hasStaticPossible&&(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)))
    let silentReason=silent&&!muted?'no_voice':null
    if(silent&&!muted)status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')
    let read
-   const phraseAt=i=>language==='en'?{text:parts[i].replaceAll('→',' to ').replaceAll(' · ','. '),rate,pause:250}:phrasing(parts[i],rate,!!caption&&i===parts.length-1)
+   const phraseAt=i=>useEnhanced
+     ?formatSpokenSegment(parts[i],{language,rate,sectionEnd:!!caption&&i===parts.length-1,isClassical})
+     :language==='en'
+       ?{text:parts[i].replaceAll('→',' to ').replaceAll(' · ','. '),rate,pause:250}
+       :phrasing(parts[i],rate,!!caption&&i===parts.length-1)
    function play(i){
      if(ticket!==token)return
      if(i>=parts.length){
@@ -139,6 +175,51 @@ export function initVoice({interrupt,toast}){
      const line=parts[i]
      const duration=speechDuration(line,language)/rate
      caption?.(line,i,silent)
+     const clipUrl=hasStaticPossible?lookupStaticClip(language,line):null
+     if(clipUrl){
+       const phrase=phraseAt(i)
+       const nextUrl=i+1<parts.length?lookupStaticClip(language,parts[i+1]):null
+       task.staticText=line
+       $('voiceStop').hidden=false
+       staticClips.playClip(clipUrl,{
+         rate,
+         nextUrl,
+         onStart(){
+           if(ticket===token)onEvent?.({type:'start',language,index:i,voice:'static-clip'})
+         },
+         onEnd(){
+           if(ticket!==token)return
+           task.staticText=''
+           onEvent?.({type:'end',language,index:i})
+           if(i+1===parts.length&&!caption)play(i+1)
+           else{
+             if(i+1<parts.length)task.index=i+1
+             task.trailing=phrase.text
+             timer=setTimeout(()=>{
+               if(ticket!==token)return
+               task.trailing=''
+               play(i+1)
+             },phrase.pause)
+           }
+         }
+       }).catch(err=>{
+         if(ticket!==token||err?.name==='AbortError')return
+         task.staticText=''
+         hasStaticPossible=false
+         if(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)){
+           silent=true
+           silentReason='no_voice'
+           $('voiceStop').hidden=true
+           status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')
+         }
+         play(i)
+       })
+       return
+     }
+     if(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)){
+       silent=true
+       if(!muted)silentReason=silentReason||'no_voice'
+     }
      if(silent){
        if(!muted&&silentReason==='no_voice'){
          onEvent?.({type:'no_voice',language,index:i})
@@ -201,6 +282,7 @@ export function initVoice({interrupt,toast}){
      const u=new SpeechSynthesisUtterance(phrase.text)
      utterance=u
      u.lang=voice.lang;u.voice=voice;u.rate=phrase.rate
+     if(useEnhanced&&typeof phrase.pitch==='number')u.pitch=phrase.pitch
      function finish(failed){
        if(ticket!==token||utterance!==u)return
        clearTimeout(timer);utterance=null
@@ -341,5 +423,5 @@ export function initVoice({interrupt,toast}){
  function warm(){
    if(!$('silent').checked&&voices.some(v=>v.voiceURI===menu.value&&v.sid!==undefined))neural.warm()
  }
- return {stop,speak,stopMic,bookmark,warm,get speaking(){return !!(utterance||task?.neuralText||task?.trailing)},get spoken(){return utterance?.text||task?.neuralText||task?.trailing||''},get index(){return task?.index||0}}
+ return {stop,speak,stopMic,bookmark,warm,get speaking(){return !!(utterance||task?.neuralText||task?.staticText||task?.trailing)},get spoken(){return utterance?.text||task?.neuralText||task?.staticText||task?.trailing||''},get index(){return task?.index||0}}
 }

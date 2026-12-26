@@ -193,6 +193,8 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    credit?.clock?.audioEvent?.({type:'requested',language})
    voice.speak(text,{
      language,
+     publicText:true,
+     isClassical:steps[i]?.kind==='reading',
      caption:(sentence,index,silent)=>{
        if(serial===token)line.textContent=(silent?(language==='en'?'Captions · ':language==='zh-Hant'?'僅字幕 · ':'仅字幕 · '):'')+sentence
      },
