@@ -6,6 +6,7 @@ import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {buildInfo} from './build-info.mjs'
 import {verifyGuideRelease} from './guide-release-check.mjs'
+import {gzipAsset} from './web-compression.mjs'
 import {legacyGuide} from '../src/guideDelivery.js'
 import pkg from '../package.json' with {type:'json'}
 
@@ -37,7 +38,6 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
 
 // Local, independent distribution. Never replace the existing public receiver.
 export async function buildMobileReceiver(){
- const {gzipSync}=await import('node:zlib')
  const {createHash}=await import('node:crypto')
  const {build}=await import('esbuild')
  const out='release/guide-v3/'
@@ -52,7 +52,7 @@ export async function buildMobileReceiver(){
  const source=templatePlayer.replace('/*PLAYER*/',()=>player.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
  if(source.includes('api.deepseek.com')||source.includes('/agent-bridge'))throw Error('非公开接收端')
  await copyFile('release/guide/local/index.html',out+'atlas.html')
- const data=gzipSync(source,{level:9})
+ const data=gzipAsset(source)
  if(data.length>600*1024)throw Error('移动播放器超过 600 KiB')
  const sha=createHash('sha256').update(data).digest('hex')
  const file='player-'+sha.slice(0,16)+'.bin'
@@ -74,7 +74,6 @@ export async function buildMobileReceiver(){
 export async function buildPopupGuide(out='release/guide-v2-plus/'){
  const {build}=await import('esbuild')
  const {createHash}=await import('node:crypto')
- const {gzipSync}=await import('node:zlib')
  const {execFileSync}=await import('node:child_process')
  const {sourceEdition}=await import('../src/readingEdition.js')
  await mkdir(out,{recursive:true})
@@ -84,7 +83,7 @@ export async function buildPopupGuide(out='release/guide-v2-plus/'){
     !source.includes('guide-v2-plus/')||!source.includes('guide-v3/')||
     /data-models=|data-agent-bridge=|api\.deepseek\.com|\/agent-bridge/.test(source))throw Error('请核对 V2 Plus 公开构建及版本')
  const html=source.replace('<head>','<head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">')
- const data=gzipSync(html,{level:9})
+ const data=gzipAsset(html)
  const sha=createHash('sha256').update(data).digest('hex')
  const file='atlas-'+sha.slice(0,16)+'.bin'
  const excerpts=Object.fromEntries(sourceEdition('zh-CN').filter(x=>['w0','w1','t1d0','t1d2'].includes(x.id)).map(x=>[x.id,[x.quote,x.ref]]))

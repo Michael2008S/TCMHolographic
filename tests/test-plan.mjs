@@ -70,7 +70,7 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
-     if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
+     if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|web-compression|web-paths|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
      }

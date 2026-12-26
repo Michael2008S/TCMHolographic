@@ -5,10 +5,12 @@ import {gunzipSync} from 'node:zlib'
 import {splitGeometry,chunkName} from '../tools/mesh-chunks.mjs'
 import {openChunks,decodeMeshes} from '../src/meshChunks.js'
 import {sourceGroups} from '../src/segments.js'
+import frozen from './fixtures/guide-v1/receipt.json' with {type:'json'}
 import anatomy from '../data/anatomy.json' with {type:'json'}
 
 test('each downloaded coordinate, index and bound agrees with the offline geometry',async()=>{
  const {manifest,chunks}=await splitGeometry()
+ assert.deepEqual([...chunks.keys()].sort(),[...frozen.meshes].sort(),'all 14 frozen mesh filenames must reproduce on every build host')
  const requests=[]
  let fail=true
  const store=await openChunks(manifest,async ({file})=>{

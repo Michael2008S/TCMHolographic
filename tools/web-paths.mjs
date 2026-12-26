@@ -1,4 +1,4 @@
-import {gzipSync} from 'node:zlib'
+import {gzipAsset} from './web-compression.mjs'
 import {readFile} from 'node:fs/promises'
 
 // Keep route names and the point index available to text-only readers, even
@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises'
 // Compressed bytes are embedded data, never a fetched or evaluated script.
 export async function webPaths(){
  const paths=JSON.parse(await readFile('data/paths.json','utf8'))
- const bytes=gzipSync(JSON.stringify(paths),{level:9})
+ const bytes=gzipAsset(JSON.stringify(paths))
  const lite={...paths,routes:paths.routes.map(route=>!route.sides?route:{...route,
    sides:route.sides.map(side=>({line:[],marks:side.marks.map(({id,name})=>({id,name}))}))})}
  const plugin={name:'inline-web-paths',setup(build){

@@ -58,7 +58,7 @@ test('公共文件和未知文件只补增量检查，须明确选 full 才能�
 test('导览模块、工具、夹具与验收脚本增量映射完整且隔离付费公网脚本',()=>{
  const guidePaths=[
    'src/guideDecision.js','src/guideScript.js','src/guideTiming.js','src/voice.js','src/shortLesson.js','src/interlude.js',
-   'tools/agentStep.mjs','tools/guide-page.mjs','tools/guide-release-check.mjs',
+   'tools/agentStep.mjs','tools/web-compression.mjs','tools/web-paths.mjs','tools/guide-page.mjs','tools/guide-release-check.mjs',
    'tests/fixtures/guide-v1/expected.json',
    'tests/guideQr.mjs','tests/guide-public.mjs','tests/guide-i18n-receiver.mjs',
    'tests/guide-g3-interactions.mjs','tests/guide-resilience.mjs','tests/guide-g5-speech.mjs','tests/guide-integration.mjs','tests/guide-flash-real.mjs'

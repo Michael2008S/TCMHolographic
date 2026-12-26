@@ -1,6 +1,7 @@
 import {readFile,writeFile,mkdir,readdir,unlink} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {gzipSync,gunzipSync} from 'node:zlib'
+import {gunzipSync} from 'node:zlib'
+import {gzipAsset} from './web-compression.mjs'
 import {catalog} from '../src/structures.js'
 import {sourceGroups} from '../src/segments.js'
 import base from '../data/anatomy.json' with {type:'json'}
@@ -37,7 +38,7 @@ export async function splitGeometry(){
  const supplements={lungLobes:await readFile('data/za-lobes.bin'),handMuscles:await readFile('data/hand-muscles.bin'),wristExtra:await readFile('data/za-wrist.bin')}
  const chunks=new Map(),boxes={}
  function chunk(key,bytes,packed=false){
-  const blob=packed?bytes:gzipSync(bytes,{level:9})
+  const blob=packed?bytes:gzipAsset(bytes)
   const sha256=createHash('sha256').update(blob).digest('hex')
   const file='mesh-'+key+'-'+sha256.slice(0,16)+'.bin'
   chunks.set(file,blob)
