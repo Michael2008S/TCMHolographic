@@ -413,6 +413,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
     for (const item of items) {
       const box = el('article', { className: 'agentEvidenceItem' })
+      box.dataset.playbackEvidence = ''
       if (item.heading) box.append(el('strong', {}, item.heading))
       if (item.quote) box.append(el('blockquote', { lang: 'zh-Hant' }, item.quote))
       if (item.text) box.append(el('small', {}, item.text))
@@ -674,7 +675,16 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     drawer.hidden = false
   }
 
+  function dismissPlaybackEvidence(result) {
+    if (result?.ok && result.tool === 'playback.control' && result.data?.action !== 'pause' &&
+        !drawer.hidden && drawerBody.querySelector('[data-playback-evidence]')) {
+      drawer.hidden = true
+      drawerBody.replaceChildren()
+    }
+  }
+
   function maybeShowEvidenceFromResults(results) {
+    results?.forEach(dismissPlaybackEvidence)
     const c = curCopy()
     if (results?.some(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))) {
       stopSpeaking(true)
@@ -684,8 +694,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     // An explicit shot lookup supersedes the research used to build that guide.
     const list = results || []
     const changed = list.findLastIndex(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))
-    const cue = list.findLast((r,i) => i > changed && r.ok && r.tool === 'evidence.get_active_cue' && r.data?.active)
-    for (const res of list) {
+    const playback = list.findLastIndex(r => r.ok && r.tool === 'playback.control' && r.data?.action !== 'pause')
+    const cue = list.findLast((r,i) => i > Math.max(changed, playback) && r.ok && r.tool === 'evidence.get_active_cue' && r.data?.active)
+    for (const [index,res] of list.entries()) {
+      if (index < playback && ['evidence.get_active_cue','knowledge.search_classics','knowledge.query_graph','review.list_basis'].includes(res?.tool)) continue
       if (!res?.ok || (cue && res !== cue && !res.tool.startsWith('delivery.'))) continue
       if (res.tool === 'delivery.prepare_share' && res.data?.code) {
         renderShareDrawer(res.data)
@@ -954,6 +966,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (state.guide.active) {
       const action = state.guide.playing ? 'pause' : 'play'
       const res = await bus.executeTool('playback.control', { action }, { source: 'agent_ui' })
+      dismissPlaybackEvidence(res)
       setStatus(res.ok ? (action === 'pause' ? c.pausedTakeover : c.resumedPlay) : (res.error?.message || c.actionFail), res.ok ? 'info' : 'error')
     } else {
       setStatus(c.stoppedAuto, 'info')
