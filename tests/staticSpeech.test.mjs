@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { localVoices, splitSpeech, recordedLines } from '../src/voice.js'
 import { sourceEdition } from '../src/readingEdition.js'
 import {
@@ -113,7 +112,7 @@ test('staticAudioManifest entries exist on disk with valid SHA-256 hashes and co
     assert.match(sha16, /^[0-9a-f]{16}$/)
     if (verified.has(sha16)) continue
     verified.add(sha16)
-    const filePath = join(dir.pathname, 'tts-' + sha16 + '.mp3')
+    const filePath = new URL('tts-' + sha16 + '.mp3', dir)
     const bytes = await readFile(filePath)
     assert.ok(bytes.length > 256, `clip too small: ${filePath}`)
     const actual = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
