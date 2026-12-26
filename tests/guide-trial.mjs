@@ -31,7 +31,35 @@ try{
  assert.equal(result.fields.manual_retries,null)
  await p.click('[type=reset]')
  await p.waitForFunction(()=>document.querySelector('output').textContent.includes('成本待測'))
+ const good=structuredClone(result)
+ Object.assign(good.fields,{assisted_result:'合格',receiver:'V2 Plus',interactive:3.5,source:'是',replay:'需協助'})
+ good.stats.assisted.cost=0
+ const other=structuredClone(good)
+ Object.assign(other.fields,{role:'開發者演練',assisted_model:null,source:'未測',replay:'無測驗'})
+ const files=async(...items)=>{
+   await p.setInputFiles('#batch',items.map((row,i)=>({name:i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(row))})))
+   await p.waitForFunction(()=>document.getElementById('totals').textContent.length>0)
+   return p.innerText('#totals')
+ }
+ const report=await files(result,good,other)
+ assert.match(report,/已讀取 3 份/)
+ assert.match(report,/合格 1\/2\s+每份合格成本 HK\$56\.00/)
+ assert.match(report,/合格 2\/2\s+每份合格成本 HK\$51\.00/)
+ assert.match(report,/配對合格且工時可比 1 組，觀絡總工時減少 50\.0%/)
+ assert.match(report,/首次可操作中位數 3\.50 秒/)
+ assert.match(report,/獨立查原文 1\/1（需協助 0）\s+獨立回看 0\/1（需協助 1）/)
+ assert.match(report,/開發者演練[\s\S]+成本待測/)
+ assert.match(report,/獨立查原文 未測\s+獨立回看 未測/)
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ assert.match(await files(result),/無合格交付/)
+ for(const bad of [{currency:'USD'},{fields:{...result.fields,manual_model:-1}},{fields:{...result.fields,theme:'<b>test</b>'}}]){
+   const rejected=await files(good,{...result,...bad})
+   assert.match(rejected,/沒有合併/)
+   assert.doesNotMatch(rejected,/HK\$|<b>/)
+ }
+ await p.click('#clearBatch')
+ assert.equal(await p.innerText('#totals'),'')
  assert.deepEqual(errors,[])
  assert.deepEqual(external,[])
- console.log('Anonymous trial, incomplete data, costs, failed delivery and offline export passed')
+ console.log('Anonymous trial, incomplete data, costs, failed delivery offline export and aggregated cost per successful delivery passed')
 }finally{await browser.close()}

@@ -9,8 +9,8 @@ fieldset{border:0;border-top:2px solid #34756b;margin:24px 0 0;padding:14px 0}le
 label{display:grid;align-content:end;gap:5px}input,select,button{font:inherit;color:inherit;border:1px solid #789591;background:#fff;min-width:0;padding:9px;border-radius:8px}
 small{display:block;color:#3c605e}button{cursor:pointer;background:#0e5756;color:white;border:0;padding:10px 18px;margin:12px 4px 0 0}
 button[type=reset]{background:transparent;color:#0e5756;border:1px solid}#report{padding:20px;border-radius:12px;background:#e1ede6;margin-top:24px}
-output{display:block;font-variant-numeric:tabular-nums;white-space:pre-line}b{color:#106655}
-@media print{button{display:none}main{padding:0}body{font-size:13px}fieldset{break-inside:avoid}}
+input[type=file]{width:100%}#totals{white-space:pre-line;overflow-wrap:anywhere}output{display:block;font-variant-numeric:tabular-nums;white-space:pre-line}b{color:#106655}
+@media print{button,.controls{display:none}main{padding:0}body{font-size:13px}fieldset{break-inside:avoid}}
 </style></head><body><main>
 <small>GUANLUO　場館試用</small><h1>改寫一份展項導覽，需要多少人手？</h1>
 <p>同一人用同一批素材，各做一份達到相同標準的導覽。換人時對調先後次序。請先取得同意，勿填姓名、聯絡方式或健康資料。</p>
@@ -39,7 +39,14 @@ output{display:block;font-variant-numeric:tabular-nums;white-space:pre-line}b{co
 </div></fieldset>
 <div id="report"><h2>比較結果</h2><output id="summary" aria-live="polite"></output></div>
 <button type="submit">下載本次匿名紀錄</button><button type="button" id="print">列印</button><button type="reset">清空本次紀錄</button>
-</form></main><script>
+</form>
+<section aria-labelledby="batchTitle">
+<h2 id="batchTitle">合併多次試用</h2>
+<p>選擇本頁下載的 JSON 紀錄，每次試用只選一份。按展項、參與者類別及執行方式分組。統計只在本機進行，未測項目不進分母。</p>
+<div class="controls"><label>選取多份紀錄<input id="batch" type="file" accept=".json,application/json" multiple></label>
+<button type="button" id="clearBatch">清空合併結果</button></div>
+<div id="totals" role="status"></div>
+</section></main><script>
 const form=document.querySelector('#trial')
 const phases={prepare:'準備',revise:'改稿',review:'核對',send:'交付'}
 for(const [key,name] of [['manual','手工製作'],['assisted','觀絡輔助']]){
@@ -62,6 +69,11 @@ function collect(){
    if(!el.name)continue
    fields[el.name]=el.type==='number'?el.value!==''&&el.validity.valid?el.valueAsNumber:null:el.value
  }
+ const {report,...record}=calculate(fields)
+ document.querySelector('#summary').textContent=report.join('\n')
+ return record
+}
+function calculate(fields){
  const report=[]
  const stats={}
  for(const [key,label] of [['manual','手工'],['assisted','觀絡']]){
@@ -78,9 +90,81 @@ function collect(){
  report.push(saving==null?'兩份均合格、工時完整且手工用時大於零後才比較工時。':
   '觀絡比手工'+(saving<0?'多用':'節省')+' '+Math.abs(saving*100).toFixed(1)+'% 工時。')
  report.push('合併多輪時，各方法的單次成功交付成本為全部嘗試總成本除以成功件數。請保留失敗紀錄。')
- document.querySelector('#summary').textContent=report.join('\n')
- return {schema:'guanluo.anonymous-trial.v1',currency:'HKD',fields,stats,saving}
+ return {report,schema:'guanluo.anonymous-trial.v1',currency:'HKD',fields,stats,saving}
 }
+// Recompute from the same constrained form fields. Never render filenames,
+// free text or precomputed totals supplied by the imported documents.
+function decode(text){
+ const {schema,currency,fields}=JSON.parse(text)
+ const controls=[...form.elements].filter(el=>el.name)
+ if(schema!=='guanluo.anonymous-trial.v1'||currency!=='HKD'||!fields||
+    Object.keys(fields).length!==controls.length)throw Error()
+ for(const el of controls){
+   const value=fields[el.name]
+   if(el.type==='number'){
+     if(value===null)continue
+     const input=el.cloneNode()
+     if(!Number.isFinite(value))throw Error()
+     input.value=String(value)
+     if(!input.validity.valid||input.valueAsNumber!==value)throw Error()
+   }else if(![...el.options].some(o=>o.value===value))throw Error()
+ }
+ return calculate(fields)
+}
+function aggregate(rows){
+ const groups=new Map(),lines=['已讀取 '+rows.length+' 份。人分鐘及成本包含失敗和重試。']
+ for(const row of rows){
+   const {role,theme,mode}=row.fields
+   const group=[theme,role,mode].join(' · ')
+   if(!groups.has(group))groups.set(group,[])
+   groups.get(group).push(row)
+ }
+ for(const [title,group] of groups){
+   lines.push('',title)
+   for(const [key,label] of [['manual','手工'],['assisted','觀絡']]){
+     const runs=group.filter(r=>r.fields[key+'_result']!=='未測').map(r=>r.stats[key])
+     const good=runs.filter(r=>r.ok).length
+     const total=field=>runs.reduce((sum,r)=>sum+r[field],0)
+     const cost=!good?'無合格交付，暫不計算單價':runs.some(r=>r.cost===null)?'成本待測':
+       '每份合格成本 HK$'+(total('cost')/good).toFixed(2)
+     lines.push(label+'　'+(runs.length?'合格 '+good+'/'+runs.length+'　'+cost:'未測'))
+   }
+   const paired=group.filter(r=>r.saving!==null)
+   if(paired.length){
+     const minutes=method=>paired.reduce((n,r)=>n+r.stats[method].minutes,0)
+     const delta=1-minutes('assisted')/minutes('manual')
+     lines.push('配對合格且工時可比 '+paired.length+' 組，觀絡總工時'+(delta>=0?'減少 ':'增加 ')+Math.abs(delta*100).toFixed(1)+'%')
+   }else lines.push('尚無工時可比的配對')
+   for(const method of new Set(group.map(r=>r.fields.receiver).filter(r=>r!=='未測'))){
+     const viewers=group.map(r=>r.fields).filter(f=>f.receiver===method)
+     const independent=k=>{
+       const measured=viewers.map(f=>f[k]).filter(v=>v!=='未測'&&v!=='無測驗')
+       return measured.length?measured.filter(v=>v==='是').length+'/'+measured.length+'（需協助 '+measured.filter(v=>v==='需協助').length+'）':'未測'
+     }
+     const times=viewers.map(f=>f.interactive).filter(v=>v!==null).sort((a,b)=>a-b)
+     const middle=Math.floor(times.length/2)
+     const median=times.length%2?times[middle]:(times[middle-1]+times[middle])/2
+     if(times.length)lines.push(method+'　首次可操作中位數 '+median.toFixed(2)+' 秒（'+times.length+' 份）')
+     lines.push(method+'　獨立查原文 '+independent('source')+'　獨立回看 '+independent('replay'))
+   }
+ }
+ return lines.join('\n')
+}
+const batch=document.querySelector('#batch'),totals=document.querySelector('#totals')
+let generation=0
+batch.onchange=async()=>{
+ const id=++generation,files=[...batch.files]
+ totals.textContent=''
+ if(!files.length)return
+ try{
+   if(files.length>100||files.some(f=>f.size>32768))throw Error()
+   const rows=await Promise.all(files.map(async f=>decode(await f.text())))
+   if(id===generation)totals.textContent=aggregate(rows)
+ }catch{
+   if(id===generation)totals.textContent='存在無效或過大的紀錄，沒有合併。請選取本頁下載的 JSON，每次最多 100 份，每份 32 KiB 以內。'
+ }
+}
+document.querySelector('#clearBatch').onclick=()=>{generation++;batch.value='';totals.textContent=''}
 form.oninput=collect
 form.onreset=()=>setTimeout(collect)
 document.querySelector('#print').onclick=()=>print()
