@@ -162,10 +162,11 @@ export function classifySystem1(input, state = {}) {
   }
 
   if (ti?.op === 'side') {
-    const calls = guideActive
-      ? [{ tool: 'guide.revise', args: { scope: 'whole', side: ti.side } }]
+    const changeGuideSide = guideActive && state.guide.topic === 'wrist'
+    const calls = changeGuideSide
+      ? [{ tool: 'guide.revise', args: { scope: 'whole', side: ti.side, prompt: raw } }]
       : [{ tool: 'viewport.focus_target', args: { kind: 'topic', id: 'wrist', side: ti.side } }]
-    if (ti.view) calls.push({ tool: 'viewport.set_camera', args: { preset: ti.view } })
+    if (ti.view && !changeGuideSide) calls.push({ tool: 'viewport.set_camera', args: { preset: ti.view } })
     return { routed: 'system1', calls: sanitizeCalls(calls) }
   }
 

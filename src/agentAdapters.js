@@ -587,6 +587,7 @@ export function createAgentAdapters(env) {
       if (draft.outcome === 'text_only') {
         throw agentError(ERROR_CODES.EVIDENCE_BOUNDARY_TEXT_ONLY, 'text_only 边界说明不支持重排或改稿为三维分镜。')
       }
+      let view
       let edit = {
         ...(args.lang ? { lang: args.lang } : {}),
         ...(args.seconds != null ? { seconds: args.seconds } : {}),
@@ -600,6 +601,8 @@ export function createAgentAdapters(env) {
             throw agentError(ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER, intent.issue)
           }
           edit = { ...intent.edit, ...edit, whole: intent.edit.whole || args.scope === 'whole' }
+        } else if (intent?.op === 'side' && intent.side === edit.side) {
+          view = intent.view
         } else if (intent?.op === 'edit') {
           edit = { ...intent, ...edit }
         } else if (intent?.issue) {
@@ -615,9 +618,32 @@ export function createAgentAdapters(env) {
       verifyGuide(next)
       lastDraft = next
       pendingConfirmEdit = null
-      playDraft(next, { paused: true, index: 0, t: 0 })
+      const switching = draft.task.topic === 'wrist' && edit.side && !edit.seconds && !edit.lang
+      const index = switching && cursor ? cursor.index : 0
+      const t = switching && cursor ? cursor.t : 0
+      const started = playDraft(next, { paused: true, index, t })
+      // The storyboard initiates its own camera transition. Apply the requested
+      // portrait to that target in the same undoable change, just like classic mode.
+      if (!started || !getVisual()?.portrait) view = undefined
+      if (switching && view) {
+        const visual = getVisual()
+        visual.portrait(view)
+        const until = performance.now() + 3000
+        while (!visual.captureReady()) {
+          if (performance.now() >= until) throw Error('未能确认新机位。')
+          await new Promise(resolve => setTimeout(resolve, 32))
+          ctx.signal?.throwIfAborted()
+        }
+        const {eye,target} = visual.view()
+        const dx = eye[0]-target[0], dz = eye[2]-target[2]
+        if (getState().side !== edit.side || (view === 'rear' && dz >= 0) ||
+          (view === 'front' && dz <= 0) || (view === 'side' && Math.abs(dx) < Math.abs(dz))) {
+          throw Error('腕侧或机位不符，已恢复原稿。')
+        }
+        lastViewPreset = view
+      }
       return {
-        summary: `已改稿（${next.task.lang} · ${next.task.seconds}s · ${next.rows.length} 镜）`,
+        summary: switching ? `已切换腕侧 ${edit.side} · 第 ${index + 1} 镜${view ? " · " + view : ""}` : `已改稿（${next.task.lang} · ${next.task.seconds}s · ${next.rows.length} 镜）`,
         data: {
           outcome: draftOutcome(next),
           shareable: isShareableDraft(next),

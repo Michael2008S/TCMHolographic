@@ -89,6 +89,9 @@ try {
       await submitIntent(p, '下一镜')
       await p.waitForFunction(n => document.querySelector('#agentLiveCaption').textContent.includes('第 ' + n + '/4'),step)
     }
+    await submitIntent(p, '换到左手，从背面看。')
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('L · 第 3 镜 · rear'))
+    assert.match(await p.innerText('#agentLiveCaption'), /第 3\/4/)
     await submitIntent(p, '剩下的改成英文')
     await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('第 1/2'))
     assert.match(await p.innerText('#agentStatusLine'), /en.*30s/)
