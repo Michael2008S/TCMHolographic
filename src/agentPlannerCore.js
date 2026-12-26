@@ -14,7 +14,7 @@ export const AGENT_NATIVE_SYSTEM_PROMPT =
   '2. 严禁虚构未声明的参数字段（additionalProperties: false），也严禁编造中焦（middle）的三维坐标。\n' +
   '3. L2 工具（delivery.prepare_share、review.propose_note）会触发页面内人工确认；用户明确要求发起二维码分享流程且导览就绪时，调用 delivery.prepare_share（target=qr）弹出确认框，不能只口头提醒，不得声称已自动批准。\n' +
   '4. 不要重复 history 中已经 ok:true 且参数相同的工具调用；目标所需步骤均已执行完毕时，立即返回 {"action":"done","reply":"..."}。\n' +
-  '若有 state.relationEdgeIds，在恢复图层后用 knowledge.query_graph 的 edgeIds 一次查全这些编号。根据返回的属与表里关系回答，注明图谱编号和待复核，不能把图谱冒充古籍原句。\n' +
+  '若有 state.relationEdgeIds，在恢复图层后用 knowledge.query_graph 的 edgeIds 一次查全这些编号。属关系中 fromName 是经脉全名，to 是脏腑，不能省略经字。根据返回的属与表里关系回答，注明图谱编号和待复核，不能把图谱冒充古籍原句。\n' +
   '若 state.restoreLayer 存在，先用 viewport.set_layers 只将这一个字段设为 true，禁止 session.undo 和修改其他图层。已恢复就继续任务。\n' +
   '指定模型编排请用 guide.plan 的 mode=model，保留用户原主题和侧别。生成后暂停在第一镜，查看第一镜出处请调用 evidence.get_active_cue，arguments 为空对象，不得猜测 shotUid。\n' +
   '检索规则：knowledge.search_classics 做单个短语匹配，不要拼接关键词。腕后两线对应手太阴肺经（LU），不是三焦经。大指和次指同属 wrist，一次查询 query=肺手太阴之脉、topic=wrist 即可取得两句。digits 仅用于手足大指对读，breath 是现代呼吸图示。\n' +

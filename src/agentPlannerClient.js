@@ -1,5 +1,6 @@
 // Browser client connecting System 2 agentRouter to local /agent/step
 // (mode: 'agent_native') or session-scoped pure-static BYOK CORS endpoints.
+import { nodes } from './graphData.js'
 import { local } from './models.js'
 import { hasByokConfig, loadByokConfig, runByokAgentStep } from './agentByokClient.js'
 
@@ -72,10 +73,11 @@ export function compactSources(items) {
   }))
 }
 
-function summarizeData(data, tool) {
+export function summarizeData(data, tool) {
   if (tool === 'knowledge.query_graph' && Array.isArray(data?.edges)) {
     return {count:data.edges.length, edges:data.edges.slice(0,8).map(({id,from,relation,to,source,review}) =>
-      ({id,from,relation,to,source,review}))}
+      ({id,from,relation,to,source,review,
+        ...(source === 'PAIR' && relation === '属' ? {fromName:nodes.get(from)?.name} : {})}))}
   }
   if (tool === 'knowledge.search_classics' && Array.isArray(data?.items)) {
     return {count:data.items.length, items:compactSources(data.items)}

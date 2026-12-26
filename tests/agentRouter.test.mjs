@@ -1,3 +1,4 @@
+import { summarizeData } from '../src/agentPlannerClient.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createAgentBus } from '../src/agentBus.js'
@@ -459,4 +460,14 @@ test('a corrected summary keeps the last real tool outcome and never returns the
     if(ok) assert.equal(out.message,'已检查，待专业复核。')
     else assert.equal(out.code,'INCOMPLETE_TASK')
   }
+})
+
+test('planner graph evidence distinguishes the channel from its namesake organ',()=>{
+  const edges=[{id:'G26',from:'SP',relation:'属',to:'脾',source:'PAIR',review:'pending'},
+    {id:'G28',from:'脾',relation:'表里',to:'胃',source:'PAIR'}]
+  const summary=summarizeData({edges},'knowledge.query_graph')
+  assert.equal(summary.edges[0].fromName,'足太阴脾经')
+  assert.equal(summary.edges[0].from,'SP')
+  assert.equal(summary.edges[0].to,'脾')
+  assert.equal(summary.edges[1].fromName,undefined)
 })
