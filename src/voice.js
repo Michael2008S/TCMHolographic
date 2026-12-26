@@ -153,7 +153,7 @@ export function initVoice({interrupt,toast}){
        ?(voices.find(v=>v.voiceURI===menu.value)||selectVoices(availableVoices,language,{allowBrowserNeural:true})[0])
        :voices.find(v=>v.voiceURI===menu.value&&v.localService)
    task={text,done,caption,muted,language,index:start,onEvent,completed:false,publicText,isClassical}
-   const hasStaticPossible=useEnhanced&&publicText&&!muted&&voice?.sid===undefined&&staticClips.supported()
+   const hasStaticPossible=publicText&&!muted&&voice?.sid===undefined&&staticClips.supported()
    let silent=muted||(!hasStaticPossible&&(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)))
    let silentReason=silent&&!muted?'no_voice':null
    if(silent&&!muted)status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')

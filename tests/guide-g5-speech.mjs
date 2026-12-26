@@ -32,6 +32,8 @@ async function readTrialDownload(p){
 }
 
 function speechMockScript(mode){
+   // Exercise the system voice fallback without the independent pre-recorded layer.
+   localStorage.setItem('guanluo.voice.staticClips.v1','0')
    const listeners=new Map()
    let timers=[]
    let current=null

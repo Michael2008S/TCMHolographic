@@ -172,7 +172,7 @@ test('a failed public MP3 falls back only for that sentence and the next clip st
   }
   const globals = {
     document:{documentElement:{lang:'zh-CN'},body:element,getElementById:()=>element,addEventListener(){}},
-    window:{__GUANLUO_FORCE_STATIC_SPEECH__:true,AudioContext:context},
+    window:{AudioContext:context},
     location:{protocol:'https:'}, Option:class {},
     fetch:async url=>{calls.push(url);return new Response('test',{status:calls.length===1?404:200})}
   }

@@ -256,7 +256,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : null
     const useEnhanced = isNativeSpeechSynthesis()
     const allowNeural = useEnhanced && isBrowserNeuralVoiceEnabled()
-    const hasStatic = useEnhanced && staticClips.supported()
+    const hasStatic = staticClips.supported()
     const token = ++speakToken
     let spokeAny = false
     speaking = true

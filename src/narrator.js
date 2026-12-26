@@ -54,7 +54,7 @@ export function narrator(button,caption,describe){
     timer=setTimeout(next,speechDuration(text,language))
    }
    caption.hidden=false
-   if(useEnhanced&&staticClips.supported()){
+   if(staticClips.supported()){
     const clipUrl=lookupStaticClip(language,text)
     if(clipUrl){
      const nextUrl=lines[0]?lookupStaticClip(language,lines[0]):null
