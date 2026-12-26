@@ -139,6 +139,55 @@ try{
  await page.goto('about:blank')
  await page.goto(base+'#guide/2/1/invalid')
  await page.waitForSelector('text=Invalid guide')
+ // Force a real fetch timeout on a fresh profile with no system voices.
+ const slow=await browser.newContext({...devices['Pixel 7'],deviceScaleFactor:1})
+ const tab=await slow.newPage()
+ tab.on('pageerror',e=>errors.push(e.message))
+ await tab.addInitScript(()=>{
+   Object.defineProperty(window,'speechSynthesis',{value:undefined})
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:undefined})
+ })
+ let stalled='',count=0
+ await tab.route('**/*.mp3',async route=>{
+   const url=route.request().url()
+   if(!stalled)stalled=url
+   if(url===stalled){
+     count++
+     // Hold this recording through both deadlines. Other clips may play.
+     return
+   }
+   await route.continue()
+ })
+ await tab.goto(base+flash)
+ await tab.tap('#listen')
+ await tab.waitForFunction(()=>document.querySelector('#notice').textContent.includes('captions'),null,{timeout:9000})
+ assert.equal(count,2)
+ const before=await tab.innerText('#projectLine')
+ await tab.waitForFunction(line=>document.querySelector('#projectLine').innerText!==line,before,{timeout:9000})
+ await tab.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Playing'),null,{timeout:9000})
+ await tab.tap('#guidePlay')
+ assert.equal(await tab.innerText('#notice'),'')
+ console.log('Audio stalled twice, captions advanced, next recording recovered')
+ await slow.close()
+ // Simulate an installed, on-device English voice and a failed recording.
+ const fallback=await browser.newPage({...devices['Pixel 7']})
+ fallback.on('pageerror',e=>errors.push(e.message))
+ await fallback.addInitScript(()=>{
+   const voice={lang:'en-US',localService:true}
+   window.spoken=[]
+   Object.defineProperty(window,'speechSynthesis',{value:{
+     getVoices:()=>[voice],cancel(){},
+     speak(u){if(u.voice===voice){spoken.push(u.text);u.onstart()}}
+   }})
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+ })
+ await fallback.route('**/*.mp3',r=>r.fulfill({status:503}))
+ await fallback.goto(base+flash)
+ await fallback.tap('#listen')
+ await fallback.waitForFunction(()=>spoken.length===1)
+ assert.match(await fallback.innerText('#notice'),/device voice/)
+ await fallback.tap('#guidePlay')
+ await fallback.close()
  assert.deepEqual(errors,[])
 }finally{
  await browser.close()

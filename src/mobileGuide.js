@@ -60,12 +60,16 @@ function start(draft){
   notice.textContent=t('正在准备讲解…','正在準備講解…','Preparing audio…')
   reading=true
   try{
-    await player.play(index,cue,()=>id===token,()=>{
+    await player.play(index,cue,()=>id===token,source=>{
+      if(source==='local'){
+        if(id===token)notice.textContent=t('正在使用本机语音','正在使用本機語音','Playing device voice')
+        return
+      }
       if(id===token)notice.textContent=t('正在播放普通话','正在播放粵語','Playing English')
     })
     if(id===token)notice.textContent=''
   }catch{
-    if(id===token)notice.textContent=t('仅字幕','僅字幕','Captions only')
+    if(id===token)notice.textContent=t('语音暂不可用，继续显示字幕','語音暫不可用，繼續顯示字幕','Audio unavailable · continuing with captions')
   }finally{if(id===token)reading=false}
  }
  function prepareHands(){
