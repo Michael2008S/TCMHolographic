@@ -202,6 +202,32 @@ async function runProvider(targetProvider, modeLabel) {
     )
     s4HumanApproved = Boolean(approved)
     assert.equal(s4HumanApproved, true)
+
+    if (modeLabel === 'mock-loopback') {
+      await p.waitForSelector('#agentCopyShareUrl')
+      await p.click('.agentDrawerClose')
+      await p.uncheck('#agentS2Consent')
+      const before = calls.length
+      async function checkView(text, preset, direction) {
+        await submitIntent(text)
+        await p.waitForSelector('#agentIntentSend:enabled')
+        await p.waitForFunction(() => window.__guanluoAgent.getWorldState().viewport.ready)
+        const {viewPreset, camera} = await p.evaluate(() => window.__guanluoAgent.getWorldState().viewport)
+        assert.equal(viewPreset, preset, text)
+        assert.equal(Math.sign(camera.eye[2] - camera.target[2]), direction, text)
+      }
+      await checkView('换到左手，从背面看。', 'rear', -1)
+      await checkView('制作60秒繁体中文右腕后两线导览', 'front', 1)
+      await checkView('制作60秒左手背面腕后两线导览', 'rear', -1)
+      await submitIntent('等一下，我没看清楚手腕这里。')
+      await p.waitForFunction(() => window.__guanluoAgent.getWorldState().viewport.viewPreset === 'wrist')
+      await checkView('继续', 'rear', -1)
+      await checkView('暂停', 'rear', -1)
+      await checkView('换到右手', 'rear', -1)
+      await checkView('整课改成英文30秒', 'rear', -1)
+      await checkView('撤销', 'rear', -1)
+      assert.equal(calls.length,before)
+    }
     assert.deepEqual(pageErrors, [])
   }, { url: url + '/', phone: false, viewport: { width: 1280, height: 720 }, offline: false })
 

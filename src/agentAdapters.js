@@ -272,6 +272,7 @@ export function createAgentAdapters(env) {
       routeId: st.routeId,
       pointIndex: st.pointIndex,
       lastViewPreset,
+      wristPreviewIndex: wristPreview?.tour === showcase?.tour ? wristPreview?.index : undefined,
       lastDraft: lastDraft ? structuredClone(lastDraft) : null,
       capturedCount: capturedFrames.length,
       worksRaw: safeGetWorksRaw(),
@@ -312,6 +313,8 @@ export function createAgentAdapters(env) {
     } else if (showcase?.active && !snap.guideSnap) {
       showcase.stop()
     }
+    wristPreview = showcase?.tour && Number.isInteger(snap.wristPreviewIndex)
+      ? {tour:showcase.tour,index:snap.wristPreviewIndex} : null
     sync()
     if (snap.camera && visual) visual.restoreView(snap.camera)
   }
@@ -364,6 +367,14 @@ export function createAgentAdapters(env) {
     try { return describeShare(scene)?.hash || null } catch { return null }
   }
 
+  function recordShotView(draft, index) {
+    // The planner must see the orientation of the active shot, not the
+    // previous tour or the temporary wrist close-up it just replaced.
+    const step = draft?.rows?.[index]?.step
+    lastViewPreset = draft?.task?.wristView || step?.view || (step?.kind === 'fork' ? 'wrist' : 'front')
+    wristPreview = null
+  }
+
   function playDraft(draft, { index = 0, t = 0, paused = true } = {}) {
     const visual = getVisual()
     if (!visual || !draft?.rows?.length || draft.outcome === 'text_only') return false
@@ -379,6 +390,7 @@ export function createAgentAdapters(env) {
       index,
       t
     )
+    recordShotView(draft,index)
     return true
   }
 
@@ -585,7 +597,7 @@ export function createAgentAdapters(env) {
       // attached would expose its quiz, citations and share code on a text task.
       if (!shareable && showcase?.active) showcase.stop()
       lastDraft = draft
-      pendingConfirmEdit = null
+      pendingConfirmEdit = wristPreview = null
       const started = shareable ? playDraft(draft, { paused: true }) : false
       return {
         summary: outcome === 'text_only'
@@ -703,6 +715,7 @@ export function createAgentAdapters(env) {
         case 'play':
           if (wristPreview && wristPreview.tour === showcase.tour && wristPreview.index === snap.index) {
             showcase.jump(snap.index, snap.t)
+            recordShotView(showcase.tour,snap.index)
           }
           wristPreview = null
           showcase.pause(false)
@@ -714,6 +727,7 @@ export function createAgentAdapters(env) {
         case 'stop': showcase.stop(); break
       }
       const after = showcase.active ? showcase.snapshot() : { index: 0, t: 0, steps: [] }
+      if (showcase.tour && ['next','prev','seek'].includes(args.action)) recordShotView(showcase.tour,after.index)
       return {
         summary: `播控 ${args.action}`,
         data: {
@@ -899,7 +913,6 @@ export function createAgentAdapters(env) {
       verifyGuide(draft)
       lastDraft = draft
       pendingConfirmEdit = wristPreview = null
-      lastViewPreset = draft.task.wristView || 'front'
       playDraft(draft, { paused:true })
     }
   }
