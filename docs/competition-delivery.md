@@ -39,7 +39,7 @@ Local rules work without a paid model. Model planning needs separate configurati
 
 ## 離線複驗
 
-建議用 Node.js 24、Git、Chrome 和可寫的臨時目錄。首次安裝依賴需要網絡。從包含歷史記錄的儲存庫根目錄執行。最後一步供本機瀏覽器開啟試用頁。
+建議用 Node.js 24、Git、Chrome 和可寫的臨時目錄。獨立建置 V2 Plus 的預覽圖另需 FFmpeg。首次安裝依賴需要網絡。從包含歷史記錄的儲存庫根目錄執行。最後一步供本機瀏覽器開啟試用頁。
 
 ```sh
 npm ci
@@ -50,10 +50,11 @@ node tests/guide-trial.mjs
 npm run start:pwa
 ```
 
-打開 [本機入口](http://127.0.0.1:4196/?agent=1)。若本機已有發佈分支的 Git 引用，在另一個終端複製已發佈的彈窗版作本機對照，再測正式按鈕、實屏解碼和獨立瀏覽器接收。
+打開 [本機入口](http://127.0.0.1:4196/?agent=1)。在另一個終端建置 V2 Plus 彈窗版，再測正式按鈕、實屏解碼、二次分享及獨立瀏覽器接收。彈窗版沿用已發佈的播放組件，建置時會逐一核對原始檔案雜湊。
 
 ```sh
-git archive origin/gh-pages guide-v2-plus | tar -xf - -C release
+node tools/guide-page.mjs --v2-plus
+node tests/guide-popup.mjs
 node tests/competition-delivery.mjs --matrix --repeat
 ```
 

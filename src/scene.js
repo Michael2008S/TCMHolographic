@@ -447,6 +447,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       status.lastElementChild.onclick=()=>{waiting='';prepareGeometry(kind,options)}
     })
   }
+  function restoreHome(){
+    if(mode==='all'&&document.body.classList.contains('home'))prepareGeometry('vitals',layers)
+  }
   const bands={}
   function update(kind,index,side,options,resetView){
     const scope=options.xray?.scope
@@ -502,7 +505,13 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       body.material.uniforms.alpha.value=options.xray.skin
     }
     const organMode=home?'vitals':kind
-    prepareGeometry(organMode,options)
+    // Behind the receipt dialog the home organs are obscured. Load them
+    // only if the visitor actually returns to the home view.
+    const receipt=home&&document.documentElement.hasAttribute('data-guide-popup')&&
+      document.querySelector('#guideMaker[data-reading][open]')
+    if(receipt){
+      receipt.addEventListener('close',restoreHome,{once:true})
+    }else prepareGeometry(organMode,options)
     organs.update(organMode,options)
     const oldBox=plateBox
     if(!options.plate?.study||waiting)showStudy(null)

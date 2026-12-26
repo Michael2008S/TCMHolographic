@@ -1,3 +1,7 @@
+import {mobileCache} from './mobileCache.js'
+
+const popup=globalThis.document?.documentElement?.hasAttribute?.('data-guide-popup')
+const models=popup?mobileCache('mesh',24*1024*1024):undefined
 // Mesh records are delta-coded along each coordinate axis and in index order.
 // Values are the original int16 coordinates and uint32 indices, without LOD.
 export function decodeMeshes(bytes,records){
@@ -61,7 +65,7 @@ async function inflate(raw){
  const inflated=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
  return new Uint8Array(await new Response(inflated).arrayBuffer())
 }
-export async function getChunk({file,sha256,bytes},store){
+export async function getChunk({file,sha256,bytes},store=models){
  const url=new URL(file,location.href)
  if(store){
    const hit=await store.read(url,sha256,bytes)
@@ -138,6 +142,9 @@ export async function openChunks({model,regions,boxes},fetchChunk=getChunk,body=
   }
   return requests.get(group)
  }
- const [glb]=await Promise.all([body,loadGroup(regions[0])])
+ // A received tour can render the mannequin before anatomical overlays.
+ // The ordinary atlas keeps its original eager chest load.
+ const deferred=popup&&location.hash.startsWith('#guide/')
+ const [glb]=await Promise.all([body,deferred?null:loadGroup(regions[0])])
  return {glb,get:id=>ready.get(id),boxes,load:ids=>Promise.all([...new Set(ids.map(id=>byId.get(id)))].map(loadGroup))}
 }

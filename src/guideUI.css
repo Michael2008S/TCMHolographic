@@ -112,3 +112,15 @@ body:has(#loading[hidden]) #guideDownload{display:none}
 }
 #guideQr .guideReceiverChoice,#agentEvidenceDrawer .guideReceiverChoice{display:block;width:auto;max-width:100%;min-height:36px;background:#14373b;color:#baf7e9;border:1px solid #4e867e;border-radius:10px;padding:5px 12px;cursor:pointer}
 #guideQr .guideReceiverChoice{margin:0 auto 12px}
+html[data-guide-popup] body:has(#loading:not([hidden])) #surface{background:var(--preview) center/auto 96% no-repeat}
+html[data-guide-popup] body:has(#guideMaker[open]) #loading{visibility:hidden}
+#guideActions{display:flex;align-items:stretch;gap:8px;margin:14px 0}
+#guideMaker #guideActions button{margin:0;min-height:46px;width:auto;flex:1}
+#guideMaker #guideListen{background:#94e5ce;color:#092726;font-weight:600;flex:1.6}
+#guideMaker #guideActions button:disabled{opacity:.58}
+/* Leave the head and shoulders of the live atlas visible above the card. */
+html[data-guide-popup] #guideMaker[data-reading]::backdrop{backdrop-filter:none;background:#02141566}
+html[data-guide-popup] body:has(#loading:not([hidden])) #guideMaker[data-reading]::backdrop{background:linear-gradient(#02141544,#02141588),#07171f var(--preview) center/auto 98svh no-repeat}
+@media(max-width:600px) and (orientation:portrait){
+  html[data-guide-popup] #guideMaker[data-reading]:has(#guideActions){margin-block:auto max(4dvh,env(safe-area-inset-bottom))}
+}

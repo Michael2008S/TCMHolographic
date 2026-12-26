@@ -32,6 +32,7 @@ export async function buildGuidePage(){
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  await buildGuidePage()
  if(process.argv.includes("--mobile"))await buildMobileReceiver()
+ if(process.argv.includes('--v2-plus'))await buildPopupGuide()
 }
 
 // Local, independent distribution. Never replace the existing public receiver.
@@ -68,4 +69,39 @@ export async function buildMobileReceiver(){
  }
  await writeFile(out+'index.html',html)
  console.log('独立接收端',out,Buffer.byteLength(html),data.length)
+}
+
+export async function buildPopupGuide(out='release/guide-v2-plus/'){
+ const {build}=await import('esbuild')
+ const {createHash}=await import('node:crypto')
+ const {gzipSync}=await import('node:zlib')
+ const {execFileSync}=await import('node:child_process')
+ const {sourceEdition}=await import('../src/readingEdition.js')
+ await mkdir(out,{recursive:true})
+ const source=await readFile('.work/web/popup.html','utf8')
+ const info=buildInfo(source,pkg.version)
+ if(info.id!==JSON.parse(await readFile('release/guide/receipt.json')).build||
+    !source.includes('guide-v2-plus/')||!source.includes('guide-v3/')||
+    /data-models=|data-agent-bridge=|api\.deepseek\.com|\/agent-bridge/.test(source))throw Error('请核对 V2 Plus 公开构建及版本')
+ const html=source.replace('<head>','<head><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">')
+ const data=gzipSync(html,{level:9})
+ const sha=createHash('sha256').update(data).digest('hex')
+ const file='atlas-'+sha.slice(0,16)+'.bin'
+ const excerpts=Object.fromEntries(sourceEdition('zh-CN').filter(x=>['w0','w1','t1d0','t1d2'].includes(x.id)).map(x=>[x.id,[x.quote,x.ref]]))
+ const boot=await build({entryPoints:['src/guidePopup.js'],bundle:true,minify:true,write:false,charset:'utf8',
+   define:{__ATLAS__:JSON.stringify({file,sha,bytes:data.length}),__EXCERPTS__:JSON.stringify(excerpts)}})
+ // A small poster from the repository's atlas preview, only until WebGL renders.
+ const poster=execFileSync('ffmpeg',['-v','error','-i','dist/预览.png','-vf','crop=iw*0.56:ih*0.9:iw*0.08:ih*0.1,scale=280:-2','-frames:v','1','-f','mjpeg','pipe:1'])
+ const css=await readFile('src/guideUI.css','utf8')
+ const page=(await readFile('src/guidePopup.html','utf8')).replace('/*DIALOG*/',()=>css)
+   .replace('data-guide-popup>',()=>`data-guide-popup style="--preview:url(data:image/jpeg;base64,${poster.toString('base64')})">`)
+   .replace('/*BOOT*/',()=>boot.outputFiles[0].text)
+ const {meshes}=JSON.parse(await readFile('release/guide/receipt.json'))
+ const manifest=JSON.parse(await readFile('src/staticAudioManifest.json'))
+ for(const name of [...meshes,...new Set(Object.values(manifest).map(hash=>'tts-'+hash+'.mp3'))]){
+   await copyFile('release/guide/local/'+name,out+name)
+ }
+ await writeFile(out+file,data)
+ await writeFile(out+'index.html',page)
+ console.log('V2 Plus 弹窗接收页',out,Buffer.byteLength(page),data.length)
 }

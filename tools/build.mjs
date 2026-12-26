@@ -48,6 +48,11 @@ if(process.argv.includes('--web')){
  await writeChunks('release/pwa/',chunks)
  await mkdir('.work/web',{recursive:true})
  await writeFile('.work/web/index.html',online)
+ // V2 Plus is a distinct public client. Share the same catalogue, immutable
+ // models, receiver protections and edition, while retaining its own runtime.
+ const {popupRuntime}=await import('./popup/frozen.mjs')
+ const popup=stamp(await page(catalog.wrap(await bundle([webGeometry(manifest),catalog.plugin,await popupRuntime()],false))))
+ await writeFile('.work/web/popup.html',popup)
  await writeFile('release/pwa/review-progress.json',JSON.stringify(publicProgress(publicReview,version,id),null,2)+'\n')
  const first=Buffer.byteLength(online)+chunks.get(manifest.model.file).length+chunks.get(manifest.regions[0].file).length
  console.log('在线图谱首屏与三维模型合计 '+(first/1048576).toFixed(2)+' MiB，其他 '+(chunks.size-2)+' 个区域按需载入')

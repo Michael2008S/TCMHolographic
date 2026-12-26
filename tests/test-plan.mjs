@@ -156,7 +156,7 @@ export function plan(mode,paths=[]){
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')
        continue
      }
-     if(path==='tools/guide-page.mjs'||path==='tools/guide-release-check.mjs'){
+     if(/^tools\/popup\//.test(path)||/^src\/guidePopup\.(js|html)$/.test(path)||path==='tests/guide-popup.mjs'||path==='tools/guide-page.mjs'||path==='tools/guide-release-check.mjs'){
        keys.push('site/pwa','site/site','site/mobile-site')
        continue
      }

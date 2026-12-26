@@ -191,6 +191,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(!sound||paused){bar.dataset.audioState='captions_only';return}
    reading=true
    credit?.clock?.audioEvent?.({type:'requested',language})
+   voice.prepareGuide?.(credit?.tour,i,cue)
    voice.speak(text,{
      language,
      publicText:true,
@@ -306,6 +307,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)})
  window.addEventListener('pagehide',()=>pause(true))
  return {
+   prepareGuide(draft,unlock=false){voice.prepareGuide?.(draft,0,0,unlock)},
    replay(index){
      if(!Number.isInteger(index)||index<0||index>=steps.length)return
      paused=false;jump(index)

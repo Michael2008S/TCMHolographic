@@ -63,6 +63,28 @@ async function copy(p,selector,url){
  await p.waitForFunction(()=>window.copied!==null)
  assert.equal(await p.evaluate(()=>window.copied),url)
 }
+async function isolatedReceiver(){
+ for(const path of ['guide-v2-plus/','guide-v3/atlas.html']){
+   const p=await tab()
+   try{
+     await p.addInitScript(()=>{
+       const read=Storage.prototype.getItem
+       window.byokReads=0
+       Storage.prototype.getItem=function(key){
+         if(key==='guanluo.byok.session.v1')window.byokReads++
+         return read.call(this,key)
+       }
+     })
+     await p.goto(root+path)
+     await p.waitForSelector('#loading',{state:'hidden'})
+     await p.click('#agentModeToggle')
+     await p.waitForSelector('body.agentFirst #agentDock')
+     assert.equal(await p.isVisible('#agentByokBtn'),false,path)
+     assert.equal(await p.evaluate(()=>window.byokReads),0,path)
+   }finally{await p.close()}
+ }
+ console.log('No model configuration exposed or read on bare receivers')
+}
 async function classic(){
  const p=await tab()
  try{
@@ -231,6 +253,15 @@ async function receive(url,play=false,name=''){
      const readyMs=Math.round(performance.now()-start)
      if(play){
        await shot(p,name||'popup')
+       if(!name){
+         await p.tap('#guideExport summary')
+         assert.equal(await scanGuide(p),url)
+         await p.selectOption('#guideQr .guideReceiverChoice','fast')
+         assert.equal(await scanGuide(p,rapidGuide),rapidGuide+new URL(url).hash)
+         await p.selectOption('#guideQr .guideReceiverChoice','popup')
+         assert.equal(await scanGuide(p),url)
+         await p.tap('#guideExport summary')
+       }
        await p.tap('#guidePlay:enabled')
        await p.waitForSelector('#projection:visible')
        await p.tap('#projectPause')
@@ -329,6 +360,7 @@ async function catalogue(){
  console.log('Catalogue round trips',decoded)
 }
 try{
+ await isolatedReceiver()
  await classic()
  for(let i=1;i<=runs;i++)await primary(i)
  if(matrix)await catalogue()

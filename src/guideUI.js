@@ -884,7 +884,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      }
      return
    }
-   function start(index=0,paused=false){
+   function start(index=0,paused=false,sound=false){
      if(!scene()){
        let noticeEl=out.querySelector('#guideNoWebglNotice')
        if(!noticeEl){
@@ -900,8 +900,11 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        noticeEl.scrollIntoView({block:'nearest'})
        return
      }
+     if(sound)player.prepareGuide?.(draft,true)
      modal.close()
-     play(rows.map(r=>r.step),task.lang,index,paused,draft)
+     if(!document.documentElement.hasAttribute('data-guide-popup'))return play(rows.map(r=>r.step),task.lang,index,paused,draft)
+     play(rows.map(r=>r.step),task.lang,index,paused,draft,0,sound)
+     if(sound&&player.paused&&!paused)player.pause(false)
    }
    if(isReceiver&&!opts.skipSummary){
      const summaryParts=[c.receivedLabel,c.themes[task.topic]||task.topic,c.languages[task.lang]||task.lang,c.duration(task.seconds)]
@@ -922,7 +925,27 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        bar.max=100
        bar.setAttribute('aria-labelledby',label.id)
      }
-     add(out,'button',notice?c.confirmPlay:c.startTour,()=>start()).id='guidePlay'
+     if(document.documentElement.hasAttribute('data-guide-popup')){
+       player.prepareGuide?.(draft)
+       const listen=uiLang==='en'?'Play with audio':uiLang==='zh-Hant'?'開始有聲導覽':'开始有声导览'
+       const muted=uiLang==='en'?'Captions only':uiLang==='zh-Hant'?'僅看畫面':'仅看画面'
+       const controls=add(out,'div','')
+       controls.id='guideActions'
+       const primary=add(controls,'button',listen,()=>start(0,false,true))
+       primary.id='guideListen'
+       const silent=add(controls,'button',muted,()=>start())
+       silent.id='guidePlay'
+       const loading=document.getElementById('loading')
+       if(loading&&!loading.hidden){
+         primary.disabled=silent.disabled=true
+         const observer=new MutationObserver(()=>{
+           if(!loading.hidden)return
+           observer.disconnect()
+           primary.disabled=silent.disabled=false
+         })
+         observer.observe(loading,{attributes:true,attributeFilter:['hidden']})
+       }
+     }else add(out,'button',notice?c.confirmPlay:c.startTour,()=>start()).id='guidePlay'
    }
    if(notice)add(out,'p',uiLang==='zh-CN'?notice:c.reviewPending)
    if(draft.script)add(out,'p',c.aiSummary)
