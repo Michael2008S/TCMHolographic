@@ -1,0 +1,89 @@
+// Run after node tools/build.mjs --web && node tools/guide-page.mjs --mobile.
+import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {createServer} from 'node:http'
+import {once} from 'node:events'
+import {chromium,devices} from './chrome.mjs'
+import {runGuide} from '../src/guideRunner.js'
+import {parseTask} from '../src/guideTask.js'
+import {prepareDelivery,importGuide} from '../src/guideDelivery.js'
+
+const root=new URL('../release/guide-v3/',import.meta.url)
+const read=file=>readFile(new URL(file,root))
+assert.ok((await read('index.html')).length<=20480)
+const requests=[]
+let corrupt=true
+const server=createServer(async(req,res)=>{
+ const file=req.url.split('?')[0].slice(1)||'index.html'
+ if(!/^(index.html|atlas.html|(?:mesh-[a-z]+|player|tts)-[a-f0-9]{16}\.(?:bin|mp3))$/.test(file)){
+   res.writeHead(404).end()
+   return
+ }
+ try{
+   requests.push(file)
+   const bytes=await read(file)
+   const type=file.endsWith('html')?'text/html;charset=utf-8':file.endsWith('mp3')?'audio/mpeg':'application/octet-stream'
+   res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'})
+   if(file.startsWith('player-')){
+     assert.ok(bytes.length<600*1024)
+     if(corrupt){bytes[0]^=1;corrupt=false}
+     res.write(bytes.subarray(0,25000))
+     setTimeout(()=>res.end(bytes.subarray(25000)),140)
+   }else res.end(bytes)
+ }catch{res.destroy()}
+})
+const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--enable-unsafe-swiftshader','--disable-background-networking']})
+try{
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ const base='http://127.0.0.1:'+server.address().port+'/'
+ const ctx=await browser.newContext({...devices['Pixel 7'],deviceScaleFactor:1})
+ const errors=[]
+ const page=await ctx.newPage()
+ page.setDefaultTimeout(15000)
+ page.on('pageerror',e=>errors.push(e.message))
+ const flash=new URL((await readFile(new URL('fixtures/guide-v1/flash-guide.url',import.meta.url),'utf8')).trim()).hash
+ for(const [name,question,lang] of [
+   ['right','用60秒讲解右腕后两线','zh-CN'],['left',null,'en'],
+   ['breath','游客呼吸','zh-Hant'],['digits','两个大指','zh-CN'],
+   ['extended','用90秒讲解右腕后两线','zh-CN']
+ ]){
+   const code=question?prepareDelivery(await runGuide(parseTask(question,{lang}))).code:flash
+   const guide=importGuide(code)
+   requests.length=0
+   await page.goto(base+code,{waitUntil:'domcontentloaded'})
+   if(name==='right'){
+     await page.waitForFunction(()=>document.querySelector('#boot progress')?.value>0)
+     await page.waitForSelector('#boot button')
+     assert.equal(requests.some(x=>x.startsWith('mesh-')),false)
+     await page.tap('#boot button')
+   }
+   await page.waitForSelector('#guidePlay:enabled')
+   if(name==='extended'){
+     assert.equal(new URL(page.url()).pathname,'/atlas.html')
+   }else{
+     assert.equal(requests.includes('atlas.html'),false)
+     assert.equal(await page.isVisible('canvas'),name!=='digits')
+     assert.equal(await page.locator('html').getAttribute('lang'),lang)
+     await page.tap('#guidePlay')
+     for(const [i,row] of guide.rows.entries()){
+       if(i)await page.tap('#next')
+       assert.ok((await page.innerText('#projectTitle')).includes(row.title))
+       assert.equal(await page.textContent('#projectLine'),row.cues[0][1])
+       if(row.citationData)assert.ok((await page.textContent('#sources')).includes(row.citationData.quote))
+     }
+     await page.tap('#guidePlay')
+     await page.locator('#quiz').evaluate(el=>el.open=true)
+     await page.locator('#quiz button').nth(guide.quiz.answer).click()
+     assert.ok(await page.textContent('output'))
+   }
+   console.log(name,guide.rows.length,'shots')
+   await page.goto('about:blank')
+ }
+ await page.goto(base+'#guide/2/1/invalid')
+ await page.waitForSelector('text=Invalid guide')
+ assert.deepEqual(errors,[])
+}finally{
+ await browser.close()
+ server.close()
+}

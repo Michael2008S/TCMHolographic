@@ -1,0 +1,163 @@
+import {importGuide} from './guideDelivery.js'
+import {publicAtlas} from './shareLink.js'
+import {mobileScene} from './mobileScene.js'
+import {createStaticClipPlayer,lookupStaticClip} from './staticSpeech.js'
+import {recordedLines,splitSpeech} from './voice.js'
+
+const $=selector=>document.querySelector(selector)
+function start(draft){
+ const {task:{lang,topic},rows,quiz}=draft
+ const t=(cn,tw,en)=>lang==='en'?en:lang==='zh-Hant'?tw:cn
+ document.documentElement.lang=lang
+ $('#explore').href=publicAtlas
+ $('#explore').textContent=t('探索图谱','探索圖譜','Full atlas')
+ $('small').textContent=t('传统图示与现代解剖参照有别。待复核，仅供科普。','傳統圖示與現代解剖參照有別。待複核，僅供科普。','Traditional illustration and anatomical reference are distinct. Educational preview, pending review.')
+ const play=$('#guidePlay'),sound=$('#projectSound'),notice=$('#notice')
+ const player=createStaticClipPlayer()
+ let view,index=0,cue=0,playing=false,audible=false,elapsed=0,last=0,reading=false,token=0
+ const labelPlay=t('播放','播放','Play')
+ play.textContent=labelPlay
+ sound.textContent=t('听讲解','聽講解','Listen')
+ $('#prev').ariaLabel=t('上一镜','上一鏡','Previous')
+ $('#next').ariaLabel=t('下一镜','下一鏡','Next')
+ function append(tag,text,url){
+  const node=document.createElement(tag)
+  node.textContent=text
+  if(typeof url==='string'&&url.startsWith('https://')){node.href=url;node.target='_blank';node.rel='noopener noreferrer'}
+  $('#sources div').append(node)
+ }
+ function render(){
+  const row=rows[index],source=row.citationData
+  $('#projectTitle').textContent=(index+1)+' / '+rows.length+'　'+row.title
+  $('#projectLine').textContent=row.cues[cue][1]
+  $('#sources summary').textContent=t('本镜出处与说明','本鏡出處與說明','Sources for this shot')
+  $('#sources div').replaceChildren()
+  if(source){
+    append('blockquote',source.quote)
+    append('a',source.ref,source.url)
+    if(source.plain)append('p',source.plain)
+  }
+  for(const proof of row.proof||[])append(proof.url?'a':'p',proof.label,proof.url)
+  append('small',[row.origin,row.warning,row.basis].filter(Boolean).join(' · '))
+  $('#prev').disabled=index===0
+  $('#next').disabled=index===rows.length-1
+  if(topic==='digits'){$('figure').hidden=true;$('#sources').open=true}
+  view?.show(row.step)
+ }
+ function hush(){
+  token++;reading=false
+  player.stop()
+ }
+ async function narrate(){
+  hush()
+  if(!audible||!playing)return
+  const id=token,text=rows[index].cues[cue][1]
+  reading=true
+  try{
+    for(const line of lang==='en'?recordedLines(text):splitSpeech(text)){
+      const url=lookupStaticClip(lang,line)
+      if(!url)throw Error('missing')
+      await player.playClip(url)
+      if(id!==token)return
+    }
+  }catch{
+    if(id===token)notice.textContent=t('仅字幕','僅字幕','Captions only')
+  }finally{if(id===token)reading=false}
+ }
+ function jump(n){
+  index=n;cue=0;elapsed=0
+  render()
+  narrate()
+ }
+ function toggle(on){
+  playing=on
+  play.textContent=on?t('暂停','暫停','Pause'):labelPlay
+  last=performance.now()
+  if(on)narrate()
+  else hush()
+ }
+ function tick(now){
+  requestAnimationFrame(tick)
+  if(!playing)return
+  const row=rows[index],duration=row.seconds*1000
+  elapsed+=Math.max(0,Math.min(now-last,250))
+  last=now
+  const boundary=(row.cues[cue+1]?.[0]??1)*duration
+  if(elapsed>=boundary){
+    elapsed=boundary
+    if(reading)return
+    if(cue+1<row.cues.length){
+      $('#projectLine').textContent=row.cues[++cue][1]
+      narrate()
+    }else if(index+1<rows.length)jump(index+1)
+    else{
+      toggle(false)
+      $('#quiz').open=true
+      jump(0)
+    }
+    return
+  }
+  view?.tick(elapsed/duration)
+ }
+ function review(){
+  $('#quiz').hidden=!quiz
+  if(!quiz)return
+  $('#quiz summary').textContent=t('互动测验','互動測驗','Quiz')
+  $('#quiz p').textContent=quiz.prompt
+  quiz.choices.forEach((text,i)=>{
+    const option=document.createElement('button')
+    option.textContent=text
+    option.onclick=()=>{
+      const correct=i===quiz.answer
+      $('output').textContent=correct?t('回答正确','回答正確','Correct'):t('再观察一次','再觀察一次','Take another look')
+      const target=rows.findIndex(r=>r.uid===quiz.target)
+      if(!correct&&target>=0){toggle(false);jump(target)}
+    }
+    $('#quiz div').append(option)
+  })
+ }
+ play.onclick=()=>{
+  for(const element of [sound,$('#next'),$('#prev')])element.hidden=false
+  toggle(!playing)
+ }
+ sound.onclick=()=>{
+  audible=!audible
+  sound.setAttribute('aria-pressed',String(audible))
+  sound.textContent=audible?t('静音','靜音','Mute'):t('听讲解','聽講解','Listen')
+  narrate()
+ }
+ $('#prev').onclick=()=>jump(index-1)
+ $('#next').onclick=()=>jump(index+1)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)toggle(false)})
+ window.addEventListener('pagehide',()=>toggle(false))
+ addEventListener('hashchange',()=>location.reload())
+ async function init(){
+  render()
+  review()
+  $('#guideDownload').lang=lang
+  $('#loading').hidden=false
+  if(topic!=='digits')view=await mobileScene($('canvas'),draft.task,rows)
+  render()
+  $('#loading').hidden=$('#guideDownload').hidden=true
+  play.disabled=false
+  requestAnimationFrame(tick)
+ }
+ init().catch(()=>{
+  $('#guideDownload').hidden=true
+  notice.textContent=t('三维加载失败，请重试','三維載入失敗，請重試','Could not load 3D view')
+  play.disabled=false
+  play.textContent=t('重试','重試','Retry')
+  play.onclick=()=>location.reload()
+ })
+
+}
+// Keep extended sequences and arbitrary shared atlas views pixel-compatible.
+try{
+ const draft=importGuide(location.hash)
+ if(draft.task.topic==='frame'||(draft.task.topic==='wrist'&&draft.rows.some(({step})=>
+   !['point','fork','route'].includes(step.kind)||!step.id.startsWith('LU')))){
+   location.replace('./atlas.html'+location.hash)
+ }else start(draft)
+}catch{
+ $('main').textContent='导览编号无效或版本不兼容 · Invalid guide'
+}

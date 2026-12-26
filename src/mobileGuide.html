@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#071b20"><title>观络 · GuanLuo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071b20;color:#edf8f6;font:16px/1.6 system-ui}
+main{margin:auto;max-width:760px;padding:16px 18px max(16px,env(safe-area-inset-bottom))}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+button{-webkit-tap-highlight-color:transparent}#sources a{display:block;margin:.5em 0}header{font-size:14px;color:#96dcc8;letter-spacing:.08em}
+a,summary{color:#87e5cb;cursor:pointer}
+h1{font-size:clamp(18px,5vw,24px);line-height:1.35;margin:14px 0}
+figure{margin:0;position:relative;display:grid;place-items:center;border-radius:18px;background:radial-gradient(ellipse at center,#1c4349,#0c242b);overflow:hidden}
+canvas{display:block;width:100%;height:clamp(235px,45svh,500px);touch-action:none}
+#guideDownload{position:absolute;padding:20px;background:#0b282f;border-radius:12px}
+progress{display:block;width:100%;accent-color:#70ebbe}
+button{border:1px solid #34625f;color:#d8f6ec;background:#0b282f;border-radius:24px;padding:10px 15px;min-height:44px;font:inherit;cursor:pointer}
+button:disabled{opacity:.45}
+#guidePlay,#projectSound[aria-pressed=true]{background:#9aeacf;color:#062d2a;border-color:transparent}
+#projectLine{font-size:18px;min-height:3.2em;margin:12px 0}
+details{padding:14px 0;border-bottom:1px solid #235056}
+details button{display:block;width:100%;text-align:start;margin:10px 0}
+small,#notice{color:#b5cbc7;display:block;margin:12px 0}
+blockquote{font-family:serif;margin:8px 0;color:#ffde99;font-size:21px}
+#sources{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<header><b>观络 · GUANLUO</b><a id="explore"></a></header>
+<h1 id="projectTitle"></h1>
+<figure><canvas></canvas><div id="guideDownload"><span></span><progress max="100"></progress></div></figure>
+<div id="loading" hidden></div>
+<div id="projectLine"></div>
+<nav><button id="guidePlay" disabled></button><button id="projectSound" hidden></button>
+<button id="prev" hidden>←</button><button id="next" hidden>→</button></nav>
+<div role="status" id="notice"></div>
+<details id="sources"><summary></summary><div></div></details>
+<details id="quiz"><summary></summary><p></p><div></div><output></output></details>
+<small></small>
+</main><script>/*PLAYER*/</script></body></html>

@@ -41,8 +41,18 @@ export async function buildMobileReceiver(){
  const {build}=await import('esbuild')
  const out='release/guide-v3/'
  await mkdir(out,{recursive:true})
- const source=await readFile('release/guide/local/index.html')
+ const {splitGeometry}=await import('./mesh-chunks.mjs')
+ const {manifest:geometry}=await splitGeometry()
+ const region=key=>geometry.regions.find(g=>g.records.some(([id])=>id===key))
+ const groups={body:geometry.model,hand:region('hands'),chest:region('diaphragm'),cage:region('ribs'),reference:region('spine')}
+ const player=await build({entryPoints:['src/mobileGuide.js'],bundle:true,write:false,minify:true,
+   charset:'utf8',target:'es2021',define:{__MOBILE_MESH__:JSON.stringify(groups)}})
+ const templatePlayer=await readFile('src/mobileGuide.html','utf8')
+ const source=templatePlayer.replace('/*PLAYER*/',()=>player.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
+ if(source.includes('api.deepseek.com')||source.includes('/agent-bridge'))throw Error('非公开接收端')
+ await copyFile('release/guide/local/index.html',out+'atlas.html')
  const data=gzipSync(source,{level:9})
+ if(data.length>600*1024)throw Error('移动播放器超过 600 KiB')
  const sha=createHash('sha256').update(data).digest('hex')
  const file='player-'+sha.slice(0,16)+'.bin'
  await writeFile(out+file,data)

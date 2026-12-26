@@ -74,6 +74,10 @@ export function plan(mode,paths=[]){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
      }
+     if(/^src\/mobile(Guide|Scene|Assets|Speech|Cache)\.(js|html)$/.test(path)||path==='tests/mobile-guide.mjs'){
+       keys.push('site/mobile-site','site/meshDemand')
+       continue
+     }
      if(path==='tools/mesh-chunks.mjs'||path==='tests/meshChunks.test.mjs'){
        keys.push('site/meshDemand','core/renderQuality','core/spatial')
        continue
