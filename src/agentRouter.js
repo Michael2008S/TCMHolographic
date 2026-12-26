@@ -112,6 +112,12 @@ export function classifySystem1(input, state = {}) {
     return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: blockedReason, message: notices[blockedReason] || notices.safety }
   }
 
+  // In a read-only lookup the excluded actions are not scene or guide intents.
+  if (/(?:只|仅)(?:需|要|想)?(?:检索|查找|查阅|查询|搜索|查证|查)/.test(simple) &&
+      /古籍|原文|原典|原句/.test(simple) && /别|不要|无需|不用|禁止/.test(simple)) {
+    return {routed:'defer_to_planner', reason:'classics_only', input:raw}
+  }
+
   const q = simple.replace(/[。,，、！？?!；;\s]/g, '')
   const rawLower = raw.toLowerCase()
   const enClean = rawLower.replace(/[.!?,;:]+$/g, '').replace(/\s+/g, ' ').trim()
@@ -339,11 +345,11 @@ function pairIds(input) {
   return pair ? [...links, pair].map(e => e.id) : []
 }
 
-function incompleteSteps(input, reply, results, state, restoreLayer) {
+function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnly) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
   const explanation = /^(请)?(解释|说明|如何|怎么|怎样|为什么|教我如何|告诉我如何|what |how |why |explain )/i.test(request) && !/然后|再帮我|并执行|and then/i.test(request)
-  const operations = (explanation ? '' : request) + '\n' + (/已|完成|成功|done|completed|have |hidden|generated/i.test(claim) ? claim : '')
+  const operations = classicsOnly ? '检索古籍' : (explanation ? '' : request) + '\n' + (/已|完成|成功|done|completed|have |hidden|generated/i.test(claim) ? claim : '')
   const successes = results.filter(r => r.ok)
   const has = (tool, valid = () => true) => successes.some(r => r.tool === tool && valid(r.data))
   const missing = []
@@ -367,6 +373,7 @@ function incompleteSteps(input, reply, results, state, restoreLayer) {
     if (!cue?.active || cue.shotIndex !== 0 || !cue.evidence?.items?.length) missing.push('展示第一镜出处')
   }
   if (/分享|二维码|发送|share|send|qr code/i.test(operations) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
+  if (classicsOnly && /已(?:成功)?(?:分享|生成导览|打开图层)/.test(claim)) missing.push('无法证实的操作声明')
   if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
   // A rejected draft is never executed. Once a corrected reply passes, still
   // check the preceding operation so a failed tool cannot be hidden by a retry.
@@ -421,7 +428,8 @@ export function createAgentRouter({
 
     // Multi-turn coreference & explicit audit export take priority after safety guard.
     const memRoute = memory?.resolveReference?.(input, state)
-    const route = memRoute || rawRoute
+    const classicsOnly = rawRoute.reason === 'classics_only'
+    const route = classicsOnly ? rawRoute : memRoute || rawRoute
 
     if (route.routed === 'clarify') {
       return {
@@ -604,7 +612,10 @@ export function createAgentRouter({
         }
 
         // Requesting a confirmation is a tool step. Only the user can approve it.
-        if (proposal?.done && /发起(?:分享)?二维码|发起分享申请/.test(followUp) &&
+        if (classicsOnly && proposal?.tool && !['knowledge.search_classics','world.get_state'].includes(proposal.tool)) {
+          proposal = {invalid:'read_only', reason:'用户只要求查原文，仅可调用 knowledge.search_classics，不可控制场景、生成或分享。'}
+        }
+        if (!classicsOnly && proposal?.done && /发起(?:分享)?二维码|发起分享申请/.test(followUp) &&
             !/不要|别发起|无需|禁止|不用|取消|如何|怎么/.test(followUp) &&
             stepState.guide?.shareable && stepState.guide?.outcome === 'ready' &&
             !results.some(r => r.tool === 'delivery.prepare_share')) {
@@ -619,7 +630,7 @@ export function createAgentRouter({
           proposal = {invalid:'unverified_classic', reason:'本轮没有古籍检索依据，请仅使用本轮已查到的图谱关系编号，不要引用书名。'}
         }
         if (proposal?.done) {
-          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer)
+          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer, classicsOnly)
           if (missing.length) {
             const completed = results.filter(r => r.ok).map(r => r.tool)
             return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'INCOMPLETE_TASK',

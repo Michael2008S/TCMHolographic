@@ -471,3 +471,23 @@ test('planner graph evidence distinguishes the channel from its namesake organ',
   assert.equal(summary.edges[0].to,'脾')
   assert.equal(summary.edges[1].fromName,undefined)
 })
+
+test('exclusive classics search cannot trigger guide clarification, layer changes or sharing',async()=>{
+  const {bus,executed}=makeTestBus()
+  const proxy={...bus,executeTool:async(...args)=>{
+    const result=await bus.executeTool(...args)
+    return {...result,data:{items:[{quote:'從腕後直出次指內廉'}]}}
+  }}
+  const prompt='只检索腕后分支的古籍原文，不要打开骨骼，也不要生成导览或分享。'
+  for(const tool of ['guide.plan','delivery.prepare_share','viewport.set_layers']){
+    const router=createAgentRouter({bus:proxy,planner:async({step})=>[
+      {tool,arguments:{}},
+      {tool:'knowledge.search_classics',arguments:{query:'腕后'}},
+      {done:true,reply:'已找到原句，未生成导览或分享，待复核。'}
+    ][step]})
+    const out=await router.handle(prompt,{consent:true})
+    assert.equal(out.ok,true)
+    assert.equal(out.results[0].invalid,'read_only')
+  }
+  assert.deepEqual(executed.map(([tool])=>tool),Array(3).fill('knowledge.search_classics'))
+})
