@@ -46,7 +46,9 @@ export function isGuideReceiverPage(loc = defaultLocation()) {
   if (!loc) return false
   const pathname = String(loc.pathname || '')
   const hash = String(loc.hash || '')
-  return /(?:^|\/)guide-v\d+\.html$/i.test(pathname) || hash.startsWith('#guide/')
+  return /(?:^|\/)guide-v\d+\.html$/i.test(pathname) ||
+    /(?:^|\/)guide-v(?:2(?:-plus)?|3)(?:\/(?:(?:index|atlas)\.html)?)?$/i.test(pathname) ||
+    hash.startsWith('#guide/')
 }
 
 export function normalizeChatCompletionsUrl(baseUrl) {

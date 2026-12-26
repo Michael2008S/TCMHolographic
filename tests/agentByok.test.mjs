@@ -118,6 +118,17 @@ test('session storage BYOK helpers isolate receiver pages and never touch localS
   assert.equal(saved.endpoint, 'https://gateway.example/v1/chat/completions')
   assert.deepEqual(session.keys(), [BYOK_SESSION_KEY])
   assert.equal(hasByokConfig({ storage: session, loc: { pathname: '/atlas.html', hash: '' } }), true)
+  // Directory receivers remain isolated even after a user closes the guide
+  // or clears the URL fragment while a model key is present in the tab.
+  for (const dir of ['guide-v2', 'guide-v3', 'guide-v2-plus']) {
+    for (const suffix of ['', '/', '/index.html', '/atlas.html']) {
+      const loc = { pathname: '/TCMHolographic/' + dir + suffix, hash: '' }
+      assert.equal(isGuideReceiverPage(loc), true, loc.pathname)
+      assert.equal(loadByokConfig({ storage: session, loc }), null)
+      assert.throws(() => saveByokConfig(saved, { storage: session, loc }), /扫码接收页/)
+    }
+  }
+  assert.equal(isGuideReceiverPage({ pathname: '/guide-v2-plus-demo/' }), false)
   // Disabled on QR guide receiver page even when session has a key.
   assert.equal(loadByokConfig({ storage: session, loc: { pathname: '/guide-v1.html', hash: '' } }), null)
   assert.equal(hasByokConfig({ storage: session, loc: { pathname: '/atlas.html', hash: '#guide/2/1/wrist' } }), false)
