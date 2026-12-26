@@ -142,7 +142,7 @@ export function createAgentKernel({
     return null
   }
 
-  async function runValidated(spec, args, { source, session, callId, effectiveRisk, started, skipApprovalCheck = false, skipUndoPush = false, approvalMeta = null }) {
+  async function runValidated(spec, args, { source, session, signal, callId, effectiveRisk, started, skipApprovalCheck = false, skipUndoPush = false, approvalMeta = null }) {
     // Step 4: Capability & evidence boundary gate
     const state = getState()
     const boundary = checkBoundaries(spec, args, state)
@@ -198,13 +198,13 @@ export function createAgentKernel({
     // Step 7: Atomic execution + optional post-verify with auto-rollback
     let result
     try {
-      result = await execute(spec.name, args, { source, session, approved: skipApprovalCheck })
+      result = await execute(spec.name, args, { source, session, signal, approved: skipApprovalCheck })
       if (verifyResult) {
         const issue = await verifyResult(spec.name, args, result)
         if (issue) throw new Error(typeof issue === 'string' ? issue : issue.message || '核验未通过')
       }
     } catch (err) {
-      if (snapshot && typeof restoreSnapshot === 'function') {
+      if (!signal?.aborted && snapshot && typeof restoreSnapshot === 'function') {
         try { restoreSnapshot(snapshot) } catch { /* keep original error */ }
       }
       return fail(
@@ -300,7 +300,11 @@ export function createAgentKernel({
       }
     }
 
+    if (ctx.interrupted?.() || ctx.signal?.aborted) {
+      return fail(spec.name, callId, effectiveRisk, 'CANCELLED', '任务已取消', started, source)
+    }
     return runValidated(spec, cleanArgs, {
+      signal: ctx.signal,
       source,
       callId,
       effectiveRisk,

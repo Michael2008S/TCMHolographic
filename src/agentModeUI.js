@@ -833,7 +833,15 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     renderTrace()
   }
 
+  let intentVersion = 0
+  function interruptIntent() {
+    intentVersion++
+    sendBtn.disabled = false
+    router.cancel()
+  }
+
   function setMode(agentFirst, notify = true) {
+    if (!agentFirst) interruptIntent()
     const changed = document.body.classList.contains('agentFirst') !== agentFirst
     document.body.classList.toggle('agentFirst', agentFirst)
     toggleBtn.setAttribute('aria-pressed', String(agentFirst))
@@ -853,6 +861,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const c = curCopy()
     const trimmed = String(text || '').trim()
     if (!trimmed) return
+    const version = ++intentVersion
     sendBtn.disabled = true
     setStatus(c.running(trimmed), 'info')
     try {
@@ -861,6 +870,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         provider: s2ProviderSelect?.value || null,
         source: 'agent_ui'
       })
+      if (version !== intentVersion) return
       lastUsage = out.requests
       if (out.ok) {
         if (out.action === 'export_audit') {
@@ -879,9 +889,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         setStatus(`${out.code ? out.code + '：' : ''}${out.message}`, 'error')
       }
     } catch (err) {
-      setStatus(err?.message || c.errorFallback, 'error')
+      if (version === intentVersion) setStatus(err?.message || c.errorFallback, 'error')
     } finally {
-      sendBtn.disabled = false
+      if (version === intentVersion) sendBtn.disabled = false
       renderState()
     }
   }
@@ -922,7 +932,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   takeoverBtn.onclick = async () => {
     stopSpeaking(true)
     const c = curCopy()
-    router.cancel()
+    interruptIntent()
     const state = bus.getWorldState({ includeVisibleParts: false })
     if (state.guide.active) {
       const action = state.guide.playing ? 'pause' : 'play'

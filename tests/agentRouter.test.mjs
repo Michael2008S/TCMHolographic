@@ -259,3 +259,26 @@ test('summary counts transport attempts inside guide planning and outer requests
   assert.equal(out.modelCalls,4)
   assert.deepEqual(out.requests,{planner:2,guide:2})
 })
+
+test('cancel, deadline and a newer local intent suppress stale planner actions and done', async () => {
+  const input = '请帮我组合完成一个复杂对比演示任务'
+  for (const mode of ['cancel', 'deadline', 'replace', 'lateDone', 'hang']) {
+    const { bus, executed } = makeTestBus()
+    let time = 0
+    const router = createAgentRouter({
+      bus, now: () => time, budgetMs: 30,
+      planner: async () => {
+        if (mode === 'hang') return new Promise(() => {})
+        if (mode === 'replace') await router.handle('看背面')
+        else if (mode === 'cancel') router.cancel()
+        else time = 31
+        if (mode === 'lateDone') return { done: true, reply: 'completed' }
+        return { tool: 'viewport.set_layers', arguments: { bones: false } }
+      }
+    })
+    const result = await router.handle(input, { consent: true })
+    assert.equal(result.code, ['replace','cancel'].includes(mode) ? 'CANCELLED' : 'BUDGET_EXCEEDED', mode)
+    assert.equal(executed.some(([tool]) => tool === 'viewport.set_layers'), false, mode)
+    assert.equal(result.modelCalls, 1)
+  }
+})

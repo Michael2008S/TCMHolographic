@@ -303,6 +303,7 @@ export function createAgentRouter({
   }
 
   async function handle(input, { consent = false, provider = null, signal, source = 'agent_router' } = {}) {
+    cancel()
     const state = bus.getWorldState({ includeVisibleParts: false })
     const rawRoute = classifySystem1(input, state)
 
@@ -411,7 +412,6 @@ export function createAgentRouter({
     }
 
     // Bounded System 2 loop
-    cancel()
     const controller = new AbortController()
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
@@ -422,32 +422,47 @@ export function createAgentRouter({
     const results = []
 
     let retries = 0
-
+    let expired = false
+    function expire() {
+      expired = true
+      controller.abort()
+    }
+    const timer = setTimeout(expire, budgetMs)
+    function interrupted() {
+      if (!linkedSignal.aborted && now() - started >= budgetMs) expire()
+      return linkedSignal.aborted
+    }
+    function stopped() {
+      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), results, ...usage(),
+        code: expired ? 'BUDGET_EXCEEDED' : 'CANCELLED',
+        message: expired ? '规划已达时间预算上限，已安全停在当前状态。' : '已暂停并取消多步规划。' }
+    }
+    // Some model clients ignore AbortSignal. Stop waiting even then.
+    let onAbort
+    const aborted = new Promise(resolve => {
+      onAbort = () => resolve(null)
+      linkedSignal.addEventListener('abort', onAbort, { once: true })
+    })
+    const wait = work => Promise.race([work, aborted])
     try {
       for (let step = 0; step < maxSteps; step++) {
-        if (linkedSignal.aborted) {
-          return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, ...usage() }
-        }
-        if (now() - started >= budgetMs) {
-          return { ok: false, tier: 'system2', code: 'BUDGET_EXCEEDED', message: '规划已达时间预算上限，已安全停在当前状态。', results, ...usage() }
-        }
+        if (interrupted()) return stopped()
 
         const stepState = bus.getWorldState({ includeVisibleParts: false })
         if (!session) requests.planner++
         let proposal
         try {
-          proposal = await planner({
+          proposal = await wait(planner({
             input: route.input,
             step,
             maxSteps,
             state: stepState,
             history: results,
             session, provider
-          }, linkedSignal)
+          }, linkedSignal))
+          if (interrupted()) return stopped()
         } catch (err) {
-          if (linkedSignal.aborted) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'CANCELLED', message: '已暂停并取消多步规划。', results, ...usage() }
-          }
+          if (interrupted()) return stopped()
           retries++
           if (retries > maxRetries) {
             return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, ...usage() }
@@ -481,7 +496,11 @@ export function createAgentRouter({
           continue
         }
 
-        const res = await bus.executeTool(proposal.tool, proposal.arguments || {}, { source: `${source}:s2`, session })
+        if (interrupted()) return stopped()
+        const res = await wait(bus.executeTool(proposal.tool, proposal.arguments || {}, {
+          source: `${source}:s2`, session, signal: linkedSignal, interrupted
+        }))
+        if (interrupted()) return stopped()
         results.push(res)
         if (res.ok) {
           memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })
@@ -501,6 +520,8 @@ export function createAgentRouter({
 
       return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, ...usage() }
     } finally {
+      clearTimeout(timer)
+      linkedSignal.removeEventListener('abort', onAbort)
       if (activeController === controller) activeController = null
     }
   }

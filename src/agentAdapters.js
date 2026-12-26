@@ -544,7 +544,8 @@ export function createAgentAdapters(env) {
       delete task.dualSide
       const requestedMode = args.mode === 'model' ? 'model' : 'local'
       const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider(ctx.session) : null
-      const draft = await runGuide(task, decider ? { decide: decider, write: decider } : {})
+      const draft = await runGuide(task, { signal: ctx.signal, ...(decider ? { decide: decider, write: decider } : {}) })
+      ctx.signal?.throwIfAborted()
       const fallbackReason = requestedMode === 'model' && task.topic !== 'middle' && !decider ? 'no_live_provider' : null
       const outcome = draftOutcome(draft)
       const shareable = isShareableDraft(draft)
@@ -607,7 +608,9 @@ export function createAgentAdapters(env) {
       }
       const from = args.scope === 'whole' ? 0 : (args.fromShotIndex ?? 0)
       const preview = await reviseGuide(draft, edit, from)
+      ctx.signal?.throwIfAborted()
       const next = await confirmRevision(preview)
+      ctx.signal?.throwIfAborted()
       verifyGuide(next)
       lastDraft = next
       pendingConfirmEdit = null
