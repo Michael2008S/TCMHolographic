@@ -23,7 +23,12 @@ details{padding:14px 0;border-bottom:1px solid #235056}
 details button{display:block;width:100%;text-align:start;margin:10px 0}
 small,#notice{color:#b5cbc7;display:block;margin:12px 0}
 blockquote{font-family:serif;margin:8px 0;color:#ffde99;font-size:21px}
-#sources{overflow-wrap:anywhere}
+#sources,#guideTranscript,main{overflow-wrap:anywhere}
+#guideTranscript ol{padding-inline-start:1.5em}
+#guideTranscript button[aria-current=true]{border-color:#90e3c3}
+#guideTranscript button{font-size:1em;line-height:1.6;border-radius:12px}
+#guideTranscript b{display:block;color:#98e2cc}
+#guideTranscript span{display:block;margin-top:4px}
 [hidden]{display:none!important}
 </style></head><body>
 <main>
@@ -38,6 +43,7 @@ blockquote{font-family:serif;margin:8px 0;color:#ffde99;font-size:21px}
 <nav><button id="listen" disabled></button><button id="guidePlay" disabled></button><button id="projectSound" hidden></button>
 <button id="prev" hidden>←</button><button id="next" hidden>→</button></nav>
 <div role="status" id="notice"></div>
+<details id="guideTranscript"><summary></summary><ol></ol></details>
 <details id="sources"><summary></summary><div></div></details>
 <details id="quiz"><summary></summary><p></p><div></div><output></output></details>
 <small></small>

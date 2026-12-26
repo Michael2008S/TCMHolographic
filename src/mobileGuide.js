@@ -29,8 +29,32 @@ function start(draft){
   if(typeof url==='string'&&url.startsWith('https://')){node.href=url;node.target='_blank';node.rel='noopener noreferrer'}
   $('#sources div').append(node)
  }
+ function transcript(){
+  $('#guideTranscript summary').textContent=t('逐镜读讲稿','逐鏡讀講稿','Read all captions')
+  rows.forEach((row,n)=>{
+    const li=document.createElement('li')
+    const button=document.createElement('button')
+    const heading=document.createElement('b')
+    heading.textContent=row.title+' · '+row.seconds+' s'
+    button.append(heading)
+    for(const [,text] of row.cues){
+      const span=document.createElement('span')
+      span.textContent=text
+      button.append(span)
+    }
+    button.onclick=()=>{
+      if(playing)toggle(false)
+      jump(n)
+      $('#sources').open=true
+      $('#sources').scrollIntoView({block:'nearest'})
+    }
+    li.append(button)
+    $('#guideTranscript ol').append(li)
+  })
+ }
  function render(){
   const row=rows[index],source=row.citationData
+  document.querySelectorAll('#guideTranscript button').forEach((b,n)=>b.setAttribute('aria-current',String(index===n)))
   $('#projectTitle').textContent=(index+1)+' / '+rows.length+'　'+row.title
   $('#projectLine').textContent=row.cues[cue][1]
   $('#sources summary').textContent=t('本镜出处与说明','本鏡出處與說明','Sources for this shot')
@@ -175,6 +199,7 @@ function start(draft){
  window.addEventListener('pagehide',()=>{if(playing)toggle(false)})
  addEventListener('hashchange',()=>location.reload())
  async function init(){
+  transcript()
   render()
   review()
   $('#guideDownload').lang=lang
@@ -194,8 +219,12 @@ function start(draft){
   requestAnimationFrame(tick)
  }
  init().catch(()=>{
-  $('#guideDownload').hidden=true
-  notice.textContent=t('三维加载失败，请重试','三維載入失敗，請重試','Could not load 3D view')
+  view=null
+  $('figure').hidden=$('#loading').hidden=$('#guideDownload').hidden=true
+  $('#guideTranscript').open=$('#sources').open=true
+  $('#prev').hidden=$('#next').hidden=false
+  render()
+  notice.textContent=t('三维未加载。可逐镜读讲稿、查出处、答题，或重试。','三維未載入。可逐鏡讀講稿、查出處、答題，或重試。','3D unavailable. Read captions, check sources, take the quiz or retry.')
   play.disabled=false
   listen.hidden=true
   play.textContent=t('重试','重試','Retry')

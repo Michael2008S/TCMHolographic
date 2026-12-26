@@ -188,6 +188,30 @@ try{
  assert.match(await fallback.innerText('#notice'),/device voice/)
  await fallback.tap('#guidePlay')
  await fallback.close()
+ // A missing graphics context must not take away evidence or the quiz.
+ const reader=await browser.newPage({...devices['Pixel 7'],viewport:{width:320,height:568}})
+ reader.on('pageerror',e=>errors.push(e.message))
+ await reader.addInitScript(()=>{
+   const get=HTMLCanvasElement.prototype.getContext
+   HTMLCanvasElement.prototype.getContext=function(name,...args){
+     return /webgl/.test(name)?null:get.call(this,name,...args)
+   }
+ })
+ const sample=importGuide(flash)
+ await reader.goto(base+flash)
+ await reader.waitForSelector('#guideTranscript[open]')
+ assert.equal(await reader.isVisible('figure'),false)
+ assert.equal(await reader.locator('#guideTranscript button').count(),sample.rows.length)
+ await reader.locator('#guideTranscript button').last().click()
+ assert.ok((await reader.innerText('#projectTitle')).includes(sample.rows.at(-1).title))
+ assert.ok((await reader.innerText('#sources')).includes(sample.rows.at(-1).citationData.quote))
+ await reader.click('#quiz summary')
+ await reader.locator('#quiz button').nth(1-sample.quiz.answer).click()
+ assert.equal(await reader.innerText('output'),'Take another look')
+ await reader.locator('#quiz button').nth(sample.quiz.answer).click()
+ assert.equal(await reader.innerText('output'),'Correct')
+ assert.equal(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+ await reader.close()
  assert.deepEqual(errors,[])
 }finally{
  await browser.close()
