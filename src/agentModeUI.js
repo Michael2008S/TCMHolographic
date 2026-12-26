@@ -1,6 +1,7 @@
 // Optional Agent-First minimalist UI mode (default OFF; Classic UI preserved).
 // Full trilingual (zh-CN / zh-Hant / en), multi-turn memory, sanitized audit export.
 import css from './agentMode.css'
+import { shelfTitle, showShelf } from './guideShelf.js'
 import { guideChoice } from './agentRouter.js'
 import { guideRanges } from './guideDecision.js'
 import { classifyTraceEvent } from './guideUI.js'
@@ -974,7 +975,20 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (!guideChoices?.length && !receiver && state.viewport.webglAvailable !== false) {
       const choose = el('button', { id:'agentWorkshopOpen', type:'button' }, c.workshop[0])
       choose.onclick = openWorkshop
-      quickChips.append(choose)
+      const saved = el('button', { id:'agentToursOpen', type:'button' }, shelfTitle(c.lang))
+      saved.onclick = () => {
+        interruptIntent()
+        drawerTitle.textContent = shelfTitle(c.lang)
+        drawer.hidden = false
+        showShelf({host:drawerBody,lang:c.lang,bus,el,opened:message=>{
+          drawer.hidden = true
+          drawerBody.replaceChildren()
+          tracePill.open = false
+          setStatus(message,'info')
+          renderState()
+        }})
+      }
+      quickChips.append(choose,saved)
     }
     for (const { label, prompt, seconds, language } of chips) {
       const detail = language && !label.endsWith(' s') ? ' · ' + language + ' ' + seconds + 's' : ''

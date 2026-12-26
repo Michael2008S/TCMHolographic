@@ -235,6 +235,14 @@ export function createAgentBus(adapters = {}, options = {}) {
     getRecentTrace: kernel.getRecentTrace,
     // In-page inspector only. Not part of the world or the MCP interface.
     readGuideActivity: lang => adapters.readGuideActivity?.(lang),
+    currentGuideCode: () => adapters.currentGuideCode?.(),
+    openLocalGuide(code) {
+      const snapshot = adapters.captureSnapshot()
+      try { adapters.loadLocalGuide(code) }
+      catch(error) { adapters.restoreSnapshot(snapshot); throw error }
+      pushUndo({tool:'guide.plan',summary:'恢复本机导览',snapshot})
+      markExternalChange('open_local_guide')
+    },
     getPolicy: () => BOUNDARIES_POLICY,
     subscribe,
     markExternalChange,

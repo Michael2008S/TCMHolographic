@@ -12,7 +12,7 @@ import { sourceEdition } from './readingEdition.js'
 import { tourIntent, reviseGuide, confirmRevision, cueEvidence, cueSource } from './guidePlayback.js'
 import { verifyGuide } from './guideVerify.js'
 import {guideActivity,guideStep} from './guideTrace.js'
-import { prepareDelivery, guideReader, deliveryPreview } from './guideDelivery.js'
+import { prepareDelivery, guideReader, deliveryPreview, importGuide } from './guideDelivery.js'
 import { formatCueEvidence } from './guideUI.js'
 import { sceneBasis, feedback, review } from './reviewPanel.js'
 import { createGuideClock } from './guideTiming.js'
@@ -882,7 +882,20 @@ export function createAgentAdapters(env) {
   }
 
   return { readWorld, captureSnapshot, restoreSnapshot, isTweenBusy, preCheckRisk, tools,
-    readGuideActivity: lang => guideActivity(currentDraft(),lang) }
+    readGuideActivity: lang => guideActivity(currentDraft(),lang),
+    currentGuideCode() {
+      const draft = currentDraft()
+      return isShareableDraft(draft) ? prepareDelivery(draft).code : null
+    },
+    loadLocalGuide(code) {
+      const draft = importGuide(code)
+      verifyGuide(draft)
+      lastDraft = draft
+      pendingConfirmEdit = wristPreview = null
+      lastViewPreset = draft.task.wristView || 'front'
+      playDraft(draft, { paused:true })
+    }
+  }
 }
 
 // Compact in-page human approval host for L2 actions. Only real DOM clicks

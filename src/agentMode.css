@@ -150,3 +150,8 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
 #agentGuideSteps p{margin:6px 0;line-height:1.6;overflow-wrap:anywhere;white-space:pre-line;font-size:12px}
 #agentGuideSteps details[open]{padding-bottom:8px}
 @media(max-width:640px){#agentTracePill[open]{width:auto;z-index:10015}#agentTraceList{max-height:40dvh}}
+.agentShelf{display:grid;gap:9px}
+.agentShelf>small{color:#a2d5ce}
+.agentShelf [role=status]{color:#ffd590}
+.agentShelf>button{width:fit-content;border:none;border-radius:9px;color:#082c2c;background:#a4e2d0;padding:9px 15px;cursor:pointer}
+.agentShelf [data-confirm=yes]{color:#ffcba5;border-color:#976340}
