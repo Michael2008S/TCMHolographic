@@ -138,7 +138,7 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
   spleen||heart?'frame':
   /当前.*画面|当前帧|\b(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)?'frame':
   /呼吸|膈肌|\b(?:breath(?:ing)?|diaphragm)\b/i.test(q)?'breath':
-  /腕后|肺经|手太阴|次指|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|wrist.*(?:two\s+(?:lines|paths)|branch)|two\s+(?:lines|paths).*wrist)\b/i.test(q)?'wrist':null
+  /腕后|肺经|手太阴|次指|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|wrist.*(?:two\s+(?:lines|paths)|branch(?:es)?)|(?:two\s+(?:lines|paths)|branches).*wrist)\b/i.test(q)?'wrist':null
  // The current catalogue cannot splice two themes into a single tour.
  // Preserve audience, time and side while asking which one to create first.
  const alternatives=topic==='breath'&&/腕后|腕部|手腕|肺经|手太阴|\b(?:wrist|lung (?:channel|meridian))\b/i.test(q)

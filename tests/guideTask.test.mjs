@@ -409,3 +409,10 @@ test('足太阴脾经与心脏定格沿用公开镜头和原有工具，三语�
  assert.equal(parseTask('Make a right spleen channel card tour.').exhibit,'spleenR')
  assert.equal(parseTask('制作二尖瓣射血定格卡，精确标出中焦').topic,'middle')
 })
+
+test('腕部分支复数与倒装在直接制作和 Agent 中采用同一主题',()=>{
+ for(const q of ['Create an English tour of the left wrist branches.','A guide to the two branches at the left wrist.']){
+   assert.equal(parseTask(q).topic,'wrist')
+   assert.equal(parseTask(q).side,'L')
+ }
+})
