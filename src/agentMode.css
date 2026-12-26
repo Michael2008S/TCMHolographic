@@ -68,8 +68,9 @@ body.agentFirst #agentFirstRoot{display:block}
 #agentByokResult[data-tone=ok]{color:#8df0cc}
 #agentByokResult[data-tone=error]{color:#ffc4c8}
 #agentByokBtn[data-active=true],#agentSpeakBtn[aria-pressed=true],#agentNeuralVoiceBtn[aria-pressed=true]{border-color:#5ac4ad;background:#194342;color:#d6fff2}
+#agentEvidenceDrawer:has(.agentShareQr){max-height:max(36dvh,278px)}
 .agentShareCard{display:grid;gap:6px;justify-items:start}
-.agentShareQr{display:block;width:min(168px,55vw);height:auto;border-radius:10px;background:#fff;padding:4px}
+.agentShareQr{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;background:#fff}
 .agentShareUrl{word-break:break-all;font-family:ui-monospace,monospace;font-size:10.5px;color:#b8ddd5}
 .agentQuizPrompt{display:block;margin-bottom:6px;color:#e8faf5}
 #agentQuizChoices{display:grid;gap:6px;margin-top:4px}
@@ -116,6 +117,7 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
   #agentBottomStack{width:calc(100vw - 12px);bottom:max(8px,env(safe-area-inset-bottom))}
   #agentDock{padding:8px 9px;border-radius:15px}
   #agentEvidenceDrawer{max-height:30dvh}
+  #agentEvidenceDrawer:has(.agentShareQr){max-height:max(30dvh,212px)}
   #agentModeToggle{padding:3px 7px;font-size:11px}
 }
 @media(max-width:820px){

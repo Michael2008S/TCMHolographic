@@ -587,7 +587,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (data.url) {
       const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
       try {
-        drawQr(canvas, data.url, 200)
+        // Keep each module an integer number of CSS pixels on the sender.
+        drawQr(canvas, data.url, window.innerWidth <= 640 ? 160 : 216)
         card.append(canvas)
       } catch {
         card.append(el('small', {}, data.url))
