@@ -29,10 +29,23 @@ blockquote{font-family:serif;margin:8px 0;color:#ffde99;font-size:21px}
 #guideTranscript button{font-size:1em;line-height:1.6;border-radius:12px}
 #guideTranscript b{display:block;color:#98e2cc}
 #guideTranscript span{display:block;margin-top:4px}
+#largeType{font-size:14px;padding:5px 12px;letter-spacing:0}
+#largeType[aria-pressed=true]{background:#9aeacf;color:#062d2a}
+body.largeType{font-size:20px}
+body.largeType #projectLine,body.largeType blockquote{font-size:1.18em}
+body.largeType h1{font-size:1.3em}
+body.largeType #guideSnapshot,body.largeType small,body.largeType #notice{font-size:.92em}
+@media(orientation:landscape) and (max-height:510px){
+ main{padding:8px 16px}
+ canvas{height:clamp(132px,42svh,213px)}
+ h1{margin:6px 0}
+ #projectLine{margin:5px 0;min-height:1.6em}
+}
+@media(max-width:360px){main{padding-inline:12px}header{letter-spacing:0}nav{justify-content:start}}
 [hidden]{display:none!important}
 </style></head><body>
 <main>
-<header><b>观络 · GUANLUO</b><a id="explore"></a></header>
+<header><b>观络 · GUANLUO</b><button id="largeType" aria-pressed="false"></button><a id="explore"></a></header>
 <div id="guideSnapshot"></div>
 <h1 id="projectTitle"></h1>
 <figure><canvas></canvas><div id="guideDownload"><span></span><progress max="100"></progress></div></figure>

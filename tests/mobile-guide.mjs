@@ -211,6 +211,17 @@ try{
  await reader.locator('#quiz button').nth(sample.quiz.answer).click()
  assert.equal(await reader.innerText('output'),'Correct')
  assert.equal(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+ const beforeSize=await reader.locator('#projectLine').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))
+ await reader.click('#largeType')
+ assert.ok(await reader.locator('#projectLine').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>beforeSize)
+ for(const viewport of [{width:320,height:568},{width:780,height:360}]){
+   await reader.setViewportSize(viewport)
+   assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   assert.equal(await reader.getAttribute('#largeType','aria-pressed'),'true')
+   assert.equal(await reader.innerText('output'),'Correct')
+ }
+ await reader.click('#largeType')
+ assert.equal(await reader.getAttribute('#largeType','aria-pressed'),'false')
  await reader.close()
  assert.deepEqual(errors,[])
 }finally{

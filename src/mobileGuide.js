@@ -9,6 +9,9 @@ function start(draft){
  const t=(cn,tw,en)=>lang==='en'?en:lang==='zh-Hant'?tw:cn
  document.documentElement.lang=lang
  const preview=deliveryPreview(draft)
+ const size=$('#largeType')
+ size.textContent=t('大字','大字','Large text')
+ size.onclick=()=>size.setAttribute('aria-pressed',String(document.body.classList.toggle('largeType')))
  $('#guideSnapshot').textContent=preview.summary
  $('#explore').href=publicAtlas
  $('#explore').textContent=t('探索图谱','探索圖譜','Full atlas')
