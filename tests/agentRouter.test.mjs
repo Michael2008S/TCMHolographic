@@ -377,10 +377,10 @@ test('follow-ups receive only public excerpts from the same provider',async()=>{
     if(!step)seen.push(state.previousSources)
     return step?{done:true,reply:'待复核'}:{tool:'knowledge.search_classics',arguments:{query:'次指'}}
   }})
-  for(const [input,provider] of [['请帮忙查证腕后出处','deepseek'],['刚才的原文是哪一句','deepseek'],['刚才的原文是哪一句','ollama'],['请帮忙查证其他出处','ollama']]){
+  for(const [input,provider] of [['请帮忙查证腕后出处','deepseek'],['刚才的原文是哪一句','deepseek'],['请解释刚才的图层切换步骤','deepseek'],['刚才的原文是哪一句','ollama'],['请帮忙查证其他出处','ollama']]){
     await router.handle(input,{provider,consent:true})
   }
-  assert.deepEqual(seen,[undefined,[{id:'w1',quote:'從腕後直出次指內廉',ref:'经脉',plain:'食指内侧'}],undefined,undefined])
+  assert.deepEqual(seen,[undefined,[{id:'w1',quote:'從腕後直出次指內廉',ref:'经脉',plain:'食指内侧'}],undefined,undefined,undefined])
 })
 
 test('multi-step restoration cannot undo unrelated work or enable unrelated layers', async()=>{
@@ -409,10 +409,12 @@ test('paired meridians require both affiliation edges and the organ relationship
   const router=createAgentRouter({bus,planner:async({step,state})=>{
     assert.equal(state.relationEdgeIds.length,3)
     if(step===1)return {tool:'knowledge.query_graph',arguments:{edgeIds:state.relationEdgeIds}}
+    if(step===2)return {done:true,reply:'原句见《灵枢·经脉》'}
     return {done:true,reply:'图谱关系待复核'}
   }})
   const out=await router.handle('为演示找出肺经与大肠经的关系，告诉我依据。',{consent:true})
   assert.equal(out.results[0].invalid,'missing_relation')
+  assert.equal(out.results[2].invalid,'unverified_classic')
   assert.equal(out.ok,true)
   assert.deepEqual(executed[0][1].edgeIds,['G29','G30','G31'])
 })

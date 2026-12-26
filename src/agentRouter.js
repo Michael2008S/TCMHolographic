@@ -368,7 +368,7 @@ function incompleteSteps(input, reply, results, state, restoreLayer) {
   }
   if (/分享|二维码|发送|share|send|qr code/i.test(operations) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
   if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
-  if (results.at(-1)?.ok === false || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
+  if ((results.at(-1)?.ok === false && results.at(-1).invalid !== 'unverified_classic') || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
     if (!missing.length) missing.push('执行请求的操作')
   }
   return missing
@@ -529,7 +529,9 @@ export function createAgentRouter({
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
     // Reuse only catalogue excerpts from this provider, never earlier user messages.
-    const previousSources = lastSources?.provider === provider && /刚才|刚刚|上次|前面|上一|那句|previous|earlier|just now/i.test(simplifiedCommand(input))
+    const followUp = simplifiedCommand(input)
+    const refersToSource = /那句|那段原文|(?:刚才|刚刚|上次|前面|上一).{0,12}(?:经文|古籍|原文|原句|查到的|引文|那段)|(?:previous|earlier|just now).{0,18}(?:quote|source|passage)/i.test(followUp)
+    const previousSources = lastSources?.provider === provider && refersToSource
       ? lastSources?.items : null
     const requests = { planner: 0, guide: 0 }
     const session = planner.openSession?.(provider, linkedSignal, kind => requests[kind]++)
@@ -601,6 +603,10 @@ export function createAgentRouter({
         if (proposal?.done && relationEdgeIds.some(id => !results.some(r => r.ok &&
           r.tool === 'knowledge.query_graph' && r.data?.edges?.some(e => e.id === id)))) {
           proposal = {invalid:'missing_relation', reason:'还缺关系证据，请用 knowledge.query_graph 一次查询 state.relationEdgeIds 全部编号。'}
+        }
+        if (proposal?.done && relationEdgeIds.length && /《[^》]+》|灵枢|靈樞|素问|素問/.test(proposal.reply) &&
+            !results.some(r => r.ok && r.tool === 'knowledge.search_classics' && r.data?.items?.length)) {
+          proposal = {invalid:'unverified_classic', reason:'本轮没有古籍检索依据，请仅使用本轮已查到的图谱关系编号，不要引用书名。'}
         }
         if (proposal?.done) {
           const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer)
