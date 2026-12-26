@@ -128,7 +128,7 @@ test('公开冻结 v1 链接解码后的全部可见事实与 expected.json 逐�
  assert.equal(imported.rows.findIndex(r=>r.uid===imported.quiz.target)+1,expected.quiz.reviewShot)
 
  const delivery=prepareDelivery(imported)
- assert.equal(publicGuide,'https://michael2008s.github.io/TCMHolographic/guide-v3/')
+ assert.equal(publicGuide,'https://michael2008s.github.io/TCMHolographic/guide-v2-plus/')
  const code=new URL(frozenUrl).hash
  assert.equal(delivery.url,publicGuide+code)
  for(const page of ['guide-v1.html','guide-v2/','guide-v3/','guide-v2-plus/','guide-v2/index.html','guide-v3/index.html','guide-v2-plus/index.html']){

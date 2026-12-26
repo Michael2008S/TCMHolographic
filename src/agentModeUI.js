@@ -7,7 +7,7 @@ import { activeLanguage } from './studyLanguages.js'
 import { agentCopy, localizeTraceBadge } from './agentLocale.js'
 import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agentAudit.js'
 import { isGuideReceiverPage, loadByokConfig, saveByokConfig, clearByokConfig, testByokConnection } from './agentByokClient.js'
-import { drawQr } from './localQr.js'
+import { drawQr, receiverChoice } from './localQr.js'
 import { localVoices, splitSpeech, recordedLines } from './voice.js'
 import {
   createStaticClipPlayer,
@@ -584,7 +584,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     drawerTitle.textContent = c.shareHeading
     drawerBody.replaceChildren()
     const card = el('article', { className: 'agentEvidenceItem agentShareCard' })
-    if (data.preview) card.append(el('strong', {}, data.preview.summary), el('small', {}, data.preview.detail))
+    const detail = el('small', {}, data.preview?.detail)
+    if (data.preview) card.append(el('strong', {}, data.preview.summary), detail)
+    let currentUrl = data.url
     if (data.url) {
       const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
       try {
@@ -595,7 +597,14 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         card.append(el('small', {}, data.url))
       }
       card.append(el('small', {}, c.shareCodeLabel))
-      card.append(el('small', { className: 'agentShareUrl' }, data.url))
+      const address = el('a', { className: 'agentShareUrl', href: data.url, target: '_blank', rel: 'noopener noreferrer' }, data.url)
+      card.append(address)
+      receiverChoice(card, data.options, c.lang, option => {
+        drawQr(canvas, option.url, window.innerWidth <= 640 ? 160 : 216)
+        currentUrl = address.href = address.textContent = option.url
+        detail.textContent = option.preview.detail
+        copyBtn.textContent = c.shareCopyLink
+      })
     } else {
       card.append(el('small', {}, c.shareLocalOnly), el('small', { className: 'agentShareUrl' }, data.code))
     }
@@ -606,7 +615,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     copyBtn.onclick = async () => {
       const copy = curCopy()
       try {
-        await navigator.clipboard.writeText(data.url || data.code)
+        await navigator.clipboard.writeText(currentUrl || data.code)
         copyBtn.textContent = copy.shareCopied
         setStatus(copy.shareCopied, 'info')
       } catch {

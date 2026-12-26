@@ -68,6 +68,10 @@ try {
     await p.click('#agentApprovalHost [data-agent-approve]')
     await p.waitForSelector('#agentCopyShareUrl')
     assert.equal(await p.locator('.agentShareQr').count(),1)
+    const popupUrl=await p.innerText('.agentShareUrl')
+    assert.match(popupUrl,/guide-v2-plus\/#guide\/2\/1\/breath\/zh-CN\/child\//)
+    await p.selectOption('.agentShareCard .guideReceiverChoice','fast')
+    assert.equal(await p.getAttribute('.agentShareUrl','href'),popupUrl.replace('guide-v2-plus/','guide-v3/'))
     assert.match(await p.innerText('.agentShareUrl'),/guide-v3\/#guide\/2\/1\/breath\/zh-CN\/child\//)
     await p.click('.agentDrawerClose')
 

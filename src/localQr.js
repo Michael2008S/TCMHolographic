@@ -16,3 +16,24 @@ export function drawQr(canvas,url,limit=512){
  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(matrix.isDark(r,c))ctx.fillRect((c+4)*step,(r+4)*step,step,step)
  return canvas
 }
+
+// Both variants encode the same validated public record. A specialised
+// orientation has only one compatible receiver, so it never gets a switch.
+export function receiverChoice(host,options,lang,onChange){
+ if(!options||options.length<2)return
+ const select=document.createElement('select')
+ select.className='guideReceiverChoice'
+ const en=lang==='en',tw=lang==='zh-Hant'
+ select.setAttribute('aria-label',en?'Receiver':tw?'接收頁':'接收页')
+ for(const {receiver} of options){
+   const label=receiver==='popup'
+     ?'V2 Plus · '+(en?'Popup':tw?'彈窗版':'弹窗版')
+     :'V3 · '+(en?'Quick view':'快速版')
+   select.add(new Option(label,receiver))
+ }
+ select.onchange=()=>{
+   const selected=options.find(o=>o.receiver===select.value)
+   if(selected)onChange(selected)
+ }
+ host.prepend(select)
+}

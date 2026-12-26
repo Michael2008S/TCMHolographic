@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import jsQR from 'jsqr'
-import {publicGuide} from '../src/guideDelivery.js'
+import {publicGuide,rapidGuide} from '../src/guideDelivery.js'
 
-export async function scanGuide(p,base=publicGuide){
+export async function scanGuide(p,base){
  const code=await p.inputValue('#guideExport textarea')
  const canvas=p.locator('#guideQr canvas')
  await canvas.scrollIntoViewIfNeeded()
@@ -16,7 +16,7 @@ export async function scanGuide(p,base=publicGuide){
    return [w,Array.from(ctx.getImageData(0,0,w,w).data)]
  })
  const url=jsQR(Uint8ClampedArray.from(data),w,w)?.data
- assert.equal(url,base+code)
+ assert.equal(url,(base??(code.startsWith('#guide/3/1/')?rapidGuide:publicGuide))+code)
  assert.equal(await p.getAttribute('#guideQr a','href'),url)
  return url
 }

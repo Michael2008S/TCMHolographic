@@ -318,8 +318,8 @@ export function createAgentAdapters(env) {
 
   async function preCheckRisk(tool, args) {
     if (tool === 'delivery.prepare_share' && isShareableDraft(currentDraft())) {
-      const { code, url, received } = prepareDelivery(currentDraft())
-      const { summary, detail } = deliveryPreview(received, activeLanguage())
+      const { code, url, received, options } = prepareDelivery(currentDraft())
+      const { summary, detail } = deliveryPreview(received, activeLanguage(), options[0]?.receiver)
       return {
         risk: 'L2', summary, diff: { target: args.target, detail, qr: Boolean(url) },
         // Keep the exact approved content private to this pending action.
@@ -801,7 +801,8 @@ export function createAgentAdapters(env) {
           lang: draft.task.lang,
           verified: true,
           code: delivery.code,
-          preview: deliveryPreview(delivery.received, activeLanguage()),
+          preview: deliveryPreview(delivery.received, activeLanguage(), delivery.options[0]?.receiver),
+          options: delivery.options.map(option => ({...option, preview: deliveryPreview(delivery.received, activeLanguage(), option.receiver)})),
           url: delivery.url,
           offlineHint: args.includeOfflineHint !== false
             ? '离线读本不含三维模型，粘贴编号可在同版观络中还原导览。'

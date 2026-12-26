@@ -16,7 +16,8 @@ export const guidePrefix='#guide/2/1/'
 const orientedPrefix='#guide/3/1/'
 // The isolated Pages receiver shares the atlas's versioned geometry files.
 // Never derive the public destination from a pasted link or a local host.
-export const publicGuide=new URL('guide-v3/',publicAtlas).href
+export const publicGuide=new URL('guide-v2-plus/',publicAtlas).href
+export const rapidGuide=new URL('guide-v3/',publicAtlas).href
 export const legacyGuide=new URL('guide-v1.html',publicAtlas).href
 const receivers=[legacyGuide,...['guide-v2/','guide-v3/','guide-v2-plus/'].flatMap(path=>
  [new URL(path,publicAtlas).href,new URL(path+'index.html',publicAtlas).href])]
@@ -35,7 +36,7 @@ export function importGuide(text){
  const start=performance.now()
  if(typeof text==='string'&&text.length<=780){
    const base=receivers.find(url=>text.startsWith(url+guidePrefix)||
-     (url===publicGuide||url===publicGuide+'index.html')&&text.startsWith(url+orientedPrefix))
+     (url===rapidGuide||url===rapidGuide+'index.html')&&text.startsWith(url+orientedPrefix))
    if(base)text=text.slice(base.length)
  }
  const prefix=typeof text==='string'&&text.startsWith(orientedPrefix)?orientedPrefix:guidePrefix
@@ -88,7 +89,7 @@ export function importGuide(text){
  return draft
 }
 // Only catalogue facts that will actually be visible to the recipient.
-export function deliveryPreview({task,rows,quiz},lang=task.lang){
+export function deliveryPreview({task,rows,quiz},lang=task.lang,receiver='fast'){
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
  const kind=task.topic==='digits'?'text':task.topic==='frame'||task.topic==='wrist'&&
    rows.some(({step})=>!['point','fork','route'].includes(step.kind)||!step.id.startsWith('LU'))?'atlas':'mobile'
@@ -103,7 +104,8 @@ export function deliveryPreview({task,rows,quiz},lang=task.lang){
    {'zh-CN':say('简体','Simplified Chinese'),'zh-Hant':say('繁体','Traditional Chinese'),en:say('英文','English')}[task.lang],
    task.audience==='child'?say('儿童','children'):say('游客','visitors'),
    task.seconds+say(' 秒',' s'),rows.length+say(' 镜',rows.length===1?' shot':' shots')].filter(Boolean).join(' · ')
- const detail=[kind==='text'?say('文字对读','Text only'):kind==='atlas'?say('打开完整图谱，加载稍久','Full atlas, larger download'):say('手机三维','Mobile 3D'),
+ const channel=receiver==='popup'?'V2 Plus':task.wristView?say('V3 · 保留指定视角','V3 · Preserves viewing angle'):'V3'
+ const detail=[channel,receiver==='popup'?say('弹窗导览','Popup tour'):kind==='text'?say('文字对读','Text only'):kind==='atlas'?say('打开完整图谱，加载稍久','Full atlas, larger download'):say('手机三维','Mobile 3D'),
    quiz&&say('含测验','Quiz'),say('从首镜开始，不保存临时缩放或进度','Starts at shot 1 without temporary zoom or progress')].filter(Boolean).join(' · ')
  return {kind,summary,detail}
 }
@@ -119,8 +121,12 @@ export function prepareDelivery(draft){
    d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null
  ])
  if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
- const url=(publicGuide+code).length<=780?publicGuide+code:null
- return {code,received,url}
+ // V2 Plus is the default for the frozen catalogue. It cannot represent
+ // the V3-only orientation contract. Never silently drop a requested view.
+ const options=[]
+ if(!received.task.wristView&&(publicGuide+code).length<=780)options.push({receiver:'popup',url:publicGuide+code})
+ if((rapidGuide+code).length<=780)options.push({receiver:'fast',url:rapidGuide+code})
+ return {code,received,url:options[0]?.url??null,options}
 }
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function guideReader(code){

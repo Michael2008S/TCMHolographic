@@ -1,6 +1,6 @@
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
 import {guideReader,prepareDelivery,importGuide,deliveryPreview} from './guideDelivery.js'
-import {drawQr} from './localQr.js'
+import {drawQr,receiverChoice} from './localQr.js'
 import {downloadText} from './storySheet.js'
 import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.js'
 import {formatTimingSummary} from './guideTiming.js'
@@ -995,13 +995,18 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(!box.open||box.children.length>1)return
      const startMs=performance.now()
      try{
-       const {received,code,url}=prepareDelivery(draft)
+       const {received,code,url,options}=prepareDelivery(draft)
        const traceDetail='已回读 · '+received.task.lang+' · '+received.rows.length+' 镜 · '+received.task.seconds+' 秒'+(received.quiz?' · 含互动题':'')
        draft.trace.push({seq:draft.trace.length+1,tool:'export_guide',state:'ok',detail:traceDetail,ms:Math.round(performance.now()-startMs)})
        const displayDetail=c.exportVerified(c.languages[received.task.lang]||received.task.lang,received.rows.length,received.task.seconds,!!received.quiz)
        add(box,'p',isReceiver?displayDetail:'export_guide · '+traceDetail)
-       const preview=deliveryPreview(received,uiLang)
-       add(box,'small',preview.summary+' · '+preview.detail)
+       let currentUrl=url
+       const previewLine=add(box,'small','')
+       function previewVersion(option){
+         const preview=deliveryPreview(received,uiLang,option?.receiver)
+         previewLine.textContent=preview.summary+' · '+preview.detail
+       }
+       previewVersion(options[0])
        add(box,'small',c.privacyNote)
        add(box,'p',url?c.qrNote:c.codeNote)
        const field=add(box,'textarea','')
@@ -1011,8 +1016,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        status.role='status'
        function copy(label,value,attr){
          const btn=add(box,'button',label,async()=>{
-           try{await navigator.clipboard.writeText(value);status.textContent=c.copied}
-           catch{field.value=value;field.select();status.textContent=c.copyManual}
+           const text=typeof value==='function'?value():value
+           try{await navigator.clipboard.writeText(text);status.textContent=c.copied}
+           catch{field.value=text;field.select();status.textContent=c.copyManual}
          })
          if(attr)btn.dataset[attr]=''
        }
@@ -1025,14 +1031,21 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
          qr.append(canvas)
          const link=add(qr,'a',c.openBrowser)
          link.href=url;link.rel='noopener noreferrer';link.target='_blank'
-         copy(c.copyUrl,url,'guideCopyUrl')
+         receiverChoice(qr,options,uiLang,option=>{
+           drawQr(canvas,option.url,512)
+           currentUrl=link.href=option.url
+           previewVersion(option)
+           field.value=code
+           status.textContent=''
+         })
+         copy(c.copyUrl,()=>currentUrl,'guideCopyUrl')
        }
        copy(c.copyCode,code,'guideCopyCode')
        const readerBtn=add(box,'button',c.saveReader,()=>downloadText('GuanLuo-'+task.lang+'.html',guideReader(code),'text/html'))
        readerBtn.dataset.guideReader=''
        if(url&&navigator.share){
          const shareBtn=add(box,'button',c.systemShare,async()=>{
-           try{await navigator.share({url})}
+           try{await navigator.share({url:currentUrl})}
            catch(e){status.textContent=e.name==='AbortError'?c.shareCancelled:c.shareUnavailable}
          })
          shareBtn.dataset.guideShare=''

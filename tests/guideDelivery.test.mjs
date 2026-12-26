@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {runGuide} from '../src/guideRunner.js'
-import {prepareDelivery,importGuide,guideReader,publicGuide} from '../src/guideDelivery.js'
+import {prepareDelivery,importGuide,guideReader,publicGuide,rapidGuide} from '../src/guideDelivery.js'
 import {parseTask} from '../src/guideTask.js'
 import {publicAtlas} from '../src/shareLink.js'
 import {reviseGuide} from '../src/guidePlayback.js'
@@ -124,7 +124,7 @@ function visible(d){
   target:rows.findIndex(r=>r.uid===d.quiz?.target)}
 }
 
-test('V3 保真回读 28 例，含旧接收页无法还原的儿童和余段导览',async()=>{
+test('V2 Plus 和 V3 保真回读 28 例，含旧接收页无法还原的儿童和余段导览',async()=>{
  let i=0, legacyMatches=0
  function check(draft){
    const {code,url,received}=prepareDelivery(draft)
@@ -133,7 +133,9 @@ test('V3 保真回读 28 例，含旧接收页无法还原的儿童和余段导�
    assert.ok(guideReader(code).includes(received.rows[0].title))
    const matches=createHash('sha256').update(JSON.stringify(local)).digest('hex')===v1Visible[i++]
    assert.equal(url,publicGuide+code,JSON.stringify(draft.task))
-   assert.deepEqual(visible(importGuide(url)),local)
+   const options=prepareDelivery(draft).options
+   assert.deepEqual(options.map(o=>o.url),[publicGuide+code,rapidGuide+code])
+   for(const option of options)assert.deepEqual(visible(importGuide(option.url)),local)
    if(matches)legacyMatches++
  }
  for(const lang of ['zh-CN','zh-Hant','en'])for(const audience of ['visitor','child']){
@@ -159,8 +161,10 @@ test('面向观众的腕部方向随换手、重排、余段、V3 扫码保留�
    for(const draft of [left,short,tail]){
      const {code,url}=prepareDelivery(draft)
      assert.ok(code.startsWith('#guide/3/1/wrist/'))
-     assert.equal(url,publicGuide+code)
-     for(const link of [code,url,publicGuide+'index.html'+code]){
+     assert.equal(url,rapidGuide+code)
+     assert.deepEqual(prepareDelivery(draft).options,[{receiver:'fast',url}])
+     assert.throws(()=>importGuide(publicGuide+code))
+     for(const link of [code,url,rapidGuide+'index.html'+code]){
        const restored=importGuide(link)
        assert.equal(restored.task.wristView,view)
        assert.equal(restored.task.side,'L')
