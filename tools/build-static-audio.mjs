@@ -165,7 +165,9 @@ async function synthesizeWithMac(entry, voice, tempDir) {
   const speechRate = Math.round(baseRate * (entry.isClassical ? 1 : Math.min(1.04, Math.max(0.92, spoken.rate))))
   const aiff = join(tempDir, entry.key + '.aiff')
   const mp3 = join(tempDir, entry.key + '.mp3')
-  await execFileAsync(SAY, ['-v', voice, '-r', String(speechRate), '-o', aiff, spoken.text])
+  // English voices sometimes spell out Z-H-I. Keep the visible pinyin unchanged.
+  const utterance = entry.language === 'en' ? spoken.text.replace(/\bda zhi\b/gi, 'dah jher') : spoken.text
+  await execFileAsync(SAY, ['-v', voice, '-r', String(speechRate), '-o', aiff, utterance])
   await execFileAsync(FFMPEG, [
     '-hide_banner', '-loglevel', 'error', '-y',
     '-i', aiff,
