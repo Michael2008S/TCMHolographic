@@ -220,6 +220,19 @@ try {
     assert.deepEqual(mobileErrors, [])
   }, { url, phone: false, viewport: { width: 390, height: 664 }, offline: false })
 
+  // A trial link must not change saved preferences, run a query, or
+  // authorize a model. Guide links always keep the receiving UI.
+  await preview(async ({p})=>{
+    await p.waitForSelector('body.agentFirst #agentWorkshopOpen')
+    assert.match(await p.innerText('#agentStatusLine'),/本机规则/)
+    assert.equal(await p.inputValue('#agentIntentInput'),'')
+    assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.uiMode.v1')),null)
+    assert.equal(await p.isChecked('#agentDock input[type=checkbox]'),false)
+    await p.goto(url)
+    await p.waitForSelector('#loading',{state:'hidden'})
+    assert.equal(await p.locator('body.agentFirst').count(),0)
+  },{url:url+'?agent=1&consent=1&prompt=share',phone:false,offline:false})
+
   // 3. No-WebGL graceful degradation (run with openBrowser directly since preview.mjs fails on intentional WebGL error logs)
   const noGlErrors = []
   const browser = await openBrowser(process.env.GUANLUO_GROUP_BROWSER)

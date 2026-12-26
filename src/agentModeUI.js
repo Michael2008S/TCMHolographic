@@ -1169,7 +1169,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (localStorage.getItem(UI_MODE_KEY) === 'agent_first') savedMode = 'agent_first'
   } catch { /* default to classic */ }
   applyLocale()
-  setMode(savedMode === 'agent_first', false)
+  // An explicit demo link only selects the UI for this visit. Never use
+  // query parameters as commands, keys, provider choices or consent.
+  const demo = !location.hash && new URLSearchParams(location.search).get('agent') === '1'
+  setMode(!isGuideReceiverPage() && (savedMode === 'agent_first' || demo), false)
 
   return { setMode, runIntent, showAuditExport, root }
 }
