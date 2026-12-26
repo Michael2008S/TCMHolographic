@@ -229,6 +229,20 @@ try {
     await p.click('#agentApprovalHost [data-agent-reject]')
     await p.waitForSelector('#agentApprovalHost [data-agent-reject]', { state: 'detached' })
 
+    await submitIntent(p,'分享二维码')
+    await p.click('#agentApprovalHost [data-agent-approve]')
+    await p.waitForSelector('canvas.agentShareQr')
+    for(const size of [{width:390,height:664},{width:320,height:568},{width:706,height:390}]){
+      await p.setViewportSize(size)
+      await p.click('#agentCopyShareUrl')
+      await p.waitForFunction(()=>{
+        const qr=document.querySelector('.agentShareQr').getBoundingClientRect()
+        return [qr.left+1,qr.right-1].every(x=>[qr.top+1,qr.bottom-1].every(y=>
+          document.elementFromPoint(x,y)?.classList.contains('agentShareQr')))
+      })
+    }
+    await p.click('.agentDrawerClose')
+    await p.setViewportSize({width:390,height:664})
     await p.click('#agentExitMode')
     assert.equal(await p.evaluate(() => document.body.classList.contains('agentFirst')), false)
     assert.deepEqual(mobileErrors, [])

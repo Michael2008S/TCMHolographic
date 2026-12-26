@@ -623,6 +623,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       const copy = curCopy()
       try {
         await navigator.clipboard.writeText(currentUrl || data.code)
+        drawer.scrollTop = 0
         copyBtn.textContent = copy.shareCopied
         setStatus(copy.shareCopied, 'info')
       } catch {
@@ -650,6 +651,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     card.append(actions)
     drawerBody.append(card)
     drawer.hidden = false
+    drawer.scrollTop = 0
   }
 
   function openWorkshop() {

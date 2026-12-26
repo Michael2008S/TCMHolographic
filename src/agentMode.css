@@ -68,7 +68,13 @@ body.agentFirst #agentFirstRoot{display:block}
 #agentByokResult[data-tone=ok]{color:#8df0cc}
 #agentByokResult[data-tone=error]{color:#ffc4c8}
 #agentByokBtn[data-active=true],#agentSpeakBtn[aria-pressed=true],#agentNeuralVoiceBtn[aria-pressed=true]{border-color:#5ac4ad;background:#194342;color:#d6fff2}
-#agentEvidenceDrawer:has(.agentShareQr){max-height:max(36dvh,278px)}
+#agentEvidenceDrawer:has(.agentShareQr){max-height:min(48dvh,370px)}
+.agentShareCard:has(.agentShareQr){grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+.agentShareCard:has(.agentShareQr)>*{grid-column:2;min-width:0;max-width:100%}
+.agentShareCard:has(.agentShareQr)>.agentShareQr{grid-area:1 / 1 / span 7 / 2;justify-self:center}
+.agentShareCard:has(.agentShareQr)>.agentShareUrl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agentShareCard:has(.agentShareQr) .agentAuditActions{margin-top:2px}
+.agentShareCard:has(.agentShareQr) strong{font-size:14px;line-height:1.5}
 .agentShareCard{display:grid;gap:6px;justify-items:start}
 .agentShareQr{display:block;width:auto;max-width:100%;height:auto;image-rendering:pixelated;background:#fff}
 .agentShareUrl{word-break:break-all;font-family:ui-monospace,monospace;font-size:10.5px;color:#b8ddd5}
@@ -117,7 +123,14 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
   #agentBottomStack{width:calc(100vw - 12px);bottom:max(8px,env(safe-area-inset-bottom))}
   #agentDock{padding:8px 9px;border-radius:15px}
   #agentEvidenceDrawer{max-height:30dvh}
-  #agentEvidenceDrawer:has(.agentShareQr){max-height:max(30dvh,212px)}
+  #agentEvidenceDrawer:has(.agentShareQr){max-height:calc(100dvh - 106px)}
+  #agentEvidenceDrawer:not([hidden]):has(.agentShareQr)+#agentDock{display:none}
+  .agentShareCard:has(.agentShareQr){grid-template-columns:minmax(0,1fr);gap:7px;text-align:center;justify-items:center}
+  .agentShareCard:has(.agentShareQr)>*{grid-column:1}
+  .agentShareCard:has(.agentShareQr)>.agentShareQr{grid-area:1 / 1}
+  .agentShareCard:has(.agentShareQr)>.agentShareUrl{width:100%}
+  .agentShareCard:has(.agentShareQr) .agentAuditActions{justify-content:center}
+  .agentShareCard .agentAuditActions button{min-height:36px}
   #agentModeToggle{padding:3px 7px;font-size:11px}
 }
 @media(max-width:820px){
@@ -164,3 +177,14 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
 .guideEdition button:disabled{opacity:.48;cursor:default}
 .guideEdition .editionWording{display:block;max-width:100%;width:100%;margin:6px 0 9px}
 .guideEdition section{min-width:0;overflow-wrap:anywhere}
+
+@media(max-height:570px){
+  #agentEvidenceDrawer:has(.agentShareQr){max-height:calc(100dvh - 96px)}
+  #agentEvidenceDrawer:not([hidden]):has(.agentShareQr)+#agentDock{display:none}
+  #agentEvidenceDrawer:has(.agentShareQr) .agentDrawerHead{position:sticky;top:-10px;z-index:1;background:#0a1b22}
+}
+@media(max-height:510px) and (min-width:480px){
+  .agentShareCard:has(.agentShareQr){grid-template-columns:auto minmax(0,1fr);column-gap:10px}
+  .agentShareCard:has(.agentShareQr)>*{grid-column:2}
+  .agentShareCard:has(.agentShareQr)>.agentShareQr{grid-area:1 / 1 / span 7 / 2}
+}
