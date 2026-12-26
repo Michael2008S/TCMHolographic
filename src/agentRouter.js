@@ -7,7 +7,7 @@ import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
-import { guideRequest, parseTask } from './guideTask.js'
+import { guideRequest, parseTask, preflightTask, themes } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
 
 const LAYER_TARGETS = [
@@ -88,6 +88,16 @@ function sanitizeCalls(calls) {
   })
 }
 
+// Offer a fresh, explicit local command. Never submit an adjusted duration
+// or fill in a choice until the user selects it.
+function guideChoice(task, label) {
+  const lang = {en:'英文','zh-Hant':'繁体中文','zh-CN':'简体中文'}[task.lang]
+  const side = task.side === 'L' ? '左手' : task.side === 'R' ? '右手' : ''
+  const audience = task.audience === 'child' ? '儿童' : '游客'
+  const prompt = `制作${task.seconds}秒${lang}${audience}${side}${themes[task.topic]}导览`
+  return { label, prompt }
+}
+
 export function classifySystem1(input, state = {}) {
   if (typeof input !== 'string') {
     return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: 'private', message: notices.private }
@@ -143,6 +153,9 @@ export function classifySystem1(input, state = {}) {
     return { routed: 'system1', calls: [{ tool: 'delivery.prepare_share', args: { target: 'qr' } }] }
   }
 
+  if (ti?.issue && !ti.op) {
+    return { routed:'clarify', reason:'guide_edit', message:ti.issue, choices:[] }
+  }
   if (ti?.op === 'confirm_edit') {
     const scope = ti.edit?.whole ? 'whole' : 'tail'
     return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { scope, prompt: raw } }] }
@@ -240,13 +253,25 @@ export function classifySystem1(input, state = {}) {
   const isGuidePrompt = guideRequest(raw) || /(?:导览|导赏|\btour\b|\bguide\b)/i.test(simple)
   if (isGuidePrompt) {
     const parsed = parseTask(raw, { lang })
+    if (parsed.issue) return { routed:'clarify', reason:'guide_duration', message:parsed.issue, choices:[] }
     const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
     if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
+      const task = { ...parsed, topic }
+      // Missing side precedes duration in preflight. Never dispatch an empty
+      // tool list if both inputs are invalid.
+      const check = preflightTask(task)
+      if (check?.choose && (task.seconds < 20 || task.seconds > 120)) {
+        return { routed:'clarify', reason:'guide_duration', message:'请指定 20 至 120 秒的腕后导览，并选择左腕或右腕。', choices:[] }
+      }
+      if (check?.issue && !check.missingScene) {
+        const choices = check.suggest ? [guideChoice({ ...task, seconds:check.suggest }, check.suggest + ' s')] : []
+        return { routed:'clarify', reason:'guide_duration', message:check.issue, choices }
+      }
       const args = {
         prompt: raw.slice(0, 160),
         topic,
         lang: parsed?.lang || lang,
-        seconds: Math.max(4, Math.min(120, parsed?.seconds || 60)),
+        ...(topic !== 'middle' ? { seconds: parsed.seconds } : {}),
         audience: parsed?.audience || 'visitor',
         mode: 'local'
       }
@@ -318,6 +343,10 @@ export function createAgentRouter({
       }
     }
 
+    if (rawRoute.routed === 'clarify' && rawRoute.choices) {
+      return { ...rawRoute, ok: false, tier: 'system1', code: 'CLARIFICATION_NEEDED', results: [], modelCalls: 0 }
+    }
+
     // Multi-turn coreference & explicit audit export take priority after safety guard.
     const memRoute = memory?.resolveReference?.(input, state)
     const route = memRoute || rawRoute
@@ -353,6 +382,11 @@ export function createAgentRouter({
         results: [],
         modelCalls: 0
       }
+    }
+
+    if (route.routed === 'system1' && !route.calls.length) {
+      return { ok:false, tier:'system1', code:ERROR_CODES.VALIDATION_FAILED,
+        message:'没有符合当前约束的操作，请检查指令。', results:[], modelCalls:0 }
     }
 
     if (route.routed === 'system1') {

@@ -121,6 +121,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const noWebglBanner = el('div', { id: 'agentNoWebglBanner', hidden: '' }, c0.noWebglBanner)
   const liveCaption = el('div', { id: 'agentLiveCaption', hidden: '' })
   const statusLine = el('div', { id: 'agentStatusLine', role: 'status', 'aria-live': 'polite' }, c0.defaultStatus)
+  let guideChoices = null
   const quickChips = el('div', { id: 'agentQuickChips' })
 
   const form = el('form', { id: 'agentIntentForm' })
@@ -817,11 +818,11 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       takeoverBtn.textContent = c.pauseTakeover
     }
 
-    const chips = c.quickChips(state)
+    const chips = guideChoices?.length ? guideChoices : c.quickChips(state).map(label => ({ label, prompt: label }))
     quickChips.replaceChildren()
-    for (const label of chips) {
+    for (const { label, prompt } of chips) {
       const b = el('button', { type: 'button', 'data-agent-chip': label }, label)
-      b.onclick = () => runIntent(label)
+      b.onclick = () => runIntent(prompt)
       quickChips.append(b)
     }
     renderTrace()
@@ -839,7 +840,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       } catch { /* ignore storage errors */ }
       if (changed) bus.markExternalChange('ui_mode')
     }
-    if (!agentFirst) stopSpeaking(true)
+    if (!agentFirst) { guideChoices = null; stopSpeaking(true) }
     renderState()
   }
 
@@ -848,6 +849,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const trimmed = String(text || '').trim()
     if (!trimmed) return
     sendBtn.disabled = true
+    guideChoices = null
     setStatus(c.running(trimmed), 'info')
     try {
       const out = await router.handle(trimmed, {
@@ -865,7 +867,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       } else if (out.code === 'SAFETY_BLOCKED') {
         setStatus(`${c.blockedPrefix}${out.message}`, 'blocked')
       } else if (out.code === 'CLARIFICATION_NEEDED') {
-        setStatus(c.clarifyNoReferent, 'info')
+        guideChoices = out.choices || null
+        setStatus(guideChoices ? out.message : c.clarifyNoReferent, 'info')
       } else if (out.code === 'APPROVAL_REQUIRED' || out.code === 'CONFLICT_UNSUPPORTED_REORDER') {
         setStatus(`${c.approvalPrefix}${out.message}`, 'approval')
       } else {

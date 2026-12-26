@@ -72,6 +72,29 @@ test('router blocks urgent, clinical, traditional, English, and PII inputs with 
   assert.equal(plannerCalls, 0)
 })
 
+test('the agent confirms duration changes locally before preparing any guide', async () => {
+  const {bus,executed}=makeTestBus()
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected planning')})
+  for (const [input,seconds,topic,audience] of [
+    ['制作121秒右腕后两线导览',120,'wrist','visitor'],
+    ['制作180秒儿童呼吸导览',120,'breath','child'],
+    ['制作60秒两个大指导览',30,'digits','visitor'],
+    ['制作30秒当前画面导览',8,'frame','visitor']
+  ]) {
+    const out=await router.handle(input,{consent:true})
+    assert.equal(out.reason,'guide_duration',input)
+    assert.equal(out.modelCalls,0)
+    const args=classifySystem1(out.choices[0].prompt).calls[0].args
+    assert.deepEqual([args.seconds,args.topic,args.audience],[seconds,topic,audience])
+  }
+  for (const text of ['改成英文压缩到180秒','制作121秒腕后导览']) {
+    const result=await router.handle(text,{consent:true})
+    assert.equal(result.code,'CLARIFICATION_NEEDED')
+    assert.equal(result.modelCalls,0)
+  }
+  assert.equal(executed.length,0)
+})
+
 test('System 1 routes camera, zoom, layers, undo, playback, evidence, C5 middle, HK guide, language, and L2 gates', async () => {
   assert.equal(classifySystem1('看背面').calls[0].tool, 'viewport.set_camera')
   assert.equal(classifySystem1('看背面').calls[0].args.preset, 'rear')
