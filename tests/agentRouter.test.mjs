@@ -362,3 +362,21 @@ test('remaining guide edits start at the active shot, explicit whole edits omit 
   assert.equal(whole.scope,'whole')
   assert.equal(whole.fromShotIndex,undefined)
 })
+
+test('follow-ups receive only public excerpts from the same provider',async()=>{
+  const {bus}=makeTestBus()
+  const original=bus.executeTool
+  const seen=[]
+  const proxy={...bus,executeTool:async(...args)=>{
+    const r=await original(...args)
+    return {...r,data:{items:[{id:'w1',quote:'從腕後直出次指內廉',ref:'经脉',plain:'食指内侧',private:'secret'}]}}
+  }}
+  const router=createAgentRouter({bus:proxy,planner:async({step,state})=>{
+    if(!step)seen.push(state.previousSources)
+    return step?{done:true,reply:'待复核'}:{tool:'knowledge.search_classics',arguments:{query:'次指'}}
+  }})
+  for(const [input,provider] of [['请帮忙查证腕后出处','deepseek'],['刚才的原文是哪一句','deepseek'],['刚才的原文是哪一句','ollama'],['请帮忙查证其他出处','ollama']]){
+    await router.handle(input,{provider,consent:true})
+  }
+  assert.deepEqual(seen,[undefined,[{id:'w1',quote:'從腕後直出次指內廉',ref:'经脉',plain:'食指内侧'}],undefined,undefined])
+})

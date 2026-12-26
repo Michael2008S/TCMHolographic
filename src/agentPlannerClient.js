@@ -32,6 +32,7 @@ function compactState(state) {
   const g = state?.guide || {}
   return {
     lang: state?.lang || 'zh-CN',
+    ...(state?.previousSources ? {previousSources:state.previousSources} : {}),
     mode: state?.mode || 'atlas',
     viewport: {
       webglAvailable: vp.webglAvailable !== false,
@@ -62,7 +63,17 @@ function compactState(state) {
   }
 }
 
-function summarizeData(data) {
+export function compactSources(items) {
+  return items.slice(0, 3).map(({id,quote,ref,plain}) => ({
+    ...(plain ? {plain:String(plain).slice(0,72)} : {}),
+    id:String(id || '').slice(0,24), quote:String(quote || '').slice(0,72), ref:String(ref || '').slice(0,56)
+  }))
+}
+
+function summarizeData(data, tool) {
+  if (tool === 'knowledge.search_classics' && Array.isArray(data?.items)) {
+    return {count:data.items.length, items:compactSources(data.items)}
+  }
   if (data == null) return null
   try {
     const raw = JSON.stringify(data)
@@ -78,7 +89,7 @@ function compactHistory(history) {
     ok: !!item?.ok,
     ...(item?.error?.code ? { code: item.error.code } : {}),
     summary: String(item?.traceEvent?.summary || item?.reason || item?.error?.message || '').slice(0, 120),
-    ...(item?.data !== undefined ? { data: summarizeData(item.data) } : {})
+    ...(item?.data !== undefined ? { data: summarizeData(item.data, item.tool) } : {})
   }))
 }
 

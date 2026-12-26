@@ -14,6 +14,9 @@ export const AGENT_NATIVE_SYSTEM_PROMPT =
   '2. 严禁虚构未声明的参数字段（additionalProperties: false），也严禁编造中焦（middle）的三维坐标。\n' +
   '3. L2 工具（delivery.prepare_share、review.propose_note）会触发页面内人工确认；需要时直接发起工具调用即可，不得声称已自动批准。\n' +
   '4. 不要重复 history 中已经 ok:true 且参数相同的工具调用；目标所需步骤均已执行完毕时，立即返回 {"action":"done","reply":"..."}。\n' +
+  '检索规则：knowledge.search_classics 做单个短语匹配，不要拼接关键词。腕后两线对应手太阴肺经（LU），不是三焦经。大指和次指同属 wrist，一次查询 query=肺手太阴之脉、topic=wrist 即可取得两句。digits 仅用于手足大指对读，breath 是现代呼吸图示。\n' +
+  'reply 必须单行、不超过100个汉字，禁止换行和 Markdown。history 中检索结果 items 的 quote 是原句，plain 是编者白话。已同时命中大指和次指就直接 done，据原句和白话解释，不要继续搜索。\n' +
+  '追问可核对 state.previousSources 中的上次原句和出处。引用时逐字照录。无命中请换短词，仍无依据要说明局限，不得重复空查。\n' +
   '5. 注意查看 history 中上一步返回的状态或校验错误（invalid），若出错请修正参数后重试。'
 
 export function compactToolCatalog() {

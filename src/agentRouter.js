@@ -5,6 +5,7 @@
 import { guard, notices } from './chatKnowledge.js'
 import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
+import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
 import { agentCopy } from './agentLocale.js'
@@ -361,6 +362,7 @@ export function createAgentRouter({
   onExportAudit = null
 }) {
   let activeController = null
+  let lastSources = null
 
   function cancel() {
     if (activeController) {
@@ -491,6 +493,9 @@ export function createAgentRouter({
     const controller = new AbortController()
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
+    // Reuse only catalogue excerpts from this provider, never earlier user messages.
+    const previousSources = lastSources?.provider === provider && /刚才|刚刚|上次|前面|上一|那句|previous|earlier|just now/i.test(simplifiedCommand(input))
+      ? lastSources?.items : null
     const requests = { planner: 0, guide: 0 }
     const session = planner.openSession?.(provider, linkedSignal, kind => requests[kind]++)
     const usage = () => ({ modelCalls: requests.planner + requests.guide, requests: { ...requests } })
@@ -532,7 +537,7 @@ export function createAgentRouter({
             input: route.input,
             step,
             maxSteps,
-            state: stepState,
+            state: previousSources ? { ...stepState, previousSources } : stepState,
             history: results,
             session, provider
           }, linkedSignal))
@@ -585,6 +590,9 @@ export function createAgentRouter({
         }))
         if (interrupted()) return stopped()
         results.push(res)
+        if (res.ok && res.tool === 'knowledge.search_classics' && res.data?.items?.length) {
+          lastSources = {provider, items:compactSources(res.data.items)}
+        }
         if (res.ok) {
           memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })
         }
