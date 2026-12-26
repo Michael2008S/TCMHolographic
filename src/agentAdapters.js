@@ -608,6 +608,9 @@ export function createAgentAdapters(env) {
             title: r.title,
             seconds: r.seconds,
             cues: r.cues,
+            ...(outcome === 'text_only' && r.citationData ? {
+              reference:r.citationData.ref, edition:r.citationData.edition, sourceUrl:r.citationData.url
+            } : {}),
             citation: r.citationData?.quote || null
           })),
           quiz: draft.quiz ? { prompt: draft.quiz.prompt, choices: draft.quiz.choices } : null,

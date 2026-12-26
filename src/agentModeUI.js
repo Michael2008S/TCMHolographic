@@ -407,6 +407,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     statusCustomized = true
     statusLine.textContent = text
     statusLine.dataset.tone = tone
+    delete statusLine.dataset.errorCode
   }
 
   function renderEvidence(title, items = []) {
@@ -842,6 +843,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
           heading: shot?.title || c.textOnlyTitleFallback,
           quote: shot?.citation || '',
           text: res.data.notice || c.textOnlyFallback,
+          ref: [shot?.reference,shot?.edition].filter(Boolean).join(' · '),
+          url: shot?.sourceUrl,
           reviewStatus: 'pending'
         }])
         return
@@ -920,6 +923,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     if (text !== subtitle.textContent) subtitle.textContent = text
     subtitle.lang = g.lang || c.lang
     liveCaption.hidden = !g.active
+    liveCaption.dataset.outcome = g.outcome || ''
+    liveCaption.dataset.topic = g.topic || ''
     if (g.active) {
       const title = c.guideLabels[g.topic]
       liveCaption.textContent = !active ? c.textOnlyCaption(g.topic) :
@@ -1050,9 +1055,13 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         if (out.action === 'export_audit') {
           showAuditExport()
         } else {
-          setStatus(out.message || c.done, 'info')
+          const reading = out.results?.some(r=>r.tool==='guide.plan' && r.ok && r.data?.outcome==='text_only')
+          setStatus(reading ? c.textOnlyFallback : out.message || c.done, 'info')
           maybeShowEvidenceFromResults(out.results)
         }
+      } else if (out.code === 'EVIDENCE_BOUNDARY_TEXT_ONLY') {
+        setStatus(c.boundaryExplain, 'blocked')
+        statusLine.dataset.errorCode = out.code
       } else if (out.code === 'SAFETY_BLOCKED') {
         setStatus(`${c.blockedPrefix}${out.message}`, 'blocked')
       } else if (out.code === 'CLARIFICATION_NEEDED') {

@@ -197,11 +197,15 @@ try {
     assert.match(await p.innerText('#agentStatusLine'), /en.*30s/)
 
     await submitIntent(p, '请在人体模型上精确标出中焦的位置。')
-    await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('middle'))
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption').dataset.topic==='middle')
     assert.equal(await p.locator('#projection').isVisible(), false)
+    assert.match(await p.innerText('#agentEvidenceBody'),/灵枢|靈樞/)
+    assert.match(await p.innerText('#agentEvidenceBody'),/待专业复核/)
+    assert.equal(await p.locator('#agentEvidenceBody a[href^="https://"]').count(),1)
+    assert.equal(await p.locator('[data-agent-chip="分享二维码"]').count(),0)
     assert.equal(await p.locator('#agentCopyShareUrl').count(), 0)
     await submitIntent(p, '分享二维码')
-    await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('EVIDENCE_BOUNDARY_TEXT_ONLY'))
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine').dataset.errorCode==='EVIDENCE_BOUNDARY_TEXT_ONLY')
     assert.equal(await p.locator('#agentApprovalHost [data-agent-approve]').count(), 0)
     await submitIntent(p, '撤销')
     await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('第 1/2'))
@@ -298,7 +302,7 @@ try {
     await p.waitForFunction(() => document.querySelector('#agentEvidenceDrawer')?.textContent?.includes('古籍检索'))
 
     await submitIntent(p, '中焦')
-    await p.waitForFunction(() => document.querySelector('#agentEvidenceDrawer')?.textContent?.includes('text_only'))
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption')?.dataset.outcome==='text_only')
 
     await submitIntent(p, '看背面')
     await p.waitForFunction(() => document.querySelector('#agentStatusLine')?.textContent?.includes('WEBGL_UNAVAILABLE'))
