@@ -244,3 +244,18 @@ test('nested guide steps use only the explicitly authorized session, never tool 
   await bus.executeTool('guide.plan',args,{source:'agent_router:s2'})
   assert.deepEqual(seen,['ollama',null])
 })
+
+test('summary counts transport attempts inside guide planning and outer requests separately', async () => {
+  const planner = Object.assign(async ({step,session}) => {
+    session.count('planner')
+    return step ? {done:true,reply:'ok'} : {tool:'guide.plan',arguments:{prompt:'右腕后两线',mode:'model'}}
+  }, {openSession:(provider,signal,count)=>({provider,signal,count})})
+  const bus = createAgentBus({tools:{'guide.plan': async (_, {session}) => {
+    session.count('guide')
+    session.count('guide')
+    return {summary:'guide'}
+  }}})
+  const out = await createAgentRouter({bus,planner}).handle('请帮我组合完成一个复杂对比演示任务',{provider:'ollama',consent:true})
+  assert.equal(out.modelCalls,4)
+  assert.deepEqual(out.requests,{planner:2,guide:2})
+})

@@ -146,6 +146,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const s2ConsentInput = el('input', { id: 'agentS2Consent', type: 'checkbox' })
   const s2ConsentText = el('span', {}, c0.consentLabel)
   s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
+  const disclosure = el('small', { id: 'agentConsentDetail', hidden: '' }, c0.consentDetail)
+  s2ConsentInput.setAttribute('aria-describedby', disclosure.id)
   const revokePlanner = () => { s2ConsentInput.checked = false; router.cancel() }
   s2ConsentInput.onchange = () => { if (!s2ConsentInput.checked) router.cancel() }
   const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': c0.providerAria, hidden: '' })
@@ -169,7 +171,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
   dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, neuralVoiceBtn, speakBtn, takeoverBtn)
 
-  dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
+  dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions, disclosure)
   bottomStack.append(drawer, dock)
   root.append(brandBar, tracePill, bottomStack)
   document.body.appendChild(root)
@@ -749,6 +751,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
   }
 
+  let lastUsage
   function renderTrace() {
     const c = curCopy()
     const events = bus.getRecentTrace(12)
@@ -759,6 +762,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       document.createTextNode(latest ? ` ${latest.tool} · ${latest.ms} ms` : ` ${c.traceReady}`)
     )
     traceList.replaceChildren()
+    if (lastUsage) traceList.append(el('div', {}, c.requestsLabel + ' · ' + lastUsage.planner + ' / ' + lastUsage.guide))
     for (const evt of [...events].reverse()) {
       const m = localizeTraceBadge(evt, c.lang, classifyTraceEvent)
       const row = el('div', { className: 'agentTraceRow' })
@@ -782,6 +786,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
     const providers = receiver ? [] : availableLiveProviders()
     const hasLivePlanner = providers.length > 0
+    disclosure.hidden = !hasLivePlanner
+    disclosure.textContent = c.consentDetail
     s2ConsentLabel.hidden = !hasLivePlanner
     s2ProviderSelect.hidden = !hasLivePlanner
     if (!hasLivePlanner) {
@@ -855,6 +861,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         provider: s2ProviderSelect?.value || null,
         source: 'agent_ui'
       })
+      lastUsage = out.requests
       if (out.ok) {
         if (out.action === 'export_audit') {
           showAuditExport()

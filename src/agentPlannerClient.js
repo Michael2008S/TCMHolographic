@@ -88,6 +88,7 @@ export function createLivePlanner() {
     if (!chosen) throw new Error('当前未配置可用的规划模型（本机 DeepSeek / Ollama 或自定义 BYOK）。')
     if (chosen === 'byok') {
       return runByokAgentStep({
+        fetchImpl: session.plannerFetch,
         input,
         step,
         state: compactState(state),
@@ -106,7 +107,7 @@ export function createLivePlanner() {
         history: compactHistory(history)
       }
     }
-    const res = await fetch('/agent/step', {
+    const res = await session.plannerFetch('/agent/step', {
       method: 'POST',
       signal,
       headers: {
@@ -125,7 +126,7 @@ export function createLivePlanner() {
   }
   // Keep authority in the caller's closure. Neither model JSON nor an MCP
   // tool argument can select or change the service for a nested request.
-  livePlanner.openSession = (preferred, signal) => {
+  livePlanner.openSession = (preferred, signal, count) => {
     const providers = availableLiveProviders()
     const provider = preferred || (providers.length === 1 ? providers[0] : null)
     const config = provider === 'byok' ? loadByokConfig() : null
@@ -136,7 +137,13 @@ export function createLivePlanner() {
       return !!active && !!config && active.endpoint === config.endpoint &&
         active.model === config.model && active.apiKey === config.apiKey
     }
-    return Object.freeze({provider, signal, current})
+    const transport = kind => (url, options) => {
+      if (!current()) throw Error('模型授权已变更，请重新选择')
+      options.signal?.throwIfAborted()
+      count(kind)
+      return fetch(url, options)
+    }
+    return Object.freeze({provider, signal, current, plannerFetch: transport('planner'), guideFetch: transport('guide')})
   }
   return livePlanner
 }

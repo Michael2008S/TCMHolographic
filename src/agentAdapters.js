@@ -104,7 +104,7 @@ export function createAgentAdapters(env) {
         if (!session.current()) throw Error('provider unavailable')
         const timeout = AbortSignal.timeout(Math.max(1, Math.floor(ms ?? 28000)))
         const linked = AbortSignal.any([session.signal, timeout, signal].filter(Boolean))
-        return runByokGuideStep({ context, signal: linked })
+        return runByokGuideStep({ context, signal: linked, fetchImpl: session.guideFetch })
       }
     }
     if (local?.() && (chosen === 'deepseek' || chosen === 'ollama') && typeof fetch === 'function') {
@@ -112,7 +112,7 @@ export function createAgentAdapters(env) {
         if (!session.current()) throw Error('provider unavailable')
         const timeout = AbortSignal.timeout(Math.max(1, Math.floor(ms ?? 28000)))
         const linked = AbortSignal.any([session.signal, timeout, signal].filter(Boolean))
-        const res = await fetch('/agent/step', {
+        const res = await session.guideFetch('/agent/step', {
           method: 'POST',
           signal: linked,
           redirect: 'error',

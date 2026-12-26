@@ -415,23 +415,25 @@ export function createAgentRouter({
     const controller = new AbortController()
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
-    const session = planner.openSession?.(provider, linkedSignal)
+    const requests = { planner: 0, guide: 0 }
+    const session = planner.openSession?.(provider, linkedSignal, kind => requests[kind]++)
+    const usage = () => ({ modelCalls: requests.planner + requests.guide, requests: { ...requests } })
     const started = now()
     const results = []
-    let modelCalls = 0
+
     let retries = 0
 
     try {
       for (let step = 0; step < maxSteps; step++) {
         if (linkedSignal.aborted) {
-          return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
+          return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, ...usage() }
         }
         if (now() - started >= budgetMs) {
-          return { ok: false, tier: 'system2', code: 'BUDGET_EXCEEDED', message: '规划已达时间预算上限，已安全停在当前状态。', results, modelCalls }
+          return { ok: false, tier: 'system2', code: 'BUDGET_EXCEEDED', message: '规划已达时间预算上限，已安全停在当前状态。', results, ...usage() }
         }
 
         const stepState = bus.getWorldState({ includeVisibleParts: false })
-        modelCalls++
+        if (!session) requests.planner++
         let proposal
         try {
           proposal = await planner({
@@ -444,11 +446,11 @@ export function createAgentRouter({
           }, linkedSignal)
         } catch (err) {
           if (linkedSignal.aborted) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'CANCELLED', message: '已暂停并取消多步规划。', results, ...usage() }
           }
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, ...usage() }
           }
           continue
         }
@@ -461,20 +463,20 @@ export function createAgentRouter({
             code: ERROR_CODES.SAFETY_BLOCKED,
             message: notices[proposal.blocked] || notices.safety,
             results,
-            modelCalls
+            ...usage()
           }
         }
 
         if (proposal?.done) {
           memory?.record?.({ input, tier: 'system2', results, ok: true })
-          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, modelCalls }
+          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, ...usage() }
         }
 
         if (proposal?.invalid || !proposal || typeof proposal.tool !== 'string') {
           results.push({ ok: false, invalid: proposal?.invalid || 'format', reason: proposal?.reason || '输出不符合工具 JSON 格式' })
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, ...usage() }
           }
           continue
         }
@@ -488,16 +490,16 @@ export function createAgentRouter({
         if (!res.ok) {
           const code = res.error?.code
           if ([ERROR_CODES.SAFETY_BLOCKED, ERROR_CODES.APPROVAL_REQUIRED, ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER].includes(code)) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code, message: res.error.message, approval: res.approval || null, results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code, message: res.error.message, approval: res.approval || null, results, ...usage() }
           }
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, ...usage() }
           }
         }
       }
 
-      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, modelCalls }
+      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, ...usage() }
     } finally {
       if (activeController === controller) activeController = null
     }
