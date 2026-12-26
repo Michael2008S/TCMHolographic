@@ -137,7 +137,7 @@ export function createAgentAdapters(env) {
   const localReviewNotes = []
 
   function currentDraft() {
-    if (showcase?.tour) return showcase.tour
+    if (showcase?.active) return showcase.tour || null
     return lastDraft || null
   }
 
@@ -549,6 +549,9 @@ export function createAgentAdapters(env) {
       const fallbackReason = requestedMode === 'model' && task.topic !== 'middle' && !decider ? 'no_live_provider' : null
       const outcome = draftOutcome(draft)
       const shareable = isShareableDraft(draft)
+      // Retain the previous tour in the undo snapshot only. Leaving playback
+      // attached would expose its quiz, citations and share code on a text task.
+      if (!shareable && showcase?.active) showcase.stop()
       lastDraft = draft
       pendingConfirmEdit = null
       const started = shareable ? playDraft(draft, { paused: true }) : false

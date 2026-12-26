@@ -671,6 +671,11 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   function maybeShowEvidenceFromResults(results) {
     const c = curCopy()
+    if (results?.some(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))) {
+      stopSpeaking(true)
+      drawer.hidden = true
+      drawerBody.replaceChildren()
+    }
     for (const res of results || []) {
       if (!res?.ok) continue
       if (res.tool === 'delivery.prepare_share' && res.data?.url) {
@@ -809,6 +814,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         else s2ProviderSelect.value = providers[0]
       }
     }
+    takeoverBtn.hidden = state.guide.outcome === 'text_only'
     quizBtn.hidden = !(state.guide.active && state.guide.quiz && state.guide.outcome !== 'text_only')
     undoBtn.disabled = state.undoDepth <= 0
     redoBtn.disabled = state.redoDepth <= 0
