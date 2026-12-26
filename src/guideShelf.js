@@ -2,6 +2,27 @@
 // never raw tasks, answers, usage history, provider settings or generated HTML.
 import {importGuide,prepareDelivery,deliveryPreview} from './guideDelivery.js'
 
+import {searchClassics,generateNarration,createQuiz} from './guideTools.js'
+
+// Editions keep locked catalogue references and the exact same scenes, even
+// for an edited suffix. Never reuse AI wording after a language/age change.
+export function editionCode(code,{language,audience,durations}){
+ const draft=importGuide(code)
+ if(!['zh-CN','zh-Hant','en'].includes(language)||!['child','visitor'].includes(audience)||
+    !Array.isArray(durations)||durations.length!==draft.rows.length||
+    !durations.every(n=>Number.isInteger(n)&&n>=4&&n<=20))throw Error('invalid')
+ const task={...draft.task,lang:language,audience,seconds:durations.reduce((a,b)=>a+b,0)}
+ const sources=searchClassics(task)
+ const shots=draft.rows.map(({key,citation,uid,step},index)=>{
+   const seconds=durations[index]
+   return {key,uid,citation,seconds,step:{...step,seconds}}
+ })
+ const rows=generateNarration(task,shots,sources,draft.relations)
+ const focus=draft.rows.find(r=>r.uid===draft.quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
+ const quiz=createQuiz(task,rows,focus)
+ return prepareDelivery({task,rows,sources,relations:draft.relations,quiz,mode:'local'}).code
+}
+
 export const guideShelfKey='guanluo.localGuides.v1'
 const limit=30
 function validTime(value){
@@ -72,6 +93,68 @@ export function showShelf({host,lang,bus,el,opened}){
    parent.append(button)
    return button
  }
+ const en=lang==='en',tw=lang==='zh-Hant'
+ const say=(cn,hk,english)=>en?english:tw?hk:cn
+ function edit(card,item,draft){
+   const panel=el('details',{className:'guideEdition'})
+   panel.append(el('summary',{},say('逐镜核对与另存新版','逐鏡核對與另存新版','Review shots and create a version')))
+   const checks=[],lengths=[]
+   const form=el('div',{className:'agentAuditActions'})
+   function select(name,choices,value){
+     const select=el('select',{'aria-label':name})
+     for(const [key,label] of choices)select.add(new Option(label,key))
+     select.value=value
+     form.append(select)
+     return select
+   }
+   const language=select(say('语言','語言','Language'),[['zh-CN','简体中文'],['zh-Hant','繁體中文'],['en','English']],draft.task.lang)
+   const people=select(say('受众','觀眾','Audience'),[
+     ['visitor',say('游客','遊客','Visitors')],['child',say('儿童','兒童','Children')]
+   ],draft.task.audience)
+   panel.append(el('small',{},say('核对仅记录在本机，不代表专业审核。新版使用对应编者稿，重新核对。','核對只記錄在本機，不代表專業審核。新版使用相應編者稿，重新核對。','Local editorial check only, not specialist approval. New versions use editorial copy and need fresh review.')))
+   for(const [i,row] of draft.rows.entries()){
+     const line=el('section',{})
+     const check=el('input',{type:'checkbox'})
+     const label=el('label')
+     label.append(check,document.createTextNode(' '+(i+1)+' · '+row.title))
+     checks.push(check)
+     line.append(label,el('p',{},row.cues.map(c=>c[1]).join(draft.task.lang==='en'?' ':'')))
+     const source=row.citationData
+     if(source)line.append(el('blockquote',{},source.quote),el('small',{},[source.ref,source.revision].filter(Boolean).join(' · ')))
+     if(row.proof?.length)line.append(el('small',{},row.proof.map(p=>p.label).join(' · ')))
+     const timing=el('input',{type:'number',required:'',min:'4',max:'20',step:'1','aria-label':row.title+' (s)'})
+     timing.value=row.seconds
+     lengths.push(timing)
+     line.append(timing,document.createTextNode(' s'))
+     panel.append(line)
+   }
+   if(draft.quiz)panel.append(el('p',{},draft.quiz.prompt+' · '+draft.quiz.choices[draft.quiz.answer]))
+   panel.append(form)
+   const total=el('small',{role:'status'})
+   const tools=el('div',{className:'agentAuditActions'})
+   const save=action(tools,say('另存新版','另存新版','Save new version'),()=>{
+     const next=editionCode(item.code,{language:language.value,audience:people.value,durations:lengths.map(v=>v.valueAsNumber)})
+     shelf.save(next,item.id)
+     render()
+   })
+   const reviewed=item.reviewed!=null
+   const review=action(tools,reviewed?say('撤回核对','撤回核對','Revoke check'):say('记录逐镜核对','記錄逐鏡核對','Mark all checked'),()=>{
+     shelf.update(item,reviewed?'revoke':'review')
+     render()
+   })
+   function update(){
+     const valid=lengths.every(field=>field.validity.valid)
+     const edited=people.value!==draft.task.audience||language.value!==draft.task.lang||lengths.some((v,i)=>v.valueAsNumber!==draft.rows[i].seconds)
+     total.textContent=valid?lengths.reduce((n,v)=>n+v.valueAsNumber,0)+' s':say('每镜限 4–20 秒整数','每鏡限 4–20 秒整數','Use 4–20 whole seconds for each shot')
+     save.disabled=!valid||!edited
+     review.disabled=edited||!reviewed&&!checks.every(v=>v.checked)
+   }
+   panel.oninput=update
+   panel.onchange=update
+   panel.append(total,tools)
+   update()
+   card.append(panel)
+ }
  function render(){
    const items=shelf.list()
    const current=bus.currentGuideCode()
@@ -94,7 +177,10 @@ export function showShelf({host,lang,bus,el,opened}){
        shelf.update(item,'remove')
        render()
      })
-     card.append(actions)
+     const reviewed=item.reviewed?say('本机已核对','本機已核對','Checked locally')+' · '+new Date(item.reviewed).toLocaleString(lang):say('待核对','待核對','Not checked')
+     const origin=item.parent?say('源版本','來源版本','Based on')+' '+new Date(item.parent).toLocaleString(lang):''
+     card.append(el('small',{},[reviewed,origin].filter(Boolean).join(' · ')),actions)
+     edit(card,item,draft)
      output.append(card)
    }
  }
