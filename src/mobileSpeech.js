@@ -35,14 +35,14 @@ export function mobileSpeech(rows,language){
    const ahead=plan.slice(n).flatMap(item=>item.parts).slice(0,count)
    for(const part of ahead)if(part.url)player.prefetch(part.url)
  }
- async function play(index,cue,current){
+ async function play(index,cue,current,onStart){
    const {parts}=plan.find(item=>item.index===index&&item.cue===cue)
    warm(index,cue)
    for(const {url} of parts){
      if(!current())return
      if(!url)throw Error('Missing recording')
-     await player.playClip(url)
+     await player.playClip(url,{onStart})
    }
  }
- return {warm,play,stop:player.stop}
+ return {warm,play,stop:player.stop,unlock:player.unlock}
 }

@@ -16,7 +16,7 @@ canvas{display:block;width:100%;height:clamp(235px,45svh,500px);touch-action:non
 progress{display:block;width:100%;accent-color:#70ebbe}
 button{border:1px solid #34625f;color:#d8f6ec;background:#0b282f;border-radius:24px;padding:10px 15px;min-height:44px;font:inherit;cursor:pointer}
 button:disabled{opacity:.45}
-#guidePlay,#projectSound[aria-pressed=true]{background:#9aeacf;color:#062d2a;border-color:transparent}
+#listen,#projectSound[aria-pressed=true]{background:#9aeacf;color:#062d2a;border-color:transparent}
 #projectLine{font-size:18px;min-height:3.2em;margin:12px 0}
 details{padding:14px 0;border-bottom:1px solid #235056}
 details button{display:block;width:100%;text-align:start;margin:10px 0}
@@ -33,7 +33,7 @@ blockquote{font-family:serif;margin:8px 0;color:#ffde99;font-size:21px}
 <div id="meshStatus" role="status" hidden><span></span><button hidden></button></div>
 <button id="retryMesh" hidden></button>
 <div id="projectLine"></div>
-<nav><button id="guidePlay" disabled></button><button id="projectSound" hidden></button>
+<nav><button id="listen" disabled></button><button id="guidePlay" disabled></button><button id="projectSound" hidden></button>
 <button id="prev" hidden>←</button><button id="next" hidden>→</button></nav>
 <div role="status" id="notice"></div>
 <details id="sources"><summary></summary><div></div></details>

@@ -472,5 +472,12 @@ export function createStaticClipPlayer({readClip = fetchRecording} = {}) {
     })
   }
 
-  return { supported, playClip, prefetch, stop }
+  function unlock() {
+    if (!supported()) return
+    try {
+      const ctx = ensureContext()
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    } catch { /* playClip reports failure through the normal fallback path */ }
+  }
+  return { supported, playClip, prefetch, stop, unlock }
 }

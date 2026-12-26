@@ -85,7 +85,16 @@ try{
      if(name==='digits')assert.ok(!requests.some(f=>f.startsWith('mesh-')))
      assert.equal(await page.isVisible('canvas'),name!=='digits')
      assert.equal(await page.locator('html').getAttribute('lang'),lang)
-     await page.tap('#guidePlay')
+     assert.equal(await page.evaluate(()=>audioStarts.length),0)
+     if(name==='right'){
+       await page.tap('#listen')
+       await page.waitForFunction(()=>audioStarts.length===1)
+       assert.match(await page.innerText('#notice'),/普通话/)
+       assert.equal(await page.getAttribute('#projectSound','aria-pressed'),'true')
+       await page.tap('#projectSound')
+       assert.equal(await page.getAttribute('#projectSound','aria-pressed'),'false')
+       assert.equal(await page.innerText('#notice'),'')
+     }else await page.tap('#guidePlay')
      if(name==='left'){
        assert.equal(await page.evaluate(()=>audioStarts.length),0)
        await page.tap('#projectSound')

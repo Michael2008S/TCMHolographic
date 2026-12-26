@@ -15,7 +15,9 @@ function start(draft){
  const player=mobileSpeech(rows,lang)
  let view,index=0,cue=0,playing=false,audible=false,elapsed=0,last=0,reading=false,token=0
  const labelPlay=t('播放','播放','Play')
- play.textContent=labelPlay
+ const listen=$('#listen')
+ listen.textContent=t('▶ 开始有声导览','▶ 開始有聲導覽','▶ Play with audio')
+ play.textContent=t('仅看画面','僅看畫面','Captions only')
  sound.textContent=t('听讲解','聽講解','Listen')
  $('#prev').ariaLabel=t('上一镜','上一鏡','Previous')
  $('#next').ariaLabel=t('下一镜','下一鏡','Next')
@@ -48,16 +50,20 @@ function start(draft){
   if(row.step.hands||rows[index+1]?.step.hands)prepareHands()
  }
  function hush(){
-  token++;reading=false
+  token++;reading=false;notice.textContent=''
   player.stop()
  }
  async function narrate(){
   hush()
   if(!audible||!playing||view?.waitingForHands?.())return
   const id=token
+  notice.textContent=t('正在准备讲解…','正在準備講解…','Preparing audio…')
   reading=true
   try{
-    await player.play(index,cue,()=>id===token)
+    await player.play(index,cue,()=>id===token,()=>{
+      if(id===token)notice.textContent=t('正在播放普通话','正在播放粵語','Playing English')
+    })
+    if(id===token)notice.textContent=''
   }catch{
     if(id===token)notice.textContent=t('仅字幕','僅字幕','Captions only')
   }finally{if(id===token)reading=false}
@@ -91,7 +97,7 @@ function start(draft){
   playing=on
   play.textContent=on?t('暂停','暫停','Pause'):labelPlay
   last=performance.now()
-  if(on)narrate()
+  if(on){if(audible)player.unlock();narrate()}
   else hush()
  }
  function tick(now){
@@ -134,20 +140,33 @@ function start(draft){
     $('#quiz div').append(option)
   })
  }
- play.onclick=()=>{
+ listen.onclick=()=>{
+  // Resume Web Audio inside the user's tap, before awaiting any network.
+  audible=true
+  setSoundLabel()
+  begin()
+ }
+ play.onclick=begin
+ function begin(){
+  listen.hidden=true
   for(const element of [sound,$('#next'),$('#prev')])element.hidden=false
   toggle(!playing)
  }
- sound.onclick=()=>{
-  audible=!audible
+ function setSoundLabel(){
   sound.setAttribute('aria-pressed',String(audible))
   sound.textContent=audible?t('静音','靜音','Mute'):t('听讲解','聽講解','Listen')
+  if(!audible)notice.textContent=''
+ }
+ sound.onclick=()=>{
+  audible=!audible
+  if(audible)player.unlock()
+  setSoundLabel()
   narrate()
  }
  $('#prev').onclick=()=>jump(index-1)
  $('#next').onclick=()=>jump(index+1)
- document.addEventListener('visibilitychange',()=>{if(document.hidden)toggle(false)})
- window.addEventListener('pagehide',()=>toggle(false))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)toggle(false)})
+ window.addEventListener('pagehide',()=>{if(playing)toggle(false)})
  addEventListener('hashchange',()=>location.reload())
  async function init(){
   render()
@@ -159,7 +178,7 @@ function start(draft){
   if(topic!=='digits')view=await mobileScene($('canvas'),draft.task,rows)
   render()
   $('#loading').hidden=$('#guideDownload').hidden=true
-  play.disabled=false
+  listen.disabled=play.disabled=false
   player.warm(0,0,2)
   // Leave the first paint and the first gesture clear of later anatomy.
   const connection=navigator.connection
@@ -172,6 +191,7 @@ function start(draft){
   $('#guideDownload').hidden=true
   notice.textContent=t('三维加载失败，请重试','三維載入失敗，請重試','Could not load 3D view')
   play.disabled=false
+  listen.hidden=true
   play.textContent=t('重试','重試','Retry')
   play.onclick=()=>location.reload()
  })
