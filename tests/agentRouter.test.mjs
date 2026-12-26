@@ -41,7 +41,7 @@ function makeTestBus({ offline = false, guideActive = false, side = 'L', zoom = 
       'playback.control'(args) { executed.push(['playback.control', args]); return { summary: 'play', data: args } },
       'evidence.get_active_cue'(args) { executed.push(['evidence.get_active_cue', args]); return { mutates: false, summary: 'cue', data: {} } },
       'knowledge.search_classics'(args) { executed.push(['knowledge.search_classics', args]); return { mutates: false, summary: 'classics', data: {} } },
-      'knowledge.query_graph'(args) { executed.push(['knowledge.query_graph', args]); return { mutates: false, summary: 'graph', data: {} } },
+      'knowledge.query_graph'(args) { executed.push(['knowledge.query_graph', args]); return { mutates: false, summary: 'graph', data: {edges:args.edgeIds?.map(id=>({id}))} } },
       'review.list_basis'(args) { executed.push(['review.list_basis', args]); return { mutates: false, summary: 'basis', data: {} } },
       'guide.plan'(args) { executed.push(['guide.plan', args]); return { summary: 'plan', data: args } },
       'guide.revise'(args) { executed.push(['guide.revise', args]); return { summary: 'revise', data: args } },
@@ -400,4 +400,17 @@ test('multi-step restoration cannot undo unrelated work or enable unrelated laye
   assert.equal(out.ok,true)
   assert.deepEqual(executed.map(([t])=>t),['viewport.set_layers','viewport.set_layers','knowledge.query_graph'])
   assert.deepEqual(executed[1][1],{bones:true})
+})
+
+test('paired meridians require both affiliation edges and the organ relationship before completion', async()=>{
+  const {bus,executed}=makeTestBus()
+  const router=createAgentRouter({bus,planner:async({step,state})=>{
+    assert.equal(state.relationEdgeIds.length,3)
+    if(step===1)return {tool:'knowledge.query_graph',arguments:{edgeIds:state.relationEdgeIds}}
+    return {done:true,reply:'图谱关系待复核'}
+  }})
+  const out=await router.handle('为演示找出肺经与大肠经的关系，告诉我依据。',{consent:true})
+  assert.equal(out.results[0].invalid,'missing_relation')
+  assert.equal(out.ok,true)
+  assert.deepEqual(executed[0][1].edgeIds,['G29','G30','G31'])
 })

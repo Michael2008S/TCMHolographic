@@ -5,6 +5,7 @@
 import { guard, notices } from './chatKnowledge.js'
 import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
+import { edges } from './graphData.js'
 import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
@@ -326,6 +327,18 @@ export function classifySystem1(input, state = {}) {
 }
 
 // A planner's final sentence cannot substitute for a tool result or a human approval.
+// Resolve candidate ids only. The planner still has to retrieve the facts.
+function pairIds(input) {
+  const text = simplifiedCommand(input)
+  if (!/关系|表里/.test(text)) return []
+  const pairs = edges.filter(e => e.source === 'PAIR')
+  const links = pairs.filter(e => e.relation === '属' && text.includes(e.to + '经'))
+  if (links.length !== 2) return []
+  const organs = links.map(e => e.to)
+  const pair = pairs.find(e => e.relation === '表里' && organs.includes(e.from) && organs.includes(e.to))
+  return pair ? [...links, pair].map(e => e.id) : []
+}
+
 function incompleteSteps(input, reply, results, state, restoreLayer) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
@@ -469,6 +482,7 @@ export function createAgentRouter({
 
     // Resolve an explicit layer reference before planning. An undo could
     // revert a different operation, and a bulk patch could change other layers.
+    const relationEdgeIds = pairIds(input)
     const restoreHidden = /(?:恢复|还原)刚才(?:隐藏|关闭|关掉)的?图层|刚才(?:隐藏|关闭|关掉)的?图层(?:恢复|还原)|restore (?:the )?(?:previously |last )?hidden layer/i.test(simplifiedCommand(input))
     const last = restoreHidden && memory?.snapshot?.()?.lastLayerChange
     const restoreLayer = last && last.value === false && state.viewport?.layers?.[last.key] === false ? last.key : null
@@ -549,7 +563,7 @@ export function createAgentRouter({
             input: route.input,
             step,
             maxSteps,
-            state: { ...stepState, ...(previousSources ? {previousSources} : {}), ...(restoreLayer && !stepState.viewport.layers[restoreLayer] ? {restoreLayer} : {}) },
+            state: { ...stepState, ...(relationEdgeIds.length ? {relationEdgeIds} : {}), ...(previousSources ? {previousSources} : {}), ...(restoreLayer && !stepState.viewport.layers[restoreLayer] ? {restoreLayer} : {}) },
             history: results,
             session, provider
           }, linkedSignal))
@@ -575,6 +589,10 @@ export function createAgentRouter({
           }
         }
 
+        if (proposal?.done && relationEdgeIds.some(id => !results.some(r => r.ok &&
+          r.tool === 'knowledge.query_graph' && r.data?.edges?.some(e => e.id === id)))) {
+          proposal = {invalid:'missing_relation', reason:'还缺关系证据，请用 knowledge.query_graph 一次查询 state.relationEdgeIds 全部编号。'}
+        }
         if (proposal?.done) {
           const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer)
           if (missing.length) {

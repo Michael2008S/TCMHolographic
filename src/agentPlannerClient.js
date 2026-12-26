@@ -32,6 +32,7 @@ function compactState(state) {
   const g = state?.guide || {}
   return {
     lang: state?.lang || 'zh-CN',
+    ...(state?.relationEdgeIds ? {relationEdgeIds:state.relationEdgeIds} : {}),
     ...(state?.restoreLayer ? {restoreLayer:state.restoreLayer} : {}),
     ...(state?.previousSources ? {previousSources:state.previousSources} : {}),
     mode: state?.mode || 'atlas',
@@ -72,6 +73,10 @@ export function compactSources(items) {
 }
 
 function summarizeData(data, tool) {
+  if (tool === 'knowledge.query_graph' && Array.isArray(data?.edges)) {
+    return {count:data.edges.length, edges:data.edges.slice(0,8).map(({id,from,relation,to,source,review}) =>
+      ({id,from,relation,to,source,review}))}
+  }
   if (tool === 'knowledge.search_classics' && Array.isArray(data?.items)) {
     return {count:data.items.length, items:compactSources(data.items)}
   }
