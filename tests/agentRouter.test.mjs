@@ -590,3 +590,13 @@ test('礼貌改稿也要拒绝冲突时长，不能把不确定的任务丢给�
  assert.equal(classifySystem1('请将剩余的改为繁体中文25秒',state).calls[0].args.seconds,25)
  assert.equal(classifySystem1('请制作60秒的左腕后导览',state).calls[0].tool,'guide.plan')
 })
+
+test('给我一份腕后导览是展项请求，限制在明确科普前缀且保留后续个人请求拦截',()=>{
+ const both=classifySystem1('请给我做一份左右手对照的腕后导览')
+ assert.equal(both.reason,'guide_side')
+ assert.equal(both.choices.length,2)
+ assert.equal(classifySystem1('给我一个左手肺经导览').calls[0].args.side,'L')
+ for(const text of ['给我一个腕后导览，再帮我看病','请给我呼吸讲解，我有胸口痛','给我做一份右手肺经导览，告诉我怎么针刺','给我讲解，我的手腕疼怎么办','给我一个左腕后导览，我的电话是12345678']){
+   assert.equal(classifySystem1(text).routed,'blocked',text)
+ }
+})

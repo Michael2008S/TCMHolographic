@@ -80,7 +80,7 @@ import {lessonTiming} from './lessonDuration.js'
 import {simplifiedCommand} from './chineseScript.js'
 
 const audienceSelf=/((?:让|请|由)(?:观众|[游遊]客|访客|听众|大家|学生|小学生|小朋友)们?)自己(?=(?:找|看|选|辨认|观察|试着?找|答|对照))/g
-const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:导[览赏賞]|讲解|科普))/
+const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:(?:(?:左|右|两|左右|双)(?:侧|只)?手?)?(?:同时)?(?:对照的?)?(?:腕后(?:两线)?|肺经|呼吸|膈肌))?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
  const q=normalize(simplifiedCommand(text))
  // Only strip a conversational prefix before a knowledge request. Clinical
