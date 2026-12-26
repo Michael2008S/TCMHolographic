@@ -1,33 +1,33 @@
 {
-  "version": "4.36.0-preview.1",
-  "tag": "v4.36.0-preview.1",
-  "build": "63759b55f1",
-  "commit": "3bc3d23f6ab0549b698e3ab92946c80ae89ba547",
+  "version": "4.37.0-preview.2",
+  "tag": "v4.37.0-preview.2",
+  "build": "d09aeb2d2d",
+  "commit": "d57134e6972487a56a21bd38eced9770ef95a61a",
   "preview": true,
   "installers": [
     {
-      "name": "GuanLuo-4.36.0-preview.1-win-x64-setup.exe",
-      "bytes": 136574315,
-      "sha256": "18bd78995da679b6ee2dcf2bf263964413875d77c06a5d12d33ee51fb5f9a201",
-      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-win-x64-setup.exe"
+      "name": "GuanLuo-4.37.0-preview.2-win-x64-setup.exe",
+      "bytes": 136806613,
+      "sha256": "11c0219ab12f8a8e713604dd73036e1721ffd207f3c0a0cc7ae4b6650ae3fb45",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-win-x64-setup.exe"
     },
     {
-      "name": "GuanLuo-4.36.0-preview.1-mac-arm64.pkg",
-      "bytes": 136633813,
-      "sha256": "b640422ec219fcba9fd88d7b46627a457a87918dde4935fa3b70ca84dd97de11",
-      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-mac-arm64.pkg"
+      "name": "GuanLuo-4.37.0-preview.2-mac-arm64.pkg",
+      "bytes": 136871210,
+      "sha256": "8cd1e81c76c795bbb0fdd9745c4178141e8bb4a6dea20f8eba967605e4a3f577",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-mac-arm64.pkg"
     },
     {
-      "name": "GuanLuo-4.36.0-preview.1-portable.zip",
-      "bytes": 16369106,
-      "sha256": "72697df8f8ffcea421b786792814813510aa2e6bb16a4c10606f76440e49841a",
-      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-portable.zip"
+      "name": "GuanLuo-4.37.0-preview.2-portable.zip",
+      "bytes": 16516954,
+      "sha256": "fb8930bf6eb4997b3df0d9231616f4a2ba4733e5fb6dd8d6414a784c6c8546e5",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-portable.zip"
     },
     {
-      "name": "GuanLuo-4.36.0-preview.1-source.zip",
-      "bytes": 59584570,
-      "sha256": "361f2925b6918f30e4ee279cfcd99d788f0d01ffed9ef3debed983ed7e781503",
-      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.36.0-preview.1/GuanLuo-4.36.0-preview.1-source.zip"
+      "name": "GuanLuo-4.37.0-preview.2-source.zip",
+      "bytes": 68297147,
+      "sha256": "8fc3c6e9b733ce530da49c7f798030765ca235d1be690778e713b6953cb165ac",
+      "url": "https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-source.zip"
     }
   ]
 }
