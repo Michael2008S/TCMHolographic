@@ -381,3 +381,31 @@ test('C2: 四类主题边界值、未选主题保留时长、单帧短时长全�
  assert.equal(calls,0)
  assert.equal(validCount+invalidCount,660)
 })
+
+test('足太阴脾经与心脏定格沿用公开镜头和原有工具，三语回读依据一致',async()=>{
+ const {guideChoice,classifySystem1}=await import('../src/agentRouter.js')
+ const {prepareDelivery}=await import('../src/guideDelivery.js')
+ const {runGuide}=await import('../src/guideRunner.js')
+ for(const [exhibit,key] of [['spleenL','route:SP:L'],['spleenR','route:SP:R'],['mitral','frame:cardiac.4.eject']]){
+   for(const lang of ['en','zh-Hant','zh-CN'])for(const audience of ['visitor','child']){
+     const task={topic:'frame',exhibit,audience,seconds:10,lang}
+     const {prompt}=guideChoice(task,'Frame')
+     const route=classifySystem1(prompt)
+     assert.equal(route.calls?.[0]?.tool,'guide.plan',prompt)
+     const draft=await runGuide(parseTask(route.calls[0].args.prompt,{hash:'#scene/1/study/cage/L/31/0~hold.inhale'}))
+     const {received}=prepareDelivery(draft)
+     assert.equal(received.task.lang,lang)
+     assert.equal(received.task.audience,audience)
+     assert.equal(received.rows.length,1)
+     assert.equal(received.rows[0].key,key)
+     assert.ok(received.rows[0].proof.length>=2)
+     assert.deepEqual(received.rows[0].proof,draft.rows[0].proof)
+   }
+ }
+ assert.ok(parseTask('制作脾经图示卡导览').issue)
+ assert.ok(parseTask('制作左右脾经图示卡导览').issue)
+ assert.ok(parseTask('制作左侧脾经图示卡和二尖瓣射血定格卡导览').issue)
+ assert.equal(parseTask('製作左側脾經圖示卡導覽').exhibit,'spleenL')
+ assert.equal(parseTask('Make a right spleen channel card tour.').exhibit,'spleenR')
+ assert.equal(parseTask('制作二尖瓣射血定格卡，精确标出中焦').topic,'middle')
+})

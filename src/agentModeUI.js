@@ -3,6 +3,7 @@
 import css from './agentMode.css'
 import { shelfTitle, showShelf } from './guideShelf.js'
 import { guideChoice } from './agentRouter.js'
+import { exhibitFrames } from './guideTask.js'
 import { guideRanges } from './guideDecision.js'
 import { classifyTraceEvent } from './guideUI.js'
 import { availableLiveProviders } from './agentPlannerClient.js'
@@ -668,7 +669,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const labels = c.guideLabels
     const topic = field('exhibit', subject, {
       R: labels.R + ' · ' + labels.wrist, L: labels.L + ' · ' + labels.wrist,
-      breath: labels.breath, digits: labels.digits, frame: labels.frame
+      breath: labels.breath, digits: labels.digits,
+      ...c.sceneCards, frame: labels.frame
     })
     const people = field('audience', audience, { visitor, child })
     const lang = field('language', language, { 'zh-CN':'简体中文', 'zh-Hant':'繁體中文', en:'English' })
@@ -677,7 +679,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const seconds = el('input', { name:'seconds', type:'number', step:'1', required:'' })
     const limits = el('small')
     duration.append(seconds, limits)
-    const key = () => ['L','R'].includes(topic.value) ? 'wrist' : topic.value
+    const key = () => ['L','R'].includes(topic.value) ? 'wrist' :
+      Object.hasOwn(exhibitFrames, topic.value) ? 'frame' : topic.value
     topic.onchange = () => {
       const range = guideRanges[key()]
       seconds.min = range.min
@@ -690,7 +693,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     pane.onsubmit = event => {
       event.preventDefault()
       if (!pane.reportValidity() || sendBtn.disabled) return
-      const { prompt } = guideChoice({topic:key(), side:topic.value, seconds:seconds.valueAsNumber,
+      const { prompt } = guideChoice({topic:key(), side:topic.value, exhibit:topic.value, seconds:seconds.valueAsNumber,
         lang:lang.value, audience:people.value}, title)
       drawer.hidden = true
       runIntent(prompt)

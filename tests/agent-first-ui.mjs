@@ -228,6 +228,17 @@ try {
     assert.equal(await p.inputValue('#agentIntentInput'),'')
     assert.equal(await p.evaluate(()=>localStorage.getItem('guanluo.uiMode.v1')),null)
     assert.equal(await p.isChecked('#agentDock input[type=checkbox]'),false)
+    for(const [scene,token] of [['spleenL','route%3ASP%3AL'],['mitral','frame%3Acardiac.4.eject']]){
+      await p.click('#agentWorkshopOpen')
+      await p.selectOption('#agentWorkshop [name=exhibit]',scene)
+      assert.equal(await p.inputValue('#agentWorkshop [name=seconds]'),'8')
+      await p.click('#agentWorkshop button')
+      await p.waitForFunction(()=>document.querySelector('#agentStatusLine').textContent.includes('frame'))
+      await submitIntent(p,'分享二维码')
+      await p.click('#agentApprovalHost [data-agent-approve]')
+      assert.ok((await p.innerText('.agentShareUrl')).includes(token))
+      await p.click('.agentDrawerClose')
+    }
     await p.goto(url)
     await p.waitForSelector('#loading',{state:'hidden'})
     assert.equal(await p.locator('body.agentFirst').count(),0)

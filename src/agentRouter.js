@@ -10,7 +10,7 @@ import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
 import { agentCopy } from './agentLocale.js'
-import { guideRequest, parseTask, preflightTask, chooseTheme, themes } from './guideTask.js'
+import { guideRequest, parseTask, preflightTask, chooseTheme, themes, exhibitFrames } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
 
 const LAYER_TARGETS = [
@@ -98,7 +98,7 @@ export function guideChoice(task, label) {
   const side = task.topic !== 'wrist' ? '' : task.dualSide ? '左右手' : task.side === 'L' ? '左手' : task.side === 'R' ? '右手' : ''
   const audience = task.audience === 'child' ? '儿童' : '游客'
   const direction = task.topic==='wrist' ? ({rear:'背面',front:'正面',side:'侧面'})[task.wristView] || '' : ''
-  const prompt = `制作${task.seconds}秒${lang}${audience}${side}${direction}${themes[task.topic]}导览`
+  const prompt = `制作${task.seconds}秒${lang}${audience}${side}${direction}${exhibitFrames[task.exhibit]?.subject || themes[task.topic]}导览`
   return { label, prompt, seconds: task.seconds, language: task.lang, audience: task.audience }
 }
 

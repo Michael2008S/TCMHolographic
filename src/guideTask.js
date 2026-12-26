@@ -6,6 +6,13 @@ import {creatorChoice} from './creatorClip.js'
 import {digitRows} from './verseDigits.js'
 
 export const themes={wrist:'腕后两线',digits:'两个大指',breath:'膈肌运动',frame:'当前画面'}
+// Preselected public frames, with the very same source and camera validation
+// as a manually captured scene. No model coordinates or new tool arguments.
+export const exhibitFrames=Object.freeze({
+ spleenL:{subject:'左侧足太阴脾经图示卡',hash:'#scene/1/route/SP/-/L'},
+ spleenR:{subject:'右侧足太阴脾经图示卡',hash:'#scene/1/route/SP/-/R'},
+ mitral:{subject:'二尖瓣射血定格卡',hash:'#scene/1/study/cardiac/L/4/0~hold.eject'}
+})
 const defaultSeconds=topic=>guideRanges[topic]?.default??60
 export function chooseTheme(task,topic){
  return {...task,topic,seconds:task.explicit?task.seconds:defaultSeconds(topic)}
@@ -123,8 +130,11 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
  if(blocked)return {blocked,issue:notices[blocked]}
  const timing=guideTiming(q)
  if(!timing)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
+ const spleen=/脾经(?:图示|画面)?卡|\bspleen (?:channel|meridian) (?:scene )?card\b/i.test(q)
+ const heart=/二尖瓣射血(?:定格|画面)?卡|\bmitral valve ejection (?:scene )?card\b/i.test(q)
  const topic=/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(q)?'middle':
   /足大指|两个大指|\b(?:big\s+toe.*thumb|thumb.*big\s+toe|hand.*foot.*da\s*zhi|two\s+da\s*zhi)\b/i.test(q)?'digits':
+  spleen||heart?'frame':
   /当前.*画面|当前帧|\b(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)?'frame':
   /呼吸|膈肌|\b(?:breath(?:ing)?|diaphragm)\b/i.test(q)?'breath':
   /腕后|肺经|手太阴|次指|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|wrist.*(?:two\s+(?:lines|paths)|branch)|two\s+(?:lines|paths).*wrist)\b/i.test(q)?'wrist':null
@@ -138,6 +148,13 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
    dualSide=true
  }else if(explicitLeft)resolvedSide='L'
  else if(explicitRight)resolvedSide='R'
+ let exhibit
+ if(topic==='frame'&&(spleen||heart)){
+   if(spleen&&heart)return {issue:'一张卡片只能包含一个画面，请选择一项。'}
+   if(spleen&&(!resolvedSide||dualSide))return {issue:'请指定左侧或右侧脾经图示卡。'}
+   exhibit=spleen?'spleen'+resolvedSide:'mitral'
+   hash=exhibitFrames[exhibit].hash
+ }
  const fallbackLang=['zh-CN','zh-Hant','en'].includes(lang)?lang:'zh-CN'
  const hasTraditional=q!==raw||/[賞遊製粵癒隻]/.test(raw)
  const englishOnly=/[a-z]/i.test(raw)&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(raw)
@@ -151,7 +168,7 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
    /正面|掌心|\b(?:front|palm)\s+view\b/i.test(q)?'front':
    /侧面|\bside\s+view\b/i.test(q)?'side':undefined
  const audience=/小学生|儿童|小朋友|\b(?:kids?|child(?:ren)?|elementary|primary\s+school)\b/i.test(q)?'child':'visitor'
- return {topic,lang:resolvedLang,side:resolvedSide,...(dualSide?{dualSide:true}:{}),hash,audience,
+ return {topic,lang:resolvedLang,...(exhibit?{exhibit}:{}),side:resolvedSide,...(dualSide?{dualSide:true}:{}),hash,audience,
    ...(topic==='wrist'&&wristView?{wristView}:{}),
    explicit:timing.explicit,seconds:timing.explicit?timing.total:defaultSeconds(topic)}
 }

@@ -100,7 +100,7 @@ export function deliveryPreview({task,rows,quiz},lang=task.lang,receiver='fast')
    wrist:say('肺经腕后','Wrist branches'),breath:say('呼吸过程','Breathing'),
    digits:say('古籍对读','Text comparison'),frame:say('画面卡片','Scene card')
  }[task.topic]
- const summary=[subject,task.topic==='wrist'&&(task.side==='L'?say('左手','left'):say('右手','right')),view,
+ const summary=[subject,task.topic==='frame'&&rows[0]?.title,task.topic==='wrist'&&(task.side==='L'?say('左手','left'):say('右手','right')),view,
    {'zh-CN':say('简体','Simplified Chinese'),'zh-Hant':say('繁体','Traditional Chinese'),en:say('英文','English')}[task.lang],
    task.audience==='child'?say('儿童','children'):say('游客','visitors'),
    task.seconds+say(' 秒',' s'),rows.length+say(' 镜',rows.length===1?' shot':' shots')].filter(Boolean).join(' · ')

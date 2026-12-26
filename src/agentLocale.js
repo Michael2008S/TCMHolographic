@@ -9,6 +9,7 @@ export function normAgentLang(lang) {
 
 const COPY = {
   'zh-CN': {
+    sceneCards: {spleenL:'左侧脾经 · 图示卡',spleenR:'右侧脾经 · 图示卡',mitral:'二尖瓣射血 · 定格卡'},
     workshop: ['制作展项','展项','受众','导览语言','时长（秒）','普通游客','儿童','生成导览'],
     toggleAgent: 'Agent 模式',
     toggleClassic: '经典模式',
@@ -120,6 +121,7 @@ const COPY = {
     }
   },
   'zh-Hant': {
+    sceneCards: {spleenL:'左側脾經 · 圖示卡',spleenR:'右側脾經 · 圖示卡',mitral:'二尖瓣射血 · 定格卡'},
     workshop: ['製作展項','展項','觀眾','導覽語言','時長（秒）','一般遊客','兒童','生成導覽'],
     toggleAgent: 'Agent 模式',
     toggleClassic: '經典模式',
@@ -231,6 +233,7 @@ const COPY = {
     }
   },
   en: {
+    sceneCards: {spleenL:'Left spleen channel · scene card',spleenR:'Right spleen channel · scene card',mitral:'Mitral valve at ejection · scene card'},
     workshop: ['Create tour','Exhibit','Audience','Tour language','Seconds','Visitors','Children','Build tour'],
     toggleAgent: 'Agent Mode',
     toggleClassic: 'Classic',
