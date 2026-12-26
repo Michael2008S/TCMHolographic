@@ -15,7 +15,8 @@ export const exhibitFrames=Object.freeze({
 })
 const defaultSeconds=topic=>guideRanges[topic]?.default??60
 export function chooseTheme(task,topic){
- return {...task,topic,seconds:task.explicit?task.seconds:defaultSeconds(topic)}
+ const {alternatives,...base}=task
+ return {...base,topic,seconds:task.explicit?task.seconds:defaultSeconds(topic)}
 }
 const zhDigits='零一二三四五六七八九'
 function zhNumber(text){
@@ -138,6 +139,11 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
   /当前.*画面|当前帧|\b(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)?'frame':
   /呼吸|膈肌|\b(?:breath(?:ing)?|diaphragm)\b/i.test(q)?'breath':
   /腕后|肺经|手太阴|次指|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|wrist.*(?:two\s+(?:lines|paths)|branch)|two\s+(?:lines|paths).*wrist)\b/i.test(q)?'wrist':null
+ // The current catalogue cannot splice two themes into a single tour.
+ // Preserve audience, time and side while asking which one to create first.
+ const alternatives=topic==='breath'&&/腕后|腕部|手腕|肺经|手太阴|\b(?:wrist|lung (?:channel|meridian))\b/i.test(q)
+   ?['breath','wrist']:topic==='digits'&&/膈肌|呼吸|\b(?:diaphragm|breath(?:ing)?)\b/i.test(q)
+     ?['digits','breath']:undefined
  let resolvedSide=side==='L'||side==='R'?side:undefined
  let dualSide=false
  const dual=/左右(?:两[只隻]?手|双?腕|两腕|对照)?|两[只隻]手|双手|两侧手腕|\bboth\s+(?:wrists?|hands?|sides?)\b|\bleft\s+and\s+right\b/i.test(q)
@@ -168,13 +174,13 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
    /正面|掌心|\b(?:front|palm)\s+view\b/i.test(q)?'front':
    /侧面|\bside\s+view\b/i.test(q)?'side':undefined
  const audience=/小学生|儿童|小朋友|\b(?:kids?|child(?:ren)?|elementary|primary\s+school)\b/i.test(q)?'child':'visitor'
- return {topic,lang:resolvedLang,...(exhibit?{exhibit}:{}),side:resolvedSide,...(dualSide?{dualSide:true}:{}),hash,audience,
+ return {topic:alternatives?null:topic,...(alternatives?{alternatives}:{}),lang:resolvedLang,...(exhibit?{exhibit}:{}),side:resolvedSide,...(dualSide?{dualSide:true}:{}),hash,audience,
    ...(topic==='wrist'&&wristView?{wristView}:{}),
    explicit:timing.explicit,seconds:timing.explicit?timing.total:defaultSeconds(topic)}
 }
 export function preflightTask(t){
  if(t.issue)return t
- if(!t.topic)return {choose:'topic'}
+ if(!t.topic||t.alternatives)return {choose:'topic'}
  if(t.topic==='middle')return {textOnly:digitRows(t.lang,6).find(v=>v.id==='lu-text')}
  if(t.topic==='wrist'&&!t.side)return {choose:'side',...(t.dualSide?{reason:'dual'}:{})}
  const bounds=guideDurationBounds(t.topic)

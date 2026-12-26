@@ -551,3 +551,22 @@ test('展项选择直接携带三语、儿童、侧别和秒数，所有入口�
    }
  }
 })
+
+test('组合展项不能悄悄丢弃另一项，按问题提供一次确认且不发起规划',async()=>{
+ const {parseTask,preflightTask}=await import('../src/guideTask.js')
+ for(const text of ['请做30秒右腕和呼吸的英文导览，展示右手腕。','Create a 30 second tour of the right wrist and the diaphragm.']){
+   const t=parseTask(text)
+   assert.equal(preflightTask(t).choose,'topic')
+   assert.equal(preflightTask({...t,topic:'breath'}).choose,'topic')
+   const pick=classifySystem1(text)
+   assert.equal(pick.routed,'clarify')
+   assert.equal(pick.calls,undefined)
+   const tasks=pick.choices.map(c=>parseTask(c.prompt))
+   assert.deepEqual(tasks.map(t=>t.topic),['breath','wrist'])
+   assert.equal(tasks[1].side,'R')
+   assert.ok(tasks.every(t=>t.lang==='en'&&t.seconds===30))
+ }
+ assert.equal(parseTask('制作肺经中手大指与足大指的对读导览').topic,'digits')
+ assert.equal(parseTask('制作对照膈肌和呼吸过程的导览').topic,'breath')
+ assert.equal(classifySystem1('请做肺经与呼吸导览，再开处方').routed,'blocked')
+})

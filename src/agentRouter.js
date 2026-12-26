@@ -278,8 +278,8 @@ export function classifySystem1(input, state = {}) {
     const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
     const copy = agentCopy(lang)
     // A request to inspect an existing tour (e.g. approval/readiness) is not creation.
-    if (!topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
-      const choices = Object.keys(themes).flatMap(key => {
+    if (parsed.alternatives || !topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
+      const choices = (parsed.alternatives || Object.keys(themes)).flatMap(key => {
         const task = chooseTheme(parsed, key)
         if (key !== 'wrist') return [guideChoice(task, copy.guideLabels[key])]
         // Include the wrist side in this very choice, without assuming one.
@@ -287,7 +287,7 @@ export function classifySystem1(input, state = {}) {
         return sides.map(side => guideChoice({ ...task, side, dualSide:false },
           copy.guideLabels[side] + ' · ' + copy.guideLabels.wrist))
       })
-      return { routed:'clarify', reason:'guide_topic', message:copy.chooseGuideTopic, choices }
+      return { routed:'clarify', reason:'guide_topic', message:parsed.alternatives?copy.chooseOneTopic:copy.chooseGuideTopic, choices }
     }
     if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
       const task = { ...parsed, topic }
