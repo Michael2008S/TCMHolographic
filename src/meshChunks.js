@@ -57,8 +57,16 @@ function paint(){
  }else if(status&&!status.hidden&&status.lastElementChild.hidden)status.firstElementChild.textContent=label
 }
 
-export async function getChunk({file,sha256,bytes}){
+async function inflate(raw){
+ const inflated=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
+ return new Uint8Array(await new Response(inflated).arrayBuffer())
+}
+export async function getChunk({file,sha256,bytes},store){
  const url=new URL(file,location.href)
+ if(store){
+   const hit=await store.read(url,sha256,bytes)
+   if(hit)return inflate(hit)
+ }
  const uncontrolled=!navigator.serviceWorker?.controller
  const integrity='sha256-'+btoa(String.fromCharCode(...sha256.match(/../g).map(x=>parseInt(x,16))))
  const controller=new AbortController()
@@ -107,14 +115,14 @@ export async function getChunk({file,sha256,bytes}){
  }
  // Before a worker controls the first visit, retain the verified response
  // so the offline download does not fetch the initial 3D files twice.
- if(uncontrolled&&globalThis.caches){
+ if(store)await store.write(url,raw)
+ else if(uncontrolled&&globalThis.caches){
   try{
    const cache=await caches.open('guanluo-mesh:'+new URL('./',location.href).href)
    await cache.put(url,new Response(raw))
   }catch{/* Browsing still works when storage is unavailable. */}
  }
- const inflated=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
- return new Uint8Array(await new Response(inflated).arrayBuffer())
+ return inflate(raw)
 }
 
 export async function openChunks({model,regions,boxes},fetchChunk=getChunk,body=fetchChunk(model)){

@@ -69,6 +69,9 @@ try{
        assert.ok(voice>=0&&voice<body,requests.join(','))
        assert.ok(!requests.some(f=>/^mesh-(hand|chest|cage|reference)/.test(f)))
      }
+     if(name==='left'){
+       assert.ok(!requests.some(f=>f.startsWith('mesh-body')),requests.join(','))
+     }
      if(name==='digits')assert.ok(!requests.some(f=>f.startsWith('mesh-')))
      assert.equal(await page.isVisible('canvas'),name!=='digits')
      assert.equal(await page.locator('html').getAttribute('lang'),lang)
@@ -91,6 +94,20 @@ try{
    console.log(name,guide.rows.length,'shots')
    await page.goto('about:blank')
  }
+ // Tampered cached body must be refetched. Audio and PWA caches stay isolated.
+ await page.goto(base+flash)
+ await page.waitForSelector('#guidePlay:enabled')
+ await page.evaluate(async()=>{
+   const name=(await caches.keys()).find(n=>n.startsWith('guanluo-mobile-mesh:'))
+   const cache=await caches.open(name)
+   const key=(await cache.keys()).find(req=>req.url.includes('mesh-body'))
+   await cache.put(key,new Response('bad'))
+ })
+ requests.length=0
+ await page.reload()
+ await page.waitForSelector('#guidePlay:enabled')
+ assert.equal(requests.filter(f=>f.startsWith('mesh-body')).length,1)
+ await page.goto('about:blank')
  await page.goto(base+'#guide/2/1/invalid')
  await page.waitForSelector('text=Invalid guide')
  assert.deepEqual(errors,[])

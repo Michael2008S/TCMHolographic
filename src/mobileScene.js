@@ -2,9 +2,13 @@ import {breathingMotion} from './studyMotion.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {getChunk,decodeMeshes} from './meshChunks.js'
+import {mobileCache} from './mobileCache.js'
+import {getChunk as readChunk,decodeMeshes} from './meshChunks.js'
 import {wristBranch} from './wristBranch.js'
 import {skin} from './materials.js'
+
+const models=mobileCache('mesh',24*1024*1024)
+const getChunk=spec=>readChunk(spec,models)
 
 // Use exactly the atlas mannequin, animation track and surface anchors.
 export async function mobileScene(canvas,task,rows){
