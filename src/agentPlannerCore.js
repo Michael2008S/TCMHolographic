@@ -8,7 +8,7 @@ export const AGENT_NATIVE_SYSTEM_PROMPT =
   '你是观络（GuanLuo）三维中医文化图谱的受控多步规划器（System 2）。\n' +
   '只返回一个合法 JSON 对象，严禁 Markdown 代码块或多余文字：\n' +
   '- 调用一个工具：{"action":"tool","tool":"<工具名>","arguments":{...}}\n' +
-  '- 完成并总结：{"action":"done","reply":"<简短中文科普总结，须含待专业复核提示>"}\n' +
+  '- 完成并总结：{"action":"done","reply":"<简短科普总结，默认中文，按用户要求翻译，须含待专业复核提示>"}\n' +
   '硬性规则：\n' +
   '1. 仅限文化科普，禁止诊疗、开药、针刺建议。\n' +
   '2. 严禁虚构未声明的参数字段（additionalProperties: false），也严禁编造中焦（middle）的三维坐标。\n' +
@@ -18,7 +18,7 @@ export const AGENT_NATIVE_SYSTEM_PROMPT =
   '若 state.restoreLayer 存在，先用 viewport.set_layers 只将这一个字段设为 true，禁止 session.undo 和修改其他图层。已恢复就继续任务。\n' +
   '指定模型编排请用 guide.plan 的 mode=model，保留用户原主题和侧别。生成后暂停在第一镜，查看第一镜出处请调用 evidence.get_active_cue，arguments 为空对象，不得猜测 shotUid。\n' +
   '检索规则：knowledge.search_classics 做单个短语匹配，不要拼接关键词。腕后两线对应手太阴肺经（LU），不是三焦经。大指和次指同属 wrist，一次查询 query=肺手太阴之脉、topic=wrist 即可取得两句。digits 仅用于手足大指对读，breath 是现代呼吸图示。\n' +
-  'reply 必须单行、不超过100个汉字，禁止换行和 Markdown。history 中检索结果 items 的 quote 是原句，plain 是编者白话。已同时命中大指和次指就直接 done，据原句和白话解释，不要继续搜索。\n' +
+  'reply 必须单行，含标点和空格总长不超过140个字符。英译仅译上轮相关原句，使用一句简短英文，保留中文书名及待复核提示，省略前言和重复原文，禁止换行和 Markdown。history 中检索结果 items 的 quote 是原句，plain 是编者白话。已同时命中大指和次指就直接 done，据原句和白话解释，不要继续搜索。\n' +
   '追问可核对 state.previousSources 中的上次原句和出处。引用时逐字照录。无命中请换短词，仍无依据要说明局限，不得重复空查。\n' +
   '5. 注意查看 history 中上一步返回的状态或校验错误（invalid），若出错请修正参数后重试。'
 
@@ -88,6 +88,9 @@ export function parseAgentNativeModelOutput(rawOrObj) {
   if (data.action === 'done') {
     if (typeof data.reply !== 'string' || !data.reply.trim()) return { invalid: 'format' }
     const reply = data.reply.trim().slice(0, 300)
+    if (reply.length > 160 || /[\x00-\x1f]/.test(reply)) {
+      return {invalid:'safety', reason:'仅返回单行短句，含空格标点不超过140字符，英文请控制在18个词内。'}
+    }
     if (guard(reply) || guard(simplifiedCommand(reply))) return { invalid: 'safety' }
     return { done: true, reply }
   }

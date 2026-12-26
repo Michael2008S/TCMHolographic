@@ -68,6 +68,12 @@ test('agentNativeStep validates done reply and blocks unsafe reply content', asy
     reply: '建议你每天服用三毫克该药物来治疗失眠。'
   }))
   assert.equal(unsafe.invalid, 'safety')
+  for(const reply of ['word '.repeat(36),'two\nlines']){
+    const rejected=await agentStep(baseInput('请翻译原文'),async()=>({action:'done',reply}))
+    assert.equal(rejected.invalid,'safety')
+    assert.match(rejected.reason,/单行/)
+    assert.equal(rejected.reply,undefined)
+  }
 })
 
 test('planner.handle accepts /agent/step payloads larger than 1024 bytes up to 8192 bytes', async () => {
