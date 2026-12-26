@@ -579,3 +579,14 @@ test('英文 Make a / another 创建与 make the rest 改稿分开路由',()=>{
  assert.equal(classifySystem1('Make the rest 30 seconds.',state).calls[0].tool,'guide.revise')
  assert.equal(classifySystem1('Make a tour about chest pain.',state).routed,'blocked')
 })
+
+test('礼貌改稿也要拒绝冲突时长，不能把不确定的任务丢给模型',()=>{
+ const state={guide:{active:true,topic:'breath',shotIndex:2}}
+ for(const text of ['请将整段缩短到半分钟或者四十秒','請把剩下的改成二十秒，再延長至三十秒']){
+   const route=classifySystem1(text,state)
+   assert.equal(route.routed,'clarify',text)
+   assert.equal(route.calls,undefined)
+ }
+ assert.equal(classifySystem1('请将剩余的改为繁体中文25秒',state).calls[0].args.seconds,25)
+ assert.equal(classifySystem1('请制作60秒的左腕后导览',state).calls[0].tool,'guide.plan')
+})

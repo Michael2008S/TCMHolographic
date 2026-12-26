@@ -48,7 +48,7 @@ function confirmEdit(edit,unsupported,preserved){
  }
 }
 function parseZhEdit(text){
- const compact=text.replace(/\s+/g,'')
+ const compact=text.replace(/\s+/g,'').replace(/^请(?:帮我)?/,'').replace(/^将/,'把')
  if(!ZH_EDIT_VERB.test(compact)||!/秒|分钟|英文|英语|中文|繁体|简体/.test(compact))return null
  const timing=guideTiming(compact)
  if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:'请指定 4 至 120 秒的可用时长。'}
