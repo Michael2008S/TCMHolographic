@@ -640,6 +640,22 @@ export function createAgentRouter({
         }
         if (proposal?.done) {
           const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer, classicsOnly)
+          // A search can satisfy the question without completing the requested tour.
+          // Retry only omitted steps, never regenerate a failed or downgraded draft.
+          const planned = results.some(r => r.tool === 'guide.plan')
+          const nextTool = missing.includes('用模型生成导览') && !planned && !classicsOnly &&
+              /模型.{0,4}(编排|生成|制作)/.test(followUp) &&
+              results.some(r => r.ok && r.tool === 'knowledge.search_classics' && r.data?.items?.length)
+            ? 'guide.plan (mode=model)'
+            : missing.length === 1 && missing[0] === '展示第一镜出处' &&
+              results.some(r => r.ok && r.tool === 'guide.plan' && r.data?.shareable) &&
+              !results.some(r => r.tool === 'evidence.get_active_cue')
+              ? 'evidence.get_active_cue ({})' : null
+          if (nextTool && retries < maxRetries && step + 2 < maxSteps) {
+            results.push({ok:false, invalid:'unfinished_guide', reason:`任务未完成，请接着调用 ${nextTool}，按原要求执行剩余步骤，勿重复已完成操作。`})
+            retries++
+            continue
+          }
           if (missing.length) {
             const completed = results.filter(r => r.ok).map(r => r.tool)
             return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'INCOMPLETE_TASK',

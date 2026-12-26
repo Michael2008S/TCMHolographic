@@ -513,3 +513,26 @@ test('rewriting a previous passage needs a nonempty lookup from the same provide
   assert.equal((await ask(rewrite)).reason,'missing_passage')
   assert.equal(calls,5)
 })
+
+test('premature summaries after search and planning resume the missing tour steps once',async()=>{
+  const {bus}=makeTestBus()
+  const tools=[]
+  const data={
+    'knowledge.search_classics':{items:[{quote:'從腕後直出次指內廉'}]},
+    'guide.plan':{mode:'model',shareable:true,shots:[{}]},
+    'evidence.get_active_cue':{active:true,shotIndex:0,evidence:{items:[{}]}}
+  }
+  const proxy={...bus,executeTool:async tool=>{
+    tools.push(tool)
+    return {tool,ok:true,data:data[tool]}
+  }}
+  const router=createAgentRouter({bus:proxy,planner:async({step,history})=>{
+    if(step%2)return {done:true,reply:'待复核'}
+    const tool=Object.keys(data)[step/2]
+    if(step)assert.ok(history.at(-1).reason.includes(tool))
+    return {tool,arguments:{}}
+  }})
+  const out=await router.handle('给展馆准备一段演示，先检索腕后的古籍原文，再用模型编排60秒右腕后两线讲解，最后展示第一镜出处。',{consent:true})
+  assert.equal(out.ok,true)
+  assert.deepEqual(tools,Object.keys(data))
+})
