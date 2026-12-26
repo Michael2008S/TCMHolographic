@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#071b20"><title>观络 · GuanLuo</title>
+<style>
+body{margin:0;background:#071b20;color:#edf8f6;font:16px/1.6 system-ui}
+#boot{box-sizing:border-box;min-height:100svh;display:grid;place-content:center;padding:7vw;background:radial-gradient(ellipse at 35% 20%,#12403f,transparent 65%)}
+#boot section{width:min(86vw,380px)}#boot b{color:#95e3c5;letter-spacing:.17em}
+#boot h1{font-size:clamp(22px,6vw,30px);margin:1em 0 .4em}
+#boot progress{width:100%;accent-color:#6ee6bb;margin:1.5em 0 .4em}
+#boot p{color:#b9d6d2;margin:.3em 0;font-variant-numeric:tabular-nums}
+#boot button{border:0;background:#99f2d3;color:#063632;border-radius:2em;padding:12px 24px;font:inherit;margin-top:20px}
+</style></head><body>
+<main id="boot"><section>
+<b>观络 · GUANLUO</b><h1>互动导览</h1><div id="intro"></div>
+<progress max="100" aria-labelledby="stage"></progress>
+<p id="stage" role="status">正在连接导览…</p>
+<button hidden></button>
+</section></main>
+<script>(()=>{var y={file:"player-7905659285ab58ab.bin",bytes:400016,sha:"7905659285ab58ab4d641586acea8653b38b74a5e47ac695cd6b15eadaf8d501"};var a=document.querySelector("#boot"),f=a.querySelector("progress"),h=a.querySelector("#stage"),c=a.querySelector("button"),l=location.hash.slice(0,781).split("/"),C=l[4],A=C==="en",M=C==="zh-Hant",r=(t,e,n)=>A?n:M?e:t;document.documentElement.lang=r("zh-CN","zh-Hant","en");var R=new Map([["wrist",r("手太阴肺经","手太陰肺經","Lung meridian")],["breath",r("呼吸过程","呼吸過程","Breathing")],["digits",r("古籍对读","古籍對讀","Comparing classical texts")]]);a.querySelector("h1").textContent=R.get(l[3])||r("互动导览","互動導覽","Interactive guide");var s=l.slice(l[7]?.startsWith("s1-")?9:8),b=s.map(t=>Number(t.split(",")[1]));s.length&&s.length<=6&&b.every(t=>Number.isInteger(t)&&t>0&&t<=120)&&(a.querySelector("#intro").textContent=b.reduce((t,e)=>t+e,0)+r(" 秒 · "," 秒 · "," s · ")+s.length+r(" 镜"," 鏡"," shots"));function w(t,e){let n=Math.floor(t*100/e);f.value=n,h.textContent=r("下载导览","下載導覽","Downloading guide")+" "+n+"% · "+Math.round(t/1024)+" / "+Math.round(e/1024)+" KiB"}async function k({file:t,bytes:e,sha:n}){let g=new AbortController,d;function p(){clearTimeout(d),d=setTimeout(()=>g.abort(),45e3)}w(0,e),p();try{let m=await fetch(t,{redirect:"error",signal:g.signal});if(!m.ok)throw Error("download");let x=m.body.getReader(),u=new Uint8Array(e),i=0;for(;;){let{value:o,done:E}=await x.read();if(E)break;o.length&&p(),u.set(o,i),i+=o.length,w(i,e)}if(i!==e)throw Error("length");let q=new Uint8Array(await crypto.subtle.digest("SHA-256",u));if(Array.from(q,o=>o.toString(16).padStart(2,"0")).join("")!==n)throw Error("digest");return h.textContent=r("正在准备导览…","正在準備導覽…","Preparing guide…"),await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}finally{clearTimeout(d)}}async function S(){c.hidden=!0;try{let t=await k(y),e=new DOMParser().parseFromString(t,"text/html"),n=document.createElement("script");n.textContent=e.querySelector("script").textContent,e.querySelector("script").remove(),document.head.replaceChildren(...e.head.childNodes),document.body.replaceWith(e.body),document.body.append(n)}catch{f.removeAttribute("value"),h.textContent=r("导览加载失败，请检查网络。","導覽載入失敗，請檢查網絡。","Check your connection and try again."),c.textContent=r("重新加载","重新載入","Retry"),c.hidden=!1}}c.onclick=S;S();})();
+</script></body></html>
