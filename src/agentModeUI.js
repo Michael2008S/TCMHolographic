@@ -122,6 +122,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const dock = el('section', { id: 'agentDock', 'aria-label': c0.brandTitle })
   const noWebglBanner = el('div', { id: 'agentNoWebglBanner', hidden: '' }, c0.noWebglBanner)
   const liveCaption = el('div', { id: 'agentLiveCaption', hidden: '' })
+  const subtitle = el('div', { id: 'agentGuideSubtitle', hidden: '', dir: 'auto' })
+  const projectLine = document.getElementById('projectLine')
+  const projection = document.getElementById('projection')
   const statusLine = el('div', { id: 'agentStatusLine', role: 'status', 'aria-live': 'polite' }, c0.defaultStatus)
   let guideChoices = null
   const quickChips = el('div', { id: 'agentQuickChips' })
@@ -174,7 +177,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
   dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, neuralVoiceBtn, speakBtn, takeoverBtn)
 
-  dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions, disclosure)
+  dock.append(noWebglBanner, liveCaption, subtitle, statusLine, quickChips, form, dockActions, disclosure)
   bottomStack.append(drawer, dock)
   root.append(brandBar, tracePill, bottomStack)
   document.body.appendChild(root)
@@ -862,6 +865,32 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
   }
 
+  // The classic projection toolbar is hidden in Agent mode. Mirror its
+  // current cue on actual projector changes, including auto-advance.
+  function syncCaption(state) {
+    const c = curCopy()
+    const g = state.guide
+    const active = g.active && g.outcome !== 'text_only'
+    const text = active && projection && !projection.hidden ? projectLine?.textContent || '' : ''
+    subtitle.hidden = !text
+    if (text !== subtitle.textContent) subtitle.textContent = text
+    subtitle.lang = g.lang || c.lang
+    liveCaption.hidden = !g.active
+    if (g.active) {
+      const title = c.guideLabels[g.topic]
+      liveCaption.textContent = !active ? c.textOnlyCaption(g.topic) :
+        c.shotCaption(title ? title + ' · ' + g.topic : g.topic, g.shotIndex, g.shotCount, g.playing)
+      takeoverBtn.textContent = g.playing ? c.pauseTakeover : c.resumePlay
+    } else takeoverBtn.textContent = c.pauseTakeover
+  }
+  if (projectLine && projection) {
+    const observer = new MutationObserver(() => {
+      if (document.body.classList.contains('agentFirst')) syncCaption(bus.getWorldState({ includeVisibleParts: false }))
+    })
+    observer.observe(projectLine, { childList:true, characterData:true, subtree:true })
+    observer.observe(projection, { attributes:true, attributeFilter:['hidden'] })
+  }
+
   function renderState() {
     const c = curCopy()
     const state = bus.getWorldState({ includeVisibleParts: false })
@@ -901,16 +930,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     quizBtn.hidden = !(state.guide.active && state.guide.quiz && state.guide.outcome !== 'text_only')
     undoBtn.disabled = state.undoDepth <= 0
     redoBtn.disabled = state.redoDepth <= 0
-    if (state.guide.active) {
-      liveCaption.hidden = false
-      liveCaption.textContent = state.guide.outcome === 'text_only'
-        ? c.textOnlyCaption(state.guide.topic)
-        : c.shotCaption(state.guide.topic, state.guide.shotIndex, state.guide.shotCount, state.guide.playing)
-      takeoverBtn.textContent = state.guide.playing ? c.pauseTakeover : c.resumePlay
-    } else {
-      liveCaption.hidden = true
-      takeoverBtn.textContent = c.pauseTakeover
-    }
+    syncCaption(state)
 
     const chips = guideChoices?.length ? guideChoices : c.quickChips(state).map(label => ({ label, prompt: label }))
     quickChips.replaceChildren()

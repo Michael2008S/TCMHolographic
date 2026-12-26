@@ -67,6 +67,9 @@ try {
     await submitIntent(p, '给外国游客制作一份英文中医文化导览。')
     await p.click('[data-agent-chip="右腕 · 腕后两线"]')
     await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('en · 60s'))
+    await p.waitForSelector('#agentGuideSubtitle:visible')
+    assert.equal(await p.textContent('#agentGuideSubtitle'),await p.textContent('#projectLine'))
+    assert.equal(await p.getAttribute('#agentGuideSubtitle','lang'),'en')
     await submitIntent(p, '制作180秒儿童呼吸导览')
     await p.click('[data-agent-chip="120 s"]')
     await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('breath'))
@@ -101,6 +104,7 @@ try {
     for (let i = 0; i < 3; i++) {
       await submitIntent(p, '下一镜')
       const expected = `第 ${i + 2}/`
+      await p.waitForFunction(()=>document.querySelector('#agentGuideSubtitle').textContent===document.querySelector('#projectLine').textContent)
       await p.waitForFunction(exp => document.querySelector('#agentLiveCaption')?.textContent?.includes(exp), expected)
     }
 

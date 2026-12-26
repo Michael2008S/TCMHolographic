@@ -131,3 +131,8 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
 #agentWorkshop small{color:#a8ccc6}
 #agentWorkshop button{grid-column:1/-1;min-height:40px;border:0;border-radius:10px;background:#9ee5d2;color:#082721;cursor:pointer;font-weight:650}
 @media(max-width:620px){#agentWorkshop{grid-template-columns:repeat(2,minmax(0,1fr))}#agentWorkshop input,#agentWorkshop select{font-size:16px}}
+
+#agentGuideSubtitle{color:#f5faf6;font-size:clamp(15px,1.45vw,19px);line-height:1.55;font-weight:500;max-height:4.8em;overflow:auto;overflow-wrap:anywhere;padding:0 6px}
+#agentGuideSubtitle[hidden]{display:none}
+#agentEvidenceDrawer:not([hidden])+#agentDock #agentGuideSubtitle{max-height:3.1em}
+@media(max-width:640px){#agentGuideSubtitle{max-height:3.1em}}
