@@ -137,3 +137,22 @@ test('staticAudioManifest entries exist on disk with valid SHA-256 hashes and co
     }
   }
 })
+
+test('both wrist sides and the frozen English guide resolve every public sentence', async () => {
+  const {runGuide} = await import('../src/guideRunner.js')
+  const {importGuide} = await import('../src/guideDelivery.js')
+  const missing = []
+  function check(draft) {
+    assert.ok(draft.rows.length)
+    for (const row of draft.rows) for (const [, cue] of row.cues) {
+      for (const line of splitSpeech(cue)) {
+        if (!lookupStaticClip(draft.task.lang, line)) missing.push([draft.task.lang,draft.task.side,line])
+      }
+    }
+  }
+  for (const lang of ['zh-CN','zh-Hant','en']) for (const side of ['L','R']) {
+    for (const audience of ['visitor','child']) check(await runGuide({ topic:'wrist', lang, seconds:60, audience, side, explicit:true }))
+  }
+  check(importGuide((await readFile('tests/fixtures/guide-v1/flash-guide.url','utf8')).trim()))
+  assert.deepEqual(missing, [])
+})

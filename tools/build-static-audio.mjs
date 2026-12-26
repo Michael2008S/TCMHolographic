@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { sourceEdition } from '../src/readingEdition.js'
 import { splitSpeech } from '../src/voice.js'
 import { scriptMaterials } from '../src/guideScript.js'
+import { importGuide } from '../src/guideDelivery.js'
 import { runGuide } from '../src/guideRunner.js'
 import { guidedWalk } from '../src/guideLanguages.js'
 import { cues as shotCues } from '../src/storyboard.js'
@@ -75,10 +76,10 @@ async function collectCoreCorpus() {
       ['breath', 20],
       ['breath', 60]
     ]) {
-      for (const audience of ['visitor', 'child']) {
+      for (const audience of ['visitor', 'child']) for (const side of topic === 'wrist' ? ['L', 'R'] : [undefined]) {
         let draft
         try {
-          draft = await runGuide({ topic, lang, seconds, audience, side: topic === 'wrist' ? 'L' : undefined, explicit: true })
+          draft = await runGuide({ topic, lang, seconds, audience, side, explicit: true })
         } catch {
           continue
         }
@@ -119,6 +120,11 @@ async function collectCoreCorpus() {
     for (const [, cue] of shotCues(step)) addText('zh-CN', cue, false)
   }
 
+  // Public s1 links combine phrases which are not all individual materials.
+  const frozen = importGuide((await readFile(join(ROOT, 'tests/fixtures/guide-v1/flash-guide.url'), 'utf8')).trim())
+  for (const row of frozen.rows) {
+    for (const [, cue] of row.cues) addText(frozen.task.lang, cue)
+  }
   return [...items.values()].sort((a, b) => a.key.localeCompare(b.key))
 }
 
@@ -129,7 +135,7 @@ async function detectAvailableMacVoices() {
     const line = rawLine.trim()
     if (!line) continue
     const match = /^(.+?)\s+[a-z]{2}_[A-Z]{2}\b/.exec(line)
-    if (match) names.add(match[1].trim())
+    if (match) names.add(match[1].trim().replace(/\s+\(.*\)$/, ''))
   }
   return names
 }
@@ -138,7 +144,7 @@ function chooseMacVoice(language, available) {
   const preferred = MAC_VOICE[language] || 'Tingting'
   if (available.has(preferred)) return preferred
   if (language === 'zh-CN') {
-    for (const alt of ['Tingting', 'Yuna', 'Meijia', 'Sinji']) if (available.has(alt)) return alt
+    for (const alt of ['Tingting', 'Meijia', 'Sinji']) if (available.has(alt)) return alt
   }
   if (language === 'zh-Hant') {
     for (const alt of ['Meijia', 'Sinji', 'Tingting']) if (available.has(alt)) return alt
@@ -219,13 +225,25 @@ async function main() {
   await mkdir(AUDIO_DIR, { recursive: true })
   const tempDir = await mkdtemp(join(tmpdir(), 'guanluo-tts-'))
 
-  const manifest = {}
+  const reuse = process.argv.includes('--missing-only')
+    ? JSON.parse(await readFile(MANIFEST_PATH, 'utf8')) : {}
+  const manifest = { ...reuse }
   const keptFiles = new Set()
   let totalBytes = 0
   let started = Date.now()
 
   try {
     const out = await runPool(corpus, 4, async entry => {
+      const existing = reuse[entry.key]
+      if (/^[0-9a-f]{16}$/.test(existing)) {
+        const fileName = 'tts-' + existing + '.mp3'
+        const bytes = await readFile(join(AUDIO_DIR, fileName)).catch(() => null)
+        if (bytes && createHash('sha256').update(bytes).digest('hex').slice(0, 16) === existing) {
+          if (!keptFiles.has(fileName)) totalBytes += bytes.length
+          keptFiles.add(fileName)
+          return { key: entry.key, sha16: existing, fileName }
+        }
+      }
       const voice = chooseMacVoice(entry.language, availableVoices)
       const bytes = await synthesizeWithMac(entry, voice, tempDir)
       if (bytes.length < 256) throw Error('Generated empty MP3 for ' + entry.key + ': ' + entry.text)
@@ -246,7 +264,7 @@ async function main() {
   }
 
   // Prune stale unreferenced MP3 files in speech/static-audio/.
-  for (const existing of await readdir(AUDIO_DIR)) {
+  if (!process.argv.includes('--missing-only')) for (const existing of await readdir(AUDIO_DIR)) {
     if (/^tts-[0-9a-f]{16}\.mp3$/.test(existing) && !keptFiles.has(existing)) {
       await unlink(join(AUDIO_DIR, existing))
     }
