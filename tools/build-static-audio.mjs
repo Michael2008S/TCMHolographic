@@ -214,7 +214,10 @@ async function main() {
     throw Error('Kokoro batch export is reserved for when .work/kokoro-int8-multi-lang-v1_1 is installed; pass --provider macos for offline macOS synthesis.')
   }
 
-  const corpus = await collectCoreCorpus()
+  const langIndex = process.argv.indexOf('--language')
+  const language = langIndex < 0 ? null : process.argv[langIndex + 1]
+  if (langIndex >= 0 && !Object.hasOwn(MAC_VOICE, language)) throw Error('Invalid --language')
+  const corpus = (await collectCoreCorpus()).filter(item => !language || item.language === language)
   const byLang = corpus.reduce((acc, item) => {
     acc[item.language] = (acc[item.language] || 0) + 1
     return acc
@@ -225,9 +228,11 @@ async function main() {
   await mkdir(AUDIO_DIR, { recursive: true })
   const tempDir = await mkdtemp(join(tmpdir(), 'guanluo-tts-'))
 
-  const reuse = process.argv.includes('--missing-only')
+  if (language && !availableVoices.has(MAC_VOICE[language])) throw Error('Missing required voice: ' + MAC_VOICE[language])
+  const previous = language || process.argv.includes('--missing-only')
     ? JSON.parse(await readFile(MANIFEST_PATH, 'utf8')) : {}
-  const manifest = { ...reuse }
+  const reuse = process.argv.includes('--missing-only') ? previous : {}
+  const manifest = { ...previous }
   const keptFiles = new Set()
   let totalBytes = 0
   let started = Date.now()
@@ -263,8 +268,16 @@ async function main() {
     await rm(tempDir, { recursive: true, force: true })
   }
 
+  // A language-only refresh must preserve every clip used by another locale.
+  for (const hash of Object.values(manifest)) {
+    const name = 'tts-' + hash + '.mp3'
+    if (!keptFiles.has(name)) totalBytes += (await stat(join(AUDIO_DIR, name))).size
+    keptFiles.add(name)
+  }
+  const replaced = new Set(corpus.map(item => 'tts-' + previous[item.key] + '.mp3'))
   // Prune stale unreferenced MP3 files in speech/static-audio/.
   if (!process.argv.includes('--missing-only')) for (const existing of await readdir(AUDIO_DIR)) {
+    if (language && !replaced.has(existing)) continue
     if (/^tts-[0-9a-f]{16}\.mp3$/.test(existing) && !keptFiles.has(existing)) {
       await unlink(join(AUDIO_DIR, existing))
     }
