@@ -1,3 +1,4 @@
+import {applyEdition} from './guideEdition.js'
 import {guard,notices} from './chatKnowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {guideTiming} from './guideTask.js'
@@ -245,6 +246,7 @@ export async function reviseGuide(draft,edit,from=0){
    })
    const next={...draft,task,rows:generateNarration(task,shots,draft.sources,draft.relations),trace:[]}
    if(next.script)next.rows=composeScript(next,next.script)
+   if(next.edition)next.rows=applyEdition(next,next.edition)
    const status=verifyDeliverable(next)
    next.trace=[
      previewEvent('revise_plan','切换腕侧 · '+task.side,started),

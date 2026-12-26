@@ -75,3 +75,34 @@ test('锁定原文编号与镜头，变更语言、受众和每镜时长后生�
    assert.equal(s.list()[1].reviewed,null)
  }
 })
+
+test('逐镜编者选句走新版，自动核对编号及依据，不能混用模型标识或带上核对人',async()=>{
+ const {editionCode}=await import('../src/guideShelf.js')
+ const {importGuide,guideReader,rapidGuide,publicGuide}=await import('../src/guideDelivery.js')
+ const {reviseGuide}=await import('../src/guidePlayback.js')
+ for(const lang of ['en','zh-Hant','zh-CN'])for(const seconds of [4,8,18]){
+   for(const question of ['60秒右腕后','60秒左腕后背面','呼吸','手大指和足大指']){
+     const d=await runGuide(parseTask(question,{lang}))
+     const preset={language:lang,audience:'visitor',durations:d.rows.map(()=>seconds)}
+     const {code}=prepareDelivery(d)
+     const edited=editionCode(code,{...preset,edition:'b'+'x'.repeat(d.rows.length-1)})
+     const read=importGuide(edited)
+     assert.deepEqual(read.rows.map(r=>r.citation),d.rows.map(r=>r.citation))
+     assert.deepEqual(read.rows.map(r=>r.proof),d.rows.map(r=>r.proof))
+     assert.ok(read.rows[0].basis)
+     assert.match(read.rows[0].origin,/编者选句|編者選句|Editor selection/)
+     assert.doesNotMatch(guideReader(edited),/AI[- ]|reviewer/)
+     assert.equal(prepareDelivery(read).url,rapidGuide+edited)
+     assert.equal(prepareDelivery(read).options.length,1)
+     for(const bad of [publicGuide+edited,edited.replace('/3/1/','/2/1/'),edited.replace('e1-b','e1-z'),edited.replace('e1-b','e1-x')])assert.throws(()=>importGuide(bad))
+     if(d.task.topic==='wrist'){
+       const side=read.task.side==='R'?'L':'R'
+       const changed=await reviseGuide(read,{side},0)
+       assert.equal(changed.edition,read.edition)
+       assert.equal(importGuide(prepareDelivery(changed).url).task.side,side)
+     }
+     read.rows[0].cues[0][1]='选句被替换'
+     assert.throws(()=>prepareDelivery(read))
+   }
+ }
+})

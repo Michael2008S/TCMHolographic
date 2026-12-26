@@ -1,3 +1,4 @@
+import {applyEdition} from './guideEdition.js'
 import {composeScript} from './guideScript.js'
 import {guideDurationBounds,guideRanges} from './guideDecision.js'
 import {shortCode,shortInput} from './shortLesson.js'
@@ -22,14 +23,14 @@ export const legacyGuide=new URL('guide-v1.html',publicAtlas).href
 const receivers=[legacyGuide,...['guide-v2/','guide-v3/','guide-v2-plus/'].flatMap(path=>
  [new URL(path,publicAtlas).href,new URL(path+'index.html',publicAtlas).href])]
 const shortPrefix='#scene/1/short/1/'
-function encode({task,rows,quiz,script}){
+function encode({task,rows,quiz,script,edition}){
  const {topic,lang,audience}=task
  const scenes=rows.map(({key,citation,seconds,step:{axis,view}})=>({
    key,seconds,...(citation?{citation}:{}),...(axis?{axis}:{}),...(view?{view}:{})
  }))
  const focus=topic==='wrist'&&rows.find(r=>r.uid===quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
- const prefix=task.wristView?orientedPrefix:guidePrefix
- return prefix+[topic,lang,audience,task.wristView?focus+'.'+task.wristView:focus,...(script?['s1-'+script]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
+ const prefix=task.wristView||edition?orientedPrefix:guidePrefix
+ return prefix+[topic,lang,audience,task.wristView?focus+'.'+task.wristView:focus,...(script?['s1-'+script]:edition?['e1-'+edition]:[]),shortCode(scenes).slice(shortPrefix.length)].join('/')
 }
 const canonicalLengths={breath:[30,26,22],wrist:[60,90,110],digits:[30]}
 export function importGuide(text){
@@ -43,9 +44,11 @@ export function importGuide(text){
  if(typeof text!=='string'||text.length>780||!text.startsWith(prefix))throw Error('导览编号无效或版本不兼容')
  const [topic,lang,audience,choice,...parts]=text.slice(prefix.length).split('/')
  const [focus,wristView]=String(choice).split('.')
- if(prefix===orientedPrefix&&(topic!=='wrist'||!['front','rear','side'].includes(wristView)))throw Error('腕部观察方向无效')
+ if(prefix===orientedPrefix&&choice!==focus&&(topic!=='wrist'||!['front','rear','side'].includes(wristView)))throw Error('腕部观察方向无效')
  if(prefix===guidePrefix&&choice!==focus)throw Error('导览版本不支持指定观察方向')
  const script=parts[0]?.startsWith('s1-')?parts.shift().slice(3):null
+ const edition=parts[0]?.startsWith('e1-')?parts.shift().slice(3):null
+ if(prefix===orientedPrefix&&!wristView&&!edition||prefix===guidePrefix&&edition!==null)throw Error('版本与导览内容不匹配')
  const seq=shortInput(shortPrefix+parts.join('/'),lang)?.sequence
  if(!seq||!['wrist','digits','frame','breath'].includes(topic)||!['zh-CN','zh-Hant','en'].includes(lang)||
     !['visitor','child'].includes(audience)||!['overview','contrast'].includes(focus))throw Error('导览编号不匹配')
@@ -82,6 +85,10 @@ export function importGuide(text){
    draft.rows=composeScript(draft,script)
    draft.script=script
  }
+ if(edition!==null){
+   draft.rows=applyEdition(draft,edition)
+   draft.edition=edition
+ }
  const status=verifyGuide(draft)
  if(encode(draft)!==text)throw Error('编号格式无效')
  draft.trace.push({seq:1,tool:'verify_evidence',state:'ok',detail:'已解码并重新核对 '+rows.length+' 镜 · '+status,
@@ -89,7 +96,7 @@ export function importGuide(text){
  return draft
 }
 // Only catalogue facts that will actually be visible to the recipient.
-export function deliveryPreview({task,rows,quiz},lang=task.lang,receiver='fast'){
+export function deliveryPreview({task,rows,quiz,edition},lang=task.lang,receiver='fast'){
  const say=(zh,en)=>lang==='en'?en:lang==='zh-Hant'?traditionalText(zh):zh
  const kind=task.topic==='digits'?'text':task.topic==='frame'||task.topic==='wrist'&&
    rows.some(({step})=>!['point','fork','route'].includes(step.kind)||!step.id.startsWith('LU'))?'atlas':'mobile'
@@ -104,7 +111,7 @@ export function deliveryPreview({task,rows,quiz},lang=task.lang,receiver='fast')
    {'zh-CN':say('简体','Simplified Chinese'),'zh-Hant':say('繁体','Traditional Chinese'),en:say('英文','English')}[task.lang],
    task.audience==='child'?say('儿童','children'):say('游客','visitors'),
    task.seconds+say(' 秒',' s'),rows.length+say(' 镜',rows.length===1?' shot':' shots')].filter(Boolean).join(' · ')
- const channel=receiver==='popup'?'V2 Plus':task.wristView?say('V3 · 保留指定视角','V3 · Preserves viewing angle'):'V3'
+ const channel=receiver==='popup'?'V2 Plus':edition?say('V3 · 保留编者选句','V3 · Preserves editor selections'):task.wristView?say('V3 · 保留指定视角','V3 · Preserves viewing angle'):'V3'
  const detail=[channel,receiver==='popup'?say('弹窗导览','Popup tour'):kind==='text'?say('文字对读','Text only'):kind==='atlas'?say('打开完整图谱，加载稍久','Full atlas, larger download'):say('手机三维','Mobile 3D'),
    quiz&&say('含测验','Quiz'),say('从首镜开始，不保存临时缩放或进度','Starts at shot 1 without temporary zoom or progress')].filter(Boolean).join(' · ')
  return {kind,summary,detail}
@@ -124,13 +131,13 @@ export function prepareDelivery(draft){
  // V2 Plus is the default for the frozen catalogue. It cannot represent
  // the V3-only orientation contract. Never silently drop a requested view.
  const options=[]
- if(!received.task.wristView&&(publicGuide+code).length<=780)options.push({receiver:'popup',url:publicGuide+code})
+ if(!received.task.wristView&&!received.edition&&(publicGuide+code).length<=780)options.push({receiver:'popup',url:publicGuide+code})
  if((rapidGuide+code).length<=780)options.push({receiver:'fast',url:rapidGuide+code})
  return {code,received,url:options[0]?.url??null,options}
 }
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function guideReader(code){
- const {task,rows,quiz}=importGuide(code)
+ const {task,rows,quiz,edition}=importGuide(code)
  const en=task.lang==='en'
  const say=(z,e)=>en?e:task.lang==='zh-Hant'?traditionalText(z):z
  const title=say('观络 · 文化导览','GuanLuo · Cultural guide')
@@ -138,7 +145,7 @@ export function guideReader(code){
  const chapters=rows.map((r,i)=>{
    const c=r.citationData
    const original=c?'<blockquote lang="zh-Hant">'+esc(c.quote)+'</blockquote><a rel="noreferrer" href="'+esc(c.url)+'">'+esc(c.ref+' · '+c.revision)+'</a><p>'+esc(c.relation)+'</p>':''
-   const origin=r.basis?'<small>'+say('AI 依据式组稿 · 待复核','AI-assisted narration · Pending review')+' · '+esc(r.basis)+'</small>':''
+   const origin=r.basis?'<small>'+(edition?esc(r.origin):say('AI 依据式组稿 · 待复核','AI-assisted narration · Pending review'))+' · '+esc(r.basis)+'</small>':''
    const proof=r.proof.map(p=>'<li>'+esc(p.type+' · '+p.label)+'</li>').join('')
    return '<article id="step-'+(i+1)+'"><small>'+String(i+1).padStart(2,'0')+' / '+rows.length+'　·　'+r.seconds+' s</small><h2>'+esc(r.title)+'</h2>'+origin+'<p>'+esc(r.cues.map(c=>c[1]).join(' '))+'</p>'+original+
      (proof?'<details><summary>'+say('图示与出处','References')+'</summary><ul>'+proof+'</ul></details>':'')+'</article>'

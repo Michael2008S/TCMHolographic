@@ -1,3 +1,4 @@
+import {applyEdition,editorialRow} from './guideEdition.js'
 // Separate from creator works. Persist only locally verified catalogue codes,
 // never raw tasks, answers, usage history, provider settings or generated HTML.
 import {importGuide,prepareDelivery,deliveryPreview} from './guideDelivery.js'
@@ -6,7 +7,7 @@ import {searchClassics,generateNarration,createQuiz} from './guideTools.js'
 
 // Editions keep locked catalogue references and the exact same scenes, even
 // for an edited suffix. Never reuse AI wording after a language/age change.
-export function editionCode(code,{language,audience,durations}){
+export function editionCode(code,{language,audience,durations,edition}){
  const draft=importGuide(code)
  if(!['zh-CN','zh-Hant','en'].includes(language)||!['child','visitor'].includes(audience)||
     !Array.isArray(durations)||durations.length!==draft.rows.length||
@@ -20,7 +21,12 @@ export function editionCode(code,{language,audience,durations}){
  const rows=generateNarration(task,shots,sources,draft.relations)
  const focus=draft.rows.find(r=>r.uid===draft.quiz?.target)?.key.startsWith('point:')?'overview':'contrast'
  const quiz=createQuiz(task,rows,focus)
- return prepareDelivery({task,rows,sources,relations:draft.relations,quiz,mode:'local'}).code
+ const next={task,rows,sources,relations:draft.relations,quiz,mode:'local'}
+ if(edition!==undefined){
+   next.rows=applyEdition(next,edition)
+   next.edition=edition
+ }
+ return prepareDelivery(next).code
 }
 
 export const guideShelfKey='guanluo.localGuides.v1'
@@ -98,7 +104,9 @@ export function showShelf({host,lang,bus,el,opened}){
  function edit(card,item,draft){
    const panel=el('details',{className:'guideEdition'})
    panel.append(el('summary',{},say('逐镜核对与另存新版','逐鏡核對與另存新版','Review shots and create a version')))
-   const checks=[],lengths=[]
+   const checks=[],lengths=[],readings=[]
+   const initial=draft.edition||'x'.repeat(draft.rows.length)
+   const editedText=()=>readings.map(v=>v.value).join('')
    const form=el('div',{className:'agentAuditActions'})
    function select(name,choices,value){
      const select=el('select',{'aria-label':name})
@@ -111,7 +119,7 @@ export function showShelf({host,lang,bus,el,opened}){
    const people=select(say('受众','觀眾','Audience'),[
      ['visitor',say('游客','遊客','Visitors')],['child',say('儿童','兒童','Children')]
    ],draft.task.audience)
-   panel.append(el('small',{},say('核对仅记录在本机，不代表专业审核。新版使用对应编者稿，重新核对。','核對只記錄在本機，不代表專業審核。新版使用相應編者稿，重新核對。','Local editorial check only, not specialist approval. New versions use editorial copy and need fresh review.')))
+   panel.append(el('small',{},say('核对仅记录在本机，不代表专业审核。改语言或受众会重置选句。新版需重新核对。','核對只記錄在本機，不代表專業審核。改語言或觀眾會重設選句。新版需重新核對。','Local editorial check only, not specialist approval. Changing language or audience resets selections. Check every new version.')))
    for(const [i,row] of draft.rows.entries()){
      const line=el('section',{})
      const check=el('input',{type:'checkbox'})
@@ -125,6 +133,17 @@ export function showShelf({host,lang,bus,el,opened}){
      const timing=el('input',{type:'number',required:'',min:'4',max:'20',step:'1','aria-label':row.title+' (s)'})
      timing.value=row.seconds
      lengths.push(timing)
+     const wording=el('select',{'aria-label':row.title+' · '+say('编者选句','編者選句','Editor selection'),className:'editionWording'})
+     readings.push(wording)
+     wording.add(new Option(say('内置编者稿','內置編者稿','Default editorial copy'),'x'))
+     for(const pick of ['a','b']){
+       try{
+         const selected=editorialRow(draft,row,pick)
+         wording.add(new Option(selected.cues.map(c=>c[1]).join(draft.task.lang==='en'?' ':''),pick))
+       }catch{/* Only offer variants with a second evidence-backed phrasing. */}
+     }
+     wording.value=initial[i]
+     if(wording.options.length>1)line.append(wording)
      line.append(timing,document.createTextNode(' s'))
      panel.append(line)
    }
@@ -133,7 +152,8 @@ export function showShelf({host,lang,bus,el,opened}){
    const total=el('small',{role:'status'})
    const tools=el('div',{className:'agentAuditActions'})
    const save=action(tools,say('另存新版','另存新版','Save new version'),()=>{
-     const next=editionCode(item.code,{language:language.value,audience:people.value,durations:lengths.map(v=>v.valueAsNumber)})
+     const next=editionCode(item.code,{language:language.value,audience:people.value,durations:lengths.map(v=>v.valueAsNumber),
+       edition:/[ab]/.test(editedText())?editedText():undefined})
      shelf.save(next,item.id)
      render()
    })
@@ -144,7 +164,19 @@ export function showShelf({host,lang,bus,el,opened}){
    })
    function update(){
      const valid=lengths.every(field=>field.validity.valid)
-     const edited=people.value!==draft.task.audience||language.value!==draft.task.lang||lengths.some((v,i)=>v.valueAsNumber!==draft.rows[i].seconds)
+     const retarget=people.value!==draft.task.audience||language.value!==draft.task.lang
+     for(const [i,field] of readings.entries()){
+       if(retarget)field.value='x'
+       else if(field.disabled)field.value=initial[i]
+       field.disabled=retarget
+       if(lengths[i].validity.valid){
+         for(const opt of Array.from(field.options).slice(1)){
+           const selected=editorialRow(draft,{...draft.rows[i],seconds:lengths[i].valueAsNumber},opt.value)
+           opt.text=selected.cues.map(c=>c[1]).join(draft.task.lang==='en'?' ':'')
+         }
+       }
+     }
+     const edited=retarget||editedText()!==initial||lengths.some((v,i)=>v.valueAsNumber!==draft.rows[i].seconds)
      total.textContent=valid?lengths.reduce((n,v)=>n+v.valueAsNumber,0)+' s':say('每镜限 4–20 秒整数','每鏡限 4–20 秒整數','Use 4–20 whole seconds for each shot')
      save.disabled=!valid||!edited
      review.disabled=edited||!reviewed&&!checks.every(v=>v.checked)

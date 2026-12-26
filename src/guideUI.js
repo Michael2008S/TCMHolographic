@@ -1,3 +1,4 @@
+import {editionLabel} from './guideEdition.js'
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
 import {guideReader,prepareDelivery,importGuide,deliveryPreview} from './guideDelivery.js'
 import {drawQr,receiverChoice} from './localQr.js'
@@ -281,7 +282,7 @@ function localizeRelation(e,lang){
 }
 function localizeOrigin(r,lang){
  const c=guideCopy(lang)
- if(r.basis)return c.aiNarration
+ if(r.basis)return r.origin.startsWith('AI ')?c.aiNarration:editionLabel(lang)
  if(r.origin==='精简编者稿')return c.shortEditorial
  if(r.origin==='儿童版编者稿')return c.childEditorial
  return c.editorialNarration

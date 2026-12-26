@@ -1,3 +1,4 @@
+import {applyEdition} from './guideEdition.js'
 import {shotKey,checkedPlan} from './shotOptions.js'
 import {citationFor} from './lessonSources.js'
 import {guideDurationBounds} from './guideDecision.js'
@@ -171,7 +172,13 @@ export function inspectGuide(draft){
  if(shotOk.every(Boolean)&&rows.every(r=>Number.isInteger(r.seconds)&&r.seconds>=4&&r.seconds<=20)){
    try{
      const baseRows=generateNarration(task,rows,trustedSources,trustedRelations)
-     if(script){
+     if(draft.edition!==undefined){
+       try{
+         expectedRows=applyEdition({task,rows:baseRows,sources:trustedSources,relations:trustedRelations,script},draft.edition)
+       }catch{
+         add('TAMPERED_SCRIPT',null,'编者选句与镜头依据不匹配')
+       }
+     }else if(script){
        try{
          expectedRows=composeScript({task,rows:baseRows,sources:trustedSources,relations:trustedRelations},script)
        }catch{

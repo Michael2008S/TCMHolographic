@@ -162,3 +162,5 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
 .guideEdition select,.guideEdition input[type=number]{min-height:32px;background:#0e2628;color:#d9f6ee;border:1px solid #497979;border-radius:8px;padding:5px}
 .guideEdition input[type=checkbox]{accent-color:#6ad5bb;vertical-align:middle}
 .guideEdition button:disabled{opacity:.48;cursor:default}
+.guideEdition .editionWording{display:block;max-width:100%;width:100%;margin:6px 0 9px}
+.guideEdition section{min-width:0;overflow-wrap:anywhere}
