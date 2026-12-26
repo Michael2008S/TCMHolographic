@@ -7,7 +7,8 @@ import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
-import { guideRequest, parseTask, preflightTask, themes } from './guideTask.js'
+import { agentCopy } from './agentLocale.js'
+import { guideRequest, parseTask, preflightTask, chooseTheme, themes } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
 
 const LAYER_TARGETS = [
@@ -92,7 +93,7 @@ function sanitizeCalls(calls) {
 // or fill in a choice until the user selects it.
 function guideChoice(task, label) {
   const lang = {en:'英文','zh-Hant':'繁体中文','zh-CN':'简体中文'}[task.lang]
-  const side = task.side === 'L' ? '左手' : task.side === 'R' ? '右手' : ''
+  const side = task.topic !== 'wrist' ? '' : task.dualSide ? '左右手' : task.side === 'L' ? '左手' : task.side === 'R' ? '右手' : ''
   const audience = task.audience === 'child' ? '儿童' : '游客'
   const prompt = `制作${task.seconds}秒${lang}${audience}${side}${themes[task.topic]}导览`
   return { label, prompt }
@@ -255,13 +256,18 @@ export function classifySystem1(input, state = {}) {
     const parsed = parseTask(raw, { lang })
     if (parsed.issue) return { routed:'clarify', reason:'guide_duration', message:parsed.issue, choices:[] }
     const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
+    const copy = agentCopy(lang)
+    // A request to inspect an existing tour (e.g. approval/readiness) is not creation.
+    if (!topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
+      const choices = Object.keys(themes).map(key => guideChoice(chooseTheme(parsed,key),copy.guideLabels[key]))
+      return { routed:'clarify', reason:'guide_topic', message:copy.chooseGuideTopic, choices }
+    }
     if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
       const task = { ...parsed, topic }
-      // Missing side precedes duration in preflight. Never dispatch an empty
-      // tool list if both inputs are invalid.
       const check = preflightTask(task)
-      if (check?.choose && (task.seconds < 20 || task.seconds > 120)) {
-        return { routed:'clarify', reason:'guide_duration', message:'请指定 20 至 120 秒的腕后导览，并选择左腕或右腕。', choices:[] }
+      if (check?.choose === 'side') {
+        const choices = ['L','R'].map(side => guideChoice({ ...task, side, dualSide:false }, copy.guideLabels[side]))
+        return { routed:'clarify', reason:'guide_side', message:task.dualSide ? copy.chooseOneWrist : copy.chooseWrist, choices }
       }
       if (check?.issue && !check.missingScene) {
         const choices = check.suggest ? [guideChoice({ ...task, seconds:check.suggest }, check.suggest + ' s')] : []
@@ -276,7 +282,7 @@ export function classifySystem1(input, state = {}) {
         mode: 'local'
       }
       if (topic === 'wrist') {
-        args.side = parsed?.side || defaultSide(state)
+        args.side = task.side
       }
       return { routed: 'system1', calls: sanitizeCalls([{ tool: 'guide.plan', args }]) }
     }

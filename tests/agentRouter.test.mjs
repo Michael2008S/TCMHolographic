@@ -95,6 +95,24 @@ test('the agent confirms duration changes locally before preparing any guide', a
   assert.equal(executed.length,0)
 })
 
+test('topic and side choices preserve language, audience and explicit duration without implicit side or consent', async () => {
+  const {bus,executed}=makeTestBus({side:'L'})
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected planner')})
+  const pick=async prompt=>router.handle(prompt,{consent:true})
+  const topic=await pick('给外国游客制作一份英文中医文化导览。')
+  assert.equal(topic.reason,'guide_topic')
+  const side=await pick(topic.choices.find(c=>c.label==='腕后两线').prompt)
+  assert.equal(side.reason,'guide_side')
+  const both=await pick('请给左右手做个45秒繁体儿童腕后两线导览')
+  assert.equal(both.reason,'guide_side')
+  assert.match(both.message,/一侧/)
+  assert.equal(executed.length,0)
+  await pick(side.choices[1].prompt)
+  await pick(both.choices[0].prompt)
+  assert.deepEqual(executed.map(([,a])=>[a.lang,a.side,a.audience,a.seconds]),[['en','R','visitor',60],['zh-Hant','L','child',45]])
+  assert.equal(classifySystem1('请检查当前导览是否已核验就绪，如果可以，帮我发起二维码分享准备流程，注意遵守人工确认规则。').routed,'defer_to_planner')
+})
+
 test('System 1 routes camera, zoom, layers, undo, playback, evidence, C5 middle, HK guide, language, and L2 gates', async () => {
   assert.equal(classifySystem1('看背面').calls[0].tool, 'viewport.set_camera')
   assert.equal(classifySystem1('看背面').calls[0].args.preset, 'rear')

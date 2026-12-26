@@ -57,6 +57,19 @@ try {
     await p.waitForSelector('body.agentFirst #agentDock')
     await assertNoOverlap(p, ['#agentBrandBar', '#agentTracePill', '#agentDock'], 'desktop-idle')
 
+    await submitIntent(p, '给外国游客制作一份英文中医文化导览。')
+    await p.click('[data-agent-chip="腕后两线"]')
+    await p.click('[data-agent-chip="右腕"]')
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('en · 60s'))
+    await submitIntent(p, '制作180秒儿童呼吸导览')
+    await p.click('[data-agent-chip="120 s"]')
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('breath'))
+    await submitIntent(p, '分享二维码')
+    await p.click('#agentApprovalHost [data-agent-approve]')
+    await p.waitForSelector('#agentCopyShareCode')
+    assert.equal(await p.locator('#agentCopyShareUrl, .agentShareQr').count(),0)
+    await p.click('.agentDrawerClose')
+
     await submitIntent(p, '60秒繁体左腕导览')
     await p.waitForFunction(() => document.querySelector('#agentLiveCaption')?.textContent?.includes('wrist'))
 
