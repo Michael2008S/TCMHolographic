@@ -179,3 +179,18 @@ test('面向观众的腕部方向随换手、重排、余段、V3 扫码保留�
  assert.ok(old.startsWith('#guide/2/1/'))
  assert.throws(()=>prepareDelivery({...base,task:{...base.task,wristView:'unknown'}}))
 })
+
+test('分享预览如实说明接收方式，绝不带入原问题、答案和播放位置',async()=>{
+ const {deliveryPreview}=await import('../src/guideDelivery.js')
+ for(const [topic,kind] of [['右腕后两线','mobile'],['90秒右腕后两线','atlas'],['小学生呼吸','mobile'],['两个大指','text'],['当前画面','atlas']]){
+   const draft=await runGuide(parseTask(topic,{hash:'#scene/1/study/cage/L/31/0~hold.inhale'}))
+   draft.task.input='PRIVATE'
+   draft.rows[0].pauseAt=777
+   for(const lang of ['zh-CN','zh-Hant','en']){
+     const shown=deliveryPreview(draft,lang)
+     assert.equal(shown.kind,kind)
+     assert.ok(shown.summary.includes(String(draft.task.seconds)))
+     assert.doesNotMatch(JSON.stringify(shown),/PRIVATE|777|undefined|answer/)
+   }
+ }
+})

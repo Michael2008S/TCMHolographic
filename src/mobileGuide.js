@@ -1,4 +1,4 @@
-import {importGuide} from './guideDelivery.js'
+import {importGuide,deliveryPreview} from './guideDelivery.js'
 import {publicAtlas} from './shareLink.js'
 import {mobileScene} from './mobileScene.js'
 import {mobileSpeech} from './mobileSpeech.js'
@@ -8,6 +8,8 @@ function start(draft){
  const {task:{lang,topic},rows,quiz}=draft
  const t=(cn,tw,en)=>lang==='en'?en:lang==='zh-Hant'?tw:cn
  document.documentElement.lang=lang
+ const preview=deliveryPreview(draft)
+ $('#guideSnapshot').textContent=preview.summary
  $('#explore').href=publicAtlas
  $('#explore').textContent=t('探索图谱','探索圖譜','Full atlas')
  $('small').textContent=t('传统图示与现代解剖参照有别。待复核，仅供科普。','傳統圖示與現代解剖參照有別。待複核，僅供科普。','Traditional illustration and anatomical reference are distinct. Educational preview, pending review.')
@@ -35,7 +37,7 @@ function start(draft){
   $('#sources div').replaceChildren()
   if(source){
     append('blockquote',source.quote)
-    append('a',source.ref,source.url)
+    append('a',[source.ref,source.revision].filter(Boolean).join(' · '),source.url)
     if(source.plain)append('p',source.plain)
   }
   for(const proof of row.proof||[])append(proof.url?'a':'p',proof.label,proof.url)
@@ -204,8 +206,10 @@ function start(draft){
 // Keep extended sequences and arbitrary shared atlas views pixel-compatible.
 try{
  const draft=importGuide(location.hash)
- if(draft.task.topic==='frame'||(draft.task.topic==='wrist'&&draft.rows.some(({step})=>
-   !['point','fork','route'].includes(step.kind)||!step.id.startsWith('LU')))){
+ const preview=deliveryPreview(draft)
+ if(preview.kind==='atlas'){
+   $('#guideSnapshot').textContent=preview.summary
+   $('#projectTitle').textContent=preview.detail
    location.replace('./atlas.html'+location.hash)
  }else start(draft)
 }catch{

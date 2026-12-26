@@ -1,5 +1,5 @@
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
-import {guideReader,prepareDelivery,importGuide} from './guideDelivery.js'
+import {guideReader,prepareDelivery,importGuide,deliveryPreview} from './guideDelivery.js'
 import {drawQr} from './localQr.js'
 import {downloadText} from './storySheet.js'
 import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.js'
@@ -1000,6 +1000,8 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        draft.trace.push({seq:draft.trace.length+1,tool:'export_guide',state:'ok',detail:traceDetail,ms:Math.round(performance.now()-startMs)})
        const displayDetail=c.exportVerified(c.languages[received.task.lang]||received.task.lang,received.rows.length,received.task.seconds,!!received.quiz)
        add(box,'p',isReceiver?displayDetail:'export_guide · '+traceDetail)
+       const preview=deliveryPreview(received,uiLang)
+       add(box,'small',preview.summary+' · '+preview.detail)
        add(box,'small',c.privacyNote)
        add(box,'p',url?c.qrNote:c.codeNote)
        const field=add(box,'textarea','')

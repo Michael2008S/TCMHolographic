@@ -163,6 +163,7 @@ export function createAgentKernel({
         summary: approvalMeta?.summary || `${spec.title}（${spec.name}）`,
         reason: approvalMeta?.reason || ERROR_CODES.APPROVAL_REQUIRED,
         diff: approvalMeta?.diff || args,
+        stillValid: approvalMeta?.stillValid,
         expiresAt,
         createdAt: now()
       }
@@ -198,6 +199,10 @@ export function createAgentKernel({
     // Step 7: Atomic execution + optional post-verify with auto-rollback
     let result
     try {
+      if (skipApprovalCheck && approvalMeta?.stillValid && !approvalMeta.stillValid()) {
+        return fail(spec.name, callId, effectiveRisk, ERROR_CODES.STALE_STATE_VERSION,
+          '导览已更新，请重新确认分享。 / Guide changed. Confirm the new version.', started, source)
+      }
       result = await execute(spec.name, args, { source, session, signal, approved: skipApprovalCheck })
       if (verifyResult) {
         const issue = await verifyResult(spec.name, args, result)
@@ -336,7 +341,7 @@ export function createAgentKernel({
       effectiveRisk: 'L2',
       started,
       skipApprovalCheck: true,
-      approvalMeta: { summary: record.summary, reason: record.reason, diff: record.diff }
+      approvalMeta: { summary: record.summary, reason: record.reason, diff: record.diff, stillValid: record.stillValid }
     })
     onApprovalCompleted({ approvalId, tool: record.tool, result })
     return result

@@ -584,6 +584,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     drawerTitle.textContent = c.shareHeading
     drawerBody.replaceChildren()
     const card = el('article', { className: 'agentEvidenceItem agentShareCard' })
+    if (data.preview) card.append(el('strong', {}, data.preview.summary), el('small', {}, data.preview.detail))
     if (data.url) {
       const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
       try {
@@ -976,6 +977,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   bus.subscribe(evt => {
+    if (evt?.type === 'approval_completed' && evt.tool === 'delivery.prepare_share' && !evt.result?.ok) {
+      setStatus(evt.result?.error?.message || curCopy().actionFail, 'error')
+    }
     if (evt?.type === 'approval_completed' && evt.result?.ok && evt.tool === 'delivery.prepare_share' && evt.result.data?.code) {
       setStatus(evt.result.traceEvent?.summary || curCopy().done, 'info')
       renderShareDrawer(evt.result.data)

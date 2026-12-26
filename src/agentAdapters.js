@@ -11,7 +11,7 @@ import { simplifiedCommand } from './chineseScript.js'
 import { sourceEdition } from './readingEdition.js'
 import { tourIntent, reviseGuide, confirmRevision, cueEvidence, cueSource } from './guidePlayback.js'
 import { verifyGuide } from './guideVerify.js'
-import { prepareDelivery, guideReader } from './guideDelivery.js'
+import { prepareDelivery, guideReader, deliveryPreview } from './guideDelivery.js'
 import { formatCueEvidence } from './guideUI.js'
 import { sceneBasis, feedback, review } from './reviewPanel.js'
 import { createGuideClock } from './guideTiming.js'
@@ -317,6 +317,16 @@ export function createAgentAdapters(env) {
   }
 
   async function preCheckRisk(tool, args) {
+    if (tool === 'delivery.prepare_share' && isShareableDraft(currentDraft())) {
+      const { code, url, received } = prepareDelivery(currentDraft())
+      const { summary, detail } = deliveryPreview(received, activeLanguage())
+      return {
+        risk: 'L2', summary, diff: { target: args.target, detail, qr: Boolean(url) },
+        // Keep the exact approved content private to this pending action.
+        // A playhead change is harmless, a changed recipient experience is not.
+        stillValid: () => isShareableDraft(currentDraft()) && prepareDelivery(currentDraft()).code === code
+      }
+    }
     if (tool !== 'guide.revise' || !args.prompt) return null
     const intent = tourIntent(args.prompt)
     if (intent?.op === 'confirm_edit') {
@@ -791,6 +801,7 @@ export function createAgentAdapters(env) {
           lang: draft.task.lang,
           verified: true,
           code: delivery.code,
+          preview: deliveryPreview(delivery.received, activeLanguage()),
           url: delivery.url,
           offlineHint: args.includeOfflineHint !== false
             ? '离线读本不含三维模型，粘贴编号可在同版观络中还原导览。'
@@ -895,7 +906,9 @@ export function mountApprovalHost(bus) {
       summary.style.cssText = 'font-weight:600;margin-bottom:6px;'
 
       const detail = document.createElement('pre')
-      detail.textContent = JSON.stringify(item.diff, null, 2)
+      detail.textContent = item.tool === 'delivery.prepare_share' && item.diff?.detail
+        ? item.diff.detail + (item.diff.qr ? '' : ' · ' + c.shareLocalOnly)
+        : JSON.stringify(item.diff, null, 2)
       detail.style.cssText = 'margin:0 0 10px;padding:6px 8px;background:rgba(0,0,0,.28);border-radius:6px;font:11px/1.4 ui-monospace,monospace;max-height:110px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#d6e7e3;'
 
       const actions = document.createElement('div')

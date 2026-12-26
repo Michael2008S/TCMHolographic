@@ -155,3 +155,23 @@ test('kernel rolls back snapshot automatically when post-verify fails', async ()
   assert.deepEqual(h.getSnap(), { cam: 'front', count: 0 })
   assert.equal(h.undo.length, 0)
 })
+
+test('share preview is private and fails closed when the approved tour changes', async () => {
+  let version = 'private-code-1'
+  const h = makeHarness({ preCheckRisk() {
+    const current = version
+    return { risk: 'L2', summary: 'English · 30 s', diff: { target: 'qr' }, stillValid: () => version === current }
+  } })
+  const pending = await h.kernel.executeTool('delivery.prepare_share', { target: 'qr' })
+  assert.equal(pending.approval.summary,'English · 30 s')
+  assert.ok(!('stillValid' in pending.approval))
+  assert.ok(!('stillValid' in h.kernel.listPendingApprovals()[0]))
+  assert.ok(!JSON.stringify(pending).includes(version))
+  version = 'private-code-2'
+  const result = await h.kernel.approve(pending.approval.approvalId)
+  assert.equal(result.error.code, ERROR_CODES.STALE_STATE_VERSION)
+  assert.equal(h.getCalls(),0)
+  assert.equal(h.kernel.listPendingApprovals().length,0)
+  const fresh = await h.kernel.executeTool('delivery.prepare_share',{target:'qr'})
+  assert.equal((await h.kernel.approve(fresh.approval.approvalId)).ok,true)
+})
