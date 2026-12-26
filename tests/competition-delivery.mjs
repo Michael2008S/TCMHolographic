@@ -16,6 +16,8 @@ import {comparePixels} from './pixels.mjs'
 
 const live=process.argv.includes('--public')
 const matrix=process.argv.includes('--matrix')
+const prompts=process.argv.includes('--prompts')
+const rounds=[]
 const runs=process.argv.includes('--repeat')?3:1
 const dist=new URL('../release/',import.meta.url)
 const root=new URL('./',publicAtlas).href
@@ -327,6 +329,61 @@ async function receive(url,play=false,name=''){
    throw e
  }finally{await p.close()}
 }
+// Use a fresh browser context for each of the five original requests.
+// Validate the actual rendered QR and a second receiver even for text-only readings.
+async function originalPrompts(){
+ const cases=[
+   ['用一分钟带我看懂肺经为什么分成两条线。','右腕','wrist','zh-CN',60,4,'visitor','R'],
+   ['给外国游客制作一份英文中医文化导览。','右腕 · 腕后两线','wrist','en',60,4,'visitor','R'],
+   ['帮我比较古籍中的手大指和足大指。',null,'digits','zh-CN',30,2,'visitor'],
+   ['给小学生制作一段通俗的呼吸过程讲解。',null,'breath','zh-CN',30,6,'child'],
+   ['将当前三维画面制作成一段可以分享的科普内容。','二尖瓣射血 · 定格卡','frame','zh-CN',8,1,'visitor']
+ ]
+ for(const [text,choice,topic,lang,seconds,count,audience,side] of cases){
+   const id=rounds.length+1
+   const p=await tab()
+   try{
+     await p.goto(publicAtlas+'?agent=1')
+     await p.waitForSelector('#loading',{state:'hidden'})
+     await p.waitForSelector('#agentWorkshopOpen')
+     await command(p,text)
+     if(choice){
+       assert.equal(await p.locator('canvas.agentShareQr, [data-agent-approve]').count(),0)
+       await p.click('[data-agent-chip="'+choice+'"]')
+       await p.waitForSelector('#agentIntentSend:enabled')
+     }
+     await p.waitForSelector('#agentGuideSubtitle:visible')
+     await shot(p,'first-'+id)
+     const link=await submit(p)
+     assert.ok(link.startsWith(publicGuide))
+     const {task,rows}=importGuide(link)
+     assert.deepEqual([task.topic,task.lang,task.seconds,rows.length,task.audience],[topic,lang,seconds,count,audience])
+     if(side)assert.equal(task.side,side)
+     if(topic==='frame')assert.ok(link.includes('frame%3Acardiac.4.eject'))
+     const {readyMs}=await receive(link)
+     rounds.push({id,choice,topic,lang,count,seconds,audience,readyMs})
+     console.log('Original prompt and popup receiver passed',id,topic,lang,choice||'direct')
+   }catch(e){
+     await shot(p,'first-failure-'+id)
+     throw e
+   }finally{await p.close()}
+ }
+ // A real selected frame must never be replaced by a preset or prompt.
+ const p=await tab()
+ try{
+   const hash='#scene/1/study/cage/L/31/0~hold.inhale'
+   await p.goto(publicAtlas+hash)
+   await p.waitForSelector('#loading',{state:'hidden'})
+   await p.waitForFunction(()=>document.querySelector('#airPhase')?.textContent?.startsWith('吸气末'))
+   await p.click('#agentModeToggle')
+   await p.waitForSelector('body.agentFirst #agentDock')
+   await command(p,cases[4][0])
+   const link=await submit(p)
+   assert.equal(link,prepareDelivery(await runGuide(parseTask('当前画面',{hash}))).url)
+   await receive(link)
+   console.log('Original prompt on a preselected frame preserved the actual inspiration hold')
+ }finally{await p.close()}
+}
 async function catalogue(){
  const drafts=[]
  for(const lang of ['zh-CN','zh-Hant','en'])for(const audience of ['visitor','child']){
@@ -363,7 +420,8 @@ try{
  await isolatedReceiver()
  await classic()
  for(let i=1;i<=runs;i++)await primary(i)
+ if(prompts)await originalPrompts()
  if(matrix)await catalogue()
  assert.deepEqual(errors,[])
- await writeFile(target('times.json'),JSON.stringify({live,runs,matrix,results},null,2)+'\n')
+ await writeFile(target('times.json'),JSON.stringify({live,runs,matrix,results,rounds},null,2)+'\n')
 }finally{await browser.close()}

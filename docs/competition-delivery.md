@@ -55,7 +55,7 @@ npm run start:pwa
 ```sh
 node tools/guide-page.mjs --v2-plus
 node tests/guide-popup.mjs
-node tests/competition-delivery.mjs --matrix --repeat
+node tests/competition-delivery.mjs --matrix --repeat --prompts
 ```
 
-加上 `--public` 才會讀取公開網站。結果保存在 `.work/delivery-local/` 或 `.work/delivery-public/`。計時包括自動操作和檢查，手機視窗模擬不代表實機速度。20 題固定回歸集用於重現已知問題，不能當作獨立使用者或真實模型評測。使用[試用表](guide-trial.html)另記同題手工與觀絡輔助流程，失敗和中止也要記錄。下載的 JSON 留在本機。
+加上 `--prompts` 會在五個全新工作階段驗證原始任務。當全景不能製成單鏡卡，先選定具體展項再分享。加上 `--public` 才會讀取公開網站。結果保存在 `.work/delivery-local/` 或 `.work/delivery-public/`。計時包括自動操作和檢查，手機視窗模擬不代表實機速度。20 題固定回歸集用於重現已知問題，不能當作獨立使用者或真實模型評測。使用[試用表](guide-trial.html)另記同題手工與觀絡輔助流程，失敗和中止也要記錄。下載的 JSON 留在本機。
