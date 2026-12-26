@@ -118,7 +118,8 @@ export function guideTiming(input){
 export function guideRequest(raw){
  if(typeof raw!=='string')return false
  const q=simplifiedCommand(raw.normalize('NFKC').trim())
- return /(?:[制製]作|生成|做|给.{0,20}做|给我).*(?:导[览赏賞])|(?:英语|英文|繁体|简体|中文|[游遊]客|文化)(?:导[览赏賞])|肺经.*(?:两条线|两线|点解分两条线|大指.*次指|次指.*大指)|手大指.*足大指|足大指.*手大指|(?:小学生|儿童|小朋友|[游遊]客|观众|外宾).*(?:呼吸|膈肌|腕后.*两(?:条)?线|肺经.*两(?:条)?线)|当前.*(?:三维)?画面.*(?:分享|科普|导[览赏賞])|(?:精确|准确|标出).*中焦/.test(q)||
+ return /(?:[制製]作|生成|做|给.{0,20}做|给我).*(?:导[览赏賞])|(?:英语|英文|繁体|简体|中文|[游遊]客|文化)(?:导[览赏賞])|肺经.*(?:两条线|两线|点解分两条线|大指.*次指|次指.*大指)|手大指.*足大指|足大指.*手大指|(?:小学生|儿童|小朋友|[游遊]客|观众|外宾).*(?:呼吸|膈肌|腕后.*两(?:条)?线|肺经.*两(?:条)?线)|(?:分享|导出)当前(?:三维)?画面|当前.*(?:三维)?画面.*(?:分享|科普|导[览赏賞])|(?:精确|准确|标出).*中焦/.test(q)||
+  /\bshare\s+(?:the\s+)?(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)||
   /\b(?:make|create|build|prepare|generate|give\s+me)\b.*\b(?:tour|guide)\b/i.test(q)||
   /\b(?:english|chinese|cultural|tcm|museum)\s+(?:tour|guide)\b/i.test(q)
 }

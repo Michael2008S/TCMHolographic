@@ -5,10 +5,11 @@ import { createAgentBus } from '../src/agentBus.js'
 import { ERROR_CODES } from '../src/agentSchemas.js'
 import { classifySystem1, createAgentRouter } from '../src/agentRouter.js'
 
-function makeTestBus({ offline = false, guideActive = false, side = 'L', zoom = 1 } = {}) {
+function makeTestBus({ offline = false, guideActive = false, side = 'L', zoom = 1, frame } = {}) {
   const executed = []
   let layers = { bones: true, organs: true, labels: true, particles: true, stomach: false, ink: false }
   const bus = createAgentBus({
+    canCaptureGuideFrame: () => frame,
     readWorld: () => ({
       lang: 'zh-CN',
       viewport: {
@@ -599,4 +600,29 @@ test('给我一份腕后导览是展项请求，限制在明确科普前缀且�
  for(const text of ['给我一个腕后导览，再帮我看病','请给我呼吸讲解，我有胸口痛','给我做一份右手肺经导览，告诉我怎么针刺','给我讲解，我的手腕疼怎么办','给我一个左腕后导览，我的电话是12345678']){
    assert.equal(classifySystem1(text).routed,'blocked',text)
  }
+})
+
+
+test('unavailable current views require an explicit public scene choice, preserving duration and audience', async () => {
+  const {bus,executed}=makeTestBus({frame:false})
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected planning')})
+  for(const q of ['将当前三维画面制作成一段可以分享的科普内容。','分享当前画面','Share the current 3D view']){
+    const choice=await router.handle(q,{consent:true})
+    assert.equal(choice.reason,'guide_frame',q)
+    assert.equal(choice.modelCalls,0)
+    assert.equal(choice.choices.length,3)
+  }
+  const vague=await router.handle('给外国游客制作一份英文中医文化导览。')
+  assert.equal(vague.choices.some(c=>c.prompt.includes('当前画面')),false)
+  const pick=await router.handle('制作12秒英文儿童当前画面导览')
+  assert.equal(executed.length,0)
+  for(const c of pick.choices){
+    const result=await router.handle(c.prompt)
+    assert.equal(result.ok,true)
+    const [tool,args]=executed.at(-1)
+    assert.deepEqual([tool,args.topic,args.lang,args.seconds,args.audience],['guide.plan','frame','en',12,'child'])
+  }
+  const active=makeTestBus({frame:true})
+  assert.equal((await createAgentRouter({bus:active.bus}).handle('分享当前画面')).ok,true)
+  assert.equal(active.executed[0][1].prompt,'分享当前画面')
 })

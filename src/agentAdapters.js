@@ -4,7 +4,7 @@ import { ERROR_CODES } from './agentSchemas.js'
 import { nodes, edges } from './graph.js'
 import { channels } from './routes.js'
 import { pointIndex } from './atlasProgress.js'
-import { parseTask } from './guideTask.js'
+import { parseTask, preflightTask } from './guideTask.js'
 import { runGuide } from './guideRunner.js'
 import { evidenceIds, queryKnowledge } from './guideTools.js'
 import { simplifiedCommand } from './chineseScript.js'
@@ -885,6 +885,10 @@ export function createAgentAdapters(env) {
   }
 
   return { readWorld, captureSnapshot, restoreSnapshot, isTweenBusy, preCheckRisk, tools,
+    canCaptureGuideFrame(lang) {
+      const check = preflightTask({topic:'frame', hash:captureFrameHash(), seconds:8, lang})
+      return Boolean(check?.steps?.length)
+    },
     readGuideActivity: lang => guideActivity(currentDraft(),lang),
     currentGuideCode() {
       const draft = currentDraft()

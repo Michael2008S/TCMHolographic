@@ -102,7 +102,7 @@ export function guideChoice(task, label) {
   return { label, prompt, seconds: task.seconds, language: task.lang, audience: task.audience }
 }
 
-export function classifySystem1(input, state = {}) {
+export function classifySystem1(input, state = {}, canCaptureFrame) {
   if (typeof input !== 'string') {
     return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: 'private', message: notices.private }
   }
@@ -281,6 +281,7 @@ export function classifySystem1(input, state = {}) {
     if (parsed.alternatives || !topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
       const choices = (parsed.alternatives || Object.keys(themes)).flatMap(key => {
         const task = chooseTheme(parsed, key)
+        if (key === 'frame' && canCaptureFrame?.(task.lang) === false) return []
         if (key !== 'wrist') return [guideChoice(task, copy.guideLabels[key])]
         // Include the wrist side in this very choice, without assuming one.
         const sides = task.side ? [task.side] : ['L','R']
@@ -299,6 +300,13 @@ export function classifySystem1(input, state = {}) {
       if (check?.issue && !check.missingScene) {
         const choices = check.suggest ? [guideChoice({ ...task, seconds:check.suggest }, check.suggest + ' s')] : []
         return { routed:'clarify', reason:'guide_duration', message:check.issue, choices }
+      }
+      // Check the actual public scene only when needed. Never silently
+      // replace an unshareable view with a different exhibit.
+      if (check?.missingScene && !task.exhibit && canCaptureFrame?.(task.lang) === false) {
+        const choices = Object.entries(copy.sceneCards).map(([exhibit,label]) =>
+          guideChoice({...task,exhibit},label))
+        return {routed:'clarify', reason:'guide_frame', message:copy.chooseFrame, choices}
       }
       const args = {
         prompt: raw.slice(0, 160),
@@ -416,7 +424,7 @@ export function createAgentRouter({
   async function handle(input, { consent = false, provider = null, signal, source = 'agent_router' } = {}) {
     cancel()
     const state = bus.getWorldState({ includeVisibleParts: false })
-    const rawRoute = classifySystem1(input, state)
+    const rawRoute = classifySystem1(input, state, bus.canCaptureGuideFrame)
 
     if (rawRoute.routed === 'blocked') {
       return {
