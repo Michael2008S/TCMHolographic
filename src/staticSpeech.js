@@ -344,7 +344,13 @@ export function formatSpokenSegment(line, { language = 'zh-CN', rate = 1, sectio
   }
 }
 
-export function createStaticClipPlayer() {
+async function fetchRecording(url, signal) {
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw Error('static audio ' + res.status)
+  return res.arrayBuffer()
+}
+
+export function createStaticClipPlayer({readClip = fetchRecording} = {}) {
   let context = null
   let source = null
   let controller = null
@@ -393,9 +399,7 @@ export function createStaticClipPlayer() {
     let pending = inflight.get(url)
     if (!pending) {
       pending = (async () => {
-        const res = await fetch(url, { signal })
-        if (!res.ok) throw Error('static audio ' + res.status)
-        const bytes = await res.arrayBuffer()
+        const bytes = await readClip(url, signal)
         const decoded = await ctx.decodeAudioData(bytes)
         if (cache.size >= 24) cache.delete(cache.keys().next().value)
         cache.set(url, decoded)

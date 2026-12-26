@@ -40,6 +40,16 @@ try{
  const ctx=await browser.newContext({...devices['Pixel 7'],deviceScaleFactor:1})
  const errors=[]
  const page=await ctx.newPage()
+ await page.addInitScript(()=>{
+   window.audioStarts=[]
+   const start=AudioBufferSourceNode.prototype.start
+   AudioBufferSourceNode.prototype.start=function(...args){
+     window.audioStarts.push([performance.now(),this.buffer.duration])
+     return start.apply(this,args)
+   }
+   Object.defineProperty(window,'speechSynthesis',{value:undefined})
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:undefined})
+ })
  page.setDefaultTimeout(15000)
  page.on('pageerror',e=>errors.push(e.message))
  const flash=new URL((await readFile(new URL('fixtures/guide-v1/flash-guide.url',import.meta.url),'utf8')).trim()).hash
@@ -76,6 +86,16 @@ try{
      assert.equal(await page.isVisible('canvas'),name!=='digits')
      assert.equal(await page.locator('html').getAttribute('lang'),lang)
      await page.tap('#guidePlay')
+     if(name==='left'){
+       assert.equal(await page.evaluate(()=>audioStarts.length),0)
+       await page.tap('#projectSound')
+       await page.waitForFunction(()=>audioStarts.length===1)
+       await page.waitForFunction(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.mp3')).length>=3)
+       const clips=requests.filter(f=>f.endsWith('.mp3'))
+       assert.equal(new Set(clips).size,clips.length)
+       assert.ok(clips.length<=3)
+       await page.tap('#projectSound')
+     }
      for(const [i,row] of guide.rows.entries()){
        if(i)await page.tap('#next')
        assert.ok((await page.innerText('#projectTitle')).includes(row.title))

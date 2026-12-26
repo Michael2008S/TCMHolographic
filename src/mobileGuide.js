@@ -1,8 +1,7 @@
 import {importGuide} from './guideDelivery.js'
 import {publicAtlas} from './shareLink.js'
 import {mobileScene} from './mobileScene.js'
-import {createStaticClipPlayer,lookupStaticClip} from './staticSpeech.js'
-import {recordedLines,splitSpeech} from './voice.js'
+import {mobileSpeech} from './mobileSpeech.js'
 
 const $=selector=>document.querySelector(selector)
 function start(draft){
@@ -13,7 +12,7 @@ function start(draft){
  $('#explore').textContent=t('探索图谱','探索圖譜','Full atlas')
  $('small').textContent=t('传统图示与现代解剖参照有别。待复核，仅供科普。','傳統圖示與現代解剖參照有別。待複核，僅供科普。','Traditional illustration and anatomical reference are distinct. Educational preview, pending review.')
  const play=$('#guidePlay'),sound=$('#projectSound'),notice=$('#notice')
- const player=createStaticClipPlayer()
+ const player=mobileSpeech(rows,lang)
  let view,index=0,cue=0,playing=false,audible=false,elapsed=0,last=0,reading=false,token=0
  const labelPlay=t('播放','播放','Play')
  play.textContent=labelPlay
@@ -55,15 +54,10 @@ function start(draft){
  async function narrate(){
   hush()
   if(!audible||!playing||view?.waitingForHands?.())return
-  const id=token,text=rows[index].cues[cue][1]
+  const id=token
   reading=true
   try{
-    for(const line of lang==='en'?recordedLines(text):splitSpeech(text)){
-      const url=lookupStaticClip(lang,line)
-      if(!url)throw Error('missing')
-      await player.playClip(url)
-      if(id!==token)return
-    }
+    await player.play(index,cue,()=>id===token)
   }catch{
     if(id===token)notice.textContent=t('仅字幕','僅字幕','Captions only')
   }finally{if(id===token)reading=false}
@@ -161,13 +155,12 @@ function start(draft){
   $('#guideDownload').lang=lang
   $('#loading').hidden=false
   // Start only the first verified clip before the large geometry requests.
-  const first=rows[0].cues[0][1]
-  const lines=lang==='en'?recordedLines(first):splitSpeech(first)
-  player.prefetch(lookupStaticClip(lang,lines[0]))
+  player.warm(0,0,1)
   if(topic!=='digits')view=await mobileScene($('canvas'),draft.task,rows)
   render()
   $('#loading').hidden=$('#guideDownload').hidden=true
   play.disabled=false
+  player.warm(0,0,2)
   // Leave the first paint and the first gesture clear of later anatomy.
   const connection=navigator.connection
   if(!connection?.saveData&&!/2g/.test(connection?.effectiveType||'')){
