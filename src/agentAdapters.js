@@ -54,6 +54,11 @@ function draftMeta(draft) {
   }
 }
 
+// Even reading the storage property can throw in privacy-restricted tabs.
+function defaultWorksStorage() {
+  try { return globalThis.localStorage ?? null } catch { return null }
+}
+
 export function createAgentAdapters(env) {
   const {
     getVisual,
@@ -71,7 +76,7 @@ export function createAgentAdapters(env) {
     local,
     getDictation,
     guideModelStep = null,
-    storage = typeof localStorage !== 'undefined' ? localStorage : null
+    storage = defaultWorksStorage()
   } = env
 
   function safeGetWorksRaw() {
