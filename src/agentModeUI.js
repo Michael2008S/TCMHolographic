@@ -634,7 +634,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       dlOffline.disabled = true
       try {
         const res = await bus.executeTool('delivery.export_offline_reader', { lang: data.lang || activeLanguage() }, { source: 'agent_ui' })
-        if (res.ok && res.data?.html) {
+        // Delayed actions must stay tied to the exact edition approved above.
+        if (res.ok && res.data?.html && res.data.code === data.code && card.isConnected) {
           triggerDownload(`guanluo-reader-${res.data.lang}-${Date.now()}.html`, res.data.html, 'text/html;charset=utf-8')
           setStatus(copy.shareOfflineDownloaded, 'info')
         } else {
@@ -1122,6 +1123,16 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
     if (evt?.type === 'trace' && evt.event.tool === 'guide.plan') inProgress = []
     if (evt?.type === 'approval_request') tracePill.open = false
+    // Toolbar undo/redo and control-bridge edits can bypass runIntent().
+    // A previous QR must not remain attached to the new tour or to a
+    // pending request that the user might decline.
+    if (drawerBody.querySelector('.agentShareCard') &&
+        (evt?.type === 'approval_request' || evt?.type === 'trace' && evt.event.state === 'ok' &&
+         ['guide.plan','guide.revise','session.undo'].includes(evt.event.tool) ||
+         evt?.type === 'state_changed' && evt.reason === 'open_local_guide')) {
+      drawer.hidden = true
+      drawerBody.replaceChildren()
+    }
     if (evt?.type === 'approval_completed' && evt.tool === 'delivery.prepare_share' && !evt.result?.ok) {
       setStatus(evt.result?.error?.message || curCopy().actionFail, 'error')
     }
