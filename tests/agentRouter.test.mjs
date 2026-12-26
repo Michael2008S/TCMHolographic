@@ -113,6 +113,17 @@ test('topic and side choices preserve language, audience and explicit duration w
   assert.equal(classifySystem1('请检查当前导览是否已核验就绪，如果可以，帮我发起二维码分享准备流程，注意遵守人工确认规则。').routed,'defer_to_planner')
 })
 
+test('oral wrist focus stays local, targets the visible side and preserves generic zoom', async () => {
+  const {bus,executed}=makeTestBus({guideActive:true,side:'R'})
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected model')})
+  for (const input of ['等一下，我没看清楚手腕这里。','放大一下手腕','Zoom in on the wrist']) {
+    const res=await router.handle(input,{consent:true})
+    assert.equal(res.modelCalls,0)
+    assert.deepEqual(executed.at(-1),['viewport.focus_target',{kind:'topic',id:'wrist',side:'R'}])
+  }
+  assert.equal(classifySystem1('zoom in').calls[0].tool,'viewport.set_camera')
+})
+
 test('System 1 routes camera, zoom, layers, undo, playback, evidence, C5 middle, HK guide, language, and L2 gates', async () => {
   assert.equal(classifySystem1('看背面').calls[0].tool, 'viewport.set_camera')
   assert.equal(classifySystem1('看背面').calls[0].args.preset, 'rear')

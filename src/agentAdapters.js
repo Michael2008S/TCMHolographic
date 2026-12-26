@@ -129,6 +129,7 @@ export function createAgentAdapters(env) {
 
   let lastDraft = null
   let lastViewPreset = 'front'
+  let wristPreview = null
   let pendingConfirmEdit = null
   const capturedFrames = []
   const localReviewNotes = []
@@ -404,6 +405,16 @@ export function createAgentAdapters(env) {
       }
       if (args.kind === 'topic') {
         if (args.id === 'wrist') {
+          const tour = showcase?.active && showcase.tour
+          if (tour?.task?.topic === 'wrist' && tour.task.side === side) {
+            // Calling go() here would stop the projector and lose the cursor.
+            showcase.pause(true)
+            const {index,t} = showcase.snapshot()
+            wristPreview = {tour,index}
+            getVisual().wrist()
+            lastViewPreset = 'wrist'
+            return {summary:'已暂停并放大手腕，继续时回到原镜。',data:{side,index,progress:t,temporary:true}}
+          }
           go('LU', null, side, 'agent')
           layers.fork = true
           layers.forkTime = 0
@@ -627,8 +638,15 @@ export function createAgentAdapters(env) {
         throw agentError(ERROR_CODES.VALIDATION_FAILED, '当前没有正在播放或已载入的三维导览。')
       }
       const snap = showcase.snapshot()
+      if (!['play','pause'].includes(args.action)) wristPreview = null
       switch (args.action) {
-        case 'play': showcase.pause(false); break
+        case 'play':
+          if (wristPreview && wristPreview.tour === showcase.tour && wristPreview.index === snap.index) {
+            showcase.jump(snap.index, snap.t)
+          }
+          wristPreview = null
+          showcase.pause(false)
+          break
         case 'pause': showcase.pause(true); break
         case 'next': showcase.jump(Math.min(snap.steps.length - 1, snap.index + 1)); break
         case 'prev': showcase.jump(Math.max(0, snap.index - 1)); break

@@ -143,6 +143,13 @@ export function classifySystem1(input, state = {}) {
 
   // 3. Tour intent reuse: source, share, edit, confirm_edit, side
   const ti = tourIntent(raw)
+  if (ti?.op === 'focus' && !/^zoom\s+in$/i.test(enClean)) {
+    if (guideActive && state.guide.topic !== 'wrist') {
+      return { routed:'clarify', reason:'guide_focus', message:'当前导览没有腕后镜头，请先选择腕侧。', choices:
+        ['L','R'].map(side => guideChoice(chooseTheme({side,lang},'wrist'),agentCopy(lang).guideLabels[side])) }
+    }
+    return { routed:'system1', calls:[{tool:'viewport.focus_target', args:{kind:'topic',id:'wrist',side:defaultSide(state)}}] }
+  }
   if (ti?.op === 'source' || /^(?:查看本镜出处|查看出处|本镜出处|看本镜依据|查看依据|看依据|看原文|查出处)$/.test(q) || /^(?:show\s+evidence|show\s+citation|where\s+is\s+this\s+from)$/i.test(enClean)) {
     if (guideActive) {
       return { routed: 'system1', calls: [{ tool: 'evidence.get_active_cue', args: {} }] }

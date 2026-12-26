@@ -73,6 +73,14 @@ try {
     await submitIntent(p, '60秒繁体左腕导览')
     await p.waitForFunction(() => document.querySelector('#agentLiveCaption')?.textContent?.includes('wrist'))
 
+    await submitIntent(p, '继续')
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('播放中'))
+    await submitIntent(p, '等一下，我没看清楚手腕这里。')
+    await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('放大手腕'))
+    assert.match(await p.innerText('#agentLiveCaption'), /第 1\/4.*已暂停/)
+    await submitIntent(p, '继续')
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('播放中'))
+    await submitIntent(p, '暂停')
     for (let i = 0; i < 3; i++) {
       await submitIntent(p, '下一镜')
       const expected = `第 ${i + 2}/`
