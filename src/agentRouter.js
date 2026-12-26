@@ -104,6 +104,10 @@ export function classifySystem1(input, state = {}) {
   const enClean = rawLower.replace(/[.!?,;:]+$/g, '').replace(/\s+/g, ' ').trim()
   const lang = state?.lang || 'zh-CN'
   const guideActive = Boolean(state?.guide?.active)
+  const editScope = whole => whole ? { scope: 'whole' } : {
+    scope: 'tail',
+    ...(guideActive && Number.isInteger(state.guide.shotIndex) ? { fromShotIndex: state.guide.shotIndex } : {})
+  }
 
   // 1. Undo / Redo
   if (/^(?:撤销|撤回|复原上一版|恢复上一版|还原上一版|退回一步)$/.test(q) || /^(?:undo|undo\s+last(?:\s+step)?)$/i.test(enClean)) {
@@ -144,13 +148,12 @@ export function classifySystem1(input, state = {}) {
   }
 
   if (ti?.op === 'confirm_edit') {
-    const scope = ti.edit?.whole ? 'whole' : 'tail'
-    return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { scope, prompt: raw } }] }
+    return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { ...editScope(ti.edit?.whole), prompt: raw } }] }
   }
 
   if (ti?.op === 'edit') {
     const args = {
-      scope: ti.whole ? 'whole' : 'tail',
+      ...editScope(ti.whole),
       prompt: raw,
       ...(ti.lang ? { lang: ti.lang } : {}),
       ...(ti.seconds != null ? { seconds: ti.seconds } : {})

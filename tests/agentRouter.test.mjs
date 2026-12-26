@@ -297,3 +297,16 @@ test('done requires actual results for requested operations and permits plain ex
   assert.equal((await run(info,[{done:true,reply:'这是一套文化导览系统。'}])).ok,true)
   assert.equal((await run(info,[{done:true,reply:'已完成分享。'}])).ok,false)
 })
+
+test('remaining guide edits start at the active shot, explicit whole edits omit the cursor', () => {
+  const state = {guide:{active:true,topic:'wrist',shotIndex:2,shotCount:4}}
+  for (const text of ['剩下的改成英文','改成英文，压缩到30秒。']) {
+    const {tool,args}=classifySystem1(text,state).calls[0]
+    assert.equal(tool,'guide.revise')
+    assert.equal(args.scope,'tail')
+    assert.equal(args.fromShotIndex,2)
+  }
+  const whole=classifySystem1('整课改成英文',state).calls[0].args
+  assert.equal(whole.scope,'whole')
+  assert.equal(whole.fromShotIndex,undefined)
+})

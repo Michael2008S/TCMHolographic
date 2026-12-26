@@ -83,6 +83,16 @@ try {
     await p.click('#agentUndoBtn')
     await p.waitForFunction(() => document.querySelector('#agentStatusLine')?.textContent?.includes('已撤销'))
 
+    await submitIntent(p, '制作60秒繁体中文右腕后两线导览')
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('第 1/4'))
+    for (const step of [2,3]) {
+      await submitIntent(p, '下一镜')
+      await p.waitForFunction(n => document.querySelector('#agentLiveCaption').textContent.includes('第 ' + n + '/4'),step)
+    }
+    await submitIntent(p, '剩下的改成英文')
+    await p.waitForFunction(() => document.querySelector('#agentLiveCaption').textContent.includes('第 1/2'))
+    assert.match(await p.innerText('#agentStatusLine'), /en.*30s/)
+
     await p.click('#agentExitMode')
     assert.equal(await p.evaluate(() => document.body.classList.contains('agentFirst')), false)
     assert.deepEqual(desktopErrors, [])

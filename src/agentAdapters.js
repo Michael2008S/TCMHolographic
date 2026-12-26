@@ -606,7 +606,8 @@ export function createAgentAdapters(env) {
           throw agentError(ERROR_CODES.VALIDATION_FAILED, intent.issue)
         }
       }
-      const from = args.scope === 'whole' ? 0 : (args.fromShotIndex ?? 0)
+      const cursor = showcase?.active && showcase.tour === draft ? showcase.snapshot() : null
+      const from = args.scope === 'whole' ? 0 : (args.fromShotIndex ?? cursor?.index ?? 0)
       const preview = await reviseGuide(draft, edit, from)
       ctx.signal?.throwIfAborted()
       const next = await confirmRevision(preview)
