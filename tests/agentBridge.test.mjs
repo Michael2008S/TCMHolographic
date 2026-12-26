@@ -177,3 +177,15 @@ test('bridge hard-blocks remote L2 approval methods and enforces single-controll
     await srv.close()
   }
 })
+
+test('browser sources contain no private endpoint or server-injected attributes', async () => {
+  const { readdir, readFile } = await import('node:fs/promises')
+  const src = new URL('../src/', import.meta.url)
+  for (const file of await readdir(src, { recursive: true })) {
+    if (!/\.(?:m?js|css|html)$/.test(file)) continue
+    const source = await readFile(new URL(file, src), 'utf8')
+    for (const forbidden of ['api.deepseek.com', '/agent-bridge', 'data-agent-bridge=', 'data-models=']) {
+      assert.equal(source.includes(forbidden), false, file + ' ' + forbidden)
+    }
+  }
+})

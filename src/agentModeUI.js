@@ -121,6 +121,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const noWebglBanner = el('div', { id: 'agentNoWebglBanner', hidden: '' }, c0.noWebglBanner)
   const liveCaption = el('div', { id: 'agentLiveCaption', hidden: '' })
   const statusLine = el('div', { id: 'agentStatusLine', role: 'status', 'aria-live': 'polite' }, c0.defaultStatus)
+  let guideChoices = null
   const quickChips = el('div', { id: 'agentQuickChips' })
 
   const form = el('form', { id: 'agentIntentForm' })
@@ -146,7 +147,12 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const s2ConsentInput = el('input', { id: 'agentS2Consent', type: 'checkbox' })
   const s2ConsentText = el('span', {}, c0.consentLabel)
   s2ConsentLabel.append(s2ConsentInput, s2ConsentText)
+  const disclosure = el('small', { id: 'agentConsentDetail', hidden: '' }, c0.consentDetail)
+  s2ConsentInput.setAttribute('aria-describedby', disclosure.id)
+  const revokePlanner = () => { s2ConsentInput.checked = false; router.cancel() }
+  s2ConsentInput.onchange = () => { if (!s2ConsentInput.checked) router.cancel() }
   const s2ProviderSelect = el('select', { id: 'agentS2Provider', 'aria-label': c0.providerAria, hidden: '' })
+  s2ProviderSelect.onchange = revokePlanner
   const byokBtn = el('button', {
     id: 'agentByokBtn',
     type: 'button',
@@ -166,7 +172,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
   dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, neuralVoiceBtn, speakBtn, takeoverBtn)
 
-  dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
+  dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions, disclosure)
   bottomStack.append(drawer, dock)
   root.append(brandBar, tracePill, bottomStack)
   document.body.appendChild(root)
@@ -572,28 +578,32 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   function renderShareDrawer(data) {
-    if (!data?.url) return
+    if (!data?.code) return
     const c = curCopy()
     drawerTitle.textContent = c.shareHeading
     drawerBody.replaceChildren()
     const card = el('article', { className: 'agentEvidenceItem agentShareCard' })
-    const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
-    try {
-      drawQr(canvas, data.url, 200)
-      card.append(canvas)
-    } catch {
-      card.append(el('small', {}, data.url))
+    if (data.url) {
+      const canvas = el('canvas', { className: 'agentShareQr', 'aria-label': c.shareHeading })
+      try {
+        drawQr(canvas, data.url, 200)
+        card.append(canvas)
+      } catch {
+        card.append(el('small', {}, data.url))
+      }
+      card.append(el('small', {}, c.shareCodeLabel))
+      card.append(el('small', { className: 'agentShareUrl' }, data.url))
+    } else {
+      card.append(el('small', {}, c.shareLocalOnly), el('small', { className: 'agentShareUrl' }, data.code))
     }
-    card.append(el('small', {}, c.shareCodeLabel))
-    card.append(el('small', { className: 'agentShareUrl' }, data.url))
     if (data.offlineHint) card.append(el('small', {}, data.offlineHint))
 
     const actions = el('div', { className: 'agentAuditActions' })
-    const copyBtn = el('button', { id: 'agentCopyShareUrl', type: 'button' }, c.shareCopyLink)
+    const copyBtn = el('button', { id: data.url ? 'agentCopyShareUrl' : 'agentCopyShareCode', type: 'button' }, data.url ? c.shareCopyLink : c.shareCopyCode)
     copyBtn.onclick = async () => {
       const copy = curCopy()
       try {
-        await navigator.clipboard.writeText(data.url)
+        await navigator.clipboard.writeText(data.url || data.code)
         copyBtn.textContent = copy.shareCopied
         setStatus(copy.shareCopied, 'info')
       } catch {
@@ -605,7 +615,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       const copy = curCopy()
       dlOffline.disabled = true
       try {
-        const res = await bus.executeTool('delivery.export_offline_reader', { lang: activeLanguage() }, { source: 'agent_ui' })
+        const res = await bus.executeTool('delivery.export_offline_reader', { lang: data.lang || activeLanguage() }, { source: 'agent_ui' })
         if (res.ok && res.data?.html) {
           triggerDownload(`guanluo-reader-${res.data.lang}-${Date.now()}.html`, res.data.html, 'text/html;charset=utf-8')
           setStatus(copy.shareOfflineDownloaded, 'info')
@@ -666,9 +676,14 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   function maybeShowEvidenceFromResults(results) {
     const c = curCopy()
+    if (results?.some(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))) {
+      stopSpeaking(true)
+      drawer.hidden = true
+      drawerBody.replaceChildren()
+    }
     for (const res of results || []) {
       if (!res?.ok) continue
-      if (res.tool === 'delivery.prepare_share' && res.data?.url) {
+      if (res.tool === 'delivery.prepare_share' && res.data?.code) {
         renderShareDrawer(res.data)
         return
       }
@@ -746,6 +761,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
   }
 
+  let lastUsage
   function renderTrace() {
     const c = curCopy()
     const events = bus.getRecentTrace(12)
@@ -756,6 +772,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       document.createTextNode(latest ? ` ${latest.tool} · ${latest.ms} ms` : ` ${c.traceReady}`)
     )
     traceList.replaceChildren()
+    if (lastUsage) traceList.append(el('div', {}, c.requestsLabel + ' · ' + lastUsage.planner + ' / ' + lastUsage.guide))
     for (const evt of [...events].reverse()) {
       const m = localizeTraceBadge(evt, c.lang, classifyTraceEvent)
       const row = el('div', { className: 'agentTraceRow' })
@@ -779,6 +796,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
     const providers = receiver ? [] : availableLiveProviders()
     const hasLivePlanner = providers.length > 0
+    disclosure.hidden = !hasLivePlanner
+    disclosure.textContent = c.consentDetail
     s2ConsentLabel.hidden = !hasLivePlanner
     s2ProviderSelect.hidden = !hasLivePlanner
     if (!hasLivePlanner) {
@@ -789,6 +808,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       const nextKey = providers.join(',')
       if (existing !== nextKey) {
         const prev = s2ProviderSelect.value
+        if (prev && !providers.includes(prev)) s2ConsentInput.checked = false
         s2ProviderSelect.replaceChildren()
         for (const id of providers) {
           s2ProviderSelect.append(new Option(c.providerLabels[id] || id, id))
@@ -799,6 +819,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         else s2ProviderSelect.value = providers[0]
       }
     }
+    takeoverBtn.hidden = state.guide.outcome === 'text_only'
     quizBtn.hidden = !(state.guide.active && state.guide.quiz && state.guide.outcome !== 'text_only')
     undoBtn.disabled = state.undoDepth <= 0
     redoBtn.disabled = state.redoDepth <= 0
@@ -813,17 +834,25 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       takeoverBtn.textContent = c.pauseTakeover
     }
 
-    const chips = c.quickChips(state)
+    const chips = guideChoices?.length ? guideChoices : c.quickChips(state).map(label => ({ label, prompt: label }))
     quickChips.replaceChildren()
-    for (const label of chips) {
+    for (const { label, prompt } of chips) {
       const b = el('button', { type: 'button', 'data-agent-chip': label }, label)
-      b.onclick = () => runIntent(label)
+      b.onclick = () => runIntent(prompt)
       quickChips.append(b)
     }
     renderTrace()
   }
 
+  let intentVersion = 0
+  function interruptIntent() {
+    intentVersion++
+    sendBtn.disabled = false
+    router.cancel()
+  }
+
   function setMode(agentFirst, notify = true) {
+    if (!agentFirst) interruptIntent()
     const changed = document.body.classList.contains('agentFirst') !== agentFirst
     document.body.classList.toggle('agentFirst', agentFirst)
     toggleBtn.setAttribute('aria-pressed', String(agentFirst))
@@ -835,7 +864,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       } catch { /* ignore storage errors */ }
       if (changed) bus.markExternalChange('ui_mode')
     }
-    if (!agentFirst) stopSpeaking(true)
+    if (!agentFirst) { guideChoices = null; stopSpeaking(true) }
     renderState()
   }
 
@@ -843,7 +872,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const c = curCopy()
     const trimmed = String(text || '').trim()
     if (!trimmed) return
+    const version = ++intentVersion
     sendBtn.disabled = true
+    guideChoices = null
     setStatus(c.running(trimmed), 'info')
     try {
       const out = await router.handle(trimmed, {
@@ -851,6 +882,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         provider: s2ProviderSelect?.value || null,
         source: 'agent_ui'
       })
+      if (version !== intentVersion) return
+      lastUsage = out.requests
       if (out.ok) {
         if (out.action === 'export_audit') {
           showAuditExport()
@@ -861,16 +894,17 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       } else if (out.code === 'SAFETY_BLOCKED') {
         setStatus(`${c.blockedPrefix}${out.message}`, 'blocked')
       } else if (out.code === 'CLARIFICATION_NEEDED') {
-        setStatus(c.clarifyNoReferent, 'info')
+        guideChoices = out.choices || null
+        setStatus(guideChoices ? out.message : c.clarifyNoReferent, 'info')
       } else if (out.code === 'APPROVAL_REQUIRED' || out.code === 'CONFLICT_UNSUPPORTED_REORDER') {
         setStatus(`${c.approvalPrefix}${out.message}`, 'approval')
       } else {
         setStatus(`${out.code ? out.code + '：' : ''}${out.message}`, 'error')
       }
     } catch (err) {
-      setStatus(err?.message || c.errorFallback, 'error')
+      if (version === intentVersion) setStatus(err?.message || c.errorFallback, 'error')
     } finally {
-      sendBtn.disabled = false
+      if (version === intentVersion) sendBtn.disabled = false
       renderState()
     }
   }
@@ -911,7 +945,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   takeoverBtn.onclick = async () => {
     stopSpeaking(true)
     const c = curCopy()
-    router.cancel()
+    interruptIntent()
     const state = bus.getWorldState({ includeVisibleParts: false })
     if (state.guide.active) {
       const action = state.guide.playing ? 'pause' : 'play'
@@ -924,7 +958,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   bus.subscribe(evt => {
-    if (evt?.type === 'approval_completed' && evt.result?.ok && evt.tool === 'delivery.prepare_share' && evt.result.data?.url) {
+    if (evt?.type === 'approval_completed' && evt.result?.ok && evt.tool === 'delivery.prepare_share' && evt.result.data?.code) {
       setStatus(evt.result.traceEvent?.summary || curCopy().done, 'info')
       renderShareDrawer(evt.result.data)
     }

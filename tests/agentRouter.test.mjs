@@ -72,6 +72,58 @@ test('router blocks urgent, clinical, traditional, English, and PII inputs with 
   assert.equal(plannerCalls, 0)
 })
 
+test('the agent confirms duration changes locally before preparing any guide', async () => {
+  const {bus,executed}=makeTestBus()
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected planning')})
+  for (const [input,seconds,topic,audience] of [
+    ['制作121秒右腕后两线导览',120,'wrist','visitor'],
+    ['制作180秒儿童呼吸导览',120,'breath','child'],
+    ['制作60秒两个大指导览',30,'digits','visitor'],
+    ['制作30秒当前画面导览',8,'frame','visitor']
+  ]) {
+    const out=await router.handle(input,{consent:true})
+    assert.equal(out.reason,'guide_duration',input)
+    assert.equal(out.modelCalls,0)
+    const args=classifySystem1(out.choices[0].prompt).calls[0].args
+    assert.deepEqual([args.seconds,args.topic,args.audience],[seconds,topic,audience])
+  }
+  for (const text of ['改成英文压缩到180秒','制作121秒腕后导览']) {
+    const result=await router.handle(text,{consent:true})
+    assert.equal(result.code,'CLARIFICATION_NEEDED')
+    assert.equal(result.modelCalls,0)
+  }
+  assert.equal(executed.length,0)
+})
+
+test('topic and side choices preserve language, audience and explicit duration without implicit side or consent', async () => {
+  const {bus,executed}=makeTestBus({side:'L'})
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected planner')})
+  const pick=async prompt=>router.handle(prompt,{consent:true})
+  const topic=await pick('给外国游客制作一份英文中医文化导览。')
+  assert.equal(topic.reason,'guide_topic')
+  const side=await pick(topic.choices.find(c=>c.label==='腕后两线').prompt)
+  assert.equal(side.reason,'guide_side')
+  const both=await pick('请给左右手做个45秒繁体儿童腕后两线导览')
+  assert.equal(both.reason,'guide_side')
+  assert.match(both.message,/一侧/)
+  assert.equal(executed.length,0)
+  await pick(side.choices[1].prompt)
+  await pick(both.choices[0].prompt)
+  assert.deepEqual(executed.map(([,a])=>[a.lang,a.side,a.audience,a.seconds]),[['en','R','visitor',60],['zh-Hant','L','child',45]])
+  assert.equal(classifySystem1('请检查当前导览是否已核验就绪，如果可以，帮我发起二维码分享准备流程，注意遵守人工确认规则。').routed,'defer_to_planner')
+})
+
+test('oral wrist focus stays local, targets the visible side and preserves generic zoom', async () => {
+  const {bus,executed}=makeTestBus({guideActive:true,side:'R'})
+  const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected model')})
+  for (const input of ['等一下，我没看清楚手腕这里。','放大一下手腕','Zoom in on the wrist']) {
+    const res=await router.handle(input,{consent:true})
+    assert.equal(res.modelCalls,0)
+    assert.deepEqual(executed.at(-1),['viewport.focus_target',{kind:'topic',id:'wrist',side:'R'}])
+  }
+  assert.equal(classifySystem1('zoom in').calls[0].tool,'viewport.set_camera')
+})
+
 test('System 1 routes camera, zoom, layers, undo, playback, evidence, C5 middle, HK guide, language, and L2 gates', async () => {
   assert.equal(classifySystem1('看背面').calls[0].tool, 'viewport.set_camera')
   assert.equal(classifySystem1('看背面').calls[0].args.preset, 'rear')
@@ -223,4 +275,90 @@ test('System 2 enforces multi-step kernel execution, maxSteps, budgetMs, maxRetr
     assert.equal(res.ok, false)
     assert.equal(res.code, 'CANCELLED')
   }
+})
+
+test('nested guide steps use only the explicitly authorized session, never tool arguments', async () => {
+  const seen = []
+  const bus = createAgentBus({tools: {
+    'guide.plan': async (args, ctx) => {
+      seen.push(ctx.session?.provider ?? null)
+      return {summary:'guide'}
+    }
+  }})
+  const args = {mode:'model',topic:'wrist',side:'R',prompt:'右腕后两线'}
+  const planner = Object.assign(async ({step}) => step
+    ? {done:true,reply:'ok'}
+    : {tool:'guide.plan',arguments:args}, {
+    openSession: (provider, signal) => Object.freeze({provider, signal})
+  })
+  const router = createAgentRouter({bus,planner})
+  await router.handle('请帮我组合完成一个复杂对比演示任务',{provider:'ollama',consent:true})
+  await bus.executeTool('guide.plan',args,{source:'agent_router:s2'})
+  assert.deepEqual(seen,['ollama',null])
+})
+
+test('summary counts transport attempts inside guide planning and outer requests separately', async () => {
+  const planner = Object.assign(async ({step,session}) => {
+    session.count('planner')
+    return step ? {done:true,reply:'ok'} : {tool:'guide.plan',arguments:{prompt:'右腕后两线',mode:'model'}}
+  }, {openSession:(provider,signal,count)=>({provider,signal,count})})
+  const bus = createAgentBus({tools:{'guide.plan': async (_, {session}) => {
+    session.count('guide')
+    session.count('guide')
+    return {summary:'guide'}
+  }}})
+  const out = await createAgentRouter({bus,planner}).handle('请帮我组合完成一个复杂对比演示任务',{provider:'ollama',consent:true})
+  assert.equal(out.modelCalls,4)
+  assert.deepEqual(out.requests,{planner:2,guide:2})
+})
+
+test('cancel, deadline and a newer local intent suppress stale planner actions and done', async () => {
+  const input = '请帮我组合完成一个复杂对比演示任务'
+  for (const mode of ['cancel', 'deadline', 'replace', 'lateDone', 'hang']) {
+    const { bus, executed } = makeTestBus()
+    let time = 0
+    const router = createAgentRouter({
+      bus, now: () => time, budgetMs: 30,
+      planner: async () => {
+        if (mode === 'hang') return new Promise(() => {})
+        if (mode === 'replace') await router.handle('看背面')
+        else if (mode === 'cancel') router.cancel()
+        else time = 31
+        if (mode === 'lateDone') return { done: true, reply: 'completed' }
+        return { tool: 'viewport.set_layers', arguments: { bones: false } }
+      }
+    })
+    const result = await router.handle(input, { consent: true })
+    assert.equal(result.code, ['replace','cancel'].includes(mode) ? 'CANCELLED' : 'BUDGET_EXCEEDED', mode)
+    assert.equal(executed.some(([tool]) => tool === 'viewport.set_layers'), false, mode)
+    assert.equal(result.modelCalls, 1)
+  }
+})
+
+test('done requires actual results for requested operations and permits plain explanation', async () => {
+  const input = '准备展馆演示：先隐藏骨骼图层，再检索肺经古籍与知识图谱关系，最后用一句中文总结并提示待复核。'
+  const {bus} = makeTestBus()
+  const done = {done:true, reply:'已隐藏骨骼，完成检索。'}
+  const run = (input, steps) => createAgentRouter({bus, planner:async ({step}) => steps[step] || done}).handle(input, {consent:true})
+  const zero = await run(input, [])
+  assert.equal(zero.code, 'INCOMPLETE_TASK')
+  assert.equal(zero.missing.length, 3)
+  const partial = await run(input, [{tool:'viewport.set_layers',arguments:{bones:false}}, {tool:'knowledge.search_classics',arguments:{query:'不存在'}}])
+  assert.deepEqual(partial.missing, ['检索古籍','查询图谱关系'])
+  const info = '请简要说明这套系统的用途'
+  assert.equal((await run(info,[{done:true,reply:'这是一套文化导览系统。'}])).ok,true)
+  assert.equal((await run(info,[{done:true,reply:'已完成分享。'}])).ok,false)
+})
+
+test('remaining guide edits start at the active shot, explicit whole edits omit the cursor', () => {
+  const state = {guide:{active:true,topic:'wrist',shotIndex:2,shotCount:4}}
+  for (const text of ['剩下的改成英文','改成英文，压缩到30秒。']) {
+    const {tool,args}=classifySystem1(text,state).calls[0]
+    assert.equal(tool,'guide.revise')
+    assert.equal(args.scope,'tail')
+    assert.equal(args.fromShotIndex,2)
+  }
+  const whole=classifySystem1('整课改成英文',state).calls[0].args
+  assert.equal(whole.scope,'whole')
+  assert.equal(whole.fromShotIndex,undefined)
 })

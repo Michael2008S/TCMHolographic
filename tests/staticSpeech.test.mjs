@@ -137,3 +137,54 @@ test('staticAudioManifest entries exist on disk with valid SHA-256 hashes and co
     }
   }
 })
+
+test('both wrist sides and the frozen English guide resolve every public sentence', async () => {
+  const {runGuide} = await import('../src/guideRunner.js')
+  const {importGuide} = await import('../src/guideDelivery.js')
+  const missing = []
+  function check(draft) {
+    assert.ok(draft.rows.length)
+    for (const row of draft.rows) for (const [, cue] of row.cues) {
+      for (const line of splitSpeech(cue)) {
+        if (!lookupStaticClip(draft.task.lang, line)) missing.push([draft.task.lang,draft.task.side,line])
+      }
+    }
+  }
+  for (const lang of ['zh-CN','zh-Hant','en']) for (const side of ['L','R']) {
+    for (const audience of ['visitor','child']) check(await runGuide({ topic:'wrist', lang, seconds:60, audience, side, explicit:true }))
+  }
+  check(importGuide((await readFile('tests/fixtures/guide-v1/flash-guide.url','utf8')).trim()))
+  assert.deepEqual(missing, [])
+})
+
+test('a failed public MP3 falls back only for that sentence and the next clip still plays', async t => {
+  const {initVoice} = await import('../src/voice.js')
+  const {runGuide} = await import('../src/guideRunner.js')
+  const draft = await runGuide({topic:'wrist',side:'L',lang:'zh-CN',audience:'visitor',seconds:60,explicit:true})
+  const lines = draft.rows.flatMap(row=>row.cues.flatMap(([,cue])=>splitSpeech(cue))).slice(0,2)
+  const element = {dataset:{},value:'1',add(){},replaceChildren(){},setAttribute(){}}
+  const events=[], calls=[]
+  const context = class {
+    async decodeAudioData(){return {}}
+    createBufferSource(){
+      return {playbackRate:{},connect(){},disconnect(){},start(){queueMicrotask(()=>this.onended?.())}}
+    }
+  }
+  const globals = {
+    document:{documentElement:{lang:'zh-CN'},body:element,getElementById:()=>element,addEventListener(){}},
+    window:{__GUANLUO_FORCE_STATIC_SPEECH__:true,AudioContext:context},
+    location:{protocol:'https:'}, Option:class {},
+    fetch:async url=>{calls.push(url);return new Response('test',{status:calls.length===1?404:200})}
+  }
+  for (const [key,value] of Object.entries(globals)) {
+    const previous=Object.getOwnPropertyDescriptor(globalThis,key)
+    t.after(()=>previous?Object.defineProperty(globalThis,key,previous):delete globalThis[key])
+    Object.defineProperty(globalThis,key,{configurable:true,value})
+  }
+  const schedule=globalThis.setTimeout
+  t.mock.method(globalThis,'setTimeout', callback=>schedule(callback,0))
+  const voice=initVoice({})
+  await new Promise(done=>voice.speak(lines.join('\n'),{done,publicText:true,onEvent:e=>events.push(e)}))
+  assert.deepEqual(calls,lines.map(line=>lookupStaticClip('zh-CN',line)))
+  assert.deepEqual(events.map(e=>[e.type,e.index]),[['no_voice',0],['caption_fallback',0],['start',1],['end',1]])
+})

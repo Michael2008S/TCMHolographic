@@ -7,7 +7,8 @@ import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
-import { guideRequest, parseTask } from './guideTask.js'
+import { agentCopy } from './agentLocale.js'
+import { guideRequest, parseTask, preflightTask, chooseTheme, themes } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
 
 const LAYER_TARGETS = [
@@ -88,6 +89,16 @@ function sanitizeCalls(calls) {
   })
 }
 
+// Offer a fresh, explicit local command. Never submit an adjusted duration
+// or fill in a choice until the user selects it.
+function guideChoice(task, label) {
+  const lang = {en:'英文','zh-Hant':'繁体中文','zh-CN':'简体中文'}[task.lang]
+  const side = task.topic !== 'wrist' ? '' : task.dualSide ? '左右手' : task.side === 'L' ? '左手' : task.side === 'R' ? '右手' : ''
+  const audience = task.audience === 'child' ? '儿童' : '游客'
+  const prompt = `制作${task.seconds}秒${lang}${audience}${side}${themes[task.topic]}导览`
+  return { label, prompt }
+}
+
 export function classifySystem1(input, state = {}) {
   if (typeof input !== 'string') {
     return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: 'private', message: notices.private }
@@ -104,6 +115,10 @@ export function classifySystem1(input, state = {}) {
   const enClean = rawLower.replace(/[.!?,;:]+$/g, '').replace(/\s+/g, ' ').trim()
   const lang = state?.lang || 'zh-CN'
   const guideActive = Boolean(state?.guide?.active)
+  const editScope = whole => whole ? { scope: 'whole' } : {
+    scope: 'tail',
+    ...(guideActive && Number.isInteger(state.guide.shotIndex) ? { fromShotIndex: state.guide.shotIndex } : {})
+  }
 
   // 1. Undo / Redo
   if (/^(?:撤销|撤回|复原上一版|恢复上一版|还原上一版|退回一步)$/.test(q) || /^(?:undo|undo\s+last(?:\s+step)?)$/i.test(enClean)) {
@@ -132,6 +147,13 @@ export function classifySystem1(input, state = {}) {
 
   // 3. Tour intent reuse: source, share, edit, confirm_edit, side
   const ti = tourIntent(raw)
+  if (ti?.op === 'focus' && !/^zoom\s+in$/i.test(enClean)) {
+    if (guideActive && state.guide.topic !== 'wrist') {
+      return { routed:'clarify', reason:'guide_focus', message:'当前导览没有腕后镜头，请先选择腕侧。', choices:
+        ['L','R'].map(side => guideChoice(chooseTheme({side,lang},'wrist'),agentCopy(lang).guideLabels[side])) }
+    }
+    return { routed:'system1', calls:[{tool:'viewport.focus_target', args:{kind:'topic',id:'wrist',side:defaultSide(state)}}] }
+  }
   if (ti?.op === 'source' || /^(?:查看本镜出处|查看出处|本镜出处|看本镜依据|查看依据|看依据|看原文|查出处)$/.test(q) || /^(?:show\s+evidence|show\s+citation|where\s+is\s+this\s+from)$/i.test(enClean)) {
     if (guideActive) {
       return { routed: 'system1', calls: [{ tool: 'evidence.get_active_cue', args: {} }] }
@@ -143,14 +165,16 @@ export function classifySystem1(input, state = {}) {
     return { routed: 'system1', calls: [{ tool: 'delivery.prepare_share', args: { target: 'qr' } }] }
   }
 
+  if (ti?.issue && !ti.op) {
+    return { routed:'clarify', reason:'guide_edit', message:ti.issue, choices:[] }
+  }
   if (ti?.op === 'confirm_edit') {
-    const scope = ti.edit?.whole ? 'whole' : 'tail'
-    return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { scope, prompt: raw } }] }
+    return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { ...editScope(ti.edit?.whole), prompt: raw } }] }
   }
 
   if (ti?.op === 'edit') {
     const args = {
-      scope: ti.whole ? 'whole' : 'tail',
+      ...editScope(ti.whole),
       prompt: raw,
       ...(ti.lang ? { lang: ti.lang } : {}),
       ...(ti.seconds != null ? { seconds: ti.seconds } : {})
@@ -159,10 +183,11 @@ export function classifySystem1(input, state = {}) {
   }
 
   if (ti?.op === 'side') {
-    const calls = guideActive
-      ? [{ tool: 'guide.revise', args: { scope: 'whole', side: ti.side } }]
+    const changeGuideSide = guideActive && state.guide.topic === 'wrist'
+    const calls = changeGuideSide
+      ? [{ tool: 'guide.revise', args: { scope: 'whole', side: ti.side, prompt: raw } }]
       : [{ tool: 'viewport.focus_target', args: { kind: 'topic', id: 'wrist', side: ti.side } }]
-    if (ti.view) calls.push({ tool: 'viewport.set_camera', args: { preset: ti.view } })
+    if (ti.view && !changeGuideSide) calls.push({ tool: 'viewport.set_camera', args: { preset: ti.view } })
     return { routed: 'system1', calls: sanitizeCalls(calls) }
   }
 
@@ -240,18 +265,35 @@ export function classifySystem1(input, state = {}) {
   const isGuidePrompt = guideRequest(raw) || /(?:导览|导赏|\btour\b|\bguide\b)/i.test(simple)
   if (isGuidePrompt) {
     const parsed = parseTask(raw, { lang })
+    if (parsed.issue) return { routed:'clarify', reason:'guide_duration', message:parsed.issue, choices:[] }
     const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
+    const copy = agentCopy(lang)
+    // A request to inspect an existing tour (e.g. approval/readiness) is not creation.
+    if (!topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
+      const choices = Object.keys(themes).map(key => guideChoice(chooseTheme(parsed,key),copy.guideLabels[key]))
+      return { routed:'clarify', reason:'guide_topic', message:copy.chooseGuideTopic, choices }
+    }
     if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
+      const task = { ...parsed, topic }
+      const check = preflightTask(task)
+      if (check?.choose === 'side') {
+        const choices = ['L','R'].map(side => guideChoice({ ...task, side, dualSide:false }, copy.guideLabels[side]))
+        return { routed:'clarify', reason:'guide_side', message:task.dualSide ? copy.chooseOneWrist : copy.chooseWrist, choices }
+      }
+      if (check?.issue && !check.missingScene) {
+        const choices = check.suggest ? [guideChoice({ ...task, seconds:check.suggest }, check.suggest + ' s')] : []
+        return { routed:'clarify', reason:'guide_duration', message:check.issue, choices }
+      }
       const args = {
         prompt: raw.slice(0, 160),
         topic,
         lang: parsed?.lang || lang,
-        seconds: Math.max(4, Math.min(120, parsed?.seconds || 60)),
+        ...(topic !== 'middle' ? { seconds: parsed.seconds } : {}),
         audience: parsed?.audience || 'visitor',
         mode: 'local'
       }
       if (topic === 'wrist') {
-        args.side = parsed?.side || defaultSide(state)
+        args.side = task.side
       }
       return { routed: 'system1', calls: sanitizeCalls([{ tool: 'guide.plan', args }]) }
     }
@@ -282,6 +324,31 @@ export function classifySystem1(input, state = {}) {
   }
 }
 
+// A planner's final sentence cannot substitute for a tool result or a human approval.
+function incompleteSteps(input, reply, results, state) {
+  const request = simplifiedCommand(input)
+  const claim = simplifiedCommand(String(reply || ''))
+  const explanation = /^(请)?(解释|说明|如何|怎么|怎样|为什么|教我如何|告诉我如何|what |how |why |explain )/i.test(request) && !/然后|再帮我|并执行|and then/i.test(request)
+  const operations = (explanation ? '' : request) + '\n' + (/已|完成|成功|done|completed|have |hidden|generated/i.test(claim) ? claim : '')
+  const successes = results.filter(r => r.ok)
+  const has = (tool, valid = () => true) => successes.some(r => r.tool === tool && valid(r.data))
+  const missing = []
+  if (/隐藏|关闭|hide|turn off/i.test(operations) && /骨骼|骨架|bones?|skeleton/i.test(operations)
+    && (!has('viewport.set_layers', d => d?.bones === false) || state.viewport?.layers?.bones !== false)) missing.push('隐藏骨骼')
+  if (/检索|查找|查询|查阅|搜索|search|look up|query/i.test(operations)) {
+    if (/古籍|原典|原文|classics?|sources?/i.test(operations) && !has('knowledge.search_classics', d => d?.items?.length)) missing.push('检索古籍')
+    if (/图谱|知识关系|graph/i.test(operations) && !has('knowledge.query_graph', d => d?.edges?.length)) missing.push('查询图谱关系')
+  }
+  if (/(生成|制作|创建|编排|generate|make|create).{0,20}(导览|guide|tour)/i.test(operations)
+    && !has('guide.plan', d => d?.shareable && d?.shots?.length)) missing.push('生成可用导览')
+  if (/分享|二维码|发送|share|send|qr code/i.test(operations) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
+  if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
+  if (results.at(-1)?.ok === false || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
+    if (!missing.length) missing.push('执行请求的操作')
+  }
+  return missing
+}
+
 export function createAgentRouter({
   bus,
   planner = null,
@@ -303,6 +370,7 @@ export function createAgentRouter({
   }
 
   async function handle(input, { consent = false, provider = null, signal, source = 'agent_router' } = {}) {
+    cancel()
     const state = bus.getWorldState({ includeVisibleParts: false })
     const rawRoute = classifySystem1(input, state)
 
@@ -316,6 +384,10 @@ export function createAgentRouter({
         results: [],
         modelCalls: 0
       }
+    }
+
+    if (rawRoute.routed === 'clarify' && rawRoute.choices) {
+      return { ...rawRoute, ok: false, tier: 'system1', code: 'CLARIFICATION_NEEDED', results: [], modelCalls: 0 }
     }
 
     // Multi-turn coreference & explicit audit export take priority after safety guard.
@@ -353,6 +425,11 @@ export function createAgentRouter({
         results: [],
         modelCalls: 0
       }
+    }
+
+    if (route.routed === 'system1' && !route.calls.length) {
+      return { ok:false, tier:'system1', code:ERROR_CODES.VALIDATION_FAILED,
+        message:'没有符合当前约束的操作，请检查指令。', results:[], modelCalls:0 }
     }
 
     if (route.routed === 'system1') {
@@ -411,43 +488,60 @@ export function createAgentRouter({
     }
 
     // Bounded System 2 loop
-    cancel()
     const controller = new AbortController()
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
+    const requests = { planner: 0, guide: 0 }
+    const session = planner.openSession?.(provider, linkedSignal, kind => requests[kind]++)
+    const usage = () => ({ modelCalls: requests.planner + requests.guide, requests: { ...requests } })
     const started = now()
     const results = []
-    let modelCalls = 0
-    let retries = 0
 
+    let retries = 0
+    let expired = false
+    function expire() {
+      expired = true
+      controller.abort()
+    }
+    const timer = setTimeout(expire, budgetMs)
+    function interrupted() {
+      if (!linkedSignal.aborted && now() - started >= budgetMs) expire()
+      return linkedSignal.aborted
+    }
+    function stopped() {
+      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), results, ...usage(),
+        code: expired ? 'BUDGET_EXCEEDED' : 'CANCELLED',
+        message: expired ? '规划已达时间预算上限，已安全停在当前状态。' : '已暂停并取消多步规划。' }
+    }
+    // Some model clients ignore AbortSignal. Stop waiting even then.
+    let onAbort
+    const aborted = new Promise(resolve => {
+      onAbort = () => resolve(null)
+      linkedSignal.addEventListener('abort', onAbort, { once: true })
+    })
+    const wait = work => Promise.race([work, aborted])
     try {
       for (let step = 0; step < maxSteps; step++) {
-        if (linkedSignal.aborted) {
-          return { ok: false, tier: 'system2', code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
-        }
-        if (now() - started >= budgetMs) {
-          return { ok: false, tier: 'system2', code: 'BUDGET_EXCEEDED', message: '规划已达时间预算上限，已安全停在当前状态。', results, modelCalls }
-        }
+        if (interrupted()) return stopped()
 
         const stepState = bus.getWorldState({ includeVisibleParts: false })
-        modelCalls++
+        if (!session) requests.planner++
         let proposal
         try {
-          proposal = await planner({
+          proposal = await wait(planner({
             input: route.input,
             step,
             maxSteps,
             state: stepState,
             history: results,
-            provider
-          }, linkedSignal)
+            session, provider
+          }, linkedSignal))
+          if (interrupted()) return stopped()
         } catch (err) {
-          if (linkedSignal.aborted) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'CANCELLED', message: '已暂停并取消多步规划。', results, modelCalls }
-          }
+          if (interrupted()) return stopped()
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'PLANNER_ERROR', message: err?.message || '规划模型异常，已停止。', results, ...usage() }
           }
           continue
         }
@@ -460,25 +554,36 @@ export function createAgentRouter({
             code: ERROR_CODES.SAFETY_BLOCKED,
             message: notices[proposal.blocked] || notices.safety,
             results,
-            modelCalls
+            ...usage()
           }
         }
 
         if (proposal?.done) {
+          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }))
+          if (missing.length) {
+            const completed = results.filter(r => r.ok).map(r => r.tool)
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'INCOMPLETE_TASK',
+              message: `已执行 ${completed.join('、') || '0 项'}。尚未完成或无法核验的步骤有 ${missing.join('、')}。`,
+              completed, missing, results, ...usage() }
+          }
           memory?.record?.({ input, tier: 'system2', results, ok: true })
-          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, modelCalls }
+          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, ...usage() }
         }
 
         if (proposal?.invalid || !proposal || typeof proposal.tool !== 'string') {
           results.push({ ok: false, invalid: proposal?.invalid || 'format', reason: proposal?.reason || '输出不符合工具 JSON 格式' })
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_RETRIES_EXCEEDED', message: '规划输出格式连续无效，已停止。', results, ...usage() }
           }
           continue
         }
 
-        const res = await bus.executeTool(proposal.tool, proposal.arguments || {}, { source: `${source}:s2` })
+        if (interrupted()) return stopped()
+        const res = await wait(bus.executeTool(proposal.tool, proposal.arguments || {}, {
+          source: `${source}:s2`, session, signal: linkedSignal, interrupted
+        }))
+        if (interrupted()) return stopped()
         results.push(res)
         if (res.ok) {
           memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })
@@ -487,17 +592,19 @@ export function createAgentRouter({
         if (!res.ok) {
           const code = res.error?.code
           if ([ERROR_CODES.SAFETY_BLOCKED, ERROR_CODES.APPROVAL_REQUIRED, ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER].includes(code)) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code, message: res.error.message, approval: res.approval || null, results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code, message: res.error.message, approval: res.approval || null, results, ...usage() }
           }
           retries++
           if (retries > maxRetries) {
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, modelCalls }
+            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: code || ERROR_CODES.EXECUTION_FAILED, message: res.error?.message || '工具执行连续失败，已停止。', results, ...usage() }
           }
         }
       }
 
-      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, modelCalls }
+      return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'MAX_STEPS_EXCEEDED', message: `已达最大步数上限（${maxSteps} 步），已安全停在当前状态。`, results, ...usage() }
     } finally {
+      clearTimeout(timer)
+      linkedSignal.removeEventListener('abort', onAbort)
       if (activeController === controller) activeController = null
     }
   }

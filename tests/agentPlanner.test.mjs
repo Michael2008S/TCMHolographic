@@ -206,7 +206,7 @@ test('agentRouter forwards explicit provider option into System 2 planner', asyn
       return { done: true, reply: 'ok' }
     }
   })
-  const res = await router.handle('请帮我组合完成一个复杂对比演示任务', { consent: true, provider: 'ollama' })
+  const res = await router.handle('请简要说明这套系统的用途', { consent: true, provider: 'ollama' })
   assert.equal(res.ok, true)
   assert.equal(res.provider, 'ollama')
   assert.deepEqual(seenProviders, ['ollama'])

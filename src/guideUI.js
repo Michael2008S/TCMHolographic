@@ -90,7 +90,7 @@ const copies={
    exportVerified:(langName,shots,seconds,hasQuiz)=>'已回读 · '+langName+' · '+shots+' 镜 · '+seconds+' 秒'+(hasQuiz?' · 含互动题':''),
    privacyNote:'仅分享目录镜头、讲稿版本、受众与题目。临时机位、用户提问、答题和私人记录不会传递。',
    qrNote:'扫码在手机打开 · 无需账号或模型密钥',
-   codeNote:'同版编号 · 在另一台设备的“制作导览”粘贴编号。链接过长时可改用离线读本。',
+   codeNote:'公网接收页无法保证完整还原此稿，已停用扫码。请在同版观络粘贴编号，或保存离线读本。',
    codeAria:'分享导览编号',
    qrAria:'手机扫码打开互动导览',
    openBrowser:'在浏览器中打开导览 ↗',
@@ -162,7 +162,7 @@ const copies={
    exportVerified:(langName,shots,seconds,hasQuiz)=>'已回讀 · '+langName+' · '+shots+' 鏡 · '+seconds+' 秒'+(hasQuiz?' · 含互動題':''),
    privacyNote:'僅分享目錄鏡頭、講稿版本、受眾與題目。臨時機位、使用者提問、答題與私人紀錄不會傳遞。',
    qrNote:'掃碼在手機開啟 · 無需帳號或模型金鑰',
-   codeNote:'同版編號 · 在另一台裝置的「製作導覽」貼上編號。連結過長時可改用離線讀本。',
+   codeNote:'公網接收頁無法保證完整還原此稿，已停用掃碼。請在同版觀絡貼上編號，或儲存離線讀本。',
    codeAria:'分享導覽編號',
    qrAria:'手機掃碼開啟互動導覽',
    openBrowser:'在瀏覽器中開啟導覽 ↗',
@@ -234,7 +234,7 @@ const copies={
    exportVerified:(langName,shots,seconds,hasQuiz)=>'Verified round-trip · '+langName+' · '+shots+' '+(shots===1?'shot':'shots')+' · '+seconds+' s'+(hasQuiz?' · Includes quiz':''),
    privacyNote:'Only catalog shots, script version, audience, and quiz are shared. Camera tweaks, questions, answers, and personal notes are excluded.',
    qrNote:'Scan on a phone to open · No account or API key needed',
-   codeNote:'Matching tour code · Paste into Create tour on another device, or use the offline reader if the link is too long.',
+   codeNote:'The public reader may change this tour. QR sharing is disabled. Paste the code in the same version of GuanLuo or save the offline reader.',
    codeAria:'Shareable tour code',
    qrAria:'Scan QR code to open interactive tour',
    openBrowser:'Open tour in browser ↗',
@@ -1018,9 +1018,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        copy(c.copyCode,code,'guideCopyCode')
        const readerBtn=add(box,'button',c.saveReader,()=>downloadText('GuanLuo-'+task.lang+'.html',guideReader(code),'text/html'))
        readerBtn.dataset.guideReader=''
-       if(navigator.share){
+       if(url&&navigator.share){
          const shareBtn=add(box,'button',c.systemShare,async()=>{
-           try{await navigator.share(url?{url}:{text:code})}
+           try{await navigator.share({url})}
            catch(e){status.textContent=e.name==='AbortError'?c.shareCancelled:c.shareUnavailable}
          })
          shareBtn.dataset.guideShare=''

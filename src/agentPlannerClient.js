@@ -1,7 +1,7 @@
 // Browser client connecting System 2 agentRouter to local /agent/step
 // (mode: 'agent_native') or session-scoped pure-static BYOK CORS endpoints.
 import { local } from './models.js'
-import { hasByokConfig, runByokAgentStep } from './agentByokClient.js'
+import { hasByokConfig, loadByokConfig, runByokAgentStep } from './agentByokClient.js'
 
 export function availableLiveProviders() {
   if (typeof document === 'undefined') return []
@@ -20,7 +20,7 @@ export function availableLiveProviders() {
 export function availableLiveProvider(preferred = null) {
   const list = availableLiveProviders()
   if (!list.length) return null
-  if (preferred && list.includes(preferred)) return preferred
+  if (preferred) return list.includes(preferred) ? preferred : null
   if (list.includes('deepseek')) return 'deepseek'
   if (list.includes('ollama')) return 'ollama'
   if (list.includes('byok')) return 'byok'
@@ -83,11 +83,12 @@ function compactHistory(history) {
 }
 
 export function createLivePlanner() {
-  return async function livePlanner({ input, step, state, history, provider }, signal) {
-    const chosen = availableLiveProvider(provider)
+  async function livePlanner({ input, step, state, history, provider, session }, signal) {
+    const chosen = session?.current() ? session.provider : null
     if (!chosen) throw new Error('当前未配置可用的规划模型（本机 DeepSeek / Ollama 或自定义 BYOK）。')
     if (chosen === 'byok') {
       return runByokAgentStep({
+        fetchImpl: session.plannerFetch,
         input,
         step,
         state: compactState(state),
@@ -106,7 +107,7 @@ export function createLivePlanner() {
         history: compactHistory(history)
       }
     }
-    const res = await fetch('/agent/step', {
+    const res = await session.plannerFetch('/agent/step', {
       method: 'POST',
       signal,
       headers: {
@@ -123,4 +124,26 @@ export function createLivePlanner() {
     if (data?.invalid) return { invalid: data.invalid, reason: data.reason || '' }
     return data
   }
+  // Keep authority in the caller's closure. Neither model JSON nor an MCP
+  // tool argument can select or change the service for a nested request.
+  livePlanner.openSession = (preferred, signal, count) => {
+    const providers = availableLiveProviders()
+    const provider = preferred || (providers.length === 1 ? providers[0] : null)
+    const config = provider === 'byok' ? loadByokConfig() : null
+    const current = () => {
+      if (!provider || signal.aborted || !availableLiveProviders().includes(provider)) return false
+      if (provider !== 'byok') return true
+      const active = loadByokConfig()
+      return !!active && !!config && active.endpoint === config.endpoint &&
+        active.model === config.model && active.apiKey === config.apiKey
+    }
+    const transport = kind => (url, options) => {
+      if (!current()) throw Error('模型授权已变更，请重新选择')
+      options.signal?.throwIfAborted()
+      count(kind)
+      return fetch(url, options)
+    }
+    return Object.freeze({provider, signal, current, plannerFetch: transport('planner'), guideFetch: transport('guide')})
+  }
+  return livePlanner
 }

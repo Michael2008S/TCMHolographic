@@ -71,6 +71,17 @@ export function importGuide(text){
    ms:Math.round(performance.now()-start)})
  return draft
 }
+// The public v1 page (d490860) reconstructs its own catalogue and storyboard
+// from the transmitted total. Local suffixes and the newer child text can differ.
+function compatibleWithPublicV1({task,rows}){
+ if(task.topic==='frame')return true
+ if(task.audience==='child'||task.seconds<guideRanges[task.topic].min)return false
+ try{
+   const expected=createStoryboard(task,findScene(task)).slice(-rows.length)
+   return expected.length===rows.length&&rows.every(({key,citation},i)=>
+     key===expected[i].key&&citation===expected[i].citation)
+ }catch{return false}
+}
 export function prepareDelivery(draft){
  verifyGuide(draft)
  const code=encode(draft)
@@ -82,7 +93,7 @@ export function prepareDelivery(draft){
    d.quiz?[d.quiz.prompt,d.quiz.choices,d.quiz.answer,d.rows.findIndex(r=>r.uid===d.quiz.target)]:null
  ])
  if(visible(draft)!==visible(received))throw Error('回读内容有差异，未生成分享')
- const url=(publicGuide+code).length<=780?publicGuide+code:null
+ const url=(publicGuide+code).length<=780&&compatibleWithPublicV1(received)?publicGuide+code:null
  return {code,received,url}
 }
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

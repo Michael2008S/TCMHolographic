@@ -7,6 +7,7 @@ import { pointIndex } from './atlasProgress.js'
 import { parseTask } from './guideTask.js'
 import { runGuide } from './guideRunner.js'
 import { evidenceIds, queryKnowledge } from './guideTools.js'
+import { simplifiedCommand } from './chineseScript.js'
 import { sourceEdition } from './readingEdition.js'
 import { tourIntent, reviseGuide, confirmRevision, cueEvidence, cueSource } from './guidePlayback.js'
 import { verifyGuide } from './guideVerify.js'
@@ -19,7 +20,6 @@ import { activeLanguage } from './studyLanguages.js'
 import { agentCopy } from './agentLocale.js'
 import { snapshotLayers } from './viewState.js'
 import { hasByokConfig, runByokGuideStep } from './agentByokClient.js'
-import { availableLiveProvider } from './agentPlannerClient.js'
 import { creatorClip } from './creatorClip.js'
 import { fromStep, validatePack } from './extensionPacks.js'
 import { worksKey, collection, checkedWorks } from './workArchive.js'
@@ -95,22 +95,25 @@ export function createAgentAdapters(env) {
     return cleaned || fallback
   }
 
-  function resolveGuideDecider() {
+  function resolveGuideDecider(session) {
+    if (!session?.current()) return null
     if (typeof guideModelStep === 'function') return guideModelStep
-    const chosen = availableLiveProvider()
+    const chosen = session.provider
     if (!chosen) return null
     if (chosen === 'byok') {
       return (context, signal, ms) => {
-        const timeout = AbortSignal.timeout(ms || 28000)
-        const linked = signal ? AbortSignal.any([signal, timeout]) : timeout
-        return runByokGuideStep({ context, signal: linked })
+        if (!session.current()) throw Error('provider unavailable')
+        const timeout = AbortSignal.timeout(Math.max(1, Math.floor(ms ?? 28000)))
+        const linked = AbortSignal.any([session.signal, timeout, signal].filter(Boolean))
+        return runByokGuideStep({ context, signal: linked, fetchImpl: session.guideFetch })
       }
     }
     if (local?.() && (chosen === 'deepseek' || chosen === 'ollama') && typeof fetch === 'function') {
       return async (context, signal, ms) => {
-        const timeout = AbortSignal.timeout(ms || 28000)
-        const linked = signal ? AbortSignal.any([signal, timeout]) : timeout
-        const res = await fetch('/agent/step', {
+        if (!session.current()) throw Error('provider unavailable')
+        const timeout = AbortSignal.timeout(Math.max(1, Math.floor(ms ?? 28000)))
+        const linked = AbortSignal.any([session.signal, timeout, signal].filter(Boolean))
+        const res = await session.guideFetch('/agent/step', {
           method: 'POST',
           signal: linked,
           redirect: 'error',
@@ -129,12 +132,13 @@ export function createAgentAdapters(env) {
 
   let lastDraft = null
   let lastViewPreset = 'front'
+  let wristPreview = null
   let pendingConfirmEdit = null
   const capturedFrames = []
   const localReviewNotes = []
 
   function currentDraft() {
-    if (showcase?.tour) return showcase.tour
+    if (showcase?.active) return showcase.tour || null
     return lastDraft || null
   }
 
@@ -404,6 +408,16 @@ export function createAgentAdapters(env) {
       }
       if (args.kind === 'topic') {
         if (args.id === 'wrist') {
+          const tour = showcase?.active && showcase.tour
+          if (tour?.task?.topic === 'wrist' && tour.task.side === side) {
+            // Calling go() here would stop the projector and lose the cursor.
+            showcase.pause(true)
+            const {index,t} = showcase.snapshot()
+            wristPreview = {tour,index}
+            getVisual().wrist()
+            lastViewPreset = 'wrist'
+            return {summary:'已暂停并放大手腕，继续时回到原镜。',data:{side,index,progress:t,temporary:true}}
+          }
           go('LU', null, side, 'agent')
           layers.fork = true
           layers.forkTime = 0
@@ -454,16 +468,15 @@ export function createAgentAdapters(env) {
     'knowledge.search_classics'(args) {
       const lang = args.lang || activeLanguage()
       const list = sourceEdition(lang)
-      const needle = args.query.trim().toLowerCase()
+      const needle = simplifiedCommand(args.query.trim().toLowerCase())
       let hits = list
       if (args.topic && evidenceIds[args.topic]) {
         const allow = new Set(evidenceIds[args.topic])
         hits = hits.filter(s => allow.has(s.id))
       }
-      const matched = hits.filter(s =>
-        [s.id, s.quote, s.plain, s.ref].some(v => String(v || '').toLowerCase().includes(needle))
+      const results = hits.filter(s =>
+        [s.id, s.quote, s.plain, s.ref].some(v => simplifiedCommand(String(v || '').toLowerCase()).includes(needle))
       )
-      const results = matched.length ? matched : hits.slice(0, 6)
       return {
         mutates: false,
         summary: `检索原典「${args.query}」命中 ${results.length} 条`,
@@ -521,7 +534,7 @@ export function createAgentAdapters(env) {
       }
     },
 
-    async 'guide.plan'(args) {
+    async 'guide.plan'(args, ctx = {}) {
       const parsed = parseTask(args.prompt, {
         lang: args.lang || activeLanguage(),
         side: args.side,
@@ -541,11 +554,15 @@ export function createAgentAdapters(env) {
       }
       delete task.dualSide
       const requestedMode = args.mode === 'model' ? 'model' : 'local'
-      const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider() : null
-      const draft = await runGuide(task, decider ? { decide: decider, write: decider } : {})
+      const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider(ctx.session) : null
+      const draft = await runGuide(task, { signal: ctx.signal, ...(decider ? { decide: decider, write: decider } : {}) })
+      ctx.signal?.throwIfAborted()
       const fallbackReason = requestedMode === 'model' && task.topic !== 'middle' && !decider ? 'no_live_provider' : null
       const outcome = draftOutcome(draft)
       const shareable = isShareableDraft(draft)
+      // Retain the previous tour in the undo snapshot only. Leaving playback
+      // attached would expose its quiz, citations and share code on a text task.
+      if (!shareable && showcase?.active) showcase.stop()
       lastDraft = draft
       pendingConfirmEdit = null
       const started = shareable ? playDraft(draft, { paused: true }) : false
@@ -584,6 +601,7 @@ export function createAgentAdapters(env) {
       if (draft.outcome === 'text_only') {
         throw agentError(ERROR_CODES.EVIDENCE_BOUNDARY_TEXT_ONLY, 'text_only 边界说明不支持重排或改稿为三维分镜。')
       }
+      let view
       let edit = {
         ...(args.lang ? { lang: args.lang } : {}),
         ...(args.seconds != null ? { seconds: args.seconds } : {}),
@@ -597,21 +615,49 @@ export function createAgentAdapters(env) {
             throw agentError(ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER, intent.issue)
           }
           edit = { ...intent.edit, ...edit, whole: intent.edit.whole || args.scope === 'whole' }
+        } else if (intent?.op === 'side' && intent.side === edit.side) {
+          view = intent.view
         } else if (intent?.op === 'edit') {
           edit = { ...intent, ...edit }
         } else if (intent?.issue) {
           throw agentError(ERROR_CODES.VALIDATION_FAILED, intent.issue)
         }
       }
-      const from = args.scope === 'whole' ? 0 : (args.fromShotIndex ?? 0)
+      const cursor = showcase?.active && showcase.tour === draft ? showcase.snapshot() : null
+      const from = args.scope === 'whole' ? 0 : (args.fromShotIndex ?? cursor?.index ?? 0)
       const preview = await reviseGuide(draft, edit, from)
+      ctx.signal?.throwIfAborted()
       const next = await confirmRevision(preview)
+      ctx.signal?.throwIfAborted()
       verifyGuide(next)
       lastDraft = next
       pendingConfirmEdit = null
-      playDraft(next, { paused: true, index: 0, t: 0 })
+      const switching = draft.task.topic === 'wrist' && edit.side && !edit.seconds && !edit.lang
+      const index = switching && cursor ? cursor.index : 0
+      const t = switching && cursor ? cursor.t : 0
+      const started = playDraft(next, { paused: true, index, t })
+      // The storyboard initiates its own camera transition. Apply the requested
+      // portrait to that target in the same undoable change, just like classic mode.
+      if (!started || !getVisual()?.portrait) view = undefined
+      if (switching && view) {
+        const visual = getVisual()
+        visual.portrait(view)
+        const until = performance.now() + 3000
+        while (!visual.captureReady()) {
+          if (performance.now() >= until) throw Error('未能确认新机位。')
+          await new Promise(resolve => setTimeout(resolve, 32))
+          ctx.signal?.throwIfAborted()
+        }
+        const {eye,target} = visual.view()
+        const dx = eye[0]-target[0], dz = eye[2]-target[2]
+        if (getState().side !== edit.side || (view === 'rear' && dz >= 0) ||
+          (view === 'front' && dz <= 0) || (view === 'side' && Math.abs(dx) < Math.abs(dz))) {
+          throw Error('腕侧或机位不符，已恢复原稿。')
+        }
+        lastViewPreset = view
+      }
       return {
-        summary: `已改稿（${next.task.lang} · ${next.task.seconds}s · ${next.rows.length} 镜）`,
+        summary: switching ? `已切换腕侧 ${edit.side} · 第 ${index + 1} 镜${view ? " · " + view : ""}` : `已改稿（${next.task.lang} · ${next.task.seconds}s · ${next.rows.length} 镜）`,
         data: {
           outcome: draftOutcome(next),
           shareable: isShareableDraft(next),
@@ -627,8 +673,15 @@ export function createAgentAdapters(env) {
         throw agentError(ERROR_CODES.VALIDATION_FAILED, '当前没有正在播放或已载入的三维导览。')
       }
       const snap = showcase.snapshot()
+      if (!['play','pause'].includes(args.action)) wristPreview = null
       switch (args.action) {
-        case 'play': showcase.pause(false); break
+        case 'play':
+          if (wristPreview && wristPreview.tour === showcase.tour && wristPreview.index === snap.index) {
+            showcase.jump(snap.index, snap.t)
+          }
+          wristPreview = null
+          showcase.pause(false)
+          break
         case 'pause': showcase.pause(true); break
         case 'next': showcase.jump(Math.min(snap.steps.length - 1, snap.index + 1)); break
         case 'prev': showcase.jump(Math.max(0, snap.index - 1)); break
@@ -730,9 +783,10 @@ export function createAgentAdapters(env) {
       const delivery = prepareDelivery(draft)
       return {
         mutates: false,
-        summary: `已核验并生成 ${args.target} 分享载荷`,
+        summary: delivery.url ? `已核验并生成 ${args.target} 分享载荷` : '已生成同版编号。公网接收页无法保证保真，已停用扫码。',
         data: {
           target: args.target,
+          lang: draft.task.lang,
           verified: true,
           code: delivery.code,
           url: delivery.url,

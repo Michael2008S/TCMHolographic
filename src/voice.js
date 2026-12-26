@@ -153,7 +153,7 @@ export function initVoice({interrupt,toast}){
        ?(voices.find(v=>v.voiceURI===menu.value)||selectVoices(availableVoices,language,{allowBrowserNeural:true})[0])
        :voices.find(v=>v.voiceURI===menu.value&&v.localService)
    task={text,done,caption,muted,language,index:start,onEvent,completed:false,publicText,isClassical}
-   let hasStaticPossible=useEnhanced&&publicText&&!muted&&voice?.sid===undefined&&staticClips.supported()
+   const hasStaticPossible=useEnhanced&&publicText&&!muted&&voice?.sid===undefined&&staticClips.supported()
    let silent=muted||(!hasStaticPossible&&(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)))
    let silentReason=silent&&!muted?'no_voice':null
    if(silent&&!muted)status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')
@@ -163,7 +163,7 @@ export function initVoice({interrupt,toast}){
      :language==='en'
        ?{text:parts[i].replaceAll('→',' to ').replaceAll(' · ','. '),rate,pause:250}
        :phrasing(parts[i],rate,!!caption&&i===parts.length-1)
-   function play(i){
+   function play(i,skipClip=false){
      if(ticket!==token)return
      if(i>=parts.length){
        task.completed=true
@@ -174,8 +174,16 @@ export function initVoice({interrupt,toast}){
      task.index=i
      const line=parts[i]
      const duration=speechDuration(line,language)/rate
+     const clipUrl=hasStaticPossible&&!skipClip?lookupStaticClip(language,line):null
+     if(clipUrl){
+       if(silentReason==='no_voice')status('')
+       silent=false
+       silentReason=null
+     }else if(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)){
+       silent=true
+       if(!muted)silentReason=silentReason||'no_voice'
+     }
      caption?.(line,i,silent)
-     const clipUrl=hasStaticPossible?lookupStaticClip(language,line):null
      if(clipUrl){
        const phrase=phraseAt(i)
        const nextUrl=i+1<parts.length?lookupStaticClip(language,parts[i+1]):null
@@ -205,27 +213,22 @@ export function initVoice({interrupt,toast}){
        }).catch(err=>{
          if(ticket!==token||err?.name==='AbortError')return
          task.staticText=''
-         hasStaticPossible=false
          if(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)){
            silent=true
            silentReason='no_voice'
            $('voiceStop').hidden=true
            status(language==='en'?'No local English voice. Captions only.':'没有可用的本机中文音色，已切换到文字。')
          }
-         play(i)
+         play(i,true)
        })
        return
-     }
-     if(!voice||(voice.sid===undefined&&!window.SpeechSynthesisUtterance)){
-       silent=true
-       if(!muted)silentReason=silentReason||'no_voice'
      }
      if(silent){
        if(!muted&&silentReason==='no_voice'){
          onEvent?.({type:'no_voice',language,index:i})
          onEvent?.({type:'caption_fallback',reason:'no_voice',language,index:i})
        }
-       if(!done){task.completed=true;stop();return}
+       if(!done&&(!hasStaticPossible||i+1===parts.length)){task.completed=true;stop();return}
        timer=setTimeout(()=>play(i+1),duration)
        return
      }

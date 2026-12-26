@@ -48,7 +48,7 @@ const speech=cloudOnly?null:await speechService(address,models.token)
 const installed=(native||process.argv.includes('--dictation'))?await installedDictation():[]
 const dictation=installed.includes('zh-CN')
 function page(){
- return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'"'+(bridgeEnabled?' data-agent-bridge="'+bridgeToken+'"':'')+' data-dictation-languages="'+installed.join(',')+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
+ return raw.replace('<body>','<body data-ai="'+(cloudOnly?'deepseek':'mixed')+'" data-sleep-flash="'+settings.plans.sleepFlash+'" data-planners="'+settings.plans.providers.join(',')+'" data-speech="'+(speech?.state().ready?'kokoro':'system')+'" data-models="'+models.token+'"'+(bridgeEnabled?' data-control-path="/agent-bridge" data-agent-bridge="'+bridgeToken+'"':'')+' data-dictation-languages="'+installed.join(',')+'" data-dictation="'+(dictation?'mac':'off')+'" data-local-model="'+(native?'apple':String(!!model))+'" data-teacher="'+models.provider+'">')
 }
 let busy=false
 const server=createServer(async(req,res)=>{
