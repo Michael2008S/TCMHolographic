@@ -119,6 +119,6 @@ server.once('error',error=>{
 server.listen(port,'127.0.0.1',()=>{
  console.error('观络 v'+version+' · 构建 '+info.id)
  console.log('http://'+address)
- process.send?.({ready:true,...info,bridgeEnabled,...(bridgeEnabled?{bridgeToken}:{})})
+ process.send?.({ready:true,...info,...(bridgeEnabled?{bridgeEnabled,bridgeToken}:{})})
 })
 if(process.send)process.once('disconnect',()=>process.exit())
