@@ -1397,12 +1397,19 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(draft.task.topic!=='wrist')return say('当前不在腕后导览中，请选择腕后主题。')
      if(intent.op==='focus'){
        say('已暂停，正在聚焦手腕…')
+       const orientation=draft.task.wristView
        scene().wrist()
+       if(orientation)scene().portrait(orientation)
        await ready(valid)
        if(!valid())return
+       const {eye,target}=scene().view()
+       const dx=eye[0]-target[0],dz=eye[2]-target[2]
+       if(orientation==='rear'&&dz>=0||orientation==='front'&&dz<=0||
+          orientation==='side'&&Math.abs(dx)<Math.abs(dz))throw Error('手腕观察方向未能还原')
        $('plus').click()
-       record(draft,'control_3d','临时查看手腕 · 缩放 '+scene().view().zoom.toFixed(2))
-       say('临时查看手腕 · 继续时回到原镜。')
+       const label='临时查看手腕'+({rear:' · 背面',front:' · 正面',side:' · 侧面'}[orientation]||'')
+       record(draft,'control_3d',label+' · 缩放 '+scene().view().zoom.toFixed(2))
+       say(label+' · 继续时回到原镜。')
        const flip=draft.task.side==='R'?'换到左手，从背面看':'换到右手，从背面看'
        action(flip,()=>submitTurn(flip))
        action('这段话出自哪里？',()=>submitTurn('这段话出自哪里？'))

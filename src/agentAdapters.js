@@ -443,7 +443,9 @@ export function createAgentAdapters(env) {
             showcase.pause(true)
             const {index,t} = showcase.snapshot()
             wristPreview = {tour,index}
-            getVisual().wrist()
+            const visual = getVisual()
+            visual.wrist()
+            if (tour.task.wristView) visual.portrait(tour.task.wristView)
             lastViewPreset = 'wrist'
             return {summary:'已暂停并放大手腕，继续时回到原镜。',data:{side,index,progress:t,temporary:true}}
           }
