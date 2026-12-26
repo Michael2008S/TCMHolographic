@@ -61,7 +61,14 @@ export async function getChunk({file,sha256,bytes}){
  const url=new URL(file,location.href)
  const uncontrolled=!navigator.serviceWorker?.controller
  const integrity='sha256-'+btoa(String.fromCharCode(...sha256.match(/../g).map(x=>parseInt(x,16))))
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000)
+ const controller=new AbortController()
+ let timer
+ // A slow mobile transfer is healthy while chunks keep arriving.
+ function resetIdleTimeout(){
+  clearTimeout(timer)
+  timer=setTimeout(()=>controller.abort(),45000)
+ }
+ resetIdleTimeout()
  const item={bytes,loaded:0}
  downloads.set(controller,item)
  paint()
@@ -78,6 +85,7 @@ export async function getChunk({file,sha256,bytes}){
    for(;;){
     const {done,value}=await reader.read()
     if(done)break
+    if(value.byteLength)resetIdleTimeout()
     item.loaded+=value.byteLength
     if(bytes&&item.loaded>bytes){await reader.cancel();throw Error('三维文件长度不匹配')}
     chunks.push(value)

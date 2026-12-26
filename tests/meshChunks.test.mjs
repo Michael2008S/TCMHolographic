@@ -69,3 +69,32 @@ test('a same-size corrupted stream fails verification before decompression or st
  }
  await assert.rejects(getChunk({file:'mesh.bin',bytes:3,sha256:'00'.repeat(32)}),/校验失败/)
 })
+
+test('mesh timeout tracks idle time, not elapsed transfer time',async t=>{
+ const {getChunk}=await import('../src/meshChunks.js')
+ const {gzipSync}=await import('node:zlib')
+ const {createHash}=await import('node:crypto')
+ const raw=gzipSync('mesh')
+ const spec={file:'mesh.bin',bytes:raw.length,sha256:createHash('sha256').update(raw).digest('hex')}
+ t.mock.timers.enable({apis:['setTimeout']})
+ let stalled=false
+ const request=async(url,{signal})=>{
+  let i=0
+  return {ok:true,body:{getReader:()=>({
+   async read(){
+    t.mock.timers.tick(stalled?46000:23000)
+    signal.throwIfAborted()
+    if(i===2)return {done:true}
+    return {value:i++?raw.subarray(5):raw.subarray(0,5)}
+   }
+  })}}
+ }
+ for(const [key,value] of Object.entries({location:{href:'https://example.org/'},fetch:request})){
+  const old=Object.getOwnPropertyDescriptor(globalThis,key)
+  t.after(()=>old?Object.defineProperty(globalThis,key,old):delete globalThis[key])
+  Object.defineProperty(globalThis,key,{value,configurable:true})
+ }
+ assert.equal(new TextDecoder().decode(await getChunk(spec)),'mesh')
+ stalled=true
+ await assert.rejects(getChunk(spec),{name:'AbortError'})
+})
