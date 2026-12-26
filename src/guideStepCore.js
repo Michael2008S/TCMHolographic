@@ -6,7 +6,7 @@ import { checkContext, checkDecision } from './guideDecision.js'
 
 // Offer complete, feasible schedules so planners can choose pacing without
 // doing arithmetic in the response. The wire contract is still checked.
-export function pacingOptions({ kinds, seconds }) {
+export function pacingOptions({ topic, kinds, seconds }) {
   const n = kinds.length
   if (!n || seconds < 4 * n || seconds > 20 * n) throw Error('timing')
   const even = kinds.map((_, i) => Math.floor(seconds * (i + 1) / n) - Math.floor(seconds * i / n))
@@ -22,7 +22,37 @@ export function pacingOptions({ kinds, seconds }) {
     }
     if (plan[target] !== even[target]) options.push(plan)
   }
+  // Three diaphragm views share two short facts. At seven seconds the
+  // final view can also carry an observation or closing question.
+  if (topic === 'breath' && kinds.filter(k => k === 'solo' || k === 'detail').length > 2 &&
+      kinds.at(-1) === 'detail' && seconds >= 4 * n + 3) {
+    for (const plan of options) {
+      while (plan[n - 1] < 7) {
+        const donor = plan.indexOf(Math.max(...plan.slice(0, -1)))
+        plan[donor]--
+        plan[n - 1]++
+      }
+    }
+  }
   return options
+}
+
+// Resolve duplicate sentences only after checking the model's original choices.
+// Give constrained short shots priority and prefer keeping the chosen fact.
+function varyBreathChoices(materials, codes) {
+  const used = new Set()
+  const order = materials.map((_, i) => i).sort((a, b) => materials[a].choices.length - materials[b].choices.length)
+  for (const i of order) {
+    const m = materials[i]
+    const text = code => [m.open[code[0]], m.fact[code[1]], code[2] === '1' && m.close].filter(Boolean).join(' ')
+    const selected = codes[i]
+    if (used.has(text(selected))) {
+      const fresh = m.choices.filter(code => !used.has(text(code)))
+      codes[i] = fresh.find(c => c[1] === selected[1] && c[2] === '1') ||
+        fresh.find(c => c[1] === selected[1]) || fresh[0] || selected
+    }
+    used.add(text(codes[i]))
+  }
 }
 
 export async function runGuideStepWithModel(rawContext, callModelJson, signal) {
@@ -43,7 +73,9 @@ export async function runGuideStepWithModel(rawContext, callModelJson, signal) {
     const result = await callModelJson({ format, messages: [{ role: 'system', content: system }, { role: 'user', content }] }, signal)
     if (!result || Object.keys(result).length !== materials.length ||
       Object.entries(fields).some(([k, v]) => !v.enum.includes(result[k]))) return { invalid: 'script' }
-    const script = Object.keys(fields).map(k => shots[k].choices[result[k]]).join('')
+    const codes = Object.keys(fields).map(k => shots[k].choices[result[k]])
+    if (task.topic === 'breath') varyBreathChoices(materials, codes)
+    const script = codes.join('')
     composeScript(draft, script)
     return { script }
   }

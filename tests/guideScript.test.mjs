@@ -97,3 +97,25 @@ test('C3b: 受控 s1 组稿逐句生成可追溯依据，包含 open=0 提问、
  const {received}=prepareDelivery(d)
  assert.deepEqual(received.rows.map(r=>r.cueEvidence),d.rows.map(r=>r.cueEvidence))
 })
+
+test('儿童呼吸导览的 30 秒候选节奏允许三个膈肌镜头各用不同讲稿',async()=>{
+ const {pacingOptions,runGuideStepWithModel}=await import('../src/guideStepCore.js')
+ const t=parseTask('给小学生制作一段通俗的呼吸过程讲解。')
+ const base=await runGuide(t)
+ const kinds=base.rows.map(r=>r.step.kind)
+ const plans=pacingOptions({topic:t.topic,kinds,seconds:t.seconds})
+ for(const durations of plans){
+   const d=await runGuide(t,{
+     decide:x=>x.pending.length?{tools:x.pending}:{durations,focus:'contrast'},
+     write:context=>runGuideStepWithModel(context,async({format})=>{
+       assert.ok(format.required.every(key=>format.properties[key].enum.includes('B')))
+       return Object.fromEntries(format.required.map(key=>[key,'A']))
+     })
+   })
+   assert.ok(d.script)
+   assert.equal(d.rows.reduce((sum,r)=>sum+r.seconds,0),30)
+   const lines=d.rows.map(r=>r.cues.map(c=>c[1]).join(''))
+   assert.equal(new Set(lines).size,lines.length)
+   assert.equal(prepareDelivery(d).received.script,d.script)
+ }
+})

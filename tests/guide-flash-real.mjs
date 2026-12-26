@@ -88,7 +88,11 @@ try{
      assert.equal(row.topic,['wrist','wrist','digits','breath','frame','wrist'][i])
      assert.equal(row.lang,i===1?'en':'zh-CN')
      assert.equal(d.task.seconds,[60,60,30,30,8,60][i])
-     if(i===3)assert.equal(d.task.audience,'child')
+     if(i===3){
+       assert.equal(d.task.audience,'child')
+       const lines=d.rows.map(r=>r.cues.map(c=>c[1]).join(''))
+       assert.equal(new Set(lines).size,lines.length,'呼吸稿不应逐镜重复相同讲稿')
+     }
      if(i===4){
        assert.equal(d.rows[0].key,'frame:cage.31.inhale')
        await shot('flash-frame')
