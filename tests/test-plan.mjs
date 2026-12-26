@@ -103,7 +103,11 @@ export function plan(mode,paths=[]){
        }
        continue
      }
-     if(/^(docs\/.*\.md|README\.md|AGENTS\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
+     if(path==='tools/portable.py'||path==='docs/guide-trial.html'){
+       keys.push('core/portable')
+       continue
+     }
+     if(/^(docs\/.*\.md|README\.md|AGENTS\.md|CHANGELOG\.md|tests\/[^/]+\.test\.mjs)$/.test(path))continue
      if(/^(?:package(?:-lock)?\.json|\.github\/workflows\/checks\.yml|tools\/(?:build|pwa|site)\.mjs|tests\/(?:validate-all|test-report|chrome|chrome-check|browser-isolation)\.mjs)$/.test(path)){
        keys.push(...smoke,'site/pwa')
        continue
@@ -146,7 +150,7 @@ export function plan(mode,paths=[]){
        continue
      }
      if(/^proxy\//.test(path)||path==='tools/chat.mjs'||path==='tools/agentStep.mjs'||path==='tools/planner.mjs'||path==='tools/ollama.mjs'||path==='tools/agent-bridge.mjs'||path==='tools/mcp-server.mjs'||path==='tools/mcp-http.mjs'||path==='tools/mcp-config.mjs'||path==='tools/mcp-demo.mjs'||path==='tools/serve.mjs'||path==='tools/dictation.mjs'||/^tests\/fixtures\/guide-v1\//.test(path)||
-        /^tests\/(competition-delivery|guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e|agent-first-ui|agent-system2-real|agent-system2-compare|agent-mcp-http-e2e|agent-byok-static-e2e|static-voice-e2e)\.mjs$/.test(path)){
+        /^tests\/(competition-delivery|guide-trial|guideQr|guide-public|guide-i18n-receiver|guide-g3-interactions|guide-resilience|guide-g5-speech|guide-integration|guide-flash-real|agent-mcp-e2e|agent-first-ui|agent-system2-real|agent-system2-compare|agent-mcp-http-e2e|agent-byok-static-e2e|static-voice-e2e)\.mjs$/.test(path)){
        // Keep paid/public/browser-only guide scripts isolated from suite-groups;
        // map them to offline core/roadmap checks when changed.
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI')

@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>觀絡展項試用紀錄</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#11363c;font:17px/1.6 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:4vw 20px}h1,h2,p{margin:.4em 0}h1{font-size:clamp(27px,4vw,40px)}h2,legend{font-size:20px;font-weight:700}
+fieldset{border:0;border-top:2px solid #34756b;margin:24px 0 0;padding:14px 0}legend{padding-right:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+label{display:grid;align-content:end;gap:5px}input,select,button{font:inherit;color:inherit;border:1px solid #789591;background:#fff;min-width:0;padding:9px;border-radius:8px}
+small{display:block;color:#3c605e}button{cursor:pointer;background:#0e5756;color:white;border:0;padding:10px 18px;margin:12px 4px 0 0}
+button[type=reset]{background:transparent;color:#0e5756;border:1px solid}#report{padding:20px;border-radius:12px;background:#e1ede6;margin-top:24px}
+output{display:block;font-variant-numeric:tabular-nums;white-space:pre-line}b{color:#106655}
+@media print{button{display:none}main{padding:0}body{font-size:13px}fieldset{break-inside:avoid}}
+</style></head><body><main>
+<small>GUANLUO　場館試用</small><h1>改寫一份展項導覽，需要多少人手？</h1>
+<p>同一人用同一批素材，各做一份達到相同標準的導覽。換人時對調先後次序。請先取得同意，勿填姓名、聯絡方式或健康資料。</p>
+<small>表單只留在本頁。關閉前可下載匿名紀錄，重新載入會清空。空白代表未量度，確定沒有費用才填 0。</small>
+<form id="trial" autocomplete="off">
+<fieldset><legend>這次任務</legend><div class="grid">
+<label>參與者<select name="role"><option>展教人員</option><option>教師</option><option>一般體驗者</option><option>開發者演練</option></select></label>
+<label>展項<select name="theme"><option>左腕英文 30 秒</option><option>兒童呼吸 30 秒</option><option>手足大指對讀</option></select></label>
+<label>操作次序<select name="order"><option>先手工</option><option>先觀絡</option></select></label>
+<label>執行方式<select name="mode"><option>本機規則</option><option>獲授權模型</option><option>模型回退本機</option></select></label>
+</div></fieldset>
+<div id="runs"></div>
+<fieldset><legend>成本假設</legend>
+<small>以港元計。工時含失敗重試。模型實付及託管分攤均填本次總額。工具不讀取帳單。</small>
+<div class="grid">
+<label>製作時薪<input type="number" step="0.01" min="0" max="100000" name="productionRate"></label>
+<label>核對時薪<input type="number" step="0.01" min="0" max="100000" name="reviewRate"></label>
+</div></fieldset>
+<fieldset><legend>觀眾獨立使用觀絡</legend>
+<small>每次一人。派發同一份導覽後，記錄首次打開到可操作的時間。需要協助的結果另列。</small>
+<div class="grid">
+<label>接收方式<select name="receiver"><option>未測</option><option>V2 Plus</option><option>V3</option><option>離線讀本</option></select></label>
+<label>首次可操作秒數<input type="number" min="0" max="86400" step="0.1" name="interactive"></label>
+<label>獨立找到原文<select name="source"><option>未測</option><option>是</option><option>否</option><option>需協助</option></select></label>
+<label>答錯後定位回看<select name="replay"><option>未測</option><option>是</option><option>否</option><option>需協助</option><option>無測驗</option></select></label>
+</div></fieldset>
+<div id="report"><h2>比較結果</h2><output id="summary" aria-live="polite"></output></div>
+<button type="submit">下載本次匿名紀錄</button><button type="button" id="print">列印</button><button type="reset">清空本次紀錄</button>
+</form></main><script>
+const form=document.querySelector('#trial')
+const phases={prepare:'準備',revise:'改稿',review:'核對',send:'交付'}
+for(const [key,name] of [['manual','手工製作'],['assisted','觀絡輔助']]){
+ const group=document.createElement('fieldset')
+ group.innerHTML='<legend>'+name+'</legend><small>請填各階段的總人分鐘。合格需同時滿足目標時長、可查證原文和另一部裝置成功打開。</small>'
+ const grid=document.createElement('div')
+ grid.className='grid'
+ for(const [field,label] of Object.entries({...phases,interventions:'代操作次數',retries:'重試次數',model:'模型實付',hosting:'託管分攤'})){
+   const unit=Object.hasOwn(phases,field)?'（分鐘）':['hosting','model'].includes(field)?'（港元）':''
+   const step=unit?'0.01':'1'
+   grid.insertAdjacentHTML('beforeend','<label>'+label+unit+'<input type="number" min="0" max="100000" step="'+step+'" name="'+key+'_'+field+'"></label>')
+ }
+ grid.insertAdjacentHTML('beforeend','<label>交付結果<select name="'+key+'_result"><option>未測</option><option>合格</option><option>時長不符</option><option>依據有誤</option><option>接收失敗</option><option>中止</option></select></label>')
+ group.append(grid)
+ document.querySelector('#runs').append(group)
+}
+function collect(){
+ const fields={}
+ for(const el of form.elements){
+   if(!el.name)continue
+   fields[el.name]=el.type==='number'?el.value!==''&&el.validity.valid?el.valueAsNumber:null:el.value
+ }
+ const report=[]
+ const stats={}
+ for(const [key,label] of [['manual','手工'],['assisted','觀絡']]){
+   const pick=name=>fields[key+'_'+name]
+   const minutes=Object.keys(phases).every(k=>pick(k)!=null)?Object.keys(phases).reduce((s,k)=>s+pick(k),0):null
+   const complete=minutes!=null&&[fields.productionRate,fields.reviewRate,pick('model'),pick('hosting')].every(n=>n!=null)
+   const cost=complete?((minutes-pick('review'))*fields.productionRate+pick('review')*fields.reviewRate)/60+pick('model')+pick('hosting'):null
+   const ok=pick('result')==='合格'
+   stats[key]={minutes,cost,ok}
+   report.push(label+'  '+pick('result')+'，'+(minutes==null?'工時未齊':minutes.toFixed(2)+' 人分鐘')+'，'+(cost==null?'成本待測':'本次成本 HK$'+cost.toFixed(2)))
+ }
+ const {manual,assisted}=stats
+ const saving=manual.ok&&assisted.ok&&manual.minutes>0&&assisted.minutes!=null?(manual.minutes-assisted.minutes)/manual.minutes:null
+ report.push(saving==null?'兩份均合格、工時完整且手工用時大於零後才比較工時。':
+  '觀絡比手工'+(saving<0?'多用':'節省')+' '+Math.abs(saving*100).toFixed(1)+'% 工時。')
+ report.push('合併多輪時，各方法的單次成功交付成本為全部嘗試總成本除以成功件數。請保留失敗紀錄。')
+ document.querySelector('#summary').textContent=report.join('\n')
+ return {schema:'guanluo.anonymous-trial.v1',currency:'HKD',fields,stats,saving}
+}
+form.oninput=collect
+form.onreset=()=>setTimeout(collect)
+document.querySelector('#print').onclick=()=>print()
+form.onsubmit=event=>{
+ event.preventDefault()
+ if(!form.reportValidity())return
+ const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'})
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob)
+ a.download='guanluo-trial-'+Date.now()+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+collect()
+</script></body></html>
