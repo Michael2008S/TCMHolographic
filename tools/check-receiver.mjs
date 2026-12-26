@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url'
 import {buildInfo} from './build-info.mjs'
 import {publicAtlas} from '../src/shareLink.js'
 import receipt from '../data/public-receiver.json' with {type:'json'}
+import published from '../docs/published-preview.json' with {type:'json'}
 import pkg from '../package.json' with {type:'json'}
 
 export function verifyReceiver(page,progress,expected){
@@ -41,5 +42,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const expected=mode?receipt:buildInfo(await readFile('dist/index.html','utf8'),pkg.version)
  const result=verifyReceiver(page,JSON.parse(progress),mode?expected:{version:pkg.version,build:expected.id})
  if(mode)verifyRecord(receipt,result)
+ // A source ZIP names its own files, not the last verified online edition.
+ if(!mode&&published.scope!=='archive')verifyRecord(receipt,published)
  console.log(mode?'已发布站点':'候选站点',result,'公开站记录',receipt)
 }

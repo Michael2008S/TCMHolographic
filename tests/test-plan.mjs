@@ -145,6 +145,10 @@ export function plan(mode,paths=[]){
        keys.push('v413/verseShare',...releases)
        continue
      }
+     if(path==='data/public-receiver.json'||path==='tools/check-receiver.mjs'){
+       keys.push('core/sharing','v47/receiverPreview','v421/defaultReceiver')
+       continue
+     }
      if(path==='tests/compatCatalog.mjs'||path==='tests/receiver-cache.mjs'){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
