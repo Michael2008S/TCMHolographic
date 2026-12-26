@@ -18,8 +18,8 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
- [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
- [/^(dialogue|models|planCard)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
+ [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
+ [/^(dialogue|models|planCard|guideCard)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^interlude$/,'core/welcome core/sceneContext roadmap/roadmapAI roadmap/creator'],
  [/^sceneContext$/,'core/sceneContext roadmap/roadmapAI'],
  [/^cultureClass$/,'v414/bridgeLesson roadmap/creator'],

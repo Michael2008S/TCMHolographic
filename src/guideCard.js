@@ -1,4 +1,5 @@
 import {local,cloudOnly} from './models.js'
+import {hasByokConfig,runByokGuideCard} from './agentByokClient.js'
 import {guideSpec,guideText} from './guided.js'
 import {appendShotProof,proofForEdges} from './shotEvidence.js'
 import {graphEvidence} from './graphPanel.js'
@@ -10,11 +11,11 @@ function add(parent,tag,text,onClick){
  parent.append(el)
  return el
 }
-const names={ollama:'Ollama',deepseek:'DeepSeek'}
+const names={ollama:'Ollama',deepseek:'DeepSeek',byok:'自定义 API (BYOK)'}
 export function guideCard(parent,refs,{read,stop}){
- if(!local()||!refs.length)return
- const models=document.body.dataset.planners?.split(',').filter(k=>Object.hasOwn(names,k))
- if(!models?.length)return
+ if(!refs.length)return
+ const models=local()?(document.body.dataset.planners?.split(',').filter(k=>Object.hasOwn(names,k))||[]):(hasByokConfig()?['byok']:[])
+ if(!models.length)return
  let links
  try{links=guideSpec(refs).triples}catch{return}
  const card=add(parent,'details','')
@@ -26,7 +27,7 @@ export function guideCard(parent,refs,{read,stop}){
  let job
  for(const id of models){
    const name=names[id]
-   const text=id==='ollama'?'用本机 Ollama 导读':'同意发送给 DeepSeek 导读（可能计费）'
+   const text=id==='ollama'?'用本机 Ollama 导读':id==='byok'?'同意用自定义 API (BYOK) 导读（可能计费）':'同意发送给 DeepSeek 导读（可能计费）'
    buttons.push(add(card,'button',text,()=>request(id,name)))
  }
  const cancel=add(card,'button','取消请求',()=>abort(true))
@@ -68,10 +69,15 @@ export function guideCard(parent,refs,{read,stop}){
    out.replaceChildren()
    state.textContent=name+' 正在整理导读…'
    try{
-     const r=await fetch('/guide',{method:'POST',headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
-       body:JSON.stringify({refs,provider,consent:true}),signal:pending.signal})
-     if(!r.ok)throw Error('unavailable')
-     const guide=guideText(refs,(await r.json()).picks)
+     let guide
+     if(provider==='byok'){
+       guide=(await runByokGuideCard({refs,signal:pending.signal})).guide
+     }else{
+       const r=await fetch('/guide',{method:'POST',headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
+         body:JSON.stringify({refs,provider,consent:true}),signal:pending.signal})
+       if(!r.ok)throw Error('unavailable')
+       guide=guideText(refs,(await r.json()).picks)
+     }
      if(job!==pending||!card.isConnected)return
      state.textContent=name+' · 图谱导读 · 待复核'
      render(guide)

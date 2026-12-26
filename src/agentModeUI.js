@@ -8,6 +8,7 @@ import { agentCopy, localizeTraceBadge } from './agentLocale.js'
 import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agentAudit.js'
 import { isGuideReceiverPage, loadByokConfig, saveByokConfig, clearByokConfig, testByokConnection } from './agentByokClient.js'
 import { drawQr } from './localQr.js'
+import { localVoices, splitSpeech } from './voice.js'
 
 const UI_MODE_KEY = 'guanluo.uiMode.v1'
 
@@ -146,8 +147,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   const auditBtn = el('button', { id: 'agentExportAuditBtn', type: 'button' }, c0.exportAudit)
   const undoBtn = el('button', { id: 'agentUndoBtn', type: 'button' }, c0.undo)
   const redoBtn = el('button', { id: 'agentRedoBtn', type: 'button', disabled: '' }, c0.redo)
+  const speakBtn = el('button', { id: 'agentSpeakBtn', type: 'button', 'aria-pressed': 'false' }, c0.speak)
   const takeoverBtn = el('button', { id: 'agentPauseTakeoverBtn', type: 'button' }, c0.pauseTakeover)
-  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, takeoverBtn)
+  dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, speakBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, statusLine, quickChips, form, dockActions)
   bottomStack.append(drawer, dock)
@@ -156,9 +158,82 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   let noWebglEnterBtn = null
   let statusCustomized = false
+  let speaking = false
+  let speakToken = 0
+  let activeUtterance = null
 
   function curCopy() {
     return agentCopy(activeLanguage())
+  }
+
+  function stopSpeaking(silent = true) {
+    speakToken++
+    speaking = false
+    if (activeUtterance) {
+      activeUtterance = null
+      try { window.speechSynthesis?.cancel?.() } catch { /* ignore */ }
+    }
+    speakBtn.setAttribute('aria-pressed', 'false')
+    speakBtn.textContent = curCopy().speak
+    if (!silent) setStatus(curCopy().speakStopped, 'info')
+  }
+
+  function readSpeakableText() {
+    const state = bus.getWorldState({ includeVisibleParts: false })
+    const parts = []
+    if (state.guide?.active) {
+      const projLine = document.getElementById('projectLine')?.textContent?.trim()
+      if (projLine) parts.push(projLine)
+      else if (!liveCaption.hidden && liveCaption.textContent?.trim()) parts.push(liveCaption.textContent.trim())
+    }
+    if (!parts.length && !drawer.hidden && !drawerBody.querySelector('.agentByokForm')) {
+      const quote = drawerBody.querySelector('blockquote')?.textContent?.trim()
+      const heading = drawerBody.querySelector('strong')?.textContent?.trim()
+      if (heading) parts.push(heading)
+      if (quote) parts.push(quote)
+    }
+    if (!parts.length && statusLine.textContent?.trim()) parts.push(statusLine.textContent.trim())
+    return parts.join('。').slice(0, 600)
+  }
+
+  function startSpeaking() {
+    const c = curCopy()
+    if (speaking) { stopSpeaking(false); return }
+    const body = readSpeakableText()
+    if (!body) { setStatus(c.speakEmpty, 'info'); return }
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : null
+    const hasHan = /\p{Script=Han}/u.test(body)
+    const lang = !hasHan && /[A-Za-z]{3,}/.test(body) ? 'en' : activeLanguage() === 'en' && hasHan ? 'zh-CN' : activeLanguage()
+    const voice = synth && typeof window.SpeechSynthesisUtterance === 'function'
+      ? localVoices(synth.getVoices() || [], lang)[0]
+      : null
+    if (!voice) {
+      stopSpeaking(true)
+      setStatus(c.speakNoVoice, 'info')
+      return
+    }
+    const lines = splitSpeech(body)
+    if (!lines.length) { setStatus(c.speakEmpty, 'info'); return }
+    const token = ++speakToken
+    speaking = true
+    speakBtn.setAttribute('aria-pressed', 'true')
+    speakBtn.textContent = c.stopSpeak
+    setStatus(c.speaking, 'info')
+
+    const next = () => {
+      if (token !== speakToken) return
+      const line = lines.shift()
+      if (!line) { stopSpeaking(true); return }
+      const u = new SpeechSynthesisUtterance(line)
+      activeUtterance = u
+      u.voice = voice
+      u.lang = voice.lang
+      u.rate = 0.98
+      u.onend = () => { if (token === speakToken && activeUtterance === u) { activeUtterance = null; next() } }
+      u.onerror = () => { if (token === speakToken && activeUtterance === u) { stopSpeaking(true); setStatus(curCopy().speakNoVoice, 'info') } }
+      try { synth.speak(u) } catch { stopSpeaking(true); setStatus(curCopy().speakNoVoice, 'info') }
+    }
+    next()
   }
 
   function applyLocale() {
@@ -185,6 +260,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     auditBtn.textContent = c.exportAudit
     undoBtn.textContent = c.undo
     redoBtn.textContent = c.redo
+    speakBtn.textContent = speaking ? c.stopSpeak : c.speak
     drawerClose.textContent = c.drawerClose
     root.setAttribute('aria-label', c.brandTitle)
     if (noWebglEnterBtn) noWebglEnterBtn.textContent = c.noWebglEnter
@@ -658,6 +734,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       } catch { /* ignore storage errors */ }
       if (changed) bus.markExternalChange('ui_mode')
     }
+    if (!agentFirst) stopSpeaking(true)
     renderState()
   }
 
@@ -724,7 +801,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     renderState()
   }
 
+  speakBtn.onclick = () => startSpeaking()
+
   takeoverBtn.onclick = async () => {
+    stopSpeaking(true)
     const c = curCopy()
     router.cancel()
     const state = bus.getWorldState({ includeVisibleParts: false })
@@ -745,6 +825,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     }
     renderState()
   })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeaking(true) })
+  window.addEventListener('pagehide', () => stopSpeaking(true))
   document.addEventListener('guanluo:byok', () => renderState())
   window.addEventListener('hashchange', () => renderState())
   document.addEventListener('guanluo:language', () => {

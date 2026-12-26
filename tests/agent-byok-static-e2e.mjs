@@ -97,14 +97,31 @@ function startMockGateway({ cors }) {
       const choices = JSON.parse(body.messages?.[1]?.content || '[]')
       const shots = choices.filter(c => c.required).map(c => ({ index: c.index, seconds: 11, view: 'front', axis: 'z' }))
       content = JSON.stringify({ shots })
+    } else if (systemText.includes('为三维导览选择这轮要执行的资料工具')) {
+      const ctx = JSON.parse(body.messages?.[1]?.content || '{}')
+      content = JSON.stringify({ tools: ctx.pending || [] })
+    } else if (systemText.includes('按主题、受众及镜头顺序选节奏')) {
+      content = JSON.stringify({ pace: 'P0', focus: 'contrast' })
+    } else if (systemText.includes('观络导览撰稿人')) {
+      const payload = JSON.parse(body.messages?.[1]?.content || '{}')
+      const picks = Object.fromEntries(Object.keys(payload.shots || {}).map(k => [k, 'A']))
+      content = JSON.stringify(picks)
+    } else if (systemText.includes('为待审图谱编排通俗导读')) {
+      const payload = JSON.parse(body.messages?.[1]?.content || '{}')
+      const count = (payload.triples || []).length || 1
+      const picks = { intro: 0, focus: 0, ask: 0 }
+      for (let i = 0; i < count; i++) picks['line' + i] = 0
+      content = JSON.stringify(picks)
     } else {
       plannerStep++
       if (plannerStep === 1) {
         content = JSON.stringify({ action: 'tool', tool: 'viewport.set_layers', arguments: { bones: false } })
       } else if (plannerStep === 2) {
+        content = JSON.stringify({ action: 'tool', tool: 'creator.capture_frame', arguments: { label: 'E2E 采集分镜' } })
+      } else if (plannerStep === 3) {
         content = JSON.stringify({ action: 'tool', tool: 'knowledge.search_classics', arguments: { query: '肺经', lang: 'zh-CN' } })
       } else {
-        content = JSON.stringify({ action: 'done', reply: '已隐藏骨骼图层并检索肺经古籍，内容仅供科普参考，待专业复核。' })
+        content = JSON.stringify({ action: 'done', reply: '已隐藏骨骼图层、采集分镜并检索肺经古籍，内容仅供科普参考，待专业复核。' })
       }
     }
     res.writeHead(200, { 'Content-Type': 'application/json' })
@@ -215,7 +232,18 @@ try {
     null,
     { timeout: 25000 }
   )
-  assert.equal(gwB.requests.length - countBeforeS2, 3, 'expected 3 cross-origin BYOK calls (layers -> classics -> done)')
+  assert.equal(gwB.requests.length - countBeforeS2, 4, 'expected 4 cross-origin BYOK calls (layers -> capture -> classics -> done)')
+  const persistedWorks = await p.evaluate(() => JSON.parse(localStorage.getItem('guanluo.works.v1') || '[]'))
+  assert.equal(persistedWorks.some(w => w.name === 'E2E 采集分镜'), true, 'creator.capture_frame must persist to guanluo.works.v1')
+
+  // 7a. Local TTS button responds safely (no pageErrors; friendly fallback when headless has no local voice)
+  await p.click('#agentSpeakBtn')
+  const speakStatus = await p.textContent('#agentStatusLine')
+  assert.ok(speakStatus.includes('朗读') || speakStatus.includes('未检测到本机音色'), `unexpected TTS status: ${speakStatus}`)
+  if (await p.getAttribute('#agentSpeakBtn', 'aria-pressed') === 'true') {
+    await p.click('#agentSpeakBtn')
+  }
+
   // 7b. Verify Undo + Redo buttons round-trip
   assert.equal(await p.locator('#agentUndoBtn').isDisabled(), false, 'Undo button should be enabled after layers edit')
   await p.click('#agentUndoBtn')
@@ -284,7 +312,25 @@ try {
   await p.click('.planCard button:has-text("BYOK")')
   await p.waitForFunction(() => document.querySelector('.planCard')?.textContent?.includes('11秒'), null, { timeout: 20000 })
 
-  await p.click('#pocketClose')
+  // 8c. Classic guideCard reuses session BYOK
+  await p.fill('#pocketQuery', '肺经和大肠经的表里关系')
+  await p.click('#pocketForm button[type="submit"], #pocketForm button:last-of-type')
+  const hasGuideCard = await p.locator('.modelGuide summary').count()
+  if (hasGuideCard > 0) {
+    await p.click('.modelGuide summary')
+    await p.click('.modelGuide button:has-text("BYOK")')
+    await p.waitForFunction(() => document.querySelector('.modelGuide')?.textContent?.includes('图谱导读 · 待复核'), null, { timeout: 20000 })
+  }
+
+  // 8d. Classic #guideMaker uses session BYOK for model orchestration + s1 script
+  await p.click('#guideDoor')
+  await p.waitForSelector('#guideMaker[open]')
+  await p.selectOption('#guideMaker select', 'byok')
+  await p.fill('#guideMaker textarea', '用60秒讲解左腕后两线')
+  await p.click('#guideMaker form button')
+  await p.waitForFunction(() => document.querySelector('#guideRun')?.dataset?.mode === 'model', null, { timeout: 25000 })
+  await p.click('#guideClose')
+
   await p.click('#agentModeToggle')
   await p.waitForSelector('body.agentFirst #agentDock')
 

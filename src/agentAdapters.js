@@ -18,7 +18,11 @@ import { describeShare } from './shareLink.js'
 import { activeLanguage } from './studyLanguages.js'
 import { agentCopy } from './agentLocale.js'
 import { snapshotLayers } from './viewState.js'
-import { hasByokConfig } from './agentByokClient.js'
+import { hasByokConfig, runByokGuideStep } from './agentByokClient.js'
+import { availableLiveProvider } from './agentPlannerClient.js'
+import { creatorClip } from './creatorClip.js'
+import { fromStep, validatePack } from './extensionPacks.js'
+import { worksKey, collection, checkedWorks } from './workArchive.js'
 
 function agentError(code, message) {
   const err = new Error(message)
@@ -65,8 +69,63 @@ export function createAgentAdapters(env) {
     guideMaker,
     capturePublicScene,
     local,
-    getDictation
+    getDictation,
+    guideModelStep = null,
+    storage = typeof localStorage !== 'undefined' ? localStorage : null
   } = env
+
+  function safeGetWorksRaw() {
+    if (!storage) return null
+    try { return storage.getItem(worksKey) } catch { return null }
+  }
+
+  function safeRestoreWorksRaw(raw) {
+    if (!storage) return
+    try {
+      if (raw == null) storage.removeItem(worksKey)
+      else storage.setItem(worksKey, raw)
+    } catch { /* ignore storage errors */ }
+  }
+
+  function cleanPackLabel(value, fallback) {
+    const cleaned = String(value || '')
+      .replace(/[<>&\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '')
+      .trim()
+      .slice(0, 50)
+    return cleaned || fallback
+  }
+
+  function resolveGuideDecider() {
+    if (typeof guideModelStep === 'function') return guideModelStep
+    const chosen = availableLiveProvider()
+    if (!chosen) return null
+    if (chosen === 'byok') {
+      return (context, signal, ms) => {
+        const timeout = AbortSignal.timeout(ms || 28000)
+        const linked = signal ? AbortSignal.any([signal, timeout]) : timeout
+        return runByokGuideStep({ context, signal: linked })
+      }
+    }
+    if (local?.() && (chosen === 'deepseek' || chosen === 'ollama') && typeof fetch === 'function') {
+      return async (context, signal, ms) => {
+        const timeout = AbortSignal.timeout(ms || 28000)
+        const linked = signal ? AbortSignal.any([signal, timeout]) : timeout
+        const res = await fetch('/agent/step', {
+          method: 'POST',
+          signal: linked,
+          redirect: 'error',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Guanluo': typeof document !== 'undefined' ? (document.body.dataset.models || '') : ''
+          },
+          body: JSON.stringify({ consent: true, provider: chosen, context })
+        })
+        if (!res.ok) throw Error(res.status === 429 ? 'busy' : 'service')
+        return await res.json()
+      }
+    }
+    return null
+  }
 
   let lastDraft = null
   let lastViewPreset = 'front'
@@ -204,6 +263,7 @@ export function createAgentAdapters(env) {
       lastViewPreset,
       lastDraft: lastDraft ? structuredClone(lastDraft) : null,
       capturedCount: capturedFrames.length,
+      worksRaw: safeGetWorksRaw(),
       guideSnap: showcase?.active ? { ...showcase.snapshot(), paused: showcase.paused, tour: showcase.tour } : null
     }
   }
@@ -215,8 +275,11 @@ export function createAgentAdapters(env) {
     if (typeof snap.ink === 'boolean') setInk(snap.ink)
     if (snap.lastViewPreset) lastViewPreset = snap.lastViewPreset
     lastDraft = snap.lastDraft ? structuredClone(snap.lastDraft) : null
-    while (capturedFrames.length > (snap.capturedCount ?? capturedFrames.length)) {
-      capturedFrames.pop()
+    if (capturedFrames.length !== (snap.capturedCount ?? capturedFrames.length)) {
+      while (capturedFrames.length > (snap.capturedCount ?? capturedFrames.length)) {
+        capturedFrames.pop()
+      }
+      if (Object.hasOwn(snap, 'worksRaw')) safeRestoreWorksRaw(snap.worksRaw)
     }
     if (snap.guideSnap?.tour && snap.guideSnap.steps?.length && visual) {
       const d = snap.guideSnap.tour
@@ -477,7 +540,10 @@ export function createAgentAdapters(env) {
         ...(args.topic === 'frame' && !parsed.hash ? { hash: captureFrameHash() } : {})
       }
       delete task.dualSide
-      const draft = await runGuide(task, {})
+      const requestedMode = args.mode === 'model' ? 'model' : 'local'
+      const decider = requestedMode === 'model' && task.topic !== 'middle' ? resolveGuideDecider() : null
+      const draft = await runGuide(task, decider ? { decide: decider, write: decider } : {})
+      const fallbackReason = requestedMode === 'model' && task.topic !== 'middle' && !decider ? 'no_live_provider' : null
       const outcome = draftOutcome(draft)
       const shareable = isShareableDraft(draft)
       lastDraft = draft
@@ -486,11 +552,14 @@ export function createAgentAdapters(env) {
       return {
         summary: outcome === 'text_only'
           ? `已收窄为文字对读（${draft.task.topic}，不可分享）`
-          : `已规划 ${draft.task.topic} 导览（${draft.task.lang} · ${draft.task.seconds}s · ${draft.rows.length} 镜）`,
+          : `已规划 ${draft.task.topic} 导览（${draft.task.lang} · ${draft.task.seconds}s · ${draft.rows.length} 镜${draft.mode === 'model' ? ' · 模型' : ''}）`,
         data: {
           outcome,
           shareable,
           mode: draft.mode,
+          requestedMode,
+          ...(fallbackReason ? { fallbackReason } : {}),
+          ...(draft.script ? { script: draft.script } : {}),
           playingOnCanvas: started,
           task: draft.task,
           notice: draft.notice || null,
@@ -603,16 +672,52 @@ export function createAgentAdapters(env) {
     'creator.capture_frame'(args) {
       const scene = capturePublicScene?.()
       if (!scene) throw agentError(ERROR_CODES.VALIDATION_FAILED, '当前场景无法采集分镜快照。')
+      const st = getState()
+      let hash = null
+      try { hash = describeShare(scene)?.hash || null } catch { hash = null }
+      const clip = hash ? creatorClip(hash) : null
+      const step = clip || { kind: 'route', id: st.routeId || 'LU', side: st.side || 'L', seconds: 10 }
+      const sceneEntry = fromStep(step)
+      const safeLabel = cleanPackLabel(args.label, `分镜 ${capturedFrames.length + 1}`)
+      const packId = `cap-${Date.now().toString(36)}-${(capturedFrames.length + 1).toString(36)}`
+      const pack = validatePack({
+        format: 'guanluo-pack',
+        api: 1,
+        requires: '3.0',
+        kind: 'story',
+        id: packId,
+        version: '1.0.0',
+        title: safeLabel,
+        author: '观络 Agent',
+        license: 'CC-BY-4.0',
+        source: '依据观络内置公开三维场景采集。仅供科普，待专业复核。',
+        data: { scenes: [sceneEntry] }
+      })
+      let persisted = false
+      let worksCount = null
+      if (storage) {
+        try {
+          const rows = collection(storage)
+          const next = checkedWorks([...rows, { name: safeLabel, item: pack }])
+          storage.setItem(worksKey, JSON.stringify(next))
+          persisted = true
+          worksCount = next.length
+        } catch {
+          persisted = false
+        }
+      }
       const entry = {
-        id: `cap_${Date.now().toString(36)}`,
-        label: args.label || `分镜 ${capturedFrames.length + 1}`,
+        id: pack.id,
+        label: safeLabel,
         timestamp: new Date().toISOString(),
-        scene
+        sceneKey: sceneEntry.key,
+        scene,
+        pack
       }
       capturedFrames.push(entry)
       return {
-        summary: `采集分镜「${entry.label}」`,
-        data: { id: entry.id, label: entry.label, count: capturedFrames.length }
+        summary: `采集分镜「${entry.label}」${persisted ? '（已持久化）' : ''}`,
+        data: { id: entry.id, label: entry.label, sceneKey: sceneEntry.key, persisted, worksCount, count: capturedFrames.length }
       }
     },
 

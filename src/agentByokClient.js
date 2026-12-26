@@ -5,6 +5,8 @@ import { buildAgentNativePrompt, parseAgentNativeModelOutput } from './agentPlan
 import { buildChatPrompt, buildPlanPrompt, parseJsonObject } from './chatPromptCore.js'
 import { checked } from './chatKnowledge.js'
 import { checkedPlan } from './shotOptions.js'
+import { runGuideStepWithModel } from './guideStepCore.js'
+import { guideSpec, guideText } from './guided.js'
 
 export const BYOK_SESSION_KEY = 'guanluo.byok.session.v1'
 
@@ -390,4 +392,56 @@ export async function runByokPlan({
   }
   checkedPlan(keys, data.shots)
   return data.shots.map(({ index, seconds, view, axis }) => ({ index, seconds, view, axis }))
+}
+
+export async function runByokGuideStep({
+  context,
+  config = null,
+  fetchImpl = globalThis.fetch,
+  signal = null
+} = {}) {
+  const resolved = config || loadByokConfig()
+  if (!resolved) {
+    throw Object.assign(new Error('未配置当前会话的自定义 API（BYOK）。'), { code: 'BYOK_NOT_CONFIGURED' })
+  }
+  return runGuideStepWithModel(
+    context,
+    async ({ messages }, sig) => {
+      const { content } = await callByokChatCompletions({
+        config: resolved,
+        messages,
+        maxTokens: 600,
+        fetchImpl,
+        signal: sig
+      })
+      return parseJsonObject(content)
+    },
+    signal
+  )
+}
+
+export async function runByokGuideCard({
+  refs,
+  config = null,
+  fetchImpl = globalThis.fetch,
+  signal = null
+} = {}) {
+  const spec = guideSpec(refs)
+  const resolved = config || loadByokConfig()
+  if (!resolved) {
+    throw Object.assign(new Error('未配置当前会话的自定义 API（BYOK）。'), { code: 'BYOK_NOT_CONFIGURED' })
+  }
+  const { content } = await callByokChatCompletions({
+    config: resolved,
+    messages: spec.messages,
+    maxTokens: 600,
+    fetchImpl,
+    signal
+  })
+  const picks = parseJsonObject(content)
+  if (!picks) {
+    throw Object.assign(new Error('导读返回内容不符合 JSON 格式。'), { code: 'INVALID_RESPONSE' })
+  }
+  const guide = guideText(refs, picks)
+  return { picks, guide }
 }

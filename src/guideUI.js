@@ -6,6 +6,7 @@ import {tourIntent,reviseGuide,confirmRevision,cueSource} from './guidePlayback.
 import {formatTimingSummary} from './guideTiming.js'
 import {local} from './models.js'
 import {runGuide} from './guideRunner.js'
+import {hasByokConfig,runByokGuideStep} from './agentByokClient.js'
 import {activeLanguage} from './studyLanguages.js'
 import {traditionalText} from './chineseScript.js'
 import css from './guideUI.css'
@@ -637,6 +638,7 @@ export function describeTailError(err){
 }
 function providerName(id){
  if(id==='deepseek')return document.body.dataset.sleepFlash==='true'?'DeepSeek Flash':'DeepSeek'
+ if(id==='byok')return '自定义 API (BYOK)'
  return id==='ollama'?'Ollama':'本机规则'
 }
 
@@ -669,7 +671,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
  }
  function pickProvider(){
    mode.replaceChildren()
-   const choices=local()?(document.body.dataset.planners||'').split(',').filter(v=>['ollama','deepseek'].includes(v)):[]
+   const choices=local()?(document.body.dataset.planners||'').split(',').filter(v=>['ollama','deepseek'].includes(v)):(hasByokConfig()?['byok']:[])
    const status=add(mode,'div','')
    status.id='guideModeStatus'
    status.setAttribute('role','status')
@@ -699,6 +701,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    syncStatus()
    add(mode,'small','默认使用本机规则；仅在你主动选择模型后，本次制作与确认改稿才会请求外部模型。')
  }
+ document.addEventListener('guanluo:byok',()=>{if(modal.open&&!modal.dataset.reading)pickProvider()})
  const examples=[
    [themes.wrist,'用一分钟带我看懂肺经为什么分成两条线。'],
    ['英文导览','给外国游客制作一份英文中医文化导览。'],
@@ -807,6 +810,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        const cancel=()=>timeout.abort()
        signal.addEventListener('abort',cancel)
        try{
+         if(activeProvider==='byok'){
+           return await runByokGuideStep({context,signal:timeout.signal})
+         }
          const res=await fetch('/agent/step',{method:'POST',signal:timeout.signal,redirect:'error',
            headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},
            body:JSON.stringify({consent:true,provider:activeProvider,context})})

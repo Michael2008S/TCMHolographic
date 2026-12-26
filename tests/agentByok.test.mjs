@@ -18,8 +18,13 @@ import {
   testByokConnection,
   runByokAgentStep,
   runByokChat,
-  runByokPlan
+  runByokPlan,
+  runByokGuideStep,
+  runByokGuideCard
 } from '../src/agentByokClient.js'
+import { runGuideStepWithModel } from '../src/guideStepCore.js'
+import { fromStep, validatePack } from '../src/extensionPacks.js'
+import { worksKey, collection, checkedWorks } from '../src/workArchive.js'
 import { createAgentBus } from '../src/agentBus.js'
 import { classifySystem1 } from '../src/agentRouter.js'
 import { AGENT_TOOLS } from '../src/agentSchemas.js'
@@ -279,4 +284,70 @@ test('runByokChat and runByokPlan reuse shared prompt builders and enforce safet
   })
   assert.ok(planShots.length >= 2)
   assert.equal(planShots[0].seconds, 8)
+})
+
+test('guideStepCore, runByokGuideStep, and runByokGuideCard execute tool/pace/script/card flows cleanly', async () => {
+  const cfg = { baseUrl: 'https://gateway.example/v1', model: 'deepseek-flash', apiKey: 'sk-test-secret-0003' }
+  const toolCtx = {
+    topic: 'wrist',
+    lang: 'zh-CN',
+    audience: 'visitor',
+    seconds: 60,
+    sources: 0,
+    edges: 0,
+    kinds: [],
+    pending: ['search_classics', 'query_knowledge'],
+    repair: 'none'
+  }
+  const pickedTools = await runByokGuideStep({
+    context: toolCtx,
+    config: cfg,
+    fetchImpl: async () => Response.json({ choices: [{ message: { content: '{"tools":["search_classics"]}' } }] })
+  })
+  assert.deepEqual(pickedTools, { tools: ['search_classics'] })
+
+  const paceCtx = {
+    topic: 'wrist',
+    lang: 'zh-CN',
+    audience: 'visitor',
+    seconds: 60,
+    sources: 2,
+    edges: 3,
+    kinds: ['route', 'point', 'point', 'fork'],
+    pending: [],
+    repair: 'none'
+  }
+  const pickedPace = await runGuideStepWithModel(paceCtx, async () => ({ pace: 'P0', focus: 'contrast' }))
+  assert.equal(pickedPace.focus, 'contrast')
+  assert.equal(pickedPace.durations.reduce((a, b) => a + b, 0), 60)
+
+  const cardOut = await runByokGuideCard({
+    refs: ['R03'],
+    config: cfg,
+    fetchImpl: async () => Response.json({
+      choices: [{ message: { content: '{"intro":0,"focus":0,"ask":0,"line0":0}' } }]
+    })
+  })
+  assert.equal(cardOut.guide.lines.length, 1)
+  assert.ok(cardOut.guide.speech.length > 0)
+
+  // Persistence schema compatibility used by creator.capture_frame
+  const store = memStorage()
+  const pack = validatePack({
+    format: 'guanluo-pack',
+    api: 1,
+    requires: '3.0',
+    kind: 'story',
+    id: 'cap-test-1',
+    version: '1.0.0',
+    title: '左腕采集',
+    author: '观络 Agent',
+    license: 'CC-BY-4.0',
+    source: '依据观络内置公开三维场景采集。仅供科普，待专业复核。',
+    data: { scenes: [fromStep({ kind: 'route', id: 'LU', side: 'L', seconds: 10 })] }
+  })
+  const rows = checkedWorks([...collection(store), { name: '左腕采集', item: pack }])
+  store.setItem(worksKey, JSON.stringify(rows))
+  assert.equal(collection(store).length, 1)
+  assert.equal(collection(store)[0].item.id, 'cap-test-1')
 })
