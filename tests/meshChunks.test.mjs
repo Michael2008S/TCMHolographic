@@ -51,3 +51,21 @@ test('each downloaded coordinate, index and bound agrees with the offline geomet
  assert.throws(()=>decodeMeshes(new Uint8Array([128]),[['bad',1,0]]))
  assert.throws(()=>decodeMeshes(new Uint8Array([1]),[]))
 })
+
+test('parallel mesh progress uses byte totals, not file counts or elapsed time',async()=>{
+ const {meshProgress}=await import('../src/meshChunks.js')
+ assert.deepEqual(meshProgress([{loaded:20,bytes:20},{loaded:5,bytes:80}]),{loaded:25,total:100,percent:25})
+ assert.equal(meshProgress([{loaded:1,bytes:3}]).percent,33)
+ assert.equal(meshProgress([{loaded:4,bytes:4}]).percent,100)
+ assert.equal(meshProgress([{loaded:4,bytes:4},{loaded:1}]).percent,null)
+})
+
+test('a same-size corrupted stream fails verification before decompression or storage',async t=>{
+ const {getChunk}=await import('../src/meshChunks.js')
+ for(const [key,value] of Object.entries({location:{href:'https://example.org/'},fetch:async()=>new Response(new Uint8Array([1,2,3]))})){
+  const old=Object.getOwnPropertyDescriptor(globalThis,key)
+  t.after(()=>old?Object.defineProperty(globalThis,key,old):delete globalThis[key])
+  Object.defineProperty(globalThis,key,{configurable:true,value})
+ }
+ await assert.rejects(getChunk({file:'mesh.bin',bytes:3,sha256:'00'.repeat(32)}),/校验失败/)
+})

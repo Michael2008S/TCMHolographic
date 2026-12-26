@@ -23,17 +23,80 @@ export function decodeMeshes(bytes,records){
  return result
 }
 
-export async function getChunk({file,sha256}){
+// Count compressed bytes across concurrent files. Keep completed files in
+// the denominator until the last member of the batch finishes.
+const downloads=new Map()
+export function meshProgress(parts){
+ let loaded=0,total=0,known=true
+ for(const item of parts){
+  loaded+=item.loaded
+  total+=item.bytes||0
+  if(!item.bytes)known=false
+ }
+ return {loaded,total,percent:known&&total?Math.min(100,Math.floor(loaded*100/total)):null}
+}
+function paint(){
+ if(typeof document==='undefined')return
+ const {loaded,total,percent}=meshProgress(downloads.values())
+ const panel=document.getElementById('guideDownload')
+ const lang=panel?.lang||document.documentElement.lang
+ const [title,preparing]=lang==='en'?['3D download','Preparing 3D view…']:
+   lang==='zh-Hant'?['下載三維模型','正在準備三維畫面…']:['下载三维模型','正在准备三维画面…']
+ const mb=n=>(n/1048576).toFixed(2)
+ const label=percent===100?preparing:percent===null?title+' '+mb(loaded)+' MiB':
+   title+' '+percent+'% · '+mb(loaded)+' / '+mb(total)+' MiB'
+ const loading=document.getElementById('loading')
+ const status=document.getElementById('meshStatus')
+ if(loading&&!loading.hidden){
+  loading.textContent=label
+  if(panel){
+   panel.firstElementChild.textContent=label
+   if(percent===null)panel.lastElementChild.removeAttribute('value')
+   else panel.lastElementChild.value=percent
+  }
+ }else if(status&&!status.hidden&&status.lastElementChild.hidden)status.firstElementChild.textContent=label
+}
+
+export async function getChunk({file,sha256,bytes}){
  const url=new URL(file,location.href)
  const uncontrolled=!navigator.serviceWorker?.controller
  const integrity='sha256-'+btoa(String.fromCharCode(...sha256.match(/../g).map(x=>parseInt(x,16))))
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000)
+ const item={bytes,loaded:0}
+ downloads.set(controller,item)
+ paint()
  let raw
  try{
-  const response=await fetch(url,{redirect:'error',credentials:'same-origin',integrity,signal:controller.signal})
+  // Fetch with SRI buffers the entire response. In secure contexts verify
+  // the identical SHA-256 after streaming, before caching or decompressing.
+  const subtle=globalThis.crypto?.subtle
+  const response=await fetch(url,{redirect:'error',credentials:'same-origin',integrity:subtle?'':integrity,signal:controller.signal})
   if(!response.ok)throw Error('三维文件不可用')
-  raw=await response.arrayBuffer()
- }finally{clearTimeout(timer)}
+  if(!item.bytes&&!response.headers.has('content-encoding'))item.bytes=Number(response.headers.get('content-length'))||0
+  if(response.body?.getReader){
+   const reader=response.body.getReader(),chunks=[]
+   for(;;){
+    const {done,value}=await reader.read()
+    if(done)break
+    item.loaded+=value.byteLength
+    if(bytes&&item.loaded>bytes){await reader.cancel();throw Error('三维文件长度不匹配')}
+    chunks.push(value)
+    paint()
+   }
+   raw=await new Blob(chunks).arrayBuffer()
+  }else raw=await response.arrayBuffer()
+  if(bytes&&raw.byteLength!==bytes)throw Error('三维文件长度不匹配')
+  if(subtle){
+   const digest=new Uint8Array(await subtle.digest('SHA-256',raw))
+   if('sha256-'+btoa(String.fromCharCode(...digest))!==integrity)throw Error('三维文件校验失败')
+  }
+  item.loaded=raw.byteLength
+  paint()
+ }finally{
+  clearTimeout(timer)
+  item.done=true
+  if([...downloads.values()].every(part=>part.done))downloads.clear()
+ }
  // Before a worker controls the first visit, retain the verified response
  // so the offline download does not fetch the initial 3D files twice.
  if(uncontrolled&&globalThis.caches){

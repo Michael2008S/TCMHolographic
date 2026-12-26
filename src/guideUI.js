@@ -911,6 +911,16 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      }
    }
    if(task.topic!=='digits'&&isReceiver){
+     if(document.getElementById('loading')?.hidden===false){
+       const box=add(out,'div','')
+       box.id='guideDownload'
+       box.lang=uiLang
+       const label=add(box,'span',uiLang==='en'?'Preparing 3D…':uiLang==='zh-Hant'?'準備三維模型…':'准备三维模型…')
+       label.id='guideDownloadLabel'
+       const bar=add(box,'progress','')
+       bar.max=100
+       bar.setAttribute('aria-labelledby',label.id)
+     }
      add(out,'button',notice?c.confirmPlay:c.startTour,()=>start()).id='guidePlay'
    }
    if(notice)add(out,'p',uiLang==='zh-CN'?notice:c.reviewPending)

@@ -1,4 +1,7 @@
 #guideMaker{box-sizing:border-box;width:min(560px,94vw);max-width:calc(100vw - 12px);max-height:88vh;max-height:88dvh;overflow-y:auto;overflow-x:hidden;border:1px solid #476861;background:#102829;color:#f4f3de;padding:clamp(12px,3vw,24px);border-radius:20px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
+#guideDownload{margin:8px 0;padding:10px 12px;border-radius:10px;background:#09201f;color:#bcf5e6;font-size:14px;font-variant-numeric:tabular-nums}
+#guideDownload progress{display:block;width:100%;height:10px;margin-top:6px;accent-color:#62dfc2}
+body:has(#loading[hidden]) #guideDownload{display:none}
 #guideMaker header,#guideMaker form{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #guideMaker header{position:sticky;top:calc(-1 * clamp(12px,3vw,24px));z-index:2;background:#102829;padding-block:8px;box-shadow:0 -12px 0 #102829;flex-wrap:nowrap}
 #guideMaker header h2{flex:1;min-width:0;font-size:clamp(17px,4.5vw,21px);margin:0;line-height:1.25}

@@ -41,7 +41,7 @@ export async function splitGeometry(){
   const sha256=createHash('sha256').update(blob).digest('hex')
   const file='mesh-'+key+'-'+sha256.slice(0,16)+'.bin'
   chunks.set(file,blob)
-  return {file,sha256}
+  return {file,sha256,bytes:blob.byteLength}
  }
  const model=chunk('body',await readFile('data/lung-meridian.glb'))
  const groups=Object.entries(regions).map(([region,keys])=>{

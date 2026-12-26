@@ -74,6 +74,10 @@ export function plan(mode,paths=[]){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
      }
+     if(path==='tools/mesh-chunks.mjs'||path==='tests/meshChunks.test.mjs'){
+       keys.push('site/meshDemand','core/renderQuality','core/spatial')
+       continue
+     }
      if(path==='src/staticAudioManifest.json'||/^speech\/static-audio\/tts-[0-9a-f]{16}\.mp3$/.test(path)||path==='tools/build-static-audio.mjs'){
        keys.push('core/welcome','core/sceneContext','roadmap/roadmapAI','site/pwa')
        continue
