@@ -9,6 +9,7 @@ export function normAgentLang(lang) {
 
 const COPY = {
   'zh-CN': {
+    workshop: ['制作展项','展项','受众','导览语言','时长（秒）','普通游客','儿童','生成导览'],
     toggleAgent: 'Agent 模式',
     toggleClassic: '经典模式',
     toggleTitle: '切换为 Agent 极简操作模式',
@@ -119,6 +120,7 @@ const COPY = {
     }
   },
   'zh-Hant': {
+    workshop: ['製作展項','展項','觀眾','導覽語言','時長（秒）','一般遊客','兒童','生成導覽'],
     toggleAgent: 'Agent 模式',
     toggleClassic: '經典模式',
     toggleTitle: '切換為 Agent 極簡操作模式',
@@ -229,6 +231,7 @@ const COPY = {
     }
   },
   en: {
+    workshop: ['Create tour','Exhibit','Audience','Tour language','Seconds','Visitors','Children','Build tour'],
     toggleAgent: 'Agent Mode',
     toggleClassic: 'Classic',
     toggleTitle: 'Switch to minimalist Agent-First mode',

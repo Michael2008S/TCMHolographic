@@ -1,6 +1,8 @@
 // Optional Agent-First minimalist UI mode (default OFF; Classic UI preserved).
 // Full trilingual (zh-CN / zh-Hant / en), multi-turn memory, sanitized audit export.
 import css from './agentMode.css'
+import { guideChoice } from './agentRouter.js'
+import { guideRanges } from './guideDecision.js'
 import { classifyTraceEvent } from './guideUI.js'
 import { availableLiveProviders } from './agentPlannerClient.js'
 import { activeLanguage } from './studyLanguages.js'
@@ -644,6 +646,55 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     drawer.hidden = false
   }
 
+  function openWorkshop() {
+    const c = curCopy()
+    const [title,subject,audience,language,time,visitor,child,create] = c.workshop
+    drawerTitle.textContent = title
+    drawerBody.replaceChildren()
+    const pane = el('form', { id: 'agentWorkshop' })
+    function field(key, caption, choices) {
+      const label = el('label', {}, caption)
+      const field = el('select', { name: key })
+      for (const [value, text] of Object.entries(choices)) field.add(new Option(text, value))
+      label.append(field)
+      pane.append(label)
+      return field
+    }
+    const labels = c.guideLabels
+    const topic = field('exhibit', subject, {
+      R: labels.R + ' · ' + labels.wrist, L: labels.L + ' · ' + labels.wrist,
+      breath: labels.breath, digits: labels.digits, frame: labels.frame
+    })
+    const people = field('audience', audience, { visitor, child })
+    const lang = field('language', language, { 'zh-CN':'简体中文', 'zh-Hant':'繁體中文', en:'English' })
+    lang.value = c.lang
+    const duration = el('label', {}, time)
+    const seconds = el('input', { name:'seconds', type:'number', step:'1', required:'' })
+    const limits = el('small')
+    duration.append(seconds, limits)
+    const key = () => ['L','R'].includes(topic.value) ? 'wrist' : topic.value
+    topic.onchange = () => {
+      const range = guideRanges[key()]
+      seconds.min = range.min
+      seconds.max = range.max
+      seconds.value = range.default
+      limits.textContent = range.min + '–' + range.max + ' s'
+    }
+    topic.onchange()
+    pane.append(duration, el('button', { type:'submit' }, create))
+    pane.onsubmit = event => {
+      event.preventDefault()
+      if (!pane.reportValidity() || sendBtn.disabled) return
+      const { prompt } = guideChoice({topic:key(), side:topic.value, seconds:seconds.valueAsNumber,
+        lang:lang.value, audience:people.value}, title)
+      drawer.hidden = true
+      runIntent(prompt)
+    }
+    drawerBody.append(pane)
+    drawer.hidden = false
+    topic.focus()
+  }
+
   function openQuizDrawer() {
     const c = curCopy()
     const state = bus.getWorldState({ includeVisibleParts: false })
@@ -863,8 +914,14 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
     const chips = guideChoices?.length ? guideChoices : c.quickChips(state).map(label => ({ label, prompt: label }))
     quickChips.replaceChildren()
-    for (const { label, prompt } of chips) {
-      const b = el('button', { type: 'button', 'data-agent-chip': label }, label)
+    if (!guideChoices?.length && !receiver && state.viewport.webglAvailable !== false) {
+      const choose = el('button', { id:'agentWorkshopOpen', type:'button' }, c.workshop[0])
+      choose.onclick = openWorkshop
+      quickChips.append(choose)
+    }
+    for (const { label, prompt, seconds, language } of chips) {
+      const detail = language && !label.endsWith(' s') ? ' · ' + language + ' ' + seconds + 's' : ''
+      const b = el('button', { type: 'button', 'data-agent-chip': label }, label + detail)
       b.onclick = () => runIntent(prompt)
       quickChips.append(b)
     }

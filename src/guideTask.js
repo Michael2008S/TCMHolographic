@@ -147,8 +147,12 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
   hasTraditional?'zh-Hant':
   englishOnly?'en':
   fallbackLang
+ const wristView=/背面|手背|\b(?:rear|back)\s+view\b/i.test(q)?'rear':
+   /正面|掌心|\b(?:front|palm)\s+view\b/i.test(q)?'front':
+   /侧面|\bside\s+view\b/i.test(q)?'side':undefined
  const audience=/小学生|儿童|小朋友|\b(?:kids?|child(?:ren)?|elementary|primary\s+school)\b/i.test(q)?'child':'visitor'
  return {topic,lang:resolvedLang,side:resolvedSide,...(dualSide?{dualSide:true}:{}),hash,audience,
+   ...(topic==='wrist'&&wristView?{wristView}:{}),
    explicit:timing.explicit,seconds:timing.explicit?timing.total:defaultSeconds(topic)}
 }
 export function preflightTask(t){

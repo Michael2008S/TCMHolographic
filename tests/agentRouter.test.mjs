@@ -102,13 +102,15 @@ test('topic and side choices preserve language, audience and explicit duration w
   const pick=async prompt=>router.handle(prompt,{consent:true})
   const topic=await pick('给外国游客制作一份英文中医文化导览。')
   assert.equal(topic.reason,'guide_topic')
-  const side=await pick(topic.choices.find(c=>c.label==='腕后两线').prompt)
+  const direct=topic.choices.find(c=>c.label==='右腕 · 腕后两线')
+  assert.ok(direct)
+  const side=await pick('用一分钟带我看懂肺经为什么分成两条线。')
   assert.equal(side.reason,'guide_side')
   const both=await pick('请给左右手做个45秒繁体儿童腕后两线导览')
   assert.equal(both.reason,'guide_side')
   assert.match(both.message,/一侧/)
   assert.equal(executed.length,0)
-  await pick(side.choices[1].prompt)
+  await pick(direct.prompt)
   await pick(both.choices[0].prompt)
   assert.deepEqual(executed.map(([,a])=>[a.lang,a.side,a.audience,a.seconds]),[['en','R','visitor',60],['zh-Hant','L','child',45]])
   assert.equal(classifySystem1('请检查当前导览是否已核验就绪，如果可以，帮我发起二维码分享准备流程，注意遵守人工确认规则。').routed,'defer_to_planner')
@@ -535,4 +537,17 @@ test('premature summaries after search and planning resume the missing tour step
   const out=await router.handle('给展馆准备一段演示，先检索腕后的古籍原文，再用模型编排60秒右腕后两线讲解，最后展示第一镜出处。',{consent:true})
   assert.equal(out.ok,true)
   assert.deepEqual(tools,Object.keys(data))
+})
+
+test('展项选择直接携带三语、儿童、侧别和秒数，所有入口使用同一任务分类',async()=>{
+ const {guideChoice}=await import('../src/agentRouter.js')
+ for(const lang of ['zh-CN','zh-Hant','en'])for(const audience of ['visitor','child']){
+   for(const [topic,seconds,side] of [['wrist',30,'L'],['wrist',60,'R'],['digits',30],['breath',30],['frame',8]]){
+     const {prompt}=guideChoice({topic,lang,audience,side,seconds},'')
+     const result=classifySystem1(prompt)
+     assert.equal(result.calls?.[0]?.tool,'guide.plan',prompt)
+     const args=result.calls[0].args
+     assert.deepEqual([args.topic,args.lang,args.audience,args.side,args.seconds],[topic,lang,audience,side,seconds])
+   }
+ }
 })

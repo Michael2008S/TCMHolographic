@@ -93,12 +93,13 @@ function sanitizeCalls(calls) {
 
 // Offer a fresh, explicit local command. Never submit an adjusted duration
 // or fill in a choice until the user selects it.
-function guideChoice(task, label) {
+export function guideChoice(task, label) {
   const lang = {en:'英文','zh-Hant':'繁体中文','zh-CN':'简体中文'}[task.lang]
   const side = task.topic !== 'wrist' ? '' : task.dualSide ? '左右手' : task.side === 'L' ? '左手' : task.side === 'R' ? '右手' : ''
   const audience = task.audience === 'child' ? '儿童' : '游客'
-  const prompt = `制作${task.seconds}秒${lang}${audience}${side}${themes[task.topic]}导览`
-  return { label, prompt }
+  const direction = task.topic==='wrist' ? ({rear:'背面',front:'正面',side:'侧面'})[task.wristView] || '' : ''
+  const prompt = `制作${task.seconds}秒${lang}${audience}${side}${direction}${themes[task.topic]}导览`
+  return { label, prompt, seconds: task.seconds, language: task.lang, audience: task.audience }
 }
 
 export function classifySystem1(input, state = {}) {
@@ -278,7 +279,14 @@ export function classifySystem1(input, state = {}) {
     const copy = agentCopy(lang)
     // A request to inspect an existing tour (e.g. approval/readiness) is not creation.
     if (!topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
-      const choices = Object.keys(themes).map(key => guideChoice(chooseTheme(parsed,key),copy.guideLabels[key]))
+      const choices = Object.keys(themes).flatMap(key => {
+        const task = chooseTheme(parsed, key)
+        if (key !== 'wrist') return [guideChoice(task, copy.guideLabels[key])]
+        // Include the wrist side in this very choice, without assuming one.
+        const sides = task.side ? [task.side] : ['L','R']
+        return sides.map(side => guideChoice({ ...task, side, dualSide:false },
+          copy.guideLabels[side] + ' · ' + copy.guideLabels.wrist))
+      })
       return { routed:'clarify', reason:'guide_topic', message:copy.chooseGuideTopic, choices }
     }
     if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
