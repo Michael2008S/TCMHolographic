@@ -9,6 +9,8 @@ from tools.portable import DOCS, add_guides, check_guides
 def check(ref):
     with zipfile.ZipFile(io.BytesIO(), 'w') as archive:
         add_guides(archive, Path('.'), 'a' * 40)
+        assert b'guide-trial.html' in archive.read('docs/competition-delivery.md')
+        assert b'guanluo.anonymous-trial.v1' in archive.read('docs/guide-trial.html')
         for name in DOCS:
             assert archive.getinfo(name).orig_filename == name
             if name != 'docs/desktop.md':

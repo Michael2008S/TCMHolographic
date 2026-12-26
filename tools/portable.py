@@ -10,6 +10,7 @@ DOCS = (
     'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md',
     '课堂讲稿复核清单.md', '病机与图谱复核清单.md', 'data/teaching-graph.json',
     'docs/desktop.md', 'docs/projection.md', 'docs/flash.md',
+    'docs/competition-delivery.md', 'docs/guide-trial.html',
 )
 
 
