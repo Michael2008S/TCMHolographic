@@ -380,3 +380,24 @@ test('follow-ups receive only public excerpts from the same provider',async()=>{
   }
   assert.deepEqual(seen,[undefined,[{id:'w1',quote:'從腕後直出次指內廉',ref:'经脉',plain:'食指内侧'}],undefined,undefined])
 })
+
+test('multi-step restoration cannot undo unrelated work or enable unrelated layers', async()=>{
+  const {bus,executed}=makeTestBus()
+  const prompt='把刚才隐藏的图层恢复，再查询肺经关系'
+  const router=createAgentRouter({bus,planner:async({step,state})=>{
+    assert.equal(state.restoreLayer,step < 3 ? 'bones' : undefined)
+    return [
+      {tool:'session.undo',arguments:{steps:1}},
+      {tool:'viewport.set_layers',arguments:{bones:true,stomach:true}},
+      {tool:'viewport.set_layers',arguments:{bones:true}},
+      {tool:'knowledge.query_graph',arguments:{nodeId:'LU'}},
+      {done:true,reply:'已恢复刚才隐藏的骨骼图层，待专业复核。'}
+    ][step]
+  }})
+  assert.equal((await router.handle(prompt,{consent:true})).code,'CLARIFICATION_NEEDED')
+  await router.handle('关闭骨骼图层')
+  const out=await router.handle(prompt,{consent:true})
+  assert.equal(out.ok,true)
+  assert.deepEqual(executed.map(([t])=>t),['viewport.set_layers','viewport.set_layers','knowledge.query_graph'])
+  assert.deepEqual(executed[1][1],{bones:true})
+})

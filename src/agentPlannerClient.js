@@ -32,6 +32,7 @@ function compactState(state) {
   const g = state?.guide || {}
   return {
     lang: state?.lang || 'zh-CN',
+    ...(state?.restoreLayer ? {restoreLayer:state.restoreLayer} : {}),
     ...(state?.previousSources ? {previousSources:state.previousSources} : {}),
     mode: state?.mode || 'atlas',
     viewport: {

@@ -326,7 +326,7 @@ export function classifySystem1(input, state = {}) {
 }
 
 // A planner's final sentence cannot substitute for a tool result or a human approval.
-function incompleteSteps(input, reply, results, state) {
+function incompleteSteps(input, reply, results, state, restoreLayer) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
   const explanation = /^(请)?(解释|说明|如何|怎么|怎样|为什么|教我如何|告诉我如何|what |how |why |explain )/i.test(request) && !/然后|再帮我|并执行|and then/i.test(request)
@@ -334,7 +334,9 @@ function incompleteSteps(input, reply, results, state) {
   const successes = results.filter(r => r.ok)
   const has = (tool, valid = () => true) => successes.some(r => r.tool === tool && valid(r.data))
   const missing = []
-  if (/隐藏|关闭|hide|turn off/i.test(operations) && /骨骼|骨架|bones?|skeleton/i.test(operations)
+  if (restoreLayer && (!has('viewport.set_layers', d => d?.[restoreLayer] === true) ||
+    state.viewport?.layers?.[restoreLayer] !== true)) missing.push('恢复上次隐藏的图层')
+  if (!restoreLayer && /隐藏|关闭|hide|turn off/i.test(operations) && /骨骼|骨架|bones?|skeleton/i.test(operations)
     && (!has('viewport.set_layers', d => d?.bones === false) || state.viewport?.layers?.bones !== false)) missing.push('隐藏骨骼')
   if (/检索|查找|查询|查阅|搜索|search|look up|query/i.test(operations)) {
     if (/古籍|原典|原文|classics?|sources?/i.test(operations) && !has('knowledge.search_classics', d => d?.items?.length)) missing.push('检索古籍')
@@ -465,6 +467,16 @@ export function createAgentRouter({
       }
     }
 
+    // Resolve an explicit layer reference before planning. An undo could
+    // revert a different operation, and a bulk patch could change other layers.
+    const restoreHidden = /(?:恢复|还原)刚才(?:隐藏|关闭|关掉)的?图层|刚才(?:隐藏|关闭|关掉)的?图层(?:恢复|还原)|restore (?:the )?(?:previously |last )?hidden layer/i.test(simplifiedCommand(input))
+    const last = restoreHidden && memory?.snapshot?.()?.lastLayerChange
+    const restoreLayer = last && last.value === false && state.viewport?.layers?.[last.key] === false ? last.key : null
+    if (restoreHidden && !restoreLayer) {
+      return { ok:false, tier:'memory', code:'CLARIFICATION_NEEDED', reason:'no_layer_change',
+        message:'请说明要恢复的图层。', results:[], modelCalls:0 }
+    }
+
     // System 2: explicit consent + planner function + online capability required
     const offline = Boolean(state?.capabilities?.offline)
     if (offline || !consent || typeof planner !== 'function') {
@@ -537,7 +549,7 @@ export function createAgentRouter({
             input: route.input,
             step,
             maxSteps,
-            state: previousSources ? { ...stepState, previousSources } : stepState,
+            state: { ...stepState, ...(previousSources ? {previousSources} : {}), ...(restoreLayer && !stepState.viewport.layers[restoreLayer] ? {restoreLayer} : {}) },
             history: results,
             session, provider
           }, linkedSignal))
@@ -564,7 +576,7 @@ export function createAgentRouter({
         }
 
         if (proposal?.done) {
-          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }))
+          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer)
           if (missing.length) {
             const completed = results.filter(r => r.ok).map(r => r.tool)
             return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'INCOMPLETE_TASK',
@@ -573,6 +585,12 @@ export function createAgentRouter({
           }
           memory?.record?.({ input, tier: 'system2', results, ok: true })
           return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, ...usage() }
+        }
+
+        if (restoreLayer && (proposal?.tool === 'session.undo' ||
+          (proposal?.tool === 'viewport.set_layers' && (proposal.arguments?.[restoreLayer] !== true ||
+            Object.keys(proposal.arguments).length !== 1 || results.some(r => r.ok && r.tool === proposal.tool))))) {
+          proposal = { invalid:'layer_scope', reason:`只可单独恢复 ${restoreLayer}，已恢复则继续其他步骤。禁止撤销或改动其他图层。` }
         }
 
         if (proposal?.invalid || !proposal || typeof proposal.tool !== 'string') {
