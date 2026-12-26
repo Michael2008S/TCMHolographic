@@ -148,7 +148,7 @@ export function projector({enter,draw,leave,toggle,voice,finishTurn}){
    if(lang==='en')return {
      prev:'Previous',next:'Next',done:'Done',pause:'Pause',resume:'Resume',stop:'Exit',
      soundOn:'Mute',soundOff:'Audio',ask:'Ask',save:'Save',saveTitle:'Save scene',
-     saveAria:'Save current shot',titleTip:'Shot script & sources',seekAria:'Shot progress',
+     saveAria:'Save current shot',titleTip:'Transcript and sources',seekAria:'Shot progress',
      retry:'Retry',barAria:'3D tour'
    }
    if(lang==='zh-Hant')return {
