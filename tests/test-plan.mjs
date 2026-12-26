@@ -17,7 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
- [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
+ [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^(dialogue|models|planCard|guideCard)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^interlude$/,'core/welcome core/sceneContext roadmap/roadmapAI roadmap/creator'],
@@ -110,6 +110,10 @@ export function plan(mode,paths=[]){
      }
      if(/^tools\/(field-(study|review|journey)|reading-trial)\.mjs$/.test(path)||path==='tests/legacyStudy.mjs'){
        keys.push('v35/fieldKit','v414/groupReview')
+       continue
+     }
+     if(path==='tests/upgradeWorks.mjs'){
+       keys.push('site/pwa-update','site/pwa')
        continue
      }
      if(path==='tests/readingUpgrade.mjs'){
