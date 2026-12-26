@@ -443,3 +443,20 @@ test('a verbal approval reminder cannot replace the requested QR confirmation',a
   assert.ok(out.approval?.approvalId)
   assert.equal(executed.length,0)
 })
+
+test('a corrected summary keeps the last real tool outcome and never returns the rejected draft', async()=>{
+  for(const ok of [true,false]){
+    const {bus}=makeTestBus()
+    const proxy={...bus,executeTool:async tool=>({ok,tool,data:{},...(!ok?{error:{code:'EXECUTION_FAILED'}}:{})})}
+    const router=createAgentRouter({bus:proxy,planner:async({step})=>[
+      {tool:'world.get_state',arguments:{}},
+      {invalid:'safety'},
+      {done:true,reply:'已检查，待专业复核。'}
+    ][step]})
+    const out=await router.handle('为展馆检查一下当前视图状态，然后总结。',{consent:true})
+    assert.equal(out.results[1].invalid,'safety')
+    assert.equal(out.ok,ok)
+    if(ok) assert.equal(out.message,'已检查，待专业复核。')
+    else assert.equal(out.code,'INCOMPLETE_TASK')
+  }
+})

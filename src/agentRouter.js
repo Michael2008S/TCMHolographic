@@ -368,7 +368,10 @@ function incompleteSteps(input, reply, results, state, restoreLayer) {
   }
   if (/分享|二维码|发送|share|send|qr code/i.test(operations) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
   if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
-  if ((results.at(-1)?.ok === false && results.at(-1).invalid !== 'unverified_classic') || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
+  // A rejected draft is never executed. Once a corrected reply passes, still
+  // check the preceding operation so a failed tool cannot be hidden by a retry.
+  const lastOperation = results.findLast(r => !['safety','unverified_classic'].includes(r.invalid))
+  if (lastOperation?.ok === false || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
     if (!missing.length) missing.push('执行请求的操作')
   }
   return missing
