@@ -598,7 +598,7 @@ export function createAgentAdapters(env) {
           requestedMode,
           ...(fallbackReason ? { fallbackReason } : {}),
           ...(draft.script ? { script: draft.script } : {}),
-          playingOnCanvas: started,
+          playingOnCanvas: started && draft.task.topic !== 'digits',
           task: draft.task,
           notice: draft.notice || null,
           shots: draft.rows.map((r, i) => ({

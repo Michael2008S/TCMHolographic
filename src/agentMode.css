@@ -188,3 +188,14 @@ body.agentFirst #agentApprovalHost{top:64px!important;right:12px!important;left:
   .agentShareCard:has(.agentShareQr)>*{grid-column:2}
   .agentShareCard:has(.agentShareQr)>.agentShareQr{grid-area:1 / 1 / span 7 / 2}
 }
+/* Text comparisons keep their two cited passages out of the 3D layer. */
+body.agentFirst:has(#agentReadings:not([hidden])) #surface{visibility:hidden}
+#agentBottomStack:has(#agentReadings:not([hidden])){max-height:calc(100dvh - 118px)}
+#agentReadings:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px;max-height:46dvh;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:14px;background:#0c242c;border:1px solid #386366;border-radius:16px}
+#agentReadings[hidden],#agentBottomStack:has(#agentEvidenceDrawer:not([hidden])) #agentReadings{display:none}
+#agentReadings article{padding:5px 12px;border-left:3px solid #3d6266}
+#agentReadings [aria-current]{border-color:#efca71;background:#123438}
+#agentReadings blockquote{margin:10px 0;font:600 clamp(22px,2vw,26px)/1.45 serif;color:#ffe3a4}
+#agentReadings a{font-size:13px;line-height:1.6;color:#b4eadd}
+#agentReadings p{margin:0;font-size:15px;line-height:1.65;color:#e7f3ed}
+@media(max-width:600px){#agentReadings:not([hidden]){grid-template-columns:1fr;gap:10px;padding:9px}}

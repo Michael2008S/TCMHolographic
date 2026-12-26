@@ -1565,6 +1565,9 @@ const showcase=projector({
  voice:tutor.voice,
  finishTurn:reason=>turns.finish(reason),
  enter(step){
+   // An edition identifier is a text reference, never an anatomical part.
+   // Keep the viewport intact while the projector advances the two readings.
+   if(step.kind==='reading')return
    directing=true
    try{
      focusViewer(true)

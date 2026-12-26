@@ -2,6 +2,7 @@
 // Full trilingual (zh-CN / zh-Hant / en), multi-turn memory, sanitized audit export.
 import css from './agentMode.css'
 import { shelfTitle, showShelf } from './guideShelf.js'
+import { importGuide } from './guideDelivery.js'
 import { guideChoice } from './agentRouter.js'
 import { exhibitFrames } from './guideTask.js'
 import { guideRanges } from './guideDecision.js'
@@ -180,7 +181,8 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   dockActions.append(s2ConsentLabel, s2ProviderSelect, byokBtn, quizBtn, auditBtn, undoBtn, redoBtn, neuralVoiceBtn, speakBtn, takeoverBtn)
 
   dock.append(noWebglBanner, liveCaption, subtitle, statusLine, quickChips, form, dockActions, disclosure)
-  bottomStack.append(drawer, dock)
+  const readings=el('section',{id:'agentReadings',hidden:'',tabindex:0})
+  bottomStack.append(readings, drawer, dock)
   root.append(brandBar, tracePill, bottomStack)
   document.body.appendChild(root)
 
@@ -914,7 +916,41 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   // The classic projection toolbar is hidden in Agent mode. Mirror its
   // current cue on actual projector changes, including auto-advance.
+  let comparisonCode=null
+  function syncReadings(g) {
+    const code=g.active&&g.topic==='digits'?bus.currentGuideCode?.():null
+    if(code!==comparisonCode){
+      readings.replaceChildren()
+      comparisonCode=code
+      if(code){
+        const {task,rows}=importGuide(code)
+        const en=task.lang==='en',tw=task.lang==='zh-Hant'
+        readings.lang=task.lang
+        readings.setAttribute('aria-label',en?'Two readings of 大指':tw?'手足大指對讀':'手足大指对读')
+        for(const row of rows){
+          const source=row.citationData
+          if(!source)continue
+          const item=el('article')
+          item.append(el('a',{href:source.url,rel:'noreferrer',target:'_blank'},source.ref+' ↗'),
+            el('blockquote',{lang:'zh-Hant'},source.quote),
+            el('p',{},(en?'Editorial note · ':tw?'編者說明 · ':'编者说明 · ')+source.plain))
+          readings.append(item)
+        }
+      }
+      readings.hidden=!readings.childElementCount
+      readings.scrollTop=0
+    }
+    if(!readings.hidden){
+      for(const [i,item] of Array.from(readings.children).entries()){
+        const current=i===g.shotIndex
+        if(current&&item.getAttribute('aria-current')!=='step')readings.scrollTop=item.offsetTop-readings.firstElementChild.offsetTop
+        if(current)item.setAttribute('aria-current','step')
+        else item.removeAttribute('aria-current')
+      }
+    }
+  }
   function syncCaption(state) {
+    syncReadings(state.guide)
     const c = curCopy()
     const g = state.guide
     const active = g.active && g.outcome !== 'text_only'
