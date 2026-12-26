@@ -25,7 +25,10 @@ for(const [description,file] of [['anatomy','anatomy.bin'],['atlas','atlas.bin']
  const {sha256}=JSON.parse(await read('data/'+description+'.json'))
  if(createHash('sha256').update(await readFile('data/'+file)).digest('hex')!==sha256)throw Error('数据版本不匹配 '+file)
 }
-const bundle=async(plugins,allowBridge=!formal&&!kit)=>(await build({plugins,define:{...define,__ALLOW_AGENT_BRIDGE__:JSON.stringify(allowBridge)},entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.css':'text','.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',charset:'utf8',minify:true,legalComments:'none'})).outputFiles[0].text
+// The review and acceptance archives must contain the same offline atlas.
+// Keep the optional local control bridge out of both distributable kits.
+const localBridge=!formal&&!kit&&!process.argv.includes('--acceptance-kit')
+const bundle=async(plugins,allowBridge=localBridge)=>(await build({plugins,define:{...define,__ALLOW_AGENT_BRIDGE__:JSON.stringify(allowBridge)},entryPoints:['src/app.js'],format:'iife',bundle:true,write:false,loader:{'.css':'text','.html':'text','.glb':'binary','.bin':'binary'},target:'es2021',charset:'utf8',minify:true,legalComments:'none'})).outputFiles[0].text
 const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac','creative','field','courseRoom']
 const rawCss=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
 const css=(await transform(rawCss,{loader:'css',minify:true,charset:'utf8',target:['safari15','chrome96'],legalComments:'none'})).code

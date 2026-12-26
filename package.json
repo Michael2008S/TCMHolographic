@@ -52,7 +52,7 @@
     "check:edition": "node tools/edition.mjs check",
     "build:edition": "node tools/edition.mjs build",
     "review:engines": "node tools/review-engines.mjs",
-    "acceptance:kit": "npm run build && node tools/field-kit.mjs",
+    "acceptance:kit": "npm run build -- --acceptance-kit && node tools/field-kit.mjs",
     "acceptance:bundle": "npm run review:engines && npm run review:kit && npm run acceptance:kit && node tools/acceptance-bundle.mjs",
     "review:kit": "node tools/build.mjs --review-kit",
     "build:public": "node tools/build.mjs --public",
