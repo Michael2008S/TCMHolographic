@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { createServer, request as httpRequest } from 'node:http'
 import WebSocket from 'ws'
 import { attachAgentBridge } from '../tools/agent-bridge.mjs'
@@ -157,10 +158,12 @@ test('Streamable HTTP /mcp enforces Origin, Bearer auth, single-controller lock,
 
 test('generateClientConfig produces clean Claude/Cursor/HTTP snippets with zero real secrets', () => {
   const claude = generateClientConfig({ client: 'claude', port: 4176 })
-  assert.ok(claude.mcpServers.guanluo.args[0].endsWith('tools/mcp-server.mjs'))
+  const serverPath = fileURLToPath(new URL('../tools/mcp-server.mjs', import.meta.url))
+  assert.deepEqual(claude.mcpServers.guanluo.args, [serverPath])
   assert.ok(claude.mcpServers.guanluo.env.GUANLUO_BRIDGE_TOKEN.includes('<paste'))
 
   const cursor = generateClientConfig({ client: 'cursor', port: 4188 })
+  assert.deepEqual(cursor.mcpServers.guanluo.args, [serverPath])
   assert.equal(cursor.mcpServers.guanluo.env.GUANLUO_BRIDGE_URL, 'http://127.0.0.1:4188')
 
   const http = generateClientConfig({ client: 'http', port: 4176 })
