@@ -54,13 +54,16 @@ test('锁定原文编号与镜头，变更语言、受众和每镜时长后生�
    ...await Promise.all(['呼吸','手大指和足大指','当前画面'].map(q=>runGuide(parseTask(q,{hash:'#scene/1/study/cage/L/31/0~hold.inhale'}))))]){
    const original=prepareDelivery(base).code
    const first=s.save(original)
-   s.update(first,'review')
+   assert.throws(()=>s.update(first,'review','someone@example.org'))
+   s.update(first,'review','B')
    const checked=s.list()[0]
    assert.ok(checked.reviewed)
+   assert.equal(checked.reviewer,'B')
    assert.throws(()=>s.update(first,'remove'),/stale/)
    const edit={language:'zh-Hant',audience:'child',durations:base.rows.map(()=>9)}
    const version=s.save(editionCode(original,edit),first.id)
    assert.equal(version.reviewed,null)
+   assert.equal(version.reviewer,undefined)
    assert.equal(version.parent,first.id)
    assert.equal(s.list()[1].code,original)
    assert.ok(s.list()[1].reviewed)
@@ -73,6 +76,7 @@ test('锁定原文编号与镜头，变更语言、受众和每镜时长后生�
    assert.throws(()=>editionCode(original,{...edit,durations:[22]}))
    s.update(checked,'revoke')
    assert.equal(s.list()[1].reviewed,null)
+   assert.equal(s.list()[1].reviewer,undefined)
  }
 })
 

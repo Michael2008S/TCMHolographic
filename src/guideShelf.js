@@ -42,10 +42,11 @@ function read(storage){
  if(!Array.isArray(items)||items.length>limit)throw Error('invalid')
  const ids=new Set()
  for(const item of items){
-   if(!item||typeof item!=='object'||Object.keys(item).some(k=>!['id','code','parent','reviewed'].includes(k))||
+   if(!item||typeof item!=='object'||Object.keys(item).some(k=>!['id','code','parent','reviewed','reviewer'].includes(k))||
       !validTime(item.id)||ids.has(item.id)||!item.code?.startsWith?.('#guide/')||
       item.parent!=null&&(!validTime(item.parent)||item.parent>=item.id)||
-      item.reviewed!=null&&!validTime(item.reviewed))throw Error('invalid')
+      item.reviewed!=null&&!validTime(item.reviewed)||
+      item.reviewer!=null&&(!item.reviewed||!['A','B','C','D','E'].includes(item.reviewer)))throw Error('invalid')
    ids.add(item.id)
    importGuide(item.code)
  }
@@ -65,12 +66,18 @@ export function guideShelf(storage,now=Date.now){
      write([item,...items])
      return item
    },
-   update(item,action){
+   update(item,action,reviewer='A'){
      const items=read(storage)
-     const index=items.findIndex(r=>r.id===item.id&&r.code===item.code&&r.reviewed===item.reviewed)
+     const index=items.findIndex(r=>r.id===item.id&&r.code===item.code&&r.reviewed===item.reviewed&&r.reviewer===item.reviewer)
      if(index<0)throw Error('stale')
      if(action==='remove')items.splice(index,1)
-     else if(action==='review'||action==='revoke')items[index].reviewed=action==='review'?now():null
+     else if(action==='review'&&['A','B','C','D','E'].includes(reviewer)){
+       items[index].reviewed=now()
+       items[index].reviewer=reviewer
+     }else if(action==='revoke'){
+       items[index].reviewed=null
+       delete items[index].reviewer
+     }
      else throw Error('invalid')
      write(items)
    }
@@ -158,8 +165,14 @@ export function showShelf({host,lang,bus,el,opened}){
      render()
    })
    const reviewed=item.reviewed!=null
+   const checker=el('label',{},say('核对人代号（仅本机）','核對人代號（僅本機）','Checked by (local alias)'))
+   const alias=el('select',{className:'localChecker'})
+   for(const key of ['A','B','C','D','E'])alias.add(new Option(key,key))
+   alias.value=item.reviewer||'A'
+   checker.append(alias)
+   if(!reviewed)panel.append(checker)
    const review=action(tools,reviewed?say('撤回核对','撤回核對','Revoke check'):say('记录逐镜核对','記錄逐鏡核對','Mark all checked'),()=>{
-     shelf.update(item,reviewed?'revoke':'review')
+     shelf.update(item,reviewed?'revoke':'review',alias.value)
      render()
    })
    function update(){
@@ -209,7 +222,7 @@ export function showShelf({host,lang,bus,el,opened}){
        shelf.update(item,'remove')
        render()
      })
-     const reviewed=item.reviewed?say('本机已核对','本機已核對','Checked locally')+' · '+new Date(item.reviewed).toLocaleString(lang):say('待核对','待核對','Not checked')
+     const reviewed=item.reviewed?say('本机已核对','本機已核對','Checked locally')+' · '+(item.reviewer?item.reviewer+' · ':'')+new Date(item.reviewed).toLocaleString(lang):say('待核对','待核對','Not checked')
      const origin=item.parent?say('源版本','來源版本','Based on')+' '+new Date(item.parent).toLocaleString(lang):''
      card.append(el('small',{},[reviewed,origin].filter(Boolean).join(' · ')),actions)
      edit(card,item,draft)
