@@ -491,3 +491,25 @@ test('exclusive classics search cannot trigger guide clarification, layer change
   }
   assert.deepEqual(executed.map(([tool])=>tool),Array(3).fill('knowledge.search_classics'))
 })
+
+test('rewriting a previous passage needs a nonempty lookup from the same provider',async()=>{
+  const {bus}=makeTestBus()
+  let calls=0,items=[{quote:'從腕後直出次指內廉'}]
+  const proxy={...bus,executeTool:async tool=>({tool,ok:true,data:{items}})}
+  const router=createAgentRouter({bus:proxy,planner:async({step,state})=>{
+    calls++
+    if(!step && !state.previousSources)return {tool:'knowledge.search_classics',arguments:{query:'腕后'}}
+    return {done:true,reply:'待复核'}
+  }})
+  const ask=(q,provider='deepseek')=>router.handle(q,{provider,consent:true})
+  const rewrite='请把刚才的原句换成小学生听得懂的一句话，保留出处。'
+  assert.equal((await ask(rewrite)).reason,'missing_passage')
+  assert.equal(calls,0)
+  await ask('请帮我查证腕后出处')
+  assert.equal((await ask(rewrite,'ollama')).reason,'missing_passage')
+  assert.equal((await ask(rewrite)).ok,true)
+  items=[]
+  await ask('帮我查证另一条出处')
+  assert.equal((await ask(rewrite)).reason,'missing_passage')
+  assert.equal(calls,5)
+})

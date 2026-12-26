@@ -899,7 +899,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         setStatus(`${c.blockedPrefix}${out.message}`, 'blocked')
       } else if (out.code === 'CLARIFICATION_NEEDED') {
         guideChoices = out.choices || null
-        setStatus(guideChoices ? out.message : c.clarifyNoReferent, 'info')
+        setStatus(guideChoices || out.reason === 'missing_passage' ? out.message : c.clarifyNoReferent, 'info')
       } else if (out.code === 'APPROVAL_REQUIRED' || out.code === 'CONFLICT_UNSUPPORTED_REORDER') {
         setStatus(`${c.approvalPrefix}${out.message}`, 'approval')
       } else {

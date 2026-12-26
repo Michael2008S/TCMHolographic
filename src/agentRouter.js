@@ -476,6 +476,8 @@ export function createAgentRouter({
         const res = await bus.executeTool(call.tool, call.args, { source })
         results.push(res)
         memResults.push({ ...res, args: call.args })
+        // A local lookup supersedes cloud context but is never forwarded.
+        if (call.tool === 'knowledge.search_classics') lastSources = null
         if (!res.ok) {
           return {
             ok: false,
@@ -511,6 +513,14 @@ export function createAgentRouter({
         message:'请说明要恢复的图层。', results:[], modelCalls:0 }
     }
 
+    const followUp = simplifiedCommand(input)
+    const rewritesPassage = /(?:刚才|刚刚|上一|那句|上次).{0,8}(?:原句|原文|引文|经文)|那句原文|(?:previous|earlier) (?:quote|passage)/i.test(followUp) &&
+      /改写|换成|改成|翻译|转述|rewrite|translate|paraphrase/i.test(followUp)
+    if (rewritesPassage && (!lastSources || lastSources.provider !== provider)) {
+      return {ok:false, tier:'memory', code:'CLARIFICATION_NEEDED', reason:'missing_passage',
+        message:agentCopy(state.lang).missingPassage, results:[], modelCalls:0}
+    }
+
     // System 2: explicit consent + planner function + online capability required
     const offline = Boolean(state?.capabilities?.offline)
     if (offline || !consent || typeof planner !== 'function') {
@@ -540,8 +550,7 @@ export function createAgentRouter({
     activeController = controller
     const linkedSignal = signal ? AbortSignal.any([signal, controller.signal]) : controller.signal
     // Reuse only catalogue excerpts from this provider, never earlier user messages.
-    const followUp = simplifiedCommand(input)
-    const refersToSource = /那句|那段原文|(?:刚才|刚刚|上次|前面|上一).{0,12}(?:经文|古籍|原文|原句|查到的|引文|那段)|(?:previous|earlier|just now).{0,18}(?:quote|source|passage)/i.test(followUp)
+    const refersToSource = rewritesPassage || /那句|那段原文|(?:刚才|刚刚|上次|前面|上一).{0,12}(?:经文|古籍|原文|原句|查到的|引文|那段)|(?:previous|earlier|just now).{0,18}(?:quote|source|passage)/i.test(followUp)
     const previousSources = lastSources?.provider === provider && refersToSource
       ? lastSources?.items : null
     const requests = { planner: 0, guide: 0 }
@@ -662,8 +671,9 @@ export function createAgentRouter({
         }))
         if (interrupted()) return stopped()
         results.push(res)
-        if (res.ok && res.tool === 'knowledge.search_classics' && res.data?.items?.length) {
-          lastSources = {provider, items:compactSources(res.data.items)}
+        if (res.tool === 'knowledge.search_classics') {
+          const items = res.ok ? compactSources(res.data?.items || []).filter(item => item.quote.trim()) : []
+          lastSources = items.length ? {provider, items} : null
         }
         if (res.ok) {
           memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })
