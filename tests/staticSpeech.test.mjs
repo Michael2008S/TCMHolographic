@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { localVoices, splitSpeech } from '../src/voice.js'
+import { localVoices, splitSpeech, recordedLines } from '../src/voice.js'
 import { sourceEdition } from '../src/readingEdition.js'
 import {
   applyTcmPronunciation,
@@ -187,4 +187,13 @@ test('a failed public MP3 falls back only for that sentence and the next clip st
   await new Promise(done=>voice.speak(lines.join('\n'),{done,publicText:true,onEvent:e=>events.push(e)}))
   assert.deepEqual(calls,lines.map(line=>lookupStaticClip('zh-CN',line)))
   assert.deepEqual(events.map(e=>[e.type,e.index]),[['no_voice',0],['caption_fallback',0],['start',1],['end',1]])
+})
+
+test('English compound cues use available recordings without splitting existing clips or unknown text',()=>{
+ const lines=['The passage describes a path past the base of the thumb.', 'The LU10 marker is a visual reference.']
+ assert.deepEqual(recordedLines(lines.join(' ')),lines)
+ for(const s of lines)assert.ok(lookupStaticClip('en',s))
+ for(const s of ['One channel, two fingers. Why?', 'Unlisted. Original text.', 'LU10 is 1.2 cm. Example.']){
+   assert.deepEqual(recordedLines(s),[s])
+ }
 })

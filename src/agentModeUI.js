@@ -8,7 +8,7 @@ import { agentCopy, localizeTraceBadge } from './agentLocale.js'
 import { buildAuditReport, assertAuditClean, formatAuditMarkdown } from './agentAudit.js'
 import { isGuideReceiverPage, loadByokConfig, saveByokConfig, clearByokConfig, testByokConnection } from './agentByokClient.js'
 import { drawQr } from './localQr.js'
-import { localVoices, splitSpeech } from './voice.js'
+import { localVoices, splitSpeech, recordedLines } from './voice.js'
 import {
   createStaticClipPlayer,
   formatSpokenSegment,
@@ -247,7 +247,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     const rawSegments = readSpeakableSegments()
     const queue = []
     for (const seg of rawSegments) {
-      for (const line of splitSpeech(seg.text)) {
+      for (const line of (seg.publicText && staticClips.supported() ? recordedLines : splitSpeech)(seg.text)) {
         if (queue.length < 16) queue.push({ text: line, publicText: seg.publicText, isClassical: seg.isClassical })
       }
     }

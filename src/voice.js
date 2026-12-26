@@ -29,6 +29,15 @@ export const speechDuration=(text,language)=>language==='en'?Math.max(2300,text.
 export function splitSpeech(text){
  return (text.match(/[^。！？!?\n]+[。！？!?]?/g)||[]).map(s=>s.trim()).filter(Boolean)
 }
+// Dynamic English scripts may join two recorded sentences into one cue.
+// Prefer an exact recording; split only when every part has a local clip.
+export function recordedLines(text){
+ return splitSpeech(text).flatMap(line=>{
+  if(!line.includes('. ')||lookupStaticClip('en',line))return [line]
+  const sentences=line.split(/(?<=\.)\s+(?=[A-Z])/)
+  return sentences.length>1&&sentences.every(s=>lookupStaticClip('en',s))?sentences:[line]
+ })
+}
 // Keep the transcript and sentence bookmarks intact. Only the local reader
 // receives these pronunciation cues, pauses and conversational lead-ins.
 export function phrasing(line,rate=1,sectionEnd=false){
@@ -142,7 +151,7 @@ export function initVoice({interrupt,toast}){
  }
  function speak(text,{done,caption,muted=false,start=0,language='zh-CN',onEvent,publicText=false,isClassical=false}={}){
    stopMic();stop()
-   const token=ticket,parts=splitSpeech(text)
+   const token=ticket,parts=publicText&&language==='en'&&staticClips.supported()?recordedLines(text):splitSpeech(text)
    const rate=Number($('voiceRate').value)
    const useEnhanced=isNativeSpeechSynthesis()
    const allowBrowserNeural=useEnhanced&&publicText&&isBrowserNeuralVoiceEnabled()

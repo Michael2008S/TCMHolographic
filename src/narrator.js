@@ -1,5 +1,5 @@
 import {activeLanguage} from './studyLanguages.js'
-import {localVoices,splitSpeech,speechDuration} from './voice.js'
+import {localVoices,splitSpeech,recordedLines,speechDuration} from './voice.js'
 import {
  createStaticClipPlayer,
  formatSpokenSegment,
@@ -31,7 +31,7 @@ export function narrator(button,caption,describe){
  function read(){
   clear()
   if(!enabled)return
-  const id=token,body=describe(),lines=splitSpeech(body)
+  const id=token,body=describe(),lines=staticClips.supported()?recordedLines(body):splitSpeech(body)
   // Original-language citations and untranslated answers use a Chinese
   // reader even if the surrounding navigation is in English.
   const hasHan=/\p{Script=Han}/u.test(body)
