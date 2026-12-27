@@ -486,6 +486,20 @@ function nextShotStep(goals, results, guide) {
   }
 }
 
+// A source drawer is the authoritative description of a shot. For a simple
+// "create and open" request, report the verified operation in the question's
+// language without asking a free-form summary to identify the sources again.
+function tourReceipt(route,results,locale) {
+  if (!route.goals?.source || route.goals.share ||
+      /解释|说明|阐述|回答|概括|总结|译成|翻译|引用|摘录|为什么|为何|有什么|区别|\b(?:explain|describe|answer|summari[sz]e|translate|quote|why|what|compare)\b/i.test(simplifiedCommand(route.input))) return
+  const draft = results.findLast(r => r.ok && (r.tool === 'guide.plan' || r.tool === 'guide.revise'))
+  const source = results.findLast(r => r.ok && r.tool === 'evidence.get_active_cue')
+  if (!draft?.data?.task || !source?.data?.active) return
+  const copy = agentCopy(locale)
+  const shot = locale === 'zh-CN' ? '第 '+(source.data.shotIndex+1)+' 镜出处' : localResultMessage(source,locale)
+  return [localResultMessage(draft,locale),shot,copy.reviewLabel('pending')].join(' · ')
+}
+
 function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnly, goals) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
@@ -846,7 +860,8 @@ export function createAgentRouter({
               completed, missing, results, ...usage() }
           }
           memory?.record?.({ input, tier: 'system2', results, ok: true })
-          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message: proposal.reply || '已完成多步任务', results, ...usage() }
+          const message = tourReceipt(route,results,locale) || proposal.reply || '已完成多步任务'
+          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message, results, ...usage() }
         }
 
         if (restoreLayer && (proposal?.tool === 'session.undo' ||

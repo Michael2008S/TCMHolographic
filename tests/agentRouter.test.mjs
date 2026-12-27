@@ -854,7 +854,8 @@ test('指定镜号查出处使用新稿的真实镜头 ID，不移动播放位�
         }
       }
     })
-    const router=createAgentRouter({bus,planner:async({step})=>step?{done:true,reply:'待复核'}:
+    const router=createAgentRouter({bus,planner:async({step})=>step?{done:true,reply:
+      input.includes('解释')?'说明内容，待专业复核。':'已打开第一镜，图谱编号 w0/w1，待复核。'}:
       {tool:'guide.plan',arguments:{...task,mode:'model',prompt}}})
     const out=await router.handle(input,{consent:true})
     return {out,actions}
@@ -865,7 +866,17 @@ test('指定镜号查出处使用新稿的真实镜头 ID，不移动播放位�
     assert.equal(out.ok,true,text)
     assert.deepEqual(actions,[{shotUid:steps[n-1].uid,cueIndex:0}])
     assert.equal(out.results.at(-1).data.shotIndex,n-1)
+    assert.doesNotMatch(out.message,/w0|w1|第一镜/)
+    if(/^[A-Z]/.test(text)){
+      assert.match(out.message,/Tour ready · Right wrist · en · 30s · 4 shots · Model-assisted/)
+      assert.ok(out.message.includes('Sources for shot '+n))
+      assert.match(out.message,/Pending specialist review/)
+      assert.doesNotMatch(out.message,/[\u3400-\u9fff]/)
+    }else if(text.startsWith('請')){
+      assert.match(out.message,/第 2 鏡出處.*待專業覆核/)
+    }else assert.ok(out.message.includes('第 '+n+' 镜出处'))
   }
+  assert.equal((await run(goal+'请解释两句原文。')).out.message,'说明内容，待专业复核。')
   for(const wrong of ['index','stale']){
     const {out}=await run(goal,wrong)
     assert.deepEqual(out.missing,['展示第4镜出处'])
