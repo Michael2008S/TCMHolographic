@@ -150,3 +150,31 @@ test('V5.28　四格、四气三问与四组对读分别接教师原行',()=>{
    }
  }
 })
+
+test('V5.29　三条出路按四项回查，切回原图撤心，所有旧课步次保留节点',()=>{
+ const m=moduleFor(29)
+ for(const [route,[,path]] of ctx.waterPaths.entries())for(const [at,node] of path.entries()){
+  const t=goDeeper(15,{route,at}).find(x=>x.version===29)
+  const x=check(29,t.selection),back=x.links[0].selection
+  assert.equal(ctx.waterPaths[back.route][1][back.at],node)
+ }
+ for(const [route,at,index] of [[0,5,6],[1,4,4],[2,7,15],[3,5,8],[4,1,12],[5,1,9],[6,1,13]]){
+  const x=check(29,{route,at})
+  assert.equal(x.teachers[0].index,index)
+  if([8,13].includes(index))assert.match(x.title,/无字/)
+ }
+ assert.equal(check(29,{outlet:1}).teachers[0].index,7)
+ const s={...m.initial,route:7,notes:1,at:0}
+ assert.match(check(29,s).title,/心阳/)
+ m.change(s,'notes',0)
+ assert.doesNotMatch(check(29,s).plot,/心阳|正文补读/)
+ for(let node=0;node<=14;node++){
+   m.change(s,'notes',1);m.change(s,'waterPoint',node)
+   const b=check(29,s).links[0].selection
+   assert.equal(ctx.waterPaths[b.route][1][b.at],node)
+ }
+ for(let object=0;object<3;object++)for(let direction=0;direction<2;direction++)check(29,{tab:1,object,direction})
+ for(let meaning=0;meaning<7;meaning++)assert.equal(!!check(29,{tab:2,meaning}).scene,meaning<3)
+ for(let pair=0;pair<6;pair++)for(let way=0;way<2;way++)check(29,{tab:3,pair,way})
+ for(let mode=0;mode<3;mode++)check(29,{tab:4,mode})
+})

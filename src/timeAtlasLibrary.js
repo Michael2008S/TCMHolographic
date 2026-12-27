@@ -5,6 +5,7 @@ export const shelves=[
  {version:26,name:'取象与九种藏象线索',words:{'九种取象':{},'取象比类':{},'肺的三种配法':{tab:1},'木与肝':{tab:2},'取象的边界':{tab:3},'藏象的九种线索':{}},from:[13,20],teachers:{methods:{},R09:{tab:2},R19:{tab:1},R20:{clue:5},R32:{tab:3},R33:{tab:3,limit:1}}},
  {version:27,name:'脏气法时与五行休王',words:{'脏气法时':{},'五行休王':{source:1},'五行旺相休囚死':{source:1},'肝与四时三例':{tab:1},'法时与休王':{}},from:[20],teachers:{R12:{tab:1},R13:{}}},
  {version:28,name:'气化、营卫与精血津液',words:{'四种气化':{tab:1},'营卫分布':{tab:2,ask:1},'精血关系':{tab:3,pair:3},'气机与气化':{term:3},'气与炁':{},'津血':{tab:3,pair:2}},from:[14,15],teachers:{qi:{},blood:{tab:3},fluids:{tab:3,pair:2},jing:{tab:3,pair:0},substances:{tab:1}}},
+ {version:29,name:'脏腑协作与水液分路',words:{'三条出路':{},'图50反查':{},'胃气七义':{tab:2},'脉有胃气':{tab:2,meaning:4},'肺与大肠':{tab:3},'六腑传化':{tab:3,pair:2},'升降三对':{tab:4}},from:[13,14,15,17],teachers:{stomach:{tab:2},water:{},lungs:{tab:1},pair:{tab:3},R24:{route:7,at:0,notes:1},R27:{tab:4},R39:{tab:1,object:0}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -48,6 +49,17 @@ export function goDeeper(version,s){
      else if(s.qi>=10&&s.qi<=13){selection={tab:2,kind:s.qi-10};label='保留气名，换问题'}
      else if(s.qi===24)selection={tab:1}
      else if(s.qi===1)selection={tab:2}
+   }
+   if(item.version===29){
+     if(version===15){
+       const route=[3,0,2,4,1,5,6,7][s.route],at=s.at+[0,3,4,0,2,0,0,0][s.route]
+       selection=route===6&&at===2?{route:3,at:4}:{route,at,notes:Number(route===7)}
+       label='保留节点 · 反查图线'
+     }else if(version===13){
+       selection=s.organ===3&&s.part===0&&s.role===1?{tab:1,object:s.breath}:{tab:3,pair:s.organ}
+       label=selection.tab===1?'按表 4 对读宣降':'对读本脏与表里腑'
+     }else if(version===17){selection={route:3,at:5};label='换问三焦布散'}
+     else{selection={route:3,at:3};label='换问脾的转输'}
    }
    options.push({version:item.version,selection,label})
  }
