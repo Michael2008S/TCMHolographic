@@ -193,6 +193,10 @@ test('香港用字和英语口语在本机连续执行，当前腕侧优先于�
   })
   for(const [input,tool,match] of [
     ['等一下，我沒看清楚手腕這裏。','viewport.focus_target',{side:'R'}],
+    ['我睇唔清手腕呢度。','viewport.focus_target',{side:'R'}],
+    ['稍等，暫停一下。','playback.control',{action:'pause'}],
+    ['下一個鏡頭','playback.control',{action:'next'}],
+    ['唔該上一個鏡頭。','playback.control',{action:'prev'}],
     ['請先暫停一下。','playback.control',{action:'pause'}],
     ['繼續導賞。','playback.control',{action:'play'}],
     ['Please pause the tour.','playback.control',{action:'pause'}],
@@ -200,6 +204,9 @@ test('香港用字和英语口语在本机连续执行，当前腕侧优先于�
     ['這一鏡的出處在哪裏？','evidence.get_active_cue',{}],
     ['請顯示這一鏡的原文。','evidence.get_active_cue',{}],
     ['Show me the source for this shot.','evidence.get_active_cue',{}],
+    ['Can I see the sources for this shot?','evidence.get_active_cue',{}],
+    ['Show me this shot’s source.','evidence.get_active_cue',{}],
+    ["Please show the current shot's references.",'evidence.get_active_cue',{}],
     ['Could you show me the citation for the current shot?','evidence.get_active_cue',{}],
     ['Can you show me where this quote is from?','evidence.get_active_cue',{}],
     ['How about the other hand?','guide.revise',{side:'L',scope:'whole'}],
@@ -227,7 +234,8 @@ test('香港用字和英语口语在本机连续执行，当前腕侧优先于�
   await router.handle('Show the other hand',{consent:true})
   assert.equal(calls.at(-1)[1].side,'R')
   assert.equal(classifySystem1('How about the other hand?').routed,'clarify')
-  for(const text of ['Why does the dotted line go to a different finger?','Open the source for this shot and send it to my friend.']){
+  for(const text of ['Why does the dotted line go to a different finger?','Open the source for this shot and send it to my friend.',
+    'Can I see the sources for this shot and the next one?', 'Show me this shot’s source and explain it.']){
     assert.equal(classifySystem1(text,state).routed,'defer_to_planner')
     const out=await router.handle(text)
     assert.equal(out.code,'PLANNER_CONSENT_REQUIRED')

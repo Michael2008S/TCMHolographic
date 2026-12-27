@@ -119,7 +119,7 @@ export function tourIntent(input){
    .replace(/^(?:(?:can|could|would) you )?(?:please,? )?/i,'').replace(/,? please$/i,'')
  const brief=q.replace(/^(?:请问|请|唔该)/,'')
 
- if(/^(?:等一下|等一等|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|放大|拉近(?:一点|些|一下)?看?)(?:一下|一点)?(?:手腕|腕后)(?:这里|这儿|位置)?$/.test(brief))return {op:'focus'}
+ if(/^(?:等一下|等一等|稍等|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|睇唔清楚?|放大|拉近(?:一点|些|一下)?看?)(?:一下|一点)?(?:手腕|腕后)(?:这里|这儿|呢度|位置)?$/.test(brief))return {op:'focus'}
  if(/^(?:please\s+)?(?:zoom\s+in(?:\s+on\s+(?:the\s+)?wrist)?|(?:take\s+a\s+)?closer\s+look(?:\s+at\s+(?:the\s+)?wrist)?)$/i.test(enClean))return {op:'focus'}
 
  if(/^(?:how about|what about|switch to|show me) (?:the )?(?:other|opposite) (?:hand|wrist)$/i.test(enClean)||
@@ -140,7 +140,9 @@ export function tourIntent(input){
  if(/^(?:(?:看|查|显示|打开)(?:原文|出处|引文|引用来源|来源)|(?:这段话|这句话|这句|原文|这段|出处|引文|引用(?:来源)?|来源)(?:出自|在|係)(?:哪[里裏]?|边|什么地方|哪儿)|(?:这段话|这句话|这句|原文|这段)?(?:出自哪里|出处呢|出处|有什么依据|的出处|来源|来源是什么)|引文|引用来源)$/.test(q))return {op:'source'}
  if(/^(?:查看|看|查|显示|打开)?(?:这(?:一)?镜(?:头)?|本镜|这段话|这句话|这段|这句|当前镜头)的?(?:原文|出处|依据|来源|引文)(?:呢|在哪里|在哪儿|是什么)?$/.test(brief)||
     /^(?:这一?镜(?:头)?|这段话|这句(?:话)?|这段|原文)出自哪(?:里|儿)$/.test(brief))return {op:'source'}
- if(/^(?:(?:show|tell) me where this(?: quote| line| passage)? is from|where (?:is this(?: quote| line| passage)? from|does (?:this(?: shot| line| passage| quote)?|it) come from)|(?:(?:show(?: me)?|open|display|what is|what's) )?(?:the )?(?:sources?|citations?|evidence|references?)(?: (?:for|of) (?:this|the current) (?:shot|line|passage|slide|quote))?)$/i.test(enClean))return {op:'source'}
+ const enSource=enClean.replace(/^(?:can|could|may) I see /i,'show ')
+   .replace(/\b(this|the current) shot['’]s (sources?|citations?|evidence|references?)$/i,'$2 for $1 shot')
+ if(/^(?:(?:show|tell) me where this(?: quote| line| passage)? is from|where (?:is this(?: quote| line| passage)? from|does (?:this(?: shot| line| passage| quote)?|it) come from)|(?:(?:show(?: me)?|open|display|what is|what's) )?(?:the )?(?:sources?|citations?|evidence|references?)(?: (?:for|of) (?:this|the current) (?:shot|line|passage|slide|quote))?)$/i.test(enSource))return {op:'source'}
 
  if(/^(?:分享|把刚才的内容发给朋友|发送给朋友|分享给朋友|生成分享链接|生成二维码|二维码)$/.test(q))return {op:'share'}
  if(/^(?:please\s+)?(?:share(?:\s+this\s+(?:tour|guide))?|send\s+(?:this\s+)?to\s+a\s+friend|show\s+(?:the\s+)?qr(?:\s+code)?)$/i.test(enClean))return {op:'share'}

@@ -189,16 +189,16 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   // 2. Playback controls
   const zhCommand = q.replace(/^(?:请|唔该)/,'')
   const enCommand = enClean.replace(/^(?:(?:could|can|would) you )?(?:please,? )?/,'').replace(/,? please$/,'')
-  if (/^(?:先)?(?:暂停(?:一下|播放|导[览赏賞]|讲解)?|停一下|停一停|等一下)$/.test(zhCommand) || /^(?:pause|hold on)(?: (?:the )?(?:tour|guide|playback))?$/.test(enCommand)) {
+  if (/^(?:稍等|等一下)?(?:先)?(?:暂停(?:一下|播放|导[览赏賞]|讲解)?|停一下|停一停|等一下|稍等)$/.test(zhCommand) || /^(?:pause|hold on)(?: (?:the )?(?:tour|guide|playback))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'pause' } }] }
   }
   if (/^(?:继续(?:播放|导[览赏賞]|讲解|讲)?|播放|接着讲)$/.test(zhCommand) || /^(?:play|resume|continue|go on)(?: (?:the )?(?:tour|guide|playback))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'play' } }] }
   }
-  if (/^(?:下一镜|下一步|下个镜头|往后一镜)$/.test(zhCommand) || /^(?:go to (?:the )?)?next(?: (?:shot|step|slide))?$/.test(enCommand)) {
+  if (/^(?:下一镜|下一步|下一?个镜头|往后一镜)$/.test(zhCommand) || /^(?:go to (?:the )?)?next(?: (?:shot|step|slide))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'next' } }] }
   }
-  if (/^(?:上一镜|上一步|上个镜头|往前一镜)$/.test(zhCommand) || /^(?:go (?:back )?to (?:the )?)?(?:prev|previous)(?: (?:shot|step|slide))?$/.test(enCommand)) {
+  if (/^(?:上一镜|上一步|上一?个镜头|往前一镜)$/.test(zhCommand) || /^(?:go (?:back )?to (?:the )?)?(?:prev|previous)(?: (?:shot|step|slide))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'prev' } }] }
   }
   if (/^(?:停止导览|退出导览|结束导览|停止播放)$/.test(zhCommand) || /^(?:stop|(?:stop|exit) (?:the )?tour)$/.test(enCommand)) {
