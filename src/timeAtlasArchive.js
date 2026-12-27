@@ -213,5 +213,5 @@ export function setupArchive($,jump,render,stop){
  $('archive').addEventListener('input',touch)
  window.addEventListener('storage',e=>{if((e.key===vaultName||!e.key)&&(active||value))lock('档案已在其他页面更改，请重新打开。')})
  window.addEventListener('pagehide',()=>lock('',false))
- return {act,update,close:()=>lock('',false),summary:ms=>value?review(value.rows,ms,30):null}
+ return {act,update,unlocked:()=>!!value,close:()=>lock('',false),summary:ms=>value?review(value.rows.map(({ms,feel,sleep,source})=>({ms,feel,sleep,source})),ms,30):null}
 }

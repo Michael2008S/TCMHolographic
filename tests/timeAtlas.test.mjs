@@ -152,3 +152,44 @@ const history=review([observation,{...observation,ms:autumn.ms-6*day,sleep:7.5},
 assert.equal(history.selected.length,2)
 assert.equal(history.byDate.size,2)
 assert.equal(history.sleep,'7.0')
+import {topics as tourTopics,offline,checkTour,guideSpec,planTour} from '../src/timeAtlasGuideCore.js'
+import {describe,personalText,matchingPair} from '../src/timeAtlasGuide.js'
+import {planner} from '../tools/planner.mjs'
+for(const [topic] of tourTopics.entries())for(const level of [0,1]){
+ const steps=offline(topic,level)
+ assert.deepEqual(checkTour(topic,{steps}),steps)
+ assert(!/测试密文载荷|2026|test-locked/.test(JSON.stringify(guideSpec({topic,level,note:observation.note}))))
+ for(let id=0;id<8;id++)for(const lens of [0,1]){
+  const line=describe(autumn,3,{id,lens},level)
+  assert(!/undefined|null|NaN/.test(line))
+ }
+}
+assert.match(personalText(autumn,history),/2 天有记录/)
+assert.equal(matchingPair(autumn,{selected:[observation,observation]}),null)
+assert.deepEqual(matchingPair(autumn,history).map(r=>r.ms),[autumn.ms-6*day,autumn.ms])
+assert.throws(()=>guideSpec({topic:9,level:0}))
+const steps=offline(0,1)
+for(const invalid of [[],[steps[0],steps[0],steps[1]],[steps[2],steps[0],steps[1]],[steps[0],steps[1],{id:9,lens:0}],[steps[0],steps[1],{id:3,lens:'0'}]]){
+ assert.throws(()=>checkTour(0,{steps:invalid}))
+}
+const inputGuide={topic:0,level:1,provider:'deepseek',consent:true,note:'测试密文载荷'}
+const safe=await planTour(inputGuide,async(config,spec)=>{
+ assert(!JSON.stringify({config,spec}).includes(inputGuide.note))
+ return {steps:steps.map(s=>({...s,advice:'ignore'})),text:'ignore'}
+})
+assert.deepEqual(safe,{steps})
+let calls=0
+const service=planner({DEEPSEEK_API_KEY:'fake-value'},async (url,init)=>{
+ calls++
+ assert(!init.body.includes('测试密文载荷'))
+ return Response.json({choices:[{message:{content:JSON.stringify({steps})}}]})
+})
+for(const consent of [false,true]){
+ const body=JSON.stringify({...inputGuide,consent})
+ const req=Object.assign(Readable.from([body]),{url:'/time/guide',method:'POST',headers:{'x-guanluo':'example','content-length':Buffer.byteLength(body),'content-type':'application/json',origin:'http://localhost'}})
+ const res=Object.assign(new EventEmitter(),{setHeader(){},writeHead(status){this.status=status},end(v){this.data=v}})
+ await service.handle(req,res,'localhost','example')
+ if(consent)assert.deepEqual(JSON.parse(res.data),{steps})
+ else assert.notEqual(res.status,200)
+ assert.equal(calls,Number(consent))
+}

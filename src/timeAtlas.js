@@ -3,6 +3,7 @@ import {setupMotion} from './timeAtlasMotion.js'
 import {readingMap} from './timeAtlasReadings.js'
 import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {setupArchive} from './timeAtlasArchive.js'
+import {setupGuide} from './timeAtlasGuide.js'
 import {stage} from './timeAtlasStage.js'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -39,6 +40,10 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
  const journal=setupArchive($,jump,render,stop)
+ const guideView=setupGuide($,journal,render,openLesson,times=>{
+   duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
+   $('versus').scrollIntoView({block:'nearest'})
+ })
  const now=()=>clamp(Math.floor(Date.now()/60000)*60000)
  let a=read(now()),mode=0,layer='hour',focus='season',type='当前时刻快照',draw
  let feature='sense'
@@ -125,7 +130,9 @@ function body(s){
  const env=environment.update(s,mode===1)
  const pin=journal.update(s,mode===4)
  const lit=motionView.update(s,mode===3)
- draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit,mentions,env,pin})
+ guideView.update(s,o,mode,type==='记录对照'?duo[1]:s)
+ const guided=mode===5
+ draw?.({mode:guided?0:mode,channels:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -142,7 +149,13 @@ function comparison(){
  }
  html('diff',changed.join('')+cell('不变',fixed.length>6?'其余 '+fixed.length+' 项':fixed.join('、')))
 }
+function clearPersonalComparison(){
+ if(type!=='记录对照')return
+ duo=null;type='选中时刻'
+ $('versus').hidden=true;txt('diff','');txt('vsname','');txt('swap','')
+}
 function render(){
+ if(mode!==5||!guideView.sharingLocal())clearPersonalComparison()
  $('date').value=dateOf(a.ms);$('hour').value=clock(a.ms)
  txt('datetype',duo?'对照 '+(sel?'B':'A'):type)
  txt('era',a.era+'年');txt('annual',a.yearName)
@@ -184,6 +197,21 @@ function play(kind){
  }
  timer=setInterval(advance,1850);advance()
 }
+function openLesson(item){
+ stop()
+ if(!item)mode=5
+ else{
+   const {id,lens}=item
+   mode=[0,0,0,3,0,0,2,1][id]
+   if(id===0)focus='season'
+   if(id===5)focus='annual'
+   if(!mode){feature=id===2?'pair':'sense';layer=id===4?'guest':'hour'}
+   if(id===3)motionView.example(lens===1)
+ }
+ $('center').click();$('right').scrollTop=0;shell.scrollTop=0
+ render()
+ if(innerWidth<700&&mode===5)$('right').scrollIntoView({block:'start'})
+}
 function pick(n){stop();mode=0;focus=n;render()}
 root.addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -193,6 +221,7 @@ root.addEventListener('click',e=>{
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(b.closest('#guided,#trail')){guideView.act(b);return}
  if(b.closest('#archive')){journal.act(b);return}
  if(d.locate!=null){draw?.locate(+d.locate);return}
  if(d.scene){
@@ -203,14 +232,15 @@ root.addEventListener('click',e=>{
    return
  }
  if(b.id==='now'||b.id==='nowSmall'){jump(now(),'当前时刻快照');return}
- if(b.id==='reset'){feature='sense';focus='season';mode=0;layer='hour';$('center').click();jump(initial,'对读示例');return}
+ if(b.id==='reset'){guideView.leave();feature='sense';focus='season';mode=0;layer='hour';$('center').click();jump(initial,'对读示例');return}
  if(b.id==='help'){$('notes').showModal();return}
  if(d.term!=null){jump(sameYearTerm(a,+d.term));return}
  if(d.h!=null){jump(setHour(a,+d.h));return}
  if(d.step!=null){jump(inStep(a,d.type,+d.step));return}
  if(d.year){jump(shiftYear(a,+d.year));return}
  if(d.mode!=null){
-  $('right').scrollTop=0;mode=+d.mode
+  guideView.leave();$('right').scrollTop=0;mode=+d.mode
+  if(innerWidth<700&&mode>=4)requestAnimationFrame(()=>$('right').scrollIntoView({block:'start'}))
   if(mode)$('center').click()
  }
  if(mode===3)motionView.act(b)
@@ -221,7 +251,7 @@ root.addEventListener('click',e=>{
  if(d.related!=null)focus=+d.related
  if(d.layer){layer=d.layer;if(feature==='pair')feature='sense'}
  if(d.vs){
-  duo=[a,read(other(d.vs))];sel=1;a=duo[sel]
+  type='选中时刻';duo=[a,read(other(d.vs))];sel=1;a=duo[sel]
   if(!mode){feature='sense';layer=d.vs==='hour'?'hour':'guest'}
   if(innerWidth<=1000)$('stage').scrollIntoView({block:'start'})
  }
@@ -238,7 +268,7 @@ $('dismiss').onclick=()=>$('notes').close()
 root.addEventListener('keydown',e=>e.stopPropagation())
 shell.addEventListener('close',()=>{
  stop()
- journal.close();environment.clear();motionView.close();draw?.stop()
+ clearPersonalComparison();guideView.end();journal.close();environment.clear();motionView.close();draw?.stop()
  $('tags').replaceChildren();$('leaders').replaceChildren()
  if(mode===4)txt('legend','身体档案已锁定')
 })

@@ -58,7 +58,7 @@ const server=createServer(async(req,res)=>{
   if(bridgeEnabled&&req.url.startsWith('/agent-bridge/'))return agentBridge.handle(req,res)
   if(req.url==='/time/weather')return serveWeather(req,res,address,models.token)
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
-  if(req.url==='/agent/step'||req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
+  if(req.url==='/time/guide'||req.url==='/agent/step'||req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)
   if(speech&&req.url.startsWith('/speech/'))return speech.handle(req,res)
   if(installed.length&&req.method==='POST'&&req.url==='/dictate')return transcribe(req,res,address,installed)

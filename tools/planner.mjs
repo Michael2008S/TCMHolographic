@@ -1,3 +1,4 @@
+import {planTour} from '../src/timeAtlasGuideCore.js'
 import {agentStep} from './agentStep.mjs'
 import {chat as flashChat} from './chat.mjs'
 import {localChat,localName} from './ollama.mjs'
@@ -67,7 +68,7 @@ export function planner(env=process.env,request=fetch){
      for await(const part of req)raw+=part
      const job=AbortSignal.any([abort.signal,AbortSignal.timeout(chat?26000:30000)])
      const input=JSON.parse(raw)
-     const result=req.url==='/agent/step'?await step(input,job):chat?await flashChat(input,run,job):req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
+     const result=req.url==='/time/guide'?await planTour(input,run,job):req.url==='/agent/step'?await step(input,job):chat?await flashChat(input,run,job):req.url==='/guide'?{picks:await guide(input,job)}:{shots:await generate(input,job)}
      res.writeHead(200,{'Content-Type':'application/json'})
      res.end(JSON.stringify(result))
    }catch{if(!res.destroyed)reject(502)}

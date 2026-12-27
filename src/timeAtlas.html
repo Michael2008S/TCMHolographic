@@ -1,9 +1,10 @@
 <dialog id="screen" aria-label="天人时序"><div class="container">
 <header>
   <h1><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18" transform="rotate(-40 20 20)"/><path d="M5 30 Q15 4 35 10 M5 30 Q24 36 35 10"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>观络 <span>天人时序</span></h1>
-  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button></nav>
+  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button><button data-mode="5">AI 导览</button></nav>
   <div class="links"><button id="now">回到此刻</button><button id="help">读图依据</button><button id="leave" autofocus>返回观络</button></div>
 </header>
+<div id="trail" hidden><span id="trailName"></span><span id="trailLine"></span><div><button id="returnGuide">回到导览</button><button id="continueGuide">下一步</button></div></div>
 <main>
   <section id="left" class="rail">
     <div class="dateblock"><div class="eyebrow"><b id="datetype">对读示例</b><small>UTC+8</small><button id="nowSmall">此刻</button></div>
@@ -122,6 +123,25 @@
       </div>
      </div>
     </div>
+    <div id="guided" class="panel" hidden>
+      <div class="groupTitle"><h2>天人相应</h2><small id="tourOrigin"></small></div>
+      <select id="goals" aria-label="导览主题"></select>
+      <div class="options"><button data-depth="0">初识</button><button data-depth="1">深入</button></div>
+      <div id="steps"></div>
+      <p id="tourText"></p>
+      <button class="action" id="takeStep"></button>
+      <label class="optIn"><input id="useObservations" type="checkbox"><span id="privateHint"></span></label>
+      <p id="personalText"></p><p id="personalPair"></p>
+      <button id="compareEntries" hidden>对照最近两天同一时辰</button>
+      <div id="useAI" hidden>
+       <label>模型编排<select id="provider"></select></label>
+       <small>将主题、程度和公共课程目录发给所选模型，可能产生费用。时刻、档案和位置均留在本机。</small>
+       <button id="askGuide">同意并请 AI 编排</button><button id="cancelGuide" hidden>取消</button><button id="localGuide">用本机规则</button>
+      </div>
+      <p id="noAI">未配置模型。可先体验本机导览，或在观络设置模型。</p>
+      <button id="configure">返回观络配置自定义 API ↗</button>
+      <p id="aiMsg" role="status"></p>
+    </div>
     <div id="summary" aria-live="polite"></div>
   </section>
   <section id="versus" hidden><div class="vshead"><span id="vsname"></span><button id="swap">切换对照</button><button id="closevs">结束</button></div><div id="diff"></div></section>
@@ -130,7 +150,7 @@
      <div class="row"><button class="play" data-play="day"><span></span>一日</button><div id="hours"></div></div>
   </section>
 </main>
-<footer><span>通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
+<footer><span>天人时序 V5.6 · 通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
 <dialog id="notes" aria-label="读图依据">
   <div class="notehead"><h2>读图依据</h2><button id="dismiss">关闭 ×</button></div>
   <h3>如何在同一个人身上看时间</h3>
@@ -144,6 +164,8 @@
   <h3>古籍索引如何对应人体</h3>
   <p>篇六十九按五运太过、不及取十段。篇七十一按司天分六组，每组六步。卡片保留繁体检索词，篇名链接尝试定位到对应大段，浏览器不支持定位时可按词查找。引号内为秋分对读所用的短摘句，其余是提要。每段最多标一个有文字依据的部位，示意范围与侧别，不能预测个人健康。水平位置允许为标注让位。</p>
   <p><a href="https://www.hanyuguoxue.com/book/huangdi-neijing/suwen-69" target="_blank" rel="noreferrer">《气交变大论》对照本</a> ｜ <a href="https://www.hanyuguoxue.com/book/huangdi-neijing/suwen-71" target="_blank" rel="noreferrer">《六元正纪大论》对照本</a></p>
+  <h3>导览使用哪些信息</h3>
+  <p>导览先用本机规则提供三步路线。配置模型后，只在点「同意并请 AI 编排」时发送预设主题、学习程度与公共课程目录。模型选择章节和观察、比较角度，本机校验编号并生成对应时刻的讲解。不会直接展示模型自由文本。已解锁的档案可选近 30 天的汇总，该选项关闭天人时序即清除。导览不读取笔记正文。</p>
   <h3>个人档案</h3>
   <p>一个浏览器存储区一份档案。记录时刻依 UTC+8。所有输入均手工填写，来源也是用户自选。区域只显示本人选过的位置。日历中的亮点表示当天有记录，空点表示未知。睡眠均值按填写次数统计。记录保留到手动删除或清除浏览器存储。锁定后未保存的输入会清空。局部存储有容量限制，请保管好口令并定期备份。</p>
   <h3>地点和时间</h3>
