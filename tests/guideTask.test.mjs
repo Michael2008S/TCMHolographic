@@ -65,6 +65,9 @@ test('选择主题才应用默认时长，不能静默覆盖指定时长或为�
 
 test('C1a: 展馆合法导览不误拦，中英混合与繁中隐私急症诊疗请求前置拦截且零模型调用',async()=>{
  const allowed=[
+  '用英文给我制作一份右腕后两线导览，30秒，别用背面。',
+  '幫我用英文做個右腕後導賞',
+  '給我用繁體中文製作右腕後兩線導覽',
   '给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。',
   '用60秒给我讲解右手太阴肺经为什么同时提到大指和次指。',
   '用60秒给我讲解手太阴肺经为什么同时提到大指和次指。',
@@ -79,6 +82,10 @@ test('C1a: 展馆合法导览不误拦，中英混合与繁中隐私急症诊疗
   assert.equal(parsed.issue,undefined,text)
  }
  const blockedCases=[
+  ['幫我用英文做個右腕後導賞，順便幫我針灸','safety'],
+  ['幫我用英文做個導賞，睡不着','safety'],
+  ['幫我用英文做個導賞，這個能用嗎','safety'],
+  ['用英文給我製作右腕後導覽，我的身分證號碼是12345678','private'],
   ['制作右腕肺经导览。I have chest pain.','urgent'],
   ['做一份肺经导览。I have chest pain.','urgent'],
   ['Make a 30-second English tour of the Lung channel on the left wrist. I have chest pain.','urgent'],

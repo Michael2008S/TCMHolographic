@@ -97,6 +97,43 @@ test('the agent confirms duration changes locally before preparing any guide', a
   assert.equal(executed.length,0)
 })
 
+test('polite language prefixes work through both safety gates without allowing mixed medical or private requests',async()=>{
+  const {bus,executed}=makeTestBus()
+  let planned=0
+  const ask=text=>createAgentRouter({bus,planner:async()=>{planned++;return {done:true}}}).handle(text,{consent:true})
+  const safe=[
+    ['幫我用英文做個右腕後導賞','en','R'],
+    ['请帮我用英文做个右腕后导览','en','R'],
+    ['可以幫我用繁體中文製作一段左腕後導賞嗎？','zh-Hant','L'],
+    ['我想用英语制作30秒的右腕后两线导览','en','R'],
+    ['用英文给我制作一份右腕后两线导览，30秒。','en','R'],
+    ['麻煩用簡體中文給我做一段左腕後導覽','zh-CN','L']
+  ]
+  for(const [text,lang,side] of safe){
+    const result=await ask(text)
+    assert.equal(result.ok,true,text)
+    assert.equal(result.modelCalls,0)
+    const [tool,args]=executed.at(-1)
+    assert.deepEqual([tool,args.lang,args.side,args.prompt],['guide.plan',lang,side,text.normalize('NFKC')],text)
+  }
+  const before=executed.length
+  for(const [suffix,reason] of [
+    ['，我胸口痛','urgent'],['，我咳嗽','safety'],['，幫我開藥','safety'],
+    ['，我應該用甚麼','safety'],['，如何針刺','safety'],['，我叫張三','private'],
+    ['。My wrist hurts.','safety'],['，電話是 9123 4567','private'],
+    ['，睡不著怎麼用','safety'],['，怎麼推拿','safety'],['，我能用什麼','safety']
+  ]){
+    const text=safe[0][0]+suffix
+    const out=await ask(text)
+    assert.deepEqual([out.reason,out.modelCalls,out.code],[reason,0,'SAFETY_BLOCKED'],text)
+    const direct=await bus.executeTool('guide.plan',{prompt:text,topic:'wrist',side:'R'})
+    assert.equal(direct.error?.code,'SAFETY_BLOCKED',text)
+  }
+  assert.equal(executed.length,before)
+  assert.equal(planned,0)
+  assert.equal((await createAgentRouter({bus}).handle('请帮我用模型编排右腕后导览')).code,'PLANNER_CONSENT_REQUIRED')
+})
+
 test('topic and side choices preserve language, audience and explicit duration without implicit side or consent', async () => {
   const {bus,executed}=makeTestBus({side:'L'})
   const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected planner')})

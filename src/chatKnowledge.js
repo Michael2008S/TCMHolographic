@@ -80,6 +80,10 @@ import {lessonTiming} from './lessonDuration.js'
 import {simplifiedCommand} from './chineseScript.js'
 
 const audienceSelf=/((?:让|请|由)(?:观众|[游遊]客|访客|听众|大家|学生|小学生|小朋友)们?)自己(?=(?:找|看|选|辨认|观察|试着?找|答|对照))/g
+// In “帮我用英文做…” the object of 用 is a medium, not a medicine.
+// Keep a first-person marker on the rest so that a symptom or another
+// personal 用 anywhere in the request still goes through parseQuery.
+const guideMedium=/^(?:请问|请|麻烦|可以|能不能|能否|你){0,3}(帮我|给我|我想)?使?用(?:英文|英语|中文|(?:繁体|简体)(?:中文)?|广东话|[粤粵]语|日语|法语|(?:大语言|大|ai)?模型)(帮我|给我)?(?=(?:做|[制製]作|生成|编排|规划|讲解|介绍|解释).{0,36}(?:导[览赏賞]|腕后|肺经|呼吸|膈肌|古籍|手大指|足大指))/
 const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:(?:(?:左|右|两|左右|双)(?:侧|只)?手?)?(?:同时)?(?:对照的?)?(?:腕后(?:两线)?|肺经|呼吸|膈肌))?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
  const q=normalize(simplifiedCommand(text))
@@ -91,6 +95,11 @@ export function topicText(text){
  // an educational prefix. The full remainder still goes through parseQuery.
  const noMedical=!/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(clean)
  const timing=lessonTiming(clean)
+ const prefix=noMedical&&guideMedium.exec(clean)
+ if(prefix&&Boolean(prefix[1])!==Boolean(prefix[2])){
+   const rest=clean.slice(prefix[0].length).replace(/(别|不要)用(?=背面|手背|正面|侧面|掌心)/g,'$1')
+   if(!/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(rest))return '我'+rest
+ }
  if(noMedical&&timing?.explicit&&/^(?:请)?给我(?:讲解|介绍|演示|展示|解释)(?:(?:左|右)(?:手|腕|侧)?)?(?:手太阴|肺经|腕后|呼吸|膈肌|古籍|手大指|足大指|大指|次指|经脉|经络|穴位|中焦|当前画面)/.test(timing.query))
    return timing.query.replace('给我','')
  if(noMedical&&timing?.explicit&&tourPrefix.test(timing.query))return timing.query.replace(tourPrefix,'$1')
