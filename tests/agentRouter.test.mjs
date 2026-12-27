@@ -827,6 +827,57 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
   }
 })
 
+test('指定镜号查出处使用新稿的真实镜头 ID，不移动播放位置，不接受其他镜或过期凭据',async()=>{
+  const task={topic:'wrist',lang:'en',side:'R',seconds:30}
+  const prompt='请用模型编排30秒英文右腕后两线导览'
+  const steps=['a','b','c','d'].map(uid=>({uid}))
+  const goal=prompt+'，然后打开第四镜出处。'
+  const cases=[
+    [goal,4],
+    ['請幫我用英文製作30秒右腕後導賞，然後查看第二鏡的出處。',2],
+    [prompt+'，显示第3镜头原文。',3],
+    ['Use a model to create a 30-second English tour of the right wrist branches. Show the source for shot 3.',3],
+    ['Make a 30-second English tour of the right wrist and open the fourth shot’s sources.',4]
+  ]
+  async function run(input,wrong){
+    let planned=false
+    const actions=[]
+    const bus=createAgentBus({
+      readWorld:()=>({guide:{active:planned,shareable:planned,shotCount:4,shotIndex:0,shotUid:planned?'a':null}}),
+      captureSnapshot:()=>({}),
+      tools:{
+        'guide.plan'(){planned=true;return {data:{task,mode:'model',shareable:true,shots:steps}}},
+        'evidence.get_active_cue'(args){
+          actions.push(args)
+          const i=wrong==='index'?0:steps.findIndex(x=>x.uid===args.shotUid)
+          return {data:{active:true,shotIndex:i,shotUid:wrong==='stale'?'old':steps[i]?.uid,evidence:{items:[{}]}}}
+        }
+      }
+    })
+    const router=createAgentRouter({bus,planner:async({step})=>step?{done:true,reply:'待复核'}:
+      {tool:'guide.plan',arguments:{...task,mode:'model',prompt}}})
+    const out=await router.handle(input,{consent:true})
+    return {out,actions}
+  }
+  for(const [text,n] of cases){
+    assert.equal(classifySystem1(text).goals?.sourceShot,n,text)
+    const {out,actions}=await run(text)
+    assert.equal(out.ok,true,text)
+    assert.deepEqual(actions,[{shotUid:steps[n-1].uid,cueIndex:0}])
+    assert.equal(out.results.at(-1).data.shotIndex,n-1)
+  }
+  for(const wrong of ['index','stale']){
+    const {out}=await run(goal,wrong)
+    assert.deepEqual(out.missing,['展示第4镜出处'])
+  }
+  for(const text of [prompt+'，打开第五镜出处。',prompt+'，查看第0镜出处。',prompt+'，切到第六镜。']){
+    const {out,actions}=await run(text)
+    assert.equal(out.code,'CLARIFICATION_NEEDED',text)
+    assert.equal(out.modelCalls,0)
+    assert.deepEqual(actions,[])
+  }
+})
+
 test('同一任务已有合格导览时拒绝重复付费编排，仍要核对出处，新一轮可重新生成',async()=>{
   const task={topic:'wrist',lang:'en',side:'R',seconds:30}
   const prompt='用模型编排30秒英文右腕后两线导览'

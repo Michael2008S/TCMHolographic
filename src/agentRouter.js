@@ -12,7 +12,7 @@ import { tourIntent } from './guidePlayback.js'
 import { agentCopy, localResultMessage } from './agentLocale.js'
 import { requestLanguage, guideMessage } from './guideConstraints.js'
 import { guideDurationBounds } from './guideDecision.js'
-import { guideRequest, parseTask, preflightTask, chooseTheme, themes, exhibitFrames } from './guideTask.js'
+import { guideRequest, parseTask, preflightTask, resolveTask, chooseTheme, themes, exhibitFrames } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
 
 const LAYER_TARGETS = [
@@ -93,6 +93,22 @@ function sanitizeCalls(calls) {
   })
 }
 
+function shotNumber(word) {
+  if (!word) return null
+  if (word === '首') return 1
+  if (/^\d/.test(word)) return Number.parseInt(word,10)
+  const zh = '一二三四五六七八九十'.indexOf(word)
+  return zh >= 0 ? zh + 1 : ['first','second','third','fourth','fifth','sixth'].indexOf(word.toLowerCase()) + 1
+}
+
+function numberedSource(q) {
+  const zh = /(?:展示|查看|打开|显示|查验|核对|看看?|查)(?:一下)?\s*(?:第\s*([一二三四五六七八九十\d]+)|(首))\s*镜(?:头)?的?(?:出处|依据|来源|原文|引文)/.exec(q)
+  if (zh) return shotNumber(zh[1] || zh[2])
+  const request = /\b(?:show|open|display|check)\b[^.!?;,]{0,54}?\b(?:sources?|citations?|evidence|references?)\b(?: (?:for|of|on) (?:the )?(?:\w+ shot|shot #?\d+))?/i.exec(q)
+  const en = /\b(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(request?.[0] || '')
+  return en && shotNumber(en[1] || en[2])
+}
+
 // Collect obligations before a broad "tour" or "search classics" match can
 // consume the whole request. This describes goals, never permission to run.
 function guideGoals(text) {
@@ -100,21 +116,19 @@ function guideGoals(text) {
   if (!/导[览赏賞]|讲解|\b(?:tour|guide|tutorial|walkthrough)\b/i.test(q)) return null
   const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(q)
   const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(q)
-  const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare)\b/i.exec(q)
+  const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare|new(?= .{0,40}\b(?:tour|guide)))\b/i.exec(q)
   const lookup = /检索|查找|查询|查阅|搜索|查一下|查原文|查古籍|\b(?:search|look up|find|query)\b/i.exec(q)
   const classics = lookup && /古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i.test(q)
   const graph = lookup && /图谱|知识关系|\bgraph\b/i.test(q)
-  const firstSource = /(?:展示|查看|打开|显示|查验|查)(?:第[一1]|首)镜(?:头)?的?(?:出处|依据|来源|原文)|(?:show|open|display|check)\b.{0,40}\b(?:(?:first|1st) shot.{0,12}(?:source|citation|evidence)|(?:source|citation|evidence).{0,14}(?:first|1st) shot)\b/i.test(q)
+  const numbered = numberedSource(q)
   const currentSource = /(?:展示|查看|打开|显示|查验|查)(?:本|这一?|当前)镜(?:头)?的?(?:出处|依据|来源|原文)|\b(?:show|open|display|check)(?: me)? (?:the )?(?:sources?|citations?|evidence|references?) (?:for|of) (?:this|the current) shot\b/i.test(q)
-  const source = firstSource || currentSource
-  const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([一二三四五六1-6])镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth) shot|shot ([1-6]))\b/i.exec(q)
+  const source = numbered != null || currentSource
+  const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([一二三四五六七八九十\d]+)镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(q)
   const share = /(?:再|然后|最后|并|发起|准备|生成)(?:发起|准备|生成)?(?:分享|二维码)|\b(?:then|and) (?:share|send|generate (?:a )?qr)\b/i.test(q)
   const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
   if (!model && !(create && (classics || graph || source || jump || share || hideBones))) return null
-  const shot = jump && (Number(jump[1] || jump[3]) || (jump[2]
-    ? ['first','second','third','fourth','fifth','sixth'].indexOf(jump[2].toLowerCase())+1
-    : '一二三四五六'.indexOf(jump[1])+1))
-  return { model, localOnly, classics, graph, source, sourceShot:firstSource?1:shot||1, shot, share, lookupFirst:lookup && lookup.index < create?.index }
+  const shot = jump && shotNumber(jump[1] || jump[2] || jump[3])
+  return { model, localOnly, classics, graph, source, sourceShot:numbered ?? shot ?? 1, shot, share, lookupFirst:lookup && lookup.index < create?.index }
 }
 
 // Offer a fresh, explicit local command. Never submit an adjusted duration
@@ -325,6 +339,13 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
       : check?.choose === 'topic' ? (task.alternatives ? copy.chooseOneTopic : copy.chooseGuideTopic)
       : task.issue || (!check?.missingScene && check?.issue)
     if (issue) return {routed:'clarify',reason:'guide_steps',message:issue,choices:[]}
+    if (goals.source || goals.shot != null) {
+      const count = resolveTask(task).steps?.length
+      if (count && [goals.shot,goals.sourceShot].some(n => n != null && (n < 1 || n > count))) {
+        const message = guideMessage(locale,'这份导览共 '+count+' 镜，请选择其中一镜。','This tour has '+count+' shots. Choose a shot in that range.')
+        return {routed:'clarify',reason:'guide_shot',message,choices:[]}
+      }
+    }
     const expected = {}
     if (task.topic) expected.topic = task.topic
     if (task.side && task.topic === 'wrist') expected.side = task.side
@@ -442,7 +463,8 @@ function requestedGuide(draft, goals) {
 // A requested shot is an ordinal, whereas seek moves within one shot.
 // Follow the fresh plan one verified step at a time, through the usual bus.
 function nextShotStep(goals, results, guide) {
-  if (!goals?.shot || !guide?.active || !guide.shareable || !guide.shotUid) return
+  const lookup = goals?.source && goals.sourceShot > 1
+  if (!(goals?.shot || lookup) || !guide?.active || !guide.shareable || !guide.shotUid) return
   const start = results.findLastIndex(r => r.tool === 'guide.plan')
   const plan = results[start]?.data
   if (!results[start]?.ok || !requestedGuide(plan,goals) || goals.model && plan.mode !== 'model' ||
@@ -451,6 +473,13 @@ function nextShotStep(goals, results, guide) {
   const moves = results.slice(start+1)
   if (moves.length !== guide.shotIndex || !moves.every((r,i) => r.ok && r.tool === 'playback.control' &&
       r.data?.active && r.data.action === 'next' && r.data.shotIndex === i+1)) return
+  if (!goals.shot && lookup) {
+    // A source-only request should not move the playhead. A model-supplied
+    // identifier cannot select a different lesson or an earlier draft.
+    const shotUid = plan.shots[goals.sourceShot-1]?.uid
+    if (shotUid) return {tool:'evidence.get_active_cue',arguments:{shotUid,cueIndex:0}}
+    return
+  }
   if (guide.shotIndex < goals.shot-1) return {tool:'playback.control',arguments:{action:'next'}}
   if (guide.shotIndex === goals.shot-1 && goals.source && goals.sourceShot === goals.shot) {
     return {tool:'evidence.get_active_cue',arguments:{}}
