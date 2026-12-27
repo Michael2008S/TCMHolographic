@@ -96,3 +96,16 @@ test('功能只用当前构建，专业意见只用同摘要，试用不分摊�
  assert.doesNotMatch(JSON.stringify([summary,exportChecks(current,work)]),/private-|people|comment|basis|reviewer|updated/)
  assert.equal(exportChecks(current,work).checks.length,0)
 })
+
+test('5.6 复核包可导入同版，拒绝跨大版、未来版本和错误格式',async()=>{
+ const next=groupManifest(report,'bbbbbb0000','5.6.0-preview.1')
+ const work=blankWork(),group=next.groups[0]
+ mark(next,work,group,group.facets[0],'quote')
+ const saved=exportChecks(next,work)
+ assert.equal((await read(saved,blankWork(),next)).additions.length,1)
+ await assert.rejects(read(exportChecks(current,blankWork()),blankWork(),next))
+ await assert.rejects(read(saved))
+ for(const version of ['5.6.0-preview.2','5.6.0','5.7.0','5.06.0','6.0.0','4.13.0']){
+   await assert.rejects(read({...saved,version,build:'aaaabbbbcc'},blankWork(),next))
+ }
+})

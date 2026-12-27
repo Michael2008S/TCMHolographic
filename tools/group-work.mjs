@@ -15,12 +15,14 @@ const exact=(obj,keys)=>!!obj&&typeof obj==='object'&&!Array.isArray(obj)&&Objec
 const origin=({version,build,digest})=>({version,build,digest})
 const same=(a,b)=>a.version===b.version&&a.build===b.build&&a.digest===b.digest
 function sequence(v){
- const match=typeof v==='string'&&/^4\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})(?:-preview\.([1-9]\d{0,3}))?$/.exec(v)
- if(!match||Number(match[1])<14)bad()
- return (+match[1]*10000+Number(match[2]))*10001+Number(match[3]??10000)
+ const match=typeof v==='string'&&/^([45])\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})(?:-preview\.([1-9]\d{0,3}))?$/.exec(v)
+ if(!match)bad()
+ const [,major,minor,patch]=match.map(Number)
+ if(major===4&&minor<14)bad()
+ return ((major*10000+minor)*10000+patch)*10001+Number(match[4]??10000)
 }
 function checkOrigin(value,container){
- if(sequence(value.version)>sequence(container.version)||typeof value.build!=='string'||!/^[0-9a-f]{10}$/.test(value.build)||
+ if(sequence(value.version)>sequence(container.version)||value.version.split('.')[0]!==container.version.split('.')[0]||typeof value.build!=='string'||!/^[0-9a-f]{10}$/.test(value.build)||
    typeof value.digest!=='string'||!/^[0-9a-f]{64}$/.test(value.digest)||value.build===container.build&&!same(value,container))bad()
 }
 export const keyFor=(group,facet)=>group.id+'/'+facet.key
