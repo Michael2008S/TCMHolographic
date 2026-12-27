@@ -1,9 +1,12 @@
 import * as book from './timeAtlasYiModel.js'
-const {bits,natural,forms,matches,echoes,trigram}=book
+const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context}=book
 export const lessons=[
  {version:'V5.7', name:'心肾相交', figure:water,
   intro:['01　/　辨位与应','心在上，为什么既济卦把火放在下？','先看人体，再互换上下卦。把形体的位置、卦画的排列和作者谈的升降分开来读。'],
   quiz:['未济卦的六爻都不当位，初与四、二与五、三与上还相应吗？',['三对仍相应','全都不相应','只有二五相应'],0,'逐对读，三对都是一阴一阳。爻与位置、爻与另一爻是两个问题。']},
+ {version:'V5.8', name:'八卦取象', figure:compass,
+  intro:['02　/　同卦异取','离为目，为什么又用离来讲心？','圈上的八个位置都能点。固定一个方向，或追踪同一卦，看看换一种取象规则会改变什么。'],
+  quiz:['离在后天配心，又有“离为目”。按本书五行表，目配哪一脏？',['心','肝','两者都可直接推出'],1,'第二册表 1 将目列在肝一栏。《说卦》的身体取象与五行藏窍配属各有依据。']},
 ]
 
 const classic={ji:['《既济》','周易/既濟'],wei:['《未济》','周易/未濟'],say:['《说卦》','周易/說卦'],su:['《阴阳应象大论》','重廣補注黃帝內經素問_(四部叢刊本)/卷第二']}
@@ -89,5 +92,40 @@ function water(s){
   under:'可拖转人体。卦画与箭头只在图解中变化。',
   refs:mode===3?source([1,160,'图53'],[1,161],[1,270,'图63'],[2,249],[2,250]):mode===0?source([1,159],[2,48,'图5'],[2,49,'图6'],'ji','wei'):source([1,125],[1,133],[1,162],'ji','wei'),
   lights:[['heart',red,'心'],['kidneys',blue,'双肾']]
+ }
+}
+
+const palette={liver:'#98e9c3',lungs:'#feeecb',heart:'#ff9a7d',kidneys:'#95d2ff',spleen:'#f3cc87',digestive:'#fac478'}
+function ring(action,index,n,center,seq,label,peer=-1){
+ let buttons='',rays=''
+ for(let j=0;j<n;j++){
+    const angle=(n===8?Math.PI:Math.PI/2)+2*j*Math.PI/n
+    const x=50+39.3*Math.cos(angle),y=50+39.3*Math.sin(angle)
+    buttons+=b(action,j,mini(seq(j))+`<b>${label(j)}</b>`,j===index,`style="left:${x}%;top:${y}%" class="${n===12?'twelve':''} ${j===peer?'yiPeer':''}" aria-label="${label(j)}"`)
+    if(j===index||j===peer)rays+=path(`M${180+88*Math.cos(angle)} ${180+88*Math.sin(angle)}L${3.6*x} ${3.6*y}`,j===index?gold:mint,2.2,j===peer?'stroke-dasharray="4 5"':'')
+ }
+ const ticks=Array.from({length:n*6},(_,j)=>`<path transform="rotate(${j*360/(n*6)} 180 180)" d="M180 81v${j%6?4:9}" stroke="${j%6?'#457069':'#a4cabe'}"/>`).join('')
+ return `<div class="yiWheel">${svg('选择任意一格对读',`<circle cx="180" cy="180" r="142" fill="none" stroke="#53766d"/><circle cx="180" cy="180" r="87" fill="#163c3b" stroke="#668780"/>${ticks}${rays}${center}`,360)}${buttons}</div>`
+}
+function compass(s){
+ const i=s.dir,mode=s.lens,plate=grid(mode),g=plate[i],d=direction[i],a=later[i],e=early[i],who=physical[g],slot=organs[i],phase=element[i],elementID=organIDs[i],ePos=direction[early.indexOf(g)],lPos=direction[later.indexOf(g)],readings=['后天八卦','先天八卦','形体取象']
+ const isBody=mode===2,back=mode===1
+ const center=txt(180,134,isBody?'《说卦》':d+' 方',gray,15)+txt(180,179,g+' · '+natural[g],cream,29,'class="classic"')+txt(180,211,isBody?'取象于'+who:back?'同向后天为'+a:slot+' · '+phase,gold,17)+txt(180,237,isBody?'借后天图定位':back?'先天八卦':'后天八卦',gray,13)
+ const diagram=ring('dir',i,8,center,j=>bits[plate[j]],j=>direction[j]+' '+plate[j])
+ const h=isBody?g+'为'+who:back?d+'方，先天'+e+'、后天'+a:a+natural[a]+'与'+slot+phase
+ const idea=isBody?('《说卦》就形体取象，把'+g+'与'+who+'相提并论。'+(g==='离'?'第一册图 24 也把离标在眼部。可是在五行归类表里，目与肝同列，心与舌同列。':g==='艮'?'这里讲手。换到后天藏象，艮在东北，作者配胃。':g==='震'?'这里讲足。换到后天藏象，震在东方，作者配肝。':'这里选的是人体部位。五脏配属和五窍又要另查。')):back?'固定'+d+'方，先天图在这里放'+e+natural[e]+'，后天图放'+a+natural[a]+'。作者以后天图组织藏象，以先天图参照阴阳背景。人体保留同方后天所读的'+slot+'。':context[i]
+ const compare=isBody?'形体取象沿用后天方位方便查找。卦与部位的比拟不能替代藏窍关系。':`追踪${g}卦，它在先天图居${ePos}，在后天图居${lPos}。`+(s.hold?'当前锁定卦名，切换图式时选中位置会移动。':'当前锁定方位，切换图式时选中的卦名会变。')
+ const lights=isBody?[]:[[elementID,palette[elementID],slot==='胃'?'食管与胃':slot]]
+ return {
+  bodyhead:isBody?'形体 · '+who+'部示意':(back?'同方后天 · ':'后天配属 · ')+slot,
+  fighead:readings[mode]+' · 南上北下',
+  diagram,
+  legend:'东在左，西在右　·　卦画均正放，从下读起',
+  controls:select('选择取象依据','lens',readings,mode)+select('切图时保留什么？','hold',['固定方位','追踪同一卦'],s.hold),
+  read:note(h,idea,compare),
+  under:isBody?'图上的点是大致区域，不作穴位定位。':'模型借同名器官提示位置，图中方位不随它旋转。',
+  refs:isBody?source([1,76,'图24'],[2,29,'表1'],[2,75],'say','su'):source([2,52,'图8–9'],[2,pages[i]],[1,329],[1,330],'say'),
+  lights,
+  spot:isBody?[locks[g],gold,who==='股'?'大腿':who==='目'?'眼区':who]:null
  }
 }

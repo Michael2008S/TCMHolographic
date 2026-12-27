@@ -126,8 +126,9 @@ export async function stage($,source,onSelect){
  const paired=new Map()
  async function showPartner(s){
    for(const p of paired.values())p.visible=false
-   if(s.mode||s.feature!=='pair')return
-   const id=s.link.mesh
+   const extra=s.yi?.lights.find(([mesh])=>mesh==='digestive')
+   if(!extra&&(s.mode||s.feature!=='pair'))return
+   const id=extra?extra[0]:s.link.mesh
    if(!paired.has(id)){
      try{
        const geometry=await source.geometryFor(id)
@@ -136,10 +137,11 @@ export async function stage($,source,onSelect){
        const partner=new T.Mesh(geometry,finish(1,meridianColors[1],.85))
        partner.renderOrder=4;root.add(partner);paired.set(id,partner)
      }catch{
-       if(state===s)$('routeText').textContent+=' 腑的网格暂不可用。'
+       if(state===s)$(extra?'legend':'routeText').textContent+=' 腑的网格暂不可用。'
        return
      }
    }
+   set(paired.get(id),extra?extra[1]:meridianColors[1],.85)
    paired.get(id).visible=true;draw()
  }
  function projected(p){
@@ -184,10 +186,16 @@ export async function stage($,source,onSelect){
   const {mode,mentions}=state
   if(state.yi){
     state.yi.lights.forEach(([id,col,name],i)=>{
-      const center=centerOf(id)
+      const mesh=parts[id]||paired.get(id)
+      if(!mesh?.visible)return
+      const center=mesh.geometry.boundingBox.getCenter(new T.Vector3())
       if(id==='kidneys'||id==='lungs')center.x=-.068
       label(i,center,i,i?.60:.34,'位置参照',name,col)
     })
+    if(state.yi.spot){
+      const [point,color,name]=state.yi.spot
+      label(0,point,1,point[1]<0?.66:.32,'形体取象',name,color)
+    }
     return
   }
   if(mode===4){
@@ -307,6 +315,7 @@ export async function stage($,source,onSelect){
  $('status').hidden=true
  const show=data=>{
    if(data.mode!==2||!data.mentions[index]?.place)index=0
+   if(data.yi?.spot&&data.yi.spot[0]!==state?.yi?.spot?.[0])zoom=1
    state=data
    const surface=state.mode===2&&state.mentions.some(t=>t.place==='体表')
    const skin=['#ffb376','#84bcff'][state.env]

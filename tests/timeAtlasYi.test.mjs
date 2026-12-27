@@ -17,3 +17,23 @@ test('V5.7 先下后上，六个位置与三对呼应分别判断',()=>{
    }
  }
 })
+
+test('V5.8 两张方位图能按卦追踪或按方向锁定，形体不套五行表',()=>{
+ assert.equal(yi.direction[2],'南')
+ assert.equal(yi.early[2],'乾')
+ assert.equal(yi.later[2],'离')
+ for(const lens of [0,1,2])for(let dir=0;dir<8;dir++){
+   const g=yi.grid(lens)[dir],target=yi.switchDirection(dir,lens,1,true)
+   assert.equal(yi.grid(1)[target],g)
+   assert.equal(yi.switchDirection(dir,lens,0,false),dir)
+   const view=lessons[1].figure({lens,dir,hold:1})
+   assert.doesNotMatch(view.diagram+view.read,/undefined|NaN/)
+   assert.equal((view.diagram.match(/data-yi="dir"/g)||[]).length,8)
+   if(lens===2){
+     assert.deepEqual(view.spot[0],yi.locks[g])
+     assert.equal(view.lights.length,0)
+   }else assert.equal(view.lights[0][0],yi.organIDs[dir])
+ }
+ assert.equal(yi.physical.离,'目')
+ assert.equal(yi.organs[2],'心')
+})

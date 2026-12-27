@@ -46,3 +46,13 @@
  #screen #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
  #screen #tabs button{padding-inline:1px;font-size:12px}
 }
+
+#yiDiagram .yiWheel{width:100%;aspect-ratio:1;position:relative}
+#yiDiagram .yiWheel>svg{height:100%}
+#yiDiagram .yiWheel button{
+ position:absolute;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;
+ flex-direction:column;line-height:1.14;gap:5px;border-radius:50%;width:20%;height:20%;padding:0
+}
+#yiDiagram .yiWheel button svg{width:51%;height:36%}
+#yiDiagram .yiWheel button b{font-weight:500;font-size:clamp(12px,1vw,14px)}
+#yiDiagram button.yiPeer{border-color:#b8ddd4;border-style:dashed}

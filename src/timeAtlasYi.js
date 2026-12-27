@@ -1,3 +1,4 @@
+import {switchDirection} from './timeAtlasYiModel.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
@@ -5,7 +6,7 @@ const choices=(key,labels,current)=>labels.map((label,i)=>
 
 // Time Atlas owns the date, the view and all playback of the clock.
 export function setupYi($,render){
- const s={section:0,gua:0,layer:0,answers:[]}
+ const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,answers:[]}
  const parts=['yiLessons','yiPlot','yiPanel']
  const cache=new Map()
  function fill(id,html){
@@ -41,11 +42,11 @@ export function setupYi($,render){
    $('summary').innerHTML=`<p>${view.under}</p>
      <small>潘毅《寻回中医失落的元神》· PDF 页序</small>
      <div id="yiSources">${view.refs}</div><small>传统取象与模型示意，不能据此诊断。</small>`
-   return {lights:view.lights||[],routes:[]}
+   return {lights:view.lights||[],routes:[],spot:view.spot}
  }
  function act(b,time){
    const key=b.dataset.yi,n=Number(b.dataset.n)
-   const group=b.parentElement.closest('[id]')
+   const group=b.closest('#yiLessons,#yiDiagram,#yiControls,#yiQuiz')
    if(key==='quiz'){
      s.answers[s.section]=n
      answer()
@@ -54,7 +55,8 @@ export function setupYi($,render){
        $('right').scrollTop=0
        $('left').scrollTop=0
      }
-     if(!['gua','layer','section'].includes(key))return
+     if(key==='lens')s.dir=switchDirection(s.dir,s.lens,n,s.hold)
+     if(!['gua','layer','lens','dir','hold','section'].includes(key))return
      s[key]=n
      render()
    }
