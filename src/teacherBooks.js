@@ -10,7 +10,7 @@ const uniq=a=>Array.from(new Set(a))
 const parts='肝心脾肺肾'
 const models=new Map(organs.flatMap(([organ,,pair,,,a,b])=>[[organ,a],[pair,b]]).filter(([,id])=>id))
 export const cleanBook=s=>normalize(simplifiedCommand(s)).replace(/[《》“”「」]/g,'')
-const bookPrefix=/^(?:(?:请问|老师|请|麻烦|帮我|给我|我想|按|从|根据|回查|翻开|打开|看看|查阅|讲讲|回到|查|读一读|读|在))*(?:两册研读|两册原书|观络书课|两册|原书|这两本书|查书|书中|书里|读书课|潘毅(?:的)?(?:书中|书里)?|寻回中医失落的元神)(?:里|中|的|说的|怎么讲|讲讲|讲的|查一下|查|读|看|讲|说)*/
+const bookPrefix=/^(?:(?:请问|老师|请|麻烦|帮我|给我|我想|按|从|根据|回查|翻开|打开|看看|查阅|讲讲|回到|查(?!书)|读一读|读|在))*(?:两册研读|两册原书|观络书课|两册|原书|这两本书|查书|书中|书里|读书课|潘毅(?:的)?(?:书中|书里)?|寻回中医失落的元神)(?:里(?=的|面|讲|说)|中(?=的|讲|说|怎么|如何|有|为什么|什么|提到)|的|说的|怎么讲|讲讲|讲的|查一下|查|读|看|讲|说)*/
 export const figureQuery=q=>/^(?:第?([ab一二12])(?:册|本|卷)?(?:的)?)?(?:第?(\d{1,3})[张幅个](图|表)|(图|表)第?(\d{1,3}))(?!\d)(.*)$/.exec(q)
 export function isBookRequest(raw){
  if(typeof raw!=='string')return false
@@ -148,7 +148,15 @@ const forTopic=(q,explicit)=>{
   if(/火|属金|荥位|配行|又是荥/.test(q))return 'R26'
  }
  // 同一词在多课出现时，先看问题改变的是哪一个条件。
- if(/取象.*(?:舍弃|放弃|不成立|失效|反例)|以静制动|龟板.*取舍/.test(q))return 'R33'
+ if(/(?:取象|类比|比类).*(?:舍弃|放弃|不成立|不合适|失效|反例|失败)|以静制动|龟板.*取舍/.test(q))return 'R33'
+ if(/[错综交互变]卦.*[错综交互变]卦|卦画.*(?:变换|转换)/.test(q))return 'R02'
+ if(/同一(?:个|种)?(?:象|物象).*(?:异义|不同|多用)|艮.*(?:取象|为止|不动|阻止|象手|山.*手|手.*山)/.test(q))return 'R08'
+ if(/(?:何必|要看|看|辨)爻(?:的)?位置|爻位.*重要/.test(q))return 'Q27'
+ if(/五个脏.*(?:功能|主职)/.test(q))return 'roles'
+ if(/水液.*(?:运行|流动|代谢|输布|分路)/.test(q)&&!/[心肺脾肾肝]|三焦|图50/.test(q))return 'water'
+ if(/意[和与跟]志|思考.*(?:过程|次序|顺序)|从意到志/.test(q))return 'thinking'
+ if(/(?:甘平|味甘性平).*(?:七|例)|七.*味甘性平/.test(q))return 'R18'
+ if(/(?:血在|血与|血和|血跟)/.test(q)&&['脾','肝','心'].filter(x=>q.includes(x)).length>=2)return 'bloodRoles'
  if(/九五.*(?:背景|换卦|不同|一样|照搬|三种)|同一九五|同位换卦/.test(q))return 'R34'
  if(/(?:湿土|同类|互补).*喜燥|喜燥.*湿土/.test(q))return 'R10'
  if(/脾.*(?:喜燥|温润)|温润.*脾/.test(q))return 'R35'
@@ -157,7 +165,7 @@ const forTopic=(q,explicit)=>{
  if(/天人同序|天人同构|同序.*同构|方位与统计|左明于右/.test(q))return 'R38'
  if(/肺升肺降|肺.*(?:有升|也升)|一脏多向|肝升肺降.*呼吸|呼吸.*肝升肺降/.test(q))return 'R39'
  if(/互藏表.*(?:依据|出处|证据)|纳音.*互藏|互藏.*(?:例证|纳音)|表格证据/.test(q))return 'R40'
- if(/三焦/.test(q)&&/有形|无形|有名|形状/.test(q))return 'Q26'
+ if(/三焦/.test(q)&&/有形|无形|有名|形状|实的.*虚的|有无形/.test(q))return 'Q26'
  if(/(?:易经|周易).*时位|当位.*时|时与位|时位关系|^时位$/.test(q))return 'Q27'
  const spirit=/^(?:什么是|什么叫|五神(?:中的?)?)?([魂魄意志神])(?:是什么|指什么|由谁藏|谁藏|归哪一?脏|藏在哪一?脏|藏在哪里|的含义)?$/.exec(q)
  if(spirit&&(explicit||q.length>1))return ({魂:'F03',神:'F05',意:'F08',魄:'F14',志:'F18'})[spirit[1]]
@@ -166,7 +174,7 @@ const forTopic=(q,explicit)=>{
  if(/水生木|水多木浮/.test(q)&&/过|多|条件|浮|不|一定/.test(q))return 'R14'
  if(/心火/.test(q)&&/降|下|上济/.test(q))return 'R23'
  if(/思.*虑.*智|意.*志.*思/.test(q))return 'thinking'
- if(/四季|四时/.test(q)&&/五行|长夏/.test(q))return 'Q24'
+ if(/四季|四时|春夏秋冬/.test(q)&&/五行|长夏/.test(q))return 'Q24'
  if(/太极图|太极鱼/.test(q))return 'Q23'
  if(/肝/.test(q)&&/属木|配木|和木|与木|是木|春木/.test(q)&&!q.includes('中之'))return 'R09'
  if(/肺/.test(q)&&/大肠/.test(q)&&!/经脉|循行|手阳明|手太阴/.test(q))return 'Q21'
@@ -253,7 +261,7 @@ function follow(q,last){
    const key={肾:'F16',肺:'F11',脾:'F06'}[q.match(/[肾肺脾肝]/)[0]]
    return {item:bookLessons.get(key)}
  }
- if(/^(那)?心(呢|也参与吗|在哪里|在图里吗)$/.test(q)&&/water|F11|F16|R24/.test(last.id))return {item:bookLessons.get('R24')}
+ if(/^(?:(那)?心(呢|也参与吗|在哪里|在图里吗)|(?:为什么)?图(?:中|里)(?:怎么)?(?:没画|没有|有)心(?:吗)?)$/.test(q)&&/water|F11|F16|R24|B图50/.test(last.id))return {item:bookLessons.get('R24')}
  if(/^(再看|那|换到|切到|换成)?[肝心脾肺肾](呢|又如何)?$/.test(q)&&/^[MZ]\d$/.test(last.id))
    return {item:bookLessons.get(last.id[0]+(parts.indexOf(q.match(/[肝心脾肺肾]/)[0])+1))}
 }
@@ -281,6 +289,11 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
    const item=bookLessons.get(id)||privateIndex?.get(id)
    return item?{item}:{index:true,query:q}
  }
+ const nearby=()=>{
+   const suggestions=privateIndex?.near(q)||[]
+   return {index:true,query:q,suggestions,choices:suggestions.map(s=>s.item)}
+ }
+ if(explicit&&/^[易道象]之篇/.test(q))return nearby()
  const path=explicit&&privateIndex?.pathFor(q)
  if(path&&!primary.some(t=>cleanBook(t.title)===q))return {item:path}
  const figure=figureQuery(q)
@@ -304,6 +317,16 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
    return hits.length===1?{item:hits[0]}:{index:true,query:q,choices:hits}
  }
  if(explicit&&(!q||q==='目录'||q==='研读'))return {index:true}
+ // 药物升降、脏腑升降和六腑的配合不能只凭单一词命中。
+ const topic=/升降浮沉|药(?:物|性|象)?.*升降/.test(q)?80:
+   /肾.*膀胱|膀胱.*肾/.test(q)?60:/心.*小肠|小肠.*心/.test(q)?58:
+   /精[与和跟]血|精血.*(?:转化|同源)/.test(q)?42:
+   /藏象.*(?:外在|表现|观察)|(?:外在|表现).*藏象/.test(q)?54:0
+ if(topic&&!/经脉|小肠经|膀胱经|心经|肾经|循行/.test(q)&&(explicit||privateIndex&&/(?:为什么|怎么|如何|区别|什么关系|相表里|升降浮沉)/.test(q))){
+   const route=privateIndex?.get('T'+topic)
+   if(route)return {item:route}
+   if(topic===80)return explicit?{index:true,query:q}:null
+ }
  const item=matchStudy(q,explicit)
  if(item){
    const panel=/(?:依据|出处|哪一页|哪一段|第几页|回查原书)/.test(original)?'proof':
@@ -314,7 +337,7 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
  if(!explicit)return null
  const hits=privateIndex?.find(q)||[]
  if(hits.length===1)return {item:hits[0]}
- return {index:true,query:q,choices:hits}
+ return hits.length?{index:true,query:q,choices:hits}:nearby()
 }
 
 // 与本机模型交换一个已登记编号。讲解、语法约束及依据由服务和浏览器各自重取。

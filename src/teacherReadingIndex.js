@@ -1,4 +1,5 @@
 import {packetBytes,packetSha,edition} from './teacherReadingData.js'
+import {nearReadings} from './teacherLexicon.js'
 import {cleanBook,figureQuery} from './teacherBooks.js'
 
 async function checksum(data){
@@ -17,7 +18,7 @@ export async function readPacket(input){
  const data=typeof input==='string'?new TextEncoder().encode(input):new Uint8Array(await input.arrayBuffer())
  if(data.byteLength!==packetBytes||await checksum(data)!==packetSha)throw Error(error)
  const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
- if(packet.schema!=='guanluo.reader/1'||packet.edition!=='py2013'||packet.scope!=='local-study'||packet.review!=='pending')throw Error(error)
+ if(packet.schema!=='guanluo.reader/2'||packet.edition!=='py2013'||packet.scope!=='local-study'||packet.review!=='pending')throw Error(error)
  const entries=new Map(),aliases=new Map(),buckets=new Map(),terms=new Map()
  const pack=(x,id,tag,ref)=>{
    const item={...x,id,tag,private:true,reader:ref,organs:[],tags:[],rows:x.rows||[],next:x.next||[]}
@@ -39,12 +40,20 @@ export async function readPacket(input){
    pack({title:key+' '+title,answer:a+verb+b+'。'+why,limit:limit||'按本书图题与图示读，详情以该页为准。',bids,
      rows:[{group,from:a,verb,to:b,note:why,kind:'编者读图',bids}],next},key,'图表','i='+key)
  }
- for(const [bid,path,end,ids] of packet.chapters){
+ const sections=new Map()
+ for(const [bid,path,end,ids,band,direct] of packet.chapters){
    const list=ids.map(id=>entries.get(id)).filter(Boolean)
    const name=path.split(' / ').at(-1)
-   pack({title:name,answer:path+'。本节可查 '+list.length+' 张研读卡。',limit:'按段定位，章节边界可落在同一页内。',bids:[bid,end],
-    next:ids,keywords:path,rows:list.map(t=>({...t.rows[0],group:'研读卡',link:t.id}))},'h.'+bid,'篇目','h='+bid)
+   pack({title:name,band,answer:path+'。本节可查 '+list.length+' 张研读卡。',limit:'按段定位，章节边界可落在同一页内。',bids:[bid,end],
+    next:ids,keywords:band+' '+path,rows:list.map(t=>({...t.rows[0],group:'研读卡',link:t.id}))},'h.'+bid,'篇目','h='+bid)
+    for(const cid of direct){
+      if(!sections.has(cid))sections.set(cid,[])
+      sections.get(cid).push('h.'+bid)
+    }
  }
+ // 只沿编者已明确列出的主职、专题、推演、选读关联，保留卡片自己的原段。
+ for(const [key,links] of [...Object.entries(packet.expanded),...Object.entries(packet.trials).map(([id,r])=>[id,r.claims])])
+   for(const cid of links)entries.get(cid).next.push(key)
  const byTopic=new Map(),paths=[]
  const topicKey=raw=>cleanBook(raw).replace(/^(?:什么是|请讲讲|再讲讲|讲一讲|讲讲|说说)|(?:是什么|是什么意思|如何理解|怎么理解|怎么读|呢)$/g,'')
  for(const [id,title,answer,words,ids,next] of packet.paths){
@@ -54,10 +63,17 @@ export async function readPacket(input){
      rows:list.map(t=>({...t.rows[0],group:'逐题选读',link:t.id}))},id,'选读','t='+id.slice(1))
    const path=entries.get(id)
    paths.push(path)
+   for(const t of list)t.next.push(id)
    for(const k of [id,title,...words.split(' ')])byTopic.set(topicKey(k),path)
  }
+ for(const [id,parents] of sections)entries.get(id).next.push(...parents)
  function pathFor(raw){return byTopic.get(topicKey(raw))}
  for(const [key,ids] of packet.terms)terms.set(cleanBook(key),ids.split(' '))
+ function definitions(q){
+   const head=q.replace(/^(?:请|解释|讲一下|讲讲|说说|何谓|何为|什么是|什么叫|怎么理解|如何理解|怎样理解)+/,'')
+    .replace(/(?:指什么|的含义|的意思|的定义|是什么|是指什么|是什么意思|什么意思|怎么理解|如何理解|呢|啊)$/,'')
+   return terms.get(head)||[]
+ }
  const lookup=Array.from(entries.values()).map(t=>[t,cleanBook(t.title),cleanBook((t.keywords||'')+t.answer+(t.tag==='图表'?t.limit:''))])
  function figures(q){
    const m=figureQuery(q)
@@ -84,14 +100,26 @@ export async function readPacket(input){
    const figs=path?null:figures(q)
    if(figs)return figs
    if(/^[ab]\d+(?:\.\d+)?$/.test(q))return Array.from(buckets.get(q.toUpperCase())||[]).slice(0,limit).map(id=>entries.get(id))
-   const matches=terms.get(q)||[]
+   const matches=definitions(q)
    const tokens=raw.trim().split(/\s+/g).map(cleanBook).filter(Boolean)
    const score=(t,k,v)=>t===path?150:matches.includes(t.id)?100:k===q?80:k.startsWith(q)?60:k.includes(q)?40:v.includes(q)?20:
      tokens.length>1&&tokens.every(x=>k.includes(x)||v.includes(x))?15:0
    return lookup.map(([t,k,v])=>[t,score(t,k,v)]).filter(x=>x[1]>0)
      .sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([item])=>item)
  }
- return {find,paths,pathFor,findChapters:()=>[...entries.values()].filter(t=>t.tag==='篇目'),get:key=>entries.get(key),size:entries.size,terms:terms.size,
+ function near(q,limit){
+   const part=/^(易|道|象)之篇/.exec(q)
+   if(part){
+     const scope=lookup.filter(([t])=>sections.get(t.id)?.some(id=>entries.get(id).band.endsWith(part[0])))
+     const topic=q.slice(3).replace(/(?:是|怎么|怎样|如何|讲了|讲|说了|说|谈|关于|的|什么|主要|有哪些|哪些|内容|概况|目录|包括|哪几章)/g,'')
+     if(topic.length>1)return nearReadings(topic,scope,limit)
+     if(topic)return scope.filter(([t])=>t.title.startsWith(topic)).slice(0,6).map(([item])=>({item,hits:[topic]}))
+     return lookup.filter(([t])=>t.band?.endsWith(part[0])&&!t.keywords.includes(' / '))
+       .map(([item])=>({item,hits:[part[0]]}))
+   }
+   return nearReadings(q,lookup,limit)
+ }
+ return {find,near,definitions,paths,pathFor,findChapters:()=>[...entries.values()].filter(t=>t.tag==='篇目'),get:key=>entries.get(key),size:entries.size,terms:terms.size,
   cards:packet.cards.length,figures:packet.figures.length,chapters:packet.chapters.length,
   expanded:packet.expanded,trials:packet.trials}
 }

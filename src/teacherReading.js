@@ -137,7 +137,12 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
          const paired=related(results,{q:raw})
          const hits=privateIndex?.find(raw,100).filter(t=>t.id!==first?.id)||[]
          if(hits.length)results.append(el('h3','本机研读包 · 最多列 100 条'),sliceBy(hits,10,t=>jump(t,t.id+'　'+t.title)))
-         if(!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
+         const suggestions=match?.suggestions||[]
+         if(suggestions.length){
+           results.append(el('h3','从问题找材料'),el('p','按相同字词或篇名找到的候选。选一项查看原段与解释范围。','byline'),
+             sliceBy(suggestions,6,({item:t,hits})=>jump(t,t.id+'　'+t.title+'　·　'+hits.join('、'))))
+         }
+         if(!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
          return
        }
        const chips=el('div',null,'readingChips')

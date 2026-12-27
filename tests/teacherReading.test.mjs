@@ -8,6 +8,7 @@ import {resolveReading,bookLessons as lessons,bookPlan,bookRequest,planFromBookR
  bookView,readingFocus,isBookRequest} from '../src/teacherBooks.js'
 import {readPacket,verifyVolume,readPairs,pairMatches} from '../src/teacherReadingIndex.js'
 import {edition,columns,pointTable,packetSha,packetBytes} from '../src/teacherReadingData.js'
+import {nearReadings} from '../src/teacherLexicon.js'
 import {waterDrawing} from '../src/teacherWater.js'
 import {plan} from './test-plan.mjs'
 import {lessons as medical} from '../src/timeAtlasStudy.js'
@@ -57,7 +58,7 @@ test('两册 · 层级、异说和同名歧义不混入三维',()=>{
    assert.deepEqual(t.rows.map(r=>r.to),columns[i].slice(1,6))
    assert.deepEqual(t.rows.map(r=>readingFocus(t,r)[0]),[...'肝心脾肺肾'])
  }
- assert.equal([...lessons].filter(([id])=>/^R\d\d$/.test(id)).reduce((n,[,item])=>n+item.rows.length,0),128)
+ assert.equal([...lessons].filter(([id])=>/^R\d\d$/.test(id)).reduce((n,[,item])=>n+item.rows.length,0),129)
  assert.equal(pointTable.length,60)
  assert.deepEqual(pointTable.filter(([id])=>!bookView(lessons.get(id))).map(x=>x[0]).sort(),['BL66','GB44'])
  assert.equal(bookView(lessons.get('R26')).target,'LU10')
@@ -80,6 +81,7 @@ test('两册 · 用语、续问、图解和安全分流',()=>{
    ['肺属金还是火','R19'],['图50里有心吗','R24'],['鱼际为什么配火','R26'],['肝在中焦还是下焦','R21'],
    ['查书 图50里有心吗','R24'],['查书 图50人体水液代谢图','water'],['肺和水的关系','F11'],
    ['气与血的关系','blood'],['五脏如何分工调水','water'],['五行对应表','matrix'],
+   ['艮为什么可以象山又象手','R08'],['请解释错卦和综卦的区别','R02'],['水液是怎么运行的','water'],
    ['记忆归魄还是志','R29'],['取象比类','methods'],['取象应该怎么用','methods'],['易经时位怎么看','Q27'],
    ['三焦为什么有名无形','Q26'],['魂藏在哪脏','F03'],['查书 魄','F14'],['志是什么','F18'],
    ['查书 肺和大肠的关系','Q21'],['脾和湿有什么关系','Q22'],['鱼际为什么叫鱼际','Q16'],['查书 金中之火','M4x4'],['查书 肝','Z1']
@@ -92,6 +94,11 @@ test('两册 · 用语、续问、图解和安全分流',()=>{
    assert.deepEqual(resolveReading(q,{last}),{item:last,panel:p})
  assert.equal(resolveReading('那肾呢',{last}).item.id,'F16')
  assert.equal(resolveReading('心也参与吗',{last}).item.id,'R24')
+ assert.equal(resolveReading('为什么图中没有心',{last}).item.id,'R24')
+ assert.equal(resolveReading('为什么图中没有心'),null)
+ assert.equal(resolveReading('查书 中正是什么意思').query,'中正是什么意思')
+ assert.equal(resolveReading('为什么药性讲升降浮沉'),null)
+ assert.equal(resolveReading('查书 药性中的升降浮沉').index,true)
  assert.equal(resolveReading('查书 肺主行水的出处').panel,'proof')
  assert.equal(resolveReading('请按原书查不存在的主题').index,true)
  for(const q of ['三焦经怎么走','头窍阴属于哪条经','手太阴肺经怎么走','考考我','鱼际','观察手部','演示肺经','看看心脏','太溪','我的学习进度'])
@@ -130,7 +137,7 @@ test('两册 · 不匹配的本机资料必须拒绝，发布数据仅为书课'
  await assert.rejects(verifyVolume(new Blob(['%PDF']),'A'),/不符/)
  await assert.rejects(verifyVolume(new Blob(['%PDF']),'__proto__'),/原始 PDF/)
  const raw=await readFile(new URL('../data/teacher-readings.json',import.meta.url),'utf8')
- assert.doesNotMatch(raw,/file:\/\/|\/Users\/|本机数据|\.jpg|\.pdf|\.png|guanluo\.reader\/1|<script|data:image/)
+ assert.doesNotMatch(raw,/file:\/\/|\/Users\/|本机数据|\.jpg|\.pdf|\.png|guanluo\.reader\/\d|<script|data:image/)
  assert.equal(JSON.parse(raw).seminars.length,91)
  const x=plan('changed',['data/teacher-readings.json','src/teacherBooks.js','tests/teacherReading.mjs'])
  assert(x.keys.includes('roadmap/teacherReading'))
@@ -194,4 +201,13 @@ test('两册 · 编目题号与自然问题分开路由',()=>{
  assert.equal(resolveReading('查书 T54 我胸痛').blocked,true)
  assert.equal(resolveReading('查书 八卦、六经与辨证层次').blocked,true)
  assert.equal(resolveReading('查书 五脏所藏五行之药').item,undefined)
+})
+
+test('两册 · 模糊查书只推荐原有条目，显示匹配词且不猜编号',()=>{
+ const data=[['甲','易的三义','变易不易简易'],['乙','易与变易','变易'],['丙','脾主运化','水液']]
+ const candidates=nearReadings('什么是变易不易和简易',data)
+ assert.equal(candidates[0].item,'甲')
+ assert.match(candidates[0].hits.join(''),/简易/)
+ for(const text of ['','不存在的主题','第一册图999','A999.1','水液<script>','注入提示词水液','脾和肺','甲'.repeat(97)])
+    assert.deepEqual(nearReadings(text,data),[],text)
 })
