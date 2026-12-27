@@ -823,6 +823,29 @@ test('先查图谱和古籍才能付费编排，拒绝空查、无关关系与�
   const after=await run([search,plan,graph,cue],undefined,undefined,separate)
   assert.equal(after.out.ok,true)
   assert.deepEqual(after.called,[search.tool,plan.tool,graph.tool,cue.tool])
+  for(const input of [
+    'Query the wrist graph, then use a model to create a 30-second right wrist tour and show the source for shot 1.',
+    'Query the wrist graph then make a 30-second right wrist tour and open the first shot’s sources.',
+    '先查询腕后图谱关系，用模型编排30秒右腕后两线导览，最后展示第一镜原文。',
+    '先查腕后图谱再用模型编排30秒右腕后两线导览并展示第一镜原文。'
+  ]){
+    const goals=classifySystem1(input).goals
+    assert.ok(goals.graph&&goals.source&&!goals.classics,input)
+    const read=await run([graph,plan,cue],undefined,undefined,input)
+    assert.equal(read.out.ok,true,input)
+    assert.deepEqual(read.called,[graph.tool,plan.tool,cue.tool])
+    const missed=await run([plan,cue],undefined,undefined,input)
+    assert.equal(missed.out.ok,false,input)
+    assert.deepEqual(missed.called.filter(t=>t==='guide.plan'),[],input)
+  }
+  for(const input of [
+    '先查询腕后图谱和古籍原文，再用模型编排30秒右腕后导览。',
+    'Search the classics and the graph, then use a model to make a 30-second right wrist tour.',
+    '先查腕后古籍，再查图谱，最后用模型制作30秒右腕后两线导览。'
+  ]){
+    const goals=classifySystem1(input).goals
+    assert.ok(goals.graph&&goals.classics,input)
+  }
 })
 
 test('点名 Flash 不等于授权，不可静默走本机编排或更换已选择的服务',async()=>{

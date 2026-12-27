@@ -123,11 +123,18 @@ function guideGoals(text) {
   const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(modeText)
   const flash = model && modeText !== q
   const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare|new(?= .{0,40}\b(?:tour|guide)))\b/i.exec(q)
-  const lookup = /检索|查找|查询|查阅|搜索|查一下|查原文|查古籍|\b(?:search|look up|find|query)\b/i.exec(q)
-  const classicsAt = q.search(/古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i)
-  const graphAt = q.search(/图谱|知识关系|\bgraph\b/i)
-  const classics = lookup && classicsAt >= 0
-  const graph = lookup && graphAt >= 0
+  // "Query the graph ... show the source for shot 1" has one lookup and
+  // one display operation. A source drawer is not a second search.
+  const search = /检索|查找|查询|查阅|搜索|查(?=[^镜，,。；;]{0,8}(?:古籍|原文|原典|图谱|知识关系))|\b(?:search|look up|find|query)\b/i
+  const lookup = search.exec(q)
+  const subjects = q.split(/[,，;；。.!?！？\n]|(?:再|然后|并|最后)(?=打开|查看|显示|展示|核对)|\b(?:and|then) (?=show|display|open|check)/i)
+    .filter(clause=>search.test(clause))
+  const classicsTerm = /古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i
+  const graphTerm = /图谱|知识关系|\bgraph\b/i
+  const classics = subjects.some(clause=>classicsTerm.test(clause))
+  const graph = subjects.some(clause=>graphTerm.test(clause))
+  const classicsAt = q.search(classicsTerm)
+  const graphAt = q.search(graphTerm)
   const beforePlan = {
     classics:classics && Math.max(lookup.index,classicsAt) < create?.index,
     graph:graph && Math.max(lookup.index,graphAt) < create?.index
@@ -551,9 +558,9 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
     state.viewport?.layers?.[restoreLayer] !== true)) missing.push('恢复上次隐藏的图层')
   if (!restoreLayer && /隐藏|关闭|hide|turn off/i.test(operations) && /骨骼|骨架|bones?|skeleton/i.test(operations)
     && (!has('viewport.set_layers', d => d?.bones === false) || state.viewport?.layers?.bones !== false)) missing.push('隐藏骨骼')
-  // Keep the full request. In a summary, "searched the classics" and a
-  // separate note about graph provenance do not claim a graph lookup.
-  const searches = [requested, ...completed.split(/[,，;；。.!?！？\n]/)]
+  // Compound guides have already scoped the requested searches. Continue
+  // checking every search claimed in the model's own summary.
+  const searches = [goals ? '' : requested, ...completed.split(/[,，;；。.!?！？\n]/)]
     .filter(clause => /检索|查找|查询|查阅|搜索|search|look up|query/i.test(clause)).join(' ')
   const planned = successes.findLastIndex(r => r.tool === 'guide.plan')
   const plan = successes[planned]?.data
