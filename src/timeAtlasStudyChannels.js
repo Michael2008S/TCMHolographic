@@ -60,3 +60,17 @@ export const sinews=[
 // 皮部仅以手足和三阴三阳分区。手足同名经的索引与表里成对是两种分法。
 export const surfacePair=i=>main.findIndex((name,k)=>k!==i&&name.slice(1,3)===main[i].slice(1,3))
 export const skinHint=['上肢内侧前缘','上肢外侧前缘','下肢前外侧','下肢内侧，足部与厥阴相参','上肢内侧后缘','上肢外侧后缘','下肢后面','下肢内侧后缘','上肢内侧中部','上肢外侧中部','下肢外侧','下肢内侧，小腿与太阴相参']
+
+// Resolve the exact samples already used by the quote viewer. The GLB lung
+// track carries its points as keyframes. Other routes store the sample index.
+export function readingSlice(index,side,span,sample){
+ const [first,last]=span,{lines:[line],points}=sample
+ const at=i=>{
+   if(index!==0)return routes[index].sides[side].marks[i].at
+   const [x,y,z]=points[i]
+   return line.findIndex(([a,b,c])=>Math.hypot(x-a,y-b,z-c)<.0001)
+ }
+ const start=at(first),end=at(last)
+ if(!(start>=0&&end>start&&end<line.length))throw Error('经文区段与原路线不符')
+ return {lines:[line.slice(start,end+1)],points:points.slice(first,last+1)}
+}

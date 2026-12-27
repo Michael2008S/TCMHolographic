@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {hours,organs,phases} from './timeAtlasCycles.js'
 import {routes} from './routes.js'
+import {readingSlice} from './timeAtlasStudyChannels.js'
 const ids=['liver','heart','spleen','lungs','kidneys']
 const vector=xyz=>new T.Vector3(...xyz)
 const meridianColors=['#ffcc72','#efadfc']
@@ -68,13 +69,14 @@ function routeLayer(parent,source){
    const obj=new T.Line(new T.BufferGeometry().setFromPoints(line.map(vector)),light)
    obj.renderOrder=5;base.add(obj)
  }
- function make(index,slot){
+ function make(index,slot,excerpt,side){
   const group=new T.Group(),color=meridianColors[slot]
   const gold=new T.MeshBasicMaterial({color,transparent:true,opacity:1,depthWrite:false})
   const halo=new T.MeshBasicMaterial({color,transparent:true,opacity:.20,depthWrite:false,blending:T.AdditiveBlending})
   const dot=new T.SphereGeometry(.0064,10,8)
   const pearl=new T.MeshBasicMaterial({color:slot?'#fde2ff':'#fff2bf',transparent:true,depthWrite:false})
-  for(const side of samples[index]){
+  const parts=excerpt?[readingSlice(index,side,excerpt,samples[index][side])]:samples[index]
+   for(const side of parts){
    for(const [i,line] of side.lines.entries()){
     const curve=new T.CatmullRomCurve3(line.map(vector))
     for(const [r,mat,order] of [[.009,halo,6],[i?.0025:.0036,gold,7]]){
@@ -91,12 +93,14 @@ function routeLayer(parent,source){
  }
  const beacon=new T.Mesh(new T.SphereGeometry(.014,18,14),new T.MeshBasicMaterial({color:'#88fff6',depthTest:false,transparent:true}))
  beacon.renderOrder=9;beacon.visible=false;parent.add(beacon)
- return (ids,mark)=>{
-   base.visible=ids.some(i=>i<12)
+ return (ids,mark,excerpt)=>{
+   base.visible=!excerpt&&ids.some(i=>i<12)
    for(const c of cache.values())c.visible=false
    ids.forEach((id,i)=>{
-     const key=id+'-'+i
-     if(!cache.has(key))cache.set(key,make(id,i))
+     // A collateral's point never borrows the main route.
+     if(excerpt==='point')return
+     const key=id+'-'+i+(excerpt?'/'+mark.side+'/'+excerpt.join('-'):'')
+     if(!cache.has(key))cache.set(key,make(id,i,excerpt,mark?.side))
      cache.get(key).visible=true
    })
    const pos=mark&&samples[ids[0]]?.[mark.side]?.points[mark.index]
@@ -198,7 +202,7 @@ export async function stage($,source,onSelect){
       label(i,center,i,i?.60:.34,'位置参照',name,col)
     })
     channels.forEach((id,i)=>{
-      if(anchor&&zoom>1.15)return
+      if(state.overlay.excerpt||anchor&&zoom>1.15)return
       const r=routes[id]
       const caption=channels.length===1?(state.mode===7?'经线 · '+r.id:hours[id].label+'配属'):(i?'紫线':'金线')+' · '+r.id
       label(i,routePoint(id,!i),i?0:1,i?.67:.45,caption,r.name,meridianColors[i])
@@ -359,7 +363,7 @@ export async function stage($,source,onSelect){
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
    }
-   anchor=showRoutes(channels,state.overlay?.mark)
+   anchor=showRoutes(channels,state.overlay?.mark,state.overlay?.excerpt)
    showPartner(state);fit()
  }
  show.locate=n=>{index=n;spin(false);zoom=2.12;fit()}

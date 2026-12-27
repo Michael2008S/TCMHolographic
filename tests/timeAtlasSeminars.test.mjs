@@ -328,3 +328,35 @@ test('V5.35　图53、图54、内景命门只有穴名显示中线 GV4，古籍�
   if(sequence===2)assert(v.title.includes(ctx.life[i].topic))
  }
 })
+
+test('V5.36　逐句校核十二经节选范围、属络、七层、奇经。别络只标点，不借正经线',()=>{
+ const net=ctx.network
+ for(let channel=0;channel<12;channel++)for(const side of [0,1]){
+   const patch={channel,side},q=ctx.readings[channel]
+   const v=check(36,{tab:1,...patch})
+   assert.equal(v.scene.mark.side,side)
+   assert.deepEqual(v.scene.excerpt,q.span)
+   assert.equal(v.scene.mark.index,q.point)
+   assert(v.plot.includes(q.line)&&v.plot.includes(q.start+' 字'))
+   const route=ctx.channels[q.id],track=route.sides?.[side]
+   const points=track?track.marks.map(m=>m.position):route.points.map((_,j)=>[j,side,0])
+   const parts=net.readingSlice(channel,side,q.span,{points,lines:[track?track.line:points]})
+   assert.equal(parts.lines.length,1)
+   assert.deepEqual(parts.points,points.slice(q.span[0],q.span[1]+1))
+   assert(parts.lines[0].length>=2&&parts.lines[0].length<(track?.line||points).length)
+   for(let layer=0;layer<7;layer++)for(let section=0;section<4;section++){
+    const x=check(36,{tab:2,layer,section,...patch})
+    if(layer===3){
+     assert.equal(x.scene.mark.id,net.collaterals[channel])
+     assert.equal(x.scene.excerpt,'point')
+    }else assert(!x.scene)
+   }
+ }
+ for(let account=0;account<4;account++)check(36,{account})
+ for(const excerpt of [1,2])assert(!check(36,{tab:1,excerpt}).scene)
+ for(let pathNo=0;pathNo<8;pathNo++)for(let focus=0;focus<ctx.vessels[pathNo][2].length;focus++){
+  const v=check(36,{tab:3,pathNo,focus})
+  assert(!v.scene)
+  assert(v.title.includes(pathNo<2?'体表线':'文字分布'))
+ }
+})

@@ -12,6 +12,7 @@ export const shelves=[
  {version:33,name:'五行生克的条件与互藏',words:{'二十脏对':{tab:1},'五行生克的条件':{tab:2},'过生和不生':{tab:2,sample:1},'五行反生':{tab:2,trial:2,sample:3},'纳音表':{tab:3},'纳音五行':{tab:3}},from:[20,13],teachers:{M1:{organ:0},M2:{organ:1},M3:{organ:2},M4:{organ:3},M5:{organ:4,inner:0},R14:{tab:2},R35:{tab:2,trial:1},R40:{},mutual:{}}},
  {version:34,name:'形神、五志与气机',words:{'听钟的六步':{},'记忆与魄志':{tab:1},'定魂还是定魄':{tab:1,firstIssue:4,otherIssue:3},'意起与意藏':{tab:1,firstIssue:1},'思的两义':{tab:1,moment:3},'五志与气机':{tab:2},'五脏与胆的神名':{tab:3,reference:3}},from:[16,13],teachers:{thinking:{},mind:{tab:2},R29:{tab:1},R37:{tab:1,firstIssue:4,otherIssue:3},F05:{tab:3},F08:{tab:1,firstIssue:1},F14:{tab:1,firstIssue:3},D13:{tab:2},spirit:{tab:3,reference:1}}},
  {version:35,name:'肾精、命门与冲任',words:{'命门三义':{},'命门图':{},'命门穴':{layer:1},'内景命门':{layer:2},'君火与相火':{tab:1,fire:1},'少火与壮火':{tab:1},'精髓脑':{tab:2},'天癸与冲任':{tab:2,branch:2},'七序与八序':{tab:3}},from:[13,17,18],teachers:{jing:{tab:2,branch:0},F15:{tab:2},Z5:{}}},
+ {version:36,name:'经络溯源、属络与分层',words:{'经络溯源':{},'点线相合':{account:2},'肺经支脉':{tab:1,excerpt:2},'起于中焦':{tab:1,excerpt:1},'经文分段':{tab:1},'属络与别络':{tab:2,layer:2},'心经络小肠':{tab:2,channel:4,layer:2},'奇经依据':{tab:3}},from:[18,19],teachers:{pair:{tab:2,layer:2},LU10:{tab:1},HT9:{tab:1,channel:4},SI1:{tab:1,channel:5}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -97,6 +98,13 @@ export function goDeeper(version,s){
      else if(version===13&&s.organ===4&&s.part===0&&s.role===0){selection={tab:2,branch:0};label='从肾精看两支'}
      else if(version===18&&s.tab===1&&s.vessel===1){selection={layer:1};label='督脉上的命门穴'}
      else label='另读命门三义'
+   }
+   if(item.version===36){
+     if(version===18&&s.tab===1){selection={tab:3,pathNo:s.vessel,focus:s.segment};label='同一奇经 · 查依据'}
+     else if(version===18&&s.tab===3&&(s.luo>=12||s.fine)){selection={tab:2,layer:3};label='另看肺经的别络与络穴'}
+     else if(version===18&&s.tab>1){
+       selection={tab:2,channel:s.channel,layer:[0,0,4,3,5,6][s.tab],side:s.side,section:s.segment};label='保留本经 · 分读层次'
+     }else{selection={tab:1,channel:s.channel,side:s.side};label='同一经 · 换看经文节选'}
    }
    options.push({version:item.version,selection,label})
  }

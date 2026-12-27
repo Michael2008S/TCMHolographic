@@ -120,6 +120,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('fire',4);await has('studyGraphic',/少阴君火.*少阳相火/s)
  await act('tab',2);await act('branch',2);await act('nodeNo',1);await has('studyGraphic',/十二经之海.*阴脉之海/s);await fits()
  await act('tab',3);await act('sequence',1);await act('passage',7);await act('sequence',0);await has('studyHeading',/七七/);await fits()
+ await open(36);await act('account',3);await has('studyHeading',/返观内视/);await fits()
+ await act('tab',1);await act('inSpan',10);await act('side',1);await has('tags',/LU11 少商/);await has('legend',/LU10–LU11/);await fits()
+ await act('excerpt',1);assert(!await el('stage').isVisible());await has('studyGraphic',/起於中焦/)
+ await act('excerpt',2);assert(!await el('stage').isVisible());await has('studyGraphic',/從腕後/)
+ for(const [ch,id] of [[1,'LI4'],[4,'HT1'],[5,'SI1'],[0,'LU10']]){
+   await act('channel',ch);await has('tags',new RegExp(id));await has('tags',/右侧/)
+ }
+ await act('tab',2);await act('channel',4);await act('layer',2);await has('studyGraphic',/心经络小肠/)
+ await act('layer',3);await has('tags',/HT5 通里/);await has('legend',/只标络穴/)
+ for(const layer of [4,5,6]){await act('layer',layer);assert(!await el('stage').isVisible());await fits()}
+ await act('tab',3);await act('pathNo',2);await has('studyHeading',/冲脉.*文字分布/);await fits()
+ await shot('books-36-'+Number(phone))
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
