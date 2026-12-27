@@ -197,6 +197,7 @@ export async function callByokChatCompletions({
   config,
   messages,
   maxTokens = 600,
+  disableThinking = false,
   fetchImpl = globalThis.fetch,
   signal = null,
   timeoutMs = 28000
@@ -222,6 +223,7 @@ export async function callByokChatCompletions({
       messages,
       temperature: 0,
       max_tokens: maxTokens,
+      ...(disableThinking ? { thinking: { type: 'disabled' } } : {}),
       stream: false,
       ...(includeResponseFormat ? { response_format: { type: 'json_object' } } : {})
     }

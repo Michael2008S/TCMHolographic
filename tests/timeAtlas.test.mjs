@@ -193,3 +193,24 @@ for(const consent of [false,true]){
  else assert.notEqual(res.status,200)
  assert.equal(calls,Number(consent))
 }
+
+import {requestTour} from '../src/timeAtlasGuide.js'
+import {saveByokConfig,clearByokConfig} from '../src/agentByokClient.js'
+const originalFetch=globalThis.fetch
+try{
+ for(const model of ['deepseek-flash','deepseek-v4-flash','deepseek-v4-pro','other']){
+  saveByokConfig({model,baseUrl:'https://example.invalid/v1',apiKey:'test-only-key'},{storage:null})
+  globalThis.fetch=async(url,init)=>{
+   const body=JSON.parse(init.body)
+   assert.equal(body.max_tokens,300)
+   assert.deepEqual(body.messages,guideSpec(inputGuide).messages)
+   if(model==='other')assert(!('thinking' in body))
+   else assert.deepEqual(body.thinking,{type:'disabled'})
+   return Response.json({choices:[{message:{content:JSON.stringify({steps})}}]})
+  }
+  assert.deepEqual(await requestTour({...inputGuide,provider:'byok'}),steps)
+ }
+}finally{
+ globalThis.fetch=originalFetch
+ clearByokConfig({storage:null})
+}
