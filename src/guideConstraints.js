@@ -60,7 +60,12 @@ const messages={
 }
 
 const languages=/繁体(?:中文|字)?|简体(?:中文|字)?|中文|英文|英语|[粤粵]语|广东话|(?:日|韩|韓|法|德|西班牙|葡萄牙|意大利|俄|泰|阿拉伯|越南|荷兰|印地|马来)(?:语|文)|\b(?:(?:(?:simplified|traditional)\s+)?chinese(?!\s+(?:medicine|culture|classics?))|english|cantonese|japanese|korean|french|german|italian|spanish|portuguese|russian|arabic|hindi|thai|vietnamese|dutch|polish|malay|indonesian|greek|turkish)\b(?![- ](?:speaking|visitors?|guests?|tourists?|students?))/gi
-const negative=/(?:不要|别|不用|无需|无须|禁止|不想|不是|不需|不要再)(?:用|使用|选|做|改成|给|生成|再)?\s*$|\b(?:not|no|without|do not use|don't use)(?: in| using)?\s*$/i
+const negative=/(?:不要|别|不用|无需|无须|禁止|不想|不是|不需|不要再)(?:用|使用|选|做|改成|给|生成|再)?\s*$|\b(?:not|no|without|do not use|don't use|rather than|instead of)(?: in| using)?\s*$/i
+// Use the same negative forms for local-only planning and for tour options.
+// Never apply these substitutions to the raw prompt or cited material.
+export function guideNegations(text){
+ return text.replace(/唔好|唔要|勿/g,'不要').replace(/\bdon’t\b/gi,"don't")
+}
 function language(token){
  if(/英文|英语|english/i.test(token))return 'en'
  if(/繁体|traditional/i.test(token))return 'zh-Hant'
@@ -71,9 +76,10 @@ function language(token){
 
 export function guideConstraints(raw,simple,{editing=false}={}){
  const locale={'zh-CN':0,'zh-Hant':1,en:2}[requestLanguage(raw,simple)]
+ simple=guideNegations(simple)
  const stop=reason=>({issue:messages[reason][locale],reason:'guide_constraint'})
  if(/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(simple))return {query:simple}
- if(/(?:不要|不需(?:要)?|不用|别|无需|无须|不想要|取消|去掉|移除|跳过|不带|不含|删除)(?:再|加|有|做|出|包含|生成|安排|最后的|互动|随堂|任何)*(?:测验|小测|答题|互动题|问题)|\b(?:no|without|remove|skip|omit|exclude|do not include)\s+(?:(?:a|the|any|interactive)\s+)*(?:quiz|questions?)\b/i.test(simple))return stop('quiz')
+ if(/(?:不要|不需(?:要)?|不用|别|无需|无须|不想要|取消|去掉|移除|跳过|不带|不含|删除)(?:再|加入?|有|做|出|包含|包括|生成|安排|最后的|互动|随堂|任何)*(?:测验|小测|答题|互动题|问题)|\b(?:no|without|remove|skip|omit|exclude|(?:do not|don't|never) (?:include|add))\s+(?:(?:a|the|any|interactive)\s+)*(?:quiz|questions?)\b/i.test(simple))return stop('quiz')
  if(/(?:不要|暂不|别|不用|停止|取消)(?:再|发起|生成)?(?:分享|二维码)|\b(?:do not|don't|never)\s+share\b/i.test(simple)){
    if(/(?:出处|原文|依据|来源|出自哪|source|citation)/i.test(simple)&&!/[製制]作|生成|导[览赏賞]|编排|\b(?:create|make|plan)\b/i.test(simple))return {query:'查看出处',readOnly:true}
    return stop('private')

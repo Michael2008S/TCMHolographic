@@ -154,6 +154,9 @@ test('C1b: 统一导览入口识别并保护普通搜索查询不被误抢',()=>
 test('guide constraints use positive choices only and survive the URL round trip',async()=>{
  for(const [input,lang,side,view] of [
    ['不要英文，請用繁體中文做30秒右腕後導覽。','zh-Hant','R'],
+   ['唔要英文，請用繁體中文做30秒右腕後導賞。','zh-Hant','R'],
+   ['請製作30秒右腕後導覽，唔好英文，要繁體中文。','zh-Hant','R'],
+   ['Use Traditional Chinese rather than English for a 30-second tour of the right wrist branches.','zh-Hant','R'],
    ['請幫我做右腕後的繁體中文導賞，30秒，不用英文。','zh-Hant','R'],
    ['不要繁體中文，請用簡體中文做30秒右腕後導覽。','zh-CN','R'],
    ['不要左手，用右手做30秒英文腕后导览。','en','R'],
@@ -186,6 +189,11 @@ test('incompatible requests cannot silently become valid guides, even when a dec
    ['制作60秒右腕后两线导览，先展示腕后分支，再展示起点。',/顺序/],
    ['請製作一份右腕後兩線的三十秒導覽，先不要測驗。',/測驗/],
    ['Make a tour of the right wrist branches without a quiz.',/quiz/],
+   ['用模型編排30秒右腕後兩線導覽，請勿加入測驗。',/測驗/],
+   ['請用模型製作一份右腕後導賞，唔好包括互動題。',/測驗/],
+   ['Use a model to make a right wrist tour. Don’t add a quiz.',/quiz/],
+   ['Make a 30s right wrist tour, but do not include any questions.',/quiz/],
+   ['請用模型編排一段右腕後導賞，請勿分享。',/分享/],
    ['Make a 30-second tour of the right wrist, no 3D, just text.',/text/i],
    ['做一份右腕后导览，别用背面，从手背看',/视角/]
  ]){

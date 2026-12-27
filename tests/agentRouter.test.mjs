@@ -344,6 +344,10 @@ test('unsupported or contradictory guide requests preserve the existing draft an
   const router=createAgentRouter({bus,planner:async()=>{calls++;return {done:true}}})
   for(const input of ['請用日語製作右腕後兩線的30秒導覽','请用模型编排30秒右腕后法语导览',
     '整課改成廣東話。','改成日语','请去掉测验','整課不要英文','做一段右腕後導覽，先不要測驗',
+    '用模型編排30秒右腕後兩線導覽，請勿加入測驗。','請用模型製作右腕後導賞，唔好分享。',
+    '請勿調用模型，先檢索腕後古籍，再編排30秒英文右腕後兩線導覽。',
+    '唔好用模型，先檢索腕後古籍，再編排30秒英文右腕後兩線導覽。',
+    'Use a model to make a right wrist tour. Don’t include a quiz.',
     'Make a German tour of the right wrist branches','Translate the entire tour into Japanese.',
     '先不要分享','只要文字，不要三维，制作右腕后两线导览','先展示腕后分支，再做右腕后导览']){
     const result=await router.handle(input,{consent:true})
@@ -356,6 +360,9 @@ test('unsupported or contradictory guide requests preserve the existing draft an
   assert.equal(calls,0)
   const requested=classifySystem1('不要英文，請用繁體中文做30秒右腕後導覽。')
   assert.equal(requested.calls[0].args.lang,'zh-Hant')
+  assert.equal(classifySystem1('唔好英文，請用模型編排30秒繁體中文右腕後導覽，最後展示第一鏡出處。').goals?.expected.lang,'zh-Hant')
+  assert.equal(classifySystem1('Use Traditional Chinese rather than English for a 30-second right wrist tour.').calls[0].args.lang,'zh-Hant')
+  assert.equal(classifySystem1('唔好分享，請顯示本鏡出處。',bus.getWorldState()).calls[0].tool,'evidence.get_active_cue')
   const side=classifySystem1('不要英文，請用繁體中文做30秒腕後導覽。')
   assert.ok(side.choices.length===2 && side.choices.every(choice=>choice.language==='zh-Hant'))
   const state={guide:{active:true,shotIndex:1,topic:'wrist'}}

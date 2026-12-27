@@ -10,7 +10,7 @@ import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
 import { agentCopy, localResultMessage } from './agentLocale.js'
-import { requestLanguage, guideMessage } from './guideConstraints.js'
+import { requestLanguage, guideMessage, guideNegations } from './guideConstraints.js'
 import { guideDurationBounds } from './guideDecision.js'
 import { guideRequest, parseTask, preflightTask, resolveTask, chooseTheme, themes, exhibitFrames } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
@@ -112,7 +112,7 @@ function numberedSource(q) {
 // Collect obligations before a broad "tour" or "search classics" match can
 // consume the whole request. This describes goals, never permission to run.
 function guideGoals(text) {
-  const q = text.replaceAll('製','制')
+  const q = guideNegations(text).replaceAll('製','制')
   if (!/导[览赏賞]|讲解|\b(?:tour|guide|tutorial|walkthrough)\b/i.test(q)) return null
   const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(q)
   const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(q)
