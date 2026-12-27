@@ -427,7 +427,7 @@ test('a previous shot cannot prove the first shot of a newly requested model gui
   const {bus}=makeTestBus()
   const tools=['evidence.get_active_cue','guide.plan']
   const proxy={...bus,executeTool:async tool=>({ok:true,tool,data:tool==='guide.plan'
-    ?{mode:'local',shareable:true,shots:[{}]}:{active:true,shotIndex:0,evidence:{items:[{}]}}})}
+    ?{mode:'local',shareable:true,task:{topic:'wrist',side:'R'},shots:[{}]}:{active:true,shotIndex:0,evidence:{items:[{}]}}})}
   const router=createAgentRouter({bus:proxy,planner:async({step})=>step<2
     ?{tool:tools[step],arguments:{}}:{done:true,reply:'已完成'}})
   const result=await router.handle('为展馆先查询资料，再用模型编排右腕两线讲解，最后展示第一镜出处。',{consent:true})
@@ -522,7 +522,7 @@ test('premature summaries after search and planning resume the missing tour step
   const tools=[]
   const data={
     'knowledge.search_classics':{items:[{quote:'從腕後直出次指內廉'}]},
-    'guide.plan':{mode:'model',shareable:true,shots:[{}]},
+    'guide.plan':{mode:'model',shareable:true,task:{topic:'wrist',side:'R',seconds:60},shots:[{}]},
     'evidence.get_active_cue':{active:true,shotIndex:0,evidence:{items:[{}]}}
   }
   const proxy={...bus,executeTool:async tool=>{
@@ -538,6 +538,81 @@ test('premature summaries after search and planning resume the missing tour step
   const out=await router.handle('给展馆准备一段演示，先检索腕后的古籍原文，再用模型编排60秒右腕后两线讲解，最后展示第一镜出处。',{consent:true})
   assert.equal(out.ok,true)
   assert.deepEqual(tools,Object.keys(data))
+})
+
+test('explicit planning and compound guide requests cannot be consumed by a local guide or lookup',async()=>{
+  const {bus,executed}=makeTestBus()
+  let calls=0
+  const router=createAgentRouter({bus,planner:async()=>{calls++;return {done:true,reply:'Done'}}})
+  for(const text of [
+    '给展馆准备一段演示，先检索腕后的古籍原文，再用模型编排60秒右腕后两线导览，最后展示第一镜出处。',
+    '檢索古籍腕後，然後用模型編排右腕後導賞，最後顯示第一鏡的依據。',
+    '请用模型编排60秒右腕后两线导览',
+    'Please use an AI model to plan an English tour of the left wrist branches in 40 seconds.',
+    'Search classics for the wrist, then create a tour of the left wrist branches and show the source for the first shot.'
+  ]){
+    const blocked=await router.handle(text)
+    assert.equal(blocked.code,'PLANNER_CONSENT_REQUIRED',text)
+    assert.equal(blocked.modelCalls,0)
+    const partial=await router.handle(text,{consent:true})
+    assert.equal(partial.code,'INCOMPLETE_TASK',text)
+    assert.ok(partial.missing.some(item=>item.includes('导览')),text)
+    if(/第一镜|第一鏡|first shot/.test(text))assert.ok(partial.missing.includes('展示第一镜出处'),text)
+  }
+  assert.equal(calls,5)
+  assert.equal(executed.length,0)
+  for(const text of ['制作60秒繁体中文右腕后两线导览','请在三维人体模型上做右腕后导览','不用模型，制作60秒右腕后两线导览']){
+    assert.equal((await router.handle(text,{consent:true})).tier,'system1',text)
+  }
+  assert.equal(calls,5)
+})
+
+test('a compound guide verifies the requested shot, search order, actual mode and resulting task',async()=>{
+  const {bus}=makeTestBus()
+  const task={topic:'wrist',side:'R',seconds:30,lang:'en',audience:'visitor'}
+  const guide={mode:'model',shareable:true,shots:[{uid:'a'},{uid:'b'},{uid:'c'}],task}
+  const search=['knowledge.search_classics',{items:[{quote:'從腕後直出次指內廉'}]}]
+  const plan=['guide.plan',guide]
+  const next=index=>['playback.control',{action:'next',active:true,shotIndex:index}]
+  const cue=['evidence.get_active_cue',{active:true,shotIndex:0,shotUid:'a',evidence:{items:[{}]}}]
+  const run=(input,steps)=>{
+    let i=0
+    const proxy={...bus,
+      getWorldState:()=>({...bus.getWorldState(),guide:{active:true,shotIndex:steps.slice(0,i)
+        .findLast(([name])=>name==='playback.control')?.[1].shotIndex ?? 0}}),
+      executeTool:async tool=>({ok:true,tool,data:steps[i++][1]})}
+    return createAgentRouter({bus:proxy,maxRetries:0,planner:async({step})=>steps[step]
+      ?{tool:steps[step][0],arguments:{}}:{done:true,reply:'已完成'}}).handle(input,{consent:true})
+  }
+  const jump='查一下腕后分支的古籍原文，再做英文30秒右腕后两线导览，最后切到第三镜。'
+  assert.equal((await run(jump,[search,plan,next(1),next(2)])).ok,true)
+  for(const steps of [[search,plan],[plan,search,next(2)],[search,next(2),plan],[search,plan,next(2),next(1)],[plan,next(2)]]){
+    assert.equal((await run(jump,steps)).code,'INCOMPLETE_TASK')
+  }
+  const request='Use an AI model to plan a 30-second English tour of the right wrist branches, then show the source for the first shot.'
+  assert.equal((await run(request,[plan,cue])).ok,true)
+  for(const steps of [[plan],[cue,plan],[plan,cue,next(1)],[plan,[cue[0],{...cue[1],shotUid:'old'}]],
+    ...[{mode:'local'},{shareable:false},{task:{...task,seconds:60}},{task:{...task,side:'L'}},{task:{...task,lang:'zh-CN'}}].map(change=>[[plan[0],{...guide,...change}],cue])]){
+    assert.equal((await run(request,steps)).code,'INCOMPLETE_TASK')
+  }
+})
+
+test('a compound request can only reach QR confirmation after the requested tour is ready',async()=>{
+  const {bus,executed}=makeTestBus({guideActive:true})
+  const input='请用模型编排右腕后两线导览，然后发起二维码分享。'
+  const ask=async early=>{
+    const proxy={...bus,executeTool:async(tool,args,ctx)=>tool==='guide.plan'
+      ?{ok:true,tool,data:{shareable:true,mode:'model',task:{topic:'wrist',side:'R'},shots:[{}]}}
+      :bus.executeTool(tool,args,ctx)}
+    const router=createAgentRouter({bus:proxy,planner:async({step})=>!early&&!step
+      ?{tool:'guide.plan',arguments:{}}:{tool:'delivery.prepare_share',arguments:{target:'qr'}}})
+    return router.handle(input,{consent:true})
+  }
+  assert.equal((await ask(true)).approval?.approvalId,undefined)
+  const result=await ask(false)
+  assert.equal(result.code,ERROR_CODES.APPROVAL_REQUIRED)
+  assert.ok(result.approval.approvalId)
+  assert.deepEqual(executed,[])
 })
 
 test('展项选择直接携带三语、儿童、侧别和秒数，所有入口使用同一任务分类',async()=>{

@@ -91,6 +91,28 @@ function sanitizeCalls(calls) {
   })
 }
 
+// Collect obligations before a broad "tour" or "search classics" match can
+// consume the whole request. This describes goals, never permission to run.
+function guideGoals(text) {
+  const q = text.replaceAll('製','制')
+  if (!/导[览赏賞]|讲解|\b(?:tour|guide|walkthrough)\b/i.test(q)) return null
+  const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(q)
+  const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(q)
+  const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare)\b/i.exec(q)
+  const lookup = /检索|查找|查询|查阅|搜索|查一下|查原文|查古籍|\b(?:search|look up|find|query)\b/i.exec(q)
+  const classics = lookup && /古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i.test(q)
+  const graph = lookup && /图谱|知识关系|\bgraph\b/i.test(q)
+  const source = /(?:展示|查看|打开|显示|查验|查)(?:第[一1]|首)镜(?:头)?的?(?:出处|依据|来源|原文)|(?:show|open|display|check)\b.{0,40}\b(?:(?:first|1st) shot.{0,12}(?:source|citation|evidence)|(?:source|citation|evidence).{0,14}(?:first|1st) shot)\b/i.test(q)
+  const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([一二三四五六1-6])镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth) shot|shot ([1-6]))\b/i.exec(q)
+  const share = /(?:再|然后|最后|并|发起|准备|生成)(?:发起|准备|生成)?(?:分享|二维码)|\b(?:then|and) (?:share|send|generate (?:a )?qr)\b/i.test(q)
+  const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
+  if (!model && !(create && (classics || graph || source || jump || share || hideBones))) return null
+  const shot = jump && (Number(jump[1] || jump[3]) || (jump[2]
+    ? ['first','second','third','fourth','fifth','sixth'].indexOf(jump[2].toLowerCase())+1
+    : '一二三四五六'.indexOf(jump[1])+1))
+  return { model, localOnly, classics, graph, source, shot, share, lookupFirst:lookup && lookup.index < create?.index }
+}
+
 // Offer a fresh, explicit local command. Never submit an adjusted duration
 // or fill in a choice until the user selects it.
 export function guideChoice(task, label) {
@@ -262,6 +284,27 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     return { routed: 'system1', calls: [{ tool: 'knowledge.query_graph', args: {} }] }
   }
 
+  const goals = guideGoals(simple)
+  if (goals) {
+    const task = parseTask(raw,{lang})
+    if (!task.topic && !task.alternatives && /左腕|右腕|手腕|腕部|\bwrist\b/i.test(simple)) task.topic = 'wrist'
+    const check = preflightTask(task)
+    const copy = agentCopy(lang)
+    const issue = goals.localOnly ? '仅使用本机时，请分步发送检索、制作导览和查看出处等指令。'
+      : check?.choose === 'side' ? copy.chooseWrist
+      : check?.choose === 'topic' ? (task.alternatives ? copy.chooseOneTopic : copy.chooseGuideTopic)
+      : task.issue || (!check?.missingScene && check?.issue)
+    if (issue) return {routed:'clarify',reason:'guide_steps',message:issue,choices:[]}
+    const expected = {}
+    if (task.topic) expected.topic = task.topic
+    if (task.side && task.topic === 'wrist') expected.side = task.side
+    if (task.wristView) expected.wristView = task.wristView
+    if (task.explicit) expected.seconds = task.seconds
+    if (task.audience === 'child') expected.audience = task.audience
+    if (/英文|英语|中文|繁体|简体|\b(?:english|chinese)\b/i.test(simple)) expected.lang = task.lang
+    return {routed:'defer_to_planner',reason:'guide_steps',input:raw,goals:{...goals,expected}}
+  }
+
   // 10. Classics search
   const classicsMatch = /^(?:查原文|检索古籍|搜索古籍|查古籍|搜原典|查灵枢|检索原典)(.*)$/.exec(q)
   if (classicsMatch || /^(?:search\s+classics?|find\s+quote)(?:\s+(.+))?$/i.test(enClean)) {
@@ -361,7 +404,7 @@ function pairIds(input) {
   return pair ? [...links, pair].map(e => e.id) : []
 }
 
-function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnly) {
+function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnly, goals) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
   const explanation = /^(请)?(解释|说明|如何|怎么|怎样|为什么|教我如何|告诉我如何|what |how |why |explain )/i.test(request) && !/然后|再帮我|并执行|and then/i.test(request)
@@ -375,20 +418,35 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
     && (!has('viewport.set_layers', d => d?.bones === false) || state.viewport?.layers?.bones !== false)) missing.push('隐藏骨骼')
   // Don't combine a verb in the request with an unrelated noun in the reply.
   const searches = operations.split('\n').filter(line => /检索|查找|查询|查阅|搜索|search|look up|query/i.test(line)).join(' ')
-  if (searches) {
-    if (/古籍|原典|原文|classics?|sources?/i.test(searches) && !has('knowledge.search_classics', d => d?.items?.length)) missing.push('检索古籍')
-    if (/图谱|知识关系|graph/i.test(searches) && !has('knowledge.query_graph', d => d?.edges?.length)) missing.push('查询图谱关系')
-  }
-  if (/(生成|制作|创建|编排|generate|make|create).{0,20}(导览|guide|tour)/i.test(operations)
+  const planned = successes.findLastIndex(r => r.tool === 'guide.plan')
+  const plan = successes[planned]?.data
+  const changed = successes.findLastIndex(r => ['guide.plan','guide.revise','session.undo'].includes(r.tool))
+  const draft = successes[changed]?.data
+  const lookups = goals?.lookupFirst && planned >= 0 ? successes.slice(0,planned) : successes
+  if ((goals?.classics || /古籍|原典|原文|classics?|sources?/i.test(searches)) &&
+      !lookups.some(r => r.tool === 'knowledge.search_classics' && r.data?.items?.length)) missing.push('检索古籍')
+  if ((goals?.graph || /图谱|知识关系|graph/i.test(searches)) &&
+      !lookups.some(r => r.tool === 'knowledge.query_graph' && r.data?.edges?.length)) missing.push('查询图谱关系')
+  if (goals) {
+    if (!plan?.shareable || !draft?.shareable || !draft.shots?.length ||
+        Object.entries(goals.expected).some(([k,v]) => draft.task?.[k] !== v)) missing.push('生成符合要求的导览')
+    if (goals.shot) {
+      const last = successes.slice(changed+1).findLast(r=>r.tool==='playback.control')?.data
+      if (!last?.active || last.shotIndex !== goals.shot-1 || state.guide?.shotIndex != null &&
+          state.guide.shotIndex !== goals.shot-1) missing.push('切到第'+goals.shot+'镜')
+    }
+  } else if (/(生成|制作|创建|编排|generate|make|create).{0,20}(导览|guide|tour)/i.test(operations)
     && !has('guide.plan', d => d?.shareable && d?.shots?.length)) missing.push('生成可用导览')
-  if (/模型.{0,4}(编排|生成|制作)/.test(operations) &&
-      !has('guide.plan', d => d?.mode === 'model' && d.shareable && d.shots?.length)) missing.push('用模型生成导览')
-  if (/(展示|查看|打开|显示)第[一1]镜的?(出处|依据)/.test(operations)) {
-    const changed = results.findLastIndex(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))
-    const cue = results.slice(changed + 1).findLast(r => r.ok && r.tool === 'evidence.get_active_cue')?.data
-    if (!cue?.active || cue.shotIndex !== 0 || !cue.evidence?.items?.length) missing.push('展示第一镜出处')
+  if ((goals?.model || /模型.{0,4}(编排|生成|制作)/.test(operations)) &&
+      !(plan?.mode === 'model' && plan.shareable && plan.shots?.length)) missing.push('用模型生成导览')
+  if (goals?.source || /(展示|查看|打开|显示)第[一1]镜的?(出处|依据)/.test(operations)) {
+    const moved = successes.findLastIndex(r => r.tool === 'playback.control' && r.data?.action !== 'pause')
+    const cue = successes.slice(Math.max(changed,moved)+1).findLast(r => r.tool === 'evidence.get_active_cue')?.data
+    const uid = draft?.shots?.[0]?.uid
+    if (!cue?.active || cue.shotIndex !== 0 || !cue.evidence?.items?.length ||
+        uid && cue.shotUid !== uid) missing.push('展示第一镜出处')
   }
-  if (/分享|二维码|发送|share|send|qr code/i.test(operations) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
+  if ((goals?.share || /分享|二维码|发送|share|send|qr code/i.test(operations)) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
   if (classicsOnly && /已(?:成功)?(?:分享|生成导览|打开图层)/.test(claim)) missing.push('无法证实的操作声明')
   if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
   // A rejected draft is never executed. Once a corrected reply passes, still
@@ -445,7 +503,7 @@ export function createAgentRouter({
     // Multi-turn coreference & explicit audit export take priority after safety guard.
     const memRoute = memory?.resolveReference?.(input, state)
     const classicsOnly = rawRoute.reason === 'classics_only'
-    const route = classicsOnly ? rawRoute : memRoute || rawRoute
+    const route = classicsOnly || rawRoute.goals ? rawRoute : memRoute || rawRoute
 
     if (route.routed === 'clarify') {
       return {
@@ -640,6 +698,12 @@ export function createAgentRouter({
         if (classicsOnly && proposal?.tool && !['knowledge.search_classics','world.get_state'].includes(proposal.tool)) {
           proposal = {invalid:'read_only', reason:'用户只要求查原文，仅可调用 knowledge.search_classics，不可控制场景、生成或分享。'}
         }
+        // Never open a confirmation on an earlier tour while steps are missing.
+        if (route.goals && proposal?.tool === 'delivery.prepare_share') {
+          const missing = incompleteSteps(route.input, '', results, stepState, restoreLayer, false, route.goals)
+            .filter(item => item !== '确认分享')
+          if (missing.length) proposal = {invalid:'premature_share',reason:'请先完成'+missing.join('、')+'，不要申请分享旧稿。'}
+        }
         if (!classicsOnly && proposal?.done && /发起(?:分享)?二维码|发起分享申请/.test(followUp) &&
             !/不要|别发起|无需|禁止|不用|取消|如何|怎么/.test(followUp) &&
             stepState.guide?.shareable && stepState.guide?.outcome === 'ready' &&
@@ -655,12 +719,12 @@ export function createAgentRouter({
           proposal = {invalid:'unverified_classic', reason:'本轮没有古籍检索依据，请仅使用本轮已查到的图谱关系编号，不要引用书名。'}
         }
         if (proposal?.done) {
-          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer, classicsOnly)
+          const missing = incompleteSteps(route.input, proposal.reply, results, bus.getWorldState({ includeVisibleParts: false }), restoreLayer, classicsOnly, route.goals)
           // A search can satisfy the question without completing the requested tour.
           // Retry only omitted steps, never regenerate a failed or downgraded draft.
           const planned = results.some(r => r.tool === 'guide.plan')
           const nextTool = missing.includes('用模型生成导览') && !planned && !classicsOnly &&
-              /模型.{0,4}(编排|生成|制作)/.test(followUp) &&
+              (route.goals?.model || /模型.{0,4}(编排|生成|制作)/.test(followUp)) &&
               results.some(r => r.ok && r.tool === 'knowledge.search_classics' && r.data?.items?.length)
             ? 'guide.plan (mode=model)'
             : missing.length === 1 && missing[0] === '展示第一镜出处' &&
