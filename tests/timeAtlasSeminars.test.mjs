@@ -461,3 +461,22 @@ test('V5.40　传变独立，三栏留缺，双路径撤证，七例镜头和六
  }
  for(let rule=0;rule<6;rule++)for(let pairing=0;pairing<3;pairing++)assert(check(40,{tab:4,rule,pairing}).plot.includes('停步'))
 })
+
+test('V5.41　五图二十五位置逐格追释文，紫苏不混记，反例与原十四维对照',()=>{
+ const order=[[0,2,'薏苡仁 莲子 白术 山药 芡实'],[1,4,'白芍 麦冬 黄精 沙参 熟地'],[2,1,'吴茱萸 桂枝 干姜 生姜 附子'],[3,0,'柴胡 薤白 陈皮 紫苏 沉香'],[4,3,'山茱萸 酸枣仁 益智仁 五味子 桑螵蛸']]
+ for(const [chartNo,inner,items] of order)items.split(' ').forEach((name,organ)=>{
+  const v=check(41,{chartNo,organ})
+  assert(v.title.endsWith(name));assert.match(v.plot,/释文 · A4\d\d\.\d/)
+  assert.equal(v.links.find(t=>t.version===20).selection.inner,inner)
+  assert.equal(goDeeper(20,{tab:0,inner,organ}).find(t=>t.version===41).selection.chartNo,chartNo)
+  assert.equal(v.bodyText.includes('另说'),chartNo===4)
+ })
+ for(let candidate=0;candidate<5;candidate++)assert.equal(check(41,{tab:2,candidate}).plot.includes(ctx.herbs.紫苏叶.codes.join('、')),candidate===2)
+ for(let material=0;material<7;material++)for(let dimension=0;dimension<5;dimension++){
+  const t=check(41,{tab:1,material,dimension})
+  if(dimension===3)assert.equal(t.plot.split('>未列脾<').length,5)
+ }
+ for(let trial=0;trial<3;trial++)for(let argumentNo=0;argumentNo<[3,4,3][trial];argumentNo++)for(let facet=0;facet<14;facet++){
+  const v=check(41,{tab:3,trial,argumentNo,facet});assert.equal(v.teachers[0].index,argumentNo)
+ }
+})

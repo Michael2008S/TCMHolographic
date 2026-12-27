@@ -174,6 +174,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('rewind',1);await has('studyText',/停止推演/);await act('passage',3);await has('studyGraphic',/脘腹冷痛/);await fits()
  await act('tab',3);await act('caseNo',4);await act('moment',2);await has('studyHeading',/嗳气/)
  await act('tab',4);await act('rule',5);await act('pairing',1);await has('studyHeading',/三因制宜/);await fits()
+ await open(41);await act('chartNo',3);await act('organ',3);await has('studyHeading',/图 108.*紫苏/);await fits()
+ await act('chartNo',4);await act('organ',4);await has('studyText',/磁石/)
+ await act('tab',1);await act('material',6);await act('dimension',3);await has('studyGraphic',/未列脾/);await fits()
+ await act('tab',2);await act('candidate',2);await has('studyGraphic',/LU、SP/);await act('candidate',1);await has('studyGraphic',/不继承/)
+ await act('tab',3);await act('trial',1);await act('argumentNo',3);await act('facet',11);await has('studyGraphic',/炮制/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

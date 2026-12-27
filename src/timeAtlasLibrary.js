@@ -17,6 +17,7 @@ export const shelves=[
  {version:38,name:'四诊观察与脉象辨词',words:{'四诊分项':{},'听到与问到':{tab:1},'脉象辨词':{tab:2},'脉象九方面':{tab:2},'滑与涩':{tab:2,dimension:4},'结促代':{tab:2,dimension:8},'濡与弱':{tab:3},'相兼脉':{tab:3,mixed:3}},from:[23,13,30],teachers:{Q11:{}}},
  {version:39,name:'体质、病邪与证的演变',words:{'甲乙三时':{},'图65体质与证':{tab:1},'病势与质势':{tab:2},'六淫兼夹':{tab:3,causeMode:1},'痰瘀的形成':{tab:3,causeMode:2},'阳水与阴水':{tab:4},'提壶揭盖':{tab:4,waterMode:1}},from:[22,23,15],teachers:{R15:{tab:1},R16:{tab:2},Q09:{tab:3,causeMode:2},R25:{tab:4,waterMode:1}}},
  {version:40,name:'传变、辨机与治则',words:{'病位与病性':{},'传与变':{},'六经病':{tab:1},'卫气营血传变':{tab:1,frame:1},'三焦传变':{tab:1,frame:2},'辨机回放':{tab:2},'七例病机':{tab:3},'标本缓急':{tab:4},'正治与反治':{tab:4,rule:1},'三因制宜':{tab:4,rule:5}},from:[23,22,17,21,39],teachers:{R36:{tab:1,frame:2}}},
+ {version:41,name:'五脏所藏五行之药与诸象合参',words:{'五脏所藏五行之药':{},'五脏之土药':{},'五脏之水药':{chartNo:1},'五脏之火药':{chartNo:2},'五脏之木药':{chartNo:3},'五脏之金药':{chartNo:4},'山药两册对读':{tab:1},'紫苏与紫苏叶':{tab:2},'诸象合参':{tab:3}},from:[24,20,33,26],teachers:{R17:{tab:3},R18:{tab:1},R32:{tab:3,trial:1},R33:{tab:3,trial:2}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -138,6 +139,13 @@ export function goDeeper(version,s){
      else if(version===39&&s.tab===0&&s.story>=2){selection={tab:2,story:s.story-2,passage:1};label='同题 · 从分歧点回放'}
      else if(version===17){selection={tab:1,frame:2};label='另读辨证三焦'}
      else if(version===21||version===22){selection={tab:4,rule:version===22?5:s.tab===2&&s.kind===3?1:3};label='另读治则用语'}
+   }
+   if(item.version===41){
+     if((version===20||version===33)&&s.tab===0){selection={chartNo:[3,2,0,4,1][s.inner],organ:s.organ};label='同一格 · 另读第一册的药图'}
+     else if(version===24&&s.tab===1){selection={tab:1,material:s.right===1?s.left:s.right,dimension:[0,1,3][s.reveal]};label='固定山药 · 重看七例'}
+     else if(version===24&&s.tab===0){selection={tab:3,facet:s.facet};label='同一维度 · 反例与合参'}
+     else if(version===26){selection={tab:3,trial:2};label='再看舍去候选的条件'}
+     else label='另看图 105 · 山药'
    }
    options.push({version:item.version,selection,label})
  }
