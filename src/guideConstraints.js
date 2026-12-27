@@ -104,7 +104,10 @@ export function guideConstraints(raw,simple,{editing=false}={}){
    if(neg&&suffix)return stop('language')
    if(neg||suffix){
      avoid.add(code)
-     query+=neg?before.slice(0,neg.index):before
+     // Once "我不要英文" has been accounted for, a dangling 我 must
+     // not attach to the next clause ("请用繁体中文") or hide its scope.
+     const prefix=neg?before.slice(0,neg.index):before
+     if(from || !neg || !/^(?:我|请|先|我想)$/.test(prefix.trim()))query+=prefix
    }else{
      want.add(code)
      query+=before+match[0]

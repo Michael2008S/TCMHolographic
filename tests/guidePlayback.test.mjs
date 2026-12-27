@@ -177,6 +177,9 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
    assert.deepEqual(tourIntent(q),{op:'edit',lang:'en',seconds:30,whole:true},q)
  }
  assert.deepEqual(tourIntent('其餘改為30秒英文'),{op:'edit',lang:'en',seconds:30,whole:false})
+ for(const q of ['我不要英文，請把整課改為繁體中文。','請不要英文，請把整課改為繁體中文。','我唔好英文，請將整份導賞改為繁體中文。']){
+   assert.deepEqual(tourIntent(q),{op:'edit',lang:'zh-Hant',seconds:undefined,whole:true},q)
+ }
  for(const q of ['請把整課其餘改為30秒英文','請把整課改為英文，餘段30秒。','Make the entire tour long in English.','Make it 30 seconds longer in English.','Please make the whole tour 150 seconds long in English.']){
    assert.ok(tourIntent(q)?.issue,q)
  }
