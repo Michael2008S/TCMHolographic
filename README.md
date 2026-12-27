@@ -1,6 +1,6 @@
 # 观络 GuanLuo · 观察中医的文化脉络
 
-开源软件 · 本地优先 · 无需账号 · **5.6.0-preview.1**
+开源软件 · 本地优先 · 无需账号 · **5.6.0-preview.2**
 
 - **5.6.0**　打开[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，从首页进入「天人时序」，试试用「秋分示例」对照不同年份与时辰。参见[天人时序使用说明](./docs/time-atlas.md)。
 
