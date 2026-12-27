@@ -1,3 +1,5 @@
+import {edges} from '../src/graphData.js'
+import {rivers,shuRows} from '../src/timeAtlasStudyRivers.js'
 import {channels,routes} from '../src/routes.js'
 import {markedPoint,collaterals,unions,surfacePair,vessels} from '../src/timeAtlasStudyChannels.js'
 import {network} from '../src/timeAtlasStudyNetwork.js'
@@ -183,4 +185,36 @@ test('V5.18 八脉、六合、经筋、皮部及十五络穴的编号、分支�
      assert.equal(routes[state.channel].name[0],routes[i].name[0])
    }
  }
+})
+
+test('V5.19 十二经水与两册五输表逐名核对，60 个点各有唯一所属，切读法不换侧',()=>{
+ const names=[
+  '少商 鱼际 太渊 经渠 尺泽','商阳 二间 三间 阳溪 曲池','厉兑 内庭 陷谷 解溪 足三里','隐白 大都 太白 商丘 阴陵泉',
+  '少冲 少府 神门 灵道 少海','少泽 前谷 后溪 阳谷 小海','至阴 足通谷 束骨 昆仑 委中','涌泉 然谷 太溪 复溜 阴谷',
+  '中冲 劳宫 大陵 间使 曲泽','关冲 液门 中渚 支沟 天井','足窍阴 侠溪 足临泣 阳辅 阳陵泉','大敦 行间 太冲 中封 曲泉'
+ ]
+ assert.equal(shuRows.map(x=>x.river[0]).join(''),'河江海湖济淮清汝漳漯渭渑')
+ assert.equal(new Set(shuRows.flatMap(x=>x.points.map(p=>p.code))).size,60)
+ for(const [channel,r] of shuRows.entries()){
+  assert.equal(r.id,routes[channel].id)
+  assert.equal(r.points.map(p=>p.name).join(' '),names[channel])
+  assert.equal(r.points.map(p=>p.phase).join(''),['LU','SP','HT','KI','PC','LR'].includes(r.id)?'木火土金水':'金水木火土')
+  const water=checkView(rivers,{channel,tab:2})
+  assert(!water.scene.mark)
+  assert(water.title.includes(r.river))
+  for(const [shu,point] of r.points.entries()){
+    assert.equal(point.role,'井荥输经合'[shu])
+    assert.deepEqual(edges.filter(e=>e.from===point.code&&e.relation==='归属').map(e=>e.to),[r.id])
+    for(const side of [0,1]){
+      const a=checkView(rivers,{channel,tab:0,shu,side})
+      const b=checkView(rivers,{channel,tab:1,shu,side})
+      for(const key of ['id','name','index','side'])assert.equal(a.scene.mark[key],b.scene.mark[key])
+      assert.equal(b.scene.mark.side,side)
+      assert.equal(a.scene.mark.id,point.code)
+    }
+  }
+ }
+ assert.deepEqual(shuRows.flatMap(r=>r.points.filter(p=>p.alias).map(p=>p.code)),['BL66','GB44'])
+ assert.equal(studyTopic('鱼际为什么叫鱼际').selection.sample,0)
+ assert.equal(studyTopic('LU10'),undefined)
 })
