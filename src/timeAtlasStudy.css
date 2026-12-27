@@ -1,0 +1,77 @@
+/* 学习图与原来的时序视图共用一个三维舞台。学习内容与时刻、档案解耦。 */
+[data-study-active] :is(.dateblock,.wheelGroup,.compare,.timeline,#versus,#summary,#now,#beam),
+[data-study-active] footer span:last-child,[data-study-board] :is(#stage,.studyToBody){display:none!important}
+#studyMenu{margin:12px 2% 2px}
+#studyList,.studyRow,.studyBar{display:grid;gap:6px}
+#studyList{grid-template-columns:repeat(auto-fit,minmax(133px,1fr));max-width:1090px;margin:auto}
+#studyList:has(button:nth-child(7)){grid-template-columns:repeat(6,minmax(0,1fr))}
+#studyList:has(button:only-child){display:none}
+.studyBar{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+#studyChoose{width:100%;min-width:0;appearance:auto;background:var(--base);padding:8px 6px;color:var(--gold);font:inherit;border-radius:7px;border:1px solid #627971}
+#studyChoose:focus-visible,#studyHeading:focus-visible,#studyPanel:focus-visible,#studyPlot:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#studyList button,#studyPlot button,#studyPanel button,.studyBar button{border:1px solid #395952;background:#112f30;color:#d5e6de;white-space:normal;line-height:1.42;font-size:14px;min-width:0;padding:7px 4px;overflow-wrap:anywhere}
+#studyMenu button:hover,#studyPlot button:hover,#studyPanel button:hover{border-color:var(--sea)}
+#studyMenu button[aria-pressed=true],#studyPlot button[aria-pressed=true],#studyPanel button[aria-pressed=true]{color:var(--gold);border-color:#bf9c65;background:#3d3827;font-weight:600}
+#studyVersion{font-size:13px;color:var(--sea);letter-spacing:1px}
+#studyHeading{font:600 clamp(22px,1.9vw,30px)/1.4 var(--serif);color:var(--gold);margin:5px 0 12px}
+#studyPlot,#studyPanel{min-width:0}
+.studyGroup{margin:10px 0}
+.studyGroup small,#studyCaption,#studyRefs{display:block;margin:5px 0;line-height:1.65}
+#studyRefs{color:var(--gold);font-size:13px}
+.studyRow{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.studyLinks,.studyShortcuts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.studyLinks button,.studyShortcuts button{flex:auto}
+#studyPlot .studyShortcuts button,#studyPanel .studyShortcuts button,.studyBar button{color:var(--sea);background:transparent}
+.studyShortcuts{margin-top:12px}
+#studyGraphic{margin:15px 0 8px;border-block:1px solid var(--line);padding:10px 0}
+#studyCaption{text-align:center}
+.studyFig{position:relative;max-width:390px;margin:auto}
+.studyFig svg{display:block;width:100%;overflow:visible}
+#studyPlot .studyFig button{position:absolute;transform:translate(-50%,-50%);line-height:1.22;min-height:35px;font-size:13px;padding:4px 1px;border-radius:12px}
+#studyPlot .studyFig button strong{display:block;font-size:15px}
+#studyPlot .studyFig button[aria-pressed=true]{border-color:var(--pin);color:var(--pin);background:#173a39;box-shadow:0 0 14px #81e1ca18}
+#studyPanel p{font-size:15px;color:#d2e5df;line-height:1.85;margin:9px 0;overflow-wrap:anywhere}
+#studyPanel b,#studyPlot b{color:var(--gold);font-weight:500}
+#studyPanel .studyThink{font-size:14px;border-left:2px solid #70bdaa;padding-left:12px;color:#9be2d1}
+#studyQuiz,#studySource{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#studyQuiz h3{font-weight:500;font-size:16px;margin:0}
+#studyQuiz .studyGroup{margin-top:5px}
+#studyFeedback:empty{display:none}
+#studyPanel #studyFeedback{font-size:14px;color:var(--gold)}
+.studyPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:14px}
+.studyPair div{padding:9px 10px;background:#061d20;border-radius:8px}
+.studyPair b{display:block;margin-bottom:4px}
+[data-study-active] .sceneTitle h2{font-size:clamp(25px,2.2vw,38px);letter-spacing:2px}
+[data-study-active] #stage{min-height:562px}
+[data-study-active] #left{display:block}
+[data-study-active] #right,[data-study-active] #left{max-height:none;overflow:visible}
+@media(min-width:1001px){
+ [data-study-active] main{grid-template-columns:clamp(325px,28vw,457px) minmax(0,1fr) clamp(298px,26vw,433px)}
+ [data-study-active] #stage{min-height:clamp(562px,calc(100svh - 238px),840px)}
+ [data-study-active] #left,[data-study-active] #right{max-height:max(585px,calc(100svh - 213px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#467170 transparent}
+ .studyBar,.studyShortcuts{display:none}
+}
+@media(min-width:740px){
+ [data-study-board] main{grid-template-areas:"l r";grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);max-width:1140px;margin:auto;gap:2%;padding:0 2%}
+ [data-study-board] #studyGraphic .studyFig{max-width:465px}
+}
+@media(max-width:1000px){
+ #studyList{display:none}
+ [data-study-active]:not([data-study-board]) main{grid-template-areas:"l s" "r r";grid-template-columns:45% minmax(0,1fr)}
+ [data-study-active] #right{align-self:stretch}
+}
+@media(max-width:739px){
+ #studyMenu{margin:12px 3% 0}
+ #studyMenu .studyBar button{font-size:13px}
+ [data-study-active]:not([data-study-board]) main{grid-template-areas:"l" "r" "s";grid-template-columns:minmax(0,1fr)}
+ [data-study-board] main{grid-template-areas:"l" "r"}
+ [data-study-active] #stage{min-height:0}
+ [data-study-active] #left{margin:10px 0 0}
+ [data-study-active] .rail{padding:13px}
+ [data-study-active] .studyGroup button{min-height:39px}
+}
+@media(max-width:365px){
+ #studyPlot .studyFig button{font-size:12px}
+ #studyPlot .studyFig button strong{font-size:13px}
+ #studyPlot button,#studyPanel button{font-size:13px}
+}

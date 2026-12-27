@@ -1,0 +1,67 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {lessons,studyTopic} from '../src/timeAtlasStudy.js'
+import {zang,roles,dispositions,correspondences} from '../src/timeAtlasStudyZang.js'
+import {organs} from '../src/relations.js'
+import {hours} from '../src/timeAtlasCycles.js'
+
+function checkView(lesson,selection){
+ const state={...lesson.initial,...selection}
+ const view=lesson.render(state)
+ for(const key of ['title','controls','plot','caption','bodyText','contrast','refs']){
+   assert.equal(typeof view[key],'string',key)
+   assert(view[key].length>1,key)
+   assert.doesNotMatch(view[key],/undefined|null|NaN|Infinity|<script/)
+ }
+ const [question,choices,correct,detail]=view.quiz
+ assert(question&&choices[correct]&&detail)
+ assert.equal(new Set(choices).size,choices.length)
+ for(const i of view.scene?.routes||[])assert(hours[i],String(i))
+ for(const [mesh,c,label] of view.scene?.lights||[])assert(mesh&&c&&label)
+ return view
+}
+
+test('研习目录、每项离线问句和练习均可用，原有入口和个人请求不被抢答',()=>{
+ assert.deepEqual(lessons.map(l=>l.version),lessons.map((_,i)=>i+13))
+ for(const l of lessons){
+   assert.equal(studyTopic(l.name).version,l.version)
+   checkView(l)
+   for(const [word,s] of Object.entries(l.words)){
+     const result=studyTopic('请问什么是'+word+'？')
+     assert.deepEqual(result,{mode:7,version:l.version,selection:s},word)
+     checkView(l,result.selection)
+   }
+ }
+ assert.deepEqual(studyTopic('五运六气'),{mode:0})
+ assert.deepEqual(studyTopic('脾升胃降'),{mode:3})
+ for(const q of ['肺气宣发','心肾不交','肝郁脾虚','四君子汤配伍','肺与大肠为什么在中医里有关联','我的肝藏血正常吗','瘀血怎么治','胸痛是不是心主血脉有问题','给我开药','__proto__','<script>','']){
+   assert.equal(studyTopic(q),undefined,q)
+ }
+})
+test('V5.13 五脏主功能 3 + 2 + 3 + 6 + 4，三种宣降对读',()=>{
+ assert.deepEqual(roles.map(r=>r.length),[3,2,3,6,4])
+ assert.equal(dispositions.length,5)
+ assert.equal(correspondences.length,5)
+ for(const [organ,items] of roles.entries()){
+   items.forEach(([name],role)=>{
+     const v=checkView(zang,{organ,role})
+     assert.equal(v.title,organs[organ][0]+name)
+     assert.equal(v.scene.lights[0][0],organs[organ][5])
+   })
+   checkView(zang,{organ,role:0,part:1})
+   for(let aspect=0;aspect<6;aspect++){
+     const v=checkView(zang,{organ,role:0,part:2,aspect})
+     assert.equal(!!v.scene.spot,aspect<2)
+     if(aspect===5){
+       assert.deepEqual(v.scene.routes.map(n=>hours[n].id),organs[organ].slice(3,5))
+       assert.equal(v.scene.lights[1][0],organs[organ][6])
+     }
+   }
+ }
+ for(const [breath,key] of ['吸入清气','向下、向内通降','清肃呼吸道'].entries()){
+   assert(checkView(zang,{breath}).plot.includes(key))
+ }
+ for(const word of ['肺主行水','肝藏血','心主血脉','脾统血','肾主纳气','肺朝百脉']){
+   assert.equal(studyTopic(word).version,13,word)
+ }
+})
