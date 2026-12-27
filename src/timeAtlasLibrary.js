@@ -4,6 +4,7 @@ export const shelves=[
  {version:25,name:'两册联读',words:{'原位返回':{},'同题联读':{},'图50对读':{tab:2},'两册图50':{tab:2}},from:[19,20,15,24],teachers:{water:{tab:2,volume:1},R24:{tab:2,volume:1},R26:{channel:0,shu:1,side:0,layer:1}}},
  {version:26,name:'取象与九种藏象线索',words:{'九种取象':{},'取象比类':{},'肺的三种配法':{tab:1},'木与肝':{tab:2},'取象的边界':{tab:3},'藏象的九种线索':{}},from:[13,20],teachers:{methods:{},R09:{tab:2},R19:{tab:1},R20:{clue:5},R32:{tab:3},R33:{tab:3,limit:1}}},
  {version:27,name:'脏气法时与五行休王',words:{'脏气法时':{},'五行休王':{source:1},'五行旺相休囚死':{source:1},'肝与四时三例':{tab:1},'法时与休王':{}},from:[20],teachers:{R12:{tab:1},R13:{}}},
+ {version:28,name:'气化、营卫与精血津液',words:{'四种气化':{tab:1},'营卫分布':{tab:2,ask:1},'精血关系':{tab:3,pair:3},'气机与气化':{term:3},'气与炁':{},'津血':{tab:3,pair:2}},from:[14,15],teachers:{qi:{},blood:{tab:3},fluids:{tab:3,pair:2},jing:{tab:3,pair:0},substances:{tab:1}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -39,6 +40,14 @@ export function goDeeper(version,s){
      const organ=s.organ??0
      if(organ)selection={tab:2,other:organ-1,season:organ}
      label=organ?'按脏查法时转引':'肝木 · 比较法时和休王'
+   }
+   if(item.version===28){
+     if(version===15){selection={tab:3,pair:2};label='另问津与血'}
+     else if(s.tab===2){selection={tab:3,readingNo:s.direction?3:({4:0,2:2,3:1}[s.job]??0)};label='换问生成、运行和固摄'}
+     else if(s.tab===1){selection={tab:3,pair:[0,0,1,2,2][s.fluid]};label='读两个概念之间的关系'}
+     else if(s.qi>=10&&s.qi<=13){selection={tab:2,kind:s.qi-10};label='保留气名，换问题'}
+     else if(s.qi===24)selection={tab:1}
+     else if(s.qi===1)selection={tab:2}
    }
    options.push({version:item.version,selection,label})
  }

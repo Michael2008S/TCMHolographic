@@ -6,7 +6,7 @@ export function across(list){
  const links=list.filter(Boolean)
  return {links,related:links.length?group('带着问题继续读',links.map((t,i)=>pick('related',i,t.label+' ↗')).join('')):''}
 }
-export const original=(id,index)=>({id,index})
+export const original=(id,index,label)=>({id,index,label})
 export const cite=bids=>[...new Set(bids.map(b=>b[0]==='A'?'Ⅰ '+Number(b.slice(1).split('.')[0]):'Ⅱ '+Number(b.slice(1).split('.')[0])))].join('、')
 // Include the authorship of the *relationship* rather than a single label
 // for the whole screen. Segments refer to this edition of the local corpus.

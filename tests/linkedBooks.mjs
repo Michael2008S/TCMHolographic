@@ -72,6 +72,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('season',2);await act('source',1);await has('studyHeading',/缺项 . 休王 囚/);await fits()
  await act('related',0);await act('caseNo',1);await has('studyHeading',/肝火上炎 · 长夏/)
  await act('back',0);await has('studyHeading',/缺项/)
+ await open(28);await act('term',3);await has('studyHeading',/气机/)
+ await act('tab',1);await act('form',3);await has('studyHeading',/气化气/);await fits()
+ await act('tab',2);await act('kind',3);await act('ask',1);await has('studyHeading',/脉外/);await fits()
+ await act('tab',3);await act('pair',1);await act('readingNo',2);await act('related',1)
+ await has('studyHeading',/脾统血/);await act('back',0);await has('studyHeading',/脾统/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -25,6 +25,8 @@ function check(v,s){
  const [q,choices,correct,a]=x.quiz
  assert(q&&a&&choices[correct],x.title)
  assert.equal(new Set(choices).size,choices.length)
+ const teacherNames=(x.teachers||[]).map(t=>t.label||ctx.bookLessons.get(t.id)?.title)
+ assert.equal(new Set(teacherNames).size,teacherNames.length,'教师入口重名 '+x.title)
  for(const {id,index} of x.teachers||[]){
    const item=ctx.bookLessons.get(id)
    assert(item,id)
@@ -126,4 +128,25 @@ test('V5.27　表 10 与续表对齐，转引缺项不跨行补齐，另四脏�
    for(let other=0;other<4;other++)assert.doesNotMatch(check(27,{tab:2,season,other}).plot,/上炎|郁结|寒凝/)
  }
  check(27,{tab:3})
+})
+
+test('V5.28　四格、四气三问与四组对读分别接教师原行',()=>{
+ for(let term=0;term<6;term++)check(28,{term})
+ for(const [form,label] of ['气化形','形化气','形化形','气化气'].entries()){
+   const x=check(28,{tab:1,form})
+   assert(x.title.startsWith(label))
+   assert(x.refs.includes('267')&&x.contrast.includes('编者'))
+ }
+ for(let kind=0;kind<4;kind++)for(let ask=0;ask<3;ask++){
+   const x=check(28,{tab:2,kind,ask})
+   assert.equal(x.links[0].selection.qi,kind+10)
+   if(ask===1&&kind>=2)assert(x.title.includes(kind===2?'脉内':'脉外'))
+ }
+ for(const [pair,n] of [3,4,2,2].entries())for(let readingNo=0;readingNo<n;readingNo++){
+   const v=check(28,{tab:3,pair,readingNo})
+   if(pair===1&&[0,2].includes(readingNo)){
+     assert.equal(v.links[0].selection.job,readingNo===0?4:2)
+     assert.equal(v.links[1].selection.role,readingNo===0?0:1)
+   }
+ }
 })

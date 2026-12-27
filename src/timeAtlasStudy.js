@@ -119,7 +119,7 @@ export function setupStudy($,render,studySource){
   $('studyRefs').textContent=refs
   const links=goDeeper(lesson.version,state)
   const next=links.length?group('两册联读',links.map((o,i)=>pick('deeper',i,o.label+' ↗')).join('')):''
-  const extra=studySource&&view.teachers?.length?group('教师研读 · 看依据',view.teachers.map(({id},n)=>pick('teacher',n,kit.bookLessons.get(id).title)).join('')):''
+  const extra=studySource&&view.teachers?.length?group('教师研读 · 看依据',view.teachers.map(({id,label},n)=>pick('teacher',n,label||kit.bookLessons.get(id).title)).join('')):''
   fill('studyRelated',(view.related||'')+next+extra)
   const [question,choices,correct,detail]=quiz
   fill('studyQuiz',`<h3>${question}</h3>`+row('试着判断','answer',choices,answer,choices.length>3?2:choices.length))
