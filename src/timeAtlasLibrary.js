@@ -7,6 +7,7 @@ export const shelves=[
  {version:28,name:'气化、营卫与精血津液',words:{'四种气化':{tab:1},'营卫分布':{tab:2,ask:1},'精血关系':{tab:3,pair:3},'气机与气化':{term:3},'气与炁':{},'津血':{tab:3,pair:2}},from:[14,15],teachers:{qi:{},blood:{tab:3},fluids:{tab:3,pair:2},jing:{tab:3,pair:0},substances:{tab:1}}},
  {version:29,name:'脏腑协作与水液分路',words:{'三条出路':{},'图50反查':{},'胃气七义':{tab:2},'脉有胃气':{tab:2,meaning:4},'肺与大肠':{tab:3},'六腑传化':{tab:3,pair:2},'升降三对':{tab:4}},from:[13,14,15,17],teachers:{stomach:{tab:2},water:{},lungs:{tab:1},pair:{tab:3},R24:{route:7,at:0,notes:1},R27:{tab:4},R39:{tab:1,object:0}}},
  {version:30,name:'面、舌、眼、掌的不同图式',words:{'面舌眼掌':{},'舌的分区':{tab:1},'五轮':{tab:2},'右眼八卦':{tab:3},'八廓':{tab:3,gloss:1},'五轮八廓':{tab:2},'掌八卦':{tab:4}},from:[13,23],teachers:{D12:{tab:2},Q11:{}}},
+ {version:31,name:'爻位关系与医理类比',words:{'爻位关系':{},'爻位三才':{},'承乘与比':{rule:2},'萃卦的邻爻':{tab:1},'中正与相应':{rule:1},'医易解经':{tab:3}},from:[17,21],teachers:{R01:{tab:1,lessonCase:2},R02:{tab:1,lessonCase:3},R03:{},R04:{tab:1,lessonCase:4},R05:{rule:3},R06:{tab:1},R10:{tab:2},R23:{tab:2,example:1},R34:{tab:1,lessonCase:1}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -66,6 +67,10 @@ export function goDeeper(version,s){
      if(version===13&&s.part===2&&s.aspect===0&&s.organ===0){selection={tab:2};label='从目读五轮'}
      else if(version===13&&s.part===2&&s.aspect===0&&s.organ===1){selection={tab:1,whole:1};label='从舌窍换到分区'}
      else label='另看局部分区示意'
+   }
+   if(item.version===31){
+     if(version===17){selection={tab:2,example:1};label='另读水火类比'}
+     else{selection={rule:3};label='对读既济和未济的应'}
    }
    options.push({version:item.version,selection,label})
  }

@@ -90,6 +90,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',4);await act('palmCell',7);await act('gloss',1);await act('hand',1);await has('tags',/右手部/);await has('termName',/^掌八卦$/)
  await act('plane',1);assert(!await el('stage').isVisible());await fits()
  await shot('books-30-'+Number(phone))
+ await open(31);await has('studyHeading',/既济.*九五.*整卦属天/)
+ await act('grouping',1);await has('studyHeading',/九五.*分卦属人/);await fits()
+ await act('rule',3);await act('preset',1);await has('studyGraphic',/当位 0 \/ 6/);await has('studyGraphic',/相应 3/)
+ await act('preset',2);await act('at',5);await act('rule',2);await has('studyGraphic',/阴乘阳/);await fits()
+ await act('tab',1);await act('lessonCase',3);await act('detail',5);await has('studyGraphic',/蒙.*解/s)
+ await act('tab',2);await act('example',1);await act('choice',2);await has('studyHeading',/心肾水火.*相求/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

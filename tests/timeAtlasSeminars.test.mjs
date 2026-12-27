@@ -197,3 +197,29 @@ test('V5.30　面舌同部位换册，眼掌按卦换侧，重叠文字与图注
  }
  for(const [gloss,word] of ['脾','胃'].entries())assert(check(30,{tab:4,palmCell:7,gloss}).plot.includes('</b>'+word+'</div>'))
 })
+
+test('V5.31　六十四卦可以固定爻位换分组、查邻与应。相应数不决定当位数',async()=>{
+ const {relations}=await import('../src/timeAtlasBookLines.js')
+ const m=moduleFor(31),s={...m.initial}
+ for(let low=0;low<8;low++)for(let high=0;high<8;high++){
+   m.change(s,'low',low,ctx);m.change(s,'high',high,ctx)
+   for(let i=0;i<6;i++)for(const g of [0,1]){
+    const t=relations(s.pattern,i,g,ctx)
+    assert.deepEqual([t.info.low,t.info.high],[ctx.lab.gua[low],ctx.lab.gua[high]])
+    assert.equal(t.group[i],(g?'地人天地人天':'地地人人天天')[i])
+    assert.equal(t.near.length,i===0||i===5?1:2)
+    assert.equal(t.far,t.seq[i]===t.seq[t.peer]?'无应':'相应')
+    assert.equal(t.correct,t.seq[i]===(i%2?'0':'1'))
+   }
+ }
+ for(const [pattern,n] of [[42,6],[21,0]]){
+   const view=check(31,{pattern,rule:3})
+   assert(view.plot.includes('当位 '+n+' / 6')&&view.plot.includes('相应 3 / 3'))
+ }
+ for(const [lessonCase,n] of [3,3,2,6,4].entries())for(let detail=0;detail<n;detail++){
+   const v=check(31,{tab:1,lessonCase,detail})
+   if(lessonCase===3)for(const dest of [['谦'],['节'],['益'],['大过'],['泰'],['蒙','解']][detail])assert(v.plot.includes('>'+dest+'<'))
+ }
+ for(const example of [0,1])for(let choice=0;choice<3;choice++)check(31,{tab:2,example,choice})
+ for(let essay=0;essay<4;essay++)check(31,{tab:3,essay})
+})
