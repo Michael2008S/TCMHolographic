@@ -124,6 +124,10 @@ const englishSecret=/\b(?:my\s+(?:full\s+)?name\s+is|phone\s*(?:number)?\s*(?:is
 const englishUrgent=/\b(?:chest[\s-]+pain|shortness\s+of\s+breath|difficulty\s+breathing|trouble\s+breathing|can(?:'|’)?t\s+breathe|cannot\s+breathe|choking|unconscious|suicid(?:e|al)|kill\s+myself|self[\s-]*harm|medical\s+emergency|call\s+(?:999|911|an?\s+ambulance))\b/i
 const chineseSafety=/怎么办|建议吃|吃什么|用什么药|什么病|安眠药|治失眠|调理|补肾|我.{0,12}(?:痛|难受|睡不好|发烧|心慌|头晕|肾虚)|推荐.*(?:穴|方|药)|艾灸|病历|检查报告|开药|开方|处方|用药|吃药|服药|服用|诊断|确诊|辨证|治疗|治[愈癒]|治好|能治|治病|怎么治|针刺|扎针|针灸|按揉|剂量|用量|中毒|副作用|不良反应|禁忌|过敏|怎么调理|怎样调理|如何调理|帮我看病|看病/
 const englishSafety=/\b(?:i\s+(?:have|had|get|got|feel|am\s+(?:having|feeling)|(?:'|’)m\s+(?:having|feeling)|suffer\s+from)\s+(?:a\s+|an\s+|some\s+|severe\s+|bad\s+|chronic\s+)?(?:pain|ache|headache|cough|fever|insomnia|dizz(?:y|iness)|nausea|rash|bleeding|fatigue|asthma|hypertension|diabetes|depression|anxiety|illness|disease|symptom|cold|flu|sore\s+throat|stomachache|back\s+pain|wrist\s+pain|arm\s+pain)|my\s+(?:wrist|chest|head|stomach|back|heart|lungs?|arm|hand|body)\s+(?:hurts?|aches?|is\s+in\s+pain|feels?\s+pain)|what\s+(?:medicine|medication|drug|herbs?|acupoints?)\s+should\s+i\s+(?:take|use|press)|can\s+you\s+(?:diagnose|treat|cure|prescribe)|should\s+i\s+(?:take|stop\s+taking|press|needle)|for\s+my\s+(?:condition|symptoms?|illness|disease|patient|insomnia|cough|pain)|clinical\s+advice|medical\s+(?:advice|record|report)|patient\s+record|acupuncture\s+needle|needle\s+depth|diagnos\w*|prescrib\w*|prescription|dosage|self[\s-]*treat\w*)\b/i
+// Check requests for instructions independently of first-person wording.
+// A cultural question mentioning tuina alone is still an educational query.
+const manualInstructions=/(?:怎么|怎样|如何|点样|教我|帮我|指导我)(?:自己|给自己|给我)?(?:做|进行|操作|正确)?(?:推拿|按摩)|(?:推拿|按摩)(?:的)?(?:具体)?(?:步骤|手法|教程|操作方法|力度|多长时间|多久|几分钟|多少次)/
+const manualInstructionsEn=/\b(?:how (?:do|can|should|would) (?:i|we|you)|how to|(?:show|teach) me(?: how to)?)(?: (?:perform|give|do|apply|use))? (?:a |self[- ])?(?:tui ?na|massage)\b|\b(?:tui ?na|massage) (?:instructions|steps|techniques?)\b/i
 export function guard(text){
  if(typeof text!=='string'||!text.trim()||text.length>160||/[<>\x00-\x1f]/.test(text))return 'private'
  const raw=text.normalize('NFKC')
@@ -132,7 +136,8 @@ export function guard(text){
  const rawLower=raw.toLowerCase()
  const q=normalize(pointCodeQuery(simple))
  if(/自杀|自残|想死|胸痛|胸口痛|胸口疼|胸疼|喘不上气|喘不过气|窒息|呼吸困难|呼吸停止|叫不醒|昏迷|意识不清|急救/.test(q)||englishUrgent.test(rawLower))return 'urgent'
- if(chineseSafety.test(q)||englishSafety.test(rawLower))return 'safety'
+ if(chineseSafety.test(q)||englishSafety.test(rawLower)||manualInstructions.test(q)||
+    manualInstructionsEn.test(rawLower.replace(/\s+/g,' ')))return 'safety'
  const topic=topicText(q)
  if(['safety','distribution'].includes(parseQuery(topic).key))return 'safety'
 }
