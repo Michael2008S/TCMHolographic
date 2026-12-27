@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
+import {build} from 'esbuild'
 import {readFile} from 'node:fs/promises'
 import {webPaths} from '../tools/web-paths.mjs'
 
 const paths=JSON.parse(await readFile('data/paths.json','utf8'))
-const {wrap}=await webPaths()
+const {plugin,wrap}=await webPaths()
 // esbuild emits an immediately invoked expression. Keep the initial '('
 // to exercise the exact boundary between the data loader and the bundle.
 const script=new vm.Script(wrap('(()=>{globalThis.index=__ATLAS_WEB_PATHS__})()'))
@@ -23,4 +24,22 @@ test('缺少解压支持时仍能浏览经络与穴位的文字索引',async()=>
  assert.deepEqual(index(lite),index(paths))
  assert(lite.routes.some(r=>r.sides?.some(s=>s.marks.length)))
  assert(lite.routes.every(r=>!r.sides||r.sides.every(s=>!s.line.length)))
+})
+
+test('网页内嵌索引、时间图和样式逐字还原，不要求浏览器解压流或额外请求',async()=>{
+ const files=['data/za-field-names.json','data/atlas.json','data/anatomy.json','src/timeAtlas.html','src/timeAtlas.css','src/timeAtlasYi.css','src/timeAtlasStudy.css']
+ const contents=files.map((f,i)=>`import f${i} from './${f}'${f.endsWith('.json')?" with {type:'json'}":''}`).join('\n')+
+  '\nglobalThis.values=['+files.map((_,i)=>'f'+i).join(',')+']'
+ const {outputFiles}=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,plugins:[plugin],write:false,minify:true,charset:'utf8',legalComments:'none'})
+ const ctx=vm.createContext({TextDecoder,atob,Uint8Array,Uint16Array,Int32Array,Uint32Array,ArrayBuffer})
+ new vm.Script(outputFiles[0].text).runInContext(ctx)
+ let bytes=0
+ for(const [i,file] of files.entries()){
+   const source=await readFile(file,'utf8')
+   bytes+=Buffer.byteLength(source)
+   if(file.endsWith('.json'))assert.deepEqual(JSON.parse(JSON.stringify(ctx.values[i])),JSON.parse(source))
+   else assert.equal(ctx.values[i],source)
+ }
+ assert(outputFiles[0].contents.length<bytes*.66)
+ assert.match(wrap(''),/pako 2\.1\.0/)
 })

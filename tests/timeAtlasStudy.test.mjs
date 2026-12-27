@@ -1,3 +1,6 @@
+import {channels,routes} from '../src/routes.js'
+import {markedPoint,collaterals,unions,surfacePair,vessels} from '../src/timeAtlasStudyChannels.js'
+import {network} from '../src/timeAtlasStudyNetwork.js'
 import {fuLesson,special,officers} from '../src/timeAtlasStudyFu.js'
 import {mind,spirits,thinking} from '../src/timeAtlasStudyMind.js'
 import {water,waterNodes,waterEdges,paths as waterPaths} from '../src/timeAtlasStudyWater.js'
@@ -20,7 +23,7 @@ function checkView(lesson,selection){
  const [question,choices,correct,detail]=view.quiz
  assert(question&&choices[correct]&&detail)
  assert.equal(new Set(choices).size,choices.length)
- for(const i of view.scene?.routes||[])assert(hours[i],String(i))
+ for(const i of view.scene?.routes||[])assert(routes[i],String(i))
  for(const [mesh,c,label] of view.scene?.lights||[])assert(mesh&&c&&label)
  return view
 }
@@ -135,4 +138,49 @@ test('V5.17 三焦五种读法，胆的双重分类，奇恒六项与十二官',
  assert.equal(officers.length,12)
  assert.equal(officers.filter(r=>r[1]==='仓廪').length,2)
  for(let officer=0;officer<officers.length;officer++)checkView(fuLesson,{tab:2,officer})
+})
+
+test('V5.18 八脉、六合、经筋、皮部及十五络穴的编号、分支和同名经对照',()=>{
+ assert.deepEqual(vessels.map(x=>x[0]),['任脉','督脉','冲脉','带脉','阴跷脉','阳跷脉','阴维脉','阳维脉'])
+ for(const [vessel,v] of vessels.entries()){
+   for(const segment of v[2].keys()){
+     const view=checkView(network,{tab:1,vessel,segment})
+     if(vessel<2)assert.equal(routes[view.scene.routes[0]].id,vessel?'GV':'CV')
+     else assert(!view.scene)
+   }
+ }
+ assert.equal(studyTopic('带脉').selection.vessel,3)
+ assert.equal(studyTopic('带脉穴'),undefined)
+ assert.equal(studyTopic('GB26'),undefined)
+ assert.deepEqual(collaterals.map(id=>markedPoint(id).mark.name),'列缺 偏历 丰隆 公孙 通里 支正 飞扬 大钟 内关 外关 光明 蠡沟 鸠尾 长强 大包'.split(' '))
+ assert.equal(new Set(unions).size,6)
+ for(let channel=0;channel<12;channel++){
+   assert.equal(unions[channel],unions[channel^1])
+   assert.equal(surfacePair(surfacePair(channel)),channel)
+   assert.notEqual(surfacePair(channel),channel^1)
+   for(const tab of [0,2,4,5]){
+     const view=checkView(network,{channel,tab})
+     assert.equal(view.scene.routes[0],channel)
+   }
+ }
+ for(const luo of collaterals.keys())for(const side of [0,1]){
+   const {scene}=checkView(network,{tab:3,luo,side})
+   const {id,index,side:s}=scene.mark
+   const r=routes[scene.routes[0]]
+   assert.equal(channels[r.id].points[index].id,id)
+   if(r.sides)assert.equal(r.sides[s].marks[index].id,id)
+ }
+ for(const fine of [1,2])assert(!checkView(network,{tab:3,fine}).scene)
+ assert.throws(()=>markedPoint('GB999'))
+ const state={...network.initial}
+ for(let i=0;i<12;i++){
+   network.change(state,'channel',i)
+   network.change(state,'tab',3)
+   assert.equal(state.luo,i)
+   network.change(state,'tab',5)
+   for(let n=0;n<6;n++){
+     network.change(state,'surface',n)
+     assert.equal(routes[state.channel].name[0],routes[i].name[0])
+   }
+ }
 })
