@@ -173,6 +173,13 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
  assert.deepEqual(tourIntent('后面的改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:false})
  assert.deepEqual(tourIntent('余下压缩到20秒'),{op:'edit',lang:undefined,seconds:20,whole:false})
  assert.deepEqual(tourIntent('整段改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:true})
+ for(const q of ['請把整份導賞改成英文，縮至30秒。','把整段改成英文，縮至三十秒。','Please make the whole tour 30 seconds long in English.']){
+   assert.deepEqual(tourIntent(q),{op:'edit',lang:'en',seconds:30,whole:true},q)
+ }
+ assert.deepEqual(tourIntent('其餘改為30秒英文'),{op:'edit',lang:'en',seconds:30,whole:false})
+ for(const q of ['請把整課其餘改為30秒英文','請把整課改為英文，餘段30秒。','Make the entire tour long in English.','Make it 30 seconds longer in English.','Please make the whole tour 150 seconds long in English.']){
+   assert.ok(tourIntent(q)?.issue,q)
+ }
  assert.deepEqual(tourIntent('整份改成60秒'),{op:'edit',lang:undefined,seconds:60,whole:true})
  assert.deepEqual(tourIntent('从头改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:true})
  assert.deepEqual(tourIntent('全部改成繁体'),{op:'edit',lang:'zh-Hant',seconds:undefined,whole:true})

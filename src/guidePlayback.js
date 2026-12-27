@@ -12,7 +12,7 @@ import {shotKey} from './shotOptions.js'
 import {createQuiz,generateNarration,searchClassics,queryKnowledge,evidenceIds} from './guideTools.js'
 
 const ZH_EDIT_WHOLE=/^(?:整课|整堂课|整个|整段|整份|整套|全部|全篇|全课|从头)(?:的?(?:导[览赏賞]|讲解|讲稿|镜头))?/
-const ZH_EDIT_TAIL=/^(?:剩下|剩余|后面|后续|余下|余段)的?(?:导[览赏賞]|讲解|讲稿|镜头|部分)?/
+const ZH_EDIT_TAIL=/^(?:剩下|剩余|后面|后续|余下|余段|其余)的?(?:导[览赏賞]|讲解|讲稿|镜头|部分)?/
 const ZH_EDIT_VERB=/^(?:改为|改成|换成|压缩到|缩短到|调到|调成)/
 const ZH_REORDER=/^(?:并|并且|然后|再)?((?:先看|先讲|先显示|先演示).+|从.{1,8}开始看?)$/
 const ZH_KEEP_SOURCE=/^(?:并|并且|同时)?(?:保留|保持|别删|不要删)(?:全部)?(?:出处|原文|引文|依据|来源)$/
@@ -57,11 +57,13 @@ function parseZhEdit(text,locale){
  // Read scope once, after the courtesy prefix, and keep it out of the
  // remaining grammar. A second (possibly conflicting) scope must not win.
  const request=text.replace(/\s+/g,'').replace(/^(?:请|唔该)?(?:帮我)?(?:只)?(?:把|将)?/,'')
-   .replace(/(压缩|缩短|调)至/g,'$1到')
+   .replace(/(压缩|缩短|调)至/g,'$1到').replace(/(?<!压)缩[至到]/g,'缩短到')
  if(/^(?:只)?(?:这一?镜|当前镜头|本镜|第[一二三四五六1-6]镜).*(?:改成|重讲|翻译|改为|压缩)/.test(request))
    return {issue:guideMessage(locale,'请选择整课或余段，暂不支持单独改一镜。已保留原稿。','Please choose the entire tour or the remaining part. The current tour is unchanged.')}
  const tail=ZH_EDIT_TAIL.test(request)
  let compact=request.replace(tail?ZH_EDIT_TAIL:ZH_EDIT_WHOLE,'')
+ if(compact!==request&&(ZH_EDIT_TAIL.test(compact)||ZH_EDIT_WHOLE.test(compact)))
+   return {issue:guideMessage(locale,'请选择整课或余段，已保留原稿。','Please choose the entire tour or the remaining part. The current tour is unchanged.')}
  const repeat=/^(?:用|以)(英文|英语|(?:繁体|简体)?中文)(?:再讲|再说|重讲|再播)一(?:次|遍)/.exec(compact)
  if(repeat)compact='改成'+repeat[1]+compact.slice(repeat[0].length).replace(/(?:就)?(?:可以了?|够了?|行了?)$/,'')
  const whole=ZH_EDIT_WHOLE.test(request)||Boolean(repeat&&!tail)
@@ -79,7 +81,7 @@ function parseZhEdit(text,locale){
  }
 }
 function parseEnEdit(text){
- const clean=text.trim()
+ const clean=text.trim().replace(/(\d+\s*(?:seconds?|secs?|s|minutes?|mins?))\s+long\b/gi,'$1')
  // Making a new tour is distinct from "make the rest shorter".
  if(/^(?:please\s+)?make\s+(?:me\s+)?(?:a|an|another|new)\s+.*\b(?:tour|guide|tutorial)\b/i.test(clean))return null
  if(!/^(?:please\s+)?(?:switch|change|make|shorten|compress|translate|turn|repeat|replay)\b/i.test(clean))return null

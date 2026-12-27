@@ -209,6 +209,9 @@ test('香港用字和英语口语在本机连续执行，当前腕侧优先于�
     ['Repeat the whole thing in English in 30 seconds.','guide.revise',{lang:'en',scope:'whole',seconds:30}],
     ['Please switch the whole tour to English and keep all sources.','guide.revise',{lang:'en',scope:'whole'}],
     ['請把整課改成英文，保留全部出處。','guide.revise',{lang:'en',scope:'whole'}],
+    ['請把整份導賞改成英文，縮至30秒。','guide.revise',{lang:'en',scope:'whole',seconds:30}],
+    ['Please make the whole tour 30 seconds long in English.','guide.revise',{lang:'en',scope:'whole',seconds:30}],
+    ['其餘改為30秒英文','guide.revise',{lang:'en',scope:'tail',fromShotIndex:1,seconds:30}],
     ['Shorten the remaining shots to 30 seconds in English.','guide.revise',{lang:'en',scope:'tail',fromShotIndex:1,seconds:30}],
     ['只把餘段縮短至 30 秒。','guide.revise',{scope:'tail',fromShotIndex:1,seconds:30}],
     ['請把餘下的部分改成英文30秒。','guide.revise',{lang:'en',scope:'tail',fromShotIndex:1,seconds:30}]
