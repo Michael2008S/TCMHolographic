@@ -1,3 +1,4 @@
+import {constitution,evils} from '../src/timeAtlasStudyConstitution.js'
 import {yinYang,changes} from '../src/timeAtlasStudyYinYang.js'
 import {elements,inside,axes} from '../src/timeAtlasStudyElements.js'
 import {edges} from '../src/graphData.js'
@@ -267,4 +268,26 @@ test('V5.21 太极分线、四时轮替和六类失调，讲义均不使用个�
    assert.equal(studyTopic(pairs[side]).selection.kind,kind)
   }
  })
+})
+
+test('V5.22 固定故事与三种尺度、六淫与主气不混排、痰瘀按语义分叉',()=>{
+ for(let period=0;period<3;period++)assert(!checkView(constitution,{period}).scene)
+ for(let sample=0;sample<2;sample++)for(let phase=0;phase<3;phase++){
+  const {plot}=checkView(constitution,{tab:1,sample,phase})
+  assert.equal(plot.includes('待揭示'),!phase)
+  const s={sample,phase}
+  constitution.change(s,'sample',1-sample)
+  assert.deepEqual(s,{sample:1-sample,phase:0})
+ }
+ assert.equal(evils.map(a=>a[0]).join(''),'风寒暑湿燥火')
+ evils.forEach(([k],evil)=>{
+  const v=checkView(constitution,{tab:2,evil})
+  assert(v.plot.includes('厥阴风木、少阴君火、少阳相火、太阴湿土、阳明燥金、太阳寒水'))
+  assert(v.title.startsWith(k+'邪'))
+ })
+ for(const [trace,key] of ['瘀血','痰饮','狭义痰','有形痰','无形痰'].entries()){
+  assert.equal(studyTopic(key).selection.trace,trace)
+  assert(checkView(constitution,{tab:3,trace}).title.startsWith(key))
+ }
+ assert.equal(studyTopic('我怕冷是什么体质'),undefined)
 })
