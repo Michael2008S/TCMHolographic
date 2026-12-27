@@ -1,0 +1,48 @@
+/* 医易同观 uses the same stage and timeline as the other atlas views. */
+#yiLessons,.yiRow,#yiSources{display:flex;flex-wrap:wrap;gap:5px}
+#yiLessons{justify-content:center;margin:12px 2% 0}
+#yiLessons button{padding:5px clamp(8px,2vw,30px);letter-spacing:1px}
+#yiLessons button:only-child{display:none}
+#yiLessons button,.yiRow button,#yiDiagram button{border:1px solid #365652;background:#102f30;color:#c5dcd7}
+.yiRow button{flex:1;font-size:13px;padding:5px 4px;white-space:normal;min-width:54px}
+#yiLessons button[aria-pressed=true],.yiRow button[aria-pressed=true],#yiDiagram button[aria-pressed=true]{
+ color:var(--gold);border-color:#a4895d;background:#3a392a
+}
+#yiPlot{text-align:center;min-width:0}
+#yiTitle,#yiRead h2{font:600 19px/1.45 var(--serif);color:var(--gold)}
+#yiDiagram{max-width:338px;margin:5px auto}
+#yiDiagram svg{width:100%;display:block}
+#yiDiagram .classic{font-family:var(--serif)}
+#yiControls .label{text-align:left;color:var(--soft);font-size:12px;margin:8px 0 4px}
+#yiPlot+.dateblock{min-width:0}
+[data-yi-active] .dateblock{padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
+[data-yi-active] .year,[data-yi-active] .heaven{display:none}
+#yiPanel p{font-size:14px;line-height:1.8;color:#c4d9d4;margin:7px 0}
+#yiPanel #yiQuestion{font:600 22px/1.45 var(--serif);margin-top:7px}
+#yiRead,#yiQuiz{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+#yiRead .insight,#yiPanel #yiAnswer{color:var(--sea);font-size:13px}
+#yiQuiz h3{font-size:14px;margin:5px 0 9px}
+#yiSources{color:var(--gold);margin:6px 0;align-items:center}
+#yiSources span{padding:2px 5px;border-radius:4px;background:#cfa96913}
+#yiSources a{padding:0;margin:0 3px}
+@media(min-width:1001px){
+ [data-yi-active] main{grid-template-columns:clamp(294px,25vw,400px) minmax(0,1fr) clamp(296px,25vw,393px)}
+ [data-yi-active] #left{max-height:max(600px,calc(100svh - 238px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#467170 transparent}
+}
+@media(max-width:1000px){
+ [data-yi-active] main{grid-template-areas:"l s" "v v" "t t" "r r";grid-template-columns:45% minmax(0,1fr)}
+ [data-yi-active] #left{display:block}
+ [data-yi-active] .compare{display:block}
+ [data-yi-active] .compare .groupTitle{margin-bottom:7px}
+}
+@media(max-width:739px){
+ [data-yi-active] main{grid-template-areas:"l" "s" "r" "v" "t";grid-template-columns:minmax(0,1fr)}
+ [data-yi-active] #left{margin-top:10px}
+ #yiLessons{display:grid;grid-template-columns:repeat(3,1fr)}
+ #yiLessons button{padding:6px 2px;font-size:13px}
+ #yiDiagram{max-width:308px}
+}
+@media(max-width:530px){
+ #screen #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #screen #tabs button{padding-inline:1px;font-size:12px}
+}

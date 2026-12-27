@@ -5,6 +5,8 @@ import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {setupArchive} from './timeAtlasArchive.js'
 import {setupGuide} from './timeAtlasGuide.js'
 import {stage} from './timeAtlasStage.js'
+import {setupYi} from './timeAtlasYi.js'
+import yiCss from './timeAtlasYi.css'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
 import {day,clock,dateOf,first,last,at,clamp,read,start,shiftYear,nextTerm,sameYearTerm,inStep,setHour,reading,annualRows,hours,terms,organs,qi,phases,qiNames,yunNames,qBase} from './timeAtlasCycles.js'
@@ -32,12 +34,13 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const host=document.createElement('div')
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
- root.innerHTML='<style>'+css+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
+ root.innerHTML='<style>'+css+yiCss+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
  const $=id=>root.getElementById(id)
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
+ const yiView=setupYi($,render)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -130,8 +133,9 @@ function body(s){
  const pin=journal.update(s,mode===4)
  const lit=motionView.update(s,mode===3)
  guideView.update(s,o,mode,type==='记录对照'?duo[1]:s)
+ const yi=yiView.update(s,mode===6)
  const guided=mode===5
- draw?.({mode:guided?0:mode,channels:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
+ draw?.({mode:guided?0:mode,yi,channels:yi?yi.routes:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -220,6 +224,7 @@ root.addEventListener('click',e=>{
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(d.yi){yiView.act(b,a);return}
  if(b.closest('#guided,#trail')){guideView.act(b);return}
  if(b.closest('#archive')){journal.act(b);return}
  if(d.locate!=null){draw?.locate(+d.locate);return}
@@ -239,7 +244,7 @@ root.addEventListener('click',e=>{
  if(d.year){jump(shiftYear(a,+d.year));return}
  if(d.mode!=null){
   guideView.leave();$('right').scrollTop=0;mode=+d.mode
-  if(innerWidth<700&&mode>=4)requestAnimationFrame(()=>$('right').scrollIntoView({block:'start'}))
+  if(innerWidth<700&&(mode===4||mode===5))requestAnimationFrame(()=>$('right').scrollIntoView({block:'start'}))
   if(mode)$('center').click()
  }
  if(mode===3)motionView.act(b)

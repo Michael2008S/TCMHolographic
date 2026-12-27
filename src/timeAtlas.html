@@ -1,17 +1,22 @@
 <dialog id="screen" aria-label="天人时序"><div class="container">
 <header>
   <h1><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18" transform="rotate(-40 20 20)"/><path d="M5 30 Q15 4 35 10 M5 30 Q24 36 35 10"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>观络 <span>天人时序</span></h1>
-  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button><button data-mode="5">AI 导览</button></nav>
+  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="6">医易同观</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button><button data-mode="5">AI 导览</button></nav>
   <div class="links"><button id="now">回到此刻</button><button id="help">读图依据</button><button id="leave" autofocus>返回观络</button></div>
 </header>
 <div id="trail" hidden><span id="trailName"></span><span id="trailLine"></span><div><button id="returnGuide">回到导览</button><button id="continueGuide">下一步</button></div></div>
+<div id="yiLessons" role="group" aria-label="医易同观课程" hidden></div>
 <main>
   <section id="left" class="rail">
+    <section id="yiPlot" hidden>
+     <h2 id="yiTitle"></h2><div id="yiDiagram"></div><small id="yiLegend"></small>
+     <div id="yiControls"></div>
+    </section>
     <div class="dateblock"><div class="eyebrow"><b id="datetype">对读示例</b><small>UTC+8</small><button id="nowSmall">此刻</button></div>
     <div class="date"><input type="date" id="date" min="1984-01-01" max="2083-12-31" aria-label="公历日期"><input type="time" id="hour" aria-label="钟表时刻"></div>
     <div class="year"><button class="chev" aria-label="同一节气上一年" data-year="-1">‹</button><div><b id="era"></b><span id="annual"></span></div><button class="chev" aria-label="同一节气下一年" data-year="1">›</button></div>
     <div class="heaven" id="heaven"></div></div>
-    <div class="wheelGroup">
+    <div class="wheelGroup" id="cycleWheels">
      <div><div class="groupTitle"><h2>五运</h2><small id="yunTag"></small></div><div class="wheel" id="yun"></div><p class="pair" id="yunPair"></p></div>
      <div><div class="groupTitle"><h2>六气</h2><small id="qiTag"></small></div><div class="wheel" id="qi"></div><p class="pair" id="qiPair"></p></div>
     </div>
@@ -34,6 +39,11 @@
     <small id="legend"></small>
   </section>
   <section class="rail right" id="right">
+    <section id="yiPanel" hidden>
+     <small id="yiTopic"></small><h2 id="yiQuestion"></h2><p id="yiLead"></p>
+     <div id="yiRead" aria-live="polite"></div>
+     <div id="yiQuiz"></div><p id="yiAnswer" role="status"></p>
+    </section>
     <div id="trad">
       <div class="groupTitle"><h2>五脏取象</h2><small id="role"></small></div>
       <div class="options" id="lens"><button data-focus="season">随四季</button><button data-focus="annual">随岁运</button><button data-focus="host">随主运</button><button data-focus="visitor">随客运</button></div>
@@ -171,6 +181,8 @@
   <h3>地点和时间</h3>
   <p>点「定位一次」才请求浏览器定位，系统定位服务可能联网。桌面版或权限受限时可改选城市或填写十进制度，南纬、西经取负值。点「查询天气」才向对应服务查询当下数据，网络服务会收到 IP。使用本站不传坐标。格点只提交约到 0.1° 的经纬度。关闭天人时序即清除本次地点和天气。</p>
   <p>温度、相对湿度、风速依次显示。香港天文台取本站同一时次温湿度，格点为模型估算。所有时间均按 UTC+8 显示，换城市不会改变历法和时辰。天气与传统六气并排阅读，不能互相换算。人体情境为独立选择的科普图示。<a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">格点数据说明</a> ｜ <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">使用条件</a></p>
+  <h3>医易同观</h3>
+  <p>潘毅《寻回中医失落的元神》Ⅰ 为易之篇、道之篇，Ⅱ 为象之篇。数字按两册 PDF 文件页序。卦画自下而上读，阳连阴断。卦位、传统藏象与三维人体分别表示结构、类比与空间参照。所示关系不用于诊断、处方或推测器官活动。</p>
   <h3>把方向和时间分开读</h3>
   <p>据潘毅《寻回中医失落的元神》第一册第 130–131、269–274 页，第二册第 53–55、151–152 页。屏幕上的圆转、出入和中轴是方位示意，保持正向，不随人体翻面改变左右。消长指针一天按 UTC+8 分钟，一年从冬至起按每节 15° 在两次交节间匀速推进。图式不表示昼长或阴阳测量值。</p>
   <h3>从传统类比到人体参照</h3>

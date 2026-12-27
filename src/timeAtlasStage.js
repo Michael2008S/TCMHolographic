@@ -182,6 +182,14 @@ export async function stage($,source,onSelect){
   if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
   const {mode,mentions}=state
+  if(state.yi){
+    state.yi.lights.forEach(([id,col,name],i)=>{
+      const center=centerOf(id)
+      if(id==='kidneys'||id==='lungs')center.x=-.068
+      label(i,center,i,i?.60:.34,'位置参照',name,col)
+    })
+    return
+  }
   if(mode===4){
    if(state.pin?.point)label(0,state.pin.point,0,.42,state.pin.source,state.pin.label+'记录',jade)
    return
@@ -306,6 +314,12 @@ export async function stage($,source,onSelect){
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
+     if(state.yi){
+       const light=state.yi.lights.find(([mesh])=>mesh===id)
+       p.visible=!!light
+       if(light){set(p,light[1],.94);p.renderOrder=4}
+       continue
+     }
      p.visible=state.mode===0||state.mode===3
      const active=state.lit?state.lit.includes(ids.indexOf(id)):id===ids[o]
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)

@@ -1,0 +1,64 @@
+import {lessons} from './timeAtlasYiFigures.js'
+
+const choices=(key,labels,current)=>labels.map((label,i)=>
+ `<button data-yi="${key}" data-n="${i}" aria-pressed="${current===i}">${label}</button>`).join('')
+
+// Time Atlas owns the date, the view and all playback of the clock.
+export function setupYi($,render){
+ const s={section:0,gua:0,layer:0,answers:[]}
+ const parts=['yiLessons','yiPlot','yiPanel']
+ const cache=new Map()
+ function fill(id,html){
+   if(cache.get(id)===html)return
+   $(id).innerHTML=html
+   cache.set(id,html)
+ }
+ function answer(){
+   const [q,options,correct,detail]=lessons[s.section].quiz
+   const n=s.answers[s.section]
+   fill('yiQuiz',`<small>试着判断</small><h3>${q}</h3><div class="yiRow">${choices('quiz',options,n)}</div>`)
+   $('yiAnswer').textContent=n==null?'':(correct===n?'答对了。':'再想一步。')+detail
+ }
+ function update(time,active){
+   $('screen').toggleAttribute('data-yi-active',active)
+   $('cycleWheels').hidden=active
+   for(const id of parts)$(id).hidden=!active
+   if(!active)return
+   const {figure,intro,version}=lessons[s.section]
+   const view=figure(s,time)
+   fill('yiLessons',choices('section',lessons.map(l=>l.name),s.section))
+   $('yiTopic').textContent=version+'　'+intro[0]
+   $('yiQuestion').textContent=intro[1]
+   $('yiLead').textContent=intro[2]
+   $('yiTitle').textContent=view.fighead
+   fill('yiDiagram',view.diagram)
+   fill('yiLegend',view.legend)
+   fill('yiControls',view.controls)
+   fill('yiRead',view.read)
+   answer()
+   $('legend').textContent=view.bodyhead+' · 仅作教学参照'
+   $('termPoem').textContent='医易同观 · '+lessons[s.section].name
+   $('summary').innerHTML=`<p>${view.under}</p>
+     <small>潘毅《寻回中医失落的元神》· PDF 页序</small>
+     <div id="yiSources">${view.refs}</div><small>传统取象与模型示意，不能据此诊断。</small>`
+   return {lights:view.lights||[],routes:[]}
+ }
+ function act(b,time){
+   const key=b.dataset.yi,n=Number(b.dataset.n)
+   const group=b.parentElement.closest('[id]')
+   if(key==='quiz'){
+     s.answers[s.section]=n
+     answer()
+   }else{
+     if(key==='section'){
+       $('right').scrollTop=0
+       $('left').scrollTop=0
+     }
+     if(!['gua','layer','section'].includes(key))return
+     s[key]=n
+     render()
+   }
+   group?.querySelector(`button[data-yi="${key}"][data-n="${n}"]`)?.focus({preventScroll:true})
+ }
+ return {update,act}
+}
