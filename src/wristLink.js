@@ -29,9 +29,14 @@ export function parseWrist(hash){
  }
  return wristHash(value)===hash?value:null
 }
-export function wristMode({receiver:r}={}){
+export function wristMode({receiver:r}={},pairedCard=false){
+ // Compare the 4.x boundaries only within 4.x. The first 5.x receiver
+ // supports both card formats. Keep unverified families on the fallback.
+ if(r?.major===5&&r.minor===6&&r.patch===0)return 'step'
  if(r?.major!==4)return 'first'
- return r.minor>=15?'step':r.minor>=13?'group':'first'
+ if(r.minor<15)return r.minor>=13?'group':'first'
+ if(pairedCard&&(r.minor<24||r.minor===24&&!(r.patch>=1)))return 'single'
+ return 'step'
 }
 export function wristTarget(place,mode,here=''){
  const hash=wristHash(place)

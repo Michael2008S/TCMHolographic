@@ -39,9 +39,9 @@ export function mountWristCard(host,lesson,i,companion,lens){
  const {lang,side,reverse}=lesson,place={side,reverse,step:i,companion}
  const w=(a,b)=>word(a,b,lang)
  const href=location.href,version=document.querySelector('meta[name="guanluo-version"]')?.content
- const destination=publicDestination(href,version),r=destination.receiver
+ const destination=publicDestination(href,version)
  const pair=companion!=null
- const suggested=pair&&wristMode(destination)==='step'&&r.minor<=24&&!(r.minor===24&&r.patch>=1)?'single':wristMode(destination)
+ const suggested=wristMode(destination,pair)
  const add=(tag,text,id,click)=>{
    const el=document.createElement(tag)
    el.textContent=text
