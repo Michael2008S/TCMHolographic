@@ -63,6 +63,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('trait',1);await has('studyHeading',/撤回/);await fits()
  await act('related',1);await has('studyHeading',/加入条件/);await act('back',0)
  await has('studyHeading',/撤回/)
+ await ui.locator('[data-mode="0"]').click()
+ await el('date').fill('2026-04-26');await el('date').dispatchEvent('change')
+ await ui.locator('[data-vs="term"]').click()
+ await ui.locator('[data-mode="7"]').click()
+ await open(27);await act('useTime',0);await has('studyHeading',/春 · 法时 起/)
+ await act('useTime',1);await has('studyHeading',/夏 · 法时 愈/)
+ await act('season',2);await act('source',1);await has('studyHeading',/缺项 . 休王 囚/);await fits()
+ await act('related',0);await act('caseNo',1);await has('studyHeading',/肝火上炎 · 长夏/)
+ await act('back',0);await has('studyHeading',/缺项/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

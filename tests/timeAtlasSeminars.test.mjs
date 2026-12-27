@@ -100,3 +100,30 @@ test('V5.26　T54 九线索按步回查，古今表、互藏和五输相互独�
  for(let order=0;order<3;order++)for(let limit=0;limit<3;limit++)check(26,{tab:3,order,limit})
  assert.deepEqual(goDeeper(20,{organ:3,inner:1})[1].selection,{tab:1,basis:2})
 })
+
+test('V5.27　表 10 与续表对齐，转引缺项不跨行补齐，另四脏不套用三例',()=>{
+ const m=moduleFor(27)
+ const clocks=['2026-04-20','2026-12-18'].map(d=>read(at(d)))
+ const s={...m.initial}
+ for(const [i,expected] of [0,4].entries()){
+   m.change(s,'useTime',i,{clocks})
+   assert.equal(s.season,expected)
+ }
+ const classic=['起','愈','缺项','甚','持'],states=['旺','休','囚','死','相']
+ for(let season=0;season<5;season++){
+   for(const source of [0,1]){
+     const x=check(27,{season,source})
+     assert(x.title.includes(classic[season]+' / 休王 '+states[season]))
+     assert.equal(x.teachers[0].index,source)
+     assert.equal(x.links[0].selection.season,season)
+     assert(x.refs.includes(source?'376–378':'377'))
+   }
+   for(let caseNo=0;caseNo<3;caseNo++){
+     const trial=check(27,{tab:1,season,caseNo})
+     assert.equal(trial.teachers[0].index,caseNo+1)
+     if(season===2)assert.match(trial.plot,/未单列/)
+   }
+   for(let other=0;other<4;other++)assert.doesNotMatch(check(27,{tab:2,season,other}).plot,/上炎|郁结|寒凝/)
+ }
+ check(27,{tab:3})
+})

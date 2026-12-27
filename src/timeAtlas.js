@@ -146,7 +146,7 @@ function body(s){
  const lit=motionView.update(s,mode===3)
  guideView.update(s,o,mode,type==='记录对照'?duo[1]:s)
  const yi=yiView.update(s,mode===6)
- const overlay=studyView.update(mode===7,s)||yi
+ const overlay=studyView.update(mode===7,s,duo)||yi
  const guided=mode===5
  draw?.({mode:guided?0:mode,overlay,channels:overlay?overlay.routes:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
 }

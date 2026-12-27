@@ -84,8 +84,8 @@ export function setupStudy($,render,studySource){
    $('studyTrail').hidden=!prev
    if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>')
  }
- function update(on,clock){
-  active=on;kit.clock=clock
+ function update(on,clock,clocks){
+  active=on;kit.clock=clock;kit.clocks=clocks
   screen.toggleAttribute('data-study-active',active)
   for(const id of sections)$(id).hidden=!active
   if(!active){screen.removeAttribute('data-study-board');return}
