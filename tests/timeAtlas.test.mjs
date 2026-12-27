@@ -82,3 +82,8 @@ for(const [o,pair] of ['LR,GB','HT,SI','SP,ST','LU,LI','KI,BL'].entries()){
  assert.equal(organLink(links[1].to).links[0].to,o)
  assert.equal(organLink(links[3].to).links[2].to,o)
 }
+import {cycle} from '../src/timeAtlasMotion.js'
+assert.equal(cycle(read(at('2026-06-01','00:00')),false),0)
+assert.equal(cycle(read(at('2026-06-01','12:00')),false),.5)
+for(const [i,f] of [[21,0],[3,.25],[9,.5],[15,.75]])assert.equal(cycle(read(start(2026,i)),true),f)
+for(const i of [21,22,23,0])assert(cycle(read(start(2026,i)+day),true)<.15)

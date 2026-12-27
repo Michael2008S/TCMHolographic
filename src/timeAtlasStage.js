@@ -179,7 +179,7 @@ export async function stage($,source,onSelect){
  }
  function annotations(){
   tags.replaceChildren();leaders.replaceChildren()
-  if(!state)return
+  if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
   const center=centerOf(ids[o])
   if(o===3||o===4)center.x=-.068
@@ -270,8 +270,8 @@ export async function stage($,source,onSelect){
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
-     const active=id===ids[o]
-     set(p,active?tint:'#71cabf',active?.94:.43)
+     const active=state.lit?state.lit.includes(ids.indexOf(id)):id===ids[o]
+     set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
    }
    showPartner(state);showRoutes(channels);fit()

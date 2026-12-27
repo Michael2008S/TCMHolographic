@@ -110,3 +110,17 @@ dialog::backdrop{background:#001113b5;backdrop-filter:blur(5px)}.notehead{positi
 .relatives{display:flex;justify-content:space-between;margin-top:5px}
 .relatives button{font-size:12px;color:var(--sea);padding:4px}
 @media(min-width:1001px){#right{max-height:max(575px,calc(100svh - 262px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#467170 transparent}}
+#arrows{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 4px #000)}
+#arrows text{font:600 14px var(--serif);fill:#eff7e7;stroke:#092222;stroke-width:3px;paint-order:stroke}
+.panel h3{font:600 19px/1.4 var(--serif);color:var(--sea);margin:12px auto 6px}
+.panel p,#summary{font-size:13px;color:#bdcfcc;line-height:1.7}
+.panel button,.transport button{font-size:13px;color:var(--sea);padding:6px 7px}
+.panel label{font-size:13px;color:var(--soft)}
+.panel select,.panel input:not([type=range]),.panel textarea{width:100%;min-width:0;background:#051a1d;border:1px solid #345b5a;border-radius:6px;padding:7px;color:var(--light);font:inherit}
+.transport{display:flex;align-items:center;gap:4px;margin:12px auto}
+.transport input{min-width:0;flex:1;accent-color:var(--sea)}
+#motions{display:grid;grid-template-columns:repeat(3,1fr)}
+#changes{display:block;width:100%;height:145px;margin-top:12px}
+#axes,#growth{display:block;text-align:center}
+#screen nav button{padding:7px clamp(5px,1vw,18px)}
+@media(max-width:900px){header{flex-wrap:wrap;gap:7px;padding:10px}nav{order:3;width:100%}nav button{flex:1}}

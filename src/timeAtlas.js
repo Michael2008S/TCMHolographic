@@ -1,4 +1,5 @@
 import {organLink} from './timeAtlasOrgans.js'
+import {setupMotion} from './timeAtlasMotion.js'
 import {stage} from './timeAtlasStage.js'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -33,7 +34,7 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
- const shell=$('screen')
+ const shell=$('screen'),motionView=setupMotion($)
  const now=()=>clamp(Math.floor(Date.now()/60000)*60000)
  let a=read(now()),mode=0,layer='hour',focus='season',type='当前时刻快照',draw
  let feature='sense'
@@ -111,7 +112,8 @@ function body(s){
   html('summary','<p><b>'+s.term.name+'取景</b>　'+images[s.i]+which+'</p>'+ref('organ','看'+organs[o]+'形')+ref('term',s.term.name+'漫游')+ref('hour',s.hour.label+'经线'))
   txt('legend',feature==='pair'?'金紫 · 表里两经　亮色 · 脏腑位置参照':layer==='hour'?'金线 · 时辰配属　亮色 · 所选脏象':'金、紫线 · 两条同名经　亮色 · 所选脏象')
  }
- draw?.({mode,channels,o,tint:color,choice,feature,link})
+ const lit=motionView.update(s,mode===3)
+ draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -196,6 +198,7 @@ root.addEventListener('click',e=>{
   mode=+d.mode
   if(mode)$('center').click()
  }
+ if(mode===3)motionView.act(b)
  if(d.pick!=null)focus=+d.pick
  if(d.focus)focus=d.focus
  if(d.part){feature=d.part;$('center').click()}
@@ -219,7 +222,7 @@ $('dismiss').onclick=()=>$('notes').close()
 root.addEventListener('keydown',e=>e.stopPropagation())
 shell.addEventListener('close',()=>{
  stop()
- draw?.stop()
+ motionView.close();draw?.stop()
 })
 async function open(){
  if(shell.open)return
