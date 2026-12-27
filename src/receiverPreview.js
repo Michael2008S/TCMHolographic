@@ -1,4 +1,4 @@
-import {atlasFamilies,familyVersion,localMinor} from './releaseFamilies.js'
+import {atlasFamilies,familyVersion,receiverRelease} from './releaseFamilies.js'
 import {parseScene} from './shareLink.js'
 import {readingPath} from './relationPath.js'
 import {channelLessons} from './channelLessons.js'
@@ -9,19 +9,19 @@ export function receiverFeatures(target,version,full=false){
  const scene=parseScene(target?.original)
  if(scene?.kind!=='net'||!scene.end)return
  const result=(level,text,play=false,card=false,compose=false)=>({level,text,play,card,compose})
- const parsed=/^4\.(\d+)\.(\d+)(?:-preview\.\d+)?$/.exec(version)
- if(!parsed||+parsed[1]>localMinor)return result('unknown','版本未知。无法确认整段讲解、制卡或侧别。请先核对接收版本。')
- const minor=+parsed[1],patch=+parsed[2]
+ const release=receiverRelease(version)
+ if(!release)return result('unknown','版本未知。无法确认整段讲解、制卡或侧别。请先核对接收版本。')
+ const {major,minor,patch}=release
  if(target.reduced&&!full){
    const item=parseScene(new URL(target.url).hash)
    return result('location',(item.kind==='route'?'只能定位到':'仅打开单端图谱 · ')+item.label+'。不包含两端的关系课程。')
  }
- if(target.endpoints&&(minor<2||minor===2&&!patch))
+ if(target.endpoints&&major===4&&(minor<2||minor===2&&!patch))
    return result('crossing','此版本会混用侧别。请分别发送起点和终点，完整跨侧网络需 4.2.1 或更新版。')
  const path=readingPath(scene.root,scene.end)
  if(!path)return result('graph','可看关系图并逐条查阅。没有这条整段课程。')
  const minimum=path.kind==='bridge'?11:path.kind==='spaced'?6:path.kind==='neighbors'?4:2
- if(minor<minimum){
+ if(major===4&&minor<minimum){
    // The old graph offered a channel lesson for some selected edges,
    // including when that edge was just one stop in a longer graph.
    if(minor<2&&['paired','channel'].includes(path.kind))
@@ -30,7 +30,7 @@ export function receiverFeatures(target,version,full=false){
    if(related)return result('partial','可看关系图。旧版播放按钮只讲“'+related.title+'”，不含整段。完整讲解和制卡需 4.'+minimum+' 或更新版。',true)
    return result('graph','可看关系图，不能播放这条完整课程或制卡。需要 4.'+minimum+' 或更新版。')
  }
- const edit=minor>=7
+ const edit=major>4||minor>=7
  return result('course','可看关系图、播放整段并制作动态关系卡。'+(edit?'可用整段创作。':''),true,true,edit)
 }
 

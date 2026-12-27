@@ -22,9 +22,12 @@ export function delivery(pack,site=publicDestination()){
  return {hash,start,full:same,url:same?publicAtlas+hash:supports?fallback.url:null,minimum:fallback?.minimum}
 }
 
-import {atlasFamilies,localMinor} from './releaseFamilies.js'
+import {atlasFamilies,familyVersion,receiverRelease} from './releaseFamilies.js'
 import {citationFor} from './lessonSources.js'
-export const receiverVersions=atlasFamilies.filter(v=>+v.split('.')[1]>=28&&+v.split('.')[1]<=localMinor)
+export const receiverVersions=atlasFamilies.filter(v=>{
+ const {major,minor}=receiverRelease(familyVersion(v))
+ return major>4||major===4&&minor>=28
+})
 
 import {catalogRequirement} from './packCatalog.js'
 
@@ -42,8 +45,7 @@ export function receiverPreview(draft,shown,version,lang='zh-CN'){
  const w=(a,b)=>word(a,b,lang)
  const raw=validatePack(draft),published=validatePack(shown)
  const target=receiverVersions.includes(version)?version:null
- const [,minor,patch=0]=target?target.split('.').map(Number):[]
- const site=target?{receiver:{major:4,minor,patch}}:{receiver:null}
+ const site={receiver:target?receiverRelease(familyVersion(target)):null}
  const link=delivery(raw,site)
  const decoded=shortInput(link.hash,lang)?.sequence.scenes
  if(!decoded)throw Error(w('编号无法完整还原','Code could not be restored'))
