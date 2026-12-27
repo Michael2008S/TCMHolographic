@@ -57,6 +57,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(25);await act('tab',0);await act('layer',0)
  await fits()
  await shot('books-25-'+Number(phone))
+ await open(26);await act('clue',5);await act('stage',2);await has('studyText',/少阴/);await fits()
+ await act('tab',1);await act('basis',2);await has('studyHeading',/金中之火/)
+ await act('teacher',0);await p.locator('#readingDesk .readingEdge').getByText(/金中可见/).waitFor();await closeBook()
+ await act('tab',2);await act('trait',1);await has('studyHeading',/撤回/);await fits()
+ await act('related',1);await has('studyHeading',/加入条件/);await act('back',0)
+ await has('studyHeading',/撤回/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

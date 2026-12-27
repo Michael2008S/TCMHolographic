@@ -80,3 +80,23 @@ test('V5.25 全部五输穴左右侧带入，腑经不直连同名五脏，心�
  assert.match(check(25,{tab:2,volume:0}).title,/桂枝汤/)
  assert.match(check(25,{tab:2,volume:1}).title,/水液/)
 })
+
+test('V5.26　T54 九线索按步回查，古今表、互藏和五输相互独立',()=>{
+ const bids=['B43.4','B45.6','B45.9','B46.3','B46.6','B47.9','B48.3','B49.5','B49.7']
+ const limits=new Set()
+ for(const [clue,bid] of bids.entries())for(let stage=0;stage<5;stage++){
+   const x=check(26,{clue,stage})
+   assert(x.refs.includes(bid))
+   if(stage===4)limits.add(x.bodyText)
+ }
+ assert.equal(limits.size,9)
+ for(let basis=0;basis<3;basis++){
+   const x=check(26,{tab:1,basis})
+   assert(x.title.includes(['古文配火','今文配金','金中之火'][basis]))
+   assert.equal(x.teachers[0].index,[1,0,2][basis])
+   assert.match(view(25,x.links.at(-1).selection).title,/LU10/)
+ }
+ for(let trait=0;trait<3;trait++)assert.equal(check(26,{tab:2,trait}).title.includes('撤回'),trait===1)
+ for(let order=0;order<3;order++)for(let limit=0;limit<3;limit++)check(26,{tab:3,order,limit})
+ assert.deepEqual(goDeeper(20,{organ:3,inner:1})[1].selection,{tab:1,basis:2})
+})
