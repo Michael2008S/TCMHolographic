@@ -62,3 +62,16 @@
 #yiDiagram .yiWheel .twelve svg{height:50%}
 #yiControls [data-yi=step]{min-width:40%;white-space:nowrap}
 @media(max-width:365px){#yiDiagram .yiWheel .twelve b{font-size:11px}}
+
+#yiFamily{display:grid;grid-template-columns:35% 30% 35%;grid-template-rows:28px repeat(3,81px);align-items:center;text-align:center}
+#yiFamily>span{font-size:13px;color:var(--sea)}
+#yiFamily>svg{height:100%;grid-area:2/2/5/3}
+#yiFamily button{height:72px;line-height:1.25;padding:6px 0}
+#yiFamily small{font-size:13px;display:block}
+#yiFamily b{display:flex;gap:5px;justify-content:center;align-items:center;font-size:16px;margin-bottom:5px}
+#yiDiagram #yiFamily b svg{width:26px;height:20px}
+.yiChannels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yiChannels>div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;color:var(--soft)}
+.yiChannels span{display:block;margin-top:2px}
+.yiChannels .lit,.yiChannels b{font-weight:500;color:var(--gold)}
+.yiChannels>div+div :is(.lit,b){color:#efadfc}

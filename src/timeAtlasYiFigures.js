@@ -1,6 +1,6 @@
 import {hours} from './timeAtlasCycles.js'
 import * as book from './timeAtlasYiModel.js'
-const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context,count,months,cycle,stamp,opposite,equalCount,mod,branches,indexAt,hourAt}=book
+const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context,count,months,cycle,stamp,opposite,equalCount,mod,branches,indexAt,hourAt,kin,twin,rankMate,checkedPairings}=book
 export const lessons=[
  {version:'V5.7', name:'心肾相交', figure:water,
   intro:['01　/　辨位与应','心在上，为什么既济卦把火放在下？','先看人体，再互换上下卦。把形体的位置、卦画的排列和作者谈的升降分开来读。'],
@@ -11,6 +11,9 @@ export const lessons=[
  {version:'V5.9', name:'十二消息', figure:timeWheel,
   intro:['03　/　由序看变','泰与否各有三阳，哪一个正在增长？','从下往上读六画，再看前一格。把同一组卦借给一年和一天，分清取象与时辰配经。'],
   quiz:['一条阳爻在最下与在最上，分别是哪一卦？',['都是复','剥、复','复、剥'],2,'从坤到复，最下先出现阳爻。从观到剥，最上还留一条阳爻。位置与前后序列缺一不可。']},
+ {version:'V5.10', name:'六子六经', figure:family,
+  intro:['04　/　由类看关系','六子排成三对，就能推出经脉表里吗？','先选一类经，再轮换两种配对规则。实线连起当前比较的两项，人体同步显示所选经线。'],
+  quiz:['手太阴肺经与哪条经构成观络收录的表里对？',['手太阳小肠经','手阳明大肠经','足太阴脾经'],1,'巽与震可以按长女、长男并看。手太阴与手阳明的表里要另查经脉资料。']},
 ]
 
 const classic={ji:['《既济》','周易/既濟'],wei:['《未济》','周易/未濟'],say:['《说卦》','周易/說卦'],su:['《阴阳应象大论》','重廣補注黃帝內經素問_(四部叢刊本)/卷第二']}
@@ -154,5 +157,32 @@ function timeWheel(s,time){
   under:isHour?'金色为所选时辰的双侧经线，点表示示意标记。':'没有从月份直接指向某条经线的连线。',
   refs:source([1,166],[1,331],[1,332,'图86'],[1,333],[1,334]),
   routes:isHour?[hour.id]:[]
+ }
+}
+
+function family(s){
+ const idx=s.family,rank=s.rule===0,j=rank?rankMate(idx):twin[idx],k=kin[idx],peer=kin[j],ids=checkedPairings(idx,s.limb,rank),names=ids.map(id=>byId(id).name),dual=rankMate(idx)===twin[idx]
+ const buttons=kin.map(([title,g,role],i)=>b('family',i,`<b>${mini(bits[g])}${title}</b><small>${g} · ${role}</small>`,idx===i,`style="grid-area:${i%3+2}/${i<3?1:3}" class="${j===i?'yiPeer':''}"`)).join('')
+ let wires=''
+ for(let row of [0,1,2].sort((a,b)=>+(a===idx%3)-+(b===idx%3))){
+   const to=rank?row:twin[row]-3,sel=idx===row||j===row,y=40.5+81*row,z=40.5+81*to
+   const d=`M0 ${y} C46 ${y} 54 ${z} 100 ${z}`
+   wires+=path(d,'#102e2e',7)+path(d,sel?gold:'#7da099',sel?2.8:1.6,sel?'':'stroke-dasharray="4 5"')
+ }
+ const diagram=`<div id="yiFamily"><span>三阴</span><span class="op">${rank?'同排行':'表里'}</span><span>三阳</span><svg aria-hidden="true" viewBox="0 0 100 243" preserveAspectRatio="none">${wires}</svg>${buttons}</div>`
+ const idea=rank?`作者把${k[0]}比作${k[1]}（${k[2]}），把${peer[0]}比作${peer[1]}（${peer[2]}）。此处按长、中、少并排，比较的是次序。`:`按观络的表里资料，${names[0]}与${names[1]}相配。另按排行，${k[1]}与${kin[rankMate(idx)][1]}同为${['长','中','少'][idx%3]}。`
+ const last=dual?'这一组恰好重合。再选太阴或少阴试试，就会发现两种配对规则并不等价。':rank?`按经脉表里，${k[0]}应与${kin[twin[idx]][0]}配。切到「按经脉表里」，看配对与紫线怎样变化。`:'所选的金色经线不变，换的是与它对读的另一条。卦中子女的排行不能替代表里资料。'
+ return {
+  bodyhead:s.limb?'足经对照':'手经对照',
+  fighead:rank?'六子卦 · 排行类比':'六经 · 表里资料',
+  diagram,
+  legend:`<span style="color:${gold}">金 · ${names[0]}</span>　<span style="color:#efadfc">紫 · ${names[1]}</span>`,
+  controls:select('两侧按什么配对？','rule',['按六子排行','按经脉表里'],s.rule)+select('三维图上看哪一组？','limb',['看手经','看足经'],s.limb),
+  read:note(k[0]+'与'+peer[0]+'，'+(rank?'同排行':'互为表里'),idea,last)+
+    '<div class="yiChannels">'+[k,peer].map(([title,g,,hand,foot])=>
+      '<div><b>'+title+' · '+g+'</b>'+[hand,foot].map((id,pos)=>'<span class="'+(s.limb===pos?'lit':'')+'">'+byId(id).name+'</span>').join('')+'</div>').join('')+'</div>',
+  under:rank?'实线仅比较排行，原书用“意近”“相似”说明类比。':'实线按表里关系连接。经线均为模型示意。',
+  refs:source([1,78],[1,82],[2,292],'say'),
+  routes:ids
  }
 }

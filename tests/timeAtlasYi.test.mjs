@@ -63,3 +63,26 @@ test('V5.9 逐时同支查经，正反向一致，十二步换爻与月序相互
    assert.equal(yi.cycleAt(read(at('2026-09-25',clock))),g)
  }
 })
+
+import {organs as pairs} from '../src/relations.js'
+
+test('V5.10 六子排行独立于观络表里，十二经均能由手、足进入',()=>{
+ const ids=new Set()
+ assert.deepEqual(yi.twin,[4,3,5,1,0,2])
+ for(let family=0;family<6;family++)for(const limb of [0,1])for(const rule of [0,1]){
+   const v=lessons[3].figure({family,limb,rule})
+   const [a,b]=v.routes
+   ids.add(a)
+   assert.equal(a,yi.kin[family][limb+3])
+   assert.equal(yi.twin[yi.twin[family]],family)
+   if(rule)assert(pairs.some(r=>[r[3],r[4]].includes(a)&&[r[3],r[4]].includes(b)&&a!==b))
+   else assert.equal(b,yi.kin[(family+3)%6][limb+3])
+   for(const id of [a,b]){
+     const name=hours.find(h=>h.id===id).name
+     assert.equal(name[0],limb?'足':'手')
+     assert(v.legend.includes(name))
+     assert(v.read.includes(name))
+   }
+ }
+ assert.deepEqual(ids,new Set(hours.map(h=>h.id)))
+})

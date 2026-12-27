@@ -7,7 +7,8 @@ const choices=(key,labels,current)=>labels.map((label,i)=>
 
 // Time Atlas owns the date, the view and all playback of the clock.
 export function setupYi($,render,jump){
- const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,answers:[]}
+ const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
+   family:0,limb:0,rule:0,answers:[]}
  const parts=['yiLessons','yiPlot','yiPanel']
  const cache=new Map()
  function fill(id,html){
@@ -61,7 +62,7 @@ export function setupYi($,render,jump){
      if(key==='step'&&s.scale===0){
        jump(setHour(time,hourAt(n)),'消息卦选时')
      }else{
-       if(!['gua','layer','lens','dir','hold','section','scale','step'].includes(key))return
+       if(!['gua','layer','lens','dir','hold','section','scale','step','family','limb','rule'].includes(key))return
        s[key]=n
        render()
      }

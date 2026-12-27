@@ -1,3 +1,6 @@
+import {branches,hours,mod} from './timeAtlasCycles.js'
+import {organs as relations} from './relations.js'
+
 // 爻一律从初爻（最下）写到上爻。1 连，0 断。页面只在绘制时倒序。
 export const bits={乾:'111',兑:'110',离:'101',震:'100',巽:'011',坎:'010',艮:'001',坤:'000'}
 export const natural={乾:'天',兑:'泽',离:'火',震:'雷',巽:'风',坎:'水',艮:'山',坤:'地'}
@@ -8,7 +11,6 @@ export const echoes=s=>[0,1,2].map(i=>s[i]!==s[i+3])
 export const trigram=s=>Object.keys(bits).find(k=>bits[k]===s)
 export const titles=['水火既济','火水未济','地天泰','天地否']
 export const forms=[hex('离','坎'),hex('坎','离'),hex('乾','坤'),hex('坤','乾')]
-import {branches,hours,mod} from './timeAtlasCycles.js'
 export {branches,mod}
 
 export const physical={乾:'首',兑:'口',离:'目',震:'足',巽:'股',坎:'耳',艮:'手',坤:'腹'}
@@ -38,3 +40,19 @@ export const equalCount=i=>cycle.findIndex((_,j)=>i!==j&&count(stamp(i))===count
 export const indexAt=time=>branches.indexOf(time.hour.label[0])
 export const hourAt=index=>hours.findIndex(h=>h.label===branches[index]+'时')
 export const cycleAt=time=>cycle[indexAt(time)]
+
+export const kin=[
+ ['太阴','巽','长女','LU','SP'],['少阴','离','中女','HT','KI'],['厥阴','兑','少女','PC','LR'],
+ ['太阳','震','长男','SI','BL'],['阳明','坎','中男','LI','ST'],['少阳','艮','少男','TE','GB']
+]
+// 六子排行来自书中的类比。表里搭档始终查观络关系表。
+export const rankMate=i=>(i+3)%6
+export function partner(id){
+ const row=relations.find(r=>r[3]===id||r[4]===id)
+ return row[3]===id?row[4]:row[3]
+}
+export const twin=kin.map(k=>kin.findIndex(peer=>peer[3]===partner(k[3])))
+export function checkedPairings(index,limb,byRank){
+ const id=kin[index][3+limb]
+ return [id,byRank?kin[rankMate(index)][3+limb]:partner(id)]
+}
