@@ -8,6 +8,7 @@ import {chromium} from './chrome.mjs'
 import {preview} from './preview.mjs'
 import {serve} from '../tools/pwa-server.mjs'
 import {legacyGuide,guideReader,importGuide} from '../src/guideDelivery.js'
+import {sources} from '../src/graphData.js'
 
 const fixtureFile=name=>fileURLToPath(new URL('./fixtures/guide-v1/'+name,import.meta.url))
 const browserOptions={channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']}
@@ -193,7 +194,7 @@ try{
        const text=await card.innerText()
        assert.ok(text.includes(r.title),'no-webgl: shot '+(i+1)+' missing title')
        if(r.quote){
-         const quoteEl=card.locator('blockquote[lang="zh-Hant"]')
+         const quoteEl=card.locator(':scope > blockquote[lang="zh-Hant"]')
          assert.ok(await quoteEl.isVisible(),'no-webgl: shot '+(i+1)+' quote not visible')
          assert.ok((await quoteEl.innerText()).includes(r.quote),'no-webgl: shot '+(i+1)+' quote mismatch')
        }
@@ -268,6 +269,14 @@ try{
      const refSummaries=await p.locator('article[id^="step-"] details > summary').allTextContents()
      assert.equal(refSummaries.length,4,'reader: expected 4 reference <details> blocks')
      for(const s of refSummaries)assert.equal(s,'References')
+     await p.click('#step-4 details > summary')
+     assert.deepEqual(await p.locator('#step-4 [data-relation] a').evaluateAll(xs=>xs.map(a=>a.href)),
+       [sources.GX.url,sources.CLASSIC.url,sources.CLASSIC.url])
+     const fork=p.locator('#step-4 [data-relation]')
+     assert.deepEqual(await fork.locator('blockquote').allTextContents(),['循魚際，出大指之端','從腕後直出次指內廉','從腕後直出次指內廉'])
+     for(const text of await fork.allInnerTexts())assert.match(text,/Pending specialist review/)
+     assert.match(await p.innerText('#step-4'),/punctuation and inline notes/)
+     assert.deepEqual(await p.locator('article:not([id]) summary strong').allTextContents(),['Solid gold line','Dashed teal line'])
      const reviewLinks=p.locator('a[href="#step-'+spec.quiz.reviewShot+'"]')
      assert.ok(await reviewLinks.count()>=1,'reader: expected quiz link to #step-'+spec.quiz.reviewShot)
      await p.locator('article:not([id]) details > summary').first().tap()

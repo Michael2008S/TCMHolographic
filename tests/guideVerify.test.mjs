@@ -6,6 +6,8 @@ import {inspectGuide,verifyGuide} from '../src/guideVerify.js'
 import {prepareDelivery,importGuide,guideReader} from '../src/guideDelivery.js'
 import {reviseGuide} from '../src/guidePlayback.js'
 import {scriptMaterials} from '../src/guideScript.js'
+import {sources} from '../src/graphData.js'
+import {queryKnowledge} from '../src/guideTools.js'
 
 const frameHash='#scene/1/study/cage/L/31/0~hold.inhale'
 const legacyV1='#guide/2/1/wrist/en/visitor/contrast/s1-210210210011/0/route%3ALU%3AL,5,-,-,-/point%3ALU10%3AL,6,-,-,w0/point%3ALU11%3AL,5,-,-,w0/fork%3ALU.hands%3AL,14,-,-,w1'
@@ -21,6 +23,43 @@ const expectReject=(draft,code)=>{
   })
   assert.throws(()=>prepareDelivery(draft))
 }
+
+test('腕后旧码逐项核对主线和支脉、摘句与来源，不可通过草稿修改可信目录',async()=>{
+ const old=importGuide(legacyV1)
+ const expected=[
+   ['graph/R03','GX','w0','循魚際，出大指之端'],
+   ['graph/R04','CLASSIC','w1','從腕後直出次指內廉'],
+   ['graph/R05','CLASSIC','w1','從腕後直出次指內廉']
+ ]
+ for(const d of [old,...await Promise.all(['zh-CN','zh-Hant','en'].map(lang=>runGuide(parseTask('60秒右腕后两线',{lang}))))]){
+   const refs=d.rows.at(-1).proof.filter(p=>p.type==='图谱关系')
+   assert.deepEqual(refs.map(p=>[p.key,p.source,p.citation,p.quote]),expected)
+   for(const p of refs){
+     assert.equal(p.url,sources[p.source].url)
+     assert.equal(p.review,'pending')
+     assert.equal(p.revision,d.sources.find(s=>s.id===p.citation).revision)
+     assert.deepEqual(p.label.match(/R0[345]/g),[p.key.slice(6)])
+   }
+   assert.deepEqual(d.rows[0].proof.filter(p=>p.type==='图谱关系').map(p=>p.key),['graph/R03'])
+   assert.ok(inspectGuide(d).ok)
+ }
+ assert.equal(prepareDelivery(old).code,legacyV1)
+ for(const [field,value] of Object.entries({url:sources.GX.url,source:'GX',citation:'w0',quote:'循魚際，出大指之端',review:'approved',revision:'other',key:'graph/R03'})){
+   const draft=importGuide(legacyV1)
+   draft.rows.at(-1).proof.find(p=>p.key==='graph/R04')[field]=value
+   expectReject(draft,'TAMPERED_PROOF')
+ }
+ for(const change of [{source:'GX'},{url:sources.GX.url},{review:'approved'}]){
+   const d=await runGuide(parseTask('用30秒讲解右腕后两线'))
+   Object.assign(d.relations.find(e=>e.id==='R04'),change)
+   expectReject(d,'TAMPERED_RELATION')
+   const canonical=queryKnowledge().find(e=>e.id==='R04')
+   assert.equal(canonical.source,'CLASSIC')
+   assert.equal(canonical.review,'pending')
+   assert.equal(canonical.url,undefined)
+   assert.equal(prepareDelivery(importGuide(legacyV1)).code,legacyV1)
+ }
+})
 
 test('C3a: baseline.json 八类篡改在 verifyGuide 与 prepareDelivery 中全部被拦截',async()=>{
   const base=await runGuide(parseTask('用60秒讲解右腕后两线'))

@@ -1,5 +1,6 @@
 import {importGuide,deliveryPreview} from './guideDelivery.js'
 import {quizCaptions,showQuizChoice} from './guideQuiz.js'
+import {localizeOrigin,localizeCitationLabel,localizeProofLabel,relationView,appendRelation} from './guideEvidence.js'
 import {publicAtlas} from './shareLink.js'
 import {mobileScene} from './mobileScene.js'
 import {mobileSpeech} from './mobileSpeech.js'
@@ -30,6 +31,7 @@ function start(draft){
  function append(tag,text,url){
   const node=document.createElement(tag)
   node.textContent=text
+  if(tag==='blockquote')node.lang='zh-Hant'
   if(typeof url==='string'&&url.startsWith('https://')){node.href=url;node.target='_blank';node.rel='noopener noreferrer'}
   $('#sources div').append(node)
  }
@@ -65,11 +67,15 @@ function start(draft){
   $('#sources div').replaceChildren()
   if(source){
     append('blockquote',source.quote)
-    append('a',[source.ref,source.revision].filter(Boolean).join(' · '),source.url)
+    append('a',localizeCitationLabel(source,lang),source.url)
     if(source.plain)append('p',source.plain)
   }
-  for(const proof of row.proof||[])append(proof.url?'a':'p',proof.label,proof.url)
-  append('small',[row.origin,row.warning,row.basis].filter(Boolean).join(' · '))
+  for(const proof of row.proof||[]){
+    const rel=relationView(proof,lang)
+    if(rel)appendRelation($('#sources div'),rel)
+    else append(proof.url?'a':'p',localizeProofLabel(proof,lang),proof.url)
+  }
+  append('small',[localizeOrigin(row,lang),row.warning,row.basis].filter(Boolean).join(' · '))
   $('#prev').disabled=index===0
   $('#next').disabled=index===rows.length-1
   if(topic==='digits'){$('figure').hidden=true;$('#sources').open=true}

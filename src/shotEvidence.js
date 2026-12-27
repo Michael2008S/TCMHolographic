@@ -11,6 +11,7 @@ import {detailFor} from './detailShots.js'
 import {relationFor} from './relationShots.js'
 import {channels} from './routes.js'
 import {nodes,sources} from './graph.js'
+import {wristProofs,localizeProofLabel,proofTypeLabel} from './guideEvidence.js'
 import {readings,readingLink,edition} from './readings.js'
 import {cues,displayShot} from './storyboard.js'
 import {catalog} from './structures.js'
@@ -109,7 +110,7 @@ export function shotEvidence({kind,id,side,family}){
      const text=readings.find(rec=>rec.id===code&&rec.kind===(kind==='fork'?'fork':'surface'))
      if(text)refs.push({type:'古籍对读',key:'reading/'+text.key,short:'《灵枢·经脉》'+(kind==='fork'?'腕后段':text.heading)+' · 第 '+text.start+' 字',label:'《灵枢·经脉》 · '+edition.book+' · '+edition.chapter+' · '+text.heading+' 第 '+text.start+' 字起「'+text.line+'」。仅为摘句，待校勘。',url:readingLink(text)})
      if(kind==='fork'){
-       refs.push({type:'图谱关系',key:'graph/R03',label:'R03 主线至拇指 · R04 腕后分出 · R05 支脉至食指。光点与虚线表示讲解顺序。',url:sources.GX.url})
+       refs.push(...wristProofs())
        refs.push(...modelReferences(['hands']))
      }
      if(kind==='route'&&r.organ){
@@ -145,9 +146,10 @@ export function appendShotProof(parent,step){
  parent.append(details)
 }
 export const shotSeconds=s=>s.seconds??(s.kind==='route'?10:5)
-export function appendReference(parent,{type,label,url},lang=activeLanguage()){
+export function appendReference(parent,ref,lang=activeLanguage()){
+ const {type,label,url}=ref
  const line=document.createElement('p')
- line.textContent=type+' · '+label
+ line.textContent=type==='图谱关系'?proofTypeLabel(type,lang)+' · '+localizeProofLabel(ref,lang):type+' · '+label
  if(url&&/^https:\/\//.test(url)){
    const link=document.createElement('a')
    link.href=url;link.target='_blank';link.rel='noreferrer noopener'

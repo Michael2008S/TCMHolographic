@@ -10,7 +10,6 @@ const TOPICS=['wrist','digits','breath','frame']
 const LANGS=['zh-CN','zh-Hant','en']
 const AUDIENCES=['visitor','child']
 const SOURCE_FIELDS=['id','quote','url','ref','plain','lang','edition','revision']
-const RELATION_FIELDS=['id','from','to','relation','source','review','context']
 
 function same(a,b){
  if(Object.is(a,b))return true
@@ -31,7 +30,7 @@ function catalogMatches(actual,expected,fields){
  }
  return expected.every(exp=>{
    const got=byId.get(exp.id)
-   return got&&fields.every(f=>same(got[f],exp[f]))
+   return got&&(fields?fields.every(f=>same(got[f],exp[f])):same(got,exp))
  })
 }
 
@@ -94,7 +93,7 @@ export function inspectGuide(draft){
  const trustedRelations=task.topic==='wrist'?queryKnowledge():[]
  if(!catalogMatches(sources,trustedSources,SOURCE_FIELDS))
    add('TAMPERED_SOURCE',null,'来源目录与可信目录不匹配')
- if(!catalogMatches(relations,trustedRelations,RELATION_FIELDS))
+ if(!catalogMatches(relations,trustedRelations))
    add('TAMPERED_RELATION',null,'关系目录与可信目录不匹配')
 
  for(const id of evidenceIds[task.topic]||[]){

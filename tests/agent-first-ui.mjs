@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { serve } from '../tools/pwa-server.mjs'
 import { preview } from './preview.mjs'
 import { openBrowser } from './browser-pool.mjs'
+import { sources } from '../src/graphData.js'
 
 function overlaps(a, b) {
   return !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1)
@@ -151,6 +152,16 @@ try {
     await submitIntent(p,'不要英文，請用繁體中文做30秒右腕後導覽。')
     await p.waitForFunction(()=>document.querySelector('#agentStatusLine').textContent.includes('zh-Hant · 30s'))
     assert.equal(await p.getAttribute('#agentGuideSubtitle','lang'),'zh-Hant')
+    await submitIntent(p,'暂停')
+    for (let n=0;n<3;n++) await submitIntent(p,'下一镜')
+    await submitIntent(p,'查看本镜出处')
+    for(const id of ['R04','R05']){
+      const rel=p.locator('#agentEvidenceBody article').filter({hasText:id})
+      assert.equal(await rel.locator('a').getAttribute('href'),sources.CLASSIC.url)
+      assert.equal(await rel.locator('blockquote').innerText(),'從腕後直出次指內廉')
+      assert.match(await rel.innerText(),/頁碼待核/)
+    }
+    await p.click('.agentDrawerClose')
     await submitIntent(p, '制作180秒儿童呼吸导览')
     await p.click('[data-agent-chip="120 s"]')
     await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('breath'))

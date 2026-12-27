@@ -4,6 +4,7 @@ import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {chromium,devices} from './chrome.mjs'
 import {resolve} from 'node:path'
+import {sources} from '../src/graphData.js'
 const port=4197,origin='http://127.0.0.1:'+port
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 const child=fork('tests/planner-server.mjs',[],{env:{...process.env,GUANLUO_PORT:String(port),GUANLUO_HOME:resolve('.work/planner-test'),GUANLUO_TEACHER:'0',GUANLUO_MODEL:'',GUANLUO_OLLAMA_MODEL:'demo',DEEPSEEK_API_KEY:'fake-server-secret',GUANLUO_DEEPSEEK_MODEL:'deepseek-flash'}})
@@ -65,7 +66,11 @@ try{
  assert.match(await proof.innerText(),/從腕後直出次指內廉/)
  assert.match(await proof.innerText(),/R04 腕后分出/)
  assert.match(await proof.innerText(),/BodyParts3D/)
- assert.equal(await proof.locator('a[href^="https://"]').count(),3)
+ assert.equal(await proof.locator('a[href^="https://"]').count(),5)
+ for(const [id,source] of [['R03','GX'],['R04','CLASSIC'],['R05','CLASSIC']]){
+   const entry=proof.locator('p').filter({hasText:id})
+   assert.equal(await entry.locator('a').getAttribute('href'),sources[source].url)
+ }
  const quiz=guide.locator('.guidedLines > details').filter({hasText:'回想一下'})
  await quiz.locator('summary').tap()
  assert.match(await quiz.locator('p').innerText(),/支脉分出于/)

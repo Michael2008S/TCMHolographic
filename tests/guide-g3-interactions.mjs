@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {serve} from '../tools/pwa-server.mjs'
+import {sources} from '../src/graphData.js'
 import {preview} from './preview.mjs'
 
 const loopback=serve(new URL('../release/guide/local/',import.meta.url),0)
@@ -73,6 +74,11 @@ try{
    assert.match(evText,/從腕後直出次指內廉/)
    assert.match(evText,/BodyParts3D|现代解剖|模型参照/)
    assert.match(evText,/待专业复核/)
+   for(const id of ['R04','R05']){
+     const item=p.locator('#turnEvidence .evidenceItem').filter({hasText:id})
+     assert.equal(await item.locator('a').getAttribute('href'),sources.CLASSIC.url)
+     assert.equal(await item.locator('blockquote').textContent(),'從腕後直出次指內廉')
+   }
    await submitTurn('撤销')
    assert.equal(await p.inputValue('#projectSeek'),'610')
    assert.equal(await p.getAttribute('#projectLine','lang'),'zh-CN')

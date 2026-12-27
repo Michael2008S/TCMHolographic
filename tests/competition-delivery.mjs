@@ -6,6 +6,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {performance} from 'node:perf_hooks'
 import jsQR from 'jsqr'
 import {publicAtlas} from '../src/shareLink.js'
+import {sources} from '../src/graphData.js'
 import {publicGuide,rapidGuide,importGuide,prepareDelivery} from '../src/guideDelivery.js'
 import {editionCode} from '../src/guideShelf.js'
 import {parseTask} from '../src/guideTask.js'
@@ -229,6 +230,24 @@ async function primary(i){
    throw e
  }finally{await p.close()}
 }
+async function checkFork(host,lang){
+ const entries=host.locator('[data-relation]')
+ assert.deepEqual(await entries.evaluateAll(nodes=>nodes.map(n=>n.dataset.relation)),['R03','R04','R05'])
+ for(const [i,source] of ['GX','CLASSIC','CLASSIC'].entries()){
+   const entry=entries.nth(i)
+   const link=entry.locator('a')
+   assert.equal(await link.getAttribute('href'),sources[source].url)
+   assert.equal(await entry.locator('blockquote[lang=zh-Hant]').textContent(),i?'從腕後直出次指內廉':'循魚際，出大指之端')
+   assert.match(await entry.textContent(),lang==='en'?/Pending specialist review/:lang==='zh-Hant'?/待專業複核/:/待专业复核/)
+   if(lang==='en')assert.match(await link.textContent(),i?/page unverified/:/teaching guide/)
+ }
+ if(lang==='en'){
+   const text=await host.textContent()
+   assert.match(text,/Zhongyi Dianji transcription/)
+   assert.match(text,/punctuation and inline notes/)
+   assert.doesNotMatch(text,/图谱关系|主线至拇指|腕后分出|内置讲解|古籍对读|创作演示|待复核/)
+ }
+}
 async function checkChoices(buttons,{task,quiz}){
  const expected=task.lang==='en'&&task.audience==='visitor'&&/[\u3400-\u9fff]/.test(quiz.choices[0])
    ?{wrist:['Solid gold line','Dashed teal line'],digits:['Passage 1 · Spleen channel','Passage 2 · Lung channel']}[task.topic]:null
@@ -258,6 +277,7 @@ async function receive(url,play=false,name=''){
          assert.ok(cards[i].includes(r.citationData.revision))
        }
        if(r.step.kind!=='reading'||r.basis)assert.ok(cards[i].includes(r.cues.map(c=>c[1]).join(task.lang==='en'?' ':'')))
+       if(r.step.kind==='fork')await checkFork(p.locator('[data-guide-shot]').nth(i),task.lang)
      }
      if(quiz){
        assert.ok((await p.textContent('#guideQuiz summary')).includes(quiz.prompt))
@@ -328,6 +348,7 @@ async function receive(url,play=false,name=''){
      for(const [i,row] of rows.entries()){
        if(i)await p.tap('#next')
        assert.ok((await p.innerText('#projectTitle')).includes(row.title))
+       if(row.step.kind==='fork')await checkFork(p.locator('#sources'),task.lang)
        if(row.citationData){
          const text=await p.textContent('#sources')
          assert.ok(text.includes(row.citationData.quote))

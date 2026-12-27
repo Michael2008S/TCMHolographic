@@ -1,5 +1,5 @@
 import {resolveTask} from './guideTask.js'
-import {edges} from './graph.js'
+import {wristRelations,wristProofs} from './guideEvidence.js'
 import {sourceEdition} from './readingEdition.js'
 import {citationFor} from './lessonSources.js'
 import {shotEvidence} from './shotEvidence.js'
@@ -13,7 +13,7 @@ import {buildCueEvidence} from './guideScript.js'
 
 export const evidenceIds={wrist:['w0','w1'],digits:['t1d0','t1d2']}
 export const searchClassics=t=>sourceEdition(t.lang).filter(s=>evidenceIds[t.topic]?.includes(s.id))
-export const queryKnowledge=()=>edges.filter(e=>['R03','R04','R05'].includes(e.id))
+export const queryKnowledge=wristRelations
 export function findScene(t){
  const r=resolveTask(t)
  if(!r.steps?.length)throw Error(r.issue||'缺少可用镜头')
@@ -87,6 +87,9 @@ export function generateNarration(t,rows,sources,relations=(t.topic==='wrist'?qu
      :copy.cues
    const next={...r,title:copy.title,citationData:citation,proof:r.step.kind==='reading'?[]:shotEvidence(r.step),
      cues,origin:child?'儿童版编者稿':short?'精简编者稿':'内置讲解',warning:copy.note}
+   // A route introduction can cite the main path alone. The fork shot
+   // carries all three relationships, including the two branch claims.
+   if(t.topic==='wrist'&&baseKey==='route:LU')next.proof.push(...wristProofs().filter(p=>p.key==='graph/R03'))
    const rawEv=buildCueEvidence(t,next,sources,relations)
    // Canonical guideScript standardCueItems splits w0/w1 when cues.length >= 4.
    // Keep child fork at 2 concise cues while deriving cue 0's w0/R03 evidence canonically.
