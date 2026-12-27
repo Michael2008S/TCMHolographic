@@ -110,16 +110,27 @@ function numberedSource(q) {
   return en && shotNumber(en[1] || en[2])
 }
 
+// A turn can narrow a standing consent. Keep this check independent of the
+// selected provider and of whether the task is a tour, lookup or open question.
+function localPlanningOnly(text) {
+  const q = guideNegations(text).replace(/\s+/g,' ')
+  const compact = q.replaceAll(' ','')
+  return /(?:不要|无需|不用|别|禁止|不需要|不许|不想|不)(?:再)?(?:使用|调用|用|让|通过)?(?:大?语言模型|大?模型|AI|人工智能|LLMs?|DeepSeek|Flash|联网|连网|连线|上网|网络|云端|上传)/i.test(compact) ||
+    /(?:只|仅)(?:使用|用|在|限)?(?:本机|本地|离线)|(?:本地|本机)规则|离线(?:查询|模式|处理|完成|制作|编排)/.test(compact) ||
+    /\b(?:no|without|do not|don't|never|avoid) (?:(?:use|call|using|calling|invoke|invoking) )?(?:(?:an?|the|any) )?(?:(?:(?:large )?language |ai )?models?|ai|llms?|deepseek(?:[ -]?flash)?|flash|internet|network|cloud|going online|go online)\b/i.test(q) ||
+    /\b(?:do not|don't|never) (?:send|upload)\b[^.?!,;]{0,50}\b(?:cloud|model|provider|deepseek|online)\b/i.test(q) ||
+    /\b(?:local(?: rules?)? only|use local rules|only (?:use |run )?(?:local rules?|locally)|on[- ]device only|offline only|(?:work|stay|run|keep (?:it|this)) offline)\b/i.test(q)
+}
+
 // Collect obligations before a broad "tour" or "search classics" match can
 // consume the whole request. This describes goals, never permission to run.
-function guideGoals(text) {
+function guideGoals(text,localOnly) {
   const q = guideNegations(text).replaceAll('製','制')
   if (!/导[览赏賞]|讲解|\b(?:tour|guide|tutorial|walkthrough)\b/i.test(q)) return null
   // Recognize an explicit provider in the command only. It cannot change
   // which service was chosen, or stand in for the user's consent.
   const modeText = q.replace(/(用|让|由|请)\s*deepseek[\s-]*flash\b/gi,'$1模型')
     .replace(/\b(use|using|with|without|no)\s+deepseek[\s-]*flash\b/gi,'$1 model')
-  const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(modeText)
   const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(modeText)
   const flash = model && modeText !== q
   const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare|new(?= .{0,40}\b(?:tour|guide)))\b/i.exec(q)
@@ -181,17 +192,24 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     return {routed:'blocked',code:ERROR_CODES.SAFETY_BLOCKED,reason:blockedReason,message}
   }
 
+  const lang = state?.lang || 'zh-CN'
+  const locale = requestLanguage(raw, simple, lang)
+  const localOnly = localPlanningOnly(simple)
+  const defer = (reason,goals) => localOnly
+    ? {routed:'clarify',reason,choices:[],message:guideMessage(locale,
+        '仅使用本机时，请分步发送检索、制作导览和查看出处等指令。',
+        'For local use, request the lookup, tour and source check separately.')}
+    : {routed:'defer_to_planner',reason,input:raw,...(goals ? {goals} : {})}
+
   // In a read-only lookup the excluded actions are not scene or guide intents.
   if (/(?:只|仅)(?:需|要|想)?(?:检索|查找|查阅|查询|搜索|查证|查)/.test(simple) &&
       /古籍|原文|原典|原句/.test(simple) && /别|不要|无需|不用|禁止/.test(simple)) {
-    return {routed:'defer_to_planner', reason:'classics_only', input:raw}
+    return defer('classics_only')
   }
 
   const q = simple.replace(/[。,，、！？?!；;\s]/g, '')
   const rawLower = raw.toLowerCase()
   const enClean = rawLower.replace(/[.!?,;:]+$/g, '').replace(/\s+/g, ' ').trim()
-  const lang = state?.lang || 'zh-CN'
-  const locale = requestLanguage(raw, simple, lang)
   const guideActive = Boolean(state?.guide?.active)
   const wristActive = guideActive && state.guide.topic === 'wrist'
   const wristSide = (wristActive && state.guide.side) || state?.viewport?.side
@@ -350,14 +368,14 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     return { routed: 'system1', calls: [{ tool: 'knowledge.query_graph', args: {} }] }
   }
 
-  const goals = guideGoals(simple)
+  const goals = guideGoals(simple,localOnly)
   if (goals) {
+    if (localOnly) return defer('guide_steps')
     const task = parseTask(raw,{lang})
     if (!task.topic && !task.alternatives && /左腕|右腕|手腕|腕部|\bwrist\b/i.test(simple)) task.topic = 'wrist'
     const check = preflightTask(task,locale)
     const copy = agentCopy(locale)
-    const issue = goals.localOnly ? guideMessage(locale,'仅使用本机时，请分步发送检索、制作导览和查看出处等指令。','For local use, request the lookup, tour and source check separately.')
-      : check?.choose === 'side' ? copy.chooseWrist
+    const issue = check?.choose === 'side' ? copy.chooseWrist
       : check?.choose === 'topic' ? (task.alternatives ? copy.chooseOneTopic : copy.chooseGuideTopic)
       : task.issue || (!check?.missingScene && check?.issue)
     if (issue) return {routed:'clarify',reason:'guide_steps',message:issue,choices:[]}
@@ -375,7 +393,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     if (task.explicit) expected.seconds = task.seconds
     if (task.audience === 'child') expected.audience = task.audience
     if (task.lang) expected.lang = task.lang
-    return {routed:'defer_to_planner',reason:'guide_steps',input:raw,goals:{...goals,expected}}
+    return defer('guide_steps',{...goals,expected})
   }
 
   // 10. Classics search
@@ -457,11 +475,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   // 13. Defer everything open-ended / multi-step to System 2
-  return {
-    routed: 'defer_to_planner',
-    reason: 'multi_step_or_open_query',
-    input: raw
-  }
+  return defer('multi_step_or_open_query')
 }
 
 // A planner's final sentence cannot substitute for a tool result or a human approval.

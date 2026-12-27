@@ -895,6 +895,46 @@ test('模型改写提示词后仍按原问题的语言制稿，显式指定优�
   }
 })
 
+test('本轮明确禁用模型或联网时，已有同意也不能启动规划会话',async()=>{
+  const {bus,executed}=makeTestBus()
+  let sessions=0,calls=0
+  const planner=Object.assign(async()=>{calls++;return {done:true}},{
+    supportsFlash:()=>true,openSession:()=>{sessions++;return {}}
+  })
+  const router=createAgentRouter({bus,planner})
+  const authorized={consent:true,provider:'deepseek'}
+  const tour='先查古籍，再制作30秒右腕导览。'
+  const en='Search the classics and create a 30-second tour of the right wrist.'
+  for(const q of [
+    '先检索腕后古籍，不要用 AI 模型，制作30秒英文右腕后两线导览。',
+    '先檢索腕後原文，不用大語言模型編排30秒英文右腕後兩線導賞，然後展示第一鏡出處。',
+    '不要调用AI，'+tour,'不需要使用模型，'+tour,'不要调用 DeepSeek Flash，'+tour,
+    '請勿聯網，'+tour,'唔好使用大模型，'+tour,'只在本機處理，'+tour,
+    '请用本机规则，'+tour,'不使用 AI 模型，'+tour,'不调用模型，'+tour,
+    '不用人工智能，'+tour,'请勿使用网络，'+tour,'请不要上传到云端，'+tour,
+    'Do not use a language model. '+en,'Use local rules only. '+en,'Don’t call DeepSeek Flash. '+en,
+    'Never use a model. '+en,'No LLMs. '+en,'Please work offline. '+en,
+    'Use local rules to '+en,'Please keep this offline. '+en,'Do not send anything to the cloud. '+en,
+    'Do not send my question to a model. '+en,
+    '不要用模型，请只查腕后古籍原文。','不要使用模型，先查询手腕图谱，再检索古籍。'
+  ]){
+    const res=await router.handle(q,authorized)
+    assert.equal(res.code,'CLARIFICATION_NEEDED',q)
+    assert.match(res.message,/本机|本機|local/i,q)
+    assert.equal(res.modelCalls,0,q)
+  }
+  assert.deepEqual([sessions,calls,executed.length],[0,0,0])
+  for(const q of ['不要用 AI 模型，制作30秒右腕导览。','Create a right wrist tour without a language model.']){
+    assert.equal((await router.handle(q,authorized)).tier,'system1',q)
+    assert.equal(executed.at(-1)[1].mode,'local',q)
+  }
+  assert.equal((await router.handle('不要调用AI，'+tour+'我胸口痛。',authorized)).code,'SAFETY_BLOCKED')
+  assert.deepEqual([sessions,calls],[0,0])
+  for(const q of ['用 AI 模型制作30秒右腕导览。','Use a language model to create a tour of the right wrist.']){
+    assert.equal(classifySystem1(q).goals?.model,true,q)
+  }
+})
+
 test('点名 Flash 不等于授权，不可静默走本机编排或更换已选择的服务',async()=>{
   const {bus,executed}=makeTestBus()
   const task={topic:'wrist',side:'R',seconds:30}
