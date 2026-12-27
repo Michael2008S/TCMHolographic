@@ -1086,8 +1086,9 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
   const prompt='用模型编排30秒英文左腕后两线导览'
   const plan={tool:'guide.plan',arguments:{...task,mode:'model',prompt}}
   const shots=['a','b','c','d'].map(uid=>({uid}))
-  async function run({stuck=false,stale=false,short=false,order='然后切到第三镜，展示本镜出处。'}={}){
+  async function run({stuck=false,stale=false,short=false,repeat=false,empty=false,order='然后切到第三镜，展示本镜出处。'}={}){
     let index=0,ready=false
+    let reads=0
     const actions=[],count=short?2:4
     const bus=createAgentBus({
       readWorld:()=>({viewport:{webglAvailable:true,ready:true},guide:ready?
@@ -1102,11 +1103,16 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
         },
         'evidence.get_active_cue'({shotUid}){
           const n=shotUid?shots.findIndex(s=>s.uid===shotUid):index
-          return {data:{active:true,shotIndex:n,shotUid:shots[n].uid,evidence:{items:[{}]}}}
+          reads++
+          return {data:{active:true,shotIndex:n,shotUid:shots[n].uid,evidence:{items:empty&&reads===1?[]:[{}]}}}
         }
       }
     })
-    const router=createAgentRouter({bus,planner:async({history})=>history.length?{done:true,reply:'待复核'}:plan})
+    const router=createAgentRouter({bus,planner:async({history})=>{
+      if(!history.length)return plan
+      if(repeat&&reads===1)return {tool:'evidence.get_active_cue',arguments:{}}
+      return {done:true,reply:'待复核'}
+    }})
     const result=await router.handle(prompt+'，'+order,{consent:true})
     return {result,actions,trace:bus.getRecentTrace()}
   }
@@ -1117,6 +1123,20 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
   assert.deepEqual(trace.map(e=>e.tool),['guide.plan','playback.control','playback.control','evidence.get_active_cue'])
   assert.deepEqual(trace.map(e=>e.source.endsWith(':s2')),[true,false,false,false])
   assert.equal(result.results.at(-1).data.shotUid,'c')
+  // A model can ask for the current cue again after a local read of a
+  // different shot. Keep the requested evidence as the last visible result.
+  const again=await run({order:'切换到第 3 镜，打开第 2 镜的出处。',repeat:true})
+  assert.equal(again.result.ok,true)
+  assert.equal(again.result.modelCalls,2)
+  assert.equal(again.result.results.at(-1).data.shotUid,'b')
+  assert.deepEqual(again.trace.map(r=>r.tool),trace.map(r=>r.tool))
+  assert.match(again.result.message,/第 2 镜出处/)
+  const retry=await run({repeat:true,empty:true})
+  assert.equal(retry.result.ok,true)
+  assert.equal(retry.trace.filter(r=>r.tool==='evidence.get_active_cue').length,2)
+  const explain=await run({order:'切到第三镜，展示本镜出处，再解释原文。',repeat:true})
+  assert.equal(explain.result.message,'待复核')
+  assert.equal(explain.result.modelCalls,3)
   for(const [order,id] of [
     ['切到第 3 镜，打开本镜出处。','c'],
     ['切換到第３個鏡頭，展示本鏡的出處。','c'],

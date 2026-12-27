@@ -957,6 +957,14 @@ export function createAgentRouter({
             proposal = {invalid:'pending_guide',reason:'本轮尚未生成符合要求的导览。请先完成检索与编排，不可读取或操作旧导览。'}
           }
         }
+        // A local numbered lookup can already have opened the requested
+        // source. Re-reading the playhead would replace it with a different
+        // shot. Only finish when the usual checks confirm the entire task.
+        if (!localStep && proposal?.tool === 'evidence.get_active_cue' &&
+            results.at(-1)?.tool === proposal.tool && tourReceipt(route,results,locale) &&
+            !incompleteSteps(route.input,'',results,stepState,restoreLayer,classicsOnly,route.goals).length) {
+          proposal = {done:true,reply:''}
+        }
         // Never open a confirmation on an earlier tour while steps are missing.
         if (route.goals && proposal?.tool === 'delivery.prepare_share') {
           const missing = incompleteSteps(route.input, '', results, stepState, restoreLayer, false, route.goals)
