@@ -126,8 +126,9 @@ export async function stage($,source,onSelect){
  const paired=new Map()
  async function showPartner(s){
    for(const p of paired.values())p.visible=false
-   if(s.mode||s.feature!=='pair')return
-   const id=s.link.mesh
+   const extra=s.yi?.lights.find(([mesh])=>mesh==='digestive')
+   if(!extra&&(s.mode||s.feature!=='pair'))return
+   const id=extra?extra[0]:s.link.mesh
    if(!paired.has(id)){
      try{
        const geometry=await source.geometryFor(id)
@@ -136,10 +137,11 @@ export async function stage($,source,onSelect){
        const partner=new T.Mesh(geometry,finish(1,meridianColors[1],.85))
        partner.renderOrder=4;root.add(partner);paired.set(id,partner)
      }catch{
-       if(state===s)$('routeText').textContent+=' 腑的网格暂不可用。'
+       if(state===s)$(extra?'legend':'routeText').textContent+=' 腑的网格暂不可用。'
        return
      }
    }
+   set(paired.get(id),extra?extra[1]:meridianColors[1],.85)
    paired.get(id).visible=true;draw()
  }
  function projected(p){
@@ -182,6 +184,23 @@ export async function stage($,source,onSelect){
   if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
   const {mode,mentions}=state
+  if(state.yi){
+    state.yi.lights.forEach(([id,col,name],i)=>{
+      const mesh=parts[id]||paired.get(id)
+      if(!mesh?.visible)return
+      const center=mesh.geometry.boundingBox.getCenter(new T.Vector3())
+      if(id==='kidneys'||id==='lungs')center.x=-.068
+      label(i,center,i,i?.60:.34,'位置参照',name,col)
+    })
+    channels.forEach((id,i)=>{
+      label(i,routePoint(id,!i),i?0:1,i?.67:.45,channels.length===1?hours[id].label+'配属':(i?'紫线':'金线')+' · '+hours[id].id,hours[id].name,meridianColors[i])
+    })
+    if(state.yi.spot){
+      const [point,color,name]=state.yi.spot
+      label(0,point,1,point[1]<0?.66:.32,'形体取象',name,color)
+    }
+    return
+  }
   if(mode===4){
    if(state.pin?.point)label(0,state.pin.point,0,.42,state.pin.source,state.pin.label+'记录',jade)
    return
@@ -299,6 +318,7 @@ export async function stage($,source,onSelect){
  $('status').hidden=true
  const show=data=>{
    if(data.mode!==2||!data.mentions[index]?.place)index=0
+   if(data.yi?.spot&&data.yi.spot[0]!==state?.yi?.spot?.[0])zoom=1
    state=data
    const surface=state.mode===2&&state.mentions.some(t=>t.place==='体表')
    const skin=['#ffb376','#84bcff'][state.env]
@@ -306,6 +326,12 @@ export async function stage($,source,onSelect){
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
+     if(state.yi){
+       const light=state.yi.lights.find(([mesh])=>mesh===id)
+       p.visible=!!light
+       if(light){set(p,light[1],.94);p.renderOrder=4}
+       continue
+     }
      p.visible=state.mode===0||state.mode===3
      const active=state.lit?state.lit.includes(ids.indexOf(id)):id===ids[o]
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)

@@ -1,5 +1,6 @@
 import {publicAtlas,shareBase} from './shareLink.js'
 import {wristPartners} from './coursePrompts.js'
+import {receiverRelease} from './releaseFamilies.js'
 import {verseTarget} from './verseLink.js'
 import {word,timeLang} from './timeWords.js'
 
@@ -30,9 +31,9 @@ export function parseWrist(hash){
  return wristHash(value)===hash?value:null
 }
 export function wristMode({receiver:r}={},pairedCard=false){
- // Compare the 4.x boundaries only within 4.x. The first 5.x receiver
- // supports both card formats. Keep unverified families on the fallback.
- if(r?.major===5&&r.minor===6&&r.patch===0)return 'step'
+ // Only verified 5.x receivers support both card formats. A teaching
+ // milestone alone does not identify a supported receiver release.
+ if(r?.major===5&&receiverRelease([r.major,r.minor,r.patch].join('.')))return 'step'
  if(r?.major!==4)return 'first'
  if(r.minor<15)return r.minor>=13?'group':'first'
  if(pairedCard&&(r.minor<24||r.minor===24&&!(r.patch>=1)))return 'single'
