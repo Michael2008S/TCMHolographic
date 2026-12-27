@@ -155,6 +155,9 @@ try {
     await submitIntent(p,'暂停')
     for (let n=0;n<3;n++) await submitIntent(p,'下一镜')
     await submitIntent(p,'查看本镜出处')
+    const main=p.locator('#agentEvidenceBody article').filter({hasText:'R03'})
+    assert.equal(await main.locator('a').getAttribute('href'),sources.GX.url)
+    assert.equal(await main.locator('blockquote').innerText(),'循魚際，出大指之端')
     for(const id of ['R04','R05']){
       const rel=p.locator('#agentEvidenceBody article').filter({hasText:id})
       assert.equal(await rel.locator('a').getAttribute('href'),sources.CLASSIC.url)

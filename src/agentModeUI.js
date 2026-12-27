@@ -423,6 +423,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       return
     }
     for (const item of items) {
+      if (item.section) drawerBody.append(el('strong', {}, item.section))
       const box = el('article', { className: 'agentEvidenceItem' })
       box.dataset.playbackEvidence = ''
       if (item.heading) box.append(el('strong', {}, item.heading))
@@ -803,7 +804,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
         // Match the edition of the displayed tour, even when the operator
         // asks in another language or keeps the app UI in Chinese.
         const copy = res.data?.lang ? agentCopy(res.data.lang) : c
-        const items = (ev?.items || []).map(it => ({
+        const current = ev?.items || []
+        const items = current.concat(res.data?.shotSources || []).map((it,i) => ({
+          section: i === current.length ? copy.otherShotSources : '',
           heading: `${it.category || copy.drawerTitle}${it.id ? ' · ' + it.id : ''}`,
           quote: it.quote,
           text: it.note,

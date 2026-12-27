@@ -74,8 +74,34 @@ export function appendRelation(parent,rel,linked=true){
  parent.append(box)
 }
 
-// Keep the versioned cue payload intact. Resolve only the relationships
-// named by the active cue, using the proof for this particular shot.
+// A question or a visual cue can open a shot before its cited sentence.
+// Keep those other sources distinct from the evidence for the current cue.
+export function otherShotSources(row,active){
+ const key=x=>x.kind+'/'+x.id
+ const seen=new Set((active?.items||[]).map(key))
+ const extra=[]
+ function add(x){
+   if(!x.id||seen.has(key(x)))return
+   seen.add(key(x))
+   extra.push({...x,scope:'reference'})
+ }
+ for(const cue of row?.cueEvidence||[]){
+   for(const item of cue?.items||[]){
+     if(item.kind==='classic'||item.kind==='relation')add(item)
+   }
+ }
+ // Some script choices omit the main path from the spoken comparison.
+ // Only add graph entries already checked against this shot's proof.
+ for(const proof of row?.proof||[]){
+   if(proof.type!=='图谱关系')continue
+   const id=proof.key?.split('/')[1]
+   if(Object.hasOwn(wrist,id))add({kind:'relation',id,review:proof.review})
+ }
+ return extra
+}
+
+// Keep the versioned cue payload intact and resolve the relationship
+// using the proof for this particular shot.
 export function localizeCueItem(item,row,lang){
  if(item.kind==='relation'){
    const rel=relationView(row?.proof?.find(p=>p.key==='graph/'+item.id),lang)

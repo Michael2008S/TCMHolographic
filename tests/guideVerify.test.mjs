@@ -8,9 +8,42 @@ import {reviseGuide} from '../src/guidePlayback.js'
 import {scriptMaterials} from '../src/guideScript.js'
 import {sources} from '../src/graphData.js'
 import {queryKnowledge} from '../src/guideTools.js'
+import {otherShotSources,localizeCueItem} from '../src/guideEvidence.js'
 
 const frameHash='#scene/1/study/cage/L/31/0~hold.inhale'
 const legacyV1='#guide/2/1/wrist/en/visitor/contrast/s1-210210210011/0/route%3ALU%3AL,5,-,-,-/point%3ALU10%3AL,6,-,-,w0/point%3ALU11%3AL,5,-,-,w0/fork%3ALU.hands%3AL,14,-,-,w1'
+test('动态开场提问与本镜其余原文分列，补全关系出处时不混入邻镜或改写导览',()=>{
+ const codes=[
+   '#guide/2/1/wrist/zh-CN/visitor/contrast/s1-010211111201/0/route%3ALU%3AR,13,-,-,-/point%3ALU10%3AR,13,-,-,w0/point%3ALU11%3AR,14,-,-,w0/fork%3ALU.hands%3AR,20,-,-,w1',
+   '#guide/2/1/digits/en/visitor/contrast/s1-011101/0/reading%3At1d0,17,-,-,t1d0/reading%3At1d2,13,-,-,t1d2'
+ ]
+ for(const code of codes){
+   const d=importGuide(code)
+   const first=d.rows[0],opening=first.cueEvidence[0]
+   assert.deepEqual(opening.items.map(x=>x.kind),['question'])
+   const extra=otherShotSources(first,opening)
+   assert.deepEqual(extra.map(x=>x.id),d.task.topic==='digits'?['t1d0']:['w0','R03'])
+   assert.ok(extra.every(x=>x.scope==='reference'&&x.review==='pending'))
+   assert.equal(extra[0].quote,d.sources.find(x=>x.id===extra[0].id).quote)
+   assert.deepEqual(otherShotSources(first,first.cueEvidence[1]),[])
+   if(d.task.topic==='wrist'){
+     const last=d.rows.at(-1)
+     const supplements=otherShotSources(last,last.cueEvidence[0])
+     assert.deepEqual(supplements.map(x=>x.id),['R03'])
+     const primary=localizeCueItem(supplements[0],last,'en')
+     assert.equal(primary.quote,'循魚際，出大指之端')
+     assert.equal(primary.url,sources.GX.url)
+     assert.match(primary.ref,/teaching guide/)
+   }
+   assert.equal(prepareDelivery(d).code,code)
+   assert.deepEqual(opening.items.map(x=>x.kind),['question'])
+ }
+ const last=importGuide(legacyV1).rows.at(-1)
+ for(const selected of last.cueEvidence){
+   const all=selected.items.concat(otherShotSources(last,selected))
+   assert.deepEqual(all.filter(x=>x.kind==='relation').map(x=>x.id).sort(),['R03','R04','R05'])
+ }
+})
 const expectReject=(draft,code)=>{
   const res=inspectGuide(draft)
   assert.equal(res.ok,false,'expected inspectGuide to reject')

@@ -14,6 +14,7 @@ import { verifyGuide } from './guideVerify.js'
 import {guideActivity,guideStep} from './guideTrace.js'
 import { prepareDelivery, guideReader, deliveryPreview, importGuide } from './guideDelivery.js'
 import { formatCueEvidence } from './guideUI.js'
+import { otherShotSources } from './guideEvidence.js'
 import { sceneBasis, feedback, review } from './reviewPanel.js'
 import { createGuideClock } from './guideTiming.js'
 import { describeShare } from './shareLink.js'
@@ -551,6 +552,8 @@ export function createAgentAdapters(env) {
       if (!ctx) {
         return { mutates: false, summary: '当前无活动导览镜头', data: { active: false, items: [] } }
       }
+      const lang = ctx.draft.task?.lang || activeLanguage()
+      const extra = otherShotSources(ctx.row,ctx.rawEv)
       return {
         mutates: false,
         summary: `读取第 ${ctx.shotIndex + 1} 镜依据`,
@@ -558,11 +561,12 @@ export function createAgentAdapters(env) {
           active: true,
           shotIndex: ctx.shotIndex,
           shotUid: ctx.row.uid,
-          lang: ctx.draft.task?.lang || activeLanguage(),
+          lang,
           title: ctx.row.title,
           cues: ctx.row.cues,
           reviewStatus: ctx.rawEv?.reviewStatus || 'pending',
-          evidence: ctx.formatted
+          evidence: ctx.formatted,
+          ...(extra.length ? {shotSources:formatCueEvidence(null,ctx.row,lang,{items:extra}).items} : {})
         }
       }
     },
