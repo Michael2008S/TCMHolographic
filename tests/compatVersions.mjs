@@ -50,7 +50,7 @@ const exact=hash=>new URL(shareTarget(hash,receiverPolicy('','exact')).url).hash
 // Use the closest option actually offered by the sender. Both scripts run
 // against the historical receiver's parser and browser, never an emulation.
 function receive(hash,version,exactAvailable){
- if(version.startsWith('4.')){
+ if(supports(version,'4.0')){
    // Use the same automatic choice as the share dialog, without consulting
    // the historical catalog to decide if a fallback is required.
    const choice=recommendedChoice([shareTarget(hash)],publicReceiver(links.publicAtlas,version))
@@ -94,7 +94,7 @@ async function rebuild([version,commit,count]){
  const counts={oldToNew:old.length,newToOld:0,complete:0,fallback:0}
  for(const {hash,entry} of samples){
    const token=receive(hash,version,payload.has(hash))
-   if(version.startsWith('4.'))assert.equal(token===hash,payload.has(hash),version+' '+hash)
+   if(supports(version,'4.0'))assert.equal(token===hash,payload.has(hash),version+' '+hash)
    const parsed=oldLinks.parseScene(token)
    assert(parsed&&parsed.kind!=='home',hash+' → '+token)
    if(entry.side)assert.equal(parsed.steps?.[parsed.index]?.side??parsed.side??(parsed.kind==='show'?'L':undefined),entry.side,hash)
@@ -223,11 +223,12 @@ try{
  report.levels=[]
  for await(const {dir,build} of batches()){
    await checkpoint()
-   if(!build.version.startsWith('4.'))continue
+   if(!supports(build.version,'4.0'))continue
    const rows=await checkLevels(browser,file(dir,'dist/index.html'),build.version)
    report.levels.push(...rows)
    console.log('接收版本能力',build.version,rows.length)
  }
+ assert(report.levels.some(row=>row.version===report.sender.version),'本版接收能力未实际核对')
  const v40=receivers.find(r=>r.build.version==='4.0.0-preview.1')
  report.endpoints=await checkEndpoints(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
  assert.equal(report.endpoints.length,32)
