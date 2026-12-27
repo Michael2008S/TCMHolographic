@@ -53,6 +53,9 @@ export async function buildMobileReceiver(){
  const templatePlayer=await readFile('src/mobileGuide.html','utf8')
  const source=templatePlayer.replace('/*PLAYER*/',()=>player.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
  if(source.includes('api.deepseek.com')||source.includes('/agent-bridge'))throw Error('非公开接收端')
+ // Extended guides fall back to this directory's full atlas. Its relative
+ // import must resolve even when the V3 directory is deployed on its own.
+ await copySeminars(await readFile('release/guide/local/index.html','utf8'),out)
  await copyFile('release/guide/local/index.html',out+'atlas.html')
  const data=gzipAsset(source)
  if(data.length>600*1024)throw Error('移动播放器超过 600 KiB')

@@ -25,7 +25,7 @@ function bell({moment:i},c,controls){
   '虑是就已有材料想得更远，不能再给这一瓣分配一脏。','智在此指如何处理所遇之事。图中各瓣并非五神目录。']
  const graphic=path('M52 41H267V205H53',ink)+path('M94 41l-7 -4 M267 128l-5 -8 M94 205l7 -5',blue,2)+
   path('M129 136 Q139 130 139 110 A21 21 0 0 1 181 110 Q181 130 191 136 Z M151 141Q160 154 169 141',gold)+
-  text(63,120,word+' · '+verb,mint,14)+text(256,120,'课堂故事',blue,14)
+  text(63,120,word+' · '+verb,mint,14)+text(224,120,'课堂故事',blue,14)
  const dest=i===1||i===2||i===3?[2,4,2][i-1]:null
  return {title:scenes[i]+' · '+word+' · '+verb,controls,
   plot:figure('从左上按顺序读六步，图心的心先读，智在末端',250,graphic,

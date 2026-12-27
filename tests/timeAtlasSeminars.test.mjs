@@ -480,3 +480,35 @@ test('V5.41　五图二十五位置逐格追释文，紫苏不混记，反例与
   const v=check(41,{tab:3,trial,argumentNo,facet});assert.equal(v.teachers[0].index,argumentNo)
  }
 })
+
+test('V5.42　同方双页、九幅散图、八图原位、三方和串读可查证',()=>{
+ for(let pair=0;pair<3;pair++)for(let part=0;part<[3,3,4][pair];part++)for(const wordsOn of [0,1]){
+  const v=check(42,{pair,part,wordsOn})
+  assert.deepEqual(studyPages(v.refs),[['A137','B191'],['A138','B398'],['A139','B310']][pair])
+  assert(v.plot.includes('图 '+(48+pair))&&v.plot.includes('图 '+[45,72,66][pair]))
+ }
+ for(let fragment=0;fragment<9;fragment++)for(let part=0;part<[5,3,5,3,3,4,3,5,4][fragment];part++){
+  const v=check(42,{tab:1,fragment,part})
+  assert(v.title.includes('图 '+[36,41,42,45,52,56,57,58,66][fragment]+' ·'))
+  assert.doesNotMatch(v.plot,/克|剂量|煎服/)
+ }
+ for(const [fragment,part,stamp] of [[5,0,'君栏'],[6,1,'臣栏'],[7,4,'内纳']]){
+  const v=check(42,{tab:1,fragment,part});assert(v.plot.includes(stamp))
+  const t=v.links[0];assert.match(view(t.version,t.selection).plot,/<b>砂仁<\/b>/)
+ }
+ let total=0
+ ctx.layouts.forEach((t,chart)=>t[4].forEach((a,spot)=>{
+  const v=check(42,{tab:2,chart,spot}),link=v.links[0]
+  assert(v.title.endsWith('节选'));assert.equal(link.version,24)
+  assert.equal(v.bodyText,view(24,link.selection).bodyText);total++
+ }))
+ assert.equal(total,27)
+ for(let lens=0;lens<6;lens++)for(let example=0;example<(lens===4?4:3);example++)
+  for(let groupNo=0;groupNo<(lens===1?[3,4,1][example]:1);groupNo++)check(42,{tab:3,lens,example,groupNo})
+ for(let stopNo=0;stopNo<5;stopNo++){
+  const v=check(42,{tab:4,stopNo})
+  assert.equal(v.links.at(-1).version,[26,29,40,41,42][stopNo])
+  if(stopNo<4)assert.equal(v.links[0].selection.stopNo,stopNo+1)
+  else assert.equal(v.links[0].selection.lens,4)
+ }
+})

@@ -15,7 +15,7 @@ function coordinates({site,nature}){
   text(25,17,'病性',gold)+text(292,227,'病位',mint)+
   ['寒','热'].map((t,i)=>text(29,168-i*110,t,gold,16)+line(59,168-i*110,265,168-i*110,ink,1,'stroke-dasharray="4 5"')).join('')+
   ['甲处','乙处'].map((t,i)=>text(100+i*132,227,t,mint)+line(100+i*132,35,100+i*132,201,ink,1,'stroke-dasharray="4 5"')).join('')+
-  circle(100,168,17,blue)+text(100,137,'原记',blue)+line(100,168,x,y,mint,2.5)+circle(x,y,10,gold,gold)+text(x+39,y,'再记',gold)
+  circle(100,168,17,blue)+text(78,137,'原记',blue)+line(100,168,x,y,mint,2.5)+circle(x,y,10,gold,gold)+text(x+39,y-18,'再记',gold)
  return {title,plot:figure(title,250,inked)+row('横向 · 固定或换病位','site',['仍在甲处','移至乙处'],site,2)+
     row('纵向 · 固定或换病性','nature',['仍作寒读','改作热读'],nature,2),
   caption:'空圈为原记，实点为再记。两点间连线只对照两份记录，中途经过未知。',
@@ -56,8 +56,8 @@ function replay({story,passage,scope},c){
  const p=item.branches[passage-2]
  const bridge=passage===1
  const positions=[[160,29],[160,110],[75,211],[245,211]]
- const marks=path('M160 49V151L75 182V192M160 151L245 182V192',ink)+
-  (passage?line(160,49,160,90,mint,3):'')+(p?line(160,133,positions[passage][0],190,gold,3):'')+
+ const marks=path('M160 49V57 M160 83V151L75 182V192M160 151L245 182V192',ink)+
+  (passage?path('M160 49V57 M160 83V90',mint,3):'')+(p?line(160,133,positions[passage][0],190,gold,3):'')+
   text(160,70,'补入另一份同题记录',blue,13)
  const proof=p?[
    '全程缺失。讲解的起点“'+p.theme+'”不能补足这段病程的始末。',

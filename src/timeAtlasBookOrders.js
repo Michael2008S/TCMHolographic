@@ -21,7 +21,7 @@ function index(s,c,controls){
  const sorted=r.points.slice().sort((a,b)=>route.points.findIndex(p=>p.id===a.code)-route.points.findIndex(p=>p.id===b.code))
  const visual=(list,y,k)=>list.map((p,n)=>{
    const x=35+n*62,on=p.index===j
-   return (n?line(x-62,y,x,y):'')+circle(x,y,23,on?gold:ink)+text(x,y,k?p.role:p.code,on?gold:mint,k?15:12)
+   return (n?line(x-39,y,x-23,y):'')+circle(x,y,23,on?gold:ink)+text(x,y,k?p.role:p.code,on?gold:mint,k?15:12)
  }).join('')
  const near={channel:i,side,shu:j},point=c.markedPoint(q.code,side,'目录参照')
  controls+=group('六十穴索引',pick('catalog',1-s.catalog,s.catalog?'收起索引':'按穴名或编号反查',s.catalog===1))

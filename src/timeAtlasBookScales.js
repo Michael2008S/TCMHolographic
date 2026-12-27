@@ -79,7 +79,7 @@ function earth({earth:k,spoke:i},c,controls){
    chart+=circle(160,140,49,ink)+text(160,140,k===3?'四 × 十八':k===2?'辰未戌丑':'居中 · 土',gold,15)
    for(let n=0;n<4;n++){
      const [x,y]=polar(n-1,4,111,160,140),m=months[n]
-     chart+=line(...polar(n-1,4,49,160,140),...polar(n-1,4,80,160,140))
+     chart+=line(...polar(n-1,4,49,160,140),...polar(n-1,4,k===3&&n%2===0?68:80,160,140))
      if(k===2)pins.push([x,y,'spoke',m,'春夏秋冬'[n]+' · '+c.yi.branches[m],i===m,74])
      else chart+=text(x,y,'春夏秋冬'[n]+(k===3?'末十八日':''),mint,14)
    }

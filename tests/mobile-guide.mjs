@@ -15,14 +15,14 @@ const requests=[]
 let corrupt=true
 const server=createServer(async(req,res)=>{
  const file=req.url.split('?')[0].slice(1)||'index.html'
- if(!/^(index.html|atlas.html|(?:mesh-[a-z]+|player|tts)-[a-f0-9]{16}\.(?:bin|mp3))$/.test(file)){
+ if(!/^(index\.html|atlas\.html|seminar-[a-f0-9]{16}\.js|(?:mesh-[a-z]+|player|tts)-[a-f0-9]{16}\.(?:bin|mp3))$/.test(file)){
    res.writeHead(404).end()
    return
  }
  try{
    requests.push(file)
    const bytes=await read(file)
-   const type=file.endsWith('html')?'text/html;charset=utf-8':file.endsWith('mp3')?'audio/mpeg':'application/octet-stream'
+   const type=file.endsWith('html')?'text/html;charset=utf-8':file.endsWith('.js')?'text/javascript;charset=utf-8':file.endsWith('mp3')?'audio/mpeg':'application/octet-stream'
    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'})
    if(file.startsWith('player-')){
      assert.ok(bytes.length<600*1024)
@@ -123,6 +123,20 @@ try{
    console.log(name,guide.rows.length,'shots')
    await page.goto('about:blank')
  }
+ // Keep mobile playback lightweight. Only the full atlas imports the
+ // adjacent seminar file, on opening a book lesson.
+ const [seminar]=new Set((await read('atlas.html')).toString().match(/seminar-[a-f0-9]{16}\.js/g))
+ assert.ok(seminar)
+ assert.equal(requests.includes(seminar),false)
+ await page.goto(base+'atlas.html')
+ await page.waitForSelector('#loading',{state:'hidden'})
+ await page.tap('#openStudyAtlas')
+ const atlas=page.locator('#timeAtlas')
+ await atlas.locator('#studyChoose').selectOption('42')
+ await atlas.locator('#studyHeading').getByText(/桂枝汤 · 桂枝、白芍/).waitFor()
+ assert.deepEqual(requests.filter(x=>x.startsWith('seminar-')),[seminar])
+ await atlas.locator('#leave').click()
+ console.log('V3 atlas fallback · linked books',seminar)
  // Tampered cached body must be refetched. Audio and PWA caches stay isolated.
  await page.goto(base+flash)
  await page.waitForSelector('#guidePlay:enabled')
