@@ -1041,7 +1041,7 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
   const prompt='用模型编排30秒英文左腕后两线导览'
   const plan={tool:'guide.plan',arguments:{...task,mode:'model',prompt}}
   const shots=['a','b','c','d'].map(uid=>({uid}))
-  async function run({stuck=false,stale=false,short=false}={}){
+  async function run({stuck=false,stale=false,short=false,order='然后切到第三镜，展示本镜出处。'}={}){
     let index=0,ready=false
     const actions=[],count=short?2:4
     const bus=createAgentBus({
@@ -1055,11 +1055,14 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
           if(!stuck&&action==='next')index++
           return {data:{action,active:true,shotIndex:index}}
         },
-        'evidence.get_active_cue'(){return {data:{active:true,shotIndex:index,shotUid:shots[index].uid,evidence:{items:[{}]}}}}
+        'evidence.get_active_cue'({shotUid}){
+          const n=shotUid?shots.findIndex(s=>s.uid===shotUid):index
+          return {data:{active:true,shotIndex:n,shotUid:shots[n].uid,evidence:{items:[{}]}}}
+        }
       }
     })
     const router=createAgentRouter({bus,planner:async({history})=>history.length?{done:true,reply:'待复核'}:plan})
-    const result=await router.handle(prompt+'，然后切到第三镜，展示本镜出处。',{consent:true})
+    const result=await router.handle(prompt+'，'+order,{consent:true})
     return {result,actions,trace:bus.getRecentTrace()}
   }
   const {result,actions,trace}=await run()
@@ -1069,6 +1072,24 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
   assert.deepEqual(trace.map(e=>e.tool),['guide.plan','playback.control','playback.control','evidence.get_active_cue'])
   assert.deepEqual(trace.map(e=>e.source.endsWith(':s2')),[true,false,false,false])
   assert.equal(result.results.at(-1).data.shotUid,'c')
+  for(const [order,id] of [
+    ['切到第 3 镜，打开本镜出处。','c'],
+    ['切換到第３個鏡頭，展示本鏡的出處。','c'],
+    ['跳到第3镜，查看第 2 镜 的出处。','b'],
+    ['switch to shot #3 and open the source for shot #1.','a']
+  ]){
+    const {result,actions}=await run({order})
+    assert.equal(result.ok,true,order)
+    assert.deepEqual(actions,['next','next'])
+    assert.equal(result.results.at(-1).data.shotUid,id,order)
+    assert.equal(result.modelCalls,2)
+  }
+  for(const order of ['切到第 9 镜，展示本镜出处。','跳转到第０个镜头。','显示第 5 镜 的原文。']){
+    const {result,actions}=await run({order})
+    assert.equal(result.code,'CLARIFICATION_NEEDED',order)
+    assert.equal(result.modelCalls,0)
+    assert.deepEqual(actions,[])
+  }
   for(const variant of [{stuck:true},{stale:true},{short:true}]){
     const {result,actions}=await run(variant)
     assert.equal(result.code,'INCOMPLETE_TASK')

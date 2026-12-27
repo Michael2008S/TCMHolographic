@@ -103,7 +103,7 @@ function shotNumber(word) {
 }
 
 function numberedSource(q) {
-  const zh = /(?:展示|查看|打开|显示|查验|核对|看看?|查)(?:一下)?\s*(?:第\s*([一二三四五六七八九十\d]+)|(首))\s*镜(?:头)?的?(?:出处|依据|来源|原文|引文)/.exec(q)
+  const zh = /(?:展示|查看|打开|显示|查验|核对|看看?|查)(?:一下)?(?:第([零一二三四五六七八九十\d]+)|(首))镜(?:头)?的?(?:出处|依据|来源|原文|引文)/.exec(q)
   if (zh) return shotNumber(zh[1] || zh[2])
   const request = /\b(?:show|open|display|check)\b[^.!?;,]{0,54}?\b(?:sources?|citations?|evidence|references?)\b(?: (?:for|of|on) (?:the )?(?:\w+ shot|shot #?\d+))?/i.exec(q)
   const en = /\b(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(request?.[0] || '')
@@ -168,10 +168,14 @@ function guideGoals(text,localOnly) {
   const firstLookup = beforePlan.classics && beforePlan.graph &&
     /再|然后|接着|\bthen\b/i.test(q.slice(Math.min(classicsAt,graphAt),Math.max(classicsAt,graphAt)))
       ? graphAt < classicsAt ? 'graph' : 'classics' : null
-  const numbered = numberedSource(q)
-  const currentSource = /(?:展示|查看|打开|显示|查验|查)(?:本|这一?|当前)镜(?:头)?的?(?:出处|依据|来源|原文)|\b(?:show|open|display|check)(?: me)? (?:the )?(?:sources?|citations?|evidence|references?) (?:for|of) (?:this|the current) shot\b/i.test(q)
+  // Only normalize spacing in the shot reference, never the user's source
+  // query, timing or the prompt submitted to the planner.
+  const shots = q.replace(/\s*(第\s*[零一二三四五六七八九十\d]+|首|本|这一?|当前)\s*个?\s*镜\s*(头)?\s*(的)?\s*/g,
+    (_,n,head,of)=>n.replace(/\s/g,'')+'镜'+(head||'')+(of||''))
+  const numbered = numberedSource(shots)
+  const currentSource = /(?:展示|查看|打开|显示|查验|查)(?:本|这一?|当前)镜(?:头)?的?(?:出处|依据|来源|原文)|\b(?:show|open|display|check)(?: me)? (?:the )?(?:sources?|citations?|evidence|references?) (?:for|of) (?:this|the current) shot\b/i.test(shots)
   const source = numbered != null || currentSource
-  const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([一二三四五六七八九十\d]+)镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(q)
+  const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([零一二三四五六七八九十\d]+)镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(shots)
   const share = /(?:再|然后|最后|并|发起|准备|生成)(?:发起|准备|生成)?(?:分享|二维码)|\b(?:then|and) (?:share|send|generate (?:a )?qr)\b/i.test(q)
   const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
   if (!model && !(create && (classics || graph || source || jump || share || hideBones))) return null
@@ -554,15 +558,16 @@ function nextShotStep(goals, results, guide) {
   const moves = results.slice(start+1)
   if (moves.length !== guide.shotIndex || !moves.every((r,i) => r.ok && r.tool === 'playback.control' &&
       r.data?.active && r.data.action === 'next' && r.data.shotIndex === i+1)) return
-  if (!goals.shot && lookup) {
-    // A source-only request should not move the playhead. A model-supplied
-    // identifier cannot select a different lesson or an earlier draft.
+  if (goals.shot && guide.shotIndex < goals.shot-1) return {tool:'playback.control',arguments:{action:'next'}}
+  if (goals.shot && guide.shotIndex !== goals.shot-1) return
+  if (goals.source && goals.sourceShot !== guide.shotIndex+1) {
+    // Even after a jump, the requested source may belong to a different
+    // shot. Resolve it in the same draft without moving the playhead.
     const shotUid = plan.shots[goals.sourceShot-1]?.uid
     if (shotUid) return {tool:'evidence.get_active_cue',arguments:{shotUid,cueIndex:0}}
     return
   }
-  if (guide.shotIndex < goals.shot-1) return {tool:'playback.control',arguments:{action:'next'}}
-  if (guide.shotIndex === goals.shot-1 && goals.source && goals.sourceShot === goals.shot) {
+  if (goals.source) {
     return {tool:'evidence.get_active_cue',arguments:{}}
   }
 }
