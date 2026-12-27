@@ -6,6 +6,39 @@ import {prepareDelivery,importGuide,guideReader,publicGuide,rapidGuide} from '..
 import {parseTask} from '../src/guideTask.js'
 import {publicAtlas} from '../src/shareLink.js'
 import {reviseGuide} from '../src/guidePlayback.js'
+import {quizCaptions} from '../src/guideQuiz.js'
+
+test('英文成人题在原文旁展示等量的线型或段落提示，离线回看与判分保持原样',async()=>{
+ for(const [text,expected] of [
+   ['右腕后两线',['Solid gold line','Dashed teal line']],
+   ['手大指和足大指',['Passage 1 · Spleen channel','Passage 2 · Lung channel']]
+ ]){
+   const draft=await runGuide(parseTask(text,{lang:'en'}))
+   const {code,received}=prepareDelivery(draft)
+   const {task,quiz,rows}=received
+   const before=structuredClone(quiz)
+   assert.deepEqual(quizCaptions(task,quiz),expected)
+   assert.doesNotMatch(expected.join(' '),/index|finger|thumb|toe|foot|hand|branch|correct/i)
+   assert.deepEqual(quizCaptions(task,{choices:quiz.choices,answer:1-quiz.answer}),expected)
+   assert.deepEqual(quizCaptions(task,{choices:[quiz.choices[0],'未知']}),[])
+   assert.deepEqual(quizCaptions(task,{choices:[quiz.choices[0],quiz.choices[0]]}),[])
+   assert.deepEqual(quizCaptions({...task,lang:'zh-Hant'},quiz),[])
+   const reader=guideReader(code)
+   const target=rows.findIndex(r=>r.uid===quiz.target)+1
+   assert.ok(target>0)
+   const items=reader.match(/<details><summary><strong lang="en">.*?<\/details>/g)
+   assert.equal(items.length,expected.length)
+   for(const [i,choice] of quiz.choices.entries()){
+     assert.ok(items[i].includes('<strong lang="en">'+expected[i]+'</strong><br><span lang="zh-Hant">'+choice+'</span>'))
+     assert.ok(items[i].includes('href="#step-'+target+'"'))
+     assert.ok(items[i].includes(i===quiz.answer?'<p>Correct':'<p>Check the passage'))
+   }
+   assert.deepEqual(quiz,before)
+   assert.equal(prepareDelivery(received).code,code)
+   const child=await runGuide({...task,audience:'child'})
+   assert.deepEqual(quizCaptions(child.task,child.quiz),[])
+ }
+})
 
 test('四类导览往返，不公开镜号、用户文字、暂停点、模型配置或答案记录',async()=>{
  for(const lang of ['zh-CN','zh-Hant','en'])for(const q of ['用30秒讲解左腕后两线','两个大指','游客呼吸','当前画面']){

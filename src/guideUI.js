@@ -1,4 +1,5 @@
 import {editionLabel} from './guideEdition.js'
+import {quizCaptions,showQuizChoice} from './guideQuiz.js'
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
 import {guideReader,prepareDelivery,importGuide,deliveryPreview} from './guideDelivery.js'
 import {drawQr,receiverChoice} from './localQr.js'
@@ -989,8 +990,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      reply.id='guideQuizFeedback'
      reply.setAttribute('aria-live','polite')
      const choiceButtons=[]
+     const captions=quizCaptions(task,quiz)
      quiz.choices.forEach((label,i)=>{
-       const btn=add(box,'button',label,()=>{
+       const btn=add(box,'button','',()=>{
          for(const [bi,b] of choiceButtons.entries())b.setAttribute('aria-pressed',String(bi===i))
          const index=rows.findIndex(r=>r.uid===quiz.target)
          const ok=i===quiz.answer
@@ -1007,6 +1009,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
            replayBtn.dataset.guideReplay=''
          }
        })
+       showQuizChoice(btn,label,captions[i])
        btn.dataset.guideChoice=String(i)
        btn.setAttribute('aria-pressed','false')
        choiceButtons.push(btn)

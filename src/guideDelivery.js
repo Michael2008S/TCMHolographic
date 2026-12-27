@@ -1,4 +1,5 @@
 import {applyEdition} from './guideEdition.js'
+import {quizCaptions} from './guideQuiz.js'
 import {composeScript} from './guideScript.js'
 import {guideDurationBounds,guideRanges} from './guideDecision.js'
 import {shortCode,shortInput} from './shortLesson.js'
@@ -150,8 +151,11 @@ export function guideReader(code){
    return '<article id="step-'+(i+1)+'"><small>'+String(i+1).padStart(2,'0')+' / '+rows.length+'　·　'+r.seconds+' s</small><h2>'+esc(r.title)+'</h2>'+origin+'<p>'+esc(r.cues.map(c=>c[1]).join(' '))+'</p>'+original+
      (proof?'<details><summary>'+say('图示与出处','References')+'</summary><ul>'+proof+'</ul></details>':'')+'</article>'
  }).join('')
- const test=quiz?'<article><h2>'+esc(quiz.prompt)+'</h2>'+quiz.choices.map((v,i)=>
-   '<details><summary>'+esc(v)+'</summary><p>'+(i===quiz.answer?say('回答正确','Correct'):say('再看看原句与图示','Check the passage and try again'))+' · <a href="#step-'+target+'">'+say('回看','Review')+'</a></p></details>').join('')+'</article>':''
+ const captions=quizCaptions(task,quiz)
+ const test=quiz?'<article><h2>'+esc(quiz.prompt)+'</h2>'+quiz.choices.map((v,i)=>{
+   const choice=captions[i]?'<strong lang="en">'+esc(captions[i])+'</strong><br><span lang="zh-Hant">'+esc(v)+'</span>':esc(v)
+   return '<details><summary>'+choice+'</summary><p>'+(i===quiz.answer?say('回答正确','Correct'):say('再看看原句与图示','Check the passage and try again'))+' · <a href="#step-'+target+'">'+say('回看','Review')+'</a></p></details>'
+ }).join('')+'</article>':''
  const credits=task.topic==='digits'?'':'<p>BodyParts3D © DBCLS · CC BY 4.0'+(rows.some(r=>usesZa({refs:r.proof}))?' · '+esc(zaLabel):'')+'</p>'
  return '<!doctype html><html lang="'+task.lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+title+'</title>'+
  '<style>body{max-width:42rem;margin:auto;padding:5vw;background:#f4f3ec;color:#203533;font:17px/1.65 system-ui;overflow-wrap:anywhere}article{background:white;border-radius:16px;padding:1.3rem;margin:1rem 0}article:target{outline:3px solid #348575}blockquote{border-left:3px solid #b78947;padding-left:1rem;margin:1rem 0}summary,a,small{color:#096155}summary{padding:10px;cursor:pointer}h2{line-height:1.3}code{font-size:.85em}</style><h1>'+title+'</h1><p>'+task.seconds+' s · '+

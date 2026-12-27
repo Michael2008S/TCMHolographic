@@ -133,6 +133,10 @@ try {
     await p.click('#agentTracePill > summary')
     assert.equal(await p.textContent('#agentGuideSubtitle'),await p.textContent('#projectLine'))
     assert.equal(await p.getAttribute('#agentGuideSubtitle','lang'),'en')
+    await p.click('#agentQuizBtn')
+    assert.deepEqual(await p.locator('#agentQuizChoices strong[lang=en]').allTextContents(),['Solid gold line','Dashed teal line'])
+    assert.deepEqual(await p.locator('#agentQuizChoices span[lang=zh-Hant]').allTextContents(),['循魚際，出大指之端','從腕後直出次指內廉'])
+    await p.click('.agentDrawerClose')
     const previous=await p.innerText('#agentGuideSubtitle')
     for(const [prompt,notice] of [
       ['請用日語製作右腕後兩線的30秒導覽','繁體中文'],

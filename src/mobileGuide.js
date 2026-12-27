@@ -1,4 +1,5 @@
 import {importGuide,deliveryPreview} from './guideDelivery.js'
+import {quizCaptions,showQuizChoice} from './guideQuiz.js'
 import {publicAtlas} from './shareLink.js'
 import {mobileScene} from './mobileScene.js'
 import {mobileSpeech} from './mobileSpeech.js'
@@ -161,14 +162,25 @@ function start(draft){
   if(!quiz)return
   $('#quiz summary').textContent=t('互动测验','互動測驗','Quiz')
   $('#quiz p').textContent=quiz.prompt
+  const captions=quizCaptions(draft.task,quiz)
   quiz.choices.forEach((text,i)=>{
     const option=document.createElement('button')
-    option.textContent=text
+    showQuizChoice(option,text,captions[i])
+    option.setAttribute('aria-pressed','false')
     option.onclick=()=>{
+      for(const b of $('#quiz div').children)b.setAttribute('aria-pressed',String(b===option))
       const correct=i===quiz.answer
       $('output').textContent=correct?t('回答正确','回答正確','Correct'):t('再观察一次','再觀察一次','Take another look')
       const target=rows.findIndex(r=>r.uid===quiz.target)
-      if(!correct&&target>=0){toggle(false);jump(target)}
+      if(!correct&&target>=0){
+        toggle(false)
+        jump(target)
+        if(captions.length){
+          const row=rows[target]
+          const review=(topic==='digits'?'Passage ':'Shot ')+(target+1)
+          $('output').textContent+=' · '+review+' · '+(row.citationData?.plain||row.cues[0][1])
+        }
+      }
     }
     $('#quiz div').append(option)
   })

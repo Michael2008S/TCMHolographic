@@ -229,6 +229,14 @@ async function primary(i){
    throw e
  }finally{await p.close()}
 }
+async function checkChoices(buttons,{task,quiz}){
+ const expected=task.lang==='en'&&task.audience==='visitor'&&/[\u3400-\u9fff]/.test(quiz.choices[0])
+   ?{wrist:['Solid gold line','Dashed teal line'],digits:['Passage 1 · Spleen channel','Passage 2 · Lung channel']}[task.topic]:null
+ if(!expected)return assert.deepEqual(await buttons.allTextContents(),quiz.choices)
+ assert.equal(await buttons.count(),quiz.choices.length)
+ assert.deepEqual(await buttons.locator('strong[lang=en]').allTextContents(),expected)
+ assert.deepEqual(await buttons.locator('span[lang=zh-Hant]').allTextContents(),quiz.choices)
+}
 async function receive(url,play=false,name=''){
  const draft=importGuide(url)
  const {task,rows,quiz}=draft
@@ -253,7 +261,17 @@ async function receive(url,play=false,name=''){
      }
      if(quiz){
        assert.ok((await p.textContent('#guideQuiz summary')).includes(quiz.prompt))
-       assert.deepEqual(await p.locator('[data-guide-choice]').allTextContents(),quiz.choices)
+       await checkChoices(p.locator('[data-guide-choice]'),draft)
+       if(task.topic==='digits'&&task.lang==='en'&&task.audience==='visitor'){
+         await p.click('#guideQuiz summary')
+         await p.locator('[data-guide-choice]').nth(1-quiz.answer).click()
+         assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'wrong')
+         await p.click('[data-guide-review]')
+         const idx=rows.findIndex(r=>r.uid===quiz.target)
+         assert.equal(await p.innerText('[data-guide-shot="'+idx+'"][open] blockquote'),rows[idx].citationData.quote)
+         await p.locator('[data-guide-choice]').nth(quiz.answer).click()
+         assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'correct')
+       }
      }
      if(play)await p.waitForSelector('#guideListen:enabled')
      const readyMs=Math.round(performance.now()-start)
@@ -298,7 +316,7 @@ async function receive(url,play=false,name=''){
      return {readyMs:Math.round(performance.now()-start)}
    }
    assert.equal(await p.locator('#guideTranscript button').count(),rows.length)
-   if(quiz)assert.deepEqual(await p.locator('#quiz button').allTextContents(),quiz.choices)
+   if(quiz)await checkChoices(p.locator('#quiz button'),draft)
    for(const [i,row] of rows.entries()){
      const parts=await p.locator('#guideTranscript button').nth(i).locator('span').allTextContents()
      assert.deepEqual(parts,row.cues.map(c=>c[1]))
@@ -320,11 +338,20 @@ async function receive(url,play=false,name=''){
      await p.waitForSelector('#retryMesh',{state:'hidden'})
      canvas=await p.locator('figure canvas').screenshot({path:target((name||'fast')+'-canvas.png')})
      await shot(p,name||'fast')
+   }
+   if(play||(task.topic==='digits'&&task.lang==='en'&&task.audience==='visitor')){
      await p.click('#quiz summary')
      await p.locator('#quiz button').nth(1-quiz.answer).click()
      assert.match(await p.innerText('output'),/Take another look|再觀察一次|再观察一次/)
+     const idx=rows.findIndex(r=>r.uid===quiz.target)
+     assert.ok((await p.innerText('#projectTitle')).includes(rows[idx].title))
+     if(task.lang==='en'&&task.audience==='visitor'&&/[\u3400-\u9fff]/.test(quiz.choices[0])){
+       assert.ok((await p.innerText('output')).includes(rows[idx].citationData.plain))
+       assert.ok(await p.locator('#quiz button').evaluateAll(nodes=>nodes.every(b=>b.scrollWidth<=b.clientWidth+1)))
+     }
      await p.locator('#quiz button').nth(quiz.answer).click()
      assert.match(await p.innerText('output'),/Correct|回答正確|回答正确/)
+     assert.equal(await p.locator('#quiz button').nth(quiz.answer).getAttribute('aria-pressed'),'true')
    }
    return {readyMs,canvas}
  }catch(e){

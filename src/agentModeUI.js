@@ -3,6 +3,7 @@
 import css from './agentMode.css'
 import { shelfTitle, showShelf } from './guideShelf.js'
 import { importGuide } from './guideDelivery.js'
+import { quizCaptions, showQuizChoice } from './guideQuiz.js'
 import { guideChoice } from './agentRouter.js'
 import { exhibitFrames } from './guideTask.js'
 import { guideRanges } from './guideDecision.js'
@@ -719,8 +720,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     card.append(el('strong', { className: 'agentQuizPrompt' }, quiz.prompt))
     const choicesWrap = el('div', { id: 'agentQuizChoices' })
     const resultOut = el('output', { id: 'agentQuizResult', role: 'status', 'aria-live': 'polite' })
+    const captions = quizCaptions(state.guide, quiz)
     quiz.choices.forEach((label, idx) => {
-      const btn = el('button', { type: 'button', 'data-agent-quiz-choice': String(idx) }, label)
+      const btn = el('button', { type: 'button', 'data-agent-quiz-choice': String(idx) })
+      showQuizChoice(btn, label, captions[idx])
       btn.onclick = async () => {
         const copy = curCopy()
         const res = await bus.executeTool('quiz.answer', { choiceIndex: idx, autoReviewOnWrong: true }, { source: 'agent_ui' })

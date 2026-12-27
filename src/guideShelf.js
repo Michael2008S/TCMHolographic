@@ -1,4 +1,5 @@
 import {applyEdition,editorialRow} from './guideEdition.js'
+import {quizCaptions} from './guideQuiz.js'
 // Separate from creator works. Persist only locally verified catalogue codes,
 // never raw tasks, answers, usage history, provider settings or generated HTML.
 import {importGuide,prepareDelivery,deliveryPreview} from './guideDelivery.js'
@@ -154,7 +155,11 @@ export function showShelf({host,lang,bus,el,opened}){
      line.append(timing,document.createTextNode(' s'))
      panel.append(line)
    }
-   if(draft.quiz)panel.append(el('p',{},draft.quiz.prompt+' · '+draft.quiz.choices[draft.quiz.answer]))
+   if(draft.quiz){
+     const {prompt,choices,answer}=draft.quiz
+     const caption=quizCaptions(draft.task,draft.quiz)[answer]
+     panel.append(el('p',{},[prompt,caption,choices[answer]].filter(Boolean).join(' · ')))
+   }
    panel.append(form)
    const total=el('small',{role:'status'})
    const tools=el('div',{className:'agentAuditActions'})
