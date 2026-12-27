@@ -744,15 +744,25 @@ test('a compound guide verifies the requested shot, search order, actual mode an
   const plan=['guide.plan',guide]
   const next=index=>['playback.control',{action:'next',active:true,shotIndex:index}]
   const cue=['evidence.get_active_cue',{active:true,shotIndex:0,shotUid:'a',evidence:{items:[{}]}}]
-  const run=(input,steps)=>{
+  const run=(input,steps,reply='已完成')=>{
     let i=0
     const proxy={...bus,
       getWorldState:()=>({...bus.getWorldState(),guide:{active:true,shotIndex:steps.slice(0,i)
         .findLast(([name])=>name==='playback.control')?.[1].shotIndex ?? 0}}),
       executeTool:async tool=>({ok:true,tool,data:steps[i++][1]})}
     return createAgentRouter({bus:proxy,maxRetries:0,planner:async({step})=>steps[step]
-      ?{tool:steps[step][0],arguments:{}}:{done:true,reply:'已完成'}}).handle(input,{consent:true})
+      ?{tool:steps[step][0],arguments:{}}:{done:true,reply}}).handle(input,{consent:true})
   }
+  const museum='给展馆准备一段演示，先检索腕后的古籍原文，再用模型编排30秒英文右腕后两线导览，最后展示第一镜出处。'
+  for(const summary of [
+    '已检索《灵枢·经脉》腕后原文，并完成30秒右腕后两线模型导览，暂停于第一镜；出处为图谱结构化引文，非古籍原句，待专业复核。',
+    '已檢索古籍，圖譜只用作圖示參考。待專業複核。',
+    'I have searched the classics. The graph is an illustration pending review.'
+  ])assert.equal((await run(museum,[search,plan,cue],summary)).ok,true,summary)
+  for(const summary of ['已检索古籍与图谱。','已检索古籍，并查询了知识图谱。','I have searched the classics and the graph.']){
+    assert.deepEqual((await run(museum,[search,plan,cue],summary)).missing,['查询图谱关系'],summary)
+  }
+  assert.deepEqual((await run(museum.replace('古籍原文','古籍原文与图谱'),[search,plan,cue])).missing,['查询图谱关系'])
   const jump='查一下腕后分支的古籍原文，再做英文30秒右腕后两线导览，最后切到第三镜。'
   assert.equal((await run(jump,[search,plan,next(1),next(2)])).ok,true)
   for(const steps of [[search,plan],[plan,search,next(2)],[search,next(2),plan],[search,plan,next(2),next(1)],[plan,next(2)]]){

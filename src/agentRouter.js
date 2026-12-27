@@ -438,7 +438,9 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
   const explanation = /^(请)?(解释|说明|如何|怎么|怎样|为什么|教我如何|告诉我如何|what |how |why |explain )/i.test(request) && !/然后|再帮我|并执行|and then/i.test(request)
-  const operations = classicsOnly ? '检索古籍' : (explanation ? '' : request) + '\n' + (/已|完成|成功|done|completed|have |hidden|generated/i.test(claim) ? claim : '')
+  const requested = classicsOnly ? '检索古籍' : explanation ? '' : request
+  const completed = !classicsOnly && /已|完成|成功|done|completed|have |hidden|generated/i.test(claim) ? claim : ''
+  const operations = requested + '\n' + completed
   const successes = results.filter(r => r.ok)
   const has = (tool, valid = () => true) => successes.some(r => r.tool === tool && valid(r.data))
   const missing = []
@@ -446,8 +448,10 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
     state.viewport?.layers?.[restoreLayer] !== true)) missing.push('恢复上次隐藏的图层')
   if (!restoreLayer && /隐藏|关闭|hide|turn off/i.test(operations) && /骨骼|骨架|bones?|skeleton/i.test(operations)
     && (!has('viewport.set_layers', d => d?.bones === false) || state.viewport?.layers?.bones !== false)) missing.push('隐藏骨骼')
-  // Don't combine a verb in the request with an unrelated noun in the reply.
-  const searches = operations.split('\n').filter(line => /检索|查找|查询|查阅|搜索|search|look up|query/i.test(line)).join(' ')
+  // Keep the full request. In a summary, "searched the classics" and a
+  // separate note about graph provenance do not claim a graph lookup.
+  const searches = [requested, ...completed.split(/[,，;；。.!?！？\n]/)]
+    .filter(clause => /检索|查找|查询|查阅|搜索|search|look up|query/i.test(clause)).join(' ')
   const planned = successes.findLastIndex(r => r.tool === 'guide.plan')
   const plan = successes[planned]?.data
   const changed = successes.findLastIndex(r => ['guide.plan','guide.revise','session.undo'].includes(r.tool))
