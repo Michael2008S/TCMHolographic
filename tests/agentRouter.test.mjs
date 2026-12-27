@@ -787,6 +787,46 @@ test('a compound guide verifies the requested shot, search order, actual mode an
   }
 })
 
+test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜，停滞或旧镜凭据不能通过',async()=>{
+  const task={topic:'wrist',lang:'en',side:'L',seconds:30}
+  const prompt='用模型编排30秒英文左腕后两线导览'
+  const plan={tool:'guide.plan',arguments:{...task,mode:'model',prompt}}
+  const shots=['a','b','c','d'].map(uid=>({uid}))
+  async function run({stuck=false,stale=false,short=false}={}){
+    let index=0,ready=false
+    const actions=[],count=short?2:4
+    const bus=createAgentBus({
+      readWorld:()=>({viewport:{webglAvailable:true,ready:true},guide:ready?
+        {...task,active:true,shareable:true,shotCount:count,shotIndex:index,shotUid:stale?'old':shots[index].uid}:{active:false}}),
+      captureSnapshot:()=>({index}),
+      tools:{
+        'guide.plan'(){ready=true;return {data:{task,mode:'model',shareable:true,shots:shots.slice(0,count)}}},
+        'playback.control'({action}){
+          actions.push(action)
+          if(!stuck&&action==='next')index++
+          return {data:{action,active:true,shotIndex:index}}
+        },
+        'evidence.get_active_cue'(){return {data:{active:true,shotIndex:index,shotUid:shots[index].uid,evidence:{items:[{}]}}}}
+      }
+    })
+    const router=createAgentRouter({bus,planner:async({history})=>history.length?{done:true,reply:'待复核'}:plan})
+    const result=await router.handle(prompt+'，然后切到第三镜，展示本镜出处。',{consent:true})
+    return {result,actions,trace:bus.getRecentTrace()}
+  }
+  const {result,actions,trace}=await run()
+  assert.equal(result.ok,true)
+  assert.deepEqual(actions,['next','next'])
+  assert.equal(result.modelCalls,2)
+  assert.deepEqual(trace.map(e=>e.tool),['guide.plan','playback.control','playback.control','evidence.get_active_cue'])
+  assert.deepEqual(trace.map(e=>e.source.endsWith(':s2')),[true,false,false,false])
+  assert.equal(result.results.at(-1).data.shotUid,'c')
+  for(const variant of [{stuck:true},{stale:true},{short:true}]){
+    const {result,actions}=await run(variant)
+    assert.equal(result.code,'INCOMPLETE_TASK')
+    assert.deepEqual(actions,variant.stuck?['next']:[])
+  }
+})
+
 test('同一任务已有合格导览时拒绝重复付费编排，仍要核对出处，新一轮可重新生成',async()=>{
   const task={topic:'wrist',lang:'en',side:'R',seconds:30}
   const prompt='用模型编排30秒英文右腕后两线导览'

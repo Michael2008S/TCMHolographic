@@ -439,6 +439,24 @@ function requestedGuide(draft, goals) {
     Object.entries(goals.expected).every(([key,value]) => draft.task?.[key] === value)
 }
 
+// A requested shot is an ordinal, whereas seek moves within one shot.
+// Follow the fresh plan one verified step at a time, through the usual bus.
+function nextShotStep(goals, results, guide) {
+  if (!goals?.shot || !guide?.active || !guide.shareable || !guide.shotUid) return
+  const start = results.findLastIndex(r => r.tool === 'guide.plan')
+  const plan = results[start]?.data
+  if (!results[start]?.ok || !requestedGuide(plan,goals) || goals.model && plan.mode !== 'model' ||
+      plan.shots.length !== guide.shotCount || goals.shot > guide.shotCount ||
+      plan.shots[guide.shotIndex]?.uid !== guide.shotUid) return
+  const moves = results.slice(start+1)
+  if (moves.length !== guide.shotIndex || !moves.every((r,i) => r.ok && r.tool === 'playback.control' &&
+      r.data?.active && r.data.action === 'next' && r.data.shotIndex === i+1)) return
+  if (guide.shotIndex < goals.shot-1) return {tool:'playback.control',arguments:{action:'next'}}
+  if (guide.shotIndex === goals.shot-1 && goals.source && goals.sourceShot === goals.shot) {
+    return {tool:'evidence.get_active_cue',arguments:{}}
+  }
+}
+
 function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnly, goals) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
@@ -470,8 +488,12 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
     if (!plan?.shareable || !requestedGuide(draft, goals)) missing.push('生成符合要求的导览')
     if (goals.shot) {
       const last = successes.slice(changed+1).findLast(r=>r.tool==='playback.control')?.data
-      if (!last?.active || last.shotIndex !== goals.shot-1 || state.guide?.shotIndex != null &&
-          state.guide.shotIndex !== goals.shot-1) missing.push('切到第'+goals.shot+'镜')
+      const index = goals.shot-1
+      const current = state.guide
+      const atStart = !last && index === 0 && current?.active && current.shotUid && current.shotUid === draft?.shots?.[0]?.uid
+      if (!atStart && (!last?.active || last.shotIndex !== index) ||
+          current?.shotIndex != null && current.shotIndex !== index ||
+          current?.shotUid && current.shotUid !== draft?.shots?.[index]?.uid) missing.push('切到第'+goals.shot+'镜')
     }
   } else if (/(生成|制作|创建|编排|generate|make|create).{0,20}(导览|guide|tour)/i.test(operations)
     && !has('guide.plan', d => d?.shareable && d?.shots?.length)) missing.push('生成可用导览')
@@ -703,10 +725,11 @@ export function createAgentRouter({
         if (interrupted()) return stopped()
 
         const stepState = bus.getWorldState({ includeVisibleParts: false })
-        if (!session) requests.planner++
+        const localStep = nextShotStep(route.goals,results,stepState.guide)
+        if (!session && !localStep) requests.planner++
         let proposal
         try {
-          proposal = await wait(planner({
+          proposal = localStep || await wait(planner({
             input: route.input,
             step,
             maxSteps,
@@ -814,7 +837,7 @@ export function createAgentRouter({
 
         if (interrupted()) return stopped()
         const res = await wait(bus.executeTool(proposal.tool, proposal.arguments || {}, {
-          source: `${source}:s2`, session, signal: linkedSignal, interrupted
+          source: localStep ? source : `${source}:s2`, session, signal: linkedSignal, interrupted
         }))
         if (interrupted()) return stopped()
         results.push(res)
