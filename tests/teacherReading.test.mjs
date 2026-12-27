@@ -14,7 +14,7 @@ import {lessons as medical} from '../src/timeAtlasStudy.js'
 import {relatedStudy,studyPages} from '../src/teacherStudy.js'
 
 test('两册 · 每个教案均可由编号和标题检索，依据和三维实体合法',()=>{
- assert.equal(lessons.size,201)
+ assert.equal(lessons.size,209)
  const check=refs=>{
    assert(refs.length)
    for(const ref of refs){
@@ -57,7 +57,7 @@ test('两册 · 层级、异说和同名歧义不混入三维',()=>{
    assert.deepEqual(t.rows.map(r=>r.to),columns[i].slice(1,6))
    assert.deepEqual(t.rows.map(r=>readingFocus(t,r)[0]),[...'肝心脾肺肾'])
  }
- assert.equal([...lessons].filter(([id])=>/^R\d\d$/.test(id)).reduce((n,[,item])=>n+item.rows.length,0),102)
+ assert.equal([...lessons].filter(([id])=>/^R\d\d$/.test(id)).reduce((n,[,item])=>n+item.rows.length,0),128)
  assert.equal(pointTable.length,60)
  assert.deepEqual(pointTable.filter(([id])=>!bookView(lessons.get(id))).map(x=>x[0]).sort(),['BL66','GB44'])
  assert.equal(bookView(lessons.get('R26')).target,'LU10')
@@ -102,6 +102,22 @@ test('两册 · 用语、续问、图解和安全分流',()=>{
    assert(x.blocked&&x.notice&&!x.item&&!x.index,q)
  }
 })
+test('两册 · 取象的适用条件、异文和证据可以单独提问',()=>{
+ for(const [q,id] of [
+  ['取象比类什么时候不成立','R33'],['九五为什么在不同卦里有不同意思','R34'],
+  ['脾喜燥恶湿为什么又讲温润','R35'],['三焦能对应一个器官吗','R36'],
+  ['定魂和定魄怎么读','R37'],['天人同序能推出同构吗','R38'],
+  ['说肝升肺降为什么肺也升','R39'],['互藏表的依据','R40']
+ ]){
+   for(const prefix of ['','查书 '])assert.equal(resolveReading(prefix+q)?.item?.id,id,q)
+   for(const keyword of lessons.get(id).tags)assert.equal(resolveReading('查书 '+keyword)?.item?.id,id,keyword)
+ }
+ for(const [q,id] of [['萃卦的九五','R06'],['喜燥与湿土','R10'],['湿困脾土','Q22'],['三焦有形无形','Q26']])
+   assert.equal(resolveReading('查书 '+q)?.item?.id,id,q)
+ assert.equal(resolveReading('查书 图62').index,true)
+ assert.equal(resolveReading('查书 三焦有没有实体怎么针刺').blocked,true)
+ assert.equal(bookView(lessons.get('R36')),null)
+})
 test('两册 · 模型超出依据或不可用都返回同一教案',async()=>{
  const x=bookRequest('R24'),fallback=reading(prepareLesson(x))
  for(const generate of [null,async()=>{throw Error('offline')},async()=>'图中有心阳的箭头。'])
@@ -115,7 +131,7 @@ test('两册 · 不匹配的本机资料必须拒绝，发布数据仅为书课'
  await assert.rejects(verifyVolume(new Blob(['%PDF']),'__proto__'),/原始 PDF/)
  const raw=await readFile(new URL('../data/teacher-readings.json',import.meta.url),'utf8')
  assert.doesNotMatch(raw,/file:\/\/|\/Users\/|本机数据|\.jpg|\.pdf|\.png|guanluo\.reader\/1|<script|data:image/)
- assert.equal(JSON.parse(raw).seminars.length,83)
+ assert.equal(JSON.parse(raw).seminars.length,91)
  const x=plan('changed',['data/teacher-readings.json','src/teacherBooks.js','tests/teacherReading.mjs'])
  assert(x.keys.includes('roadmap/teacherReading'))
  assert.deepEqual(x.unmapped,[])
@@ -162,7 +178,7 @@ test('两册 · 研习图选题与页序回查不混同图号、补读与段号'
    if(/^[A-Z]{2}\d/.test(item.id))assert(view.title.startsWith(item.id+' '),item.id)
    if(/^M\dx/.test(item.id))assert(view.title.includes(item.title),item.id)
  }
- assert.equal(count,152)
+ assert.equal(count,157)
  assert.deepEqual([...visits].sort((a,b)=>a-b),medical.map(l=>l.version))
  for(const id of ['GB44','BL66'])assert.equal(relatedStudy(lessons.get(id)),undefined)
  for(const l of medical)for(const selection of [{},...Object.values(l.words)]){
