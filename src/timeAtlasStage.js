@@ -192,6 +192,9 @@ export async function stage($,source,onSelect){
       if(id==='kidneys'||id==='lungs')center.x=-.068
       label(i,center,i,i?.60:.34,'位置参照',name,col)
     })
+    channels.forEach((id,i)=>{
+      label(i,routePoint(id,!i),i?0:1,i?.67:.45,channels.length===1?hours[id].label+'配属':(i?'紫线':'金线')+' · '+hours[id].id,hours[id].name,meridianColors[i])
+    })
     if(state.yi.spot){
       const [point,color,name]=state.yi.spot
       label(0,point,1,point[1]<0?.66:.32,'形体取象',name,color)

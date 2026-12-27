@@ -37,3 +37,29 @@ test('V5.8 两张方位图能按卦追踪或按方向锁定，形体不套五行
  assert.equal(yi.physical.离,'目')
  assert.equal(yi.organs[2],'心')
 })
+
+import {hours,at,read,setHour} from '../src/timeAtlasCycles.js'
+
+test('V5.9 逐时同支查经，正反向一致，十二步换爻与月序相互独立',()=>{
+ const base=read(at('2026-09-25','04:00')),figure=lessons[2].figure
+ assert.equal(yi.cycleAt(base),'泰')
+ for(let i=0;i<12;i++){
+   const current=yi.stamp(i),before=yi.stamp(i-1)
+   assert.equal([...current].filter((v,k)=>v!==before[k]).length,1)
+   assert.notEqual(current[i%6],before[i%6])
+   assert.equal(yi.stamp(yi.opposite(i)),[...current].map(v=>v==='1'?'0':'1').join(''))
+   const h=yi.hourAt(i),time=read(setHour(base,h))
+   assert.equal(yi.indexAt(time),i)
+   const v=figure({scale:0,step:9},time)
+   assert.deepEqual(v.routes,[hours[h].id])
+   assert(v.fighead.includes(yi.cycle[i]))
+   assert(v.read.includes(hours[h].name))
+   const month=figure({scale:1,step:i},base)
+   assert.deepEqual(month.routes,[])
+   assert(month.fighead.includes(yi.months[i]+'月'))
+   assert.doesNotMatch(month.diagram+v.read,/undefined|NaN/)
+ }
+ for(const [clock,g] of [['22:59','坤'],['23:00','复'],['00:59','复'],['01:00','临'],['11:00','姤']]){
+   assert.equal(yi.cycleAt(read(at('2026-09-25',clock))),g)
+ }
+})

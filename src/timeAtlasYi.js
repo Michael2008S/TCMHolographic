@@ -1,12 +1,13 @@
-import {switchDirection} from './timeAtlasYiModel.js'
+import {hours,setHour} from './timeAtlasCycles.js'
+import {switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
  `<button data-yi="${key}" data-n="${i}" aria-pressed="${current===i}">${label}</button>`).join('')
 
 // Time Atlas owns the date, the view and all playback of the clock.
-export function setupYi($,render){
- const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,answers:[]}
+export function setupYi($,render,jump){
+ const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,answers:[]}
  const parts=['yiLessons','yiPlot','yiPanel']
  const cache=new Map()
  function fill(id,html){
@@ -42,7 +43,7 @@ export function setupYi($,render){
    $('summary').innerHTML=`<p>${view.under}</p>
      <small>潘毅《寻回中医失落的元神》· PDF 页序</small>
      <div id="yiSources">${view.refs}</div><small>传统取象与模型示意，不能据此诊断。</small>`
-   return {lights:view.lights||[],routes:[],spot:view.spot}
+   return {lights:view.lights||[],routes:(view.routes||[]).map(id=>hours.findIndex(h=>h.id===id)),spot:view.spot}
  }
  function act(b,time){
    const key=b.dataset.yi,n=Number(b.dataset.n)
@@ -56,11 +57,16 @@ export function setupYi($,render){
        $('left').scrollTop=0
      }
      if(key==='lens')s.dir=switchDirection(s.dir,s.lens,n,s.hold)
-     if(!['gua','layer','lens','dir','hold','section'].includes(key))return
-     s[key]=n
-     render()
+     if(key==='scale'&&n===1&&s.scale===0)s.step=indexAt(time)
+     if(key==='step'&&s.scale===0){
+       jump(setHour(time,hourAt(n)),'消息卦选时')
+     }else{
+       if(!['gua','layer','lens','dir','hold','section','scale','step'].includes(key))return
+       s[key]=n
+       render()
+     }
    }
    group?.querySelector(`button[data-yi="${key}"][data-n="${n}"]`)?.focus({preventScroll:true})
  }
- return {update,act}
+ return {update,act,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

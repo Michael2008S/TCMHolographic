@@ -40,7 +40,7 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
- const yiView=setupYi($,render)
+ const yiView=setupYi($,render,jump)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -145,6 +145,8 @@ function comparison(){
  txt('swap','切至 '+(sel?'A':'B')+' · '+(dateOf(s.ms)===dateOf(old.ms)?clock(old.ms):dateOf(old.ms)))
  const fields=[['四季',t=>seasonNames[t.season]],['节气',t=>t.term.name],['时辰',t=>t.hour.label],['配经',t=>t.hour.name],['岁运',t=>t.yearName],['司天',t=>qi[t.chief]],['在泉',t=>qi[t.below]],['主运',t=>phases[t.j]],['客运',t=>phases[t.visitors[t.j]]],['主气',t=>qi[t.mainQi]],['客气',t=>qi[t.guestQi]]]
  if(mode===2)fields.push(['岁运选读',t=>readingMap(t)[0].image],['气步选读',t=>readingMap(t)[1].image])
+ const field=mode===6&&yiView.comparison()
+ if(field)fields.push(field)
  let changed=[],fixed=[]
  for(const [label,fn] of fields){
    if(fn(old)===fn(s))fixed.push(label)

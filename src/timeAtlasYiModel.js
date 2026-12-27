@@ -8,7 +8,8 @@ export const echoes=s=>[0,1,2].map(i=>s[i]!==s[i+3])
 export const trigram=s=>Object.keys(bits).find(k=>bits[k]===s)
 export const titles=['水火既济','火水未济','地天泰','天地否']
 export const forms=[hex('离','坎'),hex('坎','离'),hex('乾','坤'),hex('坤','乾')]
-export const branches=[...'子丑寅卯辰巳午未申酉戌亥']
+import {branches,hours,mod} from './timeAtlasCycles.js'
+export {branches,mod}
 
 export const physical={乾:'首',兑:'口',离:'目',震:'足',巽:'股',坎:'耳',艮:'手',坤:'腹'}
 export const locks={乾:[0,.746,.07],兑:[0,.638,.145],离:[.033,.686,.142],震:[.18,-.794,.095],巽:[.11,-.224,.093],坎:[.065,.665,.043],艮:[.584,.027,.053],坤:[0,.185,.125]}
@@ -23,3 +24,17 @@ export const context=['后天正东取震雷初动，作者借春晨的起势讲
 
 export const grid=lens=>lens===1?early:later
 export const switchDirection=(dir,from,to,hold)=>hold?grid(to).indexOf(grid(from)[dir]):dir
+
+export const months='十一 十二 正 二 三 四 五 六 七 八 九 十'.split(' ')
+export const cycle='复 临 泰 大壮 夬 乾 姤 遯 否 观 剥 坤'.split(' ')
+export function stamp(i){
+ const m=mod(i,12),n=m%6+1
+ return (m<6?'1':'0').repeat(n)+(m<6?'0':'1').repeat(6-n)
+}
+export const opposite=i=>mod(i+6,12)
+export const equalCount=i=>cycle.findIndex((_,j)=>i!==j&&count(stamp(i))===count(stamp(j)))
+
+// 消息从子起，经脉目录从寅起，两者只能用地支对读。
+export const indexAt=time=>branches.indexOf(time.hour.label[0])
+export const hourAt=index=>hours.findIndex(h=>h.label===branches[index]+'时')
+export const cycleAt=time=>cycle[indexAt(time)]

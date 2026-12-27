@@ -56,3 +56,9 @@
 #yiDiagram .yiWheel button svg{width:51%;height:36%}
 #yiDiagram .yiWheel button b{font-weight:500;font-size:clamp(12px,1vw,14px)}
 #yiDiagram button.yiPeer{border-color:#b8ddd4;border-style:dashed}
+
+#yiDiagram .yiWheel .twelve{width:17%;height:17%;border-radius:24%;gap:2px}
+#yiDiagram .yiWheel .twelve b{font-size:12px}
+#yiDiagram .yiWheel .twelve svg{height:50%}
+#yiControls [data-yi=step]{min-width:40%;white-space:nowrap}
+@media(max-width:365px){#yiDiagram .yiWheel .twelve b{font-size:11px}}
