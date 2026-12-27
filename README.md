@@ -2,6 +2,8 @@
 
 开源软件 · 本地优先 · 无需账号 · **5.6.0-preview.1**
 
+- **5.6.0**　打开[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，从首页进入「天人时序」，试试用「秋分示例」对照不同年份与时辰。参见[天人时序使用说明](./docs/time-atlas.md)。
+
 - **4.37.0**　[免密试用三维导览](https://michael2008s.github.io/TCMHolographic/atlas.html?agent=1)。选择展项、查看工具实际结果、逐镜核对、改稿和交给手机。普通二维码默认打开 V2 Plus 弹窗版，可切换 V3 快速版。参见[试用与复验指南](./docs/competition-delivery.md)。
 
 - **4.36.0**　按导出画面预演混合课、分章续读与恢复核对。参见[开发与验证记录](./docs/culture-436.md)。
@@ -123,9 +125,9 @@
 [人体、时间与东方水墨](./docs/time-and-ink.md) · [贡献指南](./CONTRIBUTING.md) · [隐私与安全](./SECURITY.md) · [软件许可](./LICENSE) · [第三方声明和内容范围](./THIRD_PARTY_NOTICES.md) · [版本记录](./CHANGELOG.md)
 
 <!-- published-preview -->
-**已发布的待审预览 v4.37.0-preview.2**　构建 `d09aeb2d2d`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v4.37.0-preview.2)
+**已发布的待审预览 v5.6.0-preview.1**　构建 `63c26a2957`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.6.0-preview.1)
 
-[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v4.37.0-preview.2/GuanLuo-4.37.0-preview.2-source.zip)
+[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.6.0-preview.1/GuanLuo-5.6.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.6.0-preview.1/GuanLuo-5.6.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.6.0-preview.1/GuanLuo-5.6.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.6.0-preview.1/GuanLuo-5.6.0-preview.1-source.zip)
 
 下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。
 <!-- /published-preview -->
