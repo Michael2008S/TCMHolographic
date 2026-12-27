@@ -766,6 +766,48 @@ test('explicit planning and compound guide requests cannot be consumed by a loca
   assert.equal(calls,5)
 })
 
+test('先查图谱和古籍才能付费编排，拒绝空查、无关关系与跳步，纠正后只生成一份',async()=>{
+  const goal='先查询腕后图谱关系，再检索古籍原文，用模型编排30秒右腕后两线导览，最后打开第一镜出处。'
+  const task={topic:'wrist',side:'R',seconds:30}
+  const graph={tool:'knowledge.query_graph',arguments:{}}
+  const search={tool:'knowledge.search_classics',arguments:{topic:'wrist',query:'肺手太阴之脉'}}
+  const plan={tool:'guide.plan',arguments:{...task,prompt:'右腕后两线导览',mode:'model'}}
+  const cue={tool:'evidence.get_active_cue',arguments:{}}
+  async function run(proposals,edges=[{id:'R03'},{id:'R04'},{id:'R05'}],items=[{id:'w1',quote:'從腕後直出次指內廉'}],input=goal){
+    const called=[]
+    const data={
+      'knowledge.query_graph':{edges},'knowledge.search_classics':{items},
+      'guide.plan':{task,shareable:true,mode:'model',shots:[{uid:'a'}]},
+      'evidence.get_active_cue':{active:true,shotIndex:0,shotUid:'a',evidence:{items:[{}]}}
+    }
+    const bus=createAgentBus({captureSnapshot:()=>({}),readWorld:()=>({}),
+      tools:Object.fromEntries(Object.entries(data).map(([name,d])=>[name,()=>{called.push(name);return {data:d}}]))})
+    const router=createAgentRouter({bus,planner:async({step})=>proposals[step]||{done:true,reply:'待复核。'}})
+    return {out:await router.handle(input,{consent:true}),called}
+  }
+  const corrected=await run([search,graph,search,plan,cue])
+  assert.equal(corrected.out.ok,true)
+  assert.equal(corrected.out.results[0].invalid,'lookup_required')
+  assert.match(corrected.out.results[0].reason,/knowledge.query_graph/)
+  assert.deepEqual(corrected.called,[graph.tool,search.tool,plan.tool,cue.tool])
+  for(const edges of [[],[{id:'PAIR01'}]]){
+    const {out,called}=await run([graph,plan],edges)
+    assert.equal(out.ok,false)
+    assert.deepEqual(called,[graph.tool])
+  }
+  const empty=await run([graph,search,plan],undefined,[])
+  assert.deepEqual(empty.called,[graph.tool,search.tool])
+  assert.equal(empty.out.ok,false)
+  const reverse=goal.replace('先查询腕后图谱关系，再检索古籍原文','先检索腕后古籍原文，再查询图谱关系')
+  const res=await run([graph,search,graph,plan,cue],undefined,undefined,reverse)
+  assert.equal(res.out.ok,true)
+  assert.deepEqual(res.called,[search.tool,graph.tool,plan.tool,cue.tool])
+  const separate='先检索腕后古籍原文，用模型编排30秒右腕后两线导览，然后查询腕后图谱关系，最后打开第一镜出处。'
+  const after=await run([search,plan,graph,cue],undefined,undefined,separate)
+  assert.equal(after.out.ok,true)
+  assert.deepEqual(after.called,[search.tool,plan.tool,graph.tool,cue.tool])
+})
+
 test('a compound guide verifies the requested shot, search order, actual mode and resulting task',async()=>{
   const {bus}=makeTestBus()
   const task={topic:'wrist',side:'R',seconds:30,lang:'en',audience:'visitor'}

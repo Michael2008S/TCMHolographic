@@ -6,6 +6,7 @@ import { guard, notices } from './chatKnowledge.js'
 import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
 import { edges } from './graphData.js'
+import { wristRelations } from './guideEvidence.js'
 import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
@@ -118,8 +119,17 @@ function guideGoals(text) {
   const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(q)
   const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare|new(?= .{0,40}\b(?:tour|guide)))\b/i.exec(q)
   const lookup = /检索|查找|查询|查阅|搜索|查一下|查原文|查古籍|\b(?:search|look up|find|query)\b/i.exec(q)
-  const classics = lookup && /古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i.test(q)
-  const graph = lookup && /图谱|知识关系|\bgraph\b/i.test(q)
+  const classicsAt = q.search(/古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i)
+  const graphAt = q.search(/图谱|知识关系|\bgraph\b/i)
+  const classics = lookup && classicsAt >= 0
+  const graph = lookup && graphAt >= 0
+  const beforePlan = {
+    classics:classics && Math.max(lookup.index,classicsAt) < create?.index,
+    graph:graph && Math.max(lookup.index,graphAt) < create?.index
+  }
+  const firstLookup = beforePlan.classics && beforePlan.graph &&
+    /再|然后|接着|\bthen\b/i.test(q.slice(Math.min(classicsAt,graphAt),Math.max(classicsAt,graphAt)))
+      ? graphAt < classicsAt ? 'graph' : 'classics' : null
   const numbered = numberedSource(q)
   const currentSource = /(?:展示|查看|打开|显示|查验|查)(?:本|这一?|当前)镜(?:头)?的?(?:出处|依据|来源|原文)|\b(?:show|open|display|check)(?: me)? (?:the )?(?:sources?|citations?|evidence|references?) (?:for|of) (?:this|the current) shot\b/i.test(q)
   const source = numbered != null || currentSource
@@ -128,7 +138,7 @@ function guideGoals(text) {
   const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
   if (!model && !(create && (classics || graph || source || jump || share || hideBones))) return null
   const shot = jump && shotNumber(jump[1] || jump[2] || jump[3])
-  return { model, localOnly, classics, graph, source, sourceShot:numbered ?? shot ?? 1, shot, share, lookupFirst:lookup && lookup.index < create?.index }
+  return { model, localOnly, classics, graph, beforePlan, firstLookup, source, sourceShot:numbered ?? shot ?? 1, shot, share }
 }
 
 // Offer a fresh, explicit local command. Never submit an adjusted duration
@@ -460,6 +470,28 @@ function requestedGuide(draft, goals) {
     Object.entries(goals.expected).every(([key,value]) => draft.task?.[key] === value)
 }
 
+function graphFound(result, goals) {
+  if (result.tool !== 'knowledge.query_graph' || !result.data?.edges?.length) return false
+  if (!goals?.graph || goals.expected.topic !== 'wrist') return true
+  return wristRelations().some(edge => result.data.edges.some(x => x.id === edge.id))
+}
+
+// A search inside guide.plan is too late for "look it up first". Give
+// the planner a chance to recover before starting a paid nested session.
+function lookupRequired(goals,results,tool) {
+  if (!goals || !goals.beforePlan.graph && !goals.beforePlan.classics) return
+  const plan = tool === 'guide.plan'
+  const needsGraph = goals.beforePlan.graph && !results.some(r => r.ok && graphFound(r,goals))
+  const needsText = goals.beforePlan.classics && !results.some(r => r.ok && r.tool === 'knowledge.search_classics' && r.data?.items?.length)
+  if (needsGraph && (plan && !(needsText && goals.firstLookup === 'classics') ||
+      goals.firstLookup === 'graph' && tool === 'knowledge.search_classics')) {
+    return {missing:'查询图谱关系',reason:'请先用 knowledge.query_graph 查询相关关系。'+(goals.expected.topic === 'wrist'?'腕后关系使用空参数 {}。':'')}
+  }
+  if (needsText && (plan || goals.firstLookup === 'classics' && tool === 'knowledge.query_graph')) {
+    return {missing:'检索古籍',reason:'请先调用 knowledge.search_classics 取得相关原文。'}
+  }
+}
+
 // A requested shot is an ordinal, whereas seek moves within one shot.
 // Follow the fresh plan one verified step at a time, through the usual bus.
 function nextShotStep(goals, results, guide) {
@@ -522,11 +554,11 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
   const plan = successes[planned]?.data
   const changed = successes.findLastIndex(r => ['guide.plan','guide.revise','session.undo'].includes(r.tool))
   const draft = successes[changed]?.data
-  const lookups = goals?.lookupFirst && planned >= 0 ? successes.slice(0,planned) : successes
+  const lookups = kind => goals?.beforePlan[kind] && planned >= 0 ? successes.slice(0,planned) : successes
   if ((goals?.classics || /古籍|原典|原文|classics?|sources?/i.test(searches)) &&
-      !lookups.some(r => r.tool === 'knowledge.search_classics' && r.data?.items?.length)) missing.push('检索古籍')
+      !lookups('classics').some(r => r.tool === 'knowledge.search_classics' && r.data?.items?.length)) missing.push('检索古籍')
   if ((goals?.graph || /图谱|知识关系|graph/i.test(searches)) &&
-      !lookups.some(r => r.tool === 'knowledge.query_graph' && r.data?.edges?.length)) missing.push('查询图谱关系')
+      !lookups('graph').some(r => graphFound(r,goals))) missing.push('查询图谱关系')
   if (goals) {
     if (!plan?.shareable || !requestedGuide(draft, goals)) missing.push('生成符合要求的导览')
     if (goals.shot) {
@@ -739,6 +771,12 @@ export function createAgentRouter({
     const usage = () => ({ modelCalls: requests.planner + requests.guide, requests: { ...requests } })
     const started = now()
     const results = []
+    function incomplete(missing) {
+      const completed = results.filter(r => r.ok).map(r => r.tool)
+      return {ok:false,tier:'system2',...(provider ? {provider} : {}),code:'INCOMPLETE_TASK',
+        message:'已执行 '+(completed.join('、') || '0 项')+'。尚未完成或无法核验的步骤有 '+missing.join('、')+'。',
+        completed,missing,results,...usage()}
+    }
 
     let retries = 0
     let expired = false
@@ -806,6 +844,11 @@ export function createAgentRouter({
         if (classicsOnly && proposal?.tool && !['knowledge.search_classics','world.get_state'].includes(proposal.tool)) {
           proposal = {invalid:'read_only', reason:'用户只要求查原文，仅可调用 knowledge.search_classics，不可控制场景、生成或分享。'}
         }
+        const required = lookupRequired(route.goals,results,proposal?.tool)
+        if (required) {
+          if (retries >= maxRetries || step+1 >= maxSteps) return incomplete([required.missing])
+          proposal = {invalid:'lookup_required',reason:required.reason+'查到结果后按原顺序继续。'}
+        }
         // One successful plan can already contain several paid model calls.
         // Scope the guard to this turn so a deliberate new request still runs.
         if (route.goals && proposal?.tool === 'guide.plan') {
@@ -853,12 +896,7 @@ export function createAgentRouter({
             retries++
             continue
           }
-          if (missing.length) {
-            const completed = results.filter(r => r.ok).map(r => r.tool)
-            return { ok: false, tier: 'system2', ...(provider ? { provider } : {}), code: 'INCOMPLETE_TASK',
-              message: `已执行 ${completed.join('、') || '0 项'}。尚未完成或无法核验的步骤有 ${missing.join('、')}。`,
-              completed, missing, results, ...usage() }
-          }
+          if (missing.length) return incomplete(missing)
           memory?.record?.({ input, tier: 'system2', results, ok: true })
           const message = tourReceipt(route,results,locale) || proposal.reply || '已完成多步任务'
           return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message, results, ...usage() }
