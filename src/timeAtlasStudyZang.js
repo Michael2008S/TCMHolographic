@@ -114,7 +114,9 @@ function render({organ:i,part,role,aspect,breath}){
  }
  const job=['1.0','0.1','2.1','3.3','2.0'].indexOf(i+'.'+role)
  const links=part===0&&job>=0?[{version:14,selection:{tab:2,job}}]:[]
- const related=links.length?group('横向比较',linked(0,'看气血协作')):''
+ const at=({'3.1':4,'3.2':4,'2.0':3,'4.1':1,'0.0':0})[i+'.'+role]
+ if(part===0&&at!=null)links.push({version:15,selection:{route:i===4?2:i===0?5:0,at}})
+ const related=links.length?group('横向比较',links.map(({version},n)=>linked(n,version===14?'看气血协作':'看水液运行')).join('')):''
  return {controls,title,plot,caption,bodyText,contrast,related,links,refs:'Ⅱ '+refs,scene,subject:g+'象',quiz:checks[i]}
 }
 const words={}

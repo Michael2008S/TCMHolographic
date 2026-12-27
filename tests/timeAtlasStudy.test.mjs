@@ -1,3 +1,4 @@
+import {water,waterNodes,waterEdges,paths as waterPaths} from '../src/timeAtlasStudyWater.js'
 import {material,dimensions} from '../src/timeAtlasStudyMaterial.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -81,4 +82,27 @@ test('V5.14 三种来源、四类气、五项作用与精气血津液，气血�
  }
  assert.equal(studyTopic('营气').selection.qi,12)
  assert.equal(studyTopic('卫气').selection.qi,13)
+})
+
+test('V5.15 水液八条读法覆盖每个节点、分支和来回方向，心仅作正文补读',()=>{
+ const edges=new Set()
+ const all=new Set()
+ for(const [route,[,steps]] of waterPaths.entries()){
+   steps.forEach((v,at)=>{
+     all.add(v)
+     if(at)edges.add(steps[at-1]+'-'+v)
+     const view=checkView(water,{route,at})
+     assert(view.title.startsWith(waterNodes[v][0]))
+     if(v===8)assert.deepEqual(view.scene.lights,[])
+     const s={...water.initial}
+     water.change(s,'node',v)
+     assert.equal(waterPaths[s.route][1][s.at],v)
+   })
+ }
+ assert.equal(waterPaths.length,8)
+ assert.equal(all.size,waterNodes.length)
+ assert.deepEqual(edges,new Set(waterEdges.map(([a,b])=>a+'-'+b)))
+ assert(!waterEdges.some(([a,b])=>a===14||b===14))
+ assert.equal(checkView(water).links[0].selection.role,1)
+ assert.equal(studyTopic('三焦水道').selection.at,5)
 })

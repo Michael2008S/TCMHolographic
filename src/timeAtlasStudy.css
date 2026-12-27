@@ -75,3 +75,11 @@
  #studyPlot .studyFig button strong{font-size:13px}
  #studyPlot button,#studyPanel button{font-size:13px}
 }
+
+.waterStep{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;text-align:center;color:var(--gold)}
+#studyPlot .waterStep button{color:var(--sea)}
+#studyPlot .studyFig button b{color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){
+ .studyTrace{animation:traceWater 1s linear}
+ @keyframes traceWater{from{stroke-dasharray:6 5;stroke-dashoffset:55}to{stroke-dasharray:6 5;stroke-dashoffset:0}}
+}
