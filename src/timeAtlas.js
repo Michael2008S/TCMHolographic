@@ -5,6 +5,8 @@ import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {setupArchive} from './timeAtlasArchive.js'
 import {setupGuide} from './timeAtlasGuide.js'
 import {stage} from './timeAtlasStage.js'
+import {setupYi} from './timeAtlasYi.js'
+import yiCss from './timeAtlasYi.css'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
 import {day,clock,dateOf,first,last,at,clamp,read,start,shiftYear,nextTerm,sameYearTerm,inStep,setHour,reading,annualRows,hours,terms,organs,qi,phases,qiNames,yunNames,qBase} from './timeAtlasCycles.js'
@@ -32,12 +34,13 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const host=document.createElement('div')
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
- root.innerHTML='<style>'+css+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
+ root.innerHTML='<style>'+css+yiCss+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
  const $=id=>root.getElementById(id)
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
+ const yiView=setupYi($,render,jump)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -130,8 +133,9 @@ function body(s){
  const pin=journal.update(s,mode===4)
  const lit=motionView.update(s,mode===3)
  guideView.update(s,o,mode,type==='记录对照'?duo[1]:s)
+ const yi=yiView.update(s,mode===6)
  const guided=mode===5
- draw?.({mode:guided?0:mode,channels:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
+ draw?.({mode:guided?0:mode,yi,channels:yi?yi.routes:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -141,6 +145,8 @@ function comparison(){
  txt('swap','切至 '+(sel?'A':'B')+' · '+(dateOf(s.ms)===dateOf(old.ms)?clock(old.ms):dateOf(old.ms)))
  const fields=[['四季',t=>seasonNames[t.season]],['节气',t=>t.term.name],['时辰',t=>t.hour.label],['配经',t=>t.hour.name],['岁运',t=>t.yearName],['司天',t=>qi[t.chief]],['在泉',t=>qi[t.below]],['主运',t=>phases[t.j]],['客运',t=>phases[t.visitors[t.j]]],['主气',t=>qi[t.mainQi]],['客气',t=>qi[t.guestQi]]]
  if(mode===2)fields.push(['岁运选读',t=>readingMap(t)[0].image],['气步选读',t=>readingMap(t)[1].image])
+ const field=mode===6&&yiView.comparison()
+ if(field)fields.push(field)
  let changed=[],fixed=[]
  for(const [label,fn] of fields){
    if(fn(old)===fn(s))fixed.push(label)
@@ -176,6 +182,7 @@ function jump(ms,label='手动选时'){
  render()
 }
 function stop(){
+ yiView.pause()
  clearInterval(timer);playing=''
  for(const b of all('[data-play]')){
   on(b,false);b.setAttribute('aria-label',b.dataset.play==='year'?'播放二十四节气':'播放十二时辰')
@@ -216,10 +223,29 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const d=b.dataset
+ if(d.yi==='replay'&&yiView.pause()){
+   $('yiTransport').querySelector('[data-yi=replay]').focus({preventScroll:true})
+   return
+ }
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(d.yiJump){
+   const target=$(d.yiJump)
+   target.scrollIntoView({block:'start'})
+   target.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+   return
+ }
+ if(d.yi){yiView.act(b,a);return}
+ if(d.fromMotion!=null||b.id==='yiReturn'){
+   mode=d.fromMotion==null?3:6
+   if(mode===6)yiView.fromMotion(+d.fromMotion)
+   $('left').scrollTop=$('right').scrollTop=shell.scrollTop=0
+   render()
+   root.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})
+   return
+ }
  if(b.closest('#guided,#trail')){guideView.act(b);return}
  if(b.closest('#archive')){journal.act(b);return}
  if(d.locate!=null){draw?.locate(+d.locate);return}
@@ -239,7 +265,7 @@ root.addEventListener('click',e=>{
  if(d.year){jump(shiftYear(a,+d.year));return}
  if(d.mode!=null){
   guideView.leave();$('right').scrollTop=0;mode=+d.mode
-  if(innerWidth<700&&mode>=4)requestAnimationFrame(()=>$('right').scrollIntoView({block:'start'}))
+  if(innerWidth<700&&(mode===4||mode===5))requestAnimationFrame(()=>$('right').scrollIntoView({block:'start'}))
   if(mode)$('center').click()
  }
  if(mode===3)motionView.act(b)

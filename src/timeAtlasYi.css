@@ -1,0 +1,115 @@
+/* 医易同观 uses the same stage and timeline as the other atlas views. */
+#yiLessons,.yiRow,#yiSources{display:flex;flex-wrap:wrap;gap:5px}
+#yiLessons{justify-content:center;margin:12px 2% 0}
+#yiLessons button{padding:5px clamp(8px,2vw,30px);letter-spacing:1px}
+#yiLessons button:only-child{display:none}
+#yiLessons button,.yiRow button,#yiDiagram button{border:1px solid #365652;background:#102f30;color:#c5dcd7}
+.yiRow button{flex:1;font-size:13px;padding:5px 4px;white-space:normal;min-width:54px}
+#yiLessons button[aria-pressed=true],.yiRow button[aria-pressed=true],#yiDiagram button[aria-pressed=true]{
+ color:var(--gold);border-color:#a4895d;background:#3a392a
+}
+#yiPlot{text-align:center;min-width:0}
+#yiTitle,#yiRead h2{font:600 19px/1.45 var(--serif);color:var(--gold)}
+#yiDiagram{max-width:338px;margin:5px auto}
+#yiDiagram svg{width:100%;display:block}
+#yiDiagram .classic{font-family:var(--serif)}
+#yiControls .label{text-align:left;color:var(--soft);font-size:12px;margin:8px 0 4px}
+#yiPlot+.dateblock{min-width:0}
+[data-yi-active] .dateblock{padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}
+[data-yi-active] .year,[data-yi-active] .heaven{display:none}
+#yiPanel p{font-size:14px;line-height:1.8;color:#c4d9d4;margin:7px 0}
+#yiPanel #yiQuestion{font:600 22px/1.45 var(--serif);margin-top:7px}
+#yiRead,#yiQuiz{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+#yiRead .insight,#yiPanel #yiAnswer{color:var(--sea);font-size:13px}
+#yiQuiz h3{font-size:14px;margin:5px 0 9px}
+#yiSources{color:var(--gold);margin:6px 0;align-items:center}
+#yiSources span{padding:2px 5px;border-radius:4px;background:#cfa96913}
+#yiSources a{padding:0;margin:0 3px}
+@media(min-width:1001px){
+ [data-yi-active] main{grid-template-columns:clamp(294px,25vw,400px) minmax(0,1fr) clamp(296px,25vw,393px)}
+ [data-yi-active] #left{max-height:max(600px,calc(100svh - 238px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#467170 transparent}
+}
+@media(max-width:1000px){
+ [data-yi-active] main{grid-template-areas:"l s" "v v" "t t" "r r";grid-template-columns:45% minmax(0,1fr)}
+ [data-yi-active] #left{display:block}
+ [data-yi-active] .compare{display:block}
+ [data-yi-active] .compare .groupTitle{margin-bottom:7px}
+}
+@media(max-width:739px){
+ [data-yi-active] main{grid-template-areas:"l" "s" "r" "v" "t";grid-template-columns:minmax(0,1fr)}
+ [data-yi-active] #left{margin-top:10px}
+ #yiLessons{display:grid;grid-template-columns:repeat(3,1fr)}
+ #yiLessons button{padding:6px 2px;font-size:13px}
+ #yiDiagram{max-width:308px}
+}
+@media(max-width:530px){
+ #screen #tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #screen #tabs button{padding-inline:1px;font-size:12px}
+}
+
+#yiDiagram .yiWheel{width:100%;aspect-ratio:1;position:relative}
+#yiDiagram .yiWheel>svg{height:100%}
+#yiDiagram .yiWheel button{
+ position:absolute;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;
+ flex-direction:column;line-height:1.14;gap:5px;border-radius:50%;width:20%;height:20%;padding:0
+}
+#yiDiagram .yiWheel button svg{width:51%;height:36%}
+#yiDiagram .yiWheel button b{font-weight:500;font-size:clamp(12px,1vw,14px)}
+#yiDiagram button.yiPeer{border-color:#b8ddd4;border-style:dashed}
+
+#yiDiagram .yiWheel .twelve{width:17%;height:17%;border-radius:24%;gap:2px}
+#yiDiagram .yiWheel .twelve b{font-size:12px}
+#yiDiagram .yiWheel .twelve svg{height:50%}
+#yiControls [data-yi=step]{min-width:40%;white-space:nowrap}
+@media(max-width:365px){#yiDiagram .yiWheel .twelve b{font-size:11px}}
+
+#yiFamily{display:grid;grid-template-columns:35% 30% 35%;grid-template-rows:28px repeat(3,81px);align-items:center;text-align:center}
+#yiFamily>span{font-size:13px;color:var(--sea)}
+#yiFamily>svg{height:100%;grid-area:2/2/5/3}
+#yiFamily button{height:72px;line-height:1.25;padding:6px 0}
+#yiFamily small{font-size:13px;display:block}
+#yiFamily b{display:flex;gap:5px;justify-content:center;align-items:center;font-size:16px;margin-bottom:5px}
+#yiDiagram #yiFamily b svg{width:26px;height:20px}
+.yiChannels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yiChannels>div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;color:var(--soft)}
+.yiChannels span{display:block;margin-top:2px}
+.yiChannels .lit,.yiChannels b{font-weight:500;color:var(--gold)}
+.yiChannels>div+div :is(.lit,b){color:#efadfc}
+
+#yiDiagram .yiWheel.pivot button{width:21%;height:21%;font-size:15px;gap:0}
+#yiDiagram .yiWheel.pivot button b{font-size:12px}
+#yiDiagram .yiFlow{animation:yiLoop 3.8s linear infinite}
+[data-flow-paused] .yiFlow{animation-play-state:paused!important}
+@keyframes yiLoop{to{stroke-dashoffset:-100}}
+#yiControls .transport,.yiRelated{margin-top:12px}
+#yiControls [data-yi=axis]{min-width:40%}
+#yiReturn{font-size:13px;color:var(--sea);padding:3px 0}
+#yiReturn:hover{background:transparent;text-decoration:underline}
+
+#yiLines>div,#yiLines button{display:grid;grid-template-columns:15% 35% 35% 15%;width:100%;align-items:center}
+#yiLines>div{color:var(--soft);font-size:12px;margin:10px 0}
+#yiLines button{padding:0;margin:3px 0;min-height:35px;font-size:12px}
+#yiLines button:nth-child(4){margin-bottom:10px}
+#yiDiagram #yiLines svg{width:74%;margin:auto;color:var(--sea)}
+#yiDiagram #yiLines svg:first-of-type{color:#92afae}
+#yiDiagram #yiLines .yiChanged{border-color:#a48a5a;background:#392f22}
+#yiDiagram #yiLines .yiChanged svg:last-of-type{color:var(--gold)}
+#yiControls :is([data-yi=upper],[data-yi=lower]){min-width:0;padding:6px 0 4px;font-size:13px}
+#yiControls svg{width:18px;margin:0 auto 3px;display:block}
+#yiControls [data-yi=operation]{font-size:12px;min-width:44px}
+#yiControls [data-yi=operation]:first-child{flex:1.5}
+#yiRead .yiRow{margin:7px auto}
+#yiRead .yiTrail button{min-width:40px;font-size:12px}
+#yiRead .label{font-size:12px;color:var(--soft)}
+#yiCarry{font-size:13px;color:var(--sea);margin-top:5px}
+#yiCarry:hover{background:transparent;text-decoration:underline}
+
+#yiTransport{margin:8px 0 4px}
+#yiTransport [aria-pressed=true]{border-color:var(--sea);color:var(--sea)}
+.yiShortcuts{display:none}
+@media(max-width:1000px){
+ .yiShortcuts{display:inline-flex;align-items:center;gap:12px;color:var(--sea);font-size:13px}
+ #yiPlot .yiShortcuts{display:flex;justify-content:center;margin-top:8px}
+ #yiPlot .yiShortcuts button{background:#163736}
+ #yiPanel{scroll-margin-top:10px}
+}
