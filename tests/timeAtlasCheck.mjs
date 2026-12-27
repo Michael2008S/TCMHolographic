@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 export async function checkTimeAtlas({p,phone,tap,shot}){
  const ui=p.locator('#timeAtlas')
+ const checkClosed=async()=>{
+   await ui.waitFor({state:'detached'})
+   for(const selector of ['#source','#swap','#motion','#reset','#help']){
+     const count=await p.evaluate(s=>document.querySelectorAll(s).length,selector)
+     assert.equal(await p.locator(selector).count(),count,selector)
+   }
+ }
+ await checkClosed()
  const click=s=>ui.locator(s).click()
  const text=s=>ui.locator(s).innerText()
  await tap('#openTimeAtlas')
@@ -150,4 +158,10 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
+ await checkClosed()
+ await tap('#openTimeAtlas')
+ await ui.locator('#tags div').first().waitFor()
+ assert.equal(await ui.locator('#screen').count(),1)
+ await p.keyboard.press('Escape')
+ await checkClosed()
 }

@@ -33,7 +33,6 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
  root.innerHTML='<style>'+css+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
- document.body.append(host)
  const $=id=>root.getElementById(id)
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
@@ -266,15 +265,23 @@ for(const id of ['date','hour']){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 $('dismiss').onclick=()=>$('notes').close()
 root.addEventListener('keydown',e=>e.stopPropagation())
-shell.addEventListener('close',()=>{
+// Keep the reusable 3D scene off the page while closed. Tools that traverse
+// open shadow roots must only see the main atlas controls in that state.
+function detach(){
+ if(shell.open||!host.isConnected)return
  stop()
  clearPersonalComparison();guideView.end();journal.close();environment.clear();motionView.close();draw?.stop()
  $('tags').replaceChildren();$('leaders').replaceChildren()
  if(mode===4)txt('legend','身体档案已锁定')
-})
+ host.remove()
+}
+shell.addEventListener('close',detach)
 async function open(){
  if(shell.open)return
+ // The native close event can still be queued when the user reopens.
+ detach()
  pause()
+ document.body.append(host)
  if(type==='当前时刻快照'&&!duo)a=read(now())
  shell.showModal();shell.scrollTop=0
  render()
@@ -284,7 +291,8 @@ async function open(){
    const source=getSource()
    if(!source)throw Error('模型暂不可用')
    draw=await stage($,source,pick)
-   body(a)
+   if(shell.open)body(a)
+   else draw.stop()
  }catch{
    txt('status','三维资源暂不可用。可继续对读时序，稍后重新进入以重试。')
    $('status').hidden=false
