@@ -60,7 +60,7 @@ const messages={
 }
 
 const languages=/繁体(?:中文|字)?|简体(?:中文|字)?|中文|英文|英语|[粤粵]语|广东话|(?:日|韩|韓|法|德|西班牙|葡萄牙|意大利|俄|泰|阿拉伯|越南|荷兰|印地|马来)(?:语|文)|\b(?:(?:(?:simplified|traditional)\s+)?chinese(?!\s+(?:medicine|culture|classics?))|english|cantonese|japanese|korean|french|german|italian|spanish|portuguese|russian|arabic|hindi|thai|vietnamese|dutch|polish|malay|indonesian|greek|turkish)\b(?![- ](?:speaking|visitors?|guests?|tourists?|students?))/gi
-const negative=/(?:不要|别|不用|无需|无须|禁止|不想|不是|不需|不要再)(?:用|使用|选|做|改成|给|生成|再)?\s*$|\b(?:not|no|without|do not use|don't use|rather than|instead of)(?: in| using)?\s*$/i
+const negative=/(?:不要|别|不用|无需|无须|禁止|不想|不是|不需|不要再|非)(?:用|使用|选|做|改成|给|生成|再)?\s*$|\b(?:not|no|without|do not use|don't use|rather than|instead of|other than|except|anything but)(?: in| using)?\s*$/i
 // Use the same negative forms for local-only planning and for tour options.
 // Never apply these substitutions to the raw prompt or cited material.
 export function guideNegations(text){
@@ -91,20 +91,25 @@ export function guideConstraints(raw,simple,{editing=false}={}){
  if(!editing&&/(?:先(?:看|讲|展示|显示|演示)|从.{1,10}开始).{0,16}(?:分支|支脉|食指|拇指|吸气|呼气|第.{1,2}镜)|(?:分支|食指|拇指|吸气|呼气)开始|\b(?:start|begin) with (?:the )?(?:branch|index finger|thumb|shot)\b/i.test(simple))return stop('order')
  if(editing&&!/导[览赏賞]|讲解|讲稿|做|改|翻译|生成|换|字幕|语音|英文|英语|中文|整课|用.{1,12}(?:语|文|话)|\b(?:tour|guide|narrat\w*|language|change|switch|translate|make|repeat|shorten|english|chinese)\b/i.test(simple))return {query:simple}
  if(/中英(?:文|双语|对照|[导導])|双语|多语(?:言)?版|\bbilingual\b/i.test(simple))return stop('separate')
+ // A spoken language alone does not specify a Chinese writing system.
+ if(/普通话/.test(simple)&&!/简体|繁体/.test(simple))return stop('language')
  const want=new Set(),avoid=new Set()
  let query='',from=0
  for(const match of simple.matchAll(languages)){
    const code=language(match[0])
    const before=simple.slice(from,match.index)
    const neg=negative.exec(before)
-   if(neg){
+   const end=match.index+match[0].length
+   const suffix=/^(?:以外|之外)(?:的?语言)?/.exec(simple.slice(end))
+   if(neg&&suffix)return stop('language')
+   if(neg||suffix){
      avoid.add(code)
-     query+=before.slice(0,neg.index)
+     query+=neg?before.slice(0,neg.index):before
    }else{
      want.add(code)
      query+=before+match[0]
    }
-   from=match.index+match[0].length
+   from=end+(suffix?.[0].length||0)
  }
  query+=simple.slice(from)
  if(want.has('cantonese'))return stop('cantonese')

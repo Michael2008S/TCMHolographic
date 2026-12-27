@@ -371,6 +371,8 @@ test('unsupported or contradictory guide requests preserve the existing draft an
     '請勿調用模型，先檢索腕後古籍，再編排30秒英文右腕後兩線導覽。',
     '唔好用模型，先檢索腕後古籍，再編排30秒英文右腕後兩線導覽。',
     'Use a model to make a right wrist tour. Don’t include a quiz.',
+    '請幫我用英文以外的語言做個右腕後導賞。','请用非英文制作右腕后导览',
+    '幫我用普通話做個右腕後導賞','Use a model to make a tour of the right wrist in any language except English.',
     'Make a German tour of the right wrist branches','Translate the entire tour into Japanese.',
     '先不要分享','只要文字，不要三维，制作右腕后两线导览','先展示腕后分支，再做右腕后导览']){
     const result=await router.handle(input,{consent:true})
