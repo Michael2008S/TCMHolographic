@@ -114,6 +114,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('organ',2);await has('studyHeading',/脾藏意.*思.*气结/)
  await act('tab',3);await act('reference',2);assert(!await el('stage').isVisible())
  await act('reference',3);await has('studyGraphic',/心神丹元/);await fits()
+ await open(35);await act('school',3);await has('studyHeading',/图 53.*肾间动气/);assert(!await el('stage').isVisible())
+ await act('layer',1);await has('studyHeading',/图 54.*GV4/);await has('tags',/GV4 命门/);await fits()
+ await act('layer',2);assert(!await el('stage').isVisible());await act('layer',0);await has('studyHeading',/肾间动气/)
+ await act('tab',1);await act('fire',4);await has('studyGraphic',/少阴君火.*少阳相火/s)
+ await act('tab',2);await act('branch',2);await act('nodeNo',1);await has('studyGraphic',/十二经之海.*阴脉之海/s);await fits()
+ await act('tab',3);await act('sequence',1);await act('passage',7);await act('sequence',0);await has('studyHeading',/七七/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -11,6 +11,7 @@ export const shelves=[
  {version:32,name:'太极分层与时间尺度',words:{'太极分层':{},'月相与月序':{scale:1},'四象与四时':{scale:3,spoke:6},'脾土配时':{tab:1},'四季之末':{tab:1,earth:2,spoke:4},'同温两读':{tab:2},'格拒和转化':{tab:3}},from:[21,20],teachers:{R04:{scale:3,spoke:3},R28:{tab:2},R30:{},Q24:{tab:1}}},
  {version:33,name:'五行生克的条件与互藏',words:{'二十脏对':{tab:1},'五行生克的条件':{tab:2},'过生和不生':{tab:2,sample:1},'五行反生':{tab:2,trial:2,sample:3},'纳音表':{tab:3},'纳音五行':{tab:3}},from:[20,13],teachers:{M1:{organ:0},M2:{organ:1},M3:{organ:2},M4:{organ:3},M5:{organ:4,inner:0},R14:{tab:2},R35:{tab:2,trial:1},R40:{},mutual:{}}},
  {version:34,name:'形神、五志与气机',words:{'听钟的六步':{},'记忆与魄志':{tab:1},'定魂还是定魄':{tab:1,firstIssue:4,otherIssue:3},'意起与意藏':{tab:1,firstIssue:1},'思的两义':{tab:1,moment:3},'五志与气机':{tab:2},'五脏与胆的神名':{tab:3,reference:3}},from:[16,13],teachers:{thinking:{},mind:{tab:2},R29:{tab:1},R37:{tab:1,firstIssue:4,otherIssue:3},F05:{tab:3},F08:{tab:1,firstIssue:1},F14:{tab:1,firstIssue:3},D13:{tab:2},spirit:{tab:3,reference:1}}},
+ {version:35,name:'肾精、命门与冲任',words:{'命门三义':{},'命门图':{},'命门穴':{layer:1},'内景命门':{layer:2},'君火与相火':{tab:1,fire:1},'少火与壮火':{tab:1},'精髓脑':{tab:2},'天癸与冲任':{tab:2,branch:2},'七序与八序':{tab:3}},from:[13,17,18],teachers:{jing:{tab:2,branch:0},F15:{tab:2},Z5:{}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -89,6 +90,13 @@ export function goDeeper(version,s){
      if(version===13||s.tab===2){selection={tab:2,organ:version===13?s.organ:s.cell%5};label='同一脏 · 所藏、所应与气机'}
      else if(s.tab===3){selection={moment:s.stepIndex};label='同一步 · 查图 24 依据'}
      else{selection={tab:3,reference:s.tab===1?1:s.form===2?2:0};label='转读心与神的不同所指'}
+   }
+   if(item.version===35){
+     if(version===17&&s.tab===1&&s.addendum){selection={tab:2,branch:3};label='精室的不同所指'}
+     else if(version===17&&s.tab===1&&s.item===5||version===18&&s.tab===1&&[0,2].includes(s.vessel)){selection={tab:2,branch:2};label='冲任与女子胞'}
+     else if(version===13&&s.organ===4&&s.part===0&&s.role===0){selection={tab:2,branch:0};label='从肾精看两支'}
+     else if(version===18&&s.tab===1&&s.vessel===1){selection={layer:1};label='督脉上的命门穴'}
+     else label='另读命门三义'
    }
    options.push({version:item.version,selection,label})
  }

@@ -304,3 +304,27 @@ test('V5.34　听钟六步沿用原故事，异说两栏独立，心脑和神名
  for(let reference=0;reference<4;reference++)assert(!check(34,{tab:3,reference}).scene)
  assert.match(check(34,{tab:3,reference:3}).plot,/心神丹元字守靈/)
 })
+
+test('V5.35　图53、图54、内景命门只有穴名显示中线 GV4，古籍分期和形体六课独立',()=>{
+ for(let school=0;school<6;school++)for(let layer=0;layer<3;layer++){
+   const v=check(35,{school,layer})
+   if(layer===1){
+    assert.equal(v.scene.mark.name,'命门')
+    assert.equal(v.scene.mark.id,'GV4')
+    assert.equal(v.scene.mark.side,0)
+   }else{
+    assert(!v.scene);assert.doesNotMatch(JSON.stringify(v),/GV4/)
+   }
+ }
+ for(let j=0;j<5;j++){
+   assert(!check(35,{tab:1,fire:j}).scene)
+   for(let nodeNo=0;nodeNo<3;nodeNo++)assert(!check(35,{tab:2,branch:j,nodeNo}).scene)
+ }
+ const m=moduleFor(35),s={...m.initial,tab:3,sequence:1,passage:7}
+ m.change(s,'sequence',0);assert.equal(s.passage,6)
+ for(const [sequence,n] of [7,8,6].entries())for(let i=0;i<n;i++){
+  const v=check(35,{tab:3,sequence,[sequence===2?'modern':'passage']:i})
+  assert(!v.scene)
+  if(sequence===2)assert(v.title.includes(ctx.life[i].topic))
+ }
+})
