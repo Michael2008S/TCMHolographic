@@ -38,7 +38,9 @@ export async function requestTour({topic,level,provider},signal){
  if(provider==='byok'){
    const config=loadByokConfig()
    if(!config)throw Error('unavailable')
-   const {content}=await callByokChatCompletions({config,messages:guideSpec({topic,level}).messages,maxTokens:300,signal})
+   // DeepSeek can exhaust the short tour budget before emitting the JSON.
+   const disableThinking=/^deepseek-(?:flash|v4-flash|v4-pro)$/i.test(config.model)
+   const {content}=await callByokChatCompletions({config,messages:guideSpec({topic,level}).messages,maxTokens:300,disableThinking,signal})
    return checkTour(topic,JSON.parse(content))
  }
  const r=await fetch('/time/guide',{method:'POST',headers:{'Content-Type':'application/json','X-Guanluo':document.body.dataset.models},body:JSON.stringify({topic,level,provider,consent:true}),signal})
