@@ -1,3 +1,4 @@
+import {materiaMedica} from './timeAtlasStudyMateriaMedica.js'
 import {reasoning} from './timeAtlasStudyReasoning.js'
 import {constitution} from './timeAtlasStudyConstitution.js'
 import {yinYang} from './timeAtlasStudyYinYang.js'
@@ -11,7 +12,7 @@ import {material} from './timeAtlasStudyMaterial.js'
 import {zang} from './timeAtlasStudyZang.js'
 import {pick,row} from './timeAtlasStudyKit.js'
 
-export const lessons=[zang,material,water,mind,fuLesson,network,rivers,elements,yinYang,constitution,reasoning]
+export const lessons=[zang,material,water,mind,fuLesson,network,rivers,elements,yinYang,constitution,reasoning,materiaMedica]
 const find=v=>lessons.find(l=>l.version===v)
 // Exact local terms only. Unrecognised questions, private information and
 // individual requests stay with the existing safety and conversation paths.
@@ -21,7 +22,7 @@ export function studyTopic(question){
  if(word==='脾升胃降')return {mode:3}
  if(word==='五运六气')return {mode:0}
  for(const {name,version,words} of lessons){
-  if(word===name)return {mode:7,version}
+  if(word===name)return {mode:7,version,selection:{}}
   if(Object.hasOwn(words,word))return {mode:7,version,selection:words[word]}
  }
 }

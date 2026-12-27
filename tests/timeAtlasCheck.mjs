@@ -46,6 +46,16 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
    assert.match(await text('#studyVersion'),new RegExp('V5\\.'+v))
  }
  const fits=async()=>{
+   const overlaps=await ui.locator('#studyGraphic .studyFig button').evaluateAll(nodes=>{
+    const boxes=nodes.map(b=>b.getBoundingClientRect())
+    const hits=[]
+    boxes.forEach((a,i)=>boxes.slice(i+1).forEach((b,j)=>{
+     if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5)
+       hits.push([nodes[i].innerText,nodes[i+1+j].innerText])
+    }))
+    return hits
+   })
+   assert.deepEqual(overlaps,[],await text('#studyHeading'))
    for(const id of ['screen','studyPlot','studyPanel']){
      assert(await ui.locator('#'+id).evaluate(d=>d.scrollWidth<=d.clientWidth+1),id+' should fit')
    }
@@ -304,6 +314,31 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await study('example',2)
  assert.match(await text('#studyHeading'),/失眠 · 资料不足/)
  await fits()
+ await openStudy(24)
+ await study('facet',3)
+ assert.match(await text('#studyText'),/菊花/)
+ await study('tab',1)
+ await study('reveal',2)
+ assert.match(await text('#studyGraphic'),/心肺脾胃/)
+ await study('left',2)
+ assert.match(await text('#studyHeading'),/蜂蜜 与 甘草/)
+ assert(!/心肺脾胃/.test(await text('#studyGraphic')))
+ await study('tab',2)
+ await study('pair',4)
+ assert.match(await text('#studyHeading'),/相杀 · 施制的一方/)
+ await study('tab',3)
+ await study('chart',7)
+ await study('spot',3)
+ assert.match(await text('#studyText'),/图右另列胃/)
+ await fits()
+ await shot('study-formula-'+Number(phone))
+ await study('chart',5)
+ assert.match(await text('#studyText'),/中轴/)
+ await study('tab',4)
+ await study('reading',3)
+ assert.match(await text('#studyText'),/炙甘草/)
+ assert(await ui.locator('#studyNext').isDisabled())
+ await fits()
  // Return to the clock without changing its date.
  await click('[data-mode="0"]')
  assert.equal(await ui.locator('#hour').inputValue(),'04:00')
@@ -557,9 +592,22 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  assert.match(await text('#studyVersion'),/五脏藏象/)
  await click('#leave')
  await checkClosed()
- await p.locator('#query').fill('脾统血')
- await p.locator('#query').press('Enter')
- await ui.locator('#studyHeading').filter({hasText:'脾统血'}).waitFor()
- await click('#leave')
- await checkClosed()
+ // Replay the fourteen missing/misdirected landing questions and both
+ // navigation shortcuts on a real local page, after unrelated lesson choices.
+ for(const [q,expected] of [
+   ['肺主行水','肺行水'],['肝藏血','肝藏血'],['心主血脉','心主血脉'],
+   ['脾统血','脾统血'],['肾主纳气','肾纳气'],['肺朝百脉','肺朝百脉'],
+   ['上焦如雾','上焦如雾'],['五输穴','LU10 鱼际'],['瘀血','瘀血 · 形态线索'],
+   ['体质与证候','证候 · 合看'],['四诊','望诊'],['四气五味','四气 · 寒、热、温、凉'],
+   ['五行互藏','肺 · 金中之水'],['鱼际为什么叫鱼际','鱼际 · 按位置'],
+   ['脾升胃降',3],['五运六气',0]
+ ]){
+   await p.locator('#query').fill(q)
+   await p.locator('#query').press('Enter')
+   await ui.locator('#screen').waitFor()
+   if(typeof expected==='number')assert.equal(await ui.locator('#tabs button[aria-pressed=true]').getAttribute('data-mode'),String(expected),q)
+   else assert((await text('#studyHeading')).includes(expected),q)
+   await click('#leave')
+   await checkClosed()
+ }
 }

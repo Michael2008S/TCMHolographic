@@ -1,3 +1,4 @@
+import {materiaMedica,facets,sweet,pairTerms,layouts} from '../src/timeAtlasStudyMateriaMedica.js'
 import {reasoning,clues} from '../src/timeAtlasStudyReasoning.js'
 import {constitution,evils} from '../src/timeAtlasStudyConstitution.js'
 import {yinYang,changes} from '../src/timeAtlasStudyYinYang.js'
@@ -317,4 +318,33 @@ test('V5.23 依来源分诊，八纲与病证症机分层，撤掉线索恢复�
   assert(checkView(reasoning,s).title.endsWith('资料不足'))
  }
  assert.equal(studyTopic('帮我根据舌象辨证'),undefined)
+})
+
+test('V5.24 十四个角度、甘平七例、七情、八幅方意与四种读法',()=>{
+ const lesson=materiaMedica
+ assert.deepEqual([facets.length,sweet.length,pairTerms.length,layouts.length],[14,7,7,8])
+ for(const [facet,[key]] of facets.entries())assert(checkView(lesson,{facet}).title.startsWith(key))
+ for(const [left,[a]] of sweet.entries())for(const [right,[b]] of sweet.entries()){
+  if(left===right)continue
+  const s={tab:1,left,right,reveal:2}
+  const v=checkView(lesson,s)
+  assert(v.plot.includes(sweet[left][1])&&v.plot.includes(sweet[right][1]))
+  assert.equal(v.title,a+' 与 '+b)
+  lesson.change(s,'left',right)
+  assert.deepEqual([s.left,s.right,s.reveal],[right,left,0])
+  assert(!checkView(lesson,s).plot.includes(sweet[left][1]))
+ }
+ for(let pair=0;pair<7;pair++)checkView(lesson,{tab:2,pair})
+ layouts.forEach(([name,,page,,nodes],chart)=>{
+  assert.equal(page,[398,400,401,403,404,405,406,407][chart])
+  nodes.forEach((node,spot)=>{
+   const v=checkView(lesson,{tab:3,chart,spot})
+   assert(v.bodyText.includes(node[4]))
+   assert(v.refs.includes('图 '+(72+chart)))
+   assert.doesNotMatch(v.bodyText+v.plot,/[0-9]+\s*(克|毫升|剂)|每日|煎服/)
+  })
+  assert.equal(studyTopic(name+'方意图').selection.chart,chart)
+ })
+ for(let reading=0;reading<4;reading++)checkView(lesson,{tab:4,reading})
+ for(const q of ['我可以吃甘草吗','白虎汤用多少克','我适合小柴胡汤吗'])assert.equal(studyTopic(q),undefined)
 })
