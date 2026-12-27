@@ -186,12 +186,13 @@ function guideGoals(text,localOnly) {
   const numbered = numberedSource(shots)
   const currentSource = /(?:展示|查看|打开|显示|查验|查)(?:本|这一?|当前)镜(?:头)?的?(?:出处|依据|来源|原文)|\b(?:show|open|display|check)(?: me)? (?:the )?(?:sources?|citations?|evidence|references?) (?:for|of) (?:this|the current) shot\b/i.test(shots)
   const source = numbered != null || currentSource
+  const finalSource = source && /(?:出处|依据|来源|原文|引文|\b(?:sources?|references?|citations?|evidence)(?: (?:for|of|on) (?:the )?(?:\w+ shot|shot #?\d+))?)[\s。.!?！？]*$/i.test(shots)
   const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([零一二三四五六七八九十\d]+)镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(shots)
   const share = /(?:再|然后|最后|并|发起|准备|生成)(?:发起|准备|生成)?(?:分享|二维码)|\b(?:then|and) (?:share|send|generate (?:a )?qr)\b/i.test(q)
   const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
   if (!model && !(create && (classics || graph || source || jump || share || hideBones))) return null
   const shot = jump && shotNumber(jump[1] || jump[2] || jump[3])
-  return { model, flash, localOnly, classics, graph, beforePlan, firstLookup, source, sourceShot:numbered ?? shot ?? 1, shot, share }
+  return { model, flash, localOnly, classics, graph, beforePlan, firstLookup, source, finalSource, sourceShot:numbered ?? shot ?? 1, shot, share }
 }
 
 // Offer a fresh, explicit local command. Never submit an adjusted duration
@@ -854,6 +855,10 @@ export function createAgentRouter({
     const usage = () => ({ modelCalls: requests.planner + requests.guide, requests: { ...requests } })
     const started = now()
     const results = []
+    function completedTask(message) {
+      memory?.record?.({ input, tier: 'system2', results, ok: true })
+      return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message, results, ...usage() }
+    }
     function incomplete(missing) {
       const completed = results.filter(r => r.ok).map(r => r.tool)
       return {ok:false,tier:'system2',...(provider ? {provider} : {}),code:'INCOMPLETE_TASK',
@@ -957,6 +962,14 @@ export function createAgentRouter({
             proposal = {invalid:'pending_guide',reason:'本轮尚未生成符合要求的导览。请先完成检索与编排，不可读取或操作旧导览。'}
           }
         }
+        // A local numbered lookup can already have opened the requested
+        // source. Re-reading the playhead would replace it with a different
+        // shot. Only finish when the usual checks confirm the entire task.
+        if (!localStep && proposal?.tool === 'evidence.get_active_cue' &&
+            results.at(-1)?.tool === proposal.tool && tourReceipt(route,results,locale) &&
+            !incompleteSteps(route.input,'',results,stepState,restoreLayer,classicsOnly,route.goals).length) {
+          proposal = {done:true,reply:''}
+        }
         // Never open a confirmation on an earlier tour while steps are missing.
         if (route.goals && proposal?.tool === 'delivery.prepare_share') {
           const missing = incompleteSteps(route.input, '', results, stepState, restoreLayer, false, route.goals)
@@ -996,9 +1009,7 @@ export function createAgentRouter({
             continue
           }
           if (missing.length) return incomplete(missing)
-          memory?.record?.({ input, tier: 'system2', results, ok: true })
-          const message = tourReceipt(route,results,locale) || proposal.reply || '已完成多步任务'
-          return { ok: true, tier: 'system2', ...(provider ? { provider } : {}), message, results, ...usage() }
+          return completedTask(tourReceipt(route,results,locale) || proposal.reply || '已完成多步任务')
         }
 
         if (restoreLayer && (proposal?.tool === 'session.undo' ||
@@ -1028,6 +1039,16 @@ export function createAgentRouter({
         }
         if (res.ok) {
           memory?.record?.({ input, tier: 'system2', results: [{ ...res, args: proposal.arguments || {} }], ok: true })
+          // The local steps already moved the playhead and opened the
+          // requested source. A further planning turn could advance it again.
+          // Stop only for a final source request, with all goals rechecked.
+          if (localStep?.tool === 'evidence.get_active_cue' && route.goals.finalSource && !restoreLayer && !relationEdgeIds.length) {
+            const receipt = tourReceipt(route,results,locale)
+            const current = bus.getWorldState({includeVisibleParts:false})
+            if (receipt && !incompleteSteps(route.input,'',results,current,restoreLayer,classicsOnly,route.goals).length) {
+              return completedTask(receipt)
+            }
+          }
         }
 
         if (!res.ok) {
