@@ -132,6 +132,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  for(const layer of [4,5,6]){await act('layer',layer);assert(!await el('stage').isVisible());await fits()}
  await act('tab',3);await act('pathNo',2);await has('studyHeading',/冲脉.*文字分布/);await fits()
  await shot('books-36-'+Number(phone))
+ await open(37);await has('studyHeading',/鱼际 LU10.*金.*荥火/);await fits()
+ await act('catalog',1);await act('locate',31);await has('studyHeading',/足通谷 BL66/);await act('side',1)
+ await act('tab',1);assert(!await el('stage').isVisible());await act('riverIndex',10);await act('readRing',2)
+ await has('studyHeading',/胆经.*子时/);await act('tab',0);await has('tags',/GB43 侠溪/);await fits()
+ await act('tab',2);await act('example',34);await has('tags',/GV21 前顶/);await fits()
+ await act('tab',3);await act('duet',2);await has('tags',/KI5 水泉/);await act('duet',3);await act('member',1)
+ assert(!await el('stage').isVisible());await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

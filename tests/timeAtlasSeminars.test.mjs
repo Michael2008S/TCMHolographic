@@ -360,3 +360,29 @@ test('V5.36　逐句校核十二经节选范围、属络、七层、奇经。别
   assert(v.title.includes(pathNo<2?'体表线':'文字分布'))
  }
 })
+
+test('V5.37　六十穴反查与十二经水往返，摘句不补序号，省称按原表候选',async()=>{
+ const {lookup,samples}=await import('../src/timeAtlasBookOrders.js')
+ const m=moduleFor(37),s={...m.initial,side:1}
+ assert.equal((check(37,{catalog:1}).controls.match(/data-study="locate"/g)||[]).length,60)
+ for(const [channel,r] of ctx.shuRows.entries())for(const [shu,q] of r.points.entries()){
+  m.change(s,'catalog',1);m.change(s,'locate',5*channel+shu)
+  assert.deepEqual(lookup(ctx,q.code),{channel,shu});assert.equal(s.catalog,0)
+  const v=check(37,s)
+  assert.equal(v.scene.mark.id,q.code)
+  assert(v.title.includes(q.role+q.phase)&&v.title.includes(r.element))
+  assert(v.plot.includes('循行逐穴序号 · —'))
+  const water=check(37,v.links[0].selection)
+  assert(!water.scene&&water.plot.includes(r.river))
+  assert.equal(view(37,water.links[0].selection).scene.mark.id,q.code)
+  m.change(s,'riverIndex',(channel+1)%12)
+  assert.equal(s.shu,shu);assert.equal(s.side,1)
+ }
+ for(const [kind,ids] of samples.entries())for(const [example,id] of ids.entries()){
+   const v=check(37,{tab:2,kind,example,side:1})
+   assert.equal(v.scene.mark.id,id)
+ }
+ for(const [duet,ids] of [['BL66','KI20'],['GB44','GB11'],['KI5','KI1'],['SP10',undefined],['GB21','KI1']].entries()){
+  for(const [member,id] of ids.entries())assert.equal(check(37,{tab:3,duet,member}).scene?.mark.id,id)
+ }
+})

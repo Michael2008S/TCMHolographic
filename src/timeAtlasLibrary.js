@@ -13,6 +13,7 @@ export const shelves=[
  {version:34,name:'形神、五志与气机',words:{'听钟的六步':{},'记忆与魄志':{tab:1},'定魂还是定魄':{tab:1,firstIssue:4,otherIssue:3},'意起与意藏':{tab:1,firstIssue:1},'思的两义':{tab:1,moment:3},'五志与气机':{tab:2},'五脏与胆的神名':{tab:3,reference:3}},from:[16,13],teachers:{thinking:{},mind:{tab:2},R29:{tab:1},R37:{tab:1,firstIssue:4,otherIssue:3},F05:{tab:3},F08:{tab:1,firstIssue:1},F14:{tab:1,firstIssue:3},D13:{tab:2},spirit:{tab:3,reference:1}}},
  {version:35,name:'肾精、命门与冲任',words:{'命门三义':{},'命门图':{},'命门穴':{layer:1},'内景命门':{layer:2},'君火与相火':{tab:1,fire:1},'少火与壮火':{tab:1},'精髓脑':{tab:2},'天癸与冲任':{tab:2,branch:2},'七序与八序':{tab:3}},from:[13,17,18],teachers:{jing:{tab:2,branch:0},F15:{tab:2},Z5:{}}},
  {version:36,name:'经络溯源、属络与分层',words:{'经络溯源':{},'点线相合':{account:2},'肺经支脉':{tab:1,excerpt:2},'起于中焦':{tab:1,excerpt:1},'经文分段':{tab:1},'属络与别络':{tab:2,layer:2},'心经络小肠':{tab:2,channel:4,layer:2},'奇经依据':{tab:3}},from:[18,19],teachers:{pair:{tab:2,layer:2},LU10:{tab:1},HT9:{tab:1,channel:4},SI1:{tab:1,channel:5}}},
+ {version:37,name:'穴名、经水与三种顺序',words:{'同穴三序':{},'六十穴反查':{catalog:1},'鱼际的三种顺序':{},'经水与时辰':{tab:1},'胆配甲子':{tab:1,channel:10,readRing:2},'穴名三类':{tab:2},'通谷辨名':{tab:3},'窍阴辨名':{tab:3,duet:1},'水泉与涌泉':{tab:3,duet:2},'血海与冲脉':{tab:3,duet:3}},from:[18,19,20,25,36],teachers:{R26:{},R31:{tab:1,channel:10,readRing:2}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -105,6 +106,12 @@ export function goDeeper(version,s){
      else if(version===18&&s.tab>1){
        selection={tab:2,channel:s.channel,layer:[0,0,4,3,5,6][s.tab],side:s.side,section:s.segment};label='保留本经 · 分读层次'
      }else{selection={tab:1,channel:s.channel,side:s.side};label='同一经 · 换看经文节选'}
+   }
+   if(item.version===37){
+     if(version===19&&s.tab===3){selection={tab:2,side:s.side,kind:[0,1,2,2][s.sample],example:[0,0,0,1][s.sample]};label='原例 · 看同类取名'}
+     else if(version===19||version===25&&s.tab===0){selection={tab:version===19&&s.tab===2?1:0,channel:s.channel,shu:s.shu,side:s.side};label='留经与角色 · 读三序'}
+     else if(version===18&&s.tab!==1&&(s.tab!==3||s.luo<12)||version===36&&[1,2].includes(s.tab)){selection={tab:1,channel:s.channel,side:s.side};label='同经 · 查经水与时辰'}
+     else label='另看鱼际的三种顺序'
    }
    options.push({version:item.version,selection,label})
  }
