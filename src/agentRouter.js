@@ -131,11 +131,21 @@ function shotRange(locale,count) {
 function localPlanningOnly(text) {
   const q = guideNegations(text).replace(/\s+/g,' ')
   const compact = q.replaceAll(' ','')
-  return /(?:不要|无需|不用|别|禁止|不需要|不许|不想|不)(?:再)?(?:使用|调用|用|让|通过)?(?:大?语言模型|大?模型|AI|人工智能|LLMs?|DeepSeek|Flash|联网|连网|连线|上网|网络|云端|上传)/i.test(compact) ||
-    /(?:只|仅)(?:使用|用|在|限)?(?:本机|本地|离线)|(?:本地|本机)规则|离线(?:查询|模式|处理|完成|制作|编排)/.test(compact) ||
-    /\b(?:no|without|do not|don't|never|avoid) (?:(?:use|call|using|calling|invoke|invoking) )?(?:(?:an?|the|any) )?(?:(?:(?:large )?language |ai )?models?|ai|llms?|deepseek(?:[ -]?flash)?|flash|internet|network|cloud|going online|go online)\b/i.test(q) ||
-    /\b(?:do not|don't|never) (?:send|upload)\b[^.?!,;]{0,50}\b(?:cloud|model|provider|deepseek|online)\b/i.test(q) ||
-    /\b(?:local(?: rules?)? only|use local rules|only (?:use |run )?(?:local rules?|locally)|on[- ]device only|offline only|(?:work|stay|run|keep (?:it|this)) offline)\b/i.test(q)
+  // Keep modifiers attached to their object. “不要英文，请用模型” still
+  // asks for a model, while “不要调用任何外部模型” withdraws consent.
+  const model = /^(?:使用|调用|调|用|让|通过|交给)?(?:任何|其他)?(?:外部|外接|远程|远端|第三方|收费|付费|在线)?(?:大?语言模型|大?模型|AI|人工智能|LLMs?|DeepSeek|Flash|API)/i
+  const network = /^(?:使用|调用|访问|连接|用|通过)?(?:联网|连网|连线|上网|网上查|互联网|网络|外网|云端|上传|发出去)/
+  const transfer = /^(?:.{0,30}?(?:发送?|传送|交|转发)(?:到|给|至|畀|往)|对|向|往)(?:任何)?(?:外部?|第三方|互联网|网络|网上|云端|服务[器商]|远端|大?模型|DeepSeek|Flash|AI)/i
+  // Inspect each negation independently, including a second one in the same clause.
+  for (const [,scope] of compact.matchAll(/(?:不要|无需|不用|别|禁止|禁用|不需要|不能|不许|不想|不)再?(?=([^,，;；。！？!?]{1,48}))/g)) {
+    if (model.test(scope) || network.test(scope) || transfer.test(scope)) return true
+  }
+  if (/(?:只|仅)(?:能|可)?(?:使用|用|在|限)?(?:本机|本地|离线)|(?:本地|本机|离线)(?:规则|查询|检索|模式|处理|完成|制作|编排|运行|执行|回答)|(?:^|全程|请|[，,。；;])离线(?:$|[，,。；;]|帮|给|为|查|做)/.test(compact)) return true
+  const noService = /\b(?:no|without|do not|don't|never|avoid) (?:(?:use|call|using|calling|invoke|invoking) )?(?:(?:an?|the|any) )?(?:(?:remote|external|online|paid|third[- ]party) )?(?:(?:(?:large )?language |ai )?models?|ai|llms?|deepseek(?:[ -]?flash)?|flash|apis?|internet|network|cloud|going online|go online)\b/i
+  const noTransfer = /\b(?:(?:do not|don't|never) (?:send|upload|forward)|without (?:sending|uploading|forwarding))\b[^.?!,;]{0,50}\b(?:cloud|models?|provider|deepseek|online|servers?|remote|external|third parties)\b/i
+  return noService.test(q) || noTransfer.test(q) ||
+    /\b(?:local(?: rules?)? only|use local rules|only (?:use |run )?(?:local rules?|locally)|on[- ]device only|offline only|(?:work|stay|run|keep (?:it|this|everything)) (?:offline|local|on[- ]device))\b/i.test(q) ||
+    /(?:^|[.!?;,]\s*)(?:please )?offline(?:$|[.!?;,])/i.test(q)
 }
 
 // Collect obligations before a broad "tour" or "search classics" match can

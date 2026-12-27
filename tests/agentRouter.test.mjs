@@ -957,6 +957,17 @@ test('本轮明确禁用模型或联网时，已有同意也不能启动规划�
     'Never use a model. '+en,'No LLMs. '+en,'Please work offline. '+en,
     'Use local rules to '+en,'Please keep this offline. '+en,'Do not send anything to the cloud. '+en,
     'Do not send my question to a model. '+en,
+    '不要调用外部模型，'+tour,'請勿使用任何遠端大模型，'+tour,'禁用网络，'+tour,
+    '请离线，'+tour,'请在本机完成，'+tour,'只能在本地处理，'+tour,
+    '不用付费 API，'+tour,'不要把提问发到云端，'+tour,'唔好發畀 DeepSeek，'+tour,
+    '不要交给大模型，'+tour,'請勿向外部傳送資料，'+tour,'请勿发给 DeepSeek，'+tour,
+    '不访问网络，'+tour,'唔好連接網絡，'+tour,'全程离线，'+tour,'請離線檢索古籍，再做30秒英文右腕導覽。',
+    '不要发给任何模型，'+tour,'不要发出去，'+tour,'不使用互聯網，'+tour,
+    '不着急但不要调用外部模型，'+tour,'不赶时间且禁止联网，'+tour,
+    'Do not call any external AI model. '+en,'Do not send this to the server. '+en,
+    'Without sending anything to the cloud, '+en,'No internet access. '+en,
+    'No paid API calls. '+en,'Keep this local. '+en,'Keep everything on device. '+en,
+    'No remote model. '+en,'Do not send to remote services. '+en,'Offline, please. '+en,
     '不要用模型，请只查腕后古籍原文。','不要使用模型，先查询手腕图谱，再检索古籍。'
   ]){
     const res=await router.handle(q,authorized)
@@ -971,7 +982,9 @@ test('本轮明确禁用模型或联网时，已有同意也不能启动规划�
   }
   assert.equal((await router.handle('不要调用AI，'+tour+'我胸口痛。',authorized)).code,'SAFETY_BLOCKED')
   assert.deepEqual([sessions,calls],[0,0])
-  for(const q of ['用 AI 模型制作30秒右腕导览。','Use a language model to create a tour of the right wrist.']){
+  for(const q of ['用 AI 模型制作30秒右腕导览。','Use a language model to create a tour of the right wrist.',
+      '不要英文，請用模型編排30秒繁體中文右腕後兩線導賞。',
+      'Use a model to create a tour of the right wrist for an offline exhibit.']){
     assert.equal(classifySystem1(q).goals?.model,true,q)
   }
 })
