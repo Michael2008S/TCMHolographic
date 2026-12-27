@@ -197,7 +197,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   if (ti?.issue && !ti.op) {
-    return { routed:'clarify', reason:'guide_edit', message:ti.issue, choices:[] }
+    return { routed:'clarify', reason:ti.reason || 'guide_edit', message:ti.issue, choices:[] }
   }
   if (ti?.op === 'confirm_edit') {
     return { routed: 'system1', calls: [{ tool: 'guide.revise', args: { ...editScope(ti.edit?.whole), prompt: raw } }] }
@@ -317,7 +317,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   const isGuidePrompt = guideRequest(raw) || /(?:导览|导赏|\btour\b|\bguide\b)/i.test(simple)
   if (isGuidePrompt) {
     const parsed = parseTask(raw, { lang })
-    if (parsed.issue) return { routed:'clarify', reason:'guide_duration', message:parsed.issue, choices:[] }
+    if (parsed.issue) return { routed:'clarify', reason:parsed.reason || 'guide_duration', message:parsed.issue, choices:[] }
     const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
     const copy = agentCopy(lang)
     // A request to inspect an existing tour (e.g. approval/readiness) is not creation.

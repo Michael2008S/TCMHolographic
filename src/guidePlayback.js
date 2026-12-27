@@ -2,6 +2,7 @@ import {applyEdition} from './guideEdition.js'
 import {guard,notices} from './chatKnowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {guideTiming} from './guideTask.js'
+import {guideConstraints} from './guideConstraints.js'
 import {guideDurationBounds} from './guideDecision.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
@@ -87,13 +88,17 @@ export function tourIntent(input){
  const rawBlocked=guard(input)
  if(rawBlocked)return {issue:notices[rawBlocked]}
  const raw=input.normalize('NFKC').trim()
- const normRaw=simplifiedCommand(raw)
- const normBlocked=guard(normRaw)
+ const simple=simplifiedCommand(raw)
+ const normBlocked=guard(simple)
  if(normBlocked)return {issue:notices[normBlocked]}
+ const limits=guideConstraints(raw,simple,{editing:true})
+ if(limits.issue)return limits
+ if(limits.readOnly)return {op:'source'}
+ const normRaw=limits.query
  const q=normRaw.replace(/[。,，、！？?!；;\s]/g,'')
  const blocked=guard(q)
  if(blocked)return {issue:notices[blocked]}
- const enClean=raw.replace(/[.!?,;:]+$/,'').replace(/\s+/g,' ').trim()
+ const enClean=normRaw.replace(/[.!?,;:]+$/,'').replace(/\s+/g,' ').trim()
 
  if(/^(?:等一下|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|放大|拉近(?:一点|些|一下)?看?)(?:一下|一点)?(?:手腕|腕后)(?:这里|这儿|位置)?$/.test(q))return {op:'focus'}
  if(/^(?:please\s+)?(?:zoom\s+in(?:\s+on\s+(?:the\s+)?wrist)?|(?:take\s+a\s+)?closer\s+look(?:\s+at\s+(?:the\s+)?wrist)?)$/i.test(enClean))return {op:'focus'}

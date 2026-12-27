@@ -90,7 +90,12 @@ export function topicText(text){
  // Only strip a conversational prefix before a knowledge request. Clinical
  // requests, first-person symptoms and all other guards still inspect raw text.
  if(/咳|病情|疼|痛|难受|失眠|不舒服|用药|吃药|服药|开药|诊断|针刺|治疗|治[愈癒好病]|针灸|按揉|处方|开方|剂量|用量|服用|调理|中毒|副作用|不良反应|禁忌|过敏|看病|[<>]/.test(q))return q
- const clean=q.replace(audienceSelf,'$1')
+ const prefixClean=q.replace(audienceSelf,'$1')
+ // A negated language choice at the end of a tour isn't a second
+ // first-person request to use a treatment. Keep all other text.
+ const clean=/导[览赏賞]|讲解/.test(prefixClean)
+   ?prefixClean.replace(/(?:不用|不要用|别用)(?=英文|英语|中文|繁体|简体)/g,'不要')
+   :prefixClean
  // A duration may precede a polite request. Only remove the pronoun in
  // an educational prefix. The full remainder still goes through parseQuery.
  const noMedical=!/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(clean)

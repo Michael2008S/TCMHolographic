@@ -221,6 +221,32 @@ test('open-ended queries defer to System 2 and degrade safely without consent or
   assert.equal(calls, 0)
 })
 
+test('unsupported or contradictory guide requests preserve the existing draft and never incur a planning call',async()=>{
+  const {bus,executed}=makeTestBus({guideActive:true})
+  let calls=0
+  const router=createAgentRouter({bus,planner:async()=>{calls++;return {done:true}}})
+  for(const input of ['請用日語製作右腕後兩線的30秒導覽','请用模型编排30秒右腕后法语导览',
+    '整課改成廣東話。','改成日语','请去掉测验','整課不要英文','做一段右腕後導覽，先不要測驗',
+    'Make a German tour of the right wrist branches','Translate the entire tour into Japanese.',
+    '先不要分享','只要文字，不要三维，制作右腕后两线导览','先展示腕后分支，再做右腕后导览']){
+    const result=await router.handle(input,{consent:true})
+    assert.equal(result.code,'CLARIFICATION_NEEDED',input)
+    assert.equal(result.modelCalls,0)
+    assert.ok(result.message)
+    assert.deepEqual(result.choices,[])
+  }
+  assert.deepEqual(executed,[])
+  assert.equal(calls,0)
+  const requested=classifySystem1('不要英文，請用繁體中文做30秒右腕後導覽。')
+  assert.equal(requested.calls[0].args.lang,'zh-Hant')
+  const side=classifySystem1('不要英文，請用繁體中文做30秒腕後導覽。')
+  assert.ok(side.choices.length===2 && side.choices.every(choice=>choice.language==='zh-Hant'))
+  const state={guide:{active:true,shotIndex:1,topic:'wrist'}}
+  assert.equal(classifySystem1('先不要分享，這段話出自哪裡？',state).calls[0].tool,'evidence.get_active_cue')
+  assert.equal(classifySystem1('请用日语制作右腕后导览，帮我开药',state).routed,'blocked')
+  assert.equal(classifySystem1('请用日语精确标出中焦位置',state).calls[0].args.topic,'middle')
+})
+
 test('System 2 enforces multi-step kernel execution, maxSteps, budgetMs, maxRetries, abort, and L2 stop', async () => {
   const open = '请帮我组合完成一个复杂对比演示任务'
 

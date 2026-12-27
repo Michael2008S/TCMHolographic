@@ -1,4 +1,5 @@
 import {guard,notices} from './chatKnowledge.js'
+import {guideConstraints} from './guideConstraints.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {guideRanges,guideDurationBounds} from './guideDecision.js'
 import {localLesson} from './localLesson.js'
@@ -127,9 +128,12 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
  const rawBlocked=guard(input)
  if(rawBlocked)return {blocked:rawBlocked,issue:notices[rawBlocked]}
  const raw=input.normalize('NFKC').trim()
- const q=simplifiedCommand(raw)
- const blocked=guard(q)
+ const simple=simplifiedCommand(raw)
+ const blocked=guard(simple)
  if(blocked)return {blocked,issue:notices[blocked]}
+ const limits=guideConstraints(raw,simple)
+ if(limits.issue)return limits
+ const q=limits.query
  const timing=guideTiming(q)
  if(!timing)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
  const spleen=/脾经(?:图示|画面)?卡|\bspleen (?:channel|meridian) (?:scene )?card\b/i.test(q)
@@ -163,14 +167,12 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
    hash=exhibitFrames[exhibit].hash
  }
  const fallbackLang=['zh-CN','zh-Hant','en'].includes(lang)?lang:'zh-CN'
- const hasTraditional=q!==raw||/[賞遊製粵癒隻]/.test(raw)
+ const hasTraditional=simple!==raw||/[賞遊製粵癒隻]/.test(raw)
  const englishOnly=/[a-z]/i.test(raw)&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(raw)
- const resolvedLang=/英语|英文|\benglish\b/i.test(q)?'en':
-  /繁体|\btraditional\s+chinese\b/i.test(q)?'zh-Hant':
-  /简体|\bsimplified\s+chinese\b/i.test(q)?'zh-CN':
-  hasTraditional?'zh-Hant':
+ const resolvedLang=limits.lang==='zh'?(hasTraditional?'zh-Hant':'zh-CN'):
+  limits.lang|| (hasTraditional?'zh-Hant':
   englishOnly?'en':
-  fallbackLang
+  fallbackLang)
  const wristView=/背面|手背|\b(?:rear|back)\s+view\b/i.test(q)?'rear':
    /正面|掌心|\b(?:front|palm)\s+view\b/i.test(q)?'front':
    /侧面|\bside\s+view\b/i.test(q)?'side':undefined

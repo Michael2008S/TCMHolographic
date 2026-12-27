@@ -133,6 +133,20 @@ try {
     await p.click('#agentTracePill > summary')
     assert.equal(await p.textContent('#agentGuideSubtitle'),await p.textContent('#projectLine'))
     assert.equal(await p.getAttribute('#agentGuideSubtitle','lang'),'en')
+    const previous=await p.innerText('#agentGuideSubtitle')
+    for(const [prompt,notice] of [
+      ['請用日語製作右腕後兩線的30秒導覽','繁體中文'],
+      ['整課改成廣東話','粵語'],
+      ['請製作一份右腕後兩線的三十秒導覽，先不要測驗。','測驗']
+    ]){
+      await submitIntent(p,prompt)
+      await p.waitForFunction(text=>document.querySelector('#agentStatusLine').textContent.includes(text),notice)
+      assert.equal(await p.innerText('#agentGuideSubtitle'),previous)
+      assert.equal(await p.isVisible('#agentApprovalHost [data-agent-approve]'),false)
+    }
+    await submitIntent(p,'不要英文，請用繁體中文做30秒右腕後導覽。')
+    await p.waitForFunction(()=>document.querySelector('#agentStatusLine').textContent.includes('zh-Hant · 30s'))
+    assert.equal(await p.getAttribute('#agentGuideSubtitle','lang'),'zh-Hant')
     await submitIntent(p, '制作180秒儿童呼吸导览')
     await p.click('[data-agent-chip="120 s"]')
     await p.waitForFunction(() => document.querySelector('#agentStatusLine').textContent.includes('breath'))

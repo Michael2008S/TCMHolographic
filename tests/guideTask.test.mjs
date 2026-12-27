@@ -149,6 +149,51 @@ test('C1b: 统一导览入口识别并保护普通搜索查询不被误抢',()=>
  for(const q of ordinary)assert.equal(guideRequest(q),false,q)
 })
 
+test('guide constraints use positive choices only and survive the URL round trip',async()=>{
+ for(const [input,lang,side,view] of [
+   ['不要英文，請用繁體中文做30秒右腕後導覽。','zh-Hant','R'],
+   ['請幫我做右腕後的繁體中文導賞，30秒，不用英文。','zh-Hant','R'],
+   ['不要繁體中文，請用簡體中文做30秒右腕後導覽。','zh-CN','R'],
+   ['不要左手，用右手做30秒英文腕后导览。','en','R'],
+   ['用英文给我制作一份右腕后两线导览，30秒，别用背面。','en','R'],
+   ['制作左腕后30秒英文导览，不要手背，请用掌心。','en','L','front'],
+   ['Make a 30-second tour of the right wrist branches in Traditional Chinese, not English.','zh-Hant','R'],
+   ['Create a 30-second English tour of the left wrist branches for French visitors to a Traditional Chinese Medicine exhibit.','en','L']
+ ]){
+   const task=parseTask(input)
+   assert.deepEqual([task.lang,task.side,task.wristView],[lang,side,view],input)
+   const received=prepareDelivery(await runGuide(task)).received
+   assert.deepEqual([received.task.lang,received.task.side,received.task.wristView],[lang,side,view],input)
+ }
+})
+
+test('incompatible requests cannot silently become valid guides, even when a decider is supplied',async()=>{
+ let calls=0
+ for(const [text,notice] of [
+   ['请用日语制作右腕后两线的30秒导览。',/简体中文/],
+   ['請用日語製作右腕後兩線的30秒導覽。',/繁體中文/],
+   ['幫我用廣東話製作一段30秒的右腕後兩線導覽。',/粵語|廣東話/],
+   ['Make a 30-second tour of the right wrist branches in French.',/English/],
+   ['Make a Spanish-language tour of the left wrist branches.',/English/],
+   ['Make a 30-second tour of the right wrist branches without the rear view.',/view/],
+   ['請不要生成右腕後導覽。',/沒有/],
+   ['幫我製作一份中英雙語的左腕後導覽，30秒。',/分開|兩份/],
+   ['製作簡體和繁體的右腕後導覽',/分開|兩份/],
+   ['做右腕后两线英文导览，不要英文',/语言/],
+   ['不用英文制作右腕后两线导览',/语言/],
+   ['制作60秒右腕后两线导览，先展示腕后分支，再展示起点。',/顺序/],
+   ['請製作一份右腕後兩線的三十秒導覽，先不要測驗。',/測驗/],
+   ['Make a tour of the right wrist branches without a quiz.',/quiz/],
+   ['Make a 30-second tour of the right wrist, no 3D, just text.',/text/i],
+   ['做一份右腕后导览，别用背面，从手背看',/视角/]
+ ]){
+   const parsed=parseTask(text)
+   assert.match(parsed.issue||'',notice,text)
+   await assert.rejects(runGuide(parsed,{decide:()=>calls++}),text)
+ }
+ assert.equal(calls,0)
+})
+
 test('C1b: 繁粤英任务抽取、英语时长边界、受众与目标语言优先于输入脚本',()=>{
  const hk=parseTask('给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。')
  assert.deepEqual({topic:hk.topic,lang:hk.lang,audience:hk.audience,explicit:hk.explicit,seconds:hk.seconds},
