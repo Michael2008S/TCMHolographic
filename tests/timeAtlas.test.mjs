@@ -72,3 +72,13 @@ for(let y=1984;y<=2083;y++){
  }
 }
 assert.equal(termCount,2400);assert.equal(ranges.length,1100);assert.equal(dates,36525)
+import {organLink} from '../src/timeAtlasOrgans.js'
+for(const [o,pair] of ['LR,GB','HT,SI','SP,ST','LU,LI','KI,BL'].entries()){
+ const {sense,tissue,channels,links}=organLink(o)
+ assert.equal(channels.map(i=>hours[i].id).join(),pair)
+ assert.equal(sense[0],'目舌口鼻耳'[o])
+ assert.equal(tissue[0],['筋','脉','肌肉','皮毛','骨'][o])
+ assert.equal(links.length,4)
+ assert.equal(organLink(links[1].to).links[0].to,o)
+ assert.equal(organLink(links[3].to).links[2].to,o)
+}

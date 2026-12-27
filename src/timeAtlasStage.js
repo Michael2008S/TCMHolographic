@@ -105,13 +105,14 @@ function fail($,msg){
 }
 export async function stage($,source,onSelect){
  const canvas=$('canvas'),host=$('view'),tags=$('tags'),leaders=$('leaders')
+ const parts=await unpack(source)
  let renderer
  try{
   renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
  }catch{
   fail($,'当前浏览器没有可用的 WebGL 2，仍可使用时序表和文字对照。');return
  }
- const parts=await unpack(source),root=new T.Group(),scene=new T.Scene()
+ const root=new T.Group(),scene=new T.Scene()
  scene.add(root);root.add(...Object.values(parts))
  const camera=new T.OrthographicCamera(-1,1,1,-1,.1,12)
  camera.position.z=3
@@ -122,8 +123,25 @@ export async function stage($,source,onSelect){
  const centerOf=id=>parts[id].geometry.boundingBox.getCenter(new T.Vector3())
  const mesh=new T.Mesh(parts.body.geometry,new T.MeshBasicMaterial({color:'#8decd8',transparent:true,opacity:.036,wireframe:true,depthWrite:false}))
  mesh.renderOrder=4;root.add(mesh)
- const nearby=[[.033,.686,.142],[0,.638,.145],[0,.638,.145],[0,.658,.152],[.065,.665,.043]]
- const senses=['目','舌','口','鼻','耳']
+ const paired=new Map()
+ async function showPartner(s){
+   for(const p of paired.values())p.visible=false
+   if(s.mode||s.feature!=='pair')return
+   const id=s.link.mesh
+   if(!paired.has(id)){
+     try{
+       const geometry=await source.geometryFor(id)
+       if(state!==s)return
+       if(!geometry.boundingBox)geometry.computeBoundingBox()
+       const partner=new T.Mesh(geometry,finish(1,meridianColors[1],.85))
+       partner.renderOrder=4;root.add(partner);paired.set(id,partner)
+     }catch{
+       if(state===s)$('routeText').textContent+=' 腑的网格暂不可用。'
+       return
+     }
+   }
+   paired.get(id).visible=true;draw()
+ }
  function projected(p){
   const a=root.localToWorld(p.isVector3?p.clone():vector(p)).project(camera)
   return [(1+a.x)*width/2,(1-a.y)*height/2]
@@ -162,14 +180,20 @@ export async function stage($,source,onSelect){
  function annotations(){
   tags.replaceChildren();leaders.replaceChildren()
   if(!state)return
-  const {channels,o,tint,choice}=state
+  const {channels,o,tint,choice,feature,link}=state
   const center=centerOf(ids[o])
   if(o===3||o===4)center.x=-.068
   label(0,center,0,zoom>1.25?.30:.345,choice,organs[o]+' · '+phases[o],tint)
-  if(zoom<=1.25)label(1,nearby[o],1,.18,'在窍 · '+senses[o],['眼部','口腔','口部','鼻部','耳部'][o]+'参照',jade)
+  if(feature==='pair'){
+    const partner=paired.get(link.mesh)
+    if(partner?.visible)label(1,partner.geometry.boundingBox.getCenter(new T.Vector3()),1,.28,'表里 · 腑',link.pair+'参照',meridianColors[1])
+  }else{
+    const tissue=feature==='tissue',[name,region,point]=link[feature]
+    label(1,point,tissue?0:1,tissue?.72:.18,(tissue?'在体':'在窍')+' · '+name,region+'示意',jade)
+  }
   channels.forEach((id,i)=>{
     const point=routePoint(id,!i)
-    label(i+2,point,i?0:1,zoom>1.3?.78:.685,channels.length===1?hours[id].label+'配属':'同名经 · '+hours[id].id,hours[id].name,meridianColors[i])
+    label(i+2,point,i?0:1,zoom>1.3?.78:.685,channels.length===1?hours[id].label+'配属':(feature==='pair'?'表里经 · ':'同名经 · ')+hours[id].id,hours[id].name,meridianColors[i])
   })
  }
  function draw(){
@@ -250,7 +274,7 @@ export async function stage($,source,onSelect){
      set(p,active?tint:'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
    }
-   showRoutes(channels);fit()
+   showPartner(state);showRoutes(channels);fit()
  }
  show.stop=()=>spin(false)
  return show

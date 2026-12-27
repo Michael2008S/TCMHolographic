@@ -1,3 +1,4 @@
+import {organLink} from './timeAtlasOrgans.js'
 import {stage} from './timeAtlasStage.js'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -35,6 +36,7 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const shell=$('screen')
  const now=()=>clamp(Math.floor(Date.now()/60000)*60000)
  let a=read(now()),mode=0,layer='hour',focus='season',type='当前时刻快照',draw
+ let feature='sense'
  let timer,playing='',duo,sel=0,starting=false
 const option=(data,val,label)=>'<button data-'+data+'="'+val+'">'+label+'</button>'
 const ref=(target,desc)=>'<button data-scene="'+target+'">'+desc+' ↗</button>'
@@ -77,7 +79,9 @@ function wheel(s){
  html('qiPair',cell('主气',qi[s.mainQi])+cell('客气',qi[s.guestQi]))
 }
 function body(s){
- const {o,channels}=reading(s,layer,focus)
+ const {o,channels:current}=reading(s,layer,focus)
+ const link=organLink(o)
+ const channels=feature==='pair'?link.channels:current
  const forced=typeof focus==='number'
  const choice=forced?'固定取象':roleMap[focus]+'配属'
  const color=tint[o]
@@ -93,20 +97,21 @@ function body(s){
   for(const b of all('[data-pick]'))on(b,+b.dataset.pick===o)
   txt('role',forced?'固定 · '+organs[o]:'随'+roleMap[focus]+' · '+phases[o])
   const d=details[o]
-  html('concept','<h3>'+organs[o]+'属'+phases[o]+'　'+motion[o]+'</h3><p>'+d[3]+'</p><dl>'+['在窍','在体','表里'].map((l,i)=>'<div><dt>'+l+'</dt><dd>'+d[i]+'</dd></div>').join('')+'</dl>')
+  html('concept','<h3>'+organs[o]+'属'+phases[o]+'　'+motion[o]+'</h3><p>'+d[3]+'</p><div class="options parts">'+[['sense','在窍',link.sense[0]],['tissue','在体',link.tissue[0]],['pair','表里',link.pair]].map(([key,n,v])=>option('part',key,n+' · '+v)).join('')+'</div><div class="relatives">'+link.links.map(l=>option('related',l.to,l.verb+' '+l.name)).join('')+'</div>')
+  for(const b of all('[data-part]'))on(b,b.dataset.part===feature)
   for(const b of all('[data-layer]')){
    const key=b.dataset.layer
    const pack=key==='hour'?[s.hour.label,s.hour.name,s.hour.span]:key==='main'?['主气',qi[s.mainQi],'查同名经']:['客气',qi[s.guestQi],'查同名经']
-   b.innerHTML='<span>'+pack[0]+'</span>'+pack[1]+'<em>'+pack[2]+'</em>';on(b,key===layer)
+   b.innerHTML='<span>'+pack[0]+'</span>'+pack[1]+'<em>'+pack[2]+'</em>';on(b,feature!=='pair'&&key===layer)
   }
   const names=channels.map(i=>hours[i].name)
   const guide=s.h===0?'从胸前沿手臂内侧看到拇指':s.h===10?'从眼外侧看向身侧，再看足背':s.hour.guide.split('。')[0]
-  txt('routeText',layer==='hour'?guide+'。金线只标时辰配属。':names.join('、')+'。只按经名查阅，不能据此推断两经受影响。')
+  txt('routeText',feature==='pair'?organs[o]+'与'+link.pair+'相表里。金线为'+names[0]+'，紫线为'+names[1]+'。':layer==='hour'?guide+'。金线只标时辰配属。':names.join('、')+'。只按经名查阅，不能据此推断两经受影响。')
   const which=forced?'已固定'+organs[o]+'。':focus==='season'?'':roleMap[focus]+'取'+phases[o]+'。'
   html('summary','<p><b>'+s.term.name+'取景</b>　'+images[s.i]+which+'</p>'+ref('organ','看'+organs[o]+'形')+ref('term',s.term.name+'漫游')+ref('hour',s.hour.label+'经线'))
-  txt('legend',layer==='hour'?'金线 · 时辰配属　亮色 · 所选脏象':'金、紫线 · 两条同名经　亮色 · 所选脏象')
+  txt('legend',feature==='pair'?'金紫 · 表里两经　亮色 · 脏腑位置参照':layer==='hour'?'金线 · 时辰配属　亮色 · 所选脏象':'金、紫线 · 两条同名经　亮色 · 所选脏象')
  }
- draw?.({mode,channels,o,tint:color,choice})
+ draw?.({mode,channels,o,tint:color,choice,feature,link})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -181,7 +186,7 @@ root.addEventListener('click',e=>{
    return
  }
  if(b.id==='now'||b.id==='nowSmall'){jump(now(),'当前时刻快照');return}
- if(b.id==='reset'){focus='season';mode=0;layer='hour';$('center').click();jump(initial,'对读示例');return}
+ if(b.id==='reset'){feature='sense';focus='season';mode=0;layer='hour';$('center').click();jump(initial,'对读示例');return}
  if(b.id==='help'){$('notes').showModal();return}
  if(d.term!=null){jump(sameYearTerm(a,+d.term));return}
  if(d.h!=null){jump(setHour(a,+d.h));return}
@@ -193,10 +198,12 @@ root.addEventListener('click',e=>{
  }
  if(d.pick!=null)focus=+d.pick
  if(d.focus)focus=d.focus
- if(d.layer)layer=d.layer
+ if(d.part){feature=d.part;$('center').click()}
+ if(d.related!=null)focus=+d.related
+ if(d.layer){layer=d.layer;if(feature==='pair')feature='sense'}
  if(d.vs){
   duo=[a,read(other(d.vs))];sel=1;a=duo[sel]
-  if(!mode)layer=d.vs==='hour'?'hour':'guest'
+  if(!mode){feature='sense';layer=d.vs==='hour'?'hour':'guest'}
   if(innerWidth<=1000)$('stage').scrollIntoView({block:'start'})
  }
  if(b.id==='swap'&&duo){sel=1-sel;a=duo[sel]}

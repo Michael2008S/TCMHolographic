@@ -106,3 +106,7 @@ dialog::backdrop{background:#001113b5;backdrop-filter:blur(5px)}.notehead{positi
 #screen a{overflow-wrap:anywhere}
 @media(max-width:850px){header{flex-wrap:wrap;gap:6px;padding:10px}nav{order:3;width:100%}nav button{flex:1}}
 @media(max-width:520px){#screen h1{font-size:18px}#screen h1 span{font-size:15px}#screen .links{margin-left:auto}#screen .links button{font-size:12px;padding:6px}#screen h1 svg{display:none}#screen .vshead{flex-wrap:wrap}#now{display:none}}
+.parts{margin-top:8px}.parts button{font-size:12px}
+.relatives{display:flex;justify-content:space-between;margin-top:5px}
+.relatives button{font-size:12px;color:var(--sea);padding:4px}
+@media(min-width:1001px){#right{max-height:max(575px,calc(100svh - 262px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#467170 transparent}}
