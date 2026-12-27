@@ -137,7 +137,7 @@ export async function stage($,source,onSelect){
        const partner=new T.Mesh(geometry,finish(1,meridianColors[1],.85))
        partner.renderOrder=4;root.add(partner);paired.set(id,partner)
      }catch{
-       if(state===s)$(extra?'legend':'routeText').textContent+=' 腑的网格暂不可用。'
+       if(state===s)$(extra?'legend':'routeText').textContent+=' 补充模型暂不可用。'
        return
      }
    }

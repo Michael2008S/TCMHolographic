@@ -1,3 +1,4 @@
+import {mind,spirits,thinking} from '../src/timeAtlasStudyMind.js'
 import {water,waterNodes,waterEdges,paths as waterPaths} from '../src/timeAtlasStudyWater.js'
 import {material,dimensions} from '../src/timeAtlasStudyMaterial.js'
 import test from 'node:test'
@@ -105,4 +106,19 @@ test('V5.15 水液八条读法覆盖每个节点、分支和来回方向，心�
  assert(!waterEdges.some(([a,b])=>a===14||b===14))
  assert.equal(checkView(water).links[0].selection.role,1)
  assert.equal(studyTopic('三焦水道').selection.at,5)
+})
+
+test('V5.16 同字分义，五神和五志逐项回查。元神、识神及认知步骤不标脑区',()=>{
+ assert.deepEqual(spirits,[...'魂神意魄志'])
+ assert.deepEqual(thinking.map(r=>r[0]),[...'心意志思虑智'])
+ for(let cell=0;cell<10;cell++){
+   const v=checkView(mind,{tab:2,cell})
+   const target=checkView(zang,v.links[0].selection)
+   assert.equal(target.scene.lights[0][0],v.scene.lights[0][0])
+   assert(target.title.includes(cell<5?spirits[cell]:correspondences[cell-5][4]))
+ }
+ for(let stepIndex=0;stepIndex<6;stepIndex++)assert(!checkView(mind,{tab:3,stepIndex}).scene)
+ for(const kind of [0,1])assert(!checkView(mind,{kind}).scene)
+ assert(!checkView(mind,{tab:0,form:1}).scene)
+ assert.equal(checkView(mind,{tab:0,form:2}).scene.lights[1][0],'brain')
 })

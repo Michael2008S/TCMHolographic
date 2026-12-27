@@ -116,7 +116,8 @@ function render({organ:i,part,role,aspect,breath}){
  const links=part===0&&job>=0?[{version:14,selection:{tab:2,job}}]:[]
  const at=({'3.1':4,'3.2':4,'2.0':3,'4.1':1,'0.0':0})[i+'.'+role]
  if(part===0&&at!=null)links.push({version:15,selection:{route:i===4?2:i===0?5:0,at}})
- const related=links.length?group('横向比较',links.map(({version},n)=>linked(n,version===14?'看气血协作':'看水液运行')).join('')):''
+ if(part===0&&role===roles[i].length-1||part===2&&aspect===3)links.push({version:16,selection:{tab:2,cell:i+(part===2?5:0)}})
+ const related=links.length?group('横向比较',links.map(({version},n)=>linked(n,({14:'看气血协作',15:'看水液运行',16:'对读五神五志'})[version])).join('')):''
  return {controls,title,plot,caption,bodyText,contrast,related,links,refs:'Ⅱ '+refs,scene,subject:g+'象',quiz:checks[i]}
 }
 const words={}
