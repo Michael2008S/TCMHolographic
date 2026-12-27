@@ -1,6 +1,6 @@
 # 观络 · 天人时序 V5.6
 
-天人时序是观络的教学模块，V5.0 到 V5.6 表示七个功能阶段。[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)与[桌面预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.6.0-preview.1)均已发布，版本为 `5.6.0-preview.1`，构建号为 `63c26a2957`。
+天人时序是观络的教学模块，V5.0 到 V5.6 表示七个功能阶段。[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)与[桌面预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.6.0-preview.2)均已发布，版本为 `5.6.0-preview.2`，构建号为 `3e96e1e769`。
 
 ## 从一次对照开始
 
