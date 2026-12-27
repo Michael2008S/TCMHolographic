@@ -124,3 +124,10 @@ dialog::backdrop{background:#001113b5;backdrop-filter:blur(5px)}.notehead{positi
 #axes,#growth{display:block;text-align:center}
 #screen nav button{padding:7px clamp(5px,1vw,18px)}
 @media(max-width:900px){header{flex-wrap:wrap;gap:7px;padding:10px}nav{order:3;width:100%}nav button{flex:1}}
+#classic .preface,#classic p{font-size:13px;color:#bdd2cd;line-height:1.67}
+#classic article{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;--hue:var(--gold)}
+#classic article+article{--hue:var(--sea)}
+#classic h3{color:var(--hue);font:600 18px/1.6 var(--serif);margin:4px 0}
+#classic .verse{color:var(--light);font:17px/1.7 var(--serif)}
+#classic button{color:var(--hue);padding:6px 0}
+#classic p{margin:4px 0}

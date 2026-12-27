@@ -119,7 +119,7 @@ export async function stage($,source,onSelect){
  const showRoutes=routeLayer(root,source)
  const pickable=ids.map(id=>parts[id])
  const ray=new T.Raycaster()
- let state,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
+ let index=0,state,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
  const centerOf=id=>parts[id].geometry.boundingBox.getCenter(new T.Vector3())
  const mesh=new T.Mesh(parts.body.geometry,new T.MeshBasicMaterial({color:'#8decd8',transparent:true,opacity:.036,wireframe:true,depthWrite:false}))
  mesh.renderOrder=4;root.add(mesh)
@@ -181,6 +181,21 @@ export async function stage($,source,onSelect){
   tags.replaceChildren();leaders.replaceChildren()
   if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
+  const {mode,mentions}=state
+  if(mode===2){
+    mentions.forEach((t,i)=>{
+      if(!t.anchor)return
+      const [origin,size]=t.anchor,[x,y]=projected(origin),col=i?jade:'#ffcf86'
+      const py=i?.33:(y<height*.42?.37:.68)
+      if(t.place!=='体表'){
+       const halo=document.createElementNS('http://www.w3.org/2000/svg','circle')
+       for(const [k,v] of Object.entries({cx:x,cy:y,r:Math.max(11,size*unit),fill:col,'fill-opacity':.13,stroke:col,'stroke-dasharray':'4 3'}))halo.setAttribute(k,v)
+       leaders.append(halo)
+      }
+      label(i,origin,i,py,t.loc+'选读',t.place,col)
+    })
+    return
+  }
   const center=centerOf(ids[o])
   if(o===3||o===4)center.x=-.068
   label(0,center,0,zoom>1.25?.30:.345,choice,organs[o]+' · '+phases[o],tint)
@@ -211,11 +226,12 @@ export async function stage($,source,onSelect){
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   if(renderer.domElement.width!==Math.floor(width*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(height*renderer.getPixelRatio()))renderer.setSize(width,height,false)
   unit=Math.min(width*.886/1.314,height*.805/1.63)*zoom
-  const y0=-.042*height/unit+Math.min(1,(zoom-1)/.94)*.34
+  const detail=state?.mode===2?state.mentions[index]:null
+  const y0=-.042*height/unit+Math.min(1,(zoom-1)/.94)*(detail?.anchor?.[0][1]??.34)
   camera.left=-width/(2*unit);camera.right=-camera.left
   camera.top=y0+height/(2*unit);camera.bottom=y0-height/(2*unit)
   camera.updateProjectionMatrix()
-  $('fit').textContent=zoom>1.15?'看全身':'看胸腹'
+  $('fit').textContent=zoom>1.15?'看全身':detail?.place?'看'+detail.place:'看胸腹'
   draw()
  }
  function tick(t){
@@ -266,16 +282,21 @@ export async function stage($,source,onSelect){
  fit()
  $('status').hidden=true
  const show=data=>{
+   if(data.mode!==2||!data.mentions[index]?.place)index=0
    state=data
+   const surface=state.mode===2&&state.mentions.some(t=>t.place==='体表')
+   set(parts.body,surface?'#87f5c6':'#72dac8',surface?1.22:.86)
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
+     p.visible=state.mode!==2
      const active=state.lit?state.lit.includes(ids.indexOf(id)):id===ids[o]
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
    }
    showPartner(state);showRoutes(channels);fit()
  }
+ show.locate=n=>{index=n;spin(false);zoom=2.12;fit()}
  show.stop=()=>spin(false)
  return show
 }

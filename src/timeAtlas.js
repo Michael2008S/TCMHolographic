@@ -1,5 +1,6 @@
 import {organLink} from './timeAtlasOrgans.js'
 import {setupMotion} from './timeAtlasMotion.js'
+import {readingMap} from './timeAtlasReadings.js'
 import {stage} from './timeAtlasStage.js'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -85,10 +86,11 @@ function body(s){
  const channels=feature==='pair'?link.channels:current
  const forced=typeof focus==='number'
  const choice=forced?'固定取象':roleMap[focus]+'配属'
- const color=tint[o]
+ const mentions=mode===2?readingMap(s):[]
+ const color=mode===2?'#f5d59d':tint[o]
  shell.style.setProperty('--tide',color)
  for(const b of all('[data-mode]'))on(b,+b.dataset.mode===mode)
- $('trad').hidden=!!mode
+ $('trad').hidden=!!mode;$('classic').hidden=mode!==2
  $('beam').setAttribute('transform','rotate('+((s.i-3)*15+7.5)+' 300 300)')
  txt('seasonName',seasonNames[s.season]+'季 · '+s.term.longitude+'°')
  txt('termName',s.term.name)
@@ -112,8 +114,13 @@ function body(s){
   html('summary','<p><b>'+s.term.name+'取景</b>　'+images[s.i]+which+'</p>'+ref('organ','看'+organs[o]+'形')+ref('term',s.term.name+'漫游')+ref('hour',s.hour.label+'经线'))
   txt('legend',feature==='pair'?'金紫 · 表里两经　亮色 · 脏腑位置参照':layer==='hour'?'金线 · 时辰配属　亮色 · 所选脏象':'金、紫线 · 两条同名经　亮色 · 所选脏象')
  }
+ if(mode===2){
+  html('indexCards',mentions.map((t,i)=>'<article><small>'+t.loc+' · <a href="'+t.url+'" rel="noreferrer" target="_blank">《'+t.source+'》 ↗</a></small><h3>'+t.title+'</h3><small>'+t.key+'</small>'+(t.line?'<p class="verse">“'+t.line+'”</p>':'')+'<p><b>'+t.image+'</b>　'+t.words+'</p>'+(t.place?option('locate',i,'看'+t.place+' ↗'):'<small>保留文字 · 不标局部</small>')+'</article>').join(''))
+  html('summary','<p>试试切换年份，或点选其他气步，看哪一段跟着变。只换时辰，通常还读这两段。</p>')
+  txt('legend','金色 · 全年　青色 · 本步　仅为古籍部位索引')
+ }
  const lit=motionView.update(s,mode===3)
- draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit})
+ draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit,mentions})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -122,6 +129,7 @@ function comparison(){
  txt('vsname','对照 '+(sel?'B':'A')+'　'+stamp(s))
  txt('swap','切至 '+(sel?'A':'B')+' · '+(dateOf(s.ms)===dateOf(old.ms)?clock(old.ms):dateOf(old.ms)))
  const fields=[['四季',t=>seasonNames[t.season]],['节气',t=>t.term.name],['时辰',t=>t.hour.label],['配经',t=>t.hour.name],['岁运',t=>t.yearName],['司天',t=>qi[t.chief]],['在泉',t=>qi[t.below]],['主运',t=>phases[t.j]],['客运',t=>phases[t.visitors[t.j]]],['主气',t=>qi[t.mainQi]],['客气',t=>qi[t.guestQi]]]
+ if(mode===2)fields.push(['岁运选读',t=>readingMap(t)[0].image],['气步选读',t=>readingMap(t)[1].image])
  let changed=[],fixed=[]
  for(const [label,fn] of fields){
    if(fn(old)===fn(s))fixed.push(label)
@@ -180,6 +188,7 @@ root.addEventListener('click',e=>{
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(d.locate!=null){draw?.locate(+d.locate);return}
  if(d.scene){
    if(!getSource())return
    const {o}=reading(a,layer,focus)

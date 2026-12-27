@@ -87,3 +87,20 @@ assert.equal(cycle(read(at('2026-06-01','00:00')),false),0)
 assert.equal(cycle(read(at('2026-06-01','12:00')),false),.5)
 for(const [i,f] of [[21,0],[3,.25],[9,.5],[15,.75]])assert.equal(cycle(read(start(2026,i)),true),f)
 for(const i of [21,22,23,0])assert(cycle(read(start(2026,i)+day),true)<.15)
+import {readingMap,anchors} from '../src/timeAtlasReadings.js'
+const topics=[new Set(),new Set()]
+for(let y=2000;y<2060;y++){
+ const year=read(at(y+'-04-01'))
+ for(let k=0;k<6;k++){
+  const t=read(inStep(year,'gas',k))
+  readingMap(t).forEach((m,i)=>{
+   topics[i].add(m.key)
+   if(m.place)assert.equal(m.anchor,anchors[m.place])
+   else assert.equal(m.anchor,null)
+   assert.equal(m.key.split(' › ')[0],decodeURIComponent(m.url.split('text=')[1]))
+  })
+ }
+}
+assert.deepEqual(topics.map(set=>set.size),[10,36])
+assert.deepEqual(readingMap(autumn).map(m=>m.place),['小腿',null])
+assert.deepEqual(readingMap(following).map(m=>m.place),['下腹','体表'])

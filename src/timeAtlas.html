@@ -1,7 +1,7 @@
 <dialog id="screen" aria-label="天人时序"><div class="container">
 <header>
   <h1><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18" transform="rotate(-40 20 20)"/><path d="M5 30 Q15 4 35 10 M5 30 Q24 36 35 10"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>观络 <span>天人时序</span></h1>
-  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button></nav>
+  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="2">内经原典</button></nav>
   <div class="links"><button id="now">回到此刻</button><button id="help">读图依据</button><button id="leave" autofocus>返回观络</button></div>
 </header>
 <main>
@@ -57,6 +57,11 @@
      </svg>
      <small id="axes"></small><h3 id="growth"></h3>
     </div>
+    <div id="classic" hidden>
+      <div class="groupTitle"><h2>《素问》运气选读</h2></div>
+      <p class="preface">以年干查岁运，以司天和气步查本段。点部位放大，点篇名核对原文。</p>
+      <div id="indexCards" aria-live="polite"></div>
+    </div>
     <div id="summary" aria-live="polite"></div>
   </section>
   <section id="versus" hidden><div class="vshead"><span id="vsname"></span><button id="swap">切换对照</button><button id="closevs">结束</button></div><div id="diff"></div></section>
@@ -76,6 +81,9 @@
   <p>五运展示年干化运与太过、不及的基本推法，主运按木火土金水，客运从岁运起。五步起点采用大寒、春分后 13 日、芒种后 10 日、处暑后 7 日、立冬后 4 日。后四步以日期相加、当地零时作教学近似。未精算交司刻数、平气或胜复。</p>
   <p>六气自大寒、春分、小满、大暑、秋分、小雪分段。主气循风、君、相、湿、燥、寒，客气循风、君、湿、相、燥、寒，第三步为司天，第六步为在泉。时辰、节气和运气的分段各自计算。日期条只显示边界日，交节日内还要看时刻。五运表的主、客是五行类别，六气表的君、相指君火和相火。</p>
   <p><a target="_blank" rel="noreferrer" href="https://www.hko.gov.hk/sc/gts/time/24solarterms.htm">香港天文台 · 二十四节气</a> ｜ <a target="_blank" rel="noreferrer" href="https://aa.usno.navy.mil/faq/sun_approx">太阳坐标算法</a> ｜ <a target="_blank" rel="noreferrer" href="https://zynj.shutcm.edu.cn/2023/0920/c4359a155053/page.htm">上海中医药大学 · 四时与运气比较</a> ｜ <a target="_blank" rel="noreferrer" href="https://tjzhongyiyao.tjutcm.edu.cn/html/tjzyydxxb/2024/6/20240601.htm">五运分期</a> ｜ <a target="_blank" rel="noreferrer" href="https://www.zgyydb.ac.cn/zgyydb/article/html/202614027">干支与岁运表</a></p>
+  <h3>古籍索引如何对应人体</h3>
+  <p>篇六十九按五运太过、不及取十段。篇七十一按司天分六组，每组六步。卡片保留繁体检索词，篇名链接尝试定位到对应大段，浏览器不支持定位时可按词查找。引号内为秋分对读所用的短摘句，其余是提要。每段最多标一个有文字依据的部位，示意范围与侧别，不能预测个人健康。水平位置允许为标注让位。</p>
+  <p><a href="https://www.hanyuguoxue.com/book/huangdi-neijing/suwen-69" target="_blank" rel="noreferrer">《气交变大论》对照本</a> ｜ <a href="https://www.hanyuguoxue.com/book/huangdi-neijing/suwen-71" target="_blank" rel="noreferrer">《六元正纪大论》对照本</a></p>
   <h3>把方向和时间分开读</h3>
   <p>据潘毅《寻回中医失落的元神》第一册第 130–131、269–274 页，第二册第 53–55、151–152 页。屏幕上的圆转、出入和中轴是方位示意，保持正向，不随人体翻面改变左右。消长指针一天按 UTC+8 分钟，一年从冬至起按每节 15° 在两次交节间匀速推进。图式不表示昼长或阴阳测量值。</p>
   <h3>从传统类比到人体参照</h3>
