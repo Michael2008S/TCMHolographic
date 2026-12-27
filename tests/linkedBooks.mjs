@@ -168,6 +168,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',3);await act('causeMode',2);await act('product',4);await act('causeStep',2);await has('studyHeading',/无形痰/)
  await act('tab',4);await act('criterion',3);await has('studyHeading',/表 5.*常见病机/)
  await act('waterMode',1);await act('teapot',2);await has('studyHeading',/反过来问/);await fits()
+ await open(40);await act('site',1);await act('nature',0);await has('studyHeading',/传.*只换病位/);await fits()
+ await act('tab',1);await act('frame',2);await act('readingMode',2);await has('studyGraphic',/待查/);await fits()
+ await act('tab',2);await act('story',1);await act('passage',2);await act('scope',1);await has('studyGraphic',/腹痛/)
+ await act('rewind',1);await has('studyText',/停止推演/);await act('passage',3);await has('studyGraphic',/脘腹冷痛/);await fits()
+ await act('tab',3);await act('caseNo',4);await act('moment',2);await has('studyHeading',/嗳气/)
+ await act('tab',4);await act('rule',5);await act('pairing',1);await has('studyHeading',/三因制宜/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

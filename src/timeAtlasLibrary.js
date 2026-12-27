@@ -16,6 +16,7 @@ export const shelves=[
  {version:37,name:'穴名、经水与三种顺序',words:{'同穴三序':{},'六十穴反查':{catalog:1},'鱼际的三种顺序':{},'经水与时辰':{tab:1},'胆配甲子':{tab:1,channel:10,readRing:2},'穴名三类':{tab:2},'通谷辨名':{tab:3},'窍阴辨名':{tab:3,duet:1},'水泉与涌泉':{tab:3,duet:2},'血海与冲脉':{tab:3,duet:3}},from:[18,19,20,25,36],teachers:{R26:{},R31:{tab:1,channel:10,readRing:2}}},
  {version:38,name:'四诊观察与脉象辨词',words:{'四诊分项':{},'听到与问到':{tab:1},'脉象辨词':{tab:2},'脉象九方面':{tab:2},'滑与涩':{tab:2,dimension:4},'结促代':{tab:2,dimension:8},'濡与弱':{tab:3},'相兼脉':{tab:3,mixed:3}},from:[23,13,30],teachers:{Q11:{}}},
  {version:39,name:'体质、病邪与证的演变',words:{'甲乙三时':{},'图65体质与证':{tab:1},'病势与质势':{tab:2},'六淫兼夹':{tab:3,causeMode:1},'痰瘀的形成':{tab:3,causeMode:2},'阳水与阴水':{tab:4},'提壶揭盖':{tab:4,waterMode:1}},from:[22,23,15],teachers:{R15:{tab:1},R16:{tab:2},Q09:{tab:3,causeMode:2},R25:{tab:4,waterMode:1}}},
+ {version:40,name:'传变、辨机与治则',words:{'病位与病性':{},'传与变':{},'六经病':{tab:1},'卫气营血传变':{tab:1,frame:1},'三焦传变':{tab:1,frame:2},'辨机回放':{tab:2},'七例病机':{tab:3},'标本缓急':{tab:4},'正治与反治':{tab:4,rule:1},'三因制宜':{tab:4,rule:5}},from:[23,22,17,21,39],teachers:{R36:{tab:1,frame:2}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -130,6 +131,13 @@ export function goDeeper(version,s){
        else if(s.tab===3)selection={tab:3,causeMode:2,product:s.trace}
        else selection={tab:1}
      }
+   }
+   if(item.version===40){
+     if(version===23&&s.tab===3){selection={tab:2,story:s.example,passage:s.branch?s.branch+1:1};label='记录回放 · 同题撤证'}
+     else if(version===23&&s.tab===2){selection={tab:2,scope:s.mech};label='用咳嗽两段练习辨机'}
+     else if(version===39&&s.tab===0&&s.story>=2){selection={tab:2,story:s.story-2,passage:1};label='同题 · 从分歧点回放'}
+     else if(version===17){selection={tab:1,frame:2};label='另读辨证三焦'}
+     else if(version===21||version===22){selection={tab:4,rule:version===22?5:s.tab===2&&s.kind===3?1:3};label='另读治则用语'}
    }
    options.push({version:item.version,selection,label})
  }

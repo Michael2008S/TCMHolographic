@@ -436,3 +436,28 @@ test('V5.39　三时点五组故事撤去材料后停止归纳，图65、兼夹�
  }
  for(let teapot=0;teapot<3;teapot++)check(39,{tab:4,waterMode:1,teapot})
 })
+
+test('V5.40　传变独立，三栏留缺，双路径撤证，七例镜头和六组治则',()=>{
+ for(const site of [0,1])for(const nature of [0,1]){
+  const v=check(40,{site,nature})
+  assert.equal(v.title.includes('传'),!!site);assert.equal(v.title.includes('变'),!!nature)
+ }
+ for(let frame=0;frame<3;frame++)for(let readingMode=0;readingMode<3;readingMode++){
+   const v=check(40,{tab:1,frame,readingMode});if(frame===2&&readingMode===2)assert.match(v.caption,/留空/)
+ }
+ const seen=new Set()
+ for(let story=0;story<3;story++)for(let scope=0;scope<4;scope++)for(const passage of [2,3]){
+  const s={tab:2,story,scope,passage},v=check(40,s),t=v.links.find(t=>t.version===40)
+  seen.add(t.selection.caseNo)
+  assert(v.plot.includes(Object.values(ctx.pathways)[story].branches[passage-2].cue))
+  moduleFor(40).change(s,'rewind',1,ctx)
+  const w=check(40,s)
+  assert(w.bodyText.includes('停止推演'));assert(!w.links.some(t=>t.version===40||t.version===39))
+  assert(!Object.values(ctx.pathways)[story].branches.some(t=>w.plot.includes(t.cue)))
+ }
+ assert.equal(seen.size,6)
+ for(let caseNo=0;caseNo<7;caseNo++)for(let moment=0;moment<3;moment++){
+   assert.equal(check(40,{tab:3,caseNo,moment}).bodyText,Object.values(ctx.cases)[caseNo].steps[moment][1])
+ }
+ for(let rule=0;rule<6;rule++)for(let pairing=0;pairing<3;pairing++)assert(check(40,{tab:4,rule,pairing}).plot.includes('停步'))
+})
