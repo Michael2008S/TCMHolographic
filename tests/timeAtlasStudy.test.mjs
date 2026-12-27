@@ -1,3 +1,4 @@
+import {reasoning,clues} from '../src/timeAtlasStudyReasoning.js'
 import {constitution,evils} from '../src/timeAtlasStudyConstitution.js'
 import {yinYang,changes} from '../src/timeAtlasStudyYinYang.js'
 import {elements,inside,axes} from '../src/timeAtlasStudyElements.js'
@@ -290,4 +291,30 @@ test('V5.22 固定故事与三种尺度、六淫与主气不混排、痰瘀按�
   assert(checkView(constitution,{tab:3,trace}).title.startsWith(key))
  }
  assert.equal(studyTopic('我怕冷是什么体质'),undefined)
+})
+
+test('V5.23 依来源分诊，八纲与病证症机分层，撤掉线索恢复资料不足',()=>{
+ for(let clue=0;clue<8;clue++){
+  const v=checkView(reasoning,{clue})
+  assert.equal(v.quiz[2],[0,2,1,2,1,3,0,3][clue])
+  assert(v.quiz[0].includes(clues[clue][0]))
+ }
+ for(const method of [0,1,2,3]){
+  checkView(reasoning,{method})
+  checkView(reasoning,{tab:1,pair:method})
+  checkView(reasoning,{tab:2,layer:method})
+  assert(checkView(reasoning,{tab:2,layer:3,mech:method}).bodyText.includes(['病机','证机','症机','时机'][method]))
+ }
+ for(let example=0;example<3;example++){
+  const s={tab:3,example,branch:1}
+  for(let branch=1;branch<=2;branch++){
+   const v=checkView(reasoning,{...s,branch})
+   assert(v.refs.match(/[A-Z]+\d+/))
+   assert(!v.title.includes('资料不足'))
+  }
+  reasoning.change(s,'example',(example+1)%3)
+  assert.equal(s.branch,0)
+  assert(checkView(reasoning,s).title.endsWith('资料不足'))
+ }
+ assert.equal(studyTopic('帮我根据舌象辨证'),undefined)
 })

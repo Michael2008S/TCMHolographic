@@ -1,3 +1,4 @@
+import {reasoning} from './timeAtlasStudyReasoning.js'
 import {constitution} from './timeAtlasStudyConstitution.js'
 import {yinYang} from './timeAtlasStudyYinYang.js'
 import {elements} from './timeAtlasStudyElements.js'
@@ -10,7 +11,7 @@ import {material} from './timeAtlasStudyMaterial.js'
 import {zang} from './timeAtlasStudyZang.js'
 import {pick,row} from './timeAtlasStudyKit.js'
 
-export const lessons=[zang,material,water,mind,fuLesson,network,rivers,elements,yinYang,constitution]
+export const lessons=[zang,material,water,mind,fuLesson,network,rivers,elements,yinYang,constitution,reasoning]
 const find=v=>lessons.find(l=>l.version===v)
 // Exact local terms only. Unrecognised questions, private information and
 // individual requests stay with the existing safety and conversation paths.
