@@ -1,3 +1,5 @@
+import {thinking} from './timeAtlasStudyMind.js'
+import {stops as inscriptions} from './inscriptions.js'
 import {changes as imbalance} from './timeAtlasStudyYinYang.js'
 import {hours} from './timeAtlasCycles.js'
 import {describe,gua,levels,operations} from './timeAtlasYiLab.js'
@@ -11,4 +13,4 @@ import {roleFor} from './timeAtlasStudyRelations.js'
 
 // Only vetted, bundled records enter lesson templates. Optional PDFs and
 // personal packets are opened in the isolated teacher reader, never here.
-export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,hours,imbalance,lab:{describe,gua,levels,operations}}
+export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}

@@ -277,3 +277,30 @@ test('V5.33　二十五格与二十个有序脏对分表，五条合述不扩写
  for(let i=0;i<60;i++)assert(codes.has('甲乙丙丁戊己庚辛壬癸'[i%10]+ctx.yi.branches[i%12]))
  for(const [trial,n] of [4,4,4,3,3].entries())for(let sample=0;sample<n;sample++)check(33,{tab:2,trial,sample})
 })
+
+test('V5.34　听钟六步沿用原故事，异说两栏独立，心脑和神名没有解剖标记',()=>{
+ const m=moduleFor(34),s={...m.initial}
+ for(let moment=0;moment<6;moment++){
+  m.change(s,'moment',moment)
+  const v=check(34,s)
+  assert(v.plot.includes(ctx.thinking[moment][3]))
+  assert.equal(v.teachers[0].index,moment)
+  assert.equal(v.links.at(-1).selection.stepIndex,moment)
+  assert.notEqual(s.firstIssue,s.otherIssue)
+ }
+ for(let a=0;a<6;a++)for(let b=0;b<6;b++)if(a!==b){
+  const t={...s,tab:1,firstIssue:a,otherIssue:b}
+  const v=check(34,t)
+  assert.equal(v.teachers.length,2)
+  assert(!v.scene)
+  m.change(t,'firstIssue',b)
+  assert.deepEqual([t.firstIssue,t.otherIssue],[b,a])
+ }
+ for(let organ=0;organ<5;organ++){
+   const v=check(34,{tab:2,organ})
+   assert(v.title.includes(ctx.bookLessons.get('D13').rows[organ].to+' · 气'+'上缓结消下'[organ]))
+   assert(!v.scene)
+ }
+ for(let reference=0;reference<4;reference++)assert(!check(34,{tab:3,reference}).scene)
+ assert.match(check(34,{tab:3,reference:3}).plot,/心神丹元字守靈/)
+})

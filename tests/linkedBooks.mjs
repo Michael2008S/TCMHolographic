@@ -109,6 +109,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('lens',2);await has('studyGraphic',/合述/);await act('swapPair',0);await has('studyHeading',/肾 → 其余四脏/)
  await act('tab',2);await act('trial',2);await act('sample',3);await has('studyHeading',/反生/);await fits()
  await act('tab',3);await act('stemPair',4);await act('col',2);await has('studyHeading',/壬申、癸酉.*剑锋金/);await fits()
+ await open(34);await act('moment',3);await has('studyHeading',/思量节奏/);await fits()
+ await act('tab',1);await act('firstIssue',0);await act('otherIssue',4);await has('studyGraphic',/朱子语类.*定魂.*定魄/s);await fits()
+ await act('tab',2);await act('organ',2);await has('studyHeading',/脾藏意.*思.*气结/)
+ await act('tab',3);await act('reference',2);assert(!await el('stage').isVisible())
+ await act('reference',3);await has('studyGraphic',/心神丹元/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
