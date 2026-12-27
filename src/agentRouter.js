@@ -7,6 +7,7 @@ import { simplifiedCommand } from './chineseScript.js'
 import { ERROR_CODES, getToolSpec, validateToolArgs } from './agentSchemas.js'
 import { edges } from './graphData.js'
 import { wristRelations } from './guideEvidence.js'
+import { searchClassics, evidenceIds } from './guideTools.js'
 import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
@@ -529,13 +530,24 @@ function graphFound(result, goals) {
   return wristRelations().some(edge => result.data.edges.some(x => x.id === edge.id))
 }
 
+// A successful text search can return another tour's entry, even for an
+// identical phrase. Use the same local catalogue as the guide verifier.
+function classicsFound(result,goals) {
+  const items = result.data?.items
+  if (result.tool !== 'knowledge.search_classics' || !Array.isArray(items) || !items.length) return false
+  if (!goals?.classics || !evidenceIds[goals.expected.topic]) return true
+  const sources = searchClassics(goals.expected)
+  return items.some(item=>sources.some(s=>item?.id===s.id && item.quote===s.quote &&
+    (item.url===undefined || item.url===s.url) && (item.revision===undefined || item.revision===s.revision)))
+}
+
 // A search inside guide.plan is too late for "look it up first". Give
 // the planner a chance to recover before starting a paid nested session.
 function lookupRequired(goals,results,tool) {
   if (!goals || !goals.beforePlan.graph && !goals.beforePlan.classics) return
   const plan = tool === 'guide.plan'
   const needsGraph = goals.beforePlan.graph && !results.some(r => r.ok && graphFound(r,goals))
-  const needsText = goals.beforePlan.classics && !results.some(r => r.ok && r.tool === 'knowledge.search_classics' && r.data?.items?.length)
+  const needsText = goals.beforePlan.classics && !results.some(r => r.ok && classicsFound(r,goals))
   if (needsGraph && (plan && !(needsText && goals.firstLookup === 'classics') ||
       goals.firstLookup === 'graph' && tool === 'knowledge.search_classics')) {
     return {missing:'查询图谱关系',reason:'请先用 knowledge.query_graph 查询相关关系。'+(goals.expected.topic === 'wrist'?'腕后关系使用空参数 {}。':'')}
@@ -610,7 +622,7 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
   const draft = successes[changed]?.data
   const lookups = kind => goals?.beforePlan[kind] && planned >= 0 ? successes.slice(0,planned) : successes
   if ((goals?.classics || /古籍|原典|原文|classics?|sources?/i.test(searches)) &&
-      !lookups('classics').some(r => r.tool === 'knowledge.search_classics' && r.data?.items?.length)) missing.push('检索古籍')
+      !lookups('classics').some(r => classicsFound(r,goals))) missing.push('检索古籍')
   if ((goals?.graph || /图谱|知识关系|graph/i.test(searches)) &&
       !lookups('graph').some(r => graphFound(r,goals))) missing.push('查询图谱关系')
   if (goals) {
@@ -950,7 +962,7 @@ export function createAgentRouter({
           const planned = results.some(r => r.tool === 'guide.plan')
           const nextTool = missing.includes('用模型生成导览') && !planned && !classicsOnly &&
               (route.goals?.model || /模型.{0,4}(编排|生成|制作)/.test(followUp)) &&
-              results.some(r => r.ok && r.tool === 'knowledge.search_classics' && r.data?.items?.length)
+              results.some(r => r.ok && classicsFound(r,route.goals))
             ? 'guide.plan (mode=model)'
             : missing.length === 1 && missing[0] === '展示第一镜出处' &&
               results.some(r => r.ok && r.tool === 'guide.plan' && r.data?.shareable) &&

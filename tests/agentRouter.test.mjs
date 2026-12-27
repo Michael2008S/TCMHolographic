@@ -769,7 +769,7 @@ test('premature summaries after search and planning resume the missing tour step
   const {bus}=makeTestBus()
   const tools=[]
   const data={
-    'knowledge.search_classics':{items:[{quote:'從腕後直出次指內廉'}]},
+    'knowledge.search_classics':{items:[{id:'w1',quote:'從腕後直出次指內廉'}]},
     'guide.plan':{mode:'model',shareable:true,task:{topic:'wrist',side:'R',lang:'zh-CN',seconds:60},shots:[{}]},
     'evidence.get_active_cue':{active:true,shotIndex:0,evidence:{items:[{}]}}
   }
@@ -847,6 +847,24 @@ test('先查图谱和古籍才能付费编排，拒绝空查、无关关系与�
   const empty=await run([graph,search,plan],undefined,[])
   assert.deepEqual(empty.called,[graph.tool,search.tool])
   assert.equal(empty.out.ok,false)
+  // A digits excerpt can even have the same characters as a wrist
+  // excerpt. Only count a matching source record from this tour's edition.
+  for(const item of [
+    {id:'t1d0',quote:'起於大指之端'},
+    {id:'t1d2',quote:'循魚際，出大指之端'},
+    {id:'w0',quote:'起於大指之端'},
+    {id:'w1',quote:'從腕後直出次指內廉',url:'https://example.invalid/'},
+    {id:'w1',quote:'從腕後直出次指內廉',revision:'untrusted'},
+    {quote:'從腕後直出次指內廉'}
+  ]){
+    const miss=await run([graph,search,plan],undefined,[item])
+    assert.equal(miss.out.ok,false)
+    assert.deepEqual(miss.called,[graph.tool,search.tool],JSON.stringify(item))
+  }
+  const matching=await run([graph,search,plan,cue],undefined,[
+    {id:'t1d2',quote:'循魚際，出大指之端'},{id:'w0',quote:'循魚際，出大指之端'}
+  ])
+  assert.equal(matching.out.ok,true)
   const reverse=goal.replace('先查询腕后图谱关系，再检索古籍原文','先检索腕后古籍原文，再查询图谱关系')
   const res=await run([graph,search,graph,plan,cue],undefined,undefined,reverse)
   assert.equal(res.out.ok,true)
@@ -987,7 +1005,7 @@ test('a compound guide verifies the requested shot, search order, actual mode an
   const {bus}=makeTestBus()
   const task={topic:'wrist',side:'R',seconds:30,lang:'en',audience:'visitor'}
   const guide={mode:'model',shareable:true,shots:[{uid:'a'},{uid:'b'},{uid:'c'}],task}
-  const search=['knowledge.search_classics',{items:[{quote:'從腕後直出次指內廉'}]}]
+  const search=['knowledge.search_classics',{items:[{id:'w1',quote:'從腕後直出次指內廉'}]}]
   const plan=['guide.plan',guide]
   const next=index=>['playback.control',{action:'next',active:true,shotIndex:index}]
   const cue=['evidence.get_active_cue',{active:true,shotIndex:0,shotUid:'a',evidence:{items:[{}]}}]
