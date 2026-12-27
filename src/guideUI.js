@@ -1,5 +1,9 @@
-import {editionLabel} from './guideEdition.js'
+import {originLabels,proofTypeLabel,localizeOrigin,localizeCitationLabel,localizeProofLabel,relationView,appendRelation,localizeCueItem} from './guideEvidence.js'
+export {proofTypeLabel} from './guideEvidence.js'
+import {quizCaptions,showQuizChoice} from './guideQuiz.js'
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
+import {requestLanguage,guideMessage} from './guideConstraints.js'
+import {agentCopy} from './agentLocale.js'
 import {guideReader,prepareDelivery,importGuide,deliveryPreview} from './guideDelivery.js'
 import {drawQr,receiverChoice} from './localQr.js'
 import {downloadText} from './storySheet.js'
@@ -14,37 +18,6 @@ import css from './guideUI.css'
 
 const SUPPORTED_LANGS=['zh-CN','zh-Hant','en']
 const normLang=lang=>SUPPORTED_LANGS.includes(lang)?lang:'zh-CN'
-
-const proofTypes={
- 现代解剖:{'zh-CN':'现代解剖','zh-Hant':'現代解剖',en:'Modern anatomy'},
- 模型参照:{'zh-CN':'模型参照','zh-Hant':'模型參照',en:'Model reference'},
- 传统图示:{'zh-CN':'传统图示','zh-Hant':'傳統圖示',en:'Traditional diagram'},
- 古籍:{'zh-CN':'古籍','zh-Hant':'古籍',en:'Classical text'},
- 古籍对读:{'zh-CN':'古籍对读','zh-Hant':'古籍對讀',en:'Classical text'},
- 原典:{'zh-CN':'原典','zh-Hant':'原典',en:'Primary text'},
- 知识关系:{'zh-CN':'知识关系','zh-Hant':'知識關係',en:'Knowledge relation'},
- 图谱关系:{'zh-CN':'图谱关系','zh-Hant':'圖譜關係',en:'Atlas relation'},
- 传统关系:{'zh-CN':'传统关系','zh-Hant':'傳統關係',en:'Traditional relation'},
- 传统关联:{'zh-CN':'传统关联','zh-Hant':'傳統關聯',en:'Traditional association'},
- 估算外形:{'zh-CN':'估算外形','zh-Hant':'估算外形',en:'Estimated shape'},
- 编号依据:{'zh-CN':'编号依据','zh-Hant':'編號依據',en:'Point numbering'},
- 创作演示:{'zh-CN':'创作演示','zh-Hant':'創作演示',en:'Editorial visualization'},
- 演示范围:{'zh-CN':'演示范围','zh-Hant':'演示範圍',en:'Display scope'},
- 专题资料:{'zh-CN':'专题资料','zh-Hant':'專題資料',en:'Topic reference'},
- 指骨对照:{'zh-CN':'指骨对照','zh-Hant':'指骨對照',en:'Phalanx reference'},
- 节律资料:{'zh-CN':'节律资料','zh-Hant':'節律資料',en:'Breathing reference'},
- 心动周期:{'zh-CN':'心动周期','zh-Hant':'心動週期',en:'Cardiac cycle'},
- 心脏资料:{'zh-CN':'心脏资料','zh-Hant':'心臟資料',en:'Heart reference'},
- 局部网格:{'zh-CN':'局部网格','zh-Hant':'局部網格',en:'Adapted mesh'},
- 改编许可:{'zh-CN':'改编许可','zh-Hant':'改編許可',en:'Adaptation license'},
- 解剖资料:{'zh-CN':'解剖资料','zh-Hant':'解剖資料',en:'Anatomy reference'}
-}
-export function proofTypeLabel(type,lang='zh-CN'){
- const l=normLang(lang)
- if(Object.hasOwn(proofTypes,type))return proofTypes[type][l]
- if(l==='en')return 'Reference'
- return l==='zh-Hant'?traditionalText(String(type||'')):String(type||'')
-}
 
 const copies={
  'zh-CN':{
@@ -72,10 +45,7 @@ const copies={
    pendingReview:'镜头与资料已匹配 · 图示、释义及翻译待专业复核',
    aiSummary:'AI 编排与逐镜组稿 · 仅使用本镜依据和编者语句 · 待复核',
    aiFallback:'AI 编排时长与工具 · 动态组稿未通过，使用编者讲稿',
-   aiNarration:'AI 依据式组稿 · 待复核',
-   editorialNarration:'内置讲解',
-   shortEditorial:'精简编者稿',
-   childEditorial:'儿童版编者稿',
+   ...originLabels['zh-CN'],
    source:'原文',
    editorialNote:'编者解释',
    references:'图示与出处',
@@ -144,10 +114,7 @@ const copies={
    pendingReview:'鏡頭與資料已配對 · 圖示、釋義及翻譯待專業複核',
    aiSummary:'AI 編排與逐鏡組稿 · 僅使用本鏡依據與編者語句 · 待複核',
    aiFallback:'AI 編排時長與工具 · 動態組稿未通過，使用編者講稿',
-   aiNarration:'AI 依據式組稿 · 待複核',
-   editorialNarration:'內建講解',
-   shortEditorial:'精簡編者稿',
-   childEditorial:'兒童版編者稿',
+   ...originLabels['zh-Hant'],
    source:'原文',
    editorialNote:'編者解釋',
    references:'圖示與出處',
@@ -216,10 +183,7 @@ const copies={
    pendingReview:'Pending specialist review',
    aiSummary:'AI-assisted sequence and narration · Based on verified shot sources · Pending review',
    aiFallback:'AI-assisted pacing · Script fell back to editorial narration',
-   aiNarration:'AI-assisted narration · Pending review',
-   editorialNarration:'Editorial narration',
-   shortEditorial:'Concise editorial narration',
-   childEditorial:'Child-friendly narration',
+   ...originLabels['en'],
    source:'Source',
    editorialNote:'Editorial note',
    references:'Visual references',
@@ -266,70 +230,6 @@ const copies={
 }
 export function guideCopy(lang='zh-CN'){
  return copies[normLang(lang)]
-}
-
-const edgeRelationsEn={
- R03:'main path ends at',
- R04:'branch departs at',
- R05:'branch reaches'
-}
-function localizeRelation(e,lang){
- const l=normLang(lang)
- if(l==='en')return e.id+' · '+e.from+' '+(edgeRelationsEn[e.id]||'→')+' '+e.to+' · '+guideCopy(l).reviewPending
- const rel=l==='zh-Hant'?traditionalText(e.relation):e.relation
- const rev=l==='zh-Hant'?traditionalText(e.review==='pending'?'待复核':e.review):e.review
- return e.id+' · '+e.from+' '+rel+' '+e.to+' · '+rev
-}
-function localizeOrigin(r,lang){
- const c=guideCopy(lang)
- if(r.basis)return r.origin.startsWith('AI ')?c.aiNarration:editionLabel(lang)
- if(r.origin==='精简编者稿')return c.shortEditorial
- if(r.origin==='儿童版编者稿')return c.childEditorial
- return c.editorialNarration
-}
-function localizeCitationLabel(citation,lang){
- const l=normLang(lang)
- if(l==='zh-CN')return citation.ref+' · '+citation.edition+' · '+citation.revision
- if(l==='zh-Hant')return traditionalText(citation.ref)+' · '+traditionalText(citation.edition)+' · '+citation.revision
- const chapter=({
-   w0:'Ling Shu · Jingmai (Ch. 10) · Lung channel · char 70',
-   w1:'Ling Shu · Jingmai (Ch. 10) · Lung channel · char 84',
-   t1d0:'Ling Shu · Jingmai (Ch. 10) · Spleen channel · char 8',
-   t1d2:'Ling Shu · Jingmai (Ch. 10) · Lung channel · char 70'
- })[citation.id]
- return (chapter||citation.id)+' · '+citation.revision
-}
-function localizeProofLabel(proof,lang){
- const l=normLang(lang)
- if(l==='zh-CN')return proof.label
- if(l==='zh-Hant')return traditionalText(proof.label)
- const {type,label}=proof
- if(type==='模型参照')return 'BodyParts3D · Aligned reference model'
- if(type==='创作演示')return 'Camera, palette, alignment, and motion are authored by GuanLuo for cultural education.'
- if(type==='估算外形')return 'Lung outline · Derived from bronchial branches; not a measured lung surface or lobe geometry.'
- if(type==='传统关联')return 'Traditional channel–organ pairing shown alongside the model; anatomical and classical concepts are distinct.'
- if(type==='图谱关系')return 'R03 main path to thumb · R04 wrist branch · R05 branch to index finger. Lines illustrate sequence.'
- if(type==='古籍对读'){
-   const pos=label.match(/第\s*(\d+)\s*字/)?.[1]
-   return 'Ling Shu · Jingmai'+(pos?' · char '+pos:'')+' · Excerpt pending collation.'
- }
- if(type==='编号依据'){
-   const range=label.match(/(LU\d+\s*至\s*LU\d+)/)?.[1]?.replace('至','to')||label.match(/([A-Z]{2,}\d+)/)?.[1]||''
-   return 'GB/T 12346—2021 · Lung channel'+(range?' · '+range:'')+'. Model positions pending review.'
- }
- if(type==='现代解剖'){
-   const fma=label.match(/(FMA\d+)/)?.[1]
-   const count=label.match(/(\d+)\s*个(?:来源)?部件/)?.[1]
-   const subject=label.includes('手骨')?'Hand bones':label.includes('膈肌')?'Diaphragm':'Anatomy'
-   return subject+' · BodyParts3D 4.0'+(fma?' · '+fma:'')+(count?' · '+count+' parts':'')+'. Alignment pending review.'
- }
- if(type==='节律资料')return 'NHLBI · Diaphragm and rib cage motion during breathing'
- if(type==='演示范围')return 'Illustrative breathing amplitude · Alignment pending review'
- if(type==='心动周期')return 'NCBI Bookshelf · Cardiac cycle'
- if(type==='心脏资料')return 'NHLBI · How the heart beats'
- if(type==='指骨对照')return 'Johns Hopkins Medicine · Anatomy of the hand'
- if(/BodyParts3D/i.test(label))return 'BodyParts3D 4.0 · Alignment pending review'
- return 'Reference metadata · '+guideCopy(l).reviewPending
 }
 
 const toolNames={
@@ -457,7 +357,8 @@ export function formatCueEvidence(sourceResult,row,lang='zh-CN',cueEv=null){
  }))
  const structured=cueEv?.items?.length?cueEv:(sourceResult?.evidence?.items?.length?sourceResult.evidence:null)
  if(structured){
-   const items=structured.items.map((item,idx)=>{
+   const items=structured.items.map((raw,idx)=>{
+     const item=localizeCueItem(raw,row,l)
      const cat=evidenceCategory(item.category||item.kind||item.type,l)
      return {
        category:cat.label,
@@ -751,12 +652,14 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const isCurrent=()=>seq===renderSeq&&!current.signal.aborted
    pendingTask=t.issue||t.topic==='middle'?null:t
    out.replaceChildren()
-   const result=preflightTask(t)||{}
+   const locale=requestLanguage(input.value,undefined,activeLanguage())
+   const say=(cn,en)=>guideMessage(locale,cn,en)
+   const result=preflightTask(t,locale)||{}
    if(result.issue){
      if(t.blocked)input.value=''
      add(out,'p',result.issue)
-     if(result.suggest)add(out,'button','改为 '+result.suggest+' 秒',()=>render({...t,seconds:result.suggest,explicit:true}))
-     if(result.missingScene)add(out,'button','改用示例镜头 · 膈肌吸气末',()=>render({...t,hash:'#scene/1/study/cage/L/31/0~hold.inhale',sample:true}))
+     if(result.suggest)add(out,'button',say('改为 '+result.suggest+' 秒','Use '+result.suggest+' seconds'),()=>render({...t,seconds:result.suggest,explicit:true}))
+     if(result.missingScene)add(out,'button',say('改用示例镜头 · 膈肌吸气末','Use the diaphragm example'),()=>render({...t,hash:'#scene/1/study/cage/L/31/0~hold.inhale',sample:true}))
      return
    }
    if(t.sample)add(out,'small','使用示例镜头 · 膈肌吸气末')
@@ -772,9 +675,10 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
          ?'当前导览每次仅展示一侧手腕，暂不支持双侧同时对照。请先选择左腕或右腕：'
          :'原文未指定左右。想观察哪一侧？')
        :'请选择导览主题。'
-     add(out,'p',prompt)
+     const copy=agentCopy(locale)
+     add(out,'p',locale==='zh-CN'?prompt:isSide?(result.reason==='dual'?copy.chooseOneWrist:copy.chooseWrist):t.alternatives?copy.chooseOneTopic:copy.chooseGuideTopic)
      for(const [id,label] of Object.entries(isSide?{L:'左腕',R:'右腕'}:themes))
-       add(out,'button',label,()=>render(isSide?{...t,side:id}:chooseTheme(t,id)))
+       add(out,'button',locale==='zh-CN'?label:copy.guideLabels[id],()=>render(isSide?{...t,side:id}:chooseTheme(t,id)))
      return
    }
    const start=performance.now()
@@ -854,7 +758,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }finally{stop.remove()}
  }
  function present(draft,opts={}){
-   const {rows=[],quiz,notice,task,relations=[]}=draft
+   const {rows=[],quiz,notice,task}=draft
    const isReceiver=!!opts.received||draft.mode==='received'
    const uiLang=isReceiver?normLang(task.lang):normLang(activeLanguage())
    const c=guideCopy(uiLang)
@@ -970,14 +874,17 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
        a.href=cit.url;a.target='_blank';a.rel='noreferrer'
        add(card,'p',c.editorialNote+' · '+cit.plain+' · '+cit.relation)
      }
-     if(r.step.kind==='fork')for(const e of relations)add(card,'small',localizeRelation(e,uiLang))
      if(r.basis||r.step.kind!=='reading'){
        const script=add(card,'p',localizeOrigin(r,uiLang)+' · '+r.cues.map(cue=>cue[1]).join(task.lang==='en'?' ':''))
        if(r.basis){
          script.dataset.basis=r.basis
          add(card,'small',c.shotBasis+' · '+r.basis+' · '+(cit?localizeCitationLabel(cit,uiLang):localizeProofLabel(r.proof[0],uiLang)))
        }
-       for(const proof of r.proof)add(card,'small',proofTypeLabel(proof.type,uiLang)+' · '+localizeProofLabel(proof,uiLang))
+       for(const proof of r.proof){
+         const rel=relationView(proof,uiLang)
+         if(rel)appendRelation(card,rel,isReceiver)
+         else add(card,'small',proofTypeLabel(proof.type,uiLang)+' · '+localizeProofLabel(proof,uiLang))
+       }
      }
    }
    if(task.topic!=='digits'&&!isReceiver)add(out,'button',notice?c.confirmPlay:c.playTour,()=>start()).id='guidePlay'
@@ -989,8 +896,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      reply.id='guideQuizFeedback'
      reply.setAttribute('aria-live','polite')
      const choiceButtons=[]
+     const captions=quizCaptions(task,quiz)
      quiz.choices.forEach((label,i)=>{
-       const btn=add(box,'button',label,()=>{
+       const btn=add(box,'button','',()=>{
          for(const [bi,b] of choiceButtons.entries())b.setAttribute('aria-pressed',String(bi===i))
          const index=rows.findIndex(r=>r.uid===quiz.target)
          const ok=i===quiz.answer
@@ -1007,6 +915,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
            replayBtn.dataset.guideReplay=''
          }
        })
+       showQuizChoice(btn,label,captions[i])
        btn.dataset.guideChoice=String(i)
        btn.setAttribute('aria-pressed','false')
        choiceButtons.push(btn)
@@ -1147,7 +1056,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    }
    return chosen
  }
- function renderTurnEvidence(evBox,evData){
+ function renderTurnEvidence(evBox,evData,lang){
    const article=evBox.querySelector('article')
    article.replaceChildren()
    const sum=add(article,'p',evData.summary)
@@ -1175,7 +1084,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      if(item.note)add(card,'p',item.note)
      const href=safeUrl(item.url)
      if(href){
-       const link=add(card,'a','核对原文 ↗')
+       const link=add(card,'a',lang==='en'?'View source ↗':lang==='zh-Hant'?'查閱資料 ↗':'查阅资料 ↗')
        link.href=href;link.target='_blank';link.rel='noreferrer'
      }
    }
@@ -1235,18 +1144,21 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      const cueEv=activeCueEvidence(row,t)
      const c=cueSource(draft,index,t)
      const evData=formatCueEvidence(c,row,lang,cueEv)
-     renderTurnEvidence(evBox,evData)
+     renderTurnEvidence(evBox,evData,lang)
      const primary=evData.items.find(it=>it.kind==='primary'&&it.quote)
      if(!c&&!primary){
-       say('当前为编者图示，没有直接引文。'+(row.proof.find(p=>p.type==='现代解剖'||p.type==='模型参照')?.label||''))
+       const model=row.proof.find(p=>p.type==='现代解剖'||p.type==='模型参照')
+       const note=lang==='en'?'Editorial illustration with no direct quotation. ':lang==='zh-Hant'?'目前為編者圖示，沒有直接引文。':'当前为编者图示，没有直接引文。'
+       say(note+(model?localizeProofLabel(model,lang):''))
        return
      }
      const quoteText=c?.quote||primary.quote
-     const refText=c?.ref||primary.ref||primary.edition||''
+     const refText=primary?.ref||c?.ref||primary?.edition||''
      const linkHref=safeUrl(c?.url||primary?.url)
-     say('「'+quoteText+'」 '+refText+' · 整理稿待核。图示为编者参照。')
+     const note=lang==='en'?'Editorial illustration, pending review.':lang==='zh-Hant'?'整理稿待核。圖示為編者參照。':'整理稿待核。图示为编者参照。'
+     say('「'+quoteText+'」 '+refText+' · '+note)
      if(linkHref){
-       const a=add(reply,'a',' 核对原文 ↗')
+       const a=add(reply,'a',lang==='en'?' Check the text ↗':lang==='zh-Hant'?' 核對原文 ↗':' 核对原文 ↗')
        a.href=linkHref;a.target='_blank';a.rel='noreferrer'
      }
    }
@@ -1418,7 +1330,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      }
      if(intent.op==='side'){
        const next=await reviseGuide(draft,intent)
+       const targetSide=intent.other?(draft.task.side==='R'?'L':'R'):intent.side
        if(!valid())return
+       if(next.task.side!==targetSide)throw Error('无法确认切换后的腕侧。')
        if(session)sessions.set(next,session)
        const at=next.rows.findIndex(r=>r.key.slice(0,-2)===draft.rows[index].key.slice(0,-2))
        if(at<0)throw Error('当前镜头没有对应侧别。')
@@ -1431,9 +1345,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
          if(!active())return
          const {eye,target}=scene().view()
          const dx=eye[0]-target[0],dz=eye[2]-target[2]
-         if(side()!==intent.side||intent.view==='rear'&&dz>=0||intent.view==='front'&&dz<=0||
+         if(side()!==targetSide||intent.view==='rear'&&dz>=0||intent.view==='front'&&dz<=0||
             intent.view==='side'&&Math.abs(dx)<Math.abs(dz))throw Error('机位不符')
-         const message=(intent.side==='L'?'左手':'右手')+({rear:' · 背面',front:' · 正面',side:' · 侧面'}[intent.view]||'')
+         const message=(targetSide==='L'?'左手':'右手')+({rear:' · 背面',front:' · 正面',side:' · 侧面'}[intent.view]||'')
          record(next,'control_3d',message)
          say(message+'。侧别已写入新稿，机位只用于本次查看。可输入“撤销”。')
        }catch{

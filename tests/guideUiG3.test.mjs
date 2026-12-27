@@ -19,6 +19,31 @@ const {classifyTraceEvent,formatCueEvidence,renderConfirmEdit,describeTailError,
 const {parseTask}=await import('../src/guideTask.js')
 const {runGuide}=await import('../src/guideRunner.js')
 const {tourIntent,reviseGuide,cueEvidence}=await import('../src/guidePlayback.js')
+const {sources}=await import('../src/graphData.js')
+
+test('英文逐句出处只列当前讲到的关系，提供原句、校勘状态、文字版本和各自的来源',async()=>{
+ const d=await runGuide(parseTask('用60秒讲解右腕后两线',{lang:'en'}))
+ for(const [index,t,ids] of [[0,.3,['R03']],[3,0,['R03']],[3,.6,['R04','R05']],[3,.9,[]]]){
+   const ev=cueEvidence(d,index,t)
+   const before=structuredClone(ev)
+   const formatted=formatCueEvidence(null,d.rows[index],'en',ev)
+   assert.deepEqual(ev,before)
+   const classic=formatted.items.find(it=>it.kind==='primary')
+   assert.equal(classic.revision,'4.31 / 1')
+   assert.equal(classic.edition,'Zhongyi Dianji transcription')
+   assert.match(classic.note,/punctuation and inline notes/)
+   const graph=formatted.items.filter(it=>it.kind==='graph')
+   assert.deepEqual(graph.map(g=>g.id),ids)
+   for(const item of graph){
+     const main=item.id==='R03'
+     assert.equal(item.url,sources[main?'GX':'CLASSIC'].url)
+     assert.match(item.ref,main?/teaching guide/:/page unverified/)
+     assert.equal(item.quote,main?'循魚際，出大指之端':'從腕後直出次指內廉')
+     assert.match(item.note,main?/char 70/:/char 84/)
+     assert.equal(item.reviewStatus,'Pending specialist review')
+   }
+ }
+})
 
 test('classifyTraceEvent maps all supported trace event kinds accurately',()=>{
  assert.deepEqual(classifyTraceEvent({tool:'agent_step',state:'ok'}),{kind:'model',badge:'模型决策'})

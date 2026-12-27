@@ -761,8 +761,8 @@ body:not(.focusViewer) #viewer #saveFocus{display:none}
 }
 
 #projection .projectHead #projectTitle{flex:1;min-width:0;white-space:normal;text-align:left;background:none;border:0;font-weight:bold;font-size:14px;line-height:1.35;text-wrap:balance;padding:1px 3px;color:inherit}
-:lang(en) > #projectTitle::after{content:' · Sources ↗'}
-:lang(zh-Hant) > #projectTitle::after{content:' · 出處 ↗'}
+#projectTitle:lang(en)::after{content:' · Sources ↗'}
+#projectTitle:lang(zh-Hant)::after{content:' · 出處 ↗'}
 @media(max-width:485px){
  #projection .projectHead{flex-wrap:wrap}
  #projection .projectHead #projectTitle{flex-basis:100%;min-height:32px;overflow-wrap:anywhere}

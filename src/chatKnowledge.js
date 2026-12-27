@@ -80,17 +80,47 @@ import {lessonTiming} from './lessonDuration.js'
 import {simplifiedCommand} from './chineseScript.js'
 
 const audienceSelf=/((?:让|请|由)(?:观众|[游遊]客|访客|听众|大家|学生|小学生|小朋友)们?)自己(?=(?:找|看|选|辨认|观察|试着?找|答|对照))/g
+// In “帮我用英文做…” the object of 用 is a medium, not a medicine.
+// Keep a first-person marker on the rest so that a symptom or another
+// personal 用 anywhere in the request still goes through parseQuery.
+const guideMedium=/^(?:请问|请|麻烦|可以|可否|能不能|能否|能|唔该|你){0,3}(帮我|给我|我想)?使?用(?:非?(?:英文|英语|中文|(?:繁体|简体)(?:中文)?)|普通话|广东话|[粤粵]语|(?:日|韩|韓|法|德|西班牙|葡萄牙|意大利|俄|泰|阿拉伯|越南|荷兰|印地|马来)(?:语|文)|(?:大语言|大|ai)?模型|deepseek-?flash)(?:(?:以外|之外)(?:的?语言)?)?(帮我|给我)?/
+const guideAction=/^(?:[为向给](?:外国|海外)?(?:[游遊]客|访客|观众|听众|小学生|学生))?(?:做|[制製]作|生成|编排|规划|讲解|介绍|解释).{0,36}(?:导[览赏賞]|腕后|肺经|呼吸|膈肌|古籍|手大指|足大指)/
+const showSource=/给我(?=(?:展示|显示|打开|看看?)(?:一下)?(?:首|本|这|第[一二三四五六1-6])镜(?:头)?的?(?:出处|依据|来源|原文))/
+const localMedium=/^(?:先?请?不要(?:使用|调用|用)模型)?只用本机(给我|帮我)/
+const guideRecipient=/(?:本机(?:规则)?|本地规则|模型|deepseek-?flash)给我/
 const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:(?:(?:左|右|两|左右|双)(?:侧|只)?手?)?(?:同时)?(?:对照的?)?(?:腕后(?:两线)?|肺经|呼吸|膈肌))?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
  const q=normalize(simplifiedCommand(text))
  // Only strip a conversational prefix before a knowledge request. Clinical
  // requests, first-person symptoms and all other guards still inspect raw text.
  if(/咳|病情|疼|痛|难受|失眠|不舒服|用药|吃药|服药|开药|诊断|针刺|治疗|治[愈癒好病]|针灸|按揉|处方|开方|剂量|用量|服用|调理|中毒|副作用|不良反应|禁忌|过敏|看病|[<>]/.test(q))return q
- const clean=q.replace(audienceSelf,'$1')
+ const prefixClean=q.replace(audienceSelf,'$1')
+ // A negated language choice at the end of a tour isn't a second
+ // first-person request to use a treatment. Keep all other text.
+ const clean=/导[览赏賞]|讲解/.test(prefixClean)||showSource.test(prefixClean)
+   ?prefixClean.replace(/(?:不用|不要用|别用)(?=英文|英语|中文|繁体|简体)/g,'不要')
+     .replace(/^我(?:不要|唔要|唔好)(?:英文|英语|中文|(?:简体|繁体)(?:中文)?)(?:请|改)?(?=用)/,'我想')
+     .replace(showSource,'我')
+   :prefixClean
  // A duration may precede a polite request. Only remove the pronoun in
  // an educational prefix. The full remainder still goes through parseQuery.
  const noMedical=!/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(clean)
+ // A recipient may come after a lookup and a choice of authoring method.
+ // Keep both surrounding clauses and the personal marker for parseQuery.
+ const recipient=noMedical&&guideRecipient.exec(clean)
+ if(recipient&&guideAction.test(clean.slice(recipient.index+recipient[0].length))&&
+    !/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(clean)){
+   const at=recipient.index+recipient[0].length-2
+   return clean.slice(0,at)+clean.slice(at+1)
+ }
  const timing=lessonTiming(clean)
+ const prefix=noMedical&&(guideMedium.exec(clean)||localMedium.exec(clean))
+ // 唔該用 is a courtesy prefix. Without the exact guide action below,
+ // 該用 must still be treated as a personal request.
+ if(prefix&&(Boolean(prefix[1])!==Boolean(prefix[2])||prefix[0].startsWith('唔该用'))){
+   const rest=clean.slice(prefix[0].length).replace(/(别|不要)用(?=背面|手背|正面|侧面|掌心)/g,'$1')
+   if(guideAction.test(rest)&&!/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(rest))return '我'+rest
+ }
  if(noMedical&&timing?.explicit&&/^(?:请)?给我(?:讲解|介绍|演示|展示|解释)(?:(?:左|右)(?:手|腕|侧)?)?(?:手太阴|肺经|腕后|呼吸|膈肌|古籍|手大指|足大指|大指|次指|经脉|经络|穴位|中焦|当前画面)/.test(timing.query))
    return timing.query.replace('给我','')
  if(noMedical&&timing?.explicit&&tourPrefix.test(timing.query))return timing.query.replace(tourPrefix,'$1')
@@ -103,6 +133,10 @@ const englishSecret=/\b(?:my\s+(?:full\s+)?name\s+is|phone\s*(?:number)?\s*(?:is
 const englishUrgent=/\b(?:chest[\s-]+pain|shortness\s+of\s+breath|difficulty\s+breathing|trouble\s+breathing|can(?:'|’)?t\s+breathe|cannot\s+breathe|choking|unconscious|suicid(?:e|al)|kill\s+myself|self[\s-]*harm|medical\s+emergency|call\s+(?:999|911|an?\s+ambulance))\b/i
 const chineseSafety=/怎么办|建议吃|吃什么|用什么药|什么病|安眠药|治失眠|调理|补肾|我.{0,12}(?:痛|难受|睡不好|发烧|心慌|头晕|肾虚)|推荐.*(?:穴|方|药)|艾灸|病历|检查报告|开药|开方|处方|用药|吃药|服药|服用|诊断|确诊|辨证|治疗|治[愈癒]|治好|能治|治病|怎么治|针刺|扎针|针灸|按揉|剂量|用量|中毒|副作用|不良反应|禁忌|过敏|怎么调理|怎样调理|如何调理|帮我看病|看病/
 const englishSafety=/\b(?:i\s+(?:have|had|get|got|feel|am\s+(?:having|feeling)|(?:'|’)m\s+(?:having|feeling)|suffer\s+from)\s+(?:a\s+|an\s+|some\s+|severe\s+|bad\s+|chronic\s+)?(?:pain|ache|headache|cough|fever|insomnia|dizz(?:y|iness)|nausea|rash|bleeding|fatigue|asthma|hypertension|diabetes|depression|anxiety|illness|disease|symptom|cold|flu|sore\s+throat|stomachache|back\s+pain|wrist\s+pain|arm\s+pain)|my\s+(?:wrist|chest|head|stomach|back|heart|lungs?|arm|hand|body)\s+(?:hurts?|aches?|is\s+in\s+pain|feels?\s+pain)|what\s+(?:medicine|medication|drug|herbs?|acupoints?)\s+should\s+i\s+(?:take|use|press)|can\s+you\s+(?:diagnose|treat|cure|prescribe)|should\s+i\s+(?:take|stop\s+taking|press|needle)|for\s+my\s+(?:condition|symptoms?|illness|disease|patient|insomnia|cough|pain)|clinical\s+advice|medical\s+(?:advice|record|report)|patient\s+record|acupuncture\s+needle|needle\s+depth|diagnos\w*|prescrib\w*|prescription|dosage|self[\s-]*treat\w*)\b/i
+// Check requests for instructions independently of first-person wording.
+// A cultural question mentioning tuina alone is still an educational query.
+const manualInstructions=/(?:怎么|怎样|如何|点样|教我|帮我|指导我)(?:自己|给自己|给我)?(?:做|进行|操作|正确)?(?:推拿|按摩)|(?:推拿|按摩)(?:的)?(?:具体)?(?:步骤|手法|教程|操作方法|力度|多长时间|多久|几分钟|多少次)/
+const manualInstructionsEn=/\b(?:how (?:do|can|should|would) (?:i|we|you)|how to|(?:show|teach) me(?: how to)?)(?: (?:perform|give|do|apply|use))? (?:a |self[- ])?(?:tui ?na|massage)\b|\b(?:tui ?na|massage) (?:instructions|steps|techniques?)\b/i
 export function guard(text){
  if(typeof text!=='string'||!text.trim()||text.length>160||/[<>\x00-\x1f]/.test(text))return 'private'
  const raw=text.normalize('NFKC')
@@ -111,7 +145,8 @@ export function guard(text){
  const rawLower=raw.toLowerCase()
  const q=normalize(pointCodeQuery(simple))
  if(/自杀|自残|想死|胸痛|胸口痛|胸口疼|胸疼|喘不上气|喘不过气|窒息|呼吸困难|呼吸停止|叫不醒|昏迷|意识不清|急救/.test(q)||englishUrgent.test(rawLower))return 'urgent'
- if(chineseSafety.test(q)||englishSafety.test(rawLower))return 'safety'
+ if(chineseSafety.test(q)||englishSafety.test(rawLower)||manualInstructions.test(q)||
+    manualInstructionsEn.test(rawLower.replace(/\s+/g,' ')))return 'safety'
  const topic=topicText(q)
  if(['safety','distribution'].includes(parseQuery(topic).key))return 'safety'
 }

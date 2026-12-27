@@ -14,6 +14,7 @@ import { verifyGuide } from './guideVerify.js'
 import {guideActivity,guideStep} from './guideTrace.js'
 import { prepareDelivery, guideReader, deliveryPreview, importGuide } from './guideDelivery.js'
 import { formatCueEvidence } from './guideUI.js'
+import { otherShotSources } from './guideEvidence.js'
 import { sceneBasis, feedback, review } from './reviewPanel.js'
 import { createGuideClock } from './guideTiming.js'
 import { describeShare } from './shareLink.js'
@@ -216,6 +217,7 @@ export function createAgentAdapters(env) {
         outcome: meta.outcome,
         shareable: meta.shareable,
         topic: meta.topic,
+        side: draft?.task?.side || null,
         lang: meta.lang,
         seconds: meta.seconds,
         shotIndex: snap.index || 0,
@@ -550,6 +552,8 @@ export function createAgentAdapters(env) {
       if (!ctx) {
         return { mutates: false, summary: '当前无活动导览镜头', data: { active: false, items: [] } }
       }
+      const lang = ctx.draft.task?.lang || activeLanguage()
+      const extra = otherShotSources(ctx.row,ctx.rawEv)
       return {
         mutates: false,
         summary: `读取第 ${ctx.shotIndex + 1} 镜依据`,
@@ -557,10 +561,12 @@ export function createAgentAdapters(env) {
           active: true,
           shotIndex: ctx.shotIndex,
           shotUid: ctx.row.uid,
+          lang,
           title: ctx.row.title,
           cues: ctx.row.cues,
           reviewStatus: ctx.rawEv?.reviewStatus || 'pending',
-          evidence: ctx.formatted
+          evidence: ctx.formatted,
+          ...(extra.length ? {shotSources:formatCueEvidence(null,ctx.row,lang,{items:extra}).items} : {})
         }
       }
     },
@@ -648,11 +654,19 @@ export function createAgentAdapters(env) {
       }
       if (args.prompt) {
         const intent = tourIntent(args.prompt)
+        if ((intent?.whole || intent?.edit?.whole) && args.scope !== 'whole') {
+          throw agentError(ERROR_CODES.VALIDATION_FAILED,'请求要改整课，请从第一镜重排。')
+        }
         if (intent?.op === 'confirm_edit') {
           if (!ctx.approved) {
             throw agentError(ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER, intent.issue)
           }
           edit = { ...intent.edit, ...edit, whole: intent.edit.whole || args.scope === 'whole' }
+        } else if (intent?.op === 'side' && intent.other) {
+          const current=draft.task.side
+          if(draft.task.topic!=='wrist'||!['L','R'].includes(current)||edit.side!==(current==='L'?'R':'L')){
+            throw agentError(ERROR_CODES.VALIDATION_FAILED,'请确认当前腕侧。')
+          }
         } else if (intent?.op === 'side' && intent.side === edit.side) {
           view = intent.view
           if (view) edit.view = view
@@ -901,6 +915,9 @@ export function createAgentAdapters(env) {
   }
 
   return { readWorld, captureSnapshot, restoreSnapshot, isTweenBusy, preCheckRisk, tools,
+    resolveGuideShot(index) {
+      return currentDraft()?.rows?.[index]?.uid
+    },
     canCaptureGuideFrame(lang) {
       const check = preflightTask({topic:'frame', hash:captureFrameHash(), seconds:8, lang})
       return Boolean(check?.steps?.length)

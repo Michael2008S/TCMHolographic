@@ -3,7 +3,9 @@
 import css from './agentMode.css'
 import { shelfTitle, showShelf } from './guideShelf.js'
 import { importGuide } from './guideDelivery.js'
+import { quizCaptions, showQuizChoice } from './guideQuiz.js'
 import { guideChoice } from './agentRouter.js'
+import { requestLanguage } from './guideConstraints.js'
 import { exhibitFrames } from './guideTask.js'
 import { guideRanges } from './guideDecision.js'
 import { classifyTraceEvent } from './guideUI.js'
@@ -412,8 +414,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     delete statusLine.dataset.errorCode
   }
 
-  function renderEvidence(title, items = []) {
-    const c = curCopy()
+  function renderEvidence(title, items = [], c = curCopy()) {
     drawerTitle.textContent = title
     drawerBody.replaceChildren()
     if (!items.length) {
@@ -422,6 +423,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       return
     }
     for (const item of items) {
+      if (item.section) drawerBody.append(el('strong', {}, item.section))
       const box = el('article', { className: 'agentEvidenceItem' })
       box.dataset.playbackEvidence = ''
       if (item.heading) box.append(el('strong', {}, item.heading))
@@ -719,8 +721,10 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
     card.append(el('strong', { className: 'agentQuizPrompt' }, quiz.prompt))
     const choicesWrap = el('div', { id: 'agentQuizChoices' })
     const resultOut = el('output', { id: 'agentQuizResult', role: 'status', 'aria-live': 'polite' })
+    const captions = quizCaptions(state.guide, quiz)
     quiz.choices.forEach((label, idx) => {
-      const btn = el('button', { type: 'button', 'data-agent-quiz-choice': String(idx) }, label)
+      const btn = el('button', { type: 'button', 'data-agent-quiz-choice': String(idx) })
+      showQuizChoice(btn, label, captions[idx])
       btn.onclick = async () => {
         const copy = curCopy()
         const res = await bus.executeTool('quiz.answer', { choiceIndex: idx, autoReviewOnWrong: true }, { source: 'agent_ui' })
@@ -797,15 +801,20 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       }
       if (res.tool === 'evidence.get_active_cue') {
         const ev = res.data?.evidence
-        const items = (ev?.items || []).map(it => ({
-          heading: `${it.category || c.drawerTitle}${it.id ? ' · ' + it.id : ''}`,
+        // Match the edition of the displayed tour, even when the operator
+        // asks in another language or keeps the app UI in Chinese.
+        const copy = res.data?.lang ? agentCopy(res.data.lang) : c
+        const current = ev?.items || []
+        const items = current.concat(res.data?.shotSources || []).map((it,i) => ({
+          section: i === current.length ? copy.otherShotSources : '',
+          heading: `${it.category || copy.drawerTitle}${it.id ? ' · ' + it.id : ''}`,
           quote: it.quote,
           text: it.note,
-          ref: it.ref,
+          ref: [it.ref,it.edition,it.revision].filter(Boolean).join(' · '),
           url: it.url,
           reviewStatus: it.reviewStatus || res.data?.reviewStatus || 'pending'
         }))
-        renderEvidence(c.evidenceHeading((res.data?.shotIndex ?? 0) + 1, res.data?.title), items)
+        renderEvidence(copy.evidenceHeading((res.data?.shotIndex ?? 0) + 1, res.data?.title), items, copy)
         return
       }
       if (res.tool === 'knowledge.search_classics') {
@@ -1071,9 +1080,9 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
   }
 
   async function runIntent(text) {
-    const c = curCopy()
     const trimmed = String(text || '').trim()
     if (!trimmed) return
+    const c = agentCopy(requestLanguage(trimmed.normalize('NFKC'),undefined,curCopy().lang))
     const version = ++intentVersion
     sendBtn.disabled = true
     guideChoices = null

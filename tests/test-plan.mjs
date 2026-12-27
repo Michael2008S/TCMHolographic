@@ -19,7 +19,7 @@ const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(timeAtlas|journeys)/,'time/clockComparison'],
  [/^timeAtlas$/,'core/browser core/explore'],
- [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
+ [/^(guideTask|guideConstraints|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideQuiz|guideEvidence|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^(dialogue|models|planCard|guideCard)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^interlude$/,'core/welcome core/sceneContext roadmap/roadmapAI roadmap/creator'],

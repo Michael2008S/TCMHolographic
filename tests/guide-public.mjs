@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {preview} from './preview.mjs'
 import {serve} from '../tools/pwa-server.mjs'
 import {publicGuide,legacyGuide,importGuide} from '../src/guideDelivery.js'
+import {quizCaptions} from '../src/guideQuiz.js'
 import {scanGuide} from './guideQr.mjs'
 
 const fixtureFile=name=>fileURLToPath(new URL('./fixtures/guide-v1/'+name,import.meta.url))
@@ -186,7 +187,15 @@ export async function runGuidePublic(options=resolveGuidePublicOptions()){
        assert.ok((await p.innerText('#guideQuiz summary')).includes(spec.quiz.prompt))
        const choices=p.locator('#guideQuiz [data-guide-choice]')
        assert.equal(await choices.count(),spec.quiz.choices.length)
-       for(const [ci,choice] of spec.quiz.choices.entries())assert.equal(await choices.nth(ci).innerText(),choice)
+       const captions=quizCaptions(spec.task,spec.quiz)
+       if(expectedPath)assert.deepEqual(captions,['Solid gold line','Dashed teal line'])
+       for(const [ci,choice] of spec.quiz.choices.entries()){
+         const btn=choices.nth(ci)
+         if(captions.length){
+           assert.equal(await btn.locator('strong[lang=en]').innerText(),captions[ci])
+           assert.equal(await btn.locator('span[lang=zh-Hant]').innerText(),choice)
+         }else assert.equal(await btn.innerText(),choice)
+       }
        // Step 1: Wrong answer -> review shot
        const wrongIndex=(spec.quiz.answer+1)%spec.quiz.choices.length
        await p.locator('[data-guide-choice="'+wrongIndex+'"]').click()

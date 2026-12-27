@@ -6,6 +6,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises'
 import {performance} from 'node:perf_hooks'
 import jsQR from 'jsqr'
 import {publicAtlas} from '../src/shareLink.js'
+import {sources} from '../src/graphData.js'
 import {publicGuide,rapidGuide,importGuide,prepareDelivery} from '../src/guideDelivery.js'
 import {editionCode} from '../src/guideShelf.js'
 import {parseTask} from '../src/guideTask.js'
@@ -173,6 +174,10 @@ async function primary(i){
    await shot(p,'source')
    await p.click('.agentDrawerClose')
    await command(p,'换到左手','腕侧 L')
+   await command(p,'把整課改成英文30秒','en · 30s')
+   assert.match(await p.innerText('#agentLiveCaption'),/第 1\/4/)
+   await command(p,'撤销','已撤销')
+   assert.match(await p.innerText('#agentLiveCaption'),/第 2\/4/)
    await command(p,'整课改成英文30秒','en · 30s')
    stage='share'
    await shot(p,'english')
@@ -225,6 +230,32 @@ async function primary(i){
    throw e
  }finally{await p.close()}
 }
+async function checkFork(host,lang){
+ const entries=host.locator('[data-relation]')
+ assert.deepEqual(await entries.evaluateAll(nodes=>nodes.map(n=>n.dataset.relation)),['R03','R04','R05'])
+ for(const [i,source] of ['GX','CLASSIC','CLASSIC'].entries()){
+   const entry=entries.nth(i)
+   const link=entry.locator('a')
+   assert.equal(await link.getAttribute('href'),sources[source].url)
+   assert.equal(await entry.locator('blockquote[lang=zh-Hant]').textContent(),i?'從腕後直出次指內廉':'循魚際，出大指之端')
+   assert.match(await entry.textContent(),lang==='en'?/Pending specialist review/:lang==='zh-Hant'?/待專業複核/:/待专业复核/)
+   if(lang==='en')assert.match(await link.textContent(),i?/page unverified/:/teaching guide/)
+ }
+ if(lang==='en'){
+   const text=await host.textContent()
+   assert.match(text,/Zhongyi Dianji transcription/)
+   assert.match(text,/punctuation and inline notes/)
+   assert.doesNotMatch(text,/图谱关系|主线至拇指|腕后分出|内置讲解|古籍对读|创作演示|待复核/)
+ }
+}
+async function checkChoices(buttons,{task,quiz}){
+ const expected=task.lang==='en'&&task.audience==='visitor'&&/[\u3400-\u9fff]/.test(quiz.choices[0])
+   ?{wrist:['Solid gold line','Dashed teal line'],digits:['Passage 1 · Spleen channel','Passage 2 · Lung channel']}[task.topic]:null
+ if(!expected)return assert.deepEqual(await buttons.allTextContents(),quiz.choices)
+ assert.equal(await buttons.count(),quiz.choices.length)
+ assert.deepEqual(await buttons.locator('strong[lang=en]').allTextContents(),expected)
+ assert.deepEqual(await buttons.locator('span[lang=zh-Hant]').allTextContents(),quiz.choices)
+}
 async function receive(url,play=false,name=''){
  const draft=importGuide(url)
  const {task,rows,quiz}=draft
@@ -246,10 +277,21 @@ async function receive(url,play=false,name=''){
          assert.ok(cards[i].includes(r.citationData.revision))
        }
        if(r.step.kind!=='reading'||r.basis)assert.ok(cards[i].includes(r.cues.map(c=>c[1]).join(task.lang==='en'?' ':'')))
+       if(r.step.kind==='fork')await checkFork(p.locator('[data-guide-shot]').nth(i),task.lang)
      }
      if(quiz){
        assert.ok((await p.textContent('#guideQuiz summary')).includes(quiz.prompt))
-       assert.deepEqual(await p.locator('[data-guide-choice]').allTextContents(),quiz.choices)
+       await checkChoices(p.locator('[data-guide-choice]'),draft)
+       if(task.topic==='digits'&&task.lang==='en'&&task.audience==='visitor'){
+         await p.click('#guideQuiz summary')
+         await p.locator('[data-guide-choice]').nth(1-quiz.answer).click()
+         assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'wrong')
+         await p.click('[data-guide-review]')
+         const idx=rows.findIndex(r=>r.uid===quiz.target)
+         assert.equal(await p.innerText('[data-guide-shot="'+idx+'"][open] blockquote'),rows[idx].citationData.quote)
+         await p.locator('[data-guide-choice]').nth(quiz.answer).click()
+         assert.equal(await p.getAttribute('#guideQuizFeedback','data-guide-answer-state'),'correct')
+       }
      }
      if(play)await p.waitForSelector('#guideListen:enabled')
      const readyMs=Math.round(performance.now()-start)
@@ -268,6 +310,9 @@ async function receive(url,play=false,name=''){
        await p.waitForSelector('#projection:visible')
        await p.tap('#projectPause')
        assert.ok((await p.innerText('#projectTitle')).includes(rows[0].title))
+       const sourceHint=()=>p.locator('#projectTitle').evaluate(e=>getComputedStyle(e,'::after').content)
+       const expectedHint=({'zh-CN':'出处','zh-Hant':'出處',en:'Sources'})[task.lang]+' ↗'
+       assert.ok((await sourceHint()).includes(expectedHint),task.lang+' source hint')
        await shot(p,(name||'popup')+'-3d')
        for(let n=0;n<rows.length;n++)await p.tap('#projectNext')
        await p.waitForSelector('#guideMaker[open] #guideQuiz')
@@ -277,6 +322,7 @@ async function receive(url,play=false,name=''){
        const targetIndex=rows.findIndex(r=>r.uid===quiz.target)
        await p.click('[data-guide-review]')
        await p.waitForFunction(title=>document.querySelector('#projectTitle')?.textContent.includes(title),rows[targetIndex].title)
+       assert.ok((await sourceHint()).includes(expectedHint),task.lang+' source hint after quiz review')
        await shot(p,(name||'popup')+'-review')
        for(let n=targetIndex;n<rows.length;n++)await p.tap('#projectNext')
        await p.waitForSelector('#guideMaker[open] #guideQuiz[open]')
@@ -294,7 +340,7 @@ async function receive(url,play=false,name=''){
      return {readyMs:Math.round(performance.now()-start)}
    }
    assert.equal(await p.locator('#guideTranscript button').count(),rows.length)
-   if(quiz)assert.deepEqual(await p.locator('#quiz button').allTextContents(),quiz.choices)
+   if(quiz)await checkChoices(p.locator('#quiz button'),draft)
    for(const [i,row] of rows.entries()){
      const parts=await p.locator('#guideTranscript button').nth(i).locator('span').allTextContents()
      assert.deepEqual(parts,row.cues.map(c=>c[1]))
@@ -306,6 +352,7 @@ async function receive(url,play=false,name=''){
      for(const [i,row] of rows.entries()){
        if(i)await p.tap('#next')
        assert.ok((await p.innerText('#projectTitle')).includes(row.title))
+       if(row.step.kind==='fork')await checkFork(p.locator('#sources'),task.lang)
        if(row.citationData){
          const text=await p.textContent('#sources')
          assert.ok(text.includes(row.citationData.quote))
@@ -316,11 +363,20 @@ async function receive(url,play=false,name=''){
      await p.waitForSelector('#retryMesh',{state:'hidden'})
      canvas=await p.locator('figure canvas').screenshot({path:target((name||'fast')+'-canvas.png')})
      await shot(p,name||'fast')
+   }
+   if(play||(task.topic==='digits'&&task.lang==='en'&&task.audience==='visitor')){
      await p.click('#quiz summary')
      await p.locator('#quiz button').nth(1-quiz.answer).click()
      assert.match(await p.innerText('output'),/Take another look|再觀察一次|再观察一次/)
+     const idx=rows.findIndex(r=>r.uid===quiz.target)
+     assert.ok((await p.innerText('#projectTitle')).includes(rows[idx].title))
+     if(task.lang==='en'&&task.audience==='visitor'&&/[\u3400-\u9fff]/.test(quiz.choices[0])){
+       assert.ok((await p.innerText('output')).includes(rows[idx].citationData.plain))
+       assert.ok(await p.locator('#quiz button').evaluateAll(nodes=>nodes.every(b=>b.scrollWidth<=b.clientWidth+1)))
+     }
      await p.locator('#quiz button').nth(quiz.answer).click()
      assert.match(await p.innerText('output'),/Correct|回答正確|回答正确/)
+     assert.equal(await p.locator('#quiz button').nth(quiz.answer).getAttribute('aria-pressed'),'true')
    }
    return {readyMs,canvas}
  }catch(e){

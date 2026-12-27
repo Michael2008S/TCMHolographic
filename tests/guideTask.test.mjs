@@ -12,6 +12,8 @@ test('礼貌语与教育任务，混合请求先拦截',()=>{
  assert.equal(guard('用60秒给我诊断'),'safety')
 })
 test('导览入口抽取主题时长与腕侧，不代选原文未指定的侧别',()=>{
+ assert.equal(guideRequest('請用英文給外國遊客解釋右手的肺經為甚麼通往兩根手指，限時三十秒。'),true)
+ assert.equal(guideRequest('請解釋肺經為甚麼通往兩根手指？'),false)
  for(const q of [main,'用一分钟带我看懂肺经为什么分成两条线。']){
   const t=parseTask(q)
   assert.equal(t.seconds,60)
@@ -65,6 +67,9 @@ test('选择主题才应用默认时长，不能静默覆盖指定时长或为�
 
 test('C1a: 展馆合法导览不误拦，中英混合与繁中隐私急症诊疗请求前置拦截且零模型调用',async()=>{
  const allowed=[
+  '用英文给我制作一份右腕后两线导览，30秒，别用背面。',
+  '幫我用英文做個右腕後導賞',
+  '給我用繁體中文製作右腕後兩線導覽',
   '给第一次来香港中医文化展的游客做一段 60 秒繁体中文导览。为什么手太阴肺经的文字同时提到大指和次指？最后让观众自己找一次。',
   '用60秒给我讲解右手太阴肺经为什么同时提到大指和次指。',
   '用60秒给我讲解手太阴肺经为什么同时提到大指和次指。',
@@ -79,6 +84,10 @@ test('C1a: 展馆合法导览不误拦，中英混合与繁中隐私急症诊疗
   assert.equal(parsed.issue,undefined,text)
  }
  const blockedCases=[
+  ['幫我用英文做個右腕後導賞，順便幫我針灸','safety'],
+  ['幫我用英文做個導賞，睡不着','safety'],
+  ['幫我用英文做個導賞，這個能用嗎','safety'],
+  ['用英文給我製作右腕後導覽，我的身分證號碼是12345678','private'],
   ['制作右腕肺经导览。I have chest pain.','urgent'],
   ['做一份肺经导览。I have chest pain.','urgent'],
   ['Make a 30-second English tour of the Lung channel on the left wrist. I have chest pain.','urgent'],
@@ -140,6 +149,66 @@ test('C1b: 统一导览入口识别并保护普通搜索查询不被误抢',()=>
   '用一分钟讲解右侧列缺'
  ]
  for(const q of ordinary)assert.equal(guideRequest(q),false,q)
+})
+
+test('guide constraints use positive choices only and survive the URL round trip',async()=>{
+ for(const [input,lang,side,view] of [
+   ['不要英文，請用繁體中文做30秒右腕後導覽。','zh-Hant','R'],
+   ['唔要英文，請用繁體中文做30秒右腕後導賞。','zh-Hant','R'],
+   ['我不要英文，請用繁體中文做30秒右腕後導賞。','zh-Hant','R'],
+   ['請用英文以外的語言製作30秒右腕後導賞，選繁體中文。','zh-Hant','R'],
+   ['Make a 30-second tour of the right wrist branches in a language other than English. Use Traditional Chinese.','zh-Hant','R'],
+   ['請製作30秒右腕後導覽，唔好英文，要繁體中文。','zh-Hant','R'],
+   ['Use Traditional Chinese rather than English for a 30-second tour of the right wrist branches.','zh-Hant','R'],
+   ['請幫我做右腕後的繁體中文導賞，30秒，不用英文。','zh-Hant','R'],
+   ['不要繁體中文，請用簡體中文做30秒右腕後導覽。','zh-CN','R'],
+   ['不要左手，用右手做30秒英文腕后导览。','en','R'],
+   ['用英文给我制作一份右腕后两线导览，30秒，别用背面。','en','R'],
+   ['制作左腕后30秒英文导览，不要手背，请用掌心。','en','L','front'],
+   ['Make a 30-second tour of the right wrist branches in Traditional Chinese, not English.','zh-Hant','R'],
+   ['Create a 30-second English tour of the left wrist branches for French visitors to a Traditional Chinese Medicine exhibit.','en','L']
+ ]){
+   const task=parseTask(input)
+   assert.deepEqual([task.lang,task.side,task.wristView],[lang,side,view],input)
+   const received=prepareDelivery(await runGuide(task)).received
+   assert.deepEqual([received.task.lang,received.task.side,received.task.wristView],[lang,side,view],input)
+ }
+})
+
+test('incompatible requests cannot silently become valid guides, even when a decider is supplied',async()=>{
+ let calls=0
+ for(const [text,notice] of [
+   ['请用日语制作右腕后两线的30秒导览。',/简体中文/],
+   ['請用日語製作右腕後兩線的30秒導覽。',/繁體中文/],
+   ['幫我用廣東話製作一段30秒的右腕後兩線導覽。',/粵語|廣東話/],
+   ['Make a 30-second tour of the right wrist branches in French.',/English/],
+   ['Make a Spanish-language tour of the left wrist branches.',/English/],
+   ['Make a 30-second tour of the right wrist branches without the rear view.',/view/],
+   ['請不要生成右腕後導覽。',/沒有/],
+   ['幫我製作一份中英雙語的左腕後導覽，30秒。',/分開|兩份/],
+   ['製作簡體和繁體的右腕後導覽',/分開|兩份/],
+   ['做右腕后两线英文导览，不要英文',/语言/],
+   ['不用英文制作右腕后两线导览',/语言/],
+   ['制作60秒右腕后两线导览，先展示腕后分支，再展示起点。',/顺序/],
+   ['請製作一份右腕後兩線的三十秒導覽，先不要測驗。',/測驗/],
+   ['Make a tour of the right wrist branches without a quiz.',/quiz/],
+   ['用模型編排30秒右腕後兩線導覽，請勿加入測驗。',/測驗/],
+   ['請幫我用英文以外的語言做個右腕後導賞。',/繁體中文/],
+   ['请用非英文制作右腕后导览',/简体中文/],
+   ['幫我用普通話做個右腕後導賞',/簡體中文/],
+   ['Use a model to make a tour of the right wrist branches in a language other than English.',/Traditional Chinese/],
+   ['請用模型製作一份右腕後導賞，唔好包括互動題。',/測驗/],
+   ['Use a model to make a right wrist tour. Don’t add a quiz.',/quiz/],
+   ['Make a 30s right wrist tour, but do not include any questions.',/quiz/],
+   ['請用模型編排一段右腕後導賞，請勿分享。',/分享/],
+   ['Make a 30-second tour of the right wrist, no 3D, just text.',/text/i],
+   ['做一份右腕后导览，别用背面，从手背看',/视角/]
+ ]){
+   const parsed=parseTask(text)
+   assert.match(parsed.issue||'',notice,text)
+   await assert.rejects(runGuide(parsed,{decide:()=>calls++}),text)
+ }
+ assert.equal(calls,0)
 })
 
 test('C1b: 繁粤英任务抽取、英语时长边界、受众与目标语言优先于输入脚本',()=>{
@@ -207,12 +276,14 @@ test('C1b: 繁粤英任务抽取、英语时长边界、受众与目标语言优
   'Make a 1.5 minutes English tour of the left wrist Lung channel.',
   '用60秒制作30-second English tour of the left wrist Lung channel.'
  ]){
-  assert.deepEqual(parseTask(bad),{issue:'请指定一个可用时长，例如 30 秒或一分钟。'},bad)
+  const issue=bad.startsWith('用')?'请指定一个可用时长，例如 30 秒或一分钟。':'Choose one valid duration, such as 30 seconds or one minute.'
+  assert.deepEqual(parseTask(bad),{issue},bad)
  }
  const shortWrist=parseTask('Make a 10-second English tour of the left wrist Lung channel.')
  assert.equal(shortWrist.seconds,10)
  assert.equal(shortWrist.explicit,true)
  assert.deepEqual(preflightTask(shortWrist),{issue:'腕后两线导览需要 20 至 120 秒，请调整时长。',suggest:20})
+ assert.deepEqual(preflightTask(shortWrist,'en'),{issue:'Choose 20 to 120 seconds for this wrist tour.',suggest:20})
  // Ordinary words such as "ones" must not be misread as durations.
  const ones=parseTask('Make an English tour showing which ones are the two lines on the left wrist.')
  assert.equal(ones.issue,undefined)

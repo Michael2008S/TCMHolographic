@@ -1,4 +1,6 @@
 import {applyEdition} from './guideEdition.js'
+import {quizCaptions} from './guideQuiz.js'
+import {localizeCitationLabel,localizeProofLabel,proofTypeLabel,relationView} from './guideEvidence.js'
 import {composeScript} from './guideScript.js'
 import {guideDurationBounds,guideRanges} from './guideDecision.js'
 import {shortCode,shortInput} from './shortLesson.js'
@@ -144,14 +146,22 @@ export function guideReader(code){
  const target=quiz?rows.findIndex(r=>r.uid===quiz.target)+1:null
  const chapters=rows.map((r,i)=>{
    const c=r.citationData
-   const original=c?'<blockquote lang="zh-Hant">'+esc(c.quote)+'</blockquote><a rel="noreferrer" href="'+esc(c.url)+'">'+esc(c.ref+' · '+c.revision)+'</a><p>'+esc(c.relation)+'</p>':''
+   const original=c?'<blockquote lang="zh-Hant">'+esc(c.quote)+'</blockquote><a rel="noreferrer" href="'+esc(c.url)+'">'+esc(localizeCitationLabel(c,task.lang))+'</a><p>'+esc(c.relation)+'</p>':''
    const origin=r.basis?'<small>'+(edition?esc(r.origin):say('AI 依据式组稿 · 待复核','AI-assisted narration · Pending review'))+' · '+esc(r.basis)+'</small>':''
-   const proof=r.proof.map(p=>'<li>'+esc(p.type+' · '+p.label)+'</li>').join('')
+   const proof=r.proof.map(p=>{
+     const rel=relationView(p,task.lang)
+     if(!rel)return '<li>'+esc(proofTypeLabel(p.type,task.lang)+' · '+localizeProofLabel(p,task.lang))+'</li>'
+     return '<li data-relation="'+esc(rel.id)+'"><strong>'+esc(rel.title)+'</strong><blockquote lang="zh-Hant">'+esc(rel.quote)+
+       '</blockquote><small>'+esc(rel.ref)+'</small><p>'+esc(rel.note+' · '+rel.status)+'</p><a rel="noreferrer" href="'+esc(rel.url)+'">'+esc(rel.sourceLabel)+'</a></li>'
+   }).join('')
    return '<article id="step-'+(i+1)+'"><small>'+String(i+1).padStart(2,'0')+' / '+rows.length+'　·　'+r.seconds+' s</small><h2>'+esc(r.title)+'</h2>'+origin+'<p>'+esc(r.cues.map(c=>c[1]).join(' '))+'</p>'+original+
      (proof?'<details><summary>'+say('图示与出处','References')+'</summary><ul>'+proof+'</ul></details>':'')+'</article>'
  }).join('')
- const test=quiz?'<article><h2>'+esc(quiz.prompt)+'</h2>'+quiz.choices.map((v,i)=>
-   '<details><summary>'+esc(v)+'</summary><p>'+(i===quiz.answer?say('回答正确','Correct'):say('再看看原句与图示','Check the passage and try again'))+' · <a href="#step-'+target+'">'+say('回看','Review')+'</a></p></details>').join('')+'</article>':''
+ const captions=quizCaptions(task,quiz)
+ const test=quiz?'<article><h2>'+esc(quiz.prompt)+'</h2>'+quiz.choices.map((v,i)=>{
+   const choice=captions[i]?'<strong lang="en">'+esc(captions[i])+'</strong><br><span lang="zh-Hant">'+esc(v)+'</span>':esc(v)
+   return '<details><summary>'+choice+'</summary><p>'+(i===quiz.answer?say('回答正确','Correct'):say('再看看原句与图示','Check the passage and try again'))+' · <a href="#step-'+target+'">'+say('回看','Review')+'</a></p></details>'
+ }).join('')+'</article>':''
  const credits=task.topic==='digits'?'':'<p>BodyParts3D © DBCLS · CC BY 4.0'+(rows.some(r=>usesZa({refs:r.proof}))?' · '+esc(zaLabel):'')+'</p>'
  return '<!doctype html><html lang="'+task.lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+title+'</title>'+
  '<style>body{max-width:42rem;margin:auto;padding:5vw;background:#f4f3ec;color:#203533;font:17px/1.65 system-ui;overflow-wrap:anywhere}article{background:white;border-radius:16px;padding:1.3rem;margin:1rem 0}article:target{outline:3px solid #348575}blockquote{border-left:3px solid #b78947;padding-left:1rem;margin:1rem 0}summary,a,small{color:#096155}summary{padding:10px;cursor:pointer}h2{line-height:1.3}code{font-size:.85em}</style><h1>'+title+'</h1><p>'+task.seconds+' s · '+

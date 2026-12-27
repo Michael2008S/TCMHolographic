@@ -1,4 +1,5 @@
 import {guard,notices} from './chatKnowledge.js'
+import {guideConstraints,guideMessage,requestLanguage} from './guideConstraints.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {guideRanges,guideDurationBounds} from './guideDecision.js'
 import {localLesson} from './localLesson.js'
@@ -118,32 +119,37 @@ export function guideTiming(input){
 export function guideRequest(raw){
  if(typeof raw!=='string')return false
  const q=simplifiedCommand(raw.normalize('NFKC').trim())
+ if(/(?:左腕|右腕|手腕|腕部)\s*导[赏賞览]/.test(q))return true
+ if(/秒|分钟|[游遊]客|儿童|小学生/.test(q)&&/(?:介绍|解释|讲解).*(?:肺经|手太阴).*两(?:根|个|只|隻)手指/.test(q))return true
  return /(?:[制製]作|生成|做|给.{0,20}做|给我).*(?:导[览赏賞])|(?:英语|英文|繁体|简体|中文|[游遊]客|文化)(?:导[览赏賞])|肺经.*(?:两条线|两线|点解分两条线|大指.*次指|次指.*大指)|手大指.*足大指|足大指.*手大指|(?:小学生|儿童|小朋友|[游遊]客|观众|外宾).*(?:呼吸|膈肌|腕后.*两(?:条)?线|肺经.*两(?:条)?线)|(?:分享|导出)当前(?:三维)?画面|当前.*(?:三维)?画面.*(?:分享|科普|导[览赏賞])|(?:精确|准确|标出).*中焦/.test(q)||
   /\bshare\s+(?:the\s+)?(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)||
-  /\b(?:make|create|build|prepare|generate|give\s+me)\b.*\b(?:tour|guide)\b/i.test(q)||
+  /\b(?:make|create|build|prepare|generate|give\s+me)\b.*\b(?:tour|guide|tutorial)\b/i.test(q)||
   /\b(?:english|chinese|cultural|tcm|museum)\s+(?:tour|guide)\b/i.test(q)
 }
 export function parseTask(input,{lang='zh-CN',hash,side}={}){
  const rawBlocked=guard(input)
  if(rawBlocked)return {blocked:rawBlocked,issue:notices[rawBlocked]}
  const raw=input.normalize('NFKC').trim()
- const q=simplifiedCommand(raw)
- const blocked=guard(q)
+ const simple=simplifiedCommand(raw)
+ const blocked=guard(simple)
  if(blocked)return {blocked,issue:notices[blocked]}
+ const limits=guideConstraints(raw,simple)
+ if(limits.issue)return limits
+ const q=limits.query
  const timing=guideTiming(q)
- if(!timing)return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
+ if(!timing)return {issue:invalidDuration(requestLanguage(raw,simple,lang))}
  const spleen=/脾经(?:图示|画面)?卡|\bspleen (?:channel|meridian) (?:scene )?card\b/i.test(q)
  const heart=/二尖瓣射血(?:定格|画面)?卡|\bmitral valve ejection (?:scene )?card\b/i.test(q)
  const topic=/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(q)?'middle':
   /足大指|两个大指|\b(?:big\s+toe.*thumb|thumb.*big\s+toe|hand.*foot.*da\s*zhi|two\s+da\s*zhi)\b/i.test(q)?'digits':
   spleen||heart?'frame':
   /当前.*画面|当前帧|\b(?:current|this)\s+(?:3d\s+)?(?:view|frame|scene)\b/i.test(q)?'frame':
-  /呼吸|膈肌|\b(?:breath(?:ing)?|diaphragm)\b/i.test(q)?'breath':
-  /腕后|肺经|手太阴|次指|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|wrist.*(?:two\s+(?:lines|paths)|branch(?:es)?)|(?:two\s+(?:lines|paths)|branches).*wrist)\b/i.test(q)?'wrist':null
+  /呼吸|膈肌|\b(?:breath(?:ing|e)?|diaphragm)\b/i.test(q)?'breath':
+  /腕后|肺经|手太阴|次指|[左右手]腕\s*导[赏賞览]|\b(?:lung\s+(?:channel|meridian)|hand\s+taiyin|both\s+wrists?|wrist.*(?:two\s+(?:lines|paths)|branch(?:es)?)|(?:two\s+(?:lines|paths)|branches).*wrist)\b/i.test(q)?'wrist':null
  // The current catalogue cannot splice two themes into a single tour.
  // Preserve audience, time and side while asking which one to create first.
- const alternatives=topic==='breath'&&/腕后|腕部|手腕|肺经|手太阴|\b(?:wrist|lung (?:channel|meridian))\b/i.test(q)
-   ?['breath','wrist']:topic==='digits'&&/膈肌|呼吸|\b(?:diaphragm|breath(?:ing)?)\b/i.test(q)
+ const alternatives=topic==='breath'&&/腕后|腕部|[左右手]腕|肺经|手太阴|\b(?:wrists?|lung (?:channel|meridian))\b/i.test(q)
+   ?['breath','wrist']:topic==='digits'&&/膈肌|呼吸|\b(?:diaphragm|breath(?:ing|e)?)\b/i.test(q)
      ?['digits','breath']:undefined
  let resolvedSide=side==='L'||side==='R'?side:undefined
  let dualSide=false
@@ -157,20 +163,19 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
  else if(explicitRight)resolvedSide='R'
  let exhibit
  if(topic==='frame'&&(spleen||heart)){
-   if(spleen&&heart)return {issue:'一张卡片只能包含一个画面，请选择一项。'}
-   if(spleen&&(!resolvedSide||dualSide))return {issue:'请指定左侧或右侧脾经图示卡。'}
+   const locale=requestLanguage(raw,simple,lang)
+   if(spleen&&heart)return {issue:guideMessage(locale,'一张卡片只能包含一个画面，请选择一项。','Choose a single scene for this card.')}
+   if(spleen&&(!resolvedSide||dualSide))return {issue:guideMessage(locale,'请指定左侧或右侧脾经图示卡。','Choose the left or right Spleen channel card.')}
    exhibit=spleen?'spleen'+resolvedSide:'mitral'
    hash=exhibitFrames[exhibit].hash
  }
  const fallbackLang=['zh-CN','zh-Hant','en'].includes(lang)?lang:'zh-CN'
- const hasTraditional=q!==raw||/[賞遊製粵癒隻]/.test(raw)
+ const hasTraditional=simple!==raw||/[賞遊製粵癒隻]/.test(raw)
  const englishOnly=/[a-z]/i.test(raw)&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(raw)
- const resolvedLang=/英语|英文|\benglish\b/i.test(q)?'en':
-  /繁体|\btraditional\s+chinese\b/i.test(q)?'zh-Hant':
-  /简体|\bsimplified\s+chinese\b/i.test(q)?'zh-CN':
-  hasTraditional?'zh-Hant':
+ const resolvedLang=limits.lang==='zh'?(hasTraditional?'zh-Hant':'zh-CN'):
+  limits.lang|| (hasTraditional?'zh-Hant':
   englishOnly?'en':
-  fallbackLang
+  fallbackLang)
  const wristView=/背面|手背|\b(?:rear|back)\s+view\b/i.test(q)?'rear':
    /正面|掌心|\b(?:front|palm)\s+view\b/i.test(q)?'front':
    /侧面|\bside\s+view\b/i.test(q)?'side':undefined
@@ -179,25 +184,30 @@ export function parseTask(input,{lang='zh-CN',hash,side}={}){
    ...(topic==='wrist'&&wristView?{wristView}:{}),
    explicit:timing.explicit,seconds:timing.explicit?timing.total:defaultSeconds(topic)}
 }
-export function preflightTask(t){
+const invalidDuration=locale=>guideMessage(locale,'请指定一个可用时长，例如 30 秒或一分钟。','Choose one valid duration, such as 30 seconds or one minute.')
+export function preflightTask(t,locale='zh-CN'){
  if(t.issue)return t
  if(!t.topic||t.alternatives)return {choose:'topic'}
  if(t.topic==='middle')return {textOnly:digitRows(t.lang,6).find(v=>v.id==='lu-text')}
  if(t.topic==='wrist'&&!t.side)return {choose:'side',...(t.dualSide?{reason:'dual'}:{})}
  const bounds=guideDurationBounds(t.topic)
- if(!bounds||!Number.isInteger(t.seconds))return {issue:'请指定一个可用时长，例如 30 秒或一分钟。'}
+ if(!bounds||!Number.isInteger(t.seconds))return {issue:invalidDuration(locale)}
+ const issue=(cn,suggest)=>({
+   issue:guideMessage(locale,cn,'Choose '+bounds.min+' to '+bounds.max+' seconds for this '+({digits:'passage comparison',frame:'scene',breath:'breathing tour',wrist:'wrist tour'})[t.topic]+'.'),
+   suggest
+ })
  if(t.topic==='digits'){
-   if(t.seconds<bounds.min)return {issue:'文字对读每句至少 4 秒，总长请选择 20 至 40 秒。',suggest:20}
-   if(t.seconds>bounds.max)return {issue:'文字对读每句最多 20 秒，请选择 20 至 40 秒。',suggest:30}
+   if(t.seconds<bounds.min)return issue('文字对读每句至少 4 秒，总长请选择 20 至 40 秒。',20)
+   if(t.seconds>bounds.max)return issue('文字对读每句最多 20 秒，请选择 20 至 40 秒。',30)
  }else if(t.topic==='frame'){
-   if(t.seconds<bounds.min)return {issue:'单个画面至少 4 秒，最多 20 秒。',suggest:8}
-   if(t.seconds>bounds.max)return {issue:'单个画面最多 20 秒。',suggest:8}
+   if(t.seconds<bounds.min)return issue('单个画面至少 4 秒，最多 20 秒。',8)
+   if(t.seconds>bounds.max)return issue('单个画面最多 20 秒。',8)
    const choice=t.hash&&creatorChoice(t.hash,t.lang)
-   if(!choice)return {missingScene:true,issue:'当前没有可用镜头。请先在图谱中选定部位或定格，再从“问问 AI”打开制作导览。'}
+   if(!choice)return {missingScene:true,issue:guideMessage(locale,'当前没有可用镜头。请先在图谱中选定部位或定格，再从“问问 AI”打开制作导览。','Select a body part or freeze a frame in the atlas, then create a tour.')}
    return {steps:[{...choice.clip,seconds:t.seconds}],notice:choice.notice}
  }else{
-   if(t.seconds<bounds.min)return {issue:themes[t.topic]+'导览需要 20 至 120 秒，请调整时长。',suggest:20}
-   if(t.seconds>bounds.max)return {issue:'导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',suggest:120}
+   if(t.seconds<bounds.min)return issue(themes[t.topic]+'导览需要 20 至 120 秒，请调整时长。',20)
+   if(t.seconds>bounds.max)return issue('导览最长 120 秒（最多 6 镜，每镜 4 至 20 秒），请选择 20 至 120 秒。',120)
  }
 }
 export function resolveTask(t){

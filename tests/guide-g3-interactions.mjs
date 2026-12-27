@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {serve} from '../tools/pwa-server.mjs'
+import {sources} from '../src/graphData.js'
 import {preview} from './preview.mjs'
 
 const loopback=serve(new URL('../release/guide/local/',import.meta.url),0)
@@ -36,6 +37,13 @@ try{
    if(await p.locator('#guideMaker select').count()){
      assert.equal(await p.locator('#guideMaker select').inputValue(),'')
    }
+   await requestGuide('Make a 10-second tour of the diaphragm for kids.')
+   assert.match(await p.innerText('#guideMaker section'),/20 to 120 seconds/)
+   assert.equal(await p.getByRole('button',{name:'Use 20 seconds',exact:true}).count(),1)
+   assert.equal(await p.locator('[data-guide-shot]').count(),0)
+   await requestGuide('請用十秒製作一個呼吸導賞。')
+   assert.match(await p.innerText('#guideMaker section'),/導覽需要 20 至 120 秒/)
+   assert.equal(await p.getByRole('button',{name:'改為 20 秒',exact:true}).count(),1)
    await requestGuide('用60秒讲解右腕后两线')
    await p.waitForSelector('#guidePlay')
    const creatorTrace=p.locator('[data-guide-trace="creator"]')
@@ -73,6 +81,11 @@ try{
    assert.match(evText,/從腕後直出次指內廉/)
    assert.match(evText,/BodyParts3D|现代解剖|模型参照/)
    assert.match(evText,/待专业复核/)
+   for(const id of ['R04','R05']){
+     const item=p.locator('#turnEvidence .evidenceItem').filter({hasText:id})
+     assert.equal(await item.locator('a').getAttribute('href'),sources.CLASSIC.url)
+     assert.equal(await item.locator('blockquote').textContent(),'從腕後直出次指內廉')
+   }
    await submitTurn('撤销')
    assert.equal(await p.inputValue('#projectSeek'),'610')
    assert.equal(await p.getAttribute('#projectLine','lang'),'zh-CN')

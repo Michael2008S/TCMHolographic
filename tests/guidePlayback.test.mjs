@@ -23,6 +23,32 @@ test('真实插问、复合改稿和时长边界',()=>{
  }
  assert.equal(tourIntent('继续'),undefined)
 })
+test('把、将、请及导赏量词不改变整课与余段范围，分享后仍能回看同一条引文',async()=>{
+ const full=['把整課改成英文30秒。','請將整課改為英文30秒','请把整份导览换成英文30秒',
+   '請幫我把整段改為英文30秒','把全部镜头改成英语30秒','請把整個導賞改成英文30秒',
+   '從頭改成英文30秒','整课改成英文30秒']
+ const tail=['把剩下的改成英文30秒','請將餘下的改成英文30秒','請把後面的改成英文30秒','余段改成英文30秒']
+ for(const text of [...full,...tail]){
+   assert.deepEqual(tourIntent(text),{op:'edit',whole:full.includes(text),lang:'en',seconds:30},text)
+ }
+ for(const text of ['把整课改成剩下的英文30秒','把整课改成30秒又改成60秒','請把整課改成英文30秒並開藥']){
+   assert.ok(tourIntent(text)?.issue,text)
+ }
+ const original=await runGuide(parseTask('製作60秒繁體中文右腕後兩線導覽'))
+ const draft=await reviseGuide(original,{side:'L'})
+ const before=prepareDelivery(draft).code
+ for(const [text,start] of [[full[0],0],[tail[0],1]]){
+   const revised=await reviseGuide(draft,tourIntent(text),1)
+   const {received,options}=prepareDelivery(revised)
+   assert.deepEqual(received.rows.map(r=>r.key),draft.rows.slice(start).map(r=>r.key))
+   assert.deepEqual([received.task.lang,received.task.side,received.task.seconds],['en','L',30])
+   assert.equal(received.rows.reduce((n,r)=>n+r.seconds,0),30)
+   assert.equal(received.quiz.target,received.rows.at(-1).uid)
+   assert.equal(cueSource(received,received.rows.length-1,.6).id,'w1')
+   assert.deepEqual(options.map(o=>o.receiver),['popup','fast'])
+ }
+ assert.equal(prepareDelivery(draft).code,before)
+})
 test('当前句取证，换侧重编，整课和剩余分开，原稿不变',async()=>{
  const d=await runGuide(parseTask('用一分钟讲解右腕后两线'))
  assert.equal(cueSource(d,3,.23).id,'w0')
@@ -147,6 +173,16 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
  assert.deepEqual(tourIntent('后面的改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:false})
  assert.deepEqual(tourIntent('余下压缩到20秒'),{op:'edit',lang:undefined,seconds:20,whole:false})
  assert.deepEqual(tourIntent('整段改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:true})
+ for(const q of ['請把整份導賞改成英文，縮至30秒。','把整段改成英文，縮至三十秒。','Please make the whole tour 30 seconds long in English.']){
+   assert.deepEqual(tourIntent(q),{op:'edit',lang:'en',seconds:30,whole:true},q)
+ }
+ assert.deepEqual(tourIntent('其餘改為30秒英文'),{op:'edit',lang:'en',seconds:30,whole:false})
+ for(const q of ['我不要英文，請把整課改為繁體中文。','請不要英文，請把整課改為繁體中文。','我唔好英文，請將整份導賞改為繁體中文。']){
+   assert.deepEqual(tourIntent(q),{op:'edit',lang:'zh-Hant',seconds:undefined,whole:true},q)
+ }
+ for(const q of ['請把整課其餘改為30秒英文','請把整課改為英文，餘段30秒。','Make the entire tour long in English.','Make it 30 seconds longer in English.','Please make the whole tour 150 seconds long in English.']){
+   assert.ok(tourIntent(q)?.issue,q)
+ }
  assert.deepEqual(tourIntent('整份改成60秒'),{op:'edit',lang:undefined,seconds:60,whole:true})
  assert.deepEqual(tourIntent('从头改成英文'),{op:'edit',lang:'en',seconds:undefined,whole:true})
  assert.deepEqual(tourIntent('全部改成繁体'),{op:'edit',lang:'zh-Hant',seconds:undefined,whole:true})
@@ -157,9 +193,9 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
  assert.deepEqual(tourIntent('Change to Simplified Chinese'),{op:'edit',lang:'zh-CN',seconds:undefined,whole:false})
  assert.deepEqual(tourIntent('Shorten to 20 seconds'),{op:'edit',lang:undefined,seconds:20,whole:false})
  assert.deepEqual(tourIntent('Compress to 30s'),{op:'edit',lang:undefined,seconds:30,whole:false})
- // English invalid durations rejected with same error message
+ // Invalid durations still require clarification in the question language.
  for(const bad of ['Shorten to 3 seconds','Compress to 121s','Shorten to -8 seconds','Shorten to 8.5 seconds','Switch to English and make it 30 seconds and 60 seconds']){
-   assert.equal(tourIntent(bad).issue,'请指定 4 至 120 秒的可用时长。',bad)
+   assert.equal(tourIntent(bad).issue,'Choose one duration from 4 to 120 seconds.',bad)
  }
  // Partial-feasible compound edits require confirmation & preserve constraints
  const c1=tourIntent('改成 30 秒英文，先看食指，保留出处。')
@@ -184,7 +220,13 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
  assert.deepEqual(c3.edit,{op:'edit',lang:'en',seconds:30,whole:false})
  assert.deepEqual(c3.unsupported,[{kind:'reorder',text:'start with the index finger'}])
  assert.deepEqual(c3.preserved,['sources'])
+ assert.match(c3.issue,/shot order is fixed/i)
+ assert.doesNotMatch(c3.issue+c3.confirmPrompt,/[\u3400-\u9fff]/)
  assert.deepEqual(tourIntent(c3.confirmPrompt),c3.edit)
+ const tail=tourIntent('Make the rest English and start with the index finger.')
+ assert.equal(tail.op,'confirm_edit')
+ assert.match(tail.issue,/rest to English/i)
+ assert.deepEqual(tourIntent(tail.confirmPrompt),tail.edit)
 
  const c4=tourIntent('改成 30 秒英文，从食指开始')
  assert.equal(c4.op,'confirm_edit')
