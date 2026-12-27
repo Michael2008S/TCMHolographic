@@ -374,7 +374,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     if (task.wristView) expected.wristView = task.wristView
     if (task.explicit) expected.seconds = task.seconds
     if (task.audience === 'child') expected.audience = task.audience
-    if (/英文|英语|中文|繁体|简体|\b(?:english|chinese)\b/i.test(simple)) expected.lang = task.lang
+    if (task.lang) expected.lang = task.lang
     return {routed:'defer_to_planner',reason:'guide_steps',input:raw,goals:{...goals,expected}}
   }
 
@@ -875,6 +875,10 @@ export function createAgentRouter({
           if (requestedGuide(prior, route.goals) &&
               (!route.goals.model || prior.mode === 'model' || prior.requestedMode === 'model')) {
             proposal = {invalid:'duplicate_guide',reason:'本轮已生成导览。不要再次调用 guide.plan，请按 state.guide 继续剩余操作，完成后再总结。'}
+          } else if (route.goals.expected.lang && validateToolArgs(proposal.tool,proposal.arguments || {}).ok) {
+            // The planner can paraphrase the prompt in another language.
+            // Pass the user's resolved language unchanged to the guide writer.
+            proposal = {...proposal,arguments:{...proposal.arguments,lang:route.goals.expected.lang}}
           }
         }
         // Never open a confirmation on an earlier tour while steps are missing.
