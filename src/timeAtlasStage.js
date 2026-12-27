@@ -193,7 +193,7 @@ export async function stage($,source,onSelect){
       label(i,center,i,i?.60:.34,'位置参照',name,col)
     })
     channels.forEach((id,i)=>{
-      label(i,routePoint(id,!i),i?0:1,i?.67:.45,channels.length===1?hours[id].label+'配属':(i?'紫线':'金线')+' · '+hours[id].id,hours[id].name,meridianColors[i])
+      label(i,routePoint(id,!i),i?0:1,i?.67:.45,channels.length===1?(state.mode===7?'经线 · '+hours[id].id:hours[id].label+'配属'):(i?'紫线':'金线')+' · '+hours[id].id,hours[id].name,meridianColors[i])
     })
     if(state.overlay.spot){
       const [point,color,name,caption='形体取象']=state.overlay.spot

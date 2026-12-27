@@ -71,6 +71,7 @@ function render({route,at}){
    `<div class="waterStep">${pick('at',Math.max(0,at-1),'上一步',null,at?'':' disabled')}<span>${at+1} / ${steps.length}</span>${pick('at',Math.min(steps.length-1,at+1),'下一步',null,at+1===steps.length?' disabled':'')}</div>`
  const links=[]
  if([5,6,10,13].includes(i))links.push({version:13,selection:{organ:role,part:0,role:({5:0,6:1,10:1,13:0})[i]},label:i===6?'宣发肃降 · 表 4':'回看'+label+'的主功能'})
+ if(i===8)links.push({version:17,selection:{lens:2},label:'三焦 · 换个语境'})
  const contrast=i===14?'心只见于这一段说明。虚框与金色连线刻意分开，方便核对图文。':
    '金线只标当前读法。肾主水讲功能，五行之水讲归类，经水借江河取象。'
  const bodyText=(edge?`<b>${waterNodes[edge[0]][0]} → ${label}</b>　${edge[2]}。</p><p>`:'')+description

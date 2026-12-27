@@ -1,3 +1,4 @@
+import {fuLesson,special,officers} from '../src/timeAtlasStudyFu.js'
 import {mind,spirits,thinking} from '../src/timeAtlasStudyMind.js'
 import {water,waterNodes,waterEdges,paths as waterPaths} from '../src/timeAtlasStudyWater.js'
 import {material,dimensions} from '../src/timeAtlasStudyMaterial.js'
@@ -121,4 +122,17 @@ test('V5.16 同字分义，五神和五志逐项回查。元神、识神及认�
  for(const kind of [0,1])assert(!checkView(mind,{kind}).scene)
  assert(!checkView(mind,{tab:0,form:1}).scene)
  assert.equal(checkView(mind,{tab:0,form:2}).scene.lights[1][0],'brain')
+})
+
+test('V5.17 三焦五种读法，胆的双重分类，奇恒六项与十二官',()=>{
+ const modes=Array.from({length:5},(_,lens)=>checkView(fuLesson,{lens}))
+ assert.equal(hours[modes[0].scene.routes[0]].id,'TE')
+ assert(!modes[1].scene&&!modes[2].scene)
+ assert(modes[4].bodyText.includes('中焦')&&modes[4].bodyText.includes('下焦'))
+ for(let region=0;region<3;region++)assert.equal(studyTopic(['上焦如雾','中焦如沤','下焦如渎'][region]).selection.region,region)
+ assert.deepEqual(special.map(v=>v[0]),['脑','髓','骨','脉','胆','女子胞'])
+ for(let item=0;item<special.length;item++)checkView(fuLesson,{tab:1,item})
+ assert.equal(officers.length,12)
+ assert.equal(officers.filter(r=>r[1]==='仓廪').length,2)
+ for(let officer=0;officer<officers.length;officer++)checkView(fuLesson,{tab:2,officer})
 })
