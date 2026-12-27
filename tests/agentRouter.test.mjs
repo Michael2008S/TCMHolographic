@@ -674,12 +674,17 @@ test('paired meridians require both affiliation edges and the organ relationship
 test('a previous shot cannot prove the first shot of a newly requested model guide', async()=>{
   const {bus}=makeTestBus()
   const tools=['evidence.get_active_cue','guide.plan']
-  const proxy={...bus,executeTool:async tool=>({ok:true,tool,data:tool==='guide.plan'
-    ?{mode:'local',shareable:true,task:{topic:'wrist',side:'R',lang:'zh-CN'},shots:[{}]}:{active:true,shotIndex:0,evidence:{items:[{}]}}})}
+  const called=[]
+  const proxy={...bus,executeTool:async tool=>{
+    called.push(tool)
+    return {ok:true,tool,data:tool==='guide.plan'
+      ?{mode:'local',shareable:true,task:{topic:'wrist',side:'R',lang:'zh-CN'},shots:[{}]}:{active:true,shotIndex:0,evidence:{items:[{}]}}}
+  }}
   const router=createAgentRouter({bus:proxy,planner:async({step})=>step<2
     ?{tool:tools[step],arguments:{}}:{done:true,reply:'已完成'}})
   const result=await router.handle('为展馆先查询资料，再用模型编排右腕两线讲解，最后展示第一镜出处。',{consent:true})
   assert.deepEqual(result.missing,['用模型生成导览','展示第一镜出处'])
+  assert.deepEqual(called,['guide.plan'])
 })
 
 test('a verbal approval reminder cannot replace the requested QR confirmation',async()=>{
@@ -847,6 +852,15 @@ test('先查图谱和古籍才能付费编排，拒绝空查、无关关系与�
   const empty=await run([graph,search,plan],undefined,[])
   assert.deepEqual(empty.called,[graph.tool,search.tool])
   assert.equal(empty.out.ok,false)
+  for(const pending of [cue,{tool:'playback.control',arguments:{action:'next'}}]){
+    const interrupted=await run([graph,search,plan,pending],undefined,[])
+    assert.equal(interrupted.out.ok,false)
+    assert.deepEqual(interrupted.called,[graph.tool,search.tool])
+    assert.ok(interrupted.out.results.some(r=>r.invalid==='pending_guide'))
+  }
+  const recovered=await run([graph,search,cue,plan,cue])
+  assert.deepEqual(recovered.called,[graph.tool,search.tool,plan.tool,cue.tool])
+  assert.equal(recovered.out.ok,true)
   // A digits excerpt can even have the same characters as a wrist
   // excerpt. Only count a matching source record from this tour's edition.
   for(const item of [

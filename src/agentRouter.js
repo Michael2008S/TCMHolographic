@@ -935,6 +935,18 @@ export function createAgentRouter({
             proposal = {...proposal,arguments:{...proposal.arguments,lang:route.goals.expected.lang}}
           }
         }
+        // The viewport can still hold a previous guide while the planner
+        // retries its lookup. Do not read or move that guide for a new task.
+        if (route.goals && ['evidence.get_active_cue','playback.control'].includes(proposal?.tool)) {
+          const plan = results.findLast(r => r.ok && r.tool === 'guide.plan')?.data
+          const draft = results.findLast(r => r.ok && ['guide.plan','guide.revise','session.undo'].includes(r.tool))?.data
+          if (!plan || !requestedGuide(draft,route.goals) || route.goals.model && plan.mode !== 'model') {
+            if (retries >= maxRetries || step+1 >= maxSteps) {
+              return incomplete(incompleteSteps(route.input,'',results,stepState,restoreLayer,false,route.goals))
+            }
+            proposal = {invalid:'pending_guide',reason:'本轮尚未生成符合要求的导览。请先完成检索与编排，不可读取或操作旧导览。'}
+          }
+        }
         // Never open a confirmation on an earlier tour while steps are missing.
         if (route.goals && proposal?.tool === 'delivery.prepare_share') {
           const missing = incompleteSteps(route.input, '', results, stepState, restoreLayer, false, route.goals)
