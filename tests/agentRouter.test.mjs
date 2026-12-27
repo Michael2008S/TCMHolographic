@@ -103,6 +103,11 @@ test('polite language prefixes work through both safety gates without allowing m
   const ask=text=>createAgentRouter({bus,planner:async()=>{planned++;return {done:true}}}).handle(text,{consent:true})
   const safe=[
     ['幫我用英文做個右腕後導賞','en','R'],
+    ['唔該幫我用英文做個右腕後導賞','en','R'],
+    ['可否幫我用英文做個右腕後導賞？','en','R'],
+    ['能幫我用英文做個右腕後導賞嗎？','en','R'],
+    ['幫我用英文為遊客做一個右腕後導賞','en','R'],
+    ['请帮我用英语向外国游客讲解右腕后两线','en','R'],
     ['请帮我用英文做个右腕后导览','en','R'],
     ['可以幫我用繁體中文製作一段左腕後導賞嗎？','zh-Hant','L'],
     ['我想用英语制作30秒的右腕后两线导览','en','R'],
@@ -123,11 +128,18 @@ test('polite language prefixes work through both safety gates without allowing m
     ['。My wrist hurts.','safety'],['，電話是 9123 4567','private'],
     ['，睡不著怎麼用','safety'],['，怎麼推拿','safety'],['，我能用什麼','safety']
   ]){
-    const text=safe[0][0]+suffix
-    const out=await ask(text)
-    assert.deepEqual([out.reason,out.modelCalls,out.code],[reason,0,'SAFETY_BLOCKED'],text)
-    const direct=await bus.executeTool('guide.plan',{prompt:text,topic:'wrist',side:'R'})
-    assert.equal(direct.error?.code,'SAFETY_BLOCKED',text)
+    for(const [prefix] of safe){
+      const text=prefix+suffix
+      const out=await ask(text)
+      assert.deepEqual([out.reason,out.modelCalls,out.code],[reason,0,'SAFETY_BLOCKED'],text)
+      const direct=await bus.executeTool('guide.plan',{prompt:text,topic:'wrist',side:'R'})
+      assert.equal(direct.error?.code,'SAFETY_BLOCKED',text)
+    }
+  }
+  for(const text of ['請幫我用日文做個右腕後導賞','请帮我用法文向游客讲解右腕后两线']){
+    const result=await ask(text)
+    assert.equal(result.code,'CLARIFICATION_NEEDED',text)
+    assert.equal(result.reason,'guide_constraint')
   }
   assert.equal(executed.length,before)
   assert.equal(planned,0)

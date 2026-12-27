@@ -83,7 +83,8 @@ const audienceSelf=/((?:让|请|由)(?:观众|[游遊]客|访客|听众|大家|�
 // In “帮我用英文做…” the object of 用 is a medium, not a medicine.
 // Keep a first-person marker on the rest so that a symptom or another
 // personal 用 anywhere in the request still goes through parseQuery.
-const guideMedium=/^(?:请问|请|麻烦|可以|能不能|能否|你){0,3}(帮我|给我|我想)?使?用(?:英文|英语|中文|(?:繁体|简体)(?:中文)?|广东话|[粤粵]语|日语|法语|(?:大语言|大|ai)?模型)(帮我|给我)?(?=(?:做|[制製]作|生成|编排|规划|讲解|介绍|解释).{0,36}(?:导[览赏賞]|腕后|肺经|呼吸|膈肌|古籍|手大指|足大指))/
+const guideMedium=/^(?:请问|请|麻烦|可以|可否|能不能|能否|能|唔该|你){0,3}(帮我|给我|我想)?使?用(?:英文|英语|中文|(?:繁体|简体)(?:中文)?|广东话|[粤粵]语|(?:日|韩|韓|法|德|西班牙|葡萄牙|意大利|俄|泰|阿拉伯|越南|荷兰|印地|马来)(?:语|文)|(?:大语言|大|ai)?模型)(帮我|给我)?/
+const guideAction=/^(?:[为向给](?:外国|海外)?(?:[游遊]客|访客|观众|听众|小学生|学生))?(?:做|[制製]作|生成|编排|规划|讲解|介绍|解释).{0,36}(?:导[览赏賞]|腕后|肺经|呼吸|膈肌|古籍|手大指|足大指)/
 const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:(?:(?:左|右|两|左右|双)(?:侧|只)?手?)?(?:同时)?(?:对照的?)?(?:腕后(?:两线)?|肺经|呼吸|膈肌))?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
  const q=normalize(simplifiedCommand(text))
@@ -103,7 +104,7 @@ export function topicText(text){
  const prefix=noMedical&&guideMedium.exec(clean)
  if(prefix&&Boolean(prefix[1])!==Boolean(prefix[2])){
    const rest=clean.slice(prefix[0].length).replace(/(别|不要)用(?=背面|手背|正面|侧面|掌心)/g,'$1')
-   if(!/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(rest))return '我'+rest
+   if(guideAction.test(rest)&&!/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(rest))return '我'+rest
  }
  if(noMedical&&timing?.explicit&&/^(?:请)?给我(?:讲解|介绍|演示|展示|解释)(?:(?:左|右)(?:手|腕|侧)?)?(?:手太阴|肺经|腕后|呼吸|膈肌|古籍|手大指|足大指|大指|次指|经脉|经络|穴位|中焦|当前画面)/.test(timing.query))
    return timing.query.replace('给我','')
