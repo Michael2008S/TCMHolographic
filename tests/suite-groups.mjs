@@ -30,7 +30,7 @@ export const groups={
  v38:['wristExtra','handMuscles','muscleGroups','lungLobes','studyBreath','valveCycle','qiDirections','qiComparison','reviewWork','reviewDiff','edition','editionViewer'],
  v37:['shareTarget','lessonLanguage','progressLessons','dataGuide'],
  workbench:['centerBrowser','detailsBrowser','modelQualityBrowser','lungWorkbench','zoomBrowser','release-parts'],
- roadmap:['publicScene','roadmapAI','personalMap','plainReview','flight','creator'],
+ roadmap:['publicScene','roadmapAI','teacherReading','personalMap','plainReview','flight','creator'],
  core:['labelClearance','sceneMedia','sceneContext','spatial','networkLink','sharing','welcome','renderQuality','compact','finder','browser','stage','explore','immersive','classroom','review','reviewNotes','inspection','portable','planner-browser'],
  body:['pulseStudy','sideCuts','sideChange','vitals','detailAtlas','networkPairs','plate','passage','layerRoutes','theory','twins','variations','scroll','day','readings'],
  story:['daily','orientation','firstWalk','quickstart','navigation','multiple','viewState','narrated','turns','liveGuide','fork','themes','visits','visitLayers','visitBackup'],

@@ -1,3 +1,4 @@
+import {createReadingDesk} from './teacherReading.js'
 import {reviewPanel} from './pathReview.js'
 import {greeting,guard,notices,welcome,views} from './chatKnowledge.js'
 import {appendShotProof,appendReference} from './shotEvidence.js'
@@ -23,10 +24,10 @@ function button(label,fn){
  b.textContent=label;b.onclick=fn
  return b
 }
-export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
+export function initTeacher({chat,showChat,openStudy,conversation,onDirect,rememberRoute,onView,onEvidence,onGraph,onExit,onEnter,freeze,restore,toast,currentTopic}){
  chat.bind('teacher',()=>$('models').click())
  chat.subscribe((on,clear)=>{
-   if(clear){cancel();voice.stop();context=[];log.replaceChildren()}
+   if(clear){cancel();voice.stop();desk.clear(true);context=[];log.replaceChildren()}
    if(active&&cloudOnly()&&!log.children.length)intro()
  })
  const enabled=document.body.dataset.teacher==='qwen'&&local()
@@ -34,9 +35,14 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
  let active=false,following=false,context=[],abort=null,cancelGuide
  const voice=initVoice({toast,interrupt:()=>{if(active)bargeIn()}})
  const study=learning()
+ let askVersion=0
+ const desk=createReadingDesk({
+   teach:item=>ask(item.title,false,item),toast,interrupt,openStudy,
+   show(view){following=true;try{showChat(view)}finally{following=false;if(active)prompts()}}
+ })
  const player=lecturePlayer({voice,learning:study,generate:enabled?generate:null,freeze,
    prepare(){
-     quiz.clear()
+     desk.forget();quiz.clear()
      if(live)liveStatus('正在聆听 · 可随时插问')
      disarm();live?.discard();cancel()
    },
@@ -170,7 +176,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
  }
  function leave(){stopLive();interrupt()}
  document.addEventListener('keydown',e=>{
-   if(!active||$('dialog').open||$('learning').open)return
+   if(!active||desk.open||$('dialog').open||$('learning').open)return
    if(e.key==='Escape'){leave();return}
    if(e.code!=='Space'||e.target.matches('input,textarea,select,button,a'))return
    e.stopImmediatePropagation();e.preventDefault()
@@ -205,7 +211,10 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    const choices=!context.length?[...examples]:openQuestion?['公布答案','讲讲脾肾阳虚']:['再讲讲','考考我','推荐课程']
    if(quiz.suspended)choices.splice(0,1,'回到测验')
    else if(!context.length&&study.recent())choices.splice(0,1,'我的学习进度')
-   $('suggestions').replaceChildren(...choices.map(q=>button(q,()=>ask(q))))
+   const books=button('两册研读',()=>ask('两册研读'))
+   books.id='openReadingDesk'
+   if(desk.last&&!quiz.suspended)choices.splice(0,3,'看图解','回查原书',...((desk.last.id!=='jiao'&&desk.last.organs.length)||desk.last.target?['看三维']:[]))
+   $('suggestions').replaceChildren(books,...choices.map(q=>button(q,()=>ask(q))))
  }
  function message(text,kind){
    const item=document.createElement('article')
@@ -215,7 +224,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
  }
  function reset(){
    stopLive();quiz.clear();player.stop();cancel()
-   context=[];log.replaceChildren()
+   desk.clear();context=[];log.replaceChildren()
    intro()
  }
  function intro(){
@@ -227,6 +236,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    prompts()
  }
  function cancel(){
+   askVersion++
    cancelGuide?.();cancelGuide=null
    abort?.abort();abort=null
    log.querySelector('.waiting')?.remove()
@@ -236,7 +246,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    stopLive();voice.stopMic()
    if(!active)return
    quiz.clear();player.conversation();voice.stop()
-   cancel();active=false
+   cancel();desk.clear();active=false
    $('classroom').hidden=true;$('info').hidden=false
    toggle.setAttribute('aria-pressed','false')
    $('query').placeholder=chat.active?'输入穴名或问 Flash…':'输入穴名或提问…'
@@ -265,10 +275,11 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
  function render(reply,fromVoice){
    const box=message('','reply')
    const label=document.createElement('small')
-   label.textContent=reply.flash?.atlas?'图谱查表 · 未调用云端':reply.flash?'DeepSeek Flash · 待复核':reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
+   label.textContent=reply.book?(reply.mode==='generated'?'本机 Qwen3 · 原书研读 · 待复核':'原书研读 · 本机检索 · 待复核'):reply.flash?.atlas?'图谱查表 · 未调用云端':reply.flash?'DeepSeek Flash · 待复核':reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
    const body=document.createElement('p');body.textContent=reply.text
    if(reply.comparison)body.className='motionCompare'
    box.append(label,body)
+   if(reply.book)desk.render(box,reply.book,reply.panel)
    if(reply.flash){
      appendSources(box,reply.flash)
      const view=views[reply.flash.scene]
@@ -324,7 +335,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      if(study.stats().wrong)row.append(button('复习错题',()=>quiz.start(null)))
      row.append(button('学习中心',center.open))
    }
-   const readAloud=$('autoRead').getAttribute('aria-pressed')==='true'
+   const readAloud=!desk.open&&$('autoRead').getAttribute('aria-pressed')==='true'
    if(fromVoice&&live&&!document.hidden){
      if(readAloud){
        liveStatus('老师正在回答 · 可直接打断')
@@ -334,6 +345,7 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    prompts(reply.quiz)
    while(log.children.length>26)log.children[2].remove()
    log.scrollTop=log.scrollHeight
+   if(reply.book)log.scrollTop+=box.getBoundingClientRect().top-log.getBoundingClientRect().top-4
  }
  async function generate(q,previous,job){
    const local=prepareLesson(q,previous)
@@ -372,16 +384,48 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    render({mode:'notice',ids:[],text:summary,plan},fromVoice)
    return true
  }
- async function ask(q,fromVoice=false){
+ async function localBook(q,signal){
+   const res=await fetch('/teach',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({q,previous:[]}),signal:AbortSignal.any([signal,AbortSignal.timeout(26000)])})
+   if(res.ok)return res.json()
+ }
+ async function bookAnswer(q,match,fromVoice){
+   player.conversation();voice.stop();voice.stopMic()
+   context=[]
+   if(match.notice){desk.forget();render({mode:'notice',ids:[],text:match.notice},fromVoice);return}
+   if(match.index){desk.searchDesk(match.query);return}
+   if(match.panel&&match.item===desk.last){desk.act(match.item,match.panel);return}
+   if(!player.running)rememberRoute()
+   const {item,panel}=match
+   message(q,'student')
+   const request=abort=new AbortController()
+   const generate=enabled&&!item.private&&!panel?localBook:null
+   const waiting=generate?message('本机正在核对书课…','waiting'):null
+   if(waiting)waiting.append(button('取消',interrupt))
+   const reply=await desk.answer(item,generate,request.signal)
+   if(abort!==request)return
+   abort=null;waiting?.remove()
+   render({...reply,book:item,panel},fromVoice)
+ }
+ function openBookQuestion(q,before){
+   if(!desk.explicit(q))return false
+   before?.()
+   if(!active)open()
+   ask(q)
+   return true
+ }
+ async function ask(q,fromVoice=false,selected=null){
    if(!active||!q.trim())return
    cancel()
    if(!fromVoice){disarm();live?.discard()}
    restoreAnswer=null;lastMiss=0
-   if(greeting(q)||['private','urgent'].includes(guard(q))){
+   if(!selected&&(greeting(q)||['private','urgent'].includes(guard(q)))){
+     desk.forget()
      player.conversation();voice.stop()
      render({mode:'notice',ids:[],text:greeting(q)?welcome:notices[guard(q)]},fromVoice)
      return
    }
+   if(selected)return bookAnswer(q,{item:selected},fromVoice)
    const explanation=quiz.explain(q)
    if(quiz.handle(q)||planCommand(q,fromVoice))return
    if(explanation){
@@ -389,6 +433,11 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
      render(explanation,fromVoice)
      return
    }
+   const version=askVersion
+   const match=await desk.resolve(q)
+   if(askVersion!==version||!active)return
+   if(match)return bookAnswer(q,match,fromVoice)
+   desk.forget()
    const change=normalizeVoice(q).match(/^(?:请|老师|可以)?(?:讲|说|读)(慢|快)(?:一点|一些|点)(?:吗)?$/)
    if(change){
      const rate=$('voiceRate')
@@ -475,8 +524,16 @@ export function initTeacher({chat,showChat,conversation,onDirect,rememberRoute,o
    abort=null;waiting.remove();$('query').disabled=false
    render(result,fromVoice)
  }
+ function openLocalReader(){
+   desk.fromPage()?.then(item=>{
+     if(active)return
+     open()
+     if(item)ask(item.title,false,item)
+     else ask('两册研读')
+   })
+ }
  toggle.onclick=()=>active?close():open()
  $('exitClass').onclick=close
  $('clearClass').onclick=()=>{chat.clear();conversation.clear();reset()}
- return {study,voice,ask,close,interrupt:leave,stopMic:voice.stopMic,get active(){return active},get following(){return following}}
+ return {study,voice,ask,studySource:desk.studySource,openLocalReader,openBookQuestion,close,interrupt:leave,stopMic:voice.stopMic,get active(){return active},get following(){return following}}
 }

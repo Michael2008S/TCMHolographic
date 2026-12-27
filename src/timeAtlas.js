@@ -32,7 +32,7 @@ const images=[
 ]
 const roleMap={season:'四季',annual:'岁运',host:'主运',visitor:'客运'}
 const initial=at('2026-09-25','04:00')
-export function setupTimeAtlas({getSource,pause,navigate}){
+export function setupTimeAtlas({getSource,pause,navigate,studySource}){
  const host=document.createElement('div')
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
@@ -43,6 +43,15 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
  const studyView=setupStudy($,render)
+ if(studySource){
+   const read=document.createElement('button')
+   read.type='button';read.textContent='回查本课所引页'
+   read.onclick=e=>{
+     e.stopPropagation()
+     studySource($('studyHeading').textContent,$('studyRefs').textContent)
+   }
+   $('studyRefs').after(read)
+ }
  const yiView=setupYi($,render,jump)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
@@ -346,7 +355,7 @@ async function open(direct=false){
 init();stop()
 document.getElementById('openTimeAtlas').onclick=()=>open()
 document.getElementById('openStudyAtlas').onclick=()=>launch({mode:7,version:13})
-return {open,lookup(q){
+return {open,fromBook:launch,lookup(q){
  const target=studyTopic(q)
  if(!target)return false
  launch(target)
