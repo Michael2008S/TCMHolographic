@@ -2,6 +2,7 @@ import {organLink} from './timeAtlasOrgans.js'
 import {setupMotion} from './timeAtlasMotion.js'
 import {readingMap} from './timeAtlasReadings.js'
 import {setupEnvironment} from './timeAtlasEnvironment.js'
+import {setupArchive} from './timeAtlasArchive.js'
 import {stage} from './timeAtlasStage.js'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -37,6 +38,7 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
+ const journal=setupArchive($,jump,render,stop)
  const now=()=>clamp(Math.floor(Date.now()/60000)*60000)
  let a=read(now()),mode=0,layer='hour',focus='season',type='当前时刻快照',draw
  let feature='sense'
@@ -121,8 +123,9 @@ function body(s){
   txt('legend','金色 · 全年　青色 · 本步　仅为古籍部位索引')
  }
  const env=environment.update(s,mode===1)
+ const pin=journal.update(s,mode===4)
  const lit=motionView.update(s,mode===3)
- draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit,mentions,env})
+ draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit,mentions,env,pin})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -190,6 +193,7 @@ root.addEventListener('click',e=>{
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(b.closest('#archive')){journal.act(b);return}
  if(d.locate!=null){draw?.locate(+d.locate);return}
  if(d.scene){
    if(!getSource())return
@@ -206,7 +210,7 @@ root.addEventListener('click',e=>{
  if(d.step!=null){jump(inStep(a,d.type,+d.step));return}
  if(d.year){jump(shiftYear(a,+d.year));return}
  if(d.mode!=null){
-  mode=+d.mode
+  $('right').scrollTop=0;mode=+d.mode
   if(mode)$('center').click()
  }
  if(mode===3)motionView.act(b)
@@ -234,7 +238,9 @@ $('dismiss').onclick=()=>$('notes').close()
 root.addEventListener('keydown',e=>e.stopPropagation())
 shell.addEventListener('close',()=>{
  stop()
- environment.clear();motionView.close();draw?.stop()
+ journal.close();environment.clear();motionView.close();draw?.stop()
+ $('tags').replaceChildren();$('leaders').replaceChildren()
+ if(mode===4)txt('legend','身体档案已锁定')
 })
 async function open(){
  if(shell.open)return

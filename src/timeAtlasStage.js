@@ -182,6 +182,10 @@ export async function stage($,source,onSelect){
   if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
   const {mode,mentions}=state
+  if(mode===4){
+   if(state.pin?.point)label(0,state.pin.point,0,.42,state.pin.source,state.pin.label+'记录',jade)
+   return
+  }
   if(mode===1){
     const {env}=state
     if(env===2){
@@ -302,7 +306,7 @@ export async function stage($,source,onSelect){
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
-     p.visible=state.mode!==2&&state.mode!==1
+     p.visible=state.mode===0||state.mode===3
      const active=state.lit?state.lit.includes(ids.indexOf(id)):id===ids[o]
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2

@@ -133,3 +133,22 @@ for(const valid of [true,false]){
  assert.equal(res.status,valid?200:403)
  if(valid)assert.equal(JSON.parse(res.data).temp,14)
 }
+import {unlock,replaceStored,review,record} from '../src/timeAtlasVault.js'
+const phrase='sample password for tests'
+const vault=await unlock(phrase,null)
+const observation={id:crypto.randomUUID(),ms:autumn.ms,area:4,source:1,feel:2,note:'测试密文载荷',sleep:6.5}
+const body={name:'测试称呼',rows:[observation]}
+const encrypted=await vault.seal(body)
+assert(!encrypted.raw.includes('测试'))
+assert.notEqual(encrypted.raw,(await vault.seal(body)).raw)
+assert.deepEqual((await unlock(phrase,encrypted.raw)).data,body)
+await assert.rejects(unlock('other sample pass',encrypted.raw))
+assert.throws(()=>record({...observation,source:4}))
+assert.throws(()=>record({...observation,area:-1}))
+assert.throws(()=>record({...observation,sleep:28}))
+assert.throws(()=>record({...observation,note:'a'.repeat(281)}))
+assert.throws(()=>replaceStored({getItem:()=>'other'},encrypted.raw,null),/changed/)
+const history=review([observation,{...observation,ms:autumn.ms-6*day,sleep:7.5},{...observation,ms:autumn.ms-7*day}],autumn.ms,7)
+assert.equal(history.selected.length,2)
+assert.equal(history.byDate.size,2)
+assert.equal(history.sleep,'7.0')

@@ -1,7 +1,7 @@
 <dialog id="screen" aria-label="天人时序"><div class="container">
 <header>
   <h1><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18" transform="rotate(-40 20 20)"/><path d="M5 30 Q15 4 35 10 M5 30 Q24 36 35 10"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>观络 <span>天人时序</span></h1>
-  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button></nav>
+  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button></nav>
   <div class="links"><button id="now">回到此刻</button><button id="help">读图依据</button><button id="leave" autofocus>返回观络</button></div>
 </header>
 <main>
@@ -81,6 +81,47 @@
       <h3>另选人体情境</h3>
       <div class="options"><button data-env="0">受热</button><button data-env="1">受冷</button><button data-env="2">灯光</button></div>
     </div>
+    <div id="archive" class="panel" hidden>
+     <div class="groupTitle"><h2>我的观察</h2><button id="vaultLock" hidden>锁定</button></div>
+     <div id="vaultEntry">
+      <p id="vaultHint"></p>
+      <label>档案口令<input id="pass" type="password" autocomplete="off" minlength="8" maxlength="256" placeholder="至少 8 个字符"></label>
+      <label id="againLabel">再次输入<input id="again" type="password" autocomplete="off" maxlength="256"></label>
+      <button id="enterVault" class="action"></button>
+      <details id="restoreBox"><summary>从加密备份恢复</summary>
+       <label>选择观络档案备份<input type="file" id="backup" accept=".json,application/json"></label>
+       <button id="restore">用上方口令恢复到本机</button>
+      </details>
+      <p>仅保存到本机当前浏览器。口令无法找回。清理站点数据、更换打开路径或端口可能无法读取，请定期导出加密备份。与「身体年轮」独立。</p>
+     </div>
+     <p id="vaultMsg" role="status"></p>
+     <div id="vaultBody" hidden>
+      <div id="profileHead"></div>
+      <div class="options"><button data-journal="new">记一笔</button><button data-journal="history">长期观察</button><button data-journal="account">管理</button></div>
+      <div id="entryEditor">
+       <small id="entryTime"></small>
+       <div class="cols"><label>来源<select id="source"></select></label><label>所记区域<select id="area"></select></label></div>
+       <div class="cols"><label>自觉冷暖<select id="feel"></select></label><label>睡眠时长（小时）<input id="sleep" type="number" min="0" max="24" step=".1" placeholder="选填"></label></div>
+       <label>所见所感或原始读数<textarea id="note" rows="3" maxlength="280" placeholder="可记下活动、感受，或抄录数值和单位"></textarea></label>
+       <button class="action" id="saveRow">保存本次观察</button><button id="cancelEdit" hidden>取消修改</button>
+       <p>使用上方时序时间，可改为此刻或补记过去。只记录事实，不自动关联气候和病因。</p>
+       <button id="recordNow">改为当前时刻</button>
+      </div>
+      <div id="history" hidden>
+       <div class="options"><button data-days="7">7 天</button><button data-days="30">30 天</button><button data-days="90">90 天</button><button data-days="365">一年</button></div>
+       <small id="spanText"></small><div id="dots"></div>
+       <p id="stats"></p><button id="latest">到最近一笔</button>
+       <div id="entries"></div>
+       <div class="options"><button id="prev">上一页</button><button id="next">下一页</button></div>
+      </div>
+      <div id="account" hidden>
+       <label>档案称呼（可选）<input type="text" id="nickname" maxlength="24" autocomplete="off"></label>
+       <button id="rename">保存称呼</button><button id="exportVault">导出加密备份</button>
+       <p>备份包含全部档案，恢复时需要原口令。关闭天人时序或闲置 10 分钟会锁定。</p>
+       <button id="erase">删除本机档案</button>
+      </div>
+     </div>
+    </div>
     <div id="summary" aria-live="polite"></div>
   </section>
   <section id="versus" hidden><div class="vshead"><span id="vsname"></span><button id="swap">切换对照</button><button id="closevs">结束</button></div><div id="diff"></div></section>
@@ -103,6 +144,8 @@
   <h3>古籍索引如何对应人体</h3>
   <p>篇六十九按五运太过、不及取十段。篇七十一按司天分六组，每组六步。卡片保留繁体检索词，篇名链接尝试定位到对应大段，浏览器不支持定位时可按词查找。引号内为秋分对读所用的短摘句，其余是提要。每段最多标一个有文字依据的部位，示意范围与侧别，不能预测个人健康。水平位置允许为标注让位。</p>
   <p><a href="https://www.hanyuguoxue.com/book/huangdi-neijing/suwen-69" target="_blank" rel="noreferrer">《气交变大论》对照本</a> ｜ <a href="https://www.hanyuguoxue.com/book/huangdi-neijing/suwen-71" target="_blank" rel="noreferrer">《六元正纪大论》对照本</a></p>
+  <h3>个人档案</h3>
+  <p>一个浏览器存储区一份档案。记录时刻依 UTC+8。所有输入均手工填写，来源也是用户自选。区域只显示本人选过的位置。日历中的亮点表示当天有记录，空点表示未知。睡眠均值按填写次数统计。记录保留到手动删除或清除浏览器存储。锁定后未保存的输入会清空。局部存储有容量限制，请保管好口令并定期备份。</p>
   <h3>地点和时间</h3>
   <p>点「定位一次」才请求浏览器定位，系统定位服务可能联网。桌面版或权限受限时可改选城市或填写十进制度，南纬、西经取负值。点「查询天气」才向对应服务查询当下数据，网络服务会收到 IP。使用本站不传坐标。格点只提交约到 0.1° 的经纬度。关闭天人时序即清除本次地点和天气。</p>
   <p>温度、相对湿度、风速依次显示。香港天文台取本站同一时次温湿度，格点为模型估算。所有时间均按 UTC+8 显示，换城市不会改变历法和时辰。天气与传统六气并排阅读，不能互相换算。人体情境为独立选择的科普图示。<a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">格点数据说明</a> ｜ <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">使用条件</a></p>
