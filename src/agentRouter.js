@@ -434,6 +434,11 @@ function pairIds(input) {
   return pair ? [...links, pair].map(e => e.id) : []
 }
 
+function requestedGuide(draft, goals) {
+  return draft?.shareable && draft.shots?.length &&
+    Object.entries(goals.expected).every(([key,value]) => draft.task?.[key] === value)
+}
+
 function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnly, goals) {
   const request = simplifiedCommand(input)
   const claim = simplifiedCommand(String(reply || ''))
@@ -462,8 +467,7 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
   if ((goals?.graph || /图谱|知识关系|graph/i.test(searches)) &&
       !lookups.some(r => r.tool === 'knowledge.query_graph' && r.data?.edges?.length)) missing.push('查询图谱关系')
   if (goals) {
-    if (!plan?.shareable || !draft?.shareable || !draft.shots?.length ||
-        Object.entries(goals.expected).some(([k,v]) => draft.task?.[k] !== v)) missing.push('生成符合要求的导览')
+    if (!plan?.shareable || !requestedGuide(draft, goals)) missing.push('生成符合要求的导览')
     if (goals.shot) {
       const last = successes.slice(changed+1).findLast(r=>r.tool==='playback.control')?.data
       if (!last?.active || last.shotIndex !== goals.shot-1 || state.guide?.shotIndex != null &&
@@ -488,7 +492,7 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
   if (/已.{0,8}(审核通过|复核通过|通过审批|通过审核|精确定位)|professionally verified/i.test(claim)) missing.push('无法证实的审核或定位声明')
   // A rejected draft is never executed. Once a corrected reply passes, still
   // check the preceding operation so a failed tool cannot be hidden by a retry.
-  const lastOperation = results.findLast(r => !['safety','unverified_classic'].includes(r.invalid))
+  const lastOperation = results.findLast(r => !['safety','unverified_classic','duplicate_guide'].includes(r.invalid))
   if (lastOperation?.ok === false || (!successes.length && /演示任务|执行|切换|调整|隐藏|放大|播放|采集|检索|查询|生成|制作|导出|完成|已操作|execute|hide|zoom|play|export|completed/i.test(operations))) {
     if (!missing.length) missing.push('执行请求的操作')
   }
@@ -735,6 +739,15 @@ export function createAgentRouter({
         // Requesting a confirmation is a tool step. Only the user can approve it.
         if (classicsOnly && proposal?.tool && !['knowledge.search_classics','world.get_state'].includes(proposal.tool)) {
           proposal = {invalid:'read_only', reason:'用户只要求查原文，仅可调用 knowledge.search_classics，不可控制场景、生成或分享。'}
+        }
+        // One successful plan can already contain several paid model calls.
+        // Scope the guard to this turn so a deliberate new request still runs.
+        if (route.goals && proposal?.tool === 'guide.plan') {
+          const prior = results.findLast(r => r.ok && r.tool === 'guide.plan')?.data
+          if (requestedGuide(prior, route.goals) &&
+              (!route.goals.model || prior.mode === 'model' || prior.requestedMode === 'model')) {
+            proposal = {invalid:'duplicate_guide',reason:'本轮已生成导览。不要再次调用 guide.plan，请按 state.guide 继续剩余操作，完成后再总结。'}
+          }
         }
         // Never open a confirmation on an earlier tour while steps are missing.
         if (route.goals && proposal?.tool === 'delivery.prepare_share') {

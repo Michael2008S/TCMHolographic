@@ -787,6 +787,37 @@ test('a compound guide verifies the requested shot, search order, actual mode an
   }
 })
 
+test('同一任务已有合格导览时拒绝重复付费编排，仍要核对出处，新一轮可重新生成',async()=>{
+  const task={topic:'wrist',lang:'en',side:'R',seconds:30}
+  const prompt='用模型编排30秒英文右腕后两线导览'
+  const request=prompt+'，最后展示第一镜出处。'
+  const plan={tool:'guide.plan',arguments:{...task,mode:'model',prompt}}
+  const done={done:true,reply:'已完成，待专业复核。'}
+  const cue={tool:'evidence.get_active_cue',arguments:{}}
+  let builds=0
+  const bus=createAgentBus({tools:{
+    'guide.plan'(){builds++;return {data:{task,mode:'model',shareable:true,shots:[{uid:'shot-'+builds}]}}},
+    'evidence.get_active_cue'(){return {data:{active:true,shotIndex:0,shotUid:'shot-'+builds,evidence:{items:[{}]}}}}
+  }})
+  let steps
+  const router=createAgentRouter({bus,planner:async({step})=>steps[step]})
+  const run=(text,sequence)=>{
+    steps=sequence
+    return router.handle(text,{consent:true})
+  }
+  const ok=await run(request,[plan,plan,cue,done])
+  assert.equal(ok.ok,true)
+  assert.equal(builds,1)
+  assert.equal(ok.results[1].invalid,'duplicate_guide')
+  assert.deepEqual(ok.results.filter(r=>r.ok).map(r=>r.tool),['guide.plan','evidence.get_active_cue'])
+  assert.equal((await run(prompt,[plan,plan,done])).ok,true)
+  assert.equal(builds,2)
+  assert.equal((await run(request,[plan,plan,plan,done])).code,'INCOMPLETE_TASK')
+  assert.equal(builds,3)
+  assert.equal((await run(request,[plan,plan,plan,plan])).code,'MAX_RETRIES_EXCEEDED')
+  assert.equal(builds,4)
+})
+
 test('a compound request can only reach QR confirmation after the requested tour is ready',async()=>{
   const {bus,executed}=makeTestBus({guideActive:true})
   const input='请用模型编排右腕后两线导览，然后发起二维码分享。'
