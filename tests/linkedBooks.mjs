@@ -104,6 +104,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('earth',2);await act('spoke',10);await fits()
  await act('tab',2);await act('context',1);await has('studyGraphic',/20 °C.*20 °C/s)
  await act('tab',3);await act('timing',1);await has('studyHeading',/转化/);await fits()
+ await open(33);await act('cell',0);await fits();await act('tab',1);assert.equal(await button('cell',0).count(),0)
+ await act('cell',19);await act('lens',1);await has('studyHeading',/肾 → 肺/);await fits()
+ await act('lens',2);await has('studyGraphic',/合述/);await act('swapPair',0);await has('studyHeading',/肾 → 其余四脏/)
+ await act('tab',2);await act('trial',2);await act('sample',3);await has('studyHeading',/反生/);await fits()
+ await act('tab',3);await act('stemPair',4);await act('col',2);await has('studyHeading',/壬申、癸酉.*剑锋金/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

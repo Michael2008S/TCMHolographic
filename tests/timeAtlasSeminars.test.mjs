@@ -249,3 +249,31 @@ test('V5.32　十二位五种尺度保留同一径线，人生只标五处，分
   assert.deepEqual(v.links[0].selection,{tab:2,kind,side})
  }
 })
+
+test('V5.33　二十五格与二十个有序脏对分表，五条合述不扩写，表11覆盖六十组',async()=>{
+ const {factFor,sound}=await import('../src/timeAtlasBookConditions.js')
+ const groups=[new Set(),new Set(),new Set()],codes=new Set(),materials=new Set()
+ for(let organ=0;organ<5;organ++)for(let inner=0;inner<5;inner++){
+  const home=check(33,{organ,inner})
+  assert.equal((home.plot.match(/data-study="cell"/g)||[]).length,25)
+  if(organ===inner){assert.equal(factFor(ctx,organ,inner,0),undefined);continue}
+  for(let lens=0;lens<3;lens++){
+   const v=check(33,{tab:1,organ,inner,lens})
+   assert.equal((v.plot.match(/data-study="cell"/g)||[]).length,20)
+   const {item,index,r}=factFor(ctx,organ,inner,lens)
+   if(lens===2){assert.equal(r.kind,'合述');assert.equal(r.to.split('、').length,4)}
+   assert.equal(r.from,'肝心脾肺肾'[lens===1?inner:organ])
+   assert.equal(v.teachers[0].index,index)
+   groups[lens].add(item.id+'/'+index)
+  }
+ }
+ assert.deepEqual(groups.map(g=>g.size),[20,20,5])
+ for(let stemPair=0;stemPair<6;stemPair++)for(let col=0;col<5;col++){
+   const a=sound(stemPair,col)
+   materials.add(a.name);a.codes.forEach(x=>codes.add(x))
+   assert(check(33,{tab:3,stemPair,col}).title.includes(a.name))
+ }
+ assert.equal(codes.size,60);assert.equal(materials.size,30)
+ for(let i=0;i<60;i++)assert(codes.has('甲乙丙丁戊己庚辛壬癸'[i%10]+ctx.yi.branches[i%12]))
+ for(const [trial,n] of [4,4,4,3,3].entries())for(let sample=0;sample<n;sample++)check(33,{tab:2,trial,sample})
+})

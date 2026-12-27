@@ -6,5 +6,6 @@ import {pathways} from './timeAtlasBookWater.js'
 import {regions} from './timeAtlasBookRegions.js'
 import {positionsLesson} from './timeAtlasBookLines.js'
 import {scales} from './timeAtlasBookScales.js'
+import {mutualConditions} from './timeAtlasBookConditions.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions]
