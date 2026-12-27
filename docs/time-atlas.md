@@ -2,7 +2,7 @@
 
 天人时序是观络的教学模块，V5.0 到 V5.6 提供时序藏象、气机推演、经典、环境、档案与导览。V5.7 到 V5.12 增加[医易同观六课](yi-atlas.md)，复用同一套三维人体、时辰与经线。
 
-从[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)的「天人时序 → 医易同观」进入，或从「气机推演」直接打开「心肾怎样相交？」。桌面安装包和便携版见[预览版下载说明](desktop.md)。
+从[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)的「天人时序 → 医易同观」进入，或从「气机推演」直接打开「心肾怎样相交？」。当前公开版为 [v5.12.0-preview.1](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.12.0-preview.1)，构建号为 `48907014e8`。桌面安装包和便携版见[预览版下载说明](desktop.md)。
 
 如需回看参赛版，可下载 [v5.6.0-preview.2](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.6.0-preview.2)（构建 `3e96e1e769`）。医易同观六课从 v5.12.0-preview.1 开始提供。
 
