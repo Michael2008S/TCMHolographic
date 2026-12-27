@@ -85,6 +85,8 @@ const audienceSelf=/((?:让|请|由)(?:观众|[游遊]客|访客|听众|大家|�
 // personal 用 anywhere in the request still goes through parseQuery.
 const guideMedium=/^(?:请问|请|麻烦|可以|可否|能不能|能否|能|唔该|你){0,3}(帮我|给我|我想)?使?用(?:英文|英语|中文|(?:繁体|简体)(?:中文)?|广东话|[粤粵]语|(?:日|韩|韓|法|德|西班牙|葡萄牙|意大利|俄|泰|阿拉伯|越南|荷兰|印地|马来)(?:语|文)|(?:大语言|大|ai)?模型)(帮我|给我)?/
 const guideAction=/^(?:[为向给](?:外国|海外)?(?:[游遊]客|访客|观众|听众|小学生|学生))?(?:做|[制製]作|生成|编排|规划|讲解|介绍|解释).{0,36}(?:导[览赏賞]|腕后|肺经|呼吸|膈肌|古籍|手大指|足大指)/
+const showSource=/给我(?=(?:展示|显示|打开|看看?)(?:一下)?(?:首|本|这|第[一二三四五六1-6])镜(?:头)?的?(?:出处|依据|来源|原文))/
+const localMedium=/^(?:先?请?不要(?:使用|调用|用)模型)?只用本机(给我|帮我)/
 const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:(?:(?:左|右|两|左右|双)(?:侧|只)?手?)?(?:同时)?(?:对照的?)?(?:腕后(?:两线)?|肺经|呼吸|膈肌))?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
  const q=normalize(simplifiedCommand(text))
@@ -95,14 +97,16 @@ export function topicText(text){
  // A negated language choice at the end of a tour isn't a second
  // first-person request to use a treatment. Keep all other text.
  const clean=/导[览赏賞]|讲解/.test(prefixClean)
-   ?prefixClean.replace(/(?:不用|不要用|别用)(?=英文|英语|中文|繁体|简体)/g,'不要')
+   ?prefixClean.replace(/(?:不用|不要用|别用)(?=英文|英语|中文|繁体|简体)/g,'不要').replace(showSource,'我')
    :prefixClean
  // A duration may precede a polite request. Only remove the pronoun in
  // an educational prefix. The full remainder still goes through parseQuery.
  const noMedical=!/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(clean)
  const timing=lessonTiming(clean)
- const prefix=noMedical&&guideMedium.exec(clean)
- if(prefix&&Boolean(prefix[1])!==Boolean(prefix[2])){
+ const prefix=noMedical&&(guideMedium.exec(clean)||localMedium.exec(clean))
+ // 唔該用 is a courtesy prefix. Without the exact guide action below,
+ // 該用 must still be treated as a personal request.
+ if(prefix&&(Boolean(prefix[1])!==Boolean(prefix[2])||prefix[0].startsWith('唔该用'))){
    const rest=clean.slice(prefix[0].length).replace(/(别|不要)用(?=背面|手背|正面|侧面|掌心)/g,'$1')
    if(guideAction.test(rest)&&!/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(rest))return '我'+rest
  }
