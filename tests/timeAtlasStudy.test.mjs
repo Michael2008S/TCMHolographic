@@ -1,3 +1,4 @@
+import {yinYang,changes} from '../src/timeAtlasStudyYinYang.js'
 import {elements,inside,axes} from '../src/timeAtlasStudyElements.js'
 import {edges} from '../src/graphData.js'
 import {rivers,shuRows} from '../src/timeAtlasStudyRivers.js'
@@ -244,4 +245,26 @@ test('V5.20 逐脏读互藏、区分生克和乘侮、逐栏读类象、十干�
  }
  assert.equal(studyTopic('五行互藏').version,20)
  assert.equal(studyTopic('五志').version,16)
+})
+
+test('V5.21 太极分线、四时轮替和六类失调，讲义均不使用个人测量',()=>{
+ for(const [depth,count] of [2,4,8,64].entries()){
+  const v=checkView(yinYang,{focus:3,depth})
+  assert.equal(v.plot.match(/transform="rotate/g).length,count)
+ }
+ for(let move=0;move<6;move++){
+  for(let season=0;season<4;season++){
+   const v=checkView(yinYang,{tab:1,move,season})
+   assert(v.plot.includes('春夏秋冬'[season]+' · ')&&v.plot.includes('春夏秋冬'[(season+2)%4]+' · '))
+   assert.equal(v.scene,undefined)
+  }
+ }
+ assert.equal(changes.length,6)
+ changes.forEach(([key,...pairs],kind)=>{
+  for(const side of [0,1]){
+   const v=checkView(yinYang,{tab:2,kind,side})
+   assert.equal(v.title,pairs[side]+' · '+pairs[side+2],key)
+   assert.equal(studyTopic(pairs[side]).selection.kind,kind)
+  }
+ })
 })
