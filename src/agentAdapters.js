@@ -648,6 +648,9 @@ export function createAgentAdapters(env) {
       }
       if (args.prompt) {
         const intent = tourIntent(args.prompt)
+        if ((intent?.whole || intent?.edit?.whole) && args.scope !== 'whole') {
+          throw agentError(ERROR_CODES.VALIDATION_FAILED,'请求要改整课，请从第一镜重排。')
+        }
         if (intent?.op === 'confirm_edit') {
           if (!ctx.approved) {
             throw agentError(ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER, intent.issue)

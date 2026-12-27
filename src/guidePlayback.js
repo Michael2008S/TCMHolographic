@@ -10,8 +10,9 @@ import {composeScript} from './guideScript.js'
 import {shotKey} from './shotOptions.js'
 import {createQuiz,generateNarration,searchClassics,queryKnowledge,evidenceIds} from './guideTools.js'
 
-const ZH_EDIT_WHOLE=/^(?:整课|整段|整份|全部|从头)/
-const ZH_EDIT_VERB=/^(?:把?(?:剩下的?|剩余的?|后面的?|后续|余下|整课|整段|整份|全部|从头)?)?(?:改为|改成|换成|压缩到|缩短到|调到|调成)/
+const ZH_EDIT_WHOLE=/^(?:整课|整堂课|整个|整段|整份|整套|全部|全篇|全课|从头)(?:的?(?:导[览赏賞]|讲解|讲稿|镜头))?/
+const ZH_EDIT_TAIL=/^(?:剩下|剩余|后面|后续|余下|余段)的?(?:导[览赏賞]|讲解|讲稿|镜头)?/
+const ZH_EDIT_VERB=/^(?:改为|改成|换成|压缩到|缩短到|调到|调成)/
 const ZH_REORDER=/^(?:并|并且|然后|再)?((?:先看|先讲|先显示|先演示).+|从.{1,8}开始看?)$/
 const ZH_KEEP_SOURCE=/^(?:并|并且|同时)?(?:保留|保持|别删|不要删)(?:全部)?(?:出处|原文|引文|依据|来源)$/
 const EN_REORDER=/^(?:and\s+|then\s+)?((?:start\s+with|begin\s+with|first\s+(?:show|look\s+at)|show\s+.+\s+first)\b.+)$/i
@@ -48,18 +49,22 @@ function confirmEdit(edit,unsupported,preserved){
  }
 }
 function parseZhEdit(text){
- const compact=text.replace(/\s+/g,'').replace(/^请(?:帮我)?/,'').replace(/^将/,'把')
+ // Read scope once, after the courtesy prefix, and keep it out of the
+ // remaining grammar. A second (possibly conflicting) scope must not win.
+ const request=text.replace(/\s+/g,'').replace(/^(?:请)?(?:帮我)?(?:把|将)?/,'')
+ const whole=ZH_EDIT_WHOLE.test(request)
+ const compact=request.replace(whole?ZH_EDIT_WHOLE:ZH_EDIT_TAIL,'')
  if(!ZH_EDIT_VERB.test(compact)||!/秒|分钟|英文|英语|中文|繁体|简体/.test(compact))return null
  const timing=guideTiming(compact)
  if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:'请指定 4 至 120 秒的可用时长。'}
- if(!/^(?:把?(?:剩下的?|剩余的?|后面的?|后续|余下|整课|整段|整份|全部|从头)?(?:改为|改成|换成|压缩到|缩短到|调到|调成|英文|英语|中文|繁体中文|繁体|简体中文|简体))+$/.test(timing.query)){
+ if(!/^(?:改为|改成|换成|压缩到|缩短到|调到|调成|英文|英语|中文|繁体|简体)+$/.test(timing.query)){
    return {issue:'请分别调整语言、时长和腕侧。'}
  }
  return {
    op:'edit',
    lang:/英/.test(compact)?'en':/繁体/.test(compact)?'zh-Hant':/中文|简体/.test(compact)?'zh-CN':undefined,
    seconds:timing.explicit?timing.total:undefined,
-   whole:ZH_EDIT_WHOLE.test(compact)
+   whole
  }
 }
 function parseEnEdit(text){
@@ -232,6 +237,7 @@ function verifyDeliverable(next,code='v1_incompatible'){
  }
 }
 export async function reviseGuide(draft,edit,from=0){
+ if(edit.whole)from=0
  const started=performance.now()
  const baseSeconds=edit.seconds!=null?edit.seconds:draft.task.seconds
  const task={

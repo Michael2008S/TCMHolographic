@@ -173,6 +173,10 @@ async function primary(i){
    await shot(p,'source')
    await p.click('.agentDrawerClose')
    await command(p,'换到左手','腕侧 L')
+   await command(p,'把整課改成英文30秒','en · 30s')
+   assert.match(await p.innerText('#agentLiveCaption'),/第 1\/4/)
+   await command(p,'撤销','已撤销')
+   assert.match(await p.innerText('#agentLiveCaption'),/第 2\/4/)
    await command(p,'整课改成英文30秒','en · 30s')
    stage='share'
    await shot(p,'english')

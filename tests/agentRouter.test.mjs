@@ -401,9 +401,13 @@ test('remaining guide edits start at the active shot, explicit whole edits omit 
     assert.equal(args.scope,'tail')
     assert.equal(args.fromShotIndex,2)
   }
-  const whole=classifySystem1('整课改成英文',state).calls[0].args
-  assert.equal(whole.scope,'whole')
-  assert.equal(whole.fromShotIndex,undefined)
+  for (const text of ['整课改成英文','把整課改成英文30秒。','請將整份導賞改成英文30秒','把全部改成英文']){
+    const whole=classifySystem1(text,state).calls[0].args
+    assert.equal(whole.scope,'whole',text)
+    assert.equal(whole.fromShotIndex,undefined,text)
+  }
+  assert.equal(classifySystem1('把剩下的改成英文30秒',state).calls[0].args.fromShotIndex,2)
+  assert.equal(classifySystem1('把整课改成剩下的英文30秒',state).routed,'clarify')
 })
 
 test('follow-ups receive only public excerpts from the same provider',async()=>{

@@ -23,6 +23,32 @@ test('真实插问、复合改稿和时长边界',()=>{
  }
  assert.equal(tourIntent('继续'),undefined)
 })
+test('把、将、请及导赏量词不改变整课与余段范围，分享后仍能回看同一条引文',async()=>{
+ const full=['把整課改成英文30秒。','請將整課改為英文30秒','请把整份导览换成英文30秒',
+   '請幫我把整段改為英文30秒','把全部镜头改成英语30秒','請把整個導賞改成英文30秒',
+   '從頭改成英文30秒','整课改成英文30秒']
+ const tail=['把剩下的改成英文30秒','請將餘下的改成英文30秒','請把後面的改成英文30秒','余段改成英文30秒']
+ for(const text of [...full,...tail]){
+   assert.deepEqual(tourIntent(text),{op:'edit',whole:full.includes(text),lang:'en',seconds:30},text)
+ }
+ for(const text of ['把整课改成剩下的英文30秒','把整课改成30秒又改成60秒','請把整課改成英文30秒並開藥']){
+   assert.ok(tourIntent(text)?.issue,text)
+ }
+ const original=await runGuide(parseTask('製作60秒繁體中文右腕後兩線導覽'))
+ const draft=await reviseGuide(original,{side:'L'})
+ const before=prepareDelivery(draft).code
+ for(const [text,start] of [[full[0],0],[tail[0],1]]){
+   const revised=await reviseGuide(draft,tourIntent(text),1)
+   const {received,options}=prepareDelivery(revised)
+   assert.deepEqual(received.rows.map(r=>r.key),draft.rows.slice(start).map(r=>r.key))
+   assert.deepEqual([received.task.lang,received.task.side,received.task.seconds],['en','L',30])
+   assert.equal(received.rows.reduce((n,r)=>n+r.seconds,0),30)
+   assert.equal(received.quiz.target,received.rows.at(-1).uid)
+   assert.equal(cueSource(received,received.rows.length-1,.6).id,'w1')
+   assert.deepEqual(options.map(o=>o.receiver),['popup','fast'])
+ }
+ assert.equal(prepareDelivery(draft).code,before)
+})
 test('当前句取证，换侧重编，整课和剩余分开，原稿不变',async()=>{
  const d=await runGuide(parseTask('用一分钟讲解右腕后两线'))
  assert.equal(cueSource(d,3,.23).id,'w0')
