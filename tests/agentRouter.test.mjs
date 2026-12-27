@@ -825,6 +825,45 @@ test('先查图谱和古籍才能付费编排，拒绝空查、无关关系与�
   assert.deepEqual(after.called,[search.tool,plan.tool,graph.tool,cue.tool])
 })
 
+test('点名 Flash 不等于授权，不可静默走本机编排或更换已选择的服务',async()=>{
+  const {bus,executed}=makeTestBus()
+  const task={topic:'wrist',side:'R',seconds:30}
+  const proxy={...bus,executeTool:async(tool,args)=>{
+    assert.equal(tool,'guide.plan')
+    assert.equal(args.mode,'model')
+    return {ok:true,tool,data:{task,mode:'model',shareable:true,shots:[{}]}}
+  }}
+  let calls=0,flashSelected=false
+  const planner=Object.assign(async({step,provider})=>{
+    assert.equal(provider,'deepseek')
+    calls++
+    return step ? {done:true,reply:'待专业复核'} : {tool:'guide.plan',arguments:{...task,prompt:'右腕后两线导览',mode:'model'}}
+  },{supportsFlash:provider=>provider==='deepseek'&&flashSelected})
+  const router=createAgentRouter({bus:proxy,planner})
+  for(const q of ['请帮我用DeepSeek Flash编排30秒右腕后两线导览。','請用 deepseek-flash 製作30秒右腕後導賞。','Use DeepSeek Flash to make a 30-second tour of the right wrist branches.']){
+    const before=calls
+    assert.equal((await router.handle(q)).code,'PLANNER_CONSENT_REQUIRED',q)
+    flashSelected=false
+    for(const provider of ['ollama','byok','deepseek',null]){
+      const blocked=await router.handle(q,{consent:true,provider})
+      assert.equal(blocked.reason,'flash_unavailable',q)
+      assert.deepEqual(blocked.choices,[])
+      assert.equal(blocked.modelCalls,0)
+      assert.match(blocked.message,/DeepSeek Flash/)
+    }
+    flashSelected=true
+    const privateQ=await router.handle(q+' 我胸口痛。',{consent:true,provider:'deepseek'})
+    assert.equal(privateQ.code,'SAFETY_BLOCKED')
+    assert.equal(calls,before)
+    assert.equal((await router.handle(q,{consent:true,provider:'deepseek'})).ok,true,q)
+    assert.equal(calls,before+2)
+  }
+  for(const q of ['不要用 DeepSeek Flash 制作右腕后两线导览。','不用DeepSeek Flash，先检索古籍再编排右腕后导览。','Make a right wrist tour without DeepSeek Flash.']){
+    assert.notEqual(classifySystem1(q).routed,'defer_to_planner',q)
+  }
+  assert.deepEqual(executed,[])
+})
+
 test('a compound guide verifies the requested shot, search order, actual mode and resulting task',async()=>{
   const {bus}=makeTestBus()
   const task={topic:'wrist',side:'R',seconds:30,lang:'en',audience:'visitor'}

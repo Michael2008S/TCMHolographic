@@ -145,6 +145,8 @@ export function createLivePlanner() {
   }
   // Keep authority in the caller's closure. Neither model JSON nor an MCP
   // tool argument can select or change the service for a nested request.
+  livePlanner.supportsFlash = provider => provider === 'deepseek' &&
+    availableLiveProviders().includes(provider) && document.body.dataset.sleepFlash === 'true'
   livePlanner.openSession = (preferred, signal, count) => {
     const providers = availableLiveProviders()
     const provider = preferred || (providers.length === 1 ? providers[0] : null)

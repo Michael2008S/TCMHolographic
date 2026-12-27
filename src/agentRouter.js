@@ -115,8 +115,13 @@ function numberedSource(q) {
 function guideGoals(text) {
   const q = guideNegations(text).replaceAll('製','制')
   if (!/导[览赏賞]|讲解|\b(?:tour|guide|tutorial|walkthrough)\b/i.test(q)) return null
-  const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(q)
-  const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(q)
+  // Recognize an explicit provider in the command only. It cannot change
+  // which service was chosen, or stand in for the user's consent.
+  const modeText = q.replace(/(用|让|由|请)\s*deepseek[\s-]*flash\b/gi,'$1模型')
+    .replace(/\b(use|using|with|without|no)\s+deepseek[\s-]*flash\b/gi,'$1 model')
+  const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(modeText)
+  const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(modeText)
+  const flash = model && modeText !== q
   const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare|new(?= .{0,40}\b(?:tour|guide)))\b/i.exec(q)
   const lookup = /检索|查找|查询|查阅|搜索|查一下|查原文|查古籍|\b(?:search|look up|find|query)\b/i.exec(q)
   const classicsAt = q.search(/古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i)
@@ -138,7 +143,7 @@ function guideGoals(text) {
   const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
   if (!model && !(create && (classics || graph || source || jump || share || hideBones))) return null
   const shot = jump && shotNumber(jump[1] || jump[2] || jump[3])
-  return { model, localOnly, classics, graph, beforePlan, firstLookup, source, sourceShot:numbered ?? shot ?? 1, shot, share }
+  return { model, flash, localOnly, classics, graph, beforePlan, firstLookup, source, sourceShot:numbered ?? shot ?? 1, shot, share }
 }
 
 // Offer a fresh, explicit local command. Never submit an adjusted duration
@@ -756,6 +761,13 @@ export function createAgentRouter({
         results: [],
         modelCalls: 0
       }
+    }
+
+    if (route.goals?.flash && !planner.supportsFlash?.(provider)) {
+      return {ok:false,tier:'local_fallback',code:'CLARIFICATION_NEEDED',reason:'flash_unavailable',choices:[],
+        message:guideMessage(locale,'请先配置并选择 DeepSeek Flash。未调用其他模型，当前导览已保留。',
+          'Configure and select DeepSeek Flash first. No other model was used. Your current tour is unchanged.'),
+        results:[],modelCalls:0}
     }
 
     // Bounded System 2 loop
