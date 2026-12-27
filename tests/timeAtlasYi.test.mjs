@@ -86,3 +86,19 @@ test('V5.10 六子排行独立于观络表里，十二经均能由手、足进�
  }
  assert.deepEqual(ids,new Set(hours.map(h=>h.id)))
 })
+
+test('V5.11 四方、中央分别读，三组升降都显示双方',()=>{
+ const figure=lessons[4].figure
+ for(const unit of [0,1])for(let phase=0;phase<=4;phase++){
+   const v=figure({axis:0,unit,phase})
+   assert.equal(v.lights[0][0],['liver','heart','lungs','kidneys','spleen'][phase])
+   assert.equal(v.lights.length,phase===4?2:1)
+   assert.doesNotMatch(v.diagram+v.read+v.refs,/undefined|NaN|id="sky"/)
+ }
+ for(const [a,ids] of [['heart','kidneys'],['liver','lungs'],['spleen','digestive']].entries()){
+   const v=figure({axis:a+1,flow:1})
+   assert.deepEqual(v.lights.map(l=>l[0]),ids)
+   assert.equal((v.diagram.match(/yiFlow/g)||[]).length,2)
+   assert.equal(figure({axis:a+1,flow:0}).diagram,v.diagram)
+ }
+})

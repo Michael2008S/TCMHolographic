@@ -227,6 +227,14 @@ root.addEventListener('click',e=>{
  stop()
  if(b.id==='leave'){shell.close();return}
  if(d.yi){yiView.act(b,a);return}
+ if(d.fromMotion!=null||b.id==='yiReturn'){
+   mode=d.fromMotion==null?3:6
+   if(mode===6)yiView.fromMotion(+d.fromMotion)
+   $('left').scrollTop=$('right').scrollTop=shell.scrollTop=0
+   render()
+   root.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})
+   return
+ }
  if(b.closest('#guided,#trail')){guideView.act(b);return}
  if(b.closest('#archive')){journal.act(b);return}
  if(d.locate!=null){draw?.locate(+d.locate);return}

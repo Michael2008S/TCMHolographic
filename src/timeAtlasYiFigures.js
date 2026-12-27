@@ -14,6 +14,9 @@ export const lessons=[
  {version:'V5.10', name:'六子六经', figure:family,
   intro:['04　/　由类看关系','六子排成三对，就能推出经脉表里吗？','先选一类经，再轮换两种配对规则。实线连起当前比较的两项，人体同步显示所选经线。'],
   quiz:['手太阴肺经与哪条经构成观络收录的表里对？',['手太阳小肠经','手阳明大肠经','足太阴脾经'],1,'巽与震可以按长女、长男并看。手太阴与手阳明的表里要另查经脉资料。']},
+ {version:'V5.11', name:'五脏圆运动', figure:pivot,
+  intro:['05　/　从四到五','只有四季，五脏中的脾放在哪里？','拨动四方，沿着春夏秋冬读一圈，再试试晨午夕夜。点圆心，看看土为什么还有另一种画法。'],
+  quiz:['如果从四季切到一日，图里的中央需要改成一个新时辰吗？',['是，补一个时辰','不需要'],1,'这里的中央取枢转。第二册还列举其他配时方法，要另行标明。']},
 ]
 
 const classic={ji:['《既济》','周易/既濟'],wei:['《未济》','周易/未濟'],say:['《说卦》','周易/說卦'],su:['《阴阳应象大论》','重廣補注黃帝內經素問_(四部叢刊本)/卷第二']}
@@ -184,5 +187,107 @@ function family(s){
   under:rank?'实线仅比较排行，原书用“意近”“相似”说明类比。':'实线按表里关系连接。经线均为模型示意。',
   refs:source([1,78],[1,82],[2,292],'say'),
   routes:ids
+ }
+}
+
+function pivot(s){
+ const axisControls=select('选择观察关系','axis',['四方','心肾上下','肝肺左右','脾胃中轴'],s.axis)
+ if(s.axis)return axes(s,axisControls)
+ const i=s.phase,isYear=s.unit===0,mid=i===4
+ const names=['肝','心','肺','肾','脾胃'],positions=['东','南','西','北','中'],trigs=['震','离','兑','坎','坤艮'],elements=['木','火','金','水','土'],images=['少阳','太阳','少阴','太阴','至阴'],sid=['liver','heart','lungs','kidneys','spleen'],day=['晨','午','夕','夜','中轴'],year=['春','夏','秋','冬','中轴'],cues=['初升','当空','将落','深藏','枢转'],pages=[53,90,151,195,122],t=isYear?year:day
+ const light=[gold,'#fff5cb','#ffb878','#a5d4ec',gold][i]
+ const array=[[49,180],[180,49],[311,180],[180,311],[180,180]]
+
+
+ const controls=array.map(([x,y],a)=>b('phase',a,`<b>${a===4?'中 · 土':positions[a]+' · '+t[a]}</b><span>${names[a]}</span>`,a===i,`style="left:${x/3.6}%;top:${y/3.6}%" aria-label="${names[a]}，${positions[a]}，${t[a]}"`)).join('')
+ let inner=`<defs><linearGradient id="yiSky" x2="0" y2="1"><stop stop-color="${['#1d606a','#438897','#3f496b','#082030','#1b4344'][i]}"/><stop offset=".54" stop-color="${['#d58652','#94cbbc','#d58568','#2f5260','#315b51'][i]}"/><stop offset="1" stop-color="#142e32"/></linearGradient><clipPath id="yiHorizon"><circle cx="180" cy="180" r="94"/></clipPath></defs>`
+ inner+='<g clip-path="url(#yiHorizon)"><rect x="80" y="80" width="200" height="200" fill="url(#yiSky)"/>'
+ if(i===3)inner+=Array.from({length:19},(_,k)=>`<circle cx="${104+(k*79)%158}" cy="${95+k*137%65}" r="1.1" fill="${cream}"/>`).join('')
+ if(!mid){
+   const [x,y]=[[113,172],[180,112],[247,179],[180,247]][i]
+   inner+=`<circle cx="${x}" cy="${y}" r="26" fill="${light}" opacity=".16"/><circle cx="${x}" cy="${y}" r="15" fill="${light}" opacity="${i===3?.14:1}"/>`
+ }
+ inner+='<path d="M65 192L105 182 121 185 144 165 181 184 221 157 257 187 300 163V201H65Z" fill="#193d46" opacity=".78"/><path d="M52 152L122 194 203 182 234 195 310 157V214H52Z" fill="#14373b"/><path d="M50 197H310" stroke="#95cbbf" opacity=".62"/><path d="M63 199H302V300H63Z" fill="#112f34" opacity=".91"/>'
+ for(let j=0;j<11;j++)inner+=path(`M${102+j*47%92} ${201+j*5}h${26+j*31%53}`,'#47847b',.85)
+ inner+='</g><circle cx="180" cy="180" r="94" fill="none" stroke="#b3d4bc" opacity=".45"/>'
+ for(let k=0;k<4;k++){
+   const color=mid?gray:light
+   inner+=`<g transform="rotate(${k*90} 180 180)">${path('M78 142 Q94 94 142 78 M133 74L142 78L137 87',color,2,'opacity=".8"')}</g>`
+ }
+ if(mid)inner+=path('M130 208Q119 180 130 152M119 160L130 152L131 165',gold,2.6)+path('M230 152Q241 180 230 208M229 195L230 208L241 200',blue,2.6)
+ else inner+=txt(180,242,cues[i],cream,15)
+ const diagram=`<div class="yiWheel pivot">${svg('东升、南盛、西收、北藏，中间为脾胃参照',inner,360)}${controls}</div>`
+ const controlsText=axisControls+select('点四方或中央，对照两种时间尺度','unit',['一年 · 四季','一日 · 晨昏'],s.unit)
+ const story=[
+ '震取初动。书里把太阳刚出地平线的势头与春天萌发并读，虽只显一部分，升的趋势已经可以辨认。作者取这个特点来讲肝的升发。',
+ '离取明，日到中天，作者把午与夏放在同一处。这里读“盛”。若换到心肾配合的语境，书里另取心火下交，两个问题各有前提。',
+ '兑居西。日落与日出都可能只见半轮，区别在于正向地平线下沉。作者取秋暮的收敛来读肺，肺的宣发仍然保留。',
+ '坎取水，冬与深夜放在北方，读藏。日轮在地平线下是图意。回看坎的中爻，作者还在阴盛之中取一阳，讲升发的条件。',
+ '四方已各有一脏。作者再引入土，借中央小圆表示脾升胃降的枢转。换到后天方位，脾与胃又可分看西南的坤与东北的艮。'
+ ]
+ const lights=mid?[['spleen',gold,'脾'],['digestive',blue,'食管与胃']]:[[sid[i],palette[sid[i]],names[i]]]
+ const refs=source([1,364,'图99'],[1,365],[2,pages[i]],[1,[273,270,273,270,272][i]])
+ return {
+  bodyhead:mid?'脾与胃 · 中轴取象':'选读 · '+names[i]+elements[i],
+  fighead:'四方与中央 · '+(isYear?'一年':'一日'),
+  diagram,
+  legend:mid?'中央 · 脾升胃降　｜　四方 · 轮转':'图中顺序　东 → 南 → 西 → 北 → 东',
+  controls:controlsText,
+  read:note(mid?'土在中央，取其转折':trigs[i]+' · '+images[i]+' · '+names[i]+elements[i],story[i],mid?'第二册还列长夏与辰、未、戌、丑两种配时。这里采用中央参照，保留四季原序。':`${positions[i]}方在一年取${year[i]}，在一日取${day[i]}。两种尺度借用同一特点，不把季节换算成钟点，也不代表器官活跃度。`),
+  under:'日轮与山水是取象示意，器官仅供定位。',
+  refs,
+  lights
+ }
+}
+
+// The coordinate system stays on the page even if the anatomical model is turned around.
+const axisNotes=[
+ {
+  title:'心肾上下',labels:['心火下交','肾水上济'],points:[[180,71],[180,265]],
+  paths:['M214 87 Q298 163 214 239','M146 239 Q62 163 146 87'],
+  organs:[['heart',red,'心'],['kidneys',blue,'双肾']],
+  head:'上下相交，分看位置与趋向',
+  text:'心居上，肾居下。作者用离中之阴谈心火下交，用坎中之阳谈肾水上济。沿两侧的弧线读，便能看到上与下怎样联系。',
+  detail:'在「心肾相交」里互换既济与未济，还可以比较卦序与人体位置。',
+  refs:()=>source([1,160,'图53'],[1,270,'图63'],[1,271],[2,249],[2,250])
+ },
+ {
+  title:'肝肺左右',labels:['肝升','肺降'],points:[[46,156],[314,156]],
+  paths:['M180 280 C51 278 51 48 180 46','M180 46 C309 48 309 278 180 280'],
+  organs:[['liver',mint,'肝'],['lungs',cream,'肺']],
+  head:'左升右降，读一个圆',
+  text:'南在上，东在左。图左借震、春、晨读肝升，图右借兑、秋、暮读肺降。顺着箭头看，升至上端转为降，降至下端又接升。',
+  detail:'这里的左右取自方位图。转动人体，左右图式保持原向。肺的宣发可另看气机推演里的「出」。',
+  refs:()=>source([1,273],[1,274],[2,53],[2,54],[2,151],[2,152])
+ },
+ {
+  title:'脾胃中轴',labels:['脾升清','胃降浊'],points:[[59,161],[301,161]],
+  paths:['M148 226 Q112 162 148 98','M212 98 Q248 162 212 226'],
+  organs:[['spleen',gold,'脾'],['digestive',blue,'食管与胃']],
+  head:'土居中央，看清浊升降',
+  text:'由四方移到中央。书中用中间的小圆讲枢转，脾的升清和胃的降浊在轴的两侧互相配合。外圈仍然是四方的圆转。',
+  detail:'把脾胃放在中间，取的是作用。后天八卦用坤与艮分看脾胃，取的是方位。胃部模型包含食管。',
+  refs:()=>source([1,272],[1,273],[2,122],[1,364,'图99'])
+ }
+]
+function axes(s,axisControls){
+ const {title,labels,points,paths,organs,head,text,detail,refs}=axisNotes[s.axis-1]
+ let art='<circle cx="180" cy="163" r="117" fill="none" stroke="#3c615a" stroke-dasharray="2 5"/>'
+ art+=txt(180,22,'南 · 心',gray,14)+txt(180,318,'北 · 肾',gray,14)
+ art+=txt(180,169,s.axis===3?'土':'中',gold,20)
+ paths.forEach((d,i)=>{
+   const c=organs[i][1],marker='yiTip'+i
+   art+=`<defs><marker id="${marker}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${c}"/></marker></defs>`
+   art+=path(d,c,2.5,`marker-end="url(#${marker})" opacity=".7"`)
+   art+=path(d,c,5,`class="yiFlow" pathLength="100" stroke-dasharray="2 98"`)
+   art+=txt(...points[i],labels[i],c,17)
+ })
+ return {
+   fighead:'五脏圆运动 · '+title,
+   diagram:svg(labels.join('，'),art),
+   controls:axisControls+`<div class="yiRow transport">${b('flow',0,s.flow?'暂停流转':'演示流转',!!s.flow)}${b('nextAxis',0,'下一组')}</div>`,
+   legend:'箭头只示意方向，左右以画面为准',
+   bodyhead:organs.map(o=>o[2]).join('与'),lights:organs,read:note(head,text,detail),
+   under:'圆转是方位示意，不能用来测量体内流动。',refs:refs()
  }
 }

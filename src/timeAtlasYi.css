@@ -75,3 +75,13 @@
 .yiChannels span{display:block;margin-top:2px}
 .yiChannels .lit,.yiChannels b{font-weight:500;color:var(--gold)}
 .yiChannels>div+div :is(.lit,b){color:#efadfc}
+
+#yiDiagram .yiWheel.pivot button{width:21%;height:21%;font-size:15px;gap:0}
+#yiDiagram .yiWheel.pivot button b{font-size:12px}
+#yiDiagram .yiFlow{animation:yiLoop 3.8s linear infinite}
+[data-flow-paused] .yiFlow{animation-play-state:paused!important}
+@keyframes yiLoop{to{stroke-dashoffset:-100}}
+#yiControls .transport,.yiRelated{margin-top:12px}
+#yiControls [data-yi=axis]{min-width:40%}
+#yiReturn{font-size:13px;color:var(--sea);padding:3px 0}
+#yiReturn:hover{background:transparent;text-decoration:underline}

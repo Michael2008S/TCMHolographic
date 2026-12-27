@@ -8,7 +8,8 @@ const choices=(key,labels,current)=>labels.map((label,i)=>
 // Time Atlas owns the date, the view and all playback of the clock.
 export function setupYi($,render,jump){
  const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
-   family:0,limb:0,rule:0,answers:[]}
+   family:0,limb:0,rule:0,unit:0,phase:0,axis:0,
+   flow:Number(!matchMedia('(prefers-reduced-motion: reduce)').matches),answers:[]}
  const parts=['yiLessons','yiPlot','yiPanel']
  const cache=new Map()
  function fill(id,html){
@@ -34,6 +35,7 @@ export function setupYi($,render,jump){
    $('yiQuestion').textContent=intro[1]
    $('yiLead').textContent=intro[2]
    $('yiTitle').textContent=view.fighead
+   $('yiDiagram').toggleAttribute('data-flow-paused',!s.flow)
    fill('yiDiagram',view.diagram)
    fill('yiLegend',view.legend)
    fill('yiControls',view.controls)
@@ -59,15 +61,23 @@ export function setupYi($,render,jump){
      }
      if(key==='lens')s.dir=switchDirection(s.dir,s.lens,n,s.hold)
      if(key==='scale'&&n===1&&s.scale===0)s.step=indexAt(time)
-     if(key==='step'&&s.scale===0){
+     if(key==='flow'||key==='nextAxis'){
+       if(key==='flow')s.flow=1-s.flow
+       else s.axis=s.axis%3+1
+       render()
+     }else if(key==='step'&&s.scale===0){
        jump(setHour(time,hourAt(n)),'消息卦选时')
      }else{
-       if(!['gua','layer','lens','dir','hold','section','scale','step','family','limb','rule'].includes(key))return
+       if(!['gua','layer','lens','dir','hold','section','scale','step','family','limb','rule','axis','unit','phase'].includes(key))return
        s[key]=n
        render()
      }
    }
    group?.querySelector(`button[data-yi="${key}"][data-n="${n}"]`)?.focus({preventScroll:true})
  }
- return {update,act,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
+ function fromMotion(axis){
+   if(axis===0){s.section=0;s.gua=0;s.layer=3}
+   else{s.section=4;s.axis=axis}
+ }
+ return {update,act,fromMotion,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }
