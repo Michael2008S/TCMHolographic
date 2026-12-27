@@ -80,6 +80,7 @@ import {sceneBasis,addReview,shotReviewKey} from './reviewPanel.js'
 import {setupEasy} from './easyView.js'
 import {topicBook} from './topicBook.js'
 import {renderShots} from './shotEvidence.js'
+import {setupTimeAtlas} from './timeAtlas.js'
 import {setupObservation} from './observation.js'
 import {setupPocket} from './pocket.js'
 import {narrator} from './narrator.js'
@@ -978,7 +979,7 @@ for(const event of ['pointerdown','wheel'])$('atlas').addEventListener(event,sto
 for(const id of ['spin','reset','plus','minus'])$(id).addEventListener('click',stopTracking)
 function tick(now){
   const delta=Math.min(.12,(now-prevFrame)/1000);prevFrame=now
-  if(document.hidden||readingMode.blocked||preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
+  if(document.hidden||timeAtlas.active||readingMode.blocked||preview.active||walks.active||visual.passage.active){requestAnimationFrame(tick);return}
   if(playing&&!document.hidden&&!walks.reader.tick(delta*speed)){
     let t=time+delta*speed/(card.action==='route'?visual.duration:card.action==='tropism'?layers.codes.length*3:card.action==='simulation'?15:5.2)
     if(t>=1&&tour&&route.index<11){
@@ -1504,7 +1505,7 @@ const flight=setupFlight({
   body:()=>visual?.mapData(),pause:()=>{guide.stop();setPlaying(false);tutor.interrupt();stopCycle()},
   save:output=>journal.save(output),share:()=>sharing.open(),voice:tutor.voice
 })
-const walks=journeys({creator:context=>context?creator.compose(context):creator.open(),packs:()=>packs(),flight:()=>flight.open(),dialog,go,openAnatomy:ids=>{
+const walks=journeys({openTimeAtlas:()=>timeAtlas.open(),creator:context=>context?creator.compose(context):creator.open(),packs:()=>packs(),flight:()=>flight.open(),dialog,go,openAnatomy:ids=>{
   guide.stop();focusViewer(false)
   layers.mix=false;layers.xray=null
   dissect(ids,'','L')
@@ -1715,6 +1716,15 @@ function runPlan(steps,sound=false,paused=false,credit=null,language,index=0,t=0
 }
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
+const timeAtlas=setupTimeAtlas({
+  getSource:()=>visual?.mapData(),
+  pause(){guide.stop();setPlaying(false);tutor.interrupt();stopCycle()},
+  navigate(kind,s,o){
+    if(kind==='hour')walks.clock.restore(Math.floor((s.ms/60000+480)%1440))
+    if(kind==='term')walks.almanac.term(s.i)
+    if(kind==='organ')dissect([['liver','heart','spleen','lungs','kidneys'][o]])
+  }
+})
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 function openVerses(value,received=false){

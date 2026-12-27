@@ -1,0 +1,257 @@
+import * as T from 'three'
+import {hours,organs,phases} from './timeAtlasCycles.js'
+import {routes} from './routes.js'
+const ids=['liver','heart','spleen','lungs','kidneys']
+const vector=xyz=>new T.Vector3(...xyz)
+const meridianColors=['#ffcc72','#efadfc']
+const jade='#80dfcb'
+const vshader=`
+varying vec3 norm;
+varying vec3 local;
+void main(){
+  norm=normalMatrix*normal;
+  local=position;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+}`
+const fshader=`
+varying vec3 norm; varying vec3 local;
+uniform vec3 tint; uniform float opacity;
+uniform float type;
+void main(){
+  vec3 n=normalize(norm);
+  float rim=pow(1.-abs(n.z),1.56);
+  float warm=max(dot(n,normalize(vec3(.74,.78,.68))),0.);
+  float side=max(dot(n,normalize(vec3(-.93,.63,.0))),0.);
+  float thin=smoothstep(.25,.80,abs(sin(local.y*620.)));
+  float s=.24+.50*warm+.22*side+.38*rim;
+  vec3 col=tint*s;
+  float a=opacity;
+  if(type<.5){
+   col=tint*(.51+warm*.35+side*.28+rim*.53);
+   a*=.17+.08*warm+.10*side+.67*rim+.06*thin;
+  }else if(type>1.5){
+   col=tint*(.58+.32*warm+.30*rim);
+   a*=.28+.72*rim;
+  }else{
+   col+=tint*.085+vec3(.36,.34,.29)*pow(warm,12.);
+  }
+  gl_FragColor=vec4(col,a);
+}`
+function finish(type,c,opacity){
+ return new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{tint:{value:new T.Color(c).convertLinearToSRGB()},opacity:{value:opacity},type:{value:type}},vertexShader:vshader,fragmentShader:fshader})
+}
+function set(mesh,c,opacity){
+ mesh.material.uniforms.tint.value.set(c).convertLinearToSRGB()
+ mesh.material.uniforms.opacity.value=opacity
+}
+async function unpack(source){
+ // Reuse the atlas buffers. Mesh materials and cameras belong to the time view.
+ const group=['body',...ids,'ribs','spine']
+ const parts={}
+ for(const id of group){
+  const g=id==='body'?source.geometry:await source.geometryFor(id)
+  if(!g.boundingBox)g.computeBoundingBox()
+  const type=id==='body'?0:['ribs','spine'].includes(id)?2:1
+  const mesh=new T.Mesh(g,finish(type,jade,type===0?.83:type===2?.21:.45))
+  mesh.renderOrder=type===0?3:type===2?1:2
+  mesh.name=id
+  parts[id]=mesh
+ }
+ return parts
+}
+function routeLayer(parent,source){
+ const samples=routes.slice(0,12).map((r,i)=>i?r.sides.map(({line,branch,marks})=>({lines:branch?[line,branch]:[line],points:marks.map(m=>m.position)})):source.lungSides)
+ const cache=new Map(),base=new T.Group()
+ parent.add(base)
+ const light=new T.LineBasicMaterial({color:'#8ce2cc',transparent:true,depthWrite:false,opacity:.19})
+ for(const sides of samples)for(const side of sides)for(const line of side.lines){
+   const obj=new T.Line(new T.BufferGeometry().setFromPoints(line.map(vector)),light)
+   obj.renderOrder=5;base.add(obj)
+ }
+ function make(index,slot){
+  const group=new T.Group(),color=meridianColors[slot]
+  const gold=new T.MeshBasicMaterial({color,transparent:true,opacity:1,depthWrite:false})
+  const halo=new T.MeshBasicMaterial({color,transparent:true,opacity:.20,depthWrite:false,blending:T.AdditiveBlending})
+  const dot=new T.SphereGeometry(.0064,10,8)
+  const pearl=new T.MeshBasicMaterial({color:slot?'#fde2ff':'#fff2bf',transparent:true,depthWrite:false})
+  for(const side of samples[index]){
+   for(const [i,line] of side.lines.entries()){
+    const curve=new T.CatmullRomCurve3(line.map(vector))
+    for(const [r,mat,order] of [[.009,halo,6],[i?.0025:.0036,gold,7]]){
+     const obj=new T.Mesh(new T.TubeGeometry(curve,Math.max(100,line.length),r,6,false),mat)
+     obj.renderOrder=order;group.add(obj)
+    }
+   }
+   for(const p of side.points){
+     const obj=new T.Mesh(dot,pearl)
+     obj.position.fromArray(p);obj.renderOrder=8;group.add(obj)
+   }
+  }
+  parent.add(group);return group
+ }
+ return ids=>{
+   base.visible=!!ids.length
+   for(const c of cache.values())c.visible=false
+   ids.forEach((id,i)=>{
+     const key=id+'-'+i
+     if(!cache.has(key))cache.set(key,make(id,i))
+     cache.get(key).visible=true
+   })
+ }
+}
+function fail($,msg){
+ $('status').hidden=false;$('status').textContent=msg
+ for(const id of ['turn','spin','fit','center'])$(id).disabled=true
+}
+export async function stage($,source,onSelect){
+ const canvas=$('canvas'),host=$('view'),tags=$('tags'),leaders=$('leaders')
+ let renderer
+ try{
+  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'})
+ }catch{
+  fail($,'当前浏览器没有可用的 WebGL 2，仍可使用时序表和文字对照。');return
+ }
+ const parts=await unpack(source),root=new T.Group(),scene=new T.Scene()
+ scene.add(root);root.add(...Object.values(parts))
+ const camera=new T.OrthographicCamera(-1,1,1,-1,.1,12)
+ camera.position.z=3
+ const showRoutes=routeLayer(root,source)
+ const pickable=ids.map(id=>parts[id])
+ const ray=new T.Raycaster()
+ let state,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
+ const centerOf=id=>parts[id].geometry.boundingBox.getCenter(new T.Vector3())
+ const mesh=new T.Mesh(parts.body.geometry,new T.MeshBasicMaterial({color:'#8decd8',transparent:true,opacity:.036,wireframe:true,depthWrite:false}))
+ mesh.renderOrder=4;root.add(mesh)
+ const nearby=[[.033,.686,.142],[0,.638,.145],[0,.638,.145],[0,.658,.152],[.065,.665,.043]]
+ const senses=['目','舌','口','鼻','耳']
+ function projected(p){
+  const a=root.localToWorld(p.isVector3?p.clone():vector(p)).project(camera)
+  return [(1+a.x)*width/2,(1-a.y)*height/2]
+ }
+ function routePoint(id,right){
+   const options=id===0?source.lungSides.map(s=>s.lines[0]):routes[id].sides.map(s=>s.line)
+   let win,minimum=Infinity
+   for(const line of options)for(const p of line){
+    const [x,y]=projected(p)
+    const weight=Math.abs(x/width-(right?.75:.25))*.76+Math.abs(y/height-.61)
+    if(weight<minimum){minimum=weight;win=p}
+   }
+   return win
+ }
+ function label(n,xyz,side,py,caption,title,c){
+  const [x,y]=projected(xyz)
+  const left=side===0,H=height*py,pad=Math.max(12,width*.046)
+  if(x<4||x>width-4||y<5||y>height-12)return
+  const align=left?'left':'right'
+  const w=width<500?12:15
+  const X=left?pad:width-pad
+  const end=X+(left?1:-1)*Math.min(Math.max(title.length,caption.length)*w,width*.37)
+  const bend=x+(end-x)*.63
+  const tag=document.createElement('div')
+  tag.className=title.length<7?'wide':''
+  tag.style.cssText=align+':'+pad+'px;top:'+(H-(width<500?37:44))+'px;color:'+c+';text-align:'+align
+  const sub=document.createElement('span');sub.className='minor';sub.textContent=caption
+  tag.append(sub,title);tags.append(tag)
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  path.setAttribute('fill','none');path.setAttribute('stroke',c);path.setAttribute('stroke-opacity','.7')
+  path.setAttribute('d','M'+X+' '+H+' H'+end+' L'+bend+' '+H+' L'+x+' '+y)
+  const ring=document.createElementNS(path.namespaceURI,'circle')
+  ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r','3.6');ring.setAttribute('stroke',c);ring.setAttribute('fill','#112d2b')
+  leaders.append(path,ring)
+ }
+ function annotations(){
+  tags.replaceChildren();leaders.replaceChildren()
+  if(!state)return
+  const {channels,o,tint,choice}=state
+  const center=centerOf(ids[o])
+  if(o===3||o===4)center.x=-.068
+  label(0,center,0,zoom>1.25?.30:.345,choice,organs[o]+' · '+phases[o],tint)
+  if(zoom<=1.25)label(1,nearby[o],1,.18,'在窍 · '+senses[o],['眼部','口腔','口部','鼻部','耳部'][o]+'参照',jade)
+  channels.forEach((id,i)=>{
+    const point=routePoint(id,!i)
+    label(i+2,point,i?0:1,zoom>1.3?.78:.685,channels.length===1?hours[id].label+'配属':'同名经 · '+hours[id].id,hours[id].name,meridianColors[i])
+  })
+ }
+ function draw(){
+  if(!width||!height)return
+  $('turn').textContent=Math.cos(root.rotation.y)>.01?'背面':'正面'
+  root.updateMatrixWorld()
+  renderer.render(scene,camera)
+  annotations()
+ }
+ function fit(){
+  width=host.clientWidth;height=host.clientHeight
+  if(!width||!height)return
+  $('stage').style.setProperty('--orbit',height*.89+'px')
+  const ratio=Math.min(devicePixelRatio||1,2)
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+  if(renderer.domElement.width!==Math.floor(width*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(height*renderer.getPixelRatio()))renderer.setSize(width,height,false)
+  unit=Math.min(width*.886/1.314,height*.805/1.63)*zoom
+  const y0=-.042*height/unit+Math.min(1,(zoom-1)/.94)*.34
+  camera.left=-width/(2*unit);camera.right=-camera.left
+  camera.top=y0+height/(2*unit);camera.bottom=y0-height/(2*unit)
+  camera.updateProjectionMatrix()
+  $('fit').textContent=zoom>1.15?'看全身':'看胸腹'
+  draw()
+ }
+ function tick(t){
+  if(!spinning||document.hidden){frame=0;prev=0;return}
+  if(prev&&t-prev<33){frame=requestAnimationFrame(tick);return}
+  if(prev)root.rotation.y+=Math.min(t-prev,70)*.00043
+  prev=t;draw();frame=requestAnimationFrame(tick)
+ }
+ function spin(v){
+  spinning=v;$('spin').setAttribute('aria-pressed',v)
+  $('spin').textContent=v?'暂停':'旋转'
+  if(v&&!frame)frame=requestAnimationFrame(tick)
+ }
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&spinning)spin(true)})
+ $('spin').onclick=()=>spin(!spinning)
+ $('turn').onclick=()=>{spin(false);root.rotation.y=Math.cos(root.rotation.y)>.01?Math.PI:0;root.rotation.x=0;draw()}
+ $('center').onclick=()=>{spin(false);root.rotation.set(0,0,0);zoom=1;fit()}
+ $('fit').onclick=()=>{zoom=zoom>1.15?1:2.12;fit()}
+ function zoomBy(f){zoom=Math.min(2.7,Math.max(1,zoom*f));fit()}
+ host.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0015))},{passive:false})
+ host.addEventListener('keydown',e=>{
+   if(!['ArrowLeft','ArrowRight','+','=','-'].includes(e.key))return
+   e.preventDefault();spin(false)
+   if(e.key.startsWith('Arrow')){root.rotation.y+=e.key==='ArrowLeft'?-.18:.18;draw()}
+   else zoomBy(e.key==='-'?.8:1.25)
+ })
+ host.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0)return
+   spin(false);host.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:root.rotation.y,b:root.rotation.x}
+ })
+ host.addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId)return
+   root.rotation.y=drag.a+(e.clientX-drag.x)*.011
+   root.rotation.x=T.MathUtils.clamp(drag.b+(e.clientY-drag.y)*.005,-.39,.39);draw()
+ })
+ host.addEventListener('pointercancel',()=>drag=null)
+ host.addEventListener('pointerup',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const hit=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5;drag=null
+  if(!hit||state?.mode)return
+  const box=host.getBoundingClientRect()
+  ray.setFromCamera({x:2*(e.clientX-box.left)/width-1,y:1-2*(e.clientY-box.top)/height},camera)
+  const pick=ray.intersectObjects(pickable,false)[0]
+  if(pick)onSelect(ids.indexOf(pick.object.name))
+ })
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();spin(false);tags.replaceChildren();leaders.replaceChildren();fail($,'三维显示已中断，可刷新页面重新加载。')})
+ new ResizeObserver(fit).observe(host)
+ fit()
+ $('status').hidden=true
+ const show=data=>{
+   state=data
+   const {tint,o,channels}=state
+   for(const [id,p] of Object.entries(parts)){
+     if(id==='body'||id==='spine'||id==='ribs')continue
+     const active=id===ids[o]
+     set(p,active?tint:'#71cabf',active?.94:.43)
+     p.renderOrder=active?4:2
+   }
+   showRoutes(channels);fit()
+ }
+ show.stop=()=>spin(false)
+ return show
+}

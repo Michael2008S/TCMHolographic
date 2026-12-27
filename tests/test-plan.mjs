@@ -17,6 +17,7 @@ export function select(keys=[]){
 const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
+ [/^(timeAtlas|journeys)/,'time/clockComparison'],
  [/^(guideTask|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
  [/^(dialogue|models|planCard|guideCard)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
@@ -162,6 +163,10 @@ export function plan(mode,paths=[]){
      }
      if(/^tools\/popup\//.test(path)||/^src\/guidePopup\.(js|html)$/.test(path)||path==='tests/guide-popup.mjs'||path==='tools/guide-page.mjs'||path==='tools/guide-release-check.mjs'){
        keys.push('site/pwa','site/site','site/mobile-site')
+       continue
+     }
+     if(path==='tests/timeAtlasCheck.mjs'){
+       keys.push('time/clockComparison')
        continue
      }
      const file=path.match(/^src\/(\w+)\.(js|css|html)$/)?.[1]

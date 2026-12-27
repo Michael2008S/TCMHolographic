@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import {at,read,clock,dateOf,day,start,shiftYear,nextTerm,sameYearTerm,setHour,inStep,reading,hours,qi,annualRows,terms} from '../src/timeAtlasCycles.js'
+import {termStart} from '../src/solarTerms.js'
+import {parseScene} from '../src/shareLink.js'
+const autumn=read(at('2026-09-25','04:00'))
+const following=read(shiftYear(autumn,1))
+const alike=({era,yearName,k,j,mainQi,guestQi,hour,chief,below})=>[era,yearName,k,j,qi[mainQi],qi[guestQi],hour.id,qi[chief],qi[below]]
+assert.deepEqual(alike(autumn),['丙午','水运太过',4,3,'阳明燥金','少阳相火','LU','少阴君火','阳明燥金'])
+assert.deepEqual(alike(following),['丁未','木运不及',4,3,'阳明燥金','阳明燥金','LU','太阴湿土','太阳寒水'])
+assert.deepEqual(annualRows(autumn).map(x=>x.join('')),['木火土金水','水木火土金','风君相湿燥寒','寒风君湿相燥'])
+assert.deepEqual(annualRows(following)[1].join(''),'木火土金水')
+assert.equal(read(at('1984-04-01')).era,'甲子')
+assert.equal(read(at('2026-01-18')).era,'乙巳')
+assert.equal(read(at('2026-01-24')).era,'丙午')
+for(const [time,tag] of [['22:59','亥'],['23:00','子'],['00:00','子'],['00:59','子'],['01:00','丑'],['03:00','寅'],['04:59','寅'],['05:00','卯']]){
+ assert.equal(read(at('2026-12-31',time)).hour.label,tag+'时')
+}
+assert.equal(read(at('2026-12-31','23:30')+3600000).hour.id,'GB')
+const midnight=read(at('2026-01-01','00:30'))
+assert.equal(midnight.y,2025)
+for(const [i,h] of hours.entries()){
+ const s=read(setHour(autumn,i))
+ assert.equal(s.h,i)
+ assert.equal(s.hour.id,h.id)
+ assert(parseScene('#scene/1/shot/route/'+h.id+'/R/0'))
+}
+const ranges=[]
+let termCount=0,dates=0
+for(let y=1984;y<=2083;y++){
+ const base=read(at(y+'-06-12'))
+ for(const [i,t] of terms.entries()){
+  const x=termStart(y,i)
+  assert.equal(read(x-1).i,(i+23)%24)
+  const s=read(x);assert.equal(s.i,i)
+  assert.equal(read(nextTerm(s)).i,(i+1)%24)
+  assert.equal(read(sameYearTerm(base,i)).i,i)
+  assert.equal(read(sameYearTerm(read(termStart(y,23)),i)).i,i)
+  assert.equal(s.y,i===23?y+1:y)
+  const ch=annualRows(s)
+  assert.equal(ch[3].length,6)
+  assert.equal(new Set(ch[3]).size,6)
+  assert.equal(s.guest[2],s.chief);assert.equal(s.guest[5],s.below)
+  for(const layer of ['guest','main']){
+    const v=reading(s,layer,'season')
+    assert.equal(v.o,s.seasonOrgan);assert.equal(v.channels.length,2)
+    assert.deepEqual(v.channels.map(i=>hours[i].name[0]).sort(),['手','足'].sort())
+    assert.equal(reading(s,layer,'annual').o,s.annual)
+    assert.equal(reading(s,layer,'visitor').o,s.visitors[s.j])
+    assert.equal(reading(s,layer,'host').o,s.j)
+    assert.equal(reading(s,layer,2).o,2)
+  }
+  assert.equal(t.index,i);termCount++
+ }
+ for(const key of ['gas','steps']){
+  const result=key==='gas'?'k':'j',limit=key==='gas'?6:5
+  for(let n=0;n<limit;n++){
+   const cut=base[key][n]
+   assert.equal(read(cut-1)[result],(n+limit-1)%limit)
+   assert.equal(read(cut)[result],n)
+   assert.equal(read(inStep(base,key,n))[result],n)
+   ranges.push(key)
+  }
+ }
+ const jan=at(y+'-01-01','04:00')
+ for(let ms=jan;ms<at((y+1)+'-01-01','04:00');ms+=day){
+  const s=read(ms),next=read(shiftYear(s,1))
+  assert.equal(s.i,next.i,dateOf(ms))
+  assert.equal(clock(next.ms),'04:00')
+  assert.equal(next.y,s.y+1)
+  assert.equal(next.h,s.h)
+  dates++
+ }
+}
+assert.equal(termCount,2400);assert.equal(ranges.length,1100);assert.equal(dates,36525)

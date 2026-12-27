@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
+import {checkTimeAtlas} from './timeAtlasCheck.mjs'
 import {hours,hourReading} from '../src/hours.js'
 import {circadian} from '../src/circadian.js'
 for(const phone of [true,false])await preview(async({p,tap,shot})=>{
@@ -7,6 +8,7 @@ for(const phone of [true,false])await preview(async({p,tap,shot})=>{
  // its exact minute, while switching periods starts at the first minute.
  const minute=phone?91:797 // 01:31 (丑时) and 13:17 (未时)
  await p.clock.setFixedTime(await p.evaluate(m=>new Date(2026,0,12,0,m).getTime(),minute))
+ await checkTimeAtlas({p,phone,tap,shot})
  await tap('#journeys');await tap('[data-journey=clock]')
  await tap('#compareFromList')
  assert.equal(await p.getAttribute('[data-compare-hour][aria-pressed=true]','data-compare-hour'),phone?'11':'5')

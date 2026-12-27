@@ -868,7 +868,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
   }
   function mapData(){
     return {
-      geometry:body.geometry,lung:paths[0].userData.samples,marks:points.map(p=>node(p.nodes[0]).position.toArray()),
+      geometry:body.geometry,lung:paths[0].userData.samples,
+      lungSides:paths.map((path,i)=>({lines:[path.userData.samples],points:points.map(p=>node(p.nodes[i]).position.toArray())})),
+      marks:points.map(p=>node(p.nodes[0]).position.toArray()),
       parts:organs.parts,
       async geometryFor(id){
         if(!organs.parts[id].geometry.index)await organs.load([id])

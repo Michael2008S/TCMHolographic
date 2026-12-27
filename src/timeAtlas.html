@@ -1,0 +1,70 @@
+<dialog id="screen" aria-label="天人时序"><div class="container">
+<header>
+  <h1><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18" transform="rotate(-40 20 20)"/><path d="M5 30 Q15 4 35 10 M5 30 Q24 36 35 10"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>观络 <span>天人时序</span></h1>
+  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">中医时序</button></nav>
+  <div class="links"><button id="now">回到此刻</button><button id="help">读图依据</button><button id="leave" autofocus>返回观络</button></div>
+</header>
+<main>
+  <section id="left" class="rail">
+    <div class="dateblock"><div class="eyebrow"><b id="datetype">对读示例</b><small>UTC+8</small><button id="nowSmall">此刻</button></div>
+    <div class="date"><input type="date" id="date" min="1984-01-01" max="2083-12-31" aria-label="公历日期"><input type="time" id="hour" aria-label="钟表时刻"></div>
+    <div class="year"><button class="chev" aria-label="同一节气上一年" data-year="-1">‹</button><div><b id="era"></b><span id="annual"></span></div><button class="chev" aria-label="同一节气下一年" data-year="1">›</button></div>
+    <div class="heaven" id="heaven"></div></div>
+    <div class="wheelGroup">
+     <div><div class="groupTitle"><h2>五运</h2><small id="yunTag"></small></div><div class="wheel" id="yun"></div><p class="pair" id="yunPair"></p></div>
+     <div><div class="groupTitle"><h2>六气</h2><small id="qiTag"></small></div><div class="wheel" id="qi"></div><p class="pair" id="qiPair"></p></div>
+    </div>
+    <div class="compare"><div class="groupTitle"><h2>对照看</h2><button id="reset">秋分示例</button></div>
+     <div class="comparebuttons"><button data-vs="year">隔年同节</button><button data-vs="term">下个节气</button><button data-vs="hour">下个时辰</button></div>
+    </div>
+  </section>
+  <section id="stage" aria-label="全息人体">
+    <div class="sky" aria-hidden="true"><svg viewBox="0 0 600 600" id="sky"></svg></div>
+    <div class="ground" aria-hidden="true"><i></i></div>
+    <div class="sceneTitle"><span id="seasonName"></span><h2 id="termName"></h2><span id="termPoem"></span></div>
+    <div id="view" tabindex="0" aria-label="可旋转人体。左右方向键旋转，按加减号缩放。">
+      <canvas id="canvas"></canvas>
+      <svg id="leaders" aria-hidden="true"></svg>
+      <div id="tags" aria-hidden="true"></div>
+      <p id="status">正在展开人体图谱…</p>
+    </div>
+    <div class="tools"><button id="turn">背面</button><button id="fit">看胸腹</button><button id="spin" aria-pressed="false">旋转</button><button id="center">复位</button></div>
+    <small id="legend"></small>
+  </section>
+  <section class="rail right" id="right">
+    <div id="trad">
+      <div class="groupTitle"><h2>五脏取象</h2><small id="role"></small></div>
+      <div class="options" id="lens"><button data-focus="season">随四季</button><button data-focus="annual">随岁运</button><button data-focus="host">随主运</button><button data-focus="visitor">随客运</button></div>
+      <div id="organs" aria-label="固定一个脏象"></div>
+      <div id="concept" aria-live="polite"></div>
+      <div class="channels">
+        <div class="groupTitle"><h2>人体经线</h2><small>选择亮起的路线</small></div>
+        <div id="layers"></div>
+        <p id="routeText"></p>
+      </div>
+    </div>
+    <div id="summary" aria-live="polite"></div>
+  </section>
+  <section id="versus" hidden><div class="vshead"><span id="vsname"></span><button id="swap">切换对照</button><button id="closevs">结束</button></div><div id="diff"></div></section>
+  <section class="timeline" aria-label="节气和时辰选择">
+     <div class="row"><button class="play" data-play="year"><span></span>一年</button><div id="terms"></div></div>
+     <div class="row"><button class="play" data-play="day"><span></span>一日</button><div id="hours"></div></div>
+  </section>
+</main>
+<footer><span>通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
+<dialog id="notes" aria-label="读图依据">
+  <div class="notehead"><h2>读图依据</h2><button id="dismiss">关闭 ×</button></div>
+  <h3>如何在同一个人身上看时间</h3>
+  <p>首次进入显示当前时间。点「秋分示例」可回到 2026 年 9 月 25 日寅时。点「隔年同节」保留节气内的相近日序与钟点。隔年和换节的对照会显示客气同名经，换时辰则显示配时经。四季取景采用北半球中纬度意象。圆环光点标识二十四节气的序位，随节令转动，与人体位置无关。改为「随客运」后，脏象也按客运的五行切换。两个开关互相独立。点击脏名或模型中的脏器可锁定，点击「随四季」恢复。</p>
+  <p>切换年份时优先保留节气，必要时把日期向区间内移动一天。点某一节气或运气步，取起点日期后第二天，避开交界。点某个时辰取同一日的中间整点，子时取 00:00。播放按示例逐格前进。对比只比较所选两帧，可来回切换，手动改动日期后退出对照。</p>
+  <h3>哪些内容属于历法</h3>
+  <p>按 UTC+8 民用钟表时间，未换算真太阳时。四季按四立划分，节气按太阳黄经近似求解，交节附近须另查年历。这里的「回到此刻」只读取一次时间。运气年度取大寒交节至次年大寒，年干支仅在这个约定下使用，与农历正月初一、立春两种换年方法分开。</p>
+  <p>五运展示年干化运与太过、不及的基本推法，主运按木火土金水，客运从岁运起。五步起点采用大寒、春分后 13 日、芒种后 10 日、处暑后 7 日、立冬后 4 日。后四步以日期相加、当地零时作教学近似。未精算交司刻数、平气或胜复。</p>
+  <p>六气自大寒、春分、小满、大暑、秋分、小雪分段。主气循风、君、相、湿、燥、寒，客气循风、君、湿、相、燥、寒，第三步为司天，第六步为在泉。时辰、节气和运气的分段各自计算。日期条只显示边界日，交节日内还要看时刻。五运表的主、客是五行类别，六气表的君、相指君火和相火。</p>
+  <p><a target="_blank" rel="noreferrer" href="https://www.hko.gov.hk/sc/gts/time/24solarterms.htm">香港天文台 · 二十四节气</a> ｜ <a target="_blank" rel="noreferrer" href="https://aa.usno.navy.mil/faq/sun_approx">太阳坐标算法</a> ｜ <a target="_blank" rel="noreferrer" href="https://zynj.shutcm.edu.cn/2023/0920/c4359a155053/page.htm">上海中医药大学 · 四时与运气比较</a> ｜ <a target="_blank" rel="noreferrer" href="https://tjzhongyiyao.tjutcm.edu.cn/html/tjzyydxxb/2024/6/20240601.htm">五运分期</a> ｜ <a target="_blank" rel="noreferrer" href="https://www.zgyydb.ac.cn/zgyydb/article/html/202614027">干支与岁运表</a></p>
+  <h3>从传统类比到人体参照</h3>
+  <p>四季、五行与藏象是一套传统分类。肺、肝等可在人体上借位置读，解剖网格只能作为空间参照。肺部外形为估算。春夏秋冬四季没有将脾土单独切成固定季节，可改看主运或手选脾。</p>
+  <p>时辰经脉采用一种传统配属。主气和客气的按钮是本次设计的同名索引，例如少阳可打开手少阳与足少阳。阴阳名称相同，只是方便翻阅的线索，不能推出两经受到作用。线条为体表路线，透视可见背面。这些读法不能用来预测个人健康、经气流速、器官活动或当地天气。</p>
+  <p>取象参照潘毅《寻回中医失落的元神》第一册第 171–172 页、第二册第 26 页图 4。<a target="_blank" rel="noreferrer" href="https://www.bucm.edu.cn/kxyj/9e6db65cac31466f9fbe1b5a19a9597a.htm">北京中医药大学 · 经脉配时</a>。解剖模型与经线沿用观络资料，位置及释义均待专业复核。</p>
+</dialog>
+</div></dialog>

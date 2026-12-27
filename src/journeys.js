@@ -9,10 +9,11 @@ import {lessons} from './cases.js'
 import {createReader,readingList} from './readings.js'
 const $=id=>document.getElementById(id)
 export {classics} from './readings.js'
-export function journeys({flight,creator,packs,dialog,go,openAnatomy,showPoint,openLinks,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll,showVisits,playTheme}){
+export function journeys({openTimeAtlas,flight,creator,packs,dialog,go,openAnatomy,showPoint,openLinks,stars,explore,openConcept,openLab,inside,illustrate,clip,scroll,showVisits,playTheme}){
  const mountain=landscape(scroll)
- const tabs={classic:'古籍对读',flight:'沉浸漫游',create:'科普创作',plugins:'扩展管理',collection:'分镜专题',lab:'病机沙盘',clock:'十二时辰',terms:'二十四节气',seasons:'四季',life:'人生阶段',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
+ const tabs={classic:'古籍对读',flight:'沉浸漫游',create:'科普创作',plugins:'扩展管理',collection:'分镜专题',lab:'病机沙盘',timeAtlas:'天人时序',clock:'十二时辰',terms:'二十四节气',seasons:'四季',life:'人生阶段',land:'内经图',trail:'探索地图',inside:'人体内部',illustrate:'阴阳气血五行'}
  function show(key='classic'){
+   if(key==='timeAtlas'){$('dialog').close();openTimeAtlas();return}
    if(key==='illustrate'){$('dialog').close();illustrate();return}
    if(key==='create')return creator()
    if(key==='plugins')return packs()

@@ -164,7 +164,10 @@ body.easyView #surface{inset:0}
  #easyView .easyTools button{font-size:14px;padding-inline:6px}
 }
 
-.observationEntry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.observationEntry{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:8px}
+.observationEntry:has(#openTimeAtlas):has(#resumeCourse:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}
+#discover #openTimeAtlas{color:var(--amber);font-weight:600}
+@media(max-width:560px){#discover .observationEntry button{font-size:12px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}}
 .observationEntry button{justify-content:center;min-height:44px;padding:4px 1px;min-width:0;color:var(--jade);font-size:13px;line-height:1.35;border-radius:12px;border:1px solid transparent}
 .observationEntry button+button{position:relative}
 .observationEntry button+button:before{content:"";position:absolute;inset:25% auto 25% -2px;border-left:1px solid var(--line)}
