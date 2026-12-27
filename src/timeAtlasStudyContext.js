@@ -1,3 +1,5 @@
+import {pathways} from './study.js'
+import {stories,evils,traces} from './timeAtlasStudyConstitution.js'
 import {organLink} from './timeAtlasOrgans.js'
 import {clues} from './timeAtlasStudyReasoning.js'
 import {stages as life} from './lifeStages.js'
@@ -20,4 +22,4 @@ const {short,markedPoint,vessels}=network
 
 // Only vetted, bundled records enter lesson templates. Optional PDFs and
 // personal packets are opened in the isolated teacher reader, never here.
-export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}
+export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,pathways,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}

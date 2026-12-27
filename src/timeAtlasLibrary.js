@@ -15,6 +15,7 @@ export const shelves=[
  {version:36,name:'经络溯源、属络与分层',words:{'经络溯源':{},'点线相合':{account:2},'肺经支脉':{tab:1,excerpt:2},'起于中焦':{tab:1,excerpt:1},'经文分段':{tab:1},'属络与别络':{tab:2,layer:2},'心经络小肠':{tab:2,channel:4,layer:2},'奇经依据':{tab:3}},from:[18,19],teachers:{pair:{tab:2,layer:2},LU10:{tab:1},HT9:{tab:1,channel:4},SI1:{tab:1,channel:5}}},
  {version:37,name:'穴名、经水与三种顺序',words:{'同穴三序':{},'六十穴反查':{catalog:1},'鱼际的三种顺序':{},'经水与时辰':{tab:1},'胆配甲子':{tab:1,channel:10,readRing:2},'穴名三类':{tab:2},'通谷辨名':{tab:3},'窍阴辨名':{tab:3,duet:1},'水泉与涌泉':{tab:3,duet:2},'血海与冲脉':{tab:3,duet:3}},from:[18,19,20,25,36],teachers:{R26:{},R31:{tab:1,channel:10,readRing:2}}},
  {version:38,name:'四诊观察与脉象辨词',words:{'四诊分项':{},'听到与问到':{tab:1},'脉象辨词':{tab:2},'脉象九方面':{tab:2},'滑与涩':{tab:2,dimension:4},'结促代':{tab:2,dimension:8},'濡与弱':{tab:3},'相兼脉':{tab:3,mixed:3}},from:[23,13,30],teachers:{Q11:{}}},
+ {version:39,name:'体质、病邪与证的演变',words:{'甲乙三时':{},'图65体质与证':{tab:1},'病势与质势':{tab:2},'六淫兼夹':{tab:3,causeMode:1},'痰瘀的形成':{tab:3,causeMode:2},'阳水与阴水':{tab:4},'提壶揭盖':{tab:4,waterMode:1}},from:[22,23,15],teachers:{R15:{tab:1},R16:{tab:2},Q09:{tab:3,causeMode:2},R25:{tab:4,waterMode:1}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -119,6 +120,16 @@ export function goDeeper(version,s){
      else if(version===30){selection={clue:6,aspect:s.tab===1?2:1};label='另读望色与形态'}
      else if(version===13&&s.organ===1){selection={tab:2};label='换读脉象九方面'}
      else{selection={tab:1};label='另查同一记录的来源'}
+   }
+   if(item.version===39){
+     if(version===15){selection={tab:4};label='对照表 5 · 阳水与阴水'}
+     else if(version===23&&s.tab===3){selection={story:s.example+2};label='两份材料 · 试着撤下记录'}
+     else if(version===22){
+       if(s.tab===1){selection={story:s.sample};label='同一故事 · 加入前后'}
+       else if(s.tab===2)selection={tab:3,element:s.evil}
+       else if(s.tab===3)selection={tab:3,causeMode:2,product:s.trace}
+       else selection={tab:1}
+     }
    }
    options.push({version:item.version,selection,label})
  }

@@ -412,3 +412,27 @@ test('V5.38　八条记录可换来源，九方面中七组有图，气势与来
   assert(!a.scene.mark&&a.scene.spot[0][0]===-b.scene.spot[0][0])
  }
 })
+
+test('V5.39　三时点五组故事撤去材料后停止归纳，图65、兼夹、痰瘀、表5与比喻分开',()=>{
+ for(let story=0;story<5;story++)for(const prior of [0,1])for(const later of [0,1])for(let visit=0;visit<3;visit++){
+   const v=check(39,{story,prior,later,visit})
+   assert.equal(v.bodyText.includes('停止归纳'),!prior||!later)
+   if(!prior||!later)assert(!v.links.some(t=>t.version===23||t.version===22))
+   if(!later&&story>=2)assert(!v.plot.includes('后来补入解释材料'))
+ }
+ for(let diagram=0;diagram<3;diagram++)for(const showBand of [0,1]){
+  const v=check(39,{tab:1,diagram,showBand})
+  assert.equal(v.teachers[0].index,diagram);assert(!v.scene)
+ }
+ for(let i=0;i<4;i++){
+  check(39,{tab:2,tendency:i})
+  check(39,{tab:3,causeMode:1,mixture:i})
+  const w=check(39,{tab:4,criterion:i})
+  assert(w.plot.includes('阳水')&&w.plot.includes('阴水'))
+ }
+ for(let product=0;product<ctx.traces.length;product++)for(let causeStep=0;causeStep<3;causeStep++){
+   const v=check(39,{tab:3,causeMode:2,product,causeStep})
+   assert(v.title.startsWith(ctx.traces[product][0]))
+ }
+ for(let teapot=0;teapot<3;teapot++)check(39,{tab:4,waterMode:1,teapot})
+})

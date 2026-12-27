@@ -161,6 +161,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('format',1);assert.equal(await sweep.count(),0)
  await act('dimension',6);await has('studyGraphic',/待补/);await act('tab',3);await act('wrist',1);await act('arm',1)
  await has('tags',/右腕部/);await fits()
+ await open(39);await act('story',2);await act('prior',0);await has('studyText',/停止归纳/);await fits()
+ await act('prior',1);await act('later',0);await has('studyText',/后续未知/);await act('later',1)
+ await act('tab',1);await act('diagram',1);await has('studyHeading',/图 65.*阳虚证/);await fits()
+ await act('tab',2);await act('tendency',2);await has('studyGraphic',/两种可能/)
+ await act('tab',3);await act('causeMode',2);await act('product',4);await act('causeStep',2);await has('studyHeading',/无形痰/)
+ await act('tab',4);await act('criterion',3);await has('studyHeading',/表 5.*常见病机/)
+ await act('waterMode',1);await act('teapot',2);await has('studyHeading',/反过来问/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
