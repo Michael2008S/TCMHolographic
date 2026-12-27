@@ -1,5 +1,5 @@
 import {organLink} from './timeAtlasOrgans.js'
-import {names,color,body,light,partner,row,figure,line,text,circle} from './timeAtlasStudyKit.js'
+import {names,color,body,light,partner,row,figure,line,text,circle,group,linked} from './timeAtlasStudyKit.js'
 
 // Classify by the headings in 象之篇. The page numbers count the PDF cover.
 export const roles=[
@@ -112,7 +112,10 @@ function render({organ:i,part,role,aspect,breath}){
   }
   if(aspect===5)scene={lights:[light(i),partner(i)],routes:link.channels,legend:'金紫线 · 表里两经　亮色 · 脏腑参照'}
  }
- return {controls,title,plot,caption,bodyText,contrast,refs:'Ⅱ '+refs,scene,subject:g+'象',quiz:checks[i]}
+ const job=['1.0','0.1','2.1','3.3','2.0'].indexOf(i+'.'+role)
+ const links=part===0&&job>=0?[{version:14,selection:{tab:2,job}}]:[]
+ const related=links.length?group('横向比较',linked(0,'看气血协作')):''
+ return {controls,title,plot,caption,bodyText,contrast,related,links,refs:'Ⅱ '+refs,scene,subject:g+'象',quiz:checks[i]}
 }
 const words={}
 roles.forEach((items,organ)=>items.forEach(([label],role)=>{

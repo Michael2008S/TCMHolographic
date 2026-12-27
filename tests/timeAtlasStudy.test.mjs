@@ -1,3 +1,4 @@
+import {material,dimensions} from '../src/timeAtlasStudyMaterial.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {lessons,studyTopic} from '../src/timeAtlasStudy.js'
@@ -64,4 +65,20 @@ test('V5.13 五脏主功能 3 + 2 + 3 + 6 + 4，三种宣降对读',()=>{
  for(const word of ['肺主行水','肝藏血','心主血脉','脾统血','肾主纳气','肺朝百脉']){
    assert.equal(studyTopic(word).version,13,word)
  }
+})
+
+test('V5.14 三种来源、四类气、五项作用与精气血津液，气血分工回查主功能',()=>{
+ assert.deepEqual(dimensions.map(d=>d[1].length),[3,4,5])
+ for(const [i,key] of [...'精气血津液'].entries()){
+   assert(checkView(material,{tab:1,fluid:i}).title.startsWith(key))
+ }
+ for(const [job,name] of ['心主血脉','肝藏血','脾统血','肺朝百脉','脾运化'].entries()){
+   const v=checkView(material,{tab:2,job})
+   const source=checkView(zang,v.links[0].selection)
+   assert.equal(source.title,name)
+   assert.equal(source.links[0].selection.job,job)
+   assert.deepEqual(v.scene.lights.map(x=>x[0]),[organs[v.links[0].selection.organ][5]])
+ }
+ assert.equal(studyTopic('营气').selection.qi,12)
+ assert.equal(studyTopic('卫气').selection.qi,13)
 })
