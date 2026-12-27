@@ -2,6 +2,8 @@
 
 天人时序是观络的教学模块，V5.0 到 V5.6 表示七个功能阶段。[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)与[桌面预览版](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.6.0-preview.1)均已发布，版本为 `5.6.0-preview.1`，构建号为 `63c26a2957`。
 
+本地开发分支新增 [医易同观 V5.7–V5.12](yi-atlas.md)，请在当前工作树构建后体验。
+
 ## 从一次对照开始
 
 运行 `npm run build`，用支持 WebGL 2 的浏览器打开 `dist/index.html`。首页「天人时序」和「主题漫游 → 天人时序」进入同一面板。不支持三维时仍可读时序表。点「读图依据」查看算法口径和资料链接。

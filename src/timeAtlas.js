@@ -182,6 +182,7 @@ function jump(ms,label='手动选时'){
  render()
 }
 function stop(){
+ yiView.pause()
  clearInterval(timer);playing=''
  for(const b of all('[data-play]')){
   on(b,false);b.setAttribute('aria-label',b.dataset.play==='year'?'播放二十四节气':'播放十二时辰')
@@ -222,10 +223,20 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
  const d=b.dataset
+ if(d.yi==='replay'&&yiView.pause()){
+   $('yiTransport').querySelector('[data-yi=replay]').focus({preventScroll:true})
+   return
+ }
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(d.yiJump){
+   const target=$(d.yiJump)
+   target.scrollIntoView({block:'start'})
+   target.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+   return
+ }
  if(d.yi){yiView.act(b,a);return}
  if(d.fromMotion!=null||b.id==='yiReturn'){
    mode=d.fromMotion==null?3:6

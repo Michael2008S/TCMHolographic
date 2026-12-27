@@ -10,7 +10,9 @@
   <section id="left" class="rail">
     <section id="yiPlot" hidden>
      <h2 id="yiTitle"></h2><div id="yiDiagram"></div><small id="yiLegend"></small>
+     <div id="yiTransport" hidden></div>
      <div id="yiControls"></div>
+     <div class="yiShortcuts"><button data-yi-jump="stage">看人体 ↓</button><button data-yi-jump="yiPanel">读解说 ↓</button></div>
     </section>
     <div class="dateblock"><div class="eyebrow"><b id="datetype">对读示例</b><small>UTC+8</small><button id="nowSmall">此刻</button></div>
     <div class="date"><input type="date" id="date" min="1984-01-01" max="2083-12-31" aria-label="公历日期"><input type="time" id="hour" aria-label="钟表时刻"></div>
@@ -44,6 +46,7 @@
      <div id="yiRead" aria-live="polite"></div>
      <div id="yiQuiz"></div><p id="yiAnswer" role="status"></p>
      <button id="yiReturn">返回气机推演</button>
+     <button class="yiShortcuts" data-yi-jump="yiLessons">回到卦图 ↑</button>
     </section>
     <div id="trad">
       <div class="groupTitle"><h2>五脏取象</h2><small id="role"></small></div>
@@ -162,7 +165,7 @@
      <div class="row"><button class="play" data-play="day"><span></span>一日</button><div id="hours"></div></div>
   </section>
 </main>
-<footer><span>天人时序 V5.6 · 通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
+<footer><span>天人时序 · 医易同观 V5.12 · 通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
 <dialog id="notes" aria-label="读图依据">
   <div class="notehead"><h2>读图依据</h2><button id="dismiss">关闭 ×</button></div>
   <h3>如何在同一个人身上看时间</h3>

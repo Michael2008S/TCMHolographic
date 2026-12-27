@@ -1,4 +1,5 @@
 import {hours} from './timeAtlasCycles.js'
+import {describe,levels,operations,gua,changed} from './timeAtlasYiLab.js'
 import * as book from './timeAtlasYiModel.js'
 const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context,count,months,cycle,stamp,opposite,equalCount,mod,branches,indexAt,hourAt,kin,twin,rankMate,checkedPairings}=book
 export const lessons=[
@@ -17,9 +18,12 @@ export const lessons=[
  {version:'V5.11', name:'五脏圆运动', figure:pivot,
   intro:['05　/　从四到五','只有四季，五脏中的脾放在哪里？','拨动四方，沿着春夏秋冬读一圈，再试试晨午夕夜。点圆心，看看土为什么还有另一种画法。'],
   quiz:['如果从四季切到一日，图里的中央需要改成一个新时辰吗？',['是，补一个时辰','不需要'],1,'这里的中央取枢转。第二册还列举其他配时方法，要另行标明。']},
+ {version:'V5.12',name:'卦象推演',figure:lab,
+  intro:['06　/　从组合到变化','同样是三阴三阳，交换上下卦会改变什么？','选择上卦和下卦，或直接点一条爻。对照变动前后，再沿记录回看每一步。'],
+  quiz:['泰与否互换上下卦后，哪一项保持不变？',['当位爻数','各爻的位置与阴阳','相应的对数'],2,'泰有四爻当位，否有两爻当位。两卦都是三对相应。']},
 ]
 
-const classic={ji:['《既济》','周易/既濟'],wei:['《未济》','周易/未濟'],say:['《说卦》','周易/說卦'],su:['《阴阳应象大论》','重廣補注黃帝內經素問_(四部叢刊本)/卷第二']}
+const classic={table:['《周易》卦序','周易#六十四卦速查表'],ji:['《既济》','周易/既濟'],wei:['《未济》','周易/未濟'],say:['《说卦》','周易/說卦'],su:['《阴阳应象大论》','重廣補注黃帝內經素問_(四部叢刊本)/卷第二']}
 
 function source(...refs){
  return refs.map(r=>{
@@ -217,7 +221,7 @@ function pivot(s){
  if(mid)inner+=path('M130 208Q119 180 130 152M119 160L130 152L131 165',gold,2.6)+path('M230 152Q241 180 230 208M229 195L230 208L241 200',blue,2.6)
  else inner+=txt(180,242,cues[i],cream,15)
  const diagram=`<div class="yiWheel pivot">${svg('东升、南盛、西收、北藏，中间为脾胃参照',inner,360)}${controls}</div>`
- const controlsText=axisControls+select('点四方或中央，对照两种时间尺度','unit',['一年 · 四季','一日 · 晨昏'],s.unit)
+ const controlsText=axisControls+select('手选方位 · 对照四季与晨昏','unit',['一年 · 四季','一日 · 晨昏'],s.unit)
  const story=[
  '震取初动。书里把太阳刚出地平线的势头与春天萌发并读，虽只显一部分，升的趋势已经可以辨认。作者取这个特点来讲肝的升发。',
  '离取明，日到中天，作者把午与夏放在同一处。这里读“盛”。若换到心肾配合的语境，书里另取心火下交，两个问题各有前提。',
@@ -289,5 +293,47 @@ function axes(s,axisControls){
    legend:'箭头只示意方向，左右以画面为准',
    bodyhead:organs.map(o=>o[2]).join('与'),lights:organs,read:note(head,text,detail),
    under:'圆转是方位示意，不能用来测量体内流动。',refs:refs()
+ }
+}
+
+
+function lab(s){
+ const {trail,cursor}=s.track,last=trail.length-1
+ const {seq,action,why}=trail[cursor],now=describe(seq)
+ const prev=describe(trail[Math.max(0,cursor-1)].seq)
+ const diff=changed(prev.seq,seq)
+ const rating=v=>`${v.right.filter(Boolean).length} 爻当位 · ${v.pairs.filter(Boolean).length} 对相应`
+ const pairing=v=>v.pairs.map((yes,i)=>['初四','二五','三上'][i]+(yes?'应':'不应')).join('　')
+ const before=cursor?'上步 · '+prev.name:'起点 · '+now.name
+ const diagram=`<div id="yiLines"><div><span>爻位</span><span>${before}</span><span>当前 · ${now.name}</span><span>位置</span></div>`+
+   [5,4,3,2,1,0].map(i=>{
+     const marked=seq[i]!==prev.seq[i],fit=now.right[i]?'当位':'失位'
+     return b('flip',i,`<span>${yao(seq[i],i)}</span>${mini(prev.seq[i])}${mini(seq[i])}<span>${fit}</span>`,null,
+       `aria-label="变${levels[i]}爻，当前${yao(seq[i],i)}，${fit}" class="${marked?'yiChanged':''}"`)
+   }).join('')+`<small>${pairing(now)}</small></div>`
+ const trigs=gua.map(g=>mini(bits[g])+g)
+ const controls=select('上卦 · '+now.high+natural[now.high],'upper',trigs,gua.indexOf(now.high))+
+   select('下卦 · '+now.low+natural[now.low],'lower',trigs,gua.indexOf(now.low))+
+   `<div class="label">整体变化</div><div class="yiRow">${operations.map(([name],i)=>b('operation',i,name)).join('')}</div>`
+ const delta=!cursor?'起点 · '+rating(now):diff.length?`${diff.join('、')}爻有变。${rating(prev)} → ${rating(now)}`:'图形未变。'+rating(now)
+ const example=forms.indexOf(seq)
+ const link=example>=0&&example<2?'这一步可对读心肾相交。图中只借心与双肾作位置参照。':
+   example>=2?'比较泰、否各自当位的爻。相应数量相同，不能据此推定当位数量也相同。':'本步只演示卦画变化。没有给这组卦画指定脏腑或疾病。'
+ const step=(n,label,disabled)=>b('history',n,label,null,disabled?'disabled':'')
+ const nav=`<div class="yiRow" id="yiHistory">${step(-1,'上一步',!cursor)}${b('replay',0,s.playing?'暂停':'回放',s.playing,last?'':'disabled')}${step(1,'下一步',cursor===last)}${b('restart',0,'重置')}</div>`
+ // A window keeps history readable on compact displays. The arrows reach every step.
+ const first=Math.max(0,Math.min(cursor-2,last-4))
+ const trailView=trail.slice(first,first+5).map(({seq},i)=>b('seek',first+i,`${first+i} ${describe(seq).name}`,cursor===first+i)).join('')
+ const read=`<h2>第 ${cursor} / ${last} 步 · ${action}</h2>
+   <div class="yiRow yiTrail">${trailView}</div><p>${why}</p><p class="insight">${delta}</p>
+   <p>${link}</p>${select('取一卦对照','example',['既济','未济','泰','否'],example)}
+   <small>回到前一步再改卦会替换后续步骤。重置返回既济。</small>`
+ return {
+   fighead:`第 ${now.number} 卦 · ${now.name}　上${now.high}下${now.low}`,diagram,transport:nav,
+   legend:'点击任一爻变阴阳 · 金色标出本步变化',controls,read,
+   bodyhead:example===0||example===1?'心与双肾':'本步只读卦画',
+   lights:example===0||example===1?[['heart',red,'心'],['kidneys',blue,'双肾']]:[],
+   under:'卦序据《周易》。变化操作为读图练习，不作占断。',
+   refs:source('table',[1,125],[1,133],[1,162],[2,48],[2,49])
  }
 }

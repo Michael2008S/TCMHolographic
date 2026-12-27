@@ -85,3 +85,31 @@
 #yiControls [data-yi=axis]{min-width:40%}
 #yiReturn{font-size:13px;color:var(--sea);padding:3px 0}
 #yiReturn:hover{background:transparent;text-decoration:underline}
+
+#yiLines>div,#yiLines button{display:grid;grid-template-columns:15% 35% 35% 15%;width:100%;align-items:center}
+#yiLines>div{color:var(--soft);font-size:12px;margin:10px 0}
+#yiLines button{padding:0;margin:3px 0;min-height:35px;font-size:12px}
+#yiLines button:nth-child(4){margin-bottom:10px}
+#yiDiagram #yiLines svg{width:74%;margin:auto;color:var(--sea)}
+#yiDiagram #yiLines svg:first-of-type{color:#92afae}
+#yiDiagram #yiLines .yiChanged{border-color:#a48a5a;background:#392f22}
+#yiDiagram #yiLines .yiChanged svg:last-of-type{color:var(--gold)}
+#yiControls :is([data-yi=upper],[data-yi=lower]){min-width:0;padding:6px 0 4px;font-size:13px}
+#yiControls svg{width:18px;margin:0 auto 3px;display:block}
+#yiControls [data-yi=operation]{font-size:12px;min-width:44px}
+#yiControls [data-yi=operation]:first-child{flex:1.5}
+#yiRead .yiRow{margin:7px auto}
+#yiRead .yiTrail button{min-width:40px;font-size:12px}
+#yiRead .label{font-size:12px;color:var(--soft)}
+#yiCarry{font-size:13px;color:var(--sea);margin-top:5px}
+#yiCarry:hover{background:transparent;text-decoration:underline}
+
+#yiTransport{margin:8px 0 4px}
+#yiTransport [aria-pressed=true]{border-color:var(--sea);color:var(--sea)}
+.yiShortcuts{display:none}
+@media(max-width:1000px){
+ .yiShortcuts{display:inline-flex;align-items:center;gap:12px;color:var(--sea);font-size:13px}
+ #yiPlot .yiShortcuts{display:flex;justify-content:center;margin-top:8px}
+ #yiPlot .yiShortcuts button{background:#163736}
+ #yiPanel{scroll-margin-top:10px}
+}

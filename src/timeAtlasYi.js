@@ -1,5 +1,6 @@
 import {hours,setHour} from './timeAtlasCycles.js'
-import {switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
+import {begin,change} from './timeAtlasYiLab.js'
+import {forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
@@ -7,7 +8,8 @@ const choices=(key,labels,current)=>labels.map((label,i)=>
 
 // Time Atlas owns the date, the view and all playback of the clock.
 export function setupYi($,render,jump){
- const s={section:0,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
+ let playback
+ const s={section:0,track:begin(),playing:false,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
    family:0,limb:0,rule:0,unit:0,phase:0,axis:0,
    flow:Number(!matchMedia('(prefers-reduced-motion: reduce)').matches),answers:[]}
  const parts=['yiLessons','yiPlot','yiPanel']
@@ -38,7 +40,10 @@ export function setupYi($,render,jump){
    $('yiDiagram').toggleAttribute('data-flow-paused',!s.flow)
    fill('yiDiagram',view.diagram)
    fill('yiLegend',view.legend)
-   fill('yiControls',view.controls)
+   $('yiTransport').hidden=!view.transport
+   fill('yiTransport',view.transport||'')
+   const carry=s.section===0||s.section===2?'<button id="yiCarry" data-yi="carry" data-n="0">带入卦象推演 →</button>':''
+   fill('yiControls',view.controls+carry)
    fill('yiRead',view.read)
    answer()
    $('legend').textContent=view.bodyhead+' · 仅作教学参照'
@@ -48,17 +53,54 @@ export function setupYi($,render,jump){
      <div id="yiSources">${view.refs}</div><small>传统取象与模型示意，不能据此诊断。</small>`
    return {lights:view.lights||[],routes:(view.routes||[]).map(id=>hours.findIndex(h=>h.id===id)),spot:view.spot}
  }
+ function pause(){
+   if(!s.playing)return false
+   clearInterval(playback)
+   s.playing=false
+   fill('yiTransport',lessons[5].figure(s).transport)
+   return true
+ }
+ function replay(){
+   const last=s.track.trail.length-1
+   if(!last)return
+   if(s.track.cursor===last)s.track.cursor=0
+   s.playing=true
+   playback=setInterval(()=>{
+     const focused=$('yiTransport').querySelector('[data-yi=replay]')?.matches(':focus')
+     if(++s.track.cursor>=last)pause()
+     render()
+     if(focused)$('yiTransport').querySelector('[data-yi=replay]').focus({preventScroll:true})
+   },1400)
+ }
+ function resetRails(){
+   $('right').scrollTop=0
+   $('left').scrollTop=0
+ }
  function act(b,time){
    const key=b.dataset.yi,n=Number(b.dataset.n)
-   const group=b.closest('#yiLessons,#yiDiagram,#yiControls,#yiQuiz')
+   const group=b.closest('#yiLessons,#yiDiagram,#yiControls,#yiQuiz,#yiRead,#yiTransport')
    if(key==='quiz'){
      s.answers[s.section]=n
      answer()
+   }else if(key==='carry'){
+     const seq=s.section===0?forms[s.gua]:stamp(s.scale?s.step:indexAt(time))
+     s.track=change(s.track,'carry',seq)
+     s.section=5
+     resetRails()
+     render()
+     $('yiLessons').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+     $('yiLessons').scrollIntoView({block:'nearest'})
+     return
+   }else if(s.section===5&&key!=='section'){
+     if(key==='restart')s.track=begin()
+     else if(key==='replay')replay()
+     else if(key==='history'||key==='seek'){
+       const to=key==='seek'?n:s.track.cursor+n
+       if(to>=0&&to<s.track.trail.length)s.track.cursor=to
+     }else s.track=change(s.track,key,n)
+     render()
    }else{
-     if(key==='section'){
-       $('right').scrollTop=0
-       $('left').scrollTop=0
-     }
+     if(key==='section')resetRails()
      if(key==='lens')s.dir=switchDirection(s.dir,s.lens,n,s.hold)
      if(key==='scale'&&n===1&&s.scale===0)s.step=indexAt(time)
      if(key==='flow'||key==='nextAxis'){
@@ -79,5 +121,5 @@ export function setupYi($,render,jump){
    if(axis===0){s.section=0;s.gua=0;s.layer=3}
    else{s.section=4;s.axis=axis}
  }
- return {update,act,fromMotion,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
+ return {update,act,fromMotion,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

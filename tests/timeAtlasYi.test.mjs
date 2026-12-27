@@ -102,3 +102,48 @@ test('V5.11 四方、中央分别读，三组升降都显示双方',()=>{
    assert.equal(figure({axis:a+1,flow:0}).diagram,v.diagram)
  }
 })
+
+import {gua,begin,change,describe,changed} from '../src/timeAtlasYiLab.js'
+
+test('V5.12 六十四种上下卦组合、384 次单爻变和三种可逆变化',()=>{
+ const numbers=new Set(),names=new Set()
+ for(const [a,low] of gua.entries())for(const [b,high] of gua.entries()){
+   const seq=yi.hex(low,high),v=describe(seq)
+   assert.equal(v.low,low)
+   assert.equal(v.high,high)
+   numbers.add(v.number)
+   names.add(v.name)
+   let track=change(change(begin(),'lower',a),'upper',b)
+   assert.equal(track.trail.at(-1).seq,seq)
+   const view=lessons[5].figure({track,playing:false})
+   assert.equal((view.diagram.match(/data-yi="flip"/g)||[]).length,6)
+   assert.doesNotMatch(view.controls+view.read+view.diagram+view.fighead,/undefined|NaN/)
+   assert.equal(view.lights.length,yi.forms.slice(0,2).includes(seq)?2:0)
+   for(let i=0;i<6;i++){
+     const result=change(track,'flip',i)
+     assert.equal(changed(seq,result.trail.at(-1).seq).length,1)
+     assert.notEqual(seq[i],result.trail.at(-1).seq[i])
+     assert.equal(change(result,'flip',i).trail.at(-1).seq,seq)
+   }
+   for(let op=0;op<3;op++){
+     const x=change(track,'operation',op)
+     assert.equal(change(x,'operation',op).trail.at(-1).seq,seq)
+   }
+ }
+ assert.equal(names.size,64)
+ assert.deepEqual([...numbers].sort((a,b)=>a-b),Array.from({length:64},(_,i)=>i+1))
+ for(let i=0;i<12;i++)assert.equal(describe(yi.stamp(i)).name,yi.cycle[i])
+})
+test('V5.12 泰否与既未济对读，从历史分叉保持起点',()=>{
+ assert.deepEqual(yi.forms.map(g=>describe(g).number),[63,64,11,12])
+ assert.deepEqual(yi.forms.map(g=>describe(g).right.filter(Boolean).length),[6,0,4,2])
+ const orig=change(begin(),'operation',0)
+ assert.equal(orig.trail[1].seq,yi.forms[1])
+ const prev={...orig,cursor:0}
+ const next=change(prev,'flip',0)
+ assert.equal(next.trail.length,2)
+ assert.equal(describe(next.trail[1].seq).name,'蹇')
+ assert.equal(orig.trail[0].seq,next.trail[0].seq)
+ assert.equal(change(begin('111000'),'operation',3).trail[1].seq,'110100')
+ assert.equal(change(next,'carry',yi.stamp(2)).trail[2].seq,yi.forms[2])
+})
