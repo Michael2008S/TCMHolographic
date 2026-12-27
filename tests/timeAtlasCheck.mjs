@@ -50,6 +50,28 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  assert.match(await text('#tags'),/体表/)
  assert.match(await text('#diff'),/气步选读/)
  await click('#reset')
+ await click('[data-mode="1"]')
+ await click('#manualWx summary')
+ await ui.locator('#temp').fill('25')
+ await ui.locator('#humid').fill('75')
+ await click('#manualSave')
+ assert.match(await text('#wxValues'),/25 °C/)
+ await click('[data-env="0"]')
+ assert.match(await text('#tags'),/汗液蒸发/)
+ await click('[data-h="1"]')
+ assert.match(await text('#wxContext'),/与所选时刻不同/)
+ await click('#syncWx')
+ assert.equal(await ui.locator('#hour').inputValue(),'04:00')
+ await click('#clearWx')
+ assert(!await ui.locator('#wxData').isVisible())
+ await p.route('https://data.weather.gov.hk/**',r=>r.fulfill({json:{
+  temperature:{recordTime:'2026-01-12T10:00:00+08:00',data:[{place:'Hong Kong Observatory',unit:'C',value:16}]},
+  humidity:{recordTime:'2026-01-12T10:00:00+08:00',data:[{place:'Hong Kong Observatory',unit:'percent',value:65}]}
+ },headers:{'access-control-allow-origin':'*'}}))
+ await click('#fetchWx')
+ await ui.locator('#wxData').waitFor()
+ assert.match(await text('#wxTime'),/天文台实况/)
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
 }

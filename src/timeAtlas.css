@@ -131,3 +131,12 @@ dialog::backdrop{background:#001113b5;backdrop-filter:blur(5px)}.notehead{positi
 #classic .verse{color:var(--light);font:17px/1.7 var(--serif)}
 #classic button{color:var(--hue);padding:6px 0}
 #classic p{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.panel button.action{background:var(--sea);color:#0c2928;font-weight:600}
+#screen .panel button.action:hover{background:#b3f1d8;color:#082321}
+.panel details{margin:10px 0;font-size:13px;border-block:1px solid var(--line);padding:10px 0}
+.panel summary{cursor:pointer;color:var(--gold)}
+#environment p{margin:8px 0}
+#environment #wxMsg{color:var(--gold)}
+#wxData{background:#0b1e22;border-radius:8px;padding:9px;margin-top:8px}
+#wxData h3{margin:0;font:500 17px/1.6 sans-serif}

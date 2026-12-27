@@ -104,3 +104,32 @@ for(let y=2000;y<2060;y++){
 assert.deepEqual(topics.map(set=>set.size),[10,36])
 assert.deepEqual(readingMap(autumn).map(m=>m.place),['小腿',null])
 assert.deepEqual(readingMap(following).map(m=>m.place),['下腹','体表'])
+import {point,weatherUrl,decodeWeather,fetchWeather} from '../src/timeAtlasWeather.js'
+import {serveWeather} from '../src/timeAtlasWeatherService.js'
+import {Readable} from 'node:stream'
+import {EventEmitter} from 'node:events'
+assert.deepEqual(point(22.301,114.22),{lat:22.3,lon:114.2})
+for(const p of [NaN,Infinity,'11',91,null])assert.throws(()=>point(p,0))
+assert.throws(()=>weatherUrl({provider:'https://example.com'}))
+assert(!weatherUrl({provider:'hko',lat:89}).includes('lat'))
+const row=(value,unit)=>({recordTime:'2026-09-26T13:00:00+08:00',data:[{place:'Hong Kong Observatory',unit,value}]})
+const hko={temperature:row(14,'C'),humidity:row(27,'percent')}
+assert.equal(decodeWeather('hko',hko).time,at('2026-09-26','13:00'))
+assert.throws(()=>decodeWeather('hko',{...hko,humidity:row(null,'percent')}))
+const grid={current:{time:1798348500,temperature_2m:14.6,relative_humidity_2m:25,wind_speed_10m:10.5},current_units:{time:'unixtime',temperature_2m:'°C',relative_humidity_2m:'%',wind_speed_10m:'km/h'}}
+const wx=await fetchWeather({provider:'grid',lat:22.30111,lon:114.223,private:'omit'},null,async(url,opts)=>{
+ assert.equal(opts.credentials,'omit')
+ assert.match(url,/^https:\/\/api\.open-meteo\.com\/v1\/forecast\?latitude=22.3&longitude=114.2&current=/)
+ assert(!url.includes('omit'))
+ return {ok:true,json:async()=>grid}
+})
+assert.equal(wx.temp,14.6)
+assert.throws(()=>decodeWeather('grid',{...grid,current_units:{}}))
+for(const valid of [true,false]){
+ const body=JSON.stringify({provider:'hko',note:'omit'})
+ const req=Object.assign(Readable.from([body]),{method:'POST',headers:{'x-guanluo':valid?'token':'','content-length':body.length,'content-type':'application/json',origin:'http://localhost'}})
+ const res=Object.assign(new EventEmitter(),{writeHead(status){this.status=status},end(v){this.data=v}})
+ await serveWeather(req,res,'localhost','token',async q=>{assert.equal(q.note,undefined);return decodeWeather('hko',hko)})
+ assert.equal(res.status,valid?200:403)
+ if(valid)assert.equal(JSON.parse(res.data).temp,14)
+}

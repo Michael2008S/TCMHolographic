@@ -1,4 +1,5 @@
 import {installedDictation,transcribe,attachSpeech} from './dictation.mjs'
+import {serveWeather} from '../src/timeAtlasWeatherService.js'
 import {createServer} from 'node:http'
 import {readFile,stat,mkdir,writeFile} from 'node:fs/promises'
 import {retrieve} from './vector.mjs'
@@ -55,6 +56,7 @@ const server=createServer(async(req,res)=>{
   if(req.headers.host!==address||(process.env.GUANLUO_SECRET&&req.headers['x-desktop-session']!==process.env.GUANLUO_SECRET)){res.writeHead(403);return res.end()}
   if(bridgeEnabled&&req.url==='/mcp')return mcpHttp.handle(req,res)
   if(bridgeEnabled&&req.url.startsWith('/agent-bridge/'))return agentBridge.handle(req,res)
+  if(req.url==='/time/weather')return serveWeather(req,res,address,models.token)
   if(req.url==='/settings/deepseek')return settings.handle(req,res,address,models.token)
   if(req.url==='/agent/step'||req.url==='/chat'||req.url==='/plan'||req.url==='/guide')return settings.plans.handle(req,res,address,models.token)
   if(!cloudOnly&&req.url.startsWith('/models/'))return models.handle(req,res,address,busy)

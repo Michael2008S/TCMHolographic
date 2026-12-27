@@ -1,6 +1,7 @@
 import {organLink} from './timeAtlasOrgans.js'
 import {setupMotion} from './timeAtlasMotion.js'
 import {readingMap} from './timeAtlasReadings.js'
+import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {stage} from './timeAtlasStage.js'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -35,7 +36,7 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
- const shell=$('screen'),motionView=setupMotion($)
+ const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
  const now=()=>clamp(Math.floor(Date.now()/60000)*60000)
  let a=read(now()),mode=0,layer='hour',focus='season',type='当前时刻快照',draw
  let feature='sense'
@@ -119,8 +120,9 @@ function body(s){
   html('summary','<p>试试切换年份，或点选其他气步，看哪一段跟着变。只换时辰，通常还读这两段。</p>')
   txt('legend','金色 · 全年　青色 · 本步　仅为古籍部位索引')
  }
+ const env=environment.update(s,mode===1)
  const lit=motionView.update(s,mode===3)
- draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit,mentions})
+ draw?.({mode,channels:mode?[]:channels,o,tint:color,choice,feature,link,lit,mentions,env})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -208,6 +210,7 @@ root.addEventListener('click',e=>{
   if(mode)$('center').click()
  }
  if(mode===3)motionView.act(b)
+ if(mode===1)environment.act(b)
  if(d.pick!=null)focus=+d.pick
  if(d.focus)focus=d.focus
  if(d.part){feature=d.part;$('center').click()}
@@ -231,7 +234,7 @@ $('dismiss').onclick=()=>$('notes').close()
 root.addEventListener('keydown',e=>e.stopPropagation())
 shell.addEventListener('close',()=>{
  stop()
- motionView.close();draw?.stop()
+ environment.clear();motionView.close();draw?.stop()
 })
 async function open(){
  if(shell.open)return

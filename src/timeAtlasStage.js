@@ -182,6 +182,18 @@ export async function stage($,source,onSelect){
   if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
   const {mode,mentions}=state
+  if(mode===1){
+    const {env}=state
+    if(env===2){
+     label(0,[.033,.686,.142],0,.34,'光照输入','眼部','#ffdf90')
+     label(1,[0,.727,.01],1,.22,'节律关联','脑部参照',jade)
+    }else if(env>=0){
+     const c=env===0?'#ffbf8c':'#9ddcff'
+     label(0,[-.29,.30,.04],0,.34,'皮肤血管',env===0?'可舒张':'可收缩',c)
+     label(1,[.33,.22,.04],1,.6,'一般机制',env===0?'汗液蒸发':'减少散热',c)
+    }
+    return
+  }
   if(mode===2){
     mentions.forEach((t,i)=>{
       if(!t.anchor)return
@@ -285,11 +297,12 @@ export async function stage($,source,onSelect){
    if(data.mode!==2||!data.mentions[index]?.place)index=0
    state=data
    const surface=state.mode===2&&state.mentions.some(t=>t.place==='体表')
-   set(parts.body,surface?'#87f5c6':'#72dac8',surface?1.22:.86)
+   const skin=['#ffb376','#84bcff'][state.env]
+   set(parts.body,skin||(surface?'#87f5c6':'#72dac8'),skin||surface?1.22:.86)
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
-     p.visible=state.mode!==2
+     p.visible=state.mode!==2&&state.mode!==1
      const active=state.lit?state.lit.includes(ids.indexOf(id)):id===ids[o]
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
