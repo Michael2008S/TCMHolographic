@@ -139,6 +139,28 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('example',34);await has('tags',/GV21 前顶/);await fits()
  await act('tab',3);await act('duet',2);await has('tags',/KI5 水泉/);await act('duet',3);await act('member',1)
  assert(!await el('stage').isVisible());await fits()
+ await open(38);await act('clue',3);await has('studyHeading',/问诊/);await fits()
+ await act('tab',1);await act('sourceMode',1);await has('studyText',/问诊/);await act('sourceMode',2);await has('studyGraphic',/没有可用记录/)
+ await act('tab',2);await act('dimension',8);await fits()
+ const sweep=ui.locator('.studyScan')
+ await act('motion',1)
+ await sweep.evaluate(async e=>{
+  const a=e.getAnimations()[0],t0=a.currentTime
+  await a.ready
+  for(let i=0;i<60&&a.currentTime-t0<60;i++)await new Promise(requestAnimationFrame)
+  if(a.playState!=='running'||a.currentTime-t0<20||getComputedStyle(e).transform==='none')throw Error('读图游标未运行')
+ })
+ await act('motion',0)
+ const times=await sweep.evaluate(async e=>{
+  const a=e.getAnimations()[0];await a.ready
+  const t=a.currentTime
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+  return [t,a.currentTime,a.playState]
+ })
+ assert(times[0]>0&&times[0]===times[1]&&times[2]==='paused')
+ await act('format',1);assert.equal(await sweep.count(),0)
+ await act('dimension',6);await has('studyGraphic',/待补/);await act('tab',3);await act('wrist',1);await act('arm',1)
+ await has('tags',/右腕部/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

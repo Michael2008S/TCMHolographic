@@ -11,5 +11,6 @@ import {bellLesson} from './timeAtlasBookSpirits.js'
 import {origins} from './timeAtlasBookOrigins.js'
 import {lineEvidence} from './timeAtlasBookEvidence.js'
 import {orderLesson} from './timeAtlasBookOrders.js'
+import {signsLesson} from './timeAtlasBookSigns.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson]

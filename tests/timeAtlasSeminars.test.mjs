@@ -386,3 +386,29 @@ test('V5.37　六十穴反查与十二经水往返，摘句不补序号，省称
   for(const [member,id] of ids.entries())assert.equal(check(37,{tab:3,duet,member}).scene?.mark.id,id)
  }
 })
+
+test('V5.38　八条记录可换来源，九方面中七组有图，气势与来去保留空位',()=>{
+ const m=moduleFor(38),s={...m.initial}
+ for(const [clue,[statement,method]] of ctx.clues.entries()){
+  m.change(s,'clue',clue)
+  const v=check(38,s)
+  assert(v.plot.includes(statement))
+  assert.equal(v.quiz[2],method)
+ }
+ for(let subjectMatter=0;subjectMatter<4;subjectMatter++){
+  assert.equal(check(38,{tab:1,subjectMatter,sourceMode:2}).plot.match(/未知/g).length>=4,true)
+  assert.match(check(38,{tab:1,subjectMatter,sourceMode:1}).bodyText,/问诊/)
+ }
+ for(let dimension=0;dimension<9;dimension++){
+  const v=check(38,{tab:2,dimension,motion:1}),ok=![6,7].includes(dimension)
+  assert.equal(v.play,ok);assert.equal(v.plot.includes('studyScan'),ok)
+  const a=check(38,{tab:2,dimension,motion:0})
+  assert.equal(v.plot,a.plot);assert(!a.play)
+  const t=check(38,{tab:2,dimension,format:1,motion:1})
+  assert(!t.play&&!t.plot.includes('<svg'))
+ }
+ for(let mixed=0;mixed<5;mixed++){
+  const a=check(38,{tab:3,mixed,wrist:1}),b=check(38,{tab:3,mixed,wrist:1,arm:1})
+  assert(!a.scene.mark&&a.scene.spot[0][0]===-b.scene.spot[0][0])
+ }
+})

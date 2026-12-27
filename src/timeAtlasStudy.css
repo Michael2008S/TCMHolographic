@@ -98,3 +98,6 @@
  #studyShelves{display:none}
  #studyTrail button{padding:8px}
 }
+@keyframes atlasReadAcross{to{transform:translateX(163px)}}
+.studyScan{animation:atlasReadAcross 4s linear infinite alternate paused}
+[data-study-active][data-reading-play] .studyScan{animation-play-state:running}

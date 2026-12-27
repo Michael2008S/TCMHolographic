@@ -37,7 +37,14 @@ export function setupStudy($,render,studySource){
  const options=list=>list.map(l=>`<option value="${l.version}">${title(l)}</option>`).join('')
  $('studyChoose').innerHTML='<optgroup label="基础十二课">'+options(lessons)+'</optgroup><optgroup label="两册联读">'+options(shelves)+'</optgroup>'
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
+ // SVG serialization changes empty tags. Compare the supplied plot instead,
+ // so pausing an opt-in animation keeps the actual frame and keyboard focus.
+ let currentPlot
  function fill(id,markup){
+   if(id==='studyGraphic'){
+     if(currentPlot===markup)return
+     currentPlot=markup
+   }
    const el=$(id)
    if(el.innerHTML!==markup)el.innerHTML=markup
  }
@@ -91,6 +98,7 @@ export function setupStudy($,render,studySource){
   if(!active){screen.removeAttribute('data-study-board');return}
   menu()
   const view=lesson.render?.(state,kit)
+  screen.toggleAttribute('data-reading-play',!!view?.play)
   const scene=view?.scene
   const noBody=!scene
   screen.toggleAttribute('data-study-board',noBody)
