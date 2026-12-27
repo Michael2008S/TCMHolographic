@@ -93,7 +93,7 @@ function render({tab,facet,left,right,reveal,pair,chart,spot,reading}){
    plot:figure(key+' · '+a+'与'+b,181,line(160,39,77,126)+line(160,39,243,126)+
     [[160,39,key],[77,126,a],[243,126,b]].map(([x,y,k],i)=>circle(x,y,i?49:36,mint)+text(x,y,k,gold,i?15:19)).join('')),
    caption:'先区分记载与解释，再到同为甘平页换两项比较。',
-   related:group('对照五行分类',linked(0,'看五味')),links:[{version:20,selection:{tab:2,axis:2}}]}
+   related:group('对照五行分类',linked(0,'归类示例 · 金配辛')),links:[{version:20,selection:{tab:2,axis:2},why:'换题 · 五味分类示例，未推断药物归味'}]}
  }
  if(tab===1){
   const a=sweet[left],b=sweet[right],parts=sweet.map(x=>x[0])

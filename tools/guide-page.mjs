@@ -6,6 +6,7 @@ import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {buildInfo} from './build-info.mjs'
 import {verifyGuideRelease} from './guide-release-check.mjs'
+import {copySeminars} from './web-seminars.mjs'
 import {gzipAsset} from './web-compression.mjs'
 import {legacyGuide} from '../src/guideDelivery.js'
 import pkg from '../package.json' with {type:'json'}
@@ -21,6 +22,7 @@ export async function buildGuidePage(){
  await writeFile('release/guide/'+file,html)
  await writeFile('release/guide/receipt.json',JSON.stringify({build,url:legacyGuide,meshes},null,2)+'\n')
  // A local mirror for the same fresh-profile phone test before publication.
+ await copySeminars(html,'release/guide/local')
  await copyFile('release/guide/'+file,'release/guide/local/index.html')
  for(const mesh of meshes)await copyFile('release/pwa/'+mesh,'release/guide/local/'+mesh)
  const audioFiles=(await readdir('speech/static-audio').catch(()=>[])).filter(f=>/^tts-[0-9a-f]{16}\.mp3$/.test(f))

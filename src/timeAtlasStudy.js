@@ -10,10 +10,11 @@ import {mind} from './timeAtlasStudyMind.js'
 import {water} from './timeAtlasStudyWater.js'
 import {material} from './timeAtlasStudyMaterial.js'
 import {zang} from './timeAtlasStudyZang.js'
-import {pick,row} from './timeAtlasStudyKit.js'
+import {shelves,shelfNames,goDeeper,topicBook} from './timeAtlasLibrary.js'
+import {materialIndex} from './timeAtlasStudyContext.js'
+import {pick,row,group} from './timeAtlasStudyKit.js'
 
 export const lessons=[zang,material,water,mind,fuLesson,network,rivers,elements,yinYang,constitution,reasoning,materiaMedica]
-const find=v=>lessons.find(l=>l.version===v)
 // Exact local terms only. Unrecognised questions, private information and
 // individual requests stay with the existing safety and conversation paths.
 export function studyTopic(question){
@@ -25,42 +26,90 @@ export function studyTopic(question){
   if(word===name)return {mode:7,version,selection:{}}
   if(Object.hasOwn(words,word))return {mode:7,version,selection:words[word]}
  }
+ return topicBook(word)
 }
-export function setupStudy($,render){
+export function setupStudy($,render,studySource){
  const screen=$('screen'),sections=['studyMenu','studyPlot','studyPanel']
- const memory=new Map()
- let lesson=lessons[0],state={...lesson.initial},answer
+ const memory=new Map(),trail=[],catalogue=[...lessons,...shelves]
+ const kit={...materialIndex}
+ let lesson=lessons[0],state={...lesson.initial},answer,expanded,loading,failed=false,active=false
  const title=l=>'V5.'+l.version+' · '+l.name
- $('studyList').innerHTML=lessons.map(l=>pick('lesson',l.version,l.name,false)).join('')
- $('studyChoose').innerHTML=lessons.map(l=>`<option value="${l.version}">${title(l)}</option>`).join('')
+ const options=list=>list.map(l=>`<option value="${l.version}">${title(l)}</option>`).join('')
+ $('studyChoose').innerHTML='<optgroup label="基础十二课">'+options(lessons)+'</optgroup><optgroup label="两册联读">'+options(shelves)+'</optgroup>'
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
- function select(v,patch){
-   const target=find(v)
+ function fill(id,markup){
+   const el=$(id)
+   if(el.innerHTML!==markup)el.innerHTML=markup
+ }
+ function load(){
+   if(loading)return
+   failed=false
+   loading=import('./timeAtlasSeminars.js').then(({seminars})=>{
+     expanded=new Map(seminars.map(l=>[l.version,l]))
+     if(shelves.some(s=>!expanded.has(s.version)))throw Error('课件版本不一致')
+     if(lesson.version>24){lesson=resolve(lesson.version);state={...lesson.initial,...state}}
+   }).catch(()=>{expanded=undefined;failed=true}).finally(()=>{
+     loading=null
+     if(active&&lesson.version>24&&screen.open)render()
+   })
+ }
+ function resolve(v){
+   const entry=catalogue.find(l=>l.version===v)
+   return expanded?.has(v)?{...entry,...expanded.get(v)}:entry
+ }
+ function select(v,patch,linked=false){
+   const target=resolve(v)
    if(!target)return
-   memory.set(lesson.version,state)
+   if(!linked)trail.length=0
+   if(lesson.render)memory.set(lesson.version,{...state})
    lesson=target
-   state=patch?{...lesson.initial,...patch}:memory.get(v)||{...lesson.initial}
+   state={...lesson.initial,...(patch??memory.get(v))}
+   if(!lesson.render)load()
    answer=undefined
    $('left').scrollTop=$('right').scrollTop=screen.scrollTop=0
    $('center').click()
  }
- function fill(id,markup){
-  const el=$(id)
-  if(el.innerHTML!==markup)el.innerHTML=markup
+ function menu(){
+   const v=lesson.version
+   const batch=v<25?0:1+Math.floor((v-25)/6)
+   const list=batch?shelves.slice((batch-1)*6,batch*6):lessons
+   const groups=['基础十二课',...shelfNames.slice(0,Math.ceil(shelves.length/6))]
+   fill('studyShelves',groups.map((label,i)=>pick('shelf',i,i?'两册 · '+label:label,i===batch)).join(''))
+   fill('studyList',list.map(l=>pick('lesson',l.version,l.name,v===l.version)).join(''))
+   $('studyChoose').value=String(v)
+   $('studyPrevious').disabled=v===(batch?25:13)
+   $('studyNext').disabled=v===(batch?shelves.at(-1).version:24)
+   $('studyVersion').textContent=title(lesson)
+   const prev=trail.at(-1)
+   $('studyTrail').hidden=!prev
+   if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>')
  }
- function update(active){
+ function update(on,clock){
+  active=on;kit.clock=clock
   screen.toggleAttribute('data-study-active',active)
   for(const id of sections)$(id).hidden=!active
   if(!active){screen.removeAttribute('data-study-board');return}
-  const view=lesson.render(state)
-  const {controls,plot,caption,subject,scene,bodyText,contrast,refs,quiz}=view
+  menu()
+  const view=lesson.render?.(state,kit)
+  const scene=view?.scene
   const noBody=!scene
   screen.toggleAttribute('data-study-board',noBody)
-  $('studyList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.value===lesson.version)))
-  $('studyChoose').value=String(lesson.version)
-  $('studyPrevious').disabled=lesson===lessons[0]
-  $('studyNext').disabled=lesson===lessons.at(-1)
-  $('studyVersion').textContent=title(lesson)
+  $('summary').replaceChildren()
+  screen.style.setProperty('--tide',scene?.lights?.[0]?.[1]||'#94e4cc')
+  $('seasonName').textContent='医理研习'
+  $('termName').textContent=view?.subject||lesson.name
+  $('termPoem').textContent=noBody?'':'空间参照'
+  $('legend').textContent=scene?.legend||'只标位置 · 不表示功能强弱'
+  $('studySource').hidden=!view
+  if(!view){
+    $('studyHeading').textContent=failed?'联读课件暂不可用':'正在展开两册联读…'
+    $('studyHeading').title=''
+    $('studyCaption').textContent=failed?'联网重试或完成离线安装，仍可直接学习基础十二课。':'首次打开时载入本版课件'
+    for(const id of ['studyGraphic','studyText','studyRefs','studyRelated','studyQuiz','studyFeedback'])fill(id,'')
+    fill('studyOptions',failed?pick('retry',0,'重新加载课件'):'')
+    return {lights:[],routes:[]}
+  }
+  const {controls,plot,caption,bodyText,contrast,refs,quiz}=view
   $('studyHeading').textContent=view.title
   $('studyHeading').title=view.title
   fill('studyOptions',controls)
@@ -68,16 +117,13 @@ export function setupStudy($,render){
   $('studyCaption').textContent=caption
   fill('studyText',`<p>${bodyText}</p><p class="studyThink">${contrast}</p>`)
   $('studyRefs').textContent=refs
-  fill('studyRelated',view.related||'')
+  const links=goDeeper(lesson.version,state)
+  const next=links.length?group('两册联读',links.map((o,i)=>pick('deeper',i,o.label+' ↗')).join('')):''
+  const extra=studySource&&view.teachers?.length?group('教师研读 · 看依据',view.teachers.map(({id},n)=>pick('teacher',n,kit.bookLessons.get(id).title)).join('')):''
+  fill('studyRelated',(view.related||'')+next+extra)
   const [question,choices,correct,detail]=quiz
   fill('studyQuiz',`<h3>${question}</h3>`+row('试着判断','answer',choices,answer,choices.length>3?2:choices.length))
   $('studyFeedback').textContent=answer==null?'':(answer===correct?'答对了。':'再想一步。')+detail
-  $('summary').replaceChildren()
-  screen.style.setProperty('--tide',scene?.lights?.[0]?.[1]||'#94e4cc')
-  $('seasonName').textContent='医理研习'
-  $('termName').textContent=subject||lesson.name
-  $('termPoem').textContent=noBody?'':'空间参照'
-  $('legend').textContent=scene?.legend||'只标位置 · 不表示功能强弱'
   return {lights:[],routes:[],...scene}
  }
  function act(b){
@@ -88,23 +134,43 @@ export function setupStudy($,render){
      el.focus({preventScroll:true})
      return
    }
-   const target=key==='lesson'?n:key==='step'?lesson.version+n:null
+   const target=key==='lesson'?n:key==='step'?lesson.version+n:key==='shelf'?n?25+6*(n-1):13:null
    const parent=b.parentElement.closest('[id]')?.id
+   const selector=`[data-study="${key}"][data-value="${value}"]`
+   if(key==='back'){
+     const prev=trail.pop()
+     if(!prev)return
+     select(prev.version,prev.state,true)
+     answer=prev.answer
+     render()
+     ;($(prev.parent)?.querySelector(prev.selector)||$('studyHeading')).focus({preventScroll:true})
+     ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
+     return
+   }
    if(target)select(target)
-   else if(key==='related'){
-     const item=lesson.render(state).links?.[n]
-     if(!item)return
-     select(item.version,item.selection)
+   else if(key==='retry')load()
+   else if(!lesson.render)return
+   else if(key==='teacher'){
+     const record=lesson.render(state,kit).teachers?.[n]
+     if(record)studySource(null,null,record)
+     return
+   }else if(key==='related'||key==='deeper'){
+     const view=lesson.render(state,kit)
+     const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
+     if(!item||!resolve(item.version))return
+     if(trail.length>=24)trail.shift()
+     trail.push({version:lesson.version,state:{...state},title:view.title,answer,
+       why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
+     select(item.version,item.selection,true)
    }else if(key==='answer')answer=n
    else{
      answer=undefined
-     if(lesson.change)lesson.change(state,key,n)
+     if(lesson.change)lesson.change(state,key,n,kit)
      else state[key]=n
      $('right').scrollTop=0
    }
    render()
-   const selector=`[data-study="${key}"][data-value="${value}"]`
-   const next=key==='related'?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
+   const next=['related','deeper','shelf'].includes(key)?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
    ;(next||$('studyChoose')).focus({preventScroll:true})
  }
  return {act,select,update}

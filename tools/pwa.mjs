@@ -1,5 +1,6 @@
 import {copyFile,readFile,readdir,writeFile,mkdir} from 'node:fs/promises'
 import {constants as fileFlags} from 'node:fs'
+import {copySeminars} from './web-seminars.mjs'
 import {writeWorker} from './web-assets.mjs'
 const dir='release/pwa/'
 await mkdir(dir,{recursive:true})
@@ -20,6 +21,6 @@ const html=(await readFile('.work/web/index.html','utf8'))
 await writeFile(dir+'index.html',html)
 const audioFiles=(await readdir('speech/static-audio').catch(()=>[])).filter(f=>/^tts-[0-9a-f]{16}\.mp3$/.test(f))
 for(const f of audioFiles)await copyFile('speech/static-audio/'+f,dir+f,fileFlags.COPYFILE_FICLONE)
-const files=['index.html','review-progress.json','app.webmanifest',...icons.map(i=>i.src)]
+const files=['index.html',await copySeminars(html,dir),'review-progress.json','app.webmanifest',...icons.map(i=>i.src)]
 await writeWorker(dir,files)
 console.log('已生成 '+dir+(audioFiles.length?'（含 '+audioFiles.length+' 条按需语音切片）':''))

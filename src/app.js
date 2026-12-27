@@ -1213,7 +1213,7 @@ function showChat(view){
   else {dissect([...view.ids]);visual.portrait(view.view)}
 }
 const tutor=initTeacher({
-  chat,showChat,
+  chat,showChat,openStudy:target=>timeAtlas.fromBook(target),
   toast,conversation,
   rememberRoute,
   onDirect(cmd){
@@ -1333,6 +1333,8 @@ async function ask(raw,manual=false){
   tutor.stopMic()
   returnTo=null
   $('query').value=''
+  if(manual&&!showcase.active&&!tutor.active&&!cloudOnly()&&timeAtlas.lookup(q,true))return
+  if(manual&&!showcase.active&&!tutor.active&&tutor.openBookQuestion(q))return
   if(tutor.active)return tutor.ask(q)
   if(manual&&!showcase.active&&!cloudOnly()&&timeAtlas.lookup(q))return
   if(!showcase.active&&guideMaker.request(q))return
@@ -1493,6 +1495,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(preview.active||walks.active)return
   if(!$('proposeBar').hidden){if(e.key==='Escape')$('cancelPick').click();return}
+  if($('readingDesk')?.open)return
   if(e.key==='Escape')toggleLayers(false)
   if(e.target.matches('input,button,textarea,a,select')||$('dialog').open||$('learning').open)return
   if(e.code==='Space'&&!$('motion').hidden){e.preventDefault();togglePlay()}
@@ -1718,6 +1721,7 @@ function runPlan(steps,sound=false,paused=false,credit=null,language,index=0,t=0
 const sheet=setupSheet()
 const landing=exploration({go,dissect,selected,icon,refresh:()=>sync(true)})
 const timeAtlas=setupTimeAtlas({
+  studySource:tutor.studySource,
   getSource:()=>visual?.mapData(),
   pause(){guide.stop();setPlaying(false);tutor.interrupt();stopCycle()},
   navigate(kind,s,o){
@@ -1784,7 +1788,7 @@ const guideMaker=setupGuide({
   player:showcase,scene:()=>visual,side:()=>side,ask:()=>turns.begin(),
   play:(steps,lang,index,paused,draft,t=0,sound=false)=>runPlan(steps,sound,paused,{author:draft.script?'观络 · AI 依据式组稿':'观络 · 编者示意',clock:createGuideClock(),complete:guideMaker.complete,notes:draft.rows.map(r=>r.citationData?.quote||''),tour:draft},lang,index,t)
 })
-const pocket=setupPocket({guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
+const pocket=setupPocket({openBookQuestion:tutor.openBookQuestion,guideMaker,openReading:item=>item.section?walks.almanac.readPlace(item):openVerses(item),openLayers:q=>openField(dialog,undefined,id=>visual.mapData().geometryFor(id),null,q),openStill:s=>displayShared(s,true),currentPath,chat,showChat,observation,conversation,playPlan:runPlan,openConcept,explore,graphEvidence,pause(){guide.stop();setPlaying(false);tutor.interrupt()}})
 const easy=setupEasy({
   enter(subject){
     guide.stop();setPlaying(false);focusViewer(false);layers.xray=null;layers.mix=false
@@ -2349,10 +2353,12 @@ createScene(choose,(id,faceIndex)=>{
   if(document.body.dataset.reviewKit&&location.protocol==='file:'&&location.hash){
     inspectOffline(document.body.dataset.reviewKit)
   }else sharing.listen()
+  tutor.openLocalReader()
 }).catch(e=>{
   console.error(e)
   $('loading').hidden=true
   readingMode.fail()
+  tutor.openLocalReader()
   $('motion').hidden=true
   bootAgent()
 })

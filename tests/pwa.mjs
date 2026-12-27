@@ -9,7 +9,7 @@ const expected=(await readdir(root)).filter(name=>/^mesh-[a-z]+-[0-9a-f]{16}\.bi
 assert.deepEqual(expected.map(f=>f.split('-')[1]).sort(),['abdomen','body','cage','chest','core','face','field','foot','hand','head','lobes','reference','torso','wrist'])
 if(process.platform==='darwin'&&spawnSync('/usr/bin/ruby',['-rwebrick','-e','exit']).status===0){
  const log=execFileSync('/bin/zsh',['tools/start-pwa.command','--check-ruby'],{timeout:45000,encoding:'utf8'})
- assert(log.includes((expected.length+6)+' 个文件，'+expected.length+' 个模型块'),log)
+ assert(log.includes((expected.length+7)+' 个文件，'+expected.length+' 个模型块'),log)
  console.log(log.trim())
 }
 const server=serve(root,0)

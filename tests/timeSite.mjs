@@ -18,6 +18,18 @@ try{
    assert((await p.reload()).fromServiceWorker())
    await p.waitForSelector('#loading',{state:'hidden'})
    assert.equal(await p.getAttribute('#inkToggle','aria-pressed'),'true')
+   // The new shelf must work after a cold, offline reload before any
+   // lesson has requested the module. It must only execute on demand.
+   const modules=()=>p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.initiatorType==='script'&&/seminar-/.test(r.name)).map(r=>r.workerStart))
+   assert.deepEqual(await modules(),[])
+   await tap('#openStudyAtlas')
+   const atlas=p.locator('#timeAtlas')
+   await atlas.locator('#studyChoose').selectOption('25')
+   await atlas.locator('#studyHeading').getByText(/曲泉 · 按本经/).waitFor()
+   const scripts=await modules()
+   assert.equal(scripts.length,1)
+   assert(scripts[0]>0)
+   await atlas.locator('#leave').click()
    const find=async name=>{
      await tap('#findAtlas');await p.fill('#findInput',name);await tap('#findOption0')
      await wait(800);await p.waitForSelector('#meshStatus',{state:'hidden'})

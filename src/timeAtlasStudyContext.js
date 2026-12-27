@@ -1,0 +1,9 @@
+import {bookLessons} from './teacherBooks.js'
+import {shuRows} from './timeAtlasStudyRivers.js'
+import {short,markedPoint} from './timeAtlasStudyChannels.js'
+import {inside,axes} from './timeAtlasStudyElements.js'
+import {roleFor} from './timeAtlasStudyRelations.js'
+
+// Only vetted, bundled records enter lesson templates. Optional PDFs and
+// personal packets are opened in the isolated teacher reader, never here.
+export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor}

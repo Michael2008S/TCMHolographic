@@ -7,11 +7,12 @@ export function serve(root,port=4196){
  const server=createServer(async(req,res)=>{
   const file=req.url.split('?')[0].slice(1)||'index.html'
   const chunk=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(file)
+  const seminar=/^seminar-[a-f0-9]{16}\.js$/.test(file)
   const audio=/^tts-[0-9a-f]{16}\.mp3$/.test(file)
-  if(!chunk&&!audio&&!Object.hasOwn(mime,file)||req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(404);return res.end()}
+  if(!chunk&&!seminar&&!audio&&!Object.hasOwn(mime,file)||req.headers.host!=='127.0.0.1:'+server.address().port){res.writeHead(404);return res.end()}
   try{
    const data=await readFile(new URL(file,root))
-   const contentType=chunk?'application/octet-stream':audio?'audio/mpeg':mime[file]
+   const contentType=seminar?'text/javascript; charset=utf-8':chunk?'application/octet-stream':audio?'audio/mpeg':mime[file]
    res.writeHead(200,{'Content-Type':contentType,'Cache-Control':audio?'public, max-age=31536000, immutable':'no-cache'})
    res.end(data)
   }catch(e){res.writeHead(e?.code==='ENOENT'?404:500);res.end()}

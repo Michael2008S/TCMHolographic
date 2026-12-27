@@ -27,6 +27,7 @@ worker=File.binread(File.join(root,'sw.js'))
 files['review-progress.json']='application/json' if worker.include?('"review-progress.json"')
 meshes=worker.scan(/"(mesh-[a-z]+-[0-9a-f]{16}\.bin)"/).flatten.uniq
 meshes.each{|name|files[name]='application/octet-stream'}
+worker.scan(/"(seminar-[0-9a-f]{16}\.js)"/).flatten.uniq.each{|name|files[name]='text/javascript'}
 server.mount_proc('/') do |req,res|
  name=req.path=='/' ? 'index.html' : req.path[1..-1]
  audio=name.match?(/\Atts-[0-9a-f]{16}\.mp3\z/) && File.file?(File.join(root,name))

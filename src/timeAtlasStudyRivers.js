@@ -88,7 +88,7 @@ function render({tab,channel:i,shu:n,side,sample}){
  return {...base,scene,title:q.code+' '+q.name+' · '+q.role+'穴',subject:q.name,plot:diagram(shuRows[i],n,tab===1)+facts,
   caption:tab===1?'水象从出到入，线宽只作比喻。':'同五穴按编号升序，跳号处还有其他经穴。',
   bodyText:reason,contrast:q.alias||'切到另一种读法，青色选点和人体侧别保持不动。换经可以比较同一角色的配属。',
-  related:group('同一角色对读',pick('counter',i^1,'换到'+short[i^1]+'的'+q.role+'穴')+linked(0,'对读五脏互藏')),links:[{version:20,selection:{}}],
+  related:group('同一角色对读',pick('counter',i^1,'换到'+short[i^1]+'的'+q.role+'穴')+linked(0,'固定例 · 肺金中之水')),links:[{version:20,selection:{},why:'固定示例 · 不沿用原穴的配行'}],
   refs:'Ⅰ 405 · 表 12、13　Ⅱ 295–296 · 表 6、7。'+(edge?edge.id+' 只证经穴归属。':'本地图谱归属待查。')}
 }
 function change(s,k,n){

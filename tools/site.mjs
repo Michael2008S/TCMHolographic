@@ -4,6 +4,7 @@ import {buildInfo} from './build-info.mjs'
 import pkg from '../package.json' with {type:'json'}
 import {readFile,readdir,writeFile,copyFile,mkdir} from 'node:fs/promises'
 import {constants as fileFlags} from 'node:fs'
+import {copySeminars} from './web-seminars.mjs'
 import {writeWorker} from './web-assets.mjs'
 import {siteAnalytics} from './site-analytics.mjs'
 import {buildGuidePage} from './guide-page.mjs'
@@ -62,7 +63,7 @@ await copyFile('release/guide/'+guide.file,out+guide.file)
 // Copy optional on-demand static audio clips without adding them to precache.
 const audioFiles=(await readdir('speech/static-audio').catch(()=>[])).filter(f=>/^tts-[0-9a-f]{16}\.mp3$/.test(f))
 for(const f of audioFiles)await copyFile('speech/static-audio/'+f,out+f,fileFlags.COPYFILE_FICLONE)
-const files=['index.html','atlas.html','credits.txt','progress.html','review-progress.json',...assets]
+const files=['index.html',await copySeminars(atlas,out),'atlas.html','credits.txt','progress.html','review-progress.json',...assets]
 if(process.env.GUANLUO_GA4_ID?.trim()){
  await write('ga.html','<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>观络访问统计</title><body></body>')
  files.push('ga.html')
