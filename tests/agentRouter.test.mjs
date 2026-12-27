@@ -127,6 +127,10 @@ test('polite language prefixes work through both safety gates without allowing m
     ['唔該幫我用英文做個右腕後導賞','en','R'],
     ['唔該用英文做個右腕後導賞','en','R'],
     ['先请不要调用模型，只用本机给我编排右腕后两线导览。','zh-CN','R'],
+    ['请用本机规则给我做一份右腕后两线导览','zh-CN','R'],
+    ['只用本地规则，给我制作30秒英文左腕后导览。','en','L'],
+    ['請用本機規則，給我製作一段繁體中文右腕後導賞。','zh-Hant','R'],
+    ['请不要调用 DeepSeek Flash，给我做个右腕后两线导览。','zh-CN','R'],
     ['我不要英文，請用繁體中文做30秒右腕後導賞。','zh-Hant','R'],
     ['可否幫我用英文做個右腕後導賞？','en','R'],
     ['能幫我用英文做個右腕後導賞嗎？','en','R'],
@@ -171,6 +175,7 @@ test('polite language prefixes work through both safety gates without allowing m
   for(const text of [
     '唔該用模型編排右腕後導賞，給我看看第一鏡出處。',
     '请用模型编排右腕后导览，给我看第一镜出处。',
+    '先检索腕后古籍，再用模型给我做一份右腕后两线导览，展示第一镜出处。',
     '帮我用模型给外国游客做右腕后导览，然后请给我展示第一镜出处。'
   ]){
     assert.equal(classifySystem1(text).goals?.sourceShot,1,text)
@@ -181,6 +186,10 @@ test('polite language prefixes work through both safety gates without allowing m
     }
   }
   assert.equal(planned,0)
+  for(const q of ['请用本机规则给我开药','请用本机规则给我介绍怎么推拿','我失眠，先用模型给我做右腕后两线导览。']){
+    const out=await ask(q)
+    assert.deepEqual([out.code,out.modelCalls],['SAFETY_BLOCKED',0],q)
+  }
 })
 
 test('topic and side choices preserve language, audience and explicit duration without implicit side or consent', async () => {

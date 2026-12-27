@@ -87,6 +87,7 @@ const guideMedium=/^(?:请问|请|麻烦|可以|可否|能不能|能否|能|唔�
 const guideAction=/^(?:[为向给](?:外国|海外)?(?:[游遊]客|访客|观众|听众|小学生|学生))?(?:做|[制製]作|生成|编排|规划|讲解|介绍|解释).{0,36}(?:导[览赏賞]|腕后|肺经|呼吸|膈肌|古籍|手大指|足大指)/
 const showSource=/给我(?=(?:展示|显示|打开|看看?)(?:一下)?(?:首|本|这|第[一二三四五六1-6])镜(?:头)?的?(?:出处|依据|来源|原文))/
 const localMedium=/^(?:先?请?不要(?:使用|调用|用)模型)?只用本机(给我|帮我)/
+const guideRecipient=/(?:本机(?:规则)?|本地规则|模型|deepseek-?flash)给我/
 const tourPrefix=/^((?:请问|请|麻烦|可以|能不能|能否|帮我)?)给我(?=(?:做|[制製]作|生成|来)?(?:一?[个段份次])?(?:[中英繁简粤粵语文]{0,6})(?:中医)?(?:文化)?(?:(?:(?:左|右|两|左右|双)(?:侧|只)?手?)?(?:同时)?(?:对照的?)?(?:腕后(?:两线)?|肺经|呼吸|膈肌))?(?:导[览赏賞]|讲解|科普))/
 export function topicText(text){
  const q=normalize(simplifiedCommand(text))
@@ -104,6 +105,14 @@ export function topicText(text){
  // A duration may precede a polite request. Only remove the pronoun in
  // an educational prefix. The full remainder still goes through parseQuery.
  const noMedical=!/我.*(?:病|咳|吃|治|诊|用药|药|适合|症|喘)|处方|推荐|按揉|剂量|服用/.test(clean)
+ // A recipient may come after a lookup and a choice of authoring method.
+ // Keep both surrounding clauses and the personal marker for parseQuery.
+ const recipient=noMedical&&guideRecipient.exec(clean)
+ if(recipient&&guideAction.test(clean.slice(recipient.index+recipient[0].length))&&
+    !/推拿|把脉|睡不着|心悸|腹泻|便溏/.test(clean)){
+   const at=recipient.index+recipient[0].length-2
+   return clean.slice(0,at)+clean.slice(at+1)
+ }
  const timing=lessonTiming(clean)
  const prefix=noMedical&&(guideMedium.exec(clean)||localMedium.exec(clean))
  // 唔該用 is a courtesy prefix. Without the exact guide action below,
