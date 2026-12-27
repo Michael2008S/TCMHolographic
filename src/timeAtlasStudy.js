@@ -97,7 +97,8 @@ export function setupStudy($,render,studySource){
   $('summary').replaceChildren()
   screen.style.setProperty('--tide',scene?.lights?.[0]?.[1]||'#94e4cc')
   $('seasonName').textContent='医理研习'
-  $('termName').textContent=view?.subject||lesson.name
+  const region=lesson.version>=25&&(scene?.spot?.[2]||scene?.lights?.[0]?.[2])
+  $('termName').textContent=view?.subject||region||lesson.name
   $('termPoem').textContent=noBody?'':'空间参照'
   $('legend').textContent=scene?.legend||'只标位置 · 不表示功能强弱'
   $('studySource').hidden=!view

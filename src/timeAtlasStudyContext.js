@@ -1,3 +1,4 @@
+import * as yi from './timeAtlasYiModel.js'
 import {waterNodes,waterEdges,paths as waterPaths} from './timeAtlasStudyWater.js'
 import {bookLessons} from './teacherBooks.js'
 import {shuRows} from './timeAtlasStudyRivers.js'
@@ -7,4 +8,4 @@ import {roleFor} from './timeAtlasStudyRelations.js'
 
 // Only vetted, bundled records enter lesson templates. Optional PDFs and
 // personal packets are opened in the isolated teacher reader, never here.
-export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths}
+export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi}

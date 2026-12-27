@@ -262,9 +262,10 @@ export async function stage($,source,onSelect){
   if(!width||!height)return
   $('turn').textContent=Math.cos(root.rotation.y)>.01?'背面':'正面'
   root.updateMatrixWorld()
-  if(anchor){
+  const target=anchor||(state?.mode===7&&state.overlay?.spot?.[0])
+  if(target){
     // Keep a selected extremity in frame when the body turns in close-up.
-    const focus=vector(anchor).applyQuaternion(root.quaternion)
+    const focus=vector(target).applyQuaternion(root.quaternion)
     const t=Math.min(1,(zoom-1)/.94),x=focus.x*t,y=focus.y*t-.042*height/unit
     camera.left=x-width/(2*unit);camera.right=x+width/(2*unit)
     camera.top=y+height/(2*unit);camera.bottom=y-height/(2*unit)
@@ -286,7 +287,7 @@ export async function stage($,source,onSelect){
   camera.left=-width/(2*unit);camera.right=-camera.left
   camera.top=y0+height/(2*unit);camera.bottom=y0-height/(2*unit)
   camera.updateProjectionMatrix()
-  $('fit').textContent=zoom>1.15?'看全身':anchor?'看选穴':detail?.place?'看'+detail.place:'看胸腹'
+  $('fit').textContent=zoom>1.15?'看全身':anchor?'看选穴':state?.mode===7&&state.overlay?.spot?'看'+state.overlay.spot[2]:detail?.place?'看'+detail.place:'看胸腹'
   draw()
  }
  function tick(t){

@@ -178,3 +178,22 @@ test('V5.29　三条出路按四项回查，切回原图撤心，所有旧课步
  for(let pair=0;pair<6;pair++)for(let way=0;way<2;way++)check(29,{tab:3,pair,way})
  for(let mode=0;mode<3;mode++)check(29,{tab:4,mode})
 })
+
+test('V5.30　面舌同部位换册，眼掌按卦换侧，重叠文字与图注可独立回查',()=>{
+ for(let sector=0;sector<5;sector++)for(const fromBook of [0,1])for(const viewpoint of [0,1])check(30,{sector,fromBook,viewpoint})
+ for(let tongueZone=0;tongueZone<4;tongueZone++)for(const fromBook of [0,1]){
+   const whole=check(30,{tab:1,whole:1,tongueZone,fromBook})
+   assert.doesNotMatch(whole.plot,/data-study="tongueZone"/)
+   assert(check(30,{tab:1,tongueZone,fromBook}).title.includes(fromBook?'图 26':'图 104'))
+ }
+ for(let part=0;part<5;part++)check(30,{tab:2,part})
+ for(const tab of [3,4])for(let pos=0;pos<(tab===3?8:9);pos++)for(const gloss of [0,1]){
+   const key=tab===3?'eye':'hand',patch={tab,gloss,[key+'Cell']:pos}
+   const left=check(30,{...patch,[key]:0}),right=check(30,{...patch,[key]:1})
+   assert(left.scene.spot[0][0]>0&&right.scene.spot[0][0]<0)
+   assert.equal(left.title.split(' · ')[2],right.title.split(' · ')[2])
+   assert.match((tab===3?left:right).plot,/推演/)
+   assert(!check(30,{...patch,plane:1}).scene)
+ }
+ for(const [gloss,word] of ['脾','胃'].entries())assert(check(30,{tab:4,palmCell:7,gloss}).plot.includes('</b>'+word+'</div>'))
+})

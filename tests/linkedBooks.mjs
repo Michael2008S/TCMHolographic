@@ -82,6 +82,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('notes',0);assert.equal(await button('waterPoint',14).count(),0)
  await act('tab',2);await act('meaning',4);assert(!await el('stage').isVisible());await fits()
  await act('tab',3);await act('pair',3);await act('way',1);await has('studyHeading',/呼吸/);await fits()
+ await open(30);await act('sector',3);await act('fromBook',1);await has('studyHeading',/图 25.*肺/);await fits()
+ await act('tab',1);await act('tongueZone',1);await act('whole',1);assert.equal(await button('tongueZone',1).count(),0)
+ await act('tab',3);await act('eyeCell',0);await has('studyHeading',/右 · 震 · 图右/);await fits()
+ await act('eye',0);await has('studyHeading',/左 · 震 · 图左/);await has('tags',/左眼区/)
+ await el('fit').click();await has('fit',/看全身/)
+ await act('tab',4);await act('palmCell',7);await act('gloss',1);await act('hand',1);await has('tags',/右手部/);await has('termName',/^掌八卦$/)
+ await act('plane',1);assert(!await el('stage').isVisible());await fits()
+ await shot('books-30-'+Number(phone))
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

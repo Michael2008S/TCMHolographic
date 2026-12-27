@@ -24,7 +24,7 @@ function waterMap(s,c,trace){
    svg+=path(curve,on?gold:ink,i===edge?3.7:on?2.4:1.4,'marker-end="url(#river'+(on?0:1)+')"'+(edge===i?' class="studyTrace"':''))
  }
  svg+=text(50,230,'别浊',blue,12)+text(84,166,'分清',blue,12)+text(120,147,'升',mint,12)+text(118,68,'宣',mint,12)+
-   text(189,184,'降',blue,12)+text(243,211,'升',blue,12)+text(278,149,'疏',mint,12)+text(276,73,'通道',mint,12)
+   text(189,184,'降',blue,12)+text(247,222,'升',blue,12)+text(278,149,'疏',mint,12)+text(276,73,'通道',mint,12)
  if(s.notes)svg+=text(131,306,'图后补读',rose,12)
  const pins=c.waterNodes.slice(0,s.notes?15:14).map(([l,x,y],k)=>
    [x,y,'waterPoint',k,l,end===k,k===7?99:63,k===14?rose:mint])

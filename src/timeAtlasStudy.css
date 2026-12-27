@@ -17,6 +17,8 @@
 #studyPlot,#studyPanel{min-width:0}
 .studyGroup{margin:10px 0}
 .studyGroup small,#studyCaption,#studyRefs{display:block;margin:5px 0;line-height:1.65}
+#studySource button{display:block;margin:8px 0}
+#studyList button{text-wrap:balance}
 #studyRefs{color:var(--gold);font-size:13px}
 .studyRow{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 .studyLinks,.studyShortcuts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
