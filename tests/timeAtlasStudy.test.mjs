@@ -1,3 +1,4 @@
+import {elements,inside,axes} from '../src/timeAtlasStudyElements.js'
 import {edges} from '../src/graphData.js'
 import {rivers,shuRows} from '../src/timeAtlasStudyRivers.js'
 import {channels,routes} from '../src/routes.js'
@@ -217,4 +218,30 @@ test('V5.19 十二经水与两册五输表逐名核对，60 个点各有唯一�
  assert.deepEqual(shuRows.flatMap(r=>r.points.filter(p=>p.alias).map(p=>p.code)),['BL66','GB44'])
  assert.equal(studyTopic('鱼际为什么叫鱼际').selection.sample,0)
  assert.equal(studyTopic('LU10'),undefined)
+})
+
+test('V5.20 逐脏读互藏、区分生克和乘侮、逐栏读类象、十干两种口径',()=>{
+ assert.equal(inside.length,5)
+ assert.equal(axes.length,16)
+ const phases='木火土金水'
+ for(let organ=0;organ<5;organ++){
+  assert.equal(inside[organ].length,5)
+  for(let inner=0;inner<5;inner++){
+   const v=checkView(elements,{organ,inner})
+   assert.deepEqual(v.scene.lights.map(a=>a[0]),[organs[organ][5]])
+   assert(v.title.endsWith(phases[organ]+'中之'+phases[inner]))
+   const pair=checkView(elements,{tab:1,organ,tie:inner})
+   assert.equal(pair.scene.lights[1][0],organs[(organ+[1,2,2,3,2][inner])%5][5])
+  }
+  for(let axis=0;axis<16;axis++){
+   assert.equal(axes[axis][1].length,5)
+   assert(checkView(elements,{tab:2,organ,axis}).title.endsWith(axes[axis][1][organ]))
+  }
+ }
+ for(const [stem,z] of ['胆','肝','小肠','心','胃','脾','大肠','肺','膀胱','肾'].entries()){
+  const view=checkView(elements,{tab:3,stem})
+  assert(view.title.endsWith(z+phases[stem>>1]+'与'+'土金水木火'[stem%5]+'运'))
+ }
+ assert.equal(studyTopic('五行互藏').version,20)
+ assert.equal(studyTopic('五志').version,16)
 })
