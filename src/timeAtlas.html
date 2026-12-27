@@ -1,13 +1,23 @@
 <dialog id="screen" aria-label="天人时序"><div class="container">
 <header>
   <h1><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="20" cy="20" r="18"/><ellipse cx="20" cy="20" rx="9" ry="18" transform="rotate(-40 20 20)"/><path d="M5 30 Q15 4 35 10 M5 30 Q24 36 35 10"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>观络 <span>天人时序</span></h1>
-  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="6">医易同观</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button><button data-mode="5">AI 导览</button></nav>
+  <nav aria-label="观察视角" id="tabs"><button data-mode="0" aria-pressed="true">时序藏象</button><button data-mode="3">气机推演</button><button data-mode="6">医易同观</button><button data-mode="7">医理研习</button><button data-mode="2">内经原典</button><button data-mode="1">环境对照</button><button data-mode="4">身体档案</button><button data-mode="5">AI 导览</button></nav>
   <div class="links"><button id="now">回到此刻</button><button id="help">读图依据</button><button id="leave" autofocus>返回观络</button></div>
 </header>
 <div id="trail" hidden><span id="trailName"></span><span id="trailLine"></span><div><button id="returnGuide">回到导览</button><button id="continueGuide">下一步</button></div></div>
 <div id="yiLessons" role="group" aria-label="医易同观课程" hidden></div>
+<div id="studyMenu" hidden>
+  <div id="studyList" role="group" aria-label="医理研习课程"></div>
+  <div class="studyBar"><button id="studyPrevious" data-study="step" data-value="-1">上一课</button><select id="studyChoose" aria-label="选择医理研习课程"></select><button id="studyNext" data-study="step" data-value="1">下一课</button></div>
+</div>
 <main>
   <section id="left" class="rail">
+    <section id="studyPlot" aria-label="研习图" tabindex="-1" hidden>
+      <div id="studyOptions"></div>
+      <div id="studyGraphic"></div>
+      <small id="studyCaption"></small>
+      <div class="studyShortcuts"><button data-study="jump" data-value="studyPanel">读解说 ↓</button><button class="studyToBody" data-study="jump" data-value="view">看人体</button></div>
+    </section>
     <section id="yiPlot" hidden>
      <h2 id="yiTitle"></h2><div id="yiDiagram"></div><small id="yiLegend"></small>
      <div id="yiTransport" hidden></div>
@@ -41,6 +51,15 @@
     <small id="legend"></small>
   </section>
   <section class="rail right" id="right">
+    <section id="studyPanel" aria-label="医理解读" tabindex="-1" hidden>
+      <small id="studyVersion"></small>
+      <div aria-live="polite"><h2 id="studyHeading" tabindex="-1"></h2><div id="studyText"></div></div>
+      <div id="studyRelated"></div>
+      <div id="studyQuiz"></div><p id="studyFeedback" role="status"></p>
+      <div id="studySource"><small>潘毅《寻回中医失落的元神》· PDF 页序</small>
+      <span id="studyRefs"></span><small>传统理论研习 · 释义与定位待专业复核。请勿用于自诊或用药。</small></div>
+      <div class="studyShortcuts"><button data-study="jump" data-value="studyPlot">回到研习图 ↑</button></div>
+    </section>
     <section id="yiPanel" hidden>
      <small id="yiTopic"></small><h2 id="yiQuestion"></h2><p id="yiLead"></p>
      <div id="yiRead" aria-live="polite"></div>
@@ -165,7 +184,7 @@
      <div class="row"><button class="play" data-play="day"><span></span>一日</button><div id="hours"></div></div>
   </section>
 </main>
-<footer><span>天人时序 · 医易同观 V5.12 · 通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
+<footer><span>天人时序 · 医易同观与医理研习 · 通用人体 · 传统配属与教学示意，亮度不表示功能强弱或疾病风险。</span><span>拖动旋转，滚轮缩放。可切换日期、节气或时辰。</span></footer>
 <dialog id="notes" aria-label="读图依据">
   <div class="notehead"><h2>读图依据</h2><button id="dismiss">关闭 ×</button></div>
   <h3>如何在同一个人身上看时间</h3>
@@ -186,6 +205,8 @@
   <h3>地点和时间</h3>
   <p>点「定位一次」才请求浏览器定位，系统定位服务可能联网。桌面版或权限受限时可改选城市或填写十进制度，南纬、西经取负值。点「查询天气」才向对应服务查询当下数据，网络服务会收到 IP。使用本站不传坐标。格点只提交约到 0.1° 的经纬度。关闭天人时序即清除本次地点和天气。</p>
   <p>温度、相对湿度、风速依次显示。香港天文台取本站同一时次温湿度，格点为模型估算。所有时间均按 UTC+8 显示，换城市不会改变历法和时辰。天气与传统六气并排阅读，不能互相换算。人体情境为独立选择的科普图示。<a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">格点数据说明</a> ｜ <a href="https://open-meteo.com/en/terms" target="_blank" rel="noreferrer">使用条件</a></p>
+  <h3>医理研习</h3>
+  <p>按课程选择图中的分支，换个角度阅读。Ⅰ、Ⅱ 分别为潘毅《寻回中医失落的元神》两册，封面计第 1 页。文字是课程转述，图为重新组织的关系示意。人体只作空间参照。没有可靠位置的概念仅用关系图。练习不读取档案、时间或环境，不评估个人健康。</p>
   <h3>医易同观</h3>
   <p>潘毅《寻回中医失落的元神》Ⅰ 为易之篇、道之篇，Ⅱ 为象之篇。数字按两册 PDF 文件页序。卦画自下而上读，阳连阴断。卦位、传统藏象与三维人体分别表示结构、类比与空间参照。所示关系不用于诊断、处方或推测器官活动。</p>
   <h3>把方向和时间分开读</h3>

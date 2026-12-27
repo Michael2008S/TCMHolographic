@@ -1,6 +1,8 @@
 # 观络 GuanLuo · 观察中医的文化脉络
 
-开源软件 · 本地优先 · 无需账号 · **5.12.0-preview.1**
+开源软件 · 本地优先 · 无需账号 · **5.24.0-preview.1**
+
+- **5.24.0**　从[观络首页](https://michael2008s.github.io/TCMHolographic/atlas.html)进入[医理研习十二课](./docs/medical-study.md)。选择「肺主行水」联读水液运行，切换鱼际的经穴编号和五输角色，或用同一段材料练习区分症、证、病与机。课程与问题入口均可离线使用。
 
 - **5.12.0**　[打开观络](https://michael2008s.github.io/TCMHolographic/atlas.html)，从「天人时序 → 医易同观」进入[六堂互动课](./docs/yi-atlas.md)。可在三维人体上对读心肾、八卦取象与十二经，拨动时辰观察消息卦变化，也能从任意一爻开始推演并回放。
 - **5.6.0**　用自然语言[安排三维导览](./docs/competition-delivery.md)，指定观察角度，核对某一镜的多条出处，也可以选择修改整篇或剩余镜头。打开[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，从首页进入「天人时序」，试试用「秋分示例」对照不同年份与时辰。参见[天人时序使用说明](./docs/time-atlas.md)。

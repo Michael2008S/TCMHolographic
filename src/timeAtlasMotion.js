@@ -81,5 +81,5 @@ export function setupMotion($){
    if(b.id==='motionPause'){hold=!hold;run()}
    if(b.id==='motionRate'){rate=rate===2?.5:rate*2;b.textContent=rate+' ×'}
  }
- return {act,update,example(annual){year=annual;index=4;if(active)reset()},close(){active=false;run()}}
+ return {act,update,example(annual,pattern=4){year=annual;index=pattern;if(active)reset()},close(){active=false;run()}}
 }

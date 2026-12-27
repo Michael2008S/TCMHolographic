@@ -5,6 +5,8 @@ import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {setupArchive} from './timeAtlasArchive.js'
 import {setupGuide} from './timeAtlasGuide.js'
 import {stage} from './timeAtlasStage.js'
+import {setupStudy,studyTopic} from './timeAtlasStudy.js'
+import studyCss from './timeAtlasStudy.css'
 import {setupYi} from './timeAtlasYi.js'
 import yiCss from './timeAtlasYi.css'
 import css from './timeAtlas.css'
@@ -34,12 +36,13 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const host=document.createElement('div')
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
- root.innerHTML='<style>'+css+yiCss+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
+ root.innerHTML='<style>'+css+yiCss+studyCss+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
  const $=id=>root.getElementById(id)
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
+ const studyView=setupStudy($,render)
  const yiView=setupYi($,render,jump)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
@@ -134,8 +137,9 @@ function body(s){
  const lit=motionView.update(s,mode===3)
  guideView.update(s,o,mode,type==='记录对照'?duo[1]:s)
  const yi=yiView.update(s,mode===6)
+ const overlay=studyView.update(mode===7)||yi
  const guided=mode===5
- draw?.({mode:guided?0:mode,yi,channels:yi?yi.routes:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
+ draw?.({mode:guided?0:mode,overlay,channels:overlay?overlay.routes:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
 }
 function comparison(){
  $('versus').hidden=!duo
@@ -218,7 +222,10 @@ function openLesson(item){
  render()
  if(innerWidth<700&&mode===5)$('right').scrollIntoView({block:'start'})
 }
-function pick(n){stop();mode=0;focus=n;render()}
+function pick(n){
+ if(mode===7)return
+ stop();mode=0;focus=n;render()
+}
 root.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b||b.disabled)return
@@ -231,6 +238,7 @@ root.addEventListener('click',e=>{
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
  if(b.id==='leave'){shell.close();return}
+ if(d.study){studyView.act(b);return}
  if(d.yiJump){
    const target=$(d.yiJump)
    target.scrollIntoView({block:'start'})
@@ -264,6 +272,7 @@ root.addEventListener('click',e=>{
  if(d.step!=null){jump(inStep(a,d.type,+d.step));return}
  if(d.year){jump(shiftYear(a,+d.year));return}
  if(d.mode!=null){
+  if(mode===7||+d.mode===7)$('left').scrollTop=0
   guideView.leave();$('right').scrollTop=0;mode=+d.mode
   if(innerWidth<700&&(mode===4||mode===5))requestAnimationFrame(()=>$('right').scrollIntoView({block:'start'}))
   if(mode)$('center').click()
@@ -302,8 +311,18 @@ function detach(){
  host.remove()
 }
 shell.addEventListener('close',detach)
-async function open(){
+function launch({mode:next,version,selection}){
+ stop();guideView.leave();mode=next
+ if(mode===7)studyView.select(version,selection)
+ else if(mode===3)motionView.example(false,5)
+ else{focus='season';feature='sense';layer='hour'}
+ $('left').scrollTop=$('right').scrollTop=0
+ $('center').click()
+ open(true)
+}
+async function open(direct=false){
  if(shell.open)return
+ if(!direct&&mode===7)mode=0
  // The native close event can still be queued when the user reopens.
  detach()
  pause()
@@ -325,6 +344,12 @@ async function open(){
  }finally{starting=false}
 }
 init();stop()
-document.getElementById('openTimeAtlas').onclick=open
-return {open,get active(){return shell.open}}
+document.getElementById('openTimeAtlas').onclick=()=>open()
+document.getElementById('openStudyAtlas').onclick=()=>launch({mode:7,version:13})
+return {open,lookup(q){
+ const target=studyTopic(q)
+ if(!target)return false
+ launch(target)
+ return true
+},get active(){return shell.open}}
 }

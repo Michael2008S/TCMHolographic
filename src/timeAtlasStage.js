@@ -60,11 +60,11 @@ async function unpack(source){
  return parts
 }
 function routeLayer(parent,source){
- const samples=routes.slice(0,12).map((r,i)=>i?r.sides.map(({line,branch,marks})=>({lines:branch?[line,branch]:[line],points:marks.map(m=>m.position)})):source.lungSides)
+ const samples=routes.map((r,i)=>i?r.sides.map(({line,branch,marks})=>({lines:branch?[line,branch]:[line],points:marks.map(m=>m.position)})):source.lungSides)
  const cache=new Map(),base=new T.Group()
  parent.add(base)
  const light=new T.LineBasicMaterial({color:'#8ce2cc',transparent:true,depthWrite:false,opacity:.19})
- for(const sides of samples)for(const side of sides)for(const line of side.lines){
+ for(const sides of samples.slice(0,12))for(const side of sides)for(const line of side.lines){
    const obj=new T.Line(new T.BufferGeometry().setFromPoints(line.map(vector)),light)
    obj.renderOrder=5;base.add(obj)
  }
@@ -89,14 +89,19 @@ function routeLayer(parent,source){
   }
   parent.add(group);return group
  }
- return ids=>{
-   base.visible=!!ids.length
+ const beacon=new T.Mesh(new T.SphereGeometry(.014,18,14),new T.MeshBasicMaterial({color:'#88fff6',depthTest:false,transparent:true}))
+ beacon.renderOrder=9;beacon.visible=false;parent.add(beacon)
+ return (ids,mark)=>{
+   base.visible=ids.some(i=>i<12)
    for(const c of cache.values())c.visible=false
    ids.forEach((id,i)=>{
      const key=id+'-'+i
      if(!cache.has(key))cache.set(key,make(id,i))
      cache.get(key).visible=true
    })
+   const pos=mark&&samples[ids[0]]?.[mark.side]?.points[mark.index]
+   beacon.visible=!!pos
+   if(pos){beacon.position.fromArray(pos);return pos}
  }
 }
 function fail($,msg){
@@ -119,14 +124,14 @@ export async function stage($,source,onSelect){
  const showRoutes=routeLayer(root,source)
  const pickable=ids.map(id=>parts[id])
  const ray=new T.Raycaster()
- let index=0,state,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
+ let index=0,state,anchor,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
  const centerOf=id=>parts[id].geometry.boundingBox.getCenter(new T.Vector3())
  const mesh=new T.Mesh(parts.body.geometry,new T.MeshBasicMaterial({color:'#8decd8',transparent:true,opacity:.036,wireframe:true,depthWrite:false}))
  mesh.renderOrder=4;root.add(mesh)
  const paired=new Map()
  async function showPartner(s){
    for(const p of paired.values())p.visible=false
-   const extra=s.yi?.lights.find(([mesh])=>mesh==='digestive')
+   const extra=s.overlay?.lights.find(([mesh])=>!parts[mesh])
    if(!extra&&(s.mode||s.feature!=='pair'))return
    const id=extra?extra[0]:s.link.mesh
    if(!paired.has(id)){
@@ -137,7 +142,7 @@ export async function stage($,source,onSelect){
        const partner=new T.Mesh(geometry,finish(1,meridianColors[1],.85))
        partner.renderOrder=4;root.add(partner);paired.set(id,partner)
      }catch{
-       if(state===s)$(extra?'legend':'routeText').textContent+=' 腑的网格暂不可用。'
+       if(state===s)$(extra?'legend':'routeText').textContent+=' 补充模型暂不可用。'
        return
      }
    }
@@ -184,8 +189,8 @@ export async function stage($,source,onSelect){
   if(!state||state.mode===3)return
   const {channels,o,tint,choice,feature,link}=state
   const {mode,mentions}=state
-  if(state.yi){
-    state.yi.lights.forEach(([id,col,name],i)=>{
+  if(state.overlay){
+    state.overlay.lights.forEach(([id,col,name],i)=>{
       const mesh=parts[id]||paired.get(id)
       if(!mesh?.visible)return
       const center=mesh.geometry.boundingBox.getCenter(new T.Vector3())
@@ -193,11 +198,18 @@ export async function stage($,source,onSelect){
       label(i,center,i,i?.60:.34,'位置参照',name,col)
     })
     channels.forEach((id,i)=>{
-      label(i,routePoint(id,!i),i?0:1,i?.67:.45,channels.length===1?hours[id].label+'配属':(i?'紫线':'金线')+' · '+hours[id].id,hours[id].name,meridianColors[i])
+      if(anchor&&zoom>1.15)return
+      const r=routes[id]
+      const caption=channels.length===1?(state.mode===7?'经线 · '+r.id:hours[id].label+'配属'):(i?'紫线':'金线')+' · '+r.id
+      label(i,routePoint(id,!i),i?0:1,i?.67:.45,caption,r.name,meridianColors[i])
     })
-    if(state.yi.spot){
-      const [point,color,name]=state.yi.spot
-      label(0,point,1,point[1]<0?.66:.32,'形体取象',name,color)
+    if(anchor){
+      const mark=state.overlay.mark
+      label(1,anchor,0,anchor[1]<0?.68:.38,mark.label,mark.id+' '+mark.name,'#90ffed')
+    }
+    if(state.overlay.spot){
+      const [point,color,name,caption='形体取象']=state.overlay.spot
+      label(0,point,1,point[1]<0?.66:.32,caption,name,color)
     }
     return
   }
@@ -250,6 +262,14 @@ export async function stage($,source,onSelect){
   if(!width||!height)return
   $('turn').textContent=Math.cos(root.rotation.y)>.01?'背面':'正面'
   root.updateMatrixWorld()
+  if(anchor){
+    // Keep a selected extremity in frame when the body turns in close-up.
+    const focus=vector(anchor).applyQuaternion(root.quaternion)
+    const t=Math.min(1,(zoom-1)/.94),x=focus.x*t,y=focus.y*t-.042*height/unit
+    camera.left=x-width/(2*unit);camera.right=x+width/(2*unit)
+    camera.top=y+height/(2*unit);camera.bottom=y-height/(2*unit)
+    camera.updateProjectionMatrix()
+  }
   renderer.render(scene,camera)
   annotations()
  }
@@ -266,7 +286,7 @@ export async function stage($,source,onSelect){
   camera.left=-width/(2*unit);camera.right=-camera.left
   camera.top=y0+height/(2*unit);camera.bottom=y0-height/(2*unit)
   camera.updateProjectionMatrix()
-  $('fit').textContent=zoom>1.15?'看全身':detail?.place?'看'+detail.place:'看胸腹'
+  $('fit').textContent=zoom>1.15?'看全身':anchor?'看选穴':detail?.place?'看'+detail.place:'看胸腹'
   draw()
  }
  function tick(t){
@@ -318,7 +338,8 @@ export async function stage($,source,onSelect){
  $('status').hidden=true
  const show=data=>{
    if(data.mode!==2||!data.mentions[index]?.place)index=0
-   if(data.yi?.spot&&data.yi.spot[0]!==state?.yi?.spot?.[0])zoom=1
+   if(data.overlay?.spot&&data.overlay.spot[0]!==state?.overlay?.spot?.[0])zoom=1
+   if(!!data.overlay?.mark!==!!state?.overlay?.mark)zoom=1
    state=data
    const surface=state.mode===2&&state.mentions.some(t=>t.place==='体表')
    const skin=['#ffb376','#84bcff'][state.env]
@@ -326,8 +347,8 @@ export async function stage($,source,onSelect){
    const {tint,o,channels}=state
    for(const [id,p] of Object.entries(parts)){
      if(id==='body'||id==='spine'||id==='ribs')continue
-     if(state.yi){
-       const light=state.yi.lights.find(([mesh])=>mesh===id)
+     if(state.overlay){
+       const light=state.overlay.lights.find(([mesh])=>mesh===id)
        p.visible=!!light
        if(light){set(p,light[1],.94);p.renderOrder=4}
        continue
@@ -337,7 +358,8 @@ export async function stage($,source,onSelect){
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
    }
-   showPartner(state);showRoutes(channels);fit()
+   anchor=showRoutes(channels,state.overlay?.mark)
+   showPartner(state);fit()
  }
  show.locate=n=>{index=n;spin(false);zoom=2.12;fit()}
  show.stop=()=>spin(false)

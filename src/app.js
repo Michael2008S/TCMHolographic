@@ -1334,6 +1334,7 @@ async function ask(raw,manual=false){
   returnTo=null
   $('query').value=''
   if(tutor.active)return tutor.ask(q)
+  if(manual&&!showcase.active&&!cloudOnly()&&timeAtlas.lookup(q))return
   if(!showcase.active&&guideMaker.request(q))return
   if(!showcase.active&&fieldRequest(q))return pocket.explain(q)
   if(!showcase.active&&observation.handle(q))return

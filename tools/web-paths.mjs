@@ -5,14 +5,33 @@ import {readFile} from 'node:fs/promises'
 // on browsers without the gzip stream support required by the 3D meshes.
 // Compressed bytes are embedded data, never a fetched or evaluated script.
 export async function webPaths(){
+ // Compress the larger reference tables and the shadow view as data.
+ // The synchronous fallback keeps all text even without native gzip streams.
+ const license=await readFile('node_modules/pako/LICENSE','utf8')
+ const zlib=(await readFile('node_modules/pako/lib/zlib/inflate.js','utf8')).match(/\/\/ \(C\) 1995[\s\S]*?any source distribution\./)?.[0]
+ if(!zlib)throw Error('未找到 pako 的 zlib 许可说明')
  const paths=JSON.parse(await readFile('data/paths.json','utf8'))
  const bytes=gzipAsset(JSON.stringify(paths))
  const lite={...paths,routes:paths.routes.map(route=>!route.sides?route:{...route,
    sides:route.sides.map(side=>({line:[],marks:side.marks.map(({id,name})=>({id,name}))}))})}
  const plugin={name:'inline-web-paths',setup(build){
+   build.onLoad({filter:/[\\/](data[\\/](za-field-names|atlas|anatomy)\.json|src[\\/]timeAtlas\w*\.(css|html))$/},async({path})=>{
+     const json=path.endsWith('.json')
+     const source=await readFile(path,'utf8')
+     if(source.includes('@@'))throw Error('不能压缩含构建占位符的资料 '+path)
+     const payload=gzipAsset(json?JSON.stringify(JSON.parse(source)):source).toString('base64')
+     const contents=`import decoder from 'pako/lib/inflate.js'
+       const text=new TextDecoder('utf-8',{fatal:true}).decode(decoder.ungzip(Uint8Array.from(atob('${payload}'),c=>c.charCodeAt(0))))
+       export default ${json?'JSON.parse(text)':'text'}`
+     return {contents,loader:'js',resolveDir:process.cwd()}
+   })
    build.onLoad({filter:/[\\/]data[\\/]paths\.json$/},()=>({contents:'export default __ATLAS_WEB_PATHS__',loader:'js'}))
  }}
  const wrap=script=>`(async function(){
+ /* pako 2.1.0 (inflate, bundled and minified) https://github.com/nodeca/pako
+ ${license}
+ ${zlib}
+ */
  let paths
  try{
    const raw=Uint8Array.from(atob('${bytes.toString('base64')}'),c=>c.charCodeAt(0))
