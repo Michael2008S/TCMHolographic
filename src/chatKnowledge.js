@@ -97,7 +97,7 @@ export function topicText(text){
  const prefixClean=q.replace(audienceSelf,'$1')
  // A negated language choice at the end of a tour isn't a second
  // first-person request to use a treatment. Keep all other text.
- const clean=/导[览赏賞]|讲解/.test(prefixClean)
+ const clean=/导[览赏賞]|讲解/.test(prefixClean)||showSource.test(prefixClean)
    ?prefixClean.replace(/(?:不用|不要用|别用)(?=英文|英语|中文|繁体|简体)/g,'不要')
      .replace(/^我(?:不要|唔要|唔好)(?:英文|英语|中文|(?:简体|繁体)(?:中文)?)(?:请|改)?(?=用)/,'我想')
      .replace(showSource,'我')

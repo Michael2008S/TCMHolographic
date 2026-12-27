@@ -234,6 +234,7 @@ export function createAgentBus(adapters = {}, options = {}) {
     listPendingApprovals: kernel.listPendingApprovals,
     getRecentTrace: kernel.getRecentTrace,
     // In-page inspector only. Not part of the world or the MCP interface.
+    resolveGuideShot: index => adapters.resolveGuideShot?.(index),
     canCaptureGuideFrame: lang => adapters.canCaptureGuideFrame?.(lang),
     readGuideActivity: lang => adapters.readGuideActivity?.(lang),
     currentGuideCode: () => adapters.currentGuideCode?.(),

@@ -1076,6 +1076,45 @@ test('按新导览的真实镜号逐步跳转，镜内 seek 不能替代跨镜�
   }
 })
 
+test('按编号追问只读取当前稿件相应的镜头，剪短后重算序号，禁分享时也不偷换为本镜',async()=>{
+  let ids=['a','b','c','d'],selected=1,calls=0
+  const seen=[]
+  const bus=createAgentBus({
+    readWorld:()=>({guide:{active:ids.length>0,shotCount:ids.length,shotIndex:selected,shotUid:ids[selected]}}),
+    resolveGuideShot:i=>ids[i],
+    tools:{'evidence.get_active_cue'(args){
+      seen.push(args)
+      return {mutates:false,data:{active:true,shotIndex:ids.indexOf(args.shotUid),shotUid:args.shotUid,evidence:{items:[{}]}}}
+    }}
+  })
+  const router=createAgentRouter({bus,planner:async()=>{calls++;return {done:true}}})
+  const ask=q=>router.handle(q,{consent:true})
+  for(const [q,id] of [
+    ['给我看第三镜出处','c'],['请打开第四镜出处。','d'],['請顯示第3鏡頭的原文。','c'],
+    ['先不要分享，展示第三镜出处。','c'],['唔好分享，請查看第一鏡出處。','a'],
+    ['Show me the source for the first shot.','a'],["Please show the third shot’s sources.",'c'],
+    ['Show the evidence for shot #4.','d']
+  ]){
+    const out=await ask(q)
+    assert.equal(out.ok,true,q)
+    assert.deepEqual([out.tier,out.modelCalls,seen.at(-1)],['system1',0,{shotUid:id,cueIndex:0}],q)
+    assert.equal(bus.getWorldState().guide.shotIndex,1)
+  }
+  assert.equal(seen.length,8)
+  ids=['v2-b','v2-c','v2-d'];selected=0
+  assert.equal((await ask('打开第三镜出处')).ok,true)
+  assert.equal(seen.at(-1).shotUid,'v2-d')
+  for(const q of ['查看第四镜出处','請打開第0鏡出處','Show sources for shot 8.']){
+    assert.equal((await ask(q)).code,'CLARIFICATION_NEEDED',q)
+  }
+  ids=[]
+  assert.equal((await ask('查看第1镜原文')).code,'CLARIFICATION_NEEDED')
+  assert.equal((await ask('给我看第三镜出处，我胸口痛。')).code,'SAFETY_BLOCKED')
+  assert.equal(seen.length,9)
+  assert.equal(calls,0)
+  assert.deepEqual(bus.listPendingApprovals(),[])
+})
+
 test('指定镜号查出处使用新稿的真实镜头 ID，不移动播放位置，不接受其他镜或过期凭据',async()=>{
   const task={topic:'wrist',lang:'en',side:'R',seconds:30}
   const prompt='请用模型编排30秒英文右腕后两线导览'

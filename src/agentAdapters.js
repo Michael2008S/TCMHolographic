@@ -915,6 +915,9 @@ export function createAgentAdapters(env) {
   }
 
   return { readWorld, captureSnapshot, restoreSnapshot, isTweenBusy, preCheckRisk, tools,
+    resolveGuideShot(index) {
+      return currentDraft()?.rows?.[index]?.uid
+    },
     canCaptureGuideFrame(lang) {
       const check = preflightTask({topic:'frame', hash:captureFrameHash(), seconds:8, lang})
       return Boolean(check?.steps?.length)

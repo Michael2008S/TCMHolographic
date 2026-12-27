@@ -98,7 +98,7 @@ function shotNumber(word) {
   if (!word) return null
   if (word === '首') return 1
   if (/^\d/.test(word)) return Number.parseInt(word,10)
-  const zh = '一二三四五六七八九十'.indexOf(word)
+  const zh = word.length === 1 ? '一二三四五六七八九十'.indexOf(word) : -1
   return zh >= 0 ? zh + 1 : ['first','second','third','fourth','fifth','sixth'].indexOf(word.toLowerCase()) + 1
 }
 
@@ -108,6 +108,21 @@ function numberedSource(q) {
   const request = /\b(?:show|open|display|check)\b[^.!?;,]{0,54}?\b(?:sources?|citations?|evidence|references?)\b(?: (?:for|of|on) (?:the )?(?:\w+ shot|shot #?\d+))?/i.exec(q)
   const en = /\b(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))\b/i.exec(request?.[0] || '')
   return en && shotNumber(en[1] || en[2])
+}
+
+// Only a standalone request may read an existing shot. A new multi-step
+// task must instead resolve the number against the newly generated draft.
+function sourceFollowUp(q,en) {
+  const zh = /^(?:(?:先)?(?:不要|别|不用|取消)(?:再|发起)?分享)?(?:请|唔该)?(?:给我|帮我)?(?:展示|查看|打开|显示|查验|核对|看看?|查)?(?:一下)?(?:第([零一二三四五六七八九十\d]+)|(首))镜(?:头)?的?(?:出处|依据|来源|原文|引文)$/.exec(guideNegations(q))
+  if (zh) return shotNumber(zh[1] || zh[2])
+  const english = /^(?:(?:show(?: me)?|open|display|check|can i see) )?(?:the )?(?:(?:sources?|citations?|evidence|references?) (?:for|of|on) (?:the )?)?(?:(first|second|third|fourth|fifth|sixth|\d+(?:st|nd|rd|th)) shot|shot #?(\d+))(?:['’]s)?(?: (?:sources?|citations?|evidence|references?))?$/.exec(en)
+  if (english && /\b(?:sources?|citations?|evidence|references?)\b/.test(en)) return shotNumber(english[1] || english[2])
+}
+
+function shotRange(locale,count) {
+  return {routed:'clarify',reason:'guide_shot',message:count
+    ? guideMessage(locale,'这份导览共 '+count+' 镜，请选择其中一镜。','This tour has '+count+' shots. Choose a shot in that range.')
+    : guideMessage(locale,'请先打开一份有分镜的导览。','Open a tour with shots first.'),choices:[]}
 }
 
 // A turn can narrow a standing consent. Keep this check independent of the
@@ -175,7 +190,7 @@ export function guideChoice(task, label) {
   return { label, prompt, seconds: task.seconds, language: task.lang, audience: task.audience }
 }
 
-export function classifySystem1(input, state = {}, canCaptureFrame) {
+export function classifySystem1(input, state = {}, canCaptureFrame, resolveGuideShot) {
   if (typeof input !== 'string') {
     return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: 'private', message: notices.private }
   }
@@ -246,6 +261,15 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   // 3. Tour intent reuse: source, share, edit, confirm_edit, side
+  const sourceNumber = sourceFollowUp(q,enCommand)
+  if (sourceNumber != null) {
+    const count = guideActive && state.guide.shotCount
+    if (!count || sourceNumber < 1 || sourceNumber > count) return shotRange(locale,count)
+    const index = sourceNumber-1
+    const shotUid = resolveGuideShot?.(index) || (state.guide.shotIndex === index && state.guide.shotUid)
+    if (!shotUid) return shotRange(locale,0)
+    return {routed:'system1',calls:[{tool:'evidence.get_active_cue',args:{shotUid,cueIndex:0}}]}
+  }
   const ti = tourIntent(raw)
   if (ti?.other && (!wristActive || !['L','R'].includes(wristSide))) {
     return {routed:'clarify',reason:'guide_side',message:agentCopy(locale).chooseWrist,choices:[]}
@@ -382,8 +406,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     if (goals.source || goals.shot != null) {
       const count = resolveTask(task).steps?.length
       if (count && [goals.shot,goals.sourceShot].some(n => n != null && (n < 1 || n > count))) {
-        const message = guideMessage(locale,'这份导览共 '+count+' 镜，请选择其中一镜。','This tour has '+count+' shots. Choose a shot in that range.')
-        return {routed:'clarify',reason:'guide_shot',message,choices:[]}
+        return shotRange(locale,count)
       }
     }
     const expected = {}
@@ -646,7 +669,7 @@ export function createAgentRouter({
   async function handle(input, { consent = false, provider = null, signal, source = 'agent_router' } = {}) {
     cancel()
     const state = bus.getWorldState({ includeVisibleParts: false })
-    const rawRoute = classifySystem1(input, state, bus.canCaptureGuideFrame)
+    const rawRoute = classifySystem1(input, state, bus.canCaptureGuideFrame, bus.resolveGuideShot)
 
     if (rawRoute.routed === 'blocked') {
       return {
