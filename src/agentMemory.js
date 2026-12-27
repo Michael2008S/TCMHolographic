@@ -139,7 +139,8 @@ export function createAgentMemory({ maxTurns = 20, now = () => Date.now() } = {}
           : enSideRef?.[1] === 'left'
             ? 'L'
             : null
-      const curSide = lastTarget?.side || state?.viewport?.side || 'L'
+      const activeWrist = state?.guide?.active && state.guide.topic === 'wrist'
+      const curSide = (activeWrist && state.guide.side) || lastTarget?.side || state?.viewport?.side || 'L'
       const targetSide = explicit || oppositeSide(curSide)
 
       const explicitMeridian = /经脉?/.test(q)

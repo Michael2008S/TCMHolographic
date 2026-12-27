@@ -2,7 +2,7 @@ import {applyEdition} from './guideEdition.js'
 import {guard,notices} from './chatKnowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {guideTiming} from './guideTask.js'
-import {guideConstraints} from './guideConstraints.js'
+import {guideConstraints,guideMessage,requestLanguage} from './guideConstraints.js'
 import {guideDurationBounds} from './guideDecision.js'
 import {runGuide} from './guideRunner.js'
 import {verifyGuide} from './guideVerify.js'
@@ -12,7 +12,7 @@ import {shotKey} from './shotOptions.js'
 import {createQuiz,generateNarration,searchClassics,queryKnowledge,evidenceIds} from './guideTools.js'
 
 const ZH_EDIT_WHOLE=/^(?:整课|整堂课|整个|整段|整份|整套|全部|全篇|全课|从头)(?:的?(?:导[览赏賞]|讲解|讲稿|镜头))?/
-const ZH_EDIT_TAIL=/^(?:剩下|剩余|后面|后续|余下|余段)的?(?:导[览赏賞]|讲解|讲稿|镜头)?/
+const ZH_EDIT_TAIL=/^(?:剩下|剩余|后面|后续|余下|余段)的?(?:导[览赏賞]|讲解|讲稿|镜头|部分)?/
 const ZH_EDIT_VERB=/^(?:改为|改成|换成|压缩到|缩短到|调到|调成)/
 const ZH_REORDER=/^(?:并|并且|然后|再)?((?:先看|先讲|先显示|先演示).+|从.{1,8}开始看?)$/
 const ZH_KEEP_SOURCE=/^(?:并|并且|同时)?(?:保留|保持|别删|不要删)(?:全部)?(?:出处|原文|引文|依据|来源)$/
@@ -36,30 +36,40 @@ function buildConfirmPrompt(edit){
  if(edit.seconds!=null)return `${prefix}压缩到${edit.seconds}秒`
  return `${prefix}改成${lang}`
 }
-function confirmEdit(edit,unsupported,preserved){
+function confirmEdit(edit,unsupported,preserved,locale){
  const summary=editSummary(edit)
  const keepText=preserved.includes('sources')?'可保留全部出处并':'可'
  const reorderText=unsupported[0].text
+ const language={en:'English','zh-CN':'Simplified Chinese','zh-Hant':'Traditional Chinese'}[edit.lang]
+ const prompt='Change the '+(edit.whole?'entire tour':'rest')+(language?' to '+language:'')+
+   (edit.seconds!=null?' in '+edit.seconds+' seconds':'')
  return {
    op:'confirm_edit',
    edit,
    unsupported,
    preserved,
-   issue:`当前版本按规范镜头顺序播放，暂不支持调整开始顺序（如“${reorderText}”）；但${keepText}按${/^\d/.test(summary)?' ':''}${summary}改稿，请确认是否继续。`,
-   confirmPrompt:buildConfirmPrompt(edit)
+   issue:guideMessage(locale,`当前版本按规范镜头顺序播放，暂不支持调整开始顺序（如“${reorderText}”）；但${keepText}按${/^\d/.test(summary)?' ':''}${summary}改稿，请确认是否继续。`,
+     'The shot order is fixed. '+prompt+' and keep the sources in their original order?'),
+   confirmPrompt:guideMessage(locale,buildConfirmPrompt(edit),prompt)
  }
 }
-function parseZhEdit(text){
+function parseZhEdit(text,locale){
  // Read scope once, after the courtesy prefix, and keep it out of the
  // remaining grammar. A second (possibly conflicting) scope must not win.
- const request=text.replace(/\s+/g,'').replace(/^(?:请)?(?:帮我)?(?:把|将)?/,'')
- const whole=ZH_EDIT_WHOLE.test(request)
- const compact=request.replace(whole?ZH_EDIT_WHOLE:ZH_EDIT_TAIL,'')
+ const request=text.replace(/\s+/g,'').replace(/^(?:请|唔该)?(?:帮我)?(?:只)?(?:把|将)?/,'')
+   .replace(/(压缩|缩短|调)至/g,'$1到')
+ if(/^(?:只)?(?:这一?镜|当前镜头|本镜|第[一二三四五六1-6]镜).*(?:改成|重讲|翻译|改为|压缩)/.test(request))
+   return {issue:guideMessage(locale,'请选择整课或余段，暂不支持单独改一镜。已保留原稿。','Please choose the entire tour or the remaining part. The current tour is unchanged.')}
+ const tail=ZH_EDIT_TAIL.test(request)
+ let compact=request.replace(tail?ZH_EDIT_TAIL:ZH_EDIT_WHOLE,'')
+ const repeat=/^(?:用|以)(英文|英语|(?:繁体|简体)?中文)(?:再讲|再说|重讲|再播)一(?:次|遍)/.exec(compact)
+ if(repeat)compact='改成'+repeat[1]+compact.slice(repeat[0].length).replace(/(?:就)?(?:可以了?|够了?|行了?)$/,'')
+ const whole=ZH_EDIT_WHOLE.test(request)||Boolean(repeat&&!tail)
  if(!ZH_EDIT_VERB.test(compact)||!/秒|分钟|英文|英语|中文|繁体|简体/.test(compact))return null
  const timing=guideTiming(compact)
- if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:'请指定 4 至 120 秒的可用时长。'}
+ if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:guideMessage(locale,'请指定 4 至 120 秒的可用时长。','Choose one duration from 4 to 120 seconds.')}
  if(!/^(?:改为|改成|换成|压缩到|缩短到|调到|调成|英文|英语|中文|繁体|简体)+$/.test(timing.query)){
-   return {issue:'请分别调整语言、时长和腕侧。'}
+   return {issue:guideMessage(locale,'请分别调整语言、时长和腕侧。','Please change the language, duration and wrist side separately.')}
  }
  return {
    op:'edit',
@@ -71,14 +81,18 @@ function parseZhEdit(text){
 function parseEnEdit(text){
  const clean=text.trim()
  // Making a new tour is distinct from "make the rest shorter".
- if(/^(?:please\s+)?make\s+(?:me\s+)?(?:a|an|another|new)\s+.*\b(?:tour|guide)\b/i.test(clean))return null
- if(!/^(?:please\s+)?(?:switch|change|make|shorten|compress|translate|turn)\b/i.test(clean))return null
+ if(/^(?:please\s+)?make\s+(?:me\s+)?(?:a|an|another|new)\s+.*\b(?:tour|guide|tutorial)\b/i.test(clean))return null
+ if(!/^(?:please\s+)?(?:switch|change|make|shorten|compress|translate|turn|repeat|replay)\b/i.test(clean))return null
  if(!/\b(?:english|traditional\s+chinese|simplified\s+chinese|chinese|seconds?|secs?|minutes?|mins?|\d+\s*s)\b/i.test(clean))return null
  const timing=guideTiming(clean)
- if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:'请指定 4 至 120 秒的可用时长。'}
- const residual=timing.query.replace(EN_EDIT_FILLER,'').replace(/[^a-z0-9]/gi,'')
- if(residual)return {issue:'请分别调整语言、时长和腕侧。'}
- const whole=/\b(?:whole|entire|full|all\s+of\s+the)\s+(?:tour|guide|lesson|script)\b|\bfrom\s+the\s+(?:beginning|start)\b/i.test(timing.query)
+ if(!timing||timing.explicit&&(timing.total<4||timing.total>120))return {issue:'Choose one duration from 4 to 120 seconds.'}
+ const scopeError={issue:'Please choose the entire tour or the remaining part. The current tour is unchanged.'}
+ const rest=/\b(?:rest|remaining|remainder|from here)\b/i.test(timing.query)
+ const full=/\b(?:whole|entire|full|all of the) (?:tour|guide|lesson|script|thing)\b|\ball of it\b|\bfrom the (?:beginning|start)\b/i.test(timing.query)
+ if(full&&rest||/\b(?:this|current|one|single) (?:shot|part|slide)\b/i.test(timing.query))return scopeError
+ const whole=full||(!rest&&/^(?:please )?(?:repeat|replay)\b/i.test(clean))
+ const residual=timing.query.replace(/\b(?:(?:whole|entire) thing|remaining (?:shots|steps)|from here|repeat|replay|remainder)\b/gi,'').replace(EN_EDIT_FILLER,'').replace(/[\s,.!?;:-]/g,'')
+ if(residual)return {issue:'Please change the language, duration and wrist side separately.'}
  const lang=/\benglish\b/i.test(clean)?'en':/\btraditional\s+chinese\b/i.test(clean)?'zh-Hant':/\b(?:simplified\s+)?chinese\b/i.test(clean)?'zh-CN':undefined
  return {op:'edit',lang,seconds:timing.explicit?timing.total:undefined,whole}
 }
@@ -98,12 +112,17 @@ export function tourIntent(input){
  const q=normRaw.replace(/[。,，、！？?!；;\s]/g,'')
  const blocked=guard(q)
  if(blocked)return {issue:notices[blocked]}
+ const locale=requestLanguage(raw,simple)
  const enClean=normRaw.replace(/[.!?,;:]+$/,'').replace(/\s+/g,' ').trim()
+   .replace(/^(?:(?:can|could|would) you )?(?:please,? )?/i,'').replace(/,? please$/i,'')
+ const brief=q.replace(/^(?:请问|请|唔该)/,'')
 
- if(/^(?:等一下|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|放大|拉近(?:一点|些|一下)?看?)(?:一下|一点)?(?:手腕|腕后)(?:这里|这儿|位置)?$/.test(q))return {op:'focus'}
+ if(/^(?:等一下|等一等|停一下|暂停)?(?:我)?(?:没看清楚?|看不清|放大|拉近(?:一点|些|一下)?看?)(?:一下|一点)?(?:手腕|腕后)(?:这里|这儿|位置)?$/.test(brief))return {op:'focus'}
  if(/^(?:please\s+)?(?:zoom\s+in(?:\s+on\s+(?:the\s+)?wrist)?|(?:take\s+a\s+)?closer\s+look(?:\s+at\s+(?:the\s+)?wrist)?)$/i.test(enClean))return {op:'focus'}
 
- const move=/^(?:换到|切换到|转到|转去|换|看)(左|右)(?:手|腕|侧(?!面))?(?:再?从?(背面|手背|正面|掌心|侧面)看?|再?看(背面|手背|正面|掌心|侧面)|(背面|手背|正面|掌心|侧面))?$/.exec(q)
+ if(/^(?:how about|what about|switch to|show me) (?:the )?(?:other|opposite) (?:hand|wrist)$/i.test(enClean)||
+    /^(?:换到|换成|换|看|看看)?另(?:一)?(?:只|隻)?(?:手|手腕|腕)(?:呢)?$/.test(brief))return {op:'side',other:true}
+ const move=/^(?:换到|切换到|转到|转去|换|看)(左|右)(?:手|腕|侧(?!面))?(?:再?从?(背面|手背|正面|掌心|侧面)看?|再?看(背面|手背|正面|掌心|侧面)|(背面|手背|正面|掌心|侧面))?$/.exec(brief)
  if(move){
    const rawView=move[2]||move[3]||move[4]
    const view=rawView==='背面'||rawView==='手背'?'rear':rawView==='正面'||rawView==='掌心'?'front':rawView==='侧面'?'side':undefined
@@ -117,7 +136,9 @@ export function tourIntent(input){
  }
 
  if(/^(?:(?:看|查|显示|打开)(?:原文|出处|引文|引用来源|来源)|(?:这段话|这句话|这句|原文|这段|出处|引文|引用(?:来源)?|来源)(?:出自|在|係)(?:哪[里裏]?|边|什么地方|哪儿)|(?:这段话|这句话|这句|原文|这段)?(?:出自哪里|出处呢|出处|有什么依据|的出处|来源|来源是什么)|引文|引用来源)$/.test(q))return {op:'source'}
- if(/^(?:where\s+(?:is\s+this\s+from|does\s+(?:this|it)\s+come\s+from)|(?:please\s+)?show\s+(?:the\s+)?(?:sources?|citations?)|(?:sources?|citations?))$/i.test(enClean))return {op:'source'}
+ if(/^(?:查看|看|查|显示|打开)?(?:这(?:一)?镜(?:头)?|本镜|这段话|这句话|这段|这句|当前镜头)的?(?:原文|出处|依据|来源|引文)(?:呢|在哪里|在哪儿|是什么)?$/.test(brief)||
+    /^(?:这一?镜(?:头)?|这段话|这句(?:话)?|这段|原文)出自哪(?:里|儿)$/.test(brief))return {op:'source'}
+ if(/^(?:(?:show|tell) me where this(?: quote| line| passage)? is from|where (?:is this(?: quote| line| passage)? from|does (?:this(?: shot| line| passage| quote)?|it) come from)|(?:(?:show(?: me)?|open|display|what is|what's) )?(?:the )?(?:sources?|citations?|evidence|references?)(?: (?:for|of) (?:this|the current) (?:shot|line|passage|slide|quote))?)$/i.test(enClean))return {op:'source'}
 
  if(/^(?:分享|把刚才的内容发给朋友|发送给朋友|分享给朋友|生成分享链接|生成二维码|二维码)$/.test(q))return {op:'share'}
  if(/^(?:please\s+)?(?:share(?:\s+this\s+(?:tour|guide))?|send\s+(?:this\s+)?to\s+a\s+friend|show\s+(?:the\s+)?qr(?:\s+code)?)$/i.test(enClean))return {op:'share'}
@@ -135,10 +156,10 @@ export function tourIntent(input){
      else if(ZH_KEEP_SOURCE.test(cl)){if(!preserved.includes('sources'))preserved.push('sources')}
      else editParts.push(cl)
    }
-   if(unsupported.length&&editParts.length){
-     const edit=parseZhEdit(editParts.join(''))
+   if((unsupported.length||preserved.length)&&editParts.length){
+     const edit=parseZhEdit(editParts.join(''),locale)
      if(edit?.issue)return edit
-     if(edit?.op==='edit')return confirmEdit(edit,unsupported,preserved)
+     if(edit?.op==='edit')return unsupported.length?confirmEdit(edit,unsupported,preserved,locale):edit
    }
  }
  // Compound partial-feasible edit check (English)
@@ -151,14 +172,14 @@ export function tourIntent(input){
      else if(EN_KEEP_SOURCE.test(cl)){if(!preserved.includes('sources'))preserved.push('sources')}
      else editParts.push(cl)
    }
-   if(unsupported.length&&editParts.length){
+   if((unsupported.length||preserved.length)&&editParts.length){
      const edit=parseEnEdit(editParts.join(' '))
      if(edit?.issue)return edit
-     if(edit?.op==='edit')return confirmEdit(edit,unsupported,preserved)
+     if(edit?.op==='edit')return unsupported.length?confirmEdit(edit,unsupported,preserved,locale):edit
    }
  }
 
- const zhEdit=parseZhEdit(q)
+ const zhEdit=parseZhEdit(q,locale)
  if(zhEdit)return zhEdit
  const enEdit=parseEnEdit(enClean)
  if(enEdit)return enEdit
@@ -242,6 +263,10 @@ function verifyDeliverable(next,code='v1_incompatible'){
  }
 }
 export async function reviseGuide(draft,edit,from=0){
+ if(edit.other){
+   if(draft.task.topic!=='wrist'||!['L','R'].includes(draft.task.side))throw revisionError('no_wrist','请先选择手腕。')
+   edit={...edit,side:draft.task.side==='R'?'L':'R'}
+ }
  if(edit.whole)from=0
  const started=performance.now()
  const baseSeconds=edit.seconds!=null?edit.seconds:draft.task.seconds

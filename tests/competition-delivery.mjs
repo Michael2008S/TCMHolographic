@@ -310,6 +310,9 @@ async function receive(url,play=false,name=''){
        await p.waitForSelector('#projection:visible')
        await p.tap('#projectPause')
        assert.ok((await p.innerText('#projectTitle')).includes(rows[0].title))
+       const sourceHint=()=>p.locator('#projectTitle').evaluate(e=>getComputedStyle(e,'::after').content)
+       const expectedHint=({'zh-CN':'出处','zh-Hant':'出處',en:'Sources'})[task.lang]+' ↗'
+       assert.ok((await sourceHint()).includes(expectedHint),task.lang+' source hint')
        await shot(p,(name||'popup')+'-3d')
        for(let n=0;n<rows.length;n++)await p.tap('#projectNext')
        await p.waitForSelector('#guideMaker[open] #guideQuiz')
@@ -319,6 +322,7 @@ async function receive(url,play=false,name=''){
        const targetIndex=rows.findIndex(r=>r.uid===quiz.target)
        await p.click('[data-guide-review]')
        await p.waitForFunction(title=>document.querySelector('#projectTitle')?.textContent.includes(title),rows[targetIndex].title)
+       assert.ok((await sourceHint()).includes(expectedHint),task.lang+' source hint after quiz review')
        await shot(p,(name||'popup')+'-review')
        for(let n=targetIndex;n<rows.length;n++)await p.tap('#projectNext')
        await p.waitForSelector('#guideMaker[open] #guideQuiz[open]')

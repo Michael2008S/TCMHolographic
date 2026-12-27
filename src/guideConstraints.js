@@ -1,3 +1,14 @@
+import {simplifiedCommand,traditionalText} from './chineseScript.js'
+
+// The language of a clarification follows the question, independently of
+// the requested output language or the current guide.
+export function requestLanguage(raw,simple=simplifiedCommand(raw),fallback='zh-CN'){
+ if(!/[\u3400-\u9fff]/.test(raw))return /[a-z]/i.test(raw)?'en':fallback
+ if(raw!==simple||/[賞製粵遊隻]/.test(raw))return 'zh-Hant'
+ return fallback==='zh-Hant'&&raw===traditionalText(raw)?fallback:'zh-CN'
+}
+export const guideMessage=(locale,cn,en)=>locale==='en'?en:locale==='zh-Hant'?traditionalText(cn):cn
+
 // Parse only supported tour options, after safety checks on the unedited input.
 // The original prompt, source texts, audio and serialized tours stay untouched.
 const messages={
@@ -59,7 +70,7 @@ function language(token){
 }
 
 export function guideConstraints(raw,simple,{editing=false}={}){
- const locale=!/[\u3400-\u9fff]/.test(raw)?2:raw!==simple||/[賞製粵遊]/.test(raw)?1:0
+ const locale={'zh-CN':0,'zh-Hant':1,en:2}[requestLanguage(raw,simple)]
  const stop=reason=>({issue:messages[reason][locale],reason:'guide_constraint'})
  if(/中焦|\b(?:middle\s+jiao|zhong\s*jiao|middle\s+burner)\b/i.test(simple))return {query:simple}
  if(/(?:不要|不需(?:要)?|不用|别|无需|无须|不想要|取消|去掉|移除|跳过|不带|不含|删除)(?:再|加|有|做|出|包含|生成|安排|最后的|互动|随堂|任何)*(?:测验|小测|答题|互动题|问题)|\b(?:no|without|remove|skip|omit|exclude|do not include)\s+(?:(?:a|the|any|interactive)\s+)*(?:quiz|questions?)\b/i.test(simple))return stop('quiz')

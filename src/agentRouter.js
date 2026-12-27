@@ -9,7 +9,9 @@ import { edges } from './graphData.js'
 import { compactSources } from './agentPlannerClient.js'
 import { sceneIntent } from './sceneContext.js'
 import { tourIntent } from './guidePlayback.js'
-import { agentCopy } from './agentLocale.js'
+import { agentCopy, localResultMessage } from './agentLocale.js'
+import { requestLanguage, guideMessage } from './guideConstraints.js'
+import { guideDurationBounds } from './guideDecision.js'
 import { guideRequest, parseTask, preflightTask, chooseTheme, themes, exhibitFrames } from './guideTask.js'
 import { createAgentMemory } from './agentMemory.js'
 
@@ -95,14 +97,16 @@ function sanitizeCalls(calls) {
 // consume the whole request. This describes goals, never permission to run.
 function guideGoals(text) {
   const q = text.replaceAll('製','制')
-  if (!/导[览赏賞]|讲解|\b(?:tour|guide|walkthrough)\b/i.test(q)) return null
+  if (!/导[览赏賞]|讲解|\b(?:tour|guide|tutorial|walkthrough)\b/i.test(q)) return null
   const localOnly = /(?:不要|无需|不用|别|禁止)(?:再|使|调)?(?:用)?(?:大)?模型|只用本机|\b(?:no|without|do not use|don't use) (?:an? )?(?:ai )?model\b/i.test(q)
   const model = !localOnly && /(?:用|让|由|请)\s*(?:大语言|大|AI\s*)?模型.{0,6}(?:编排|规划|生成|制作|做)|\b(?:use|using|with)\s+(?:an?\s+|the\s+)?(?:ai\s+|language\s+)?model\b/i.test(q)
   const create = /编排|规划|生成|制作|做|\b(?:create|plan|make|build|generate|prepare)\b/i.exec(q)
   const lookup = /检索|查找|查询|查阅|搜索|查一下|查原文|查古籍|\b(?:search|look up|find|query)\b/i.exec(q)
   const classics = lookup && /古籍|原典|原文|原句|\b(?:classics?|classical texts?|quotes?|sources?)\b/i.test(q)
   const graph = lookup && /图谱|知识关系|\bgraph\b/i.test(q)
-  const source = /(?:展示|查看|打开|显示|查验|查)(?:第[一1]|首)镜(?:头)?的?(?:出处|依据|来源|原文)|(?:show|open|display|check)\b.{0,40}\b(?:(?:first|1st) shot.{0,12}(?:source|citation|evidence)|(?:source|citation|evidence).{0,14}(?:first|1st) shot)\b/i.test(q)
+  const firstSource = /(?:展示|查看|打开|显示|查验|查)(?:第[一1]|首)镜(?:头)?的?(?:出处|依据|来源|原文)|(?:show|open|display|check)\b.{0,40}\b(?:(?:first|1st) shot.{0,12}(?:source|citation|evidence)|(?:source|citation|evidence).{0,14}(?:first|1st) shot)\b/i.test(q)
+  const currentSource = /(?:展示|查看|打开|显示|查验|查)(?:本|这一?|当前)镜(?:头)?的?(?:出处|依据|来源|原文)|\b(?:show|open|display|check)(?: me)? (?:the )?(?:sources?|citations?|evidence|references?) (?:for|of) (?:this|the current) shot\b/i.test(q)
+  const source = firstSource || currentSource
   const jump = /(?:切到|切换到|跳到|转到|停在|跳转到)第([一二三四五六1-6])镜|\b(?:go|jump|switch|move) to (?:the )?(?:(first|second|third|fourth|fifth|sixth) shot|shot ([1-6]))\b/i.exec(q)
   const share = /(?:再|然后|最后|并|发起|准备|生成)(?:发起|准备|生成)?(?:分享|二维码)|\b(?:then|and) (?:share|send|generate (?:a )?qr)\b/i.test(q)
   const hideBones = /(?:隐藏|关闭)(?:骨骼|骨架)|\b(?:hide|turn off) (?:the )?(?:bones|skeleton)\b/i.test(q)
@@ -110,7 +114,7 @@ function guideGoals(text) {
   const shot = jump && (Number(jump[1] || jump[3]) || (jump[2]
     ? ['first','second','third','fourth','fifth','sixth'].indexOf(jump[2].toLowerCase())+1
     : '一二三四五六'.indexOf(jump[1])+1))
-  return { model, localOnly, classics, graph, source, shot, share, lookupFirst:lookup && lookup.index < create?.index }
+  return { model, localOnly, classics, graph, source, sourceShot:firstSource?1:shot||1, shot, share, lookupFirst:lookup && lookup.index < create?.index }
 }
 
 // Offer a fresh, explicit local command. Never submit an adjusted duration
@@ -132,7 +136,13 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   const simple = simplifiedCommand(raw)
   const blockedReason = guard(raw) || guard(simple)
   if (blockedReason) {
-    return { routed: 'blocked', code: ERROR_CODES.SAFETY_BLOCKED, reason: blockedReason, message: notices[blockedReason] || notices.safety }
+    const warning={
+      private:'Ask a short educational question without keys, contact details or identifying information.',
+      safety:'GuanLuo is for education. It cannot diagnose, prescribe medication or give needling instructions. No question was sent to a model.',
+      urgent:'In an emergency, contact local emergency services immediately. Nothing was sent to a model.'
+    }
+    const message=guideMessage(requestLanguage(raw,simple),notices[blockedReason]||notices.safety,warning[blockedReason]||warning.safety)
+    return {routed:'blocked',code:ERROR_CODES.SAFETY_BLOCKED,reason:blockedReason,message}
   }
 
   // In a read-only lookup the excluded actions are not scene or guide intents.
@@ -145,7 +155,10 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   const rawLower = raw.toLowerCase()
   const enClean = rawLower.replace(/[.!?,;:]+$/g, '').replace(/\s+/g, ' ').trim()
   const lang = state?.lang || 'zh-CN'
+  const locale = requestLanguage(raw, simple, lang)
   const guideActive = Boolean(state?.guide?.active)
+  const wristActive = guideActive && state.guide.topic === 'wrist'
+  const wristSide = (wristActive && state.guide.side) || state?.viewport?.side
   const editScope = whole => whole ? { scope: 'whole' } : {
     scope: 'tail',
     ...(guideActive && Number.isInteger(state.guide.shotIndex) ? { fromShotIndex: state.guide.shotIndex } : {})
@@ -160,30 +173,35 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   // 2. Playback controls
-  if (/^(?:暂停|停一下|暂停播放|暂停导览|暂停讲解)$/.test(q) || /^(?:pause|pause\s+(?:tour|guide|playback))$/i.test(enClean)) {
+  const zhCommand = q.replace(/^(?:请|唔该)/,'')
+  const enCommand = enClean.replace(/^(?:(?:could|can|would) you )?(?:please,? )?/,'').replace(/,? please$/,'')
+  if (/^(?:先)?(?:暂停(?:一下|播放|导[览赏賞]|讲解)?|停一下|停一停|等一下)$/.test(zhCommand) || /^(?:pause|hold on)(?: (?:the )?(?:tour|guide|playback))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'pause' } }] }
   }
-  if (/^(?:继续|播放|继续播放|继续导览|继续讲解|接着讲)$/.test(q) || /^(?:play|resume|resume\s+(?:tour|guide|playback))$/i.test(enClean)) {
+  if (/^(?:继续(?:播放|导[览赏賞]|讲解|讲)?|播放|接着讲)$/.test(zhCommand) || /^(?:play|resume|continue|go on)(?: (?:the )?(?:tour|guide|playback))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'play' } }] }
   }
-  if (/^(?:下一镜|下一步|下个镜头|往后一镜)$/.test(q) || /^(?:next|next\s+(?:shot|step|slide))$/i.test(enClean)) {
+  if (/^(?:下一镜|下一步|下个镜头|往后一镜)$/.test(zhCommand) || /^(?:go to (?:the )?)?next(?: (?:shot|step|slide))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'next' } }] }
   }
-  if (/^(?:上一镜|上一步|上个镜头|往前一镜)$/.test(q) || /^(?:prev|previous|previous\s+(?:shot|step|slide)|prev\s+shot)$/i.test(enClean)) {
+  if (/^(?:上一镜|上一步|上个镜头|往前一镜)$/.test(zhCommand) || /^(?:go (?:back )?to (?:the )?)?(?:prev|previous)(?: (?:shot|step|slide))?$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'prev' } }] }
   }
-  if (/^(?:停止导览|退出导览|结束导览|停止播放)$/.test(q) || /^(?:stop|stop\s+tour|exit\s+tour)$/i.test(enClean)) {
+  if (/^(?:停止导览|退出导览|结束导览|停止播放)$/.test(zhCommand) || /^(?:stop|(?:stop|exit) (?:the )?tour)$/.test(enCommand)) {
     return { routed: 'system1', calls: [{ tool: 'playback.control', args: { action: 'stop' } }] }
   }
 
   // 3. Tour intent reuse: source, share, edit, confirm_edit, side
   const ti = tourIntent(raw)
+  if (ti?.other && (!wristActive || !['L','R'].includes(wristSide))) {
+    return {routed:'clarify',reason:'guide_side',message:agentCopy(locale).chooseWrist,choices:[]}
+  }
   if (ti?.op === 'focus' && !/^zoom\s+in$/i.test(enClean)) {
     if (guideActive && state.guide.topic !== 'wrist') {
-      return { routed:'clarify', reason:'guide_focus', message:'当前导览没有腕后镜头，请先选择腕侧。', choices:
-        ['L','R'].map(side => guideChoice(chooseTheme({side,lang},'wrist'),agentCopy(lang).guideLabels[side])) }
+      return { routed:'clarify', reason:'guide_focus', message:guideMessage(locale,'当前导览没有腕后镜头，请先选择腕侧。','This tour has no wrist shot. Choose a wrist to start a new tour.'), choices:
+        ['L','R'].map(side => guideChoice(chooseTheme({side,lang:state.guide.lang||lang},'wrist'),agentCopy(locale).guideLabels[side])) }
     }
-    return { routed:'system1', calls:[{tool:'viewport.focus_target', args:{kind:'topic',id:'wrist',side:defaultSide(state)}}] }
+    return { routed:'system1', calls:[{tool:'viewport.focus_target', args:{kind:'topic',id:'wrist',side:wristSide||defaultSide(state)}}] }
   }
   if (ti?.op === 'source' || /^(?:查看本镜出处|查看出处|本镜出处|看本镜依据|查看依据|看依据|看原文|查出处)$/.test(q) || /^(?:show\s+evidence|show\s+citation|where\s+is\s+this\s+from)$/i.test(enClean)) {
     if (guideActive) {
@@ -204,6 +222,17 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   if (ti?.op === 'edit') {
+    if(guideActive && ti.seconds!=null){
+      const {topic,shotCount,shotIndex}=state.guide
+      const tail=!ti.whole && shotIndex>0 && shotCount>shotIndex
+      const range=guideDurationBounds(topic,tail?shotCount-shotIndex:undefined)
+      if(range&&(ti.seconds<range.min||ti.seconds>range.max)){
+        const {min,max}=range
+        const message=guideMessage(locale,(tail?'余段':'整课')+'时长请选择 '+min+' 至 '+max+' 秒，已保留原稿。',
+          'Choose '+min+' to '+max+' seconds for the '+(tail?'remaining shots':'entire tour')+'. The tour is unchanged.')
+        return {routed:'clarify',reason:'guide_duration',message,choices:[]}
+      }
+    }
     const args = {
       ...editScope(ti.whole),
       prompt: raw,
@@ -214,10 +243,11 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   if (ti?.op === 'side') {
-    const changeGuideSide = guideActive && state.guide.topic === 'wrist'
+    const changeGuideSide = wristActive
+    const side = ti.other ? (wristSide === 'R' ? 'L' : 'R') : ti.side
     const calls = changeGuideSide
-      ? [{ tool: 'guide.revise', args: { scope: 'whole', side: ti.side, prompt: raw } }]
-      : [{ tool: 'viewport.focus_target', args: { kind: 'topic', id: 'wrist', side: ti.side } }]
+      ? [{ tool: 'guide.revise', args: { scope: 'whole', side, prompt: raw } }]
+      : [{ tool: 'viewport.focus_target', args: { kind: 'topic', id: 'wrist', side } }]
     if (ti.view && !changeGuideSide) calls.push({ tool: 'viewport.set_camera', args: { preset: ti.view } })
     return { routed: 'system1', calls: sanitizeCalls(calls) }
   }
@@ -288,9 +318,9 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   if (goals) {
     const task = parseTask(raw,{lang})
     if (!task.topic && !task.alternatives && /左腕|右腕|手腕|腕部|\bwrist\b/i.test(simple)) task.topic = 'wrist'
-    const check = preflightTask(task)
-    const copy = agentCopy(lang)
-    const issue = goals.localOnly ? '仅使用本机时，请分步发送检索、制作导览和查看出处等指令。'
+    const check = preflightTask(task,locale)
+    const copy = agentCopy(locale)
+    const issue = goals.localOnly ? guideMessage(locale,'仅使用本机时，请分步发送检索、制作导览和查看出处等指令。','For local use, request the lookup, tour and source check separately.')
       : check?.choose === 'side' ? copy.chooseWrist
       : check?.choose === 'topic' ? (task.alternatives ? copy.chooseOneTopic : copy.chooseGuideTopic)
       : task.issue || (!check?.missingScene && check?.issue)
@@ -314,14 +344,14 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
   }
 
   // 11. Guide creation (wrist / digits / breath / frame)
-  const isGuidePrompt = guideRequest(raw) || /(?:导览|导赏|\btour\b|\bguide\b)/i.test(simple)
+  const isGuidePrompt = guideRequest(raw) || /(?:导[览赏賞]|\btour\b|\bguide\b)/i.test(simple)
   if (isGuidePrompt) {
     const parsed = parseTask(raw, { lang })
     if (parsed.issue) return { routed:'clarify', reason:parsed.reason || 'guide_duration', message:parsed.issue, choices:[] }
     const topic = parsed?.topic || (/(?:左腕|右腕|手腕|腕部|\bwrist\b)/i.test(simple) ? 'wrist' : null)
-    const copy = agentCopy(lang)
+    const copy = agentCopy(locale)
     // A request to inspect an existing tour (e.g. approval/readiness) is not creation.
-    if (parsed.alternatives || !topic && (guideRequest(raw) || /^(?:导览|导赏|tour|guide)$/i.test(q))) {
+    if (parsed.alternatives || !topic && (guideRequest(raw) || /^(?:导[览赏賞]|tour|guide)$/i.test(q))) {
       const choices = (parsed.alternatives || Object.keys(themes)).flatMap(key => {
         const task = chooseTheme(parsed, key)
         if (key === 'frame' && canCaptureFrame?.(task.lang) === false) return []
@@ -335,7 +365,7 @@ export function classifySystem1(input, state = {}, canCaptureFrame) {
     }
     if (topic && ['wrist', 'digits', 'breath', 'frame', 'middle'].includes(topic)) {
       const task = { ...parsed, topic }
-      const check = preflightTask(task)
+      const check = preflightTask(task,locale)
       if (check?.choose === 'side') {
         const choices = ['L','R'].map(side => guideChoice({ ...task, side, dualSide:false }, copy.guideLabels[side]))
         return { routed:'clarify', reason:'guide_side', message:task.dualSide ? copy.chooseOneWrist : copy.chooseWrist, choices }
@@ -442,9 +472,12 @@ function incompleteSteps(input, reply, results, state, restoreLayer, classicsOnl
   if (goals?.source || /(展示|查看|打开|显示)第[一1]镜的?(出处|依据)/.test(operations)) {
     const moved = successes.findLastIndex(r => r.tool === 'playback.control' && r.data?.action !== 'pause')
     const cue = successes.slice(Math.max(changed,moved)+1).findLast(r => r.tool === 'evidence.get_active_cue')?.data
-    const uid = draft?.shots?.[0]?.uid
-    if (!cue?.active || cue.shotIndex !== 0 || !cue.evidence?.items?.length ||
-        uid && cue.shotUid !== uid) missing.push('展示第一镜出处')
+    const index = (goals?.sourceShot || 1)-1
+    const uid = draft?.shots?.[index]?.uid
+    if (!cue?.active || cue.shotIndex !== index || !cue.evidence?.items?.length ||
+        uid && cue.shotUid !== uid || goals && !draft?.shots?.[index]) {
+      missing.push(index===0?'展示第一镜出处':'展示第'+(index+1)+'镜出处')
+    }
   }
   if ((goals?.share || /分享|二维码|发送|share|send|qr code/i.test(operations)) && !has('delivery.prepare_share', d => d?.url)) missing.push('确认分享')
   if (classicsOnly && /已(?:成功)?(?:分享|生成导览|打开图层)/.test(claim)) missing.push('无法证实的操作声明')
@@ -499,6 +532,7 @@ export function createAgentRouter({
     if (rawRoute.routed === 'clarify' && rawRoute.choices) {
       return { ...rawRoute, ok: false, tier: 'system1', code: 'CLARIFICATION_NEEDED', results: [], modelCalls: 0 }
     }
+    const locale=requestLanguage(input.normalize('NFKC'),undefined,state.lang)
 
     // Multi-turn coreference & explicit audit export take priority after safety guard.
     const memRoute = memory?.resolveReference?.(input, state)
@@ -511,7 +545,7 @@ export function createAgentRouter({
         tier: 'memory',
         code: 'CLARIFICATION_NEEDED',
         reason: route.reason,
-        message: '当前没有可指代的上一目标，请先说明具体的经脉、部位或图层。',
+        message: agentCopy(locale).clarifyNoReferent,
         results: [],
         modelCalls: 0
       }
@@ -570,7 +604,7 @@ export function createAgentRouter({
         ok: true,
         tier: 'system1',
         ...(route.fromMemory ? { fromMemory: true } : {}),
-        message: last?.traceEvent?.summary || '已完成',
+        message: localResultMessage(last,locale),
         results,
         modelCalls: 0
       }
@@ -592,7 +626,7 @@ export function createAgentRouter({
       /改写|换成|改成|翻译|转述|rewrite|translate|paraphrase/i.test(followUp)
     if (rewritesPassage && (!lastSources || lastSources.provider !== provider)) {
       return {ok:false, tier:'memory', code:'CLARIFICATION_NEEDED', reason:'missing_passage',
-        message:agentCopy(state.lang).missingPassage, results:[], modelCalls:0}
+        message:agentCopy(locale).missingPassage, results:[], modelCalls:0}
     }
 
     // System 2: explicit consent + planner function + online capability required
@@ -604,16 +638,16 @@ export function createAgentRouter({
           ? 'PLANNER_CONSENT_REQUIRED'
           : 'PLANNER_UNAVAILABLE'
       const message = offline
-        ? '当前处于离线状态，仅支持本机离线指令（视角、图层、原典、导览规则与撤销）。'
+        ? guideMessage(locale,'当前处于离线状态，仅支持本机离线指令（视角、图层、原典、导览规则与撤销）。','Offline. Local camera, layer, source, tour and undo commands are available.')
         : !consent
-          ? '该复杂请求需要多步规划；为保障隐私与费用透明，需您授权后再调用规划模型。'
-          : '未配置外部规划模型，可改用明确指令（如“60秒繁体左腕导览”“看背面”“查原文”）。'
+          ? guideMessage(locale,'该请求需要多步规划。授权后才会调用规划模型，可能产生费用。','This request needs multi-step planning. Authorize the planner to continue. Model use may incur fees.')
+          : guideMessage(locale,'未配置外部规划模型，可改用明确指令（如“60秒繁体左腕导览”“看背面”“查原文”）。','No planner is configured. Try a local command such as “Show me the source for this shot.”')
       return {
         ok: false,
         tier: 'local_fallback',
         code,
         message,
-        suggestions: ['60秒繁体左腕导览', '看手腕背面', '查看本镜出处'],
+        suggestions: locale==='zh-CN'?['60秒繁体左腕导览', '看手腕背面', '查看本镜出处']:agentCopy(locale).quickChips(state),
         results: [],
         modelCalls: 0
       }

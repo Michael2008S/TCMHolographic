@@ -1,5 +1,6 @@
 // Pure ESM trilingual localization dictionary for Agent-First UI and L2 approval cards.
 // Keeps zh-CN copy backward-compatible with existing E2E tests.
+import {traditionalText} from './chineseScript.js'
 
 export function normAgentLang(lang) {
   if (lang === 'en') return 'en'
@@ -368,6 +369,39 @@ export function agentCopy(lang) {
       return dict.chips.idle
     }
   }
+}
+
+// The audit record stays in the tool's original language. Only summarize
+// returned facts here, never a requested action that may not have happened.
+export function localResultMessage(result,locale){
+  const summary=result?.traceEvent?.summary
+  const hant=locale==='zh-Hant'
+  if(!hant&&locale!=='en')return summary||'已完成'
+  const {data,tool}=result||{}
+  if(tool==='playback.control'&&data){
+    if(data.action==='stop')return hant?'已停止導覽。':'Tour stopped.'
+    if(data.active&&Number.isInteger(data.shotIndex)&&typeof data.paused==='boolean'){
+      return hant?(data.paused?'已暫停':'播放中')+' · 第 '+(data.shotIndex+1)+' 鏡'
+        :(data.paused?'Paused':'Playing')+' · Shot '+(data.shotIndex+1)
+    }
+  }
+  if(tool==='viewport.focus_target'&&data?.temporary)return hant?'已暫停並放大手腕，繼續時回到原鏡。':'Paused at the wrist. Resume to return to the same shot.'
+  if(tool==='evidence.get_active_cue'&&data?.active&&Number.isInteger(data.shotIndex)){
+    return hant?'第 '+(data.shotIndex+1)+' 鏡出處':'Sources for shot '+(data.shotIndex+1)
+  }
+  if((tool==='guide.plan'||tool==='guide.revise')&&data?.task){
+    if(data.outcome==='text_only')return COPY[locale].textOnlyFallback
+    const {topic,lang,side,seconds}=data.task
+    if(data.shots?.length&&Number.isFinite(seconds)){
+      const labels=COPY[locale].guideLabels
+      const name=topic==='wrist'&&labels[side]||labels[topic]
+      const action=tool==='guide.plan'?(hant?'導覽已就緒':'Tour ready'):(hant?'已更新導覽':'Tour updated')
+      return [action,name,lang,seconds+'s',data.shots.length+(hant?' 鏡':data.shots.length===1?' shot':' shots'),
+        data.mode==='model'&&(hant?'模型輔助':'Model-assisted')].filter(Boolean).join(' · ')
+    }
+  }
+  if(hant)return traditionalText(summary||'已完成')
+  return summary||COPY.en.done
 }
 
 const BADGE_MAP = {

@@ -12,6 +12,8 @@ test('礼貌语与教育任务，混合请求先拦截',()=>{
  assert.equal(guard('用60秒给我诊断'),'safety')
 })
 test('导览入口抽取主题时长与腕侧，不代选原文未指定的侧别',()=>{
+ assert.equal(guideRequest('請用英文給外國遊客解釋右手的肺經為甚麼通往兩根手指，限時三十秒。'),true)
+ assert.equal(guideRequest('請解釋肺經為甚麼通往兩根手指？'),false)
  for(const q of [main,'用一分钟带我看懂肺经为什么分成两条线。']){
   const t=parseTask(q)
   assert.equal(t.seconds,60)
@@ -259,12 +261,14 @@ test('C1b: 繁粤英任务抽取、英语时长边界、受众与目标语言优
   'Make a 1.5 minutes English tour of the left wrist Lung channel.',
   '用60秒制作30-second English tour of the left wrist Lung channel.'
  ]){
-  assert.deepEqual(parseTask(bad),{issue:'请指定一个可用时长，例如 30 秒或一分钟。'},bad)
+  const issue=bad.startsWith('用')?'请指定一个可用时长，例如 30 秒或一分钟。':'Choose one valid duration, such as 30 seconds or one minute.'
+  assert.deepEqual(parseTask(bad),{issue},bad)
  }
  const shortWrist=parseTask('Make a 10-second English tour of the left wrist Lung channel.')
  assert.equal(shortWrist.seconds,10)
  assert.equal(shortWrist.explicit,true)
  assert.deepEqual(preflightTask(shortWrist),{issue:'腕后两线导览需要 20 至 120 秒，请调整时长。',suggest:20})
+ assert.deepEqual(preflightTask(shortWrist,'en'),{issue:'Choose 20 to 120 seconds for this wrist tour.',suggest:20})
  // Ordinary words such as "ones" must not be misread as durations.
  const ones=parseTask('Make an English tour showing which ones are the two lines on the left wrist.')
  assert.equal(ones.issue,undefined)

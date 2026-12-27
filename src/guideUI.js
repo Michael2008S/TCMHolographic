@@ -2,6 +2,8 @@ import {originLabels,proofTypeLabel,localizeOrigin,localizeCitationLabel,localiz
 export {proofTypeLabel} from './guideEvidence.js'
 import {quizCaptions,showQuizChoice} from './guideQuiz.js'
 import {guideRequest,parseTask,preflightTask,chooseTheme,themes} from './guideTask.js'
+import {requestLanguage,guideMessage} from './guideConstraints.js'
+import {agentCopy} from './agentLocale.js'
 import {guideReader,prepareDelivery,importGuide,deliveryPreview} from './guideDelivery.js'
 import {drawQr,receiverChoice} from './localQr.js'
 import {downloadText} from './storySheet.js'
@@ -650,12 +652,14 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    const isCurrent=()=>seq===renderSeq&&!current.signal.aborted
    pendingTask=t.issue||t.topic==='middle'?null:t
    out.replaceChildren()
-   const result=preflightTask(t)||{}
+   const locale=requestLanguage(input.value,undefined,activeLanguage())
+   const say=(cn,en)=>guideMessage(locale,cn,en)
+   const result=preflightTask(t,locale)||{}
    if(result.issue){
      if(t.blocked)input.value=''
      add(out,'p',result.issue)
-     if(result.suggest)add(out,'button','改为 '+result.suggest+' 秒',()=>render({...t,seconds:result.suggest,explicit:true}))
-     if(result.missingScene)add(out,'button','改用示例镜头 · 膈肌吸气末',()=>render({...t,hash:'#scene/1/study/cage/L/31/0~hold.inhale',sample:true}))
+     if(result.suggest)add(out,'button',say('改为 '+result.suggest+' 秒','Use '+result.suggest+' seconds'),()=>render({...t,seconds:result.suggest,explicit:true}))
+     if(result.missingScene)add(out,'button',say('改用示例镜头 · 膈肌吸气末','Use the diaphragm example'),()=>render({...t,hash:'#scene/1/study/cage/L/31/0~hold.inhale',sample:true}))
      return
    }
    if(t.sample)add(out,'small','使用示例镜头 · 膈肌吸气末')
@@ -671,9 +675,10 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
          ?'当前导览每次仅展示一侧手腕，暂不支持双侧同时对照。请先选择左腕或右腕：'
          :'原文未指定左右。想观察哪一侧？')
        :'请选择导览主题。'
-     add(out,'p',prompt)
+     const copy=agentCopy(locale)
+     add(out,'p',locale==='zh-CN'?prompt:isSide?(result.reason==='dual'?copy.chooseOneWrist:copy.chooseWrist):t.alternatives?copy.chooseOneTopic:copy.chooseGuideTopic)
      for(const [id,label] of Object.entries(isSide?{L:'左腕',R:'右腕'}:themes))
-       add(out,'button',label,()=>render(isSide?{...t,side:id}:chooseTheme(t,id)))
+       add(out,'button',locale==='zh-CN'?label:copy.guideLabels[id],()=>render(isSide?{...t,side:id}:chooseTheme(t,id)))
      return
    }
    const start=performance.now()
@@ -1325,7 +1330,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
      }
      if(intent.op==='side'){
        const next=await reviseGuide(draft,intent)
+       const targetSide=intent.other?(draft.task.side==='R'?'L':'R'):intent.side
        if(!valid())return
+       if(next.task.side!==targetSide)throw Error('无法确认切换后的腕侧。')
        if(session)sessions.set(next,session)
        const at=next.rows.findIndex(r=>r.key.slice(0,-2)===draft.rows[index].key.slice(0,-2))
        if(at<0)throw Error('当前镜头没有对应侧别。')
@@ -1338,9 +1345,9 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
          if(!active())return
          const {eye,target}=scene().view()
          const dx=eye[0]-target[0],dz=eye[2]-target[2]
-         if(side()!==intent.side||intent.view==='rear'&&dz>=0||intent.view==='front'&&dz<=0||
+         if(side()!==targetSide||intent.view==='rear'&&dz>=0||intent.view==='front'&&dz<=0||
             intent.view==='side'&&Math.abs(dx)<Math.abs(dz))throw Error('机位不符')
-         const message=(intent.side==='L'?'左手':'右手')+({rear:' · 背面',front:' · 正面',side:' · 侧面'}[intent.view]||'')
+         const message=(targetSide==='L'?'左手':'右手')+({rear:' · 背面',front:' · 正面',side:' · 侧面'}[intent.view]||'')
          record(next,'control_3d',message)
          say(message+'。侧别已写入新稿，机位只用于本次查看。可输入“撤销”。')
        }catch{

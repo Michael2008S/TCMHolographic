@@ -216,6 +216,7 @@ export function createAgentAdapters(env) {
         outcome: meta.outcome,
         shareable: meta.shareable,
         topic: meta.topic,
+        side: draft?.task?.side || null,
         lang: meta.lang,
         seconds: meta.seconds,
         shotIndex: snap.index || 0,
@@ -557,6 +558,7 @@ export function createAgentAdapters(env) {
           active: true,
           shotIndex: ctx.shotIndex,
           shotUid: ctx.row.uid,
+          lang: ctx.draft.task?.lang || activeLanguage(),
           title: ctx.row.title,
           cues: ctx.row.cues,
           reviewStatus: ctx.rawEv?.reviewStatus || 'pending',
@@ -656,6 +658,11 @@ export function createAgentAdapters(env) {
             throw agentError(ERROR_CODES.CONFLICT_UNSUPPORTED_REORDER, intent.issue)
           }
           edit = { ...intent.edit, ...edit, whole: intent.edit.whole || args.scope === 'whole' }
+        } else if (intent?.op === 'side' && intent.other) {
+          const current=draft.task.side
+          if(draft.task.topic!=='wrist'||!['L','R'].includes(current)||edit.side!==(current==='L'?'R':'L')){
+            throw agentError(ERROR_CODES.VALIDATION_FAILED,'请确认当前腕侧。')
+          }
         } else if (intent?.op === 'side' && intent.side === edit.side) {
           view = intent.view
           if (view) edit.view = view

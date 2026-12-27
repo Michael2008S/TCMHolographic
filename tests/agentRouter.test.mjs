@@ -157,12 +157,114 @@ test('topic and side choices preserve language, audience and explicit duration w
 test('oral wrist focus stays local, targets the visible side and preserves generic zoom', async () => {
   const {bus,executed}=makeTestBus({guideActive:true,side:'R'})
   const router=createAgentRouter({bus,planner:async()=>assert.fail('unexpected model')})
-  for (const input of ['等一下，我没看清楚手腕这里。','放大一下手腕','Zoom in on the wrist']) {
+  for (const input of ['等一下，我没看清楚手腕这里。','等一下，我沒看清楚手腕這裏。','等一下，我沒看清楚手腕這裡。','唔該，放大手腕。','放大一下手腕','Zoom in on the wrist','Can you zoom in on the wrist?']) {
     const res=await router.handle(input,{consent:true})
     assert.equal(res.modelCalls,0)
     assert.deepEqual(executed.at(-1),['viewport.focus_target',{kind:'topic',id:'wrist',side:'R'}])
   }
   assert.equal(classifySystem1('zoom in').calls[0].tool,'viewport.set_camera')
+})
+
+test('香港用字和英语口语在本机连续执行，当前腕侧优先于撤销前的目标',async()=>{
+  const state={lang:'zh-CN',guide:{active:true,topic:'wrist',side:'R',shotIndex:1,shotCount:4},viewport:{side:'L'}}
+  const calls=[]
+  const router=createAgentRouter({
+    bus:{
+      getWorldState:()=>state,
+      executeTool:async(tool,args)=>{
+        calls.push([tool,args])
+        if(tool==='guide.revise'&&args.side)state.guide.side=args.side
+        return {ok:true,tool,data:{...args,task:state.guide,active:true,shotIndex:1}}
+      }
+    },
+    planner:async()=>assert.fail('ordinary follow-up must not invoke the planner')
+  })
+  for(const [input,tool,match] of [
+    ['等一下，我沒看清楚手腕這裏。','viewport.focus_target',{side:'R'}],
+    ['請先暫停一下。','playback.control',{action:'pause'}],
+    ['繼續導賞。','playback.control',{action:'play'}],
+    ['Please pause the tour.','playback.control',{action:'pause'}],
+    ['Continue the tour, please.','playback.control',{action:'play'}],
+    ['這一鏡的出處在哪裏？','evidence.get_active_cue',{}],
+    ['請顯示這一鏡的原文。','evidence.get_active_cue',{}],
+    ['Show me the source for this shot.','evidence.get_active_cue',{}],
+    ['Could you show me the citation for the current shot?','evidence.get_active_cue',{}],
+    ['Can you show me where this quote is from?','evidence.get_active_cue',{}],
+    ['How about the other hand?','guide.revise',{side:'L',scope:'whole'}],
+    ['另一隻手呢？','guide.revise',{side:'R',scope:'whole'}],
+    ['換另一隻手。','guide.revise',{side:'L',scope:'whole'}],
+    ['用英文再講一次，半分鐘就可以了。','guide.revise',{lang:'en',scope:'whole',seconds:30}],
+    ['Repeat the whole thing in English in 30 seconds.','guide.revise',{lang:'en',scope:'whole',seconds:30}],
+    ['Please switch the whole tour to English and keep all sources.','guide.revise',{lang:'en',scope:'whole'}],
+    ['請把整課改成英文，保留全部出處。','guide.revise',{lang:'en',scope:'whole'}],
+    ['Shorten the remaining shots to 30 seconds in English.','guide.revise',{lang:'en',scope:'tail',fromShotIndex:1,seconds:30}],
+    ['只把餘段縮短至 30 秒。','guide.revise',{scope:'tail',fromShotIndex:1,seconds:30}],
+    ['請把餘下的部分改成英文30秒。','guide.revise',{lang:'en',scope:'tail',fromShotIndex:1,seconds:30}]
+  ]){
+    const n=calls.length
+    const out=await router.handle(input,{consent:true})
+    assert.deepEqual([out.ok,out.modelCalls,calls.length],[true,0,n+1],input)
+    const [name,args]=calls.at(-1)
+    assert.equal(name,tool,input)
+    for(const [key,value] of Object.entries(match))assert.equal(args[key],value,input)
+  }
+  state.guide.side='L'
+  await router.handle('Show the other hand',{consent:true})
+  assert.equal(calls.at(-1)[1].side,'R')
+  assert.equal(classifySystem1('How about the other hand?').routed,'clarify')
+  for(const text of ['Why does the dotted line go to a different finger?','Open the source for this shot and send it to my friend.']){
+    assert.equal(classifySystem1(text,state).routed,'defer_to_planner')
+    const out=await router.handle(text)
+    assert.equal(out.code,'PLANNER_CONSENT_REQUIRED')
+    assert.match(out.message,/Authorize/)
+  }
+  for(const text of ['Can you zoom in on the wrist and give me a prescription?','請問這一鏡的出處在哪裏？請推薦藥物。']){
+    const n=calls.length
+    const out=await router.handle(text,{consent:true})
+    assert.deepEqual([out.code,out.modelCalls,calls.length],['SAFETY_BLOCKED',0,n])
+  }
+})
+
+test('按提问语言说明导赏和改稿时长，不因语言切换改变原稿或擅自调用规划器',async()=>{
+  const state={lang:'zh-CN',guide:{active:true,topic:'wrist',side:'R',shotIndex:1,shotCount:4}}
+  const router=createAgentRouter({bus:{getWorldState:()=>state},planner:async()=>assert.fail('no planning')})
+  for(const [input,message] of [
+    ['Please make me a 10-second tour of the diaphragm for kids.',/20 to 120 seconds/],
+    ['Make a 60-second tour about the thumb and big toe.',/20 to 40 seconds/],
+    ['Make a 30-second tour of the current frame.',/4 to 20 seconds/],
+    ['Create a tour of the right wrist branches in 0.5 minutes.',/valid duration/],
+    ['Make a tour about breathing and the right wrist.',/one topic/],
+    ['Create an English tour of both wrists.',/one wrist/i],
+    ['請用十秒製作一個呼吸導賞。',/導覽需要 20 至 120 秒，請調整時長/],
+    ['Shorten the whole tour to 5 seconds.',/20 to 120 seconds/],
+    ['Shorten the rest to 8 seconds.',/12 to 60 seconds/],
+    ['Change the whole tour and the rest to English in 30 seconds.',/entire tour or the remaining part/],
+    ['Repeat this shot in English.',/entire tour or the remaining part/],
+    ['請把這一鏡改成英文。',/請選擇整課/]
+  ]){
+    const r=await router.handle(input,{consent:true})
+    assert.deepEqual([r.code,r.modelCalls,r.results.length],['CLARIFICATION_NEEDED',0,0],input)
+    assert.match(r.message,message,input)
+  }
+  const pick=classifySystem1('Please make me a 10-second tour of the diaphragm for kids.',state)
+  assert.deepEqual(pick.choices.map(c=>[c.label,c.language,c.audience]),[['20 s','en','child']])
+  const cn=classifySystem1('给小学生制作10秒的英文呼吸导览',state)
+  assert.match(cn.message,/调整时长/)
+  assert.equal(cn.choices[0].language,'en')
+})
+
+test('本机导赏识别英文 tutorial、左腕導賞和两根手指，显式要求模型时仍需授权',()=>{
+  for(const [input,topic,side] of [
+    ['Create a 30-second tutorial about how we breathe.','breath',undefined],
+    ['用 30 秒給外國遊客看左腕導賞，英文版。','wrist','L'],
+    ['請用英文給外國遊客解釋右手的肺經為甚麼通往兩根手指，限時三十秒。','wrist','R']
+  ]){
+    const result=classifySystem1(input)
+    assert.equal(result.routed,'system1',input)
+    const {tool,args}=result.calls[0]
+    assert.deepEqual([tool,args.mode,args.topic,args.side,args.seconds,args.lang],['guide.plan','local',topic,side,30,'en'])
+  }
+  assert.equal(classifySystem1('Create a 30-second tutorial about how we breathe using a model.').goals?.model,true)
 })
 
 test('System 1 routes camera, zoom, layers, undo, playback, evidence, C5 middle, HK guide, language, and L2 gates', async () => {
@@ -658,6 +760,17 @@ test('a compound guide verifies the requested shot, search order, actual mode an
   }
   const request='Use an AI model to plan a 30-second English tour of the right wrist branches, then show the source for the first shot.'
   assert.equal((await run(request,[plan,cue])).ok,true)
+  for(const text of ['Create a 30-second tour of the right wrist for visitors and open the source for this shot.',
+    '製作30秒右腕後兩線導賞，並查本鏡出處。']){
+    assert.equal((await run(text,[plan])).code,'INCOMPLETE_TASK',text)
+    assert.equal((await run(text,[plan,cue])).ok,true,text)
+  }
+  const third='Make a 30-second tour of the right wrist, jump to the third shot and show the source for the current shot.'
+  const thirdCue=[cue[0],{...cue[1],shotIndex:2,shotUid:'c'}]
+  assert.equal((await run(third,[plan,next(2),thirdCue])).ok,true)
+  for(const steps of [[plan,next(2)],[plan,next(2),cue],[plan,thirdCue,next(2)]]){
+    assert.equal((await run(third,steps)).code,'INCOMPLETE_TASK')
+  }
   for(const steps of [[plan],[cue,plan],[plan,cue,next(1)],[plan,[cue[0],{...cue[1],shotUid:'old'}]],
     ...[{mode:'local'},{shareable:false},{task:{...task,seconds:60}},{task:{...task,side:'L'}},{task:{...task,lang:'zh-CN'}}].map(change=>[[plan[0],{...guide,...change}],cue])]){
     assert.equal((await run(request,steps)).code,'INCOMPLETE_TASK')

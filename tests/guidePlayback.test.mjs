@@ -183,9 +183,9 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
  assert.deepEqual(tourIntent('Change to Simplified Chinese'),{op:'edit',lang:'zh-CN',seconds:undefined,whole:false})
  assert.deepEqual(tourIntent('Shorten to 20 seconds'),{op:'edit',lang:undefined,seconds:20,whole:false})
  assert.deepEqual(tourIntent('Compress to 30s'),{op:'edit',lang:undefined,seconds:30,whole:false})
- // English invalid durations rejected with same error message
+ // Invalid durations still require clarification in the question language.
  for(const bad of ['Shorten to 3 seconds','Compress to 121s','Shorten to -8 seconds','Shorten to 8.5 seconds','Switch to English and make it 30 seconds and 60 seconds']){
-   assert.equal(tourIntent(bad).issue,'请指定 4 至 120 秒的可用时长。',bad)
+   assert.equal(tourIntent(bad).issue,'Choose one duration from 4 to 120 seconds.',bad)
  }
  // Partial-feasible compound edits require confirmation & preserve constraints
  const c1=tourIntent('改成 30 秒英文，先看食指，保留出处。')
@@ -210,7 +210,13 @@ test('C6a: 扩展自然追问、繁粤英短指令、remaining/whole 区分与�
  assert.deepEqual(c3.edit,{op:'edit',lang:'en',seconds:30,whole:false})
  assert.deepEqual(c3.unsupported,[{kind:'reorder',text:'start with the index finger'}])
  assert.deepEqual(c3.preserved,['sources'])
+ assert.match(c3.issue,/shot order is fixed/i)
+ assert.doesNotMatch(c3.issue+c3.confirmPrompt,/[\u3400-\u9fff]/)
  assert.deepEqual(tourIntent(c3.confirmPrompt),c3.edit)
+ const tail=tourIntent('Make the rest English and start with the index finger.')
+ assert.equal(tail.op,'confirm_edit')
+ assert.match(tail.issue,/rest to English/i)
+ assert.deepEqual(tourIntent(tail.confirmPrompt),tail.edit)
 
  const c4=tourIntent('改成 30 秒英文，从食指开始')
  assert.equal(c4.op,'confirm_edit')
