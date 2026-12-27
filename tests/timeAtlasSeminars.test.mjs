@@ -223,3 +223,29 @@ test('V5.31　六十四卦可以固定爻位换分组、查邻与应。相应数
  for(const example of [0,1])for(let choice=0;choice<3;choice++)check(31,{tab:2,example,choice})
  for(let essay=0;essay<4;essay++)check(31,{tab:3,essay})
 })
+
+test('V5.32　十二位五种尺度保留同一径线，人生只标五处，分读地支和时辰',()=>{
+ const m=moduleFor(32),s={...m.initial}
+ let written=0
+ for(let spoke=0;spoke<12;spoke++){
+  m.change(s,'spoke',spoke,ctx)
+  for(let scale=0;scale<5;scale++){
+   m.change(s,'scale',scale,ctx)
+   const v=check(32,s)
+   assert.equal(s.spoke,spoke)
+   assert(v.title.includes(ctx.yi.branches[spoke]+' · '+ctx.yi.cycle[spoke]))
+   if(scale===0&&!v.title.includes('未标'))written++
+   if(scale===4)assert(v.plot.includes(ctx.hours[ctx.yi.hourAt(spoke)].name))
+   assert.equal(ctx.yi.count(ctx.yi.stamp(spoke))+ctx.yi.count(ctx.yi.stamp(ctx.yi.opposite(spoke))),6)
+  }
+ }
+ assert.equal(written,5)
+ m.change(s,'byHour',0,ctx);assert.equal(s.spoke,2)
+ m.change(s,'byHour',1,{...ctx,clocks:[ctx.clock,read(at('2026-01-01','23:30'))]});assert.equal(s.spoke,0)
+ for(let earth=0;earth<4;earth++)check(32,{tab:1,earth})
+ for(let context=0;context<3;context++)assert.equal(check(32,{tab:2,context}).plot.match(/20 °C/g).length,2)
+ for(const [timing,kind] of [3,5,2].entries())for(const side of [0,1]){
+  const v=check(32,{tab:3,timing,side})
+  assert.deepEqual(v.links[0].selection,{tab:2,kind,side})
+ }
+})

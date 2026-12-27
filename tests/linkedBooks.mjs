@@ -96,6 +96,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('preset',2);await act('at',5);await act('rule',2);await has('studyGraphic',/阴乘阳/);await fits()
  await act('tab',1);await act('lessonCase',3);await act('detail',5);await has('studyGraphic',/蒙.*解/s)
  await act('tab',2);await act('example',1);await act('choice',2);await has('studyHeading',/心肾水火.*相求/);await fits()
+ await open(32);await has('studyHeading',/巳.*乾.*壮/);await fits()
+ await act('spoke',6);await has('studyHeading',/午.*姤.*未标/)
+ await act('scale',3);await has('studyHeading',/午.*姤.*夏午/)
+ await act('scale',1);await act('acrossDial',0);await has('studyHeading',/子.*复.*趋盈/)
+ await act('scale',4);await has('studyGraphic',/足少阳胆经/);await act('byHour',0);await fits()
+ await act('tab',1);await act('earth',2);await act('spoke',10);await fits()
+ await act('tab',2);await act('context',1);await has('studyGraphic',/20 °C.*20 °C/s)
+ await act('tab',3);await act('timing',1);await has('studyHeading',/转化/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

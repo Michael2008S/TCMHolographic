@@ -8,6 +8,7 @@ export const shelves=[
  {version:29,name:'脏腑协作与水液分路',words:{'三条出路':{},'图50反查':{},'胃气七义':{tab:2},'脉有胃气':{tab:2,meaning:4},'肺与大肠':{tab:3},'六腑传化':{tab:3,pair:2},'升降三对':{tab:4}},from:[13,14,15,17],teachers:{stomach:{tab:2},water:{},lungs:{tab:1},pair:{tab:3},R24:{route:7,at:0,notes:1},R27:{tab:4},R39:{tab:1,object:0}}},
  {version:30,name:'面、舌、眼、掌的不同图式',words:{'面舌眼掌':{},'舌的分区':{tab:1},'五轮':{tab:2},'右眼八卦':{tab:3},'八廓':{tab:3,gloss:1},'五轮八廓':{tab:2},'掌八卦':{tab:4}},from:[13,23],teachers:{D12:{tab:2},Q11:{}}},
  {version:31,name:'爻位关系与医理类比',words:{'爻位关系':{},'爻位三才':{},'承乘与比':{rule:2},'萃卦的邻爻':{tab:1},'中正与相应':{rule:1},'医易解经':{tab:3}},from:[17,21],teachers:{R01:{tab:1,lessonCase:2},R02:{tab:1,lessonCase:3},R03:{},R04:{tab:1,lessonCase:4},R05:{rule:3},R06:{tab:1},R10:{tab:2},R23:{tab:2,example:1},R34:{tab:1,lessonCase:1}}},
+ {version:32,name:'太极分层与时间尺度',words:{'太极分层':{},'月相与月序':{scale:1},'四象与四时':{scale:3,spoke:6},'脾土配时':{tab:1},'四季之末':{tab:1,earth:2,spoke:4},'同温两读':{tab:2},'格拒和转化':{tab:3}},from:[21,20],teachers:{R04:{scale:3,spoke:3},R28:{tab:2},R30:{},Q24:{tab:1}}},
 ]
 export const shelfNames=['联读','变化','辨析']
 export function topicBook(word){
@@ -71,6 +72,11 @@ export function goDeeper(version,s){
    if(item.version===31){
      if(version===17){selection={tab:2,example:1};label='另读水火类比'}
      else{selection={rule:3};label='对读既济和未济的应'}
+   }
+   if(item.version===32){
+     if(version===20){selection={tab:1};label='另读脾土配时'}
+     else if(s.tab===2&&[3,5,2].includes(s.kind)){selection={tab:3,timing:[3,5,2].indexOf(s.kind),side:s.side};label='保留术语 · 比较先后和同时'}
+     else if(s.tab===1){selection={scale:3,spoke:[3,6,9,0][s.season]};label='同一季节 · 四正对读'}
    }
    options.push({version:item.version,selection,label})
  }
