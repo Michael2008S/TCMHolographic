@@ -1,0 +1,123 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {shelves,goDeeper,bookSeminars} from '../src/timeAtlasLibrary.js'
+import {lessons,studyTopic} from '../src/timeAtlasStudy.js'
+import {seminars} from '../src/timeAtlasSeminars.js'
+import {materialIndex} from '../src/timeAtlasStudyContext.js'
+import {resolveReading} from '../src/teacherBooks.js'
+import {read,at} from '../src/timeAtlasCycles.js'
+
+const ctx={...materialIndex,clock:read(at('2026-06-08','10:30'))}
+const lesson=v=>[...lessons,...seminars].find(l=>l.version===v)
+function view(v,s={}){
+ const m=lesson(v),x=m.render(Object.freeze({...m.initial,...s}),ctx)
+ assert(!/(?:第[一二]册|[ⅠⅡ])[\s·第]*\d+|\d+\s*[页頁]|[AB][RK][A-HJ-NP-Z2-9]{6}[、.–—〜~～-]\d+/.test(JSON.stringify(x)),'V5.'+v+' 仅使用公开研读编号')
+ assert(!/\b(?:undefined|NaN|Infinity)\b|<script/i.test(JSON.stringify(x)),x.title)
+ const [q,a,i,d]=x.quiz
+ assert(q&&a[i]&&d&&a.length===new Set(a).size,x.title)
+ if(v>=67){
+  assert(x.bids.length&&x.cards.length&&x.teachers.length,x.title)
+  assert(x.bids.every(b=>/^[AB]R[A-HJ-NP-Z2-9]{6}$/.test(b)))
+  if(x.compareBids)assert.deepEqual(x.compareBids,x.bids.slice(0,2))
+  for(const {id,index} of x.teachers){
+   const t=ctx.bookLessons.get(id)
+   assert(t&&(index==null||t.rows[index]),id)
+  }
+ }
+ return x
+}
+function play(v,patch,...steps){
+ const m=lesson(v),s={...m.initial,...patch}
+ for(const [k,n] of steps){
+  const x=view(v,s)
+  assert((x.controls+x.plot).includes('data-study="'+k+'" data-value="'+n+'"'),v+' '+k+' '+n+' '+x.title)
+  m.change(s,k,n,ctx)
+  assert.deepEqual(Object.keys(s).sort(),Object.keys(m.initial).sort())
+ }
+ return view(v,s)
+}
+const into=(a,s,b)=>goDeeper(a,{...lesson(a).initial,...s}).find(x=>x.version===b)?.selection
+
+test('旧课换选项后仍按课堂问题组织讲解，隐去书目线索',()=>{
+ for(let organ=0;organ<5;organ++)for(let aspect=0;aspect<6;aspect++){
+  assert.match(view(13,{part:2,organ,aspect}).contrast,/比较形体.*五液与五志/)
+ }
+ const mental=view(34,{tab:3,reference:1})
+ assert.doesNotMatch(JSON.stringify(mental),/书名|封面|扉页|ISBN/)
+ assert.match(mental.bodyText,/学术传统/)
+ for(const volume of [0,1])view(25,{tab:2,volume})
+ for(let other=0;other<4;other++)view(27,{tab:2,other})
+ for(const trial of [0,1])view(66,{tab:3,trial})
+ for(let fragment=0;fragment<9;fragment++){
+  const x=view(42,{tab:1,fragment,part:0})
+  assert.match(x.title,/本题读/)
+  assert.match(x.quiz[0],/关系/)
+ }
+ for(const mask of [30,31])for(const full of [0,1])for(const open of [0,1]){
+  const x=view(47,{tab:1,mask,full,open})
+  assert.equal(x.bodyText.includes('血量充足'),!full)
+  assert.equal(x.bodyText.includes('心阳推动有力'),mask===30)
+  assert.equal(x.bodyText.includes('脉有弹性且通畅'),!open)
+ }
+})
+
+test('辨据各课的原位入口、精确教师行、表头与复原',()=>{
+ for(const {version:v,rows,name,words,from} of shelves.filter(l=>l.version>=67)){
+  const m=lesson(v)
+  assert.equal(studyTopic(name).version,v)
+  for(const row of rows){
+   const [id,k]=row.split('.')
+   assert(ctx.bookLessons.get(id).rows[+k])
+   const t=bookSeminars(id,+k).find(t=>t.version===v)
+   assert(t&&t.name===name)
+   view(v,t.selection)
+  }
+  assert(from.every(n=>n<v&&lesson(n)))
+  for(const s of Object.values(words)){
+   assert.deepEqual(play(v,s,['restart',0]),view(v))
+   assert(Object.keys(s).every(k=>Object.hasOwn(m.initial,k)))
+  }
+ }
+})
+
+test('V5.67 两肠三处原文独立撤据，图338不加线，四词分别归位',()=>{
+ const m=lesson(67)
+ const old=view(29,{route:0,at:2}).plot.match(/<svg [^>]+>([\s\S]+?)<\/div>/)[1]
+ for(let mask=0;mask<8;mask++){
+  const expected=[Number(!!(mask&1))+Number(!!(mask&2)),Number(!!(mask&2)),Number(!!(mask&4)),3]
+  for(const [claim,a] of expected.entries()){
+   const x=view(67,{claim,mask})
+   assert.equal(x.quiz[2],a)
+   assert(x.plot.includes(old))
+   assert.equal(x.bids.includes('BRZ8XZ6P'),!!(mask&2))
+  }
+ }
+ assert.deepEqual(into(29,{at:2},67),{route:0,at:2,claim:0})
+ assert.equal(play(67,{},['waterPoint',3],['mask',5]).title,'大肠主津 · 待查')
+ const sorted=play(67,{},['tab',1],['put',1],['verb',1],['put',2],['verb',2],['put',2],['verb',3],['put',1])
+ assert.match(sorted.bodyText,/四词已归位/)
+ assert.match(play(67,{tab:1},['put',2]).bodyText,/受纳/)
+ assert.deepEqual([0,1].map(way=>view(67,{tab:2,way}).quiz[2]),[1,2])
+ for(const [q,first] of [['大肠主津','BRZ8XZ6P'],['小肠主液','BR4PGSR7']]){
+  for(const privateIndex of [null,{find:()=>[],pathFor:()=>{}}]){
+   const x=resolveReading('查书 '+q,{privateIndex})
+   assert.equal(x.targets[0].version,m.version)
+   assert.equal(x.parallel[0][0],first)
+   assert.equal(x.parallel.length,3)
+  }
+ }
+})
+
+test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
+ const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
+ assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})
+ assert.deepEqual(b,{mode:7,version:49,selection:{}})
+ assert.deepEqual(studyTopic('肺是气之主，肾是气之根'),a)
+ assert.deepEqual(studyTopic('11 藏都取决于胆'),b)
+ assert.deepEqual(resolveReading('查书 主气与气根').targets,[a])
+ assert.deepEqual(resolveReading('查书 胆与诸脏的两解').targets,[b])
+ const familiar=resolveReading('查书 凡11藏都取决于胆')
+ assert.equal(familiar.item.id,'R22')
+ assert.deepEqual(bookSeminars(familiar.item.id).map(({name,...dest})=>dest),[b])
+ assert.equal(studyTopic('我的11藏都取决于胆吗'),undefined)
+})

@@ -1,15 +1,16 @@
-import {readerRoute,readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
-import {readPacket,verifyVolume,readPairs,pairMatches} from './teacherReadingIndex.js'
+import {studyWording} from './teacherWording.js'
+import {readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
+import {readPacket,readPairs,pairMatches} from './teacherReadingIndex.js'
 import {bookSeminars,shelves} from './timeAtlasLibrary.js'
 import {relatedStudy,studyPages} from './teacherStudy.js'
-import {edition,columns} from './teacherReadingData.js'
+import {columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
 import {waterDrawing} from './teacherWater.js'
 import styles from './teacherReading.css'
 
 function el(tag,text,cls=''){
  const x=document.createElement(tag)
- if(text!=null)x.textContent=text
+ if(text!=null)x.textContent=studyWording(text)
  if(cls)x.className=cls
  return x
 }
@@ -20,13 +21,8 @@ function button(text,action,on){
  b.onclick=action
  return b
 }
-const link=(href,text)=>{
- const x=el('a',text)
- x.href=href;x.rel='noopener noreferrer';x.target='_blank'
- return x
-}
 const vol=v=>v==='A'?'第一册':'第二册'
-const refName=b=>vol(b[0])+' PDF '+Number(b.split('.')[0].slice(1))+' · '+b
+const refName=b=>vol(b[0])+' · 研读编号 '+b
 const fix=s=>/[！？]$/.test(s)?s:s.replace(/。+$/,'')+'。'
 const sliceBy=(list,n,cb)=>{
  let shown=0
@@ -44,7 +40,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
  const panel=el('dialog')
  panel.id='readingDesk'
  panel.setAttribute('aria-labelledby','readingDeskTitle')
- const head=el('div',null,'readingHead'),kicker=el('span','原书研读 · 本机'),heading=el('h2')
+ const head=el('div',null,'readingHead'),kicker=el('span','两册研读 · 本机'),heading=el('h2')
  heading.id='readingDeskTitle'
  const back=button('‹  返回',()=>{const action=stack.pop();if(action)navigate(action,true)})
  const exit=button('关闭',()=>panel.close())
@@ -53,7 +49,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
  const style=el('style',styles)
  document.head.append(style);panel.append(head,body);document.body.append(panel)
  panel.addEventListener('keydown',e=>e.stopPropagation())
- let last=null,line=null,privateIndex=null,isLocal=false,current=null,stack=[],generation=0,assets={},label=''
+ let last=null,line=null,privateIndex=null,isLocal=false,current=null,stack=[],generation=0,label=''
  let pairs=[]
  const get=id=>bookLessons.get(id)||privateIndex?.get(id)
  const marker=document.getElementById('guanluoReadingPacket')
@@ -61,15 +57,10 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    privateIndex=index;isLocal=true
    pairs=readPairs(document.getElementById('guanluoPairLinks')?.textContent)
  }).catch(e=>{label=e.message}):Promise.resolve()
- function revoke(){
-   for(const url of Object.values(assets))URL.revokeObjectURL(url)
-   assets={}
- }
  function clear(unload=false){
    last=null;line=null;current=null;stack=[];generation++
    if(panel.open)panel.close()
    if(unload){
-    revoke()
     if(!isLocal)privateIndex=null
     body.replaceChildren()
    }
@@ -93,14 +84,14 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    const items=pairMatches(pairs,filter)
    if(!items.length)return false
    out.append(el('h3','经典对读 · '+items.length),sliceBy(items,5,p=>
-     link('../本地检索.html#x='+encodeURIComponent(p.id),p.title+' ↗')))
+     el('p',p.title)))
    return true
  }
  function searchDesk(query=''){
-   let saved=query
+   let saved=studyWording(query)
    const build=()=>{
-     heading.textContent='寻回中医失落的元神'
-     const intro=el('p','潘毅著 · 广东科技出版社 · 2013 年版。按书里的问题查找讲解、对读图和 PDF 页序。','byline')
+     heading.textContent='两册研读目录'
+     const intro=el('p','按问题找到观络讲解、对读图和课程材料。研读编号用于对照同一段材料。','byline')
      const form=el('form'),input=el('input'),results=el('div')
      input.type='search';input.maxLength=120;input.autocomplete='off'
      input.placeholder='试试 肺主行水、五神、鱼际、肝与四时'
@@ -111,8 +102,9 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      form.onsubmit=e=>{e.preventDefault();paint()}
      function paint(){
        results.replaceChildren()
-       saved=input.value
-       const raw=input.value.trim(),q=cleanBook(raw)
+       saved=studyWording(input.value)
+       if(input.value!==saved)input.value=saved
+       const raw=saved.trim(),q=cleanBook(raw)
        if(q){
          const match=resolveReading(raw,{force:true,privateIndex})
          if(match?.notice){results.append(el('p',match.notice));return}
@@ -120,6 +112,13 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            for(const target of match.targets){
              const lesson=shelves.find(t=>t.version===target.version)
              if(openStudy&&lesson)results.append(button('联读 · '+lesson.name,()=>{panel.close();openStudy(target)}))
+           }
+           if(match.parallel){
+             for(const [bid,why] of match.parallel){
+               const card=privateIndex?.get('P'+bid)
+               results.append(button(why+' · '+(card?.id||bid),()=>proof({title:why,bids:[bid],cards:['P'+bid]})))
+             }
+             results.append(jump(get(match.peer),'教师 · '+get(match.peer).title))
            }
            if(match.card){
              const card=privateIndex?.get(match.card),peer=get(match.peer)
@@ -129,17 +128,17 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            if(!match.plates)return
          }
          if(match?.plates){
-           results.append(el('h3',match.plates.length===2?'两册各有一幅图 50，请按册选择':'按册回查图 50'))
+           results.append(el('h3',match.plates.length===2?'两册各有一幅图 338，请按册选择':'按册回查图 338'))
            for(const p of match.plates){
              const entry=privateIndex?.get(p.id)
-             const name=p.title+' · PDF '+p.bids[0].split('.')[0].slice(1)
-             results.append(entry?jump(entry,name):button(name+' · 查原页',()=>proof(p)))
-             if(p.id==='B图50')results.append(jump(get('water'),'第二册 · 分步讲水液图'))
+             const name=p.title+' · '+p.bids[0]
+             results.append(entry?jump(entry,name):button(name+' · 查材料',()=>proof(p)))
+             if(p.id==='B图338')results.append(jump(get('water'),'第二册 · 分步讲水液图'))
            }
            return
          }
          if(/经典对读|文献对读|^对读|^cx\d+$/.test(q)){
-           if(!related(results,{q:raw}))results.append(el('p',isLocal?'对读目录未命中。请用书名、关键词或编号。':'请在个人课堂或本地研读库中使用经典对读。'))
+           if(!related(results,{q:raw}))results.append(el('p',isLocal?'对读目录未命中。请用关键词或编号。':'请在个人课堂或本地研读库中使用经典对读。'))
            return
          }
          const first=match?.item
@@ -152,7 +151,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
          if(hits.length)results.append(el('h3','本机研读包 · 最多列 100 条'),sliceBy(hits,10,t=>jump(t,t.id+'　'+t.title)))
          const suggestions=match?.suggestions||[]
          if(suggestions.length){
-           results.append(el('h3','从问题找材料'),el('p','按相同字词或篇名找到的候选。选一项查看原段与解释范围。','byline'),
+           results.append(el('h3','从问题找材料'),el('p','按相同字词或主题找到的候选。选一项查看观络讲解和适用范围。','byline'),
              sliceBy(suggestions,6,({item:t,hits})=>jump(t,t.id+'　'+t.title+'　·　'+hits.join('、'))))
          }
          if(!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
@@ -179,7 +178,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        }
      }
      input.oninput=e=>{if(!e.isComposing)paint()}
-     input.oncompositionend=paint
+     input.addEventListener('compositionend',paint)
      body.append(intro,form,results)
      paint()
      manage()
@@ -202,7 +201,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      try{
        await receive(file,valid)
        if(valid())navigate(current,true,true)
-     }catch(error){if(valid())status.textContent=error.message||'无法核对。原有资料未变动。'}
+     }catch(error){if(valid())status.textContent='研读包与当前应用版本不匹配，原有资料未变动。'}
      finally{pick.disabled=false}
    }
    return root
@@ -211,16 +210,14 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    body.append(el('h3','本机资料'))
    if(privateIndex){
     if(!isLocal)body.append(button('移除研读包',()=>{privateIndex=null;line=null;last=null;generation++;stack=[];navigate(current,true)}))
-    body.append(el('p',privateIndex.cards+' 张卡 · '+privateIndex.chapters+' 个篇目 · '+privateIndex.figures+' 份读图 · '+privateIndex.paths.length+' 条选读 · '+privateIndex.terms+' 个术语。'+(isLocal?'已关联本机页影和检索页。':'仅用于当前页面，刷新后需重选。'),'byline'))
+    body.append(el('p',privateIndex.cards+' 张卡 · '+privateIndex.chapters+' 个篇目 · '+privateIndex.figures+' 份读图 · '+privateIndex.paths.length+' 条选读 · '+privateIndex.terms+' 个术语。'+(isLocal?'已在本页关联研读索引。':'仅用于当前页面，刷新后需重选。'),'byline'))
    }else{
-    body.append(el('p',label||'可选择当前版本的「观络研读包.json」，扩展到逐章卡、术语和图表。文件只在此页读取，不上传、不写入聊天记忆。','byline'))
+    body.append(el('p',label||'可选择当前版本的配套研读包，扩展到逐章卡、术语和图表。文件只在此页读取，不上传、不写入聊天记忆。','byline'))
     body.append(choose('载入研读包','.json,application/json',async(file,valid)=>{
       const index=await readPacket(file)
       if(valid())privateIndex=index
     }))
    }
-   if(isLocal)body.append(link('../本地检索.html','打开完整研读库与经典对读 ↗'))
-   if(Object.keys(assets).length)body.append(button('解除 PDF 关联',()=>{revoke();navigate(current,true)}))
    body.append(el('p','本书观点、转引及编者说明均待专业复核。只作文化与教学研读，不用于诊疗判断。','byline'))
  }
  function studySource(title,refs,record){
@@ -235,43 +232,48 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    }
    const bids=studyPages(refs)
    if(bids.length)proof({title,bids})
-   else toast('此处没有按册标出的两册页序。')
+   else toast('此处尚未关联研读材料。')
  }
  function proof(t,bids=t.bids){
    let anchor=bids[0]
    function build(){
      heading.textContent=t.title
-     const v=anchor[0],pid=anchor.split('.')[0],page=Number(pid.slice(1)),[isbn,name]=edition[v]
-     body.append(el('p','《寻回中医失落的元神》'+vol(v)+' · '+name+'　潘毅著 · 广东科技出版社 · 2013 · ISBN '+isbn,'byline'))
+     body.append(el('p','观络 · 两册研读。本页列出课程材料，编号相同表示复用了同一份依据。','byline'))
      const refs=el('div',null,'readingChips')
      for(const b of bids)refs.append(button(b,()=>{anchor=b;navigate(build,true)},anchor===b))
-     body.append(refs,el('h3',refName(anchor)),el('p',anchor.includes('.')?'PDF 从封面算第 1 页。小数点后是本版文字稿的段号，含图题。引用前请核对整页。':'按研习课明标的册号与 PDF 页序列出相关页。此处没有标到段。图表编号与参读资料另见课内说明。','byline'))
+     body.append(refs,el('h3',refName(anchor)),el('p','材料编号只用于课程对读。区别观点、举例和课堂推演。','byline'))
+     if(t.compare?.length===2){
+       const [a,b]=t.compare
+       const pair=el('div',null,'readingCompare')
+       for(const id of [a,b]){
+         const entry=privateIndex?.get('P'+id)||t.cards?.map(k=>privateIndex?.get(k)).find(x=>x?.bids.includes(id))
+         const box=el('section')
+         box.append(button('对读 '+id,()=>{anchor=id;navigate(build,true)},id===anchor))
+         if(entry)box.append(el('small','研读卡摘要 · '+entry.id),el('p',entry.answer),button('读此卡',()=>diagram(entry,0)))
+         else box.append(el('p',refName(id)+' · 返回练习核对理由'))
+         pair.append(box)
+       }
+       body.append(pair)
+     }
      if(t.cards?.length){
        const extra=t.cards.map(id=>privateIndex?.get(id)).filter(Boolean)
        if(extra.length){
-         body.append(el('h3','本机扩读 · 本课相关'))
-         for(const entry of extra)body.append(button(entry.id+' · '+entry.title,()=>diagram(entry,0)))
+         const direct=extra.filter(e=>e.bids.includes(anchor))
+         for(const [label,items] of [['本段关联卡',direct],['本机扩读 · 本课相关',extra.filter(e=>!direct.includes(e))]]){
+           if(!items.length)continue
+           body.append(el('h3',label))
+           for(const entry of items)body.append(button(entry.id+' · '+entry.title,()=>diagram(entry,0)))
+         }
        }else body.append(el('p','扩读卡仅在本机载入对应研读包后可用。','byline'))
      }
-     if(isLocal){
-        body.append(link('../本地检索.html#p='+encodeURIComponent(anchor),anchor.includes('.')?'在研读库查对应段 ↗':'在研读库查本页 ↗'))
-        if(anchor.includes('.'))related(body,{bids:[anchor]})
-        const scan=el('img')
-        scan.alt=refName(anchor)+' 扫描页'
-        scan.onerror=()=>scan.replaceWith(el('p','未找到该页影，可在下方选择原始 PDF。'))
-        const zoom=link('页影/'+pid+'.jpg','')
-        zoom.append(scan);body.append(zoom)
-        scan.src=zoom.href
-     }
-     if(assets[v])body.append(link(assets[v]+'#page='+page,'打开已核对的 PDF 第 '+page+' 页 ↗'))
-     else body.append(choose('关联'+vol(v)+'原始 PDF','.pdf,application/pdf',async(file,valid)=>{
-       const pdf=await verifyVolume(file,v)
-       if(valid()){
-         if(assets[v])URL.revokeObjectURL(assets[v])
-         assets[v]=URL.createObjectURL(pdf)
-       }
-     }))
-     if(!isLocal)body.append(el('p','仅在当前页面核对这一本地版本，文件不会上传。若阅读器没有自动跳转，请输入 PDF 页序。','byline'))
+     const matches=[...bookLessons.values()].filter(item=>item.bids.includes(anchor)||item.rows.some(r=>r.bids.includes(anchor)))
+     if(matches.length){
+       body.append(el('h3','相关讲解'),sliceBy(matches,5,item=>{
+         const pos=item.rows.findIndex(r=>r.bids.includes(anchor))
+         return pos<0?jump(item):button(item.title,()=>diagram(item,pos))
+       }))
+     }else if(!t.cards?.length)body.append(el('p','当前材料仅供本课对照，相关讲解请返回研习图阅读。'))
+     if(isLocal)related(body,{bids:[anchor]})
    }
    navigate(build)
  }
@@ -294,7 +296,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    function build(){
      heading.textContent=t.title
      body.append(el('p',t.answer,'byline'))
-     if(!selected){body.append(el('p',t.limit),button('回查原书',()=>proof(t)));return}
+     if(!selected){body.append(el('p',t.limit),button('回查材料',()=>proof(t)));return}
      const {group,from,verb,to,bids,kind,note}=selected
      if(groups.length>1){
        const tabs=el('div',null,'readingChips')
@@ -302,12 +304,12 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        body.append(tabs)
      }
      const all=rows.filter(r=>r.group===group)
-     if(t.id==='water'&&group==='图50原线'){
+     if(t.id==='water'&&group==='水液分路'){
        const fig=el('div',null,'readingWater')
-       // 此图仅含固定几何和本地核过的编号，不读入任何用户文字。
-       fig.innerHTML=waterDrawing(rows.indexOf(selected)+1,'book')
+       // 图中的文字取自内置的水液课，不插入输入框或外部文件中的文字。
+       fig.innerHTML=waterDrawing(rows.indexOf(selected)+1,selected)
        fig.onclick=e=>{const n=e.target.closest('[data-water]')?.dataset.water;if(n)select(rows[Number(n)-1])}
-       body.append(fig,el('p','图50重绘 · 可点线或下方名称。汗、呼气共用一条线。心阳只在正文补充中。','byline'))
+       body.append(fig,el('p','任选一对来读。汗和呼气分别看，心阳另见正文补充。','byline'))
      }
      const node=el('div',null,'readingEdge')
      const short=el('div',null,'readingRelation')
@@ -320,18 +322,20 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      if(organs.length)choices.append(button('定位 '+organs.join('、'),()=>locate(t,organs)))
      else if(bookView(t))choices.append(button('看三维参照',()=>locate(t)))
      if(selected.link)choices.append(jump(get(selected.link),'讲这一条'))
+     if(openStudy)for(const next of bookSeminars(t.id,rows.indexOf(selected))){
+       choices.append(button('从此行读 · '+next.name,()=>{panel.close();openStudy(next)}))
+     }
      node.append(choices);body.append(node)
      if(/^D\d/.test(t.id)){
        const i=rows.indexOf(selected)+1
        body.append(button(vertical?'回到横读':'纵读'+columns[0][i]+'列',()=>{vertical=!vertical;navigate(build,true,true)}))
        if(vertical)body.append(sliceBy(columns.slice(1),16,(r,j)=>jump(get('D'+(j+1)),r[0]+' · '+r[i])))
      }
-     if(!vertical){
+     if(!vertical&&group!=='水液分路'){
        const items=sliceBy(all,24,(r,i)=>button((i+1)+'　'+r.from+'　'+r.verb+(r.to.length<16?'　'+r.to:''),()=>select(r,true),selected===r))
        body.append(items)
      }
      body.append(el('p',t.limit,'readingCaution'))
-     if(isLocal)body.append(link('../本地检索.html#'+readerRoute(t,rows.indexOf(selected)),'打开本机完整图解与校读 ↗'))
      if(isLocal)related(body,{item:t})
      const more=[...new Set([...t.next,...(privateIndex?.expanded[t.id]||[])])].map(get).filter(Boolean)
      if(more.length)body.append(el('h3','换个角度'),sliceBy(more,6,c=>jump(c)))
@@ -352,7 +356,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    const call=(text,fn)=>button(text,()=>{if(last!==t)line=null;last=t;fn()})
    if(t.rows.length)buttons.append(call('切换图解',()=>diagram(t)))
    if(bookView(t))buttons.append(call('看三维',()=>act(t,'model')))
-   buttons.append(call('回查原书',()=>act(t,'proof')))
+   buttons.append(call('回查材料',()=>act(t,'proof')))
    const target=relatedStudy(t)
    if(openStudy&&target)buttons.append(call('研习图 · '+target.name,()=>openStudy(target)))
    if(openStudy)for(const next of bookSeminars(t.id))buttons.append(call('继续读 · '+next.name,()=>openStudy(next)))
@@ -362,7 +366,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    if(pairMatches(pairs,{item:t}).length)buttons.append(call('经典对读',()=>navigate(()=>{
      heading.textContent=t.title
      related(body,{item:t})
-     body.append(el('p','打开本机研读库，选择原文、转引、注文或作者阐释。在两栏中分别查证。','byline'))
+     body.append(el('p','先区分经典观点、注解和后来的阐释，再对照这条讲解的适用范围。','byline'))
    })))
    const follow=el('div')
    for(const key of t.next.slice(0,3))if(get(key))follow.append(jump(get(key)))

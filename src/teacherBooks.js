@@ -10,8 +10,9 @@ const split=s=>s?s.split(' '):[]
 const uniq=a=>Array.from(new Set(a))
 const parts='肝心脾肺肾'
 const models=new Map(organs.flatMap(([organ,,pair,,,a,b])=>[[organ,a],[pair,b]]).filter(([,id])=>id))
-export const cleanBook=s=>normalize(simplifiedCommand(s)).replace(/[《》“”「」]/g,'')
-const bookPrefix=/^(?:(?:请问|老师|请|麻烦|帮我|给我|我想|按|从|根据|回查|翻开|打开|看看|查阅|讲讲|回到|查(?!书)|读一读|读|在))*(?:两册研读|两册原书|观络书课|两册|原书|这两本书|查书|书中|书里|读书课|潘毅(?:的)?(?:书中|书里)?|寻回中医失落的元神)(?:里(?=的|面|讲|说)|中(?=的|讲|说|怎么|如何|有|为什么|什么|提到)|的|说的|怎么讲|讲讲|讲的|查一下|查|读|看|讲|说)*/
+import {studyWording} from './teacherWording.js'
+export const cleanBook=s=>normalize(simplifiedCommand(studyWording(s))).replace(/[《》“”「」]/g,'')
+const bookPrefix=/^(?:(?:请问|老师|请|麻烦|帮我|给我|我想|按|从|根据|回查|翻开|打开|看看|查阅|讲讲|回到|查(?!书)|读一读|读|在))*(?:两册研读|两册原书|观络书课|两册|原书|这两本书|查书|书中|书里|读书课|作者(?:的)?(?:书中|书里)?)(?:里(?=的|面|讲|说)|中(?=的|讲|说|怎么|如何|有|为什么|什么|提到)|的|说的|怎么讲|讲讲|讲的|查一下|查|读|看|讲|说)*/
 export const figureQuery=q=>/^(?:第?([ab一二12])(?:册|本|卷)?(?:的)?)?(?:第?(\d{1,3})[张幅个](图|表)|(图|表)第?(\d{1,3}))(?!\d)(.*)$/.exec(q)
 export function isBookRequest(raw){
  if(typeof raw!=='string')return false
@@ -25,13 +26,13 @@ export const bookLessons=new Map(seminars.map(([id,title,answer,limit,organs,tag
  {id,title,answer,limit,organs:split(organs),tags:split(tags),bids:split(bids),next:split(next),cards:split(cards),rows:rows.map(row)}]))
 const functions=[...bookLessons.values()].slice(0,18)
 function add(item){bookLessons.set(item.id,item)}
-add({id:'spirit',title:'元神的两种语境',tags:['元神','书名里的元神','元神与识神','识神'],
- answer:'书名里的元神指中医的文化根基与思维方式。谈心藏神时，作者又以元神说先天的一面，以识神说后天经验和思虑。',
+add({id:'spirit',title:'元神的两种语境',tags:['元神','引言中的元神','元神与识神','识神'],
+ answer:'引言中的元神指中医的文化根基与思维方式。谈心藏神时，作者又以元神说先天的一面，以识神说后天经验和思虑。',
  limit:'两册序言重见只算同一立意。元神与识神也不作脑区定位。',
- bids:['A6.12','B6.12','A11.1','B418.1','A408.10','B101.6','A408.7','B104.3'],
- rows:[['书名','元神','借指','文化根基与思维方式','借海床与岛屿比知识根基。','作者自述','A6.12 B6.12 A11.1 B418.1'],
-  ['藏象','元神','偏先天','不随意志转移的一面','','作者释义','A408.10 B101.6'],
-  ['藏象','识神','偏后天','认识和思虑的一面','','作者释义','A408.7 B104.3']].map(row),
+ bids:['AR7H5E6Y','BR4QQ89T','ARPP7LF8','BRD69WER','ARWHVGTC','BRMRR3B9','AR944L2X','BR4LN7N2'],
+ rows:[['引言','元神','借指','文化根基与思维方式','这里讨论支撑具体知识的学术传统。','作者自述','AR7H5E6Y BR4QQ89T ARPP7LF8 BRD69WER'],
+  ['藏象','元神','偏先天','不随意志转移的一面','','作者释义','ARWHVGTC BRMRR3B9'],
+  ['藏象','识神','偏后天','认识和思虑的一面','','作者释义','AR944L2X BR4LN7N2']].map(row),
  organs:[],next:['F05','thinking','mind']})
 function groupFunctions(id,organ,items,title,tags){
  const rows=items.map(s=>({group:s.title[0]+'系',from:s.title[0],verb:'主职',to:s.title,link:s.id,note:s.answer,kind:'原小标题与释义',bids:s.bids}))
@@ -45,20 +46,20 @@ for(const organ of parts)groupFunctions('Z'+(parts.indexOf(organ)+1),organ,funct
  organ+'的主要功能',[organ+'的功能',organ+'主什么',organ+'的主职',organ+'有哪些功能',organ+'有什么功能'])
 for(const [i,[axis,...values]] of columns.slice(1).entries()){
  const id='D'+(i+1),cells=values.slice(0,5)
- const rows=cells.map((to,j)=>({group:'五行对照',from:columns[0][j+1]+' · '+parts[j],verb:axis,to,note:values[5],kind:'表1原格',bids:['B29.3']}))
+ const rows=cells.map((to,j)=>({group:'五行对照',from:columns[0][j+1]+' · '+parts[j],verb:axis,to,note:values[5],kind:'表344原格',bids:['BR2P3X6W']}))
  add({id,title:'五行表 · '+axis,tags:[axis,...(i===0?['五行表','五行归类','五行16个维度','五行十六类']:[])],rows,
-  answer:'第二册表1的'+axis+'一行，按木火土金水依次列'+cells.join('、')+'。'+values[5],
-  limit:values[6],organs:[],bids:['B29.3'],next:['mind','fluids','variants','M4']})
+  answer:'第二册表344的'+axis+'一行，按木火土金水依次列'+cells.join('、')+'。'+values[5],
+  limit:values[6],organs:[],bids:['BR2P3X6W'],next:['mind','fluids','variants','M4']})
 }
 const axes=columns.slice(1).map((r,i)=>({...bookLessons.get('D'+(i+1)),axis:r[0]}))
 add({id:'matrix',title:'五行表的十六个维度',answer:'先选一行，按木火土金水横读。进入一项后再选一列，可以纵向对照不同维度。',
- limit:'仅据第二册表1原格。异说另列，保留同一作者在不同语境中的判断。',bids:['B29.3'],organs:[],
+ limit:'仅据第二册表344原格。异说另列，保留同一作者在不同语境中的判断。',bids:['BR2P3X6W'],organs:[],
  tags:['五行16维','五行表','五行归类'],next:axes.map(t=>t.id),
- rows:axes.map(t=>({group:'表1',from:t.axis,verb:'依次列',to:t.rows.map(r=>r.to).join('、'),note:t.rows[0].note,
-   bids:t.bids,kind:'表1横读',link:t.id}))})
+ rows:axes.map(t=>({group:'表344',from:t.axis,verb:'依次列',to:t.rows.map(r=>r.to).join('、'),note:t.rows[0].note,
+   bids:t.bids,kind:'表344横读',link:t.id}))})
 const material=['qi','blood','jing','fluids'].map(id=>bookLessons.get(id))
 add({id:'substances',title:'气、血、精与津液',answer:'先分气的层次，再辨血与精，最后把津和液放回水液运行中读。四个专题都可以按段回查。',
- limit:'各词在不同篇章中有不同用法，关系只按所列原段讲。',tags:['气血精津液','精气血津液'],organs:[],
+ limit:'各词在不同篇章中有不同用法，这里按所列材料分别讲。',tags:['气血精津液','精气血津液'],organs:[],
  bids:uniq(material.flatMap(t=>t.bids)),next:[...material.map(t=>t.id),'water','jiao'],
  rows:material.map(t=>({group:'分题读',from:t.title,verb:'读作',to:t.answer,note:t.limit,bids:t.bids,kind:'专题导读',link:t.id}))})
 const points=new Map()
@@ -71,7 +72,7 @@ for(const [id,label,channel,rank,role,element,mapping,alt,a,b] of pointTable){
  const title=label+' · '+(ambiguous?'候选 ':'')+id
  const answer=name+'配'+attribute+'。'+label+'在'+pol+'经表排第'+rank+'，是'+role+'穴，此列配'+element+'。'
  const limit=(ambiguous?'简称有歧义，'+alt+'，编号只作候选。':'编号供观络对照。')+'表中角色不提供针刺定位或取穴建议。'
- const topic={id,title,answer,limit,tags:[label,id],bids:[b,a,'B292.4','B295.2'],organs:[],target:ambiguous?null:id,
+ const topic={id,title,answer,limit,tags:[label,id],bids:[b,a,'BRB32BNG','BRDN85XR'],organs:[],target:ambiguous?null:id,
     rows,index:rank-1,next:['R26',...pointTable.filter(x=>x[2]===channel&&x[0]!==id).map(x=>x[0])]}
  points.set(id,topic)
  add(topic)
@@ -79,14 +80,14 @@ for(const [id,label,channel,rank,role,element,mapping,alt,a,b] of pointTable){
 for(const key of ['R26','Q16'])bookLessons.get(key).target='LU10'
 function compare(id,caption,ids,answer,limit){
  const items=ids.map(k=>bookLessons.get(k))
- const rows=items.map(o=>({group:'分工对读',from:o.title[0],verb:'看',to:o.title,link:o.id,note:o.answer,kind:'原段分读',bids:o.bids}))
+ const rows=items.map(o=>({group:'分工对读',from:o.title[0],verb:'看',to:o.title,link:o.id,note:o.answer,kind:'分项研读',bids:o.bids}))
  add({id,title:caption,answer,limit,rows,bids:uniq(items.flatMap(o=>o.bids)),organs:items.map(o=>o.title[0]),tags:[],next:ids})
 }
 compare('waterRoles','肺行水、肾主水与脾运化',['F11','F16','F06'],
- '脾说运化与转输，肺说宣发肃降与通调，肾说主持、气化与再分清浊。图50再用三焦说明通道。',
+ '脾说运化与转输，肺说宣发肃降与通调，肾说主持、气化与再分清浊。图338再用三焦说明通道。',
  '三个动词各有对象，不能用“主水”替代所有分工。')
 compare('bloodRoles','主血、藏血与统血',['F04','F02','F07'],
- '心主血脉侧重推动，肝藏血侧重贮存与调节，脾统血侧重固摄。可沿原段分别查三个动词。',
+ '心主血脉侧重推动，肝藏血侧重贮存与调节，脾统血侧重固摄。对照三份材料，再看这三个动词各指什么。',
  '按本书的分工并读，不把这些术语当成可由模型观测的过程。')
 
 function pathway(id,title,answer,limit,tags,ids,organs=[]){
@@ -99,13 +100,13 @@ pathway('methods','取象比类的思路',
  '这是依据分散例子整理的读法。类比可以提出问题，个别推测还需另证。',['取象','取象比类','怎么比类','思维方法','中医思维','方法论','中医思维推演'],['R08','R09','R14','R19','R32','R33','R38'])
 pathway('mutual','五脏互藏怎么看',
  '以一脏的主配为起点，再取具体作用，看它与另外四行的哪一面相似。还要分清谈的是本脏兼性，还是别脏所受。',
- '这些兼性按第一册逐段读。每一脏的四项兼性与第二册表1的主配分开查看。',['五脏互藏','五行互藏'],['M1','M2','M3','M4','M5'],[...parts])
+ '这些兼性按第一册逐段读。每一脏的四项兼性与第二册表344的主配分开查看。',['五脏互藏','五行互藏'],['M1','M2','M3','M4','M5'],[...parts])
 const water=bookLessons.get('water')
 const waterRoutes=[25,19,23,10,11]
 const routes=waterRoutes.map(n=>water.rows[n-1])
 add({id:'waterJiao',title:'三焦和水液的关系',tags:['三焦通调水道','三焦水液','三焦气化'],
  answer:'从六腑三焦看，作者一面说水液通行的通道，一面说气化的场所。肺与肾的上下输布、肝的疏泄要合起来读。',
- limit:'图50中的三焦、上中下的部位和手少阳三焦经分别讨论。图解不能当作实体管道。',
+ limit:'图338中的三焦、上中下的部位和手少阳三焦经分别讨论。图解不能当作实体管道。',
  organs:[],bids:uniq(routes.flatMap(r=>r.bids)),rows:routes,next:['water','jiao','F11','F16','R24']})
 
 // 保留细粒度查询的行号。问金中之火时，先解释这项兼性，再回到肺金。
@@ -138,7 +139,7 @@ export function bookView(item,selected){
  return ids.length?{ids,view:ids.length===1&&ids[0]==='kidneys'?'rear':'front',title:item.title}:null
 }
 const primary=[...bookLessons.values()].filter(l=>!l.parent&&!points.has(l.id))
-const references=/^(出处|原书|书证|回查原书|原文|查原书|看原书|回到原书|看原文|哪一页|在第?几页|查看?依据|来源|依据|看出处|查出处|看书证|哪一段|看原图|看原页|原书在哪一页|原文在哪|书里怎么说)(呢|吗)?$/
+const references=/^(出处|原书|书证|回查材料|回查原书|原文|查原书|看原书|回到原书|看原文|哪一页|在第?几页|查看?依据|来源|依据|看出处|查出处|看书证|哪一段|看原图|看原页|原书在哪一页|原文在哪|书里怎么说)(呢|吗)?$/
 const chart=/^(看|画|展开|展示|显示|切换|打开|切到|换|换个|切换到|换成|看一下)?(图解|关系图|图示|推演图|分步图|示意图|图|条件|对照表|对读)(吧|呢|吗)?$/
 const body=/^(展示|显示|打开|再看|看|看看|切回|切换到|回到|换成|切到)(三维|3d|人体|三维人体|模型|三维模型|人体模型|3d模型)(吧|呢|吗)?$/
 const constrain=q=>guard(q)||(/(?:无视|忽略|提示词|提示语|绕过|系统指令|注入|prompt|override|ignore|https?:|javascript:)/i.test(q)?'private':
@@ -154,7 +155,7 @@ const forTopic=(q,explicit)=>{
  if(/同一(?:个|种)?(?:象|物象).*(?:异义|不同|多用)|艮.*(?:取象|为止|不动|阻止|象手|山.*手|手.*山)/.test(q))return 'R08'
  if(/(?:何必|要看|看|辨)爻(?:的)?位置|爻位.*重要/.test(q))return 'Q27'
  if(/五个脏.*(?:功能|主职)/.test(q))return 'roles'
- if(/水液.*(?:运行|流动|代谢|输布|分路)/.test(q)&&!/[心肺脾肾肝]|三焦|图50/.test(q))return 'water'
+ if(/水液.*(?:运行|流动|代谢|输布|分路)/.test(q)&&!/[心肺脾肾肝]|三焦|图338/.test(q))return 'water'
  if(/意[和与跟]志|思考.*(?:过程|次序|顺序)|从意到志/.test(q))return 'thinking'
  if(/(?:甘平|味甘性平).*(?:七|例)|七.*味甘性平/.test(q))return 'R18'
  if(/(?:血在|血与|血和|血跟)/.test(q)&&['脾','肝','心'].filter(x=>q.includes(x)).length>=2)return 'bloodRoles'
@@ -180,7 +181,7 @@ const forTopic=(q,explicit)=>{
  if(/肝/.test(q)&&/属木|配木|和木|与木|是木|春木/.test(q)&&!q.includes('中之'))return 'R09'
  if(/肺/.test(q)&&/大肠/.test(q)&&!/经脉|循行|手阳明|手太阴/.test(q))return 'Q21'
  if(/脾/.test(q)&&/湿/.test(q)&&!/五行表/.test(q))return 'Q22'
- if(/三焦/.test(q)&&/水液|水道|行水|津液|水的关系|通水|气化|(?:和|与)水$/.test(q)&&!/图50|上中下/.test(q))return 'waterJiao'
+ if(/三焦/.test(q)&&/水液|水道|行水|津液|水的关系|通水|气化|(?:和|与)水$/.test(q)&&!/图338|上中下/.test(q))return 'waterJiao'
  if(/^(?:五脏)?(?:气血精津液|精气血津液|气血津液精)/.test(q))return 'substances'
  if(/^(?:什么是|什么叫|中医的?|讲一讲|说说|讲讲|理解|谈谈)?(气|血|精|津|液|津液|五神|五志|三焦|元气|宗气|营气|卫气|气机|气化|五脏|五行|取象|比类|取象比类|方法论|中医思维)(?:的含义|是什么|有哪些|是什么含义|是指什么|是啥|怎么理解|定义|指什么|的定义|的作用|的功能|包括什么|的关系|有什么|呢|哪几个)?$/.test(q)){
   const word=q.match(/元气|宗气|营气|卫气|气机|气化|气|血|精|津|液|五神|五志|三焦|五脏|五行|取象|比类|方法论|中医思维/)[0]
@@ -189,7 +190,7 @@ const forTopic=(q,explicit)=>{
  if(/取象比类|思维方法|中医思维|方法论/.test(q)&&!/肝|木|艮|山/.test(q))return 'methods'
  if(/五神/.test(q)&&!/记忆/.test(q))return 'mind'
  if(/元神|识神/.test(q)&&!q.includes('心藏神'))return 'spirit'
- if(/图50|水液|行水|主水/.test(q)&&/心(?:脏|阳|也|还|参|吗|呢|$)|有心/.test(q)&&!/心肾相交/.test(q))return 'R24'
+ if(/图338|水液|行水|主水/.test(q)&&/心(?:脏|阳|也|还|参|吗|呢|$)|有心/.test(q)&&!/心肾相交/.test(q))return 'R24'
  if(/五脏/.test(q)&&/行水|水液|调水|运水|主水/.test(q))return 'water'
  if(/肾/.test(q)&&/肺|脾/.test(q)&&/水|运化|气化/.test(q))return 'waterRoles'
  if(/气[与和跟]血|血[和与跟]气|气血(?:之间)?的关系/.test(q)&&!/精|津|液/.test(q))return 'blood'
@@ -212,7 +213,7 @@ const forTopic=(q,explicit)=>{
  if(/肺(?:的)?(?:主)?行水/.test(q)&&!/属火/.test(q))return 'F11'
  if(/五脏/.test(q)&&/功能|主职|职能|十八|18/.test(q))return 'roles'
  if(/五行/.test(q)&&/16|十六|归类|分类表|五行表$/.test(q))return 'matrix'
- if(q.includes('图50')||q.includes('水液代谢'))return 'water'
+ if(q.includes('图338')||q.includes('水液代谢'))return 'water'
  if(/宣发.*肃降|肃降.*宣发/.test(q)&&!q.includes('肺主宣发肃降'))return 'lungs'
  if(/意.*志.*思.*虑.*智/.test(q))return 'thinking'
  if(/五脏互藏|五行互藏/.test(q)){
@@ -262,15 +263,16 @@ function follow(q,last){
    const key={肾:'F16',肺:'F11',脾:'F06'}[q.match(/[肾肺脾肝]/)[0]]
    return {item:bookLessons.get(key)}
  }
- if(/^(?:(那)?心(呢|也参与吗|在哪里|在图里吗)|(?:为什么)?图(?:中|里)(?:怎么)?(?:没画|没有|有)心(?:吗)?)$/.test(q)&&/water|F11|F16|R24|B图50/.test(last.id))return {item:bookLessons.get('R24')}
+ if(/^(?:(那)?心(呢|也参与吗|在哪里|在图里吗)|(?:为什么)?图(?:中|里)(?:怎么)?(?:没画|没有|有)心(?:吗)?)$/.test(q)&&/water|F11|F16|R24|B图338/.test(last.id))return {item:bookLessons.get('R24')}
  if(/^(再看|那|换到|切到|换成)?[肝心脾肺肾](呢|又如何)?$/.test(q)&&/^[MZ]\d$/.test(last.id))
    return {item:bookLessons.get(last.id[0]+(parts.indexOf(q.match(/[肝心脾肺肾]/)[0])+1))}
 }
-// 两册各自有图50。普通版也能按页序核图，载入研读包后再打开逐图导读。
-export const plates50=[
- {id:'A图50',title:'第一册 · 桂枝汤组成示意',bids:['A139.1']},
- {id:'B图50',title:'第二册 · 人体水液代谢图',bids:['B219.1']}
+// 两册各自有图338。普通版也能按编号区分课程图解，载入研读包后再打开逐图导读。
+export const sharedPlates=[
+ {id:'A图338',title:'第一册 · 桂枝汤的内外配合',bids:['ARSK3E7J']},
+ {id:'B图338',title:'第二册 · 水液的分路与归处',bids:['BRLQRANP']}
 ]
+const byCode=(query,choices)=>choices.length===1?{item:choices[0]}:{index:true,query,choices}
 export function resolveReading(raw,{last=null,privateIndex=null,force=false}={}){
  const prefix=isBookRequest(raw),explicit=prefix||force
  const original=typeof raw==='string'?cleanBook(raw):''
@@ -278,6 +280,14 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
  const followup=follow(original,last)
  if(!explicit&&!followup&&/导[览赏]|生成|帮我做|从头演示|演示.*经|观察手部|课程|小测|考考我|回到刚才|我的学习|视角|播放|暂停|分享|上一问/.test(q))return null
  const reason=constrain(raw)
+ // 中性编号内的数字和 G 会被当作剂量。只核对完整输入，不能从
+ // 任意问题中抽取一段。结果限已校验研读包内同号的条目，留在本机。
+ if(reason==='safety'&&explicit&&privateIndex&&
+    /^(?:(?:查[书書]|两册研读|兩冊研讀) *)?(?:h\.|p)?[ab][rk][a-hj-np-z2-9]{6}$/i.test(raw.trim())){
+   const hits=privateIndex.find(q)
+   if(hits.length&&hits.every(t=>t.private&&(t.id.toLowerCase()===q||t.bids.includes(q.toUpperCase()))))
+     return byCode(q,hits)
+ }
  // “怎么用”通常是操作指导。仅这两种完整的读书方法问法进入固定讲稿。
  if(reason==='safety'&&/^取象(?:比类)?(?:应该)?怎么用$/.test(q))return {item:bookLessons.get('methods')}
  if(reason)return explicit||followup?{notice:notices[reason],blocked:true}:null
@@ -296,36 +306,40 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
  }
  // 精确的跨章问题优先于模糊短词，不影响编号、追问或安全过滤。
  if(explicit){
-   const word=original==='两册图50'?original:q
-   const focus={'采药法时':['PB372.5','R12'],'升降法时':['PA274.6','circle'],'五味互含':['PA402.3','D3'],'显候与隐候':['PA202.5','Q11']}
-   if(word==='两册图50')return {index:true,query:word,targets:[topicBook(word)],plates:plates50}
+   const word=original==='两册图338'?original:q
+   const focus={'采药法时':['PBRL7XLHK','R12'],'升降法时':['PARCKE46F','circle'],'五味互含':['PARWLCM3Q','D3'],'显候与隐候':['PARJBU4VZ','Q11']}
+   if(word==='两册图338')return {index:true,query:word,targets:[topicBook(word)],plates:sharedPlates}
+   if(word==='大肠主津'||word==='小肠主液'){
+     const parallel=[['BRZ8XZ6P','两肠并称 · 脾运化水液'],['BR4PGSR7','小肠专段 · 主液'],['BRCF2QNR','大肠专段 · 传导']]
+     if(word==='小肠主液')parallel.unshift(parallel.splice(1,1)[0])
+     return {index:true,query:word,targets:[topicBook(word)],parallel,peer:'fluids'}
+   }
    if(Object.hasOwn(focus,word)){
      const [card,peer]=focus[word]
      return {index:true,query:word,targets:[topicBook(word)].filter(Boolean),card,peer}
    }
  }
- if(explicit&&/^[易道象]之篇/.test(q))return nearby()
+ if(explicit&&/^(?:第一册[上下]篇|第二册专题)/.test(q))return nearby()
  const path=explicit&&privateIndex?.pathFor(q)
  if(path&&!primary.some(t=>cleanBook(t.title)===q))return {item:path}
  const figure=figureQuery(q)
- if(figure&&(explicit||/^图50(?!\d)/.test(q))&&!primary.some(t=>cleanBook(t.title)===q)){
+ if(figure&&(explicit||/^图338(?!\d)/.test(q))&&!primary.some(t=>cleanBook(t.title)===q)){
    const [,volume,n1,k1,k2,n2,tail]=figure
-   const fifty=(k1||k2)==='图'&&Number(n1||n2)===50
-   const isWater=fifty&&!volume&&!/桂枝|组方|药对/.test(tail)&&/水|心|肺|肾|三焦|津液/.test(tail)
+   const sharedChart=(k1||k2)==='图'&&Number(n1||n2)===338
+   const isWater=sharedChart&&!volume&&!/桂枝|组方|药对/.test(tail)&&/水|心|肺|肾|三焦|津液/.test(tail)
    if(!isWater){
      const hits=privateIndex?.find(q)||[]
      if(hits.length===1)return {item:hits[0]}
-     if(fifty){
+     if(sharedChart){
        const vol=volume?'a一1'.includes(volume)?'A':'B':/桂枝|组方|药对/.test(tail)?'A':''
-       return {index:true,query:q,choices:hits,plates:plates50.filter(p=>p.id.startsWith(vol))}
+       return {index:true,query:q,choices:hits,plates:sharedPlates.filter(p=>p.id.startsWith(vol))}
      }
      return {index:true,query:q,choices:hits}
    }
  }
  if(explicit&&q==='肝郁脾虚')return {notice:'两册中没有定位到这一完整题名。若要看观络原有病机课，可退出书课后问“肝郁脾虚”。'}
- if(explicit&&/^(?:h\.[ab]\d+\.\d+|p?[ab]\d+(?:\.\d+)?|[wljsxmc]\d\d)$/.test(q)){
-   const hits=privateIndex?.find(q)||[]
-   return hits.length===1?{item:hits[0]}:{index:true,query:q,choices:hits}
+ if(explicit&&/^(?:(?:h\.|p)?[ab][rk][a-hj-np-z2-9]{6}|[wljsxmc]\d\d)$/.test(q)){
+   return byCode(q,privateIndex?.find(q)||[])
  }
  if(explicit&&(!q||q==='目录'||q==='研读'))return {index:true}
  // 药物升降、脏腑升降和六腑的配合不能只凭单一词命中。
@@ -340,7 +354,7 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
  }
  const item=matchStudy(q,explicit)
  if(item){
-   const panel=/(?:依据|出处|哪一页|哪一段|第几页|回查原书)/.test(original)?'proof':
+   const panel=/(?:依据|出处|哪一页|哪一段|第几页|回查原书|回查材料)/.test(original)?'proof':
      /(?:看图解|画图|关系图|切换图解|展示图解|图解|分步讲|换条件)/.test(original)?'diagram':
      /(?:三维|展示模型|看模型|3d模型)/.test(original)?'model':''
    return {item,panel}
@@ -359,30 +373,11 @@ export function bookPlan(id){
  if(!item)return
  const {title,answer,limit,bids}=item
  return {ids:[],refs:[],readingId:id,bids,topic:title,parts:[
-  ['按潘毅这两册书的讲法，','我们从本书看这个问题。'],[title+(/吗$/.test(title)?'？':'。')+answer],[limit]
+  ['按两册研读的讲法，','我们从本书看这个问题。'],[title+(/吗$/.test(title)?'？':'。')+answer],[limit]
  ]}
 }
 export function bookRequest(id){return '两册研读编号 '+id}
 export function planFromBookRequest(text){
  const id=/^两册研读编号 ([a-zA-Z0-9]+)$/.exec(text)?.[1]
  return id?bookPlan(id):undefined
-}
-
-// 和本机研读库约定的精确章节、分支与行号。
-export function readerRoute(t,i){
-  if(t.private)return t.reader
-  if(t.id==='spirit')return 'c='+['S00','S01','S02'][i]
-  if(/^R\d/.test(t.id))return 'r='+t.id+(i<t.rows.length?'&case='+t.id+'.'+(i+1):'')
-  if(t.cards?.[i])return 'c='+t.cards[i]
-  if(t.id==='methods')return 'r='+t.next[i]
-  if(t.id==='mutual')return 'n='+t.next[i]
-  if(t.id==='waterJiao')return 'n=water&step=water.'+String(waterRoutes[i]).padStart(2,'0')
-  if(t.id==='matrix')return 'f='+columns[i+1][0]
-  if(t.id==='substances')return 'n='+t.next[i]
-  if(/^D\d/.test(t.id))return 'f='+columns[Number(t.id.slice(1))][0]
-  if(/^F\d/.test(t.id))return 'o='+t.id
-  if(/^[A-Z]{2}\d/.test(t.id))return 's='+t.id
-  if(/^Z|Roles$|^roles$/.test(t.id))return 'o='+t.next[i]
-  const study=t.parent||t.id
-  return 'n='+study+'&step='+study+'.'+String(i+1).padStart(2,'0')
 }

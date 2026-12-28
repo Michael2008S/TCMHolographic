@@ -1,4 +1,6 @@
-import {packetBytes,packetSha,edition} from './teacherReadingData.js'
+import {packetBytes,packetSha} from './teacherReadingData.js'
+import {studyWording} from './teacherWording.js'
+import {editPacket} from './teacherPacket.js'
 import {nearReadings} from './teacherLexicon.js'
 import {cleanBook,figureQuery} from './teacherBooks.js'
 
@@ -7,21 +9,16 @@ async function checksum(data){
  const digest=await globalThis.crypto.subtle.digest('SHA-256',data)
  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
 }
-export async function verifyVolume(file,vol){
- if(!Object.hasOwn(edition,vol)||!file?.size||file.size>256*1024*1024)throw Error('请选择对应册的原始 PDF。')
- if(await checksum(await file.arrayBuffer())!==edition[vol][3])throw Error('文件与这一册的页序底本不符，未关联。')
- return new Blob([file],{type:'application/pdf'})
-}
 export async function readPacket(input){
  const error='研读包与当前应用版本不匹配，原有资料未变动。'
  if(!input||(typeof input!=='string'&&input.size!==packetBytes))throw Error(error)
  const data=typeof input==='string'?new TextEncoder().encode(input):new Uint8Array(await input.arrayBuffer())
  if(data.byteLength!==packetBytes||await checksum(data)!==packetSha)throw Error(error)
- const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data))
- if(packet.schema!=='guanluo.reader/2'||packet.edition!=='py2013'||packet.scope!=='local-study'||packet.review!=='pending')throw Error(error)
+ const packet=await editPacket(data)
+ if(packet.schema!=='guanluo.reader/2'||packet.scope!=='local-study'||packet.review!=='pending')throw Error(error)
  const entries=new Map(),aliases=new Map(),buckets=new Map(),terms=new Map()
- const pack=(x,id,tag,ref)=>{
-   const item={...x,id,tag,private:true,reader:ref,organs:[],tags:[],rows:x.rows||[],next:x.next||[]}
+ const pack=(x,id,tag)=>{
+   const item={...x,id,tag,private:true,organs:[],tags:[],rows:x.rows||[],next:x.next||[]}
    entries.set(id,item)
    aliases.set(cleanBook(id),item)
    for(const b of item.bids)for(const k of [b,b.split('.')[0]]){
@@ -32,20 +29,20 @@ export async function readPacket(input){
  for(const [key,theme,kind,a,verb,b,why,limit,anchors,names] of packet.cards){
    const bids=anchors.split(' ')
    const title=a+' · '+verb+b
-   pack({title,answer:why,limit,bids,keywords:[theme,a,a+verb+b,names].join(' '),
-    rows:[{group:kind,from:a,verb,to:b,note:why,kind,bids}]},key,'研读卡 · '+kind,'c='+key)
+   pack({title,answer:why,limit,bids,keywords:[theme,names].join(' '),
+    rows:[{group:kind,from:a,verb,to:b,note:why,kind,bids}]},key,'研读卡 · '+kind)
  }
  for(const [key,title,group,a,verb,b,why,limit,anchors,next] of packet.figures){
    const bids=anchors.split(' ')
-   pack({title:key+' '+title,answer:a+verb+b+'。'+why,limit:limit||'按本书图题与图示读，详情以该页为准。',bids,
-     rows:[{group,from:a,verb,to:b,note:why,kind:'编者读图',bids}],next},key,'图表','i='+key)
+   pack({title:key+' '+title,answer:a+verb+b+'。'+why,limit:limit||'这里只讨论课中这组关系，不能代替完整论证。',bids,
+     rows:[{group,from:a,verb,to:b,note:why,kind:'编者读图',bids}],next},key,'图表')
  }
  const sections=new Map()
  for(const [bid,path,end,ids,band,direct] of packet.chapters){
    const list=ids.map(id=>entries.get(id)).filter(Boolean)
    const name=path.split(' / ').at(-1)
-   pack({title:name,band,answer:path+'。本节可查 '+list.length+' 张研读卡。',limit:'按段定位，章节边界可落在同一页内。',bids:[bid,end],
-    next:ids,keywords:band+' '+path,rows:list.map(t=>({...t.rows[0],group:'研读卡',link:t.id}))},'h.'+bid,'篇目','h='+bid)
+   pack({title:name,band,answer:path+'。本节可查 '+list.length+' 张研读卡。',limit:'同一材料可用于多个专题。请按所选卡片核对。',bids:[bid,end],
+    next:ids,keywords:band+' '+path,rows:list.map(t=>({...t.rows[0],group:'研读卡',link:t.id}))},'h.'+bid,'篇目')
     for(const cid of direct){
       if(!sections.has(cid))sections.set(cid,[])
       sections.get(cid).push('h.'+bid)
@@ -99,7 +96,7 @@ export async function readPacket(input){
    const path=pathFor(q)
    const figs=path?null:figures(q)
    if(figs)return figs
-   if(/^[ab]\d+(?:\.\d+)?$/.test(q))return Array.from(buckets.get(q.toUpperCase())||[]).slice(0,limit).map(id=>entries.get(id))
+   if(/^[ab][rk][a-hj-np-z2-9]{6}$/.test(q))return Array.from(buckets.get(q.toUpperCase())||[]).slice(0,limit).map(id=>entries.get(id))
    const matches=definitions(q)
    const tokens=raw.trim().split(/\s+/g).map(cleanBook).filter(Boolean)
    const score=(t,k,v)=>t===path?150:matches.includes(t.id)?100:k===q?80:k.startsWith(q)?60:k.includes(q)?40:v.includes(q)?20:
@@ -108,10 +105,11 @@ export async function readPacket(input){
      .sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([item])=>item)
  }
  function near(q,limit){
-   const part=/^(易|道|象)之篇/.exec(q)
+   q=studyWording(q)
+   const part=/^(第一册[上下]篇|第二册专题)/.exec(q)
    if(part){
      const scope=lookup.filter(([t])=>sections.get(t.id)?.some(id=>entries.get(id).band.endsWith(part[0])))
-     const topic=q.slice(3).replace(/(?:是|怎么|怎样|如何|讲了|讲|说了|说|谈|关于|的|什么|主要|有哪些|哪些|内容|概况|目录|包括|哪几章)/g,'')
+     const topic=q.slice(part[0].length).replace(/(?:是|怎么|怎样|如何|讲了|讲|说了|说|谈|关于|的|什么|主要|有哪些|哪些|内容|概况|目录|包括|哪几章)/g,'')
      if(topic.length>1)return nearReadings(topic,scope,limit)
      if(topic)return scope.filter(([t])=>t.title.startsWith(topic)).slice(0,6).map(([item])=>({item,hits:[topic]}))
      return lookup.filter(([t])=>t.band?.endsWith(part[0])&&!t.keywords.includes(' / '))
@@ -124,15 +122,15 @@ export async function readPacket(input){
   expanded:packet.expanded,trials:packet.trials}
 }
 
-// 经典目录随本机个人版生成，只有检索字、编号和关联位置。任何链接都由应用拼接相对路径。
+// 经典对读只列题目和课程编号。内部来源字段及文件位置不参与显示。
 export function readPairs(raw){
  const pairs=[]
  try{
    for(const [id,title,keywords,lessons,bids] of JSON.parse(raw||'[]')){
      if(!/^[a-z][a-z0-9._-]{0,95}$/i.test(id)||typeof title!=='string'||typeof keywords!=='string'||
-        !Array.isArray(lessons)||!Array.isArray(bids))continue
+        !Array.isArray(lessons)||!Array.isArray(bids)||!bids.every(x=>/^[AB]R[A-HJ-NP-Z2-9]{6}$/.test(x)))continue
      const text=cleanBook([id,title,keywords,...lessons,...bids].join(' '))
-     pairs.push({id,title,lessons,bids,text})
+     pairs.push({id,title:studyWording(title),lessons,bids,text})
    }
  }catch{return []}
  return pairs

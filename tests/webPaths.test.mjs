@@ -9,10 +9,15 @@ const paths=JSON.parse(await readFile('data/paths.json','utf8'))
 const {plugin,wrap}=await webPaths()
 // esbuild emits an immediately invoked expression. Keep the initial '('
 // to exercise the exact boundary between the data loader and the bundle.
-const script=new vm.Script(wrap('(()=>{globalThis.index=__ATLAS_WEB_PATHS__})()'))
+const contents="import paths from './data/paths.json' with {type:'json'}; globalThis.index=paths"
+const bundle=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,plugins:[plugin],
+ format:'iife',write:false,minify:true,charset:'utf8',legalComments:'none'})
+const script=new vm.Script(wrap(bundle.outputFiles[0].text))
 async function load(stream){
- const context=vm.createContext({atob,Response,Blob,DecompressionStream:stream})
+ let decodes=0
+ const context=vm.createContext({TextDecoder,atob:value=>{decodes++;return atob(value)},Response,Blob,DecompressionStream:stream})
  await script.runInContext(context)
+ assert.equal(decodes,stream===DecompressionStream?1:2)
  return JSON.parse(JSON.stringify(context.index))
 }
 test('在线图谱在启动应用前解压完整经络与穴位',async()=>{
@@ -20,6 +25,8 @@ test('在线图谱在启动应用前解压完整经络与穴位',async()=>{
 })
 test('缺少解压支持时仍能浏览经络与穴位的文字索引',async()=>{
  const lite=await load(undefined)
+ assert.deepEqual(await load(class {constructor(){throw Error('unavailable')}}),lite)
+ assert(!wrap('').includes(JSON.stringify(lite.routes[0])))
  const index=data=>data.routes.map(r=>[r.id,r.name,r.sides?.map(s=>s.marks.map(m=>[m.id,m.name]))])
  assert.deepEqual(index(lite),index(paths))
  assert(lite.routes.some(r=>r.sides?.some(s=>s.marks.length)))
@@ -27,7 +34,8 @@ test('缺少解压支持时仍能浏览经络与穴位的文字索引',async()=>
 })
 
 test('网页内嵌索引、时间图和样式逐字还原，不要求浏览器解压流或额外请求',async()=>{
- const files=['data/za-field-names.json','data/atlas.json','data/anatomy.json','src/timeAtlas.html','src/timeAtlas.css','src/timeAtlasYi.css','src/timeAtlasStudy.css','src/teacherReading.css','src/observation.css','src/agentMode.css','src/guideUI.css','src/bodyRings.css']
+ const files=['data/za-field-names.json','data/atlas.json','data/anatomy.json','src/timeAtlas.html','src/timeAtlas.css','src/timeAtlasYi.css','src/timeAtlasStudy.css','src/teacherReading.css','src/observation.css','src/agentMode.css','src/guideUI.css','src/bodyRings.css',
+  'data/teacher-readings.json','data/za-wrist.json','data/pulmonary.json','data/hand-muscles.json','data/addon-samples.json','src/staticAudioManifest.json','src/timeAtlasLibraryData.json']
  const contents=files.map((f,i)=>`import f${i} from './${f}'${f.endsWith('.json')?" with {type:'json'}":''}`).join('\n')+
   '\nglobalThis.values=['+files.map((_,i)=>'f'+i).join(',')+']'
  const {outputFiles}=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,plugins:[plugin],write:false,minify:true,charset:'utf8',legalComments:'none'})

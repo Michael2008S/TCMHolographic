@@ -1,6 +1,5 @@
 // 只为同题或有明确上下文的研习图设置入口。课程状态由原有选课函数决定。
 import {studyTopic,lessons} from './timeAtlasStudy.js'
-import {edition} from './teacherReadingData.js'
 const terms={
  water:'水液运行图',waterRoles:'肺脾肾与水液',waterJiao:'三焦水道',
  qi:'诸气分类',blood:'气血关系',jing:'精气互化',fluids:'津液',substances:'精气血津液',
@@ -10,8 +9,8 @@ const terms={
  R26:'鱼际属于什么五输穴',R29:'五神',Q08:'五输穴',Q09:'瘀血',Q11:'四诊合参',Q12:'四气五味',
  R35:'脾主运化',R36:'三焦',R37:'五神',R39:'肺主宣发肃降',R40:'五脏互藏',
  Q16:'鱼际穴名',Q23:'太极图',Q26:'六腑三焦',
- 'B图63':'经络系统','B图50':'水液运行图','B表1':'五行归类','B表4':'宣发肃降','B图24':'意志思虑智',
- 'A表12':'五输穴','B表6':'五输穴'
+ 'B图420':'经络系统','B图338':'水液运行图','B表344':'五行归类','B表383':'宣发肃降','B图442':'意志思虑智',
+ 'A表395':'五输穴','B表406':'五输穴'
 }
 export function relatedStudy(item){
  const {id,title,tags}=item
@@ -31,16 +30,7 @@ export function relatedStudy(item){
  if(course)return {...target,name:course.name}
 }
 
-// 仅取书课自己标明册号的页段。略过图表号、外部资料与未标册号的补读说明。
+// Public references carry neither a page number nor an edition identifier.
 export function studyPages(refs){
- const pages=new Set()
- for(const m of refs.matchAll(/([ⅠⅡ])\s*(\d+(?:[–—-]\d+)?(?:、\d+(?:[–—-]\d+)?)*)/g)){
-   const vol=m[1]==='Ⅰ'?'A':'B'
-   for(const range of m[2].split('、')){
-     const [first,last=first]=range.split(/[–—-]/).map(Number)
-     if(first<1||last>edition[vol][2]||first>last)continue
-     for(let i=first;i<=last;i++)pages.add(vol+i)
-   }
- }
- return [...pages]
+ return [...new Set(refs.match(/[AB][RK][A-HJ-NP-Z2-9]{6}/g)||[])]
 }

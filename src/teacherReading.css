@@ -39,3 +39,12 @@
  #readingDesk .readingRelation b{font-size:15px}
  #readingDesk .readingEdge{padding:9px 12px}
 }
+
+#readingDesk .readingCompare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:12px 0}
+#readingDesk .readingCompare section{padding:10px;background:#0d2330;border-radius:12px;overflow-wrap:anywhere}
+#readingDesk .readingCompare small{display:block;color:#9ccec5;margin-top:6px}
+#readingDesk .waterChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+#readingDesk .waterChoices small{grid-column:1/-1;color:#a0d1c4}
+#readingDesk .waterChoices button{min-width:0;padding:6px 1px;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+#readingDesk .waterChoices button[aria-pressed=true]{color:#ffdcab;border-color:#d3a978;background:#423026}
+@media(max-width:375px){#readingDesk .waterChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -45,7 +45,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
  const studyView=setupStudy($,render,studySource)
  if(studySource){
    const read=document.createElement('button')
-   read.type='button';read.textContent='回查本课所引页'
+   read.type='button';read.textContent='回查本课材料'
    read.onclick=e=>{
      e.stopPropagation()
      studyView.openSource()

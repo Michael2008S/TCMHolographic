@@ -29,7 +29,7 @@ function use({question:q,material:i,ground,bark},c){
   caption:'编者练习。可自由换问，不要求每件事都经过四步。所见不随解释撤去。',
   bodyText:ok?(rough?'表皮的触感和外形仍可描述。':e[4+q]):'目前只够描述外形。'+(rough?'粗糙和疏泄缺少可比的共同点。':'未提供足以支持引申的情境或相似点。'),
   contrast:'书中另述由感知到推理的过程。这里区分词在句中的用法，拟象单看如何仿造。取类不能证明临床效果。',
-  bids:'A228.2 B18.5 B18.8 B36.6 '+['','B19.1','B20.6','B24.4 B25.4'][q]+(ok&&q?' '+c.bookLessons.get(id).rows[j].bids.join(' '):''),
+  bids:'AR7ETN6U BR5273HK BRDV49EQ BRS42QVF '+['','BRU3GEGE','BR6PPZKT','BRMC2Y22 BRQEKBDP'][q]+(ok&&q?' '+c.bookLessons.get(id).rows[j].bids.join(' '):''),
   teachers:[original(id,j),original('methods',[1,0,5][i])],
   links:[reading('另问取材 · 九种线索',26),!i&&reading('按此特征重看树木',26,{tab:2,trait:rough?1:0}),reading('试着撤去物候',43,{leaf:0})],
   quiz:ok?['问怎样据象行事，在问哪一项？',['法象','形象','拟象'],0,'法在这里指效法。画图仿形还不能回答如何用。']:
@@ -48,7 +48,7 @@ function model({medium:i,mountain:j},c){
    (!i?evidence(trial,j):compare('拟象',i===1?'把五行用作归类框架。':'用字形和书画传达意思。','法象','还要另说据什么去做。')),
   caption:'自然之象与人为仿拟并看。拟象可以成为会意或效法的材料。',bodyText:['借三画比拟山。再问为什么取止、取高，或如何引出手，依据各异。','五行是书中所举的体系性拟象。图示分类，不画生克。','文字与书画可用来表意。写出一个“木”字，并未指定怎样效法。'][i],
   contrast:'拟象说明人如何造象。法象说明怎样据象而行。两问可重叠，不能把拟象排成第五步。',
-  bids:'B19.2 B20.2 B20.6 B24.4 '+(!i?trial.rows[j].bids.join(' '):'A228.2'),
+  bids:'BRPEY96R BRFTRC94 BR6PPZKT BRMC2Y22 '+(!i?trial.rows[j].bids.join(' '):'AR7ETN6U'),
   teachers:[original('methods',i?1:0),original('R08',j)],links:[!i&&reading('原有六画 · 内外皆艮',31,{pattern:parseInt(bits+bits,2)}),reading('文字到名称 · 穴名',37,{tab:2})],
   quiz:['模拟山画出卦符，首先问的是？',['效法','人为拟象'],1,'符号如何被造出来，与据以行事的问题分开。']}
 }
@@ -61,10 +61,10 @@ function reasons({argument:i,detail},c){
     (detail?path('M160 46 V65 H79 V87 M160 65 H241 V87',mint)+list.map((j,k)=>text(79+162*k,108,t.rows[j].from,blue)).join(''):text(160,93,'还没给出根据',blue)))+
     (detail?list.map(j=>evidence(t,j)).join(''):''),
   caption:'把“道简理详”用作读法。展开两处材料，检验概括可以走多远。',bodyText:detail===2?i?'同有先后，能担保结构逐项相配吗？次序只支持次序。':'有方向相似，能推到所有特性相同吗？树皮便是一个反例。':'作者用道讲贯通，用理作具体说明。这里借两道教师题练习如何把概括拆开。',
-  contrast:'解释有先后。已有记录后的解释和先作设想再核验，证明力不同。',bids:'A245.5 A246.4 B36.6 '+(detail?list.flatMap(j=>t.rows[j].bids).join(' '):''),
+  contrast:'解释有先后。已有记录后的解释和先作设想再核验，证明力不同。',bids:'AR7FZMNG ARHXCLBY BRS42QVF '+(detail?list.flatMap(j=>t.rows[j].bids).join(' '):''),
   teachers:[original(t.id,list[1]),original('R32',0),original('R33',1)],
   links:[reading('设想和记录的顺序',26,{tab:3}),reading('多项线索的取舍',41,{tab:3,trial:2})],
   quiz:['两件事都有先后，已经证明结构相同吗？',['已证明','需逐项比较'],1,'次序和结构要分别举证。']}
 }
 export const imageReadings=workshop(44,{material:0,question:0,bark:0,ground:1,medium:0,mountain:0,argument:0,detail:0},
- 'PA245.5 PB18.2 PB19.2 PB20.5 PB24.2 PB25.6',[['四种用法',use],['谁在拟象',model],['道简理详',reasons]])
+ 'PAR7FZMNG PBR9EWKCQ PBRPEY96R PBR83HBWD PBRXMBD4Z PBR4NA2HS',[['四种用法',use],['谁在拟象',model],['道简理详',reasons]])

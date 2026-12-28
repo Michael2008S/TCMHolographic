@@ -49,7 +49,7 @@ export function setupYi($,render,jump){
    $('legend').textContent=view.bodyhead+' · 仅作教学参照'
    $('termPoem').textContent='医易同观 · '+lessons[s.section].name
    $('summary').innerHTML=`<p>${view.under}</p>
-     <small>潘毅《寻回中医失落的元神》· PDF 页序</small>
+     <small>课程材料 · 研读编号</small>
      <div id="yiSources">${view.refs}</div><small>传统取象与模型示意，不能据此诊断。</small>`
    return {lights:view.lights||[],routes:(view.routes||[]).map(id=>hours.findIndex(h=>h.id===id)),spot:view.spot}
  }

@@ -1,11 +1,12 @@
 import {traditionalText} from './chineseScript.js'
+import {studyWording} from './teacherWording.js'
 import {appendShotProof,appendReference} from './shotEvidence.js'
 // The classroom, the compact conversation and the main page use the same
 // response, including evidence notes and follow-up actions, rendered as text.
 export function drawSceneAnswer(box,reply,ask,close){
  function add(tag,text,fn){
    const el=document.createElement(tag)
-   el.textContent=text
+   el.textContent=studyWording(text)
    if(fn){el.type='button';el.onclick=fn}
    box.append(el)
    return el

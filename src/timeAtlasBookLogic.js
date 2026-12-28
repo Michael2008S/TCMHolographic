@@ -20,7 +20,7 @@ function coordinates({site,nature}){
     row('纵向 · 固定或换病性','nature',['仍作寒读','改作热读'],nature,2),
   caption:'空圈为原记，实点为再记。两点间连线只对照两份记录，中途经过未知。',
   bodyText:'保持一轴不动，换另一轴。'+(site?'本格借甲处、乙处区分所指，原文另举由浅入深的讲法。':'第一册举肺这一病位保持不变，寒渐化热的例子。')+' 两项都换时，单凭两端还分不出先后。',
-  contrast:'甲、乙是课堂占位。撤掉病位或病性的记录，缺项就无从比较。继续读三种框架，或试着从两份讲解中撤去线索。',refs:'Ⅰ 200–202 · A201.2–3',
+  contrast:'甲、乙是课堂占位。撤掉病位或病性的记录，缺项就无从比较。继续读三种框架，或试着从两份讲解中撤去线索。',refs:'AKD2NADG、AKKBSYFP、AKPH2RMT · ARZS2CYH、ARQQF5UY',
   quiz:questions[0],...across([reading('八纲里的两组问题',23,{tab:1,pair:nature?2:1}),reading('另看卦中的爻位',31)])}
 }
 // Named strata are a shared vocabulary, never an automatic mapping.
@@ -29,7 +29,7 @@ export function frames({frame,readingMode},c,showMode=true){
  const cols=[['六经',six],['卫气营血',['卫分','气分','营分','血分']],['三焦',['上焦','中焦','下焦']]]
  const notes=[
   ['书中从太阳至厥阴顺列六个病类。','原段另举越经传、表里传及直中，虚线跳过一格只示意越过中间项。','原段还提合病与并病。相邻点并列只作读图标志，具体组合与先后须另有材料。'],
-  ['叶天士一段分卫、气、营、血。','只知一处分层，不能补齐先后各分。','卫气同病、气营两燔、气营血三燔，都给单列的次序添了并见的可能。'],
+  ['叶天士一段分卫、气、营、血。','只知一处分层，不能补齐先后各分。','从卫和气同时出现，再读营、血等层次也可能并见。不能依格子顺序规定每次只出现一层。'],
   ['吴鞠通一段按上、中、下分读。','原段并提顺传与逆传，此处没有具体经过，保留方向问题。','本段未指明三焦并见的实例。此栏留空，不能从邻栏搬来对应关系。']
  ]
  const title=cols[frame][0]+' · '+['层名','跳步与方向','并见与缺项'][readingMode]
@@ -47,7 +47,7 @@ export function frames({frame,readingMode},c,showMode=true){
   (showMode?row('三栏各读各的，同一行不互译','readingMode',['层名','跳步与方向','并见与缺项'],readingMode):''),
   caption:notes[frame][readingMode],bodyText:'六子图用三阴三阳讲排行与手足经名。本页的太阳等读作六经病类。比如同一段另从八纲称“表虚”，须交代所问的问题。',
   contrast:'部位三焦、辨证三焦及水液气化各有语境。全图无跨栏连线，也不据现有一层预测下一层。',quiz:questions[1],
-  refs:'Ⅰ 81–82、201–202、215　Ⅱ 268–269、309–310',teachers:[original('R36',2,'三焦换义的界限')],
+  refs:'AKNQ2TMH、AK9QAJAU、AKKBSYFP、AKPH2RMT、AKBUCU87　BKM8PQVP、BKGE7NYJ、BK8P4Z9D、BKPRW8J6',teachers:[original('R36',2,'三焦换义的界限')],
   ...across([reading('辨证三焦与部位',17,{lens:4}),reading('表虚谈哪两纲',23,{tab:1,pair:1})])}
 }
 function replay({story,passage,scope},c){
@@ -74,7 +74,7 @@ function replay({story,passage,scope},c){
   caption:'按读到材料的次序点读。甲乙各为一支，随时可退回分歧处。'+item.scope+'。',
   bodyText:'<b>'+name+' · '+focus+'</b>　'+proof+(p&&[1,2].includes(scope)?'<br>'+p.explain:''),
   contrast:explanation+' 课堂记录从已有资料改写，只检验这段解释有何依据。',quiz:questions[2],
-  refs:'Ⅰ 203–215、221–224　Ⅱ 337–344'+(p?' · 资料 '+p.refs.join('、'):''),
+  refs:'AKQNGJ3Y、AKJ3MQDE、AKWBWWH4、AK6A8FK2、AKP56Z3Y、AK32LXY8、AK77KC5T、AK3A3YD3、AKL2LLPZ、AKBWW7FU、AKDTRZ6H、AKL7PNBM、AKBUCU87、AKEFGSHP、AKPRDWEF、AKZCPKEN、AKZ3SL6K　BKR4NQTR、BK9HBE9P、BKV2JKT2、BKG3EJNU、BKUNK5KR、BK5XY3EY、BKN2JZL2、BK3CCVZG'+(p?' · 资料 '+p.refs.join('、'):''),
   ...across([p&&reading('核对本支的三个镜头',40,{tab:3,caseNo:Object.keys(c.cases).indexOf(p.id)}),
    reading('回看'+name+'的提问',23,{tab:2,layer:3,mech:scope}),p&&reading('同题 · 补读前后背景',39,{story:story+2})])}
 }
@@ -87,7 +87,7 @@ function examples({caseNo,moment},c){
    figure(m.title+'的三个镜头',112,line(50,40,270,40)+[0,1,2].map(i=>text(55+105*i,84,'镜头 '+(i+1),i===moment?gold:mint)).join(''),
     steps.map(([title],i)=>[55+105*i,39,'moment',i,title,i===moment,99])),
   caption:'下文摘取观络原演示的镜头解说，方位与颜色指原动画。',bodyText:steps[moment][1],
-  contrast:pair?pair.summary:'胃气上逆这支谈胃失和降，与肺气上逆同有“逆”字。三组双路径没有这组对读，保留单独一例。',refs:'Ⅰ 210–215 · 辨机　观络镜头 '+m.sources.join('、'),
+  contrast:pair?pair.summary:'胃气上逆这支谈胃失和降，与肺气上逆同有“逆”字。三组双路径没有这组对读，保留单独一例。',refs:'AK3A3YD3、AKL2LLPZ、AKBWW7FU、AKDTRZ6H、AKL7PNBM、AKBUCU87 · 辨机　观络镜头 '+m.sources.join('、'),
   quiz:questions[3],...across([pair&&reading('带回本支 · 再撤证',40,{tab:2,story,passage:2+pair.branches.findIndex(t=>c.cases[t.id]===m),scope:2}),
    reading('另读气机',28)])}
 }
@@ -110,7 +110,7 @@ function rules({rule,pairing}){
   caption:['只辨认作者在问什么。','固定病名，书中再追问证与机有无变化。','换了病名，书中仍追问能否有共同的机。'][pairing],
   bodyText:explain+' 原段讨论的是思路。本页未给出具体方药依据，读到治则即停。',
   contrast:'同病异治、异病同治都是另一个比较角度。不能依这些词、讲解片段或个人表现生成治法、处方或预后。',
-  quiz:[excerpt+' 这是哪一组问题？',[name,principles[(rule+1)%6][0]],0,what+'。'+explain],refs:'Ⅰ 219–224、352–354　Ⅱ 305–310',
+  quiz:[excerpt+' 这是哪一组问题？',[name,principles[(rule+1)%6][0]],0,what+'。'+explain],refs:'AK2V9EEE、AKWVP9FK、AKEFGSHP、AKPRDWEF、AKZCPKEN、AKZ3SL6K、AKDHTYXT、AKDECYAB、AK9B295W　BK87Z6TK、BKYSDBK5、BK3YW5Z3、BKBD47MP、BK8P4Z9D、BKPRW8J6',
   ...across([reading('复核内外与阴阳',21,{tab:2,kind:rule===1?3:0}),reading('同一背景换人再看',39)])}
 }
 export const logicLesson={

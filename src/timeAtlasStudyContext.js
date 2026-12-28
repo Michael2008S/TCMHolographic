@@ -27,7 +27,7 @@ import {roleFor} from './timeAtlasStudyRelations.js'
 
 const {short,markedPoint,vessels}=network
 
-// Only vetted, bundled records enter lesson templates. Optional PDFs and
+// Only vetted, bundled records enter lesson templates. Optional
 // personal packets are opened in the isolated teacher reader, never here.
 // Follow the current Lichun-to-Dahan cycle without changing the shared clock.
 const calendar={terms,qBase,boundary(t,i){

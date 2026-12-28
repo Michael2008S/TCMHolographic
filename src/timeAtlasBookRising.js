@@ -3,9 +3,9 @@ import {workshop,reading,original,evidence,gold,blue,mint,rose,ink} from './time
 import {dynamics} from './timeAtlasBookWater.js'
 
 const cards=[
- ['生散','气机条达','木向上舒展','疏展','肝升在本段取木气条达、生散。疏泄还讨论气机通畅，不能只留下向上。','B68.5 B136.4 A272.4'],
- ['升清','精微与津液','地气上为云','上输','清在这里指精微与津液等。升是运的方向，可与肺的布散另作对照。','A272.2 B135.6 B136.1'],
- ['升举','脏器位置','厚土能载','承托','升举一义着眼于承载。位置相对恒定是本段的解释对象，与转输精微分开。','B136.3 B136.4']
+ ['生散','气机条达','木向上舒展','疏展','肝升在本段取木气条达、生散。疏泄还讨论气机通畅，不能只留下向上。','BRMAXJHZ BRCYJTEA ARJZWWLT'],
+ ['升清','精微与津液','地气上为云','上输','清在这里指精微与津液等。升是运的方向，可与肺的布散另作对照。','AREVH5E8 BRWT2T4G BRHAJD5V'],
+ ['升举','脏器位置','厚土能载','承托','升举一义着眼于承载。位置相对恒定是本段的解释对象，与转输精微分开。','BRRRUNKV BRCYJTEA']
 ]
 function arrows({subject:i,task:j,swap,locate},c){
  const n=i?1+j:0,shown=swap?(i?0:1+j):n,t=cards[shown],actual=cards[n],id=i?'F06':'F01'
@@ -23,7 +23,7 @@ function arrows({subject:i,task:j,swap,locate},c){
   scene:locate?body(i?2:0):undefined,
   caption:'图中竖箭头只标方向。木土取象和左右分组不随人体视角改变。',bodyText:(swap?'两张卡的方向都对，所指错了。'+t[1]+'不能在这里替代'+actual[1]+'。':'')+actual[4],
   contrast:'升清和升举都在脾这一栏。肝升助脾升是另一层关系，不能把两种作用互换。',
-  bids:actual[5]+' B136.4 '+(swap?t[5]:''),
+  bids:actual[5]+' BRCYJTEA '+(swap?t[5]:''),
   teachers:[original('R11',i),original(id,i?3:0)],
   links:[reading('回到本脏主职',13,{organ:i?2:0,role:0}),reading('固定方向看两组',29,{tab:4,mode:1})],
   quiz:swap?['卡片错在何处？',['箭头反了','作用和对象错置','两张都对'],1,'两个方向仍然朝上。要核对谁在升、升的含义和所指。']:
@@ -33,8 +33,8 @@ function axis(s,c){
  const v=dynamics(s,c,''),j=s.mode,k=[1,3,1][j]
  return {title:'中焦 · '+['三对','同向成组','一升一降'][j],controls:v.controls,
   plot:v.plot+compare('中轴 · 脾胃','脾升清，胃降浊。','外翼 · 肝肺','肝升、肺降，各取其向。'),
-  caption:v.caption,bodyText:v.bodyText+'书中以中气为轴，四维为轮。肝升又可助脾升，另有心肾阳暖、免受湿困两项条件。',
-  contrast:'“左肝右肺”、轴轮与力矩都是说理模型。不得当作解剖侧别或实测力矩。',bids:'A272.2 A272.4 A274.3 B136.5 B145.3',
+  caption:v.caption,bodyText:v.bodyText+'作者用车轮打比方，把中气放在轴的位置，四旁随之转动。肝升又可助脾升，另有心肾阳暖、免受湿困两项条件。',
+  contrast:'“左肝右肺”、轴轮与力矩都是说理模型。不得当作解剖侧别或实测力矩。',bids:'AREVH5E8 ARJZWWLT AR52MNEZ BRMWJBMV BRBX2Z8L',
   teachers:[original('R27',j),original('circle',k),original('Q13',j===1?1:0),original('R11',2),original('Q22',1)],
   links:[reading('原图 · 保留分组',29,{tab:4,mode:j}),reading('中焦与胃的传化',29,{tab:3,pair:2})],
   quiz:['把肝、脾归在同一组，足够证明所升相同吗？',['方向相同而已','作用相同'],0,'分组只固定了方向。']}
@@ -56,4 +56,4 @@ function damp({first:i,keep},c){
   quiz:['换起点可以证明发病先后吗？',['可以','只换解释入口'],1,'先提什么与先发生什么是两个问题。']}
 }
 export const rising=workshop(46,{subject:0,task:0,swap:0,locate:0,mode:2,first:0,keep:1},
- 'PA272.2 PA274.3 PB136.4 PB137.2',[['两张升卡',arrows],['中轴与外翼',axis],['失运与湿困',damp]])
+ 'PAREVH5E8 PAR52MNEZ PBRCYJTEA PBRHHMEMT',[['两张升卡',arrows],['中轴与外翼',axis],['失运与湿困',damp]])

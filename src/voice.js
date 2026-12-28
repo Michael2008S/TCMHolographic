@@ -1,3 +1,4 @@
+import {promptWording,studyWording} from './teacherWording.js'
 import {dictationConfig,voiceMessage} from './dictationLanguage.js'
 import {local} from './models.js'
 import {macMic} from './macMic.js'
@@ -151,6 +152,7 @@ export function initVoice({interrupt,toast}){
  }
  function speak(text,{done,caption,muted=false,start=0,language='zh-CN',onEvent,publicText=false,isClassical=false}={}){
    stopMic();stop()
+   text=studyWording(text)
    const token=ticket,parts=publicText&&language==='en'&&staticClips.supported()?recordedLines(text):splitSpeech(text)
    const rate=Number($('voiceRate').value)
    const useEnhanced=isNativeSpeechSynthesis()
@@ -365,6 +367,7 @@ export function initVoice({interrupt,toast}){
      $('cancelMic').hidden=false
      recording=macMic({status,language:locale,result(text){
        if(token!==listenToken)return
+       text=promptWording(text)
        if(mic.dataset.command){mic.dispatchEvent(new CustomEvent('commandText',{detail:text}));return}
        $('query').value=text.slice(0,160);$('query').focus()
        status('已听写，请核对后发送。')
@@ -398,7 +401,7 @@ export function initVoice({interrupt,toast}){
        if(token!==listenToken||final)return
        const result=e.results[e.resultIndex||0]
        if(!result?.[0])return
-       const text=result[0].transcript.trim().slice(0,160)
+       const text=promptWording(result[0].transcript.trim()).slice(0,160)
        if(!result.isFinal){status('正在听写　'+text);return}
        if(!text)return
        final=true

@@ -38,7 +38,7 @@ function index(s,c,controls){
   caption:'上排只抽出五输穴按本经编号排序，编号有间隔。中行不拿编号补写原文。下排采用井、荥、输、经、合。',
   bodyText:'三维金线为图谱体表参照。'+route.summary+' 本经按经脉表配'+r.element+'，此穴按'+(r.yin?'阴':'阳')+'经表的'+q.role+'列配'+q.phase+'。',
   contrast:(q.alias||'')+'五输水喻从四肢末端向内读。编号、体表循行叙述和五输次序各有依据。',
-  refs:'Ⅰ 405 · 表 12、13　Ⅱ 290–296 · 表 6、7　《灵枢·经脉》整理稿 '+readingLine.heading+' 第 '+readingLine.start+' 字起',
+  refs:'AKADT2EC · 表 395、411　BKHNNXF3、BKKRPR26、BKGRAQTD、BKB4HWEB、BKRWRE87、BK2RSGVM、BKZ9FZAV · 表 406、347　《灵枢·经脉》整理稿 '+readingLine.heading+' 第 '+readingLine.start+' 字起',
   teachers:[original(q.code,j),q.code==='LU10'&&original('R26',1)].filter(Boolean),
   ...across([reading('同经看经水 · 撤下点',37,{...near,tab:1}),
    reading(covers?'核对同一点的节选':'另查本经节选',36,{tab:1,channel:i,side,...(covers?{inSpan:idx}:{})}),
@@ -52,20 +52,20 @@ function waters(s,c,controls){
  const pins=labels.map((l,m)=>[53+107*m,146,'readRing',m,l,m===s.readRing,94])
  const k=s.readRing
  const chart=labels.map((l,m)=>line(160,40,53+107*m,120,k===m?gold:ink,2)+text(53+107*m,190,tips[m],k===m?gold:mint,15)).join('')
- const notes=['内属回答本经与何脏腑相联。经名相同，仍须区分体表线和文义。','取第二册所引的古水名。这里没有按现代地图定位河道。','图 64 从地支读时辰与经名。时辰只供对读，不由钟表推算选穴。']
+ const notes=['内属回答本经与何脏腑相联。经名相同，仍须区分体表线和文义。','取第二册所引的古水名。这里没有按现代地图定位河道。','图 425 从地支读时辰与经名。时辰只供对读，不由钟表推算选穴。']
  return {title:name+' · '+tips[k]+labels[k],controls:controls+channelControls(s,c)+
     row('按经水反查十二经','riverIndex',c.shuRows.map(t=>t.river),i,4),
   plot:figure('共同主语是经脉。点开一项查看材料范围',216,chart+circle(160,40,35,ink)+text(160,40,name,gold,15),pins)+
-   compare('图 64 · '+hour.label,hour.span+' · '+hour.name,'暂存原角色',q.role+' · 返回'+q.name+'时再亮点')+evidence(item,5),
+   compare('图 425 · '+hour.label,hour.span+' · '+hour.name,'暂存原角色',q.role+' · 返回'+q.name+'时再亮点')+evidence(item,5),
   caption:'三个分支从经名引出。外合古水名不等于单穴有一条河。',bodyText:notes[k],
   contrast:i===10?'R31 分别从天干甲和地支子讲胆。二者在各自次序居首，不能由此生成按时取穴规则。':'这里的水名、穴名里的水字与五输所取的水流形象分读。',
-  refs:cite(item.rows[5].bids)+'　Ⅱ 293–294、297 · 图 64'+(i===10?'　Ⅱ 85–87':''),
+  refs:cite(item.rows[5].bids)+'　BKB4HWEB、BKRWRE87、BKWKM626 · 图 425'+(i===10?'　BKCS2LMV、BKTU725R、BK2D5FHM':''),
   teachers:[original(q.code,5),i===10&&original('R31',k===2?1:2)].filter(Boolean),
   ...across([reading('恢复'+q.name+' · '+q.code,37,{channel:i,shu:j,side}),reading('原课 · 经水',19,{tab:2,channel:i,shu:j,side}),
     reading('相同地支 · 换刻度',32,{scale:4,spoke:b})]),
   quiz:['经水与谁外合？',['本经','所选单穴'],0,'外合按经查，恢复穴名才回到点。']}
 }
-// Position examples follow the printed list in B290.8, including the two
+// Position examples follow the printed list in BRWCRP96, including the two
 // midline channels. The explanatory labels below are editorial reading cues.
 const titles=['以位显象','以功立象','功位相参']
 export const samples=[
@@ -74,13 +74,13 @@ export const samples=[
 ]
 const gloss={
  LU10:'从手上鱼际的隆起读所指位置。循行摘句、穴名和荥穴身份还须分开看。',
- SI19:'与三焦经耳门、胆经听会对读。同在耳旁，三者分属不同的经。',
+ SI19:'把胆经的听会和三焦经的耳门放在一起看。同在耳旁，三者分属不同的经。',
  CV13:'先同任脉的中脘、下脘对读，分清上、中、下。',GB20:'书中借池的汇聚读风池，属于取名的解释。',
  KI5:'作者从肾主水和汇聚说泉。水泉是肾经穴名，不能用字面替代井穴涌泉。',
  SP10:'作者从海的汇聚与脾统血谈血海。冲脉也称血海，此处为脾经穴。',
  GB11:'头字提示部位。与同经另一端的足窍阴分开，不能只按“窍阴”两字匹配。',
  HT7:'作者从心经“神”字与门的出入含义谈神门。另按五输角色读输穴。',
- CV4:'书中还在图 51 里列出关元等四个穴名。',CV6:'同看图 51。“海”在这里用于穴名。',
+ CV4:'书中还在图 332 里列出关元等四个穴名。',CV6:'同看图 332。“海”在这里用于穴名。',
  GV4:'在这里按督脉穴名读命门，学说与题记另查。',KI1:'作者另以肩井和涌泉的名称作上下对读。'
 }
 const nameOf=(c,code)=>c.markedPoint(code).mark.name
@@ -94,9 +94,9 @@ function names(s,c,controls){
   plot:figure('经名、穴名、编号一起核对',159,line(57,80,263,80,ink)+
    [channel.name.slice(0,3),name,id].map((q,k)=>circle(55+105*k,80,45,ink)+text(55+105*k,80,q,k===1?gold:mint,16)).join(''))+
    compare('原书类目',titles[i],'观络图谱',channel.name+' · '+(channel.midline?'正中':c.network.sideLabels[side])),
-  caption:alternate+'。只亮所选的一点。',bodyText:gloss[id]||'第二册把'+name+'列在'+channel.name+'的以位显象举例中。先在图谱看所在区域，再回查原段。',
+  caption:alternate+'。只亮所选的一点。',bodyText:gloss[id]||'第二册把'+name+'列在'+channel.name+'的以位显象举例中。先在图谱看所在区域，再核对课程材料。',
   contrast:'这里只读作者如何解释名字，不据字面推断疗效或给出操作。',
-  refs:'Ⅱ 290–291'+(['CV4','CV6'].includes(id)?'、223 · 图 51':id==='GV4'?'、237 · 图 54':id==='KI1'?'　Ⅰ 305 · 图 76':''),
+  refs:'BKHNNXF3、BKKRPR26'+(['CV4','CV6'].includes(id)?'、BK7ZQE6Z · 图 332':id==='GV4'?'、BKTLYGCL · 图 345':id==='KI1'?'　AKWJ295P · 图 314':''),
   teachers:dest?[original(id,dest.shu)]:[],
   ...across([dest&&reading('本穴三序',37,{...dest,side}),id==='GV4'&&reading('命门三义',35,{layer:1}),
     ['GB11','KI5','SP10','KI1'].includes(id)&&reading('同字异义',37,{tab:3,side,duet:({GB11:1,KI5:2,SP10:3,KI1:4})[id]})]),
@@ -107,7 +107,7 @@ const duets=[
  ['窍阴','GB44','GB11','两穴同属胆经。还要查手足末端与井列，不能只认经名。'],
  ['两种泉','KI5','KI1','同在肾经。水泉是郄穴名，涌泉在五输表为井穴。'],
  ['血海','SP10',null,'脾经的穴名和冲脉的别称各有所指，后者不落到一个点。'],
- ['井与泉','GB21','KI1','图 76 借肩井、涌泉两个名字谈上下之象。图中类比不等于一条循行路线。']
+ ['井与泉','GB21','KI1','图 314 借肩井、涌泉两个名字谈上下之象。图中类比不等于一条循行路线。']
 ]
 function aliases({duet:i,member:j,side},c,controls){
  const [title,a,b,bodyText]=duets[i],code=j?b:a,choice=code&&lookup(c,code)
@@ -118,7 +118,7 @@ function aliases({duet:i,member:j,side},c,controls){
     [a,b].map((id,n)=>text(78+164*n,26,id?c.channels[id.match(/^[A-Z]+/)[0]].name:'奇经 · 冲脉',n===j?gold:mint,15)).join(''),pins),
    caption:i<2?'按表头查候选，省称对应待专业复核。':'点选两端，查看各自的类别。',bodyText,
    contrast:'同字、同经都不足以单独确认同一对象。缺少原文时保留候选。',
-   refs:i===4?'Ⅰ 305 · 图 76　Ⅱ 291、296':i===3?'Ⅱ 273、291':'Ⅰ 405　Ⅱ 290–296',
+   refs:i===4?'AKWJ295P · 图 314　BKKRPR26、BKZ9FZAV':i===3?'BK3VJWDV、BKKRPR26':'AKADT2EC　BKHNNXF3、BKKRPR26、BKGRAQTD、BKB4HWEB、BKRWRE87、BK2RSGVM、BKZ9FZAV',
    scene:code?lonePoint(c,code,side,'辨名'):undefined,subject:code?nameOf(c,code):undefined,
    teachers:choice?[original(code,choice.shu)]:[],
    ...across([choice&&reading('同穴三序',37,{...choice,side}),!code&&reading('冲脉分布',36,{tab:3,pathNo:2})]),

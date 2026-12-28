@@ -1,3 +1,4 @@
+import {promptWording} from './teacherWording.js'
 import {mountTalk} from './cultureTalk.js'
 import {culturePrompt} from './cultureQuestions.js'
 import {viewGuide} from './viewGuide.js'
@@ -269,7 +270,7 @@ export function setupPocket({openBookQuestion,guideMaker,openReading,openLayers,
    if(request!==job||!modal.open)return
    request=null;pending.remove()
   }
-  reply=localReply||result.notice||result.lines.join('')
+  reply=promptWording(localReply||result.notice||result.lines.join(''))
   if(result?.lines){
    const view=views[result.scene]
    add(out,'div',(result.atlas?'图谱查表 · 未调用云端':'DeepSeek Flash · 待复核')+(view?' · '+view.title:'')).className='chatBadge'
@@ -301,6 +302,7 @@ export function setupPocket({openBookQuestion,guideMaker,openReading,openLayers,
   reveal()
  }
  function show(q,prepared,chosen=false,resolved){
+  q=promptWording(q)
   if(!q.trim())return
   const cloud=$('pocketCloud')
   if(cloud.dataset.retry){delete cloud.dataset.retry;cloud.open=false;cloud.dispatchEvent(new Event('retry'))}

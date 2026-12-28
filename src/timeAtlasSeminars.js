@@ -40,5 +40,7 @@ import {materiaTime} from './timeAtlasBookMateriaTime.js'
 import {fishEyes} from './timeAtlasBookFishEyes.js'
 import {nineResponses} from './timeAtlasBookNineResponses.js'
 import {roundTables} from './timeAtlasBookRoundTables.js'
+import {bowelEvidence} from './timeAtlasBookBowelEvidence.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence]
+export {seminarLinks} from './timeAtlasSeminarLinks.js'

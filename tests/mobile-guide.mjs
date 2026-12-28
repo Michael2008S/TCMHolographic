@@ -135,7 +135,7 @@ try{
  await atlas.locator('#studyChoose').selectOption('42')
  await atlas.locator('#studyHeading').getByText(/桂枝汤 · 桂枝、白芍/).waitFor()
  await atlas.locator('#studyChoose').selectOption('66')
- await atlas.locator('#studyHeading').getByText(/图 77.*理中汤/).waitFor()
+ await atlas.locator('#studyHeading').getByText(/图 365.*理中汤/).waitFor()
  await atlas.locator('[data-study="chooseChart"][data-value="7"]').tap()
  await atlas.locator('[data-study="spot"][data-value="3"]').tap()
  await atlas.locator('#studyHeading').getByText(/生姜、半夏/).waitFor()
