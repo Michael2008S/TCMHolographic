@@ -203,6 +203,17 @@ export function goDeeper(version,s){
      else if(version===50||version===48)selection={passage:1}
      label='复核三焦 · 形、用与枢'
    }
+   if(item.version===52){
+     if(version===31&&s.tab!==0||version===40&&s.tab!==1||version===51&&s.tab!==2)continue
+     if([18,36,37].includes(version)){
+       const at=[7,11,3,4,8,0].indexOf(s.channel)
+       if(at<0||version===36&&![1,2].includes(s.tab))continue
+       selection={at,side:s.side}
+     }else if(version===31)selection={at:s.at}
+     else if(version===40||version===51)selection={tab:3}
+     else if(version===49)selection={tab:1}
+     label='图 34 · 另问局部与次序'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

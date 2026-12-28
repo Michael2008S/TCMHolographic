@@ -662,3 +662,28 @@ test('V5.51　收起第267页同时撤下三条补述，原图和肝位不随之
  assert.doesNotMatch(check(51,{tab:2}).plot,/枢转|>枢</)
  assert.deepEqual(check(51,{tab:3}).scene,check(51,{tab:3,context:1}).scene)
 })
+
+test('V5.52　六阴经两侧逐位核原段，排行和表里仅两项重合，异文不判错',()=>{
+ const expected=['KI','LR','SP','HT','PC','LU']
+ for(const [at,id] of expected.entries()){
+  const name=ctx.network.main[ctx.channels[id].index]
+  for(const side of [0,1]){
+   const x=check(52,{at,side}),y=check(52,{at,side,show:1})
+   assert.equal(x.title,view(52,{at,side:1-side}).title)
+   assert(x.title.startsWith('初二三四五上'[at]+'爻 · '+name))
+   assert(x.bids.includes('A111.'+(9-at)))
+   assert(!x.scene)
+   assert.equal(y.scene.mark.side,side)
+   assert.deepEqual(y.scene.excerpt,ctx.readings.find(t=>t.id===id).span)
+   for(const tab of [1,2]){
+    const z=check(52,{tab,at,side,show:1})
+    assert(!z.scene)
+    assert.doesNotMatch(z.plot,/>[初二三四五上]</)
+    assert.equal(z.quiz[2],at%3===1?0:1)
+   }
+  }
+ }
+ assert.match(view(52,{tab:1,at:5}).plot,/手太阳小肠经/)
+ assert.match(view(52,{tab:2,at:5}).plot,/手阳明大肠经/)
+ for(const mark of [0,1])assert.match(check(52,{tab:3,mark}).plot,/厥阴为三阴.*厥阴一阴/)
+})

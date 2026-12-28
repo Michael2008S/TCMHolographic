@@ -25,5 +25,6 @@ import {receiving} from './timeAtlasBookReceiving.js'
 import {decision} from './timeAtlasBookDecision.js'
 import {heartKidney} from './timeAtlasBookHeartKidney.js'
 import {tripleWorkshop} from './timeAtlasBookTriple.js'
+import {sixYin} from './timeAtlasBookSixYin.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin]

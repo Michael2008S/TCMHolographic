@@ -273,6 +273,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('candidate',1);await act('job',1);await has('studyHeading',/提出疑问/)
  await act('tab',2);await act('gate',1);await has('studyHeading',/阳明 · 合/);await act('passage',0);await has('studyGraphic',/待核/)
  await act('tab',3);await act('context',1);await has('studyHeading',/下焦/);await fits()
+ await open(52);await act('at',4);await act('show',1);await act('side',1);await has('studyHeading',/五爻 · 手厥阴心包经/);await fits()
+ await act('at',1);await has('studyHeading',/二爻 · 足厥阴肝经/)
+ await act('tab',3);await act('mark',1);await has('studyGraphic',/厥阴为三阴\s+厥阴一阴/);await fits()
+ await act('tab',0);await has('studyHeading',/二爻/);await act('at',5);await act('tab',1);await has('studyGraphic',/手太阳小肠/)
+ await act('tab',2);await has('studyGraphic',/手阳明大肠/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
