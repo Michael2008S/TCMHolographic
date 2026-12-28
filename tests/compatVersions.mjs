@@ -3,7 +3,7 @@
 import {execFileSync} from 'node:child_process'
 import {extractVersion} from './extractVersion.mjs'
 import {mkdir,mkdtemp,readFile,rm,symlink,writeFile} from 'node:fs/promises'
-import {join,resolve} from 'node:path'
+import {dirname,join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {chromium} from './chrome.mjs'
@@ -188,54 +188,61 @@ async function check(receiver,hash,index,page){
 
 }
 try{
- const receivers=[]
- for(const spec of sample?sampleVersions(versions,published.version):versions)receivers.push(await rebuild(spec))
- receivers.push({dir:resolve('.'),parse:links.parseScene,build:report.sender})
- // Limit WebGL contexts per browser process across historical builds.
- // Rotate only after a completed version. A failed assertion still ends the run.
- async function* batches(){
-   for(const [i,receiver] of receivers.entries()){
-     if(i%8===0){
-       await browser?.close()
-       browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
-     }
-     yield receiver
+ // Finish a complete receiver before extracting the next checkout. Only
+ // the 4.0 baseline and current sender are needed for the endpoint pairs.
+ const specs=sample?sampleVersions(versions,published.version):versions
+ const total=specs.length+1
+ let v40
+ report.verses=[]
+ report.decks=[]
+ report.levels=[]
+ for(let i=0;i<total;i++){
+   await checkpoint()
+   const historical=i<specs.length
+   const receiver=historical?await rebuild(specs[i]):{dir:resolve('.'),parse:links.parseScene,build:report.sender}
+   const {dir,build}=receiver
+   const url=file(dir,'dist/index.html')
+   // A version now runs all four suites in the same browser. Rotate every
+   // two receivers to keep the WebGL workload per process bounded.
+   if(i%2===0){
+     await browser?.close()
+     browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio','--disable-background-networking']})
+   }
+   await pipeline(checks,()=>browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true}),(page,hash,index)=>check(receiver,hash,index,page))
+   console.log(build.version,'浏览器离线重开',checks.length,'/',checks.length)
+   await checkpoint()
+   const verse=await checkVerseReceiver(browser,url,build.version)
+   report.verses.push(verse)
+   console.log('原典接收',verse.version,verse.via,verse.passages.length,verse.pairs.length)
+   await checkpoint()
+   const deck=await checkDeckReceiver(browser,url,build.version)
+   report.decks.push(deck)
+   console.log('对照接收',deck.version,deck.via,deck.opened.length)
+   await checkpoint()
+   if(supports(build.version,'4.0')){
+     const rows=await checkLevels(browser,url,build.version)
+     report.levels.push(...rows)
+     console.log('接收版本能力',build.version,rows.length)
+   }
+   if(build.version==='4.0.0-preview.1')v40=receiver
+   else if(historical){
+     // Only the scratch directory created for this pinned version.
+     assert.equal(dirname(dir),staging)
+     await rm(dir,{recursive:true,force:true})
    }
  }
- for await(const receiver of batches()){
-   await pipeline(checks,()=>browser.newPage({offline:true,viewport:{width:390,height:664},hasTouch:true,isMobile:true}),(page,hash,i)=>check(receiver,hash,i,page))
-   console.log(receiver.build.version,'浏览器离线重开',checks.length,'/',checks.length)
- }
- report.verses=[]
- for await(const {dir,build} of batches()){
-   await checkpoint()
-   const entry=await checkVerseReceiver(browser,file(dir,'dist/index.html'),build.version)
-   report.verses.push(entry)
-   console.log('原典接收',entry.version,entry.via,entry.passages.length,entry.pairs.length)
- }
- report.decks=[]
- for await(const {dir,build} of batches()){
-   await checkpoint()
-   const entry=await checkDeckReceiver(browser,file(dir,'dist/index.html'),build.version)
-   report.decks.push(entry)
-   console.log('对照接收',entry.version,entry.via,entry.opened.length)
- }
- report.levels=[]
- for await(const {dir,build} of batches()){
-   await checkpoint()
-   if(!supports(build.version,'4.0'))continue
-   const rows=await checkLevels(browser,file(dir,'dist/index.html'),build.version)
-   report.levels.push(...rows)
-   console.log('接收版本能力',build.version,rows.length)
- }
+ assert(v40,'缺少旧端点对照版本')
+ assert.deepEqual(report.receivers.map(r=>r.version),specs.map(r=>r[0]))
+ const expected=[...specs.map(r=>r[0]),report.sender.version]
+ for(const rows of [report.verses,report.decks])assert.deepEqual(rows.map(row=>row.version),expected)
+ for(const version of expected.filter(v=>supports(v,'4.0')))assert(report.levels.some(row=>row.version===version),version)
  assert(report.levels.some(row=>row.version===report.sender.version),'本版接收能力未实际核对')
- const v40=receivers.find(r=>r.build.version==='4.0.0-preview.1')
  report.endpoints=await checkEndpoints(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
  assert.equal(report.endpoints.length,32)
  report.trialEndpoints=await checkTrialReceivers(browser,file(resolve('.'),'dist/index.html'),file(v40.dir,'dist/index.html'))
  assert.equal(report.trialEndpoints.length,40)
  assert.deepEqual(errors,[])
- assert.equal(report.examples.length,receivers.length*checks.length)
+ assert.equal(report.examples.length,total*checks.length)
  await writeFile(join(output,sample?'compatibility-sample.json':'compatibility.json'),JSON.stringify(report,null,2)+'\n')
 }finally{
  await browser?.close()

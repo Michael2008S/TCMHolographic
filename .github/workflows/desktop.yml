@@ -1,6 +1,18 @@
 name: Desktop installation checks
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Which installers should be tested?
+        type: choice
+        default: all
+        options: [all, preview-build, preview-check]
+      windows_sha256:
+        description: SHA-256 of the released Windows x64 installer (preview-check)
+        type: string
+      macos_sha256:
+        description: SHA-256 of the released arm64 Mac installer (preview-check)
+        type: string
   push:
     branches: ['ci/preview-*']
 permissions:
@@ -10,13 +22,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-latest, target: win32-x64, arch: x64 }
-          - { os: windows-11-arm, target: win32-arm64, arch: arm64 }
-          - { os: macos-26, target: darwin-arm64, arch: arm64 }
-          - { os: ubuntu-24.04, target: linux-x64, arch: x64 }
-          - { os: ubuntu-24.04-arm, target: linux-arm64, arch: arm64 }
-    runs-on: ${{ matrix.os }}
+        target: >-
+          ${{ fromJSON(startsWith(inputs.mode, 'preview-')
+              && '["win32-x64","darwin-arm64"]'
+              || '["win32-x64","win32-arm64","darwin-arm64","linux-x64","linux-arm64"]') }}
+    runs-on: >-
+      ${{ fromJSON('{"win32-x64":"windows-latest","win32-arm64":"windows-11-arm","darwin-arm64":"macos-26","linux-x64":"ubuntu-24.04","linux-arm64":"ubuntu-24.04-arm"}')[matrix.target] }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          architecture: ${{ matrix.arch }}
+          architecture: ${{ endsWith(matrix.target, '-arm64') && 'arm64' || 'x64' }}
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -34,8 +45,18 @@ jobs:
             speech/package-lock.json
       - run: node -e "require('node:assert/strict').equal(process.platform+'-'+process.arch,'${{ matrix.target }}')"
       - run: npm ci
-      - run: npm run desktop:setup
-      - run: npm run desktop
+      - if: inputs.mode != 'preview-check'
+        run: npm run desktop:setup
+      - if: inputs.mode != 'preview-check'
+        run: npm run desktop
+      - if: inputs.mode == 'preview-check'
+        run: npm run build
+      - name: Verify the public download against the release receipt
+        if: inputs.mode == 'preview-check'
+        env:
+          WINDOWS_SHA256: ${{ inputs.windows_sha256 }}
+          MACOS_SHA256: ${{ inputs.macos_sha256 }}
+        run: node desktop/release-check.mjs
       - if: runner.os == 'Windows'
         shell: pwsh
         run: ./desktop/test-windows.ps1
@@ -44,10 +65,12 @@ jobs:
         run: bash desktop/test-linux.sh
       - if: runner.os == 'macOS'
         shell: bash
-        run: bash desktop/test-mac.sh ${{ matrix.arch }}
+        run: bash desktop/test-mac.sh arm64
       - name: Collect only the tested installer and its build record
+        if: inputs.mode != 'preview-check'
         run: node desktop/collect.mjs
       - uses: actions/upload-artifact@v4
+        if: "!startsWith(inputs.mode, 'preview-')"
         with:
           name: GuanLuo-${{ matrix.target }}-${{ github.sha }}
           path: release/verified/

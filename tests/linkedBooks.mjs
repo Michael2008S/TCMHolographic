@@ -542,6 +542,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('chronicle',0);await has('studyHeading',/待查/);await act('question',2);await has('studyText',/借鉴/)
  await act('tab',2);await act('angle',2);await has('studyText',/互藏/);await act('reveal',1);await fits()
  await act('tab',3);await act('edge',3);await act('answer',3);await has('studyFeedback',/普遍性/)
+ // V5.96 五幅协同方意图的逐线答辩
+ await open(66);await act('tab',3);await act('object',1);await act('proof',2);await act('missing',1);await act('limit',2);await act('answer',1)
+ const oldDefense=[await text('studyGraphic'),await text('studyFeedback')]
+ await ui.getByRole('button',{name:/换段答辩 · 只比较图的分工/}).click()
+ await has('studyVersion',/V5\.96 /);await act('noteNo',2);await act('answer',2);await has('studyFeedback',/信息不足/)
+ await act('back',0);assert.deepEqual([await text('studyGraphic'),await text('studyFeedback')],oldDefense)
+ await open(96);await act('restart',0);const firstGraph=ui.locator('#studyGraphic svg').first()
+ const inner=await firstGraph.innerHTML()
+ await act('branchNo',9);assert.notEqual(await firstGraph.innerHTML(),inner);await fits();await act('showText',1);await act('explain',1);await act('sourceNo',3)
+ await act('chart',2);await has('studyGraphic',/向下读/);assert(!/协调支|向外/.test(await text('studyGraphic')))
+ await act('chart',3);await act('named',1);await has('studyGraphic',/方名另释/);await act('named',0);assert(!(await text('studyGraphic')).includes('方名另释'))
+ await act('tab',1);await act('focusLine',2);await act('rightDiagram',7);await act('answer',1);await has('studyFeedback',/答对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

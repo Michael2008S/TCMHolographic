@@ -139,6 +139,17 @@ try{
  await atlas.locator('[data-study="chooseChart"][data-value="7"]').tap()
  await atlas.locator('[data-study="spot"][data-value="3"]').tap()
  await atlas.locator('#studyHeading').getByText(/生姜、半夏/).waitFor()
+ assert.equal(await atlas.locator('#studyChoose option').count(),84)
+ for(const n of [72,78,84,90,96]){
+  await atlas.locator('#studyChoose').selectOption(String(n))
+  assert((await atlas.locator('#studyVersion').innerText()).startsWith('V5.'+n+' ·'))
+  await atlas.locator('#studyQuiz button').first().tap()
+  assert.match(await atlas.locator('#studyFeedback').innerText(),/答对|再想一步/)
+ }
+ await atlas.locator('[data-study="branchNo"][data-value="9"]').tap()
+ await atlas.locator('[data-study="chart"][data-value="2"]').tap()
+ assert.match(await atlas.locator('#studyGraphic').innerText(),/向下读/)
+ assert.doesNotMatch(await atlas.locator('#studyGraphic').innerText(),/向外|协调支/)
  assert.deepEqual(requests.filter(x=>x.startsWith('seminar-')),[seminar])
  await atlas.locator('#leave').click()
  console.log('V3 atlas fallback · linked books',seminar)

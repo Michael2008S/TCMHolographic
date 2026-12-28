@@ -703,3 +703,38 @@ test('V5.95 撤反问留常解，撤沿革留祖方释义，鱼眼只取三格�
 })
 
 test('V5.95 换例与重复引用的边界',()=>transfer(95,"可以复述作者的质疑","可另述作者提出的分期"))
+
+test('V5.96 五图逐线与八图三问，换图后没有上一图的方向和旁读',()=>{
+ const diagrams=new Set()
+ for(const [chart,total] of [3,10,4,4,5].entries()){
+  for(let k=0;k<total;k++){
+   const v=play(96,{chart},['branchNo',k])
+   diagrams.add(v.plot.match(/<svg[^>]*>(.*?)<\/svg>/s)[1])
+   assert(!v.scene);assert.equal(v.bids.length,1)
+   assert(!JSON.stringify(v).includes(ctx.layouts[chart][0]))
+   const w=play(96,{chart},['branchNo',k],['named',1],['showText',1],['explain',1])
+   assert(w.plot.includes('课堂分组')&&w.plot.includes('方名另释'))
+   assert(w.links[0].selection.chart===chart&&w.bids.length>=2)
+   const h=play(96,{chart,branchNo:k,showText:1,named:1},['named',0])
+   assert(!h.plot.includes('方名另释'));assert.equal(h.bids[0],v.bids[0])
+  }
+  for(const spot of ctx.layouts[chart][4].keys()){
+   const s=into(42,{tab:2,chart,spot},96)
+   assert.equal(view(96,s).links[0].selection.spot,spot)
+  }
+ }
+ assert.equal(diagrams.size,26)
+ const down=play(96,{},['showText',1],['explain',1],['sourceNo',3],['branchNo',9],['chart',2])
+ assert.match(down.plot,/向下读/);assert.doesNotMatch(down.plot,/向外|协调支|作者 · 层次/)
+ assert(!down.bids.includes('BRSXPHKU'));assert(down.bids.includes('BRWNZJZM'))
+ assert.match(view(96,{chart:0}).quiz[3],/中轴/)
+ const swap=play(96,{tab:1},['focusLine',2],['leftDiagram',2])
+ assert.match(swap.title,/借什么象/);assert.deepEqual(swap.links.slice(0,2).map(l=>l.selection.chart),[2,1])
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(i!==j){
+  const pair=view(96,{tab:1,leftDiagram:i,rightDiagram:j})
+  assert.equal(pair.quiz[2],i>=5?j>=5?2:0:j>=5?1:3)
+ }
+ assert.deepEqual([0,1,2].map(noteNo=>view(96,{tab:2,noteNo}).quiz[2]),[0,1,2])
+})
+
+test('V5.96 换例与重复引用的边界',()=>transfer(96,"先保留内外层次","另认一组逐层向下"))
