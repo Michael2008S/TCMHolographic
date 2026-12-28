@@ -482,6 +482,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(87);await act('pattern',1);await act('pattern',2);await has('studyHeading',/数变/);await has('studyGraphic',/甲直立、未见/);await fits()
  await act('tab',1);await act('meaning',1);await act('pair',2);await has('studyHeading',/风湿/)
  await act('tab',2);await act('weather',0);await has('studyText',/外部致因待查/);await has('studyHeading',/暑、火/);await act('feature',3);await has('studyHeading',/暑、燥、火/);await fits()
+ // V5.88 痰瘀的来路、去向与回环
+ await open(88);await act('mask',1);await act('mask',3);await act('forward',1);await has('studyText',/没有时间/)
+ await act('tab',1);await act('sight',1);await act('next',1);await act('loop',1);await has('studyHeading',/回环可读/);await fits()
+ await act('loop',0);await has('studyHeading',/单向提问/);await has('studyText',/不能把同一个滑字/)
+ await act('tab',2);await act('part',3);await has('studyHeading',/本段留空/);await act('part',2);await has('studyHeading',/本段有说/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

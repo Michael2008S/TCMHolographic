@@ -519,6 +519,14 @@ export function seminarLinks(shelves,version,s){
      if(version===57)selection={tab:2,feature:0,item:5}
      label=selection.tab===1?'兼夹保留哪些特征':selection.tab===2?'一个共同点 · 反查六淫':'只改一处 · 风象辨义'
    }
+   if(item.version===88){
+     if(version===57&&s.tab===3||version===22&&s.tab!==3||version===39&&(s.tab!==3||s.causeMode!==2)||version===45&&s.tab!==1)continue
+     if(version===57)selection=s.tab===0?{mask:s.clue}:s.tab===1?{tab:1,sight:s.sense?2:s.effect?3:0}:s.comparison?{tab:2}:{}
+     if(version===22)selection=s.trace?{tab:1,sight:s.trace===3?2:s.trace===4?3:0}:{}
+     if(version===39)selection=s.product?{tab:1,next:Number(s.causeStep>0)}:{forward:Number(s.causeStep>0)}
+     if(version===45)selection={tab:1,next:1}
+     label=selection.tab===1?'痰作为下一问 · 另查回边':selection.tab===2?'痰的本与变':'先分观察与形成条件'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

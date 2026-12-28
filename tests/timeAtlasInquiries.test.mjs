@@ -516,3 +516,20 @@ test('V5.87 控制位置与时点两种变化，暑火只亮共同项，撤天�
 })
 
 test('V5.87 换例与重复引用的边界',()=>transfer(87,"不能说位置游移","可借显隐来读数变"))
+
+test('V5.88 兼象并列不排时序，撤回反馈保留产物和观察，本与变不互填',()=>{
+ for(let look=0;look<5;look++){
+  const v=play(88,{look},['mask',1],['mask',3],['forward',1]);assert.match(v.bodyText,/并列.*没有时间/)
+ }
+ for(const sight of [0,1,2,3]){
+  const a=play(88,{tab:1,sight},['next',1],['loop',1])
+  assert.match(a.plot,/stroke-dasharray/);assert(a.bids.includes('BR2HDZ8X'));assert.equal(a.quiz[2],0)
+  const b=play(88,{tab:1,sight,next:1,loop:1},['loop',0])
+  assert.doesNotMatch(b.plot,/stroke-dasharray/);assert.match(b.plot,/痰 · 产物/);assert(!b.scene)
+  assert.deepEqual(a.bids.filter(id=>id!=='BR2HDZ8X'),b.bids)
+ }
+ for(let part=0;part<5;part++)assert.equal(view(88,{tab:2,part}).quiz[2],Number(part<3))
+ assert.match(view(88,into(57,{tab:1,sense:1},88)).title,/可感知/)
+})
+
+test('V5.88 换例与重复引用的边界',()=>transfer(88,"能讲反馈关系","可另述所列三处"))
