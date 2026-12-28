@@ -112,6 +112,17 @@ const duets=[
 function aliases({duet:i,member:j,side},c,controls){
  const [title,a,b,bodyText]=duets[i],code=j?b:a,choice=code&&lookup(c,code)
  const desc=id=>id?nameOf(c,id)+' · '+id:'冲脉 · 血海'
+ if(j===2&&i<2)return {
+   title:title+' · 全称待选',
+   controls:controls+row('保留两个候选，先读经名、表头和部位','duet',duets.slice(0,2).map(t=>t[0]),i,2)+
+    row('核对后，选择全称看位置','member',[desc(a),desc(b)],j,2),
+   plot:compare('足部 · '+c.channels[a.slice(0,2)].name,desc(a)+' · '+(i?'井列':'荥列')+'候选',
+    (i?'头部':'腹部')+' · '+c.channels[b.slice(0,2)].name,desc(b)+' · 不列作足部候选'),
+   caption:'未选全称之前不点亮穴位。',bodyText,contrast:'只查简称时保留歧义。选定全称后，位置也只供核对。',
+   refs:'BRWCRP96 BRFXZZUV BRPWB67N',
+   teachers:[original(a,i?0:1)],
+   ...across([reading('先核经、列与部位',86,{tab:1,duet:i})]),
+   quiz:['同名便能确定是哪一个点吗？',['还需核对','可以'],0,bodyText]}
  const pins=[a,b].map((id,n)=>[78+n*164,91,'member',n,id?nameOf(c,id)+'<strong>'+id+'</strong>':'冲脉别称',j===n,119])
  return {title:title+' · '+desc(code),controls:controls+row('按全称并读','duet',duets.map(t=>t[0]),i,3)+(code?sideControls({side},c):''),
    plot:figure('两端分别回查，穴名与整脉分读',168,line(78,91,242,91,ink)+
@@ -130,7 +141,7 @@ export const orderLesson={
    if(k==='locate'){s.channel=Math.floor(n/5);s.shu=n%5;s.catalog=0;return}
    s[k==='riverIndex'?'channel':k]=n
    if(k==='kind')s.example=0
-   if(k==='duet')s.member=0
+   if(k==='duet'&&!(s.member===2&&n<2))s.member=0
  },
  render(s,c){return [index,waters,names,aliases][s.tab](s,c,tabs(['同穴三序','经水与时辰','穴名三类','同字辨名'],s.tab))}
 }

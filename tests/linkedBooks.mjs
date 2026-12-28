@@ -472,6 +472,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(85);await act('subject',1);await act('focus',2);await has('studyText',/作者尝试/);await act('extend',0);await has('studyText',/暂缺/)
  await act('paint',0);await act('answer',0);await has('studyFeedback',/暂缺/);await act('focus',3);await act('vessel',2);await has('studyText',/没有独立体表线/);await fits()
  await act('tab',1);await act('item',3);await has('studyHeading',/奇恒 · 脉/);await act('tab',2);await act('kind',2);await has('studyText',/精确坐标/)
+ // V5.86 经水、月候和时辰的三把尺
+ await open(86);await act('branch',1);await act('phase',2);await has('studyHeading',/胆经 · 时辰子时 · 月复空/)
+ await act('ruler',1);await has('studyHeading',/月序十一月/);await act('gloss',0);await has('studyText',/推导待核/);await fits()
+ await act('tab',1);for(const k of [1,3,7])await act('mask',k)
+ await has('studyText',/足通谷 BL66/);await act('duet',1);await has('studyHeading',/尚未核全/);await act('related',0);await has('studyHeading',/窍阴 · 全称待选/)
+ await act('member',1);await has('studyHeading',/头窍阴 · GB11/);await act('back',0);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -499,6 +499,15 @@ export function seminarLinks(shelves,version,s){
      if(version===53)selection={focus:2,subject:1}
      label=selection.tab===1?'奇恒六项各按什么分类':selection.tab===2?'两种精室怎样相参':'同一脉 · 哪一层可画'
    }
+   if(item.version===86){
+     if(version===37&&!((s.tab===1&&[0,10].includes(s.channel))||(s.tab===3&&s.duet<2))||version===19&&![0,6,10].includes(s.channel)||version===32&&s.tab!==0||version===36&&s.tab!==1||version===53&&s.tab!==1)continue
+     if(version===37)selection=s.tab===3?{tab:1,duet:s.duet}:{branch:Number(s.channel===10),ruler:[1,2,0][s.readRing]}
+     if(version===19)selection=s.channel===6?{tab:1}:s.tab===2?{branch:Number(s.channel===10),ruler:2}:{tab:2,compareNo:s.channel===10?1:0}
+     if(version===32)selection={branch:Number(s.spoke===0),ruler:s.scale===2?1:0}
+     if(version===36)selection={branch:Number(s.channel===10),gloss:0}
+     if(version===53||version===54)selection={gloss:0,ruler:1}
+     label=selection.tab===1?'同字先核三项':selection.tab===2?'五输与经水怎样分读':'保留经名 · 另换月候'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

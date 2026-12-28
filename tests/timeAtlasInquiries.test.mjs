@@ -473,3 +473,32 @@ test('V5.85 起源推想和图谱开关互不代证，切脉不补画深线',()=
 })
 
 test('V5.85 换例与重复引用的边界',()=>transfer(85,"女子胞与冲任有关","另有作者提出的解释"))
+
+test('V5.86 月候独立，收起转释仍查时辰，简称由教师进入同字课时不落点',()=>{
+ for(const [branch,label] of ['寅时','子时'].entries()){
+  const notes=view(86,{branch}).plot
+  for(const phase of [0,1,2]){
+   const a=play(86,{branch},['phase',phase],['gloss',0])
+   for(const id of ['BRLRZJTK','BR3TD6WA'])assert(a.bids.includes(id))
+   assert(!a.bids.includes('BRBYANVK'));assert(!a.scene)
+   for(const t of [label,branch?'十一月':'正月',branch?'渭水':'河水'])assert(notes.includes(t)&&a.plot.includes(t))
+  }
+ }
+ for(const [duet,word] of ['通谷','窍阴'].entries()){
+   const {item}=resolveReading('查书 '+word)
+   assert.equal(item.target,null)
+   const link=bookSeminars(item.id).find(t=>t.version===37)
+   const v=view(37,link.selection)
+   assert(!v.scene);assert.match(v.title,/全称待选/)
+   assert.equal(play(37,link.selection,['member',1]).scene.mark.id,duet?'GB11':'KI20')
+   for(let mask=0;mask<8;mask++){
+    const x=view(86,{tab:1,mask,duet})
+    assert(!x.scene);assert.equal(x.quiz[2],Number(mask===7))
+    if(mask===7)assert.match(x.bodyText,duet?/足窍阴 GB44/:/足通谷 BL66/)
+   }
+ }
+ const r=play(86,{tab:1,mask:7},['duet',1]);assert.match(r.title,/尚未核全/)
+ assert.match(view(86,into(37,{tab:1,channel:10,readRing:2},86)).title,/胆经 · 时辰子时/)
+})
+
+test('V5.86 换例与重复引用的边界',()=>transfer(86,"先读月候所指","可说明作者怎样过渡"))

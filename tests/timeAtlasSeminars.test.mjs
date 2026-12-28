@@ -529,7 +529,16 @@ test('V5.43　原话固定，历注、天气、物候、平素各自撤回，盲
  for(const [id,v,p] of [['Q21',29,{tab:3,pair:3}],['Q27',31,{rule:1}],['jingx3',35,{tab:2,branch:0,nodeNo:0}],['jingx4',35,{tab:2,branch:0,nodeNo:2}]]){
   assert.deepEqual(bookSeminars(id).find(r=>r.version===v).selection,p)
  }
- for(const id of ['BL66','GB44'])assert.deepEqual(bookSeminars(id),[])
+ for(const [duet,id] of ['BL66','GB44'].entries()){
+  const choices=bookSeminars(id)
+  assert.deepEqual(choices.map(row=>row.version),[37,86])
+  assert.deepEqual(choices[0].selection,{tab:3,duet,member:2})
+  for(const row of choices){
+   const screen=view(row.version,row.selection)
+   assert(!screen.scene,'简称未消歧时不应预选点位')
+   assert.match(screen.plot,duet?/头窍阴.*GB11/:/腹通谷.*KI20/)
+  }
+ }
 })
 
 test('V5.44　保留形貌，撤掉没有相似点的引申。艮为山、为手与取止分题回查',()=>{
