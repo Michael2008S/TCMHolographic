@@ -473,6 +473,15 @@ export function seminarLinks(shelves,version,s){
      else selection={tab:2,assume:0}
      label=selection.tab===1?'给原画编号再移位':selection.tab?'能否从数推出损益之义':'合看师、比、同人、大有'
    }
+   if(item.version===83){
+     if(version===33&&s.tab!==2||version===20&&s.tab!==1||version===27&&s.tab!==1||version===46&&s.tab!==2||version===55&&s.tab!==1)continue
+     if(version===33&&s.trial===3)selection={tab:1,water:0}
+     if(version===33&&s.trial<2)selection={tab:2,chain:s.trial,extra:s.trial?1:Math.min(2,s.sample)}
+     if(version===27||version===55)selection={metal:1}
+     if(version===46)selection={tab:2,chain:1,extra:1}
+     if(version===20)selection={tab:2,chain:2}
+     label=selection.tab===1?'成材条件 · 再问金在哪儿':selection.tab===2?'加入第三项 · 能再走一步吗':'保留火和金 · 只换阶段'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

@@ -423,3 +423,19 @@ test('V5.82 错综可回推，抽移保留身份，翻两端不等于换序，�
 })
 
 test('V5.82 换例与重复引用的边界',()=>transfer(82,"可指认原初画","可区分身份和槽位"))
+
+test('V5.83 成器后撤炼制理由，条件撤销时退出该段，编者设问不补结论',()=>{
+ const a=play(83,into(33,{tab:2,trial:2},83),['metal',1])
+ assert.match(a.plot,/可能反坏/);assert(!a.bids.includes('AR3EZRQD'))
+ const z=play(83,{},['tab',1],['water',1])
+ assert(z.bids.includes('AR9HASA3'));assert.match(z.bodyText,/不在|不能接触/)
+ const b=play(83,{tab:1,water:1},['water',0])
+ assert(!b.bids.includes('AR9HASA3'))
+ for(const water of [0,1])assert.match(view(83,{tab:1,wood:1,water}).title,/未说/)
+ for(let chain=0;chain<3;chain++)for(let extra=0;extra<3;extra++){
+  const t=view(83,{tab:2,chain,extra})
+  assert.equal(t.quiz[2],Number(chain<2&&extra===1));assert(!t.scene)
+ }
+})
+
+test('V5.83 换例与重复引用的边界',()=>transfer(83,"可谈锻炼助成器","要分尚未成器和已成器"))

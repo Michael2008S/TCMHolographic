@@ -460,6 +460,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(82);await act('method',1);await has('studyHeading',/师 · 错 · 同人/);await act('follow',2);await has('studyHeading',/同人 · 错 · 师/)
  await act('tab',1);await act('stage',2);await has('studyGraphic',/手中/);await act('stage',3);await has('studyGraphic',/110001/);await act('way',1);await has('studyGraphic',/100011/);await fits()
  await act('tab',2);await act('assume',1);await has('studyGraphic',/补与泻/);await act('assume',0);await has('studyGraphic',/暂不推论/)
+ // V5.83 生克制化的条件与例外
+ await open(83);await act('metal',1);await has('studyGraphic',/可能反坏/)
+ await act('tab',1);await act('water',1);await has('studyText',/不能接触/);await act('wood',1);await has('studyHeading',/未说/);await fits()
+ await act('tab',2);await act('chain',1);await act('extra',1);await has('studyHeading',/可续问/);await act('extra',2);await has('studyGraphic',/暂止/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
