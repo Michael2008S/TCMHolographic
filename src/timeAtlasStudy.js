@@ -139,7 +139,7 @@ export function setupStudy($,render,studySource){
   fill('studyRelated',(view.related||'')+next+extra)
   const [question,choices,correct,detail]=quiz
   fill('studyQuiz',`<h3>${question}</h3>`+row('试着判断','answer',choices,answer,choices.length>3?2:choices.length))
-  $('studyFeedback').textContent=answer==null?'':(answer===correct?'答对了。':'再想一步。')+detail
+  $('studyFeedback').textContent=answer==null?'':answer===correct?'答对了。'+detail:'再想一步。'+(view.wrong?.[answer]||detail)
   return {lights:[],routes:[],...scene}
  }
  function act(b){

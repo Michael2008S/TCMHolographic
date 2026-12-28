@@ -108,6 +108,23 @@ test('V5.67 两肠三处原文独立撤据，图338不加线，四词分别归�
  }
 })
 
+test('V5.68 化与运分别选，撤心肺转述仍有中央，水液不补心脉运载',()=>{
+ assert(into(46,{subject:1,task:0},68))
+ assert.equal(into(29,{route:4,at:2},67),undefined)
+ assert.deepEqual(into(15,{route:4,at:1},67),{route:1,at:3,claim:1})
+ for(const mask of [0,1,2,3])for(const focus of [0,1])for(const water of [0,1]){
+  const v=view(68,{mask,focus,water})
+  assert.equal(v.quiz[2],mask)
+  assert.match(v.wrong[4],/BRZKGJUG.*并列.*不能接成/)
+  assert.equal(v.scene.lights.length,focus&&mask>=2?3:1)
+  assert.equal(v.bids.includes('BRZ8XZ6P'),!!water)
+ }
+ const result=play(68,{},['focus',1],['mask',1],['water',1],['verb',0],['verb',1],['water',0])
+ assert.match(result.plot,/脾自散精.*后半待查/)
+ assert.deepEqual(result,view(68,{mask:1,focus:1}))
+ for(const caseNo of [0,1])assert.equal(view(68,{tab:1,caseNo,extra:0}).quiz[2],0)
+})
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

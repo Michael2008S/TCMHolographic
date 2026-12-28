@@ -351,10 +351,16 @@ export function seminarLinks(shelves,version,s){
      else if(version===14&&s.tab===1&&s.fluid>=3)selection=s.fluid===3?{claim:1,route:1,at:3}:{}
      else if(version===29&&s.tab===0||version===48&&s.tab===1||version===15){
        const pos=version===15?options.find(o=>o.version===29).selection:s
-       if(pos.at!==2&&!(pos.at===3&&pos.route===1))continue
+       if(!(pos.at===2&&pos.route<=3||pos.at===3&&pos.route===1))continue
        selection={route:pos.route,at:pos.at,claim:Number(pos.at===3)}
      }else continue
      label=selection.tab===2?'传导和呼吸 · 交换主语':'大小肠 · 查主津与主液'
+   }
+   if(item.version===68){
+     if(version===46&&!(s.tab===0&&s.subject===1&&!s.task)||version===29&&s.tab!==0||version===28&&s.tab!==2||version===47&&s.job!==4)continue
+     if(version===67||version===29||version===15)selection={water:1}
+     if(version===47||version===28)selection={tab:1}
+     label=selection.tab?'生化来源 · 水谷与四气':'脾散精 · 核对两条讲法'
    }
    options.push({version:item.version,selection,label})
  }

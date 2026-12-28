@@ -381,6 +381,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await el('studySource').getByRole('button').click()
  await p.locator('#readingDesk .readingCompare').getByText(/对读 BRZ8XZ6P/).click();await closeBook()
  await act('back',0);await has('studyHeading',/小肠 · 线旁无字/)
+ // V5.68 脾散精的两条讲法
+ await open(68);await act('focus',1);await act('mask',1);await has('studyText',/中央说布散/)
+ await act('water',1);await has('studyText',/上归于肺/);await act('answer',4);await has('studyFeedback',/不能接成/);await fits()
+ await act('verb',0);await act('verb',1);await act('water',0);await has('studyGraphic',/后半待查/)
+ await act('tab',1);await act('extra',0);await has('studyText',/后天一面/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
