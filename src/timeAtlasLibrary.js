@@ -292,6 +292,18 @@ export function goDeeper(version,s){
      else if(version===41||version===33)selection={tab:1,taste:2}
      else if(version===44||version===57)selection={tab:2}
    }
+   if(item.version===62){
+     if(version===24&&s.tab>1||version===31&&s.tab!==0||version===32&&s.tab!==0||version===52&&s.tab!==0||version===61&&s.tab!==1)continue
+     if(version===41){
+       if(s.tab===2&&s.candidate>=2)selection={part:[4,2,6][s.candidate-2]}
+       else if(s.tab===1)selection={tab:1}
+       else if(s.tab===3)selection={tab:2}
+       else if(s.tab===0&&s.chartNo===2&&s.organ===1)selection={plant:1,part:3}
+       else if(s.tab===0&&(s.chartNo!==3||s.organ!==3))continue
+     }else if(version===52||version===31)selection={part:s.at}
+     else if(version===61&&s.taste===2&&s.sub===0||version===24&&s.tab===1)selection={tab:1}
+     label=selection.tab===1?'图 82 · 甘草合参':selection.tab===2?'另读花与子的反例':'对读草木部位与六爻'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

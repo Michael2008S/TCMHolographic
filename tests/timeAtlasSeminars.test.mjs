@@ -871,3 +871,23 @@ test('V5.61　同味换依据，25 个引文格与常配、脏中功能和图位
  assert.equal(JSON.stringify([ctx.inside,ctx.axes,ctx.bookLessons.get('D3')]),before)
  assert.deepEqual(prior,prior.map((_,i)=>view(41,{chartNo:~~(i/5),organ:i%5}).title))
 })
+
+test('V5.62　图 81、六爻和名称分别留空，图 82 不增正文的质',()=>{
+ for(const [plant,names] of [{2:'苏梗',3:'苏梗',4:'苏叶',6:'苏子'},{3:'桂枝',7:'肉桂'}].entries()){
+  for(let part=0;part<10;part++){
+   const x=check(62,{plant,part}),name=names[part]
+   assert(x.title.endsWith(' · '+(name||'未列')))
+   assert.equal(x.links.some(t=>t.version===41),!!name&&!plant)
+   if(!name)assert.doesNotMatch(x.plot,/苏梗|苏叶|苏子|桂枝|肉桂/)
+   assert.equal(x.links.find(t=>t.version===31)?.selection.at,part<7?Math.min(part,5):undefined)
+  }
+ }
+ for(let aspect=0;aspect<4;aspect++){
+  const x=check(62,{tab:1,aspect})
+  assert.equal(x.plot.includes('图心未列'),aspect===3)
+ }
+ for(const exception of [0,1])for(const detail of [0,1]){
+  const x=check(62,{tab:2,exception,detail})
+  assert.equal(x.bids.includes('B357.2'),!!detail)
+ }
+})

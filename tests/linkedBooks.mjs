@@ -329,6 +329,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('sub',3);await act('related',1);await has('studyHeading',/106.*麦冬/);await act('back',0)
  await has('studyHeading',/土中之金 · 麦冬/);await act('taste',1);await act('sub',1);await has('studyHeading',/旋覆［花］/);await fits()
  await act('tab',2);await act('kind',1);await has('studyText',/由已知之效/)
+ await open(62);await act('part',4);await has('studyHeading',/苏叶/);await act('part',3);await has('studyHeading',/苏梗/)
+ await act('plant',1);await has('studyHeading',/桂枝/);await act('part',4);await has('studyHeading',/未列/);await fits()
+ await act('part',7);await has('studyHeading',/肉桂/);await act('tab',1);await act('aspect',3);await has('studyGraphic',/图心未列/)
+ await act('aspectCenter',0);await has('studyHeading',/色/);await fits()
+ await act('tab',2);await act('detail',1);await has('studyText',/旋覆/);await act('exception',1);await has('studyText',/蔓荆子/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
