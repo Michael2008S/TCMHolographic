@@ -533,3 +533,19 @@ test('V5.88 兼象并列不排时序，撤回反馈保留产物和观察，本�
 })
 
 test('V5.88 换例与重复引用的边界',()=>transfer(88,"能讲反馈关系","可另述所列三处"))
+
+test('V5.89 先问时间不补地点，缺答留空，亲闻改成转述，切诊不能补齐四栏',()=>{
+ const a=play(89,{},['latest',0])
+ assert.match(a.title,/部位待问/);assert.doesNotMatch(a.plot,/前额|阳明/);assert(!a.bids.includes('BRK7MU66'))
+ const b=play(89,{},['latest',3]);assert.match(b.plot,/问过未答/);assert.match(b.bodyText,/否认/)
+ const c=play(89,{},['latest',1],['review',1]);assert.match(c.plot,/前额一带与阳明并举/);assert(!c.scene)
+ assert.deepEqual(play(89,{},['latest',1],['review',1],['asked',0]),view(89))
+ for(const via of [0,1])for(const sort of [0,1,2]){
+  const x=view(89,{tab:1,via,sort});assert.match(x.plot,/旁边传来两声咳嗽/);assert.equal(x.quiz[2],via)
+ }
+ const y=play(89,{tab:2},['oneOnly',8])
+ assert.equal(y.plot.match(/没有材料/g).length,3);assert(!y.bids.includes('BR2868AX'))
+ assert.match(view(89,into(38,{tab:1,sourceMode:1},89)).title,/询问得知/)
+})
+
+test('V5.89 换例与重复引用的边界',()=>transfer(89,"还缺具体部位","可复述区域例子"))

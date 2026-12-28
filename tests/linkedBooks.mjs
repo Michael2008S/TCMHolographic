@@ -487,6 +487,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('sight',1);await act('next',1);await act('loop',1);await has('studyHeading',/回环可读/);await fits()
  await act('loop',0);await has('studyHeading',/单向提问/);await has('studyText',/不能把同一个滑字/)
  await act('tab',2);await act('part',3);await has('studyHeading',/本段留空/);await act('part',2);await has('studyHeading',/本段有说/);await fits()
+ // V5.89 问诊怎样改变下一问
+ await open(89);await act('latest',0);await has('studyHeading',/部位待问/);assert.doesNotMatch(await text('studyGraphic'),/前额/);await act('latest',3);await has('studyText',/否认/)
+ await act('latest',1);await act('review',1);await has('studyGraphic',/前额一带与阳明并举/);await fits()
+ await act('tab',1);await act('via',1);await act('sort',1);await has('studyHeading',/询问得知/);await has('studyGraphic',/旁边传来两声咳嗽/)
+ await act('tab',2);await act('oneOnly',8);await has('studyHeading',/缺望、闻、问/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

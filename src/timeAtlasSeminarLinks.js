@@ -527,6 +527,14 @@ export function seminarLinks(shelves,version,s){
      if(version===45)selection={tab:1,next:1}
      label=selection.tab===1?'痰作为下一问 · 另查回边':selection.tab===2?'痰的本与变':'先分观察与形成条件'
    }
+   if(item.version===89){
+     if(version===38)selection=s.tab===1&&s.subjectMatter===0?{tab:1,via:Number(s.sourceMode===1)}:s.tab>=2?{tab:2,mask:8}:{}
+     if(version===23)selection=s.tab===0?{tab:2,mask:1<<s.method}:{}
+     if(version===43)selection=s.tab===2?{tab:1,via:1}:{}
+     if(version===58)selection={tab:2,mask:8}
+     if(version===59)selection={}
+     label=selection.tab===1?'同一声响 · 谁听见':selection.tab===2?'这一诊能补哪一栏':'只有一句话 · 下一问'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
