@@ -450,6 +450,15 @@ export function seminarLinks(shelves,version,s){
      if(version===56)selection={person:s.person,phase:0,show:s.prior}
      label=selection.tab===2?'换三例 · 还可以保留什么':selection.tab?'只凭历表少了什么':'压成一句 · 从三义读记录'
    }
+   if(item.version===80){
+     if(version===52&&s.tab!==0||version===32&&s.tab!==0||version===20&&s.tab!==0||version===30&&s.tab!==4||version===55&&s.tab>2||version===59&&(s.tab!==0||s.termNo<3||s.use!==0))continue
+     if(version===52)selection={tab:2,at:s.at}
+     if(version===59)selection={tab:2,at:[2,0,1][s.termNo-3]+(s.limb===0?3:0)}
+     if(version===20||version===55&&s.tab===2)selection={tab:1,organ:s.organ,layer:1}
+     if(version===30)selection={tab:1,organ:3,layer:1}
+     if(version===55&&s.tab<2)selection={phase:2,bits:s.tab===1?1:[1,3,2,0][s.season]}
+     label=selection.tab===2?'锁定这一爻 · 换三种列名':selection.tab===1?'同一脏还可怎样取象':'数两画 · 加上位置再读'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

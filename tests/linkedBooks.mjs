@@ -448,6 +448,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(79);await act('phase',1);await act('leaf',0);await has('studyGraphic',/物候未知/);await has('studyGraphic',/立秋/)
  await act('leaf',2);await act('phase',0);await act('show',1);await has('studyGraphic',/已经落叶/);await act('when',1);await has('studyGraphic',/物候未知/);await fits()
  await act('tab',2);await act('caseNo',1);await has('studyText',/方向相反/)
+ // V5.80 四象、一脏多卦与同位异序
+ await open(80);await has('studyHeading',/少阳或少阴/);await act('phase',2);await act('exchange',2);await has('studyGraphic',/阴渐长/)
+ await act('tab',1);await act('layer',1);await act('lens',1);await has('studyHeading',/肺 · 兑/);await fits()
+ await act('tab',2);await act('at',0);await has('studyGraphic',/命门/);await has('studyGraphic',/膀胱/);await act('at',5);await act('col',2);await has('studyHeading',/手太阴肺经/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

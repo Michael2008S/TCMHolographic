@@ -346,6 +346,28 @@ test('V5.79 缩写可还原，撤物候不动历注，换节气不沿用旧观�
 
 test('V5.79 换例与重复引用的边界',()=>transfer(79,"可读先后","可补这一棵的观察"))
 
+test('V5.80 同数两读，转述与取义并列，同一爻不能混填三栏',()=>{
+ const q=view(80)
+ assert.match(q.title,/少阳或少阴/);assert.doesNotMatch(q.plot,/起于|阳渐长/)
+ const a=play(80,{},['phase',2]),b=play(80,{},['phase',2],['exchange',2])
+ for(const v of [a,b])assert.match(v.plot,/阴画 1.*阳画 1/)
+ assert(a.bids.includes('ARTPTZZ3'));assert(!b.bids.includes('ARTPTZZ3'));assert(b.bids.includes('ARK56EDQ'))
+ assert.match(a.plot,/阳渐长/);assert.match(b.plot,/阴渐长/)
+ const x=play(80,{bits:2,phase:2},['tab',1],['layer',1],['lens',1])
+ assert.match(x.title,/肺 · 兑/);assert.match(x.plot,/阳中之太阴.*阳中之少阴/);assert.match(x.plot,/题与文待校/)
+ assert.match(view(80,{tab:1,organ:2}).bodyText,/交接/)
+ const z=view(80,into(52,{at:0},80))
+ assert.match(z.plot,/命门.*膀胱.*足少阴肾经/)
+ for(let at=0;at<6;at++)for(let col=0;col<3;col++){
+  const y=view(80,{tab:2,at,col});assert(!y.scene)
+  assert.equal(y.quiz[2],col);assert.equal(y.links[0].selection.at,at)
+  assert(y.quiz[1][2].endsWith('经'))
+ }
+ assert.match(view(80,{tab:2,at:5,col:2}).title,/手太阴肺经/)
+})
+
+test('V5.80 换例与重复引用的边界',()=>transfer(80,"六藏首项可定","同位经名另有依据"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

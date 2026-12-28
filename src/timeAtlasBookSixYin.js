@@ -11,6 +11,7 @@ function selected(c,i){
  const chan=id=>c.channels[id].index,full=id=>c.network.main[chan(id)]
  return {r,limb,channel:chan(id),name:full(id),same:full(same),other:full(other),peer:chan(other),kin:yi.kin[r],mate:yi.kin[yi.rankMate(r)]}
 }
+export {selected as yinBandAt}
 function bands(c,i,active){
  const pins=[]
  let art=''
