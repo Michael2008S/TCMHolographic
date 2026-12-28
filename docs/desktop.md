@@ -19,9 +19,9 @@
 ## 第一次打开
 
 <!-- published-preview -->
-**已发布的待审预览 v5.24.0-preview.1**　构建 `57f1ba30b7`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.24.0-preview.1)
+**已发布的待审预览 v5.42.0-preview.1**　构建 `38f5299d99`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.42.0-preview.1)
 
-[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.24.0-preview.1/GuanLuo-5.24.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.24.0-preview.1/GuanLuo-5.24.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.24.0-preview.1/GuanLuo-5.24.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.24.0-preview.1/GuanLuo-5.24.0-preview.1-source.zip)
+[Windows x64 EXE](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.42.0-preview.1/GuanLuo-5.42.0-preview.1-win-x64-setup.exe) · [Apple 芯片 Mac PKG](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.42.0-preview.1/GuanLuo-5.42.0-preview.1-mac-arm64.pkg) · [便携版 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.42.0-preview.1/GuanLuo-5.42.0-preview.1-portable.zip) · [源码 ZIP](https://github.com/Michael2008S/TCMHolographic/releases/download/v5.42.0-preview.1/GuanLuo-5.42.0-preview.1-source.zip)
 
 下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。
 <!-- /published-preview -->
