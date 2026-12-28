@@ -1,3 +1,4 @@
+import {transfer} from './timeAtlasSeminarExamples.js'
 import {workshop,original,gold,mint,blue,ink} from './timeAtlasSeminarKit.js'
 import {pick,text,path,figure} from './timeAtlasStudyKit.js'
 
@@ -5,8 +6,9 @@ import {pick,text,path,figure} from './timeAtlasStudyKit.js'
 const words=s=>s.split(' ').filter(Boolean)
 export function inquiry(version,initial,cards,teachers,pages,change){
  const references=words(teachers).map(row=>row.split('.'))
- const lesson=workshop(version,initial,cards,pages,(s,k,n,c)=>{
+ const lesson=workshop(version,{...initial,proofStep:0},cards,[...pages,transfer(version)],(s,k,n,c)=>{
    if(k==='restart'){Object.assign(s,lesson.initial);return}
+   if(k==='proofStep'){s.proofStep=n;return}
    if(change)change(s,k,n,c)
    else s[k]=n
  })

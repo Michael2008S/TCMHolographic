@@ -48,7 +48,7 @@ function mouth({clue,origin,ask},c){
   caption:'两项表内配属始终保留。换线索只重选本题候选。',
   bodyText:why+' '+reason,contrast:'读的是作者如何分说口津。不能凭个人所见推断脏腑情况。',
   bids:'BREEHMX7 BR5GVLML BR2P3X6W BRJU8KA7'+(origin?' BRVVK6Y7':''),rows:[3,5,6],more:'D14',
-  links:[reading('涎 · 原表',20,{tab:2,axis:13,organ:2}),reading('唾 · 原表',20,{tab:2,axis:13,organ:4})],
+  links:[reading('涎 · 五行表',20,{tab:2,axis:13,organ:2}),reading('唾 · 五行表',20,{tab:2,axis:13,organ:4})],
   wrong:ask?{2:'表中配属与观念的起源是两问。'+reason}:undefined,
   quiz:ask?['目前怎样标注起源？',['有待核查','原段留疑','已证实'],origin,reason]:[args[clue]+'，留下哪一项？',['两者并留','涎','唾'],[0,1,2,0][clue],why]}
 }

@@ -180,6 +180,50 @@ test('V5.71 脉词与四项分别撤据，一篇可有两方，厥阴经校读�
  assert.match(view(71,{tab:2,part:4}).refs,/BR62VLD8/)
 })
 
+test('V5.72 七组有五分工，撤活动不删声音，保留待议项，常解不可逐项硬配',()=>{
+ for(let strip=0;strip<7;strip++){
+   const v=view(72,{strip})
+   assert.equal(v.quiz[2],[0,1,1,1,1,1,2][strip]);assert.equal(v.bids[0],['BR7KJMTC','BR2LJZRX','BR6GNEEJ','BRQWDXRT','BRM56BEL','BR5PFWVV','BRQ4Y8YB'][strip])
+ }
+ const v=play(72,{},['strip',2],['pending',2],['tab',1],['scope',1])
+ assert.equal(v.quiz[2],2);assert(!v.bids.includes('BRQ4Y8YB'));assert(v.bids.includes('BR6GNEEJ'))
+ assert.equal(v.links[0].selection.strip,2)
+ const z=view(72,{tab:1,scope:2})
+ assert(!z.scene);assert.match(z.bodyText,/不能唯一/);assert.equal(z.quiz[2],0)
+ assert.match(view(72,{tab:2,align:1}).wrong[0],/共通背景/)
+ assert.equal(into(48,{tab:2},72).strip,5)
+ for(let strip=0;strip<7;strip++){
+   const question=view(72,{strip})
+   assert.doesNotMatch(question.plot+question.title,/肺气虚|诊断/)
+   assert.equal(question.quiz[1].length,3)
+ }
+ const perspire=view(72,{strip:3})
+ assert.equal(perspire.links[0].version,69);assert.equal(perspire.links[0].selection.tab,1)
+ assert.equal(view(72,{strip:2}).links[0].version,48)
+})
+
+function transfer(v,first,both){
+ const tabs=[...view(v).controls.matchAll(/data-study="tab" data-value="(\d+)"/g)]
+ const tab=+tabs.at(-1)[1]
+ const labels=[]
+ for(const proofStep of [0,1,2]){
+   const q=play(v,{tab},['proofStep',proofStep])
+   assert.equal(q.bids.length,proofStep===1?2:1)
+   assert.equal(q.links[0].version,v)
+   assert.notEqual(view(v,q.links[0].selection).title,q.title)
+   labels.push(q.quiz[1][q.quiz[2]])
+ }
+ assert.deepEqual(labels,[first,both,first])
+}
+test('未提供、另段和同段抄件分别设预期，不能以卡片数量判定',()=>{
+ transfer(67,'只见小肠主液','并见大肠主津')
+ transfer(68,'仅见这条水路','另有两种说明')
+ transfer(69,'可认别名','可再读开合')
+ transfer(70,'只见涎段','两段共有口津')
+ transfer(71,'可解释脉词','可列四项示例')
+ transfer(72,'只见分组举例','两段同词异问')
+})
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

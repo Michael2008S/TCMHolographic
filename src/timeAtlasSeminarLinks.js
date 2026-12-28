@@ -385,6 +385,16 @@ export function seminarLinks(shelves,version,s){
      else selection={meaning:version===46?1:2}
      label=selection.tab===2?'同篇对读 · 顾胃的说法':selection.tab?'保留脉词 · 核四项':'回到胃气七义的外展'
    }
+   if(item.version===72){
+     if(version===13&&s.organ!==3||version===48&&s.tab===3||version===47&&s.job!==3||version===29&&s.tab!==1||version===54&&s.tab!==1||version===58&&s.tab!==3||version===70&&(s.tab!==0||s.fluid!==1))continue
+     if(version===48)selection={strip:s.tab===2?5:s.tab===1?4:s.breath===2?2:1}
+     else if(version===47)selection={strip:5}
+     else if(version===54||version===58)selection={tab:2,frame:Number(version===54)}
+     else if(version===68||version===67)selection={strip:4}
+     else if(version===69||version===70)selection={strip:3}
+     else if(version===29)selection={strip:[1,4,3][s.object]}
+     label=selection.tab===2?'四条常解 · 回看七组材料':'读肺的七组材料 · 分拣纸条'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

@@ -404,6 +404,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('mask',11);await act('answer',1);await has('studyFeedback',/脉词还在.*舌苔/);await act('arm',1);await fits()
  await act('tab',2);await act('part',1);await has('studyGraphic',/白虎汤/);await has('studyGraphic',/桂枝汤/);await fits()
  await act('other',1);await act('part',5);await has('studyHeading',/厥阴/);await fits()
+ // V5.72 肺的七组线索与职分
+ await open(72);await act('strip',2);await act('pending',2);await act('answer',1);await act('related',0)
+ await has('studyHeading',/形成|宗气/);await act('back',0);await has('studyFeedback',/答对/);await fits()
+ await act('tab',1);await act('scope',1);await has('studyGraphic',/声轻，不大愿说话/);await has('studyText',/五组/);await fits()
+ await act('scope',2);await has('studyText',/不能唯一/);await act('tab',2);await act('align',1);await act('answer',0);await has('studyFeedback',/共通背景/);await fits()
+ await open(67);await act('restart',0);await act('mask',5);await act('answer',1)
+ const fromWater=await text('studyGraphic'),beforeWater=await text('studyFeedback')
+ await ui.getByRole('button',{name:/读肺的七组材料/}).click();await act('tab',1);await act('scope',1);await act('back',0)
+ assert.equal(await text('studyGraphic'),fromWater);assert.equal(await text('studyFeedback'),beforeWater)
+ assert.equal(await button('mask',7).getAttribute('aria-pressed'),'false')
+ await open(72);await act('restart',0);await act('tab',3);await act('proofStep',1);await act('answer',1)
+ await has('studyFeedback',/答对/);await act('proofStep',2);await act('answer',0);await has('studyFeedback',/没有新增/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
