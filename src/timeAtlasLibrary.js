@@ -22,6 +22,7 @@ export const shelves=[
  {version:43,name:'证候的前景与背景',words:{'显候与隐候':{},'总候与分候':{tab:1},'内候与外候':{tab:1},'撤去物候':{leaf:0},'证候盲比':{tab:2}},from:[39,23,38,40],teachers:{R15:{tab:1},R16:{tab:1},R28:{},Q11:{tab:2}}},
  {version:44,name:'从识象到法象',words:{'人为拟象':{tab:1},'形象与征象':{},'艮取山和止':{material:1,question:2},'道简理详':{tab:2},'拟象与法象':{tab:1}},from:[26,31,37,41],teachers:{methods:{},R08:{material:1,question:2},R09:{question:2},R32:{tab:2},R33:{material:2},R38:{tab:2,argument:1}}},
  {version:45,name:'一气、本态与聚态',words:{'本态与聚态':{},'功能态':{tab:0,aspect:2},'气滞与血瘀':{tab:1},'陷的两路':{tab:2,word:2},'肝郁例':{tab:3}},from:[28,14,39,22,40],teachers:{qi:{},qix4:{tab:2},qix5:{tab:0,aspect:1},blood:{tab:1},fluids:{tab:1,object:1},Q09:{tab:1}}},
+ {version:46,name:'肝升、脾升与中焦',words:{'肝升与脾升':{},'升清与升举':{subject:1},'脾虚生湿与湿困脾土':{tab:2},'中焦为轴':{tab:1}},from:[13,29,33,44,45],teachers:{R11:{},circle:{tab:1,mode:1},Q13:{tab:1},Q22:{tab:2},R35:{tab:2},F01:{},F06:{subject:1},R27:{tab:1}}},
 ]
 export const shelfNames=['联读','变化','辨析','候与用']
 export function topicBook(word){
@@ -176,6 +177,13 @@ export function goDeeper(version,s){
      if(version===28){label='从气化换问本态与聚态';selection=s.tab===0&&s.term===3?{tab:2}:{aspect:Number(s.tab===1)}}
      else if(version===40)selection={tab:3}
      else selection={tab:1,object:Number(version===14?s.fluid>=3:!!s.product||!!s.trace)}
+   }
+   if(item.version===46){
+     if(version===13&&![0,2].includes(s.organ)||version===29&&s.tab<2||version===33&&s.tab!==2||version===44&&s.material!==0)continue
+     if(version===29)selection={tab:1,mode:s.tab===4?s.mode:2}
+     if(version===13)selection={subject:Number(s.organ===2)}
+     if(version===33)selection={tab:2,first:Number(s.trial===1&&s.sample===1)}
+     label=version===33?'同图交换脾、湿的先述项':'锁定升 · 核对肝与脾'
    }
    options.push({version:item.version,selection,label})
  }

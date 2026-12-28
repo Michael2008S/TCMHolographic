@@ -558,3 +558,21 @@ test('V5.45　所指撤掉后保留描述，两种陷的方向不同，原页校
  assert.match(list[1].contrast,/识别稿.*递.*原页.*逆/)
  for(const pass of [0,1,2])assert.equal(check(45,{tab:3,pass}).plot.includes('又及血瘀'),pass===2)
 })
+
+test('V5.46　升卡互换不改箭头，升清和升举对象不同，湿土双向逐行保持',()=>{
+ for(const subject of [0,1])for(const task of [0,1]){
+   const x=check(46,{subject,task}),y=check(46,{subject,task,swap:1,locate:1})
+   assert.deepEqual(x.plot.match(/<path[^>]+>/g),y.plot.match(/<path[^>]+>/g))
+   assert.equal(y.scene.lights[0][2],subject?'脾':'肝')
+   assert.match(y.bodyText,/所指错/)
+   if(subject)assert.match(x.bodyText,task?/承载/:/津液/)
+ }
+ for(const mode of [0,1,2])assert.equal(check(46,{tab:1,mode}).links[0].selection.mode,mode)
+ for(const first of [0,1]){
+   const x=check(46,{tab:2,first})
+   assert.equal(x.teachers[1].index,first)
+   assert.match(x.plot,/脾虚生湿/);assert.match(x.plot,/湿困脾土/)
+   assert.equal(check(46,{tab:2,first,keep:0}).plot.split('studyWitness').length,2)
+ }
+ assert.equal(studyTopic('脾升胃降').mode,3)
+})

@@ -112,7 +112,7 @@ function pair({pair:i,way:j},c,controls){
   ...across([i===2&&reading('查胃气七义',29,{tab:2}),reading('另看六腑三焦',17,{lens:1}),reading('查图 50 中的分支',29,{route:[5,1,1,1,2,3][i],at:[0,2,1,3,6,5][i]})]),
   quiz:['六腑都在胃到大肠的一条线上吗？',['都在','需分职掌'],1,'传化的不同职掌不能排成一条解剖通道。']}
 }
-function dynamics({mode:i},c,controls){
+export function dynamics({mode:i},c,controls){
  const item=c.bookLessons.get('R27'),up=['肾','脾','肝'],down=['心','胃','肺']
  const y=157
  const svg=up.map((word,j)=>{
