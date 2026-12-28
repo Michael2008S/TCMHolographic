@@ -101,13 +101,17 @@ const excerpts=[
  ['轴、上方、下降一侧','中间一组未逐味拆出，勿把下行一支当作全部方义。'],
  ['中间、柴胡、黄芩、生姜与半夏','两个降字一路说胆，一路说胃，切换两支辨对象。']
 ]
+export function excerptPlate(chart,spot,c){
+ const [,title,,,nodes,d]=c.layouts[chart]
+ return figure(title+'节选',244,path(d,mint,1.8),nodes.map(([x,y,k,v],i)=>[x,y,'spot',i,k+'<strong>'+v+'</strong>',i===spot,113,gold]))
+}
 function gallery({chart,spot},c){
- const [name,title,page,base,nodes,d]=c.layouts[chart]
+ const [name,,page,base,nodes]=c.layouts[chart]
  const [,,label,role,meaning]=nodes[spot]
  const [keep,limit]=excerpts[chart],fig=72+chart
  return {title:'Ⅱ 图 '+fig+' · '+name+' · 节选',
   plot:row('八幅节选 · 沿用原课位置','chart',c.layouts.map((t,i)=>(72+i)+' '+t[0]),chart,2)+
-   figure(title+'节选',244,path(d,mint,1.8),nodes.map(([x,y,k,v],i)=>[x,y,'spot',i,k+'<strong>'+v+'</strong>',i===spot,113,gold]))+
+   excerptPlate(chart,spot,c)+
    compare('节选 · '+nodes.length+' 处',keep,'回原文核对',limit),
   caption:base,bodyText:'<b>'+label+' · '+role+'</b>　'+meaning,
   contrast:'图形来自原研习课，只保留方意节选。没有画出的关系须查原段。',refs:'Ⅱ '+page+' · 图 '+fig+'，参 395–408',
@@ -115,7 +119,7 @@ function gallery({chart,spot},c){
   ...across([reading('回原课 · 同图同处',24,{tab:3,chart,spot}),
     chart===0&&reading('同一关系 · 跨册查图 49',42,{pair:1,part:spot}),
     chart===7&&reading('同图 · 另一处降',42,{tab:2,chart,spot:spot===2?3:2}),
-    chart>=5&&reading('三种轴轮对读',42,{tab:3,lens:3,example:chart-5})])}
+    chart>=5&&reading('三种轴轮对读',42,{tab:3,lens:3,example:chart-5,chart,spot})])}
 }
 const views=['角色','药对','方向','轴轮','象会','运方']
 const books=['sjzt','xys','jgt']
@@ -124,7 +128,7 @@ const mappings=[
  ['图 79 · 胆','黄芩','与柴胡的升对照，读左边。',7,2],
  ['图 79 · 胃','生姜、半夏','同为降，换到另一支看所指。',7,3]
 ]
-const analogies=[
+export const analogies=[
  ['苇茎汤 · 苇茎','形与节','中空、有节','借形态想到通行。',408],
  ['苇茎汤 · 薏苡仁','色与味','色白、味淡','引文把分散的物象合在秋金这个说法里。',408],
  ['寿胎丸 · 桑寄生','生长位置','寄生于树','方论借依附关系来比类。',409],
@@ -135,7 +139,7 @@ const meaning=[
  ['改变问题','守与变','作者讨论古今环境和问题的差别。这里只问比较时应保留哪些条件。'],
  ['再查关系','单项与整体','书末追问一味一味分开讨论时，原来配合的关系是否还在。']
 ]
-function readings({lens,example,groupNo},c){
+function readings({lens,example,groupNo,chart:origin,spot:place},c){
  let names,title,bodyText,contrast,refs,plot,link,quiz
  const q=(what,explain)=>[what,['能','不能'],1,explain]
  if(lens<2){
@@ -161,16 +165,16 @@ function readings({lens,example,groupNo},c){
  }else if(lens<=3){
    const wheel=lens===3
    names=wheel?c.layouts.slice(5).map(t=>t[0]):mappings.map(t=>t[0])
-   const [,label,what,chart,spot]=wheel?[null,c.layouts[5+example][1],c.layouts[5+example][3],5+example,0]:mappings[example]
+   const [,label,what,chart,spot]=wheel?[null,c.layouts[5+example][1],c.layouts[5+example][3],5+example,origin===5+example?place:-1]:mappings[example]
    const [name,,page,,nodes]=c.layouts[chart]
    title=names[example]+' · '+label
-   plot=figure(title,176,circle(160,89,41,ink)+path('M87 146Q7 86 86 27l-16 2M86 27l-3 16',mint)+
-     path('M233 27Q313 86 234 146l16-3M234 146l3-16',gold)+text(160,89,wheel?'中轴':'比较',blue,16)+
-     text(80,90,wheel?'左轮':'升',mint)+text(240,90,wheel?'右轮':'降',gold))+
-     compare('抽象读法',wheel?'轴与两轮':'相反方向',name,nodes[spot][2]+' · '+nodes[spot][3])
-   bodyText=what;contrast=wheel?'这是比较用的简图。三幅原图的中轴、两侧与所问问题分别回查。':'先问何物在图的哪一侧、向哪里。两个降字可指不同对象。'
+   plot=(wheel?excerptPlate(chart,spot,c):figure(title,176,circle(160,89,41,ink)+path('M87 146Q7 86 86 27l-16 2M86 27l-3 16',mint)+
+     path('M233 27Q313 86 234 146l16-3M234 146l3-16',gold)+text(160,89,'比较',blue,16)+
+     text(80,90,'升',mint)+text(240,90,'降',gold)))+
+     compare('抽象读法',wheel?'轴与两轮':'相反方向',name,spot<0?'先在本图选位':nodes[spot][2]+' · '+nodes[spot][3])
+   bodyText=what;contrast=wheel?'三幅节选沿用本方的方向和位置。换到另一方须先选所指，再查图。':'先问何物在图的哪一侧、向哪里。两个降字可指不同对象。'
    refs='Ⅱ '+page+'、408 · 图 '+(72+chart)
-   link=reading('查图 '+(72+chart)+' · '+nodes[spot][2],42,{tab:2,chart,spot})
+   link=spot>=0&&reading('查图 '+(72+chart)+' · '+nodes[spot][2],42,{tab:2,chart,spot})
    quiz=q('同一个“降”字能确定所指吗？','胆与胃两支要分别读图。')
  }else if(lens===4){
    names=analogies.map(t=>t[0])
@@ -220,7 +224,8 @@ export const formulaLesson={
  change(s,k,n){
   if(k==='tab'||k==='pair'||k==='fragment')s.part=0
   if(k==='chart')s.spot=0
-  if(k==='lens')s.example=0
+  if(k==='lens')s.example=n===3&&s.chart>=5?s.chart-5:0
+  if(k==='spot'&&s.tab===3&&s.lens===3)s.chart=5+s.example
   if(k==='lens'||k==='example')s.groupNo=0
   s[k]=n
  },

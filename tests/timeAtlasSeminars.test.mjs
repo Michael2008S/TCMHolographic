@@ -966,3 +966,54 @@ test('V5.65　四位与九层可逆查，三页八种组合逐层核段，第二
    assert.equal(from.selection.volume,1)
  }
 })
+
+test('V5.66　三图十位经旧课、轴轮与并读可往返，换方重选，遮图留文，换题撤图',()=>{
+ const m=moduleFor(66)
+ for(const chart of [5,6,7])for(const [spot,node] of ctx.layouts[chart][4].entries()){
+   const v=check(42,{tab:2,chart,spot}),wheel=v.links.at(-1)
+   assert.equal(wheel.selection.lens,3)
+   const w=check(42,wheel.selection)
+   assert.deepEqual(w.links[0].selection,{tab:2,chart,spot})
+   for(const [version,s] of [[24,{tab:3,chart,spot}],[42,{tab:2,chart,spot}],[42,wheel.selection]]){
+     const link=goDeeper(version,s).find(t=>t.version===66)
+     const x=check(66,link.selection)
+     assert(x.title.includes(node[2]))
+     assert.deepEqual(x.links[0].selection,{tab:2,chart,spot})
+   }
+   const state={...m.initial,chart,spot}
+   m.change(state,'chooseChart',chart===7?5:7,ctx)
+   assert.equal(state.pending,1)
+   assert(!check(66,state).links.some(t=>t.version===42))
+   m.change(state,'spot',1,ctx)
+   assert.equal(check(66,state).links[0].selection.spot,1)
+   const hidden=7^(1<<(chart-5)),base={chart,spot,source:1}
+   const x=check(66,{...base,mask:hidden})
+   assert.equal(x.bodyText,view(66,base).bodyText)
+   assert(!x.bids.includes(['B405.7','B406.6','B407.7'][chart-5]))
+   assert(!x.plot.includes('data-study="spot"'))
+   assert.equal(x.links[0].selection.spot,spot)
+ }
+ for(let material=0;material<4;material++)for(const conditions of [0,1]){
+   const x=check(66,{tab:2,material,conditions})
+   assert.doesNotMatch(x.plot,/轴轮|<svg|data-study="spot"/)
+ }
+ for(const motion of [0,1]){
+   const x=check(66,{tab:1,motion})
+   for(const d of ctx.motionRefs[motion].paths)assert(x.plot.includes(d))
+ }
+})
+test('V5.66　两则换题答辩须四项都对，换例重答，不带入旧选择',()=>{
+ for(const trial of [0,1]){
+  let ok=0
+  for(let b=0;b<16;b++){
+   const m=moduleFor(66),s={...m.initial,tab:3,trial}
+   for(const [i,k] of ['object','proof','missing','limit'].entries())m.change(s,k,1+((b>>i)&1),ctx)
+   const v=check(66,s)
+   if(v.bodyText.includes('四项均有依据'))ok++
+   else assert.match(v.bodyText,/重查/)
+   m.change(s,'trial',1-trial,ctx)
+   assert.equal(view(66,s).title,'方意答辩 · 0／4')
+  }
+  assert.equal(ok,1)
+ }
+})

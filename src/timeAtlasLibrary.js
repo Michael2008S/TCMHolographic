@@ -342,6 +342,22 @@ export function goDeeper(version,s){
      else if(version===64)selection={layer:s.level===0?0:s.level===1?1:6,part:s.level===2?1:0}
      label=version===42?'从本图位反查九应':'读第一册图 50 的九应'
    }
+   if(item.version===66){
+     if(version===24||version===42){
+       if(version===24&&s.tab===3||version===42&&s.tab===2){
+         if(s.chart<5)continue
+         selection={chart:s.chart,spot:s.spot}
+       }else if(version===42&&s.tab===3&&s.lens===3){
+         const chart=5+s.example
+         selection=s.chart===chart?{chart,spot:s.spot}:{chart,pending:1}
+       }else if(version===42&&s.tab===3&&s.lens>=4)selection={tab:2,material:s.lens===4?s.example:0,conditions:Number(s.lens===5)}
+       else if(version!==24||s.tab!==4)continue
+     }else if(version===29&&s.tab!==4||version===41&&s.tab!==3||version===46&&s.tab!==1||version===60&&s.tab!==1||version===63&&s.tab!==2||version===64&&s.tab!==1||version===65&&s.tab!==1)continue
+     else if(version===29||version===46)selection={tab:1,motion:1}
+     else if(version===41||version===63)selection={tab:2}
+     else if(version===60)selection={tab:3}
+     label=selection.tab===3?'试答一则陌生材料':selection.tab===2?'换题 · 象会与运方':'并看三方圆转'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
