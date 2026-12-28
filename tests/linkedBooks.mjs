@@ -439,6 +439,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('ways',1);await has('studyGraphic',/梦中情景/);await fits()
  await act('tab',1);await act('kind',2);await has('studyText',/校勘/)
  await act('tab',2);await act('scope',0);await has('studyHeading',/形体与感应/)
+ // V5.78 精、气、阴、阳的不同分法
+ await open(78);await act('equal',1);await has('studyHeading',/等号不成立/);await act('caseNo',1);await has('studyText',/纳气/)
+ await act('axis',1);await has('studyGraphic',/先天/);await fits()
+ await act('tab',1);await act('stage',2);await has('studyText',/生成依据/)
+ await act('tab',2);await act('point',1);await act('show',0);await has('studyGraphic',/父母所禀/);await act('note',1);await has('studyGraphic',/阴画/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

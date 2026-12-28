@@ -432,6 +432,15 @@ export function seminarLinks(shelves,version,s){
      else selection={where:[0,0,3,1,2,1][s.moment??s.stepIndex]}
      label=selection.tab?'记忆旁注 · 分辨两种说法':'听同一声钟 · '+['听见','随声而动','梦中变化','醒后能述'][selection.where]
    }
+   if(item.version===78){
+     if(version===35&&s.tab!==2||version===28&&s.tab!==3||version===13&&(s.organ!==4||s.part!==0)||version===48&&s.tab!==0||version===64&&s.tab!==0||version===47&&(s.tab!==0||s.job!==4))continue
+     if(version===35)selection=s.branch===4?{axis:s.nodeNo===2?3:2,caseNo:s.nodeNo===1?1:0}:s.branch===1?{tab:1}:{axis:1}
+     if(version===28)selection=s.pair===3?{tab:1}:{axis:0}
+     if(version===13||version===48)selection={axis:2,caseNo:version===48||s.role===2?1:0}
+     if(version===64)selection={axis:3,equal:1}
+     if(version===47)selection={tab:1,stage:2}
+     label=selection.tab?'从生髓化血再问来源':selection.axis===3?'从归类能否推出相等':'两张卡 · 换问范围、来源和职分'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

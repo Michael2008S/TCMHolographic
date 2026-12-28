@@ -314,6 +314,23 @@ test('V5.77 撤回醒后叙述不否定梦，两支可以独立收起，古注�
 
 test('V5.77 换例与重复引用的边界',()=>transfer(77,"可以问情景如何变化","两种提问可以并列"))
 
+test('V5.78 两张卡随问题换列，属不能改成等于，撤数序只留禀受',()=>{
+ const a=play(78,into(35,{tab:2,branch:4,nodeNo:2},78),['equal',1])
+ assert.match(a.title,/等号不成立/);assert.match(a.bodyText,/合说/)
+ for(const id of ['BRFVLXFL','BRTMLRJX','BR85SV35','BRHK5EPR'])assert(a.bids.includes(id))
+ for(let axis=0;axis<4;axis++)for(let caseNo=0;caseNo<2;caseNo++){
+  const x=view(78,{axis,caseNo})
+  assert.match(x.plot,/生长发育.*纳气/);assert.equal(!!x.scene,false)
+ }
+ const b=play(78,{},['tab',2],['show',0])
+ assert(b.bids.includes('BRTGKJVV'));assert(!b.bids.includes('BRXTHVA5'));assert.match(b.plot,/父母所禀/)
+ const k=view(78,{tab:2,note:1})
+ assert.match(k.plot,/阴画.*2 画.*阳画.*1 画/);assert.match(k.bodyText,/只能数卦画/)
+ assert(view(78,{tab:1,stage:2}).links.some(t=>t.version===47&&t.selection.job===4))
+})
+
+test('V5.78 换例与重复引用的边界',()=>transfer(78,"可以谈归属","只填肾阴会漏掉合说"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})
