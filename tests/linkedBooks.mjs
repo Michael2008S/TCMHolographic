@@ -264,6 +264,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(49);await act('timing',0);await has('studyGraphic',/肝 · 谋虑/)
  await act('tab',1);await act('period',0);await has('studyGraphic',/阳木/)
  await act('period',1);await has('studyGraphic',/子时/);await act('period',2);await has('studyGraphic',/复 · 六画/);await fits()
+ await open(50);await act('below',0);await has('studyHeading',/三路待辨/)
+ await act('below',4);await has('studyGraphic',/肾阴不足/);await fits()
+ await act('tab',1);await act('order',1);await act('choice',2);await has('studyText',/图 6/);await fits()
+ await act('tab',0);await has('studyHeading',/旧例只对照肾阴/)
+ await act('tab',2);await act('scope',2);await has('studyText',/上下均虚/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

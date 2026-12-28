@@ -189,6 +189,12 @@ export function goDeeper(version,s){
      if(version===37||version===32||version===44)selection={tab:1,period:version===37?1:2}
      label='取决于胆 · 职官与春生'
    }
+   if(item.version===50){
+     if(version===31&&!(s.tab===0&&[42,21].includes(s.pattern)||s.tab===2&&s.example===1)||version===40&&!(s.tab===3&&s.caseNo===3)||version===48&&s.tab!==0)continue
+     if(version===31)selection={tab:1,order:Number(s.tab===0&&s.pattern===21),choice:s.tab===2?s.choice:0}
+     if(version===40)selection={below:4}
+     label=version===40?'保留肾阴示例 · 对照三路':'心肾 · 换卦与换条件'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

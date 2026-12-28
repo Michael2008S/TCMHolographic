@@ -622,3 +622,23 @@ test('V5.49　取决于胆两路可分别遮挡。干支、三画与六画不是
  assert.equal(gua.links[0].selection.pattern,32)
  assert(!gua.scene)
 })
+
+test('V5.50　遮下与换卦都不能推出分支，观络病例只对第二路',()=>{
+ const start=check(50,{})
+ assert.doesNotMatch(start.plot,/aria-pressed="true"|<path/)
+ for(const [i,bid] of ['A163.2','A163.6','A164.5','A163.6'].entries()){
+  const x=check(50,{below:i+1})
+  assert.deepEqual(x.bids,[bid])
+  assert.equal(x.plot.match(/aria-pressed="true"/g).length,1)
+ }
+ assert.match(check(50,{below:4}).plot,/以肾阴不足/)
+ assert.deepEqual(goDeeper(40,{tab:3,caseNo:3}).find(t=>t.version===50).selection,{below:4})
+ for(const order of [0,1])for(const choice of [0,1,2]){
+  const x=check(50,{tab:1,order,choice})
+  assert.equal(x.links[0].selection.pattern,order?21:42)
+  assert.equal(x.teachers[0].index,choice)
+  assert.deepEqual(x.scene,start.scene)
+  assert.deepEqual(check(50,{below:4,order,choice}),check(50,{below:4}))
+ }
+ for(const scope of [0,1,2])assert.deepEqual(check(50,{tab:2,scope}).bids,['A164.9','A165.1'])
+})
