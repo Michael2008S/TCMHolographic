@@ -24,7 +24,7 @@ function coordinates({site,nature}){
   quiz:questions[0],...across([reading('八纲里的两组问题',23,{tab:1,pair:nature?2:1}),reading('另看卦中的爻位',31)])}
 }
 // Named strata are a shared vocabulary, never an automatic mapping.
-function frames({frame,readingMode},c){
+export function frames({frame,readingMode},c,showMode=true){
  const six=[3,4,5,0,1,2].map(i=>c.yi.kin[i][0])
  const cols=[['六经',six],['卫气营血',['卫分','气分','营分','血分']],['三焦',['上焦','中焦','下焦']]]
  const notes=[
@@ -44,7 +44,7 @@ function frames({frame,readingMode},c){
    hi&&readingMode?text(x,76+35*names.length,'待查',rose):'')
  }).join('')
  return {title,plot:figure(title,280,svg,cols.map(([t],j)=>[54+j*106,31,'frame',j,t,j===frame,96]))+
-  row('三栏各读各的，同一行不互译','readingMode',['层名','跳步与方向','并见与缺项'],readingMode),
+  (showMode?row('三栏各读各的，同一行不互译','readingMode',['层名','跳步与方向','并见与缺项'],readingMode):''),
   caption:notes[frame][readingMode],bodyText:'六子图用三阴三阳讲排行与手足经名。本页的太阳等读作六经病类。比如同一段另从八纲称“表虚”，须交代所问的问题。',
   contrast:'部位三焦、辨证三焦及水液气化各有语境。全图无跨栏连线，也不据现有一层预测下一层。',quiz:questions[1],
   refs:'Ⅰ 81–82、201–202、215　Ⅱ 268–269、309–310',teachers:[original('R36',2,'三焦换义的界限')],

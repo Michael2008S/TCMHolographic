@@ -32,5 +32,6 @@ import {perspectives} from './timeAtlasBookPerspectives.js'
 import {continuity} from './timeAtlasBookContinuity.js'
 import {attribution} from './timeAtlasBookAttribution.js'
 import {pulseWorkshop} from './timeAtlasBookPulse.js'
+import {sixNames} from './timeAtlasBookSixNames.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames]

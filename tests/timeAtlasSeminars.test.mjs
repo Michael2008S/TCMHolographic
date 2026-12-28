@@ -801,3 +801,28 @@ test('V5.58　九格不补词，细软缺项保留两个候选。五例用原列
    assert(v.bodyText.includes(word[0]+'脉列'+word[1]+'、'+word.slice(2,-1)+'、'+word.at(-1)+'。'))
  }
 })
+
+test('V5.59　换手足不选病机，六类各查一段，撤时序不留跨步与并见',()=>{
+ for(let termNo=0;termNo<6;termNo++){
+  const x=check(59,{tab:1,termNo}),y=check(59,{tab:1,termNo,show:1})
+  assert.match(x.plot,/病机未定/)
+  assert.deepEqual(x,view(59,{tab:1,termNo,limb:1}))
+  assert(y.bids.includes('A216.'+[1,3,2,4,5,6][termNo]))
+  assert.doesNotMatch(y.bodyText,/汤|方剂|法治|丸/)
+  const patch={termNo,show:1}
+  moduleFor(59).change(patch,'termNo',(termNo+1)%6)
+  assert.equal(patch.show,0)
+  for(let limb=0;limb<2;limb++){
+   const slot=check(59,{termNo,limb})
+   const dest=goDeeper(36,slot.links[0].selection).find(t=>t.version===59)
+   assert.deepEqual(dest.selection,{termNo,limb})
+  }
+  assert.equal(view(59,{tab:3,termNo}).bids.includes('A140.7'),!termNo)
+ }
+ for(let frame=0;frame<3;frame++)for(let readingMode=0;readingMode<3;readingMode++){
+  const x=check(59,{tab:2,frame,readingMode})
+  assert.equal(x.plot,view(59,{tab:2,frame}).plot)
+  assert.doesNotMatch(x.plot,/<path|跳步/)
+  assert.equal(check(59,{tab:2,frame,readingMode,timing:1}).plot,view(40,{tab:1,frame,readingMode}).plot)
+ }
+})

@@ -263,6 +263,16 @@ export function goDeeper(version,s){
      else if(version!==38)selection={tab:3}
      label='五难 · 哪一项仍未记'
    }
+   if(item.version===59){
+     if(version===23&&s.tab!==2||version===31&&s.tab!==0||version===36&&![1,2].includes(s.tab)||version===39&&s.tab>2||version===57&&s.tab!==0)continue
+     if(version===36)selection={termNo:[3,1,1,3,4,0,0,4,5,2,2,5][s.channel],limb:Number([2,3,6,7,10,11].includes(s.channel))}
+     if(version===52)selection={termNo:[4,5,3][s.at%3],limb:Number(s.at<3)}
+     if(version===40&&s.tab===1)selection={tab:2,frame:s.frame,readingMode:s.readingMode,timing:Number(s.readingMode!==0)}
+     if(version===50)selection={tab:1,termNo:4}
+     if(version===51)selection={tab:2,frame:2}
+     if(version===23||version===57)selection={tab:1}
+     label='同名再问 · 只看材料辨机'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

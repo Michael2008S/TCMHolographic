@@ -312,6 +312,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('phrase',5);await act('degree',0);await has('studyHeading',/细□滑/);await fits()
  await act('tab',3);await act('meal',2);await has('studyHeading',/2 项未记/)
  await act('tab',4);await act('metaphor',3);await has('studyText',/坤、四季、脾/);await fits()
+ await open(59);await act('limb',1);await has('studyGraphic',/足太阳膀胱经/);await act('tab',1);await has('studyGraphic',/病机未定/)
+ await act('show',1);await has('studyText',/太阳伤寒/);await act('termNo',4);await has('studyGraphic',/病机未定/)
+ await act('show',1);await has('studyText',/寒化与热化/);await act('termNo',5);await act('show',1);await has('studyText',/厥热胜复/);await fits()
+ await act('tab',2);await act('timing',1);await act('frame',2);await act('readingMode',2);await has('studyText',/未列举/)
+ await act('timing',0);await has('studyHeading',/时序已隐/);await fits()
+ await act('tab',3);await act('outside',1);await has('studyText',/引号/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
