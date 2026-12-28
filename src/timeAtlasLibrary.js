@@ -273,6 +273,13 @@ export function goDeeper(version,s){
      if(version===23||version===57)selection={tab:1}
      label='同名再问 · 只看材料辨机'
    }
+   if(item.version===60){
+     if(version===23&&s.tab!==2||version===39&&s.tab!==0||version===40&&s.tab!==2||version===53&&s.tab!==1||version===58&&s.tab!==3||version===59&&s.tab!==1)continue
+     if(version===53||version===57)selection={tab:1,question:1}
+     if(version===38||version===58||version===43)selection={tab:1,question:2}
+     if(version===59)selection={tab:2}
+     label='追问采集、回报与观察的时点'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

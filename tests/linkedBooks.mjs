@@ -318,6 +318,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('timing',1);await act('frame',2);await act('readingMode',2);await has('studyText',/未列举/)
  await act('timing',0);await has('studyHeading',/时序已隐/);await fits()
  await act('tab',3);await act('outside',1);await has('studyText',/引号/)
+ await open(60);await act('report',1);await has('studyGraphic',/尚未知乙报告/);await has('studyGraphic',/记录乙 · 一日晨采样甲/)
+ await act('sample',1);await has('studyGraphic',/记录乙 · 二日晨采样乙/);await act('observe',1);await fits()
+ await shot('books-60-'+Number(phone));await act('tab',1);await act('question',1);await has('studyText',/独立记录/)
+ await act('question',2);await has('studyText',/报告还没到/);await fits()
+ await act('tab',2);await act('method',1);await has('studyHeading',/研究对象/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

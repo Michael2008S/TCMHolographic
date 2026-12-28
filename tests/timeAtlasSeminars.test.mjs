@@ -826,3 +826,24 @@ test('V5.59　换手足不选病机，六类各查一段，撤时序不留跨步
   assert.equal(check(59,{tab:2,frame,readingMode,timing:1}).plot,view(40,{tab:1,frame,readingMode}).plot)
  }
 })
+
+test('V5.60　只改变回报不动采样和观察，同次与另采可检验三问边界',()=>{
+ for(const sample of [0,1])for(const observe of [0,1]){
+  const early=check(60,{sample,observe}),late=check(60,{sample,observe,report:1})
+  assert.equal(early.bodyText,late.bodyText)
+  assert.match(early.plot,/已知乙报告/)
+  assert.match(late.plot,/尚未知乙报告/)
+  const sampleLabel=sample?'二日晨采样乙':'一日晨采样甲'
+  for(const x of [early,late]){
+    assert(x.plot.includes('记录乙 · '+sampleLabel))
+    assert.equal(x.plot.includes('晨间另记'),!!observe)
+    assert(!x.scene)
+  }
+  for(const question of [0,1,2]){
+   const a=check(60,{tab:1,sample,observe,question})
+   assert.match(a.bodyText,/仍未知/)
+   assert.equal(a.bodyText===view(60,{tab:1,sample,observe,question,report:1}).bodyText,question!==2)
+  }
+ }
+ for(const method of [0,1])check(60,{tab:2,method})
+})
