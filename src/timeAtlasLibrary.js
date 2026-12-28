@@ -332,6 +332,16 @@ export function goDeeper(version,s){
      else if(version===50)selection={eye:1}
      label=selection.tab===1?'图 52 · 图位与方名分读':selection.tab===3?'辨格拒与反佐':'由鱼眼重选一条解释'
    }
+   if(item.version===65){
+     if(version===25&&(s.tab!==2||s.volume)||version===31&&(s.tab!==0||s.rule!==3)||version===44&&s.tab!==1||version===49&&s.tab!==1||version===55&&s.tab!==3||version===59&&s.tab!==3||version===64&&s.tab!==0)continue
+     if(version===42){
+       if(!(s.tab===0&&s.pair===2||s.tab===1&&s.fragment===8))continue
+       selection={tab:1,part:s.part,layer:[0,4,2,7][s.part],volume:s.tab===1?1:0,mask:s.wordsOn?7:0}
+     }else if([49,55,59].includes(version))selection={layer:8}
+     else if(version===31)selection={layer:1}
+     else if(version===64)selection={layer:s.level===0?0:s.level===1?1:6,part:s.level===2?1:0}
+     label=version===42?'从本图位反查九应':'读第一册图 50 的九应'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

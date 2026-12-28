@@ -345,6 +345,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyText',/少火温蒸/);await act('related',0);await has('studyGraphic',/分三行/);await act('back',0)
  await act('passage',0);await has('studyText',/仍待解释/);await act('tab',2);await has('studyText',/双向互配/);await fits()
  await act('tab',3);await has('studyHeading',/反佐/)
+ await open(65);await act('layer',2);await act('mask',5);await has('studyHeading',/第三应.*半段/);await has('studyText',/A140.1/)
+ await act('layer',0);await has('studyHeading',/齐全/);await act('point',2);await has('studyHeading',/第五应.*缺段/)
+ await act('trace',6);await has('studyHeading',/第七应/);await act('point',5);await has('studyHeading',/第八应/);await fits()
+ await act('point',6);await has('studyHeading',/第九应.*半段/);await act('mask',7);await has('studyText',/作者发挥/)
+ await act('layer',3);await el('studyGraphic').locator('svg').first().evaluate(svg=>svg.scrollIntoView({block:'center'}))
+ await shot('books-65-'+Number(phone));await act('tab',1);await act('part',1);await act('volume',1)
+ await has('studyHeading',/图 66.*炙甘草/);await has('studyText',/从风读/);await fits()
+ await act('related',0);await has('studyHeading',/水液/);await act('back',0);await has('studyHeading',/图 66.*炙甘草/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

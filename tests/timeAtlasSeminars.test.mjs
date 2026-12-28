@@ -935,3 +935,34 @@ test('V5.64　换轴保留鱼眼、撤销解释，组成图与重述分层',()=>
   check(64,{tab:3,term:part})
  }
 })
+
+test('V5.65　四位与九层可逆查，三页八种组合逐层核段，第二册同号另题',()=>{
+ const required=['A139.4','A139.5','A139.6 A140.1','A140.2','A140.3','A140.4','A140.5','A140.5','A140.7 A141.1']
+ const m=moduleFor(65),state={...m.initial}
+ for(let mask=0;mask<8;mask++)for(const [layer,ids] of required.entries()){
+   const current=ids.split(' ').filter(b=>mask&(1<<['A139','A140','A141'].indexOf(b.split('.')[0])))
+   const v=check(65,{mask,layer})
+   assert.deepEqual(v.bids,['A139.2',...current])
+   assert.equal(v.plot.includes('据正文'),current.join(' ')===ids)
+   if(mask===5)assert.equal(v.quiz[2],[2,2,1,0,0,0,0,0,1][layer])
+ }
+ m.change(state,'point',2,ctx)
+ assert.equal(state.part,1)
+ assert.deepEqual([...view(65,state).plot.matchAll(/data-study="trace" data-value="(\d)"/g)].map(t=>+t[1]+1),[5,6,7])
+ m.change(state,'trace',6,ctx)
+ assert.equal(state.layer,6)
+ m.change(state,'point',5,ctx)
+ assert.equal(state.layer,7)
+ m.change(state,'point',6,ctx)
+ assert.equal(state.layer,8)
+ for(let part=0;part<4;part++){
+   const v=check(65,{tab:1,volume:1,part})
+   assert.equal((v.plot.match(/data-study="part"/g)||[]).length,4)
+   assert(!v.plot.includes('data-study="layer"'))
+   assert(v.bids.every(k=>k.startsWith('B310.')))
+   assert.match(view(25,v.links[0].selection).title,/水液/)
+   const from=goDeeper(42,{tab:1,fragment:8,part,wordsOn:1}).find(t=>t.version===65)
+   assert.equal(from.selection.part,part)
+   assert.equal(from.selection.volume,1)
+ }
+})

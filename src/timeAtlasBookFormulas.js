@@ -3,7 +3,7 @@ import {across,reading,original,tabs,gold,mint,blue,ink} from './timeAtlasSemina
 
 // A witness is keyed by volume and figure. The three shared diagrams keep
 // their topology when the paragraph or the question changes.
-const shared=[
+export const shared=[
  ['麻黄附子细辛汤',48,137,45,191,'里外与相应','太阳与少阴',[
    ['麻黄','上方写攘外','先看外与内的相应。','从太阳一端说起。'],
    ['细辛','中间作桥梁','从少阴通向太阳，居中联系两端。','转问表里怎样相接，正文补入层次。'],
@@ -16,9 +16,9 @@ const shared=[
    ['桂枝、白芍','上排左右相对','以散与收、外与内相应。','从风在表读到开与合。'],
    ['炙甘草','图中央多向联系','从中央与四周的关系看应。','换了论题，仍可在图上核对同一中心。'],
    ['生姜、大枣','下排左右相对','姜与枣另成一组。','保留图上这一对，章首先从桂芍讲起。'],
-   ['暖稀热粥','另列图下','只读其在图外缘的位置。','两图都有这一行，勿把它当作新增药位。']]]
+   ['稀热粥','另列图下','只读其在图外缘的位置。','两图都有这一行，勿把它当作新增药位。']]]
 ]
-function common(pair,i){
+export function common(pair,i){
  const rows=shared[pair][7]
  const xy=[[[160,35],[160,125],[160,215]],[[77,63],[243,63],[160,202]],[[160,32],[160,108],[160,180],[160,250]]][pair]
  const lines=[path('M160 52V194M153 73l7 -9 7 9M153 162l7 9 7-9',mint),
