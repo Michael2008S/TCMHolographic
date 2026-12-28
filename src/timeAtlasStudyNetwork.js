@@ -39,7 +39,8 @@ function strip(steps,n,tag){
 }
 export function vesselScene(i){
  const id=vessels[i][4]
- return id?routeScene(channels[id].index,null,'金线 · 已有体表路线，内行另读'):null
+ if(!id)return null
+ return routeScene(channels[id].index,null,id==='GV'?'金线 · 由背面看躯干，内行另读':'金线 · 由正面看躯干，内行另读')
 }
 function extra({vessel:i,segment:n}){
  const [name,key,steps,note]=vessels[i]

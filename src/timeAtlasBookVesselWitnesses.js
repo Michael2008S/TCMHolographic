@@ -23,7 +23,7 @@ function four({vessel:i,focus:f,subject:j,extend:e,paint:p},c){
    return (dashed?path('M140 '+(y-22)+'h173v44H140Z',gold,1.6,'stroke-dasharray="5 5"'):'')+
     text(226,y,['奇经 · '+name,i===1?'脊肾脑 · 文义':'冲任 · 与胞相关',proposal?'作者推想':j?'待查':'女子胞 · 功能',!id?'未建线':p?'图谱可查':'已关'][k],tone,15)
  }).join('')
- return {title:name+' · '+levels[f]+' · '+subject,
+ return {title:name+' · '+levels[f]+' · '+subject,subject:name,
   controls:row('锁定一脉','vessel',c.vessels.slice(0,3).map(t=>t[0]),i)+row('共同材料保留，换所问对象','subject',['女子胞','精室'],j,2)+
    group('独立控制两项材料',pick('extend',1-e,e?'收起起源推想':'恢复起源推想',!!e)+pick('paint',1-p,p?'关闭全部体表线':'允许体表参照',!!p)),
   scene,plot:figure('四层可选。虚框只标明作者的延伸解释，不表示体内路线',266,svg,pins)+

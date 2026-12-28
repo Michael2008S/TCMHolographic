@@ -471,6 +471,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  // V5.85 奇恒、精室与冲任督的依据
  await open(85);await act('subject',1);await act('focus',2);await has('studyText',/作者尝试/);await act('extend',0);await has('studyText',/暂缺/)
  await act('paint',0);await act('answer',0);await has('studyFeedback',/暂缺/);await act('focus',3);await act('vessel',2);await has('studyText',/没有独立体表线/);await fits()
+ await act('paint',1)
+ assert(await el('stage').isHidden())
+ for(const i of [0,1]){
+  await act('vessel',i)
+  await el('stage').waitFor()
+  assert.equal(await text('termName'),i?'督脉':'任脉')
+  await has('legend',i?/背面/:/正面/)
+  const [title,model]=await Promise.all([el('termName').boundingBox(),el('canvas').boundingBox()])
+  assert(title.x+title.width<model.x+.45*model.width,'脉名不遮挡躯干中线')
+ }
+ await act('paint',0)
+ assert(await el('stage').isHidden())
  await act('tab',1);await act('item',3);await has('studyHeading',/奇恒 · 脉/);await act('tab',2);await act('kind',2);await has('studyText',/精确坐标/)
  // V5.86 经水、月候和时辰的三把尺
  await open(86);await act('branch',1);await act('phase',2);await has('studyHeading',/胆经 · 时辰子时 · 月复空/)
@@ -492,6 +504,23 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('latest',1);await act('review',1);await has('studyGraphic',/前额一带与阳明并举/);await fits()
  await act('tab',1);await act('via',1);await act('sort',1);await has('studyHeading',/询问得知/);await has('studyGraphic',/旁边传来两声咳嗽/)
  await act('tab',2);await act('oneOnly',8);await has('studyHeading',/缺望、闻、问/);await fits()
+ // V5.90 证型、同名异机与颧红问答
+ await open(90);await has('studyHeading',/两组均漏/);await act('broad',1);await has('studyHeading',/两组重叠/);await fits()
+ await act('tab',1);await act('mask',2);await act('mask',0);await has('studyText',/不能选定/)
+ await act('tab',2);await act('answer',1);await act('scope',2);await has('studyHeading',/需要重评/);await act('answer',1);await has('studyFeedback',/重新组织/)
+ await act('turn',1);await has('studyHeading',/层次相合/);await act('tab',3);await act('meaning',1);await has('studyText',/无时间记录/);await fits()
+ for(const from of [23,40]){
+   await open(from);await act('tab',2)
+   if(from===23)await act('layer',3)
+   const key=from===23?'mech':'scope'
+   await act(key,3);await act('answer',0)
+   const answered=await text('studyFeedback')
+   await ui.getByRole('button',{name:/时机还需要什么记录/}).click()
+   await has('studyHeading',/证与机 · 时机/);await has('studyText',/无时间记录/)
+   await act('back',0)
+   assert.equal(await button(key,3).getAttribute('aria-pressed'),'true')
+   assert.equal(await text('studyFeedback'),answered)
+ }
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

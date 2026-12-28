@@ -80,7 +80,42 @@ test('辨据各课的原位入口、精确教师行、表头与复原',()=>{
  }
 })
 
-test('V5.67 两肠三处原文独立撤据，图338不加线，四词分别归位',()=>{
+test('从旧课换一个选项再进入辨据课，不能把旧课选项序号当作新题的下标',()=>{
+ const starts=new Set(shelves.filter(t=>t.version>=67).flatMap(t=>t.from))
+ const seen=new Set()
+ for(const from of starts){
+   const m=lesson(from)
+   const check=s=>{
+     for(const {version,selection} of goDeeper(from,s)){
+       if(version<67)continue
+       const id=JSON.stringify([from,version,selection])
+       if(seen.has(id))continue
+       seen.add(id)
+       for(const key of Object.keys(selection))assert(Object.hasOwn(lesson(version).initial,key),id)
+       view(version,selection)
+     }
+   }
+   const choices=s=>{
+     const v=m.render(Object.freeze({...s}),ctx)
+     return [...(v.controls+v.plot).matchAll(/data-study="(\w+)" data-value="(\d+)"/g)]
+       .filter(([,k])=>!['lesson','related'].includes(k)).map(([,k,n])=>[k,+n])
+   }
+   const select=(state,key,n)=>{
+     const next={...state}
+     if(m.change)m.change(next,key,n,ctx)
+     else next[key]=n
+     return next
+   }
+   const tabs=choices(m.initial).filter(([k])=>k==='tab').map(([k,n])=>select(m.initial,k,n))
+   for(const s of [m.initial,...tabs]){
+     check(s)
+     for(const [k,n] of choices(s))check(select(s,k,n))
+   }
+ }
+ assert(seen.size>0)
+})
+
+test('V5.67 两肠三处材料独立撤据，图338不加线，四词分别归位',()=>{
  const m=lesson(67)
  const old=view(29,{route:0,at:2}).plot.match(/<svg [^>]+>([\s\S]+?)<\/div>/)[1]
  for(let mask=0;mask<8;mask++){
@@ -462,6 +497,10 @@ test('V5.85 起源推想和图谱开关互不代证，切脉不补画深线',()=
  for(let vessel=0;vessel<3;vessel++)for(let focus=0;focus<4;focus++)for(let paint=0;paint<2;paint++){
   const v=view(85,{vessel,focus,paint})
   assert.deepEqual(v.scene?.routes,paint&&focus===3?view(18,{tab:1,vessel}).scene?.routes:undefined)
+  if(v.scene){
+   assert.equal(v.subject,ctx.vessels[vessel][0])
+   assert.match(v.scene.legend,vessel===1?/背面/:/正面/)
+  }
  }
  const a=play(85,{},['subject',1],['focus',2])
  assert(!a.scene);assert.equal(a.quiz[2],1);assert.match(a.plot,/stroke-dasharray/)
@@ -549,3 +588,28 @@ test('V5.89 先问时间不补地点，缺答留空，亲闻改成转述，切�
 })
 
 test('V5.89 换例与重复引用的边界',()=>transfer(89,"还缺具体部位","可复述区域例子"))
+
+test('V5.90 收放两组符号，撤前提不猜机制，换问题时保留原回答并重评',()=>{
+ assert.match(view(90).title,/两组均漏/)
+ assert.match(play(90,{},['broad',1]).title,/两组重叠/)
+ assert.equal(view(90,{record:3,broad:1}).quiz[2],0)
+ const a=play(90,{tab:1},['mask',2],['mask',0])
+ assert.doesNotMatch(a.plot,/情志侧重|气机侧重/);assert.match(a.bodyText,/不能选定/)
+ for(const turn of [0,1,2]){
+  const target=[1,2,0][turn],s=view(90,{tab:2,turn,scope:target})
+  const t=play(90,{tab:2,turn,scope:target},['scope',(target+1)%3])
+  assert.match(s.title,/层次相合/);assert.match(t.title,/需要重评/);assert.equal(t.quiz[2],s.quiz[2])
+  assert.match(t.quiz[3],/重新组织/)
+ }
+ assert.match(view(90,{tab:3,meaning:1}).bodyText,/无时间记录/)
+ const targets=['疾病全程','一组表现','单项颧红','时机']
+ for(const [scope,target] of targets.entries()){
+   for(const entry of [into(40,{tab:2,scope},90),into(23,{tab:2,layer:3,mech:scope},90)]){
+     assert.deepEqual(entry,scope===3?{tab:3,meaning:1}:{tab:2,scope})
+     assert(view(90,entry).title.includes(target))
+   }
+   if(scope<3)assert.deepEqual(into(23,{tab:2,layer:2-scope,mech:3},90),{tab:2,scope})
+ }
+})
+
+test('V5.90 换例与重复引用的边界',()=>transfer(90,"要看同名下的前提","还要核对回答对象"))

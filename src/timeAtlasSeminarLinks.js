@@ -535,6 +535,17 @@ export function seminarLinks(shelves,version,s){
      if(version===59)selection={}
      label=selection.tab===1?'同一声响 · 谁听见':selection.tab===2?'这一诊能补哪一栏':'只有一句话 · 下一问'
    }
+   if(item.version===90){
+     if(version===40&&s.tab!==2||version===23&&s.tab!==2||version===43&&s.tab!==1||version===45&&s.tab!==1||version===55&&s.tab!==1||version===59&&s.tab!==1||version===60&&s.tab!==2)continue
+     if(version===40||version===23){
+       const scope=version===40?s.scope:s.layer===3?s.mech:[2,1,0][s.layer]
+       selection=scope===3?{tab:3,meaning:1}:{tab:2,scope}
+     }
+     if(version===45||version===55)selection={tab:1,mask:version===55?(s.reason===0?2:s.reason===1?1:3):0}
+     if(version===59||version===43)selection={tab:3}
+     if(version===60)selection={tab:0,broad:1}
+     label=selection.meaning===1?'时机还需要什么记录':selection.tab===1?'同名能否选出解释':selection.tab===2?'回答对应哪一层':selection.tab===3?'证名还缺哪些材料':'收紧或放宽组合'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
