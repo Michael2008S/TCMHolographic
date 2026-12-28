@@ -255,6 +255,14 @@ export function goDeeper(version,s){
      if(version===39&&s.tab===3&&s.causeMode===2&&s.product||version===22&&s.tab===3&&s.trace)selection={tab:1,effect:Number((s.product||s.trace)===4)}
      label='反查依据 · 因缘与命名'
    }
+   if(item.version===58){
+     if(version===23&&s.method!==3||version===29&&!(s.tab===2&&s.meaning===4)||version===38&&s.tab<2||version===54&&s.cycle!==1)continue
+     if(version===38&&s.tab===3){
+       selection=s.wrist?{tab:2,arm:s.arm+1}:s.mixed<2?{depthWord:s.mixed+1}:{tab:1,phrase:s.mixed+1}
+     }else if(version===44)selection={tab:4}
+     else if(version!==38)selection={tab:3}
+     label='五难 · 哪一项仍未记'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

@@ -778,3 +778,26 @@ test('V5.57　共同结果不独定因缘，撤效应不补实体，水液不生
  }
  for(let teapot=0;teapot<3;teapot++)assert.equal(check(57,{tab:2,comparison:2,teapot}).plot,view(39,{tab:4,waterMode:1,teapot}).plot)
 })
+
+test('V5.58　九格不补词，细软缺项保留两个候选。五例用原列的卦时人',()=>{
+ assert.equal(studyTopic('濡与弱').version,38)
+ for(const depthWord of [0,1,2]){
+  const v=check(58,{depthWord})
+  assert.equal(v.quiz[2],depthWord)
+  assert.equal(v.plot.match(/成对例/g).length,2)
+  if(!depthWord)assert.equal(v.plot.match(/均待深浅/g).length,2)
+  for(let arm=0;arm<=2;arm++)for(let place=0;place<4;place++)for(let level=0;level<4;level++){
+    const x=check(58,{tab:2,depthWord,arm,place,level})
+    assert(x.plot.includes(v.quiz[1][depthWord]))
+    assert.equal(!!x.scene,!!arm)
+    if(arm)assert.deepEqual(x.scene,view(38,{tab:3,wrist:1,arm:arm-1}).scene)
+  }
+ }
+ for(let phrase=0;phrase<6;phrase++)assert.equal(check(58,{tab:1,phrase}).quiz[2],phrase<3?0:phrase===3?1:2)
+ assert.match(check(58,{tab:1,phrase:5,degree:0}).title,/细□滑/)
+ assert.match(check(58,{tab:3}).title,/3 项未记/)
+ for(const [metaphor,word] of ['浮乾秋肺','沉坎冬肾','洪离夏心','缓坤四季脾','弦震春肝'].entries()){
+   const v=check(58,{tab:4,metaphor})
+   assert(v.bodyText.includes(word[0]+'脉列'+word[1]+'、'+word.slice(2,-1)+'、'+word.at(-1)+'。'))
+ }
+})
