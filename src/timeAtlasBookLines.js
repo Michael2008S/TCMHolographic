@@ -8,7 +8,7 @@ function yao(seq,i){
  const n=seq[i]==='1'?'九':'六'
  return i===0||i===5?order[i]+n:n+order[i]
 }
-const stroke=(x,y,w,bit,color,thick=6)=>bit==='1'?line(x,y,x+w,y,color,thick):
+export const stroke=(x,y,w,bit,color,thick=6)=>bit==='1'?line(x,y,x+w,y,color,thick):
  line(x,y,x+w*.42,y,color,thick)+line(x+w*.58,y,x+w,y,color,thick)
 function neighbor(seq,i){
  if(seq[i]===seq[i+1])return '同类 · 无比'
@@ -108,7 +108,7 @@ function examples({lessonCase:i,detail:k},c,controls){
   ...across([!small&&reading('按位复算 · '+c.lab.describe(seq).name,31,{pattern,at:member,rule:i===0?2:1})]),
   quiz:['同为九五便能移用整段爻义吗？',['可以','还要看题境'],1,'同一位置在不同卦中有不同上下文。']}
 }
-function analogy({example:i,choice:k},c,controls){
+export function analogy({example:i,choice:k},c,controls){
  const water=i===1,item=c.bookLessons.get(water?'R23':'R10')
  const labels=water?['本性','中爻','相求']:['归属','互补','过度']
  const colors=[mint,gold,rose]

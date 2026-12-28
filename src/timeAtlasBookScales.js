@@ -17,10 +17,13 @@ function moon(i,x,y){
  const side=i<5?-1:1,half=(i<5?2-i:i-8)*side*6
  return base+`<path d="M${x} ${y-r} a10 10 0 0 ${Number(side>0)} 0 20 Q${x+half} ${y} ${x} ${y-r}Z" fill="#f7f0cf"/>`
 }
+export function disc(x,y,r,eye=5){
+ const half=r/2,arc='a'+half+' '+half+' 0 0 ',a='#12242a',b='#f7f0cf'
+ return circle(x,y,r,mint,a)+'<path d="M'+x+' '+(y-r)+arc+'1 0 '+r+arc+'0 0 '+r+'a'+r+' '+r+' 0 0 1 0-'+(2*r)+'" fill="'+b+'"/>'+
+   circle(x,y-half,eye,a,a)+circle(x,y+half,eye,b,b)
+}
 function wheel(i,y,scale){
- let art=circle(160,166,99,ink)+circle(160,166,41,mint,'#12242a')+
-  '<path d="M160 125a20.5 20.5 0 0 1 0 41a20.5 20.5 0 0 0 0 41a41 41 0 0 1 0-82" fill="#f7f0cf"/>'+
-  circle(160,145.5,5,'#12242a','#12242a')+circle(160,186.5,5,'#f7f0cf','#f7f0cf')
+ let art=circle(160,166,99,ink)+disc(160,166,41)
  const pins=[]
  for(let n=0;n<12;n++){
    const selected=i===n,color=selected?gold:y.opposite(i)===n?blue:ink
@@ -103,7 +106,7 @@ function weather({context:j},c,controls){
   plot:figure('春秋两个书面例，温度计读数相同',200,graphic)+(j===2?evidence(item,2):compare('书中例','春秋同温','另读 R28',item.rows[j].to)),
   caption:'取第二册的春秋例。两图的温度始终相同。',bodyText:['保留温度计读数，暂时放下开合的解释。','作者谈春发秋收时又换用腠理开合来比较。这是作者对语境的说明。','另看第一册讨论常位与时地的段落。换背景时，还要查资料来源、人数和概率。'][j],
   contrast:'气象实测、时序常位仍由原页面独立控制。此例从书中取值，未读取天气、体感或个人记录。',refs:'Ⅱ 35–37　Ⅰ 187–194、292',
-  teachers:[original('R28',j)],...across([reading('换一个前提',26,{tab:3}),reading('看同季三例',27,{tab:1})]),
+  teachers:[original('R28',j),original('R07',j===0?0:j===1?2:1)],...across([reading('换一个前提',26,{tab:3}),reading('看同季三例',27,{tab:1})]),
   quiz:['20 °C 来自哪里？',['当地实测','书中例子'],1,'两个相同读数用于比较语境。']}
 }
 function timing({timing:k,side:i},c,controls){

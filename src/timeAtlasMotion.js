@@ -25,6 +25,8 @@ const labels=[
  [[43,216,'升']],[[317,216,'降']],[[46,149,'出'],[314,149,'出']],[[46,286,'入'],[314,286,'入']],
  [[31,217,'肝升'],[329,217,'肺降']],[[106,211,'脾升'],[254,211,'胃降']]
 ]
+// 研习课只读圆转与中轴的路径和标注。播放状态、用户日期仍由时序面板管理。
+export const motionRefs=[4,5].map(i=>({label:patterns[i][1],paths:paths[i],labels:labels[i]}))
 export function setupMotion($){
  let index=4,year=false,active=false,hold=matchMedia('(prefers-reduced-motion: reduce)').matches,rate=1,frame,last,phase=.28,tracks=[]
  const slider=$('motionProgress'),svg=$('arrows')

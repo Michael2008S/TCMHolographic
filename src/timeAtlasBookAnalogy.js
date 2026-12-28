@@ -63,11 +63,13 @@ function lung({basis:b},c,controls){
     reading('换到鱼际 · 荥火',25,{channel:0,shu:1,side:0,layer:1})]),
   quiz:['哪一种读法保持肺的本配，再从宣发取火？',['古文形位','今文行本身','互藏'],2,'先定位金列，再另问功能。']}
 }
+export function treeDrawing(color){
+ return path('M64 113 V34 M64 72 L35 46 M64 84 L93 59 M35 46 V35 M93 59 L97 41 M64 113 L42 120 M64 113 L82 119',gold,3)+
+  [[62,32],[35,34],[97,39]].map(([x,y])=>circle(x,y,13,color,'#1d554c')).join('')
+}
 function transfer({trait:i},c,controls){
  const candidate=['舒展生发','树皮粗糙','向外展开'][i],hit=i!==1
- const color=hit?mint:rose
- const tree=path('M64 113 V34 M64 72 L35 46 M64 84 L93 59 M35 46 V35 M93 59 L97 41 M64 113 L42 120 M64 113 L82 119',gold,3)+
-  [[62,32],[35,34],[97,39]].map(([x,y])=>circle(x,y,13,color,'#1d554c')).join('')
+ const color=hit?mint:rose,tree=treeDrawing(color)
  const direction=hit?path('M108 75 H207 L200 69 M207 75 L200 81',color):path('M107 75 H147 M173 75 H207 M155 69 L166 81 M166 69 L155 81',color)
  return {title:'木与肝 · '+(hit?'保留比较':'撤回比类'),scene:body(0),
   controls:controls+row('编者迁移题 · 选取树的一个特征','trait',['抽枝上伸','粗糙外皮','枝条开展'],i,3),

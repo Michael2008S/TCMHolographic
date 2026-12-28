@@ -512,3 +512,508 @@ test('V5.42　同方双页、九幅散图、八图原位、三方和串读可查
   else assert.equal(v.links[0].selection.lens,4)
  }
 })
+
+test('V5.43　原话固定，历注、天气、物候、平素各自撤回，盲比保留记录来源',()=>{
+ for(const date of [0,1])for(const weather of [0,1])for(const prior of [0,1])for(const leaf of [0,1,2]){
+  const x=check(43,{date,weather,prior,leaf})
+  assert.equal((x.plot.match(/studyTrace/g)||[]).length,date+weather+Number(!!leaf))
+  assert.match(x.plot,/昨晚怕冷/)
+  assert.equal(x.plot.includes('入秋'),!!date)
+  assert.equal(x.plot.includes('有雨'),!!weather)
+  assert.equal(x.plot.includes('仅昨晚如此'),!!prior)
+  assert.equal(x.plot.includes('已记落叶'),leaf===2)
+  if(!leaf){assert.match(x.quiz[3],/没填/);assert(!x.bids.includes('A205.3'))}
+  for(const angle of [0,1,2])check(43,{tab:1,date,weather,prior,leaf,angle})
+ }
+ for(const flip of [0,1])for(const sample of [0,1])assert.equal(check(43,{tab:2,flip,sample}).quiz[2],sample?flip:1-flip)
+ for(const [id,v,p] of [['Q21',29,{tab:3,pair:3}],['Q27',31,{rule:1}],['jingx3',35,{tab:2,branch:0,nodeNo:0}],['jingx4',35,{tab:2,branch:0,nodeNo:2}]]){
+  assert.deepEqual(bookSeminars(id).find(r=>r.version===v).selection,p)
+ }
+ for(const id of ['BL66','GB44'])assert.deepEqual(bookSeminars(id),[])
+})
+
+test('V5.44　保留形貌，撤掉没有相似点的引申。艮为山、为手与取止分题回查',()=>{
+ for(const material of [0,1,2])for(const question of [0,1,2,3])for(const ground of [0,1]){
+   const x=check(44,{material,question,ground})
+   assert.equal(x.plot.includes('所据不足'),!!question&&(!ground||material===2))
+ }
+ assert.match(check(44,{question:2,bark:1}).plot,/所据不足/)
+ for(let mountain=0;mountain<4;mountain++){
+   const x=check(44,{tab:1,mountain})
+   assert.equal(x.teachers[1].index,mountain)
+   assert.equal(x.links[0].selection.pattern,parseInt('001001',2))
+ }
+ for(const argument of [0,1])assert.equal(check(44,{tab:2,argument,detail:1}).plot.split('studyWitness').length,3)
+})
+
+test('V5.45　所指撤掉后保留描述，两种陷的方向不同，原页校逆，肝郁例按句撤回',()=>{
+ for(const object of [0,1])for(const amount of [0,1]){
+   const full=check(45,{tab:1,object,amount}),missing=check(45,{tab:1,object,amount,present:0})
+   assert.match(full.plot,/studyTrace/);assert.doesNotMatch(missing.plot,/studyTrace/)
+   assert.match(missing.plot,/缺据/);assert.match(missing.plot,amount?/不足/:object?/内停/:/不畅/)
+ }
+ const list=Array.from({length:6},(_,word)=>check(45,{tab:2,word}))
+ assert.deepEqual(list.map(x=>x.title[0]),[...'滞逆陷陷脱闭'])
+ assert.notEqual(list[2].plot,list[3].plot)
+ assert.match(list[1].contrast,/识别稿.*递.*原页.*逆/)
+ for(const pass of [0,1,2])assert.equal(check(45,{tab:3,pass}).plot.includes('又及血瘀'),pass===2)
+})
+
+test('V5.46　升卡互换不改箭头，升清和升举对象不同，湿土双向逐行保持',()=>{
+ for(const subject of [0,1])for(const task of [0,1]){
+   const x=check(46,{subject,task}),y=check(46,{subject,task,swap:1,locate:1})
+   assert.deepEqual(x.plot.match(/<path[^>]+>/g),y.plot.match(/<path[^>]+>/g))
+   assert.equal(y.scene.lights[0][2],subject?'脾':'肝')
+   assert.match(y.bodyText,/所指错/)
+   if(subject)assert.match(x.bodyText,task?/承载/:/津液/)
+ }
+ for(const mode of [0,1,2])assert.equal(check(46,{tab:1,mode}).links[0].selection.mode,mode)
+ for(const first of [0,1]){
+   const x=check(46,{tab:2,first})
+   assert.equal(x.teachers[1].index,first)
+   assert.match(x.plot,/脾虚生湿/);assert.match(x.plot,/湿困脾土/)
+   assert.equal(check(46,{tab:2,first,keep:0}).plot.split('studyWitness').length,2)
+ }
+ assert.equal(studyTopic('脾升胃降').mode,3)
+})
+
+test('V5.47　五条分工的每种子集、心的三条件与肺脾换问相互独立',()=>{
+ for(let mask=0;mask<32;mask++)for(let job=0;job<5;job++){
+  const v=check(47,{mask,job})
+  assert.equal(v.plot.includes('材料未记'),!(mask&1<<job))
+  assert.equal(v.plot.split('<path').length-1,[...mask.toString(2)].filter(b=>b==='1').length)
+  assert.equal(v.links[0].selection.job,job)
+ }
+ const m=moduleFor(47),s={...m.initial,tab:1}
+ for(const full of [0,1])for(const open of [0,1])for(const mask of [30,31])
+  assert.equal(check(47,{tab:1,mask,full,open}).quiz[2],full&&open&&mask===31?0:1)
+ m.change(s,'condition',1);assert.equal(s.mask,31);assert.match(check(47,s).bodyText,/充盈/)
+ m.change(s,'condition',0);m.change(s,'heart',1);assert.match(check(47,s).plot,/材料未记/)
+ m.change(s,'spleen',0);assert.equal(s.job,4);m.change(s,'spleen',1);assert.equal(s.job,2)
+ assert.match(check(47,{job:3}).bodyText,/上奉/);assert.match(check(47,{job:3,lung:1}).bodyText,/宗气/)
+})
+
+test('V5.48　与水路同一数据，切问撤去三焦、膀胱，图 51 不映射人体',()=>{
+ const m=moduleFor(48),s={...m.initial,tab:1}
+ for(let route=0;route<8;route++){
+  s.notes=1;m.change(s,'route',route)
+  assert.equal(check(48,s).plot,check(29,{...s,tab:0}).plot)
+ }
+ for(const breath of [0,1,2,3])for(const root of [0,1,2]){
+   const v=check(48,{breath,root})
+   assert.doesNotMatch(v.plot,/三焦|膀胱|waterPoint/)
+   assert.deepEqual(v.scene.lights.map(t=>t[2]),['肺','双肾'])
+   if(breath===3)assert.doesNotMatch(v.plot,/<path/)
+ }
+ assert.match(check(48,{tab:2}).plot,/贯通/)
+ for(let source=0;source<4;source++)assert(!check(48,{tab:3,source}).scene)
+ assert.equal(bookSeminars('Q25')[0].version,48)
+})
+
+test('V5.49　取决于胆两路可分别遮挡。干支、三画与六画不是一条证据',()=>{
+ const a=check(49,{timing:0})
+ assert.match(a.plot,/肝 · 谋虑/);assert.doesNotMatch(a.plot,/子时|甲为|少阳/)
+ assert(!a.bids.includes('B86.7'))
+ assert.doesNotMatch(check(49,{office:0}).plot,/肝 · 谋虑/)
+ assert.deepEqual(check(49,{office:0,timing:0}).bids,['B82.2'])
+ const [stem,hour,gua]=[0,1,2].map(period=>check(49,{tab:1,period}))
+ assert.match(stem.plot,/阳木/);assert.doesNotMatch(hour.plot,/阳木/)
+ assert.match(hour.plot,/足少阳胆经/);assert.notEqual(hour.plot,stem.plot)
+ assert.equal(gua.links[0].selection.pattern,32)
+ assert(!gua.scene)
+})
+
+test('V5.50　遮下与换卦都不能推出分支，观络病例只对第二路',()=>{
+ const start=check(50,{})
+ assert.doesNotMatch(start.plot,/aria-pressed="true"|<path/)
+ for(const [i,bid] of ['A163.2','A163.6','A164.5','A163.6'].entries()){
+  const x=check(50,{below:i+1})
+  assert.deepEqual(x.bids,[bid])
+  assert.equal(x.plot.match(/aria-pressed="true"/g).length,1)
+ }
+ assert.match(check(50,{below:4}).plot,/以肾阴不足/)
+ assert.deepEqual(goDeeper(40,{tab:3,caseNo:3}).find(t=>t.version===50).selection,{below:4})
+ for(const order of [0,1])for(const choice of [0,1,2]){
+  const x=check(50,{tab:1,order,choice})
+  assert.equal(x.links[0].selection.pattern,order?21:42)
+  assert.equal(x.teachers[0].index,choice)
+  assert.deepEqual(x.scene,start.scene)
+  assert.deepEqual(check(50,{below:4,order,choice}),check(50,{below:4}))
+ }
+ for(const scope of [0,1,2])assert.deepEqual(check(50,{tab:2,scope}).bids,['A164.9','A165.1'])
+})
+
+test('V5.51　收起第267页同时撤下三条补述，原图和肝位不随之变',()=>{
+ for(let mask=0;mask<8;mask++){
+  const x=check(51,{mask}),y=check(51,{mask,passage:1})
+  assert.equal(x.plot,y.plot)
+  assert.doesNotMatch(x.bodyText+x.refs,/上归|明火|枢转|B267\./)
+  assert.equal(y.bids.includes('B267.3'),!!(mask&2))
+  assert.equal(y.bids.includes('B267.4'),!!(mask&1))
+  assert.equal(y.bids.includes('B267.5'),(mask&3)===3)
+ }
+ for(let waterPoint=0;waterPoint<14;waterPoint++){
+  const t=check(51,{waterPoint}).links[0]
+  assert(view(t.version,t.selection).title.includes(ctx.waterNodes[waterPoint][0]))
+ }
+ assert.match(check(51,{tab:1,candidate:2}).title,/未述/)
+ assert.match(check(51,{tab:1,candidate:1}).title,/提出疑问/)
+ assert.match(check(51,{tab:2,passage:1,gate:1}).title,/阳明 · 合/)
+ assert.doesNotMatch(check(51,{tab:2}).plot,/枢转|>枢</)
+ assert.deepEqual(check(51,{tab:3}).scene,check(51,{tab:3,context:1}).scene)
+})
+
+test('V5.52　六阴经两侧逐位核原段，排行和表里仅两项重合，异文不判错',()=>{
+ const expected=['KI','LR','SP','HT','PC','LU']
+ for(const [at,id] of expected.entries()){
+  const name=ctx.network.main[ctx.channels[id].index]
+  for(const side of [0,1]){
+   const x=check(52,{at,side}),y=check(52,{at,side,show:1})
+   assert.equal(x.title,view(52,{at,side:1-side}).title)
+   assert(x.title.startsWith('初二三四五上'[at]+'爻 · '+name))
+   assert(x.bids.includes('A111.'+(9-at)))
+   assert(!x.scene)
+   assert.equal(y.scene.mark.side,side)
+   assert.deepEqual(y.scene.excerpt,ctx.readings.find(t=>t.id===id).span)
+   for(const tab of [1,2]){
+    const z=check(52,{tab,at,side,show:1})
+    assert(!z.scene)
+    assert.doesNotMatch(z.plot,/>[初二三四五上]</)
+    assert.equal(z.quiz[2],at%3===1?0:1)
+   }
+  }
+ }
+ assert.match(view(52,{tab:1,at:5}).plot,/手太阳小肠经/)
+ assert.match(view(52,{tab:2,at:5}).plot,/手阳明大肠经/)
+ for(const mark of [0,1])assert.match(check(52,{tab:3,mark}).plot,/厥阴为三阴.*厥阴一阴/)
+})
+
+test('V5.53　经文才有真实节选索引，四类本象与研究解释都无路线',()=>{
+ for(const side of [0,1]){
+  const x=check(53,{side})
+  assert.deepEqual(x.scene,view(36,{tab:1,channel:0,side}).scene)
+  for(const inSpan of x.scene.excerpt)assert.equal(view(53,{side,inSpan}).scene.mark.index,inSpan)
+  for(const source of [1,2,3,4])assert(!check(53,{source,side}).scene)
+  for(const record of [0,1,2])assert(!check(53,{tab:1,record,side}).scene)
+ }
+ for(let kind=0;kind<4;kind++)for(let material=0;material<4;material++){
+  const x=check(53,{tab:2,kind,material})
+  assert.equal(x.title.includes('材料对题'),kind===material)
+  assert.equal(x.quiz[2],kind)
+  assert(!x.scene)
+ }
+})
+
+test('V5.54　图43按二十四节气分序，换刻度不改身体节律，冬末跨年不串周期',()=>{
+ for(let solar=0;solar<24;solar++)for(let cycle=0;cycle<3;cycle++){
+  const samples=[0,1,2].map(scale=>check(54,{solar,scale,cycle}))
+  assert.equal(new Set(samples.map(v=>v.plot)).size,1)
+  assert(samples[0].plot.startsWith('<div class="studyFig">'))
+  assert(!samples.some(v=>v.scene))
+  assert.match(samples[1].bodyText,/北京时间约 \d{4}-\d\d-\d\d/)
+  assert(!samples[2].bodyText.includes('北京时间'))
+  assert(samples.every(v=>ctx.calendar.terms.every(t=>v.plot.includes(t.name))))
+  const id=ctx.calendar.qBase[Math.floor(((solar+1)%24)/4)]
+  assert.equal(samples[0].plot.split(ctx.climate[id]).length,3)
+ }
+ const jan=read(at('2027-01-25','14:00'))
+ assert.equal(jan.i,23)
+ assert.match(ctx.calendar.boundary(jan,0),/^2026-02/)
+ assert.match(ctx.calendar.boundary(jan,23),/^2027-01/)
+ assert.equal(bookSeminars('R07').find(t=>t.version===32).selection.tab,2)
+ for(let role=0;role<4;role++)check(54,{tab:1,role})
+})
+
+test('V5.55　同季换视野不补温度，撤地域撤引申，图65保留自问',()=>{
+ for(let season=0;season<4;season++){
+  const one=new Set()
+  for(const viewpoint of [0,1,2]){
+   const v=check(55,{season,viewpoint,lock:1,region:0}),w=check(55,{season,viewpoint,lock:1,region:1})
+   assert(!v.bids.includes('A314.4')&&w.bids.includes('A314.4'))
+   assert.doesNotMatch(v.bodyText,/气候类比/)
+   assert.match(v.plot,/没有温度记录/)
+   one.add(v.plot.match(/<div class="studyPair">.*?<\/b>[^<]+/)[0])
+  }
+  assert.equal(one.size,1)
+  for(let caseNo=0;caseNo<3;caseNo++)assert.equal(view(55,{tab:1,caseNo,season}).links[0].selection.season,[0,1,3,4][season])
+ }
+ for(let organ=0;organ<5;organ++)assert.equal(check(55,{tab:2,organ}).links[0].selection.organ,organ)
+ for(let mask=0;mask<16;mask++){
+  const v=check(55,{tab:3,mask})
+  assert.equal(v.title.endsWith('试比同位'),(mask&7)===7)
+  assert(v.bids.includes('A277.6')&&v.plot.includes('保留意见'))
+ }
+ assert.equal(studyTopic('升降法时').selection.tab,3)
+})
+
+test('V5.56　拿掉当次不吞平素，易感不能倒填事件，病势另据',()=>{
+ for(let meaning=0;meaning<5;meaning++)assert(check(56,{meaning}).bids.includes('A186.11'))
+ for(const person of [0,1])for(const story of [0,1])for(const later of [0,1]){
+  const v=check(56,{tab:1,person,story,event:0,later,susceptible:1})
+  const y=check(56,{tab:1,person,story,event:1,later,susceptible:1})
+  assert.match(v.bodyText,/当次未知.*平素资料仍在/)
+  assert(!v.plot.includes(ctx.stories[story][1]))
+  assert.doesNotMatch(v.plot,/昨晚|当晚/)
+  assert(y.plot.includes(ctx.stories[story][1]))
+  assert(!v.links.some(t=>t.version===43||t.version===39&&!t.selection.tab))
+  assert.equal(v.plot.split('设 · 另给')[0].split('· 平素</b>').at(-1),y.plot.split('设 · 另给')[0].split('· 平素</b>').at(-1))
+ }
+ for(let tendency=0;tendency<4;tendency++)assert.equal(check(56,{tab:2,tendency}).plot,view(39,{tab:2,tendency}).plot)
+})
+
+test('V5.57　共同结果不独定因缘，撤效应不补实体，水液不生新增病程',()=>{
+ const x=check(57,{})
+ assert.equal(x.plot.match(/待查/g).length,2)
+ assert(!x.plot.includes('<path'))
+ for(const clue of [0,1,2,3])for(const reason of [0,1]){
+   const v=check(57,{clue,reason})
+   assert.equal(v.title.endsWith('可对读'),!!(clue&(1<<reason)))
+   assert.equal(v.bids.includes('B323.3'),!!(clue&2))
+ }
+ for(let sense=0;sense<=3;sense++){
+  const x=check(57,{tab:1,sense}),y=check(57,{tab:1,sense,effect:1})
+  assert.equal(x.plot.includes('目前没有'),!sense)
+  assert.equal(y.plot.includes('目前没有'),!sense)
+  assert(!x.bids.includes('B325.3')&&y.bids.includes('B325.3'))
+ }
+ for(let teapot=0;teapot<3;teapot++)assert.equal(check(57,{tab:2,comparison:2,teapot}).plot,view(39,{tab:4,waterMode:1,teapot}).plot)
+})
+
+test('V5.58　九格不补词，细软缺项保留两个候选。五例用原列的卦时人',()=>{
+ assert.equal(studyTopic('濡与弱').version,38)
+ for(const depthWord of [0,1,2]){
+  const v=check(58,{depthWord})
+  assert.equal(v.quiz[2],depthWord)
+  assert.equal(v.plot.match(/成对例/g).length,2)
+  if(!depthWord)assert.equal(v.plot.match(/均待深浅/g).length,2)
+  for(let arm=0;arm<=2;arm++)for(let place=0;place<4;place++)for(let level=0;level<4;level++){
+    const x=check(58,{tab:2,depthWord,arm,place,level})
+    assert(x.plot.includes(v.quiz[1][depthWord]))
+    assert.equal(!!x.scene,!!arm)
+    if(arm)assert.deepEqual(x.scene,view(38,{tab:3,wrist:1,arm:arm-1}).scene)
+  }
+ }
+ for(let phrase=0;phrase<6;phrase++)assert.equal(check(58,{tab:1,phrase}).quiz[2],phrase<3?0:phrase===3?1:2)
+ assert.match(check(58,{tab:1,phrase:5,degree:0}).title,/细□滑/)
+ assert.match(check(58,{tab:3}).title,/3 项未记/)
+ for(const [metaphor,word] of ['浮乾秋肺','沉坎冬肾','洪离夏心','缓坤四季脾','弦震春肝'].entries()){
+   const v=check(58,{tab:4,metaphor})
+   assert(v.bodyText.includes(word[0]+'脉列'+word[1]+'、'+word.slice(2,-1)+'、'+word.at(-1)+'。'))
+ }
+})
+
+test('V5.59　换手足不选病机，六类各查一段，撤时序不留跨步与并见',()=>{
+ for(let termNo=0;termNo<6;termNo++){
+  const x=check(59,{tab:1,termNo}),y=check(59,{tab:1,termNo,show:1})
+  assert.match(x.plot,/病机未定/)
+  assert.deepEqual(x,view(59,{tab:1,termNo,limb:1}))
+  assert(y.bids.includes('A216.'+[1,3,2,4,5,6][termNo]))
+  assert.doesNotMatch(y.bodyText,/汤|方剂|法治|丸/)
+  const patch={termNo,show:1}
+  moduleFor(59).change(patch,'termNo',(termNo+1)%6)
+  assert.equal(patch.show,0)
+  for(let limb=0;limb<2;limb++){
+   const slot=check(59,{termNo,limb})
+   const dest=goDeeper(36,slot.links[0].selection).find(t=>t.version===59)
+   assert.deepEqual(dest.selection,{termNo,limb})
+  }
+  assert.equal(view(59,{tab:3,termNo}).bids.includes('A140.7'),!termNo)
+ }
+ for(let frame=0;frame<3;frame++)for(let readingMode=0;readingMode<3;readingMode++){
+  const x=check(59,{tab:2,frame,readingMode})
+  assert.equal(x.plot,view(59,{tab:2,frame}).plot)
+  assert.doesNotMatch(x.plot,/<path|跳步/)
+  assert.equal(check(59,{tab:2,frame,readingMode,timing:1}).plot,view(40,{tab:1,frame,readingMode}).plot)
+ }
+})
+
+test('V5.60　只改变回报不动采样和观察，同次与另采可检验三问边界',()=>{
+ for(const sample of [0,1])for(const observe of [0,1]){
+  const early=check(60,{sample,observe}),late=check(60,{sample,observe,report:1})
+  assert.equal(early.bodyText,late.bodyText)
+  assert.match(early.plot,/已知乙报告/)
+  assert.match(late.plot,/尚未知乙报告/)
+  const sampleLabel=sample?'二日晨采样乙':'一日晨采样甲'
+  for(const x of [early,late]){
+    assert(x.plot.includes('记录乙 · '+sampleLabel))
+    assert.equal(x.plot.includes('晨间另记'),!!observe)
+    assert(!x.scene)
+  }
+  for(const question of [0,1,2]){
+   const a=check(60,{tab:1,sample,observe,question})
+   assert.match(a.bodyText,/仍未知/)
+   assert.equal(a.bodyText===view(60,{tab:1,sample,observe,question,report:1}).bodyText,question!==2)
+  }
+ }
+ for(const method of [0,1])check(60,{tab:2,method})
+})
+
+test('V5.61　同味换依据，25 个引文格与常配、脏中功能和图位隔离',()=>{
+ const before=JSON.stringify([ctx.inside,ctx.axes,ctx.bookLessons.get('D3')])
+ const prior=Array.from({length:25},(_,i)=>view(41,{chartNo:~~(i/5),organ:i%5}).title)
+ const table=['桂 椒 姜 细辛 附子','大黄 旋覆［花］ 泽泻 厚朴 硝石','甘草 大枣 人参 麦冬 茯苓','枳实 豉 芍药 五味［子］ 薯蓣','黄芩 黄连 白术 竹叶 地黄']
+ const phases='木火土金水'
+ for(const [taste,t] of [...'辛咸甘酸苦'].entries()){
+  const v=check(61,{taste}),a=v.teachers[0].index
+  assert.equal(ctx.bookLessons.get('D3').rows[a].to,t)
+  assert.equal(a===taste,t==='甘')
+  assert.equal(goDeeper(20,v.links[0].selection).find(x=>x.version===61).selection.taste,taste)
+  assert.equal(v.title,t+' · 常配'+'金水土木火'[taste]+'，引书配'+phases[taste])
+  for(const [sub,name] of table[taste].split(' ').entries()){
+   const x=check(61,{taste,tab:1,sub})
+   assert.equal(x.title,t+' · '+phases[taste]+'中之'+phases[sub]+' · '+name)
+   assert.equal(x.quiz[2],sub)
+   assert(x.bids.includes('A402.3'))
+   assert.equal(x.caption.includes('校读'),['大黄','黄芩'].includes(name))
+  }
+ }
+ for(const kind of [0,1])check(61,{tab:2,kind})
+ assert.equal(JSON.stringify([ctx.inside,ctx.axes,ctx.bookLessons.get('D3')]),before)
+ assert.deepEqual(prior,prior.map((_,i)=>view(41,{chartNo:~~(i/5),organ:i%5}).title))
+})
+
+test('V5.62　图 81、六爻和名称分别留空，图 82 不增正文的质',()=>{
+ for(const [plant,names] of [{2:'苏梗',3:'苏梗',4:'苏叶',6:'苏子'},{3:'桂枝',7:'肉桂'}].entries()){
+  for(let part=0;part<10;part++){
+   const x=check(62,{plant,part}),name=names[part]
+   assert(x.title.endsWith(' · '+(name||'未列')))
+   assert.equal(x.links.some(t=>t.version===41),!!name&&!plant)
+   if(!name)assert.doesNotMatch(x.plot,/苏梗|苏叶|苏子|桂枝|肉桂/)
+   assert.equal(x.links.find(t=>t.version===31)?.selection.at,part<7?Math.min(part,5):undefined)
+  }
+ }
+ for(let aspect=0;aspect<4;aspect++){
+  const x=check(62,{tab:1,aspect})
+  assert.equal(x.plot.includes('图心未列'),aspect===3)
+ }
+ for(const exception of [0,1])for(const detail of [0,1]){
+  const x=check(62,{tab:2,exception,detail})
+  assert.equal(x.bids.includes('B357.2'),!!detail)
+ }
+})
+
+test('V5.63　原文次序与三问可换序，地候、加工和配伍不改同段三轨',()=>{
+ assert.equal(studyTopic('采药法时').selection.sourceNo,3)
+ for(const [sourceNo,track] of [0,2,2,1,1,2].entries())for(const arrange of [0,1]){
+   const s={sourceNo,arrange},v=check(63,s)
+   assert.equal(v.quiz[2],track)
+   assert.equal(v.plot.match(/>—</g).length,2)
+   if(arrange)assert(v.plot.indexOf('>用时说<')<v.plot.indexOf('>采集<'))
+   for(const dimension of [0,1,2])for(const expand of [0,1]){
+     const x=check(63,{...s,tab:2,dimension,expand})
+     assert.equal(v.plot.split('</svg>')[0],x.plot.split('</svg>')[0])
+     assert.equal(x.bids.includes(['B373.6','B375.2','B375.6'][dimension]),!!expand)
+   }
+ }
+ for(const season of [0,1,2,3]){
+   const v=[0,1].map(graph=>check(63,{tab:1,graph,season}))
+   assert.notEqual(v[0].title,v[1].title)
+   assert.equal(v[1].title[0],v[0].title[0])
+   assert.equal(goDeeper(32,{tab:0,...v[1].links[0].selection}).find(t=>t.version===63).selection.season,season)
+ }
+})
+
+test('V5.64　换轴保留鱼眼、撤销解释，组成图与重述分层',()=>{
+ for(const eye of [0,1])for(const axis of [0,1,2])for(const level of [0,1,2]){
+  const m=moduleFor(64),s={...m.initial,eye,axis,level,reveal:1}
+  const x=check(64,s)
+  assert.equal(x.quiz[2],Number(axis>0&&level===0))
+  for(const k of ['axis','level']){
+   const next={...s}
+   m.change(next,k,(next[k]+1)%3,ctx)
+   assert.equal(next.eye,eye)
+   assert.equal(next.reveal,0)
+   assert.match(check(64,next).plot,/等待重选解释/)
+  }
+ }
+ for(const part of [0,1,2]){
+  const only=check(64,{tab:1,part})
+  assert.deepEqual(only.bids,['B228.6'])
+  assert.equal(only.links[0].selection.part,part)
+  for(const passage of [1,2])assert.equal(check(64,{tab:1,part,passage}).plot.split('</svg>')[0],only.plot.split('</svg>')[0])
+  check(64,{tab:2,retold:part})
+  check(64,{tab:3,term:part})
+ }
+})
+
+test('V5.65　四位与九层可逆查，三页八种组合逐层核段，第二册同号另题',()=>{
+ const required=['A139.4','A139.5','A139.6 A140.1','A140.2','A140.3','A140.4','A140.5','A140.5','A140.7 A141.1']
+ const m=moduleFor(65),state={...m.initial}
+ for(let mask=0;mask<8;mask++)for(const [layer,ids] of required.entries()){
+   const current=ids.split(' ').filter(b=>mask&(1<<['A139','A140','A141'].indexOf(b.split('.')[0])))
+   const v=check(65,{mask,layer})
+   assert.deepEqual(v.bids,['A139.2',...current])
+   assert.equal(v.plot.includes('据正文'),current.join(' ')===ids)
+   if(mask===5)assert.equal(v.quiz[2],[2,2,1,0,0,0,0,0,1][layer])
+ }
+ m.change(state,'point',2,ctx)
+ assert.equal(state.part,1)
+ assert.deepEqual([...view(65,state).plot.matchAll(/data-study="trace" data-value="(\d)"/g)].map(t=>+t[1]+1),[5,6,7])
+ m.change(state,'trace',6,ctx)
+ assert.equal(state.layer,6)
+ m.change(state,'point',5,ctx)
+ assert.equal(state.layer,7)
+ m.change(state,'point',6,ctx)
+ assert.equal(state.layer,8)
+ for(let part=0;part<4;part++){
+   const v=check(65,{tab:1,volume:1,part})
+   assert.equal((v.plot.match(/data-study="part"/g)||[]).length,4)
+   assert(!v.plot.includes('data-study="layer"'))
+   assert(v.bids.every(k=>k.startsWith('B310.')))
+   assert.match(view(25,v.links[0].selection).title,/水液/)
+   const from=goDeeper(42,{tab:1,fragment:8,part,wordsOn:1}).find(t=>t.version===65)
+   assert.equal(from.selection.part,part)
+   assert.equal(from.selection.volume,1)
+ }
+})
+
+test('V5.66　三图十位经旧课、轴轮与并读可往返，换方重选，遮图留文，换题撤图',()=>{
+ const m=moduleFor(66)
+ for(const chart of [5,6,7])for(const [spot,node] of ctx.layouts[chart][4].entries()){
+   const v=check(42,{tab:2,chart,spot}),wheel=v.links.at(-1)
+   assert.equal(wheel.selection.lens,3)
+   const w=check(42,wheel.selection)
+   assert.deepEqual(w.links[0].selection,{tab:2,chart,spot})
+   for(const [version,s] of [[24,{tab:3,chart,spot}],[42,{tab:2,chart,spot}],[42,wheel.selection]]){
+     const link=goDeeper(version,s).find(t=>t.version===66)
+     const x=check(66,link.selection)
+     assert(x.title.includes(node[2]))
+     assert.deepEqual(x.links[0].selection,{tab:2,chart,spot})
+   }
+   const state={...m.initial,chart,spot}
+   m.change(state,'chooseChart',chart===7?5:7,ctx)
+   assert.equal(state.pending,1)
+   assert(!check(66,state).links.some(t=>t.version===42))
+   m.change(state,'spot',1,ctx)
+   assert.equal(check(66,state).links[0].selection.spot,1)
+   const hidden=7^(1<<(chart-5)),base={chart,spot,source:1}
+   const x=check(66,{...base,mask:hidden})
+   assert.equal(x.bodyText,view(66,base).bodyText)
+   assert(!x.bids.includes(['B405.7','B406.6','B407.7'][chart-5]))
+   assert(!x.plot.includes('data-study="spot"'))
+   assert.equal(x.links[0].selection.spot,spot)
+ }
+ for(let material=0;material<4;material++)for(const conditions of [0,1]){
+   const x=check(66,{tab:2,material,conditions})
+   assert.doesNotMatch(x.plot,/轴轮|<svg|data-study="spot"/)
+ }
+ for(const motion of [0,1]){
+   const x=check(66,{tab:1,motion})
+   for(const d of ctx.motionRefs[motion].paths)assert(x.plot.includes(d))
+ }
+})
+test('V5.66　两则换题答辩须四项都对，换例重答，不带入旧选择',()=>{
+ for(const trial of [0,1]){
+  let ok=0
+  for(let b=0;b<16;b++){
+   const m=moduleFor(66),s={...m.initial,tab:3,trial}
+   for(const [i,k] of ['object','proof','missing','limit'].entries())m.change(s,k,1+((b>>i)&1),ctx)
+   const v=check(66,s)
+   if(v.bodyText.includes('四项均有依据'))ok++
+   else assert.match(v.bodyText,/重查/)
+   m.change(s,'trial',1-trial,ctx)
+   assert.equal(view(66,s).title,'方意答辩 · 0／4')
+  }
+  assert.equal(ok,1)
+ }
+})

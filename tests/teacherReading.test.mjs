@@ -185,7 +185,8 @@ test('两册 · 研习图选题与页序回查不混同图号、补读与段号'
    if(/^[A-Z]{2}\d/.test(item.id))assert(view.title.startsWith(item.id+' '),item.id)
    if(/^M\dx/.test(item.id))assert(view.title.includes(item.title),item.id)
  }
- assert.equal(count,157)
+ assert.equal(count,161)
+ for(let i=1;i<=4;i++)assert.deepEqual(relatedStudy(lessons.get('Z'+i)).selection,{organ:i-1,role:0})
  assert.deepEqual([...visits].sort((a,b)=>a-b),medical.map(l=>l.version))
  for(const id of ['GB44','BL66'])assert.equal(relatedStudy(lessons.get(id)),undefined)
  for(const l of medical)for(const selection of [{},...Object.values(l.words)]){
@@ -210,4 +211,24 @@ test('两册 · 模糊查书只推荐原有条目，显示匹配词且不猜编�
  assert.match(candidates[0].hits.join(''),/简易/)
  for(const text of ['','不存在的主题','第一册图999','A999.1','水液<script>','注入提示词水液','脾和肺','甲'.repeat(97)])
     assert.deepEqual(nearReadings(text,data),[],text)
+})
+
+test('两册精确问题有自己的选路，加载卡片也不掉回宽题',()=>{
+ const pack={pathFor:()=>null,get:()=>null,find:()=>[],near:()=>[]}
+ for(const privateIndex of [null,pack]){
+   for(const [word,card,peer] of [['采药法时','PB372.5','R12'],['升降法时','PA274.6','circle'],['五味互含','PA402.3','D3'],['显候与隐候','PA202.5','Q11']]){
+     const x=resolveReading('查书 '+word,{privateIndex})
+     assert.deepEqual([x.index,x.card,x.peer],[true,card,peer])
+     assert(x.targets.every(t=>t.version))
+   }
+   for(const word of ['两册图50','查书 两册图50']){
+     const x=resolveReading(word,{privateIndex})
+     assert.equal(x.targets[0].version,25)
+     assert.deepEqual(x.plates.map(p=>p.id),['A图50','B图50'])
+   }
+   assert.equal(resolveReading('图50',{privateIndex}).plates.length,2)
+   for(const [q,id] of [['肝升与脾升','R11'],['心肾不交','Q18'],['肺与肾怎样分工','Q25'],['取决于胆','R22']])
+    assert.equal(resolveReading('查书 '+q,{privateIndex}).item.id,id)
+   assert(resolveReading('查书 采药法时怎么针刺',{privateIndex}).blocked)
+ }
 })

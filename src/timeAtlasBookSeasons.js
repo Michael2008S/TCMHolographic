@@ -51,7 +51,7 @@ function alignment(s,c,controls){
    ...across([reading('保留'+seasons[j]+' · 换前提',27,{tab:1,season:j}),reading('肝木 · 疏泄取象',26,{tab:2}),reading('作者怎样保留意见',27,{tab:3,season:j})]),
    quiz:['长夏这一列应怎样抄读？',['两行都填囚','法时缺项，休王囚'],1,'上行为本书所列的法时例，下行采用另一种分类。']}
 }
-function trials(s,c,controls){
+export function trials(s,c,controls){
  const {season:j,caseNo:i}=s
  const [name,result,notes]=examples[i],r=c.bookLessons.get('R12')
  const labels=['大体相合','方向相反','部分相合']

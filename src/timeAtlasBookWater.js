@@ -16,7 +16,7 @@ const routeInfo=(s,c)=>{
  const edge=c.waterEdges.findIndex(([x,y])=>x===a&&y===b)
  return {steps,end,a,b,edge}
 }
-function waterMap(s,c,trace){
+export function waterMap(s,c,trace,label){
  const {steps,end,edge}=trace
  let svg='<defs>'+[gold,ink].map((tone,j)=>'<marker id="river'+j+'" viewBox="0 0 9 9" refX="8" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="'+tone+'"/></marker>').join('')+'</defs>'
  for(const [i,[a,b,,curve]] of c.waterEdges.entries()){
@@ -28,9 +28,9 @@ function waterMap(s,c,trace){
  if(s.notes)svg+=text(131,306,'图后补读',rose,12)
  const pins=c.waterNodes.slice(0,s.notes?15:14).map(([l,x,y],k)=>
    [x,y,'waterPoint',k,l,end===k,k===7?99:63,k===14?rose:mint])
- return figure('图 50 依原线重排。金线是所选分路，点节点逐段回读',386,svg,pins)
+ return figure(label||'图 50 依原线重排。金线是所选分路，点节点逐段回读',386,svg,pins)
 }
-function route(s,c,controls){
+export function route(s,c,controls){
  const info=routeInfo(s,c)
  const {steps,end,a,b,edge}=info
  const item=c.bookLessons.get('water'),node=c.waterNodes[end],heart=end===14
@@ -112,7 +112,7 @@ function pair({pair:i,way:j},c,controls){
   ...across([i===2&&reading('查胃气七义',29,{tab:2}),reading('另看六腑三焦',17,{lens:1}),reading('查图 50 中的分支',29,{route:[5,1,1,1,2,3][i],at:[0,2,1,3,6,5][i]})]),
   quiz:['六腑都在胃到大肠的一条线上吗？',['都在','需分职掌'],1,'传化的不同职掌不能排成一条解剖通道。']}
 }
-function dynamics({mode:i},c,controls){
+export function dynamics({mode:i},c,controls){
  const item=c.bookLessons.get('R27'),up=['肾','脾','肝'],down=['心','胃','肺']
  const y=157
  const svg=up.map((word,j)=>{

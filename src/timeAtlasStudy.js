@@ -35,11 +35,12 @@ export function setupStudy($,render,studySource){
  let lesson=lessons[0],state={...lesson.initial},answer,expanded,loading,failed=false,active=false
  const title=l=>'V5.'+l.version+' · '+l.name
  const options=list=>list.map(l=>`<option value="${l.version}">${title(l)}</option>`).join('')
- $('studyChoose').innerHTML='<optgroup label="基础十二课">'+options(lessons)+'</optgroup><optgroup label="两册联读">'+options(shelves)+'</optgroup>'
+ $('studyChoose').innerHTML='<optgroup label="基础十二课">'+options(lessons)+'</optgroup>'+shelfNames.map((name,i)=>
+  '<optgroup label="两册 · '+name+'">'+options(shelves.slice(i*6,i*6+6))+'</optgroup>').join('')
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
  // SVG serialization changes empty tags. Compare the supplied plot instead,
  // so pausing an opt-in animation keeps the actual frame and keyboard focus.
- let currentPlot
+ let currentPlot,tabAnswers={}
  function fill(id,markup){
    if(id==='studyGraphic'){
      if(currentPlot===markup)return
@@ -70,6 +71,7 @@ export function setupStudy($,render,studySource){
    if(!linked)trail.length=0
    if(lesson.render)memory.set(lesson.version,{...state})
    lesson=target
+   tabAnswers={}
    state={...lesson.initial,...(patch??memory.get(v))}
    if(!lesson.render)load()
    answer=undefined
@@ -151,6 +153,7 @@ export function setupStudy($,render,studySource){
      if(!prev)return
      select(prev.version,prev.state,true)
      answer=prev.answer
+     tabAnswers=prev.tabAnswers
      render()
      ;($(prev.parent)?.querySelector(prev.selector)||$('studyHeading')).focus({preventScroll:true})
      ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
@@ -168,19 +171,26 @@ export function setupStudy($,render,studySource){
      const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
      if(!item||!resolve(item.version))return
      if(trail.length>=24)trail.shift()
-     trail.push({version:lesson.version,state:{...state},title:view.title,answer,
+     trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,
        why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
      select(item.version,item.selection,true)
    }else if(key==='answer')answer=n
    else{
-     answer=undefined
+     const restoreTab=key==='tab'&&lesson.independentTabs
+     if(restoreTab)tabAnswers[state.tab]=answer
+     answer=restoreTab?tabAnswers[n]:undefined
      if(lesson.change)lesson.change(state,key,n,kit)
      else state[key]=n
      $('right').scrollTop=0
    }
    render()
    const next=['related','deeper','shelf'].includes(key)?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
-   ;(next||$('studyChoose')).focus({preventScroll:true})
+   // A toggle may change its data-value. Keep keyboard focus on the same control.
+   ;(next||$(parent)?.querySelector('[data-study="'+key+'"]:not(:disabled)')||$('studyHeading')).focus({preventScroll:true})
  }
- return {act,select,update}
+ function openSource(){
+   const v=lesson.render?.(state,kit)
+   if(v)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards}:undefined)
+ }
+ return {act,select,update,openSource}
 }

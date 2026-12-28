@@ -1,26 +1,8 @@
 // Only the catalogue is needed before the first request. A bare topic maps
 // to a local lesson. A sentence containing the topic is never a command.
-export const shelves=[
- {version:25,name:'两册联读',words:{'原位返回':{},'同题联读':{},'图50对读':{tab:2},'两册图50':{tab:2}},from:[19,20,15,24],teachers:{water:{tab:2,volume:1},R24:{tab:2,volume:1},R26:{channel:0,shu:1,side:0,layer:1}}},
- {version:26,name:'取象与九种藏象线索',words:{'九种取象':{},'取象比类':{},'肺的三种配法':{tab:1},'木与肝':{tab:2},'取象的边界':{tab:3},'藏象的九种线索':{}},from:[13,20],teachers:{methods:{},R09:{tab:2},R19:{tab:1},R20:{clue:5},R32:{tab:3},R33:{tab:3,limit:1}}},
- {version:27,name:'脏气法时与五行休王',words:{'脏气法时':{},'五行休王':{source:1},'五行旺相休囚死':{source:1},'肝与四时三例':{tab:1},'法时与休王':{}},from:[20],teachers:{R12:{tab:1},R13:{}}},
- {version:28,name:'气化、营卫与精血津液',words:{'四种气化':{tab:1},'营卫分布':{tab:2,ask:1},'精血关系':{tab:3,pair:3},'气机与气化':{term:3},'气与炁':{},'津血':{tab:3,pair:2}},from:[14,15],teachers:{qi:{},blood:{tab:3},fluids:{tab:3,pair:2},jing:{tab:3,pair:0},substances:{tab:1}}},
- {version:29,name:'脏腑协作与水液分路',words:{'三条出路':{},'图50反查':{},'胃气七义':{tab:2},'脉有胃气':{tab:2,meaning:4},'肺与大肠':{tab:3},'六腑传化':{tab:3,pair:2},'升降三对':{tab:4}},from:[13,14,15,17],teachers:{stomach:{tab:2},water:{},lungs:{tab:1},pair:{tab:3},R24:{route:7,at:0,notes:1},R27:{tab:4},R39:{tab:1,object:0}}},
- {version:30,name:'面、舌、眼、掌的不同图式',words:{'面舌眼掌':{},'舌的分区':{tab:1},'五轮':{tab:2},'右眼八卦':{tab:3},'八廓':{tab:3,gloss:1},'五轮八廓':{tab:2},'掌八卦':{tab:4}},from:[13,23],teachers:{D12:{tab:2},Q11:{}}},
- {version:31,name:'爻位关系与医理类比',words:{'爻位关系':{},'爻位三才':{},'承乘与比':{rule:2},'萃卦的邻爻':{tab:1},'中正与相应':{rule:1},'医易解经':{tab:3}},from:[17,21],teachers:{R01:{tab:1,lessonCase:2},R02:{tab:1,lessonCase:3},R03:{},R04:{tab:1,lessonCase:4},R05:{rule:3},R06:{tab:1},R10:{tab:2},R23:{tab:2,example:1},R34:{tab:1,lessonCase:1}}},
- {version:32,name:'太极分层与时间尺度',words:{'太极分层':{},'月相与月序':{scale:1},'四象与四时':{scale:3,spoke:6},'脾土配时':{tab:1},'四季之末':{tab:1,earth:2,spoke:4},'同温两读':{tab:2},'格拒和转化':{tab:3}},from:[21,20],teachers:{R04:{scale:3,spoke:3},R28:{tab:2},R30:{},Q24:{tab:1}}},
- {version:33,name:'五行生克的条件与互藏',words:{'二十脏对':{tab:1},'五行生克的条件':{tab:2},'过生和不生':{tab:2,sample:1},'五行反生':{tab:2,trial:2,sample:3},'纳音表':{tab:3},'纳音五行':{tab:3}},from:[20,13],teachers:{M1:{organ:0},M2:{organ:1},M3:{organ:2},M4:{organ:3},M5:{organ:4,inner:0},R14:{tab:2},R35:{tab:2,trial:1},R40:{},mutual:{}}},
- {version:34,name:'形神、五志与气机',words:{'听钟的六步':{},'记忆与魄志':{tab:1},'定魂还是定魄':{tab:1,firstIssue:4,otherIssue:3},'意起与意藏':{tab:1,firstIssue:1},'思的两义':{tab:1,moment:3},'五志与气机':{tab:2},'五脏与胆的神名':{tab:3,reference:3}},from:[16,13],teachers:{thinking:{},mind:{tab:2},R29:{tab:1},R37:{tab:1,firstIssue:4,otherIssue:3},F05:{tab:3},F08:{tab:1,firstIssue:1},F14:{tab:1,firstIssue:3},D13:{tab:2},spirit:{tab:3,reference:1}}},
- {version:35,name:'肾精、命门与冲任',words:{'命门三义':{},'命门图':{},'命门穴':{layer:1},'内景命门':{layer:2},'君火与相火':{tab:1,fire:1},'少火与壮火':{tab:1},'精髓脑':{tab:2},'天癸与冲任':{tab:2,branch:2},'七序与八序':{tab:3}},from:[13,17,18],teachers:{jing:{tab:2,branch:0},F15:{tab:2},Z5:{}}},
- {version:36,name:'经络溯源、属络与分层',words:{'经络溯源':{},'点线相合':{account:2},'肺经支脉':{tab:1,excerpt:2},'起于中焦':{tab:1,excerpt:1},'经文分段':{tab:1},'属络与别络':{tab:2,layer:2},'心经络小肠':{tab:2,channel:4,layer:2},'奇经依据':{tab:3}},from:[18,19],teachers:{pair:{tab:2,layer:2},LU10:{tab:1},HT9:{tab:1,channel:4},SI1:{tab:1,channel:5}}},
- {version:37,name:'穴名、经水与三种顺序',words:{'同穴三序':{},'六十穴反查':{catalog:1},'鱼际的三种顺序':{},'经水与时辰':{tab:1},'胆配甲子':{tab:1,channel:10,readRing:2},'穴名三类':{tab:2},'通谷辨名':{tab:3},'窍阴辨名':{tab:3,duet:1},'水泉与涌泉':{tab:3,duet:2},'血海与冲脉':{tab:3,duet:3}},from:[18,19,20,25,36],teachers:{R26:{},R31:{tab:1,channel:10,readRing:2}}},
- {version:38,name:'四诊观察与脉象辨词',words:{'四诊分项':{},'听到与问到':{tab:1},'脉象辨词':{tab:2},'脉象九方面':{tab:2},'滑与涩':{tab:2,dimension:4},'结促代':{tab:2,dimension:8},'濡与弱':{tab:3},'相兼脉':{tab:3,mixed:3}},from:[23,13,30],teachers:{Q11:{}}},
- {version:39,name:'体质、病邪与证的演变',words:{'甲乙三时':{},'图65体质与证':{tab:1},'病势与质势':{tab:2},'六淫兼夹':{tab:3,causeMode:1},'痰瘀的形成':{tab:3,causeMode:2},'阳水与阴水':{tab:4},'提壶揭盖':{tab:4,waterMode:1}},from:[22,23,15],teachers:{R15:{tab:1},R16:{tab:2},Q09:{tab:3,causeMode:2},R25:{tab:4,waterMode:1}}},
- {version:40,name:'传变、辨机与治则',words:{'病位与病性':{},'传与变':{},'六经病':{tab:1},'卫气营血传变':{tab:1,frame:1},'三焦传变':{tab:1,frame:2},'辨机回放':{tab:2},'七例病机':{tab:3},'标本缓急':{tab:4},'正治与反治':{tab:4,rule:1},'三因制宜':{tab:4,rule:5}},from:[23,22,17,21,39],teachers:{R36:{tab:1,frame:2}}},
- {version:41,name:'五脏所藏五行之药与诸象合参',words:{'五脏所藏五行之药':{},'五脏之土药':{},'五脏之水药':{chartNo:1},'五脏之火药':{chartNo:2},'五脏之木药':{chartNo:3},'五脏之金药':{chartNo:4},'山药两册对读':{tab:1},'紫苏与紫苏叶':{tab:2},'诸象合参':{tab:3}},from:[24,20,33,26],teachers:{R17:{tab:3},R18:{tab:1},R32:{tab:3,trial:1},R33:{tab:3,trial:2}}},
- {version:42,name:'跨章方意与多种配伍读法',words:{'跨册同方':{},'桂枝汤两册对读':{},'太极丸两册对读':{pair:1},'麻黄附子细辛汤对读':{pair:0},'九幅散图':{tab:1},'八图节选':{tab:2},'砂仁在三图':{tab:1,fragment:5},'方中两个降':{tab:2,chart:7,spot:2},'象会阵象对读':{tab:3,lens:4},'从取象到方解':{tab:4}},from:[24,15,20,25,29,40,41],teachers:{R05:{},lungs:{tab:1,fragment:2},R32:{tab:4,stopNo:3}}},
-]
-export const shelfNames=['联读','变化','辨析']
+import shelves from './timeAtlasLibraryData.json' with {type:'json'}
+export {shelves}
+export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方']
 export function topicBook(word){
  for(const {version,name,words} of shelves){
    if(name===word)return {mode:7,version,selection:{}}
@@ -156,6 +138,225 @@ export function goDeeper(version,s){
      else if(version===20){selection={tab:3,lens:3};label='另读方意里的轴与轮'}
      else if(version===40||version===41){selection={tab:4,stopNo:version===40?2:3};label='固定材料 · 从取象到方解'}
      else label='另读桂枝汤两幅图'
+   }
+   if(item.version===43){
+     if(version===39&&s.tab!==0||version===38&&s.tab>1||version===40&&s.tab!==2)continue
+     label=version===39&&s.story===1?'保留怕冷 · 逐条撤背景':'换例 · 分清显候与背景'
+     if(version===39)selection={prior:s.story===1?s.prior:0}
+   }
+   if(item.version===44){
+     if(version===37&&s.tab!==2||version===41&&s.tab!==3||version===31&&s.tab!==0)continue
+     if(version===26&&s.tab===2){selection={question:2,ground:Number(s.trait!==1),bark:Number(s.trait===1)};label='同一棵树 · 识象与法象'}
+     if(version===31)selection={material:1}
+     if(version===41)selection={tab:2}
+   }
+   if(item.version===45){
+     if(version===22&&s.tab!==3||version===39&&s.tab!==3||version===40&&s.tab!==2)continue
+     if(version===28){label='从气化换问本态与聚态';selection=s.tab===0&&s.term===3?{tab:2}:{aspect:Number(s.tab===1)}}
+     else if(version===40)selection={tab:3}
+     else selection={tab:1,object:Number(version===14?s.fluid>=3:!!s.product||!!s.trace)}
+   }
+   if(item.version===46){
+     if(version===13&&![0,2].includes(s.organ)||version===29&&s.tab<2||version===33&&s.tab!==2||version===44&&s.material!==0)continue
+     if(version===29)selection={tab:1,mode:s.tab===4?s.mode:2}
+     if(version===13)selection={subject:Number(s.organ===2)}
+     if(version===33)selection={tab:2,first:Number(s.trial===1&&s.sample===1)}
+     label=version===33?'同图交换脾、湿的先述项':'锁定升 · 核对肝与脾'
+   }
+   if(item.version===47){
+     if(version===13){
+       const job=['1.0','0.1','2.1','3.3','2.0'].indexOf(s.organ+'.'+s.role)
+       if(s.part!==0||job<0)continue
+       selection={job}
+     }else if(version===14){
+       if(s.tab!==2&&!(s.tab===1&&s.fluid===2))continue
+       if(s.tab===2&&!s.direction)selection={job:s.job}
+     }else if(version===28&&s.tab!==3||version===33&&s.tab!==1||version===45&&(s.tab!==1||s.object))continue
+     if(version===46)selection={job:4}
+     label='沿血的分工 · 分别撤据'
+   }
+   if(item.version===48){
+     if(version===13&&![3,4].includes(s.organ)||version===14&&s.qi!==11||version===28&&s.tab!==2||version===47&&s.job!==3)continue
+     if(version===29&&s.tab===0){selection={tab:1,route:s.route,at:s.at,notes:s.notes,outlet:s.outlet};label='保留节点 · 肺肾换题'}
+     else if(version===15)selection={...options.find(t=>t.version===29).selection,tab:1}
+     else if(version===35||version===13&&s.organ===4)selection={breath:3}
+     else if(version===47)selection={tab:2}
+     else if(version===14||version===28)selection={breath:2}
+   }
+   if(item.version===49){
+     if(version===13&&s.organ!==0||version===17&&!(s.tab===2&&[0,2,3].includes(s.officer)||s.tab===1&&s.item===4)||version===20&&s.organ!==0||version===29&&!(s.tab===3&&s.pair===0)||version===37&&s.channel!==10||version===44&&s.tab!==1)continue
+     if(version===17&&s.tab===2)selection={person:[2,3,0].indexOf(s.officer),timing:0}
+     if(version===37||version===32||version===44)selection={tab:1,period:version===37?1:2}
+     label='取决于胆 · 职官与春生'
+   }
+   if(item.version===50){
+     if(version===31&&!(s.tab===0&&[42,21].includes(s.pattern)||s.tab===2&&s.example===1)||version===40&&!(s.tab===3&&s.caseNo===3)||version===48&&s.tab!==0)continue
+     if(version===31)selection={tab:1,order:Number(s.tab===0&&s.pattern===21),choice:s.tab===2?s.choice:0}
+     if(version===40)selection={below:4}
+     label=version===40?'保留肾阴示例 · 对照三路':'心肾 · 换卦与换条件'
+   }
+   if(item.version===51){
+     if(version===17&&s.tab!==0||version===29&&!(s.tab===0||s.tab===3&&s.pair===5)||version===40&&!(s.tab===1&&s.frame===2)||version===48&&s.tab!==1||version===50&&s.tab!==1)continue
+     if(version===17&&s.lens>=3)selection={tab:3,context:Number(s.lens===4)}
+     else if(version===36||version===17&&s.lens===0)selection={tab:2,passage:1}
+     else if(version===40)selection={tab:3,context:1}
+     else if(version===50||version===48)selection={passage:1}
+     label='复核三焦 · 形、用与枢'
+   }
+   if(item.version===52){
+     if(version===31&&s.tab!==0||version===40&&s.tab!==1||version===51&&s.tab!==2)continue
+     if([18,36,37].includes(version)){
+       const at=[7,11,3,4,8,0].indexOf(s.channel)
+       if(at<0||version===36&&![1,2].includes(s.tab))continue
+       selection={at,side:s.side}
+     }else if(version===31)selection={at:s.at}
+     else if(version===40||version===51)selection={tab:3}
+     else if(version===49)selection={tab:1}
+     label='图 34 · 另问局部与次序'
+   }
+   if(item.version===53){
+     if(version===36&&s.tab===0)selection={tab:2,kind:0,material:0}
+     else if(version===36&&s.tab===2)selection={tab:2,kind:2,material:2}
+     else if(version===44)selection={tab:1}
+     else if(version===52&&s.at!==5||[18,36,37].includes(version)&&s.channel!==0)continue
+     else selection={side:s.side,source:version===36&&s.excerpt!==0?1:0}
+     label='肺经例 · 感、见与解释'
+   }
+   if(item.version===54){
+     if(version===13&&s.organ!==3||version===28&&s.tab!==2||version===29&&s.tab!==1||version===48&&s.tab!==0)continue
+     if(version===13)selection={tab:1,role:s.role===4?1:0}
+     if(version===28)selection={cycle:2}
+     if(version===38)selection={cycle:1}
+     if(version===32&&s.tab===2)selection={tab:2,context:[0,2,1][s.context]}
+     label='肺主治节 · 另读图 43'
+   }
+   if(item.version===55){
+     if(version===13)selection={tab:2,organ:s.organ}
+     if(version===27)selection=s.season===2?{tab:2,organ:2}:{tab:1,season:s.season-(s.season>2?1:0),caseNo:s.caseNo}
+     if(version===21)selection={season:s.season}
+     if(version===32&&s.tab===2)selection={lock:1}
+     if(version===31)selection={tab:3}
+     if(version===46)selection={tab:1}
+     if(version===54&&s.tab===0&&s.solar!==24)selection={season:Math.floor(s.solar/6)}
+     label=version===13?'保留本脏 · 核对外应':'换视野 · 复查时位'
+   }
+   if(item.version===56){
+     if(version===39&&s.tab>2||version===22&&s.tab>1||version===43&&s.tab!==0)continue
+     if(version===39&&s.tab===2)selection={tab:2,tendency:s.tendency}
+     else if(version===39)selection={tab:1,story:s.story===1?1:0,prior:s.prior,later:s.later}
+     else if(version===43)selection={tab:1,story:1,person:s.person,prior:s.prior}
+     else if(version===22)selection={tab:1,story:Number(s.sample===1)}
+     label='分清目标、平素与一次记录'
+   }
+   if(item.version===57){
+     if(version===22&&s.tab<2||version===39&&s.tab<3||version===45&&![1,3].includes(s.tab))continue
+     if(version===29||version===39&&s.tab===4)selection={tab:2,comparison:2,teapot:version===39?s.teapot:0}
+     if(version===28||version===22&&s.tab===2)selection={tab:3}
+     if(version===39&&s.tab===3&&s.causeMode===2&&s.product||version===22&&s.tab===3&&s.trace)selection={tab:1,effect:Number((s.product||s.trace)===4)}
+     label='反查依据 · 因缘与命名'
+   }
+   if(item.version===58){
+     if(version===23&&s.method!==3||version===29&&!(s.tab===2&&s.meaning===4)||version===38&&s.tab<2||version===54&&s.cycle!==1)continue
+     if(version===38&&s.tab===3){
+       selection=s.wrist?{tab:2,arm:s.arm+1}:s.mixed<2?{depthWord:s.mixed+1}:{tab:1,phrase:s.mixed+1}
+     }else if(version===44)selection={tab:4}
+     else if(version!==38)selection={tab:3}
+     label='五难 · 哪一项仍未记'
+   }
+   if(item.version===59){
+     if(version===23&&s.tab!==2||version===31&&s.tab!==0||version===36&&![1,2].includes(s.tab)||version===39&&s.tab>2||version===57&&s.tab!==0)continue
+     if(version===36)selection={termNo:[3,1,1,3,4,0,0,4,5,2,2,5][s.channel],limb:Number([2,3,6,7,10,11].includes(s.channel))}
+     if(version===52)selection={termNo:[4,5,3][s.at%3],limb:Number(s.at<3)}
+     if(version===40&&s.tab===1)selection={tab:2,frame:s.frame,readingMode:s.readingMode,timing:Number(s.readingMode!==0)}
+     if(version===50)selection={tab:1,termNo:4}
+     if(version===51)selection={tab:2,frame:2}
+     if(version===23||version===57)selection={tab:1}
+     label='同名再问 · 只看材料辨机'
+   }
+   if(item.version===60){
+     if(version===23&&s.tab!==2||version===39&&s.tab!==0||version===40&&s.tab!==2||version===53&&s.tab!==1||version===58&&s.tab!==3||version===59&&s.tab!==1)continue
+     if(version===53||version===57)selection={tab:1,question:1}
+     if(version===38||version===58||version===43)selection={tab:1,question:2}
+     if(version===59)selection={tab:2}
+     label='追问采集、回报与观察的时点'
+   }
+   if(item.version===61){
+     if(version===20){
+       if(s.tab!==2||s.axis!==2)continue
+       selection={taste:[3,4,2,0,1][s.organ]}
+       label='保留此味 · 换到引文外层'
+     }else if(version===30){
+       if(s.tab!==1||s.fromBook||s.whole)continue
+       label='同页图 104 下的另一段'
+     }else if(version===24&&s.tab>1||version===33&&s.tab!==0||version===41&&s.tab>1||version===44&&s.tab!==2||version===46&&s.tab!==1||version===57&&s.tab!==0)continue
+     else if(version===41||version===33)selection={tab:1,taste:2}
+     else if(version===44||version===57)selection={tab:2}
+   }
+   if(item.version===62){
+     if(version===24&&s.tab>1||version===31&&s.tab!==0||version===32&&s.tab!==0||version===52&&s.tab!==0||version===61&&s.tab!==1)continue
+     if(version===41){
+       if(s.tab===2&&s.candidate>=2)selection={part:[4,2,6][s.candidate-2]}
+       else if(s.tab===1)selection={tab:1}
+       else if(s.tab===3)selection={tab:2}
+       else if(s.tab===0&&s.chartNo===2&&s.organ===1)selection={plant:1,part:3}
+       else if(s.tab===0&&(s.chartNo!==3||s.organ!==3))continue
+     }else if(version===52||version===31)selection={part:s.at}
+     else if(version===61&&s.taste===2&&s.sub===0||version===24&&s.tab===1)selection={tab:1}
+     label=selection.tab===1?'图 82 · 甘草合参':selection.tab===2?'另读花与子的反例':'对读草木部位与六爻'
+   }
+   if(item.version===63){
+     if(version===24&&s.tab!==0||version===41&&s.tab!==3||version===54&&s.tab!==2||version===59&&s.tab!==3||version===62&&s.tab!==0)continue
+     if(version===24||version===41){
+       if(s.facet>=10&&s.facet<=12)selection={tab:2,dimension:s.facet-10}
+       else if(s.facet===3)selection={tab:1}
+       else if(s.facet!==9)continue
+     }
+     if(version===32){
+       if(s.tab!==0||s.scale!==3||s.spoke%3)continue
+       selection={tab:1,season:(s.spoke/3+3)%4}
+     }
+     if(version===55)selection={tab:1,season:s.season}
+     if(version===62)selection={sourceNo:4}
+     if(version===59)selection={sourceNo:5}
+     label=selection.tab===1?'图 69 与 70 · 两种读法':'生成、采集、用时说分读'
+   }
+   if(item.version===64){
+     if(version===21&&s.tab===0&&s.focus!==2||version===24&&s.tab<2||version===32&&s.tab!==3||version===35&&s.tab!==1||version===40&&s.tab!==4||version===44&&s.tab!==1||version===61&&s.tab!==2||version===62&&s.tab!==1)continue
+     if(version===42){
+       if(s.tab===1&&s.fragment===4)selection={tab:1,part:s.part,passage:s.wordsOn?2:0}
+       else if(s.tab===3&&s.lens===1)selection={level:1}
+       else continue
+     }else if(version===35)selection={tab:1,passage:2}
+     else if(version===32||version===40)selection={tab:3}
+     else if(version===24)selection={level:s.tab===2?1:2}
+     else if(version===50)selection={eye:1}
+     label=selection.tab===1?'图 52 · 图位与方名分读':selection.tab===3?'辨格拒与反佐':'由鱼眼重选一条解释'
+   }
+   if(item.version===65){
+     if(version===25&&(s.tab!==2||s.volume)||version===31&&(s.tab!==0||s.rule!==3)||version===44&&s.tab!==1||version===49&&s.tab!==1||version===55&&s.tab!==3||version===59&&s.tab!==3||version===64&&s.tab!==0)continue
+     if(version===42){
+       if(!(s.tab===0&&s.pair===2||s.tab===1&&s.fragment===8))continue
+       selection={tab:1,part:s.part,layer:[0,4,2,7][s.part],volume:s.tab===1?1:0,mask:s.wordsOn?7:0}
+     }else if([49,55,59].includes(version))selection={layer:8}
+     else if(version===31)selection={layer:1}
+     else if(version===64)selection={layer:s.level===0?0:s.level===1?1:6,part:s.level===2?1:0}
+     label=version===42?'从本图位反查九应':'读第一册图 50 的九应'
+   }
+   if(item.version===66){
+     if(version===24||version===42){
+       if(version===24&&s.tab===3||version===42&&s.tab===2){
+         if(s.chart<5)continue
+         selection={chart:s.chart,spot:s.spot}
+       }else if(version===42&&s.tab===3&&s.lens===3){
+         const chart=5+s.example
+         selection=s.chart===chart?{chart,spot:s.spot}:{chart,pending:1}
+       }else if(version===42&&s.tab===3&&s.lens>=4)selection={tab:2,material:s.lens===4?s.example:0,conditions:Number(s.lens===5)}
+       else if(version!==24||s.tab!==4)continue
+     }else if(version===29&&s.tab!==4||version===41&&s.tab!==3||version===46&&s.tab!==1||version===60&&s.tab!==1||version===63&&s.tab!==2||version===64&&s.tab!==1||version===65&&s.tab!==1)continue
+     else if(version===29||version===46)selection={tab:1,motion:1}
+     else if(version===41||version===63)selection={tab:2}
+     else if(version===60)selection={tab:3}
+     label=selection.tab===3?'试答一则陌生材料':selection.tab===2?'换题 · 象会与运方':'并看三方圆转'
    }
    options.push({version:item.version,selection,label})
  }

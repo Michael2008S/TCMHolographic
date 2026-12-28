@@ -15,7 +15,7 @@ export async function webPaths(){
  const lite={...paths,routes:paths.routes.map(route=>!route.sides?route:{...route,
    sides:route.sides.map(side=>({line:[],marks:side.marks.map(({id,name})=>({id,name}))}))})}
  const plugin={name:'inline-web-paths',setup(build){
-   build.onLoad({filter:/[\\/](data[\\/](teacher-readings|za-field-names|atlas|anatomy)\.json|src[\\/](\w+\.css|timeAtlas\w*\.html))$/},async({path})=>{
+   build.onLoad({filter:/[\\/](data[\\/](teacher-readings|za-field-names|atlas|anatomy|lung-knowledge|course)\.json|src[\\/](\w+\.css|timeAtlas\w*\.html|timeAtlasLibraryData\.json))$/},async({path})=>{
      const json=path.endsWith('.json')
      const source=await readFile(path,'utf8')
      if(source.includes('@@'))throw Error('不能压缩含构建占位符的资料 '+path)

@@ -2,7 +2,7 @@ import {row,group,pick,figure,circle,line,text,path,compare} from './timeAtlasSt
 import {across,reading,original,tabs,evidence,gold,mint,blue,rose,ink} from './timeAtlasSeminarKit.js'
 
 const times=['平素与背景','这一刻','随后补记']
-function material(c,i){
+export function material(c,i){
  if(i===0){
   const [title,at,a,b]=c.stories[i]
   return {title,lines:[['甲说平日遇冷常多添衣。',at+a,'次日甲说该感受已过去。'],['乙说平时少留意冷暖。',at+b,'次日乙仍未报告变化。']],
@@ -63,7 +63,7 @@ function comparison({diagram:i,showBand},c,controls){
   ...across([reading('另查病势和质势',39,{tab:2}),reading('体质、一次感受和证',22,{period:[0,2,0][i]})]),
   quiz:['灰线是可以套给读者的分界值吗？',['可以','没有数值'],1,'原图没有个人刻度。']}
 }
-function trends({tendency:i},c,controls){
+export function trends({tendency:i},c,controls){
  const item=c.bookLessons.get('R16'),r=item.rows[i]
  const arrow=(a,b,x,y,col)=>{
    const angle=Math.atan2(y-b,x-a)
@@ -128,7 +128,7 @@ const water=[
  ['病位','多见于肺','脾、肾'],
  ['常见病机','原表从外邪犯肺与肺失宣降说起。','原表从脾或肾阳虚、两者同虚，谈运化与气化。']
 ]
-function contrastWater({waterMode:k,criterion:i,teapot:j},c,controls){
+export function contrastWater({waterMode:k,criterion:i,teapot:j},c,controls){
  const [title,x,y]=water[i],r=c.bookLessons.get('R25')
  controls+=row('分开材料','waterMode',['表 5 读列','提壶揭盖'],k,2)
  if(k){

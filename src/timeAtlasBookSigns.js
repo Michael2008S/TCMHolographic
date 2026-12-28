@@ -97,14 +97,14 @@ function words({dimension:i,format:f,motion},c,controls){
    quiz:empty?['这一项在原段有成组明例吗？',['有','未单列'],1,'另在多象的段落看到洪脉。']:
      [list.join('、')+'在这里对读哪方面？',[title,dimensions[(i+1)%9][0]],0,'此处只看'+key+'。']}
 }
-const mix=[
+export const mix=[
  ['濡','脉位较浅','形细、力弱','固定细和弱，与弱脉只换深浅。'],
  ['弱','脉位较深','形细、力弱','与濡的区别在此例落到脉位。'],
  ['洪','形态与气势','力量与来去','一名下同时谈形大、波涛之势、来盛去衰。'],
  ['弦细数','弦、细、数','三个名称相兼','弦的比喻、细的形态、数的至数，分别保留。'],
  ['细略滑','细、滑','程度词“略”','“略”限定后一项，不能从文字读出刻度。']
 ]
-function multiple({mixed:i,wrist,arm},c,controls){
+export function multiple({mixed:i,wrist,arm},c,controls){
  const [name,a,b,n]=mix[i],[,label,p]=c.organLink(1).tissue
  const scene=wrist?{spot:[[arm?-p[0]:p[0],p[1],p[2]],gold,(arm?'右':'左')+label,'区域示意'],legend:'只示腕部，不标寸关尺或下指点'}:undefined
  return {title:name+' · '+(i<3?'一名多象':'相兼用语'),controls:controls+row('多种特征如何合读','mixed',mix.map(t=>t[0]),i,3)+row('分开看参照','wrist',['词义','腕部区域'],wrist,2)+(wrist?row('换侧','arm',['左','右'],arm,2):''),

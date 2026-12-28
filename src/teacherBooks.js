@@ -1,4 +1,5 @@
 // 教案编号和图谱节点分属不同的表。命中书课不会增加图谱边，也不能指定模型坐标。
+import {topicBook} from './timeAtlasLibrary.js'
 import {normalize} from './knowledge.js'
 import {simplifiedCommand} from './chineseScript.js'
 import {organs} from './relations.js'
@@ -293,6 +294,16 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
    const suggestions=privateIndex?.near(q)||[]
    return {index:true,query:q,suggestions,choices:suggestions.map(s=>s.item)}
  }
+ // 精确的跨章问题优先于模糊短词，不影响编号、追问或安全过滤。
+ if(explicit){
+   const word=original==='两册图50'?original:q
+   const focus={'采药法时':['PB372.5','R12'],'升降法时':['PA274.6','circle'],'五味互含':['PA402.3','D3'],'显候与隐候':['PA202.5','Q11']}
+   if(word==='两册图50')return {index:true,query:word,targets:[topicBook(word)],plates:plates50}
+   if(Object.hasOwn(focus,word)){
+     const [card,peer]=focus[word]
+     return {index:true,query:word,targets:[topicBook(word)].filter(Boolean),card,peer}
+   }
+ }
  if(explicit&&/^[易道象]之篇/.test(q))return nearby()
  const path=explicit&&privateIndex?.pathFor(q)
  if(path&&!primary.some(t=>cleanBook(t.title)===q))return {item:path}
@@ -335,6 +346,8 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
    return {item,panel}
  }
  if(!explicit)return null
+ const target=topicBook(q)
+ if(target?.version>=43)return {index:true,query:q,targets:[target]}
  const hits=privateIndex?.find(q)||[]
  if(hits.length===1)return {item:hits[0]}
  return hits.length?{index:true,query:q,choices:hits}:nearby()
