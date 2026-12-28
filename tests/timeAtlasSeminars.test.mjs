@@ -891,3 +891,24 @@ test('V5.62　图 81、六爻和名称分别留空，图 82 不增正文的质',
   assert.equal(x.bids.includes('B357.2'),!!detail)
  }
 })
+
+test('V5.63　原文次序与三问可换序，地候、加工和配伍不改同段三轨',()=>{
+ assert.equal(studyTopic('采药法时').selection.sourceNo,3)
+ for(const [sourceNo,track] of [0,2,2,1,1,2].entries())for(const arrange of [0,1]){
+   const s={sourceNo,arrange},v=check(63,s)
+   assert.equal(v.quiz[2],track)
+   assert.equal(v.plot.match(/>—</g).length,2)
+   if(arrange)assert(v.plot.indexOf('>用时说<')<v.plot.indexOf('>采集<'))
+   for(const dimension of [0,1,2])for(const expand of [0,1]){
+     const x=check(63,{...s,tab:2,dimension,expand})
+     assert.equal(v.plot.split('</svg>')[0],x.plot.split('</svg>')[0])
+     assert.equal(x.bids.includes(['B373.6','B375.2','B375.6'][dimension]),!!expand)
+   }
+ }
+ for(const season of [0,1,2,3]){
+   const v=[0,1].map(graph=>check(63,{tab:1,graph,season}))
+   assert.notEqual(v[0].title,v[1].title)
+   assert.equal(v[1].title[0],v[0].title[0])
+   assert.equal(goDeeper(32,{tab:0,...v[1].links[0].selection}).find(t=>t.version===63).selection.season,season)
+ }
+})

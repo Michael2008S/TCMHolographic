@@ -334,6 +334,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('part',7);await has('studyHeading',/肉桂/);await act('tab',1);await act('aspect',3);await has('studyGraphic',/图心未列/)
  await act('aspectCenter',0);await has('studyHeading',/色/);await fits()
  await act('tab',2);await act('detail',1);await has('studyText',/旋覆/);await act('exception',1);await has('studyText',/蔓荆子/)
+ await open(63);await act('arrange',1);await has('studyGraphic',/冬末、春、夏/)
+ await act('sourceNo',3);await has('studyHeading',/采集/);await act('tab',1);await act('season',2)
+ await has('studyHeading',/秋 · 图 69/);await act('graph',1);await has('studyHeading',/秋 · 图 70/);await fits()
+ await act('tab',2);await act('expand',1);await has('studyGraphic',/论时未定季/);await act('dimension',1)
+ await has('studyText',/采集轨/);await has('studyGraphic',/论时未定季/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

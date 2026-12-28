@@ -304,6 +304,22 @@ export function goDeeper(version,s){
      else if(version===61&&s.taste===2&&s.sub===0||version===24&&s.tab===1)selection={tab:1}
      label=selection.tab===1?'图 82 · 甘草合参':selection.tab===2?'另读花与子的反例':'对读草木部位与六爻'
    }
+   if(item.version===63){
+     if(version===24&&s.tab!==0||version===41&&s.tab!==3||version===54&&s.tab!==2||version===59&&s.tab!==3||version===62&&s.tab!==0)continue
+     if(version===24||version===41){
+       if(s.facet>=10&&s.facet<=12)selection={tab:2,dimension:s.facet-10}
+       else if(s.facet===3)selection={tab:1}
+       else if(s.facet!==9)continue
+     }
+     if(version===32){
+       if(s.tab!==0||s.scale!==3||s.spoke%3)continue
+       selection={tab:1,season:(s.spoke/3+3)%4}
+     }
+     if(version===55)selection={tab:1,season:s.season}
+     if(version===62)selection={sourceNo:4}
+     if(version===59)selection={sourceNo:5}
+     label=selection.tab===1?'图 69 与 70 · 两种读法':'生成、采集、用时说分读'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
