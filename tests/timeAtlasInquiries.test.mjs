@@ -297,6 +297,23 @@ test('V5.76 俗语不能定脏，撤发动仍能查所应，认知义与所藏�
 
 test('V5.76 换例与重复引用的边界',()=>transfer(76,"先认日常表达","另能说明怒的配属"))
 
+test('V5.77 撤回醒后叙述不否定梦，两支可以独立收起，古注与拟读不同',()=>{
+ const a=play(77,{},['where',3],['record',7],['where',2])
+ assert.match(a.plot,/梦境已列，回忆缺记/);assert.match(a.plot,/魂.*识神/);assert(!a.scene)
+ for(let record=0;record<16;record++)for(let ways=0;ways<4;ways++){
+  const x=view(77,{record,ways})
+  assert.equal(x.bids.includes('BRFNU67T'),!!(record&4&&ways&2))
+  assert.equal(x.bids.includes('BRFKPHEL'),!!(record&4&&ways&1))
+  assert.equal(x.quiz[2],3-((record&4)?2:0)-((record&8)?1:0))
+ }
+ const b=view(77,into(34,{moment:2},77))
+ assert.match(b.title,/醒后能述/)
+ assert.match(play(77,{},['tab',1],['kind',2]).bodyText,/考证/)
+ assert.match(view(77,{tab:1,record:7}).plot,/回忆缺记/)
+})
+
+test('V5.77 换例与重复引用的边界',()=>transfer(77,"可以问情景如何变化","两种提问可以并列"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

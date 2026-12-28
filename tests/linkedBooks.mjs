@@ -434,6 +434,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('emotion',4);await has('studyHeading',/先读用法/)
  await act('tab',1);await act('sense',2);assert.deepEqual(await el('studyGraphic').locator('svg text').allTextContents(),['思','喜','怒','忧','恐']);await fits()
  await act('tab',2);await has('studyGraphic',/气下/);await act('word',1);await has('studyGraphic',/记持/);assert.doesNotMatch(await text('studyGraphic'),/气下/)
+ // V5.77 梦、听见与记起
+ await open(77);await act('where',3);await act('record',7);await act('where',2);await has('studyGraphic',/梦境已列，回忆缺记/)
+ await act('ways',1);await has('studyGraphic',/梦中情景/);await fits()
+ await act('tab',1);await act('kind',2);await has('studyText',/校勘/)
+ await act('tab',2);await act('scope',0);await has('studyHeading',/形体与感应/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

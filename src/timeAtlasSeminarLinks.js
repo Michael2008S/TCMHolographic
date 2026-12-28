@@ -425,6 +425,13 @@ export function seminarLinks(shelves,version,s){
      if(version===16)selection=s.tab===3?{tab:1}:s.cell===4?{tab:2,word:1}:s.cell===2?{tab:1,sense:0}:{emotion:s.cell%5,mask:2}
      label=selection.tab===1?'比较思考与情志':selection.tab===2?'分开志与恐':version===49?'另问五志从何而发':'把用词、所应和气机分开问'
    }
+   if(item.version===77){
+     if(version===34&&s.tab>1||version===16&&s.tab===0)continue
+     if(version===34&&s.tab===1)selection={tab:1,kind:s.firstIssue===4||s.otherIssue===4?2:0}
+     else if(version===16&&s.tab!==3)selection={where:s.tab===2&&s.cell===3?1:s.tab===2&&s.cell===4?3:2}
+     else selection={where:[0,0,3,1,2,1][s.moment??s.stepIndex]}
+     label=selection.tab?'记忆旁注 · 分辨两种说法':'听同一声钟 · '+['听见','随声而动','梦中变化','醒后能述'][selection.where]
+   }
    options.push({version:item.version,selection,label})
  }
  return options
