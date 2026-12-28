@@ -103,7 +103,7 @@ function weather({context:j},c,controls){
   plot:figure('春秋两个书面例，温度计读数相同',200,graphic)+(j===2?evidence(item,2):compare('书中例','春秋同温','另读 R28',item.rows[j].to)),
   caption:'取第二册的春秋例。两图的温度始终相同。',bodyText:['保留温度计读数，暂时放下开合的解释。','作者谈春发秋收时又换用腠理开合来比较。这是作者对语境的说明。','另看第一册讨论常位与时地的段落。换背景时，还要查资料来源、人数和概率。'][j],
   contrast:'气象实测、时序常位仍由原页面独立控制。此例从书中取值，未读取天气、体感或个人记录。',refs:'Ⅱ 35–37　Ⅰ 187–194、292',
-  teachers:[original('R28',j)],...across([reading('换一个前提',26,{tab:3}),reading('看同季三例',27,{tab:1})]),
+  teachers:[original('R28',j),original('R07',j===0?0:j===1?2:1)],...across([reading('换一个前提',26,{tab:3}),reading('看同季三例',27,{tab:1})]),
   quiz:['20 °C 来自哪里？',['当地实测','书中例子'],1,'两个相同读数用于比较语境。']}
 }
 function timing({timing:k,side:i},c,controls){

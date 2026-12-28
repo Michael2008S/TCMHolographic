@@ -11,7 +11,8 @@ import {stages as life} from './lifeStages.js'
 import {thinking} from './timeAtlasStudyMind.js'
 import {stops as inscriptions} from './inscriptions.js'
 import {changes as imbalance} from './timeAtlasStudyYinYang.js'
-import {hours,qi as climate} from './timeAtlasCycles.js'
+import {hours,qi as climate,qBase,terms,clock,dateOf} from './timeAtlasCycles.js'
+import {termStart} from './solarTerms.js'
 import {describe,gua,levels,operations} from './timeAtlasYiLab.js'
 import * as yi from './timeAtlasYiModel.js'
 import {waterNodes,waterEdges,paths as waterPaths} from './timeAtlasStudyWater.js'
@@ -27,4 +28,9 @@ const {short,markedPoint,vessels}=network
 
 // Only vetted, bundled records enter lesson templates. Optional PDFs and
 // personal packets are opened in the isolated teacher reader, never here.
-export const materialIndex={officers,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}
+// Follow the current Lichun-to-Dahan cycle without changing the shared clock.
+const calendar={terms,qBase,boundary(t,i){
+ const ms=termStart(t.y-Number(t.i===23),i)
+ return dateOf(ms)+' '+clock(ms)
+}}
+export const materialIndex={calendar,officers,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}

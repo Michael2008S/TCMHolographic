@@ -222,6 +222,14 @@ export function goDeeper(version,s){
      else selection={side:s.side,source:version===36&&s.excerpt!==0?1:0}
      label='肺经例 · 感、见与解释'
    }
+   if(item.version===54){
+     if(version===13&&s.organ!==3||version===28&&s.tab!==2||version===29&&s.tab!==1||version===48&&s.tab!==0)continue
+     if(version===13)selection={tab:1,role:s.role===4?1:0}
+     if(version===28)selection={cycle:2}
+     if(version===38)selection={cycle:1}
+     if(version===32&&s.tab===2)selection={tab:2,context:[0,2,1][s.context]}
+     label='肺主治节 · 另读图 43'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

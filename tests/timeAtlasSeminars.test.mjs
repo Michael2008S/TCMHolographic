@@ -703,3 +703,23 @@ test('V5.53　经文才有真实节选索引，四类本象与研究解释都无
   assert(!x.scene)
  }
 })
+
+test('V5.54　图43按二十四节气分序，换刻度不改身体节律，冬末跨年不串周期',()=>{
+ for(let solar=0;solar<24;solar++)for(let cycle=0;cycle<3;cycle++){
+  const samples=[0,1,2].map(scale=>check(54,{solar,scale,cycle}))
+  assert.equal(new Set(samples.map(v=>v.plot)).size,1)
+  assert(samples[0].plot.startsWith('<div class="studyFig">'))
+  assert(!samples.some(v=>v.scene))
+  assert.match(samples[1].bodyText,/北京时间约 \d{4}-\d\d-\d\d/)
+  assert(!samples[2].bodyText.includes('北京时间'))
+  assert(samples.every(v=>ctx.calendar.terms.every(t=>v.plot.includes(t.name))))
+  const id=ctx.calendar.qBase[Math.floor(((solar+1)%24)/4)]
+  assert.equal(samples[0].plot.split(ctx.climate[id]).length,3)
+ }
+ const jan=read(at('2027-01-25','14:00'))
+ assert.equal(jan.i,23)
+ assert.match(ctx.calendar.boundary(jan,0),/^2026-02/)
+ assert.match(ctx.calendar.boundary(jan,23),/^2027-01/)
+ assert.equal(bookSeminars('R07').find(t=>t.version===32).selection.tab,2)
+ for(let role=0;role<4;role++)check(54,{tab:1,role})
+})

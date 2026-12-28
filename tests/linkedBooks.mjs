@@ -285,6 +285,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  assert.doesNotMatch(await text('legend'),/LU10|LU11/)
  await act('source',2);await has('studyGraphic',/不绘线/);await act('tab',1);await act('record',2);await has('studyHeading',/经气解释/)
  await act('tab',2);await act('kind',2);await act('material',1);await has('studyHeading',/换一份/);await act('material',2);await has('studyHeading',/材料对题/);await fits()
+ await open(54);await act('seasonPick',1);await act('within',3);await has('studyHeading',/夏至/)
+ const sample54=await el('studyGraphic').locator('svg').last().innerHTML()
+ await act('scale',1);await has('studyText',/北京时间约/);await fits()
+ await act('scale',2);await act('seasonPick',3);await act('within',3);await has('studyHeading',/冬至/)
+ assert.equal(await el('studyGraphic').locator('svg').last().innerHTML(),sample54)
+ await el('studyGraphic').locator('svg').first().evaluate(svg=>svg.scrollIntoView({block:'center'}))
+ await shot('books-54-'+Number(phone));await act('cycle',2);await has('studyText',/卫气/)
+ await act('tab',1);await act('role',2);await has('studyHeading',/相傅/);await fits()
+ await act('tab',2);await act('context',1);await has('studyText',/同感/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
