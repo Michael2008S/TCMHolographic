@@ -1,9 +1,9 @@
 {
   "format": "guanluo-review-progress",
   "schema": 1,
-  "version": "5.24.0-preview.1",
-  "build": "57f1ba30b7",
-  "digest": "c0d41e1f79b8251d9c4588d77c45fb1a3fc1c0f1da1376062da945f7645bfde2",
+  "version": "5.42.0-preview.1",
+  "build": "38f5299d99",
+  "digest": "8068598d6e656ebf6e14d75846354cb4ecf8e76f58cd7a85039ec6f9924bd9b9",
   "total": 2725,
   "pending": 2725,
   "signed": 0,
