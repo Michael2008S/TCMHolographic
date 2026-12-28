@@ -44,9 +44,10 @@ if(process.argv.includes('--web')){
  const {manifest,chunks}=await splitGeometry()
  const {webPaths}=await import('./web-paths.mjs')
  const catalog=await webPaths()
- const online=stamp(await page(catalog.wrap(await bundle([webGeometry(manifest),catalog.plugin],false))))
- await writeChunks('release/pwa/',chunks)
+ const {webSeminars}=await import('./web-seminars.mjs')
  await mkdir('.work/web',{recursive:true})
+ const online=stamp(await page(catalog.wrap(await bundle([webGeometry(manifest),catalog.plugin,await webSeminars()],false))))
+ await writeChunks('release/pwa/',chunks)
  await writeFile('.work/web/index.html',online)
  // V2 Plus is a distinct public client. Share the same catalogue, immutable
  // models, receiver protections and edition, while retaining its own runtime.

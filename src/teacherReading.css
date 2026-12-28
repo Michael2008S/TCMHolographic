@@ -1,0 +1,41 @@
+#readingDesk{width:min(94vw,670px);max-height:91vh;max-height:91dvh;font-size:15px;line-height:1.65}
+#readingDesk[open]{display:flex;flex-direction:column}
+#readingDesk .readingHead{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #355261;color:#a3ddcf;font-size:13px;letter-spacing:.04em}
+#readingDesk .readingHead button:last-child{margin-left:auto}
+#readingDesk button,#readingDesk input{font:inherit;min-height:36px;line-height:1.5;max-width:100%;white-space:normal}
+#readingDesk button{font-size:14px;text-align:left;border-radius:9px;padding:6px 11px;border:1px solid #365561;background:#19303d;color:#d6eae9;overflow-wrap:anywhere}
+#readingDesk button:hover,#readingDesk button:focus-visible{border-color:#79dfc6;color:#9ce6cf}
+#readingDesk button[aria-pressed=true],#readingDesk form button{background:#ace6cf;color:#0f2c30;border-color:#ace6cf}
+#readingDesk .readingBody{overflow:auto;padding:18px 22px 24px;overscroll-behavior:contain}
+#readingDesk .readingBody>*+*{margin-top:14px}
+#readingDesk h2{font:600 23px/1.5 "Songti SC",serif;overflow-wrap:anywhere}
+#readingDesk h3{font:600 14px/1.5 system-ui;margin:18px 0 9px;color:#9be4cc}
+#readingDesk p{font-size:14px;line-height:1.7;margin-bottom:0}
+#readingDesk small,#readingDesk .byline{color:#b4cbd3;font-size:13px}
+#readingDesk .readingEdge{background:#183842;border-left:3px solid #84d7b9;padding:11px 16px 14px;border-radius:0 10px 10px 0}
+#readingDesk .readingRelation{display:grid;grid-template-columns:minmax(60px,auto) auto 1fr;align-items:center;gap:8px;margin:9px 0;overflow-wrap:anywhere}
+#readingDesk .readingRelation b{font-size:16px;font-weight:550}
+#readingDesk .readingRelation span{font-size:13px;color:#f5d198}
+#readingDesk .readingEdge .readingChips{margin-top:10px}
+#readingDesk .readingList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#readingDesk .readingChips,#readingDesk form{display:flex;flex-wrap:wrap;gap:7px}
+#readingDesk form input{color:#e3f1f5;min-width:0;flex:1;background:#0d2028;border-radius:9px;border:1px solid #395768;padding:6px 10px;font-size:16px}
+#readingDesk form input::placeholder{color:#92b0bb}
+#readingDesk details{border-bottom:1px solid #34505b;padding:10px 0}
+#readingDesk summary{cursor:pointer;color:#b7e5da}
+#readingDesk summary+.readingList{margin-top:8px}
+#readingDesk a{display:block;text-decoration:underline;text-underline-offset:4px;color:#99e4c9}
+#readingDesk .readingCaution{border-left:3px solid #ae8f5e;padding:8px 12px;font-size:13px;color:#e9cf9f}
+#readingDesk img,#readingDesk .readingWater svg{display:block;width:100%;height:auto;border-radius:7px}
+#readingDesk .readingWater svg{max-height:360px}
+#readingDesk button:focus-visible,#readingDesk a:focus-visible{outline:2px solid #f6c47c;outline-offset:2px}
+#readingDesk .readingChips:empty{display:none}
+#transcript .bookActions button:first-child,#suggestions #openReadingDesk{color:#11352f;background:#a7e5cf;border-color:#a7e5cf}
+@media(max-width:600px){
+ #readingDesk .readingHead{padding:9px 14px}
+ #readingDesk .readingBody{padding:14px 15px 20px}
+ #readingDesk .readingList{grid-template-columns:1fr}
+ #readingDesk .readingRelation{display:flex;flex-wrap:wrap}
+ #readingDesk .readingRelation b{font-size:15px}
+ #readingDesk .readingEdge{padding:9px 12px}
+}

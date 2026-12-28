@@ -18,6 +18,7 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(timeAtlas|journeys)/,'time/clockComparison'],
+ [/^timeAtlas(?:$|Book|Library|Study|Seminar)/,'time/linkedBooks'],
  [/^timeAtlas$/,'core/browser core/explore'],
  [/^(guideTask|guideConstraints|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideQuiz|guideEvidence|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
@@ -57,6 +58,7 @@ const modules=[
  [/^(observation|personalMap|revisit|visits)/,'v35 roadmap/personalMap v39/revisit story/visitBackup'],
  [/^(network|relation|pairedPaths|pathSequence)/,'core/networkLink body/networkPairs v42 v411/pairedPaths site/networkSite'],
  [/^(cultureTalk|localLesson|creator)$/,'roadmap/roadmapAI'],
+ [/^(teacher|pocket)/,'roadmap/teacherReading'],
  [/^(pocket|lecture|sceneAnswer|teacher|shotLanguages)/,'roadmap/roadmapAI v414/fieldChat v39 v34 v461'],
  [/^(welcome|navigation|publicScene|quickstart)/,'core/welcome roadmap/publicScene story/navigation story/quickstart story/firstWalk'],
  [/^(deckLink|courseStop|qiDirections)$/,'v38/qiDirections v414/motionLesson'],
@@ -72,8 +74,12 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
-     if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|web-compression|web-paths|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
+     if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|web-compression|web-seminars|web-paths|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
+       continue
+     }
+     if(path==='data/teacher-readings.json'){
+       keys.push('core/sceneContext','roadmap/roadmapAI','roadmap/teacherReading','site/meshDemand','site/pwa')
        continue
      }
      if(/^src\/mobile(Guide|Scene|Assets|Speech|Cache)\.(js|html)$/.test(path)||path==='tests/mobile-guide.mjs'){

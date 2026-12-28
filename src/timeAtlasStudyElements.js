@@ -2,6 +2,8 @@ import {names,body,row,group,linked,figure,text,line,circle,polar,compare,color}
 import {phases,stems} from './timeAtlasCycles.js'
 import {organs} from './relations.js'
 
+import {roleFor} from './timeAtlasStudyRelations.js'
+
 // Five different readings of one organ. The outer index stays fixed when
 // changing the analogy. These are the author's examples, never new graph edges.
 export const inside=[
@@ -79,8 +81,8 @@ function render({tab,organ:i,inner:j,tie,axis,stem}){
    caption:'点外圈，看同一脏的不同功能怎样取象。虚线仅作索引。',
    bodyText:items[j][1]+' '+(i===j?'这一项讲本行的基调。':base.contrast),
    contrast:'换一个问题，若谈他脏影响，可读作“'+others[i]+'”。这里才涉及脏与脏的联系。',
-   related:group('换一层读',linked(0,'查'+names[i]+'的主要功能')+linked(1,'看鱼际的两层配属')),
-   links:[{version:13,selection:{organ:i,role:0}},{version:19,selection:{}}],
+   related:group('换一层读',linked(0,roleFor(i,j).label)+linked(1,'固定例 · 鱼际的两层配属')),
+   links:[{version:13,selection:roleFor(i,j).selection,why:'从兼性回读相关主职'},{version:19,selection:{},why:'另看鱼际的经与穴配属'}],
    refs:'Ⅰ 406–407、'+pages[i]+' · 五脏互藏为作者的探讨'}
  }
  if(tab===1){

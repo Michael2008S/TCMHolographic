@@ -32,7 +32,7 @@ const images=[
 ]
 const roleMap={season:'四季',annual:'岁运',host:'主运',visitor:'客运'}
 const initial=at('2026-09-25','04:00')
-export function setupTimeAtlas({getSource,pause,navigate}){
+export function setupTimeAtlas({getSource,pause,navigate,studySource}){
  const host=document.createElement('div')
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
@@ -42,7 +42,16 @@ export function setupTimeAtlas({getSource,pause,navigate}){
  const txt=(id,s)=>$(id).textContent=s
  const html=(id,s)=>$(id).innerHTML=s
  const shell=$('screen'),motionView=setupMotion($),environment=setupEnvironment($,jump)
- const studyView=setupStudy($,render)
+ const studyView=setupStudy($,render,studySource)
+ if(studySource){
+   const read=document.createElement('button')
+   read.type='button';read.textContent='回查本课所引页'
+   read.onclick=e=>{
+     e.stopPropagation()
+     studySource($('studyHeading').textContent,$('studyRefs').textContent)
+   }
+   $('studyRefs').after(read)
+ }
  const yiView=setupYi($,render,jump)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
@@ -137,7 +146,7 @@ function body(s){
  const lit=motionView.update(s,mode===3)
  guideView.update(s,o,mode,type==='记录对照'?duo[1]:s)
  const yi=yiView.update(s,mode===6)
- const overlay=studyView.update(mode===7)||yi
+ const overlay=studyView.update(mode===7,s,duo)||yi
  const guided=mode===5
  draw?.({mode:guided?0:mode,overlay,channels:overlay?overlay.routes:guided?[s.h]:mode?[]:channels,o,tint:color,choice,feature:guided?'sense':feature,link,lit,mentions,env,pin})
 }
@@ -346,9 +355,9 @@ async function open(direct=false){
 init();stop()
 document.getElementById('openTimeAtlas').onclick=()=>open()
 document.getElementById('openStudyAtlas').onclick=()=>launch({mode:7,version:13})
-return {open,lookup(q){
+return {open,fromBook:launch,lookup(q,advancedOnly=false){
  const target=studyTopic(q)
- if(!target)return false
+ if(!target||advancedOnly&&!(target.version>=25))return false
  launch(target)
  return true
 },get active(){return shell.open}}

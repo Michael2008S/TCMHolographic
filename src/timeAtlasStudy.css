@@ -17,6 +17,8 @@
 #studyPlot,#studyPanel{min-width:0}
 .studyGroup{margin:10px 0}
 .studyGroup small,#studyCaption,#studyRefs{display:block;margin:5px 0;line-height:1.65}
+#studySource button{display:block;margin:8px 0}
+#studyList button{text-wrap:balance}
 #studyRefs{color:var(--gold);font-size:13px}
 .studyRow{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
 .studyLinks,.studyShortcuts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
@@ -83,3 +85,19 @@
  .studyTrace{animation:traceWater 1s linear}
  @keyframes traceWater{from{stroke-dasharray:6 5;stroke-dashoffset:55}to{stroke-dasharray:6 5;stroke-dashoffset:0}}
 }
+
+/* 课程分组只切换目录。沿链接走时，保留确切选项和来处。 */
+#studyShelves,#studyTrail{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:5px auto 9px}
+#studyTrail[hidden]{display:none}
+#studyShelves button,#studyTrail button{font-size:14px;border:1px solid #476761;color:var(--sea);padding:6px 14px;white-space:normal}
+#studyTrail{max-width:1090px;background:#123332;border-radius:9px;padding:7px;font-size:14px;color:#c2e7da;justify-content:flex-start}
+#studyTrail button{color:var(--gold)}
+#studyShelves button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+#studyGraphic .studyWitness{display:block;text-align:right;font-size:12px;line-height:1.6;color:#9bd7c6;margin-top:6px}
+@media(max-width:1000px){
+ #studyShelves{display:none}
+ #studyTrail button{padding:8px}
+}
+@keyframes atlasReadAcross{to{transform:translateX(163px)}}
+.studyScan{animation:atlasReadAcross 4s linear infinite alternate paused}
+[data-study-active][data-reading-play] .studyScan{animation-play-state:running}

@@ -29,12 +29,13 @@ async function siteServer(){
  const server=createServer(async(req,res)=>{
    const file=req.url.split('?')[0].slice(1)||'index.html'
    const model=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(file)
-   if(!model&&!Object.hasOwn(type,file)||req.headers.host!=='127.0.0.1:'+server.address().port){
+   const seminar=/^seminar-[a-f0-9]{16}\.js$/.test(file)
+   if(!model&&!seminar&&!Object.hasOwn(type,file)||req.headers.host!=='127.0.0.1:'+server.address().port){
      res.writeHead(404);res.end();return
    }
    try{
      const body=await readFile('release/site/'+file)
-     res.writeHead(200,{'Content-Type':model?'application/octet-stream':type[file],'Cache-Control':'no-cache'})
+     res.writeHead(200,{'Content-Type':seminar?'text/javascript':model?'application/octet-stream':type[file],'Cache-Control':'no-cache'})
      res.end(body)
    }catch{res.writeHead(500);res.end()}
  })

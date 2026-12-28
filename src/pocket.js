@@ -137,7 +137,7 @@ export function summary(a){
  return sentences.join('。')+'。'+(a.end&&a.list.length>1?'这是一条间接路径，不表示因果。':'')
 }
 
-export function setupPocket({guideMaker,openReading,openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
+export function setupPocket({openBookQuestion,guideMaker,openReading,openLayers,openStill,chat,showChat,observation,conversation,playPlan,openConcept,explore,graphEvidence,pause,currentPath}){
  const $=id=>document.getElementById(id)
  const modal=$('pocket'),out=$('pocketAnswer'),input=$('pocketQuery')
  const body=modal.querySelector('.pocketBody')
@@ -306,6 +306,7 @@ export function setupPocket({guideMaker,openReading,openLayers,openStill,chat,sh
   if(cloud.dataset.retry){delete cloud.dataset.retry;cloud.open=false;cloud.dispatchEvent(new Event('retry'))}
   cancelChat()
   cancelGuide?.();guided='';cancelPlan?.();stopMic();reader.stop();status.textContent=''
+  if(!prepared&&!resolved&&openBookQuestion?.(q,()=>{modal.close();input.value='';prior=null}))return
   if(!prepared&&!resolved&&guideMaker?.request(q)){modal.close();input.value='';return}
   if(!prepared&&observation.handle(q)){input.value='';return}
   if(!prepared&&greeting(q))return talk(q,welcome)

@@ -12,6 +12,7 @@ DOCS = (
     'docs/desktop.md', 'docs/projection.md', 'docs/flash.md',
     'docs/competition-delivery.md', 'docs/guide-trial.html',
     'docs/time-atlas.md', 'docs/yi-atlas.md', 'docs/medical-study.md',
+    'docs/linked-books.md', 'docs/teacher-reading.md',
 )
 
 

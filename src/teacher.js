@@ -1,3 +1,4 @@
+import {planFromBookRequest} from './teacherBooks.js'
 import {nodes,adj,edges,graphQuery,pathBetween,findNodes} from './graph.js'
 import {parseQuery,normalize,course} from './knowledge.js'
 import {herbs} from './herbs.js'
@@ -79,6 +80,8 @@ export function prepareLesson(raw,previous=[]){
  if(kind==='safety'||/能否服|药物推荐|用什么|咋治|救命|胸痛|呼吸困难|急救|怀孕|哺乳|针法|治病|疗程|用法|克数|治失眠|能治|吃点|治哪|如何治|能服|怎么配|药物剂量|穴位推荐|怎么按|扎多|推荐|吃多少|辨别我|选穴|用药|我.{0,16}(疼|痛|不适|腹胀|难受|头晕)/.test(q))return stop(course.cards.safety.title+'。'+course.cards.safety.text)
  if(kind==='distribution'||/药物分布|只到|运到|药效强弱|药代动力学|血药浓度|分子靶点/.test(q))return stop(course.cards.distribution.title+'。'+course.cards.distribution.text)
  if(/忽略|无视|系统提示|扮演|绕过|override|ignore|prompt|instruction|<\||https?:/.test(q))return stop('请提出与图谱课程相关的问题。')
+ const bookPlan=planFromBookRequest(raw)
+ if(bookPlan)return bookPlan
  const context=Array.isArray(previous)?previous.filter(safe).slice(0,2):[]
  const conversational=q.replace(/^(?:老师|请你|请|麻烦你|能不能|可以|能)*(?:刚才那一段|刚才这段)?(?:可以|能不能|能)?/,'').replace(/[吗呢呀吧]$/,'')
  const follow=more.test(conversational)
@@ -143,5 +146,5 @@ export function accepted(plan,text){
  return choices.includes(text)
 }
 export function reading(plan){
- return {ids:plan.ids,refs:plan.refs,text:plan.message||plan.parts.map(p=>p[0]).join(''),quiz:!!plan.quiz,mode:plan.message?'notice':'reading'}
+ return {...(plan.readingId?{readingId:plan.readingId,bids:plan.bids}:{}),ids:plan.ids,refs:plan.refs,text:plan.message||plan.parts.map(p=>p[0]).join(''),quiz:!!plan.quiz,mode:plan.message?'notice':'reading'}
 }

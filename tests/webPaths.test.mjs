@@ -27,7 +27,7 @@ test('缺少解压支持时仍能浏览经络与穴位的文字索引',async()=>
 })
 
 test('网页内嵌索引、时间图和样式逐字还原，不要求浏览器解压流或额外请求',async()=>{
- const files=['data/za-field-names.json','data/atlas.json','data/anatomy.json','src/timeAtlas.html','src/timeAtlas.css','src/timeAtlasYi.css','src/timeAtlasStudy.css']
+ const files=['data/za-field-names.json','data/atlas.json','data/anatomy.json','src/timeAtlas.html','src/timeAtlas.css','src/timeAtlasYi.css','src/timeAtlasStudy.css','src/teacherReading.css','src/observation.css','src/agentMode.css','src/guideUI.css','src/bodyRings.css']
  const contents=files.map((f,i)=>`import f${i} from './${f}'${f.endsWith('.json')?" with {type:'json'}":''}`).join('\n')+
   '\nglobalThis.values=['+files.map((_,i)=>'f'+i).join(',')+']'
  const {outputFiles}=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,plugins:[plugin],write:false,minify:true,charset:'utf8',legalComments:'none'})

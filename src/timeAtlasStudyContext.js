@@ -1,0 +1,28 @@
+import {herbs,herbSources} from './herbs.js'
+import {layouts,facets,sweet} from './timeAtlasStudyMateriaMedica.js'
+import {lessons as cases} from './cases.js'
+import {formulas,pathways} from './study.js'
+import {stories,evils,traces} from './timeAtlasStudyConstitution.js'
+import {organLink} from './timeAtlasOrgans.js'
+import {clues,mechanisms} from './timeAtlasStudyReasoning.js'
+import {stages as life} from './lifeStages.js'
+import {thinking} from './timeAtlasStudyMind.js'
+import {stops as inscriptions} from './inscriptions.js'
+import {changes as imbalance} from './timeAtlasStudyYinYang.js'
+import {hours,qi as climate} from './timeAtlasCycles.js'
+import {describe,gua,levels,operations} from './timeAtlasYiLab.js'
+import * as yi from './timeAtlasYiModel.js'
+import {waterNodes,waterEdges,paths as waterPaths} from './timeAtlasStudyWater.js'
+import {bookLessons} from './teacherBooks.js'
+import {shuRows} from './timeAtlasStudyRivers.js'
+import {edition,readings} from './readings.js'
+import {channels} from './routes.js'
+import * as network from './timeAtlasStudyChannels.js'
+import {inside,axes} from './timeAtlasStudyElements.js'
+import {roleFor} from './timeAtlasStudyRelations.js'
+
+const {short,markedPoint,vessels}=network
+
+// Only vetted, bundled records enter lesson templates. Optional PDFs and
+// personal packets are opened in the isolated teacher reader, never here.
+export const materialIndex={bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}
