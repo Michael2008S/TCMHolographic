@@ -10,19 +10,36 @@ await preview(async({p,tap,wait,shot})=>{
    else{await tap('#layerBtn');await tap('#shareLayer')}
  }
  await p.emulateMedia({reducedMotion:'reduce'})
- const picture=async hash=>{
+ const picture=async(hash,phase='吸气末')=>{
    if(hash)await p.evaluate(h=>location.hash=h,hash)
+   else await wait(1100) // The held frame must still match after time has elapsed.
+   await p.waitForFunction(label=>document.querySelector('#airPhase')?.textContent===label,phase)
    await p.waitForSelector('#meshStatus',{state:'hidden'})
-   await wait(1100)
+   // Locator screenshots include the scene notification over the canvas.
+   // Compare all four frames after it disappears, regardless of render speed.
+   await p.waitForSelector('#toast',{state:'hidden'})
+   assert.equal(await p.innerText('#studyLabel'),'膈肌')
+   assert.equal(await p.getAttribute('#pulse','aria-pressed'),'false')
+   assert.equal(await p.getAttribute('#studySolo','aria-pressed'),'true')
    return p.locator('#atlas').screenshot()
  }
  const inhale=await picture(original)
  const still=await picture()
- const exhale=await picture(original.replace('inhale','exhale'))
+ const exhale=await picture(original.replace('inhale','exhale'),'呼气末')
  const reset=await picture(original)
  const delta=await comparePixels(p,inhale,exhale)
  assert(delta.changed>40&&delta.peak>2,JSON.stringify(delta))
- for(const image of [still,reset])assert((await comparePixels(p,inhale,image)).changed<delta.changed*.2)
+ // A changed phase label alone must not pass as movement of the diaphragm.
+ const {width,height}=await p.locator('#atlas').boundingBox()
+ const dome=await comparePixels(p,inhale,exhale,{
+   x:Math.floor(width*.2),y:Math.floor(height*.34),width:Math.floor(width*.6),height:Math.floor(height*.44)
+ })
+ assert(dome.changed>40&&dome.peak>2,JSON.stringify(dome))
+ for(const [name,image] of [['still',still],['reset',reset]]){
+   const diff=await comparePixels(p,inhale,image)
+   console.log(name,JSON.stringify({diff,delta,dome}))
+   assert(diff.changed<delta.changed*.2,name+' '+JSON.stringify({diff,delta,dome}))
+ }
  await share()
  assert.equal(await link(),original)
  await tap('#switchPeer')
