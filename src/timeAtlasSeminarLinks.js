@@ -441,6 +441,15 @@ export function seminarLinks(shelves,version,s){
      if(version===47)selection={tab:1,stage:2}
      label=selection.tab?'从生髓化血再问来源':selection.axis===3?'从归类能否推出相等':'两张卡 · 换问范围、来源和职分'
    }
+   if(item.version===79){
+     if(version===43&&s.tab!==0||version===27&&s.tab!==1||version===32&&s.tab!==2||version===44&&s.tab!==2||version===54&&s.tab===1||version===55&&s.tab!==1||version===56&&s.tab!==1)continue
+     if(version===43)selection={person:s.person,leaf:s.leaf,weather:s.weather,show:s.prior,phase:s.leaf?0:1}
+     if(version===27||version===55)selection={tab:2,caseNo:s.caseNo}
+     if(version===54)selection=s.tab===2?{tab:1}:{phase:2,when:s.solar===14?1:0}
+     if(version===32)selection={phase:1,leaf:0}
+     if(version===56)selection={person:s.person,phase:0,show:s.prior}
+     label=selection.tab===2?'换三例 · 还可以保留什么':selection.tab?'只凭历表少了什么':'压成一句 · 从三义读记录'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

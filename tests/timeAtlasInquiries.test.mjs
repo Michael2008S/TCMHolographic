@@ -331,6 +331,21 @@ test('V5.78 两张卡随问题换列，属不能改成等于，撤数序只留�
 
 test('V5.78 换例与重复引用的边界',()=>transfer(78,"可以谈归属","只填肾阴会漏掉合说"))
 
+test('V5.79 缩写可还原，撤物候不动历注，换节气不沿用旧观察',()=>{
+ const a=play(79,into(43,{},79),['phase',1],['leaf',0])
+ assert.match(a.plot,/立秋/);assert.match(a.plot,/物候未知/);assert.match(a.bodyText,/暂缺/)
+ const b=play(79,{},['person',1],['leaf',2],['phase',0])
+ assert.doesNotMatch(b.plot,/已经落叶|几年来/);assert.match(b.plot,/省略/)
+ const c=play(79,{},['person',1],['leaf',2],['phase',0],['show',1])
+ assert.match(c.plot,/已经落叶/);assert.match(c.plot,/几年来/)
+ const d=play(79,{},['weather',1],['when',1])
+ assert.match(d.plot,/白露/);assert.doesNotMatch(d.plot,/当晚有雨|尚未落叶/)
+ assert.equal(new Set([0,1,2].map(caseNo=>view(79,{tab:2,caseNo}).bodyText)).size,3)
+ assert.match(view(79,{tab:2,caseNo:1}).bodyText,/方向相反/)
+})
+
+test('V5.79 换例与重复引用的边界',()=>transfer(79,"可读先后","可补这一棵的观察"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

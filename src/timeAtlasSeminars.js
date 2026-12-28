@@ -52,6 +52,7 @@ import {tendencyAndAim} from './timeAtlasBookTendencyAndAim.js'
 import {emotionContext} from './timeAtlasBookEmotionContext.js'
 import {bellFork} from './timeAtlasBookBellFork.js'
 import {essenceQuestions} from './timeAtlasBookEssenceQuestions.js'
+import {threeReadings} from './timeAtlasBookThreeReadings.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence,spleenTransfer,surfaceGates,fiveFluids,gastricMeanings,lungPassages,outerSigns,faceAndTongue,tendencyAndAim,emotionContext,bellFork,essenceQuestions]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence,spleenTransfer,surfaceGates,fiveFluids,gastricMeanings,lungPassages,outerSigns,faceAndTongue,tendencyAndAim,emotionContext,bellFork,essenceQuestions,threeReadings]
 export {seminarLinks} from './timeAtlasSeminarLinks.js'

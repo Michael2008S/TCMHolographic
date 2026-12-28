@@ -444,6 +444,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('axis',1);await has('studyGraphic',/先天/);await fits()
  await act('tab',1);await act('stage',2);await has('studyText',/生成依据/)
  await act('tab',2);await act('point',1);await act('show',0);await has('studyGraphic',/父母所禀/);await act('note',1);await has('studyGraphic',/阴画/)
+ // V5.79 易简、变易、不易进同一例
+ await open(79);await act('phase',1);await act('leaf',0);await has('studyGraphic',/物候未知/);await has('studyGraphic',/立秋/)
+ await act('leaf',2);await act('phase',0);await act('show',1);await has('studyGraphic',/已经落叶/);await act('when',1);await has('studyGraphic',/物候未知/);await fits()
+ await act('tab',2);await act('caseNo',1);await has('studyText',/方向相反/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
