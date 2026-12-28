@@ -531,3 +531,17 @@ test('V5.43　原话固定，历注、天气、物候、平素各自撤回，盲
  }
  for(const id of ['BL66','GB44'])assert.deepEqual(bookSeminars(id),[])
 })
+
+test('V5.44　保留形貌，撤掉没有相似点的引申。艮为山、为手与取止分题回查',()=>{
+ for(const material of [0,1,2])for(const question of [0,1,2,3])for(const ground of [0,1]){
+   const x=check(44,{material,question,ground})
+   assert.equal(x.plot.includes('所据不足'),!!question&&(!ground||material===2))
+ }
+ assert.match(check(44,{question:2,bark:1}).plot,/所据不足/)
+ for(let mountain=0;mountain<4;mountain++){
+   const x=check(44,{tab:1,mountain})
+   assert.equal(x.teachers[1].index,mountain)
+   assert.equal(x.links[0].selection.pattern,parseInt('001001',2))
+ }
+ for(const argument of [0,1])assert.equal(check(44,{tab:2,argument,detail:1}).plot.split('studyWitness').length,3)
+})

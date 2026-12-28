@@ -20,6 +20,7 @@ export const shelves=[
  {version:41,name:'五脏所藏五行之药与诸象合参',words:{'五脏所藏五行之药':{},'五脏之土药':{},'五脏之水药':{chartNo:1},'五脏之火药':{chartNo:2},'五脏之木药':{chartNo:3},'五脏之金药':{chartNo:4},'山药两册对读':{tab:1},'紫苏与紫苏叶':{tab:2},'诸象合参':{tab:3}},from:[24,20,33,26],teachers:{R17:{tab:3},R18:{tab:1},R32:{tab:3,trial:1},R33:{tab:3,trial:2}}},
  {version:42,name:'跨章方意与多种配伍读法',words:{'跨册同方':{},'桂枝汤两册对读':{},'太极丸两册对读':{pair:1},'麻黄附子细辛汤对读':{pair:0},'九幅散图':{tab:1},'八图节选':{tab:2},'砂仁在三图':{tab:1,fragment:5},'方中两个降':{tab:2,chart:7,spot:2},'象会阵象对读':{tab:3,lens:4},'从取象到方解':{tab:4}},from:[24,15,20,25,29,40,41],teachers:{R05:{},lungs:{tab:1,fragment:2},R32:{tab:4,stopNo:3}}},
  {version:43,name:'证候的前景与背景',words:{'显候与隐候':{},'总候与分候':{tab:1},'内候与外候':{tab:1},'撤去物候':{leaf:0},'证候盲比':{tab:2}},from:[39,23,38,40],teachers:{R15:{tab:1},R16:{tab:1},R28:{},Q11:{tab:2}}},
+ {version:44,name:'从识象到法象',words:{'人为拟象':{tab:1},'形象与征象':{},'艮取山和止':{material:1,question:2},'道简理详':{tab:2},'拟象与法象':{tab:1}},from:[26,31,37,41],teachers:{methods:{},R08:{material:1,question:2},R09:{question:2},R32:{tab:2},R33:{material:2},R38:{tab:2,argument:1}}},
 ]
 export const shelfNames=['联读','变化','辨析','候与用']
 export function topicBook(word){
@@ -162,6 +163,12 @@ export function goDeeper(version,s){
      if(version===39&&s.tab!==0||version===38&&s.tab>1||version===40&&s.tab!==2)continue
      label=version===39&&s.story===1?'保留怕冷 · 逐条撤背景':'换例 · 分清显候与背景'
      if(version===39)selection={prior:s.story===1?s.prior:0}
+   }
+   if(item.version===44){
+     if(version===37&&s.tab!==2||version===41&&s.tab!==3||version===31&&s.tab!==0)continue
+     if(version===26&&s.tab===2){selection={question:2,ground:Number(s.trait!==1),bark:Number(s.trait===1)};label='同一棵树 · 识象与法象'}
+     if(version===31)selection={material:1}
+     if(version===41)selection={tab:2}
    }
    options.push({version:item.version,selection,label})
  }
