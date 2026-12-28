@@ -482,6 +482,15 @@ export function seminarLinks(shelves,version,s){
      if(version===20)selection={tab:2,chain:2}
      label=selection.tab===1?'成材条件 · 再问金在哪儿':selection.tab===2?'加入第三项 · 能再走一步吗':'保留火和金 · 只换阶段'
    }
+   if(item.version===84){
+     if(version===53&&s.tab!==1||version===26&&s.tab!==1||version===44&&s.tab!==2||version===51&&s.tab>1||version===60&&s.tab!==2)continue
+     if(version===53)selection={scheme:1,card:s.record===1?0:4,ask:3}
+     if(version===26)selection={card:1}
+     if(version===44)selection={tab:1,point:1}
+     if(version===51)selection={card:3,ask:1}
+     if(version===60)selection={tab:2,topic:s.method===1?1:0}
+     label=selection.tab===2?'药理同名 · 问题也相同吗':selection.tab===1?'作者论辩还缺哪些核验':'保留材料 · 换一种分组'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

@@ -464,6 +464,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(83);await act('metal',1);await has('studyGraphic',/可能反坏/)
  await act('tab',1);await act('water',1);await has('studyText',/不能接触/);await act('wood',1);await has('studyHeading',/未说/);await fits()
  await act('tab',2);await act('chain',1);await act('extra',1);await has('studyHeading',/可续问/);await act('extra',2);await has('studyGraphic',/暂止/)
+ // V5.84 两种整体观怎样选证据
+ await open(84);await act('card',4);await act('ask',0);await has('studyHeading',/位置 · 有据/);await act('structure',0);await has('studyHeading',/待核/)
+ await act('card',3);await act('ask',1);await act('scheme',1);await has('studyHeading',/合整体 · 行水 · 有据/);await fits()
+ await act('tab',2);await act('claim',1);await act('topic',1);await has('studyHeading',/重新待核/);await act('claim',2);await has('studyText',/还缺实验/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

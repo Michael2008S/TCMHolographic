@@ -439,3 +439,21 @@ test('V5.83 成器后撤炼制理由，条件撤销时退出该段，编者设�
 })
 
 test('V5.83 换例与重复引用的边界',()=>transfer(83,"可谈锻炼助成器","要分尚未成器和已成器"))
+
+test('V5.84 重排仍锁同一卡，撤结构位置即退，药理换问题时重新核查',()=>{
+ const x=play(84,{},['card',4],['ask',0])
+ assert.equal(x.scene.lights[0][0],'lungs')
+ const y=play(84,{card:4,ask:0},['structure',0])
+ assert(!y.scene);assert.match(y.title,/待核/);assert(!y.bids.includes('ARJZZ6RN'))
+ const z=play(84,{},['structure',0],['scheme',1])
+ assert.match(z.title,/合整体 · 行水 · 有据/);assert.match(z.bodyText,/通调水道/);assert(!z.scene)
+ for(const scheme of [0,1])for(let card=0;card<5;card++)for(let ask=0;ask<4;ask++){
+   const t=view(84,{scheme,card,ask})
+   assert.equal(!!t.scene,ask===0&&card===4);if(ask>=2)assert.equal(t.quiz[2],0)
+ }
+ const a=play(84,{tab:2},['claim',1],['topic',1])
+ assert.match(a.title,/重新待核/);assert.match(a.plot,/未选/)
+ assert.match(view(84,into(53,{tab:1,record:1},84)).title,/合整体.*待核/)
+})
+
+test('V5.84 换例与重复引用的边界',()=>transfer(84,"可复述联系","另一问要补结构资料"))
