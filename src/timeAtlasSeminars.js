@@ -28,5 +28,6 @@ import {tripleWorkshop} from './timeAtlasBookTriple.js'
 import {sixYin} from './timeAtlasBookSixYin.js'
 import {meridianClaims} from './timeAtlasBookMeridianClaims.js'
 import {cadence} from './timeAtlasBookCadence.js'
+import {perspectives} from './timeAtlasBookPerspectives.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives]

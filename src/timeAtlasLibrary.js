@@ -2,7 +2,7 @@
 // to a local lesson. A sentence containing the topic is never a command.
 import shelves from './timeAtlasLibraryData.json' with {type:'json'}
 export {shelves}
-export const shelfNames=['联读','变化','辨析','候与用','辨异']
+export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证']
 export function topicBook(word){
  for(const {version,name,words} of shelves){
    if(name===word)return {mode:7,version,selection:{}}
@@ -229,6 +229,16 @@ export function goDeeper(version,s){
      if(version===38)selection={cycle:1}
      if(version===32&&s.tab===2)selection={tab:2,context:[0,2,1][s.context]}
      label='肺主治节 · 另读图 43'
+   }
+   if(item.version===55){
+     if(version===13)selection={tab:2,organ:s.organ}
+     if(version===27)selection=s.season===2?{tab:2,organ:2}:{tab:1,season:s.season-(s.season>2?1:0),caseNo:s.caseNo}
+     if(version===21)selection={season:s.season}
+     if(version===32&&s.tab===2)selection={lock:1}
+     if(version===31)selection={tab:3}
+     if(version===46)selection={tab:1}
+     if(version===54&&s.tab===0&&s.solar!==24)selection={season:Math.floor(s.solar/6)}
+     label=version===13?'保留本脏 · 核对外应':'换视野 · 复查时位'
    }
    options.push({version:item.version,selection,label})
  }

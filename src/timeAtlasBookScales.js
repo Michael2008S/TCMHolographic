@@ -17,10 +17,13 @@ function moon(i,x,y){
  const side=i<5?-1:1,half=(i<5?2-i:i-8)*side*6
  return base+`<path d="M${x} ${y-r} a10 10 0 0 ${Number(side>0)} 0 20 Q${x+half} ${y} ${x} ${y-r}Z" fill="#f7f0cf"/>`
 }
+export function disc(x,y,r,eye=5){
+ const half=r/2,arc='a'+half+' '+half+' 0 0 ',a='#12242a',b='#f7f0cf'
+ return circle(x,y,r,mint,a)+'<path d="M'+x+' '+(y-r)+arc+'1 0 '+r+arc+'0 0 '+r+'a'+r+' '+r+' 0 0 1 0-'+(2*r)+'" fill="'+b+'"/>'+
+   circle(x,y-half,eye,a,a)+circle(x,y+half,eye,b,b)
+}
 function wheel(i,y,scale){
- let art=circle(160,166,99,ink)+circle(160,166,41,mint,'#12242a')+
-  '<path d="M160 125a20.5 20.5 0 0 1 0 41a20.5 20.5 0 0 0 0 41a41 41 0 0 1 0-82" fill="#f7f0cf"/>'+
-  circle(160,145.5,5,'#12242a','#12242a')+circle(160,186.5,5,'#f7f0cf','#f7f0cf')
+ let art=circle(160,166,99,ink)+disc(160,166,41)
  const pins=[]
  for(let n=0;n<12;n++){
    const selected=i===n,color=selected?gold:y.opposite(i)===n?blue:ink

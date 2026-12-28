@@ -294,6 +294,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await shot('books-54-'+Number(phone));await act('cycle',2);await has('studyText',/卫气/)
  await act('tab',1);await act('role',2);await has('studyHeading',/相傅/);await fits()
  await act('tab',2);await act('context',1);await has('studyText',/同感/)
+ await open(55);await act('season',1);await act('viewpoint',1);await act('lock',1);await act('region',2);await has('studyText',/西北气候/)
+ await act('viewpoint',2);await act('region',0);await has('studyHeading',/夏季保留/);assert.doesNotMatch(await text('studyText'),/气候类比/);await fits()
+ await act('tab',1);await act('reason',2);await has('studyHeading',/欲升乏力/)
+ await act('tab',2);await act('organ',2);await has('studyText',/湿过/)
+ await act('tab',3);await act('mask',14);await has('studyHeading',/条件分列/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -723,3 +723,25 @@ test('V5.54　图43按二十四节气分序，换刻度不改身体节律，冬�
  assert.equal(bookSeminars('R07').find(t=>t.version===32).selection.tab,2)
  for(let role=0;role<4;role++)check(54,{tab:1,role})
 })
+
+test('V5.55　同季换视野不补温度，撤地域撤引申，图65保留自问',()=>{
+ for(let season=0;season<4;season++){
+  const one=new Set()
+  for(const viewpoint of [0,1,2]){
+   const v=check(55,{season,viewpoint,lock:1,region:0}),w=check(55,{season,viewpoint,lock:1,region:1})
+   assert(!v.bids.includes('A314.4')&&w.bids.includes('A314.4'))
+   assert.doesNotMatch(v.bodyText,/气候类比/)
+   assert.match(v.plot,/没有温度记录/)
+   one.add(v.plot.match(/<div class="studyPair">.*?<\/b>[^<]+/)[0])
+  }
+  assert.equal(one.size,1)
+  for(let caseNo=0;caseNo<3;caseNo++)assert.equal(view(55,{tab:1,caseNo,season}).links[0].selection.season,[0,1,3,4][season])
+ }
+ for(let organ=0;organ<5;organ++)assert.equal(check(55,{tab:2,organ}).links[0].selection.organ,organ)
+ for(let mask=0;mask<16;mask++){
+  const v=check(55,{tab:3,mask})
+  assert.equal(v.title.endsWith('试比同位'),(mask&7)===7)
+  assert(v.bids.includes('A277.6')&&v.plot.includes('保留意见'))
+ }
+ assert.equal(studyTopic('升降法时').selection.tab,3)
+})
