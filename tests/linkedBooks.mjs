@@ -323,6 +323,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await shot('books-60-'+Number(phone));await act('tab',1);await act('question',1);await has('studyText',/独立记录/)
  await act('question',2);await has('studyText',/报告还没到/);await fits()
  await act('tab',2);await act('method',1);await has('studyHeading',/研究对象/)
+ await open(61);await has('studyHeading',/辛 · 常配金，引书配木/)
+ await act('related',0);await has('studyHeading',/金配辛/);await act('back',0)
+ await act('taste',2);await act('tab',1);await act('sub',0);await has('studyHeading',/土中之木 · 甘草/);await fits()
+ await act('sub',3);await act('related',1);await has('studyHeading',/106.*麦冬/);await act('back',0)
+ await has('studyHeading',/土中之金 · 麦冬/);await act('taste',1);await act('sub',1);await has('studyHeading',/旋覆［花］/);await fits()
+ await act('tab',2);await act('kind',1);await has('studyText',/由已知之效/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

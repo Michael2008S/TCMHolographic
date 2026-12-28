@@ -2,7 +2,7 @@
 // to a local lesson. A sentence containing the topic is never a command.
 import shelves from './timeAtlasLibraryData.json' with {type:'json'}
 export {shelves}
-export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证']
+export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方']
 export function topicBook(word){
  for(const {version,name,words} of shelves){
    if(name===word)return {mode:7,version,selection:{}}
@@ -279,6 +279,18 @@ export function goDeeper(version,s){
      if(version===38||version===58||version===43)selection={tab:1,question:2}
      if(version===59)selection={tab:2}
      label='追问采集、回报与观察的时点'
+   }
+   if(item.version===61){
+     if(version===20){
+       if(s.tab!==2||s.axis!==2)continue
+       selection={taste:[3,4,2,0,1][s.organ]}
+       label='保留此味 · 换到引文外层'
+     }else if(version===30){
+       if(s.tab!==1||s.fromBook||s.whole)continue
+       label='同页图 104 下的另一段'
+     }else if(version===24&&s.tab>1||version===33&&s.tab!==0||version===41&&s.tab>1||version===44&&s.tab!==2||version===46&&s.tab!==1||version===57&&s.tab!==0)continue
+     else if(version===41||version===33)selection={tab:1,taste:2}
+     else if(version===44||version===57)selection={tab:2}
    }
    options.push({version:item.version,selection,label})
  }

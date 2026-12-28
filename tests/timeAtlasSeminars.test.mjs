@@ -847,3 +847,27 @@ test('V5.60　只改变回报不动采样和观察，同次与另采可检验三
  }
  for(const method of [0,1])check(60,{tab:2,method})
 })
+
+test('V5.61　同味换依据，25 个引文格与常配、脏中功能和图位隔离',()=>{
+ const before=JSON.stringify([ctx.inside,ctx.axes,ctx.bookLessons.get('D3')])
+ const prior=Array.from({length:25},(_,i)=>view(41,{chartNo:~~(i/5),organ:i%5}).title)
+ const table=['桂 椒 姜 细辛 附子','大黄 旋覆［花］ 泽泻 厚朴 硝石','甘草 大枣 人参 麦冬 茯苓','枳实 豉 芍药 五味［子］ 薯蓣','黄芩 黄连 白术 竹叶 地黄']
+ const phases='木火土金水'
+ for(const [taste,t] of [...'辛咸甘酸苦'].entries()){
+  const v=check(61,{taste}),a=v.teachers[0].index
+  assert.equal(ctx.bookLessons.get('D3').rows[a].to,t)
+  assert.equal(a===taste,t==='甘')
+  assert.equal(goDeeper(20,v.links[0].selection).find(x=>x.version===61).selection.taste,taste)
+  assert.equal(v.title,t+' · 常配'+'金水土木火'[taste]+'，引书配'+phases[taste])
+  for(const [sub,name] of table[taste].split(' ').entries()){
+   const x=check(61,{taste,tab:1,sub})
+   assert.equal(x.title,t+' · '+phases[taste]+'中之'+phases[sub]+' · '+name)
+   assert.equal(x.quiz[2],sub)
+   assert(x.bids.includes('A402.3'))
+   assert.equal(x.caption.includes('校读'),['大黄','黄芩'].includes(name))
+  }
+ }
+ for(const kind of [0,1])check(61,{tab:2,kind})
+ assert.equal(JSON.stringify([ctx.inside,ctx.axes,ctx.bookLessons.get('D3')]),before)
+ assert.deepEqual(prior,prior.map((_,i)=>view(41,{chartNo:~~(i/5),organ:i%5}).title))
+})
