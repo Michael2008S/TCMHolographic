@@ -16,7 +16,7 @@ const routeInfo=(s,c)=>{
  const edge=c.waterEdges.findIndex(([x,y])=>x===a&&y===b)
  return {steps,end,a,b,edge}
 }
-function waterMap(s,c,trace){
+export function waterMap(s,c,trace,label){
  const {steps,end,edge}=trace
  let svg='<defs>'+[gold,ink].map((tone,j)=>'<marker id="river'+j+'" viewBox="0 0 9 9" refX="8" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="'+tone+'"/></marker>').join('')+'</defs>'
  for(const [i,[a,b,,curve]] of c.waterEdges.entries()){
@@ -28,7 +28,7 @@ function waterMap(s,c,trace){
  if(s.notes)svg+=text(131,306,'图后补读',rose,12)
  const pins=c.waterNodes.slice(0,s.notes?15:14).map(([l,x,y],k)=>
    [x,y,'waterPoint',k,l,end===k,k===7?99:63,k===14?rose:mint])
- return figure('图 50 依原线重排。金线是所选分路，点节点逐段回读',386,svg,pins)
+ return figure(label||'图 50 依原线重排。金线是所选分路，点节点逐段回读',386,svg,pins)
 }
 export function route(s,c,controls){
  const info=routeInfo(s,c)

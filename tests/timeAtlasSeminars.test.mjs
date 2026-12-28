@@ -642,3 +642,23 @@ test('V5.50　遮下与换卦都不能推出分支，观络病例只对第二路
  }
  for(const scope of [0,1,2])assert.deepEqual(check(50,{tab:2,scope}).bids,['A164.9','A165.1'])
 })
+
+test('V5.51　收起第267页同时撤下三条补述，原图和肝位不随之变',()=>{
+ for(let mask=0;mask<8;mask++){
+  const x=check(51,{mask}),y=check(51,{mask,passage:1})
+  assert.equal(x.plot,y.plot)
+  assert.doesNotMatch(x.bodyText+x.refs,/上归|明火|枢转|B267\./)
+  assert.equal(y.bids.includes('B267.3'),!!(mask&2))
+  assert.equal(y.bids.includes('B267.4'),!!(mask&1))
+  assert.equal(y.bids.includes('B267.5'),(mask&3)===3)
+ }
+ for(let waterPoint=0;waterPoint<14;waterPoint++){
+  const t=check(51,{waterPoint}).links[0]
+  assert(view(t.version,t.selection).title.includes(ctx.waterNodes[waterPoint][0]))
+ }
+ assert.match(check(51,{tab:1,candidate:2}).title,/未述/)
+ assert.match(check(51,{tab:1,candidate:1}).title,/提出疑问/)
+ assert.match(check(51,{tab:2,passage:1,gate:1}).title,/阳明 · 合/)
+ assert.doesNotMatch(check(51,{tab:2}).plot,/枢转|>枢</)
+ assert.deepEqual(check(51,{tab:3}).scene,check(51,{tab:3,context:1}).scene)
+})

@@ -195,6 +195,14 @@ export function goDeeper(version,s){
      if(version===40)selection={below:4}
      label=version===40?'保留肾阴示例 · 对照三路':'心肾 · 换卦与换条件'
    }
+   if(item.version===51){
+     if(version===17&&s.tab!==0||version===29&&!(s.tab===0||s.tab===3&&s.pair===5)||version===40&&!(s.tab===1&&s.frame===2)||version===48&&s.tab!==1||version===50&&s.tab!==1)continue
+     if(version===17&&s.lens>=3)selection={tab:3,context:Number(s.lens===4)}
+     else if(version===36||version===17&&s.lens===0)selection={tab:2,passage:1}
+     else if(version===40)selection={tab:3,context:1}
+     else if(version===50||version===48)selection={passage:1}
+     label='复核三焦 · 形、用与枢'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
