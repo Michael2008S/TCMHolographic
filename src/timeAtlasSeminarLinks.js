@@ -546,6 +546,13 @@ export function seminarLinks(shelves,version,s){
      if(version===60)selection={tab:0,broad:1}
      label=selection.meaning===1?'时机还需要什么记录':selection.tab===1?'同名能否选出解释':selection.tab===2?'回答对应哪一层':selection.tab===3?'证名还缺哪些材料':'收紧或放宽组合'
    }
+   if(item.version===91){
+     if(version===24&&s.tab>1||version===41&&s.tab>1||version===61&&s.tab===1)continue
+     if(version===24)selection=s.tab===1?{tab:1,left:s.left,right:s.right}:{lock:Number(s.facet===1)}
+     if(version===41)selection={tab:2,sense:s.tab===0?1:0}
+     if(version===61)selection=s.tab===0?{lock:1}:{tab:2,sense:1}
+     label=selection.tab===1?'换一对 · 还须分程度吗':selection.tab===2?'气味是哪一种记录':'固定一项，另一项还相同吗'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

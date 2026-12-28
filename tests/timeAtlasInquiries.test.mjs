@@ -613,3 +613,20 @@ test('V5.90 收放两组符号，撤前提不猜机制，换问题时保留原�
 })
 
 test('V5.90 换例与重复引用的边界',()=>transfer(90,"要看同名下的前提","还要核对回答对象"))
+
+test('V5.91 换组清掉温的假设，双卡限于原例，撤引说不撤并举和甘平回路',()=>{
+ const x=play(91,{},['a',4],['b',3],['lock',1],['a',2],['b',3])
+ assert.match(x.title,/锁辛 · 附子与石膏/);assert.doesNotMatch(x.plot,/温/)
+ for(const lock of [0,1])for(let i=0;i<(lock?4:5);i++){
+   const v=play(91,{lock},['a',i])
+   const [a,b]=v.title.split(' · ')[1].split('与')
+   assert.notEqual(a,b)
+ }
+ const y=play(91,{tab:1,pair:1},['citeMore',0])
+ assert.match(y.title,/牡丹皮与赤芍/);assert(!y.bids.includes('BR7ADRUF'));assert.doesNotMatch(y.plot,/偏散|偏敛/)
+ assert.equal(y.quiz[2],0)
+ assert.equal(view(91,{tab:2,sense:2}).quiz[2],1)
+ assert.deepEqual(view(91,into(24,{tab:1,left:4,right:3},91)).links[0].selection,{tab:1,left:4,right:3,reveal:2})
+})
+
+test('V5.91 换例与重复引用的边界',()=>transfer(91,"可问另一栏的味","同称甘温仍可辨程度"))

@@ -521,6 +521,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
    assert.equal(await button(key,3).getAttribute('aria-pressed'),'true')
    assert.equal(await text('studyFeedback'),answered)
  }
+ // V5.91 同气异味、同味异气
+ await open(91);await act('b',4);await act('lock',1);await act('b',3);await act('a',2);await has('studyHeading',/锁辛 · 附子与石膏/);await fits()
+ await act('tab',1);await act('pair',1);await act('citeMore',0);await has('studyHeading',/只留并举/);assert.doesNotMatch(await text('studyGraphic'),/偏散|偏敛/)
+ await act('tab',2);await act('sense',2);await has('studyHeading',/感官记录/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
