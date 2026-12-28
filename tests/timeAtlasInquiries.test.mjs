@@ -381,3 +381,25 @@ test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=
  assert.deepEqual(bookSeminars(familiar.item.id).map(({name,...dest})=>dest),[b])
  assert.equal(studyTopic('我的11藏都取决于胆吗'),undefined)
 })
+
+test('V5.81 只有寒热保留两个候选，互损终幅不能倒推，格拒同刻不串线',()=>{
+ for(let sign=0;sign<2;sign++){
+  const m=view(81,{sign});assert.equal(m.quiz[2],2);assert.doesNotMatch(m.controls,/增出|缺减/)
+  const a=play(81,{sign},['cover',0],['right',0]),b=play(81,{sign},['cover',0],['right',1])
+  assert.equal(a.plot.split('M160 5')[0],b.plot.split('M160 5')[0]);assert.notDeepEqual(a.bids,b.bids)
+  assert.match(b.bodyText,/相对/);assert.equal(b.quiz[2],1)
+  const y=play(81,{tab:2,inside:sign},['region',1])
+  assert.match(y.title,/同刻看外/);assert(!y.scene)
+ }
+ for(let first=0;first<3;first++){
+  const x=view(81,{tab:1,first})
+  assert.equal(x.quiz[2],first)
+  assert.equal(x.bids.includes('ARGPUUH2'),first===2)
+  assert.equal(x.bids.includes('AR7Q9JFH'),first===1)
+ }
+ const p=into(21,{tab:2,kind:1,side:0},81)
+ assert.equal(p.sign,1);assert.equal(p.cover,0)
+ assert.match(view(81,{tab:1}).plot,/不能从终幅/)
+})
+
+test('V5.81 换例与重复引用的边界',()=>transfer(81,"可说两侧均不足","可补出阴在先"))

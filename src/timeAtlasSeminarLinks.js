@@ -459,6 +459,14 @@ export function seminarLinks(shelves,version,s){
      if(version===55&&s.tab<2)selection={phase:2,bits:s.tab===1?1:[1,3,2,0][s.season]}
      label=selection.tab===2?'锁定这一爻 · 换三种列名':selection.tab===1?'同一脏还可怎样取象':'数两画 · 加上位置再读'
    }
+   if(item.version===81){
+     if(version===21&&(s.tab!==2||s.kind===4)||version===32&&s.tab<2||version===55&&s.tab!==0||version===64&&s.tab!==0)continue
+     if(version===21)selection=s.kind===2?{tab:1,first:s.side+1}:s.kind>=3?{tab:2,inside:s.side}:{sign:s.side^s.kind,left:s.kind,right:1-s.kind,cover:0}
+     if(version===32&&s.tab===3)selection=s.timing===2?{tab:1,first:s.side+1}:{tab:2,inside:s.side}
+     if(version===55)selection={sign:Number(s.season>=2)}
+     if(version===64)selection={tab:1,first:0}
+     label=selection.tab===1?'只看终幅 · 能倒推先后吗':selection.tab===2?'同一时刻 · 分开里与外':'去掉参照线还剩几种解释'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

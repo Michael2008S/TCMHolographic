@@ -452,6 +452,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(80);await has('studyHeading',/少阳或少阴/);await act('phase',2);await act('exchange',2);await has('studyGraphic',/阴渐长/)
  await act('tab',1);await act('layer',1);await act('lens',1);await has('studyHeading',/肺 · 兑/);await fits()
  await act('tab',2);await act('at',0);await has('studyGraphic',/命门/);await has('studyGraphic',/膀胱/);await act('at',5);await act('col',2);await has('studyHeading',/手太阴肺经/);await fits()
+ // V5.81 太极图的参照线、范围与先后
+ await open(81);await act('sign',0);await has('studyHeading',/两种候选/);await act('cover',0);await act('right',1);await has('studyHeading',/阴偏衰/);await fits()
+ await act('tab',1);await act('first',0);await has('studyGraphic',/先后未知/);await act('first',1);await act('bounds',1);await has('studyGraphic',/外界/)
+ await act('tab',2);await act('region',1);await has('studyHeading',/同刻看外/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
