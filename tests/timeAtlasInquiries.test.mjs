@@ -669,3 +669,20 @@ test('V5.93 同物状态与地点独立，撤状态不默认为生，山药不�
 })
 
 test('V5.93 换例与重复引用的边界',()=>transfer(93,"只保留共同地点","增加山药自己的物象"))
+
+test('V5.94 单行不补乙，换主语时只重读方向，撤卦、换方不借用原角色',()=>{
+ const a=play(94,{},['duo',0]);assert.match(a.title,/单行/);assert.doesNotMatch(a.plot,/data-study="reverse" data-value="1"/)
+ const b=play(94,{},['reverse',1])
+ assert.match(b.title,/从乙看 · 相杀/);assert.equal(b.quiz[2],1)
+ assert.match(play(94,{relation:4},['reverse',1]).title,/相畏/)
+ assert.match(play(94,{relation:1},['reverse',1]).title,/合读 · 相须/)
+ assert.equal(view(94,{tab:1}).quiz[2],1)
+ const c=play(94,{tab:1,kind:1},['comment',0]);assert.match(c.plot,/咸水/);assert.doesNotMatch(c.plot,/<line/)
+ assert.match(view(94,{tab:2,proof:1}).plot,/使 · 调和/)
+ assert.equal(play(94,{tab:2,proof:1},['book',1],['proof',1]).quiz[2],0)
+ assert.equal(studyTopic('配伍七情').version,24);assert.equal(studyTopic('七情配伍').version,24)
+ assert.equal(studyTopic('七情换主语').version,94);assert.equal(resolveReading('查书 七情配伍').blocked,true)
+ assert.equal(into(24,{tab:2,pair:0},94).duo,0)
+})
+
+test('V5.94 换例与重复引用的边界',()=>transfer(94,"可辨关系词","另有借卦的解释"))

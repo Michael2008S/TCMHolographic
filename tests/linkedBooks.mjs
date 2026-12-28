@@ -533,6 +533,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(93);await act('stateNo',2);await act('read',1);await has('studyText',/转黑/);await act('other',1);await has('studyGraphic',/断面白/);assert.doesNotMatch(await text('studyGraphic'),/转黑|黑色/)
  await act('other',0);await act('stateNo',0);await has('studyHeading',/未载/);await has('studyGraphic',/河南/)
  await act('tab',1);await act('topic',2);await has('studyHeading',/目的/);await act('tab',2);await act('show',1);await has('studyText',/爻/);await fits()
+ // V5.94 配伍七情、参卦与方中角色
+ await open(94);await act('reverse',1);await has('studyHeading',/从乙看 · 相杀/);await act('duo',0);await has('studyHeading',/单行/);await fits()
+ await act('tab',1);await act('kind',1);await act('comment',0);await has('studyGraphic',/咸水/)
+ await act('tab',2);await act('proof',1);await has('studyHeading',/本方有据/);await act('book',1);await has('studyHeading',/角色待查/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

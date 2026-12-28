@@ -568,6 +568,14 @@ export function seminarLinks(shelves,version,s){
      if(version===62)selection={tab:1,topic:0}
      label=selection.other?'固定产地，换到山药':'同一味 · 状态与地点分开'
    }
+   if(item.version===94){
+     if(version===24&&s.tab!==2)continue
+     if(version===24)selection={relation:s.pair,duo:Number(s.pair!==0)}
+     if(version===42)selection={tab:2,book:Number(s.tab===3&&s.example===2)}
+     if(version===64)selection={tab:1,kind:1}
+     if(version===65||version===66)selection={tab:2,proof:0}
+     label=selection.tab===2?'角色需要另一份依据':selection.tab===1?'收起参卦再读材料':'交换主语 · 关系词还适用吗'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
