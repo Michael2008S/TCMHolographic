@@ -745,3 +745,18 @@ test('V5.55　同季换视野不补温度，撤地域撤引申，图65保留自�
  }
  assert.equal(studyTopic('升降法时').selection.tab,3)
 })
+
+test('V5.56　拿掉当次不吞平素，易感不能倒填事件，病势另据',()=>{
+ for(let meaning=0;meaning<5;meaning++)assert(check(56,{meaning}).bids.includes('A186.11'))
+ for(const person of [0,1])for(const story of [0,1])for(const later of [0,1]){
+  const v=check(56,{tab:1,person,story,event:0,later,susceptible:1})
+  const y=check(56,{tab:1,person,story,event:1,later,susceptible:1})
+  assert.match(v.bodyText,/当次未知.*平素资料仍在/)
+  assert(!v.plot.includes(ctx.stories[story][1]))
+  assert.doesNotMatch(v.plot,/昨晚|当晚/)
+  assert(y.plot.includes(ctx.stories[story][1]))
+  assert(!v.links.some(t=>t.version===43||t.version===39&&!t.selection.tab))
+  assert.equal(v.plot.split('设 · 另给')[0].split('· 平素</b>').at(-1),y.plot.split('设 · 另给')[0].split('· 平素</b>').at(-1))
+ }
+ for(let tendency=0;tendency<4;tendency++)assert.equal(check(56,{tab:2,tendency}).plot,view(39,{tab:2,tendency}).plot)
+})

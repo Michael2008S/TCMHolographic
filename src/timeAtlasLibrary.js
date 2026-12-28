@@ -240,6 +240,14 @@ export function goDeeper(version,s){
      if(version===54&&s.tab===0&&s.solar!==24)selection={season:Math.floor(s.solar/6)}
      label=version===13?'保留本脏 · 核对外应':'换视野 · 复查时位'
    }
+   if(item.version===56){
+     if(version===39&&s.tab>2||version===22&&s.tab>1||version===43&&s.tab!==0)continue
+     if(version===39&&s.tab===2)selection={tab:2,tendency:s.tendency}
+     else if(version===39)selection={tab:1,story:s.story===1?1:0,prior:s.prior,later:s.later}
+     else if(version===43)selection={tab:1,story:1,person:s.person,prior:s.prior}
+     else if(version===22)selection={tab:1,story:Number(s.sample===1)}
+     label='分清目标、平素与一次记录'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
