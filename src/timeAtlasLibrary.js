@@ -214,6 +214,14 @@ export function goDeeper(version,s){
      else if(version===49)selection={tab:1}
      label='图 34 · 另问局部与次序'
    }
+   if(item.version===53){
+     if(version===36&&s.tab===0)selection={tab:2,kind:0,material:0}
+     else if(version===36&&s.tab===2)selection={tab:2,kind:2,material:2}
+     else if(version===44)selection={tab:1}
+     else if(version===52&&s.at!==5||[18,36,37].includes(version)&&s.channel!==0)continue
+     else selection={side:s.side,source:version===36&&s.excerpt!==0?1:0}
+     label='肺经例 · 感、见与解释'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

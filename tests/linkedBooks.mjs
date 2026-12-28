@@ -278,6 +278,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',3);await act('mark',1);await has('studyGraphic',/厥阴为三阴\s+厥阴一阴/);await fits()
  await act('tab',0);await has('studyHeading',/二爻/);await act('at',5);await act('tab',1);await has('studyGraphic',/手太阳小肠/)
  await act('tab',2);await has('studyGraphic',/手阳明大肠/);await fits()
+ await open(53);await act('side',1);await has('studyGraphic',/右侧/);await has('legend',/LU10–LU11/)
+ await act('inSpan',10);await has('tags',/LU11 少商/)
+ await act('source',1);await has('studyText',/撤去/);await fits()
+ assert.equal(await el('screen').getAttribute('data-study-board'),'')
+ assert.doesNotMatch(await text('legend'),/LU10|LU11/)
+ await act('source',2);await has('studyGraphic',/不绘线/);await act('tab',1);await act('record',2);await has('studyHeading',/经气解释/)
+ await act('tab',2);await act('kind',2);await act('material',1);await has('studyHeading',/换一份/);await act('material',2);await has('studyHeading',/材料对题/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

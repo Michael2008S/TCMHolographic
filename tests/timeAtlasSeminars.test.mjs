@@ -687,3 +687,19 @@ test('V5.52　六阴经两侧逐位核原段，排行和表里仅两项重合，
  assert.match(view(52,{tab:2,at:5}).plot,/手阳明大肠经/)
  for(const mark of [0,1])assert.match(check(52,{tab:3,mark}).plot,/厥阴为三阴.*厥阴一阴/)
 })
+
+test('V5.53　经文才有真实节选索引，四类本象与研究解释都无路线',()=>{
+ for(const side of [0,1]){
+  const x=check(53,{side})
+  assert.deepEqual(x.scene,view(36,{tab:1,channel:0,side}).scene)
+  for(const inSpan of x.scene.excerpt)assert.equal(view(53,{side,inSpan}).scene.mark.index,inSpan)
+  for(const source of [1,2,3,4])assert(!check(53,{source,side}).scene)
+  for(const record of [0,1,2])assert(!check(53,{tab:1,record,side}).scene)
+ }
+ for(let kind=0;kind<4;kind++)for(let material=0;material<4;material++){
+  const x=check(53,{tab:2,kind,material})
+  assert.equal(x.title.includes('材料对题'),kind===material)
+  assert.equal(x.quiz[2],kind)
+  assert(!x.scene)
+ }
+})
