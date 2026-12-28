@@ -537,6 +537,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(94);await act('reverse',1);await has('studyHeading',/从乙看 · 相杀/);await act('duo',0);await has('studyHeading',/单行/);await fits()
  await act('tab',1);await act('kind',1);await act('comment',0);await has('studyGraphic',/咸水/)
  await act('tab',2);await act('proof',1);await has('studyHeading',/本方有据/);await act('book',1);await has('studyHeading',/角色待查/);await fits()
+ // V5.95 六味地黄丸的三层方论
+ await open(95);await act('dispute',1);await act('challenge',0);await has('studyGraphic',/通行解释/);assert.doesNotMatch(await text('studyGraphic'),/作者反问/)
+ await act('tab',1);await act('chronicle',0);await has('studyHeading',/待查/);await act('question',2);await has('studyText',/借鉴/)
+ await act('tab',2);await act('angle',2);await has('studyText',/互藏/);await act('reveal',1);await fits()
+ await act('tab',3);await act('edge',3);await act('answer',3);await has('studyFeedback',/普遍性/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

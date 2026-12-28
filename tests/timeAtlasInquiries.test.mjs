@@ -686,3 +686,20 @@ test('V5.94 单行不补乙，换主语时只重读方向，撤卦、换方不�
 })
 
 test('V5.94 换例与重复引用的边界',()=>transfer(94,"可辨关系词","另有借卦的解释"))
+
+test('V5.95 撤反问留常解，撤沿革留祖方释义，鱼眼只取三格并逐线分类',()=>{
+ const v=play(95,{dispute:1},['challenge',0])
+ assert.match(v.plot,/通行解释/);assert.doesNotMatch(v.plot,/作者反问/);assert(!v.bids.includes('BRQVJ38P'))
+ const h=play(95,{tab:1},['chronicle',0])
+ assert.doesNotMatch(h.plot,/<path|宋明/);assert(!h.bids.includes('BR2LWK3P'))
+ assert.equal(h.quiz[2],1)
+ for(let angle=0;angle<3;angle++){
+  const v=play(95,{tab:2},['angle',angle]);assert.match(v.bodyText,/互藏/)
+  const x=play(95,{tab:2},['angle',angle],['reveal',1])
+  assert.deepEqual(x.plot,view(64,x.links[0].selection).plot)
+ }
+ assert.deepEqual([0,1,2,3,4].map(edge=>view(95,{tab:3,edge}).quiz[2]),[0,1,2,3,2])
+ assert.match(view(95,into(64,{axis:0,level:1,reveal:1},95)).title,/一对 · 寒温/)
+})
+
+test('V5.95 换例与重复引用的边界',()=>transfer(95,"可以复述作者的质疑","可另述作者提出的分期"))

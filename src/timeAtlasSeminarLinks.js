@@ -576,6 +576,14 @@ export function seminarLinks(shelves,version,s){
      if(version===65||version===66)selection={tab:2,proof:0}
      label=selection.tab===2?'角色需要另一份依据':selection.tab===1?'收起参卦再读材料':'交换主语 · 关系词还适用吗'
    }
+   if(item.version===95){
+     if(version===64&&!(s.tab===0&&(s.level===1&&s.axis<2||s.level===2&&s.axis===1))||version===35&&s.tab!==2||version===42&&s.tab!==3||version===66&&s.tab!==3)continue
+     if(version===64)selection={tab:2,axis:s.axis,level:s.level,eye:s.eye,reveal:s.reveal}
+     if(version===35)selection={dispute:2}
+     if(version===42)selection={dispute:0}
+     if(version===66)selection={tab:3}
+     label=version===64?'这张鱼眼卡只讲了哪一层':'六味地黄丸 · 核对说话层次'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
