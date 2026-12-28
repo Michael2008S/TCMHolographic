@@ -16,7 +16,8 @@ const terms={
 export function relatedStudy(item){
  const {id,title,tags}=item
  let target
- if(/^D\d+$/.test(id))target={mode:7,version:20,selection:{tab:2,axis:Number(id.slice(1))-1}}
+ if(/^Z[1-4]$/.test(id))target={mode:7,version:13,selection:{organ:+id[1]-1,role:0}}
+ else if(/^D\d+$/.test(id))target={mode:7,version:20,selection:{tab:2,axis:Number(id.slice(1))-1}}
  else if(/^M\d$/.test(id)){
    const organ=Number(id.slice(1))-1
    target={mode:7,version:20,selection:{tab:0,organ,inner:organ}}

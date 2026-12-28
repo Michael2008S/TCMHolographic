@@ -48,7 +48,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
    read.type='button';read.textContent='回查本课所引页'
    read.onclick=e=>{
      e.stopPropagation()
-     studySource($('studyHeading').textContent,$('studyRefs').textContent)
+     studyView.openSource()
    }
    $('studyRefs').after(read)
  }

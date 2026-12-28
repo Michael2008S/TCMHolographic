@@ -16,3 +16,17 @@ export function evidence(item,index){
   '<small class="studyWitness">'+item.id+'　'+r.bids.join('、')+'</small>'
 }
 export const tabs=(labels,i)=>row('换读法','tab',labels,i,labels.length>3?2:labels.length)
+
+// 每次只列当前问题所据的段，另列可供扩读的本机卡。卡号不是段号。
+// 所有控件值均为数字，便于沿用研习课的历史、原位返回与键盘焦点。
+export function workshop(version,initial,cards,pages,change){
+ const labels=pages.map(([label])=>label)
+ return {version,initial:{tab:0,...initial},change,
+  render(s,c){
+   const v=pages[s.tab][1](s,c)
+   const bids=[...new Set(v.bids.split(' ').filter(Boolean))]
+   const refs=cite(bids)+' · '+bids.join('、')+(v.refs?'　'+v.refs:'')
+   return {...v,controls:tabs(labels,s.tab)+(v.controls||''),bids,refs,cards:cards.split(' '),
+    ...across(v.links||[])}
+  }}
+}

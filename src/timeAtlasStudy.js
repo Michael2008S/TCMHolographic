@@ -35,7 +35,8 @@ export function setupStudy($,render,studySource){
  let lesson=lessons[0],state={...lesson.initial},answer,expanded,loading,failed=false,active=false
  const title=l=>'V5.'+l.version+' · '+l.name
  const options=list=>list.map(l=>`<option value="${l.version}">${title(l)}</option>`).join('')
- $('studyChoose').innerHTML='<optgroup label="基础十二课">'+options(lessons)+'</optgroup><optgroup label="两册联读">'+options(shelves)+'</optgroup>'
+ $('studyChoose').innerHTML='<optgroup label="基础十二课">'+options(lessons)+'</optgroup>'+shelfNames.map((name,i)=>
+  '<optgroup label="两册 · '+name+'">'+options(shelves.slice(i*6,i*6+6))+'</optgroup>').join('')
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
  // SVG serialization changes empty tags. Compare the supplied plot instead,
  // so pausing an opt-in animation keeps the actual frame and keyboard focus.
@@ -182,5 +183,9 @@ export function setupStudy($,render,studySource){
    const next=['related','deeper','shelf'].includes(key)?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
    ;(next||$('studyChoose')).focus({preventScroll:true})
  }
- return {act,select,update}
+ function openSource(){
+   const v=lesson.render?.(state,kit)
+   if(v)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards}:undefined)
+ }
+ return {act,select,update,openSource}
 }

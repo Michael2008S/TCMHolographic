@@ -68,6 +68,13 @@ for(const phone of [false,true])await preview(async({p,tap,ask,shot})=>{
  await present(/寻回中医失落的元神/)
  await modal.locator('input[type=file]').setInputFiles({name:'wrong.json',mimeType:'application/json',buffer:Buffer.from('{}')})
  await modal.getByText(/与当前应用版本不匹配/).waitFor()
+ for(const [word,source] of [['采药法时','B372.5'],['升降法时','A274.6'],['五味互含','A402.3'],['显候与隐候','A202.5']]){
+   await modal.getByRole('searchbox').fill(word)
+   await present(new RegExp(source))
+   await fit()
+ }
+ await modal.getByRole('searchbox').fill('两册图50')
+ await present(/联读 · 两册联读/)
  await modal.getByRole('searchbox').fill('鱼际为什么配火')
  await choose('鱼际的两重配行')
  await answer('R26')

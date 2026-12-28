@@ -1,6 +1,6 @@
 import {readerRoute,readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
 import {readPacket,verifyVolume,readPairs,pairMatches} from './teacherReadingIndex.js'
-import {bookSeminars} from './timeAtlasLibrary.js'
+import {bookSeminars,shelves} from './timeAtlasLibrary.js'
 import {relatedStudy,studyPages} from './teacherStudy.js'
 import {edition,columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
@@ -116,6 +116,18 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        if(q){
          const match=resolveReading(raw,{force:true,privateIndex})
          if(match?.notice){results.append(el('p',match.notice));return}
+         if(match?.targets){
+           for(const target of match.targets){
+             const lesson=shelves.find(t=>t.version===target.version)
+             if(openStudy&&lesson)results.append(button('联读 · '+lesson.name,()=>{panel.close();openStudy(target)}))
+           }
+           if(match.card){
+             const card=privateIndex?.get(match.card),peer=get(match.peer)
+             results.append(card?jump(card,card.id+' · '+card.title):button('回查 '+match.card.slice(1)+' · 研读卡需本机包',()=>proof({title:match.query,bids:[match.card.slice(1)]})))
+             results.append(jump(peer,'另读 · '+peer.title))
+           }
+           if(!match.plates)return
+         }
          if(match?.plates){
            results.append(el('h3',match.plates.length===2?'两册各有一幅图 50，请按册选择':'按册回查图 50'))
            for(const p of match.plates){
@@ -198,6 +210,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
  function manage(){
    body.append(el('h3','本机资料'))
    if(privateIndex){
+    if(!isLocal)body.append(button('移除研读包',()=>{privateIndex=null;line=null;last=null;generation++;stack=[];navigate(current,true)}))
     body.append(el('p',privateIndex.cards+' 张卡 · '+privateIndex.chapters+' 个篇目 · '+privateIndex.figures+' 份读图 · '+privateIndex.paths.length+' 条选读 · '+privateIndex.terms+' 个术语。'+(isLocal?'已关联本机页影和检索页。':'仅用于当前页面，刷新后需重选。'),'byline'))
    }else{
     body.append(el('p',label||'可选择当前版本的「观络研读包.json」，扩展到逐章卡、术语和图表。文件只在此页读取，不上传、不写入聊天记忆。','byline'))
@@ -211,6 +224,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    body.append(el('p','本书观点、转引及编者说明均待专业复核。只作文化与教学研读，不用于诊疗判断。','byline'))
  }
  function studySource(title,refs,record){
+   if(record?.bids){proof({title,...record});return}
    if(record){
      const item=bookLessons.get(record.id)
      if(!item)return
@@ -232,6 +246,13 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      const refs=el('div',null,'readingChips')
      for(const b of bids)refs.append(button(b,()=>{anchor=b;navigate(build,true)},anchor===b))
      body.append(refs,el('h3',refName(anchor)),el('p',anchor.includes('.')?'PDF 从封面算第 1 页。小数点后是本版文字稿的段号，含图题。引用前请核对整页。':'按研习课明标的册号与 PDF 页序列出相关页。此处没有标到段。图表编号与参读资料另见课内说明。','byline'))
+     if(t.cards?.length){
+       const extra=t.cards.map(id=>privateIndex?.get(id)).filter(Boolean)
+       if(extra.length){
+         body.append(el('h3','本机扩读 · 本课相关'))
+         for(const entry of extra)body.append(button(entry.id+' · '+entry.title,()=>diagram(entry,0)))
+       }else body.append(el('p','扩读卡仅在本机载入对应研读包后可用。','byline'))
+     }
      if(isLocal){
         body.append(link('../本地检索.html#p='+encodeURIComponent(anchor),anchor.includes('.')?'在研读库查对应段 ↗':'在研读库查本页 ↗'))
         if(anchor.includes('.'))related(body,{bids:[anchor]})

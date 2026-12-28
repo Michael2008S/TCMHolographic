@@ -16,5 +16,6 @@ import {histories} from './timeAtlasBookHistories.js'
 import {logicLesson} from './timeAtlasBookLogic.js'
 import {medicineLesson} from './timeAtlasBookMateria.js'
 import {formulaLesson} from './timeAtlasBookFormulas.js'
+import {foreground} from './timeAtlasBookForeground.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground]

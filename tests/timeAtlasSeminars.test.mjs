@@ -512,3 +512,22 @@ test('V5.42　同方双页、九幅散图、八图原位、三方和串读可查
   else assert.equal(v.links[0].selection.lens,4)
  }
 })
+
+test('V5.43　原话固定，历注、天气、物候、平素各自撤回，盲比保留记录来源',()=>{
+ for(const date of [0,1])for(const weather of [0,1])for(const prior of [0,1])for(const leaf of [0,1,2]){
+  const x=check(43,{date,weather,prior,leaf})
+  assert.equal((x.plot.match(/studyTrace/g)||[]).length,date+weather+Number(!!leaf))
+  assert.match(x.plot,/昨晚怕冷/)
+  assert.equal(x.plot.includes('入秋'),!!date)
+  assert.equal(x.plot.includes('有雨'),!!weather)
+  assert.equal(x.plot.includes('仅昨晚如此'),!!prior)
+  assert.equal(x.plot.includes('已记落叶'),leaf===2)
+  if(!leaf){assert.match(x.quiz[3],/没填/);assert(!x.bids.includes('A205.3'))}
+  for(const angle of [0,1,2])check(43,{tab:1,date,weather,prior,leaf,angle})
+ }
+ for(const flip of [0,1])for(const sample of [0,1])assert.equal(check(43,{tab:2,flip,sample}).quiz[2],sample?flip:1-flip)
+ for(const [id,v,p] of [['Q21',29,{tab:3,pair:3}],['Q27',31,{rule:1}],['jingx3',35,{tab:2,branch:0,nodeNo:0}],['jingx4',35,{tab:2,branch:0,nodeNo:2}]]){
+  assert.deepEqual(bookSeminars(id).find(r=>r.version===v).selection,p)
+ }
+ for(const id of ['BL66','GB44'])assert.deepEqual(bookSeminars(id),[])
+})

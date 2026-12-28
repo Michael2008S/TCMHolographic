@@ -222,6 +222,17 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await shot('books-42-'+Number(phone))
  for(let i=5;i>=1;i--){await act('back',0);await has('studyHeading',new RegExp('串读 '+i))}
  assert.equal(await text('studyFeedback'),origin)
+ await open(39);await act('tab',0);await act('story',1);await act('visit',0);await act('answer',1)
+ const firstAnswer=await text('studyFeedback')
+ await el('studyRelated').getByText(/保留怕冷/).click()
+ await has('studyVersion',/V5.43 /);await act('weather',1);await act('leaf',0)
+ await has('studyGraphic',/按历已入秋/);await has('studyGraphic',/当晚有雨/);await fits()
+ await act('answer',0);await has('studyFeedback',/没填/)
+ await el('studySource').getByRole('button',{name:'回查本课所引页'}).click()
+ await p.locator('#readingDesk').getByText(/第一册 PDF 203 · A203.1/).first().waitFor()
+ await closeBook();await act('tab',2);await act('sample',1);await act('reveal',1);await has('studyGraphic',/闻得/)
+ await act('back',0);assert.equal(await text('studyFeedback'),firstAnswer)
+ assert.equal(await button('visit',0).getAttribute('aria-pressed'),'true')
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
