@@ -421,6 +421,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('site',1);assert(!/BR5SNRME/.test(await text('studyRefs')));await act('site',0);await has('studyGraphic',/暂藏/)
  await act('site',3);await act('answer',0);await has('studyFeedback',/骨之余/)
  await act('tab',2);await act('source',2);await has('studyText',/另一家/);await fits()
+ // V5.74 面的色泽与舌的三种根据
+ await open(74);await act('sector',0);await act('sector',2);await act('field',2);await has('studyGraphic',/所见未填/);await fits()
+ await act('tab',1);await act('mask',5);await act('reason',1);await has('studyHeading',/言语 · 材料暂藏/)
+ await act('tab',2);await act('lens',3);await has('studyGraphic',/肉轮/);await act('related',0);await has('studyHeading',/肉轮/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -239,6 +239,26 @@ test('V5.73 毛与发分开，撤血养仍保留所华，齿不替换发，比�
 
 test('V5.73 换例与重复引用的边界',()=>transfer(73,"只见原分类","另有形质比较"))
 
+test('V5.74 鼻区与整面互不覆盖，色泽未填，言语有独立的依据，回看眼睑不带舌区',()=>{
+ const start=into(30,{fromBook:1,sector:2},74)
+ assert.equal(start.sector,2)
+ const n=play(74,start,['field',1],['field',3],['sector',0],['sector',2])
+ assert.match(n.title,/鼻配脾.*保留/)
+ assert.equal(n.plot.match(/所见未填/g).length,2)
+ const local=play(74,start,['whole',0])
+ assert.doesNotMatch(local.plot,/<ellipse/);assert(!local.bids.includes('BRR68GNE'))
+ for(let mask=0;mask<8;mask++)for(let reason=0;reason<3;reason++){
+   const v=view(74,{tab:1,mask,reason})
+   assert.equal(v.quiz[2],Number(!(mask&(1<<reason))))
+   for(const [j,b] of ['BR56TXK6','BR5SU5Y6','BRMXDYLQ'].entries())assert.equal(v.bids.includes(b),!!(mask&(1<<j)))
+ }
+ const eye=play(74,{tab:1},['mask',5],['tab',2],['lens',3])
+ assert.match(eye.plot,/肉轮/);assert.doesNotMatch(eye.plot,/舌尖|tongueZone|言语/)
+ assert.deepEqual(eye.links[0].selection,{tab:2,part:0})
+})
+
+test('V5.74 换例与重复引用的边界',()=>transfer(74,"只可分清范围","还可追问光泽"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

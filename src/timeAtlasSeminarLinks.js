@@ -403,6 +403,13 @@ export function seminarLinks(shelves,version,s){
      else selection={organ:version===70?s.fluid:s.organ}
      label=selection.tab===2?'作强与伎巧 · 区分引释':selection.tab?'追问所华与受养':'分清所合、所华与应象'
    }
+   if(item.version===74){
+     if(version===30&&s.tab>2||version===38&&!(s.tab===0&&s.clue===0)||version===23&&!(s.tab===0&&s.method===0)||version===20&&!(s.tab===2&&[3,11].includes(s.axis))||version===70&&s.tab!==1||version===73&&!(s.tab===0&&s.organ===1))continue
+     if(version===30)selection=s.tab===0?{sector:s.sector,viewpoint:s.viewpoint}:s.tab===1?{tab:1}:{tab:2,lens:3}
+     else if(version===70||version===20&&s.axis===11)selection={tab:1}
+     else if(version===23||version===38)selection={field:3}
+     label=selection.tab===2?'眼睑 · 回到肉轮':selection.tab?'舌与心 · 三种理由':'面部 · 分区与整面的不同根据'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

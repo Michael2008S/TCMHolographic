@@ -12,14 +12,17 @@ function location(s,{yi:{locks}}){
 const toOrifice=(organ,label)=>reading(label,13,{organ,part:2,aspect:0})
 const observe=reading('另读望诊的材料范围',23,{tab:0,method:0,clue:0})
 const round=(x,y,r,on)=>circle(x,y,r,on?gold:ink,on?'#845639':'#103431',on?2.2:1.2)
+export const faceCoords=[[98,139],[160,60],[160,142],[222,139],[160,211]]
+export const faceOutline=path('M160 21 C96 21 65 57 75 120 Q66 113 65 127 Q65 151 83 152 C86 184 123 239 160 240 C197 239 234 184 237 152 Q255 151 255 127 Q254 113 245 120 C255 57 224 21 160 21Z',mint)+
+   path('M90 83 Q112 73 139 86 M181 86 Q208 73 230 83 M94 96 Q115 85 136 97 Q114 106 94 96 M184 97 Q205 85 226 96 Q206 106 184 97 M155 97 L149 147 Q160 154 171 147 M132 174 Q160 164 188 174 Q160 185 132 174',ink)+circle(115,96,4,mint,ink)+circle(205,96,4,mint,ink)
+
 function face({sector:i,fromBook:b,viewpoint:v},c,controls){
  const title=b?'Ⅱ 图 360':'Ⅰ 图 334'
  const places=['图左颊','额','鼻','图右颊','颏']
- const coords=[[98,139],[160,60],[160,142],[222,139],[160,211]]
+ const coords=faceCoords
  const [x,y]=coords[i]
  const left=v?'人体右侧':'书图左边',right=v?'人体左侧':'书图右边'
- const outline=path('M160 21 C96 21 65 57 75 120 Q66 113 65 127 Q65 151 83 152 C86 184 123 239 160 240 C197 239 234 184 237 152 Q255 151 255 127 Q254 113 245 120 C255 57 224 21 160 21Z',mint)+
-   path('M90 83 Q112 73 139 86 M181 86 Q208 73 230 83 M94 96 Q115 85 136 97 Q114 106 94 96 M184 97 Q205 85 226 96 Q206 106 184 97 M155 97 L149 147 Q160 154 171 147 M132 174 Q160 164 188 174 Q160 185 132 174',ink)+circle(115,96,4,mint,ink)+circle(205,96,4,mint,ink)
+ const outline=faceOutline
  const marks=coords.map(([a,h],j)=>round(a,h,16,i===j)+text(a,h,names[j],j===i?gold:mint)).join('')
  return {title:title+' · '+places[i]+'与'+names[i],controls:controls+row('两册面图','fromBook',['Ⅰ 图 334','Ⅱ 图 360'],b,2)+
   row('坐标说明','viewpoint',['书图左右','正面观看'],v,2)+row('固定面部区域','sector',['图左颊','额','鼻','图右颊','颏'],i,3),
