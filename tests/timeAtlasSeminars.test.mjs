@@ -576,3 +576,19 @@ test('V5.46　升卡互换不改箭头，升清和升举对象不同，湿土双
  }
  assert.equal(studyTopic('脾升胃降').mode,3)
 })
+
+test('V5.47　五条分工的每种子集、心的三条件与肺脾换问相互独立',()=>{
+ for(let mask=0;mask<32;mask++)for(let job=0;job<5;job++){
+  const v=check(47,{mask,job})
+  assert.equal(v.plot.includes('材料未记'),!(mask&1<<job))
+  assert.equal(v.plot.split('<path').length-1,[...mask.toString(2)].filter(b=>b==='1').length)
+  assert.equal(v.links[0].selection.job,job)
+ }
+ const m=moduleFor(47),s={...m.initial,tab:1}
+ for(const full of [0,1])for(const open of [0,1])for(const mask of [30,31])
+  assert.equal(check(47,{tab:1,mask,full,open}).quiz[2],full&&open&&mask===31?0:1)
+ m.change(s,'condition',1);assert.equal(s.mask,31);assert.match(check(47,s).bodyText,/充盈/)
+ m.change(s,'condition',0);m.change(s,'heart',1);assert.match(check(47,s).plot,/材料未记/)
+ m.change(s,'spleen',0);assert.equal(s.job,4);m.change(s,'spleen',1);assert.equal(s.job,2)
+ assert.match(check(47,{job:3}).bodyText,/上奉/);assert.match(check(47,{job:3,lung:1}).bodyText,/宗气/)
+})

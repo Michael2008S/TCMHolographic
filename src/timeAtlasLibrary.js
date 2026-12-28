@@ -23,6 +23,7 @@ export const shelves=[
  {version:44,name:'从识象到法象',words:{'人为拟象':{tab:1},'形象与征象':{},'艮取山和止':{material:1,question:2},'道简理详':{tab:2},'拟象与法象':{tab:1}},from:[26,31,37,41],teachers:{methods:{},R08:{material:1,question:2},R09:{question:2},R32:{tab:2},R33:{material:2},R38:{tab:2,argument:1}}},
  {version:45,name:'一气、本态与聚态',words:{'本态与聚态':{},'功能态':{tab:0,aspect:2},'气滞与血瘀':{tab:1},'陷的两路':{tab:2,word:2},'肝郁例':{tab:3}},from:[28,14,39,22,40],teachers:{qi:{},qix4:{tab:2},qix5:{tab:0,aspect:1},blood:{tab:1},fluids:{tab:1,object:1},Q09:{tab:1}}},
  {version:46,name:'肝升、脾升与中焦',words:{'肝升与脾升':{},'升清与升举':{subject:1},'脾虚生湿与湿困脾土':{tab:2},'中焦为轴':{tab:1}},from:[13,29,33,44,45],teachers:{R11:{},circle:{tab:1,mode:1},Q13:{tab:1},Q22:{tab:2},R35:{tab:2},F01:{},F06:{subject:1},R27:{tab:1}}},
+ {version:47,name:'一份血，几种分工',words:{'血的五种分工':{},'心主血脉三条件':{tab:1},'脾生血与统血':{job:4},'朝百脉的朝':{job:3}},from:[13,14,28,33,45,46],teachers:{bloodRoles:{},blood:{},F02:{job:1},F04:{tab:1},F07:{job:2},F12:{job:3}}},
 ]
 export const shelfNames=['联读','变化','辨析','候与用']
 export function topicBook(word){
@@ -184,6 +185,18 @@ export function goDeeper(version,s){
      if(version===13)selection={subject:Number(s.organ===2)}
      if(version===33)selection={tab:2,first:Number(s.trial===1&&s.sample===1)}
      label=version===33?'同图交换脾、湿的先述项':'锁定升 · 核对肝与脾'
+   }
+   if(item.version===47){
+     if(version===13){
+       const job=['1.0','0.1','2.1','3.3','2.0'].indexOf(s.organ+'.'+s.role)
+       if(s.part!==0||job<0)continue
+       selection={job}
+     }else if(version===14){
+       if(s.tab!==2&&!(s.tab===1&&s.fluid===2))continue
+       if(s.tab===2&&!s.direction)selection={job:s.job}
+     }else if(version===28&&s.tab!==3||version===33&&s.tab!==1||version===45&&(s.tab!==1||s.object))continue
+     if(version===46)selection={job:4}
+     label='沿血的分工 · 分别撤据'
    }
    options.push({version:item.version,selection,label})
  }

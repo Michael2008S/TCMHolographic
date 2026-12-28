@@ -29,7 +29,7 @@ const fluids=[
  ['津','较清稀','作者以行得较快、偏于滋润来说明津。津与液都是水液的一部分，按质地、运行与作用来分。','流动较快','侧重滋润',[2,3],'Ⅱ 129–130、156'],
  ['液','较稠厚','作者以行得较缓、偏于濡养来说明液。津、液之间可以联系，图上的间距不对应速度或黏度测量值。','流动较缓','侧重濡养',[2,3],'Ⅱ 129–130、156']
 ]
-const blood=[
+export const blood=[
  ['心主','主血脉','以心气的推动讲血在脉中运行。','谁来推动？',1,0,'91–94'],
  ['肝藏','藏血','把静时贮藏与动时调节并读。','谁来贮调？',0,1,'59–62'],
  ['脾统','统血','气的固摄侧重约束血在脉中运行。','谁来约束？',2,1,'130–134'],
@@ -51,11 +51,11 @@ function qiMap(axis,index){
  })
  return figure('气的三种分类口径，分行阅读',286,rows.map(r=>r[0]).join(''),rows.flatMap(r=>r[1]))
 }
-function flow(chosen){
+export function flow(chosen,mask=31){
  const pins=[[160,32],[262,110],[223,242],[97,242],[58,110]]
  return figure('血与五种分工。点一个动词',276,
-   pins.map(([x,y],n)=>line(x,y,160,142,n===chosen?color(blood[n][4]):'#3b6261',n===chosen?3:1.5)).join('')+
-   circle(160,142,46,'#c68477')+text(160,132,'血','#ffad98',27)+text(160,162,blood[chosen][1],'#eec5aa',13),
+   pins.map(([x,y],n)=>mask&(1<<n)?line(x,y,160,142,n===chosen?color(blood[n][4]):'#3b6261',n===chosen?3:1.5):'').join('')+
+   circle(160,142,46,'#c68477')+text(160,132,'血','#ffad98',27)+text(160,162,mask&(1<<chosen)?blood[chosen][1]:'材料未记','#eec5aa',13),
    pins.map(([x,y],i)=>[x,y,'job',i,blood[i][0],chosen===i,76,color(blood[i][4])]))
 }
 function render({tab,qi,fluid,job,direction}){
