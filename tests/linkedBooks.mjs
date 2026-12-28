@@ -425,6 +425,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(74);await act('sector',0);await act('sector',2);await act('field',2);await has('studyGraphic',/所见未填/);await fits()
  await act('tab',1);await act('mask',5);await act('reason',1);await has('studyHeading',/言语 · 材料暂藏/)
  await act('tab',2);await act('lens',3);await has('studyGraphic',/肉轮/);await act('related',0);await has('studyHeading',/肉轮/);await fits()
+ // V5.75 五脏特性里的本性与所宜
+ await open(75);await act('ask',1);await has('studyHeading',/心.*宜降/);await act('organ',3);await has('studyHeading',/华盖/)
+ await act('tab',1);await has('studyGraphic',/走法待查/);await act('curve',1);await fits()
+ await act('tab',2);await act('axis',2);await has('studyHeading',/脾胃中部/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -410,6 +410,14 @@ export function seminarLinks(shelves,version,s){
      else if(version===23||version===38)selection={field:3}
      label=selection.tab===2?'眼睑 · 回到肉轮':selection.tab?'舌与心 · 三种理由':'面部 · 分区与整面的不同根据'
    }
+   if(item.version===75){
+     if(version===13&&s.part!==1||version===33&&s.tab!==0||version===46&&s.tab===2||version===50&&s.tab!==2||version===55&&s.tab!==2||version===68&&s.tab!==0)continue
+     if(version===46)selection=s.tab?{tab:2}:{organ:s.subject?2:0}
+     else if(version===68)selection={organ:2,ask:2}
+     else if(version===50)selection={organ:4,ask:2}
+     else selection={organ:s.organ}
+     label=selection.tab?'肝肺与脾胃 · 分外围与中部':'锁定'+['肝','心','脾','肺','肾'][selection.organ]+' · 问的是本性还是所宜'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

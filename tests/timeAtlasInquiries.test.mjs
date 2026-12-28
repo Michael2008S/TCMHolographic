@@ -259,6 +259,24 @@ test('V5.74 鼻区与整面互不覆盖，色泽未填，言语有独立的依�
 
 test('V5.74 换例与重复引用的边界',()=>transfer(74,"只可分清范围","还可追问光泽"))
 
+test('V5.75 同一心位换问，撤去曲直不补方向，肺三问和肾闭藏分读',()=>{
+ const a=view(75,into(13,{organ:1,part:1},75)),b=play(75,{},['ask',1])
+ assert.match(a.title,/炎上/);assert.match(b.title,/宜降/);assert.deepEqual(a.scene,b.scene)
+ assert.equal(a.plot.split('studyPair')[0],b.plot.split('studyPair')[0])
+ for(let organ=0;organ<5;organ++)for(let ask=0;ask<3;ask++){
+  const v=play(75,{},['organ',organ],['ask',ask])
+  assert.equal(v.quiz[2],ask);assert.doesNotMatch(v.plot,/走法待查|直升|圆升|%刚/)
+ }
+ const no=view(75,{tab:1,curve:0})
+ assert.match(no.plot,/走法待查/);assert(!no.bids.includes('BRDWGK9J'))
+ assert.match(play(75,{tab:1},['curve',2]).bodyText,/偏态/)
+ assert.match(play(75,{ask:1},['organ',3]).title,/华盖/)
+ assert.match(view(75,{organ:3,ask:1}).title,/娇脏/)
+ assert.match(view(75,{organ:4,ask:2}).title,/守位/)
+})
+
+test('V5.75 换例与重复引用的边界',()=>transfer(75,"只知向上","可讨论两种走法"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})
