@@ -43,6 +43,7 @@ import {roundTables} from './timeAtlasBookRoundTables.js'
 import {bowelEvidence} from './timeAtlasBookBowelEvidence.js'
 import {spleenTransfer} from './timeAtlasBookSpleenTransfer.js'
 import {surfaceGates} from './timeAtlasBookSurfaceGates.js'
+import {fiveFluids} from './timeAtlasBookFiveFluids.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence,spleenTransfer,surfaceGates]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence,spleenTransfer,surfaceGates,fiveFluids]
 export {seminarLinks} from './timeAtlasSeminarLinks.js'

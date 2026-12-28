@@ -144,6 +144,24 @@ test('研读范围的首尾都用独立编号',()=>{
  for(const id of ['BR3CHRM4','BR67WCYL'])assert(pair.bids.includes(id)&&pair.plot.includes(id))
 })
 
+test('V5.70 口津同词保留两项，撤起源段仍留表内配属，不用耳部指代唾',()=>{
+ for(const [clue,n] of [0,1,2,0].entries())for(const origin of [0,1]){
+  const v=view(70,{tab:1,clue,origin})
+  assert.equal(v.quiz[2],n)
+  assert.equal(v.bids.includes('BRVVK6Y7'),!!origin)
+  assert.equal(view(70,{tab:1,clue,origin,ask:1}).quiz[2],origin)
+ }
+ for(let fluid=0;fluid<5;fluid++){
+  assert.equal(into(20,{tab:2,axis:13,organ:fluid},70).fluid,fluid)
+  assert.equal(view(70,{fluid,show:0}).quiz[2],fluid)
+ }
+ const saliva=play(70,{fluid:4},['origin',0])
+ assert.equal(saliva.scene.spot[2],'口部参照')
+ assert(saliva.bids.includes('BR2P3X6W'))
+ assert.match(view(70,{fluid:0}).bodyText,/略过/)
+ assert.doesNotMatch(view(70,{fluid:1}).bodyText,/略过/)
+})
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

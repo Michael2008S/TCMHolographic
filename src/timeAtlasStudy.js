@@ -164,21 +164,31 @@ export function setupStudy($,render,studySource){
      ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
      return
    }
-   if(target)select(target)
-   else if(key==='retry')load()
-   else if(!lesson.render)return
-   else if(key==='teacher'){
-     const record=lesson.render(state,kit).teachers?.[n]
-     if(record)studySource(null,null,record)
-     return
-   }else if(key==='related'||key==='deeper'){
-     const view=lesson.render(state,kit)
-     const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
-     if(!item||!resolve(item.version))return
+   const follow=(view,item)=>{
+     if(!item||!resolve(item.version))return false
      if(trail.length>=24)trail.shift()
      trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,
        why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
      select(item.version,item.selection,true)
+     return true
+   }
+   if(target)select(target)
+   else if(key==='retry')load()
+   else if(!lesson.render)return
+   else if(key==='teacher'){
+     const view=lesson.render(state,kit),record=view.teachers?.[n]
+     // A reading desk can open over an existing classroom, even over
+     // another example of the same lesson. Keep its answer on the trail.
+     if(record)studySource(null,null,{...record,follow:item=>{
+       if(!follow(view,{...item,label:'从教师行 · '+item.name}))return
+       render()
+       $('studyHeading').focus({preventScroll:true})
+     }})
+     return
+   }else if(key==='related'||key==='deeper'){
+     const view=lesson.render(state,kit)
+     const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
+     if(!follow(view,item))return
    }else if(key==='answer')answer=n
    else{
      const restoreTab=key==='tab'&&lesson.independentTabs

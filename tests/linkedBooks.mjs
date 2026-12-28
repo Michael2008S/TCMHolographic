@@ -391,6 +391,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('mask',6);await has('studyHeading',/卫气 · 待查/)
  await act('job',2);await has('studyHeading',/津液 · 濡润/);await act('answer',3);await has('studyFeedback',/重述/);await fits()
  await act('mask',4);await act('mask',0);await has('studyText',/仅余别名段/);await act('tab',2);await act('aside',1);await fits()
+ // V5.70 五液同表，五段不同
+ await open(70);await act('fluid',0);await has('studyText',/略过/);await fits()
+ await act('tab',1);await has('studyHeading',/并留/);await act('clue',2);await has('studyHeading',/指唾/)
+ await act('origin',0);await act('ask',1);await act('answer',2);await has('studyFeedback',/肾配唾/);await fits()
+ await act('tab',0);await act('fluid',4);await has('studyGraphic',/起源段暂藏/);await act('show',0);await fits()
+ await act('restart',0);await act('tab',1);await act('clue',2);await act('answer',2);await act('teacher',0)
+ await p.locator('#readingDesk').getByRole('button',{name:/从此行读 · 五液同表/}).click()
+ await has('studyHeading',/脾 · 涎/);await act('back',0);await has('studyHeading',/指唾/);await has('studyFeedback',/答对/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

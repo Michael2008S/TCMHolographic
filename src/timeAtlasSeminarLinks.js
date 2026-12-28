@@ -369,6 +369,14 @@ export function seminarLinks(shelves,version,s){
      if(version===51||version===57)selection={tab:2}
      label='从汗孔读到腠理'
    }
+   if(item.version===70){
+     if(version===20&&!(s.tab===2&&s.axis===13)||version===13&&!(s.part===2&&s.aspect===4)||version===14&&!(s.tab===1&&s.fluid>=3)||version===29&&!(s.tab===0&&s.route===0&&s.at===5&&!s.outlet)||version===47&&s.job!==0)continue
+     if(version===20||version===13)selection={fluid:s.organ}
+     else if(version===14)selection={tab:2,medium:Number(s.fluid===4)}
+     else if(version===67)selection={tab:1}
+     else selection={fluid:1}
+     label=selection.tab===1?'换一对 · 口津能否独定':'反查五液 · 各段的详略'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

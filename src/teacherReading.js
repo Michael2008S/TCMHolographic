@@ -226,7 +226,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      const item=bookLessons.get(record.id)
      if(!item)return
      line=null
-     if(item.rows.length)diagram(item,record.index)
+     if(item.rows.length)diagram(item,record.index,record.follow)
      else proof(item)
      return
    }
@@ -278,7 +278,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    navigate(build)
  }
 
- function diagram(t,focusIndex){
+ function diagram(t,focusIndex,fromClassroom){
    const extension=privateIndex?.trials[t.id]
    const conditions=extension?.cases||[]
    const rows=t.rows.map((r,i)=>({...r,note:r.note||conditions[i]?.why||'',
@@ -323,7 +323,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      else if(bookView(t))choices.append(button('看三维参照',()=>locate(t)))
      if(selected.link)choices.append(jump(get(selected.link),'讲这一条'))
      if(openStudy)for(const next of bookSeminars(t.id,rows.indexOf(selected))){
-       choices.append(button('从此行读 · '+next.name,()=>{panel.close();openStudy(next)}))
+       choices.append(button('从此行读 · '+next.name,()=>{panel.close();(fromClassroom||openStudy)(next)}))
      }
      node.append(choices);body.append(node)
      if(/^D\d/.test(t.id)){
