@@ -249,6 +249,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('condition',0);await act('heart',1);await has('studyGraphic',/材料未记/)
  await act('job',4);await act('spleen',1);await has('studyHeading',/脾统/)
  await act('job',3);await act('lung',1);await has('studyText',/宗气/);await fits()
+ await open(29);await act('tab',0);await act('route',2);await act('waterPoint',11);await act('answer',0)
+ const oldWater=await text('studyHeading'),oldFeedback=await text('studyFeedback')
+ await el('studyRelated').getByText(/保留节点 · 肺肾换题/).click()
+ await has('studyVersion',/V5.48 /);await act('answer',0);const wet=await text('studyFeedback')
+ await act('tab',0);await act('breath',2);await has('studyGraphic',/宗气/)
+ assert.doesNotMatch(await text('studyGraphic'),/三焦|膀胱/)
+ await act('tab',2);await has('studyGraphic',/贯通/);await fits()
+ await act('tab',1);assert.equal(await text('studyFeedback'),wet)
+ assert.equal(await button('waterPoint',11).getAttribute('aria-pressed'),'true')
+ await act('back',0);assert.equal(await text('studyHeading'),oldWater);assert.equal(await text('studyFeedback'),oldFeedback)
+ await open(48);await act('tab',0);await act('breath',3);await act('root',1);await fits()
+ await shot('books-48-'+Number(phone))
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

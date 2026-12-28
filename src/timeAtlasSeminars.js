@@ -21,5 +21,6 @@ import {imageReadings} from './timeAtlasBookImages.js'
 import {qiStates} from './timeAtlasBookQiStates.js'
 import {rising} from './timeAtlasBookRising.js'
 import {bloodJobs} from './timeAtlasBookBlood.js'
+import {receiving} from './timeAtlasBookReceiving.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving]

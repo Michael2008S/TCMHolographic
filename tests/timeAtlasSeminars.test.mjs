@@ -592,3 +592,20 @@ test('V5.47　五条分工的每种子集、心的三条件与肺脾换问相互
  m.change(s,'spleen',0);assert.equal(s.job,4);m.change(s,'spleen',1);assert.equal(s.job,2)
  assert.match(check(47,{job:3}).bodyText,/上奉/);assert.match(check(47,{job:3,lung:1}).bodyText,/宗气/)
 })
+
+test('V5.48　与水路同一数据，切问撤去三焦、膀胱，图 51 不映射人体',()=>{
+ const m=moduleFor(48),s={...m.initial,tab:1}
+ for(let route=0;route<8;route++){
+  s.notes=1;m.change(s,'route',route)
+  assert.equal(check(48,s).plot,check(29,{...s,tab:0}).plot)
+ }
+ for(const breath of [0,1,2,3])for(const root of [0,1,2]){
+   const v=check(48,{breath,root})
+   assert.doesNotMatch(v.plot,/三焦|膀胱|waterPoint/)
+   assert.deepEqual(v.scene.lights.map(t=>t[2]),['肺','双肾'])
+   if(breath===3)assert.doesNotMatch(v.plot,/<path/)
+ }
+ assert.match(check(48,{tab:2}).plot,/贯通/)
+ for(let source=0;source<4;source++)assert(!check(48,{tab:3,source}).scene)
+ assert.equal(bookSeminars('Q25')[0].version,48)
+})

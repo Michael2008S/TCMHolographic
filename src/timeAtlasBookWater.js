@@ -30,7 +30,7 @@ function waterMap(s,c,trace){
    [x,y,'waterPoint',k,l,end===k,k===7?99:63,k===14?rose:mint])
  return figure('图 50 依原线重排。金线是所选分路，点节点逐段回读',386,svg,pins)
 }
-function route(s,c,controls){
+export function route(s,c,controls){
  const info=routeInfo(s,c)
  const {steps,end,a,b,edge}=info
  const item=c.bookLessons.get('water'),node=c.waterNodes[end],heart=end===14

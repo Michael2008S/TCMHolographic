@@ -24,6 +24,7 @@ export const shelves=[
  {version:45,name:'一气、本态与聚态',words:{'本态与聚态':{},'功能态':{tab:0,aspect:2},'气滞与血瘀':{tab:1},'陷的两路':{tab:2,word:2},'肝郁例':{tab:3}},from:[28,14,39,22,40],teachers:{qi:{},qix4:{tab:2},qix5:{tab:0,aspect:1},blood:{tab:1},fluids:{tab:1,object:1},Q09:{tab:1}}},
  {version:46,name:'肝升、脾升与中焦',words:{'肝升与脾升':{},'升清与升举':{subject:1},'脾虚生湿与湿困脾土':{tab:2},'中焦为轴':{tab:1}},from:[13,29,33,44,45],teachers:{R11:{},circle:{tab:1,mode:1},Q13:{tab:1},Q22:{tab:2},R35:{tab:2},F01:{},F06:{subject:1},R27:{tab:1}}},
  {version:47,name:'一份血，几种分工',words:{'血的五种分工':{},'心主血脉三条件':{tab:1},'脾生血与统血':{job:4},'朝百脉的朝':{job:3}},from:[13,14,28,33,45,46],teachers:{bloodRoles:{},blood:{},F02:{job:1},F04:{tab:1},F07:{job:2},F12:{job:3}}},
+ {version:48,name:'肺司呼吸与肾纳气',words:{'肺与肾怎样分工':{},'摄纳肺气':{breath:3},'肺为气之主肾为气之根':{breath:3,root:1},'图51与纳气':{tab:3},'宗气助心':{tab:2}},from:[13,14,15,28,29,35,47],teachers:{Q25:{},F09:{},F17:{breath:3},F16:{tab:1},F12:{tab:2},qi:{breath:2},lungs:{},waterRoles:{tab:1}}},
 ]
 export const shelfNames=['联读','变化','辨析','候与用']
 export function topicBook(word){
@@ -197,6 +198,14 @@ export function goDeeper(version,s){
      }else if(version===28&&s.tab!==3||version===33&&s.tab!==1||version===45&&(s.tab!==1||s.object))continue
      if(version===46)selection={job:4}
      label='沿血的分工 · 分别撤据'
+   }
+   if(item.version===48){
+     if(version===13&&![3,4].includes(s.organ)||version===14&&s.qi!==11||version===28&&s.tab!==2||version===47&&s.job!==3)continue
+     if(version===29&&s.tab===0){selection={tab:1,route:s.route,at:s.at,notes:s.notes,outlet:s.outlet};label='保留节点 · 肺肾换题'}
+     else if(version===15)selection={...options.find(t=>t.version===29).selection,tab:1}
+     else if(version===35||version===13&&s.organ===4)selection={breath:3}
+     else if(version===47)selection={tab:2}
+     else if(version===14||version===28)selection={breath:2}
    }
    options.push({version:item.version,selection,label})
  }
