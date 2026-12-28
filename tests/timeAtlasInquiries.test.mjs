@@ -502,3 +502,17 @@ test('V5.86 月候独立，收起转释仍查时辰，简称由教师进入同�
 })
 
 test('V5.86 换例与重复引用的边界',()=>transfer(86,"先读月候所指","可说明作者怎样过渡"))
+
+test('V5.87 控制位置与时点两种变化，暑火只亮共同项，撤天气仍保留术语',()=>{
+ const x=play(87,{},['pattern',1],['pattern',2])
+ assert.equal(x.quiz[2],2);assert.match(x.plot,/甲直立、未见、甲直立、未见/)
+ assert.doesNotMatch(x.plot,/乙直立/)
+ assert.match(play(87,{},['pattern',3]).plot,/左倾/)
+ assert.match(play(87,{tab:1},['meaning',1],['pair',2]).bodyText,/沉重/)
+ const y=play(87,{tab:2},['weather',0],['item',5])
+ assert.match(y.title,/耗气伤津 · 暑、火/);assert.match(y.bodyText,/外部致因待查.*火的传统/)
+ assert.match(view(87,{tab:2,feature:3}).title,/暑、燥、火/)
+ assert.equal(view(87,into(39,{tab:3},87)).quiz[2],1)
+})
+
+test('V5.87 换例与重复引用的边界',()=>transfer(87,"不能说位置游移","可借显隐来读数变"))

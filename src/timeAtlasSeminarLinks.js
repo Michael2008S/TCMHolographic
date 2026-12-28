@@ -508,6 +508,17 @@ export function seminarLinks(shelves,version,s){
      if(version===53||version===54)selection={gloss:0,ruler:1}
      label=selection.tab===1?'同字先核三项':selection.tab===2?'五输与经水怎样分读':'保留经名 · 另换月候'
    }
+   if(item.version===87){
+     if(version===39&&(s.tab!==3||s.causeMode===2)||version===22&&s.tab!==2||version===43&&s.tab!==0||version===54&&s.tab!==2||version===56&&s.tab!==2||version===57&&s.tab!==3)continue
+     if(version===39||version===22){
+      const x=version===39?s.element:s.evil
+      selection=s.causeMode===1&&s.mixture<3?{tab:1,meaning:1,pair:s.mixture}:x?{tab:2,feature:[1,2,0,2,3,0][x],item:x}:{pattern:1}
+     }
+     if(version===43||version===54)selection={tab:2,weather:0,feature:1}
+     if(version===56)selection={tab:1,meaning:1}
+     if(version===57)selection={tab:2,feature:0,item:5}
+     label=selection.tab===1?'兼夹保留哪些特征':selection.tab===2?'一个共同点 · 反查六淫':'只改一处 · 风象辨义'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

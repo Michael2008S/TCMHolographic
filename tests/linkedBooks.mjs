@@ -478,6 +478,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);for(const k of [1,3,7])await act('mask',k)
  await has('studyText',/足通谷 BL66/);await act('duet',1);await has('studyHeading',/尚未核全/);await act('related',0);await has('studyHeading',/窍阴 · 全称待选/)
  await act('member',1);await has('studyHeading',/头窍阴 · GB11/);await act('back',0);await fits()
+ // V5.87 风的四种取象与六淫对照
+ await open(87);await act('pattern',1);await act('pattern',2);await has('studyHeading',/数变/);await has('studyGraphic',/甲直立、未见/);await fits()
+ await act('tab',1);await act('meaning',1);await act('pair',2);await has('studyHeading',/风湿/)
+ await act('tab',2);await act('weather',0);await has('studyText',/外部致因待查/);await has('studyHeading',/暑、火/);await act('feature',3);await has('studyHeading',/暑、燥、火/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
