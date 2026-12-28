@@ -320,6 +320,18 @@ export function goDeeper(version,s){
      if(version===59)selection={sourceNo:5}
      label=selection.tab===1?'图 69 与 70 · 两种读法':'生成、采集、用时说分读'
    }
+   if(item.version===64){
+     if(version===21&&s.tab===0&&s.focus!==2||version===24&&s.tab<2||version===32&&s.tab!==3||version===35&&s.tab!==1||version===40&&s.tab!==4||version===44&&s.tab!==1||version===61&&s.tab!==2||version===62&&s.tab!==1)continue
+     if(version===42){
+       if(s.tab===1&&s.fragment===4)selection={tab:1,part:s.part,passage:s.wordsOn?2:0}
+       else if(s.tab===3&&s.lens===1)selection={level:1}
+       else continue
+     }else if(version===35)selection={tab:1,passage:2}
+     else if(version===32||version===40)selection={tab:3}
+     else if(version===24)selection={level:s.tab===2?1:2}
+     else if(version===50)selection={eye:1}
+     label=selection.tab===1?'图 52 · 图位与方名分读':selection.tab===3?'辨格拒与反佐':'由鱼眼重选一条解释'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

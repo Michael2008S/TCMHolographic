@@ -912,3 +912,26 @@ test('V5.63　原文次序与三问可换序，地候、加工和配伍不改同
    assert.equal(goDeeper(32,{tab:0,...v[1].links[0].selection}).find(t=>t.version===63).selection.season,season)
  }
 })
+
+test('V5.64　换轴保留鱼眼、撤销解释，组成图与重述分层',()=>{
+ for(const eye of [0,1])for(const axis of [0,1,2])for(const level of [0,1,2]){
+  const m=moduleFor(64),s={...m.initial,eye,axis,level,reveal:1}
+  const x=check(64,s)
+  assert.equal(x.quiz[2],Number(axis>0&&level===0))
+  for(const k of ['axis','level']){
+   const next={...s}
+   m.change(next,k,(next[k]+1)%3,ctx)
+   assert.equal(next.eye,eye)
+   assert.equal(next.reveal,0)
+   assert.match(check(64,next).plot,/等待重选解释/)
+  }
+ }
+ for(const part of [0,1,2]){
+  const only=check(64,{tab:1,part})
+  assert.deepEqual(only.bids,['B228.6'])
+  assert.equal(only.links[0].selection.part,part)
+  for(const passage of [1,2])assert.equal(check(64,{tab:1,part,passage}).plot.split('</svg>')[0],only.plot.split('</svg>')[0])
+  check(64,{tab:2,retold:part})
+  check(64,{tab:3,term:part})
+ }
+})

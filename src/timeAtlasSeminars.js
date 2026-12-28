@@ -37,5 +37,6 @@ import {observationTime} from './timeAtlasBookObservationTime.js'
 import {flavors} from './timeAtlasBookFlavors.js'
 import {plantParts} from './timeAtlasBookPlantParts.js'
 import {materiaTime} from './timeAtlasBookMateriaTime.js'
+import {fishEyes} from './timeAtlasBookFishEyes.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes]

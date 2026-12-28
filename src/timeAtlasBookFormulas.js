@@ -66,12 +66,17 @@ const plans={
  42:[[[245,42],[245,138],[245,234],[85,85],[85,188]],'M245 62V213M162 85L182 138L162 188M182 138V68M182 138V207'],
  58:[[[74,41],[246,41],[160,125],[74,209],[246,209]],'M74 41L246 209M246 41L74 209']
 }
-function fragmentView({fragment,part,wordsOn}){
- const [fig,page,name,type,focus,entries,pair]=parts[fragment]
+export function fragmentPlate(fragment,part){
+ const [fig,,name,,,entries,pair]=parts[fragment]
  const [label,link]=entries[part],title='Ⅱ 图 '+fig+' · '+name
  const [coords,d]=plans[fig]||[entries.map((_,i)=>[160,34+62*i]),'']
  const art=pair!=null?common(pair,part):figure(title,fig===42?278:264,d?path(d,ink,2):entries.map((e,k)=>text(66,34+62*k,'第'+(k+1)+'栏',blue)).join(''),
   coords.map(([x,y],k)=>[x,y,'part',k,entries[k][0],part===k,fig===42&&k>=3?156:115]))
+ return {title,art,label,link,d}
+}
+function fragmentView({fragment,part,wordsOn}){
+ const [fig,page,,type,focus,,pair]=parts[fragment]
+ const {title,art,label,link,d}=fragmentPlate(fragment,part)
  return {title:title+' · '+type,
   plot:row('散在各章的九图 · 点图号','fragment',parts.map(t=>'图 '+t[0]),fragment,3)+art+
    row('保留图名与位置','wordsOn',['只看图位','加读说明'],wordsOn,2)+compare(label,link,'图题 · '+type,wordsOn?focus:'暂时收起课文说明'),

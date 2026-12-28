@@ -339,6 +339,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/秋 · 图 69/);await act('graph',1);await has('studyHeading',/秋 · 图 70/);await fits()
  await act('tab',2);await act('expand',1);await has('studyGraphic',/论时未定季/);await act('dimension',1)
  await has('studyText',/采集轨/);await has('studyGraphic',/论时未定季/);await fits()
+ await open(64);await act('eye',0);await act('axis',2);await act('level',1);await act('reveal',1);await has('studyGraphic',/麻黄与杏仁/)
+ await act('axis',1);await has('studyHeading',/阳中之阴/);await has('studyGraphic',/等待重选解释/);await fits()
+ await act('reveal',1);await has('studyGraphic',/熟地与泽泻/);await act('tab',1);await act('part',2);await act('passage',2)
+ await has('studyText',/少火温蒸/);await act('related',0);await has('studyGraphic',/分三行/);await act('back',0)
+ await act('passage',0);await has('studyText',/仍待解释/);await act('tab',2);await has('studyText',/双向互配/);await fits()
+ await act('tab',3);await has('studyHeading',/反佐/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
