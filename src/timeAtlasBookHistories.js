@@ -128,7 +128,7 @@ const water=[
  ['病位','多见于肺','脾、肾'],
  ['常见病机','原表从外邪犯肺与肺失宣降说起。','原表从脾或肾阳虚、两者同虚，谈运化与气化。']
 ]
-function contrastWater({waterMode:k,criterion:i,teapot:j},c,controls){
+export function contrastWater({waterMode:k,criterion:i,teapot:j},c,controls){
  const [title,x,y]=water[i],r=c.bookLessons.get('R25')
  controls+=row('分开材料','waterMode',['表 5 读列','提壶揭盖'],k,2)
  if(k){

@@ -248,6 +248,13 @@ export function goDeeper(version,s){
      else if(version===22)selection={tab:1,story:Number(s.sample===1)}
      label='分清目标、平素与一次记录'
    }
+   if(item.version===57){
+     if(version===22&&s.tab<2||version===39&&s.tab<3||version===45&&![1,3].includes(s.tab))continue
+     if(version===29||version===39&&s.tab===4)selection={tab:2,comparison:2,teapot:version===39?s.teapot:0}
+     if(version===28||version===22&&s.tab===2)selection={tab:3}
+     if(version===39&&s.tab===3&&s.causeMode===2&&s.product||version===22&&s.tab===3&&s.trace)selection={tab:1,effect:Number((s.product||s.trace)===4)}
+     label='反查依据 · 因缘与命名'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

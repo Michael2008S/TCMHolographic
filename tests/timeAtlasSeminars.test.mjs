@@ -760,3 +760,21 @@ test('V5.56　拿掉当次不吞平素，易感不能倒填事件，病势另据
  }
  for(let tendency=0;tendency<4;tendency++)assert.equal(check(56,{tab:2,tendency}).plot,view(39,{tab:2,tendency}).plot)
 })
+
+test('V5.57　共同结果不独定因缘，撤效应不补实体，水液不生新增病程',()=>{
+ const x=check(57,{})
+ assert.equal(x.plot.match(/待查/g).length,2)
+ assert(!x.plot.includes('<path'))
+ for(const clue of [0,1,2,3])for(const reason of [0,1]){
+   const v=check(57,{clue,reason})
+   assert.equal(v.title.endsWith('可对读'),!!(clue&(1<<reason)))
+   assert.equal(v.bids.includes('B323.3'),!!(clue&2))
+ }
+ for(let sense=0;sense<=3;sense++){
+  const x=check(57,{tab:1,sense}),y=check(57,{tab:1,sense,effect:1})
+  assert.equal(x.plot.includes('目前没有'),!sense)
+  assert.equal(y.plot.includes('目前没有'),!sense)
+  assert(!x.bids.includes('B325.3')&&y.bids.includes('B325.3'))
+ }
+ for(let teapot=0;teapot<3;teapot++)assert.equal(check(57,{tab:2,comparison:2,teapot}).plot,view(39,{tab:4,waterMode:1,teapot}).plot)
+})
