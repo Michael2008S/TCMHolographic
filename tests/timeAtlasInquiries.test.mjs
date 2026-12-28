@@ -162,6 +162,24 @@ test('V5.70 口津同词保留两项，撤起源段仍留表内配属，不用�
  assert.doesNotMatch(view(70,{fluid:1}).bodyText,/略过/)
 })
 
+test('V5.71 脉词与四项分别撤据，一篇可有两方，厥阴经校读，旧方图带原名',()=>{
+ for(let i=0;i<7;i++)assert.equal(view(71,into(29,{tab:2,meaning:i},71)).quiz[2],i)
+ for(let mask=0;mask<16;mask++){
+  const v=view(71,{tab:1,mask})
+  assert.deepEqual(v.bids,['BRV3HWXD','BRCS7LLL'])
+  assert.equal(v.quiz[2],mask===15?2:1)
+ }
+ const v=play(71,{tab:2},['part',1],['other',1],['part',5])
+ assert.match(v.title,/厥阴篇 · 乌梅丸/);assert.equal(v.bids[0],'BR8UKVMF')
+ for(const [part,other,chart] of [[1,0,3],[2,0,7],[3,1,5]]){
+  const x=view(71,{tab:2,part,other})
+  assert.equal(x.links.find(r=>r.version===24).selection.chart,chart)
+  assert.match(x.title,new RegExp(ctx.layouts[chart][0]))
+ }
+ assert.match(view(71,into(66,{chart:5},71)).title,/理中汤/)
+ assert.match(view(71,{tab:2,part:4}).refs,/BR62VLD8/)
+})
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

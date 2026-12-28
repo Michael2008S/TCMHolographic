@@ -399,6 +399,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('restart',0);await act('tab',1);await act('clue',2);await act('answer',2);await act('teacher',0)
  await p.locator('#readingDesk').getByRole('button',{name:/从此行读 · 五液同表/}).click()
  await has('studyHeading',/脾 · 涎/);await act('back',0);await has('studyHeading',/指唾/);await has('studyFeedback',/答对/)
+ // V5.71 胃气七义与六经方论
+ await open(71);await act('meaning',5);await has('studyHeading',/舌苔/);await fits()
+ await act('tab',1);await act('mask',11);await act('answer',1);await has('studyFeedback',/脉词还在.*舌苔/);await act('arm',1);await fits()
+ await act('tab',2);await act('part',1);await has('studyGraphic',/白虎汤/);await has('studyGraphic',/桂枝汤/);await fits()
+ await act('other',1);await act('part',5);await has('studyHeading',/厥阴/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

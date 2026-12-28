@@ -377,6 +377,14 @@ export function seminarLinks(shelves,version,s){
      else selection={fluid:1}
      label=selection.tab===1?'换一对 · 口津能否独定':'反查五液 · 各段的详略'
    }
+   if(item.version===71){
+     if(version===29&&s.tab!==2||version===38&&s.tab<2||version===46&&s.tab!==1||version===58&&s.tab!==3||version===59&&s.tab>1||version===66&&(s.tab!==0||s.chart===6))continue
+     if(version===29)selection={meaning:s.meaning}
+     else if(version===38||version===58)selection={tab:1,arm:s.wrist?s.arm+1:0}
+     else if(version===59||version===65||version===66)selection={tab:2,part:version===59?s.termNo:version===65?0:s.chart===5?3:2,other:Number(version===66&&s.chart===5)}
+     else selection={meaning:version===46?1:2}
+     label=selection.tab===2?'同篇对读 · 顾胃的说法':selection.tab?'保留脉词 · 核四项':'回到胃气七义的外展'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
