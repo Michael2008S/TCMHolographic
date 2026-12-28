@@ -553,6 +553,14 @@ export function seminarLinks(shelves,version,s){
      if(version===61)selection=s.tab===0?{lock:1}:{tab:2,sense:1}
      label=selection.tab===1?'换一对 · 还须分程度吗':selection.tab===2?'气味是哪一种记录':'固定一项，另一项还相同吗'
    }
+   if(item.version===92){
+     if(version===41&&s.tab!==3&&!(s.tab===0&&s.chartNo===3&&s.organ===0)||version===24&&s.tab>1||version===44&&s.tab>0)continue
+     if(version===41)selection=s.tab===3?{tab:2,exception:Number(s.argumentNo!==0)}:{tab:2,caseNo:1}
+     if(version===24)selection=s.tab===1?{tab:1,example:1}:{}
+     if(version===62)selection=s.tab===0?{tab:2,plant:s.plant,part:s.part}:s.tab===2?{tab:2,exception:1}:{tab:1,example:1}
+     if(version===44)selection={tab:1,example:0}
+     label=selection.tab===2?'部位或反例怎样改写判断':selection.tab===1?'从观察到比拟还差什么':'在上与向上怎样分'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

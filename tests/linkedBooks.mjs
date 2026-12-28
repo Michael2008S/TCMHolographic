@@ -525,6 +525,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(91);await act('b',4);await act('lock',1);await act('b',3);await act('a',2);await has('studyHeading',/锁辛 · 附子与石膏/);await fits()
  await act('tab',1);await act('pair',1);await act('citeMore',0);await has('studyHeading',/只留并举/);assert.doesNotMatch(await text('studyGraphic'),/偏散|偏敛/)
  await act('tab',2);await act('sense',2);await has('studyHeading',/感官记录/);await fits()
+ // V5.92 升降的位与效、质地与习性
+ await open(92);await act('word',2);await act('put',1);await has('studyHeading',/换栏/);await act('put',2);await has('studyHeading',/对应/);await fits()
+ await act('tab',1);await act('depth',1);await act('depth',2);await has('studyText',/联想到筋/);await act('example',1);await has('studyHeading',/1 项材料/)
+ await act('tab',2);await act('part',4);await has('studyHeading',/苏叶.*趋向另查/);await act('exception',1);await act('exception',0);await has('studyText',/不能升级/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

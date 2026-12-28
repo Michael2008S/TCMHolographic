@@ -630,3 +630,28 @@ test('V5.91 换组清掉温的假设，双卡限于原例，撤引说不撤并�
 })
 
 test('V5.91 换例与重复引用的边界',()=>transfer(91,"可问另一栏的味","同称甘温仍可辨程度"))
+
+test('V5.92 分辨位、效与观察，加材料不扩大为全称，换部位不反转方向',()=>{
+ for(let word=0;word<3;word++){
+  const x=play(92,{word},['put',word]);assert.match(x.title,/对应/)
+  assert.match(play(92,{word,put:word},['word',(word+1)%3]).title,/未归类/)
+ }
+ const x=play(92,{tab:1},['depth',1],['depth',2]);assert.match(x.bodyText,/联想到筋/);assert.equal(x.quiz[2],0)
+ const y=play(92,{tab:1,depth:2},['example',1]);assert.doesNotMatch(y.plot,/油润感/)
+ for(const part of [0,4]){
+  const p=play(92,{tab:2},['part',part],['exception',1],['exception',0])
+  assert.match(p.plot,/作用方向.*暂不指定/);assert.match(p.bodyText,/不能升级/)
+  assert.equal(p.links[0].selection.part,part)
+ }
+ assert.match(view(92,into(41,{tab:0,chartNo:3,organ:0},92)).bodyText,/柴胡和香附/)
+ for(const plant of [0,1])for(let part=0;part<10;part++){
+  const before=view(62,{plant,part})
+  const patch=into(62,{plant,part},92)
+  const next=view(92,patch)
+  assert.equal(next.title,before.title+' · 趋向另查')
+  assert.deepEqual(next.links[0].selection,{plant,part})
+  assert(before.bids.every(id=>next.bids.includes(id)))
+ }
+})
+
+test('V5.92 换例与重复引用的边界',()=>transfer(92,"先辨位与效","还要区分生长观察"))

@@ -4,6 +4,7 @@ import {stroke} from './timeAtlasBookLines.js'
 
 // 图 356、六爻引文和两个实例各有范围。先选部位，再分别查找，不按同字转移药名。
 const parts=['根','梗','茎','枝','叶','花','成熟果实','干皮','芽','干']
+export {parts as plantPartNames}
 const stages=[['生',[8]],['长',[9,3,4]],['化',[5]],['收',[6]],['藏',[0]]]
 const nameOf=i=>i===6?'子':parts[i]
 const examples=[
