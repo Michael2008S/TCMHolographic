@@ -78,6 +78,10 @@ export function plan(mode,paths=[]){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
      }
+     if(path==='src/timeAtlasLibraryData.json'){
+       keys.push('time/clockComparison','time/linkedBooks','roadmap/teacherReading')
+       continue
+     }
      if(path==='data/teacher-readings.json'){
        keys.push('core/sceneContext','roadmap/roadmapAI','roadmap/teacherReading','site/meshDemand','site/pwa')
        continue

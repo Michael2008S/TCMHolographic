@@ -261,6 +261,9 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('back',0);assert.equal(await text('studyHeading'),oldWater);assert.equal(await text('studyFeedback'),oldFeedback)
  await open(48);await act('tab',0);await act('breath',3);await act('root',1);await fits()
  await shot('books-48-'+Number(phone))
+ await open(49);await act('timing',0);await has('studyGraphic',/肝 · 谋虑/)
+ await act('tab',1);await act('period',0);await has('studyGraphic',/阳木/)
+ await act('period',1);await has('studyGraphic',/子时/);await act('period',2);await has('studyGraphic',/复 · 六画/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

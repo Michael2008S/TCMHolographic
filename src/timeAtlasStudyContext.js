@@ -1,3 +1,4 @@
+import {officers} from './timeAtlasStudyFu.js'
 import {flow,blood} from './timeAtlasStudyMaterial.js'
 import {herbs,herbSources} from './herbs.js'
 import {layouts,facets,sweet} from './timeAtlasStudyMateriaMedica.js'
@@ -26,4 +27,4 @@ const {short,markedPoint,vessels}=network
 
 // Only vetted, bundled records enter lesson templates. Optional PDFs and
 // personal packets are opened in the isolated teacher reader, never here.
-export const materialIndex={flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}
+export const materialIndex={officers,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}

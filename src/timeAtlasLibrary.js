@@ -1,32 +1,8 @@
 // Only the catalogue is needed before the first request. A bare topic maps
 // to a local lesson. A sentence containing the topic is never a command.
-export const shelves=[
- {version:25,name:'两册联读',words:{'原位返回':{},'同题联读':{},'图50对读':{tab:2},'两册图50':{tab:2}},from:[19,20,15,24],teachers:{water:{tab:2,volume:1},R24:{tab:2,volume:1},R26:{channel:0,shu:1,side:0,layer:1}}},
- {version:26,name:'取象与九种藏象线索',words:{'九种取象':{},'取象比类':{},'肺的三种配法':{tab:1},'木与肝':{tab:2},'取象的边界':{tab:3},'藏象的九种线索':{}},from:[13,20],teachers:{variants:{tab:1},methods:{},R09:{tab:2},R19:{tab:1},R20:{clue:5},R32:{tab:3},R33:{tab:3,limit:1}}},
- {version:27,name:'脏气法时与五行休王',words:{'脏气法时':{},'五行休王':{source:1},'五行旺相休囚死':{source:1},'肝与四时三例':{tab:1},'法时与休王':{}},from:[20],teachers:{R12:{tab:1},R13:{}}},
- {version:28,name:'气化、营卫与精血津液',words:{'四种气化':{tab:1},'营卫分布':{tab:2,ask:1},'精血关系':{tab:3,pair:3},'气机与气化':{term:3},'气与炁':{},'津血':{tab:3,pair:2}},from:[14,15],teachers:{qi:{},blood:{tab:3},fluids:{tab:3,pair:2},jing:{tab:3,pair:0},substances:{tab:1}}},
- {version:29,name:'脏腑协作与水液分路',words:{'三条出路':{},'图50反查':{},'胃气七义':{tab:2},'脉有胃气':{tab:2,meaning:4},'肺与大肠':{tab:3},'六腑传化':{tab:3,pair:2},'升降三对':{tab:4}},from:[13,14,15,17],teachers:{Q21:{tab:3,pair:3},stomach:{tab:2},water:{},lungs:{tab:1},pair:{tab:3},R24:{route:7,at:0,notes:1},R27:{tab:4},R39:{tab:1,object:0}}},
- {version:30,name:'面、舌、眼、掌的不同图式',words:{'面舌眼掌':{},'舌的分区':{tab:1},'五轮':{tab:2},'右眼八卦':{tab:3},'八廓':{tab:3,gloss:1},'五轮八廓':{tab:2},'掌八卦':{tab:4}},from:[13,23],teachers:{D12:{tab:2},Q11:{}}},
- {version:31,name:'爻位关系与医理类比',words:{'爻位关系':{},'爻位三才':{},'承乘与比':{rule:2},'萃卦的邻爻':{tab:1},'中正与相应':{rule:1},'医易解经':{tab:3}},from:[17,21],teachers:{Q27:{rule:1},R01:{tab:1,lessonCase:2},R02:{tab:1,lessonCase:3},R03:{},R04:{tab:1,lessonCase:4},R05:{rule:3},R06:{tab:1},R10:{tab:2},R23:{tab:2,example:1},R34:{tab:1,lessonCase:1}}},
- {version:32,name:'太极分层与时间尺度',words:{'太极分层':{},'月相与月序':{scale:1},'四象与四时':{scale:3,spoke:6},'脾土配时':{tab:1},'四季之末':{tab:1,earth:2,spoke:4},'同温两读':{tab:2},'格拒和转化':{tab:3}},from:[21,20],teachers:{R04:{scale:3,spoke:3},R28:{tab:2},R30:{},Q24:{tab:1}}},
- {version:33,name:'五行生克的条件与互藏',words:{'二十脏对':{tab:1},'五行生克的条件':{tab:2},'过生和不生':{tab:2,sample:1},'五行反生':{tab:2,trial:2,sample:3},'纳音表':{tab:3},'纳音五行':{tab:3}},from:[20,13],teachers:{variants:{},M1:{organ:0},M2:{organ:1},M3:{organ:2},M4:{organ:3},M5:{organ:4,inner:0},R14:{tab:2},R35:{tab:2,trial:1},R40:{},mutual:{}}},
- {version:34,name:'形神、五志与气机',words:{'听钟的六步':{},'记忆与魄志':{tab:1},'定魂还是定魄':{tab:1,firstIssue:4,otherIssue:3},'意起与意藏':{tab:1,firstIssue:1},'思的两义':{tab:1,moment:3},'五志与气机':{tab:2},'五脏与胆的神名':{tab:3,reference:3}},from:[16,13],teachers:{thinking:{},mind:{tab:2},R29:{tab:1},R37:{tab:1,firstIssue:4,otherIssue:3},F05:{tab:3},F08:{tab:1,firstIssue:1},F14:{tab:1,firstIssue:3},D13:{tab:2},spirit:{tab:3,reference:1}}},
- {version:35,name:'肾精、命门与冲任',words:{'命门三义':{},'命门图':{},'命门穴':{layer:1},'内景命门':{layer:2},'君火与相火':{tab:1,fire:1},'少火与壮火':{tab:1},'精髓脑':{tab:2},'天癸与冲任':{tab:2,branch:2},'七序与八序':{tab:3}},from:[13,17,18],teachers:{jingx3:{tab:2,branch:0,nodeNo:0},jingx4:{tab:2,branch:0,nodeNo:2},jing:{tab:2,branch:0},F15:{tab:2},Z5:{}}},
- {version:36,name:'经络溯源、属络与分层',words:{'经络溯源':{},'点线相合':{account:2},'肺经支脉':{tab:1,excerpt:2},'起于中焦':{tab:1,excerpt:1},'经文分段':{tab:1},'属络与别络':{tab:2,layer:2},'心经络小肠':{tab:2,channel:4,layer:2},'奇经依据':{tab:3}},from:[18,19],teachers:{pair:{tab:2,layer:2},LU10:{tab:1},HT9:{tab:1,channel:4},SI1:{tab:1,channel:5}}},
- {version:37,name:'穴名、经水与三种顺序',words:{'同穴三序':{},'六十穴反查':{catalog:1},'鱼际的三种顺序':{},'经水与时辰':{tab:1},'胆配甲子':{tab:1,channel:10,readRing:2},'穴名三类':{tab:2},'通谷辨名':{tab:3},'窍阴辨名':{tab:3,duet:1},'水泉与涌泉':{tab:3,duet:2},'血海与冲脉':{tab:3,duet:3}},from:[18,19,20,25,36],teachers:{R26:{},R31:{tab:1,channel:10,readRing:2}}},
- {version:38,name:'四诊观察与脉象辨词',words:{'四诊分项':{},'听到与问到':{tab:1},'脉象辨词':{tab:2},'脉象九方面':{tab:2},'滑与涩':{tab:2,dimension:4},'结促代':{tab:2,dimension:8},'濡与弱':{tab:3},'相兼脉':{tab:3,mixed:3}},from:[23,13,30],teachers:{Q11:{}}},
- {version:39,name:'体质、病邪与证的演变',words:{'甲乙三时':{},'图65体质与证':{tab:1},'病势与质势':{tab:2},'六淫兼夹':{tab:3,causeMode:1},'痰瘀的形成':{tab:3,causeMode:2},'阳水与阴水':{tab:4},'提壶揭盖':{tab:4,waterMode:1}},from:[22,23,15],teachers:{R15:{tab:1},R16:{tab:2},Q09:{tab:3,causeMode:2},R25:{tab:4,waterMode:1}}},
- {version:40,name:'传变、辨机与治则',words:{'病位与病性':{},'传与变':{},'六经病':{tab:1},'卫气营血传变':{tab:1,frame:1},'三焦传变':{tab:1,frame:2},'辨机回放':{tab:2},'七例病机':{tab:3},'标本缓急':{tab:4},'正治与反治':{tab:4,rule:1},'三因制宜':{tab:4,rule:5}},from:[23,22,17,21,39],teachers:{R36:{tab:1,frame:2}}},
- {version:41,name:'五脏所藏五行之药与诸象合参',words:{'五脏所藏五行之药':{},'五脏之土药':{},'五脏之水药':{chartNo:1},'五脏之火药':{chartNo:2},'五脏之木药':{chartNo:3},'五脏之金药':{chartNo:4},'山药两册对读':{tab:1},'紫苏与紫苏叶':{tab:2},'诸象合参':{tab:3}},from:[24,20,33,26],teachers:{R17:{tab:3},R18:{tab:1},R32:{tab:3,trial:1},R33:{tab:3,trial:2}}},
- {version:42,name:'跨章方意与多种配伍读法',words:{'跨册同方':{},'桂枝汤两册对读':{},'太极丸两册对读':{pair:1},'麻黄附子细辛汤对读':{pair:0},'九幅散图':{tab:1},'八图节选':{tab:2},'砂仁在三图':{tab:1,fragment:5},'方中两个降':{tab:2,chart:7,spot:2},'象会阵象对读':{tab:3,lens:4},'从取象到方解':{tab:4}},from:[24,15,20,25,29,40,41],teachers:{R05:{},lungs:{tab:1,fragment:2},R32:{tab:4,stopNo:3}}},
- {version:43,name:'证候的前景与背景',words:{'显候与隐候':{},'总候与分候':{tab:1},'内候与外候':{tab:1},'撤去物候':{leaf:0},'证候盲比':{tab:2}},from:[39,23,38,40],teachers:{R15:{tab:1},R16:{tab:1},R28:{},Q11:{tab:2}}},
- {version:44,name:'从识象到法象',words:{'人为拟象':{tab:1},'形象与征象':{},'艮取山和止':{material:1,question:2},'道简理详':{tab:2},'拟象与法象':{tab:1}},from:[26,31,37,41],teachers:{methods:{},R08:{material:1,question:2},R09:{question:2},R32:{tab:2},R33:{material:2},R38:{tab:2,argument:1}}},
- {version:45,name:'一气、本态与聚态',words:{'本态与聚态':{},'功能态':{tab:0,aspect:2},'气滞与血瘀':{tab:1},'陷的两路':{tab:2,word:2},'肝郁例':{tab:3}},from:[28,14,39,22,40],teachers:{qi:{},qix4:{tab:2},qix5:{tab:0,aspect:1},blood:{tab:1},fluids:{tab:1,object:1},Q09:{tab:1}}},
- {version:46,name:'肝升、脾升与中焦',words:{'肝升与脾升':{},'升清与升举':{subject:1},'脾虚生湿与湿困脾土':{tab:2},'中焦为轴':{tab:1}},from:[13,29,33,44,45],teachers:{R11:{},circle:{tab:1,mode:1},Q13:{tab:1},Q22:{tab:2},R35:{tab:2},F01:{},F06:{subject:1},R27:{tab:1}}},
- {version:47,name:'一份血，几种分工',words:{'血的五种分工':{},'心主血脉三条件':{tab:1},'脾生血与统血':{job:4},'朝百脉的朝':{job:3}},from:[13,14,28,33,45,46],teachers:{bloodRoles:{},blood:{},F02:{job:1},F04:{tab:1},F07:{job:2},F12:{job:3}}},
- {version:48,name:'肺司呼吸与肾纳气',words:{'肺与肾怎样分工':{},'摄纳肺气':{breath:3},'肺为气之主肾为气之根':{breath:3,root:1},'图51与纳气':{tab:3},'宗气助心':{tab:2}},from:[13,14,15,28,29,35,47],teachers:{Q25:{},F09:{},F17:{breath:3},F16:{tab:1},F12:{tab:2},qi:{breath:2},lungs:{},waterRoles:{tab:1}}},
-]
-export const shelfNames=['联读','变化','辨析','候与用']
+import shelves from './timeAtlasLibraryData.json' with {type:'json'}
+export {shelves}
+export const shelfNames=['联读','变化','辨析','候与用','辨异']
 export function topicBook(word){
  for(const {version,name,words} of shelves){
    if(name===word)return {mode:7,version,selection:{}}
@@ -206,6 +182,12 @@ export function goDeeper(version,s){
      else if(version===35||version===13&&s.organ===4)selection={breath:3}
      else if(version===47)selection={tab:2}
      else if(version===14||version===28)selection={breath:2}
+   }
+   if(item.version===49){
+     if(version===13&&s.organ!==0||version===17&&!(s.tab===2&&[0,2,3].includes(s.officer)||s.tab===1&&s.item===4)||version===20&&s.organ!==0||version===29&&!(s.tab===3&&s.pair===0)||version===37&&s.channel!==10||version===44&&s.tab!==1)continue
+     if(version===17&&s.tab===2)selection={person:[2,3,0].indexOf(s.officer),timing:0}
+     if(version===37||version===32||version===44)selection={tab:1,period:version===37?1:2}
+     label='取决于胆 · 职官与春生'
    }
    options.push({version:item.version,selection,label})
  }

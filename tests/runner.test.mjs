@@ -13,6 +13,11 @@ test('摘要保留信号中止、分组同名用例和日志位置',()=>{
 
 import {groups} from './suite-groups.mjs'
 import {select,plan,versionOnly} from './test-plan.mjs'
+test('联读目录覆盖课堂与教师双向入口',()=>{
+ const p=plan('changed',['src/timeAtlasLibraryData.json'])
+ assert.deepEqual(p.keys,['time/clockComparison','time/linkedBooks','roadmap/teacherReading'])
+ assert.deepEqual(p.unmapped,[])
+})
 test('共享脚本保留不同分组和参数，清单拒绝注入',()=>{
  assert.deepEqual(plan('changed',['tests/sceneMedia.mjs']).keys,['core/sceneMedia','time/sceneMedia'])
  assert.deepEqual(select(['v414/fieldChat','v414']).get('v414'),select().get('v414'))

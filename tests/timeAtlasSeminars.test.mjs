@@ -609,3 +609,16 @@ test('V5.48　与水路同一数据，切问撤去三焦、膀胱，图 51 不�
  for(let source=0;source<4;source++)assert(!check(48,{tab:3,source}).scene)
  assert.equal(bookSeminars('Q25')[0].version,48)
 })
+
+test('V5.49　取决于胆两路可分别遮挡。干支、三画与六画不是一条证据',()=>{
+ const a=check(49,{timing:0})
+ assert.match(a.plot,/肝 · 谋虑/);assert.doesNotMatch(a.plot,/子时|甲为|少阳/)
+ assert(!a.bids.includes('B86.7'))
+ assert.doesNotMatch(check(49,{office:0}).plot,/肝 · 谋虑/)
+ assert.deepEqual(check(49,{office:0,timing:0}).bids,['B82.2'])
+ const [stem,hour,gua]=[0,1,2].map(period=>check(49,{tab:1,period}))
+ assert.match(stem.plot,/阳木/);assert.doesNotMatch(hour.plot,/阳木/)
+ assert.match(hour.plot,/足少阳胆经/);assert.notEqual(hour.plot,stem.plot)
+ assert.equal(gua.links[0].selection.pattern,32)
+ assert(!gua.scene)
+})
