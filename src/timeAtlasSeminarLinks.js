@@ -467,6 +467,12 @@ export function seminarLinks(shelves,version,s){
      if(version===64)selection={tab:1,first:0}
      label=selection.tab===1?'只看终幅 · 能倒推先后吗':selection.tab===2?'同一时刻 · 分开里与外':'去掉参照线还剩几种解释'
    }
+   if(item.version===82){
+     if(version===31&&(s.tab!==1||s.lessonCase<1)||version===44&&s.tab!==2||version===64&&s.tab!==0)continue
+     if(version===31)selection=s.lessonCase===2?{tab:1,way:s.detail}:s.lessonCase===3?{method:s.detail===1?0:1}:s.lessonCase===4?{tab:1,stage:3}:{member:1}
+     else selection={tab:2,assume:0}
+     label=selection.tab===1?'给原画编号再移位':selection.tab?'能否从数推出损益之义':'合看师、比、同人、大有'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

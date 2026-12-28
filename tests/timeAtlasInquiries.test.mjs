@@ -403,3 +403,23 @@ test('V5.81 只有寒热保留两个候选，互损终幅不能倒推，格拒�
 })
 
 test('V5.81 换例与重复引用的边界',()=>transfer(81,"可说两侧均不足","可补出阴在先"))
+
+test('V5.82 错综可回推，抽移保留身份，翻两端不等于换序，撤条件止于卦变',()=>{
+ for(let member=0;member<4;member++)for(let method=0;method<2;method++){
+  const q=view(82,{member,method}),j=q.quiz[2]
+  assert.equal(j,member^(method?2:1))
+  assert.equal(play(82,{member,method},['follow',j]).quiz[2],member)
+ }
+ for(let way=0;way<2;way++){
+  const entry=into(31,{tab:1,lessonCase:2,detail:way},82)
+  const t=play(82,entry,['stage',1],['stage',2]);assert.match(t.title,/未放回/);assert.match(t.plot,/手中/)
+  const r=play(82,entry,['stage',3])
+  assert(r.plot.includes(way?'000111 → 100011':'111000 → 110001'))
+  assert.match(r.bodyText,way?/上画.*初、四/:/初画.*三、上/)
+  assert.doesNotMatch(view(82,{way,tab:1,stage:4}).title,/损|益/)
+  const a=play(82,{tab:2,way},['assume',1],['assume',0])
+  assert(!a.bids.includes('ARDG9HFV'));assert.match(a.plot,/暂不推论/);assert.doesNotMatch(a.plot,/补与泻/)
+ }
+})
+
+test('V5.82 换例与重复引用的边界',()=>transfer(82,"可指认原初画","可区分身份和槽位"))

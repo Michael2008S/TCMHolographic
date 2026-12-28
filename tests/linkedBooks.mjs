@@ -456,6 +456,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(81);await act('sign',0);await has('studyHeading',/两种候选/);await act('cover',0);await act('right',1);await has('studyHeading',/阴偏衰/);await fits()
  await act('tab',1);await act('first',0);await has('studyGraphic',/先后未知/);await act('first',1);await act('bounds',1);await has('studyGraphic',/外界/)
  await act('tab',2);await act('region',1);await has('studyHeading',/同刻看外/);await fits()
+ // V5.82 错综四卦与损益两路
+ await open(82);await act('method',1);await has('studyHeading',/师 · 错 · 同人/);await act('follow',2);await has('studyHeading',/同人 · 错 · 师/)
+ await act('tab',1);await act('stage',2);await has('studyGraphic',/手中/);await act('stage',3);await has('studyGraphic',/110001/);await act('way',1);await has('studyGraphic',/100011/);await fits()
+ await act('tab',2);await act('assume',1);await has('studyGraphic',/补与泻/);await act('assume',0);await has('studyGraphic',/暂不推论/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
