@@ -418,6 +418,13 @@ export function seminarLinks(shelves,version,s){
      else selection={organ:s.organ}
      label=selection.tab?'肝肺与脾胃 · 分外围与中部':'锁定'+['肝','心','脾','肺','肾'][selection.organ]+' · 问的是本性还是所宜'
    }
+   if(item.version===76){
+     if(version===34&&s.tab!==2||version===16&&![2,3].includes(s.tab)||version===49&&(s.tab||s.person!==2||!s.office))continue
+     if(version===34)selection={emotion:s.organ,mask:s.organ===0?0:2}
+     if(version===49)selection={mask:1}
+     if(version===16)selection=s.tab===3?{tab:1}:s.cell===4?{tab:2,word:1}:s.cell===2?{tab:1,sense:0}:{emotion:s.cell%5,mask:2}
+     label=selection.tab===1?'比较思考与情志':selection.tab===2?'分开志与恐':version===49?'另问五志从何而发':'把用词、所应和气机分开问'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

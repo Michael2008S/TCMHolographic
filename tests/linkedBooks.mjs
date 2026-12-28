@@ -429,6 +429,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(75);await act('ask',1);await has('studyHeading',/心.*宜降/);await act('organ',3);await has('studyHeading',/华盖/)
  await act('tab',1);await has('studyGraphic',/走法待查/);await act('curve',1);await fits()
  await act('tab',2);await act('axis',2);await has('studyHeading',/脾胃中部/)
+ // V5.76 五志从何发、与谁应
+ await open(76);await act('reveal',0);await act('reveal',1);await act('mask',2);await has('studyGraphic',/怒应肝/)
+ await act('emotion',4);await has('studyHeading',/先读用法/)
+ await act('tab',1);await act('sense',2);assert.deepEqual(await el('studyGraphic').locator('svg text').allTextContents(),['思','喜','怒','忧','恐']);await fits()
+ await act('tab',2);await has('studyGraphic',/气下/);await act('word',1);await has('studyGraphic',/记持/);assert.doesNotMatch(await text('studyGraphic'),/气下/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

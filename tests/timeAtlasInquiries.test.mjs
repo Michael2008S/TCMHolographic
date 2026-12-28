@@ -277,6 +277,26 @@ test('V5.75 同一心位换问，撤去曲直不补方向，肺三问和肾闭�
 
 test('V5.75 换例与重复引用的边界',()=>transfer(75,"只知向上","可讨论两种走法"))
 
+test('V5.76 俗语不能定脏，撤发动仍能查所应，认知义与所藏不继承气机',()=>{
+ const a=view(76,into(34,{tab:2,organ:0},76))
+ assert.doesNotMatch(a.plot+a.bodyText,/应肝|肝|心|肺|肾/);assert.equal(a.quiz[2],3)
+ const b=play(76,{},['reveal',0],['reveal',1],['mask',2])
+ assert.match(b.plot,/怒应肝/);assert(!b.bids.includes('BR7ZZHUM'));assert.equal(b.quiz[2],1)
+ for(let emotion=0;emotion<5;emotion++)for(let mask=0;mask<8;mask++){
+  const v=view(76,{emotion,mask})
+  assert.equal(v.quiz[2],[3,0,1,2][mask&3])
+  assert.equal(v.bids.includes('BR2P3X6W'),!!(mask&2))
+ }
+ const t=play(76,{tab:1,sense:1},['sense',0])
+ assert.doesNotMatch(t.plot+t.bodyText,/气结/)
+ assert.match(view(76,{tab:1,sense:2}).bodyText,/作者提出/)
+ const z=play(76,{tab:2},['word',1])
+ assert.doesNotMatch(z.plot+z.bodyText,/气下/)
+ assert.match(view(76,{tab:2,word:2}).plot,/肺 · 悲.*心 · 忧/)
+})
+
+test('V5.76 换例与重复引用的边界',()=>transfer(76,"先认日常表达","另能说明怒的配属"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})
