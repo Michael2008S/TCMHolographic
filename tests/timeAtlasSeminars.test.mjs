@@ -545,3 +545,16 @@ test('V5.44　保留形貌，撤掉没有相似点的引申。艮为山、为手
  }
  for(const argument of [0,1])assert.equal(check(44,{tab:2,argument,detail:1}).plot.split('studyWitness').length,3)
 })
+
+test('V5.45　所指撤掉后保留描述，两种陷的方向不同，原页校逆，肝郁例按句撤回',()=>{
+ for(const object of [0,1])for(const amount of [0,1]){
+   const full=check(45,{tab:1,object,amount}),missing=check(45,{tab:1,object,amount,present:0})
+   assert.match(full.plot,/studyTrace/);assert.doesNotMatch(missing.plot,/studyTrace/)
+   assert.match(missing.plot,/缺据/);assert.match(missing.plot,amount?/不足/:object?/内停/:/不畅/)
+ }
+ const list=Array.from({length:6},(_,word)=>check(45,{tab:2,word}))
+ assert.deepEqual(list.map(x=>x.title[0]),[...'滞逆陷陷脱闭'])
+ assert.notEqual(list[2].plot,list[3].plot)
+ assert.match(list[1].contrast,/识别稿.*递.*原页.*逆/)
+ for(const pass of [0,1,2])assert.equal(check(45,{tab:3,pass}).plot.includes('又及血瘀'),pass===2)
+})

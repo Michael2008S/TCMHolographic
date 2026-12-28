@@ -21,6 +21,7 @@ export const shelves=[
  {version:42,name:'跨章方意与多种配伍读法',words:{'跨册同方':{},'桂枝汤两册对读':{},'太极丸两册对读':{pair:1},'麻黄附子细辛汤对读':{pair:0},'九幅散图':{tab:1},'八图节选':{tab:2},'砂仁在三图':{tab:1,fragment:5},'方中两个降':{tab:2,chart:7,spot:2},'象会阵象对读':{tab:3,lens:4},'从取象到方解':{tab:4}},from:[24,15,20,25,29,40,41],teachers:{R05:{},lungs:{tab:1,fragment:2},R32:{tab:4,stopNo:3}}},
  {version:43,name:'证候的前景与背景',words:{'显候与隐候':{},'总候与分候':{tab:1},'内候与外候':{tab:1},'撤去物候':{leaf:0},'证候盲比':{tab:2}},from:[39,23,38,40],teachers:{R15:{tab:1},R16:{tab:1},R28:{},Q11:{tab:2}}},
  {version:44,name:'从识象到法象',words:{'人为拟象':{tab:1},'形象与征象':{},'艮取山和止':{material:1,question:2},'道简理详':{tab:2},'拟象与法象':{tab:1}},from:[26,31,37,41],teachers:{methods:{},R08:{material:1,question:2},R09:{question:2},R32:{tab:2},R33:{material:2},R38:{tab:2,argument:1}}},
+ {version:45,name:'一气、本态与聚态',words:{'本态与聚态':{},'功能态':{tab:0,aspect:2},'气滞与血瘀':{tab:1},'陷的两路':{tab:2,word:2},'肝郁例':{tab:3}},from:[28,14,39,22,40],teachers:{qi:{},qix4:{tab:2},qix5:{tab:0,aspect:1},blood:{tab:1},fluids:{tab:1,object:1},Q09:{tab:1}}},
 ]
 export const shelfNames=['联读','变化','辨析','候与用']
 export function topicBook(word){
@@ -169,6 +170,12 @@ export function goDeeper(version,s){
      if(version===26&&s.tab===2){selection={question:2,ground:Number(s.trait!==1),bark:Number(s.trait===1)};label='同一棵树 · 识象与法象'}
      if(version===31)selection={material:1}
      if(version===41)selection={tab:2}
+   }
+   if(item.version===45){
+     if(version===22&&s.tab!==3||version===39&&s.tab!==3||version===40&&s.tab!==2)continue
+     if(version===28){label='从气化换问本态与聚态';selection=s.tab===0&&s.term===3?{tab:2}:{aspect:Number(s.tab===1)}}
+     else if(version===40)selection={tab:3}
+     else selection={tab:1,object:Number(version===14?s.fluid>=3:!!s.product||!!s.trace)}
    }
    options.push({version:item.version,selection,label})
  }
