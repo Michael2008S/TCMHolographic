@@ -125,6 +125,25 @@ test('V5.68 化与运分别选，撤心肺转述仍有中央，水液不补心�
  for(const caseNo of [0,1])assert.equal(view(68,{tab:1,caseNo,extra:0}).quiz[2],0)
 })
 
+test('V5.69 腠理区别近义与宽说，遮卫气职分保留濡养，复述不多算',()=>{
+ assert(into(29,{tab:1,object:2},69))
+ assert.equal(into(29,{route:0,at:5,outlet:1},69),undefined)
+ for(let alias=0;alias<3;alias++)for(const wide of [0,1])assert.equal(view(69,{alias,wide}).quiz[2],wide)
+ for(let mask=0;mask<8;mask++){
+  for(let job=0;job<4;job++)assert.equal(view(69,{tab:1,mask,job}).quiz[2],job?[0,0,1,1,1,1,2,2][mask]:mask%2)
+ }
+ assert.match(play(69,{},['tab',1],['mask',6],['job',2]).title,/濡润/)
+ assert.equal(view(69,{tab:1,mask:0}).bids.join(), 'BR2KM4CE')
+ assert.equal(view(69,{tab:2}).quiz[2],0)
+})
+
+test('研读范围的首尾都用独立编号',()=>{
+ const old=view(40)
+ assert.match(old.refs,/ARZS2CYH、ARQQF5UY/)
+ const pair=view(69,{tab:2,aside:1})
+ for(const id of ['BR3CHRM4','BR67WCYL'])assert(pair.bids.includes(id)&&pair.plot.includes(id))
+})
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

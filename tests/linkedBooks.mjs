@@ -386,6 +386,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('water',1);await has('studyText',/上归于肺/);await act('answer',4);await has('studyFeedback',/不能接成/);await fits()
  await act('verb',0);await act('verb',1);await act('water',0);await has('studyGraphic',/后半待查/)
  await act('tab',1);await act('extra',0);await has('studyText',/后天一面/);await fits()
+ // V5.69 腠理与汗孔的开合
+ await open(69);await act('alias',2);await act('wide',0);await has('studyText',/有时/);await act('gate',0);await fits();await clearLabels(['合'])
+ await act('tab',1);await act('mask',6);await has('studyHeading',/卫气 · 待查/)
+ await act('job',2);await has('studyHeading',/津液 · 濡润/);await act('answer',3);await has('studyFeedback',/重述/);await fits()
+ await act('mask',4);await act('mask',0);await has('studyText',/仅余别名段/);await act('tab',2);await act('aside',1);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

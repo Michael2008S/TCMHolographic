@@ -362,6 +362,13 @@ export function seminarLinks(shelves,version,s){
      if(version===47||version===28)selection={tab:1}
      label=selection.tab?'生化来源 · 水谷与四气':'脾散精 · 核对两条讲法'
    }
+   if(item.version===69){
+     if(version===29&&!(s.tab===1&&s.object===2||s.tab===0&&s.route===0&&s.at===5&&!s.outlet))continue
+     if(version===48&&!(s.tab===1&&s.route===0&&s.at===5&&!s.outlet)||version===28&&!(s.tab===2&&s.kind===3)||version===57&&!(s.tab===2&&s.comparison===2)||version===51&&s.tab>1||version===54&&s.tab!==1||version===67&&!(s.tab===0&&s.route===0&&s.at===5))continue
+     if(version===28||version===54)selection={tab:1}
+     if(version===51||version===57)selection={tab:2}
+     label='从汗孔读到腠理'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
