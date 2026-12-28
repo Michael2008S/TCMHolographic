@@ -457,3 +457,19 @@ test('V5.84 重排仍锁同一卡，撤结构位置即退，药理换问题时�
 })
 
 test('V5.84 换例与重复引用的边界',()=>transfer(84,"可复述联系","另一问要补结构资料"))
+
+test('V5.85 起源推想和图谱开关互不代证，切脉不补画深线',()=>{
+ for(let vessel=0;vessel<3;vessel++)for(let focus=0;focus<4;focus++)for(let paint=0;paint<2;paint++){
+  const v=view(85,{vessel,focus,paint})
+  assert.deepEqual(v.scene?.routes,paint&&focus===3?view(18,{tab:1,vessel}).scene?.routes:undefined)
+ }
+ const a=play(85,{},['subject',1],['focus',2])
+ assert(!a.scene);assert.equal(a.quiz[2],1);assert.match(a.plot,/stroke-dasharray/)
+ const b=play(85,{subject:1,focus:2},['extend',0],['paint',0])
+ assert.equal(b.quiz[2],0);assert(!b.bids.includes('BRLPAMVM'));assert.doesNotMatch(b.plot,/作者推想|stroke-dasharray/)
+ for(const code of ['BRKFDHJ7','BRJ4F4PY'])assert(b.bids.includes(code))
+ assert.match(view(85,into(17,{tab:1,item:3},85)).title,/奇恒 · 脉/)
+ for(let kind=0;kind<3;kind++)assert(!view(85,{tab:2,kind}).scene)
+})
+
+test('V5.85 换例与重复引用的边界',()=>transfer(85,"女子胞与冲任有关","另有作者提出的解释"))

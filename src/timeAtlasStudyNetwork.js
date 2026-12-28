@@ -37,10 +37,14 @@ function strip(steps,n,tag){
  const pins=steps.map((l,i)=>[...xy[i],'segment',i,(i+1)+' · '+l,n===i,143])
  return figure(tag+'选段，顺序只供读文',314,links,pins)
 }
+export function vesselScene(i){
+ const id=vessels[i][4]
+ return id?routeScene(channels[id].index,null,'金线 · 已有体表路线，内行另读'):null
+}
 function extra({vessel:i,segment:n}){
- const [name,key,steps,note,id]=vessels[i]
+ const [name,key,steps,note]=vessels[i]
  return {controls:row('选脉，再点图中区段','vessel',vessels.map(x=>x[0]),i,4),title:name+' · '+key,subject:name,
-  scene:id?routeScene(channels[id].index,null,'金线 · 已有体表路线，内行另读'):null,
+  scene:vesselScene(i),
   plot:strip(steps,n,'奇经'),caption:'只列循行要点，折线不表示解剖位置或完整轨迹。',
   bodyText:note+'</p><p>选段　'+steps.map((s,j)=>n===j?'<b>'+s+'</b>':s).join(' → '),
   contrast:'任督有独立经穴目录。其余六脉按交会与分布阅读，不把交会穴串成已测的三维管线。',

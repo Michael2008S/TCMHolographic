@@ -491,6 +491,14 @@ export function seminarLinks(shelves,version,s){
      if(version===60)selection={tab:2,topic:s.method===1?1:0}
      label=selection.tab===2?'药理同名 · 问题也相同吗':selection.tab===1?'作者论辩还缺哪些核验':'保留材料 · 换一种分组'
    }
+   if(item.version===85){
+     if(version===36&&(s.tab!==3||s.pathNo>2)||version===17&&s.tab!==1||version===18&&(s.tab!==1||s.vessel>2)||version===53&&s.tab!==1)continue
+     if(version===36||version===18)selection={vessel:version===36?s.pathNo:s.vessel,focus:version===18?3:1}
+     if(version===17)selection=s.addendum?{tab:2}:{tab:1,item:s.item}
+     if(version===35)selection=s.tab===2?{vessel:s.branch===2?2:1,focus:1}:{tab:2,kind:1}
+     if(version===53)selection={focus:2,subject:1}
+     label=selection.tab===1?'奇恒六项各按什么分类':selection.tab===2?'两种精室怎样相参':'同一脉 · 哪一层可画'
+   }
    options.push({version:item.version,selection,label})
  }
  return options

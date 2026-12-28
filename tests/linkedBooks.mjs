@@ -468,6 +468,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(84);await act('card',4);await act('ask',0);await has('studyHeading',/位置 · 有据/);await act('structure',0);await has('studyHeading',/待核/)
  await act('card',3);await act('ask',1);await act('scheme',1);await has('studyHeading',/合整体 · 行水 · 有据/);await fits()
  await act('tab',2);await act('claim',1);await act('topic',1);await has('studyHeading',/重新待核/);await act('claim',2);await has('studyText',/还缺实验/)
+ // V5.85 奇恒、精室与冲任督的依据
+ await open(85);await act('subject',1);await act('focus',2);await has('studyText',/作者尝试/);await act('extend',0);await has('studyText',/暂缺/)
+ await act('paint',0);await act('answer',0);await has('studyFeedback',/暂缺/);await act('focus',3);await act('vessel',2);await has('studyText',/没有独立体表线/);await fits()
+ await act('tab',1);await act('item',3);await has('studyHeading',/奇恒 · 脉/);await act('tab',2);await act('kind',2);await has('studyText',/精确坐标/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
