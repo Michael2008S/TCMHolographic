@@ -655,3 +655,17 @@ test('V5.92 分辨位、效与观察，加材料不扩大为全称，换部位�
 })
 
 test('V5.92 换例与重复引用的边界',()=>transfer(92,"先辨位与效","还要区分生长观察"))
+
+test('V5.93 同物状态与地点独立，撤状态不默认为生，山药不继承前例，撤卦仍有物象',()=>{
+ for(const stateNo of [0,1,2])assert.match(view(93,{stateNo}).plot,/河南/)
+ const x=play(93,{},['stateNo',2],['read',1],['other',1])
+ assert.match(x.title,/山药 · 同地 · 未载/);assert.doesNotMatch(x.plot,/转黑|记作黑色|黄色/)
+ assert.match(x.plot,/断面白/);assert.match(x.plot,/河南/)
+ const y=play(93,{},['stateNo',0])
+ assert.match(y.title,/未载/);assert.match(y.bodyText,/不按生品/)
+ const z=play(93,{tab:2},['show',1],['show',0])
+ assert.match(z.plot,/润与含水/);assert.doesNotMatch(z.plot,/<line/)
+ assert.equal(into(63,{tab:2,dimension:1},93).stateNo,2)
+})
+
+test('V5.93 换例与重复引用的边界',()=>transfer(93,"只保留共同地点","增加山药自己的物象"))

@@ -529,6 +529,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(92);await act('word',2);await act('put',1);await has('studyHeading',/换栏/);await act('put',2);await has('studyHeading',/对应/);await fits()
  await act('tab',1);await act('depth',1);await act('depth',2);await has('studyText',/联想到筋/);await act('example',1);await has('studyHeading',/1 项材料/)
  await act('tab',2);await act('part',4);await has('studyHeading',/苏叶.*趋向另查/);await act('exception',1);await act('exception',0);await has('studyText',/不能升级/);await fits()
+ // V5.93 同一材料的地候、加工与取象
+ await open(93);await act('stateNo',2);await act('read',1);await has('studyText',/转黑/);await act('other',1);await has('studyGraphic',/断面白/);assert.doesNotMatch(await text('studyGraphic'),/转黑|黑色/)
+ await act('other',0);await act('stateNo',0);await has('studyHeading',/未载/);await has('studyGraphic',/河南/)
+ await act('tab',1);await act('topic',2);await has('studyHeading',/目的/);await act('tab',2);await act('show',1);await has('studyText',/爻/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

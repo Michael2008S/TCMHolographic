@@ -561,6 +561,13 @@ export function seminarLinks(shelves,version,s){
      if(version===44)selection={tab:1,example:0}
      label=selection.tab===2?'部位或反例怎样改写判断':selection.tab===1?'从观察到比拟还差什么':'在上与向上怎样分'
    }
+   if(item.version===93){
+     if(version===63&&s.tab!==2||version===24&&s.tab>1||version===41&&s.tab!==1||version===62&&s.tab!==0)continue
+     if(version===63)selection=s.dimension===2?{tab:1,topic:2}:{stateNo:s.dimension===1?2:1}
+     if(version===41||version===24&&s.tab===1)selection={other:1}
+     if(version===62)selection={tab:1,topic:0}
+     label=selection.other?'固定产地，换到山药':'同一味 · 状态与地点分开'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
