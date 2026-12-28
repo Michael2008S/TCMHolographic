@@ -46,6 +46,7 @@ import {surfaceGates} from './timeAtlasBookSurfaceGates.js'
 import {fiveFluids} from './timeAtlasBookFiveFluids.js'
 import {gastricMeanings} from './timeAtlasBookGastricMeanings.js'
 import {lungPassages} from './timeAtlasBookLungPassages.js'
+import {outerSigns} from './timeAtlasBookOuterSigns.js'
 
-export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence,spleenTransfer,surfaceGates,fiveFluids,gastricMeanings,lungPassages]
+export const seminars=[bridge,analogy,seasonal,conversion,pathways,regions,positionsLesson,scales,mutualConditions,bellLesson,origins,lineEvidence,orderLesson,signsLesson,histories,logicLesson,medicineLesson,formulaLesson,foreground,imageReadings,qiStates,rising,bloodJobs,receiving,decision,heartKidney,tripleWorkshop,sixYin,meridianClaims,cadence,perspectives,continuity,attribution,pulseWorkshop,sixNames,observationTime,flavors,plantParts,materiaTime,fishEyes,nineResponses,roundTables,bowelEvidence,spleenTransfer,surfaceGates,fiveFluids,gastricMeanings,lungPassages,outerSigns]
 export {seminarLinks} from './timeAtlasSeminarLinks.js'

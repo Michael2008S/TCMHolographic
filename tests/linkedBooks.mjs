@@ -416,6 +416,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  assert.equal(await button('mask',7).getAttribute('aria-pressed'),'false')
  await open(72);await act('restart',0);await act('tab',3);await act('proofStep',1);await act('answer',1)
  await has('studyFeedback',/答对/);await act('proofStep',2);await act('answer',0);await has('studyFeedback',/没有新增/);await fits()
+ // V5.73 筋与爪、骨与齿、毛与发
+ await open(73);await act('tab',1);await act('mask',2);await has('studyGraphic',/其华在发/);await act('answer',4);await has('studyFeedback',/答对/);await fits()
+ await act('site',1);assert(!/BR5SNRME/.test(await text('studyRefs')));await act('site',0);await has('studyGraphic',/暂藏/)
+ await act('site',3);await act('answer',0);await has('studyFeedback',/骨之余/)
+ await act('tab',2);await act('source',2);await has('studyText',/另一家/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

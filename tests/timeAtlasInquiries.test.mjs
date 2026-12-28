@@ -224,6 +224,21 @@ test('未提供、另段和同段抄件分别设预期，不能以卡片数量�
  transfer(72,'只见分组举例','两段同词异问')
 })
 
+test('V5.73 毛与发分开，撤血养仍保留所华，齿不替换发，比较引说和两释',()=>{
+ const start=into(13,{organ:4,part:2,aspect:2},73)
+ const v=play(73,start,['mask',2])
+ assert.match(v.plot,/其华在发/);assert.equal(v.quiz[2],4)
+ const hair=play(73,start,['mask',2],['site',1])
+ assert(!hair.bids.includes('BR5SNRME'));assert.doesNotMatch(hair.plot,/肾精|血养/)
+ assert.deepEqual(play(73,start,['mask',2],['site',1],['site',0]).plot,v.plot)
+ assert.equal(view(73,{tab:1,site:3}).quiz[2],3)
+ for(let i=0;i<5;i++)assert.match(view(73,{organ:i}).plot,new RegExp(ctx.bookLessons.get('pair').rows[5+i].to))
+ for(let source=0;source<3;source++)assert.equal(view(73,{tab:2,source}).quiz[2],source)
+ assert.match(view(17,view(73,{tab:2}).links[0].selection).title,/肾|作强/)
+})
+
+test('V5.73 换例与重复引用的边界',()=>transfer(73,"只见原分类","另有形质比较"))
+
 test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=>{
  const a=studyTopic('主气与气根'),b=studyTopic('胆与诸脏的两解')
  assert.deepEqual(a,{mode:7,version:48,selection:{breath:3,root:1}})

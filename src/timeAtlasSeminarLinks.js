@@ -395,6 +395,14 @@ export function seminarLinks(shelves,version,s){
      else if(version===29)selection={strip:[1,4,3][s.object]}
      label=selection.tab===2?'四条常解 · 回看七组材料':'读肺的七组材料 · 分拣纸条'
    }
+   if(item.version===73){
+     if(version===13&&!(s.part===2&&[1,2].includes(s.aspect))||version===20&&!(s.tab===2&&s.axis===10)||version===17&&!(s.tab===1&&s.item<=2&&!s.addendum||s.tab===2&&s.officer===9)||version===35&&!(s.tab===2&&s.branch===1)||version===47&&!(s.tab===0&&s.job===1)||version===70&&s.tab!==0)continue
+     if(version===17||version===35)selection={tab:2}
+     else if(version===47)selection={tab:1}
+     else if(version===13&&s.aspect===2&&[0,3,4].includes(s.organ))selection={tab:1,site:[2,0,0,1,0][s.organ],organ:s.organ}
+     else selection={organ:version===70?s.fluid:s.organ}
+     label=selection.tab===2?'作强与伎巧 · 区分引释':selection.tab?'追问所华与受养':'分清所合、所华与应象'
+   }
    options.push({version:item.version,selection,label})
  }
  return options
