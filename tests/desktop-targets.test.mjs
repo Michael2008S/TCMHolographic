@@ -1,12 +1,39 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {desktopTarget} from '../desktop/targets.mjs'
-import {packagedBuild} from '../desktop/collect.mjs'
+import {packagedBuild,installedBuild,testedHash} from '../desktop/collect.mjs'
+import {createHash} from 'node:crypto'
 import {mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import runtime from '../runtime/package-lock.json' with {type:'json'}
 import speech from '../speech/package-lock.json' with {type:'json'}
+
+test('安装目录里的图谱与构建记录分别核对，收集到的安装包必须是通过测试的原文件',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'guanluo-installed-'))
+ t.after(()=>rm(root,{recursive:true,force:true}))
+ const service=join(root,'resources','guanluo')
+ await mkdir(join(service,'dist'),{recursive:true})
+ const page=Buffer.from('<meta name="guanluo-version" content="1.0.0"><meta name="guanluo-build" content="1234567890">')
+ const info={version:'1.0.0',id:'1234567890'}
+ const check=()=>installedBuild(service,page,info.version)
+ await writeFile(join(service,'build-info.json'),JSON.stringify(info))
+ await writeFile(join(service,'dist/index.html'),page)
+ assert.deepEqual(await check(),info)
+ await writeFile(join(service,'dist/index.html'),Buffer.concat([page,Buffer.from('stale')]))
+ await assert.rejects(check)
+ await writeFile(join(service,'dist/index.html'),page)
+ await writeFile(join(service,'build-info.json'),JSON.stringify({...info,id:'1234567891'}))
+ await assert.rejects(check)
+ const file=join(root,'installer')
+ await writeFile(file,'tested')
+ const digest=createHash('sha256').update('tested').digest('hex')
+ await assert.rejects(()=>testedHash(file,root,'win32'))
+ await writeFile(join(root,'tested.sha256'),digest+'\r\n')
+ for(const os of ['win32','darwin'])assert.equal(await testedHash(file,root,os),digest)
+ await writeFile(file,'changed')
+ for(const os of ['win32','darwin'])await assert.rejects(()=>testedHash(file,root,os),/安装验收/)
+})
 
 test('每种桌面包均有对应系统和架构的锁定推理与语音依赖',()=>{
  const names=new Set()

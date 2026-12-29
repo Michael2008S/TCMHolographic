@@ -1,0 +1,270 @@
+name: Cloud preview
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      rehearse: ${{ steps.check.outputs.rehearse }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: check
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 tools/cloud_preview.py version
+
+  rehearsal:
+    needs: version
+    if: needs.version.outputs.rehearse == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: .work/pages
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare the receiver image tool
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Exercise the real archives and disposable Pages checkout
+        env:
+          GUANLUO_GA4_ID: ${{ vars.GUANLUO_GA4_ID }}
+        run: |
+          npm run build:site
+          npm run check:budget
+          node tools/check-receiver.mjs
+          node tools/guide-page.mjs --mobile --v2-plus
+          python3 tools/preview.py --ref HEAD --output .work/bundles
+          python3 tools/cloud_preview.py rehearse
+
+  candidate:
+    needs: version
+    if: needs.version.outputs.changed == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    outputs:
+      draft: ${{ steps.create.outputs.draft }}
+      build: ${{ steps.create.outputs.build }}
+      web: ${{ steps.create.outputs.web }}
+      archives: ${{ steps.create.outputs.archives }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare the receiver image tool
+        run: command -v ffmpeg || brew install ffmpeg
+      - run: npm run test:full
+        env:
+          GUANLUO_MOCK_ONLY: '1'
+      - name: Build site and archives from the reviewed commit
+        env:
+          GUANLUO_GA4_ID: ${{ vars.GUANLUO_GA4_ID }}
+        run: |
+          npm run build:site
+          npm run check:budget
+          node tools/check-receiver.mjs
+          node tools/guide-page.mjs --mobile --v2-plus
+          python3 tools/preview.py --ref HEAD --output .work/bundles
+      - id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GUANLUO_GA4_ID: ${{ vars.GUANLUO_GA4_ID }}
+        run: python3 tools/cloud_preview.py create
+
+  native:
+    needs: candidate
+    outputs:
+      windows: ${{ steps.upload.outputs.windows }}
+      macos: ${{ steps.upload.outputs.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win32-x64
+          - os: macos-26
+            target: darwin-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: node -e "require('node:assert/strict').equal(process.platform+'-'+process.arch,'${{ matrix.target }}')"
+      - run: npm ci
+      - run: npm run desktop:setup
+      - run: npm run desktop
+        env:
+          GUANLUO_DESKTOP_GA4_ID: ${{ vars.GUANLUO_DESKTOP_GA4_ID }}
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./desktop/test-windows.ps1
+      - if: runner.os == 'macOS'
+        run: bash desktop/test-mac.sh arm64
+      - run: node desktop/collect.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: upload
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ needs.candidate.outputs.draft }}
+          BUILD: ${{ needs.candidate.outputs.build }}
+          PLATFORM: ${{ matrix.target }}
+        run: python tools/cloud_preview.py upload
+
+  seal:
+    needs: [candidate, native]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      seal: ${{ steps.hash.outputs.seal }}
+      site: ${{ steps.hash.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: hash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVES: ${{ needs.candidate.outputs.archives }}
+          WINDOWS: ${{ needs.native.outputs.windows }}
+          MACOS: ${{ needs.native.outputs.macos }}
+          DRAFT: ${{ needs.candidate.outputs.draft }}
+          BUILD: ${{ needs.candidate.outputs.build }}
+          WEB: ${{ needs.candidate.outputs.web }}
+        run: python3 tools/cloud_preview.py seal
+
+  publish:
+    outputs:
+      receipt: ${{ steps.release.outputs.receipt }}
+      site: ${{ steps.release.outputs.site }}
+    needs: [candidate, seal]
+    environment: preview-release
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+    concurrency:
+      group: publish-guanluo-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.seal.outputs.site }}
+          path: .work/pages
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ needs.candidate.outputs.draft }}
+          BUILD: ${{ needs.candidate.outputs.build }}
+          WEB: ${{ needs.candidate.outputs.web }}
+          SEAL: ${{ needs.seal.outputs.seal }}
+          SITE_BASE: ${{ needs.seal.outputs.site }}
+        run: python3 tools/cloud_preview.py publish
+
+  recheck:
+    needs: [candidate, publish]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win32-x64
+          - os: macos-26
+            target: darwin-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: node -e "require('node:assert/strict').equal(process.platform+'-'+process.arch,'${{ matrix.target }}')"
+      - run: npm ci
+      - run: npm run build
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ needs.candidate.outputs.draft }}
+          BUILD: ${{ needs.candidate.outputs.build }}
+          RECEIPT: ${{ needs.publish.outputs.receipt }}
+          PLATFORM: ${{ matrix.target }}
+        run: python tools/cloud_preview.py download
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./desktop/test-windows.ps1
+      - if: runner.os == 'macOS'
+        run: bash desktop/test-mac.sh arm64
+
+  links:
+    needs: [candidate, publish, recheck]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ needs.candidate.outputs.draft }}
+          BUILD: ${{ needs.candidate.outputs.build }}
+          RECEIPT: ${{ needs.publish.outputs.receipt }}
+          DEPLOYED_SITE: ${{ needs.publish.outputs.site }}
+        run: python3 tools/cloud_preview.py links
