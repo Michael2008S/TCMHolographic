@@ -63,7 +63,7 @@ function render({tab,method,clue,pair,layer,mech,example,branch}){
    caption:'记录 '+(clue+1)+'　'+clueText,
    bodyText:methodTips[method],contrast:'四诊合参强调交叉了解。同一句话，要先查信息怎么来的。观察档案的上传方式不能替代四诊分类。',
    quiz:['记录 '+(clue+1)+' · '+clueText+'。按来源归哪一诊？',methods,answer,methods[answer]+'诊。'+why],
-   refs:'Ⅱ 330–337 · 四诊，记录为课程编写'}
+   refs:'BKGEZPBR、BK58FQUM、BKWJRQGX、BKKWHPGN、BKPA546U、BKJ4XMBD、BKF5PQ2C、BKR4NQTR · 四诊，记录为课程编写'}
  }
  if(tab===1){
   const [k,label,a,b,bodyText]=pairs[pair]
@@ -74,7 +74,7 @@ function render({tab,method,clue,pair,layer,mech,example,branch}){
    caption:'点总纲或下方三组。相邻两项可以合读，如表虚、里寒。',
    contrast:'在书中同一个例子里，按八纲读到表虚，换到六经则提太阳中风。两套术语各有问题，不能从一方名称自动换算另一方。',
    links:[{version:21,selection:{tab:2}},{version:13,selection:{organ:0,part:2,aspect:5}}],related:group('分清同名与层次',linked(0,'看阴阳失调')+linked(1,'对照肝胆表里')),
-   refs:'Ⅰ 81–82、342　Ⅱ 309–310'}
+   refs:'AKNQ2TMH、AK9QAJAU、AK55Q9JV　BK8P4Z9D、BKPRW8J6'}
  }
  if(tab===2){
   const [name,scope,what,limit]=labels[layer]
@@ -83,7 +83,7 @@ function render({tab,method,clue,pair,layer,mech,example,branch}){
    plot:diagram(labels,'layer',layer,'换角度')+(layer===3?row('解释的对象','mech',mechanisms.map(x=>x[0]),mech,4):''),
    caption:layer===3?key+' · '+frame:'从四种问题中选一项。选“机”可继续分读。',
    contrast:limit,links:[{version:22,selection:{period:2}}],related:group('换时间尺度',linked(0,'体质与证候')),
-   refs:'Ⅰ 194–215 · 病证症与机　Ⅱ 337–345 · 证象'}
+   refs:'AKSLA629、AK697Y7K、AKQ5S5UE、AKKD7Z9K、AKQXHZB4、AKED7ZZE、AKD2NADG、AKKBSYFP、AKPH2RMT、AKQNGJ3Y、AKJ3MQDE、AKWBWWH4、AK6A8FK2、AKP56Z3Y、AK32LXY8、AK77KC5T、AK3A3YD3、AKL2LLPZ、AKBWW7FU、AKDTRZ6H、AKL7PNBM、AKBUCU87 · 病证症与机　BKR4NQTR、BK9HBE9P、BKV2JKT2、BKG3EJNU、BKUNK5KR、BK5XY3EY、BKN2JZL2、BK3CCVZG、BKTJXGVT · 证象'}
  }
  const {name,branches,summary,scope}=samples[example]
  const selected=branches[branch-1],active=c=>branch===c?gold:'#48716e'
@@ -97,7 +97,7 @@ function render({tab,method,clue,pair,layer,mech,example,branch}){
   caption:'点甲、乙展开讲解，或按“只留表现”撤去线索。'+scope+'。',
   bodyText:selected?selected.explain:'只有“'+name+'”一项。这里保留两条可能的讲解，还不能选定其中一条。',
   contrast:selected?summary:'资料卡呈现传统理论如何组织解释。这是阅读练习，不接受个人资料或给出辨证结果。',
-  refs:'Ⅰ 206–215 · 辨机。观络双路径 '+(selected?selected.refs.join('、'):'展开后查原资料编号')}
+  refs:'AK6A8FK2、AKP56Z3Y、AK32LXY8、AK77KC5T、AK3A3YD3、AKL2LLPZ、AKBWW7FU、AKDTRZ6H、AKL7PNBM、AKBUCU87 · 辨机。观络双路径 '+(selected?selected.refs.join('、'):'展开后查原资料编号')}
 }
 const words={'四诊':{},'四诊合参':{},'望闻问切':{},'八纲':{tab:1},'八纲辨证':{tab:1},'两纲六变':{tab:1},'八纲表里':{tab:1,pair:1},'病证症机':{tab:2},'症证病机':{tab:2},'证型与证候':{tab:2,layer:1},'同症异机':{tab:3}}
 methods.forEach((k,method)=>words[k+'诊']={method})

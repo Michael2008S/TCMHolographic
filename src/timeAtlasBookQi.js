@@ -11,8 +11,8 @@ function levels({term:i},c,controls){
   plot:figure('三圈表示词义范围，右边另问运动、变化和所至',243,ring+text(272,24,'再换问题',blue),side)+evidence(qi,i),
   caption:'先看圈内词义，再在右边选问题。图上大小不表示多少或强弱。',
   bodyText:['先看什么概念统摄全篇。','再看同一用词怎样进入人体的解释。','这里已把气和精、血、津、液并列。','取人体活动的方向。','换成生成或转化的问题。','按气所到之处命名。'][i]+(i===3?' 例如“升”只标出一个方向，还没有说何者化为何者。':i===4?' 下页的四种“化”按两端的用词分类。':''),
-  contrast:'旁读Ⅰ 268–269 · 作者在道家与养生语境另辨“炁”。只保留用字与层次差别。Ⅰ 264–266 的研究方法讨论也不能当作物质测定。',
-  refs:cite(r.bids)+'　Ⅰ 264–269 · 本原、医学用语与字义',teachers:[original('qi',i)],
+  contrast:'旁读AKH9TU9S、AKFGZ5SN · 作者在道家与养生语境另辨“炁”。只保留用字与层次差别。AK3PRUXL、AKQ8D756、AKXTJ58C 的研究方法讨论也不能当作物质测定。',
+  refs:cite(r.bids)+'　AK3PRUXL、AKQ8D756、AKXTJ58C、AKX4ZC6R、AKH9TU9S、AKFGZ5SN · 本原、医学用语与字义',teachers:[original('qi',i)],
   ...across([reading('对照四种气化',28,{tab:1}),reading('查狭义气的功用',14,{qi:24})]),
   quiz:['要说明“升、降、出、入”，先看哪一层？',['气机','气化形式'],0,'气机说运动，气化说变化。']}
 }
@@ -31,8 +31,8 @@ function changeView({form:i},c,controls){
  return {title:a+'化'+b+' · '+sample+'对读',controls,
    plot:figure('选择起点与终点交叉的一格',221,svg,pins)+compare('起点 · '+a,'从这一面读','终点 · '+b,'编者对读 '+sample)+evidence(item,index),
    caption:'横看起点，竖看终点。四格只表示类别。',
-   bodyText:explain,contrast:'Ⅰ 264、267 并举四种形式，未逐格指定唯一例子。格下材料由编者另选，四格不能接成时间顺序。',
-   refs:'Ⅰ 264、267、278 · 气化分类　'+cite(item.rows[index].bids)+' · 另读',teachers:[original('qi',4,'查四种气化'),original(id,index,'查'+sample+'对读')],
+   bodyText:explain,contrast:'AK3PRUXL、AKX4ZC6R 并举四种形式，未逐格指定唯一例子。格下材料由编者另选，四格不能接成时间顺序。',
+   refs:'AK3PRUXL、AKX4ZC6R、AKTA5PFK · 气化分类　'+cite(item.rows[index].bids)+' · 另读',teachers:[original('qi',4,'查四种气化'),original(id,index,'查'+sample+'对读')],
    ...across([reading('查'+sample+'两端的不同用法',28,i===3?{tab:2,kind:1}:{tab:3,pair:[1,0,3][i]}),reading('回到运动方向',28,{tab:0,term:3})]),
    quiz:['点到相邻一格，就表示下一阶段吗？',['表示下一步','只是在换分类'],1,'选择两个端点的词义。先后和中间环节要另找材料。']}
 }
@@ -59,9 +59,9 @@ function nourish({kind:i,ask:j},c,controls){
   plot:figure('四支并列，虚线标充养。下面单看所选一支',j===1&&i>=2?250:207,text(160,23,'水谷精气',gold,18)+branchesSvg+layer,pins)+
    compare('生成',how[i],extra,spread[i]+' · '+usage[i])+evidence(qi,index),
   caption:'分支没有先后。分布层的双线只表示脉的内外。人体标出文中提到的脏。',
-  bodyText:how[i]+'。'+['从后天受养和先天所本分开查。','水谷精气不能单独说明宗气所自。','Ⅱ 155 写营行脉内。','Ⅱ 187 引说还分脉外与肌表，保留这一层差别。'][i],
+  bodyText:how[i]+'。'+['从后天受养和先天所本分开查。','水谷精气不能单独说明宗气所自。','BK7AKF42 写营行脉内。','BKWYCWKG 引说还分脉外与肌表，保留这一层差别。'][i],
   contrast:'水谷精气相同，关系未必相同。图中线条不表示通量、浓度或现实中的管道。',
-  refs:'Ⅰ 267 · 诸气　Ⅱ 128–129、155–156、187、260–261　'+cite(qi.rows[9+i].bids),teachers:[original('qi',index,'查'+qi.rows[index].from),original('qi',9+i===index?7:9+i,'另查'+qi.rows[9+i===index?7:9+i].from)],
+  refs:'AKX4ZC6R · 诸气　BKZRM4ZN、BKMPDWJG、BK7AKF42、BKCLSSBD、BKWYCWKG、BK4KLZGQ、BK33BEFK　'+cite(qi.rows[9+i].bids),teachers:[original('qi',index,'查'+qi.rows[index].from),original('qi',9+i===index?7:9+i,'另查'+qi.rows[9+i===index?7:9+i].from)],
   ...across([reading('换到诸气分类表',14,{qi:10+i}),reading('对照营卫分布',28,{tab:2,kind:i===2?3:2,ask:1}),reading('水谷与生血',28,{tab:3,pair:1})]),
   quiz:['水谷精气参与四者，是否都只写“直接生成”？',['是','还要分相合与充养'],1,'营卫直接取资，宗气还需清气，元气另有先天根源。']}
 }
@@ -82,10 +82,10 @@ function together({pair:i,readingNo:k},c,controls){
   plot:figure('固定一组词，分来源、运行或约束',144,line(52,68,268,68)+circle(160,68,38,ink)+text(160,68,middle,gold,14)+
     text(56,35,from,mint,14)+text(264,35,to,mint,14)+circle(52,68,6,ink,mint)+circle(268,68,6,ink,mint)+text(160,127,'本次只读这一条关系',blue,13))+evidence(item,index),
   caption:'连线表示问题的两端。生成、分布和约束需要分别举证。',
-  bodyText:['把先后天相资、精与气的分说以及精化气，分别放回原来的问题。','生血追问水谷如何成为材料，助行追问怎样运行，统血追问怎样循脉而行。血养气则反向读。','Ⅰ 267 取津入脉，Ⅱ 129 合称营气与津液。保留各自的原词。','以肾精经髓化血讨论来源，换到肝藏血则改问贮藏和调节。'][i],
+  bodyText:['把先后天相资、精与气的分说以及精化气，分别放回原来的问题。','生血追问水谷如何成为材料，助行追问怎样运行，统血追问怎样循脉而行。血养气则反向读。','AKX4ZC6R 取津入脉，BKMPDWJG 合称营气与津液。保留各自的原词。','以肾精经髓化血讨论来源，换到肝藏血则改问贮藏和调节。'][i],
   contrast:'先看这一条话里的主语和动词。相互联系仍要保留每个问题所需的中间环节。',
   teachers:[original(id,index),original('substances',{jing:2,blood:1,fluids:3,qi:0}[id])],
-  refs:cite(r.bids)+'　'+['Ⅱ 197–199、208','Ⅱ 128–131、166–167　Ⅰ 296','Ⅰ 267　Ⅱ 129','Ⅱ 59–62、207'][i],
+  refs:cite(r.bids)+'　'+['BKYNN3NF、BKNMM7ER、BKN8K89W、BKSVGBP2','BKZRM4ZN、BKMPDWJG、BKXGD8HN、BKXX377T、BKWJ5DF9、BKY5ZG5Q　AK352RVZ','AKX4ZC6R　BKMPDWJG','BK85ZMGA、BKFCU2CP、BKYBERYQ、BKEV8K4A、BK5UG5YL'][i],
   ...across([i===1?reading(label+' · 基础课',14,k===3?{tab:2,direction:1}:{tab:2,direction:0,job:[4,3,2][k]}):reading('查'+(i===2?'津':'精')+'的范围',14,{tab:1,fluid:i===2?3:0}),
      main&&reading(k===2?'脾统血':'脾运化',13,{organ:2,role:k===2?1:0}),reading('固定水谷精气',28,{tab:2,kind:2})]),
   quiz:['脾统血与脾参与生血能交换解释吗？',['可以','分别问约束和生成'],1,'统血侧重循脉的约束，生血则追问所从来。']}

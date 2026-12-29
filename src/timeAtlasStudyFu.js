@@ -50,14 +50,14 @@ function triple({lens,region}){
     triad.map((t,i)=>[[55,160,265,93,227][i],i<3?39:172,'lens',i,t,lens===i,88]))
  return {controls:options,title:labels[lens],subject:subjects[lens],scene:scenes[lens],plot,caption:lens===3?'点三种比喻。位置只列代表性脏腑。':'经名、脏腑、通路与分区分别阅读。',
   bodyText:readings[lens],contrast:'“上、中、下”按位置分说，气化又可合说。读“肝属哪一焦”前，先问采用哪一种分法。',
-  related:group('回看水液',linked(0,'三焦在图 50 的位置')),links:[{version:15,selection:{route:0,at:5}}],refs:'Ⅱ 39、50、260–269 · 图 3、7，参读《灵枢·经脉》'}
+  related:group('回看水液',linked(0,'三焦在图 338 的位置')),links:[{version:15,selection:{route:0,at:5}}],refs:'BKBZRM24、BK4ZUC2Q、BK4KLZGQ、BK33BEFK、BKHED6WC、BK433RSU、BKXUF9V5、BKEXA92H、BKKQLQUA、BKCHHANX、BKM8PQVP、BKGE7NYJ · 图 313、347，参读《灵枢·经脉》'}
 }
 function classes({item,addendum}){
  const [name,why,desc,scene]=special[item]
  const controls=row('六项与另论分开读','addendum',['奇恒六项','精室另论'],addendum,2)
  if(addendum)return {controls,title:'精室 · 作者另论',plot:compare('传统六项',special.map(x=>x[0]).join('、'),'作者申说','由女子胞引出精室'),
   bodyText:'作者将精室与女子胞相参，从肾藏精和肝疏泄讨论藏泄。文中还列举了不同的形体解释。',
-  contrast:'在传统六项之外单列讨论。不将精室列为原有分类中的第七项。',caption:'两种口径各自留存。',refs:'Ⅱ 269、274–278'}
+  contrast:'在传统六项之外单列讨论。不将精室列为原有分类中的第七项。',caption:'两种口径各自留存。',refs:'BKGE7NYJ、BKL98Z48、BKGKKW9D、BKKD845X、BKNG38JV、BKJS94RX'}
  const caption='按形与功能换读。胆在两组中同时出现。'
  const plot=compare('五脏 · 藏精气',names.join('、'),'六腑 · 传化',fu.join('、'))+
   figure('奇恒六项，胆另见六腑',246,special.map((r,i)=>{
@@ -65,7 +65,7 @@ function classes({item,addendum}){
     return line(x,y,160,121,item===i?'#edc483':'#356b65')
   }).join('')+`<rect x="85" y="98" width="150" height="48" rx="12" fill="#113130" stroke="#80dbbe"/>`+
   text(160,122,name+' · '+why,'#f2ce8c',16),special.map(([n],i)=>[58+102*(i%3),i<3?41:201,'item',i,n,i===item,88]))
- return {controls,title:name+' · '+why,subject:name,scene,plot,caption,bodyText:desc,contrast:'书中从形态与贮藏两个角度讲“奇恒”。形似腑，功能又有近于脏的一面。',refs:'Ⅱ 39、77–79、196–202、251–258、269–274'}
+ return {controls,title:name+' · '+why,subject:name,scene,plot,caption,bodyText:desc,contrast:'书中从形态与贮藏两个角度讲“奇恒”。形似腑，功能又有近于脏的一面。',refs:'BKBZRM24、BKQ3LYEF、BK2MXSPG、BKXAKD7B、BKM824RT、BKYNN3NF、BKNMM7ER、BKN8K89W、BKU6JALW、BK5J7FLU、BKC55LFF、BKMP68U2、BKC3BRHG、BKSFY7HB、BKQDNU4P、BKSNSVNV、BKHQ8EFF、BKYH3RT6、BK8DNX4B、BKGE7NYJ、BKERKCSG、BK3G6FQ5、BKMESNT7、BK3VJWDV、BKL98Z48'}
 }
 function offices({officer}){
  const [key,official,task]=officers[officer]
@@ -73,7 +73,7 @@ function offices({officer}){
    plot:figure('借政官取象',194,circle(160,89,75,'#bd945a')+circle(160,89,66,'#795d39')+
     text(160,65,official,'#f3d597',28)+text(160,102,'之官','#c7e5db',14)+text(160,133,task,'#96dbd0',17)),
    caption:'脾、胃同列仓廪，保留原词膻中。',bodyText:'把'+key+'放在'+official+'的角色上读，联系的关键词是“'+task+'”。借官职与分工类比脏腑如何配合。',
-   contrast:'同一名称还可能见于穴名或形体。这里按官象理解，尤其留心膻中与三焦。',refs:'Ⅱ 49–50 · 图 7，参读《素问·灵兰秘典论》'}
+   contrast:'同一名称还可能见于穴名或形体。这里按官象理解，尤其留心膻中与三焦。',refs:'BKL8WCJR、BK4ZUC2Q · 图 347，参读《素问·灵兰秘典论》'}
 }
 function render(s){
  const view=[triple,classes,offices][s.tab](s)

@@ -3,11 +3,11 @@ import {across,reading,original,tabs,evidence,gold,mint,blue,ink} from './timeAt
 
 const methods=['望','闻','问','切']
 const categories=[
- ['神',0,'记录精神与应答的整体表现。','330–331'],['色',0,'色与泽分别记录，单给颜色不补光泽。','331'],
- ['形',0,'看形体、舌形。先记形状，不把形状改写成运动。','331–332'],['态',0,'身之态与舌之态侧重动作、姿态。','332'],
- ['听声音',1,'当场听见说话、呼吸或咳声。','332'],['嗅气味',1,'记录实际嗅到的气味及其来源。','333'],
- ['问叙述',2,'保留陈述者原话，分析时再分部位、性质和时间经过。','333'],
- ['按诊',3,'软硬、冷热、润燥等属于触按所得。','333–334'],['脉诊',3,'脉位、节律等是书中形容指下感受的词。','334–335']
+ ['神',0,'记录精神与应答的整体表现。','BKGEZPBR、BK58FQUM'],['色',0,'色与泽分别记录，单给颜色不补光泽。','BK58FQUM'],
+ ['形',0,'看形体、舌形。先记形状，不把形状改写成运动。','BK58FQUM、BKWJRQGX'],['态',0,'身之态与舌之态侧重动作、姿态。','BKWJRQGX'],
+ ['听声音',1,'当场听见说话、呼吸或咳声。','BKWJRQGX'],['嗅气味',1,'记录实际嗅到的气味及其来源。','BKKWHPGN'],
+ ['问叙述',2,'保留陈述者原话，分析时再分部位、性质和时间经过。','BKKWHPGN'],
+ ['按诊',3,'软硬、冷热、润燥等属于触按所得。','BKKWHPGN、BKPA546U'],['脉诊',3,'脉位、节律等是书中形容指下感受的词。','BKPA546U、BKJ4XMBD']
 ]
 const promptMap=[3,6,4,6,5,7,1,8]
 function records({clue:i,aspect:j},c,controls){
@@ -18,7 +18,7 @@ function records({clue:i,aspect:j},c,controls){
   plot:figure('上方金圈保留原记录来源，下方换读分项',146,plot+text(160,112,'分项 · '+methods[m]+'诊 · '+label,blue,16))+
    compare('课堂记录',statement,'记录来源',why)+compare('另查 · '+label,hint,'与原记录的关系',j===promptMap[i]?'对应此条':m===method?'同诊另一角度':'来源不同')+evidence(item,m+1),
   caption:'换记录时先选回对应角度。单换角度不会改写已经取得的记录。',
-  bodyText:'观察经过与事后叙述要分开。病人或陪同者讲的内容保留为陈述，另行记录分析。',contrast:'材料为教学编写。这里只判断信息来源，不判断人的状态。',refs:'Ⅱ '+page+'　Ⅱ 330–337 · 四诊',
+  bodyText:'观察经过与事后叙述要分开。病人或陪同者讲的内容保留为陈述，另行记录分析。',contrast:'材料为教学编写。这里只判断信息来源，不判断人的状态。',refs:'Ⅱ '+page+'　BKGEZPBR、BK58FQUM、BKWJRQGX、BKKWHPGN、BKPA546U、BKJ4XMBD、BKF5PQ2C、BKR4NQTR · 四诊',
   teachers:[original('Q11',m+1)],...across([reading('原课同一条',23,{clue:i,method}),reading('改换记录来源',38,{tab:1,subjectMatter:i===1||i===6?1:i===4?2:i===5?3:0,sourceMode:method===2?1:0}),
    m===0&&reading('另查面舌图式',30,{tab:Number(j>=2)}),j===8&&reading('看九项脉象词',38,{tab:2})]),
   quiz:[statement+'，按来源归哪一诊？',methods,method,why]}
@@ -40,11 +40,11 @@ function witnesses({subjectMatter:i,sourceMode:j},c,controls){
    plot:figure('四个来源分别保留。未记录仍为未知',190,text(160,21,title,gold,16)+lines)+compare('课堂记录',[direct,told,'未提供'][j],'材料支持到哪里',j===2?'没有可用记录':short),
    caption:'“未知”保留尚未取得的信息。撤下记录后，四栏全部回到未知。',
    bodyText:j===2?'没有记录时连取得信息的方式也不能确定。':'同一件事，记录来自'+methods[method]+'诊。问到的内容即使涉及声音，仍属问诊。',
-   contrast:'缺失不等于没有这种表现。一条记录不生成证名。',refs:'Ⅱ 330–337 · 来源分类，例句由观络编写',
+   contrast:'缺失不等于没有这种表现。一条记录不生成证名。',refs:'BKGEZPBR、BK58FQUM、BKWJRQGX、BKKWHPGN、BKPA546U、BKJ4XMBD、BKF5PQ2C、BKR4NQTR · 来源分类，例句由观络编写',
    teachers:[original('Q11',j===2?5:method+1)],...across([reading('原课对读 · 咳声',23,{method:1,clue:2}),reading('同一钟声的思考次序',34,{moment:0})]),
    quiz:['只听对方说昨天咳过，如何归类？',['闻诊','问诊'],1,'取得的是叙述。']}
 }
-// The nine axes follow B334.2. The next seven examples in that passage
+// The nine axes follow BRXS5L88. The next seven examples in that passage
 // skip momentum and arrival/departure. Do not invent symmetric antonyms.
 const dimensions=[
  ['脉位','深浅',['浮','沉'],['参照较浅','参照较深']],
@@ -92,7 +92,7 @@ function words({dimension:i,format:f,motion},c,controls){
    caption:empty?'按原段顺序列九项，其中七项紧接着给出成组举例。':f?'纯文字对读，按原文次序。':'横向游标帮助逐列比较。图符的大小、疏密、间距均无测量单位，游标速度只为阅读。',
    bodyText:empty?key+'。':key+'。'+['两条细线是相同的深浅参照。','标记数量只提示相对快慢。','只换条带的宽细。','以空心与实心提示力度。','连续与断续只比拟通涩，另查节律所说的间歇。','拉直或放松一条线，比拟紧张度。','','','三列均有歇止，书中又从快慢和歇止规律分说。'][i],
    contrast:'词义示意，不模拟实际脉搏波。读图无法替代指下触感，不能用于自测、判断疾病或指导诊疗。',
-   refs:'Ⅱ 333–335 · 九个方面与举例，另参 336–337',teachers:[original('Q11',4)],
+   refs:'BKKWHPGN、BKPA546U、BKJ4XMBD · 九个方面与举例',teachers:[original('Q11',4)],
    ...across([reading('一个名称的多个特征',38,{tab:3,mixed:empty?2:0}),reading('另查脉中胃气',29,{tab:2,meaning:4})]),
    quiz:empty?['这一项在原段有成组明例吗？',['有','未单列'],1,'另在多象的段落看到洪脉。']:
      [list.join('、')+'在这里对读哪方面？',[title,dimensions[(i+1)%9][0]],0,'此处只看'+key+'。']}
@@ -111,7 +111,7 @@ export function multiple({mixed:i,wrist,arm},c,controls){
   scene,plot:figure('同和异分别核对，文字没有量纲',154,path('M66 110V51H254V110',ink)+text(160,24,name,gold,18)+text(78,125,a,mint,15)+text(242,125,b,blue,15))+
    compare('比较范围','左右、寸关尺、浮中沉属于另外的观察条件。','背景','原文还提季节、昼夜与饮食。未知的条件不补全。'),
   caption:'切腕部仅借旧图说明区域。没有真实的人体记录。',bodyText:n,contrast:'文字、比喻和触感分开。单一来源无法代替四诊合参。',
-  refs:'Ⅱ 334–337　Ⅱ 146–147 · 另读脉有胃气',teachers:[original('Q11',5)],
+  refs:'BKPA546U、BKJ4XMBD、BKF5PQ2C、BKR4NQTR　BK88H9ED、BKAG9M59 · 另读脉有胃气',teachers:[original('Q11',5)],
   ...across([reading('只换一个方面',38,{tab:2,dimension:i===2?7:i===3?1:i===4?4:0}),reading('回看原课按弦的记录',23,{method:3,clue:7})]),
   quiz:['“濡”与“弦细数”同属几个名称并列吗？',['同样','不同'],1,'一个名称可含多个方面，几个脉名也可并列出现。']}
 }

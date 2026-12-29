@@ -3,7 +3,7 @@ import {figure,circle,path,text,line,compare,row,group,pick} from './timeAtlasSt
 import {main,short,markedPoint,collaterals,sideLabels,vessels,unions,divergences,sinews,surfacePair,skinHint} from './timeAtlasStudyChannels.js'
 
 const tabs=['正经与全景','奇经八脉','十二经别','十五别络','十二经筋','十二皮部']
-const refs='Ⅱ 288–290 · 图 63。补读'
+const refs='BK7NHXKD、BKXTJTCR、BKHNNXF3 · 图 420。补读'
 const booklet='北京中医药大学《针灸学》经络总论'
 const checks=[
  ['“心经络小肠”的络在这里怎么读？',['联系的动词','十五别络之一'],0,'本经属心，又联系小肠。经别、别络要另按篇章读。'],
@@ -26,7 +26,7 @@ function overview(i){
  return {controls:keyList(i),title:main[i],subject:short[i],scene:routeScene(i,j,'金线 · 本经　紫线 · 表里经'),
   plot:figure('选正经，再由此打开五个层次',240,graphic,pins.map(([x,y],n)=>[x,y,'layer',n+1,tabs[n+1],null,110])),
   caption:'上方选正经，图中点分支。正经和奇经合看，经别、别络、经筋、皮部各有分工。',
-  bodyText:short[i]+'属'+noun(i)+'，络'+noun(j)+'。'+noun(i)+'与'+noun(j)+'相表里。第一句从本经论属络，第二句从脏腑说配对。',
+  bodyText:short[i]+'属'+noun(i)+'，络'+noun(j)+'。换到脏腑配对，'+noun(i)+'与'+noun(j)+'相表里。属络和配对要分两层读。',
   contrast:'这里的“络”是联系的动词。想看另行深入的支系选经别，读从络穴别出的一络选别络。内行不标深度。',
   refs:refs+'《灵枢·经脉》、'+booklet}
 }
@@ -37,10 +37,15 @@ function strip(steps,n,tag){
  const pins=steps.map((l,i)=>[...xy[i],'segment',i,(i+1)+' · '+l,n===i,143])
  return figure(tag+'选段，顺序只供读文',314,links,pins)
 }
+export function vesselScene(i){
+ const id=vessels[i][4]
+ if(!id)return null
+ return routeScene(channels[id].index,null,id==='GV'?'金线 · 由背面看躯干，内行另读':'金线 · 由正面看躯干，内行另读')
+}
 function extra({vessel:i,segment:n}){
- const [name,key,steps,note,id]=vessels[i]
+ const [name,key,steps,note]=vessels[i]
  return {controls:row('选脉，再点图中区段','vessel',vessels.map(x=>x[0]),i,4),title:name+' · '+key,subject:name,
-  scene:id?routeScene(channels[id].index,null,'金线 · 已有体表路线，内行另读'):null,
+  scene:vesselScene(i),
   plot:strip(steps,n,'奇经'),caption:'只列循行要点，折线不表示解剖位置或完整轨迹。',
   bodyText:note+'</p><p>选段　'+steps.map((s,j)=>n===j?'<b>'+s+'</b>':s).join(' → '),
   contrast:'任督有独立经穴目录。其余六脉按交会与分布阅读，不把交会穴串成已测的三维管线。',

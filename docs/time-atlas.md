@@ -1,10 +1,8 @@
-# 观络 · 天人时序 V5.66
+# 观络 · 天人时序 V5.96
 
-天人时序是观络的教学模块，V5.0 到 V5.6 提供时序藏象、气机推演、经典、环境、档案与导览。V5.7 到 V5.12 增加[医易同观六课](yi-atlas.md)，复用同一套三维人体、时辰与经线。V5.13 到 V5.24 增加[医理研习十二课](medical-study.md)，也可从观络首页直接进入。V5.25 到 V5.42 在同一入口增加[两册联读十八课](linked-books.md)，分为联读、变化与辨析。V5.43 到 V5.66 续增候与用、辨异、时与证、药与方，每组六课。课程和练习不读取个人档案。
+天人时序是观络的教学模块，V5.0 到 V5.6 提供时序藏象、气机推演、经典、环境、档案与导览。V5.7 到 V5.12 增加[医易同观六课](yi-atlas.md)，复用同一套三维人体、时辰与经线。V5.13 到 V5.24 增加[医理研习十二课](medical-study.md)，也可从观络首页直接进入。V5.25 到 V5.42 在同一入口增加[两册联读十八课](linked-books.md)，分为联读、变化与辨析。V5.43 到 V5.66 续增候与用、辨异、时与证、药与方，每组六课。V5.67 到 V5.96 续增津液与肺、外候与形神、易道辨法、经络与诊法、药象方论。课程和练习不读取个人档案。
 
-打开[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，从首页点「医理研习」进入基础十二课和联读四十二课。也可在「天人时序」中选择「医易同观」，或从「气机推演」打开「心肾怎样相交？」。当前公开预览版为 [v5.66.0-preview.1](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.66.0-preview.1)，构建号为 `289a2f63b3`。桌面安装包和便携版见[预览版下载说明](desktop.md)。
-
-如需回看参赛版，可下载 [v5.6.0-preview.2](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.6.0-preview.2)（构建 `3e96e1e769`）。医易同观六课从 [v5.12.0-preview.1](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.12.0-preview.1)（构建 `48907014e8`）开始提供。医理研习基础十二课见 [v5.24.0-preview.1](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.24.0-preview.1)（构建 `57f1ba30b7`）。两册联读首十八课见 [v5.42.0-preview.1](https://github.com/Michael2008S/TCMHolographic/releases/tag/v5.42.0-preview.1)（构建 `38f5299d99`）。
+打开[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html)，从首页点「医理研习」进入基础十二课和联读七十二课。也可在「天人时序」中选择「医易同观」，或从「气机推演」打开「心肾怎样相交？」。当前构建号、桌面安装包和便携版见[预览版下载说明](desktop.md)。
 
 ## 从一次对照开始
 
@@ -24,7 +22,7 @@
 | --- | --- | --- |
 | V5.0 | `timeAtlasCycles.js`、`timeAtlasStage.js` | 1984–2083 年，统一 UTC+8 民用钟表，打开时取快照。黄经近似计算交节，四立分季，运气年从大寒起。五步用约定日期近似，六气用交节时刻。时间按钮和比较共用同一个只读快照。 |
 | V5.1 | `timeAtlasOrgans.js`、`relations.js` | 五窍、五体用空间示意点。表里按现有经脉编号匹配并按需载入腑形。生克按钮以当前脏为中心重新计算。 |
-| V5.2 | `timeAtlasMotion.js` | 图面方向取潘毅《寻回中医失落的元神》第一册第 130–131、269–274 页和第二册第 53–55、151–152 页的类比。一天按分钟，一年按冬至起的节气等角推进。箭头速度只为可读性服务。 |
+| V5.2 | `timeAtlasMotion.js` | 图面方向以藏象和时位作类比。一天按分钟，一年按冬至起的节气等角推进。箭头速度只为可读性服务。 |
 | V5.3 | `timeAtlasReadings.js` | 按年干查 10 个岁运段，按司天和步次查 36 个气步段。保留篇名、定位词、提要、秋分例的短摘句。每段至多一个选读位置。没有独立校勘全文。 |
 | V5.4 | `timeAtlasEnvironment.js`、`timeAtlasWeather*.js` | 一次性可选定位、城市、坐标、站点、临时自填。关闭面板清除。地点不会自动改变民用时区、节令和人体情境。 |
 | V5.5 | `timeAtlasArchive.js`、`timeAtlasVault.js` | 用户自选自述、设备或检查来源，手工录入。观察窗包含截止日，缺失留空。平均睡眠按有数值的记录求均值。不会导入其他档案。 |

@@ -2,10 +2,10 @@ import {row,pick,group,figure,circle,line,path,text,compare} from './timeAtlasSt
 import {across,reading,original,tabs,evidence,cite,gold,mint,blue,ink} from './timeAtlasSeminarKit.js'
 
 const hypotheses=[
- ['从点到线',['穴位','归纳','经线'],'从若干已知穴位，按共同现象和部位归纳路线。问题是，少有穴位处的路径如何说明？','282–283'],
- ['从线到点',['感传','循线','定穴'],'从感传叙述说起，再沿途辨认穴位。感受的叙述与实体的解释仍要分开。','283–284'],
- ['点线相合',['少量点','感传线','更多点'],'从个别已知点和感传路线互相补充来推想发现经过。铜人图能说明后来的记录方式。','284'],
- ['返观内视',['内视','叙述','路线'],'另一类古代叙述意在说明不易由已知点推出的路线。这里限于材料比较，没有内视操作。','285–288']
+ ['从点到线',['穴位','归纳','经线'],'从若干已知穴位，按共同现象和部位归纳路线。问题是，少有穴位处的路径如何说明？','BK2SS9P8、BKZEBPCJ'],
+ ['从线到点',['感传','循线','定穴'],'从感传叙述说起，再沿途辨认穴位。感受的叙述与实体的解释仍要分开。','BKZEBPCJ、BKUZSRR2'],
+ ['点线相合',['少量点','感传线','更多点'],'从个别已知点和感传路线互相补充来推想发现经过。铜人图能说明后来的记录方式。','BKUZSRR2'],
+ ['返观内视',['内视','叙述','路线'],'另一类古代叙述意在说明不易由已知点推出的路线。这里限于材料比较，没有内视操作。','BKEVK6KQ、BKT6VV24、BKGN5NUE、BK7NHXKD']
 ]
 function origins({account:i},c,controls){
  const [name,words,bodyText,pages]=hypotheses[i]
@@ -24,10 +24,10 @@ function origins({account:i},c,controls){
  return {title:'发现说 · '+name,controls:controls+row('四种解释并读','account',hypotheses.map(t=>t[0]),i,2),
   plot:figure('四行比较发现顺序，点和线是叙述对象',321,art,hypotheses.map((t,j)=>[29,44+80*j,'focusOrigin',j,'一二三四'[j],j===i,41]))+
    compare('本行起点',words[0],'材料层次',i===3?'内视记述':'发现史假说'),
-  caption:'按行从左到右读。图 62 是铜人图，图 63 是分类图，两图都不能单独证明发现次序。',
+  caption:'按行从左到右读。图 398 是铜人图，图 420 是分类图，两图都不能单独证明发现次序。',
   bodyText,contrast:'经文、感受、分类与现代形体各有取材范围，图中假说不是可测的解剖结构。',
-  refs:'Ⅱ '+pages+'　Ⅱ 282–290 · 图 62、63',
-  ...across([reading('从经文找可见段',36,{tab:1}),reading('从图 63 看层次',36,{tab:2})]),
+  refs:'Ⅱ '+pages+'　BK2SS9P8、BKZEBPCJ、BKUZSRR2、BKEVK6KQ、BKT6VV24、BKGN5NUE、BK7NHXKD、BKXTJTCR、BKHNNXF3 · 图 398、420',
+  ...across([reading('从经文找可见段',36,{tab:1}),reading('从图 420 看层次',36,{tab:2})]),
   quiz:['铜人图可以单独证明先有穴还是先有线吗？',['不能','可以'],0,'图像记录与历史推论分开。']}
 }
 const noun=(c,i)=>c.short[i].slice(0,-1)
@@ -64,8 +64,8 @@ function passage(s,c,controls){
  return {title,controls,scene,subject:c.short[i],
   plot:plot+compare('《灵枢·经脉》摘句',t.line,'整理稿位置',locator),
   caption:surface?'只显示原经文课的体表参照段。点名标示索引范围，不补写古文。':fork?'虚线仅示分支方向。原经文课另有腕后演示，本页不借用主线。':'只可读文。未取得可核对的内行深度。',
-  bodyText:t.plain,contrast:c.edition.status+'。段内字位按原经文课版本含标点计。两册图 63 仅供查分类。',
-  refs:'Ⅱ 288–290 · 分类　'+source.refs+' · 经水对读　'+c.edition.chapter+' · '+locator,teachers:source.teachers,
+  bodyText:t.plain,contrast:c.edition.status+'。段内字位按原经文课版本含标点计。两册图 420 仅供查分类。',
+  refs:'BK7NHXKD、BKXTJTCR、BKHNNXF3 · 分类　'+source.refs+' · 经水对读　'+c.edition.chapter+' · '+locator,teachers:source.teachers,
   ...across([reading('分开属和络',36,{tab:2,channel:i,side,layer:1}),...source.related]),
   quiz:surface?['体表线两端的穴名都是原句的字吗？',['都是','另作参照'],1,'边界采用已有图谱索引。']:
    ['可以用正经体表线代替内行吗？',['不能','能'],0,'没有内行定位时保留文字。']}
@@ -84,11 +84,11 @@ function branches(s,c,controls){
  const detail=[
   ['原图谱概括',c.channels[c.shuRows[i].id].summary],
   ['内属'+a,'另可对照外合'+c.shuRows[i].river+'。'],
-  i===0?['下络大肠','据第二册 192 页。原经文课另保留肺起中焦段。']:
-   i===1?['上络于肺','第二册 192 页在同一段转读手阳明。']:
-   i===4?['心经络小肠','第二册图 27 与表里段合读。联系只见图文。']:
-   i===5?['小肠经与心','第二册 120 页讲二经相互络属。图 27 画的是从心经来读的一面。']:
-    ['按原课属络概括','本经联系'+b+'。图 63 只供查分类。'],
+  i===0?['下络大肠','对照肺和大肠。原经文课另保留肺起中焦段。']:
+   i===1?['上络于肺','同一段再读手阳明。']:
+   i===4?['心经络小肠','第二册图 367 与表里段合读。联系只见图文。']:
+   i===5?['小肠经与心','另有段落讲二经相互络属。图 367 画的是从心经来读的一面。']:
+    ['按原课属络概括','本经联系'+b+'。图 420 只供查分类。'],
   [luo.name+' · '+luo.id,'只标体表点'],['第'+(j+1)+'处',steps[j]],['第'+(j+1)+'处',steps[j]],
   [skinHint[i],'另查同名'+main[surfacePair(i)]]
  ][k]
@@ -111,8 +111,8 @@ function branches(s,c,controls){
  if(showPoint)scene={...c.markedPoint(luo.id,side,'络穴参照'),excerpt:'point',legend:'青点 · 只标络穴，未绘支系'}
  const pair=k===2&&witness>=0
  controls+=indexControls(s,c)+row('同经七问','layer',levels,k,3)+(showPoint?sideControls(s,c):'')
- const citePair=pair&&i<2?'Ⅱ 192–193':pair&&i>=4&&i<6?'Ⅱ 119–120 · 图 27':''
- const generic='Ⅱ 288–290 · 图 63 查类别。分段沿用经络全景所列《针灸学》经络总论'
+ const citePair=pair&&i<2?'BKLQLVXF、BKJPDWPQ':pair&&i>=4&&i<6?'BKSVW7HD、BK74EE9C · 图 367':''
+ const generic='BK7NHXKD、BKXTJTCR、BKHNNXF3 · 图 420 查类别。分段沿用经络全景所列《针灸学》经络总论'
  return {title:name+' · '+levels[k]+' · '+target,controls,scene,subject:showPoint?luo.name:undefined,
   plot:plot+compare('所读层次',levels[k]+' · '+detail[0],showPoint?'点位参照':k===0?'另查节选':'只可读文',detail[1])+
     (pair?evidence(c.bookLessons.get('pair'),witness):''),
@@ -129,13 +129,13 @@ function vessels({pathNo:i,focus:j},c,controls){
  const positions=[[80,45],[240,45],[240,137],[80,137],[80,229]].slice(0,places.length)
  const connector='M'+positions.map(p=>p.join(' ')).join('L')
  const title=name+' · '+(id?'另有体表线':'文字分布')
- const q=i===1?'图 60 的属肾入脑另读引文，不能从体表线自动延伸。':'图 63 是类别依据，分布提示来自原课。'
+ const q=i===1?'图 357 的属肾入脑另读引文，不能从体表线自动延伸。':'图 420 是类别依据，分布提示来自原课。'
  return {title,controls:controls+row('逐脉看依据','pathNo',c.vessels.map(t=>t[0]),i,4),
    plot:figure('所选为文义区段，不画空间深度',places.length===5?272:184,path(connector,ink,2,'stroke-dasharray="4 3"'),
     places.map((v,n)=>[...positions[n],'focus',n,v,j===n,135]))+
     compare('原课提示 · '+role,places[j],'模型情况',textOnly?'未独立建线，不串联交会穴。':id+' 已有体表线，深部仍只读文。'),
    caption:q,bodyText:why,contrast:'任督之外六脉保留区域与文献说明，不把同名穴、正经或器官充作路线。',
-   refs:'Ⅱ 288–290 · 图 63。另参经络全景所列《针灸学》经络总论'+(i===1?'　Ⅱ 271 · 图 60':''),
+   refs:'BK7NHXKD、BKXTJTCR、BKHNNXF3 · 图 420。另参经络全景所列《针灸学》经络总论'+(i===1?'　BK3G6FQ5 · 图 357':''),
    ...across([reading('原课 · '+(id?'体表参照':'文字区段'),18,{tab:1,vessel:i,segment:j}),
     i<3&&reading(i===1?'查命门穴':'对读冲任',35,i===1?{layer:1}:{tab:2,branch:2})]),
    quiz:['六条没有独立体表线的奇经怎样读？',['串起交会穴','保留文字分布'],1,'交会穴的位置不能证明其间的路线。']}

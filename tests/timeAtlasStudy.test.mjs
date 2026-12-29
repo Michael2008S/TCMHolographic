@@ -336,11 +336,11 @@ test('V5.24 十四个角度、甘平七例、七情、八幅方意与四种读�
  }
  for(let pair=0;pair<7;pair++)checkView(lesson,{tab:2,pair})
  layouts.forEach(([name,,page,,nodes],chart)=>{
-  assert.equal(page,[398,400,401,403,404,405,406,407][chart])
+  assert.equal(page,['BKX8YN84','BKJKFTAL','BK5WLLLW','BK4T6SZN','BK46FT36','BK97MLGX','BKBY3HYW','BKPHNGQC'][chart])
   nodes.forEach((node,spot)=>{
    const v=checkView(lesson,{tab:3,chart,spot})
    assert(v.bodyText.includes(node[4]))
-   assert(v.refs.includes('图 '+(72+chart)))
+   assert(v.refs.includes('图 '+[358,417,315,371,314,365,330,328][chart]))
    assert.doesNotMatch(v.bodyText+v.plot,/[0-9]+\s*(克|毫升|剂)|每日|煎服/)
   })
   assert.equal(studyTopic(name+'方意图').selection.chart,chart)

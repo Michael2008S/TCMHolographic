@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {copyFile,readFile,readdir,unlink,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 
-// 单文件版由 esbuild 内联动态导入。网页版只在进入联读时解析这份课件，
+// 单文件版由 esbuild 内联动态导入。网页进入医理研习时加载跨课入口和联读，
 // 安装时与离线外壳同版缓存。课件只用主程序传来的课程材料，无模型副本。
 const digest=b=>createHash('sha256').update(b).digest('hex').slice(0,16)
 const name=b=>'seminar-'+digest(b)+'.js'

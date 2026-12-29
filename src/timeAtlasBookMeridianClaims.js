@@ -3,11 +3,11 @@ import {workshop,reading,original,gold,mint,blue,ink,rose} from './timeAtlasSemi
 import {lineEvidence} from './timeAtlasBookEvidence.js'
 
 const accounts=[
- ['经文定位','经文课整理者','体表节选','《灵枢·经脉》摘句与观络已有节选位置可同时核对。','B289.2'],
- ['感乃谓之象','感受者','感传描述','作者归纳局部感受与循行感。讲述者可以说出所感，不能直接给出一组形体坐标。','B287.2 B287.3'],
- ['见乃谓之象','观察者','体表表征','作者另列红线、白线等可见描述。描述一种表征仍需另问记录范围和定位依据。','B287.6 B287.7'],
- ['调节应象','书中分层','三层调节','书中按自身自然调节、医调节、主动自调节分三层。这是作者的分类，不提供操作。','B288.2 B288.3 B288.4 B288.6 B288.8'],
- ['功能应象','书中归纳','联络与沟通','图 63 在这里列系统分类。书中从联络、沟通等作用解释各部分的联系。','B288.11 B289.2 B289.3']
+ ['经文定位','经文课整理者','体表节选','《灵枢·经脉》摘句与观络已有节选位置可同时核对。','BRFSEW6C'],
+ ['感乃谓之象','感受者','感传描述','作者归纳局部感受与循行感。讲述者可以说出所感，不能直接给出一组形体坐标。','BRQ2A6Y2 BRWP6F5D'],
+ ['见乃谓之象','观察者','体表表征','作者另列红线、白线等可见描述。描述一种表征仍需另问记录范围和定位依据。','BRMKT7VV BR7USK2G'],
+ ['调节应象','书中分层','三层调节','书中按自身自然调节、医调节、主动自调节分三层。这是作者的分类，不提供操作。','BRNATRU4 BRF8QRJP BRNUUP7F BRZAXW7A BRFE88WU'],
+ ['功能应象','书中归纳','联络与沟通','图 420 在这里列系统分类。书中从联络、沟通等作用解释各部分的联系。','BRE8GMNV BRFSEW6C BRNN7S2K']
 ]
 function sources({source:i,side,inSpan},c){
  const [label,who,what,bodyText,bids]=accounts[i],selection={tab:1,channel:0,side,excerpt:0,inSpan}
@@ -25,15 +25,15 @@ function sources({source:i,side,inSpan},c){
     compare('材料来自',who,'最多读到',what)+(v?v.plot:''),
   scene:v?.scene,refs:v?.refs,caption:'只用肺经作固定参照。四类本象为书中通论，未给这段肺经的观察数据。',
   bodyText:bodyText+(v?' '+v.bodyText:' 现已撤去原课的体表段及参照点。'),
-  contrast:'感受与可见表征分列。屏幕上的金线仅为经文教学节选，与人体实测分开。',bids:'B287.1 '+bids,
+  contrast:'感受与可见表征分列。屏幕上的金线仅为经文教学节选，与人体实测分开。',bids:'BRRPCL9Z '+bids,
   teachers:[original('methods',4),original('R38',1)],links:[reading('同侧肺经 · 核原文',36,selection),
-    reading('另查分类层次',36,{tab:2,channel:0,side}),reading('手太阴 · 图 34',52,{at:5,side})],
+    reading('另查分类层次',36,{tab:2,channel:0,side}),reading('手太阴 · 图 305',52,{at:5,side})],
   quiz:['只保留'+label+'，能调用经文课的节选吗？',['能','撤下节选'],i?1:0,'只在经文定位与原课已有位置同时可查时显示。']}
 }
 const notes=[
- ['研究所述现象','检测与记录','书中转述示踪轨迹及声、光、电、热等观察。这里没有原始测量，未复评这些研究。','B298.3 B298.4 B298.5'],
- ['研究假说','机制仍需另证','作者把可继续提出的假说与是否已确定经络实质分开，承认仍有问题。','B298.4 B298.6'],
- ['经气解释','作者的概念','作者把循经而行的气及其表现的功能合说为经气，并自述尚未见对应形质结构。','B299.2 B299.3 B300.4']
+ ['研究所述现象','检测与记录','书中转述示踪轨迹及声、光、电、热等观察。这里没有原始测量，未复评这些研究。','BRP5GS3T BRV8H2EV BR7D7R67'],
+ ['研究假说','机制仍需另证','作者把可继续提出的假说与是否已确定经络实质分开，承认仍有问题。','BRV8H2EV BRCYRA7P'],
+ ['经气解释','作者的概念','在这一解释中，经气既涉及沿经运行的气，也涉及它所起的作用。作者没有确认相应的实体结构。','BR5USZYC BRS49X4E BR3EDHEZ']
 ]
 function research({record:i}){
  const [name,scope,bodyText,bids]=notes[i]
@@ -42,15 +42,15 @@ function research({record:i}){
   notes.map(([n],k)=>[75,38+69*k,'record',k,n,k===i,136])),
   caption:'只读作者所述。三行之间没有自动推导关系。',bodyText,
   contrast:'“真象”是原书节名。所转述研究有其时代背景，本课不提供刺激实验或模拟测量结果，也不据此添加人体结构。',
-  bids:'B298.1 '+bids,teachers:[original('methods',4),original('R38',1)],
+  bids:'BR74BJWW '+bids,teachers:[original('methods',4),original('R38',1)],
   links:[reading('另问取象的条件',44),reading('另读气的状态',45)],
   quiz:['有一条描线，足以确认特定机制吗？',['足以','仍须另证'],1,'记录、推论和形质依据分别检查。']}
 }
 const questions=[
- ['起源','发现说','点和线何者在先？','B282.7 B282.8 B283.2'],
- ['感受','感传叙述','当事人说感到什么？','B287.3'],
- ['分类','图 63','系统怎么分层？','B289.2'],
- ['机制','研究讨论','现象如何解释，仍缺什么？','B298.4 B298.6']
+ ['起源','发现说','点和线何者在先？','BRATEAXF BRM4W59G BRNRPCCZ'],
+ ['感受','感传叙述','当事人说感到什么？','BRWP6F5D'],
+ ['分类','图 420','系统怎么分层？','BRFSEW6C'],
+ ['机制','研究讨论','现象如何解释，仍缺什么？','BRV8H2EV BRCYRA7P']
 ]
 function sort({kind:i,material:j}){
  const [title,,prompt,bid]=questions[i],match=i===j
@@ -62,8 +62,8 @@ function sort({kind:i,material:j}){
   bodyText:questions[j][1]+'主要用来问'+questions[j][0]+'。'+(match?'可以开始核对。':'要回答“'+title+'”，请另找材料。'),
   contrast:'起源说属于历史解释，研究讨论仍待核实，两者都不能自行生成路线。',
   bids:bid+' '+questions[j][3],teachers:[original('methods',6),original('R38',1)],
-  links:[reading('回读四种溯源说',36,{tab:0}),reading('图 63 · 按层看',36,{tab:2,channel:0})],
+  links:[reading('回读四种溯源说',36,{tab:0}),reading('图 420 · 按层看',36,{tab:2,channel:0})],
   quiz:[prompt,questions.map(q=>q[1]),i,'每次只换一个问题。'+questions[i][1]+'与本题相合。']}
 }
 export const meridianClaims=workshop(53,{source:0,side:0,inSpan:-1,record:0,kind:0,material:1},
- 'PB287.1 PB287.6 PB288.2 PB288.11 PB298.1 PB299.2',[['四类本象',sources],['研究与解释',research],['四问配对',sort]])
+ 'PBRRPCL9Z PBRMKT7VV PBRNATRU4 PBRE8GMNV PBR74BJWW PBR5USZYC',[['四类本象',sources],['研究与解释',research],['四问配对',sort]])

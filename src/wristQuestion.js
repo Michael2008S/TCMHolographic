@@ -154,7 +154,7 @@ export function mountWristQuestion(root,lesson,i,navigate,canBack,peer,previous)
    const target=lesson.steps.findIndex(s=>s.reviews.some(([,key])=>key==='graph/G31'))
    reply.textContent=w('请就本幅核对编号和对象。当前为','Check the ID and subject. Current step · ')+lesson.steps[i].label
    if(query.pair&&target!==i&&target>=0){
-     reply.append(w('。肺与大肠的表里关系见 G31。',' · See G31 for the Lung and Large Intestine pairing.'))
+     reply.append(w('。大肠和肺如何相表里见 G31。',' · See G31 for the Lung and Large Intestine pairing.'))
      const go=add(reply,'button',w('查看第 '+(target+1)+' 幅','Open step '+(target+1)))
      go.type='button'
      go.onclick=()=>navigate({at:target})

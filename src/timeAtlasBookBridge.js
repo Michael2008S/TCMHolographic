@@ -30,7 +30,7 @@ function point(s,c,controls){
    scene:layer===2?(has?body(organ):null):c.markedPoint(q.code,side,q.role+'穴 · '+q.phase),
    caption:layer===2&&has?c.inside[organ][inner].replace('|',' · '):'实线换配属，虚线换问题。可随时回到原穴。',
    bodyText:explanations[layer],contrast:(q.alias?q.alias+' ':'')+boundary,
-   refs:'Ⅰ 405 · 表 12、13　Ⅱ 295–296 · 表 6、7　Ⅰ 406–411 · 另读五脏互藏',
+   refs:'AKADT2EC · 表 395、411　BK2RSGVM、BKZ9FZAV · 表 406、347　AKWF35UE、AKXXSRRT、AKQLZ2EW、AKGQVXY2、AK5ZP7UZ、AKGH9A8M · 另读五脏互藏',
    teachers:[original(q.code,shu),original('R40')],
    ...across([reading('查'+q.name+'五输表',19,{channel,shu,side,tab:1},'同一穴 · 五输角色'),
      target>=0&&reading((has?'转读':'另看表里脏')+names[target]+'的兼性',20,{organ:target,inner:has&&layer===2?inner:target},'换题 · 由穴转向脏的功能'),
@@ -45,23 +45,23 @@ function mutual({organ:i,inner:j},c,controls){
    [names[i]+phase[i],phase[j]+'象',name].map((label,k)=>text(51+k*107,48,['本脏','角度','所取'][k],mint)+circle(51+k*107,78,6,gold)+text(51+k*107,116,label,gold,15)).join('')),
   caption:'先选脏，再换所取的一面。三点表示读图顺序。',bodyText:detail,
   contrast:link.exact?'回查会选中与这一格相应的主职。':'这一格涉及多种说法。回查时保留取象背景，另择一项相关主职。',
-  teachers:[original('M'+(i+1)),original('R40')],refs:'Ⅰ 406–411 · 五脏互藏，编者对读第二册主职',
+  teachers:[original('M'+(i+1)),original('R40')],refs:'AKWF35UE、AKXXSRRT、AKQLZ2EW、AKGQVXY2、AK5ZP7UZ、AKGH9A8M · 五脏互藏，编者对读第二册主职',
   ...across([reading(link.label,13,link.selection,'从兼性回到主职'),reading('回到五脏互藏图',20,{organ:i,inner:j})]),
   quiz:['金中之水问的是哪一层？',['脏的一面','穴的角色'],0,'这里以肺的行水取水象。']}
 }
 function pair({volume},c,controls){
  const wet=volume===1
  return {controls,
-   title:wet?'Ⅱ 图 50 · 水液运行':'Ⅰ 图 50 · 桂枝汤',subject:'图 50',
-   plot:figure('同一图号分册查证',196,line(160,53,79,139)+line(160,53,241,139)+text(160,33,'图 50',gold,22)+
-     text(79,94,'第一册 · 139',mint)+text(241,94,'第二册 · 219',mint),
+   title:wet?'Ⅱ 图 338 · 水液运行':'Ⅰ 图 338 · 桂枝汤',subject:'图 338',
+   plot:figure('同一图号分册查证',196,line(160,53,79,139)+line(160,53,241,139)+text(160,33,'图 338',gold,22)+
+     text(79,94,'第一册',mint)+text(241,94,'第二册',mint),
      [[79,144,'volume',0,'桂枝汤',!wet,126],[241,144,'volume',1,'水液运行',wet,126]]),
-   caption:wet?'另查图后所补的心阳。':'同方还见于第二册图 66。',bodyText:wet?'第二册图 50 画水液的转输、布散和排出。图上肾至脾有线无字，课程中的“温助”来自解说。':'第一册用桂枝汤示意“应”。同方见第二册论风的图 66。卷册和图号一起才能指向确定的材料。',
+   caption:wet?'另查图后所补的心阳。':'同方还见于第二册图 405。',bodyText:wet?'第二册图 338 画水液的转输、布散和排出。图上肾至脾有线无字，课程中的“温助”来自解说。':'第一册用桂枝汤示意“应”。同方见第二册论风的图 405。卷册和图号一起才能指向确定的材料。',
    contrast:wet?'心阳是图后讨论。关掉正文，仍要保留图中无字的箭头。':'此处教师课补读卦爻的“应”。换到第二册相同图号会离开方剂问题。',
-   teachers:wet?[original('R24'),original('water')]:[original('R05')],refs:wet?'Ⅱ 219–220 · 图 50 与正文':'Ⅰ 139 · 图 50　Ⅱ 310 · 图 66',
-   ...across(wet?[reading('图 50 · 肾至脾',15,{route:6,at:1},'同一图 · 读无字连线'),reading('看图后补充',15,{route:7,at:0},'从图转到正文')]:
+   teachers:wet?[original('R24'),original('water')]:[original('R05')],refs:wet?'BKL4QEDZ、BKK8DL26 · 图 338 与正文':'AKAQQU6Q · 图 338　BKPRW8J6 · 图 405',
+   ...across(wet?[reading('图 338 · 肾至脾',15,{route:6,at:1},'同一图 · 读无字连线'),reading('看图后补充',15,{route:7,at:0},'从图转到正文')]:
       [reading('换例 · 方解读法',24,{tab:4},'方解方法 · 另选课堂例子')]),
-   quiz:['只说“图 50”能确定主题吗？',['能','还缺册次'],1,'第一册讲方，第二册讲水液。']}
+   quiz:['只说“图 338”能确定主题吗？',['能','还缺册次'],1,'第一册讲方，第二册讲水液。']}
 }
 export const bridge={
  version:25,initial:{tab:0,channel:11,shu:4,side:1,layer:0,organ:3,inner:4,volume:0},
@@ -72,5 +72,5 @@ export const bridge={
     s.inner=organ>=0&&organ<5?organ:0
   }
  },
- render(s,c){return [point,mutual,pair][s.tab](s,c,tabs(['穴与经','脏与职','图 50'],s.tab))}
+ render(s,c){return [point,mutual,pair][s.tab](s,c,tabs(['穴与经','脏与职','图 338'],s.tab))}
 }

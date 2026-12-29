@@ -21,7 +21,7 @@ function check(v,s){
   assert(x[k].length>1,k+' '+v)
   assert.doesNotMatch(x[k],/\b(?:undefined|NaN|Infinity|null)\b|<script|javascript:/i)
  }
- assert(studyPages(x.refs).length,x.title+' 页序')
+ assert(studyPages(x.refs).length,x.title+' 材料号')
  const [q,choices,correct,a]=x.quiz
  assert(q&&a&&choices[correct],x.title)
  assert.equal(new Set(choices).size,choices.length)
@@ -84,7 +84,7 @@ test('V5.25 全部五输穴左右侧带入，腑经不直连同名五脏，心�
 })
 
 test('V5.26　T54 九线索按步回查，古今表、互藏和五输相互独立',()=>{
- const bids=['B43.4','B45.6','B45.9','B46.3','B46.6','B47.9','B48.3','B49.5','B49.7']
+ const bids=['BRX4HVY8','BR76A9WB','BRR3DCEQ','BR2CPRJ6','BRYUTBB5','BRUFJKH6','BRYZCMJQ','BR3D3FVN','BRFLZUUG']
  const limits=new Set()
  for(const [clue,bid] of bids.entries())for(let stage=0;stage<5;stage++){
    const x=check(26,{clue,stage})
@@ -103,7 +103,7 @@ test('V5.26　T54 九线索按步回查，古今表、互藏和五输相互独�
  assert.deepEqual(goDeeper(20,{organ:3,inner:1})[1].selection,{tab:1,basis:2})
 })
 
-test('V5.27　表 10 与续表对齐，转引缺项不跨行补齐，另四脏不套用三例',()=>{
+test('V5.27　表 448 与续表对齐，转引缺项不跨行补齐，另四脏不套用三例',()=>{
  const m=moduleFor(27)
  const clocks=['2026-04-20','2026-12-18'].map(d=>read(at(d)))
  const s={...m.initial}
@@ -118,7 +118,7 @@ test('V5.27　表 10 与续表对齐，转引缺项不跨行补齐，另四脏�
      assert(x.title.includes(classic[season]+' / 休王 '+states[season]))
      assert.equal(x.teachers[0].index,source)
      assert.equal(x.links[0].selection.season,season)
-     assert(x.refs.includes(source?'376–378':'377'))
+     assert(x.refs.includes(source?'AK3G4PCC':'AKZTVHJ2'))
    }
    for(let caseNo=0;caseNo<3;caseNo++){
      const trial=check(27,{tab:1,season,caseNo})
@@ -135,7 +135,7 @@ test('V5.28　四格、四气三问与四组对读分别接教师原行',()=>{
  for(const [form,label] of ['气化形','形化气','形化形','气化气'].entries()){
    const x=check(28,{tab:1,form})
    assert(x.title.startsWith(label))
-   assert(x.refs.includes('267')&&x.contrast.includes('编者'))
+   assert(x.refs.includes('AKX4ZC6R')&&x.contrast.includes('编者'))
  }
  for(let kind=0;kind<4;kind++)for(let ask=0;ask<3;ask++){
    const x=check(28,{tab:2,kind,ask})
@@ -184,7 +184,7 @@ test('V5.30　面舌同部位换册，眼掌按卦换侧，重叠文字与图注
  for(let tongueZone=0;tongueZone<4;tongueZone++)for(const fromBook of [0,1]){
    const whole=check(30,{tab:1,whole:1,tongueZone,fromBook})
    assert.doesNotMatch(whole.plot,/data-study="tongueZone"/)
-   assert(check(30,{tab:1,tongueZone,fromBook}).title.includes(fromBook?'图 26':'图 104'))
+   assert(check(30,{tab:1,tongueZone,fromBook}).title.includes(fromBook?'图 319':'图 340'))
  }
  for(let part=0;part<5;part++)check(30,{tab:2,part})
  for(const tab of [3,4])for(let pos=0;pos<(tab===3?8:9);pos++)for(const gloss of [0,1]){
@@ -250,7 +250,7 @@ test('V5.32　十二位五种尺度保留同一径线，人生只标五处，分
  }
 })
 
-test('V5.33　二十五格与二十个有序脏对分表，五条合述不扩写，表11覆盖六十组',async()=>{
+test('V5.33　二十五格与二十个有序脏对分表，五条合述不扩写，表444覆盖六十组',async()=>{
  const {factFor,sound}=await import('../src/timeAtlasBookConditions.js')
  const groups=[new Set(),new Set(),new Set()],codes=new Set(),materials=new Set()
  for(let organ=0;organ<5;organ++)for(let inner=0;inner<5;inner++){
@@ -305,7 +305,7 @@ test('V5.34　听钟六步沿用原故事，异说两栏独立，心脑和神名
  assert.match(check(34,{tab:3,reference:3}).plot,/心神丹元字守靈/)
 })
 
-test('V5.35　图53、图54、内景命门只有穴名显示中线 GV4，古籍分期和形体六课独立',()=>{
+test('V5.35　图308、图345、内景命门只有穴名显示中线 GV4，古籍分期和形体六课独立',()=>{
  for(let school=0;school<6;school++)for(let layer=0;layer<3;layer++){
    const v=check(35,{school,layer})
    if(layer===1){
@@ -413,7 +413,7 @@ test('V5.38　八条记录可换来源，九方面中七组有图，气势与来
  }
 })
 
-test('V5.39　三时点五组故事撤去材料后停止归纳，图65、兼夹、痰瘀、表5与比喻分开',()=>{
+test('V5.39　三时点五组故事撤去材料后停止归纳，图339、兼夹、痰瘀、表447与比喻分开',()=>{
  for(let story=0;story<5;story++)for(const prior of [0,1])for(const later of [0,1])for(let visit=0;visit<3;visit++){
    const v=check(39,{story,prior,later,visit})
    assert.equal(v.bodyText.includes('停止归纳'),!prior||!later)
@@ -466,7 +466,7 @@ test('V5.41　五图二十五位置逐格追释文，紫苏不混记，反例与
  const order=[[0,2,'薏苡仁 莲子 白术 山药 芡实'],[1,4,'白芍 麦冬 黄精 沙参 熟地'],[2,1,'吴茱萸 桂枝 干姜 生姜 附子'],[3,0,'柴胡 薤白 陈皮 紫苏 沉香'],[4,3,'山茱萸 酸枣仁 益智仁 五味子 桑螵蛸']]
  for(const [chartNo,inner,items] of order)items.split(' ').forEach((name,organ)=>{
   const v=check(41,{chartNo,organ})
-  assert(v.title.endsWith(name));assert.match(v.plot,/释文 · A4\d\d\.\d/)
+  assert(v.title.endsWith(name));assert.match(v.plot,/释文 · AR[A-HJ-NP-Z2-9]{6}/)
   assert.equal(v.links.find(t=>t.version===20).selection.inner,inner)
   assert.equal(goDeeper(20,{tab:0,inner,organ}).find(t=>t.version===41).selection.chartNo,chartNo)
   assert.equal(v.bodyText.includes('另说'),chartNo===4)
@@ -484,12 +484,12 @@ test('V5.41　五图二十五位置逐格追释文，紫苏不混记，反例与
 test('V5.42　同方双页、九幅散图、八图原位、三方和串读可查证',()=>{
  for(let pair=0;pair<3;pair++)for(let part=0;part<[3,3,4][pair];part++)for(const wordsOn of [0,1]){
   const v=check(42,{pair,part,wordsOn})
-  assert.deepEqual(studyPages(v.refs),[['A137','B191'],['A138','B398'],['A139','B310']][pair])
-  assert(v.plot.includes('图 '+(48+pair))&&v.plot.includes('图 '+[45,72,66][pair]))
+  assert.deepEqual(studyPages(v.refs),[['AK42EETQ','BKLZBPDV'],['AK8KP29S','BKX8YN84'],['AKAQQU6Q','BKPRW8J6']][pair])
+  assert(v.plot.includes('图 '+[362,433,338][pair])&&v.plot.includes('图 '+[428,358,405][pair]))
  }
  for(let fragment=0;fragment<9;fragment++)for(let part=0;part<[5,3,5,3,3,4,3,5,4][fragment];part++){
   const v=check(42,{tab:1,fragment,part})
-  assert(v.title.includes('图 '+[36,41,42,45,52,56,57,58,66][fragment]+' ·'))
+  assert(v.title.includes('图 '+[375,321,432,428,426,441,379,350,405][fragment]+' ·'))
   assert.doesNotMatch(v.plot,/克|剂量|煎服/)
  }
  for(const [fragment,part,stamp] of [[5,0,'君栏'],[6,1,'臣栏'],[7,4,'内纳']]){
@@ -522,14 +522,23 @@ test('V5.43　原话固定，历注、天气、物候、平素各自撤回，盲
   assert.equal(x.plot.includes('有雨'),!!weather)
   assert.equal(x.plot.includes('仅昨晚如此'),!!prior)
   assert.equal(x.plot.includes('已记落叶'),leaf===2)
-  if(!leaf){assert.match(x.quiz[3],/没填/);assert(!x.bids.includes('A205.3'))}
+  if(!leaf){assert.match(x.quiz[3],/没填/);assert(!x.bids.includes('ARGS3S42'))}
   for(const angle of [0,1,2])check(43,{tab:1,date,weather,prior,leaf,angle})
  }
  for(const flip of [0,1])for(const sample of [0,1])assert.equal(check(43,{tab:2,flip,sample}).quiz[2],sample?flip:1-flip)
  for(const [id,v,p] of [['Q21',29,{tab:3,pair:3}],['Q27',31,{rule:1}],['jingx3',35,{tab:2,branch:0,nodeNo:0}],['jingx4',35,{tab:2,branch:0,nodeNo:2}]]){
   assert.deepEqual(bookSeminars(id).find(r=>r.version===v).selection,p)
  }
- for(const id of ['BL66','GB44'])assert.deepEqual(bookSeminars(id),[])
+ for(const [duet,id] of ['BL66','GB44'].entries()){
+  const choices=bookSeminars(id)
+  assert.deepEqual(choices.map(row=>row.version),[37,86])
+  assert.deepEqual(choices[0].selection,{tab:3,duet,member:2})
+  for(const row of choices){
+   const screen=view(row.version,row.selection)
+   assert(!screen.scene,'简称未消歧时不应预选点位')
+   assert.match(screen.plot,duet?/头窍阴.*GB11/:/腹通谷.*KI20/)
+  }
+ }
 })
 
 test('V5.44　保留形貌，撤掉没有相似点的引申。艮为山、为手与取止分题回查',()=>{
@@ -546,7 +555,7 @@ test('V5.44　保留形貌，撤掉没有相似点的引申。艮为山、为手
  for(const argument of [0,1])assert.equal(check(44,{tab:2,argument,detail:1}).plot.split('studyWitness').length,3)
 })
 
-test('V5.45　所指撤掉后保留描述，两种陷的方向不同，原页校逆，肝郁例按句撤回',()=>{
+test('V5.45　所指撤掉后保留描述，两种陷的方向不同，内部校读逆，肝郁例按句撤回',()=>{
  for(const object of [0,1])for(const amount of [0,1]){
    const full=check(45,{tab:1,object,amount}),missing=check(45,{tab:1,object,amount,present:0})
    assert.match(full.plot,/studyTrace/);assert.doesNotMatch(missing.plot,/studyTrace/)
@@ -555,7 +564,8 @@ test('V5.45　所指撤掉后保留描述，两种陷的方向不同，原页校
  const list=Array.from({length:6},(_,word)=>check(45,{tab:2,word}))
  assert.deepEqual(list.map(x=>x.title[0]),[...'滞逆陷陷脱闭'])
  assert.notEqual(list[2].plot,list[3].plot)
- assert.match(list[1].contrast,/识别稿.*递.*原页.*逆/)
+ assert.match(list[1].contrast,/内部校读.*逆.*BR9EQQ5D.*ARZETA2R/)
+ assert.doesNotMatch(list[1].contrast,/原页|识别稿/)
  for(const pass of [0,1,2])assert.equal(check(45,{tab:3,pass}).plot.includes('又及血瘀'),pass===2)
 })
 
@@ -587,13 +597,13 @@ test('V5.47　五条分工的每种子集、心的三条件与肺脾换问相互
  const m=moduleFor(47),s={...m.initial,tab:1}
  for(const full of [0,1])for(const open of [0,1])for(const mask of [30,31])
   assert.equal(check(47,{tab:1,mask,full,open}).quiz[2],full&&open&&mask===31?0:1)
- m.change(s,'condition',1);assert.equal(s.mask,31);assert.match(check(47,s).bodyText,/充盈/)
+ m.change(s,'condition',1);assert.equal(s.mask,31);assert.match(check(47,s).bodyText,/血量充足/)
  m.change(s,'condition',0);m.change(s,'heart',1);assert.match(check(47,s).plot,/材料未记/)
  m.change(s,'spleen',0);assert.equal(s.job,4);m.change(s,'spleen',1);assert.equal(s.job,2)
  assert.match(check(47,{job:3}).bodyText,/上奉/);assert.match(check(47,{job:3,lung:1}).bodyText,/宗气/)
 })
 
-test('V5.48　与水路同一数据，切问撤去三焦、膀胱，图 51 不映射人体',()=>{
+test('V5.48　与水路同一数据，切问撤去三焦、膀胱，图 332 不映射人体',()=>{
  const m=moduleFor(48),s={...m.initial,tab:1}
  for(let route=0;route<8;route++){
   s.notes=1;m.change(s,'route',route)
@@ -613,9 +623,9 @@ test('V5.48　与水路同一数据，切问撤去三焦、膀胱，图 51 不�
 test('V5.49　取决于胆两路可分别遮挡。干支、三画与六画不是一条证据',()=>{
  const a=check(49,{timing:0})
  assert.match(a.plot,/肝 · 谋虑/);assert.doesNotMatch(a.plot,/子时|甲为|少阳/)
- assert(!a.bids.includes('B86.7'))
+ assert(!a.bids.includes('BR5C4FSA'))
  assert.doesNotMatch(check(49,{office:0}).plot,/肝 · 谋虑/)
- assert.deepEqual(check(49,{office:0,timing:0}).bids,['B82.2'])
+ assert.deepEqual(check(49,{office:0,timing:0}).bids,['BRQ5LWRA'])
  const [stem,hour,gua]=[0,1,2].map(period=>check(49,{tab:1,period}))
  assert.match(stem.plot,/阳木/);assert.doesNotMatch(hour.plot,/阳木/)
  assert.match(hour.plot,/足少阳胆经/);assert.notEqual(hour.plot,stem.plot)
@@ -626,7 +636,7 @@ test('V5.49　取决于胆两路可分别遮挡。干支、三画与六画不是
 test('V5.50　遮下与换卦都不能推出分支，观络病例只对第二路',()=>{
  const start=check(50,{})
  assert.doesNotMatch(start.plot,/aria-pressed="true"|<path/)
- for(const [i,bid] of ['A163.2','A163.6','A164.5','A163.6'].entries()){
+ for(const [i,bid] of ['ARBXEZC9','AR9F5A6W','ARFQL2GX','AR9F5A6W'].entries()){
   const x=check(50,{below:i+1})
   assert.deepEqual(x.bids,[bid])
   assert.equal(x.plot.match(/aria-pressed="true"/g).length,1)
@@ -640,17 +650,17 @@ test('V5.50　遮下与换卦都不能推出分支，观络病例只对第二路
   assert.deepEqual(x.scene,start.scene)
   assert.deepEqual(check(50,{below:4,order,choice}),check(50,{below:4}))
  }
- for(const scope of [0,1,2])assert.deepEqual(check(50,{tab:2,scope}).bids,['A164.9','A165.1'])
+ for(const scope of [0,1,2])assert.deepEqual(check(50,{tab:2,scope}).bids,['ARU29DQ3','ARRNF6NP'])
 })
 
-test('V5.51　收起第267页同时撤下三条补述，原图和肝位不随之变',()=>{
+test('V5.51　收起该处同时撤下三条补述，原图和肝位不随之变',()=>{
  for(let mask=0;mask<8;mask++){
   const x=check(51,{mask}),y=check(51,{mask,passage:1})
   assert.equal(x.plot,y.plot)
-  assert.doesNotMatch(x.bodyText+x.refs,/上归|明火|枢转|B267\./)
-  assert.equal(y.bids.includes('B267.3'),!!(mask&2))
-  assert.equal(y.bids.includes('B267.4'),!!(mask&1))
-  assert.equal(y.bids.includes('B267.5'),(mask&3)===3)
+  assert.doesNotMatch(x.bodyText+x.refs,/上归|明火|枢转|BRFTK7TK|BRDJ3W2F|BRK2AX9V/)
+  assert.equal(y.bids.includes('BRFTK7TK'),!!(mask&2))
+  assert.equal(y.bids.includes('BRDJ3W2F'),!!(mask&1))
+  assert.equal(y.bids.includes('BRK2AX9V'),(mask&3)===3)
  }
  for(let waterPoint=0;waterPoint<14;waterPoint++){
   const t=check(51,{waterPoint}).links[0]
@@ -671,7 +681,7 @@ test('V5.52　六阴经两侧逐位核原段，排行和表里仅两项重合，
    const x=check(52,{at,side}),y=check(52,{at,side,show:1})
    assert.equal(x.title,view(52,{at,side:1-side}).title)
    assert(x.title.startsWith('初二三四五上'[at]+'爻 · '+name))
-   assert(x.bids.includes('A111.'+(9-at)))
+   assert(x.bids.includes(['ART3XGZ4','ARKQMYSM','ARAA4NHL','ARUY6TNM','ARGS6BRP','ARUTMF6H'][at]))
    assert(!x.scene)
    assert.equal(y.scene.mark.side,side)
    assert.deepEqual(y.scene.excerpt,ctx.readings.find(t=>t.id===id).span)
@@ -685,7 +695,7 @@ test('V5.52　六阴经两侧逐位核原段，排行和表里仅两项重合，
  }
  assert.match(view(52,{tab:1,at:5}).plot,/手太阳小肠经/)
  assert.match(view(52,{tab:2,at:5}).plot,/手阳明大肠经/)
- for(const mark of [0,1])assert.match(check(52,{tab:3,mark}).plot,/厥阴为三阴.*厥阴一阴/)
+ for(const mark of [0,1])assert.match(check(52,{tab:3,mark}).plot,/厥阴 · 计三.*厥阴 · 计一/)
 })
 
 test('V5.53　经文才有真实节选索引，四类本象与研究解释都无路线',()=>{
@@ -704,7 +714,7 @@ test('V5.53　经文才有真实节选索引，四类本象与研究解释都无
  }
 })
 
-test('V5.54　图43按二十四节气分序，换刻度不改身体节律，冬末跨年不串周期',()=>{
+test('V5.54　图399按二十四节气分序，换刻度不改身体节律，冬末跨年不串周期',()=>{
  for(let solar=0;solar<24;solar++)for(let cycle=0;cycle<3;cycle++){
   const samples=[0,1,2].map(scale=>check(54,{solar,scale,cycle}))
   assert.equal(new Set(samples.map(v=>v.plot)).size,1)
@@ -724,12 +734,12 @@ test('V5.54　图43按二十四节气分序，换刻度不改身体节律，冬�
  for(let role=0;role<4;role++)check(54,{tab:1,role})
 })
 
-test('V5.55　同季换视野不补温度，撤地域撤引申，图65保留自问',()=>{
+test('V5.55　同季换视野不补温度，撤地域撤引申，图339保留自问',()=>{
  for(let season=0;season<4;season++){
   const one=new Set()
   for(const viewpoint of [0,1,2]){
    const v=check(55,{season,viewpoint,lock:1,region:0}),w=check(55,{season,viewpoint,lock:1,region:1})
-   assert(!v.bids.includes('A314.4')&&w.bids.includes('A314.4'))
+   assert(!v.bids.includes('ARB9NFKL')&&w.bids.includes('ARB9NFKL'))
    assert.doesNotMatch(v.bodyText,/气候类比/)
    assert.match(v.plot,/没有温度记录/)
    one.add(v.plot.match(/<div class="studyPair">.*?<\/b>[^<]+/)[0])
@@ -741,13 +751,14 @@ test('V5.55　同季换视野不补温度，撤地域撤引申，图65保留自�
  for(let mask=0;mask<16;mask++){
   const v=check(55,{tab:3,mask})
   assert.equal(v.title.endsWith('试比同位'),(mask&7)===7)
-  assert(v.bids.includes('A277.6')&&v.plot.includes('保留意见'))
+  assert.equal(v.plot.includes('三项齐备'),(mask&7)===7)
+  assert(v.bids.includes('ARS3EPSA')&&v.plot.includes('保留意见'))
  }
  assert.equal(studyTopic('升降法时').selection.tab,3)
 })
 
 test('V5.56　拿掉当次不吞平素，易感不能倒填事件，病势另据',()=>{
- for(let meaning=0;meaning<5;meaning++)assert(check(56,{meaning}).bids.includes('A186.11'))
+ for(let meaning=0;meaning<5;meaning++)assert(check(56,{meaning}).bids.includes('ARS2R2PT'))
  for(const person of [0,1])for(const story of [0,1])for(const later of [0,1]){
   const v=check(56,{tab:1,person,story,event:0,later,susceptible:1})
   const y=check(56,{tab:1,person,story,event:1,later,susceptible:1})
@@ -768,13 +779,13 @@ test('V5.57　共同结果不独定因缘，撤效应不补实体，水液不生
  for(const clue of [0,1,2,3])for(const reason of [0,1]){
    const v=check(57,{clue,reason})
    assert.equal(v.title.endsWith('可对读'),!!(clue&(1<<reason)))
-   assert.equal(v.bids.includes('B323.3'),!!(clue&2))
+   assert.equal(v.bids.includes('BRT53VTE'),!!(clue&2))
  }
  for(let sense=0;sense<=3;sense++){
   const x=check(57,{tab:1,sense}),y=check(57,{tab:1,sense,effect:1})
   assert.equal(x.plot.includes('目前没有'),!sense)
   assert.equal(y.plot.includes('目前没有'),!sense)
-  assert(!x.bids.includes('B325.3')&&y.bids.includes('B325.3'))
+  assert(!x.bids.includes('BRZ8DPWK')&&y.bids.includes('BRZ8DPWK'))
  }
  for(let teapot=0;teapot<3;teapot++)assert.equal(check(57,{tab:2,comparison:2,teapot}).plot,view(39,{tab:4,waterMode:1,teapot}).plot)
 })
@@ -807,7 +818,7 @@ test('V5.59　换手足不选病机，六类各查一段，撤时序不留跨步
   const x=check(59,{tab:1,termNo}),y=check(59,{tab:1,termNo,show:1})
   assert.match(x.plot,/病机未定/)
   assert.deepEqual(x,view(59,{tab:1,termNo,limb:1}))
-  assert(y.bids.includes('A216.'+[1,3,2,4,5,6][termNo]))
+  assert(y.bids.includes(['AR8L65DX','ARXA2YFV','ARUTHS5T','ARQ3ZJL6','AR7AACXU','ARW2L9D6'][termNo]))
   assert.doesNotMatch(y.bodyText,/汤|方剂|法治|丸/)
   const patch={termNo,show:1}
   moduleFor(59).change(patch,'termNo',(termNo+1)%6)
@@ -817,7 +828,7 @@ test('V5.59　换手足不选病机，六类各查一段，撤时序不留跨步
    const dest=goDeeper(36,slot.links[0].selection).find(t=>t.version===59)
    assert.deepEqual(dest.selection,{termNo,limb})
   }
-  assert.equal(view(59,{tab:3,termNo}).bids.includes('A140.7'),!termNo)
+  assert.equal(view(59,{tab:3,termNo}).bids.includes('ARFPF2HH'),!termNo)
  }
  for(let frame=0;frame<3;frame++)for(let readingMode=0;readingMode<3;readingMode++){
   const x=check(59,{tab:2,frame,readingMode})
@@ -863,8 +874,9 @@ test('V5.61　同味换依据，25 个引文格与常配、脏中功能和图位
    const x=check(61,{taste,tab:1,sub})
    assert.equal(x.title,t+' · '+phases[taste]+'中之'+phases[sub]+' · '+name)
    assert.equal(x.quiz[2],sub)
-   assert(x.bids.includes('A402.3'))
+   assert(x.bids.includes('ARWLCM3Q'))
    assert.equal(x.caption.includes('校读'),['大黄','黄芩'].includes(name))
+   assert.doesNotMatch(x.caption,/原页|识别稿/)
   }
  }
  for(const kind of [0,1])check(61,{tab:2,kind})
@@ -872,10 +884,12 @@ test('V5.61　同味换依据，25 个引文格与常配、脏中功能和图位
  assert.deepEqual(prior,prior.map((_,i)=>view(41,{chartNo:~~(i/5),organ:i%5}).title))
 })
 
-test('V5.62　图 81、六爻和名称分别留空，图 82 不增正文的质',()=>{
+test('V5.62　图 356、六爻和名称分别留空，图 412 不增正文的质',()=>{
  for(const [plant,names] of [{2:'苏梗',3:'苏梗',4:'苏叶',6:'苏子'},{3:'桂枝',7:'肉桂'}].entries()){
   for(let part=0;part<10;part++){
    const x=check(62,{plant,part}),name=names[part]
+   assert.match(x.plot,/五阶段.*六爻/)
+   assert.match(x.plot,/生.*芽.*长.*干、枝、叶.*化.*花.*收.*子.*藏.*根/)
    assert(x.title.endsWith(' · '+(name||'未列')))
    assert.equal(x.links.some(t=>t.version===41),!!name&&!plant)
    if(!name)assert.doesNotMatch(x.plot,/苏梗|苏叶|苏子|桂枝|肉桂/)
@@ -884,11 +898,12 @@ test('V5.62　图 81、六爻和名称分别留空，图 82 不增正文的质',
  }
  for(let aspect=0;aspect<4;aspect++){
   const x=check(62,{tab:1,aspect})
+  assert.match(x.plot,/按属性读/)
   assert.equal(x.plot.includes('图心未列'),aspect===3)
  }
  for(const exception of [0,1])for(const detail of [0,1]){
   const x=check(62,{tab:2,exception,detail})
-  assert.equal(x.bids.includes('B357.2'),!!detail)
+  assert.equal(x.bids.includes('BRURCMGP'),!!detail)
  }
 })
 
@@ -902,7 +917,7 @@ test('V5.63　原文次序与三问可换序，地候、加工和配伍不改同
    for(const dimension of [0,1,2])for(const expand of [0,1]){
      const x=check(63,{...s,tab:2,dimension,expand})
      assert.equal(v.plot.split('</svg>')[0],x.plot.split('</svg>')[0])
-     assert.equal(x.bids.includes(['B373.6','B375.2','B375.6'][dimension]),!!expand)
+     assert.equal(x.bids.includes(['BRS7WQ5E','BRPF3PBC','BRJQY88M'][dimension]),!!expand)
    }
  }
  for(const season of [0,1,2,3]){
@@ -928,7 +943,7 @@ test('V5.64　换轴保留鱼眼、撤销解释，组成图与重述分层',()=>
  }
  for(const part of [0,1,2]){
   const only=check(64,{tab:1,part})
-  assert.deepEqual(only.bids,['B228.6'])
+  assert.deepEqual(only.bids,['BRNTWF6J'])
   assert.equal(only.links[0].selection.part,part)
   for(const passage of [1,2])assert.equal(check(64,{tab:1,part,passage}).plot.split('</svg>')[0],only.plot.split('</svg>')[0])
   check(64,{tab:2,retold:part})
@@ -936,14 +951,17 @@ test('V5.64　换轴保留鱼眼、撤销解释，组成图与重述分层',()=>
  }
 })
 
-test('V5.65　四位与九层可逆查，三页八种组合逐层核段，第二册同号另题',()=>{
- const required=['A139.4','A139.5','A139.6 A140.1','A140.2','A140.3','A140.4','A140.5','A140.5','A140.7 A141.1']
+test('V5.65　四位与九层可逆查，三组八种组合逐层核段，第二册同号另题',()=>{
+ const required=['ARMEWCFY','ARKRE98H','ARF6QEFL AR95KTHK','AR8BTHSJ','ARHZRSJZ','ARMM8VVL','ARAEYLRQ','ARAEYLRQ','ARFPF2HH AR96VMDJ']
  const m=moduleFor(65),state={...m.initial}
  for(let mask=0;mask<8;mask++)for(const [layer,ids] of required.entries()){
-   const current=ids.split(' ').filter(b=>mask&(1<<['A139','A140','A141'].indexOf(b.split('.')[0])))
+   const current=ids.split(' ').filter(b=>mask&(1<<{'ARFPF2HH': 1,'ARMEWCFY': 0,'ARKRE98H': 0,'ARF6QEFL': 0,'AR95KTHK': 1,'AR8BTHSJ': 1,'ARHZRSJZ': 1,'ARMM8VVL': 1,'ARAEYLRQ': 1,'AR96VMDJ': 2,'ARRZ26DD': 0}[b]))
    const v=check(65,{mask,layer})
-   assert.deepEqual(v.bids,['A139.2',...current])
+   assert.deepEqual(v.bids,['ARRZ26DD',...current])
    assert.equal(v.plot.includes('据正文'),current.join(' ')===ids)
+   assert.equal(v.plot.includes('<path'),current.join(' ')===ids)
+   assert.match(v.plot,/另读 · 不计作药味/)
+   assert.equal((v.plot.match(/data-study="point"/g)||[]).length,7)
    if(mask===5)assert.equal(v.quiz[2],[2,2,1,0,0,0,0,0,1][layer])
  }
  m.change(state,'point',2,ctx)
@@ -959,7 +977,7 @@ test('V5.65　四位与九层可逆查，三页八种组合逐层核段，第二
    const v=check(65,{tab:1,volume:1,part})
    assert.equal((v.plot.match(/data-study="part"/g)||[]).length,4)
    assert(!v.plot.includes('data-study="layer"'))
-   assert(v.bids.every(k=>k.startsWith('B310.')))
+   assert(v.bids.every(k=>['BRQFTSD2','BRH5TRGY','BRQA96L4','BR5LUBVT','BRHZ7X4Z','BRTTK6W4','BRSENARZ'].includes(k)))
    assert.match(view(25,v.links[0].selection).title,/水液/)
    const from=goDeeper(42,{tab:1,fragment:8,part,wordsOn:1}).find(t=>t.version===65)
    assert.equal(from.selection.part,part)
@@ -989,7 +1007,7 @@ test('V5.66　三图十位经旧课、轴轮与并读可往返，换方重选，
    const hidden=7^(1<<(chart-5)),base={chart,spot,source:1}
    const x=check(66,{...base,mask:hidden})
    assert.equal(x.bodyText,view(66,base).bodyText)
-   assert(!x.bids.includes(['B405.7','B406.6','B407.7'][chart-5]))
+   assert(!x.bids.includes(['BRG4DN2G','BRRDJHQE','BRS8SU92'][chart-5]))
    assert(!x.plot.includes('data-study="spot"'))
    assert.equal(x.links[0].selection.spot,spot)
  }

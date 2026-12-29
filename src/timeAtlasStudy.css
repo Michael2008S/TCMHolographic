@@ -101,3 +101,20 @@
 @keyframes atlasReadAcross{to{transform:translateX(163px)}}
 .studyScan{animation:atlasReadAcross 4s linear infinite alternate paused}
 [data-study-active][data-reading-play] .studyScan{animation-play-state:running}
+
+/* 两册辨据。正文和按钮保留自然换行，短标签留在图上。 */
+.studySources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:6px}
+#studyPlot .studySources button[aria-pressed=false]{border-style:dashed}
+.studySources button span{display:block;font-size:12px;line-height:1.65}
+.studyLedger{display:grid;gap:5px;margin:10px 0;text-align:left;font-size:14px}
+.studyLedger>div{display:grid;grid-template-columns:minmax(4.6em,.8fr) minmax(0,1.6fr);gap:10px;padding:8px 10px;border-radius:8px;background:#061d20;overflow-wrap:anywhere;line-height:1.52}
+.studyLedger .waiting{border-inline-start:2px dashed #93bcd2;color:#bed8e7}
+.studyLedger small{display:block;font-size:12px;color:#9bd7c6}
+#studyPlot .studyLedger b{align-self:center}
+#studyPlot .studyLedger .waiting b{color:#c5d7df}
+#studyPlot .studyRestore{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#studyPlot .studyRestore button{padding:5px 10px;color:var(--sea);background:transparent}
+@media(min-width:1001px){
+ #studyShelves{max-width:1250px;column-gap:4px}
+ #studyShelves button{font-size:13px;padding:6px 10px}
+}

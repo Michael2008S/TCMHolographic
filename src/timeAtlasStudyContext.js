@@ -1,8 +1,9 @@
 import {motionRefs} from './timeAtlasMotion.js'
-import {officers} from './timeAtlasStudyFu.js'
+import {officers,special} from './timeAtlasStudyFu.js'
+import {vesselScene} from './timeAtlasStudyNetwork.js'
 import {flow,blood} from './timeAtlasStudyMaterial.js'
 import {herbs,herbSources} from './herbs.js'
-import {layouts,facets,sweet} from './timeAtlasStudyMateriaMedica.js'
+import {layouts,facets,sweet,pairTerms} from './timeAtlasStudyMateriaMedica.js'
 import {lessons as cases} from './cases.js'
 import {formulas,pathways} from './study.js'
 import {stories,evils,traces} from './timeAtlasStudyConstitution.js'
@@ -27,11 +28,11 @@ import {roleFor} from './timeAtlasStudyRelations.js'
 
 const {short,markedPoint,vessels}=network
 
-// Only vetted, bundled records enter lesson templates. Optional PDFs and
+// Only vetted, bundled records enter lesson templates. Optional
 // personal packets are opened in the isolated teacher reader, never here.
 // Follow the current Lichun-to-Dahan cycle without changing the shared clock.
 const calendar={terms,qBase,boundary(t,i){
  const ms=termStart(t.y-Number(t.i===23),i)
  return dateOf(ms)+' '+clock(ms)
 }}
-export const materialIndex={motionRefs,calendar,officers,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}
+export const materialIndex={motionRefs,calendar,officers,special,vesselScene,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,pairTerms,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}

@@ -14,8 +14,11 @@ export async function webPaths(){
  const bytes=gzipAsset(JSON.stringify(paths))
  const lite={...paths,routes:paths.routes.map(route=>!route.sides?route:{...route,
    sides:route.sides.map(side=>({line:[],marks:side.marks.map(({id,name})=>({id,name}))}))})}
+ // Keep the text index independent of the geometry payload. Reuse the
+ // decoder already bundled for lessons and only inflate this on fallback.
+ const fallback=gzipAsset(JSON.stringify(lite)).toString('base64')
  const plugin={name:'inline-web-paths',setup(build){
-   build.onLoad({filter:/[\\/](data[\\/](teacher-readings|za-field-names|atlas|anatomy|lung-knowledge|course)\.json|src[\\/](\w+\.css|timeAtlas\w*\.html|timeAtlasLibraryData\.json))$/},async({path})=>{
+   build.onLoad({filter:/[\\/](data[\\/](teacher-readings|za-field-names|atlas|anatomy|lung-knowledge|course|za-wrist|pulmonary|hand-muscles|addon-samples)\.json|src[\\/](\w+\.css|timeAtlas\w*\.html|(timeAtlasLibraryData|staticAudioManifest)\.json))$/},async({path})=>{
      const json=path.endsWith('.json')
      const source=await readFile(path,'utf8')
      if(source.includes('@@'))throw Error('不能压缩含构建占位符的资料 '+path)
@@ -25,7 +28,15 @@ export async function webPaths(){
        export default ${json?'JSON.parse(text)':'text'}`
      return {contents,loader:'js',resolveDir:process.cwd()}
    })
-   build.onLoad({filter:/[\\/]data[\\/]paths\.json$/},()=>({contents:'export default __ATLAS_WEB_PATHS__',loader:'js'}))
+   build.onLoad({filter:/[\\/]data[\\/]paths\.json$/},()=>({
+     contents:`import decoder from 'pako/lib/inflate.js'
+       function textIndex(){
+         const bytes=Uint8Array.from(atob('${fallback}'),c=>c.charCodeAt(0))
+         return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decoder.ungzip(bytes)))
+       }
+       export default __ATLAS_WEB_PATHS__ ?? textIndex()`,
+     loader:'js',resolveDir:process.cwd()
+   }))
  }}
  const wrap=script=>`(async function(){
  /* pako 2.1.0 (inflate, bundled and minified) https://github.com/nodeca/pako
@@ -37,7 +48,7 @@ export async function webPaths(){
    const raw=Uint8Array.from(atob('${bytes.toString('base64')}'),c=>c.charCodeAt(0))
    const data=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
    paths=await new Response(data).json()
- }catch{paths=${JSON.stringify(lite)}}
+ }catch{paths=null}
  const __ATLAS_WEB_PATHS__=paths;
  ${script}
  })()`

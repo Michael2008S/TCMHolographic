@@ -66,7 +66,7 @@ function positions(s,c,controls){
    '按本书用语，相邻同类称无比，异性则得比。阴在下承阳，阴在上乘阳。读一爻有时要看上下两邻。',
    '上下卦的同位爻隔三位。'+name+'与'+yao(seq,peer)+(far==='相应'?'异性相应。':'同性无应。')+'当位要另算。'][j],
   contrast:home?'既济与未济均有三组相应。换看当位，两者分别为六画和零画。':'本图只按位计算。一般卦没有自动生成的医学指涉，换到其他例子时另查题境。',
-  refs:['Ⅰ 109–114 · 三才','Ⅰ 114–116、124–126 · 中正','Ⅰ 128–132 · 承乘与比','Ⅰ 132–134、159–162 · 应'][j],teachers,
+  refs:['AKYUWQYY、AKTZJQAP、AKX2CB2E、AKC2A334、AK2J84PA、AKTF6DQ3 · 三才','AKTF6DQ3、AKX2F9L7、AKWPHTSS、AK6854PZ、AKE5PEU3、AKYD6LFB · 中正','AKYEVPQY、AKR4AYY9、AKQUQBZN、AKVM2QUW、AKX82XSQ · 承乘与比','AKX82XSQ、AK9HV6HC、AK9FZ8PX、AKQ45GMG、AKTYAHND、AK2DU5DG、AKAXZFVK · 应'][j],teachers,
   ...across([home&&reading('换到书中水火比喻',31,{tab:2,example:1},'由卦画转入作者举例'),
     cluster&&reading('查萃卦邻爻',31,{tab:1,lessonCase:0,detail:i===5?2:i===3?1:0}),
     reading('换例 · 同位不同题境',31,{tab:1,lessonCase:1}),reading('选读三种解法',31,{tab:3})]),
@@ -122,16 +122,16 @@ export function analogy({example:i,choice:k},c,controls){
   caption:'类比从这里开始。先问在讲归属、配合，还是方向的条件。',
   bodyText:water?'书中先说明水火依本性各趋一方的难题，再以离、坎中的异性一画和同气相求分别解释。':'说脾属湿土是归类，另说喜燥是互补。过燥的反例给“喜”加上条件。',
   contrast:'这里只读两个指定例子。既济、未济的图式能提供比较角度，不能替代形体或临床观察。',
-  refs:cite(item.rows[k].bids)+(water?'　Ⅰ 159–162　Ⅱ 48–49':'　Ⅰ 143　Ⅱ 137–138、141'),teachers:[original(item.id,k)],
+  refs:cite(item.rows[k].bids)+(water?'　AKQ45GMG、AKTYAHND、AK2DU5DG、AKAXZFVK　BKTXHWJZ、BKL8WCJR':'　AKR5N35V　BKGYUUYW、BKHJQ2LH、BK9GMNT6'),teachers:[original(item.id,k)],
   ...across(water?[reading('回到既济的应',31,{pattern:42,rule:3}),reading('对照未济',31,{pattern:21,rule:3})]:
     [reading('看脾胃分工',29,{tab:3,pair:2}),reading('核对条件',26,{tab:3,limit:1})]),
   quiz:['能把这两个比喻自动套到任意卦象吗？',['能','不能'],1,'所据材料与提问条件需要同时成立。']}
 }
 const essays=[
- ['医易源流','学科交流','同源主张','本书读法','先读医学与易学材料的往来。再辨明清以来医易论述中的同源主张，以及作者为何取象数来组织医学解释。','Ⅰ 28–39、78–82'],
- ['爻位分析法','一爻','邻与应','整卦','依爻位、上下和远应理解萃的九五，再把局部放回整卦。','Ⅰ 153–157'],
- ['取象会意法','符号','物象','会意','先认卦象所取的事物或现象，再说明从中提取哪一点。','Ⅰ 157–164'],
- ['德行义理法','性能','意义','取义','偏重性能和义理的讨论。换到这层，提问的对象已经改变。','Ⅰ 177–181']
+ ['医易源流','学科交流','同源主张','本书读法','先读医学与易学材料的往来。再辨明清以来医易论述中的同源主张，以及作者为何取象数来组织医学解释。','AK5RFDQM、AKG4JWRR、AKTHKAHD、AKS5SX7S、AKVELPQC、AK57KJKH、AKYMQXGE、AKXB7C6C、AKPTJQ3N、AKU9WRXU、AKLZM9T6、AKWP3APQ、AKQV9N28、AKVCDPL8、AK42KUU9、AKNQ2TMH、AK9QAJAU'],
+ ['爻位分析法','一爻','邻与应','整卦','依爻位、上下和远应理解萃的九五，再把局部放回整卦。','AK7PBXL3、AKGFQA55、AKX7Q6GT、AK7GEFHQ、AKRBCTLH'],
+ ['取象会意法','符号','物象','会意','先认卦象所取的事物或现象，再说明从中提取哪一点。','AKRBCTLH、AKMY8H96、AKQ45GMG、AKTYAHND、AK2DU5DG、AKAXZFVK、AK2K7ESC、AK4LDC6F'],
+ ['德行义理法','性能','意义','取义','偏重性能和义理的讨论。换到这层，提问的对象已经改变。','AKDXMMNK、AK8THV7N、AKQCGCJK、AKDPAMFZ、AKRK6DDW']
 ]
 function notes({essay:i},c,controls){
  const [title,a,b,d,n,refs]=essays[i]

@@ -10,7 +10,7 @@ import {mind} from './timeAtlasStudyMind.js'
 import {water} from './timeAtlasStudyWater.js'
 import {material} from './timeAtlasStudyMaterial.js'
 import {zang} from './timeAtlasStudyZang.js'
-import {shelves,shelfNames,goDeeper,topicBook} from './timeAtlasLibrary.js'
+import {shelves,shelfNames,topicBook} from './timeAtlasLibrary.js'
 import {materialIndex} from './timeAtlasStudyContext.js'
 import {pick,row,group} from './timeAtlasStudyKit.js'
 
@@ -40,7 +40,8 @@ export function setupStudy($,render,studySource){
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
  // SVG serialization changes empty tags. Compare the supplied plot instead,
  // so pausing an opt-in animation keeps the actual frame and keyboard focus.
- let currentPlot,tabAnswers={}
+ let currentPlot,tabAnswers={},paths
+ const goDeeper=(version,s)=>paths?.(shelves,version,s)||[]
  function fill(id,markup){
    if(id==='studyGraphic'){
      if(currentPlot===markup)return
@@ -52,13 +53,15 @@ export function setupStudy($,render,studySource){
  function load(){
    if(loading)return
    failed=false
-   loading=import('./timeAtlasSeminars.js').then(({seminars})=>{
-     expanded=new Map(seminars.map(l=>[l.version,l]))
-     if(shelves.some(s=>!expanded.has(s.version)))throw Error('课件版本不一致')
+   loading=import('./timeAtlasSeminars.js').then(({seminars,seminarLinks})=>{
+     const lessonsById=new Map(seminars.map(l=>[l.version,l]))
+     if(!seminarLinks||shelves.some(s=>!lessonsById.has(s.version)))throw Error('课件版本不一致')
+     expanded=lessonsById
+     paths=seminarLinks
      if(lesson.version>24){lesson=resolve(lesson.version);state={...lesson.initial,...state}}
    }).catch(()=>{expanded=undefined;failed=true}).finally(()=>{
      loading=null
-     if(active&&lesson.version>24&&screen.open)render()
+     if(active&&screen.open)render()
    })
  }
  function resolve(v){
@@ -98,6 +101,8 @@ export function setupStudy($,render,studySource){
   screen.toggleAttribute('data-study-active',active)
   for(const id of sections)$(id).hidden=!active
   if(!active){screen.removeAttribute('data-study-board');return}
+  // 基础图先画。跨课关系随课件加载，只给当前课补入口，保留作答和焦点。
+  if(!expanded&&!failed)load()
   menu()
   const view=lesson.render?.(state,kit)
   screen.toggleAttribute('data-reading-play',!!view?.play)
@@ -129,12 +134,12 @@ export function setupStudy($,render,studySource){
   fill('studyText',`<p>${bodyText}</p><p class="studyThink">${contrast}</p>`)
   $('studyRefs').textContent=refs
   const links=goDeeper(lesson.version,state)
-  const next=links.length?group('两册联读',links.map((o,i)=>pick('deeper',i,o.label+' ↗')).join('')):''
+  const next=links.length?group('两册联读',links.map((o,i)=>pick('deeper',i,o.label+' ↗')).join('')):failed?pick('retry',0,'重新加载两册联读'):''
   const extra=studySource&&view.teachers?.length?group('教师研读 · 看依据',view.teachers.map(({id,label},n)=>pick('teacher',n,label||kit.bookLessons.get(id).title)).join('')):''
   fill('studyRelated',(view.related||'')+next+extra)
   const [question,choices,correct,detail]=quiz
   fill('studyQuiz',`<h3>${question}</h3>`+row('试着判断','answer',choices,answer,choices.length>3?2:choices.length))
-  $('studyFeedback').textContent=answer==null?'':(answer===correct?'答对了。':'再想一步。')+detail
+  $('studyFeedback').textContent=answer==null?'':answer===correct?'答对了。'+detail:'再想一步。'+(view.wrong?.[answer]||detail)
   return {lights:[],routes:[],...scene}
  }
  function act(b){
@@ -159,21 +164,31 @@ export function setupStudy($,render,studySource){
      ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
      return
    }
-   if(target)select(target)
-   else if(key==='retry')load()
-   else if(!lesson.render)return
-   else if(key==='teacher'){
-     const record=lesson.render(state,kit).teachers?.[n]
-     if(record)studySource(null,null,record)
-     return
-   }else if(key==='related'||key==='deeper'){
-     const view=lesson.render(state,kit)
-     const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
-     if(!item||!resolve(item.version))return
+   const follow=(view,item)=>{
+     if(!item||!resolve(item.version))return false
      if(trail.length>=24)trail.shift()
      trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,
        why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
      select(item.version,item.selection,true)
+     return true
+   }
+   if(target)select(target)
+   else if(key==='retry')load()
+   else if(!lesson.render)return
+   else if(key==='teacher'){
+     const view=lesson.render(state,kit),record=view.teachers?.[n]
+     // A reading desk can open over an existing classroom, even over
+     // another example of the same lesson. Keep its answer on the trail.
+     if(record)studySource(null,null,{...record,follow:item=>{
+       if(!follow(view,{...item,label:'从教师行 · '+item.name}))return
+       render()
+       $('studyHeading').focus({preventScroll:true})
+     }})
+     return
+   }else if(key==='related'||key==='deeper'){
+     const view=lesson.render(state,kit)
+     const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
+     if(!follow(view,item))return
    }else if(key==='answer')answer=n
    else{
      const restoreTab=key==='tab'&&lesson.independentTabs
@@ -190,7 +205,7 @@ export function setupStudy($,render,studySource){
  }
  function openSource(){
    const v=lesson.render?.(state,kit)
-   if(v)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards}:undefined)
+   if(v)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids}:undefined)
  }
  return {act,select,update,openSource}
 }

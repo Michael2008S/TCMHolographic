@@ -1,3 +1,4 @@
+import {promptWording,studyWording} from './teacherWording.js'
 import {createReadingDesk} from './teacherReading.js'
 import {reviewPanel} from './pathReview.js'
 import {greeting,guard,notices,welcome,views} from './chatKnowledge.js'
@@ -67,7 +68,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
  $('livePanel').hidden=!liveAvailable
  function liveStatus(text){
    const label=$('liveStatus')
-   label.textContent=text
+   label.textContent=studyWording(text)
    label.scrollTop=label.scrollHeight
  }
  function disarm(){
@@ -199,6 +200,16 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
  window.addEventListener('pagehide',leave)
+ // Apply the same policy before either search field builds suggestions.
+ // A composed character is complete only after the IME finishes.
+ function reviewQuery(event){
+   const input=event.target
+   if(event.isComposing||!['query','pocketQuery','gQuery'].includes(input.id))return
+   const safe=promptWording(input.value)
+   if(input.value!==safe)input.value=safe
+ }
+ document.addEventListener('compositionend',reviewQuery,true)
+ document.addEventListener('input',reviewQuery,true)
  $('query').addEventListener('input',()=>{
    voice.stopMic()
    if(active){
@@ -213,12 +224,12 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    else if(!context.length&&study.recent())choices.splice(0,1,'我的学习进度')
    const books=button('两册研读',()=>ask('两册研读'))
    books.id='openReadingDesk'
-   if(desk.last&&!quiz.suspended)choices.splice(0,3,'看图解','回查原书',...((desk.last.id!=='jiao'&&desk.last.organs.length)||desk.last.target?['看三维']:[]))
+   if(desk.last&&!quiz.suspended)choices.splice(0,3,'看图解','回查材料',...((desk.last.id!=='jiao'&&desk.last.organs.length)||desk.last.target?['看三维']:[]))
    $('suggestions').replaceChildren(books,...choices.map(q=>button(q,()=>ask(q))))
  }
  function message(text,kind){
    const item=document.createElement('article')
-   item.className=kind;item.textContent=text;log.append(item)
+   item.className=kind;item.textContent=studyWording(text);log.append(item)
    log.scrollTop=log.scrollHeight
    return item
  }
@@ -273,9 +284,10 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    try{onView(id,slide,side)}finally{following=false}
  }
  function render(reply,fromVoice){
+   reply={...reply,text:studyWording(reply.text),source:studyWording(reply.source),prompts:reply.prompts?.map(studyWording)}
    const box=message('','reply')
    const label=document.createElement('small')
-   label.textContent=reply.book?(reply.mode==='generated'?'本机 Qwen3 · 原书研读 · 待复核':'原书研读 · 本机检索 · 待复核'):reply.flash?.atlas?'图谱查表 · 未调用云端':reply.flash?'DeepSeek Flash · 待复核':reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
+   label.textContent=reply.book?(reply.mode==='generated'?'本机 Qwen3 · 两册研读 · 待复核':'两册研读 · 本机检索 · 待复核'):reply.flash?.atlas?'图谱查表 · 未调用云端':reply.flash?'DeepSeek Flash · 待复核':reply.mode==='scene'?'当前画面 · 本机解读':reply.mode==='generated'?'Qwen3 · 图谱约束生成':reply.mode==='notice'?'课程提示':enabled?'图谱导读 · 生成回退':'图谱导读'
    const body=document.createElement('p');body.textContent=reply.text
    if(reply.comparison)body.className='motionCompare'
    box.append(label,body)
@@ -425,6 +437,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
      render({mode:'notice',ids:[],text:greeting(q)?welcome:notices[guard(q)]},fromVoice)
      return
    }
+   q=studyWording(q)
    if(selected)return bookAnswer(q,{item:selected},fromVoice)
    const explanation=quiz.explain(q)
    if(quiz.handle(q)||planCommand(q,fromVoice))return

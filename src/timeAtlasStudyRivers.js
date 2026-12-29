@@ -3,7 +3,7 @@ import {edges} from './graphData.js'
 import {row,pick,group,linked,figure,text,line,circle,path,compare} from './timeAtlasStudyKit.js'
 import {markedPoint,main,short,sideLabels} from './timeAtlasStudyChannels.js'
 
-// Ⅰ 405 表 12、13 与 Ⅱ 295–296 表 6、7 同表两读。水名据 Ⅱ 293–294。
+// AKADT2EC 表 395、411 与 BK2RSGVM、BKZ9FZAV 表 406、347 同表两读。水名据 BKB4HWEB、BKRWRE87。
 // Never infer the five points by walking a sequential numeric ID range.
 const spec=[
  ['LU','河水','金',11,10,9,8,5],['LI','江水','金',1,2,3,5,11],
@@ -71,14 +71,14 @@ function render({tab,channel:i,shu:n,side,sample}){
    caption:'内属与外合共用经名，两边分别说明。',scene:{lights:[],routes:[i],legend:'金线只标正经，不给河流定位'},
    bodyText:'《灵枢·经水》以江河水系来对读十二经。此处保留书中“'+river+'”的写法。作者引张景岳从水象谈气血的类比，不在此推定现代河道。',
    contrast:'水名归于经。不能据此给单穴配河，也不能从两条河的名字推得脏腑表里。',
-   refs:'Ⅱ 293–294 · 引《灵枢·经水》、张景岳《类经》'}
+   refs:'BKB4HWEB、BKRWRE87 · 引《灵枢·经水》、张景岳《类经》'}
  if(tab===3){
    const [code,kind,desc]=examples[sample],scene=markedPoint(code,side,'穴名示例'),name=scene.mark.name
    const pins=examples.map(([key],j)=>[82+156*(j%2),54+100*Math.floor(j/2),'sample',j,markedPoint(key).mark.name+'<strong>'+key+'</strong>',sample===j,124])
    return {...base,title:name+' · '+kind,subject:name,scene,bodyText:desc,
     plot:figure('依命名角度比较四个例子',210,line(82,54,238,154)+line(82,154,238,54),pins),
     caption:'选穴名换例。四项分属三种读法。',contrast:'名称可说明古人怎样取象。实际位置、编号与命名依据需分别核对。',
-    refs:'Ⅱ 290–291 · 鱼际的形名参读上海中医药大学所刊《智利父子“闯”中医》'}
+    refs:'BKHNNXF3、BKKRPR26 · 鱼际的形名参读上海中医药大学所刊《智利父子“闯”中医》'}
  }
  const scene=markedPoint(q.code,side,tab===1?q.role+'穴 · '+q.phase:'经穴编号')
  const edge=edges.find(e=>e.from===q.code&&e.relation==='归属'&&e.to===id)
@@ -89,7 +89,7 @@ function render({tab,channel:i,shu:n,side,sample}){
   caption:tab===1?'水象从出到入，线宽只作比喻。':'同五穴按编号升序，跳号处还有其他经穴。',
   bodyText:reason,contrast:q.alias||'切到另一种读法，青色选点和人体侧别保持不动。换经可以比较同一角色的配属。',
   related:group('同一角色对读',pick('counter',i^1,'换到'+short[i^1]+'的'+q.role+'穴')+linked(0,'固定例 · 肺金中之水')),links:[{version:20,selection:{},why:'固定示例 · 不沿用原穴的配行'}],
-  refs:'Ⅰ 405 · 表 12、13　Ⅱ 295–296 · 表 6、7。'+(edge?edge.id+' 只证经穴归属。':'本地图谱归属待查。')}
+  refs:'AKADT2EC · 表 395、411　BK2RSGVM、BKZ9FZAV · 表 406、347。'+(edge?edge.id+' 只证经穴归属。':'本地图谱归属待查。')}
 }
 function change(s,k,n){
  if(k==='counter')s.channel=n

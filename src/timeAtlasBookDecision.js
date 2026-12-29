@@ -6,17 +6,17 @@ const roles=[2,3,0]
 function seasonal(i,c){
  const hour=c.hours.find(x=>x.id==='GB'),index=c.yi.indexAt({hour})
  return [
-  ['甲为阳木','配胆','干的归类','甲配胆，乙配肝。这一项说天干与木的阴阳。','B85.3 B85.6'],
-  [hour.label,hour.name,'时辰配经','子是地支序列的起点。查到的是经名与时段，不能用子代甲论阳木。','B85.4 B85.6 B297.3'],
-  ['震 · 三画',c.yi.cycle[index]+' · 六画','下方一阳','作者把震与复并看，只取一阳在下、诸阴在上的相似处。','B86.3 A96.4'],
-  ['少阳','春生','由始论生','书中转引李东垣等人的说法，以春为生机发端，从开端与升发来读胆。','B84.5 B86.7']
+  ['甲为阳木','配胆','干的归类','甲配胆，乙配肝。这一项说天干与木的阴阳。','BRF4CNCE BR2SVBU5'],
+  [hour.label,hour.name,'时辰配经','子是地支序列的起点。查到的是经名与时段，不能用子代甲论阳木。','BRFAYSKE BR2SVBU5 BR3TD6WA'],
+  ['震 · 三画',c.yi.cycle[index]+' · 六画','下方一阳','作者把震与复并看，只取一阳在下、诸阴在上的相似处。','BRQ7Z5GE AR2CU8FC'],
+  ['少阳','春生','由始论生','书中转引李东垣等人的说法，以春为生机发端，从开端与升发来读胆。','BRQR2S2V BR5C4FSA']
  ][i]
 }
 function two({person:j,office:u,timing:v,period:i},c){
  const rows=roles.map(n=>c.officers[n]),[left,right,verb,detail,bids]=seasonal(i,c)
  const [organ,officer,task]=rows[j],t=c.bookLessons.get('R22')
  const focus=u&&v?2:u?0:1
- const fixed=text(160,19,'凡十一藏，取决于胆也',gold,17)+line(160,52,160,214,ink)+
+ const fixed=text(160,19,'众脏为何问胆的决断',gold,17)+line(160,52,160,214,ink)+
    text(78,57,'职官 · 神',mint)+text(242,57,'时序 · 气',blue)
  const a=u?rows.map(([name,,job],k)=>text(78,97+48*k,name+' · '+job,k===j?gold:mint,15)).join(''):text(78,138,'已遮',ink)
  const b=v?text(242,94,left,blue,15)+text(242,143,verb,gold,13)+text(242,192,right,blue,15)+
@@ -26,13 +26,13 @@ function two({person:j,office:u,timing:v,period:i},c){
    (u?row('左列 · 十二官','person',rows.map(t=>t[0]+'之'+t[2]),j):'')+
    (v?row('右列 · 换证据','period',heads,i,2):''),
   plot:figure('同一句转引分别据职官和时序解释，可独立遮住',227,fixed+a+b)+
-    compare('职官',u?organ+'为'+officer+'之官，主'+task+'。':'材料已隐。','时序',v?detail:'材料已隐。')+
+    compare('职官',u?'以'+officer+'比'+organ+'，这里讨论的是'+task+'。':'材料已隐。','时序',v?detail:'材料已隐。')+
     (u&&(!v||i===3)?evidence(t,focus):''),
   caption:'《素问·六节藏象论》句据第二册转引。左列是角色关系，右列是时序取象。',
   bodyText:(u?'肝谋与胆断相成，心仍居君主之位。作者不把“取决”放大成胆决定一切。':'')+
-    (v?detail:'')+(u&&v?'作者另由“和”字并取神与气两面，但须给春生一说另查原段。':'')+(!u&&!v?'此时只能确认引句。要论证读法，先补一栏。':''),
+    (v?detail:'')+(u&&v?'作者另由“和”字并取神与气两面，春生一说还需另查材料。':'')+(!u&&!v?'此时只能确认引句。要论证读法，先补一栏。':''),
   contrast:'职官是比喻。时辰与经名相配，不能推测个人在某个时刻的脏腑强弱。',
-  bids:'B82.2 '+(u?'B81.3 B82.6 B84.4 ':'')+(v?'B84.5 '+bids:'')+(u&&v?' B88.4 B88.5':''),
+  bids:'BRQ5LWRA '+(u?'BRCC55FU BRKKT37W BRCBV4LY ':'')+(v?'BRQR2S2V '+bids:'')+(u&&v?' BRN5UTP4 BR595P5Q':''),
   teachers:[...(u||v?[original('R22',focus)]:[]),...(u?[original('pair',0)]:[]),...(v?[i===3?original('D8',0):original('R31',i)]:[])],
   links:[u&&reading('回查十二官 · '+organ,17,{tab:2,officer:roles[j]}),v&&reading('胆经与子时',37,{tab:1,channel:10,readRing:2}),reading('另问胆的两种分类',17,{tab:1,item:4})],
   quiz:!u&&!v?['只有引句，够确认具体解释吗？',['够','不够'],1,'需要职官或时序材料。']:
@@ -55,7 +55,7 @@ function pairing({period:i},c){
     (i===0?line(111,92,182,92,mint):i===1?path('M106 92 H141 V77 H183',blue):path('M105 101 Q159 44 198 96',gold)))
  return {title:'时序一栏 · '+heads[i],controls:row('选用的尺度','period',heads,i,2),
   plot:chart+evidence(t,j),
-  caption:i===2?'左三画、右六画，同从最下看。Ⅰ 96 还可核对坤变初爻为复。':'只读这一层。对应的依据随题切换。',
+  caption:i===2?'左三画、右六画，同从最下看。AKJJA4Q4 还可核对坤变初爻为复。':'只读这一层。对应的依据随题切换。',
   bodyText:detail+(i===2?'甲、子各为本序之首。卦画是书中又加的一层比较。':''),
   contrast:'同取起始之意，不把三画等同六画，也不排定生理强弱。',
   bids:bids+' '+t.rows[j].bids.join(' '),teachers:[original(t.id,j),original('R22',1)],
@@ -63,5 +63,5 @@ function pairing({period:i},c){
   quiz:i===2?['震与复的相似处？',['画数相等','一阳在下'],1,'三画和六画的总数不同。']:
    ['天干甲与地支子可以直接互换吗？',['可以','各有一序'],1,'合说序首时仍须交代哪一套序列。']}
 }
-export const decision=workshop(49,{person:1,office:1,timing:1,period:3},'PB82.6 PB84.6 PB86.7 PB88.4',
+export const decision=workshop(49,{person:1,office:1,timing:1,period:3},'PBRKKT37W PBRQSQR8R PBR5C4FSA PBRN5UTP4',
  [['一句两读',two],['拆开甲子',pairing]])

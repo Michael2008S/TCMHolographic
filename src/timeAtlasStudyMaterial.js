@@ -23,18 +23,18 @@ export const dimensions=[
  ]]
 ]
 const fluids=[
- ['精','禀受与充养','精可化气，气也参与精的生成和充养。肾藏精承接先天与后天两条线。','藏与生养','精气互化',[4,2],'Ⅱ 196–202'],
- ['气','广义与狭义','第一册先用广义的气谈万物的生成，再以狭义的气和精、血、津、液并列。区分层次，才能理解为何“气”同时出现在总称和分项里。','活动与推动','气化与气机',[],'Ⅰ 258–269'],
- ['血','生成与运行','书中借营气、津液入脉讲血的生成，以脉为通道讲运行。再切到气血协作，看各脏怎样分别说明血。','循脉濡养','营与津液',[1,2],'Ⅱ 91–94、128–134'],
- ['津','较清稀','作者以行得较快、偏于滋润来说明津。津与液都是水液的一部分，按质地、运行与作用来分。','流动较快','侧重滋润',[2,3],'Ⅱ 129–130、156'],
- ['液','较稠厚','作者以行得较缓、偏于濡养来说明液。津、液之间可以联系，图上的间距不对应速度或黏度测量值。','流动较缓','侧重濡养',[2,3],'Ⅱ 129–130、156']
+ ['精','禀受与充养','精可化气，气也参与精的生成和充养。肾藏精承接先天与后天两条线。','藏与生养','精气互化',[4,2],'BKM824RT、BKYNN3NF、BKNMM7ER、BKN8K89W、BKU6JALW、BK5J7FLU、BKC55LFF'],
+ ['气','广义与狭义','第一册先用广义的气谈万物的生成，再以狭义的气和精、血、津、液并列。区分层次，才能理解为何“气”同时出现在总称和分项里。','活动与推动','气化与气机',[],'AKUNKGBR、AKABHZ9X、AKJZL2HB、AKH9PAFW、AKKK43TM、AK7S4KYQ、AK3PRUXL、AKQ8D756、AKXTJ58C、AKX4ZC6R、AKH9TU9S、AKFGZ5SN'],
+ ['血','生成与运行','书中借营气、津液入脉讲血的生成，以脉为通道讲运行。再切到气血协作，看各脏怎样分别说明血。','循脉濡养','营与津液',[1,2],'BK4C2LDE、BKA9NER9、BKEETBTA、BK2ZD5N9、BKZRM4ZN、BKMPDWJG、BKXGD8HN、BKXX377T、BKH4DKP2、BKJ3V3TR、BKNJ394L'],
+ ['津','较清稀','作者以行得较快、偏于滋润来说明津。津与液都是水液的一部分，按质地、运行与作用来分。','流动较快','侧重滋润',[2,3],'BKMPDWJG、BKXGD8HN、BKCLSSBD'],
+ ['液','较稠厚','作者以行得较缓、偏于濡养来说明液。津、液之间可以联系，图上的间距不对应速度或黏度测量值。','流动较缓','侧重濡养',[2,3],'BKMPDWJG、BKXGD8HN、BKCLSSBD']
 ]
 export const blood=[
- ['心主','主血脉','以心气的推动讲血在脉中运行。','谁来推动？',1,0,'91–94'],
- ['肝藏','藏血','把静时贮藏与动时调节并读。','谁来贮调？',0,1,'59–62'],
- ['脾统','统血','气的固摄侧重约束血在脉中运行。','谁来约束？',2,1,'130–134'],
- ['肺助','朝百脉','血脉会聚于肺，宗气贯心脉，书中借此说明气怎样助心行血。','谁来协助？',3,3,'153、166–167'],
- ['脾化','运化','从饮食化为水谷精微，再读营气与津液的来源。生血问来源，统血问约束。','从哪里生成？',2,0,'123–130']
+ ['心主','主血脉','以心气的推动讲血在脉中运行。','谁来推动？',1,0,'BK4C2LDE、BKA9NER9、BKEETBTA、BK2ZD5N9'],
+ ['肝藏','藏血','把静时贮藏与动时调节并读。','谁来贮调？',0,1,'BK85ZMGA、BKFCU2CP、BKYBERYQ、BKEV8K4A'],
+ ['脾统','统血','气的固摄侧重约束血在脉中运行。','谁来约束？',2,1,'BKXGD8HN、BKXX377T、BKH4DKP2、BKJ3V3TR、BKNJ394L'],
+ ['肺助','朝百脉','血脉会聚于肺，宗气贯心脉，书中借此说明气怎样助心行血。','谁来协助？',3,3,'BKBY8HYY、BKWJ5DF9、BKY5ZG5Q'],
+ ['脾化','运化','从饮食化为水谷精微，再读营气与津液的来源。生血问来源，统血问约束。','从哪里生成？',2,0,'BKMFENTY、BKBPTDWZ、BKAK9AFL、BKXPTDCT、BKQSCJ6C、BKZRM4ZN、BKMPDWJG、BKXGD8HN']
 ]
 const quiz=[
  ['清气与宗气分别属于哪一栏？',['来源与类别','作用与来源'],0,'来自何处、按何分名、发挥何种作用是三个问题。'],
@@ -66,7 +66,7 @@ function render({tab,qi,fluid,job,direction}){
   const [key,read,a,b,c,lights]=dimensions[axis][1][item]
   return {...base,title:key+' · '+dimensions[axis][0],subject:key,bodyText:read,scene:body(...lights),
    plot:qiMap(axis,item)+compare('看这一面',a,b,c),caption:'每一横行各讲一个问题。点词语换读法。',
-   contrast:'来源、种类、作用可以交叉。宗气有两个来源，卫气也能同时说明防御与温煦。',refs:'Ⅰ 266–269 · Ⅱ 128–130、152–157、261'}
+   contrast:'来源、种类、作用可以交叉。宗气有两个来源，卫气也能同时说明防御与温煦。',refs:'AKXTJ58C、AKX4ZC6R、AKH9TU9S、AKFGZ5SN · BKZRM4ZN、BKMPDWJG、BKXGD8HN、BKUMQEWG、BKBY8HYY、BKWJS5RY、BK7AKF42、BKCLSSBD、BKQ7FLQW、BK33BEFK'}
  }
  if(tab===1){
   const [name,quality,read,speed,effect,lights,ref]=fluids[fluid]
@@ -74,7 +74,7 @@ function render({tab,qi,fluid,job,direction}){
    text(160,36,quality,'#f0cb8d',17)+text(160,189,speed+' · '+effect,'#9ae1d3',15)
   return {...base,title:name+' · '+quality,subject:name,scene:lights.length?body(...lights):null,bodyText:read,
    plot:figure('并列五个概念，选择一项',222,svg,fluids.map(([l],i)=>[32+64*i,112,'fluid',i,l,i===fluid,53])),
-   contrast:'按书中概念读，精和气可以互化，津与血可以相通。并列词之间没有固定的先后步骤。',caption:'两条曲线表示相互联系。',refs:'Ⅰ 266–268 · '+ref}
+   contrast:'按书中概念读，精和气可以互化，津与血可以相通。并列词之间没有固定的先后步骤。',caption:'两条曲线表示相互联系。',refs:'AKXTJ58C、AKX4ZC6R、AKH9TU9S · '+ref}
  }
  base.controls+=row('从哪一边读','direction',['按脏分工','看气与血'],direction,2)
  if(direction){
@@ -84,14 +84,14 @@ function render({tab,qi,fluid,job,direction}){
     path('M236 153Q160 216 84 153L99 154 M84 153L87 168','#ff9f95')+
     text(160,19,'生血 · 行血 · 摄血','#efcc89',15)+text(160,207,'血能养气','#ff9f95',15)
    return {...base,title:'气与血怎样互用？',bodyText:'从气看血，可问化生、运行、固摄。换到血的一边，第一册用血能养气来讲两者相互依存。',plot:figure('上弧由气到血，下弧由血到气',228,svg),
-    caption:'来回读一遍，箭头表示关系方向。',contrast:'生血可由脾胃的运化读，也可由作者讨论的心气之助来读，两条线索说的角度不同。',refs:'Ⅰ 296 · Ⅱ 56、91–94、128–134、166–167',
+    caption:'来回读一遍，箭头表示关系方向。',contrast:'生血可由脾胃的运化读，也可由作者讨论的心气之助来读，两条线索说的角度不同。',refs:'AK352RVZ · BKYKGS6L、BK4C2LDE、BKA9NER9、BKEETBTA、BK2ZD5N9、BKZRM4ZN、BKMPDWJG、BKXGD8HN、BKXX377T、BKH4DKP2、BKJ3V3TR、BKNJ394L、BKWJ5DF9、BKY5ZG5Q',
     quiz:['换到血的一边，作者怎样说明互用？',['血能养气','血能摄血'],0,'气与血可以互为所用。']}
  }
  const [name,role,read,question,organ,index,ref]=blood[job]
  return {...base,title:question,subject:name,scene:body(organ),bodyText:`<b>${name[0]}${role}</b>　${read}`,
   plot:flow(job),caption:'以血为中心，点一个动词看分工。',
   contrast:'肝藏、心行、脾统、肺助。脾还参与化生，换个动词，同一个脏可以回答两个问题。',
-  related:group('回到五脏藏象',linked(0,'看'+name[0]+role)),links:[{version:13,selection:{organ,role:index,part:0}}],refs:'Ⅰ 267 · Ⅱ '+ref}
+  related:group('回到五脏藏象',linked(0,'看'+name[0]+role)),links:[{version:13,selection:{organ,role:index,part:0}}],refs:'AKX4ZC6R · Ⅱ '+ref}
 }
 const words={'气血协作':{tab:2},'气血关系':{tab:2,direction:1},'气血互用':{tab:2,direction:1},'气的作用':{qi:20},'诸气分类':{},'津液':{tab:1,fluid:3},'精气互化':{tab:1,fluid:0},'营卫':{qi:12}}
 dimensions.forEach(([,list],a)=>list.forEach(([w],i)=>{words[a===2?'气的'+w+'作用':w]={qi:a*10+i}}))

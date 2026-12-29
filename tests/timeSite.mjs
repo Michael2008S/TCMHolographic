@@ -18,17 +18,31 @@ try{
    assert((await p.reload()).fromServiceWorker())
    await p.waitForSelector('#loading',{state:'hidden'})
    assert.equal(await p.getAttribute('#inkToggle','aria-pressed'),'true')
-   // The new shelf must work after a cold, offline reload before any
-   // lesson has requested the module. It must only execute on demand.
+   // Opening the first lesson requests its cross-links and all later
+   // lessons in one import. The home screen should never execute it.
    const modules=()=>p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.initiatorType==='script'&&/seminar-/.test(r.name)).map(r=>r.workerStart))
    assert.deepEqual(await modules(),[])
    await tap('#openStudyAtlas')
    const atlas=p.locator('#timeAtlas')
+   const choose=atlas.locator('#studyChoose')
+   assert.equal(await choose.inputValue(),'13')
+   await atlas.locator('#studyQuiz button').first().click()
+   const feedback=await atlas.locator('#studyFeedback').innerText()
+   assert.match(feedback,/答对了|再想一步/)
+   await atlas.getByRole('button',{name:/读肺的七组材料/}).click()
+   assert.equal(await choose.inputValue(),'72')
+   const first=await modules()
+   assert.equal(first.length,1)
+   assert(first[0]>0)
+   await atlas.locator('[data-study="back"]').click()
+   assert.equal(await choose.inputValue(),'13')
+   assert.equal(await atlas.locator('#studyFeedback').innerText(),feedback)
    await atlas.locator('#studyChoose').selectOption('25')
    await atlas.locator('#studyHeading').getByText(/曲泉 · 按本经/).waitFor()
    const scripts=await modules()
    assert.equal(scripts.length,1)
    assert(scripts[0]>0)
+   assert.deepEqual(scripts,first)
    await atlas.locator('#leave').click()
    const find=async name=>{
      await tap('#findAtlas');await p.fill('#findInput',name);await tap('#findOption0')

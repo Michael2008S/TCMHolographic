@@ -8,7 +8,7 @@ export const lessons=[
   quiz:['未济卦的六爻都不当位，初与四、二与五、三与上还相应吗？',['三对仍相应','全都不相应','只有二五相应'],0,'逐对读，三对都是一阴一阳。爻与位置、爻与另一爻是两个问题。']},
  {version:'V5.8', name:'八卦取象', figure:compass,
   intro:['02　/　同卦异取','离为目，为什么又用离来讲心？','圈上的八个位置都能点。固定一个方向，或追踪同一卦，看看换一种取象规则会改变什么。'],
-  quiz:['离在后天配心，又有“离为目”。按本书五行表，目配哪一脏？',['心','肝','两者都可直接推出'],1,'第二册表 1 将目列在肝一栏。《说卦》的身体取象与五行藏窍配属各有依据。']},
+  quiz:['离在后天配心，又有“离为目”。按本书五行表，目配哪一脏？',['心','肝','两者都可直接推出'],1,'第二册表 344 将目列在肝一栏。《说卦》的身体取象与五行藏窍配属各有依据。']},
  {version:'V5.9', name:'十二消息', figure:timeWheel,
   intro:['03　/　由序看变','泰与否各有三阳，哪一个正在增长？','从下往上读六画，再看前一格。把同一组卦借给一年和一天，分清取象与时辰配经。'],
   quiz:['一条阳爻在最下与在最上，分别是哪一卦？',['都是复','剥、复','复、剥'],2,'从坤到复，最下先出现阳爻。从观到剥，最上还留一条阳爻。位置与前后序列缺一不可。']},
@@ -32,7 +32,7 @@ function source(...refs){
      return `<a href="https://zh.wikisource.org/wiki/${url}" target="_blank" rel="noreferrer">${name} ↗</a>`
    }
    const [vol,page,fig]=r
-   return `<span>${vol===1?'Ⅰ':'Ⅱ'} ${page}${fig?' '+fig:''}</span>`
+   return `<span>${vol===1?'第一册':'第二册'} ${page}${fig?' '+fig:''}</span>`
  }).join('')
 }
 
@@ -94,7 +94,7 @@ function water(s){
    }else chart+=arrow(blue,105,160,1)+arrow(red,255,160,-1)+txt(37,165,'水升',blue,16)+txt(323,165,'火降',red,16)
    chart+=txt(180,154,idx?'顺其本性':'互为条件',cream,20,'class="classic"')+txt(180,177,'升降示意',gray,13)
    legend='金色标出中爻　·　上下按人体方位，非重卦'
-   read=idx?note('只看本性，何以相交？','作者先设问，火本来向上，水本来向下。若只按心在上、肾在下去看，恰能比作未济。为何还会谈到水升火降？','切到既济看看。两组三画仍按心肾方位摆放，变化只在箭头。'):note('取坎中一阳、离中一阴','作者用坎中的阳爻比拟蒸水上行的动力，离中的阴爻比拟引火下行的条件。他尤其强调前者。两种方向互相帮助，便借“既济”讲心肾相交。','第一册图 53 按心肾位置画动势，第二册图 5 按上下卦画组合。两图回答的问题不同。箭头只示意作者的类比。')
+   read=idx?note('只看本性，何以相交？','作者先设问，火本来向上，水本来向下。若只按心在上、肾在下去看，恰能比作未济。为何还会谈到水升火降？','切到既济看看。两组三画仍按心肾方位摆放，变化只在箭头。'):note('取坎中一阳、离中一阴','作者用坎中的阳爻比拟蒸水上行的动力，离中的阴爻比拟引火下行的条件。他尤其强调前者。两种方向互相帮助，便借“既济”讲心肾相交。','第一册图 308 按心肾位置画动势，第二册图 447 按上下卦画组合。两图回答的问题不同。箭头只示意作者的类比。')
  }
  return {
   bodyhead:'心与双肾 · 位置参照',
@@ -104,7 +104,7 @@ function water(s){
   read,
   controls:select('互换上下卦','gua',['水火既济','火水未济'],idx)+select('选择读法','layer',['看卦象','查当位','看相应','读心肾'],mode),
   under:'可拖转人体。卦画与箭头只在图解中变化。',
-  refs:mode===3?source([1,160,'图53'],[1,161],[1,270,'图63'],[2,249],[2,250]):mode===0?source([1,159],[2,48,'图5'],[2,49,'图6'],'ji','wei'):source([1,125],[1,133],[1,162],'ji','wei'),
+  refs:mode===3?source([1,'AKTYAHND','图308'],[1,'AK2DU5DG'],[1,'AKJWPFEC','图420'],[2,'BKK7UDP2'],[2,'BKEWKRTB']):mode===0?source([1,'AKQ45GMG'],[2,'BKTXHWJZ','图447'],[2,'BKL8WCJR','图406'],'ji','wei'):source([1,'AKE5PEU3'],[1,'AK9HV6HC'],[1,'AKAXZFVK'],'ji','wei'),
   lights:[['heart',red,'心'],['kidneys',blue,'双肾']]
  }
 }
@@ -127,7 +127,7 @@ function compass(s){
  const center=txt(180,134,isBody?'《说卦》':d+' 方',gray,15)+txt(180,179,g+' · '+natural[g],cream,29,'class="classic"')+txt(180,211,isBody?'取象于'+who:back?'同向后天为'+a:slot+' · '+phase,gold,17)+txt(180,237,isBody?'借后天图定位':back?'先天八卦':'后天八卦',gray,13)
  const diagram=ring('dir',i,8,center,j=>bits[plate[j]],j=>direction[j]+' '+plate[j])
  const h=isBody?g+'为'+who:back?d+'方，先天'+e+'、后天'+a:a+natural[a]+'与'+slot+phase
- const idea=isBody?('《说卦》就形体取象，把'+g+'与'+who+'相提并论。'+(g==='离'?'第一册图 24 也把离标在眼部。可是在五行归类表里，目与肝同列，心与舌同列。':g==='艮'?'这里讲手。换到后天藏象，艮在东北，作者配胃。':g==='震'?'这里讲足。换到后天藏象，震在东方，作者配肝。':'这里选的是人体部位。五脏配属和五窍又要另查。')):back?'固定'+d+'方，先天图在这里放'+e+natural[e]+'，后天图放'+a+natural[a]+'。作者以后天图组织藏象，以先天图参照阴阳背景。人体保留同方后天所读的'+slot+'。':context[i]
+ const idea=isBody?('《说卦》就形体取象，把'+g+'与'+who+'相提并论。'+(g==='离'?'第一册图 442 也把离标在眼部。可是在五行归类表里，目与肝同列，心与舌同列。':g==='艮'?'这里讲手。换到后天藏象，艮在东北，作者配胃。':g==='震'?'这里讲足。换到后天藏象，震在东方，作者配肝。':'这里选的是人体部位。五脏配属和五窍又要另查。')):back?'固定'+d+'方，先天图在这里放'+e+natural[e]+'，后天图放'+a+natural[a]+'。作者以后天图组织藏象，以先天图参照阴阳背景。人体保留同方后天所读的'+slot+'。':context[i]
  const compare=isBody?'形体取象沿用后天方位方便查找。卦与部位的比拟不能替代藏窍关系。':`追踪${g}卦，它在先天图居${ePos}，在后天图居${lPos}。`+(s.hold?'当前锁定卦名，切换图式时选中位置会移动。':'当前锁定方位，切换图式时选中的卦名会变。')
  const lights=isBody?[]:[[elementID,palette[elementID],slot==='胃'?'食管与胃':slot]]
  return {
@@ -138,7 +138,7 @@ function compass(s){
   controls:select('选择取象依据','lens',readings,mode)+select('切图时保留什么？','hold',['固定方位','追踪同一卦'],s.hold),
   read:note(h,idea,compare),
   under:isBody?'图上的点是大致区域，不作穴位定位。':'模型借同名器官提示位置，图中方位不随它旋转。',
-  refs:isBody?source([1,76,'图24'],[2,29,'表1'],[2,75],'say','su'):source([2,52,'图8–9'],[2,pages[i]],[1,329],[1,330],'say'),
+  refs:isBody?source([1,'AKKBB6PL','图442'],[2,'BKNMU9CC','表344'],[2,'BKCLPXG7'],'say','su'):source([2,'BKBGNX3E','图368、310'],[2,pages[i]],[1,'AKMDYEUQ'],[1,'AKRGERH8'],'say'),
   lights,
   spot:isBody?[locks[g],gold,who==='股'?'大腿':who==='目'?'眼区':who]:null
  }
@@ -162,7 +162,7 @@ function timeWheel(s,time){
   controls:action,
   read:note(g+'　'+(growing?'阳长阴消':'阴长阳消'),idea,peek),
   under:isHour?'金色为所选时辰的双侧经线，点表示示意标记。':'没有从月份直接指向某条经线的连线。',
-  refs:source([1,166],[1,331],[1,332,'图86'],[1,333],[1,334]),
+  refs:source([1,'AK3N7VRC'],[1,'AKFNPLV2'],[1,'AK3R3F8P','图309'],[1,'AKHUHLNA'],[1,'AKBPKMDK']),
   routes:isHour?[hour.id]:[]
  }
 }
@@ -189,7 +189,7 @@ function family(s){
     '<div class="yiChannels">'+[k,peer].map(([title,g,,hand,foot])=>
       '<div><b>'+title+' · '+g+'</b>'+[hand,foot].map((id,pos)=>'<span class="'+(s.limb===pos?'lit':'')+'">'+byId(id).name+'</span>').join('')+'</div>').join('')+'</div>',
   under:rank?'实线仅比较排行，原书用“意近”“相似”说明类比。':'实线按表里关系连接。经线均为模型示意。',
-  refs:source([1,78],[1,82],[2,292],'say'),
+  refs:source([1,'AKQV9N28'],[1,'AK9QAJAU'],[2,'BKGRAQTD'],'say'),
   routes:ids
  }
 }
@@ -230,7 +230,7 @@ function pivot(s){
  '四方已各有一脏。作者再引入土，借中央小圆表示脾升胃降的枢转。换到后天方位，脾与胃又可分看西南的坤与东北的艮。'
  ]
  const lights=mid?[['spleen',gold,'脾'],['digestive',blue,'食管与胃']]:[[sid[i],palette[sid[i]],names[i]]]
- const refs=source([1,364,'图99'],[1,365],[2,pages[i]],[1,[273,270,273,270,272][i]])
+ const refs=source([1,'AK285AEV','图394'],[1,'AKBMNESK'],[2,pages[i]],[1,['AKHBBLNK', 'AKJWPFEC', 'AKHBBLNK', 'AKJWPFEC', 'AKYTCHD2'][i]])
  return {
   bodyhead:mid?'脾与胃 · 中轴取象':'选读 · '+names[i]+elements[i],
   fighead:'四方与中央 · '+(isYear?'一年':'一日'),
@@ -253,7 +253,7 @@ const axisNotes=[
   head:'上下相交，分看位置与趋向',
   text:'心居上，肾居下。作者用离中之阴谈心火下交，用坎中之阳谈肾水上济。沿两侧的弧线读，便能看到上与下怎样联系。',
   detail:'在「心肾相交」里互换既济与未济，还可以比较卦序与人体位置。',
-  refs:()=>source([1,160,'图53'],[1,270,'图63'],[1,271],[2,249],[2,250])
+  refs:()=>source([1,'AKTYAHND','图308'],[1,'AKJWPFEC','图420'],[1,'AK8H8HSN'],[2,'BKK7UDP2'],[2,'BKEWKRTB'])
  },
  {
   title:'肝肺左右',labels:['肝升','肺降'],points:[[46,156],[314,156]],
@@ -262,7 +262,7 @@ const axisNotes=[
   head:'左升右降，读一个圆',
   text:'南在上，东在左。图左借震、春、晨读肝升，图右借兑、秋、暮读肺降。顺着箭头看，升至上端转为降，降至下端又接升。',
   detail:'这里的左右取自方位图。转动人体，左右图式保持原向。肺的宣发可另看气机推演里的「出」。',
-  refs:()=>source([1,273],[1,274],[2,53],[2,54],[2,151],[2,152])
+  refs:()=>source([1,'AKHBBLNK'],[1,'AKHYMRCZ'],[2,'BK6W6TR7'],[2,'BKSGF6XK'],[2,'BKG972S4'],[2,'BKUMQEWG'])
  },
  {
   title:'脾胃中轴',labels:['脾升清','胃降浊'],points:[[59,161],[301,161]],
@@ -271,7 +271,7 @@ const axisNotes=[
   head:'土居中央，看清浊升降',
   text:'由四方移到中央。书中用中间的小圆讲枢转，脾的升清和胃的降浊在轴的两侧互相配合。外圈仍然是四方的圆转。',
   detail:'把脾胃放在中间，取的是作用。后天八卦用坤与艮分看脾胃，取的是方位。胃部模型包含食管。',
-  refs:()=>source([1,272],[1,273],[2,122],[1,364,'图99'])
+  refs:()=>source([1,'AKYTCHD2'],[1,'AKHBBLNK'],[2,'BK3EP4WF'],[1,'AK285AEV','图394'])
  }
 ]
 function axes(s,axisControls){
@@ -334,6 +334,6 @@ function lab(s){
    bodyhead:example===0||example===1?'心与双肾':'本步只读卦画',
    lights:example===0||example===1?[['heart',red,'心'],['kidneys',blue,'双肾']]:[],
    under:'卦序据《周易》。变化操作为读图练习，不作占断。',
-   refs:source('table',[1,125],[1,133],[1,162],[2,48],[2,49])
+   refs:source('table',[1,'AKE5PEU3'],[1,'AK9HV6HC'],[1,'AKAXZFVK'],[2,'BKTXHWJZ'],[2,'BKL8WCJR'])
  }
 }
