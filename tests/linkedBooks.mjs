@@ -859,6 +859,16 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('family',1);await act('segment',1);await act('outlet',1)
  await chooseLabel('first','呼气');await chooseLabel('second','排出体外');await act('grade',0)
  await has('studyCaption',/肺 → 呼气/);await act('related',3);await checkBlank()
+ // 先听见与后来问到要分开；只有甲时不能自动补齐乙。
+ await open(23);await act('tab',0);await act('clue',2)
+ await el('studyOptions').getByRole('button',{name:/四诊核源/}).click()
+ await checkBlank();await chooseLabel('first','甲闻 · 乙问');await chooseLabel('second','转述或照录')
+ await act('grade',0);await has('studyHeading',/两处都对/);await has('studyText',/来自甲/)
+ await act('related',2);await checkBlank();await has('studyHeading',/咳声 · 对读 1/)
+ await act('variant',3);await chooseLabel('first','甲闻 · 乙闻');await chooseLabel('second','另次亲察');await act('grade',0)
+ await has('studyGraphic',/后一次/);await act('variant',5)
+ await chooseLabel('first','甲闻 · 乙空');await chooseLabel('second','只有甲');await act('grade',0)
+ await has('studyText',/不能据此/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

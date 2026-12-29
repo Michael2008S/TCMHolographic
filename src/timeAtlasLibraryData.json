@@ -111,5 +111,6 @@
  {"practice":true,"version":134,"name":"互藏辨向","words":{"互藏练习":{},"五脏互藏练习":{},"兼性练习":{},"谁影响谁练习":{"organ":3,"clue":8},"互藏合述练习":{"organ":3,"clue":9}},"from":[20,25,33],"teachers":{"R40":{}},"rows":["R40.1","R40.2"],"byRow":{"R40.2":{"organ":3,"clue":9}}},
  {"practice":true,"version":135,"name":"跨栏找同列","words":{"十六类象练习":{},"五音五声练习":{},"五液五官练习":{"axis":13,"target":11,"organ":2},"五性五化练习":{"axis":0,"target":4,"organ":0},"五志五变练习":{"axis":12,"target":15,"organ":3}},"from":[20,70,73,114],"teachers":{},"rows":[]},
  {"practice":true,"version":136,"name":"职分辨词","words":{"职分练习":{},"五脏主职练习":{},"气机调节练习":{"organ":3,"role":0},"五神所藏练习":{"organ":0,"role":2},"血的分工练习":{"organ":2,"role":1}},"from":[13,14,16,47,101],"teachers":{},"rows":[]},
- {"practice":true,"version":137,"name":"水液补路","words":{"水液练习":{},"水道补路":{},"水液分路练习":{},"温助和转输练习":{"edge":14},"汗与呼气练习":{"edge":6},"水液旁注练习":{"edge":15}},"from":[15,29,67,100],"teachers":{},"rows":[]}
+ {"practice":true,"version":137,"name":"水液补路","words":{"水液练习":{},"水道补路":{},"水液分路练习":{},"温助和转输练习":{"edge":14},"汗与呼气练习":{"edge":6},"水液旁注练习":{"edge":15}},"from":[15,29,67,100],"teachers":{},"rows":[]},
+ {"practice":true,"version":138,"name":"四诊核源","words":{"四诊练习":{},"记录来源练习":{},"咳声转述练习":{},"抄录和亲察":{"clue":6,"variant":2},"四诊缺项练习":{"clue":3,"variant":5},"四诊时点练习":{"clue":4,"variant":3}},"from":[23,38,89,118],"teachers":{"Q11":{}},"rows":["Q11.0","Q11.1","Q11.2","Q11.3","Q11.4","Q11.5"],"byRow":{"Q11.1":{"clue":0},"Q11.2":{"clue":2},"Q11.3":{"clue":3},"Q11.4":{"clue":5},"Q11.5":{"clue":2,"variant":2}}}
 ]

@@ -9,7 +9,7 @@ const categories=[
  ['问叙述',2,'保留陈述者原话，分析时再分部位、性质和时间经过。','BKKWHPGN'],
  ['按诊',3,'软硬、冷热、润燥等属于触按所得。','BKKWHPGN、BKPA546U'],['脉诊',3,'脉位、节律等是书中形容指下感受的词。','BKPA546U、BKJ4XMBD']
 ]
-const promptMap=[3,6,4,6,5,7,1,8]
+export const promptMap=[3,6,4,6,5,7,1,8]
 function records({clue:i,aspect:j},c,controls){
  const [statement,method,why]=c.clues[i],[label,m,hint,page]=categories[j],item=c.bookLessons.get('Q11')
  const headers=categories.map(x=>x[0])

@@ -885,6 +885,15 @@ export function seminarLinks(shelves,version,s){
      if(!selection)continue
      label='带入练习 · 水液补路'
    }
+   if(item.version===138){
+     if(version===23&&s.tab===0||version===38&&s.tab===0)selection={clue:s.clue}
+     else if(version===38&&s.tab===1)selection={clue:[2,6,4,5][s.subjectMatter],variant:[0,1,5][s.sourceMode]}
+     else if(version===89&&s.tab===1)selection={clue:2,variant:s.via}
+     else if(version===118&&s.tab===0)selection={clue:2,variant:s.copy?2:[0,3,4][s.moment]}
+     else if(version===118&&s.tab===2&&s.mask&(1<<s.keyNo))selection={clue:[0,2,3,5][s.keyNo]}
+     else continue
+     label=version===23||version===38&&s.tab===0?'带入练习 · 四诊核源':'换例练习 · 四诊核源'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -402,3 +402,52 @@ test('V5.137 从旧图当前点和左右两条出口倒查，可逐段带入，�
  assert.deepEqual(into(67,{tab:0,route:1,at:3},137),{edge:2,missing:0,outlet:0})
  for(const v of [29,67,100])assert(!into(v,{tab:1},137))
 })
+
+test('V5.138 八条原课记录各有六份乙，分别核对四诊来路、重抄与时间关系',()=>{
+ const seen=new Set(),t=open(138)
+ for(let n=0;n<48;n++){
+   const {clue:i,variant:v}=t.s
+   seen.add([i,v].join('/'))
+   const [record,method]=c.clues[i]
+   const a='望闻问切'[method],direct='望望闻闻闻切望切'[i]
+   const b=[direct,'问','抄',direct,'待核','空'][v]
+   const result=['同次另察','转述或照录','转述或照录','另次亲察','关系待核','只有甲'][v]
+   assert(t.read().plot.includes(record))
+   assert(!t.read().scene)
+   choose(t,'first','甲'+a+' · 乙'+b)
+   choose(t,'second',result)
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.deepEqual(x.links[0].selection,{tab:0,method,clue:i})
+   assert.equal(x.links[1].selection.clue,i)
+   assert.equal(x.links[2].selection.clue,i)
+   assert.notEqual(x.links[2].selection.variant,v)
+   const expected=[method+1,'望闻问切'.indexOf(b)+1,5].filter(Boolean)
+   assert.deepEqual(x.teachers.map(p=>[p.id,p.index]),[...new Set(expected)].map(k=>['Q11',k]))
+   assert.equal(x.quiz[1][x.quiz[2]],v===0?'有明确记录':v>=4?'材料不足':'只记其他来路')
+   if(v===1||v===2){
+     assert.match(x.contrast,/来自甲/)
+     assert.match(x.plot,/<path d="M105 29L215 29/)
+   }
+   if(v===3)assert.match(x.plot,/后一次/)
+   if(v===4||v===5)assert.doesNotMatch(x.plot,/<path\b/)
+   if(v===5)assert.match(x.contrast,/不能据此/)
+   if(method===2)assert.match(x.caption,/甲本人通过询问/)
+   assert(t.pick('nextPair').waiting)
+ }
+ assert.equal(seen.size,48)
+ assert.deepEqual(t.s,course(138).initial)
+ for(let clue=0;clue<8;clue++)for(const ver of [23,38])assert.deepEqual(into(ver,{tab:0,clue},138),{clue})
+ for(let subjectMatter=0;subjectMatter<4;subjectMatter++)for(let sourceMode=0;sourceMode<3;sourceMode++)
+   assert.deepEqual(into(38,{tab:1,subjectMatter,sourceMode},138),{clue:[2,6,4,5][subjectMatter],variant:[0,1,5][sourceMode]})
+ for(const via of [0,1])assert.equal(into(89,{tab:1,via},138).variant,via)
+ for(const moment of [0,1,2])for(const copy of [0,1]){
+   assert.equal(into(118,{tab:0,moment,copy},138).variant,copy?2:[0,3,4][moment])
+ }
+ for(const keyNo of [0,1,2,3]){
+   const clue=into(118,{tab:2,mask:15,keyNo},138).clue
+   assert.equal(c.clues[clue][1],keyNo)
+   assert.equal(into(118,{tab:2,mask:15^(1<<keyNo),keyNo},138),undefined)
+ }
+ for(const [v,tab] of [[23,1],[38,2],[89,0],[118,1]])assert(!into(v,{tab},138))
+})
