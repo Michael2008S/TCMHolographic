@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {chooseTeam,signApp,verifyApp,run,requireValue as check} from './mac-sign.mjs'
+import {chooseTeam,signApp,verifyApp,verifyMacPackage,run,requireValue as check} from './mac-sign.mjs'
 
 const profile=process.env.GUANLUO_NOTARY_PROFILE||'GuanLuo-notary'
 const pending=resolve('.work/mac-notary'),receipt=join(pending,'receipt.json')
@@ -61,6 +61,7 @@ function buildPkg(bundle,pkg,version,identity){
  const args=['--component',bundle,'--install-location','/Applications','--identifier',appId,'--version',version.split('-')[0]]
  if(identity)args.push('--sign',identity.installer.name,'--timestamp')
  run('/usr/bin/pkgbuild',...args,pkg)
+ verifyMacPackage(pkg)
  if(identity)installerTeam(pkg,identity.team)
 }
 function verifyFinal(pkg,expected,version){

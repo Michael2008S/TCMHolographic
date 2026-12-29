@@ -102,6 +102,10 @@ export function plan(mode,paths=[]){
        keys.push(...smoke)
        continue
      }
+     if(['desktop/build.mjs','desktop/mac-distribution.mjs','desktop/mac-sign.mjs','desktop/test-mac.sh','tests/mac-package.test.mjs'].includes(path)){
+       keys.push('core/portable')
+       continue
+     }
      if(path==='tests/compatVersions.mjs'){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
