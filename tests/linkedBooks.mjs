@@ -577,6 +577,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('left',3);await act('edge',5);await act('left',2);await has('studyHeading',/共用 2 段/);await fits()
  await act('tab',1);await act('aside',0);await has('studyGraphic',/已收起/)
  await act('tab',2);await act('move',1);await act('answer',1);await has('studyFeedback',/答对/);await fits()
+ // V5.101 化赤、温煦、统血与藏血
+ await open(101);await act('restart',0);await act('mask',13);await act('proof',0);await act('answer',0);await has('studyFeedback',/答对/)
+ await act('predicate',2);await act('answer',1);await has('studyFeedback',/答对/);await fits()
+ await act('tab',1);await act('include',0);await act('answer',0);await has('studyFeedback',/答对/)
+ await act('tab',2);await act('extend',1);await has('studyHeading',/2 项材料/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

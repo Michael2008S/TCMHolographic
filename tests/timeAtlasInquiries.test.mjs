@@ -822,3 +822,25 @@ test('V5.100 四出口六配对逐边反查，旁说和比喻均不改变原线'
  assert.equal(view(100,into(29,{route:0,outlet:1},100)).links[0].selection.outlet,1)
  assert.equal(play(100,{left:3,edge:6},['left',2]).quiz[2],0)
 })
+
+test('V5.101 四个谓词分别取证，藏统交集和同段复用不相混',()=>{
+ for(let mask=0;mask<16;mask++)for(let predicate=0;predicate<4;predicate++){
+  const a=play(101,{mask,predicate},['proof',predicate])
+  assert.equal(a.quiz[2],mask&(1<<predicate)?0:2)
+ }
+ for(let i=0;i<4;i++){
+  const x=play(101,{predicate:i,proof:i},['predicate',(i+1)%4])
+  assert.equal(x.quiz[2],1)
+ }
+ const remain=play(101,{},['mask',13],['proof',0])
+ assert(remain.plot.includes('化赤')&&!remain.plot.includes('温煦'))
+ assert.equal(remain.quiz[2],0)
+ assert.equal(view(101,into(47,{job:1},101)).quiz[2],1)
+ assert.equal(play(101,{tab:1},['include',0]).quiz[2],0)
+ for(let repeat=0;repeat<2;repeat++)for(let extend=0;extend<2;extend++){
+  const d=view(101,{tab:2,repeat,extend})
+  assert.equal(d.bids.length,1+extend)
+  assert.equal(d.quiz[2],extend)
+  assert.equal(d.plot.split('BRCNUDL2').length,2+repeat)
+ }
+})

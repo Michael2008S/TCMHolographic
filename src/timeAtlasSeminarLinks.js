@@ -4,6 +4,7 @@ const arrivals={
  98:{"29.1":{},"48.0":{"tab":1},"69.1":{"object":2},"72.1":{"tab":1},"84.0":{"object":1}},
  99:{"17.0":{},"51.0":{"tab":1},"51.1":{"tab":2},"51.3":{"tab":1},"69.2":{"tab":1}},
  100:{"15.0":{},"29.0":{},"48.1":{},"67.0":{},"69.2":{"tab":1},"88.0":{"tab":1}},
+ 101:{"14.2":{},"28.3":{},"47.0":{},"47.1":{},"78.1":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -628,6 +629,13 @@ export function seminarLinks(shelves,version,s){
      }
      if(version===98)selection=s.tab===2?{tab:2}:{left:s.object===0?1:0}
      label='固定两个去向 · 逐边反查'
+   }
+   if(item.version===101){
+     if(version===14||version===47&&s.tab===0){
+      if(s.job===1||s.job===2)selection={tab:1,aspect:s.job===1?1:0}
+      else selection={predicate:s.job===4?1:2}
+     }
+     label=selection.tab===1?'统和藏在哪里相交':'看同一主语下的不同动词'
    }
    options.push({version:item.version,selection,label})
  }
