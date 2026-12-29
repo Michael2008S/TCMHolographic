@@ -1266,3 +1266,21 @@ test('V5.121 两点复用图谱且无路线，撤一处只留另一点，换层�
  assert.equal(studyTopic('点线相合的依据').version,121)
  assert.equal(exactStudy('点线相合的依据').version,121)
 })
+
+test('V5.122 省称按证据排除，撤关键条件恢复歧义，六十格逐一复核且换经撤标',()=>{
+ for(let duet=0;duet<2;duet++)for(let mask=0;mask<16;mask++){
+  const x=view(122,{duet,mask})
+  assert.equal(!!x.scene,(mask&7)===7)
+  assert.equal(x.title.includes('仍有两项'),!(mask&6||!duet&&mask&1))
+  assert.equal(view(122,{duet,mask,next:3}).quiz[2],1)
+ }
+ for(let channel=0;channel<12;channel++)for(let shu=0;shu<5;shu++){
+  const e=into(19,{tab:1,channel,shu},122)
+  const x=play(122,e,['checked',1]),p=ctx.shuRows[channel].points[shu]
+  assert.equal(x.scene.mark.id,p.code)
+  assert(x.title.includes(p.role+p.phase))
+  assert(!play(122,{...e,checked:1},['channel',channel^1]).scene)
+ }
+ for(let i=0;i<3;i++)assert.match(play(86,{tab:2},['compareNo',i],['sourceType',i]).plot,/对应 · /)
+ assert(!play(122,{mask:7},['duet',1]).scene)
+})

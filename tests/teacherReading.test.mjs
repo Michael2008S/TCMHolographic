@@ -352,3 +352,18 @@ test('旧教师行按按钮的展示顺序分栏，保持行号及材料关联',
  assert.match(water.note,/分送.+出口/)
  assert(water.bids.length)
 })
+
+test('教师把表里五组和五输的五行配属分别说清',()=>{
+ const group=lessons.get('pair').rows.filter(r=>r.group==='表里')
+ assert.equal(group.length,5)
+ for(const [id,words] of [['pair',/表里关系整理成五组/],['Q08',/五行配属。以荥穴为例，阴经取火，阳经取水/]]){
+  const plan=bookPlan(id)
+  for(const start of plan.parts[0]){
+   const text=start+plan.parts[1][0]+plan.parts[2][0]
+   assert(accepted(plan,text))
+   assert.match(text,words)
+   assert.doesNotMatch(text,/五行列/)
+  }
+  assert.match(reading(plan).text,words)
+ }
+})

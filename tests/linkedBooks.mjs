@@ -713,6 +713,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('mask',15);assert.deepEqual(await visibleMarks(),endpoints)
  await act('tab',1);await act('layer',1);await has('tags',/LU7/);await act('layer',3);assert.doesNotMatch(await text('tags'),/LU7/)
  await act('tab',2);await act('account',3);await act('claim',1);await act('answer',1);await has('studyFeedback',/答对/);await fits()
+ // V5.122 从省称反查五输与经水
+ await open(122);await act('restart',0);await act('duet',1);await act('mask',1);await has('studyHeading',/仍有两项/)
+ await act('mask',3);await act('mask',7);await has('tags',/GB44/);await act('mask',3);assert.doesNotMatch(await text('tags'),/GB44/)
+ await act('tab',1);await act('checked',1);await has('studyHeading',/鱼际.*荥火/);await act('channel',1);await has('studyHeading',/表头待核/)
+ await act('tab',2);await act('show',1);await has('studyGraphic',/不在六十格/);await fits()
+ await open(86);await act('tab',2);await act('compareNo',1);await act('sourceType',1);await has('studyGraphic',/对应 · /)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

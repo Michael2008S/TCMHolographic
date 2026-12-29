@@ -25,6 +25,7 @@ const arrivals={
  119:{"21.2":{},"32.3":{},"40.4":{"tab":1},"64.3":{"tab":1,"term":2},"81.1":{},"81.2":{}},
  120:{"60.0":{"tab":1},"60.1":{"tab":2},"60.2":{},"84.1":{"tab":2},"90.0":{},"43.2":{}},
  121:{"18.2":{"tab":1},"18.3":{"tab":1,"layer":1},"18.4":{"tab":1,"layer":2},"18.5":{"tab":1,"layer":3},"36.0":{"tab":2},"36.1":{},"36.2":{"tab":1},"53.2":{"tab":2}},
+ 122:{"19.1":{"tab":1},"25.0":{"tab":1},"37.0":{"tab":1},"37.3":{},"86.1":{},"86.2":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -774,6 +775,12 @@ export function seminarLinks(shelves,version,s){
      if(version===18)selection={tab:1,layer:s.tab-2,side:s.side,channel:s.tab===3&&s.luo<12?s.luo:s.channel,extra:s.tab===3&&s.luo>=12?s.luo-11:0}
      if(version===36)selection=s.tab===0?{tab:2,account:s.account}:s.tab===1||s.layer<3?{channel:s.channel,side:s.side}:{tab:1,channel:s.channel,side:s.side,layer:[1,0,2,3][s.layer-3]}
      label='保留已知点 · 哪一段能画'
+   }
+   if(item.version===122){
+     if([19,25,37].includes(version)&&!(version===37&&s.tab===3))selection={tab:1,channel:s.channel,shu:s.shu,side:s.side}
+     if(version===37&&s.tab===3)selection=s.duet<2?{duet:s.duet,side:s.side}:{tab:2,side:s.side}
+     if(version===86&&s.tab===1)selection={duet:s.duet,mask:s.mask}
+     label='省称能排除谁 · 换表头须重核'
    }
    options.push({version:item.version,selection,label})
  }

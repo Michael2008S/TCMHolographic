@@ -185,6 +185,15 @@ export function selectVoices(list, language = 'zh-CN', { allowBrowserNeural = fa
 }
 
 const ZH_PRONUNCIATION_RULES = [
+  // The course labels include the point code or its column in the table.
+  [/(?:行间|行間)(?=穴|[，、 ]*LR2\b|在[阴陰][经經]表)/g, '型间'],
+  [/大都(?=穴|[，、 ]*SP2\b|在[阴陰][经經]表)/g, '大督'],
+  [/相火/g, '项火'],
+  // Read a point code letter by letter. The visible label and recorded clip lookup stay unchanged.
+  [/(^|[，、]|(?:候选|编号|现有)\s*)(LU|LI|ST|SP|HT|SI|BL|KI|PC|TE|GB|LR|GV|CV)([0-9]{1,2})(?![A-Za-z0-9_])/g,
+    (_, before, code, n) => before + [code[0],code[1],n].join(code === 'TE' ? '、' : ' ')],
+  // Yíng in the five shu points. Keep place names and the written lesson intact.
+  [/(井[、木金]?)[荥滎](?=[、火水]?[输輸])|[荥滎](?=穴|位)/g, '$1盈'],
   [/(肺|心|肝|脾|肾|腎|胃|胆|膽|膀胱|三焦|大肠|大腸|小肠|小腸|厥阴|厥陰|督|膈|关元|關元|气海|氣海|中膂|白环|白環|腰|肩外|肩中|膏肓|背)俞(穴?)/g, '$1树$2'],
   [/(阴|陰|浮|温|溫|委|梁|孔)郄/g, '$1细'],
   [/郄(门|門|穴|上)/g, '细$1'],
