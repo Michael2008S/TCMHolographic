@@ -852,7 +852,12 @@ export function seminarLinks(shelves,version,s){
      if(version===131)selection={tab:2,other:1}
      label='先锁防风 · 换时点再看角色'
    }
-   options.push({version:item.version,selection,label})
+   if(item.version===133){
+     if(version===19&&s.tab===3||version===25&&s.tab!==0||version===37&&s.tab>1||version===122&&s.tab!==1)continue
+     selection={channel:s.channel,shu:s.shu,side:s.side}
+     label='带入练习 · 五输换经'
+   }
+   options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
 }

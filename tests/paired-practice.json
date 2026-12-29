@@ -1,0 +1,55 @@
+{
+  "entry_path": "prompts/paired-practice.prompt.md",
+  "steps": [
+    {
+      "id": "choose-second", "op": "turn",
+      "input": {"first": -1, "second": -1, "answers": [2,0], "action": "second", "value": 1},
+      "checks": {"pick-either": [["result", "", "=", {"first": -1, "second": 1, "phase": "picking", "marks": [-1,-1]}]]}
+    },
+    {
+      "id": "early", "op": "turn",
+      "input": {"first": {"$step": "choose-second#/first"}, "second": {"$step": "choose-second#/second"}, "answers": [2,0], "action": "check"},
+      "checks": {"pick-either": [["result", "", "=", {"first": -1, "second": 1, "phase": "picking", "marks": [-1,-1]}]]}
+    },
+    {
+      "id": "finish", "op": "turn",
+      "input": {"first": {"$step": "early#/first"}, "second": {"$step": "early#/second"}, "answers": [2,0], "action": "first", "value": 2},
+      "checks": {"check-both": [["result", "", "=", {"first": 2, "second": 1, "phase": "ready", "marks": [-1,-1]}]]}
+    },
+    {
+      "id": "review", "op": "turn",
+      "input": {"first": {"$step": "finish#/first"}, "second": {"$step": "finish#/second"}, "answers": [2,0], "action": "check"},
+      "checks": {"check-both": [["result", "", "=", {"first": 2, "second": 1, "phase": "review", "marks": [1,0]}]]}
+    },
+    {
+      "id": "fix", "op": "turn",
+      "input": {"first": {"$step": "review#/first"}, "second": {"$step": "review#/second"}, "answers": [2,0], "action": "second", "value": 0},
+      "checks": {"revise-one": [["result", "", "=", {"first": 2, "second": 0, "phase": "ready", "marks": [-1,-1]}]]}
+    },
+    {
+      "id": "again", "op": "turn",
+      "input": {"first": {"$step": "fix#/first"}, "second": {"$step": "fix#/second"}, "answers": [2,0], "action": "check"},
+      "checks": {"revise-one": [["result", "", "=", {"first": 2, "second": 0, "phase": "review", "marks": [1,1]}]]}
+    },
+    {
+      "id": "fresh", "op": "turn",
+      "input": {"first": {"$step": "again#/first"}, "second": {"$step": "again#/second"}, "answers": [0,1], "action": "reset"},
+      "checks": {"fresh-example": [["result", "", "=", {"first": -1, "second": -1, "phase": "picking", "marks": [-1,-1]}]]}
+    },
+    {
+      "id": "out-of-range", "op": "turn",
+      "input": {"first": -1, "second": -1, "answers": [2,0], "action": "first", "value": 3},
+      "checks": {"no-guess": [["error", "/code", "=", "invalid_turn"]]}
+    },
+    {
+      "id": "no-pair", "op": "turn",
+      "input": {"first": 2, "second": 1, "answers": [2], "action": "check"},
+      "checks": {"no-guess": [["error", "/code", "=", "invalid_turn"]]}
+    },
+    {
+      "id": "unknown", "op": "turn",
+      "input": {"first": 2, "second": 1, "answers": [2,0], "action": "hint"},
+      "checks": {"no-guess": [["error", "/code", "=", "invalid_turn"]]}
+    }
+  ]
+}

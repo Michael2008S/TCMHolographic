@@ -1,0 +1,183 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {turn} from '../src/timeAtlasStudyTurn.js'
+import story from './paired-practice.json' with {type:'json'}
+import {seminars} from '../src/timeAtlasSeminars.js'
+import {materialIndex as c} from '../src/timeAtlasStudyContext.js'
+import {bookSeminars,goDeeper,shelves} from '../src/timeAtlasLibrary.js'
+import {studyTopic} from '../src/timeAtlasStudy.js'
+import {resolveReading} from '../src/teacherBooks.js'
+
+const course=v=>seminars.find(m=>m.version===v)
+const open=(v,patch={})=>{
+ const lesson=course(v),s={...lesson.initial,...patch}
+ function read(){
+   const view=lesson.render(Object.freeze({...s}),c)
+   const [q,choices,a,why]=view.quiz
+   assert(q&&why&&choices[a]&&new Set(choices).size===choices.length)
+   assert(view.bids.length&&view.cards.length&&view.teachers.length)
+   assert.deepEqual(view.bids,[...new Set(view.teachers.flatMap(r=>c.bookLessons.get(r.id).rows[r.index].bids))])
+   for(const b of view.bids)assert.match(b,/^[AB]R[A-HJ-NP-Z2-9]{6}$/)
+   assert.doesNotMatch(JSON.stringify(view),/\b(?:undefined|NaN)\b|<script|ISBN|[AB]\d{1,3}\.\d|\d+页|第[一二]册\d|\.pdf#page\b/i)
+   if(view.waiting){
+     assert(!view.scene?.mark)
+     assert.doesNotMatch(view.plot,/data-verdict|选对了|待改/)
+   }
+   return view
+ }
+ function pick(key,n=0){
+   const x=read()
+   assert((x.plot+x.controls).includes('data-study="'+key+'" data-value="'+n+'"'),x.title+' '+key+' '+n)
+   lesson.change(s,key,n,c)
+   assert.deepEqual(Object.keys(s).sort(),Object.keys(lesson.initial).sort())
+   return read()
+ }
+ return {s,read,pick}
+}
+const labels=(view,key)=>[...view.plot.matchAll(new RegExp('<button data-study="'+key+'"[^>]*>([^<]+)','g'))].map(m=>m[1])
+function choose(trial,key,label){
+ const options=labels(trial.read(),key)
+ assert.equal(options.length,3)
+ assert.equal(new Set(options).size,3)
+ const index=options.indexOf(label)
+ assert(index>=0,JSON.stringify({options,label}))
+ return trial.pick(key,index)
+}
+const into=(from,state,v)=>goDeeper(from,state).find(o=>o.version===v&&o.practice)?.selection
+const atRow=(id,k,v)=>bookSeminars(id,k).find(o=>o.version===v)?.selection
+
+test('跟图练习的课堂约定逐步落在同一个作答函数',()=>{
+ const results=new Map(),covered=new Set()
+ for(const {id,op,input,checks} of story.steps){
+   assert.equal(op,'turn')
+   const event=Object.fromEntries(Object.entries(input).map(([k,v])=>{
+     if(!v?.$step)return [k,v]
+     const [ref,key]=v.$step.split('#/')
+     return [k,results.get(ref)[key]]
+   }))
+   for(const [criterion,assertions] of Object.entries(checks)){
+     covered.add(criterion)
+     for(const [type,path,operator,expected] of assertions){
+       assert.equal(operator,'=')
+       if(type==='error'){
+         assert.equal(path,'/code')
+         assert.throws(()=>turn(event),{code:expected})
+       }else{
+         assert.deepEqual([type,path],['result',''])
+         const result=turn(event)
+         assert.deepEqual(result,expected,id)
+         results.set(id,result)
+       }
+     }
+   }
+ }
+ assert.deepEqual([...covered],['pick-either','check-both','revise-one','fresh-example','no-guess'])
+})
+
+test('两处任意选序、重选和换题都不提前标答案，所有有效组合都按本题分别核对',()=>{
+ const options=[0,1,2],slots=[-1,...options]
+ for(const a of options)for(const b of options)for(const first of slots)for(const second of slots){
+   const input=Object.freeze({first,second,answers:Object.freeze([a,b])})
+   const x=turn({...input,action:'check'})
+   const ready=first!==-1&&second!==-1
+   assert.deepEqual(x,{first,second,phase:ready?'review':'picking',marks:ready?[+(first===a),+(second===b)]:[-1,-1]})
+   assert.deepEqual(turn({...input,action:'reset'}),{first:-1,second:-1,phase:'picking',marks:[-1,-1]})
+   for(const action of ['first','second'])for(const value of options){
+     const after=turn({...input,action,value})
+     const other=action==='first'?'second':'first'
+     assert.equal(after[other],input[other])
+     assert.equal(after[action],value)
+     assert.equal(after.phase,input[other]===-1?'picking':'ready')
+     assert.deepEqual(after.marks,[-1,-1])
+   }
+ }
+ for(const v of [true,false,NaN,Infinity,-2,3,'0','',1.2,null,undefined,{},[]]){
+   const good={first:-1,second:1,answers:[1,2],action:'check'}
+   for(const extra of [{value:v},{first:v},{second:v},{answers:[0,v]},{action:'first',value:v}]){
+     assert.throws(()=>turn({...good,...extra}),{code:'invalid_turn'})
+   }
+ }
+})
+
+test('V5.133 十二经六十列按角色核题，侧别独立，点位来自图谱，教师表每列各归原题',()=>{
+ let count=0
+ for(const [channel,r] of c.shuRows.entries())for(const [shu,p] of r.points.entries()){
+   const row=c.bookLessons.get(p.code).rows[shu],phase=(r.yin?'木火土金水':'金水木火土')[shu]
+   assert.deepEqual([row.from,row.verb],['井荥输经合'[shu],phase])
+   const patch={channel,shu,side:1}
+   for(const [from,tab] of [[19,0],[19,1],[19,2],[25,0],[37,0],[37,1],[122,1]]){
+     assert.deepEqual(into(from,{...patch,tab},133),patch)
+   }
+   const t=open(133,patch)
+   assert(!t.read().scene.mark)
+   choose(t,'second',phase)
+   assert(t.pick('grade').waiting)
+   choose(t,'first',p.alias?p.name+'（候选）':row.to)
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.deepEqual([x.scene.mark.id,x.scene.mark.side],[p.code,1])
+   assert.deepEqual(x.links[0].selection,{tab:1,...patch})
+   assert.deepEqual([x.teachers[0].id,x.teachers[0].index],[p.code,shu])
+   assert.equal(x.quiz[1][x.quiz[2]],c.shuRows[channel^1].points[shu].phase)
+   if(p.alias){
+     assert.match(x.caption,/候选/)
+     assert.equal(x.links.at(-1).selection.duet,p.code==='BL66'?0:1)
+   }
+   const alias=r.points.find(pt=>pt.alias)
+   if(alias){
+     assert(x.plot.includes(alias.name+'*'))
+     assert(x.caption.includes(alias.name+'为简称候选'))
+     assert.equal(x.links.at(-1).selection.duet,alias.code==='BL66'?0:1)
+   }
+   const left=t.pick('side',0)
+   assert.equal(left.scene.mark.side,0)
+   assert.equal(left.title,x.title)
+   for(let j=0;j<5;j++)assert.deepEqual(atRow(p.code,j,133),{channel,shu:j})
+   assert.equal(atRow(p.code,5,133),undefined)
+   assert(t.pick('channel',channel^1).waiting)
+   assert.deepEqual([t.s.first,t.s.second,t.s.shu],[-1,-1,shu])
+   count++
+ }
+ assert.equal(count,60)
+ for(const [from,tab] of [[19,3],[25,1],[37,3],[122,0]])assert.equal(into(from,{tab},133),undefined)
+})
+
+test('V5.133 原位改一处可保留另一项，换题遍历六十格并清除旧标记',()=>{
+ const t=open(133),states=new Set(),positions=new Set()
+ choose(t,'first','鱼际')
+ choose(t,'second','金')
+ const x=t.pick('grade')
+ assert.match(x.contrast,/整条经/)
+ assert.match(x.title,/一处选对/)
+ assert(choose(t,'second','火').waiting)
+ assert.match(t.pick('grade').title,/两处都对/)
+ let prior
+ for(let i=0;i<60;i++){
+   states.add([t.s.channel,t.s.shu].join('/'))
+   const x=t.read(),p=c.shuRows[t.s.channel].points[t.s.shu]
+   const pair=labels(x,'first').findIndex(v=>v.startsWith(p.name))+'-'+labels(x,'second').indexOf(p.phase)
+   assert.notEqual(pair,prior)
+   positions.add(pair)
+   prior=pair
+   assert(t.pick('nextPair').waiting)
+   assert.deepEqual([t.s.first,t.s.second],[-1,-1])
+   t.pick('first',0);t.pick('second',0);t.pick('grade')
+ }
+ assert.equal(states.size,60)
+ assert.equal(positions.size,9)
+ assert.deepEqual(t.pick('restart'),open(133).read())
+})
+
+test('练习入口只匹配课堂名和约定短语，研读包开关不改变教学入口',()=>{
+ const simulated={find:()=>[],pathFor:()=>undefined}
+ for(const {version,name,words} of shelves.filter(o=>o.practice)){
+   for(const q of [name,...Object.keys(words)]){
+     assert.equal(studyTopic(q).version,version,q)
+     for(const privateIndex of [null,simulated]){
+       const hit=resolveReading('查书 '+q,{privateIndex})
+       assert(hit?.targets?.some(t=>t.version===version),q)
+     }
+   }
+   assert.equal(studyTopic(name+'给我选穴'),undefined)
+ }
+})

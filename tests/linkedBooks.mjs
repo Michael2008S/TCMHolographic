@@ -772,9 +772,53 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('related',0);await has('studyHeading',/玉屏风散/);await act('back',0);await has('studyHeading',/另论未感时/)
  await act('moment',2);await act('answer',2);await has('studyFeedback',/答对/)
  await act('tab',2);await act('check',1);await act('other',1);await has('studyGraphic',/待核/);await fits()
+ // 跟图练习。核对前只读题目，教师、反馈和原课答案在核对后展开。
+ const checkBlank=async()=>{
+   assert.equal(await el('studySource').isVisible(),false)
+   assert.equal(await el('studyRefs').textContent(),'')
+   assert.equal(await el('studyFeedback').textContent(),'')
+   assert.equal(await el('studyRelated').locator('button').count(),0)
+   assert.equal(await el('studyGraphic').locator('[data-verdict]').count(),0)
+   assert.equal(await button('grade',0).isDisabled(),true)
+   if(await el('studyTrail').isVisible())assert.match(await text('studyTrail'),/^‹ 返回 V5\.\d+\s*已保留上一步的选择$/)
+ }
+ const chooseLabel=async(k,label)=>el('studyGraphic').locator('[data-study="'+k+'"]').filter({hasText:label}).click()
+ await open(19);await act('tab',1);await act('channel',0);await act('shu',1);await act('side',1);await act('answer',0)
+ const priorAnswer=await text('studyFeedback')
+ await el('studyOptions').getByRole('button',{name:/带入练习 · 五输换经/}).click()
+ await has('studyHeading',/肺经 · 荥穴/);await checkBlank();await fits()
+ await chooseLabel('second','金');await checkBlank()
+ await chooseLabel('first','鱼际');await has('studyGraphic',/可以核对了/)
+ await has('studyGraphic',/鱼际/)
+ await button('grade',0).press('Enter');await has('studyText',/整条经/);await has('tags',/右侧/);await fits()
+ await chooseLabel('second','火');assert.equal(await el('studySource').isVisible(),false)
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('side',0);await has('tags',/左侧/)
+ await act('teacher',0);await p.locator('#readingDesk').getByText(/鱼际 · LU10/).first().waitFor()
+ await closeBook()
+ await act('answer',0)
+ const beforeSide=await text('studyFeedback')
+ await act('side',1);assert.equal(await text('studyFeedback'),beforeSide)
+ await act('channel',0);await act('shu',1);assert.equal(await text('studyFeedback'),beforeSide)
+ const solved=await text('studyGraphic'),answered=await text('studyFeedback')
+ await act('related',1);await has('studyHeading',/大肠经 · 荥穴/);await checkBlank()
+ await act('back',0);assert.equal(await text('studyGraphic'),solved);assert.equal(await text('studyFeedback'),answered)
+ await act('channel',1);await checkBlank()
+ await act('back',0);assert.equal(await text('studyFeedback'),priorAnswer)
+ for(const [version,tab] of [[25,0],[37,0],[122,1]]){
+   await open(version);await act('tab',tab);await act('channel',0);await act('shu',1)
+   const title=await text('studyHeading')
+   await el('studyOptions').getByRole('button',{name:/带入练习 · 五输换经/}).click()
+   await checkBlank()
+   await act('first',1);await act('second',0);await act('grade',0);await act('retryPair',0);await checkBlank()
+   await act('back',0);assert.equal(await text('studyHeading'),title)
+ }
  // Per-lesson interactions above complement this catalogue sweep.
- for(const {version} of shelves){
+ for(const {version,practice} of shelves){
    await open(version);await fits()
+   if(practice){
+     await act('restart',0);await checkBlank()
+     await act('first',0);await act('second',1);await act('grade',0);await fits()
+   }
    await act('answer',0);await has('studyFeedback',/答对|再想/)
    await el('studySource').getByRole('button',{name:'回查本课材料'}).click()
    await p.locator('#readingDesk').getByText(/第[一二]册 · 研读编号/).first().waitFor()

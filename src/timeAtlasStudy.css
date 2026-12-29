@@ -118,3 +118,19 @@
  #studyShelves{max-width:1250px;column-gap:4px}
  #studyShelves button{font-size:13px;padding:6px 10px}
 }
+.practiceEntry{display:flex;gap:6px;flex-wrap:wrap}
+#studyPlot .practiceEntry button{flex:auto;background:#173f38;color:var(--sea);border-color:#438b7d}
+.practiceHeading,.studyTrial>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;line-height:1.6}
+.practiceHeading span,.studyTrial span{color:var(--sea);font-size:13px}
+.practiceCard{display:grid;gap:12px;min-width:0}
+.practiceCard .studyFig{width:100%;max-width:365px}
+.studyTrial{font-size:15px}
+.studyTrial .studyRow{margin-top:5px}
+#studyPlot .studyTrial button{min-height:44px;border-radius:9px}
+#studyPlot .studyTrial button small{display:block;color:inherit;font-size:12px}
+#studyPlot .studyTrial [data-verdict=right]{background:#13493d;border-color:#77dcbc;color:#adffdf}
+#studyPlot .studyTrial [data-verdict=wrong]{background:#492e2a;border-color:#ed9b85;color:#ffccc0}
+.practiceActions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+#studyPlot .practiceActions button{min-height:42px}
+#studyPlot .practiceActions button:last-child:enabled{color:#092e2a;background:#8de5cf;font-weight:600}
+#studyPlot .practiceActions button:disabled{opacity:.55;cursor:default}

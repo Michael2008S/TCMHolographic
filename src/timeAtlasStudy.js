@@ -94,7 +94,10 @@ export function setupStudy($,render,studySource){
    $('studyVersion').textContent=title(lesson)
    const prev=trail.at(-1)
    $('studyTrail').hidden=!prev
-   if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>')
+   // A source title or its link label can contain the solution.
+   if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>')
+   else if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>')
+   else fill('studyTrail','')
  }
  function update(on,clock,clocks){
   active=on;kit.clock=clock;kit.clocks=clocks
@@ -116,7 +119,7 @@ export function setupStudy($,render,studySource){
   $('termName').textContent=view?.subject||region||lesson.name
   $('termPoem').textContent=noBody?'':'空间参照'
   $('legend').textContent=scene?.legend||'只标位置 · 不表示功能强弱'
-  $('studySource').hidden=!view
+  $('studySource').hidden=!view||!!view.waiting
   if(!view){
     $('studyHeading').textContent=failed?'联读课件暂不可用':'正在展开两册联读…'
     $('studyHeading').title=''
@@ -128,13 +131,22 @@ export function setupStudy($,render,studySource){
   const {controls,plot,caption,bodyText,contrast,refs,quiz}=view
   $('studyHeading').textContent=view.title
   $('studyHeading').title=view.title
-  fill('studyOptions',controls)
+  const links=goDeeper(lesson.version,state)
+  const follow=practice=>links.map((o,i)=>!!o.practice===practice?pick('deeper',i,o.label+' ↗'):'').join('')
+  const practice=follow(true)
+  fill('studyOptions',(practice?'<div class="practiceEntry">'+practice+'</div>':'')+controls)
   fill('studyGraphic',plot)
   $('studyCaption').textContent=caption
   fill('studyText',`<p>${bodyText}</p><p class="studyThink">${contrast}</p>`)
-  $('studyRefs').textContent=refs
-  const links=goDeeper(lesson.version,state)
-  const next=links.length?group('两册联读',links.map((o,i)=>pick('deeper',i,o.label+' ↗')).join('')):failed?pick('retry',0,'重新加载两册联读'):''
+  $('studyRefs').textContent=view.waiting?'':refs
+  if(view.waiting){
+    fill('studyRelated','')
+    fill('studyQuiz',pick('jump','studyGraphic','回图作答'))
+    $('studyFeedback').textContent=''
+    return {lights:[],routes:[],...scene}
+  }
+  const more=follow(false)
+  const next=more?group('两册联读',more):failed?pick('retry',0,'重新加载两册联读'):''
   const extra=studySource&&view.teachers?.length?group('教师研读 · 看依据',view.teachers.map(({id,label},n)=>pick('teacher',n,label||kit.bookLessons.get(id).title)).join('')):''
   fill('studyRelated',(view.related||'')+next+extra)
   const [question,choices,correct,detail]=quiz
@@ -193,9 +205,10 @@ export function setupStudy($,render,studySource){
    else{
      const restoreTab=key==='tab'&&lesson.independentTabs
      if(restoreTab)tabAnswers[state.tab]=answer
-     answer=restoreTab?tabAnswers[n]:undefined
      if(lesson.change)lesson.change(state,key,n,kit)
      else state[key]=n
+     // A practice keeps its extra question while the same solution is open.
+     if(!lesson.practice||!state.checked)answer=restoreTab?tabAnswers[n]:undefined
      $('right').scrollTop=0
    }
    render()
@@ -205,7 +218,7 @@ export function setupStudy($,render,studySource){
  }
  function openSource(){
    const v=lesson.render?.(state,kit)
-   if(v)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids}:undefined)
+   if(v&&!v.waiting)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids}:undefined)
  }
  return {act,select,update,openSource}
 }
