@@ -561,6 +561,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('records',14);await has('studyGraphic',/待补/);await has('studyGraphic',/只记失常/)
  await act('tab',2);await act('meaning',4);await act('related',0);await has('studyHeading',/脉有胃气/)
  await act('back',0);await has('studyHeading',/换了所指/);await fits()
+ // V5.98 宣发与肃降的三组分工
+ await open(98);await act('restart',0);await act('cell',4);await act('left',2)
+ await act('cell',5);await act('right',2);await act('answer',0);await has('studyFeedback',/答对/)
+ await has('studyGraphic',/卫气/);await has('studyGraphic',/异物/);await fits()
+ await act('cell',3);await act('answer',1);await has('studyFeedback',/答对/)
+ await act('tab',2);await act('both',1);await act('weather',1);await act('answer',1);await has('studyFeedback',/答对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

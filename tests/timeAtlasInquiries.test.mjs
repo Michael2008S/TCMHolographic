@@ -758,3 +758,26 @@ test('V5.97 中轴短箭、反向、方向未记和词义各自保留',()=>{
  assert(!into(46,{tab:0},97))
  assert.equal(view(97,into(46,{tab:1},97)).quiz[2],1)
 })
+
+test('V5.98 宣降六格分开补对象，换行保存方向，云雨不能补缺',()=>{
+ for(let object=0;object<3;object++)for(let column=0;column<2;column++){
+  const s=into(29,{tab:1,object,direction:column},98)
+  assert.deepEqual(s,{object,column})
+  const k=column?'right':'left',dir=column?'inward':'outward'
+  const a=play(98,s,[k,object])
+  assert.equal(a.quiz[2],0)
+  assert.deepEqual(a.links[0].selection,{tab:1,object,direction:column})
+  assert.equal(play(98,s,[k,object],[dir,2]).quiz[2],2)
+  assert.equal(play(98,s,[k,object],['object',(object+1)%3]).quiz[2],1)
+  const b=play(98,s,[k,object],['column',1-column],[column?'left':'right',3],['column',column])
+  assert.equal(b.quiz[2],0)
+  assert.equal(play(98,{},['cell',object*2+column]).title,a.title)
+ }
+ for(let both=0;both<4;both++){
+  const a=view(98,{tab:2,both}),b=play(98,{tab:2,both},['weather',1])
+  assert.deepEqual(a.quiz,b.quiz)
+  assert.notEqual(a.plot,b.plot)
+  assert.equal(b.quiz[2],[0,1,1,2][both])
+ }
+ assert.equal(view(98,{tab:1,scale:0}).quiz[2],0)
+})

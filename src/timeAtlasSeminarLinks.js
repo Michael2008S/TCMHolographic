@@ -1,6 +1,7 @@
 // 仅在旧课出现对应问题时推荐下一课。依赖课可以从任一页接续。
 const arrivals={
  97:{"46.1":{},"45.2":{},"71.0":{"tab":2},"29.4":{"tab":1},"75.2":{"tab":1}},
+ 98:{"29.1":{},"48.0":{"tab":1},"69.1":{"object":2},"72.1":{"tab":1},"84.0":{"object":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -606,6 +607,11 @@ export function seminarLinks(shelves,version,s){
    if(item.version===97){
      if(version===71)selection={tab:2,meaning:s.meaning}
      label=selection.tab===2?'这个胃气能画方向吗':'脾胃 · 哪一个箭头能改'
+   }
+   if(item.version===98){
+     if(version===29)selection={object:s.object,column:s.direction}
+     if(version===48)selection={tab:1,column:s.breath===0?1:0}
+     label=version===97?'从方向再问对象':'对照宣与肃的两列'
    }
    options.push({version:item.version,selection,label})
  }
