@@ -837,6 +837,16 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('category',14);await has('studyHeading',/五声 · 哭/);await checkBlank()
  await act('organ',0);await has('studyHeading',/五声 · 呼/)
  await act('swapAxes',0);await has('studyHeading',/五音 · 角/);await fits()
+ // 同谈血，推动、贮调和协助不能代答。
+ await open(13);await act('part',0);await act('organ',1);await act('role',0)
+ await el('studyOptions').getByRole('button',{name:/职分辨词/}).click()
+ await checkBlank();await chooseLabel('first','心');await chooseLabel('second','藏血');await act('grade',0)
+ await has('studyHeading',/一处选对/);await has('studyText',/储备/)
+ await chooseLabel('second','主血脉');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('related',1);await checkBlank();await chooseLabel('first','肺');await chooseLabel('second','朝百脉');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('family',3);await act('example',0)
+ await chooseLabel('first','肝');await chooseLabel('second','藏魂');await act('grade',0)
+ await has('studyCaption',/不在人体上定位/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

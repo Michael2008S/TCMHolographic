@@ -1,3 +1,4 @@
+import {fromDuty} from './timeAtlasStudyDuties.js'
 // 仅在旧课出现对应问题时推荐下一课。依赖课可以从任一页接续。
 const arrivals={
  97:{"46.1":{},"45.2":{},"71.0":{"tab":2},"29.4":{"tab":1},"75.2":{"tab":1}},
@@ -872,6 +873,11 @@ export function seminarLinks(shelves,version,s){
      if(version===73)selection={axis:10,target:8,organ:s.organ}
      if(version===114)selection={axis:[1,14,15,12][s.slot],target:[14,1,12,15][s.slot],organ:s.organ}
      label='带入练习 · 跨栏找同列'
+   }
+   if(item.version===136){
+     selection=fromDuty(version,s)
+     if(!selection)continue
+     label='带入练习 · 职分辨词'
    }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }

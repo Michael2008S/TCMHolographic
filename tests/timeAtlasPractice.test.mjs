@@ -294,3 +294,47 @@ test('V5.135 选到对面一栏会对调，只换编辑目标保留作答，读�
  }
  for(const v of [20,70,73,114])assert(!into(v,{tab:1},135))
 })
+
+test('V5.136 十八个主职与三层教师行一一对应，形神只作文字对读',()=>{
+ const t=open(136),roles=c.bookLessons.get('roles').rows,seen=new Set()
+ for(let n=0;n<18;n++){
+   const {organ,role}=t.s,s={organ,role}
+   const z='Z'+(organ+1),source=c.bookLessons.get(z).rows[role]
+   const i=roles.findIndex(r=>r.to===source.to),f='F'+String(i+1).padStart(2,'0')
+   assert.equal(source.from,'肝心脾肺肾'[organ])
+   const phrase=source.to.slice(1),options=labels(t.read(),'second')
+   const word=options.find(a=>a===phrase||'主'+a===phrase)
+   assert(word,phrase)
+   seen.add(phrase)
+   assert(!t.read().scene)
+   choose(t,'second',word);choose(t,'first',source.from)
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.deepEqual(x.links[0].selection,{...s,part:0})
+   assert.deepEqual(into(13,{...s,part:0},136),s)
+   const proof=[['roles',i],[z,role],[f,0]]
+   assert.deepEqual(x.teachers.map(r=>[r.id,r.index]),proof)
+   for(const [id,j] of proof)assert.deepEqual(atRow(id,j,136),s)
+   assert.equal(atRow(f,1,136),undefined)
+   if(['藏魂','藏神','藏意','藏魄','藏志'].includes(word)){
+     assert.equal(x.scene,undefined)
+     assert.deepEqual(into(16,{tab:2,cell:organ},136),s)
+     assert.equal(x.links.at(-1).version,16)
+   }else assert(x.scene.lights.length===1)
+   const next=open(136,x.links[1].selection)
+   assert.notDeepEqual(next.s,t.s)
+   const ask=x.quiz[1][x.quiz[2]]
+   assert(labels(next.read(),'second').includes(ask))
+   assert(t.pick('nextPair').waiting)
+ }
+ assert.equal(seen.size,18)
+ assert.deepEqual(t.s,course(136).initial)
+ for(const [job,r] of c.blood.entries()){
+   const s={organ:r[4],role:r[5]}
+   assert.deepEqual(into(14,{tab:2,job},136),s)
+   assert.deepEqual(into(47,{tab:0,job},136),s)
+   assert.equal(open(136,s).read().links.at(-1).selection.job,job)
+ }
+ assert.deepEqual(into(101,{tab:0,predicate:2},136),{organ:1,role:0})
+ for(const [v,s] of [[13,{part:1}],[14,{tab:1}],[16,{tab:2,cell:5}],[47,{tab:1}],[101,{tab:0,predicate:1}]])assert(!into(v,s,136))
+})
