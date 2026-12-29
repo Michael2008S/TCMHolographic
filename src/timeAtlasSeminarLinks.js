@@ -22,6 +22,7 @@ const arrivals={
  116:{"22.1":{},"39.1":{},"39.2":{"tab":1},"56.1":{},"56.2":{"tab":1},"87.1":{}},
  117:{"38.2":{},"38.3":{"tab":1},"58.0":{"tab":1},"58.1":{},"58.2":{"tab":2},"58.3":{"tab":2},"71.1":{}},
  118:{"43.1":{"tab":1},"43.2":{},"59.2":{},"89.2":{"tab":2},"90.0":{"tab":1},"90.3":{},"40.0":{}},
+ 119:{"21.2":{},"32.3":{},"40.4":{"tab":1},"64.3":{"tab":1,"term":2},"81.1":{},"81.2":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -754,6 +755,13 @@ export function seminarLinks(shelves,version,s){
      if(version===89)selection={tab:2,mask:s.mask}
      if(version===90&&s.tab===3)selection={moment:s.time?1:2}
      label='换时间与主次 · 保留材料来源'
+   }
+   if(item.version===119){
+     if(version===81)selection=s.tab===2?{merged:1,inside:s.inside,ask:1}:{merged:Number(!s.first),ask:0,reverse:Number(s.first===2)}
+     if(version===21)selection={ask:1,inside:s.side}
+     if(version===40&&s.rule===1)selection={tab:1,term:1}
+     if(version===32)selection={ask:1,inside:s.side}
+     label='时点、内外、主次分开读'
    }
    options.push({version:item.version,selection,label})
  }

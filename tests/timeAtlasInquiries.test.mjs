@@ -1182,3 +1182,23 @@ test('V5.118 两次固定记录换时间不换主次，撤去时序只撤先后�
  assert.equal(play(90,s,['time',1]).quiz[2],1)
  assert.equal(play(90,s,['time',1],['time',0]).quiz[2],0)
 })
+
+test('V5.119 合并时点只撤先后，内外仍可独读，正反和反佐不推处置',()=>{
+ for(let inside=0;inside<2;inside++){
+  const s=into(81,{tab:2,inside},119)
+  assert.equal(view(119,s).quiz[2],3)
+  assert.equal(play(119,s,['ask',0]).quiz[2],0)
+  assert.equal(play(119,s,['merged',0],['reverse',1],['ask',0]).quiz[2],2)
+  assert.equal(play(119,s,['visible',0]).quiz[2],0)
+  assert.equal(view(81,{tab:2,inside}).quiz[2],0)
+ }
+ for(let term=0;term<3;term++)for(let scale=0;scale<3;scale++)assert.equal(view(119,{tab:1,term,scale}).quiz[2],Number(term!==scale))
+ for(let example=0;example<2;example++)assert.equal(view(119,{tab:2,example,hint:1}).quiz[2],0)
+ assert.equal(studyTopic('阴阳格拒').version,21)
+ assert.equal(studyTopic('格拒的内外与先后').version,119)
+ assert.equal(exactStudy('格拒的内外与先后').version,119)
+
+ assert.equal(studyTopic('正治与反治').version,40)
+ assert.equal(studyTopic('正治与反治的区别').version,119)
+ assert.equal(exactStudy('正治与反治的区别').version,119)
+})

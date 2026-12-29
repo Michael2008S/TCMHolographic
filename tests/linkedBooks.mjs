@@ -672,6 +672,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('mask',11);await has('studyHeading',/问.*缺项/);await fits()
  await open(88);await act('tab',0);await act('mask',1);await act('mask',3);await act('order',2);await has('studyText',/外伤在前/)
  await open(90);await act('tab',3);await act('time',1);await act('answer',1);await has('studyFeedback',/答对/)
+ // V5.119 标本、正反与阴阳先后
+ await open(119);await act('restart',0);await act('merged',1);await act('answer',0);await has('studyFeedback',/答对/)
+ await act('ask',1);await act('answer',3);await has('studyFeedback',/答对/);await fits()
+ await act('tab',1);await act('term',2);await act('scale',2);await has('studyHeading',/问题相合/)
+ await act('tab',2);await act('example',1);await act('hint',1);await has('studyGraphic',/燃料/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
