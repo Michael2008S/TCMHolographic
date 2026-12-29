@@ -894,6 +894,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label=version===23||version===38&&s.tab===0?'带入练习 · 四诊核源':'换例练习 · 四诊核源'
    }
+   if(item.version===139){
+     let kind=-1
+     if(version===14&&s.tab===0&&s.qi<3)selection={sourceNo:[2,0,1][s.qi],extra:0}
+     else if(version===14&&s.tab===0&&s.qi>=10&&s.qi<=13)kind=s.qi-10
+     else if(version===28&&s.tab===2)kind=s.kind
+     else if(version===102&&s.tab===1&&s.mask&(1<<s.source))selection={sourceNo:[0,2,1][s.source],extra:0}
+     else if(version===102&&s.tab===2)selection={sourceNo:0,extra:s.job===0&&s.together?9:[8,6,7][s.job]}
+     else continue
+     if(kind>=0)selection={sourceNo:[1,2,3,3][kind],extra:version===28&&s.ask===2?5+kind:1+kind}
+     label='带入练习 · 诸气筛选'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -869,6 +869,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyGraphic',/后一次/);await act('variant',5)
  await chooseLabel('first','甲闻 · 乙空');await chooseLabel('second','只有甲');await act('grade',0)
  await has('studyText',/不能据此/);await fits()
+ // 从诸气旧图带入。共享来路，追加条件后可缩成一张或没有交集。
+ await open(14);await act('tab',0);await act('qi',12)
+ await el('studyOptions').getByRole('button',{name:/诸气筛选/}).click()
+ await has('studyHeading',/直接取资 · 脉内运行/);await checkBlank()
+ await chooseLabel('first','营、卫')
+ await chooseLabel('second',/^营$/);await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('related',2);await checkBlank()
+ await act('extra',2);await chooseLabel('first','营、卫');await chooseLabel('second','暂无符合')
+ await act('grade',0);await has('studyText',/没有交集/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

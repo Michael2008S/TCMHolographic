@@ -53,10 +53,16 @@ function indexPractice(item){
    rows[26]=waterSelection(6,1,1)
    bind('water',{},rows)
  }
+ if(item.version===139){
+   const choices=[1,2,3,3].map((sourceNo,i)=>({sourceNo,extra:i+1}))
+   const rows=Array(6).concat([{sourceNo:2,extra:0},{sourceNo:0,extra:0},{sourceNo:1,extra:0}],choices,{sourceNo:0,extra:9})
+   bind('qi',{},rows)
+   choices.forEach((s,i)=>bind('qix'+(10+i),s,rows))
+ }
  return {...item,teachers,byRow,rows:[...new Set([...item.rows,...Object.keys(byRow)])]}
 }
 export const shelves=catalogue.map(indexPractice)
-export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方','津液与肺','外候与形神','易道辨法','经络与诊法','药象方论','升降与分工','肾与命门','藏象与形神','四诊与时序','经络与时位','药例与方义','跟图练习']
+export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方','津液与肺','外候与形神','易道辨法','经络与诊法','药象方论','升降与分工','肾与命门','藏象与形神','四诊与时序','经络与时位','药例与方义','跟图练习','条件练习']
 export function topicBook(word,practiceOnly=false){
  word=promptWording(word)
  // Recognise complete older questions and their common variants. Keep

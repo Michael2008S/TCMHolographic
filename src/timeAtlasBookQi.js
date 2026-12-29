@@ -36,10 +36,10 @@ function changeView({form:i},c,controls){
    ...across([reading('查'+sample+'两端的不同用法',28,i===3?{tab:2,kind:1}:{tab:3,pair:[1,0,3][i]}),reading('回到运动方向',28,{tab:0,term:3})]),
    quiz:['点到相邻一格，就表示下一阶段吗？',['表示下一步','只是在换分类'],1,'选择两个端点的词义。先后和中间环节要另找材料。']}
 }
-const branches=['元气','宗气','营气','卫气']
+export const branches=['元气','宗气','营气','卫气']
 const how=['先天为本，后天充养','还要合入清气','直接取资','直接取资']
-const spread=['三焦通行','聚在胸中','脉内运行','脉外与肌表']
-const usage=['激发与推动','呼吸与行血','濡养与化血','卫外与温养']
+export const spread=['三焦通行','聚在胸中','脉内运行','脉外与肌表']
+export const usage=['激发与推动','呼吸与行血','濡养与化血','卫外与温养']
 function nourish({kind:i,ask:j},c,controls){
  const extra=['先天精气','自然清气','另读津液','另读宣发'][i]
  const qi=c.bookLessons.get('qi'),index=[i===0?8:i===1?6:7,9+i,9+i][j]

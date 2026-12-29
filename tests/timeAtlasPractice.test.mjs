@@ -451,3 +451,48 @@ test('V5.138 八条原课记录各有六份乙，分别核对四诊来路、重�
  }
  for(const [v,tab] of [[23,1],[38,2],[89,0],[118,1]])assert(!into(v,{tab},138))
 })
+
+test('V5.139 四张诸气卡逐条件取交集，保留暂无符合、单选和多选三种结果',()=>{
+ const t=open(139),seen=new Set(),hits=new Set(),answers=new Set()
+ const names=['元','宗','营','卫']
+ const label=x=>!x.length?'暂无符合':x.length===4?'四种都留':x.join('、')
+ for(let i=0;i<50;i++){
+   const {sourceNo:a,extra:b}=t.s
+   const first=['元宗营卫','元','宗','营卫','元'][a].split('')
+   const second=b===9?['元','卫']:b?[names[(b-1)%4]]:names
+   const result=first.filter(n=>second.includes(n))
+   seen.add([a,b].join('/'));answers.add(result.length)
+   choose(t,'first',label(first));choose(t,'second',label(result))
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   if(!result.length)assert.match(x.contrast,/没有交集/)
+   assert.equal(x.quiz[1][x.quiz[2]],label(second))
+   assert.equal(x.links[2].selection.sourceNo,a)
+   if(b)assert.equal(x.links[2].selection.extra,0)
+   for(let j=0;j<4;j++){
+     const teacher='qix'+(j+10)
+     const proof=x.teachers.find(r=>r.id===teacher)
+     assert.equal(!!proof,first.includes(names[j])||!!b&&second.includes(names[j]))
+     if(!proof)continue
+     hits.add(proof.id)
+     assert.equal(proof.index,j+9)
+     assert.equal(c.bookLessons.get(teacher).rows[proof.index].from,names[j]+'气')
+     assert.deepEqual(atRow(teacher,proof.index,139),{sourceNo:[1,2,3,3][j],extra:j+1})
+   }
+   assert(t.pick('nextPair').waiting)
+ }
+ assert.deepEqual([...answers].sort(),[0,1,2,4])
+ assert.equal(hits.size,4)
+ assert.equal(seen.size,50)
+ assert.deepEqual(t.s,course(139).initial)
+ for(const [kind,sourceNo] of [1,2,3,3].entries()){
+   assert.deepEqual(into(14,{tab:0,qi:10+kind},139),{sourceNo,extra:kind+1})
+   assert.deepEqual(into(28,{tab:2,kind,ask:2},139),{sourceNo,extra:kind+5})
+ }
+ for(const [source,sourceNo] of [0,2,1].entries()){
+   assert.deepEqual(into(102,{tab:1,source,mask:7},139),{sourceNo,extra:0})
+   assert(!into(102,{tab:1,source,mask:7^(1<<source)},139))
+ }
+ assert(!into(14,{tab:0,qi:20},139))
+ assert(!into(28,{tab:1},139))
+})
