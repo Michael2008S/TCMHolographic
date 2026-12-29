@@ -917,6 +917,17 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await act('section',3);await has('studyGraphic',/已选 1 \/ 2/)
  await act('layer',4);await act('atlas',1);await chooseLabel('first','肺经');await chooseLabel('second','只读文字')
  await act('grade',0);await has('studyHeading',/两处都对/);await fits()
+ // 同一例子改看另一种说明，再换登记表，不从原行补缺。
+ await open(41);await act('tab',1);await act('material',6);await act('dimension',4)
+ await el('studyOptions').getByRole('button',{name:/药象观察/}).click()
+ await checkBlank();await chooseLabel('first','取象推想');await chooseLabel('second','该行未列')
+ await act('grade',0);await has('studyHeading',/两处都对/);await has('studyCaption',/联想/)
+ await act('table',1);await has('studyGraphic',/已选 1 \/ 2/);await chooseLabel('second','无行可查')
+ await act('grade',0);await has('studyText',/完全同名/)
+ await act('slip',2);await checkBlank();await chooseLabel('first','材料描述');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('material',0);await has('studyGraphic',/已选 0 \/ 2/)
+ await chooseLabel('first','材料描述');await chooseLabel('second','有这一项');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -949,6 +949,16 @@ export function seminarLinks(shelves,version,s){
      selection={channel,layer,section,side:s.side,atlas}
      label='带入练习 · 经络层次'
    }
+   if(item.version===144){
+     if(version===24&&s.tab===1)selection={material:s.left,slip:[0,2,3][s.reveal]}
+     else if(version===41&&s.tab===1)selection={material:s.material,slip:s.dimension}
+     else if(version===62&&s.tab===1)selection={material:0,slip:s.aspect===1||s.aspect===2?0:2}
+     else if(version===93&&s.tab===0&&s.other===1)selection={material:1,slip:2}
+     else if(version===127&&s.tab===2&&s.mask)selection={material:2,slip:s.mask&1?2:1}
+     else if(version===130&&s.tab===0&&s.chartNo===0&&s.organ===3)selection={material:1,slip:3,table:Number(s.check===2)}
+     else continue
+     label=version===24?'带甲入题 · 药象观察':'带入练习 · 药象观察'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

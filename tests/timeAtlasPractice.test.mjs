@@ -672,3 +672,61 @@ test('V5.143 十二经逐层补格，核对后只显示允许的本经线或单�
  assert.equal(into(18,{tab:3,luo:3,channel:0,side:1},143).channel,3)
  assert.equal(atRow('pair',0,143).channel,11)
 })
+
+test('V5.144 七例五签与两张表分别作答，空表、缺行与行内缺项分开',()=>{
+ const t=open(144),seen=new Set(),types=new Set()
+ const tags=['心','肺','脾','胃','肾','肝','大肠']
+ const slips=['传统归类','材料描述','材料描述','传统归类','取象推想']
+ const labels=['有这一项','该行未列','无行可查']
+ const rows=[[0,1,2,3],[2,1,4],[1,2,6],[4,1],[1,5,4],[5,4],[5,4,6]]
+ const buttons=[...t.read().controls.matchAll(/data-study="material" data-value="(\d)"[^>]*>([^<]+)</g)]
+ assert.deepEqual(buttons.map(m=>Number(m[1])),[0,1,5,6,2,4,3])
+ for(const [,index,name]of buttons){
+   const source=c.sweet[Number(index)]
+   assert.equal(name,source[0])
+   assert(t.read().controls.includes(name+'<small>'+source[2]+'</small>'))
+ }
+ for(let n=0;n<735;n++){
+   const {material:i,slip:f,table:j,field:k}=t.s
+   seen.add([i,f,j,k].join('/'))
+   const found=j===0||j===1&&i===0
+   const expected=found?Number(!rows[i].includes(k)):2
+   choose(t,'first',slips[f]);choose(t,'second',labels[expected])
+   const x=t.pick('grade'),{first,second}=t.s
+   types.add(slips[f]+'/'+expected)
+   assert.match(x.title,/两处都对/)
+   assert(x.plot.includes('查「'+tags[k]+'」'))
+   assert(!x.scene)
+   assert(x.contrast.includes(j===2?'撤下':!found?'同名':expected?'没有列':'列了'))
+   const third=f===3||!j?Number(!rows[i].includes((k+1)%7)):2
+   assert.equal(x.quiz[1][x.quiz[2]],labels[third])
+   assert.deepEqual(into(41,x.links[0].selection,144),{material:i,slip:f})
+   assert.equal(into(24,x.links[1].selection,144).material,i)
+   if(i===1)assert.equal(into(130,x.links[2].selection,144).table,Number(j===1))
+   if(n%19===0){
+     const a=t.pick('slip',(f+1)%5)
+     assert(a.waiting)
+     assert.deepEqual([t.s.first,t.s.second],[-1,second])
+     t.pick('slip',f);t.pick('first',first)
+     for(const [key,val,max]of [['table',j,3],['field',k,7]]){
+       const b=t.pick(key,(val+1)%max)
+       assert(b.waiting)
+       assert.deepEqual([t.s.first,t.s.second],[first,-1])
+       t.pick(key,val);t.pick('second',second)
+       assert.deepEqual(t.pick('grade'),x)
+     }
+   }
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,735)
+ assert.equal(types.size,9)
+ assert.deepEqual(t.s,course(144).initial)
+ assert(!into(24,{tab:3},144));assert(!into(41,{tab:2},144))
+ assert.equal(into(62,{tab:1,aspect:3},144).slip,2)
+ assert.equal(into(93,{tab:0,other:1},144).material,1)
+ assert(!into(93,{tab:0,other:0},144))
+ assert(!into(127,{tab:2,mask:0},144))
+ assert.equal(into(127,{tab:2,mask:2},144).slip,1)
+ assert(!into(130,{tab:0,chartNo:1,organ:3},144))
+ assert.equal(atRow('R33',2,144).slip,4)
+})
