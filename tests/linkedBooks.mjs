@@ -748,6 +748,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(128);await act('restart',0);await act('segment',2);await act('read',1);await has('studyHeading',/下行/)
  await act('segment',4);await has('studyHeading',/未读解释/);await act('tab',1);await act('verify',1);await has('studyGraphic',/油脂/)
  await act('seed',4);await has('studyGraphic',/本项待核/);await act('verify',1);await has('studyGraphic',/滑与薄/);await fits()
+ // V5.129 两术比较与方中异名
+ await open(129);await act('restart',0);await act('mask',2);await has('studyGraphic',/兼甘/)
+ await act('question',0);await has('studyHeading',/待核/);await act('tab',1);await act('kind',2);await act('tagNo',2);await has('studyGraphic',/相合/)
+ await act('member',1);await has('studyGraphic',/等待标记/);await has('studyGraphic',/身份尚待核实/);await fits()
+ await open(91);await act('tab',2);await act('sense',2);await act('answer',0);await has('studyFeedback',/代写四气/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

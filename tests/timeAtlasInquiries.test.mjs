@@ -1405,3 +1405,20 @@ test('V5.128 根段、皮心与方向独立，五子换项撤依据，旧课逐�
   assert.equal(b.quiz[1][1].startsWith('名称和方向'),!!a.quiz[2])
  }
 })
+
+test('V5.129 环境与性味各自撤换，名称异读不合并，同地换物另问未载的状态',()=>{
+ for(let mask=0;mask<8;mask++)for(let question=0;question<3;question++){
+  const t=view(129,{mask,question})
+  assert.equal(t.quiz[2],mask&(1<<question)?Number(question!==0):2)
+  assert.equal(t.plot.includes('兼甘'),!!(mask&2))
+ }
+ for(let kind=0;kind<3;kind++){
+  const x=play(129,{tab:1,kind},['tagNo',kind],['member',1])
+  assert.match(x.plot,/茵陈.*青蒿.*等待标记.*身份尚待核实/)
+  assert.equal(x.quiz[2],kind)
+ }
+ const errors=[0,1,2].map(sense=>view(91,{tab:2,sense}).wrong[0])
+ assert.equal(new Set(errors).size,3)
+ assert.match(play(93,{stateNo:2},['other',1]).quiz[3],/缺少山药/)
+ assert.match(view(93,{stateNo:0}).quiz[0],/撤去状态/)
+})
