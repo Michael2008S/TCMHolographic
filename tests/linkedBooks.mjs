@@ -945,6 +945,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await chooseLabel('second','没出现');await act('grade',0);await has('studyHeading',/两处都对/)
  await act('frame',4);await chooseLabel('second','待查设想');await act('grade',0);await has('studyHeading',/两处都对/)
  await act('setNo',1);await has('studyGraphic',/已选 1 \/ 2/);await fits()
+ // 从「思」的次序读到情志表，再换到只有表头含「志」的情形。
+ await open(16);await act('tab',3);await act('stepIndex',3)
+ await el('studyOptions').getByRole('button',{name:/形神辨义/}).click()
+ await checkBlank();await chooseLabel('first','思');await chooseLabel('second','脾')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('related',2)
+ await checkBlank();await chooseLabel('first','思');await chooseLabel('second','反复')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('back',0)
+ await act('card',2);await chooseLabel('first','志');await chooseLabel('second','本栏未列')
+ await act('grade',0);await has('studyText',/表头/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

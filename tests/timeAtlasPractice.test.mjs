@@ -826,3 +826,45 @@ test('V5.146 六个符号换搭档，主气和五气只按字核对，短句保�
  assert(!into(115,{tab:0,limit:1},146))
  assert.equal(into(87,{tab:2,item:3,weather:1},146).frame,2)
 })
+
+test('V5.147 思维六步、五神与五志各自补字，类名和说明不计入项目',()=>{
+ const t=open(147),seen=new Set()
+ const values=[c.thinking.map(r=>r[0]),c.spirits,c.axes[12][1]]
+ const places=[c.thinking.map(r=>r[1]),c.axes[8][1],c.axes[8][1]]
+ for(let n=0;n<48;n++){
+   const {card:i,target:j}=t.s
+   const source=i<6?0:i<11?1:2
+   const term=values.flat()[i]
+   seen.add(i+'/'+j)
+   const pos=values[j].indexOf(term)
+   choose(t,'first',term)
+   choose(t,'second',pos<0?'本栏未列':places[j][pos])
+   const x=t.pick('grade'),{first}=t.s
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[1][x.quiz[2]],'意志思'.includes(term)?'两栏':'一栏')
+   const {id,index}=x.teachers[0]
+   assert.equal(atRow(id,index,147).card,i)
+   assert.equal(into(16,x.links[0].selection,147).card,i)
+   assert(!x.scene)
+   if(term==='志'&&j===2)assert.match(x.contrast,/表头/)
+   const other=x.links.find(l=>l.version===147)
+   assert.equal(!!other,pos>=0&&source!==j)
+   if(other){
+     const reverse=open(147,other.selection)
+     assert.deepEqual(reverse.read().links.find(l=>l.version===147).selection,{card:i,target:j})
+   }
+   assert(t.pick('target',(j+1)%3).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[first,-1])
+   t.pick('target',j)
+   choose(t,'second',pos<0?'本栏未列':places[j][pos])
+   assert.deepEqual(t.pick('grade'),x)
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,48);assert.deepEqual(t.s,course(147).initial)
+ t.pick('card',5);t.pick('lens',1);assert.equal(t.s.card,10)
+ t.pick('lens',2);assert.equal(t.s.card,15)
+ assert(!into(76,{tab:1,sense:2},147))
+ assert.equal(into(76,{tab:1,sense:1},147).card,13)
+ assert(!into(114,{tab:0,slot:2},147))
+ assert.deepEqual(into(114,{tab:0,slot:3,organ:2},147),{card:13,target:0})
+})

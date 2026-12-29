@@ -974,6 +974,21 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='带入练习 · 六气与六淫辨义'
    }
+   if(item.version===147){
+     let card=-1
+     if(version===16&&s.tab===2)card=s.cell+6
+     if(version===16&&s.tab===3)card=s.stepIndex
+     if(version===20&&s.tab===2&&s.axis===12)card=11+s.organ
+     if(version===34&&s.tab===0)card=s.moment
+     if(version===34&&s.tab===2)card=11+s.organ
+     if(version===76&&s.tab===0)card=11+s.emotion
+     if(version===76&&s.tab===1&&s.sense!==2)card=s.sense?13:3
+     if(version===76&&s.tab===2)card=[15,10,14][s.word]
+     if(version===114&&s.tab===0&&s.slot===3)card=11+s.organ
+     if(card<0)continue
+     selection={card,target:card>=11||card===8?0:card===3||card>=6?2:1}
+     label='带入练习 · 形神辨义'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
