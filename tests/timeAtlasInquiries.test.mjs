@@ -781,3 +781,18 @@ test('V5.98 宣降六格分开补对象，换行保存方向，云雨不能补�
  }
  assert.equal(view(98,{tab:1,scale:0}).quiz[2],0)
 })
+
+test('V5.99 三喻单独撤据，总称只改分组，部位与字形各自独立',()=>{
+ for(let region=0;region<3;region++)for(let mask=0;mask<8;mask++)for(let places=0;places<=1;places++){
+  const v=view(99,{region,mask,places})
+  assert.equal(v.quiz[2],mask&(1<<region)?region:3)
+  assert.equal(v.plot.includes('上焦'),!!places)
+  const whole=play(99,{region,mask,places},['tab',1])
+  assert.match(whole.plot,/一焦/)
+  assert(!whole.scene&&!whole.plot.includes('上焦'))
+  assert.equal(whole.plot.split('缺动作').length,v.plot.split('缺动作').length)
+ }
+ assert.equal(view(99,into(17,{lens:3,region:2},99)).quiz[2],2)
+ assert.equal(view(99,into(51,{tab:3,context:1},99)).quiz[2],1)
+ for(const glyph of [0,1])assert.equal(view(99,{tab:2,glyph,question:1}).quiz[2],1)
+})

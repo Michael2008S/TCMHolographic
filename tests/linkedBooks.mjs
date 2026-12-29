@@ -567,6 +567,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyGraphic',/卫气/);await has('studyGraphic',/异物/);await fits()
  await act('cell',3);await act('answer',1);await has('studyFeedback',/答对/)
  await act('tab',2);await act('both',1);await act('weather',1);await act('answer',1);await has('studyFeedback',/答对/);await fits()
+ // V5.99 一焦、三焦与雾沤渎
+ await open(99);await act('restart',0);await act('region',2);await act('places',0);await act('answer',2);await has('studyFeedback',/答对/)
+ await act('mask',3);await act('places',1);await act('answer',3);await has('studyFeedback',/答对/)
+ await act('tab',1);await has('studyGraphic',/一焦/);await has('studyGraphic',/缺动作/);await act('context',1);await fits()
+ await act('tab',2);await act('glyph',1);await act('question',1);await has('studyGraphic',/所指待核/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -2,6 +2,7 @@
 const arrivals={
  97:{"46.1":{},"45.2":{},"71.0":{"tab":2},"29.4":{"tab":1},"75.2":{"tab":1}},
  98:{"29.1":{},"48.0":{"tab":1},"69.1":{"object":2},"72.1":{"tab":1},"84.0":{"object":1}},
+ 99:{"17.0":{},"51.0":{"tab":1},"51.1":{"tab":2},"51.3":{"tab":1},"69.2":{"tab":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -612,6 +613,11 @@ export function seminarLinks(shelves,version,s){
      if(version===29)selection={object:s.object,column:s.direction}
      if(version===48)selection={tab:1,column:s.breath===0?1:0}
      label=version===97?'从方向再问对象':'对照宣与肃的两列'
+   }
+   if(item.version===99){
+     if(version===17)selection=s.lens===4?{tab:1,context:1}:{region:s.region}
+     if(version===51&&s.tab===3)selection={tab:1,context:s.context}
+     label='三焦 · 拿掉位置再看动作'
    }
    options.push({version:item.version,selection,label})
  }
