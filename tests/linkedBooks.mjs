@@ -937,6 +937,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await act('subjectNo',17);await has('studyGraphic',/已选 1 \/ 2/)
  await chooseLabel('first','两边都无');await act('grade',0);await has('studyText',/另说/)
  await act('related',0);await has('studyHeading',/精室/);await act('back',0);await has('studyHeading',/两处都对/);await fits()
+ // 同字换表，短句中有记录、设想或单独一个字。
+ await open(22);await act('tab',2);await act('evil',5)
+ await el('studyOptions').getByRole('button',{name:/六气与六淫辨义/}).click()
+ await checkBlank();await chooseLabel('first','向上腾动');await chooseLabel('second','两处')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('frame',0)
+ await chooseLabel('second','没出现');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('frame',4);await chooseLabel('second','待查设想');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('setNo',1);await has('studyGraphic',/已选 1 \/ 2/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -965,6 +965,15 @@ export function seminarLinks(shelves,version,s){
      if(!selection)continue
      label=version===99?'换问分类 · 脏腑分类对读':'带入练习 · 脏腑分类对读'
    }
+   if(item.version===146){
+     if(version===22&&s.tab===2)selection={evil:s.evil}
+     else if(version===20&&s.tab===2&&s.axis===5)selection={evil:[0,2,3,4,1][s.organ],frame:0}
+     else if(version===39&&s.tab===3&&!s.causeMode)selection={evil:s.element,frame:3}
+     else if(version===87&&s.tab===2)selection={evil:s.item,frame:s.weather?2:3}
+     else if(version===115&&s.tab===0&&s.limit>=2)selection={evil:[2,4,5][s.limit-2],frame:s.weather?2:3}
+     else continue
+     label='带入练习 · 六气与六淫辨义'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

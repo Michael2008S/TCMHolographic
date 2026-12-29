@@ -785,3 +785,44 @@ test('V5.145 两列覆盖每个候选和两个计法，角色名不替换对象�
  assert.deepEqual(atRow('R22',0,145),{})
  assert.equal(into(13,{organ:4},145).subjectNo,4)
 })
+
+test('V5.146 六个符号换搭档，主气和五气只按字核对，短句保留来源边界',()=>{
+ const t=open(146),seen=new Set()
+ const icons=['拂动换向','两边收紧','热流散开','沉重黏连','少润开裂','向上腾动']
+ const counts=['没出现','一处','两处']
+ const membership=[[1,1,1,1,1,0],[1,1,0,1,1,2]]
+ for(let n=0;n<72;n++){
+   const {evil:i,frame:f,setNo:g}=t.s
+   const expected=f<2?counts[membership[f][i]]:['现场记录','词条说明','待查设想','缺上下文'][f-2]
+   seen.add([i,f,g].join('/'))
+   choose(t,'first',icons[i]);choose(t,'second',expected)
+   const x=t.pick('grade'),{first,second}=t.s
+   assert.match(x.title,/两处都对/)
+   assert(x.bodyText.includes(c.evils[i][1]))
+   assert.equal(x.quiz[1][x.quiz[2]],counts[membership[f===1?0:1][i]])
+   assert.equal(x.links[0].selection.evil,i)
+   assert.equal(x.links[1].selection.element,i)
+   assert.equal((x.plot.match(/<g transform=/g)||[]).length,3)
+   if(f===1)assert(x.plot.indexOf('少阳相火')<x.plot.indexOf('太阴湿土'))
+   if(i===5)assert(!x.links.some(l=>l.version===20))
+   assert(!x.scene)
+   assert(t.pick('setNo',1-g).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[-1,second])
+   t.pick('setNo',g);t.pick('first',first)
+   assert(t.pick('frame',(f+1)%6).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[first,-1])
+   t.pick('frame',f);t.pick('second',second)
+   assert.deepEqual(t.pick('grade'),x)
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,72)
+ assert.deepEqual(t.s,course(146).initial)
+ for(const [j,i]of [0,2,3,4,1].entries()){
+   assert.deepEqual(into(20,{tab:2,axis:5,organ:j},146),{evil:i,frame:0})
+   assert.equal(atRow('D6',j,146).evil,i)
+ }
+ assert.equal(into(22,{tab:2,evil:5},146).evil,5)
+ assert(!into(22,{tab:1},146));assert(!into(39,{tab:3,causeMode:1},146))
+ assert(!into(115,{tab:0,limit:1},146))
+ assert.equal(into(87,{tab:2,item:3,weather:1},146).frame,2)
+})
