@@ -23,6 +23,7 @@ const arrivals={
  117:{"38.2":{},"38.3":{"tab":1},"58.0":{"tab":1},"58.1":{},"58.2":{"tab":2},"58.3":{"tab":2},"71.1":{}},
  118:{"43.1":{"tab":1},"43.2":{},"59.2":{},"89.2":{"tab":2},"90.0":{"tab":1},"90.3":{},"40.0":{}},
  119:{"21.2":{},"32.3":{},"40.4":{"tab":1},"64.3":{"tab":1,"term":2},"81.1":{},"81.2":{}},
+ 120:{"60.0":{"tab":1},"60.1":{"tab":2},"60.2":{},"84.1":{"tab":2},"90.0":{},"43.2":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -762,6 +763,11 @@ export function seminarLinks(shelves,version,s){
      if(version===40&&s.rule===1)selection={tab:1,term:1}
      if(version===32)selection={ask:1,inside:s.side}
      label='时点、内外、主次分开读'
+   }
+   if(item.version===120){
+     if(version===60&&s.tab===0)selection={tab:1,sample:s.sample,report:s.report,observe:s.observe}
+     if(version===118)selection={clock:s.moment===0?0:s.moment===1?1:2}
+     label='保留原名，复核两次比较的条件'
    }
    options.push({version:item.version,selection,label})
  }

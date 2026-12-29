@@ -677,6 +677,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('ask',1);await act('answer',3);await has('studyFeedback',/答对/);await fits()
  await act('tab',1);await act('term',2);await act('scale',2);await has('studyHeading',/问题相合/)
  await act('tab',2);await act('example',1);await act('hint',1);await has('studyGraphic',/燃料/)
+ // V5.120 证与指标的纵向比较
+ await open(120);await act('restart',0);await act('also',2);await act('clock',1);await act('answer',3);await has('studyFeedback',/答对/)
+ await act('tab',1);await act('report',1);await has('studyHeading',/同次采集/);await act('tab',2);await act('mask',6);await has('studyGraphic',/待检假说/);await fits()
+ await open(84);await act('tab',2);await act('topic',0);await act('claim',1);await act('progressCheck',1);await has('studyGraphic',/尚未做验证/)
+ await has('studyVersion',/^V5\.84 /)
+ if(phone)await el('studyNext').click()
+ else await act('shelf',11)
+ await has('studyVersion',/^V5\.85 /)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

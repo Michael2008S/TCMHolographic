@@ -1202,3 +1202,41 @@ test('V5.119 合并时点只撤先后，内外仍可独读，正反和反佐不�
  assert.equal(studyTopic('正治与反治的区别').version,119)
  assert.equal(exactStudy('正治与反治的区别').version,119)
 })
+
+test('V5.120 首次记录不被复核改写，时点与兼项独立核对，同一采集和多因假说均不算验证',()=>{
+ for(let rule=0;rule<3;rule++)for(let also=0;also<3;also++)for(let clock=0;clock<3;clock++){
+  const x=view(120,{rule,also,clock})
+  assert.match(x.plot,/甲组 · 原标准 · 有乙项/)
+  assert.equal(x.quiz[2]===0,!rule&&!also&&!clock)
+ }
+ for(const sample of [0,1])for(const report of [0,1]){
+  const e=into(60,{sample,report,observe:1},120)
+  const x=play(120,e,['report',1-report])
+  assert.equal(x.quiz[2],sample)
+  assert.equal(x.plot,view(60,{sample,report:1-report,observe:1}).plot)
+ }
+ for(let mask=0;mask<8;mask++)assert.equal(view(120,{tab:2,mask}).quiz[2],Number(!!mask))
+ for(let topic=0;topic<2;topic++){
+  const x=play(84,{tab:2,topic},['claim',topic+1],['progressCheck',1])
+  assert.match(x.plot,/尚未做验证/)
+  assert.equal(x.quiz[2],1)
+ }
+})
+
+test('课内选项与讲堂导航使用不同的操作名',()=>{
+ const keys=new Set(['back','step','answer','jump','teacher','deeper','retry','shelf','related','lesson'])
+ for(const m of seminars){
+  const state=Object.keys(m.initial)
+  assert.deepEqual(state.filter(key=>keys.has(key)),[],'V5.'+m.version)
+ }
+ for(const topic of [0,1]){
+  const s={tab:2,topic,claim:topic+1}
+  for(const n of [0,1,2]){
+   const x=play(84,s,['progressCheck',n])
+   assert.match(x.plot,/核对进度/)
+   assert.doesNotMatch(x.controls,/data-study="step"/)
+   const reset=play(84,s,['progressCheck',n],['topic',1-topic])
+   assert.doesNotMatch(reset.plot,/核对进度/)
+  }
+ }
+})
