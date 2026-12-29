@@ -2,7 +2,7 @@ import {studyWording} from './teacherWording.js'
 import {readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
 import {readPacket,readPairs,pairMatches} from './teacherReadingIndex.js'
 import {bookSeminars,shelves} from './timeAtlasLibrary.js'
-import {relatedStudy,studyPages} from './teacherStudy.js'
+import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
 import {columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
 import {waterDrawing} from './teacherWater.js'
@@ -141,6 +141,8 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            if(!related(results,{q:raw}))results.append(el('p',isLocal?'对读目录未命中。请用关键词或编号。':'请在个人课堂或本地研读库中使用经典对读。'))
            return
          }
+         const exact=openStudy&&exactStudy(raw)
+         if(exact)results.append(button('研习 · '+exact.name,()=>{panel.close();openStudy(exact)}))
          const first=match?.item
          if(first)results.append(el('h3','可直接讲解'),jump(first))
          const found=[...bookLessons.values()].filter(t=>t.id!==first?.id&&
@@ -154,7 +156,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            results.append(el('h3','从问题找材料'),el('p','按相同字词或主题找到的候选。选一项查看观络讲解和适用范围。','byline'),
              sliceBy(suggestions,6,({item:t,hits})=>jump(t,t.id+'　'+t.title+'　·　'+hits.join('、'))))
          }
-         if(!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
+         if(!exact&&!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
          return
        }
        const chips=el('div',null,'readingChips')

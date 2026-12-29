@@ -5,6 +5,7 @@ const arrivals={
  99:{"17.0":{},"51.0":{"tab":1},"51.1":{"tab":2},"51.3":{"tab":1},"69.2":{"tab":1}},
  100:{"15.0":{},"29.0":{},"48.1":{},"67.0":{},"69.2":{"tab":1},"88.0":{"tab":1}},
  101:{"14.2":{},"28.3":{},"47.0":{},"47.1":{},"78.1":{"tab":2}},
+ 102:{"14.0":{},"28.2":{},"45.0":{"tab":1},"48.0":{},"68.1":{"tab":1},"69.1":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -636,6 +637,15 @@ export function seminarLinks(shelves,version,s){
       else selection={predicate:s.job===4?1:2}
      }
      label=selection.tab===1?'统和藏在哪里相交':'看同一主语下的不同动词'
+   }
+   if(item.version===102){
+     if(version===14||version===28){
+      const kind=version===28?s.kind:s.qi-10
+      if(kind>=0&&kind<4)selection={pair:[0,0,1,2][kind],focus:kind?1:0}
+     }
+     if(version===101)selection={tab:2,job:1}
+     if(version===98&&s.object===2)selection={tab:2}
+     label='水谷这一笔 · 根本、参与还是充养'
    }
    options.push({version:item.version,selection,label})
  }

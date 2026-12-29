@@ -4,6 +4,7 @@ import {shelves,goDeeper,bookSeminars} from '../src/timeAtlasLibrary.js'
 import {lessons,studyTopic} from '../src/timeAtlasStudy.js'
 import {seminars} from '../src/timeAtlasSeminars.js'
 import {materialIndex} from '../src/timeAtlasStudyContext.js'
+import {exactStudy} from '../src/teacherStudy.js'
 import {resolveReading} from '../src/teacherBooks.js'
 import {read,at} from '../src/timeAtlasCycles.js'
 
@@ -843,4 +844,37 @@ test('V5.101 四个谓词分别取证，藏统交集和同段复用不相混',()
   assert.equal(d.quiz[2],extend)
   assert.equal(d.plot.split('BRCNUDL2').length,2+repeat)
  }
+})
+
+test('V5.102 元宗营卫六配对和八种材料组合，撤据只改所涉线',()=>{
+ const pairs=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]
+ for(let p=0;p<6;p++)for(let mask=0;mask<8;mask++){
+  const x=view(102,{pair:p,mask})
+  const want=pairs[p].reduce((acc,i,j)=>{
+    const required=[5,3,1,1][i]
+    return acc+((mask&required)===required?0:1<<j)
+  },0)
+  assert.equal(x.quiz[2],want)
+  assert.deepEqual(x.links.map(q=>q.selection.kind),pairs[p])
+ }
+ assert.equal(play(102,{},['mask',5]).quiz[2],2)
+ assert.equal(play(102,{},['mask',3]).quiz[2],1)
+ assert.equal(play(102,{tab:1},['source',1],['mask',5]).quiz[2],0)
+ assert.equal(play(102,{tab:2},['together',0]).quiz[2],0)
+ assert.equal(view(102,into(101,{},102)).quiz[2],1)
+ for(let qi=10;qi<14;qi++){
+  const t=into(14,{qi},102)
+  assert.equal(pairs[t.pair][t.focus],qi-10)
+ }
+})
+
+test('研读目录补齐既有精确课程，安全问题不借部分命中切课',()=>{
+ const terms='气与炁 五轮 八廓 神明之心 命门穴 少火与壮火 君火与相火 精室 女子胞 阴阳转化 阴阳格拒 痰饮 同邪异应 证型与证候 正治与反治 奇经八脉 经别 经筋 皮部 经水 十二官'.split(' ')
+ for(const term of terms){
+  const {name,...target}=exactStudy(term)
+  assert(name)
+  assert.deepEqual(target,studyTopic(term))
+  view(target.version,target.selection)
+ }
+ for(const term of ['我应该服什么','今天的脉正常吗','五轮能治眼病吗','脾升胃降','constructor'])assert.equal(exactStudy(term),undefined)
 })

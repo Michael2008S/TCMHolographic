@@ -24,7 +24,7 @@ function axis({motion:m}){
    text(79,194,'原向不动',gold)+text(240,194,status[m],tone)+
    (m===2?text(240,20,'反向',rose):m===3?text(240,168,'仅知有变',blue):'')),
   bodyText:detail[m],scene:pair(),caption:'传统升降示意。长短只分两档，空圈表示方向无据，不能当作零。',
-  contrast:'受纳说的是接进来。单凭这一项，也认不出胃气往哪里走。',
+  contrast:'脾升不足只谈脾侧力度。胃的方向需另查，受纳本身也不提供方向。',
   bids:'BRRMZU49 BRESR44M AREVH5E8',links:[reading('回看中焦和外侧的分工',46,{tab:1})],
   quiz:['这一笔应怎样画？',['原向保留','缩短仍向下','改为向上','方向留空'],Math.min(m,3),detail[m]],
   wrong:{1:'短箭仍然断言向下，需要有下行的记录。',2:'要核对有没有相反的方向词。',3:'先找记录中有没有明确的方向。'}}

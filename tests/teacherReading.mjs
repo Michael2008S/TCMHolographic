@@ -84,6 +84,20 @@ for(const phone of [false,true])await preview(async({p,tap,ask,shot})=>{
  await tap('#openReadingDesk')
  await present(/两册研读目录/)
  await checkDocument(modal.getByRole('searchbox'))
+ const bookInput=modal.getByRole('searchbox',{name:'书课检索'})
+ for(const word of ['五轮','经筋','痰饮','正治与反治']){
+   await bookInput.fill(word)
+   await modal.getByRole('button',{name:/^研习 · /}).first().waitFor()
+   assert.doesNotMatch(await modal.innerText(),/内置书课未命中/)
+ }
+ await bookInput.fill('元宗营卫的共同来路与不同职分')
+ await choose('联读 · 元宗营卫的共同来路与不同职分')
+ await study.locator('#studyVersion').getByText(/V5\.102 /).waitFor()
+ await study.locator('#leave').click()
+ await study.waitFor({state:'detached'})
+ await tap('#openReadingDesk')
+ await present(/两册研读目录/)
+ await bookInput.fill('')
  await modal.locator('input[type=file]').setInputFiles({name:'wrong.json',mimeType:'application/json',buffer:Buffer.from('{}')})
  await modal.getByText(/与当前应用版本不匹配/).waitFor()
  for(const [word,source] of [['采药法时','BRL7XLHK'],['升降法时','ARCKE46F'],['五味互含','ARWLCM3Q'],['显候与隐候','ARJBU4VZ']]){
