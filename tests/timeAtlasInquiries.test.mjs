@@ -1438,3 +1438,15 @@ test('V5.130 二十五格同名回查独立于图位，换金类规则只换例�
  assert.equal(new Set([0,1,2,3].map(meaning=>view(130,{tab:2,method:2,meaning}).plot)).size,4)
  for(let taste=0;taste<5;taste++)assert.equal(view(130,{tab:2,taste}).quiz[2],taste===2?0:1)
 })
+
+test('V5.131 质疑只落在制约解释，首条关系不变，未决不能作反证，沿革另问',()=>{
+ const x=view(131,{tab:1}),y=play(131,{tab:1},['pin',2],['challenge',1])
+ assert(y.plot.includes('理由待核')&&!x.plot.includes('理由待核'))
+ assert.deepEqual(y.bids.slice(0,3),x.bids)
+ assert.match(y.plot,/温脾与统血.*兼有反向/)
+ assert.deepEqual(play(131,{tab:1,challenge:1},['challenge',0]).bids,x.bids)
+ for(const challenge of [0,1])for(let ask=0;ask<3;ask++)
+  assert.equal(view(131,{tab:2,challenge,ask}).quiz[2],Number(!challenge||ask!==0))
+ assert.equal(new Set([0,1,2,3].map(question=>view(95,{tab:1,question}).quiz[0])).size,4)
+ assert.match(view(95,{tab:1,question:3,chronicle:0}).quiz[3],/解释对象/)
+})

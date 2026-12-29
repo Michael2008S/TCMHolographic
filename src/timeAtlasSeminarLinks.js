@@ -34,6 +34,7 @@ const arrivals={
  128:{"62.0":{},"62.1":{},"62.2":{"tab":2},"92.0":{},"92.1":{"tab":2}},
  129:{"91.0":{},"92.2":{},"93.1":{},"75.0":{"tab":2}},
  130:{"33.0":{},"33.1":{},"41.0":{},"61.1":{"tab":2},"64.3":{"tab":2,"method":2},"91.1":{}},
+ 131:{"47.0":{},"64.3":{"tab":1},"94.2":{"tab":1},"95.0":{"tab":2},"96.2":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -836,6 +837,12 @@ export function seminarLinks(shelves,version,s){
      if(version===125)selection={chartNo:0,organ:2}
      if(version===128)selection={tab:1,organ:3}
      label='图位与归经分栏 · 查同名条'
+   }
+   if(item.version===131){
+     if(version===101&&s.tab===1)selection={basis:s.extra}
+     if(version===64)selection={tab:1,challenge:1}
+     if(version===130)selection={tab:2}
+     label='保留主旨 · 只标被质疑的一条理由'
    }
    options.push({version:item.version,selection,label})
  }

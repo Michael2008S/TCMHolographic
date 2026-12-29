@@ -30,22 +30,26 @@ function compareReadings({dispute:i,challenge:h,source:s,bridge:b}){
 const history=[
  ['起点','作者回溯较早的方论，将儿科语境与补精的解释相联。','BR66NSQC BR37R37B'],
  ['转向','按作者的梳理，宋明之间偏重补精，明以后谈补阴渐多。这一分期还需独立史料核实。','BR6FFKEU BR2LWK3P'],
- ['祖方','作者强调后来的论述可以沿用、变化和借鉴。这个评价没有比较作用强度。','BRQLJ3SW BR7Z6WQL']
+ ['祖方','作者强调后来的论述可以沿用、变化和借鉴。这个评价没有比较作用强度。','BRQLJ3SW BR7Z6WQL'],
+ ['质疑','把补精和补阴看成同一个意思吗？这个疑问针对解释的界限。','BREE7JEY BRT8URS7 BRFVLXFL']
 ]
 function origin({chronicle:i,question:j}){
  const [label,note,ids]=history[j]
- const can=i||j===2,why=can?note:'沿革材料已经收起，不能从名称复原历史次序。'
+ const can=i||j>=2,why=can?note:'沿革材料已经收起，不能从名称复原历史次序。'
  const track=i?figure('作者列举的方义重心变化。此处未用独立史料证实',137,
   tag(67,44,'补精',gold,112)+arrow(129,44,190,44,mint)+tag(253,44,'补阴',mint,112)+text(160,103,'作者的分期 · 须另证',blue,15)):
    ledger([['沿革','未列时间证据','',false]])
  return {title:fixed+' · '+label+' · '+(can?'作者所述':'待查'),
-  controls:row('分辨历史叙述与评价','question',history.map(a=>a[0]),j)+group('沿革单独核查',pick('chronicle',1-i,i?'收起沿革':'恢复沿革',!!i)),
+  controls:row('分辨历史叙述与评价','question',history.map(a=>a[0]),j,2)+group('沿革单独核查',pick('chronicle',1-i,i?'收起沿革':'恢复沿革',!!i)),
   plot:track+compare(label,why,'另问研究证据','文中谈到制剂与质量研究，不能自动作这一方解的历史或临床佐证。'),
   caption:'保留祖方的概念，不把后人的解释倒推为最初原意。',bodyText:why,
   contrast:'方论沿革按作者观点转述。历史分期与大小强弱均需另有依据。',
-  bids:'BRQLJ3SW BR7Z6WQL BRJSC8HK '+(i?'BR66NSQC BR6FFKEU BR2LWK3P '+ids:''),
+  bids:'BRQLJ3SW BR7Z6WQL BRJSC8HK '+(i?'BR66NSQC BR6FFKEU BR2LWK3P ':'')+(can?ids:''),
   rows:[2,3],links:[reading('回到方意与证据',66,{tab:3})],
-  quiz:['祖方这个称呼说明什么？',['作用最强','后人可以取法'],1,'作者讨论的是影响与借鉴，并未排序作用。']}
+  quiz:j===2?['祖方这个称呼说明什么？',['作用最强','后人可以取法'],1,'作者讨论的是影响与借鉴，并未排序作用。']:
+   j===3?['本题提出的质疑针对哪一层？',['两种解释能否等同','实际作用排序'],0,'先分清解释对象，没有引入效果对照。']:
+   !i?['收起沿革后，还能确定重心转变的时间吗？',['能','尚待史料'],1,why]:
+   ['“'+label+'”在这里属于哪类材料？',['沿革转述','作用实测','效果评价'],0,'叙述还要另据史料复核。']}
 }
 const angles=[['一对 · 寒温',0,1],['一对 · 补泻',1,1],['整方 · 补泻',1,2]]
 function eyes({axis,level,eye,reveal,scaleCheck},c){
