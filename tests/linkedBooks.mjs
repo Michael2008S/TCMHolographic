@@ -954,6 +954,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('grade',0);await has('studyHeading',/两处都对/);await act('back',0)
  await act('card',2);await chooseLabel('first','志');await chooseLabel('second','本栏未列')
  await act('grade',0);await has('studyText',/表头/);await fits()
+ // 课堂卡片的左右位置不代表登记先后。
+ await open(40);await act('tab',1);await act('frame',1)
+ await el('studyOptions').getByRole('button',{name:/三栏词卡对读/}).click()
+ await checkBlank();await chooseLabel('first','卫气营血');await chooseLabel('second','只有排版')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('pickCard',1);await act('term',12)
+ await act('record',2);await checkBlank();await chooseLabel('second','乙先记');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('editing',0);await act('term',0)
+ await chooseLabel('first','六经病类');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

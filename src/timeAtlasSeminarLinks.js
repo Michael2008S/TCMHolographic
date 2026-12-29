@@ -989,6 +989,18 @@ export function seminarLinks(shelves,version,s){
      selection={card,target:card>=11||card===8?0:card===3||card>=6?2:1}
      label='带入练习 · 形神辨义'
    }
+   if(item.version===148){
+     if(version===59&&(s.tab===1||s.tab===0&&s.use===2)){
+       selection={left:s.termNo,right:(s.termNo+2)%6,record:0}
+       label='带入练习 · 三栏词卡对读'
+     }else if(version===40&&s.tab===1||version===59&&s.tab===2){
+       selection={left:[0,6,10][s.frame],right:[2,7,12][s.frame],record:0}
+       label='同栏换例 · 三栏词卡对读'
+     }else if(version===17&&s.tab===0&&s.lens===4){
+       selection={left:12,right:11,record:0}
+       label='换例练习 · 三栏词卡对读'
+     }else continue
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -24,9 +24,12 @@ function coordinates({site,nature}){
   quiz:questions[0],...across([reading('八纲里的两组问题',23,{tab:1,pair:nature?2:1}),reading('另看卦中的爻位',31)])}
 }
 // Named strata are a shared vocabulary, never an automatic mapping.
-export function frames({frame,readingMode},c,showMode=true){
+export function frameVocabulary(c){
  const six=[3,4,5,0,1,2].map(i=>c.yi.kin[i][0])
- const cols=[['六经',six],['卫气营血',['卫分','气分','营分','血分']],['三焦',['上焦','中焦','下焦']]]
+ return [['六经',six],['卫气营血',['卫分','气分','营分','血分']],['三焦',['上焦','中焦','下焦']]]
+}
+export function frames({frame,readingMode},c,showMode=true){
+ const cols=frameVocabulary(c)
  const notes=[
   ['书中从太阳至厥阴顺列六个病类。','原段另举越经传、表里传及直中，虚线跳过一格只示意越过中间项。','原段还提合病与并病。相邻点并列只作读图标志，具体组合与先后须另有材料。'],
   ['叶天士一段分卫、气、营、血。','只知一处分层，不能补齐先后各分。','从卫和气同时出现，再读营、血等层次也可能并见。不能依格子顺序规定每次只出现一层。'],

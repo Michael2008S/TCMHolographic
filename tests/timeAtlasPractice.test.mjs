@@ -868,3 +868,42 @@ test('V5.147 思维六步、五神与五志各自补字，类名和说明不计�
  assert(!into(114,{tab:0,slot:2},147))
  assert.deepEqual(into(114,{tab:0,slot:3,organ:2},147),{card:13,target:0})
 })
+
+test('V5.148 任意两张词卡区分目录与登记。跨栏不换算，同一项也可以有不同登记时点',()=>{
+ const t=open(148),seen=new Set()
+ const group=n=>n<6?0:n<10?1:2
+ const label=['六经病类','卫气营血','三焦分层']
+ const time=['只有排版','甲先记','乙先记','同时记','时间不全']
+ for(let n=0;n<845;n++){
+   const {left:i,right:j,record:r}=t.s
+   const order=group(i)!==group(j)?'跨栏不比':i===j?'同一项':i<j?'甲在前':'乙在前'
+   seen.add([i,j,r].join('/'))
+   choose(t,'first',label[group(i)]);choose(t,'second',time[r])
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[1][x.quiz[2]],order)
+   assert.equal(x.links[0].selection.frame,group(i))
+   assert(!x.scene)
+   const swapped=x.links.at(-1).selection
+   assert.deepEqual([swapped.left,swapped.right,swapped.record],[j,i,r])
+   if(group(i)===0)assert.equal(x.links.find(l=>l.version===59).selection.termNo,i)
+   if(n%41===0){
+     const {first,second}=t.s
+     assert(!t.pick('pickCard',1).waiting)
+     assert.equal(t.pick('term',(j+1)%13).waiting,true)
+     assert.deepEqual([t.s.first,t.s.second],[first,-1])
+     t.pick('term',j);t.pick('second',second)
+     t.pick('editing',0);t.pick('term',(i+1)%13)
+     assert.deepEqual([t.s.first,t.s.second],[-1,second])
+     t.pick('term',i);t.pick('first',first)
+     assert.deepEqual(t.pick('grade'),x)
+   }
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,845);assert.deepEqual(t.s,course(148).initial)
+ for(let termNo=0;termNo<6;termNo++)assert.equal(into(59,{tab:1,termNo},148).left,termNo)
+ assert(!into(59,{tab:0,use:0},148))
+ assert(!into(17,{tab:0,lens:3},148))
+ assert.equal(into(17,{tab:0,lens:4},148).left,12)
+ assert.equal(into(40,{tab:1,frame:1},148).left,6)
+})
