@@ -969,3 +969,24 @@ test('V5.107 同一个动词换对象或换材料会断线，贮与泄分开，�
  }
  assert.equal(play(107,{verb:1,obj:1,frame:1},['show',0]).quiz[2],1)
 })
+
+test('V5.108 十五段与三套刻度可以分别移动，空位不赋值，显用另核',()=>{
+ for(let k=0;k<2;k++)for(let i=0;i<7+k;i++){
+  const a=into(35,{tab:3,sequence:k,passage:i},108)
+  const x=play(108,a,['spoke',1]),y=play(108,a,['scale',2])
+  assert.equal(x.quiz[2],0)
+  assert.equal(y.quiz[2],2)
+  assert.equal(x.title.split(' · ')[0],y.title.split(' · ')[0])
+  assert.equal(play(108,a,['tab',1]).quiz[2],i===1?0:2)
+ }
+ for(let spoke=0;spoke<12;spoke++){
+  const h=ctx.hours[ctx.yi.hourAt(spoke)]
+  const y=view(108,{tab:2,spoke,scale:1})
+  assert(y.plot.includes(h.label)&&!y.plot.includes(h.name))
+  assert(view(108,{spoke,scale:1}).plot.includes(h.label))
+ }
+ const p=into(32,{spoke:11,scale:0},108)
+ assert.match(view(108,p).plot,/新一周/)
+ for(const m of [1,2])assert.doesNotMatch(play(108,p,['scale',m]).plot,/新一周|人生/)
+ assert.equal(play(108,{tab:1},['gloss',0]).quiz[2],2)
+})

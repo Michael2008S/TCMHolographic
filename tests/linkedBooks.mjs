@@ -617,6 +617,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('duty',3);await act('kind',1);await act('answer',4);await has('studyFeedback',/答对/)
  await act('tab',2);await act('level',1);await has('studyGraphic',/能藏/);await fits()
  await open(85);await act('tab',1);await act('item',4);await act('lens',2);await act('check',2);await has('studyGraphic',/对应 · /)
+ // V5.108 七八分期与人生消长
+ await open(108);await act('restart',0);await act('sequence',1);await act('passage',7);await act('spoke',1)
+ await has('studyHeading',/八八.*留空/);await act('scale',2);await has('studyHeading',/八八.*刻度已换/);await fits()
+ await act('tab',1);await act('passage',1);await act('answer',0);await has('studyFeedback',/答对/)
+ await act('tab',2);await act('scale',0);await act('spoke',11);await has('studyGraphic',/新一周/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
