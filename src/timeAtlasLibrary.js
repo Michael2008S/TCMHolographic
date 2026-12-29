@@ -1,6 +1,7 @@
 import {promptWording} from './teacherWording.js'
 import {seminarLinks} from './timeAtlasSeminarLinks.js'
 import {shuRows} from './timeAtlasStudyRivers.js'
+import {aside,edgeRows,notes,waterSelection} from './timeAtlasStudyWaterLines.js'
 import {duties} from './timeAtlasStudyDuties.js'
 // Only the catalogue is needed before the first request. A bare topic maps
 // to a local lesson. A sentence containing the topic is never a command.
@@ -40,6 +41,17 @@ function indexPractice(item){
      bind('Z'+(organ+1),rows[0],rows)
    }
    duties.forEach(({id},i)=>bind(id,positions[i],[positions[i]]))
+ }
+ if(item.version===137){
+   const rows=[]
+   edgeRows.forEach((k,i)=>{rows[k]=waterSelection(i)})
+   rows[7]=waterSelection(6,1,1)
+   rows[21]=waterSelection(aside)
+   notes.forEach((k,i)=>{
+     if(notes.indexOf(k)===notes.lastIndexOf(k))rows[k]=waterSelection(i)
+   })
+   rows[26]=waterSelection(6,1,1)
+   bind('water',{},rows)
  }
  return {...item,teachers,byRow,rows:[...new Set([...item.rows,...Object.keys(byRow)])]}
 }

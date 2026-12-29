@@ -847,6 +847,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await act('family',3);await act('example',0)
  await chooseLabel('first','肝');await chooseLabel('second','藏魂');await act('grade',0)
  await has('studyCaption',/不在人体上定位/);await fits()
+ // 补来处与补去向沿用同一方向。切到补充说明时不画新的箭头。
+ await open(15);await act('route',6);await act('at',1)
+ await el('studyOptions').getByRole('button',{name:/水液补路/}).click()
+ await has('studyHeading',/补来处 · 脾/);await checkBlank()
+ await chooseLabel('first','肾');await chooseLabel('second','温助运化');await act('grade',0)
+ await has('studyHeading',/两处都对/);await has('studyCaption',/肾 → 脾/)
+ await act('related',2);await checkBlank();await has('studyHeading',/补去向 · 肾/)
+ await act('segment',3);await chooseLabel('first','心');await chooseLabel('second','保留旁注');await act('grade',0)
+ await has('studyCaption',/仅作旁注/);await fits()
+ await act('family',1);await act('segment',1);await act('outlet',1)
+ await chooseLabel('first','呼气');await chooseLabel('second','排出体外');await act('grade',0)
+ await has('studyCaption',/肺 → 呼气/);await act('related',3);await checkBlank()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

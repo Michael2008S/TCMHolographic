@@ -338,3 +338,67 @@ test('V5.136 十八个主职与三层教师行一一对应，形神只作文字�
  assert.deepEqual(into(101,{tab:0,predicate:2},136),{organ:1,role:0})
  for(const [v,s] of [[13,{part:1}],[14,{tab:1}],[16,{tab:2,cell:5}],[47,{tab:1}],[101,{tab:0,predicate:1}]])assert(!into(v,s,136))
 })
+
+test('V5.137 十五条关系各问两端，汗和呼气可分读，图外补充不增加连线',()=>{
+ const t=open(137),seen=new Set(),used=new Set()
+ const expected=['接收传递','接收传递','清浊分路','排出体外','清浊分路','向上转输','排出体外','布散通行','布散通行','疏泄协助','向下传送','向上转输','向下传送','排出体外','温助运化']
+ const named=[2,4,5,6,8,9,10,11,12]
+ for(let n=0;n<33;n++){
+   const {edge:e,missing:m,outlet:o}=t.s
+   seen.add([e,m,o].join('.'))
+   const heart=e===15
+   const [a,b]=heart?[14,14]:c.waterEdges[e]
+   const name=k=>k===7?o?'呼气':'汗':c.waterNodes[k][0]
+   choose(t,'first',name(m?b:a))
+   choose(t,'second',heart?'保留旁注':expected[e])
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   const k=x.teachers[0].index
+   used.add(k)
+   const source=c.bookLessons.get('water').rows[k]
+   assert.deepEqual(atRow('water',k,137),{edge:e,missing:1,outlet:o})
+   if(heart){
+     assert.equal(k,21)
+     const diagram=x.plot.match(/<svg[^>]*>.*?<\/svg>/s)[0]
+     assert.doesNotMatch(diagram+x.caption,/→|<path\b|<line\b|<polyline\b/)
+     assert.match(diagram,/保留旁注/)
+     assert.equal(x.scene,undefined)
+     assert.match(x.caption,/不增加通路/)
+   }else{
+     assert.match(x.plot,/<path\b/)
+     assert.deepEqual([source.from,source.to],[name(a),name(b)])
+     assert(x.caption.includes(name(a)+' → '+name(b)))
+     assert.deepEqual(x.links[2].selection,{edge:e,missing:1-m,outlet:o})
+     assert.equal(x.quiz[2],named.includes(e)?0:1)
+     if(e===6)assert.equal(x.links[3].selection.outlet,1-o)
+     if(e===14)assert.match(x.contrast,/不沿这条线/)
+     if(e===9)assert.match(x.contrast,/不画液体/)
+   }
+   const [first,second]=x.links
+   const {route,at}=first.selection
+   assert.equal(c.waterPaths[route][1][at],b)
+   if(!heart)assert.equal(c.waterPaths[route][1][at-1],a)
+   assert.deepEqual(into(29,second.selection,137),{edge:e,missing:heart?1:0,outlet:o})
+   assert(t.pick('nextPair').waiting)
+ }
+ assert.equal(used.size,17)
+ assert.equal(seen.size,33)
+ assert.deepEqual(t.s,course(137).initial)
+})
+
+test('V5.137 从旧图当前点和左右两条出口倒查，可逐段带入，不把回读次序当箭头',()=>{
+ for(const [route,[,nodes]] of c.waterPaths.entries())for(const [at,here] of nodes.entries()){
+   const {edge,missing}=into(15,{route,at},137)
+   if(route===7){assert.equal(edge,15);continue}
+   assert.equal(missing,at===0?1:0)
+   assert.equal(c.waterEdges[edge][1-missing],here)
+ }
+ for(const [outlet,edges] of [[6,5,4,1,0],[6,5,4,1,0],[3,2,1,0],[13,12,10,5,4,1,0]].entries()){
+   for(const [edge,i] of edges.entries())for(const column of [0,1]){
+     const s=into(100,{tab:0,edge,column,left:column?3:outlet,right:column?outlet:0},137)
+     assert.deepEqual(s,{edge:i,missing:0,outlet:Number(outlet===1&&i===6)})
+   }
+ }
+ assert.deepEqual(into(67,{tab:0,route:1,at:3},137),{edge:2,missing:0,outlet:0})
+ for(const v of [29,67,100])assert(!into(v,{tab:1},137))
+})

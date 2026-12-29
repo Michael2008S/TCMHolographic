@@ -1,3 +1,4 @@
+import {waterGap} from './timeAtlasStudyWaterLines.js'
 import {fromDuty} from './timeAtlasStudyDuties.js'
 // 仅在旧课出现对应问题时推荐下一课。依赖课可以从任一页接续。
 const arrivals={
@@ -878,6 +879,11 @@ export function seminarLinks(shelves,version,s){
      selection=fromDuty(version,s)
      if(!selection)continue
      label='带入练习 · 职分辨词'
+   }
+   if(item.version===137){
+     selection=waterGap(version,s)
+     if(!selection)continue
+     label='带入练习 · 水液补路'
    }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
