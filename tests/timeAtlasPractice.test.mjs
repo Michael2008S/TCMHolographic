@@ -181,3 +181,60 @@ test('练习入口只匹配课堂名和约定短语，研读包开关不改变�
    assert.equal(studyTopic(name+'给我选穴'),undefined)
  }
 })
+
+test('V5.134 本行五格、兼性二十格、受助二十向和五条合述各取自己的讲解',()=>{
+ const organs='肝心脾肺肾',phases='木火土金水',sources=new Set(),pairs=new Set()
+ for(let a=0;a<5;a++){
+   const siblings=[0,1,2,3,4].filter(i=>i!==a),id='M'+(a+1)
+   for(let clue=0;clue<10;clue++){
+     const collective=clue===9,incoming=clue>=5&&!collective,home=clue===a
+     const b=clue<5?clue:collective?siblings[0]:siblings[clue-5]
+     const label=collective?'其余四脏':incoming?organs[b]:phases[b]
+     const role=collective?'合说其余四脏':incoming?'受另一脏影响':home?'本行':'兼性'
+     const s={organ:a,clue},t=open(134,s)
+     const old={organ:a,inner:b,tab:clue<5?0:1,lens:collective?2:incoming?1:0}
+     assert.deepEqual(into(33,old,134),s)
+     if(clue<5){
+       assert.deepEqual(into(20,old,134),s)
+       assert.deepEqual(into(25,{...old,tab:1},134),s)
+     }
+     assert.equal(t.read().scene,undefined)
+     choose(t,'second',role)
+     choose(t,'first',label)
+     const x=t.pick('grade')
+     assert.match(x.title,/两处都对/)
+     assert.equal(x.scene.lights.length,incoming?2:1)
+     assert.deepEqual(x.links[0].selection,old)
+     const row=home?a:collective?0:2*siblings.indexOf(b)+(incoming?2:1)
+     const teacher=home?'mutual':collective||incoming?id:id+'x'+(row+1)
+     const primary=x.teachers[0]
+     sources.add(primary.id+'.'+primary.index)
+     assert.deepEqual([primary.id,primary.index],[teacher,row])
+     assert.deepEqual(atRow(teacher,row,134),s)
+     const r=c.bookLessons.get(teacher).rows[row]
+     if(incoming){
+       assert.deepEqual([r.from,r.to],[organs[b],organs[a]])
+       assert.equal(x.links[1].selection.organ,b)
+       const back=open(134,x.links[1].selection).read()
+       const y=back.teachers[0]
+       assert.deepEqual([y.id,c.bookLessons.get(y.id).rows[y.index].from],['M'+(b+1),organs[a]])
+     }else if(collective){
+       assert.equal(r.to.split('、').length,4)
+       assert.match(x.contrast,/逐对/)
+       for(const i of siblings)assert.deepEqual(into(33,{...old,inner:i},134),s)
+     }else{
+       if(!home)assert.equal(r.to,phases[a]+'中之'+phases[b])
+       assert(x.bodyText.includes(c.inside[a][b].split('|')[0]))
+     }
+     pairs.add(t.s.first+':'+t.s.second)
+     assert(t.pick('nextPair').waiting)
+   }
+   for(const ext of ['', 'x2','x4','x6','x8'])for(let i=0;i<9;i++){
+     const j=(i-1)>>1
+     assert.deepEqual(atRow(id+ext,i,134),{organ:a,clue:i===0?9:i%2?siblings[j]:5+j})
+   }
+ }
+ assert.equal(sources.size,50)
+ assert.equal(pairs.size,9)
+ for(const [from,tab] of [[20,1],[25,0],[33,2]])assert(!into(from,{tab},134))
+})

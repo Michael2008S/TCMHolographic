@@ -16,6 +16,16 @@ function indexPractice(item){
  // A bare abbreviation remains on the existing disambiguation screens.
  if(item.version===133)shuRows.forEach(({points},channel)=>points.forEach(({code,alias},shu)=>
    bind(code,!alias&&{channel,shu},points.map((_,j)=>({channel,shu:j})))))
+ if(item.version===134){
+   const organs=[0,1,2,3,4]
+   bind('mutual',{organ:0,clue:0},organs.map(organ=>({organ,clue:organ})))
+   for(const organ of organs){
+     const others=organs.filter(i=>i!==organ),id='M'+(organ+1)
+     const rows=[{organ,clue:9},...others.flatMap((clue,i)=>[{organ,clue},{organ,clue:5+i}])]
+     bind(id,{organ,clue:organ},rows)
+     others.forEach((clue,i)=>bind(id+'x'+(2*i+2),{organ,clue},rows))
+   }
+ }
  return {...item,teachers,byRow,rows:[...new Set([...item.rows,...Object.keys(byRow)])]}
 }
 export const shelves=catalogue.map(indexPractice)

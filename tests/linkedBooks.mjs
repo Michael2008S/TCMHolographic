@@ -812,6 +812,19 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
    await act('first',1);await act('second',0);await act('grade',0);await act('retryPair',0);await checkBlank()
    await act('back',0);assert.equal(await text('studyHeading'),title)
  }
+ // 互藏要分清哪一边得助，合述只保留一项。
+ await open(20);await act('tab',0);await act('organ',3);await act('inner',4)
+ await el('studyOptions').getByRole('button',{name:/带入练习 · 互藏辨向/}).click()
+ await checkBlank();await chooseLabel('second','兼性');await chooseLabel('first','水');await act('grade',0)
+ await has('studyHeading',/两处都对/);await has('studyGraphic',/金中之水/);await fits()
+ await act('related',1);await checkBlank()
+ await chooseLabel('first','肾');await chooseLabel('second','受另一脏影响');await act('grade',0)
+ await has('studyGraphic',/肾 → 肺/);await has('studyHeading',/两处都对/)
+ await act('related',1);await checkBlank();await has('studyHeading',/肾/)
+ await act('back',0);await has('studyGraphic',/肾 → 肺/)
+ await act('clue',9);await checkBlank()
+ await chooseLabel('first','其余四脏');await chooseLabel('second','合说其余四脏');await act('grade',0)
+ await has('studyText',/逐对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

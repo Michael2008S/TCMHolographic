@@ -857,6 +857,14 @@ export function seminarLinks(shelves,version,s){
      selection={channel:s.channel,shu:s.shu,side:s.side}
      label='带入练习 · 五输换经'
    }
+   if(item.version===134){
+     if(version===20&&s.tab!==0||version===25&&s.tab!==1||version===33&&s.tab>1)continue
+     const {organ,inner}=s
+     const lens=version===33&&s.tab===1?s.lens:0
+     const clue=lens===2?9:lens===1?5+inner-Number(inner>organ):inner
+     selection={organ,clue}
+     label='带入练习 · 互藏辨向'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
