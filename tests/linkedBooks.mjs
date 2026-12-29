@@ -622,6 +622,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/八八.*留空/);await act('scale',2);await has('studyHeading',/八八.*刻度已换/);await fits()
  await act('tab',1);await act('passage',1);await act('answer',0);await has('studyFeedback',/答对/)
  await act('tab',2);await act('scale',0);await act('spoke',11);await has('studyGraphic',/新一周/);await fits()
+ // V5.109 藏象九路与肺的三种归类
+ await open(109);await act('restart',0);await act('basis',2);await act('side',1);await has('studyHeading',/金中之火/)
+ await act('openSide',0);await has('studyHeading',/待核/);await has('studyGraphic',/今文一行/)
+ await act('tab',1);await act('clue',2);await has('studyHeading',/反证之象/);await fits()
+ await act('tab',2);await act('times',1);await act('aim',3);await act('answer',3);await has('studyFeedback',/答对/)
+ await act('tab',3);await act('water',2);await has('studyGraphic',/外合/);await fits()
+ await open(84);await act('tab',1);await act('probe',2);await act('need',2);await has('studyGraphic',/符合此问/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

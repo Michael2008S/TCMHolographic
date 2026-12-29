@@ -12,6 +12,7 @@ const arrivals={
  106:{"42.1":{},"94.2":{"tab":1},"96.0":{"tab":1},"96.2":{"tab":2},"35.1":{"tab":1}},
  107:{"35.2":{"tab":1},"48.0":{},"75.0":{"tab":2},"78.0":{},"85.2":{"tab":1},"17.1":{"tab":1}},
  108:{"35.3":{},"35.2":{"tab":1},"78.2":{"tab":1},"85.0":{"tab":1},"86.0":{"tab":2},"32.0":{"tab":2}},
+ 109:{"26.0":{"tab":1},"26.1":{},"72.1":{"tab":2},"80.1":{},"84.0":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -687,6 +688,12 @@ export function seminarLinks(shelves,version,s){
      if(version===35&&s.tab===3&&s.sequence<2)selection={sequence:s.sequence,passage:s.passage}
      if(version===32)selection={tab:2,spoke:s.spoke,scale:s.scale===4?1:s.scale===2?2:0}
      label='并排看分期和消长的刻度'
+   }
+   if(item.version===109){
+     if(version===26)selection=s.tab?{basis:s.basis,side:1}:{tab:1,clue:s.clue}
+     if(version===98)selection={basis:2,openSide:s.both&1,side:s.object===1?1:0}
+     if(version===100)selection={basis:1}
+     label='从哪一面说肺 · 换准则再归类'
    }
    options.push({version:item.version,selection,label})
  }

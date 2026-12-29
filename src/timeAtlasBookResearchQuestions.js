@@ -41,14 +41,18 @@ const levels=[
  ['再看方法','从清楚的边界找作用，和从一种作用找多种可能的结构，是方向不同的研究任务。','可以列出备选解释，不能假定关系与结构必然逐项对应。','AR8DX85P ARE4K92G ARJZZ6RN ARKCMN46 BRB2GEGS BR9FWQC7 BRXGEF7Y'],
  ['最后核验','作者质疑用单一方式衡量不同研究对象，也反思这种教法。','这是特定语境下的一种论辩，不能概括当代研究方法。需要独立材料才可比较解释力。','ARDPDHR2 AR5XVCM5 AR8WVUKD BR98KRPL BRHJWPDP']
 ]
-function argument({point:i}){
+function argument({point:i,probe:p,need:n}){
+ const questions=['核对形态','考察变化','比较解释力']
+ const kinds=['同一对象的形体记录','同一条件的前后记录','可区分两说的检验']
+ const follow=n===3?'请选择一份新材料。':n===p?'符合此问。仍需实际核对。':'所选材料还答不了这一问。可再找'+kinds[p]+'。'
  const [name,claim,why,bids]=levels[i]
  const graph=figure('两种推理起点均须经过核查',190,
   tag(68,43,'整体',gold)+arrow(120,43,200,43)+tag(252,43,'分出的职分',mint,123)+
   tag(68,114,'多个局部',blue,114)+arrow(133,114,191,114)+tag(252,114,'组合关系',gold,114)+
   text(160,166,'共同追问 · 怎样另行验证',mint))
- return {title:'整体观 · '+name,controls:row('作者的比较有何限度','point',levels.map(a=>a[0]),i),
-  plot:graph+compare('作者立论',claim,'观络追问',why),caption:'两条箭头表示研究问题的方向，不能当作因果证明。',
+ return {title:'整体观 · '+name,controls:row('作者的比较有何限度','point',levels.map(a=>a[0]),i)+
+    row('另问一题','probe',questions,p)+row('先补哪种材料','need',kinds,n,1),
+  plot:graph+compare('作者立论',claim,'观络追问',why)+ledger([[questions[p],follow,'',n===p]]),caption:'两条箭头表示研究问题的方向，不能当作因果证明。',
   bodyText:claim,contrast:why,bids,rows:[1,2],more:'methods Q26',
   links:[reading('另查同序与同构',44,{tab:2}),reading('由研究假说到证据',53,{tab:1,record:1})],
   quiz:['能否只靠这套比较证明哪个体系更可靠？',['能','不能'],1,'这是作者安排的对读，需要另列检验标准和观察资料。']}
@@ -66,9 +70,10 @@ function drug({topic:i,claim:j}){
   bids:'BR3H8R99 BRL3PEFJ BRJSC8HK',rows:[3],more:'methods',links:[reading('回到观察与解释',60,{tab:2,method:i})],
   quiz:['问题与候选陈述相配，足以证明有效吗？',['足够','仍需证据'],1,'相配只说明在问同一个问题。']}
 }
-export const researchQuestions=inquiry(84,{scheme:0,card:3,ask:1,structure:1,point:0,topic:0,claim:0},'PARGSPTCG PARKZCGVB PAR8DX85P PARFY99ZM PBRU524Q3 PBR3H8R99',
+export const researchQuestions=inquiry(84,{scheme:0,card:3,ask:1,structure:1,point:0,probe:0,need:3,topic:0,claim:0},'PARGSPTCG PARKZCGVB PAR8DX85P PARFY99ZM PBRU524Q3 PBR3H8R99',
  'R36.1 R38.0 R38.1 R32.3',
  [['一组卡两种排法',classify],['论辩边界',argument],['药理两问',drug]],(s,k,n)=>{
+  if(k==='probe'||k==='point')s.need=3
   if(k==='topic'&&n!==s.topic)s.claim=0
   s[k]=n
  })

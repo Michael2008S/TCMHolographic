@@ -4,7 +4,7 @@ import {seminarLinks} from './timeAtlasSeminarLinks.js'
 // to a local lesson. A sentence containing the topic is never a command.
 import shelves from './timeAtlasLibraryData.json' with {type:'json'}
 export {shelves}
-export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方','津液与肺','外候与形神','易道辨法','经络与诊法','药象方论','升降与分工','肾与命门']
+export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方','津液与肺','外候与形神','易道辨法','经络与诊法','药象方论','升降与分工','肾与命门','藏象与形神']
 export function topicBook(word){
  word=promptWording(word)
  // Recognise complete older questions and their common variants. Keep

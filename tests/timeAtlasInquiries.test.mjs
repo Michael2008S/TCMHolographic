@@ -990,3 +990,33 @@ test('V5.108 十五段与三套刻度可以分别移动，空位不赋值，显�
  for(const m of [1,2])assert.doesNotMatch(play(108,p,['scale',m]).plot,/新一周|人生/)
  assert.equal(play(108,{tab:1},['gloss',0]).quiz[2],2)
 })
+
+test('V5.109 肺的两行配属不靠宣发，九路可逐条返回，重述次数不作独立观察',()=>{
+ for(let basis=0;basis<3;basis++){
+  const entry=into(26,{tab:1,basis},109)
+  assert.equal(view(109,entry).quiz[2],basis<2?basis:3)
+  const x=play(109,entry,['openSide',0])
+  assert.equal(x.quiz[2],basis<2?basis:4)
+  assert(!x.bids.includes('ARZPZQEQ')&&x.plot.includes('古文一行')&&x.plot.includes('今文一行'))
+ }
+ for(let i=0;i<9;i++){
+  const s=into(26,{clue:i},109)
+  assert.equal(s.clue,i)
+  assert.equal(view(109,s).links[0].selection.clue,i)
+ }
+ for(let mask=0;mask<8;mask++)for(let aim=0;aim<4;aim++){
+  const x=play(109,{tab:2,mask,aim},['times',1])
+  assert.equal(x.quiz[2],mask&(1<<aim)?aim:3)
+  assert.match(x.plot,/零次/)
+ }
+ for(const i of [0,1,2]){
+  const x=play(84,{tab:1},['probe',i],['need',i])
+  assert.match(x.plot,/符合此问/)
+  assert.equal(x.quiz[2],1)
+ }
+ for(let water=0;water<4;water++){
+  const x=play(109,{tab:3},['water',water])
+  assert.equal(x.quiz[2],water)
+  assert(x.cards.includes(['W01','W02','W10','W12'][water]))
+ }
+})
