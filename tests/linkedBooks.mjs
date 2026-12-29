@@ -729,6 +729,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('dir',7);await has('studyHeading',/四隅.*立春/);await act('tab',1);await act('spoke',5);await has('studyHeading',/乾.*四月/)
  await act('scale',1);await has('studyHeading',/乾.*全明/);await act('tab',2);await act('plan',1);await has('studyGraphic',/八十分之七/)
  await act('units',0);await has('studyGraphic',/收起/);await fits()
+ // V5.125 中央土与艮土的例外
+ await open(125);await act('restart',0);await act('centre',1);await act('split',1);await has('studyGraphic',/隐坤/)
+ await act('tab',1);await act('sector',6);await has('studyHeading',/坎属水/);await act('sector',7);await act('stance',2);await has('studyHeading',/艮属土/);await has('studyGraphic',/借春木/)
+ await act('tab',2);await act('member',1);await act('question',2);await has('studyHeading',/胃/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -1325,3 +1325,22 @@ test('V5.124 四正展开二十四节气，月内撤去月份，简计与含余�
  assert.match(view(124,{tab:2,plan:1}).plot,/八十分之七/)
  assert.doesNotMatch(view(124,{tab:2,plan:1,units:0}).plot,/八十分之七/)
 })
+
+test('V5.125 中土注记不增加方向，艮位的两种说明都不改五行底表',()=>{
+ const before=ctx.yi.element.join('')
+ for(let dir=0;dir<8;dir++){
+  const s=into(124,{dir},125)
+  const a=view(125,s),b=play(125,s,['centre',1],['split',1])
+  assert.match(b.plot,/隐坤/)
+  assert.equal(b.plot.match(/<rect/g).length,8)
+  assert.equal(a.quiz[2],b.quiz[2])
+  assert(b.title.includes(ctx.yi.direction[dir]+ctx.yi.later[dir]))
+ }
+ for(let stance=0;stance<3;stance++){
+  const x=play(125,{tab:1},['stance',stance])
+  assert(x.title.startsWith('艮属土'))
+  assert.equal(x.quiz[2],2)
+ }
+ assert.equal(ctx.yi.element.join(''),before)
+ for(let earth=0;earth<3;earth++)assert.equal(play(125,{tab:2,question:1},['earth',earth]).links[0].selection.earth,earth+1)
+})
