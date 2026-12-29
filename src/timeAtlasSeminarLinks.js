@@ -923,6 +923,14 @@ export function seminarLinks(shelves,version,s){
      selection.reference=(selection.season+3)%4
      label='带入练习 · 阴阳参照与转折'
    }
+   if(item.version===142){
+     if(version===23&&s.tab===1)selection={axis:s.pair}
+     else if(version===40&&s.tab===0)selection={term:2,axis:2,extra:s.nature?2:1,scope:1}
+     else if(version===118&&s.tab===0&&!s.copy)selection={term:0,axis:2,extra:1,scope:[0,1,3][s.moment]}
+     else if(version===119&&s.tab===0&&s.ask===0)selection={term:s.merged||!s.reverse?7:6,axis:0,extra:s.merged||!s.reverse?1:2,scope:s.merged?0:1}
+     else continue
+     label=version===23?'带入练习 · 八纲拆读':'换例练习 · 八纲拆读'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

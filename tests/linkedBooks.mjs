@@ -898,6 +898,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await act('reference',4);await checkBlank()
  await chooseLabel('first','无从比较');await act('grade',0);await has('studyHeading',/两处都对/)
  await act('season',2);await has('studyGraphic',/已选 0 \/ 2/);await fits()
+ // 同一字放在不同记录上，先看归属，不自动合并。
+ await open(23);await act('tab',1);await act('pair',2)
+ await el('studyOptions').getByRole('button',{name:/八纲拆读/}).click()
+ await checkBlank();await chooseLabel('first','未交代');await act('extra',2);await act('scope',2)
+ await chooseLabel('second','补上空格');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('term',2);await checkBlank();await chooseLabel('first','寒');await chooseLabel('second','标记冲突')
+ await act('grade',0);await has('studyText',/不能任选/);await act('scope',1)
+ await chooseLabel('second','分时保留');await act('grade',0);await has('studyText',/不能回填/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

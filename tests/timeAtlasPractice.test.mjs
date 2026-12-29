@@ -581,3 +581,47 @@ test('V5.141 四站、五种对照和四种时段可独立变化，高低和转�
  assert(!into(32,{tab:0,scale:3,spoke:10},141))
  assert(!into(21,{tab:1,move:2},141))
 })
+
+test('V5.142 八种术语只填明说的栏，四种记录位置分别处理，空项不推成总纲',()=>{
+ const t=open(142),seen=new Set(),outputs=new Set()
+ const terms=['表虚','里热','表寒','里实','虚寒','实热','阴','阳']
+ const fields=[
+   '阴阳', // 总纲
+   '表里', // 病位
+   '寒热', // 性质
+   '虚实'  // 邪正
+ ]
+ for(let n=0;n<288;n++){
+   const {term,axis,extra,scope}=t.s
+   const old=[...terms[term]].find(k=>fields[axis].includes(k))
+   const word=fields[axis][extra-1]
+   const text=!extra?'只用甲':scope===0?'分项并列':scope===1?'分时保留':scope===3?'先问时点':!old?'补上空格':old===word?'同格同字':'标记冲突'
+   seen.add([term,axis,extra,scope].join('/'));outputs.add(text)
+   choose(t,'first',old||'未交代')
+   choose(t,'second',text)
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[2],4-terms[term].length)
+   assert.equal(x.links[0].selection.pair,axis)
+   assert.equal(x.scene,undefined)
+   if(!extra)assert.equal(scope,0)
+   if(!old)assert.match(x.bodyText,/没有给出/)
+   if(scope===1)assert.match(x.contrast,/不能回填/)
+   if(scope===3)assert.match(x.contrast,/不清楚/)
+   if(text==='标记冲突')assert.match(x.contrast,/不能任选/)
+   assert(t.pick('nextPair').waiting)
+ }
+ assert.equal(seen.size,288)
+ assert.equal(outputs.size,7)
+ assert.deepEqual(t.s,course(142).initial)
+ choose(t,'first','未交代')
+ const a=t.s.first
+ t.pick('extra',1);t.pick('scope',2)
+ assert.deepEqual([t.s.first,t.s.second],[a,-1])
+ t.pick('axis',0)
+ assert.deepEqual([t.s.first,t.s.second,t.s.extra,t.s.scope],[-1,-1,0,0])
+ for(const pair of [0,1,2,3])assert.equal(into(23,{tab:1,pair},142).axis,pair)
+ assert(!into(118,{tab:0,copy:1},142))
+ assert(!into(119,{tab:0,ask:2},142))
+ assert.equal(into(40,{tab:0,nature:1},142).extra,2)
+})
