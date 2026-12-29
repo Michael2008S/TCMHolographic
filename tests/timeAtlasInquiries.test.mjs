@@ -1051,3 +1051,18 @@ test('V5.111 拟议、裁决与统摄按职官查，六十四卦逐位换一画�
  }
  for(let person=0;person<3;person++)assert.equal(play(111,{person},['tab',1],['bit',0],['tab',0]).quiz[2],person)
 })
+
+test('V5.112 保留上一个心字问题，换到脑论或职官撤去定位，仅穴名恢复现有点',()=>{
+ assert(view(112).scene.lights.length)
+ for(let meaning=0;meaning<3;meaning++){
+  const h=play(112,{meaning},['tab',1],['source',1])
+  assert(!h.scene&&h.plot.includes(view(112,{meaning}).title.split(' · ')[1]))
+  if(meaning)assert(!view(112,{meaning}).scene)
+ }
+ const x=play(112,into(17,{tab:2,officer:4},112),['term',2])
+ assert.equal(x.scene.mark.name,'膻中')
+ assert.equal(x.scene.mark.id,'CV17')
+ for(const term of [0,1,3])assert(!play(112,{tab:2,term:2},['term',term]).scene)
+ assert.equal(view(112,into(16,{tab:0,form:2},112)).quiz[2],1)
+ assert(!goDeeper(16,{...lesson(16).initial}).some(x=>x.version===112))
+})

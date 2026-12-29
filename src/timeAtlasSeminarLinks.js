@@ -15,6 +15,7 @@ const arrivals={
  109:{"26.0":{"tab":1},"26.1":{},"72.1":{"tab":2},"80.1":{},"84.0":{"tab":2}},
  110:{"13.0":{},"30.2":{},"30.3":{"tab":2},"36.2":{"tab":1},"70.0":{"tab":2},"74.2":{}},
  111:{"17.2":{},"29.3":{},"31.0":{"tab":1},"49.0":{},"49.1":{"tab":2,"account":2}},
+ 112:{"16.0":{},"34.0":{"meaning":2},"34.3":{"tab":1},"77.2":{"tab":1},"17.2":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -708,6 +709,12 @@ export function seminarLinks(shelves,version,s){
      if(version===49&&!s.tab)selection={person:s.person}
      if(version===31)selection={tab:1,at:s.at,pattern:s.pattern}
      label='谁提议，谁裁决 · 怎样读中正'
+   }
+   if(item.version===112){
+     if(version===16)selection=s.form===2?{tab:1}:{meaning:s.form}
+     if(version===17)selection=s.officer===4?{tab:2}:{meaning:1}
+     if(version===111)selection={meaning:1}
+     label='先认心字 · 形体、职官或意识'
    }
    options.push({version:item.version,selection,label})
  }

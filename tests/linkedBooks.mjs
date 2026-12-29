@@ -638,6 +638,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(111);await act('restart',0);await act('person',1);await act('display',1);await has('studyGraphic',/中正/)
  await act('tab',1);await act('at',4);await act('bit',0);await act('test',1);await has('studyGraphic',/两项都判断正确/);await fits()
  await act('tab',0);await has('studyHeading',/定取舍/);await act('tab',2);await act('account',1);await has('studyGraphic',/胆量/)
+ // V5.112 心、脑与神明的指代
+ await open(112);await act('restart',0);await act('meaning',2);await act('tab',1);await act('source',2);await has('studyGraphic',/意识思维/)
+ await act('tab',2);await act('term',2);await has('studyHeading',/CV17/);await act('term',0);await has('studyGraphic',/收起/)
+ await act('term',3);await has('studyGraphic',/宫城/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
