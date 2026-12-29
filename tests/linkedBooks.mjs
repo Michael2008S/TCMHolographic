@@ -634,6 +634,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('whole',1);await act('mask',6);await act('tab',1);await has('studyHeading',/待核/);await act('reason',1);await has('studyHeading',/保留/)
  await act('tab',2);await act('tear',0);await has('studyGraphic',/未提供/);await fits()
  await open(74);await act('tab',0);await act('sector',4);await act('whole',0);await act('bounds',0);await has('studyGraphic',/对应 · 颏/)
+ // V5.111 谋虑、决断与中正
+ await open(111);await act('restart',0);await act('person',1);await act('display',1);await has('studyGraphic',/中正/)
+ await act('tab',1);await act('at',4);await act('bit',0);await act('test',1);await has('studyGraphic',/两项都判断正确/);await fits()
+ await act('tab',0);await has('studyHeading',/定取舍/);await act('tab',2);await act('account',1);await has('studyGraphic',/胆量/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

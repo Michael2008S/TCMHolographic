@@ -414,7 +414,9 @@ test('课堂题名兼容旧问法，只匹配整句并保留原来的分支',()=
  assert.deepEqual(resolveReading('查书 胆与诸脏的两解').targets,[b])
  const familiar=resolveReading('查书 凡11藏都取决于胆')
  assert.equal(familiar.item.id,'R22')
- assert.deepEqual(bookSeminars(familiar.item.id).map(({name,...dest})=>dest),[b])
+ assert.deepEqual(bookSeminars(familiar.item.id).map(({name,...dest})=>dest),[
+   b,{mode:7,version:111,selection:{person:1}}
+ ])
  assert.equal(studyTopic('我的11藏都取决于胆吗'),undefined)
 })
 
@@ -1035,4 +1037,17 @@ test('V5.110 五轮局部与整目三路分读，收起经脉不抹去涵养，�
  assert.equal(x.quiz[2],1)
  assert.equal(play(110,{tab:1,mask:6},['reason',1]).quiz[2],0)
  assert.equal(x.links[0].selection.channel,11)
+})
+
+test('V5.111 拟议、裁决与统摄按职官查，六十四卦逐位换一画，得中不随阴阳改变',()=>{
+ for(let p=0;p<64;p++)for(let i=0;i<6;i++){
+  const s=into(31,{at:i,pattern:p},111)
+  const bit=p>>(5-i)&1
+  const x=view(111,s),y=play(111,s,['bit',1-bit])
+  assert.equal(x.quiz[2]^y.quiz[2],2)
+  assert.equal(y.quiz[2],Number(i===1||i===4)+2*Number(bit!==(i%2)))
+  assert.equal(y.links[0].selection.pattern,p^(1<<(5-i)))
+  assert(!x.scene)
+ }
+ for(let person=0;person<3;person++)assert.equal(play(111,{person},['tab',1],['bit',0],['tab',0]).quiz[2],person)
 })

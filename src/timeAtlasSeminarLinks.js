@@ -14,6 +14,7 @@ const arrivals={
  108:{"35.3":{},"35.2":{"tab":1},"78.2":{"tab":1},"85.0":{"tab":1},"86.0":{"tab":2},"32.0":{"tab":2}},
  109:{"26.0":{"tab":1},"26.1":{},"72.1":{"tab":2},"80.1":{},"84.0":{"tab":2}},
  110:{"13.0":{},"30.2":{},"30.3":{"tab":2},"36.2":{"tab":1},"70.0":{"tab":2},"74.2":{}},
+ 111:{"17.2":{},"29.3":{},"31.0":{"tab":1},"49.0":{},"49.1":{"tab":2,"account":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -701,6 +702,12 @@ export function seminarLinks(shelves,version,s){
      if(version===36)selection={tab:1,reason:0}
      if(version===74)selection={part:0,whole:0}
      label='把开窍、五轮和泪各放一栏'
+   }
+   if(item.version===111){
+     if(version===17&&[2,3,0].includes(s.officer))selection={person:[2,3,0].indexOf(s.officer)}
+     if(version===49&&!s.tab)selection={person:s.person}
+     if(version===31)selection={tab:1,at:s.at,pattern:s.pattern}
+     label='谁提议，谁裁决 · 怎样读中正'
    }
    options.push({version:item.version,selection,label})
  }
