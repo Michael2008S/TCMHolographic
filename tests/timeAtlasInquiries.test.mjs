@@ -1066,3 +1066,17 @@ test('V5.112 保留上一个心字问题，换到脑论或职官撤去定位，�
  assert.equal(view(112,into(16,{tab:0,form:2},112)).quiz[2],1)
  assert(!goDeeper(16,{...lesson(16).initial}).some(x=>x.version===112))
 })
+
+test('V5.113 撤掉血的涵养不撤分类，记存各说能并读，拟读不能覆盖用字',()=>{
+ for(let mask=0;mask<4;mask++)for(let i=0;i<2;i++){
+  const s={mask,target:i}
+  const x=view(113,s),y=play(113,s,['question',1])
+  assert.equal(x.quiz[2],i)
+  assert.equal(y.quiz[2],mask&(1<<i)?i+2:4)
+  assert(!x.scene)
+  assert.equal(view(113,{tab:1,caseNo:2,pair:mask}).quiz[2],mask)
+ }
+ const z=play(113,into(77,{tab:1,kind:2},113),['alternative',0])
+ assert(z.plot.includes('魂')&&!z.plot.includes('魄'))
+ assert.equal(z.quiz[2],0)
+})

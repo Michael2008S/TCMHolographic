@@ -642,6 +642,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(112);await act('restart',0);await act('meaning',2);await act('tab',1);await act('source',2);await has('studyGraphic',/意识思维/)
  await act('tab',2);await act('term',2);await has('studyHeading',/CV17/);await act('term',0);await has('studyGraphic',/收起/)
  await act('term',3);await has('studyGraphic',/宫城/);await fits()
+ // V5.113 血与魂、精与魄
+ await open(113);await act('restart',0);await act('mask',2);await act('question',1);await act('answer',4);await has('studyFeedback',/答对/)
+ await act('tab',1);await act('caseNo',2);await has('studyGraphic',/持久/);await act('pair',1);await has('studyGraphic',/未列/)
+ await act('tab',2);await act('alternative',0);await has('studyGraphic',/魂/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

@@ -10,7 +10,7 @@ import {stories,evils,traces} from './timeAtlasStudyConstitution.js'
 import {organLink} from './timeAtlasOrgans.js'
 import {clues,mechanisms} from './timeAtlasStudyReasoning.js'
 import {stages as life} from './lifeStages.js'
-import {thinking} from './timeAtlasStudyMind.js'
+import {thinking,spirits} from './timeAtlasStudyMind.js'
 import {stops as inscriptions} from './inscriptions.js'
 import {changes as imbalance} from './timeAtlasStudyYinYang.js'
 import {hours,qi as climate,qBase,terms,clock,dateOf} from './timeAtlasCycles.js'
@@ -35,4 +35,4 @@ const calendar={terms,qBase,boundary(t,i){
  const ms=termStart(t.y-Number(t.i===23),i)
  return dateOf(ms)+' '+clock(ms)
 }}
-export const materialIndex={motionRefs,calendar,officers,special,vesselScene,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,pairTerms,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,inscriptions,lab:{describe,gua,levels,operations}}
+export const materialIndex={motionRefs,calendar,officers,special,vesselScene,flow,blood,bookLessons,shuRows,short,markedPoint,inside,axes,roleFor,waterNodes,waterEdges,waterPaths,yi,life,stories,evils,traces,layouts,facets,sweet,pairTerms,herbs,herbSources,formulas,pathways,cases,mechanisms,clues,organLink,climate,vessels,network,readings,edition,channels,hours,imbalance,thinking,spirits,inscriptions,lab:{describe,gua,levels,operations}}
