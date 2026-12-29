@@ -9,10 +9,13 @@ const observations=[
  ['外观','将唇、甲、舌等部位的颜色和斑点单列。','BR6E9FL6'],
  ['脉象','这里举脉的涩感和节律变化。','BRUES58B']
 ]
-function stasis({look:i,mask:m,forward:f},c){
+function stasis({look:i,mask:m,forward:f,order:t},c){
+ const pair=on(m,0)&&on(m,1)
+ const known=pair&&t
+ const order=['未记先后','先有冷感','外伤在前']
  const [name,cue,bid]=observations[i],read=c.bookLessons.get('Q09').rows[0]
  const selected=['冷感与寒凝说','外伤经过','胀感与气滞说'].filter((_,k)=>on(m,k))
- const why=selected.length>1?'材料并列，允许讨论兼夹，没有时间证据来排先后。':selected.length?'可沿所选材料对读，未排除其他条件。':'形成条件仍待补充。'
+ const why=known?'另有时间记录 · '+order[t]+'。只限这两项，不推断原因。':selected.length>1?'材料并列，允许讨论兼夹，没有时间证据来排先后。':selected.length?'可沿所选材料对读，未排除其他条件。':'形成条件仍待补充。'
  const art=[0,1,2].map(k=>{
   const x=56+104*k
   return tag(x,36,['冷感','外伤','胀感'][k],on(m,k)?gold:blue,91)+
@@ -21,14 +24,15 @@ function stasis({look:i,mask:m,forward:f},c){
   (f?arrow(160,157,160,190)+tag(160,214,'下一问 · 影响',mint,168):text(160,210,'先停在产物',blue))
  return {title:'瘀血 · '+name+' · '+(f?'下一问':'形成条件'),
   controls:row('先选一组观察','look',observations.map(t=>t[0]),i,3)+sources('另外给出的兼象或经过',m,['局部冷感','外伤史','局部胀感'])+
+   (pair?row('只给冷感与外伤加一条时间记录','order',order,t):'')+
    group('改问法',pick('forward',1-f,f?'退回产物':'把瘀血带到下一问',!!f)),
   plot:ledger([['观察',name,cue],['定义',read.to],['作者举例',selected.join('、')||'条件待查',why,!!m]])+
     figure('上排为可并列的条件。此图表示提问方向，不排病程',248,art),
-  caption:'上排箭头表示可查的解释。出现两支也不能确定先后。',bodyText:why+(f?' 现在反过来问，它在作者的讨论中又怎样影响气的运行或脏腑职分？':''),
+  caption:'箭头只标提问方向。先后另查时间记录。',bodyText:why+(f?' 现在反过来问，它在作者的讨论中又怎样影响气的运行或脏腑职分？':''),
   contrast:'不能由一组表现诊断瘀血，也不能直接替换为血栓。',
   bids:bid+' BRJC6AQX BRE2GLBG BRT52ZUA '+present(m,['BRKVPW8S','BRT53VTE','BR3T536P'])+(f?' BRKH9JLR':''),
   rows:[0],more:'R16',links:[reading('原例 · 同一结果反查',57,{clue:m&3}),reading('另辨不畅',45,{tab:1}),reading('原课 · 瘀的线索',22,{tab:3,trace:0})],
-  quiz:['兼有冷感与外伤叙述时可以排先后吗？',['可以','仍缺时序资料'],1,'共同出现与先后发生需要不同的记录。']}
+  quiz:['现在能说冷感与外伤的先后吗？',['还不能','冷感在前','外伤在前'],known||0,pair?why:'两项没有同时列出。']}
 }
 const clues=[
  ['腻苔','水、湿、痰、饮的说法都可能谈到这类苔象，单凭一条不能排他。','BRTWNWLF'],
@@ -74,9 +78,10 @@ function variable({part:i}){
   rows:[2],more:'F11',links:[reading('从水液课换问',57,{tab:2,comparison:1}),reading('肺的传统职分',72,{})],
   quiz:['本段在变的层次另列'+areas[i]+'的解释吗？',['未列','另有说法'],Number(!!variants[i]),note]}
 }
-export const productLoops=inquiry(88,{look:0,mask:0,forward:0,sight:0,impact:0,next:0,loop:0,part:0},'PBRD5F3X4 PBRE2GLBG PBR5QBCVQ PBRD4YCHJ PBR37MZLP PBR5JDYAL',
+export const productLoops=inquiry(88,{order:0,look:0,mask:0,forward:0,sight:0,impact:0,next:0,loop:0,part:0},'PBRD5F3X4 PBRE2GLBG PBR5QBCVQ PBRD4YCHJ PBR37MZLP PBR5JDYAL',
  'Q09.0 Q09.1 R25.2',
  [['瘀的五类观察',stasis],['痰的反馈',phlegm],['本与变',variable]],(s,k,n)=>{
+ if(k==='mask'&&(n&3)!==3)s.order=0
  if(k==='next'&&!n)s.loop=0
  s[k]=n
 })

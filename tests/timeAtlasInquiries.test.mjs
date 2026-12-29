@@ -1165,3 +1165,20 @@ test('原有脉例保留查词入口，问深浅或记录方法时进入联读',
   assert.equal(exactStudy(question).version,117)
  }
 })
+
+test('V5.118 两次固定记录换时间不换主次，撤去时序只撤先后，四来源各有缺项',()=>{
+ for(let m=0;m<3;m++)for(let p=0;p<3;p++){
+  assert.equal(play(118,{moment:m,priority:p},['copy',1]).quiz[2],m)
+  assert.equal(play(118,{moment:m,priority:p},['tab',1],['analogy',1]).quiz[2],p)
+ }
+ for(let mask=0;mask<16;mask++)for(let keyNo=0;keyNo<4;keyNo++){
+  assert.equal(view(118,{...into(89,{tab:2,mask},118),keyNo}).quiz[2],Number(!!(mask&(1<<keyNo))))
+ }
+ for(let order=1;order<3;order++){
+  assert.equal(play(88,{mask:3},['order',order]).quiz[2],order)
+  assert.equal(play(88,{mask:3,order},['mask',1],['mask',3]).quiz[2],0)
+ }
+ const s={tab:3,meaning:1}
+ assert.equal(play(90,s,['time',1]).quiz[2],1)
+ assert.equal(play(90,s,['time',1],['time',0]).quiz[2],0)
+})

@@ -21,6 +21,7 @@ const arrivals={
  115:{"22.2":{},"57.3":{"tab":2},"87.2":{},"81.1":{"tab":2,"word":2},"90.2":{"tab":1}},
  116:{"22.1":{},"39.1":{},"39.2":{"tab":1},"56.1":{},"56.2":{"tab":1},"87.1":{}},
  117:{"38.2":{},"38.3":{"tab":1},"58.0":{"tab":1},"58.1":{},"58.2":{"tab":2},"58.3":{"tab":2},"71.1":{}},
+ 118:{"43.1":{"tab":1},"43.2":{},"59.2":{},"89.2":{"tab":2},"90.0":{"tab":1},"90.3":{},"40.0":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -748,6 +749,11 @@ export function seminarLinks(shelves,version,s){
      if(version===58&&s.tab===0)selection={tab:1,depth:s.depthWord}
      if(version===38)selection=s.tab===2?{phrase:s.dimension}:{tab:s.mixed===3?2:1,depth:s.mixed<2?s.mixed+1:0}
      label='从描述反找列名 · 哪些仍未知'
+   }
+   if(item.version===118){
+     if(version===89)selection={tab:2,mask:s.mask}
+     if(version===90&&s.tab===3)selection={moment:s.time?1:2}
+     label='换时间与主次 · 保留材料来源'
    }
    options.push({version:item.version,selection,label})
  }

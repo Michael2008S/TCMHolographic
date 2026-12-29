@@ -666,6 +666,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('depth',0);await has('studyHeading',/两名都留/)
  await act('tab',2);await act('mask',3);await act('scope',1);await has('studyGraphic',/未核定/);await fits()
  await open(89);await act('tab',2);await act('oneOnly',8);await act('depend',0);await act('answer',1);await has('studyFeedback',/答对/)
+ // V5.118 主次、兼夹与跨时点记录
+ await open(118);await act('restart',0);await act('moment',1);await act('priority',2);await act('copy',1);await has('studyHeading',/乙在后次.*乙是本题重点/)
+ await act('tab',1);await act('ask',3);await act('scope',1);await has('studyGraphic',/狭义病机/)
+ await act('tab',2);await act('mask',11);await has('studyHeading',/问.*缺项/);await fits()
+ await open(88);await act('tab',0);await act('mask',1);await act('mask',3);await act('order',2);await has('studyText',/外伤在前/)
+ await open(90);await act('tab',3);await act('time',1);await act('answer',1);await has('studyFeedback',/答对/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
