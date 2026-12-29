@@ -655,6 +655,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(115);await act('restart',0);await act('limit',1);await act('weather',0);await has('studyHeading',/暑、火/)
  await act('tab',1);await act('ask',0);await act('answer',2);await has('studyFeedback',/答对/)
  await act('ask',1);await has('studyHeading',/暑、火/);await act('tab',2);await act('word',1);await has('studyGraphic',/只.*名称/);await fits()
+ // V5.116 体质显隐与从化的分岔
+ await open(116);await act('restart',0);await act('setting',2);await act('current',2);await has('studyGraphic',/甲说平日/)
+ await act('tab',1);await act('tendency',2);await act('tab',2);await act('later',1);await act('answer',1);await has('studyFeedback',/答对/)
+ await act('later',3);await has('studyGraphic',/原方向/);await act('later',0);await has('studyGraphic',/都先留/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

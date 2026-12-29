@@ -1110,3 +1110,17 @@ test('V5.115 撤天气不改六淫交集，增加限定才缩小范围，用字�
  assert.equal(view(115,into(87,{tab:2,feature:0,weather:0},115)).quiz[2],1)
  for(let word=0;word<3;word++)assert.equal(play(115,{tab:2,word},['context',0]).quiz[2],0)
 })
+
+test('V5.116 背景不能补齐当次，减缓与改变方向分开，补记撤掉后恢复两支',()=>{
+ for(let setting=0;setting<3;setting++)for(let current=0;current<3;current++){
+  const x=view(116,{current,setting})
+  assert.equal(x.quiz[2],current)
+  assert.match(x.plot,/甲说平日/)
+ }
+ for(let i=0;i<4;i++){
+  assert.equal(view(116,into(56,{tab:2,tendency:i},116)).quiz[2],i)
+  const y=play(116,{tab:2},['later',i])
+  assert.equal(y.quiz[2],[0,1,2,0][i])
+  assert.equal(play(116,{tab:2,later:i},['later',0]).quiz[2],0)
+ }
+})
