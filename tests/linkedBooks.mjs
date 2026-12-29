@@ -611,6 +611,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('mask',2);await act('answer',2);await has('studyFeedback',/答对/);await fits()
  await act('tab',2);await act('joint',1);await has('studyGraphic',/内纳/);await act('material',1);await has('studyGraphic',/另待核查/)
  await act('joint',1);await has('studyGraphic',/交会/);await fits()
+ // V5.107 纳、藏、固、泄的所指
+ await open(107);await act('restart',0);await act('obj',2);await has('studyGraphic',/另查开窍/)
+ await act('obj',1);await act('verb',1);await act('frame',1);await has('studyGraphic',/这一段可连/)
+ await act('tab',1);await act('duty',3);await act('kind',1);await act('answer',4);await has('studyFeedback',/答对/)
+ await act('tab',2);await act('level',1);await has('studyGraphic',/能藏/);await fits()
+ await open(85);await act('tab',1);await act('item',4);await act('lens',2);await act('check',2);await has('studyGraphic',/对应 · /)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

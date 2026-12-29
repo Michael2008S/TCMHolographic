@@ -10,6 +10,7 @@ const arrivals={
  104:{"35.0":{},"37.2":{"tab":2},"85.2":{"tab":1},"17.1":{"tab":1}},
  105:{"35.1":{"tab":1},"50.1":{"ask":1},"82.1":{},"32.0":{}},
  106:{"42.1":{},"94.2":{"tab":1},"96.0":{"tab":1},"96.2":{"tab":2},"35.1":{"tab":1}},
+ 107:{"35.2":{"tab":1},"48.0":{},"75.0":{"tab":2},"78.0":{},"85.2":{"tab":1},"17.1":{"tab":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -674,6 +675,12 @@ export function seminarLinks(shelves,version,s){
       selection={formula,material:Number(s.part===[3,2,2][formula])}
      }
      label='固定一个名称 · 试换方解'
+   }
+   if(item.version===107){
+     if(version===85)selection={tab:1,kind:s.kind}
+     if(version===103&&s.caseNo===0)selection={tab:2}
+     if(version===104)selection={tab:1,kind:1}
+     label='问清动作的对象和条件'
    }
    options.push({version:item.version,selection,label})
  }

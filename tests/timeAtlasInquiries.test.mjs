@@ -952,3 +952,20 @@ test('V5.106 三图按同名节点回到旧课，分说或合读独立撤据',()
   assert(!view(106,{tab:2,material}).bids.includes('BR7V9R8Z'))
  }
 })
+
+test('V5.107 同一个动词换对象或换材料会断线，贮与泄分开，旧课六项另问分类、形与用',()=>{
+ const x=play(107,{},['verb',1],['obj',1],['frame',1])
+ assert.equal(x.quiz[2],0)
+ for(const j of [0,2,3])assert.equal(play(107,{verb:1,obj:1,frame:1},['obj',j]).quiz[2],1)
+ for(const k of [0,1,2])for(const d of [0,1,2,3]){
+  const page=play(107,into(85,{tab:2,kind:k},107),['duty',d])
+  assert.equal(page.quiz[2],k===1&&d!==1?4:d)
+  assert(!page.scene)
+ }
+ for(let i=0;i<6;i++)for(let l=0;l<3;l++){
+  const y=play(85,{tab:1},['item',i],['lens',l],['check',l])
+  assert(y.plot.includes('对应 · '))
+  assert.match(y.quiz[0],/奇恒之脉/)
+ }
+ assert.equal(play(107,{verb:1,obj:1,frame:1},['show',0]).quiz[2],1)
+})
