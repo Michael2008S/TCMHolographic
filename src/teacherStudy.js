@@ -1,5 +1,14 @@
 // 只为同题或有明确上下文的研习图设置入口。课程状态由原有选课函数决定。
 import {studyTopic,lessons} from './timeAtlasStudy.js'
+import {shelves} from './timeAtlasLibrary.js'
+
+// 目录补列精确研习入口，保留教师讲解和本机候选。
+export function exactStudy(raw){
+ const hit=studyTopic(raw)
+ if(hit?.mode!==7)return
+ const lesson=lessons.find(t=>t.version===hit.version)||shelves.find(t=>t.version===hit.version)
+ if(lesson)return {...hit,name:lesson.name}
+}
 const terms={
  water:'水液运行图',waterRoles:'肺脾肾与水液',waterJiao:'三焦水道',
  qi:'诸气分类',blood:'气血关系',jing:'精气互化',fluids:'津液',substances:'精气血津液',

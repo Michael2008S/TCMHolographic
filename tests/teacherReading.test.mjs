@@ -216,6 +216,26 @@ test('两册 · 模糊查书只推荐原有条目，显示匹配词且不猜编�
     assert.deepEqual(nearReadings(text,data),[],text)
 })
 
+test('研读路线与同题教师讲解分列，移除资料后仍可回到原讲解',()=>{
+ for(const [word,id,code] of [['穴名取象','methods','T68'],['脏气法时','R12','T50']]){
+   const route=Object.freeze({id:code,private:true,title:'示例选读',next:Object.freeze([id])})
+   const privateIndex={pathFor:q=>q===word?route:null}
+   for(const [q,force] of [[word,true],['查书 '+word,false]]){
+     const prior=resolveReading(q,{force})
+     assert.equal(prior.item,lessons.get(id))
+     assert.equal(prior.teacher,undefined)
+     const both=resolveReading(q,{force,privateIndex})
+     assert.equal(both.item,route)
+     assert.equal(both.teacher,prior.item)
+     assert.deepEqual(resolveReading(q,{force}),prior)
+   }
+   assert.equal(resolveReading('查书 '+word+' 我胸痛',{privateIndex}).blocked,true)
+ }
+ const privateIndex={pathFor:()=>({id:'T68'})}
+ assert.equal(resolveReading('查书 另一条选读',{privateIndex}).teacher,undefined)
+ assert.equal(resolveReading('查书 T68',{privateIndex:{get:()=>({id:'T68'})}}).teacher,undefined)
+})
+
 test('两册精确问题有自己的选路，加载卡片也不掉回宽题',()=>{
  const pack={pathFor:()=>null,get:()=>null,find:()=>[],near:()=>[]}
  for(const privateIndex of [null,pack]){
@@ -329,5 +349,41 @@ test('粘贴文档时隐藏本机路径、文件名和定位参数，保留接�
  assert.equal(promptWording('读物.epub 肺与脾'),'本机资料 肺与脾')
  for(const q of ['https://example.invalid/guide-v2/#s1:abc-021','https://example.invalid/home/guide-v3/?v=1.0#Q','内外 / 寒热','V5.79 · 物候']){
    assert.equal(promptWording(q),q)
+ }
+})
+
+test('旧教师行按按钮的展示顺序分栏，保持行号及材料关联',()=>{
+ const rows=lessons.get('pair').rows.slice(5)
+ const external=['爪','面','唇四白','毛','发']
+ const tissues=['筋','血脉','肌','皮','骨']
+ assert.equal(rows.length,5)
+ for(const [i,row]of rows.entries()){
+  const label=[row.from,row.verb,row.to].join('　')
+  assert.equal(label,'肝心脾肺肾'[i]+'　所华 · '+external[i]+'　所充 · '+tissues[i])
+  assert.equal(row.kind,'两种提问')
+  assert(row.bids.length)
+ }
+ const water=lessons.get('Q25').rows[2]
+ const rise=lessons.get('M3').rows[1]
+ assert.match(rise.note,/肝的升发/)
+ assert(rise.bids.length)
+ assert.equal(water.verb,'另一个说法')
+ assert.equal(water.to,'通调水道')
+ assert.match(water.note,/分送.+出口/)
+ assert(water.bids.length)
+})
+
+test('教师把表里五组和五输的五行配属分别说清',()=>{
+ const group=lessons.get('pair').rows.filter(r=>r.group==='表里')
+ assert.equal(group.length,5)
+ for(const [id,words] of [['pair',/表里关系整理成五组/],['Q08',/五行配属。以荥穴为例，阴经取火，阳经取水/]]){
+  const plan=bookPlan(id)
+  for(const start of plan.parts[0]){
+   const text=start+plan.parts[1][0]+plan.parts[2][0]
+   assert(accepted(plan,text))
+   assert.match(text,words)
+   assert.doesNotMatch(text,/五行列/)
+  }
+  assert.match(reading(plan).text,words)
  }
 })

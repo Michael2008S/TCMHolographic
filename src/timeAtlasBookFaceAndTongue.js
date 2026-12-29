@@ -4,7 +4,7 @@ import {gold,mint,blue,reading} from './timeAtlasSeminarKit.js'
 import {faceOutline,faceCoords,regions} from './timeAtlasBookRegions.js'
 
 const region=(c,tab)=>regions.render({...regions.initial,tab},c)
-function face({sector:i,whole,field,viewpoint:v},c){
+function face({sector:i,whole,field,viewpoint:v,bounds:k},c){
  const sites=['画面左颊','额','鼻','画面右颊','颏']
  const [x,y]=faceCoords[i],pair=sites[i]+'配'+names[i]
  const shade=whole?'<ellipse cx="160" cy="130" rx="104" ry="124" stroke="#90e3cf" fill="#90e3cf" fill-opacity=".09" stroke-dasharray="5 5"/>':''
@@ -13,12 +13,13 @@ function face({sector:i,whole,field,viewpoint:v},c){
  const why=seen[1]?'泽字说明强调润泽。':'没有光泽记录。'
  return {title:pair+' · '+(whole?'整面层同时保留':'只看分区'),scene:region(c,0).scene,
   controls:row('固定面部区域','sector',sites,i,3)+row('整面层','whole',['收起','保留心之华'],whole,2)+
-    row('左右参照','viewpoint',['画面左右','对面而立'],v,2)+sources('加读观察词的释义',field,['色','泽'],'field'),
+    row('左右参照','viewpoint',['画面左右','对面而立'],v,2)+sources('加读观察词的释义',field,['色','泽'],'field')+
+    row(sites[i]+' · 现在哪些范围还在？','bounds',['只保留本区','整面和本区','只保留整面'],k),
   plot:figure('虚线表示整面范围，金圈只选择一个区域，均无真实观察值',294,shade+faceOutline+
     circle(x,y,17,gold,'none',2.4)+circle(x,y,4,gold,gold)+
     text(73,274,v?'对方右侧':'画面左侧',blue)+text(247,274,v?'对方左侧':'画面右侧',blue))+
    compare('区域联属',pair,'整面所华',whole?'心 · 讨论整体':'整面层已藏')+
-   ledger([['色',seen[0]?'血色 · 释义':'释义未列','所见未填',seen[0]],['泽',seen[1]?'润泽 · 释义':'释义未列','所见未填',seen[1]]]),
+   ledger([k!==3&&['范围追问',k===whole?'对应 · '+pair:'重看整面开关',whole?'两层各说各的范围':'只剩本区配属',k===whole],['色',seen[0]?'血色 · 释义':'释义未列','所见未填',seen[0]],['泽',seen[1]?'润泽 · 释义':'释义未列','所见未填',seen[1]]]),
   caption:'换侧只改观看说明。虚线与金圈都是范围标记，颜色只用于区分图层。',
   bodyText:(whole?'整面的外华和局部分候可以并读，鼻配脾没有取消整面与心的联系。':'只凭区域配属查不到个人的面色。')+claim+why,
   contrast:'色和泽可各自查词，查到词义仍未看见任何人的面部。本课不采集照片，也不作预后推断。',
@@ -58,6 +59,9 @@ function scope({lens:i},c){
   bids:refs,rows:eye?[3]:[1],links:[reading(eye?'查肉轮':'回看整舌与分区',30,eye?{tab:2,part:0}:{tab:1,whole:Number(i!==1)}),reading('另读五官',20,{tab:2,axis:11,organ:eye?2:1})],
   quiz:[eye?'这里应该沿用哪种区域？':'哪一类解释可以保留？',eye?['舌尖分区','五轮自己的分区']:['只留第一种','按各自语境分别留存'],1,note]}
 }
-export const faceAndTongue=inquiry(74,{sector:2,whole:1,field:0,viewpoint:0,mask:7,reason:0,lens:0},'PARSH6C62 PBRBPLMLS PBRPLDZAK PBRUGKMHW PBRL3966E PBRGUB6US PBRPBTG5W',
+export const faceAndTongue=inquiry(74,{sector:2,whole:1,field:0,viewpoint:0,mask:7,reason:0,lens:0,bounds:3},'PARSH6C62 PBRBPLMLS PBRPLDZAK PBRUGKMHW PBRL3966E PBRGUB6US PBRPBTG5W',
  'D4.1 D12.1 pair.6 Q11.1',
- [['整面与局部',face],['舌的三条理由',tongue],['换个标准',scope]])
+ [['整面与局部',face],['舌的三条理由',tongue],['换个标准',scope]],(s,k,n)=>{
+  if(k==='whole'||k==='sector')s.bounds=3
+  s[k]=n
+ })

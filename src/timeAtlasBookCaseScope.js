@@ -66,7 +66,7 @@ function occasion({meaning:i,materials:m,time:t}){
   caption:'第二册另从状态的轮廓谈证名。时机与细微之义另查第一册。',bodyText:note,
   contrast:'同一名称允许有差异。课堂记录没有给出临床建议。',bids:'BRDG6FV7 BRFJS3GL ARZW6EHN ARKGJKB7',
   rows:[0,2],links:[reading('名称与当次材料',59,{tab:1}),reading('时间与记录',43,{tab:2})],
-  quiz:['只剩机理的解释，能自动补出先后吗？',['能','不能'],1,'必须另有时间材料。']}
+  quiz:['机理的说明不动，现有时间材料能支持什么？',['没有先后记录','甲先乙后','甲造成乙'],t?1:0,t?'补记给了先后，仍不能证明因果。':'只谈机理，不能添出顺序。']}
 }
 export const caseScope=inquiry(90,{record:2,broad:0,mask:3,scope:1,turn:0,meaning:0,materials:0,time:0},'PARDRMRDP PARLV7WSX PARRHGSHZ PAR85GDKJ PAR9QHXBP PARR3T3ME PARDXPDDU PARZW6EHN',
  'Q11.5 R12.1 R15.0 R38.1',

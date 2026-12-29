@@ -4,7 +4,7 @@ import {across,reading,original,tabs,evidence,cite,gold,mint,blue,ink} from './t
 // The five positions in the seminar. A chart cell has no
 // channel, dosage or efficacy fields. A same-name record is a second source.
 const phases='木火土金水'
-const charts=[
+export const charts=[
  [2,'AKGH9A8M','土寄四时','《本草思辨录》举例，作者分条试释',[
   ['薏苡仁','AREJL2JD','图题与引句“薏苡”分记'],['莲子','ARRB4YY2','引句称莲实，释文称莲子'],['白术','ARNSX9UV','引文以本宫起笔'],['山药','ARJCS7ZE','色与味在这里一并讨论'],['芡实','ARH68HWW','引句称鸡头实，作者另作说明']]],
  [4,'AKTJX7ER','滋润','仿土例扩展，作者以水论润',[
@@ -17,7 +17,7 @@ const charts=[
   ['山茱萸','ARCBTVJH','书中从酸与色泽讲起'],['酸枣仁','ARJS85LD','原段另引本草之说'],['益智仁','ARSKHS85','兼读辛热与敛藏的描述'],['五味子','AR4M2SW5','五味俱全又偏重酸收'],['桑螵蛸','AREB4TB8','再看候选的取舍']]]
 ]
 const positions=[[54,114],[160,38],[266,114],[236,236],[84,236]]
-const alternate=['礞石','朱砂','禹余粮','石膏','磁石']
+export const alternate=['礞石','朱砂','禹余粮','石膏','磁石']
 function register(c,name){
  const t=Object.values(c.herbs).find(h=>h.name===name)
  return t?'观络 '+t.source+' · '+t.name+'　'+t.codes.join('、'):'观络原归经表未收此同名条。此处留空。'

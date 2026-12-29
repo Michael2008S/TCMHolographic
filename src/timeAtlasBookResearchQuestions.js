@@ -41,34 +41,42 @@ const levels=[
  ['再看方法','从清楚的边界找作用，和从一种作用找多种可能的结构，是方向不同的研究任务。','可以列出备选解释，不能假定关系与结构必然逐项对应。','AR8DX85P ARE4K92G ARJZZ6RN ARKCMN46 BRB2GEGS BR9FWQC7 BRXGEF7Y'],
  ['最后核验','作者质疑用单一方式衡量不同研究对象，也反思这种教法。','这是特定语境下的一种论辩，不能概括当代研究方法。需要独立材料才可比较解释力。','ARDPDHR2 AR5XVCM5 AR8WVUKD BR98KRPL BRHJWPDP']
 ]
-function argument({point:i}){
+function argument({point:i,probe:p,need:n}){
+ const questions=['核对形态','考察变化','比较解释力']
+ const kinds=['同一对象的形体记录','同一条件的前后记录','可区分两说的检验']
+ const follow=n===3?'请选择一份新材料。':n===p?'符合此问。仍需实际核对。':'所选材料还答不了这一问。可再找'+kinds[p]+'。'
  const [name,claim,why,bids]=levels[i]
  const graph=figure('两种推理起点均须经过核查',190,
   tag(68,43,'整体',gold)+arrow(120,43,200,43)+tag(252,43,'分出的职分',mint,123)+
   tag(68,114,'多个局部',blue,114)+arrow(133,114,191,114)+tag(252,114,'组合关系',gold,114)+
   text(160,166,'共同追问 · 怎样另行验证',mint))
- return {title:'整体观 · '+name,controls:row('作者的比较有何限度','point',levels.map(a=>a[0]),i),
-  plot:graph+compare('作者立论',claim,'观络追问',why),caption:'两条箭头表示研究问题的方向，不能当作因果证明。',
+ return {title:'整体观 · '+name,controls:row('作者的比较有何限度','point',levels.map(a=>a[0]),i)+
+    row('另问一题','probe',questions,p)+row('先补哪种材料','need',kinds,n,1),
+  plot:graph+compare('作者立论',claim,'观络追问',why)+ledger([[questions[p],follow,'',n===p]]),caption:'两条箭头表示研究问题的方向，不能当作因果证明。',
   bodyText:claim,contrast:why,bids,rows:[1,2],more:'methods Q26',
   links:[reading('另查同序与同构',44,{tab:2}),reading('由研究假说到证据',53,{tab:1,record:1})],
   quiz:['能否只靠这套比较证明哪个体系更可靠？',['能','不能'],1,'这是作者安排的对读，需要另列检验标准和观察资料。']}
 }
-function drug({topic:i,claim:j}){
+function drug({topic:i,claim:j,progressCheck:k}){
  const examples=['在传统术语中说明为何这样取义','说明给定对象在实验条件下的可观察变化']
  const chosen=j>0,ok=chosen&&j===i+1
  const why=!chosen?'先选择准备支持的陈述。':ok?i?'问题和方法可以相配，还缺实验方案、数据和复核。':'可回到取象、性味和方中关系讨论所用的语言。':
   '两套问题的对象不同。这条陈述不能直接搬到当前一栏。'
  return {title:'药理 · '+(i?'实验问题':'传统释义')+' · '+(!chosen?'重新待核':ok?'提问相配':'需要换据'),
-  controls:row('保留词名，改问含义','topic',['药象如何说理','怎样检验作用'],i,2)+row('选择所要支持的陈述','claim',['先不选','取义理由','可观察变化'],j),
-  plot:ledger([['本轮所问',examples[i]],['候选',chosen?examples[j-1]:'未选',why,ok],['更换尺度','从单味到合方还要重新交代研究对象。']]),
+  controls:row('保留词名，改问含义','topic',['药象如何说理','怎样检验作用'],i,2)+row('选择所要支持的陈述','claim',['先不选','取义理由','可观察变化'],j)+
+    row('本次最多完成哪一步','progressCheck',['选定问题','陈述相配','证明有效'],k),
+  plot:ledger([['本轮所问',examples[i]],['候选',chosen?examples[j-1]:'未选',why,ok],['更换尺度','从单味到合方还要重新交代研究对象。'],
+     k!==3&&['核对进度',k===Number(ok)?'对应':'再看陈述是否相配',ok?'尚未做验证':'先留在所问问题',k===Number(ok)]]),
   caption:'教师分支提供检查顺序。换一项问题，上一项判断自动退出。',bodyText:why,
   contrast:'作者讨论同一个名称的两种含义，也肯定制剂和质量控制方面的工作。这里没有疗效数据或用药建议。',
   bids:'BR3H8R99 BRL3PEFJ BRJSC8HK',rows:[3],more:'methods',links:[reading('回到观察与解释',60,{tab:2,method:i})],
   quiz:['问题与候选陈述相配，足以证明有效吗？',['足够','仍需证据'],1,'相配只说明在问同一个问题。']}
 }
-export const researchQuestions=inquiry(84,{scheme:0,card:3,ask:1,structure:1,point:0,topic:0,claim:0},'PARGSPTCG PARKZCGVB PAR8DX85P PARFY99ZM PBRU524Q3 PBR3H8R99',
+export const researchQuestions=inquiry(84,{scheme:0,card:3,ask:1,structure:1,point:0,probe:0,need:3,topic:0,claim:0,progressCheck:3},'PARGSPTCG PARKZCGVB PAR8DX85P PARFY99ZM PBRU524Q3 PBR3H8R99',
  'R36.1 R38.0 R38.1 R32.3',
  [['一组卡两种排法',classify],['论辩边界',argument],['药理两问',drug]],(s,k,n)=>{
+  if(k==='probe'||k==='point')s.need=3
+  if(k==='claim'||k==='topic')s.progressCheck=3
   if(k==='topic'&&n!==s.topic)s.claim=0
   s[k]=n
  })

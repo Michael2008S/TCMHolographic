@@ -1,5 +1,6 @@
 // Run after node tools/build.mjs --web && node tools/guide-page.mjs --mobile.
 import assert from 'node:assert/strict'
+import {shelves} from '../src/timeAtlasLibrary.js'
 import {readFile} from 'node:fs/promises'
 import {createServer} from 'node:http'
 import {once} from 'node:events'
@@ -139,8 +140,10 @@ try{
  await atlas.locator('[data-study="chooseChart"][data-value="7"]').tap()
  await atlas.locator('[data-study="spot"][data-value="3"]').tap()
  await atlas.locator('#studyHeading').getByText(/生姜、半夏/).waitFor()
- assert.equal(await atlas.locator('#studyChoose option').count(),84)
- for(const n of [72,78,84,90,96]){
+ const lessonNumbers=await atlas.locator('#studyChoose option').evaluateAll(opts=>opts.map(o=>Number(o.value)))
+ assert.deepEqual(lessonNumbers.slice(0,120),Array.from({length:120},(_,i)=>i+13))
+ assert.deepEqual(lessonNumbers.slice(12),shelves.map(t=>t.version))
+ for(const n of new Set([72,78,84,90,97,99,100,101,...shelves.filter(t=>t.version>96&&[0,1].includes(t.version%6)).map(t=>t.version),shelves.at(-1).version,96])){
   await atlas.locator('#studyChoose').selectOption(String(n))
   assert((await atlas.locator('#studyVersion').innerText()).startsWith('V5.'+n+' ·'))
   await atlas.locator('#studyQuiz button').first().tap()

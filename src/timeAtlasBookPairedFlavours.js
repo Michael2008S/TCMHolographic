@@ -58,6 +58,7 @@ function sense({sense:i}){
   caption:'从材料怎样取得，区分感觉、分类和引说。',bodyText:note,contrast:'讲取象的用语，不要求品尝或嗅闻任何药物。',
   bids:bids+' BR5CA9PR BR7C2LZQ BRCN3SF8',rows:[0,1],more:'R32',
   links:[reading('五味归类',61,{tab:2}),reading('回到药象课',24,{facet:i===1?1:0})],
+  wrong:{0:['把鼻子闻到的感受当成了寒热等气性，尚缺分类依据。','闻到、尝到和药性归类分属三问。这里没有给滋味或寒热。','嗅感来自闻这一途，不能代写滋味，更不能代写四气。'][i]},
   quiz:['知道一项嗅感，可以把四气栏一起填了吗？',['可以','不能'],1,'两栏所据不同，需要另一份属性记录。']}
 }
 export const pairedFlavours=inquiry(91,{lock:0,a:0,b:1,pair:0,citeMore:1,sense:0,left:0,right:2},'PBRNCN68Z PBRCKDTP2 PBRG3CS3Y PBR3EZKKX PBR6XESCP PBR7ADRUF PBRRQWG8N',

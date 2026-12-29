@@ -8,7 +8,7 @@ const clean=['筋的联结、濡养和曲直是三问。','合脉与面部色泽
 function branches({organ:i,key:k},c){
  const r=c.bookLessons.get('pair').rows[5+i],name=names[i]
  const focus=['所本','所充','所华','五行应象']
- const items=[through[i]+'之本',r.to.slice(3),r.verb.slice(3),c.axes[3][1][i]+' · '+c.axes[2][1][i]]
+ const items=[through[i]+'之本',r.to.split(' · ').at(-1),r.verb.split(' · ').at(-1),c.axes[3][1][i]+' · '+c.axes[2][1][i]]
  const svg=path('M78 107H94V26H108M94 80H108M94 134H108M94 107V188H108',blue)+tag(42,107,name,gold,68)+
   focus.map((s,j)=>text(150,26+54*j,s,k===j?gold:blue)+tag(256,26+54*j,items[j],k===j?gold:mint,108)).join('')
  return {title:name+' · '+focus[k],controls:row('先选一脏','organ',names,i,5)+row('再选一问','key',focus,k,2),
@@ -35,7 +35,7 @@ function detail({site:i,mask,word},c){
  const k=i?0:word,reveal=i!==0||k===0||on(mask,k-1)
  return {title:labels[i]+' · '+tasks[k],controls:row('固定局部 · 反查关系','site',labels,i,4)+
    (i?'':sources('同一段分句收放',mask,['血养','所本'])+row('从哪一句问','word',tasks,k,3)),
-  plot:ledger(records.map(([label,val,bid,visible=true])=>[label,visible?val:'本句暂藏',visible?bid:'',visible]))+compare('引说',r.verb,'同一行',r.to),
+  plot:ledger(records.map(([label,val,bid,visible=true])=>[label,visible?val:'本句暂藏',visible?bid:'',visible]))+compare('外在表现',r.verb,'充养所及',r.to),
   bodyText:why+(!i&&mask!==3?' 暂藏只针对选中分句，不会收起所华的解释。':''),
   caption:'切换毛、发会换掉整组关系。切回头发保留上次暂藏的分句。',
   contrast:'“余”在各段的论证不同，不把比拟画成生成过程。',

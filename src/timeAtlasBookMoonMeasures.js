@@ -50,21 +50,24 @@ function resolve({duet:i,mask:m},c){
   links:[reading('同字并排 · 另选全称',37,{tab:3,duet:i,member:2}),reading('核对假说与定位',53,{tab:1})],
   quiz:['本轮证据可以到哪一步？',['仍待核全','只列足部候选','自动点亮穴位'],full?1:0,note]}
 }
-function water({compareNo:i},c){
+function water({compareNo:i,sourceType:k},c){
+ const evidence=['所属经的归类','阴阳表头和穴列','说明次序的比拟']
  const p=c.shuRows[0].points[1],q=c.shuRows[10].points[1]
  const a=[['经的配行',c.short[0]+'属'+c.shuRows[0].element+'。另查'+p.name+'的荥列，其列配'+p.phase+'。'],
   ['换表头','同在荥列，'+p.name+'读'+p.phase+'，'+q.name+'读'+q.phase+'。要先说明阴经还是阳经。'],
   ['换水喻','外合古水名的主语是经脉。五输的比喻说明各列如何接续，另一种用法是借水流描述流注。']][i]
- return {title:'经水与五输 · '+a[0],controls:row('保留提问，换读表依据','compareNo',['问经','问荥列','问水喻'],i),
-  plot:fork('水字随问法换义','水',[['问外合','古水名'],['问表头','五行之一'],['问次序','流动之喻']])+ledger([a]),
+ return {title:'经水与五输 · '+a[0],controls:row('保留提问，换读表依据','compareNo',['问经','问荥列','问水喻'],i)+
+   row('固定外合'+c.shuRows[0].river+'，这一问还需什么？','sourceType',evidence,k,1),
+  plot:fork('水字随问法换义','水',[['问外合','古水名'],['问表头','五行之一'],['问次序','流动之喻'] ])+ledger([a,['保留外合',c.shuRows[0].river,k===3?'先选一份材料':i===k?'对应 · '+evidence[i]:'仍缺 · '+evidence[i],i===k]]),
   caption:'配行、比拟和古水名各读一层。',bodyText:a[1],contrast:'形容传递次序的水流不能证明经脉内有一条对应的河。',
   bids:'BR5LP56V BRVSFHCQ BRDN85XR BR4J9SQS BRPWB67N BRLV4RB8 BRU9B5DL',rows:[0,1,3],more:'LU10',
   links:[reading('原课 · 五输',19,{tab:1,channel:i===1?10:0,shu:1}),reading('原课 · 经水',19,{tab:2,channel:i===1?10:0})],
   quiz:['能由一个古水名推出某穴的五行吗？',['足够','不能'],1,'查穴的配行要看阴阳经表及所在列。']}
 }
-export const moonMeasures=inquiry(86,{branch:0,ruler:0,phase:0,gloss:1,duet:0,mask:0,compareNo:0},'PBR5VNDTE PBRG945CT PBRLV4RB8 PBRUYCRVD PBR3TD6WA PBR5USZYC',
+export const moonMeasures=inquiry(86,{branch:0,ruler:0,phase:0,gloss:1,duet:0,mask:0,compareNo:0,sourceType:3},'PBR5VNDTE PBRG945CT PBRLV4RB8 PBRUYCRVD PBR3TD6WA PBR5USZYC',
  'R26.0 R26.2 R30.3 Q08.0 BL66.1 GB44.0',
  [['月候单列',measure],['省称三核',resolve],['三种水义',water]],(s,k,n)=>{
- if(k==='duet'&&n!==s.duet)s.mask=0
+ if(k==='compareNo')s.sourceType=3
+   if(k==='duet'&&n!==s.duet)s.mask=0
  s[k]=n
 })

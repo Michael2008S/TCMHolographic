@@ -2,13 +2,13 @@ import {row,group,pick,figure,circle,line,text,path,polar,compare} from './timeA
 import {across,reading,original,tabs,evidence,gold,rose,ink,mint,blue} from './timeAtlasSeminarKit.js'
 
 // Figure 87 labels just these spokes. Empty spokes have no age or stage.
-const stages={0:'生',2:'长',5:'壮',8:'老',11:'已'}
+export const stages={0:'生',2:'长',5:'壮',8:'老',11:'已'}
 const nodes={0:'冬至',2:'立春',3:'春分',5:'立夏',6:'夏至',8:'立秋',9:'秋分',11:'立冬'}
 const compass=['冬夜 · 北坎 · 太阴','春晨 · 东震 · 少阳','夏午 · 南离 · 太阳','秋夕 · 西兑 · 少阴']
 const labels=['人生 · 图 370','月相 · 图 446','书图月序','四象 · 图 394','时辰 · 图 425']
 const world=i=>Math.floor((i+1)/3)%4
 const point=(i,r)=>polar(i+6,12,r,160,166)
-const phaseAt=i=>i===5?'全明':i===11?'全暗':i===2||i===8?'半明':i<5?'趋盈':'趋缺'
+export const phaseAt=i=>i===5?'全明':i===11?'全暗':i===2||i===8?'半明':i<5?'趋盈':'趋缺'
 // Draw a qualitative bright edge only. This is not a lunar date calculator.
 function moon(i,x,y){
  const r=10

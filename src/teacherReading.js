@@ -2,7 +2,7 @@ import {studyWording} from './teacherWording.js'
 import {readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
 import {readPacket,readPairs,pairMatches} from './teacherReadingIndex.js'
 import {bookSeminars,shelves} from './timeAtlasLibrary.js'
-import {relatedStudy,studyPages} from './teacherStudy.js'
+import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
 import {columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
 import {waterDrawing} from './teacherWater.js'
@@ -141,9 +141,13 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            if(!related(results,{q:raw}))results.append(el('p',isLocal?'对读目录未命中。请用关键词或编号。':'请在个人课堂或本地研读库中使用经典对读。'))
            return
          }
+         const exact=openStudy&&exactStudy(raw)
+         if(exact)results.append(button('研习 · '+exact.name,()=>{panel.close();openStudy(exact)}))
          const first=match?.item
-         if(first)results.append(el('h3','可直接讲解'),jump(first))
-         const found=[...bookLessons.values()].filter(t=>t.id!==first?.id&&
+         if(match?.teacher)results.append(el('h3','讲解与选读'),
+           jump(match.teacher,'教师 · '+match.teacher.title),jump(first,'选读 · '+first.title))
+         else if(first)results.append(el('h3','可直接讲解'),jump(first))
+         const found=[...bookLessons.values()].filter(t=>t.id!==first?.id&&t.id!==match?.teacher?.id&&
            [t.id,t.title,...t.tags,t.answer,...t.bids].some(n=>cleanBook(n).includes(q)))
          if(found.length)results.append(el('h3','相关书课 · '+found.length),sliceBy(found,6,t=>jump(t)))
          const paired=related(results,{q:raw})
@@ -154,7 +158,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            results.append(el('h3','从问题找材料'),el('p','按相同字词或主题找到的候选。选一项查看观络讲解和适用范围。','byline'),
              sliceBy(suggestions,6,({item:t,hits})=>jump(t,t.id+'　'+t.title+'　·　'+hits.join('、'))))
          }
-         if(!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
+         if(!exact&&!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
          return
        }
        const chips=el('div',null,'readingChips')
@@ -304,7 +308,9 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        body.append(tabs)
      }
      const all=rows.filter(r=>r.group===group)
-     if(t.id==='water'&&group==='水液分路'){
+     // 只有完整水液课用总图代替行按钮。三焦等专题仅摘选几条关系。
+     const hasMap=t.id==='water'&&group==='水液分路'
+     if(hasMap){
        const fig=el('div',null,'readingWater')
        // 图中的文字取自内置的水液课，不插入输入框或外部文件中的文字。
        fig.innerHTML=waterDrawing(rows.indexOf(selected)+1,selected)
@@ -331,7 +337,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        body.append(button(vertical?'回到横读':'纵读'+columns[0][i]+'列',()=>{vertical=!vertical;navigate(build,true,true)}))
        if(vertical)body.append(sliceBy(columns.slice(1),16,(r,j)=>jump(get('D'+(j+1)),r[0]+' · '+r[i])))
      }
-     if(!vertical&&group!=='水液分路'){
+     if(!vertical&&!hasMap){
        const items=sliceBy(all,24,(r,i)=>button((i+1)+'　'+r.from+'　'+r.verb+(r.to.length<16?'　'+r.to:''),()=>select(r,true),selected===r))
        body.append(items)
      }
@@ -350,7 +356,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    show(view)
    if(matchMedia('(max-width:820px)').matches)document.getElementById('viewer')?.scrollIntoView({block:'start'})
  }
- function render(box,t,mode){
+ function render(box,t,mode,teacher){
    const buttons=el('div',null,'bookActions')
    box.dataset.book=t.id
    const call=(text,fn)=>button(text,()=>{if(last!==t)line=null;last=t;fn()})
@@ -369,7 +375,8 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      body.append(el('p','先区分经典观点、注解和后来的阐释，再对照这条讲解的适用范围。','byline'))
    })))
    const follow=el('div')
-   for(const key of t.next.slice(0,3))if(get(key))follow.append(jump(get(key)))
+   if(teacher)follow.append(jump(teacher,'教师 · '+teacher.title))
+   for(const key of t.next.slice(0,3))if(key!==teacher?.id&&get(key))follow.append(jump(get(key)))
    if(follow.children.length)box.append(follow)
    act(t,mode,true)
  }

@@ -1,3 +1,43 @@
+// 仅在旧课出现对应问题时推荐下一课。依赖课可以从任一页接续。
+const arrivals={
+ 97:{"46.1":{},"45.2":{},"71.0":{"tab":2},"29.4":{"tab":1},"75.2":{"tab":1}},
+ 98:{"29.1":{},"48.0":{"tab":1},"69.1":{"object":2},"72.1":{"tab":1},"84.0":{"object":1}},
+ 99:{"17.0":{},"51.0":{"tab":1},"51.1":{"tab":2},"51.3":{"tab":1},"69.2":{"tab":1}},
+ 100:{"15.0":{},"29.0":{},"48.1":{},"67.0":{},"69.2":{"tab":1},"88.0":{"tab":1}},
+ 101:{"14.2":{},"28.3":{},"47.0":{},"47.1":{},"78.1":{"tab":2}},
+ 102:{"14.0":{},"28.2":{},"45.0":{"tab":1},"48.0":{},"68.1":{"tab":1},"69.1":{"tab":2}},
+ 103:{"78.0":{},"78.3":{},"81.1":{"tab":1},"50.0":{"tab":1,"group":1},"95.0":{"tab":2},"95.2":{"tab":2}},
+ 104:{"35.0":{},"37.2":{"tab":2},"85.2":{"tab":1},"17.1":{"tab":1}},
+ 105:{"35.1":{"tab":1},"50.1":{"ask":1},"82.1":{},"32.0":{}},
+ 106:{"42.1":{},"94.2":{"tab":1},"96.0":{"tab":1},"96.2":{"tab":2},"35.1":{"tab":1}},
+ 107:{"35.2":{"tab":1},"48.0":{},"75.0":{"tab":2},"78.0":{},"85.2":{"tab":1},"17.1":{"tab":1}},
+ 108:{"35.3":{},"35.2":{"tab":1},"78.2":{"tab":1},"85.0":{"tab":1},"86.0":{"tab":2},"32.0":{"tab":2}},
+ 109:{"26.0":{"tab":1},"26.1":{},"72.1":{"tab":2},"80.1":{},"84.0":{"tab":2}},
+ 110:{"13.0":{},"30.2":{},"30.3":{"tab":2},"36.2":{"tab":1},"70.0":{"tab":2},"74.2":{}},
+ 111:{"17.2":{},"29.3":{},"31.0":{"tab":1},"49.0":{},"49.1":{"tab":2,"account":2}},
+ 112:{"16.0":{},"34.0":{"meaning":2},"34.3":{"tab":1},"77.2":{"tab":1},"17.2":{"tab":2}},
+ 113:{"16.1":{},"34.2":{},"47.0":{},"77.0":{"tab":1},"77.1":{"tab":2}},
+ 114:{"20.2":{},"76.0":{},"76.2":{"tab":2},"77.1":{"tab":2},"89.1":{"tab":1},"74.0":{"tab":1}},
+ 115:{"22.2":{},"57.3":{"tab":2},"87.2":{},"81.1":{"tab":2,"word":2},"90.2":{"tab":1}},
+ 116:{"22.1":{},"39.1":{},"39.2":{"tab":1},"56.1":{},"56.2":{"tab":1},"87.1":{}},
+ 117:{"38.2":{},"38.3":{"tab":1},"58.0":{"tab":1},"58.1":{},"58.2":{"tab":2},"58.3":{"tab":2},"71.1":{}},
+ 118:{"43.1":{"tab":1},"43.2":{},"59.2":{},"89.2":{"tab":2},"90.0":{"tab":1},"90.3":{},"40.0":{}},
+ 119:{"21.2":{},"32.3":{},"40.4":{"tab":1},"64.3":{"tab":1,"term":2},"81.1":{},"81.2":{}},
+ 120:{"60.0":{"tab":1},"60.1":{"tab":2},"60.2":{},"84.1":{"tab":2},"90.0":{},"43.2":{}},
+ 121:{"18.2":{"tab":1},"18.3":{"tab":1,"layer":1},"18.4":{"tab":1,"layer":2},"18.5":{"tab":1,"layer":3},"36.0":{"tab":2},"36.1":{},"36.2":{"tab":1},"53.2":{"tab":2}},
+ 122:{"19.1":{"tab":1},"25.0":{"tab":1},"37.0":{"tab":1},"37.3":{},"86.1":{},"86.2":{"tab":2}},
+ 123:{"31.0":{"tab":1},"31.2":{"tab":2},"49.1":{},"52.2":{"caseNo":1},"65.0":{"caseNo":3},"94.1":{"caseNo":5}},
+ 124:{"32.0":{"tab":1},"54.0":{},"55.0":{},"79.1":{"tab":2},"86.0":{"tab":1,"scale":1}},
+ 125:{"20.2":{},"32.1":{},"33.2":{"tab":1},"80.1":{"tab":2},"83.2":{"tab":1}},
+ 126:{"27.0":{"tab":1},"27.1":{"tab":2},"27.2":{"tab":1},"27.3":{},"79.2":{"tab":2},"83.2":{}},
+ 127:{"24.0":{"tab":1},"41.1":{},"41.3":{},"92.1":{},"93.0":{}},
+ 128:{"62.0":{},"62.1":{},"62.2":{"tab":2},"92.0":{},"92.1":{"tab":2}},
+ 129:{"91.0":{},"92.2":{},"93.1":{},"75.0":{"tab":2}},
+ 130:{"33.0":{},"33.1":{},"41.0":{},"61.1":{"tab":2},"64.3":{"tab":2,"method":2},"91.1":{}},
+ 131:{"47.0":{},"64.3":{"tab":1},"94.2":{"tab":1},"95.0":{"tab":2},"96.2":{"tab":2}},
+ 132:{"42.1":{},"69.1":{"tab":1},"72.0":{"tab":1},"87.1":{"tab":1},"94.2":{"tab":2},"96.0":{"tab":2},"96.2":{"tab":2}},
+}
+
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
 export function seminarLinks(shelves,version,s){
  const options=[]
@@ -592,6 +632,225 @@ export function seminarLinks(shelves,version,s){
       selection={chart:s.chart,branchNo:spots[s.chart][s.spot],named:1}
      }else selection={tab:1,leftDiagram:0,rightDiagram:s.chart}
      label=selection.tab===2?'换段答辩 · 只比较图的分工':selection.tab?'保留圆转图 · 换一组对照':'保留此处 · 逐条看方向'
+   }
+   if(arrivals[item.version]&&version<97){
+     const destination=arrivals[item.version][version+'.'+(s.tab??0)]
+     if(!destination)continue
+     selection={...destination}
+   }
+   if(item.version===97){
+     if(version===71)selection={tab:2,meaning:s.meaning}
+     label=selection.tab===2?'这个胃气能画方向吗':'脾胃 · 哪一个箭头能改'
+   }
+   if(item.version===98){
+     if(version===29)selection={object:s.object,column:s.direction}
+     if(version===48)selection={tab:1,column:s.breath===0?1:0}
+     label=version===97?'从方向再问对象':'对照宣与肃的两列'
+   }
+   if(item.version===99){
+     if(version===17)selection=s.lens===4?{tab:1,context:1}:{region:s.region}
+     if(version===51&&s.tab===3)selection={tab:1,context:s.context}
+     label='三焦 · 拿掉位置再看动作'
+   }
+   if(item.version===100){
+     if(version===15||version===29||version===48||version===67){
+      const i=version===15?({1:0,2:3,4:2})[s.route]:s.route===0?(s.outlet||0):({1:2,2:3})[s.route]
+      if(i!=null)selection={left:i,right:i===3?0:3}
+      if(s.route===7)selection={tab:1}
+     }
+     if(version===98)selection=s.tab===2?{tab:2}:{left:s.object===0?1:0}
+     label='固定两个去向 · 逐边反查'
+   }
+   if(item.version===101){
+     if(version===14||version===47&&s.tab===0){
+      if(s.job===1||s.job===2)selection={tab:1,aspect:s.job===1?1:0}
+      else selection={predicate:s.job===4?1:2}
+     }
+     label=selection.tab===1?'统和藏在哪里相交':'看同一主语下的不同动词'
+   }
+   if(item.version===102){
+     if(version===14||version===28){
+      const kind=version===28?s.kind:s.qi-10
+      if(kind>=0&&kind<4)selection={pair:[0,0,1,2][kind],focus:kind?1:0}
+     }
+     if(version===101)selection={tab:2,job:1}
+     if(version===98&&s.object===2)selection={tab:2}
+     label='水谷这一笔 · 根本、参与还是充养'
+   }
+   if(item.version===103){
+     if(version===78&&s.tab===0)selection={role:s.caseNo,equal:s.axis===3?s.equal:0}
+     if(version===95&&s.tab===0&&s.bridge)selection={tab:2,role:Number(s.bridge>2),equal:Number(!(s.bridge%2))}
+     label='保留问题 · 检查分类与等同'
+   }
+   if(item.version===104){
+     if(version===35){
+      const i=s.school
+      selection=s.layer?{tab:2,meaning:s.layer===1?2:3}:i===4?{tab:2,meaning:0}:i===5?{tab:1}:{school:[2,0,1,3][i],role:[3,0,2,1][i]}
+     }
+     label='按位置、职分和穴名分开核对'
+   }
+   if(item.version===105){
+     if(version===35)selection=s.fire===3?{tab:2}:{tab:1,term:s.fire===2?2:s.fire===1?0:1}
+     if(version===82)selection={ask:1}
+     label='一爻在哪端 · 上下能否相接'
+   }
+   if(item.version===106){
+     if(version===42&&s.fragment>=5&&s.fragment<=7){
+      const formula=s.fragment-5
+      selection={formula,material:Number(s.part===[3,2,2][formula])}
+     }
+     label='固定一个名称 · 试换方解'
+   }
+   if(item.version===107){
+     if(version===85)selection={tab:1,kind:s.kind}
+     if(version===103&&s.caseNo===0)selection={tab:2}
+     if(version===104)selection={tab:1,kind:1}
+     label='问清动作的对象和条件'
+   }
+   if(item.version===108){
+     if(version===35&&s.tab===3&&s.sequence<2)selection={sequence:s.sequence,passage:s.passage}
+     if(version===32)selection={tab:2,spoke:s.spoke,scale:s.scale===4?1:s.scale===2?2:0}
+     label='并排看分期和消长的刻度'
+   }
+   if(item.version===109){
+     if(version===26)selection=s.tab?{basis:s.basis,side:1}:{tab:1,clue:s.clue}
+     if(version===98)selection={basis:2,openSide:s.both&1,side:s.object===1?1:0}
+     if(version===100)selection={basis:1}
+     label='从哪一面说肺 · 换准则再归类'
+   }
+   if(item.version===110){
+     if(version===30&&s.tab===2)selection={whole:0,part:s.part}
+     if(version===36)selection={tab:1,reason:0}
+     if(version===74)selection={part:0,whole:0}
+     label='把开窍、五轮和泪各放一栏'
+   }
+   if(item.version===111){
+     if(version===17&&[2,3,0].includes(s.officer))selection={person:[2,3,0].indexOf(s.officer)}
+     if(version===49&&!s.tab)selection={person:s.person}
+     if(version===31)selection={tab:1,at:s.at,pattern:s.pattern}
+     label='谁提议，谁裁决 · 怎样读中正'
+   }
+   if(item.version===112){
+     if(version===16)selection=s.form===2?{tab:1}:{meaning:s.form}
+     if(version===17)selection=s.officer===4?{tab:2}:{meaning:1}
+     if(version===111)selection={meaning:1}
+     label='先认心字 · 形体、职官或意识'
+   }
+   if(item.version===113){
+     if(version===34)selection={target:s.organ===3?1:0}
+     if(version===77)selection=s.tab&&s.kind===2?{tab:2}:{tab:1,caseNo:s.tab||s.where===3?2:s.where===2?0:1}
+     label='区分所藏、所依和所谈的活动'
+   }
+   if(item.version===114){
+     if(version===20)selection={organ:s.organ,slot:Math.max(0,[1,14,15,12].indexOf(s.axis))}
+     if(version===76&&!s.tab)selection={organ:s.emotion,slot:3}
+     if(version===77)selection={tab:2,kind:1}
+     if(version===89)selection={tab:1,via:s.via}
+     label='分清音、声、变和志 · 再问来路'
+   }
+   if(item.version===115){
+     if(version===87)selection={limit:s.feature===0?1:0,weather:s.weather}
+     if(version===57)selection={tab:2,word:s.word===0?1:s.word===1?0:2}
+     if(version===22)selection={limit:[0,0,2,2,3,4][s.evil]}
+     label='留住共同点，再看限定条件'
+   }
+   if(item.version===116){
+     if((version===39||version===56)&&s.tab===2)selection={tab:1,tendency:s.tendency}
+     if(version===56&&s.tab===1)selection={person:s.person,prior:s.prior,current:s.event}
+     label='先保留两路 · 何时才够区分'
+   }
+   if(item.version===117){
+     if(version===58&&s.tab===0)selection={tab:1,depth:s.depthWord}
+     if(version===38)selection=s.tab===2?{phrase:s.dimension}:{tab:s.mixed===3?2:1,depth:s.mixed<2?s.mixed+1:0}
+     label='从描述反找列名 · 哪些仍未知'
+   }
+   if(item.version===118){
+     if(version===89)selection={tab:2,mask:s.mask}
+     if(version===90&&s.tab===3)selection={moment:s.time?1:2}
+     label='换时间与主次 · 保留材料来源'
+   }
+   if(item.version===119){
+     if(version===81)selection=s.tab===2?{merged:1,inside:s.inside,ask:1}:{merged:Number(!s.first),ask:0,reverse:Number(s.first===2)}
+     if(version===21)selection={ask:1,inside:s.side}
+     if(version===40&&s.rule===1)selection={tab:1,term:1}
+     if(version===32)selection={ask:1,inside:s.side}
+     label='时点、内外、主次分开读'
+   }
+   if(item.version===120){
+     if(version===60&&s.tab===0)selection={tab:1,sample:s.sample,report:s.report,observe:s.observe}
+     if(version===118)selection={clock:s.moment===0?0:s.moment===1?1:2}
+     label='保留原名，复核两次比较的条件'
+   }
+   if(item.version===121){
+     if(version===18)selection={tab:1,layer:s.tab-2,side:s.side,channel:s.tab===3&&s.luo<12?s.luo:s.channel,extra:s.tab===3&&s.luo>=12?s.luo-11:0}
+     if(version===36)selection=s.tab===0?{tab:2,account:s.account}:s.tab===1||s.layer<3?{channel:s.channel,side:s.side}:{tab:1,channel:s.channel,side:s.side,layer:[1,0,2,3][s.layer-3]}
+     label='保留已知点 · 哪一段能画'
+   }
+   if(item.version===122){
+     if([19,25,37].includes(version)&&!(version===37&&s.tab===3))selection={tab:1,channel:s.channel,shu:s.shu,side:s.side}
+     if(version===37&&s.tab===3)selection=s.duet<2?{duet:s.duet,side:s.side}:{tab:2,side:s.side}
+     if(version===86&&s.tab===1)selection={duet:s.duet,mask:s.mask}
+     label='省称能排除谁 · 换表头须重核'
+   }
+   if(item.version===123){
+     if(version===31&&!s.tab||version===111&&s.tab===1)selection={tab:1,pattern:s.pattern,at:s.at}
+     if(version===31&&s.tab===2&&!s.example)selection={tab:2,why:s.choice}
+     if(version===65)selection={caseNo:s.layer===8?0:s.layer===3?4:3}
+     if(version===122)selection={caseNo:1}
+     label='先说按什么连线 · 再看应'
+   }
+   if(item.version===124){
+     if(version===32||version===108)selection={tab:1,spoke:s.spoke,scale:Number(version===32&&s.scale===1)}
+     if(version===55)selection={dir:s.season*2}
+     if(version===54&&s.solar!==24)selection={dir:(Math.floor(s.solar/3)+7)%8}
+     label='八节看方位 · 年月各读各的单位'
+   }
+   if(item.version===125){
+     if(version===124)selection={dir:s.dir}
+     if(version===32&&s.earth)selection={tab:2,question:1,earth:s.earth}
+     label='中央是注记 · 看艮位为何另说'
+   }
+   if(item.version===126){
+     if(version===27)selection={...selection,source:s.source,season:s.season,organ:s.tab===2?s.other+1:0,caseNo:s.caseNo}
+     if(version===79)selection={tab:2,caseNo:s.caseNo,season:1}
+     label='交换我生、生我 · 原表和设例分开'
+   }
+   if(item.version===127){
+     if(version===41&&s.tab===1&&s.material===2)selection={tab:2}
+     if(version===93&&s.other)selection={part:2,hue:4}
+     label='颜色排除了几项 · 缺记另列'
+   }
+   if(item.version===128){
+     if(version===62&&s.tab===0&&s.part===6)selection={tab:1}
+     if(version===62&&s.tab===2)selection={tab:2,exception:s.exception?1:0}
+     if(version===127&&s.tab===2)selection={tab:1}
+     label='一根拆段 · 同为子还差什么'
+   }
+   if(item.version===129){
+     if(version===97)selection={tab:2}
+     if(version===127&&s.tab===2)selection={mask:1}
+     label='共用的条件能说明多少 · 名称需另核'
+   }
+   if(item.version===130){
+     if(version===41)selection={chartNo:s.chartNo,organ:s.organ}
+     if(version===33)selection={chartNo:[3,2,0,4,1][s.inner],organ:s.organ}
+     if(version===61)selection={tab:2,taste:s.taste}
+     if(version===125)selection={chartNo:0,organ:2}
+     if(version===128)selection={tab:1,organ:3}
+     label='图位与归经分栏 · 查同名条'
+   }
+   if(item.version===131){
+     if(version===101&&s.tab===1)selection={basis:s.extra}
+     if(version===64)selection={tab:1,challenge:1}
+     if(version===130)selection={tab:2}
+     label='保留主旨 · 只标被质疑的一条理由'
+   }
+   if(item.version===132){
+     if(version===98)selection={tab:1,question:s.object===2?0:1}
+     if(version===115)selection={moment:2}
+     if(version===129)selection={tab:2}
+     if(version===131)selection={tab:2,other:1}
+     label='先锁防风 · 换时点再看角色'
    }
    options.push({version:item.version,selection,label})
  }

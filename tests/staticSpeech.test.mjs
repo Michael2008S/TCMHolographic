@@ -196,3 +196,36 @@ test('English compound cues use available recordings without splitting existing 
    assert.deepEqual(recordedLines(s),[s])
  }
 })
+
+test('教师朗读只在五输术语中提示荥的读音，保留地名、单字与字幕', () => {
+  const caption = '井、荥、输、经、合。以荥穴为例，先定荥位。'
+  const phrase = formatSpokenSegment(caption, {language:'zh-CN'})
+  assert.match(phrase.text, /井、盈、输、经、合/)
+  assert.match(phrase.text, /盈穴.*盈位/)
+  assert.equal(caption, '井、荥、输、经、合。以荥穴为例，先定荥位。')
+  assert.equal(applyTcmPronunciation('井荥输，井木荥火输，井金荥水输。'), '井盈输，井木盈火输，井金盈水输。')
+  assert.equal(applyTcmPronunciation('滎穴、井滎輸，滎陽。','zh-Hant'), '盈穴、井盈輸，滎陽。')
+  assert.equal(applyTcmPronunciation('荥阳、荥经、荥。'), '荥阳、荥经、荥。')
+})
+
+test('穴名跟随课件语境，编号分读，普通短语不变', () => {
+  const read = s => formatSpokenSegment(s,{language:'zh-CN'}).text
+  assert.match(read('行间，LR2。'), /型间，L R 2/)
+  assert.match(read('大都，SP2。'), /大督，S P 2/)
+  assert.equal(applyTcmPronunciation('行间在阴经表，大都在阴经表。'), '型间在阴经表，大督在阴经表。')
+  assert.equal(applyTcmPronunciation('字里行间，大都如此。'), '字里行间，大都如此。')
+  assert.equal(applyTcmPronunciation('心包经配相火。'), '心包经配项火。')
+  assert.equal(applyTcmPronunciation('候选 BL66、KI20，LU10，LI2。'), '候选 B L 66、K I 20，L U 10，L I 2。')
+  assert.equal(applyTcmPronunciation('现有 LU10，编号 TE2。'), '现有 L U 10，编号 T、E、2。')
+  assert.equal(applyTcmPronunciation('SPLU10，LI2A，LU123。'), 'SPLU10，LI2A，LU123。')
+})
+
+test('五行配属、表格行和君相在朗读时分别处理', () => {
+  const say = s => applyTcmPronunciation(s)
+  assert.equal(say('两重配行、经脉本行、五输配行'), '两重五行配属、经脉所配的五行、五输配五行')
+  assert.equal(say('与本行不同的功能'), '与自身的五行归属不同的功能')
+  assert.equal(say('行首经的五行、各行经名'), '每一杭开头那条经脉的五行、各杭经名')
+  assert.equal(say('君相之火、君相和少壮'), '君项之火、君项和少壮')
+  assert.equal(say('本行的五格、行首、各行各业、君相关的图'), '本行的五格、行首、各行各业、君相关的图')
+  assert.equal(say('匹配行数、选中本行'), '匹配行数、选中本行')
+})
