@@ -8,7 +8,7 @@ const compass=['冬夜 · 北坎 · 太阴','春晨 · 东震 · 少阳','夏午
 const labels=['人生 · 图 370','月相 · 图 446','书图月序','四象 · 图 394','时辰 · 图 425']
 const world=i=>Math.floor((i+1)/3)%4
 const point=(i,r)=>polar(i+6,12,r,160,166)
-const phaseAt=i=>i===5?'全明':i===11?'全暗':i===2||i===8?'半明':i<5?'趋盈':'趋缺'
+export const phaseAt=i=>i===5?'全明':i===11?'全暗':i===2||i===8?'半明':i<5?'趋盈':'趋缺'
 // Draw a qualitative bright edge only. This is not a lunar date calculator.
 function moon(i,x,y){
  const r=10

@@ -1301,3 +1301,27 @@ test('V5.123 先选关系再连线，翻转一画只改相应与得比，转到�
  for(let why=0;why<4;why++)assert.doesNotMatch(view(123,{tab:2,why}).plot,/<svg/)
  assert.equal(view(123,into(31,{tab:2,choice:1},123)).quiz[2],1)
 })
+
+test('V5.124 四正展开二十四节气，月内撤去月份，简计与含余分不混用',()=>{
+ const terms=new Set()
+ for(let dir=0;dir<8;dir++){
+  const x=view(124,{dir})
+  assert.equal(x.quiz[2],dir%2)
+  if(!(dir%2))assert(x.bids.includes(['ARW2QYPT', 'ARWH2NDF', 'AR9NQYPQ', 'ARU2P3VM'][dir/2]))
+  if(dir%2)assert(!x.controls.includes('data-study="place"'))
+  else for(let place=0;place<6;place++)terms.add(play(124,{dir},['place',place]).title.split(' · ').at(-1))
+ }
+ assert.deepEqual([...terms].sort(),ctx.calendar.terms.map(x=>x.name).sort())
+ const before=JSON.stringify(ctx.clock)
+ for(let spoke=0;spoke<12;spoke++){
+  const s=into(32,{spoke,scale:2},124)
+  assert(view(124,s).title.includes(ctx.yi.months[spoke]+'月'))
+  const v=play(124,s,['scale',1])
+  assert(v.title.startsWith(ctx.yi.cycle[spoke]))
+  assert.doesNotMatch(v.title,/([正一二三四五六七八九十])月/)
+  assert.match(play(124,s,['units',0]).title,/只看次序/)
+ }
+ assert.equal(JSON.stringify(ctx.clock),before)
+ assert.match(view(124,{tab:2,plan:1}).plot,/八十分之七/)
+ assert.doesNotMatch(view(124,{tab:2,plan:1,units:0}).plot,/八十分之七/)
+})

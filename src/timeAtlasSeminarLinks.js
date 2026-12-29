@@ -27,6 +27,7 @@ const arrivals={
  121:{"18.2":{"tab":1},"18.3":{"tab":1,"layer":1},"18.4":{"tab":1,"layer":2},"18.5":{"tab":1,"layer":3},"36.0":{"tab":2},"36.1":{},"36.2":{"tab":1},"53.2":{"tab":2}},
  122:{"19.1":{"tab":1},"25.0":{"tab":1},"37.0":{"tab":1},"37.3":{},"86.1":{},"86.2":{"tab":2}},
  123:{"31.0":{"tab":1},"31.2":{"tab":2},"49.1":{},"52.2":{"caseNo":1},"65.0":{"caseNo":3},"94.1":{"caseNo":5}},
+ 124:{"32.0":{"tab":1},"54.0":{},"55.0":{},"79.1":{"tab":2},"86.0":{"tab":1,"scale":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -789,6 +790,12 @@ export function seminarLinks(shelves,version,s){
      if(version===65)selection={caseNo:s.layer===8?0:s.layer===3?4:3}
      if(version===122)selection={caseNo:1}
      label='先说按什么连线 · 再看应'
+   }
+   if(item.version===124){
+     if(version===32||version===108)selection={tab:1,spoke:s.spoke,scale:Number(version===32&&s.scale===1)}
+     if(version===55)selection={dir:s.season*2}
+     if(version===54&&s.solar!==24)selection={dir:(Math.floor(s.solar/3)+7)%8}
+     label='八节看方位 · 年月各读各的单位'
    }
    options.push({version:item.version,selection,label})
  }

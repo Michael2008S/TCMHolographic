@@ -724,6 +724,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('caseNo',3);await act('choice',1);await has('studyHeading',/可以连线/)
  await act('tab',1);await act('bit',0);await has('studyHeading',/无应/);await has('studyGraphic',/邻位/)
  await act('tab',2);await act('why',3);await has('studyGraphic',/已撤下/);await fits()
+ // V5.124 八节、四正与年内月内两种刻度
+ await open(124);await act('restart',0);await act('dir',0);await act('place',5);await has('studyHeading',/芒种/)
+ await act('dir',7);await has('studyHeading',/四隅.*立春/);await act('tab',1);await act('spoke',5);await has('studyHeading',/乾.*四月/)
+ await act('scale',1);await has('studyHeading',/乾.*全明/);await act('tab',2);await act('plan',1);await has('studyGraphic',/八十分之七/)
+ await act('units',0);await has('studyGraphic',/收起/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
