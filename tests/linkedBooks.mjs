@@ -825,6 +825,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('clue',9);await checkBlank()
  await chooseLabel('first','其余四脏');await chooseLabel('second','合说其余四脏');await act('grade',0)
  await has('studyText',/逐对/);await fits()
+ // 在图上换字、分别纠正列与栏，再交换查询顺序。
+ await open(114);await act('tab',0);await act('organ',3);await act('slot',0)
+ await el('studyOptions').getByRole('button',{name:/跨栏找同列/}).click()
+ await has('studyHeading',/五音 · 商/);await checkBlank()
+ await chooseLabel('first','金');await chooseLabel('second','咳');await act('grade',0)
+ await has('studyText',/列找对了/);await act('edit',0);await has('studyText',/列找对了/)
+ await chooseLabel('second','哭');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('related',1);await has('studyHeading',/五声.*哭/)
+ await act('back',0);await has('studyHeading',/两处都对/)
+ await act('category',14);await has('studyHeading',/五声 · 哭/);await checkBlank()
+ await act('organ',0);await has('studyHeading',/五声 · 呼/)
+ await act('swapAxes',0);await has('studyHeading',/五音 · 角/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

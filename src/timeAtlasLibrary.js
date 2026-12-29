@@ -26,6 +26,11 @@ function indexPractice(item){
      others.forEach((clue,i)=>bind(id+'x'+(2*i+2),{organ,clue},rows))
    }
  }
+ if(item.version===135){
+   const axes=Array.from({length:16},(_,axis)=>({axis,target:axis===14?1:14}))
+   bind('matrix',{},axes)
+   axes.forEach((choice,i)=>bind('D'+(i+1),choice,Array.from({length:5},(_,organ)=>({...choice,organ}))))
+ }
  return {...item,teachers,byRow,rows:[...new Set([...item.rows,...Object.keys(byRow)])]}
 }
 export const shelves=catalogue.map(indexPractice)

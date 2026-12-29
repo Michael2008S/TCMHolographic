@@ -865,6 +865,14 @@ export function seminarLinks(shelves,version,s){
      selection={organ,clue}
      label='带入练习 · 互藏辨向'
    }
+   if(item.version===135){
+     if(version===20?s.tab!==2:s.tab!==0)continue
+     if(version===20)selection={axis:s.axis,target:s.axis===14?1:14,organ:s.organ}
+     if(version===70)selection={axis:13,target:11,organ:s.fluid}
+     if(version===73)selection={axis:10,target:8,organ:s.organ}
+     if(version===114)selection={axis:[1,14,15,12][s.slot],target:[14,1,12,15][s.slot],organ:s.organ}
+     label='带入练习 · 跨栏找同列'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

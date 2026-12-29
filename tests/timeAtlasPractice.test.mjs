@@ -238,3 +238,59 @@ test('V5.134 本行五格、兼性二十格、受助二十向和五条合述各�
  assert.equal(pairs.size,9)
  for(const [from,tab] of [[20,1],[25,0],[33,2]])assert(!into(from,{tab},134))
 })
+
+test('V5.135 十六栏可两两对读，五列一千二百题与两端的教师行相符',()=>{
+ const t=open(135),seen=new Set()
+ for(let step=0;step<1200;step++){
+   const {axis:a,target:b,organ:i}=t.s
+   const [from,clues]=c.axes[a],[to,targets]=c.axes[b],phase='木火土金水'[i]
+   assert.notEqual(a,b)
+   seen.add(a+'/'+b+'/'+i)
+   const start=t.read()
+   assert(!start.scene)
+   assert(start.title.includes(from+' · '+clues[i]+' / '+to))
+   const alt=labels(start,'second').filter(x=>!targets.includes(x))
+   assert(alt.length===1&&!clues.includes(alt[0]))
+   choose(t,'first',phase);choose(t,'second',targets[i])
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[1][x.quiz[2]],targets[(i+1)%5])
+   for(const [j,k] of [a,b].entries()){
+     const q=x.teachers[j],r=c.bookLessons.get(q.id).rows[q.index]
+     assert.deepEqual([q.id,q.index,r.verb,r.to,r.from[0]],['D'+(1+k),i,c.axes[k][0],c.axes[k][1][i],phase])
+     assert.deepEqual(x.links[j].selection,{tab:2,axis:k,organ:i})
+     assert.deepEqual(atRow(q.id,i,135),{axis:k,target:k===14?1:14,organ:i})
+     assert.equal(atRow('matrix',k,135).axis,k)
+   }
+   assert(t.pick('nextPair').waiting)
+ }
+ assert.equal(seen.size,1200)
+ assert.deepEqual(t.s,course(135).initial)
+})
+
+test('V5.135 选到对面一栏会对调，只换编辑目标保留作答，读错栏与读错列各有反馈',()=>{
+ const t=open(135)
+ choose(t,'first','金')
+ choose(t,'second','呻')
+ assert.match(t.pick('grade').contrast,/栏找对了/)
+ choose(t,'second','咳')
+ assert.match(t.pick('grade').contrast,/列找对了/)
+ choose(t,'second','哭')
+ const before=t.pick('grade')
+ assert.match(t.pick('edit',0).title,/两处都对/)
+ assert.equal(t.pick('category',1).plot,before.plot)
+ assert(t.pick('category',14).waiting)
+ assert.deepEqual([t.s.axis,t.s.target,t.s.organ],[14,1,3])
+ t.pick('swapAxes');t.pick('category',5)
+ assert.deepEqual([t.s.axis,t.s.target,t.s.organ],[5,14,3])
+ for(let organ=0;organ<5;organ++){
+   for(let axis=0;axis<16;axis++){
+     const s=into(20,{tab:2,organ,axis},135)
+     assert.deepEqual(s,{axis,target:axis===14?1:14,organ})
+   }
+   for(let slot=0;slot<4;slot++)assert.deepEqual(into(114,{tab:0,slot,organ},135),{axis:[1,14,15,12][slot],target:[14,1,12,15][slot],organ})
+   assert.deepEqual(into(73,{tab:0,organ},135),{axis:10,target:8,organ})
+   assert.deepEqual(into(70,{tab:0,fluid:organ},135),{axis:13,target:11,organ})
+ }
+ for(const v of [20,70,73,114])assert(!into(v,{tab:1},135))
+})
