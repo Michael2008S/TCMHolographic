@@ -1097,3 +1097,16 @@ test('V5.114 五列四项逐一对教师行，亲闻与转述只写声音，志�
  }
  for(let mask=0;mask<4;mask++)assert.equal(view(114,{tab:2,mask}).quiz[2],mask)
 })
+
+test('V5.115 撤天气不改六淫交集，增加限定才缩小范围，用字相似不能作跨体系证明',()=>{
+ for(let limit=0;limit<5;limit++){
+  const x=view(115,{limit}),y=play(115,{limit},['weather',0])
+  assert.equal(x.title,y.title)
+  assert.equal(x.quiz[2],[2,1,0,0,0][limit])
+  assert(!y.bids.includes('BR48S869')&&x.bids.includes('BR48S869'))
+  for(let ask=0;ask<3;ask++)assert.equal(view(115,{tab:1,weather:0,ask,limit}).quiz[2],ask===1?1:2)
+ }
+ assert.equal(view(115,into(57,{tab:3,word:0},115)).quiz[2],1)
+ assert.equal(view(115,into(87,{tab:2,feature:0,weather:0},115)).quiz[2],1)
+ for(let word=0;word<3;word++)assert.equal(play(115,{tab:2,word},['context',0]).quiz[2],0)
+})

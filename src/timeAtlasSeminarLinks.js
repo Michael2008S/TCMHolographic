@@ -18,6 +18,7 @@ const arrivals={
  112:{"16.0":{},"34.0":{"meaning":2},"34.3":{"tab":1},"77.2":{"tab":1},"17.2":{"tab":2}},
  113:{"16.1":{},"34.2":{},"47.0":{},"77.0":{"tab":1},"77.1":{"tab":2}},
  114:{"20.2":{},"76.0":{},"76.2":{"tab":2},"77.1":{"tab":2},"89.1":{"tab":1},"74.0":{"tab":1}},
+ 115:{"22.2":{},"57.3":{"tab":2},"87.2":{},"81.1":{"tab":2,"word":2},"90.2":{"tab":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -729,6 +730,12 @@ export function seminarLinks(shelves,version,s){
      if(version===77)selection={tab:2,kind:1}
      if(version===89)selection={tab:1,via:s.via}
      label='分清音、声、变和志 · 再问来路'
+   }
+   if(item.version===115){
+     if(version===87)selection={limit:s.feature===0?1:0,weather:s.weather}
+     if(version===57)selection={tab:2,word:s.word===0?1:s.word===1?0:2}
+     if(version===22)selection={limit:[0,0,2,2,3,4][s.evil]}
+     label='留住共同点，再看限定条件'
    }
    options.push({version:item.version,selection,label})
  }

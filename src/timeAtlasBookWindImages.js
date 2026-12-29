@@ -46,7 +46,7 @@ function language({meaning:i,pair:k}){
   quiz:i?['“长”能推出所有病因都是风吗？',['能','不能'],1,'这里只说明传统上怎样谈先导与兼夹。']:
    ['开泄取象后，应查哪一课？',['腠理与汗孔','五输穴编号'],0,'开合是这个比拟的重点。']}
 }
-const shared=[['耗气伤津',[2,5]],['列为阳邪',[0,2,5]],['伤阳',[1,3]],['涉及伤津',[2,4,5]],['列为阴邪',[1,3]]]
+export const shared=[['耗气伤津',[2,5]],['列为阳邪',[0,2,5]],['伤阳',[1,3]],['涉及伤津',[2,4,5]],['列为阴邪',[1,3]]]
 function reverse({feature:f,item:i,weather:w},c){
  const [term,ids]=shared[f],matches=ids.map(k=>c.evils[k][0]).join('、')
  const [name,,why]=c.evils[i],hit=ids.includes(i)

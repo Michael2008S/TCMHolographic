@@ -651,6 +651,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('via',1);await has('studyGraphic',/对方自述/);await act('organ',1);await has('studyHeading',/笑/)
  await act('via',2);await has('studyGraphic',/无个人记录/);await fits()
  await act('tab',2);await act('mask',1);await act('answer',1);await has('studyFeedback',/答对/)
+ // V5.115 暑、燥、火与“热”的几个问题
+ await open(115);await act('restart',0);await act('limit',1);await act('weather',0);await has('studyHeading',/暑、火/)
+ await act('tab',1);await act('ask',0);await act('answer',2);await has('studyFeedback',/答对/)
+ await act('ask',1);await has('studyHeading',/暑、火/);await act('tab',2);await act('word',1);await has('studyGraphic',/只.*名称/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
