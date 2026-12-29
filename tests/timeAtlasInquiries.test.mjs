@@ -796,3 +796,29 @@ test('V5.99 三喻单独撤据，总称只改分组，部位与字形各自独�
  assert.equal(view(99,into(51,{tab:3,context:1},99)).quiz[2],1)
  for(const glyph of [0,1])assert.equal(view(99,{tab:2,glyph,question:1}).quiz[2],1)
 })
+
+test('V5.100 四出口六配对逐边反查，旁说和比喻均不改变原线',()=>{
+ const common=[[5,5,2,4],[5,5,2,4],[2,2,4,2],[4,4,2,7]]
+ for(let left=0;left<4;left++)for(let right=0;right<4;right++){
+  const s={left,right}
+  for(let column=0;column<2;column++){
+   const length=[5,5,4,7][column?right:left]
+   for(let i=0;i<length;i++){
+    const v=play(100,s,['column',column],['edge',i])
+    assert.equal(v.quiz[2],i>=length-common[left][right]?2:column)
+    assert(v.title.includes('共用 '+common[left][right]+' 段'))
+    assert.equal(v.links.length,left===right?1:2)
+    const jump=v.links[left===right?0:column]
+    assert.equal(jump.selection.at,length)
+    assert.match(view(29,jump.selection).title,new RegExp(['汗','呼气','大便','尿'][column?right:left]))
+   }
+  }
+  const x=view(100,{...s,tab:1}),y=play(100,{...s,tab:1},['aside',0])
+  assert.deepEqual(x.plot.split('</div>').slice(0,3),y.plot.split('</div>').slice(0,3))
+  assert.deepEqual(view(100,s),play(100,s,['tab',1],['aside',0],['tab',0]))
+  assert(!y.bids.includes('BRRVJMTN'))
+ }
+ assert.equal(play(100,{tab:2},['move',1]).quiz[2],1)
+ assert.equal(view(100,into(29,{route:0,outlet:1},100)).links[0].selection.outlet,1)
+ assert.equal(play(100,{left:3,edge:6},['left',2]).quiz[2],0)
+})
