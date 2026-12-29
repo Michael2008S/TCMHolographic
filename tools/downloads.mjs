@@ -37,14 +37,17 @@ export function downloadSection({version,tag,build,commit,preview,installers,sco
  // GitHub and Gitee have independent publication receipts.
  if(giteeRelease!==undefined&&giteeRelease!=='https://gitee.com/michael2008s/tcmholographic/releases/tag/'+tag)throw Error('镜像发布记录不符')
  const mirror=giteeRelease?' · [Gitee 发布说明]('+giteeRelease+')':''
+ const holdMac=tag==='v5.132.0-preview.1'
  const links=suffixes.map((end,i)=>{
    const name='GuanLuo-'+version+'-'+end,a=installers.find(item=>item.name===name)
    if(a?.url!==remote+'/download/'+tag+'/'+name||!Number.isSafeInteger(a.bytes)||a.bytes<=0||!/^[a-f0-9]{64}$/.test(a.sha256))throw Error('附件或校验值有误 '+name)
-   return '['+titles[i]+']('+a.url+')'
+   const caution=holdMac&&end==='mac-arm64.pkg'?'（暂缓使用）':''
+   return '['+titles[i]+caution+']('+a.url+')'
  })
  return [
    '<!-- published-preview -->',
    '**已发布的待审预览 '+tag+'**　构建 `'+build+'`　[在线图谱](https://michael2008s.github.io/TCMHolographic/atlas.html) · [GitHub 发布说明与 SHA-256]('+remote+'/tag/'+tag+')'+mirror,
+   ...(holdMac?['','> [!WARNING]','> **Apple 芯片 Mac 用户请暂缓使用本版 PKG。** 安装程序显示成功后，系统未能通过应用校验。请保留系统安全设置，改用在线图谱或离线便携版。修复将在下个版本提供。']:[]),
    '',links.join(' · '),'',
    '下载前请核对发布版本。当前源码可能含尚未发布的改动。安装前请比对发布说明中的文件名和 SHA-256。在线图谱的版本可在「使用指南」查看。',
    '<!-- /published-preview -->'
