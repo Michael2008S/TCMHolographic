@@ -1240,3 +1240,29 @@ test('课内选项与讲堂导航使用不同的操作名',()=>{
   }
  }
 })
+
+test('V5.121 两点复用图谱且无路线，撤一处只留另一点，换层清掉假设线，十五络穴逐项核号',()=>{
+ for(let channel=0;channel<12;channel++)for(let side=0;side<2;side++){
+  const s={channel,side}
+  const a=view(121,s),p=ctx.shuRows[channel].points
+  assert.equal(a.scene.mark.id,p[1].code)
+  assert.equal(a.scene.mark.peer.id,p[4].code)
+  assert.equal(a.scene.excerpt,'point')
+  const x=play(121,s,['sketch',1])
+  assert.deepEqual(x.scene,a.scene)
+  assert.match(x.plot,/stroke-dasharray/)
+  const y=play(121,s,['mask',14])
+  assert.equal(y.scene.mark.id,p[4].code);assert(!y.scene.mark.peer)
+  const z=play(121,s,['mask',14],['mask',12])
+  assert(!z.scene&&z.plot.includes(p[1].name))
+  for(let layer=0;layer<4;layer++){
+   const v=play(121,s,['tab',1],['layer',layer])
+   assert.equal(v.quiz[2],[2,0,1,1][layer])
+   assert.equal(!!v.scene,layer===1)
+  }
+ }
+ for(let luo=0;luo<15;luo++)assert.equal(view(121,into(18,{tab:3,luo},121)).scene.mark.id,ctx.network.collaterals[luo])
+ assert.equal(studyTopic('点线相合').version,36)
+ assert.equal(studyTopic('点线相合的依据').version,121)
+ assert.equal(exactStudy('点线相合的依据').version,121)
+})

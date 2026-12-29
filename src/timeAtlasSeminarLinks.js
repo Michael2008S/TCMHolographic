@@ -24,6 +24,7 @@ const arrivals={
  118:{"43.1":{"tab":1},"43.2":{},"59.2":{},"89.2":{"tab":2},"90.0":{"tab":1},"90.3":{},"40.0":{}},
  119:{"21.2":{},"32.3":{},"40.4":{"tab":1},"64.3":{"tab":1,"term":2},"81.1":{},"81.2":{}},
  120:{"60.0":{"tab":1},"60.1":{"tab":2},"60.2":{},"84.1":{"tab":2},"90.0":{},"43.2":{}},
+ 121:{"18.2":{"tab":1},"18.3":{"tab":1,"layer":1},"18.4":{"tab":1,"layer":2},"18.5":{"tab":1,"layer":3},"36.0":{"tab":2},"36.1":{},"36.2":{"tab":1},"53.2":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -768,6 +769,11 @@ export function seminarLinks(shelves,version,s){
      if(version===60&&s.tab===0)selection={tab:1,sample:s.sample,report:s.report,observe:s.observe}
      if(version===118)selection={clock:s.moment===0?0:s.moment===1?1:2}
      label='保留原名，复核两次比较的条件'
+   }
+   if(item.version===121){
+     if(version===18)selection={tab:1,layer:s.tab-2,side:s.side,channel:s.tab===3&&s.luo<12?s.luo:s.channel,extra:s.tab===3&&s.luo>=12?s.luo-11:0}
+     if(version===36)selection=s.tab===0?{tab:2,account:s.account}:s.tab===1||s.layer<3?{channel:s.channel,side:s.side}:{tab:1,channel:s.channel,side:s.side,layer:[1,0,2,3][s.layer-3]}
+     label='保留已知点 · 哪一段能画'
    }
    options.push({version:item.version,selection,label})
  }

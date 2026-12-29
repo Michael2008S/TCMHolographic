@@ -93,6 +93,11 @@ function routeLayer(parent,source){
  }
  const beacon=new T.Mesh(new T.SphereGeometry(.014,18,14),new T.MeshBasicMaterial({color:'#88fff6',depthTest:false,transparent:true}))
  beacon.renderOrder=9;beacon.visible=false;parent.add(beacon)
+ // The second verified landmark is independent of the route. It never draws a segment.
+ const second=beacon.clone()
+ second.material=beacon.material.clone()
+ second.material.color.set('#ffd684')
+ parent.add(second)
  return (ids,mark,excerpt)=>{
    base.visible=!excerpt&&ids.some(i=>i<12)
    for(const c of cache.values())c.visible=false
@@ -105,7 +110,12 @@ function routeLayer(parent,source){
    })
    const pos=mark&&samples[ids[0]]?.[mark.side]?.points[mark.index]
    beacon.visible=!!pos
-   if(pos){beacon.position.fromArray(pos);return pos}
+   const peer=excerpt==='point'&&mark?.peer
+   const other=pos&&peer&&samples[ids[0]]?.[peer.side]?.points[peer.index]
+   second.visible=!!other
+   if(other)second.position.fromArray(other)
+   if(pos)beacon.position.fromArray(pos)
+   return [pos,other]
  }
 }
 function fail($,msg){
@@ -128,7 +138,7 @@ export async function stage($,source,onSelect){
  const showRoutes=routeLayer(root,source)
  const pickable=ids.map(id=>parts[id])
  const ray=new T.Raycaster()
- let index=0,state,anchor,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
+ let index=0,state,anchor,otherAnchor,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
  const centerOf=id=>parts[id].geometry.boundingBox.getCenter(new T.Vector3())
  const mesh=new T.Mesh(parts.body.geometry,new T.MeshBasicMaterial({color:'#8decd8',transparent:true,opacity:.036,wireframe:true,depthWrite:false}))
  mesh.renderOrder=4;root.add(mesh)
@@ -209,7 +219,13 @@ export async function stage($,source,onSelect){
     })
     if(anchor){
       const mark=state.overlay.mark
-      label(1,anchor,0,anchor[1]<0?.68:.38,mark.label,mark.id+' '+mark.name,'#90ffed')
+      if(otherAnchor){
+        // Keep the upper landmark's guide above the lower one, even after a turn.
+        const [x,y]=projected(anchor),[u,v]=projected(otherAnchor),b=mark.peer
+        // Each label uses the half opposite its own point so it cannot cover it on narrow screens.
+        label(1,anchor,+(x<width/2),y<v?.39:.69,mark.label,mark.id+' '+mark.name,'#90ffed')
+        label(0,otherAnchor,+(u<width/2),y<v?.69:.39,b.label,b.id+' '+b.name,'#ffd684')
+      }else label(1,anchor,0,anchor[1]<0?.68:.38,mark.label,mark.id+' '+mark.name,'#90ffed')
     }
     if(state.overlay.spot){
       const [point,color,name,caption='形体取象']=state.overlay.spot
@@ -269,7 +285,10 @@ export async function stage($,source,onSelect){
   const target=anchor||(state?.mode===7&&state.overlay?.spot?.[0])
   if(target){
     // Keep a selected extremity in frame when the body turns in close-up.
-    const focus=vector(target).applyQuaternion(root.quaternion)
+    // A close-up of two landmarks stays centred on their midpoint as the body rotates.
+    const focus=vector(target)
+    if(otherAnchor)focus.lerp(vector(otherAnchor),.5)
+    focus.applyQuaternion(root.quaternion)
     const t=Math.min(1,(zoom-1)/.94),x=focus.x*t,y=focus.y*t-.042*height/unit
     camera.left=x-width/(2*unit);camera.right=x+width/(2*unit)
     camera.top=y+height/(2*unit);camera.bottom=y-height/(2*unit)
@@ -280,18 +299,24 @@ export async function stage($,source,onSelect){
  }
  function fit(){
   width=host.clientWidth;height=host.clientHeight
-  if(!width||!height)return
+  // A text-only board hides the stage before drawing. Retire the previous
+  // coordinates even when there is no canvas to resize.
+  if(!width||!height){tags.replaceChildren();leaders.replaceChildren();return}
   $('stage').style.setProperty('--orbit',height*.89+'px')
   const ratio=Math.min(devicePixelRatio||1,2)
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   if(renderer.domElement.width!==Math.floor(width*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(height*renderer.getPixelRatio()))renderer.setSize(width,height,false)
   unit=Math.min(width*.886/1.314,height*.805/1.63)*zoom
+  if(otherAnchor){
+    const span=vector(anchor).distanceTo(vector(otherAnchor))
+    if(span>0)unit=Math.min(unit,Math.min(width*.74,height*.51)/span)
+  }
   const detail=state?.mode===2?state.mentions[index]:null
   const y0=-.042*height/unit+Math.min(1,(zoom-1)/.94)*(detail?.anchor?.[0][1]??.34)
   camera.left=-width/(2*unit);camera.right=-camera.left
   camera.top=y0+height/(2*unit);camera.bottom=y0-height/(2*unit)
   camera.updateProjectionMatrix()
-  $('fit').textContent=zoom>1.15?'看全身':anchor?'看选穴':state?.mode===7&&state.overlay?.spot?'看'+state.overlay.spot[2]:detail?.place?'看'+detail.place:'看胸腹'
+  $('fit').textContent=zoom>1.15?'看全身':otherAnchor?'看两点':anchor?'看选穴':state?.mode===7&&state.overlay?.spot?'看'+state.overlay.spot[2]:detail?.place?'看'+detail.place:'看胸腹'
   draw()
  }
  function tick(t){
@@ -363,7 +388,9 @@ export async function stage($,source,onSelect){
      set(p,active?(state.lit?jade:tint):'#71cabf',active?.94:.43)
      p.renderOrder=active?4:2
    }
-   anchor=showRoutes(channels,state.overlay?.mark,state.overlay?.excerpt)
+   const points=showRoutes(channels,state.overlay?.mark,state.overlay?.excerpt)
+   anchor=points[0]
+   otherAnchor=points[1]
    showPartner(state);fit()
  }
  show.locate=n=>{index=n;spin(false);zoom=2.12;fit()}

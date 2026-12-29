@@ -685,6 +685,34 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  if(phone)await el('studyNext').click()
  else await act('shelf',11)
  await has('studyVersion',/^V5\.85 /)
+ // V5.121 经络起源说能解释哪一步
+ await open(121);await act('restart',0);await has('tags',/LU10/);await has('tags',/LU5/)
+ const visibleMarks=()=>el('leaders').locator('circle').evaluateAll(all=>all.map(r=>[r.getAttribute('stroke'),r.getAttribute('cx'),r.getAttribute('cy')]))
+ if(phone){
+   const size=p.viewportSize()
+   await p.setViewportSize({...size,width:320})
+   await el('center').click()
+   const clear=()=>el('leaders').evaluate(svg=>{
+     const tags=Array.from(svg.getRootNode().querySelectorAll('#tags div'),e=>e.getBoundingClientRect())
+     const dots=Array.from(svg.querySelectorAll('circle'),e=>e.getBoundingClientRect())
+     return dots.length===2&&tags.length===2&&dots.every(d=>tags.every(t=>d.right<t.left||d.left>t.right||d.bottom<t.top||d.top>t.bottom))
+   })
+   assert(await clear())
+   await el('turn').click();assert(await clear())
+   await p.setViewportSize(size);await el('center').click()
+ }
+ const endpoints=await visibleMarks()
+ assert.equal(endpoints.length,2)
+ assert.notEqual(endpoints[0][0],endpoints[1][0])
+ await el('fit').click();await has('tags',/LU10/);await has('tags',/LU5/)
+ await el('fit').click()
+ await act('sketch',1);assert.deepEqual(await visibleMarks(),endpoints);await has('studyGraphic',/假设待核/)
+ await act('mask',14);assert.equal((await visibleMarks()).length,1);await has('tags',/LU5/);assert.doesNotMatch(await text('tags'),/LU10/)
+ await act('mask',12);assert.equal((await visibleMarks()).length,0);assert.equal(await el('tags').textContent(),'');await has('studyGraphic',/鱼际/)
+ await act('mask',13);await has('tags',/LU10/);assert.equal((await visibleMarks()).length,1)
+ await act('mask',15);assert.deepEqual(await visibleMarks(),endpoints)
+ await act('tab',1);await act('layer',1);await has('tags',/LU7/);await act('layer',3);assert.doesNotMatch(await text('tags'),/LU7/)
+ await act('tab',2);await act('account',3);await act('claim',1);await act('answer',1);await has('studyFeedback',/答对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
