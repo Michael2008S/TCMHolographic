@@ -18,6 +18,17 @@ export async function webPaths(){
  // decoder already bundled for lessons and only inflate this on fallback.
  const fallback=gzipAsset(JSON.stringify(lite)).toString('base64')
  const plugin={name:'inline-web-paths',setup(build){
+   // Reuse the synchronous text decoder for the trilingual archive.
+   // Only the JSON literal is data. Keep the module as compiled JS.
+   build.onLoad({filter:/[\\/]src[\\/]readingEdition\.js$/},async({path})=>{
+     const source=await readFile(path,'utf8')
+     const literal=source.match(/^const archive=(\[\n[\s\S]*?\n\])$/m)?.[1]
+     if(!literal||literal.includes('@@'))throw Error('研读资料格式有变，请核对网页压缩范围')
+     const payload=gzipAsset(JSON.stringify(JSON.parse(literal))).toString('base64')
+     const contents="import decoder from 'pako/lib/inflate.js'\n"+source.replace(literal,()=>
+       "JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decoder.ungzip(Uint8Array.from(atob('"+payload+"'),c=>c.charCodeAt(0)))))")
+     return {contents,loader:'js',resolveDir:process.cwd()}
+   })
    build.onLoad({filter:/[\\/](data[\\/](teacher-readings|za-field-names|atlas|anatomy|lung-knowledge|course|za-wrist|pulmonary|hand-muscles|addon-samples)\.json|src[\\/](\w+\.css|timeAtlas\w*\.html|(timeAtlasLibraryData|staticAudioManifest)\.json))$/},async({path})=>{
      const json=path.endsWith('.json')
      const source=await readFile(path,'utf8')

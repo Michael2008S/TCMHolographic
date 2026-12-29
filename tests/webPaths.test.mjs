@@ -51,3 +51,14 @@ test('网页内嵌索引、时间图和样式逐字还原，不要求浏览器�
  assert(outputFiles[0].contents.length<bytes*.66)
  assert.match(wrap(''),/pako 2\.1\.0/)
 })
+
+test('网页内嵌的研读索引与桌面三种语言逐项相同',async()=>{
+ const desktop=await import('../src/readingEdition.js')
+ const contents="import * as edition from './src/readingEdition.js';globalThis.edition=edition"
+ const output=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,plugins:[plugin],format:'iife',write:false,minify:true,charset:'utf8'})
+ const sandbox=vm.createContext({TextDecoder,atob})
+ new vm.Script(output.outputFiles[0].text).runInContext(sandbox)
+ for(const lang of ['zh-CN','zh-Hant','en','unknown'])for(const method of ['textEdition','sourceEdition']){
+   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.edition[method](lang))),desktop[method](lang))
+ }
+})

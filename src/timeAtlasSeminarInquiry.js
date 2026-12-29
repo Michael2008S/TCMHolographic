@@ -5,10 +5,18 @@ import {pick,text,path,figure} from './timeAtlasStudyKit.js'
 // 所见段号和延伸阅读分开。扩读卡可能横跨几段，不能反过来为当前判断补证。
 const words=s=>s.split(' ').filter(Boolean)
 export function inquiry(version,initial,cards,teachers,pages,change){
+ return studio(version,{...initial,proofStep:0},cards,teachers,[...pages,transfer(version)],(s,k,n,c)=>{
+   if(k==='proofStep')s.proofStep=n
+   else if(change)change(s,k,n,c)
+   else s[k]=n
+ })
+}
+
+// 共用教师行、比较材料和历史复原。新课的换例由课内条件控制。
+export function studio(version,initial,cards,teachers,pages,change){
  const references=words(teachers).map(row=>row.split('.'))
- const lesson=workshop(version,{...initial,proofStep:0},cards,[...pages,transfer(version)],(s,k,n,c)=>{
+ const lesson=workshop(version,initial,cards,pages,(s,k,n,c)=>{
    if(k==='restart'){Object.assign(s,lesson.initial);return}
-   if(k==='proofStep'){s.proofStep=n;return}
    if(change)change(s,k,n,c)
    else s[k]=n
  })
@@ -24,7 +32,7 @@ export function inquiry(version,initial,cards,teachers,pages,change){
    for(const id of words(view.more||''))view.teachers.push(original(id,undefined,'另读 · '+c.bookLessons.get(id).title))
    const keys=view.bids.map(b=>'P'+b)
    view.cards.sort((a,b)=>(keys.includes(a)?keys.indexOf(a):Infinity)-(keys.includes(b)?keys.indexOf(b):Infinity))
-   if(view.bids.length>1)view.compareBids=view.bids.slice(0,2)
+   if(view.bids.length>1&&view.compareBids!==false)view.compareBids??=view.bids.slice(0,2)
    view.controls+='<div class="studyRestore"><small>改一处，重看依据</small>'+pick('restart',0,'本课复原')+'</div>'
    return view
  }

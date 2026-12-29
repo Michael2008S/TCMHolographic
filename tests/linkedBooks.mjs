@@ -554,6 +554,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('chart',2);await has('studyGraphic',/向下读/);assert(!/协调支|向外/.test(await text('studyGraphic')))
  await act('chart',3);await act('named',1);await has('studyGraphic',/方名另释/);await act('named',0);assert(!(await text('studyGraphic')).includes('方名另释'))
  await act('tab',1);await act('focusLine',2);await act('rightDiagram',7);await act('answer',1);await has('studyFeedback',/答对/);await fits()
+ // V5.97 脾胃升降的强弱与方向
+ await open(97);await act('restart',0);await has('studyGraphic',/力度变小/);await clearLabels(['中轴'])
+ await act('motion',2);await has('studyGraphic',/反向/);await act('motion',3)
+ await act('answer',3);await has('studyFeedback',/答对/);await fits()
+ await act('tab',1);await act('records',14);await has('studyGraphic',/待补/);await has('studyGraphic',/只记失常/)
+ await act('tab',2);await act('meaning',4);await act('related',0);await has('studyHeading',/脉有胃气/)
+ await act('back',0);await has('studyHeading',/换了所指/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

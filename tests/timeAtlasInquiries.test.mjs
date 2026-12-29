@@ -738,3 +738,23 @@ test('V5.96 五图逐线与八图三问，换图后没有上一图的方向和�
 })
 
 test('V5.96 换例与重复引用的边界',()=>transfer(96,"先保留内外层次","另认一组逐层向下"))
+
+test('V5.97 中轴短箭、反向、方向未记和词义各自保留',()=>{
+ const motions=[0,1,2,3,4].map(motion=>play(97,{},['motion',motion]))
+ assert.deepEqual(motions.map(x=>x.quiz[2]),[0,1,2,3,3])
+ for(const [i,y]of [171,136,43].entries())assert(motions[i].plot.includes('L240 '+y))
+ for(const x of motions.slice(3))assert(!x.plot.includes('L240 ')&&x.plot.includes('<circle'))
+ assert.notEqual(motions[3].bodyText,motions[4].bodyText)
+ for(let records=0;records<16;records++)for(let ask=0;ask<4;ask++){
+   const t=view(97,{tab:1,records,ask,motion:2})
+   assert.equal(t.quiz[2],records&(1<<ask)?0:2)
+   assert(t.plot.includes('明确向上'))
+ }
+ for(let meaning=0;meaning<7;meaning++){
+  const x=view(97,into(71,{meaning},97))
+  assert.deepEqual(x.links[0].selection,{meaning})
+  assert.equal(x.quiz[2],meaning===1?0:1)
+ }
+ assert(!into(46,{tab:0},97))
+ assert.equal(view(97,into(46,{tab:1},97)).quiz[2],1)
+})

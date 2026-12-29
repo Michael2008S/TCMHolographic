@@ -1,3 +1,8 @@
+// 仅在旧课出现对应问题时推荐下一课。依赖课可以从任一页接续。
+const arrivals={
+ 97:{"46.1":{},"45.2":{},"71.0":{"tab":2},"29.4":{"tab":1},"75.2":{"tab":1}},
+}
+
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
 export function seminarLinks(shelves,version,s){
  const options=[]
@@ -592,6 +597,15 @@ export function seminarLinks(shelves,version,s){
       selection={chart:s.chart,branchNo:spots[s.chart][s.spot],named:1}
      }else selection={tab:1,leftDiagram:0,rightDiagram:s.chart}
      label=selection.tab===2?'换段答辩 · 只比较图的分工':selection.tab?'保留圆转图 · 换一组对照':'保留此处 · 逐条看方向'
+   }
+   if(arrivals[item.version]&&version<97){
+     const destination=arrivals[item.version][version+'.'+(s.tab??0)]
+     if(!destination)continue
+     selection={...destination}
+   }
+   if(item.version===97){
+     if(version===71)selection={tab:2,meaning:s.meaning}
+     label=selection.tab===2?'这个胃气能画方向吗':'脾胃 · 哪一个箭头能改'
    }
    options.push({version:item.version,selection,label})
  }
