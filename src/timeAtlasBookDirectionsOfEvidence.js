@@ -54,7 +54,8 @@ function parts({plant:i,part:k,exception:e,caseNo:h},c){
   caption:'同株的名称对应来自部位课。改变部位不会把原方向倒过来。',bodyText:reason,
   contrast:'保留作者取舍的语境。这里不排序药效，不标器官靶点。',bids:h?'ARDNWCZP BRPZJTR5':'BRB83JQK BR7NULA9 BRPCR6BL BRPZJTR5 '+(e?'BRURCMGP ':'')+original.bids.join(' '),
   rows:h?[3]:[0,1],links:[reading('带回同株部位',62,{plant:i,part:k}),reading('疏达一组的取舍',41,{chartNo:3,organ:0}),reading('花与子另论',62,{tab:2})],
-  quiz:['能由一个部位判断所有例子的趋向吗？',['能','还须另查'],1,'换部位不等于已经取得趋向的证据。']}
+  quiz:h?['能由一个部位判断所有例子的趋向吗？',['能','还须另查'],1,'换部位不等于已经取得趋向的证据。']:
+   ['在'+(i?'桂':'紫苏')+'的'+section[k]+'这一项，能沿用另一部位的方向吗？',['能直接沿用',original.quiz[2]?'名称和方向都待查':'有名称，方向另查'],1,section[k]+(original.quiz[2]?'在本组还缺对应名称。':'能核到名称，但方向仍需独立材料。')]}
 }
 export const directionsOfEvidence=inquiry(92,{word:0,put:3,example:0,depth:0,plant:0,part:0,exception:0,caseNo:0},'PBRGW8NF7 PBRB83JQK PBRURCMGP PBRWCQG78 PBRVBQ9UB PBRUGWPRH PBRC4ZNAP',
  'R17.0 R17.1 R18.2 R33.2',

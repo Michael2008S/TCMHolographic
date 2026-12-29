@@ -1384,3 +1384,24 @@ test('V5.127 颜色必须跟部位，换部位撤回两项，未知与排除分�
  assert.match(view(93,{tab:1}).quiz[3],/检验实际效果/)
  assert.match(play(93,{tab:2},['show',1],['show',0],['remains',0]).plot,/已核/)
 })
+
+test('V5.128 根段、皮心与方向独立，五子换项撤依据，旧课逐部位追问',()=>{
+ for(let segment=0;segment<5;segment++){
+  assert.equal(view(128,{segment}).quiz[2],0)
+  assert.equal(view(128,{segment,read:1}).quiz[2],segment<3?1:2)
+ }
+ const reasons=new Set()
+ for(let seed=0;seed<5;seed++){
+  const x=view(128,{tab:1,seed,verify:1})
+  reasons.add(x.bodyText)
+  const y=play(128,{tab:1,seed,verify:1},['seed',(seed+1)%5])
+  assert.equal(y.quiz[2],1)
+  assert(!y.plot.includes(x.bodyText))
+ }
+ assert.equal(reasons.size,5)
+ for(let plant=0;plant<2;plant++)for(let part=0;part<10;part++){
+  const a=view(62,{plant,part})
+  const b=view(92,{tab:2,plant,part})
+  assert.equal(b.quiz[1][1].startsWith('名称和方向'),!!a.quiz[2])
+ }
+})

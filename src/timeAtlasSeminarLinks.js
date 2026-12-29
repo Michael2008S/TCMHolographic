@@ -31,6 +31,7 @@ const arrivals={
  125:{"20.2":{},"32.1":{},"33.2":{"tab":1},"80.1":{"tab":2},"83.2":{"tab":1}},
  126:{"27.0":{"tab":1},"27.1":{"tab":2},"27.2":{"tab":1},"27.3":{},"79.2":{"tab":2},"83.2":{}},
  127:{"24.0":{"tab":1},"41.1":{},"41.3":{},"92.1":{},"93.0":{}},
+ 128:{"62.0":{},"62.1":{},"62.2":{"tab":2},"92.0":{},"92.1":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -814,6 +815,12 @@ export function seminarLinks(shelves,version,s){
      if(version===41&&s.tab===1&&s.material===2)selection={tab:2}
      if(version===93&&s.other)selection={part:2,hue:4}
      label='颜色排除了几项 · 缺记另列'
+   }
+   if(item.version===128){
+     if(version===62&&s.tab===0&&s.part===6)selection={tab:1}
+     if(version===62&&s.tab===2)selection={tab:2,exception:s.exception?1:0}
+     if(version===127&&s.tab===2)selection={tab:1}
+     label='一根拆段 · 同为子还差什么'
    }
    options.push({version:item.version,selection,label})
  }
