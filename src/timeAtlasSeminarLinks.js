@@ -35,6 +35,7 @@ const arrivals={
  129:{"91.0":{},"92.2":{},"93.1":{},"75.0":{"tab":2}},
  130:{"33.0":{},"33.1":{},"41.0":{},"61.1":{"tab":2},"64.3":{"tab":2,"method":2},"91.1":{}},
  131:{"47.0":{},"64.3":{"tab":1},"94.2":{"tab":1},"95.0":{"tab":2},"96.2":{"tab":2}},
+ 132:{"42.1":{},"69.1":{"tab":1},"72.0":{"tab":1},"87.1":{"tab":1},"94.2":{"tab":2},"96.0":{"tab":2},"96.2":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -843,6 +844,13 @@ export function seminarLinks(shelves,version,s){
      if(version===64)selection={tab:1,challenge:1}
      if(version===130)selection={tab:2}
      label='保留主旨 · 只标被质疑的一条理由'
+   }
+   if(item.version===132){
+     if(version===98)selection={tab:1,question:s.object===2?0:1}
+     if(version===115)selection={moment:2}
+     if(version===129)selection={tab:2}
+     if(version===131)selection={tab:2,other:1}
+     label='先锁防风 · 换时点再看角色'
    }
    options.push({version:item.version,selection,label})
  }

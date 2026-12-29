@@ -291,7 +291,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    const body=document.createElement('p');body.textContent=reply.text
    if(reply.comparison)body.className='motionCompare'
    box.append(label,body)
-   if(reply.book)desk.render(box,reply.book,reply.panel)
+   if(reply.book)desk.render(box,reply.book,reply.panel,reply.readingTeacher)
    if(reply.flash){
      appendSources(box,reply.flash)
      const view=views[reply.flash.scene]
@@ -417,7 +417,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    const reply=await desk.answer(item,generate,request.signal)
    if(abort!==request)return
    abort=null;waiting?.remove()
-   render({...reply,book:item,panel},fromVoice)
+   render({...reply,book:item,panel,readingTeacher:match.teacher},fromVoice)
  }
  function openBookQuestion(q,before){
    if(!desk.explicit(q))return false

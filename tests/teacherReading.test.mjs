@@ -216,6 +216,26 @@ test('两册 · 模糊查书只推荐原有条目，显示匹配词且不猜编�
     assert.deepEqual(nearReadings(text,data),[],text)
 })
 
+test('研读路线与同题教师讲解分列，移除资料后仍可回到原讲解',()=>{
+ for(const [word,id,code] of [['穴名取象','methods','T68'],['脏气法时','R12','T50']]){
+   const route=Object.freeze({id:code,private:true,title:'示例选读',next:Object.freeze([id])})
+   const privateIndex={pathFor:q=>q===word?route:null}
+   for(const [q,force] of [[word,true],['查书 '+word,false]]){
+     const prior=resolveReading(q,{force})
+     assert.equal(prior.item,lessons.get(id))
+     assert.equal(prior.teacher,undefined)
+     const both=resolveReading(q,{force,privateIndex})
+     assert.equal(both.item,route)
+     assert.equal(both.teacher,prior.item)
+     assert.deepEqual(resolveReading(q,{force}),prior)
+   }
+   assert.equal(resolveReading('查书 '+word+' 我胸痛',{privateIndex}).blocked,true)
+ }
+ const privateIndex={pathFor:()=>({id:'T68'})}
+ assert.equal(resolveReading('查书 另一条选读',{privateIndex}).teacher,undefined)
+ assert.equal(resolveReading('查书 T68',{privateIndex:{get:()=>({id:'T68'})}}).teacher,undefined)
+})
+
 test('两册精确问题有自己的选路，加载卡片也不掉回宽题',()=>{
  const pack={pathFor:()=>null,get:()=>null,find:()=>[],near:()=>[]}
  for(const privateIndex of [null,pack]){

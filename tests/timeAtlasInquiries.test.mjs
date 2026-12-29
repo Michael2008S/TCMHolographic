@@ -1450,3 +1450,33 @@ test('V5.131 质疑只落在制约解释，首条关系不变，未决不能作�
  assert.equal(new Set([0,1,2,3].map(question=>view(95,{tab:1,question}).quiz[0])).size,4)
  assert.match(view(95,{tab:1,question:3,chronicle:0}).quiz[3],/解释对象/)
 })
+
+test('V5.132 时点决定可读理由，撤时点双双待核，切到另一张图清角色并保留回程',()=>{
+ for(let moment=0;moment<3;moment++){
+  const a=play(132,{},['moment',moment])
+  assert.equal(a.quiz[2],moment)
+  assert(a.title.includes('防风'))
+  assert.equal((a.plot.match(/待核前提/g)||[]).length,moment===2?2:1)
+  assert.equal(a.links[0].selection.part,1)
+  const b=play(132,{moment},['note',2],['moment',2])
+  assert.equal(b.quiz[2],2)
+ }
+ for(let mask=0;mask<8;mask++)for(let question=0;question<3;question++)
+  assert.equal(view(132,{tab:1,mask,question}).quiz[2],mask&(1<<question)?question:3)
+ const x=play(132,{tab:2,check:1},['other',1])
+ assert.match(x.plot,/不带入.*待核/)
+ assert.doesNotMatch(x.plot,/收与散|防风/)
+ assert.deepEqual(x.links[0].selection,{tab:2})
+})
+
+test('三位课号按整数递增，旧题名、研读搜索和换课入口仍各归原课',()=>{
+ assert.deepEqual(shelves.slice(73,77).map(x=>x.version),[98,99,100,101])
+ for(const n of [99,100,101,132]){
+  const card=shelves[n-25]
+  assert.equal(studyTopic(card.name).version,n)
+  assert.equal(exactStudy(card.name).version,n)
+  assert.equal(exactStudy(card.name).name,card.name)
+  const parent=card.from[0]
+  assert([0,1,2,3,4].some(tab=>into(parent,{tab},n)))
+ }
+})

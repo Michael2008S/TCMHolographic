@@ -762,6 +762,16 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('challenge',0);await has('studyGraphic',/温脾与统血/);assert.doesNotMatch(await text('studyGraphic'),/理由待核/)
  await act('tab',2);await act('ask',1);await act('answer',1);await has('studyFeedback',/答对/);await fits()
  await open(95);await act('tab',1);await act('question',3);await has('studyHeading',/质疑/)
+ // V5.132 同一方义换了时点
+ await open(132);await act('restart',0);await has('studyHeading',/未说明时点/)
+ await act('moment',0);await act('answer',0);await has('studyFeedback',/答对/);await act('moment',1)
+ await act('note',2);await act('answer',1);await has('studyFeedback',/答对/)
+ const timingCard=await text('studyGraphic'),timingAnswer=await text('studyFeedback')
+ await act('related',1);await has('studyVersion',/V5\.96 /);await act('answer',0);await act('back',0)
+ assert.equal(await text('studyGraphic'),timingCard);assert.equal(await text('studyFeedback'),timingAnswer)
+ await act('related',0);await has('studyHeading',/玉屏风散/);await act('back',0);await has('studyHeading',/另论未感时/)
+ await act('moment',2);await act('answer',2);await has('studyFeedback',/答对/)
+ await act('tab',2);await act('check',1);await act('other',1);await has('studyGraphic',/待核/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

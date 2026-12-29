@@ -144,8 +144,10 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
          const exact=openStudy&&exactStudy(raw)
          if(exact)results.append(button('研习 · '+exact.name,()=>{panel.close();openStudy(exact)}))
          const first=match?.item
-         if(first)results.append(el('h3','可直接讲解'),jump(first))
-         const found=[...bookLessons.values()].filter(t=>t.id!==first?.id&&
+         if(match?.teacher)results.append(el('h3','讲解与选读'),
+           jump(match.teacher,'教师 · '+match.teacher.title),jump(first,'选读 · '+first.title))
+         else if(first)results.append(el('h3','可直接讲解'),jump(first))
+         const found=[...bookLessons.values()].filter(t=>t.id!==first?.id&&t.id!==match?.teacher?.id&&
            [t.id,t.title,...t.tags,t.answer,...t.bids].some(n=>cleanBook(n).includes(q)))
          if(found.length)results.append(el('h3','相关书课 · '+found.length),sliceBy(found,6,t=>jump(t)))
          const paired=related(results,{q:raw})
@@ -354,7 +356,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    show(view)
    if(matchMedia('(max-width:820px)').matches)document.getElementById('viewer')?.scrollIntoView({block:'start'})
  }
- function render(box,t,mode){
+ function render(box,t,mode,teacher){
    const buttons=el('div',null,'bookActions')
    box.dataset.book=t.id
    const call=(text,fn)=>button(text,()=>{if(last!==t)line=null;last=t;fn()})
@@ -373,7 +375,8 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      body.append(el('p','先区分经典观点、注解和后来的阐释，再对照这条讲解的适用范围。','byline'))
    })))
    const follow=el('div')
-   for(const key of t.next.slice(0,3))if(get(key))follow.append(jump(get(key)))
+   if(teacher)follow.append(jump(teacher,'教师 · '+teacher.title))
+   for(const key of t.next.slice(0,3))if(key!==teacher?.id&&get(key))follow.append(jump(get(key)))
    if(follow.children.length)box.append(follow)
    act(t,mode,true)
  }

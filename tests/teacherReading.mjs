@@ -100,6 +100,12 @@ for(const phone of [false,true])await preview(async({p,tap,ask,shot})=>{
    await modal.getByRole('button',{name:/^研习 · /}).first().waitFor()
    assert.doesNotMatch(await modal.innerText(),/内置书课未命中/)
  }
+ for(const [word,title] of [['穴名取象','取象比类的思路'],['脏气法时','肝与四时三例']]){
+   await bookInput.fill(word)
+   await modal.getByRole('button',{name:title,exact:true}).waitFor()
+   assert.equal(await modal.getByRole('button',{name:/^选读 · /}).count(),0)
+   await fit()
+ }
  await bookInput.fill('元宗营卫的共同来路与不同职分')
  await choose('联读 · 元宗营卫的共同来路与不同职分')
  await study.locator('#studyVersion').getByText(/V5\.102 /).waitFor()

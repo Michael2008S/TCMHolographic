@@ -320,8 +320,14 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
    }
  }
  if(explicit&&/^(?:第一册[上下]篇|第二册专题)/.test(q))return nearby()
+ // 选读路线可以扩展同题的入口。只在确有路线时，按未载入的规则
+ // 再找一次原教师项。第二次不传研读包，不会再次进入路线分支。
+ const withTeacher=item=>{
+   const teacher=resolveReading(raw,{force:true})?.item
+   return teacher?{item,teacher}:{item}
+ }
  const path=explicit&&privateIndex?.pathFor(q)
- if(path&&!primary.some(t=>cleanBook(t.title)===q))return {item:path}
+ if(path&&!primary.some(t=>cleanBook(t.title)===q))return withTeacher(path)
  const figure=figureQuery(q)
  if(figure&&(explicit||/^图338(?!\d)/.test(q))&&!primary.some(t=>cleanBook(t.title)===q)){
    const [,volume,n1,k1,k2,n2,tail]=figure
@@ -349,7 +355,7 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
    /藏象.*(?:外在|表现|观察)|(?:外在|表现).*藏象/.test(q)?54:0
  if(topic&&!/经脉|小肠经|膀胱经|心经|肾经|循行/.test(q)&&(explicit||privateIndex&&/(?:为什么|怎么|如何|区别|什么关系|相表里|升降浮沉)/.test(q))){
    const route=privateIndex?.get('T'+topic)
-   if(route)return {item:route}
+   if(route)return explicit?withTeacher(route):{item:route}
    if(topic===80)return explicit?{index:true,query:q}:null
  }
  const item=matchStudy(q,explicit)
