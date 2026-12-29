@@ -31,9 +31,10 @@ function source({topic:i}){
   plot:ledger([['所问',label],['说明',why],['来源性质',type]]),caption:'加工只读目的与说法的性质，不展示操作步骤。',
   bodyText:why,contrast:'层次之间不能自动补值。没有同一材料在另一地点的可比记录，就保留空缺。',bids,rows:[1,2],
   links:[reading('同题旁读',63,i?{tab:2,dimension:i-1,expand:1}:{tab:0}),reading('药象课',24,{facet:i===2?11:i===1?10:9})],
-  quiz:['加工目的本身可以证明已经达到效果吗？',['可以','还需要独立验证'],1,'记载意图与检验结果是两种材料。']}
+  quiz:['加工目的本身可以证明已经达到效果吗？',['可以','还需要独立验证'],1,'这里能说明意图，还缺独立检验实际效果的证据。']}
 }
-function metaphor({show:i},c){
+function metaphor({show:i,remains:k},c){
+ const left=['润和含水','卦画的解释','对效果的判断']
  const label='生地 · 润与含水'
  const art=tag(160,33,label,mint,200)+(i?['离','坎'].map((t,j)=>{
    const x=83+154*j
@@ -41,16 +42,18 @@ function metaphor({show:i},c){
  }).join(''):text(160,118,'未展开卦象解释',blue))
  const note=i?'引说借离卦的中爻谈水，进一步借坎、离组织解释。这里用金色提示核对中爻，不能从爻画读出成分。':'先记材料的润和含水。它们不需要卦象才能被描述。'
  return {title:'物象与转释 · '+(i?'借卦说明':'物象保留'),
-  controls:group('同一描述另看一种说理',pick('show',1-i,i?'收起卦象':'展开卦象',!!i)),
-  plot:figure('保留物象卡。展开时另列两个传统符号用于读中爻',206,art),
+  controls:group('同一描述另看一种说理',pick('show',1-i,i?'收起卦象':'展开卦象',!!i))+
+   row('收起卦画，哪一项仍能直接描述','remains',left,k),
+  plot:figure('保留物象卡。展开时另列两个传统符号用于读中爻',206,art)+ledger([['留下的观察',k===3?'先标一项':k===0?'已核 · '+left[0]:'这是解释或推论','',k===0]]),
   caption:'卦画沿用观络的爻线画法。作者明确把卦象看作转释。',bodyText:note,
   contrast:'没有为一味材料指定实测卦象。也不由形象推出安全性或药效。',bids:'BRJRYZH8 '+(i?'BR8MWUCZ':''),
   rows:[2],links:[reading('比较取象与证据',92,{tab:1}),reading('回读地候层次',63,{tab:2,dimension:0,expand:1})],
   quiz:['卦画属于哪一层？',['直接看到的药材特征','解释所借的符号'],1,'撤去卦画，前面的物象仍在。']}
 }
-export const materialStates=inquiry(93,{other:0,stateNo:1,read:0,topic:1,show:0},'PBRL7XLHK PBR4BQQ66 PBRYQGMET PBRXKZQ2X PBRJRYZH8 PBRX9QT96',
+export const materialStates=inquiry(93,{other:0,stateNo:1,read:0,topic:1,show:0,remains:3},'PBRL7XLHK PBR4BQQ66 PBRYQGMET PBRXKZQ2X PBRJRYZH8 PBRX9QT96',
  'R18.2 R32.3 R33.2',
  [['同物和同地',local],['说明来源',source],['物象和卦象',metaphor]],(s,k,n)=>{
+ if(k==='show')s.remains=3
  if((k==='other'||k==='stateNo')&&n!==s[k])s.read=0
  s[k]=n
 })

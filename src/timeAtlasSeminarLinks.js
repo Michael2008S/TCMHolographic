@@ -30,6 +30,7 @@ const arrivals={
  124:{"32.0":{"tab":1},"54.0":{},"55.0":{},"79.1":{"tab":2},"86.0":{"tab":1,"scale":1}},
  125:{"20.2":{},"32.1":{},"33.2":{"tab":1},"80.1":{"tab":2},"83.2":{"tab":1}},
  126:{"27.0":{"tab":1},"27.1":{"tab":2},"27.2":{"tab":1},"27.3":{},"79.2":{"tab":2},"83.2":{}},
+ 127:{"24.0":{"tab":1},"41.1":{},"41.3":{},"92.1":{},"93.0":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -808,6 +809,11 @@ export function seminarLinks(shelves,version,s){
      if(version===27)selection={...selection,source:s.source,season:s.season,organ:s.tab===2?s.other+1:0,caseNo:s.caseNo}
      if(version===79)selection={tab:2,caseNo:s.caseNo,season:1}
      label='交换我生、生我 · 原表和设例分开'
+   }
+   if(item.version===127){
+     if(version===41&&s.tab===1&&s.material===2)selection={tab:2}
+     if(version===93&&s.other)selection={part:2,hue:4}
+     label='颜色排除了几项 · 缺记另列'
    }
    options.push({version:item.version,selection,label})
  }

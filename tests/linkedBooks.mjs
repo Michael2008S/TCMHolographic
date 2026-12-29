@@ -739,6 +739,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('season',1);await act('caseNo',1);await has('studyGraphic',/方向相反/)
  await act('organ',1);await has('studyGraphic',/没有对应/);await fits()
  await open(79);await act('tab',2);await act('caseNo',2);await act('premise',2);await has('studyGraphic',/已核/);await act('caseNo',1);await has('studyGraphic',/先选一项/)
+ // V5.127 药色能区分多少对象
+ await open(127);await act('restart',0);await has('studyHeading',/符合2.*排除4/)
+ await act('part',2);await act('hue',4);await has('studyHeading',/待核6/);await act('part',0);await has('studyHeading',/待核7/)
+ await act('tab',2);await act('mask',1);await has('studyGraphic',/白、黄/);await fits()
+ await open(93);await act('restart',0);await act('tab',2);await act('show',1);await act('show',0);await act('remains',0);await has('studyGraphic',/已核/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

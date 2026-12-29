@@ -1369,3 +1369,18 @@ test('V5.126 交换主体重辨相生两向，原表留空，三例不互推，�
  assert.equal(studyTopic('法时与休王怎样比').version,126)
  assert.equal(exactStudy('法时与休王怎样比').version,126)
 })
+
+test('V5.127 颜色必须跟部位，换部位撤回两项，未知与排除分栏，撤卦后可核所见',()=>{
+ const start=view(127)
+ assert.match(start.title,/符合2 · 排除4 · 待核1/)
+ assert.equal(start.quiz[2],4)
+ const hidden=play(127,{},['feel',2],['part',0])
+ assert.match(hidden.title,/待核7/)
+ assert(!hidden.controls.includes('data-study="hue"'))
+ assert.match(play(127,{},['part',2],['hue',4]).title,/符合1 · 排除0 · 待核6/)
+ assert.match(play(127,{},['hue',3],['feel',3]).title,/符合1 · 排除5 · 待核1/)
+ for(let i=0;i<5;i++)assert(view(127,{tab:1,organ:i}).title.includes(ctx.bookLessons.get('D4').rows[i].to))
+ for(let mask=0;mask<4;mask++)assert.equal(view(127,{tab:2,mask}).quiz[2],mask&1?0:2)
+ assert.match(view(93,{tab:1}).quiz[3],/检验实际效果/)
+ assert.match(play(93,{tab:2},['show',1],['show',0],['remains',0]).plot,/已核/)
+})
