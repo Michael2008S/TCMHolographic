@@ -962,6 +962,16 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('record',2);await checkBlank();await chooseLabel('second','乙先记');await act('grade',0)
  await has('studyHeading',/两处都对/);await act('editing',0);await act('term',0)
  await chooseLabel('first','六经病类');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
+ // 上图查主客气，下图独立核对观察，换同一步内的节气只清空下题。
+ await open(149);await act('restart',0);await checkBlank()
+ await chooseLabel('first','少阴君火');await chooseLabel('second','地点不同')
+ await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('layer',0);await has('studyGraphic',/已选 1 \/ 2/)
+ await chooseLabel('first','少阳相火');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('solar',8);await has('studyGraphic',/已选 1 \/ 2/)
+ await act('sample',1);await chooseLabel('second','当次相符');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('stepNo',5);await act('solar',22);await act('sample',4)
+ await has('studyGraphic',/2027年小寒.*2027年大寒/s);await checkBlank();await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -907,3 +907,55 @@ test('V5.148 任意两张词卡区分目录与登记。跨栏不换算，同一�
  assert.equal(into(17,{tab:0,lens:4},148).left,12)
  assert.equal(into(40,{tab:1,frame:1},148).left,6)
 })
+
+test('V5.149 六年逐节查两行，推算与核对观察分开，小寒和大寒分属两个运气年',async()=>{
+ const {read,start}=await import('../src/timeAtlasCycles.js')
+ const t=open(149),seen=new Set()
+ const cards=['缺记录','当次相符','当次不符','地点不同','时段不同','年份不同','只有设想']
+ for(let n=0;n<2016;n++){
+   const {year:y,solar:i,layer:l,sample:m}=t.s
+   const a=read(start(2024+y,i)+60000)
+   const k=Math.floor(((i+1)%24)/4)
+   assert.deepEqual([a.y,a.i,a.k],[2024+y,i,k])
+   seen.add([y,i,l,m].join('/'))
+   choose(t,'first',c.climate[l?a.guestQi:a.mainQi])
+   choose(t,'second',cards[m])
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[1][x.quiz[2]],k===2?'司天位':k===5?'在泉位':'其余四步')
+   assert.equal(x.links[0].selection.solar,i)
+   assert.equal(x.links[1].selection.season,a.season)
+   assert.equal(x.links[2].selection.layer,1-l)
+   assert.equal(x.teachers[0].index,l?3:2)
+   assert(!x.scene)
+   if(i===22&&m===4){
+     assert(x.plot.includes((2025+y)+'年小寒'))
+     assert(x.plot.includes((2025+y)+'年大寒'))
+   }
+   if(i===23&&m===5)assert(x.plot.includes((2023+y)+'年大寒'))
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,2016)
+ assert.deepEqual(t.s,course(149).initial)
+ choose(t,'first','少阴君火');choose(t,'second','地点不同')
+ const before=t.pick('grade'),{second}=t.s
+ assert.deepEqual(t.pick('stepNo',2),before)
+ assert(t.pick('layer',0).waiting)
+ assert.deepEqual([t.s.first,t.s.second],[-1,second])
+ choose(t,'first','少阳相火')
+ const kept=t.s.first
+ t.pick('solar',8)
+ assert.deepEqual([t.s.first,t.s.second],[kept,-1])
+ t.pick('sample',5);choose(t,'second','年份不同')
+ assert.match(t.pick('grade').title,/两处都对/)
+ t.pick('year',4)
+ assert.deepEqual([t.s.first,t.s.second],[kept,-1])
+ t.pick('stepNo',0)
+ assert.deepEqual([t.s.solar,t.s.first,t.s.second],[23,-1,-1])
+ assert.deepEqual(into(54,{tab:0,solar:7},149),{solar:7,layer:0})
+ assert(!into(54,{tab:0,solar:24},149))
+ assert.equal(into(124,{tab:0,dir:6,place:5},149).solar,2)
+ assert.equal(into(124,{tab:0,dir:7,place:4},149).solar,0)
+ assert.equal(atRow('Q14',2,149).layer,0)
+ assert.equal(atRow('Q14',3,149).layer,1)
+})

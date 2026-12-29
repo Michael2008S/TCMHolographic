@@ -1001,6 +1001,12 @@ export function seminarLinks(shelves,version,s){
        label='换例练习 · 三栏词卡对读'
      }else continue
    }
+   if(item.version===149){
+     if(version===54&&s.tab===0&&s.solar<24)selection={solar:s.solar,layer:0}
+     else if(version===124&&s.tab===0)selection={solar:(3*s.dir+3+(s.dir%2?0:s.place))%24,layer:0}
+     else continue
+     label='同节气换课堂年 · 时位与记录'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
