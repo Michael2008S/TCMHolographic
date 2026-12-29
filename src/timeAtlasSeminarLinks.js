@@ -1,3 +1,4 @@
+import {fromList} from './timeAtlasStudyLists.js'
 import {waterGap} from './timeAtlasStudyWaterLines.js'
 import {fromDuty} from './timeAtlasStudyDuties.js'
 // 仅在旧课出现对应问题时推荐下一课。依赖课可以从任一页接续。
@@ -958,6 +959,11 @@ export function seminarLinks(shelves,version,s){
      else if(version===130&&s.tab===0&&s.chartNo===0&&s.organ===3)selection={material:1,slip:3,table:Number(s.check===2)}
      else continue
      label=version===24?'带甲入题 · 药象观察':'带入练习 · 药象观察'
+   }
+   if(item.version===145){
+     selection=fromList(version,s)
+     if(!selection)continue
+     label=version===99?'换问分类 · 脏腑分类对读':'带入练习 · 脏腑分类对读'
    }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }

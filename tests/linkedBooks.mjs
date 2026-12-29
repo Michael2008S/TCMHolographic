@@ -928,6 +928,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await act('material',0);await has('studyGraphic',/已选 0 \/ 2/)
  await chooseLabel('first','材料描述');await chooseLabel('second','有这一项');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
+ // 对读胆的两种归类，再分开统计两种名称口径。
+ await open(17);await act('tab',1);await act('addendum',0);await act('item',4)
+ await el('studyOptions').getByRole('button',{name:/脏腑分类对读/}).click()
+ await checkBlank();await chooseLabel('first','甲乙都有');await chooseLabel('second','11 项')
+ await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('unique',0);await checkBlank();await chooseLabel('second','12 项');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('subjectNo',17);await has('studyGraphic',/已选 1 \/ 2/)
+ await chooseLabel('first','两边都无');await act('grade',0);await has('studyText',/另说/)
+ await act('related',0);await has('studyHeading',/精室/);await act('back',0);await has('studyHeading',/两处都对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -730,3 +730,58 @@ test('V5.144 七例五签与两张表分别作答，空表、缺行与行内缺�
  assert(!into(130,{tab:0,chartNo:1,organ:3},144))
  assert.equal(atRow('R33',2,144).slip,4)
 })
+
+test('V5.145 两列覆盖每个候选和两个计法，角色名不替换对象名，甲乙互换后仍对应本项',()=>{
+ const t=open(145),seen=new Set()
+ const names=[...'肝心脾肺肾']
+ const fu=['胆','小肠','胃','大肠','膀胱','三焦']
+ const extra=c.special.map(q=>q[0]),officials=c.officers.map(q=>q[0])
+ const sets=[names,fu,extra,officials]
+ const list=[...new Set(sets.flat()),'精室']
+ assert.equal(list.length,18)
+ const opts=['两边都无','只在甲','只在乙','甲乙都有']
+ for(let n=0;n<432;n++){
+   const {left:a,right:b,subjectNo:j,unique:u}=t.s
+   seen.add([a,b,j,u].join('/'))
+   assert.notEqual(a,b)
+   const member=k=>Number(sets[k].includes(list[j]))
+   const count=[...sets[a],...sets[b]]
+   const num=u?new Set(count).size:count.length
+   assert.equal((t.read().plot.match(/>？</g)||[]).length,2)
+   choose(t,'first',opts[member(a)+member(b)*2])
+   choose(t,'second',num+' 项')
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[1][x.quiz[2]],opts[member(b)+member(a)*2])
+   assert.equal((x.plot.match(/<circle /g)||[]).length,2*(count.length-new Set(count).size))
+   assert(!x.scene)
+   if(list[j]==='精室'){
+     assert.equal(x.links[0].selection.addendum,1)
+     assert.match(x.bodyText,/另说/)
+   }
+   if(n%23===0){
+     const {first,second}=t.s
+     t.pick('unique',1-u)
+     assert.deepEqual([t.s.first,t.s.second],[first,-1])
+     t.pick('unique',u);t.pick('second',second)
+     t.pick('subjectNo',(j+1)%18)
+     assert.deepEqual([t.s.first,t.s.second],[-1,second])
+     t.pick('subjectNo',j);t.pick('first',first)
+     assert.deepEqual(t.pick('grade'),x)
+   }
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,432);assert.deepEqual(t.s,course(145).initial)
+ t.pick('right',1);assert.deepEqual([t.s.left,t.s.right],[2,1])
+ t.pick('left',1);assert.deepEqual(t.s,course(145).initial)
+ for(const [officer,name]of officials.entries())assert.equal(list[into(17,{tab:2,officer},145).subjectNo],name)
+ for(const [item,name]of extra.entries())assert.equal(list[into(17,{tab:1,item},145).subjectNo],name)
+ assert.equal(into(17,{tab:1,addendum:1},145).subjectNo,17)
+ assert.equal(into(17,{tab:0,lens:1},145).subjectNo,10)
+ assert(!into(17,{tab:0,lens:0},145))
+ assert(!into(49,{tab:0,office:0},145))
+ assert.equal(into(99,{tab:1},145).subjectNo,10)
+ assert(!bookSeminars('R22').some(t=>t.version===145))
+ assert.deepEqual(atRow('R22',0,145),{})
+ assert.equal(into(13,{organ:4},145).subjectNo,4)
+})

@@ -32,6 +32,8 @@ async function tokens(data,ids){
 // Editorial alternatives for longer quotations and lists. Keywords are
 // for matching only and do not become the participant's lesson text.
 const editorial={
+ 'PBR73HB6M':{3:'奇恒六项',4:'从所藏',5:'比较不同的归类角度',6:'可把骨与髓放在一起读，另看脑和脉。读到胆要留意它还在六腑中。第六个名称是女子胞。'},
+ 'PBR3D3FVN':{6:'借十二官讲分工时，可以分别问谁在负责、负责哪件事。职官的比喻只用来理清功能联系。'},
  'PBR8Y5K6X':{3:'把三焦列入六腑后',4:'再问',5:'元气怎样联系诸气',6:'在这套解释中，三焦给元气的通行提供条件。由这里再谈它与全身气机的联系。'},
  'PBR6UFUV7':{3:'络脉和连属部分怎样分读',4:'比较',5:'分支、结聚与分区',6:'分支里先找十五别络，另从浅表或细分来读浮络、孙络。问到筋肉怎样结聚，就转看经筋。换成皮面的分区，再查皮部。'},
  'PBRE8GMNV':{3:'经络先分哪三类',4:'对照',5:'经脉、络脉和连属部分',6:'到经脉这一支再找十二经脉、经别和奇经。这里的分叉表示归类，不能当作循行方向。'},
