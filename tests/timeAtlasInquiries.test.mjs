@@ -1020,3 +1020,19 @@ test('V5.109 肺的两行配属不靠宣发，九路可逐条返回，重述次�
   assert(x.cards.includes(['W01','W02','W10','W12'][water]))
  }
 })
+
+test('V5.110 五轮局部与整目三路分读，收起经脉不抹去涵养，泪与实测分开',()=>{
+ for(let i=0;i<5;i++){
+  const e=into(30,{tab:2,part:i},110)
+  assert.equal(e.part,i)
+  assert.equal(view(110,e).quiz[2],0)
+  assert.equal(play(110,e,['whole',1]).quiz[2],1)
+  assert(!play(110,e,['tab',2],['tear',0]).bids.includes('BRQDEPRC'))
+  for(const k of [0,1])assert.match(play(74,{sector:i},['whole',k],['bounds',k]).plot,/对应 · /)
+ }
+ const x=play(110,{tab:1},['mask',6])
+ assert(!x.bids.includes('BRMNH5CB')&&x.bids.includes('BRLS3B9T')&&!x.scene)
+ assert.equal(x.quiz[2],1)
+ assert.equal(play(110,{tab:1,mask:6},['reason',1]).quiz[2],0)
+ assert.equal(x.links[0].selection.channel,11)
+})

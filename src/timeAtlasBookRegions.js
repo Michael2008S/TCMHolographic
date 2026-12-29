@@ -56,7 +56,7 @@ function tongue({fromBook:b,tongueZone:i,whole},c,controls){
   ...across([toOrifice(1,'查心与舌的联属'),reading('另读舌苔与胃气',29,{tab:2,meaning:5}),observe]),
   quiz:['心开窍于舌能否排除图上其他对应？',['可以','两层可并读'],1,'开窍问联属，分区另有其取象依据。']}
 }
-const wheels=[['胞睑','肉轮','脾胃'],['内外眦','血轮','心与小肠'],['白睛','气轮','肺与大肠'],['黑睛','风轮','肝胆'],['瞳神','水轮','肾与膀胱']]
+export const wheels=[['胞睑','肉轮','脾胃'],['内外眦','血轮','心与小肠'],['白睛','气轮','肺与大肠'],['黑睛','风轮','肝胆'],['瞳神','水轮','肾与膀胱']]
 const eyeShape='M26 103 Q153 -8 294 103 Q164 194 26 103Z'
 function wheel({part:i},c,controls){
  const [area,name,link]=wheels[i]

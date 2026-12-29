@@ -13,6 +13,7 @@ const arrivals={
  107:{"35.2":{"tab":1},"48.0":{},"75.0":{"tab":2},"78.0":{},"85.2":{"tab":1},"17.1":{"tab":1}},
  108:{"35.3":{},"35.2":{"tab":1},"78.2":{"tab":1},"85.0":{"tab":1},"86.0":{"tab":2},"32.0":{"tab":2}},
  109:{"26.0":{"tab":1},"26.1":{},"72.1":{"tab":2},"80.1":{},"84.0":{"tab":2}},
+ 110:{"13.0":{},"30.2":{},"30.3":{"tab":2},"36.2":{"tab":1},"70.0":{"tab":2},"74.2":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -694,6 +695,12 @@ export function seminarLinks(shelves,version,s){
      if(version===98)selection={basis:2,openSide:s.both&1,side:s.object===1?1:0}
      if(version===100)selection={basis:1}
      label='从哪一面说肺 · 换准则再归类'
+   }
+   if(item.version===110){
+     if(version===30&&s.tab===2)selection={whole:0,part:s.part}
+     if(version===36)selection={tab:1,reason:0}
+     if(version===74)selection={part:0,whole:0}
+     label='把开窍、五轮和泪各放一栏'
    }
    options.push({version:item.version,selection,label})
  }

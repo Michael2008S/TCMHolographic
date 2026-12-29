@@ -629,6 +629,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',2);await act('times',1);await act('aim',3);await act('answer',3);await has('studyFeedback',/答对/)
  await act('tab',3);await act('water',2);await has('studyGraphic',/外合/);await fits()
  await open(84);await act('tab',1);await act('probe',2);await act('need',2);await has('studyGraphic',/符合此问/)
+ // V5.110 肝与目的一处多解
+ await open(110);await act('restart',0);await act('part',0);await act('whole',0);await has('studyGraphic',/肉轮/)
+ await act('whole',1);await act('mask',6);await act('tab',1);await has('studyHeading',/待核/);await act('reason',1);await has('studyHeading',/保留/)
+ await act('tab',2);await act('tear',0);await has('studyGraphic',/未提供/);await fits()
+ await open(74);await act('tab',0);await act('sector',4);await act('whole',0);await act('bounds',0);await has('studyGraphic',/对应 · 颏/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
