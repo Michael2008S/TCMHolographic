@@ -8,6 +8,7 @@ const arrivals={
  102:{"14.0":{},"28.2":{},"45.0":{"tab":1},"48.0":{},"68.1":{"tab":1},"69.1":{"tab":2}},
  103:{"78.0":{},"78.3":{},"81.1":{"tab":1},"50.0":{"tab":1,"group":1},"95.0":{"tab":2},"95.2":{"tab":2}},
  104:{"35.0":{},"37.2":{"tab":2},"85.2":{"tab":1},"17.1":{"tab":1}},
+ 105:{"35.1":{"tab":1},"50.1":{"ask":1},"82.1":{},"32.0":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -660,6 +661,11 @@ export function seminarLinks(shelves,version,s){
       selection=s.layer?{tab:2,meaning:s.layer===1?2:3}:i===4?{tab:2,meaning:0}:i===5?{tab:1}:{school:[2,0,1,3][i],role:[3,0,2,1][i]}
      }
      label='按位置、职分和穴名分开核对'
+   }
+   if(item.version===105){
+     if(version===35)selection=s.fire===3?{tab:2}:{tab:1,term:s.fire===2?2:s.fire===1?0:1}
+     if(version===82)selection={ask:1}
+     label='一爻在哪端 · 上下能否相接'
    }
    options.push({version:item.version,selection,label})
  }

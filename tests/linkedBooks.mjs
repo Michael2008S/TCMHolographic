@@ -600,6 +600,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('merge',0);await has('studyGraphic',/左右分称/);await fits()
  await act('tab',2);await act('meaning',2);await has('studyHeading',/GV4/);await act('meaning',1);await has('studyHeading',/不定位/)
  await act('tab',0);await has('studyHeading',/肾间动气/);await fits()
+ // V5.105 守位与交通的两种读图法
+ await open(105);await act('restart',0);await act('position',1);await act('exchange',1);await act('mask',1)
+ await has('studyGraphic',/归下之喻/);await act('ask',1);await act('answer',2);await has('studyFeedback',/答对/);await fits()
+ await act('tab',1);await act('term',2);await act('sort',2);await has('studyHeading',/相合/)
+ await act('tab',2);await act('intention',1);await act('answer',1);await has('studyFeedback',/答对/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

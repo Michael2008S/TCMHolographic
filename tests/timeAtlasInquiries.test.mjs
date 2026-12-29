@@ -918,3 +918,17 @@ test('V5.104 命门四说四问分开核，只有穴名能留下督脉标记',()
  assert(!play(104,start,['tab',0],['school',3]).scene)
  assert.equal(view(104,into(35,{school:3},104)).quiz[2],0)
 })
+
+test('V5.105 剥复与否泰独立换图，画面、守位、交通和火的分类分开',()=>{
+ for(let position=0;position<2;position++)for(let exchange=0;exchange<2;exchange++)for(let mask=0;mask<4;mask++){
+  const s={position,exchange,mask}
+  const a=view(105,s),b=play(105,s,['ask',1])
+  assert(a.plot.includes(position?'复':'剥')&&a.plot.includes(exchange?'泰':'否'))
+  assert.equal(a.quiz[2],mask&1?1-position:2)
+  assert.equal(b.quiz[2],mask&2?exchange:2)
+  assert.equal(view(105,{tab:2,mask}).quiz[2],mask)
+  assert(!a.scene&&a.teachers.every(t=>t.label.startsWith('旁读')))
+ }
+ assert.match(play(105,{tab:1},['sort',0],['term',1]).title,/待配/)
+ assert.equal(view(105,into(35,{tab:1,fire:2},105)).quiz[2],2)
+})
