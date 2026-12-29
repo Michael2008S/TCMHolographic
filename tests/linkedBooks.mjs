@@ -417,7 +417,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(72);await act('restart',0);await act('tab',3);await act('proofStep',1);await act('answer',1)
  await has('studyFeedback',/答对/);await act('proofStep',2);await act('answer',0);await has('studyFeedback',/没有新增/);await fits()
  // V5.73 筋与爪、骨与齿、毛与发
- await open(73);await act('tab',1);await act('mask',2);await has('studyGraphic',/其华在发/);await act('answer',4);await has('studyFeedback',/答对/);await fits()
+ await open(73);await act('tab',1);await act('mask',2);await has('studyGraphic',/所华 · 发/);await act('answer',4);await has('studyFeedback',/答对/);await fits()
  await act('site',1);assert(!/BR5SNRME/.test(await text('studyRefs')));await act('site',0);await has('studyGraphic',/暂藏/)
  await act('site',3);await act('answer',0);await has('studyFeedback',/骨之余/)
  await act('tab',2);await act('source',2);await has('studyText',/另一家/);await fits()
@@ -646,6 +646,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(113);await act('restart',0);await act('mask',2);await act('question',1);await act('answer',4);await has('studyFeedback',/答对/)
  await act('tab',1);await act('caseNo',2);await has('studyGraphic',/持久/);await act('pair',1);await has('studyGraphic',/未列/)
  await act('tab',2);await act('alternative',0);await has('studyGraphic',/魂/);await fits()
+ // V5.114 五志、五声和五变怎样合读
+ await open(114);await act('restart',0);await act('slot',2);await act('show',1);await has('studyHeading',/栗/)
+ await act('tab',1);await act('via',1);await has('studyGraphic',/对方自述/);await act('organ',1);await has('studyHeading',/笑/)
+ await act('via',2);await has('studyGraphic',/无个人记录/);await fits()
+ await act('tab',2);await act('mask',1);await act('answer',1);await has('studyFeedback',/答对/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

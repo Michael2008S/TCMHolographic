@@ -17,6 +17,7 @@ const arrivals={
  111:{"17.2":{},"29.3":{},"31.0":{"tab":1},"49.0":{},"49.1":{"tab":2,"account":2}},
  112:{"16.0":{},"34.0":{"meaning":2},"34.3":{"tab":1},"77.2":{"tab":1},"17.2":{"tab":2}},
  113:{"16.1":{},"34.2":{},"47.0":{},"77.0":{"tab":1},"77.1":{"tab":2}},
+ 114:{"20.2":{},"76.0":{},"76.2":{"tab":2},"77.1":{"tab":2},"89.1":{"tab":1},"74.0":{"tab":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -721,6 +722,13 @@ export function seminarLinks(shelves,version,s){
      if(version===34)selection={target:s.organ===3?1:0}
      if(version===77)selection=s.tab&&s.kind===2?{tab:2}:{tab:1,caseNo:s.tab||s.where===3?2:s.where===2?0:1}
      label='区分所藏、所依和所谈的活动'
+   }
+   if(item.version===114){
+     if(version===20)selection={organ:s.organ,slot:Math.max(0,[1,14,15,12].indexOf(s.axis))}
+     if(version===76&&!s.tab)selection={organ:s.emotion,slot:3}
+     if(version===77)selection={tab:2,kind:1}
+     if(version===89)selection={tab:1,via:s.via}
+     label='分清音、声、变和志 · 再问来路'
    }
    options.push({version:item.version,selection,label})
  }

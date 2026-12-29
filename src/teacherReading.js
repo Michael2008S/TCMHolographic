@@ -306,7 +306,9 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        body.append(tabs)
      }
      const all=rows.filter(r=>r.group===group)
-     if(t.id==='water'&&group==='水液分路'){
+     // 只有完整水液课用总图代替行按钮。三焦等专题仅摘选几条关系。
+     const hasMap=t.id==='water'&&group==='水液分路'
+     if(hasMap){
        const fig=el('div',null,'readingWater')
        // 图中的文字取自内置的水液课，不插入输入框或外部文件中的文字。
        fig.innerHTML=waterDrawing(rows.indexOf(selected)+1,selected)
@@ -333,7 +335,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        body.append(button(vertical?'回到横读':'纵读'+columns[0][i]+'列',()=>{vertical=!vertical;navigate(build,true,true)}))
        if(vertical)body.append(sliceBy(columns.slice(1),16,(r,j)=>jump(get('D'+(j+1)),r[0]+' · '+r[i])))
      }
-     if(!vertical&&group!=='水液分路'){
+     if(!vertical&&!hasMap){
        const items=sliceBy(all,24,(r,i)=>button((i+1)+'　'+r.from+'　'+r.verb+(r.to.length<16?'　'+r.to:''),()=>select(r,true),selected===r))
        body.append(items)
      }

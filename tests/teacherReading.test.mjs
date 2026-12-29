@@ -331,3 +331,24 @@ test('粘贴文档时隐藏本机路径、文件名和定位参数，保留接�
    assert.equal(promptWording(q),q)
  }
 })
+
+test('旧教师行按按钮的展示顺序分栏，保持行号及材料关联',()=>{
+ const rows=lessons.get('pair').rows.slice(5)
+ const external=['爪','面','唇四白','毛','发']
+ const tissues=['筋','血脉','肌','皮','骨']
+ assert.equal(rows.length,5)
+ for(const [i,row]of rows.entries()){
+  const label=[row.from,row.verb,row.to].join('　')
+  assert.equal(label,'肝心脾肺肾'[i]+'　所华 · '+external[i]+'　所充 · '+tissues[i])
+  assert.equal(row.kind,'两种提问')
+  assert(row.bids.length)
+ }
+ const water=lessons.get('Q25').rows[2]
+ const rise=lessons.get('M3').rows[1]
+ assert.match(rise.note,/肝的升发/)
+ assert(rise.bids.length)
+ assert.equal(water.verb,'另一个说法')
+ assert.equal(water.to,'通调水道')
+ assert.match(water.note,/分送.+出口/)
+ assert(water.bids.length)
+})

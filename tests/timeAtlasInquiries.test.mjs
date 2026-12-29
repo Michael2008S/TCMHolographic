@@ -263,7 +263,7 @@ test('未提供、另段和同段抄件分别设预期，不能以卡片数量�
 test('V5.73 毛与发分开，撤血养仍保留所华，齿不替换发，比较引说和两释',()=>{
  const start=into(13,{organ:4,part:2,aspect:2},73)
  const v=play(73,start,['mask',2])
- assert.match(v.plot,/其华在发/);assert.equal(v.quiz[2],4)
+ assert.match(v.plot,/所华 · 发/);assert.equal(v.quiz[2],4)
  const hair=play(73,start,['mask',2],['site',1])
  assert(!hair.bids.includes('BR5SNRME'));assert.doesNotMatch(hair.plot,/肾精|血养/)
  assert.deepEqual(play(73,start,['mask',2],['site',1],['site',0]).plot,v.plot)
@@ -1079,4 +1079,21 @@ test('V5.113 撤掉血的涵养不撤分类，记存各说能并读，拟读不�
  const z=play(113,into(77,{tab:1,kind:2},113),['alternative',0])
  assert(z.plot.includes('魂')&&!z.plot.includes('魄'))
  assert.equal(z.quiz[2],0)
+})
+
+test('V5.114 五列四项逐一对教师行，亲闻与转述只写声音，志的几种问法分列',()=>{
+ for(let organ=0;organ<5;organ++)for(let slot=0;slot<4;slot++){
+  const axis=[1,14,15,12][slot]
+  const a=into(20,{tab:2,organ,axis},114)
+  const x=play(114,a,['show',1])
+  const r=ctx.bookLessons.get('D'+(axis+1)).rows[organ]
+  assert(x.title.includes(r.to))
+  assert.equal(x.quiz[2],slot)
+  for(let via=0;via<3;via++){
+   const y=play(114,a,['tab',1],['via',via])
+   assert.equal(y.quiz[2],via)
+   assert.equal(y.plot.match(/记录未知/g).length,via===2?4:3)
+  }
+ }
+ for(let mask=0;mask<4;mask++)assert.equal(view(114,{tab:2,mask}).quiz[2],mask)
 })
