@@ -9,6 +9,7 @@ const arrivals={
  103:{"78.0":{},"78.3":{},"81.1":{"tab":1},"50.0":{"tab":1,"group":1},"95.0":{"tab":2},"95.2":{"tab":2}},
  104:{"35.0":{},"37.2":{"tab":2},"85.2":{"tab":1},"17.1":{"tab":1}},
  105:{"35.1":{"tab":1},"50.1":{"ask":1},"82.1":{},"32.0":{}},
+ 106:{"42.1":{},"94.2":{"tab":1},"96.0":{"tab":1},"96.2":{"tab":2},"35.1":{"tab":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -666,6 +667,13 @@ export function seminarLinks(shelves,version,s){
      if(version===35)selection=s.fire===3?{tab:2}:{tab:1,term:s.fire===2?2:s.fire===1?0:1}
      if(version===82)selection={ask:1}
      label='一爻在哪端 · 上下能否相接'
+   }
+   if(item.version===106){
+     if(version===42&&s.fragment>=5&&s.fragment<=7){
+      const formula=s.fragment-5
+      selection={formula,material:Number(s.part===[3,2,2][formula])}
+     }
+     label='固定一个名称 · 试换方解'
    }
    options.push({version:item.version,selection,label})
  }

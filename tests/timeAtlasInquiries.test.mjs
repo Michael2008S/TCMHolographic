@@ -932,3 +932,23 @@ test('V5.105 剥复与否泰独立换图，画面、守位、交通和火的分�
  assert.match(play(105,{tab:1},['sort',0],['term',1]).title,/待配/)
  assert.equal(view(105,into(35,{tab:1,fire:2},105)).quiz[2],2)
 })
+
+test('V5.106 三图按同名节点回到旧课，分说或合读独立撤据',()=>{
+ for(let formula=0;formula<3;formula++)for(let material=0;material<2;material++){
+  const part=[[0,3],[1,2],[4,2]][formula][material]
+  const s=into(42,{tab:1,fragment:5+formula,part},106)
+  assert.deepEqual(s,{formula,material})
+  const x=play(106,s,['uncover',1])
+  assert(x.teachers.every(t=>t.label.startsWith('旁读')))
+  assert.equal(x.links[0].selection.part,part)
+  assert.equal(x.quiz[2],formula===2?2:1)
+  assert.equal(play(106,{...s,uncover:1},['formula',(formula+1)%3]).quiz[2],0)
+  for(let mask=0;mask<4;mask++)for(let ask=0;ask<2;ask++){
+   const z=view(106,{tab:1,mask,ask,material})
+   assert.equal(z.quiz[2],mask&(1<<ask)?0:2)
+  }
+  const t=play(106,{tab:2,material},['joint',1])
+  assert(t.bids.includes('BR7V9R8Z')&&t.plot.includes(material?'交会':'内纳'))
+  assert(!view(106,{tab:2,material}).bids.includes('BR7V9R8Z'))
+ }
+})

@@ -605,6 +605,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyGraphic',/归下之喻/);await act('ask',1);await act('answer',2);await has('studyFeedback',/答对/);await fits()
  await act('tab',1);await act('term',2);await act('sort',2);await has('studyHeading',/相合/)
  await act('tab',2);await act('intention',1);await act('answer',1);await has('studyFeedback',/答对/)
+ // V5.106 三幅方意图中的共同角色
+ await open(106);await act('restart',0);await act('uncover',1);await has('studyGraphic',/君栏/)
+ await act('formula',1);await has('studyGraphic',/角色待核/);await act('uncover',1);await has('studyGraphic',/臣栏/)
+ await act('tab',1);await act('mask',2);await act('answer',2);await has('studyFeedback',/答对/);await fits()
+ await act('tab',2);await act('joint',1);await has('studyGraphic',/内纳/);await act('material',1);await has('studyGraphic',/另待核查/)
+ await act('joint',1);await has('studyGraphic',/交会/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
