@@ -878,3 +878,25 @@ test('研读目录补齐既有精确课程，安全问题不借部分命中切�
  }
  for(const term of ['我应该服什么','今天的脉正常吗','五轮能治眼病吗','脾升胃降','constructor'])assert.equal(exactStudy(term),undefined)
 })
+
+test('V5.103 生长纳气的理由可带到方论，同名阳虚逐脏核对',()=>{
+ for(let role=0;role<2;role++)for(let equal=0;equal<2;equal++){
+  const s=into(78,{axis:3,caseNo:role,equal},103)
+  assert.deepEqual(s,{role,equal})
+  const v=view(103,s),link=v.links[0]
+  assert.equal(v.quiz[2],equal)
+  const old=view(95,link.selection)
+  assert(old.plot.includes(['生长','纳气'][role]))
+  assert(old.plot.includes(equal?'试作同义':'按属性归类'))
+  assert.deepEqual(into(95,link.selection,103),{tab:2,role,equal})
+  assert.match(old.quiz[0],/整段方意/)
+ }
+ assert.equal(new Set([0,1,2].map(dispute=>view(95,{dispute}).quiz[0])).size,3)
+ for(let i=0;i<3;i++){
+  const v=play(95,{tab:2},['angle',i],['scaleCheck',i])
+  assert.match(v.plot,/对应/)
+  assert.match(v.quiz[0],/完整方论史/)
+  assert.equal(view(103,{tab:1,group:1,organ:i}).quiz[2],i)
+ }
+ for(let form=0;form<4;form++)assert.equal(view(103,{tab:1,form}).quiz[2],form)
+})

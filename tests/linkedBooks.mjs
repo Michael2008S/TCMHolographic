@@ -587,6 +587,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('pair',5);await act('answer',0);await has('studyFeedback',/答对/);await fits()
  await act('tab',1);await act('source',1);await has('studyHeading',/依据暂缺/)
  await act('tab',2);await act('answer',3);await has('studyFeedback',/答对/);await act('together',0);await fits()
+ // V5.103 精气与阴阳的交叉分类
+ await open(78);await act('restart',0);await act('caseNo',1);await act('equal',1);await act('answer',1)
+ const old103=await text('studyFeedback')
+ await ui.getByRole('button',{name:/保留问题 · 检查分类与等同/}).click()
+ await has('studyHeading',/纳气.*等号待证/);await act('answer',1);await act('related',0)
+ await has('studyGraphic',/纳气 · 试作同义/);await has('studyQuiz',/整段方意/);await fits()
+ await act('back',0);await has('studyFeedback',/答对/);await act('back',0);assert.equal(await text('studyFeedback'),old103)
+ await open(103);await act('tab',1);await act('form',3);await act('answer',3);await has('studyFeedback',/答对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

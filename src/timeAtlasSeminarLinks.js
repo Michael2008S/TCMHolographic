@@ -6,6 +6,7 @@ const arrivals={
  100:{"15.0":{},"29.0":{},"48.1":{},"67.0":{},"69.2":{"tab":1},"88.0":{"tab":1}},
  101:{"14.2":{},"28.3":{},"47.0":{},"47.1":{},"78.1":{"tab":2}},
  102:{"14.0":{},"28.2":{},"45.0":{"tab":1},"48.0":{},"68.1":{"tab":1},"69.1":{"tab":2}},
+ 103:{"78.0":{},"78.3":{},"81.1":{"tab":1},"50.0":{"tab":1,"group":1},"95.0":{"tab":2},"95.2":{"tab":2}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -646,6 +647,11 @@ export function seminarLinks(shelves,version,s){
      if(version===101)selection={tab:2,job:1}
      if(version===98&&s.object===2)selection={tab:2}
      label='水谷这一笔 · 根本、参与还是充养'
+   }
+   if(item.version===103){
+     if(version===78&&s.tab===0)selection={role:s.caseNo,equal:s.axis===3?s.equal:0}
+     if(version===95&&s.tab===0&&s.bridge)selection={tab:2,role:Number(s.bridge>2),equal:Number(!(s.bridge%2))}
+     label='保留问题 · 检查分类与等同'
    }
    options.push({version:item.version,selection,label})
  }
