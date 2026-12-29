@@ -115,7 +115,7 @@ export function plan(mode,paths=[]){
        }
        continue
      }
-     if(['desktop/release-check.mjs','.github/workflows/desktop.yml','tools/portable.py','docs/guide-trial.html','tools/downloads.mjs','docs/published-preview.json'].includes(path)){
+     if(['desktop/release-check.mjs','desktop/collect.mjs','.github/workflows/desktop.yml','tools/portable.py','docs/guide-trial.html','tools/downloads.mjs','docs/published-preview.json'].includes(path)){
        keys.push('core/portable')
        continue
      }
