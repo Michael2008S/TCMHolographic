@@ -7,6 +7,7 @@ const arrivals={
  101:{"14.2":{},"28.3":{},"47.0":{},"47.1":{},"78.1":{"tab":2}},
  102:{"14.0":{},"28.2":{},"45.0":{"tab":1},"48.0":{},"68.1":{"tab":1},"69.1":{"tab":2}},
  103:{"78.0":{},"78.3":{},"81.1":{"tab":1},"50.0":{"tab":1,"group":1},"95.0":{"tab":2},"95.2":{"tab":2}},
+ 104:{"35.0":{},"37.2":{"tab":2},"85.2":{"tab":1},"17.1":{"tab":1}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -652,6 +653,13 @@ export function seminarLinks(shelves,version,s){
      if(version===78&&s.tab===0)selection={role:s.caseNo,equal:s.axis===3?s.equal:0}
      if(version===95&&s.tab===0&&s.bridge)selection={tab:2,role:Number(s.bridge>2),equal:Number(!(s.bridge%2))}
      label='保留问题 · 检查分类与等同'
+   }
+   if(item.version===104){
+     if(version===35){
+      const i=s.school
+      selection=s.layer?{tab:2,meaning:s.layer===1?2:3}:i===4?{tab:2,meaning:0}:i===5?{tab:1}:{school:[2,0,1,3][i],role:[3,0,2,1][i]}
+     }
+     label='按位置、职分和穴名分开核对'
    }
    options.push({version:item.version,selection,label})
  }

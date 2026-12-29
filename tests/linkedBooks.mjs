@@ -595,6 +595,11 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyGraphic',/纳气 · 试作同义/);await has('studyQuiz',/整段方意/);await fits()
  await act('back',0);await has('studyFeedback',/答对/);await act('back',0);assert.equal(await text('studyFeedback'),old103)
  await open(103);await act('tab',1);await act('form',3);await act('answer',3);await has('studyFeedback',/答对/);await fits()
+ // V5.104 命门的位、用与同名穴
+ await open(104);await act('restart',0);await act('school',3);await act('role',1);await act('answer',0);await has('studyFeedback',/答对/)
+ await act('tab',1);await act('merge',0);await has('studyGraphic',/左右分称/);await fits()
+ await act('tab',2);await act('meaning',2);await has('studyHeading',/GV4/);await act('meaning',1);await has('studyHeading',/不定位/)
+ await act('tab',0);await has('studyHeading',/肾间动气/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

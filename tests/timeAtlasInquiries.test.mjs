@@ -900,3 +900,21 @@ test('V5.103 生长纳气的理由可带到方论，同名阳虚逐脏核对',()
  }
  for(let form=0;form<4;form++)assert.equal(view(103,{tab:1,form}).quiz[2],form)
 })
+
+test('V5.104 命门四说四问分开核，只有穴名能留下督脉标记',()=>{
+ for(let school=0;school<4;school++)for(let role=0;role<4;role++){
+  const x=view(104,{school,role})
+  assert(!x.scene)
+  assert.equal(x.quiz[2],[[0,1],[1,2],[3],[1]][school].includes(role)?0:1)
+  assert(x.teachers.every(r=>r.label.startsWith('旁读')))
+  assert.equal(play(104,{school,role},['proof',0]).quiz[2],1)
+  const y=play(104,{tab:1,school},['merge',0])
+  assert(!y.scene&&y.plot.includes('肾间动气')&&!y.plot.includes('坎中一阳'))
+ }
+ const start=into(35,{layer:1},104)
+ const marked=view(104,start)
+ assert.deepEqual(marked.scene.mark,view(35,{layer:1}).scene.mark)
+ for(const i of [0,1,3])assert(!play(104,start,['meaning',i]).scene)
+ assert(!play(104,start,['tab',0],['school',3]).scene)
+ assert.equal(view(104,into(35,{school:3},104)).quiz[2],0)
+})
