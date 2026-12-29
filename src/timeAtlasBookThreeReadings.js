@@ -49,19 +49,22 @@ function review({testNo:i}){
   links:[reading('常位与实测',54,{tab:2}),reading('从取象到理由',44,{tab:2})],
   quiz:['这次追问的对象是哪一类？',['历法参照','现场条件','表的验证'],i,note]}
 }
-function three({caseNo:i},c){
+function three({caseNo:i,premise:p},c){
+ const conditions=['郁结能否条达','火会不会更盛','寒能否因热而散']
  const v=trials({caseNo:i,season:1},c,''),rowInfo=c.bookLessons.get('R12').rows[i+1]
- return {title:'锁定夏季 · '+rowInfo.from,controls:row('作者设例 · 切换前提','caseNo',['肝气郁结','肝火上炎','寒凝肝脉'],i),
-  plot:v.plot+ledger([['可带走','先分清立论前提，再与通例比较。'],['须撤回','三个例子有同一结局。','全段评价与夏季这一格也要分开。',false]]),
+ return {title:'锁定夏季 · '+rowInfo.from,controls:row('作者设例 · 切换前提','caseNo',['肝气郁结','肝火上炎','寒凝肝脉'],i)+
+   row('固定夏，变化的是哪个前提','premise',conditions,p),
+  plot:v.plot+ledger([['所换前提',p===3?'先选一项':i===p?'已核 · '+conditions[i]:'再对照本例，夏季未变','',p===i],['可带走','先分清立论前提，再与通例比较。'],['须撤回','三个例子有同一结局。','全段评价与夏季这一格也要分开。',false]]),
   caption:'用三义回读设例是编者安排。沿用肝与四时课的证候对照。',bodyText:v.bodyText,
   contrast:'保留追问条件的方法，不能据这个季节判断个人病势。',bids:'ARX53QU8 '+rowInfo.bids.join(' ')+(i===2?' AR7L4XJU':''),rows:i===1?[4]:[1],more:'R13 R12',
   links:[reading('逐季对看',27,{tab:1,season:1,caseNo:i}),reading('另问春与肝',55,{tab:1,caseNo:i,season:1})],
   quiz:['换例之后还可沿用的是什么？',['原先的结局','先核实前提的做法'],1,'同一季节下，换一组所据就可能换一个解释。']}
 }
-export const threeReadings=inquiry(79,{phase:0,person:0,leaf:1,weather:0,when:0,show:1,testNo:2,caseNo:1},'PARR933D9 PARYMY7RZ PARW8HYB5 PARLM6SU9 PARZCAV6Y PAR7L4XJU',
+export const threeReadings=inquiry(79,{phase:0,person:0,leaf:1,weather:0,when:0,show:1,testNo:2,caseNo:1,premise:3},'PARR933D9 PARYMY7RZ PARW8HYB5 PARLM6SU9 PARZCAV6Y PAR7L4XJU',
  'R28.0 R28.1 R28.2 Q14.3 R12.2',
  [['同一例三读',observation],['审表',review],['迁移到肝例',three]],(s,k,n)=>{
   if(k==='when'&&n!==s.when)s.leaf=s.weather=0
+  if(k==='caseNo')s.premise=3
   if(k==='phase')s.show=Number(n!==0)
   s[k]=n
  })

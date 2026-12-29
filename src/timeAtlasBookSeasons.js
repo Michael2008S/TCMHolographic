@@ -17,6 +17,7 @@ const examples=[
 ]
 // 按四个独立材料编号区分来源，未提及的项目留空。
 const excerpts=[['持','起','愈','—','甚'],['甚','持','起','愈','—'],['—','甚','持','起','愈'],['愈','—','甚','持','起']]
+export const seasonalEvidence={seasons,texts,examples,excerpts}
 const moments=c=>c.clocks?.length?c.clocks:c.clock?[c.clock]:[]
 function sourceButtons(c){
  const a=moments(c)

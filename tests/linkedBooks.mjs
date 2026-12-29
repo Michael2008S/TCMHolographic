@@ -733,6 +733,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(125);await act('restart',0);await act('centre',1);await act('split',1);await has('studyGraphic',/隐坤/)
  await act('tab',1);await act('sector',6);await has('studyHeading',/坎属水/);await act('sector',7);await act('stance',2);await has('studyHeading',/艮属土/);await has('studyGraphic',/借春木/)
  await act('tab',2);await act('member',1);await act('question',2);await has('studyHeading',/胃/);await fits()
+ // V5.126 法时与休王分歧在哪里
+ await open(126);await act('restart',0);await act('first',0);await has('studyGraphic',/夏先，冬后/)
+ await act('first',1);await has('studyGraphic',/冬先，夏后/);await act('tab',1);await act('season',2);await has('studyGraphic',/未列/)
+ await act('tab',2);await act('season',1);await act('caseNo',1);await has('studyGraphic',/方向相反/)
+ await act('organ',1);await has('studyGraphic',/没有对应/);await fits()
+ await open(79);await act('tab',2);await act('caseNo',2);await act('premise',2);await has('studyGraphic',/已核/);await act('caseNo',1);await has('studyGraphic',/先选一项/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

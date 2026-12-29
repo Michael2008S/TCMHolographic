@@ -1344,3 +1344,28 @@ test('V5.125 中土注记不增加方向，艮位的两种说明都不改五行�
  assert.equal(ctx.yi.element.join(''),before)
  for(let earth=0;earth<3;earth++)assert.equal(play(125,{tab:2,question:1},['earth',earth]).links[0].selection.earth,earth+1)
 })
+
+test('V5.126 交换主体重辨相生两向，原表留空，三例不互推，固定夏季也可重选前提',()=>{
+ for(let organ=0;organ<5;organ++)for(let season=0;season<5;season++){
+  const s={organ,season},d=(season-organ+5)%5
+  assert.equal(view(126,s).quiz[2],d===1?0:d===4?1:2)
+  const x=play(126,{...s,first:0},['organ',(organ+1)%5])
+  assert(x.plot.includes('把其中一向'))
+  const a=view(126,{tab:1,...s})
+  if(organ)assert.match(a.plot,/未另列/)
+  for(let caseNo=0;caseNo<3;caseNo++){
+   const b=view(126,{...s,tab:2,caseNo})
+   assert.equal(b.quiz[2],Number(organ!==0||season===2))
+   if(organ)assert.doesNotMatch(b.plot,/肝气郁结|肝火上炎|寒凝肝脉/)
+   assert.equal(view(126,{...s,tab:1,caseNo}).plot,a.plot)
+  }
+ }
+ for(let caseNo=0;caseNo<3;caseNo++){
+  assert.match(play(79,{tab:2,caseNo},['premise',caseNo]).plot,/已核/)
+  assert.match(play(79,{tab:2,caseNo,premise:caseNo},['caseNo',(caseNo+1)%3]).plot,/先选一项/)
+  assert.equal(into(79,{tab:2,caseNo},126).caseNo,caseNo)
+ }
+ assert.equal(studyTopic('法时与休王').version,27)
+ assert.equal(studyTopic('法时与休王怎样比').version,126)
+ assert.equal(exactStudy('法时与休王怎样比').version,126)
+})

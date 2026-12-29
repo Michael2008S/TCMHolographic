@@ -29,6 +29,7 @@ const arrivals={
  123:{"31.0":{"tab":1},"31.2":{"tab":2},"49.1":{},"52.2":{"caseNo":1},"65.0":{"caseNo":3},"94.1":{"caseNo":5}},
  124:{"32.0":{"tab":1},"54.0":{},"55.0":{},"79.1":{"tab":2},"86.0":{"tab":1,"scale":1}},
  125:{"20.2":{},"32.1":{},"33.2":{"tab":1},"80.1":{"tab":2},"83.2":{"tab":1}},
+ 126:{"27.0":{"tab":1},"27.1":{"tab":2},"27.2":{"tab":1},"27.3":{},"79.2":{"tab":2},"83.2":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -802,6 +803,11 @@ export function seminarLinks(shelves,version,s){
      if(version===124)selection={dir:s.dir}
      if(version===32&&s.earth)selection={tab:2,question:1,earth:s.earth}
      label='中央是注记 · 看艮位为何另说'
+   }
+   if(item.version===126){
+     if(version===27)selection={...selection,source:s.source,season:s.season,organ:s.tab===2?s.other+1:0,caseNo:s.caseNo}
+     if(version===79)selection={tab:2,caseNo:s.caseNo,season:1}
+     label='交换我生、生我 · 原表和设例分开'
    }
    options.push({version:item.version,selection,label})
  }
