@@ -905,6 +905,16 @@ export function seminarLinks(shelves,version,s){
      if(kind>=0)selection={sourceNo:[1,2,3,3][kind],extra:version===28&&s.ask===2?5+kind:1+kind}
      label='带入练习 · 诸气筛选'
    }
+   if(item.version===140){
+     if(version===13&&s.organ===0&&(s.part===1||s.part===0&&s.role<2))selection={pair:0}
+     else if(version===26&&s.tab===2&&s.trait!==1)selection={pair:3}
+     else if(version===46&&s.tab===0&&s.subject===0&&!s.swap)selection={pair:3}
+     else if(version===75&&s.tab===0&&s.organ===0)selection={pair:[0,3,1][s.ask]}
+     else if(version===75&&s.tab===1)selection={pair:1}
+     else if(version===136&&s.checked&&s.organ===0&&s.role<2)selection={pair:0}
+     else continue
+     label='带入练习 · 肝的体用与刚柔'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

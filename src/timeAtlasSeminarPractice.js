@@ -36,17 +36,17 @@ function explain({choices,correct,label},chosen,ok){
   (ok?'':'你选了「'+word+'」。'+note+'<br>')+'「'+target+'」'+why
 }
 
-// Only the public teacher rows backing this example belong in the lookup.
-// A lesson may list a supplementary card without claiming it proves the answer.
-function evidence(c,{rows,cards}){
- const bids=[]
+// Direct reading cards come first. A comparison with a teacher row must
+// remain labelled as such, including when a student removes a clue.
+function evidence(c,{rows,cards,basis=[]}){
+ const bids=[...basis]
  const teachers=rows.map(([id,i,label])=>{
    const item=c.bookLessons.get(id),r=item.rows[i]
    bids.push(...r.bids)
    return original(id,i,label||item.title+' · '+(i+1))
  })
  const unique=[...new Set(bids)]
- return {teachers,bids:unique,refs:cite(unique),cards,compareBids:unique.length>1?unique.slice(0,2):undefined}
+ return {teachers,basis,bids:unique,refs:cite(unique),cards,compareBids:unique.length>1?unique.slice(0,2):undefined}
 }
 
 const fresh={first:-1,second:-1,checked:0}
@@ -62,8 +62,12 @@ export function practice(version,defaults,problem,select,groupName='跟图练习
      Object.assign(s,{first,second,checked:Number(phase==='review')})
      return
    }
-   // A position reference can change without changing the question.
-   if(select(s,k,n,c)!==false)Object.assign(s,fresh)
+   // A change of viewpoint can leave the whole question intact. A change
+   // confined to one prompt must leave the other choice at its old position.
+   const changed=select(s,k,n,c)
+   if(changed===false)return
+   if(changed==='first'||changed==='second'){s[changed]=-1;s.checked=0;return}
+   Object.assign(s,fresh)
  }
  function render(s,c){
    const p=problem(s,c),[a,b]=p.questions,done=!!s.checked&&s.first>=0&&s.second>=0

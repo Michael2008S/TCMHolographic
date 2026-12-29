@@ -878,6 +878,17 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await act('related',2);await checkBlank()
  await act('extra',2);await chooseLabel('first','营、卫');await chooseLabel('second','暂无符合')
  await act('grade',0);await has('studyText',/没有交集/);await fits()
+ // 同一例里只动一张卡，应清掉那一格的选择和两边的判定。
+ await open(140);await act('restart',0);await checkBlank()
+ await chooseLabel('first','体取阴');await chooseLabel('second','用取阳');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('evidence',1)
+ await checkBlank();await has('studyGraphic',/已选 1 \/ 2/)
+ await chooseLabel('second','暂留空');await act('grade',0)
+ await has('studyHeading',/两处都对/);assert.doesNotMatch(await text('studyRefs'),/ARHLPFYT/)
+ await act('evidence',0);await chooseLabel('first','暂留空');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+ await act('restart',0);await act('pair',1);await chooseLabel('first','刚柔兼看');await chooseLabel('second','宜条达')
+ await act('grade',0);await has('studyText',/有所保留/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

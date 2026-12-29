@@ -16,7 +16,9 @@ const open=(v,patch={})=>{
    const [q,choices,a,why]=view.quiz
    assert(q&&why&&choices[a]&&new Set(choices).size===choices.length)
    assert(view.bids.length&&view.cards.length&&view.teachers.length)
-   assert.deepEqual(view.bids,[...new Set(view.teachers.flatMap(r=>c.bookLessons.get(r.id).rows[r.index].bids))])
+   const taught=view.teachers.flatMap(r=>c.bookLessons.get(r.id).rows[r.index].bids)
+   if(v<140)assert.deepEqual(view.basis,[])
+   assert.deepEqual(view.bids,[...new Set([...view.basis,...taught])])
    for(const b of view.bids)assert.match(b,/^[AB]R[A-HJ-NP-Z2-9]{6}$/)
    assert.doesNotMatch(JSON.stringify(view),/\b(?:undefined|NaN)\b|<script|ISBN|[AB]\d{1,3}\.\d|\d+页|第[一二]册\d|\.pdf#page\b/i)
    if(view.waiting){
@@ -495,4 +497,45 @@ test('V5.139 四张诸气卡逐条件取交集，保留暂无符合、单选和�
  }
  assert(!into(14,{tab:0,qi:20},139))
  assert(!into(28,{tab:1},139))
+})
+
+test('V5.140 每一格只用仍在图上的那张卡，收起一边时不改变另一边选项和选择',()=>{
+ const groups=[[0,1],[2,3],[0,2],[1,3],[1,2],[0,3]]
+ const names=['体取阴','用取阳','刚柔兼看','宜条达']
+ const cards=['PBRRA8NJN','PARHLPFYT','PBRBE6UCU','PBRE6PBP9']
+ const basis=[['BRRA8NJN','BRCS6NJ3'],['ARHLPFYT','ARSZL654'],['BRW3ZGHA','BR4HTSUB'],['BRMGS6M6','BR32F2EH']]
+ const seen=new Set(),t=open(140)
+ for(let n=0;n<24;n++){
+   const {pair,mask}=t.s,[a,b]=groups[pair],proof=[a,b].filter((_,i)=>mask&(1<<i))
+   seen.add(pair+':'+mask)
+   choose(t,'first',mask&1?names[a]:'暂留空')
+   choose(t,'second',mask&2?names[b]:'暂留空')
+   const x=t.pick('grade')
+   assert.match(x.title,/两处都对/)
+   assert.deepEqual(x.basis,proof.flatMap(i=>basis[i]))
+   assert.deepEqual(x.cards,mask?proof.map(i=>cards[i]):['PBRRRTWD3'])
+   for(const [i,ids] of basis.entries())for(const bid of ids)assert.equal(x.refs.includes(bid),proof.includes(i))
+   assert.equal(x.quiz[2],mask^1)
+   const {first,second}=t.s
+   const flip=t.pick('evidence',0)
+   assert(flip.waiting)
+   assert.deepEqual([t.s.first,t.s.second,t.s.mask],[-1,second,mask^1])
+   assert.deepEqual(labels(flip,'second'),labels(x,'second'))
+   t.pick('evidence',0);t.pick('first',first);t.pick('grade')
+   const other=t.pick('evidence',1)
+   assert(other.waiting)
+   assert.deepEqual([t.s.first,t.s.second,t.s.mask],[first,-1,mask^2])
+   assert.deepEqual(labels(other,'first'),labels(x,'first'))
+   t.pick('evidence',1);t.pick('second',second)
+   assert.deepEqual(t.pick('grade'),x)
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,24)
+ assert.deepEqual(t.s,course(140).initial)
+ assert.deepEqual(into(75,{tab:0,organ:0,ask:2},140),{pair:1})
+ assert(!into(75,{tab:0,organ:1,ask:2},140))
+ assert(!into(26,{tab:2,trait:1},140))
+ assert(!into(46,{tab:0,subject:0,swap:1},140))
+ assert(!into(136,{organ:0,role:0,checked:0},140))
+ assert.deepEqual(into(136,{organ:0,role:1,checked:1},140),{pair:0})
 })
