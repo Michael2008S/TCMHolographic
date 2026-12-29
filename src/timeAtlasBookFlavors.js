@@ -4,7 +4,7 @@ import {workshop,reading,original,evidence,mint,blue,ink,gold} from './timeAtlas
 // ARWLCM3Q 的外、内两层均按木火土金水排。常配从原五味行查回。
 // 这些索引只在本课内有效，不是归经、藏象功能或五脏药象组 的编号。
 const phases='木火土金水'
-const flavorsByPhase=[
+export const flavorsByPhase=[
  ['辛','肝欲散',['桂','椒','姜','细辛','附子']],
  ['咸','心欲耎',['大黄','旋覆［花］','泽泻','厚朴','硝石']],
  ['甘','脾欲缓',['甘草','大枣','人参','麦冬','茯苓']],

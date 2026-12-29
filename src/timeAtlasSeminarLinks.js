@@ -33,6 +33,7 @@ const arrivals={
  127:{"24.0":{"tab":1},"41.1":{},"41.3":{},"92.1":{},"93.0":{}},
  128:{"62.0":{},"62.1":{},"62.2":{"tab":2},"92.0":{},"92.1":{"tab":2}},
  129:{"91.0":{},"92.2":{},"93.1":{},"75.0":{"tab":2}},
+ 130:{"33.0":{},"33.1":{},"41.0":{},"61.1":{"tab":2},"64.3":{"tab":2,"method":2},"91.1":{}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -827,6 +828,14 @@ export function seminarLinks(shelves,version,s){
      if(version===97)selection={tab:2}
      if(version===127&&s.tab===2)selection={mask:1}
      label='共用的条件能说明多少 · 名称需另核'
+   }
+   if(item.version===130){
+     if(version===41)selection={chartNo:s.chartNo,organ:s.organ}
+     if(version===33)selection={chartNo:[3,2,0,4,1][s.inner],organ:s.organ}
+     if(version===61)selection={tab:2,taste:s.taste}
+     if(version===125)selection={chartNo:0,organ:2}
+     if(version===128)selection={tab:1,organ:3}
+     label='图位与归经分栏 · 查同名条'
    }
    options.push({version:item.version,selection,label})
  }

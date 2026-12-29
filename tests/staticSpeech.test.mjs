@@ -219,3 +219,13 @@ test('穴名跟随课件语境，编号分读，普通短语不变', () => {
   assert.equal(applyTcmPronunciation('现有 LU10，编号 TE2。'), '现有 L U 10，编号 T、E、2。')
   assert.equal(applyTcmPronunciation('SPLU10，LI2A，LU123。'), 'SPLU10，LI2A，LU123。')
 })
+
+test('五行配属、表格行和君相在朗读时分别处理', () => {
+  const say = s => applyTcmPronunciation(s)
+  assert.equal(say('两重配行、经脉本行、五输配行'), '两重五行配属、经脉所配的五行、五输配五行')
+  assert.equal(say('与本行不同的功能'), '与自身的五行归属不同的功能')
+  assert.equal(say('行首经的五行、各行经名'), '每一杭开头那条经脉的五行、各杭经名')
+  assert.equal(say('君相之火、君相和少壮'), '君项之火、君项和少壮')
+  assert.equal(say('本行的五格、行首、各行各业、君相关的图'), '本行的五格、行首、各行各业、君相关的图')
+  assert.equal(say('匹配行数、选中本行'), '匹配行数、选中本行')
+})

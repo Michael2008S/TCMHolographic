@@ -1422,3 +1422,19 @@ test('V5.129 环境与性味各自撤换，名称异读不合并，同地换物�
  assert.match(play(93,{stateNo:2},['other',1]).quiz[3],/缺少山药/)
  assert.match(view(93,{stateNo:0}).quiz[0],/撤去状态/)
 })
+
+test('V5.130 二十五格同名回查独立于图位，换金类规则只换例，和字四义可切换',()=>{
+ const before=JSON.stringify(ctx.herbs)
+ for(let chartNo=0;chartNo<5;chartNo++)for(let organ=0;organ<5;organ++){
+  const s=into(41,{chartNo,organ},130)
+  const x=play(130,s,['check',2])
+  const name=x.title.split(' · ')[0]
+  assert.equal(x.quiz[2],Object.values(ctx.herbs).some(t=>t.name===name)?0:1)
+  assert.deepEqual(x.links[0].selection,{chartNo,organ})
+  assert.notEqual(view(130,{organ,tab:1}).title.split(' · ')[0],view(130,{organ,tab:1,viewpoint:1}).title.split(' · ')[0])
+ }
+ assert.equal(JSON.stringify(ctx.herbs),before)
+ assert.match(view(130,{check:2}).plot,/脾肺肾.*同名未收/)
+ assert.equal(new Set([0,1,2,3].map(meaning=>view(130,{tab:2,method:2,meaning}).plot)).size,4)
+ for(let taste=0;taste<5;taste++)assert.equal(view(130,{tab:2,taste}).quiz[2],taste===2?0:1)
+})

@@ -753,6 +753,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('question',0);await has('studyHeading',/待核/);await act('tab',1);await act('kind',2);await act('tagNo',2);await has('studyGraphic',/相合/)
  await act('member',1);await has('studyGraphic',/等待标记/);await has('studyGraphic',/身份尚待核实/);await fits()
  await open(91);await act('tab',2);await act('sense',2);await act('answer',0);await has('studyFeedback',/代写四气/)
+ // V5.130 互藏药例的三套归类
+ await open(130);await act('restart',0);await act('check',2);await has('studyGraphic',/同名未收/)
+ await act('organ',2);await has('studyGraphic',/足太阴脾经/);await act('organ',3);await act('tab',1);await act('viewpoint',1);await has('studyHeading',/石膏/)
+ await act('tab',2);await act('method',2);await act('meaning',3);await has('studyGraphic',/衔接/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()

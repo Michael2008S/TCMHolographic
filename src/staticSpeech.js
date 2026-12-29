@@ -188,6 +188,14 @@ const ZH_PRONUNCIATION_RULES = [
   // The course labels include the point code or its column in the table.
   [/(?:行间|行間)(?=穴|[，、 ]*LR2\b|在[阴陰][经經]表)/g, '型间'],
   [/大都(?=穴|[，、 ]*SP2\b|在[阴陰][经經]表)/g, '大督'],
+  // Distinguish xing for a phase from hang in table rows. Limit the cue to that sense.
+  [/(经脉|經脈)本行/g, '$1所配的五行'],
+  [/([与與])本行(?=不同的功能)/g, '$1自身的五行归属'],
+  [/(两重|兩重|一列的)配行/g, '$1五行配属'],
+  [/(五输|五輸)配行/g, '$1配五行'],
+  [/行首[经經](?=的五行)/g, '每一杭开头那条经脉'],
+  [/各行(?=[经經]名)/g, '各杭'],
+  [/君(、?)相(?=之火|和少[壮壯]|各自的要求)/g, '君$1项'],
   [/相火/g, '项火'],
   // Read a point code letter by letter. The visible label and recorded clip lookup stay unchanged.
   [/(^|[，、]|(?:候选|编号|现有)\s*)(LU|LI|ST|SP|HT|SI|BL|KI|PC|TE|GB|LR|GV|CV)([0-9]{1,2})(?![A-Za-z0-9_])/g,
