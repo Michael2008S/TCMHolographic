@@ -931,6 +931,24 @@ export function seminarLinks(shelves,version,s){
      else continue
      label=version===23?'带入练习 · 八纲拆读':'换例练习 · 八纲拆读'
    }
+   if(item.version===143){
+     let layer,section=0,atlas=1,channel=s.channel
+     if(version===18&&s.tab!==1){
+       if(s.tab===3){
+         if(s.fine||s.luo>=12)continue
+         channel=s.luo
+       }
+       layer=[0,-1,1,2,3,4][s.tab]
+       if(layer===1||layer===3)section=s.segment
+     }else if(version===36&&s.tab===2&&s.layer>=2){
+       layer=[0,0,0,2,1,3,4][s.layer]
+       if(layer===1||layer===3)section=s.section
+     }else if(version===121&&s.tab===1&&s.listed&&!s.extra){
+       layer=s.layer+1;atlas=s.loc
+     }else continue
+     selection={channel,layer,section,side:s.side,atlas}
+     label='带入练习 · 经络层次'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

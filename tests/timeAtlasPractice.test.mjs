@@ -625,3 +625,50 @@ test('V5.142 八种术语只填明说的栏，四种记录位置分别处理，�
  assert(!into(119,{tab:0,ask:2},142))
  assert.equal(into(40,{tab:0,nature:1},142).extra,2)
 })
+
+test('V5.143 十二经逐层补格，核对后只显示允许的本经线或单个络穴',()=>{
+ const t=open(143),net=c.network,seen=new Set()
+ for(let n=0;n<264;n++){
+   const {channel:i,section:k,layer:j,atlas}=t.s
+   const {divergences,sinews,collaterals,surfacePair}=net,peer=i^1
+   const mark=c.markedPoint(collaterals[i],0).mark
+   seen.add([i,j,k,atlas].join('/'))
+   const word=[c.short[peer].slice(0,-1),divergences[i][k],mark.name,sinews[i][k],c.short[surfacePair(i)]][j]
+   const tag=atlas&&j===0?'本经表线':atlas&&j===2?'单个络穴':'只读文字'
+   choose(t,'first',word);choose(t,'second',tag)
+   const x=t.pick('grade'),{first,second}=t.s
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.quiz[1][x.quiz[2]],c.short[j===4?peer:surfacePair(i)])
+   if(tag==='只读文字')assert(!x.scene)
+   else if(j===0)assert.deepEqual(x.scene.routes,[i])
+   else{
+     assert.equal(x.scene.excerpt,'point');assert.equal(x.scene.mark.id,collaterals[i])
+     assert.deepEqual(x.scene.routes,[i])
+     const pt=c.channels[c.shuRows[i].id].points[x.scene.mark.index]
+     assert.deepEqual([pt.name,pt.id],[word,collaterals[i]])
+     assert.equal(t.pick('side',1).scene.mark.side,1)
+     assert.deepEqual(t.pick('side',0),x)
+   }
+   assert.deepEqual(into(18,x.links[0].selection,143),{channel:i,layer:j,side:0,section:k,atlas:1})
+   assert.deepEqual(into(36,x.links[1].selection,143),{channel:i,layer:j,side:0,section:k,atlas:1})
+   if(j)assert.deepEqual(into(121,x.links[2].selection,143),{channel:i,layer:j,side:0,section:0,atlas})
+   if(j===1||j===3){
+     t.pick('section',(k+1)%4)
+     assert.deepEqual([t.s.first,t.s.second],[-1,second])
+     t.pick('section',k);t.pick('first',first)
+   }
+   const pending=t.pick('atlas',1-atlas)
+   assert(pending.waiting&&!pending.scene)
+   assert.deepEqual([t.s.first,t.s.second],[first,-1])
+   t.pick('atlas',atlas);t.pick('second',second)
+   assert.deepEqual(t.pick('grade'),x)
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,264)
+ assert.deepEqual(t.s,course(143).initial)
+ for(const s of [{tab:1},{tab:3,luo:13},{tab:3,luo:14},{tab:3,luo:3,fine:1}])assert(!into(18,s,143))
+ for(const s of [{tab:1,listed:1,extra:1},{tab:1,listed:0}])assert(!into(121,s,143))
+ assert(!into(36,{tab:2,layer:1},143))
+ assert.equal(into(18,{tab:3,luo:3,channel:0,side:1},143).channel,3)
+ assert.equal(atRow('pair',0,143).channel,11)
+})

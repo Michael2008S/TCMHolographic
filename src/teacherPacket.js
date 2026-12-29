@@ -32,6 +32,8 @@ async function tokens(data,ids){
 // Editorial alternatives for longer quotations and lists. Keywords are
 // for matching only and do not become the participant's lesson text.
 const editorial={
+ 'PBR8Y5K6X':{3:'把三焦列入六腑后',4:'再问',5:'元气怎样联系诸气',6:'在这套解释中，三焦给元气的通行提供条件。由这里再谈它与全身气机的联系。'},
+ 'PBR6UFUV7':{3:'络脉和连属部分怎样分读',4:'比较',5:'分支、结聚与分区',6:'分支里先找十五别络，另从浅表或细分来读浮络、孙络。问到筋肉怎样结聚，就转看经筋。换成皮面的分区，再查皮部。'},
  'PBRE8GMNV':{3:'经络先分哪三类',4:'对照',5:'经脉、络脉和连属部分',6:'到经脉这一支再找十二经脉、经别和奇经。这里的分叉表示归类，不能当作循行方向。'},
  'PARZUYLQ7':{3:'身体部位怎样配卦',4:'这里参考',5:'《说卦传》等材料'},
  'PARG5TWE9':{3:'从阴阳看道',4:'作者借',5:'刚与柔的推移来说明变化'},

@@ -906,6 +906,17 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('term',2);await checkBlank();await chooseLabel('first','寒');await chooseLabel('second','标记冲突')
  await act('grade',0);await has('studyText',/不能任选/);await act('scope',1)
  await chooseLabel('second','分时保留');await act('grade',0);await has('studyText',/不能回填/);await fits()
+ // 动态切换络穴、经筋与皮部，不能把上一个穴带入下一层。
+ await open(18);await act('tab',3);await act('fine',0);await act('luo',3);await act('side',1)
+ await el('studyOptions').getByRole('button',{name:/经络层次/}).click()
+ await checkBlank();await chooseLabel('first','公孙');await chooseLabel('second','单个络穴')
+ await act('grade',0);await has('studyHeading',/两处都对/);await has('tags',/右侧/);await has('studyCaption',/大包/)
+ await act('atlas',0);await checkBlank();await chooseLabel('second','只读文字')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('layer',3);await act('section',2)
+ await chooseLabel('first','膝内');await chooseLabel('second','只读文字');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('section',3);await has('studyGraphic',/已选 1 \/ 2/)
+ await act('layer',4);await act('atlas',1);await chooseLabel('first','肺经');await chooseLabel('second','只读文字')
+ await act('grade',0);await has('studyHeading',/两处都对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()
