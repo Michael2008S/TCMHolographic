@@ -1124,3 +1124,44 @@ test('V5.116 背景不能补齐当次，减缓与改变方向分开，补记撤�
   assert.equal(play(116,{tab:2,later:i},['later',0]).quiz[2],0)
  }
 })
+
+test('V5.117 成对词片反放九栏，补回深浅才排除另一名，相兼不补观察，四诊可独立撤回',()=>{
+ for(let i=0;i<9;i++){
+  const blank=i===6||i===7
+  const target=blank?9:i
+  const v=play(117,{phrase:i},['place',target])
+  const next=play(117,{phrase:i},['place',target],['phrase',(i+1)%9])
+  assert.match(next.plot,/还没选/)
+  assert.doesNotMatch(next.plot,/复查/)
+  assert.equal(v.quiz[2],Number(blank))
+  assert.match(v.plot,/对应/)
+ }
+ for(let depth=0;depth<3;depth++){
+  const s=into(58,{depthWord:depth},117)
+  assert.equal(view(117,s).quiz[2],depth)
+  assert.equal(play(117,s,['depth',0]).quiz[2],0)
+  for(const mask of [0,1,2]){
+   const start=mask===0?[['details',1],['details',0]]:[['details',mask]]
+   const missing=play(117,s,...start)
+   assert.equal(missing.quiz[2],3)
+   assert.equal(missing.plot.match(/待补/g).length,2)
+   assert(!missing.plot.includes('<path'))
+   const restored=play(117,s,...start,...(mask===0?[['details',2]]:[]),['details',3])
+   assert.equal(restored.quiz[2],depth)
+   assert.equal(restored.plot.match(/<path/g).length,depth?1:2)
+  }
+ }
+ for(let mask=0;mask<16;mask++)for(let depend=0;depend<4;depend++){
+  assert.equal(view(89,{tab:2,mask,depend}).quiz[2],mask&(1<<depend)?0:1)
+  if(mask<8)assert.equal(view(117,{tab:2,mask}).plot.match(/未知/g).length,2)
+ }
+})
+
+test('原有脉例保留查词入口，问深浅或记录方法时进入联读',()=>{
+ for(const [word,question,tab] of [['濡与弱','濡与弱的深浅',1],['相兼脉','相兼脉怎样记',2]]){
+  assert.equal(studyTopic(word).version,38)
+  assert.equal(studyTopic(question).version,117)
+  assert.equal(studyTopic(question).selection.tab,tab)
+  assert.equal(exactStudy(question).version,117)
+ }
+})

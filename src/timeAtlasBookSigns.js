@@ -46,7 +46,7 @@ function witnesses({subjectMatter:i,sourceMode:j},c,controls){
 }
 // The nine axes follow BRXS5L88. The next seven examples in that passage
 // skip momentum and arrival/departure. Do not invent symmetric antonyms.
-const dimensions=[
+export const dimensions=[
  ['脉位','深浅',['浮','沉'],['参照较浅','参照较深']],
  ['至数','快慢',['迟','数'],['同宽内标记较疏','同宽内标记较密']],
  ['形态','宽细',['大','细'],['较宽','较细']],

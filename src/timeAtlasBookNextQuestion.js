@@ -48,18 +48,21 @@ const channels=[
  ['问','另记所问的内容与由谁作答。','BRS7PEG4'],
  ['切','手下所得分为按触和脉的记录。','BRYBYQU9 BRCXUXAP']
 ]
-function missing({mask:m}){
+function missing({mask:m,depend:i}){
+ const statements=['观察到的色泽','现场听到的声响','由提问得到的叙述','手下所触的记录']
+ const available=on(m,i)
  const rest=channels.filter((t,i)=>!on(m,i)).map(t=>t[0])
  return {title:'四种来源 · '+(rest.length?'缺'+rest.join('、'):'分栏已齐'),controls:sources('每项独立增减',m,channels.map(t=>t[0]+'诊'))+
-  group('试一个缺项例子',pick('oneOnly',8,'只留切诊')),
+  group('试一个缺项例子',pick('oneOnly',8,'只留切诊'))+
+     row('这个判断依靠哪一路','depend',statements,i,2),
   plot:ledger(channels.map(([label,note],k)=>[label,on(m,k)?note:'没有材料','',on(m,k)])),
   caption:'列出的是可以询问或记录的项目，不表示已经取得某人的数据。',bodyText:rest.length?'未给的栏不能由其他来源代填。':'四类材料有了各自的位置，还要对照是否相符。',
   contrast:'脉的记录不能替代整份材料。合参也不表示一定得到结论。',bids:'BRHJFU38 ARH4HGWU '+present(m,channels.map(t=>t[2])),
   rows:[4,...channels.map((_,i)=>i).filter(k=>on(m,k))],more:'R28',
   links:[reading('切诊的观察背景',58,{tab:3}),reading('另看四诊与八纲',23,{tab:0})],
-  quiz:['未列出的材料可以从别栏推填吗？',['不能','能'],0,'各种方法能取得的材料不同。']}
+  quiz:['“'+statements[i]+'”依靠的材料栏还在吗？',['还在','已撤，不能代填'],available?0:1,channels[i][0]+'诊'+(available?'栏还在，仍需获取具体记录。':'栏未列。其他来源不能补出这项记录。')]}
 }
-export const nextQuestion=inquiry(89,{asked:0,latest:4,review:0,via:0,sort:0,mask:15},'PBRYDQP95 PBR7JQXRG PBR4TRG2P PBRPY7GWB PBREFFWTG PBRCXUXAP',
+export const nextQuestion=inquiry(89,{asked:0,latest:4,review:0,via:0,sort:0,depend:3,mask:15},'PBRYDQP95 PBR7JQXRG PBR4TRG2P PBRPY7GWB PBREFFWTG PBRCXUXAP',
  'Q11.1 Q11.2 Q11.3 Q11.4 Q11.5',
  [['翻开下一问',inquire],['声响与来源',sound],['合参与缺项',missing]],(s,k,n)=>{
   if(k==='latest')s.asked|=1<<n

@@ -659,6 +659,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(116);await act('restart',0);await act('setting',2);await act('current',2);await has('studyGraphic',/甲说平日/)
  await act('tab',1);await act('tendency',2);await act('tab',2);await act('later',1);await act('answer',1);await has('studyFeedback',/答对/)
  await act('later',3);await has('studyGraphic',/原方向/);await act('later',0);await has('studyGraphic',/都先留/);await fits()
+ // V5.117 一脉多象与多名相兼
+ await open(117);await act('restart',0);await act('phrase',7);await act('place',9);await has('studyGraphic',/对应/);await act('phrase',1);await has('studyGraphic',/还没选/)
+ await act('tab',1);await act('depth',2);await has('studyHeading',/弱例/)
+ await act('details',2);await has('studyGraphic',/待补/);await act('details',3);await has('studyHeading',/弱例/)
+ await act('depth',0);await has('studyHeading',/两名都留/)
+ await act('tab',2);await act('mask',3);await act('scope',1);await has('studyGraphic',/未核定/);await fits()
+ await open(89);await act('tab',2);await act('oneOnly',8);await act('depend',0);await act('answer',1);await has('studyFeedback',/答对/)
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version} of shelves){
    await open(version);await fits()
