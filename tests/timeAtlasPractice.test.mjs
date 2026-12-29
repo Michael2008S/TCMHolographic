@@ -539,3 +539,45 @@ test('V5.140 每一格只用仍在图上的那张卡，收起一边时不改变�
  assert(!into(136,{organ:0,role:0,checked:0},140))
  assert.deepEqual(into(136,{organ:0,role:1,checked:1},140),{pair:0})
 })
+
+test('V5.141 四站、五种对照和四种时段可独立变化，高低和转折有各自的依据',()=>{
+ const t=open(141),seen=new Set()
+ const level=[1,2,1,0]
+ for(let n=0;n<80;n++){
+   const {season:i,reference:r,span:b}=t.s
+   const hi=r===4?'无从比较':level[i]===level[r]?'同高':level[i]>level[r]?'较高':'较低'
+   const result=[
+     ['只见单点','阳渐长','阳渐长','阳渐长'],
+     ['只见单点','阳渐长','趋势折返','可谈转化'],
+     ['只见单点','阴渐长','阴渐长','阴渐长'],
+     ['只见单点','阴渐长','趋势折返','可谈转化']
+   ][i][b]
+   seen.add(i+'/'+r+'/'+b)
+   choose(t,'first',hi);choose(t,'second',result)
+   const x=t.pick('grade'),{first,second}=t.s
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.refs.includes('ARR92K3W'),b===3)
+   assert.equal(x.refs.includes('ARXBBFR8'),b>0)
+   assert.equal(x.links[0].selection.season,i)
+   assert.equal(x.quiz[1][x.quiz[2]],({'较高':'较低','较低':'较高'})[hi]||hi)
+   assert(!x.scene)
+   assert(t.pick('reference',(r+1)%5).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[-1,second])
+   t.pick('reference',r);t.pick('first',first)
+   assert(t.pick('span',(b+1)%4).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[first,-1])
+   t.pick('span',b);t.pick('second',second)
+   assert.deepEqual(t.pick('grade'),x)
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,80)
+ assert.deepEqual(t.s,course(141).initial)
+ for(let i=0;i<4;i++){
+   assert.deepEqual(into(21,{tab:1,season:i,move:5},141),{season:i,span:3,reference:(i+3)%4})
+   assert.equal(into(32,{tab:0,scale:3,spoke:3*i},141).season,(i+3)%4)
+   assert.equal(into(55,{tab:0,season:i,lock:0},141).season,i)
+ }
+ assert(!into(55,{tab:0,lock:1},141))
+ assert(!into(32,{tab:0,scale:3,spoke:10},141))
+ assert(!into(21,{tab:1,move:2},141))
+})

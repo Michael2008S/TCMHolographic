@@ -889,6 +889,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/);await fits()
  await act('restart',0);await act('pair',1);await chooseLabel('first','刚柔兼看');await chooseLabel('second','宜条达')
  await act('grade',0);await has('studyText',/有所保留/);await fits()
+ // 分开更改参照与转折条件。
+ await open(21);await act('tab',1);await act('move',5);await act('season',1)
+ await el('studyOptions').getByRole('button',{name:/阴阳参照与转折/}).click()
+ await checkBlank();await chooseLabel('first','较高');await chooseLabel('second','可谈转化');await act('grade',0)
+ await has('studyHeading',/两处都对/);await has('studyCaption',/夏至/)
+ await act('span',2);await has('studyGraphic',/已选 1 \/ 2/);await chooseLabel('second','趋势折返');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('reference',4);await checkBlank()
+ await chooseLabel('first','无从比较');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('season',2);await has('studyGraphic',/已选 0 \/ 2/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

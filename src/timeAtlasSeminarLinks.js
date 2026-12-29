@@ -915,6 +915,14 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='带入练习 · 肝的体用与刚柔'
    }
+   if(item.version===141){
+     if(version===21&&s.tab===1&&s.move>=4)selection={season:s.season,span:s.move===5?3:1}
+     else if(version===55&&s.tab===0&&!s.lock)selection={season:s.season,span:1}
+     else if(version===32&&s.tab===0&&s.scale===3&&s.spoke%3===0)selection={season:(s.spoke/3+3)%4,span:2}
+     else continue
+     selection.reference=(selection.season+3)%4
+     label='带入练习 · 阴阳参照与转折'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
