@@ -959,3 +959,58 @@ test('V5.149 六年逐节查两行，推算与核对观察分开，小寒和大�
  assert.equal(atRow('Q14',2,149).layer,0)
  assert.equal(atRow('Q14',3,149).layer,1)
 })
+
+test('V5.150 八图换位，分辨方向、对象和材料范围，遮图或待选时不预设位置',()=>{
+ const t=open(150),seen=new Set()
+ const names=[
+   ['向上读','向下读','合看两向'],['内侧起点','过渡处','外侧一层','贯穿协调'],['上端起读','中段承接','末端收束'],
+   ['主线','缓的一支','和的一支'],['共同主位','土水互参','取散','取收'],
+   ['轴位','左升','右降'],['轴位','上方一组','下降一支'],['中间一组','三焦升','胆降','胃降']
+ ]
+ const claims=[0,1,2].map(k=>names.map((_,i)=>(k-i+9)%3))
+ const answer=(n,r)=>n===0?'图内可见':n===1&&r?'旁注明说':'目前不支持'
+ assert.deepEqual(names.map(o=>o.length),c.layouts.map(v=>v[4].length))
+ for(let n=0;n<162;n++){
+   const {chart:i,spot:j,phrase:f,reveal:r}=t.s
+   const k=claims.findIndex(t=>t[i]===f)
+   seen.add([i,j,f,r].join('/'))
+   choose(t,'first',names[i][j]);choose(t,'second',answer(k,r))
+   const x=t.pick('grade'),{first,second}=t.s
+   assert.match(x.title,/两处都对/)
+   assert.equal(x.basis.length,r+1)
+   assert.equal(x.plot.includes('旁注已收起'),!r)
+   assert.equal(x.plot.includes('旁注 · '),!!r)
+   const note=x.plot.match(/旁注。([^"]+)"/)?.[1]
+   assert.equal(Boolean(note),!!r)
+   if(r){
+     const hidden=open(150,{chart:i,spot:j,phrase:f,reveal:0}).read()
+     assert(!hidden.plot.includes(note))
+     assert(!hidden.bids.includes(x.basis[1]))
+   }
+   assert.equal(x.quiz[1][x.quiz[2]],answer((k+1)%3,r))
+   assert.equal(x.links[2].version,i<5?96:66)
+   for(const {version:v,selection:p}of x.links){
+     assert.equal(p.chart,i)
+     assert.deepEqual(into(v,{...course(v)?.initial,...p},150),{chart:i,spot:j})
+   }
+   assert(!x.scene)
+   assert(t.pick('reveal',1-r).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[first,-1])
+   t.pick('reveal',r);t.pick('second',second)
+   assert(t.pick('spot',(j+1)%names[i].length).waiting)
+   assert.deepEqual([t.s.first,t.s.second],[-1,second])
+   t.pick('spot',j);t.pick('first',first)
+   assert.deepEqual(t.pick('grade'),x)
+   t.pick('nextPair')
+ }
+ assert.equal(seen.size,162)
+ assert.deepEqual(t.s,course(150).initial)
+ assert(!into(66,{tab:0,chart:6,spot:2,pending:1,mask:7},150))
+ assert(!into(66,{tab:0,chart:6,spot:2,pending:0,mask:5},150))
+ assert(!into(96,{tab:0,chart:1,branchNo:2,named:0},150))
+ assert.equal(into(42,{tab:0,pair:1,part:2},150).spot,2)
+ const grouped=[[0,1,2],[0,0,1,2,2,3,3,3,3,3],[0,1,1,2],[0,0,1,2],[0,1,1,2,3]]
+ for(const [chart,spots]of grouped.entries())for(const [branchNo,j]of spots.entries()){
+   assert.equal(into(96,{tab:0,chart,branchNo,named:1},150).spot,j)
+ }
+})

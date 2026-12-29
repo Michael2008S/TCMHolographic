@@ -972,6 +972,17 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('sample',1);await chooseLabel('second','当次相符');await act('grade',0);await has('studyHeading',/两处都对/)
  await act('stepNo',5);await act('solar',22);await act('sample',4)
  await has('studyGraphic',/2027年小寒.*2027年大寒/s);await checkBlank();await fits()
+ // 两支同向仍要区分对象。推论只依照当前能看到的材料。
+ await open(150);await act('restart',0);await checkBlank()
+ await chooseLabel('first','胆降');await chooseLabel('second','目前不支持')
+ await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('reveal',1);await has('studyGraphic',/已选 1 \/ 2/)
+ await has('studyGraphic',/旁注 · .*用补中来解释它的分工/s)
+ await chooseLabel('second','旁注明说');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('spot',3);await has('studyGraphic',/已选 1 \/ 2/)
+ await chooseLabel('first','胃降');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('phrase',2);await chooseLabel('second','图内可见');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

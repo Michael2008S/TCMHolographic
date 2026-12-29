@@ -1,3 +1,4 @@
+import {sampleBranch,spotOfBranch} from './timeAtlasStudyFormulaSpots.js'
 import {fromList} from './timeAtlasStudyLists.js'
 import {waterGap} from './timeAtlasStudyWaterLines.js'
 import {fromDuty} from './timeAtlasStudyDuties.js'
@@ -631,8 +632,7 @@ export function seminarLinks(shelves,version,s){
      if(version===42&&s.tab!==2||version===24&&s.tab!==3||version===66&&![0,3].includes(s.tab))continue
      if(version===65||version===66&&s.tab===3)selection={tab:2}
      else if(s.chart<5){
-      const spots=[[0,1,2],[0,2,3,5],[0,1,3],[0,2,3],[0,1,3,4]]
-      selection={chart:s.chart,branchNo:spots[s.chart][s.spot],named:1}
+      selection={chart:s.chart,branchNo:sampleBranch(s.chart,s.spot),named:1}
      }else selection={tab:1,leftDiagram:0,rightDiagram:s.chart}
      label=selection.tab===2?'换段答辩 · 只比较图的分工':selection.tab?'保留圆转图 · 换一组对照':'保留此处 · 逐条看方向'
    }
@@ -1006,6 +1006,14 @@ export function seminarLinks(shelves,version,s){
      else if(version===124&&s.tab===0)selection={solar:(3*s.dir+3+(s.dir%2?0:s.place))%24,layer:0}
      else continue
      label='同节气换课堂年 · 时位与记录'
+   }
+   if(item.version===150){
+     if(version===24&&s.tab===3||version===42&&s.tab===2)selection={chart:s.chart,spot:s.spot}
+     else if(version===42&&s.tab===0&&s.pair===1)selection={chart:0,spot:s.part}
+     else if(version===66&&s.tab===0&&!s.pending&&(s.mask&1<<(s.chart-5)))selection={chart:s.chart,spot:s.spot}
+     else if(version===96&&s.tab===0&&s.named)selection={chart:s.chart,spot:spotOfBranch(s.chart,s.branchNo)}
+     else continue
+     label='保留这一组 · 方意对读'
    }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
