@@ -26,6 +26,7 @@ const arrivals={
  120:{"60.0":{"tab":1},"60.1":{"tab":2},"60.2":{},"84.1":{"tab":2},"90.0":{},"43.2":{}},
  121:{"18.2":{"tab":1},"18.3":{"tab":1,"layer":1},"18.4":{"tab":1,"layer":2},"18.5":{"tab":1,"layer":3},"36.0":{"tab":2},"36.1":{},"36.2":{"tab":1},"53.2":{"tab":2}},
  122:{"19.1":{"tab":1},"25.0":{"tab":1},"37.0":{"tab":1},"37.3":{},"86.1":{},"86.2":{"tab":2}},
+ 123:{"31.0":{"tab":1},"31.2":{"tab":2},"49.1":{},"52.2":{"caseNo":1},"65.0":{"caseNo":3},"94.1":{"caseNo":5}},
 }
 
 // 与课程一同按需加载。传入当前目录，避免在联读包里再复制一份。
@@ -781,6 +782,13 @@ export function seminarLinks(shelves,version,s){
      if(version===37&&s.tab===3)selection=s.duet<2?{duet:s.duet,side:s.side}:{tab:2,side:s.side}
      if(version===86&&s.tab===1)selection={duet:s.duet,mask:s.mask}
      label='省称能排除谁 · 换表头须重核'
+   }
+   if(item.version===123){
+     if(version===31&&!s.tab||version===111&&s.tab===1)selection={tab:1,pattern:s.pattern,at:s.at}
+     if(version===31&&s.tab===2&&!s.example)selection={tab:2,why:s.choice}
+     if(version===65)selection={caseNo:s.layer===8?0:s.layer===3?4:3}
+     if(version===122)selection={caseNo:1}
+     label='先说按什么连线 · 再看应'
    }
    options.push({version:item.version,selection,label})
  }

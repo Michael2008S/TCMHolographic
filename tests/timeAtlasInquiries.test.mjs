@@ -1284,3 +1284,20 @@ test('V5.122 省称按证据排除，撤关键条件恢复歧义，六十格逐�
  for(let i=0;i<3;i++)assert.match(play(86,{tab:2},['compareNo',i],['sourceType',i]).plot,/对应 · /)
  assert(!play(122,{mask:7},['duet',1]).scene)
 })
+
+test('V5.123 先选关系再连线，翻转一画只改相应与得比，转到医理清除卦位',()=>{
+ for(let caseNo=0;caseNo<6;caseNo++){
+  const key=view(123,{caseNo}).quiz[2]
+  const x=play(123,{caseNo},['choice',key])
+  assert(x.title.includes(key===3?'保留空线':'可以连线'))
+  assert.match(play(123,{caseNo,choice:key},['caseNo',(caseNo+1)%6]).title,/先选规则/)
+ }
+ for(let pattern=0;pattern<64;pattern++)for(let at=0;at<6;at++){
+  const a=into(31,{at,pattern},123),b=view(123,a),bit=1-((pattern>>(5-at))&1)
+  const x=play(123,a,['bit',bit])
+  assert.notEqual(x.title.endsWith('无应'),b.title.endsWith('无应'))
+  assert.equal(x.plot.match(/邻位/g).length,b.plot.match(/邻位/g).length)
+ }
+ for(let why=0;why<4;why++)assert.doesNotMatch(view(123,{tab:2,why}).plot,/<svg/)
+ assert.equal(view(123,into(31,{tab:2,choice:1},123)).quiz[2],1)
+})
