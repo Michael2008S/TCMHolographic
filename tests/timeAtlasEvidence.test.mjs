@@ -293,3 +293,18 @@ test('V5.158 面舌脉分开撤卡，脉的记录不依赖借喻，血的职分�
  }
  for(const [spot,label]of ['方位','时位','活动特征'].entries())solve(open(158,{mode:4,spot}),label,'有此材料')
 })
+
+test('V5.159 形态说独立于转输，辨明通行、轮转、上下与举例范围',()=>{
+ const t=open(159)
+ const first=solve(t,'通行条件','形态假说')
+ t.pick('form',0);retained(t,'first')
+ assert.deepEqual(solve(t,'通行条件','已撤下').scene,first.scene)
+ t.pick('angle',1);solve(t,'周转之意','已撤下')
+ t.pick('angle',2);solve(t,'升降之枢','已撤下')
+ t.pick('job',1);solve(t,'本格缺据','已撤下')
+ t.pick('angle',0);solve(t,'化生之意','已撤下')
+ t.pick('form',1);t.pick('angle',3);solve(t,'另作比方','形态假说')
+ t.pick('example',1);solve(t,'另作比方','限于个案')
+ t.pick('form',0);retained(t,'second');solve(t,'本格缺据','限于个案')
+ t.pick('example',2);solve(t,'本格缺据','须加限制')
+})

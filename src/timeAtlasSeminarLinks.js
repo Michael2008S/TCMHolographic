@@ -1088,6 +1088,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='比较来路 · 心与血'
    }
+   if(item.version===159){
+     if(version===13&&s.organ===2)selection={job:0}
+     else if(version===31&&s.tab===2&&!s.example)selection={example:1}
+     else if(version===51&&s.tab===0&&s.mask&4)selection={job:0}
+     else if(version===68&&s.tab===0)selection={job:1-s.verb}
+     else if(version===97&&s.tab<2)selection=s.tab?{example:2}:{angle:2}
+     else if(version===151)selection={angle:3}
+     else if(version===153&&s.term===2)selection={job:1}
+     else if(version===157&&s.pair===2)selection={angle:2,example:s.lens===1?1:0}
+     else continue
+     label='比较运与化的理由'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
