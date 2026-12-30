@@ -1716,6 +1716,22 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='锁定一刻，对照法时和休王'
    }
+   if(item.version===207){
+     if(version===21)selection=s.tab===0?{panel:1}:s.tab===1?{panel:s.move===0?3:0,time:s.move===5?1:0}:{panel:s.kind===0?3:0,time:s.kind===5?1:0}
+     else if(version===32&&s.tab>=2)selection={time:s.tab===3&&s.timing?1:0}
+     else if(version===64&&s.tab===0)selection={panel:1,stance:s.eye?1:2}
+     else if(version===81&&s.tab<=2)selection=s.tab===0?{mask:s.cover?1:3}:{time:s.tab===1?2:0}
+     else if(version===119&&s.tab===0)selection={time:s.merged?0:1,flip:s.reverse}
+     else if(version===141)selection={mask:s.reference===4?1:3,time:s.span===0?3:1}
+     else if(version===154)selection={mask:s.one+2*s.two}
+     else if(version===155)selection={panel:4,mask:s.missing===1?1:3}
+     else if(version===156)selection={time:s.time,flip:s.flip}
+     else if(version===180&&s.mode===3)selection={panel:1,eyes:Number(s.stage!==0)}
+     else if(version===204)selection={time:[1,2,0,1,3,2][s.dates],flip:Number(s.dates===3)}
+     else if(version===206)selection={time:1,base:s.edge===0?1:0}
+     else continue
+     label='只改参照端或观点，再看原图'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

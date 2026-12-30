@@ -392,6 +392,10 @@ const entries=[
  [206,{"lens":1,"solar":18},'PAR6NMQCF'],
  [206,{"trial":0,"solar":0},'PBRK2Q75Q'],
  [206,{"trial":1,"solar":0},'PBR5EAMBY'],
+ [207,{"stance":1},'PAR2ZUKNQ'],
+ [207,{},'PBRUGQR54'],
+ [207,{"panel":4},'PBRFXE7YC'],
+ [207,{"panel":1,"eyes":1},'PARJ7CT9W'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -482,6 +486,7 @@ const comparisons=[
  ['PBRM8EXMP',205,{"ask":1,"talk":4},'先看问题的范围，怎样找出合适的检验材料？'],
  ['PARYEEU8D',206,{"aside":3},'给阶段加上时序比方，能由此定出实际发生的时刻吗？'],
  ['PARDQ624F',206,{"aside":3},'用时序作类比与取得当天的天气记录，材料有何不同？'],
+ ['PART64QYJ',207,{"panel":1,"stance":3},'从图上两点讲到做人留余地，问题换到了什么层次？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
