@@ -581,3 +581,25 @@ test('V5.168 四种标签的缺项与恢复，八格镜看只改朝向，三项�
    t.pick('atlas',1);solve(t,'穴名','一个参照')
  }
 })
+
+test('V5.169 逐签收起，另三签答题不变；断开同字等同线仍保留材料',()=>{
+ const labels=['质地记录','气味记录','名称联想','行动描述']
+ const t=open(169)
+ for(const [i,label]of labels.entries()){
+   t.pick('focus',i)
+   const x=solve(t,label,'同指可连')
+   t.pick('slip',i);retained(t,'second')
+   const y=solve(t,'本签无据','同指可连')
+   assert(y.basis.length<x.basis.length)
+   const j=(i+1)%4
+   assert(!t.pick('slip',j).waiting)
+   t.pick('slip',j);t.pick('slip',i)
+   assert.deepEqual(solve(t,label,'同指可连'),x)
+ }
+ t.pick('side',1);retained(t,'first')
+ assert.match(solve(t,'行动描述','断开同指').plot,/断开<\/text>/)
+ t.pick('side',2);solve(t,'行动描述','只比外形')
+ for(const i of [0,1,3])t.pick('slip',i)
+ solve(t,'本签无据','只比外形')
+ t.pick('focus',2);solve(t,'名称联想','只比外形')
+})

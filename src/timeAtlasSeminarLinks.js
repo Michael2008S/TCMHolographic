@@ -1206,6 +1206,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='图例辨词 · 方向和位置'
    }
+   if(item.version===169){
+     if(version===24&&s.tab===0)selection={focus:s.facet===1?1:s.facet===8?3:0}
+     else if(version===41&&s.tab>=2)selection={focus:2,mask:4}
+     else if(version===44&&s.tab===0)selection={side:s.material===2?2:3}
+     else if(version===92&&s.tab===0)selection={focus:3,side:4}
+     else if(version===127&&s.tab===0)selection={focus:0,side:2}
+     else if(version===152&&s.object===0)selection={side:2}
+     else if(version===164&&s.slip===4)selection={mask:4}
+     else continue
+     label='辨药象 · 同一个通字'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
