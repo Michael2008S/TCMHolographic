@@ -1477,6 +1477,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('panel',1);await chooseLabel('second','暑、燥、火');await act('grade',0)
  await act('weather',0);await chooseLabel('first','未登记');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
 
+ await open(202);await act('restart',0);await checkBlank()
+ await chooseLabel('first','合用两名');await chooseLabel('second','只有解释');await act('grade',0)
+ await act('sense',1);await chooseLabel('first','饮的分名');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('topic',1);await act('seen',0);await act('edge',2)
+ await chooseLabel('first','仅有解释');await chooseLabel('second','只有解释');await act('grade',0)
+ await act('dates',1);await chooseLabel('second','甲先乙后');await act('grade',0)
+ await act('mask',3);await chooseLabel('second','关系待查');await act('grade',0);await has('studyHeading',/两处都对/)
+ assert(await el('stage').isHidden());await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

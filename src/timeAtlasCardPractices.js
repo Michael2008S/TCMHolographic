@@ -350,6 +350,16 @@ const entries=[
  [201,{"pattern":1},'PBREGZT58'],
  [201,{"pattern":3},'PBRKB35SP'],
  [201,{"panel":1},'PBR6QQTAB'],
+ [202,{"topic":2},'PBRD5F3X4'],
+ [202,{"topic":2},'PBRZ97TB9'],
+ [202,{"topic":2,"edge":0},'PBRE2GLBG'],
+ [202,{},'PBRKPLH4T'],
+ [202,{"topic":1},'PBR5QBCVQ'],
+ [202,{"topic":1,"effect":1},'PBR7H99F8'],
+ [202,{"topic":1},'PBRD4YCHJ'],
+ [202,{"topic":3},'PBR37MZLP'],
+ [202,{"topic":3},'PBR5JDYAL'],
+ [202,{},'PBR3Y443G'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

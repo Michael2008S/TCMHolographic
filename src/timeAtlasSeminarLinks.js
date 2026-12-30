@@ -1643,6 +1643,23 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='把节气和观察分栏，另查所用的描述'
    }
+   if(item.version===202){
+     if(version===39&&s.tab===3&&s.causeMode===2||version===67)selection={}
+     else if(version===45&&s.tab===1)selection={topic:s.object?0:2}
+     else if(version===45&&s.tab===3&&s.pass)selection={topic:s.pass}
+     else if(version===57&&s.tab===1)selection={topic:1,seen:s.sense,effect:s.effect}
+     else if(version===57&&s.tab===0)selection={topic:2,edge:0}
+     else if(version===57&&s.tab===2)selection={topic:s.comparison?0:2}
+     else if(version===88&&s.tab===0)selection={topic:2,edge:s.forward,seen:[2,3,1,1,3][s.look]}
+     else if(version===88&&s.tab===1)selection={topic:1,seen:[1,3,2,0][s.sight],edge:s.next?(s.loop?2:1):0}
+     else if(version===88&&s.tab===2)selection={topic:3,organ:s.part}
+     else if(version===138)selection={topic:1,seen:[1,1,2,2,2,3,1,3][s.clue]}
+     else if(version===165&&s.level===6)selection={topic:1,edge:2}
+     else if(version===199)selection={topic:2,seen:s.copy===8?0:3,dates:s.copy===0?2:0}
+     else if(version===201&&s.panel===1)selection={}
+     else continue
+     label='分清命名、见闻与后续解释'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

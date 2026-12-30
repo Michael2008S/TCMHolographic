@@ -2,7 +2,7 @@ import {row,group,pick,figure,text,line,path,compare} from './timeAtlasStudyKit.
 import {inquiry,ledger,tag,arrow,on,sources,present} from './timeAtlasSeminarInquiry.js'
 import {mint,blue,gold,ink,reading} from './timeAtlasSeminarKit.js'
 
-const observations=[
+export const observations=[
  ['疼痛','问痛感是否尖锐，所指处是否固定。','BRV6SDFN'],
  ['肿块','区分局部肿胀与可以触到的积块。','BR7SSUW3'],
  ['出血','单列有关颜色、是否成块的叙述。','BRKG6ZXR'],
@@ -65,7 +65,7 @@ function phlegm({sight:i,impact:k,next:j,loop:g},c){
   rows:[1],more:'Q22',links:[reading('见闻触与命名',57,{tab:1,sense:i===2?1:0,effect:Number(i===3)}),reading('原课 · 来路与去向',39,{tab:3,causeMode:2,product:1}),reading('再问水液',67,{tab:0})],
   quiz:['单凭所列的观察，能否认定为痰？',['不能','可以'],0,obs]}
 }
-const areas=['肺','肝','心','脾','肾']
+export const areas=['肺','肝','心','脾','肾']
 const variants=['从肺与外界的联系着眼，作者按风、寒、湿、燥、热分说。','此处从疏泄和水行讨论凝聚。','要分开阻碍心脉、蒙蔽心神以及兼火的解释。']
 function variable({part:i}){
  const note=variants[i]||'这段未另列此处的变化，留空。'
