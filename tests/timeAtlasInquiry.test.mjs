@@ -526,3 +526,30 @@ test('V5.198 六十格均可锁列换经。只换侧别不换题，不用经水�
  t.pick('mode',1);recheck(t,'second','借功用')
  t.pick('mode',2);recheck(t,'second','两面合参')
 })
+
+test('V5.199 腕格不能补一条记录。复述不新增观察，漏记、相反与另察分开',()=>{
+ const t=open(199)
+ const v=solve(t,'形态','同源抄件')
+ const stamp=x=>x.plot.match(/早 · 左关 · 中层 · 写作偏细/)[0]
+ assert.equal(stamp(v),stamp(kept(t,'level',3)))
+ kept(t,'arm',2)
+ kept(t,'place',0)
+ const comparisons=['同源抄件','同源转述','同刻同格同象','异时另察','先补深浅','先补左右','先补时点','先补来路','只有甲卡','同格有分歧','换侧分记']
+ for(const [i,label]of comparisons.entries()){
+   if(!i)continue
+   t.pick('copy',i);retained(t,'first')
+   const out=recheck(t,'second',label)
+   assert(!out.scene)
+   assert.equal(stamp(v),stamp(out))
+   assert.match(out.contrast,i===1?/可核一次/:[7,8].includes(i)?/只能确认甲/:/两次独立观察/)
+ }
+ t.pick('term',8);retained(t,'second')
+ recheck(t,'first','节律')
+ t.pick('term',12);recheck(t,'first','问')
+ const x=into(58,{tab:2,arm:1,level:0,place:2},199)
+ assert.equal(x.copy,4)
+ const n=open(199,x)
+ solve(n,'形态','先补深浅')
+ assert.equal(kept(n,'level',2).links[0].selection.level,2)
+ assert.equal(n.s.copy,4)
+})

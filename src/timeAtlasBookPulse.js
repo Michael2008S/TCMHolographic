@@ -49,17 +49,20 @@ function language({phrase:i,degree},c){
   links:[simple?reading('回到切诊的材料',23,{method:3,clue:7}):reading('原例 · '+label,38,{tab:3,mixed:i-1})],
   quiz:[name+'在这里怎样拆？',['一名借喻','一名多征','多名相兼'],simple?0:one?1:2,'本题只检验原段所举的这一层。']}
 }
-const arms=['未记','左','右'],positions=['未记','寸','关','尺'],levels=['未记','浮','中','沉']
-function locations({arm:i,place:j,level:k,depthWord:d},c){
- const scene=i?multiple({mixed:0,wrist:1,arm:i-1},c,'').scene:undefined
+export const arms=['未记','左','右'],positions=['未记','寸','关','尺'],levels=['未记','浮','中','沉']
+export function pulseGrid(j,k){
  const dots=[1,2,3].map(a=>text(37,25+a*55,levels[a],a===k?gold:mint)+text(44+a*76,23,positions[a],a===j?gold:mint)+
   [1,2,3].map(b=>{
     const chosen=a===k&&b===j,x=44+76*b,y=25+55*a
     return circle(x,y,18,chosen?gold:a===k||b===j?mint:ink)+(chosen?text(x,y,'查',gold):'')
   }).join('')).join('')
+ return figure('三列部位、三行层次。只指索引，不标身体上的点',232,dots)
+}
+function locations({arm:i,place:j,level:k,depthWord:d},c){
+ const scene=i?multiple({mixed:0,wrist:1,arm:i-1},c,'').scene:undefined
  return {title:'四难 · 部位与层次 · '+(i?arms[i]+'腕':'侧别未记'),
   controls:row('只标腕区','arm',arms,i,3)+row('列 · 部位','place',positions,j,4)+row('行 · 层次','level',levels,k,4),
-  scene,plot:figure('三列部位、三行层次。只指索引，不标身体上的点',232,dots)+
+  scene,plot:pulseGrid(j,k)+
    compare('索引 · '+arms[i],positions[j]+' / '+levels[k],'原句仍为',depth[d]+' · '+answer[d]),
   caption:'腕区沿用原课。若未选侧别，收起腕图。格子可查不表示已取得观察记录。',
   bodyText:'改动左、右、寸、关、尺、浮、中、沉的索引，原句的深浅词不变。只有回到细软页增撤词片，才改变候选。',

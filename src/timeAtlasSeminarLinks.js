@@ -1603,6 +1603,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='锁定五输列，另读经水和循行'
    }
+   if(item.version===199){
+     if(version===29&&s.tab===2&&s.meaning===4||version===71&&s.tab===0&&s.meaning===4)selection={term:9}
+     else if(version===38)selection={term:s.tab===2?s.dimension:s.tab===0?[10,12,11,12,11,3,10,5][s.clue]:s.tab===3?2:12}
+     else if(version===58&&s.tab===2)selection={arm:s.arm,place:s.place,level:s.level,copy:!s.arm?5:!s.level?4:2}
+     else if(version===58&&s.tab===0)selection={term:0,copy:s.depthWord?2:4}
+     else if(version===89)selection={term:s.tab===1?11:12}
+     else if(version===114&&s.tab===1)selection={term:11}
+     else if(version===117)selection={term:s.tab===0?s.phrase:2}
+     else if(version===138)selection={term:[10,12,11,12,11,3,10,5][s.clue],copy:[2,1,0,3,7,8][s.variant]}
+     else if(version===164)selection={term:s.slip===3?13:12,copy:[2,1,0,3,7,6][s.slip]}
+     else if(version===187)selection={copy:[3,0,8,2,6][s.sheet]}
+     else continue
+     label='分开腕格、描述和观察来路'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
