@@ -1624,3 +1624,15 @@ test('V5.229 四支独立收放，贮排、职官与时位不能补线',()=>{
  solve(t,'关系待查','两项待查');t.pick('role',1);retained(t,'second')
  recheck(t,'first','单见贮排');t.pick('time',2);retained(t,'first')
 })
+
+test('V5.230 三项同源但独立，换脾胃参照不能补条件，改问生长保留上下文',()=>{
+ for(let mask=0;mask<8;mask++)for(let ask=0;ask<3;ask++)for(let pair=0;pair<3;pair++){
+   const t=open(230,{mask,ask,pair})
+   const word=!(mask&(1<<ask))?'暂缺本项':ask===2?'排除妨碍':'提供助力'
+   solve(t,word,['脾一边','胃一边','两边相济'][pair])
+   kept(t,'mask',mask^(1<<((ask+1)%3)))
+   t.pick('goal',1);retained(t,'first');recheck(t,'second','要留限度')
+   t.pick('goal',2);recheck(t,'second','生长条件');kept(t,'pair',(pair+1)%3)
+   t.pick('mask',t.s.mask^(1<<ask));retained(t,'second')
+ }
+})

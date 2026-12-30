@@ -1969,6 +1969,10 @@ export function seminarLinks(shelves,version,s){
      selection={focus:version===75||version===46?1:version===228?3:2,role:version===111||version===189?3:2,time:version===49?3:0}
      label='把疏泄的一支收起再问'
    }
+   if(item.version===230){
+     selection={pair:version===75||version===159?2:0,ask:version===229?1:version===46||version===192?2:0}
+     label='逐项核脾升，再换燥润参照'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

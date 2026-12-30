@@ -487,6 +487,12 @@ const entries=[
  [229,{"time":3},'PBRQSQR8R'],
  [229,{"role":3},'PBR5C4FSA'],
  [229,{"role":3},'PBR37S26Z'],
+ [230,{},'PBRWT2T4G'],
+ [230,{},'PBRMWJBMV'],
+ [230,{"ask":2},'PBRHHMEMT'],
+ [230,{"goal":2},'PBRFWDZ65'],
+ [230,{"goal":1},'PBRAAHAXR'],
+ [230,{"pair":2},'PBRWBNRPX'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
