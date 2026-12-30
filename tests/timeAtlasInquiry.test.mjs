@@ -1831,3 +1831,18 @@ test('V5.240 单项、阶段和全程两两比较，支持可并存，改主次�
    assert.equal(t.s['a'+scope],(a+1)%3);assert.equal(t.s['b'+scope],b)
  }
 })
+
+test('V5.241 五个物件的相对参照、归类特征和图例分别变化，圆点换单位不带走原意',()=>{
+ for(let object=0;object<5;object++)for(let base=0;base<3;base++)for(let feature=0;feature<2;feature++){
+   const t=open(241,{object,base,feature})
+   solve(t,['缺参照','偏暖取阳','偏凉取阴'][base],feature?'木火土金水'[object]+'类':'暂缓归类')
+   kept(t,'meaning',1)
+   const x=kept(t,'legend',1);assert.equal(t.s.meaning,0)
+   assert.match(x.plot,/给这枚点选/)
+   assert.match(kept(t,'meaning',2).plot,/一份原件/)
+   kept(t,'aside',2)
+   t.pick('base',(base+1)%3);retained(t,'second')
+   recheck(t,'first',['偏暖取阳','偏凉取阴','缺参照'][base])
+   t.pick('feature',1-feature);retained(t,'first')
+ }
+})

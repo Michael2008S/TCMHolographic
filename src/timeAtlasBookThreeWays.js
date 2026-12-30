@@ -8,7 +8,7 @@ const rows=[0,1,3,4,5,6,7]
 const columns=[...'木火土金水']
 // One invented scene per column. The last field is supplied separately.
 // No reverse lookup from an element to one of the eight symbols.
-const scenes=[
+export const scenes=[
  ['嫩枝','柔韧','来回屈伸','风','PAR8WVAXC'],
  ['灯焰','明热','向上窜起','火',['PAR8WVAXC','ARQW8GJS']],
  ['田土','厚实','翻起成垄','地',['PAR8WVAXC','ARSEBQ6U']],

@@ -2018,6 +2018,10 @@ export function seminarLinks(shelves,version,s){
      selection={scope:version===203?s.scope:version===204?2:version===239?0:1,aim:version===205?1:0}
      label='同名的两种解释各查一遍'
    }
+   if(item.version===241){
+     selection={object:version===177?s.element:version===190?3:0,base:version===207&&s.base===2?0:1}
+     label='用同一份材料分别作答'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
