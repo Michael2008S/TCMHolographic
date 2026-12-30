@@ -1814,3 +1814,20 @@ test('V5.239 双腕格逐对校核。漏层、换层和转记分处理。查阅�
  t.pick('b',3);retained(t,'second');recheck(t,'first','分开保留')
  t.pick('omit',2);assert.match(solve(t,'还有缺记','保留甲待补').plot,/甲 · 早间/)
 })
+
+test('V5.240 单项、阶段和全程两两比较，支持可并存，改主次和抄件不增据',()=>{
+ const mark=['支持这一项','未问待补','明确冲突']
+ for(let scope=0;scope<3;scope++)for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+   const t=open(240,{scope,['a'+scope]:a,['b'+scope]:b})
+   const x=solve(t,mark[a],mark[b])
+   assert.equal(x.plot.includes('两项可并列'),!a&&!b)
+   if(scope===2){assert.match(x.plot,/开头和末尾是否都记有冷感/);assert.match(x.plot,/无法说明中间从未变化/)}
+   kept(t,'lead',1)
+   const note=kept(t,'copy',1)
+   assert.match(note.plot,/来源仍为一/)
+   kept(t,'aim',1);assert.match(kept(t,'method',1).plot,/入组条件/)
+   t.pick('a'+scope,(a+1)%3);retained(t,'second')
+   t.pick('scope',(scope+1)%3);t.pick('scope',scope)
+   assert.equal(t.s['a'+scope],(a+1)%3);assert.equal(t.s['b'+scope],b)
+ }
+})

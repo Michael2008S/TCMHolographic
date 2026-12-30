@@ -2014,6 +2014,10 @@ export function seminarLinks(shelves,version,s){
      selection={panel,peek:version===199?1:0,...(version===30?{aT:s.tongueZone,bT:s.tongueZone}:{})}
      label='选甲乙两格，分查位置和时间'
    }
+   if(item.version===240){
+     selection={scope:version===203?s.scope:version===204?2:version===239?0:1,aim:version===205?1:0}
+     label='同名的两种解释各查一遍'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
