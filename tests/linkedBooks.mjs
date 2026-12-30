@@ -1777,6 +1777,22 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('model',2);await has('studyHeading',/两处都对/);await act('mask',2)
  await chooseLabel('second','只留一项');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
 
+ await open(233);await act('restart',0)
+ await chooseLabel('first','肾至膀胱');await chooseLabel('second','只有一条');await act('grade',0)
+ await act('branch',0);await chooseLabel('first','全程有据');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ const plainWater=await el('studyGraphic').locator('svg').innerHTML()
+ await act('surface',2);await has('studyGraphic',/缺联系依据/)
+ assert.equal(await el('studyGraphic').locator('svg').innerHTML(),plainWater)
+ await act('surface',0);await act('mask',66)
+ await chooseLabel('first','胃至小肠');await chooseLabel('second','两路都缺');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+ await act('branch',1);await chooseLabel('first','胃至小肠');await act('grade',0)
+ await act('fromEnd',1);await chooseLabel('first','肾至膀胱');await act('grade',0)
+ await has('studyHeading',/回查.*两处都对/)
+ await act('related',0);await has('studyVersion',/V5\.137 /);await act('back',0)
+ await has('studyHeading',/回查.*两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

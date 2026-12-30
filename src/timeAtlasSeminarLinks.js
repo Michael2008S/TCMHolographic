@@ -1981,6 +1981,10 @@ export function seminarLinks(shelves,version,s){
      selection={region:version===99?s.region:0,model:version===51||version===219?1:0,mask:version===139?1:version===192?2:3}
      label='换一张签，核三焦所问'
    }
+   if(item.version===233){
+     selection={branch:version===192?s.branch:version===100&&s.left===0?0:1,fromEnd:version===192?s.trace:version===137?1:0,note:version===160?3:version===232?2:0}
+     label='点出水路首个缺项'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

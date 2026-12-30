@@ -113,3 +113,6 @@ export const sharedWater=caseLesson(192,{edge:5,gap:whole,branch:0,trace:1,angle
    if(k==='walk')return {edge:following(s)??s.edge,branch:+(trail(s)===urine)}
    if(k==='edge'&&!common.includes(n))return {edge:n,branch:+urine.includes(n)}
  })
+
+// Derived by edge identity, so reverse lookup never changes the model.
+export {lanes as waterStudyBranches}

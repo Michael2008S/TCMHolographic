@@ -1666,3 +1666,38 @@ test('V5.232 三行三列与全局两种职分交叉，撤下解释不删条件'
    t.pick('column',(column+1)%3);retained(t,'second')
  }
 })
+
+test('V5.233 穷举八段的缺项，反查只换访问顺序，汗、尿支独立或共缺',()=>{
+ const pieces=['水谷至胃','胃至小肠','小肠至脾','脾至肺','肺至汗','肺至肾','肾至膀胱','膀胱至尿']
+ const orders=[[0,1,2,3,4],[0,1,2,3,5,6,7]]
+ for(let mask=0;mask<256;mask++)for(const branch of [0,1])for(const fromEnd of [0,1]){
+   const t=open(233,{mask,branch,fromEnd})
+   const list=orders[branch].slice()
+   if(fromEnd)list.reverse()
+   const hole=k=>mask&(1<<k),hit=list.find(hole)
+   const count=orders.filter(order=>!order.some(hole)).length
+   const a=t.read()
+   assert(labels(a,'first').includes(pieces[hit]||'全程有据'))
+   const mod=course(233),s=t.s
+   mod.change(s,'first',labels(a,'first').indexOf(pieces[hit]||'全程有据'),c)
+   mod.change(s,'second',labels(a,'second').indexOf(['两路都缺','只有一条','两路齐全'][count]),c)
+   mod.change(s,'grade',0,c)
+   const x=t.read()
+   assert.match(x.title,/两处都对/);assert.doesNotMatch(x.plot,/汗与呼气/)
+ }
+ const t=open(233,{mask:74})
+ const before=solve(t,'胃至小肠','两路都缺')
+ const after=t.pick('fromEnd',1)
+ retained(t,'second');recheck(t,'first','肾至膀胱')
+ assert.deepEqual(before.plot.match(/ d="[^"]+"/g),after.plot.match(/ d="[^"]+"/g))
+ kept(t,'note',1)
+ const sweat=open(233,{branch:0,mask:0})
+ const plain=solve(sweat,'全程有据','两路齐全')
+ for(const value of [1,2,0]){
+   const x=kept(sweat,'surface',value)
+   assert.deepEqual(x.scene,plain.scene)
+   assert.equal(x.plot.match(/<svg.*?<\/svg>/)?.[0],plain.plot.match(/<svg.*?<\/svg>/)?.[0])
+   assert.doesNotMatch(x.plot+x.bodyText+x.caption,/跟练|请吸|换气线|屏住/)
+   if(value===2)assert.match(x.plot,/缺联系依据/)
+ }
+})
