@@ -1688,6 +1688,21 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分两轨核差异，再查日期'
    }
+   if(item.version===205){
+     if(version===23&&s.tab===0)selection={ask:s.method===2?0:2}
+     else if(version===43&&s.tab===0)selection={personal:Number(!s.prior)}
+     else if(version===60)selection=s.tab===0?{ask:2,stamp:s.sample}:{ask:2,talk:s.tab===1?3:1}
+     else if(version===84&&s.tab===1)selection={ask:s.point===2?2:1,talk:s.point===1?4:1}
+     else if(version===120)selection=s.tab===0?{ask:1,sample:[1,2,3][s.rule]}:s.tab===1?{unit:2,sample:s.sample?4:0,copy:Number(!s.sample)}:{ask:2,talk:2}
+     else if(version===164)selection={personal:Number(s.viewer!==0),copy:Number(s.slip===2)}
+     else if(version===167)selection={ask:1,flip:s.display,sample:s.study===4?2:s.study===5?1:!s.study?1:3}
+     else if(version===185&&s.station===4)selection={talk:5,ask:1}
+     else if(version===199)selection={copy:Number(s.copy===0),unit:1}
+     else if(version===200)selection={unit:s.count,copy:Number(!s.third),sample:[0,1,4][s.third]}
+     else if(version===203)selection={ask:s.mode?2:s.scope?1:0,talk:s.mode?3:0}
+     else continue
+     label='按人、事件和测次重新归并'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

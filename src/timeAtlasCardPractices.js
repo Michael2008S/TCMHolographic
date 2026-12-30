@@ -370,6 +370,13 @@ const entries=[
  [203,{"scope":2},'PAR2FS29K'],
  [203,{"scope":1},'PBR8V8FX7'],
  [204,{"note":1,"dates":1},'PAR7P9MFL'],
+ [205,{},'PBRRQVZHK'],
+ [205,{"talk":2},'PARGCLJD7'],
+ [205,{"ask":2},'PBR8WHFX6'],
+ [205,{"ask":2,"talk":2},'PBRXBLNJ2'],
+ [205,{"ask":2,"stamp":1},'PBRTXWN6V'],
+ [205,{"talk":3,"ask":2},'PBRFJS3GL'],
+ [205,{"ask":2,"talk":4},'PBRWURH88'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -452,6 +459,12 @@ const comparisons=[
  ['PARE2LNHD',204,{"dates":1},'改用另一组概括后，两份记录的日期会变化吗？'],
  ['PARLV7WSX',204,{"pattern":4},'知道总项数就能补出漏记的那一项吗？'],
  ['PARRHGSHZ',204,{"pattern":5},'放宽比较条件，能不能把空栏记作相同？'],
+ ['PARHKGZP9',205,{"talk":1},'两行各写一个方案和一种预期，还差什么才能作比较？'],
+ ['PBR2AFL5C',205,{"talk":2,"ask":2},'几个因素一起换掉，能否知道是哪一项有关？'],
+ ['PAR82BKAC',205,{"talk":3,"ask":2},'从个人移到群组再谈理论，哪些话必须改写？'],
+ ['PARGLKYL7',205,{"talk":4,"ask":1},'如果改了评价目标，能不能直接沿用原标准？'],
+ ['PART7UF8N',205,{"talk":5,"ask":1},'暂缓比较、补资料、缩小范围，你会先试哪一个？'],
+ ['PBRM8EXMP',205,{"ask":1,"talk":4},'先看问题的范围，怎样找出合适的检验材料？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

@@ -701,3 +701,22 @@ test('V5.204 换分层词表不改登记，两份记录的字面差异与独立�
  }
  assert(!t.read().scene)
 })
+
+test('V5.205 一表按人、活动和测次各自归并，讨论用语、转抄和换序不加人',()=>{
+ const t=open(205)
+ assert.deepEqual(into(167,{display:1,study:4},205),{ask:1,flip:1,sample:2})
+ solve(t,'① · 1人','复述自记')
+ kept(t,'copy',1);kept(t,'flip',1)
+ t.pick('unit',2);retained(t,'second');recheck(t,'first','①② · 2测')
+ t.pick('sample',4);retained(t,'second');recheck(t,'first','①②③ · 3测')
+ t.pick('unit',1);recheck(t,'first','①③ · 2件')
+ t.pick('unit',0);recheck(t,'first','① · 1人')
+ t.pick('ask',1);retained(t,'first');recheck(t,'second','仍是一组')
+ t.pick('sample',1);solve(t,'①③ · 2人','限表内并读')
+ t.pick('sample',2);retained(t,'first');recheck(t,'second','标准不同')
+ t.pick('sample',3);recheck(t,'second','补分组标准')
+ for(let i=1;i<=5;i++)assert.match(kept(t,'talk',i).plot,/开放问题/)
+ t.pick('ask',2);recheck(t,'second','同次并列')
+ t.pick('stamp',1);retained(t,'first');recheck(t,'second','分时登记')
+ t.pick('stamp',2);recheck(t,'second','缺名称')
+})
