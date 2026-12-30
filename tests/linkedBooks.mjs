@@ -1569,6 +1569,21 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await chooseLabel('first','主栏可分');await chooseLabel('second','还缺材料');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(212);await act('restart',0);await checkBlank()
+ const promptRows=el('studyGraphic').locator('.studyTrial>div:first-child')
+ assert.equal(await promptRows.count(),2)
+ assert(await promptRows.evaluateAll(rows=>rows.every(r=>{
+   const tag=r.lastElementChild.getBoundingClientRect(),box=r.getBoundingClientRect()
+   return tag.top<box.top+12&&Math.abs(box.right-tag.right)<2&&r.scrollWidth<=r.clientWidth+1
+ })))
+ await chooseLabel('first','长势观察');await chooseLabel('second','另待说明');await act('grade',0)
+ await act('direct',1);await chooseLabel('second','照记趋下');await act('grade',0)
+ await act('axis',1);await act('part',7);await act('module',1)
+ await chooseLabel('first','取材部位');await chooseLabel('second','根梢比降');await act('grade',0)
+ await act('module',2);await chooseLabel('second','并列例外');await act('grade',0)
+ await act('proof',2);await chooseLabel('second','限于另例');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -925,3 +925,45 @@ test('V5.211 七例从归经和整张色签另核。乙的抄件不补遮住的�
    }
  }
 })
+
+test('V5.212 长势、部位、借义分问，切换根段与类别反例不按票数定向',()=>{
+ const t=open(212)
+ solve(t,'长势观察','另待说明')
+ kept(t,'part',1)
+ t.pick('direct',1);retained(t,'first');recheck(t,'second','照记趋下')
+ kept(t,'mass',1)
+ t.pick('axis',2);retained(t,'second');recheck(t,'first','另述方向')
+ t.pick('direct',2);solve(t,'解释主次','质重取降')
+ t.pick('mass',2);retained(t,'first');recheck(t,'second','先补轻重')
+ t.pick('axis',1);recheck(t,'first','取材部位')
+ t.pick('module',1);retained(t,'first');recheck(t,'second','另选根样')
+ for(const [i,x]of ['近端比升','中段比守','根梢比降'].entries()){
+   t.pick('part',5+i);solve(t,'取材部位',x)
+ }
+ t.pick('module',2);recheck(t,'second','并列例外')
+ t.pick('module',3);recheck(t,'second','并列例外')
+ t.pick('proof',2);recheck(t,'second','限于另例')
+ t.pick('proof',3);recheck(t,'second','两项暂撤')
+ t.pick('module',4);recheck(t,'second','另查性质')
+ t.pick('context',3);recheck(t,'second','分状态')
+})
+
+
+test('V5.212 中间的部位签和回查位置共用旧课的列名',async()=>{
+ const {plantPartNames,plantExamples}=await import('../src/timeAtlasBookPlantParts.js')
+ const {rootParts}=await import('../src/timeAtlasBookRootsAndSeeds.js')
+ for(let part=0;part<8;part++){
+   const view=open(212,{part}).read()
+   const {version,selection}=view.links[0]
+   if(part<5){
+     assert.equal(version,62)
+     const {plant,part:key}=selection
+     assert(view.plot.includes('>'+plantPartNames[key]+'<'))
+     assert(view.plot.includes(plantExamples[plant][key][0]+' · '+plantPartNames[key]))
+   }else{
+     assert.equal(version,128)
+     assert.equal(selection.segment,part-5)
+     assert(view.plot.includes('>'+rootParts[selection.segment]+'<'))
+   }
+ }
+})

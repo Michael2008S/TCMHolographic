@@ -1784,6 +1784,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='只锁一个字段，再加第三例'
    }
+   if(item.version===212){
+     if(version===62&&s.tab===0)selection={part:s.plant?s.part===7?4:3:s.part===6?2:s.part===4?1:0,axis:1}
+     else if(version===62&&s.tab===2)selection={module:2+s.exception,proof:Number(s.detail)}
+     else if(version===63&&s.tab===2)selection={module:4,context:[1,3,4][s.dimension]}
+     else if(version===92&&s.tab===0)selection={axis:[1,2,0][s.word]}
+     else if(version===92&&s.tab===2)selection={part:s.plant?3:1,axis:1}
+     else if(version===93&&s.tab===1)selection={module:4,context:[0,1,3][s.topic]}
+     else if(version===128&&s.tab===0&&s.segment<3)selection={part:s.segment+5,axis:1,module:1}
+     else if(version===129)selection={module:4,context:1}
+     else if(version===171)selection={module:2+s.kind,proof:s.packet}
+     else if(version===211)selection={module:0,mass:s.field===3?1:0}
+     else continue
+     label='分开看长势、所取之处和所述方向'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

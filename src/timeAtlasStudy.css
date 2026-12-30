@@ -120,7 +120,9 @@
 }
 .practiceEntry{display:flex;gap:6px;flex-wrap:wrap}
 #studyPlot .practiceEntry button{flex:auto;background:#173f38;color:var(--sea);border-color:#438b7d}
-.practiceHeading,.studyTrial>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;line-height:1.6}
+.practiceHeading,.studyTrial>div:first-child{align-items:baseline;gap:6px;line-height:1.6}
+.practiceHeading{display:flex;justify-content:space-between;flex-wrap:wrap}
+.studyTrial>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;text-wrap:balance}
 .practiceHeading span,.studyTrial span{color:var(--sea);font-size:13px}
 .practiceCard{display:grid;gap:12px;min-width:0}
 .practiceCard .studyFig{width:100%;max-width:365px}
