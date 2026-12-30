@@ -430,3 +430,23 @@ test('V5.163 改问方法只收起右边的分类。移除联想不能改写十�
    assert.deepEqual(solve(t,label,b),view)
  }
 })
+
+test('V5.164 换人不增来路。两次读数独立撤回，转述与散页都不作新观察',()=>{
+ const t=open(164)
+ const a=['本人记录','问得转述','转抄问答','现场读表','来路不明','概念比方']
+ for(const [i,word]of a.entries()){
+   t.pick('slip',i)
+   solve(t,word,'两路')
+   for(const v of [1,2,0])assert.equal(t.pick('viewer',v).waiting,false)
+   t.pick('sampled',0)
+   if(i!==3)retained(t,'first')
+   solve(t,i===3?'没有读数':word,'一路')
+   t.pick('time',1);solve(t,word,'两路')
+   t.pick('late',0)
+   const x=solve(t,i===3?'没有读数':word,'一路')
+   assert.doesNotMatch(x.plot,/21 ℃/)
+   t.pick('late',1);t.pick('time',0)
+   solve(t,i===3?'没有读数':word,'一路')
+   t.pick('sampled',1);solve(t,word,'两路')
+ }
+})

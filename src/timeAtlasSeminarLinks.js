@@ -1147,6 +1147,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='先问词义 · 元神与意志'
    }
+   if(item.version===164){
+     if(version===32&&s.tab===2)selection={slip:3}
+     else if(version===38&&s.tab===1)selection={slip:[0,2,4][s.sourceMode]}
+     else if(version===54&&s.tab===1)selection={slip:5}
+     else if(version===58&&s.tab===3)selection={slip:3,sampled:0}
+     else if(version===89&&s.tab<=2)selection={slip:s.tab===1&&s.via?2:1,viewer:1}
+     else if(version===138)selection={slip:2,viewer:2}
+     else if(version===151&&s.record===1)selection={slip:2}
+     else if(version===152&&s.object===2)selection={slip:4}
+     else continue
+     label='换个叙述人 · 辨观察来路'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
