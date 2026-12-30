@@ -1985,6 +1985,10 @@ export function seminarLinks(shelves,version,s){
      selection={branch:version===192?s.branch:version===100&&s.left===0?0:1,fromEnd:version===192?s.trace:version===137?1:0,note:version===160?3:version===232?2:0}
      label='点出水路首个缺项'
    }
+   if(item.version===234){
+     selection={place:version===35?0:2,topic:version===112||version===196?1:version===195&&s.layer===3&&s.index===2?2:0}
+     label='同一经历换解释，部位另外核'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

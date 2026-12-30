@@ -1701,3 +1701,12 @@ test('V5.233 穷举八段的缺项，反查只换访问顺序，汗、尿支独�
    if(value===2)assert.match(x.plot,/缺联系依据/)
  }
 })
+
+test('V5.234 分清髓的部位、叙述者和经历，转述或并列解释不增加事件',()=>{
+ for(let place=0;place<3;place++)for(let topic=0;topic<4;topic++)for(let mask=0;mask<4;mask++)for(let separate=0;separate<2;separate++){
+   const t=open(234,{place,topic,mask,separate})
+   const x=solve(t,['骨髓','脊髓','脑髓'][place],!mask?'缺记录':separate&&mask===3?'两件':'一件')
+   assert(!x.scene?.lights);kept(t,'topic',(topic+1)%4)
+   t.pick('mask',mask^1);retained(t,'first')
+ }
+})

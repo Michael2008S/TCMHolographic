@@ -1793,6 +1793,13 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('related',0);await has('studyVersion',/V5\.137 /);await act('back',0)
  await has('studyHeading',/回查.*两处都对/);await fits()
 
+ await open(234);await act('restart',0);await act('place',2)
+ await chooseLabel('first','脑髓');await chooseLabel('second','一件');await act('grade',0)
+ await act('topic',1);await has('studyHeading',/两处都对/)
+ await act('mask',2);await chooseLabel('second','一件');await act('grade',0)
+ await act('mask',3);await act('separate',1);await chooseLabel('second','两件');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()
