@@ -1989,6 +1989,12 @@ export function seminarLinks(shelves,version,s){
      selection={place:version===35?0:2,topic:version===112||version===196?1:version===195&&s.layer===3&&s.index===2?2:0}
      label='同一经历换解释，部位另外核'
    }
+   if(item.version===235){
+     const channel=Number.isInteger(s.channel)&&s.channel<12?s.channel:0
+     const layer=[0,1,0,2,3][s.layer]||0
+     selection={channel,source:channel,side:s.side===1?1:0,layer,line:version===197&&s.atlas?1:0}
+     label='锁住两张点签，换经再查'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

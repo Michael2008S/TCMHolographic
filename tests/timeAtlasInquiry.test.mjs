@@ -1710,3 +1710,27 @@ test('V5.234 分清髓的部位、叙述者和经历，转述或并列解释不�
    t.pick('mask',mask^1);retained(t,'first')
  }
 })
+
+test('V5.235 逐经绑定点签。混入别经同列要剔除，换侧不加线，换经重核',()=>{
+ for(let channel=0;channel<12;channel++)for(let position=0;position<3;position++)for(const mixed of [0,1]){
+   const t=open(235,{source:channel,channel,position,mixed})
+   assert(!t.read().scene)
+   const a=mixed?'一张相符':'两张相符'
+   const {scene}=solve(t,a,'只标核到的点')
+   const [x,y]=[[1,4],[0,2],[3,4]][position]
+   assert.equal(scene.mark.id,c.shuRows[channel].points[x].code)
+   assert.equal(scene.mark.peer?.id,mixed?undefined:c.shuRows[channel].points[y].code)
+   if([x,y].slice(0,mixed?1:2).some(k=>c.shuRows[channel].points[k].alias))assert.match(scene.legend,/候选/)
+   assert.equal(scene.excerpt,'point');assert.equal(kept(t,'side',1).scene.mark.side,1)
+   t.pick('line',1);retained(t,'first')
+   assert.deepEqual(recheck(t,'second','可读本经表线').scene.routes,[channel])
+   for(let layer=1;layer<4;layer++){
+     t.pick('layer',layer);retained(t,'first');assert(!recheck(t,'second','仅看说明').scene)
+   }
+   t.pick('channel',(channel+1)%12);assert.equal(t.s.source,channel)
+   assert.equal(t.s.first,-1);assert.equal(t.s.second,-1)
+ }
+ const t=open(235,{channel:1,line:2})
+ assert(!solve(t,'都非本经','仅看说明').scene)
+ t.pick('source',1);assert(solve(t,'两张相符','只标核到的点').scene.mark.peer)
+})

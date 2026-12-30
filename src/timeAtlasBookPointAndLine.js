@@ -14,10 +14,15 @@ function pointRecord(s,c){
  const {channel:i,side,file:f}=s
  const points=c.shuRows[i].points
  const slots=[1,4].map((j,k)=>on(f,k)?c.markedPoint(points[j].code,side,'题板'+'甲乙'[k]):null)
+ return {slots,scene:pointPairScene(slots)}
+}
+
+// The peer is optional. Neither marker creates a route between two points.
+export function pointPairScene(slots){
  const [first,peer]=slots.filter(Boolean)
  const scene=first&&{...first,excerpt:'point',mark:{...first.mark,peer:peer?.mark},
    legend:peer?'只标两处，不认中间':'单点参照，未给连线'}
- return {slots,scene}
+ return scene
 }
 const pointView=(point,legend)=>({...point,excerpt:'point',legend})
 function bounds(s,c,pts){
