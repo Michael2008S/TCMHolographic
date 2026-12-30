@@ -31,7 +31,7 @@ const {short,markedPoint,vessels}=network
 // Only vetted, bundled records enter lesson templates. Optional
 // personal packets are opened in the isolated teacher reader, never here.
 // Follow the current Lichun-to-Dahan cycle without changing the shared clock.
-const calendar={terms,qBase,qiNames,dateOf,
+const calendar={terms,qBase,qiNames,dateOf,clock,
  // Work on fixed classroom years without changing the active atlas clock.
  atTerm(year,index,offset=60000){return read(start(year,index)+offset)},
  boundary(t,i){

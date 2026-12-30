@@ -8,7 +8,7 @@ const names=['七序','八序'],measures=['人生比拟','一日','一年']
 const digits='一二三四五六七八'
 const labels=k=>decades[k].map((_,i)=>digits[i]+'七八'[k])
 const upper=(k,i)=>row('分期','sequence',names,k,2)+row('上层 · 选一段','passage',labels(k),i,4)
-const ruler=(m,j,y)=>row('下层 · 换刻度','scale',measures,m)+row('固定一位看变化','spoke',y.cycle,j,4)
+const ruler=(m,j,y)=>row('下层 · 换刻度','scale',measures,m)+row('固定一位看变化','spoke',y.cycle.map(name=>name+'卦'),j,4)
 const mark=(m,j,c)=>[stages[j],c.hours[c.yi.hourAt(j)].label,c.yi.months[j]+'月'][m]
 const origin=(k,i)=>reading('重看分期原课',35,{tab:3,sequence:k,passage:i})
 const cycle=(m,j)=>reading('回到同一径线',32,{spoke:j,scale:[0,4,2][m]})
@@ -21,7 +21,7 @@ function pair({sequence:k,passage:i,scale:m,spoke:j},c){
  }).join('')
  const lanes=c.yi.cycle.map((a,u)=>{
   const x=26+44*(u%6),y=121+Math.floor(u/6)*71
-  return text(x+24,y,a,u===j?gold:mint)+line(x+6,y+15,x+42,y+15,u===j?gold:ink,2)+text(x+24,y+33,mark(m,u,c)||'·',u===j?gold:blue,13)
+  return text(x+24,y,a+'卦',u===j?gold:mint,13)+line(x+6,y+15,x+42,y+15,u===j?gold:ink,2)+text(x+24,y+33,mark(m,u,c)||'·',u===j?gold:blue,13)
  }).join('')
  const result=m?'刻度已换':word?'只可并看':'此处留空'
  return {title:name+' · '+result,controls:upper(k,i)+ruler(m,j,c.yi),
@@ -46,7 +46,7 @@ function wheel({spoke:j,scale:m,loop:l},c){
  const tip=m?mark(m,j,c):j===11&&l?'一周终点兼作新一周起处':stages[j]||'这里没有人生标字'
  const ring=y.cycle.map((a,i)=>{
   const [x,b]=polar(i+6,12,98,160,129)
-  return circle(x,b,19,i===j?gold:ink)+text(x,b,a,i===j?gold:mint,16)
+  return circle(x,b,a.length>1?21:19,i===j?gold:ink)+text(x,b,a+'卦',i===j?gold:mint,a.length>1?12:14)
  }).join('')
  return {title:name+' · '+measures[m],controls:ruler(m,j,y)+(m?'':row('末位另看循环之义','loop',['只读标字','兼读下一周'],l,2)),
   plot:figure('消息卦的十二位，所选'+name+'。'+tip,260,ring+text(160,109,num+' 阳画',gold,17)+text(160,149,mark(m,j,c)||'未标',mint,16))+

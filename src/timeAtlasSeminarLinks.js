@@ -1317,6 +1317,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分清形质、动作与取象'
    }
+   if(item.version===178){
+     if(version===54&&s.tab===0&&s.solar<24)selection={solar:s.solar,scale:2}
+     else if(version===124&&s.tab===0)selection={solar:(3*s.dir+3+(s.dir%2?0:s.place))%24,scale:0}
+     else if(version===125&&s.tab===0)selection={solar:(3*s.dir+3)%24,scale:0}
+     else if(version===146&&s.frame===1)selection={scale:1}
+     else if(version===149)selection={year:s.year,solar:s.solar,scale:1,record:s.sample===3?3:s.sample===6?1:s.sample===1?2:0}
+     else if(version===153&&s.term===0)selection={scale:2}
+     else if(version===164&&s.slip!==5)selection={record:s.slip===2?1:s.slip===3?2:0}
+     else continue
+     label='锁住交节时点 · 核对分期'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

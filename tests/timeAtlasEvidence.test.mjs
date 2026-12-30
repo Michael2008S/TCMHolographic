@@ -866,3 +866,47 @@ test('V5.177 换问法保留图的原位。端点分类沿用同一格，编者�
  }
  assert.match(show(28,{tab:3,pair:1,readingNo:1}).plot,/为心行血助力/)
 })
+
+test('V5.178 六年二十四个交节的前、当、后沿用原时序，换圈和换站不改变指针',async()=>{
+ const {read,start,dateOf,clock,qiNames}=await import('../src/timeAtlasCycles.js')
+ for(let year=0;year<6;year++)for(let solar=0;solar<24;solar++)for(let edge=0;edge<3;edge++){
+   const a=read(start(year+2024,solar)+(edge-1)*60000)
+   const x=open(178,{year,solar,edge,scale:0})
+   const when=dateOf(a.ms)+' '+clock(a.ms)
+   for(const [scale,value]of [[...'春夏秋冬'][a.season]+'季',qiNames[a.k]+'气','第'+(a.i+1)+'格'].entries()){
+     if(scale)x.pick('scale',scale)
+     const y=solve(x,value,'尚无观察')
+     assert(y.plot.includes(when))
+     assert.equal(y.links[1].selection.solar,a.i)
+     assert.equal(y.links[0].selection.year,year)
+   }
+ }
+ const t=open(178,{record:2})
+ const first=solve(t,'初气','本次甲站')
+ t.pick('record',3);retained(t,'first');solve(t,'初气','站点不同')
+ t.pick('record',2);t.pick('edge',0);solve(t,'终气','时点不同')
+ t.pick('edge',1)
+ for(let i=0;i<144;i++)t.pick('move',1)
+ assert.deepEqual(solve(t,'初气','本次甲站'),first)
+ t.pick('within',1);assert.equal(t.s.solar,0)
+ t.pick('segment',5);t.pick('within',3);assert.equal(t.s.solar,22)
+ t.pick('move',1);assert.deepEqual([t.s.year,t.s.solar],[3,23])
+ t.pick('move',0);assert.deepEqual([t.s.year,t.s.solar],[2,22])
+})
+
+test('V5.178 旧课三种圆图按卦名读，换刻度不改变底层的十二位',()=>{
+ const show=(v,state)=>course(v).render({...course(v).initial,...state},c)
+ const words=c.yi.cycle
+ assert.equal(words.length,12)
+ for(const [spoke,name]of words.entries()){
+   assert.equal(name.length,spoke===3?2:1)
+   const d=show(32,{scale:4,spoke})
+   assert(d.plot.includes('>'+name+'卦</text>'))
+   for(const [v,tab]of [[108,2],[124,1]]){
+     const item=show(v,{tab,spoke})
+     assert(item.plot.includes('>'+name+'卦</text>'))
+     assert(item.controls.includes('data-study="spoke" data-value="'+spoke+'" aria-pressed="true">'+name+'卦</button>'))
+     assert.equal(item.links[0].selection.spoke,spoke)
+   }
+ }
+})
