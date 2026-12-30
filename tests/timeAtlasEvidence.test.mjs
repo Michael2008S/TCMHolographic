@@ -169,3 +169,23 @@ test('V5.153 只改前提时保留营卫分类，撤掉用字语境后不能凭�
    solve(t,'暂不确定',label)
  }
 })
+
+test('V5.154 五脏各有两个位置问题和三种局部问法，只有名词时独立留空',()=>{
+ for(let organ=0;organ<5;organ++){
+   const t=open(154,{organ})
+   const out=solve(t,'取阴','取阴')
+   assert.equal(out.scene.lights.length,1)
+   assert.equal(out.links[0].selection.organ,organ)
+   t.pick('place',1);retained(t,'second')
+   const label=organ===1||organ===3?'取阳':'取阴'
+   solve(t,label,'取阴')
+   t.pick('axis',1);retained(t,'first')
+   solve(t,label,'取阳')
+   t.pick('one',0);retained(t,'second')
+   solve(t,'暂不定','取阳')
+   t.pick('two',0);retained(t,'first')
+   solve(t,'暂不定','暂不定')
+   t.pick('axis',2);t.pick('two',1)
+   solve(t,'暂不定','取阴')
+ }
+})

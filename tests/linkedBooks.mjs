@@ -1013,6 +1013,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('grade',0);await has('studyHeading',/两处都对/)
  await fits()
 
+ await open(154);await act('restart',0);await checkBlank()
+ await chooseLabel('first','取阴');await chooseLabel('second','取阴');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('axis',1);await checkBlank();await chooseLabel('second','取阳');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('one',0);await chooseLabel('first','暂不定')
+ await act('grade',0);await has('studyHeading',/两处都对/)
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

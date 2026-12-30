@@ -1037,6 +1037,15 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分清问法 · 气的层次'
    }
+   if(item.version===154){
+     if(version===13)selection={organ:s.organ,axis:1}
+     else if(version===17&&s.tab===1)selection={axis:2}
+     else if(version===21&&s.tab===0||version===78&&s.tab===0&&s.axis===3)selection={place:1}
+     else if(version===103&&s.tab===0)selection={organ:4,axis:s.role?1:0}
+     else if(version===151)selection={organ:s.caseNo?3:0,axis:1}
+     else continue
+     label='带上比较项 · 阴阳归类'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
