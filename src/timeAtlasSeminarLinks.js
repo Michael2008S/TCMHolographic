@@ -1928,6 +1928,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='保留自己选的理由，换张图再判断'
    }
+   if(item.version===222){
+     if(version===138||version===164||version===220)selection={topic:5}
+     else if(version===167||version===205)selection={topic:3}
+     else if(version===185||version===186)selection={topic:1}
+     else if(version===192)selection={topic:0}
+     else if(version===198)selection={topic:1}
+     else if(version===204)selection={topic:2}
+     else if(version===211)selection={topic:4}
+     else if(version===221)selection={topic:s.aim?5:s.topic===1?4:0}
+     else continue
+     label='回看第一次理由，再做一例'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

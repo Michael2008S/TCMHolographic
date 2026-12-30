@@ -618,6 +618,12 @@ const comparisons=[
  ['PAR6NKKN8',221,{"review":2,"target":2},'职分的关系一定合乎原来的形状吗？'],
  ['PARRYY78K',221,{"review":3,"target":2},'只留一条线，漏掉的条件怎么办？'],
  ['PBRU524Q3',221,{"review":3},'外形能回答这里的归类吗？'],
+ ['PARZCQM9K',222,{},'第一次依据和重判改了哪里？'],
+ ['PARN7GNP3',222,{"topic":5},'复做原题能记作新例吗？'],
+ ['PAR5B42JJ',222,{"topic":3},'所问换了人，原记录还能答吗？'],
+ ['PBRPB8YDR',222,{"topic":3,"card":1},'小组读数能当所有人的比例吗？'],
+ ['PARTL4GH3',222,{"topic":2},'前后两点可以代替过程吗？'],
+ ['PBRTXWN6V',222,{"topic":3,"card":2},'比较口径不同还可以合说吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

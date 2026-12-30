@@ -1363,3 +1363,117 @@ test('V5.221 带着自己选错的理由重读。认出职分不能抵消方法�
  b.pick('slip',0)
  recheck(b,'second','原件共两份')
 })
+
+test('V5.222 六个主题逐一核对本题、缺项与反例，改排布不改判断',()=>{
+ const titles=['起讫两端','整经外合','登记时点','划组口径','同一归经栏','各自的原件']
+ const answers=[['起讫相合','缺转送签','起讫相反'],['整经登记相符','外合未列','另有其名'],
+   ['甲早乙晚','时间待补','乙早甲晚'],['仅表内并读','分法待补','划分不同'],
+   ['该栏可分','缺一格','该栏同值'],['各有一份','来路待核','同出一份']]
+ for(const [topic,name]of titles.entries()){
+   for(let item=0;item<3;item++){
+     const seen=new Set()
+     for(let card=0;card<3;card++){
+       const t=open(222,{topic,item,card})
+       const ans=answers[topic][(topic+card+2*item)%3]
+       const a=solve(t,name,ans)
+       seen.add(ans)
+       const b=kept(t,'flip',1)
+       assert.deepEqual(a.basis,b.basis)
+       const cells=x=>x.plot.match(/<svg[^>]*aria-label="[^"]*两栏从左到右。([^"]+)。"/)[1].split('。')
+       const given=cells(a)
+       assert.equal(given.length,2)
+       assert.deepEqual(cells(b),[given[1],given[0]])
+       assert.equal(given.filter(x=>x.endsWith('，未给')).length,(topic+card+2*item)%3===1?topic===0?2:1:0)
+       const link=a.links[0],home=open(link.version,link.selection)
+       assert(home.read().waiting)
+       assert.deepEqual([home.s.first,home.s.second],[-1,-1])
+       kept(t,'hint',1)
+     }
+     assert.equal(seen.size,3)
+   }
+ }
+})
+test('V5.222 分记提示、独立作答、回放与未见例，清空只影响本次复盘',async()=>{
+ const {reviewSession,reviewVersions}=await import('../src/timeAtlasReviewLog.js')
+ const book=reviewSession(course),other=reviewSession(course),lesson=course(222)
+ const kit={...c,reviews:book},s={...lesson.initial}
+ const render=()=>lesson.render(Object.freeze({...s}),kit)
+ const press=(key,n=0)=>lesson.change(s,key,n,kit)
+ function answer(a,b){
+   for(const [key,value]of [['first',a],['second',b]]){
+     const i=labels(render(),key).indexOf(value)
+     assert(i>=0)
+     press(key,i)
+   }
+   press('grade')
+ }
+ for(const v of reviewVersions){
+   const earlier=open(v)
+   earlier.pick('first',1)
+   earlier.pick('second',0)
+   const old=earlier.pick('grade')
+   book.remember(v,{...earlier.s,accidental:'额外字段'})
+   const first=book.source(reviewVersions.indexOf(v),kit).first
+   assert.equal(first.version,v)
+   assert.deepEqual(first.labels,[labels(old,'first')[1],labels(old,'second')[0]])
+   assert(!Object.keys(first.selection).some(k=>['accidental','first','second','checked'].includes(k)))
+   earlier.pick('first',2);earlier.pick('grade')
+   book.remember(v,earlier.s)
+   const source=book.source(reviewVersions.indexOf(v),kit)
+   assert.deepEqual(source.first,first)
+   assert.notDeepEqual(source.last.labels,source.first.labels)
+ }
+ book.visit(s)
+ press('grade')
+ assert.equal(book.summary(0).attempted,0)
+ answer('左右位置','缺转送签')
+ const before={...book.get(s).first}
+ assert.deepEqual(before.errors,[1,4])
+ assert.match(render().plot,/原课初判/)
+ assert(render().links.some(t=>t.label.includes('方向')))
+ assert(render().links.some(t=>t.label.includes('缺项')))
+ press('hint',1);press('retryPair');press('hint',0)
+ answer('起讫两端','起讫相合')
+ assert.deepEqual(book.get(s).first,before)
+ assert(book.get(s).last.hint)
+ assert.equal(book.summary(0).hinted,1)
+ assert.equal(book.summary(0).independent,0)
+ assert(render().plot.includes('data-study="deal"'))
+ press('deal',0);assert.equal(s.item,0)
+ press('deal',1)
+ assert(book.offered(s))
+ assert(!render().plot.includes('data-study="deal"'))
+ assert.equal(book.summary(0).fresh,0)
+ assert(!render().plot.includes('本题初判'))
+ press('flip',1)
+ answer('起讫两端','起讫相反')
+ assert.equal(book.summary(0).freshAlone,1)
+ press('revisit',0)
+ assert.equal(s.checked,1)
+ assert.equal(book.summary(0).retries,1)
+ assert.deepEqual(book.get(s).first,before)
+ press('deal',2)
+ press('hint',1)
+ answer('起讫两端','缺转送签')
+ const vals=book.summary(0)
+ assert.deepEqual([vals.fresh,vals.freshAlone,vals.freshHint,vals.hinted,vals.retries],[2,1,1,2,1])
+ assert.equal(book.available(s),undefined)
+ assert.match(render().controls,/已无未看过/)
+ assert(!render().plot.includes('data-study="deal"'))
+ assert.equal(other.summary(0).attempted,0)
+ press('restart')
+ assert.deepEqual(book.summary(0),vals)
+ press('clearReview')
+ assert.deepEqual(s,lesson.initial)
+ assert.equal(book.source(0,kit),undefined)
+ assert.equal(book.summary(0).attempted,0)
+ assert.match(render().controls,/未测/)
+ book.visit(s)
+ answer('起讫两端','起讫相合')
+ press('deal',1)
+ press('card',2)
+ press('card',0)
+ answer('起讫两端','起讫相反')
+ assert.equal(book.summary(0).fresh,0)
+ assert.equal(book.available(s),2)
+})

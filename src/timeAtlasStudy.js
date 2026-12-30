@@ -12,6 +12,7 @@ import {material} from './timeAtlasStudyMaterial.js'
 import {zang} from './timeAtlasStudyZang.js'
 import {shelves,shelfNames,topicBook} from './timeAtlasLibrary.js'
 import {materialIndex} from './timeAtlasStudyContext.js'
+import {reviewSession} from './timeAtlasReviewLog.js'
 import {pick,row,group} from './timeAtlasStudyKit.js'
 import {compareReadings} from './timeAtlasCardPractices.js'
 
@@ -32,7 +33,7 @@ export function studyTopic(question){
 export function setupStudy($,render,studySource){
  const screen=$('screen'),sections=['studyMenu','studyPlot','studyPanel']
  const memory=new Map(),trail=[],catalogue=[...lessons,...shelves]
- const kit={...materialIndex}
+ const kit={...materialIndex,reviews:reviewSession(version=>expanded?.get(version))}
  let lesson=lessons[0],state={...lesson.initial},answer,expanded,loading,failed=false,active=false
  const title=l=>'V5.'+l.version+' · '+l.name
  const options=list=>list.map(l=>`<option value="${l.version}">${title(l)}</option>`).join('')
@@ -74,14 +75,18 @@ export function setupStudy($,render,studySource){
    const entry=catalogue.find(l=>l.version===v)
    return expanded?.has(v)?{...entry,...expanded.get(v)}:entry
  }
- function select(v,patch,linked=false,fromDesk){
+ function select(v,patch,linked=false,fromDesk,returning=false){
    const target=resolve(v)
    if(!target)return
    if(!linked)trail.length=0
    // Local callback only. Never mixed into lesson state, search or sharing.
    returnRow=fromDesk
    currentRelated=undefined
-   if(lesson.render)memory.set(lesson.version,{...state})
+   // Opening a blank example from the recap and backing out must not
+   // overwrite the learner's earlier work at that lesson's menu entry.
+   const preview=returning&&v===222&&lesson.version!==v&&lesson.practice&&
+     !state.checked&&memory.has(lesson.version)
+   if(lesson.render&&!preview)memory.set(lesson.version,{...state})
    lesson=target
    tabAnswers={}
    state={...lesson.initial,...(patch??memory.get(v))}
@@ -117,6 +122,7 @@ export function setupStudy($,render,studySource){
   // 基础图先画。跨课关系随课件加载，只给当前课补入口，保留作答和焦点。
   if(!expanded&&!failed)load()
   menu()
+  if(lesson.version===222&&lesson.render)kit.reviews.visit(state)
   const view=lesson.render?.(state,kit)
   screen.toggleAttribute('data-reading-play',!!view?.play)
   const scene=view?.scene
@@ -178,7 +184,7 @@ export function setupStudy($,render,studySource){
    if(key==='back'){
      const prev=trail.pop()
      if(!prev)return
-     select(prev.version,prev.state,true,prev.returnRow)
+     select(prev.version,prev.state,true,prev.returnRow,true)
      answer=prev.answer
      tabAnswers=prev.tabAnswers
      render()
@@ -226,10 +232,18 @@ export function setupStudy($,render,studySource){
    else{
      const restoreTab=key==='tab'&&lesson.independentTabs
      if(restoreTab)tabAnswers[state.tab]=answer
+     const graded=state.checked
      if(lesson.change)lesson.change(state,key,n,kit)
      else state[key]=n
+     if(key==='grade'&&!graded&&state.checked)kit.reviews.remember(lesson.version,state)
+     if(key==='clearReview'&&lesson.version===222){
+       memory.delete(222)
+       // A back link must not resurrect a cleared review. Other lessons
+       // keep their own independent practice answers.
+       for(let j=trail.length-1;j>=0;j--)if(trail[j].version===222)trail.splice(j,1)
+     }
      // A practice keeps its extra question while the same solution is open.
-     if(!lesson.practice||!state.checked)answer=restoreTab?tabAnswers[n]:undefined
+     if(!lesson.practice||!state.checked||key==='revisit')answer=restoreTab?tabAnswers[n]:undefined
      $('right').scrollTop=0
    }
    render()
