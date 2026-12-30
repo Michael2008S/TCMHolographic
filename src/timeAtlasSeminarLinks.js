@@ -1871,6 +1871,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='在六画图上分别框全图、局部和附说'
    }
+   if(item.version===218){
+     if(version===25)selection={term:s.tab===0?3:0,guide:1}
+     else if(version===151||version===187)selection={term:0,intent:version===187&&s.aim===1?2:1}
+     else if(version===160)selection={term:0,guide:2,intent:1}
+     else if(version===163||version===185)selection={term:2,guide:4,intent:2}
+     else if(version===165||version===203)selection={term:1,intent:version===203&&!s.asked?0:3}
+     else if(version===168||version===198)selection={term:3,guide:1,intent:version===198&&s.topic===0?3:1}
+     else if(version===186)selection={term:s.term===0?2:s.term===3?1:0,intent:s.intent,request:s.request}
+     else if(version===181||version===217)selection={guide:5}
+     else continue
+     label='四组词在目录中分别找课和回题'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

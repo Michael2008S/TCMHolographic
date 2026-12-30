@@ -588,6 +588,14 @@ const comparisons=[
  ['PARSGWPJZ',217,{"lens":1},'框住整组后再挪金点，整组题意变了吗？'],
  ['PARYNADG7',217,{"pattern":6,"lens":0},'同为一条说明，怎样从所指分清全图与一画？'],
  ['PARDY8JCY',217,{"lens":9},'交换并列的两张卡，先前的对照还能保留吗？'],
+ ['PARTGQUTY',218,{"term":2,"guide":2},'何时看方向，何时查两分的关系？'],
+ ['PARYZGDBW',218,{"guide":1},'从现成的图与从词义出发，各回到哪一问？'],
+ ['PARH8WGJ4',218,{"guide":3},'先看词义和径读示例，都能回到原处吗？'],
+ ['M12',218,{"guide":4},'同一题先看例子还是先看关系？'],
+ ['PARWXU83M',218,{"guide":1,"term":3},'是先查图例，还是先弄清这个词的用法？'],
+ ['PARGKEE3B',218,{"guide":5},'从三画认形以后，怎么找到同名的解释？'],
+ ['PARVMP4AB',218,{"guide":3,"term":1,"intent":3},'从这一题回来，换一问还能选什么？'],
+ ['PARN5RV4U',218,{"guide":6},'先知道名字，可去哪里查看所指图形？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

@@ -1145,3 +1145,44 @@ test('V5.217 选中一画之后其余位次仍用亮色文字',()=>{
    assert.doesNotMatch(v.plot,/<text [^>]*fill="#50877f"/)
  }
 })
+
+test('V5.218 既有九组的词义不漂移，四个目录词各有四个原题入口，候选与真题分别核',async()=>{
+ const {deskPaths,deskPractice,readingPaths,readingKinds,wordPath,studyIntent}=await import('../src/timeAtlasReadingPaths.js')
+ assert.deepEqual(deskPaths.slice(0,9),readingPaths)
+ assert.equal(deskPaths.length,11)
+ const words=new Set()
+ for(const [index,x]of deskPaths.entries())for(const word of x.words){
+   assert(!words.has(word))
+   words.add(word)
+   assert.equal(wordPath(word),index)
+ }
+ assert.deepEqual(deskPractice.map(j=>deskPaths[j].words[0]),['肺','证','气','经水'])
+ const {lessons}=await import('../src/timeAtlasStudy.js')
+ for(const [term,q]of deskPractice.entries())for(let intent=0;intent<4;intent++){
+   const entry=studyIntent(q,intent),t=open(218,{term,intent})
+   const hint=out=>out.plot.match(/<svg[^>]*aria-label="([^"]*)"/)[1]
+   assert(hint(t.read()).includes(readingKinds.join('、')))
+   assert.doesNotMatch(hint(t.read()),/本题核对/)
+   const v=solve(t,readingKinds[intent],'并列查读')
+   assert(hint(v).includes('本题核对的是'+readingKinds[intent]))
+   assert.equal(v.links[0].version,entry.version)
+   assert.deepEqual(v.links[0].selection,entry.selection)
+   assert.match(v.plot,new RegExp(entry.prompt))
+   const l=course(entry.version)||lessons.find(x=>x.version===entry.version)
+   for(const k of Object.keys(entry.selection))assert(Object.hasOwn(l.initial,k)&&!['first','second','checked'].includes(k),k)
+   const dst=l.render({...l.initial,...entry.selection},c)
+   if(entry.version>=133)assert(dst.waiting)
+   t.pick('request',1);retained(t,'first');recheck(t,'second','暂列候选')
+   const r=kept(t,'term',(term+1)%4)
+   assert.notDeepEqual(v.links[0],r.links[0])
+   for(const guide of [1,2,3,4,5,6])kept(t,'guide',guide)
+   t.pick('intent',(intent+1)%4);retained(t,'second')
+   assert.match(hint(t.read()),/图名为艮。先核名/)
+   const byShape=t.pick('guide',5)
+   assert.match(hint(byShape),/先看画/)
+   assert.doesNotMatch(hint(byShape),/图名为/)
+   recheck(t,'first',readingKinds[(intent+1)%4])
+   t.pick('request',2);recheck(t,'second','仍可读内置')
+   t.pick('request',3);recheck(t,'second','停在解释')
+ }
+})

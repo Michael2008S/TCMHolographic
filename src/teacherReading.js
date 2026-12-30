@@ -6,7 +6,7 @@ import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
 import {columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
 import {waterDrawing} from './teacherWater.js'
-import {readingPaths,readingKinds,wordPath,studyIntent} from './timeAtlasReadingPaths.js'
+import {readingPaths,deskPaths,deskPractice,readingKinds,wordPath,studyIntent} from './timeAtlasReadingPaths.js'
 import {cardPractices,comparePractices} from './timeAtlasCardPractices.js'
 import {earlierTopic,companionCards} from './timeAtlasCardTopics.js'
 import styles from './teacherReading.css'
@@ -94,18 +94,43 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
      el('p',p.title)))
    return true
  }
- function directions(out,term){
+ // Store only an editorial term and the chosen button. A course can be
+ // revisited after the local index has been replaced or removed.
+ function returnToTerm(term,step){
+   const resume=()=>searchDesk(deskPaths[term].words[0],step)
+   resume.desk=true
+   return resume
+ }
+ function directions(out,term,step){
    if(term==null||!openStudy)return
    const grid=el('div',null,'readingRoutes')
-   const start=target=>{panel.close();openStudy(target)}
+   const unit=deskPractice.indexOf(term)
+   function go(place,title,version,selection){
+     const b=button(title,()=>{
+       panel.close()
+       stack=[];current=null;body.replaceChildren()
+       openStudy({mode:7,version,selection,returnRow:returnToTerm(term,place)})
+     })
+     b.dataset.intent=String(place)
+     return b
+   }
    readingKinds.forEach((kind,i)=>{
      const {version,selection,label}=studyIntent(term,i)
-     grid.append(button(kind+' · '+label,()=>start({mode:7,version,selection})))
+     grid.append(go(i,kind+' · '+label,version,selection))
    })
-   grid.append(button('练习 · 同一个词怎么选课',()=>start({mode:7,version:186,selection:{term}})))
-   out.append(el('h3','先选想查的内容'),grid)
+   if(term<readingPaths.length)grid.append(go(4,'练习 · 同一个词怎么选课',186,{term}))
+   out.append(el('h3','先选想查的内容'),el('p','内置课堂 · 按所问打开。相同的词可以从不同问题读。','byline'),grid)
+   if(unit>=0){
+     const more=go(5,'练习 · 从这个词回到问题',218,{term:unit})
+     if(term<readingPaths.length)out.append(more)
+     else grid.append(more)
+   }
+   if(step!=null&&step<4){
+     const {prompt}=studyIntent(term,step)
+     out.append(el('p','刚才问的是“'+prompt+'”。其他问题仍可另选。','byline'))
+   }
  }
- function searchDesk(query=''){
+ function searchDesk(query='',resume){
    let saved=studyWording(query)
    const build=()=>{
      heading.textContent='两册研读目录'
@@ -126,15 +151,17 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
        if(q){
          const match=resolveReading(raw,{force:true,privateIndex})
          if(match?.notice){results.append(el('p',match.notice));return}
-         const term=wordPath(q)
-         directions(results,term)
+         const key=q.replace(/^(?:查书|两册研读)/,'')
+         const term=wordPath(key)
+         directions(results,term,resume)
          // Add exact local subjects only after the ordinary guard. Keep
          // the original figure, teaching and course results available.
-         const same=privateIndex?.sameSubject(q)||[]
+         const same=privateIndex?.sameSubject(term==null?q:key)||[]
          if(same.length){
            const choices=sliceBy(same,5,t=>button(t.id+' · '+t.title,()=>diagram(t,0)))
            choices.classList.add('readingSubjects')
-           results.append(el('h3','本机选读 · 同一主语'),choices)
+           results.append(el('h3','本机选读 · 同一主语'),
+             el('p','这些候选在已载入的卡片中谈到同一个对象。题目可能不同，请按所问选择。','byline'),choices)
          }
          if(match?.targets){
            for(const target of match.targets){
@@ -209,14 +236,15 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
         results.append(d)
        }
      }
-     input.oninput=e=>{if(!e.isComposing)paint()}
-     input.addEventListener('compositionend',paint)
+     input.oninput=e=>{if(!e.isComposing){resume=undefined;paint()}}
+     input.addEventListener('compositionend',()=>{resume=undefined;paint()})
      body.append(intro,form,results)
      paint()
      manage()
      if(saved)input.focus({preventScroll:true})
    }
    navigate(build)
+   if(resume!=null)body.querySelector('[data-intent="'+resume+'"]')?.focus()
  }
  function choose(text,accept,receive){
    const input=el('input')
@@ -460,7 +488,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
    box.dataset.book=t.id
    const call=(text,fn)=>button(text,()=>{if(last!==t)line=null;last=t;fn()})
    if(openStudy&&term!=null){
-     const word=readingPaths[term].words[0]
+     const word=deskPaths[term].words[0]
      buttons.append(call('按提问选课 · '+word,()=>searchDesk(word)))
    }
    if(t.private)box.append(el('small','仅在本机查阅，不朗读。'))

@@ -48,9 +48,24 @@ export const readingPaths=[
   ['时序作比','讨论时间顺序能否借给另一种变化',166,{lens:3}],
   ['交节前一刻','打开边界以前一分钟的题目',178,{edge:0}]]}
 ]
-const paths=new Map(readingPaths.flatMap((row,i)=>row.words.map(term=>[term,i])))
+// Keep the original nine-way lesson intact. The desk also has two terms
+// for which the supporting questions belong to a later lesson.
+export const deskPaths=[...readingPaths,
+ {words:['肺','肺的职分','肺主治节'],steps:[
+  ['肺的职分','查肺的治节如何解释',13,{organ:3,part:0,role:4}],
+  ['前后两条','只核呼吸记录中的时点',187,{frame:0,aim:0,sheet:0}],
+  ['节律之喻','辨认比较先后所借的意思',187,{frame:0,aim:1,note:1}],
+  ['撤去职分签','回到肺的职分依据缺席的一题',187,{frame:1,duty:0}]]},
+ {words:['经水','十二经水','经水与经脉'],steps:[
+  ['外合经水','查何谓经脉的外合',19,{tab:2,channel:0}],
+  ['逐经看表','核一行中登记的水名',37,{tab:1,channel:0,readRing:1}],
+  ['水字取义','把名称里借水为喻的意思另读',198,{topic:4,mode:1,atlas:0}],
+  ['只留水字','回到没有外合说明的那道题',198,{topic:0,given:0,atlas:0}]]}
+]
+export const deskPractice=[9,3,0,10]
+const paths=new Map(deskPaths.flatMap((row,i)=>row.words.map(term=>[term,i])))
 export const wordPath=term=>paths.get(term)
 export function studyIntent(index,kind){
- const [label,prompt,version,selection]=readingPaths[index].steps[kind]
+ const [label,prompt,version,selection]=deskPaths[index].steps[kind]
  return {mode:7,label,prompt,version,selection}
 }
