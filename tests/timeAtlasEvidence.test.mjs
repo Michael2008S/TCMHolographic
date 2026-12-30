@@ -527,3 +527,25 @@ test('V5.166 旧课与练习共用带序号的词签和分类栏，切换后名�
    assert.equal((x.plot.match(/[一二三四五六]栏</g)||[]).length,13)
  }
 })
+
+test('V5.167 切换窗口只重判个人，群组标准和分母独立；稀疏时不连空格',()=>{
+ const a=['单次描述','仍一人一次','一人两次','中间有变','中途未明','两层相合','相反可并存','不同面并看']
+ const b=['限表内比较','补定义','问样本来路','补总人数','分栏保留','限表内比较']
+ const t=open(167)
+ for(const [i,one]of a.entries()){
+   t.pick('window',i)
+   for(const [j,two]of b.entries()){
+     t.pick('study',j)
+     const v=solve(t,one,two)
+     if(i===4)assert.equal((v.plot.match(/<circle/g)||[]).length,2)
+     if(i===1)assert.match(v.plot,/一人 · 1 次/)
+     if(j===3)assert.match(v.plot,/5 \/ \?/)
+     if(j===5)assert.match(v.plot,/8 \/ 20/)
+     assert(!t.pick('display',1-t.s.display).waiting)
+     assert(!t.pick('when',1-t.s.when).waiting)
+     assert(!t.pick('topic',(t.s.topic+1)%3).waiting)
+   }
+ }
+ t.pick('window',0);retained(t,'second')
+ solve(t,'单次描述','限表内比较');t.pick('study',2);retained(t,'first')
+})

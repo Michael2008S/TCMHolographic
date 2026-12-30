@@ -1135,6 +1135,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  assert.equal(await button('frame',2).innerText(),'三焦分区')
  await open(166);await fits()
 
+ await open(167);await act('restart',0);await checkBlank()
+ await chooseLabel('first','中间有变');await chooseLabel('second','限表内比较');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('window',4);await chooseLabel('first','中途未明');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('display',1);await has('studyHeading',/两处都对/)
+ await act('study',3);await chooseLabel('second','补总人数');await act('grade',0);await has('studyHeading',/两处都对/)
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

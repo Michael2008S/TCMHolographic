@@ -1183,6 +1183,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='对齐三轨 · 哪些阶段有根据'
    }
+   if(item.version===167){
+     if(version===22&&s.tab===0)selection={window:s.period?5:0}
+     else if(version===56&&s.tab===2)selection={window:6}
+     else if(version===60&&s.tab===0)selection={window:s.sample?2:1}
+     else if(version===116)selection={window:s.tab===2?7:s.prior?5:0}
+     else if(version===120&&s.tab===0)selection={study:[0,4,1][s.rule]}
+     else if(version===164&&s.viewer===2)selection={window:1}
+     else if(version===165&&s.level===1)selection={window:5}
+     else continue
+     label='从一人到一组 · 改观察窗口'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
