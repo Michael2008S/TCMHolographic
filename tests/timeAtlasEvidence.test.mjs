@@ -1192,3 +1192,92 @@ test('V5.183 图与文字用同样的上下顺序。改画和撤掉比方都不�
    }
  }
 })
+
+test('V5.184 六十四种输入可逆选择，成对复算交、综、错、互，以及同形的多条路',()=>{
+ const group={只有错:0,只有综:0,错综均到:0}
+ const n0='只知高低'
+ const t=open(184)
+ const reached=new Set()
+ for(let i=0;i<64;i++){
+   const j=t.s.pattern
+   reached.add(j)
+   const s=j.toString(2).padStart(6,'0')
+   const rev=[...s].reverse().join(''),swap=s.slice(3)+s.slice(0,3)
+   const answer=rev===swap?'同形异路':'结果有别'
+   const a=solve(t,answer,n0)
+   assert(a.plot.includes('，'+swap))
+   for(const op of [2,3,1]){
+     t.pick('op',op);retained(t,'second')
+     if(op===2)assert(solve(t,answer,n0).plot.includes('，'+rev))
+     if(op===3){
+       const inner=s.slice(1,4)+s.slice(2,5)
+       const k=inner.split('1').length-s.split('1').length
+       const x=solve(t,k>0?'连画变多':k<0?'连画变少':'连画同数',n0)
+       assert(x.plot.includes('，'+inner))
+     }
+     if(op===1){
+       const opposite=[...s].map(b=>1-b).join('')
+       t.pick('stepPair',1)
+       const mate=t.s.pattern.toString(2).padStart(6,'0')
+       const number=key=>c.lab.describe(key).number-1
+       assert.equal(number(s)^1,number(mate))
+       const label=mate===opposite?(mate===rev?'错综均到':'只有错'):'只有综'
+       assert(mate===opposite||mate===rev)
+       group[label]++
+       t.pick('stepPair',1)
+       assert.equal(t.s.pattern,j)
+       assert(solve(t,label,n0).plot.includes('，'+opposite))
+     }
+     assert.equal(t.s.pattern,j)
+   }
+   for(let k=0;k<6;k++){
+     t.pick('op',4+k)
+     const x=solve(t,['初与四','二与五','三与上'][k%3],n0)
+     assert.equal(x.links[0].selection.at,k)
+     assert.equal(x.links[0].selection.pattern,j)
+   }
+   t.pick('op',0)
+   assert.deepEqual(solve(t,answer,n0),a)
+   t.pick('stepPair',i%2===0?1:2)
+ }
+ assert.equal(reached.size,64)
+ assert.deepEqual(group,{只有错:8,只有综:48,错综均到:8})
+ t.pick('stepPair',0);t.pick('stepPair',2)
+ assert.equal(t.s.pattern,16)
+})
+test('V5.184 独立三例各自缺一层时保留读法，只改一图不清另一问',()=>{
+ const t=open(184)
+ const words=['只知高低','约定在先','先并列两问','轮廓近似','配合的引申','各留其据','两步联想','下断上连','失位仍相邻','还要看近旁','到了图顶','同位有应']
+ for(const [i,w]of words.entries()){
+   t.pick('caseNo',i)
+   if(i)retained(t,'first')
+   const x=solve(t,'同形异路',w)
+   assert.equal(x.links[1].selection.pattern,[16,2,17,29,29,29][i]??6)
+   assert.match(x.quiz[0],/脏腑/)
+   t.pick('op',11);retained(t,'second')
+   assert.match(solve(t,'12 层',w).plot,/停止拼接/)
+   t.pick('op',10);solve(t,'9 层',w)
+   t.pick('op',0)
+   t.pick('invert',1);t.pick('invert',1)
+   assert.deepEqual(solve(t,'同形异路',w),x)
+ }
+})
+
+test('V5.184 六经目录的两行各有三枚词签，栏名紧随读序且可逐栏定位',()=>{
+ const trial=open(166)
+ trial.pick('frame',1)
+ const plot=trial.pick('frame',0).plot
+ const cells=[...plot.matchAll(/<text x="(\d+)" y="(\d+)"[^>]*>([^<]+)<\/text>/g)].slice(1,13)
+ assert.equal(cells.length,12)
+ for(let i=0;i<6;i++){
+   const [,x,y,col]=cells[i*2], [,u,v,name]=cells[i*2+1]
+   assert.equal(col,'一二三四五六'[i]+'栏')
+   assert.equal(v,y)
+   assert(Number(x)<Number(u))
+   assert(plot.includes(col+' · '+name))
+   if(i<3){
+     assert.equal(x,cells[i*2+6][1])
+     assert(Number(y)<Number(cells[i*2+6][2]))
+   }
+ }
+})

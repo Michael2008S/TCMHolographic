@@ -58,8 +58,13 @@ function problem(s,c){
    diagram:done=>{
      let art=text(36,17,'目录',mint)
      names.forEach((word,i)=>{
-       const x=66+(i+.5)*250/names.length
-       art+=text(x,9,columns[i],blue,11)+text(x,26,word,mint,14)
+       if(names.length===6){
+         const x=104+83*(i%3),y=i<3?9:28
+         art+=text(x-18,y,columns[i],blue,12)+text(x+15,y,word,mint,14)
+       }else{
+         const x=66+(i+.5)*250/names.length
+         art+=text(x,9,columns[i],blue,11)+text(x,26,word,mint,14)
+       }
      })
      art+=line(8,38,312,38,ink)+text(36,77,'登记',blue)
      entries.forEach((e,i)=>{
@@ -78,7 +83,7 @@ function problem(s,c){
      return figure('目录 '+names.map((name,i)=>columns[i]+' · '+name).join('，')+'。登记 '+entries.map(x=>x||'空').join('、')+'。'+(lens===3?'圈出'+points[point]+'位':note)+(memo?'。乙另记一项':''),211,art)+
        compare('中轨 · 课堂事件','甲乙丙是三张记录卡。只按第一次至第三次阅读。',views[lens],compareWith)
    },
-   before:'上轨的栏号只用于查词。中轨看登记次数，下轨核对想法。乙右上方的金点表示另有一项记录。',
+   before:'上轨的栏号只用于查词。' + (f===0?'六经分两行，先读上行的一至三栏，再读下行的四至六栏。':'') + '中轨看登记次数，下轨核对想法。乙右上方的金点表示另有一项记录。',
    instruction:'试把中间那次收掉，或者让两张卡同时登记。目录位置不会跟着改，也不要用目录补写记录。',
    after:'分类、概括当时的状态、解释为何改变，三种问题各查自己的依据。局部爻位只作序位参看，不能推断临床经过。',
    witnesses,sources:[['PARBR4GAV','AR7GYR3J'],'PARBH95TZ',...(f===1?['PARF2FGES']:[]),...(lens===3?[['PARY6W4ZH','ARVQ8M5N'],['PARL7NDUW','AR8S6M8Y'],'PAR7SSAKN']:[])],

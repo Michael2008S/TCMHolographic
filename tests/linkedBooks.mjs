@@ -1297,6 +1297,16 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tie',0);await chooseLabel('second','只读原职分');await act('grade',0);await has('studyHeading',/两处都对/)
  await fits()
 
+ await open(184);await act('restart',0);await checkBlank()
+ await chooseLabel('first','同形异路');await chooseLabel('second','只知高低');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('op',2);await chooseLabel('first','同形异路');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('caseNo',5);await chooseLabel('second','各留其据');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('caseNo',9);await chooseLabel('second','还要看近旁');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('op',11);await chooseLabel('first','12 层');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('stepPair',1);await act('op',0);await chooseLabel('first','同形异路');await act('grade',0);await has('studyHeading',/两处都对/)
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

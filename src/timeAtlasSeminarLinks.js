@@ -1382,6 +1382,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='让画位和脏职各自作答'
    }
+   if(item.version===184){
+     if(version===31&&s.tab===0)selection={pattern:s.pattern,op:s.at+4}
+     else if(version===31&&s.tab===1&&s.lessonCase===3)selection={pattern:[55,19,28,13,57,34][s.detail],op:[1,2,0,3,9,2][s.detail]}
+     else if(version===44&&s.tab===2)selection={pattern:17,caseNo:2}
+     else if(version===82&&s.tab===0)selection={pattern:[16,2,47,61][s.member],op:s.method?1:2}
+     else if(version===123&&s.tab===1)selection={pattern:s.pattern,op:s.at+4}
+     else if(version===181&&s.node>=8)selection={pattern:(s.node-8)*9,op:0}
+     else if(version===183)selection={pattern:s.pattern,op:s.at+4}
+     else continue
+     label='选修 · 原形不动，换一种读法'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
