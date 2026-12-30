@@ -643,3 +643,23 @@ test('V5.170 三处甘平目录共用语音可辨的七个编号，原料本名�
  }
  assert.deepEqual(choices(course(41),'material'),expected)
 })
+
+test('V5.171 花和子分别改写四种结论。时令与厚薄不重设另一边',()=>{
+ const actions=['缩小范围','列明例外','只写这一例','撤回概括']
+ for(const kind of [0,1]){
+   const t=open(171,{kind})
+   for(const [packet,word]of actions.entries()){
+     t.pick('packet',packet)
+     const view=solve(t,word,'另看轻重')
+     if(packet===1||packet===2)assert.match(view.plot,/相反的材料/)
+     assert.equal(view.links[0].selection.detail,Number(packet===1||packet===2))
+     t.pick('visible',0);retained(t,'first')
+     solve(t,word,'该项未列');t.pick('visible',1);solve(t,word,'另看轻重')
+   }
+   t.pick('aspect',1);solve(t,'撤回概括','分记两向')
+   t.pick('aspect',2);solve(t,'撤回概括','只记时令')
+   assert(!t.pick('season',1).waiting)
+   t.pick('aspect',4);retained(t,'first')
+   solve(t,'撤回概括','查厚薄说')
+ }
+})

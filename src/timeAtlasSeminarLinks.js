@@ -1230,6 +1230,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='一物多解 · 核对各自的材料'
    }
+   if(item.version===171){
+     if(version===62&&s.tab===2)selection={kind:s.exception,packet:s.detail?1:0}
+     else if(version===41&&s.tab===3)selection={packet:1}
+     else if(version===63&&s.tab===2)selection={aspect:s.dimension===2?5:2}
+     else if(version===92&&s.tab===2)selection={packet:s.exception?1:0,kind:Number(s.part===6)}
+     else if(version===126&&s.tab===2)selection={aspect:2}
+     else if(version===128&&s.tab===2)selection={kind:s.exception,packet:s.mask&1?1:0}
+     else if(version===152&&s.aim===1)selection={aspect:1}
+     else if(version===169&&s.side===4)selection={aspect:3}
+     else continue
+     label='反例进来后 · 修改概括'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
