@@ -2,7 +2,7 @@ import {channels,routes} from './routes.js'
 import {figure,circle,path,text,line,compare,row,group,pick} from './timeAtlasStudyKit.js'
 import {main,short,markedPoint,collaterals,sideLabels,vessels,unions,divergences,sinews,surfacePair,skinHint} from './timeAtlasStudyChannels.js'
 
-const tabs=['正经与全景','奇经八脉','十二经别','十五别络','十二经筋','十二皮部']
+const tabs=['正经与全景','奇经八脉','十二经别','十五别络','经筋十二组','皮部十二区']
 const refs='BK7NHXKD、BKXTJTCR、BKHNNXF3 · 图 420。补读'
 const booklet='北京中医药大学《针灸学》经络总论'
 const checks=[
@@ -89,7 +89,7 @@ function surface(i){
  const j=surfacePair(i)
  const groupName=main[i].slice(1,3)
  const order=['太阳','阳明','少阳','太阴','少阴','厥阴']
- const buttons=order.map((key,k)=>[59+101*(k%3),k<3?42:111,'surface',k,key,key===groupName,86])
+ const buttons=order.map((key,k)=>[59+101*(k%3),k<3?42:111,'surface',k,key+'组',key===groupName,86])
  return {title:main[i].slice(0,3)+'皮部',subject:groupName,scene:routeScene(i,j,'金紫线 · 手足同名正经，非皮部边界'),controls:keyList(i),
   plot:figure('同名经分六组，手足各一',157,line(59,42,261,42)+line(59,111,261,111),buttons)+
    compare(main[i].slice(0,3),skinHint[i],main[j].slice(0,3),skinHint[j]),

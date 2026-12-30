@@ -910,3 +910,53 @@ test('V5.178 旧课三种圆图按卦名读，换刻度不改变底层的十二�
    }
  }
 })
+
+test('V5.179 八向投影保长，对面翻转横位及深度，文字表同题。只转图不交换脏名',async()=>{
+ const {projectMark}=await import('../src/timeAtlasBookHorizon.js')
+ for(let markNo=0;markNo<6;markNo++)for(let yaw=0;yaw<8;yaw++){
+   const p=projectMark(markNo,yaw),r=projectMark(markNo,(yaw+4)%8)
+   assert(Math.abs(p.d*p.d+p.x*p.x+p.y*p.y-1)<1e-9)
+   assert(Math.abs(p.x+r.x)<1e-9&&Math.abs(p.d+r.d)<1e-9&&p.y===r.y)
+   const t=open(179,{yaw,markNo})
+   const h=p.x<0?'画面左':p.x>0?'画面右':'在中线'
+   const a=solve(t,h,p.d<0?'背面遮挡':p.d>0?'正面可见':'在轮廓')
+   const y=t.pick('top',1)
+   assert(!y.waiting);assert.deepEqual(y.scene,a.scene)
+   assert.equal(y.links[2].selection.markNo,markNo)
+   assert.equal(y.links[2].selection.yaw,(yaw+4)%8)
+   assert.doesNotMatch(t.pick('table',1).plot,/<svg/)
+   t.pick('top',0)
+   assert.deepEqual(t.pick('table',0),a)
+   t.pick('depth',0);retained(t,'first')
+   solve(t,h,'深度未记')
+ }
+ assert.equal(projectMark(0,0).x,1)
+ assert.equal(projectMark(1,0).x,-1)
+ assert.equal(projectMark(0,2).d,-1)
+})
+
+test('V5.179 分清皮部、篇次与经名用法。六带和三组命名例子各自回到原选择',async()=>{
+ const show=(v,state)=>course(v).render({...course(v).initial,...state},c)
+ const {samples}=await import('../src/timeAtlasBookOrders.js')
+ const net=await basicReview(18,{tab:5})
+ assert.match(net.controls,/经筋十二组.*皮部十二区/)
+ for(let i=0;i<6;i++){
+   const title=show(59,{termNo:i}).title
+   const name=title.split(' · ')[0]
+   assert(net.plot.includes('>'+name+'组</button>'))
+   assert(show(71,{tab:2,part:i}).controls.includes('>'+name+'篇</button>'))
+   const band=show(52,{at:i})
+   assert(band.plot.includes('初二三四五上'[i]+'爻 · 对读'))
+ }
+ for(let mask=0;mask<16;mask++){
+   const v=show(71,{tab:1,mask})
+   assert.equal(v.plot.includes('脉来不急'),!!(mask&2))
+   assert(v.plot.includes('从脉的节奏读和缓之意'))
+ }
+ for(const [kind,group]of samples.entries())for(const [example,id]of group.entries()){
+    const p=show(37,{tab:2,kind,example})
+    assert(p.plot.includes('>'+id+'</text>'))
+    assert(p.controls.includes('data-value="'+example+'" aria-pressed="true">'+p.subject+'穴</button>'))
+    assert.equal(p.subject,c.markedPoint(id).mark.name)
+ }
+})

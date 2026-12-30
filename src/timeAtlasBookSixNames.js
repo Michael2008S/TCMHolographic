@@ -1,4 +1,4 @@
-import {row,pick,group,figure,text,line,compare} from './timeAtlasStudyKit.js'
+import {numberedTerm,row,pick,group,figure,text,line,compare} from './timeAtlasStudyKit.js'
 import {workshop,reading,original,gold,mint,blue,ink} from './timeAtlasSeminarKit.js'
 import {frames} from './timeAtlasBookLogic.js'
 
@@ -10,7 +10,7 @@ const topics=[
  ['少阴','从心肾关系再分哪两种说法？','原段先提心肾相交，再分别谈寒化与热化。两者都不能由少阴二字独定。','AR7AACXU','寒化与热化'],
  ['厥阴','这里并列了哪两种关系？','先看寒与热如何相杂。再看厥热胜复，问的是厥与热怎样此消彼长。作者从这两处回到辨机。','ARW2L9D6 ARKBA43G ARWKY2PB','寒热错杂与厥热胜复']
 ]
-const select=i=>row('固定名称 · 换名会收起解释','termNo',topics.map(t=>t[0]),i,3)
+const select=i=>row('固定名称 · 换名会收起解释','termNo',topics.map(([name],k)=>numberedTerm(name,k)),i,2)
 const kin=(c,i)=>c.yi.kin[(i+3)%6]
 function layers({termNo:i,use:k,limb:j},c){
  const [name,gua,rank,...ids]=kin(c,i),channel=c.channels[ids[j]].index

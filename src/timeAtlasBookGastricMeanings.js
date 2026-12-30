@@ -24,8 +24,8 @@ function signs({mask,arm},c){
  const missing=fields.filter((_,k)=>!on(mask,k))
  const why=(on(mask,1)?'脉词还在。':'脉象记录暂藏。')+'解释“脉有胃气”的原段仍在。'+(missing.length?'四项中还缺'+missing.join('、')+'。':'本组四项都已列。')
  return {title:'四项观察 · '+(missing.length?'缺'+missing.length+'项':'齐列'),controls:sources('课堂举例 · 只收起观察记录',mask,fields)+row('在腕区查脉词','arm',['不定位','左腕','右腕'],arm,3),
-  plot:compare('词义仍在','脉来从容和缓','观察记录',4-missing.length+' / 4')+
-   ledger(fields.map((name,k)=>[name,on(mask,k)?['食欲正常','从容和缓','舌苔正常','面色荣润'][k]:'本项未列','',on(mask,k)])),
+  plot:compare('词义仍在','从脉的节奏读和缓之意','观察记录',4-missing.length+' / 4')+
+   ledger(fields.map((name,k)=>[name,on(mask,k)?['进食意愿如常','脉来不急，节奏舒缓','本例记为如常','面部有光泽'][k]:'本项未列','',on(mask,k)])),
   scene:arm?multiple({mixed:0,wrist:1,arm:arm-1},c,'').scene:undefined,
   bodyText:why,caption:'腕区只供找图。四项来自同一组举例，未录与异常分开。',
   contrast:'练习检查记录的完整性，不能从一词推知预后。',bids:'BRV3HWXD BRCS7LLL',rows:[2,5,3],
@@ -46,7 +46,7 @@ function essays({part:i,other:j},c){
  const options=cases[i],entry=options[j],caption=n=>typeof n==='number'?c.layouts[n][0]:n
  const [id,bid,verb,why]=entry,name=caption(id),ref=i?cases[0][0]:cases[1][0]
  const answers=[verb,ref[2],'两条理由可以互换'].sort()
- return {title:parts[i]+'篇 · '+name,controls:row('按六经篇次找段','part',parts,i,3)+(options.length>1?row('同一篇还有一例','other',options.map(r=>caption(r[0])),j,2):''),
+ return {title:parts[i]+'篇 · '+name,controls:row('按六经篇次找段','part',parts.map(name=>name+'篇'),i,3)+(options.length>1?row('同一篇还有一例','other',options.map(r=>caption(r[0])),j,2):''),
   plot:fork('固定顾胃这一问，比较段落里的理由','顾胃',[[verb,name],[ref[2],caption(ref[0])]])+
    compare(name,bid,caption(ref[0]),ref[1]),bodyText:why+' 对读另一段。'+ref[3],
   caption:'当前段在上，参照段在下。先读第二册这里的用词，再换到方意图。',

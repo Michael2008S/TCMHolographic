@@ -1328,6 +1328,16 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='锁住交节时点 · 核对分期'
    }
+   if(item.version===179){
+     if(version===30&&s.tab===0)selection={markNo:s.sector===3?1:0,yaw:s.viewpoint?0:4}
+     else if(version===55&&s.tab===0)selection={yaw:[0,7,3][s.viewpoint],top:1}
+     else if(version===80&&s.tab===1&&[0,3].includes(s.organ))selection={markNo:s.organ===3?1:0}
+     else if(version===124&&s.tab===0)selection={yaw:(s.dir+6)%8,top:1}
+     else if(version===154&&[0,3].includes(s.organ))selection={markNo:s.organ===3?1:0}
+     else if(version===178)selection={markNo:2}
+     else continue
+     label='换站位与图面 · 拆开左右'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
