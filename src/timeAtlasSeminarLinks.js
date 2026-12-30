@@ -1676,6 +1676,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='保持登记，改圈解释的范围'
    }
+   if(item.version===204){
+     if(version===32&&s.tab===3)selection={pattern:s.timing?2:1,dates:s.timing?0:2}
+     else if(version===40&&s.tab===0)selection={pattern:s.site+2*s.nature}
+     else if(version===40&&s.tab===1)selection={frame:s.frame,dates:s.readingMode===2?2:1}
+     else if(version===59&&s.tab===2)selection={frame:s.frame,dates:s.timing?0:1}
+     else if(version===118&&s.tab===0)selection={dates:s.copy?4:[2,0,1][s.moment]}
+     else if(version===148)selection={dates:[1,0,3,2,1][s.record],frame:s.left<6?0:s.left<10?1:2}
+     else if(version===166)selection={frame:s.frame,dates:[0,0,2,3,1][s.event],mid:Number(s.event===0),note:Number(s.lens===3)}
+     else if(version===203&&s.asked)selection={mid:Number(Boolean(s.material&2)),dates:s.scope===2?0:1}
+     else continue
+     label='分两轨核差异，再查日期'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

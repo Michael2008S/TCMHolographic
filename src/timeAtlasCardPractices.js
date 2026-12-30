@@ -369,6 +369,7 @@ const entries=[
  [203,{"scope":1},'PARAT8F87'],
  [203,{"scope":2},'PAR2FS29K'],
  [203,{"scope":1},'PBR8V8FX7'],
+ [204,{"note":1,"dates":1},'PAR7P9MFL'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -447,6 +448,10 @@ const comparisons=[
  ['PBR7XJ8H7',203,{"mode":1,"claim":1},'一个名称下还有其他解释时，下一问要补哪一类证据？'],
  ['PARBR4GAV',203,{"scope":2},'比较术语的用法和考查它何时出现，材料需求相同吗？'],
  ['PARSA53NQ',203,{"asked":0},'并列两个名称能说明这次究竟问哪一层吗？'],
+ ['PARDRMRDP',204,{"frame":1},'典型组合列在目录里的次序能否替代登记？'],
+ ['PARE2LNHD',204,{"dates":1},'改用另一组概括后，两份记录的日期会变化吗？'],
+ ['PARLV7WSX',204,{"pattern":4},'知道总项数就能补出漏记的那一项吗？'],
+ ['PARRHGSHZ',204,{"pattern":5},'放宽比较条件，能不能把空栏记作相同？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

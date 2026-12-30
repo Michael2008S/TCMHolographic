@@ -677,3 +677,27 @@ test('V5.203 缺项仍需读得清，时间签与范围签统一用亮色字',()
  assert.match(scope.plot,/暂缺/)
  for(const v of [stamps,scope])assert.doesNotMatch(v.plot,/<text [^>]*fill="#50877f"/)
 })
+
+test('V5.204 换分层词表不改登记，两份记录的字面差异与独立时点各自查',()=>{
+ const t=open(204)
+ assert.deepEqual(into(40,{tab:0,site:1,nature:1},204),{pattern:3})
+ const basic=solve(t,'仅位置异','甲先中间有热')
+ const top=v=>v.plot.match(/<svg[^>]*>(.*?M183 162 L206 162)/)?.[1]
+ assert(top(basic))
+ assert.match(top(basic),/M114 162 L137 162/)
+ assert.doesNotMatch(top(basic),/M15 162 L305 162/)
+ kept(t,'frame',1);kept(t,'note',1);kept(t,'frame',2);kept(t,'note',2)
+ t.pick('mid',0);retained(t,'first');recheck(t,'second','甲先只知两端')
+ t.pick('mid',2);recheck(t,'second','甲先中间同前')
+ for(const [i,label]of ['','次序未知','只可并列','乙先中间同前','先核原件','时点待核'].entries()){
+   if(!i)continue
+   t.pick('dates',i);retained(t,'first')
+   const out=recheck(t,'second',label)
+   assert.equal(top(out),top(basic))
+   assert.equal(out.controls.includes('中间一天'),i===3)
+ }
+ for(const [p,label]of ['两项相同','仅位置异','仅性质异','两项有别','性质异缺位','位置异缺性','两项不明'].entries()){
+   t.pick('pattern',p);retained(t,'second');recheck(t,'first',label)
+ }
+ assert(!t.read().scene)
+})
