@@ -1952,6 +1952,10 @@ export function seminarLinks(shelves,version,s){
      selection={entry:version===135?6:version===192?2:version===35?3:version===46||version===67?5:version===224&&s.edge===3?7:0}
      label='比较问题和来路'
    }
+   if(item.version===226){
+     selection={sense:version===225&&s.entry===4?1:0,origin:version===35||version===193||version===225&&s.entry===4?1:0}
+     label='把相资的两个方向拆开'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -1552,3 +1552,23 @@ test('V5.225 六十个入口只取核过的同一问，匹配两端、关系、�
  t.pick('entry',1);retained(t,'first');recheck(t,'second','宗气')
  for(const [i,x,y]of [[2,'同问再读','三焦水液'],[3,'同问再读','先天之精'],[4,'同问再读','后天之精'],[5,'换题对照','五味总表'],[6,'同问再读','五味竖读'],[7,'留在讲解','脾升助力']])solve(open(225,{entry:i}),x,y)
 })
+
+test('V5.226 精的三种语境与三种来路独立，双向可分别撤回，藏与泄不作相资的替代',()=>{
+ for(let sense=0;sense<3;sense++)for(let origin=0;origin<3;origin++)for(let mask=0;mask<4;mask++){
+   const t=open(226,{sense,origin,mask})
+   const a=['广义','狭义','范围待查'][sense],b=['两向待查','只能留一向','只能留一向','双向相资'][mask]
+   const out=solve(t,a,b)
+   assert.equal((out.plot.match(/stroke-dasharray/g)||[]).length,2-(mask&1)-(mask>>1))
+   const join=c.bookLessons.get('jing').rows[4].bids
+   const both='PBRU55K5T',main=typeof both==='string'?both.slice(1):both[1]
+   const extra=['PBRU55K5T','BRBP5MT7']
+   assert.equal(out.basis.includes(main),!!mask)
+   assert.equal(out.basis.includes(extra[1]),!!(mask&2))
+   assert.equal(join.filter(id=>out.basis.includes(id)).length,1+Number(!!mask)+(mask>>1))
+   kept(t,'origin',(origin+1)%3);kept(t,'store',2)
+   t.pick('mask',mask^1);retained(t,'first')
+ }
+ const t=open(226,{mask:2})
+ solve(t,'广义','只能留一向');t.pick('sense',1);retained(t,'second')
+ assert.equal(t.s.origin,0)
+})
