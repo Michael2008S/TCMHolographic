@@ -1261,6 +1261,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await has('studyHeading',/两处都对/)
  await fits()
 
+ await open(180);await act('restart',0);await checkBlank()
+ await chooseLabel('first','另查图形');await chooseLabel('second','另定起点和方向');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('mode',1);await act('slot',1);await act('stage',1)
+ await chooseLabel('first','深段长');await chooseLabel('second','两色等面积');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('mode',2);await act('symbol',2);await chooseLabel('first','连画');await chooseLabel('second','乾')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('reverse',1);await checkBlank()
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

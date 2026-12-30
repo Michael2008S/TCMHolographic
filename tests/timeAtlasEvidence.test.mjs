@@ -960,3 +960,56 @@ test('V5.179 分清皮部、篇次与经名用法。六带和三组命名例子�
     assert.equal(p.subject,c.markedPoint(id).mark.name)
  }
 })
+
+test('V5.180 八格两向逐界核对三画，并从画组反查。连续取样和分层计数分开',async()=>{
+ const {symbolAt,partAt,angleAt,share}=await import('../src/timeAtlasBookCircleSample.js')
+ const yi=c.yi
+ for(let reverse=0;reverse<2;reverse++)for(let slot=0;slot<8;slot++){
+   const d=symbolAt(slot,reverse,yi),other=symbolAt((slot+4)%8,reverse,yi)
+   assert.equal(yi.bits[d].split('').map(x=>1-x).join(''),yi.bits[other])
+   for(let edge=0;edge<4;edge++){
+     const k=partAt(slot,edge),a=angleAt(slot,edge),name=symbolAt(k,reverse,yi)
+     assert.equal(k,edge?slot:(slot+7)%8)
+     assert.equal(k,Math.floor(a+.5)%8)
+     assert.equal(share(a,true)+share((a+4)%8,true),1)
+     const t=open(180,{mode:2,slot,edge,reverse})
+     for(let j=0;j<3;j++){
+       if(j)t.pick('stage',j)
+       const bit=yi.bits[name][j]
+       const view=solve(t,bit==='1'?'连画':'断画',j===2?name:j?'两种':'四种')
+       assert.equal(view.links[0].selection.bits,parseInt(yi.bits[name].slice(0,2),2))
+     }
+     t.pick('symbol',yi.early.indexOf(d))
+     assert.equal(t.s.edge,3)
+     assert.equal(t.s.slot,slot)
+   }
+ }
+ assert.equal(share(0,false),null)
+ assert.equal(share(2,true),.5)
+ assert.equal(share(1,false),1)
+ assert.equal(share(1,true),.25)
+ const t=open(180,{mode:1,slot:1})
+ solve(t,'浅段长','两色等面积')
+ t.pick('stage',1);solve(t,'深段长','两色等面积')
+ t.pick('stage',2);solve(t,'深段长','合计一条半径')
+ t.pick('mode',3);solve(t,'保留两分','另给划分法')
+ t.pick('stage',1);solve(t,'彼此含有','另给划分法')
+ t.pick('stage',2);solve(t,'按约定起读','另给划分法')
+ t.pick('mode',4);t.pick('stage',2);solve(t,'最底一画','给了顺序')
+})
+
+test('V5.180 将形象与解释分开，同一条火的描述可从三处核查，删去天气不改变局部材料',async()=>{
+ const show=(v,state)=>course(v).render({...course(v).initial,...state},c)
+ const base=await basicReview(22,{tab:2,evil:5})
+ const x=show(39,{tab:3,causeMode:1,mixture:1})
+ assert.match(base.bodyText,/向上的趋势.*传统说法/)
+ const explanation=c.evils[5][2]
+ assert(base.bodyText.includes(explanation)&&x.plot.includes(explanation))
+ for(const weather of [0,1]){
+   const y=show(87,{tab:2,item:5,weather})
+   assert(y.plot.includes(explanation))
+   assert.equal(y.quiz[2],0)
+   assert.equal(y.links[0].selection.evil,5)
+   assert.equal(y.bodyText.includes('外部致因待查'),!weather)
+ }
+})

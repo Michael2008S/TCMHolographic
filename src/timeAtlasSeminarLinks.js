@@ -1338,6 +1338,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='换站位与图面 · 拆开左右'
    }
+   if(item.version===180){
+     if(version===21&&s.tab===0)selection={mode:[0,1,3,2][s.focus],stage:s.focus===2?1:0}
+     else if(version===32&&s.tab===0)selection={mode:4,stage:2}
+     else if(version===64&&s.tab===0)selection={mode:3,stage:1}
+     else if(version===80&&s.tab===0)selection={mode:2,stage:1}
+     else if(version===81&&s.tab===1)selection={mode:3,stage:1}
+     else if(version===141)selection={mode:4,stage:1,slot:[6,0,2,4][s.season]}
+     else if(version===178)selection={mode:4,stage:1}
+     else if(version===179)selection={mode:2,slot:s.yaw,reverse:s.top}
+     else continue
+     label='换图问法 · 取样与分层'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
