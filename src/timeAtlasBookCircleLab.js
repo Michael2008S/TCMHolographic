@@ -46,11 +46,11 @@ function strokes(s,yi){
  const check=n=>{
    const word=yi.early[n]
    const wrong=[...code].findIndex((v,k)=>yi.bits[word][k]!==v)
-   return [word,wrong<0?'三画顺序逐层相合，须由下往上读。':'先重看'+names[wrong]+'。'+word+'在这一层应该是'+(yi.bits[word][wrong]==='1'?'连':'断')+'画。']
+   return [word,wrong<0?'按内、中、外三层，从下往上画成'+[...code].map(v=>v==='1'?'连':'断').join('、')+'。':'先重看'+names[wrong]+'。'+word+'在这一层应该是'+(yi.bits[word][wrong]==='1'?'连':'断')+'画。']
  }
  const index=yi.early.indexOf(sign)
  const two=j===2?ask('按这三层，哪一组吻合？',cell+2*j,check(index),check((index+1)%8),check((index+4)%8)):
-  ask('只读到这里，八组中还剩几种可能？',cell+j,[j?'两种':'四种','每次加一画，符合的组合就少一半。'],
+  ask('只读到这里，八组中还剩几种可能？',cell+j,[j?'两种':'四种',j?'还剩外层未读，末画可连可断。':'中层和外层各能选连或断，两两组合。'],
    [j?'四种':'两种','先数已经确定的画，再看还有几层没读。'],['唯一一种','还缺至少一画，无法唯一确定。'])
  const n='震离兑乾'.indexOf(sign)
  return {art:done=>rings(s,yi,done),given:'内层作初画。浅连深断，深灰空带还没展开。下方的画从下往上读。',

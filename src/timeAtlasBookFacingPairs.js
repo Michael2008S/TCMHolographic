@@ -19,7 +19,7 @@ function stack(s,{bits,natural,hex,echoes}){
  const [lo,hi]=pairs[s.emblem],order=s.swap?[hi,lo]:[lo,hi],code=hex(...order)
  const opposite=echoes(code).filter(Boolean).length
  const q=ask('叠合后，底下是哪组三画？',s.emblem+s.swap,
-   [order[0]+'在下','先看底部三画的排列。对径的两组互为反画，仍须另定谁在下。'],
+   [order[0]+'在下','自下读到第三画为'+[...code.slice(0,3)].map(v=>v==='1'?'连':'断').join('、')+'。对径只定相反，上下还要看叠合。'],
    [order[1]+'在下','这是当前上面的三画。'],['只知对径','中央的六画已经按上下排好。'])
  let art=''
  for(let i=0;i<6;i++){

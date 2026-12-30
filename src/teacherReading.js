@@ -6,6 +6,9 @@ import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
 import {columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
 import {waterDrawing} from './teacherWater.js'
+import {readingPaths,readingKinds,wordPath,studyIntent} from './timeAtlasReadingPaths.js'
+import {cardPractices,comparePractices} from './timeAtlasCardPractices.js'
+import {earlierTopic,companionCards} from './timeAtlasCardTopics.js'
 import styles from './teacherReading.css'
 
 function el(tag,text,cls=''){
@@ -36,7 +39,7 @@ const sliceBy=(list,n,cb)=>{
  return box
 }
 
-export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
+export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload=()=>{}}){
  const panel=el('dialog')
  panel.id='readingDesk'
  panel.setAttribute('aria-labelledby','readingDeskTitle')
@@ -62,6 +65,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    if(panel.open)panel.close()
    if(unload){
     if(!isLocal)privateIndex=null
+    onUnload()
     body.replaceChildren()
    }
  }
@@ -78,7 +82,10 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    if(!stay)exit.focus({preventScroll:true})
  }
  function jump(s,text){
-   return button(text||s.title,()=>{panel.close();teach(s)})
+   return button(text||s.title,()=>{
+     if(s.private&&privateIndex?.get(s.id)!==s)return
+     panel.close();teach(s)
+   })
  }
  function related(out,filter){
    const items=pairMatches(pairs,filter)
@@ -87,6 +94,17 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      el('p',p.title)))
    return true
  }
+ function directions(out,term){
+   if(term==null||!openStudy)return
+   const grid=el('div',null,'readingRoutes')
+   const start=target=>{panel.close();openStudy(target)}
+   readingKinds.forEach((kind,i)=>{
+     const {version,selection,label}=studyIntent(term,i)
+     grid.append(button(kind+' · '+label,()=>start({mode:7,version,selection})))
+   })
+   grid.append(button('练习 · 同一个词怎么选课',()=>start({mode:7,version:186,selection:{term}})))
+   out.append(el('h3','先选想查的内容'),grid)
+ }
  function searchDesk(query=''){
    let saved=studyWording(query)
    const build=()=>{
@@ -94,7 +112,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      const intro=el('p','按问题找到观络讲解、对读图和课程材料。研读编号用于对照同一段材料。','byline')
      const form=el('form'),input=el('input'),results=el('div')
      input.type='search';input.maxLength=120;input.autocomplete='off'
-     input.placeholder='试试 肺主行水、五神、鱼际、肝与四时'
+     input.placeholder='试试 气、神、水、肺主行水、五神、鱼际'
      input.setAttribute('aria-label','书课检索')
      input.value=saved
      const submit=el('button','查书');submit.type='submit'
@@ -108,6 +126,16 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
        if(q){
          const match=resolveReading(raw,{force:true,privateIndex})
          if(match?.notice){results.append(el('p',match.notice));return}
+         const term=wordPath(q)
+         directions(results,term)
+         // Add exact local subjects only after the ordinary guard. Keep
+         // the original figure, teaching and course results available.
+         const same=privateIndex?.sameSubject(q)||[]
+         if(same.length){
+           const choices=sliceBy(same,5,t=>button(t.id+' · '+t.title,()=>diagram(t,0)))
+           choices.classList.add('readingSubjects')
+           results.append(el('h3','本机选读 · 同一主语'),choices)
+         }
          if(match?.targets){
            for(const target of match.targets){
              const lesson=shelves.find(t=>t.version===target.version)
@@ -158,7 +186,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
            results.append(el('h3','从问题找材料'),el('p','按相同字词或主题找到的候选。选一项查看观络讲解和适用范围。','byline'),
              sliceBy(suggestions,6,({item:t,hits})=>jump(t,t.id+'　'+t.title+'　·　'+hits.join('、'))))
          }
-         if(!exact&&!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
+         if((!openStudy||term==null)&&!same.length&&!exact&&!suggestions.length&&!paired&&!first&&!found.length&&!hits.length)results.append(el('p',privateIndex?'本版本未定位到足够依据。请改用更短的术语或准确编号。':'内置书课未命中。可在下方载入本机研读包，或改用其他关键词。'))
          return
        }
        const chips=el('div',null,'readingChips')
@@ -213,7 +241,12 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
  function manage(){
    body.append(el('h3','本机资料'))
    if(privateIndex){
-    if(!isLocal)body.append(button('移除研读包',()=>{privateIndex=null;line=null;last=null;generation++;stack=[];navigate(current,true)}))
+    if(!isLocal)body.append(button('移除研读包',()=>{
+      privateIndex=null;line=null;last=null;generation++;stack=[]
+      onUnload()
+      // Drop the old search text and every closure that referenced the pack.
+      current=null;searchDesk()
+    }))
     body.append(el('p',privateIndex.cards+' 张卡 · '+privateIndex.chapters+' 个篇目 · '+privateIndex.figures+' 份读图 · '+privateIndex.paths.length+' 条选读 · '+privateIndex.terms+' 个术语。'+(isLocal?'已在本页关联研读索引。':'仅用于当前页面，刷新后需重选。'),'byline'))
    }else{
     body.append(el('p',label||'可选择当前版本的配套研读包，扩展到逐章卡、术语和图表。文件只在此页读取，不上传、不写入聊天记忆。','byline'))
@@ -270,6 +303,11 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
          }
        }else body.append(el('p','扩读卡仅在本机载入对应研读包后可用。','byline'))
      }
+     const alternate=t.comparisons?.filter(x=>privateIndex?.get(x.id))||[]
+     if(alternate.length){
+       body.append(el('h3','换题对照 · 不作本题依据'))
+       for(const {id,prompt} of alternate)body.append(button(prompt,()=>diagram(privateIndex.get(id),0)))
+     }
      const matches=[...bookLessons.values()].filter(item=>item.bids.includes(anchor)||item.rows.some(r=>r.bids.includes(anchor)))
      if(matches.length){
        body.append(el('h3','相关讲解'),sliceBy(matches,5,item=>{
@@ -282,18 +320,37 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    navigate(build)
  }
 
- function diagram(t,focusIndex,fromClassroom){
+ // Carry no packet object or answer into the study trail. Resolve the
+ // selected row again at the moment of return, after any pack change.
+ function returnToRow(id,index,localCard,resume){
+   return follow=>{
+     const t=localCard?privateIndex?.get(id):bookLessons.get(id)
+     if(!t||index>=t.rows.length+(privateIndex?.trials[id]?.steps?.length||0)){
+       toast('本机选读已移除。请从目录重新选择。')
+       return
+     }
+     line=null
+     diagram(t,index,follow,resume)
+   }
+ }
+ function diagram(t,focusIndex,fromClassroom,resume){
    const extension=privateIndex?.trials[t.id]
    const conditions=extension?.cases||[]
    const rows=t.rows.map((r,i)=>({...r,note:r.note||conditions[i]?.why||'',
      link:r.link||(privateIndex&&t.cards?.[i])}))
    for(const x of extension?.steps||[])rows.push({group:'观察与比类',from:x.label,verb:'',to:x.why,kind:x.voice,bids:x.bids})
    const groups=[...new Set(rows.map(r=>r.group))]
-   let selected=rows[focusIndex??(line?.topic===t?line.index:t.index??0)],vertical=false
+   let selected=rows[focusIndex??(line?.topic===t?line.index:t.index??0)]
+   let vertical=resume?.vertical??false,origin
+   function remember(r){
+     const index=rows.indexOf(r)
+     line={topic:t,index,bids:r.bids,organs:readingFocus(t,t.rows[index])}
+   }
+   if(selected&&focusIndex!=null)remember(selected)
    function select(r,focus=false){
     if(!r)return
     selected=r
-    line={topic:t,index:rows.indexOf(r),bids:r.bids,organs:readingFocus(t,t.rows[rows.indexOf(r)])}
+    remember(r)
     navigate(build,true,true)
     if(focus)body.querySelector('.readingEdge')?.scrollIntoView({block:'nearest'})
    }
@@ -328,8 +385,44 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      if(organs.length)choices.append(button('定位 '+organs.join('、'),()=>locate(t,organs)))
      else if(bookView(t))choices.append(button('看三维参照',()=>locate(t)))
      if(selected.link)choices.append(jump(get(selected.link),'讲这一条'))
-     if(openStudy)for(const next of bookSeminars(t.id,rows.indexOf(selected))){
-       choices.append(button('从此行读 · '+next.name,()=>{panel.close();(fromClassroom||openStudy)(next)}))
+     if(openStudy){
+       const i=rows.indexOf(selected)
+       const addRoute=(kind,text,next)=>{
+         const {mode,version,selection,name}=next
+         // A row can offer several starts. Remember which one without
+         // carrying its element, label or packet into the classroom.
+         const key=kind+'.'+mode+'.'+version
+         const start=button(text,()=>{
+           const position={key,top:body.scrollTop,vertical}
+           panel.close()
+           const follow=mode===7&&fromClassroom?fromClassroom:openStudy
+           follow({mode,version,selection,name:name||'V5.'+version,
+             returnRow:returnToRow(t.id,i,!!t.private,position)})
+         })
+         if(key===resume?.key)origin=start
+         choices.append(start)
+       }
+       for(const next of bookSeminars(t.id,i)){
+         addRoute('row','从此行读 · '+next.name,next)
+       }
+       // A chapter or a multi-row reading can stand on a specific card.
+       const card=selected.link?privateIndex?.get(selected.link):t.private?t:null
+       if(card){
+         const topic=earlierTopic(card.id)
+         if(topic)addRoute('prior','回看旧课 · '+topic.name,topic)
+         const side=companionCards(card.id).map(id=>privateIndex.get(id)).filter(Boolean)
+         if(side.length){
+           node.append(el('h3','同题对读 · 不另计一份依据'),
+             sliceBy(side,4,t=>button(t.id+' · '+t.title,()=>diagram(t,0,fromClassroom))))
+         }
+         for(const next of cardPractices(card.id)){
+           addRoute('card','从本卡练 · V5.'+next.version,next)
+         }
+         for(const next of comparePractices(card.id)){
+           node.append(el('p',next.prompt+'　换题对照，不作本题依据。','byline'))
+           addRoute('compare','换题比较 · V5.'+next.version,next)
+         }
+       }
      }
      node.append(choices);body.append(node)
      if(/^D\d/.test(t.id)){
@@ -347,6 +440,12 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
      if(more.length)body.append(el('h3','换个角度'),sliceBy(more,6,c=>jump(c)))
    }
    navigate(build)
+   if(origin){
+     body.scrollTop=resume.top
+     origin.focus({preventScroll:true})
+     origin.scrollIntoView({block:'nearest',inline:'nearest'})
+     origin=null
+   }
  }
  function locate(item,chosen){
    const view=bookView(item,chosen)
@@ -356,10 +455,15 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    show(view)
    if(matchMedia('(max-width:820px)').matches)document.getElementById('viewer')?.scrollIntoView({block:'start'})
  }
- function render(box,t,mode,teacher){
+ function render(box,t,mode,teacher,term){
    const buttons=el('div',null,'bookActions')
    box.dataset.book=t.id
    const call=(text,fn)=>button(text,()=>{if(last!==t)line=null;last=t;fn()})
+   if(openStudy&&term!=null){
+     const word=readingPaths[term].words[0]
+     buttons.append(call('按提问选课 · '+word,()=>searchDesk(word)))
+   }
+   if(t.private)box.append(el('small','仅在本机查阅，不朗读。'))
    if(t.rows.length)buttons.append(call('切换图解',()=>diagram(t)))
    if(bookView(t))buttons.append(call('看三维',()=>act(t,'model')))
    buttons.append(call('回查材料',()=>act(t,'proof')))
@@ -376,7 +480,10 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
    })))
    const follow=el('div')
    if(teacher)follow.append(jump(teacher,'教师 · '+teacher.title))
-   for(const key of t.next.slice(0,3))if(key!==teacher?.id&&get(key))follow.append(jump(get(key)))
+   for(const key of t.next.slice(0,3)){
+     const item=get(key)
+     if(item&&key!==teacher?.id&&(t.private||!item.private))follow.append(jump(item))
+   }
    if(follow.children.length)box.append(follow)
    act(t,mode,true)
  }
@@ -389,7 +496,10 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy}){
  }
  async function resolve(q){
    await ready
-   return resolveReading(q,{last,privateIndex})
+   const result=resolveReading(q,{last,privateIndex})
+   if(!result?.item)return result
+   const term=wordPath(cleanBook(q).replace(/^(?:查书|两册研读)/,''))
+   return term==null?result:{...result,term}
  }
  async function answer(t,generate,signal){
    last=t;line=null

@@ -1410,6 +1410,23 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='从三张材料走到修订，再沿原路查证'
    }
+   if(item.version===186){
+     if(version===13&&s.organ===4)selection={term:6}
+     else if(version===25&&s.tab===0||version===133)selection={term:4,intent:1}
+     else if(version===31&&s.tab===0||version===182)selection={term:2,intent:2}
+     else if(version===103)selection={term:0,intent:2}
+     else if(version===144)selection={term:4,intent:1}
+     else if(version===148)selection={term:5,intent:1}
+     else if(version===150||version===151)selection={term:4,intent:3}
+     else if(version===153)selection={term:0,intent:1}
+     else if(version===163)selection={term:1,intent:s.angle?2:0}
+     else if(version===165)selection={term:3,intent:s.level?2:1}
+     else if(version===166)selection={term:5,intent:s.event===1?3:0}
+     else if(version===178)selection={term:8,intent:s.edge===0?3:0}
+     else if(version===185)selection={term:[4,2,4][s.topic],intent:s.aim===2?3:2}
+     else continue
+     label='同一个词，先分清查什么'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -30,7 +30,7 @@ function problem({edge:e,trace:b,layer:k,gates:g},c){
    [name(needed),'按原段由'+name(from)+'到'+name(to)+'。换问法不改变原方向。'],
    [name(other),'这一格已经标出，是问题的另一端。'],[name(distract[index%distract.length]),'这一点没有接在所选线段的空格上。'])
  const sweat=e===6,options=['都没保留','只留腠理','只留三焦','两项都有']
- const pick=i=>[options[i],i===g?'局部和通路是两条补读，不改肺与汗的原段。':'请按局部与通路各自的开关核对。']
+ const pick=i=>[options[i],i===g?['局部和通路都收起了。','只展开局部的说明。','只展开通路的说明。','局部和通路分别打开了。'][g]+'肺与汗的原段不随开关改变。':'请按局部与通路各自的开关核对。']
  const second=sweat&&!k?ask('汗口还保留哪条补读？',g,pick(g),pick((g+1)%4),pick((g+2)%4)):ask('旁栏在做什么？',k*2+1,[layer[2],layer[3]],
    ['添一站','所有旁栏都在说明原有关系。'],k?['改变流向','补充读法不会调换来处与去向。']:['类比通闭','壶的比方没有展开。'])
  const slots=k===2?['向上 · 再升','向下 · 入贮']:k===1?['脾 · 湿的讨论','肺 · 水的讨论']:null

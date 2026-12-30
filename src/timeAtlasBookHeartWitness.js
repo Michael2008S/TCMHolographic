@@ -18,7 +18,7 @@ function surfaces({spot:i,mask,shape,beat}){
  const first=presented('选中的'+labels[i]+'，还有直接记录吗？',seen(i),i,'留下了'+points[i]+'。')
  const second=ask('本格另有几种比拟？',i+shape+beat,...[0,1,2].map(k=>{
    const n=(k+(i===2?shape+beat:0))%3
-   return [['没有','一种','两种'][n],k?'只数本格打开的形状与动势。':on?'只作类比，不增加观察次数。':'本格没有打开的比拟。']
+   return [['没有','一种','两种'][n],k?'只数本格打开的形状与动势。':on?(shape&&beat?'形状和动势各举一例。':shape?'只开了形状这格。':'只开了动势这格。')+'比拟不增加观察次数。':'本格没有打开的比拟。']
  }))
  const rows=['F04.0 心与血脉']
  if(i===2&&shape)rows.push('F04.1 中空的比拟')

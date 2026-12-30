@@ -40,7 +40,7 @@ function positions({pattern:n,at:i,rule:r},c){
  }else if(r===3){
    const result=(middle?2:0)+Number(correct)
    const term=j=>[['两者皆否','只当位','只居中','中且正'][j],
-    '第二、第五居中。'+name+'为'+(i%2?'阴':'阳')+'位，须配'+(i%2?'断':'连')+'画才当位。']
+    '第二、第五居中。'+name+'为'+(i%2?'阴':'阳')+'位，须配'+(i%2?'断':'连')+'画。现在是'+(seq[i]==='1'?'连':'断')+'画，'+(correct?'当位。':'未当位。')]
    note='居中看各组三画中的位置。当位另看奇偶与连断。'
    question=ask(name+'，分开核对中和正',i+n,term(result),term(result^1),term(result^2))
    source='PARWA4LEU'

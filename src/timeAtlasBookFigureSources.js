@@ -21,11 +21,14 @@ function diagramCase({chart:i,spot:j,layer:k,notes:r},c){
  const has=!!lines[k]
  const role=['图里可见',i===7?'转述方论':'旁注说法','观络归纳'][k]
  const one=explain('所选说明属于哪一层？',i+k+Number(has),
-   has?role:'这一层空缺',has?['核对图中格位和连线即可。','旁注另给一种方义读法。','这条限制来自本课的比较。'][k]:
+   has?role:'这一层空缺',has?['核对图中格位和连线即可。',i===7?'引说签转述了对中间一组的解释。':i>=5?'旁注在转述一种方论。图中的连线没有交代这种解释。':i>=3?'这层旁注借用了另一种说法。要和图上的格位分开。':'这一层是图旁的说明，图形本身没有这句话。','这条限制来自本课的比较。'][k]:
       k===1?'引说签已收起。':'本图没有另编这一条，不从别图挪来。',
    has&&k>0?'图里可见':has?'移自旁注':role,has?'格位和方论有各自的根据。':'名目还在，但没有这一层内容。')
- const n=m.wires.filter(w=>w[4]===j||w[5]===j).length
- const count=x=>[x+' 条',x===n?'只数碰到选中位置的实线或箭头，说明签的虚线不在内。':'沿高亮那一格检查每个端点。']
+ const nearby=m.wires.filter(w=>w[4]===j||w[5]===j)
+ const n=nearby.length
+ const ends=nearby.map(w=>w[4]===w[5]?(w[3]<w[1]?'朝上的箭头':'朝下的箭头'):
+   '与'+pins[w[4]===j?w[5]:w[4]][2].split(' ')[0]+'的连线')
+ const count=x=>[x+' 条',x===n?'选中格接有'+ends.join('、')+'。不计说明签的虚线。':'沿高亮那一格检查每个端点。']
  const two=ask('只数「'+pin+'」接到几条图内线？',i+j,count(n),count(n+1),count(n-1))
  const refs=parts&&i===2?[m.refs[2],['PBR3VJDVW','BRPP46CM']]:[m.refs[2]]
  const witnesses=['R32.3 核对图与旁注']

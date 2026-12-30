@@ -297,14 +297,33 @@ test('本机材料映射去掉原始描述、检索提示和图片信息，重�
    ['PBR6UFUV7','经络','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'经筋 皮部'],
    ['PBR8Y5K6X','三焦','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'元气 诸气'],
    ['PBR73HB6M','分类','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'奇恒'],
-   ['PBR3D3FVN','分类','比类','职官','比','职分','内部样例','教学示例',ref,'职官']],
+   ['PBR3D3FVN','分类','比类','职官','比','职分','内部样例','教学示例',ref,'职官'],
+   ...['PARW3VZF2','PARE8NQYP','PARANS5LQ','PARQFLBFZ','PBR9EWKCQ','PBRPBTG5W','PBRSKXQ7U','PAR7DRDH8','PARV6FE3R','PBR7H88UY','PBRSJMTLL']
+     .map(id=>[id,'主题','关系','本机提问','连到','设例','说明','只作对照',ref,'分类'])],
   paths:[['T54','取象','内部样例','取象',['PBRE8GMNV']]],
-  figures:[['A图1','内部样例','比较','两种语境','分读','含义','练习','',ref,[]]],
+  figures:[['A图1','内部样例','比较','两种语境','分读','含义','练习','',ref,[]],
+   ...[['方位','先天八卦'],['方位','上下左右'],['时间','晨午夕夜'],['生成','由下到上']]
+     .map(([group,name],i)=>['A图'+(i+2),'内部样例',group,name,'内部样例','内部样例','内部样例','',ref,[]])],
   chapters:[[ref,'内部样例',ref,['S00']],[ref,'内部样例',ref,['PBRE8GMNV']]],
   trials:{R09:{steps:[{},{}]},R31:{quiz:{}}}
  }))
- const a=await editPacket(data),b=await editPacket(data)
+ const previous=new Set()
+ const a=await editPacket(data,(id,key)=>{previous.add(id);assert(key)})
+ const b=await editPacket(data)
+ assert.equal(previous.size,9)
+ const diagrams=a.figures.slice(1)
+ for(const [i,key] of [/正位.*上南为乾.*下北为坤.*东配离.*西配坎/,/太阳、太阴分别在上、下.*少阳、少阴分别在左、右/,
+   /清晨的少阳.*正午的太阳.*傍晚的少阴.*夜间的太阴/,/逐层加画.*先分两仪.*成四象.*得八卦/].entries()){
+   assert.match(diagrams[i].slice(1,7).join(''),key)
+   assert.equal(diagrams[i][8],a.cards[0][8])
+ }
  assert.deepEqual(a,b)
+ const revised=a.cards.slice(7)
+ assert.equal(revised.length,11)
+ for(const [i,key] of ['离配火','变化两端','对照营气','母子间的影响','心中构成','肉轮','卫外与濡养','天与地','回看四脏','怎样带动轮','共同转动'].entries()){
+   assert.equal(revised[i][8],a.cards[0][8])
+   assert(revised[i].slice(3,7).join('').includes(key))
+ }
  assert.doesNotMatch(JSON.stringify(a),/内部样例|edition|source/)
  assert(!JSON.stringify(a).includes(ref))
  assert.match(a.cards[0][8],/^AR[A-HJ-NP-Z2-9]{6}$/)

@@ -14,9 +14,10 @@ export async function readPacket(input){
  if(!input||(typeof input!=='string'&&input.size!==packetBytes))throw Error(error)
  const data=typeof input==='string'?new TextEncoder().encode(input):new Uint8Array(await input.arrayBuffer())
  if(data.byteLength!==packetBytes||await checksum(data)!==packetSha)throw Error(error)
- const packet=await editPacket(data)
+ const previous=new Map()
+ const packet=await editPacket(data,(id,title)=>previous.set(id,cleanBook(title)))
  if(packet.schema!=='guanluo.reader/2'||packet.scope!=='local-study'||packet.review!=='pending')throw Error(error)
- const entries=new Map(),aliases=new Map(),buckets=new Map(),terms=new Map()
+ const entries=new Map(),aliases=new Map(),buckets=new Map(),terms=new Map(),subjects=new Map()
  const pack=(x,id,tag)=>{
    const item={...x,id,tag,private:true,organs:[],tags:[],rows:x.rows||[],next:x.next||[]}
    entries.set(id,item)
@@ -31,6 +32,13 @@ export async function readPacket(input){
    const title=a+' · '+verb+b
    pack({title,answer:why,limit,bids,keywords:[theme,names].join(' '),
     rows:[{group:kind,from:a,verb,to:b,note:why,kind,bids}]},key,'研读卡 · '+kind)
+   // Exact subjects are optional alternatives. Never change the first
+   // teacher result or fold two homonyms into a single private card.
+   const subject=cleanBook(a)
+   if(subject){
+     if(!subjects.has(subject))subjects.set(subject,[])
+     subjects.get(subject).push(key)
+   }
  }
  for(const [key,title,group,a,verb,b,why,limit,anchors,next] of packet.figures){
    const bids=anchors.split(' ')
@@ -93,6 +101,11 @@ export async function readPacket(input){
    if(!q)return []
    const exact=aliases.get(q)
    if(exact)return [exact]
+   // An exact earlier heading is a search key, never an answer or a
+   // second version of the same card. Keep ambiguous headings separate.
+   const known=[]
+   for(const [id,word] of previous)if(word===q)known.push(entries.get(id))
+   if(known.length)return known.slice(0,limit)
    const path=pathFor(q)
    const figs=path?null:figures(q)
    if(figs)return figs
@@ -117,7 +130,8 @@ export async function readPacket(input){
    }
    return nearReadings(q,lookup,limit)
  }
- return {find,near,definitions,paths,pathFor,findChapters:()=>[...entries.values()].filter(t=>t.tag==='篇目'),get:key=>entries.get(key),size:entries.size,terms:terms.size,
+ const sameSubject=term=>(subjects.get(cleanBook(term))||[]).map(id=>entries.get(id))
+ return {find,near,definitions,paths,pathFor,sameSubject,findChapters:()=>[...entries.values()].filter(t=>t.tag==='篇目'),get:key=>entries.get(key),size:entries.size,terms:terms.size,
   cards:packet.cards.length,figures:packet.figures.length,chapters:packet.chapters.length,
   expanded:packet.expanded,trials:packet.trials}
 }

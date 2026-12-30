@@ -14,7 +14,7 @@ const prompts=['谈气的布达与调节。','这里关心水道通行。','从�
 function why(s,intersection){
  const {query:q,job:j,idea:a}=s
  if(q===2){
-   const option=i=>[jobs[i],i===j?'只按当前的动词和对象读。功能的分类不能拿来计算器官数量。':'三焦另有这方面的说法，所述对象却和本栏不同。']
+   const option=i=>[jobs[i],i===j?['这格关心气的调节。','这一栏沿水道读通行。','要看饮食所化的部分如何布散。'][j]+'不要把职分数当成器官数。':'三焦另有这方面的说法，所述对象却和本栏不同。']
    return ask('三焦 · 这一次在问什么？',j+1,option(j),option((j+1)%3),option((j+2)%3))
  }
  if(q===1){

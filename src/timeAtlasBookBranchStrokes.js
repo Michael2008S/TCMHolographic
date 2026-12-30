@@ -27,7 +27,7 @@ function bars(x,y,code,where=-1){
 }
 function count(code,seed){
  const value=code.length-[...code].filter(b=>b==='1').length
- const item=j=>[j+' 阴画',j===value?'每层断开的两段合起来才算一画。':'从底往上数断画。不要把每段短线当作一画。']
+ const item=j=>[j+' 阴画',j===value?'从下往上是'+form(code)+'。同一层的两段合算一画。':'从底往上数断画。不要把每段短线当作一画。']
  return ask('当前主图上有几层是阴画？',seed,item(value),item((value+1)%4),item((value+3)%4))
 }
 function tree(s,yi){
@@ -35,7 +35,7 @@ function tree(s,yi){
  const pair=code.length===1?n:n>>Number(full)
  const two=names[pair-4]
  const name=full?yi.trigram(code):code.length===2?two:marks[+code]+'画'
- const choice=k=>[levels[k],k===where?'只有这一层与另两层不同。':'要找单独出现的那一画。']
+ const choice=k=>[levels[k],k===where?'在'+form(code)+'中，只有'+levels[k]+'是'+marks[+code[k]]+'画。':'要找单独出现的那一画。']
  const none=['没有少数画',where<0?'三层都是同一种画。':'有一画恰好只出现一次。']
  const first=count(code,n)
  const second=full?ask('哪一层可以按少数画另问取义？',Math.floor(n/2),
@@ -64,8 +64,8 @@ function twins(s,yi){
  const other=pattern(x),a=register(b),c=register(other)
  const same=yi.echoes(b+other).map((v,k)=>v?'反':levels[k]+'同')
  const score=yi.count(b)+yi.count(other)
- const grades=k=>[k+' 阳画',k===score?'左右合看，只数连画。':'两边一共六画，复核每一层的连断。']
- const which=i=>[i?levels[i-1]+'同':'逐画相反',i===j?i?'这一处已经破坏了互反条件。':'三层都逐一相反。':'只在同一高度比两边的画。']
+ const grades=k=>[k+' 阳画',k===score?'只数连画，左侧有'+yi.count(b)+'画，右侧有'+yi.count(other)+'画。':'两边一共六画，复核每一层的连断。']
+ const which=i=>[i?levels[i-1]+'同':'逐画相反',i===j?i?'两边的'+levels[i-1]+'都是'+marks[+b[i-1]]+'画，另外两层依旧相反。':'三层都逐一相反。':'只在同一高度比两边的画。']
  return {focus:'核对两组',questions:[ask('哪一层没有互反？',n+j,which(j),which((j+1)%4),which((j+3)%4)),
    ask('两侧合计有多少阳画？',n,grades(score),grades(score===2?3:2),grades(score===4?3:4))],
    controls:row('对面候选 · 试改一画','broken',['照原格','底画','中画','上画'],j,4),
@@ -81,7 +81,7 @@ function twins(s,yi){
 const baseOf=n=>[0,1,2,4].includes(n%8)?8:15
 function family({node:n},yi){
  const root=baseOf(n),k=minor(n),b=pattern(n)
- const choice=i=>[i<0?'没有改动':levels[i],i===k?'在底图里核对每个位置。':'只查发生改变的位置。']
+ const choice=i=>[i<0?'没有改动':levels[i],i===k?(i<0?'三层都与底图相同。':levels[i]+'从'+marks[+pattern(root)[i]]+'画换成'+marks[+b[i]]+'画。其余两层相同。'):'只查发生改变的位置。']
  const label=k<0?'两亲之一':'六子之一'
  return {focus:'从'+yi.trigram(pattern(root))+'出发',questions:[ask('和底图相比，改了哪里？',n,choice(k),choice((k+1)%3),choice((k+2)%3)),
    ask('按这一组比方，主图算哪类？',k+2,[label,k<0?'底图保持三画相同。':'只动底图中的一画，六种变化分别归组。'],

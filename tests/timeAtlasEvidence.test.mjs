@@ -1393,3 +1393,163 @@ test('V5.185 图上提示与核对后的讲解一起随材料收放，不能拿�
    assert.deepEqual(t.pick('supply',0),normal)
  }
 })
+
+test('V5.186 同词四路均能落到题面，撤去提问只剩分路，不给出隐藏题的答案',async()=>{
+ const {readingPaths,readingKinds,wordPath,studyIntent}=await import('../src/timeAtlasReadingPaths.js')
+ const {lessons}=await import('../src/timeAtlasStudy.js')
+ const seen=new Set()
+ assert.equal(readingPaths.length,9)
+ assert.equal(wordPath('气'.repeat(2)),undefined)
+ for(const [i,{words,steps}] of readingPaths.entries()){
+   for(const name of words){
+     assert(!seen.has(name));seen.add(name)
+     assert.equal(wordPath(name),i)
+   }
+   assert.equal(steps.length,4)
+   const t=open(186,{term:i})
+   for(const k of [0,1,2,3]){
+     const {version,selection,label,prompt}=studyIntent(i,k)
+     const m=course(version)||lessons.find(x=>x.version===version)
+     assert(m)
+     for(const key of Object.keys(selection))assert(Object.hasOwn(m.initial,key)&&!['first','second','checked'].includes(key),version+' '+key)
+     const view=m.render({...m.initial,...selection},c)
+     if(version>=133)assert(view.waiting)
+     t.pick('intent',k)
+     assert(t.read().plot.includes(prompt))
+     assert(!t.read().plot.includes('入口 · V5.'))
+     const result=solve(t,readingKinds[k],'保留并另列')
+     assert(result.plot.includes('入口 · V5.'+version+' '+label))
+     assert.deepEqual(result.links[0].selection,selection)
+     assert.equal(result.links[0].version,version)
+     t.pick('shown',0);retained(t,'second')
+     const blank=solve(t,'先问目的','保留并另列')
+     assert(!blank.plot.includes(prompt))
+     assert(!blank.plot.includes('入口 · V5.'))
+     assert.equal(blank.links.length,1)
+     t.pick('shown',1);retained(t,'second')
+   }
+ }
+ const t=open(186,atRow('qi',3,186))
+ solve(t,'概念','保留并另列')
+ t.pick('request',1);retained(t,'first');solve(t,'概念','给出候选')
+ t.pick('request',2);retained(t,'first');solve(t,'概念','先读内置课')
+})
+
+test('V5.186 逐个核对本卡入口与换题对照，题面和材料须同处一个预设，进入时不保留答案',async()=>{
+ const {practiceCardKeys,cardPractices,comparePractices,compareReadings}=await import('../src/timeAtlasCardPractices.js')
+ for(const get of [cardPractices,comparePractices])assert.deepEqual(get('example'),[])
+ const direct=new Set(),nearby=new Set()
+ let checked=0,comparisons=0
+ for(const id of practiceCardKeys()){
+   const destinations=new Set()
+   for(const {mode,version,selection,prompt} of [...cardPractices(id),...comparePractices(id)]){
+     const note=id+' · '+version
+     assert(!destinations.has(version),note)
+     destinations.add(version)
+     const initial=course(version).initial
+     assert.equal(mode,7)
+     for(const key of Object.keys(selection)){
+       assert(Object.hasOwn(initial,key),note)
+       assert(!['first','second','checked'].includes(key),note)
+     }
+     const t=open(version,selection),view=t.read()
+     assert(view.waiting&&t.s.first===-1&&t.s.second===-1&&!t.s.checked,note)
+     const comparison=compareReadings(version,t.s).find(x=>x.id===id)
+     if(prompt){
+       assert(!view.cards.includes(id),note)
+       assert.equal(comparison?.prompt,prompt,note)
+       nearby.add(id)
+       comparisons++
+     }else{
+       assert(view.cards.includes(id),note)
+       assert(!comparison,note)
+       direct.add(id)
+       checked++
+     }
+   }
+ }
+ assert(direct.size>=324&&checked>=339)
+ assert(nearby.size>=26&&comparisons>=26)
+})
+
+test('V5.186 旧题回到指定一栏，旁读有相互入口。两者都不增加本题依据',async()=>{
+ const {earlierTopic,companionCards,revisit,shared}=await import('../src/timeAtlasCardTopics.js')
+ const {lessons}=await import('../src/timeAtlasStudy.js')
+ const {cardPractices}=await import('../src/timeAtlasCardPractices.js')
+ const rows=new Set()
+ assert.equal(revisit.length,62)
+ assert.equal(shared.length,30)
+ for(const [id,version,name,selection] of revisit){
+   assert(!rows.has(id))
+   rows.add(id)
+   assert.deepEqual(cardPractices(id),[])
+   const {mode}=earlierTopic(id)
+   assert.deepEqual(earlierTopic(id),{version,name,mode,selection})
+   assert.equal(mode,version<13?6:7)
+   if(version===8){
+     assert.deepEqual(Object.keys(selection).sort(),['dir','hold','lens'])
+     assert(c.yi.direction[selection.dir])
+   }else if(version===12){
+     assert(Number.isInteger(selection.pattern)&&selection.pattern>=0&&selection.pattern<64)
+   }else{
+     const m=course(version)||lessons.find(x=>x.version===version)
+     assert(m)
+     for(const key of Object.keys(selection))assert(Object.hasOwn(m.initial,key))
+     const current=m.render({...m.initial,...selection},c)
+     assert(current.title&&!JSON.stringify(current).includes('undefined'))
+   }
+ }
+ const checked=new Set()
+ for(const [a,b]of shared){
+   assert.notEqual(a,b)
+   assert(!checked.has(a))
+   checked.add(a)
+   assert.equal(earlierTopic(a),undefined)
+   assert.deepEqual(cardPractices(a),[])
+   assert.deepEqual(companionCards(a),[b])
+   assert(companionCards(b).includes(a))
+ }
+ assert.deepEqual(companionCards('example'),[])
+})
+
+
+test('V5.186 同一提问换材料时，回看能指出图中这一例，答错后也给同一解释',()=>{
+ const notes=(v,patch,k='contrast')=>{
+   const l=course(v),s={...l.initial,...patch}
+   const at=(first,second)=>l.render({...s,first,second,checked:1},c)
+   const answer=at(0,0)
+   const pair=[...answer.plot.matchAll(/data-study="(?:first|second)" data-value="(\d)" aria-pressed="(?:true|false)" data-verdict="right"/g)].map(t=>+t[1])
+   assert.equal(pair.length,2)
+   const good=at(...pair)[k].split('<br>').at(-1)
+   const retry=at(...pair.map(j=>(j+1)%3))[k]
+   assert(retry.endsWith(good))
+   return good
+ }
+ assert.match(notes(157,{lens:2}),/连、连、连/)
+ assert.match(notes(157,{lens:2,swap:1}),/断、断、断/)
+ assert.match(notes(158,{spot:2,beat:0}),/只开了形状/)
+ assert.match(notes(158,{spot:2,shape:0}),/只开了动势/)
+ for(const [gates,hint] of [/都收起/,/只展开局部/,/只展开通路/,/分别打开/].entries())
+    assert.match(notes(160,{edge:6,gates}),hint)
+ for(const [job,hint]of [/气的调节/,/沿水道/,/饮食所化/].entries())
+    assert.match(notes(162,{query:2,job}),hint)
+ assert.match(notes(163,{entry:4}),/五神/)
+ assert.match(notes(163,{entry:8}),/五志/)
+ assert.match(notes(174,{chart:5,spot:1}),/2 条.*甲的连线、朝上的箭头/)
+ assert.match(notes(174,{chart:5,spot:2}),/2 条.*甲的连线、朝下的箭头/)
+ assert.match(notes(174,{chart:7,layer:1},'bodyText'),/转述.*中间一组/)
+ assert.match(notes(180,{mode:2,stage:0}),/四种.*中层和外层/)
+ assert.match(notes(180,{mode:2,stage:1}),/两种.*外层未读/)
+ assert.match(notes(181,{node:10}),/断、连、断.*中画是连画/)
+ assert.match(notes(181,{node:10,mode:1}),/左侧有1画，右侧有2画/)
+ for(const pattern of [0,63])for(let at=0;at<6;at++){
+   const note=notes(183,{pattern,rule:3,at},'bodyText')
+   assert(note.includes(pattern?'现在是连画':'现在是断画'))
+   assert(note.endsWith((!!pattern===!(at%2))?'，当位。':'，未当位。'))
+ }
+ for(let at=0;at<6;at++){
+   const note=notes(184,{op:4+at},'bodyText')
+   assert(note.includes('动了'+c.lab.levels[at]+'位，要与'+c.lab.levels[(at+3)%6]+'位合看'))
+ }
+ for(const op of [10,11])assert(notes(184,{op},'bodyText').includes('另一组还有'+(op===10?3:6)+'层'))
+})

@@ -57,12 +57,12 @@ function trial(pattern,op,c){
  }else if(op<10){
    rule='只改'+c.lab.levels[at]+'位。下组三层与上组三层同位配成一对。'
    const changed=out.pairs.findIndex((b,i)=>b!==a.pairs[i])
-   const choice=i=>[['初与四','二与五','三与上'][i],'看同位两画是否有别。另两对均未触及。']
+   const choice=i=>[['初与四','二与五','三与上'][i],i===changed?'这次动了'+c.lab.levels[at]+'位，要与'+c.lab.levels[(at+3)%6]+'位合看。':'这一对的两画都保留原样。']
    question=ask('哪对的相应关系与原先不同？',seed,choice(changed),choice((changed+1)%3),choice((changed+2)%3))
  }else{
    rule='三画的两组正好拼成六层。这里把选中的单位完整保留，不裁短。'
    const total=op===10?9:12
-   question=ask('这两组完整拼起来，共要几层？',seed,[total+' 层','左边已经有六层，容不下另一组。'],['6 层','两组三画才能排满六层。'],[(21-total)+' 层','先数清另一组有几层。'])
+   question=ask('这两组完整拼起来，共要几层？',seed,[total+' 层','左边已满六层。另一组还有'+(total-6)+'层，完整叠加会超出六画。'],['6 层','两组三画才能排满六层。'],[(21-total)+' 层','先数清另一组有几层。'])
  }
  return {a,out,at,question,pair,target,rule,mate}
 }

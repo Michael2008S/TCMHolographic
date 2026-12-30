@@ -13,6 +13,7 @@ import {zang} from './timeAtlasStudyZang.js'
 import {shelves,shelfNames,topicBook} from './timeAtlasLibrary.js'
 import {materialIndex} from './timeAtlasStudyContext.js'
 import {pick,row,group} from './timeAtlasStudyKit.js'
+import {compareReadings} from './timeAtlasCardPractices.js'
 
 export const lessons=[zang,material,water,mind,fuLesson,network,rivers,elements,yinYang,constitution,reasoning,materiaMedica]
 // Exact local terms only. Unrecognised questions, private information and
@@ -40,12 +41,17 @@ export function setupStudy($,render,studySource){
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
  // SVG serialization changes empty tags. Compare the supplied plot instead,
  // so pausing an opt-in animation keeps the actual frame and keyboard focus.
- let currentPlot,tabAnswers={},paths
+ let currentPlot,currentRelated,tabAnswers={},paths,returnRow
  const goDeeper=(version,s)=>paths?.(shelves,version,s)||[]
  function fill(id,markup){
    if(id==='studyGraphic'){
      if(currentPlot===markup)return
      currentPlot=markup
+   }else if(id==='studyRelated'){
+     // Opening a native details element changes its serialized HTML.
+     // Keep it and the focused control when only the quiz is redrawn.
+     if(currentRelated===markup)return
+     currentRelated=markup
    }
    const el=$(id)
    if(el.innerHTML!==markup)el.innerHTML=markup
@@ -68,10 +74,13 @@ export function setupStudy($,render,studySource){
    const entry=catalogue.find(l=>l.version===v)
    return expanded?.has(v)?{...entry,...expanded.get(v)}:entry
  }
- function select(v,patch,linked=false){
+ function select(v,patch,linked=false,fromDesk){
    const target=resolve(v)
    if(!target)return
    if(!linked)trail.length=0
+   // Local callback only. Never mixed into lesson state, search or sharing.
+   returnRow=fromDesk
+   currentRelated=undefined
    if(lesson.render)memory.set(lesson.version,{...state})
    lesson=target
    tabAnswers={}
@@ -93,11 +102,12 @@ export function setupStudy($,render,studySource){
    $('studyNext').disabled=v===(batch?shelves.at(-1).version:24)
    $('studyVersion').textContent=title(lesson)
    const prev=trail.at(-1)
-   $('studyTrail').hidden=!prev
+   $('studyTrail').hidden=!prev&&!returnRow
+   const revisit=returnRow?pick('returnRow',0,'返回选读行'):''
    // A source title or its link label can contain the solution.
-   if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>')
-   else if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>')
-   else fill('studyTrail','')
+   if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>'+revisit)
+   else if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>'+revisit)
+   else fill('studyTrail',revisit)
  }
  function update(on,clock,clocks){
   active=on;kit.clock=clock;kit.clocks=clocks
@@ -168,10 +178,11 @@ export function setupStudy($,render,studySource){
    if(key==='back'){
      const prev=trail.pop()
      if(!prev)return
-     select(prev.version,prev.state,true)
+     select(prev.version,prev.state,true,prev.returnRow)
      answer=prev.answer
      tabAnswers=prev.tabAnswers
      render()
+     if(prev.evidenceOpen)$('studyRelated').querySelector('details')?.setAttribute('open','')
      ;($(prev.parent)?.querySelector(prev.selector)||$('studyHeading')).focus({preventScroll:true})
      ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
      return
@@ -179,10 +190,20 @@ export function setupStudy($,render,studySource){
    const follow=(view,item)=>{
      if(!item||!resolve(item.version))return false
      if(trail.length>=24)trail.shift()
-     trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,
+     trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,returnRow,
+       evidenceOpen:!!$('studyRelated').querySelector('details[open]'),
        why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
-     select(item.version,item.selection,true)
+     select(item.version,item.selection,true,item.returnRow)
      return true
+   }
+   if(key==='returnRow'){
+     const view=lesson.render?.(state,kit)
+     if(view&&returnRow)returnRow(item=>{
+       if(!follow(view,item))return
+       render()
+       $('studyHeading').focus({preventScroll:true})
+     })
+     return
    }
    if(target)select(target)
    else if(key==='retry')load()
@@ -218,7 +239,8 @@ export function setupStudy($,render,studySource){
  }
  function openSource(){
    const v=lesson.render?.(state,kit)
-   if(v&&!v.waiting)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids}:undefined)
+   if(v&&!v.waiting)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids,
+     comparisons:compareReadings(lesson.version,state)}:undefined)
  }
  return {act,select,update,openSource}
 }
