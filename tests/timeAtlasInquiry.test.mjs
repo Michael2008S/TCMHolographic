@@ -321,3 +321,36 @@ test('V5.192 汗尿恰共用四段，撤段不删另一支。反向查图不改�
    assert.equal(atRow(id,index,192).angle,angle)
  }
 })
+
+test('V5.193 四类气化逐端遮掉，只见运动方向时不填变化关系',async()=>{
+ const {how,usage,forms}=await import('../src/timeAtlasBookQi.js')
+ for(const [form,[a,b]]of forms.entries()){
+   const t=open(193,{form,kind:form})
+   solve(t,how[form],a+'化'+b)
+   t.pick('lens',1);retained(t,'second')
+   recheck(t,'first',usage[form])
+   for(const n of [1,2,3,4]){
+     t.pick('middle',n);retained(t,'first')
+     recheck(t,'second','只有方向')
+   }
+   t.pick('middle',5);recheck(t,'second','还缺关系')
+   for(const n of [1,2]){
+     t.pick('endpoints',n)
+     const v=recheck(t,'second',n===1?'缺终点':'缺起点')
+     assert.match(v.plot,/？/)
+     assert(!v.scene)
+   }
+ }
+ const t=open(193,atRow('jing',7,193))
+ solve(t,'此项有据','气化形')
+ t.pick('given',0)
+ const v=recheck(t,'first','只知来路')
+ assert.equal(v.links[1].selection.axis,1)
+ t.pick('lens',3);recheck(t,'first','此项有据')
+ t.pick('lens',4);recheck(t,'first','分类依据')
+ t.pick('lens',5);recheck(t,'first','先分用途')
+ t.pick('sense',1);recheck(t,'first','本段合称')
+ t.pick('sense',2);recheck(t,'first','多义待辨')
+ t.pick('sense',3);recheck(t,'first','先辨语境')
+ assert.deepEqual(into(78,{tab:0,axis:2},193),{lens:3,given:1})
+})

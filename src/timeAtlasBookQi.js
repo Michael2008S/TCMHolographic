@@ -16,7 +16,7 @@ function levels({term:i},c,controls){
   ...across([reading('对照四种气化',28,{tab:1}),reading('查狭义气的功用',14,{qi:24})]),
   quiz:['要说明“升、降、出、入”，先看哪一层？',['气机','气化形式'],0,'气机说运动，气化说变化。']}
 }
-const forms=[
+export const forms=[
  ['气','形','气血','读气参与生血。生血与推动血行是两个问题。','blood',5],
  ['形','气','精气','书中谈精气之间的转化。此处单取精化气的一面。','qi',8],
  ['形','形','精血','书中另有肾精、生髓、化血的解释，中间的“髓”要留下。','jing',6],
@@ -37,7 +37,7 @@ function changeView({form:i},c,controls){
    quiz:['点到相邻一格，就表示下一阶段吗？',['表示下一步','只是在换分类'],1,'选择两个端点的词义。先后和中间环节要另找材料。']}
 }
 export const branches=['元气','宗气','营气','卫气']
-const how=['先天为本，后天充养','还要合入清气','直接取资','直接取资']
+export const how=['先天为本，后天充养','还要合入清气','直接取资','直接取资']
 export const spread=['三焦通行','聚在胸中','脉内运行','脉外与肌表']
 export const usage=['激发与推动','呼吸与行血','濡养与化血','卫外与温养']
 function nourish({kind:i,ask:j},c,controls){

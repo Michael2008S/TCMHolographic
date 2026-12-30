@@ -288,6 +288,15 @@ const entries=[
  [192,{"angle":11},'PARSMFTCV'],
  [192,{},'PBR253PUC'],
  [192,{"angle":14},'PBREHNMLS'],
+ [193,{},'PARE8NQYP'],
+ [193,{"kind":1},'PAR6HCXGR'],
+ [193,{"kind":2,"lens":1},'PARANS5LQ'],
+ [193,{"middle":2},'PAR5VN5UW'],
+ [193,{"lens":2},'PBRVEZ4SD'],
+ [193,{"lens":3},'PBRDYWZ3M'],
+ [193,{"lens":4},'PBR24XT7S'],
+ [193,{"lens":5,"sense":1},'PBRZD6UJY'],
+ [193,{"kind":3,"lens":1},'PBR3CHRM4'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -342,6 +351,11 @@ const comparisons=[
  ['PBRPDGPTL',192,{"angle":1},'另一处通行解释能否把缺口自动补上？'],
  ['PBR5PSVLH',192,{"angle":5},'上下相通的比方和具体去路，各要核对哪两个端点？'],
  ['PBR59HGDQ',192,{"angle":8},'换成疏泄的程度，能照搬上一问的方向判断吗？'],
+ ['PARAUKVRC',193,{"sense":3,"lens":5},'两种写法并排时，要从哪里看出各自的语境？'],
+ ['PARZGHPBZ',193,{"sense":2,"lens":5},'只留一个字，能说明谈的是学说还是一项活动吗？'],
+ ['PARZFCYU5',193,{"sense":0,"lens":5},'对象相同而解释不同，是否多出一种实体？'],
+ ['PBR6F7AFQ',193,{"lens":2,"given":0},'存取的比方与来源说明能回答同一问吗？'],
+ ['PAR5ZKGQG',193,{"sense":3},'换成哲学层面的讨论，还能照用医理的分类吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

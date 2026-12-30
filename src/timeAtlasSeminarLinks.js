@@ -1510,6 +1510,26 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='从汗、尿两端反查共用段'
    }
+   if(item.version===193){
+     if(version===14&&s.tab===0)selection={kind:s.qi>=10&&s.qi<14?s.qi-10:0,lens:s.qi>=20?1:0}
+     else if(version===28&&s.tab===1)selection={form:s.form}
+     else if(version===28&&s.tab===2)selection={kind:s.kind,lens:s.ask===2?1:0}
+     else if(version===29&&s.tab===2)selection={sense:1,lens:5}
+     else if(version===35&&s.tab===2)selection={lens:2}
+     else if(version===45&&s.tab===0)selection={sense:3,lens:5}
+     else if(version===69&&s.tab===1)selection={kind:3,lens:2}
+     else if(version===71&&s.tab===0&&s.meaning===3)selection={sense:1,lens:5}
+     else if(version===78&&s.tab===0)selection={lens:s.axis===3?4:s.axis===2?3:2,given:Number(s.axis!==1)}
+     else if(version===95&&s.tab===0&&s.dispute===2)selection={lens:4}
+     else if(version===102&&s.tab===0)selection={kind:[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]][s.pair][s.focus]}
+     else if(version===103)selection={lens:4}
+     else if(version===132&&s.tab===0)selection={kind:3,lens:1}
+     else if(version===139&&s.extra)selection={kind:(s.extra-1)%4,lens:Number(s.extra>4)}
+     else if(version===153)selection={lens:5,sense:s.given?3:2}
+     else if(version===192&&[10,11].includes(s.angle))selection={middle:s.angle===10?3:4}
+     else continue
+     label='先辨来路，再补气化两端'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
