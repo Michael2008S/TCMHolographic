@@ -405,6 +405,11 @@ const entries=[
  [208,{"limit":2},'PARJWQ568'],
  [208,{"model":1,"limit":2},'PAR2JGYKY'],
  [208,{"model":1,"edge":2},'PARQFLBFZ'],
+ [209,{"mode":1},'PARAC2U6X'],
+ [209,{},'PBR2KJW5F'],
+ [209,{"note":4},'PBR9EWKCQ'],
+ [209,{"pair":1},'PBRVDHRFH'],
+ [209,{"mode":1},'PBRU524Q3'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -497,6 +502,12 @@ const comparisons=[
  ['PARDQ624F',206,{"aside":3},'用时序作类比与取得当天的天气记录，材料有何不同？'],
  ['PART64QYJ',207,{"panel":1,"stance":3},'从图上两点讲到做人留余地，问题换到了什么层次？'],
  ['PARZW6VEU',208,{"probe":3},'只借分类方式，转回医理后哪一种说明必须另找？'],
+ ['PAREWMZF2',209,{"mode":1,"note":1},'把两种“应”放在一起，留下的是哪一层相似？'],
+ ['PARSEPFK2',209,{"aim":1,"note":2},'一条弯线还缺什么才能给出速度？'],
+ ['PARV5GJPZ',209,{"mode":1,"note":3,"look":2},'改标记的间距会不会多出一条已登记的联系？'],
+ ['PARXNQHZA',209,{"note":5},'从枝条的样子转成行为要求，在哪一步换了问题？'],
+ ['PARY33U46',209,{"note":4},'辨出字的轮廓和解释抽象含义，哪一步还要补材料？'],
+ ['PARKKKLF2',209,{"note":6},'换到另一个领域，同用一个词就能搬用原有解释吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

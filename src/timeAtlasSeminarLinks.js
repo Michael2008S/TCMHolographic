@@ -1745,6 +1745,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='拆开归组框和三条作用线'
    }
+   if(item.version===209){
+     if(version===31&&s.tab===0)selection={mode:1,note:s.rule===3?1:3}
+     else if(version===44&&s.tab===0)selection={seen:Number(!s.bark),note:s.question>=2?4:0}
+     else if(version===123)selection={mode:1,note:s.tab===1?3:1}
+     else if(version===151)selection={pair:Number(s.record===0),note:6}
+     else if(version===152)selection={seen:Number(s.rightNote!==2),look:s.words,pair:s.rightNote===1?2:0}
+     else if(version===169)selection={aim:s.side===4?2:s.side===5?1:0,pair:3}
+     else if(version===177)selection={seen:s.show,aim:Number(s.task===1),extra:s.motion}
+     else if(version===185)selection={pair:s.third===4?3:s.third===0?0:1,seen:Number(s.supply!==3),look:s.reverse}
+     else if(version===187)selection={note:6,seen:s.note}
+     else if(version===208)selection={mode:Number(s.probe!==3),note:s.probe===3?6:3}
+     else continue
+     label='保留最小相似点，再换一例'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
