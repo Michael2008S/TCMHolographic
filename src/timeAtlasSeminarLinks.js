@@ -1561,6 +1561,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='保留听闻记录，另换神志问法'
    }
+   if(item.version===196){
+     if(version===17&&s.tab===1&&(s.addendum||[0,4,5].includes(s.item)))selection=s.addendum?{subject:1}:{subject:s.item===0?3:s.item===4?2:0,vessel:s.item===0?1:0}
+     else if(version===35&&[0,3].includes(s.tab))selection={subject:s.tab===0||s.sequence===1?1:0,kind:Number(!s.tab)}
+     else if(version===85&&s.tab===0)selection={vessel:s.vessel,subject:s.subject,given:s.subject?s.extend:1,kind:s.subject,basis:Number(s.focus===3),paint:s.paint}
+     else if(version===85&&s.tab===2||version===107&&s.tab===1)selection={subject:1,kind:s.kind}
+     else if(version===104&&s.tab===0)selection={subject:1,kind:1,given:s.proof}
+     else if(version===108&&s.tab<2)selection={subject:Number(s.sequence===1)}
+     else if(version===145&&[5,11,15,17].includes(s.subjectNo))selection={subject:[15,17,5,11].indexOf(s.subjectNo),count:1+s.unique}
+     else if(version===162&&s.set===1)selection={subject:2,count:1+s.unique}
+     else continue
+     label='把名单、联系、位置分栏'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

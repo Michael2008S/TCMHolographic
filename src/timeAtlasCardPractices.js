@@ -309,6 +309,13 @@ const entries=[
  [195,{"layer":3},'PBRVMLLNU'],
  [195,{"layer":4,"index":3},'PBRFX3T4H'],
  [195,{"layer":3,"index":1},'PBRYJMR36'],
+ [196,{},'PBRCDCY4P'],
+ [196,{"subject":2},'PBRHCXDLM'],
+ [196,{"subject":3,"vessel":1},'PBRNSJ4PX'],
+ [196,{"subject":3,"vessel":1},'PBR4CKXHX'],
+ [196,{},'PBRCQGKF4'],
+ [196,{"subject":1},'PBRSVVAQV'],
+ [196,{"subject":1,"kind":1},'PBR59W3UJ'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -373,6 +380,8 @@ const comparisons=[
  ['PBR82GCTD',195,{"index":3},'思字的写法能否单独证明思考在哪一步？'],
  ['PBRGQCQUL',195,{"layer":1,"index":0},'统摄与所藏可以并谈，能据此圈出位置吗？'],
  ['PBR86DZZ5',195,{"layer":5,"index":3},'借怒说调达，和从声音推测当事人感受有何不同？'],
+ ['PBRPKPMRM',196,{"kind":2,"subject":1,"basis":1,"vessel":2},'海的比方说的是范围，还是图上能找到的一处？'],
+ ['PBR6TAQ72',196,{"subject":1,"kind":1},'解释封藏的意象能代替显出路线的材料吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
