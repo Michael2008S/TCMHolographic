@@ -1584,3 +1584,27 @@ test('V5.227 六种方向分别试五个名称与四种材料，单独改变方�
  solve(t,'高低趋向','另有举例')
  t.pick('note',3);retained(t,'first');recheck(t,'second','暂不归名')
 })
+
+test('V5.228 从生成追到濡养，推动另留，约束两行共用一份说明，缺项不当零',()=>{
+ const t=open(228)
+ solve(t,'不止一份','跨层共用')
+ t.pick('mask',254);retained(t,'second');recheck(t,'first','不止一份')
+ let a=t.pick('trace',8)
+ assert.equal(t.s.lane,3);assert.match(a.plot,/记录甲 · 待补/)
+ a=t.pick('trace',0);assert.equal(t.s.lane,0)
+ t.pick('index',1);t.pick('mask',252)
+ solve(t,'一份','同层共用')
+ t.pick('index',2);t.pick('mask',248)
+ solve(t,'仍缺材料','此行独用')
+ t.pick('lane',1);t.pick('index',5);solve(t,'不止一份','此行独用')
+ t.pick('lane',2);solve(t,'一份','同层共用')
+ a=t.pick('mask',216)
+ assert.equal((a.plot.match(/缺据/g)||[]).length,2)
+ recheck(t,'first','仍缺材料')
+ for(let lane=0;lane<4;lane++)for(let mask=0;mask<256;mask++){
+  const start=[0,4,6,8][lane],x=course(228),s={...x.initial,lane,mask,index:start}
+  const view=x.render(s,c)
+  const seen=[...new Set([ [0,1,2,1],[3,4],[5,5],[0,6,7] ][lane].filter(k=>mask&(1<<k)))]
+  assert.equal((view.plot.match(/缺据/g)||[]).length,[ [0,1,2,1],[3,4],[5,5],[0,6,7] ][lane].filter(k=>!seen.includes(k)).length)
+ }
+})

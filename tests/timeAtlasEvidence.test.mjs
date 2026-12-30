@@ -69,7 +69,11 @@ test('辨据课只用公开别名，题前不标答案，换题和教师入口�
      assert(x.waiting)
      assert.equal(x.basis.length,new Set(x.basis).size)
      for(const id of x.cards){
-       if(id==='W12'){
+       if(v===228&&['X03','X04'].includes(id)){
+         const row=c.bookLessons.get('blood').rows[id==='X03'?2:3]
+         assert(row.bids.some(b=>x.basis.includes(b)))
+         assert(x.teachers.some(t=>t.id==='blood'&&t.index===(id==='X03'?2:3)))
+       }else if(id==='W12'){
          assert.equal(v,198)
          assert(c.bookLessons.get('Q08').rows[0].bids.some(b=>x.basis.includes(b)))
        }else assert.match(id,/^(P[AB]R[A-HJ-NP-Z2-9]{6}|[MC]\d\d)$/)

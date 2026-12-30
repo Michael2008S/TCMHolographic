@@ -38,7 +38,7 @@ function roles({job:i,mask:m},c){
 }
 
 // 隐去一条说明，只擦去它自己的箭头。血养气另起一行。
-function lineOfWork(y,from,verb,to,show,inverse=false){
+export function lineOfWork(y,from,verb,to,show,inverse=false){
  const a=inverse?to:from,b=inverse?from:to
  const join=show?arrow(inverse?214:106,y,inverse?106:214,y,gold):line(111,y,209,y,ink,1,'stroke-dasharray="3 4"')
  return tag(54,y,a,mint,94,13)+tag(266,y,b,mint,94,13)+join+text(160,y-15,show?verb:'缺据',show?gold:blue,13)

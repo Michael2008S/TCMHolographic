@@ -1960,6 +1960,11 @@ export function seminarLinks(shelves,version,s){
      selection={arrow:version===193?2:version===186?4:version===40?1:0,note:version===88?1:0}
      label='用方向图辨别命名条件'
    }
+   if(item.version===228){
+     const lane=version===47?[1,3,2,1,0][s.job]??0:version===67||version===70?3:version===194&&s.panel===0?1:0
+     selection={lane,index:[0,5,6,9][lane]}
+     label='按一项结果反查所有来路'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
