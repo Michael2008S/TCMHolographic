@@ -1759,6 +1759,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='保留最小相似点，再换一例'
    }
+   if(item.version===210){
+     if(version===26)selection={target:1,mask:s.tab===2&&s.trait!==1?4:0}
+     else if(version===31&&s.tab>=2)selection={note:s.tab===3?4:1,record:Number(s.tab===3)}
+     else if(version===80)selection={target:Number(s.tab===1),note:5}
+     else if(version===84&&s.tab===0)selection={direction:s.scheme,mask:s.structure?1:0}
+     else if(version===169)selection={target:2,mask:16}
+     else if(version===184)selection={direction:Number(s.op===2),note:5}
+     else if(version===185)selection={target:s.topic,direction:s.reverse,note:s.station===1?2:0}
+     else if(version===209)selection={note:s.note===4?2:5,mask:s.seen?1:0}
+     else continue
+     label='保留同一图框，另核相反方向'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

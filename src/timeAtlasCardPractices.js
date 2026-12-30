@@ -410,6 +410,8 @@ const entries=[
  [209,{"note":4},'PBR9EWKCQ'],
  [209,{"pair":1},'PBRVDHRFH'],
  [209,{"mode":1},'PBRU524Q3'],
+ [210,{"mask":3,"direction":1},'PARED8F4T'],
+ [210,{"target":1},'PAR6HXMFK'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -508,6 +510,12 @@ const comparisons=[
  ['PARXNQHZA',209,{"note":5},'从枝条的样子转成行为要求，在哪一步换了问题？'],
  ['PARY33U46',209,{"note":4},'辨出字的轮廓和解释抽象含义，哪一步还要补材料？'],
  ['PARKKKLF2',209,{"note":6},'换到另一个领域，同用一个词就能搬用原有解释吗？'],
+ ['PARZG3FDK',210,{"note":1},'结构上能相合，时间先后还缺什么？'],
+ ['PARG9G3ST',210,{"note":2},'转述和另提的理解各自需要哪些材料？'],
+ ['PARBXJYT7',210,{"note":3,"record":1},'若只拿到一个例子，如何区分曾有和最先？'],
+ ['PARZVAHUF',210,{"note":4,"mask":3},'比较解释相近和判断历史同源，需要分别找什么？'],
+ ['PAR4ARGDB',210,{"note":5},'示意形状、计数与取义分别负责哪一步？'],
+ ['PARJZNKFM',210,{"note":6},'好奇从何而来，和已经查到哪些材料，有什么差别？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
