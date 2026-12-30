@@ -1956,6 +1956,10 @@ export function seminarLinks(shelves,version,s){
      selection={sense:version===225&&s.entry===4?1:0,origin:version===35||version===193||version===225&&s.entry===4?1:0}
      label='把相资的两个方向拆开'
    }
+   if(item.version===227){
+     selection={arrow:version===193?2:version===186?4:version===40?1:0,note:version===88?1:0}
+     label='用方向图辨别命名条件'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

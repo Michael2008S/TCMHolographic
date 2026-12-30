@@ -1572,3 +1572,15 @@ test('V5.226 精的三种语境与三种来路独立，双向可分别撤回，�
  solve(t,'广义','只能留一向');t.pick('sense',1);retained(t,'second')
  assert.equal(t.s.origin,0)
 })
+
+test('V5.227 六种方向分别试五个名称与四种材料，单独改变方向不补失调结论',()=>{
+ for(let term=0;term<5;term++)for(let arrow=0;arrow<6;arrow++)for(let note=0;note<4;note++){
+   const t=open(227,{term,arrow,note})
+   const x=solve(t,['高低趋向','内外转换','分合变化'][Math.floor(arrow/2)],note===1?term<2?'另有举例':'只认名目':'暂不归名')
+   const next=t.pick('arrow',(arrow+1)%6)
+   assert.notEqual(next.plot,x.plot);retained(t,'second')
+ }
+ const t=open(227)
+ solve(t,'高低趋向','另有举例')
+ t.pick('note',3);retained(t,'first');recheck(t,'second','暂不归名')
+})
