@@ -93,6 +93,11 @@ for(const phone of [false,true])await preview(async({p,tap,ask,shot})=>{
  await choose('关闭')
  await tap('#openReadingDesk')
  await present(/两册研读目录/)
+ const roles=modal.locator('summary').filter({hasText:'材料用途 · 课堂、对照与旁读'})
+ await roles.click()
+ await modal.getByRole('button',{name:'试辨材料的用途'}).waitFor()
+ assert.equal(await modal.getByText(/主动查读 · 背景/).count(),0)
+ await roles.click()
  await checkDocument(modal.getByRole('searchbox'))
  const bookInput=modal.getByRole('searchbox',{name:'书课检索'})
  for(const word of ['五轮','经筋','痰饮','正治与反治']){

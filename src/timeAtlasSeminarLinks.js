@@ -1940,6 +1940,10 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='回看第一次理由，再做一例'
    }
+   if(item.version===223){
+     selection={slip:version===220?2:version===218?1:0}
+     label='试分这题能用的材料'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

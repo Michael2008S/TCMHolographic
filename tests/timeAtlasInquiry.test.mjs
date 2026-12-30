@@ -1477,3 +1477,16 @@ test('V5.222 分记提示、独立作答、回放与未见例，清空只影响�
  assert.equal(book.summary(0).fresh,0)
  assert.equal(book.available(s),2)
 })
+
+test('V5.223 载入和材料用途分开判断，旧包和移除后都不沿相似线索恢复正文',()=>{
+ for(let pack=0;pack<4;pack++)for(let slip=0;slip<4;slip++)for(let tie=0;tie<3;tie++){
+   const t=open(223,{pack,slip,tie})
+   const ready=pack===1&&slip!==3
+   solve(t,ready?slip===1?'只读背景':'本机可查':'暂不提供',
+     !ready?'还需核对':slip>0||tie===1?'另作参考':tie===2?'还需核对':'支持本题')
+   if(slip!==0)kept(t,'tie',(tie+1)%3)
+ }
+ const t=open(223)
+ solve(t,'本机可查','支持本题')
+ t.pick('tie',1);retained(t,'first')
+})

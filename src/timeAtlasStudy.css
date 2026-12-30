@@ -136,3 +136,12 @@
 #studyPlot .practiceActions button{min-height:42px}
 #studyPlot .practiceActions button:last-child:enabled{color:#092e2a;background:#8de5cf;font-weight:600}
 #studyPlot .practiceActions button:disabled{opacity:.55;cursor:default}
+
+/* Distinguish a relation from a gap in its documentation. */
+.studyTracks{display:grid;gap:7px;margin:10px 0}
+#studyPlot .studyTracks>*{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:7px;min-height:46px;padding:8px 7px;border-radius:10px;text-align:center;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.studyTracks>div{background:#08292b;border:1px solid #346258}
+.studyTracks>* span:nth-child(2){font-size:13px;color:#9ce3ce;border-bottom:2px solid currentColor;padding-bottom:3px}
+#studyPlot .studyTracks>[data-gap] span:nth-child(2){color:#ffd392;border-bottom-style:dashed}
+#studyPlot .studyTracks>button[aria-pressed=true] span{color:inherit}
+#studyPlot .studyTracks>button[aria-pressed=true]{outline:1px solid var(--sea);outline-offset:1px}

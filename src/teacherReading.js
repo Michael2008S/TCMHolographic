@@ -231,6 +231,11 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
         results.append(d)
        }
        if(privateIndex){
+        const background=el('details')
+        background.append(el('summary','主动查读 · 背景 '+privateIndex.background.length+' 张'),
+          el('p','用于比较读法。只在本机查读，不加入答题依据。','byline'),
+          sliceBy(privateIndex.background,6,c=>jump(c,c.title)))
+        results.append(background)
         const paths=el('details')
         paths.append(el('summary','跨章选读 · '+privateIndex.paths.length),sliceBy(privateIndex.paths,12,c=>jump(c,c.id+'　'+c.title)))
         results.append(paths)
@@ -270,7 +275,11 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
    return root
  }
  function manage(){
-   body.append(el('h3','本机资料'))
+   const roles=el('details')
+   roles.append(el('summary','材料用途 · 课堂、对照与旁读'),
+     el('p','本题依据随当前问题列出。换题对照会改变问题。背景旁读由你主动打开，不朗读、不计分。未核定的材料留在教学目录外。','byline'))
+   if(openStudy)roles.append(button('试辨材料的用途',()=>{panel.close();openStudy({mode:7,version:223,selection:{}})}))
+   body.append(roles,el('h3','本机资料'))
    if(privateIndex){
     if(!isLocal)body.append(button('移除研读包',()=>{
       privateIndex=null;line=null;last=null;generation++;stack=[]
@@ -278,7 +287,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
       // Drop the old search text and every closure that referenced the pack.
       current=null;searchDesk()
     }))
-    body.append(el('p',privateIndex.cards+' 张卡 · '+privateIndex.chapters+' 个篇目 · '+privateIndex.figures+' 份读图 · '+privateIndex.paths.length+' 条选读 · '+privateIndex.terms+' 个术语。'+(isLocal?'已在本页关联研读索引。':'仅用于当前页面，刷新后需重选。'),'byline'))
+    body.append(el('p',privateIndex.cards+' 张卡（含 '+privateIndex.background.length+' 张背景） · '+privateIndex.chapters+' 个篇目 · '+privateIndex.figures+' 份读图 · '+privateIndex.paths.length+' 条选读 · '+privateIndex.terms+' 个术语。'+(isLocal?'已在本页关联研读索引。':'仅用于当前页面，刷新后需重选。'),'byline'))
    }else{
     body.append(el('p',label||'可选择当前版本的配套研读包，扩展到逐章卡、术语和图表。文件只在此页读取，不上传、不写入聊天记忆。','byline'))
     body.append(choose('载入研读包','.json,application/json',async(file,valid)=>{
@@ -401,6 +410,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
    function build(){
      heading.textContent=t.title
      body.append(el('p',t.answer,'byline'))
+     if(t.background)body.append(el('p','背景旁读 · 这张卡仅供比较读法，不增加本题的依据。','readingCaution'))
      if(!selected){body.append(el('p',t.limit),button('回查材料',()=>proof(t)));return}
      const {group,from,verb,to,bids,kind,note}=selected
      if(groups.length>1){
@@ -428,7 +438,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
      const organs=readingFocus(t,t.rows[rows.indexOf(selected)])
      if(organs.length)choices.append(button('定位 '+organs.join('、'),()=>locate(t,organs)))
      else if(bookView(t))choices.append(button('看三维参照',()=>locate(t)))
-     if(selected.link)choices.append(jump(get(selected.link),'讲这一条'))
+     if(selected.link&&get(selected.link))choices.append(jump(get(selected.link),'讲这一条'))
      if(openStudy){
        const i=rows.indexOf(selected)
        const addRoute=(kind,text,next)=>{
@@ -462,12 +472,12 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
        }
        // A chapter or a multi-row reading can stand on a specific card.
        const card=selected.link?privateIndex?.get(selected.link):t.private?t:null
-       if(card){
+       if(card&&!card.background){
          const scope=marginFor(card.id)
          if(scope)node.append(el('p','另读范围 · '+scope.use+'。'+scope.limit,'byline'))
          const topic=earlierTopic(card.id)
          if(topic)addRoute('prior','回看旧课 · '+topic.name,topic)
-         const side=companionCards(card.id).map(id=>privateIndex.get(id)).filter(Boolean)
+         const side=companionCards(card.id).map(id=>privateIndex.get(id)).filter(x=>x&&!x.background)
          if(side.length){
            node.append(el('h3','同题对读 · 不另计一份依据'),
              sliceBy(side,4,t=>button(t.id+' · '+t.title,()=>diagram(t,0,fromClassroom))))
@@ -520,7 +530,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
      const word=deskPaths[term].words[0]
      buttons.append(call('按提问选课 · '+word,()=>searchDesk(word)))
    }
-   if(t.private)box.append(el('small','仅在本机查阅，不朗读。'))
+   if(t.private)box.append(el('small',t.background?'背景旁读 · 本机查看，不朗读，不作答题依据。':'仅在本机查阅，不朗读。'))
    if(t.rows.length)buttons.append(call('切换图解',()=>diagram(t)))
    if(bookView(t))buttons.append(call('看三维',()=>act(t,'model')))
    buttons.append(call('回查材料',()=>act(t,'proof')))

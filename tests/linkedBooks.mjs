@@ -1714,6 +1714,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  assert(!(await text('studyGraphic')).includes('原课初判'));await fits()
  await open(192);await has('studyHeading',/两处都对/);await open(222)
 
+ await open(223);await act('restart',0);await checkBlank()
+ await chooseLabel('first','本机可查');await chooseLabel('second','支持本题');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await button('tie',1).press('Space');await chooseLabel('second','另作参考');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('pack',3);await checkBlank();await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

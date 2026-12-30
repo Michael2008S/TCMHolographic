@@ -421,3 +421,29 @@ test('教师把表里五组和五输的五行配属分别说清',()=>{
   assert.match(reading(plan).text,words)
  }
 })
+
+import {forTeaching,reviewedPacket} from '../src/teacherReadingScope.js'
+
+test('V5.223 目录先限制范围，撤掉共用的定位、图、选读和反向关联，旁读仍能主动翻查',()=>{
+ const row=(id,terms)=>[id,'分类','读法',id,'比较','举例','说明','范围',terms,'题签']
+ const packet={cards:[row('保留','甲 乙'),row('未核','乙 丙'),row('背景','丁'),row('共用','丙')],
+   figures:[[...row('画一','戊').slice(0,9),['保留','背景','未核','画二','不完整']],
+     [...row('画二','乙').slice(0,9),[]]],
+   terms:[['字',['保留','未核','背景'].join(' ')],['词','未核']],
+   expanded:{课堂:['未核','背景','保留']},
+   trials:{A:{claims:['保留'],bids:['乙']},B:{claims:['保留'],bids:['甲']},C:{claims:['背景'],bids:['丁']}},
+   chapters:[['甲','旧标题','乙',['保留','背景','未核'],'组',['保留','未核']],['乙','别章','丙',['未核'],'组',[]]],
+   paths:[['不完整','','','',['未核'],[]],['完整','','','',['保留'],['背景','未核','画一']]]}
+ const original=JSON.stringify(packet)
+ assert.throws(()=>reviewedPacket(packet,'unknown'),/核对/)
+ const p=forTeaching(packet,[1],[2])
+ assert.deepEqual(p.cards.map(t=>[t[0],t[8]]),[['保留','甲'],['背景','丁']])
+ assert.deepEqual([...p.background],['背景'])
+ assert.deepEqual(p.chapters,[['甲','专题 / 保留','甲',['保留'],'组',['保留']]])
+ assert.deepEqual(p.terms,[['字','保留']])
+ assert.deepEqual(p.paths,[['完整','','','',['保留'],['画一']]])
+ assert.deepEqual(p.figures.map(f=>[f[0],f[9]]),[['画一',['保留']]])
+ assert.deepEqual(p.expanded.课堂,['保留'])
+ assert.deepEqual(Object.keys(p.trials),['B'])
+ assert.equal(JSON.stringify(packet),original)
+})
