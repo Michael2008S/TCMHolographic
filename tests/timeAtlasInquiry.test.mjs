@@ -1786,3 +1786,31 @@ test('V5.238 四种分名只能按明示层级保留，抄件不能定先后，�
    assert(x.plot.includes('中的'+['痰饮','悬饮','支饮','溢饮'][which]))
  }
 })
+
+test('V5.239 双腕格逐对校核。漏层、换层和转记分处理。查阅格不改底卡',()=>{
+ for(let aW=0;aW<18;aW++)for(let bW=0;bW<18;bW++){
+   const t=open(239,{aW,bW})
+   assert.equal((t.read().plot.match(/aria-label="给乙定位 · /g)||[]).length,18)
+   solve(t,aW===bW?'同位同项':'分开保留','两个时点')
+ }
+ const blank=open(239,{omit:1,origin:1})
+ solve(blank,'还有缺记','同一时点')
+ kept(blank,'stamp',2);kept(blank,'bW',7);kept(blank,'b',0)
+ blank.pick('bW',16);retained(blank,'second')
+ recheck(blank,'first','分开保留')
+ const shades=open(239,{omit:1,panel:1})
+ solve(shades,'还有缺记','两个时点')
+ kept(shades,'b',2)
+ shades.pick('omit',0);retained(shades,'second')
+ recheck(shades,'first','分开保留')
+ const t=open(239)
+ solve(t,'同位同项','两个时点')
+ kept(t,'peek',1);kept(t,'lookup',15)
+ assert.equal(t.s.aW,t.s.bW);assert.equal(t.s.bW,4)
+ t.pick('omit',1);retained(t,'second');recheck(t,'first','还有缺记')
+ t.pick('omit',0);t.pick('bW',7);recheck(t,'first','分开保留')
+ t.pick('stamp',2);retained(t,'first');recheck(t,'second','保留甲待补')
+ t.pick('panel',1);retained(t,'second');recheck(t,'first','同位同项')
+ t.pick('b',3);retained(t,'second');recheck(t,'first','分开保留')
+ t.pick('omit',2);assert.match(solve(t,'还有缺记','保留甲待补').plot,/甲 · 早间/)
+})

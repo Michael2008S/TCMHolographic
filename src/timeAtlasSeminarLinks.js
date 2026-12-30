@@ -2009,6 +2009,11 @@ export function seminarLinks(shelves,version,s){
      selection={panel:version===202&&s.topic===2||version===88&&s.tab===0?1:0,scope:version===202&&!s.topic?[1,2,0][s.sense]??0:2}
      label='核名称范围，再查先后'
    }
+   if(item.version===239){
+     const panel=Number([30,71,74].includes(version))
+     selection={panel,peek:version===199?1:0,...(version===30?{aT:s.tongueZone,bT:s.tongueZone}:{})}
+     label='选甲乙两格，分查位置和时间'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

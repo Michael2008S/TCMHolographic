@@ -26,8 +26,8 @@ export const polar=(i,n,r,x=160,y=132)=>[x+r*Math.sin(i*2*Math.PI/n),y-r*Math.co
 // HTML buttons over the SVG retain native touch, keyboard and focus behaviour.
 // Local coordinates always have width 320. Labels remain readable when scaled.
 export function figure(name,h,svg,pins=[]){
- const controls=pins.map(([x,y,key,i,label,on,w=78,tone='var(--sea)'])=>
-   pick(key,i,label,on,` style="left:${x/3.2}%;top:${y/h*100}%;width:${w/3.2}%;--pin:${tone}"`)).join('')
+ const controls=pins.map(([x,y,key,i,label,on,w=78,tone='var(--sea)',spoken])=>
+   pick(key,i,label,on,` style="left:${x/3.2}%;top:${y/h*100}%;width:${w/3.2}%;--pin:${tone}"`+(spoken?` aria-label="${spoken}"`:''))).join('')
  return `<div class="studyFig"><svg viewBox="0 0 320 ${h}" role="img" aria-label="${name}">${svg}</svg>${controls}</div>`
 }
 export const compare=(a,b,c,d)=>`<div class="studyPair"><div><b>${a}</b>${b}</div><div><b>${c}</b>${d}</div></div>`

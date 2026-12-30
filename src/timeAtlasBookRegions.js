@@ -35,7 +35,7 @@ function face({sector:i,fromBook:b,viewpoint:v},c,controls){
   ...across([reading('另读心之外华',13,{organ:1,part:2,aspect:2}),observe]),
   quiz:['图左的字能直接标为人体左侧吗？',['能','先辨观看方向'],1,'图页位置与人体侧别使用不同参照。']}
 }
-const tongueZones=['舌根','舌中','舌边','舌尖']
+export const tongueZones=['舌根','舌中','舌边','舌尖']
 function tongue({fromBook:b,tongueZone:i,whole},c,controls){
  const title=b?'Ⅱ 图 319':'Ⅰ 图 340'
  const refs=['肾','脾（胃）','肝胆','心（肺）']
