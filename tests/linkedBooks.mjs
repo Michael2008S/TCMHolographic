@@ -1857,6 +1857,12 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('layer',1);await act('inner',3);await act('mask',7)
  await chooseLabel('first','只论兼性');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
 
+ await open(243);await act('restart',0);await chooseLabel('first','第四步');await chooseLabel('second','夏冬换序');await act('grade',0)
+ await act('quarter',3);await chooseLabel('second','夏冬换序');await act('grade',0);await act('weather',1)
+ await has('studyHeading',/两处都对/);await act('mode',2)
+ await chooseLabel('first','第一步');await chooseLabel('second','须另定分期');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

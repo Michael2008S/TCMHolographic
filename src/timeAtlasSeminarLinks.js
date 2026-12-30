@@ -2031,6 +2031,14 @@ export function seminarLinks(shelves,version,s){
      }
      label='锁住两端，分查方向和程度'
    }
+   if(item.version===243){
+     if([178,201,206].includes(version))selection={solar:s.solar,edge:version===201?1:s.edge,organ:version===206?s.organ:0}
+     else if(version===27||version===126)selection={solar:[0,6,6,12,18][s.season],special:Number(s.season===2),organ:version===27?(s.tab===2?s.other+1:0):s.organ}
+     else if(version===237)selection={solar:s.season*6}
+     else if(version===242)selection={organ:s.start}
+     else selection={mode:version===125?2:0}
+     label='顺两栏找第一处分歧'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

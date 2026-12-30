@@ -1866,3 +1866,23 @@ test('V5.242 五组制化各有三边，反制另据，脏内归类不保留外�
    t.pick('third',0);retained(t,'first');recheck(t,'second','两段都缺')
  }
 })
+
+test('V5.243 同指针两条读表过程，夏冬只换次序。锁关系会联动主体，长夏和季末不互填',()=>{
+ const a=open(243)
+ assert.doesNotMatch(a.read().plot,/从此处分开/)
+ assert.match(solve(a,'第四步','夏冬换序').plot,/读法，甲为法时，乙为休王，从此处分开/)
+ kept(a,'weather',1)
+ a.pick('quarter',3);retained(a,'first');recheck(a,'second','夏冬换序')
+ a.pick('mode',2);solve(a,'第一步','须另定分期')
+ a.pick('mode',3);solve(a,'第四步','另核条件')
+ a.pick('special',1);retained(a,'first');recheck(a,'second','此处缺例')
+ a.pick('mode',0);solve(a,'第四步','有格未列')
+ const b=open(243,{lock:2})
+ for(let quarter=0;quarter<4;quarter++){
+  b.pick('quarter',quarter);assert.equal(b.s.organ,[4,0,2,3][quarter])
+  assert.match(b.read().plot,/我生/)
+ }
+ b.pick('quarter',1);b.pick('edge',0);assert.equal(b.s.organ,4)
+ b.pick('edge',1);assert.equal(b.s.organ,0)
+ for(let organ=1;organ<5;organ++)solve(open(243,{lock:0,organ}),'第四步','有格未列')
+})

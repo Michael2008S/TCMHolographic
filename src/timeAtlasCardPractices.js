@@ -584,6 +584,17 @@ const entries=[
  [242,{"layer":1},'PARRWG97R'],
  [242,{"layer":1},'PAR2T9CK9'],
  [242,{},'PAR734T5T'],
+ [243,{},'PAR7H3NWZ'],
+ [243,{},'PARZZ7WUK'],
+ [243,{},'PARFQHP8P'],
+ [243,{},'PARUZ99J9'],
+ [243,{},'PAR6NMQCF'],
+ [243,{},'PARKRGNB5'],
+ [243,{"mode":3},'PARX53QU8'],
+ [243,{"mode":3,"trial":1},'PARDN5JMW'],
+ [243,{"mode":3,"trial":2},'PAR7L4XJU'],
+ [243,{"mode":2},'PBRGXFZVR'],
+ [243,{"special":1},'PBR3H37FH'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
