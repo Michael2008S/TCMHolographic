@@ -1636,3 +1636,19 @@ test('V5.230 三项同源但独立，换脾胃参照不能补条件，改问生�
    t.pick('mask',t.s.mask^(1<<ask));retained(t,'second')
  }
 })
+
+test('V5.231 三对表里的三层与反问能独立核查，小肠主液另问',()=>{
+ for(let pair=0;pair<3;pair++)for(let mask=0;mask<8;mask++)for(let reverse=0;reverse<2;reverse++){
+   const t=open(231,{pair,mask,reverse})
+   const a=['两项均缺','仅核一项','仅核一项','两项都在'][mask&3]
+   const b=!(mask&4)?'相助暂缺':reverse&&pair!==1?'只留原说':'有说明支持'
+   const x=solve(t,a,b)
+   assert.equal((x.plot.match(/stroke-dasharray/g)||[]).length,3-Number(!!(mask&1))-Number(!!(mask&2))-Number(!!(mask&4)))
+   t.pick('reverse',1-reverse);retained(t,'first')
+ }
+ const t=open(231)
+ solve(t,'两项都在','有说明支持')
+ assert.match(t.pick('liquid',1).plot,/讲主液/)
+ retained(t,'second');recheck(t,'first','两项都在')
+ t.pick('mask',3);retained(t,'first')
+})

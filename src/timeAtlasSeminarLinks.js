@@ -1973,6 +1973,10 @@ export function seminarLinks(shelves,version,s){
      selection={pair:version===75||version===159?2:0,ask:version===229?1:version===46||version===192?2:0}
      label='逐项核脾升，再换燥润参照'
    }
+   if(item.version===231){
+     selection={pair:version===119||version===100?1:0,liquid:version===67||version===228?1:0,mask:version===18||version===36||version===143?1:7}
+     label='把经脉、分工和协作分层读'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
