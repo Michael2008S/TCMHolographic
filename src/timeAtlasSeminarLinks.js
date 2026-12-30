@@ -1124,6 +1124,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='核对摄纳、封藏与称谓'
    }
+   if(item.version===162){
+     if(version===17&&s.tab<2)selection=s.tab?{set:1,query:1}:{query:2}
+     else if(version===51&&s.tab===1&&s.job<3)selection={query:2,job:s.job}
+     else if(version===99&&s.tab===1)selection={query:2,job:0}
+     else if(version===145&&[s.left,s.right].includes(1))selection={set:Number([s.left,s.right].includes(2)),unique:s.unique,query:1}
+     else if(version===151)selection={idea:Number(!!s.image)}
+     else if(version===153&&s.term===4)selection={query:2}
+     else if(version===160)selection={query:2,job:1}
+     else continue
+     label='查名单与计数 · 三焦'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

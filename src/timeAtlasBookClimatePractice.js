@@ -1,5 +1,4 @@
 import {row,figure,text,circle,line,path} from './timeAtlasStudyKit.js'
-import {qBase} from './timeAtlasCycles.js'
 import {blue,gold,mint,ink,reading} from './timeAtlasSeminarKit.js'
 import {ask,practice,positions} from './timeAtlasSeminarPractice.js'
 
@@ -32,7 +31,7 @@ function problem(s,c){
  const option=j=>[icons[j],details[j]]
  const one=ask('用哪幅图比拟「'+name+'」的特点',seed,[icons[i],details[i]+'本课概括为「'+feature+'」。'],
    option((i+(g?2:1))%6),option((i+(g?4:5))%6))
- const tables=[c.axes[5][1],qBase.map(k=>c.climate[k])]
+ const tables=[c.axes[5][1],c.calendar.qBase.map(k=>c.climate[k])]
  const matches=j=>tables[j].filter(w=>w.includes(name))
  const number=j=>matches(j).length
  const why=j=>frames[j]+'按字查'+(number(j)?'到'+matches(j).join('和'):'不到「'+name+'」')+'。只比较栏名，两个体系不能逐项换算。'

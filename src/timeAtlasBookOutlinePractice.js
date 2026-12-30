@@ -1,5 +1,4 @@
 import {figure,row,compare,text,line} from './timeAtlasStudyKit.js'
-import {pairs} from './timeAtlasStudyReasoning.js'
 import {gold,mint,blue,ink,reading} from './timeAtlasSeminarKit.js'
 import {tag} from './timeAtlasSeminarInquiry.js'
 import {ask,practice,positions} from './timeAtlasSeminarPractice.js'
@@ -19,7 +18,7 @@ const results=[
 ]
 const needed=['需要乙栏确实未添字。','需要同次且是不同项目。','需要原格已有同一个字。','需要原格为空且乙补在同一格。','要有明确的先后。','需要同一单选格出现不同的字。','只有时间关系不明才先问时点。']
 const code=({extra:e,scope})=>e?1+(e-1)*4+scope:0
-function problem(s){
+function problem(s,{pairs}){
  const {term:t,axis:i,extra:e,scope,first,second}=s
  const term=terms[t],words=pairs.map(([,,x,y])=>term.includes(x)?x:term.includes(y)?y:'')
  const [label,kind,x,y]=pairs[i],old=words[i]

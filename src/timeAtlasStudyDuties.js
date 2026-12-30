@@ -1,4 +1,4 @@
-import {roles} from './timeAtlasStudyZang.js'
+import {roles} from './timeAtlasStudyRoles.js'
 import {blood} from './timeAtlasStudyMaterial.js'
 
 // Each main duty has one home in the organ lesson and in the teacher index.

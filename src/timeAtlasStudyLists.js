@@ -1,5 +1,5 @@
 import {names} from './timeAtlasStudyKit.js'
-import {fu,special,officers} from './timeAtlasStudyFu.js'
+import {fu,special,officers} from './timeAtlasFuLists.js'
 
 // Lists use the names of the objects, never the titles of the offices.
 export const lists=[names,fu,special.map(r=>r[0]),officers.map(r=>r[0])]

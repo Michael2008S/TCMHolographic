@@ -355,3 +355,59 @@ test('V5.161 形性环境各有边界，四名原位接续，区域与单词不�
    if(card<4)assert.deepEqual(into(48,x.links[0].selection,161),{job:2,card})
  }
 })
+
+test('V5.162 同数未必同名，换计数规则不动成员，三项职分各回到精确教师行',()=>{
+ const t=open(162,{set:1})
+ solve(t,'11 项','解释设想')
+ t.pick('idea',0);retained(t,'first')
+ solve(t,'11 项','已经撤下')
+ t.pick('query',1);solve(t,'11 项','胆')
+ t.pick('unique',0);retained(t,'second')
+ solve(t,'12 项','胆')
+ t.pick('set',2);solve(t,'18 项','两张都有')
+ t.pick('unique',1);solve(t,'12 项','两张都有')
+ t.pick('query',2)
+ for(const [job,word]of ['诸气','水液','精微'].entries()){
+   t.pick('job',job)
+   const x=solve(t,'12 项',word)
+   assert.equal(x.links[1].selection.job,job)
+   assert(x.teachers.some(q=>q.id==='Q26'&&q.index===job+1))
+ }
+})
+
+import {reading as teacherReply,prepareLesson,accepted} from '../src/teacher.js'
+import {bookRequest,bookPlan} from '../src/teacherBooks.js'
+import {splitSpeech} from '../src/voice.js'
+import {studyWording} from '../src/teacherWording.js'
+
+test('V5.162 三焦和血行共用独立表述，教师回查、字幕和研读关联保持一致',()=>{
+ for(const id of ['jiao','Q26','blood']){
+   const row=c.bookLessons.get(id).rows[id==='blood'?3:1]
+   if(id==='blood')assert.equal(row.to,'与心协作推动血行')
+   else assert.deepEqual([row.verb,row.to],['使元气通达','参与调节诸气'])
+   assert(row.bids.length>0)
+ }
+ const teachers=new Set(shelves.filter(m=>m.version>=151).flatMap(m=>m.rows.map(k=>k.split('.')[0])).concat('blood'))
+ const plain=s=>s.replace(/[^\p{L}\p{N}]/gu,'')
+ for(const id of teachers){
+   const plan=bookPlan(id),reply=teacherReply(plan)
+   assert.deepEqual(prepareLesson(bookRequest(id),[]),plan,id)
+   assert(accepted(plan,reply.text),id)
+   assert.deepEqual(reply.bids,c.bookLessons.get(id).bids,id)
+   const visible=studyWording(reply.text)
+   assert.equal(plain(splitSpeech(visible).join('')),plain(visible),id)
+ }
+})
+
+
+test('V5.162 网页联读按需加载，旧课从共用上下文取得八纲和时序，不夹带模型和课程数据',async()=>{
+ const {build}=await import('esbuild')
+ const {fileURLToPath}=await import('node:url')
+ const root=fileURLToPath(new URL('..',import.meta.url))
+ const {metafile,outputFiles}=await build({absWorkingDir:root,entryPoints:['src/timeAtlasSeminars.js'],format:'esm',
+   bundle:true,metafile:true,write:false,target:'es2021',charset:'utf8',minify:true,legalComments:'none'})
+ assert.equal(outputFiles.length,1)
+ for(const part of Object.values(metafile.outputs))assert.deepEqual(part.imports,[])
+ for(const file of Object.keys(metafile.inputs))assert.match(file,/^src\/(?:timeAtlas\w+|relations)\.js$/)
+ for(const v of [136,142,145,146,149,151,154,157,162])assert(course(v).render(course(v).initial,c).plot)
+})

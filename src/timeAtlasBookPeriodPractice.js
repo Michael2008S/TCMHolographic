@@ -1,5 +1,4 @@
 import {figure,row,text,line,circle} from './timeAtlasStudyKit.js'
-import {read,start,qiNames,dateOf} from './timeAtlasCycles.js'
 import {ink,blue,gold,mint,reading} from './timeAtlasSeminarKit.js'
 import {ask,practice,positions} from './timeAtlasSeminarPractice.js'
 
@@ -12,13 +11,12 @@ const verdict=['缺记录','当次相符','当次不符','地点不同','时段�
 const why=['没有可以核对的观察。','同一站、同一段的课堂记录也标有雨。仅支持这一次对照。',
  '同一站和同一段，记录却是无雨。','乙站不能补作甲站实测。','时段已换。跨年时也要先核对节气。','只对上节气名，年份没有对上。','另一张卡也只是猜测。重复猜测不增加观察。']
 const need=['要完全没有卡片。','须有同站同段的有雨记录。','须有同站同段的无雨记录。','得换成另一个站点。','得是另一段节气。','节气名不变而年份不同才选这一项。','只有两张卡都写设想才符合。']
-const selectTerm=(year,i)=>read(start(year,i)+60000)
-const source=({year,solar})=>selectTerm(years[year],solar)
 const slot=solar=>(solar+1)%24
 const term=n=>(n+23)%24
 function problem(s,c){
  const {year:y,solar:i,layer:l,sample:m}=s
- const t=source(s),{k}=t
+ const {atTerm:selectTerm,dateOf,qiNames}=c.calendar
+ const t=selectTerm(years[y],i),{k}=t
  const sequence=[c.calendar.qBase,t.guest]
  const value=sequence[l][k]
  const answer=c.climate[value]

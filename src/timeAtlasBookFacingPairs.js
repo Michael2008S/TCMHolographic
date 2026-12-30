@@ -1,6 +1,5 @@
 import {row,figure,text,line,path,compare,light,partner} from './timeAtlasStudyKit.js'
 import {mint,blue,gold,ink,reading} from './timeAtlasSeminarKit.js'
-import {bits,natural,hex,echoes} from './timeAtlasYiModel.js'
 import {ask} from './timeAtlasSeminarPractice.js'
 import {evidenceLesson} from './timeAtlasSeminarEvidence.js'
 
@@ -16,7 +15,7 @@ function mark(x,y,d,color){
  const tip=y-16*d
  return line(x,y+16*d,x,tip,color,2.5)+path('M'+(x-6)+' '+(tip+7*d)+' L'+x+' '+tip+' l6 '+(7*d),color,2)
 }
-function stack(s){
+function stack(s,{bits,natural,hex,echoes}){
  const [lo,hi]=pairs[s.emblem],order=s.swap?[hi,lo]:[lo,hi],code=hex(...order)
  const opposite=echoes(code).filter(Boolean).length
  const q=ask('叠合后，底下是哪组三画？',s.emblem+s.swap,
@@ -38,7 +37,8 @@ function stack(s){
  return {q,art:figure('由下而上。中列六画逐位为'+[...code].map(n=>n==='1'?'阳':'阴').join('、'),102,
    art+text(160,93,'对应反画 '+opposite+' 处',gold,13))}
 }
-function problem(s){
+function problem(s,{yi}){
+ const {natural,hex}=yi
  const {pair:i,mask,motion:m,swap,lens,emblem:e}=s
  const item=groups[i],dirs=directions[m],seen=k=>!!(mask&(1<<k))
  const together=dirs[0]===(swap?-1:1),way=mask!==3?3:m>=2?2:together?0:1
@@ -47,7 +47,7 @@ function problem(s){
  const first=ask('选中组的箭头是什么关系？',m+swap+i+mask,
    result[way],way===3?['相向','缺少一端，先别补线。']:['未明','两端都标出了方向与起点。'],
    way===2?['相向','相向需要两端彼此接近。']:way===0?['相背','再看两个箭头的尖端。']:['同向','要在两端都看见升，或都看见降。'])
- const symbol=lens===2?stack(s):null
+ const symbol=lens===2?stack(s,yi):null
  const option=k=>[groups[k].tags[lens],i===k?item.why[lens]:'这一签属于'+groups[k].title+'。改动图位不改变词签的归属。']
  const second=lens===3?ask('云升雨降这个比方，能移用哪一层？',2,['比较方向','可以借升降对照两端。'],['照搬物态','云雨的形成条件要另查，不能移到人体。'],['确定通路','取象不提供空间坐标。']):symbol?symbol.q:ask(item.title+' · 哪张词签属于本组？',i*2+lens,option(i),option((i+1)%3),option((i+2)%3))
  const rows=[['circle',item.row,'三对 · '+item.title]]
