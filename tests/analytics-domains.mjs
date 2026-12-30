@@ -46,7 +46,7 @@ try{
        assert.equal(params.app_platform,standalone?'pwa':'web')
        assert.equal(params.deployment_type,'official')
        assert.equal(params.display_mode,standalone?'standalone':'browser')
-       assert(params.traffic_group&&params.app_version&&params.install_source)
+       assert(params.traffic_group&&params.app_version&&params.install_source&&params.ui_language&&params.entry_mode)
      }
      if(tag){
        for(let i=0;i<100&&hits.length<events.length;i++)await new Promise(r=>setTimeout(r,150))
@@ -54,7 +54,7 @@ try{
        for(const [,name,params] of events){
          const hit=hits.find(h=>h.get('en')===name)
          assert(hit,name)
-         for(const key of ['site_domain','app_version','app_platform','display_mode','deployment_type','install_source','traffic_group']){
+         for(const key of ['site_domain','app_version','app_platform','display_mode','deployment_type','install_source','traffic_group','ui_language','entry_mode']){
            assert.equal(hit.get('ep.'+key),params[key],key)
          }
          assert(!hit.toString().includes('test_private'))

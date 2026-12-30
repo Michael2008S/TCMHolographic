@@ -41,16 +41,33 @@ test('多站地址精确匹配并消除 URL 隐私参数',()=>{
  }
 })
 
-import {webDimensions} from '../src/analyticsDimensions.js'
-test('七个事件维度均来自固定值，PWA 启动和可观测安装分开',()=>{
- const config={id:custom,version:'2.1.0',deployment:'self_hosted'}
- const site=matchSite(new URL(primarySite))
+import {webDimensions,uiLanguage,entryMode} from '../src/analyticsDimensions.js'
+test('九个事件维度均来自固定值，PWA 启动和可观测安装分开',()=>{
+ const config={id:custom,version:'2.1.0',deployment:'self_hosted',bases:siteConfig(officialId).bases}
+ const site=matchSite(new URL(primarySite+'atlas.html'))
  const mem=new Map()
- const win={document:{referrer:primarySite+'?private'},navigator:{standalone:true},localStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)}}
+ const win={
+   location:new URL(primarySite+'atlas.html'),
+   document:{referrer:'https://guanluo.vercel.app/?private',documentElement:{lang:'zh-CN'},body:{classList:{contains:()=>false}}},
+   navigator:{standalone:true},
+   localStorage:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)}
+ }
  const fields=name=>webDimensions(win,site,config,name)
- assert.deepEqual(fields('page_view'),{site_domain:'michael2008s.github.io',app_platform:'pwa',app_version:'2.1.0',install_source:'unknown',deployment_type:'self_hosted',traffic_group:'internal',display_mode:'standalone'})
+ assert.deepEqual(fields('page_view'),{
+   site_domain:'michael2008s.github.io',app_platform:'pwa',app_version:'2.1.0',
+   install_source:'unknown',deployment_type:'self_hosted',traffic_group:'internal',
+   display_mode:'standalone',ui_language:'zh-CN',entry_mode:'classic'
+ })
  win.navigator.standalone=false
  assert.equal(fields('body_interact').install_source,'not_applicable')
  assert.equal(fields('pwa_install').install_source,'browser')
  assert.equal(fields('ai_interaction').install_source,'browser')
+ assert.equal(uiLanguage({documentElement:{lang:'en'}}),'en')
+ assert.equal(uiLanguage({documentElement:{lang:'zh-Hant'}}),'zh-Hant')
+ assert.equal(uiLanguage({documentElement:{lang:'ja'}}),'other')
+ assert.equal(entryMode(win,'home'),'home')
+ assert.equal(entryMode({location:new URL(primarySite+'atlas.html?agent=1&secret=x'),document:{body:{classList:{contains:()=>false}}}},'atlas'),'classic')
+ assert.equal(entryMode({location:new URL(primarySite+'atlas.html?agent=1#scene/1'),document:{body:{classList:{contains:()=>false}}}},'atlas'),'classic')
+ assert.equal(entryMode({document:{body:{classList:{contains:c=>c==='agentFirst'}}}},'atlas'),'agent')
+ assert.equal(entryMode({document:{body:{classList:{contains:c=>c==='easyView'}}}},'atlas'),'easy')
 })

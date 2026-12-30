@@ -4,7 +4,8 @@ export const features=[
  'demo_start','demo_complete','atlas_enter','body_interact','layer_change',
  'meridian_play','organ_explore','classic_read','simulation_start','neijing_open',
  'clock_explore','ai_interaction','voice_interaction','storyboard_play',
- 'pwa_install','exploration_save','exploration_resume'
+ 'pwa_install','exploration_save','exploration_resume',
+ 'agent_mode_enter','time_atlas_open','study_atlas_open','verse_open','creator_open','guide_share'
 ]
 export function observeFeatures(send){
  const controls=new AbortController()
@@ -20,12 +21,12 @@ export function observeFeatures(send){
      if(current&&!prior)send(name)
      prior=current
    })
-   observer.observe(el,{attributes:true,attributeFilter:[attr]})
+   observer.observe(el,{attributes:true,attributeFilter:Array.isArray(attr)?attr:[attr]})
    observers.push(observer)
  }
- // The landscape dialog is created after startup. Listen for its open
- // transition instead of assuming it exists when analytics is enabled.
- for(const name of ['demo_start','demo_complete','exploration_save','exploration_resume','neijing_open']){
+ // Dynamically created dialogs and panels emit fixed names on window.
+ for(const name of ['demo_start','demo_complete','exploration_save','exploration_resume','neijing_open',
+   'agent_mode_enter','time_atlas_open','study_atlas_open','verse_open','creator_open','guide_share','ai_interaction']){
    on(window,'guanluo:'+name,()=>send(name))
  }
  on(window,'appinstalled',()=>send('pwa_install'))
@@ -47,7 +48,7 @@ export function observeFeatures(send){
    on(byId('layers'),'click',e=>{
      if(e.target.closest('#xraySwitch,[data-preset],#symbolFit'))send('layer_change')
    })
-   when('play','aria-label',el=>el.getAttribute('aria-label')==='暂停循行','meridian_play')
+   when('play',['data-playing','aria-label'],el=>el.dataset?.playing==='true'||el.getAttribute('aria-label')==='暂停循行','meridian_play')
    when('closeViews','hidden',el=>!el.hidden&&!document.body.classList.contains('projecting'),'organ_explore')
    when('reading','hidden',el=>!el.hidden,'classic_read')
    when('labViews','hidden',el=>!el.hidden,'simulation_start')

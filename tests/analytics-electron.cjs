@@ -45,9 +45,11 @@ app.whenReady().then(async()=>{
  await until(async()=>(await read()).length>=4)
  const events=await read()
  assert.deepEqual(events.map(x=>x[0]),['page_view','atlas_enter','body_interact','explore_active'])
- assert(events.every(x=>x[1].app_platform==='macos'))
+ assert(events.every(x=>x[1].app_platform==='macos'&&x[1].ui_language==='zh-CN'&&x[1].entry_mode==='classic'))
  assert(!JSON.stringify(events).includes('不上传'))
  assert.equal(await hidden().webContents.executeJavaScript('document.querySelector("input")===null&&typeof require==="undefined"'),true)
+ await js('document.documentElement.lang="en"')
+ await until(()=>js('document.getElementById("desktopStats")?.textContent.includes("Usage statistics")').catch(()=>false))
  if(cached){
    await until(()=>hits.some(hit=>hit.includes('en=body_interact')))
    const data=hits.join('&')

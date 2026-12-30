@@ -109,6 +109,7 @@ export function setupCreator({guideMaker,projection,topic,dialog,play,extensions
    }
    if(!draft){draft=fresh();clean=JSON.stringify(draft)}
    if(item||!history)history=draftHistory(draft)
+   window.dispatchEvent(new Event('guanluo:creator_open'))
    dialog('科普创作',`<section id="creatorPage">
     <div class="makerTabs"><strong>1 – 6 镜 · 本机创作</strong><button id="openViews">对照创作</button><button id="goExtensions">扩展管理</button></div>
     <details id="workShelf"></details><details id="trialPanel"></details>

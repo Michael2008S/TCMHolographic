@@ -592,6 +592,7 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
 
   function renderShareDrawer(data) {
     if (!data?.code) return
+    window.dispatchEvent(new Event('guanluo:guide_share'))
     const c = curCopy()
     drawerTitle.textContent = c.shareHeading
     drawerBody.replaceChildren()
@@ -1076,12 +1077,14 @@ export function mountAgentModeUI({ bus, router, local = () => false, getDictatio
       if (changed) bus.markExternalChange('ui_mode')
     }
     if (!agentFirst) { guideChoices = null; stopSpeaking(true) }
+    if (agentFirst && changed) window.dispatchEvent(new Event('guanluo:agent_mode_enter'))
     renderState()
   }
 
   async function runIntent(text) {
     const trimmed = String(text || '').trim()
     if (!trimmed) return
+    window.dispatchEvent(new Event('guanluo:ai_interaction'))
     const c = agentCopy(requestLanguage(trimmed.normalize('NFKC'),undefined,curCopy().lang))
     const version = ++intentVersion
     sendBtn.disabled = true

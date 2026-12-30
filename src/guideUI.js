@@ -1030,6 +1030,7 @@ export function setupGuide({capture,play,pause,player,scene,side,ask}){
    out.replaceChildren()
    add(out,'p','选择示例，输入任务或粘贴 #guide/ 导览编号。仅供文化科普，请勿输入个人信息或病情。')
    modal.showModal()
+   window.dispatchEvent(new Event('guanluo:guide_share'))
    modal.scrollTop=0
    if(q)submit()
    else input.focus()

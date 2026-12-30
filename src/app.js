@@ -817,6 +817,8 @@ function setPlaying(on){
   const title=(on?'暂停':'播放')+(card.action==='route'?'循行':card.action==='tropism'?'归经':'气机')
   $('play').innerHTML=icon(on?'pause':'play',18)
   $('play').title=title;$('play').setAttribute('aria-label',title)
+  $('play').dataset.playing=on?'true':'false'
+  $('play').setAttribute('aria-pressed',String(on))
 }
 function seek(value,align=false){
   time=value
@@ -1733,6 +1735,7 @@ const timeAtlas=setupTimeAtlas({
 refreshVerseHome()
 window.addEventListener('storage',e=>{if(!e.key||e.key===verseKey)refreshVerseHome()})
 function openVerses(value,received=false){
+  window.dispatchEvent(new Event('guanluo:verse_open'))
   verseShelf(dialog,walks.reader,new Date(),value,received,(side,back,step,reverse=false,received=false,companion)=>classroom.start(bridgeLesson(side,undefined,reverse),back,{step,received,companion,look:companion!=null}))
 }
 $('openVerses').onclick=()=>{openVerses();courseShelf($('verseShelf'),document.documentElement.lang,c=>creator.compose(c),'R')}

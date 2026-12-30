@@ -338,6 +338,7 @@ async function open(direct=false){
  document.body.append(host)
  if(type==='当前时刻快照'&&!duo)a=read(now())
  shell.showModal();shell.scrollTop=0
+ window.dispatchEvent(new Event(mode===7?'guanluo:study_atlas_open':'guanluo:time_atlas_open'))
  render()
  if(draw||starting)return
  starting=true

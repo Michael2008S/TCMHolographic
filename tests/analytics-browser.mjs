@@ -40,6 +40,8 @@ try{
  assert.equal(fields.site_domain,'atlas.example.org')
  assert.equal(fields.deployment_type,'self_hosted')
  assert.equal(fields.app_platform,'web')
+ assert.equal(fields.ui_language,'zh-CN')
+ assert.equal(fields.entry_mode,'home')
  assert(fields.app_version)
  assert.equal(await p.locator('dialog[open]').count(),0)
  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),null)
@@ -91,6 +93,20 @@ try{
  await p.fill('#pocketQuery','private');await tap('#pocketForm button')
  await p.fill('#pocketQuery','肺经经过哪里');await tap('#pocketForm button')
  await tap('#playPlan')
+ await tap('#projectStop')
+ await tap('#agentModeToggle')
+ await p.fill('#agentIntentInput','肺经')
+ await tap('#agentIntentSend')
+ assert((await events()).some(a=>a[1]==='ai_interaction'&&a[2].entry_mode==='agent'))
+ await tap('#agentExitMode')
+ await tap('#home')
+ await tap('#openVerses');await p.keyboard.press('Escape')
+ await tap('#openCreator');await p.keyboard.press('Escape')
+ await tap('[data-make-guide]');await tap('#guideClose')
+ await tap('#openTimeAtlas')
+ await p.evaluate(()=>{for(const d of document.querySelectorAll('div'))d.shadowRoot?.getElementById('screen')?.close()})
+ await tap('#openStudyAtlas')
+ await p.evaluate(()=>{for(const d of document.querySelectorAll('div'))d.shadowRoot?.getElementById('screen')?.close()})
  await p.evaluate(()=>{
    document.getElementById('talk').setAttribute('aria-pressed','true')
    dispatchEvent(new Event('appinstalled'))
@@ -102,7 +118,11 @@ try{
  for(const name of ['body_interact','pwa_install','atlas_enter','demo_complete','organ_explore','home_view','explore_active','neijing_open'])assert.equal(names.filter(x=>x===name).length,1)
  assert.equal(names.filter(x=>x==='page_view').length,2)
  assert(!/private|肺经/.test(JSON.stringify([all,google])))
- await tap('#projectStop')
+ await p.evaluate(()=>{
+   window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}))
+ })
+ assert.equal(await p.locator('iframe[title="观络访问统计"]').count(),1)
+ assert.equal(await p.evaluate(id=>!document.querySelector('iframe[title="观络访问统计"]').contentWindow['ga-disable-'+id],id),true)
  await p.evaluate(()=>{
    document.cookie='guanluo21_ga=123; Secure; Path=/TCMHolographic/'
    document.cookie='otherproject=keep; Secure; Path=/'

@@ -39,6 +39,14 @@ jobs:
         if: runner.os == 'Linux'
       - run: npm run test:ui
         if: runner.os == 'Linux'
+      - name: Verify GA4 site build, 5 MiB budget, browser and multi-domain checks
+        if: runner.os == 'Linux'
+        run: |
+          GUANLUO_GA4_ID=G-TEST123456 GUANLUO_GA4_SITES=https://atlas.example.org/TCMHolographic/ npm run build:site
+          npm run check:budget
+          node tests/analytics-browser.mjs
+          GUANLUO_GA4_ID=G-ZGDM9XL78C node tools/site.mjs
+          node tests/analytics-domains.mjs
 
   release-regression:
     if: github.event_name == 'workflow_dispatch' && inputs.full_regression

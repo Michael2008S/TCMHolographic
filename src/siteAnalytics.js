@@ -32,8 +32,11 @@ if(site&&window.top===window){
    if(!counted||!privacy.allowed())return
    try{sessionStorage.setItem(transfer,JSON.stringify([site.page,Date.now()]))}catch{}
  })
- function stop(){
+ function detachFeatures(){
    detach?.();detach=null
+ }
+ function stop(){
+   detachFeatures()
    analytics.stop()
  }
  function sync(){
@@ -52,7 +55,8 @@ if(site&&window.top===window){
  function check(){privacy.check();sync()}
  window.addEventListener('online',check)
  window.addEventListener('offline',stop)
- window.addEventListener('pagehide',stop)
+ // Let the inner ga.html frame flush queued beacons on pagehide.
+ window.addEventListener('pagehide',detachFeatures)
  window.addEventListener('pageshow',check)
  check()
 }
