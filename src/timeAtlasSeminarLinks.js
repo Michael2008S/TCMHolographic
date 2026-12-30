@@ -1732,6 +1732,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='只改参照端或观点，再看原图'
    }
+   if(item.version===208){
+     if(version===20&&s.tab===1)selection={model:Number(s.tie!==0),edge:0}
+     else if(version===33&&s.tab===2)selection={model:Number(s.trial>=2),edge:s.trial===2?2:s.trial===0&&s.sample===3?1:0,limit:s.sample%4}
+     else if(version===33&&s.tab===3)selection={col:s.col}
+     else if(version===83)selection=s.tab===0?{model:1,phase:s.metal+1,edge:2}:s.tab===1?{model:1,limit:s.water?1:0}:{limit:s.extra%3}
+     else if(version===123)selection={probe:s.tab===2?3:0}
+     else if(version===175)selection={col:s.col,probe:s.mask?0:2}
+     else if(version===177)selection={col:[1,4,3,2,0][s.element],probe:s.show?0:2}
+     else if(version===190)selection={probe:s.ask?3:0,col:2}
+     else if(version===207)selection={probe:s.panel===3?1:0}
+     else continue
+     label='拆开归组框和三条作用线'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

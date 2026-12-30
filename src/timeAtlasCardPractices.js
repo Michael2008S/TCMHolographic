@@ -396,6 +396,15 @@ const entries=[
  [207,{},'PBRUGQR54'],
  [207,{"panel":4},'PBRFXE7YC'],
  [207,{"panel":1,"eyes":1},'PARJ7CT9W'],
+ [208,{},'PAR93PZQC'],
+ [208,{"model":1,"limit":2},'PARZY2Y54'],
+ [208,{"limit":1},'PARTNMUNQ'],
+ [208,{"model":1},'PARM4CA8R'],
+ [208,{"model":1,"limit":1},'PARKNQKS3'],
+ [208,{"model":1,"edge":2,"phase":2},'PARRY4E8B'],
+ [208,{"limit":2},'PARJWQ568'],
+ [208,{"model":1,"limit":2},'PAR2JGYKY'],
+ [208,{"model":1,"edge":2},'PARQFLBFZ'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -487,6 +496,7 @@ const comparisons=[
  ['PARYEEU8D',206,{"aside":3},'给阶段加上时序比方，能由此定出实际发生的时刻吗？'],
  ['PARDQ624F',206,{"aside":3},'用时序作类比与取得当天的天气记录，材料有何不同？'],
  ['PART64QYJ',207,{"panel":1,"stance":3},'从图上两点讲到做人留余地，问题换到了什么层次？'],
+ ['PARZW6VEU',208,{"probe":3},'只借分类方式，转回医理后哪一种说明必须另找？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
