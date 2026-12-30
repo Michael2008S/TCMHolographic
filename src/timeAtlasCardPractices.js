@@ -268,6 +268,14 @@ const entries=[
  [190,{"cell":0},'PARJRFM2H'],
  [190,{"cell":4},'PARBMETYY'],
  [190,{"peer":2,"edge":1},'PAREAF4MH'],
+ [191,{},'PBR98E3FQ'],
+ [191,{"strength":2},'PBRV55SXB'],
+ [191,{"role":2},'PBRC5CMCZ'],
+ [191,{"board":1,"position":1},'PBRQQQ7Z4'],
+ [191,{"board":1,"exchange":1},'PBRPH2TAH'],
+ [191,{"board":2},'PBREJV4VC'],
+ [191,{"board":2,"school":2},'PBRV5ZNH8'],
+ [191,{"board":2,"school":1},'PAREACB7U'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -317,6 +325,8 @@ const comparisons=[
  ['PBR8CDLS8',189,{"slip":1,"person":1},'谈勇怯的比方能填上班展中缺少的决定吗？'],
  ['PARZHTHSX',190,{"ask":1,"record":0},'换成另一种比拟时，哪些仍然是本脏的职分？'],
  ['PARQQYTE3',190,{"term":1,"ask":2},'换一套分类，观察对象也一定变了吗？'],
+ ['PBRKWLJ47',191,{"board":1,"position":1},'向下和收敛分别取了哪一种方向？能用图中的位置替代吗？'],
+ ['PBRUMLGB2',191,{"board":2,"school":3},'权衡的比方谈轻重和趋向，能替代位置说明吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

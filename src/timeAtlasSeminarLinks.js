@@ -1478,6 +1478,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='锁定肺，分别核对兼性和施受'
    }
+   if(item.version===191){
+     if(version===50&&s.tab===1)selection={board:1,exchange:1-s.order}
+     else if(version===104)selection={board:2,school:s.school}
+     else if(version===105&&s.tab===0)selection={board:1,position:s.mask&1?s.position:2,exchange:s.mask&2?s.exchange:2}
+     else if(version===105&&s.tab===1)selection=s.term===0?{strength:2}:s.term===1?{role:1}:{role:2}
+     else if(version===106)selection={board:1,position:1}
+     else if(version===157&&s.pair===0)selection={board:1,exchange:s.mask===3?1:2,swap:s.swap}
+     else if(version===173&&[0,2,4].includes(s.pair))selection={board:s.pair===2?0:1,swap:s.swap}
+     else if(version===190&&s.cell===1)selection={role:1,strength:2}
+     else continue
+     label='火字分问 · 位置能回答强弱吗'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
