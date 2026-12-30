@@ -1440,6 +1440,21 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='治节 · 两张纸记了几个时点'
    }
+   if(item.version===188){
+     if(version===13&&s.part===2&&s.aspect===2&&[0,1,4].includes(s.organ))selection={site:s.organ===4?0:s.organ+3}
+     else if(version===13&&s.part===2&&s.aspect===4&&[0,2,4].includes(s.organ))selection={site:s.organ?2:1,edge:Number(s.organ!==2)}
+     else if(version===30&&s.tab<4)selection={site:s.tab===0?4:s.tab===1?5:1,edge:s.tab>1?2:0}
+     else if(version===70&&s.tab===1)selection={site:2,clue:s.clue===3?0:s.clue,edge:s.clue===2?1:0}
+     else if(version===70&&!s.tab&&[0,2,4].includes(s.fluid))selection={site:s.fluid?2:1,edge:Number(s.fluid!==2)}
+     else if(version===73&&s.tab===0&&[0,1,4].includes(s.organ))selection={site:s.organ===4?0:s.organ+3}
+     else if(version===73&&s.tab===1&&(s.site===0||s.site===2))selection=s.site?{site:3}:{edge:s.word,hide:(~s.mask)&3}
+     else if(version===107&&s.tab===0)selection={edge:2}
+     else if(version===110)selection={site:1,edge:s.tab===2?1:s.tab===0?2:0}
+     else if(version===158&&s.mode===0&&s.spot!==2)selection={site:s.spot+4}
+     else if(version===187)selection={ask:Number(s.aim===2)}
+     else continue
+     label='从外候反查，分开各条理由'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

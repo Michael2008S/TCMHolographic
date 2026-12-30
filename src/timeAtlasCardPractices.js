@@ -247,6 +247,12 @@ const entries=[
  [187,{"frame":1},'PBR7MZHE8'],
  [187,{"aim":3},'PBR3VYETD'],
  [187,{"example":1},'PBR4UYEFR'],
+ [188,{"ask":1},'PBRGKW68E'],
+ [188,{"edge":1},'PBRH33XP9'],
+ [188,{"site":1,"edge":2},'PBRJ9ZWFJ'],
+ [188,{"site":2,"clue":2},'PBR5LVEHK'],
+ [188,{"site":2,"edge":2},'PBRKRTYXR'],
+ [188,{"site":4},'PBRHSJUZP'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -288,6 +294,11 @@ const comparisons=[
  ['PBRXQYA8U',187,{"aim":1,"example":0,"note":1},'同一个节字，换成别的含义后还能用这张时间轴吗？'],
  ['PBR92GNDP',187,{"aim":3,"example":0},'划分时段和实际登记各需要什么？'],
  ['PBRNAX435',187,{"duty":0,"frame":0},'只有位置和特性，能直接补出一项职分吗？'],
+ ['PAR7SZVBD',188,{"site":1,"edge":2},'换成另一种眼部分区，先前的区名能直接搬过来吗？'],
+ ['PBRBLHJ66',188,{"site":0,"edge":0},'把所华换成开窍，反查时该找表中哪一栏？'],
+ ['PBRRSCR8V',188,{"site":0,"edge":2},'由所本转读作强与伎巧，要另查哪类解释？'],
+ ['PBRQTX6QV',188,{"site":2,"edge":1},'同在肾这一行，换成情志时还在读五液吗？'],
+ ['PBRGSNTC9',188,{"site":0,"edge":2},'把本脏所华和季节配属放在一起时，怎样辨认列名？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
