@@ -663,3 +663,24 @@ test('V5.171 花和子分别改写四种结论。时令与厚薄不重设另一�
    solve(t,'撤回概括','查厚薄说')
  }
 })
+
+test('V5.172 三签各归其栏，原方和加味分别保存，撤名不补早晚',()=>{
+ for(const caseNo of [0,1]){
+   const t=open(172,{caseNo})
+   const known=caseNo?'保留为设问':'对读名和说'
+   const missing=caseNo?'保留为设问':'后说不补名'
+   solve(t,'方的记载',known)
+   t.pick('take',1);retained(t,'first')
+   solve(t,'方的记载',missing)
+   t.pick('slip',1);retained(t,'second')
+   const x=solve(t,'留空',missing)
+   assert.doesNotMatch(x.plot,/条目用名|课堂代号/)
+   t.pick('variant',1);solve(t,'用名一栏',known)
+   t.pick('take',2);solve(t,'用名一栏','用名可查')
+   t.pick('variant',0);solve(t,'留空',missing)
+   t.pick('take',0);t.pick('slip',2)
+   solve(t,'后来的解释',missing)
+   t.pick('take',2);solve(t,'留空','暂留三空')
+   t.pick('variant',1);solve(t,'留空','用名可查')
+ }
+})

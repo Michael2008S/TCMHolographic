@@ -1242,6 +1242,16 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='反例进来后 · 修改概括'
    }
+   if(item.version===172){
+     if(version===42&&s.tab===1&&!s.fragment)selection={variant:1}
+     else if(version===94&&s.tab===1)selection={caseNo:1,slip:2}
+     else if(version===95&&s.tab===1)selection={slip:1}
+     else if(version===150)selection={mask:s.reveal?6:2,slip:1}
+     else if(version===152&&s.aim===2)selection={mask:4,slip:2}
+     else if(version===169&&s.focus===2)selection={mask:2,slip:1}
+     else continue
+     label='这张方名签能证明什么'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
