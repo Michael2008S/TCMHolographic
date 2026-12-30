@@ -58,3 +58,5 @@ export const distinguishColours=studio(127,{part:1,hue:1,feel:0,organ:0,mask:3},
  if(k==='part'&&n!==s.part)s.hue=s.feel=0
  s[k]=n
 })
+
+export {sample as colourCases}

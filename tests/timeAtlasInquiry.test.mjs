@@ -872,3 +872,56 @@ test('V5.210 同一图框不换，六张解释签按目标和方向保存，回�
  t.pick('target',0);recheck(t,'first','回读层次')
  t.pick('direction',0);recheck(t,'first','本向待补')
 })
+
+test('V5.211 七例的二十一对逐项比来源，增同值丙例和未知色签只重问范围',()=>{
+ const t=open(211)
+ for(const group of ['left','right','third']){
+   const controls=t.read().controls
+   for(const [i,[name]]of c.sweet.entries()){
+     const label=controls.match(new RegExp('data-study="'+group+'" data-value="'+i+'"[^>]*>([^<]+)'))?.[1]
+     assert.equal(label,'一二三四五六七'[i]+'号 · '+name)
+   }
+ }
+ solve(t,'主栏可分','甲可单列')
+ t.pick('addLike',1);retained(t,'first')
+ assert.match(recheck(t,'second','仍有同值').plot,/山药/)
+ t.pick('more',1);retained(t,'first');recheck(t,'second','甲可单列')
+ const u=open(211,{third:3,field:3})
+ assert.match(solve(u,'主栏可分','还缺材料').plot,/待核/)
+ u.pick('more',1);retained(u,'first');recheck(u,'second','甲可单列')
+ u.pick('hide',1);solve(u,'主栏待核','甲可单列')
+ u.pick('more',0);recheck(u,'second','还缺材料')
+ const universe=new Set()
+ for(let i=0;i<7;i++){
+   solve(open(211,{left:i,right:i,third:i}),'同一例','只有甲')
+   for(let j=0;j<i;j++){
+     universe.add([i,j].join('/'))
+     solve(open(211,{left:i,right:j,field:4}),'主栏可分','甲可单列')
+     solve(open(211,{left:j,right:i,field:0}),'主栏同值','仍有同值')
+   }
+ }
+ assert.equal(universe.size,21)
+})
+
+
+test('V5.211 七例从归经和整张色签另核。乙的抄件不补遮住的主栏',async()=>{
+ const {colourCases}=await import('../src/timeAtlasBookDistinguishColours.js')
+ const palette=new Map(colourCases(c))
+ const hues=c.sweet.map(([word,,,look])=>palette.get(word)?.[1]?.[0]??(look.includes('表黑')?'黑':null))
+ assert.equal(hues.filter(Boolean).length,5)
+ for(let right=1;right<7;right++){
+   for(let left=0;left<right;left++){
+     for(const [field,word] of [[1,'肺'],[2,'肾']]){
+       const has=i=>c.sweet[i][1].includes(word)
+       const same=has(left)===has(right)
+       solve(open(211,{left,right,field,third:right}),same?'主栏同值':'主栏可分',same?'仍有同值':'甲可单列')
+     }
+     const empty=!hues[left]||!hues[right],equal=hues[left]===hues[right]
+     solve(open(211,{left,right,field:3}),empty?'主栏待核':equal?'主栏同值':'主栏可分',
+       empty?'还缺材料':equal?'仍有同值':'甲可单列')
+     const repeated=open(211,{left,right,third:right,field:4,hide:1,more:1})
+     const hidden=solve(repeated,'主栏待核','还缺材料')
+     assert.doesNotMatch(hidden.plot,new RegExp('>'+c.sweet[right][2]+'<'))
+   }
+ }
+})

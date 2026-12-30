@@ -1771,6 +1771,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='保留同一图框，另核相反方向'
    }
+   if(item.version===211){
+     if(version===61&&s.tab<2)selection={field:0}
+     else if(version===91)selection={field:s.tab===0?0:4}
+     else if(version===127&&s.tab===0)selection={field:3,third:3}
+     else if(version===127&&s.tab===2)selection={field:3,left:2,third:1}
+     else if(version===144)selection={left:s.material,field:s.slip===2?3:s.slip===1?4:1}
+     else if(version===169)selection={left:2,field:s.side===4?4:3}
+     else if(version===170&&!s.mode)selection={left:s.left,right:s.right,hide:Number(!s.b)}
+     else if(version===170&&s.mode<3)selection={left:s.mode===1?3:4,field:3}
+     else if(version===209&&!s.mode)selection={third:s.pair?1:0,field:4}
+     else continue
+     label='只锁一个字段，再加第三例'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

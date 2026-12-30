@@ -126,7 +126,7 @@
 .practiceCard .studyFig{width:100%;max-width:365px}
 .studyTrial{font-size:15px}
 .studyTrial .studyRow{margin-top:5px}
-#studyPlot .studyTrial button{min-height:44px;border-radius:9px}
+#studyPlot .studyTrial button{min-height:44px;border-radius:9px;text-wrap:balance}
 #studyPlot .studyTrial button small{display:block;color:inherit;font-size:12px}
 #studyPlot .studyTrial [data-verdict=right]{background:#13493d;border-color:#77dcbc;color:#adffdf}
 #studyPlot .studyTrial [data-verdict=wrong]{background:#492e2a;border-color:#ed9b85;color:#ffccc0}

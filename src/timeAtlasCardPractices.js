@@ -412,6 +412,14 @@ const entries=[
  [209,{"mode":1},'PBRU524Q3'],
  [210,{"mask":3,"direction":1},'PARED8F4T'],
  [210,{"target":1},'PAR6HXMFK'],
+ [211,{"field":0},'PBR3EZKKX'],
+ [211,{"field":0},'PBR6XESCP'],
+ [211,{},'PBRJL8A3N'],
+ [211,{"left":2,"field":4},'PBRZU8L8Z'],
+ [211,{"left":0,"field":3},'PBR4QHAAU'],
+ [211,{"left":5,"field":3},'PBRVDQY8E'],
+ [211,{"left":1,"field":3},'PBRX9QT96'],
+ [211,{"left":6,"field":3},'PBRLLZ3L4'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -516,6 +524,7 @@ const comparisons=[
  ['PARZVAHUF',210,{"note":4,"mask":3},'比较解释相近和判断历史同源，需要分别找什么？'],
  ['PAR4ARGDB',210,{"note":5},'示意形状、计数与取义分别负责哪一步？'],
  ['PARJZNKFM',210,{"note":6},'好奇从何而来，和已经查到哪些材料，有什么差别？'],
+ ['PBR697DFQ',211,{"field":4,"more":0},'另一个动物比方的观察对象，能直接加入这七例的计数吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
