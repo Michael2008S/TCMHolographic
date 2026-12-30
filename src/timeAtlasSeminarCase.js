@@ -23,9 +23,10 @@ export function caseLesson(version,defaults,problem,next,section,scope,adjust){
      Object.assign(s,next(s,c))
      return
    }
-   if(!Object.hasOwn(defaults,key))return false
-   const before=problem(s,c).questions
+   // A diagram control (such as a stroke) can update a derived field.
    const patch=adjust?.(s,key,value,c)??{[key]:value}
+   if(!Object.keys(patch).every(k=>Object.hasOwn(defaults,k)))return false
+   const before=problem(s,c).questions
    Object.assign(s,patch)
    const after=problem(s,c).questions
    const first=same(before[0],after[0]),second=same(before[1],after[1])

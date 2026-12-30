@@ -174,3 +174,47 @@ test('V5.188 从外候查多条边，倒读不倒因果，收起一条只撤它�
  assert.equal(solve(eye,'肝系','肺与大肠·气轮').links[1].selection.whole,0)
  assert.deepEqual(into(70,{tab:1,clue:3},188),{site:2,clue:0,edge:0})
 })
+
+test('V5.189 班展的行动与职官要配对，春生不能代替取舍，名单和画位各自复核',()=>{
+ assert(!bookSeminars('R22').some(t=>t.version===189))
+ for(let j=0;j<3;j++)assert(atRow('R22',j,189))
+ const t=open(189)
+ solve(t,'胆 · 决断','两说可参')
+ t.pick('slip',1);retained(t,'second')
+ recheck(t,'first','还差一签')
+ t.pick('time',0);retained(t,'first')
+ recheck(t,'second','缺时序签')
+ t.pick('board',1);recheck(t,'second','12 项')
+ kept(t,'time',1)
+ t.pick('merge',1);recheck(t,'second','11 项')
+ t.pick('slip',0);recheck(t,'first','胆 · 决断')
+ for(const [i,name]of [[0,'肝 · 谋虑'],[2,'心 · 统摄']]){
+   t.pick('person',i);retained(t,'second')
+   recheck(t,'first',name)
+ }
+ t.pick('board',2)
+ const current=recheck(t,'second','当位')
+ assert.match(current.plot,/在中位/)
+ t.pick('bit',0);retained(t,'first')
+ assert.match(recheck(t,'second','不当位').plot,/在中位/)
+ assert.equal(t.s.pattern,40)
+ kept(t,'bit',0)
+ kept(t,'time',0)
+ for(let pattern=0;pattern<64;pattern++)for(let at=0;at<6;at++){
+   const preset=into(111,{tab:1,pattern,at},189)
+   assert.deepEqual(preset,{board:2,pattern,at})
+   const item=open(189,preset),bit=(pattern>>(5-at))&1
+   const correct=bit!==at%2
+   const view=solve(item,'胆 · 决断',correct?'当位':'不当位')
+   assert.deepEqual(view.links[1].selection,{tab:1,at,pattern})
+   item.pick('bit',1-bit)
+   assert.equal(item.s.pattern^pattern,1<<(5-at))
+   retained(item,'first')
+ }
+})
+
+test('V5.189 含顿号和不含顿号的完整提问都能回同一课堂',()=>{
+ for(const q of ['肝胆的谋虑、决断与生发','肝胆的谋虑决断与生发']){
+   assert.deepEqual(resolveReading('查书 '+q).targets.find(t=>t.version===189).selection,{})
+ }
+})

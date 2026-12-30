@@ -253,6 +253,14 @@ const entries=[
  [188,{"site":2,"clue":2},'PBR5LVEHK'],
  [188,{"site":2,"edge":2},'PBRKRTYXR'],
  [188,{"site":4},'PBRHSJUZP'],
+ [189,{"person":0},'PBRCC55FU'],
+ [189,{"person":2},'PBRXVQQQA'],
+ [189,{"board":2},'PBR9VDLEC'],
+ [189,{},'PBRN5UTP4'],
+ [189,{"person":2},'PBRD4DNB8'],
+ [189,{},'PBRKKT37W'],
+ [189,{},'PBR5C4FSA'],
+ [189,{},'PBRQ5LWRA'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -299,6 +307,7 @@ const comparisons=[
  ['PBRRSCR8V',188,{"site":0,"edge":2},'由所本转读作强与伎巧，要另查哪类解释？'],
  ['PBRQTX6QV',188,{"site":2,"edge":1},'同在肾这一行，换成情志时还在读五液吗？'],
  ['PBRGSNTC9',188,{"site":0,"edge":2},'把本脏所华和季节配属放在一起时，怎样辨认列名？'],
+ ['PBR8CDLS8',189,{"slip":1,"person":1},'谈勇怯的比方能填上班展中缺少的决定吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

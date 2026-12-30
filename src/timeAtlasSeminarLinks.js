@@ -1455,6 +1455,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='从外候反查，分开各条理由'
    }
+   if(item.version===189){
+     if(version===49)selection={person:s.person,season:[1,2,3,0][s.period],slip:s.office?0:2,time:s.timing}
+     else if(version===111&&s.tab===0)selection={person:s.person}
+     else if(version===111&&s.tab===1)selection={board:2,at:s.at,pattern:s.pattern}
+     else if(version===111)selection={board:[1,0,0,2][s.account]}
+     else if(version===145&&s.subjectNo===5)selection={board:1,merge:s.unique}
+     else if(version===162&&s.set===1)selection={board:1,merge:s.unique}
+     else if(version===183&&s.rule===3)selection={board:2,at:s.at,pattern:s.pattern}
+     else if(version===188&&s.site===1)selection={person:0}
+     else continue
+     label='谋、断与统摄 · 哪一组材料可用'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
