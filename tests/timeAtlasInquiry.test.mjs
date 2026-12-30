@@ -1757,3 +1757,17 @@ test('V5.236 六十格反查逐一对应，错位签先纠，附注和侧别不�
  const t=open(236,{join:3})
  assert(!solve(t,'先纠错','先核行列').scene)
 })
+
+test('V5.237 换季不改两次观察。只保留当次与明确反向分别判断，读数不能代体感',()=>{
+ for(let mask=0;mask<4;mask++)for(let window=0;window<3;window++)for(let today=0;today<3;today++){
+   const t=open(237,{mask,window,today})
+   const a=mask!==3||window===2||!window&&today===2?'不足以比':!window&&today===1?'反向':'同向'
+   solve(t,a,'只记一项')
+   for(let n=1;n<4;n++)kept(t,'season',n)
+   t.pick('feel',2);retained(t,'first');recheck(t,'second','两项都有')
+   assert.equal(t.s.mask,mask);assert.equal(t.s.today,today)
+ }
+ for(let weather=0;weather<4;weather++)for(let feel=0;feel<3;feel++){
+   solve(open(237,{weather,feel}),'同向',['两项都缺','只记一项','两项都有'][Number(weather<2)+Number(!!feel)])
+ }
+})

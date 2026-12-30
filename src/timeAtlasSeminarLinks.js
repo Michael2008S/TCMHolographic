@@ -2001,6 +2001,10 @@ export function seminarLinks(shelves,version,s){
      selection={channel:version===235?s.source:channel,shu,side:s.side===1?1:0,field:version===86?6:version===198&&s.topic===0?4:1}
      label='固定一格，反查所有候选'
    }
+   if(item.version===237){
+     selection={window:version===200&&s.window?2:0,season:version===201?Math.floor(s.solar/6):0,today:version===200&&s.today===1?2:0}
+     label='把平素和当次各放一行'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
