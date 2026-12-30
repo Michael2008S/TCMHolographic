@@ -1573,6 +1573,22 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='把名单、联系、位置分栏'
    }
+   if(item.version===197){
+     if(version===18&&s.tab===1)selection={layer:5+s.vessel,atlas:1}
+     else if(version===18&&s.tab!==3)selection={channel:s.channel,side:s.side,layer:s.tab===0?0:s.tab-1,atlas:1,file:0}
+     else if(version===18&&!s.fine&&s.luo<12)selection={channel:s.luo,side:s.side,layer:2,atlas:1,file:0}
+     else if(version===36&&s.tab===0)selection={account:s.account}
+     else if(version===36&&s.tab===2)selection={channel:s.channel,side:s.side,layer:[0,0,0,2,1,3,4][s.layer],file:0}
+     else if(version===53)selection={side:s.side,file:s.tab===0&&s.source===1?4:s.tab===1?8:1}
+     else if(version===85&&s.tab===0||version===196)selection={layer:5+s.vessel,atlas:s.paint,file:0}
+     else if(version===121&&s.tab===0)selection={channel:s.channel,side:s.side,file:(s.mask&3)+(s.mask&8?4:0)}
+     else if(version===121&&s.tab===1&&!s.extra&&s.listed)selection={channel:s.channel,side:s.side,layer:s.layer+1,atlas:s.loc,file:0}
+     else if(version===121&&s.tab===2)selection={account:s.account}
+     else if(version===143)selection={channel:s.channel,layer:s.layer,side:s.side,atlas:s.atlas,file:0}
+     else if(version===168&&s.kind===3&&s.entry===2)selection={file:Number(!!(s.shown&&s.atlas))}
+     else continue
+     label='先选可展示的范围，再看参照'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

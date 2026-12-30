@@ -316,6 +316,14 @@ const entries=[
  [196,{},'PBRCQGKF4'],
  [196,{"subject":1},'PBRSVVAQV'],
  [196,{"subject":1,"kind":1},'PBR59W3UJ'],
+ [197,{},'PBRMDPZKP'],
+ [197,{"file":8},'PBRUBMGPV'],
+ [197,{"account":1},'PBRNRPCCZ'],
+ [197,{"account":2},'PBRDFJGFD'],
+ [197,{"file":4},'PBRRPCL9Z'],
+ [197,{"file":1},'PBRMKT7VV'],
+ [197,{"layer":1},'PBRE8GMNV'],
+ [197,{"file":8},'PBR74BJWW'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -382,6 +390,7 @@ const comparisons=[
  ['PBR86DZZ5',195,{"layer":5,"index":3},'借怒说调达，和从声音推测当事人感受有何不同？'],
  ['PBRPKPMRM',196,{"kind":2,"subject":1,"basis":1,"vessel":2},'海的比方说的是范围，还是图上能找到的一处？'],
  ['PBR6TAQ72',196,{"subject":1,"kind":1},'解释封藏的意象能代替显出路线的材料吗？'],
+ ['PBRNN7S2K',197,{"layer":1,"atlas":1},'解释一种职分和画出所在层次，各还需要哪些资料？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

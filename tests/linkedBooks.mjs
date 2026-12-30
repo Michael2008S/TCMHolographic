@@ -1433,6 +1433,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  assert(await el('stage').isHidden())
  await act('count',2);await chooseLabel('first','11 项');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
 
+ await open(197);await act('restart',0);await checkBlank()
+ await chooseLabel('first','现有点位');await chooseLabel('second','先有局部');await act('grade',0)
+ await has('tags',/LU10/);assert.doesNotMatch(await text('tags'),/LU5\b/)
+ await act('file',7);assert(await el('stage').isHidden());await chooseLabel('first','现有点位');await act('grade',0);await has('studyHeading',/两处都对/)
+ await has('tags',/LU10/);await has('tags',/LU5/);await has('legend',/只标两处/)
+ await act('account',1);await chooseLabel('second','先谈走向');await act('grade',0)
+ await act('atlas',1);await chooseLabel('first','既有表线');await act('grade',0);await has('studyHeading',/两处都对/)
+ await has('legend',/本经体表/)
+ await act('layer',2);assert(await el('stage').isHidden());await chooseLabel('first','现有点位');await act('grade',0)
+ await has('tags',/LU7/);assert.doesNotMatch(await text('tags'),/LU10|LU5\b/)
+ await act('layer',4);await chooseLabel('first','只读文字');await act('grade',0);await has('studyHeading',/两处都对/);assert(await el('stage').isHidden());await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

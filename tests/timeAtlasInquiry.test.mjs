@@ -441,3 +441,42 @@ test('V5.196 名单计数、关系说明、已有参照各有开关，同源不�
  const x=solve(u,'两表都有','当前未说明')
  assert.deepEqual(into(145,x.links[0].selection,196),{subject:2,count:2})
 })
+
+test('V5.197 两个点也不补中段。十二经两侧独立选点，换层与撤回立即清场',()=>{
+ for(let channel=0;channel<12;channel++)for(const side of [0,1]){
+   const t=open(197,{channel,side})
+   assert(!t.read().scene)
+   const a=solve(t,'现有点位','先有局部').scene
+   assert.equal(a.excerpt,'point')
+   assert.equal(a.mark.id,c.shuRows[channel].points[1].code)
+   assert.equal(a.mark.side,side)
+   t.pick('file',5);retained(t,'second')
+   assert.deepEqual(recheck(t,'first','现有点位').scene,a)
+   t.pick('file',7)
+   const b=recheck(t,'first','现有点位').scene
+   assert.equal(b.excerpt,'point')
+   assert.equal(b.mark.peer.id,c.shuRows[channel].points[4].code)
+   assert.equal(b.mark.peer.side,side)
+   t.pick('account',1);retained(t,'first')
+   assert.deepEqual(recheck(t,'second','先谈走向').scene,b)
+   assert(!t.pick('atlas',1).scene)
+   const full=recheck(t,'first','既有表线').scene
+   assert.deepEqual(full.routes,[channel])
+   assert(!full.mark)
+   t.pick('atlas',0);assert.deepEqual(recheck(t,'first','现有点位').scene,b)
+   t.pick('atlas',1);recheck(t,'first','既有表线')
+   for(let layer=1;layer<=12;layer++){
+     assert(!t.pick('layer',layer).scene)
+     retained(t,'second')
+     const line=layer>=5&&c.vessels[layer-5][4]
+     const scene=recheck(t,'first',layer===2?'现有点位':line?'既有表线':'只读文字').scene
+     if(layer===2)assert.equal(scene.mark.id,c.network.collaterals[channel])
+     else if(line)assert.deepEqual(scene,c.vesselScene(layer-5))
+     else assert(!scene)
+   }
+ }
+ const x=open(197,atRow('R33',2,197))
+ assert(!solve(x,'只读文字','先有局部').scene)
+ x.pick('file',4);assert(!recheck(x,'first','只读文字').scene)
+ assert.deepEqual(into(121,{tab:0,mask:15,channel:2,side:1},197),{channel:2,side:1,file:7})
+})
