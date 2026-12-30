@@ -1,3 +1,4 @@
+import {uses,relatedUses,activeUse} from './timeAtlasReadingUses.js'
 import {studyWording} from './teacherWording.js'
 import {readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
 import {readPacket,readPairs,pairMatches} from './teacherReadingIndex.js'
@@ -313,16 +314,58 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
  }
  function proof(t,bids=t.bids){
    let anchor=bids.includes(t.locator?.record)?t.locator.record:bids[0]
+   const inventory=relatedUses(t)
+   let active=inventory.find(r=>r.id===t.resume?.id)
+   if(bids.includes(t.resume?.anchor))anchor=t.resume.anchor
+   function listUses(){
+     if(!inventory.length)return
+     const group=el('div',null,'readingChips')
+     body.append(el('h3','这些卡能说明哪一项？'),group)
+     for(const r of inventory)group.append(button(r.edge,()=>{
+       active=r
+       navigate(build,true,true)
+       groupFocus()
+     },active===r))
+     if(!active)return
+     const {target,kind,note,edge}=active
+     const box=el('div',null,'readingEdge')
+     box.append(el('small',uses[kind]+' · '+edge),el('p',note))
+     if(target){
+       const {record,id,index,version,selection}=target
+       box.append(el('p','另问所用 · '+record+'。不计入当前问题。','byline'))
+       const cursor=()=>({id:active.id,anchor,top:body.scrollTop})
+       if(id)box.append(button('核对教师行 · '+edge,()=>{
+         const row=bookLessons.get(id)
+         if(row?.rows[index]?.bids.includes(record)){
+           const pos=cursor()
+           diagram(row,index,t.follow?item=>t.follow(item,pos):undefined)
+         }
+       }))
+       else if(t.follow)box.append(button('另问核对 · '+edge,()=>{
+         const pos=cursor()
+         panel.close()
+         t.follow({version,selection,label:'另问 · '+edge},pos)
+       }))
+     }
+     body.append(box)
+   }
+   function groupFocus(){
+     const current=Array.from(body.querySelectorAll('button[aria-pressed=true]')).find(b=>b.textContent===active?.edge)
+     current?.focus({preventScroll:true})
+   }
    function build(){
      heading.textContent=t.title
      body.append(el('p','观络 · 两册研读。本页列出课程材料，编号相同表示复用了同一份依据。','byline'))
      const refs=el('div',null,'readingChips')
-     for(const b of bids)refs.append(button(b,()=>{anchor=b;navigate(build,true)},anchor===b))
+     for(const b of bids)refs.append(button(b,()=>{anchor=b;active=null;navigate(build,true)},anchor===b))
      body.append(refs,el('h3',refName(anchor)),el('p','材料编号只用于课程对读。区别观点、举例和课堂推演。','byline'))
      if(t.version){
        if(t.locator)body.append(el('p',t.locator.label+' · '+t.locator.detail,'byline'))
        body.append(el('h3',sourceKind(t,anchor)))
+       if(t.locator||t.basis?.length)body.append(el('small','当前编号 · '+uses[activeUse(t,anchor)]))
+       listUses()
        for(const item of marginAt(t.version,anchor,t.cards||[])){
+         if(inventory.some(r=>r.id===item.id))continue
          body.append(el('p',(item.shared?'同一材料另读':'同主题扩读')+' · '+item.label,'byline'),
            el('p','可以用来'+item.use+'。'+item.limit))
        }
@@ -342,7 +385,12 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
        body.append(pair)
      }
      if(t.cards?.length){
-       const extra=t.cards.map(id=>privateIndex?.get(id)).filter(Boolean)
+       const named=t.cards.map(id=>privateIndex?.get(id)).filter(Boolean)
+       const extra=named.filter(e=>!e.background&&!inventory.some(r=>r.id===e.id))
+       for(const r of inventory){
+         const card=named.find(e=>e.id===r.id)
+         if(card)body.append(button(uses[r.kind]+' · '+card.title,()=>diagram(card,0,t.follow)))
+       }
        if(extra.length){
          const direct=extra.filter(e=>e.bids.includes(anchor))
          for(const [label,items] of [['本段关联卡',direct],['本机扩读 · 本课相关',extra.filter(e=>!direct.includes(e))]]){
@@ -350,7 +398,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
            body.append(el('h3',label))
            for(const entry of items)body.append(button(entry.id+' · '+entry.title,()=>diagram(entry,0)))
          }
-       }else body.append(el('p','扩读卡仅在本机载入对应研读包后可用。','byline'))
+       }else if(!named.length)body.append(el('p','扩读卡仅在本机载入对应研读包后可用。','byline'))
      }
      const alternate=t.comparisons?.filter(x=>privateIndex?.get(x.id))||[]
      if(alternate.length){
@@ -371,6 +419,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
      if(isLocal)related(body,{bids:[anchor]})
    }
    navigate(build)
+   if(active){body.scrollTop=t.resume.top;groupFocus()}
  }
 
  // Carry no packet object or answer into the study trail. Resolve the

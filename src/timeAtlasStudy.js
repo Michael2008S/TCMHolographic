@@ -170,6 +170,15 @@ export function setupStudy($,render,studySource){
   $('studyFeedback').textContent=answer==null?'':answer===correct?'答对了。'+detail:'再想一步。'+(view.wrong?.[answer]||detail)
   return {lights:[],routes:[],...scene}
  }
+ function followFrom(view,item,parent,selector,resume){
+   if(!item||!resolve(item.version))return false
+   if(trail.length>=24)trail.shift()
+   trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,returnRow,resume,
+     evidenceOpen:!!$('studyRelated').querySelector('details[open]'),
+     why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
+   select(item.version,item.selection,true,item.returnRow)
+   return true
+ }
  function act(b){
    const {study:key,value}=b.dataset,n=+value
    if(key==='jump'){
@@ -191,17 +200,10 @@ export function setupStudy($,render,studySource){
      if(prev.evidenceOpen)$('studyRelated').querySelector('details')?.setAttribute('open','')
      ;($(prev.parent)?.querySelector(prev.selector)||$('studyHeading')).focus({preventScroll:true})
      ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
+     if(prev.resume)openSource(prev.resume)
      return
    }
-   const follow=(view,item)=>{
-     if(!item||!resolve(item.version))return false
-     if(trail.length>=24)trail.shift()
-     trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,returnRow,
-       evidenceOpen:!!$('studyRelated').querySelector('details[open]'),
-       why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
-     select(item.version,item.selection,true,item.returnRow)
-     return true
-   }
+   const follow=(view,item)=>followFrom(view,item,parent,selector)
    if(key==='returnRow'){
      const view=lesson.render?.(state,kit)
      if(view&&returnRow)returnRow(item=>{
@@ -251,10 +253,17 @@ export function setupStudy($,render,studySource){
    // A toggle may change its data-value. Keep keyboard focus on the same control.
    ;(next||$(parent)?.querySelector('[data-study="'+key+'"]:not(:disabled)')||$('studyHeading')).focus({preventScroll:true})
  }
- function openSource(){
+ function openSource(resume){
    const v=lesson.render?.(state,kit)
    if(v&&!v.waiting)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids,
-     version:lesson.version,basis:v.basis,locator:v.locator,
+     version:lesson.version,basis:v.basis,locator:v.locator,resume,
+     // Save only the selected alias and position. The desk resolves the
+     // current availability of local cards again on every return.
+     follow:(item,cursor)=>{
+       if(!followFrom(v,item,'studySource','button',cursor))return
+       render()
+       $('studyHeading').focus({preventScroll:true})
+     },
      comparisons:compareReadings(lesson.version,state)}:undefined)
  }
  return {act,select,update,openSource}

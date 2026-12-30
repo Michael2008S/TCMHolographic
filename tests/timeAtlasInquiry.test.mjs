@@ -1490,3 +1490,35 @@ test('V5.223 载入和材料用途分开判断，旧包和移除后都不沿相�
  solve(t,'本机可查','支持本题')
  t.pick('tie',1);retained(t,'first')
 })
+
+import {readingUses,relatedUses,activeUse} from '../src/timeAtlasReadingUses.js'
+
+test('V5.224 24 项按课核对，14 处可另查，十项不借用邻题补证',()=>{
+ assert.equal(readingUses.length,24)
+ assert.equal(new Set(readingUses.map(t=>t.id)).size,24)
+ assert.equal(readingUses.filter(t=>t.kind===1).length,14)
+ for(const t of readingUses){
+  const same={version:t.version,cards:[t.id],bids:['甲','乙'],basis:['甲']}
+  assert.deepEqual(relatedUses(same),[t])
+  assert.deepEqual(relatedUses({...same,version:224}),[])
+  assert.equal(activeUse(same,'甲'),0)
+  assert.equal(activeUse(same,'乙'),2)
+  assert.equal(activeUse(same,'丙'),3)
+  if(t.kind!==1){assert(!t.target);continue}
+  const x=t.target
+  if(x.id)assert(c.bookLessons.get(x.id).rows[x.index].bids.includes(x.record))
+  else{
+    const l=course(x.version)
+    const a=l.render({...l.initial,...x.selection,first:0,second:1,checked:1},c)
+    assert(a.bids.includes(x.record))
+  }
+ }
+})
+test('V5.224 转述变多不改变两问，增加独立来路只重答计数',()=>{
+ for(let edge=0;edge<4;edge++)for(let added=0;added<3;added++){
+  const t=open(224,{edge,added})
+  solve(t,['一份','两份','三份'][added],['本题使用','另处可核','只供比较','尚待核对'][edge])
+  kept(t,'copies',0)
+  t.pick('added',(added+1)%3);retained(t,'second')
+ }
+})

@@ -1944,6 +1944,10 @@ export function seminarLinks(shelves,version,s){
      selection={slip:version===220?2:version===218?1:0}
      label='试分这题能用的材料'
    }
+   if(item.version===224){
+     selection={edge:version===220?1:version===223?s.tie===1?2:0:version===219?3:0}
+     label='核对这一项能说明什么'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
