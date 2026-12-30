@@ -1252,6 +1252,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='这张方名签能证明什么'
    }
+   if(item.version===173){
+     if(version===42&&s.tab===1&&s.fragment<=1)selection={pair:s.fragment}
+     else if(version===42&&s.tab===0&&s.pair===2)selection={pair:5}
+     else if(version===50&&s.tab===1)selection={task:1}
+     else if(version===96&&s.tab===1)selection={pair:3,task:2}
+     else if(version===105&&s.tab===0)selection={pair:6,task:1}
+     else if(version===119&&s.tab===2)selection={pair:2}
+     else if(version===132&&s.tab===1)selection={pair:1,task:1}
+     else if(version===150&&s.chart===2)selection={pair:4}
+     else if(version===157&&!s.pair)selection={pair:0,task:1}
+     else if(version===172&&!s.caseNo)selection={pair:0,task:2}
+     else continue
+     label='两幅方意 · 查主体和两根轴'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

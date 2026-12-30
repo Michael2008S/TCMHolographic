@@ -684,3 +684,20 @@ test('V5.172 三签各归其栏，原方和加味分别保存，撤名不补早�
    t.pick('variant',1);solve(t,'留空','用名可查')
  }
 })
+
+test('V5.173 交换左右保留原题，逐幅去说明。上下和表里不互补，设问留作设问',()=>{
+ for(const [pair,words]of [['上下相向','上下相向'],['表里轴','上下轴'],['未定方向','向下'],
+   ['反向','上下相应'],['向下','向内'],['内外两向','未定上下'],['上下相向','暂借上下']].entries()){
+   const t=open(173,{pair,task:1})
+   const x=solve(t,...words)
+   assert(!t.pick('swap',1).waiting)
+   assert.notEqual(t.read().plot,x.plot)
+   assert.deepEqual(t.pick('swap',0),x)
+   t.pick('changeNote',0);retained(t,'second')
+   solve(t,'本段缺据',words[1])
+   t.pick('changeNote',1);retained(t,'first')
+   assert.doesNotMatch(solve(t,'本段缺据','本段缺据').plot,/stroke-width="2"/)
+   t.pick('changeNote',0);solve(t,words[0],'本段缺据')
+ }
+ solve(open(173,{pair:6,task:2}),'同一比方','另提设想')
+})
