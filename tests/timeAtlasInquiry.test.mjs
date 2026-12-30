@@ -1771,3 +1771,18 @@ test('V5.237 换季不改两次观察。只保留当次与明确反向分别判�
    solve(open(237,{weather,feel}),'同向',['两项都缺','只记一项','两项都有'][Number(weather<2)+Number(!!feel)])
  }
 })
+
+test('V5.238 四种分名只能按明示层级保留，抄件不能定先后，撤掉记录不闭环',()=>{
+ for(let scope=0;scope<5;scope++)for(let mask=0;mask<8;mask++)for(let dates=0;dates<3;dates++){
+   const t=open(238,{scope,mask,dates,panel:dates%2})
+   const closed=mask===7&&dates===2
+   const out=solve(t,scope===2?'多项并列':scope===3?'明确一项':'尚不能留',!(mask&1)?'先补见闻':closed?'可回读关系':'有记录未闭合')
+   assert.equal(out.plot.includes('有条件可回读'),closed)
+   assert(!out.scene?.mark);assert(!out.scene?.routes)
+   t.pick('mask',mask^1);retained(t,'first')
+ }
+ for(let which=0;which<4;which++){
+   const x=open(238,{scope:3,which}).read()
+   assert(x.plot.includes('中的'+['痰饮','悬饮','支饮','溢饮'][which]))
+ }
+})

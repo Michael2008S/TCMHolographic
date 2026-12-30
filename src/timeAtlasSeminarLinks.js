@@ -2005,6 +2005,10 @@ export function seminarLinks(shelves,version,s){
      selection={window:version===200&&s.window?2:0,season:version===201?Math.floor(s.solar/6):0,today:version===200&&s.today===1?2:0}
      label='把平素和当次各放一行'
    }
+   if(item.version===238){
+     selection={panel:version===202&&s.topic===2||version===88&&s.tab===0?1:0,scope:version===202&&!s.topic?[1,2,0][s.sense]??0:2}
+     label='核名称范围，再查先后'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -549,6 +549,13 @@ const entries=[
  [237,{"weather":2},'PBREGZT58'],
  [237,{"season":2},'PBR6PMN9V'],
  [237,{"feel":2},'PBRRQVZHK'],
+ [238,{"panel":1},'PBRD5F3X4'],
+ [238,{"panel":1},'PBRE2GLBG'],
+ [238,{},'PBRKPLH4T'],
+ [238,{},'PBR5QBCVQ'],
+ [238,{},'PBRD4YCHJ'],
+ [238,{},'PBR37MZLP'],
+ [238,{"scope":1},'PBRET4XLZ'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
