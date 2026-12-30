@@ -1372,6 +1372,16 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='并看两图 · 锁定不同对象'
    }
+   if(item.version===183){
+     if(version===31&&s.tab===0)selection={pattern:s.pattern,at:s.at,rule:[4,3,0,2][s.rule]}
+     else if(version===98&&s.tab===0)selection={subject:1}
+     else if(version===111&&s.tab===1||version===123&&s.tab===1)selection={pattern:s.pattern,at:s.at,rule:3}
+     else if(version===140)selection={subject:0}
+     else if(version===157&&s.pair!==2)selection={subject:s.pair?1:2}
+     else if(version===181&&s.node>=8)selection={pattern:(s.node-8)*8+(s.node^7)%8,rule:2}
+     else continue
+     label='让画位和脏职各自作答'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

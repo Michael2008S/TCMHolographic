@@ -1149,3 +1149,46 @@ test('V5.182 固定脉词换参照，九个方面在旧题和描述片共用选�
  assert.match(text.plot,/形体大.*借波涛.*来强去弱.*来去的强弱/)
  assert.match(text.bodyText,/来时.*去时/)
 })
+
+test('V5.183 六十四组逐一核对邻、同位和中正，右边三种解释不因翻画而改变',()=>{
+ const examples=['一收一展','一散一降','上下配合']
+ for(let pattern=0;pattern<64;pattern++)for(let at=0;at<6;at++){
+   const b=pattern.toString(2).padStart(6,'0')
+   const middle=at%3===1,ok=Number(b[at])===(at+1)%2
+   const subject=(pattern+at)%3,w=examples[subject]
+   const t=open(183,{pattern,at,subject})
+   for(let rule=0;rule<2;rule++){
+     if(rule)t.pick('rule',1)
+     const k=rule?at:at-1
+     const label=k<0||k===5?'这一端无邻':b[k]===b[k+1]?'同类无比':b[k]==='0'?'承与亲比':'乘与逆比'
+     solve(t,label,w)
+   }
+   t.pick('rule',2);retained(t,'second')
+   const same=b[at]===b[(at+3)%6]
+   const a=solve(t,same?'同位无应':'同位有应',w)
+   t.pick('invert',(at+3)%6);retained(t,'second')
+   assert.deepEqual(solve(t,same?'同位有应':'同位无应',w).scene,a.scene)
+   t.pick('invert',(at+3)%6)
+   t.pick('rule',3)
+   const v=solve(t,middle?ok?'中且正':'只居中':ok?'只当位':'两者皆否',w)
+   assert.equal(v.links[0].selection.pattern,pattern)
+   t.pick('rule',4)
+   const value=[...b].filter(d=>d==='1').length
+   const which=value===3?'两者同数':value>3?'连画较多':'断画较多'
+   solve(t,which,w)
+   t.pick('tie',0);retained(t,'first')
+   assert.deepEqual(solve(t,which,'只读原职分').scene,a.scene)
+ }
+})
+
+test('V5.183 图与文字用同样的上下顺序。改画和撤掉比方都不会对调右栏',()=>{
+ for(const [subject,upper,lower] of [[2,'心火','肾水'],[1,'宣发','肃降'],[0,'疏泄','藏血']]){
+   const t=open(183,{subject})
+   for(const {plot} of [t.read(),t.pick('invert',3),t.pick('tie',0),t.pick('tie',1)]){
+     const labels=new Map([...plot.matchAll(/<text [^>]*y="([0-9.]+)"[^>]*>([^<]+)<\/text>/g)]
+       .map(([,y,label])=>[label,Number(y)]))
+     assert(labels.get(upper)<labels.get(lower))
+     assert(plot.includes('上栏为'+upper+'，下栏为'+lower))
+   }
+ }
+})
