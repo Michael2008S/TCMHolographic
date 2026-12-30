@@ -549,3 +549,35 @@ test('V5.167 切换窗口只重判个人，群组标准和分母独立；稀疏�
  t.pick('window',0);retained(t,'second')
  solve(t,'单次描述','限表内比较');t.pick('study',2);retained(t,'first')
 })
+
+test('V5.168 四种标签的缺项与恢复，八格镜看只改朝向，三项穴名始终为单点',()=>{
+ const t=open(168)
+ const terms=['方向词','图格','取义推想','穴名']
+ for(const [i,label]of terms.entries()){
+   t.pick('kind',i)
+   const second=['只留文字','抽象方格','只留文字','一个参照'][i]
+   const x=solve(t,label,second)
+   if(i!==3)assert(!x.scene)
+   t.pick('shown',0)
+   const y=solve(t,'暂不能分','只留文字')
+   assert(!y.scene);assert.doesNotMatch(y.plot,/data-study="cell"/)
+   t.pick('shown',1)
+   assert.deepEqual(solve(t,label,second),x)
+   if(i===1)for(let cell=0;cell<8;cell++){
+     t.pick('cell',cell)
+     const a=t.read(),b=t.pick('face',1)
+     assert.equal(b.links[0].selection.palmCell,cell)
+     assert(!b.waiting&&!b.scene)
+     assert.deepEqual(t.pick('face',0),a)
+   }
+ }
+ for(const [entry,id]of ['GB21','KI1','LU10'].entries()){
+   t.pick('entry',entry)
+   const {scene}=t.read()
+   assert.equal(scene.excerpt,'point')
+   assert.equal(scene.mark.id,id);assert(!scene.mark.peer)
+   t.pick('atlas',0);retained(t,'first')
+   assert(!solve(t,'穴名','只留文字').scene)
+   t.pick('atlas',1);solve(t,'穴名','一个参照')
+ }
+})

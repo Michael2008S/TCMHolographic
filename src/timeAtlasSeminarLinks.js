@@ -1194,6 +1194,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='从一人到一组 · 改观察窗口'
    }
+   if(item.version===168){
+     if(version===30&&s.tab===4&&s.palmCell<8)selection={kind:1,cell:s.palmCell,face:s.hand}
+     else if(version===37&&s.tab===3&&s.duet===4)selection={kind:3,entry:s.member===1?1:0}
+     else if(version===37&&s.tab===0&&!s.channel&&s.shu===1)selection={kind:3,entry:2}
+     else if(version===92&&!s.tab)selection={kind:s.word===0?1:0}
+     else if(version===125&&s.tab===0)selection={kind:1,cell:s.dir}
+     else if(version===143&&s.channel===0)selection={kind:3,entry:2,atlas:s.atlas}
+     else if(version===154&&s.axis===0)selection={kind:1}
+     else if(version===164&&s.slip===5)selection={kind:2}
+     else continue
+     label='图例辨词 · 方向和位置'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

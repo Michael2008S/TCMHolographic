@@ -1143,6 +1143,26 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('study',3);await chooseLabel('second','补总人数');await act('grade',0);await has('studyHeading',/两处都对/)
  await fits()
 
+ await open(168);await act('restart',0);await checkBlank()
+ await chooseLabel('first','方向词');await chooseLabel('second','只留文字');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('kind',1);await act('cell',3);await chooseLabel('first','图格');await chooseLabel('second','抽象方格')
+ await act('grade',0);await act('face',1);await has('studyHeading',/两处都对/)
+ await act('kind',3);await act('entry',1);assert(await el('stage').isHidden())
+ await chooseLabel('first','穴名');await chooseLabel('second','一个参照');await act('grade',0)
+ await el('stage').waitFor();await has('legend',/单个位置/)
+ for(const [key,entry]of [['KI1',1],['GB21',0],['LU10',2]]){
+   await act('entry',entry);await el('tags').getByText(new RegExp(key+' ')).first().waitFor()
+   assert.deepEqual((await text('tags')).match(/\b(?:GB21|KI1|LU10)\b/g),[key])
+   const marker=await el('leaders').locator('circle').boundingBox()
+   const tools=await el('spin').boundingBox()
+   assert(marker&&marker.y+marker.height+6<tools.y,'单点参照应避开底部按钮')
+   await has('studyHeading',/两处都对/)
+ }
+ await has('studyHeading',/两处都对/);await act('atlas',0);assert(await el('stage').isHidden());await chooseLabel('second','只留文字')
+ await act('grade',0);await has('studyHeading',/两处都对/)
+ assert(await el('stage').isHidden());await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -138,6 +138,7 @@ export async function stage($,source,onSelect){
  const showRoutes=routeLayer(root,source)
  const pickable=ids.map(id=>parts[id])
  const ray=new T.Raycaster()
+ const rise=.042
  let index=0,state,anchor,otherAnchor,zoom=1,width=0,height=0,unit,frame=0,prev=0,spinning=false,drag=null
  const centerOf=id=>parts[id].geometry.boundingBox.getCenter(new T.Vector3())
  const mesh=new T.Mesh(parts.body.geometry,new T.MeshBasicMaterial({color:'#8decd8',transparent:true,opacity:.036,wireframe:true,depthWrite:false}))
@@ -289,7 +290,7 @@ export async function stage($,source,onSelect){
     const focus=vector(target)
     if(otherAnchor)focus.lerp(vector(otherAnchor),.5)
     focus.applyQuaternion(root.quaternion)
-    const t=Math.min(1,(zoom-1)/.94),x=focus.x*t,y=focus.y*t-.042*height/unit
+    const t=Math.min(1,(zoom-1)/.94),x=focus.x*t,y=focus.y*t-rise*height/unit
     camera.left=x-width/(2*unit);camera.right=x+width/(2*unit)
     camera.top=y+height/(2*unit);camera.bottom=y-height/(2*unit)
     camera.updateProjectionMatrix()
@@ -307,12 +308,18 @@ export async function stage($,source,onSelect){
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   if(renderer.domElement.width!==Math.floor(width*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(height*renderer.getPixelRatio()))renderer.setSize(width,height,false)
   unit=Math.min(width*.886/1.314,height*.805/1.63)*zoom
+  if(state?.mode===7&&anchor&&!otherAnchor){
+    // Leave room for the lowest ring and the toolbar at full-body scale.
+    // Keep that scale when selecting a different single landmark.
+    const clearance=$('spin').parentElement.offsetTop-height*(.5-rise)-13
+    if(clearance>0)unit=Math.min(unit,clearance/.83*zoom)
+  }
   if(otherAnchor){
     const span=vector(anchor).distanceTo(vector(otherAnchor))
     if(span>0)unit=Math.min(unit,Math.min(width*.74,height*.51)/span)
   }
   const detail=state?.mode===2?state.mentions[index]:null
-  const y0=-.042*height/unit+Math.min(1,(zoom-1)/.94)*(detail?.anchor?.[0][1]??.34)
+  const y0=-rise*height/unit+Math.min(1,(zoom-1)/.94)*(detail?.anchor?.[0][1]??.34)
   camera.left=-width/(2*unit);camera.right=-camera.left
   camera.top=y0+height/(2*unit);camera.bottom=y0-height/(2*unit)
   camera.updateProjectionMatrix()
