@@ -1530,6 +1530,23 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='先辨来路，再补气化两端'
    }
+   if(item.version===194){
+     if(version===14&&s.tab===2)selection={job:s.job}
+     else if(version===28&&s.tab===3&&s.pair>0)selection=s.pair!==1?{panel:2,alternative:s.pair===2?s.readingNo:0}:s.readingNo===3?{panel:1,mask:2}:{job:[4,3,2][s.readingNo]}
+     else if(version===45&&s.tab===2)selection={panel:1}
+     else if(version===47&&s.tab===0)selection={job:s.job,mask:Number(!!(s.mask&16))+2*Number(!!(s.mask&8))}
+     else if(version===48&&s.tab===2||version===72&&s.tab===2)selection={job:3}
+     else if([67,69,70,137].includes(version))selection={panel:3,alternative:Number(version===67&&s.claim===0)}
+     else if(version===98&&s.tab===0)selection=s.object===1?{panel:3}:{job:3}
+     else if(version===101)selection=s.tab===1?{job:2}:{panel:4,alternative:Number(s.predicate>=2)}
+     else if(version===102&&s.tab===0&&[0,3,4].includes(s.pair))selection={job:3}
+     else if(version===136&&s.role<=1)selection={job:[1,0,s.role===0?4:2,3,4][s.organ]}
+     else if(version===139&&[2,3,6,7].includes(s.extra))selection=[2,6].includes(s.extra)?{job:3}:{panel:2}
+     else if(version===158&&s.mode===2)selection={job:s.spot}
+     else if(version===193&&s.kind===1&&s.lens<=1)selection={job:3}
+     else continue
+     label='同一份血，换动词逐条核对'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -297,6 +297,15 @@ const entries=[
  [193,{"lens":4},'PBR24XT7S'],
  [193,{"lens":5,"sense":1},'PBRZD6UJY'],
  [193,{"kind":3,"lens":1},'PBR3CHRM4'],
+ [194,{"panel":3},'PARAA4UVS'],
+ [194,{"job":2},'PBRCNUDL2'],
+ [194,{},'PBR6AYMUS'],
+ [194,{},'PBRC633AE'],
+ [194,{"panel":2},'PBRRAHPAY'],
+ [194,{"panel":1},'PARHQKZBV'],
+ [194,{"job":4},'PBRSSUZWP'],
+ [194,{"panel":3,"alternative":1},'PBRK8Z6Q7'],
+ [194,{"job":1},'PBR5FYXBV'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -356,6 +365,8 @@ const comparisons=[
  ['PARZFCYU5',193,{"sense":0,"lens":5},'对象相同而解释不同，是否多出一种实体？'],
  ['PBR6F7AFQ',193,{"lens":2,"given":0},'存取的比方与来源说明能回答同一问吗？'],
  ['PAR5ZKGQG',193,{"sense":3},'换成哲学层面的讨论，还能照用医理的分类吗？'],
+ ['M03',194,{},'借一个相近的说法作比较，能换成同一条通路吗？'],
+ ['PBR3DGPAU',194,{"panel":2},'谈布散与谈形成时，核对的是同一个动词吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
