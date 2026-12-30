@@ -1883,6 +1883,21 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='四组词在目录中分别找课和回题'
    }
+   if(item.version===219){
+     if(version===54&&s.tab===1)selection={caseNo:s.role===2?1:0}
+     else if(version===72||version===187)selection={caseNo:s.frame===1?1:0}
+     else if(version===28)selection={caseNo:s.tab===3&&s.pair===3?2:4}
+     else if(version===47)selection={caseNo:s.job===3?3:s.job===1?2:4}
+     else if(version===194)selection={caseNo:!s.panel&&s.job===3?3:!s.panel&&s.job===1?2:4}
+     else if(version===48||version===136)selection={caseNo:3}
+     else if(version===51)selection={caseNo:s.tab===3?5+s.context:7}
+     else if(version===37||version===133||version===198)selection={caseNo:10,channel:s.channel,shu:s.shu}
+     else if(version===122)selection={caseNo:8}
+     else if(version===164)selection={backTo:3}
+     else if(version===186||version===218)selection={caseNo:version===218&&s.term===3?8:9,backTo:1}
+     else continue
+     label='核对原行、题位和返回的位置'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

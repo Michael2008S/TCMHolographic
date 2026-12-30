@@ -1186,3 +1186,67 @@ test('V5.218 既有九组的词义不漂移，四个目录词各有四个原题�
    t.pick('request',3);recheck(t,'second','停在解释')
  }
 })
+
+test('V5.219 原行、另问与只讲解分清，回到治与相傅的两格，外合保留经和列',()=>{
+ const t=open(219)
+ for(let caseNo=0;caseNo<10;caseNo++){
+   const {basis,teachers}=open(219,{caseNo}).read()
+   const r=teachers[0],row=c.bookLessons.get(r.id).rows[r.index]
+   assert(row.bids.some(b=>basis.includes(b)),r.id+'.'+r.index)
+ }
+ const one=solve(t,'原位回看','第二行')
+ assert.deepEqual(one.links[0].selection,{tab:1,role:1})
+ assert(one.plot.includes('来时的行问治的含义。V5.'+one.links[0].version+'，解释治字。'))
+ t.pick('other',1);retained(t,'second')
+ assert.equal(recheck(t,'first','换题对照').links[0].selection.role,2)
+ t.pick('caseNo',1);retained(t,'second')
+ assert.equal(recheck(t,'first','原位回看').links[0].selection.role,2)
+ t.pick('backTo',1);retained(t,'first');recheck(t,'second','后一个入口')
+ for(const [i,v,key,n]of [[2,28,'readingNo',1],[3,47,'job',3],[4,47,'job',4],[5,51,'context',0],[6,51,'context',1],[7,51,'gate',2]]){
+   t.pick('caseNo',i);retained(t,'second')
+   const first=recheck(t,'first','原位回看').links[0]
+   assert.equal(first.version,v)
+   assert.equal(first.selection[key],n)
+ }
+ t.pick('caseNo',8)
+ assert.equal(recheck(t,'first','换题对照').links[0].version,133)
+ t.pick('caseNo',9)
+ assert.match(t.read().plot,/未指定课，这里只给讲解/)
+ assert.equal(recheck(t,'first','停在讲解').links.length,1)
+ t.pick('caseNo',10);recheck(t,'first','原位回看')
+ t.pick('channel',11)
+ const book=recheck(t,'first','原位回看')
+ assert.deepEqual(book.links[0].selection,{tab:1,channel:11,shu:1,readRing:1})
+})
+test('V5.219 教师行逐一检查场景与条件，同文不增加独立讲解，经水同经不同列仍各自可还原',async()=>{
+ const {rowAddress,routeKind}=await import('../src/timeAtlasReadingRows.js')
+ const counts={same:0,other:0,explain:0},groups=new Set()
+ for(const [id,item]of c.bookLessons)for(const [index,r]of item.rows.entries()){
+   const place=rowAddress(id,index,c.shuRows)
+   if(!place)continue
+   groups.add(JSON.stringify([r.from,r.verb,r.to,r.note,r.bids]))
+   const {kind,note,target}=place
+   counts[kind]++
+   assert(note&&['same','other','explain'].includes(kind))
+   if(kind==='explain'){assert.equal(target,null);continue}
+   const lesson=course(target.version),s=target.selection
+   for(const key of Object.keys(s))assert(Object.hasOwn(lesson.initial,key))
+   const rendered=lesson.render({...lesson.initial,...s},c)
+   assert(rendered.title)
+   if(kind==='same')assert(rendered.teachers.some(t=>{
+     const row=c.bookLessons.get(t.id).rows[t.index]
+     return ['from','verb','to','note'].every(k=>r[k]===row[k])&&r.bids.join()===row.bids.join()
+   }),id+' '+index)
+ }
+ assert.deepEqual(counts,{same:135,other:9,explain:3})
+ assert.equal(groups.size,81)
+ assert.equal(routeKind('Q08',0,133),'换题对照')
+ assert.equal(routeKind('qi',3,186),'从此行读')
+ assert.equal(rowAddress('qi',2),rowAddress('qix4',2))
+ assert.equal(rowAddress('jing',3),rowAddress('jingx4',3))
+ for(const [channel,r]of c.shuRows.entries())for(const [shu,q]of r.points.entries()){
+   const dest=rowAddress(q.code,5,c.shuRows).target
+   assert.equal(dest.version,37)
+   assert.deepEqual(dest.selection,{channel,shu,tab:1,readRing:1})
+ }
+})

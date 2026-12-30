@@ -463,6 +463,7 @@ const entries=[
  [216,{"goal":1},'PBRPZJTR5'],
  [216,{"goal":2,"talk":5},'PBRXKZQ2X'],
  [217,{"mask":1},'PAR5EC3V2'],
+ [219,{"caseNo":1},'PBRC9ETTC'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

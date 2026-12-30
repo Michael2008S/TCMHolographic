@@ -1,6 +1,8 @@
 import {studyWording} from './teacherWording.js'
 import {readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
 import {readPacket,readPairs,pairMatches} from './teacherReadingIndex.js'
+import {shuRows} from './timeAtlasStudyRivers.js'
+import {rowAddress,routeKind} from './timeAtlasReadingRows.js'
 import {bookSeminars,shelves} from './timeAtlasLibrary.js'
 import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
 import {columns} from './teacherReadingData.js'
@@ -430,8 +432,19 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
          if(key===resume?.key)origin=start
          choices.append(start)
        }
+       const address=!t.private&&rowAddress(t.id,i,shuRows)
+       if(address){
+         const {kind,note,target}=address
+         const intro=kind==='same'?'原位回看':kind==='other'?'换题对照':'留在讲解'
+         node.append(el('p',intro+' · '+note,'byline'))
+         if(target){
+           const title=shelves.find(item=>item.version===target.version).name
+           addRoute('anchor',intro+' · '+title,{...target,name:title})
+         }
+       }
+       if(t.id==='Q08'&&i===0)node.append(el('p','读序只管表头。转到某一列会换问题，不能用这一行替该题作答。','byline'))
        for(const next of bookSeminars(t.id,i)){
-         addRoute('row','从此行读 · '+next.name,next)
+         addRoute('row',routeKind(t.id,i,next.version)+' · '+next.name,next)
        }
        // A chapter or a multi-row reading can stand on a specific card.
        const card=selected.link?privateIndex?.get(selected.link):t.private?t:null
