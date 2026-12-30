@@ -701,3 +701,26 @@ test('V5.173 交换左右保留原题，逐幅去说明。上下和表里不互�
  }
  solve(open(173,{pair:6,task:2}),'同一比方','另提设想')
 })
+
+test('V5.174 八图原位往返，掩去旁注不移箭头。六个缺项不编造归纳',()=>{
+ let count=0
+ for(const [chart,row]of c.layouts.entries()){
+   for(const [spot]of row[4].entries()){
+     const t=open(174,{chart,spot,layer:2})
+     const v=t.read()
+     assert.deepEqual(v.links[0].selection,{chart,spot,phrase:2,reveal:1})
+     assert.deepEqual(into(150,{...v.links[0].selection,first:0,second:0,checked:1},174),{chart,spot,layer:2,notes:1})
+     if(![2,7].includes(chart))assert.match(v.plot,/本格无内容/)
+     count++
+   }
+ }
+ assert.equal(count,27)
+ const t=open(174,{layer:1})
+ solve(t,'旁注说法','1 条')
+ t.pick('notes',0);retained(t,'second');solve(t,'这一层空缺','1 条')
+ t.pick('spot',1);retained(t,'first');solve(t,'这一层空缺','2 条')
+ t.pick('chart',8);solve(t,'历史称谓','对象不齐')
+ assert.equal(t.pick('notes',0).waiting,false)
+ t.pick('study',0);retained(t,'first')
+ solve(t,'历史称谓','问题已收')
+})

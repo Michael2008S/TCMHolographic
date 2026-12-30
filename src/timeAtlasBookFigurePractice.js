@@ -7,7 +7,7 @@ import {ask,practice,positions} from './timeAtlasSeminarPractice.js'
 // Use the spot order of the eight existing excerpts. Draw only the
 // connections needed to test the reading, without an ingredient list.
 // Each wire gives two endpoints, their spot numbers and an optional arrow.
-const maps=[
+export const maps=[
  {pins:[[62,150,'甲','向上读'],[258,150,'乙','向下读'],[160,38,'丙','合看两向']],
   wires:[[83,122,133,66,0,2,1],[187,66,237,122,2,1,1]],
   view:'从甲向丙，再从丙向乙。丙用来合看两向。',

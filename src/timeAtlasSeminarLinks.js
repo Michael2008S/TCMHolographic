@@ -1266,6 +1266,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='两幅方意 · 查主体和两根轴'
    }
+   if(item.version===174){
+     if(version===150)selection={chart:s.chart,spot:s.spot,layer:s.phrase,notes:s.reveal}
+     else if(version===60&&s.tab===2)selection={chart:8,layer:1}
+     else if(version===95&&s.tab===1)selection={chart:8,notes:Number(!!s.chronicle)}
+     else if(version===96&&s.tab===0)selection={chart:s.chart,layer:0}
+     else if(version===120&&s.tab===2)selection={chart:8,layer:2}
+     else if(version===131&&s.tab>0)selection={chart:8}
+     else if(version===167&&s.study===4)selection={chart:8,layer:2}
+     else if(version===172&&s.slip===2)selection={chart:7,layer:1}
+     else if(version===173&&s.pair===4)selection={chart:2,layer:1}
+     else continue
+     label='从图内到旁注 · 哪一层有据'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
