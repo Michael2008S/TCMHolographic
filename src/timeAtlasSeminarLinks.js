@@ -1171,6 +1171,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='固定一项 · 比较两种解释'
    }
+   if(item.version===166){
+     if(version===31&&s.tab===0)selection={lens:3,point:s.at}
+     else if(version===40&&s.tab===1)selection={frame:s.frame,event:s.readingMode===2?2:1}
+     else if(version===52&&s.tab===0)selection={lens:3,point:s.at}
+     else if(version===59&&s.tab===2)selection={frame:s.frame}
+     else if(version===118&&s.tab===0)selection={event:[2,0,1][s.moment]}
+     else if(version===148)selection={frame:s.left<6?0:s.left<10?1:2,event:[4,0,3,2,1][s.record]}
+     else if(version===164&&s.slip===4)selection={event:1}
+     else if(version===165&&s.level>=3)selection={lens:2}
+     else continue
+     label='对齐三轨 · 哪些阶段有根据'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

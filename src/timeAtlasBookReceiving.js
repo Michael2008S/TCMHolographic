@@ -58,9 +58,10 @@ function help({support:i},c){
   quiz:['“宗气”两次出现，关系词相同吗？',['不同','相同'],0,'一处问所从来，一处问所参与的作用。']}
 }
 export const receivingNames=['神阙','气海','关元','石门']
+export const receivingCard=(word,i)=>'甲乙丙丁戊己'[i]+'签 · '+word
 function names({source:i}){
  const labels=receivingNames
- return {title:'图 332 · '+labels[i],controls:row('只读图题所列名称','source',labels,i,4),plot:compare('图题选词',labels[i]+' · BRAL5RU7','另读段意','封藏、摄纳 · BRSUSQ7D')+
+ return {title:'图 332 · '+labels[i],controls:row('四张词签 · 只看名称','source',labels.map(receivingCard),i,2),plot:compare('图题选词',labels[i]+' · BRAL5RU7','另读段意','封藏、摄纳 · BRSUSQ7D')+
    compare('读图限制','图题列四名。','作者的说法','从藏精谈纳气。'),
   caption:'此处不作穴位定位，只检查“图题给了什么”。',bodyText:'相邻页的名称与肾纳气的解释分层保留。作者还讨论观念的由来，须与功能定义区分。',
   contrast:'名称不能给摄纳的解释作证。这里不演示操作。',bids:'BRAL5RU7 BRXM99S5 BRSUSQ7D BRGRHKX8',teachers:[original('F17',2)],

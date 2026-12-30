@@ -24,6 +24,8 @@ function coordinates({site,nature}){
   quiz:questions[0],...across([reading('八纲里的两组问题',23,{tab:1,pair:nature?2:1}),reading('另看卦中的爻位',31)])}
 }
 // Named strata are a shared vocabulary, never an automatic mapping.
+export const frameLabels=['六经病类','卫气营血','三焦分区']
+export const columnName=i=>'一二三四五六'[i]+'栏'
 export function frameVocabulary(c){
  const six=[3,4,5,0,1,2].map(i=>c.yi.kin[i][0])
  return [['六经',six],['卫气营血',['卫分','气分','营分','血分']],['三焦',['上焦','中焦','下焦']]]
@@ -40,13 +42,13 @@ export function frames({frame,readingMode},c,showMode=true){
   const x=54+106*j,hi=j===frame
   const tags=names.map((n,i)=>{
    const y=76+i*35,focus=hi&&(readingMode===0||readingMode===1&&j===0&&(i===0||i===2)||readingMode===2&&j!==2&&i<2)
-   return circle(x-24,y,4,hi?mint:ink,focus?gold:ink)+text(x+8,y,n,focus?gold:hi?mint:blue,15)
+   return text(x-15,y,columnName(i),focus?gold:blue,11)+text(x+17,y,n,focus?gold:hi?mint:blue,15)
   }).join('')
   return tags+(hi&&readingMode===1&&!j?path('M25 76 Q0 111 25 146',gold,2,'stroke-dasharray="4 4"'):
    hi&&readingMode===2&&j!==2?path(`M${x-32} 76h-8v35h8`,gold):
    hi&&readingMode?text(x,76+35*names.length,'待查',rose):'')
  }).join('')
- return {title,plot:figure(title,280,svg,cols.map(([t],j)=>[54+j*106,31,'frame',j,t,j===frame,96]))+
+ return {title,plot:figure(title,280,svg,frameLabels.map((t,j)=>[54+j*106,31,'frame',j,t,j===frame,96]))+
   (showMode?row('三栏各读各的，同一行不互译','readingMode',['层名','跳步与方向','并见与缺项'],readingMode):''),
   caption:notes[frame][readingMode],bodyText:'六子图用三阴三阳讲排行与手足经名。本页的太阳等读作六经病类。比如同一段另从八纲称“表虚”，须交代所问的问题。',
   contrast:'部位三焦、辨证三焦及水液气化各有语境。全图无跨栏连线，也不据现有一层预测下一层。',quiz:questions[1],

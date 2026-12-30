@@ -467,3 +467,63 @@ test('V5.165 共有项不消去冲突，未记录与明确相反在九种组合�
    t.pick('right',(right+1)%3);retained(t,'second')
  }
 })
+
+test('V5.166 三组目录独立于五种时序，六处爻位均不自动成为阶段或史证',()=>{
+ const order=['甲乙丙顺次','仅甲先于丙','乙丙同记','丙乙甲倒序','只有乙']
+ const phase=['暂合先后','中段未明','有同记项','与假设反向','无法排段']
+ for(let frame=0;frame<3;frame++){
+   const t=open(166,{frame})
+   for(const [i,answer]of order.entries()){
+     t.pick('event',i)
+     const x=solve(t,answer,phase[i])
+     if(i===1)assert.match(x.plot,/甲、空、丙/)
+     t.pick('lens',2);retained(t,'first')
+     t.pick('reason',0);solve(t,answer,'先保留问题')
+     t.pick('reason',1);solve(t,answer,i===0||i===3?'可讨论理由':'先保留问题')
+     t.pick('lens',3)
+     for(let j=0;j<6;j++){
+       t.pick('point',j)
+       assert.equal(solve(t,answer,'局部位置').links[1].selection.at,j)
+     }
+     t.pick('lens',0);solve(t,answer,'属于哪一栏')
+     t.pick('lens',1)
+   }
+ }
+})
+
+test('V5.166 换目录只改栏号与词目，登记先后和另记理由各自保留',()=>{
+ const t=open(166,{event:2})
+ for(const lens of [1,2]){
+   t.pick('lens',lens)
+   const y=solve(t,'乙丙同记',lens===1?'有同记项':'先保留问题')
+   for(const frame of [1,2,0]){
+     const z=t.pick('frame',frame)
+     assert(!z.waiting)
+     assert.equal((z.plot.match(/[一二三四五六]栏 · /g)||[]).length,[6,4,3][frame])
+     assert.equal(z.bodyText,y.bodyText)
+     assert.equal(z.contrast,y.contrast)
+   }
+ }
+})
+
+
+test('V5.166 旧课与练习共用带序号的词签和分类栏，切换后名称仍可单独查读',()=>{
+ const words=(v,s,k)=>{
+   const m=course(v),x=m.render({...m.initial,...s},c)
+   return labels({plot:x.controls+x.plot},k)
+ }
+ const names=words(48,{tab:3},'source')
+ assert.equal(names.length,4)
+ const all=words(161,{job:2},'card')
+ assert.equal(all.length,6)
+ assert.deepEqual(names,all.slice(0,4))
+ all.forEach((t,i)=>assert(t.startsWith('甲乙丙丁戊己'[i]+'签 · ')))
+ const cols=words(40,{tab:1},'frame')
+ assert.deepEqual(cols,['六经病类','卫气营血','三焦分区'])
+ assert.deepEqual(cols,words(166,{},'frame'))
+ for(const i of [0,1,2]){
+   const m=course(40)
+   const x=m.render({...m.initial,tab:1,frame:i},c)
+   assert.equal((x.plot.match(/[一二三四五六]栏</g)||[]).length,13)
+ }
+})

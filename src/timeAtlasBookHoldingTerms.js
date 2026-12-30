@@ -2,7 +2,7 @@ import {body,figure,row,line,text,compare} from './timeAtlasStudyKit.js'
 import {mint,blue,gold,ink,reading} from './timeAtlasSeminarKit.js'
 import {tag} from './timeAtlasSeminarInquiry.js'
 import {ask} from './timeAtlasSeminarPractice.js'
-import {receivingNames} from './timeAtlasBookReceiving.js'
+import {receivingNames,receivingCard} from './timeAtlasBookReceiving.js'
 import {evidenceLesson} from './timeAtlasSeminarEvidence.js'
 
 const topics=['摄纳','封藏','称谓']
@@ -19,7 +19,7 @@ function wordCard(i){
  const kind=i<4?0:i-3
  const option=j=>[roles[j],j===kind?['只读名单中的名称，没有定位资料。','此条按另一名称来读，并非由称谓判断一个固定位置。','这一用法在说一个范围，没有指定某个点。'][j]:'要按本卡把这个名称放在什么地方来分。']
  const story=i<4?'旧课的四个名称中列有这一项。':i===4?'一条名称记录把丹田列在气海的另一称呼栏。':'一段讨论用丹田泛指一带，没有单独标出位置。'
- return {controls:row('选词卡','card',names,i,2),
+ return {controls:row('选词卡','card',names.map(receivingCard),i,2),
    diagram:()=>compare('本卡 · '+(i<4?names[i]:'丹田'),story,'空间资料','本题没有提供经核对的坐标。'),
    first:ask('本卡的词放在哪一栏？',i,option(kind),option((kind+1)%3),option((kind+2)%3)),
    source:[i<4?['PBRMMZXSF','BRJ8W3YP']:i===4?['PBRMMZXSF','BRWYUJK9']:'PBRMMZXSF'],

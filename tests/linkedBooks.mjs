@@ -1118,6 +1118,23 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('level',5);await chooseLabel('second','题中假设');await act('grade',0);await has('studyHeading',/两处都对/)
  await fits()
 
+ await open(166);await act('restart',0);await checkBlank()
+ await chooseLabel('first','甲乙丙顺次');await chooseLabel('second','暂合先后');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('frame',1);await has('studyHeading',/两处都对/);await act('frame',2);await has('studyHeading',/两处都对/)
+ await act('event',1);await checkBlank();await chooseLabel('first','仅甲先于丙');await chooseLabel('second','中段未明')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('lens',3);await act('point',4)
+ await chooseLabel('second','局部位置');await act('grade',0);await has('studyHeading',/两处都对/)
+ await fits()
+ await open(48);await act('tab',3);await act('source',2);await fits()
+ const thirdName=await button('source',2).innerText()
+ assert.match(thirdName,/丙签/)
+ await open(161);await act('job',2);await act('card',2);await fits()
+ assert.equal(await button('card',2).innerText(),thirdName)
+ await open(40);await act('tab',1);await act('frame',2);await fits()
+ assert.equal(await button('frame',2).innerText(),'三焦分区')
+ await open(166);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()
