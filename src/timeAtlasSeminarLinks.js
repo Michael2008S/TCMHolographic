@@ -1825,6 +1825,23 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='守住本格，再查后说落在哪一稿'
    }
+   if(item.version===215){
+     if(version===24&&s.tab===3)selection={mode:5,chart:s.chart,spot:s.spot}
+     else if(version===24&&s.tab===2)selection={other:1}
+     else if(version===65)selection={mode:1,other:1}
+     else if(version===66&&s.tab===0)selection={mode:5,chart:s.chart,spot:s.spot}
+     else if(version===94)selection={other:1,swap:s.tab===0?s.reverse:0}
+     else if(version===106)selection={material:s.material,mode:Number(s.formula===2)}
+     else if(version===131)selection={mode:4,challenge:s.challenge}
+     else if(version===132&&s.tab===0)selection={mode:3,moment:s.moment}
+     else if(version===150)selection={mode:5,chart:s.chart,spot:s.spot,mask:s.reveal?3:1}
+     else if(version===173)selection={mode:s.pair===4?2:0,swap:s.swap}
+     else if(version===174&&s.chart<8)selection={mode:5,chart:s.chart,spot:s.spot,mask:s.notes?3:1}
+     else if(version===191)selection={mode:2,swap:s.swap}
+     else if(version===214)selection={mode:5,chart:s.chart,spot:s.spot,mask:Number(Boolean(s.mask&2))+2*Number(Boolean(s.mask&4))}
+     else continue
+     label='两条说明逐边查，换位看哪一条待核'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

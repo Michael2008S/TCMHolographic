@@ -60,3 +60,5 @@ export const sharedIngredient=studio(106,{formula:0,material:0,uncover:0,mask:3,
  if((k==='formula'||k==='material')&&s[k]!==n)s.uncover=s.joint=0
  s[k]=n
 })
+
+export {readNode as sharedFormulaNode,names as comparisonNames,materials as commonNames}

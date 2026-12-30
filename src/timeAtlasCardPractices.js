@@ -447,6 +447,14 @@ const entries=[
  [214,{"chart":4},'PBRUAAC7M'],
  [214,{"neighbor":1},'PBRU85QZE'],
  [214,{"neighbor":2},'PBRLPAX39'],
+ [215,{},'PBREPREK9'],
+ [215,{},'PBR2YM7EK'],
+ [215,{"mode":1},'PBR7V9R8Z'],
+ [215,{"other":1},'PBRVJ87CM'],
+ [215,{"other":1},'PBRXNCLH3'],
+ [215,{},'PBRTYN568'],
+ [215,{"mode":4},'PBRLNNEJH'],
+ [215,{"other":2},'PBRJSC8HK'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -553,6 +561,7 @@ const comparisons=[
  ['PARJZNKFM',210,{"note":6},'好奇从何而来，和已经查到哪些材料，有什么差别？'],
  ['PBR697DFQ',211,{"field":4,"more":0},'另一个动物比方的观察对象，能直接加入这七例的计数吗？'],
  ['PBRULYDN9',214,{"neighbor":1,"edition":3},'相邻栏各自写的是用名、解释还是时点？'],
+ ['PBRKWLJ47',215,{"mode":2},'同属一个话题时，怎样分清趋向和收束的说法？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

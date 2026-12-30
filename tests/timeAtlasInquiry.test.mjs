@@ -1021,3 +1021,33 @@ test('V5.214 八图各取原位和旁说，撤名不灭位置，换稿不复制�
    }
  }
 })
+
+test('V5.215 双图仅撤一边的理由，角色和另一边留在原处。换时点、异议和换位各自核',async()=>{
+ const t=open(215)
+ const outline=x=>x.plot.match(/aria-label="甲乙独立[^"]+"/)[0]
+ assert.match(outline(solve(t,'君栏','臣栏')),/甲.*实线至君栏.*乙.*实线至臣栏/)
+ assert.match(outline(kept(t,'swap',1)),/乙.*实线至臣栏.*甲.*实线至君栏/)
+ t.pick('mode',1);retained(t,'first');recheck(t,'second','内纳')
+ t.pick('material',1);solve(t,'使栏','交会')
+ const missing=t.pick('mask',1);retained(t,'first')
+ assert.match(outline(missing),/乙.*虚线至待查.*甲.*实线至/)
+ assert.doesNotMatch(outline(missing),/交会/)
+ assert.match(recheck(t,'second','本线待查').plot,/甘草/)
+ t.pick('mask',0);retained(t,'second');recheck(t,'first','本线待查')
+ t.pick('mask',2);recheck(t,'second','交会')
+ t.pick('mask',3);recheck(t,'first','使栏')
+ t.pick('mode',2);solve(t,'趋下','向内收')
+ kept(t,'other',1)
+ t.pick('mode',3);solve(t,'佐栏','先补时点')
+ t.pick('moment',0);retained(t,'first');recheck(t,'second','从疏散读')
+ t.pick('moment',1);recheck(t,'second','从卫外读')
+ t.pick('mode',4);solve(t,'主旨仍在','有此解释')
+ t.pick('challenge',1);retained(t,'first');recheck(t,'second','理由待核')
+ const {maps}=await import('../src/timeAtlasBookFigurePractice.js')
+ for(const [chart,m]of maps.entries()){
+   const x=open(215,{mode:5,chart})
+   solve(x,m.pins[0][3],'只属旁注')
+   kept(x,'swap',1)
+   x.pick('mask',1);retained(x,'first');recheck(x,'second','本线待查')
+ }
+})
