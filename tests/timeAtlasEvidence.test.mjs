@@ -213,3 +213,27 @@ test('V5.155 八格分别遮住对象、职分和两项，旁题不代填局部�
  t.pick('tile',2);retained(t,'first')
  assert.doesNotMatch(t.read().plot,/受纳腐熟/)
 })
+
+test('V5.156 排版不改时点，撤掉后记或只留程度不能认定转化，词签只辨类',()=>{
+ const t=open(156)
+ solve(t,'放在同次','内外对看')
+ assert.equal(t.pick('flip',1).waiting,false)
+ t.pick('time',1)
+ solve(t,'放在后次','前后转变')
+ t.pick('thin',1);retained(t,'first')
+ solve(t,'放在后次','暂缓解释')
+ t.pick('thin',0);t.pick('pattern',1)
+ solve(t,'放在后次','后记受累')
+ for(const i of [2,3]){
+   t.pick('time',i)
+   solve(t,'暂不放置','暂缓解释')
+ }
+ for(const [i,role]of ['状态词','解释关系','解释关系','状态词','状态词','治法名','治法名','状态词'].entries()){
+   t.pick('term',i+1)
+   const x=solve(t,'暂不放置',role)
+   assert.doesNotMatch(x.controls,/(救阴|回阳)/)
+   assert.doesNotMatch(x.plot,/<button[^>]*>(救阴|回阳)/)
+   assert(!x.scene)
+ }
+ t.pick('time',1);retained(t,'second')
+})

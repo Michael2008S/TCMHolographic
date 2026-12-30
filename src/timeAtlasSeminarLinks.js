@@ -1057,6 +1057,15 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='同词在说谁 · 换对象'
    }
+   if(item.version===156){
+     if(version===21&&s.tab===2)selection={pattern:s.kind===2?1:0,time:s.kind===3?0:1,side:s.side,term:[1,1,0,2,s.side?4:5,3][s.kind]}
+     else if(version===119&&s.tab===0)selection={side:s.inside,time:s.ask===1?s.visible?0:3:s.merged?0:1,flip:s.reverse}
+     else if(version===32&&s.tab===3||version===81&&s.tab===1)selection={time:1}
+     else if(version===141&&s.span>0)selection={time:1,pattern:1}
+     else if(version===151&&s.record)selection={time:2}
+     else continue
+     label='分清两端 · 偏盛与先后'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
