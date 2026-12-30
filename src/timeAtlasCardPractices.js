@@ -306,6 +306,9 @@ const entries=[
  [194,{"job":4},'PBRSSUZWP'],
  [194,{"panel":3,"alternative":1},'PBRK8Z6Q7'],
  [194,{"job":1},'PBR5FYXBV'],
+ [195,{"layer":3},'PBRVMLLNU'],
+ [195,{"layer":4,"index":3},'PBRFX3T4H'],
+ [195,{"layer":3,"index":1},'PBRYJMR36'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -367,6 +370,9 @@ const comparisons=[
  ['PAR5ZKGQG',193,{"sense":3},'换成哲学层面的讨论，还能照用医理的分类吗？'],
  ['M03',194,{},'借一个相近的说法作比较，能换成同一条通路吗？'],
  ['PBR3DGPAU',194,{"panel":2},'谈布散与谈形成时，核对的是同一个动词吗？'],
+ ['PBR82GCTD',195,{"index":3},'思字的写法能否单独证明思考在哪一步？'],
+ ['PBRGQCQUL',195,{"layer":1,"index":0},'统摄与所藏可以并谈，能据此圈出位置吗？'],
+ ['PBR86DZZ5',195,{"layer":5,"index":3},'借怒说调达，和从声音推测当事人感受有何不同？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

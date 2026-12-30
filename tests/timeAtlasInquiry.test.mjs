@@ -385,3 +385,34 @@ test('V5.194 血的职分可分读，撤一路保留另一路，性状不推去�
  t.pick('alternative',1);retained(t,'first');recheck(t,'second','行与生新')
  assert.deepEqual(atRow('R39',3,194),{})
 })
+
+test('V5.195 换记录者不换配属，撤下词义保留记录，异说不裁定',()=>{
+ const t=open(195)
+ solve(t,'本人自记','心')
+ t.pick('index',2);retained(t,'first');recheck(t,'second','志')
+ t.pick('narrator',1);retained(t,'second');recheck(t,'first','询问所得')
+ t.pick('narrator',2);retained(t,'second');recheck(t,'first','转抄访谈')
+ t.pick('layer',1);retained(t,'first');recheck(t,'second','肝')
+ t.pick('index',3);recheck(t,'second','肺')
+ t.pick('narrator',3);retained(t,'second');recheck(t,'first','来源待查')
+ t.pick('layer',2);recheck(t,'second','肝')
+ t.pick('index',2);recheck(t,'second','脾')
+ t.pick('layer',6);retained(t,'first')
+ assert(!recheck(t,'second','只留记录').scene)
+ assert(!t.read().plot.includes('五志表'))
+ t.pick('layer',3);recheck(t,'second','可合看异义')
+ assert.deepEqual(atRow('mind',12,195),{layer:3})
+ t.pick('index',1);recheck(t,'second','各有侧重')
+ t.pick('index',2);recheck(t,'second','保留两读')
+ for(const [row,values]of [[4,['方法借喻','自发一面','经验思量','统摄职分']],[5,['只记声音','只记字样','表内归类','借情志说理']]]){
+   t.pick('layer',row)
+   for(const [i,answer]of values.entries()){
+     if(i)t.pick('index',i)
+     retained(t,'first');recheck(t,'second',answer)
+   }
+ }
+ for(const cell of Array.from({length:10},(_,j)=>j)){
+   const e=open(195,into(16,{tab:2,cell},195))
+   assert.equal(e.read().links[0].selection.cell,cell)
+ }
+})

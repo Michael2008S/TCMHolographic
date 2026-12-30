@@ -1547,6 +1547,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='同一份血，换动词逐条核对'
    }
+   if(item.version===195){
+     if(version===16)selection=s.tab===3?{index:s.stepIndex}:s.tab===2?{layer:s.cell<5?1:2,index:s.cell%5}:{layer:4,index:s.tab===1?s.kind+1:3}
+     else if(version===34)selection=s.tab===0?{index:s.moment}:s.tab===2?{layer:2,index:s.organ}:{layer:3,index:s.firstIssue===4?2:1}
+     else if(version===76)selection=s.tab===1?(!s.sense?{index:3}:{layer:2,index:2}):s.tab===2?{layer:s.word===1?1:2,index:s.word===2?3:4}:{layer:2,index:s.emotion}
+     else if(version===77)selection=s.tab===1?{layer:3,index:s.kind===2?2:1}:{layer:3}
+     else if(version===112&&s.tab===0)selection={layer:4,index:3}
+     else if(version===113)selection=s.tab===0?{layer:1,index:s.target?3:0}:{layer:3,index:s.tab===2?2:0}
+     else if(version===114)selection=s.organ?{layer:2,index:s.organ}:{layer:5,index:s.slot===3?2:0}
+     else if(version===147)selection=s.card<6?{index:s.card}:s.card<11?{layer:1,index:s.card-6}:{layer:2,index:s.card-11}
+     else if(version===163)selection=s.missing?{layer:6}:s.entry<4?{layer:4,index:s.entry}:s.entry<=7?{layer:1,index:[0,2,4,4][s.entry-4]}:{layer:5,index:s.entry===10?3:2}
+     else if(version===164&&s.slip<=2)selection={narrator:s.slip}
+     else continue
+     label='保留听闻记录，另换神志问法'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
