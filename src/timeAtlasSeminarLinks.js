@@ -1842,6 +1842,21 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='两条说明逐边查，换位看哪一条待核'
    }
+   if(item.version===216){
+     if(version===60)selection={goal:3,talk:1}
+     else if(version===63)selection={goal:0,talk:3}
+     else if(version===84)selection={goal:s.tab===2&&s.topic===1?3:0,talk:1}
+     else if(version===92||version===212)selection={goal:1,talk:6}
+     else if(version===93)selection={goal:2,talk:5}
+     else if(version===127||version===169)selection={goal:2,third:0}
+     else if(version===131||version===214||version===215)selection={goal:3,talk:4}
+     else if(version===170||version===213)selection={goal:0}
+     else if(version===185)selection={third:s.third===5?0:s.supply===1?1:3,goal:s.aim===2?3:1}
+     else if(version===205)selection={goal:3,talk:1,third:s.copy?1:0}
+     else if(version===211)selection={axis:Number(s.field===2),third:s.third===7?0:3}
+     else continue
+     label='另用七例中的两项检验概括'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
