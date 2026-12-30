@@ -4,8 +4,8 @@ import {studio,ledger} from './timeAtlasSeminarInquiry.js'
 import {shared} from './timeAtlasBookWindImages.js'
 
 const common=shared[3][1]
-const filters=[common,shared[0][1],[2],[4],[5]]
-const labels=['只看伤津','还说耗气','提到夹湿','突出干涩','还谈扰神']
+export const filters=[common,shared[0][1],[2],[4],[5]]
+export const labels=['只看伤津','还说耗气','提到夹湿','突出干涩','还谈扰神']
 const controls=i=>row('在共同点上逐次换一项限定','limit',labels,i,2)
 const environment=w=>row('单独核对天气','weather',['收起','有课堂记录'],w,2)
 const air=w=>w?'假设记录 · 午后炎热':'没有提供天气记录'

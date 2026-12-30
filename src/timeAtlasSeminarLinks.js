@@ -1631,6 +1631,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='换人或缩短窗口，再看平素和两势'
    }
+   if(item.version===201){
+     if(version===22&&s.tab===2||version===146)selection={panel:2,feature:[1,2,0,2,3,0][s.evil]}
+     else if(version===87&&s.tab===0)selection={pattern:s.pattern}
+     else if(version===87&&s.tab===2)selection={panel:2,feature:s.feature,weather:s.weather}
+     else if(version===115&&s.tab===0)selection={panel:1,feature:s.limit,weather:s.weather}
+     else if(version===115&&s.tab===2)selection={panel:2,feature:5}
+     else if(version===149)selection={solar:s.solar,weather:[0,1,2,3,3,3,4][s.sample]}
+     else if(version===178)selection={solar:s.solar,weather:s.record===2?1:s.record===3?3:0}
+     else if(version===200)selection={panel:2,feature:5,weather:0}
+     else continue
+     label='把节气和观察分栏，另查所用的描述'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

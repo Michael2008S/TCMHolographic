@@ -580,3 +580,34 @@ test('V5.200 换人撤平素，抄件和新时点只改变受影响的计数。�
  t.pick('third',0);recheck(t,'first','1人，范围有限')
  t.pick('count',1);recheck(t,'first','2次观察')
 })
+
+test('V5.201 时位不是天气。移位、未见、空缺分读，共有词能留多个候选',()=>{
+ const t=open(201)
+ solve(t,'甲站有雨','甲到乙')
+ const seen=new Set()
+ for(let j=0;j<6;j++)for(let i=0;i<4;i++){
+   kept(t,'phaseNo',j);const x=kept(t,'part',i)
+   seen.add(t.s.solar)
+   assert(x.plot.includes(c.climate[c.calendar.qBase[j]]))
+   assert.equal(x.links[1].selection.solar,t.s.solar)
+ }
+ assert.equal(seen.size,24)
+ t.pick('reverse',1);retained(t,'first');recheck(t,'second','乙到甲')
+ t.pick('pattern',2);recheck(t,'second','从未见到显')
+ t.pick('pattern',4);recheck(t,'second','有一格空')
+ kept(t,'reverse',0)
+ t.pick('pattern',5);recheck(t,'second','两次未见')
+ for(const [i,label]of [[0,'未登记'],[2,'甲站无雨'],[3,'地点不同'],[4,'只是预想']]){
+   t.pick('weather',i);retained(t,'second');recheck(t,'first',label)
+ }
+ const panel=t.pick('panel',1);retained(t,'first')
+ assert.equal(panel.plot.match(/<circle [^>]+fill="#0c2729"/g)?.length,6)
+ const listed=recheck(t,'second','暑、燥、火')
+ assert.equal(listed.plot.match(/<circle [^>]+stroke-width="2.8"/g)?.length,3)
+ assert.equal(listed.plot.match(/>保留<\/text>/g)?.length,3)
+ t.pick('feature',1);recheck(t,'second','暑、火')
+ t.pick('panel',2);recheck(t,'second','暑、火')
+ for(const i of [5,6]){
+   t.pick('feature',i);recheck(t,'second','仍缺语境')
+ }
+})

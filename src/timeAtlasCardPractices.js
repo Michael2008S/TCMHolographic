@@ -345,6 +345,11 @@ const entries=[
  [200,{"trend":4},'PBRYCT2WK'],
  [200,{"trend":2},'PBRRLND5H'],
  [200,{"today":2},'PBRRXE6WA'],
+ [201,{"panel":2,"feature":5},'PBRN9VL8N'],
+ [201,{"pattern":0},'PBR8E8K4M'],
+ [201,{"pattern":1},'PBREGZT58'],
+ [201,{"pattern":3},'PBRKB35SP'],
+ [201,{"panel":1},'PBR6QQTAB'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -417,6 +422,9 @@ const comparisons=[
  ['PBRPEQ6ZB',200,{"count":1},'改变观察范围时，哪些内容还需另有资料？'],
  ['PARTL4GH3',200,{"third":2},'多一个记录时点能确定变化发生的时刻吗？'],
  ['PBRTNR8MQ',200,{"today":2},'未见记录和已有未显的记载，在讨论未来时分别能说明多少？'],
+ ['PARA4ENTY',201,{"weather":0},'节律提示和某一地的记录能回答同一问吗？'],
+ ['PBR2Z67FN',201,{"weather":3},'换了地点还需要补什么？'],
+ ['PARDQ624F',201,{"weather":4},'预想会下雨和真的观察到了雨，相差哪条证据？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
