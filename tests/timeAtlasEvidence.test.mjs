@@ -237,3 +237,33 @@ test('V5.156 排版不改时点，撤掉后记或只留程度不能认定转化�
  }
  t.pick('time',1);retained(t,'second')
 })
+
+test('V5.157 三组分别核对方向、撤端、换起点、保留生理词签和四对反画',()=>{
+ const tags=['水火相济','升与肃降','运与纳']
+ for(const [pair,word]of tags.entries()){
+   const t=open(157,{pair})
+   assert.equal(solve(t,'相向',word).scene.lights.length,2)
+   t.pick('motion',1);retained(t,'second');solve(t,'相背',word)
+   t.pick('swap',1);retained(t,'second');solve(t,'相向',word)
+   t.pick('motion',2);solve(t,'同向',word)
+   for(const j of [1,2,0]){
+     t.pick('mask',j)
+     assert.equal(solve(t,'未明',word).scene?.lights.length||0,Number(!!j))
+   }
+   t.pick('lens',1);retained(t,'first')
+   solve(t,'未明',['同气相引','舒展收敛','燥与润'][pair])
+ }
+ const cloud=solve(open(157,{pair:1,lens:3}),'相向','比较方向')
+ assert(!cloud.scene)
+ assert.equal(cloud.links[1].version,98)
+ for(const e of [0,1,2,3]){
+   const t=open(157,{lens:2,emblem:e})
+   const out=solve(t,'相向','乾离艮震'[e]+'在下')
+   assert.match(out.plot,/对应反画 3/)
+   assert(!out.scene)
+   t.pick('swap',1)
+   const other=solve(t,'相背','坤坎兑巽'[e]+'在下')
+   assert.notEqual(out.links[2].selection.pattern,other.links[2].selection.pattern)
+   assert.equal((out.links[2].selection.pattern^other.links[2].selection.pattern),63)
+ }
+})

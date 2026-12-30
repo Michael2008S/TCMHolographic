@@ -1066,6 +1066,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分清两端 · 偏盛与先后'
    }
+   if(item.version===157){
+     if(version===29&&s.tab===4)selection={pair:s.mode===2?2:1}
+     else if(version===31&&s.tab===2)selection={pair:s.example?0:2,lens:1}
+     else if(version===50&&s.tab===1)selection={pair:0,motion:s.order?1:0}
+     else if(version===97&&s.tab<2)selection={pair:2,lens:Number(s.tab===1&&s.ask>=2)}
+     else if(version===98&&s.tab===0)selection={pair:1,mask:2}
+     else if(version===151)selection={pair:1,mask:s.caseNo?2:1}
+     else if(version===154)selection={pair:[1,0,2,1,0][s.organ]}
+     else continue
+     label='并看两端 · 三组升降'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
