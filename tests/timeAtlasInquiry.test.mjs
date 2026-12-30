@@ -1608,3 +1608,19 @@ test('V5.228 从生成追到濡养，推动另留，约束两行共用一份说�
   assert.equal((view.plot.match(/缺据/g)||[]).length,[ [0,1,2,1],[3,4],[5,5],[0,6,7] ][lane].filter(k=>!seen.includes(k)).length)
  }
 })
+
+test('V5.229 四支独立收放，贮排、职官与时位不能补线',()=>{
+ for(let focus=0;focus<4;focus++)for(let mask=0;mask<16;mask++)for(let role=0;role<4;role++){
+   const time=(mask+role)%4,t=open(229,{focus,role,mask,time})
+   const answer=mask&(1<<focus)?'核到联系':focus===2&&[1,2].includes(role)?'单见贮排':'关系待查'
+   const scene=solve(t,answer,['两项待查','只据一项','只据一项','各有来路'][time]).scene
+   const lit=scene.lights.map(x=>x[0])
+   assert.equal(lit.includes('gall'),focus===2&&(!!(mask&4)||[1,2].includes(role)))
+   assert.equal(lit.includes('digestive'),focus===1&&!!(mask&2))
+   kept(t,'mask',mask^(1<<((focus+1)%4)))
+   t.pick('mask',t.s.mask^(1<<focus));retained(t,'second')
+ }
+ const t=open(229,{mask:0,role:0,time:0})
+ solve(t,'关系待查','两项待查');t.pick('role',1);retained(t,'second')
+ recheck(t,'first','单见贮排');t.pick('time',2);retained(t,'first')
+})

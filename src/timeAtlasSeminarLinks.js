@@ -1965,6 +1965,10 @@ export function seminarLinks(shelves,version,s){
      selection={lane,index:[0,5,6,9][lane]}
      label='按一项结果反查所有来路'
    }
+   if(item.version===229){
+     selection={focus:version===75||version===46?1:version===228?3:2,role:version===111||version===189?3:2,time:version===49?3:0}
+     label='把疏泄的一支收起再问'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

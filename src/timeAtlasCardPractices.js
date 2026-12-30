@@ -479,6 +479,14 @@ const entries=[
  [228,{"lane":3,"index":9},'PARAA4UVS'],
  [228,{"index":1},'PARP6MWLH'],
  [228,{"lane":3,"index":9},'PBR4PGSR7'],
+ [229,{"focus":0},'PBRCSVDH7'],
+ [229,{"focus":1},'PBRJTDAZ4'],
+ [229,{},'PBR7ACFJE'],
+ [229,{"focus":3},'PBR74KV82'],
+ [229,{"role":2},'PBRRZY9M9'],
+ [229,{"time":3},'PBRQSQR8R'],
+ [229,{"role":3},'PBR5C4FSA'],
+ [229,{"role":3},'PBR37S26Z'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
