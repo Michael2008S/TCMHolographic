@@ -1734,3 +1734,26 @@ test('V5.235 逐经绑定点签。混入别经同列要剔除，换侧不加线�
  assert(!solve(t,'都非本经','仅看说明').scene)
  t.pick('source',1);assert(solve(t,'两张相符','只标核到的点').scene.mark.peer)
 })
+
+import {shuMatches} from '../src/timeAtlasBookShuIndex.js'
+test('V5.236 六十格反查逐一对应，错位签先纠，附注和侧别不增加点数',()=>{
+ for(let channel=0;channel<12;channel++)for(let shu=0;shu<5;shu++){
+   const address={channel,shu},p=c.shuRows[channel].points[shu]
+   for(let field=0;field<7;field++)for(let join=0;join<5;join++){
+     const {included,cells,error}=shuMatches({...address,field,join},c)
+     assert.equal(cells.length,60)
+     assert.equal(error,['','','','角色','经名'][join])
+     if(join>=3){assert(!included.length);continue}
+     assert(included.some(x=>x.point===p))
+     if(!join)assert.equal(included.length,[1,12,12,6,5,15,60][field])
+     if(join===1&&field<4)assert.deepEqual(included.map(x=>x.point.code),[p.code])
+   }
+   const t=open(236,{...address,join:1})
+   assert.equal(solve(t,'仅一格','没有错接').scene.mark.id,p.code)
+   kept(t,'note',1);assert.match(kept(t,'note',2).plot,/60 格 · 附注 2 条/)
+   assert.equal(kept(t,'side',1).scene.mark.side,1)
+   t.pick('note',3);retained(t,'first');recheck(t,'second','附注错位')
+ }
+ const t=open(236,{join:3})
+ assert(!solve(t,'先纠错','先核行列').scene)
+})

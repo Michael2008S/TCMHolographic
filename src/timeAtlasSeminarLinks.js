@@ -1995,6 +1995,12 @@ export function seminarLinks(shelves,version,s){
      selection={channel,source:channel,side:s.side===1?1:0,layer,line:version===197&&s.atlas?1:0}
      label='锁住两张点签，换经再查'
    }
+   if(item.version===236){
+     const channel=s.channel>=0&&s.channel<12?s.channel:0
+     const shu=version===235?[[1,4],[0,2],[3,4]][s.position][0]:s.shu>=0&&s.shu<5?s.shu:1
+     selection={channel:version===235?s.source:channel,shu,side:s.side===1?1:0,field:version===86?6:version===198&&s.topic===0?4:1}
+     label='固定一格，反查所有候选'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

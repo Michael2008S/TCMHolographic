@@ -534,6 +534,14 @@ const entries=[
  [235,{"line":2},'PBRGHNLMK'],
  [235,{},'PBRB9EZRK'],
  [235,{"position":1},'PBRDN85XR'],
+ [236,{},'PBRDN85XR'],
+ [236,{"field":2},'PBRREVV5G'],
+ [236,{"join":3},'PBRG945CT'],
+ [236,{"field":5},'PBRLV4RB8'],
+ [236,{"channel":2,"field":4},'PBR5VNDTE'],
+ [236,{"field":4},'PBR5LP56V'],
+ [236,{"field":6},'PBRUYCRVD'],
+ [236,{"field":6},'PBR3TD6WA'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
