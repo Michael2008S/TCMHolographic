@@ -1467,6 +1467,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='谋、断与统摄 · 哪一组材料可用'
    }
+   if(item.version===190){
+     if(version===20&&s.tab===0&&s.organ===3)selection={cell:s.inner}
+     else if(version===33&&s.organ===3&&s.tab<2)selection={cell:s.inner,peer:[0,1,2,1,3][s.inner],edge:s.tab?s.lens:0}
+     else if(version===109&&s.tab===0)selection={cell:s.basis===2?s.side:3,record:s.openSide?0:1}
+     else if(version===134&&s.organ===3)selection=s.clue<5?{cell:s.clue}:s.clue===9?{edge:2}:{peer:s.clue-5,edge:1}
+     else if(version===176&&!s.mode&&s.organ===3)selection={cell:s.inner}
+     else if(version===177&&s.element===3)selection={cell:3,term:0}
+     else if(version===188&&s.site===1&&s.edge===2)selection={cell:3}
+     else continue
+     label='锁定肺，分别核对兼性和施受'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

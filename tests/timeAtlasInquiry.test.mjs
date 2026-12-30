@@ -218,3 +218,40 @@ test('V5.189 含顿号和不含顿号的完整提问都能回同一课堂',()=>{
    assert.deepEqual(resolveReading('查书 '+q).targets.find(t=>t.version===189).selection,{})
  }
 })
+
+test('V5.190 肺内例、术语、职分各自成立，金中之火不自添心至肺之线',()=>{
+ const t=open(190)
+ let a=solve(t,'可读兼性','不添外线')
+ assert.doesNotMatch(a.plot,/<path d="M106 142/)
+ kept(t,'term',0)
+ t.pick('ask',2);recheck(t,'second','未给名称')
+ t.pick('record',3);recheck(t,'first','本例待补')
+ t.pick('term',1);recheck(t,'second','名称已见')
+ t.pick('ask',1);recheck(t,'second','另查沿革')
+ t.pick('record',0);recheck(t,'first','可读兼性')
+ t.pick('test',1);recheck(t,'first','可以查到')
+ kept(t,'record',1)
+ t.pick('record',2);recheck(t,'first','缺职分签')
+ t.pick('ask',0);recheck(t,'second','不添外线')
+ t.pick('edge',1)
+ a=recheck(t,'second','心至肺')
+ assert.match(a.plot,/<path d="M106 142/)
+ for(const cell of [0,1,2,3,4]){
+   if(t.s.cell!==cell){
+     t.pick('cell',cell);retained(t,'second')
+     recheck(t,'first','缺职分签')
+   }
+   assert.equal(t.s.peer,1)
+   assert.deepEqual(into(176,t.read().links[0].selection,190),{cell})
+ }
+ t.pick('edge',2)
+ assert.match(recheck(t,'second','只留合述').plot,/其余四脏/)
+ t.pick('edge',3)
+ recheck(t,'second','暂缺一端')
+ for(const [peer,organ] of [0,1,2,4].entries()){
+   const sel=atRow('M4',2*peer+2,190)
+   const x=open(190,sel)
+   assert.equal(x.s.peer,peer)
+   assert.equal(x.read().links[3].selection.inner,organ)
+ }
+})

@@ -261,6 +261,13 @@ const entries=[
  [189,{},'PBRKKT37W'],
  [189,{},'PBR5C4FSA'],
  [189,{},'PBRQ5LWRA'],
+ [190,{"ask":2,"term":0},'PAR3VM4C2'],
+ [190,{"test":1,"record":1},'PBRSXLRKD'],
+ [190,{"edge":2},'PARFHMKDF'],
+ [190,{"cell":3},'PARUEWAH2'],
+ [190,{"cell":0},'PARJRFM2H'],
+ [190,{"cell":4},'PARBMETYY'],
+ [190,{"peer":2,"edge":1},'PAREAF4MH'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -308,6 +315,8 @@ const comparisons=[
  ['PBRQTX6QV',188,{"site":2,"edge":1},'同在肾这一行，换成情志时还在读五液吗？'],
  ['PBRGSNTC9',188,{"site":0,"edge":2},'把本脏所华和季节配属放在一起时，怎样辨认列名？'],
  ['PBR8CDLS8',189,{"slip":1,"person":1},'谈勇怯的比方能填上班展中缺少的决定吗？'],
+ ['PARZHTHSX',190,{"ask":1,"record":0},'换成另一种比拟时，哪些仍然是本脏的职分？'],
+ ['PARQQYTE3',190,{"term":1,"ask":2},'换一套分类，观察对象也一定变了吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
