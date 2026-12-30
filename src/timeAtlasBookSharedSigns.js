@@ -7,7 +7,7 @@ import {evidenceLesson} from './timeAtlasSeminarEvidence.js'
 // Each definition in this exercise has one shared observation and one
 // separate requirement. A blank is distinct from an explicit conflict.
 const requirements=['遇风更冷','午后缓解']
-const records=[['吹风更冷','没写遇风如何','遇风并未更冷'],['午后减轻','没写午后如何','午后没有减轻']]
+export const records=[['吹风更冷','没写遇风如何','遇风并未更冷'],['午后减轻','没写午后如何','午后没有减轻']]
 const outcomes=['合','缺','抵']
 const colors=[mint,ink,rose]
 const questions=[

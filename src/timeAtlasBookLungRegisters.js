@@ -32,7 +32,7 @@ function register({swap,sheet:i,note,duty,example,frame},done){
  if(i===0||i===3)svg+=line(257,168,x,187,mint)+circle(x,187,4,mint,mint)
  if(repeat)svg+=path('M203 151H117l7 -5m-7 5l7 5',gold)
  if(done&&repeat)svg+=text(160,166,'同源',gold,12)
- svg+=tag(63,151,a,i===4?ink:mint,102)+tag(257,151,second[i],i===0||i===3?mint:blue,102)
+ svg+=tag(63,151,a,i===4?blue:mint,102)+tag(257,151,second[i],i===0||i===3?mint:blue,102)
  return figure(title,218,svg,[
    [left,26,'duty',1-duty,upper,!!duty,122],
    [right,26,'note',1-note,lower,!!note,122,gold]

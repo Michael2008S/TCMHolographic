@@ -360,6 +360,15 @@ const entries=[
  [202,{"topic":3},'PBR37MZLP'],
  [202,{"topic":3},'PBR5JDYAL'],
  [202,{},'PBR3Y443G'],
+ [203,{"asked":0},'PARER58GX'],
+ [203,{"scope":2,"reason":0},'PARBJMPMS'],
+ [203,{},'PARLQCG9D'],
+ [203,{"mode":1},'PARQL94X6'],
+ [203,{},'PARGDRJES'],
+ [203,{"mode":1},'PAR85GDKJ'],
+ [203,{"scope":1},'PARAT8F87'],
+ [203,{"scope":2},'PAR2FS29K'],
+ [203,{"scope":1},'PBR8V8FX7'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -435,6 +444,9 @@ const comparisons=[
  ['PARA4ENTY',201,{"weather":0},'节律提示和某一地的记录能回答同一问吗？'],
  ['PBR2Z67FN',201,{"weather":3},'换了地点还需要补什么？'],
  ['PARDQ624F',201,{"weather":4},'预想会下雨和真的观察到了雨，相差哪条证据？'],
+ ['PBR7XJ8H7',203,{"mode":1,"claim":1},'一个名称下还有其他解释时，下一问要补哪一类证据？'],
+ ['PARBR4GAV',203,{"scope":2},'比较术语的用法和考查它何时出现，材料需求相同吗？'],
+ ['PARSA53NQ',203,{"asked":0},'并列两个名称能说明这次究竟问哪一层吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

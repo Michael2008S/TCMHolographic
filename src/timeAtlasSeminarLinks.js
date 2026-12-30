@@ -1660,6 +1660,22 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分清命名、见闻与后续解释'
    }
+   if(item.version===203){
+     if(version===23&&s.tab===2)selection={scope:[0,1,2,0][s.layer],asked:Number(s.layer!==3)}
+     else if(version===40&&s.tab===2)selection={scope:[2,1,0,1][s.scope]??0}
+     else if(version===59&&s.tab===0)selection={scope:2,asked:Number(s.use===2)}
+     else if(version===90&&s.tab===1)selection={mode:1,claim:s.mask===3?0:1}
+     else if(version===90&&s.tab===2)selection={scope:2-s.scope}
+     else if(version===118&&s.tab===1)selection={scope:s.ask===3?s.scope?2:0:2-s.ask,asked:Number(s.ask!==3||s.scope)}
+     else if(version===165&&s.level<3)selection={scope:s.level,mode:1,claim:s.left===1||s.right===1?1:0}
+     else if(version===166)selection={scope:s.event===4?0:2,material:s.event===1?1:3}
+     else if(version===186&&s.term===3)selection={scope:s.intent===1?0:1,asked:s.shown}
+     else if(version===199)selection={mode:1,claim:s.copy===9?0:s.copy<=1?2:1}
+     else if(version===200)selection={scope:s.window?0:1}
+     else if(version===202&&s.topic===2)selection={scope:s.edge?1:0,reason:0}
+     else continue
+     label='保持登记，改圈解释的范围'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
