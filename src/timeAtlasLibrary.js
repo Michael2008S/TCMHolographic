@@ -62,7 +62,7 @@ function indexPractice(item){
  return {...item,teachers,byRow,rows:[...new Set([...item.rows,...Object.keys(byRow)])]}
 }
 export const shelves=catalogue.map(indexPractice)
-export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方','津液与肺','外候与形神','易道辨法','经络与诊法','药象方论','升降与分工','肾与命门','藏象与形神','四诊与时序','经络与时位','药例与方义','跟图练习','条件练习','对照练习','医理辨据','脏腑合看','观察辨机','药方寻义','五行时位','图式查读','脏腑辨线','形神经脉','四诊辨机','条件取象','药方比较']
+export const shelfNames=['联读','变化','辨析','候与用','辨异','时与证','药与方','津液与肺','外候与形神','易道辨法','经络与诊法','药象方论','升降与分工','肾与命门','藏象与形神','四诊与时序','经络与时位','药例与方义','跟图练习','条件练习','对照练习','医理辨据','脏腑合看','观察辨机','药方寻义','五行时位','图式查读','脏腑辨线','形神经脉','四诊辨机','条件取象','药方比较','教师复盘']
 export function topicBook(word,practiceOnly=false){
  word=promptWording(word)
  // Recognise complete older questions and their common variants. Keep

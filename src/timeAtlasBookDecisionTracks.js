@@ -48,7 +48,7 @@ function second(s,c){
    const v=relations(pattern,at,0,c),bit=+v.seq[at]
    let svg=''
    for(let k=0;k<6;k++){
-     const y=119-k*21,tone=k===at?gold:ink
+     const y=119-k*21,tone=k===at?gold:mint
      svg+=text(35,y,places[k],tone,13)+stroke(57,y,70,v.seq[k],tone,5)
    }
    svg+=text(225,40,places[at]+'位 · '+(bit?'阳画':'阴画'),gold)+text(225,69,'二、五居中',blue,13)+text(225,95,'奇配阳，偶配阴',mint,13)

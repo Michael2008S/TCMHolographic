@@ -462,6 +462,7 @@ const entries=[
  [216,{"goal":0},'PBRC4ZNAP'],
  [216,{"goal":1},'PBRPZJTR5'],
  [216,{"goal":2,"talk":5},'PBRXKZQ2X'],
+ [217,{"mask":1},'PAR5EC3V2'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -571,6 +572,22 @@ const comparisons=[
  ['PBRKWLJ47',215,{"mode":2},'同属一个话题时，怎样分清趋向和收束的说法？'],
  ['PBRKMYTW3',216,{"talk":1,"goal":3},'两组各想说明什么，还缺哪一类材料？'],
  ['PAR8EETAL',216,{"talk":2,"goal":1},'保留哪句描述，暂缓哪一种推论？'],
+ ['PARFXR4P9',217,{"lens":3,"pattern":21},'“常见”能直接代替眼前一格吗？'],
+ ['PAR9WJWY5',217,{"lens":3,"at":1},'画的位置和断连各提供哪一个条件？'],
+ ['PAR8FETSL',217,{"lens":2,"mask":0},'先给形，再查名字，哪一层可以回答取义？'],
+ ['PARCUANHT',217,{"lens":6,"at":1},'同一意象从二位移到五位，哪里变了？'],
+ ['PARGJ46EZ',217,{"lens":2,"mask":1},'收起一处解释，图例中的定义还在吗？'],
+ ['PARUQVCPK',217,{"lens":6},'整图的描述与对行为的引申怎样分开？'],
+ ['PARCWHGHT',217,{"lens":3,"pattern":42},'位置标签遇到异例，还能给所有例子下断语吗？'],
+ ['PAR7K34QV',217,{"at":0},'只看初位的说明，能否代答上面一处？'],
+ ['PARX9XCAT',217,{"lens":1,"pattern":50},'同一张说明能否同时提到图中所见和整组所取的含义？'],
+ ['PARHGG5EA',217,{"lens":7},'切到脏职，古代位置评价词还能不能沿用？'],
+ ['PARU23JRN',217,{"lens":2},'把图、题名和后来解释分开，同一张签转述两次算几份？'],
+ ['PARA66FJ3',217,{"at":0,"mask":1},'只留下整图说明，局部取义要去哪里核对？'],
+ ['PARSMTXJR',217,{"lens":8},'题卡换序，哪个序号改变，是否暗示病程？'],
+ ['PARSGWPJZ',217,{"lens":1},'框住整组后再挪金点，整组题意变了吗？'],
+ ['PARYNADG7',217,{"pattern":6,"lens":0},'同为一条说明，怎样从所指分清全图与一画？'],
+ ['PARDY8JCY',217,{"lens":9},'交换并列的两张卡，先前的对照还能保留吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

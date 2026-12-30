@@ -1626,6 +1626,18 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('goal',3);await chooseLabel('second','独立的实测');await act('grade',0)
  await act('talk',1);await has('studyHeading',/两处都对/);await fits()
 
+ await open(217);await act('restart',0);await checkBlank()
+ assert.equal(await el('studyGraphic').locator('.studyFig [data-study="at"]').count(),6)
+ await act('at',2);await has('studyGraphic',/金点在三位/);await fits()
+ await act('at',4);await has('studyGraphic',/金点在五位/)
+ await chooseLabel('first','连');await chooseLabel('second','核本位签');await act('grade',0)
+ await act('mask',1);await chooseLabel('second','相应签待补');await act('grade',0)
+ await act('lens',1);await chooseLabel('first','6画连');await chooseLabel('second','核全图签');await act('grade',0)
+ await act('at',1);await has('studyHeading',/两处都对/)
+ await act('act',4);await chooseLabel('first','1画连');await chooseLabel('second','核全图签');await act('grade',0)
+ await act('lens',11);await chooseLabel('first','减一');await chooseLabel('second','相应签待补');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

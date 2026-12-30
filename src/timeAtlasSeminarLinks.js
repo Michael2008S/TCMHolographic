@@ -1857,6 +1857,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='另用七例中的两项检验概括'
    }
+   if(item.version===217){
+     if(version===31&&s.tab===1&&s.lessonCase===1)selection={pattern:[63,50,30][s.detail],at:4}
+     else if(version===31&&s.tab===0)selection={pattern:s.pattern,at:s.at,lens:[4,3,0,5][s.rule]}
+     else if(version===82)selection={lens:s.tab===1?11:9}
+     else if(version===111&&s.tab===1)selection={lens:3,at:s.at,pattern:s.pattern}
+     else if(version===123&&s.tab===1)selection={pattern:s.pattern,at:s.at,lens:5}
+     else if(version===183)selection={pattern:s.pattern,at:s.at,lens:[0,0,5,3,1][s.rule]}
+     else if(version===184)selection={pattern:s.pattern,at:s.op>=4&&s.op<10?s.op-4:4,lens:s.op>=4&&s.op<10?11:1}
+     else if(version===185)selection={lens:2,mask:s.supply===2?1:3}
+     else if(version===209)selection={lens:s.mode?5:10}
+     else if(version===210)selection={lens:7,mask:s.layer?3:0}
+     else continue
+     label='在六画图上分别框全图、局部和附说'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

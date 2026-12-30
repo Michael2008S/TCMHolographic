@@ -1087,3 +1087,61 @@ test('V5.216 药象两条观察留着，撤丙、换例、改问效果和倒换�
    assert(!effect.plot.includes(axis?'甘草':'枸杞子'))
  }
 })
+
+test('V5.217 收起局部签仍可数画，移焦点不翻画，全翻和只翻一部分独立复算',()=>{
+ const t=open(217)
+ const start=t.read().plot
+ assert.equal((start.match(/data-study="at"/g)||[]).length,6)
+ assert.match(start,/五位横贯一段/)
+ assert.match(start,/>？<\/text>/)
+ assert.doesNotMatch(start,/见6画连/)
+ const up=t.pick('at',5)
+ assert.equal(t.s.pattern,63)
+ assert.match(up.plot,/金点在上位/)
+ t.pick('at',4)
+ assert.doesNotMatch(solve(t,'连','核本位签').plot,/>？<\/text>/)
+ t.pick('mask',1);retained(t,'first')
+ const hidden=recheck(t,'second','相应签待补')
+ assert.doesNotMatch(hidden.plot,/高处说处境/)
+ assert.doesNotMatch(t.pick('lens',1).plot,/见6画连|相比有0处不同/)
+ solve(t,'6画连','核全图签')
+ kept(t,'act',0)
+ assert.equal(t.s.at,1)
+ kept(t,'mask',3)
+ t.pick('act',4)
+ assert.equal(t.s.pattern,16)
+ assert.match(solve(t,'1画连','核全图签').plot,/有5处不同/)
+ t.pick('act',3)
+ assert.equal(t.s.pattern,47)
+ solve(t,'5画连','核全图签')
+ t.pick('sample',0);t.pick('act',3)
+ assert.match(solve(t,'0画连','核全图签').plot,/有6处不同/)
+ t.pick('sample',1);t.pick('at',4);t.pick('lens',0)
+ assert.match(solve(t,'连','核本位签').plot,/甘愿接受/)
+ t.pick('sample',2);retained(t,'first')
+ assert.match(recheck(t,'second','核本位签').plot,/老树/)
+ t.pick('lens',8);solve(t,'既济','画位相配')
+ t.pick('lens',9);retained(t,'second');recheck(t,'first','未济')
+ assert.equal(into(31,{tab:1,lessonCase:1,detail:2},217).pattern,30)
+})
+test('V5.217 六十四图各位置按原画位变动，不把整组读法加进单画',()=>{
+ for(let n=0;n<64;n++)for(let at=0;at<6;at++){
+   const t=open(217,{lens:11,at,pattern:n}),bit=2**(5-at)
+   const current=t.s.pattern
+   const changed=t.pick('act',1)
+   assert.equal(t.s.at,at)
+   assert.equal(t.s.pattern,n^bit)
+   assert.equal(changed.links[0].selection.pattern,t.s.pattern)
+   t.pick('act',1)
+   assert.equal(t.s.pattern,current)
+   t.pick('act',0)
+   assert.equal(t.s.at,(at+3)%6)
+   assert.equal(t.s.pattern,n)
+ }
+})
+
+test('V5.217 选中一画之后其余位次仍用亮色文字',()=>{
+ for(const v of [open(189,{board:2}).read(),open(217,{pattern:2}).read()]){
+   assert.doesNotMatch(v.plot,/<text [^>]*fill="#50877f"/)
+ }
+})
