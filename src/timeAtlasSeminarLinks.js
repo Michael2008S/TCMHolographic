@@ -1350,6 +1350,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='换图问法 · 取样与分层'
    }
+   if(item.version===181){
+     if(version===31&&s.tab===0)selection={node:8+(s.pattern>>(s.at<3?3:0)&7)}
+     else if(version===52)selection={mode:2,node:8}
+     else if(version===80&&s.tab===0)selection={node:4+s.bits}
+     else if(version===157&&s.pair===0)selection={mode:3,node:13}
+     else if(version===180&&s.mode===2){
+       const cell=(s.slot+(s.edge===0?7:0))%8
+       const value=[7,3,2,1,0,4,5,6][s.reverse?(12-cell)%8:cell]
+       selection={node:(8+value)>>(2-s.stage)}
+     }else continue
+     label='逐层添画 · 计数与关键画'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

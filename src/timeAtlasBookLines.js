@@ -1,4 +1,4 @@
-import {figure,text,line,path,row,compare,circle} from './timeAtlasStudyKit.js'
+import {numberedTerm,figure,text,line,path,row,compare,circle} from './timeAtlasStudyKit.js'
 import {across,reading,original,tabs,evidence,cite,gold,rose,ink,mint,blue} from './timeAtlasSeminarKit.js'
 
 const presets=[42,21,6,35,63,50,30]
@@ -50,11 +50,11 @@ function positions(s,c,controls){
  const name=yao(seq,i)
  const home=pattern===42||pattern===21,cluster=pattern===6
  const total=info.right.filter(Boolean).length,pairs=info.pairs.filter(Boolean).length
- const {gua}=c.lab
+ const {gua}=c.lab,ordered=gua.map(numberedTerm)
  controls+=row('书中例子','preset',presets.map(v=>c.lab.describe(asBits(v)).name),presets.indexOf(pattern),4)+
   row('选读法','rule',['三才','中正','承乘与比','应'],j,4)
  if(j===0)controls+=row('固定同一爻','grouping',['整卦 · 两两分','上下 · 各三层'],g,2)
- controls+=row('另组卦 · 下卦','low',gua,gua.indexOf(info.low),4)+row('另组卦 · 上卦','high',gua,gua.indexOf(info.high),4)
+ controls+=row('另组卦 · 下卦','low',ordered,gua.indexOf(info.low),4)+row('另组卦 · 上卦','high',ordered,gua.indexOf(info.high),4)
  const headline=[['整卦','分卦'][g]+'属'+group[i],center,'看相邻',yao(seq,peer)+' · '+far][j]
  const adjacent=near.length===2?compare(...near.flat()):compare(...near[0],'另一侧','到达卦端')
  const teachers=[original('R03',g),home&&original('R05',pattern===42?0:1),cluster&&original('R06',i===5?2:i===3?1:0)].filter(Boolean)

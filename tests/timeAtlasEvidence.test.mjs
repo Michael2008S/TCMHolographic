@@ -1013,3 +1013,89 @@ test('V5.180 将形象与解释分开，同一条火的描述可从三处核查�
    assert.equal(y.bodyText.includes('外部致因待查'),!weather)
  }
 })
+
+test('V5.181 二画四个分叉逐一回退，八组计画、亲子与反画分开验证',()=>{
+ for(let n=8;n<16;n++){
+   const code=(n-8).toString(2).padStart(3,'0')
+   const t=open(181,{node:n>>2})
+   t.pick('grow',+code[1])
+   const root=t.read()
+   t.pick('grow',+code[2]);assert.equal(t.s.node,n)
+   const yin=[...code].filter(k=>k==='0').length
+   const index=code.indexOf(yin===1?'0':'1')
+   const mixed=yin===1||yin===2
+   const name=['底画','中画','上画'][index]
+   const x=solve(t,yin+' 阴画',mixed?name:'没有少数画')
+   assert.deepEqual(t.pick('trim',0),root)
+   t.pick('grow',1-Number(code[2]));assert.equal(t.s.node,n^1)
+   t.pick('grow',+code[2])
+   t.pick('mode',1);solve(t,'逐画相反','3 阳画')
+   for(let j=0;j<3;j++){
+     t.pick('broken',j+1)
+     solve(t,['底画同','中画同','上画同'][j],code[j]==='1'?'4 阳画':'2 阳画')
+   }
+   t.pick('mode',2)
+   solve(t,mixed?name:'没有改动',mixed?'六子之一':'两亲之一')
+   t.pick('root',yin>=2?1:0);assert.equal(t.s.node,n^7)
+   assert.equal(x.links.at(-1).selection.stage,2)
+   assert.equal(into(180,{mode:2,edge:3,reverse:0,stage:2,slot:x.links.at(-1).selection.slot},181).node,n)
+ }
+ for(const organ of [0,1]){
+   const t=open(181,{mode:3,organ,node:organ?10:13,lens:1})
+   const a=organ?'水':'火'
+   const v=solve(t,a,'可作比方')
+   t.pick('toggleAt',2);retained(t,'first')
+   assert.deepEqual(solve(t,a,'先撤下').scene,v.scene)
+   t.pick('lens',0);solve(t,a,'此问不展开')
+   t.pick('lens',1);t.pick('toggleAt',0)
+   assert.deepEqual(solve(t,a,'可作比方'),v)
+ }
+})
+
+test('V5.181 三画上下组与单选组都按同一号查形，八个名字仍能回到同一编码',()=>{
+ const old=course(31),v=old.render({...old.initial},c)
+ const words=c.lab.gua.map((name,i)=>'一二三四五六七八'[i]+'号 · '+name)
+ const q=open(181)
+ assert.deepEqual(labels({plot:q.read().controls},'named'),words)
+ for(const key of ['low','high'])assert.deepEqual(labels({plot:v.controls},key),words)
+ for(let i=0;i<8;i++){
+    q.pick('named',i)
+    const code=(q.s.node-8).toString(2).padStart(3,'0')
+    assert.equal(c.yi.trigram(code),c.lab.gua[i])
+ }
+})
+
+
+
+test('V5.181 卦象推演的上下两组共用新编号，每项各带一幅三画图',async()=>{
+ const {lessons}=await import('../src/timeAtlasYiFigures.js')
+ const {begin}=await import('../src/timeAtlasYiLab.js')
+ const {controls}=lessons[5].figure({track:begin(),playing:false})
+ for(const key of ['upper','lower']){
+   const buttons=[...controls.matchAll(/<button[^>]+data-yi="(upper|lower)"[^>]*>([\s\S]*?)<\/button>/g)]
+    .filter(m=>m[1]===key).map(m=>m[2])
+   assert.equal(buttons.length,8)
+   buttons.forEach((b,i)=>{
+     assert.match(b,/<svg[^>]*aria-hidden="true"/)
+     assert.equal(b.replace(/<[^>]*>/g,''),'一二三四五六七八'[i]+'号 · '+c.lab.gua[i])
+   })
+ }
+})
+
+
+
+test('V5.181 旧圆图的四方与中轴在日年两种读法下只给出研读别名',async()=>{
+ const {lessons}=await import('../src/timeAtlasYiFigures.js')
+ const seen=new Set()
+ for(let phase=0;phase<5;phase++)for(const unit of [0,1]){
+   const {refs}=lessons[4].figure({phase,unit,axis:0,flow:0})
+   const list=[...refs.matchAll(/<span>第([一二])册 ([AB]K[A-HJ-NP-Z2-9]{6})(?: 图\d{3})?<\/span>/g)]
+   assert.equal(list.length,4)
+   assert.equal(list.map(m=>m[0]).join(''),refs)
+   for(const m of list)assert.equal(m[2][0],m[1]==='一'?'A':'B')
+   const key=list.find(m=>m[1]==='二')[2]
+   if(unit)assert(seen.has(key))
+   else seen.add(key)
+ }
+ assert.equal(seen.size,5)
+})

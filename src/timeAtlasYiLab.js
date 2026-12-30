@@ -1,8 +1,11 @@
 import {hex,trigram,matches,echoes,forms} from './timeAtlasYiModel.js'
 
-// 通行本卦序。行取下卦、列取上卦，按乾兑离震巽坎艮坤排列。
+// 卦序表按下卦查行、上卦查列。两边都沿用下方的八项索引。
 // https://zh.wikisource.org/wiki/周易#六十四卦速查表
-export const gua=[...'乾兑离震巽坎艮坤']
+export const gua=[
+ '乾','兑','离','震',
+ '巽','坎','艮','坤'
+]
 const numbers=[
  [1,43,14,34,9,5,26,11],
  [10,58,38,54,61,60,41,19],

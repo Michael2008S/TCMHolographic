@@ -94,7 +94,7 @@
 #yiDiagram #yiLines svg:first-of-type{color:#92afae}
 #yiDiagram #yiLines .yiChanged{border-color:#a48a5a;background:#392f22}
 #yiDiagram #yiLines .yiChanged svg:last-of-type{color:var(--gold)}
-#yiControls :is([data-yi=upper],[data-yi=lower]){min-width:0;padding:6px 0 4px;font-size:13px}
+#yiControls :is([data-yi=upper],[data-yi=lower]){flex:1 1 22%;min-width:0;padding:6px 0 4px;font-size:13px}
 #yiControls svg{width:18px;margin:0 auto 3px;display:block}
 #yiControls [data-yi=operation]{font-size:12px;min-width:44px}
 #yiControls [data-yi=operation]:first-child{flex:1.5}

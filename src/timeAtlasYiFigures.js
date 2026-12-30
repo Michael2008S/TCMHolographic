@@ -1,4 +1,5 @@
 import {hours} from './timeAtlasCycles.js'
+import {numberedTerm} from './timeAtlasStudyKit.js'
 import {describe,levels,operations,gua,changed} from './timeAtlasYiLab.js'
 import * as book from './timeAtlasYiModel.js'
 const {bits,natural,forms,matches,echoes,trigram,physical,locks,grid,direction,later,early,organs,organIDs,element,pages,context,count,months,cycle,stamp,opposite,equalCount,mod,branches,indexAt,hourAt,kin,twin,rankMate,checkedPairings}=book
@@ -31,8 +32,10 @@ function source(...refs){
      const [name,url]=classic[r]
      return `<a href="https://zh.wikisource.org/wiki/${url}" target="_blank" rel="noreferrer">${name} ↗</a>`
    }
-   const [vol,page,fig]=r
-   return `<span>${vol===1?'第一册':'第二册'} ${page}${fig?' '+fig:''}</span>`
+   const [vol,id,fig]=r
+   const group=vol===1?'A':vol===2?'B':null
+   if(!group||typeof id!=='string'||!/^([AB])K[A-HJ-NP-Z2-9]{6}$/.test(id)||id[0]!==group)return ''
+   return `<span>${vol===1?'第一册':'第二册'} ${id}${fig?' '+fig:''}</span>`
  }).join('')
 }
 
@@ -194,16 +197,24 @@ function family(s){
  }
 }
 
+// Each compass position supplies its own label, phase and teaching cue.
+const compassPoints=[
+ {name:'肝',position:'东',trigram:'震',element:'木',image:'少阳',sid:'liver',day:'晨',year:'春',cue:'初升',reference:'BK6W6TR7'},
+ {name:'心',position:'南',trigram:'离',element:'火',image:'太阳',sid:'heart',day:'午',year:'夏',cue:'当空',reference:'BKBS2585'},
+ {name:'肺',position:'西',trigram:'兑',element:'金',image:'少阴',sid:'lungs',day:'夕',year:'秋',cue:'将落',reference:'BKG972S4'},
+ {name:'肾',position:'北',trigram:'坎',element:'水',image:'太阴',sid:'kidneys',day:'夜',year:'冬',cue:'深藏',reference:'BKKELXC6'},
+ {name:'脾胃',position:'中',trigram:'坤艮',element:'土',image:'至阴',sid:'spleen',day:'中轴',year:'中轴',cue:'枢转',reference:'BK3EP4WF'},
+]
 function pivot(s){
  const axisControls=select('选择观察关系','axis',['四方','心肾上下','肝肺左右','脾胃中轴'],s.axis)
  if(s.axis)return axes(s,axisControls)
  const i=s.phase,isYear=s.unit===0,mid=i===4
- const names=['肝','心','肺','肾','脾胃'],positions=['东','南','西','北','中'],trigs=['震','离','兑','坎','坤艮'],elements=['木','火','金','水','土'],images=['少阳','太阳','少阴','太阴','至阴'],sid=['liver','heart','lungs','kidneys','spleen'],day=['晨','午','夕','夜','中轴'],year=['春','夏','秋','冬','中轴'],cues=['初升','当空','将落','深藏','枢转'],pages=[53,90,151,195,122],t=isYear?year:day
+ const point=compassPoints[i],at=k=>isYear?compassPoints[k].year:compassPoints[k].day
  const light=[gold,'#fff5cb','#ffb878','#a5d4ec',gold][i]
  const array=[[49,180],[180,49],[311,180],[180,311],[180,180]]
 
 
- const controls=array.map(([x,y],a)=>b('phase',a,`<b>${a===4?'中 · 土':positions[a]+' · '+t[a]}</b><span>${names[a]}</span>`,a===i,`style="left:${x/3.6}%;top:${y/3.6}%" aria-label="${names[a]}，${positions[a]}，${t[a]}"`)).join('')
+ const controls=array.map(([x,y],a)=>b('phase',a,`<b>${a===4?'中 · 土':compassPoints[a].position+' · '+at(a)}</b><span>${compassPoints[a].name}</span>`,a===i,`style="left:${x/3.6}%;top:${y/3.6}%" aria-label="${compassPoints[a].name}，${compassPoints[a].position}，${at(a)}"`)).join('')
  let inner=`<defs><linearGradient id="yiSky" x2="0" y2="1"><stop stop-color="${['#1d606a','#438897','#3f496b','#082030','#1b4344'][i]}"/><stop offset=".54" stop-color="${['#d58652','#94cbbc','#d58568','#2f5260','#315b51'][i]}"/><stop offset="1" stop-color="#142e32"/></linearGradient><clipPath id="yiHorizon"><circle cx="180" cy="180" r="94"/></clipPath></defs>`
  inner+='<g clip-path="url(#yiHorizon)"><rect x="80" y="80" width="200" height="200" fill="url(#yiSky)"/>'
  if(i===3)inner+=Array.from({length:19},(_,k)=>`<circle cx="${104+(k*79)%158}" cy="${95+k*137%65}" r="1.1" fill="${cream}"/>`).join('')
@@ -219,7 +230,7 @@ function pivot(s){
    inner+=`<g transform="rotate(${k*90} 180 180)">${path('M78 142 Q94 94 142 78 M133 74L142 78L137 87',color,2,'opacity=".8"')}</g>`
  }
  if(mid)inner+=path('M130 208Q119 180 130 152M119 160L130 152L131 165',gold,2.6)+path('M230 152Q241 180 230 208M229 195L230 208L241 200',blue,2.6)
- else inner+=txt(180,242,cues[i],cream,15)
+ else inner+=txt(180,242,point.cue,cream,15)
  const diagram=`<div class="yiWheel pivot">${svg('东升、南盛、西收、北藏，中间为脾胃参照',inner,360)}${controls}</div>`
  const controlsText=axisControls+select('手选方位 · 对照四季与晨昏','unit',['一年 · 四季','一日 · 晨昏'],s.unit)
  const story=[
@@ -229,15 +240,15 @@ function pivot(s){
  '坎取水，冬与深夜放在北方，读藏。日轮在地平线下是图意。回看坎的中爻，作者还在阴盛之中取一阳，讲升发的条件。',
  '四方已各有一脏。作者再引入土，借中央小圆表示脾升胃降的枢转。换到后天方位，脾与胃又可分看西南的坤与东北的艮。'
  ]
- const lights=mid?[['spleen',gold,'脾'],['digestive',blue,'食管与胃']]:[[sid[i],palette[sid[i]],names[i]]]
- const refs=source([1,'AK285AEV','图394'],[1,'AKBMNESK'],[2,pages[i]],[1,['AKHBBLNK', 'AKJWPFEC', 'AKHBBLNK', 'AKJWPFEC', 'AKYTCHD2'][i]])
+ const lights=mid?[['spleen',gold,'脾'],['digestive',blue,'食管与胃']]:[[point.sid,palette[point.sid],point.name]]
+ const refs=source([1,'AK285AEV','图394'],[1,'AKBMNESK'],[2,point.reference],[1,['AKHBBLNK', 'AKJWPFEC', 'AKHBBLNK', 'AKJWPFEC', 'AKYTCHD2'][i]])
  return {
-  bodyhead:mid?'脾与胃 · 中轴取象':'选读 · '+names[i]+elements[i],
+  bodyhead:mid?'脾与胃 · 中轴取象':'选读 · '+point.name+point.element,
   fighead:'四方与中央 · '+(isYear?'一年':'一日'),
   diagram,
   legend:mid?'中央 · 脾升胃降　｜　四方 · 轮转':'图中顺序　东 → 南 → 西 → 北 → 东',
   controls:controlsText,
-  read:note(mid?'土在中央，取其转折':trigs[i]+' · '+images[i]+' · '+names[i]+elements[i],story[i],mid?'第二册还列长夏与辰、未、戌、丑两种配时。这里采用中央参照，保留四季原序。':`${positions[i]}方在一年取${year[i]}，在一日取${day[i]}。两种尺度借用同一特点，不把季节换算成钟点，也不代表器官活跃度。`),
+  read:note(mid?'土在中央，取其转折':point.trigram+' · '+point.image+' · '+point.name+point.element,story[i],mid?'第二册还列长夏与辰、未、戌、丑两种配时。这里采用中央参照，保留四季原序。':`${point.position}方在一年取${point.year}，在一日取${point.day}。两种尺度借用同一特点，不把季节换算成钟点，也不代表器官活跃度。`),
   under:'日轮与山水是取象示意，器官仅供定位。',
   refs,
   lights
@@ -311,7 +322,7 @@ function lab(s){
      return b('flip',i,`<span>${yao(seq[i],i)}</span>${mini(prev.seq[i])}${mini(seq[i])}<span>${fit}</span>`,null,
        `aria-label="变${levels[i]}爻，当前${yao(seq[i],i)}，${fit}" class="${marked?'yiChanged':''}"`)
    }).join('')+`<small>${pairing(now)}</small></div>`
- const trigs=gua.map(g=>mini(bits[g])+g)
+ const trigs=gua.map((g,i)=>mini(bits[g])+numberedTerm(g,i))
  const controls=select('上卦 · '+now.high+natural[now.high],'upper',trigs,gua.indexOf(now.high))+
    select('下卦 · '+now.low+natural[now.low],'lower',trigs,gua.indexOf(now.low))+
    `<div class="label">整体变化</div><div class="yiRow">${operations.map(([name],i)=>b('operation',i,name)).join('')}</div>`
