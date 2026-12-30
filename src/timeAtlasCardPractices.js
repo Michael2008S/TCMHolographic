@@ -597,6 +597,20 @@ const comparisons=[
  ['PARGKEE3B',218,{"guide":5},'从三画认形以后，怎么找到同名的解释？'],
  ['PARVMP4AB',218,{"guide":3,"term":1,"intent":3},'从这一题回来，换一问还能选什么？'],
  ['PARN5RV4U',218,{"guide":6},'先知道名字，可去哪里查看所指图形？'],
+ ['PAR8F97XX',220,{"show":1,"margin":0},'比成流水能给阶段补一个日期吗？'],
+ ['PBR82GCTD',220,{"show":1,"margin":1},'思的写法能把两项过程排出先后吗？'],
+ ['PBR697DFQ',220,{"show":1,"margin":2},'习性比拟能算进原七例吗？'],
+ ['PBRKWLJ47',220,{"show":1,"margin":3},'潜与敛要各看哪一层？'],
+ ['PBRPKPMRM',220,{"show":1,"margin":4},'以海作比后还有哪些位置没有记录？'],
+ ['PBRRJAU74',220,{"show":1,"margin":5},'一个时点能否代表平常？'],
+ ['PAREACB7U',220,{"show":1,"margin":6},'上下摆位能证明运动方向吗？'],
+ ['PBRGQCQUL',220,{"show":1,"margin":7},'统摄和某一项归属需要同一种材料吗？'],
+ ['PBR86DZZ5',220,{"show":1,"margin":8},'只听声音能读到哪一步？'],
+ ['PBREHNMLS',220,{"show":1,"margin":9},'谈脾胃升降就知道两边的力度了吗？'],
+ ['PBRPDGPTL',220,{"show":1,"margin":10},'提到了通路就可以补线吗？'],
+ ['PBRUMLGB2',220,{"show":1,"margin":11},'借用重量能确定下部位置吗？'],
+ ['PBRULYDN9',220,{"show":1,"margin":12},'相邻的例子能替方图作证吗？'],
+ ['PBR7XJ8H7',220,{"show":1,"margin":13},'同一表现还有没有其他解释？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

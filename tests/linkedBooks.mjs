@@ -1655,6 +1655,19 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await chooseLabel('first','原位回看');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(220);await act('restart',0);await checkBlank()
+ await chooseLabel('first','贮调');await chooseLabel('second','2份');await act('grade',0)
+ await act('edge',1);await act('show',1);await act('margin',14);await has('studyHeading',/两处都对/)
+ await act('copy',1);await chooseLabel('second','1份');await act('grade',0)
+ await el('studySource').getByRole('button',{name:'回查本课材料'}).click()
+ await p.locator('#readingDesk').getByText('所选关系转述此件',{exact:true}).first().waitFor()
+ await p.locator('#readingDesk').getByRole('button',{name:'关闭',exact:true}).click()
+ await act('mask',2);await chooseLabel('first','甲件待补');await chooseLabel('second','0份');await act('grade',0)
+ await el('studySource').getByRole('button',{name:'回查本课材料'}).click()
+ await p.locator('#readingDesk').getByText(/转述还在，甲原件未见/).first().waitFor()
+ await p.locator('#readingDesk').getByRole('button',{name:'关闭',exact:true}).click()
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -83,7 +83,7 @@ export function practice(version,defaults,problem,select,groupName='跟图练习
      controls:p.controls+'<div class="studyRestore"><small>'+groupName+'</small>'+pick('restart',0,'本课复原')+'</div>',
      caption:done?p.after:p.before,bodyText:done?explain(a,s.first,marks[0]):p.instruction,
      contrast:done?explain(b,s.second,marks[1]):'两处可以先后任选。都选好后点「核对两步」，再看教师如何解释。',
-     scene:done?p.scene:p.preview,waiting:!done,quiz:p.quiz,...evidence(c,p),...across(p.links)}
+     ...(done&&p.locator?{locator:p.locator}:{}),scene:done?p.scene:p.preview,waiting:!done,quiz:p.quiz,...evidence(c,p),...across(p.links)}
  }
  return {version,initial,render,change}
 }

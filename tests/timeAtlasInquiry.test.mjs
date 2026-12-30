@@ -1250,3 +1250,63 @@ test('V5.219 教师行逐一检查场景与条件，同文不增加独立讲解�
    assert.deepEqual(dest.selection,{channel,shu,tab:1,readRing:1})
  }
 })
+
+test('V5.220 关系换焦、收起旁读不重判，同一叙述不能加一次，只有转述不补原件',async()=>{
+ const {sourceKind}=await import('../src/timeAtlasReadingEvidence.js')
+ const t=open(220)
+ const x=solve(t,'贮调','2份')
+ assert.equal(x.locator.direct.length,2)
+ assert.equal(sourceKind(x,x.locator.record),'所选关系直接使用')
+ const b=kept(t,'edge',1)
+ assert.equal(sourceKind(b,x.locator.record),'另一条关系使用')
+ assert.notEqual(b.locator.record,x.locator.record)
+ kept(t,'show',1)
+ for(let j=0;j<16;j++){
+   const alt=kept(t,'margin',j)
+   assert.deepEqual(alt.basis,x.basis)
+   assert.deepEqual(alt.locator,b.locator)
+ }
+ kept(t,'show',0)
+ t.pick('copy',1);retained(t,'first')
+ const y=recheck(t,'second','1份')
+ assert.deepEqual(y.locator.direct,[x.locator.record])
+ assert.equal(sourceKind(y,y.locator.record),'所选关系转述此件')
+ t.pick('mask',2)
+ const z=solve(t,'甲件待补','0份')
+ assert.equal(z.locator.record,null)
+ assert.deepEqual(z.locator.direct,[])
+ t.pick('mask',3);solve(t,'贮调','1份')
+ t.pick('topic',1);retained(t,'second');recheck(t,'first','上下位置')
+ t.pick('topic',2);recheck(t,'first','阶段')
+ t.pick('topic',3);recheck(t,'first','读序')
+ t.pick('topic',4);recheck(t,'first','方法')
+ const liver=open(194,{job:1}).read()
+ assert(c.bookLessons.get('blood').rows[1].bids.includes(liver.basis[0]))
+})
+test('V5.220 十四种扩读和两处随段旁读，都不会升为本题凭据',async()=>{
+ const {marginAt,studyMargins}=await import('../src/timeAtlasReadingEvidence.js')
+ const {cardPractices,comparePractices}=await import('../src/timeAtlasCardPractices.js')
+ assert.equal(studyMargins.filter(x=>!x.shared).length,14)
+ assert.equal(studyMargins.filter(x=>x.shared).length,2)
+ for(const [j,note]of studyMargins.entries()){
+   const {id,use,limit,version:v,shared}=note
+   assert(use&&limit)
+   const t=open(220,{margin:j,show:1})
+   const view=t.read()
+   assert(!view.cards.includes(id))
+   assert(view.plot.includes(limit))
+   const l=course(v)
+   const here=l.render({...l.initial,...view.links[1].selection,checked:1,first:1,second:1},c)
+   assert(view.links[1].version===v)
+   if(shared){
+     assert(here.basis.includes(shared))
+     assert(!here.cards.includes(id))
+     assert.deepEqual(marginAt(v,'',here.cards),[])
+   }else{
+     assert(here.cards.includes(id))
+     assert(comparePractices(id).some(p=>p.version===220&&p.selection.margin===j))
+   }
+   assert(marginAt(v,shared||here.bids[0],here.cards).includes(note))
+   assert(!cardPractices(id).some(x=>x.version===220))
+ }
+})

@@ -240,6 +240,7 @@ export function setupStudy($,render,studySource){
  function openSource(){
    const v=lesson.render?.(state,kit)
    if(v&&!v.waiting)studySource(v.title,v.refs,v.bids?{bids:v.bids,cards:v.cards,compare:v.compareBids,
+     version:lesson.version,basis:v.basis,locator:v.locator,
      comparisons:compareReadings(lesson.version,state)}:undefined)
  }
  return {act,select,update,openSource}

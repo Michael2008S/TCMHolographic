@@ -1898,6 +1898,24 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='核对原行、题位和返回的位置'
    }
+   if(item.version===220){
+     if(version===50||version===157)selection={topic:1,margin:6,show:1}
+     else if(version===84)selection={topic:4,margin:14,show:1}
+     else if(version===97)selection={margin:9,show:1}
+     else if(version===106||version===173)selection={margin:3,show:1}
+     else if(version===118)selection={topic:2,copy:s.copy||0,show:1}
+     else if(version===163)selection={margin:s.entry===8?8:s.entry===2?1:7,show:1}
+     else if(version===165||version===203)selection={topic:2,margin:13,show:1}
+     else if(version===170)selection={margin:2,show:1}
+     else if(version===174)selection={margin:12,show:1}
+     else if(version===185)selection={topic:4,margin:s.supply===6?15:14,copy:Number(s.supply===1),show:1}
+     else if(version===186||version===218)selection={topic:2,show:1}
+     else if(version===194)selection={edge:Number(s.job===3)}
+     else if(version===198)selection={topic:3}
+     else if(version===219)selection={topic:[8,10].includes(s.caseNo)?3:0,edge:Number(s.caseNo===3)}
+     else continue
+     label='点一条关系看所据，换一张旁读再数'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

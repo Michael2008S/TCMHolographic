@@ -2,6 +2,7 @@ import {studyWording} from './teacherWording.js'
 import {readingFocus,resolveReading,bookLessons,bookView,cleanBook,bookPlan,bookRequest,isBookRequest} from './teacherBooks.js'
 import {readPacket,readPairs,pairMatches} from './teacherReadingIndex.js'
 import {shuRows} from './timeAtlasStudyRivers.js'
+import {marginAt,marginFor,sourceKind} from './timeAtlasReadingEvidence.js'
 import {rowAddress,routeKind} from './timeAtlasReadingRows.js'
 import {bookSeminars,shelves} from './timeAtlasLibrary.js'
 import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
@@ -302,13 +303,21 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
    else toast('此处尚未关联研读材料。')
  }
  function proof(t,bids=t.bids){
-   let anchor=bids[0]
+   let anchor=bids.includes(t.locator?.record)?t.locator.record:bids[0]
    function build(){
      heading.textContent=t.title
      body.append(el('p','观络 · 两册研读。本页列出课程材料，编号相同表示复用了同一份依据。','byline'))
      const refs=el('div',null,'readingChips')
      for(const b of bids)refs.append(button(b,()=>{anchor=b;navigate(build,true)},anchor===b))
      body.append(refs,el('h3',refName(anchor)),el('p','材料编号只用于课程对读。区别观点、举例和课堂推演。','byline'))
+     if(t.version){
+       if(t.locator)body.append(el('p',t.locator.label+' · '+t.locator.detail,'byline'))
+       body.append(el('h3',sourceKind(t,anchor)))
+       for(const item of marginAt(t.version,anchor,t.cards||[])){
+         body.append(el('p',(item.shared?'同一材料另读':'同主题扩读')+' · '+item.label,'byline'),
+           el('p','可以用来'+item.use+'。'+item.limit))
+       }
+     }
      if(t.compare?.length===2){
        const [a,b]=t.compare
        const pair=el('div',null,'readingCompare')
@@ -316,6 +325,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
          const entry=privateIndex?.get('P'+id)||t.cards?.map(k=>privateIndex?.get(k)).find(x=>x?.bids.includes(id))
          const box=el('section')
          box.append(button('对读 '+id,()=>{anchor=id;navigate(build,true)},id===anchor))
+         if(t.version)box.append(el('small',sourceKind(t,id)))
          if(entry)box.append(el('small','研读卡摘要 · '+entry.id),el('p',entry.answer),button('读此卡',()=>diagram(entry,0)))
          else box.append(el('p',refName(id)+' · 返回练习核对理由'))
          pair.append(box)
@@ -336,7 +346,11 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
      const alternate=t.comparisons?.filter(x=>privateIndex?.get(x.id))||[]
      if(alternate.length){
        body.append(el('h3','换题对照 · 不作本题依据'))
-       for(const {id,prompt} of alternate)body.append(button(prompt,()=>diagram(privateIndex.get(id),0)))
+       for(const {id,prompt} of alternate){
+         const hint=marginFor(id)
+         if(hint)body.append(el('p',hint.use+'。'+hint.limit,'byline'))
+         body.append(button(prompt,()=>diagram(privateIndex.get(id),0)))
+       }
      }
      const matches=[...bookLessons.values()].filter(item=>item.bids.includes(anchor)||item.rows.some(r=>r.bids.includes(anchor)))
      if(matches.length){
@@ -449,6 +463,8 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
        // A chapter or a multi-row reading can stand on a specific card.
        const card=selected.link?privateIndex?.get(selected.link):t.private?t:null
        if(card){
+         const scope=marginFor(card.id)
+         if(scope)node.append(el('p','另读范围 · '+scope.use+'。'+scope.limit,'byline'))
          const topic=earlierTopic(card.id)
          if(topic)addRoute('prior','回看旧课 · '+topic.name,topic)
          const side=companionCards(card.id).map(id=>privateIndex.get(id)).filter(Boolean)

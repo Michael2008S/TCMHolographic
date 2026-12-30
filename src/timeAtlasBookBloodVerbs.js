@@ -29,8 +29,9 @@ function roles({job:i,mask:m},c){
        [open[m^1],'查有没有给出化生的材料。'])
    ],
    focus:name+' · 两张材料',
-   after:'五项围绕同一对象。气行与血行有联系，肺助和心主仍分开读。知道肺的方向，也不能替另一脏定下全部作用。借用近似的说法，也不能断定是同一条解剖路线。',
-   sources:['PBR6AYMUS','PBRZHRV9S','PBRC633AE',...[['PBRHSJUZP'],['PBR5FYXBV'],['PBRE6DEZP','PBRCNUDL2'],[],['PBRSSUZWP']][i]],
+   after:(i===1?'贮调从肝藏血核对。气行这一说另问运行，不能代证贮调。':'')+'五项围绕同一对象。气行与血行有联系，肺助和心主仍分开读。知道肺的方向，也不能替另一脏定下全部作用。借用近似的说法，也不能断定是同一条解剖路线。',
+   sources:[...[['PBRHSJUZP'],[['PBR2RF4RE','BRWCYHBQ'],'PBR5FYXBV'],['PBRE6DEZP','PBRCNUDL2'],[],['PBRSSUZWP']][i],
+     'PBR6AYMUS','PBRZHRV9S','PBRC633AE'],
    witnesses:[...history[i],'blood.3 肺与心','blood.7 行与行','F12.0 朝会','F12.1 比较的限度','F12.2 宗气来路','R39.3 另查方向'],
    links:[reading('同一动词 · 五项图',47,{tab:0,job:i,mask:flags}),reading('胸中宗气',48,{tab:2,support:0}),reading('血的分工换例',158,{mode:2,spot:i})]
  }
