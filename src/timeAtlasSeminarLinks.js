@@ -1159,6 +1159,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='换个叙述人 · 辨观察来路'
    }
+   if(item.version===165){
+     if(version===23&&s.tab===2)selection={level:s.layer===3?3:s.layer}
+     else if(version===40&&s.tab===2)selection={level:6}
+     else if(version===43&&s.tab===1)selection={level:1}
+     else if(version===90&&s.tab<=1)selection={level:s.tab?3:0}
+     else if(version===118&&s.tab===2)selection={left:1,right:1}
+     else if(version===142&&s.extra)selection={right:2}
+     else if(version===154&&s.axis===1)selection={level:1}
+     else if(version===164&&s.slip===1)selection={level:0}
+     else continue
+     label='固定一项 · 比较两种解释'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

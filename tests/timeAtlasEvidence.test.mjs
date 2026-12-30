@@ -450,3 +450,20 @@ test('V5.164 换人不增来路。两次读数独立撤回，转述与散页都�
    t.pick('sampled',1);solve(t,word,'两路')
  }
 })
+
+test('V5.165 共有项不消去冲突，未记录与明确相反在九种组合中逐栏区分',()=>{
+ const type=['合','缺','抵']
+ const layers=['单项症状','阶段概括','病的范围','反问原因','问证机','题中假设','借势作比']
+ for(let left=0;left<3;left++)for(let right=0;right<3;right++){
+   const t=open(165,{left,right})
+   for(const [j,answer]of layers.entries()){
+     if(j){t.pick('level',j);retained(t,'first')}
+     const v=solve(t,'甲'+type[left]+'乙'+type[right],answer)
+     if(left===1||right===1)assert.match(v.plot,/断|待补|补问/)
+     if(left===2||right===2)assert.match(v.plot,/抵 · 撤回/)
+     if(!left&&!right)assert.match(v.caption,/都保留/)
+     assert.equal(v.links[0].selection.layer,Math.min(3,j))
+   }
+   t.pick('right',(right+1)%3);retained(t,'second')
+ }
+})
