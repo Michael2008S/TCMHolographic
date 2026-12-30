@@ -1217,6 +1217,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='辨药象 · 同一个通字'
    }
+   if(item.version===170){
+     if(version===41&&s.tab===1)selection={left:1,right:s.material}
+     else if(version===63&&s.tab===2)selection={mode:1}
+     else if(version===64&&s.tab===2)selection={mode:4}
+     else if(version===92&&s.tab===1)selection={mode:1,tagNo:1}
+     else if(version===93&&s.tab===2)selection={mode:3,tagNo:2}
+     else if(version===127&&s.tab<=1)selection={left:5,right:6}
+     else if(version===144)selection={left:s.material,right:s.material===3?4:3}
+     else if(version===152&&s.object===0)selection={mode:1,mask:5}
+     else if(version===169&&s.focus===0)selection={mode:2,tagNo:0}
+     else continue
+     label='一物多解 · 核对各自的材料'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

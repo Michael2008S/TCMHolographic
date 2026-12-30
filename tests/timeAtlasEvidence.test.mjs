@@ -603,3 +603,43 @@ test('V5.169 逐签收起，另三签答题不变；断开同字等同线仍保�
  solve(t,'本签无据','只比外形')
  t.pick('focus',2);solve(t,'名称联想','只比外形')
 })
+
+test('V5.170 甘平七例分别撤去描述、归类，重复只算一组；传说不补胶质',()=>{
+ const status=['两栏都缺','只见材料','只见归类','两项都在']
+ for(let i=0;i<7;i++){
+   const t=open(170,{left:i,right:i})
+   assert.match(solve(t,status[3],status[3]).plot,/去重 · 1 组/)
+   for(const k of [0,1,2,3]){
+     t.pick('a',k);retained(t,'second')
+     solve(t,status[k],status[3])
+   }
+   t.pick('right',(i+1)%7);retained(t,'first')
+   assert.match(solve(t,status[3],status[3]).plot,/去重 · 2 组/)
+ }
+ const t=open(170,{mode:2})
+ solve(t,'观察描述','本签还在')
+ assert.equal(t.pick('slip',2).waiting,false)
+ t.pick('slip',0);retained(t,'second')
+ solve(t,'本签未列','本签还在')
+ t.pick('slip',1);solve(t,'本签未列','这里缺项')
+ t.pick('mode',1);solve(t,'转述说法','本签还在')
+ t.pick('slip',0);solve(t,'本签未列','本签还在')
+ t.pick('mode',3);t.pick('tagNo',2)
+ assert.match(solve(t,'取象解释','本签还在').plot,/离卦中画/)
+ t.pick('slip',2);assert.doesNotMatch(solve(t,'本签未列','本签还在').plot,/离卦中画/)
+})
+
+test('V5.170 三处甘平目录共用语音可辨的七个编号，原料本名不带序号',async()=>{
+ const {materiaMedica}=await import('../src/timeAtlasStudyMateriaMedica.js')
+ const choices=(m,key)=>{
+   const v=m.render({...m.initial,tab:1},c)
+   return labels({plot:v.controls+v.plot},key)
+ }
+ const expected=c.sweet.map(([name],i)=>'一二三四五六七'[i]+'号 · '+name)
+ for(const k of ['left','right']){
+   assert.deepEqual(choices(materiaMedica,k),expected)
+   const v=open(170).read()
+   assert.deepEqual(labels({plot:v.controls},k),expected)
+ }
+ assert.deepEqual(choices(course(41),'material'),expected)
+})

@@ -1,4 +1,4 @@
-import {names,row,figure,line,text,circle,compare} from './timeAtlasStudyKit.js'
+import {numberedTerm,names,row,figure,line,text,circle,compare} from './timeAtlasStudyKit.js'
 import {across,reading,original,tabs,evidence,cite,gold,mint,blue,ink} from './timeAtlasSeminarKit.js'
 
 // The five positions in the seminar. A chart cell has no
@@ -45,7 +45,7 @@ function sweetView({material,dimension},c){
  const list=c.sweet,anchor=list[1],other=list[material]
  const value=a=>['甘 · 平',a[2],a[3],a[1],a[4]][dimension]
  const item=c.bookLessons.get('R18'),r=[0,2,2,1,2][dimension]
- const labels=list.map(a=>a[0]),shared=dimension===3
+ const labels=list.map(([name],i)=>numberedTerm(name,i)),shared=dimension===3
  const art=list.map((a,i)=>{
   const on=i===material,yes=shared&&a[1].includes('脾'),y=23+29*i
   const tone=on?gold:yes?mint:blue
@@ -53,7 +53,7 @@ function sweetView({material,dimension},c){
    text(232,y,shared?(yes?'列脾':'未列脾'):dimension===0?'甘 · 平':dimension===4?'读下方解说':value(a),tone,13)
  }).join('')
  return {title:'山药 · '+(material===1?'两册合读':other[0])+' · '+dimensions[dimension],
-  plot:row('右侧换例，左侧固定山药','material',labels,material,4)+row('同时换观察维度','dimension',dimensions,dimension)+
+  plot:row('右侧换例，左侧固定山药','material',labels,material,2)+row('同时换观察维度','dimension',dimensions,dimension)+
    figure('七例同看'+dimensions[dimension],223,art)+compare('山药 · BK2ZYCU2',value(anchor),other[0]+' · Ⅱ '+other[5],value(other))+evidence(item,r),
   caption:shared?'这一列只比原文是否列脾。前三例列脾，后四例未列。':'固定甘平再看其他维度。换例与换列互不改变。',
   bodyText:'山药的肉质、白色与生长地并列在第二册，归经另列脾肺肾。第一册图 355 又把它列在肺中之土，三个问题要分别记录。'+

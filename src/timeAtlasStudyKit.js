@@ -9,6 +9,8 @@ export const partner=i=>[organs[i][6],'#efadfc',i===2?'食管与胃':organs[i][2
 export const body=(...ids)=>({lights:ids.map(light)})
 export const pick=(key,n,label,active,attrs='')=>
  `<button data-study="${key}" data-value="${n}"${active==null?'':' aria-pressed="'+active+'"'}${attrs}>${label}</button>`
+// For short classroom registers. The spoken index distinguishes adjacent choices.
+export const numberedTerm=(word,i)=>'一二三四五六七八'[i]+'号 · '+word
 export function row(title,key,options,selected,cols){
  const buttons=options.map((label,i)=>pick(key,i,label,selected===i)).join('')
  return `<div class="studyGroup" role="group" aria-label="${title}"><small>${title}</small><div class="studyRow"${cols?' style="--cols:'+cols+'"':''}>${buttons}</div></div>`

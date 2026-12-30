@@ -1,7 +1,7 @@
 import {formulaRelations} from './timeAtlasFormulaRelations.js'
 import {formulas} from './study.js'
 import {herbs} from './herbs.js'
-import {row,group,linked,figure,path,line,text,circle,compare} from './timeAtlasStudyKit.js'
+import {numberedTerm,row,group,linked,figure,path,line,text,circle,compare} from './timeAtlasStudyKit.js'
 
 // These are textual comparisons. They deliberately do not contain doses,
 // disease-to-herb rules, instructions for use or personalized selections.
@@ -99,10 +99,10 @@ function render({tab,facet,left,right,reveal,pair,chart,spot,reading}){
    related:group('对照五行分类',linked(0,'归类示例 · 金配辛')),links:[{version:20,selection:{tab:2,axis:2},why:'换题 · 五味分类示例，未推断药物归味'}]}
  }
  if(tab===1){
-  const a=sweet[left],b=sweet[right],parts=sweet.map(x=>x[0])
+  const a=sweet[left],b=sweet[right],parts=sweet.map(([name],i)=>numberedTerm(name,i))
   const label=(item,i)=>i?'乙 · '+item[0]:'甲 · '+item[0]
   return {...base,title:a[0]+' 与 '+b[0],
-   controls:controls+row('甲 · 选一项','left',parts,left,4)+row('乙 · 选另一项','right',parts,right,4),
+   controls:controls+row('甲 · 选一项','left',parts,left,2)+row('乙 · 选另一项','right',parts,right,2),
    plot:compare(label(a,0),'甘 · 平',label(b,1),'甘 · 平')+row('对照哪一层','reveal',['只看性味','展开来源','再看归经'],reveal)+
     (reveal?compare(a[2],a[3],b[2],b[3]):'')+(reveal===2?compare('甲 · 归经',a[1],'乙 · 归经',b[1]):''),
    caption:'选到另一个已选项会交换甲乙。换材料后重新从性味读起。',
