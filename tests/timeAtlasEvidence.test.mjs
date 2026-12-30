@@ -189,3 +189,27 @@ test('V5.154 五脏各有两个位置问题和三种局部问法，只有名词�
    solve(t,'暂不定','取阴')
  }
 })
+
+test('V5.155 八格分别遮住对象、职分和两项，旁题不代填局部说明',()=>{
+ for(const [tile,label]of ['宣达水液','受纳腐熟','脉中通行','局部血行','心神安定','肺的濡润','精与阴液','筋目涵养'].entries()){
+   const t=open(155,{tile}),a=tile<4?'寒的影响':'阴分不足'
+   const initial=solve(t,a,label)
+   for(const missing of [1,2,3]){
+     const x=t.pick('missing',missing)
+     retained(t,'first')
+     assert(!x.scene)
+     assert.doesNotMatch(x.plot,/受纳腐熟|宣达水液|心神安定|筋目涵养/)
+     if(missing&1)assert.match(x.plot,/对象空缺/)
+     solve(t,a,['','问对象','问职分','两项都缺'][missing])
+   }
+   t.pick('extra',1);retained(t,'second')
+   solve(t,'先问语境','两项都缺')
+   t.pick('extra',2);solve(t,'多解待查','两项都缺')
+   t.pick('missing',0);t.pick('extra',0)
+   assert.deepEqual(solve(t,a,label),initial)
+ }
+ const t=open(155,{tile:1})
+ solve(t,'寒的影响','受纳腐熟')
+ t.pick('tile',2);retained(t,'first')
+ assert.doesNotMatch(t.read().plot,/受纳腐熟/)
+})

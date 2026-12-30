@@ -1046,6 +1046,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='带上比较项 · 阴阳归类'
    }
+   if(item.version===155){
+     if(version===27&&s.tab===1&&s.caseNo===2)selection={tile:2}
+     else if(version===103&&s.tab===1&&!s.group)selection={tile:[5,4,7,6][s.form]}
+     else if(version===142&&[2,4].includes(s.term))selection={missing:3}
+     else if(version===90&&s.tab===2)selection={extra:1}
+     else if(version===55&&s.tab===1)selection={tile:7}
+     else if(version===78&&s.tab===0&&s.axis===3)selection={tile:6}
+     else if(version===151&&s.caseNo)selection={tile:0}
+     else continue
+     label='同词在说谁 · 换对象'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
