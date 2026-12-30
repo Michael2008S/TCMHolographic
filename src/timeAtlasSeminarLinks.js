@@ -1290,6 +1290,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='物象对读 · 缺了哪项条件'
    }
+   if(item.version===176){
+     if(version===20&&s.tab===0)selection={organ:s.organ,inner:s.inner}
+     else if(version===20&&s.tab===2&&s.axis>=8&&s.axis<=11)selection={axis:s.axis-8,organ:s.organ}
+     else if(version===22&&s.tab===0)selection={mode:4}
+     else if(version===30&&s.tab===0)selection={mode:1,inner:s.sector}
+     else if(version===30&&s.tab===2)selection={mode:3,inner:[2,1,3,0,4][s.part]}
+     else if(version===110)selection={mode:3}
+     else if(version===134)selection={organ:s.organ}
+     else if(version===154)selection={organ:s.organ}
+     else if(version===175)selection={organ:[4,0,3,2,1][s.col]}
+     else continue
+     label='同一列换对象 · 再分五类'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

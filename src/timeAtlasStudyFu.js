@@ -45,7 +45,7 @@ function triple({lens,region}){
 function classes({item,addendum}){
  const [name,why,desc,scene]=special[item]
  const controls=row('六项与另论分开读','addendum',['奇恒六项','精室另论'],addendum,2)
- if(addendum)return {controls,title:'精室 · 作者另论',plot:compare('传统六项',special.map(x=>x[0]).join('、'),'作者申说','由女子胞引出精室'),
+ if(addendum)return {controls,title:'精室 · 作者另论',plot:compare('传统六项',special.map(([n,why])=>n+'（'+why+'）').join('、'),'作者申说','由女子胞引出精室'),
   bodyText:'作者将精室与女子胞相参，从肾藏精和肝疏泄讨论藏泄。文中还列举了不同的形体解释。',
   contrast:'在传统六项之外单列讨论。不将精室列为原有分类中的第七项。',caption:'两种口径各自留存。',refs:'BKGE7NYJ、BKL98Z48、BKGKKW9D、BKKD845X、BKNG38JV、BKJS94RX'}
  const caption='按形与功能换读。胆在两组中同时出现。'
@@ -54,7 +54,7 @@ function classes({item,addendum}){
     const x=58+102*(i%3),y=i<3?41:201
     return line(x,y,160,121,item===i?'#edc483':'#356b65')
   }).join('')+`<rect x="85" y="98" width="150" height="48" rx="12" fill="#113130" stroke="#80dbbe"/>`+
-  text(160,122,name+' · '+why,'#f2ce8c',16),special.map(([n],i)=>[58+102*(i%3),i<3?41:201,'item',i,n,i===item,88]))
+  text(160,122,name+' · '+why,'#f2ce8c',16),special.map(([n,role],i)=>[58+102*(i%3),i<3?41:201,'item',i,n+'<strong>'+role+'</strong>',i===item,88]))
  return {controls,title:name+' · '+why,subject:name,scene,plot,caption,bodyText:desc,contrast:'书中从形态与贮藏两个角度讲“奇恒”。形似腑，功能又有近于脏的一面。',refs:'BKBZRM24、BKQ3LYEF、BK2MXSPG、BKXAKD7B、BKM824RT、BKYNN3NF、BKNMM7ER、BKN8K89W、BKU6JALW、BK5J7FLU、BKC55LFF、BKMP68U2、BKC3BRHG、BKSFY7HB、BKQDNU4P、BKSNSVNV、BKHQ8EFF、BKYH3RT6、BK8DNX4B、BKGE7NYJ、BKERKCSG、BK3G6FQ5、BKMESNT7、BK3VJWDV、BKL98Z48'}
 }
 function offices({officer}){

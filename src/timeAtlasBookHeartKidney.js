@@ -42,7 +42,7 @@ function positions({order:i,choice:k},c){
 function scope({scope:i},c){
  const common=i>0
  return {title:common?'同类失援 · 只作广义讨论':'水火失济 · 本段狭义',
-  controls:row('按作者问答换条件','scope',['三路共性','心肾阳虚','心肾气虚'],i,3),
+  controls:row('对照心与肾，按问答换条件','scope',['三路共性','同见阳虚','同见气虚'],i,3),
   plot:figure('同为心肾，分别读上盛下虚与上下均虚',163,
    [0,1].map(j=>text(50,40+83*j,j?'肾':'心',gold,17)+line(85,40+83*j,136,40+83*j,ink)+
     text(218,40+83*j,common?['','阳虚','气虚'][i]:j?'下虚':'上盛',j||common?blue:rose,18)).join(''))+evidence(c.bookLessons.get('Q18'),1),

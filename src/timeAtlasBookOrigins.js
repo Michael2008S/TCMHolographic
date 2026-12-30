@@ -58,7 +58,7 @@ const branches=[
 function routes({branch:i,nodeNo:j},c,controls){
  const [title,steps,notes,indexes,pages]=branches[i],item=c.bookLessons.get('jing')
  const selected=steps[j],spokes=i===2&&j===1
- const pins=steps.map((x,n)=>[55+n*105,64,'nodeNo',n,x,j===n,90])
+ const pins=steps.map((x,n)=>[55+n*105,64,'nodeNo',n,i===4?['看肾精','看肾气','辨阴阳'][n]:x,j===n,90])
  let art=line(55,64,266,64,mint)
  if(spokes)art+=path('M160 86V106H86V132 M160 106H234V132',ink)+[2,0].map((m,n)=>{
    const [name,role]=c.vessels[m],x=86+n*148

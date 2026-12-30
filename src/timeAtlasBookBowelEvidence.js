@@ -1,4 +1,4 @@
-import {row,pick,group,compare,body,partner} from './timeAtlasStudyKit.js'
+import {numberedTerm,row,pick,group,compare,body,partner} from './timeAtlasStudyKit.js'
 import {inquiry,sources,on,present,witnesses,fork} from './timeAtlasSeminarInquiry.js'
 import {reading} from './timeAtlasSeminarKit.js'
 import {pathways,waterMap,routeInfo} from './timeAtlasBookWater.js'
@@ -17,7 +17,7 @@ function compareTexts(s,c){
  const status=beyond?'越出原段':yes?'有据':'待查'
  return {title:statements[claim]+' · '+status,scene:typeof role==='number'?body(role):role?{lights:[role]}:undefined,
   controls:sources('三处正文 · 单独收放',mask,['小肠专段','两肠并称','大肠传导'])+
-   row('固定图 338 · 换一句查证','claim',statements,claim,2),
+   row('固定图 338 · 换一句查证','claim',statements.map(numberedTerm),claim,2),
   plot:witnesses(support.map((b,i)=>[statements[i],b,b.includes(' ')?'两处分别支持':'正文可查']))+
    waterMap(s,c,trace,'沿用第二册图 338 · 点小肠或大肠换题，其余节点只换位置'),
   caption:'金色保留图 338 的原路线。当前停在'+where[0]+'。图外三处文字不添箭头。',

@@ -768,3 +768,47 @@ test('V5.175 物象借义有条件。两课共用方意题，季节对读换轨�
    assert.equal(v.teachers[0].index,graph)
  }
 })
+
+test('V5.176 脏内兼性不随局部图迁移，四个整行和五列独立核对',()=>{
+ const names=['一脏的兼性','面部区域','局部再分','目部区域','分类层数']
+ for(let organ=0;organ<5;organ++)for(let axis=0;axis<4;axis++){
+   const t=open(176,{organ,axis})
+   for(const [mode,value]of names.entries()){
+     if(mode){t.pick('mode',mode);retained(t,'second')}
+     const x=solve(t,value,c.axes[8+axis][0])
+     assert.equal(!!x.scene,mode===0)
+     assert.equal(x.teachers[0].index,8+axis)
+     assert.deepEqual(x.links[1].selection,{tab:2,axis:8+axis,organ})
+     if(mode===1||mode===3)for(let i=0;i<5;i++){
+       const y=t.pick('inner',i)
+       assert(!y.waiting)
+       assert.equal(y.links[0].selection.plane,1)
+     }
+     if(mode===4||mode===2)assert.doesNotMatch(x.controls,/data-study="inner"/)
+   }
+ }
+})
+
+test('V5.176 同一对象在不同分类下保留自己的名称与作用，问题与依据按原索引对齐',async()=>{
+ const water=await basicReview(15,{route:4,at:0})
+ assert.match(water.bodyText,/承接.+清浊/)
+ const alt=await basicReview(17,{tab:1,addendum:1})
+ for(const [item,[name,role]]of c.special.entries()){
+   const basic=await basicReview(17,{tab:1,item})
+   const follow=course(85).render({...course(85).initial,tab:1,item},c)
+   assert(basic.plot.includes(name+'<strong>'+role+'</strong>'))
+   assert(alt.plot.includes(name+'（'+role+'）'))
+   assert(follow.controls.includes(name+' · '+role))
+   assert(follow.title.includes(name+' · '+role))
+ }
+ const p=(v,state)=>course(v).render({...course(v).initial,...state},c)
+ assert.match(p(35,{tab:2,branch:4,nodeNo:1}).plot,/看肾气/)
+ assert.match(p(50,{tab:2,scope:2}).controls,/同见气虚/)
+ for(const [v,tab,field,total]of [[51,1,'candidate',5],[67,0,'claim',4]]){
+   for(let i=0;i<total;i++){
+     const x=p(v,{tab,[field]:i})
+     assert(x.controls.includes('一二三四五'[i]+'号 · '+x.title.split(' · ')[0]))
+     assert(x.controls.includes('data-study="'+field+'" data-value="'+i+'" aria-pressed="true"'))
+   }
+ }
+})

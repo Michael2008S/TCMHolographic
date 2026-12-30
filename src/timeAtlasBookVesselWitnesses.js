@@ -41,7 +41,7 @@ function family({item:i,lens:l,check:k},{special}){
  const ask=['归入奇恒','核对形体','读作“'+special[i][1]+'”']
  const why=[['按六项归组','六项原分类保留。'],['形体须单独找材料','不能从入选六项就断定形态相同。'],['照所列特征读','只说这项解释的着眼处，不推测现代功能。']][l]
  const [name,verb,note]=special[i]
- return {title:'奇恒 · '+name+' · '+verb,controls:row('六项沿用原课，另论不加入','item',special.map(t=>t[0]),i,3)+
+ return {title:'奇恒 · '+name+' · '+verb,controls:row('六项沿用原课，另论不加入','item',special.map(([n,role])=>n+' · '+role),i,3)+
     row('换一句话','lens',ask,l)+row(name+' · 现在谈什么？','check',choices,k),
   plot:fork('同一个脉字所回答的两类问题','脉',[['看所藏','奇恒之脉'],['看循行','另查奇经']])+ledger([[name,ask[l],k===3?'选一项来核对':(k===l?'对应 · ':'再辨 · ')+why.join('。'),k===l]])+compare(name,note,'另查经类','名称相近，分类依据不同。'),
   caption:'分叉表示问法，不连接两张人体路线。',bodyText:note,contrast:'古注对分类有所解释。精室属于另外提出的议题，六项仍照原口径列出。',
