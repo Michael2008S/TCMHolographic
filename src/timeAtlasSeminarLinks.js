@@ -1916,6 +1916,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='点一条关系看所据，换一张旁读再数'
    }
+   if(item.version===221){
+     if(version===151)selection={target:2,aim:1,slip:s.record}
+     else if(version===160||version===192)selection={reverse:s.trace}
+     else if(version===165||version===203)selection={aim:1,review:3}
+     else if(version===170||version===216)selection={target:1}
+     else if(version===177)selection={target:2,review:2}
+     else if(version===185)selection={target:s.topic===1?2:1,slip:Number(s.supply===1),aim:1}
+     else if(version===186)selection={review:4}
+     else if(version===220)selection={aim:1,slip:s.copy}
+     else continue
+     label='保留自己选的理由，换张图再判断'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

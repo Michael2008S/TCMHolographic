@@ -611,6 +611,13 @@ const comparisons=[
  ['PBRUMLGB2',220,{"show":1,"margin":11},'借用重量能确定下部位置吗？'],
  ['PBRULYDN9',220,{"show":1,"margin":12},'相邻的例子能替方图作证吗？'],
  ['PBR7XJ8H7',220,{"show":1,"margin":13},'同一表现还有没有其他解释？'],
+ ['PARHSNUMY',221,{"review":1},'什么保持，什么要重看？'],
+ ['PARTDQJCH',221,{"review":2},'先拆关系再找反例，能回到原处吗？'],
+ ['PARLWKQ3L',221,{"review":3},'局部的问题能答到哪一层？'],
+ ['PARQT5AJ3',221,{"review":4},'认出术语之后还会换例吗？'],
+ ['PAR6NKKN8',221,{"review":2,"target":2},'职分的关系一定合乎原来的形状吗？'],
+ ['PARRYY78K',221,{"review":3,"target":2},'只留一条线，漏掉的条件怎么办？'],
+ ['PBRU524Q3',221,{"review":3},'外形能回答这里的归类吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

@@ -1668,6 +1668,24 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await p.locator('#readingDesk').getByRole('button',{name:'关闭',exact:true}).click()
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(221);await act('restart',0);await checkBlank()
+ await chooseLabel('first','看甲的关系词');await chooseLabel('second','甲从脾输向肺');await act('grade',0)
+ await act('transfer',1);await checkBlank()
+ assert.match(await el('studyGraphic').locator('svg').first().getAttribute('aria-label'),/从左向右。甲签，甘草，归经栏，/)
+ await has('studyGraphic',/带来的理由 · 看甲的关系词/)
+ assert(!(await text('studyGraphic')).includes('甲从脾输向肺'))
+ await chooseLabel('first','可沿用');await chooseLabel('second','甲的归类含肺');await act('grade',0)
+ await act('reverse',1);await act('reverse',2);await has('studyHeading',/两处都对/)
+ await act('aim',1);await act('slip',1);await chooseLabel('first','需换前提')
+ await chooseLabel('second','同出一份');await act('grade',0)
+ await act('slip',2);await chooseLabel('first','仍缺资料');await chooseLabel('second','合计待核')
+ await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('restart',0);await act('target',2)
+ await chooseLabel('first','按左右猜');await chooseLabel('second','甲从脾输向肺');await act('grade',0)
+ await act('nextPair',0);await has('studyGraphic',/带来的理由 · 按左右猜/)
+ await chooseLabel('first','需换前提');await chooseLabel('second','甲列肝的疏泄');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()
