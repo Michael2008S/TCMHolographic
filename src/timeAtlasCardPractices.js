@@ -340,6 +340,11 @@ const entries=[
  [199,{},'PBRF9AKHZ'],
  [199,{},'PBRYFRT79'],
  [199,{"term":9},'PBRV3HWXD'],
+ [200,{},'PAR5CB28Z'],
+ [200,{},'PBRLH3U4J'],
+ [200,{"trend":4},'PBRYCT2WK'],
+ [200,{"trend":2},'PBRRLND5H'],
+ [200,{"today":2},'PBRRXE6WA'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -407,6 +412,11 @@ const comparisons=[
  ['PBRPKPMRM',196,{"kind":2,"subject":1,"basis":1,"vessel":2},'海的比方说的是范围，还是图上能找到的一处？'],
  ['PBR6TAQ72',196,{"subject":1,"kind":1},'解释封藏的意象能代替显出路线的材料吗？'],
  ['PBRNN7S2K',197,{"layer":1,"atlas":1},'解释一种职分和画出所在层次，各还需要哪些资料？'],
+ ['PBRRJAU74',200,{"window":1},'这一刻与平常的说明要查同样长的时间吗？'],
+ ['PBRPB8YDR',200,{"count":1,"third":1},'两张不同署名的记录能代替群组中每一份条件吗？'],
+ ['PBRPEQ6ZB',200,{"count":1},'改变观察范围时，哪些内容还需另有资料？'],
+ ['PARTL4GH3',200,{"third":2},'多一个记录时点能确定变化发生的时刻吗？'],
+ ['PBRTNR8MQ',200,{"today":2},'未见记录和已有未显的记载，在讨论未来时分别能说明多少？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

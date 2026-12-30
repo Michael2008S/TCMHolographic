@@ -1617,6 +1617,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分开腕格、描述和观察来路'
    }
+   if(item.version===200){
+     if(version===22&&s.tab===0)selection={window:Number(s.period===1)}
+     else if(version===39&&s.tab===0)selection={prior:s.prior}
+     else if((version===39||version===56)&&s.tab===2||version===116&&s.tab===1)selection={trend:s.tendency}
+     else if(version===40&&s.tab===2)selection={trend:4}
+     else if(version===43&&s.tab===0||version===116&&s.tab===0)selection={person:s.person,prior:s.prior,third:s.person,today:version===43?0:[1,0,2][s.current]}
+     else if(version===56&&s.tab===1)selection={window:1}
+     else if(version===116&&s.tab===2)selection={trend:2}
+     else if(version===165&&s.level===0)selection={today:s.left===1?1:s.left===2?2:0}
+     else if(version===167)selection={window:s.window===0?1:s.window===1?2:0,trend:s.window===6?4:s.window===7?3:0,prior:Number(s.window>=5)}
+     else if(version===199&&[0,1,2,3].includes(s.copy))selection={third:s.copy===3?2:0,count:1}
+     else continue
+     label='换人或缩短窗口，再看平素和两势'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
