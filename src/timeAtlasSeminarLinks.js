@@ -1427,6 +1427,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='同一个词，先分清查什么'
    }
+   if(item.version===187){
+     if(version===13&&s.organ===3&&s.part===0)selection={frame:s.role===2?3:s.role===3?2:s.role===0?0:1}
+     else if(version===54)selection=s.tab===1?{frame:s.role===1||s.role===2?1:0,aim:s.role===3?3:s.role===2?1:0}:{aim:3}
+     else if(version===69&&s.tab===1)selection={aim:2}
+     else if(version===72&&s.tab===2)selection={frame:s.frame}
+     else if(version===72&&s.tab===3)selection={sheet:[2,0,1][s.proofStep]}
+     else if(version===75&&s.tab===0&&s.organ===3)selection={duty:Number(s.ask===2)}
+     else if(version===136&&s.organ===3)selection={frame:s.role===2?3:s.role===3?2:1}
+     else if(version===164)selection={sheet:s.slip===2?1:s.sampled?0:2}
+     else if(version===178)selection={sheet:s.record===1?1:0,aim:3}
+     else continue
+     label='治节 · 两张纸记了几个时点'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

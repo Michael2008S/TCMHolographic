@@ -1348,6 +1348,15 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  assert.doesNotMatch(await text('studyGraphic'),/入口 · V5|找动作的两端/)
  await fits()
 
+ await open(187);await act('restart',0);await checkBlank()
+ await chooseLabel('second','两个时点');await chooseLabel('first','职分签');await act('grade',0)
+ await act('swap',1);await button('note',0).press('Space');await has('studyHeading',/两处都对/)
+ await act('sheet',1);await chooseLabel('second','一个时点');await act('grade',0);await has('studyGraphic',/同源/)
+ await act('duty',0);await chooseLabel('first','还缺原说明');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('aim',2);await chooseLabel('second','另需实据');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('nextPair',0);await has('studyGraphic',/胃肠活动/)
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

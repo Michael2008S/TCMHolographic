@@ -242,6 +242,11 @@ const entries=[
  [185,{"topic":2,"supply":3},'PAR4AEXCJ PAR79UJVH PAR7ZS8XY'],
  [185,{"topic":2,"supply":6},'PARBS9RVS'],
  [185,{"topic":2,"third":5},'PBRANC6LA'],
+ [187,{},'PBRDTDCR6'],
+ [187,{"aim":1},'PBRWYCSXC'],
+ [187,{"frame":1},'PBR7MZHE8'],
+ [187,{"aim":3},'PBR3VYETD'],
+ [187,{"example":1},'PBR4UYEFR'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -280,6 +285,9 @@ const comparisons=[
  ['PBRX2J3PX',174,{"chart":8,"layer":2},'一个指标能代替综合判断吗？'],
  ['PBRBWUUDT',171,{"aspect":4},'厚薄、气味和其他条件，哪些已经交代？'],
  ['PBRUGWPRH',170,{"mode":1},'动静的比方与实际观察能否分别读？'],
+ ['PBRXQYA8U',187,{"aim":1,"example":0,"note":1},'同一个节字，换成别的含义后还能用这张时间轴吗？'],
+ ['PBR92GNDP',187,{"aim":3,"example":0},'划分时段和实际登记各需要什么？'],
+ ['PBRNAX435',187,{"duty":0,"frame":0},'只有位置和特性，能直接补出一项职分吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
