@@ -1021,6 +1021,14 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='辨认来路 · '+(selection.caseNo?'肺的宣发':'肝的疏泄')
    }
+   if(item.version===152){
+     if(version===151)selection={rightNote:s.image?0:2}
+     else if(version===41&&s.tab===0&&s.chartNo===4||version===44&&s.tab===0&&s.material===1)selection={object:1}
+     else if(version===127)selection={rightNote:s.mask===3?0:2}
+     else if(version===144||version===92&&s.tab===0)selection={aim:1}
+     else continue
+     label='另取一例 · 取象与撤线'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

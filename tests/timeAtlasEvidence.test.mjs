@@ -107,3 +107,30 @@ test('V5.151 复述共源，撤去丙不抹去甲，点线只换焦点',()=>{
    }
  }
 })
+
+test('V5.152 在三种材料中分别撤下乙线、改正甲卡、换问题和切换读法',()=>{
+ assert.deepEqual(into(44,{tab:0,material:1},152),{object:1})
+ assert.equal(into(44,{tab:1,material:1},152),undefined)
+ for(const row of shelves.find(m=>m.version===152).rows){
+   const [id,k]=row.split('.'),{s}=open(152,atRow(id,+k,152))
+   assert.notEqual(s.left,s.right)
+ }
+ for(const object of [0,1,2]){
+   const t=open(152,{object})
+   solve(t,'角度无关','保留连线')
+   assert(!t.pick('words',1).waiting)
+   t.pick('rightNote',2);retained(t,'first')
+   choose(t,'second','补观察')
+   assert.match(t.pick('grade').title,/两处都对/)
+   t.pick('left',2);retained(t,'second')
+   solve(t,'保留连线','补观察')
+   t.pick('rightNote',0)
+   assert.match(solve(t,'保留连线','保留连线').caption,/保留 2 条/)
+   t.pick('words',0);t.pick('cycle',0);retained(t,'second')
+   solve(t,'更正记录','保留连线')
+   t.pick('left',1)
+   assert.deepEqual([t.s.left,t.s.right,t.s.rightNote],[1,2,1])
+   t.pick('aim',1);solve(t,'超出范围','更正记录')
+   t.pick('aim',2);solve(t,'补问题','补问题')
+ }
+})
