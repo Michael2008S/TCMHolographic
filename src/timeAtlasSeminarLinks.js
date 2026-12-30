@@ -1798,6 +1798,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='分开看长势、所取之处和所述方向'
    }
+   if(item.version===213){
+     if(version===20&&s.tab===0)selection={organ:s.organ,inner:s.inner,kind:1}
+     else if(version===41&&s.tab===0)selection={organ:s.organ,kind:2,inner:[2,4,1,0,3][s.chartNo]}
+     else if(version===61&&s.tab<2)selection={taste:s.taste,inner:s.tab?s.sub:2,rule:s.tab}
+     else if(version===91&&s.tab===0)selection={taste:s.lock?0:[0,2,3,4,1][s.a],kind:0}
+     else if(version===130)selection=s.tab===2?{taste:s.taste,rule:1}:s.tab===1?{organ:s.organ,inner:3,kind:2+s.viewpoint}:{organ:s.organ,inner:[2,4,1,0,3][s.chartNo],kind:2}
+     else if(version===134&&s.clue<5)selection={kind:1,organ:s.organ,inner:s.clue}
+     else if(version===176&&!s.mode)selection={kind:1,organ:s.organ,inner:s.inner}
+     else if(version===190)selection={kind:1,organ:3,inner:s.cell}
+     else if(version===211)selection={taste:2,rule:1,kind:0}
+     else continue
+     label='固定味或脏位，换表头再反查'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

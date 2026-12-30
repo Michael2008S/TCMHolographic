@@ -967,3 +967,30 @@ test('V5.212 中间的部位签和回查位置共用旧课的列名',async()=>{
    }
  }
 })
+
+test('V5.213 五味同列也要重核配法。各脏保留原格来路，金石说不借用邻格',async()=>{
+ const {charts}=await import('../src/timeAtlasBookMateria.js')
+ const t=open(213)
+ const desc=card=>card.plot.match(/aria-label="五味两种读法[^"]+"/)[0]
+ assert.match(desc(t.read()),/上？、下木，换列/)
+ assert.match(desc(solve(t,'金','味中举例')),/上金、下木，换列/)
+ assert.match(desc(t.pick('rule',1)),/上金、下？，换列/)
+ retained(t,'second');recheck(t,'first','木')
+ t.pick('taste',2);solve(t,'土','味中举例')
+ t.pick('rule',0);retained(t,'second');recheck(t,'first','土')
+ t.pick('kind',2);retained(t,'first')
+ assert.match(recheck(t,'second','材料取象').plot,/山药/)
+ t.pick('taste',4);retained(t,'second')
+ assert.match(recheck(t,'first','火').plot,/山药/)
+ t.pick('kind',3);recheck(t,'second','原说未列')
+ t.pick('inner',3);recheck(t,'second','另按石色')
+ t.pick('shown',0);recheck(t,'second','仅有格位')
+ for(const chart of charts)for(const [i,[name,bid]]of chart[4].entries()){
+   const u=open(213,{kind:2,inner:chart[0],organ:i})
+   const v=solve(u,'金','材料取象')
+   assert(v.plot.includes(name)&&v.basis.includes(bid))
+   u.pick('shown',0)
+   const hidden=recheck(u,'second','仅有格位')
+   assert(!hidden.plot.includes(name)&&!hidden.basis.includes(bid))
+ }
+})
