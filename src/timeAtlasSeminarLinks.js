@@ -1100,6 +1100,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='比较运与化的理由'
    }
+   if(item.version===160){
+     if([15,67,100,137].includes(version)){
+       if(version===100&&s.tab===1)selection={edge:13,layer:s.aside?4:0}
+       else{
+         const gap=version===137?s:waterGap(version,s)
+         if(!gap||![5,6,10,11,12,13].includes(gap.edge)||gap.edge===6&&gap.outlet)continue
+         selection={edge:gap.edge,trace:Number(!gap.missing)}
+       }
+     }else if(version===68&&s.tab===0||version===159)selection={edge:5,layer:1}
+     else if(version===28&&s.tab===1||version===153&&s.term===2)selection={edge:10,layer:5}
+     else if(version===157&&s.pair===0)selection={edge:11,layer:4}
+     else continue
+     label='在原段分读水、湿与解释'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

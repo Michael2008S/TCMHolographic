@@ -308,3 +308,31 @@ test('V5.159 形态说独立于转输，辨明通行、轮转、上下与举例�
  t.pick('form',0);retained(t,'second');solve(t,'本格缺据','限于个案')
  t.pick('example',2);solve(t,'本格缺据','须加限制')
 })
+
+test('V5.160 六段水液原路可逆问，方向与节点不随旁说改写',()=>{
+ const sweat=open(160,{edge:6})
+ const airway=solve(sweat,'肺','两项都有')
+ for(const [flag,word] of [[0,'只留三焦'],[1,'都没保留'],[0,'只留腠理']]){
+   sweat.pick('gate',flag);retained(sweat,'first')
+   const y=solve(sweat,'肺',word)
+   assert.deepEqual(y.scene,airway.scene)
+   assert.deepEqual(y.links[0],airway.links[0])
+ }
+ const layers=['未加说明','换所问','区分去向','类比通闭','图外补述','变化与动作']
+ for(const edge of [5,6,10,11,12,13]){
+   const [a,b]=c.waterEdges[edge],name=n=>n===7?'汗':c.waterNodes[n][0]
+   const t=open(160,{edge}),x=solve(t,name(a),edge===6?'两项都有':layers[0])
+   assert.equal(x.links[1].selection.edge,edge)
+   assert.deepEqual(into(15,x.links[0].selection,160).edge,edge)
+   const direction=name(a)+'到'+name(b)
+   assert(x.plot.includes(direction))
+   t.pick('trace',0);retained(t,'second')
+   for(const [i,label]of layers.entries()){
+     t.pick('layer',i)
+     const out=solve(t,name(b),edge===6&&i===0?'两项都有':label)
+     assert(out.caption.includes(direction))
+     assert.deepEqual(out.scene,x.scene)
+     assert.equal(out.teachers[0].index,x.teachers[0].index)
+   }
+ }
+})
