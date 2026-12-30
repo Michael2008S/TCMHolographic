@@ -1015,6 +1015,12 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='保留这一组 · 方意对读'
    }
+   if(item.version===151){
+     if(version===136&&s.organ===0&&s.role===0||version===140||version===26&&s.tab===2)selection={caseNo:0}
+     else if(version===136&&s.organ===3&&s.role===1||version===109||version===26&&s.tab===1)selection={caseNo:1}
+     else continue
+     label='辨认来路 · '+(selection.caseNo?'肺的宣发':'肝的疏泄')
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -133,7 +133,7 @@ export function setupStudy($,render,studySource){
   $('studyHeading').title=view.title
   const links=goDeeper(lesson.version,state)
   const follow=practice=>links.map((o,i)=>!!o.practice===practice?pick('deeper',i,o.label+' ↗'):'').join('')
-  const practice=follow(true)
+  const practice=view.waiting?'':follow(true)
   fill('studyOptions',(practice?'<div class="practiceEntry">'+practice+'</div>':'')+controls)
   fill('studyGraphic',plot)
   $('studyCaption').textContent=caption
