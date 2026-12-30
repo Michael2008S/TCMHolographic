@@ -83,4 +83,9 @@ export const analogyEdges=evidenceLesson(152,{object:0,left:0,right:1,leftNote:0
  if(k==='nextPair'){s.object=(s.object+1)%objects.length;s.leftNote=0;s.rightNote=0;s.aim=0;return}
  if(k==='object'||k==='aim'){s[k]=n;return}
  return false
-},'医理辨据')
+},'医理辨据',[
+ '草木、石块和云的记录是观络编写的练习。',
+ '用两条可分开的记录检验同一解释。',
+ '先有材料与明确问题，再比较特点和适用范围。',
+ '撤下无据的一条，另一条独立判断。'
+])

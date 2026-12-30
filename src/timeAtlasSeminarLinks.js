@@ -1029,6 +1029,14 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='另取一例 · 取象与撤线'
    }
+   if(item.version===153){
+     if(version===28&&s.tab<3)selection={term:s.tab===2?4:s.tab===1||s.term===4?2:s.term===3?0:1}
+     else if(version===14&&s.tab===0||version===139)selection={term:4}
+     else if(version===45&&s.tab===0)selection={term:s.aspect===1?1:5}
+     else if(version===151)selection={term:6}
+     else continue
+     label='分清问法 · 气的层次'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

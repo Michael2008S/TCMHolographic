@@ -68,4 +68,9 @@ export const sourcePaths=evidenceLesson(151,{caseNo:0,edge:0,record:0,image:1},p
    return
  }
  return false
-},'医理辨据')
+},'医理辨据',[
+ '职分沿用传统说法，来路比较由观络设题。',
+ '甲作说明，乙考察来源，丙只借一项特征。',
+ '比较来路需要知道乙有没有复述甲。',
+ '丙的特点未列时先不接线，保留甲的说明。'
+])

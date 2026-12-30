@@ -134,3 +134,38 @@ test('V5.152 在三种材料中分别撤下乙线、改正甲卡、换问题和�
    t.pick('aim',2);solve(t,'补问题','补问题')
  }
 })
+
+test('每课在核对后可查看说法、依据和缺项处理，未答时折起整块',()=>{
+ for(const {version} of shelves.filter(l=>l.version>=151)){
+   const t=open(version)
+   const controls=[...(t.read().controls+t.read().plot).matchAll(/data-study="\w+" data-value="\d+"/g)].map(m=>m[0])
+   assert.equal(controls.length,new Set(controls).size,'控件重名 '+version)
+   assert(!t.read().related.includes('图中关系依据什么'))
+   t.pick('first',0);t.pick('second',1)
+   const x=t.pick('grade')
+   assert.match(x.related,/<details[^>]*><summary>图中关系依据什么/)
+   for(const label of ['说法归属','依据类型','成立条件','缺项处理'])assert(x.related.includes(label))
+   assert(!t.pick('retryPair').related.includes('说法归属'))
+ }
+})
+
+test('V5.153 只改前提时保留营卫分类，撤掉用字语境后不能凭字形作答',()=>{
+ const t=open(153,{term:4})
+ solve(t,'以气为本','依条件分类')
+ assert.equal(t.pick('expanded',1).waiting,false)
+ t.pick('lane',1);retained(t,'second')
+ solve(t,'由无谈有','依条件分类')
+ t.pick('origin',2);retained(t,'second')
+ assert.doesNotMatch(t.read().plot,/分化|有的出现/)
+ solve(t,'暂不确定','依条件分类')
+ t.pick('term',3);retained(t,'first')
+ solve(t,'暂不确定','本例约定')
+ t.pick('toggleExample',0);retained(t,'first');assert.equal(t.s.given,0)
+ assert.doesNotMatch(t.read().plot,/先天|后天/)
+ solve(t,'暂不确定','暂不分')
+ t.pick('given',1)
+ for(const [i,label] of ['运动方向','状态变化','气化解释','本例约定','依条件分类','可辨轮廓','取象推演','概括规律'].entries()){
+   t.pick('term',i)
+   solve(t,'暂不确定',label)
+ }
+})

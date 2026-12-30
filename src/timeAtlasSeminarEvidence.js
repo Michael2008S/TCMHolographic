@@ -19,11 +19,24 @@ function withEvidence(p,c){
 
 // Each lesson controls which conditions affect which answer. Merely
 // examining another edge or returning to the active tab preserves both.
-export function evidenceLesson(version,defaults,problem,change,section){
- return practice(version,defaults,(s,c)=>withEvidence(problem(s,c),c),(s,k,n,c)=>{
+export function evidenceLesson(version,defaults,problem,change,section,scope){
+ const lesson=practice(version,defaults,(s,c)=>withEvidence(problem(s,c),c),(s,k,n,c)=>{
    if(Object.hasOwn(defaults,k)&&s[k]===n)return false
    return change(s,k,n,c)
  },section)
+ // A closed, keyboard-accessible note keeps the reading conditions close
+ // to the diagram, without giving a rule away before both choices are in.
+ const render=lesson.render
+ lesson.render=(s,c)=>{
+   const view=render(s,c)
+   if(view.waiting)return view
+   const parts=typeof scope==='function'?scope(s):scope
+   const headings=['说法归属','依据类型','成立条件','缺项处理']
+   view.related='<details class="studyGroup"><summary>图中关系依据什么？</summary>'+
+     parts.map((t,i)=>'<p><b>'+headings[i]+'</b>　'+t+'</p>').join('')+'</details>'+view.related
+   return view
+ }
+ return lesson
 }
 
 // A fixed set of alternatives may have a different answer after a change
