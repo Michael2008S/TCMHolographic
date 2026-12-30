@@ -2022,6 +2022,15 @@ export function seminarLinks(shelves,version,s){
      selection={object:version===177?s.element:version===190?3:0,base:version===207&&s.base===2?0:1}
      label='用同一份材料分别作答'
    }
+   if(item.version===242){
+     const start=version===241?s.object:version===190?3:version===208?(s.model?3:4):version===20||version===134?s.organ:0
+     selection={start,layer:Number(version===190||version===134||version===20&&s.tab===0),inner:version===20?s.inner:version===190?s.cell:version===134&&s.clue<5?s.clue:(start+2)%5}
+     if(version===20&&s.tab===1){
+       if(s.tie===3){selection.start=(start+3)%5;selection.reverse=1}
+       selection.degree=Number(s.tie===2||s.tie===3)
+     }
+     label='锁住两端，分查方向和程度'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

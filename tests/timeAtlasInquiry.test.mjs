@@ -1846,3 +1846,23 @@ test('V5.241 五个物件的相对参照、归类特征和图例分别变化，�
    t.pick('feature',1-feature);retained(t,'first')
  }
 })
+
+test('V5.242 五组制化各有三边，反制另据，脏内归类不保留外向关系',()=>{
+ for(let start=0;start<5;start++)for(let mask=0;mask<8;mask++){
+   const sides=['两段都缺','仅有一段','仅有一段','两段齐备'][mask>>1]
+   const t=open(242,{start,mask})
+   solve(t,mask&1?'相克':'暂缓命名',sides)
+   if(mask&1){
+     t.pick('degree',1);retained(t,'second');recheck(t,'first','相乘')
+     t.pick('degree',2);retained(t,'second');recheck(t,'first','暂缓命名')
+     t.pick('reverse',1);recheck(t,'first','相侮');kept(t,'degree',0)
+   }else kept(t,'reverse',1)
+   const changed=t.pick('layer',1);retained(t,'second')
+   assert.match(changed.plot,/aria-label="底栏另查一脏/)
+   assert.doesNotMatch(changed.plot,/aria-label="[^"]*反制/)
+   recheck(t,'first',mask&1?'只论兼性':'兼性待核')
+   t.pick('mask',mask^1);retained(t,'second')
+   recheck(t,'first',mask&1?'兼性待核':'只论兼性')
+   t.pick('third',0);retained(t,'first');recheck(t,'second','两段都缺')
+ }
+})
