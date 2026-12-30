@@ -1281,3 +1281,115 @@ test('V5.184 六经目录的两行各有三枚词签，栏名紧随读序且可�
    }
  }
 })
+
+test('V5.185 三组材料倒查不动两项答案，反例与材料缺失各从最早的断处解释',()=>{
+ for(const topic of [0,1,2]){
+   const t=open(185,{topic})
+   const a=solve(t,'三步都可接','图内可核')
+   assert.match(a.plot,/暂留三例/)
+   const back=t.pick('reverse',1)
+   assert.deepEqual(back.basis,a.basis)
+   assert.equal(a.teachers[0].index,0)
+   assert.equal(back.teachers[0].index,1)
+   assert.deepEqual(a.teachers.slice(1),back.teachers.slice(1))
+   for(let k=4;k>=0;k--){
+     const y=t.pick('station',k)
+     assert.match(y.title,/两处都对/)
+     assert.equal(y.links[0].version,[152,160,150][topic])
+   }
+   assert.deepEqual(t.pick('reverse',0),a)
+   for(const j of [1,2,3,4,5]){
+     t.pick('third',j);retained(t,'second')
+     const v=solve(t,'回推处','图内可核')
+     assert.match(v.plot,j===1?/限于前两例/:j===5?/第三例待查/:/另列新条件/)
+   }
+   t.pick('third',1);solve(t,'回推处','图内可核')
+   t.pick('supply',1)
+   assert.match(solve(t,'归纳处','图内可核').plot,/限于单例/)
+   t.pick('supply',2)
+   solve(t,'借义处','图内可核')
+   t.pick('aim',1);retained(t,'first')
+   solve(t,'借义处','还须外证')
+   for(const d of [3,4]){
+     t.pick('supply',d);solve(t,'借义处','还须外证')
+   }
+   for(const d of [0,5,6]){
+     t.pick('supply',d)
+     solve(t,'回推处','可作讨论')
+     t.pick('model',1-t.s.model);retained(t,'first')
+     solve(t,'回推处','可作讨论')
+     t.pick('aim',2);retained(t,'first')
+     assert.equal(solve(t,'回推处','还须外证').links.at(-1).version,120)
+     t.pick('aim',1)
+   }
+   t.pick('supply',0);t.pick('third',0);t.pick('aim',0);t.pick('model',0)
+   assert.deepEqual(solve(t,'三步都可接','图内可核'),a)
+ }
+})
+
+test('V5.185 从个例找原则仍然止于所问。撤去效应依据时三种观察可以保留',()=>{
+ const show=(v,state)=>course(v).render({...course(v).initial,...state},c)
+ for(let rule=0;rule<6;rule++){
+   const q=show(40,{tab:4,rule})
+   assert.equal(q.quiz[1][q.quiz[2]],q.title)
+   assert(q.plot.includes('一二三四五六'[rule]+'号 · '+q.title.split(' · ')[0]))
+   assert.match(q.plot,/停步/)
+ }
+ for(const [sense,word]of ['未给','外观可见','可听到声音','触摸可辨形状'].entries()){
+   for(const category of [0,1])for(const effect of [0,1]){
+     const x=show(57,{tab:1,sense,effect,category})
+     assert(x.plot.includes(word))
+     assert.equal(x.plot.includes('目前没有'),sense===0)
+     assert.equal(x.bodyText.includes('形状的情形'),effect===1&&sense===3)
+   }
+ }
+})
+
+test('V5.185 隐去数签或将乙放在前面不改变依据，换成复述则须重答',()=>{
+ for(const topic of [0,1,2]){
+   const t=open(185,{topic})
+   const a=solve(t,'三步都可接','图内可核')
+   const chosen={...t.s}
+   for(const d of [6,5,0,5,6,0]){
+     const view=t.pick('supply',d)
+     assert.deepEqual(t.s,{...chosen,supply:d})
+     assert.equal(view.title,a.title)
+     for(const k of ['first','second'])assert.deepEqual(labels(view,k),labels(a,k))
+     if(d===6)assert.match(view.plot,/数签收起/)
+     if(d===5)assert(view.plot.indexOf('乙 · ')<view.plot.indexOf('甲 · '))
+   }
+   t.pick('supply',1)
+   assert.deepEqual([t.s.checked,t.s.first,t.s.second],[0,-1,-1])
+ }
+})
+
+test('V5.185 水液图和方图各自给出三个符合的例子与一个反例',()=>{
+ const water=open(185,{topic:1})
+ const path=e=>c.waterEdges[e].slice(0,2).map(i=>c.waterNodes[i][0])
+ for(const e of [6,7,10]){
+   assert.equal(path(e)[0],'肺')
+   assert(water.read().plot.includes(path(e).join('→')))
+ }
+ assert.notEqual(path(11)[0],'肺')
+ assert(water.pick('third',1).plot.includes(path(11).join('→')))
+ const links=open(185,{topic:2})
+ for(const label of ['甲','乙','丙'])assert(links.read().plot.includes(label+'连丁'))
+ assert(links.pick('third',1).plot.includes('乙连丙'))
+})
+
+test('V5.185 图上提示与核对后的讲解一起随材料收放，不能拿复述当第二个分支',()=>{
+ for(const topic of [0,1,2]){
+   const t=open(185,{topic,station:1,aim:1})
+   const normal=t.read()
+   assert.match(solve(t,'三步都可接','可作讨论').contrast,/只讨论甲图/)
+   for(const supply of [1,2,3,4]){
+     const limited=t.pick('supply',supply)
+     assert.match(limited.plot,[null,/复述只指向甲/,/空栏/,/只剩旁注/,/补齐另一端/][supply])
+     const x=solve(t,supply===1?'归纳处':'借义处',supply===1?'可作讨论':'还须外证')
+     if(supply===1)assert.match(x.contrast,/复述只指向甲/)
+     else assert.match(x.contrast,/先补入依据/)
+     for(const field of [limited.plot,x.plot,x.contrast])assert.doesNotMatch(field,/两个分支各自/)
+   }
+   assert.deepEqual(t.pick('supply',0),normal)
+ }
+})

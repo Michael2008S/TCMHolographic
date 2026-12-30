@@ -1,4 +1,4 @@
-import {row,group,pick,figure,circle,line,text,path,compare} from './timeAtlasStudyKit.js'
+import {numberedTerm,row,group,pick,figure,circle,line,text,path,compare} from './timeAtlasStudyKit.js'
 import {across,reading,original,tabs,gold,mint,blue,rose,ink} from './timeAtlasSeminarKit.js'
 
 const modes=['病位与病性','三种传变读法','三段记录','七例对读','治则读法']
@@ -107,7 +107,7 @@ const principles=[
 function rules({rule,pairing}){
  const [name,what,x,y,excerpt,explain]=principles[rule]
  return {title:name+' · '+what,
-  plot:row('读术语 · 本页没有操作方案','rule',principles.map(x=>x[0]),rule)+compare(x,excerpt,what,y)+
+  plot:row('读术语 · 本页没有操作方案','rule',principles.map(([term],i)=>numberedTerm(term,i)),rule,2)+compare(x,excerpt,what,y)+
    row('理法方药 · 划出本段能够讲到的范围','pairing',['原段','同病异治','异病同治'],pairing)+
    figure('只追到论述原则',112,line(40,43,110,43,mint,3)+line(153,15,153,75,rose,2,'stroke-dasharray="5 4"')+
     ['理','法','方','药'].map((s,i)=>circle(40+i*79,42,21,i<2?mint:ink)+text(40+i*79,42,s,i<2?gold:ink,17)).join('')+
@@ -115,7 +115,7 @@ function rules({rule,pairing}){
   caption:['只辨认作者在问什么。','固定病名，书中再追问证与机有无变化。','换了病名，书中仍追问能否有共同的机。'][pairing],
   bodyText:explain+' 原段讨论的是思路。本页未给出具体方药依据，读到治则即停。',
   contrast:'同病异治、异病同治都是另一个比较角度。不能依这些词、讲解片段或个人表现生成治法、处方或预后。',
-  quiz:[excerpt+' 这是哪一组问题？',[name,principles[(rule+1)%6][0]],0,what+'。'+explain],refs:'AK2V9EEE、AKWVP9FK、AKEFGSHP、AKPRDWEF、AKZCPKEN、AKZ3SL6K、AKDHTYXT、AKDECYAB、AK9B295W　BK87Z6TK、BKYSDBK5、BK3YW5Z3、BKBD47MP、BK8P4Z9D、BKPRW8J6',
+  quiz:[excerpt+' 这是哪一组问题？',[rule,(rule+1)%principles.length].map(i=>principles[i][0]+' · '+principles[i][1]),0,what+'。'+explain],refs:'AK2V9EEE、AKWVP9FK、AKEFGSHP、AKPRDWEF、AKZCPKEN、AKZ3SL6K、AKDHTYXT、AKDECYAB、AK9B295W　BK87Z6TK、BKYSDBK5、BK3YW5Z3、BKBD47MP、BK8P4Z9D、BKPRW8J6',
   ...across([reading('复核内外与阴阳',21,{tab:2,kind:rule===1?3:0}),reading('同一背景换人再看',39)])}
 }
 export const logicLesson={

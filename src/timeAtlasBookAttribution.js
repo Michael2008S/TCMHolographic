@@ -31,7 +31,7 @@ function fromResult({clue:mask,reason:i}){
     reading('另查病势与质势',56,{tab:2,tendency:3})],
   quiz:['撤掉两种条件，哪一组可以独定？',['寒凝','外伤','都待查'],2,'同一个果可以面对不同的因与缘。']}
 }
-const tokens=['未给','视之可见','闻之有声','触之有形']
+const tokens=['未给','外观可见','可听到声音','触摸可辨形状']
 function naming({sense:i,effect:e,category:m},c){
  const seen=!!i,art=text(160,24,'痰 · 三问',gold,16)+
   [tokens[i],m?'分有形无形':'收起分类',e?'据效命名':'未给效应'].map((t,j)=>{
@@ -40,13 +40,13 @@ function naming({sense:i,effect:e,category:m},c){
      (on?line(106,y,150,y,mint,2):'')+text(226,y,t,on?mint:ink)
   }).join('')
  return {title:'保留痰字 · '+(seen?tokens[i]:e?'仅有效应说':'形态待查'),
-  controls:row('材料是书中类型，不是个人记录','sense',tokens,i,4)+
+  controls:row('材料是书中类型，不是个人记录','sense',tokens,i,2)+
    group('独立材料',pick('category',1-m,m?'撤分类':'加分类',!!m)+pick('effect',1-e,e?'撤效应':'加效应',!!e)),
   plot:figure('单独撤掉分类或效应时，见闻触资料不变',210,art)+
     compare('可查形态或感受',seen?tokens[i]+'这一种描述。':'目前没有。','效应与说法',e?'作者还用一个符号概括多种关系。':'效应材料未给。'),
   caption:'“形态待查”表示暂缺这类资料，不能自动改成“无形痰”。',
   bodyText:(m?'狭义常指日常所说的痰，广义再分有形、无形。':'分类暂收起。')+
-   (e?'作者另从效象讲符号式命名。'+(i===3?'这里的“触之有形”也被作者纳入按效命名，两层可以并存。':'名称不能替代观察。'):'撤掉效应，原有观察栏保持。')+
+   (e?'作者另从效象讲符号式命名。'+(i===3?'这段讨论也把能触知形状的情形归到按效命名一栏。两层意思可以并存。':'名称不能替代观察。'):'撤掉效应，原有观察栏保持。')+
    (seen?' 本次所取为'+tokens[i]+'。':' 尚无见、闻、触记录。'),
   contrast:'效应命名只说明一种叙述方式，不证明疗效。若以同一批表现命名再反证自身，还需寻找独立依据。',
   bids:['BRQPAGAN',...(m?['BRGAQ8G3','BRUKN54V','BRV8NBL3','BR34AQJH']:[]),...(i?[['BRW9XTYH','BRN5UUQ3','BRPQNFZQ'][i]]:[]),...(e?['BR7H99F8','BRHS9C5H','BRZ8DPWK']:[])].join(' '),

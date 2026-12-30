@@ -1307,6 +1307,17 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('stepPair',1);await act('op',0);await chooseLabel('first','同形异路');await act('grade',0);await has('studyHeading',/两处都对/)
  await fits()
 
+ await open(185);await act('restart',0);await checkBlank()
+ await chooseLabel('first','三步都可接');await chooseLabel('second','图内可核');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('station',4);await act('reverse',1);await act('station',0);await has('studyHeading',/两处都对/)
+ await act('supply',5);await act('supply',6);await has('studyHeading',/两处都对/);await act('supply',0)
+ await act('third',1);await chooseLabel('first','回推处');await act('grade',0);await has('studyGraphic',/限于前两例/)
+ await act('supply',1);await act('station',1);await has('studyGraphic',/复述只指向甲/);await chooseLabel('first','归纳处');await chooseLabel('second','图内可核')
+ await act('grade',0);await has('studyHeading',/两处都对/);await act('aim',2)
+ await chooseLabel('second','还须外证');await act('grade',0);await has('studyHeading',/两处都对/)
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

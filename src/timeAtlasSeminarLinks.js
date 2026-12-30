@@ -1393,6 +1393,23 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='选修 · 原形不动，换一种读法'
    }
+   if(item.version===185){
+     if(version===44&&s.tab===2)selection={supply:s.ground?0:2}
+     else if(version===60&&s.tab===0)selection={supply:s.sample?0:1}
+     else if(version===79&&s.tab===0)selection={third:s.person?4:2}
+     else if(version===84&&s.tab===2)selection={aim:2}
+     else if(version===120)selection={aim:s.tab===2?2:0}
+     else if(version===150&&s.chart===1)selection={topic:2,station:1}
+     else if(version===152&&s.object===0)selection={supply:s.left===s.right?1:0}
+     else if(version===160)selection={topic:1,reverse:s.trace===1?1:0}
+     else if(version===165)selection={third:s.left===2||s.right===2?1:s.left||s.right?5:0}
+     else if(version===167)selection={supply:s.window===1?1:0,third:s.study===4?4:0}
+     else if(version===174&&s.chart===1)selection={topic:2,supply:s.notes?0:2}
+     else if(version===177&&s.element===0)selection={aim:s.task===2?1:0,station:1}
+     else if(version===184&&s.caseNo===2)selection={model:1}
+     else continue
+     label='从三张材料走到修订，再沿原路查证'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
