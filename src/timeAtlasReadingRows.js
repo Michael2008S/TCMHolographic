@@ -98,9 +98,47 @@ export function rowAddress(id,index,table){
  return (index===5&&table?fromRiver(table,id):undefined)??routes.get(id+'.'+index)
 }
 export function routeKind(id,index,version){
+ if(id==='matrix'&&index===2&&version===135)return '换题对照'
  if(id==='Q08'&&index===0)return version===86?'回看水喻':'换题对照'
  if(id==='Q08'&&(index===1||index===2)&&version===133)return '换题对照'
  if(version===218)return '按问题找课'
  if(version===219)return '辨认去向'
  return '从此行读'
+}
+
+// Only these copies have the same two ends, verb, note and evidence.
+// Limit reuse to the lessons inspected with this row. New questions do
+// not inherit it automatically. Navigation retains the original row.
+const copies=new Map()
+function repeatAt(keys,base,lessons){
+ for(const k of keys)copies.set(k,{base,lessons})
+}
+const qiRows=(i,all=false)=>['qix4','qix5',...(all?['qix10','qix11','qix12','qix13']:[])].map(id=>id+'.'+i)
+const jingRows=i=>['jingx3.'+i,'jingx4.'+i]
+repeatAt(['waterJiao.3'],'water.9',[137])
+repeatAt(['waterJiao.4'],'water.10',[137])
+repeatAt(['waterJiao.1'],'water.18',[137])
+repeatAt(['waterJiao.2'],'water.22',[137])
+repeatAt(qiRows(0,true),'qi.0',[153,193])
+repeatAt(qiRows(1,true),'qi.1',[153,193])
+repeatAt(qiRows(3,true),'qi.3',[153,186,193,218])
+repeatAt(qiRows(4,true),'qi.4',[153,193])
+repeatAt(qiRows(6),'qi.6',[102,139])
+repeatAt(qiRows(7),'qi.7',[102,139,153])
+repeatAt(qiRows(8),'qi.8',[102,139])
+repeatAt(qiRows(9),'qi.9',[102,139,193])
+repeatAt(qiRows(10),'qi.10',[102,139,193])
+repeatAt(qiRows(11),'qi.11',[102,139,193])
+repeatAt(qiRows(12),'qi.12',[102,132,139,193])
+repeatAt(qiRows(13),'qi.13',[69,102,132,139,193])
+repeatAt(jingRows(0),'jing.0',[78])
+repeatAt(jingRows(1),'jing.1',[78,107])
+repeatAt(jingRows(4),'jing.4',[108])
+repeatAt(jingRows(5),'jing.5',[85,107,108])
+repeatAt(jingRows(7),'jing.7',[78,193])
+repeatAt(jingRows(8),'jing.8',[78])
+repeatAt(jingRows(9),'jing.9',[78,95,103,161])
+repeatAt(jingRows(10),'jing.10',[78,95,103,193])
+export function sameRow(id,index){
+ return copies.get(id+'.'+index)
 }

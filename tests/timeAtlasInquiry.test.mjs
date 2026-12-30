@@ -1522,3 +1522,33 @@ test('V5.224 转述变多不改变两问，增加独立来路只重答计数',()
   t.pick('added',(added+1)%3);retained(t,'second')
  }
 })
+
+test('V5.225 六十个入口只取核过的同一问，匹配两端、关系、注释和材料，五味总序另问',async()=>{
+ const {sameRow,rowAddress,routeKind}=await import('../src/timeAtlasReadingRows.js')
+ const groups=new Set(),totals=[0,0,0]
+ const fields=r=>[r.from,r.verb,r.to,r.note,r.bids]
+ for(const [id,t]of c.bookLessons)for(const [i,r]of t.rows.entries()){
+  const item=sameRow(id,i)
+  if(!item)continue
+  groups.add(item.base)
+  totals[id==='waterJiao'?0:id.startsWith('qi')?1:2]++
+  const [base,n]=item.base.split('.')
+  assert.deepEqual(fields(r),fields(c.bookLessons.get(base).rows[+n]))
+  for(const v of item.lessons){
+   const s=atRow(id,i,v)
+   assert(s)
+   assert.deepEqual(s,atRow(base,+n,v))
+   const l=course(v),view=l.render({...l.initial,...s,first:0,second:1,checked:1},c)
+   assert(view.teachers.some(x=>JSON.stringify(fields(c.bookLessons.get(x.id).rows[x.index]))===JSON.stringify(fields(r))))
+  }
+ }
+ assert.deepEqual(totals,[4,40,16])
+ assert.equal(groups.size,24)
+ assert.equal(routeKind('matrix',2,135),'换题对照')
+ assert.equal(routeKind('D3',0,135),'从此行读')
+ for(const [id,n]of [['F15',1],['Q22',1],['variants',0]])assert.equal(rowAddress(id,n).kind,'explain')
+ const t=open(225)
+ solve(t,'同问再读','元气')
+ t.pick('entry',1);retained(t,'first');recheck(t,'second','宗气')
+ for(const [i,x,y]of [[2,'同问再读','三焦水液'],[3,'同问再读','先天之精'],[4,'同问再读','后天之精'],[5,'换题对照','五味总表'],[6,'同问再读','五味竖读'],[7,'留在讲解','脾升助力']])solve(open(225,{entry:i}),x,y)
+})

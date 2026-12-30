@@ -1948,6 +1948,10 @@ export function seminarLinks(shelves,version,s){
      selection={edge:version===220?1:version===223?s.tie===1?2:0:version===219?3:0}
      label='核对这一项能说明什么'
    }
+   if(item.version===225){
+     selection={entry:version===135?6:version===192?2:version===35?3:version===46||version===67?5:version===224&&s.edge===3?7:0}
+     label='比较问题和来路'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -1,3 +1,4 @@
+import {sameRow} from './timeAtlasReadingRows.js'
 import {promptWording} from './teacherWording.js'
 import {seminarLinks} from './timeAtlasSeminarLinks.js'
 import {shuRows} from './timeAtlasStudyRivers.js'
@@ -75,10 +76,19 @@ export function topicBook(word,practiceOnly=false){
    if(Object.hasOwn(words,word))return {mode:7,version,selection:words[word]}
  }
 }
-export function bookSeminars(id,index){
+function ownSeminars(id,index){
  return shelves.filter(s=>index==null?Object.hasOwn(s.teachers,id):s.rows?.includes(id+'.'+index)&&
    (Object.hasOwn(s.teachers,id)||Object.hasOwn(s.byRow||{},id+'.'+index)))
   .map(s=>({mode:7,name:s.name,version:s.version,selection:s.byRow?.[id+'.'+index]??s.teachers[id]}))
+}
+export function bookSeminars(id,index){
+ const own=ownSeminars(id,index)
+ const link=index==null?null:sameRow(id,index)
+ if(!link)return own
+ const [source,k]=link.base.split('.')
+ const extra=ownSeminars(source,+k).filter(x=>
+   link.lessons.includes(x.version)&&!own.some(y=>y.version===x.version))
+ return own.concat(extra)
 }
 // 供离线校验与非浏览器调用。网页由研习面板按需取得同一函数。
 export const goDeeper=(version,s)=>seminarLinks(shelves,version,s)

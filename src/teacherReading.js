@@ -515,6 +515,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
            addRoute('anchor',intro+' · '+title,{...target,name:title})
          }
        }
+       if(t.id==='matrix'&&i===2)node.append(el('p','从五味的排列换到两列间的比较。共用材料，问法不同，返回后仍按原来次序读。','byline'))
        if(t.id==='Q08'&&i===0)node.append(el('p','读序只管表头。转到某一列会换问题，不能用这一行替该题作答。','byline'))
        for(const next of bookSeminars(t.id,i)){
          addRoute('row',routeKind(t.id,i,next.version)+' · '+next.name,next)
