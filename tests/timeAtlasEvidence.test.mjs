@@ -336,3 +336,22 @@ test('V5.160 六段水液原路可逆问，方向与节点不随旁说改写',()
    }
  }
 })
+
+test('V5.161 形性环境各有边界，四名原位接续，区域与单词不补点位或时段',()=>{
+ for(const job of [0,1])for(let angle=0;angle<3;angle++){
+   const t=open(161,{job,angle})
+   const label=(job?angle===2:angle!==2)?'可作比拟':'条件尚缺'
+   assert.equal(solve(t,label,'还要补时段').scene.lights.length,1)
+   t.pick('caseNo',1);retained(t,'first')
+   solve(t,label,'可比两次')
+   t.pick('caseNo',2);solve(t,label,'还要补时段')
+   t.pick('job',2);retained(t,'second')
+   assert(!solve(t,'穴名','还要补时段').scene)
+ }
+ for(const job of [0,1])solve(open(161,{job,angle:3}),'保留职分','还要补时段')
+ for(let card=0;card<6;card++){
+   const x=solve(open(161,{job:2,card}),card<4?'穴名':card===4?'别名称呼':'宽泛区域','还要补时段')
+   assert(!x.scene)
+   if(card<4)assert.deepEqual(into(48,x.links[0].selection,161),{job:2,card})
+ }
+})

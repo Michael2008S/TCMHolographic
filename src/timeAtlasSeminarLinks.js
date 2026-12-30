@@ -1114,6 +1114,16 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='在原段分读水、湿与解释'
    }
+   if(item.version===161){
+     if(version===48&&s.tab===3)selection={job:2,card:s.source}
+     else if(version===48&&s.tab===0)selection={job:0}
+     else if(version===107&&s.tab===0&&s.verb<2)selection={job:s.verb}
+     else if(version===85&&s.tab===2||version===104&&s.tab===2||version===35&&s.tab===0)selection={job:2,card:5}
+     else if(version===154&&s.organ===4)selection={job:1}
+     else if(version===151&&s.caseNo)selection={job:0}
+     else continue
+     label='核对摄纳、封藏与称谓'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
