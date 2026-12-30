@@ -287,3 +287,37 @@ test('V5.191 角色和状态各持一签，上下只读位置，两图换座仍�
    assert.deepEqual(into(104,v.links[0].selection,191),{board:2,school})
  }
 })
+
+test('V5.192 汗尿恰共用四段，撤段不删另一支。反向查图不改关系箭头',()=>{
+ const t=open(192)
+ const view=solve(t,'两路共用','方向如常')
+ const svg=v=>v.plot.match(/<svg.*?>(.*?)<\/svg>/s)[1]
+ assert.equal(svg(kept(t,'trace',0)),svg(view))
+ kept(t,'branch',1)
+ t.pick('walk',0);retained(t,'second')
+ assert.equal(t.s.edge,10)
+ recheck(t,'first','尿支独用')
+ t.pick('gap',10)
+ recheck(t,'first','本段待核')
+ t.pick('edge',6);recheck(t,'first','汗支独用')
+ assert.equal(t.s.gap,10)
+ t.pick('motion',1);recheck(t,'second','减弱未反向')
+ t.pick('motion',2);recheck(t,'second','转为相反')
+ t.pick('angle',7);recheck(t,'second','下焦病证')
+ assert.deepEqual([t.s.edge,t.s.gap],[6,10])
+ const back=open(192,{edge:13})
+ const seen=[]
+ for(const edge of [13,12,10,5,4,1,0]){
+   seen.push(back.s.edge)
+   assert.equal(back.s.edge,edge)
+   const v=solve(back,edge>=10?'尿支独用':'两路共用','方向如常')
+   assert.equal(v.links[0].selection.column,1)
+   assert.equal(v.links[1].selection.edge,edge)
+   back.pick('walk',0)
+ }
+ assert.deepEqual(seen.slice(-4),[5,4,1,0])
+ for(const [id,index,angle]of [['jiao',6,4],['jiao',8,5],['jiao',12,6],['R11',2,8],['R27',0,9],['R35',3,2],['R36',0,1],
+   ['R39',0,10],['R39',1,11],['R39',2,12]]){
+   assert.equal(atRow(id,index,192).angle,angle)
+ }
+})

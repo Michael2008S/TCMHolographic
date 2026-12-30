@@ -276,6 +276,18 @@ const entries=[
  [191,{"board":2},'PBREJV4VC'],
  [191,{"board":2,"school":2},'PBRV5ZNH8'],
  [191,{"board":2,"school":1},'PAREACB7U'],
+ [192,{"motion":1},'PBRRMZU49'],
+ [192,{},'PBRESR44M'],
+ [192,{"angle":13},'PBRBAFZM9'],
+ [192,{"angle":2},'PBRWBNRPX'],
+ [192,{"edge":6},'PBRLX398B'],
+ [192,{"edge":6},'PBRUN6Q69'],
+ [192,{"angle":1},'PBRRE9E56'],
+ [192,{"angle":7},'PBRQEUAEX'],
+ [192,{"angle":9},'PARE3HVLU'],
+ [192,{"angle":11},'PARSMFTCV'],
+ [192,{},'PBR253PUC'],
+ [192,{"angle":14},'PBREHNMLS'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -327,6 +339,9 @@ const comparisons=[
  ['PARQQYTE3',190,{"term":1,"ask":2},'换一套分类，观察对象也一定变了吗？'],
  ['PBRKWLJ47',191,{"board":1,"position":1},'向下和收敛分别取了哪一种方向？能用图中的位置替代吗？'],
  ['PBRUMLGB2',191,{"board":2,"school":3},'权衡的比方谈轻重和趋向，能替代位置说明吗？'],
+ ['PBRPDGPTL',192,{"angle":1},'另一处通行解释能否把缺口自动补上？'],
+ ['PBR5PSVLH',192,{"angle":5},'上下相通的比方和具体去路，各要核对哪两个端点？'],
+ ['PBR59HGDQ',192,{"angle":8},'换成疏泄的程度，能照搬上一问的方向判断吗？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

@@ -1490,6 +1490,26 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='火字分问 · 位置能回答强弱吗'
    }
+   if(item.version===192){
+     if(version===15||version===29&&s.tab===0||version===100&&s.tab===0){
+       const k=waterGap(version,s)?.edge
+       if(![0,1,4,5,6,10,12,13].includes(k))continue
+       selection={edge:k}
+     }else if(version===46&&s.tab===0)selection={angle:8}
+     else if(version===51)selection={angle:s.tab===3?7:1}
+     else if(version===75&&s.tab===2)selection={angle:9}
+     else if(version===97)selection=s.tab===0?{motion:s.motion}:{angle:2}
+     else if(version===99&&s.tab===0)selection={angle:[4,3,5][s.region]}
+     else if((version===137||version===160)&&[0,1,4,5,6,10,12,13].includes(s.edge))selection={edge:s.edge,trace:version===137?1-s.missing:s.trace}
+     else if(version===148)selection={angle:7}
+     else if(version===157)selection={angle:s.pair===2?0:9}
+     else if(version===159)selection={angle:s.job===0?0:2}
+     else if(version===187&&s.frame===3)selection={edge:6,angle:1}
+     else if(version===188&&s.site===2)selection={angle:1}
+     else if(version===191&&s.board===1)selection={angle:9}
+     else continue
+     label='从汗、尿两端反查共用段'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
