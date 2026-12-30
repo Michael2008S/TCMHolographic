@@ -54,9 +54,10 @@ export const dimensions=[
  ['流畅度','通涩',['滑','涩'],['连贯','艰涩']],
  ['紧张度','绷紧与舒缓',['紧','缓'],['绷紧','较松']],
  ['气势','书中另借洪脉谈波涛之势'],
- ['来去','书中另借洪脉谈来盛去衰'],
+ ['来去','洪脉举例中，着眼于来时较强、去时渐弱'],
  ['节律','间歇',['结','促','代'],['较慢而有歇','较快而有歇','有规律地歇']]
 ]
+export const dimensionLabels=dimensions.map(([title],i)=>'第'+(i+1)+'栏 · '+title)
 function marks(list,y){
  return list.map(a=>circle(95+a,y,4.4,blue,mint)).join('')
 }
@@ -72,7 +73,7 @@ function glyph(i,n,y){
 function words({dimension:i,format:f,motion},c,controls){
  const [title,key,list,meanings]=dimensions[i],empty=!list
  const moving=!empty&&f===0&&motion===1
- controls+=row('先看书列九方面','dimension',dimensions.map(t=>t[0]),i,3)
+ controls+=row('九个方面分栏读','dimension',dimensionLabels,i,2)
  let plot
  if(empty){
    plot=compare('原文列项',title,'成组明例','待补，保留空位')+compare('多象例 · 洪',key,'范围','单个例子不能补成一组对照。')
@@ -100,7 +101,7 @@ function words({dimension:i,format:f,motion},c,controls){
 export const mix=[
  ['濡','脉位较浅','形细、力弱','固定细和弱，与弱脉只换深浅。'],
  ['弱','脉位较深','形细、力弱','与濡的区别在此例落到脉位。'],
- ['洪','形态与气势','力量与来去','一名下同时谈形大、波涛之势、来盛去衰。'],
+ ['洪','形态与气势','力量与来去','同一名称里既说形态较大，也借波涛讲气势。再把来时的强和去时的弱对比着看。'],
  ['弦细数','弦、细、数','三个名称相兼','弦的比喻、细的形态、数的至数，分别保留。'],
  ['细略滑','细、滑','程度词“略”','“略”限定后一项，不能从文字读出刻度。']
 ]

@@ -1099,3 +1099,53 @@ test('V5.181 旧圆图的四方与中轴在日年两种读法下只给出研读�
  }
  assert.equal(seen.size,5)
 })
+
+test('V5.182 八方逐一锁方、锁象、锁脏。撤辅助图不动主配，形与行分别撤回',()=>{
+ for(let dir=0;dir<8;dir++){
+   const yi=c.yi,g=yi.later[dir],o=yi.organs[dir],name=o+yi.element[dir]
+   const t=open(182,{dir})
+   const x=solve(t,g,name)
+   t.pick('plate',1);retained(t,'second')
+   assert.deepEqual(solve(t,yi.early[dir],name).scene,x.scene)
+   t.pick('lock',1)
+   solve(t,yi.direction[yi.early.indexOf(g)],name)
+   t.pick('aux',0);assert.deepEqual(solve(t,'要先恢复',name).scene,x.scene)
+   t.pick('aux',1);t.pick('plate',0);t.pick('lock',2)
+   const places=yi.organs.filter(k=>k===o).length+' 处'
+   const placed=solve(t,places,name)
+   t.pick('plate',1);retained(t,'second')
+   assert.deepEqual(solve(t,'本栏不计',name).scene,placed.scene)
+   t.pick('plate',0)
+   assert.deepEqual(solve(t,places,name),placed)
+   t.pick('topic',1)
+   const label=yi.physical[g],shape=solve(t,places,label)
+   assert.deepEqual(shape.scene.spot[0],yi.locks[g])
+   t.pick('match',0);retained(t,'second')
+   assert.deepEqual(solve(t,'本栏不计',label).scene,shape.scene)
+   t.pick('shape',0);assert(!solve(t,'本栏不计','缺形态').scene)
+   assert.equal(into(181,{node:8+parseInt(yi.bits[g],2)},182).dir,dir)
+ }
+ const r=open(182,{dir:6,topic:2,caseNo:2})
+ const water=solve(r,'坎','可按主配')
+ r.pick('caseNo',3);retained(r,'first')
+ assert.deepEqual(solve(r,'坎','另取理由').scene,water.scene)
+ r.pick('caseNo',0);assert(!solve(r,'坎','对象不同').scene)
+})
+
+test('V5.182 固定脉词换参照，九个方面在旧题和描述片共用选项。两处未配对的空栏不能补齐',async()=>{
+ const {dimensions,dimensionLabels}=await import('../src/timeAtlasBookSigns.js')
+ assert.equal(new Set(dimensionLabels).size,9)
+ const v=(i,s)=>course(i).render({...course(i).initial,...s},c)
+ for(const [i,[name,,pair]]of dimensions.entries()){
+   const old=v(38,{tab:2,dimension:i}),next=v(117,{phrase:i,place:pair?i:9})
+   const term='第'+(i+1)+'栏 · '+name
+   assert(old.controls.includes('>'+term+'</button>'))
+   assert(next.controls.includes('>'+term+'</button>'))
+   assert.equal(next.links[0].selection.dimension,i)
+   assert.equal(next.quiz[2],pair?0:1)
+   assert.match(next.plot,/对应/)
+ }
+ const text=v(58,{tab:1,phrase:3})
+ assert.match(text.plot,/形体大.*借波涛.*来强去弱.*来去的强弱/)
+ assert.match(text.bodyText,/来时.*去时/)
+})

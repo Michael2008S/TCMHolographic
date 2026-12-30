@@ -1,7 +1,7 @@
 import {row,figure,text,compare} from './timeAtlasStudyKit.js'
 import {gold,mint,blue,reading} from './timeAtlasSeminarKit.js'
 import {studio,tag,ledger,sources,on,arrow} from './timeAtlasSeminarInquiry.js'
-import {dimensions,mix} from './timeAtlasBookSigns.js'
+import {dimensions,dimensionLabels,mix} from './timeAtlasBookSigns.js'
 
 const fragments=['只说较深','数目较密','描述较细','强调力弱','往来通畅','偏于绷紧','借波涛单举一例','只举了起落的一例','间歇较有规律']
 const options=dimensions.map(a=>a[0])
@@ -11,7 +11,7 @@ function sort({phrase:i,place:p}){
  const picked=p===10?'还没选':p===9?'暂缺':options[p]
  const note=p===10?'先选一栏':correct?'对应':'换一栏再试'
  return {title:'描述片 · '+fragments[i],controls:row('更换一张描述片','phrase',fragments.map((t,j)=>j+1+' · '+t),i,2)+
-    row('按已有对照归栏，只有单例时选暂缺','place',[...options,'暂缺'],p,3),
+    row('按已有对照归栏，只有单例时选暂缺','place',[...dimensionLabels,'暂缺'],p,2),
   plot:ledger([['描述片',fragments[i]],['这次选了',picked,note,correct],
     correct&&['复查',options[i],missing?'仅单例，不添对词':'本题只读一个方面']]),
   caption:'用观络自己的短句练习归栏，不还原触觉。',bodyText:'位置、频次、形态、力量和节律都要各自找词，其他列也可单独查。',

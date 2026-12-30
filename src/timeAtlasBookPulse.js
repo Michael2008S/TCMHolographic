@@ -32,11 +32,11 @@ function language({phrase:i,degree},c){
  const simple=i<3,[label,object,heading,desc]=simple?examples[i]:mix[i-1]
  const name=i===5&&!degree?'细□滑':label
  const one=i<=3
- const terms=simple?[label,'如',object]:i===3?['形大','波涛之势','来盛去衰']:i===4?['弦','细','数']:['细',degree?'略':'□','滑']
+ const terms=simple?[label,'如',object]:i===3?['形体大','借波涛','来强去弱']:i===4?['弦','细','数']:['细',degree?'略':'□','滑']
  const plot=terms.map((t,k)=>{
    const x=52+108*k
    return circle(x,67,42,k===1?gold:ink)+text(x,67,t,k===1?gold:mint,15)+
-    text(x,143,(simple?['名称','比拟','喻体']:i===3?['形态','气势','力量来去']:i===4?['比喻','形态','至数']:['主词','程度','所限词'])[k],blue)
+    text(x,143,(simple?['名称','比拟','喻体']:i===3?['形态','气势','来去的强弱']:i===4?['比喻','形态','至数']:['主词','程度','所限词'])[k],blue)
  }).join('')
  return {title:name+' · '+(simple?heading:i===3?'二难 · 一名多征':'三难 · 数名相兼'),
   controls:row('拆开比喻、特征、兼词','phrase',[...examples,...mix.slice(2)].map(t=>t[0]),i,3)+

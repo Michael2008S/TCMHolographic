@@ -1362,6 +1362,16 @@ export function seminarLinks(shelves,version,s){
      }else continue
      label='逐层添画 · 计数与关键画'
    }
+   if(item.version===182){
+     if(version===26&&s.tab===1)selection={topic:2,caseNo:s.basis===2?5:4}
+     else if(version===80&&s.tab===1)selection={dir:[0,2,3,4,6][s.organ]}
+     else if(version===109&&s.tab===0)selection={dir:4,topic:s.basis===1?0:2,caseNo:s.basis===2?5:4}
+     else if(version===125&&s.tab===0)selection={dir:s.dir}
+     else if(version===177)selection={dir:[0,2,3,4,6][s.element],topic:s.task===2?1:0}
+     else if(version===181&&s.node>=8)selection={lock:1,dir:[3,7,6,1,0,2,4,5][s.node-8]}
+     else continue
+     label='并看两图 · 锁定不同对象'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
