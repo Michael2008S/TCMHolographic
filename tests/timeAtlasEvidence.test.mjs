@@ -724,3 +724,47 @@ test('V5.174 八图原位往返，掩去旁注不移箭头。六个缺项不编�
  t.pick('study',0);retained(t,'first')
  solve(t,'历史称谓','问题已收')
 })
+
+test('V5.175 三十个旧格逐一核对，再撤条件。金箔不能沿用剑锋的理由',()=>{
+ const labels=['可举本例','另有变化','资料待核','只列名称']
+ const data=['023201','200122','212202','202123','130212']
+ for(const [col,line]of data.entries())for(let main=0;main<6;main++){
+   const peer=(main+1)%6,t=open(175,{col,main,peer})
+   const x=solve(t,labels[line[main]],labels[line[peer]])
+   assert.equal(x.links[0].selection.stemPair,main)
+   assert.deepEqual(into(33,x.links[0].selection,175),{col,main,peer})
+   t.pick('resetFields',0)
+   solve(t,'只列名称','只列名称')
+   t.pick('resetFields',0)
+   assert.deepEqual(solve(t,labels[line[main]],labels[line[peer]]),x)
+ }
+ const t=open(175,{col:2,main:4,peer:0})
+ solve(t,'可举本例','资料待核')
+ t.pick('field',0);retained(t,'second')
+ solve(t,'资料待核','资料待核')
+ t.pick('main',1);solve(t,'资料待核','资料待核')
+ t.pick('field',0);solve(t,'另有变化','资料待核')
+})
+
+async function basicReview(v,patch){
+ const {lessons}=await import('../src/timeAtlasStudy.js')
+ const lesson=lessons.find(x=>x.version===v)
+ return lesson.render({...lesson.initial,...patch},c)
+}
+test('V5.175 物象借义有条件。两课共用方意题，季节对读换轨后仍定位同一季',async()=>{
+ const r=await basicReview(24,{tab:0,facet:13})
+ assert.match(r.bodyText,/中间一画/)
+ const left=await basicReview(24,{tab:3,chart:6,spot:0})
+ const right=course(42).render({...course(42).initial,tab:3,lens:3,example:1},c)
+ assert.equal(left.title,right.title)
+ assert.match(left.title,/怎样配合/)
+ for(let season=0;season<4;season++)for(const graph of [0,1]){
+   const v=course(63).render({...course(63).initial,tab:1,season,graph},c)
+   assert.equal(v.title[0],'春夏秋冬'[season])
+   assert.match(v.plot,/四季依时序分两行排列/)
+   assert.equal(v.plot.match(/季<strong>/g).length,4)
+   assert(v.plot.includes('data-study="season" data-value="'+season+'" aria-pressed="true"'))
+   assert.equal(v.links[1].selection.season,season)
+   assert.equal(v.teachers[0].index,graph)
+ }
+})

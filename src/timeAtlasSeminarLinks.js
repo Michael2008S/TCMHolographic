@@ -1279,6 +1279,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='从图内到旁注 · 哪一层有据'
    }
+   if(item.version===175){
+     if(version===33&&s.tab===3)selection={col:s.col,main:s.stemPair,peer:(s.stemPair+1)%6}
+     else if(version===33&&s.tab===2)selection={col:[0,3,4,2,3][s.trial],main:[5,1,1,4,3][s.trial]}
+     else if(version===20&&s.tab===1)selection={col:2,main:4}
+     else if(version===83)selection=s.tab===0?{col:4,main:1}:{col:s.tab===1?2:0,main:s.tab===1?4:5}
+     else if(version===134&&s.organ===3)selection={col:2}
+     else if(version===152&&s.object===0)selection={col:1,main:1}
+     else if(version===157&&s.pair===1)selection={col:2,main:4}
+     else continue
+     label='物象对读 · 缺了哪项条件'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
