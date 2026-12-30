@@ -1811,6 +1811,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='固定味或脏位，换表头再反查'
    }
+   if(item.version===214){
+     if(version===42&&s.tab===2)selection={chart:s.chart,spot:s.spot}
+     else if(version===66&&s.tab===0)selection={chart:s.chart,spot:s.spot}
+     else if(version===95&&s.tab===1)selection={edition:1,clock:1}
+     else if(version===96&&s.tab===0)selection={chart:s.chart,mask:s.named?7:6}
+     else if(version===132)selection={clock:s.tab===0&&s.moment!==2?3:1}
+     else if(version===150)selection={chart:s.chart,spot:s.spot,mask:s.reveal?7:3}
+     else if(version===172)selection={edition:s.variant,mask:s.variant?s.extra:s.mask}
+     else if(version===174&&s.chart<8)selection={chart:s.chart,spot:s.spot,mask:s.notes?7:3}
+     else if(version===210)selection={clock:s.record===1?2:1}
+     else if(version===212&&s.module===4)selection={edition:1,neighbor:1}
+     else continue
+     label='守住本格，再查后说落在哪一稿'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

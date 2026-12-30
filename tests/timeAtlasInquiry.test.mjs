@@ -994,3 +994,30 @@ test('V5.213 五味同列也要重核配法。各脏保留原格来路，金石�
    assert(!hidden.plot.includes(name)&&!hidden.basis.includes(bid))
  }
 })
+
+test('V5.214 八图各取原位和旁说，撤名不灭位置，换稿不复制解释，只改日期不动线',async()=>{
+ const {maps}=await import('../src/timeAtlasBookFigurePractice.js')
+ const graph=v=>v.plot.match(/<svg[^>]*>.*?<\/svg>/)?.[0]
+ assert.equal(maps.length,8)
+ for(const [i,m]of maps.entries()){
+   for(const [j,p]of m.pins.entries()){
+     const t=open(214,{chart:i,spot:j})
+     const v=solve(t,p[3],'本稿旁说')
+     const raw=graph(v)
+     assert(raw)
+     assert(!kept(t,'mask',6).plot.includes(c.layouts[i][0]))
+     t.pick('edition',1);retained(t,'first')
+     assert.equal(graph(recheck(t,'second','不能照搬')),raw)
+     const edited=t.pick('edition',2)
+     assert(edited.plot.includes('改稿另注「'+p[2]+'」一格，余格未写'))
+     assert(!edited.plot.split('旁说</b>').at(-1).split('</span>')[0].includes(p[3]))
+     recheck(t,'second','限本格新注')
+     t.pick('edition',3);recheck(t,'second','另例另放')
+     kept(t,'neighbor',1)
+     t.pick('clock',1);recheck(t,'second','先后待核')
+     t.pick('clock',2);recheck(t,'second','同次登记')
+     t.pick('clock',3);assert.equal(graph(recheck(t,'second','说明在后')),raw)
+     t.pick('mask',2);recheck(t,'second','缺比较项')
+   }
+ }
+})

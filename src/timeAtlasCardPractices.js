@@ -438,6 +438,15 @@ const entries=[
  [213,{"kind":3,"inner":3},'PARCZ7EUH'],
  [213,{"taste":4},'PBRZ729LY'],
  [213,{"kind":2},'PBRJBQ7ZH'],
+ [214,{},'PBRSSXUG9'],
+ [214,{"neighbor":1},'PBR57K8YU'],
+ [214,{"neighbor":2},'PBRDE53B2'],
+ [214,{},'PBRY32UW7'],
+ [214,{"chart":1},'PBR74WGLA'],
+ [214,{"chart":3},'PBR8XN2PU'],
+ [214,{"chart":4},'PBRUAAC7M'],
+ [214,{"neighbor":1},'PBRU85QZE'],
+ [214,{"neighbor":2},'PBRLPAX39'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -543,6 +552,7 @@ const comparisons=[
  ['PAR4ARGDB',210,{"note":5},'示意形状、计数与取义分别负责哪一步？'],
  ['PARJZNKFM',210,{"note":6},'好奇从何而来，和已经查到哪些材料，有什么差别？'],
  ['PBR697DFQ',211,{"field":4,"more":0},'另一个动物比方的观察对象，能直接加入这七例的计数吗？'],
+ ['PBRULYDN9',214,{"neighbor":1,"edition":3},'相邻栏各自写的是用名、解释还是时点？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])
