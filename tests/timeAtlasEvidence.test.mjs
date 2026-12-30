@@ -68,7 +68,12 @@ test('辨据课只用公开别名，题前不标答案，换题和教师入口�
      const t=open(v,patch),x=t.read()
      assert(x.waiting)
      assert.equal(x.basis.length,new Set(x.basis).size)
-     for(const id of x.cards)assert.match(id,/^(P[AB]R[A-HJ-NP-Z2-9]{6}|[MC]\d\d)$/)
+     for(const id of x.cards){
+       if(id==='W12'){
+         assert.equal(v,198)
+         assert(c.bookLessons.get('Q08').rows[0].bids.some(b=>x.basis.includes(b)))
+       }else assert.match(id,/^(P[AB]R[A-HJ-NP-Z2-9]{6}|[MC]\d\d)$/)
+     }
      for(const r of x.teachers)assert(atRow(r.id,r.index,v))
      t.pick('second',1);t.pick('first',2)
      const checked=t.pick('grade')

@@ -1589,6 +1589,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='先选可展示的范围，再看参照'
    }
+   if(item.version===198){
+     if(version===19&&s.tab<3||version===37&&s.tab<2||version===122&&s.tab===1||version===133){
+       selection={channel:s.channel,shu:s.shu,side:s.side,topic:Number(s.tab===0)}
+     }else if(version===19&&s.tab===3||version===37&&s.tab===2)selection={topic:4,mode:version===37?s.kind:Math.min(2,s.sample),side:s.side}
+     else if((version===86&&s.tab===1||version===122&&s.tab===0||version===37&&s.tab===3)&&s.duet<2){
+       selection={topic:3,pair:s.duet,channel:s.duet?10:6,shu:s.duet?0:1,side:s.side??0}
+     }else if(version===86&&s.tab===0)selection={channel:s.branch?10:0}
+     else if(version===122&&s.tab===2||version===37&&s.tab===3&&[2,4].includes(s.duet))selection={topic:2,channel:7,shu:0,pair:Number(version===122||s.duet===2),side:s.side}
+     else if(version===168&&s.kind===3)selection=s.entry===2?{topic:4,atlas:s.atlas}:{topic:2,channel:7,shu:0,atlas:s.atlas}
+     else if(version===179&&s.markNo<2)selection=s.markNo?{channel:0}:{channel:11}
+     else if(version===197&&!s.layer&&(s.file&3))selection={channel:s.channel,side:s.side,shu:s.file&1?1:4}
+     else continue
+     label='锁定五输列，另读经水和循行'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
