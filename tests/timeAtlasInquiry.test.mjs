@@ -720,3 +720,48 @@ test('V5.205 一表按人、活动和测次各自归并，讨论用语、转抄�
  t.pick('stamp',1);retained(t,'first');recheck(t,'second','分时登记')
  t.pick('stamp',2);recheck(t,'second','缺名称')
 })
+
+test('V5.206 同一刻换表、改设例与前后跨界各有自己的依据',()=>{
+ const t=open(206)
+ assert.deepEqual(atRow('R12',0,206),{trial:0})
+ assert.deepEqual(into(178,{year:2,solar:7,edge:0,scale:1},206),{solar:7,edge:0,lens:2})
+ const v=solve(t,'愈','再问开散')
+ t.pick('trial',2);retained(t,'first')
+ const x=recheck(t,'second','火势再问')
+ const date=y=>y.plot.match(/2026-\d\d-\d\d \d\d:\d\d/)[0]
+ assert.equal(date(x),date(v))
+ t.pick('lens',1);retained(t,'second');recheck(t,'first','休')
+ kept(t,'edge',2);kept(t,'slot',1)
+ t.pick('lens',2);recheck(t,'first','三气')
+ t.pick('edge',0);retained(t,'second');recheck(t,'first','二气')
+ t.pick('slot',0);retained(t,'first');recheck(t,'second','升势再问')
+ t.pick('edge',1);retained(t,'first');recheck(t,'second','火势再问')
+ t.pick('quarter',3);solve(t,'五气','看寒藏')
+ t.pick('trial',3);recheck(t,'second','再遇寒意')
+ t.pick('lens',1);recheck(t,'first','相')
+ kept(t,'aside',2);kept(t,'aside',3)
+ t.pick('organ',1)
+ assert.equal(t.s.trial,0)
+ solve(t,'未列','不移用')
+ kept(t,'quarter',2)
+ for(let z=0;z<24;z++){
+   const cal=c.calendar
+   const at=cal.atTerm(2026,z,0)
+   const before=cal.atTerm(2026,z,-60000)
+   assert.equal(at.season!==before.season,z%6===0)
+   assert.equal(at.k!==before.k,(z+1)%4===0)
+   const view=open(206,{solar:z}).read()
+   assert.match(view.plot,new RegExp(cal.dateOf(at.ms)+' '+cal.clock(at.ms)))
+   assert.match(view.plot,new RegExp('第'+(z+1)+'格'))
+   // Both rails must land in the same term, even on the narrow last segment.
+   const ticks=[...view.plot.matchAll(/<circle cx="([^"]+)"/g)].map(a=>Number(a[1]))
+   assert.deepEqual(ticks,[0,1].map(()=>10+(z+.5)*12.5))
+   const ys=[...view.plot.matchAll(/<circle cx="[^"]+" cy="([^"]+)"/g)].map(a=>Number(a[1]))
+   const titles=[...view.plot.matchAll(/<text x="160" y="([^"]+)"[^>]*>(?:四时|主气)</g)].map(a=>Number(a[1]))
+   assert.equal(titles.length,2)
+   assert.ok(ys.every((y,i)=>y-titles[i]>=12))
+   const hidden=open(206,{solar:z,lens:2}).read().plot
+   assert.equal((hidden.match(/>？</g)||[]).length,at.k===0?2:1)
+   assert.doesNotMatch(hidden,/同属初气/)
+ }
+})

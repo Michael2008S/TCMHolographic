@@ -377,6 +377,21 @@ const entries=[
  [205,{"ask":2,"stamp":1},'PBRTXWN6V'],
  [205,{"talk":3,"ask":2},'PBRFJS3GL'],
  [205,{"ask":2,"talk":4},'PBRWURH88'],
+ [206,{"trial":0},'PAR6EFHGG'],
+ [206,{"organ":1,"trial":0},'PARZZ7WUK'],
+ [206,{"trial":0},'PARFQHP8P'],
+ [206,{},'PARAAG8HX'],
+ [206,{"lens":1},'PARSLLYZY'],
+ [206,{"lens":1},'PARUZ99J9'],
+ [206,{"lens":1},'PARKRGNB5'],
+ [206,{"trial":1},'PARX53QU8'],
+ [206,{"trial":2},'PARDN5JMW'],
+ [206,{"trial":3,"solar":18},'PAR7L4XJU'],
+ [206,{"trial":0},'PAR9JTLZX'],
+ [206,{"aside":2},'PARWLCNZL'],
+ [206,{"lens":1,"solar":18},'PAR6NMQCF'],
+ [206,{"trial":0,"solar":0},'PBRK2Q75Q'],
+ [206,{"trial":1,"solar":0},'PBR5EAMBY'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
@@ -465,6 +480,8 @@ const comparisons=[
  ['PARGLKYL7',205,{"talk":4,"ask":1},'如果改了评价目标，能不能直接沿用原标准？'],
  ['PART7UF8N',205,{"talk":5,"ask":1},'暂缓比较、补资料、缩小范围，你会先试哪一个？'],
  ['PBRM8EXMP',205,{"ask":1,"talk":4},'先看问题的范围，怎样找出合适的检验材料？'],
+ ['PARYEEU8D',206,{"aside":3},'给阶段加上时序比方，能由此定出实际发生的时刻吗？'],
+ ['PARDQ624F',206,{"aside":3},'用时序作类比与取得当天的天气记录，材料有何不同？'],
 ]
 export function practiceCardKeys(){
  return new Set([...byCard.keys(),...comparisons.map(([id])=>id)])

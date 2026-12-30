@@ -1703,6 +1703,19 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='按人、事件和测次重新归并'
    }
+   if(item.version===206){
+     if(version===27&&s.season!==2)selection={solar:[0,6,0,12,18][s.season],trial:s.tab===1?s.caseNo+1:0,organ:s.tab===2?s.other+1:0,lens:s.tab===0?s.source:0}
+     else if(version===55&&s.tab===1)selection={solar:0,trial:s.caseNo+1}
+     else if(version===55&&s.tab===2)selection={organ:s.organ,trial:0,aside:1}
+     else if(version===124&&s.tab===1)selection={aside:s.scale?3:2}
+     else if(version===126&&s.season!==2)selection={solar:[0,6,0,12,18][s.season],trial:!s.organ&&s.tab===2?s.caseNo+1:0,organ:s.organ,lens:s.tab===1?s.source:0}
+     else if(version===149&&s.year===2)selection={solar:s.solar,lens:2}
+     else if(version===178&&s.year===2)selection={solar:s.solar,edge:s.edge,lens:s.scale===1?2:0}
+     else if(version===201)selection={solar:s.solar,lens:2}
+     else if(version===204&&s.note===1)selection={aside:2}
+     else continue
+     label='锁定一刻，对照法时和休王'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
