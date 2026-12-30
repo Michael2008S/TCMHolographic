@@ -411,3 +411,22 @@ test('V5.162 网页联读按需加载，旧课从共用上下文取得八纲和�
  for(const file of Object.keys(metafile.inputs))assert.match(file,/^src\/(?:timeAtlas\w+|relations)\.js$/)
  for(const v of [136,142,145,146,149,151,154,157,162])assert(course(v).render(course(v).initial,c).plot)
 })
+
+test('V5.163 改问方法只收起右边的分类。移除联想不能改写十一条原问',()=>{
+ const labels=['学术方法','自发活动','辨识思量','整体统摄','五神归类','形成印象','保有材料','志向','情志归类','彼此约束','职分比照']
+ for(const [entry,label] of labels.entries()){
+   const t=open(163,{entry})
+   const b=entry===4?'魂归肝':entry===8?'怒应肝':'收起配属线'
+   const view=solve(t,label,b)
+   if(entry===4||entry===8)assert.match(view.plot,/与肝相配/)
+   t.pick('image',0);assert(t.s.checked)
+   t.pick('angle',1);retained(t,'first')
+   const alt=solve(t,label,'标方法借喻')
+   assert(!alt.scene);assert.doesNotMatch(alt.plot,/与肝相配/)
+   t.pick('missing',1);retained(t,'second')
+   solve(t,'先补前后文','标方法借喻')
+   t.pick('angle',0);solve(t,'先补前后文','收起配属线')
+   t.pick('image',1);t.pick('missing',0)
+   assert.deepEqual(solve(t,label,b),view)
+ }
+})

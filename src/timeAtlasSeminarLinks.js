@@ -1135,6 +1135,18 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='查名单与计数 · 三焦'
    }
+   if(item.version===163){
+     if(version===16&&s.tab===1)selection={entry:s.kind?2:1}
+     else if(version===34)selection={entry:s.tab===2?8:s.tab===3?3:s.moment===1?5:6}
+     else if(version===77&&s.tab<2)selection={entry:s.tab?6:2}
+     else if(version===112&&s.tab===0)selection={entry:s.meaning===1?3:2}
+     else if(version===113&&s.tab===0&&!s.target)selection={entry:4}
+     else if(version===147)selection={entry:[5,4,8][s.target]}
+     else if(version===151&&!s.caseNo)selection={entry:10}
+     else if(version===154&&s.organ===1)selection={entry:3}
+     else continue
+     label='先问词义 · 元神与意志'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
