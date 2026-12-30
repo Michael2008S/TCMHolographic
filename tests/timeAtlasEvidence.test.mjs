@@ -812,3 +812,57 @@ test('V5.176 同一对象在不同分类下保留自己的名称与作用，问�
    }
  }
 })
+
+test('V5.177 物例不动，三种问法分别撤证，七条整行和教师位置逐格对应',()=>{
+ const rows=[0,1,3,4,5,6,7]
+ for(let element=0;element<5;element++){
+   const t=open(177,{element})
+   const x=solve(t,'阴阳相对','动的一面取阳')
+   t.pick('motion',0);retained(t,'first')
+   const y=solve(t,'阴阳相对','还缺动作')
+   assert.deepEqual(y.links,x.links)
+   t.pick('task',1)
+   for(const [i,axis]of rows.entries()){
+     if(i){t.pick('axis',i);retained(t,'first')}
+     const z=solve(t,'五行归类',c.axes[axis][1][element])
+     assert.equal(z.teachers[0].index,axis)
+     assert.deepEqual(z.links[0].selection,{tab:2,organ:element,axis})
+     assert.deepEqual(atRow('matrix',axis,177),{axis:i,task:1})
+   }
+   assert(!t.pick('motion',1).waiting)
+   t.pick('task',2)
+   solve(t,'卦象作比',['巽象','离象','坤象','暂不取象','坎象'][element])
+   assert(!t.pick('axis',0).waiting)
+   t.pick('show',0);retained(t,'first')
+   solve(t,'卦象作比','暂不取象')
+   t.pick('task',0)
+   solve(t,'阴阳相对','动的一面取阳')
+ }
+})
+
+test('V5.177 换问法保留图的原位。端点分类沿用同一格，编者举例不能充当先后',async()=>{
+ const eyes=await basicReview(21,{focus:2})
+ assert.match(eyes.plot,/上眼.*深点.*下眼.*浅点/)
+ for(let j=0;j<6;j++){
+   for(const [tab,key]of [[1,'move'],[2,'kind']]){
+     const s=await basicReview(21,{tab,[key]:j})
+     assert(s.controls.includes('一二三四五六'[j]+'号 · '))
+     assert(s.controls.includes('data-study="'+key+'" data-value="'+j+'" aria-pressed="true"'))
+   }
+ }
+ const show=(v,state)=>course(v).render({...course(v).initial,...state},c)
+ for(const kind of [0,1,2,4,5]){
+   const item=await basicReview(21,{tab:2,kind})
+   assert.match(item.plot,/y="58".*y="91".*→/)
+ }
+ const y=await basicReview(21,{tab:2,kind:3})
+ assert.match(y.contrast,/外在表现.*内在性质/)
+ assert.equal(show(32,{tab:3,spoke:5}).contrast,y.contrast)
+ for(const [i,label]of ['气血','精气','精血','诸气'].entries()){
+   const x=show(28,{tab:1,form:i}),t=show(44,{question:i})
+   assert(x.plot.includes(x.title.slice(0,3)+'<strong>读'+label+'</strong>'))
+   assert(x.contrast.includes('编者')&&x.quiz[2]===1)
+   assert(t.controls.includes(t.title.split(' · ').at(-1)+' · '))
+ }
+ assert.match(show(28,{tab:3,pair:1,readingNo:1}).plot,/为心行血助力/)
+})

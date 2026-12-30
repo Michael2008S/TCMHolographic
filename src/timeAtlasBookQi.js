@@ -27,7 +27,7 @@ function changeView({form:i},c,controls){
  const item=c.bookLessons.get(id)
  const svg=text(159,22,'到 · 气',mint)+text(260,22,'到 · 形',mint)+text(47,82,'从气',mint)+text(47,158,'从形',mint)+
   path('M93 42 H307 M93 119 H307 M93 194 H307 M102 38 V199 M210 38 V199',ink,1.1)
- const pins=forms.map(([x,y],j)=>[y==='气'?159:260,x==='气'?82:158,'form',j,x+'化'+y,j===i,87])
+ const pins=forms.map(([x,y,topic],j)=>[y==='气'?159:260,x==='气'?82:158,'form',j,x+'化'+y+'<strong>读'+topic+'</strong>',j===i,87])
  return {title:a+'化'+b+' · '+sample+'对读',controls,
    plot:figure('选择起点与终点交叉的一格',221,svg,pins)+compare('起点 · '+a,'从这一面读','终点 · '+b,'编者对读 '+sample)+evidence(item,index),
    caption:'横看起点，竖看终点。四格只表示类别。',
@@ -67,7 +67,7 @@ function nourish({kind:i,ask:j},c,controls){
 }
 const pairs=[
  ['精气',[['相资','jing',4,'先天与后天','肾中精气'],['分说','jing',9,'精与气','各取侧重'],['化气','qi',8,'先天精气','元气']]],
- ['气血',[['脾化','blood',9,'营气与津液','成血'],['助行','blood',3,'肺朝百脉','助心行血'],['脾统','blood',8,'脾气固摄','约束血行'],['血养气','blood',6,'血','养气']]],
+ ['气血',[['脾化','blood',9,'营气与津液','成血'],['助行','blood',3,'肺朝百脉','为心行血助力'],['脾统','blood',8,'脾气固摄','约束血行'],['血养气','blood',6,'血','养气']]],
  ['津血',[['津入脉','fluids',2,'津与营气','合而成血'],['合说津液','blood',9,'营气与津液','血的组成']]],
  ['精血',[['经髓','jing',6,'肾精','化血'],['换问藏血','blood',1,'肝','贮调血']]]
 ]

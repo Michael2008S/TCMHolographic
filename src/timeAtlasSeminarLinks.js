@@ -1303,6 +1303,20 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='同一列换对象 · 再分五类'
    }
+   if(item.version===177){
+     const rows=[0,1,3,4,5,6,7]
+     if(version===20&&s.tab===2&&rows.includes(s.axis))selection={task:1,element:s.organ,axis:rows.indexOf(s.axis)}
+     else if(version===21&&s.tab===1)selection={task:0}
+     else if(version===75&&s.tab===0)selection={task:1,element:s.organ}
+     else if(version===80&&s.tab===1)selection={task:0,element:s.organ}
+     else if(version===135&&rows.includes(s.axis))selection={task:1,element:s.organ,axis:rows.indexOf(s.axis)}
+     else if(version===153&&s.term===6)selection={task:2}
+     else if(version===154)selection={task:0,element:s.organ}
+     else if(version===175)selection={element:[4,0,3,2,1][s.col]}
+     else if(version===176)selection={task:1,element:s.organ}
+     else continue
+     label='分清形质、动作与取象'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
