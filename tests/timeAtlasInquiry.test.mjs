@@ -1652,3 +1652,17 @@ test('V5.231 三对表里的三层与反问能独立核查，小肠主液另问'
  retained(t,'second');recheck(t,'first','两项都在')
  t.pick('mask',3);retained(t,'first')
 })
+
+test('V5.232 三行三列与全局两种职分交叉，撤下解释不删条件',()=>{
+ for(let region=0;region<3;region++)for(let column=0;column<3;column++)for(let mask=0;mask<4;mask++){
+   const t=open(232,{mask})
+   const selected=t.pick('cell',3*region+column)
+   assert.deepEqual([t.s.region,t.s.column],[region,column])
+   assert.equal((selected.plot.match(/data-study="cell"[^>]*aria-pressed="true"/g)||[]).length,1)
+   solve(t,['位置范围','过程作用','比拟形象'][column],['两项都缺','只留一项','只留一项','两项各有'][mask])
+   const x=kept(t,'aspect',2)
+   assert.match(x.plot,/未给取象/);assert.match(x.plot,/从气液的变化/)
+   kept(t,'model',1);kept(t,'model',2)
+   t.pick('column',(column+1)%3);retained(t,'second')
+ }
+})

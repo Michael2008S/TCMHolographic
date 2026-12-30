@@ -1977,6 +1977,10 @@ export function seminarLinks(shelves,version,s){
      selection={pair:version===119||version===100?1:0,liquid:version===67||version===228?1:0,mask:version===18||version===36||version===143?1:7}
      label='把经脉、分工和协作分层读'
    }
+   if(item.version===232){
+     selection={region:version===99?s.region:0,model:version===51||version===219?1:0,mask:version===139?1:version===192?2:3}
+     label='换一张签，核三焦所问'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
