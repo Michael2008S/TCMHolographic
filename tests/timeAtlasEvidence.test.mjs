@@ -267,3 +267,29 @@ test('V5.157 三组分别核对方向、撤端、换起点、保留生理词签�
    assert.equal((out.links[2].selection.pattern^other.links[2].selection.pattern),63)
  }
 })
+
+test('V5.158 面舌脉分开撤卡，脉的记录不依赖借喻，血的职分不能换成流量',()=>{
+ const t=open(158,{spot:2})
+ solve(t,'有此材料','两种')
+ t.pick('beat',0);retained(t,'first')
+ assert.match(solve(t,'有此材料','一种').plot,/有搏动/)
+ t.pick('shape',0);solve(t,'有此材料','没有')
+ assert(!t.pick('remove',0).waiting)
+ t.pick('remove',2);retained(t,'second')
+ solve(t,'本栏空缺','没有')
+ t.pick('spot',1)
+ assert.doesNotMatch(t.read().controls,/火势/)
+ t.pick('mode',1);t.pick('shape',0)
+ solve(t,'本栏空缺','有此材料')
+ for(const [spot,job]of ['推动','储藏调节','约束','协助运行','化生来源'].entries()){
+   const x=solve(open(158,{mode:2,spot}),job,'不能换算')
+   assert.equal(x.links[0].selection.job,spot)
+   assert.doesNotMatch(x.plot,/\d+\s*(毫升|mL)/i)
+ }
+ for(const [spot,head]of ['五液','五声','五变'].entries())for(let organ=0;organ<5;organ++){
+   const x=solve(open(158,{mode:3,spot,organ}),head,'有此材料')
+   assert.equal(x.teachers[0].index,13+spot)
+   assert.deepEqual(x.links[0].selection,{tab:2,axis:13+spot,organ})
+ }
+ for(const [spot,label]of ['方位','时位','活动特征'].entries())solve(open(158,{mode:4,spot}),label,'有此材料')
+})

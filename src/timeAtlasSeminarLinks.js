@@ -1077,6 +1077,17 @@ export function seminarLinks(shelves,version,s){
      else continue
      label='并看两端 · 三组升降'
    }
+   if(item.version===158){
+     if(version===13&&s.organ===1)selection={spot:s.part===2?1:2}
+     else if(version===47&&s.tab===0)selection={mode:2,spot:s.job}
+     else if(version===74&&s.tab!==3)selection={spot:s.tab===1?1:0}
+     else if(version===101&&s.tab===1)selection={mode:2,spot:1}
+     else if(version===114&&s.tab===0&&[1,2].includes(s.slot))selection={mode:3,spot:s.slot,organ:s.organ}
+     else if(version===151&&!s.caseNo)selection={mode:2,spot:1}
+     else if(version===154&&s.organ===1)selection={mode:4}
+     else continue
+     label='比较来路 · 心与血'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
