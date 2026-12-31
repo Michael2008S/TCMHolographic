@@ -16,6 +16,10 @@ export async function packagedBuild(output,os,arch,page,version){
  const service=os==='darwin'
    ?join(output,'mac-arm64','观络.app','Contents','Resources','guanluo')
    :join(output,platform+(arch==='x64'?'':'-'+arch)+'-unpacked','resources','guanluo')
+ return installedBuild(service,page,version)
+}
+
+export async function installedBuild(service,page,version){
  const info=buildInfo(page.toString('utf8'),version)
  const installed=JSON.parse(await readFile(join(service,'build-info.json')))
  assert.deepEqual(installed,info)
@@ -24,7 +28,24 @@ export async function packagedBuild(output,os,arch,page,version){
  return info
 }
 
+export async function testedHash(file,output,platform){
+ const hash=createHash('sha256').update(await readFile(file)).digest('hex')
+ if(platform==='win32'||platform==='darwin'){
+   const expected=(await readFile(join(output,'tested.sha256'),'utf8')).trim()
+   assert.equal(hash,expected,'安装验收后安装包发生变化')
+ }
+ return hash
+}
+
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ if(process.argv[2]==='--installed'){
+   const service=join(process.argv[3],'resources','guanluo')
+   const info=await installedBuild(service,await readFile('dist/index.html'),pkg.version)
+   console.log('Verified installed build and page',info.version,info.id)
+ }else await collect()
+}
+
+async function collect(){
  const {platform,arch}=process
  const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
  assert.equal(commit,process.env.GITHUB_SHA)
@@ -40,7 +61,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const out='release/verified'
  await mkdir(out)
  await copyFile(installer,join(out,file),constants.COPYFILE_EXCL)
- const sha256=createHash('sha256').update(await readFile(join(out,file))).digest('hex')
+ const sha256=await testedHash(join(out,file),output,platform)
  const record={...info,commit,target,file,size:src.size,sha256}
  await writeFile(join(out,target+'.json'),JSON.stringify(record,null,2)+'\n')
  console.log(record)

@@ -1,6 +1,7 @@
 import {execFileSync,spawnSync} from 'node:child_process'
-import {openSync,readSync,closeSync,readdirSync,realpathSync,readlinkSync} from 'node:fs'
+import {chmodSync,openSync,readSync,closeSync,lstatSync,mkdtempSync,readdirSync,realpathSync,readlinkSync,rmSync} from 'node:fs'
 import {join,sep} from 'node:path'
+import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 
 export function run(command,...args){
@@ -28,6 +29,57 @@ export function chooseTeam(appList,installerList,requested){
 }
 
 const magic=new Set(['feedfacf','cffaedfe','feedface','cefaedfe','cafebabe','bebafeca','cafebabf','bfbafeca'])
+// pkgbuild installs as root. A restricted build umask must not make the app
+// readable only by root. Touch only staged files, never the caller's umask.
+export function prepareMacBundle(bundle){
+ requireValue(lstatSync(bundle).isDirectory()&&bundle.endsWith('.app'),'应用目录不能是链接')
+ const root=realpathSync(bundle)
+ const changes=[]
+ function collect(path){
+  const st=lstatSync(path)
+  if(st.isSymbolicLink()){
+   requireValue(!readlinkSync(path).startsWith('/')&&realpathSync(path).startsWith(root+sep),'应用内链接越界 '+path)
+   return
+  }
+  requireValue(st.isDirectory()||st.isFile()&&st.nlink===1,'不支持的文件或硬链接 '+path)
+  const target=st.isDirectory()||(st.mode&0o100)?0o755:0o644
+  if((st.mode&0o7777)!==target)changes.push([path,target])
+  if(st.isDirectory())for(const name of readdirSync(path))collect(join(path,name))
+ }
+ collect(root)
+ for(const [path,mode] of changes)chmodSync(path,mode)
+}
+
+// Inspect the permissions encoded by the installer. Expanding as its creator
+// and checking the signature alone cannot catch owner-only access.
+export function checkMacManifest(text){
+ const app='./观络.app'
+ const rows=new Map()
+ for(const line of text.trim().split('\n')){
+  const [path,mode,uid,gid,...rest]=line.split('\t')
+  requireValue(!rest.length&&path&&/^[0-7]+$/.test(mode)&&uid==='0'&&gid==='0'&&!rows.has(path),'安装清单异常')
+  rows.set(path,mode)
+  if(path==='.'&&mode==='0')continue
+  requireValue(mode==='40755'||mode==='100644'||mode==='100755'||/^120[0-7]{3}$/.test(mode),'安装后用户无法安全访问 '+path)
+ }
+ for(const folder of ['','/Contents','/Contents/MacOS','/Contents/Resources','/Contents/_CodeSignature']){
+  requireValue(rows.get(app+folder)==='40755','安装包缺少必要目录 '+folder)
+ }
+ for(const file of ['Info.plist','Resources/app.asar','_CodeSignature/CodeResources']){
+  requireValue(rows.get(app+'/Contents/'+file)==='100644','安装包资源权限不符合要求 '+file)
+ }
+ requireValue(rows.get(app+'/Contents/MacOS/观络')==='100755','安装包缺少可执行入口')
+}
+export function verifyMacPackage(installer){
+ const dir=mkdtempSync(join(tmpdir(),'guanluo-bom-'))
+ try{
+  run('/usr/sbin/pkgutil','--expand',installer,join(dir,'pkg'))
+  checkMacManifest(run('/usr/bin/lsbom','-p','fmug',join(dir,'pkg/Bom')))
+  console.log('安装包权限检查通过')
+ }finally{
+  rmSync(dir,{recursive:true,force:true})
+ }
+}
 function native(file){
  const fd=openSync(file,'r'),buf=Buffer.alloc(4)
  try{readSync(fd,buf,0,4,0)}finally{closeSync(fd)}
@@ -86,5 +138,7 @@ export function signApp(bundle,identity){
   const entitlements=identity&&folder.endsWith('.app')?['--entitlements',plist(folder===containers.at(-1)?'mac-entitlements.plist':'mac-helper.plist')]:[]
   run('/usr/bin/codesign',...base,...entitlements,folder)
  }
+ // Signing may create new _CodeSignature directories and files.
+ prepareMacBundle(bundle)
  verifyApp(bundle,identity?.team)
 }

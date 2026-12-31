@@ -8,7 +8,7 @@ import {scratch} from '../tools/workspace-cleanup.mjs'
 import {stageService} from '../tools/service-files.mjs'
 import {stageStats} from './stats-build.mjs'
 import {desktopTarget} from './targets.mjs'
-import {signApp} from './mac-sign.mjs'
+import {signApp,verifyMacPackage} from './mac-sign.mjs'
 import pkg from '../package.json' with {type:'json'}
 import deps from './package.json' with {type:'json'}
 import sums from './node_modules/electron/checksums.json' with {type:'json'}
@@ -71,6 +71,7 @@ async function buildDesktop(root){
   if(!appOnly){
    const installer=join(output,artifact.replace('${version}',pkg.version))
    tool('pkgbuild','--component',bundle,'--install-location','/Applications','--identifier',config.appId,'--version',pkg.version.split('-')[0],installer)
+   if(arch==='arm64')verifyMacPackage(installer)
   }
  }
 }

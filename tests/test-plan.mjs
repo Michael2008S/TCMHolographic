@@ -102,6 +102,10 @@ export function plan(mode,paths=[]){
        keys.push(...smoke)
        continue
      }
+     if(['desktop/build.mjs','desktop/mac-distribution.mjs','desktop/mac-sign.mjs','desktop/test-mac.sh','desktop/test-windows.ps1','tests/mac-package.test.mjs'].includes(path)){
+       keys.push('core/portable')
+       continue
+     }
      if(path==='tests/compatVersions.mjs'){
        keys.push('v47/receiverPreview','v421/defaultReceiver')
        continue
@@ -115,7 +119,7 @@ export function plan(mode,paths=[]){
        }
        continue
      }
-     if(['desktop/release-check.mjs','desktop/collect.mjs','.github/workflows/desktop.yml','tools/portable.py','docs/guide-trial.html','tools/downloads.mjs','docs/published-preview.json'].includes(path)){
+     if(['tools/cloud_preview.py','.github/workflows/cloud-preview.yml','desktop/release-check.mjs','desktop/collect.mjs','.github/workflows/desktop.yml','tools/portable.py','docs/guide-trial.html','tools/downloads.mjs','docs/published-preview.json'].includes(path)){
        keys.push('core/portable')
        continue
      }

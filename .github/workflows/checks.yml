@@ -74,3 +74,12 @@ jobs:
             .work/validation-*/.work/next/compatibility.json
             .work/validation-*/.work/next/check-*.json
             .work/validation-*/.work/next/receiver-*.png
+
+  preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Michael2008S/TCMHolographic'
+    needs: verify
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+    uses: ./.github/workflows/cloud-preview.yml
