@@ -606,6 +606,22 @@ const entries=[
  [244,{},'PAR2TWJV2'],
  [244,{},'PARBD8FDT'],
  [244,{"pattern":6},'PARS558XW'],
+ [245,{},'PBRCSMQCZ'],
+ [245,{"way":6},'PBRYZCMJQ'],
+ [245,{"way":6},'PBRXG44NX'],
+ [245,{},'PBRM88BXR'],
+ [245,{},'PBR8Y62ZL'],
+ [245,{"target":1,"packet":1},'PBRLBAML2'],
+ [245,{"target":1,"packet":1},'PBRUGM98N'],
+ [245,{"target":2,"packet":2},'PBRSPMHRZ'],
+ [245,{"way":0},'PBRX4HVY8'],
+ [245,{"way":1},'PBR76A9WB'],
+ [245,{"way":2},'PBRR3DCEQ'],
+ [245,{"way":3},'PBR2CPRJ6'],
+ [245,{"way":4},'PBRYUTBB5'],
+ [245,{"way":5},'PBRUFJKH6'],
+ [245,{"way":7},'PBR3D3FVN'],
+ [245,{"way":8},'PBRFLZUUG'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

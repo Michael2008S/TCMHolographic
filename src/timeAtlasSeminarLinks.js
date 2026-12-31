@@ -2044,6 +2044,11 @@ export function seminarLinks(shelves,version,s){
      selection={pattern,at:Number.isInteger(s.at)&&s.at>=0&&s.at<6?s.at:1,firstOp:version===184&&s.op<=3?s.op:0,scope:Number(version===217&&s.lens===4)}
      label='并排记两路，再倒查可能的起图'
    }
+   if(item.version===245){
+     const target=version===151?(s.caseNo?1:2):version===229||version===210?2:version===109?1:0
+     selection={target,packet:target,way:version===26||version===109?s.clue:version===244||version===184?6:4}
+     label='按职分回查九种来路'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

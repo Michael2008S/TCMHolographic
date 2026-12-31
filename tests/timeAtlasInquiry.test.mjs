@@ -1909,3 +1909,20 @@ test('V5.244 六十四图倒查两步，可逆必还原。取中留四解，隐�
  t.pick('firstOp',3);solve(t,'逐位相同','正好四种')
  t.pick('clue',2);retained(t,'first');recheck(t,'second','其他多种')
 })
+
+test('V5.245 九类取象从三个目标倒查，移除图不动观察，换目标不把材料一并挪走',()=>{
+ for(let packet=0;packet<3;packet++)for(let way=0;way<9;way++){
+   const t=open(245,{packet,target:packet,way})
+   const a=way===1&&packet!==2?'对照观察':[0,6].includes(way)||way===4&&packet!==0||way===3&&packet===2?'借一特征':'另找材料'
+   solve(t,'有本项说明',a)
+   if(a==='借一特征'){
+     t.pick('mask',3);retained(t,'first');recheck(t,'second','另找材料')
+   }else kept(t,'mask',3)
+   t.pick('target',(packet+1)%3);assert.equal(t.s.packet,packet);solve(t,'两栏不够','另找材料')
+ }
+ const t=open(245,{target:1,packet:1,way:4})
+ solve(t,'有本项说明','借一特征')
+ kept(t,'view',1);t.pick('view',2);retained(t,'first');recheck(t,'second','另找材料')
+ solve(open(245,{mask:4,way:0}),'两栏不够','借一特征')
+ solve(open(245,{mask:1,way:1}),'只留所见','对照观察')
+})
