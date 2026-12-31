@@ -1936,6 +1936,20 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('mask',2);await chooseLabel('second','角色待核');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(252);await act('restart',0)
+ await act('m0',6);await act('r0',1);await act('r0',5)
+ await chooseLabel('first','新转待核');await chooseLabel('second','正好相符');await act('grade',0)
+ await has('studyHeading',/两处都对/);await act('t0',1);await has('studyHeading',/两处都对/);await act('edition',1);await act('t1',0);await act('edition',0)
+ await act('f0',1);await chooseLabel('first','仍有支持');await chooseLabel('second','正好相符')
+ await act('grade',0);await has('studyHeading',/两处都对/);await fits()
+
+ await act('t0',0);await act('r0',2);await act('t0',1)
+ assert.equal(await button('f0',1).getAttribute('aria-pressed'),'true')
+ assert.equal(await button('r0',4).getAttribute('aria-pressed'),'true')
+ assert.equal(await button('r0',1).getAttribute('aria-pressed'),'true')
+ await act('t0',0);assert.equal(await button('r0',0).getAttribute('aria-pressed'),'true')
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -2059,3 +2059,35 @@ test('V5.251 六件事的两种视角覆盖七种术语，受制与施制共用�
  }
  assert.equal(seen.size,7)
 })
+
+test('V5.252 双稿各时点的八种异议，替代理由、接续前提、原本欠缺和漏框分开',()=>{
+ for(const edition of [0,1])for(const time of [0,1])for(let mask=0;mask<8;mask++){
+   const a=!!(mask&1),b=time&&!!(mask&2)
+   const keep=[a||b&&edition===1,a||b&&edition===0,time&&a&&!!(mask&4)]
+   const lost=keep.reduce((x,y,i)=>x+(!y&&(i!==2||time)?1<<i:0),0)
+   const t=open(252,{edition,['m'+edition]:mask,['r'+edition]:lost,['t'+edition]:time})
+   const firstView=t.read().plot
+   assert.match(firstView,time?mask&2?/独立旁注在图中/:/独立旁注已撤下/:/独立旁注尚未补记/)
+   assert.doesNotMatch(firstView,/新失据 /)
+   const answer=i=>keep[i]?'仍有支持':i===2&&!time?'原就缺项':'新转待核'
+   assert.match(solve(t,answer(0),'正好相符').plot,/范围恰好/)
+   t.pick('f'+edition,1);retained(t,'second');recheck(t,'first',answer(1))
+   t.pick('f'+edition,2);retained(t,'second');recheck(t,'first',answer(2))
+   t.pick('r'+edition,lost^2);retained(t,'first');recheck(t,'second','差一处')
+   t.pick('r'+edition,lost^3);recheck(t,'second','至少两处')
+ }
+ const t=open(252)
+ t.pick('f0',2);t.pick('m0',6);t.pick('r0',1);t.pick('r0',5)
+ solve(t,'新转待核','正好相符')
+ const saved={...t.s}
+ t.pick('t0',1);assert.deepEqual(t.s,saved)
+ t.pick('edition',1);t.pick('t1',0);t.pick('m1',6)
+ t.pick('edition',0)
+ assert.deepEqual([t.s.f0,t.s.r0,t.s.m0,t.s.t0],[2,5,6,1])
+ t.pick('t0',0);assert.deepEqual([t.s.m0,t.s.r0,t.s.f0],[7,0,0])
+ t.pick('m0',6);t.pick('r0',2);t.pick('f0',1)
+ t.pick('t0',1);assert.deepEqual([t.s.m0,t.s.r0,t.s.f0],[6,5,2])
+ t.pick('m0',7);solve(t,'仍有支持','至少两处');assert.equal(t.s.f0,2)
+ t.pick('t0',0);assert.deepEqual([t.s.m0,t.s.r0,t.s.f0],[6,2,1])
+ t.pick('edition',1);assert.deepEqual([t.s.t1,t.s.m1],[0,6])
+})

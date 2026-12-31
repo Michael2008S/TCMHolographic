@@ -2086,6 +2086,11 @@ export function seminarLinks(shelves,version,s){
      selection={event:[0,1,2,3,3,4,5][relation],speaker:Number((relation===4)!==Boolean(version===94&&s.reverse)),time:version===215&&s.moment===0?0:1}
      label='换叙述角度，保留同一条关系'
    }
+   if(item.version===252){
+     const edition=Number(version===106?s.formula===1:version===215?s.mode===1:version===251&&s.plan===1)
+     selection={edition,['t'+edition]:Number(!(version===215&&s.mode===3&&!s.moment||version===251&&!s.time))}
+     label='发起异议，再找独立支持'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
