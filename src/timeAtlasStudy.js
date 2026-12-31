@@ -76,7 +76,9 @@ export function setupStudy($,render,studySource){
    lesson=target
    tabAnswers={}
    state={...lesson.initial,...(patch??memory.get(v))}
-   if(!lesson.render)load()
+   // The first visit to a base lesson also loads its cross-links. Return
+   // that promise so a reader marks the destination after the final render.
+   if(!lesson.render||!expanded&&!failed)load()
    answer=undefined
    $('left').scrollTop=$('right').scrollTop=screen.scrollTop=0
    $('center').click()
@@ -96,6 +98,14 @@ export function setupStudy($,render,studySource){
    const prev=trail.at(-1)
    $('studyTrail').hidden=!prev
    if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>')
+ }
+ function keysEntry(){
+   const {tab,layer,mech}=state
+   const v=lesson.version
+   const mode=v===23&&tab===2?0:(v===40&&tab===2||v===118&&tab===1)?1:v===83&&tab===2?2:null
+   if(mode==null)return ''
+   const scope=!mode&&layer===3&&mech<=2?2-mech:0
+   return `<button class="phOpen" data-six-keys="" data-keys-mode="${mode}" data-keys-scope="${scope}" aria-haspopup="dialog">${mode===2?'十九病机选例':'病机关键条件'}</button>`
  }
  function update(on,clock,clocks){
   active=on;kit.clock=clock;kit.clocks=clocks
@@ -129,7 +139,7 @@ export function setupStudy($,render,studySource){
   const {controls,plot,caption,bodyText,contrast,refs,quiz}=view
   $('studyHeading').textContent=view.title
   $('studyHeading').title=view.title
-  fill('studyOptions',controls)
+  fill('studyOptions',controls+keysEntry())
   fill('studyGraphic',plot)
   $('studyCaption').textContent=caption
   fill('studyText',`<p>${bodyText}</p><p class="studyThink">${contrast}</p>`)

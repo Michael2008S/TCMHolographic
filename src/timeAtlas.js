@@ -204,9 +204,9 @@ function jump(ms,label='手动选时'){
 function takeSix(destination,branch,name,options){
  const ms=destination==='time'||destination==='yi'?takeSixTime(a,branch):a.ms
  guideView.leave()
- mode=destination==='time'?0:destination==='motion'?3:destination==='measure'?7:6
+ mode=destination==='time'?0:destination==='motion'?3:destination==='study'?7:6
  let ready
- if(mode===7)ready=studyView.select(86,{tab:0,branch:+(branch==='子')})
+ if(mode===7)ready=studyView.select(...options)
  else if(destination==='motion')motionView.example(false,options.motion)
  else if(destination==='family')yiView.showFamily(name,options)
  else if(mode===6)yiView.showDay()
@@ -270,7 +270,7 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
- if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null){
+ if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null||d.sixKeys!=null){
    sixView.open(b,a)
    return
  }

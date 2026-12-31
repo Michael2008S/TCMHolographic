@@ -1,0 +1,279 @@
+{
+  "entry_path": "prompts/six-keys.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "two-readings": [
+          ["html_exists","button#mkMode1"]
+        ]
+      }
+    },
+    {
+      "id": "key",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMode1",
+          "value": "mkMode1"
+        }
+      },
+      "checks": {
+        "two-readings": [
+          ["html_text","span#mkCopies","=","3 处 · 1 条"],
+          ["html_text","span#mkSide0","=","脉位不合"],
+          ["html_text","span#mkSide1","=","两项相合"],
+          ["html_attr","button#mkPulse1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "fold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "key#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkEcho",
+          "value": "mkEcho"
+        }
+      },
+      "checks": {
+        "copies": [
+          ["html_text","span#mkCopies","=","1 处 · 1 条"],
+          ["html_text","span#mkSide0","=","脉位不合"],
+          ["html_text","span#mkSide1","=","两项相合"]
+        ]
+      }
+    },
+    {
+      "id": "drop",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fold#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkHeat",
+          "value": "mkHeat"
+        }
+      },
+      "checks": {
+        "copies": [
+          ["html_count","span#mkCopies","=",0],
+          ["html_text","span#mkSide0","=","脉位不合"],
+          ["html_text","span#mkSide1","=","缺发热"]
+        ]
+      }
+    },
+    {
+      "id": "scope",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "drop#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMode0",
+          "value": "mkMode0"
+        }
+      },
+      "checks": {
+        "copies": [
+          ["html_text","span#mkBasis","=","缺初记发热"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "scope#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkMode1",
+          "value": "mkMode1"
+        }
+      },
+      "checks": {
+        "copies": [
+          ["html_text","span#mkSide0","=","脉位不合"],
+          ["html_text","span#mkSide1","=","缺发热"]
+        ]
+      }
+    },
+    {
+      "id": "recover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "back#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkHeat",
+          "value": "mkHeat"
+        }
+      },
+      "checks": {
+        "unrecorded": [
+          ["html_text","span#mkCopies","=","1 处 · 1 条"],
+          ["html_text","span#mkSide0","=","脉位不合"],
+          ["html_text","span#mkSide1","=","两项相合"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "recover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkPulse0",
+          "value": "mkPulse0"
+        }
+      },
+      "checks": {
+        "unrecorded": [
+          ["html_text","span#mkSide0","=","缺脉位"],
+          ["html_text","span#mkSide1","=","缺脉位"]
+        ]
+      }
+    },
+    {
+      "id": "surface",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkPulse2",
+          "value": "mkPulse2"
+        }
+      },
+      "checks": {
+        "unrecorded": [
+          ["html_text","span#mkSide0","=","两项相合"],
+          ["html_text","span#mkSide1","=","脉位不合"]
+        ]
+      }
+    },
+    {
+      "id": "count",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "surface#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer1",
+          "value": "mkAnswer1"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#mkMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "name",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "count#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer0",
+          "value": "mkAnswer0"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#mkMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "pulse",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "name#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkAnswer2",
+          "value": "mkAnswer2"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#mkMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "cold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pulse#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkCold",
+          "value": "mkCold"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#mkSide0","=","缺恶寒"],
+          ["html_text","span#mkSide1","=","脉位不合"],
+          ["html_text","span#mkMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "lesson",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cold#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkLogic",
+          "value": "mkLogic"
+        }
+      },
+      "checks": {
+        "compare-lesson": [
+          ["html_text","span#mkHost","=","三段记录"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

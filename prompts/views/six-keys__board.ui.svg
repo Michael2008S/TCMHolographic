@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="940" viewBox="0 0 760 940" aria-labelledby="title desc">
+<title id="title">病机关键条件 · 找关键</title>
+<desc id="desc">初记的发热写了三处。甲乙两栏各有两条所需线索，改变脉位再独立核对。底部的六经试读不改本题。</desc>
+<defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#123434"/><stop offset="1" stop-color="#0c2828"/></linearGradient>
+<g id="join" fill="none" stroke="#527f76" stroke-width="1.5"><path d="M0 0h12l12 18h22M0 36h12l12-18"/><circle cx="24" cy="18" r="3" fill="#84c9b8"/></g></defs>
+<g font-family="PingFang SC, sans-serif" fill="#e3eee9">
+<rect x="0" y="0" width="760" height="940" fill="#071b1c" stroke="none" rx="0"/>
+<rect x="1" y="1" width="758" height="938" fill="#0c2728" stroke="#365c53" rx="16"/>
+<g aria-label="课程与读法">
+<text x="24" y="46" font-size="28" fill="#f6cc88" font-weight="600" font-family="Songti SC, STSong, serif">病机关键条件</text>
+<text x="222" y="45" font-size="16" fill="#88e1cd" font-weight="600">太阴　丑时 · 临卦</text>
+<rect x="634" y="19" width="102" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="685" y="44" font-size="15" fill="#e3eee9" text-anchor="middle">返回提纲</text>
+<path d="M24 73h712" stroke="#335756" stroke-width="1"/>
+<text x="140" y="110" font-size="16" fill="#abc7c0" text-anchor="middle">划范围</text>
+<path d="M24 123h232" stroke="#335756" stroke-width="1"/>
+<rect x="264" y="84" width="232" height="38" fill="#163432" stroke="none" rx="3"/>
+<text x="380" y="110" font-size="16" fill="#f6cc88" font-weight="600" text-anchor="middle">找关键</text>
+<path d="M264 123h232" stroke="#f6cc88" stroke-width="3"/>
+<text x="620" y="110" font-size="16" fill="#abc7c0" text-anchor="middle">十九病机选例</text>
+<path d="M504 123h232" stroke="#335756" stroke-width="1"/>
+</g>
+<g aria-label="同一份初记">
+<text x="24" y="157" font-size="19" fill="#f6cc88" font-weight="600">初记</text>
+<text x="84" y="157" font-size="15" fill="#abc7c0">课堂改编 · 点发热或恶寒可撤下，脉位另选</text>
+<rect x="24" y="174" width="105" height="38" fill="#88e1cd" stroke="#88e1cd" rx="7"/>
+<text x="76.5" y="199" font-size="15" fill="#0a2724" font-weight="600" text-anchor="middle">发热</text>
+<rect x="137" y="174" width="105" height="38" fill="#88e1cd" stroke="#88e1cd" rx="7"/>
+<text x="189.5" y="199" font-size="15" fill="#0a2724" font-weight="600" text-anchor="middle">恶寒</text>
+<text x="258" y="199" font-size="15" fill="#f6cc88" font-weight="600">3 处 · 1 条</text>
+<rect x="363" y="174" width="105" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="415.5" y="199" font-size="15" fill="#88e1cd" text-anchor="middle">合并重抄</text>
+<rect x="488" y="174" width="77.33333333333333" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="526.6666666666666" y="199" font-size="15" fill="#e3eee9" text-anchor="middle">未记</text>
+<rect x="573.3333333333334" y="174" width="77.33333333333333" height="38" fill="#88e1cd" stroke="#88e1cd" rx="7"/>
+<text x="612" y="199" font-size="15" fill="#0a2724" font-weight="600" text-anchor="middle">脉沉</text>
+<rect x="658.6666666666666" y="174" width="77.33333333333333" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="697.3333333333333" y="199" font-size="15" fill="#e3eee9" text-anchor="middle">脉浮</text>
+</g>
+<g aria-label="两份材料分别核对">
+<rect x="24" y="230" width="352" height="193" fill="url(#paper)" stroke="#335756" rx="11"/>
+<text x="40" y="262" font-size="19" fill="#e3eee9" font-weight="600" font-family="Songti SC, STSong, serif">甲 · 太阳提纲</text>
+<text x="40" y="289" font-size="15" fill="#abc7c0">只取两项，头项材料仍缺</text>
+<path d="M40 302h320" stroke="#335756" stroke-width="1"/>
+<text x="40" y="331" font-size="16" fill="#e3eee9" font-weight="600">恶寒</text>
+<text x="110" y="331" font-size="15" fill="#88e1cd">已记</text>
+<text x="40" y="367" font-size="16" fill="#e3eee9" font-weight="600">脉浮</text>
+<text x="110" y="367" font-size="15" fill="#f6cc88">相反</text>
+<use href="#join" x="163" y="325"/>
+<text x="296" y="350" font-size="19" fill="#f6cc88" font-weight="600" text-anchor="middle">脉位不合</text>
+<rect x="40" y="375" width="320" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="200" y="400" font-size="15" fill="#88e1cd" text-anchor="middle">查太阳脉浮</text>
+<rect x="384" y="230" width="352" height="193" fill="url(#paper)" stroke="#335756" rx="11"/>
+<text x="400" y="262" font-size="19" fill="#e3eee9" font-weight="600" font-family="Songti SC, STSong, serif">乙 · 少阴另段</text>
+<text x="400" y="289" font-size="15" fill="#abc7c0">初起另例，和提纲分开读</text>
+<path d="M400 302h320" stroke="#335756" stroke-width="1"/>
+<text x="400" y="331" font-size="16" fill="#e3eee9" font-weight="600">发热</text>
+<text x="470" y="331" font-size="15" fill="#88e1cd">已记</text>
+<text x="400" y="367" font-size="16" fill="#e3eee9" font-weight="600">脉沉</text>
+<text x="470" y="367" font-size="15" fill="#88e1cd">相合</text>
+<use href="#join" x="523" y="325"/>
+<text x="656" y="350" font-size="19" fill="#88e1cd" font-weight="600" text-anchor="middle">两项相合</text>
+<rect x="400" y="375" width="320" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="560" y="400" font-size="15" fill="#88e1cd" text-anchor="middle">查少阴提纲</text>
+</g>
+<g aria-label="课堂问题">
+<rect x="24" y="439" width="712" height="126" fill="#102e30" stroke="#335756" rx="10"/>
+<text x="40" y="469" font-size="17" fill="#e3eee9" font-weight="600">热与恶寒都在，换什么能让两栏对调？</text>
+<text x="651" y="469" font-size="15" fill="#f6cc88" font-weight="600">尚未作答</text>
+<rect x="40" y="482" width="221.33333333333334" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="150.66666666666669" y="507" font-size="15" fill="#e3eee9" text-anchor="middle">病名</text>
+<rect x="269.33333333333337" y="482" width="221.33333333333334" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="380.00000000000006" y="507" font-size="15" fill="#e3eee9" text-anchor="middle">抄录次数</text>
+<rect x="498.6666666666667" y="482" width="221.33333333333334" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="609.3333333333334" y="507" font-size="15" fill="#e3eee9" text-anchor="middle">脉位</text>
+<text x="40" y="547" font-size="15" fill="#abc7c0">只核对列出的线索。要抓主证，先比较哪项能改变读法。</text>
+<rect x="24" y="577" width="352" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="200" y="602" font-size="15" fill="#88e1cd" text-anchor="middle">三段记录</text>
+<rect x="384" y="577" width="352" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="560" y="602" font-size="15" fill="#88e1cd" text-anchor="middle">换所问</text>
+</g>
+<g aria-label="六经试读">
+<path d="M24 636h712" stroke="#335756" stroke-width="1"/>
+<text x="24" y="666" font-size="17" fill="#f6cc88" font-weight="600">六经试读</text>
+<text x="119" y="666" font-size="15" fill="#abc7c0">经名和时辰不参与上方判断</text>
+<rect x="24" y="680" width="112" height="38" fill="#88e1cd" stroke="#88e1cd" rx="7"/>
+<text x="80" y="705" font-size="15" fill="#0a2724" font-weight="600" text-anchor="middle">太阴</text>
+<rect x="144" y="680" width="112" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="200" y="705" font-size="15" fill="#e3eee9" text-anchor="middle">少阴</text>
+<rect x="264" y="680" width="112" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="320" y="705" font-size="15" fill="#e3eee9" text-anchor="middle">厥阴</text>
+<rect x="384" y="680" width="112" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="440" y="705" font-size="15" fill="#e3eee9" text-anchor="middle">少阳</text>
+<rect x="504" y="680" width="112" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="560" y="705" font-size="15" fill="#e3eee9" text-anchor="middle">太阳</text>
+<rect x="624" y="680" width="112" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="680" y="705" font-size="15" fill="#e3eee9" text-anchor="middle">阳明</text>
+<rect x="24" y="726" width="172" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="110" y="751" font-size="15" fill="#88e1cd" text-anchor="middle">六经提纲</text>
+<rect x="204" y="726" width="172" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="290" y="751" font-size="15" fill="#88e1cd" text-anchor="middle">同症异机对读</text>
+<rect x="384" y="726" width="172" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="470" y="751" font-size="15" fill="#88e1cd" text-anchor="middle">三阴三阳开合枢</text>
+<rect x="564" y="726" width="172" height="38" fill="#0c2728" stroke="#416360" rx="7"/>
+<text x="650" y="751" font-size="15" fill="#88e1cd" text-anchor="middle">六经时相辨析</text>
+<rect x="24" y="772" width="232" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="140" y="797" font-size="15" fill="#e3eee9" text-anchor="middle">亥时 · 坤</text>
+<rect x="264" y="772" width="232" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="380" y="797" font-size="15" fill="#e3eee9" text-anchor="middle">子时 · 复</text>
+<rect x="504" y="772" width="232" height="38" fill="#88e1cd" stroke="#88e1cd" rx="7"/>
+<text x="620" y="797" font-size="15" fill="#0a2724" font-weight="600" text-anchor="middle">丑时 · 临</text>
+<rect x="24" y="818" width="232" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="140" y="843" font-size="15" fill="#e3eee9" text-anchor="middle">看时相对读</text>
+<rect x="264" y="818" width="232" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="380" y="843" font-size="15" fill="#e3eee9" text-anchor="middle">带到天人时序</text>
+<rect x="504" y="818" width="232" height="38" fill="#143737" stroke="#416360" rx="7"/>
+<text x="620" y="843" font-size="15" fill="#e3eee9" text-anchor="middle">带到医易同观</text>
+<text x="24" y="886" font-size="15" fill="#abc7c0">仅供文献辨读，不据此诊疗或开方。试读不改钟表。</text>
+<text x="24" y="912" font-size="15" fill="#abc7c0">带到时序或日图时，同支保留分钟，换支取当日时辰中心并结束旧对照。</text>
+</g>
+</g></svg>

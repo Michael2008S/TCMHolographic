@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {quizChecks} from './six-keys-quiz.mjs'
 export async function checkTimeAtlas({p,phone,tap,shot}){
  const ui=p.locator('#timeAtlas')
  const checkClosed=async()=>{
@@ -590,6 +591,8 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await checkSixGates({p,ui,click,text,phone,shot})
  await click('#reset')
  await checkSixPhases({p,ui,click,text,phone,shot})
+ await click('#reset')
+ await checkSixKeys({p,ui,click,text,phone,shot})
  await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
@@ -1276,23 +1279,24 @@ async function checkGateMotion(p,panel){
 // Replay from the precise parent of each action. Read real controls including
 // the host clock and destination titles after leaving the reader.
 async function replaySixStories(ui,click,lesson){
- const phases=lesson==='phases'
+ const phases=lesson==='phases',keys=lesson==='keys'
  const panel=ui.locator('#sixPanel')
  const begin=async()=>{
    for(let n=0;n<3&&await panel.isVisible();n++){
-     await click('#sixPanel :is(#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
+     await click('#sixPanel :is(#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
    }
-   // The moon exercise exits to the study room, where calendar controls
+   // Some actions exit to the study room, where calendar controls
    // are hidden. Return through the same tab the learner would use.
    if(await ui.locator('[data-mode="7"][aria-pressed=true]').count())await click('[data-mode="0"]')
    await click('#reset')
    await ui.locator('#hour').fill('02:18')
    await ui.locator('#hour').blur()
    await click('#sixEntries [data-six-outline]')
-   await click(phases?'#olPhases':'#olGates')
+   await click(keys?'#olKeys':phases?'#olPhases':'#olGates')
  }
  let count=0
- for(const key of phases?['scope','relative','scales','link']:['roles','relation','link']){
+ const cases=keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
+ for(const key of cases){
    const {steps}=JSON.parse(readFileSync(new URL('./six-'+lesson+'-'+key+'.json',import.meta.url)))
    const paths=new Map()
    let current
@@ -1307,18 +1311,34 @@ async function replaySixStories(ui,click,lesson){
      current=step.id
      paths.set(current,event?[...prefix,event.target]:[])
      const checks=Object.values(step.checks||{}).flat()
+     if(keys&&(!event||/^mk(Mode|Case|Answer)/.test(event.target))){
+       const path=paths.get(current)
+       const last=stem=>Number(path.findLast(b=>b.startsWith(stem))?.at(-1)||0)
+       const mode=last('mkMode')
+       const [question,options,correct,why]=quizChecks[mode===2?2+last('mkCase'):mode]
+       const quiz=panel.locator('.mkQuiz')
+       assert.equal(await quiz.locator('strong').innerText(),question)
+       assert.deepEqual(await quiz.locator('button').allInnerTexts(),options)
+       if(event?.target.startsWith('mkAnswer')){
+         const answer=last('mkAnswer')
+         assert.equal(await quiz.locator('[aria-pressed=true]').innerText(),options[answer])
+         assert.equal(await quiz.locator('#mkMark').innerText(),answer===correct?'答对了':'再想一想')
+         assert.match(await quiz.locator('#mkReasonText').innerText(),why)
+       }
+     }
      if(event?.target==='phMeasure')await ui.locator('#phHost').waitFor()
-     if(phases&&key==='link'){
+     if(keys&&['mkReason','mkLogic','mkPriority','mkFive'].includes(event?.target))await ui.locator('#mkHost').waitFor()
+     if((keys||phases)&&key==='link'){
        // A title and the unchanged clock alone cannot prove that the
        // intended row and branch crossed the lesson boundary.
-       const fields={outline:'ol',compare:'ev',gates:'gt',back:'ol'}
+       const fields={outline:'ol',compare:'ev',gates:'gt',phases:'ph',back:'ol'}
        const prefix=fields[step.id]
        if(prefix){
          const read=id=>ui.locator('#'+prefix+id).innerText()
          assert.equal(await read('Name'),step.id==='back'?'太阴':'厥阴')
          assert.equal(await read('Branch'),'丑')
          assert.equal(await read('Gua'),'临')
-         if(step.id==='back')assert(await ui.locator('#olPhases').evaluate(el=>el.matches(':focus')))
+         if(step.id==='back')assert(await ui.locator(keys?'#olKeys':'#olPhases').evaluate(el=>el.matches(':focus')))
        }
        if(step.id==='board')assert.match(await ui.locator('#sixWhen').innerText(),/^卯时/)
      }
@@ -1347,23 +1367,25 @@ async function replaySixStories(ui,click,lesson){
            default:throw Error('unknown result '+field)
          }
        }
-       return checks.map(([op,q])=>{
+       return checks.map(([op,q,attr])=>{
          if(op==='result')return read(q.slice(7))
          const n=root.querySelectorAll(q).length
          if(op==='html_count')return n
          if(n!==1||!shown(q))throw Error('expected one visible '+q)
+         if(op==='html_attr')return one(q).getAttribute(attr)
          if(op==='html_text')return one(q).innerText.trim()
          if(op==='html_exists')return true
          throw Error(op)
        })
      },checks)
-     for(const [i,[op,q,,want]] of checks.entries()){
-       assert.equal(actual[i],op==='html_exists'?true:want,key+' / '+step.id+' / '+q)
+     for(const [i,check] of checks.entries()){
+       const [op,q]=check
+       assert.equal(actual[i],op==='html_exists'?true:check.at(-1),key+' / '+step.id+' / '+q)
        count++
      }
    }
  }
- assert.equal(count,phases?142:107)
+ assert.equal(count,keys?145:phases?142:107)
 }
 
 async function checkSixPhases({p,ui,click,text,phone,shot}){
@@ -1526,4 +1548,183 @@ async function checkSixPhases({p,ui,click,text,phone,shot}){
  assert.equal(await value('date'),day)
  assert.equal(await value('hour'),'00:00')
  await replaySixStories(ui,click,'phases')
+}
+
+async function checkSixKeys({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-keys]',yi='#yiControls [data-six-keys]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focus=sel=>ui.locator(sel).evaluate(b=>b.matches(':focus'))
+ const value=id=>ui.locator('#'+id).inputValue()
+ const absent=async q=>assert.equal(await panel.locator(q).count(),0,q)
+ const check=async expected=>{
+   for(const [id,value] of Object.entries(expected))assert.equal(await text('#'+id),value,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'课窗无需水平滚动')
+   const spills=await reader.locator('button').evaluateAll(bs=>bs.filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1).map(b=>b.id))
+   assert.deepEqual(spills,[],'切换条件不可裁字')
+ }
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const day=await value('date')
+ await click(entry)
+ await check({mkTerm:'症机',mkName:'太阴',mkBranch:'丑',mkGua:'临'})
+ assert(await focus('#mkMode0'))
+ const live=await ui.locator('#sixAnnounce').elementHandle()
+ await press('mkScope2','mkMiddle','mkAnswer1')
+ await check({mkBasis:'缺复记',mkMark:'答对了'})
+ assert.equal(await reader.locator('.mkVisit').last().innerText(),'末记\n热退')
+ await absent('#mkAgain,#mkCase0,#mkHeat')
+ await press('mkMode1','mkEcho','mkHeat','mkPulse0')
+ await check({mkMark:'尚未作答',mkSide0:'缺脉位',mkSide1:'缺发热、脉位'})
+ await absent('#mkEcho,#mkCopies')
+ assert.doesNotMatch(await live.innerText(),/答对了|处|相合/)
+ await press('mkMode0')
+ await check({mkBasis:'缺初记发热、复记'})
+ await press('mkMode1','mkHeat','mkPulse2','mkAnswer2')
+ await check({mkSide0:'两项相合',mkSide1:'脉位不合',mkCopies:'1 处 · 1 条',mkMark:'答对了'})
+ const cards=await reader.locator('.mkSide').allInnerTexts()
+ assert.match(cards[0],/太阳提纲.*恶寒.*脉浮.*两项相合/s)
+ assert.match(cards[1],/少阴另段.*发热.*脉沉.*脉位不合/s)
+ await shot('six-keys-clues-'+Number(phone))
+ for(const [i,name,term] of [[0,'太阳','脉浮'],[1,'少阴','脉微']]){
+   const id='mkTrace'+i
+   await ui.locator('#'+id).scrollIntoViewIfNeeded()
+   const scroll=await panel.evaluate(el=>el.scrollTop)
+   await press(id)
+   await check({olName:name,olClue0:term,mkHost:'六经提纲',mkClock:'02:18'})
+   assert.equal(await ui.locator('#olClue0').getAttribute('aria-pressed'),'true')
+   await escape()
+   assert(await focus('#'+id))
+   assert(Math.abs(await panel.evaluate(el=>el.scrollTop)-scroll)<2)
+   await check({mkName:'太阴',mkBranch:'丑',mkSide0:'两项相合',mkMark:'答对了'})
+ }
+ await press('mkMode2','mkSeen2','mkVia1','mkStrength1','mkAnswer1')
+ await check({mkPath:'金克木',mkExplain:'金盛，制木太过',mkMark:'答对了'})
+ await shot('six-keys-five-'+Number(phone))
+ await press('mkTrace2')
+ await check({olName:'少阳',olClue2:'目眩'})
+ assert.equal(await ui.locator('#olClue2').getAttribute('aria-pressed'),'true')
+ await press('olBack','mkSeen1')
+ await check({mkObserved:'见面青、脉弦',mkMark:'尚未作答'})
+ assert.match(await text('.mkProbe'),/有直接线索，盛虚仍需另查/)
+ await absent('#mkPath,#mkExplain,#mkStrength1,#mkVia0')
+ assert.doesNotMatch(await live.innerText(),/金克木|金盛|答对了/)
+ await press('mkSeen2','mkVia3','mkStrength1','mkCase4')
+ await check({mkTopic:'暴强直',mkCenter:'风'})
+ await absent('#mkPath,#mkSeen0,#mkStrength1,#mkFive,#mkTrace2')
+ assert.doesNotMatch(await live.innerText(),/脾土|木克土|未展开|色脉/)
+ await press('mkCase0')
+ await check({mkObserved:'待查色脉'})
+ await press('mkBack')
+ assert(await focus(entry))
+ // Preview links preserve the parent lesson. A requested question can
+ // explicitly select a different passage in an otherwise identical row.
+ await click('#sixEntries [data-six-outline]')
+ await press('olName4','olTab2','olExtra','olAnswer0','olKeys')
+ await check({mkName:'太阳',mkSide1:'两项相合'})
+ await press('mkTrace0')
+ await check({olName:'太阳',olClue0:'脉浮'})
+ await absent('#olAdded')
+ await press('olBack','mkOutline')
+ await ui.locator('#olAdded').waitFor()
+ assert(await focus('#olKeys'))
+ await press('olBack')
+ await click('#sixEntries [data-six-evidence]')
+ await press('evTopic1','evSource1','evCol4','evAnswer1')
+ const before=await text('#evMark')
+ await press('evKeys','mkCold','mkName5')
+ await check({mkSide0:'缺恶寒'})
+ await escape()
+ await check({evCell0_4:'已遮',evMark:before,evName:'太阴',evBranch:'丑'})
+ assert(await focus('#evKeys'))
+ await press('evBack')
+ await click('#sixEntries [data-six-gates]')
+ await press('gtName2','gtMask')
+ await absent('#gtKeys')
+ await escape()
+ await press('gtAnswer0','gtMode1','gtKeys','mkMode2','mkCase3','mkGates')
+ await check({gtName:'厥阴',gtArrow:'厥阴合 → 太阳开'})
+ assert(await focus('#gtKeys'))
+ await press('gtBack')
+ await click('#sixEntries [data-six-phases]')
+ await press('phName5','phMode1','phCase','phKeys')
+ await check({mkName:'阳明',mkBranch:'申'})
+ await press('mkName1','mkBack')
+ await absent('#phAnchor')
+ assert(await focus('#phKeys'))
+ await press('phBack')
+ // A pinned column and a concealed channel must survive both Back and
+ // carrying a trial to the grid. The hidden channel stays inaccessible.
+ await press('sixOpen','sixPin','sixMask','sixKeys','mkName1','mkBack')
+ assert(await focus('#sixKeys'))
+ await check({sixRoute:'已遮住',sixGua:'临'})
+ const rows=await panel.locator('.sixReadLinks button').evaluateAll(buttons=>{
+   const tops=buttons.map(b=>b.getBoundingClientRect().top)
+   return [...new Set(tops)].map(top=>tops.filter(y=>y===top).length)
+ })
+ assert.deepEqual(rows,await p.evaluate(()=>innerWidth<=620)?[2,2,1]:[3,2])
+ await press('sixKeys','mkName2','olHour2','mkOutline','olTab1','olLens1')
+ await check({olValue:'已遮住'})
+ assert.equal(await panel.locator('.olPhaseEntry button').evaluateAll(buttons=>new Set(buttons.map(b=>b.offsetTop)).size),1)
+ await press('olBack','mkPhases','phMode2')
+ await absent('#phPlace,#phMeasure')
+ await press('phDay')
+ await absent('#phBranch,#phGua,#mkClock,#sixArrival,#olTime,#olYi')
+ assert.doesNotMatch(await live.innerText(),/卯时|大壮|02:18/)
+ await press('phDay')
+ await check({phBranch:'卯',mkClock:'02:18'})
+ await press('phBack','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'大壮',mkClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await press('sixKeys')
+ await check({mkName:'厥阴',mkBranch:'卯',mkGua:'大壮'})
+ await press('mkBack','sixClose')
+ assert.equal(await value('hour'),'02:18')
+ await click('#sixEntries [data-six-outline]')
+ await press('olName2','olTab1','olFamily')
+ await click(yi)
+ await check({mkName:'厥阴',mkBranch:'丑'})
+ await press('mkName5','olYi')
+ assert.equal(await value('hour'),'16:00')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({mkName:'阳明',mkBranch:'申'})
+ await press('mkBack')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click(yi)
+ await press('mkName0','olHour1','olTime')
+ assert.equal(await value('hour'),'00:00')
+ assert.equal(await value('date'),day)
+ // Check the actual study selection as well as the title at the destination.
+ const study=async (id,version,controls)=>{
+   await press(id)
+   await ui.locator('#mkHost').waitFor()
+   assert.equal(await value('studyChoose'),String(version))
+   for(const [key,n] of Object.entries(controls)){
+     const b=ui.locator('[data-study="'+key+'"][data-value="'+n+'"][aria-pressed=true]')
+     assert(await b.isVisible(),id+' / '+key)
+   }
+   assert.equal(await text('#mkClock'),'00:00')
+   assert.equal(await value('hour'),'00:00')
+   assert.equal(await text('#studyFeedback'),'')
+   await click('[data-mode="0"]')
+ }
+ await click(entry)
+ await press('mkScope1','mkAnswer1')
+ await study('mkReason',23,{tab:2,layer:3,mech:1})
+ await click(entry)
+ await press('mkScope2')
+ await study('mkPriority',118,{tab:1,ask:3,scope:1})
+ await click(entry)
+ await press('mkMode1')
+ await study('mkLogic',40,{tab:2,passage:1,scope:1})
+ await click(entry)
+ await press('mkMode2','mkSeen2','mkVia2','mkStrength2')
+ await study('mkFive',83,{tab:2,extra:1})
+ await replaySixStories(ui,click,'keys')
+ await click('[data-mode="0"]')
 }

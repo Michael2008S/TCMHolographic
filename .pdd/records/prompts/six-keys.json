@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-keys.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "cbd5a5aab6a7ccbb575ee4b55c72f67c5c7ad7c7a6afac3815a271b445f3f55f"
+    },
+    "contracts": {},
+    "prompt_sha256": "f7c399e115fd2e6c1ec04b4862c3107d7faf849b922f388a7a8f0ffaada4b195",
+    "scenarios": {
+      "tests/six-keys-clue.json": "aefe35e3d20f14910682a3ea592128f7c8e5d2c675790d641f20853c6b3c1642",
+      "tests/six-keys-five.json": "6fe4b8203f5887531792b4c370121b0e55ab6dbe52233ff87d60a3f25c454b31",
+      "tests/six-keys-link.json": "d7d79c60ad670d8574268a1e89eec0430b80870dbb09ce82198c0fc9844f2667",
+      "tests/six-keys-samples.json": "85198cd5cfea97a9610485889830e4aaf7252af585fa45ef798f532fd67a832b",
+      "tests/six-keys-scope.json": "78d344b214b58d6a300d19663bb118986a571809de8f9133007c8a689cd5303d"
+    },
+    "stories": {
+      "user_stories/six-keys-clue.md": "b22d8b30141ae3afc61db1a1dc427f9d0faa888358b3f4f2f65133dfaea2c7b4",
+      "user_stories/six-keys-five.md": "6cd022aa63e2cbabfade954bfdd23f8ea4ff29bef30066c029867632c74f0401",
+      "user_stories/six-keys-link.md": "6c37edbd4c2611719067110e5be0a4eb7f4c0bd2c1f539c06781c62e2da11e97",
+      "user_stories/six-keys-samples.md": "b8975b1d25563a7ba9677c0f299effbb8d4d8d98bec880489fa380df00b4117f",
+      "user_stories/six-keys-scope.md": "a3806991000a4c329cdb33b6ea959931e1c9a89bb667bb0caa58aead03e50509"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

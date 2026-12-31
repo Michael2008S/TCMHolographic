@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-keys",
+        "name": "病机关键条件、十九病机选例与跨课辨读",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasStudy*", "src/timeAtlasBookSixNames.js", "src/timeAtlasBookLogic.js", "src/timeAtlasBookConstrainedExamples.js", "src/timeAtlasBookConcurrentRecords.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "src/hours.js", "tests/timeAtlasSixKeys.test.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-keys*", "prompts/views/six-keys*", "tests/six-keys-*", "user_stories/six-keys-*"],
+        "run": "node --test tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-phases",
         "name": "六经时相辨析、时段依据、尺度与跨课试读",

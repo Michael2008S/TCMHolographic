@@ -34,7 +34,7 @@ export const phaseStyle=`
 .phTask small{margin-left:auto}
 .phQuestions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
 .phNote{margin-top:8px;background:#123333;padding:9px 12px;border-radius:6px}
-.phLinks{margin:13px 0}
+.phLinks{margin:13px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
 .phLinks button{border-color:#406360;color:#b6ebdf;scroll-margin-top:94px}
 .phInk0{--ph:var(--gold)}
 .phInk1{--ph:var(--sea)}
@@ -79,6 +79,7 @@ export const phaseStyle=`
  .phBody{margin-top:10px}
  .phBody small,.phPairs,.phCaption,.phSummary{font-size:13px}
  .phBody button,.phLinks button{font-size:14px;padding:5px 6px}
+ .phLinks{grid-template-columns:1fr 1fr}
  .phLinks button{font-size:13px;padding-inline:3px}
  .phFacts,.phBase{font-size:15px;gap:2px 8px}
  .phBase small,.phTask small{margin-left:0}

@@ -46,8 +46,27 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
    assert.deepEqual(hits,[],await text('studyHeading'))
  }
  const closeBook=async()=>p.locator('#readingDesk').getByRole('button',{name:'关闭',exact:true}).click()
+ const keysEntry=ui.locator('#studyOptions [data-six-keys]')
+ const visitKeys=async (id,expected)=>{
+   const snapshot=()=>Promise.all(['studyHeading','studyGraphic','studyFeedback','studyText'].map(text))
+   const before=await snapshot()
+   await keysEntry.click()
+   assert.equal(await text(id),expected)
+   await el('mkAnswer0').click()
+   await el('mkBack').click()
+   assert(await keysEntry.evaluate(b=>b.matches(':focus')))
+   assert.deepEqual(await snapshot(),before)
+   await fits()
+ }
  await tap('#openTimeAtlas')
  await ui.locator('[data-mode="7"]').click()
+ await open(23)
+ assert.equal(await keysEntry.count(),0)
+ await act('tab',2);await act('layer',3)
+ for(const i of [0,1,2]){
+   await act('mech',i)
+   await visitKeys('mkTerm',['病机（狭义）','证机','症机'][i])
+ }
  await open(19)
  await act('channel',11);await act('shu',4);await act('side',1);await act('answer',0)
  const feedback=await text('studyFeedback')
@@ -192,7 +211,9 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('frame',2);await act('readingMode',2);await has('studyGraphic',/待查/);await fits()
  await act('tab',2);await act('story',1);await act('passage',2);await act('scope',1);await has('studyGraphic',/腹痛/);await clearLabels(['补入另一份同题记录'])
  await act('rewind',1);await has('studyText',/停止推演/);await act('passage',3);await has('studyGraphic',/脘腹冷痛/);await fits()
+ await visitKeys('mkSide1','两项相合')
  await act('tab',3);await act('caseNo',4);await act('moment',2);await has('studyHeading',/嗳气/)
+ assert.equal(await keysEntry.count(),0)
  await act('tab',4);await act('rule',5);await act('pairing',1);await has('studyHeading',/三因制宜/);await fits()
  await open(41);await act('chartNo',3);await act('organ',3);await has('studyHeading',/图 418.*紫苏/);await fits()
  await act('chartNo',4);await act('organ',4);await has('studyText',/磁石/)
@@ -333,6 +354,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',3);await act('outside',1);await has('studyText',/引号/)
  await act('termNo',3);await act('answer',1)
  const beforeSix=await Promise.all(['studyHeading','studyGraphic','studyFeedback'].map(text))
+ await visitKeys('mkName','太阴')
  const phaseReading=ui.locator('#studyOptions [data-six-phases]')
  await phaseReading.click()
  await has('phName',/太阴/)
@@ -523,6 +545,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(83);await act('metal',1);await has('studyGraphic',/可能反坏/)
  await act('tab',1);await act('water',1);await has('studyText',/不能接触/);await act('wood',1);await has('studyHeading',/未说/);await fits()
  await act('tab',2);await act('chain',1);await act('extra',1);await has('studyHeading',/可续问/);await act('extra',2);await has('studyGraphic',/暂止/)
+ await visitKeys('mkTopic','风掉眩')
  // V5.84 两种整体观怎样选证据
  await open(84);await act('card',4);await act('ask',0);await has('studyHeading',/位置 · 有据/);await act('structure',0);await has('studyHeading',/待核/)
  await act('card',3);await act('ask',1);await act('scheme',1);await has('studyHeading',/合整体 · 行水 · 有据/);await fits()
@@ -734,6 +757,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  // V5.118 主次、兼夹与跨时点记录
  await open(118);await act('restart',0);await act('moment',1);await act('priority',2);await act('copy',1);await has('studyHeading',/乙在后次.*乙是本题重点/)
  await act('tab',1);await act('ask',3);await act('scope',1);await has('studyGraphic',/狭义病机/)
+ await visitKeys('mkSide0','脉位不合')
  await act('tab',2);await act('mask',11);await has('studyHeading',/问.*缺项/);await fits()
  await open(88);await act('tab',0);await act('mask',1);await act('mask',3);await act('order',2);await has('studyText',/外伤在前/)
  await open(90);await act('tab',3);await act('time',1);await act('answer',1);await has('studyFeedback',/答对/)

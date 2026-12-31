@@ -138,7 +138,7 @@ export function phasesHtml(s,context,masked,back,preview){
    ${choices('Name','选择六经',names,names.indexOf(s.name))}
    ${choices('Mode','选择读法',modes,s.mode)}
    <div class="phBody">${body}</div>
-   <div class="olRow ol3 phLinks">${button('Outline','六经提纲')}${button('Evidence','同症异机对读')}${button('Gates','三阴三阳开合枢')}</div>
+   <div class="olRow phLinks">${button('Outline','六经提纲')}${button('Evidence','同症异机对读')}${button('Gates','三阴三阳开合枢')}${button('Keys','病机关键条件')}</div>
    ${day?preview:''}
    <p id="olNotice">仅供文献辨读。推演和类比不预测个人病情，也不提示用药。${day?'试读不改钟表。带到时序或日图时，同支保留分钟，换支取当日时辰中心并结束旧对照。':''}</p>`
 }

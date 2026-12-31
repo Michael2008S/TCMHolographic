@@ -1,0 +1,300 @@
+{
+  "entry_path": "prompts/six-keys.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "readings": [
+          ["html_text","span#mkName","=","太阴"],
+          ["html_text","span#mkBranch","=","丑"],
+          ["html_exists","button#mkName2"]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkName2",
+          "value": "mkName2"
+        }
+      },
+      "checks": {
+        "readings": [
+          ["html_text","span#mkName","=","厥阴"],
+          ["html_text","span#mkBranch","=","丑"],
+          ["html_text","span#mkGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkOutline",
+          "value": "mkOutline"
+        }
+      },
+      "checks": {
+        "readings": [
+          ["html_text","span#mkHost","=","六经提纲"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkEvidence",
+          "value": "mkEvidence"
+        }
+      },
+      "checks": {
+        "readings": [
+          ["html_text","span#mkHost","=","同症异机对读"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkGates",
+          "value": "mkGates"
+        }
+      },
+      "checks": {
+        "readings": [
+          ["html_text","span#mkHost","=","三阴三阳开合枢"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkPhases",
+          "value": "mkPhases"
+        }
+      },
+      "checks": {
+        "readings": [
+          ["html_text","span#mkHost","=","六经时相辨析"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "hour",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "grid-back": [
+          ["html_text","span#mkBranch","=","卯"],
+          ["html_text","span#mkGua","=","大壮"]
+        ]
+      }
+    },
+    {
+      "id": "board",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "grid-back": [
+          ["html_text","span#mkHost","=","六经时相对读"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkBack",
+          "value": "mkBack"
+        }
+      },
+      "checks": {
+        "grid-back": [
+          ["html_text","span#mkHost","=","六经提纲"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "same-hour": [
+          ["html_text","span#mkHost","=","时序藏象"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "yang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkName5",
+          "value": "mkName5"
+        }
+      },
+      "checks": {
+        "new-hour": [
+          ["html_text","span#mkName","=","阳明"],
+          ["html_text","span#mkBranch","=","申"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "new-hour": [
+          ["html_text","span#mkHost","=","十二消息"],
+          ["html_text","span#mkClock","=","16:00"]
+        ]
+      }
+    },
+    {
+      "id": "midnight",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "new-hour": [
+          ["html_text","span#mkName","=","太阴"],
+          ["html_text","span#mkBranch","=","子"]
+        ]
+      }
+    },
+    {
+      "id": "zero",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "midnight#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "new-hour": [
+          ["html_text","span#mkHost","=","时序藏象"],
+          ["html_text","span#mkClock","=","00:00"]
+        ]
+      }
+    },
+    {
+      "id": "priority",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "mkPriority",
+          "value": "mkPriority"
+        }
+      },
+      "checks": {
+        "priority-lesson": [
+          ["html_text","span#mkHost","=","换所问"],
+          ["html_text","span#mkClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="991" viewBox="0 0 920 991" role="img"><title>Inputs, outputs and dependencies of prompts/six-keys</title><style>.f10{fill:#0F172A}.f11{fill:#FFFFFF}.f12{fill:#A5B4C8}.f13{fill:#334155}.f14{fill:#F8FAFC}.f15{fill:#64748B}.f18{fill:#4338CA}.f19{fill:#0F172A}.f1c{fill:#475569}.f1d{fill:#475569}.f1e{fill:#F1F5F9}.f1f{fill:#334155}.f1g{fill:#FFFFFF}.s1a{stroke:#E2E8F0}.s1b{stroke:#CBD5E1}.s1d{stroke:#475569}@media (prefers-color-scheme:dark){.f10{fill:#262C36}.f11{fill:#F0F6FC}.f12{fill:#9DA7B3}.f13{fill:#C9D1D9}.f14{fill:#0D1117}.f15{fill:#8B949E}.f18{fill:#A5B4FC}.f19{fill:#F0F6FC}.f1c{fill:#9DA7B3}.f1d{fill:#9DA7B3}.f1e{fill:#1C2128}.f1f{fill:#C9D1D9}.f1g{fill:#161B22}.s1a{stroke:#30363D}.s1b{stroke:#3D444D}.s1d{stroke:#9DA7B3}}</style>
+<rect x="0.5" y="0.5" width="919" height="990" rx="12" class="f14 s1a"/>
+<rect x="296" y="23" width="328" height="951" rx="10" class="f10" opacity="0.07"/>
+<rect x="295" y="20" width="330" height="951" rx="10" class="f1g s1b"/>
+<path d="M295 56V30A10 10 0 0 1 305 20H615A10 10 0 0 1 625 30V56Z" class="f10"/>
+<line x1="295" y1="106" x2="625" y2="106" class="s1a"/>
+<line x1="295" y1="156" x2="625" y2="156" class="s1a"/>
+<line x1="295" y1="190" x2="625" y2="190" class="s1a"/>
+<line x1="295" y1="224" x2="625" y2="224" class="s1a"/>
+<line x1="295" y1="258" x2="625" y2="258" class="s1a"/>
+<line x1="295" y1="308" x2="625" y2="308" class="s1a"/>
+<line x1="295" y1="358" x2="625" y2="358" class="s1a"/>
+<line x1="295" y1="408" x2="625" y2="408" class="s1a"/>
+<line x1="295" y1="458" x2="625" y2="458" class="s1a"/>
+<line x1="295" y1="508" x2="625" y2="508" class="s1a"/>
+<line x1="295" y1="558" x2="625" y2="558" class="s1a"/>
+<line x1="295" y1="608" x2="625" y2="608" class="s1a"/>
+<line x1="295" y1="658" x2="625" y2="658" class="s1a"/>
+<line x1="295" y1="740" x2="625" y2="740" class="s1a"/>
+<line x1="295" y1="790" x2="625" y2="790" class="s1a"/>
+<line x1="295" y1="856" x2="625" y2="856" class="s1a"/>
+<line x1="295" y1="922" x2="625" y2="922" class="s1a"/>
+<rect x="180.2" y="465.86" width="58.8" height="26" rx="6" class="f1e s1b"/>
+<rect x="681" y="68" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="118" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="160" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="194" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="228" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="270" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="320" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="370" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="420" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="470" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="520" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="570" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="620" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="749.33" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="876" width="198.64" height="26" rx="6" class="f1g s1b"/>
+<rect x="681" y="926" width="198.64" height="41" rx="6" class="f1g s1b"/>
+<g fill="none" stroke-width="1.5">
+<path d="M239 478.86C263 478.86 263 81 287 81M239 478.86C263 478.86 263 131 287 131M239 478.86C263 478.86 263 173 287 173M239 478.86C263 478.86 263 207 287 207M239 478.86C263 478.86 263 241 287 241M239 478.86C263 478.86 263 283 287 283M239 478.86C263 478.86 263 333 287 333M239 478.86C263 478.86 263 383 287 383M239 478.86C263 478.86 263 433 287 433M239 478.86C263 478.86 263 483 287 483M239 478.86C263 478.86 263 533 287 533M239 478.86C263 478.86 263 583 287 583M239 478.86C263 478.86 263 633 287 633M239 478.86C263 478.86 263 699 287 699M239 478.86C263 478.86 263 765 287 765M239 478.86C263 478.86 263 823 287 823M239 478.86C263 478.86 263 889 287 889M239 478.86C263 478.86 263 946.5 287 946.5M625 81H673M625 131H673M625 173H673M625 207H673M625 241H673M625 283H673M625 333H673M625 383H673M625 433H673M625 483H673M625 533H673M625 583H673M625 633H673M625 699C649 699 649 762.33 673 762.33M625 765C649 765 649 762.33 673 762.33M625 823C649 823 649 762.33 673 762.33M625 889H673M625 946.5H673" class="s1d"/>
+</g>
+<path d="M294 131l-8 -5v10zM294 173l-8 -5v10zM294 207l-8 -5v10zM294 241l-8 -5v10zM294 283l-8 -5v10zM294 333l-8 -5v10zM294 383l-8 -5v10zM294 433l-8 -5v10zM294 483l-8 -5v10zM294 533l-8 -5v10zM294 583l-8 -5v10zM294 633l-8 -5v10zM294 699l-8 -5v10zM294 765l-8 -5v10zM294 81l-8 -5v10zM294 823l-8 -5v10zM294 889l-8 -5v10zM294 946.5l-8 -5v10zM680 131l-8 -5v10zM680 173l-8 -5v10zM680 207l-8 -5v10zM680 241l-8 -5v10zM680 283l-8 -5v10zM680 333l-8 -5v10zM680 383l-8 -5v10zM680 433l-8 -5v10zM680 483l-8 -5v10zM680 533l-8 -5v10zM680 583l-8 -5v10zM680 633l-8 -5v10zM680 762.33l-8 -5v10zM680 81l-8 -5v10zM680 889l-8 -5v10zM680 946.5l-8 -5v10z" class="f1d"/>
+<circle cx="239" cy="478.86" r="3" class="f1d"/>
+<circle cx="625" cy="81" r="3" class="f1d"/>
+<circle cx="625" cy="131" r="3" class="f1d"/>
+<circle cx="625" cy="173" r="3" class="f1d"/>
+<circle cx="625" cy="207" r="3" class="f1d"/>
+<circle cx="625" cy="241" r="3" class="f1d"/>
+<circle cx="625" cy="283" r="3" class="f1d"/>
+<circle cx="625" cy="333" r="3" class="f1d"/>
+<circle cx="625" cy="383" r="3" class="f1d"/>
+<circle cx="625" cy="433" r="3" class="f1d"/>
+<circle cx="625" cy="483" r="3" class="f1d"/>
+<circle cx="625" cy="533" r="3" class="f1d"/>
+<circle cx="625" cy="583" r="3" class="f1d"/>
+<circle cx="625" cy="633" r="3" class="f1d"/>
+<circle cx="625" cy="699" r="3" class="f1d"/>
+<circle cx="625" cy="765" r="3" class="f1d"/>
+<circle cx="625" cy="823" r="3" class="f1d"/>
+<circle cx="625" cy="889" r="3" class="f1d"/>
+<circle cx="625" cy="946.5" r="3" class="f1d"/>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<g font-size="11.5" text-anchor="end" class="f12"><text x="609" y="43">18 controls</text></g>
+<g font-size="11" font-weight="700" class="f15"><text x="309" y="77.5">1</text><text x="309" y="127.5">2</text><text x="309" y="177.5">3</text><text x="309" y="211.5">4</text><text x="309" y="245.5">5</text><text x="309" y="279.5">6</text><text x="309" y="329.5">7</text><text x="309" y="379.5">8</text><text x="309" y="429.5">9</text><text x="309" y="479.5">10</text><text x="309" y="529.5">11</text><text x="309" y="579.5">12</text><text x="309" y="629.5">13</text><text x="309" y="679.5">14</text><text x="309" y="761.5">15</text><text x="309" y="811.5">16</text><text x="309" y="877.5">17</text><text x="309" y="951">18</text></g>
+<g font-size="12.5" font-weight="700" class="f19"><text x="331" y="77.5">划范围、找关键、十九病机选例<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="127.5">一项表现、同段一组、全程<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkScope0,</tspan></text><text x="331" y="177.5">复记<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkMiddle</tspan></text><text x="331" y="211.5">发热、恶寒<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkHeat, button#mkCold</tspan></text><text x="331" y="245.5">合并重抄或展开重抄<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkEcho</tspan></text><text x="331" y="279.5">未记、脉沉、脉浮<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkPulse0,</tspan></text><text x="331" y="329.5">风掉眩、寒收引、痛痒疮、湿肿满、暴强直<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="379.5">未记、明见、明记未见<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkSeen0,</tspan></text><text x="331" y="429.5">肾水、肺金、心火、脾土<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkVia0,</tspan></text><text x="331" y="479.5">未记、偏盛、偏虚<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkStrength0,</tspan></text><text x="331" y="529.5">当页问题的选项，依下文顺序，第三项仅找关键有</text><text x="331" y="579.5">太阴、少阴、厥阴、少阳、太阳、阳明<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="629.5">试读本行三支<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#olHour0,</tspan></text><text x="331" y="679.5">六经提纲、同症异机对读、三阴三阳开合枢、六经</text><text x="331" y="695.5">时相辨析<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkOutline,</tspan></text><text x="331" y="761.5">查太阳脉浮、查少阴提纲、查少阳目眩<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="811.5">病证症机、三段记录、换所问、多方联动<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="877.5">看时相对读、带到天人时序、带到医易同观<tspan font-size="12" font-weight="400" class="f15"> ·</tspan></text><text x="331" y="951">返回<tspan font-size="12" font-weight="400" class="f15"> ·</tspan><tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" font-weight="400" class="f1c"> button#mkBack</tspan></text></g>
+<g font-size="12" class="f15"><text x="331" y="545.5">·<tspan font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace" font-size="11" class="f1c"> button#mkAnswer0, button#mkAnswer2</tspan></text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f18"><text x="180.2" y="43">INPUTS</text></g>
+<g font-size="10.5" font-weight="700" letter-spacing="1.1" class="f1f"><text x="681" y="43">OUTPUTS</text></g>
+</g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace">
+<g font-size="13.5" font-weight="700" class="f11"><text x="311" y="43">prompts/six-keys</text></g>
+<g font-size="11" class="f1c"><text x="331" y="93.5">button#mkMode0, button#mkMode2</text><text x="331" y="143.5">button#mkScope2</text><text x="331" y="295.5">button#mkPulse2</text><text x="331" y="345.5">button#mkCase0, button#mkCase4</text><text x="331" y="395.5">button#mkSeen2</text><text x="331" y="445.5">button#mkVia3</text><text x="331" y="495.5">button#mkStrength2</text><text x="331" y="595.5">button#mkName0, button#mkName5</text><text x="331" y="645.5">button#olHour2</text><text x="331" y="711.5">button#mkEvidence, button#mkGates,</text><text x="331" y="727.5">button#mkPhases</text><text x="331" y="777.5">button#mkTrace0, button#mkTrace2</text><text x="331" y="827.5">button#mkReason, button#mkLogic,</text><text x="331" y="843.5">button#mkPriority, button#mkFive</text><text x="331" y="893.5">button#olGrid, button#olTime,</text><text x="331" y="909.5">button#olYi</text></g>
+<g font-size="11.5" class="f13"><text x="191.2" y="482.86">click</text><text x="692" y="85">state.mode, state.answer</text><text x="692" y="135">state.scope</text><text x="692" y="177">state.middle</text><text x="692" y="211">state.heat, state.cold</text><text x="692" y="245">state.echo</text><text x="692" y="287">state.pulse</text><text x="692" y="337">state.sample</text><text x="692" y="387">state.seen</text><text x="692" y="437">state.via</text><text x="692" y="487">state.strength</text><text x="692" y="537">state.answer</text><text x="692" y="587">state.name, state.branch</text><text x="692" y="637">state.branch</text><text x="692" y="766.33">state.view</text><text x="692" y="893">state.view, state.clock</text><text x="692" y="943">state.view, state.name,</text><text x="692" y="958">state.branch</text></g>
+</g>
+</svg>
