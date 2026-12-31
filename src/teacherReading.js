@@ -10,7 +10,7 @@ import {relatedStudy,studyPages,exactStudy} from './teacherStudy.js'
 import {columns} from './teacherReadingData.js'
 import {accepted,reading} from './teacher.js'
 import {waterDrawing} from './teacherWater.js'
-import {readingPaths,deskPaths,deskPractice,readingKinds,wordPath,studyIntent} from './timeAtlasReadingPaths.js'
+import {readingPaths,deskChoices,deskPractice,readingKinds,deskTerm,studyIntent} from './timeAtlasReadingPaths.js'
 import {cardPractices,comparePractices} from './timeAtlasCardPractices.js'
 import {earlierTopic,companionCards} from './timeAtlasCardTopics.js'
 import styles from './teacherReading.css'
@@ -100,23 +100,36 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
  }
  // Store only an editorial term and the chosen button. A course can be
  // revisited after the local index has been replaced or removed.
- function returnToTerm(term,step){
-   const resume=()=>searchDesk(deskPaths[term].words[0],step)
+ function returnToTerm(label,step){
+   const resume=()=>searchDesk(label,step)
    resume.desk=true
    return resume
  }
- function directions(out,term,step){
-   if(term==null||!openStudy)return
+ function directions(out,at,step){
+   if(at==null||!openStudy)return
+   const {base:term,label:word,subject,items}=deskChoices(at)
    const grid=el('div',null,'readingRoutes')
    const unit=deskPractice.indexOf(term)
    function go(place,title,version,selection){
      const b=button(title,()=>{
        panel.close()
        stack=[];current=null;body.replaceChildren()
-       openStudy({mode:7,version,selection,returnRow:returnToTerm(term,place)})
+       openStudy({mode:7,version,selection,returnRow:returnToTerm(word,place)})
      })
      b.dataset.intent=String(place)
      return b
+   }
+   if(items){
+     const targeted=el('div',null,'readingFocus')
+     items.forEach(([purpose,prompt,,version,selection],i)=>{
+       const b=go(6+i,purpose+' · '+prompt,version,selection)
+       b.dataset.subject=String(subject)
+       targeted.append(b)
+     })
+     targeted.append(go(10,'练习 · 换一个问题找图',253,{term:subject,ask:step>=6&&step<6+items.length?step-6:0}))
+     out.append(el('h3',word+' · 这次想问什么？'),targeted)
+     if(step>=6&&step<6+items.length)out.append(el('p','刚才问的是“'+items[step-6][1]+'”。','byline'))
+     if(term==null)return
    }
    readingKinds.forEach((kind,i)=>{
      const {version,selection,label}=studyIntent(term,i)
@@ -136,6 +149,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
  }
  function searchDesk(query='',resume){
    let saved=studyWording(query)
+   const restored=resume==null?'':saved
    const build=()=>{
      heading.textContent='两册研读目录'
      const intro=el('p','按问题找到观络讲解、对读图和课程材料。研读编号用于对照同一段材料。','byline')
@@ -156,8 +170,8 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
          const match=resolveReading(raw,{force:true,privateIndex})
          if(match?.notice){results.append(el('p',match.notice));return}
          const key=q.replace(/^(?:查书|两册研读)/,'')
-         const term=wordPath(key)
-         directions(results,term,resume)
+         const term=deskTerm(key)
+         directions(results,term,key===restored?resume:null)
          // Add exact local subjects only after the ordinary guard. Keep
          // the original figure, teaching and course results available.
          const same=privateIndex?.sameSubject(term==null?q:key)||[]
@@ -577,7 +591,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
    box.dataset.book=t.id
    const call=(text,fn)=>button(text,()=>{if(last!==t)line=null;last=t;fn()})
    if(openStudy&&term!=null){
-     const word=deskPaths[term].words[0]
+     const word=deskChoices(term).label
      buttons.append(call('按提问选课 · '+word,()=>searchDesk(word)))
    }
    if(t.private)box.append(el('small',t.background?'背景旁读 · 本机查看，不朗读，不作答题依据。':'仅在本机查阅，不朗读。'))
@@ -615,7 +629,7 @@ export function createReadingDesk({teach,show,interrupt,toast,openStudy,onUnload
    await ready
    const result=resolveReading(q,{last,privateIndex})
    if(!result?.item)return result
-   const term=wordPath(cleanBook(q).replace(/^(?:查书|两册研读)/,''))
+   const term=deskTerm(cleanBook(q).replace(/^(?:查书|两册研读)/,''))
    return term==null?result:{...result,term}
  }
  async function answer(t,generate,signal){

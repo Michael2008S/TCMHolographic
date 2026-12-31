@@ -1950,6 +1950,14 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('t0',0);assert.equal(await button('r0',0).getAttribute('aria-pressed'),'true')
  await fits()
 
+ await open(253);await act('restart',0)
+ await chooseLabel('first','查得名');await chooseLabel('second','正对所问');await act('grade',0)
+ await act('ask',1);await chooseLabel('first','查角色');await chooseLabel('second','问题变了');await act('grade',0)
+ await act('related',1);await has('studyVersion',/V5\.236 /);await act('back',0)
+ await has('studyHeading',/两处都对/);await act('term',6);await act('ask',1);await act('aim',1)
+ await chooseLabel('first','查分期');await chooseLabel('second','正对所问');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -53,3 +53,7 @@
 #readingDesk .readingRoutes button{color:#afe8db;border-color:#437069}
 #readingDesk .readingRoutes button:last-child{grid-column:1/-1;text-align:center;color:#ffdb9c;border-color:#9c8356;background:#332e23}
 #readingDesk .readingSubjects{margin-bottom:10px}
+
+#readingDesk .readingFocus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px;margin-bottom:12px}
+#readingDesk .readingFocus button{text-align:left;color:#b2ebdf;border-color:#427b72}
+#readingDesk .readingFocus button:last-child{color:#f4ce86;grid-column:1/-1}

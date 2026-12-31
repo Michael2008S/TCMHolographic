@@ -2091,6 +2091,12 @@ export function seminarLinks(shelves,version,s){
      selection={edition,['t'+edition]:Number(!(version===215&&s.mode===3&&!s.moment||version===251&&!s.time))}
      label='发起异议，再找独立支持'
    }
+   if(item.version===253){
+     const term=version===71?7:version===243?6:[194,228].includes(version)?5:[19,122,236].includes(version)||version===198&&s.topic===4?4:version===80?3:version===26||version===20?2:[77,163,234].includes(version)||version===186&&s.term===1?1:0
+     const ask=term===7?Number(s.meaning===5):term===6?Number(s.mode===2):term===5?version===194?Math.min(3,s.job):s.lane===2?2:s.index===5?3:0:term===4?Number(version===236||version===19&&s.tab===1):term===3?Number(s.tab===0):term===2?Number(version===20):term===1?Number(version===234):version===198?2:0
+     selection={term,ask}
+     label='保留这个对象，重选要问的那一层'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

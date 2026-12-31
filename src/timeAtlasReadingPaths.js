@@ -1,3 +1,4 @@
+import {subjectRoutes,whichSubject} from './timeAtlasReadingSubjects.js'
 // Only exact, editorial prompts appear on the reading desk. The teacher
 // still resolves the original request and applies every safety check.
 export const readingKinds=['概念','观察','取义','题内位置']
@@ -68,4 +69,15 @@ export const wordPath=term=>paths.get(term)
 export function studyIntent(index,kind){
  const [label,prompt,version,selection]=deskPaths[index].steps[kind]
  return {mode:7,label,prompt,version,selection}
+}
+
+// Extra questions are exact and separate from the original word practice.
+export function deskTerm(word){
+ const k=whichSubject(word)
+ return k==null?wordPath(word):deskPaths.length+k
+}
+export function deskChoices(index){
+ const subject=index-deskPaths.length
+ const [label,items]=subjectRoutes[subject]||[]
+ return {label:label??deskPaths[index]?.words[0],base:label?wordPath(label):index,subject,items}
 }

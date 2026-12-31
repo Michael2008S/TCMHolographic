@@ -2091,3 +2091,28 @@ test('V5.252 双稿各时点的八种异议，替代理由、接续前提、原�
  t.pick('t0',0);assert.deepEqual([t.s.m0,t.s.r0,t.s.f0],[6,2,1])
  t.pick('edition',1);assert.deepEqual([t.s.t1,t.s.m1],[0,6])
 })
+
+test('V5.253 七组对象逐一核落点，保留旧目录，回到同词的不同所问',async()=>{
+ const {subjectRoutes,whichSubject,pairOfMeanings}=await import('../src/timeAtlasReadingSubjects.js')
+ const {deskChoices,deskTerm,deskPaths}=await import('../src/timeAtlasReadingPaths.js')
+ assert.equal(subjectRoutes.length,7)
+ assert.equal(deskPaths.length,11)
+ assert.equal(deskChoices(deskTerm('元神')).label,'元神')
+ assert.equal(deskChoices(deskTerm('水')).base,2)
+ assert.equal(deskTerm('太阴少阴'),deskTerm('太阴与少阴'))
+ assert.equal(deskTerm('太阴和少阴'),deskTerm('太阴与少阴'))
+ for(const [term,[name,rows]] of [...subjectRoutes,pairOfMeanings].entries()){
+   if(term<7){
+     assert.equal(whichSubject(name),term)
+     assert.deepEqual(deskChoices(deskTerm(name)).items,rows)
+     assert.equal(deskTerm(name+'给我选穴'),undefined)
+   }
+   for(const [ask,[,,correct,version,selection]]of rows.entries()){
+     const t=open(253,{term,ask,aim:ask})
+     const v=solve(t,correct,'正对所问')
+     assert.deepEqual([v.links[0].version,v.links[0].selection],[version,selection])
+     t.pick('aim',(ask+1)%rows.length);retained(t,'first');recheck(t,'second','问题变了')
+     t.pick('given',0);solve(t,'先问清楚','未给问题')
+   }
+ }
+})
