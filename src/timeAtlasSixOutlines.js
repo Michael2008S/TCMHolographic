@@ -8,11 +8,17 @@ import {changeGates,startGates,gateDestination} from './timeAtlasSixGates.js'
 import {gatesHtml,maskedGates,gateFeedback} from './timeAtlasSixGatesView.js'
 import {changePhases,startPhases,readsHours} from './timeAtlasSixPhases.js'
 import {phasesHtml,phaseFeedback} from './timeAtlasSixPhasesView.js'
-import {changeKeys,startKeys,outlineTrace} from './timeAtlasSixKeys.js'
+import {changeKeys,startKeys,outlineTrace,studyLink as keyStudyLink} from './timeAtlasSixKeys.js'
 import {keysHtml,keysFeedback} from './timeAtlasSixKeysView.js'
+import {changeContext,startContext,traceQuestion,contextStudyLink} from './timeAtlasSixContext.js'
+import {contextHtml,contextFeedback} from './timeAtlasSixContextView.js'
 export {readingStyle} from './timeAtlasSixOutlinesStyle.js'
-export {studyLink} from './timeAtlasSixKeys.js'
-export {startEvidence,startGates,startPhases,startKeys,gateDestination}
+export {contextEntry} from './timeAtlasSixContextView.js'
+export {startEvidence,startGates,startPhases,startKeys,startContext,gateDestination}
+
+export function studyLink(s,id){
+ return s.kind==='cx'?contextStudyLink(s,id):keyStudyLink(s,id)
+}
 
 const terms=Object.keys(sixSlots)
 const tabs=['提纲辨读','名称多义','病机拆解']
@@ -31,6 +37,7 @@ export function startOutline(column,preferred){
    tab:0,clue:0,lens:0,extra:false,choice:null}
 }
 export function changeOutline(s,id){
+ if(s.kind==='cx')return changeContext(s,id)
  if(s.kind==='mk')return changeKeys(s,id)
  if(s.kind==='ph')return changePhases(s,id)
  if(s.kind==='gt')return changeGates(s,id)
@@ -116,13 +123,34 @@ export const links={
  phOutline:'ol',phEvidence:'ev',phGates:'gt',
  olKeys:'mk',evKeys:'mk',gtKeys:'mk',phKeys:'mk',
  mkOutline:'ol',mkEvidence:'ev',mkGates:'gt',mkPhases:'ph',
+ olContext:'cx',evContext:'cx',gtContext:'cx',phContext:'cx',mkContext:'cx',
+ cxOutline:'ol',cxEvidence:'ev',cxGates:'gt',cxPhases:'ph',cxKeys:'mk',
  mkTrace0:'ol',mkTrace1:'ol',mkTrace2:'ol'
 }
+export function linkFor(s,id){
+ if(id==='cxTrace')return traceQuestion(s)?.key
+ if(s.kind==='cx'&&s.mode===3)return
+ return Object.hasOwn(links,id)?links[id]:undefined
+}
 export function targetPassage(s,key,id){
+ if(id==='cxTrace')return !!traceQuestion(s)
+ if(id==='phContext')return true
  if(s.kind==='mk')return !!outlineTrace(s,id)
  return s.kind==='ph'&&s.clue!=null&&(key==='ol'||key==='ev'&&(s.clue===0||s.clue===2))
 }
 export function enterLesson(key,entry,context,mode,id,scope){
+ if(key==='cx')return startContext(entry,mode??(entry.kind==='ph'?3:0),scope)
+ if(id==='cxTrace'){
+   const q=traceQuestion(entry)
+   if(!q||q.key!==key)return entry
+   const row=startOutline(context.find(entry.column),q.name)
+   if(key==='ol')return {...row,clue:q.clue}
+   if(key==='ev'){
+     const practice=startEvidence(row,q.topic)
+     return q.topic===1?changeEvidence(practice,'evSource1'):practice
+   }
+   return enterLesson(key,row,context,q.mode)
+ }
  if(key==='mk')return startKeys(entry,mode??(entry.topic!=null||entry.tab===2?1:0),scope)
  if(key==='ph')return startPhases(entry,mode)
  if(key==='gt')return startGates(entry)
@@ -157,7 +185,7 @@ export function lessonArrival($,key,measure=false){
    const current=measure?$('studyOptions').querySelector('[data-study="tab"][aria-pressed=true]'):
      menu.querySelector('[aria-pressed=true]')
    if(!current)return
-   const label={mk:'病机关键条件',ph:'时相辨析',gt:'开合枢'}[key]
+   const label={mk:'病机关键条件',ph:'时相辨析',gt:'开合枢',cx:'四时脉与方论异读'}[key]
    $('trail').insertAdjacentHTML('beforebegin',
      `<div id="sixArrival" role="status">${label} → <span id="${key}Host"></span>　${clock}</div>`)
    $(key+'Host').textContent=current.textContent
@@ -166,13 +194,17 @@ export function lessonArrival($,key,measure=false){
 }
 
 export function lessonFeedback($,s,id,parent){
- if(s.kind==='mk')return keysFeedback($,s,id)
+ if(s.kind==='cx')return contextFeedback($,s,id)
  const origin=links[id]||parent
+ if(s.kind==='mk'){
+   if(origin==='cx')lessonArrival($,origin)
+   return keysFeedback($,s,id)
+ }
  if(s.kind==='ph'){
-   if(origin==='mk'&&readsHours(s))lessonArrival($,origin)
+   if((origin==='mk'||origin==='cx')&&readsHours(s))lessonArrival($,origin)
    return phaseFeedback($,s,id)
  }
- if(!s.masked&&['mk','ph','gt'].includes(origin))lessonArrival($,origin)
+ if(!s.masked&&['mk','ph','gt','cx'].includes(origin))lessonArrival($,origin)
  if(s.kind==='gt')return gateFeedback($,s,id)
  $('sixAnnounce').textContent=s.topic==null?'':id?.startsWith('evAnswer')?
   $('evMark').textContent+'。'+$('evReason').textContent:
@@ -187,7 +219,7 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
  const {find}=context
  const d=outlines[s.name],c=find(s.branch)
  const slots=[...sixSlots[s.name]].map(find)
- const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课'}[nested]||(compare?'返回提纲':'返回练习')):
+ const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课'}[nested]||(compare?'返回提纲':'返回练习')):
    fromGrid?(key==='ol'?'返回对读':'返回时相'):'返回原处'
  const preview=`${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
@@ -195,6 +227,7 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
      <button type="button" id="olTime">带到天人时序</button>
      <button type="button" id="olYi">带到医易同观</button>
     </div>`
+ if(key==='cx')return contextHtml(s,c,back,preview)
  if(key==='mk')return keysHtml(s,c,back,preview)
  if(key==='ph')return phasesHtml(s,context,masked,back,preview)
  const title=gates?'<span>三阴三阳开合枢</span>':compare?'<span>同症异机对读</span>':'<span>六经提纲</span> <span aria-hidden="true">/</span> <span id="olName">'+s.name+'</span>'
@@ -216,6 +249,7 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
      <button class="phOpen" type="button" id="${key}Keys">病机关键条件 →</button>
      <button class="phOpen" type="button" id="${key}Phases">六经时相辨析 →</button>
     </div>
+    <button class="phOpen cxEntry" type="button" id="${key}Context">四时脉与方论异读 · 三路阳明与跨图盲练 →</button>
     ${compare?'<div class="evLinks"><button type="button" id="evOutline">查本经提纲</button><button type="button" id="evGates">三阴三阳开合枢</button><button type="button" id="olFamily">看六子六经</button></div>':''}
     ${preview}
    </div>

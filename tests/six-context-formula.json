@@ -1,0 +1,284 @@
+{
+  "entry_path": "prompts/six-context.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "sun": [
+          ["html_exists","button#cxMode2"]
+        ]
+      }
+    },
+    {
+      "id": "day",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMode2",
+          "value": "cxMode2"
+        }
+      },
+      "checks": {
+        "sun": [
+          ["html_text","span#cxPart","=","太阳"],
+          ["html_text","span#cxTopic","=","麻黄汤"],
+          ["html_text","span#cxBase","=","桂枝汤 · 顾胃"],
+          ["html_text","span#cxIdea","=","巳午未比日中，借夏日讲开"]
+        ]
+      }
+    },
+    {
+      "id": "nine",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "day#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens1",
+          "value": "cxLens1"
+        }
+      },
+      "checks": {
+        "sun": [
+          ["html_text","span#cxTopic","=","桂枝汤"],
+          ["html_text","span#cxIdea","=","九应从一味读到整方与天时"]
+        ]
+      }
+    },
+    {
+      "id": "autumn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "nine#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxChapter1",
+          "value": "cxChapter1"
+        }
+      },
+      "checks": {
+        "autumn": [
+          ["html_text","span#cxPart","=","阳明"],
+          ["html_text","span#cxTopic","=","白虎汤"],
+          ["html_text","span#cxIdea","=","以申酉戌比秋令，借凉说理"],
+          ["html_text","span#cxBase","=","白虎汤 · 顾胃"]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "autumn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxArgument",
+          "value": "cxArgument"
+        }
+      },
+      "checks": {
+        "autumn": [
+          ["html_count","span#cxIdea","=",0],
+          ["html_text","span#cxBase","=","白虎汤 · 顾胃"],
+          ["html_text","span#cxTopic","=","白虎汤"]
+        ]
+      }
+    },
+    {
+      "id": "three",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens1",
+          "value": "cxLens1"
+        }
+      },
+      "checks": {
+        "through": [
+          ["html_text","span#cxTopic","=","三承气"],
+          ["html_text","span#cxBase","=","调胃承气汤 · 顾胃"],
+          ["html_text","span#cxIdea","=","通降有别，分读调、和、下"]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "three#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer1",
+          "value": "cxAnswer1"
+        }
+      },
+      "checks": {
+        "through": [
+          ["html_text","span#cxMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "limit",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer0",
+          "value": "cxAnswer0"
+        }
+      },
+      "checks": {
+        "through": [
+          ["html_text","span#cxMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "pivot",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "limit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxChapter2",
+          "value": "cxChapter2"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#cxPart","=","少阳"],
+          ["html_text","span#cxTopic","=","小柴胡汤"],
+          ["html_text","span#cxIdea","=","柴胡升与黄芩降分两路读"],
+          ["html_text","span#cxMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "care",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pivot#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens1",
+          "value": "cxLens1"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#cxTopic","=","小柴胡汤"],
+          ["html_text","span#cxIdea","=","顾胃问诸味怎样和中"]
+        ]
+      }
+    },
+    {
+      "id": "numbers",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "care#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens2",
+          "value": "cxLens2"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#cxIdea","=","七联火，三与八联木"],
+          ["html_text","span#cxBase","=","柴胡升、黄芩降"]
+        ]
+      }
+    },
+    {
+      "id": "retain",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "numbers#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxArgument",
+          "value": "cxArgument"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#cxTopic","=","小柴胡汤"],
+          ["html_text","span#cxBase","=","柴胡升、黄芩降"],
+          ["html_count","span#cxIdea","=",0]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "retain#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens3",
+          "value": "cxLens3"
+        }
+      },
+      "checks": {
+        "pivot": [
+          ["html_text","span#cxTopic","=","小柴胡汤"],
+          ["html_text","span#cxIdea","=","以寅卯辰联想舒展"]
+        ]
+      }
+    },
+    {
+      "id": "essay",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "time#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxEssays",
+          "value": "cxEssays"
+        }
+      },
+      "checks": {
+        "chapter-link": [
+          ["html_text","span#cxHost","=","六段方论"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

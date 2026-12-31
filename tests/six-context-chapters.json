@@ -1,0 +1,287 @@
+{
+  "entry_path": "prompts/six-context.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "class": [
+          ["html_exists","button#cxMode2"]
+        ]
+      }
+    },
+    {
+      "id": "chapters",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMode2",
+          "value": "cxMode2"
+        }
+      },
+      "checks": {
+        "class": [
+          ["html_exists","button#cxChapter3"],
+          ["html_exists","button#cxChapter4"],
+          ["html_exists","button#cxChapter5"]
+        ]
+      }
+    },
+    {
+      "id": "group",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "chapters#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxChapter3",
+          "value": "cxChapter3"
+        }
+      },
+      "checks": {
+        "class": [
+          ["html_text","span#cxPart","=","太阴"],
+          ["html_text","span#cxTopic","=","四逆辈"],
+          ["html_text","span#cxBase","=","小建中汤 · 顾胃"],
+          ["html_text","span#cxIdea","=","辈指一类方"]
+        ]
+      }
+    },
+    {
+      "id": "role",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "group#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens1",
+          "value": "cxLens1"
+        }
+      },
+      "checks": {
+        "class": [
+          ["html_text","span#cxTopic","=","四逆汤"],
+          ["html_text","span#cxBase","=","小建中汤 · 顾胃"],
+          ["html_text","span#cxIdea","=","列在前能否定为主，方解有分歧"]
+        ]
+      }
+    },
+    {
+      "id": "return",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "role#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxChapter4",
+          "value": "cxChapter4"
+        }
+      },
+      "checks": {
+        "section": [
+          ["html_text","span#cxPart","=","少阴"],
+          ["html_text","span#cxBase","=","四逆汤等 · 顾胃"],
+          ["html_text","span#cxTopic","=","水火与微细、欲寐"],
+          ["html_text","span#cxIdea","=","脉词和睡意分记，水火另作解释"]
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "return#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens1",
+          "value": "cxLens1"
+        }
+      },
+      "checks": {
+        "section": [
+          ["html_text","span#cxTopic","=","子与复"],
+          ["html_text","span#cxIdea","=","借一阳初回说理，不指定一方"]
+        ]
+      }
+    },
+    {
+      "id": "pair",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxChapter5",
+          "value": "cxChapter5"
+        }
+      },
+      "checks": {
+        "two-groups": [
+          ["html_text","span#cxPart","=","厥阴"],
+          ["html_text","span#cxBase","=","乌梅丸 · 顾胃"],
+          ["html_text","span#cxTopic","=","乌梅丸"],
+          ["html_text","span#cxIdea","=","一说分温热与寒凉两组"]
+        ]
+      }
+    },
+    {
+      "id": "rise",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pair#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens1",
+          "value": "cxLens1"
+        }
+      },
+      "checks": {
+        "two-groups": [
+          ["html_text","span#cxBase","=","乌梅丸 · 寒温并列"],
+          ["html_text","span#cxIdea","=","先收敛再谈升发，另需一层解释"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rise#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxArgument",
+          "value": "cxArgument"
+        }
+      },
+      "checks": {
+        "two-groups": [
+          ["html_text","span#cxBase","=","乌梅丸 · 寒温并列"],
+          ["html_count","span#cxIdea","=",0]
+        ]
+      }
+    },
+    {
+      "id": "overreach",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer1",
+          "value": "cxAnswer1"
+        }
+      },
+      "checks": {
+        "two-groups": [
+          ["html_text","span#cxMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "origin",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "overreach#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxLens2",
+          "value": "cxLens2"
+        }
+      },
+      "checks": {
+        "levels": [
+          ["html_text","span#cxTopic","=","乌梅丸"],
+          ["html_text","span#cxIdea","=","条文举例、选作主方、后人方解分开"],
+          ["html_text","span#cxMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "essay",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "origin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxEssays",
+          "value": "cxEssays"
+        }
+      },
+      "checks": {
+        "levels": [
+          ["html_text","span#cxHost","=","六段方论"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "judge",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "origin#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer0",
+          "value": "cxAnswer0"
+        }
+      },
+      "checks": {
+        "no-crossfill": [
+          ["html_text","span#cxMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "reset",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "judge#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxChapter3",
+          "value": "cxChapter3"
+        }
+      },
+      "checks": {
+        "no-crossfill": [
+          ["html_text","span#cxPart","=","太阴"],
+          ["html_text","span#cxTopic","=","四逆辈"],
+          ["html_text","span#cxIdea","=","辈指一类方"],
+          ["html_text","span#cxMark","=","尚未作答"],
+          ["html_count","button#cxLens2","=",0]
+        ]
+      }
+    }
+  ]
+}

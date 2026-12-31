@@ -47,21 +47,25 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  }
  const closeBook=async()=>p.locator('#readingDesk').getByRole('button',{name:'关闭',exact:true}).click()
  const keysEntry=ui.locator('#studyOptions [data-six-keys]')
- const visitKeys=async (id,expected)=>{
+ const contextEntry=ui.locator('#studyOptions [data-six-context]')
+ const visitDialog=async (entry,key,id,expected)=>{
    const snapshot=()=>Promise.all(['studyHeading','studyGraphic','studyFeedback','studyText'].map(text))
    const before=await snapshot()
-   await keysEntry.click()
+   await entry.click()
    assert.equal(await text(id),expected)
-   await el('mkAnswer0').click()
-   await el('mkBack').click()
-   assert(await keysEntry.evaluate(b=>b.matches(':focus')))
+   await el(key+'Answer0').click()
+   await el(key+'Back').click()
+   assert(await entry.evaluate(b=>b.matches(':focus')))
    assert.deepEqual(await snapshot(),before)
    await fits()
  }
+ const visitKeys=(id,expected)=>visitDialog(keysEntry,'mk',id,expected)
+ const visitContext=(id,expected)=>visitDialog(contextEntry,'cx',id,expected)
  await tap('#openTimeAtlas')
  await ui.locator('[data-mode="7"]').click()
  await open(23)
  assert.equal(await keysEntry.count(),0)
+ assert.equal(await contextEntry.count(),0)
  await act('tab',2);await act('layer',3)
  for(const i of [0,1,2]){
    await act('mech',i)
@@ -181,6 +185,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(38);await act('clue',3);await has('studyHeading',/问诊/);await fits()
  await act('tab',1);await act('sourceMode',1);await has('studyText',/问诊/);await act('sourceMode',2);await has('studyGraphic',/没有可用记录/)
  await act('tab',2);await act('dimension',8);await fits()
+ await visitContext('cxWord','弦')
  const sweep=ui.locator('.studyScan')
  await act('motion',1)
  await sweep.evaluate(async e=>{
@@ -355,6 +360,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('termNo',3);await act('answer',1)
  const beforeSix=await Promise.all(['studyHeading','studyGraphic','studyFeedback'].map(text))
  await visitKeys('mkName','太阴')
+ await visitContext('cxName','太阴')
  const phaseReading=ui.locator('#studyOptions [data-six-phases]')
  await phaseReading.click()
  await has('phName',/太阴/)
@@ -484,7 +490,8 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await open(71);await act('meaning',5);await has('studyHeading',/舌苔/);await fits()
  await act('tab',1);await act('mask',11);await act('answer',1);await has('studyFeedback',/脉词还在.*舌苔/);await act('arm',1);await fits()
  await act('tab',2);await act('part',1);await has('studyGraphic',/白虎汤/);await has('studyGraphic',/桂枝汤/);await fits()
- await act('other',1);await act('part',5);await has('studyHeading',/厥阴/);await fits()
+ await act('other',1);await visitContext('cxTopic','三承气')
+ await act('part',5);await has('studyHeading',/厥阴/);await visitContext('cxPart','厥阴')
  // V5.72 肺的七组线索与职分
  await open(72);await act('strip',2);await act('pending',2);await act('answer',1);await act('related',0)
  await has('studyHeading',/形成|宗气/);await act('back',0);await has('studyFeedback',/答对/);await fits()
@@ -644,6 +651,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('tab',1);await act('focusLine',2);await act('rightDiagram',7);await act('answer',1);await has('studyFeedback',/答对/);await fits()
  // V5.97 脾胃升降的强弱与方向
  await open(97);await act('restart',0);await has('studyGraphic',/力度变小/);await clearLabels(['中轴'])
+ await visitContext('cxFact','脾约')
  await act('motion',2);await has('studyGraphic',/反向/);await act('motion',3)
  await act('answer',3);await has('studyFeedback',/答对/);await fits()
  await act('tab',1);await act('records',14);await has('studyGraphic',/待补/);await has('studyGraphic',/只记失常/)
@@ -753,6 +761,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('details',2);await has('studyGraphic',/待补/);await act('details',3);await has('studyHeading',/弱例/)
  await act('depth',0);await has('studyHeading',/两名都留/)
  await act('tab',2);await act('mask',3);await act('scope',1);await has('studyGraphic',/未核定/);await fits()
+ await visitContext('cxWord','弦')
  await open(89);await act('tab',2);await act('oneOnly',8);await act('depend',0);await act('answer',1);await has('studyFeedback',/答对/)
  // V5.118 主次、兼夹与跨时点记录
  await open(118);await act('restart',0);await act('moment',1);await act('priority',2);await act('copy',1);await has('studyHeading',/乙在后次.*乙是本题重点/)

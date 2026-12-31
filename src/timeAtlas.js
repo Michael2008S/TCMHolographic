@@ -270,7 +270,7 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
- if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null||d.sixKeys!=null){
+ if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null||d.sixKeys!=null||d.sixContext!=null){
    sixView.open(b,a)
    return
  }

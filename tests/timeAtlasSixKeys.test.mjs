@@ -1,24 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
 import {build} from 'esbuild'
-import {at,read,dateOf,clock} from '../src/timeAtlasCycles.js'
-import {outlineContext as context,takeSixTime} from '../src/timeAtlasSixWindows.js'
+import {outlineContext as context} from '../src/timeAtlasSixWindows.js'
 import {startOutline,startKeys,enterLesson,changeOutline,outlineHtml,lessonKey,links,studyLink,targetPassage} from '../src/timeAtlasSixOutlines.js'
 import {readScope,readSides,readProbe,keyQuiz} from '../src/timeAtlasSixKeys.js'
-import {lessons as yi} from '../src/timeAtlasYiFigures.js'
-import {lessons} from '../src/timeAtlasStudy.js'
-import {materialIndex} from '../src/timeAtlasStudyContext.js'
-import {seminars,sixOutlines} from '../src/timeAtlasSeminars.js'
+import {sixOutlines} from '../src/timeAtlasSeminars.js'
 import {plan} from './test-plan.mjs'
+import {replayStory} from './six-story-replay.mjs'
 import {quizChecks} from './six-keys-quiz.mjs'
 
 const press=(s,...events)=>events.reduce(changeOutline,s)
 const view=s=>outlineHtml(s,context,false,false)
 const parent=startOutline(context.find('丑'))
 const open=(mode,scope)=>startKeys(parent,mode,scope)
-const file=path=>readFileSync(new URL(path,import.meta.url),'utf8')
-const shell=file('../src/timeAtlas.html')
 const cases=['scope','clue','samples','five','link']
 const rows=['太阴','少阴','厥阴','少阳','太阳','阳明']
 const slots=['亥子丑','子丑寅','丑寅卯','寅卯辰','巳午未','申酉戌']
@@ -26,75 +20,8 @@ const branches='亥子丑寅卯辰巳午未申酉戌'
 const gua='坤 复 临 泰 大壮 夬 乾 姤 遯 否 观 剥'.split(' ')
 const bool=[true,false]
 
-// Derive the title from the destination's own rendered selection. The browser
-// replay additionally checks the actual buttons, focus, clock and live labels.
-function destination(s,id){
- const study=studyLink(s,id)
- if(study){
-   const [version,selection]=study
-   const lesson=lessons.concat(seminars).find(l=>l.version===version)
-   const {controls}=lesson.render({...lesson.initial,...selection},materialIndex)
-   return controls.match(/<button data-study="tab"[^>]*aria-pressed="true"[^>]*>([^<]+)/)[1]
- }
- if(id==='olTime')return shell.match(/<button data-mode="0"[^>]*>([^<]+)/)[1]
- if(id==='olYi')return yi[2].name
- if(id==='olGrid')return shell.match(/<h2 id="sixTitle"><span>([^<]+)/)[1]
- const next=id==='mkBack'?parent:links[id]&&enterLesson(links[id],s,context,undefined,id)
- if(next)return view(next).match(/<h2 id="olTitle"><span>([^<]+)/)[1]
-}
-
-function checkNode(html,check){
- const [op,selector,attr]=check
- const [tag,id]=selector.split('#')
- const tags=[...html.matchAll(new RegExp('<'+tag+' [^>]*id="'+id+'"[^>]*>','g'))]
- if(op==='html_count')return assert.equal(tags.length,check.at(-1),selector)
- assert.equal(tags.length,1,selector)
- if(op==='html_exists')return
- assert.equal(check.at(-2),'=')
- const [match]=tags
- const text=html.slice(match.index+match[0].length).split('</'+tag+'>')[0].trim()
- if(op==='html_attr')assert(match[0].includes(' '+attr+'="'+check[4]+'"'),selector)
- else{
-   assert.equal(op,'html_text')
-   assert.equal(text,check[3],selector)
- }
-}
-
 for(const [i,key] of cases.entries())test('病机课堂逐步回放 · '+key,()=>{
- const {steps}=JSON.parse(file('./six-keys-'+key+'.json'))
- const story=file('../user_stories/six-keys-'+key+'.md')
- const criteria=[...story.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)].map(m=>m[1])
- const states=new Map(),covered=new Set()
- let count=0
- for(const step of steps){
-   const {state,event}=step.input
-   const source=event&&states.get(state.$step.split('#')[0])
-   const id=event?.target
-   const checks=Object.entries(step.checks||{}).flatMap(([name,items])=>{
-     if(items.length)covered.add(name)
-     return items
-   })
-   count+=checks.length
-   if(id){
-     assert.match(view(source),new RegExp('<button [^>]*id="'+id+'"'),step.id)
-     const host=destination(source,id)
-     if(host){
-       const t=read(at('2026-12-31','02:18'))
-       const ms=id==='olTime'||id==='olYi'?takeSixTime(t,source.branch):t.ms
-       assert.equal(dateOf(ms),'2026-12-31')
-       assert.deepEqual(checks,[['html_text','span#mkHost','=',host],['html_text','span#mkClock','=',clock(ms)]])
-       continue
-     }
-   }
-   const s=event?press(source,id):enterLesson('mk',parent,context)
-   states.set(step.id,s)
-   const html=view(s)
-   for(const check of checks)checkNode(html,check)
- }
- assert.equal(criteria.length,5)
- assert.deepEqual(covered,new Set(criteria))
- assert.equal(steps.length,[11,14,12,14,15][i])
- assert.equal(count,[27,29,28,29,32][i])
+ replayStory('keys',key,'mk',[5,[11,14,12,14,15][i],[27,29,28,29,32][i]])
 })
 
 test('逐项撤回同份记录，三问只缺各自所需的依据，不能用复抄或脉位补空',()=>{

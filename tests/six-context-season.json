@@ -1,0 +1,308 @@
+{
+  "entry_path": "prompts/six-context.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "spring": [
+          ["html_exists","button#cxSeason1"],
+          ["html_exists","button#cxAnswer0"],
+          ["html_text","span#cxWord","=","弦"],
+          ["html_text","span#cxLevel","=","程度未记"],
+          ["html_text","span#cxRef","=","弦"],
+          ["html_text","span#cxFit","=","同名，程度待查"],
+          ["html_text","span#cxMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "fast",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer0",
+          "value": "cxAnswer0"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#cxMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "recheck",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fast#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer1",
+          "value": "cxAnswer1"
+        }
+      },
+      "checks": {
+        "spring": [
+          ["html_text","span#cxMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "summer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "recheck#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSeason1",
+          "value": "cxSeason1"
+        }
+      },
+      "checks": {
+        "same-word": [
+          ["html_text","span#cxWord","=","弦"],
+          ["html_text","span#cxRef","=","洪"],
+          ["html_text","span#cxFit","=","与本季参照不同"],
+          ["html_text","span#cxMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "flood",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "summer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxPulse1",
+          "value": "cxPulse1"
+        }
+      },
+      "checks": {
+        "same-word": [
+          ["html_text","span#cxWord","=","洪"],
+          ["html_text","span#cxRef","=","洪"],
+          ["html_text","span#cxFit","=","同名，程度待查"]
+        ]
+      }
+    },
+    {
+      "id": "autumn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "flood#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSeason2",
+          "value": "cxSeason2"
+        }
+      },
+      "checks": {
+        "four": [
+          ["html_text","span#cxWord","=","洪"],
+          ["html_text","span#cxRef","=","毛"]
+        ]
+      }
+    },
+    {
+      "id": "light",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "autumn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxPulse2",
+          "value": "cxPulse2"
+        }
+      },
+      "checks": {
+        "four": [
+          ["html_text","span#cxWord","=","毛"],
+          ["html_text","span#cxFit","=","同名，程度待查"]
+        ]
+      }
+    },
+    {
+      "id": "winter",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "light#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSeason3",
+          "value": "cxSeason3"
+        }
+      },
+      "checks": {
+        "four": [
+          ["html_text","span#cxWord","=","毛"],
+          ["html_text","span#cxRef","=","石"]
+        ]
+      }
+    },
+    {
+      "id": "stone",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "winter#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxPulse3",
+          "value": "cxPulse3"
+        }
+      },
+      "checks": {
+        "four": [
+          ["html_text","span#cxWord","=","石"],
+          ["html_text","span#cxLevel","=","程度未记"],
+          ["html_text","span#cxFit","=","同名，程度待查"]
+        ]
+      }
+    },
+    {
+      "id": "excess",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "stone#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxDegree2",
+          "value": "cxDegree2"
+        }
+      },
+      "checks": {
+        "four": [
+          ["html_text","span#cxLevel","=","太过"],
+          ["html_text","span#cxFit","=","同名，仍须辨偏离"]
+        ]
+      }
+    },
+    {
+      "id": "moon",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "excess#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMoon",
+          "value": "cxMoon"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#cxImage","=","借盈亏比浮沉"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "moon#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSeason4",
+          "value": "cxSeason4"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#cxWord","=","石"],
+          ["html_text","span#cxLevel","=","太过"],
+          ["html_text","span#cxImage","=","借盈亏比浮沉"],
+          ["html_count","span#cxRef","=",0],
+          ["html_count","span#cxFit","=",0]
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMoon",
+          "value": "cxMoon"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#cxWord","=","石"],
+          ["html_text","span#cxLevel","=","太过"],
+          ["html_count","span#cxImage","=",0]
+        ]
+      }
+    },
+    {
+      "id": "words",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxWords",
+          "value": "cxWords"
+        }
+      },
+      "checks": {
+        "other-readings": [
+          ["html_text","span#cxHost","=","脉象辨词"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "mix",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMix",
+          "value": "cxMix"
+        }
+      },
+      "checks": {
+        "other-readings": [
+          ["html_text","span#cxHost","=","多名相兼"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

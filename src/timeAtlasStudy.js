@@ -40,7 +40,7 @@ export function setupStudy($,render,studySource){
  $('studyChoose').onchange=e=>{select(+e.target.value);render()}
  // SVG serialization changes empty tags. Compare the supplied plot instead,
  // so pausing an opt-in animation keeps the actual frame and keyboard focus.
- let currentPlot,tabAnswers={},paths
+ let currentPlot,tabAnswers={},paths,contextEntry
  const goDeeper=(version,s)=>paths?.(shelves,version,s)||[]
  function fill(id,markup){
    if(id==='studyGraphic'){
@@ -53,11 +53,12 @@ export function setupStudy($,render,studySource){
  function load(){
    if(loading)return
    failed=false
-   loading=import('./timeAtlasSeminars.js').then(({seminars,seminarLinks})=>{
+   loading=import('./timeAtlasSeminars.js').then(({seminars,seminarLinks,sixOutlines})=>{
      const lessonsById=new Map(seminars.map(l=>[l.version,l]))
      if(!seminarLinks||shelves.some(s=>!lessonsById.has(s.version)))throw Error('课件版本不一致')
      expanded=lessonsById
      paths=seminarLinks
+     contextEntry=sixOutlines?.contextEntry
      if(lesson.version>24){lesson=resolve(lesson.version);state={...lesson.initial,...state}}
    }).catch(()=>{expanded=undefined;failed=true}).finally(()=>{
      loading=null
@@ -139,7 +140,7 @@ export function setupStudy($,render,studySource){
   const {controls,plot,caption,bodyText,contrast,refs,quiz}=view
   $('studyHeading').textContent=view.title
   $('studyHeading').title=view.title
-  fill('studyOptions',controls+keysEntry())
+  fill('studyOptions',controls+keysEntry()+(contextEntry?.(lesson.version,state)||''))
   fill('studyGraphic',plot)
   $('studyCaption').textContent=caption
   fill('studyText',`<p>${bodyText}</p><p class="studyThink">${contrast}</p>`)

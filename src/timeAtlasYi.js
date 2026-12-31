@@ -47,7 +47,8 @@ export function setupYi($,render,jump){
     '<button class="evOpen" data-six-evidence="'+name+'" aria-haspopup="dialog">同症异机对读 <small>饮食 · 辨渴</small></button>'+
     '<button class="gtOpen" data-six-gates="'+name+'" aria-haspopup="dialog">三阴三阳开合枢</button>'+
     '<button class="phOpen" data-six-phases="'+name+'" aria-haspopup="dialog">六经时相辨析</button>'+
-    '<button class="phOpen" data-six-keys="'+name+'" aria-haspopup="dialog">病机关键条件</button>'
+    '<button class="phOpen" data-six-keys="'+name+'" aria-haspopup="dialog">病机关键条件</button>'+
+    '<button class="phOpen" data-six-context="'+name+'" aria-haspopup="dialog">四时脉与方论异读</button>'
    const entries=s.section===2&&!s.scale?
     '<div class="sixEntries"><button class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>'+outline('')+'</div>':
     s.section===3?outline(kin[s.family][0]):''

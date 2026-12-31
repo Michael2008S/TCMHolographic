@@ -33,6 +33,7 @@ export const readingStyle=`
 #olMark{white-space:nowrap}
 #olReason,#olTogether{color:var(--soft)}
 .olPreview{border-top:1px solid #375453;padding-top:10px}
+.cxEntry{display:block;width:100%;margin:7px 0;scroll-margin-top:94px}
 #olTogether{font-size:14px}
 #olTogether b{font-weight:500;color:var(--sea);margin-right:5px}
 .olActions button{border-color:#41635f;background:transparent}

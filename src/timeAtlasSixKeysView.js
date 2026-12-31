@@ -146,6 +146,7 @@ export function keysHtml(s,c,back,preview){
     ${button('Outline','六经提纲')}${button('Evidence','同症异机对读')}
     ${button('Gates','三阴三阳开合枢')}${button('Phases','六经时相辨析')}
    </div>
+   <button class="phOpen cxEntry" type="button" id="mkContext">四时脉与方论异读 · 三路阳明与跨图盲练 →</button>
   </div>
   ${preview}
   <p id="olNotice">仅供文献辨读，不据此诊疗或开方。试读不改钟表。带到时序或日图时，同支保留分钟，换支取当日时辰中心并结束旧对照。</p>`

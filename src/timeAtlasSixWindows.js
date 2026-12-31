@@ -43,7 +43,7 @@ export function setupSixWindows($,take){
  let reader,lesson,carried,fromGrid,gridScroll,gridEntry,maskScroll
  const trail=[]
  function clearArrival(){
-   for(const key of ['gt','ph','mk'])$(key+'Host')?.removeAttribute('id')
+   for(const key of ['gt','ph','mk','cx'])$(key+'Host')?.removeAttribute('id')
    $('sixArrival')?.remove()
  }
  function paint(){
@@ -103,7 +103,7 @@ export function setupSixWindows($,take){
    panel.scrollTop=0
    $(reader.firstControl(lesson)).focus({preventScroll:true})
  }
- const routes={sixRead:'ol',sixEvidence:'ev',sixGates:'gt',sixPhases:'ph',sixKeys:'mk'}
+ const routes={sixRead:'ol',sixEvidence:'ev',sixGates:'gt',sixPhases:'ph',sixKeys:'mk',sixContext:'cx'}
  async function startReading(name,entry){
    fromGrid=!!entry.id
    gridEntry=entry.id
@@ -114,7 +114,7 @@ export function setupSixWindows($,take){
      // An import can outlive this visit. Only the current visit can replace
      // the loading view or focus a button, even if the user reopens it.
      const visit=lesson={}
-     const label={ol:'六经提纲',ev:'同症异机对读',gt:'三阴三阳开合枢',ph:'六经时相辨析',mk:'病机关键条件'}[entry.key]
+     const label={ol:'六经提纲',ev:'同症异机对读',gt:'三阴三阳开合枢',ph:'六经时相辨析',mk:'病机关键条件',cx:'四时脉与方论异读'}[entry.key]
      outline.innerHTML='<div class="olHead"><h2 id="olTitle">'+label+'</h2><button type="button" id="olBack">返回</button></div><p id="olNotice" role="status">正在载入课件…</p>'
      if(!panel.open)panel.showModal()
      panel.scrollTop=0
@@ -122,7 +122,7 @@ export function setupSixWindows($,take){
      try{
        const {sixOutlines}=await import('./timeAtlasSeminars.js')
        if(lesson!==visit||!panel.open)return
-       if(!sixOutlines?.startKeys)throw Error('课件版本不一致')
+       if(!sixOutlines?.startContext)throw Error('课件版本不一致')
        reader=sixOutlines
      }catch{
        if(lesson===visit&&panel.open)$('olNotice').textContent='课件未能载入，请返回并检查离线安装或网络连接后刷新页面。'
@@ -159,6 +159,9 @@ export function setupSixWindows($,take){
    lesson=null
    trail.length=0
    outline.replaceChildren()
+   const d=trigger.dataset
+   if(d.sixContext!=null)return startReading(d.sixContext,
+     {key:'cx',mode:+d.contextMode||0,scope:{part:+d.contextPart,other:+d.contextOther}})
    if(trigger.dataset.sixKeys!=null)return startReading(trigger.dataset.sixKeys,
      {key:'mk',mode:+trigger.dataset.keysMode||0,scope:+trigger.dataset.keysScope||0})
    if(trigger.dataset.sixPhases!=null)return startReading(trigger.dataset.sixPhases,
@@ -186,16 +189,16 @@ export function setupSixWindows($,take){
    opener?.focus({preventScroll:true})
  }
  function readAction(id){
-   if(id==='olBack'||id==='evBack'||id==='gtBack'||id==='phBack'||id==='mkBack')return back()
+   if(id==='olBack'||id==='evBack'||id==='gtBack'||id==='phBack'||id==='mkBack'||id==='cxBack')return back()
    if(!reader||lesson.masked&&!/^gt(Mask|Guess[01])$/.test(id))return
-   const {links}=reader
-   if(Object.hasOwn(links,id)){
+   const key=reader.linkFor(lesson,id)
+   if(key){
      const prior=trail[trail.length-1]?.lesson
      // Returning to the same reading keeps the answer, masks and scroll position.
-     if(prior?.name===lesson.name&&prior.branch===lesson.branch&&reader.lessonKey(prior)===links[id]&&
-        !reader.targetPassage(lesson,links[id],id))return back()
+     if(prior?.name===lesson.name&&prior.branch===lesson.branch&&reader.lessonKey(prior)===key&&
+        !reader.targetPassage(lesson,key,id))return back()
      trail.push({lesson,id,scroll:panel.scrollTop})
-     return displayLesson(reader.enterLesson(links[id],lesson,outlineContext,undefined,id))
+     return displayLesson(reader.enterLesson(key,lesson,outlineContext,undefined,id))
    }
    if(id==='olGrid')return showGrid(true)
    const destinations={olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
@@ -236,7 +239,7 @@ export function setupSixWindows($,take){
    event.stopPropagation()
    const b=event.target.closest('button')
    if(!b||!panel.open)return
-   if(lesson)return readAction(b.id)
+   if(lesson)return outline.contains(b)&&readAction(b.id)
    if(Object.hasOwn(routes,b.id))return startReading(carried?.column===selected?carried.name:null,{key:routes[b.id],id:b.id})
    if(b.id==='sixClose')return back()
    if(b.id==='sixTime'||b.id==='sixYi'){

@@ -1,0 +1,250 @@
+{
+  "entry_path": "prompts/six-context.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "first": [
+          ["html_exists","button#cxMode1"]
+        ]
+      }
+    },
+    {
+      "id": "three",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxMode1",
+          "value": "cxMode1"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text","span#cxWay","=","太阳阳明"],
+          ["html_text","span#cxFact","=","脾约"],
+          ["html_text","span#cxNote","=","小便频与便硬另有记载，汗多能否类推仍待问"],
+          ["html_count","span#cxHouse","=",0],
+          ["html_exists","button#cxSource"]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "three#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSource",
+          "value": "cxSource"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#cxWay","=","阳明"],
+          ["html_count","span#cxFact","=",0],
+          ["html_count","span#cxNote","=",0]
+        ]
+      }
+    },
+    {
+      "id": "switch",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "less#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxRoute1",
+          "value": "cxRoute1"
+        }
+      },
+      "checks": {
+        "withdraw": [
+          ["html_text","span#cxWay","=","阳明"],
+          ["html_count","span#cxHouse","=",0],
+          ["html_count","span#cxReading","=",0],
+          ["html_count","button#cxSense1","=",0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "switch#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSource",
+          "value": "cxSource"
+        }
+      },
+      "checks": {
+        "house": [
+          ["html_text","span#cxWay","=","正阳阳明"],
+          ["html_text","span#cxFact","=","胃家实"],
+          ["html_text","span#cxHouse","=","胃与肠合读"],
+          ["html_text","span#cxReading","=","邪盛"]
+        ]
+      }
+    },
+    {
+      "id": "end",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSense1",
+          "value": "cxSense1"
+        }
+      },
+      "checks": {
+        "house": [
+          ["html_text","span#cxHouse","=","胃与肠合读"],
+          ["html_text","span#cxReading","=","充实"],
+          ["html_text","span#cxNote","=","借火热讲来因，提纲侧重结果"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "end#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSense0",
+          "value": "cxSense0"
+        }
+      },
+      "checks": {
+        "house": [
+          ["html_text","span#cxReading","=","邪盛"]
+        ]
+      }
+    },
+    {
+      "id": "fast",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "back#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer0",
+          "value": "cxAnswer0"
+        }
+      },
+      "checks": {
+        "limits": [
+          ["html_text","span#cxMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "caution",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "fast#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAnswer1",
+          "value": "cxAnswer1"
+        }
+      },
+      "checks": {
+        "limits": [
+          ["html_text","span#cxMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "axis",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "caution#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxAxis",
+          "value": "cxAxis"
+        }
+      },
+      "checks": {
+        "limits": [
+          ["html_text","span#cxHost","=","中轴"],
+          ["html_text","span#cxClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "third",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "caution#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxRoute2",
+          "value": "cxRoute2"
+        }
+      },
+      "checks": {
+        "third": [
+          ["html_text","span#cxWay","=","少阳阳明"],
+          ["html_text","span#cxFact","=","先有汗、利，后见燥烦与便难"],
+          ["html_text","span#cxNote","=","另从胆的两种归类追问"],
+          ["html_count","span#cxHouse","=",0],
+          ["html_count","span#cxReading","=",0],
+          ["html_text","span#cxMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "third#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "cxSource",
+          "value": "cxSource"
+        }
+      },
+      "checks": {
+        "third": [
+          ["html_text","span#cxWay","=","阳明"],
+          ["html_count","span#cxNote","=",0],
+          ["html_count","span#cxFact","=",0],
+          ["html_count","span#cxHouse","=",0],
+          ["html_count","button#cxSense0","=",0]
+        ]
+      }
+    }
+  ]
+}

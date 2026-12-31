@@ -79,6 +79,7 @@ function withOutline(render){
    view.controls+='<button class="gtOpen" data-six-gates="'+name+'" aria-haspopup="dialog">三阴三阳开合枢 · '+name+'</button>'
    view.controls+='<button class="phOpen" data-six-phases="'+name+'" aria-haspopup="dialog">六经时相辨析 · '+name+'</button>'
    view.controls+='<button class="phOpen" data-six-keys="'+name+'" aria-haspopup="dialog">病机关键条件 · '+name+'</button>'
+   view.controls+='<button class="phOpen" data-six-context="'+name+'" aria-haspopup="dialog">四时脉与方论异读 · '+name+'</button>'
    return view
  }
 }
