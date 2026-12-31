@@ -1,13 +1,18 @@
 import {preview} from './preview.mjs'
 import assert from 'node:assert/strict'
 for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
+ const stage=expected=>p.waitForFunction(label=>document.querySelector('#symbolText')?.textContent===label,expected)
  await p.emulateMedia({reducedMotion:'reduce'})
  await tap('#journeys');await tap('[data-journey=illustrate]')
- await wait(800)
+ await stage('肝木 生 心火')
  assert.equal(await p.innerText('#symbolPlay'),'播放')
  assert.match(await p.innerText('#symbolText'),/肝木 生 心火/)
  await shot('cycleAll'+Number(phone))
- for(let i=0;i<5;i++){await tap('#symbolStep');await wait(65)}
+ for(const label of ['心火 生 脾土','脾土 生 肺金','肺金 生 肾水','肾水 生 肝木','肝木 克 脾土']){
+   await tap('#symbolStep')
+   await stage(label)
+   assert.equal(await p.innerText('#symbolPlay'),'播放')
+ }
  assert.match(await p.innerText('#symbolText'),/肝木 克 脾土/)
  await tap('#symbolPlay');await wait(400)
  const head=await p.screenshot()
@@ -29,6 +34,6 @@ for(const phone of [true,false])await preview(async({p,tap,shot,wait})=>{
  await p.selectOption('#symbolLayer','combined')
  await p.locator('#symbolPower').fill('51')
  await tap('#symbolFit')
- await wait(720)
+ await stage('肝木 生 心火')
  assert.equal(await p.innerText('#symbolText'),'肝木 生 心火')
 },{phone})

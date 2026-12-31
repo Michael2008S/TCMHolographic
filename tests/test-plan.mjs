@@ -56,6 +56,8 @@ const modules=[
  [/^(field|groupReview|trial|reviewProgress)/,'v414 v413/fieldFinder v412/fieldJourney v412/fieldFile v412/fieldPlanes v35/fieldKit'],
  [/^(motionLesson|bridgeLesson|lessonEdits|lessonDuration|studyMotion)/,'v414 v4121 v412/compoundLesson'],
  [/^(observation|personalMap|revisit|visits)/,'v35 roadmap/personalMap v39/revisit story/visitBackup'],
+ [/^(ringScene|bodyRings)$/,'v35/observation v35/ringEdit v35/observationPrivacy'],
+ [/^(theory|symbols)$/,'body/theory v38/qiDirections'],
  [/^(network|relation|pairedPaths|pathSequence)/,'core/networkLink body/networkPairs v42 v411/pairedPaths site/networkSite'],
  [/^(cultureTalk|localLesson|creator)$/,'roadmap/roadmapAI'],
  [/^(teacher|pocket)/,'roadmap/teacherReading'],

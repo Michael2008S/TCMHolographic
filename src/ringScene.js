@@ -124,6 +124,9 @@ export async function body(host,onPick,onFail,source){
      const point=position(item.row)
      if(!point)continue
      const button=document.createElement('button')
+     // Projection runs on the next frame. Keep unpositioned buttons out
+     // of the hit map and accessibility tree until draw() places them.
+     button.hidden=true
      button.className='pin '+(item.style||'')
      button.setAttribute('aria-label',item.text)
      button.append(document.createElement('i'),document.createElement('span'))

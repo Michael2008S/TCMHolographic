@@ -13,6 +13,10 @@ test('摘要保留信号中止、分组同名用例和日志位置',()=>{
 
 import {groups} from './suite-groups.mjs'
 import {select,plan,versionOnly} from './test-plan.mjs'
+test('身体标记、五行播放和气机图按交互场景检查',()=>{
+ assert.deepEqual(plan('changed',['src/ringScene.js','src/bodyRings.css']).keys,['v35/observation','v35/ringEdit','v35/observationPrivacy'])
+ assert.deepEqual(plan('changed',['src/theory.js','src/symbols.js']).keys,['body/theory','v38/qiDirections'])
+})
 test('联读目录覆盖课堂与教师双向入口',()=>{
  const p=plan('changed',['src/timeAtlasLibraryData.json'])
  assert.deepEqual(p.keys,['time/clockComparison','time/linkedBooks','roadmap/teacherReading'])
