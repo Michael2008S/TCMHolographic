@@ -2055,6 +2055,11 @@ export function seminarLinks(shelves,version,s){
      if(version===220&&s.topic<2)Object.assign(selection,{topic:s.topic,edge:s.edge,mask:s.mask,copy:s.copy})
      label='选一条追问，核对原件数'
    }
+   if(item.version===247){
+     const left=[91,170,211].includes(version)?s.left:version===144?s.material:version===216?s.third:3
+     selection={target:Number.isInteger(left)&&left>=0&&left<7?left:3,mask:version===211?[0,1,2,32,64][s.field]:version===127?32:128,field:version===224?7:6}
+     label='带回七例，自己挑下一栏'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

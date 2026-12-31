@@ -110,3 +110,5 @@ export const sweetCandidates=caseLesson(211,{left:0,right:5,third:7,field:1,more
  s=>({left:(s.left+1)%7,right:(s.right+1)%7,third:7,hide:0,field:(s.field+1)%5}),'药方比较',[
  '所比是固定七例中的课堂记录，不是实物认定或功效检验。','共用归经表和局部色签，来源另列。','先在同一栏找明确差异，新增一项只重看受它影响的结果。','没有记录时仍待核，不能照相邻栏填写。'
 ],(s,k,n)=>k==='addLike'?{third:n}:undefined)
+
+export {records as sweetRecords}

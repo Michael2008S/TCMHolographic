@@ -623,6 +623,10 @@ const entries=[
  [245,{"way":7},'PBR3D3FVN'],
  [245,{"way":8},'PBRFLZUUG'],
  [246,{},'PAR6PJ288'],
+ [247,{},'PBRJL8A3N'],
+ [247,{"field":2,"mask":0},'PBRRQWG8N'],
+ [247,{"field":6},'PBRNS6WZP'],
+ [247,{"target":2,"mask":32},'PBRZU8L8Z'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

@@ -1961,3 +1961,31 @@ test('V5.246 每个挂接点实际核对后才出现追问，重选后收起',()
    l.change(s,'retryPair',0,c);assert(!has(),String(v))
  }
 })
+
+import {compareSeven} from '../src/timeAtlasBookSweetKeys.js'
+test('V5.247 七例的所有条件组合和并列最短解，时令抄件与未知值不能增加排除项',()=>{
+ let ties=0
+ for(let target=0;target<7;target++){
+  const all=Array.from({length:256},(_,mask)=>compareSeven({target,mask,field:6,blank:0},c))
+  const count=n=>n.toString(2).split('1').length-1
+  assert.equal(all[0].remaining,7)
+  assert.equal(all[128].remaining,7)
+  for(const [mask,item]of all.entries()){
+   assert.equal(item.delta,item.remaining-all[mask|64].remaining)
+   const choices=all.flatMap((r,n)=>r.remaining===1&&(n&mask)===mask?[n^mask]:[])
+   const min=Math.min(...choices.map(count))
+   const expected=choices.filter(n=>count(n)===min).sort((a,b)=>a-b)
+   assert.deepEqual(item.shortest,expected)
+   if(item.shortest.length>1)ties++
+  }
+  const lost=compareSeven({target,mask:255,field:7,blank:1},c)
+  assert.deepEqual(lost.shortest,[]);assert.equal(lost.remaining,2)
+ }
+ assert(ties>0)
+ const t=open(247)
+ assert.doesNotMatch(t.read().plot,/data-study="addColumn"/)
+ assert.match(solve(t,'没有减少','可省这栏').plot,/data-study="addColumn"/)
+ kept(t,'repeat',1);t.pick('field',6);solve(t,'再排多例','属于最少')
+ t.pick('mask',192);solve(t,'没有减少','已单列')
+ t.pick('blank',1);solve(t,'没有减少','仍无解')
+})
