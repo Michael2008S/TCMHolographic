@@ -2005,3 +2005,16 @@ test('V5.248 同名签六项逐条换，缺项和明确不同共存，观察赋�
    kept(t,'angle',1)
  }
 })
+
+test('V5.249 两类说法分别查常例反例，六栏独立。季节和地候不把寒温换掉',()=>{
+ for(const kind of [0,1])for(let proof=0;proof<4;proof++)for(let axis=0;axis<6;axis++){
+   const a=['暂不能比','只作常说','只记另例','列出例外'][proof]
+   const t=open(249,{kind,proof,axis})
+   solve(t,a,axis===3||axis===4?'传统解说':'样签记录')
+   kept(t,'season',2);kept(t,'place',1);kept(t,'scale',3)
+   const x=kept(t,'mask',63^(1<<((axis+1)%6)));if(axis===3)assert.match(x.plot,/偏温/)
+   t.pick('mask',t.s.mask^(1<<axis));retained(t,'first')
+   recheck(t,'second','本栏未列')
+   t.pick('proof',proof^2);retained(t,'second')
+ }
+})

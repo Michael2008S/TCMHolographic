@@ -2065,6 +2065,14 @@ export function seminarLinks(shelves,version,s){
      selection={sample:Number.isInteger(index)&&index>=0&&index<7?index:1,field:version===61?5:version===129?3:version===63?2:4,stage:version===93&&s.stateNo===0?2:0}
      label='只改一个字段，重核两张材料卡'
    }
+   if(item.version===249){
+     if(version===212)selection={part:s.part,axis:[0,1,4][s.axis],kind:Number(s.module===3),proof:[1,3,2,0][s.proof]}
+     else if(version===171)selection={kind:s.kind===1?1:0,season:s.season?2:0,proof:[1,3,2,0][s.packet]}
+     else if(version===128)selection={part:5+Math.min(2,s.segment),axis:1}
+     else if(version===63)selection={season:s.season,axis:5}
+     else selection={axis:version===248?4:0}
+     label='把长势和寒温分开，再换时地'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
