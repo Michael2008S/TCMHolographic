@@ -647,6 +647,12 @@ const entries=[
  [249,{"scale":2},'PBRRDQERK'],
  [249,{"scale":3},'PARWQKPZ5'],
  [249,{"scale":3},'PBR253PUC'],
+ [250,{},'PARWLCM3Q'],
+ [250,{},'PAR9C2727'],
+ [250,{"kind":1,"organ":0},'PARRWG97R'],
+ [250,{},'PAR2T9CK9'],
+ [250,{},'PBRZ729LY'],
+ [250,{},'PAR734T5T'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

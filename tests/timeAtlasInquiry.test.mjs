@@ -2018,3 +2018,20 @@ test('V5.249 两类说法分别查常例反例，六栏独立。季节和地候�
    t.pick('proof',proof^2);retained(t,'second')
  }
 })
+
+test('V5.250 四种格图逐格查，转置不移对象，推比不能填进石色未列的二十格',()=>{
+ for(let kind=0;kind<4;kind++)for(let n=0;n<25;n++){
+   const t=open(250,{kind});t.pick('square',n)
+   const i=n%5,k=t.s.taste
+   assert.equal(t.s.inner,i);assert.equal(kind?t.s.organ:t.s.taste,Math.floor(n/5))
+   const missing=kind===3&&i!==3
+   const a=solve(t,['金行','水行','土行','木行','火行'][k],missing?'不补空格':'本格有例')
+   assert.equal((a.plot.match(/data-study="square"/g)||[]).length,25)
+   const b=kept(t,'flip',1);assert.deepEqual(b.basis,a.basis);assert.equal(b.title,a.title)
+   t.pick('rule',1);retained(t,'second');recheck(t,'first','木火土金水'[k]+'行')
+   if(missing)kept(t,'mask',6)
+   else{t.pick('mask',6);retained(t,'first');recheck(t,'second','只谈解释')}
+   if(missing)kept(t,'mask',4)
+   else{t.pick('mask',4);retained(t,'first');recheck(t,'second','只可推比')}
+ }
+})

@@ -2073,6 +2073,14 @@ export function seminarLinks(shelves,version,s){
      else selection={axis:version===248?4:0}
      label='把长势和寒温分开，再换时地'
    }
+   if(item.version===250){
+     if(version===213)selection={taste:s.taste,rule:s.rule,kind:s.kind,organ:s.organ,inner:s.inner,mask:s.shown?7:6}
+     else if(version===41||version===130)selection={kind:2,organ:s.organ,inner:[2,4,1,0,3][s.chartNo]}
+     else if(version===61)selection={rule:1,taste:s.taste,inner:s.sub}
+     else if(version===242)selection={kind:1,organ:s.start,inner:s.inner}
+     else selection=version===190?{kind:1,organ:3,inner:s.cell}:{}
+     label='固定对象，点格检查不同层的依据'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

@@ -93,3 +93,5 @@ export const insideFlavours=caseLesson(213,{taste:0,rule:0,kind:0,organ:3,inner:
  s=>({taste:(s.taste+1)%5,rule:1-s.rule,kind:(s.kind+1)%4,inner:(s.inner+2)%5}),'药方比较',[
  '两种传统配法并列。按金石另取的举例有自己的栏目。','上方只按味查表，下方按味、脏内特点或材料反查。','取同一行列仍要核表头。切上图不覆盖下图记录。','空格或例证收起只读到相应范围，不推功效。'
 ])
+
+export {inspect as flavourSlot}
