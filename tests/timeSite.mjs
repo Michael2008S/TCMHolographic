@@ -43,6 +43,15 @@ try{
    assert.equal(scripts.length,1)
    assert(scripts[0]>0)
    assert.deepEqual(scripts,first)
+   // The cached seminar chunk also provides the outline reader offline.
+   await atlas.locator('[data-mode="0"]').click()
+   await atlas.locator('#sixEntries [data-six-outline]').click()
+   await atlas.locator('#olName1').click()
+   await atlas.locator('#olTab2').click()
+   await atlas.locator('#olExtra').click()
+   assert.match(await atlas.locator('#olAdded').innerText(),/心烦/)
+   await atlas.locator('#olBack').click()
+   assert.deepEqual(await modules(),first)
    await atlas.locator('#leave').click()
    const find=async name=>{
      await tap('#findAtlas');await p.fill('#findInput',name);await tap('#findOption0')

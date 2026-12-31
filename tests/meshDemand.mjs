@@ -89,4 +89,30 @@ try{
  assert.deepEqual(errors,[])
  console.log('延迟返回、损坏拒绝、重试、复用、参照图层及拆解通过')
  assert(withinBudget,'首屏须小于 5 MiB，实际 '+size+' 字节')
+ // A direct outline visit must load no course code on the home screen.
+ // Leaving during the first request must not reopen or overwrite the grid.
+ let resume
+ const pending=new Promise(resolve=>{resume=resolve})
+ const seminar='**/seminar-*.js'
+ let fetched=0
+ await p.route(seminar,async route=>{fetched++;await pending;await route.continue()})
+ await p.click('#brand')
+ await p.click('#openTimeAtlas')
+ const ui=p.locator('#timeAtlas')
+ await ui.locator('#sixOpen').click()
+ assert.equal(fetched,0)
+ const request=p.waitForRequest(seminar)
+ await ui.locator('#sixRead').click()
+ await request
+ try{
+   await ui.locator('#olBack').click()
+   await ui.locator('#six9').click()
+ }finally{resume()}
+ await ui.locator('#sixRead').click()
+ await ui.locator('#olName5').waitFor()
+ assert.equal(await ui.locator('#olName').innerText(),'阳明')
+ assert.equal(await ui.locator('#olBranch').innerText(),'申')
+ assert.equal(fetched,1)
+ assert.deepEqual(errors,[])
+ console.log('课件按需加载、等待中返回及重新选列通过')
 }finally{server.close();server.closeAllConnections();await browser.close()}

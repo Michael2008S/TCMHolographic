@@ -1,6 +1,6 @@
 import {hours,setHour} from './timeAtlasCycles.js'
 import {begin,change} from './timeAtlasYiLab.js'
-import {forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
+import {forms,stamp,switchDirection,hourAt,indexAt,cycleAt,kin} from './timeAtlasYiModel.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
@@ -43,7 +43,11 @@ export function setupYi($,render,jump){
    $('yiTransport').hidden=!view.transport
    fill('yiTransport',view.transport||'')
    const carry=s.section===0||s.section===2?'<button id="yiCarry" data-yi="carry" data-n="0">带入卦象推演 →</button>':''
-   fill('yiControls',view.controls+carry)
+   const outline=name=>'<button class="olOpen" data-six-outline="'+name+'" aria-haspopup="dialog">六经提纲</button>'
+   const entries=s.section===2&&!s.scale?
+    '<div class="sixEntries"><button class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>'+outline('')+'</div>':
+    s.section===3?outline(kin[s.family][0]):''
+   fill('yiControls',entries+view.controls+carry)
    fill('yiRead',view.read)
    answer()
    $('legend').textContent=view.bodyhead+' · 仅作教学参照'
@@ -121,5 +125,16 @@ export function setupYi($,render,jump){
    if(axis===0){s.section=0;s.gua=0;s.layer=3}
    else{s.section=4;s.axis=axis}
  }
- return {update,act,fromMotion,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
+ function showDay(){
+   s.section=2
+   s.scale=0
+ }
+ function showFamily(name){
+   const i=kin.findIndex(k=>k[0]===name)
+   if(i<0)return
+   s.section=3
+   s.family=i
+   s.rule=0
+ }
+ return {update,act,fromMotion,showDay,showFamily,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

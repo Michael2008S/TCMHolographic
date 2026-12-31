@@ -1,0 +1,117 @@
+// Prompt: prompts/six-outlines.prompt.md
+
+import {organs} from './relations.js'
+import {sixSlots} from './timeAtlasSixWindowsData.js'
+import {outlines} from './timeAtlasSixOutlinesData.js'
+
+const terms=Object.keys(sixSlots)
+const tabs=['提纲辨读','名称多义','病机拆解']
+const lenses=['本义','经脉','脏腑','六气','六子','病类']
+const answers=['提纲所述','另段补充','解释推演']
+const organNames=new Map(organs.flatMap(([a,,b,hand,foot])=>[[hand,a],[foot,b]]))
+
+// Keep the preview independent of both the host clock and the pinned column.
+function previewBranch(name,branch){
+ const slot=sixSlots[name]
+ return slot.includes(branch)?branch:slot[0]
+}
+export function startOutline(column,preferred){
+ const name=terms.includes(preferred)?preferred:column.names[0]
+ return {name,branch:previewBranch(name,column.branch),
+   tab:0,clue:0,lens:0,extra:false,choice:null}
+}
+export function changeOutline(s,id){
+ if(id==='olExtra'&&s.tab===2)return {...s,extra:!s.extra}
+ const m=/^ol(Name|Tab|Clue|Lens|Answer|Hour)([0-5])$/.exec(id)
+ if(!m)return s
+ const i=+m[2]
+ switch(m[1]){
+  case 'Name':{
+   const name=terms[i]
+   if(name===s.name)return s
+   return {...s,name,branch:previewBranch(name,s.branch),clue:0,extra:false,choice:null}
+  }
+  case 'Tab':return tabs[i]?{...s,tab:i}:s
+  case 'Clue':return !s.tab&&outlines[s.name].clues[i]?{...s,clue:i}:s
+  case 'Lens':return s.tab===1?{...s,lens:i}:s
+  case 'Answer':return s.tab===2&&answers[i]?{...s,choice:i}:s
+  case 'Hour':return i<3?{...s,branch:sixSlots[s.name][i]}:s
+ }
+}
+
+export function meaning(name,lens,masked,{kin,hours,qi}){
+ const {root,rootNote,question}=outlines[name]
+ const [,gua,rank,...ids]=kin.find(k=>k[0]===name)
+ switch(lens){
+  case 0:return [root,rootNote]
+  case 1:return masked?['已遮住','回到时相对读，点“显示配经”后再来核对。']:
+    [ids.map(id=>hours.find(h=>h.id===id).name).join(' · '),'先手后足，两条经线都带这个名字。下方三支是文献时相，不能拿来给两条经线排班。']
+  case 2:return [ids.map(id=>organNames.get(id)).join(' · '),'按手、足两条经线分别查所属脏腑。此处按经名归组，若问表里还要另查配对。']
+  case 3:return [qi.find(q=>q.startsWith(name)),'这是运气中的六气名称。要问某一步的主气与客气，还需回到时序查年与节气。']
+  case 4:return [gua+' · '+rank,'六子按经名看排行，下方消息卦按地支查。试着切换时辰，看看哪一个随之改变。']
+  case 5:return [name+'病',question+' 病类名提出一组待辨的问题，不能单凭名称补齐表现。']
+ }
+}
+
+function row(id,label,items,selected,cols){
+ return '<div class="olRow ol'+cols+'" role="group" aria-label="'+label+'">'+items.map((item,i)=>
+  '<button type="button" id="ol'+id+i+'" aria-pressed="'+(selected===i)+'">'+item+'</button>'
+ ).join('')+'</div>'
+}
+function reading(s,d){
+ const [term,detail]=d.clues[s.clue]
+ return `<h3>${d.question}</h3>
+   <p>${d.summary}</p>
+   ${row('Clue','逐项看线索',d.clues.map(([word])=>word),s.clue,3)}
+   <div class="olNote" aria-live="polite"><b>${term}</b><p id="olDetail">${detail}</p></div>`
+}
+function meanings(s,masked,context){
+ const [value,note]=meaning(s.name,s.lens,masked,context)
+ return `<h3>同一个“${s.name}”，这次问哪一层？</h3>
+   ${row('Lens','选择含义',lenses,s.lens,6)}
+   <div class="olNote" aria-live="polite">
+    <div class="olPath">${lenses[s.lens]} <span aria-hidden="true">→</span> <span id="olValue">${value}</span></div>
+    <p>${note}</p>
+   </div>
+   <button type="button" id="olFamily">看六子六经 <small>保留原时间 ↗</small></button>`
+}
+function breakdown(s,d){
+ const [question,correct,reason]=d.quiz
+ const mark=s.choice==null?'尚未作答':s.choice===correct?'答对了':'再辨一层'
+ return `<div class="olLayers">
+   <p><b>提纲所述</b>${d.summary}</p>
+   <p><b>归类改写</b>${d.regroup}</p>
+   <p><b>解释推演</b>${d.inference}</p>
+   <button type="button" id="olExtra" aria-expanded="${s.extra}">${s.extra?'− 收起补充':'＋ 展开补充'}</button>
+   ${s.extra?'<p id="olAdded"><b>另段补充</b>'+d.extra+'</p>':''}
+  </div>
+  <h3><small>辨一辨</small> ${question}</h3>
+  ${row('Answer','这一句属于哪一层？',answers,s.choice,3)}
+  <div class="olFeedback" role="status"><span id="olMark">${mark}</span>
+    <p id="olReason">${s.choice==null?'这句话属于哪一层？可以重新作答。':reason}</p></div>`
+}
+
+export function outlineHtml(s,context,masked,fromGrid){
+ const {find}=context
+ const d=outlines[s.name],c=find(s.branch)
+ const slots=[...sixSlots[s.name]].map(find)
+ const info=s.tab===0?reading(s,d):s.tab===1?meanings(s,masked,context):breakdown(s,d)
+ return `<div class="olHead">
+    <h2 id="olTitle">六经提纲 <span aria-hidden="true">/</span> <span id="olName">${s.name}</span></h2>
+    <span class="olWhen"><span id="olBranch">${s.branch}</span>时 · <span id="olGua">${c.gua}</span>卦</span>
+    <button type="button" id="olBack">${fromGrid?'返回对读':'返回原处'}</button>
+   </div>
+   ${row('Name','选择六经',terms,terms.indexOf(s.name),6)}
+   ${row('Tab','选择读法',tabs,s.tab,3)}
+   <div class="olBody">${info}</div>
+   <div class="olPreview">
+    <p id="olTogether"><b>${s.branch}时</b> 同列 · ${c.names.join('、')}</p>
+    ${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
+    <div class="olRow ol3 olActions">
+     <button type="button" id="olGrid">看时相对读</button>
+     <button type="button" id="olTime">带到天人时序</button>
+     <button type="button" id="olYi">带到医易同观</button>
+    </div>
+   </div>
+   <p id="olNotice">课堂转述，仅供文献辨读。试选不改时间。带到时序或日图时，同支保留分钟，换支取当日时辰中心并结束旧对照。</p>`
+}

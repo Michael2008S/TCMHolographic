@@ -1,0 +1,21 @@
+{
+  "prompt": "prompts/six-outlines.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "1b57ac70ba67dec29e990663358b2e50514ae09e0cc5bf5c237e4921edbe229c"
+    },
+    "contracts": {},
+    "prompt_sha256": "a30f82bff5c60bd1c616dc26ef3d0ca64a0d8a75c49489b5b016a09b94d4b396",
+    "scenarios": {
+      "tests/six-outlines-link.json": "fa71d27f6d41ed58213c73f8598a52913085ac518a8f8a5d8ee7e562b46b8bfd",
+      "tests/six-outlines-read.json": "2620d24c88d265ba585b0211dec5b8fdeedbc752cd2e56a402334ed0e377cffe"
+    },
+    "stories": {
+      "user_stories/six-outlines-link.md": "b3c7bd7e3ecbd4d2370d13df1a4933bce91126028f84f64057c81872f23755d9",
+      "user_stories/six-outlines-read.md": "8e55329c11495489427ec3979401356354dade9718a2ad5c54c0b63e8f5929c8"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

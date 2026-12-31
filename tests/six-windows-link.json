@@ -1,0 +1,167 @@
+{
+  "entry_path": "prompts/six-windows.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {
+          "view": "引号内外",
+          "clock": "15:37",
+          "branch": "亥",
+          "pin": null,
+          "open": true,
+          "mask": false
+        }
+      },
+      "checks": {
+        "study-origin": [
+          ["html_exists","button#six1"],
+          ["result","/state/branch","=","亥"],
+          ["result","/state/clock","=","15:37"]
+        ]
+      }
+    },
+    {
+      "id": "zi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "six1",
+          "value": "six1"
+        }
+      },
+      "checks": {
+        "zi-to-yi": [
+          ["html_text","span#sixNames","=","太阴、少阴"],
+          ["html_text","span#sixRoute","=","足少阳胆经"],
+          ["html_text","span#sixGua","=","复"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "zi#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixYi",
+          "value": "sixYi"
+        }
+      },
+      "checks": {
+        "zi-to-yi": [
+          ["html_text","span#sixHost","=","十二消息"],
+          ["html_text","span#sixClock","=","00:00"],
+          ["result","/state/open","=",false]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yi#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixOpen",
+          "value": "sixOpen"
+        }
+      },
+      "checks": {
+        "shen-to-time": [
+          ["result","/state/branch","=","子"]
+        ]
+      }
+    },
+    {
+      "id": "shen",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "six9",
+          "value": "six9"
+        }
+      },
+      "checks": {
+        "shen-to-time": [
+          ["html_text","span#sixNames","=","阳明"],
+          ["html_text","span#sixRoute","=","足太阳膀胱经"],
+          ["html_text","span#sixGua","=","否"]
+        ]
+      }
+    },
+    {
+      "id": "atlas",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "shen#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixTime",
+          "value": "sixTime"
+        }
+      },
+      "checks": {
+        "shen-to-time": [
+          ["html_text","span#sixHost","=","时序藏象"],
+          ["html_text","span#sixClock","=","16:00"]
+        ]
+      }
+    },
+    {
+      "id": "minute",
+      "op": "render",
+      "input": {
+        "state": {
+          "view": "时序藏象",
+          "clock": "15:37",
+          "branch": "申",
+          "pin": null,
+          "open": true,
+          "mask": false
+        }
+      },
+      "checks": {
+        "same-minute": [
+          ["result","/state/branch","=","申"]
+        ]
+      }
+    },
+    {
+      "id": "keep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "minute#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "sixYi",
+          "value": "sixYi"
+        }
+      },
+      "checks": {
+        "same-minute": [
+          ["html_text","span#sixHost","=","十二消息"],
+          ["html_text","span#sixClock","=","15:37"]
+        ]
+      }
+    }
+  ]
+}

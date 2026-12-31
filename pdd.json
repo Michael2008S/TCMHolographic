@@ -1,0 +1,22 @@
+{
+  "entry": "prompts/six-outlines.prompt.md",
+  "verify": {
+    "test": "node --test tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "checks": [
+      {
+        "id": "six-outlines",
+        "name": "六经提纲、名称多义、病机辨读及联动",
+        "when": ["src/timeAtlasSixOutlines*", "src/timeAtlasSixWindows*", "src/timeAtlas.js", "src/timeAtlasSeminars.js", "src/timeAtlas.html", "src/timeAtlasBookSixNames.js", "src/timeAtlasYi.js", "src/timeAtlasYiModel.js", "src/timeAtlasCycles.js", "src/relations.js", "src/hours.js", "tests/timeAtlasSixOutlines.test.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/timeSite.mjs", "tests/meshDemand.mjs", "prompts/six-outlines*", "tests/six-outlines-*", "user_stories/six-outlines-*"],
+        "run": "node --test tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs",
+        "needs": []
+      },
+      {
+        "id": "six-windows",
+        "name": "六经时相、时辰配经与十二消息卦",
+        "when": ["src/timeAtlasSixWindows*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasBookSixNames.js", "src/timeAtlasYi.js", "src/timeAtlasYiModel.js", "src/timeAtlasCycles.js", "src/hours.js", "tests/timeAtlasSixWindows.test.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs"],
+        "run": "node --test tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+        "needs": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+/* Prompt: prompts/six-outlines.prompt.md */
+
+#screen .sixEntries{display:grid;grid-template-columns:1.28fr 1fr;gap:7px}
+#screen .olOpen,#sixRead,#olBack,#olFamily,#olExtra{border:1px solid #725f3f;background:#302e25;color:var(--gold);padding:8px 12px}
+#screen .olOpen{width:100%;margin:9px 0 3px;padding:8px 4px;letter-spacing:.06em}
+#screen .olOpen:hover,#sixRead:hover,#olFamily:hover,#olExtra:hover{background:#484133}
+.sixReadRow,.olHead,.olFeedback{display:flex;align-items:center;gap:12px}
+.sixReadRow{margin-top:7px;justify-content:space-between}
+#sixPanel .sixReadRow #sixHint{margin:0;line-height:1.6}
+#outlineView{line-height:1.65}
+.olHead{position:sticky;top:0;background:#0c2728;z-index:2;padding:15px 0;border-bottom:1px solid var(--line)}
+#olTitle{font:600 24px/1.3 var(--serif);color:var(--gold)}
+#olTitle span[aria-hidden]{color:#708880;font-weight:400}
+.olWhen{color:var(--sea)}
+#olBack{margin-left:auto;background:#183d3a;color:var(--ink);border-color:#366057}
+#olBack:hover{background:#24524e}
+.olRow{display:grid;gap:7px;margin-top:10px}
+.ol6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ol3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.olRow button{background:#133637;min-width:0;min-height:40px;line-height:1.35;white-space:normal;padding:7px 4px;border:1px solid transparent;scroll-margin-top:84px}
+.olRow button:hover{background:#214946}
+.olRow button[aria-pressed=true]{background:#214b44;color:var(--sea);border-color:#60af9f}
+.olHead+.ol6 button{font:600 18px/1.4 var(--serif)}
+.olHead+.ol6 button[aria-pressed=true]{background:var(--sea);color:var(--base)}
+.olHead+.ol6+.olRow button{background:none;color:var(--soft);border-bottom:2px solid var(--line);border-radius:0}
+.olHead+.ol6+.olRow button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.olBody{padding:18px 0 16px}
+.olBody h3{font:600 19px/1.55 var(--serif);margin-bottom:6px}
+.olBody h3 small{color:var(--sea);font:500 14px/1.5 sans-serif;margin-right:6px}
+.olNote,.olLayers{background:#102f30;padding:13px 16px;border-radius:9px}
+.olNote{margin-top:12px;border-left:3px solid var(--sea)}
+.olNote b,.olLayers b,#olMark,.olPath{color:var(--gold);font-weight:500}
+.olNote p{margin-top:4px}
+.olPath{display:flex;align-items:baseline;gap:12px}
+#olValue{font:600 19px/1.5 var(--serif);color:var(--light)}
+#olFamily{margin-top:13px}
+#olFamily small{margin-left:9px}
+.olLayers{margin-bottom:14px}
+.olLayers p{display:grid;grid-template-columns:4.5em 1fr;gap:12px}
+.olLayers p+p,#olExtra,#olAdded{margin-top:8px}
+#olExtra{font-size:14px;padding:5px 10px;min-height:36px}
+#olAdded{padding-top:9px;border-top:1px dashed #54726a}
+#olAdded b{color:var(--sea)}
+.olFeedback{font-size:14px;margin-top:10px;align-items:baseline}
+#olMark{white-space:nowrap}
+#olReason,#olTogether,#olNotice{color:var(--soft)}
+.olPreview{border-top:1px solid #375453;padding-top:10px}
+#olTogether{font-size:14px}
+#olTogether b{font-weight:500;color:var(--sea);margin-right:5px}
+.olActions button{border-color:#41635f;background:transparent}
+#olTime{background:#1d4946}
+#olYi{background:var(--sea);color:var(--base)}
+#olTime:hover{background:#285b56}
+#olYi:hover{background:#aaf1dd}
+#olNotice{font-size:13px;margin-top:11px}
+@media(max-width:620px){
+ .olHead{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:9px 0}
+ #olTitle{font-size:20px}
+ #olBack{grid-column:2;grid-row:1/3;padding:8px}
+ .olHead+.ol6 button{font-size:16px}
+ .olRow{gap:5px;margin-top:8px}
+ .olRow button{min-height:39px;font-size:14px;padding:6px 2px}
+ .ol6 button{padding-inline:0}
+ .olBody{padding:13px 0}
+ .olBody h3{font-size:17px}
+ .olLayers,.olNote{padding:10px}
+ .olLayers p{gap:6px;grid-template-columns:4.2em 1fr}
+ .olPath{flex-wrap:wrap;gap:4px}
+ #olValue{font-size:16px}
+ .olFeedback,.sixReadRow{gap:7px}
+ #olNotice{font-size:12px}
+ #sixRead{padding:9px 8px}
+ .olActions button{font-size:13px}
+}
+@media(max-width:365px){
+ .ol6{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .olActions{grid-template-columns:1fr 1fr}
+ #olGrid{grid-column:1/-1}
+}

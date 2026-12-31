@@ -1,0 +1,21 @@
+{
+  "prompt": "prompts/six-windows.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "e293f53f0ae1cf2b3472a232cdf402a59b004280cbb9c41cac66a8ec1ed75e3e"
+    },
+    "contracts": {},
+    "prompt_sha256": "14c31103279699d48b79646015ba6fe538a6a8d15011b4959b2ef1f15ea8e819",
+    "scenarios": {
+      "tests/six-windows-compare.json": "f67af428c3850645a4e2b000232fa8b3708826147d7b1f1c5178f882d5fd714f",
+      "tests/six-windows-link.json": "59ba62b2388762d3dd75c024e4fae6d82a319ff668a3c52618b8b991d6d0f1b2"
+    },
+    "stories": {
+      "user_stories/six-windows-compare.md": "04e680a7f6f4acbff4877177f857a5c901b093266fed9909f4e6e9bf0bc8c5ab",
+      "user_stories/six-windows-link.md": "86efc50d2a1db32af60c4ba306a2bb88ba116fc2eb357b87b064456855db3c49"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

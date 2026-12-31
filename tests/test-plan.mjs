@@ -18,7 +18,8 @@ const releases=['v4141','v415','v416'].filter(k=>Object.hasOwn(groups,k))
 const smoke=['core/welcome','core/finder','core/sceneContext']
 const modules=[
  [/^(timeAtlas|journeys)/,'time/clockComparison'],
- [/^timeAtlas(?:$|Book|Library|Study|Seminar)/,'time/linkedBooks'],
+ [/^timeAtlas(?:$|Book|Library|Study|Seminar|SixWindows|SixOutlines)/,'time/linkedBooks'],
+ [/^timeAtlas(?:SixOutlines|SixWindows|Seminars)/,'site/meshDemand site/timeSite'],
  [/^timeAtlas$/,'core/browser core/explore'],
  [/^(guideTask|guideConstraints|guideDecision|guideScript|guideUI|guideRunner|guideTools|guideQuiz|guideEvidence|guideDraft|guideTrace|guideEdition|guideShelf|localQr|guideVerify|guidePlayback|guideTiming|guideDelivery|voice|staticSpeech|narrator|chatKnowledge)$/,'core/welcome core/finder core/sceneContext roadmap/roadmapAI'],
  [/^(agentSchemas|agentKernel|agentBus|agentAdapters|agentBridgeClient|agentRouter|agentModeUI|agentMode|agentPlannerClient|agentPlannerCore|agentByokClient|agentLocale|agentMemory|agentAudit|chatPromptCore|guideStepCore)$/,'core/welcome core/sceneContext roadmap/roadmapAI'],
@@ -74,6 +75,12 @@ export function plan(mode,paths=[]){
  else if(mode==='version')keys=['v4121','v413','v414',...releases]
  else if(mode==='changed'){
    for(const path of paths){
+     if(/^prompts\/(?:six-(?:windows|outlines)\.prompt\.md|views\/six-(?:windows|outlines)__board\.ui\.svg)$/.test(path)||
+        /^(?:user_stories|tests)\/six-(?:windows-(?:compare|link)|outlines-(?:read|link))\.(?:md|json)$/.test(path)||
+        /^\.pdd\/(?:cards\/six-(?:windows|outlines)\.prompt\.svg|records\/prompts\/six-(?:windows|outlines)\.json)$/.test(path)){
+       keys.push('time/clockComparison','time/linkedBooks')
+       continue
+     }
      if(/^(desktop\/pwa\/icon-(192|512)\.png|tools\/(pwa|pwa-server|site|web-assets|web-compression|web-seminars|web-paths|offline)\.mjs|tools\/(offline\.js|start-pwa\.command)|vercel\.json|src\/install\.html)$/.test(path)){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue

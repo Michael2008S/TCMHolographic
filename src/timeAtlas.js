@@ -8,6 +8,9 @@ import {stage} from './timeAtlasStage.js'
 import {setupStudy,studyTopic} from './timeAtlasStudy.js'
 import studyCss from './timeAtlasStudy.css'
 import {setupYi} from './timeAtlasYi.js'
+import {setupSixWindows,takeSixTime} from './timeAtlasSixWindows.js'
+import sixCss from './timeAtlasSixWindows.css'
+import outlineCss from './timeAtlasSixOutlines.css'
 import yiCss from './timeAtlasYi.css'
 import css from './timeAtlas.css'
 import markup from './timeAtlas.html'
@@ -37,6 +40,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
  host.id='timeAtlas'
  const root=host.attachShadow({mode:'open'})
  root.innerHTML='<style>'+css+yiCss+studyCss+'#nowSmall{display:none}@media(max-width:520px){#nowSmall{display:inline-block;color:var(--sea)}}</style>'+markup
+ root.querySelector('style').append(sixCss,outlineCss)
  const $=id=>root.getElementById(id)
  const all=q=>[...root.querySelectorAll(q)]
  const txt=(id,s)=>$(id).textContent=s
@@ -53,6 +57,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
    $('studyRefs').after(read)
  }
  const yiView=setupYi($,render,jump)
+ const sixView=setupSixWindows($,takeSix)
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -113,6 +118,7 @@ function body(s){
  shell.style.setProperty('--tide',color)
  for(const b of all('[data-mode]'))on(b,+b.dataset.mode===mode)
  $('trad').hidden=!!mode;$('classic').hidden=mode!==2
+ $('sixEntries').hidden=mode!==0
  $('beam').setAttribute('transform','rotate('+((s.i-3)*15+7.5)+' 300 300)')
  txt('seasonName',seasonNames[s.season]+'季 · '+s.term.longitude+'°')
  txt('termName',s.term.name)
@@ -194,6 +200,19 @@ function jump(ms,label='手动选时'){
  if(Number.isFinite(ms)){a=read(clamp(ms));duo=null;type=label}
  render()
 }
+function takeSix(destination,branch,name){
+ const ms=destination==='family'?a.ms:takeSixTime(a,branch)
+ guideView.leave()
+ mode=destination==='time'?0:6
+ if(destination==='family')yiView.showFamily(name)
+ else if(mode===6)yiView.showDay()
+ else{feature='sense';layer='hour'}
+ $('left').scrollTop=$('right').scrollTop=shell.scrollTop=0
+ $('center').click()
+ if(ms!==a.ms)jump(ms,'六经时相对读')
+ else render()
+ root.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})
+}
 function stop(){
  yiView.pause()
  clearInterval(timer);playing=''
@@ -246,6 +265,10 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
+ if(d.sixOpen!=null||d.sixOutline!=null){
+   sixView.open(b,a)
+   return
+ }
  if(b.id==='leave'){shell.close();return}
  if(d.study){studyView.act(b);return}
  if(d.yiJump){
@@ -313,6 +336,7 @@ root.addEventListener('keydown',e=>e.stopPropagation())
 // open shadow roots must only see the main atlas controls in that state.
 function detach(){
  if(shell.open||!host.isConnected)return
+ if($('sixPanel').open)$('sixPanel').close()
  stop()
  clearPersonalComparison();guideView.end();journal.close();environment.clear();motionView.close();draw?.stop()
  $('tags').replaceChildren();$('leaders').replaceChildren()

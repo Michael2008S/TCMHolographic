@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 604" width="760" height="604" aria-labelledby="board-name">
+<title id="board-name">六经时相对读 · 丑时</title>
+<defs>
+ <pattern id="grid" width="52" height="34" patternUnits="userSpaceOnUse" x="100" y="132"><rect x="1" y="3" width="50" height="28" rx="5" fill="#112f31"/></pattern>
+ <g id="run"><rect x="1" y="3" width="50" height="28" rx="5"/><rect x="53" y="3" width="50" height="28" rx="5"/><rect x="105" y="3" width="50" height="28" rx="5"/></g>
+ <linearGradient id="paper" x2="1" y2="1"><stop stop-color="#0c292a"/><stop offset="1" stop-color="#061719"/></linearGradient>
+</defs>
+<rect width="760" height="604" fill="url(#paper)" rx="18"/>
+<g font-family="PingFang SC, sans-serif" fill="#e0efe8" font-size="16">
+ <text x="32" y="52" font-family="Songti SC,serif" font-size="28" fill="#f0cb8d">六经时相对读</text>
+ <text x="238" y="50" fill="#a0bdb9">丑时　01:00–03:00</text>
+ <rect x="615" y="21" width="113" height="42" rx="9" fill="#173d3a"/><text x="638" y="48">返回原处</text>
+ <path d="M32 79H728 M32 388H728" stroke="#315252"/>
+ <rect x="100" y="132" width="624" height="204" fill="url(#grid)"/>
+ <g fill="#316863"><use href="#run" x="100" y="132"/><use href="#run" x="152" y="166"/><use href="#run" x="204" y="200"/></g>
+ <g fill="#805e34"><use href="#run" x="256" y="234"/><use href="#run" x="412" y="268"/><use href="#run" x="568" y="302"/></g>
+ <path d="M100 234H724" stroke="#41605c"/>
+ <rect x="206" y="90" width="48" height="283" rx="8" fill="#81e1ca" fill-opacity=".08" stroke="#81e1ca"/>
+ <rect x="207" y="91" width="46" height="37" rx="7" fill="#81e1ca"/>
+ <g text-anchor="middle" font-size="18">
+ <text x="126" y="116">亥</text><text x="178" y="116">子</text><text x="230" y="116" fill="#081b1c">丑</text><text x="282" y="116">寅</text><text x="334" y="116">卯</text><text x="386" y="116">辰</text><text x="438" y="116">巳</text><text x="490" y="116">午</text><text x="542" y="116">未</text><text x="594" y="116">申</text><text x="646" y="116">酉</text><text x="698" y="116">戌</text>
+ </g>
+ <g fill="#a0bdb9"><text x="38" y="116">时辰</text><text x="38" y="362">条数</text></g>
+ <g fill="#81e1ca"><text x="38" y="155">太阴</text><text x="38" y="189">少阴</text><text x="38" y="223">厥阴</text></g>
+ <g fill="#f0cb8d"><text x="38" y="257">少阳</text><text x="38" y="291">太阳</text><text x="38" y="325">阳明</text></g>
+ <circle cx="230" cy="149" r="4" fill="#e0efe8"/><circle cx="230" cy="183" r="4" fill="#e0efe8"/>
+ <path d="M230 210l7 7-7 7-7-7Z M542 278l7 7-7 7-7-7Z" fill="#fff3ce"/>
+ <g text-anchor="middle"><text x="126" y="362">1</text><text x="178" y="362">2</text><text x="230" y="362">3</text><text x="282" y="362">3</text><text x="334" y="362">2</text><text x="386" y="362">1</text><text x="438" y="362">1</text><text x="490" y="362">1</text><text x="542" y="362">1</text><text x="594" y="362">1</text><text x="646" y="362">1</text><text x="698" y="362">1</text></g>
+ <g fill="#a0bdb9" font-size="14"><text x="36" y="415">欲解时</text><text x="301" y="415">时辰配经</text><text x="558" y="415">十二消息卦</text></g>
+ <g font-size="18"><text x="36" y="445">太阴、少阴、厥阴</text><text x="301" y="445">足厥阴肝经</text><text x="558" y="445">临</text></g>
+ <path d="M615 421h13m6 0h13m-32 5h13m6 0h13m-32 5h13m6 0h13m-32 5h13m6 0h13m-32 5h32m-32 5h32" stroke="#efc783" stroke-width="2"/>
+ <text x="36" y="486" font-size="14" fill="#a0bdb9">◆ 配经也含该六经名　·　仅供文献对读</text>
+ <g text-anchor="middle">
+ <rect x="32" y="526" width="135" height="46" rx="8" stroke="#41605c" fill="#102e30"/><text x="99" y="555">固定参照</text>
+ <rect x="179" y="526" width="135" height="46" rx="8" stroke="#41605c" fill="#102e30"/><text x="246" y="555">遮住配经</text>
+ <rect x="353" y="526" width="181" height="46" rx="8" fill="#1e4845"/><text x="443" y="555">带到天人时序</text>
+ <rect x="546" y="526" width="182" height="46" rx="8" fill="#81e1ca"/><text x="637" y="555" fill="#081b1c">带到医易同观</text>
+ </g>
+</g>
+</svg>
