@@ -5,11 +5,11 @@ import {gold,mint,blue,reading} from './timeAtlasSeminarKit.js'
 import {options,caseLesson,question} from './timeAtlasSeminarCase.js'
 import {reviewVersions} from './timeAtlasReviewLog.js'
 
-const topics=['水路','经水','双签','分组','药象','来路']
+const classicTitles=['水路','经水','双签','分组','药象','来路']
 const ids=['甲例','乙例','丙例']
 const papers=['一号签','二号签','三号签']
 const causes=['范围','方向','来源','先后','缺项']
-const prompts=[
+const classicPrompts=[
  ['起讫两端','左右位置','最终出口','把起点和终点分别与底签核对。'],
  ['整经外合','井穴名称','经脉方向','看给的是整经记录，还是单独一个穴名。'],
  ['登记时点','先读哪张','寒热变化','分别找两次登记的时间，不能拿标签次序代替。'],
@@ -19,7 +19,7 @@ const prompts=[
 ]
 // The trial changes an editorial claim or removes evidence, never changes
 // the course data. Here 0 supports, 1 lacks a clue and 2 is a counterexample.
-function exercise(s,c){
+function classicExercise(s,c){
  const {topic:t,item:j,card:h}=s,k=(t+h+2*j)%3,blank=k===1,other=k===2
  if(t===0){
    const edge=[5,6,10][j],[a,b,verb]=waterEdges[edge]
@@ -71,6 +71,11 @@ function exercise(s,c){
 }
 
 
+// The first six topics deliberately share example identities across the two
+// desks. Reviewing the same material elsewhere cannot make it unseen again.
+export function reviewCourse(version,more=[],hints=[],extra){
+const topics=classicTitles.concat(more),prompts=classicPrompts.concat(hints)
+const exercise=(s,c)=>s.topic<classicTitles.length?classicExercise(s,c):extra(s,c)
 function pair(s,ex){
  const {topic:t,card:h,item:j}=s,n=9*t+3*j+h,d=ex.verdict
  const [label,one,two,why]=prompts[t]
@@ -118,6 +123,7 @@ function problem(s,c){
    ...(!feedback.length?[reading('去同主题原图核对',v,x.home)]:[]),
    ...(old?[reading('原课 · 第一次的条件',v,old.first.selection)]:[]),
    ...(old?.last?[reading('原课 · 后来的条件',v,old.last.selection)]:[]),
+   t>=6?reading('把判断讲给同伴',255,{topic:[4,0,3,2,4,0][t-6]}):
    t===5?reading('看转述和另测',164,{slip:3,sampled:Number(x.verdict===0)}):
      t===3?reading('重查分组来源',167,{study:[0,2,4][x.verdict]}):reading('换图再用理由',221,{aim:+(t===1),target:t===4?1:2})]
  const title=topics[t]+' · '+ids[j]+' · '+papers[h]
@@ -133,7 +139,7 @@ function problem(s,c){
  }
 }
 const start={topic:0,item:0,card:0,hint:0,flip:0}
-const base=caseLesson(222,start,problem,s=>({...start,topic:(s.topic+1)%topics.length}),'教师复盘',[
+const base=caseLesson(version,start,problem,s=>({...start,topic:(s.topic+1)%topics.length}),version===222?'教师复盘':'重讲与迁移',[
  '题签为课堂改写的对照。先辨范围，再查可用的原件。','不同练习分别回到各自的关系、表列或记录。只对给定两栏作答。',
  '是否初次见到这个例子，只在本窗口的本次复盘内判断。','缺少任一关键项不能用提示补作证据。没有做新例时不估计结果。'
 ],(s,k,n)=>{
@@ -155,6 +161,8 @@ function render(s,c){
    const fresh=stats.fresh?'核对 '+stats.fresh+' 例，首次独立全对 '+stats.freshAlone+' 例，初次用提示 '+stats.freshHint+' 例':'未测'
    panel=ledger([['本组','已核 '+stats.attempted+' 题，重做 '+stats.retries+' 次',
      '首次独立全对 '+stats.independent+' 题 · 用提示后全对 '+stats.hinted+' 题'],['未见例',fresh,book.offered(s)?'新例待核。改题签后只按普通练习记录。':offer]])+
+     (version===257?ledger([['提示后改正',stats.corrected+' 题','只数初判有误、后来借提示全对的题。'],
+       ['已看未答',stats.unanswered+' 例',stats.unseen?'另有 '+stats.unseen+' 例尚未看过。':'没有剩余新例。']]):'')+
      (list?group('回放已做的题，不增加次数',list):'')
  }
  const deal=view.waiting||item===undefined?'':group('同一问题换一例',pick('deal',item,'另做未见例 · '+ids[item]))
@@ -185,4 +193,6 @@ function change(s,k,n,c){
  if(s.hint)book.hint(s)
  if(k==='grade'&&s.checked&&!done)book.record(s,mistakes(s,c))
 }
-export const teacherReview={...base,render,change}
+return {...base,render,change}
+}
+export const teacherReview=reviewCourse(222)

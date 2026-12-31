@@ -2209,3 +2209,47 @@ test('V5.256 只有真实提交后才可带两问之一去换图',()=>{
    assert(moves.every(x=>x.version===256))
  }
 })
+
+test('V5.257 十二组原课首答、错后求助、换位和换材料复测可分开，清除后两处都空',async()=>{
+ const {reviewSession,reviewVersions}=await import('../src/timeAtlasReviewLog.js')
+ assert.deepEqual(reviewVersions,[192,198,204,205,211,220,226,230,235,239,242,251])
+ const book=reviewSession(course),kit={...c,reviews:book},l=course(257)
+ for(let topic=0;topic<12;topic++){
+   const v=reviewVersions[topic],t=open(v)
+   t.pick('first',1);t.pick('second',2);t.pick('grade')
+   book.remember(v,{...t.s,untrusted:'外加字段'})
+   const current={...l.initial,topic}
+   const press=(k,n=0)=>l.change(current,k,n,kit)
+   const view=()=>l.render({...current},kit)
+   assert.equal(book.source(topic,kit).first.version,v)
+   book.visit(current)
+   assert.equal(book.summary(topic).unanswered,1)
+   let a,b
+   for(let j=0;j<3;j++){
+     const dummy=open(257,{...current,checked:1,first:0,second:0}).read()
+     const pos=kind=>+dummy.plot.match(new RegExp('data-study="'+kind+'" data-value="(\\d+)"[^>]*data-verdict="right"'))?.[1]
+     a=pos('first');b=pos('second');assert(Number.isInteger(a)&&Number.isInteger(b))
+     if(j===0){
+       press('first',(a+1)%3);press('second',b);press('grade')
+       assert(book.get(current).first.errors.length>0)
+       press('hint',1);press('retryPair');press('hint',0);press('flip',1)
+       assert.equal(book.summary(topic).unseen,2)
+     }
+     press('first',a);press('second',b);press('grade')
+     assert.match(view().title,/两处都对/)
+     assert.equal(book.summary(topic).corrected,1)
+     if(j<2)press('deal',book.available(current))
+   }
+   const stats=book.summary(topic)
+   assert.deepEqual([stats.attempted,stats.unseen,stats.unanswered,stats.fresh,stats.freshAlone,stats.retries],[3,0,0,2,2,1])
+   assert.match(view().controls,/没有剩余新例/)
+   assert.doesNotMatch(view().plot,/data-study="deal"/)
+   press('revisit',0);assert.equal(book.summary(topic).retries,1)
+ }
+ for(let i=0;i<6;i++)assert.equal(book.summary(i).attempted,3)
+ l.change({...l.initial},'clearReview',0,kit)
+ for(let topic=0;topic<12;topic++){
+    assert.equal(book.source(topic,kit),undefined)
+    assert.equal(book.summary(topic).attempted,0)
+ }
+})

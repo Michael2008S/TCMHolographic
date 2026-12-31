@@ -1,6 +1,6 @@
 // One notebook per open application. No text from a search, packet or
 // source lesson, no clock, no identity and no storage outside this closure.
-export const reviewVersions=[192,198,204,205,211,220]
+export const reviewVersions=[192,198,204,205,211,220,226,230,235,239,242,251]
 export function reviewSession(findLesson){
  const previous=new Map(),entries=new Map(),seen=new Set(),helped=new Set()
  const key=({topic,item,card})=>(topic*3+item)*3+card
@@ -22,7 +22,10 @@ export function reviewSession(findLesson){
    const result={first:s.first,second:s.second,hint,errors}
    const entry=old??{first:result,fresh:pending===id,tries:0,helpedRight:0}
    pending=undefined
-   if(hint&&!errors.length)entry.helpedRight++
+   if(hint&&!errors.length){
+     entry.helpedRight++
+     if(old&&old.first.errors.length)entry.corrected=true
+   }
    entry.tries++
    entry.last=result
    entries.set(id,entry)
@@ -30,12 +33,16 @@ export function reviewSession(findLesson){
  function summary(topic){
    const list=[...entries].filter(([k])=>Math.floor(k/9)===topic)
    const count=fn=>list.filter(([,r])=>fn(r)).length
-   return {attempted:list.length,independent:count(r=>!r.first.hint&&!r.first.errors.length),
+   // A changed card or column layout is never a new underlying example.
+   const tried=new Set(list.map(([k])=>Math.floor(k/3)))
+   const viewed=[...seen].filter(k=>Math.floor(k/3)===topic)
+   return {unanswered:viewed.filter(x=>!tried.has(x)).length,unseen:3-viewed.length,
+     corrected:count(r=>r.corrected),attempted:list.length,independent:count(r=>!r.first.hint&&!r.first.errors.length),
      hinted:count(r=>r.helpedRight>0),fresh:count(r=>r.fresh),freshAlone:count(r=>r.fresh&&!r.first.hint&&!r.first.errors.length),
      freshHint:count(r=>r.fresh&&r.first.hint),retries:list.reduce((n,[,r])=>n+r.tries-1,0),
      choices:list.map(([k])=>({topic,item:Math.floor(k/3)%3,card:k%3}))}
  }
- // Retain only the editable numeric fields of six designated source exercises.
+ // Retain only the editable numeric fields of designated source exercises.
  // Render their own wording again locally when the teacher opens a recap.
  function remember(version,s){
    if(!reviewVersions.includes(version)||!s.checked)return

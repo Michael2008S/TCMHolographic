@@ -2112,6 +2112,11 @@ export function seminarLinks(shelves,version,s){
      selection={way}
      label='从头比较两种图的依据'
    }
+   if(item.version===257){
+     const index=[192,198,204,205,211,220,226,230,235,239,242,251].indexOf(version)
+     selection={topic:version===222?s.topic:version===256?[1,0,4,7,2,3][s.way]:index}
+     label='分开看首答、用提示与未见例'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

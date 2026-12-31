@@ -1994,6 +1994,16 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('related',0);await has('studyVersion',/V5\.198 /);await act('back',0)
  await has('studyVersion',/V5\.256 /);await act('back',0);assert.equal(await el('studyGraphic').innerHTML(),beforeMove)
 
+ await open(257);await act('clearReview',0);await act('topic',6)
+ await chooseLabel('first','左右位置');await chooseLabel('second','条件不符');await act('grade',0)
+ await act('hint',1);await act('retryPair',0);await act('hint',0);await act('flip',1)
+ await chooseLabel('first','所问范围');await chooseLabel('second','符合所问');await act('grade',0)
+ await has('studyHeading',/两处都对/);await has('studyOptions',/提示后改正\s*1 题/);await act('deal',1)
+ await has('studyOptions',/已看未答\s*1 例/);await fits()
+ await chooseLabel('first','所问范围');await chooseLabel('second','条件不符');await act('grade',0);await has('studyHeading',/两处都对/)
+ await act('related',0);await has('studyVersion',/V5\.226 /);await act('back',0)
+ await act('clearReview',0);await has('studyOptions',/已核 0 题/)
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

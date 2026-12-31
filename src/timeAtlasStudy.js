@@ -84,7 +84,7 @@ export function setupStudy($,render,studySource){
    currentRelated=undefined
    // Opening a blank example from the recap and backing out must not
    // overwrite the learner's earlier work at that lesson's menu entry.
-   const preview=returning&&[222,256].includes(v)&&lesson.version!==v&&lesson.practice&&
+   const preview=returning&&[222,256,257].includes(v)&&lesson.version!==v&&lesson.practice&&
      !state.checked&&memory.has(lesson.version)
    if(lesson.render&&!preview)memory.set(lesson.version,{...state})
    lesson=target
@@ -122,7 +122,7 @@ export function setupStudy($,render,studySource){
   // 基础图先画。跨课关系随课件加载，只给当前课补入口，保留作答和焦点。
   if(!expanded&&!failed)load()
   menu()
-  if(lesson.version===222&&lesson.render)kit.reviews.visit(state)
+  if([222,257].includes(lesson.version)&&lesson.render)kit.reviews.visit(state)
   const view=lesson.render?.(state,kit)
   screen.toggleAttribute('data-reading-play',!!view?.play)
   const scene=view?.scene
@@ -244,11 +244,12 @@ export function setupStudy($,render,studySource){
      if(lesson.change)lesson.change(state,key,n,kit)
      else state[key]=n
      if(key==='grade'&&!graded&&state.checked)kit.reviews.remember(lesson.version,state)
-     if(key==='clearReview'&&lesson.version===222){
+     if(key==='clearReview'&&[222,257].includes(lesson.version)){
        memory.delete(222)
+       memory.delete(257)
        // A back link must not resurrect a cleared review. Other lessons
        // keep their own independent practice answers.
-       for(let j=trail.length-1;j>=0;j--)if(trail[j].version===222)trail.splice(j,1)
+       for(let j=trail.length-1;j>=0;j--)if([222,257].includes(trail[j].version))trail.splice(j,1)
      }
      // A practice keeps its extra question while the same solution is open.
      if(!lesson.practice||!state.checked||key==='revisit')answer=restoreTab?tabAnswers[n]:undefined
