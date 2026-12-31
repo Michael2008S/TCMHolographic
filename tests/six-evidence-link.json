@@ -1,0 +1,282 @@
+{
+  "entry_path": "prompts/six-evidence.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "pair-trial": [
+          ["html_exists","button#evRow2"],
+          ["html_text","span#evName","=","太阴"],
+          ["html_text","span#evPeerName","=","厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "third",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow2",
+          "value": "evRow2"
+        }
+      },
+      "checks": {
+        "pair-trial": [
+          ["html_text","span#evBranch","=","丑"],
+          ["html_text","span#evGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "third#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evOutline",
+          "value": "evOutline"
+        }
+      },
+      "checks": {
+        "pair-trial": [
+          ["html_text","span#evHost","=","六经提纲"],
+          ["result","/state/name","=","厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "drink",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evTopic1",
+          "value": "evTopic1"
+        }
+      }
+    },
+    {
+      "id": "yang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "drink#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow5",
+          "value": "evRow5"
+        }
+      },
+      "checks": {
+        "grid-return": [
+          ["html_text","span#evBranch","=","申"],
+          ["html_text","span#evGua","=","否"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "grid-return": [
+          ["html_text","span#evHost","=","六经时相对读"],
+          ["html_text","span#evClock","=","02:00"],
+          ["result","/state/branch","=","申"]
+        ]
+      }
+    },
+    {
+      "id": "early",
+      "op": "render",
+      "input": {
+        "state": {
+          "name": "少阴",
+          "topic": 1,
+          "peer": "太阴",
+          "cover": "00000"
+        }
+      }
+    },
+    {
+      "id": "midnight",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "early#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour0",
+          "value": "olHour0"
+        }
+      },
+      "checks": {
+        "day-and-clock": [
+          ["html_text","span#evBranch","=","子"],
+          ["html_text","span#evGua","=","复"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "midnight#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "day-and-clock": [
+          ["html_text","span#evHost","=","十二消息"],
+          ["html_text","span#evClock","=","00:00"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yang#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "day-and-clock": [
+          ["html_text","span#evHost","=","时序藏象"],
+          ["html_text","span#evClock","=","16:00"]
+        ]
+      }
+    },
+    {
+      "id": "late",
+      "op": "render",
+      "input": {
+        "state": {
+          "name": "阳明",
+          "branch": "申",
+          "start": "申",
+          "clock": "15:37",
+          "topic": 1,
+          "peer": "太阳",
+          "cover": "00000"
+        }
+      }
+    },
+    {
+      "id": "minutes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "late#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "same-hour": [
+          ["html_text","span#evHost","=","时序藏象"],
+          ["html_text","span#evClock","=","15:37"]
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "third#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olFamily",
+          "value": "olFamily"
+        }
+      },
+      "checks": {
+        "same-hour": [
+          ["html_text","span#evHost","=","六子六经"],
+          ["result","/state/name","=","厥阴"],
+          ["html_text","span#evClock","=","02:00"]
+        ]
+      }
+    },
+    {
+      "id": "trial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow3",
+          "value": "evRow3"
+        }
+      },
+      "checks": {
+        "cancel-trial": [
+          ["html_text","span#evBranch","=","寅"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "trial#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evBack",
+          "value": "evBack"
+        }
+      },
+      "checks": {
+        "cancel-trial": [
+          ["html_text","span#evHost","=","六经提纲"],
+          ["result","/state/branch","=","丑"],
+          ["html_text","span#evClock","=","02:00"]
+        ]
+      }
+    }
+  ]
+}

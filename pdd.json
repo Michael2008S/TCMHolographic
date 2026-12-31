@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-evidence",
+        "name": "三段饮食、六经辨渴、同症异机与四处联动",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasBookSixNames.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "tests/timeAtlasSixEvidence.test.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-evidence*", "prompts/views/six-evidence*", "user_stories/six-evidence-*", "tests/six-evidence-*"],
+        "run": "node --test tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-outlines",
         "name": "六经提纲、名称多义、病机辨读及联动",

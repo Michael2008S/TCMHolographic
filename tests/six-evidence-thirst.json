@@ -1,0 +1,294 @@
+{
+  "entry_path": "prompts/six-evidence.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "thirst-entry": [
+          ["html_exists","button#evTopic1"],
+          ["html_text","span#evName","=","太阴"]
+        ]
+      }
+    },
+    {
+      "id": "drink",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evTopic1",
+          "value": "evTopic1"
+        }
+      },
+      "checks": {
+        "thirst-entry": [
+          ["html_text","span#evSource","=","提纲"],
+          ["html_text","span#evCell0_0","=","未述"],
+          ["html_text","span#evCell1_0","=","口渴"]
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "drink#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evSource1",
+          "value": "evSource1"
+        }
+      },
+      "checks": {
+        "source-switch": [
+          ["html_text","span#evSource","=","另段"],
+          ["html_text","span#evCell0_0","=","不渴"]
+        ]
+      }
+    },
+    {
+      "id": "opposite",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "other#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer1",
+          "value": "evAnswer1"
+        }
+      },
+      "checks": {
+        "source-switch": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "condition",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "opposite#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evSource2",
+          "value": "evSource2"
+        }
+      },
+      "checks": {
+        "source-switch": [
+          ["html_text","span#evCell0_0","=","若渴"],
+          ["html_text","span#evCell0_1","=","不想饮"],
+          ["html_text","span#evMark","=","尚未作答"]
+        ]
+      }
+    },
+    {
+      "id": "uncertain",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "condition#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer2",
+          "value": "evAnswer2"
+        }
+      },
+      "checks": {
+        "source-switch": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "compare",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "uncertain#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow1",
+          "value": "evRow1"
+        }
+      },
+      "checks": {
+        "companion": [
+          ["html_text","span#evCell1_4","=","小便色白"],
+          ["html_text","span#evSupport","=","可对读"]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "compare#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evCol4",
+          "value": "evCol4"
+        }
+      },
+      "checks": {
+        "companion": [
+          ["html_text","span#evCell1_0","=","口渴"],
+          ["html_text","span#evCell1_4","=","已遮"],
+          ["html_text","span#evSupport","=","缺依据"]
+        ]
+      }
+    },
+    {
+      "id": "recurs",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow2",
+          "value": "evRow2"
+        }
+      },
+      "checks": {
+        "after-drink": [
+          ["html_text","span#evCell2_3","=","又渴"],
+          ["html_text","span#evCell2_1","=","未述"],
+          ["html_text","span#evCell2_4","=","已遮"],
+          ["html_text","span#evSupport","=","可对读"]
+        ]
+      }
+    },
+    {
+      "id": "remove-after",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "recurs#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evCol3",
+          "value": "evCol3"
+        }
+      },
+      "checks": {
+        "after-drink": [
+          ["html_text","span#evCell2_3","=","已遮"],
+          ["html_text","span#evSupport","=","缺依据"]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove-after#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAll",
+          "value": "evAll"
+        }
+      },
+      "checks": {
+        "three-yang": [
+          ["html_text","span#evCell4_4","=","排尿不畅"],
+          ["html_text","span#evCell3_4","=","寒热胸胁"],
+          ["html_text","span#evCell5_4","=","热汗脉"]
+        ]
+      }
+    },
+    {
+      "id": "amount",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evRow5",
+          "value": "evRow5"
+        }
+      },
+      "checks": {
+        "three-yang": [
+          ["html_text","span#evCell5_2","=","欲多饮"],
+          ["html_text","span#evName","=","阳明"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "amount#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evNext",
+          "value": "evNext"
+        }
+      }
+    },
+    {
+      "id": "amount-question",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evNext",
+          "value": "evNext"
+        }
+      },
+      "checks": {
+        "three-yang": [
+          ["result","/state/field","=",2]
+        ]
+      }
+    },
+    {
+      "id": "intended",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "amount-question#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "evAnswer2",
+          "value": "evAnswer2"
+        }
+      },
+      "checks": {
+        "three-yang": [
+          ["html_text","span#evMark","=","答对了"]
+        ]
+      }
+    }
+  ]
+}

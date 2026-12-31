@@ -1,0 +1,23 @@
+{
+  "prompt": "prompts/six-evidence.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "10866cedb72017ae3008c9a6184b7e83c4d17b8536fd5432f0e65c0478bdd88b"
+    },
+    "contracts": {},
+    "prompt_sha256": "d4bb5218dbc0fefe29179cce93f054c44012c5188e72cdf0cb4436a8034870dd",
+    "scenarios": {
+      "tests/six-evidence-food.json": "eb3b6e32d1933786624b8ecd0c2a49148d6dc5b1779c1073b258a8c7348f5223",
+      "tests/six-evidence-link.json": "e8de60669bfbd8a33c2b0f173363866c45550a40d8ca22ca7e3888ed4cf2ff9e",
+      "tests/six-evidence-thirst.json": "4e9c14e125244e6be250f3a129b7122eba05f3ae9dd435e1253508740230df4d"
+    },
+    "stories": {
+      "user_stories/six-evidence-food.md": "23c0a17711463b08ca2d96855376327942afe526006cc227fc3a38c4cc771ad1",
+      "user_stories/six-evidence-link.md": "3239b3ed0aa80f4c745f1df0fbea4f81f066e2458adbe829c456c0430dc753ed",
+      "user_stories/six-evidence-thirst.md": "c35c65219c4cfc90eb8a55b9a1694e1daada4424bf44100c94b92d974c0505a2"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

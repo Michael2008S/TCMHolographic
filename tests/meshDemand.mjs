@@ -106,12 +106,19 @@ try{
  await request
  try{
    await ui.locator('#olBack').click()
+   await ui.locator('#sixEvidence').click()
+   assert.match(await ui.locator('#olTitle').innerText(),/同症异机对读/)
+   await ui.locator('#olBack').click()
+   assert(await ui.locator('#sixEvidence').evaluate(b=>b.matches(':focus')))
    await ui.locator('#six9').click()
  }finally{resume()}
  await ui.locator('#sixRead').click()
  await ui.locator('#olName5').waitFor()
  assert.equal(await ui.locator('#olName').innerText(),'阳明')
  assert.equal(await ui.locator('#olBranch').innerText(),'申')
+ await ui.locator('#olEvidence').click()
+ assert.equal(await ui.locator('#evName').innerText(),'阳明')
+ assert.equal(await ui.locator('#evCell5_2').innerText(),'欲多饮')
  assert.equal(fetched,1)
  assert.deepEqual(errors,[])
  console.log('课件按需加载、等待中返回及重新选列通过')
