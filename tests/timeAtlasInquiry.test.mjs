@@ -2150,3 +2150,24 @@ test('V5.254 每个准备区在原题核对后由实际的材料和教师行共�
    assert.deepEqual(jump.selection,{unit:r.unit,sheet:r.sheet})
  }
 })
+
+test('V5.255 四句可单改、同义可共存，旁读不能代证，缺件与错接分开',()=>{
+ for(let topic=0;topic<5;topic++){
+   for(const seen of [0,1])for(const relation of [0,1]){
+     const t=open(255,{topic,seen,relation,marked:1})
+     const good=solve(t,'可以保留','全段相合')
+     assert.match(good.plot,/甲 · 本问/)
+     assert.match(good.plot,/图上写的是.*所见只指图签上的说法/s)
+     assert.doesNotMatch(good.plot,/给出的观察是/)
+     kept(t,'edge',1)
+     t.pick('seen',2);solve(t,'错接或越界','先纠正错接')
+     t.pick('actor',1);retained(t,'first');recheck(t,'second','先纠正错接')
+     t.pick('seen',0);solve(t,'可以保留','先纠正错接')
+     t.pick('scope',2);t.pick('actor',0);retained(t,'first')
+     assert.match(recheck(t,'second','还要补项').plot,/适用范围 · 仍有缺项/)
+     t.pick('scope',0);t.pick('mask',2);solve(t,'仍有缺项','还要补项')
+     t.pick('marked',2);retained(t,'second');recheck(t,'first','可以保留')
+     t.pick('relation',2);solve(t,'错接或越界','先纠正错接')
+   }
+ }
+})

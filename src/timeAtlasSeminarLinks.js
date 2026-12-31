@@ -2102,6 +2102,11 @@ export function seminarLinks(shelves,version,s){
      selection={unit,sheet:version===230?4:version===234?s.topic===2?3:2:version===236?2:version===249?3:version===250?1:0}
      label='换例回放所见、特征和条件'
    }
+   if(item.version===255){
+     const topic=[220,246].includes(version)?s.topic:version===240?2:version===254?s.unit===4?3:4:version===222||version===195?0:4
+     selection={topic,seen:2,marked:1}
+     label='用四个短句重讲，请同伴指出依据'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
