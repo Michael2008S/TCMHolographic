@@ -32,7 +32,7 @@ const bundle=async(plugins,allowBridge=localBridge)=>(await build({plugins,defin
 const sheets=['style','home','compact','welcome','sharing','sceneAnswer','rhythm','mapPanel','network','almanac','creative','field','courseRoom']
 const rawCss=adaptiveColors((await Promise.all(sheets.map(s=>read('src/'+s+'.css')))).join('\n'))+await read('src/ink.css')
 const css=(await transform(rawCss,{loader:'css',minify:true,charset:'utf8',target:['safari15','chrome96'],legalComments:'none'})).code
-const page=async js=>(await read('src/shell.html')).replace('/*CSS*/',()=>css).replace('<!--LICENSE-->','<!-- Three.js and qrcode-generator\nCopyright (c) 2009 Kazuhiko Arase (qrcode-generator)\n'+await read('node_modules/three/LICENSE')+' -->').replace('/*JS*/',()=>js.replace(/<\/script/gi,'<\\/script'))
+const page=async(js,style='<style>'+css+'</style>')=>(await read('src/shell.html')).replace('<style>/*CSS*/</style>',()=>style).replace('<!--LICENSE-->','<!-- Three.js and qrcode-generator\nCopyright (c) 2009 Kazuhiko Arase (qrcode-generator)\n'+await read('node_modules/three/LICENSE')+' -->').replace('/*JS*/',()=>js.replace(/<\/script/gi,'<\\/script'))
 const template=await page(await bundle(plugins))
 const {version}=JSON.parse(await read('package.json'))
 const id=createHash('sha256').update(version).update(template).digest('hex').slice(0,10)
@@ -42,11 +42,11 @@ if(process.argv.includes('--web')){
  if(formal||kit||item)throw Error('在线构建仅用于预览')
  const {splitGeometry,writeChunks,webGeometry}=await import('./mesh-chunks.mjs')
  const {manifest,chunks}=await splitGeometry()
- const {webPaths}=await import('./web-paths.mjs')
+ const {webPaths,webStyle}=await import('./web-paths.mjs')
  const catalog=await webPaths()
  const {webSeminars}=await import('./web-seminars.mjs')
  await mkdir('.work/web',{recursive:true})
- const online=stamp(await page(catalog.wrap(await bundle([webGeometry(manifest),catalog.plugin,await webSeminars()],false))))
+ const online=stamp(await page(catalog.wrap(await bundle([webGeometry(manifest),catalog.plugin,await webSeminars()],false)),await webStyle(css)))
  await writeChunks('release/pwa/',chunks)
  await writeFile('.work/web/index.html',online)
  // V2 Plus is a distinct public client. Share the same catalogue, immutable

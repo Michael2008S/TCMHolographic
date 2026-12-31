@@ -1,6 +1,6 @@
 import {row,figure,text,line,circle,compare} from './timeAtlasStudyKit.js'
 import {workshop,reading,original,evidence,mint,blue,ink,gold} from './timeAtlasSeminarKit.js'
-import {disc} from './timeAtlasBookScales.js'
+
 
 // 轨号按课堂三问，材料按原书叙述排序。空白只指当前材料未交代。
 const tracks=['生成','采集','用时说']
@@ -31,15 +31,15 @@ function classify({sourceNo:i,arrange},c){
   links:[track===2?(i===5?reading('核对引号内外',59,{tab:3}):reading('同季节换图',63,{tab:1,sourceNo:i,arrange})):reading('另问草木的部位',62),reading('回药象时间维度',24,{facet:9})],
   quiz:['“'+label+'”在这里归哪一轨？',tracks,track,note]}
 }
-const seasons='春夏秋冬',positions=[[43,135],[160,35],[277,135],[160,235]]
+const seasons='春夏秋冬',positions=[[78,51],[242,51],[78,142],[242,142]]
 function dual({season:j,graph:i}){
  const season=seasons[j],move='升浮降沉'[j],temperature='温热凉寒'[j]+'与'+'凉寒温热'[j]
- const pins=positions.map(([x,y],k)=>[x,y,'season',k,seasons[k]+'<strong>'+(i?'温热凉寒'[k]+'／'+'凉寒温热'[k]:'升浮降沉'[k])+'</strong>',j===k,79])
+ const pins=positions.map(([x,y],k)=>[x,y,'season',k,seasons[k]+'季<strong>'+(i?'温热凉寒'[k]+'／'+'凉寒温热'[k]:'升浮降沉'[k])+'</strong>',j===k,125])
  return {title:season+' · 图 '+[434,320][i]+(i?' · 寒温对举':' · 升降浮沉'),
   controls:row('锁定季节，交换关系','graph',['图 434 · 顺','图 320 · 逆'],i,2),
-  plot:figure('两幅古籍引文图的方位，左春上夏右秋下冬。仅作字词对照',270,disc(160,135,61,7),pins)+
+  plot:figure('四季依时序分两行排列。选择一季，再切换方向和寒温两种读法',193,line(26,97,294,97,ink)+line(160,16,160,177,ink),pins)+
    compare('图 434 · '+season,move+'，方向词','图 320 · '+season,temperature+'，一对寒温词'),
-  caption:'保留两图的原方位。顺、逆据 BRH567NQ 引文。图 320 的图题写“通”，释读另列。',
+  caption:'上排春夏，下排秋冬。顺逆是这段材料的解释。图 320 的题名与后来的释读应当分开看。',
   bodyText:i?'季节气候词和相对的寒温词成对出现。题名和引文分别核查。':'此图以四个方向词分列四季。对读图 320 时只保留季节，不保留解释。',
   contrast:'两图只供读字辨义，未加载当前节气、位置或实际天气。另读 R12 时已经换了问题。',
   bids:'BRH567NQ BR22NPEY BRUWY29N',teachers:[original('Q12',i?1:0),original('R12',0)],

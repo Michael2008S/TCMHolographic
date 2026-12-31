@@ -5,7 +5,7 @@ import {studio,sources,on,tag,arrow,ledger} from './timeAtlasSeminarInquiry.js'
 const names=['元气','宗气','营气','卫气']
 const pairs=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]]
 const kinds=['水谷精气','自然清气','先天之精']
-const relation=[['后续充养','','根本'],['参与','参与',''],['直接取资','',''],['直接取资','','']]
+export const relation=[['后续充养','','根本'],['参与','参与',''],['直接取资','',''],['直接取资','','']]
 const base=s=>sources('可用的来路材料',s.mask,kinds)
 const note=s=>['ARANS5LQ',...['BRREBG3J','BR6AYMUS','BRGJUEVV'].filter((_,i)=>on(s.mask,i))].join(' ')
 const detail=['元气谈根本时要另问先天。','宗气例中还需问吸入的清气。','这里讲营气从水谷取资。','卫气也从水谷取资，和营气的职分各有侧重。']

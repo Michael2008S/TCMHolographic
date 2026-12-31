@@ -29,10 +29,10 @@ function dials({spoke:i,scale:k,units:u},c){
  const marks=cycle.map((word,n)=>{
   const at=r=>polar(n+6,12,r,160,159),t=n===i?gold:mint
   return line(...at(64),...at(115),n===i?gold:ink,n===i?3:1)+
-   circle(...at(110),k?3:6,k?ink:t)+circle(...at(67),k?6:3,k?t:ink)+text(...at(139),word,t,13)
+   circle(...at(110),k?3:6,k?ink:t)+circle(...at(67),k?6:3,k?t:ink)+text(...at(139),word+'卦',t,word.length>1?12:13)
  }).join('')
  return {title:cycle[i]+' · '+(u?unit:'只看次序')+' · '+mark,
-  controls:row('锁住一个符号','spoke',cycle,i,4)+row('外圆到内圆','scale',['年内','月内'],k,2)+row('显示尺度','units',['只看次序','标注'],u,2),
+  controls:row('锁住一个符号','spoke',cycle.map(name=>name+'卦'),i,4)+row('外圆到内圆','scale',['年内','月内'],k,2)+row('显示尺度','units',['只看次序','标注'],u,2),
   plot:figure('一根金线保留同一符号。大圆点表示选中哪一圈。',317,marks+
    text(160,145,cycle[i],gold,19)+text(160,177,mark,mint,14))+
    compare('当前一格',u?unit:'第'+(i+1)+'位','刻度说明',u?k?'只画盈亏，天数待核':'按传统月序排列':'已收起'),

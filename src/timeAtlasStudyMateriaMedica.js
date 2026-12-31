@@ -1,7 +1,7 @@
 import {formulaRelations} from './timeAtlasFormulaRelations.js'
 import {formulas} from './study.js'
 import {herbs} from './herbs.js'
-import {row,group,linked,figure,path,line,text,circle,compare} from './timeAtlasStudyKit.js'
+import {numberedTerm,row,group,linked,figure,path,line,text,circle,compare} from './timeAtlasStudyKit.js'
 
 // These are textual comparisons. They deliberately do not contain doses,
 // disease-to-herb rules, instructions for use or personalized selections.
@@ -20,14 +20,14 @@ export const facets=[
  ['地候','地域与生境','作者列气温、光照、水土等条件，又用山药举例说明地名怎样进入记载。','产地叙述不能证明某一批材料的品质。','BK5RU576、BKW96ZTR、BKF9VQNB、BK2ZYCU2'],
  ['炮制','名称与加工','保留甘草、炙甘草等原有词形。读逍遥散的组成栏和方论时，两份文字就有差异。','讲解名称差别，不教加工，不据别名自行替换。','BKF9VQNB，另参观络逍遥散两份资料'],
  ['配伍','放进关系再读','同一个名字，放入不同方解会承担不同角色。试对读四君子汤与桔梗汤中的甘草。','先查是哪一方、哪份方论，再看它怎样解释配合。','BKF9VQNB、BKQKPPKP、BKTT83D8、BK2UX55L、BK84KMDG、BKU5YBLY、BKX8YN84'],
- ['参卦','借另一套符号解释','卦象由解释者引入。比如以坎、离讲阴中有阳、阳中有阴，需与原物的形色分列。','借来的图式和可直接观察的属性分属两层。','BKTT83D8、BKQK3M4B']
+ ['参卦','借另一套符号解释','看坎、离的中间一画，前者为阳，后者为阴。这里借卦画谈互含，不能当作原物的形色。','借来的图式和可直接观察的属性分属两层。','BKTT83D8、BKQK3M4B']
 ]
 // Membership and terminology only, as listed in the teaching notes.
 export const sweet=[
  ['甘草','心肺脾胃','根和根茎','黄与纤维','留意黄色和甘味怎样被合读。','BKANQEL3、BK768DVK'],
  ['山药','脾肺肾','地下部分','肉质、断面白','书中叙述质地与生长地的差别。','BK2ZYCU2'],
  ['蜂蜜','肺脾大肠','花蜜经蜂酿成','稠润、色有深浅','由稠润取象，另以甘谈缓。','BK7AS8B7、BKANQEL3'],
- ['冬虫夏草','肾肺','菌与虫的复合体','季节与形貌','冬虫夏草的名称牵涉季节，书中借冬夏阴阳解释。','BK768DVK、BKQK3M4B'],
+ ['冬虫夏草','肾肺','菌与虫的复合体','季节与形貌','名称里有冬夏，讲解借时令再谈阴阳。','BK768DVK、BKQK3M4B'],
  ['阿胶','肺肝肾','皮制成胶','胶块与光泽','作者另从来源和色泽寻找比类线索。','BKQK3M4B、BK2ZYCU2'],
  ['枸杞子','肝肾','成熟果实','红色、多籽','留意果实、颜色、种子在解释中分属哪些角度。','BK768DVK、BKQK3M4B'],
  ['黑芝麻','肝肾大肠','成熟种子','表黑、富油','书中将黑色与油润分开再合读。','BK2ZYCU2、BKUWPHUX']
@@ -59,10 +59,10 @@ const excerpts=[
  ['真武汤','水与土同读','BK46FT36','两侧分工围绕下方主位展开，读温、制、渗、散、收几种不同解释。',[
   ['附子','主位','方解以温阳统摄诸项。'],['白术、茯苓','土与水','白术与茯苓同列，制与渗的说法各有侧重。'],['生姜','散','书中用散的一面解释此支。'],['芍药','收','另一侧借收与散相对。']
  ]],
- ['理中汤','运轴行轮','BK97MLGX','书中转述彭子益的圆运动方解。中间为轴，两侧升降为轮。',[
+ ['理中汤','中轴怎样带动两轮','BK97MLGX','书中转述彭子益的圆运动方解。中间为轴，两侧升降为轮。',[
   ['中轴','中气','参、草、术、姜的分工都在中间这一层讲。'],['左轮','升','图左一侧取上升之意，围绕中轴来读。'],['右轮','降','图右一侧取下降之意，和另一侧相对。']
  ]],
- ['麦门冬汤','轴轮并运','BKBY3HYW','把中间、上方与下降的一侧分开。作者用土与金的关系把它们联系起来。',[
+ ['麦门冬汤','中间和两侧怎样配合','BKBY3HYW','把中间、上方与下降的一侧分开。作者用土与金的关系把它们联系起来。',[
   ['中轴','补中','中间一组围绕中气、生津来解。'],['上方','麦冬','上方举麦冬，联系肺金与滋润的说法。'],['下行','半夏','由另一方向读降。轴与轮在这张图中各有分工。']
  ]],
  ['小柴胡汤','分路调升降','BKPHNGQC','从中间与两侧对读。同一个降字，图中还分不同的对象。',[
@@ -99,10 +99,10 @@ function render({tab,facet,left,right,reveal,pair,chart,spot,reading}){
    related:group('对照五行分类',linked(0,'归类示例 · 金配辛')),links:[{version:20,selection:{tab:2,axis:2},why:'换题 · 五味分类示例，未推断药物归味'}]}
  }
  if(tab===1){
-  const a=sweet[left],b=sweet[right],parts=sweet.map(x=>x[0])
+  const a=sweet[left],b=sweet[right],parts=sweet.map(([name],i)=>numberedTerm(name,i))
   const label=(item,i)=>i?'乙 · '+item[0]:'甲 · '+item[0]
   return {...base,title:a[0]+' 与 '+b[0],
-   controls:controls+row('甲 · 选一项','left',parts,left,4)+row('乙 · 选另一项','right',parts,right,4),
+   controls:controls+row('甲 · 选一项','left',parts,left,2)+row('乙 · 选另一项','right',parts,right,2),
    plot:compare(label(a,0),'甘 · 平',label(b,1),'甘 · 平')+row('对照哪一层','reveal',['只看性味','展开来源','再看归经'],reveal)+
     (reveal?compare(a[2],a[3],b[2],b[3]):'')+(reveal===2?compare('甲 · 归经',a[1],'乙 · 归经',b[1]):''),
    caption:'选到另一个已选项会交换甲乙。换材料后重新从性味读起。',
@@ -132,7 +132,7 @@ function render({tab,facet,left,right,reveal,pair,chart,spot,reading}){
  }
  const [name,label,a,b,bodyText,refs]=readings[reading]
  return {...base,title:name+' · '+label,controls:controls+row('方中关系的四种讲法','reading',readings.map(x=>x[0]),reading,2),
-  plot:compare(a,['使药分工','运轴行轮','苇茎中空','保留版本'][reading],b,['按药对读','轴轮并运','色与形参读','保留语境'][reading]),
+  plot:compare(a,['使药分工','用中轴解释两侧升降','苇茎中空','保留版本'][reading],b,['按药对读','把中间与两侧合看','色与形参读','保留语境'][reading]),
   caption:'每一组都是文本的比较，不能据名字外推到别方。',bodyText,refs,
   contrast:reading===3?formulas.xys.edition:'回看相应药象，区分材料、分组与角色。原文未说明的分工仍待查。'}
 }

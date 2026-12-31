@@ -118,3 +118,36 @@
  #studyShelves{max-width:1250px;column-gap:4px}
  #studyShelves button{font-size:13px;padding:6px 10px}
 }
+.practiceEntry{display:flex;gap:6px;flex-wrap:wrap}
+#studyPlot .practiceEntry button{flex:auto;background:#173f38;color:var(--sea);border-color:#438b7d}
+.practiceHeading,.studyTrial>div:first-child{align-items:baseline;gap:6px;line-height:1.6}
+.practiceHeading{display:flex;justify-content:space-between;flex-wrap:wrap}
+.studyTrial>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;text-wrap:balance}
+.practiceHeading span,.studyTrial span{color:var(--sea);font-size:13px}
+.practiceCard{display:grid;gap:12px;min-width:0}
+.practiceCard .studyFig{width:100%;max-width:365px}
+.studyTrial{font-size:15px}
+.studyTrial .studyRow{margin-top:5px}
+#studyPlot .studyTrial button{min-height:44px;border-radius:9px;text-wrap:balance}
+#studyPlot .studyTrial button small{display:block;color:inherit;font-size:12px}
+/* The choice locks before the chart opens. The learner must still be
+   able to read the chosen answer and the feedback at full contrast. */
+#studyPlot .blindPractice .studyTrial button:disabled{opacity:.8;-webkit-text-fill-color:currentColor}
+#studyPlot .blindPractice .studyTrial button:disabled[aria-pressed=true],
+#studyPlot .blindPractice .studyTrial button:disabled[data-verdict]{opacity:1}
+#studyPlot .blindPractice .practiceActions button:last-child:nth-child(3){grid-column:1/-1}
+#studyPlot .studyTrial [data-verdict=right]{background:#13493d;border-color:#77dcbc;color:#adffdf}
+#studyPlot .studyTrial [data-verdict=wrong]{background:#492e2a;border-color:#ed9b85;color:#ffccc0}
+.practiceActions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+#studyPlot .practiceActions button{min-height:42px}
+#studyPlot .practiceActions button:last-child:enabled{color:#092e2a;background:#8de5cf;font-weight:600}
+#studyPlot .practiceActions button:disabled{opacity:.55;cursor:default}
+
+/* Distinguish a relation from a gap in its documentation. */
+.studyTracks{display:grid;gap:7px;margin:10px 0}
+#studyPlot .studyTracks>*{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:7px;min-height:46px;padding:8px 7px;border-radius:10px;text-align:center;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.studyTracks>div{background:#08292b;border:1px solid #346258}
+.studyTracks>* span:nth-child(2){font-size:13px;color:#9ce3ce;border-bottom:2px solid currentColor;padding-bottom:3px}
+#studyPlot .studyTracks>[data-gap] span:nth-child(2){color:#ffd392;border-bottom-style:dashed}
+#studyPlot .studyTracks>button[aria-pressed=true] span{color:inherit}
+#studyPlot .studyTracks>button[aria-pressed=true]{outline:1px solid var(--sea);outline-offset:1px}

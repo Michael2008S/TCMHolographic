@@ -293,14 +293,37 @@ test('本机材料映射去掉原始描述、检索提示和图片信息，重�
   edition:{demo:'内部样例'},source:'内部样例',
   cards:[['S00','导读','辨析','内部样例','借指','内部样例','内部样例','内部样例',ref,'内部样例'],
    ['PBR4LN7N2','形神','释义','识神','内部样例','内部样例','内部样例','传统观点',ref,'后天'],
-   ['PBRE8GMNV','经络','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'经络']],
+   ['PBRE8GMNV','经络','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'经络'],
+   ['PBR6UFUV7','经络','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'经筋 皮部'],
+   ['PBR8Y5K6X','三焦','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'元气 诸气'],
+   ['PBR73HB6M','分类','结构','内部样例','内部样例','内部样例','内部样例','教学示例',ref,'奇恒'],
+   ['PBR3D3FVN','分类','比类','职官','比','职分','内部样例','教学示例',ref,'职官'],
+   ...['PARW3VZF2','PARE8NQYP','PARANS5LQ','PARQFLBFZ','PBR9EWKCQ','PBRPBTG5W','PBRSKXQ7U','PAR7DRDH8','PARV6FE3R','PBR7H88UY','PBRSJMTLL']
+     .map(id=>[id,'主题','关系','本机提问','连到','设例','说明','只作对照',ref,'分类'])],
   paths:[['T54','取象','内部样例','取象',['PBRE8GMNV']]],
-  figures:[['A图1','内部样例','比较','两种语境','分读','含义','练习','',ref,[]]],
+  figures:[['A图1','内部样例','比较','两种语境','分读','含义','练习','',ref,[]],
+   ...[['方位','先天八卦'],['方位','上下左右'],['时间','晨午夕夜'],['生成','由下到上']]
+     .map(([group,name],i)=>['A图'+(i+2),'内部样例',group,name,'内部样例','内部样例','内部样例','',ref,[]])],
   chapters:[[ref,'内部样例',ref,['S00']],[ref,'内部样例',ref,['PBRE8GMNV']]],
   trials:{R09:{steps:[{},{}]},R31:{quiz:{}}}
  }))
- const a=await editPacket(data),b=await editPacket(data)
+ const previous=new Set()
+ const a=await editPacket(data,(id,key)=>{previous.add(id);assert(key)})
+ const b=await editPacket(data)
+ assert.equal(previous.size,9)
+ const diagrams=a.figures.slice(1)
+ for(const [i,key] of [/正位.*上南为乾.*下北为坤.*东配离.*西配坎/,/太阳、太阴分别在上、下.*少阳、少阴分别在左、右/,
+   /清晨的少阳.*正午的太阳.*傍晚的少阴.*夜间的太阴/,/逐层加画.*先分两仪.*成四象.*得八卦/].entries()){
+   assert.match(diagrams[i].slice(1,7).join(''),key)
+   assert.equal(diagrams[i][8],a.cards[0][8])
+ }
  assert.deepEqual(a,b)
+ const revised=a.cards.slice(7)
+ assert.equal(revised.length,11)
+ for(const [i,key] of ['离配火','变化两端','对照营气','母子间的影响','心中构成','肉轮','卫外与濡养','天与地','回看四脏','怎样带动轮','共同转动'].entries()){
+   assert.equal(revised[i][8],a.cards[0][8])
+   assert(revised[i].slice(3,7).join('').includes(key))
+ }
  assert.doesNotMatch(JSON.stringify(a),/内部样例|edition|source/)
  assert(!JSON.stringify(a).includes(ref))
  assert.match(a.cards[0][8],/^AR[A-HJ-NP-Z2-9]{6}$/)
@@ -313,6 +336,17 @@ test('本机材料映射去掉原始描述、检索提示和图片信息，重�
  assert.equal(a.cards[2][3],'经络先分哪三类')
  assert.match(a.cards[2][6],/归类.*循行方向/)
  assert.equal(a.cards[2][8],a.cards[0][8])
+ assert.deepEqual(a.cards[3].slice(3,6),['络脉和连属部分怎样分读','比较','分支、结聚与分区'])
+ assert.match(a.cards[3][6],/十五别络.*浅表.*经筋.*皮部/)
+ assert.equal(a.cards[3][8],a.cards[0][8])
+ assert.equal(a.cards[3][9],'经筋 皮部')
+ assert.deepEqual(a.cards[4].slice(3,6),['把三焦列入六腑后','再问','元气怎样联系诸气'])
+ assert.match(a.cards[4][6],/解释.*三焦.*元气.*气机/)
+ assert.equal(a.cards[4][8],a.cards[0][8])
+ assert.equal(a.cards[5][3],'奇恒六项')
+ assert.match(a.cards[5][6],/骨.*髓.*脑.*脉.*胆.*女子胞/)
+ assert.match(a.cards[6][6],/十二官.*职官.*比喻/)
+ assert.equal(a.cards[5][8],a.cards[6][8])
  assert.match(a.chapters[1][1],/经络先分哪三类/)
  assert.match(a.paths[0][2],/观察、反推还是比拟/)
 })
@@ -386,4 +420,30 @@ test('教师把表里五组和五输的五行配属分别说清',()=>{
   }
   assert.match(reading(plan).text,words)
  }
+})
+
+import {forTeaching,reviewedPacket} from '../src/teacherReadingScope.js'
+
+test('V5.223 目录先限制范围，撤掉共用的定位、图、选读和反向关联，旁读仍能主动翻查',()=>{
+ const row=(id,terms)=>[id,'分类','读法',id,'比较','举例','说明','范围',terms,'题签']
+ const packet={cards:[row('保留','甲 乙'),row('未核','乙 丙'),row('背景','丁'),row('共用','丙')],
+   figures:[[...row('画一','戊').slice(0,9),['保留','背景','未核','画二','不完整']],
+     [...row('画二','乙').slice(0,9),[]]],
+   terms:[['字',['保留','未核','背景'].join(' ')],['词','未核']],
+   expanded:{课堂:['未核','背景','保留']},
+   trials:{A:{claims:['保留'],bids:['乙']},B:{claims:['保留'],bids:['甲']},C:{claims:['背景'],bids:['丁']}},
+   chapters:[['甲','旧标题','乙',['保留','背景','未核'],'组',['保留','未核']],['乙','别章','丙',['未核'],'组',[]]],
+   paths:[['不完整','','','',['未核'],[]],['完整','','','',['保留'],['背景','未核','画一']]]}
+ const original=JSON.stringify(packet)
+ assert.throws(()=>reviewedPacket(packet,'unknown'),/核对/)
+ const p=forTeaching(packet,[1],[2])
+ assert.deepEqual(p.cards.map(t=>[t[0],t[8]]),[['保留','甲'],['背景','丁']])
+ assert.deepEqual([...p.background],['背景'])
+ assert.deepEqual(p.chapters,[['甲','专题 / 保留','甲',['保留'],'组',['保留']]])
+ assert.deepEqual(p.terms,[['字','保留']])
+ assert.deepEqual(p.paths,[['完整','','','',['保留'],['画一']]])
+ assert.deepEqual(p.figures.map(f=>[f[0],f[9]]),[['画一',['保留']]])
+ assert.deepEqual(p.expanded.课堂,['保留'])
+ assert.deepEqual(Object.keys(p.trials),['B'])
+ assert.equal(JSON.stringify(packet),original)
 })

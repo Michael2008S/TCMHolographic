@@ -9,6 +9,8 @@ export const partner=i=>[organs[i][6],'#efadfc',i===2?'食管与胃':organs[i][2
 export const body=(...ids)=>({lights:ids.map(light)})
 export const pick=(key,n,label,active,attrs='')=>
  `<button data-study="${key}" data-value="${n}"${active==null?'':' aria-pressed="'+active+'"'}${attrs}>${label}</button>`
+// For short classroom registers. The spoken index distinguishes adjacent choices.
+export const numberedTerm=(word,i)=>'一二三四五六七八'[i]+'号 · '+word
 export function row(title,key,options,selected,cols){
  const buttons=options.map((label,i)=>pick(key,i,label,selected===i)).join('')
  return `<div class="studyGroup" role="group" aria-label="${title}"><small>${title}</small><div class="studyRow"${cols?' style="--cols:'+cols+'"':''}>${buttons}</div></div>`
@@ -24,8 +26,8 @@ export const polar=(i,n,r,x=160,y=132)=>[x+r*Math.sin(i*2*Math.PI/n),y-r*Math.co
 // HTML buttons over the SVG retain native touch, keyboard and focus behaviour.
 // Local coordinates always have width 320. Labels remain readable when scaled.
 export function figure(name,h,svg,pins=[]){
- const controls=pins.map(([x,y,key,i,label,on,w=78,tone='var(--sea)'])=>
-   pick(key,i,label,on,` style="left:${x/3.2}%;top:${y/h*100}%;width:${w/3.2}%;--pin:${tone}"`)).join('')
+ const controls=pins.map(([x,y,key,i,label,on,w=78,tone='var(--sea)',spoken])=>
+   pick(key,i,label,on,` style="left:${x/3.2}%;top:${y/h*100}%;width:${w/3.2}%;--pin:${tone}"`+(spoken?` aria-label="${spoken}"`:''))).join('')
  return `<div class="studyFig"><svg viewBox="0 0 320 ${h}" role="img" aria-label="${name}">${svg}</svg>${controls}</div>`
 }
 export const compare=(a,b,c,d)=>`<div class="studyPair"><div><b>${a}</b>${b}</div><div><b>${c}</b>${d}</div></div>`

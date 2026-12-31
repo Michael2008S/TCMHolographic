@@ -32,6 +32,10 @@ async function tokens(data,ids){
 // Editorial alternatives for longer quotations and lists. Keywords are
 // for matching only and do not become the participant's lesson text.
 const editorial={
+ 'PBR73HB6M':{3:'奇恒六项',4:'从所藏',5:'比较不同的归类角度',6:'可把骨与髓放在一起读，另看脑和脉。读到胆要留意它还在六腑中。第六个名称是女子胞。'},
+ 'PBR3D3FVN':{6:'借十二官讲分工时，可以分别问谁在负责、负责哪件事。职官的比喻只用来理清功能联系。'},
+ 'PBR8Y5K6X':{3:'把三焦列入六腑后',4:'再问',5:'元气怎样联系诸气',6:'在这套解释中，三焦给元气的通行提供条件。由这里再谈它与全身气机的联系。'},
+ 'PBR6UFUV7':{3:'络脉和连属部分怎样分读',4:'比较',5:'分支、结聚与分区',6:'分支里先找十五别络，另从浅表或细分来读浮络、孙络。问到筋肉怎样结聚，就转看经筋。换成皮面的分区，再查皮部。'},
  'PBRE8GMNV':{3:'经络先分哪三类',4:'对照',5:'经脉、络脉和连属部分',6:'到经脉这一支再找十二经脉、经别和奇经。这里的分叉表示归类，不能当作循行方向。'},
  'PARZUYLQ7':{3:'身体部位怎样配卦',4:'这里参考',5:'《说卦传》等材料'},
  'PARG5TWE9':{3:'从阴阳看道',4:'作者借',5:'刚与柔的推移来说明变化'},
@@ -128,7 +132,23 @@ const editorial={
  'PAR2WNVL2':{6:'作者分别谈从哪里来和怎样变化，将两个问题放在同一框架内。'},
  'PBRRRKYSC':{5:'从水液、呼吸的摄纳、封藏及守位等角度分开查找'}
 }
-export async function editPacket(data){
+// Keep the old wording only as a local lookup key for readers who
+// already know a heading. Never put it in the returned card or a label.
+const clearer={
+ // Titles, rows and explanations must also read well when joined together.
+ 'PBR7H88UY':{5:'以中气为轴，观察它怎样带动轮'},
+ 'PBRSJMTLL':{5:'靠轴和轮共同转动来说明配合'},
+ 'PARV6FE3R':{6:'先从心阳、脾的充养和肺阴谈起，另把肝血与肾精放在一起读。再从肾气这一面回看四脏，分别追问哪些联系是在讲肾阴，哪些在讲肾阳。'},
+ 'PARW3VZF2':{6:'先按乾配天、兑配泽、离配火、震配雷读一轮，再看巽配风、坎配水、艮配山和坤配地。这里举的是各卦借用的自然现象。'},
+ 'PARANS5LQ':{4:'分组读',5:'元气和宗气，再对照营气与卫气'},
+ 'PARQFLBFZ':{4:'先看',5:'相生和相克，另看乘侮、母子间的影响及多方联系'},
+ 'PBRPBTG5W':{4:'再看',5:'唇的荣泽。眼睑则另按肉轮来读'},
+ 'PBRSKXQ7U':{4:'再看',5:'毛的荣泽，分读卫外与濡养'},
+ 'PAR7DRDH8':{4:'成对看',5:'天与地、山与泽、雷与风、水与火',6:'把乾和坤作一对，艮和兑作一对，再分别读震与巽、坎与离。要核对每一画的形状，需另看卦画，只有名称还不够。'},
+ 'PARE8NQYP':{4:'先分',5:'起点与终点，各自可以取形或气',6:'先标出变化两端，再看讲解如何联系气和血、精和气，以及津液和血、精和血。箭头能否反过来要另找说明。'},
+ 'PBR9EWKCQ':{4:'区分',5:'所见的形象、可供辨认的征象、心中构成的意象及用作准则的法象'},
+}
+export async function editPacket(data,rememberTitle){
  const raw=new TextDecoder('utf-8',{fatal:true}).decode(data)
  const pattern=/[AB]\d{1,3}\.\d{1,3}/g
  const {names,diagrams}=await tokens(data,[...new Set(raw.match(pattern))])
@@ -141,6 +161,13 @@ export async function editPacket(data){
  for(const card of packet.cards){
    const patch=editorial[card[0]]
    if(patch)Object.assign(card,patch)
+   const next=clearer[card[0]]
+   if(next){
+     if(next[4]||next[5])rememberTitle?.(card[0],card[3]+card[4]+card[5])
+     if(card[0]==='PBR7H88UY'||card[0]==='PBRSJMTLL')card[9]+=' '+card[5]
+     Object.assign(card,next)
+   }
+   if(card[0]==='PARW3VZF2')card[9]+=' 巽坎艮坤'
    card[9]=card[9].split(/\s+/).filter(t=>t.length<8).join(' ')
    if(card[1].includes('神明之心'))card[1]='心的两层含义'
    themes.set(card[0],card[3])
@@ -152,7 +179,28 @@ export async function editPacket(data){
      f[1]='同题对看 · 从元气到原子'
      f[3]='两种本原观'
      f[6]='按作者的思想史框架比较，不能用这组对照说明今天的物理学。'
-   }else f[1]=f[2]+' · '+f[3]
+   }else{
+     f[1]=f[2]+' · '+f[3]
+     // Use the teaching relation, independent of the local diagram number.
+     if(f[2]==='方位'&&f[3]==='先天八卦'){
+       f[1]+='的四个正位'
+       f[4]='先定'
+       f[5]='南北轴，上南为乾，下北为坤'
+       f[6]='接着看东西轴，东配离，西配坎。余下四卦各占一角。'
+     }else if(f[2]==='方位'&&f[3]==='上下左右'){
+       f[4]='分两组读，'
+       f[5]='太阳、太阴分别在上、下，少阳、少阴分别在左、右'
+       f[6]='先核对每个位置的两画，再换成时段看同一组符号。'
+     }else if(f[2]==='时间'&&f[3]==='晨午夕夜'){
+       f[4]='可分成两段来读，'
+       f[5]='从清晨的少阳到正午的太阳，再从傍晚的少阴到夜间的太阴'
+       f[6]='晨与夕的明暗相近。要分开两者，还得问天色在转亮还是转暗。'
+     }else if(f[2]==='生成'&&f[3]==='由下到上'){
+       f[4]='逐层加画，'
+       f[5]='从太极起，先分两仪。再添一画成四象，添到三画时得八卦'
+       f[6]='任选一支向上追踪，看哪一画沿用，哪一画是这次加的。'
+     }
+   }
  }
  for(const p of packet.paths||[])if(p[0]==='T54')p[2]='每换一张卡，先辨别线索来自观察、反推还是比拟。再比较这些线索各能解释藏象的哪一面。'
  for(const c of packet.chapters){

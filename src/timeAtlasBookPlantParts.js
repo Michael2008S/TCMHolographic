@@ -75,3 +75,5 @@ function limits({exception:i,detail},c){
 export const plantParts=workshop(62,{plant:0,part:4,aspect:0,exception:0,detail:0},
  'PAR2G9SWV PARL6FRD3 PAREPAHV5 PARNBNLNJ PBRURCMGP PBR4QHAAU',[['同株双图',paired],['甘草图 412',licorice],['花与子',limits]],
  (s,k,n)=>{s[k==='aspectCenter'?'aspect':k]=n})
+
+export {examples as plantExamples}

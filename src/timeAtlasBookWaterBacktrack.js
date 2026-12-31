@@ -3,8 +3,8 @@ import {gold,blue,mint,ink,reading} from './timeAtlasSeminarKit.js'
 import {studio,arrow,ledger,tag} from './timeAtlasSeminarInquiry.js'
 import {routeInfo} from './timeAtlasBookWater.js'
 
+import {outlets as route} from './timeAtlasStudyWaterLines.js'
 const outlets=['汗','呼气','大便','尿']
-const route=[0,0,1,2]
 const indexOf=(i,c)=>routeInfo({route:route[i],at:0},c).steps
 const ids=i=>i===3?'BRM2YRQP':'BRUN6Q69'
 const topic=(i,c)=>reading('去旧图看'+outlets[i],29,{route:route[i],at:indexOf(i,c).length-1,outlet:i===1?1:0})

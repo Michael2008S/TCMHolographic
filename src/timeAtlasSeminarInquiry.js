@@ -40,9 +40,9 @@ export function studio(version,initial,cards,teachers,pages,change){
 }
 
 export const on=(mask,i)=>Boolean(mask&(1<<i))
-export function sources(title,mask,labels,key='mask'){
+export function sources(title,mask,labels,key='mask',states=['暂藏 · 恢复','已列 · 收起']){
  return '<div class="studyGroup" role="group" aria-label="'+title+'"><small>'+title+'</small><div class="studySources">'+
-  labels.map((label,i)=>pick(key,mask^(1<<i),label+'<span>'+(on(mask,i)?'已列 · 收起':'暂藏 · 恢复')+'</span>',on(mask,i))).join('')+'</div></div>'
+  labels.map((label,i)=>pick(key,mask^(1<<i),label+'<span>'+states[Number(on(mask,i))]+'</span>',on(mask,i))).join('')+'</div></div>'
 }
 export const present=(mask,ids)=>ids.filter((id,i)=>id&&on(mask,i)).join(' ')
 export const ledger=(rows)=>'<div class="studyLedger">'+rows.filter(Boolean).map(([term,note,reason,ok=true])=>

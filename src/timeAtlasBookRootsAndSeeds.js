@@ -56,3 +56,5 @@ export const rootsAndSeeds=studio(128,{segment:0,read:0,seed:0,verify:0,exceptio
  if(k==='segment'&&s.segment!==n)s.read=0
  s[k]=n
 })
+
+export {segments as rootParts}

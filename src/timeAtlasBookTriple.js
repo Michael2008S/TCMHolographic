@@ -1,4 +1,4 @@
-import {row,pick,group,figure,text,line,path,compare,body} from './timeAtlasStudyKit.js'
+import {numberedTerm,row,pick,group,figure,text,line,path,compare,body} from './timeAtlasStudyKit.js'
 import {workshop,reading,original,evidence,gold,blue,mint,ink,rose} from './timeAtlasSeminarKit.js'
 import {waterMap,pathways,routeInfo} from './timeAtlasBookWater.js'
 
@@ -36,7 +36,7 @@ function substitute({candidate:i,passage:p,job:j},c){
  const note=!i?'按功用列三栏。作者以房屋空间、弹簧间隙比喻用处，再追问是否需要独立实体。':
    i===1?'本段以消化吸收为假设前提，随即追问如何兼顾气机和行水。“有述”只指写到这个前提。':'BRBNJDFA 列举这个名称并提出整体质疑，未给它逐项打分。按栏保留未述。'
  return {title:candidates[i]+' · '+layers[j]+' · '+status[marks[j]],
-  controls:paragraph(p)+row('换进同一张表','candidate',candidates,i,3),
+  controls:paragraph(p)+row('换进同一张表','candidate',candidates.map(numberedTerm),i,3),
   plot:figure('逐栏回到作者所提的问题。未述只限本处',221,layers.map((name,k)=>{
    const y=39+70*k,v=marks[k]
    return line(112,y,146,y,k===j?gold:ink,2)+text(222,y,status[v],[blue,mint,rose][v],16)

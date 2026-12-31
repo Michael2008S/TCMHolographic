@@ -90,7 +90,7 @@ function names(s,c,controls){
  const alternate=['按经与位置辨名','按作者的功用比拟辨名','位置和传统用语一起读'][i]
  const cols=i===0?4:3
  return {title:name+' · '+titles[i],scene,subject:name,controls:controls+row('取名角度','kind',titles,i,3)+
-   (channel.midline?'':sideControls(s,c))+row('同类例子','example',samples[i].map(code=>nameOf(c,code)),j,cols),
+   (channel.midline?'':sideControls(s,c))+row('同类例子','example',samples[i].map(code=>nameOf(c,code)+'穴'),j,cols),
   plot:figure('经名、穴名、编号一起核对',159,line(57,80,263,80,ink)+
    [channel.name.slice(0,3),name,id].map((q,k)=>circle(55+105*k,80,45,ink)+text(55+105*k,80,q,k===1?gold:mint,16)).join(''))+
    compare('原书类目',titles[i],'观络图谱',channel.name+' · '+(channel.midline?'正中':c.network.sideLabels[side])),

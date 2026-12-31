@@ -2,7 +2,16 @@ import {branches,hours,mod} from './timeAtlasCycles.js'
 import {organs as relations} from './relations.js'
 
 // 爻一律从初爻（最下）写到上爻。1 连，0 断。页面只在绘制时倒序。
-export const bits={乾:'111',兑:'110',离:'101',震:'100',巽:'011',坎:'010',艮:'001',坤:'000'}
+export const bits={
+ 乾:'111',
+ 兑:'110',
+ 离:'101',
+ 震:'100',
+ 巽:'011',
+ 坎:'010',
+ 艮:'001',
+ 坤:'000'
+}
 export const natural={乾:'天',兑:'泽',离:'火',震:'雷',巽:'风',坎:'水',艮:'山',坤:'地'}
 export const hex=(below,above)=>bits[below]+bits[above]
 export const count=s=>[...s].filter(c=>c==='1').length
@@ -14,7 +23,16 @@ export const forms=[hex('离','坎'),hex('坎','离'),hex('乾','坤'),hex('坤'
 export {branches,mod}
 
 export const physical={乾:'首',兑:'口',离:'目',震:'足',巽:'股',坎:'耳',艮:'手',坤:'腹'}
-export const locks={乾:[0,.746,.07],兑:[0,.638,.145],离:[.033,.686,.142],震:[.18,-.794,.095],巽:[.11,-.224,.093],坎:[.065,.665,.043],艮:[.584,.027,.053],坤:[0,.185,.125]}
+export const locks={
+ 乾:[0,.746,.07],
+ 兑:[0,.638,.145],
+ 离:[.033,.686,.142],
+ 震:[.18,-.794,.095],
+ 巽:[.11,-.224,.093],
+ 坎:[.065,.665,.043],
+ 艮:[.584,.027,.053],
+ 坤:[0,.185,.125]
+}
 export const direction=['东','东南','南','西南','西','西北','北','东北']
 // 后天顺行，从图左开始。两图均南上。器官是后天读法的入口，不沿同位移植给先天卦。
 export const later=[...'震巽离坤兑乾坎艮'], early=[...'离兑乾巽坎艮坤震']
@@ -28,7 +46,11 @@ export const grid=lens=>lens===1?early:later
 export const switchDirection=(dir,from,to,hold)=>hold?grid(to).indexOf(grid(from)[dir]):dir
 
 export const months='十一 十二 正 二 三 四 五 六 七 八 九 十'.split(' ')
-export const cycle='复 临 泰 大壮 夬 乾 姤 遯 否 观 剥 坤'.split(' ')
+// 六步增阳、六步增阴。循环从复开始。
+export const cycle=[
+ '复','临','泰','大壮','夬','乾',
+ '姤','遯','否','观','剥','坤'
+]
 export function stamp(i){
  const m=mod(i,12),n=m%6+1
  return (m<6?'1':'0').repeat(n)+(m<6?'0':'1').repeat(6-n)

@@ -33,7 +33,7 @@ function local({at:i,side,show},c){
  return {title:place[i]+'爻 · '+name+' · '+where,
   controls:row('换人体一侧 · 书页不翻转','side',c.network.sideLabels,side,2)+
     group('局部只作文字分带',pick('show',1-show,show?'收起另课节选':'另看有据体表段',!!show)),
-  plot:bands(c,i,true)+compare('图 305 · 书内次序',place[i]+'爻 · '+where,'另换同一列',selected(c,(i+3)%6).name)+
+  plot:bands(c,i,true)+compare('图 305 · 书内次序',place[i]+'爻 · 对读'+where,'另换同一列',selected(c,(i+3)%6).name)+
    (show?compare('原经文课 · 另据',old.scene.legend,'节选范围',old.bodyText):''),
   scene:show?old.scene:undefined,
   caption:'上排手经，下排足经。右列只标爻位，由初向上读。金色标同一项，短横不判阴阳。',

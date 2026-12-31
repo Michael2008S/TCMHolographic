@@ -1,23 +1,13 @@
 import {hours} from './timeAtlasCycles.js'
 import {names,partner,body,row,group,linked,figure,line,text,circle,path,compare} from './timeAtlasStudyKit.js'
+import {special,officers,fu} from './timeAtlasFuLists.js'
+export {special,officers,fu}
+
 const regions=[
  ['上焦如雾','宣散','膈以上，举心肺并及头面。借雾露的布散讲精微津液向外充养。',body(1,3)],
  ['中焦如沤','腐熟','膈下脐上，举脾胃与肝胆。借浸泡、泡沫浮动讲水谷腐熟、生化与转输。',{lights:[...body(2).lights,partner(2)]}],
  ['下焦如渎','排泄','脐以下，举二肠、肾与膀胱。“渎”取沟渠之意，从排出糟粕与水液来读。',{lights:[...body(4).lights,partner(4)]}]
 ]
-export const special=[
- ['脑','髓海','从精生髓、髓聚于脑来读髓海，作者还借督脉与脑的联系另作解释。',{lights:[['brain','#d3b4f4','脑']]}],
- ['髓','藏于骨','书中从肾精、生髓、充骨到髓海来串读。骨髓、脊髓与脑髓在这里属传统分类，三者不能视作同一现代组织。',null],
- ['骨','内藏髓','在五脏联属中，骨可与肾相连。换到奇恒一类，则从中空藏髓的角度读。',{lights:[['legs','#e4cf97','下肢骨举例']]}],
- ['脉','中行血','脉作为血所行的通道，可从容纳血的角度列在此处。经脉的循行图是另一个问题。',null],
- ['胆','贮精汁','看形与表里，胆与肝相配，列入六腑。换看贮藏精汁的特点，又可归入奇恒之腑。',{lights:[...body(0).lights,partner(0)]}],
- ['女子胞','藏与育','书中由肾精、天癸及冲任讲月事与孕育。属于传统生命阶段的叙述，不能据此预测生育能力。',null]
-]
-export const officers=[
- ['心','君主','神明'],['肺','相傅','治节'],['肝','将军','谋虑'],['胆','中正','决断'],['膻中','臣使','喜乐'],
- ['脾','仓廪','五味'],['胃','仓廪','五味'],['小肠','受盛','化物'],['大肠','传道','变化'],['肾','作强','伎巧'],['三焦','决渎','水道'],['膀胱','州都','津液']
-]
-const fu=['胆','小肠','胃','大肠','膀胱','三焦']
 const triad=['经名','六腑','气化','部位','辨证']
 const checks=[
  ['哪种读法能对应一条已绘体表经线？',['手少阳三焦经','六腑中的三焦','三焦辨证'],0,'同名的气化、脏腑与辨证概念没有独立的经线模型。'],
@@ -55,7 +45,7 @@ function triple({lens,region}){
 function classes({item,addendum}){
  const [name,why,desc,scene]=special[item]
  const controls=row('六项与另论分开读','addendum',['奇恒六项','精室另论'],addendum,2)
- if(addendum)return {controls,title:'精室 · 作者另论',plot:compare('传统六项',special.map(x=>x[0]).join('、'),'作者申说','由女子胞引出精室'),
+ if(addendum)return {controls,title:'精室 · 作者另论',plot:compare('传统六项',special.map(([n,why])=>n+'（'+why+'）').join('、'),'作者申说','由女子胞引出精室'),
   bodyText:'作者将精室与女子胞相参，从肾藏精和肝疏泄讨论藏泄。文中还列举了不同的形体解释。',
   contrast:'在传统六项之外单列讨论。不将精室列为原有分类中的第七项。',caption:'两种口径各自留存。',refs:'BKGE7NYJ、BKL98Z48、BKGKKW9D、BKKD845X、BKNG38JV、BKJS94RX'}
  const caption='按形与功能换读。胆在两组中同时出现。'
@@ -64,7 +54,7 @@ function classes({item,addendum}){
     const x=58+102*(i%3),y=i<3?41:201
     return line(x,y,160,121,item===i?'#edc483':'#356b65')
   }).join('')+`<rect x="85" y="98" width="150" height="48" rx="12" fill="#113130" stroke="#80dbbe"/>`+
-  text(160,122,name+' · '+why,'#f2ce8c',16),special.map(([n],i)=>[58+102*(i%3),i<3?41:201,'item',i,n,i===item,88]))
+  text(160,122,name+' · '+why,'#f2ce8c',16),special.map(([n,role],i)=>[58+102*(i%3),i<3?41:201,'item',i,n+'<strong>'+role+'</strong>',i===item,88]))
  return {controls,title:name+' · '+why,subject:name,scene,plot,caption,bodyText:desc,contrast:'书中从形态与贮藏两个角度讲“奇恒”。形似腑，功能又有近于脏的一面。',refs:'BKBZRM24、BKQ3LYEF、BK2MXSPG、BKXAKD7B、BKM824RT、BKYNN3NF、BKNMM7ER、BKN8K89W、BKU6JALW、BK5J7FLU、BKC55LFF、BKMP68U2、BKC3BRHG、BKSFY7HB、BKQDNU4P、BKSNSVNV、BKHQ8EFF、BKYH3RT6、BK8DNX4B、BKGE7NYJ、BKERKCSG、BK3G6FQ5、BKMESNT7、BK3VJWDV、BKL98Z48'}
 }
 function offices({officer}){

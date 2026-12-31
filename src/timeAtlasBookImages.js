@@ -19,7 +19,7 @@ function use({question:q,material:i,ground,bark},c){
  const what=rough?'树皮粗糙':e[0],meaning=ok?(q?e[q]:what):'所据不足'
  const id=i===1?'R08':i?'R33':'R09',j=i===1?0:i?2:q>=2?2:0
  return {title:what+' · '+questions[q],
-  controls:row('同一材料','material',['树木','山','陌生材料'],i)+row('这次在问什么','question',questions,q,4)+
+  controls:row('同一材料','material',['树木','山','陌生材料'],i)+row('这次在问什么','question',questions.map((name,j)=>name+' · '+['看形貌','找提示','会其意','取其法'][j]),q,2)+
    (i===2?'':group('改变依据',(!i?pick('bark',1-bark,rough?'改看树枝':'只看树皮',!!rough):'')+
     pick('ground',1-ground,ground?'只留外形':'补回情境',!!ground))),
   plot:figure('左边是材料，右边是本次所问。缺少依据时去掉引申线',156,image(i)+

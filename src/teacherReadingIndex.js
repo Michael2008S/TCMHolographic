@@ -1,5 +1,6 @@
 import {packetBytes,packetSha} from './teacherReadingData.js'
 import {studyWording} from './teacherWording.js'
+import {reviewedPacket} from './teacherReadingScope.js'
 import {editPacket} from './teacherPacket.js'
 import {nearReadings} from './teacherLexicon.js'
 import {cleanBook,figureQuery} from './teacherBooks.js'
@@ -14,13 +15,16 @@ export async function readPacket(input){
  if(!input||(typeof input!=='string'&&input.size!==packetBytes))throw Error(error)
  const data=typeof input==='string'?new TextEncoder().encode(input):new Uint8Array(await input.arrayBuffer())
  if(data.byteLength!==packetBytes||await checksum(data)!==packetSha)throw Error(error)
- const packet=await editPacket(data)
- if(packet.schema!=='guanluo.reader/2'||packet.scope!=='local-study'||packet.review!=='pending')throw Error(error)
- const entries=new Map(),aliases=new Map(),buckets=new Map(),terms=new Map()
+ const previous=new Map()
+ const source=await editPacket(data,(id,title)=>previous.set(id,cleanBook(title)))
+ if(source.schema!=='guanluo.reader/2'||source.scope!=='local-study'||source.review!=='pending')throw Error(error)
+ const packet=reviewedPacket(source,packetSha)
+ const entries=new Map(),aliases=new Map(),buckets=new Map(),terms=new Map(),subjects=new Map()
  const pack=(x,id,tag)=>{
    const item={...x,id,tag,private:true,organs:[],tags:[],rows:x.rows||[],next:x.next||[]}
    entries.set(id,item)
    aliases.set(cleanBook(id),item)
+   if(item.background)return
    for(const b of item.bids)for(const k of [b,b.split('.')[0]]){
     if(!buckets.has(k))buckets.set(k,new Set())
     buckets.get(k).add(id)
@@ -29,8 +33,17 @@ export async function readPacket(input){
  for(const [key,theme,kind,a,verb,b,why,limit,anchors,names] of packet.cards){
    const bids=anchors.split(' ')
    const title=a+' · '+verb+b
-   pack({title,answer:why,limit,bids,keywords:[theme,names].join(' '),
-    rows:[{group:kind,from:a,verb,to:b,note:why,kind,bids}]},key,'研读卡 · '+kind)
+   const background=packet.background.has(key)
+   pack({title,answer:why,limit,bids,background,keywords:[theme,names].join(' '),
+    rows:[{group:kind,from:a,verb,to:b,note:why,kind,bids}]},key,background?'背景旁读':'研读卡 · '+kind)
+   if(background)continue
+   // Exact subjects are optional alternatives. Never change the first
+   // teacher result or fold two homonyms into a single private card.
+   const subject=cleanBook(a)
+   if(subject){
+     if(!subjects.has(subject))subjects.set(subject,[])
+     subjects.get(subject).push(key)
+   }
  }
  for(const [key,title,group,a,verb,b,why,limit,anchors,next] of packet.figures){
    const bids=anchors.split(' ')
@@ -71,7 +84,7 @@ export async function readPacket(input){
     .replace(/(?:指什么|的含义|的意思|的定义|是什么|是指什么|是什么意思|什么意思|怎么理解|如何理解|呢|啊)$/,'')
    return terms.get(head)||[]
  }
- const lookup=Array.from(entries.values()).map(t=>[t,cleanBook(t.title),cleanBook((t.keywords||'')+t.answer+(t.tag==='图表'?t.limit:''))])
+ const lookup=Array.from(entries.values()).filter(t=>!t.background).map(t=>[t,cleanBook(t.title),cleanBook((t.keywords||'')+t.answer+(t.tag==='图表'?t.limit:''))])
  function figures(q){
    const m=figureQuery(q)
    if(!m)return
@@ -93,6 +106,11 @@ export async function readPacket(input){
    if(!q)return []
    const exact=aliases.get(q)
    if(exact)return [exact]
+   // An exact earlier heading is a search key, never an answer or a
+   // second version of the same card. Keep ambiguous headings separate.
+   const known=[]
+   for(const [id,word] of previous)if(word===q&&entries.has(id)&&!entries.get(id).background)known.push(entries.get(id))
+   if(known.length)return known.slice(0,limit)
    const path=pathFor(q)
    const figs=path?null:figures(q)
    if(figs)return figs
@@ -117,7 +135,9 @@ export async function readPacket(input){
    }
    return nearReadings(q,lookup,limit)
  }
- return {find,near,definitions,paths,pathFor,findChapters:()=>[...entries.values()].filter(t=>t.tag==='篇目'),get:key=>entries.get(key),size:entries.size,terms:terms.size,
+ const background=Array.from(entries.values()).filter(t=>t.background)
+ const sameSubject=term=>(subjects.get(cleanBook(term))||[]).map(id=>entries.get(id))
+ return {find,near,definitions,paths,pathFor,sameSubject,background,findChapters:()=>[...entries.values()].filter(t=>t.tag==='篇目'),get:key=>entries.get(key),size:entries.size,terms:terms.size,
   cards:packet.cards.length,figures:packet.figures.length,chapters:packet.chapters.length,
   expanded:packet.expanded,trials:packet.trials}
 }

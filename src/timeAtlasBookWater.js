@@ -2,14 +2,9 @@ import {waterPath} from './timeAtlasWaterPath.js'
 import {body,names,partner,light,row,figure,circle,line,text,path,compare} from './timeAtlasStudyKit.js'
 import {across,reading,original,tabs,evidence,cite,gold,rose,ink,mint,blue} from './timeAtlasSeminarKit.js'
 
-// V5.15 supplies the geometry and the study paths. Row numbers refer to
-// the teacher's water lesson. Empty strings mean there is no arrow label.
-const edgeRows=[0,1,3,4,2,5,6,8,10,9,11,12,14,15,13]
-const labels=['','','别浊','','分清','升','宣','','通道','疏','降 · 清中之浊','升 · 浊中之清','浊中之浊','','']
+import {edgeRows,labels,notes,paths} from './timeAtlasStudyWaterLines.js'
 const lines=['汗与呼气','大便','尿','三焦布散','回升','肝疏','肾至脾','心阳']
-const paths=[[0,1,2,5,6,7],[0,1,2,3,4],[0,1,2,5,6,10,11,12],[0,1,2,5,6,8,9],[10,6,8,9],[13,8,9],[10,5],[14]]
 const positions=[0,0,0,1,1,0,0,0,3,3,2,2,2,5,7]
-const notes=[16,16,16,27,27,17,25,18,24,19,17,22,23,28,20]
 const pairsFor=[1,4,2,0,3,5,6,7]
 const locate=(steps,id)=>steps.indexOf(id)
 export const routeInfo=(s,c)=>{

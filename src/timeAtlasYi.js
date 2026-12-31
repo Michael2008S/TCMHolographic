@@ -1,17 +1,42 @@
 import {hours,setHour} from './timeAtlasCycles.js'
 import {begin,change} from './timeAtlasYiLab.js'
-import {forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
+import {bits,grid,forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
  `<button data-yi="${key}" data-n="${i}" aria-pressed="${current===i}">${label}</button>`).join('')
 
 // Time Atlas owns the date, the view and all playback of the clock.
-export function setupYi($,render,jump){
+export function setupYi($,render,jump,compareShapes){
  let playback
- const s={section:0,track:begin(),playing:false,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
+ let s={section:0,track:begin(),playing:false,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
    family:0,limb:0,rule:0,unit:0,phase:0,axis:0,
    flow:Number(!matchMedia('(prefers-reduced-motion: reduce)').matches),answers:[]}
+ const ordinary=s
+ // A card starts a separate demonstration. Leaving it restores any
+ // unfinished drawing, history cursor and quiz in the original diagram.
+ const back=document.createElement('button')
+ back.type='button';back.hidden=true
+ back.textContent='返回选读行'
+ $('yiPlot').prepend(back)
+ function leaveReading(){
+   if(s===ordinary)return
+   pause()
+   s=ordinary
+   back.hidden=true
+   back.onclick=null
+ }
+ function fromReading(version,selection,returnRow){
+   pause()
+   s={...ordinary,section:version-7,answers:[],playing:false,track:begin()}
+   if(version===8){
+     const {dir,hold,lens}=selection
+     Object.assign(s,{dir,hold,lens})
+   }
+   if(version===12)s.track=begin(selection.pattern.toString(2).padStart(6,'0'))
+   back.hidden=false
+   back.onclick=e=>{e.stopPropagation();pause();returnRow()}
+ }
  const parts=['yiLessons','yiPlot','yiPanel']
  const cache=new Map()
  function fill(id,html){
@@ -29,7 +54,7 @@ export function setupYi($,render,jump){
    $('screen').toggleAttribute('data-yi-active',active)
    $('cycleWheels').hidden=active
    for(const id of parts)$(id).hidden=!active
-   if(!active)return
+   if(!active){leaveReading();return}
    const {figure,intro,version}=lessons[s.section]
    const view=figure(s,time)
    fill('yiLessons',choices('section',lessons.map(l=>l.name),s.section))
@@ -43,7 +68,11 @@ export function setupYi($,render,jump){
    $('yiTransport').hidden=!view.transport
    fill('yiTransport',view.transport||'')
    const carry=s.section===0||s.section===2?'<button id="yiCarry" data-yi="carry" data-n="0">带入卦象推演 →</button>':''
-   fill('yiControls',view.controls+carry)
+   // Only a normal drawing can be sent to the comparison. Teacher views
+   // and the lab's editable history keep their own return paths.
+   const message=s.section===1?'把所选三画重叠两组':s.section===5?'保留此刻的六画':''
+   const link=message&&s===ordinary?'<button data-yi="compareShapes">'+message+'，对比两路操作 →</button>':''
+   fill('yiControls',view.controls+carry+link)
    fill('yiRead',view.read)
    answer()
    $('legend').textContent=view.bodyhead+' · 仅作教学参照'
@@ -79,6 +108,13 @@ export function setupYi($,render,jump){
  function act(b,time){
    const key=b.dataset.yi,n=Number(b.dataset.n)
    const group=b.closest('#yiLessons,#yiDiagram,#yiControls,#yiQuiz,#yiRead,#yiTransport')
+   if(key==='compareShapes'){
+     if(s!==ordinary||![1,5].includes(s.section))return
+     pause()
+     const seq=s.section===1?bits[grid(s.lens)[s.dir]].repeat(2):s.track.trail[s.track.cursor].seq
+     compareShapes(parseInt(seq,2))
+     return
+   }
    if(key==='quiz'){
      s.answers[s.section]=n
      answer()
@@ -121,5 +157,5 @@ export function setupYi($,render,jump){
    if(axis===0){s.section=0;s.gua=0;s.layer=3}
    else{s.section=4;s.axis=axis}
  }
- return {update,act,fromMotion,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
+ return {update,act,fromMotion,fromReading,leaveReading,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

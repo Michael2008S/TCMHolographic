@@ -52,7 +52,15 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
    }
    $('studyRefs').after(read)
  }
- const yiView=setupYi($,render,jump)
+ const yiView=setupYi($,render,jump,pattern=>{
+   const resume=()=>{
+     mode=6
+     render()
+     $('yiControls').querySelector('[data-yi="compareShapes"]')?.focus()
+   }
+   resume.drawing=true
+   launch({mode:7,version:244,selection:{pattern},returnRow:resume})
+ })
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -313,20 +321,23 @@ root.addEventListener('keydown',e=>e.stopPropagation())
 // open shadow roots must only see the main atlas controls in that state.
 function detach(){
  if(shell.open||!host.isConnected)return
- stop()
+ stop();yiView.leaveReading()
  clearPersonalComparison();guideView.end();journal.close();environment.clear();motionView.close();draw?.stop()
  $('tags').replaceChildren();$('leaders').replaceChildren()
  if(mode===4)txt('legend','身体档案已锁定')
  host.remove()
 }
 shell.addEventListener('close',detach)
-function launch({mode:next,version,selection}){
+function launch({mode:next,version,selection,returnRow}){
+ if(!shell.open)detach()
  stop();guideView.leave();mode=next
- if(mode===7)studyView.select(version,selection)
+ if(mode===7)studyView.select(version,selection,false,returnRow)
+ else if(mode===6&&returnRow&&(version===8||version===12))yiView.fromReading(version,selection,returnRow)
  else if(mode===3)motionView.example(false,5)
  else{focus='season';feature='sense';layer='hour'}
  $('left').scrollTop=$('right').scrollTop=0
  $('center').click()
+ if(shell.open){render();return}
  open(true)
 }
 async function open(direct=false){

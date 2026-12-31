@@ -307,6 +307,8 @@ export function resolveReading(raw,{last=null,privateIndex=null,force=false}={})
  // 精确的跨章问题优先于模糊短词，不影响编号、追问或安全过滤。
  if(explicit){
    const word=original==='两册图338'?original:q
+   const practice=topicBook(word,true)
+   if(practice)return {index:true,query:word,targets:[practice]}
    const focus={'采药法时':['PBRL7XLHK','R12'],'升降法时':['PARCKE46F','circle'],'五味互含':['PARWLCM3Q','D3'],'显候与隐候':['PARJBU4VZ','Q11']}
    if(word==='两册图338')return {index:true,query:word,targets:[topicBook(word)],plates:sharedPlates}
    if(word==='大肠主津'||word==='小肠主液'){

@@ -39,6 +39,11 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
  let askVersion=0
  const desk=createReadingDesk({
    teach:item=>ask(item.title,false,item),toast,interrupt,openStudy,
+   onUnload(){
+     cancel();voice.stop();restoreAnswer=null
+     log.querySelectorAll('[data-local-reading]').forEach(el=>el.remove())
+     if(active)prompts()
+   },
    show(view){following=true;try{showChat(view)}finally{following=false;if(active)prompts()}}
  })
  const player=lecturePlayer({voice,learning:study,generate:enabled?generate:null,freeze,
@@ -291,7 +296,9 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    const body=document.createElement('p');body.textContent=reply.text
    if(reply.comparison)body.className='motionCompare'
    box.append(label,body)
-   if(reply.book)desk.render(box,reply.book,reply.panel,reply.readingTeacher)
+   const localReading=!!reply.book?.private
+   if(localReading)box.dataset.localReading=''
+   if(reply.book)desk.render(box,reply.book,reply.panel,reply.readingTeacher,reply.readingTerm)
    if(reply.flash){
      appendSources(box,reply.flash)
      const view=views[reply.flash.scene]
@@ -313,7 +320,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
      if(reply.shot)appendShotProof(box,reply.shot)
    }
    const row=document.createElement('div')
-   row.append(button('朗读',()=>{player.pause();voice.speak(reply.text)}))
+   if(!localReading)row.append(button('朗读',()=>{player.pause();voice.speak(reply.text)}))
    for(const {label,query,choose} of reply.clarification?.choices||[])row.append(button(label,()=>{
      if(choose&&!choose())return toast('画面已经改变，请重新选择要问的对象。')
      ask(query)
@@ -347,7 +354,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
      if(study.stats().wrong)row.append(button('复习错题',()=>quiz.start(null)))
      row.append(button('学习中心',center.open))
    }
-   const readAloud=!desk.open&&$('autoRead').getAttribute('aria-pressed')==='true'
+   const readAloud=!localReading&&!desk.open&&$('autoRead').getAttribute('aria-pressed')==='true'
    if(fromVoice&&live&&!document.hidden){
      if(readAloud){
        liveStatus('老师正在回答 · 可直接打断')
@@ -409,7 +416,8 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    if(match.panel&&match.item===desk.last){desk.act(match.item,match.panel);return}
    if(!player.running)rememberRoute()
    const {item,panel}=match
-   message(q,'student')
+   const question=message(item.private?'本机选读 · '+item.id:q,'student')
+   if(item.private)question.dataset.localReading=''
    const request=abort=new AbortController()
    const generate=enabled&&!item.private&&!panel?localBook:null
    const waiting=generate?message('本机正在核对书课…','waiting'):null
@@ -417,7 +425,7 @@ export function initTeacher({chat,showChat,openStudy,conversation,onDirect,remem
    const reply=await desk.answer(item,generate,request.signal)
    if(abort!==request)return
    abort=null;waiting?.remove()
-   render({...reply,book:item,panel,readingTeacher:match.teacher},fromVoice)
+   render({...reply,book:item,panel,readingTeacher:match.teacher,readingTerm:match.term},fromVoice)
  }
  function openBookQuestion(q,before){
    if(!desk.explicit(q))return false

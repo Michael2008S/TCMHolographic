@@ -29,11 +29,11 @@ function wheel(i,y,scale){
    const selected=i===n,color=selected?gold:y.opposite(i)===n?blue:ink
    art+=line(...point(n,43),...point(n,65),color,selected?5:1)
    const [x,b]=point(n,84)
-   if(selected)art+=circle(x,b,19,color)
+   if(selected)art+=circle(x,b,scale===4&&y.cycle[n].length>1?21:19,color)
    if(scale===1)art+=moon(n,x,b)
    else{
-     const entry=[stages[n]||'·','',y.months[n],n%3?'·':'冬春夏秋'[n/3],y.cycle[n]][scale]
-     art+=text(x,b,entry,selected?gold:mint,15)
+     const entry=[stages[n]||'·','',y.months[n],n%3?'·':'冬春夏秋'[n/3],y.cycle[n]+'卦'][scale]
+     art+=text(x,b,entry,selected?gold:mint,scale===4&&entry.length>2?12:15)
    }
    pins.push([...point(n,131),'spoke',n,y.branches[n],selected,43])
  }

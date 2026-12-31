@@ -78,6 +78,10 @@ export function plan(mode,paths=[]){
        keys.push('site/pwa','site/pwa-update','site/site','site/mobile-site')
        continue
      }
+     if(['prompts/paired-practice.prompt.md','user_stories/paired-practice.md','tests/paired-practice.json','.pdd/cards/paired-practice.prompt.svg'].includes(path)){
+       keys.push('time/linkedBooks')
+       continue
+     }
      if(path==='src/timeAtlasLibraryData.json'){
        keys.push('time/clockComparison','time/linkedBooks','roadmap/teacherReading')
        continue
