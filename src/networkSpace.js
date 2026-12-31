@@ -154,7 +154,9 @@ export function createNetworkSpace(host,select,unavailable){
  }
  function draw(){
    frame=0
-   if(disposed||!width||!height)return
+   // A queued frame can run after context loss but before webglcontextlost.
+   // Let the loss handler dispose the renderer and restore the flat view.
+   if(disposed||!width||!height||context.isContextLost())return
    renderer.render(scene,camera)
    const boxes=[]
    function project(item){

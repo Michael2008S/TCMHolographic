@@ -43,14 +43,36 @@ try{
    await shot('offline-network-spatial')
    await tap('#pocketClose')
    await tap('[data-network-return]')
-   await p.waitForSelector('#networkCanvas')
+   await p.waitForSelector('#netSpace .netPoint[style*="translate3d"]:visible')
    // Lose the graph context while retaining the independent body renderer.
    await p.evaluate(()=>document.getElementById('networkCanvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+   const checkFallback=async()=>{
+     await p.waitForSelector('#netSurface:visible')
+     assert(await p.isDisabled('#net3d'))
+     assert.equal(await p.locator('#networkCanvas').count(),0)
+     assert.match(await p.textContent('#netDetail'),/G31/)
+     await tap('#netBody')
+     await linked()
+   }
+   await checkFallback()
+   // Reopen the saved flat view. Queue context loss just ahead of the new
+   // canvas's first draw, before webglcontextlost can dispatch its event.
+   await tap('[data-network-return]')
    await p.waitForSelector('#netSurface:visible')
-   assert(await p.isDisabled('#net3d'))
-   assert.match(await p.textContent('#netDetail'),/G31/)
-   await tap('#netBody')
-   await linked()
+   await p.evaluate(()=>{
+     document.getElementById('net3d').addEventListener('click',()=>{
+       requestAnimationFrame(()=>{
+         const gl=document.getElementById('networkCanvas')?.getContext('webgl2')
+         const first=!document.querySelector('#netSpace .netPoint[style*="translate3d"]')
+         gl?.getExtension('WEBGL_lose_context')?.loseContext()
+         window.earlyGraphLoss=first&&gl?.isContextLost()
+       })
+     },{capture:true,once:true})
+   })
+   await tap('#net3d')
+   await p.waitForFunction(()=>window.earlyGraphLoss!==undefined)
+   assert.equal(await p.evaluate(()=>window.earlyGraphLoss),true)
+   await checkFallback()
    await tap('#home')
    await tap('#pins [data-region=hand]');await tap('[data-study=wrist]')
    await p.waitForSelector('#studyLabel')

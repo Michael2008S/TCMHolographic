@@ -87,13 +87,29 @@ for(const phone of [false,true])await preview(async({p,tap,ask,wait,shot})=>{
  assert.match(await name(),/^列缺/)
  assert.match(await p.innerText('#netSide'),/右侧/)
  await tap('#netSide')
+ // Record the synchronous handoff before the camera has a chance to move.
+ // A path from the previous frame must never count as the new selection.
+ await p.waitForSelector('#labels button.active[aria-label="右列缺 LU7"]',{state:'attached'})
+ await p.evaluate(()=>{
+   const right=document.querySelector('#labels button.active')
+   const line=document.querySelector('#leaders path.active[d]')
+   document.getElementById('netBody').addEventListener('click',()=>{
+     window.releasedRight=right.hidden&&!right.classList.contains('active')&&
+       !line.classList.contains('active')&&!line.hasAttribute('d')
+   },{once:true})
+ })
  await tap('#netBody')
  assert.match(await p.innerText('#content'),/左侧/)
  assert.match(await p.innerText('#content .heroRow'),/LU7/)
- await p.waitForSelector('#leaders path.active[d]')
+ assert.equal(await p.evaluate(()=>window.releasedRight),true,'换侧时立即撤下右侧的标记与引线')
+ await p.waitForSelector('#labels button.active[aria-label="左列缺 LU7"]:not([hidden])')
+ assert.equal(await p.locator('#labels button.active').count(),1)
+ assert.equal(await p.locator('#leaders path.active[d]').count(),1)
  assert.equal(await p.locator('#leaders path.active').count(),1,'从右到左定位后只保留一条活动引线')
  await tap('[data-network-origin]')
  assert.match(await p.innerText('#content'),/右侧/)
+ await p.waitForSelector('#labels button.active[aria-label="右列缺 LU7"]:not([hidden])')
+ assert.equal(await p.locator('#leaders path.active[d]').count(),1)
  await open('#bodyRelation')
  await tap(label('LU'));await tap('#netCenter')
  assert.match(await name(),/手太阴肺经/)

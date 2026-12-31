@@ -468,7 +468,11 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       mat.userData.base??=mat.color.clone()
       mat.color.copy(mat.userData.base)
     }
-    selection=index===null?null:at(index,side)
+    // The detail panel changes before the camera moves. Retire the old
+    // marker now, even if frame limiting postpones the next projection.
+    const nextSelection=index===null?null:at(index,side)
+    if(selection&&selection!==nextSelection)hideMark(selection)
+    selection=nextSelection
     const dissect=['anatomy','relations','simulation'].includes(mode),all=mode==='all',herbal=mode==='tropism'
     const home=all&&document.body.classList.contains('home')
     if(home){routeMat.opacity=.92;haloMat.opacity=.18}
