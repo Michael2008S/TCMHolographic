@@ -28,6 +28,8 @@ async function siteServer(){
    'app.webmanifest':'application/manifest+json','sw.js':'text/javascript','credits.txt':'text/plain','progress.html':'text/html','review-progress.json':'application/json'}
  const html=await readFile('release/site/atlas.html','utf8')
  if(buildInfo(html,version).id!==id)throw Error('请先运行 npm run build:site，使站点和页面版本一致')
+ // The website with analytics also precaches its empty isolation page.
+ if(html.includes('data-guanluo-analytics'))type['ga.html']='text/html'
  const server=createServer(async(req,res)=>{
    const file=req.url.split('?')[0].slice(1)||'index.html'
    const model=/^mesh-[a-z]+-[0-9a-f]{16}\.bin$/.test(file)

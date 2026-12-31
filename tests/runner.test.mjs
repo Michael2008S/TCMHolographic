@@ -197,6 +197,8 @@ test('浏览器失败摘要只含清单名、固定类别、耗时与脚本位�
  const item={name:'theory',ms:124,limit:1000}
  const sample='AssertionError: private-example\n    at file:///tmp/private-fixture/tests/theory.mjs:11:6\n    at unexpected'
  assert.equal(failureSummary('body',item,sample),'body/theory 断言失败 124ms L11#6')
+ const last='AssertionError\n    at async file:///fixture/tests/theory.mjs:11:2 {\n  actual: [ "private-example" ]'
+ assert.equal(failureSummary('body',item,last),'body/theory 断言失败 124ms L11#2')
  assert.equal(failureSummary('body',item,'Timeout 16000ms exceeded: arbitrary'),'body/theory 浏览器等待超时 124ms')
  assert.equal(failureSummary('body',{...item,signal:'SIGTERM'},sample),'body/theory 进程中止 124ms L11#6')
  assert.equal(failureSummary('body',{...item,ms:1005,signal:'SIGTERM'}),'body/theory 超时终止 1005ms')

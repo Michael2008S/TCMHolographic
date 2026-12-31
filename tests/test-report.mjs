@@ -48,7 +48,7 @@ export function failureSummary(group,item,log=''){
  replayKeys(key)
  const ms=Number.isSafeInteger(item.ms)?item.ms:0
  const frame=log.split('\n').find(line=>/^\s*at /.test(line)&&line.includes('/tests/'+item.name+'.mjs:'))
- const pos=frame?.match(/\.mjs:(\d{1,6}):(\d{1,5})\)?\s*$/)
+ const pos=frame?.match(/\.mjs:(\d{1,6}):(\d{1,5})\)?(?: \{)?\s*$/)
  const kind=item.signal==='SIGTERM'&&ms>=item.limit?'超时终止':item.signal?'进程中止':
    /AssertionError|ERR_ASSERTION/.test(log)?'断言失败':
    /TimeoutError|Timeout \d+ms exceeded/.test(log)?'浏览器等待超时':
