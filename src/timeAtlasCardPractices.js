@@ -693,6 +693,10 @@ const entries=[
  [254,{"unit":5},'PBREJFLJ7'],
  [255,{},'PBRPJLYKX'],
  [255,{"topic":2},'PBRCXUXAP'],
+ [256,{"way":1},'PBRRVJMTN'],
+ [256,{},'PBRDN85XR'],
+ [256,{"way":4},'PBRCXUXAP'],
+ [256,{"way":2},'PBRJL8A3N'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

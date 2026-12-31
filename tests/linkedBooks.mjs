@@ -1980,6 +1980,20 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await chooseLabel('first','可以保留');await chooseLabel('second','全段相合');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(233);await act('restart',0);await act('first',2);await act('second',1);await act('grade',0)
+ const beforeMove=await el('studyGraphic').innerHTML()
+ await act('changeChart',0);await has('studyVersion',/V5\.256 /);await has('studyGraphic',/查路序 · 上题选了第3项/)
+ assert.equal(await el('studyGraphic').locator('[data-study=first][aria-pressed=true]').count(),0)
+ await act('rule',1);await chooseLabel('first','关系得重查');await chooseLabel('second','有此依据');await act('grade',0)
+ await act('mask',1);await chooseLabel('first','新据不足');await chooseLabel('second','本图缺项');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits();await act('back',0);assert.equal(await el('studyGraphic').innerHTML(),beforeMove)
+ await act('changeChart',1);await has('studyGraphic',/完整支路 · 上题选了第2项/)
+ await checkBlank()
+ await chooseLabel('first','方法可用');await chooseLabel('second','有此依据');await act('grade',0)
+ await has('studyHeading',/两处都对/)
+ await act('related',0);await has('studyVersion',/V5\.198 /);await act('back',0)
+ await has('studyVersion',/V5\.256 /);await act('back',0);assert.equal(await el('studyGraphic').innerHTML(),beforeMove)
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

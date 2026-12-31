@@ -84,7 +84,7 @@ export function setupStudy($,render,studySource){
    currentRelated=undefined
    // Opening a blank example from the recap and backing out must not
    // overwrite the learner's earlier work at that lesson's menu entry.
-   const preview=returning&&v===222&&lesson.version!==v&&lesson.practice&&
+   const preview=returning&&[222,256].includes(v)&&lesson.version!==v&&lesson.practice&&
      !state.checked&&memory.has(lesson.version)
    if(lesson.render&&!preview)memory.set(lesson.version,{...state})
    lesson=target
@@ -164,7 +164,8 @@ export function setupStudy($,render,studySource){
   const more=follow(false)
   const next=more?group('两册联读',more):failed?pick('retry',0,'重新加载两册联读'):''
   const extra=studySource&&view.teachers?.length?group('教师研读 · 看依据',view.teachers.map(({id,label},n)=>pick('teacher',n,label||kit.bookLessons.get(id).title)).join('')):''
-  fill('studyRelated',(view.related||'')+next+extra)
+  const transfer=view.moves?.length?group('把这个问题带去换图',view.moves.map((item,i)=>pick('changeChart',i,item.label+' ↗')).join('')):''
+  fill('studyRelated',transfer+(view.related||'')+next+extra)
   const [question,choices,correct,detail]=quiz
   fill('studyQuiz',`<h3>${question}</h3>`+row('试着判断','answer',choices,answer,choices.length>3?2:choices.length))
   $('studyFeedback').textContent=answer==null?'':answer===correct?'答对了。'+detail:'再想一步。'+(view.wrong?.[answer]||detail)
@@ -174,6 +175,7 @@ export function setupStudy($,render,studySource){
    if(!item||!resolve(item.version))return false
    if(trail.length>=24)trail.shift()
    trail.push({version:lesson.version,state:{...state},title:view.title,answer,tabAnswers,returnRow,resume,
+     prepOpen:!!$('studyOptions').querySelector('[data-before-reading][open]'),
      evidenceOpen:!!$('studyRelated').querySelector('details[open]'),
      why:item.why||item.label||'换课对读',selector,parent,scroll:[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]})
    select(item.version,item.selection,true,item.returnRow)
@@ -197,6 +199,7 @@ export function setupStudy($,render,studySource){
      answer=prev.answer
      tabAnswers=prev.tabAnswers
      render()
+     if(prev.prepOpen)$('studyOptions').querySelector('[data-before-reading]')?.setAttribute('open','')
      if(prev.evidenceOpen)$('studyRelated').querySelector('details')?.setAttribute('open','')
      ;($(prev.parent)?.querySelector(prev.selector)||$('studyHeading')).focus({preventScroll:true})
      ;[$('left').scrollTop,$('right').scrollTop,screen.scrollTop]=prev.scroll
@@ -226,6 +229,9 @@ export function setupStudy($,render,studySource){
        $('studyHeading').focus({preventScroll:true})
      }})
      return
+   }else if(key==='changeChart'){
+     const view=lesson.render(state,kit)
+     if(view.waiting||!follow(view,view.moves?.[n]))return
    }else if(key==='related'||key==='deeper'){
      const view=lesson.render(state,kit)
      const item=(key==='related'?view.links:goDeeper(lesson.version,state))?.[n]
@@ -249,7 +255,7 @@ export function setupStudy($,render,studySource){
      $('right').scrollTop=0
    }
    render()
-   const next=['related','deeper','shelf'].includes(key)?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
+   const next=['related','deeper','shelf','changeChart'].includes(key)?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
    // A toggle may change its data-value. Keep keyboard focus on the same control.
    ;(next||$(parent)?.querySelector('[data-study="'+key+'"]:not(:disabled)')||$('studyHeading')).focus({preventScroll:true})
  }

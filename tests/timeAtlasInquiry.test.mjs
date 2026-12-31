@@ -2171,3 +2171,41 @@ test('V5.255 四句可单改、同义可共存，旁读不能代证，缺件与�
    }
  }
 })
+
+test('V5.256 三组双向在材料齐全、重核和缺项间切换，座次不改变判据',async()=>{
+ const {carriedChoices}=await import('../src/timeAtlasTransferMenu.js')
+ for(let way=0;way<6;way++)for(let via=0;via<4;via++){
+   const t=open(256,{way,via,place:via})
+   solve(t,'方法可用','有此依据')
+   t.pick('rule',1);retained(t,'second');recheck(t,'first','关系得重查')
+   t.pick('claim',1);retained(t,'first');recheck(t,'second','超出本图')
+   t.pick('mask',1);solve(t,'新据不足','本图缺项')
+   t.pick('mask',0);solve(t,'新据不足','本图缺项')
+ }
+ const directions=new Set()
+ for(const v of [192,198,204,205,211,220,221,228,233,236,237,240,247,255]){
+   const s={topic:0,first:2,second:0,checked:1}
+   assert.deepEqual(carriedChoices(v,{...s,checked:0}),[])
+   const moves=carriedChoices(v,s)
+   assert.equal(moves.length,2)
+   for(const [k,item]of moves.entries()){
+     assert.deepEqual(Object.keys(item.selection).sort(),['place','via','way'])
+     assert.equal(item.selection.place,k?1:3)
+     const t=open(item.version,item.selection)
+     assert.equal(t.s.first,-1);assert.equal(t.s.second,-1)
+     assert.deepEqual(t.read().basis,open(256,{way:t.s.way}).read().basis)
+     directions.add(t.s.way)
+   }
+ }
+ assert.equal(directions.size,6)
+})
+test('V5.256 只有真实提交后才可带两问之一去换图',()=>{
+ for(const v of [192,198,204,205,211,220,221,228,233,236,237,240,247,255]){
+   const t=open(v)
+   assert.deepEqual(t.read().moves,[])
+   t.pick('first',2);t.pick('second',1)
+   const moves=t.pick('grade').moves
+   assert.deepEqual(moves.map(x=>x.selection.place),[3,2])
+   assert(moves.every(x=>x.version===256))
+ }
+})

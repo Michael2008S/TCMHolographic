@@ -2107,6 +2107,11 @@ export function seminarLinks(shelves,version,s){
      selection={topic,seen:2,marked:1}
      label='用四个短句重讲，请同伴指出依据'
    }
+   if(item.version===256){
+     const way=version===221?[0,3,2][s.topic]:version===220||version===255?[2,2,5,1,4][s.topic]:({192:0,198:1,204:4,205:4,211:3,228:2,233:0,236:1,237:4,240:5,247:3})[version]
+     selection={way}
+     label='从头比较两种图的依据'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

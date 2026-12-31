@@ -1,3 +1,4 @@
+import {carriedChoices} from './timeAtlasTransferMenu.js'
 import {preparationAt,preparationPanel} from './timeAtlasReadBefore.js'
 import {afterQuestion} from './timeAtlasFollowUps.js'
 import {pick} from './timeAtlasStudyKit.js'
@@ -85,7 +86,7 @@ export function practice(version,defaults,problem,select,groupName='跟图练习
    const links=across(p.links)
    const extra=preparationPanel(prep,links.links.length)
    if(prep)links.links.push({version:254,selection:{unit:prep.unit,sheet:prep.sheet},label:prep.title})
-   return {title:p.focus+' · '+(done?status:'先推再看'),subject:p.subject,plot,
+   return {moves:done?carriedChoices(version,s):[],title:p.focus+' · '+(done?status:'先推再看'),subject:p.subject,plot,
      controls:p.controls+extra+(done?afterQuestion(version):'')+'<div class="studyRestore"><small>'+groupName+'</small>'+pick('restart',0,'本课复原')+'</div>',
      caption:done?p.after:p.before,bodyText:done?explain(a,s.first,marks[0]):p.instruction,
      contrast:done?explain(b,s.second,marks[1]):'两处可以先后任选。都选好后点「核对两步」，再看教师如何解释。',
