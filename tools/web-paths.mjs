@@ -1,3 +1,4 @@
+import {build} from 'esbuild'
 import {gzipAsset} from './web-compression.mjs'
 import {readFile} from 'node:fs/promises'
 
@@ -64,4 +65,18 @@ export async function webPaths(){
  ${script}
  })()`
  return {plugin,wrap}
+}
+
+// Keep the atlas stylesheet in the first response. Decode in the head before
+// parsing the body, without a second request, native streams, or a global.
+// The desktop file and the frozen receivers keep their original inline CSS.
+export async function webStyle(css){
+ if(!css||css.includes('@@'))throw Error('网页样式必须完整且不含构建占位符')
+ const payload=gzipAsset(css).toString('base64')
+ const contents=`import {ungzip} from 'pako/lib/inflate.js'
+   const bytes=Uint8Array.from(atob('${payload}'),c=>c.charCodeAt(0))
+   document.currentScript.previousElementSibling.textContent=new TextDecoder('utf-8',{fatal:true}).decode(ungzip(bytes))`
+ const {outputFiles:[code]}=await build({stdin:{contents,resolveDir:process.cwd()},bundle:true,write:false,
+   format:'iife',minify:true,target:'es2021',charset:'utf8',legalComments:'none'})
+ return '<style></style><script data-atlas-style>'+code.text.replace(/<\/script/gi,'<\\/script')+'</script>'
 }

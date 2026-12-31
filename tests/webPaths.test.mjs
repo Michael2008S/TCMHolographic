@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import {build} from 'esbuild'
 import {readFile} from 'node:fs/promises'
-import {webPaths} from '../tools/web-paths.mjs'
+import {webPaths,webStyle} from '../tools/web-paths.mjs'
 
 const paths=JSON.parse(await readFile('data/paths.json','utf8'))
 const {plugin,wrap}=await webPaths()
@@ -61,4 +61,18 @@ test('网页内嵌的研读索引与桌面三种语言逐项相同',async()=>{
  for(const lang of ['zh-CN','zh-Hant','en','unknown'])for(const method of ['textEdition','sourceEdition']){
    assert.deepEqual(JSON.parse(JSON.stringify(sandbox.edition[method](lang))),desktop[method](lang))
  }
+})
+
+test('网页图谱在载入正文前还原样式，不依赖联网、解压流或外部脚本',async()=>{
+ const css=(await readFile('src/home.css','utf8'))+'\n:root{--label:"教学 · 线索</script>"}'
+ const markup=await webStyle(css)
+ assert.equal(await webStyle(css),markup)
+ const scripts=markup.match(/^<style><\/style><script data-atlas-style>([\s\S]+)<\/script>$/)
+ assert(scripts)
+ assert(!/<\/script|\beval\(|new Function\(/i.test(scripts[1]))
+ const style={textContent:''}
+ new vm.Script(scripts[1]).runInNewContext({TextDecoder,atob,document:{currentScript:{previousElementSibling:style}}})
+ assert.equal(style.textContent,css)
+ assert(Buffer.byteLength(markup)<Buffer.byteLength(css))
+ await assert.rejects(webStyle('html{--version:"@@BUILD@@"}'),/占位符/)
 })

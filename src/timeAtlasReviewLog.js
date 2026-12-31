@@ -1,7 +1,10 @@
+import {blindSession} from './timeAtlasBlindLog.js'
+
 // One notebook per open application. No text from a search, packet or
 // source lesson, no clock, no identity and no storage outside this closure.
 export const reviewVersions=[192,198,204,205,211,220,226,230,235,239,242,251]
 export function reviewSession(findLesson){
+ const blind=blindSession()
  const previous=new Map(),entries=new Map(),seen=new Set(),helped=new Set()
  const key=({topic,item,card})=>(topic*3+item)*3+card
  const example=({topic,item})=>topic*3+item
@@ -63,9 +66,10 @@ export function reviewSession(findLesson){
    return {first:read(notes.first),last:notes.first===notes.last?null:read(notes.last)}
  }
  function clear(){
+   blind.clear()
    entries.clear();seen.clear();helped.clear();previous.clear()
    here=pending=undefined
  }
- return {visit,available,record,summary,remember,source,clear,
+ return {blind,visit,available,record,summary,remember,source,clear,
    hint:s=>helped.add(key(s)),get:s=>entries.get(key(s)),offered:s=>pending===key(s)}
 }

@@ -84,7 +84,7 @@ export function setupStudy($,render,studySource){
    currentRelated=undefined
    // Opening a blank example from the recap and backing out must not
    // overwrite the learner's earlier work at that lesson's menu entry.
-   const preview=returning&&[222,256,257].includes(v)&&lesson.version!==v&&lesson.practice&&
+   const preview=returning&&[222,256,257,258].includes(v)&&lesson.version!==v&&lesson.practice&&
      !state.checked&&memory.has(lesson.version)
    if(lesson.render&&!preview)memory.set(lesson.version,{...state})
    lesson=target
@@ -110,7 +110,7 @@ export function setupStudy($,render,studySource){
    $('studyTrail').hidden=!prev&&!returnRow
    const revisit=returnRow?pick('returnRow',0,returnRow.drawing?'返回原图':returnRow.desk?'返回选课问题':'返回选读行'):''
    // A source title or its link label can contain the solution.
-   if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>'+revisit)
+   if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,lesson.version===258?'‹ 返回':'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>'+revisit)
    else if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>'+revisit)
    else fill('studyTrail',revisit)
  }
@@ -244,18 +244,24 @@ export function setupStudy($,render,studySource){
      if(lesson.change)lesson.change(state,key,n,kit)
      else state[key]=n
      if(key==='grade'&&!graded&&state.checked)kit.reviews.remember(lesson.version,state)
-     if(key==='clearReview'&&[222,257].includes(lesson.version)){
-       memory.delete(222)
-       memory.delete(257)
+     if(key==='clearReview'&&[222,257].includes(lesson.version)||key==='clearBlind'&&lesson.version===258){
+       const cleared=key==='clearBlind'?[258]:[222,257,258]
+       for(const v of cleared)memory.delete(v)
        // A back link must not resurrect a cleared review. Other lessons
        // keep their own independent practice answers.
-       for(let j=trail.length-1;j>=0;j--)if([222,257].includes(trail[j].version))trail.splice(j,1)
+       for(let j=trail.length-1;j>=0;j--)if(cleared.includes(trail[j].version))trail.splice(j,1)
      }
      // A practice keeps its extra question while the same solution is open.
-     if(!lesson.practice||!state.checked||key==='revisit')answer=restoreTab?tabAnswers[n]:undefined
+     if(!lesson.practice||!state.checked||['revisit','switchQuestion','replay'].includes(key))answer=restoreTab?tabAnswers[n]:undefined
      $('right').scrollTop=0
    }
    render()
+   if(lesson.version===258&&state.run&&['startBlind','nextBlind','switchQuestion','retryBlind'].includes(key)){
+     const board=$('studyGraphic')
+     board.scrollIntoView({block:'start'})
+     board.focus({preventScroll:true})
+     return
+   }
    const next=['related','deeper','shelf','changeChart'].includes(key)?$('studyHeading'):b.isConnected&&!b.disabled?b:$(parent)?.querySelector(selector+':not(:disabled)')
    // A toggle may change its data-value. Keep keyboard focus on the same control.
    ;(next||$(parent)?.querySelector('[data-study="'+key+'"]:not(:disabled)')||$('studyHeading')).focus({preventScroll:true})

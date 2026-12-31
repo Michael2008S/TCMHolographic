@@ -2004,6 +2004,23 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('related',0);await has('studyVersion',/V5\.226 /);await act('back',0)
  await act('clearReview',0);await has('studyOptions',/已核 0 题/)
 
+ await open(258);await act('restart',0);await act('startBlind',0)
+ await has('studyHeading',/1 \/ 18 图/)
+ await act('hint',1);await act('hint',0);await has('studyOptions',/已用过提示/)
+ await act('first',1);await has('studyGraphic',/所需依据 · 已锁定/)
+ assert.equal(await button('first',1).evaluate(el=>getComputedStyle(el).opacity),'1')
+ await act('edge',0);await act('gap',1);await act('second',2)
+ await act('grade',0);await has('studyOptions',/用过提示 1 题/);await fits()
+ assert.equal(await el('studyGraphic').locator('[data-verdict=right]').evaluateAll(buttons=>buttons.filter(b=>b.disabled&&getComputedStyle(b).opacity==='1').length),4)
+ await act('replay',0);await has('studyOptions',/讲评/)
+ await act('related',0);await act('back',0);await has('studyOptions',/讲评/)
+ await act('switchQuestion',0);await has('studyHeading',/换问/)
+ await act('first',0);await act('edge',2);await act('second',2);await act('gap',0);await act('grade',0)
+ await has('studyOptions',/同图换问 1 次/);await act('nextBlind',0)
+ await has('studyHeading',/2 \/ 18 图/)
+ assert(await el('studyGraphic').evaluate(el=>el.getRootNode().activeElement===el))
+ await act('clearBlind',0);await has('studyHeading',/热身/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

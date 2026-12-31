@@ -167,7 +167,7 @@ function render(s,c){
  }
  const deal=view.waiting||item===undefined?'':group('同一问题换一例',pick('deal',item,'另做未见例 · '+ids[item]))
  view.plot+=deal
- view.controls+=panel+group('复盘只留在当前窗口，清除后原课进度保留',pick('clearReview',0,'清空本次复盘'))
+ view.controls+=panel+group('记录仅在当前窗口。清空会移除复盘和盲练，原课进度保留',pick('clearReview',0,'清空本次复盘'))
  return view
 }
 function change(s,k,n,c){

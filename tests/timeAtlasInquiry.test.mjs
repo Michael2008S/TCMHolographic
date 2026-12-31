@@ -2253,3 +2253,97 @@ test('V5.257 十二组原课首答、错后求助、换位和换材料复测可�
     assert.equal(book.summary(topic).attempted,0)
  }
 })
+
+test('V5.258 六组各自有保留、改变和停答。换问重用原图，作答之前不揭来课',async()=>{
+ const {boardAt}=await import('../src/timeAtlasBlindBoards.js')
+ const {reviewSession}=await import('../src/timeAtlasReviewLog.js')
+ const l=course(258)
+ for(let i=0;i<6;i++){
+   const variants=[0,1,2].map(j=>boardAt(i,j))
+   assert.deepEqual(variants.map(b=>b.answer[2]).sort(),[0,1,2])
+   assert.equal(new Set([...variants,boardAt(i,3)].map(b=>b.claim)).size,4)
+   for(let j=0;j<3;j++){
+     const a=variants[j],b=boardAt(i,j,1)
+     assert.deepEqual(a.edges,b.edges)
+     assert.notEqual(a.claim,b.claim)
+     assert.notEqual(a.points,b.points)
+     for(const q of [a,b]){
+       const unknown=q.edges[q.points].value==null
+       assert.equal(q.answer[1],unknown?2:q.points)
+       assert.equal(q.gaps[q.answer[3]]==='无缺项',!unknown)
+       assert.equal(q.answer[2]===2,unknown)
+     }
+   }
+ }
+ const book=reviewSession(course),kit={...c,reviews:book},state={...l.initial}
+ const read=()=>l.render(Object.freeze({...state}),kit)
+ const act=(k,n=0)=>l.change(state,k,n,kit)
+ act('startBlind')
+ const seen=new Set(),answer=(r,wrong=false)=>{
+    act('first',r[0]);act('edge',r[1]);act('gap',r[3]);act('second',(r[2]+Number(wrong))%3);act('grade')
+ }
+ let last
+ for(let m=0;m<3;m++){
+   const group=new Set(),verdicts=[]
+   for(let n=0;n<6;n++){
+     const b=boardAt(state.topic,state.code%3)
+     assert(!seen.has(state.code));seen.add(state.code)
+     assert.notEqual(last,state.topic);last=state.topic;group.add(last)
+     verdicts.push(b.answer[2])
+     const pending=read()
+     assert(pending.waiting)
+     assert.doesNotMatch(pending.plot+pending.controls+pending.title,/data-study="edge"|data-verdict|V5\.|回放/)
+     act('edge',2);act('grade');assert.equal(state.edge,-1);assert(!state.checked)
+     if(n===0&&m===0){
+       act('first',b.answer[0])
+       act('first',(b.answer[0]+1)%3)
+       assert.equal(state.first,b.answer[0])
+       const temp={...l.initial}
+       l.change(temp,'startBlind',0,kit)
+       assert.equal(temp.first,state.first)
+       answer(b.answer,true)
+       act('hint',1);assert.equal(state.used,0)
+       act('retryBlind');act('hint',1);act('hint',0)
+     }
+     answer(b.answer)
+     assert.match(read().title,/四项全对/)
+     assert.equal(read().links[0].version,b.version)
+     const target=course(b.version)
+     if(target){
+       const next=open(b.version,b.home)
+       assert.deepEqual(Object.keys(next.s).sort(),Object.keys(target.initial).sort())
+       assert(next.read().waiting)
+     }
+     act('grade')
+     act('replay',0)
+     assert.match(read().controls,/首答.*讲评/s)
+     assert.equal(book.blind.overview().count,m*6+n+1)
+     act('switchQuestion')
+     const extra=boardAt(state.topic,state.code%3,1)
+     assert(read().waiting)
+     answer(extra.answer)
+     assert.match(read().title,/四项全对/)
+     act('switchQuestion')
+     assert.equal(state.again,0)
+     assert(state.checked)
+     act('nextBlind')
+   }
+   assert.equal(group.size,6)
+   assert.deepEqual(verdicts.sort(),[0,0,1,1,2,2])
+ }
+ const x=book.blind.overview()
+ assert.deepEqual([x.count,x.independent,x.withHint,x.corrected,x.fresh,x.freshRight,x.extras,x.remaining],[18,17,0,1,12,12,18,0])
+ assert.equal(x.all[0].tries,2)
+ assert.match(read().plot,/三轮新图已用尽/)
+ assert.doesNotMatch(read().plot,/data-study="nextBlind"/)
+ assert.deepEqual(Object.keys(state).sort(),Object.keys(l.initial).sort())
+ book.clear()
+ assert(!book.blind.active(state))
+ assert.equal(book.blind.overview().all.length,0)
+ assert(read().waiting)
+ act('startBlind');act('hint',1);act('hint',0)
+ answer(boardAt(state.topic,state.code%3).answer)
+ assert.equal(book.blind.overview().withHint,1)
+ act('clearBlind')
+ assert.deepEqual(state,l.initial);assert.equal(book.blind.overview().count,0)
+})
