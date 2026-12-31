@@ -1926,3 +1926,38 @@ test('V5.245 九类取象从三个目标倒查，移除图不动观察，换目�
  solve(open(245,{mask:4,way:0}),'两栏不够','借一特征')
  solve(open(245,{mask:1,way:1}),'只留所见','对照观察')
 })
+
+import {prompts,afterQuestion} from '../src/timeAtlasFollowUps.js'
+test('V5.246 八条追问在指定练习出现，开关不增依据、得分和原件数',()=>{
+ assert.equal(prompts.length,8)
+ assert.equal(new Set(prompts.map(p=>p[1])).size,8)
+ const selected=[164,185,205,209,210,220,222,224,236,239,240,241,245]
+ assert.deepEqual(Array.from({length:246},(_,k)=>k+1).filter(v=>afterQuestion(v)),selected)
+ for(const v of selected){
+   const html=afterQuestion(v)
+   assert.match(html,/^<details [^>]*><summary>/)
+   assert.doesNotMatch(html,/data-study| open|data-verdict/)
+ }
+ const t=open(246)
+ const a=solve(t,'贮调','1份')
+ for(let note=0;note<8;note++){
+   kept(t,'note',note)
+   const shown=kept(t,'shown',1)
+   assert(shown.plot.includes(prompts[note][1]))
+   for(const field of ['title','locator','bids','basis','cards','teachers','bodyText','contrast'])assert.deepEqual(shown[field],a[field])
+   const off=kept(t,'shown',0);assert.equal(off.plot,a.plot)
+ }
+ t.pick('copy',0);retained(t,'first');recheck(t,'second','2份')
+ t.pick('mask',1);retained(t,'first');recheck(t,'second','1份')
+})
+
+test('V5.246 每个挂接点实际核对后才出现追问，重选后收起',()=>{
+ for(const v of [164,185,205,209,210,220,222,224,236,239,240,241,245]){
+   const l=course(v),s={...l.initial}
+   const has=()=>l.render(s,c).controls.includes(afterQuestion(v))
+   assert(!has(),String(v))
+   l.change(s,'second',0,c);l.change(s,'first',0,c);assert(!has())
+   l.change(s,'grade',0,c);assert(has(),String(v))
+   l.change(s,'retryPair',0,c);assert(!has(),String(v))
+ }
+})

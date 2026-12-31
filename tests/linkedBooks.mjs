@@ -1887,6 +1887,22 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('target',1);await chooseLabel('first','两栏不够');await chooseLabel('second','另找材料');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(224);await act('restart',0);await chooseLabel('first','一份');await chooseLabel('second','本题使用')
+ const discussion=el('studyOptions').locator('details').filter({hasText:'另问 · 同源'})
+ assert.equal(await discussion.count(),0);await act('grade',0)
+ await discussion.locator('summary').click();assert.equal(await discussion.evaluate(e=>e.open),true)
+ await discussion.locator('summary').click();assert.equal(await discussion.evaluate(e=>e.open),false)
+ await has('studyHeading',/两处都对/)
+ await open(246);await act('restart',0)
+ await chooseLabel('first','贮调');await chooseLabel('second','1份');await act('grade',0)
+ const originalCount=await text('studyRefs')
+ for(let i=0;i<8;i++){
+   await act('note',i);await act('shown',1);await has('studyGraphic',/一条/)
+   await act('shown',0);await has('studyGraphic',/零条/);await has('studyHeading',/两处都对/)
+   assert.equal(await text('studyRefs'),originalCount)
+ }
+ await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

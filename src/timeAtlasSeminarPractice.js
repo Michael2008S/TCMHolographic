@@ -1,3 +1,4 @@
+import {afterQuestion} from './timeAtlasFollowUps.js'
 import {pick} from './timeAtlasStudyKit.js'
 import {across,cite,original} from './timeAtlasSeminarKit.js'
 import {turn} from './timeAtlasStudyTurn.js'
@@ -80,7 +81,7 @@ export function practice(version,defaults,problem,select,groupName='跟图练习
      '<div class="practiceActions">'+pick('retryPair',0,'重选两处',null,count?'':' disabled')+
      (done?pick('nextPair',0,p.nextLabel??'换一题 →'):pick('grade',0,'核对两步',null,count===2?'':' disabled'))+'</div></div>'
    return {title:p.focus+' · '+(done?status:'先推再看'),subject:p.subject,plot,
-     controls:p.controls+'<div class="studyRestore"><small>'+groupName+'</small>'+pick('restart',0,'本课复原')+'</div>',
+     controls:p.controls+(done?afterQuestion(version):'')+'<div class="studyRestore"><small>'+groupName+'</small>'+pick('restart',0,'本课复原')+'</div>',
      caption:done?p.after:p.before,bodyText:done?explain(a,s.first,marks[0]):p.instruction,
      contrast:done?explain(b,s.second,marks[1]):'两处可以先后任选。都选好后点「核对两步」，再看教师如何解释。',
      ...(done&&p.locator?{locator:p.locator}:{}),scene:done?p.scene:p.preview,waiting:!done,quiz:p.quiz,...evidence(c,p),...across(p.links)}

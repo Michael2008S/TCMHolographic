@@ -79,3 +79,9 @@ export const evidenceLens=caseLesson(220,{topic:0,edge:0,mask:3,copy:0,show:0,ma
  '课堂示例只核查材料身份。两份原件是否互相支持，还要另问。','计数看能核到的原件。另提的观点或说明只作读法提示。',
  '按本题实际使用的部分回看，不将整张选读卡纳入。','缺少原件就说明缺口。即使同一主题，也不能拿另题的说法补入。'
 ])
+
+// Reuse the original sheets and grading rules in the optional discussion.
+export function readSheets(s){
+ const data=evidence(s)
+ return {direct:data.direct,locator:data.locator,questions:task(s,data),art:done=>board(s,data,done)}
+}

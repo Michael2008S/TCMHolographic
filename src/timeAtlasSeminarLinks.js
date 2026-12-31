@@ -2049,6 +2049,12 @@ export function seminarLinks(shelves,version,s){
      selection={target,packet:target,way:version===26||version===109?s.clue:version===244||version===184?6:4}
      label='按职分回查九种来路'
    }
+   if(item.version===246){
+     const note=({240:0,239:1,164:1,245:2,241:3,210:3,224:4,220:4,209:5,185:5,222:6,205:7,236:7})[version]
+     selection={note,shown:1}
+     if(version===220&&s.topic<2)Object.assign(selection,{topic:s.topic,edge:s.edge,mask:s.mask,copy:s.copy})
+     label='选一条追问，核对原件数'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
