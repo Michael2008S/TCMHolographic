@@ -2039,6 +2039,11 @@ export function seminarLinks(shelves,version,s){
      else selection={mode:version===125?2:0}
      label='顺两栏找第一处分歧'
    }
+   if(item.version===244){
+     const pattern=[31,183,184,217].includes(version)&&Number.isInteger(s.pattern)?s.pattern:42
+     selection={pattern,at:Number.isInteger(s.at)&&s.at>=0&&s.at<6?s.at:1,firstOp:version===184&&s.op<=3?s.op:0,scope:Number(version===217&&s.lens===4)}
+     label='并排记两路，再倒查可能的起图'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

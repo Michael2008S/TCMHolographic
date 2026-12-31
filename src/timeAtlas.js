@@ -52,7 +52,15 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
    }
    $('studyRefs').after(read)
  }
- const yiView=setupYi($,render,jump)
+ const yiView=setupYi($,render,jump,pattern=>{
+   const resume=()=>{
+     mode=6
+     render()
+     $('yiControls').querySelector('[data-yi="compareShapes"]')?.focus()
+   }
+   resume.drawing=true
+   launch({mode:7,version:244,selection:{pattern},returnRow:resume})
+ })
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()

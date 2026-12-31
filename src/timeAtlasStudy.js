@@ -108,7 +108,7 @@ export function setupStudy($,render,studySource){
    $('studyVersion').textContent=title(lesson)
    const prev=trail.at(-1)
    $('studyTrail').hidden=!prev&&!returnRow
-   const revisit=returnRow?pick('returnRow',0,returnRow.desk?'返回选课问题':'返回选读行'):''
+   const revisit=returnRow?pick('returnRow',0,returnRow.drawing?'返回原图':returnRow.desk?'返回选课问题':'返回选读行'):''
    // A source title or its link label can contain the solution.
    if(prev&&lesson.practice&&!state.checked)fill('studyTrail',pick('back',0,'‹ 返回 V5.'+prev.version)+'<span>已保留上一步的选择</span>'+revisit)
    else if(prev)fill('studyTrail',pick('back',0,'‹ 返回 '+prev.title)+'<span>'+prev.why+'</span>'+revisit)

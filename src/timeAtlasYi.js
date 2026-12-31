@@ -1,13 +1,13 @@
 import {hours,setHour} from './timeAtlasCycles.js'
 import {begin,change} from './timeAtlasYiLab.js'
-import {forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
+import {bits,grid,forms,stamp,switchDirection,hourAt,indexAt,cycleAt} from './timeAtlasYiModel.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
  `<button data-yi="${key}" data-n="${i}" aria-pressed="${current===i}">${label}</button>`).join('')
 
 // Time Atlas owns the date, the view and all playback of the clock.
-export function setupYi($,render,jump){
+export function setupYi($,render,jump,compareShapes){
  let playback
  let s={section:0,track:begin(),playing:false,gua:0,layer:0,lens:0,dir:2,hold:1,scale:0,step:2,
    family:0,limb:0,rule:0,unit:0,phase:0,axis:0,
@@ -68,7 +68,11 @@ export function setupYi($,render,jump){
    $('yiTransport').hidden=!view.transport
    fill('yiTransport',view.transport||'')
    const carry=s.section===0||s.section===2?'<button id="yiCarry" data-yi="carry" data-n="0">带入卦象推演 →</button>':''
-   fill('yiControls',view.controls+carry)
+   // Only a normal drawing can be sent to the comparison. Teacher views
+   // and the lab's editable history keep their own return paths.
+   const message=s.section===1?'把所选三画重叠两组':s.section===5?'保留此刻的六画':''
+   const link=message&&s===ordinary?'<button data-yi="compareShapes">'+message+'，对比两路操作 →</button>':''
+   fill('yiControls',view.controls+carry+link)
    fill('yiRead',view.read)
    answer()
    $('legend').textContent=view.bodyhead+' · 仅作教学参照'
@@ -104,6 +108,13 @@ export function setupYi($,render,jump){
  function act(b,time){
    const key=b.dataset.yi,n=Number(b.dataset.n)
    const group=b.closest('#yiLessons,#yiDiagram,#yiControls,#yiQuiz,#yiRead,#yiTransport')
+   if(key==='compareShapes'){
+     if(s!==ordinary||![1,5].includes(s.section))return
+     pause()
+     const seq=s.section===1?bits[grid(s.lens)[s.dir]].repeat(2):s.track.trail[s.track.cursor].seq
+     compareShapes(parseInt(seq,2))
+     return
+   }
    if(key==='quiz'){
      s.answers[s.section]=n
      answer()

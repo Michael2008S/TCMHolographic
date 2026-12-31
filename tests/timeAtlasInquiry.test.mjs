@@ -1886,3 +1886,26 @@ test('V5.243 同指针两条读表过程，夏冬只换次序。锁关系会联�
  b.pick('edge',1);assert.equal(b.s.organ,0)
  for(let organ=1;organ<5;organ++)solve(open(243,{lock:0,organ}),'第四步','有格未列')
 })
+
+import {possibleInputs} from '../src/timeAtlasBookShapeLog.js'
+test('V5.244 六十四图倒查两步，可逆必还原。取中留四解，隐去步骤也不唯一',()=>{
+ for(let n=0;n<64;n++){
+   const seq=n.toString(2).padStart(6,'0')
+   for(const [i,op]of c.lab.operations.entries()){
+     const out=op[2](seq),roots=possibleInputs(out,i,5,1,0,c)
+     assert(roots.includes(seq));assert.equal(roots.length,i===3?4:1)
+     if(i!==3)assert.deepEqual(possibleInputs(seq,i,i,1,0,c),[seq])
+   }
+   for(let i=0;i<6;i++)assert.deepEqual(possibleInputs(seq,4,4,i,0,c),[seq])
+   assert(possibleInputs(seq,0,1,2,1,c).length>1)
+   assert.equal(possibleInputs(seq,2,2,5,2,c).length,[1,6,15,20,15,6,1][c.yi.count(seq)])
+ }
+ const only=open(244,{pattern:0,clue:2,firstOp:4,lastOp:5,peerOp:4})
+ assert.match(solve(only,'逐位相同','只有一种').plot,/仅记起图有 0 条连画/)
+ only.pick('firstOp',1);retained(only,'second')
+ const t=open(244)
+ solve(t,'逐位相同','只有一种')
+ kept(t,'stride',1);kept(t,'scope',1)
+ t.pick('firstOp',3);solve(t,'逐位相同','正好四种')
+ t.pick('clue',2);retained(t,'first');recheck(t,'second','其他多种')
+})

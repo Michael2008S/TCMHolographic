@@ -1863,6 +1863,24 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await chooseLabel('first','第一步');await chooseLabel('second','须另定分期');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ for(const part of [1,5]){
+   await ui.locator('[data-mode="6"]').click()
+   await ui.locator('[data-yi="section"][data-n="'+part+'"]').click()
+   const snapshot=await el('yiDiagram').innerText()
+   const toolbar=await el('yiTransport').innerText()
+   await ui.locator('[data-yi="compareShapes"]').click()
+   await has('studyVersion',/V5\.244 /)
+   await act('returnRow',0)
+   assert.equal(await el('yiDiagram').innerText(),snapshot)
+   assert.equal(await el('yiTransport').innerText(),toolbar)
+ }
+ await ui.locator('[data-mode="7"]').click()
+ await open(244);await act('restart',0)
+ await chooseLabel('first','逐位相同');await chooseLabel('second','只有一种');await act('grade',0)
+ await act('scope',1);await act('stride',1);await has('studyHeading',/两处都对/)
+ await act('firstOp',3);await chooseLabel('first','逐位相同');await chooseLabel('second','正好四种');await act('grade',0)
+ await act('clue',2);await chooseLabel('second','其他多种');await act('grade',0);await has('studyHeading',/两处都对/);await fits()
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()
