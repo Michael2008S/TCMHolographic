@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-spatial",
+        "name": "六经三维辨读、三栏记录与随材料更新的讲解",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasStage.js", "src/timeAtlasReadings.js", "src/timeAtlasOrgans.js", "src/timeAtlasBookSixNames.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "src/routes.js", "src/hours.js", "data/paths.json", "data/lung-meridian.glb", "tests/timeAtlasSixSpatial.test.mjs", "tests/six-story-replay.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-spatial*", "prompts/views/six-spatial*", "tests/six-spatial-*", "user_stories/six-spatial-*"],
+        "run": "node --test tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-context",
         "name": "四时脉、三路阳明、方论异读与跨图盲练",

@@ -1,6 +1,7 @@
 import {hours,setHour} from './timeAtlasCycles.js'
 import {begin,change} from './timeAtlasYiLab.js'
 import {forms,stamp,switchDirection,hourAt,indexAt,cycleAt,kin} from './timeAtlasYiModel.js'
+import {lessonButtons} from './timeAtlasSixEntries.js'
 import {lessons} from './timeAtlasYiFigures.js'
 
 const choices=(key,labels,current)=>labels.map((label,i)=>
@@ -43,15 +44,9 @@ export function setupYi($,render,jump){
    $('yiTransport').hidden=!view.transport
    fill('yiTransport',view.transport||'')
    const carry=s.section===0||s.section===2?'<button id="yiCarry" data-yi="carry" data-n="0">带入卦象推演 →</button>':''
-   const outline=name=>'<button class="olOpen" data-six-outline="'+name+'" aria-haspopup="dialog">六经提纲</button>'+
-    '<button class="evOpen" data-six-evidence="'+name+'" aria-haspopup="dialog">同症异机对读 <small>饮食 · 辨渴</small></button>'+
-    '<button class="gtOpen" data-six-gates="'+name+'" aria-haspopup="dialog">三阴三阳开合枢</button>'+
-    '<button class="phOpen" data-six-phases="'+name+'" aria-haspopup="dialog">六经时相辨析</button>'+
-    '<button class="phOpen" data-six-keys="'+name+'" aria-haspopup="dialog">病机关键条件</button>'+
-    '<button class="phOpen" data-six-context="'+name+'" aria-haspopup="dialog">四时脉与方论异读</button>'
    const entries=s.section===2&&!s.scale?
-    '<div class="sixEntries"><button class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>'+outline('')+'</div>':
-    s.section===3?outline(kin[s.family][0]):''
+    '<div class="sixEntries"><button class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>'+lessonButtons()+'</div>':
+    s.section===3?lessonButtons(kin[s.family][0]):''
    fill('yiControls',entries+view.controls+carry)
    fill('yiRead',view.read)
    answer()

@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {hours,organs,phases} from './timeAtlasCycles.js'
 import {routes} from './routes.js'
+import {anchors} from './timeAtlasReadings.js'
+import {organLink} from './timeAtlasOrgans.js'
 import {readingSlice} from './timeAtlasStudyChannels.js'
 const ids=['liver','heart','spleen','lungs','kidneys']
 const vector=xyz=>new T.Vector3(...xyz)
@@ -60,12 +62,12 @@ async function unpack(source){
  }
  return parts
 }
-function routeLayer(parent,source){
+function routeLayer(parent,source,solo=false){
  const samples=routes.map((r,i)=>i?r.sides.map(({line,branch,marks})=>({lines:branch?[line,branch]:[line],points:marks.map(m=>m.position)})):source.lungSides)
  const cache=new Map(),base=new T.Group()
  parent.add(base)
  const light=new T.LineBasicMaterial({color:'#8ce2cc',transparent:true,depthWrite:false,opacity:.19})
- for(const sides of samples.slice(0,12))for(const side of sides)for(const line of side.lines){
+ if(!solo)for(const sides of samples.slice(0,12))for(const side of sides)for(const line of side.lines){
    const obj=new T.Line(new T.BufferGeometry().setFromPoints(line.map(vector)),light)
    obj.renderOrder=5;base.add(obj)
  }
@@ -84,7 +86,7 @@ function routeLayer(parent,source){
      obj.renderOrder=order;group.add(obj)
     }
    }
-   for(const p of side.points){
+   if(!solo)for(const p of side.points){
      const obj=new T.Mesh(dot,pearl)
      obj.position.fromArray(p);obj.renderOrder=8;group.add(obj)
    }
@@ -99,7 +101,7 @@ function routeLayer(parent,source){
  second.material.color.set('#ffd684')
  parent.add(second)
  return (ids,mark,excerpt)=>{
-   base.visible=!excerpt&&ids.some(i=>i<12)
+   base.visible=!solo&&!excerpt&&ids.some(i=>i<12)
    for(const c of cache.values())c.visible=false
    ids.forEach((id,i)=>{
      // A collateral's point never borrows the main route.
@@ -117,6 +119,12 @@ function routeLayer(parent,source){
    if(pos)beacon.position.fromArray(pos)
    return [pos,other]
  }
+}
+// Supply only the atlas primitives used by the lazy lesson. The seminar
+// bundle has no Three.js, path table or body asset of its own.
+export function spatialTools(source){
+ return {source,routes,routeLayer,vector,finish,Renderer:T.WebGLRenderer,Scene:T.Scene,Group:T.Group,
+   Camera:T.OrthographicCamera,Mesh:T.Mesh,Ray:T.Raycaster,regions:[[organLink(2).sense[2],.025],anchors.咽喉,anchors.眼部]}
 }
 function fail($,msg){
  $('status').hidden=false;$('status').textContent=msg

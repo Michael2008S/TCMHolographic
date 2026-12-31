@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-spatial.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "14e03ae881e9200d849d538dc5a0745cafef0578374c4d7e5fdacb2fca74a2ee"
+    },
+    "contracts": {},
+    "prompt_sha256": "d982330710db60a55a59c7f2a4b0a3c5e31320460b14b490cc80018f9afc1b04",
+    "scenarios": {
+      "tests/six-spatial-guide.json": "8637565f0f661304cc9df8901958bbfc3f45412d8903cd12a943f7b1c1d5e6db",
+      "tests/six-spatial-link.json": "981ccebafbff5b5612b58daf7127b8f2e5f597eed0b2297c3b4f5c4f7030903f",
+      "tests/six-spatial-places.json": "b1a5a8109d344fee6146f1434a99d8da2cdbaf331071eae3bb99f554d2584c77",
+      "tests/six-spatial-records.json": "e11c399280d600817a43b25c48b88f62186dd966764753440a8f66bec0bd5154",
+      "tests/six-spatial-route.json": "d09e9be72fd80a0dbe71267dce70c5eb9b8bc22ec9422de3d8927a3c2d37f4b1"
+    },
+    "stories": {
+      "user_stories/six-spatial-guide.md": "40d4890044ca67de873efd16a77ac325475124bce4dad316b137a7eeda17d329",
+      "user_stories/six-spatial-link.md": "b515892b24c6170a1d132bc80c9737ef25a43ddadc7cc250a5e26534fe8c8880",
+      "user_stories/six-spatial-places.md": "64b9f94efbd22cadc65f1ab674b0c6ed3475a0d8999e4824ae1b9c22b8ab0a87",
+      "user_stories/six-spatial-records.md": "60ae9d780c5443bad0b888f131421608062277cfe096bc0074a4e5f2063bc325",
+      "user_stories/six-spatial-route.md": "efe754cfecf29278ed8a3f6ea4027e3064243b4acb3ad420125518e83d58b508"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

@@ -1,6 +1,7 @@
 import {row,pick,group,figure,text,line,compare} from './timeAtlasStudyKit.js'
 import {workshop,reading,original,gold,mint,blue,ink} from './timeAtlasSeminarKit.js'
 import {frames} from './timeAtlasBookLogic.js'
+import {lessonButtons} from './timeAtlasSixEntries.js'
 import {sixSlots} from './timeAtlasSixWindowsData.js'
 
 const topics=[
@@ -74,12 +75,7 @@ function withOutline(render){
  return (s,c)=>{
    const view=render(s,c)
    const name=topics[s.termNo][0]
-   view.controls+='<button class="olOpen" data-six-outline="'+name+'" aria-haspopup="dialog">六经提纲 · '+name+'</button>'
-   view.controls+='<button class="evOpen" data-six-evidence="'+name+'" aria-haspopup="dialog">同症异机对读 · '+name+'</button>'
-   view.controls+='<button class="gtOpen" data-six-gates="'+name+'" aria-haspopup="dialog">三阴三阳开合枢 · '+name+'</button>'
-   view.controls+='<button class="phOpen" data-six-phases="'+name+'" aria-haspopup="dialog">六经时相辨析 · '+name+'</button>'
-   view.controls+='<button class="phOpen" data-six-keys="'+name+'" aria-haspopup="dialog">病机关键条件 · '+name+'</button>'
-   view.controls+='<button class="phOpen" data-six-context="'+name+'" aria-haspopup="dialog">四时脉与方论异读 · '+name+'</button>'
+   view.controls+=lessonButtons(name,true)
    return view
  }
 }

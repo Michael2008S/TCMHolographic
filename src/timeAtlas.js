@@ -4,7 +4,7 @@ import {readingMap} from './timeAtlasReadings.js'
 import {setupEnvironment} from './timeAtlasEnvironment.js'
 import {setupArchive} from './timeAtlasArchive.js'
 import {setupGuide} from './timeAtlasGuide.js'
-import {stage} from './timeAtlasStage.js'
+import {stage,spatialTools} from './timeAtlasStage.js'
 import {setupStudy,studyTopic} from './timeAtlasStudy.js'
 import studyCss from './timeAtlasStudy.css'
 import {setupYi} from './timeAtlasYi.js'
@@ -57,7 +57,7 @@ export function setupTimeAtlas({getSource,pause,navigate,studySource}){
    $('studyRefs').after(read)
  }
  const yiView=setupYi($,render,jump)
- const sixView=setupSixWindows($,takeSix)
+ const sixView=setupSixWindows($,takeSix,()=>spatialTools(getSource()))
  const journal=setupArchive($,jump,render,stop)
  const guideView=setupGuide($,journal,render,openLesson,times=>{
    duo=times.map(read);sel=1;a=duo[sel];type='记录对照';render()
@@ -270,7 +270,7 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
- if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null||d.sixKeys!=null||d.sixContext!=null){
+ if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null||d.sixKeys!=null||d.sixContext!=null||d.sixSpatial!=null){
    sixView.open(b,a)
    return
  }

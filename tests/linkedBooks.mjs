@@ -361,6 +361,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  const beforeSix=await Promise.all(['studyHeading','studyGraphic','studyFeedback'].map(text))
  await visitKeys('mkName','太阴')
  await visitContext('cxName','太阴')
+ await visitDialog(ui.locator('#studyOptions [data-six-spatial]'),'sp','spName','太阴')
  const phaseReading=ui.locator('#studyOptions [data-six-phases]')
  await phaseReading.click()
  await has('phName',/太阴/)

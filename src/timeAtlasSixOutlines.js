@@ -12,6 +12,9 @@ import {changeKeys,startKeys,outlineTrace,studyLink as keyStudyLink} from './tim
 import {keysHtml,keysFeedback} from './timeAtlasSixKeysView.js'
 import {changeContext,startContext,traceQuestion,contextStudyLink} from './timeAtlasSixContext.js'
 import {contextHtml,contextFeedback} from './timeAtlasSixContextView.js'
+import {startSpatial,changeSpatial,spatialTrace} from './timeAtlasSixSpatial.js'
+import {spatialHtml,spatialFeedback} from './timeAtlasSixSpatialView.js'
+export {bindSpatial} from './timeAtlasSixSpatialStage.js'
 export {readingStyle} from './timeAtlasSixOutlinesStyle.js'
 export {contextEntry} from './timeAtlasSixContextView.js'
 export {startEvidence,startGates,startPhases,startKeys,startContext,gateDestination}
@@ -36,7 +39,8 @@ export function startOutline(column,preferred){
  return {name,branch:previewBranch(name,column.branch),
    tab:0,clue:0,lens:0,extra:false,choice:null}
 }
-export function changeOutline(s,id){
+export function changeOutline(s,id,concealed=false){
+ if(s.kind==='sp')return changeSpatial(s,id,concealed===true)
  if(s.kind==='cx')return changeContext(s,id)
  if(s.kind==='mk')return changeKeys(s,id)
  if(s.kind==='ph')return changePhases(s,id)
@@ -125,21 +129,42 @@ export const links={
  mkOutline:'ol',mkEvidence:'ev',mkGates:'gt',mkPhases:'ph',
  olContext:'cx',evContext:'cx',gtContext:'cx',phContext:'cx',mkContext:'cx',
  cxOutline:'ol',cxEvidence:'ev',cxGates:'gt',cxPhases:'ph',cxKeys:'mk',
+ olSpatial:'sp',evSpatial:'sp',gtSpatial:'sp',phSpatial:'sp',mkSpatial:'sp',cxSpatial:'sp',
+ spOutline:'ol',spEvidence:'ev',spGates:'gt',spPhases:'ph',spKeys:'mk',spContext:'cx',spBlind:'cx',spTrace:'ol',
  mkTrace0:'ol',mkTrace1:'ol',mkTrace2:'ol'
 }
 export function linkFor(s,id){
+ if(typeof id!=='string'||id.startsWith('sp')!==(s.kind==='sp'))return
  if(id==='cxTrace')return traceQuestion(s)?.key
- if(s.kind==='cx'&&s.mode===3)return
+ if(s.kind==='cx'&&s.mode===3)return id==='cxSpatial'&&traceQuestion(s)?'sp':undefined
+ if(id==='spTrace')return spatialTrace(s)?'ol':undefined
+ if(links[id]==='sp'&&(s.masked||id!==lessonKey(s)+'Spatial'||s.kind==='ph'&&!readsHours(s)))return
  return Object.hasOwn(links,id)?links[id]:undefined
 }
 export function targetPassage(s,key,id){
  if(id==='cxTrace')return !!traceQuestion(s)
+ // The material can differ from the trial row. In either direction
+ // an explicit lesson link opens that row. Only Back restores a visit.
+ if(s.kind==='sp'||key==='sp')return !!key&&linkFor(s,id)===key
  if(id==='phContext')return true
  if(s.kind==='mk')return !!outlineTrace(s,id)
  return s.kind==='ph'&&s.clue!=null&&(key==='ol'||key==='ev'&&(s.clue===0||s.clue===2))
 }
 export function enterLesson(key,entry,context,mode,id,scope){
- if(key==='cx')return startContext(entry,mode??(entry.kind==='ph'?3:0),scope)
+ if(id==='spTrace'){
+   const trace=spatialTrace(entry)
+   if(!trace||key!=='ol')return entry
+   return {...startOutline(context.find(entry.branch),trace.name),clue:trace.clue}
+ }
+ if(key==='sp'){
+   if(id&&linkFor(entry,id)!=='sp')return entry
+   if(entry.kind==='cx'&&entry.mode===3){
+     const q=traceQuestion(entry)
+     return q?startSpatial(startOutline(context.find(entry.column),q.name)):entry
+   }
+   return startSpatial(entry)
+ }
+ if(key==='cx')return startContext(entry,mode??(entry.kind==='ph'||id==='spBlind'?3:0),scope)
  if(id==='cxTrace'){
    const q=traceQuestion(entry)
    if(!q||q.key!==key)return entry
@@ -185,7 +210,7 @@ export function lessonArrival($,key,measure=false){
    const current=measure?$('studyOptions').querySelector('[data-study="tab"][aria-pressed=true]'):
      menu.querySelector('[aria-pressed=true]')
    if(!current)return
-   const label={mk:'病机关键条件',ph:'时相辨析',gt:'开合枢',cx:'四时脉与方论异读'}[key]
+   const label={mk:'病机关键条件',ph:'时相辨析',gt:'开合枢',cx:'四时脉与方论异读',sp:'六经三维辨读'}[key]
    $('trail').insertAdjacentHTML('beforebegin',
      `<div id="sixArrival" role="status">${label} → <span id="${key}Host"></span>　${clock}</div>`)
    $(key+'Host').textContent=current.textContent
@@ -194,17 +219,21 @@ export function lessonArrival($,key,measure=false){
 }
 
 export function lessonFeedback($,s,id,parent){
- if(s.kind==='cx')return contextFeedback($,s,id)
+ if(s.kind==='sp')return spatialFeedback($,s,id)
  const origin=links[id]||parent
+ if(s.kind==='cx'){
+   if(origin==='sp'&&s.mode!==3)lessonArrival($,origin)
+   return contextFeedback($,s,id)
+ }
  if(s.kind==='mk'){
-   if(origin==='cx')lessonArrival($,origin)
+   if(origin==='cx'||origin==='sp')lessonArrival($,origin)
    return keysFeedback($,s,id)
  }
  if(s.kind==='ph'){
-   if((origin==='mk'||origin==='cx')&&readsHours(s))lessonArrival($,origin)
+   if(['mk','cx','sp'].includes(origin)&&readsHours(s))lessonArrival($,origin)
    return phaseFeedback($,s,id)
  }
- if(!s.masked&&['mk','ph','gt','cx'].includes(origin))lessonArrival($,origin)
+ if(!s.masked&&['mk','ph','gt','cx','sp'].includes(origin))lessonArrival($,origin)
  if(s.kind==='gt')return gateFeedback($,s,id)
  $('sixAnnounce').textContent=s.topic==null?'':id?.startsWith('evAnswer')?
   $('evMark').textContent+'。'+$('evReason').textContent:
@@ -219,14 +248,16 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
  const {find}=context
  const d=outlines[s.name],c=find(s.branch)
  const slots=[...sixSlots[s.name]].map(find)
- const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课'}[nested]||(compare?'返回提纲':'返回练习')):
+ const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲',ph:'返回辨析',mk:'返回病机课',cx:'返回对读课',sp:'返回三维辨读'}[nested]||(compare?'返回提纲':'返回练习')):
    fromGrid?(key==='ol'?'返回对读':'返回时相'):'返回原处'
- const preview=`${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
+ const spatial=key==='sp'?'':`<button type="button" class="phOpen cxEntry" id="${key}Spatial">六经三维辨读 · 太阳头项与少阳口咽目 →</button>`
+ const preview=`${spatial}${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
      <button type="button" id="olGrid">看时相对读</button>
      <button type="button" id="olTime">带到天人时序</button>
      <button type="button" id="olYi">带到医易同观</button>
     </div>`
+ if(key==='sp')return spatialHtml(s,c,back,preview,masked)
  if(key==='cx')return contextHtml(s,c,back,preview)
  if(key==='mk')return keysHtml(s,c,back,preview)
  if(key==='ph')return phasesHtml(s,context,masked,back,preview)

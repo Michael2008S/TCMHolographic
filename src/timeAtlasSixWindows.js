@@ -2,6 +2,7 @@
 
 import {branches,hours,qi,setHour} from './timeAtlasCycles.js'
 import {cycle,hourAt,kin,stamp,rankMate,checkedPairings,months} from './timeAtlasYiModel.js'
+import {sixLessons,lessonButtons} from './timeAtlasSixEntries.js'
 import {sixSlots,windowColumns} from './timeAtlasSixWindowsData.js'
 
 // The three catalogues start at different branches. Use a branch as the key,
@@ -33,17 +34,18 @@ function column(c,i){
  const marks=terms.map((n,k)=>'<i class="'+(c.names.includes(n)?(k<3?'yin':'yang'):'')+'"></i>').join('')
  return '<button type="button" id="six'+i+'" data-column="'+i+'"><b>'+c.branch+'</b>'+marks+'<span>'+c.names.length+'</span></button>'
 }
-export function setupSixWindows($,take){
+export function setupSixWindows($,take,scene){
+ $('sixEntries').insertAdjacentHTML('beforeend',lessonButtons())
  const panel=$('sixPanel'),grid=$('sixGrid'),board=$('sixBoard'),outline=$('outlineView')
  const status=$('sixAnnounce')
  const labels=['时辰',...terms,'条数']
  grid.innerHTML='<div aria-hidden="true">'+labels.map(s=>'<span>'+s+'</span>').join('')+'</div>'+sixColumns.map(column).join('')
  const buttons=[...grid.querySelectorAll('button')]
  let selected,pin,masked,opener
- let reader,lesson,carried,fromGrid,gridScroll,gridEntry,maskScroll
+ let reader,spatial,lesson,carried,fromGrid,gridScroll,gridEntry,maskScroll
  const trail=[]
  function clearArrival(){
-   for(const key of ['gt','ph','mk','cx'])$(key+'Host')?.removeAttribute('id')
+   for(const key of ['gt','ph','mk','cx','sp'])$(key+'Host')?.removeAttribute('id')
    $('sixArrival')?.remove()
  }
  function paint(){
@@ -95,6 +97,7 @@ export function setupSixWindows($,take){
    const parent=previous&&reader.lessonKey(previous.lesson)
    outline.innerHTML='<style>'+reader.readingStyle+'</style>'+reader.outlineHtml(lesson,outlineContext,masked,fromGrid,parent,animate)
    reader.lessonFeedback($,lesson,id,parent)
+   spatial(lesson,id)
  }
  function displayLesson(s){
    lesson=s
@@ -103,7 +106,7 @@ export function setupSixWindows($,take){
    panel.scrollTop=0
    $(reader.firstControl(lesson)).focus({preventScroll:true})
  }
- const routes={sixRead:'ol',sixEvidence:'ev',sixGates:'gt',sixPhases:'ph',sixKeys:'mk',sixContext:'cx'}
+ const routes=Object.fromEntries(sixLessons.map(([suffix,key])=>[key==='ol'?'sixRead':'six'+suffix,key]))
  async function startReading(name,entry){
    fromGrid=!!entry.id
    gridEntry=entry.id
@@ -114,7 +117,7 @@ export function setupSixWindows($,take){
      // An import can outlive this visit. Only the current visit can replace
      // the loading view or focus a button, even if the user reopens it.
      const visit=lesson={}
-     const label={ol:'六经提纲',ev:'同症异机对读',gt:'三阴三阳开合枢',ph:'六经时相辨析',mk:'病机关键条件',cx:'四时脉与方论异读'}[entry.key]
+     const label=sixLessons.find(([,key])=>key===entry.key)[2]
      outline.innerHTML='<div class="olHead"><h2 id="olTitle">'+label+'</h2><button type="button" id="olBack">返回</button></div><p id="olNotice" role="status">正在载入课件…</p>'
      if(!panel.open)panel.showModal()
      panel.scrollTop=0
@@ -122,7 +125,8 @@ export function setupSixWindows($,take){
      try{
        const {sixOutlines}=await import('./timeAtlasSeminars.js')
        if(lesson!==visit||!panel.open)return
-       if(!sixOutlines?.startContext)throw Error('课件版本不一致')
+       if(!sixOutlines?.bindSpatial)throw Error('课件版本不一致')
+       spatial=sixOutlines.bindSpatial($,scene)
        reader=sixOutlines
      }catch{
        if(lesson===visit&&panel.open)$('olNotice').textContent='课件未能载入，请返回并检查离线安装或网络连接后刷新页面。'
@@ -134,6 +138,7 @@ export function setupSixWindows($,take){
  }
  function showGrid(carry){
    const origin=lesson.kind
+   spatial?.()
    if(carry){
      selected=find(lesson.branch)
      carried={column:selected,name:lesson.name}
@@ -160,6 +165,7 @@ export function setupSixWindows($,take){
    trail.length=0
    outline.replaceChildren()
    const d=trigger.dataset
+   if(d.sixSpatial!=null)return startReading(d.sixSpatial,{key:'sp'})
    if(d.sixContext!=null)return startReading(d.sixContext,
      {key:'cx',mode:+d.contextMode||0,scope:{part:+d.contextPart,other:+d.contextOther}})
    if(trigger.dataset.sixKeys!=null)return startReading(trigger.dataset.sixKeys,
@@ -185,11 +191,12 @@ export function setupSixWindows($,take){
      return
    }
    if(lesson&&fromGrid)return showGrid(false)
+   spatial?.()
    panel.close()
    opener?.focus({preventScroll:true})
  }
  function readAction(id){
-   if(id==='olBack'||id==='evBack'||id==='gtBack'||id==='phBack'||id==='mkBack'||id==='cxBack')return back()
+   if(id==='olBack'||id==='evBack'||id==='gtBack'||id==='phBack'||id==='mkBack'||id==='cxBack'||id==='spBack')return back()
    if(!reader||lesson.masked&&!/^gt(Mask|Guess[01])$/.test(id))return
    const key=reader.linkFor(lesson,id)
    if(key){
@@ -204,6 +211,7 @@ export function setupSixWindows($,take){
    const destinations={olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
    const study=id==='phMeasure'?[86,{tab:0,branch:+(lesson.branch==='子')}]:reader.studyLink(lesson,id)
    if(study||Object.hasOwn(destinations,id)){
+     spatial()
      panel.close()
      const origin=lesson.kind
      const options=study||(origin==='gt'?reader.gateDestination(lesson,masked):undefined)
@@ -215,7 +223,7 @@ export function setupSixWindows($,take){
      return
    }
    if(masked&&id.startsWith('gtLimb'))return
-   const next=reader.changeOutline(lesson,id)
+   const next=reader.changeOutline(lesson,id,masked)
    if(lesson===next)return
    if(id==='gtMask'&&next.masked)maskScroll=panel.scrollTop
    lesson=next

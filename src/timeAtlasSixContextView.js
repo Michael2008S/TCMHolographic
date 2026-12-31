@@ -135,6 +135,7 @@ function practiceBoard(s){
     <p>${q.why}</p>
     ${bar('<small>'+q.place+'</small>',button('Trace','回查这一题'))}
    </div>
+   ${button('Spatial','按本题的行与时辰看三维辨读')}
    ${last?recap(cards,s.round):''}
    ${last?button('Again','再练本列'):button('Next','下一题')}`
 }

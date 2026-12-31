@@ -1,0 +1,282 @@
+{
+  "entry_path": "prompts/six-spatial.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "carry-row": [
+          ["html_text","span#spName","=","太阴"],
+          ["html_text","span#spBranch","=","丑"],
+          ["html_exists","button#spName2"]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spName2",
+          "value": "spName2"
+        }
+      },
+      "checks": {
+        "carry-row": [
+          ["html_text","span#spName","=","厥阴"],
+          ["html_text","span#spBranch","=","丑"],
+          ["html_text","span#spGua","=","临"],
+          ["html_text","span#spSite","=","头项"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spOutline",
+          "value": "spOutline"
+        }
+      },
+      "checks": {
+        "carry-row": [
+          ["html_text","span#spHost","=","六经提纲"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spEvidence",
+          "value": "spEvidence"
+        }
+      },
+      "checks": {
+        "carry-row": [
+          ["html_text","span#spHost","=","同症异机对读"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spGates",
+          "value": "spGates"
+        }
+      },
+      "checks": {
+        "carry-row": [
+          ["html_text","span#spHost","=","三阴三阳开合枢"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spPhases",
+          "value": "spPhases"
+        }
+      },
+      "checks": {
+        "carry-row": [
+          ["html_text","span#spHost","=","六经时相辨析"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spKeys",
+          "value": "spKeys"
+        }
+      },
+      "checks": {
+        "continue": [
+          ["html_text","span#spHost","=","病机关键条件"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spContext",
+          "value": "spContext"
+        }
+      },
+      "checks": {
+        "continue": [
+          ["html_text","span#spHost","=","四时脉与方论异读"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "later",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "continue": [
+          ["html_text","span#spBranch","=","卯"],
+          ["html_text","span#spGua","=","大壮"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "later#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "continue": [
+          ["html_text","span#spHost","=","六经时相对读"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spBack",
+          "value": "spBack"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#spHost","=","六经提纲"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "hold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text","span#spHost","=","时序藏象"],
+          ["html_text","span#spClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spName4",
+          "value": "spName4"
+        }
+      },
+      "checks": {
+        "choose": [
+          ["html_text","span#spName","=","太阳"],
+          ["html_text","span#spBranch","=","巳"],
+          ["html_text","span#spGua","=","乾"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "choose": [
+          ["html_text","span#spHost","=","十二消息"],
+          ["html_text","span#spClock","=","10:00"]
+        ]
+      }
+    }
+  ]
+}

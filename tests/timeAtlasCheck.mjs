@@ -596,6 +596,8 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#reset')
  await checkSixContext({p,ui,click,text,phone,shot})
  await click('#reset')
+ await checkSixSpatial({p,ui,click,text,phone,shot})
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
  await checkClosed()
@@ -1281,11 +1283,11 @@ async function checkGateMotion(p,panel){
 // Replay from the precise parent of each action. Read real controls including
 // the host clock and destination titles after leaving the reader.
 async function replaySixStories(ui,click,lesson){
- const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context'
+ const phases=lesson==='phases',keys=lesson==='keys',context=lesson==='context',spatial=lesson==='spatial'
  const panel=ui.locator('#sixPanel')
  const begin=async()=>{
    for(let n=0;n<3&&await panel.isVisible();n++){
-     await click('#sixPanel :is(#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
+     await click('#sixPanel :is(#spBack,#cxBack,#mkBack,#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
    }
    // Some actions exit to the study room, where calendar controls
    // are hidden. Return through the same tab the learner would use.
@@ -1294,10 +1296,10 @@ async function replaySixStories(ui,click,lesson){
    await ui.locator('#hour').fill('02:18')
    await ui.locator('#hour').blur()
    await click('#sixEntries [data-six-outline]')
-   await click(context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
+   await click(spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':phases?'#olPhases':'#olGates')
  }
  let count=0
- const cases=context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
+ const cases=spatial?['route','places','records','guide','link']:context?['season','routes','formula','chapters','blind','link']:keys?['scope','clue','samples','five','link']:phases?['scope','relative','scales','link']:['roles','relation','link']
  for(const key of cases){
    const {steps}=JSON.parse(readFileSync(new URL('./six-'+lesson+'-'+key+'.json',import.meta.url)))
    const paths=new Map()
@@ -1340,19 +1342,19 @@ async function replaySixStories(ui,click,lesson){
        for(const [k,v] of Object.entries(query))assert(await ui.locator('#studyOptions [data-study="'+k+'"][data-value="'+v+'"][aria-pressed=true]').isVisible(),key+' / '+k)
        assert.equal(await ui.locator('#studyFeedback').innerText(),'')
      }
-     if((context||keys||phases)&&key==='link'){
+     if((spatial||context||keys||phases)&&key==='link'){
        // A title and the unchanged clock alone cannot prove that the
        // intended row and branch crossed the lesson boundary.
-       const fields={outline:'ol',compare:'ev',gates:'gt',phases:'ph',keys:'mk',back:'ol'}
+       const fields={outline:'ol',compare:'ev',evidence:'ev',gates:'gt',phases:'ph',keys:'mk',context:'cx',back:'ol'}
        const prefix=fields[step.id]
        if(prefix){
          const read=id=>ui.locator('#'+prefix+id).innerText()
          assert.equal(await read('Name'),step.id==='back'?'太阴':'厥阴')
          assert.equal(await read('Branch'),'丑')
          assert.equal(await read('Gua'),'临')
-         if(step.id==='back')assert(await ui.locator(context?'#olContext':keys?'#olKeys':'#olPhases').evaluate(el=>el.matches(':focus')))
+         if(step.id==='back')assert(await ui.locator(spatial?'#olSpatial':context?'#olContext':keys?'#olKeys':'#olPhases').evaluate(el=>el.matches(':focus')))
        }
-       if(step.id==='board')assert.match(await ui.locator('#sixWhen').innerText(),/^卯时/)
+       if(step.id==='board'||spatial&&step.id==='grid')assert.match(await ui.locator('#sixWhen').innerText(),/^卯时/)
      }
      const actual=await ui.evaluate((host,checks)=>{
        const root=host.shadowRoot,one=q=>root.querySelector(q)
@@ -1397,7 +1399,7 @@ async function replaySixStories(ui,click,lesson){
      }
    }
  }
- assert.equal(count,context?237:keys?145:phases?142:107)
+ assert.equal(count,spatial?161:context?237:keys?145:phases?142:107)
 }
 
 async function checkSixPhases({p,ui,click,text,phone,shot}){
@@ -1675,7 +1677,7 @@ async function checkSixKeys({p,ui,click,text,phone,shot}){
    const tops=buttons.map(b=>b.getBoundingClientRect().top)
    return [...new Set(tops)].map(top=>tops.filter(y=>y===top).length)
  })
- assert.deepEqual(rows,await p.evaluate(()=>innerWidth<=620)?[2,2,2]:[3,3])
+ assert.deepEqual(rows,await p.evaluate(()=>innerWidth<=620)?[2,2,2,1]:[3,3,1])
  await press('sixKeys','mkName2','olHour2','mkOutline','olTab1','olLens1')
  await check({olValue:'已遮住'})
  assert.equal(await panel.locator('.olPhaseEntry button').evaluateAll(buttons=>new Set(buttons.map(b=>b.offsetTop)).size),1)
@@ -1917,4 +1919,305 @@ async function checkSixContext({p,ui,click,text,phone,shot}){
  await press('cxBack')
  await click('[data-mode="0"]')
  await replaySixStories(ui,click,'context')
+}
+
+async function checkSixSpatial({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-spatial]',yi='#yiControls [data-six-spatial]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const escape=()=>p.keyboard.press('Escape')
+ const focused=id=>ui.locator('#'+id).evaluate(el=>el.matches(':focus'))
+ const value=id=>ui.locator('#'+id).inputValue()
+ const absent=async q=>assert.equal(await reader.locator(q).count(),0,q)
+ const check=async fields=>{
+   for(const [id,expected] of Object.entries(fields))assert.equal(await text('#'+id),expected,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const overflow=await reader.locator('button,.spBar,.spReading,.spPair,.spRecords,.spGuide').evaluateAll(nodes=>
+     nodes.filter(el=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1).map(el=>el.id||el.className))
+   assert.deepEqual(overflow,[],'三维辨读不能横向滚动或截断栏目')
+ }
+ const nothing=async pattern=>{
+   const content=await reader.evaluate(el=>el.outerHTML)
+   assert.doesNotMatch(content+await text('#sixAnnounce'),pattern)
+ }
+ // Read the actual rendered frame. A title change, empty canvas or a
+ // concealed second path cannot substitute for the gold route.
+ async function projection(gold,minAmber=120){
+   const canvas=reader.locator('#spScene canvas')
+   await canvas.waitFor()
+   assert(await canvas.evaluate(el=>!!el.getContext('webgl2')&&!el.getContext('webgl2').isContextLost()))
+   // A sticky gold title can overlap a scrolled canvas on a phone.
+   await canvas.evaluate(el=>el.scrollIntoView({block:'center'}))
+   const frame=await canvas.boundingBox(),head=await reader.locator('.spHead').boundingBox()
+   assert(frame.y>=head.y+head.height,'完整画布位于标题下方')
+   const png=await canvas.screenshot()
+   const stats=await p.evaluate(async data=>{
+     const image=await createImageBitmap(new Blob([Uint8Array.from(atob(data),x=>x.charCodeAt(0))],{type:'image/png'}))
+     const {width,height}=image,ctx=new OffscreenCanvas(width,height).getContext('2d')
+     ctx.drawImage(image,0,0)
+     image.close()
+     const pixels=ctx.getImageData(0,0,width,height).data
+     let amber=0,body=0,top=0
+     for(let i=0;i<pixels.length;i+=4){
+       const [r,g,b]=pixels.subarray(i,i+3)
+       if(r>190&&g>130&&r>b+70){
+         amber++
+         if(i/4<width*height*.28)top++
+       }
+       if(g>90&&b>85&&r+25<g)body++
+     }
+     return {amber,body,top}
+   },png.toString('base64'))
+   assert(stats.body>600,JSON.stringify(stats))
+   if(gold)assert(stats.amber>minAmber,JSON.stringify(stats))
+   else assert.equal(stats.amber,0)
+   const centre=await reader.locator('#spScene ellipse').evaluate(node=>{
+     const {width:w,height:h}=node.ownerSVGElement.getBoundingClientRect()
+     const [x,y,rx,ry]=['cx','cy','rx','ry'].map(k=>+node.getAttribute(k))
+     return {visible:rx>5&&ry>5&&x>=rx&&x+rx<=w&&y>=ry&&y+ry<=h,x:x/w,y:y/h}
+   })
+   assert(centre.visible)
+   assert(await reader.locator('#spRegion').evaluate(el=>{
+     const box=el.getBoundingClientRect(),host=el.parentElement.getBoundingClientRect()
+     return box.height<=parseFloat(getComputedStyle(el).lineHeight)+1&&box.left>=host.left&&box.right<=host.right
+   }),'部位名称在图内同一行')
+   return {...centre,...stats}
+ }
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const date=await value('date')
+ await click(entry)
+ await check({spSite:'头项',spWord:'拘紧、疼痛',spBranch:'丑',spName:'太阴'})
+ assert(await focused('spMode0'))
+ assert.doesNotMatch(await text('#sixAnnounce'),/头项，头项|[。？]，/)
+ const foot=await projection(true)
+ await shot('six-spatial-neck-'+(phone?'phone':'desktop'))
+ await press('spRoute1')
+ const hand=await projection(true)
+ assert(foot.top>hand.top+35,'背面头顶只在足经图有金线')
+ assert.deepEqual([foot.x,foot.y],[hand.x,hand.y])
+ await press('spTurn')
+ const side=await projection(true)
+ await press('spScale')
+ const wide=await projection(true,5)
+ assert(side.x<hand.x-.01&&side.body<hand.body*.9,'手经侧面的颈后位置和人体轮廓随转向一起变')
+ assert(wide.y<.3&&wide.body<side.body*.6,'全身镜头中颈后靠上，人体所占像素减少')
+ await press('spGuide','spMore','spAnswer0','spName2','olHour2','spTrace')
+ await check({olName:'太阳',olBranch:'巳',spClock:'02:18'})
+ assert.equal(await ui.locator('#olClue1').getAttribute('aria-pressed'),'true')
+ await escape()
+ assert(await focused('spTrace'))
+ await check({spFrame:'侧面 · 全身',spLegend:'手太阳小肠经',spName:'厥阴',spBranch:'卯',spMark:'答对了',spMapLine:'手太阳小肠经'})
+ await press('spMap')
+ await absent('#spScene,#spLegend,#spFrame,#spTurn,#spRoute1,#spMapLine')
+ await check({spWord:'拘紧、疼痛',spMark:'答对了'})
+ await press('spMask','spAnswer1')
+ await nothing(/拘紧|疼痛|脉位偏浮|举足|贯通上下|怕冷|手太阳小肠经/)
+ await check({spLine:'只见部位，描述已遮。',spMark:'答对了'})
+ await press('spMode1')
+ const mouth=await projection(false)
+ await press('spSpot1','spMore')
+ const throat=await projection(false)
+ await check({spWord:'干',spAct:'吞咽',spMapLine:'咽部'})
+ await press('spSpot2')
+ const eye=await projection(false)
+ assert(eye.y<mouth.y&&mouth.y<throat.y)
+ await press('spTurn')
+ await projection(false)
+ await press('spTrace')
+ await check({olName:'少阳',olBranch:'卯',olClue2:'目眩'})
+ assert.equal(await ui.locator('#olClue2').getAttribute('aria-pressed'),'true')
+ await press('olBack')
+ assert(await focused('spTrace'))
+ await check({spFrame:'侧面 · 局部',spAct:'眨眼',spHinge:'借开合说枢'})
+ await press('spMask','spSpot1')
+ await nothing(/苦|干|眩|吞咽|眨眼|动摇|说话时|借开合说枢/)
+ await absent('#spTrace,#spMore,#spWord')
+ await press('spMode2','spCol0','spAsk1','spAnswer0')
+ await absent('#spScene,#spWord,#spSelf')
+ await check({spLine:'加衣见于他人观察。',spMark:'答对了'})
+ assert.match(await text('#spWhy'),/^这一问有观察作依据。/)
+ await press('spAsk2')
+ await absent('#spWhy')
+ await press('spCol1','spCol2')
+ await nothing(/我觉得怕冷|旁人见他加衣|36.6 ℃/)
+ await check({spLine:'本问所需的一栏已遮。',spMark:'未作答'})
+ await press('spAnswer1')
+ assert.match(await text('#spWhy'),/^缺的是测量。/)
+ await nothing(/我觉得怕冷|旁人见他加衣|36.6 ℃/)
+ await press('spBlind')
+ await absent('#cxName,#cxGua,#cxSpatial,#cxResult,#spClock,#spScene,#spGuide,#olTime')
+ await press('cxCol2','cxGuess0','cxShow','cxSpatial')
+ await check({spName:'少阴',spBranch:'丑',spSite:'头项'})
+ await escape()
+ assert(await focused('cxSpatial'))
+ await check({cxResult:'少阴'})
+ await press('cxBack')
+ assert(await focused('spBlind'))
+ await check({spMark:'答对了',spName:'厥阴',spBranch:'卯'})
+ await press('spBack')
+ assert(await ui.locator(entry).evaluate(el=>el.matches(':focus')))
+ assert.equal(await value('hour'),'02:18')
+
+ await press('sixOpen','sixPin','sixMask','sixSpatial','spGuide')
+ await absent('#spScene,#spMapLine,#spMap,#spRoute0')
+ await nothing(/手太阳小肠经|足太阳膀胱经/)
+ await press('spName2','olHour2','olGrid')
+ await check({sixRoute:'已遮住',sixPair:'丑时 → 卯时',spClock:'02:18'})
+ await press('sixMask','sixSpatial')
+ await check({spName:'厥阴',spGua:'大壮'})
+ await press('spBack')
+ assert(await focused('sixSpatial'))
+ await press('sixClose')
+ for(const [key,source,actions,after] of [
+   ['ol','outline',['olName4','olTab2','olExtra','olAnswer0'],{olName:'太阳',olMark:'答对了'}],
+   ['ev','evidence',['evCol1'],{evCell0_1:'已遮'}],
+   ['gt','gates',['gtAnswer0','gtMode1','gtFlow1'],{gtArrow:'厥阴合 → 太阳开'}],
+   ['ph','phases',['phCol3'],{phBranch:'寅'}],
+   ['mk','keys',['mkMode2','mkSeen2','mkVia1','mkStrength2'],{mkExplain:'金虚，制木不足'}],
+   ['cx','context',['cxMode0','cxSeason4','cxMoon'],{cxWord:'弦'}]
+ ]){
+   await click('#sixEntries [data-six-'+source+']')
+   // A lesson link opens a fresh reading, even when its row and branch
+   // match the caller. Only Back and Escape should unwind this step.
+   const outward='sp'+source[0].toUpperCase()+source.slice(1)
+   await press(key+'Spatial','spMode0','spRoute1','spTurn','spAnswer0',outward)
+   assert(await reader.locator('#'+key+'Spatial').isVisible())
+   await press(key+'Spatial')
+   await check({spLegend:'足太阳膀胱经',spFrame:'背面 · 局部',spMark:'未作答'})
+   await escape()
+   assert(await focused(key+'Spatial'))
+   await escape()
+   assert(await panel.isVisible(),outward+' 必须先回到三维课')
+   assert(await focused(outward))
+   await check({spLegend:'手太阳小肠经',spFrame:'侧面 · 局部',spMark:'答对了'})
+   await press('spBack')
+   assert(await focused(key+'Spatial'))
+   await press(...actions,key+'Spatial','spName5','spMode2','spCol1')
+   await escape()
+   assert(await focused(key+'Spatial'))
+   await check(after)
+   await press(key+'Back')
+ }
+ await click(entry)
+ await press('spName3','spMode2','spCol0','spAnswer1','spOutline','olSpatial')
+ await check({spName:'少阳',spBranch:'寅',spSite:'口',spMark:'未作答'})
+ await escape()
+ assert(await focused('olSpatial'))
+ await press('olBack')
+ await check({spName:'少阳',spBranch:'寅',spMark:'答对了'})
+ await absent('#spSelf,#spScene')
+ assert(await focused('spOutline'))
+ await press('spBack')
+ await click('#sixEntries [data-six-outline]')
+ await press('olName3','olTab1','olFamily')
+ await click(yi)
+ await check({spName:'少阳',spSite:'口'})
+ await press('spName5','olYi')
+ await check({spHost:'十二消息',spClock:'16:00'})
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click('[data-vs="hour"]')
+ const diff=await text('#diff')
+ await click(yi)
+ await press('spName4','spBack')
+ assert.equal(await text('#diff'),diff)
+ assert(await ui.locator(yi).evaluate(e=>e.matches(':focus')))
+ await click(yi)
+ await press('spName0','olHour1','olTime')
+ await check({spHost:'时序藏象',spClock:'00:00'})
+ assert.equal(await value('date'),date)
+ assert(!await ui.locator('#versus').isVisible())
+
+ await checkSpatialVoice({p,ui,click,text,press,entry,escape,projection})
+ await replaySixStories(ui,click,'spatial')
+ await click('[data-mode="0"]')
+}
+
+// Control callback order here, independently of installed device voices.
+// A deliberately missing WebGL context must still leave usable text.
+async function checkSpatialVoice({p,ui,click,text,press,entry,escape,projection}){
+ await p.evaluate(()=>{
+   const saved=['speechSynthesis','SpeechSynthesisUtterance'].map(k=>[k,Object.getOwnPropertyDescriptor(window,k)])
+   const calls=[],local={lang:'zh-CN',localService:true}
+   const engine={available:false,
+     getVoices(){return [{lang:'zh-CN',localService:false},...this.available?[local]:[]]},
+     speak(u){calls.push(u);u.onstart()},cancel(){this.stops++},stops:0}
+   Object.defineProperty(window,'speechSynthesis',{value:engine,configurable:true})
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(line){this.text=line}},configurable:true})
+   window.spatialProbe={engine,calls,restore(){
+     for(const [k,property] of saved)if(property)Object.defineProperty(window,k,property)
+     else delete window[k]
+     delete window.spatialProbe
+   }}
+ })
+ const snapshot=()=>p.evaluate(()=>{
+   const {engine,calls}=window.spatialProbe
+   return [engine.stops,calls.map(u=>[u.text,u.voice.localService])]
+ })
+ try{
+   await click(entry)
+   await press('spMode0','spGuide','spListen')
+   assert.equal(await text('#spVoice'),'本机语音不可用，请看文字讲解')
+   assert.deepEqual(await snapshot(),[0,[]])
+   await p.evaluate(()=>{window.spatialProbe.engine.available=true})
+   await press('spListen')
+   assert.equal(await text('#spListen'),'停止朗读')
+   await press('spTurn','spScale')
+   assert.equal(await text('#spListen'),'停止朗读','只换镜头不会打断当前句')
+   assert.deepEqual(await snapshot(),[0,[['拘紧和疼痛要读文字。图示，足太阳膀胱经。',true]]])
+   await press('spRoute1','spListen','spMap','spListen','spMask','spListen')
+   await p.evaluate(()=>{
+     const {calls}=window.spatialProbe
+     calls[0].onend()
+     calls[2].onerror()
+   })
+   assert.equal(await text('#spListen'),'停止朗读')
+   assert.equal(await text('#spVoice'),'')
+   assert.deepEqual(await snapshot(),[3,[
+     ['拘紧和疼痛要读文字。图示，足太阳膀胱经。',true],['拘紧和疼痛要读文字。图示，手太阳小肠经。',true],
+     ['拘紧和疼痛要读文字。',true],['只见部位，描述已遮。',true]
+   ]])
+   await press('spMode2','spListen','spCol0','spListen','spAsk1','spListen','spOutline')
+   assert.equal((await snapshot())[0],7)
+   await escape()
+   await press('spListen')
+   await escape()
+   assert.equal((await snapshot())[0],8)
+   assert.equal(await ui.locator('#spListen:visible').count(),0)
+   await click(entry)
+   await press('spMode0','spGuide','spListen','spListen')
+   assert.equal((await snapshot())[0],9)
+   await press('spListen','olGrid')
+   assert.equal((await snapshot())[0],10)
+   await press('sixClose')
+   await click(entry)
+   await press('spMode1','spGuide','spListen','spTurn')
+   await p.evaluate(()=>window.spatialProbe.calls.at(-1).onend())
+   assert.equal(await text('#spListen'),'本机朗读')
+   assert.equal(await text('#spVoice'),'')
+   assert.equal((await snapshot())[0],10)
+   await press('spBack')
+ }finally{await p.evaluate(()=>window.spatialProbe.restore())}
+ await click(entry)
+ await press('spMode0')
+ const canvas=ui.locator('#spScene canvas')
+ await canvas.waitFor()
+ const loseContext=async()=>{
+   await canvas.evaluate(c=>c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+   await ui.locator('#spFallback').waitFor()
+ }
+ await loseContext()
+ assert.equal(await text('#spFallback'),'三维暂不可用，仍可读文字')
+ // Resize the same host once, without a button click or a second layout.
+ // Its fallback caption previously filled the frame and measured too wide.
+ await ui.locator('#spScene').evaluate(host=>{host.style.width=host.clientWidth-10+'px'})
+ await projection(true)
+ await loseContext()
+ assert.equal(await text('#spWord'),'拘紧、疼痛')
+ await press('spAnswer0')
+ assert.equal(await text('#spMark'),'答对了')
+ await press('spBack')
 }

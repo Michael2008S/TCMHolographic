@@ -1,0 +1,254 @@
+{
+  "entry_path": "prompts/six-spatial.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "route-guide": [
+          ["html_exists","button#spGuide"],
+          ["html_count","span#spLine","=",0]
+        ]
+      }
+    },
+    {
+      "id": "guide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spGuide",
+          "value": "spGuide"
+        }
+      },
+      "checks": {
+        "route-guide": [
+          ["html_text","span#spLine","=","拘紧和疼痛要读文字。"],
+          ["html_text","span#spMapLine","=","足太阳膀胱经"],
+          ["html_exists","button#spListen"]
+        ]
+      }
+    },
+    {
+      "id": "hand",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "guide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spRoute1",
+          "value": "spRoute1"
+        }
+      },
+      "checks": {
+        "route-guide": [
+          ["html_text","span#spMapLine","=","手太阳小肠经"],
+          ["html_text","span#spLine","=","拘紧和疼痛要读文字。"]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hand#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMap",
+          "value": "spMap"
+        }
+      },
+      "checks": {
+        "route-guide": [
+          ["html_count","span#spMapLine","=",0],
+          ["html_text","span#spLine","=","拘紧和疼痛要读文字。"]
+        ]
+      }
+    },
+    {
+      "id": "mask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMask",
+          "value": "spMask"
+        }
+      },
+      "checks": {
+        "masked": [
+          ["html_text","span#spLine","=","只见部位，描述已遮。"],
+          ["html_count","button#spTrace","=",0],
+          ["html_count","span#spWord","=",0]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMask",
+          "value": "spMask"
+        }
+      },
+      "checks": {
+        "masked": [
+          ["html_exists","button#spTrace"],
+          ["html_text","span#spLine","=","拘紧和疼痛要读文字。"]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMode1",
+          "value": "spMode1"
+        }
+      }
+    },
+    {
+      "id": "throat",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spSpot1",
+          "value": "spSpot1"
+        }
+      },
+      "checks": {
+        "new-place": [
+          ["html_text","span#spLine","=","咽干没有交代饮量。"],
+          ["html_text","span#spMapLine","=","咽部"]
+        ]
+      }
+    },
+    {
+      "id": "cover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "throat#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMask",
+          "value": "spMask"
+        }
+      },
+      "checks": {
+        "new-place": [
+          ["html_text","span#spLine","=","只见部位，描述已遮。"],
+          ["html_count","span#spWord","=",0],
+          ["html_text","span#spMapLine","=","咽部"]
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMode2",
+          "value": "spMode2"
+        }
+      },
+      "checks": {
+        "new-question": [
+          ["html_text","span#spLine","=","怕冷见于自述。"],
+          ["html_count","span#spMapLine","=",0]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "notes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spCol0",
+          "value": "spCol0"
+        }
+      },
+      "checks": {
+        "new-question": [
+          ["html_text","span#spLine","=","本问所需的一栏已遮。"],
+          ["html_count","span#spSelf","=",0]
+        ]
+      }
+    },
+    {
+      "id": "visible",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spAsk1",
+          "value": "spAsk1"
+        }
+      },
+      "checks": {
+        "new-question": [
+          ["html_text","span#spLine","=","加衣见于他人观察。"]
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "visible#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spGuide",
+          "value": "spGuide"
+        }
+      },
+      "checks": {
+        "new-question": [
+          ["html_count","span#spLine","=",0],
+          ["html_count","button#spListen","=",0]
+        ]
+      }
+    }
+  ]
+}

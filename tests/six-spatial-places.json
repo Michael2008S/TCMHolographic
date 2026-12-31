@@ -1,0 +1,218 @@
+{
+  "entry_path": "prompts/six-spatial.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "mouth": [
+          ["html_exists","button#spMode1"]
+        ]
+      }
+    },
+    {
+      "id": "mouth",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMode1",
+          "value": "spMode1"
+        }
+      },
+      "checks": {
+        "mouth": [
+          ["html_text","span#spFrame","=","正面 · 局部"],
+          ["html_text","span#spRegion","=","口部"],
+          ["html_text","span#spSite","=","口"],
+          ["html_text","span#spWord","=","苦"],
+          ["html_count","span#spLegend","=",0],
+          ["html_count","button#spRoute0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "unfold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mouth#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMore",
+          "value": "spMore"
+        }
+      },
+      "checks": {
+        "mouth": [
+          ["html_text","span#spAct","=","说话时张合"],
+          ["html_text","span#spHinge","=","借开合说枢"],
+          ["html_text","span#spIdea","=","借火味说苦"]
+        ]
+      }
+    },
+    {
+      "id": "throat",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unfold#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spSpot1",
+          "value": "spSpot1"
+        }
+      },
+      "checks": {
+        "throat": [
+          ["html_text","span#spRegion","=","咽部"],
+          ["html_text","span#spSite","=","咽"],
+          ["html_text","span#spWord","=","干"],
+          ["html_text","span#spAct","=","吞咽"],
+          ["html_text","span#spIdea","=","借近火易干作比"]
+        ]
+      }
+    },
+    {
+      "id": "mask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "throat#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMask",
+          "value": "spMask"
+        }
+      },
+      "checks": {
+        "throat": [
+          ["html_text","span#spRegion","=","咽部"],
+          ["html_text","span#spSite","=","咽"],
+          ["html_count","span#spWord","=",0],
+          ["html_count","span#spAct","=",0],
+          ["html_count","span#spIdea","=",0],
+          ["html_count","span#spHinge","=",0]
+        ]
+      }
+    },
+    {
+      "id": "eyes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spSpot2",
+          "value": "spSpot2"
+        }
+      },
+      "checks": {
+        "eye": [
+          ["html_text","span#spRegion","=","眼部"],
+          ["html_text","span#spSite","=","目"],
+          ["html_count","span#spWord","=",0],
+          ["html_count","button#spMore","=",0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "eyes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMask",
+          "value": "spMask"
+        }
+      },
+      "checks": {
+        "eye": [
+          ["html_text","span#spWord","=","眩"],
+          ["html_count","span#spIdea","=",0],
+          ["html_count","span#spAct","=",0]
+        ]
+      }
+    },
+    {
+      "id": "unfold-eye",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMore",
+          "value": "spMore"
+        }
+      },
+      "checks": {
+        "eye": [
+          ["html_text","span#spAct","=","眨眼"],
+          ["html_text","span#spHinge","=","借开合说枢"],
+          ["html_text","span#spIdea","=","借动摇联想风与火"]
+        ]
+      }
+    },
+    {
+      "id": "words",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unfold-eye#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spMap",
+          "value": "spMap"
+        }
+      },
+      "checks": {
+        "no-model": [
+          ["html_count","span#spFrame","=",0],
+          ["html_count","span#spRegion","=",0],
+          ["html_text","span#spSite","=","目"],
+          ["html_text","span#spWord","=","眩"],
+          ["html_exists","button#spSpot0"]
+        ]
+      }
+    },
+    {
+      "id": "return",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "words#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "spSpot0",
+          "value": "spSpot0"
+        }
+      },
+      "checks": {
+        "no-model": [
+          ["html_text","span#spSite","=","口"],
+          ["html_text","span#spWord","=","苦"],
+          ["html_count","span#spRegion","=",0],
+          ["html_text","span#spAct","=","说话时张合"]
+        ]
+      }
+    }
+  ]
+}
