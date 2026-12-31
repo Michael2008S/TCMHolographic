@@ -1,0 +1,25 @@
+{
+  "prompt": "prompts/six-phases.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "bcf094fc1ff4475e28c72038ccec953c03df4714ca08aaddf54d7e0df2b17e9d"
+    },
+    "contracts": {},
+    "prompt_sha256": "dda152f91df7c71ff9705d3c194918e75e7a27d55b1fff650f31889bc836159d",
+    "scenarios": {
+      "tests/six-phases-link.json": "e882eadba791251bcc797b13fafc9e99ca85c102636759d1fdb0cb12e4855976",
+      "tests/six-phases-relative.json": "631723052bc7b14297a48dd71ba7d39816fcdcee48a9470dc343035206896f3d",
+      "tests/six-phases-scales.json": "09ede57c3e5e7372516a984f66aad4212c098cde1bc05c9c97221f92b198e372",
+      "tests/six-phases-scope.json": "ad6848b551e602a3b9dac4a319126150eaf2fcacbc1ac758d5331e1d596664f2"
+    },
+    "stories": {
+      "user_stories/six-phases-link.md": "ce221169cb57d365e2377e47006cf7f00bb763bf47a0b5b41b8ee6b148880c2e",
+      "user_stories/six-phases-relative.md": "f06cef85e85b8e96328be73eb4ec900ba9919774a57f8fd951ae904ef769928a",
+      "user_stories/six-phases-scales.md": "d299fe3a75574cbdbea568d34eec0e986f4da6f391b8a4c57fc8cc2afaac6f2c",
+      "user_stories/six-phases-scope.md": "7736531863dc9979350eb328a234a03373e895fae4d5437a0e1fb8a2e516cf99"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

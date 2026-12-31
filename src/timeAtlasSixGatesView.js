@@ -18,25 +18,6 @@ export function gateFeedback($,s,id){
  else if(id)($(id)||$('gtMode'+s.mode)).focus({preventScroll:true})
 }
 
-// Read the destination's actual title and wall clock after navigation.
-// A trial branch in a lesson may differ from that clock.
-export function gateArrival($){
- const panel=$('sixPanel')
- if(panel.open){
-   const grid=!$('sixBoard').hidden
-   const title=$(grid?'sixTitle':'olTitle')
-   title.querySelector('span').id='gtHost'
-   const when=grid?$('sixWhen'):panel.querySelector('.olWhen')
-   when.insertAdjacentHTML('beforeend','<small id="gtArrival">钟表 <span id="gtClock"></span></small>')
- }else{
-   const menu=$('yiLessons').hidden?$('tabs'):$('yiLessons')
-   $('trail').insertAdjacentHTML('beforebegin',
-     '<div id="gtArrival" role="status">开合枢 → <span id="gtHost"></span>　钟表 <span id="gtClock"></span></div>')
-   $('gtHost').textContent=menu.querySelector('[aria-pressed=true]').textContent
- }
- $('gtClock').textContent=$('hour').value
-}
-
 const button=(id,label,selected)=>'<button type="button" id="gt'+id+'"'+
  (selected==null?'':' aria-pressed="'+selected+'"')+'>'+label+'</button>'
 const group=(key,label,items,active,quiz=false)=>`<div class="gtChoices" role="group"

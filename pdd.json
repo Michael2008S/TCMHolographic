@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-phases",
+        "name": "六经时相辨析、时段依据、尺度与跨课试读",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasStudy.js", "src/timeAtlasBookSixNames.js", "src/timeAtlasBookMoonMeasures.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "src/hours.js", "tests/timeAtlasSixPhases.test.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-phases*", "prompts/views/six-phases*", "tests/six-phases-*", "user_stories/six-phases-*"],
+        "run": "node --test tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-gates",
         "name": "三阴三阳开合枢、两处交接与课堂联动",

@@ -80,6 +80,7 @@ export function setupStudy($,render,studySource){
    answer=undefined
    $('left').scrollTop=$('right').scrollTop=screen.scrollTop=0
    $('center').click()
+   return loading
  }
  function menu(){
    const v=lesson.version

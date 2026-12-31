@@ -1,0 +1,267 @@
+{
+  "entry_path": "prompts/six-phases.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "separate-scales": [
+          ["html_text","span#phName","=","太阴"],
+          ["html_text","button#phMode2","=","分尺度"]
+        ]
+      }
+    },
+    {
+      "id": "scales",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMode2",
+          "value": "phMode2"
+        }
+      },
+      "checks": {
+        "separate-scales": [
+          ["html_text","span#phLunar","=","晦日前后"],
+          ["html_text","span#phAnnual","=","十月至十二月"]
+        ]
+      }
+    },
+    {
+      "id": "sun",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "scales#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName4",
+          "value": "phName4"
+        }
+      },
+      "checks": {
+        "separate-scales": [
+          ["html_text","span#phDaily","=","09:00–15:00"],
+          ["html_text","span#phLunar","=","望日前后"],
+          ["html_text","span#phAnnual","=","四月至六月"]
+        ]
+      }
+    },
+    {
+      "id": "no-day",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "sun#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phDay",
+          "value": "phDay"
+        }
+      },
+      "checks": {
+        "remove-day": [
+          ["html_count","span#phDaily","=",0],
+          ["html_text","span#phLunar","=","望日前后"],
+          ["html_text","span#phAnnual","=","四月至六月"],
+          ["html_count","span#phBranch","=",0],
+          ["html_count","span#phGua","=",0],
+          ["html_count","span#phPlace","=",0],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#olYi","=",0]
+        ]
+      }
+    },
+    {
+      "id": "no-moon",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-day#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMoon",
+          "value": "phMoon"
+        }
+      },
+      "checks": {
+        "no-conversion": [
+          ["html_count","span#phDaily","=",0],
+          ["html_count","span#phLunar","=",0],
+          ["html_text","span#phAnnual","=","四月至六月"]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no-moon#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phYear",
+          "value": "phYear"
+        }
+      },
+      "checks": {
+        "no-conversion": [
+          ["html_count","span#phDaily","=",0],
+          ["html_count","span#phLunar","=",0],
+          ["html_count","span#phAnnual","=",0],
+          ["html_text","span#phName","=","太阳"]
+        ]
+      }
+    },
+    {
+      "id": "day",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "empty#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phDay",
+          "value": "phDay"
+        }
+      },
+      "checks": {
+        "no-conversion": [
+          ["html_text","span#phDaily","=","09:00–15:00"],
+          ["html_count","span#phLunar","=",0],
+          ["html_count","span#phAnnual","=",0]
+        ]
+      }
+    },
+    {
+      "id": "spring",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "day#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phName3",
+          "value": "phName3"
+        }
+      }
+    },
+    {
+      "id": "moon",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "spring#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMoon",
+          "value": "phMoon"
+        }
+      },
+      "checks": {
+        "no-conversion": [
+          ["html_text","span#phLunar","=","上弦附近"],
+          ["html_count","span#phAnnual","=",0],
+          ["html_text","span#phDaily","=","03:00–09:00"]
+        ]
+      }
+    },
+    {
+      "id": "midnight",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "scales#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "other-position": [
+          ["html_text","span#phBranch","=","子"],
+          ["html_text","span#phGua","=","复"],
+          ["html_text","span#phPlace","=","足少阳胆经"]
+        ]
+      }
+    },
+    {
+      "id": "location",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "midnight#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMap1",
+          "value": "phMap1"
+        }
+      },
+      "checks": {
+        "other-position": [
+          ["html_text","span#phBranch","=","子"],
+          ["html_text","span#phGua","=","复"],
+          ["html_text","span#phPlace","=","尾闾"]
+        ]
+      }
+    },
+    {
+      "id": "channel",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "location#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMap0",
+          "value": "phMap0"
+        }
+      },
+      "checks": {
+        "other-position": [
+          ["html_text","span#phPlace","=","足少阳胆经"],
+          ["html_text","span#phBranch","=","子"]
+        ]
+      }
+    },
+    {
+      "id": "lesson",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "channel#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "phMeasure",
+          "value": "phMeasure"
+        }
+      },
+      "checks": {
+        "another-lesson": [
+          ["html_text","span#phHost","=","月候单列"],
+          ["html_text","span#phClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

@@ -179,7 +179,7 @@ function clearPersonalComparison(){
  $('versus').hidden=true;txt('diff','');txt('vsname','');txt('swap','')
 }
 function render(){
- $('gtArrival')?.remove()
+ $('sixArrival')?.remove()
  if(mode!==5||!guideView.sharingLocal())clearPersonalComparison()
  $('date').value=dateOf(a.ms);$('hour').value=clock(a.ms)
  txt('datetype',duo?'对照 '+(sel?'B':'A'):type)
@@ -204,8 +204,10 @@ function jump(ms,label='手动选时'){
 function takeSix(destination,branch,name,options){
  const ms=destination==='time'||destination==='yi'?takeSixTime(a,branch):a.ms
  guideView.leave()
- mode=destination==='time'?0:destination==='motion'?3:6
- if(destination==='motion')motionView.example(false,options.motion)
+ mode=destination==='time'?0:destination==='motion'?3:destination==='measure'?7:6
+ let ready
+ if(mode===7)ready=studyView.select(86,{tab:0,branch:+(branch==='子')})
+ else if(destination==='motion')motionView.example(false,options.motion)
  else if(destination==='family')yiView.showFamily(name,options)
  else if(mode===6)yiView.showDay()
  else{feature='sense';layer='hour'}
@@ -214,6 +216,7 @@ function takeSix(destination,branch,name,options){
  if(ms!==a.ms)jump(ms,'六经时相对读')
  else render()
  root.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})
+ return ready
 }
 function stop(){
  yiView.pause()
@@ -267,7 +270,7 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
- if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null){
+ if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null||d.sixPhases!=null){
    sixView.open(b,a)
    return
  }

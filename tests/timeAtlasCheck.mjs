@@ -589,6 +589,8 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#reset')
  await checkSixGates({p,ui,click,text,phone,shot})
  await click('#reset')
+ await checkSixPhases({p,ui,click,text,phone,shot})
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
  await checkClosed()
@@ -1220,7 +1222,7 @@ async function checkSixGates({p,ui,click,text,phone,shot}){
  await check({gtBranch:'子',gtGua:'复'})
  await press('olTime')
  await host('0','00:00')
- await replayGateStories(ui,click)
+ await replaySixStories(ui,click,'gates')
 }
 
 // Inspect points on the rendered SVG, not just its caption. Seek the real CSS
@@ -1271,23 +1273,27 @@ async function checkGateMotion(p,panel){
  }finally{await p.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'})}
 }
 
-// Replay each branch from the exact parent in the three approved stories.
-// All results are read from visible controls, including the nine host exits.
-async function replayGateStories(ui,click){
+// Replay from the precise parent of each action. Read real controls including
+// the host clock and destination titles after leaving the reader.
+async function replaySixStories(ui,click,lesson){
+ const phases=lesson==='phases'
  const panel=ui.locator('#sixPanel')
  const begin=async()=>{
    for(let n=0;n<3&&await panel.isVisible();n++){
-     await click('#sixPanel :is(#gtBack,#olBack,#evBack,#sixClose):visible')
+     await click('#sixPanel :is(#phBack,#gtBack,#olBack,#evBack,#sixClose):visible')
    }
+   // The moon exercise exits to the study room, where calendar controls
+   // are hidden. Return through the same tab the learner would use.
+   if(await ui.locator('[data-mode="7"][aria-pressed=true]').count())await click('[data-mode="0"]')
    await click('#reset')
    await ui.locator('#hour').fill('02:18')
    await ui.locator('#hour').blur()
    await click('#sixEntries [data-six-outline]')
-   await click('#olGates')
+   await click(phases?'#olPhases':'#olGates')
  }
  let count=0
- for(const key of ['roles','relation','link']){
-   const {steps}=JSON.parse(readFileSync(new URL('./six-gates-'+key+'.json',import.meta.url)))
+ for(const key of phases?['scope','relative','scales','link']:['roles','relation','link']){
+   const {steps}=JSON.parse(readFileSync(new URL('./six-'+lesson+'-'+key+'.json',import.meta.url)))
    const paths=new Map()
    let current
    for(const step of steps){
@@ -1300,7 +1306,22 @@ async function replayGateStories(ui,click){
      if(event)await click('#'+event.target)
      current=step.id
      paths.set(current,event?[...prefix,event.target]:[])
-     const checks=Object.values(step.checks).flat()
+     const checks=Object.values(step.checks||{}).flat()
+     if(event?.target==='phMeasure')await ui.locator('#phHost').waitFor()
+     if(phases&&key==='link'){
+       // A title and the unchanged clock alone cannot prove that the
+       // intended row and branch crossed the lesson boundary.
+       const fields={outline:'ol',compare:'ev',gates:'gt',back:'ol'}
+       const prefix=fields[step.id]
+       if(prefix){
+         const read=id=>ui.locator('#'+prefix+id).innerText()
+         assert.equal(await read('Name'),step.id==='back'?'太阴':'厥阴')
+         assert.equal(await read('Branch'),'丑')
+         assert.equal(await read('Gua'),'临')
+         if(step.id==='back')assert(await ui.locator('#olPhases').evaluate(el=>el.matches(':focus')))
+       }
+       if(step.id==='board')assert.match(await ui.locator('#sixWhen').innerText(),/^卯时/)
+     }
      const actual=await ui.evaluate((host,checks)=>{
        const root=host.shadowRoot,one=q=>root.querySelector(q)
        const shown=q=>!!one(q)?.checkVisibility()
@@ -1342,5 +1363,167 @@ async function replayGateStories(ui,click){
      }
    }
  }
- assert.equal(count,107)
+ assert.equal(count,phases?142:107)
+}
+
+async function checkSixPhases({p,ui,click,text,phone,shot}){
+ const entry='#sixEntries [data-six-phases]',yi='#yiControls [data-six-phases]'
+ const panel=ui.locator('#sixPanel'),reader=ui.locator('#outlineView')
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const focus=sel=>ui.locator(sel).evaluate(b=>b.matches(':focus'))
+ const absent=async q=>assert.equal(await panel.locator(q).count(),0,q)
+ const check=async expected=>{
+   for(const [id,value] of Object.entries(expected))assert.equal(await text('#'+id),value,id)
+   assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   const spills=await reader.locator('button').evaluateAll(bs=>bs.filter(b=>b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1).map(b=>b.id))
+   assert.deepEqual(spills,[],'时相辨析按钮不可裁字')
+ }
+ const value=id=>ui.locator('#'+id).inputValue()
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const day=await value('date')
+ await click(entry)
+ await check({phName:'太阴',phBranch:'丑',phMembers:'太阴、少阴、厥阴'})
+ await check({phClue0:'哪一行另段谈不渴？',phClue1:'哪一行提纲明说脉微、细？',phClue2:'哪一行把饥和意愿分开？'})
+ assert(await focus('#phMode0'))
+ const live=await ui.locator('#sixAnnounce').elementHandle()
+ await press('phClue0','phEvidence')
+ await check({evName:'太阴',evBranch:'丑',evCell0_0:'不渴'})
+ assert.equal(await ui.locator('#evSource1').getAttribute('aria-pressed'),'true')
+ await p.keyboard.press('Escape')
+ assert(await focus('#phEvidence'))
+ await check({phReveal:'太阴'})
+ await press('phOutline')
+ assert.match(await text('#olAdded'),/不渴/)
+ await press('olBack','phCol3')
+ await check({phMembers:'少阴、厥阴、少阳'})
+ await absent('#phReveal,#phClue0')
+ await press('phClue3','phOutline')
+ await check({olName:'少阳',olBranch:'寅'})
+ await press('olBack','phGates')
+ await check({gtName:'少阳',gtBranch:'寅',gtPair:'太阳、阳明'})
+ await press('gtMask')
+ await absent('#gtPhases')
+ await p.keyboard.press('Escape')
+ await press('gtBack')
+ assert(await focus('#phGates'))
+ await press('phName5','phMode1')
+ await check({phBranch:'申',phSlot:'申酉戌',phOpposite:'寅卯辰',phAnchor:'申时参照'})
+ assert.equal(await text('.phQuiz b'),'只凭申时就够吗？')
+ await check({phAnswer0:'足够',phAnswer1:'还缺条件'})
+ const answers=()=>panel.locator('.phQuiz button').evaluateAll(buttons=>buttons.map(b=>b.getAttribute('aria-pressed')))
+ await press('phAnswer0')
+ assert.deepEqual(await answers(),['true','false'])
+ await press('phAnswer1')
+ assert.deepEqual(await answers(),['false','true'])
+ await press('phCase','phCase')
+ assert.deepEqual(await answers(),['false','false'])
+ await check({phMark:'尚未作答'})
+ // Read the marks against actual branch headings. The exception is a single
+ // point even while trialling 酉 or 戌, never a six-hour strip.
+ const bands=async()=>panel.evaluate(el=>[0,1,2].map(i=>
+   [...el.querySelectorAll('.phChart div i.phInk'+i)].map(m=>{
+     const b=m.parentElement.querySelector('b')
+     const a=b.getBoundingClientRect(),r=m.getBoundingClientRect()
+     if(r.width<8||r.height<8||Math.abs(r.x+r.width/2-a.x-a.width/2)>2||r.y<a.bottom)throw Error('misaligned mark '+b.innerText)
+     return b.innerText
+   }).join('')))
+ assert.deepEqual(await bands(),['申酉戌','寅卯辰','申'])
+ // The first character of the empty-state text also names a branch.
+ // It must never draw an unsupported mark in that column.
+ for(const [i,slot] of ['子丑寅','丑寅卯','寅卯辰'].entries()){
+   await press('phName'+(i+1))
+   await check({phOpposite:'未列推演'})
+   assert.deepEqual(await bands(),[slot,'',''])
+ }
+ await press('phName5')
+ await panel.evaluate(el=>{el.scrollTop=0})
+ await shot('six-phases-'+(phone?'phone':'desktop'))
+ await press('phAnswer1','phDirect')
+ await check({phMark:'答对了'})
+ assert.deepEqual(await bands(),['','寅卯辰','申'])
+ await press('phRelative','olHour2')
+ await check({phMark:'尚未作答',phBranch:'戌'})
+ assert.deepEqual(await bands(),['','','申'])
+ await press('phCase')
+ await absent('.phChart,#phAnswer0,#phMark')
+ assert.doesNotMatch(await live.innerText(),/腑实|日晡|申时参照|答对了/)
+ await press('phRelative','phDirect','phCase','phAnswer1','phGates','gtAnswer0','gtMode1')
+ await check({gtName:'阳明',gtBranch:'戌',gtArrow:'阳明合 → 太阴开'})
+ await press('gtBack')
+ await check({phBranch:'戌',phMark:'答对了'})
+ await press('phMode2','phDay')
+ await absent('#phBranch,#phGua,#phPlace,#phMeasure,#olGrid,#olTime,#olYi')
+ assert.doesNotMatch(await live.innerText(),/戌时|心包经|日晡|答对了/)
+ await press('phMoon','phYear')
+ await check({phName:'阳明'})
+ await press('phDay','phMoon','phYear','phName0','olHour1','phMap1')
+ await check({phPlace:'尾闾',phDaily:'21:00–次日03:00',phBranch:'子'})
+ assert.doesNotMatch(await reader.innerText(),/足少阳胆经/)
+ assert.equal(await value('hour'),'02:18')
+ await press('phMeasure')
+ await ui.locator('#phHost').waitFor()
+ await check({phHost:'月候单列',phClock:'02:18'})
+ assert.match(await text('#studyHeading'),/胆经 · 时辰子时/)
+ await click('#studyOptions [data-six-phases]')
+ await check({phPlace:'足少阳胆经',phBranch:'子'})
+ await p.keyboard.press('Escape')
+ assert(await focus('#studyOptions [data-six-phases]'))
+ await click('[data-mode="0"]')
+ await press('sixOpen','sixPin','sixMask','sixPhases','phMode2','olHour1')
+ await absent('#phPlace,#phMeasure')
+ assert.doesNotMatch(await reader.innerHTML(),/足少阳胆经/)
+ assert.doesNotMatch(await live.innerText(),/足少阳胆经/)
+ await press('phMap1')
+ await check({phPlace:'尾闾'})
+ await press('phMap0','phName2','olHour2','olGrid')
+ await check({sixRoute:'已遮住',sixGua:'大壮',phClock:'02:18'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await press('sixPhases')
+ await check({phName:'厥阴',phBranch:'卯'})
+ await press('phName5','phBack')
+ assert(await focus('#sixPhases'))
+ await check({sixRoute:'已遮住',sixGua:'大壮'})
+ await press('sixClose')
+ // Preserve an answer, trial, covered column, scroll and focus on Escape.
+ await click('#sixEntries [data-six-evidence]')
+ await press('evTopic1','evSource1','evCol4','evAnswer1')
+ const before=await text('#evMark')
+ await ui.locator('#evPhases').scrollIntoViewIfNeeded()
+ const scroll=await panel.evaluate(el=>el.scrollTop)
+ await press('evPhases','phCol9','phMode1')
+ await p.keyboard.press('Escape')
+ assert(await focus('#evPhases'))
+ assert(Math.abs(await panel.evaluate(el=>el.scrollTop)-scroll)<2)
+ await check({evCell0_4:'已遮',evMark:before,evBranch:'丑'})
+ await press('evBack')
+ // Following a revealed clue is a deliberate change of passage, even when
+ // the previous lesson already has the same row and branch.
+ await click('#sixEntries [data-six-evidence]')
+ await press('evTopic0','evPhases','phClue0','phEvidence')
+ await check({evName:'太阴',evCell0_0:'不渴'})
+ await press('evBack','phBack')
+ assert.equal(await ui.locator('#evTopic0').getAttribute('aria-pressed'),'true')
+ await press('evBack')
+ await click('#sixEntries [data-six-gates]')
+ await press('gtName2','gtAnswer0','gtMode1','gtPhases','phName0','phBack')
+ await check({gtName:'厥阴',gtArrow:'厥阴合 → 太阳开'})
+ await press('olFamily')
+ await click(yi)
+ await check({phName:'厥阴',phBranch:'丑'})
+ await press('phName5','olYi')
+ assert.equal(await value('hour'),'16:00')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({phName:'阳明',phBranch:'申'})
+ await press('phBack')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await click(yi)
+ await press('phName0','olHour1','olTime')
+ assert.equal(await value('date'),day)
+ assert.equal(await value('hour'),'00:00')
+ await replaySixStories(ui,click,'phases')
 }
