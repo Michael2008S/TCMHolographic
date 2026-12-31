@@ -2081,6 +2081,11 @@ export function seminarLinks(shelves,version,s){
      else selection=version===190?{kind:1,organ:3,inner:s.cell}:{}
      label='固定对象，点格检查不同层的依据'
    }
+   if(item.version===251){
+     const relation=version===94?s.relation:version===24?s.pair:3
+     selection={event:[0,1,2,3,3,4,5][relation],speaker:Number((relation===4)!==Boolean(version===94&&s.reverse)),time:version===215&&s.moment===0?0:1}
+     label='换叙述角度，保留同一条关系'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

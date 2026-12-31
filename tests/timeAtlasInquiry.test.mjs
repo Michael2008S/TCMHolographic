@@ -2035,3 +2035,27 @@ test('V5.250 四种格图逐格查，转置不移对象，推比不能填进石�
    else{t.pick('mask',4);retained(t,'first');recheck(t,'second','只可推比')}
  }
 })
+
+test('V5.251 六件事的两种视角覆盖七种术语，受制与施制共用一条线。整体任务按时点核',()=>{
+ const seen=new Set()
+ for(let event=0;event<6;event++)for(const speaker of [0,1]){
+   const t=open(251,{event,speaker})
+   const name=['单行','相须','相使',speaker?'相杀':'相畏','相恶','相反'][event]
+   const first=solve(t,name,'丙主职');seen.add(name)
+   if(!event){
+     assert.doesNotMatch(first.plot,/<path /)
+     assert.match(kept(t,'mark',0).plot,/与本例相合/)
+   }
+   assert.match(kept(t,'mark',[0,2,1,1,1,2][event]).plot,/与本例相合/)
+   if(event===3){
+     t.pick('speaker',1-speaker);retained(t,'second')
+     const next=recheck(t,'first',speaker?'相畏':'相杀')
+     assert.deepEqual(next.plot.match(/<path [^>]+>/g),first.plot.match(/<path [^>]+>/g))
+   }
+   kept(t,'mark',0);t.pick('time',0);retained(t,'first');recheck(t,'second','角色待核')
+   t.pick('time',1);recheck(t,'second','丙主职')
+   t.pick('plan',1);recheck(t,'second','甲主职')
+   t.pick('mask',2);recheck(t,'second','角色待核')
+ }
+ assert.equal(seen.size,7)
+})

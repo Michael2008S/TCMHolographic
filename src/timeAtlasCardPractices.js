@@ -653,6 +653,12 @@ const entries=[
  [250,{},'PAR2T9CK9'],
  [250,{},'PBRZ729LY'],
  [250,{},'PAR734T5T'],
+ [251,{},'PBRVJ87CM'],
+ [251,{},'PBRXNCLH3'],
+ [251,{},'PBRTYN568'],
+ [251,{},'PBRSSXUG9'],
+ [251,{"plan":1},'PBRLM3ER8'],
+ [251,{"plan":0},'PBRH5TRGY'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){
