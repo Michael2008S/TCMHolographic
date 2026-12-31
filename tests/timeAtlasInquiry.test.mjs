@@ -1989,3 +1989,19 @@ test('V5.247 七例的所有条件组合和并列最短解，时令抄件与未�
  t.pick('mask',192);solve(t,'没有减少','已单列')
  t.pick('blank',1);solve(t,'没有减少','仍无解')
 })
+
+test('V5.248 同名签六项逐条换，缺项和明确不同共存，观察赋味另读。勾选不增依据',()=>{
+ const keys=['origin','part','season','region','stage','reading']
+ for(let field=0;field<6;field++){
+   const t=open(248,{field})
+   const a=solve(t,'两签同记','六项相合')
+   const b=kept(t,'marked',1<<field);assert.deepEqual(a.basis,b.basis)
+   assert.equal((a.plot.match(/未选 · 勾选/g)||[]).length,6)
+   assert.equal((b.plot.match(/已选 · 取消/g)||[]).length,1)
+   assert.doesNotMatch(b.plot,/暂藏 · 恢复/)
+   t.pick(keys[field],2);solve(t,'暂留空白','仅有缺项')
+   t.pick('field',(field+1)%6);retained(t,'second');recheck(t,'first','两签同记')
+   t.pick(keys[(field+1)%6],1);solve(t,'分开登记','有已知差别')
+   kept(t,'angle',1)
+ }
+})

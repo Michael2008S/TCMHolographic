@@ -2060,6 +2060,11 @@ export function seminarLinks(shelves,version,s){
      selection={target:Number.isInteger(left)&&left>=0&&left<7?left:3,mask:version===211?[0,1,2,32,64][s.field]:version===127?32:128,field:version===224?7:6}
      label='带回七例，自己挑下一栏'
    }
+   if(item.version===248){
+     const index=version===247?s.target:version===91?s.left:1
+     selection={sample:Number.isInteger(index)&&index>=0&&index<7?index:1,field:version===61?5:version===129?3:version===63?2:4,stage:version===93&&s.stateNo===0?2:0}
+     label='只改一个字段，重核两张材料卡'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options
