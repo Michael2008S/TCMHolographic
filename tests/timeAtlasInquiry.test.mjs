@@ -2116,3 +2116,37 @@ test('V5.253 七组对象逐一核落点，保留旧目录，回到同词的不�
    }
  }
 })
+
+test('V5.254 准备签可逐项收回，邻签即使齐全也不展开',async()=>{
+ const {preparations,preparationAt,preparationPanel}=await import('../src/timeAtlasReadBefore.js')
+ assert.equal(preparations.length,34)
+ for(const r of preparations){
+   const t=open(254,{unit:r.unit,sheet:r.sheet})
+   const v=solve(t,'本项暂缺','先补缺项')
+   assert.deepEqual(v.links[0].selection,r.selection)
+   t.pick('mask',7);solve(t,'能回看','可逐项比')
+   t.pick('sample',1)
+   const b=solve(t,'不属本题','须换回原签')
+   assert(!b.plot.includes(r.lines[1]))
+   const [id,k]=r.row.split('.')
+   const items={cards:[r.card],basis:[r.bid],rows:[[id,+k]]}
+   assert.equal(preparationAt(r.version,r.selection,items),r)
+   for(const patch of [{cards:[]},{basis:[]},{rows:[[id,+k+1]]}])assert.equal(preparationAt(r.version,r.selection,{...items,...patch}),undefined)
+   assert.equal(preparationPanel(undefined,0),'')
+   assert.equal(preparationAt(r.version,{...r.selection,[Object.keys(r.selection)[0]]:997},items),undefined)
+ }
+})
+test('V5.254 每个准备区在原题核对后由实际的材料和教师行共同命中',async()=>{
+ const {preparations}=await import('../src/timeAtlasReadBefore.js')
+ for(const r of preparations){
+   const t=open(r.version,r.selection)
+   assert.doesNotMatch(t.read().controls,/data-before-reading/)
+   t.pick('first',0);t.pick('second',0)
+   const v=t.pick('grade')
+   assert(v.controls.includes('回看准备 · '+r.title),r.title)
+   assert(!v.controls.includes('data-before-reading open'))
+   const jump=v.links.at(-1)
+   assert.equal(jump.version,254)
+   assert.deepEqual(jump.selection,{unit:r.unit,sheet:r.sheet})
+ }
+})

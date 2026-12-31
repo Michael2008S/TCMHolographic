@@ -685,6 +685,12 @@ const entries=[
  [253,{"term":5,"ask":1},'PBR2RF4RE'],
  [253,{"term":5,"ask":2},'PBRE6DEZP'],
  [253,{"term":5,"ask":3},'PBRC633AE'],
+ [254,{"unit":0},'PARTPJV92'],
+ [254,{"unit":1,"sheet":1},'PARBD8FDT'],
+ [254,{"unit":2,"sheet":3},'PBRLJAXXU'],
+ [254,{"unit":3},'PARFQHP8P'],
+ [254,{"unit":4,"sheet":4},'PBRHHMEMT'],
+ [254,{"unit":5},'PBREJFLJ7'],
 ]
 const byCard=new Map()
 for(const [version,selection,cards] of entries)for(const id of cards.split(' ')){

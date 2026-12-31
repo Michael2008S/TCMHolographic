@@ -2097,6 +2097,11 @@ export function seminarLinks(shelves,version,s){
      selection={term,ask}
      label='保留这个对象，重选要问的那一层'
    }
+   if(item.version===254){
+     const unit=[44,217,244].includes(version)?0:[185,226,249].includes(version)?2:version===243?3:[206,230,234,253].includes(version)?4:version===245?6:5
+     selection={unit,sheet:version===230?4:version===234?s.topic===2?3:2:version===236?2:version===249?3:version===250?1:0}
+     label='换例回放所见、特征和条件'
+   }
    options.push({version:item.version,selection,label,...(item.practice?{practice:true}:{})})
  }
  return options

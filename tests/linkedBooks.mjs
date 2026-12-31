@@ -1958,6 +1958,19 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await chooseLabel('first','查分期');await chooseLabel('second','正对所问');await act('grade',0)
  await has('studyHeading',/两处都对/);await fits()
 
+ await open(254);await act('restart',0)
+ await chooseLabel('first','本项暂缺');await chooseLabel('second','先补缺项');await act('grade',0)
+ await act('mask',7);await chooseLabel('first','能回看');await chooseLabel('second','可逐项比');await act('grade',0)
+ await act('related',0);await has('studyVersion',/V5\.244 /)
+ await act('first',0);await act('second',0);await act('grade',0)
+ const prepReplay=el('studyOptions').locator('details[data-before-reading]')
+ assert(!await prepReplay.evaluate(box=>box.open))
+ await prepReplay.locator('summary').click()
+ await prepReplay.getByRole('button',{name:/收起一步/}).click();await has('studyVersion',/V5\.254 /)
+ await act('sample',1);await chooseLabel('first','不属本题');await chooseLabel('second','须换回原签');await act('grade',0)
+ await has('studyHeading',/两处都对/);await fits();await act('back',0)
+ await has('studyVersion',/V5\.244 /);await act('back',0);await has('studyHeading',/两处都对/)
+
  // Per-lesson interactions above complement this catalogue sweep.
  for(const {version,practice} of shelves){
    await open(version);await fits()

@@ -102,6 +102,7 @@ export function routeKind(id,index,version){
  if(id==='Q08'&&index===0)return version===86?'回看水喻':'换题对照'
  if(id==='Q08'&&(index===1||index===2)&&version===133)return '换题对照'
  if(version===218)return '按问题找课'
+ if(version===254)return '回放准备'
  if(version===219)return '辨认去向'
  return '从此行读'
 }
