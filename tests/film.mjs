@@ -4,6 +4,51 @@ import {framingKeys} from '../src/film.js'
 import {writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const targets={portrait:[390,664],landscape:[844,390],desktop:[1440,900]}
+// Keep this clock in its own browser. The continuous tours below use real time.
+if(!process.argv[2]||process.argv[2]==='portrait')await preview(async({p,tap})=>{
+ await tap('#tourHome')
+ await p.waitForSelector('#filmSpot')
+ const samples=await p.evaluate(async()=>{
+   const get=id=>document.getElementById(id)
+   const seek=get('seek'),route=get('routePicker'),spot=get('filmSpot'),label=get('filmChange')
+   const next=ms=>new Promise(done=>{
+     window.filmClock+=ms
+     requestAnimationFrame(()=>done([!spot.hidden,label.hidden?'':label.textContent]))
+   })
+   const jump=value=>{
+     seek.value=String(value)
+     seek.dispatchEvent(new Event('input',{bubbles:true}))
+   }
+   const rows=[]
+   window.filmClock=performance.now()+300
+   for(const [code,anchor] of [['ST',6],['ST',8],['BL',40],['BL',54]]){
+     if(route.value!==code){
+       route.value=code
+       route.dispatchEvent(new Event('change',{bubbles:true}))
+     }
+     const ticks=[...get('ticks').children].map(el=>parseFloat(el.style.left)*10)
+     const midpoint=i=>Math.round((ticks[i-1]+ticks[i])/2)
+     jump(midpoint(anchor-1))
+     const before=await next(100)
+     // 1 ms keeps the last drawing on screen at every supported refresh rate.
+     jump(midpoint(anchor))
+     const enterHeld=await next(1),transfer=await next(100)
+     jump(midpoint(anchor+1))
+     const exitHeld=await next(1),after=await next(100)
+     rows.push({code,anchor,frames:[before,enterHeld,transfer,exitHeld,after]})
+   }
+   return rows
+ })
+ for(const {code,anchor,frames} of samples){
+   const gap=[false,'图谱换段 · '+code+anchor+' → '+code+(anchor+1)]
+   const active=[true,'']
+   assert.deepEqual(frames,[active,active,gap,gap,active],code+anchor+' 换段提示和光点须与绘制同步')
+ }
+},{viewport:{width:390,height:664},init:()=>{
+ const request=window.requestAnimationFrame.bind(window)
+ window.requestAnimationFrame=fn=>request(t=>fn(window.filmClock??t))
+}})
+
 for(const [profile,[width,height]] of Object.entries(targets)){
  if(process.argv[2]&&process.argv[2]!==profile)continue
  await preview(async({p,tap,shot})=>{

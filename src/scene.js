@@ -321,7 +321,6 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
       }
       haloMat.opacity=layers.unison?.15:active==='LU'?.12+.2*pulse:.03
     }
-    indicateTransfer(mode==='route'?traces[channel]:null,value)
     if(mode==='route'&&traces[channel])traces[channel].tick(value)
     else if(mode==='route'){
       action.paused=false;action.enabled=true
@@ -792,6 +791,9 @@ export async function createScene(pick,pickOrgan,pickRoute,pickPart){
     if(dirty){
       graphics.beforeDraw(now)
       cam.updateMatrixWorld();scene.updateMatrixWorld()
+      // The timeline can advance while the frame limiter holds the previous
+      // projection. Commit the caption with the spot, before measuring labels.
+      indicateTransfer(mode==='route'?traces[channel]:null,time)
       if(relabel)layout()
       if(ink)ink.draw(paint)
       else paint()
