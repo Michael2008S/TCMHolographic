@@ -179,6 +179,7 @@ function clearPersonalComparison(){
  $('versus').hidden=true;txt('diff','');txt('vsname','');txt('swap','')
 }
 function render(){
+ $('gtArrival')?.remove()
  if(mode!==5||!guideView.sharingLocal())clearPersonalComparison()
  $('date').value=dateOf(a.ms);$('hour').value=clock(a.ms)
  txt('datetype',duo?'对照 '+(sel?'B':'A'):type)
@@ -200,11 +201,12 @@ function jump(ms,label='手动选时'){
  if(Number.isFinite(ms)){a=read(clamp(ms));duo=null;type=label}
  render()
 }
-function takeSix(destination,branch,name){
- const ms=destination==='family'?a.ms:takeSixTime(a,branch)
+function takeSix(destination,branch,name,options){
+ const ms=destination==='time'||destination==='yi'?takeSixTime(a,branch):a.ms
  guideView.leave()
- mode=destination==='time'?0:6
- if(destination==='family')yiView.showFamily(name)
+ mode=destination==='time'?0:destination==='motion'?3:6
+ if(destination==='motion')motionView.example(false,options.motion)
+ else if(destination==='family')yiView.showFamily(name,options)
  else if(mode===6)yiView.showDay()
  else{feature='sense';layer='hour'}
  $('left').scrollTop=$('right').scrollTop=shell.scrollTop=0
@@ -265,7 +267,7 @@ root.addEventListener('click',e=>{
  if(d.play){play(d.play);return}
  if(['turn','fit','spin','center','dismiss'].includes(b.id))return
  stop()
- if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null){
+ if(d.sixOpen!=null||d.sixOutline!=null||d.sixEvidence!=null||d.sixGates!=null){
    sixView.open(b,a)
    return
  }

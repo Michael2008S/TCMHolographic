@@ -1,0 +1,23 @@
+{
+  "prompt": "prompts/six-gates.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "fab37307ab15e41ccf0a3725745286befee41ea47cc7dfcc2b30b59f69dea6a4"
+    },
+    "contracts": {},
+    "prompt_sha256": "488f2726fd11d35309a0de846daff14e25cd667e430e294402b45425617a5bc6",
+    "scenarios": {
+      "tests/six-gates-link.json": "c52efef2eceebc5e0519d445b86ceddee571bea0ba922a475e5e22184b083572",
+      "tests/six-gates-relation.json": "e520be3c0f831d6c1e3031006deeb9708829cc1cbbd30319e66a0e1dea682ef9",
+      "tests/six-gates-roles.json": "300d845a834a64481db802fa08188051d0f1c08796c75a86c6d46afab2ca745c"
+    },
+    "stories": {
+      "user_stories/six-gates-link.md": "6744aabfed619ed77aa403266f048c3681da06ee446d83aa00a382714aff8ba5",
+      "user_stories/six-gates-relation.md": "e0e0c3f2c359c859a63778524dab34bdafb403623e2397495ff6e1fb481c1926",
+      "user_stories/six-gates-roles.md": "3bf02ec1aa5e7c03c976b71631050377a0db3bf4b61da5bc2b94f5885b4315ab"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

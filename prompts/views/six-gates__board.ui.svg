@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 858" width="760" height="858" aria-label="三阴三阳开合枢交接读法">
+<title>三阴三阳开合枢</title>
+<desc>以两条相向的弧线表示各自的调节。仅沿右边虚线演示一次交接。</desc>
+<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0d2b2c"/><stop offset="1" stop-color="#071c1e"/></linearGradient></defs>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect x="1" y="1" width="758" height="856" rx="16" fill="url(#night)" stroke="#39615d"/>
+<text x="30" y="45" font-size="25" fill="#f5ca83" font-weight="600" text-anchor="start">三阴三阳开合枢</text>
+<text x="316" y="44" font-size="15" fill="#93dfcb" font-weight="500" text-anchor="middle">丑时 · 临卦</text>
+<rect x="532" y="17" width="98" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="581" y="42" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">遮名辨字</text>
+<rect x="640" y="17" width="90" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="685" y="42" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">返回提纲</text>
+<path d="M30 69H730M30 628H730" stroke="#315253"/>
+<rect x="30" y="82" width="132" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="96" y="107" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">同组</text>
+<rect x="172" y="82" width="132" height="38" rx="6" fill="#21493f" stroke="#7cdcca"/>
+<text x="238" y="107" font-size="15" fill="#adebdc" font-weight="500" text-anchor="middle">交接</text>
+<rect x="314" y="82" width="132" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="380" y="107" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">表里</text>
+<rect x="456" y="82" width="132" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="522" y="107" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">排行</text>
+<rect x="598" y="82" width="132" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="664" y="107" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">同名</text>
+<rect x="30" y="136" width="700" height="294" rx="14" fill="#081e20" stroke="#2c514d"/>
+<g aria-label="上层三阳与下层三阴"><path d="M130 211 Q380 105 630 211 M130 211 Q380 279 630 211" fill="none" stroke="#80663d" stroke-width="2"/><path d="M130 355 Q380 459 630 355 M130 355 Q380 287 630 355" fill="none" stroke="#3a8c7d" stroke-width="2"/>
+<rect x="328" y="144" width="108" height="23" rx="6" fill="#081e20"/>
+<text x="382" y="162" font-size="15" fill="#f1c783" font-weight="500" text-anchor="middle">三阳 · 释放</text>
+<rect x="328" y="395" width="108" height="23" rx="6" fill="#081e20"/>
+<text x="382" y="414" font-size="15" fill="#99e6d0" font-weight="500" text-anchor="middle">三阴 · 收藏</text>
+<rect x="58" y="182" width="138" height="58" rx="10" fill="#302d24" stroke="#765a32"/>
+<text x="127" y="207" font-size="18" fill="#ffda99" font-weight="600" text-anchor="middle">太阳 · 开</text>
+<text x="127" y="228" font-size="13" fill="#c5d5d0" font-weight="500" text-anchor="middle">启动释放</text>
+<rect x="311" y="182" width="138" height="58" rx="28" fill="#302d24" stroke="#765a32"/>
+<text x="380" y="207" font-size="18" fill="#ffda99" font-weight="600" text-anchor="middle">少阳 · 枢</text>
+<text x="380" y="228" font-size="13" fill="#c5d5d0" font-weight="500" text-anchor="middle">调节开合</text>
+<rect x="564" y="182" width="138" height="58" rx="10" fill="#302d24" stroke="#ffda99"/>
+<text x="633" y="207" font-size="18" fill="#ffda99" font-weight="600" text-anchor="middle">阳明 · 合</text>
+<text x="633" y="228" font-size="13" fill="#c5d5d0" font-weight="500" text-anchor="middle">收束释放</text>
+<rect x="58" y="326" width="138" height="58" rx="10" fill="#113832" stroke="#2b6054"/>
+<text x="127" y="351" font-size="18" fill="#9ce9d4" font-weight="600" text-anchor="middle">厥阴 · 合</text>
+<text x="127" y="372" font-size="13" fill="#c5d5d0" font-weight="500" text-anchor="middle">收束收藏</text>
+<rect x="311" y="326" width="138" height="58" rx="28" fill="#113832" stroke="#2b6054"/>
+<text x="380" y="351" font-size="18" fill="#9ce9d4" font-weight="600" text-anchor="middle">少阴 · 枢</text>
+<text x="380" y="372" font-size="13" fill="#c5d5d0" font-weight="500" text-anchor="middle">调节开合</text>
+<rect x="564" y="326" width="138" height="58" rx="10" fill="#16463f" stroke="#9ce9d4"/>
+<text x="633" y="351" font-size="18" fill="#9ce9d4" font-weight="600" text-anchor="middle">太阴 · 开</text>
+<text x="633" y="372" font-size="13" fill="#c5d5d0" font-weight="500" text-anchor="middle">启动收藏</text>
+<path d="M633 246 V316" stroke="#f5ca83" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M625 309 L633 320 L641 309" stroke="#90e5cd" stroke-width="3" fill="none"/>
+<text x="380" y="281" font-size="20" fill="#f5d398" font-weight="600" text-anchor="middle">阳明合 → 太阴开</text>
+<text x="380" y="303" font-size="14" fill="#bad3cd" font-weight="500" text-anchor="middle">先收束释放，再启动收藏。</text>
+</g>
+<text x="30" y="469" font-size="14" fill="#a2bfb7" font-weight="400" text-anchor="start">主读</text>
+<text x="72" y="469" font-size="18" fill="#92e8cf" font-weight="600" text-anchor="start">太阴</text>
+<rect x="216" y="444" width="166" height="38" rx="6" fill="#21493f" stroke="#7cdcca"/>
+<text x="299" y="469" font-size="15" fill="#adebdc" font-weight="500" text-anchor="middle">阳明 → 太阴</text>
+<rect x="394" y="444" width="166" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="477" y="469" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">厥阴 → 太阳</text>
+<rect x="572" y="444" width="158" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="651" y="469" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">收起解释</text>
+<text x="30" y="520" font-size="17" fill="#f1e0bc" font-weight="500" text-anchor="start">阳明和太阴在两种问法里重合，能推出交接总等于表里吗？</text>
+<rect x="30" y="537" width="345" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="202.5" y="562" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">能</text>
+<rect x="385" y="537" width="345" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="557.5" y="562" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">不能</text>
+<text x="30" y="605" font-size="15" fill="#f1c883" font-weight="500" text-anchor="start">尚未作答</text>
+<text x="118" y="605" font-size="14" fill="#b3cfca" font-weight="400" text-anchor="start">换一经，再用另一种问法核对。</text>
+<g data-context-only="true">
+<rect x="30" y="644" width="168" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="114" y="669" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">查本经提纲</text>
+<rect x="207" y="644" width="168" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="291" y="669" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">同症异机对读</text>
+<rect x="384" y="644" width="168" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="468" y="669" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">看六子六经</text>
+<rect x="561" y="644" width="168" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="645" y="669" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">看气机推演</text>
+<rect x="30" y="697" width="227" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="143.5" y="722" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">亥时 · 坤</text>
+<rect x="266" y="697" width="227" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="379.5" y="722" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">子时 · 复</text>
+<rect x="502" y="697" width="227" height="38" rx="6" fill="#21493f" stroke="#7cdcca"/>
+<text x="615.5" y="722" font-size="15" fill="#adebdc" font-weight="500" text-anchor="middle">丑时 · 临</text>
+<rect x="30" y="748" width="227" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="143.5" y="773" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">看时相对读</text>
+<rect x="266" y="748" width="227" height="38" rx="6" fill="#133536" stroke="#315556"/>
+<text x="379.5" y="773" font-size="15" fill="#e4f0ec" font-weight="500" text-anchor="middle">带到天人时序</text>
+<rect x="502" y="748" width="227" height="38" rx="6" fill="#21493f" stroke="#7cdcca"/>
+<text x="615.5" y="773" font-size="15" fill="#adebdc" font-weight="500" text-anchor="middle">带到医易同观</text>
+<text x="30" y="820" font-size="14" fill="#b3cfca" font-weight="400" text-anchor="start">只作传统文献辨读。时辰供对照，不能用来推算开合。</text>
+</g></g></svg>

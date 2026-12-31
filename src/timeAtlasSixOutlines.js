@@ -4,7 +4,11 @@ import {organs} from './relations.js'
 import {sixSlots} from './timeAtlasSixWindowsData.js'
 import {outlines} from './timeAtlasSixOutlinesData.js'
 import {changeEvidence,evidenceHtml} from './timeAtlasSixEvidence.js'
+import {changeGates} from './timeAtlasSixGates.js'
+import {gatesHtml,maskedGates} from './timeAtlasSixGatesView.js'
 export {startEvidence} from './timeAtlasSixEvidence.js'
+export {startGates,gateDestination} from './timeAtlasSixGates.js'
+export {gateArrival,gateFeedback} from './timeAtlasSixGatesView.js'
 
 const terms=Object.keys(sixSlots)
 const tabs=['提纲辨读','名称多义','病机拆解']
@@ -23,6 +27,7 @@ export function startOutline(column,preferred){
    tab:0,clue:0,lens:0,extra:false,choice:null}
 }
 export function changeOutline(s,id){
+ if(s.kind==='gt')return changeGates(s,id)
  if(s.topic!=null)return changeEvidence(s,id)
  if(id==='olExtra'&&s.tab===2)return {...s,extra:!s.extra}
  const m=/^ol(Name|Tab|Clue|Lens|Answer|Hour)([0-5])$/.exec(id)
@@ -94,27 +99,34 @@ function breakdown(s,d){
     <p id="olReason">${s.choice==null?'这句话属于哪一层？可以重新作答。':reason}</p></div>`
 }
 
-export function outlineHtml(s,context,masked,fromGrid,nested=false){
+export function lessonKey(s){
+ return s.kind==='gt'?'gt':s.topic!=null?'ev':'ol'
+}
+export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false){
+ const key=lessonKey(s),gates=key==='gt',compare=key==='ev'
+ if(gates&&s.masked)return maskedGates(s)
  const {find}=context
  const d=outlines[s.name],c=find(s.branch)
  const slots=[...sixSlots[s.name]].map(find)
- const compare=s.topic!=null,key=compare?'ev':'ol'
- const back=nested?(compare?'返回提纲':'返回练习'):fromGrid?(compare?'返回时相':'返回对读'):'返回原处'
- const title=compare?'同症异机对读':'六经提纲 <span aria-hidden="true">/</span> <span id="olName">'+s.name+'</span>'
- const head=`<div class="olHead">
+ const back=nested?({gt:'返回开合枢',ev:'返回练习',ol:'返回提纲'}[nested]||(compare?'返回提纲':'返回练习')):
+   fromGrid?(compare||gates?'返回时相':'返回对读'):'返回原处'
+ const title=gates?'三阴三阳开合枢':compare?'<span>同症异机对读</span>':'<span>六经提纲</span> <span aria-hidden="true">/</span> <span id="olName">'+s.name+'</span>'
+ const head=`<div class="olHead${gates?' gtHead':''}">
     <h2 id="olTitle">${title}</h2>
     <span class="olWhen"><span id="${key}Branch">${s.branch}</span>时 · <span id="${key}Gua">${c.gua}</span>卦</span>
+    ${gates?'<button type="button" id="gtMask">遮名辨字</button>':''}
     <button type="button" id="${key}Back">${back}</button>
    </div>`
- const body=compare?evidenceHtml(s):`${row('Name','选择六经',terms,terms.indexOf(s.name),6)}
+ const body=gates?gatesHtml(s,context,masked,animate):compare?evidenceHtml(s):`${row('Name','选择六经',terms,terms.indexOf(s.name),6)}
    ${row('Tab','选择读法',tabs,s.tab,3)}
    <div class="olBody">${s.tab===0?reading(s,d):s.tab===1?meanings(s,masked,context):breakdown(s,d)}</div>
-   <button type="button" id="olEvidence">同症异机对读 <small>三段饮食 · 六经辨渴 →</small></button>`
+   <div class="olMore"><button type="button" id="olEvidence">同症异机对读 <small>三段饮食 · 六经辨渴 →</small></button>
+    <button type="button" id="olGates">三阴三阳开合枢 →</button></div>`
  return `${head}${body}
    <div class="olPreview">
     <div class="evPreview">
      <p id="olTogether"><b>${s.branch}时</b> 同列 · ${c.names.join('、')}</p>
-     ${compare?'<div class="evLinks"><button type="button" id="evOutline">查本经提纲</button><button type="button" id="olFamily">看六子六经</button></div>':''}
+     ${compare?'<div class="evLinks"><button type="button" id="evOutline">查本经提纲</button><button type="button" id="evGates">三阴三阳开合枢</button><button type="button" id="olFamily">看六子六经</button></div>':''}
     </div>
     ${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
@@ -123,5 +135,5 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false){
      <button type="button" id="olYi">带到医易同观</button>
     </div>
    </div>
-   <p id="olNotice">课堂转述，仅供文献辨读。${compare?'上方解释为传统读法，不据此诊断。':''}试选不改时间。带到时序或日图时，同支保留分钟，换支取当日时辰中心并结束旧对照。</p>`
+   <p id="olNotice">课堂转述，仅供文献辨读。${gates?'交接表示传统解释中的配合，不表示经线走向、传病顺序或诊断。时辰不驱动开合。':compare?'上方解释为传统读法，不据此诊断。':''}试选不改时间。带到时序或日图时，同支保留分钟，换支取当日时辰中心并结束旧对照。</p>`
 }

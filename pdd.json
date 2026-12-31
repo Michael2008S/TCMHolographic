@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-gates",
+        "name": "三阴三阳开合枢、两处交接与课堂联动",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasBookTriple.js", "src/timeAtlasBookSixNames.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "src/timeAtlasMotion.js", "src/hours.js", "src/relations.js", "tests/timeAtlasSixGates.test.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-gates*", "prompts/views/six-gates*", "tests/six-gates-*", "user_stories/six-gates-*"],
+        "run": "node --test tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasYi.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-evidence",
         "name": "三段饮食、六经辨渴、同症异机与四处联动",

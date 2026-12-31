@@ -1,0 +1,290 @@
+{
+  "entry_path": "prompts/six-gates.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "shared-hour": [
+          ["html_text","span#gtName","=","太阴"],
+          ["html_text","span#gtBranch","=","丑"],
+          ["html_text","span#gtGua","=","临"],
+          ["html_exists","button#gtName2"]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName2",
+          "value": "gtName2"
+        }
+      },
+      "checks": {
+        "shared-hour": [
+          ["html_text","span#gtName","=","厥阴"],
+          ["html_text","span#gtBranch","=","丑"],
+          ["html_text","span#gtGua","=","临"]
+        ]
+      }
+    },
+    {
+      "id": "outline",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtOutline",
+          "value": "gtOutline"
+        }
+      },
+      "checks": {
+        "shared-hour": [
+          ["html_text","span#gtHost","=","六经提纲"],
+          ["html_text","span#gtClock","=","02:18"],
+          ["result","/state/name","=","厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtEvidence",
+          "value": "gtEvidence"
+        }
+      },
+      "checks": {
+        "shared-hour": [
+          ["html_text","span#gtHost","=","同症异机对读"],
+          ["html_text","span#gtClock","=","02:18"],
+          ["result","/state/name","=","厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "rabbit",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "grid-trial": [
+          ["html_text","span#gtBranch","=","卯"],
+          ["html_text","span#gtGua","=","大壮"],
+          ["result","/state/clock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rabbit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "grid-trial": [
+          ["html_text","span#gtHost","=","六经时相对读"],
+          ["html_text","span#gtClock","=","02:18"],
+          ["result","/state/branch","=","卯"]
+        ]
+      }
+    },
+    {
+      "id": "family",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rabbit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olFamily",
+          "value": "olFamily"
+        }
+      },
+      "checks": {
+        "local-links": [
+          ["html_text","span#gtHost","=","六子六经"],
+          ["html_text","span#gtClock","=","02:18"],
+          ["result","/state/name","=","厥阴"]
+        ]
+      }
+    },
+    {
+      "id": "motion",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rabbit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtMotion",
+          "value": "gtMotion"
+        }
+      },
+      "checks": {
+        "local-links": [
+          ["html_text","span#gtHost","=","气机推演"],
+          ["html_text","span#gtClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rabbit#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtBack",
+          "value": "gtBack"
+        }
+      },
+      "checks": {
+        "local-links": [
+          ["html_text","span#gtHost","=","六经提纲"],
+          ["html_text","span#gtClock","=","02:18"],
+          ["result","/state/name","=","太阴"],
+          ["result","/state/branch","=","丑"]
+        ]
+      }
+    },
+    {
+      "id": "same",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "carry-time": [
+          ["html_text","span#gtHost","=","时序藏象"],
+          ["html_text","span#gtClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "bright",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "gtName5",
+          "value": "gtName5"
+        }
+      },
+      "checks": {
+        "carry-time": [
+          ["html_text","span#gtBranch","=","申"],
+          ["result","/state/clock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "bright#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "carry-time": [
+          ["html_text","span#gtHost","=","十二消息"],
+          ["html_text","span#gtClock","=","16:00"],
+          ["result","/state/branch","=","申"]
+        ]
+      }
+    },
+    {
+      "id": "rat",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "midnight": [
+          ["html_text","span#gtBranch","=","子"],
+          ["html_text","span#gtGua","=","复"]
+        ]
+      }
+    },
+    {
+      "id": "midnight",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "rat#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "midnight": [
+          ["html_text","span#gtHost","=","时序藏象"],
+          ["html_text","span#gtClock","=","00:00"],
+          ["result","/state/branch","=","子"]
+        ]
+      }
+    }
+  ]
+}

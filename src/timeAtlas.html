@@ -32,6 +32,7 @@
       <button id="sixOpen" class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>
       <button class="olOpen" data-six-outline="" aria-haspopup="dialog">六经提纲</button>
       <button class="evOpen" data-six-evidence="" aria-haspopup="dialog">同症异机对读 <small>饮食 · 辨渴</small></button>
+      <button class="gtOpen" data-six-gates="" aria-haspopup="dialog">三阴三阳开合枢</button>
     </div>
     <div class="year"><button class="chev" aria-label="同一节气上一年" data-year="-1">‹</button><div><b id="era"></b><span id="annual"></span></div><button class="chev" aria-label="同一节气下一年" data-year="1">›</button></div>
     <div class="heaven" id="heaven"></div></div>
@@ -98,6 +99,7 @@
      </svg>
      <small id="axes"></small><h3 id="growth"></h3>
      <div class="yiRow yiRelated"><button data-from-motion="0">心肾怎样相交？</button><button data-from-motion="2">五脏圆运动</button></div>
+     <button class="gtOpen" data-six-gates="" aria-haspopup="dialog">三阴三阳开合枢</button>
     </div>
     <div id="classic" hidden>
       <div class="groupTitle"><h2>《素问》运气选读</h2></div>
@@ -195,7 +197,7 @@
 <dialog id="sixPanel" aria-labelledby="sixTitle" aria-describedby="sixNotice">
  <div id="sixBoard">
   <div class="sixTop">
-    <h2 id="sixTitle">六经时相对读</h2>
+    <h2 id="sixTitle"><span>六经时相对读</span></h2>
     <span id="sixWhen"></span>
     <button id="sixClose" type="button">返回原处</button>
   </div>
@@ -214,6 +216,7 @@
     <div class="sixReadLinks">
       <button id="sixRead" type="button">六经提纲 →</button>
       <button id="sixEvidence" type="button">同症异机对读 →</button>
+      <button id="sixGates" type="button">开合枢 →</button>
     </div>
   </div>
   <div class="sixActions">

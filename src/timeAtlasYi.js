@@ -44,7 +44,8 @@ export function setupYi($,render,jump){
    fill('yiTransport',view.transport||'')
    const carry=s.section===0||s.section===2?'<button id="yiCarry" data-yi="carry" data-n="0">带入卦象推演 →</button>':''
    const outline=name=>'<button class="olOpen" data-six-outline="'+name+'" aria-haspopup="dialog">六经提纲</button>'+
-    '<button class="evOpen" data-six-evidence="'+name+'" aria-haspopup="dialog">同症异机对读 <small>饮食 · 辨渴</small></button>'
+    '<button class="evOpen" data-six-evidence="'+name+'" aria-haspopup="dialog">同症异机对读 <small>饮食 · 辨渴</small></button>'+
+    '<button class="gtOpen" data-six-gates="'+name+'" aria-haspopup="dialog">三阴三阳开合枢</button>'
    const entries=s.section===2&&!s.scale?
     '<div class="sixEntries"><button class="sixOpen" data-six-open="" aria-haspopup="dialog">六经时相对读</button>'+outline('')+'</div>':
     s.section===3?outline(kin[s.family][0]):''
@@ -130,12 +131,13 @@ export function setupYi($,render,jump){
    s.section=2
    s.scale=0
  }
- function showFamily(name){
+ function showFamily(name,options){
    const i=kin.findIndex(k=>k[0]===name)
    if(i<0)return
    s.section=3
    s.family=i
-   s.rule=0
+   s.rule=options?.rule??0
+   if(options)s.limb=options.limb
  }
  return {update,act,fromMotion,showDay,showFamily,pause,comparison:()=>s.section===2&&s.scale===0?['消息卦',cycleAt]:null}
 }

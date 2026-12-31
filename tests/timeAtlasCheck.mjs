@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 export async function checkTimeAtlas({p,phone,tap,shot}){
  const ui=p.locator('#timeAtlas')
  const checkClosed=async()=>{
@@ -586,6 +587,8 @@ export async function checkTimeAtlas({p,phone,tap,shot}){
  await click('#reset')
  await checkSixEvidence({p,ui,click,text,phone,shot})
  await click('#reset')
+ await checkSixGates({p,ui,click,text,phone,shot})
+ await click('#reset')
  await click('#leave')
  assert(!await ui.locator('#screen').isVisible())
  await checkClosed()
@@ -997,4 +1000,347 @@ async function checkSixWindows({p,ui,click,text,phone,shot}){
  assert.equal(await value('hour'),'00:00')
  assert.equal(await value('date'),'2026-09-25')
  assert.match(await text('#yiTitle'),/十二消息 · 子时 · 复/)
+}
+
+// Exercise the same fifteen criteria against actual host controls and the
+// shadow root. Verify clock changes separately from the dialog's trial hour.
+async function checkSixGates({p,ui,click,text,phone,shot}){
+ const panel=ui.locator('#sixPanel')
+ const entry='#sixEntries [data-six-gates]',yi='#yiControls [data-six-gates]'
+ const press=async(...ids)=>{for(const id of ids)await click('#'+id)}
+ const value=id=>ui.locator('#'+id).inputValue()
+ const focus=sel=>ui.locator(sel).evaluate(el=>el.matches(':focus'))
+ const host=async(mode,hour='02:18')=>{
+   assert.equal(await ui.locator('#tabs [aria-pressed=true]').getAttribute('data-mode'),mode)
+   assert.equal(await value('hour'),hour)
+   assert.equal(await value('date'),day)
+ }
+ const check=async pairs=>{
+   for(const [id,want] of Object.entries(pairs))assert.equal(await text('#'+id),want,id)
+   assert(await panel.evaluate(d=>d.scrollWidth<=d.clientWidth+1))
+   const spill=await panel.locator('#outlineView button').evaluateAll(buttons=>
+     buttons.filter(b=>b.offsetWidth&&(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)).map(b=>b.id))
+   assert.deepEqual(spill,[],'开合枢控件文字不能溢出')
+ }
+ const noArrows=async()=>assert.equal(await panel.locator('#gtArrow,.gtArrowLine').count(),0)
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ const day=await value('date')
+ await click(entry)
+ // read-roles / single-word / two-openings / two-pivots / withdraw-reading
+ await check({gtName:'太阴',gtBranch:'丑',gtGua:'临',gtRole0:'开',gtRole1:'枢',gtRole2:'合',gtRole3:'枢',gtRole4:'开',gtRole5:'合'})
+ const live=await ui.locator('#sixAnnounce').elementHandle()
+ await press('gtMask','gtGuess0')
+ await check({gtQuestion:'只凭一个开字，能确定开启什么吗？',gtMark:'再想一想'})
+ await press('gtGuess1')
+ await check({gtMark:'答对了'})
+ assert.doesNotMatch(await ui.locator('#outlineView').innerHTML()+await live.innerText(),/太阳|阳明|少阳|太阴|厥阴|少阴|释放|收藏|丑时|临卦/)
+ await press('gtMask','gtAnswer2')
+ await check({gtName:'太阴',gtMark:'再想一想'})
+ assert.equal(await panel.locator('#gtYang,#gtYin').count(),0)
+ await press('gtAnswer0','gtName1')
+ await check({gtYang:'释放',gtYin:'收藏',gtMark:'答对了',gtPair:'太阴、厥阴'})
+ await press('gtName3','gtExample')
+ await check({gtName:'少阳',gtPair:'太阳、阳明'})
+ assert.match(await text('#gtExampleText'),/少阳/)
+ await press('gtClose')
+ await noArrows()
+ assert.equal(await panel.locator('#gtYang,#gtYin,#gtExampleText').count(),0)
+ assert.doesNotMatch(await text('#outlineView')+await live.innerText(),/答对了|释放|收藏/)
+ assert(await focus('#gtMode0'))
+ await check({gtMark:'尚未作答'})
+ assert(await panel.locator('#gtMark').isVisible())
+ await press('gtRetry')
+ assert(await focus('#gtAnswer0'))
+ await press('gtName1','olHour1')
+ assert.equal(await panel.locator('[id^=gtAnswer]:visible').count(),3)
+ await press('gtAnswer1','gtEvidence','evBack')
+ await check({gtMark:'再想一想',gtBranch:'丑'})
+ assert(await panel.locator('#gtAnswer0').isVisible())
+ assert(await focus('#gtEvidence'))
+ await press('gtBack')
+ assert(await focus(entry))
+
+ // first-turn / different-rule / change-subject / second-turn / no-invented-turn
+ await click(entry)
+ await press('gtName5','gtMode1')
+ await check({gtPair:'先辨两个开'})
+ await noArrows()
+ await press('gtAnswer0')
+ await check({gtArrow:'阳明合 → 太阴开',gtBranch:'申',gtGua:'否'})
+ assert.match(await live.innerText(),/答对了.*阳明合 → 太阴开.*表里/)
+ assert.equal(await panel.locator('.gtArrowLine').count(),1)
+ await checkGateMotion(p,panel)
+ await press('gtCheck0','gtCheck1')
+ await check({gtMark:'答对了'})
+ assert.match(await live.innerText(),/答对了.*少阴/)
+ await press('gtMode2')
+ await noArrows()
+ await check({gtPair:'先选手足'})
+ await press('gtLimb0')
+ await check({gtPair:'手阳明大肠经 ↔ 手太阴肺经'})
+ await press('gtName4')
+ await check({gtPair:'手太阳小肠经 ↔ 手少阴心经'})
+ await press('gtLimb1')
+ await check({gtPair:'足太阳膀胱经 ↔ 足少阴肾经'})
+ await press('gtMode3')
+ await check({gtPair:'太阳长男 · 太阴长女'})
+ assert.equal(await panel.locator('.gtTwin').count(),0)
+ await press('gtMode4')
+ await check({gtPair:'手太阳小肠经、足太阳膀胱经'})
+ await press('gtMode1')
+ await check({gtArrow:'厥阴合 → 太阳开',gtMark:'尚未作答'})
+ await shot('six-gates-'+Number(phone))
+ await press('gtFlow0')
+ await check({gtName:'太阳',gtArrow:'阳明合 → 太阴开'})
+ await host('0')
+ await press('gtName3')
+ await check({gtPair:'枢调本组'})
+ await noArrows()
+ await press('gtFlow1','gtCheck1')
+ for(const escape of [true,false]){
+   const scroll=await panel.evaluate(el=>{el.scrollTop=244;return el.scrollTop})
+   assert(scroll>0)
+   // A locator click auto-scrolls the sticky button before pointerdown.
+   // Tap its visible centre so the saved reading position is the one we set.
+   const {x,y,width,height}=await panel.locator('#gtMask').boundingBox()
+   if(phone)await p.touchscreen.tap(x+width/2,y+height/2)
+   else await p.mouse.click(x+width/2,y+height/2)
+   await panel.locator('.gtWord').waitFor()
+   assert.doesNotMatch(await live.innerText(),/答对了|太阴|少阴|厥阴/)
+   if(escape)await p.keyboard.press('Escape')
+   else await press('gtMask')
+   await check({gtName:'少阳',gtMark:'答对了',gtArrow:'厥阴合 → 太阳开'})
+   assert(await focus('#gtMask'))
+   assert.equal(await panel.evaluate(el=>el.scrollTop),scroll)
+ }
+ await press('gtClose','gtBack')
+
+ // shared-hour / grid-trial / local-links · all three classroom types may
+ // refer to the same name and branch. Back must still restore the right quiz.
+ await click('#sixEntries [data-six-outline]')
+ await press('olTab2','olExtra','olAnswer1','olGates','gtName2')
+ await check({gtName:'厥阴',gtBranch:'丑',gtGua:'临'})
+ await press('gtOutline')
+ await check({olName:'厥阴',olBranch:'丑'})
+ await press('olBack','gtEvidence')
+ await check({evName:'厥阴',evBranch:'丑'})
+ await press('evCol0','evAnswer2','evGates')
+ await check({gtName:'厥阴',gtBranch:'丑'})
+ assert(await focus('#gtEvidence'))
+ await press('olHour2')
+ await check({gtBranch:'卯',gtGua:'大壮'})
+ await press('gtBack')
+ await check({olName:'太阴',olBranch:'丑',olMark:'答对了'})
+ assert.match(await text('#olAdded'),/不渴/)
+ assert(await focus('#olGates'))
+ await host('0')
+ await press('olEvidence','evCol0','evAnswer2','evGates','gtOutline')
+ await check({olName:'太阴'})
+ await p.keyboard.press('Escape')
+ await check({gtName:'太阴'})
+ await p.keyboard.press('Escape')
+ await check({evCell0_0:'已遮',evMark:'答对了'})
+ assert(await focus('#evGates'))
+ await press('evBack','olBack')
+
+ // One Escape per level, without a pointer gesture between key presses.
+ // A native dialog cancel event alone need not be cancelable on every press.
+ await click(entry)
+ await press('gtAnswer0','gtExample','gtOutline','olEvidence','evGates','gtMask','gtGuess1')
+ for(const id of ['gtMask','evGates','olEvidence','gtOutline']){
+   await p.keyboard.press('Escape')
+   assert(await panel.isVisible(),id)
+   assert(await focus('#'+id),id)
+ }
+ assert(await panel.locator('#gtExampleText').isVisible())
+ await p.keyboard.press('Escape')
+ assert(!await panel.isVisible())
+ assert(await focus(entry))
+
+ await press('sixOpen','sixPin','sixMask','sixGates','gtMode2')
+ await check({gtPair:'配经已遮住'})
+ assert.equal(await panel.locator('#gtLimb0').count(),0)
+ await press('gtMode4')
+ assert.doesNotMatch(await text('#outlineView'),/手太阴肺经|足太阴脾经/)
+ await press('gtName2','olHour2','olGrid')
+ await check({sixNames:'厥阴、少阳',sixGua:'大壮',sixRoute:'已遮住'})
+ assert.match(await text('#sixPair'),/丑时 → 卯时/)
+ await host('0')
+ await press('sixGates')
+ await check({gtName:'厥阴',gtBranch:'卯'})
+ await press('gtName5','gtBack')
+ await check({sixGua:'大壮'})
+ assert(await focus('#sixGates'))
+ await press('sixGates','olFamily')
+ await host('6')
+ assert.match(await text('#yiFamily [aria-pressed=true]'),/厥阴/)
+ await click(yi)
+ await check({gtName:'厥阴',gtBranch:'丑'})
+ await press('gtName4','gtMode2','gtLimb1','olFamily')
+ await host('6')
+ assert.match(await text('#yiTitle'),/表里资料/)
+ assert.match(await text('#yiLegend'),/足太阳膀胱经.*足少阴肾经/)
+ await click(yi)
+ await press('gtMode3','olFamily')
+ assert.match(await text('#yiTitle'),/排行类比/)
+ assert.match(await text('#yiFamily [aria-pressed=true]'),/太阳/)
+ await click(yi)
+ await press('gtName2','olHour2','gtMotion')
+ await host('3')
+ assert.equal(await text('#motionTitle'),'一升一降')
+ await click('#motion [data-six-gates]')
+ await press('gtName5','gtAnswer0','gtMode1','gtMotion')
+ await host('3')
+ assert.equal(await text('#motionTitle'),'由外向内')
+ await click('#motion [data-six-gates]')
+ await press('gtName2','gtAnswer0','gtMode1','gtMotion')
+ await host('3')
+ assert.equal(await text('#motionTitle'),'由内向外')
+
+ // carry-time / midnight · only explicit transfers can change the host.
+ await click('#motion [data-six-gates]')
+ await press('gtName2','olTime')
+ await host('0')
+ await click(entry)
+ await press('gtName5','olYi')
+ await host('6','16:00')
+ assert.match(await text('#yiTitle'),/十二消息 · 申时 · 否/)
+ await click(yi)
+ await check({gtName:'阳明',gtBranch:'申'})
+ await p.keyboard.press('Escape')
+ assert(await focus(yi))
+ await click('[data-yi=scale][data-n="1"]')
+ assert.equal(await ui.locator(yi).count(),0)
+ await click('[data-yi=scale][data-n="0"]')
+ await ui.locator('#hour').fill('02:18')
+ await ui.locator('#hour').blur()
+ await click(yi)
+ await press('olHour1')
+ await check({gtBranch:'子',gtGua:'复'})
+ await press('olTime')
+ await host('0','00:00')
+ await replayGateStories(ui,click)
+}
+
+// Inspect points on the rendered SVG, not just its caption. Seek the real CSS
+// animations deterministically so the test does not depend on frame rate.
+async function checkGateMotion(p,panel){
+ const reduced=await p.evaluate(()=>matchMedia('(prefers-reduced-motion:reduce)').matches)
+ try{
+   for(const reduce of [false,true]){
+     await p.emulateMedia({reducedMotion:reduce?'reduce':'no-preference'})
+     for(const i of [0,1]){
+       const result=await panel.evaluate((el,i)=>{
+         const one=q=>el.querySelector(q),run=()=>one('#gtFlow'+i).click()
+         const animations=()=>one('.gtChart').getAnimations({subtree:true})
+         run()
+         const before=animations()
+         run()
+         const after=animations()
+         const box=q=>one(q).getBoundingClientRect()
+         const from=box('.gtFrom'),to=box('.gtTo'),dir=i?-1:1
+         const point=(path,k)=>path.getPointAtLength(k*path.getTotalLength()).matrixTransform(path.getScreenCTM())
+         const [line,tip]=el.querySelectorAll('.gtArrowLine path')
+         const start=point(line,0),end=point(tip,.5)
+         const hits=(r,x)=>Math.abs(r.x+r.width/2-x)<2
+         const at=t=>{
+           for(const a of after){a.pause();a.currentTime=t}
+           const bright=q=>getComputedStyle(one(q)).filter!=='none'
+           return [bright('.gtFrom'),bright('.gtTo'),box('.gtPulse').y]
+         }
+         const a=at(375),b=at(1210)
+         return {direction:(end.y-start.y)*dir>40&&(end.y-point(tip,0).y)*dir>0,
+           aligned:hits(from,start.x)&&hits(to,end.x)&&(start.y-from.y)*dir>0&&(to.y+to.height-end.y)*dir>0,
+           label:one('#gtArrow').innerText,drawn:line.getBoundingClientRect().height>40,
+           starts:before.length,replays:after.length,fresh:after.every(a=>!before.includes(a)),
+           stages:[...a.slice(0,2),...b.slice(0,2)],travel:(b[2]-a[2])*dir}
+       },i)
+       assert.equal(result.label,i?'厥阴合 → 太阳开':'阳明合 → 太阴开')
+       assert(result.direction&&result.aligned&&result.drawn&&result.fresh,JSON.stringify(result))
+       assert.equal(result.starts,reduce?0:3)
+       assert.equal(result.replays,result.starts)
+       assert.deepEqual(result.stages,reduce?[false,false,false,false]:[true,false,false,true])
+       if(!reduce)assert(result.travel>35)
+     }
+     await panel.locator('#olHour1').click()
+     assert.equal(await panel.locator('.gtChart').evaluate(el=>el.getAnimations({subtree:true}).length),0)
+     await panel.locator('#olHour0').click()
+     await panel.locator('#gtFlow0').click()
+   }
+ }finally{await p.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'})}
+}
+
+// Replay each branch from the exact parent in the three approved stories.
+// All results are read from visible controls, including the nine host exits.
+async function replayGateStories(ui,click){
+ const panel=ui.locator('#sixPanel')
+ const begin=async()=>{
+   for(let n=0;n<3&&await panel.isVisible();n++){
+     await click('#sixPanel :is(#gtBack,#olBack,#evBack,#sixClose):visible')
+   }
+   await click('#reset')
+   await ui.locator('#hour').fill('02:18')
+   await ui.locator('#hour').blur()
+   await click('#sixEntries [data-six-outline]')
+   await click('#olGates')
+ }
+ let count=0
+ for(const key of ['roles','relation','link']){
+   const {steps}=JSON.parse(readFileSync(new URL('./six-gates-'+key+'.json',import.meta.url)))
+   const paths=new Map()
+   let current
+   for(const step of steps){
+     const {state,event}=step.input,parent=state.$step?.split('#')[0]
+     const prefix=parent?paths.get(parent):[]
+     if(!event||current!==parent){
+       await begin()
+       for(const id of prefix)await click('#'+id)
+     }
+     if(event)await click('#'+event.target)
+     current=step.id
+     paths.set(current,event?[...prefix,event.target]:[])
+     const checks=Object.values(step.checks).flat()
+     const actual=await ui.evaluate((host,checks)=>{
+       const root=host.shadowRoot,one=q=>root.querySelector(q)
+       const shown=q=>!!one(q)?.checkVisibility()
+       const pressed=stem=>{
+         const hit=one('[id^=gt'+stem+'][aria-pressed=true]')
+         return hit?+hit.id.at(-1):null
+       }
+       function read(field){
+         switch(field){
+           case 'name':return shown('#olName')?one('#olName').innerText:shown('#evName')?one('#evName').innerText:
+             one('#yiFamily [aria-pressed=true] b').innerText.trim()
+           case 'branch':return shown('#olBranch')?one('#olBranch').innerText:shown('#sixWhen')?one('#sixWhen').innerText[0]:
+             shown('#yiTitle')?one('#yiTitle').innerText.match(/(.)时/)[1]:one('#hours [aria-pressed=true]').innerText[0]
+           case 'clock':return one('#hour').value
+           case 'masked':return shown('.gtWord')
+           case 'example':return shown('#gtExampleText')
+           case 'open':return shown('#gtClose')
+           case 'mode':return pressed('Mode')
+           case 'turn':return pressed('Flow')
+           case 'guess':return pressed('Guess')
+           case 'answer':return pressed('Answer')
+           case 'check':return pressed('Check')
+           default:throw Error('unknown result '+field)
+         }
+       }
+       return checks.map(([op,q])=>{
+         if(op==='result')return read(q.slice(7))
+         const n=root.querySelectorAll(q).length
+         if(op==='html_count')return n
+         if(n!==1||!shown(q))throw Error('expected one visible '+q)
+         if(op==='html_text')return one(q).innerText.trim()
+         if(op==='html_exists')return true
+         throw Error(op)
+       })
+     },checks)
+     for(const [i,[op,q,,want]] of checks.entries()){
+       assert.equal(actual[i],op==='html_exists'?true:want,key+' / '+step.id+' / '+q)
+       count++
+     }
+   }
+ }
+ assert.equal(count,107)
 }
