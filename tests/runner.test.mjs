@@ -151,14 +151,37 @@ test('历史页面缓存命中、损坏重建、锁文件变更和禁用缓存',
  })
 })
 
-import {verifyCases,unitNames,replayKeys,failureSummary,caseLimit} from './test-report.mjs'
+import {verifyCases,unitNames,replayKeys,failureSummary,caseLimit,caseViews,studyCount,combineViews} from './test-report.mjs'
 test('仅联读全目录获得独立进程时限，其它浏览器用例沿用原时限',()=>{
  for(const [group,names] of Object.entries(groups)){
    for(const name of names){
-     const minutes=group+'/'+name==='time/linkedBooks'?20:name==='film'?40:8
+     const minutes=group+'/'+name==='time/linkedBooks'?25:name==='film'?40:8
      assert.equal(caseLimit(group,name),minutes*60000)
+     assert.deepEqual(caseViews(group,name),minutes===25?['desktop','phone']:[''])
    }
  }
+})
+test('联读目录一端超时、缺席、重复、少课或缺少成功记录均不能通过',()=>{
+ const desktop={name:'linkedBooks',view:'desktop',code:0,count:234,ms:301,log:'desk'}
+ const phone={...desktop,view:'phone',ms:599,log:'phone'}
+ const assemble=rows=>combineViews('time','linkedBooks',rows)
+ const check=item=>verifyCases([{group:'time',id:'id',tests:[item]}],['time/linkedBooks'])
+ const ok=assemble([desktop,phone])
+ check(ok)
+ assert.equal(ok.ms,900)
+ assert.equal(ok.views.length,2)
+ const marker='联读目录回查完成 phone 234'
+ assert.equal(studyCount('phone','\n'+marker+'\r\n'),234)
+ for(const log of ['',marker+'\n'+marker,marker.replace('phone','desktop'),marker.replace('234','233')])assert.equal(studyCount('phone',log),0)
+ for(const rows of [[],[phone],[desktop,desktop],[phone,desktop]])assert.throws(()=>assemble(rows))
+ assert.throws(()=>check({...ok,views:undefined}))
+ for(const bad of [{count:0},{count:235},{code:1},{code:null,signal:'SIGTERM'}]){
+   const item=assemble([desktop,{...phone,...bad}])
+   assert.notEqual(item.code,0)
+   assert.equal(item.log,'phone')
+   assert.throws(()=>check({...item,code:0}))
+ }
+ assert.equal(assemble([{...desktop,code:1},phone]).code,1)
 })
 test('手动复测只接受清单内有限的用例，拒绝空输入、整组与附加参数',()=>{
  for(const [group,names] of Object.entries(groups)){

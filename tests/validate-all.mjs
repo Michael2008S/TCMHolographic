@@ -161,9 +161,13 @@ const checks=join(cwd,'.work/next')
 for(const file of (await readdir(checks).catch(()=>[])).filter(f=>/^check-.*\.json$/.test(f))){
  const {group,id,version,tests}=JSON.parse(await readFile(join(checks,file),'utf8'))
  groups.push({group,id,version,tests})
+ for(const test of tests)if(test.views){
+   for(const view of test.views)console.log('联读回查',view.view==='desktop'?'桌面':'手机',Number(view.count),'课',Number(view.ms)+'ms')
+ }
  for(const test of tests.filter(t=>t.code!==0)){
    const log=await readFile(join(cwd,test.log),'utf8').catch(()=>'')
-   console.error(failureSummary(group,test,log))
+   const failed=test.views?.find(t=>t.code!==0)
+   console.error(failureSummary(group,failed||test,log))
  }
  results.push({group,id,version,total:tests.length,failed:tests.filter(t=>t.code!==0).map(t=>t.name)})
 }

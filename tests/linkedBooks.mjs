@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import {preview} from './preview.mjs'
 import {shelves} from '../src/timeAtlasLibrary.js'
 
-for(const phone of [false,true])await preview(async({p,tap,shot})=>{
+const view=process.argv[2]
+assert(process.argv.length===2||process.argv.length===3&&['desktop','phone'].includes(view))
+for(const phone of view?[view==='phone']:[false,true])await preview(async({p,tap,shot})=>{
+ assert.equal(p.viewportSize().width<768,phone)
  const ui=p.locator('#timeAtlas'),el=id=>ui.locator('#'+id)
  const text=key=>el(key).innerText()
  const button=(key,n)=>ui.locator(`[data-study="${key}"][data-value="${n}"]`)
@@ -2022,6 +2025,7 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
  await act('clearBlind',0);await has('studyHeading',/热身/);await fits()
 
  // Per-lesson interactions above complement this catalogue sweep.
+ const returned=[]
  for(const {version,practice} of shelves){
    await open(version);await fits()
    if(practice){
@@ -2032,6 +2036,10 @@ for(const phone of [false,true])await preview(async({p,tap,shot})=>{
    await el('studySource').getByRole('button',{name:'回查本课材料'}).click()
    await p.locator('#readingDesk').getByText(/第[一二]册 · 研读编号/).first().waitFor()
    await closeBook()
+   returned.push(version)
  }
  await el('leave').click()
+ assert.deepEqual(returned,shelves.map(s=>s.version))
+ assert.equal(new Set(returned).size,shelves.length)
+ console.log('联读目录回查完成',phone?'phone':'desktop',returned.length)
 },{phone})

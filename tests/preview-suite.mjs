@@ -9,7 +9,7 @@ import pkg from '../package.json' with {type:'json'}
 
 import {lanePools} from './browser-pool.mjs'
 import {select} from './test-plan.mjs'
-import {replayKeys,failureSummary,caseLimit} from './test-report.mjs'
+import {replayKeys,failureSummary,caseLimit,caseViews,studyCount,combineViews} from './test-report.mjs'
 import {withLane,schedule} from './preview-lanes.mjs'
 import {checkpoint} from './resources.mjs'
 import {logged} from './run-log.mjs'
@@ -77,20 +77,30 @@ async function execute(group,names,cwd){
      const script=['tests/'+name+'.mjs']
      if(group==='time'&&name==='sceneMedia')script.push('--ink')
      if(server&&!['pwa','peerJourney'].includes(name))script.push(url+(['site','mobile-site'].includes(name)?'':'atlas.html'))
-     // The study catalogue walks both viewports, all 246 lessons and their
-     // teacher returns. This is a process budget, not a Playwright wait.
      const limit=caseLimit(group,name)
-     const job=await logged('.work','preview-'+group+'-'+name,script,local.has(name)?{...childEnv,GUANLUO_GROUP_BROWSER:''}:childEnv,{cwd,timeout:limit})
-     const {status:code,signal,ms,log}=job
-     const item={name,code,signal,ms,log:'.work/'+log,limit}
-     if(code!==0){
-       const output=await readFile(item.log,'utf8').catch(()=>'')
-       console.error(failureSummary(group,item,output))
+     const rows=[]
+     for(const view of caseViews(group,name)){
+       const label='preview-'+group+'-'+name+(view?'-'+view:'')
+       const args=view?[...script,view]:script
+       const job=await logged('.work',label,args,local.has(name)?{...childEnv,GUANLUO_GROUP_BROWSER:''}:childEnv,{cwd,timeout:limit})
+       const {status:code,signal,ms,log}=job
+       const row={name,code,signal,ms,log:'.work/'+log,limit,view}
+       if(view||code!==0){
+         const output=await readFile(row.log,'utf8').catch(()=>'')
+         if(view){
+           row.count=studyCount(view,output)
+           if(code===0&&!row.count)row.code=1
+           console.log('分端回查',view,row.count,'课',ms+'ms')
+         }
+         if(row.code!==0)console.error(failureSummary(group,row,output))
+       }
+       rows.push(row)
      }
+     const item=combineViews(group,name,rows)
      report.tests.push(item)
      results.push(item)
      await writeFile('.work/next/check-'+group+'.json',JSON.stringify(report,null,2))
-     console.log('结束',group,name,code===0?'通过':'失败',item.ms+'ms')
+     console.log('结束',group,name,item.code===0?'通过':'失败',item.ms+'ms')
    }
  }finally{server?.close()}
 }

@@ -13,10 +13,32 @@ export function replayKeys(input){
  return keys
 }
 
-// Limit the whole child process independently of individual UI assertions.
+// One logical test still requires the two complete classroom journeys.
+export function caseViews(group,name){
+ return group==='time'&&name==='linkedBooks'?['desktop','phone']:['']
+}
+
+// Limit each child process independently of individual UI assertions.
 export function caseLimit(group,name){
- if(group==='time'&&name==='linkedBooks')return 1200000
+ if(group==='time'&&name==='linkedBooks')return 1500000
  return name==='film'?2400000:480000
+}
+
+export function studyCount(view,log){
+ const markers=Array.from(log.matchAll(/^联读目录回查完成 (desktop|phone) (\d+)$/gm))
+ if(markers.length!==1||markers[0][1]!==view)return 0
+ const n=Number(markers[0][2])
+ return Number.isSafeInteger(n)&&n>=234?n:0
+}
+
+export function combineViews(group,name,rows){
+ const wanted=caseViews(group,name)
+ assert.deepEqual(rows.map(r=>r.view),wanted,'缺少视口或重复执行')
+ if(!wanted[0])return rows[0]
+ const failed=rows.find(r=>r.code!==0||!Number.isSafeInteger(r.count)||r.count<234||r.count!==rows[0].count)
+ const item=failed||rows[0]
+ return {name,code:failed&&item.code===0?1:item.code,signal:item.signal,log:item.log,
+   ms:rows.reduce((sum,r)=>sum+r.ms,0),views:rows}
 }
 
 // Raw Playwright messages can contain page text, local paths or selections.
@@ -34,12 +56,16 @@ export function failureSummary(group,item,log=''){
  return [key,kind,ms+'ms',...(pos?['L'+pos[1]+'#'+pos[2]]:[])].join(' ')
 }
 
-export function verifyCases(groups,keys){
+export function verifyCases(groups,keys,{historical=false}={}){
  const actual=groups.flatMap(g=>g.tests.map(t=>g.group+'/'+t.name))
  const expected=[...select(keys)].flatMap(([g,names])=>names.map(n=>g+'/'+n))
  assert.deepEqual(actual.sort(),expected.sort(),'预览清单缺失、重复或越界')
  assert.equal(new Set(groups.map(g=>g.id)).size,1,'混用多个构建')
  assert(groups.every(g=>g.tests.every(t=>t.code===0)),'存在失败用例')
+ for(const g of groups)for(const t of g.tests){
+   if(!caseViews(g.group,t.name)[0]||historical&&!t.views)continue
+   assert.equal(combineViews(g.group,t.name,t.views).code,0,'联读双端回查未通过')
+ }
 }
 
 export function unitNames(text){
@@ -59,6 +85,8 @@ export async function markdown(cwd,report,checks){
   ...report.jobs.map(j=>'| ['+j.name+']('+j.log+') | '+(j.status===0?'通过':j.signal||'失败')+' | '+(j.ms/1000).toFixed(1)+' |')]
  if(report.unmapped?.length)lines.push('','## 需核对覆盖的改动','','以下文件补测了首页、搜索和画面上下文，尚无专门映射。','',...report.unmapped.map(file=>'- '+JSON.stringify(file)))
  if(failed.length)lines.push('','## 失败定位','',...failed.map(r=>'- ['+r.key+']('+r.log+')'))
+ for(const row of rows)if(row.views)lines.push('','## 联读目录分端回查','',
+  ...row.views.map(v=>'- ['+v.view+']('+v.log+') '+(v.code===0&&v.count?v.count+' 课':'未通过')+' · '+(v.ms/1000).toFixed(1)+' 秒'))
  if(rows.length)lines.push('','## 最慢的预览用例','',...rows.sort((a,b)=>b.ms-a.ms).slice(0,8).map(r=>'- ['+r.key+']('+r.log+') '+(r.ms/1000).toFixed(1)+' 秒'))
  await writeFile(join(cwd,'report.md'),lines.join('\n')+'\n')
 }
@@ -71,7 +99,7 @@ export async function compare(before,after){
  const next=join(after,'.work','next')
  for(const [data,path] of [[baseline,before],[current,next]]){
    const groups=await Promise.all(data.results.map(g=>json(join(path,'check-'+g.group+'.json'))))
-   verifyCases(groups)
+   verifyCases(groups,undefined,{historical:true})
  }
  const old=unitNames(await readFile(join(before,'full.log'),'utf8'))
  const names=unitNames(await readFile(join(after,'logs/unit.log'),'utf8'))
