@@ -3,6 +3,37 @@ import {join} from 'node:path'
 import {select} from './test-plan.mjs'
 import assert from 'node:assert/strict'
 
+// A manual replay accepts only individual cases. Never let a blank input
+// reach select([]), which deliberately selects the entire suite.
+export function replayKeys(input){
+ const keys=(input||'').trim().split(/\s+/)
+ if(keys.length>6||new Set(keys).size!==keys.length||keys.some(key=>!/^[\w-]+\/[\w-]+$/.test(key)))
+   throw Error('请指定 1 至 6 个不重复的组名/用例名')
+ try{select(keys)}catch{throw Error('复测清单含未知用例')}
+ return keys
+}
+
+// Limit the whole child process independently of individual UI assertions.
+export function caseLimit(group,name){
+ if(group==='time'&&name==='linkedBooks')return 1200000
+ return name==='film'?2400000:480000
+}
+
+// Raw Playwright messages can contain page text, local paths or selections.
+// Only fixed error classes, validated case names and numbers may reach CI.
+export function failureSummary(group,item,log=''){
+ const key=group+'/'+item.name
+ replayKeys(key)
+ const ms=Number.isSafeInteger(item.ms)?item.ms:0
+ const frame=log.split('\n').find(line=>/^\s*at /.test(line)&&line.includes('/tests/'+item.name+'.mjs:'))
+ const pos=frame?.match(/\.mjs:(\d{1,6}):(\d{1,5})\)?\s*$/)
+ const kind=item.signal==='SIGTERM'&&ms>=item.limit?'超时终止':item.signal?'进程中止':
+   /AssertionError|ERR_ASSERTION/.test(log)?'断言失败':
+   /TimeoutError|Timeout \d+ms exceeded/.test(log)?'浏览器等待超时':
+   /Target page, context or browser has been closed/.test(log)?'浏览器已关闭':'执行失败'
+ return [key,kind,ms+'ms',...(pos?['L'+pos[1]+'#'+pos[2]]:[])].join(' ')
+}
+
 export function verifyCases(groups,keys){
  const actual=groups.flatMap(g=>g.tests.map(t=>g.group+'/'+t.name))
  const expected=[...select(keys)].flatMap(([g,names])=>names.map(n=>g+'/'+n))

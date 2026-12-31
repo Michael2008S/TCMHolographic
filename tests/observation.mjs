@@ -40,4 +40,4 @@ await p.waitForSelector('#loading',{state:'hidden',timeout:16000});await wait(50
 console.log('回顾',await p.locator('.days').innerText());assert.match(await p.locator('.days').innerText(),/有点困/)
 assert.match(await p.locator('#observation section').innerText(),/另有 1 条/)
 assert.deepEqual(errors,[])
-}catch(e){await shot('error');console.log(e.message);process.exitCode=1}finally{await b.close()}
+}catch(e){await shot('error');console.log(e.stack);process.exitCode=1}finally{await b.close()}

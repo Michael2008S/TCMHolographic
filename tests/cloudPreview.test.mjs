@@ -19,6 +19,17 @@ def rejects(call):
 `+code],{stdio:'pipe'})
 }
 
+test('浏览器复测只读，参数通过环境交给用例清单，禁止上传日志和测试页面',()=>{
+ const flow=readFileSync('.github/workflows/checks.yml','utf8')
+ const replay=flow.split('\n  browser-replay:')[1].split('\n  release-regression:')[0]
+ assert.match(replay,/github.event_name == 'workflow_dispatch' && !inputs.full_regression/)
+ assert.match(replay,/contents: read/)
+ assert.match(replay,/persist-credentials: false/)
+ assert.match(replay,/PREVIEW_CASES: \$\{\{ inputs\.preview_cases \}\}/)
+ assert.match(replay,/run: node tests\/preview-suite\.mjs --replay\n/)
+ assert.doesNotMatch(replay,/run:.*inputs|write|GH_TOKEN|secrets\.|environment:|upload-artifact|test:full/)
+})
+
 test('仅主分支版本递增时准备预览，保留实际成品审批与两次原生验收',()=>{
  const base=readFileSync('.github/workflows/checks.yml','utf8')
  const cloud=readFileSync('.github/workflows/cloud-preview.yml','utf8')

@@ -147,7 +147,34 @@ test('历史页面缓存命中、损坏重建、锁文件变更和禁用缓存',
  })
 })
 
-import {verifyCases,unitNames} from './test-report.mjs'
+import {verifyCases,unitNames,replayKeys,failureSummary,caseLimit} from './test-report.mjs'
+test('仅联读全目录获得独立进程时限，其它浏览器用例沿用原时限',()=>{
+ for(const [group,names] of Object.entries(groups)){
+   for(const name of names){
+     const minutes=group+'/'+name==='time/linkedBooks'?20:name==='film'?40:8
+     assert.equal(caseLimit(group,name),minutes*60000)
+   }
+ }
+})
+test('手动复测只接受清单内有限的用例，拒绝空输入、整组与附加参数',()=>{
+ for(const [group,names] of Object.entries(groups)){
+   for(const name of names)assert.deepEqual(replayKeys(group+'/'+name),[group+'/'+name])
+ }
+ assert.deepEqual(replayKeys(' body/theory\n time/linkedBooks   v35/observation '),['body/theory','time/linkedBooks','v35/observation'])
+ for(const input of [undefined,'',' \n','body','body/theory --parallel','time/linkedBooks;id','core/../film','body/missing','core/welcome core/welcome',
+   Object.entries(groups).slice(0,7).map(([g,n])=>g+'/'+n[0]).join(' ')]){
+   assert.throws(()=>replayKeys(input))
+ }
+})
+test('浏览器失败摘要只含清单名、固定类别、耗时与脚本位置',()=>{
+ const item={name:'theory',ms:124,limit:1000}
+ const sample='AssertionError: private-example\n    at file:///tmp/private-fixture/tests/theory.mjs:11:6\n    at unexpected'
+ assert.equal(failureSummary('body',item,sample),'body/theory 断言失败 124ms L11#6')
+ assert.equal(failureSummary('body',item,'Timeout 16000ms exceeded: arbitrary'),'body/theory 浏览器等待超时 124ms')
+ assert.equal(failureSummary('body',{...item,signal:'SIGTERM'},sample),'body/theory 进程中止 124ms L11#6')
+ assert.equal(failureSummary('body',{...item,ms:1005,signal:'SIGTERM'}),'body/theory 超时终止 1005ms')
+ assert.throws(()=>failureSummary('body',{...item,name:'missing'},sample))
+})
 test('清单核对拒绝缺项、重复、失败、混合构建和跳过的单测',()=>{
  const keys=['time/day','body/day']
  const rows=['time','body'].map(group=>({group,id:'id',tests:[{name:'day',code:0}]}))

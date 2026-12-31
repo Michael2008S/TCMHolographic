@@ -8,6 +8,10 @@ on:
         description: 'Run the full offline and browser regression suite'
         type: boolean
         default: false
+      preview_cases:
+        description: 'Optional browser replay, up to 6 group/case pairs separated by spaces'
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -48,10 +52,37 @@ jobs:
           GUANLUO_GA4_ID=G-ZGDM9XL78C node tools/site.mjs
           node tests/analytics-domains.mjs
 
+  browser-replay:
+    if: github.event_name == 'workflow_dispatch' && !inputs.full_regression && inputs.preview_cases != ''
+    runs-on: macos-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare isolated review fixtures and offline site
+        run: |
+          npm run review:engines
+          npm run review:kit
+          npm run acceptance:kit
+          npm run build:site
+      - name: Replay selected browser cases without uploading browser data
+        env:
+          GUANLUO_MOCK_ONLY: '1'
+          PREVIEW_CASES: ${{ inputs.preview_cases }}
+        run: node tests/preview-suite.mjs --replay
+
   release-regression:
     if: github.event_name == 'workflow_dispatch' && inputs.full_regression
     runs-on: macos-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:

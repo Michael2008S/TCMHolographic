@@ -9,7 +9,7 @@ import {join,dirname,resolve} from 'node:path'
 import {recordRun,cleanup,recordFocus,rotateFocus} from '../tools/workspace-cleanup.mjs'
 import {officialId} from '../tools/analytics-config.mjs'
 
-import {verifyCases,markdown} from './test-report.mjs'
+import {verifyCases,markdown,failureSummary} from './test-report.mjs'
 import {logged,save,summarize} from './run-log.mjs'
 
 import {changes,plan,retryPlan,untracked} from './test-plan.mjs'
@@ -161,6 +161,10 @@ const checks=join(cwd,'.work/next')
 for(const file of (await readdir(checks).catch(()=>[])).filter(f=>/^check-.*\.json$/.test(f))){
  const {group,id,version,tests}=JSON.parse(await readFile(join(checks,file),'utf8'))
  groups.push({group,id,version,tests})
+ for(const test of tests.filter(t=>t.code!==0)){
+   const log=await readFile(join(cwd,test.log),'utf8').catch(()=>'')
+   console.error(failureSummary(group,test,log))
+ }
  results.push({group,id,version,total:tests.length,failed:tests.filter(t=>t.code!==0).map(t=>t.name)})
 }
 const previewJob=jobs.find(j=>j.name==='preview')
