@@ -34,9 +34,11 @@ try{
   const errors=[]
   page.on('pageerror',e=>{console.log(e.message.slice(0,200));errors.push(e.message)})
   const response=await page.goto(url)
-  console.log('loaded',offline,response.status(),await page.locator('#cacheState').textContent({timeout:2000}))
+  assert.equal(response?.status(),200,offline?'离线重启应返回缓存页面':'首次加载应返回安装页面')
   if(offline)assert(response.fromServiceWorker())
-  await page.waitForSelector('#loading',{state:'hidden'})
+  // A busy first render can delay DOM reads even after the load event.
+  // Use the actual startup signal. waitForCache checks the visible dialog.
+  await page.waitForSelector('#loading[hidden]',{state:'attached'})
   if(!offline)assert.deepEqual(chunks.map(f=>f.split('-')[1]).sort(),['body','chest'])
   await page.click('#installAtlas',{timeout:10000})
   await waitForCache(page)
