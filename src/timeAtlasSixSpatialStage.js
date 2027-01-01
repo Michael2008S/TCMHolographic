@@ -155,14 +155,6 @@ export function bindSpatial($,scene){
      guide.listen(window,caption?line+'图示，'+caption+'。':line,showVoice)
    }
  }
- panel.addEventListener('close',()=>{
-   if(panel.open)return
-   update()
-   if($('spMode0')){
-     $('outlineView').replaceChildren()
-     $('sixAnnounce').textContent=''
-   }
- })
  document.addEventListener('visibilitychange',()=>{if(document.hidden)guide.stop()})
  window.addEventListener('pagehide',event=>{
    guide.stop()

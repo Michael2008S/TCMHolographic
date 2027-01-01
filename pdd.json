@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-timing",
+        "name": "六经时相与方义、撤去依据重答与跨课回查",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasBookSixNames.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "tests/timeAtlasSixTiming.test.mjs", "tests/six-story-replay.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-timing*", "prompts/views/six-timing*", "tests/six-timing-*", "user_stories/six-timing-*"],
+        "run": "node --test tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-spatial",
         "name": "六经三维辨读、三栏记录与随材料更新的讲解",

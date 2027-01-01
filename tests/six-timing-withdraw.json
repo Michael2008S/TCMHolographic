@@ -1,0 +1,321 @@
+{
+  "entry_path": "prompts/six-timing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#tfLater","=","另谈服药时机"],
+          ["html_text","span#tfQuote","=","引号外的当治时"],
+          ["html_exists","button#tfAsk2"]
+        ]
+      }
+    },
+    {
+      "id": "ask",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAsk2",
+          "value": "tfAsk2"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#tfAsk","=","眼下能读到哪几处用时讨论？"]
+        ]
+      }
+    },
+    {
+      "id": "partial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "ask#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#tfMark","=","再想一想"]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "partial#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer2",
+          "value": "tfAnswer2"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfWhy","=","同篇后文和另篇引申分属两处。"]
+        ]
+      }
+    },
+    {
+      "id": "quote",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfQuoteLink",
+          "value": "tfQuoteLink"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#tfHost","=","引号内外"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource4",
+          "value": "tfSource4"
+        }
+      },
+      "checks": {
+        "one-at-time": [
+          ["html_count","span#tfQuote","=",0],
+          ["html_count","button#tfQuoteLink","=",0],
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_count","span#tfWhy","=",0],
+          ["html_text","span#tfLater","=","另谈服药时机"]
+        ]
+      }
+    },
+    {
+      "id": "onlylater",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "one-at-time": [
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfWhy","=","只见本篇后文。"]
+        ]
+      }
+    },
+    {
+      "id": "neither",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "onlylater#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource3",
+          "value": "tfSource3"
+        }
+      },
+      "checks": {
+        "one-at-time": [
+          ["html_count","span#tfQuote","=",0],
+          ["html_count","span#tfLater","=",0],
+          ["html_text","span#tfMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "neither#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer3",
+          "value": "tfAnswer3"
+        }
+      },
+      "checks": {
+        "one-at-time": [
+          ["html_text","span#tfMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "recover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "empty#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource4",
+          "value": "tfSource4"
+        }
+      },
+      "checks": {
+        "one-at-time": [
+          ["html_text","span#tfQuote","=","引号外的当治时"],
+          ["html_count","span#tfLater","=",0]
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "recover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer1",
+          "value": "tfAnswer1"
+        }
+      },
+      "checks": {
+        "one-at-time": [
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfWhy","=","只见另篇引申。"]
+        ]
+      }
+    },
+    {
+      "id": "record",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "other#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfOnly",
+          "value": "tfOnly"
+        }
+      },
+      "checks": {
+        "just-record": [
+          ["html_text","span#tfSlot","=","亥子丑"],
+          ["html_count","span#tfOther","=",0],
+          ["html_count","span#tfExample","=",0],
+          ["html_count","span#tfImage","=",0],
+          ["html_count","span#tfLater","=",0],
+          ["html_count","span#tfQuote","=",0],
+          ["html_count","span#tfWhy","=",0],
+          ["html_text","span#tfMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "all",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "record#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAll",
+          "value": "tfAll"
+        }
+      },
+      "checks": {
+        "no-slot": [
+          ["html_text","span#tfOther","=","巳午未"],
+          ["html_text","span#tfQuote","=","引号外的当治时"],
+          ["html_text","span#tfLater","=","另谈服药时机"]
+        ]
+      }
+    },
+    {
+      "id": "nohour",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "all#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource0",
+          "value": "tfSource0"
+        }
+      },
+      "checks": {
+        "no-slot": [
+          ["html_count","span#tfSlot","=",0],
+          ["html_count","span#tfBranch","=",0],
+          ["html_count","span#tfGua","=",0],
+          ["html_text","span#tfOther","=","巳午未"],
+          ["html_text","span#tfExample","=","四逆辈"],
+          ["html_text","span#tfLater","=","另谈服药时机"],
+          ["html_text","span#tfQuote","=","引号外的当治时"],
+          ["html_count","button#olHour0","=",0],
+          ["html_count","button#olGrid","=",0],
+          ["html_count","button#olYi","=",0],
+          ["html_count","button#olTime","=",0],
+          ["html_count","button#tfTrace","=",0],
+          ["html_count","button#tfEssay","=",0],
+          ["html_count","button#tfQuoteLink","=",0]
+        ]
+      }
+    },
+    {
+      "id": "restored",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "nohour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource0",
+          "value": "tfSource0"
+        }
+      },
+      "checks": {
+        "no-slot": [
+          ["html_text","span#tfSlot","=","亥子丑"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_exists","button#olHour2"]
+        ]
+      }
+    }
+  ]
+}

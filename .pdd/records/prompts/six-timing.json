@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-timing.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "223561d8298bbf4440ef52c75ff49b3f7839477bd31d043fb665f5463ef8462c"
+    },
+    "contracts": {},
+    "prompt_sha256": "dcbda48b62cfcb9d4278b534cdf874d810fe3bfd0b7a510d0f026f32bbbcfa8d",
+    "scenarios": {
+      "tests/six-timing-compare.json": "f10234876c2bc0cf8a77aaf9bd0b74dea89c0b8372f52b54d2163994099e90e4",
+      "tests/six-timing-layers.json": "efb6936d0a054e477c33239fa920628734dfcfa5731bfc910d76557af6bf2a13",
+      "tests/six-timing-link.json": "2cc47ab819cadadb9f86049f351bf9076f8c832a528b7c0d30a87615bdab21d5",
+      "tests/six-timing-practice.json": "e6d222c8a2bc9ceb4bd87bc8cd196363474743cebd5d75774d1570d5edcb6a19",
+      "tests/six-timing-withdraw.json": "3620b44364a7cbcab32ca851195643596a68c89b55df91e74c55b52abcc253cb"
+    },
+    "stories": {
+      "user_stories/six-timing-compare.md": "5114681d95bdbd60d7e7f47d9926f1b007149fa058383e8da282377c4dfa8a1a",
+      "user_stories/six-timing-layers.md": "0580ad232bf25a2e6242293dbf0b581767f111738474a1395fb470d00419cc38",
+      "user_stories/six-timing-link.md": "56d0b4253fe8b4b921423cd7136606e763cc840181d05efea8e620a24b9df8fa",
+      "user_stories/six-timing-practice.md": "25df45f6505c02e13fd014c9849663c9eebaad92f6872f8c4e766e1221a9f1b5",
+      "user_stories/six-timing-withdraw.md": "fd2deaa4a9f08e663cbf0ca7bd51e91c22c1ba72b73c330d8306e097e3bf94f8"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

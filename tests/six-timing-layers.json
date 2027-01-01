@@ -1,0 +1,278 @@
+{
+  "entry_path": "prompts/six-timing.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "open-row": [
+          ["html_text","span#tfName","=","太阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_text","span#tfGua","=","临"],
+          ["html_text","span#tfSlot","=","亥子丑"],
+          ["html_text","span#tfOther","=","巳午未"],
+          ["html_text","span#tfExample","=","四逆辈"],
+          ["html_text","span#tfImage","=","借收藏说温里"],
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_exists","button#tfSource1"],
+          ["html_exists","button#tfAnswer0"]
+        ]
+      }
+    },
+    {
+      "id": "yes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "open-row": [
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfWhy","=","所列和推演都能查到。"]
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName1",
+          "value": "tfName1"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#tfName","=","少阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_text","span#tfSlot","=","子丑寅"],
+          ["html_text","span#tfOther","=","本课未列"],
+          ["html_text","span#tfExample","=","四逆汤一类"],
+          ["html_text","span#tfImage","=","借复卦说初回"],
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_count","button#tfTrace","=",0]
+        ]
+      }
+    },
+    {
+      "id": "wrong",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "second#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer1",
+          "value": "tfAnswer1"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#tfMark","=","再想一想"],
+          ["html_text","span#tfWhy","=","相对栏已经展开，这行没有列出推演。"]
+        ]
+      }
+    },
+    {
+      "id": "gap",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wrong#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer2",
+          "value": "tfAnswer2"
+        }
+      },
+      "checks": {
+        "gap": [
+          ["html_text","span#tfMark","=","答对了"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "gap#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource1",
+          "value": "tfSource1"
+        }
+      },
+      "checks": {
+        "covered": [
+          ["html_count","span#tfOther","=",0],
+          ["html_count","span#tfWhy","=",0],
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_text","span#tfSlot","=","子丑寅"]
+        ]
+      }
+    },
+    {
+      "id": "masked",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer1",
+          "value": "tfAnswer1"
+        }
+      },
+      "checks": {
+        "covered": [
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfWhy","=","对读要用的两栏还没全展开。"]
+        ]
+      }
+    },
+    {
+      "id": "again",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "masked#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfSource1",
+          "value": "tfSource1"
+        }
+      },
+      "checks": {
+        "covered": [
+          ["html_text","span#tfMark","=","未作答"],
+          ["html_text","span#tfOther","=","本课未列"]
+        ]
+      }
+    },
+    {
+      "id": "last",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "again#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfName2",
+          "value": "tfName2"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text","span#tfName","=","厥阴"],
+          ["html_text","span#tfBranch","=","丑"],
+          ["html_text","span#tfSlot","=","丑寅卯"],
+          ["html_text","span#tfOther","=","本课未列"],
+          ["html_text","span#tfExample","=","乌梅丸"],
+          ["html_text","span#tfImage","=","借冬春之交说寒温"]
+        ]
+      }
+    },
+    {
+      "id": "formula",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "last#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAsk1",
+          "value": "tfAsk1"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text","span#tfAsk","=","能把所列与方义并读吗？"]
+        ]
+      }
+    },
+    {
+      "id": "answer",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "formula#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfAnswer0",
+          "value": "tfAnswer0"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfWhy","=","时段与比方都有材料，各有出处。"]
+        ]
+      }
+    },
+    {
+      "id": "hour",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "answer#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text","span#tfBranch","=","卯"],
+          ["html_text","span#tfGua","=","大壮"],
+          ["html_text","span#tfMark","=","答对了"],
+          ["html_text","span#tfExample","=","乌梅丸"]
+        ]
+      }
+    },
+    {
+      "id": "blind",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hour#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "tfBlind",
+          "value": "tfBlind"
+        }
+      },
+      "checks": {
+        "winter": [
+          ["html_text","span#tfHost","=","四时脉与方论异读"],
+          ["html_text","span#tfClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

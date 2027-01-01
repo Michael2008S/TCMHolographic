@@ -44,8 +44,18 @@ export function setupSixWindows($,take,scene){
  let selected,pin,masked,opener
  let reader,spatial,lesson,carried,fromGrid,gridScroll,gridEntry,maskScroll
  const trail=[]
+ // A nested Back keeps the caller. A real close discards the entire
+ // visit, including any revealed answers and the live announcement.
+ panel.addEventListener('close',()=>{
+   if(panel.open)return
+   spatial?.()
+   lesson=null
+   trail.length=0
+   outline.replaceChildren()
+   status.textContent=''
+ })
  function clearArrival(){
-   for(const key of ['gt','ph','mk','cx','sp'])$(key+'Host')?.removeAttribute('id')
+   for(const [,key] of sixLessons)$(key+'Host')?.removeAttribute('id')
    $('sixArrival')?.remove()
  }
  function paint(){
@@ -106,7 +116,12 @@ export function setupSixWindows($,take,scene){
    panel.scrollTop=0
    $(reader.firstControl(lesson)).focus({preventScroll:true})
  }
- const routes=Object.fromEntries(sixLessons.map(([suffix,key])=>[key==='ol'?'sixRead':'six'+suffix,key]))
+ const routes={}
+ $('sixReadLinks').innerHTML=sixLessons.map(([suffix,key,label],i)=>{
+   const id=key==='ol'?'sixRead':'six'+suffix
+   routes[id]=key
+   return `<button id="${id}" type="button"${i<3?'':' class="phOpen"'}>${label}</button>`
+ }).join('')
  async function startReading(name,entry){
    fromGrid=!!entry.id
    gridEntry=entry.id
@@ -165,6 +180,7 @@ export function setupSixWindows($,take,scene){
    trail.length=0
    outline.replaceChildren()
    const d=trigger.dataset
+   if(d.sixTiming!=null)return startReading(d.sixTiming,{key:'tf'})
    if(d.sixSpatial!=null)return startReading(d.sixSpatial,{key:'sp'})
    if(d.sixContext!=null)return startReading(d.sixContext,
      {key:'cx',mode:+d.contextMode||0,scope:{part:+d.contextPart,other:+d.contextOther}})
@@ -196,7 +212,7 @@ export function setupSixWindows($,take,scene){
    opener?.focus({preventScroll:true})
  }
  function readAction(id){
-   if(id==='olBack'||id==='evBack'||id==='gtBack'||id==='phBack'||id==='mkBack'||id==='cxBack'||id==='spBack')return back()
+   if(sixLessons.some(([,key])=>id===key+'Back'))return back()
    if(!reader||lesson.masked&&!/^gt(Mask|Guess[01])$/.test(id))return
    const key=reader.linkFor(lesson,id)
    if(key){
