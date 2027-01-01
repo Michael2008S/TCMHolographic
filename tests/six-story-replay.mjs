@@ -74,7 +74,13 @@ export function replayStory(lesson,key,stem,totals){
        const t=read(at('2026-12-31','02:18'))
        const ms=id==='olTime'||id==='olYi'?takeSixTime(t,source.branch):t.ms
        assert.equal(dateOf(ms),'2026-12-31')
-       assert.deepEqual(checks,[['html_text','span#'+stem+'Host','=',host],['html_text','span#'+stem+'Clock','=',clock(ms)]])
+       const arrival=[['html_text','span#'+stem+'Host','=',host],['html_text','span#'+stem+'Clock','=',clock(ms)]]
+       // A revealed exercise may also check the passage it opened.
+       if(id===stem+'Locate'&&checks.length>arrival.length){
+         assert.deepEqual(checks.slice(0,arrival.length),arrival)
+         const passage=view(enterLesson(stem,source,context,undefined,id))
+         for(const check of checks.slice(arrival.length))checkNode(passage,check)
+       }else assert.deepEqual(checks,arrival)
        continue
      }
    }

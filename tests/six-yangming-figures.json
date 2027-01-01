@@ -1,0 +1,336 @@
+{
+  "entry_path": "prompts/six-yangming.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "water": [
+          ["html_exists", "button#ymMode1"],
+          ["html_text", "span#ymBranch", "=", "申"],
+          ["html_text", "span#ymGua", "=", "否"]
+        ]
+      }
+    },
+    {
+      "id": "need",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymMode1",
+          "value": "ymMode1"
+        }
+      },
+      "checks": {
+        "water": [
+          ["html_text", "span#ymUpper", "=", "坎"],
+          ["html_text", "span#ymLower", "=", "乾"],
+          ["html_text", "span#ymFigure", "=", "需"],
+          ["html_text", "span#ymIdea", "=", "水在上，天在下，借此说湿。"],
+          ["html_text", "span#ymGua", "=", "否"],
+          ["html_text", "span#ymQuestion", "=", "画面给出了哪种燥湿取象？"],
+          ["html_exists", "button#ymTop"],
+          ["html_exists", "button#ymFlip"],
+          ["html_exists", "button#ymLab"],
+          ["html_exists", "button#ymSymbol"]
+        ]
+      }
+    },
+    {
+      "id": "wet",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "need#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer0",
+          "value": "ymAnswer0"
+        }
+      },
+      "checks": {
+        "water": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "水在上，天在下，借此说湿。"]
+        ]
+      }
+    },
+    {
+      "id": "reverse",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wet#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymFlip",
+          "value": "ymFlip"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#ymUpper", "=", "乾"],
+          ["html_text", "span#ymLower", "=", "坎"],
+          ["html_text", "span#ymFigure", "=", "讼"],
+          ["html_text", "span#ymIdea", "=", "天在上，水在下，借此说燥。"],
+          ["html_text", "span#ymGua", "=", "否"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "dry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reverse#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer1",
+          "value": "ymAnswer1"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "天在上，水在下，借此说燥。"]
+        ]
+      }
+    },
+    {
+      "id": "you",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "dry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#ymBranch", "=", "酉"],
+          ["html_text", "span#ymGua", "=", "观"],
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymFigure", "=", "讼"]
+        ]
+      }
+    },
+    {
+      "id": "send-song",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "you#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymLab",
+          "value": "ymLab"
+        }
+      },
+      "checks": {
+        "swap": [
+          ["html_text", "span#ymHost", "=", "卦象推演"],
+          ["html_text", "span#ymClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "you#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymSymbol",
+          "value": "ymSymbol"
+        }
+      },
+      "checks": {
+        "mask": [
+          ["html_text", "span#ymFigure", "=", "讼"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_text", "span#ymUpper", "=", "乾"],
+          ["html_text", "span#ymLower", "=", "坎"],
+          ["html_count", "span#ymIdea", "=", 0],
+          ["html_count", "span#ymWhy", "=", 0],
+          ["html_exists", "button#ymLab"]
+        ]
+      }
+    },
+    {
+      "id": "check",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer2",
+          "value": "ymAnswer2"
+        }
+      },
+      "checks": {
+        "mask": [
+          ["html_text", "span#ymWhy", "=", "卦画仍在，讲者取象已收起。"],
+          ["html_text", "span#ymMark", "=", "答对了"]
+        ]
+      }
+    },
+    {
+      "id": "split",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "check#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymTop",
+          "value": "ymTop"
+        }
+      },
+      "checks": {
+        "mask": [
+          ["html_text", "span#ymLower", "=", "坎"],
+          ["html_text", "span#ymGua", "=", "观"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymUpper", "=", 0],
+          ["html_count", "span#ymFigure", "=", 0],
+          ["html_count", "span#ymIdea", "=", 0],
+          ["html_count", "span#ymWhy", "=", 0],
+          ["html_count", "button#ymFlip", "=", 0],
+          ["html_count", "button#ymLab", "=", 0],
+          ["html_exists", "button#ymTop"]
+        ]
+      }
+    },
+    {
+      "id": "half",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "split#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer2",
+          "value": "ymAnswer2"
+        }
+      },
+      "checks": {
+        "mask": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "下卦不能单独定出六画。"],
+          ["html_count", "button#ymLab", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "half#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymTop",
+          "value": "ymTop"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#ymFigure", "=", "讼"],
+          ["html_text", "span#ymLower", "=", "坎"],
+          ["html_text", "span#ymUpper", "=", "乾"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymIdea", "=", 0],
+          ["html_exists", "button#ymLab"],
+          ["html_exists", "button#ymFlip"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymSymbol",
+          "value": "ymSymbol"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#ymIdea", "=", "天在上，水在下，借此说燥。"],
+          ["html_text", "span#ymGua", "=", "观"]
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymFlip",
+          "value": "ymFlip"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#ymUpper", "=", "坎"],
+          ["html_text", "span#ymLower", "=", "乾"],
+          ["html_text", "span#ymFigure", "=", "需"],
+          ["html_text", "span#ymGua", "=", "观"],
+          ["html_text", "span#ymIdea", "=", "水在上，天在下，借此说湿。"]
+        ]
+      }
+    },
+    {
+      "id": "send-xu",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "back#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymLab",
+          "value": "ymLab"
+        }
+      },
+      "checks": {
+        "restore": [
+          ["html_text", "span#ymHost", "=", "卦象推演"],
+          ["html_text", "span#ymClock", "=", "02:18"]
+        ]
+      }
+    }
+  ]
+}

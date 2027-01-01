@@ -1,8 +1,15 @@
 {
   "entry": "prompts/six-outlines.prompt.md",
   "verify": {
-    "test": "node --test tests/timeAtlasSixShaoyang.test.mjs tests/timeAtlasSixBearing.test.mjs tests/timeAtlasSixTransition.test.mjs tests/timeAtlasSixSleep.test.mjs tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+    "test": "node --test tests/timeAtlasSixYangming.test.mjs tests/timeAtlasSixShaoyang.test.mjs tests/timeAtlasSixBearing.test.mjs tests/timeAtlasSixTransition.test.mjs tests/timeAtlasSixSleep.test.mjs tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
     "checks": [
+      {
+        "id": "six-yangming",
+        "name": "阳明燥湿、需讼取象、胃肠虚实、通降凉撤补与十二课联动",
+        "when": ["src/timeAtlasSix*", "src/timeAtlas.js", "src/timeAtlas.html", "src/timeAtlasBookSixNames.js", "src/timeAtlasSeminars.js", "src/timeAtlasYi*", "src/timeAtlasCycles.js", "src/timeAtlasBookScales.js", "tests/timeAtlasSixYangming.test.mjs", "tests/six-story-replay.mjs", "tests/timeAtlasCheck.mjs", "tests/linkedBooks.mjs", "tests/meshDemand.mjs", "tests/timeSite.mjs", "tests/test-plan.mjs", "prompts/six-yangming*", "prompts/views/six-yangming*", "tests/six-yangming-*", "user_stories/six-yangming-*"],
+        "run": "node --test tests/timeAtlasSixYangming.test.mjs tests/timeAtlasSixShaoyang.test.mjs tests/timeAtlasSixBearing.test.mjs tests/timeAtlasSixTransition.test.mjs tests/timeAtlasSixSleep.test.mjs tests/timeAtlasSixTiming.test.mjs tests/timeAtlasSixSpatial.test.mjs tests/timeAtlasSixContext.test.mjs tests/timeAtlasSixKeys.test.mjs tests/timeAtlasSixPhases.test.mjs tests/timeAtlasSixGates.test.mjs tests/timeAtlasSixEvidence.test.mjs tests/timeAtlasSixOutlines.test.mjs tests/timeAtlasSixWindows.test.mjs tests/timeAtlasYi.test.mjs tests/timeAtlasSeminars.test.mjs",
+        "needs": []
+      },
       {
         "id": "six-shaoyang",
         "name": "少阳三表辨窍、单双取象、两段脉文、撤证再答和十一课联动",

@@ -1,0 +1,320 @@
+{
+  "entry_path": "prompts/six-yangming.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "whole": [
+          ["html_exists", "button#ymAsk0"],
+          ["html_exists", "button#ymAsk1"],
+          ["html_exists", "button#ymClue0"],
+          ["html_exists", "button#ymClue1"],
+          ["html_exists", "button#ymMode1"],
+          ["html_exists", "button#ymMode2"],
+          ["html_exists", "button#ymMode3"],
+          ["html_text", "span#ymScene0", "=", "秋令收降，蒸动渐少。"],
+          ["html_text", "span#ymScene1", "=", "湿布近火，布面渐干。"],
+          ["html_text", "span#ymQuestion", "=", "甲例的燥怎样读？"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "whole",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer0",
+          "value": "ymAnswer0"
+        }
+      },
+      "checks": {
+        "whole": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "讲者从整体收敛说凉，借金的收降解释燥金。"]
+        ]
+      }
+    },
+    {
+      "id": "choose",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "whole#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAsk1",
+          "value": "ymAsk1"
+        }
+      },
+      "checks": {
+        "local": [
+          ["html_text", "span#ymQuestion", "=", "乙例的燥怎样读？"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "mistake",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "choose#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer0",
+          "value": "ymAnswer0"
+        }
+      },
+      "checks": {
+        "local": [
+          ["html_text", "span#ymMark", "=", "再想一想"],
+          ["html_text", "span#ymWhy", "=", "只看近火的一处。讲者把阳明失于收降时的燥热称作标燥。"]
+        ]
+      }
+    },
+    {
+      "id": "local",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mistake#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer1",
+          "value": "ymAnswer1"
+        }
+      },
+      "checks": {
+        "local": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "只看近火的一处。讲者把阳明失于收降时的燥热称作标燥。"]
+        ]
+      }
+    },
+    {
+      "id": "cover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "local#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymClue1",
+          "value": "ymClue1"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_text", "span#ymScene0", "=", "秋令收降，蒸动渐少。"],
+          ["html_count", "span#ymScene1", "=", 0],
+          ["html_count", "span#ymWhy", "=", 0],
+          ["html_exists", "button#ymClue1"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cover#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer2",
+          "value": "ymAnswer2"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "只有燥字，读不出这一例的范围。"],
+          ["html_count", "span#ymScene1", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "left",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAsk0",
+          "value": "ymAsk0"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_text", "span#ymQuestion", "=", "甲例的燥怎样读？"],
+          ["html_count", "span#ymScene1", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "still",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "left#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer0",
+          "value": "ymAnswer0"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_count", "span#ymScene1", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "neither",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "still#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymClue0",
+          "value": "ymClue0"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_count", "span#ymScene0", "=", 0],
+          ["html_count", "span#ymScene1", "=", 0],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "right-only",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "neither#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymClue1",
+          "value": "ymClue1"
+        }
+      },
+      "checks": {
+        "missing": [
+          ["html_text", "span#ymScene1", "=", "湿布近火，布面渐干。"],
+          ["html_text", "span#ymQuestion", "=", "甲例的燥怎样读？"],
+          ["html_count", "span#ymScene0", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "recover",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "right-only#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymClue0",
+          "value": "ymClue0"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text", "span#ymScene0", "=", "秋令收降，蒸动渐少。"],
+          ["html_text", "span#ymScene1", "=", "湿布近火，布面渐干。"]
+        ]
+      }
+    },
+    {
+      "id": "xu",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "local#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text", "span#ymBranch", "=", "戌"],
+          ["html_text", "span#ymGua", "=", "剥"],
+          ["html_text", "span#ymQuestion", "=", "乙例的燥怎样读？"],
+          ["html_exists", "button#olGrid"],
+          ["html_exists", "button#olYi"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "xu#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text", "span#ymHost", "=", "六经时相对读"],
+          ["html_text", "span#ymClock", "=", "02:18"]
+        ]
+      }
+    },
+    {
+      "id": "wheel",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "xu#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "return": [
+          ["html_text", "span#ymHost", "=", "十二消息"],
+          ["html_text", "span#ymClock", "=", "20:00"]
+        ]
+      }
+    }
+  ]
+}

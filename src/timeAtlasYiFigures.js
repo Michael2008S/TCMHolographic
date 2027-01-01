@@ -302,6 +302,7 @@ function axes(s,axisControls){
 // a season's last month and the first month of the following season.
 function figureLink(name){
  if(name==='晋'||name==='明夷')return figureButton('wm',name)
+ if(name==='需'||name==='讼')return figureButton('ym',name)
  const season=cycle.indexOf(name)%3>0?figureButton('jt',name):''
  if(name==='泰'||name==='否')return season+figureButton('sy',name)
  return name==='坤'?season+figureButton('ty',name):season

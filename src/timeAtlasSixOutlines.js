@@ -16,6 +16,8 @@ import {startSpatial,changeSpatial,spatialTrace} from './timeAtlasSixSpatial.js'
 import {spatialHtml,spatialFeedback} from './timeAtlasSixSpatialView.js'
 import {sixLessons} from './timeAtlasSixEntries.js'
 import {chapters} from './timeAtlasSixContextData.js'
+import {startYangming,changeYangming,yangmingLookup,yangmingDestination} from './timeAtlasSixYangming.js'
+import {yangmingHtml,yangmingFeedback} from './timeAtlasSixYangmingView.js'
 import {startShaoyang,changeShaoyang,shaoyangLookup,shaoyangDestination} from './timeAtlasSixShaoyang.js'
 import {shaoyangHtml,shaoyangFeedback} from './timeAtlasSixShaoyangView.js'
 import {startBearing,changeBearing,bearingLookup,bearingDestination,bearingStudy} from './timeAtlasSixBearing.js'
@@ -41,7 +43,9 @@ const readings={
  ty:{start:startBearing,change:changeBearing,html:bearingHtml,feedback:bearingFeedback,
    lookup:bearingLookup,figure:bearingDestination,back:'返回太阴辨读'},
  sy:{start:startShaoyang,change:changeShaoyang,html:shaoyangHtml,feedback:shaoyangFeedback,
-   lookup:shaoyangLookup,figure:shaoyangDestination,back:'返回少阳辨读'}
+   lookup:shaoyangLookup,figure:shaoyangDestination,back:'返回少阳辨读'},
+ ym:{start:startYangming,change:changeYangming,html:yangmingHtml,feedback:yangmingFeedback,
+   lookup:yangmingLookup,figure:yangmingDestination,back:'返回阳明辨读'}
 }
 export const fixedLesson=key=>typeof key==='string'&&Object.hasOwn(readings,key)
 const ownLinks=key=>key==='sp'||key==='tf'||fixedLesson(key)
@@ -54,6 +58,28 @@ export function studyLink(s,id){
  if(fixedLesson(s.kind))return
  if(s.kind==='tf')return timingQuote(s,id)
  return s.kind==='cx'?contextStudyLink(s,id):keyStudyLink(s,id)
+}
+
+// Resolve only the actions available on the current board. Clock changes,
+// focus and the dialog stack stay in the host, outside the lazy bundle.
+const exits={olGrid:'grid',olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
+export function readingExit(s,id,context,masked){
+ const key=lessonKey(s)
+ if(typeof id!=='string'||s.masked||s.mode===3&&(fixedLesson(key)||key==='cx'))return
+ if(key==='ph'&&!readsHours(s)||key==='tf'&&(s.mode||!s.visible[0]))return
+ if(id==='phMeasure'){
+   if(key==='ph'&&s.mode===2&&!masked)return {type:'study',options:[86,{tab:0,branch:+(s.branch==='子')}]}
+   return
+ }
+ if(Object.hasOwn(exits,id)){
+   if(id==='gtMotion'&&key!=='gt')return
+   if(id==='olFamily'&&!(key==='gt'||key==='ev'||key==='ol'&&s.tab===1))return
+   return {type:exits[id],options:key==='gt'?gateDestination(s,masked):undefined}
+ }
+ const study=studyLink(s,id)
+ if(study)return {type:'study',options:study}
+ const figure=figureDestination(s,id,context)
+ if(figure)return {type:'figure',options:figure}
 }
 
 const terms=Object.keys(sixSlots)
@@ -202,6 +228,20 @@ export function enterLesson(key,entry,context,mode,id,scope){
    if(!key||linkFor(entry,id)!==key)return entry
    if(id===entry.kind+'Locate')return readings[entry.kind].lookup(entry)
    if(id===entry.kind+'Blind')return startContext(entry,3)
+   if(entry.kind==='ym'){
+     // Keep the trial row on 阳明, even when the comparison is about
+     // another passage (e.g. 咽干). Use the current board to pick a lens.
+     if(key==='ol')return {...startOutline(context.find(entry.branch),entry.name),clue:entry.mode===2?1:2}
+     if(key==='ev')return {...startEvidence(entry,1),field:4}
+     if(key==='ph')return startPhases(entry,1)
+     if(key==='mk')return changeKeys(startKeys(entry,2),'mkCase3')
+     if(key==='sp')return {...startSpatial(entry,1),spot:1}
+     if(key==='cx'){
+       if(entry.mode===0)return {...startContext(entry),season:2,pulse:2}
+       if(entry.mode===2)return {...startContext(entry,1),route:1,sense:1}
+       // The hexagram board links to the autumn analogy in the essay below.
+     }
+   }
    if(entry.kind==='sy'){
      const spot=entry.mode===0&&entry.point<3?entry.point:2
      if(key==='ol')return {...startOutline(context.find(entry.branch),entry.name),clue:spot}
@@ -356,7 +396,8 @@ export function outlineHtml(s,context,masked,fromGrid,nested=false,animate=false
     <button type="button" class="phOpen cxEntry" id="${key}Sleep">少阴寤寐辨读 · 想睡与睡着 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Transition">厥阴交接与厥热辨读 · 分清同见、先后与消长 →</button>
     <button type="button" class="phOpen cxEntry" id="${key}Bearing">太阴承载与四时辨读 · 分清藏纳、运化与季末 →</button>
-    <button type="button" class="phOpen cxEntry" id="${key}Shaoyang">少阳窍位与脉文辨读 · 换表计数，分段看脉 →</button>`
+    <button type="button" class="phOpen cxEntry" id="${key}Shaoyang">少阳窍位与脉文辨读 · 换表计数，分段看脉 →</button>
+    <button type="button" class="phOpen cxEntry" id="${key}Yangming">阳明燥湿与通降凉辨读 · 对读需讼，分看胃肠 →</button>`
  const preview=`${more}${row('Hour','试读本经三支及消息卦',slots.map(col=>col.hour.label+' · '+col.gua),slots.indexOf(c),3)}
     <div class="olRow ol3 olActions">
      <button type="button" id="olGrid">看时相对读</button>
