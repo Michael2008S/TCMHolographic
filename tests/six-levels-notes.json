@@ -1,0 +1,354 @@
+{
+  "entry_path": "prompts/six-levels.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "blank": [
+          ["html_text","span#lvHost","=","六经病与证层次辨读"],
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","丑"],
+          ["html_text","span#lvGua","=","临"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_exists","button#lvMode2"]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvMode2",
+          "value": "lvMode2"
+        }
+      },
+      "checks": {
+        "blank": [
+          ["html_attr","button#lvMode2","aria-pressed","=","true"],
+          ["html_attr","button#lvNote0","aria-pressed","=","true"],
+          ["html_exists","button#lvNote1"],
+          ["html_exists","button#lvNote2"],
+          ["html_exists","button#lvNote3"],
+          ["html_exists","button#lvNote4"],
+          ["html_attr","button#lvDegree0","aria-pressed","=","true"],
+          ["html_exists","button#lvDegree1"],
+          ["html_exists","button#lvDegree2"],
+          ["html_attr","button#lvProbe0","aria-pressed","=","true"],
+          ["html_exists","button#lvProbe1"],
+          ["html_text","span#lvRecord","=","渴感一栏空着。"],
+          ["html_count","span#lvExtent","=",0],
+          ["html_count","span#lvGrade","=",0],
+          ["html_text","span#lvQuestion","=","这条记录能确认什么？"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvItem","=",0]
+        ]
+      }
+    },
+    {
+      "id": "blank",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer2",
+          "value": "lvAnswer2"
+        }
+      },
+      "checks": {
+        "blank": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","没有记录，连是否问过也不知道。"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "watch",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "blank#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvNote1",
+          "value": "lvNote1"
+        }
+      },
+      "checks": {
+        "blank": [
+          ["html_text","span#lvRecord","=","这次未察觉明显的渴感。"],
+          ["html_count","span#lvExtent","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvNote1","aria-pressed","=","true"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "unsure",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "watch#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer2",
+          "value": "lvAnswer2"
+        }
+      },
+      "checks": {
+        "blank": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","未察觉明显渴感，仍没有本人明确否认。"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "deny",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unsure#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvNote2",
+          "value": "lvNote2"
+        }
+      },
+      "checks": {
+        "denied": [
+          ["html_text","span#lvRecord","=","本人明确说不渴。"],
+          ["html_count","span#lvExtent","=",0],
+          ["html_count","span#lvGrade","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvNote2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "no",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "deny#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer0",
+          "value": "lvAnswer0"
+        }
+      },
+      "checks": {
+        "denied": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","这里有明确的否定，只限这一次自述。"],
+          ["html_attr","button#lvAnswer0","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "little",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "no#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvNote3",
+          "value": "lvNote3"
+        }
+      },
+      "checks": {
+        "denied": [
+          ["html_text","span#lvRecord","=","本人说有点渴。"],
+          ["html_text","span#lvExtent","=","渴感较轻"],
+          ["html_count","span#lvGrade","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvNote3","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "yes",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "little#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer1",
+          "value": "lvAnswer1"
+        }
+      },
+      "checks": {
+        "denied": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","这次明确有渴感。它既是感受，也能作为比较变化的线索。"],
+          ["html_attr","button#lvAnswer1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "turn",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "yes#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvProbe1",
+          "value": "lvProbe1"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#lvQuestion","=","另页怎样记病情？"],
+          ["html_text","span#lvExtent","=","渴感较轻"],
+          ["html_count","span#lvGrade","=",0],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvProbe1","aria-pressed","=","true"],
+          ["html_attr","button#lvProbe0","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "turn#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer2",
+          "value": "lvAnswer2"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","另页未给，渴感的强弱不能代填病情。"],
+          ["html_attr","button#lvAnswer2","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "more",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "unknown#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvDegree2",
+          "value": "lvDegree2"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#lvGrade","=","病情较重"],
+          ["html_text","span#lvRecord","=","本人说有点渴。"],
+          ["html_text","span#lvExtent","=","渴感较轻"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvDegree2","aria-pressed","=","true"],
+          ["html_attr","button#lvDegree0","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "heavy",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "more#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvAnswer1",
+          "value": "lvAnswer1"
+        }
+      },
+      "checks": {
+        "separate": [
+          ["html_text","span#lvMark","=","答对了"],
+          ["html_text","span#lvWhy","=","这里只复述另页写的病情较重。"],
+          ["html_attr","button#lvAnswer1","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "thirst",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "heavy#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvNote4",
+          "value": "lvNote4"
+        }
+      },
+      "checks": {
+        "change": [
+          ["html_text","span#lvExtent","=","渴感较强"],
+          ["html_text","span#lvGrade","=","病情较重"],
+          ["html_text","span#lvRecord","=","本人说很渴。"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvNote4","aria-pressed","=","true"]
+        ]
+      }
+    },
+    {
+      "id": "less",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "thirst#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvDegree1",
+          "value": "lvDegree1"
+        }
+      },
+      "checks": {
+        "change": [
+          ["html_text","span#lvGrade","=","病情较轻"],
+          ["html_text","span#lvExtent","=","渴感较强"],
+          ["html_text","span#lvRecord","=","本人说很渴。"],
+          ["html_text","span#lvMark","=","未作答"],
+          ["html_count","span#lvWhy","=",0],
+          ["html_attr","button#lvDegree1","aria-pressed","=","true"],
+          ["html_attr","button#lvDegree2","aria-pressed","=","false"]
+        ]
+      }
+    }
+  ]
+}

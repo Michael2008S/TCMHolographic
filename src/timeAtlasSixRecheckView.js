@@ -36,9 +36,9 @@ function practise(s,exercises,{button,value,choices}){
    <div class="wmPair">${button('Locate','本题回查')}${last?button('Again','再练'):button('Next','下一题')}</div>`
 }
 
-// One frame for the fixed-name lessons. In practice the reading is not
+// One frame for the two-pass lessons. In practice the reading is not
 // constructed at all. Only visible values can reach the live region.
-export function recheckHtml(s,c,back,preview,{modes,exercises,style,notice,reading}){
+export function recheckHtml(s,c,back,preview,{modes,exercises,style,notice,reading,lab=true}){
  const ui=controls(s.kind),{button,choices,value}=ui
  const title=sixLessons.find(([,key])=>key===s.kind)[2]
  const practice=s.mode===3
@@ -66,7 +66,7 @@ export function recheckHtml(s,c,back,preview,{modes,exercises,style,notice,readi
    ${choices('Mode','选择读法',modes,s.mode)}
    ${practice?practise(s,exercises,ui):board()}
   </div>
-  <p id="olNotice">${notice}${practice?'离开练习会清掉本轮记录。':'试读不改主钟。送卦只传六画，带时辰才对时。同支保留分钟，换支取当日时辰中心并结束旧对照。'}</p>`
+  <p id="olNotice">${notice}${practice?'离开练习会清掉本轮记录。':'试读不改主钟。'+(lab?'送卦只传六画，':'')+'带时辰才对时。同支保留分钟，换支取当日时辰中心并结束旧对照。'}</p>`
 }
 
 const practiceFields=['Count','Step','Task','Left','Right','Result','Choices','Reason','Score']

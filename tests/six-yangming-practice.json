@@ -1,0 +1,463 @@
+{
+  "entry_path": "prompts/six-yangming.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "first": [
+          ["html_exists", "button#ymMode3"],
+          ["html_text", "span#ymBranch", "=", "申"]
+        ]
+      }
+    },
+    {
+      "id": "first",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymMode3",
+          "value": "ymMode3"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#ymCount", "=", "1 / 6"],
+          ["html_text", "span#ymStep", "=", "撤前"],
+          ["html_text", "span#ymTask", "=", "这里从本性讲燥。"],
+          ["html_text", "span#ymLeft", "=", "这里说到燥。"],
+          ["html_text", "span#ymRight", "=", "说的是秋令整体收降。"],
+          ["html_exists", "button#ymPick0"],
+          ["html_exists", "button#ymPick1"],
+          ["html_exists", "button#ymPick2"],
+          ["html_count", "button#ymRemove", "=", 0],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "span#ymChoices", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "button#ymNext", "=", 0],
+          ["html_count", "button#ymAgain", "=", 0],
+          ["html_count", "button#olTime", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#olYi", "=", 0],
+          ["html_count", "span#ymBranch", "=", 0],
+          ["html_count", "span#ymClock", "=", 0],
+          ["html_count", "span#ymGua", "=", 0],
+          ["html_count", "button#ymBlind", "=", 0],
+          ["html_count", "button#ymOutline", "=", 0],
+          ["html_count", "span#ymScene0", "=", 0],
+          ["html_count", "span#ymFigure", "=", 0],
+          ["html_count", "span#ymText", "=", 0],
+          ["html_count", "span#ymQuestion", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "try",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "first#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPick1",
+          "value": "ymPick1"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#ymStep", "=", "撤前"],
+          ["html_exists", "button#ymRemove"],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "span#ymReason", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "choose",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "try#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPick0",
+          "value": "ymPick0"
+        }
+      },
+      "checks": {
+        "first": [
+          ["html_text", "span#ymStep", "=", "撤前"],
+          ["html_exists", "button#ymRemove"],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_count", "span#ymResult", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "choose#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymRemove",
+          "value": "ymRemove"
+        }
+      },
+      "checks": {
+        "again": [
+          ["html_text", "span#ymStep", "=", "撤后"],
+          ["html_text", "span#ymLeft", "=", "这里说到燥。"],
+          ["html_count", "span#ymRight", "=", 0],
+          ["html_count", "button#ymRemove", "=", 0],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_exists", "button#ymPick1"],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "span#ymChoices", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "button#ymNext", "=", 0],
+          ["html_count", "button#ymAgain", "=", 0],
+          ["html_count", "button#olTime", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#olYi", "=", 0],
+          ["html_count", "span#ymBranch", "=", 0],
+          ["html_count", "span#ymClock", "=", 0],
+          ["html_count", "span#ymGua", "=", 0],
+          ["html_count", "button#ymBlind", "=", 0],
+          ["html_count", "button#ymOutline", "=", 0],
+          ["html_count", "span#ymScene0", "=", 0],
+          ["html_count", "span#ymFigure", "=", 0],
+          ["html_count", "span#ymText", "=", 0],
+          ["html_count", "span#ymQuestion", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "short",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPick2",
+          "value": "ymPick2"
+        }
+      },
+      "checks": {
+        "again": [
+          ["html_text", "span#ymStep", "=", "撤后"],
+          ["html_exists", "button#ymReveal"],
+          ["html_count", "span#ymRight", "=", 0],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "button#ymRemove", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "reveal",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "short#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymReveal",
+          "value": "ymReveal"
+        }
+      },
+      "checks": {
+        "again": [
+          ["html_text", "span#ymCount", "=", "1 / 6"],
+          ["html_text", "span#ymResult", "=", "支持 → 不足"],
+          ["html_text", "span#ymChoices", "=", "支持 → 不足"],
+          ["html_text", "span#ymReason", "=", "只剩一个燥字，读不出所指的范围。"],
+          ["html_count", "span#ymRight", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_count", "button#ymPick0", "=", 0],
+          ["html_count", "button#ymPick1", "=", 0],
+          ["html_count", "button#ymPick2", "=", 0],
+          ["html_exists", "button#ymLocate"],
+          ["html_exists", "button#ymNext"],
+          ["html_count", "button#ymAgain", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "lookup",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymLocate",
+          "value": "ymLocate"
+        }
+      },
+      "checks": {
+        "again": [
+          ["html_text", "span#ymHost", "=", "阳明燥湿与通降凉辨读"],
+          ["html_text", "span#ymClock", "=", "02:18"],
+          ["html_text", "span#ymQuestion", "=", "甲例的燥怎样读？"],
+          ["html_text", "span#ymBranch", "=", "申"],
+          ["html_count", "span#ymResult", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "reveal#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymNext",
+          "value": "ymNext"
+        }
+      },
+      "checks": {
+        "against": [
+          ["html_text", "span#ymCount", "=", "2 / 6"],
+          ["html_text", "span#ymStep", "=", "撤前"],
+          ["html_text", "span#ymTask", "=", "两例中的燥都指整体的凉。"],
+          ["html_text", "span#ymLeft", "=", "近火一例只谈局部燥热。"],
+          ["html_text", "span#ymRight", "=", "另有一例讲秋令。"],
+          ["html_count", "button#ymRemove", "=", 0],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "span#ymChoices", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "button#ymNext", "=", 0],
+          ["html_count", "button#ymAgain", "=", 0],
+          ["html_count", "button#olTime", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#olYi", "=", 0],
+          ["html_count", "span#ymBranch", "=", 0],
+          ["html_count", "span#ymClock", "=", 0],
+          ["html_count", "span#ymGua", "=", 0],
+          ["html_count", "button#ymBlind", "=", 0],
+          ["html_count", "button#ymOutline", "=", 0],
+          ["html_count", "span#ymScene0", "=", 0],
+          ["html_count", "span#ymFigure", "=", 0],
+          ["html_count", "span#ymText", "=", 0],
+          ["html_count", "span#ymQuestion", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "against",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "next#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPick1",
+          "value": "ymPick1"
+        }
+      },
+      "checks": {
+        "against": [
+          ["html_text", "span#ymCount", "=", "2 / 6"],
+          ["html_exists", "button#ymRemove"],
+          ["html_count", "button#ymReveal", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "keep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "against#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymRemove",
+          "value": "ymRemove"
+        }
+      },
+      "checks": {
+        "against": [
+          ["html_text", "span#ymStep", "=", "撤后"],
+          ["html_text", "span#ymLeft", "=", "近火一例只谈局部燥热。"],
+          ["html_count", "span#ymRight", "=", 0],
+          ["html_count", "button#ymRemove", "=", 0],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "span#ymChoices", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "button#ymNext", "=", 0],
+          ["html_count", "button#ymAgain", "=", 0],
+          ["html_count", "button#olTime", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#olYi", "=", 0],
+          ["html_count", "span#ymBranch", "=", 0],
+          ["html_count", "span#ymClock", "=", 0],
+          ["html_count", "span#ymGua", "=", 0],
+          ["html_count", "button#ymBlind", "=", 0],
+          ["html_count", "button#ymOutline", "=", 0],
+          ["html_count", "span#ymScene0", "=", 0],
+          ["html_count", "span#ymFigure", "=", 0],
+          ["html_count", "span#ymText", "=", 0],
+          ["html_count", "span#ymQuestion", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "mistake",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "keep#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPick2",
+          "value": "ymPick2"
+        }
+      },
+      "checks": {
+        "against": [
+          ["html_text", "span#ymCount", "=", "2 / 6"],
+          ["html_exists", "button#ymReveal"],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "span#ymRight", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "result",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "mistake#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymReveal",
+          "value": "ymReveal"
+        }
+      },
+      "checks": {
+        "against": [
+          ["html_text", "span#ymResult", "=", "相反 → 相反"],
+          ["html_text", "span#ymChoices", "=", "相反 → 不足"],
+          ["html_text", "span#ymReason", "=", "局部燥热这一例仍在，足以反驳。"],
+          ["html_exists", "button#ymLocate"],
+          ["html_exists", "button#ymNext"],
+          ["html_count", "span#ymRight", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymAgain", "=", 0],
+          ["html_count", "button#ymPick0", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "leave",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "result#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymMode0",
+          "value": "ymMode0"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_text", "span#ymBranch", "=", "申"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymCount", "=", 0],
+          ["html_count", "span#ymStep", "=", 0],
+          ["html_count", "span#ymTask", "=", 0],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "span#ymChoices", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "span#ymReason", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "restart",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "leave#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymMode3",
+          "value": "ymMode3"
+        }
+      },
+      "checks": {
+        "clear": [
+          ["html_text", "span#ymCount", "=", "1 / 6"],
+          ["html_text", "span#ymStep", "=", "撤前"],
+          ["html_text", "span#ymTask", "=", "这里从本性讲燥。"],
+          ["html_text", "span#ymLeft", "=", "这里说到燥。"],
+          ["html_text", "span#ymRight", "=", "说的是秋令整体收降。"],
+          ["html_count", "button#ymRemove", "=", 0],
+          ["html_count", "button#ymReveal", "=", 0],
+          ["html_exists", "button#ymPick0"],
+          ["html_exists", "button#ymPick1"],
+          ["html_exists", "button#ymPick2"],
+          ["html_count", "span#ymResult", "=", 0],
+          ["html_count", "span#ymReason", "=", 0],
+          ["html_count", "span#ymChoices", "=", 0],
+          ["html_count", "span#ymScore", "=", 0],
+          ["html_count", "button#ymLocate", "=", 0],
+          ["html_count", "button#ymNext", "=", 0],
+          ["html_count", "button#ymAgain", "=", 0],
+          ["html_count", "button#olTime", "=", 0],
+          ["html_count", "button#olGrid", "=", 0],
+          ["html_count", "button#olYi", "=", 0],
+          ["html_count", "span#ymBranch", "=", 0],
+          ["html_count", "span#ymClock", "=", 0],
+          ["html_count", "span#ymGua", "=", 0],
+          ["html_count", "button#ymBlind", "=", 0],
+          ["html_count", "button#ymOutline", "=", 0],
+          ["html_count", "span#ymScene0", "=", 0],
+          ["html_count", "span#ymFigure", "=", 0],
+          ["html_count", "span#ymText", "=", 0],
+          ["html_count", "span#ymQuestion", "=", 0]
+        ]
+      }
+    }
+  ]
+}

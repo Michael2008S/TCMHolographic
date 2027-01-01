@@ -1,5 +1,6 @@
 // Prompt: prompts/six-context.prompt.md
 
+import {sixLessons} from './timeAtlasSixEntries.js'
 import {windowColumns} from './timeAtlasSixWindowsData.js'
 import {chapters,degrees,references,routes,seasons,senses} from './timeAtlasSixContextData.js'
 import {names,modes,compareSeason,readRoute,readEssay,contextQuiz,questionSet} from './timeAtlasSixContext.js'
@@ -137,10 +138,8 @@ function practiceBoard(s){
    </div>
    ${button('Spatial','按本题的行与时辰看三维辨读')}
    ${button('Timing','按本题的行与时辰看时相与方义')}
-   ${button('Sleep','回查少阴寤寐辨读')}
-   ${button('Transition','回查厥阴交接与厥热辨读')}
-   ${button('Bearing','回查太阴承载与四时辨读')}
-   ${button('Shaoyang','回查少阳窍位与脉文辨读')}
+   ${button('Levels','按本题的行与时辰看病与证')}
+   ${sixLessons.map(([suffix,,label,fixed])=>fixed?button(suffix,'回查'+label):'').join('')}
    ${last?recap(cards,s.round):''}
    ${last?button('Again','再练本列'):button('Next','下一题')}`
 }

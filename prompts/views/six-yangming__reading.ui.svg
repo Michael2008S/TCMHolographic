@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="804" height="1070" viewBox="0 0 804 1070">
+ <title>阳明燥湿与通降凉辨读</title>
+ <desc>两幅写着燥的示意并排，甲以秋叶表示收降，乙以烘晾湿布表示局部变化。选取范围后再答。下方回查前十二课，另有试读与对时。</desc>
+ <rect width="804" height="1070" fill="#061c1d"/>
+ <rect x="22" y="16" width="760" height="1038" rx="16" fill="#0c2527" stroke="#426b66"/>
+ <g font-family="PingFang SC, Hiragino Sans GB, sans-serif">
+  <g aria-label="标题与时辰">
+   <text x="55" y="68" fill="#ffd391" font-size="23" text-anchor="start" font-weight="bold">阳明燥湿与通降凉辨读</text>
+   <text x="337" y="65" fill="#8ce2cb" font-size="15" text-anchor="start">阳明 · 试读申时 · 否卦</text>
+   <text x="507" y="65" fill="#bdd2cf" font-size="13" text-anchor="start">钟表 02:18</text>
+   <rect x="650" y="32" width="96" height="41" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="698" y="57.6" fill="#e4f4ef" font-size="15" text-anchor="middle">返回原处</text>
+   <path d="M55 90H749" stroke="#365756"/>
+   <rect x="55" y="105" width="168" height="40" rx="7" fill="#234f47" stroke="#83d6c0"/>
+   <text x="139" y="130.1" fill="#abf4dd" font-size="15" text-anchor="middle" font-weight="bold">两处说燥</text>
+   <rect x="230" y="105" width="168" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="314" y="130.1" fill="#e4f4ef" font-size="15" text-anchor="middle">需讼取象</text>
+   <rect x="405" y="105" width="168" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="489" y="130.1" fill="#e4f4ef" font-size="15" text-anchor="middle">胃家实</text>
+   <rect x="580" y="105" width="168" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="664" y="130.1" fill="#e4f4ef" font-size="15" text-anchor="middle">撤去再答</text>
+  </g>
+  <g transform="translate(55 159)" aria-label="甲例">
+   <rect x="0" y="0" width="340" height="181" rx="12" fill="#123a36" stroke="#93dcc6"/>
+   <text x="19" y="31" fill="#8fe4cc" font-size="17" text-anchor="start">甲例</text>
+   <text x="66" y="31" fill="#9ad8cb" font-size="13" text-anchor="start">正在查</text>
+   <rect x="241" y="10" width="87" height="33" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="284.5" y="30.92" fill="#e4f4ef" font-size="13" text-anchor="middle">撤去线索</text>
+   <g transform="translate(118 14)" fill="none" stroke="#9cdac7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="52" cy="41" r="36" fill="#17473e" stroke="none"/>
+    <path d="M8 16Q33 18 45 40M35 36L45 40L44 29M96 16Q71 18 59 40M69 36L59 40L60 29M52 49V73M45 65L52 73L59 65"/>
+    <path d="M15 82H89M31 90H73" stroke="#6faca0"/>
+    <path d="M52 29Q33 17 51 0Q68 14 52 29Z" fill="#ecc479" stroke="none"/>
+   </g>
+   <text x="170" y="130" fill="#ffd391" font-size="23" text-anchor="middle" font-weight="bold">燥</text>
+   <text x="170" y="161" fill="#e6f2f0" font-size="17" text-anchor="middle">秋令收降，蒸动渐少。</text>
+  </g>
+  <g transform="translate(408 159)" aria-label="乙例">
+   <rect x="0" y="0" width="340" height="181" rx="12" fill="#112f31" stroke="#406968"/>
+   <text x="19" y="31" fill="#c6e3da" font-size="17" text-anchor="start">乙例</text>
+   <rect x="241" y="10" width="87" height="33" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="284.5" y="30.92" fill="#e4f4ef" font-size="13" text-anchor="middle">撤去线索</text>
+   <g transform="translate(110 7)" fill="none" stroke="#9cdac7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="60" cy="49" r="39" fill="#173f3b" stroke="none"/>
+    <path d="M10 37Q54 45 108 37M25 39L29 73Q58 78 92 73L96 39" fill="#2e6259"/>
+    <path d="M46 42L48 69M74 42L72 69" stroke="#87beae"/>
+    <path d="M41 30C50 21 35 18 43 8M60 28C69 19 53 13 61 2M79 30C88 21 72 18 81 8"/>
+    <path d="M37 95Q29 88 40 80Q40 86 47 89Q49 87 49 84Q54 91 47 95ZM57 95Q50 89 62 78Q61 85 68 89Q71 87 71 84Q75 92 68 95ZM80 95Q75 91 84 83Q85 90 91 94Z" fill="#ebaf70" stroke="none"/>
+    <path d="M21 99H102" stroke="#dca067"/>
+   </g>
+   <text x="170" y="130" fill="#ffd391" font-size="23" text-anchor="middle" font-weight="bold">燥</text>
+   <text x="170" y="161" fill="#e6f2f0" font-size="17" text-anchor="middle">湿布近火，布面渐干。</text>
+  </g>
+  <text x="55" y="370" fill="#bed6d1" font-size="14" text-anchor="start">同一个字，先看讲的是全局还是一处。撤去一例，另一例照旧。</text>
+  <g aria-label="换查与作答">
+   <rect x="55" y="390" width="693" height="168" rx="12" fill="#103031" stroke="#3f6966"/>
+   <rect x="71" y="404" width="326" height="35" rx="7" fill="#234f47" stroke="#83d6c0"/>
+   <text x="234" y="426.6" fill="#abf4dd" font-size="15" text-anchor="middle" font-weight="bold">查甲</text>
+   <rect x="406" y="404" width="326" height="35" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="569" y="426.6" fill="#e4f4ef" font-size="15" text-anchor="middle">查乙</text>
+   <text x="72" y="475" fill="#ffd391" font-size="18" text-anchor="start" font-weight="bold">甲例的燥怎样读？</text>
+   <text x="729" y="474" fill="#a6e7d7" font-size="14" text-anchor="end">未作答</text>
+   <rect x="71" y="495" width="215" height="41" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="178.5" y="520.6" fill="#e4f4ef" font-size="15" text-anchor="middle">从本讲凉</text>
+   <rect x="294" y="495" width="215" height="41" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="520.6" fill="#e4f4ef" font-size="15" text-anchor="middle">从标讲热</text>
+   <rect x="517" y="495" width="215" height="41" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="624.5" y="520.6" fill="#e4f4ef" font-size="15" text-anchor="middle">依据不足</text>
+  </g>
+  <path d="M55 578H748" stroke="#365756"/>
+  <g aria-label="带着阳明回查十二课">
+   <text x="55" y="612" fill="#8ee7cf" font-size="16" text-anchor="start" font-weight="bold">带着阳明这一行回查</text>
+   <rect x="640" y="590" width="108" height="35" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="694" y="612.26" fill="#e4f4ef" font-size="14" text-anchor="middle">按本列盲练</text>
+   <rect x="55" y="638" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="167.5" y="663.1" fill="#e4f4ef" font-size="15" text-anchor="middle">六经提纲</text>
+   <rect x="289" y="638" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="663.1" fill="#e4f4ef" font-size="15" text-anchor="middle">同症异机对读</text>
+   <rect x="523" y="638" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="635.5" y="663.1" fill="#e4f4ef" font-size="15" text-anchor="middle">三阴三阳开合枢</text>
+   <rect x="55" y="687" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="167.5" y="712.1" fill="#e4f4ef" font-size="15" text-anchor="middle">六经时相辨析</text>
+   <rect x="289" y="687" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="712.1" fill="#e4f4ef" font-size="15" text-anchor="middle">病机关键条件</text>
+   <rect x="523" y="687" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="635.5" y="712.1" fill="#e4f4ef" font-size="15" text-anchor="middle">四时脉与方论异读</text>
+   <rect x="55" y="736" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="167.5" y="761.1" fill="#e4f4ef" font-size="15" text-anchor="middle">六经三维辨读</text>
+   <rect x="289" y="736" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="761.1" fill="#e4f4ef" font-size="15" text-anchor="middle">六经时相与方义</text>
+   <rect x="523" y="736" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="635.5" y="761.1" fill="#e4f4ef" font-size="15" text-anchor="middle">少阴寤寐辨读</text>
+   <rect x="55" y="785" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="167.5" y="810.1" fill="#e4f4ef" font-size="15" text-anchor="middle">厥阴交接与厥热辨读</text>
+   <rect x="289" y="785" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="810.1" fill="#e4f4ef" font-size="15" text-anchor="middle">太阴承载与四时辨读</text>
+   <rect x="523" y="785" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="635.5" y="810.1" fill="#e4f4ef" font-size="15" text-anchor="middle">少阳窍位与脉文辨读</text>
+  </g>
+  <g aria-label="试读与对时">
+   <text x="55" y="858" fill="#8ee7cf" font-size="16" text-anchor="start">阳明 · 试读申酉戌</text>
+   <rect x="55" y="873" width="225" height="40" rx="7" fill="#234f47" stroke="#83d6c0"/>
+   <text x="167.5" y="898.1" fill="#abf4dd" font-size="15" text-anchor="middle" font-weight="bold">申时 · 否</text>
+   <rect x="289" y="873" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="898.1" fill="#e4f4ef" font-size="15" text-anchor="middle">酉时 · 观</text>
+   <rect x="523" y="873" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="635.5" y="898.1" fill="#e4f4ef" font-size="15" text-anchor="middle">戌时 · 剥</text>
+   <rect x="55" y="923" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="167.5" y="948.1" fill="#e4f4ef" font-size="15" text-anchor="middle">看时相对读</text>
+   <rect x="289" y="923" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="401.5" y="948.1" fill="#e4f4ef" font-size="15" text-anchor="middle">带到天人时序</text>
+   <rect x="523" y="923" width="225" height="40" rx="7" fill="#143637" stroke="#436b68"/>
+   <text x="635.5" y="948.1" fill="#e4f4ef" font-size="15" text-anchor="middle">带到医易同观</text>
+   <text x="55" y="998" fill="#bbd2ce" font-size="14" text-anchor="start">仅供传统文献辨读。示意图不代表气象或人体测量，不用于判断个人病情。</text>
+   <text x="55" y="1023" fill="#bbd2ce" font-size="14" text-anchor="start">试读不改主钟。送卦只传六画，带时辰才对时。同支保留分钟，换支取当日时辰中心。</text>
+  </g>
+ </g>
+</svg>

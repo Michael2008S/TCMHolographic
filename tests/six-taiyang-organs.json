@@ -1,0 +1,347 @@
+{
+  "entry_path": "prompts/six-taiyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "store": [
+          ["html_exists","button#hsOrgan0"],
+          ["html_exists","button#hsOrgan1"],
+          ["html_exists","button#hsOrgan2"],
+          ["html_exists","button#hsText"],
+          ["html_exists","button#hsGloss"],
+          ["html_exists","button#hsWater"],
+          ["html_exists","button#hsMode1"],
+          ["html_exists","button#hsMode2"],
+          ["html_exists","button#hsMode3"],
+          ["html_exists","button#hsAnswer0"],
+          ["html_exists","button#hsAnswer1"],
+          ["html_exists","button#hsAnswer2"],
+          ["html_exists","button#hsBack"],
+          ["html_text","span#hsName","=","太阳"],
+          ["html_text","span#hsBranch","=","巳"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_text","span#hsClock","=","02:18"],
+          ["html_text","span#hsTopic","=","膀胱"],
+          ["html_text","span#hsPair","=","足太阳之腑"],
+          ["html_text","span#hsFact","=","藏津液，说到排出还要看气化。"],
+          ["html_text","span#hsExtra","=","讲者由水府想到贯穿太阳篇的水。"],
+          ["html_text","span#hsQuestion","=","排出与气化相连，凭哪一栏？"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_count","span#hsWhy","=",0],
+          ["html_count","span#hsLine","=",0],
+          ["html_count","span#hsTask","=",0]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsGloss",
+          "value": "hsGloss"
+        }
+      },
+      "checks": {
+        "store": [
+          ["html_text","span#hsFact","=","藏津液，说到排出还要看气化。"],
+          ["html_count","span#hsExtra","=",0],
+          ["html_exists","button#hsGloss"],
+          ["html_exists","button#hsWater"]
+        ]
+      }
+    },
+    {
+      "id": "store",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer0",
+          "value": "hsAnswer0"
+        }
+      },
+      "checks": {
+        "store": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","职能栏已把气化与排出连在一起。"],
+          ["html_count","span#hsExtra","=",0]
+        ]
+      }
+    },
+    {
+      "id": "small",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "store#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsOrgan1",
+          "value": "hsOrgan1"
+        }
+      },
+      "checks": {
+        "receive": [
+          ["html_text","span#hsTopic","=","小肠"],
+          ["html_text","span#hsPair","=","手太阳之腑"],
+          ["html_text","span#hsFact","=","受盛、化物，谈承接与变化。"],
+          ["html_text","span#hsQuestion","=","拆读盛字来谈供养，凭哪一栏？"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_count","span#hsExtra","=",0],
+          ["html_count","span#hsWhy","=",0],
+          ["html_exists","button#hsWater"]
+        ]
+      }
+    },
+    {
+      "id": "missing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "small#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer2",
+          "value": "hsAnswer2"
+        }
+      },
+      "checks": {
+        "receive": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","要找的那一栏已经撤去，另一栏不能代答。"],
+          ["html_count","span#hsExtra","=",0]
+        ]
+      }
+    },
+    {
+      "id": "show",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "missing#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsGloss",
+          "value": "hsGloss"
+        }
+      },
+      "checks": {
+        "receive": [
+          ["html_text","span#hsExtra","=","旧注合读受盛。讲者单拈盛字，借精谷谈供养。"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_count","span#hsWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "try",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "show#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer0",
+          "value": "hsAnswer0"
+        }
+      },
+      "checks": {
+        "receive": [
+          ["html_text","span#hsMark","=","再想一想"],
+          ["html_text","span#hsWhy","=","拆字说供养是讲者的一种读法。"]
+        ]
+      }
+    },
+    {
+      "id": "amend",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "try#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer1",
+          "value": "hsAnswer1"
+        }
+      },
+      "checks": {
+        "receive": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","拆字说供养是讲者的一种读法。"]
+        ]
+      }
+    },
+    {
+      "id": "lung",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "amend#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsOrgan2",
+          "value": "hsOrgan2"
+        }
+      },
+      "checks": {
+        "lung": [
+          ["html_text","span#hsTopic","=","肺"],
+          ["html_text","span#hsPair","=","另段参读"],
+          ["html_text","span#hsFact","=","另段谈肺朝百脉，也称肺为水之上源。"],
+          ["html_text","span#hsExtra","=","讲者由肺居高联想到太阳，两腑的名单照旧。"],
+          ["html_text","span#hsQuestion","=","从肺居高联系到太阳，凭哪一栏？"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_count","span#hsWhy","=",0],
+          ["html_exists","button#hsWater"]
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "lung#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer1",
+          "value": "hsAnswer1"
+        }
+      },
+      "checks": {
+        "lung": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","这里借高位来参读，肺没有列入两腑。"]
+        ]
+      }
+    },
+    {
+      "id": "hide",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "other#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsText",
+          "value": "hsText"
+        }
+      },
+      "checks": {
+        "lung": [
+          ["html_count","span#hsFact","=",0],
+          ["html_count","button#hsWater","=",0],
+          ["html_exists","button#hsText"],
+          ["html_count","span#hsWhy","=",0],
+          ["html_text","span#hsTopic","=","肺"],
+          ["html_text","span#hsPair","=","另段参读"],
+          ["html_text","span#hsExtra","=","讲者由肺居高联想到太阳，两腑的名单照旧。"],
+          ["html_text","span#hsMark","=","未作答"]
+        ]
+      }
+    },
+    {
+      "id": "only",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "hide#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer1",
+          "value": "hsAnswer1"
+        }
+      },
+      "checks": {
+        "lung": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","这里借高位来参读，肺没有列入两腑。"],
+          ["html_count","span#hsFact","=",0],
+          ["html_count","button#hsWater","=",0]
+        ]
+      }
+    },
+    {
+      "id": "bladder",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsWater",
+          "value": "hsWater"
+        }
+      },
+      "checks": {
+        "locate": [
+          ["html_text","span#hsHost","=","膀胱 · 下行与贮排"],
+          ["html_text","span#hsClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "intestine",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "small#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsWater",
+          "value": "hsWater"
+        }
+      },
+      "checks": {
+        "locate": [
+          ["html_text","span#hsHost","=","小肠 · 转输与布散"],
+          ["html_text","span#hsClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "lungs",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "lung#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsWater",
+          "value": "hsWater"
+        }
+      },
+      "checks": {
+        "locate": [
+          ["html_text","span#hsHost","=","肺 · 宣发向外"],
+          ["html_text","span#hsClock","=","02:18"]
+        ]
+      }
+    }
+  ]
+}

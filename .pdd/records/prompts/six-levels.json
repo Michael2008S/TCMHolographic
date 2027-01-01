@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-levels.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "854f41baafbdf2ebc3f601c014133e050a486f8ff1a5afe2760165a26a2936ec"
+    },
+    "contracts": {},
+    "prompt_sha256": "dfed693f107afbfbf890647a30cd22e8cc2e328e1b15118b2e64201b1bbcbd4b",
+    "scenarios": {
+      "tests/six-levels-links.json": "ebdc1a68f30459d3dbca158b18d0eae7dfa2741ba7b9e0f2a2ee0333f1dfde0e",
+      "tests/six-levels-notes.json": "3b0d234e30c71322cf97b2b07f7fe825f1e867cdbc14d645279a0c2a42ba0071",
+      "tests/six-levels-pair.json": "fce4c941346cc351e6fce0d0c89ff42f7bde49769cd27ccacd4b1a3369915b3c",
+      "tests/six-levels-practice.json": "07fcfb495db054821d72e05d46e09a3bdc79126092385ec87cd847b2b41a45a4",
+      "tests/six-levels-terms.json": "b8d0b664850c71f7151d7a6649793858fb899e82ec0e5ab21aefd86319cd4b2e"
+    },
+    "stories": {
+      "user_stories/six-levels-links.md": "6754f781e2928a2136edaa0cdf32b039bea4e9bbf6fcb30afe215136eef48383",
+      "user_stories/six-levels-notes.md": "ccdb34669e558bee19d34a423a0e2143795a31a1228944df967623cb6250f42c",
+      "user_stories/six-levels-pair.md": "7fa7abd6fcb923598d62fca8e3fcc975f8fedcf9caad5fb3faabd526a64ae6b3",
+      "user_stories/six-levels-practice.md": "7cfbce73def6d5d765f4a4c5811fb480909753518d617eaa33e3d412947f4e3e",
+      "user_stories/six-levels-terms.md": "829fa48cf2cc792c7c14a71f0b129fe16a6375daf62eaf9018649a1ff0223142"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

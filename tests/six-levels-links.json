@@ -1,0 +1,327 @@
+{
+  "entry_path": "prompts/six-levels.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "root": [
+          ["html_text","span#lvHost","=","六经病与证层次辨读"],
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","丑"],
+          ["html_text","span#lvGua","=","临"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_attr","button#lvMode0","aria-pressed","=","true"],
+          ["html_exists","button#lvOutline"],
+          ["html_exists","button#lvEvidence"],
+          ["html_exists","button#lvGates"],
+          ["html_exists","button#lvPhases"],
+          ["html_exists","button#lvKeys"],
+          ["html_exists","button#lvContext"],
+          ["html_exists","button#lvSpatial"],
+          ["html_exists","button#lvTiming"],
+          ["html_exists","button#lvSleep"],
+          ["html_exists","button#lvTransition"],
+          ["html_exists","button#lvBearing"],
+          ["html_exists","button#lvShaoyang"],
+          ["html_exists","button#lvYangming"],
+          ["html_exists","button#lvTaiyang"],
+          ["html_exists","button#lvBlind"],
+          ["html_exists","button#olHour0"],
+          ["html_exists","button#olHour1"],
+          ["html_exists","button#olHour2"],
+          ["html_exists","button#olGrid"],
+          ["html_exists","button#olTime"],
+          ["html_exists","button#olYi"]
+        ]
+      }
+    },
+    {
+      "id": "gates",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvGates",
+          "value": "lvGates"
+        }
+      },
+      "checks": {
+        "root": [
+          ["html_text","span#lvHost","=","三阴三阳开合枢"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "phases",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvPhases",
+          "value": "lvPhases"
+        }
+      },
+      "checks": {
+        "root": [
+          ["html_text","span#lvHost","=","六经时相辨析"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "context",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvContext",
+          "value": "lvContext"
+        }
+      },
+      "checks": {
+        "course": [
+          ["html_text","span#lvHost","=","四时脉与方论异读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "spatial",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvSpatial",
+          "value": "lvSpatial"
+        }
+      },
+      "checks": {
+        "course": [
+          ["html_text","span#lvHost","=","六经三维辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "timing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvTiming",
+          "value": "lvTiming"
+        }
+      },
+      "checks": {
+        "course": [
+          ["html_text","span#lvHost","=","六经时相与方义"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvSleep",
+          "value": "lvSleep"
+        }
+      },
+      "checks": {
+        "fixed": [
+          ["html_text","span#lvHost","=","少阴寤寐辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "transition",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvTransition",
+          "value": "lvTransition"
+        }
+      },
+      "checks": {
+        "fixed": [
+          ["html_text","span#lvHost","=","厥阴交接与厥热辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "bearing",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvBearing",
+          "value": "lvBearing"
+        }
+      },
+      "checks": {
+        "fixed": [
+          ["html_text","span#lvHost","=","太阴承载与四时辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "shaoyang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvShaoyang",
+          "value": "lvShaoyang"
+        }
+      },
+      "checks": {
+        "fixed": [
+          ["html_text","span#lvHost","=","少阳窍位与脉文辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "yangming",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvYangming",
+          "value": "lvYangming"
+        }
+      },
+      "checks": {
+        "fixed": [
+          ["html_text","span#lvHost","=","阳明燥湿与通降凉辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "taiyang",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "lvTaiyang",
+          "value": "lvTaiyang"
+        }
+      },
+      "checks": {
+        "fixed": [
+          ["html_text","span#lvHost","=","太阳寒水与气化辨读"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "oltime",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "time": [
+          ["html_text","span#lvHost","=","时序藏象"],
+          ["html_text","span#lvClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "night",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour0",
+          "value": "olHour0"
+        }
+      },
+      "checks": {
+        "time": [
+          ["html_text","span#lvName","=","太阴"],
+          ["html_text","span#lvBranch","=","亥"],
+          ["html_text","span#lvGua","=","坤"],
+          ["html_text","span#lvClock","=","02:18"],
+          ["html_attr","button#olHour0","aria-pressed","=","true"],
+          ["html_attr","button#olHour2","aria-pressed","=","false"]
+        ]
+      }
+    },
+    {
+      "id": "olyi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "night#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "time": [
+          ["html_text","span#lvHost","=","十二消息"],
+          ["html_text","span#lvClock","=","22:00"]
+        ]
+      }
+    }
+  ]
+}

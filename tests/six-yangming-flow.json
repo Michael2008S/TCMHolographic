@@ -1,0 +1,385 @@
+{
+  "entry_path": "prompts/six-yangming.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "alternate": [
+          ["html_exists", "button#ymMode2"],
+          ["html_text", "span#ymBranch", "=", "申"],
+          ["html_text", "span#ymName", "=", "阳明"]
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymMode2",
+          "value": "ymMode2"
+        }
+      },
+      "checks": {
+        "alternate": [
+          ["html_text", "span#ymText", "=", "胃家实"],
+          ["html_text", "span#ymStomach0", "=", "虚"],
+          ["html_text", "span#ymBowel0", "=", "实"],
+          ["html_text", "span#ymStomach1", "=", "实"],
+          ["html_text", "span#ymBowel1", "=", "虚"],
+          ["html_text", "span#ymWord0", "=", "六腑传行"],
+          ["html_text", "span#ymWord1", "=", "向下而行"],
+          ["html_text", "span#ymWord2", "=", "收敛之凉"],
+          ["html_text", "span#ymEdge0", "=", "通降相成"],
+          ["html_text", "span#ymEdge1", "=", "降凉相伴"],
+          ["html_text", "span#ymJoin", "=", "借虚实相替看传行。"],
+          ["html_text", "span#ymQuestion", "=", "这两幅图支持哪种读法？"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_exists", "button#ymSwap"],
+          ["html_exists", "button#ymGut"],
+          ["html_exists", "button#ymTheory"],
+          ["html_exists", "button#ymPart0"],
+          ["html_exists", "button#ymPart1"],
+          ["html_exists", "button#ymPart2"]
+        ]
+      }
+    },
+    {
+      "id": "alternate",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "flow#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer0",
+          "value": "ymAnswer0"
+        }
+      },
+      "checks": {
+        "alternate": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "胃与肠在两幅图里交换了虚实。"]
+        ]
+      }
+    },
+    {
+      "id": "swap",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "alternate#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymSwap",
+          "value": "ymSwap"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#ymText", "=", "胃家实"],
+          ["html_text", "span#ymStomach0", "=", "虚"],
+          ["html_text", "span#ymBowel0", "=", "实"],
+          ["html_text", "span#ymStomach1", "=", "实"],
+          ["html_text", "span#ymBowel1", "=", "实"],
+          ["html_text", "span#ymJoin", "=", "讲者用通、降、凉三者有失来解释胃肠同实。"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymWhy", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "swap#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer1",
+          "value": "ymAnswer1"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "后图的胃和肠都标实，读到了家的范围。"]
+        ]
+      }
+    },
+    {
+      "id": "withdraw",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymGut",
+          "value": "ymGut"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#ymText", "=", "胃家实"],
+          ["html_text", "span#ymStomach0", "=", "虚"],
+          ["html_text", "span#ymBowel0", "=", "实"],
+          ["html_text", "span#ymStomach1", "=", "实"],
+          ["html_text", "span#ymEdge0", "=", "通降相成"],
+          ["html_text", "span#ymEdge1", "=", "降凉相伴"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymBowel1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0],
+          ["html_count", "button#ymSwap", "=", 0],
+          ["html_count", "span#ymWhy", "=", 0],
+          ["html_exists", "button#ymGut"]
+        ]
+      }
+    },
+    {
+      "id": "short",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "withdraw#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymAnswer2",
+          "value": "ymAnswer2"
+        }
+      },
+      "checks": {
+        "together": [
+          ["html_text", "span#ymMark", "=", "答对了"],
+          ["html_text", "span#ymWhy", "=", "缺了后图的肠栏，不能拿讲解来补。"]
+        ]
+      }
+    },
+    {
+      "id": "down",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "short#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPart1",
+          "value": "ymPart1"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#ymWord0", "=", "六腑传行"],
+          ["html_text", "span#ymWord2", "=", "收敛之凉"],
+          ["html_text", "span#ymMark", "=", "未作答"],
+          ["html_count", "span#ymBowel1", "=", 0],
+          ["html_count", "span#ymWord1", "=", 0],
+          ["html_count", "span#ymEdge0", "=", 0],
+          ["html_count", "span#ymEdge1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0],
+          ["html_count", "span#ymWhy", "=", 0],
+          ["html_exists", "button#ymPart1"]
+        ]
+      }
+    },
+    {
+      "id": "gut",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "down#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymGut",
+          "value": "ymGut"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#ymText", "=", "胃家实"],
+          ["html_text", "span#ymStomach0", "=", "虚"],
+          ["html_text", "span#ymBowel0", "=", "实"],
+          ["html_text", "span#ymStomach1", "=", "实"],
+          ["html_text", "span#ymBowel1", "=", "实"],
+          ["html_count", "span#ymWord1", "=", 0],
+          ["html_count", "span#ymEdge0", "=", 0],
+          ["html_count", "span#ymEdge1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0],
+          ["html_exists", "button#ymSwap"]
+        ]
+      }
+    },
+    {
+      "id": "pass",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "gut#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPart0",
+          "value": "ymPart0"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#ymWord2", "=", "收敛之凉"],
+          ["html_count", "span#ymWord0", "=", 0],
+          ["html_count", "span#ymWord1", "=", 0],
+          ["html_count", "span#ymEdge0", "=", 0],
+          ["html_count", "span#ymEdge1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "one",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "pass#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPart1",
+          "value": "ymPart1"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#ymWord1", "=", "向下而行"],
+          ["html_text", "span#ymWord2", "=", "收敛之凉"],
+          ["html_text", "span#ymEdge1", "=", "降凉相伴"],
+          ["html_count", "span#ymWord0", "=", 0],
+          ["html_count", "span#ymEdge0", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "cold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "both#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPart2",
+          "value": "ymPart2"
+        }
+      },
+      "checks": {
+        "middle": [
+          ["html_text", "span#ymWord0", "=", "六腑传行"],
+          ["html_text", "span#ymWord1", "=", "向下而行"],
+          ["html_text", "span#ymEdge0", "=", "通降相成"],
+          ["html_count", "span#ymWord2", "=", 0],
+          ["html_count", "span#ymEdge1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0]
+        ]
+      }
+    },
+    {
+      "id": "close",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "cold#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymTheory",
+          "value": "ymTheory"
+        }
+      },
+      "checks": {
+        "brief": [
+          ["html_text", "span#ymText", "=", "胃家实"],
+          ["html_text", "span#ymStomach0", "=", "虚"],
+          ["html_text", "span#ymBowel0", "=", "实"],
+          ["html_text", "span#ymStomach1", "=", "实"],
+          ["html_text", "span#ymBowel1", "=", "实"],
+          ["html_count", "span#ymWord0", "=", 0],
+          ["html_count", "span#ymWord1", "=", 0],
+          ["html_count", "span#ymWord2", "=", 0],
+          ["html_count", "span#ymEdge0", "=", 0],
+          ["html_count", "span#ymEdge1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0],
+          ["html_count", "button#ymPart0", "=", 0],
+          ["html_count", "button#ymPart1", "=", 0],
+          ["html_count", "button#ymPart2", "=", 0],
+          ["html_exists", "button#ymTheory"]
+        ]
+      }
+    },
+    {
+      "id": "resume",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "close#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymTheory",
+          "value": "ymTheory"
+        }
+      },
+      "checks": {
+        "brief": [
+          ["html_text", "span#ymEdge0", "=", "通降相成"],
+          ["html_count", "span#ymWord2", "=", 0],
+          ["html_count", "span#ymEdge1", "=", 0],
+          ["html_count", "span#ymJoin", "=", 0],
+          ["html_exists", "button#ymPart2"]
+        ]
+      }
+    },
+    {
+      "id": "all",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "resume#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "ymPart2",
+          "value": "ymPart2"
+        }
+      },
+      "checks": {
+        "brief": [
+          ["html_text", "span#ymText", "=", "胃家实"],
+          ["html_text", "span#ymStomach0", "=", "虚"],
+          ["html_text", "span#ymBowel0", "=", "实"],
+          ["html_text", "span#ymStomach1", "=", "实"],
+          ["html_text", "span#ymBowel1", "=", "实"],
+          ["html_text", "span#ymWord0", "=", "六腑传行"],
+          ["html_text", "span#ymWord1", "=", "向下而行"],
+          ["html_text", "span#ymWord2", "=", "收敛之凉"],
+          ["html_text", "span#ymEdge0", "=", "通降相成"],
+          ["html_text", "span#ymEdge1", "=", "降凉相伴"],
+          ["html_text", "span#ymJoin", "=", "讲者用通、降、凉三者有失来解释胃肠同实。"]
+        ]
+      }
+    }
+  ]
+}

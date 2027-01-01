@@ -1,0 +1,377 @@
+{
+  "entry_path": "prompts/six-taiyang.prompt.md",
+  "steps": [
+    {
+      "id": "open",
+      "op": "render",
+      "input": {
+        "state": {}
+      },
+      "checks": {
+        "rise": [
+          ["html_exists","button#hsMode2"],
+          ["html_text","span#hsName","=","太阳"],
+          ["html_text","span#hsBranch","=","巳"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_text","span#hsClock","=","02:18"],
+          ["html_count","span#hsWhole","=",0],
+          ["html_count","button#hsAsk1","=",0]
+        ]
+      }
+    },
+    {
+      "id": "read",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "open#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsMode2",
+          "value": "hsMode2"
+        }
+      },
+      "checks": {
+        "rise": [
+          ["html_text","span#hsSource0","=","水"],
+          ["html_text","span#hsSource1","=","阳"],
+          ["html_text","span#hsSource2","=","寒"],
+          ["html_text","span#hsWay0","=","水气上蒸为云。"],
+          ["html_text","span#hsLink0","=","经证举汗，借上升的一侧作比。"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsLink1","=","腑证举渴，借雨未降、地面干作比。"],
+          ["html_text","span#hsWhole","=","上蒸与下降相接，合看一轮。"],
+          ["html_text","span#hsQuestion","=","这里拿汗出比哪一侧？"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_text","span#hsGua","=","乾"],
+          ["html_exists","button#hsAsk0"],
+          ["html_exists","button#hsAsk1"],
+          ["html_exists","button#hsPart0"],
+          ["html_exists","button#hsPart1"],
+          ["html_exists","button#hsPart2"],
+          ["html_exists","button#hsBridge"],
+          ["html_exists","button#hsAnswer0"],
+          ["html_exists","button#hsAnswer1"],
+          ["html_exists","button#hsAnswer2"],
+          ["html_exists","button#olHour1"],
+          ["html_exists","button#olHour2"],
+          ["html_count","span#hsFact","=",0],
+          ["html_count","span#hsWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsPart1",
+          "value": "hsPart1"
+        }
+      },
+      "checks": {
+        "rise": [
+          ["html_text","span#hsSource0","=","水"],
+          ["html_text","span#hsSource2","=","寒"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsLink1","=","腑证举渴，借雨未降、地面干作比。"],
+          ["html_text","span#hsQuestion","=","这里拿汗出比哪一侧？"],
+          ["html_count","span#hsSource1","=",0],
+          ["html_count","span#hsWay0","=",0],
+          ["html_count","span#hsLink0","=",0],
+          ["html_count","span#hsWhole","=",0],
+          ["html_exists","button#hsPart1"]
+        ]
+      }
+    },
+    {
+      "id": "thirst",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "remove#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAsk1",
+          "value": "hsAsk1"
+        }
+      },
+      "checks": {
+        "fall": [
+          ["html_text","span#hsQuestion","=","这里拿口渴比哪一侧？"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsLink1","=","腑证举渴，借雨未降、地面干作比。"],
+          ["html_count","span#hsWay0","=",0],
+          ["html_count","span#hsLink0","=",0],
+          ["html_count","span#hsWhole","=",0]
+        ]
+      }
+    },
+    {
+      "id": "down",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "thirst#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsAnswer1",
+          "value": "hsAnswer1"
+        }
+      },
+      "checks": {
+        "fall": [
+          ["html_text","span#hsMark","=","答对了"],
+          ["html_text","span#hsWhy","=","此处借雨未降说渴，没有记录饮量。"],
+          ["html_count","span#hsLink0","=",0]
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "down#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsPart1",
+          "value": "hsPart1"
+        }
+      },
+      "checks": {
+        "fall": [
+          ["html_text","span#hsSource1","=","阳"],
+          ["html_text","span#hsWay0","=","水气上蒸为云。"],
+          ["html_text","span#hsLink0","=","经证举汗，借上升的一侧作比。"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsLink1","=","腑证举渴，借雨未降、地面干作比。"],
+          ["html_text","span#hsWhole","=","上蒸与下降相接，合看一轮。"],
+          ["html_text","span#hsMark","=","未作答"],
+          ["html_count","span#hsWhy","=",0]
+        ]
+      }
+    },
+    {
+      "id": "cold",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "restore#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsPart2",
+          "value": "hsPart2"
+        }
+      },
+      "checks": {
+        "fall": [
+          ["html_text","span#hsSource0","=","水"],
+          ["html_text","span#hsSource1","=","阳"],
+          ["html_text","span#hsWay0","=","水气上蒸为云。"],
+          ["html_text","span#hsLink0","=","经证举汗，借上升的一侧作比。"],
+          ["html_text","span#hsQuestion","=","这里拿口渴比哪一侧？"],
+          ["html_count","span#hsSource2","=",0],
+          ["html_count","span#hsWay1","=",0],
+          ["html_count","span#hsLink1","=",0],
+          ["html_count","span#hsWhole","=",0],
+          ["html_exists","button#hsPart2"]
+        ]
+      }
+    },
+    {
+      "id": "dry",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsPart0",
+          "value": "hsPart0"
+        }
+      },
+      "checks": {
+        "water": [
+          ["html_text","span#hsSource1","=","阳"],
+          ["html_text","span#hsSource2","=","寒"],
+          ["html_count","span#hsSource0","=",0],
+          ["html_count","span#hsWay0","=",0],
+          ["html_count","span#hsLink0","=",0],
+          ["html_count","span#hsWay1","=",0],
+          ["html_count","span#hsLink1","=",0],
+          ["html_count","span#hsWhole","=",0],
+          ["html_exists","button#hsPart0"]
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "dry#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsPart0",
+          "value": "hsPart0"
+        }
+      },
+      "checks": {
+        "water": [
+          ["html_text","span#hsSource0","=","水"],
+          ["html_text","span#hsWay0","=","水气上蒸为云。"],
+          ["html_text","span#hsLink0","=","经证举汗，借上升的一侧作比。"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsLink1","=","腑证举渴，借雨未降、地面干作比。"],
+          ["html_text","span#hsWhole","=","上蒸与下降相接，合看一轮。"]
+        ]
+      }
+    },
+    {
+      "id": "only",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "water#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "hsBridge",
+          "value": "hsBridge"
+        }
+      },
+      "checks": {
+        "water": [
+          ["html_text","span#hsWay0","=","水气上蒸为云。"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsWhole","=","上蒸与下降相接，合看一轮。"],
+          ["html_count","span#hsLink0","=",0],
+          ["html_count","span#hsLink1","=",0],
+          ["html_exists","button#hsBridge"]
+        ]
+      }
+    },
+    {
+      "id": "noon",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "read#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour1",
+          "value": "olHour1"
+        }
+      },
+      "checks": {
+        "clock": [
+          ["html_text","span#hsBranch","=","午"],
+          ["html_text","span#hsGua","=","姤"],
+          ["html_text","span#hsClock","=","02:18"],
+          ["html_text","span#hsWay0","=","水气上蒸为云。"],
+          ["html_text","span#hsLink0","=","经证举汗，借上升的一侧作比。"],
+          ["html_text","span#hsWay1","=","遇寒凝结成雨。"],
+          ["html_text","span#hsLink1","=","腑证举渴，借雨未降、地面干作比。"],
+          ["html_exists","button#olTime"]
+        ]
+      }
+    },
+    {
+      "id": "time",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "noon#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olTime",
+          "value": "olTime"
+        }
+      },
+      "checks": {
+        "clock": [
+          ["html_text","span#hsHost","=","时序藏象"],
+          ["html_text","span#hsClock","=","12:00"]
+        ]
+      }
+    },
+    {
+      "id": "wei",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "noon#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olHour2",
+          "value": "olHour2"
+        }
+      },
+      "checks": {
+        "clock": [
+          ["html_text","span#hsBranch","=","未"],
+          ["html_text","span#hsGua","=","遯"],
+          ["html_text","span#hsClock","=","02:18"],
+          ["html_text","span#hsWhole","=","上蒸与下降相接，合看一轮。"],
+          ["html_exists","button#olGrid"],
+          ["html_exists","button#olYi"]
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wei#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olGrid",
+          "value": "olGrid"
+        }
+      },
+      "checks": {
+        "clock": [
+          ["html_text","span#hsHost","=","六经时相对读"],
+          ["html_text","span#hsClock","=","02:18"]
+        ]
+      }
+    },
+    {
+      "id": "yi",
+      "op": "handle_event",
+      "input": {
+        "state": {
+          "$step": "wei#/state"
+        },
+        "event": {
+          "kind": "button",
+          "target": "olYi",
+          "value": "olYi"
+        }
+      },
+      "checks": {
+        "clock": [
+          ["html_text","span#hsHost","=","十二消息"],
+          ["html_text","span#hsClock","=","14:00"]
+        ]
+      }
+    }
+  ]
+}

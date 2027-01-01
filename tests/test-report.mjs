@@ -21,7 +21,7 @@ export function caseViews(group,name){
 // Limit each child process independently of individual UI assertions.
 export function caseLimit(group,name){
  if(group==='time'&&name==='linkedBooks')return 1500000
- // Both viewports run the full time atlas and twelve lessons in one process.
+ // Both viewports run the full time atlas and all six-channel lessons in one process.
  if(group==='time'&&name==='clockComparison')return 2400000
  return name==='film'?2400000:480000
 }

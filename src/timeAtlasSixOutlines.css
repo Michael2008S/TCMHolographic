@@ -3,24 +3,22 @@
 #screen .sixEntries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #screen .sixEntries .evOpen{grid-column:auto;padding-inline:2px}
 #screen .sixEntries .evOpen small{display:none}
-.sixEntries .sixOpen{grid-column:1/-1}
+.sixEntries .sixOpen,.sixEntries button:last-child:nth-child(even){grid-column:1/-1}
 #screen .gtOpen,#olGates,#sixGates{border:1px solid #776441;color:var(--gold);background:#302e25;padding:8px 6px;min-height:39px;white-space:normal}
-#screen .gtOpen{width:100%}
+#screen .gtOpen,#screen .phOpen{width:100%}
 #screen .gtOpen:hover,#olGates:hover,#sixGates:hover{background:#484133}
 #motion .gtOpen{margin-top:8px}
 #screen .olOpen,#sixRead,#olBack,#olFamily,#olExtra{border:1px solid #725f3f;background:#302e25;color:var(--gold);padding:8px 12px}
 #screen .olOpen{width:100%;margin:9px 0 3px;padding:8px 4px;letter-spacing:.06em}
 #screen .olOpen:hover,#sixRead:hover,#olFamily:hover,#olExtra:hover{background:#484133}
-.sixReadRow,.olHead{display:flex;align-items:center;gap:12px}
-.sixReadRow{margin-top:7px;justify-content:space-between}
-.sixReadLinks{display:grid;gap:7px}
-#sixPanel .sixReadLinks button{font-size:clamp(13px,2vw,15px);white-space:normal;padding-inline:3px}
+.sixReadRow{display:flex;align-items:center;gap:12px;margin-top:7px;justify-content:space-between}
+.sixReadLinks{display:flex;flex-wrap:wrap;gap:7px}
+#sixPanel .sixReadLinks button{min-width:0;font-size:clamp(13px,2vw,15px);white-space:normal;padding-inline:3px}
 @media(min-width:621px){
- .sixReadLinks{flex:0 0 62%;grid-template-columns:repeat(3,minmax(0,1fr))}
- .sixReadLinks button{min-width:0}
+ .sixReadLinks{flex:0 0 62%}
+ .sixReadLinks button{flex:1 0 30%}
 }
 #screen .phOpen,#sixPanel .phOpen{border:1px solid #416966;background:#143837;color:var(--sea);padding:7px 10px;min-height:39px;white-space:normal}
-#screen .phOpen{width:100%}
 #screen .phOpen:hover,#sixPanel .phOpen:hover{background:#204945}
 #screen .evOpen,#olEvidence,#sixEvidence{border:1px solid #477167;color:var(--sea);background:#123a37;padding:8px 10px}
 #screen .evOpen,#olEvidence{width:100%;grid-column:1/-1;min-height:39px}
@@ -32,19 +30,14 @@ div#sixArrival{text-align:center;padding:6px 0;background:#102f30;color:var(--se
 small#sixArrival{margin-left:8px;white-space:nowrap;display:inline-block}
 .sixClock{color:var(--light);font-variant-numeric:tabular-nums}
 #sixAnnounce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.olHead{position:sticky;top:0;background:#0c2728;z-index:2;padding:15px 0;border-bottom:1px solid var(--line)}
 #olTitle{font:600 24px/1.3 var(--serif);color:var(--gold)}
 #olBack{margin-left:auto;background:#183d3a;color:var(--ink);border-color:#366057}
 #olBack:hover{background:#24524e}
-#olNotice{font-size:13px;color:var(--soft);margin-top:11px}
 @media(max-width:620px){
  #screen .sixEntries button{min-width:0;font-size:13px;letter-spacing:0}
- .olHead{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:9px 0}
  #olTitle{font-size:20px}
  #olBack{grid-column:2;grid-row:1/3;padding:8px}
- .sixReadRow{gap:7px}
- .sixReadRow{align-items:stretch;flex-direction:column}
- .sixReadLinks{grid-template-columns:1fr 1fr}
- #olNotice{font-size:12px}
+ .sixReadRow{gap:7px;align-items:stretch;flex-direction:column}
+ .sixReadLinks button{flex:1 0 46%}
  #sixRead{padding:9px 8px}
 }

@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-taiyang.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "6ef32e9264641864d8b528c001c3bf310adcd62947b9b37a5e2487fac1409a95"
+    },
+    "contracts": {},
+    "prompt_sha256": "db18a68c8db766b94c194a57cd0ee93ffd8b2413ed08b8e32826d07d2cba0cee",
+    "scenarios": {
+      "tests/six-taiyang-cycle.json": "9dbcda9003ac7710c7e825f36b8886ea1c48f9880d4de789f7855cb740564555",
+      "tests/six-taiyang-figure.json": "0e77f0f2c240dc190c5d6728d8ceed96b764c0e9f95411ca181ea274eecae5cb",
+      "tests/six-taiyang-link.json": "cb8159e705bca52bc831ced3ba54159e3761d90f9cfdf977e7cc2038eea9cdb8",
+      "tests/six-taiyang-organs.json": "1e7b419997e1a93732701cccfc29989ba93370b810f164192444b1b030c37b0d",
+      "tests/six-taiyang-practice.json": "54af1ecf58af9ac6365ea6887acc350eb06198e8a0685b8046e0add7f4826fd0"
+    },
+    "stories": {
+      "user_stories/six-taiyang-cycle.md": "09458eeea2ac1bcb939c8cc4e94c3dfd197a1ee0b60181f64daf9ade1ce502ca",
+      "user_stories/six-taiyang-figure.md": "cd5799e1a882f767a678202f566ae142c573ff168a02defcb80521f9e69eca90",
+      "user_stories/six-taiyang-link.md": "8224ba566945398b29b1d2a1f9312bb9cc38d4a29b788faf50a83e066f350de3",
+      "user_stories/six-taiyang-organs.md": "52d2f0b4dea5781bbecfdb6b1b24c531a4a4ffd10337b218b4bfd1604ae167e5",
+      "user_stories/six-taiyang-practice.md": "0860d415ec64f679b1499ae00506dac7171ea3942ce3a48950d2e91c3aa97128"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}

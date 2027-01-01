@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1116" viewBox="0 0 800 1116">
+<title>太阳寒水与气化辨读</title>
+<desc>把膀胱、小肠、肺的材料分作职能与讲者补读。先辨眼前依据，再查旧课或单独带走试读时辰。</desc>
+<rect width="800" height="1116" fill="#061c1d"/>
+<rect x="24" y="16" width="752" height="1084" rx="16" fill="#0c2527" stroke="#426b66"/>
+<g font-family="PingFang SC, Hiragino Sans GB, sans-serif">
+<g aria-label="课题和试读时辰">
+<text x="56" y="62" font-size="24" fill="#ffcf8d" font-weight="bold">太阳寒水与气化辨读</text>
+<text x="336" y="60" font-size="15" fill="#9ce5d2">太阳 · 试读巳时 · 乾卦</text>
+<text x="518" y="60" font-size="14" fill="#c3d7d4">钟表 02:18</text>
+<rect x="643" y="34" width="101" height="39" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="693.5" y="58.5" font-size="15" fill="#e4f4ef" text-anchor="middle">返回原处</text>
+<path d="M56 90H744" stroke="#365756"/>
+<rect x="56" y="106" width="166" height="40" rx="7" fill="#234d47" stroke="#89dbc4"/>
+<text x="139" y="131" font-size="15" fill="#a9eed7" font-weight="bold" text-anchor="middle">两腑与肺</text>
+<rect x="230" y="106" width="166" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="313" y="131" font-size="15" fill="#e4f4ef" text-anchor="middle">三画取象</text>
+<rect x="404" y="106" width="166" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="487" y="131" font-size="15" fill="#e4f4ef" text-anchor="middle">云雨升降</text>
+<rect x="578" y="106" width="166" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="661" y="131" font-size="15" fill="#e4f4ef" text-anchor="middle">撤去再答</text>
+</g>
+<g aria-label="所查条目">
+<rect x="56" y="164" width="224" height="70" rx="9" fill="#234d47" stroke="#89dbc4"/>
+<g transform="translate(91 167)">
+<path d="M12 34Q14 53 32 53T52 34Z" fill="#24615d" stroke="#9ce5d2" stroke-width="2"/>
+<path d="M14 38Q24 34 32 38T50 38M9 33H55" fill="none" stroke="#9ce5d2" stroke-width="2" stroke-linecap="round"/>
+<path d="M32 6Q29 12 25 18A8 8 0 1 0 39 18Q35 12 32 6" fill="#ffcd82"/>
+</g>
+<text x="198" y="207" font-size="18" fill="#b6ffe3" font-weight="bold" text-anchor="middle">膀胱</text>
+<rect x="288" y="164" width="224" height="70" rx="9" fill="#143738" stroke="#446c69"/>
+<g transform="translate(323 167)">
+<path d="M11 30Q13 50 32 50T53 30Z" fill="#215452" stroke="#9ce5d2" stroke-width="2"/>
+<path d="M21 54H43M9 30H55" fill="none" stroke="#9ce5d2" stroke-width="2" stroke-linecap="round"/>
+<g fill="#ffcd82"><ellipse cx="20" cy="22" rx="3" ry="5" transform="rotate(-40 20 22)"/><ellipse cx="31" cy="20" rx="3" ry="6" transform="rotate(34 31 20)"/><ellipse cx="42" cy="23" rx="3" ry="5" transform="rotate(45 42 23)"/><ellipse cx="37" cy="10" rx="3" ry="4" transform="rotate(40 37 10)"/></g>
+</g>
+<text x="430" y="207" font-size="18" fill="#f1f8f5" text-anchor="middle">小肠</text>
+<rect x="520" y="164" width="224" height="70" rx="9" fill="#143738" stroke="#446c69"/>
+<g transform="translate(555 167)">
+<path d="M7 28Q32 -5 57 28Q44 23 32 28Q20 23 7 28Z" fill="#255953" stroke="#9ce5d2" stroke-width="2"/>
+<path d="M20 27Q25 17 32 12Q41 18 44 27M32 10V6" fill="none" stroke="#9ce5d2" stroke-width="2"/>
+<g fill="#ffcd82"><path d="M20 33Q10 46 20 46T20 33M43 33Q33 46 43 46T43 33M32 43Q23 55 32 55T32 43"/></g>
+</g>
+<text x="662" y="207" font-size="18" fill="#f1f8f5" text-anchor="middle">肺</text>
+<text x="58" y="273" font-size="19" fill="#ffcf8d" font-weight="bold">膀胱</text>
+<text x="116" y="273" font-size="15" fill="#b9dad2">足太阳之腑</text>
+<rect x="600" y="245" width="144" height="38" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="672" y="269" font-size="15" fill="#e4f4ef" text-anchor="middle">查水液运行</text>
+<rect x="56" y="293" width="340" height="114" rx="11" fill="#102f30" stroke="#395d5b"/>
+<text x="72" y="328" font-size="16" fill="#9ce5d2" font-weight="bold">职能叙述</text>
+<rect x="295" y="305" width="85" height="37" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="337.5" y="328.5" font-size="15" fill="#e4f4ef" text-anchor="middle">撤职能</text>
+<text x="72" y="374" font-size="15" fill="#e4f4ef">藏津液，说到排出还要看气化。</text>
+<rect x="404" y="293" width="340" height="114" rx="11" fill="#102f30" stroke="#395d5b"/>
+<text x="420" y="328" font-size="16" fill="#9ce5d2" font-weight="bold">讲者补读</text>
+<rect x="621" y="305" width="107" height="37" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="674.5" y="328.5" font-size="15" fill="#e4f4ef" text-anchor="middle">收起补读</text>
+<text x="420" y="374" font-size="15" fill="#e4f4ef">讲者由水府想到贯穿太阳篇的水。</text>
+</g>
+<g aria-label="凭哪一栏">
+<rect x="56" y="423" width="688" height="114" rx="11" fill="#102f30" stroke="#395d5b"/>
+<text x="72" y="460" font-size="18" fill="#ffcf8d" font-weight="bold">排出与气化相连，凭哪一栏？</text>
+<text x="679" y="460" font-size="15" fill="#9ce5d2">未作答</text>
+<rect x="72" y="480" width="213.33333333333334" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="178.66666666666669" y="505" font-size="15" fill="#e4f4ef" text-anchor="middle">职能叙述</text>
+<rect x="293.33333333333337" y="480" width="213.33333333333334" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400.00000000000006" y="505" font-size="15" fill="#e4f4ef" text-anchor="middle">讲者补读</text>
+<rect x="514.6666666666667" y="480" width="213.33333333333334" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="621.3333333333334" y="505" font-size="15" fill="#e4f4ef" text-anchor="middle">依据不足</text>
+</g>
+<g aria-label="跨课回查">
+<path d="M56 557H744" stroke="#395d5b"/>
+<text x="56" y="596" font-size="16" fill="#9ce5d2" font-weight="bold">带着太阳这一行回查</text>
+<rect x="600" y="570" width="144" height="38" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="672" y="594" font-size="15" fill="#e4f4ef" text-anchor="middle">按本列盲练</text>
+<rect x="56" y="620" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="168" y="645" font-size="15" fill="#e4f4ef" text-anchor="middle">六经提纲</text>
+<rect x="288" y="620" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="645" font-size="15" fill="#e4f4ef" text-anchor="middle">同症异机对读</text>
+<rect x="520" y="620" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="632" y="645" font-size="15" fill="#e4f4ef" text-anchor="middle">三阴三阳开合枢</text>
+<rect x="56" y="668" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="168" y="693" font-size="15" fill="#e4f4ef" text-anchor="middle">六经时相辨析</text>
+<rect x="288" y="668" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="693" font-size="15" fill="#e4f4ef" text-anchor="middle">病机关键条件</text>
+<rect x="520" y="668" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="632" y="693" font-size="15" fill="#e4f4ef" text-anchor="middle">四时脉与方论异读</text>
+<rect x="56" y="716" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="168" y="741" font-size="15" fill="#e4f4ef" text-anchor="middle">六经三维辨读</text>
+<rect x="288" y="716" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="741" font-size="15" fill="#e4f4ef" text-anchor="middle">六经时相与方义</text>
+<rect x="520" y="716" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="632" y="741" font-size="15" fill="#e4f4ef" text-anchor="middle">少阴寤寐辨读</text>
+<rect x="56" y="764" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="168" y="789" font-size="15" fill="#e4f4ef" text-anchor="middle">厥阴交接与厥热辨读</text>
+<rect x="288" y="764" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="789" font-size="15" fill="#e4f4ef" text-anchor="middle">太阴承载与四时辨读</text>
+<rect x="520" y="764" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="632" y="789" font-size="15" fill="#e4f4ef" text-anchor="middle">少阳窍位与脉文辨读</text>
+<rect x="56" y="812" width="688" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="837" font-size="15" fill="#e4f4ef" text-anchor="middle">阳明燥湿与通降凉辨读</text>
+</g>
+<g aria-label="试读与对时">
+<path d="M56 873H744" stroke="#395d5b"/>
+<rect x="56" y="892" width="224" height="40" rx="7" fill="#234d47" stroke="#89dbc4"/>
+<text x="168" y="917" font-size="15" fill="#a9eed7" font-weight="bold" text-anchor="middle">巳时 · 乾</text>
+<rect x="288" y="892" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="917" font-size="15" fill="#e4f4ef" text-anchor="middle">午时 · 姤</text>
+<rect x="520" y="892" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="632" y="917" font-size="15" fill="#e4f4ef" text-anchor="middle">未时 · 遯</text>
+<rect x="56" y="940" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="168" y="965" font-size="15" fill="#e4f4ef" text-anchor="middle">看时相对读</text>
+<rect x="288" y="940" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="400" y="965" font-size="15" fill="#e4f4ef" text-anchor="middle">带到天人时序</text>
+<rect x="520" y="940" width="224" height="40" rx="7" fill="#143738" stroke="#446c69"/>
+<text x="632" y="965" font-size="15" fill="#e4f4ef" text-anchor="middle">带到医易同观</text>
+<text x="56" y="1020" font-size="14" fill="#c4d9d6">仅供传统文献辨读。图示为讲者的比方，不作气象预测、人体测量或个人判断。</text>
+<text x="56" y="1048" font-size="14" fill="#c4d9d6">试读不改主钟。送卦只传六画，带时辰才对时。同支保留分钟，换支取当日时辰中心并结束旧对照。</text>
+</g>
+</g>
+</svg>

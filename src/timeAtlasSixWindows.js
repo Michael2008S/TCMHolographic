@@ -209,7 +209,7 @@ export function setupSixWindows($,take,scene){
    if(lesson&&fromGrid)return showGrid(false)
    const key=lesson?.kind
    closeVisit()
-   if(key&&reader.fixedLesson(key))reader.lessonArrival($,key,$('studyOptions').contains(opener))
+   if(key&&reader.recheckLesson(key))reader.lessonArrival($,key,$('studyOptions').contains(opener))
    opener?.focus({preventScroll:true})
  }
  function readAction(id){
@@ -224,18 +224,15 @@ export function setupSixWindows($,take,scene){
      trail.push({lesson,id,scroll:panel.scrollTop})
      return displayLesson(reader.enterLesson(key,lesson,outlineContext,undefined,id))
    }
-   if(reader.fixedLesson(lesson.kind)&&lesson.mode===3&&/^ol/.test(id))return
-   if(id==='olGrid')return showGrid(true)
-   const destinations={olTime:'time',olYi:'yi',olFamily:'family',gtMotion:'motion'}
-   const study=id==='phMeasure'?[86,{tab:0,branch:+(lesson.branch==='子')}]:reader.studyLink(lesson,id)
-   const figure=reader.figureDestination(lesson,id,outlineContext)
-   if(study||figure||Object.hasOwn(destinations,id)){
+   const exit=reader.readingExit(lesson,id,outlineContext,masked)
+   if(exit){
+     const {type,options}=exit
+     if(type==='grid')return showGrid(true)
      const {kind:origin,branch,name}=lesson
-     const options=study||figure||(origin==='gt'?reader.gateDestination(lesson,masked):undefined)
      closeVisit()
-     const ready=take(study?'study':figure?'figure':destinations[id],branch,name,options)
-     if(study)Promise.resolve(ready).then(()=>{
-       if(!panel.open&&$('screen').open&&!$('studyPlot').hidden&&$('studyChoose').value===String(study[0]))reader.lessonArrival($,origin,true)
+     const ready=take(type,branch,name,options)
+     if(type==='study')Promise.resolve(ready).then(()=>{
+       if(!panel.open&&$('screen').open&&!$('studyPlot').hidden&&$('studyChoose').value===String(options[0]))reader.lessonArrival($,origin,true)
      })
      else if(origin)reader.lessonArrival($,origin)
      return

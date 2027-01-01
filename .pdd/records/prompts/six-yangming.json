@@ -1,0 +1,27 @@
+{
+  "prompt": "prompts/six-yangming.prompt.md",
+  "prompt_verification": {
+    "code_files": {},
+    "config_files": {
+      "pdd.json": "2c232a73064eea35811445061c29f6f924ace3d61d19cf94ccd53b3d61604272"
+    },
+    "contracts": {},
+    "prompt_sha256": "20933a0d7846115ee1ae76825e4204feea83eaed0df073dfcfaec63596b43b41",
+    "scenarios": {
+      "tests/six-yangming-figures.json": "20cb4b38ef5954d0a13454112dc64dd831a8bda7ab3f1f92a0919ea6a6fe9774",
+      "tests/six-yangming-flow.json": "76bda34ffac2ecd638b602495618a32001ffc4e7c38af304ba1fb7e87a007339",
+      "tests/six-yangming-link.json": "91f6790cbdf647905a84205708eb5f90b9e7929c16b1770aea9d9a59d359c7f1",
+      "tests/six-yangming-practice.json": "4c5c485c483dee12ecdb80d5beba4e53fba402552b9a29f9392b5fde3907bf94",
+      "tests/six-yangming-scales.json": "929b71b408e9ff309ef16be369106f0616647ec95a3cd83222dea14e66af53c7"
+    },
+    "stories": {
+      "user_stories/six-yangming-figures.md": "6c46d0eb451fad14fef27f314002c712affaf206caef11174d90adfe0e76438a",
+      "user_stories/six-yangming-flow.md": "2020652c5b81f1ec299bb27c9f6e3e8f7ef8d66ab276481da19d1ee3e4bdf5bb",
+      "user_stories/six-yangming-link.md": "4239781d9eac912130ff133b1d2c52959966847bd9a7b7b1297b0b338de0431c",
+      "user_stories/six-yangming-practice.md": "babd5185d7d78fdb6d70ec85d2bf22d0ed72e229c42e0fe6473524713e7f3f90",
+      "user_stories/six-yangming-scales.md": "4f3f56f9375274c40fa733c9eb6be91c128c5e8e97e698af5da874b70a038ebc"
+    },
+    "verification_scope": "prompt"
+  },
+  "schema_version": 1
+}
